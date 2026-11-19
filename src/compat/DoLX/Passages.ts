@@ -2,6 +2,20 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function adaptPassages(maplebirch: MaplebirchCore): void {
   const zone = maplebirch.tool.zone;
+  const journal = zone.widgetPassage['Widgets Journal'];
+  if (journal) {
+    // DoLX 用同一分支显示押金与欠租。罗宾的日志留在分支外，免租后隐藏原生租金提示。
+    const payment = '<<if !_avery_pay>>';
+    zone.widgetPassage['Widgets Journal'] = journal.map(rule => {
+      if (rule.applybefore?.includes('<<deadwood-robin-journal>>')) return { ...rule, src: payment };
+      if (!rule.srcmatchgroup?.source.includes('isAveryPayingBailey')) return rule;
+      return {
+        src: payment,
+        to: '<<if (!_avery_pay or maplebirch.get("Finance")?.company.avery.state.mansion_guest) and !$RobinExpansion.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree>>',
+        expected: 1
+      };
+    });
+  }
   // DoLX 扩展了兴奋描述分支，仍逐项追加同一数值提示。
   for (const rule of zone.widgetPassage['Widgets State Man'] ?? []) {
     if (rule.applybefore?.includes('Math.round($enemyarousal)')) rule.expected = 17;
@@ -15,7 +29,7 @@ export default function adaptPassages(maplebirch: MaplebirchCore): void {
   }
   if (maplebirch.get('MoreTransformations')) {
     // DoLX 在时间推进后扣除缓存恢复量，保留其原生倍率、取整和防停滞检查。
-    const sleep = zone.widgetPassage['Widgets Sleep']?.find(rule => rule.to?.includes('$_undeadSleepStart'));
+    const sleep = zone.widgetPassage['Widgets Sleep']?.find(rule => rule.to?.includes('$_undead_sleep_start'));
     if (
       sleep &&
       maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Sleep')?.content.includes('<<set $tiredness -= _sleepTirednessRecovery>>')
@@ -92,7 +106,12 @@ export default function adaptPassages(maplebirch: MaplebirchCore): void {
   replace('locationPassage', 'Forest', String(/<<elseif \$eventskip gte 1>>[^<]*<br><br>/g), rule => ({ ...rule, srcmatch: /<<elseif \$eventskip gte 1>>\s*<<forest_map>>/g }));
   replace('locationPassage', 'Whitney Chat', String(/<<\/switch>>\s*(?:<br\s*\/?>\s*){2}(?=<<whitney[Oo]ptions>>\s*<<else>>)/), rule => ({
     ...rule,
-    srcmatch: /<<\/if>>\s*<br><br>\s*(?=<<whitneyoptions>>\s*<<else>>)/
+    srcmatch: /<<\/if>>\s*<br><br>\s*(?=<<whitney[Oo]ptions>>\s*<<else>>)/
+  }));
+  // DoLX 在原岛屿探索分支之前处理海洋回忆，仍在整个条件组之前检查洞窟。
+  replace('locationPassage', 'Island Explore', '<<if $island.explore_count gte 100', rule => ({
+    ...rule,
+    src: '<<if setup.seaRemembers.exclusive() and $seaRemembers?.chapter gte 3'
   }));
   // 哈珀先处理自闭症复诊，药物复核放在整个原生诊疗分支之前。
   replace('locationPassage', "Doctor Harper's Office", '<<if !$harper_appointments.hypnosis_intro>>', rule => ({
@@ -116,7 +135,7 @@ export default function adaptPassages(maplebirch: MaplebirchCore): void {
   // DoLX 在分页前统一搜索衣柜与手提包时，移除重复控件及分页后的二次过滤。
   if (maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Wardrobe')?.content.includes('<<textbox "_wardrobeSearch" _wardrobeSearch>>')) {
     zone.widgetPassage['Widgets Wardrobe'] = (zone.widgetPassage['Widgets Wardrobe'] ?? []).filter(
-      rule => ![rule.applybefore, rule.applyafter].some(text => text?.includes('$DeadwoodReblooms.wardrobeSearch'))
+      rule => ![rule.applybefore, rule.applyafter].some(text => text?.includes('$DeadwoodReblooms.wardrobe_search'))
     );
     zone.widgetPassage['Widgets Wardrobe'].push({
       src: '<label>Search: <<textbox "_wardrobeSearch" _wardrobeSearch>></label>',
@@ -149,40 +168,45 @@ export default function adaptPassages(maplebirch: MaplebirchCore): void {
   );
   // 原生双目标动作先确认承受者，再追加本模组的技能成长。
   replace('widgetPassage', 'Widgets Effects Man', '<<set $vaginatarget to _n>>', rule => ({ ...rule, src: '<<set $vaginatarget to _existingVagNpc>>' }));
+  replace('widgetPassage', 'Widgets Combat Man-Combat', String(/<<namedNpcComments (\$NPCList\[_n\]\.fullDescription|_n)>>/), rule => ({
+    ...rule,
+    srcmatch: /<<namedNpcComments (namedNpcInSlot\(_n\) _n)>>/
+  }));
   // DoLX 五级动作本身能在原版上限后继续缓慢成长，只有原生结算未增长时才累计模组补偿。
   if (maplebirch.get('VanillaPlus')) {
     const deviancy = (zone.widgetPassage['Widgets Deviancy'] ??= []);
     for (const name of ['deviancyN', 'combatdeviancyN']) {
-      deviancy.push({ src: `<<widget "${name}">>`, applyafter: '<<set $_deadwoodDeviancyBefore to $deviancy>>', expected: 1 });
+      deviancy.push({ src: `<<widget "${name}">>`, applyafter: '<<set $_deadwood_deviancy_before to $deviancy>>', expected: 1 });
     }
     for (const rule of deviancy) {
       for (const field of ['applybefore', 'applyafter'] as const) {
-        if (rule[field]?.includes('$VanillaPlus.deviancy.levelFive')) rule[field] = rule[field]!.replace('<<if $_n is 5 and ', '<<if $_n is 5 and $deviancy lte $_deadwoodDeviancyBefore and ');
+        if (rule[field]?.includes('$VanillaPlus.deviancy.level_five')) rule[field] = rule[field]!.replace('<<if $_n is 5 and ', '<<if $_n is 5 and $deviancy lte $_deadwood_deviancy_before and ');
       }
     }
     const promiscuity = zone.widgetPassage['Widgets Promiscuity'] ?? [];
     for (const rule of promiscuity) {
-      if (rule.src === '<<combatpromiscuityN 5>>' && rule.applyafter?.includes('$VanillaPlus.promiscuity.levelFive')) {
-        rule.applyafter = rule.applyafter.replace('<<if $VanillaPlus.lock.promiscuity', '<<if $promiscuity lte $_deadwoodPromiscuityBefore and $VanillaPlus.lock.promiscuity');
+      if (rule.src === '<<combatpromiscuityN 5>>' && rule.applyafter?.includes('$VanillaPlus.promiscuity.level_five')) {
+        rule.applyafter = rule.applyafter.replace('<<if $VanillaPlus.lock.promiscuity', '<<if $promiscuity lte $_deadwood_promiscuity_before and $VanillaPlus.lock.promiscuity');
       }
     }
-    promiscuity.push({ src: '<<widget "combatpromiscuity5">>', applyafter: '<<set $_deadwoodPromiscuityBefore to $promiscuity>>', expected: 1 });
+    promiscuity.push({ src: '<<widget "combatpromiscuity5">>', applyafter: '<<set $_deadwood_promiscuity_before to $promiscuity>>', expected: 1 });
     // 自有 Twee 此时尚未合并到游戏，直接适配待合并缓存，保留原版 widget。
     const cache = maplebirch.modUtils.getMod('deadwood-reblooms')?.cache;
     const title = 'Deadwood Reblooms Vanilla Plus Promiscuity Widgets';
     const widget = cache?.passageDataItems.map.get(title);
     if (cache && widget?.tags.includes('widget')) {
-      const secondary = '<<set V[$_sexstatSecondary] to Math.min(V[$_sexstatSecondary] + $_sexstatGain, $_sexstatCeiling)>>';
+      const secondary = '<<set V[$_sexstat_secondary] to Math.min(V[$_sexstat_secondary] + $_sexstat_gain, $_sexstat_ceiling)>>';
       const replacements: Array<[string, string]> = [
         // 亚人的第二项不重复调用动作代价，仍保留阶段上限后 20 点内的缓慢成长。
         [
           secondary,
-          secondary + '\n      <<elseif V[$_sexstatSecondary] - 20 lt $_sexstatLimit>>\n        <<set V[$_sexstatSecondary] to Math.min(V[$_sexstatSecondary] + $_sexstatGain / 3, $_sexstatCeiling)>>'
+          secondary +
+            '\n      <<elseif V[$_sexstat_secondary] - 20 lt $_sexstat_limit>>\n        <<set V[$_sexstat_secondary] to Math.min(V[$_sexstat_secondary] + $_sexstat_gain / 3, $_sexstat_ceiling)>>'
         ],
         // 保留 DoLX 原生的反向遭遇、发情及催眠特质成长条件，仅作用于结算入口。
         [
-          '<<if !$promiscuityIgnore and !$statFreeze and ($consensual is 1 or $_sexstatLevel is 6)>>',
-          '<<if !$promiscuityIgnore and !$statFreeze and ($consensual is 1 or $_sexstatLevel is 6 or $combatExtended.reverseRapeStart is 1 or ($enemytype is "beast" and (playerHeatMinArousal() or playerRutMinArousal() or hypnosisTrait("deviancy"))))>>'
+          '<<if !$promiscuityIgnore and !$statFreeze and ($consensual is 1 or $_sexstat_level is 6)>>',
+          '<<if !$promiscuityIgnore and !$statFreeze and ($consensual is 1 or $_sexstat_level is 6 or $combatExtended.reverseRapeStart is 1 or ($enemytype is "beast" and (playerHeatMinArousal() or playerRutMinArousal() or hypnosisTrait("deviancy"))))>>'
         ]
       ];
       let content = widget.content;

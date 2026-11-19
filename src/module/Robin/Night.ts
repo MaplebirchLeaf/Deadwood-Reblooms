@@ -27,9 +27,9 @@ export default class RobinNight extends Shared {
 
   /** 结算探访。允许跨过午夜：当晚或次日 0 点都算同一次。 */
   public finish(): boolean {
-    const visitDay = this.state.night_day;
-    if (visitDay < 0 || this.state.night_outcome_day === visitDay || (Time.days !== visitDay && (Time.days !== visitDay + 1 || Time.hour !== 0))) return false;
-    this.state.night_outcome_day = visitDay;
+    const visit_day = this.state.night_day;
+    if (visit_day < 0 || this.state.night_outcome_day === visit_day || (Time.days !== visit_day && (Time.days !== visit_day + 1 || Time.hour !== 0))) return false;
+    this.state.night_outcome_day = visit_day;
     return true;
   }
 }

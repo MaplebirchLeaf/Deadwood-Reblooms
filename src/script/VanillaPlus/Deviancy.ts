@@ -55,14 +55,14 @@ export default function (maplebirch: typeof window.maplebirch) {
         {
           src: '<<arousal `$_n * 100`>><<garousal>>',
           applyafter:
-            '\n\t<<if $_n is 5 and $VanillaPlus.lock.deviancy and $deviancy gte maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\') and $deviancy lt maplebirch.get("VanillaPlus").ceiling(\'deviancy\')>>\n\t\t<<set $VanillaPlus.deviancy.levelFive to ($VanillaPlus.deviancy.levelFive || 0) + 1>>\n\t\t<<if $VanillaPlus.deviancy.levelFive gte 4>>\n\t\t\t<<set $VanillaPlus.deviancy.levelFive -= 4>>\n\t\t\t<<set $deviancy to Math.clamp($deviancy + 1, maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\'), maplebirch.get("VanillaPlus").ceiling(\'deviancy\'))>>\n\t\t<</if>>\n\t<</if>>',
+            '\n\t<<if $_n is 5 and $VanillaPlus.lock.deviancy and $deviancy gte maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\') and $deviancy lt maplebirch.get("VanillaPlus").ceiling(\'deviancy\')>>\n\t\t<<set $VanillaPlus.deviancy.level_five to ($VanillaPlus.deviancy.level_five || 0) + 1>>\n\t\t<<if $VanillaPlus.deviancy.level_five gte 4>>\n\t\t\t<<set $VanillaPlus.deviancy.level_five -= 4>>\n\t\t\t<<set $deviancy to Math.clamp($deviancy + 1, maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\'), maplebirch.get("VanillaPlus").ceiling(\'deviancy\'))>>\n\t\t<</if>>\n\t<</if>>',
           expected: 1
         },
         // 战斗成长插在唯一的耳液行为记录前，避免捕获外层 if 结尾。
         {
           src: '<<earSlimeSeenActions "deviancy" $_n 5>>',
           applybefore:
-            '<<if $_n is 5 and $VanillaPlus.lock.deviancy and $deviancy gte maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\') and $deviancy lt maplebirch.get("VanillaPlus").ceiling(\'deviancy\') and $consensual is 1>>\n\t\t<<set $VanillaPlus.deviancy.levelFive to ($VanillaPlus.deviancy.levelFive || 0) + 1>>\n\t\t<<if $VanillaPlus.deviancy.levelFive gte 4>>\n\t\t\t<<set $VanillaPlus.deviancy.levelFive -= 4>>\n\t\t\t<<set $deviancy to Math.clamp($deviancy + 1, maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\'), maplebirch.get("VanillaPlus").ceiling(\'deviancy\'))>>\n\t\t<</if>>\n\t<</if>>\n\t',
+            '<<if $_n is 5 and $VanillaPlus.lock.deviancy and $deviancy gte maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\') and $deviancy lt maplebirch.get("VanillaPlus").ceiling(\'deviancy\') and $consensual is 1>>\n\t\t<<set $VanillaPlus.deviancy.level_five to ($VanillaPlus.deviancy.level_five || 0) + 1>>\n\t\t<<if $VanillaPlus.deviancy.level_five gte 4>>\n\t\t\t<<set $VanillaPlus.deviancy.level_five -= 4>>\n\t\t\t<<set $deviancy to Math.clamp($deviancy + 1, maplebirch.get("VanillaPlus").normalCeiling(\'deviancy\'), maplebirch.get("VanillaPlus").ceiling(\'deviancy\'))>>\n\t\t<</if>>\n\t<</if>>\n\t',
           expected: 1
         },
         // 两处原版钳制语句内容完全相同，用最短表达式成组替换并锁定数量。

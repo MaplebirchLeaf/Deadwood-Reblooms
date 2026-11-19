@@ -82,10 +82,10 @@
 
 <!-- 模组提示 -->
 <<widget 'DeadwoodRebloomsHint'>>
-  <<if !$DeadwoodReblooms.activeTab>>
-    <<set $DeadwoodReblooms.activeTab to 'Hint'>>
+  <<if !$DeadwoodReblooms.active_tab>>
+    <<set $DeadwoodReblooms.active_tab to 'Hint'>>
   <</if>>
-  <<switch $DeadwoodReblooms.activeTab>>
+  <<switch $DeadwoodReblooms.active_tab>>
     <<case 'Hint'>>
       <<deadwood-hint-content>>
     <<case 'Content'>>
@@ -97,10 +97,10 @@
 
 <!-- 侧边栏提示标题：根据当前页签切换标题与关闭按钮。 -->
 <<widget 'titleDeadwoodRebloomsHint'>>
-  <<if !$DeadwoodReblooms.activeTab>>
-    <<set $DeadwoodReblooms.activeTab to 'Hint'>>
+  <<if !$DeadwoodReblooms.active_tab>>
+    <<set $DeadwoodReblooms.active_tab to 'Hint'>>
   <</if>>
-  <<switch $DeadwoodReblooms.activeTab>>
+  <<switch $DeadwoodReblooms.active_tab>>
     <<case 'Hint'>>
       <<setupTabs 0>>
     <<case 'Content'>>
@@ -111,11 +111,11 @@
   <div id='overlayTabs' class='tab'>
     <<closeButtonMobile>>
     <<lanButton 'mods introduction' 'title'>>
-      <<toggleTab>><<set $DeadwoodReblooms.activeTab to 'Hint'>>
+      <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Hint'>>
       <<replace #customOverlayContent>><<DeadwoodRebloomsHint>><</replace>>
     <</lanButton>>
     <<lanButton 'mods contents' 'title'>>
-      <<toggleTab>><<set $DeadwoodReblooms.activeTab to 'Content'>>
+      <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Content'>>
       <<replace #customOverlayContent>><<DeadwoodRebloomsHint>><</replace>>
     <</lanButton>>
   </div>
@@ -125,7 +125,7 @@
 <!-- 侧边栏提示内容：提供提示搜索与清空操作。 -->
 <<widget 'deadwood-hint-content'>>
   <span class='searchButtons' style='display:flex'>
-    <<textbox '_DeadwoodRebloomsHintTextbox' ''>>
+    <<textbox '_deadwood_reblooms_hint_textbox' ''>>
     <<lanButton 'search' 'title'>><<run maplebirch.get("DeadwoodReblooms").hint?.search()>><</lanButton>>
     <<lanButton 'clear' 'title'>><<run maplebirch.get("DeadwoodReblooms").hint?.clear()>><</lanButton>>
   </span>
@@ -135,8 +135,8 @@
 
 <!-- 内建包只展示音乐，导入库保留文件管理，环境音交给动态调度器。 -->
 <<widget 'deadwood-audio-playback'>>
-  <<set _playbackLibrary to _args[0] is 'deadwood-reblooms-audio' ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
-  <<set _playbackTracks to maplebirch.audio.playlist(_playbackLibrary).tracks.filter(track => _playbackLibrary !== 'deadwood-reblooms-audio' || track.audioName.startsWith('music/'))>>
+  <<set _playback_library to _args[0] is 'deadwood-reblooms-audio' ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
+  <<set _playback_tracks to maplebirch.audio.playlist(_playback_library).tracks.filter(track => _playback_library !== 'deadwood-reblooms-audio' || track.audioName.startsWith('music/'))>>
   <div class='deadwood-reblooms-playback-left'>
     <div class='deadwood-reblooms-playback-track'>
       <<if maplebirch.get('DynamicMusic').installed>>
@@ -144,11 +144,11 @@
       <</if>>
       <<lanLink ['Imported Audio', '导入音频'] 'title'>><<deadwood-dynamic-music-library 'deadwood-reblooms'>><</lanLink>>
     </div>
-    <<for _track range _playbackTracks>>
-      <<capture _track _playbackLibrary>>
+    <<for _track range _playback_tracks>>
+      <<capture _track _playback_library>>
         <div class='deadwood-reblooms-playback-track'>
           <<lanLink _track.title>>
-            <<run maplebirch.audio.playFromMod(_playbackLibrary, _track.audioName).then(library => {
+            <<run maplebirch.audio.playFromMod(_playback_library, _track.audioName).then(library => {
               if (typeof library !== 'string') return;
               if (library === 'deadwood-reblooms-audio') maplebirch.audio.PlayMode = 'loop_one';
               maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-dynamic-music-library ${JSON.stringify(library)}>>`);
@@ -158,10 +158,10 @@
         </div>
       <</capture>>
     <</for>>
-    <<if _playbackTracks.length is 0>>
+    <<if _playback_tracks.length is 0>>
       <<lanSwitch 'No tracks in this library.' '此音频库中没有曲目。'>>
     <</if>>
-    <<if _playbackLibrary is 'deadwood-reblooms'>>
+    <<if _playback_library is 'deadwood-reblooms'>>
       <div class='deadwood-reblooms-playback-import-head'>
         <span class='deadwood-reblooms-playback-import-label'><<lanSwitch 'Import Audio' '导入音频'>></span>
         <span class='deadwood-reblooms-playback-clear'>
@@ -185,7 +185,7 @@
       </div>
     <</if>>
   </div>
-  <div id='deadwood-reblooms-playback-controls' class='deadwood-reblooms-playback-right'><<deadwood-audio-controls _playbackLibrary>></div>
+  <div id='deadwood-reblooms-playback-controls' class='deadwood-reblooms-playback-right'><<deadwood-audio-controls _playback_library>></div>
 <</widget>>
 
 <!-- 音频包的切歌只在音乐之间移动，防止环境音进入主播放器。 -->
@@ -212,14 +212,14 @@
 
 <!-- 控制的是当前主曲目，音乐和环境音的分层开关、音量在模组设置中。 -->
 <<widget 'deadwood-audio-controls'>>
-  <<set _audioMasterVolume to maplebirch.audio.Volume>>
+  <<set _audio_master_volume to maplebirch.audio.Volume>>
   <<if maplebirch.audio.CurrentTrack>>
-    <<set _snap to maplebirch.audio.snapshot, _builtinMusic to _snap.track.modName is 'deadwood-reblooms-audio'>>
-    <<set _controlTracks to maplebirch.audio.playlist(_snap.track.modName).tracks.filter(track => !_builtinMusic || track.audioName.startsWith('music/'))>>
+    <<set _snap to maplebirch.audio.snapshot, _builtin_music to _snap.track.modName is 'deadwood-reblooms-audio'>>
+    <<set _control_tracks to maplebirch.audio.playlist(_snap.track.modName).tracks.filter(track => !_builtin_music || track.audioName.startsWith('music/'))>>
     <div class='deadwood-reblooms-playback-now'>
       <span><<lanSwitch 'Now Playing: ' '当前播放：'>></span>
       <strong><span class='gold'><<= _snap.track?.title ?? ''>></span></strong>
-      <span><<= _controlTracks.findIndex(track => track.audioName === _snap.track.audioName) + 1>> / <<= _controlTracks.length>></span>
+      <span><<= _control_tracks.findIndex(track => track.audioName === _snap.track.audioName) + 1>> / <<= _control_tracks.length>></span>
       <span class='deadwood-reblooms-playback-mode'>
         <<switch _snap.mode>>
           <<case 'sequential'>>
@@ -258,7 +258,7 @@
         <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
       <</lanLink>>
       <<lanLink ['Next Track', '下一首'] 'title'>><<deadwood-dynamic-music-skip _args[0] 1>><</lanLink>>
-      <<if !_builtinMusic>>
+      <<if !_builtin_music>>
         <<lanLink ['Repeat Mode', '循环模式'] 'title'>>
           <<run maplebirch.audio.cyclePlayMode()>>
           <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
@@ -279,7 +279,7 @@
     </div>
   <</if>>
   <div class='deadwood-reblooms-playback-volume'>
-    <<numberslider '_audioMasterVolume' _audioMasterVolume 0 1 0.01 { value: v => lanSwitch('Master Volume: ', '总音量：') + Math.round(v * 100) + '%', onInputChange: value => { maplebirch.audio.Volume = value; } }>>
+    <<numberslider '_audio_master_volume' _audio_master_volume 0 1 0.01 { value: v => lanSwitch('Master Volume: ', '总音量：') + Math.round(v * 100) + '%', onInputChange: value => { maplebirch.audio.Volume = value; } }>>
   </div>
 <</widget>>
 
@@ -288,26 +288,26 @@
   <<if Object.keys(_bodyPartOptions).length gt 0 && $options.maplebirch.bodywriting is true>>
     <div class='settingsToggleItemWide'>
     <<set _bodywriting to {}>>
-    <<set _bodywritingSpecialList to [...new Set([ 'none', ...new Set(Object.values(setup.bodywriting).map(item => item.special).filter(Boolean)), 'loveInterest' ])].filter(special => !setup.loveInterestNpc?.includes(special))>>
-    <<set _bodywritingSpecialTranslations to { none          : { cn: '无'      , en: 'None' }, rape          : { cn: '强奸'    , en: 'Rape' }, slave         : { cn: '奴隶'    , en: 'Slave' }, violence      : { cn: '暴力'    , en: 'Violence' }, sex           : { cn: '性爱'    , en: 'Sex' }, bestiality    : { cn: '兽交'    , en: 'Bestiality' }, prostitution  : { cn: '卖淫'    , en: 'Prostitution' }, exhibitionism : { cn: '暴露癖'  , en: 'Exhibitionism' }, combat        : { cn: '战斗'    , en: 'Combat' }, holy          : { cn: '神圣'    , en: 'Holy' }, cattle        : { cn: '牲畜'    , en: 'Cattle' }, criminal      : { cn: '罪犯'    , en: 'Criminal' }, pregnancy     : { cn: '怀孕'    , en: 'Pregnancy' }, impreg        : { cn: '受孕'    , en: 'Impregnation' }, islander      : { cn: '岛民'    , en: 'Islander' }, esoteric      : { cn: '隐秘'    , en: 'Esoteric' }, loveInterest  : { cn: '恋爱对象', en: 'Love Interest' } }>>
-    <<set _textColorNames to [ ['red'           , ['<span class="red">Red</span>'                      , '<span class="red">红色</span>']], ['pink'          , ['<span class="pink">Pink</span>'                    , '<span class="pink">粉色</span>']], ['light-pink'    , ['<span class="light-pink">Light Pink</span>'        , '<span class="light-pink">浅粉色</span>']], ['rose-gold'     , ['<span class="rose-gold">Rose Gold</span>'          , '<span class="rose-gold">玫瑰金</span>']], ['hospital-pink' , ['<span class="hospital-pink">Hospital Pink</span>'  , '<span class="hospital-pink">医院粉</span>']], ['purple'        , ['<span class="purple">Purple</span>'                , '<span class="purple">紫色</span>']], ['lilac'         , ['<span class="lilac">Lilac</span>'                  , '<span class="lilac">淡紫色</span>']], ['blue'          , ['<span class="blue">Blue</span>'                    , '<span class="blue">蓝色</span>']], ['lblue'         , ['<span class="lblue">Light Blue</span>'             , '<span class="lblue">浅蓝色</span>']], ['light-blue'    , ['<span class="light-blue">Bright Blue</span>'       , '<span class="light-blue">亮蓝色</span>']], ['teal'          , ['<span class="teal">Teal</span>'                    , '<span class="teal">青绿色</span>']], ['green'         , ['<span class="green">Green</span>'                  , '<span class="green">绿色</span>']], ['lime-green'    , ['<span class="lime-green">Lime Green</span>'        , '<span class="lime-green">酸橙绿</span>']], ['light-green'   , ['<span class="light-green">Light Green</span>'      , '<span class="light-green">浅绿色</span>']], ['brown'         , ['<span class="brown">Brown</span>'                  , '<span class="brown">棕色</span>']], ['gold'          , ['<span class="gold">Gold</span>'                    , '<span class="gold">金色</span>']], ['silver'        , ['<span class="silver">Silver</span>'                , '<span class="silver">银色</span>']], ['bronze'        , ['<span class="bronze">Bronze</span>'                , '<span class="bronze">青铜色</span>']], ['steel'         , ['<span class="steel">Steel</span>'                  , '<span class="steel">钢色</span>']], ['blue-steel'    , ['<span class="blue-steel">Blue Steel</span>'        , '<span class="blue-steel">蓝钢色</span>']], ['yellow'        , ['<span class="yellow">Yellow</span>'                , '<span class="yellow">黄色</span>']], ['pale-yellow'   , ['<span class="pale-yellow">Pale Yellow</span>'      , '<span class="pale-yellow">淡黄色</span>']], ['orange'        , ['<span class="orange">Orange</span>'                , '<span class="orange">橙色</span>']], ['tangerine'     , ['<span class="tangerine">Tangerine</span>'          , '<span class="tangerine">橘色</span>']], ['pale-tangerine', ['<span class="pale-tangerine">Pale Tangerine</span>', '<span class="pale-tangerine">淡橘色</span>']], ['black'         , ['<span class="black">Black</span>'                  , '<span class="black">黑色</span>']], ['softbrown'     , ['<span class="softbrown">Soft Brown</span>'         , '<span class="softbrown">软棕色</span>']], ['lightbrown'    , ['<span class="lightbrown">Light Brown</span>'       , '<span class="lightbrown">浅棕色</span>']], ['burntorange'   , ['<span class="burntorange">Burnt Orange</span>'     , '<span class="burntorange">焦橙色</span>']], ['bloodorange'   , ['<span class="bloodorange">Blood Orange</span>'     , '<span class="bloodorange">血橙色</span>']], ['bluehair'      , ['<span class="bluehair">Blue Hair</span>'           , '<span class="bluehair">蓝发色</span>']], ['deepblue'      , ['<span class="deepblue">Deep Blue</span>'           , '<span class="deepblue">深蓝色</span>']], ['neonblue'      , ['<span class="neonblue">Neon Blue</span>'           , '<span class="neonblue">霓虹蓝</span>']], ['greenhair'     , ['<span class="greenhair">Green Hair</span>'         , '<span class="greenhair">绿发色</span>']], ['darklime'      , ['<span class="darklime">Dark Lime</span>'           , '<span class="darklime">深柠檬绿</span>']], ['toxicgreen'    , ['<span class="toxicgreen">Toxic Green</span>'       , '<span class="toxicgreen">毒绿色</span>']], ['tealhair'      , ['<span class="tealhair">Teal Hair</span>'           , '<span class="tealhair">青绿发色</span>']], ['pinkhair'      , ['<span class="pinkhair">Pink Hair</span>'           , '<span class="pinkhair">粉发色</span>']], ['brightpink'    , ['<span class="brightpink">Bright Pink</span>'       , '<span class="brightpink">亮粉色</span>']], ['hotpink'       , ['<span class="hotpink">Hot Pink</span>'             , '<span class="hotpink">热粉色</span>']], ['softpink'      , ['<span class="softpink">Soft Pink</span>'           , '<span class="softpink">柔粉色</span>']], ['crimson'       , ['<span class="crimson">Crimson</span>'              , '<span class="crimson">深红色</span>']], ['purplehair'    , ['<span class="purplehair">Purple Hair</span>'       , '<span class="purplehair">紫发色</span>']], ['mediumpurple'  , ['<span class="mediumpurple">Medium Purple</span>'   , '<span class="mediumpurple">中紫色</span>']], ['brightpurple'  , ['<span class="brightpurple">Bright Purple</span>'   , '<span class="brightpurple">亮紫色</span>']], ['whitehair'     , ['<span class="whitehair">White Hair</span>'         , '<span class="whitehair">白发色</span>']], ['snowwhitehair' , ['<span class="snowwhitehair">Snow White</span>'     , '<span class="snowwhitehair">雪白色</span>']], ['softblond'     , ['<span class="softblond">Soft Blond</span>'         , '<span class="softblond">软金色</span>']], ['platinum'      , ['<span class="platinum">Platinum</span>'            , '<span class="platinum">铂金色</span>']], ['ashy'          , ['<span class="ashy">Ashy</span>'                    , '<span class="ashy">灰金色</span>']], ['strawberry'    , ['<span class="strawberry">Strawberry</span>'        , '<span class="strawberry">草莓色</span>']], ['lewd'          , ['<span class="lewd">Lewd</span>'                    , '<span class="lewd">淫荡色</span>']], ['grey'          , ['<span class="grey">Grey</span>'                    , '<span class="grey">灰色</span>']], ['light-grey'    , ['<span class="light-grey">Light Grey</span>'        , '<span class="light-grey">浅灰色</span>']], ['tan'           , ['<span class="tan">Tan</span>'                      , '<span class="tan">棕褐色</span>']], ['sand'          , ['<span class="sand">Sand</span>'                    , '<span class="sand">沙色</span>']], ['olive'         , ['<span class="olive">Olive</span>'                  , '<span class="olive">橄榄色</span>']], ['navy'          , ['<span class="navy">Navy Blue</span>'               , '<span class="navy">海军蓝</span>']], ['wine'          , ['<span class="wine">Wine Red</span>'                , '<span class="wine">酒红色</span>']], ['russet'        , ['<span class="russet">Russet</span>'                , '<span class="russet">赤褐色</span>']], ['fleshy'        , ['<span class="fleshy">Fleshy</span>'                , '<span class="fleshy">肉色</span>']], ['brat'          , ['<span class="brat">Brat</span>'                    , '<span class="brat">叛逆色</span>']], ['meek'          , ['<span class="meek">Meek</span>'                    , '<span class="meek">温顺色</span>']], ['def'           , ['<span class="def">Defiant</span>'                  , '<span class="def">反抗色</span>']], ['sub'           , ['<span class="sub">Submissive</span>'               , '<span class="sub">顺从色</span>']], ['relaxed'       , ['<span class="relaxed">Relaxed</span>'              , '<span class="relaxed">放松色</span>']], ['anxious'       , ['<span class="anxious">Anxious</span>'              , '<span class="anxious">焦虑色</span>']], ['veteran'       , ['<span class="veteran">Veteran</span>'              , '<span class="veteran">老兵色</span>']], ['methodical'    , ['<span class="methodical">Methodical</span>'        , '<span class="methodical">有条不紊色</span>']], ['scarred'       , ['<span class="scarred">Scarred</span>'              , '<span class="scarred">伤疤色</span>']], ['tattooed'      , ['<span class="tattooed">Tattooed</span>'            , '<span class="tattooed">纹身色</span>']], ['manager'       , ['<span class="manager">Manager</span>'              , '<span class="manager">经理色</span>']], ['lustful'       , ['<span class="lustful">Lustful</span>'              , '<span class="lustful">欲望色</span>']], ['wraith'        , ['<span class="wraith">Wraith</span>'                , '<span class="wraith">幽灵色</span>']], ['witch'         , ['<span class="witch">Witch</span>'                  , '<span class="witch">巫女色</span>']], ['custom'        , ['Custom'                                            , '自选']] ]>>
+    <<set _bodywriting_special_list to [...new Set([ 'none', ...new Set(Object.values(setup.bodywriting).map(item => item.special).filter(Boolean)), 'loveInterest' ])].filter(special => !setup.loveInterestNpc?.includes(special))>>
+    <<set _bodywriting_special_translations to { none          : { cn: '无'      , en: 'None' }, rape          : { cn: '强奸'    , en: 'Rape' }, slave         : { cn: '奴隶'    , en: 'Slave' }, violence      : { cn: '暴力'    , en: 'Violence' }, sex           : { cn: '性爱'    , en: 'Sex' }, bestiality    : { cn: '兽交'    , en: 'Bestiality' }, prostitution  : { cn: '卖淫'    , en: 'Prostitution' }, exhibitionism : { cn: '暴露癖'  , en: 'Exhibitionism' }, combat        : { cn: '战斗'    , en: 'Combat' }, holy          : { cn: '神圣'    , en: 'Holy' }, cattle        : { cn: '牲畜'    , en: 'Cattle' }, criminal      : { cn: '罪犯'    , en: 'Criminal' }, pregnancy     : { cn: '怀孕'    , en: 'Pregnancy' }, impreg        : { cn: '受孕'    , en: 'Impregnation' }, islander      : { cn: '岛民'    , en: 'Islander' }, esoteric      : { cn: '隐秘'    , en: 'Esoteric' }, loveInterest  : { cn: '恋爱对象', en: 'Love Interest' } }>>
+    <<set _text_color_names to [ ['red'           , ['<span class="red">Red</span>'                      , '<span class="red">红色</span>']], ['pink'          , ['<span class="pink">Pink</span>'                    , '<span class="pink">粉色</span>']], ['light-pink'    , ['<span class="light-pink">Light Pink</span>'        , '<span class="light-pink">浅粉色</span>']], ['rose-gold'     , ['<span class="rose-gold">Rose Gold</span>'          , '<span class="rose-gold">玫瑰金</span>']], ['hospital-pink' , ['<span class="hospital-pink">Hospital Pink</span>'  , '<span class="hospital-pink">医院粉</span>']], ['purple'        , ['<span class="purple">Purple</span>'                , '<span class="purple">紫色</span>']], ['lilac'         , ['<span class="lilac">Lilac</span>'                  , '<span class="lilac">淡紫色</span>']], ['blue'          , ['<span class="blue">Blue</span>'                    , '<span class="blue">蓝色</span>']], ['lblue'         , ['<span class="lblue">Light Blue</span>'             , '<span class="lblue">浅蓝色</span>']], ['light-blue'    , ['<span class="light-blue">Bright Blue</span>'       , '<span class="light-blue">亮蓝色</span>']], ['teal'          , ['<span class="teal">Teal</span>'                    , '<span class="teal">青绿色</span>']], ['green'         , ['<span class="green">Green</span>'                  , '<span class="green">绿色</span>']], ['lime-green'    , ['<span class="lime-green">Lime Green</span>'        , '<span class="lime-green">酸橙绿</span>']], ['light-green'   , ['<span class="light-green">Light Green</span>'      , '<span class="light-green">浅绿色</span>']], ['brown'         , ['<span class="brown">Brown</span>'                  , '<span class="brown">棕色</span>']], ['gold'          , ['<span class="gold">Gold</span>'                    , '<span class="gold">金色</span>']], ['silver'        , ['<span class="silver">Silver</span>'                , '<span class="silver">银色</span>']], ['bronze'        , ['<span class="bronze">Bronze</span>'                , '<span class="bronze">青铜色</span>']], ['steel'         , ['<span class="steel">Steel</span>'                  , '<span class="steel">钢色</span>']], ['blue-steel'    , ['<span class="blue-steel">Blue Steel</span>'        , '<span class="blue-steel">蓝钢色</span>']], ['yellow'        , ['<span class="yellow">Yellow</span>'                , '<span class="yellow">黄色</span>']], ['pale-yellow'   , ['<span class="pale-yellow">Pale Yellow</span>'      , '<span class="pale-yellow">淡黄色</span>']], ['orange'        , ['<span class="orange">Orange</span>'                , '<span class="orange">橙色</span>']], ['tangerine'     , ['<span class="tangerine">Tangerine</span>'          , '<span class="tangerine">橘色</span>']], ['pale-tangerine', ['<span class="pale-tangerine">Pale Tangerine</span>', '<span class="pale-tangerine">淡橘色</span>']], ['black'         , ['<span class="black">Black</span>'                  , '<span class="black">黑色</span>']], ['softbrown'     , ['<span class="softbrown">Soft Brown</span>'         , '<span class="softbrown">软棕色</span>']], ['lightbrown'    , ['<span class="lightbrown">Light Brown</span>'       , '<span class="lightbrown">浅棕色</span>']], ['burntorange'   , ['<span class="burntorange">Burnt Orange</span>'     , '<span class="burntorange">焦橙色</span>']], ['bloodorange'   , ['<span class="bloodorange">Blood Orange</span>'     , '<span class="bloodorange">血橙色</span>']], ['bluehair'      , ['<span class="bluehair">Blue Hair</span>'           , '<span class="bluehair">蓝发色</span>']], ['deepblue'      , ['<span class="deepblue">Deep Blue</span>'           , '<span class="deepblue">深蓝色</span>']], ['neonblue'      , ['<span class="neonblue">Neon Blue</span>'           , '<span class="neonblue">霓虹蓝</span>']], ['greenhair'     , ['<span class="greenhair">Green Hair</span>'         , '<span class="greenhair">绿发色</span>']], ['darklime'      , ['<span class="darklime">Dark Lime</span>'           , '<span class="darklime">深柠檬绿</span>']], ['toxicgreen'    , ['<span class="toxicgreen">Toxic Green</span>'       , '<span class="toxicgreen">毒绿色</span>']], ['tealhair'      , ['<span class="tealhair">Teal Hair</span>'           , '<span class="tealhair">青绿发色</span>']], ['pinkhair'      , ['<span class="pinkhair">Pink Hair</span>'           , '<span class="pinkhair">粉发色</span>']], ['brightpink'    , ['<span class="brightpink">Bright Pink</span>'       , '<span class="brightpink">亮粉色</span>']], ['hotpink'       , ['<span class="hotpink">Hot Pink</span>'             , '<span class="hotpink">热粉色</span>']], ['softpink'      , ['<span class="softpink">Soft Pink</span>'           , '<span class="softpink">柔粉色</span>']], ['crimson'       , ['<span class="crimson">Crimson</span>'              , '<span class="crimson">深红色</span>']], ['purplehair'    , ['<span class="purplehair">Purple Hair</span>'       , '<span class="purplehair">紫发色</span>']], ['mediumpurple'  , ['<span class="mediumpurple">Medium Purple</span>'   , '<span class="mediumpurple">中紫色</span>']], ['brightpurple'  , ['<span class="brightpurple">Bright Purple</span>'   , '<span class="brightpurple">亮紫色</span>']], ['whitehair'     , ['<span class="whitehair">White Hair</span>'         , '<span class="whitehair">白发色</span>']], ['snowwhitehair' , ['<span class="snowwhitehair">Snow White</span>'     , '<span class="snowwhitehair">雪白色</span>']], ['softblond'     , ['<span class="softblond">Soft Blond</span>'         , '<span class="softblond">软金色</span>']], ['platinum'      , ['<span class="platinum">Platinum</span>'            , '<span class="platinum">铂金色</span>']], ['ashy'          , ['<span class="ashy">Ashy</span>'                    , '<span class="ashy">灰金色</span>']], ['strawberry'    , ['<span class="strawberry">Strawberry</span>'        , '<span class="strawberry">草莓色</span>']], ['lewd'          , ['<span class="lewd">Lewd</span>'                    , '<span class="lewd">淫荡色</span>']], ['grey'          , ['<span class="grey">Grey</span>'                    , '<span class="grey">灰色</span>']], ['light-grey'    , ['<span class="light-grey">Light Grey</span>'        , '<span class="light-grey">浅灰色</span>']], ['tan'           , ['<span class="tan">Tan</span>'                      , '<span class="tan">棕褐色</span>']], ['sand'          , ['<span class="sand">Sand</span>'                    , '<span class="sand">沙色</span>']], ['olive'         , ['<span class="olive">Olive</span>'                  , '<span class="olive">橄榄色</span>']], ['navy'          , ['<span class="navy">Navy Blue</span>'               , '<span class="navy">海军蓝</span>']], ['wine'          , ['<span class="wine">Wine Red</span>'                , '<span class="wine">酒红色</span>']], ['russet'        , ['<span class="russet">Russet</span>'                , '<span class="russet">赤褐色</span>']], ['fleshy'        , ['<span class="fleshy">Fleshy</span>'                , '<span class="fleshy">肉色</span>']], ['brat'          , ['<span class="brat">Brat</span>'                    , '<span class="brat">叛逆色</span>']], ['meek'          , ['<span class="meek">Meek</span>'                    , '<span class="meek">温顺色</span>']], ['def'           , ['<span class="def">Defiant</span>'                  , '<span class="def">反抗色</span>']], ['sub'           , ['<span class="sub">Submissive</span>'               , '<span class="sub">顺从色</span>']], ['relaxed'       , ['<span class="relaxed">Relaxed</span>'              , '<span class="relaxed">放松色</span>']], ['anxious'       , ['<span class="anxious">Anxious</span>'              , '<span class="anxious">焦虑色</span>']], ['veteran'       , ['<span class="veteran">Veteran</span>'              , '<span class="veteran">老兵色</span>']], ['methodical'    , ['<span class="methodical">Methodical</span>'        , '<span class="methodical">有条不紊色</span>']], ['scarred'       , ['<span class="scarred">Scarred</span>'              , '<span class="scarred">伤疤色</span>']], ['tattooed'      , ['<span class="tattooed">Tattooed</span>'            , '<span class="tattooed">纹身色</span>']], ['manager'       , ['<span class="manager">Manager</span>'              , '<span class="manager">经理色</span>']], ['lustful'       , ['<span class="lustful">Lustful</span>'              , '<span class="lustful">欲望色</span>']], ['wraith'        , ['<span class="wraith">Wraith</span>'                , '<span class="wraith">幽灵色</span>']], ['witch'         , ['<span class="witch">Witch</span>'                  , '<span class="witch">巫女色</span>']], ['custom'        , ['Custom'                                            , '自选']] ]>>
     <<language>>
       <<option 'CN'>>
-        <<set _bodywritingSpecialNames to {}>>
-        <<run _bodywritingSpecialList.forEach( special => _bodywritingSpecialNames[_bodywritingSpecialTranslations[special].cn] = special )>>
+        <<set _bodywriting_special_names to {}>>
+        <<run _bodywriting_special_list.forEach( special => _bodywriting_special_names[_bodywriting_special_translations[special].cn] = special )>>
       <<option 'EN'>>
-        <<set _bodywritingSpecialNames to {}>>
-        <<run _bodywritingSpecialList.forEach( special => _bodywritingSpecialNames[_bodywritingSpecialTranslations[special].en] = special )>>
+        <<set _bodywriting_special_names to {}>>
+        <<run _bodywriting_special_list.forEach( special => _bodywriting_special_names[_bodywriting_special_translations[special].en] = special )>>
     <</language>>
     <span class="gold bold"><<lanSwitch 'Custom Bodywriting' '定制涂鸦'>></span><br>
     <<lanSwitch 'Bodywriting properties' '涂鸦属性'>>：
-    <br><<lanSwitch 'Color: ' '颜色：'>><br><<radiobuttonsfrom '_bodywriting.color' _textColorNames>><</radiobuttonsfrom>>
+    <br><<lanSwitch 'Color: ' '颜色：'>><br><<radiobuttonsfrom '_bodywriting.color' _text_color_names>><</radiobuttonsfrom>>
     <div id='DeadwoodRebloomsBodyWriting' style='display:inline'></div><br><<lanSwitch 'Gender: ' '性别：'>>
     <<lanListbox '_bodywriting.gender'>><<option `['Asexual', '无性']` 'n'>><<option `['Male', '男性']` 'm'>><<option `['Female', '女性']` 'f'>><<option `['Hermaphrodite', '双性']` 'h'>><</lanListbox>>
-    <br><<lanSwitch 'Category: ' '类别：'>><<lanListbox '_bodywriting.special' autoselect>><<optionsfrom _bodywritingSpecialNames>><</lanListbox>>
+    <br><<lanSwitch 'Category: ' '类别：'>><<lanListbox '_bodywriting.special' autoselect>><<optionsfrom _bodywriting_special_names>><</lanListbox>>
     <br><<lanSwitch 'Related to the Love Interest?' '与恋爱对象有关？'>>
-    <<set $_bodywritingloveInterestNames = ['None', ...setup.loveInterestNpc.filter(name => isPossibleLoveInterest(name))]>>
-    <<lanListbox '_bodywriting.loveInterest' autoselect>><<optionsfrom $_bodywritingloveInterestNames>><</lanListbox>>
+    <<set $_bodywritinglove_interest_names = ['None', ...setup.loveInterestNpc.filter(name => isPossibleLoveInterest(name))]>>
+    <<lanListbox '_bodywriting.loveInterest' autoselect>><<optionsfrom $_bodywritinglove_interest_names>><</lanListbox>>
     <span
       class='tooltip-anchor linkBlue'
       tooltip="<span class='teal'><<lanSwitch 'This option will only take effect when the category is selected as &quot;Love Interest&quot;' '仅在类别选用&quot;恋爱对象&quot;时，此选项才会生效' >></span>"
@@ -321,15 +321,15 @@
     <br>
     <<language>>
       <<option 'CN'>>
-        <<set _bodywritingPenNames to { 普通笔: 'pen', 耐久笔: 'marker', 口红: 'lipstick', 泥巴: 'mud' }>>
+        <<set _bodywriting_pen_names to { 普通笔: 'pen', 耐久笔: 'marker', 口红: 'lipstick', 泥巴: 'mud' }>>
         把 <<textbox '_bodywriting.text' ''>> 用
-        <<lanListbox '_bodywriting.pen'>><<optionsfrom _bodywritingPenNames>><</lanListbox>> 写在你的
+        <<lanListbox '_bodywriting.pen'>><<optionsfrom _bodywriting_pen_names>><</lanListbox>> 写在你的
         <<listbox '_bodywriting.bodyPart'>><<optionsfrom _bodyPartOptions>><</listbox>> 上
       <<option 'EN'>>
-        <<set _bodywritingPenNames to { Pen: 'pen', Marker: 'marker', Lipstick: 'lipstick', Mud: 'mud' }>>
+        <<set _bodywriting_pen_names to { Pen: 'pen', Marker: 'marker', Lipstick: 'lipstick', Mud: 'mud' }>>
         Write <<textbox '_bodywriting.text' ''>> on your
         <<listbox '_bodywriting.bodyPart'>><<optionsfrom _bodyPartOptions>><</listbox>> with a
-        <<lanListbox '_bodywriting.pen'>><<optionsfrom _bodywritingPenNames>><</lanListbox>>
+        <<lanListbox '_bodywriting.pen'>><<optionsfrom _bodywriting_pen_names>><</lanListbox>>
     <</language>>
     <<lanLink 'confirm' 'capitalize' 'class:no-numberify'>>
       <<set _bodywriting.skin to { writing: _bodywriting.color === 'custom' ? `<span style='color:${_bodywriting.custom}'>${_bodywriting.text}</span>` : `<span class='${_bodywriting.color}'>${_bodywriting.text}</span>`, writ_cn: _bodywriting.color === 'custom' ? `<span style='color:${_bodywriting.custom}'>${_bodywriting.text}</span>` : `<span class='${_bodywriting.color}'>${_bodywriting.text}</span>`, type   : 'text', arrow  : _bodywriting.arrow, lewd   : _bodywriting.lewd, special: _bodywriting.special === 'loveInterest' ? _bodywriting.loveInterest : _bodywriting.special, gender : _bodywriting.gender, degree : 0 }>>

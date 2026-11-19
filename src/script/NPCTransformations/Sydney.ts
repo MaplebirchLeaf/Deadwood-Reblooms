@@ -77,17 +77,28 @@ export default function Sydney(maplebirch: MaplebirchCore): void {
         return next();
       const demon = maplebirch.npc.Transformation.get('Sydney', 'demon');
       if (demon.level < 6 || demon.build < 90) return next();
-      // 临时复用双方自愿场景的原版标记。防护、开关及受孕资格仍由原处理器判断。
-      const variables = name === 'combatInseminate' ? V : T;
-      const overrides = name === 'combatInseminate' ? { vaginaaction: 'forceImpregnation', anusaction: 'forceImpregnation' } : { npcForceImpregnation: true };
-      const previous = Object.keys(overrides).map(key => [key, Object.getOwnPropertyDescriptor(variables, key)] as const);
+      // 原版 0.5.13.8 的受孕宏直接从第十个参数读取强制判定。
+      if (name === 'npcPregnancyRoll') {
+        const argumentCount = this.args.length;
+        const forced = this.args[9];
+        this.args[9] = true;
+        try {
+          return next();
+        } finally {
+          if (argumentCount > 9) this.args[9] = forced;
+          this.args.length = argumentCount;
+        }
+      }
+      // 玩家方沿用原版动作标记，防护和受孕资格仍由原处理器判断。
+      const overrides = { vaginaaction: 'forceImpregnation', anusaction: 'forceImpregnation' };
+      const previous = Object.keys(overrides).map(key => [key, Object.getOwnPropertyDescriptor(V, key)] as const);
       try {
-        Object.assign(variables, overrides);
+        Object.assign(V, overrides);
         return next();
       } finally {
         for (const [key, descriptor] of previous) {
-          if (descriptor) Object.defineProperty(variables, key, descriptor);
-          else delete variables[key];
+          if (descriptor) Object.defineProperty(V, key, descriptor);
+          else delete V[key];
         }
       }
     });

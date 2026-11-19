@@ -12,7 +12,7 @@ class AcademicHonours {
       case 'english':
         return V.englishPlayWell === 1;
       case 'history':
-        return V.LifeSimulation?.historyProject?.status === 'won';
+        return V.LifeSimulation?.history_project?.status === 'won';
     }
   }
 }

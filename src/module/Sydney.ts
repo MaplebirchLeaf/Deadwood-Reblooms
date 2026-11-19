@@ -16,7 +16,7 @@ class Sydney extends Module {
 
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
   public get canMaintain(): boolean {
-    if (!this.available || C.npc.Sydney.state !== 'active' || V.replayScene || V.statFreeze || T.sydneyWorkTogether || V.RobinTemple?.punish?.joint) return false;
+    if (!this.available || C.npc.Sydney.state !== 'active' || V.replayScene || V.statFreeze || T.sydney_work_together || V.RobinTemple?.punish?.joint) return false;
     const value = V.sydney_templeWork === 'garden' ? V.temple_garden : V.sydney_templeWork === 'quarters' ? V.temple_quarters : undefined;
     return Number.isFinite(value) && value < 100;
   }
@@ -31,19 +31,18 @@ class Sydney extends Module {
     if (!state) return;
     const active = this.available;
     const halloweenNight = (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
-    const festivalNight = active && halloweenNight && state.halloweenYear === Time.year && state.sirrisHalloweenVisitYear !== Time.year;
-    const sirrisMorning = active && state.halloweenYear === Time.year && state.sirrisHalloweenVisitYear !== Time.year && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
-    const christmasRest = state.christmasRestYear === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6));
-    const visit = state.estate.visitDay;
+    const festivalNight = active && halloweenNight && state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year;
+    const sirrisMorning =
+      active && state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
+    const christmasRest = state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6));
+    const visit = state.estate.visit_day;
     const estateVisit = visit >= 0 && ((visit === Time.days && Time.hour >= 21) || (visit === Time.days - 1 && Time.hour < 6));
 
     if (active && !V.replayScene) {
-      // 周日午夜的原版祈祷时段与宿舍留宿衔接。
-      if (T.sydney_location === 'temple' && Time.weekDay === 1 && Time.hour === 0 && V.sydney_templeWork === 'pray') V.sydney_templeWork = 'sleep';
       if (festivalNight || sirrisMorning || christmasRest) {
         T.sydney_location = 'temple';
         T.sydney_location_message = 'temple';
-        V.sydney_templeWork = (festivalNight && state.halloweenRestYear === Time.year) || christmasRest ? 'sleep' : 'pray';
+        V.sydney_templeWork = (festivalNight && state.halloween_rest_year === Time.year) || christmasRest ? 'sleep' : 'pray';
       } else if (estateVisit && ['home', 'temple'].includes(T.sydney_location) && V.sydney_templeWork !== 'anguish') {
         T.sydney_location = 'home';
         T.sydney_location_message = 'home';
@@ -52,16 +51,16 @@ class Sydney extends Module {
       }
     }
 
-    T.sydneyAvailable = active && T.sydney_location === 'temple';
-    T.festivalNight = festivalNight;
-    T.sirrisMorning = sirrisMorning;
-    T.dormAccess = active && ['monk', 'priest'].includes(V.temple_rank) && ['monk', 'priest'].includes(V.sydney?.rank) && V.sydneyromance === 1;
-    T.christmasRest = christmasRest;
+    T.sydney_available = active && T.sydney_location === 'temple';
+    T.festival_night = festivalNight;
+    T.sirris_morning = sirrisMorning;
+    T.dorm_access = active && ['monk', 'priest'].includes(V.temple_rank) && ['monk', 'priest'].includes(V.sydney?.rank) && V.sydneyromance === 1;
+    T.christmas_rest = christmasRest;
     // quarters 是宿舍杂务，不能据此认定悉尼就在床铺旁。
-    T.sydneyWorking = T.sydneyAvailable && V.sydney_templeWork === 'quarters';
-    T.sydneyResting = T.sydneyAvailable && V.sydney_templeWork === 'sleep';
-    T.shareSydneyBed = T.dormAccess && T.sydneyResting;
-    T.minutesUntilSirris = Time.month === 10 ? 31 * 60 - (Time.hour * 60 + Time.minute) : Math.max(1, 7 * 60 - (Time.hour * 60 + Time.minute));
+    T.sydney_working = T.sydney_available && V.sydney_templeWork === 'quarters';
+    T.sydney_resting = T.sydney_available && V.sydney_templeWork === 'sleep';
+    T.share_sydney_bed = T.dorm_access && T.sydney_resting;
+    T.minutes_until_sirris = Time.month === 10 ? 31 * 60 - (Time.hour * 60 + Time.minute) : Math.max(1, 7 * 60 - (Time.hour * 60 + Time.minute));
   }
 
   /** 门前叙事与窗户灯光共用原版日程和现有同住判定。 */

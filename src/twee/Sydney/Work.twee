@@ -2,14 +2,14 @@
 <!-- 每次点击重新读取日程。结束后复查同场状态，不提前发放共同劳动收益。 -->
 <<widget 'deadwood-reblooms-sydney-work-check'>>
   <<sydneySchedule>>
-  <<set _workTogether to maplebirch.get('Sydney')?.available and _sydneyAvailable
+  <<set _work_together to maplebirch.get('Sydney')?.available and _sydney_available
     and $location is 'temple' and $sydney_templeWork is _args[0]
     and $exposed lt 1 and !pcAreArmsBound('both') and $stress lt $stressmax
     and !$combat and !$possessed and !$replayScene and !$statFreeze
     and !$nextPassage and !$nextPassageCheck and !$eventforced and !isPregnancyEnding()
     and (_args[1] is 'followup' ? $SydneyExpansion[_args[0] + 'Day'] is Time.days : $SydneyExpansion[_args[0] + 'Day'] isnot Time.days)>>
-  <<if _workTogether and !_args[1]>>
-    <<set _workTogether to Time.dayState isnot 'night' and V['temple_' + _args[0]] lt 100
+  <<if _work_together and !_args[1]>>
+    <<set _work_together to Time.dayState isnot 'night' and V['temple_' + _args[0]] lt 100
       and (_args[0] is 'garden' ? Time.hour gte 7 and Time.hour lt 10 : Time.hour gte 17 and Time.hour lt 20)>>
   <</if>>
 <</widget>>
@@ -17,18 +17,18 @@
 <!-- 原版的随机工作事件继续保留，这里仅增加悉尼确实在同一地点时的固定同行选项。 -->
 <<widget 'deadwood-reblooms-sydney-garden-work-link'>><<silently>>
   <<deadwood-reblooms-sydney-work-check 'garden'>>
-<</silently>><<if _workTogether>>
+<</silently>><<if _work_together>>
   <<templeicon 'garden'>>
   <<lanLink ['Tend the garden with Sydney (1:00)', '和悉尼一起打理花园 (1:00)'] 'Deadwood Reblooms Sydney Garden Work'>>
     <<deadwood-reblooms-sydney-work-check 'garden'>>
-    <<if _workTogether>>
-      <<set _cleaningSource to $passage, _cleaningDay to Time.days>>
-      <<set _sydneyWorkTogether to true>>
+    <<if _work_together>>
+      <<set _sydney_cleaning_source to $passage, _sydney_cleaning_day to Time.days>>
+      <<set _sydney_work_together to true>>
       <<pass 60>>
-      <<unset _sydneyWorkTogether>>
+      <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'garden' true>>
-      <<if _workTogether and $passage is _cleaningSource and Time.days is _cleaningDay>>
-        <<set $SydneyExpansion.gardenDay to Time.days>>
+      <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
+        <<set $SydneyExpansion.garden_day to Time.days>>
         <<set $temple_garden to Math.min(100, $temple_garden + 6)>>
         <<grace 1 monk>><<tiredness 6>><<tending 1>>
         <<deadwood-sydney-steadfast>>
@@ -40,18 +40,18 @@
 
 <<widget 'deadwood-reblooms-sydney-quarters-work-link'>><<silently>>
   <<deadwood-reblooms-sydney-work-check 'quarters'>>
-<</silently>><<if _workTogether>>
+<</silently>><<if _work_together>>
   <<choreicon 'sweep'>>
   <<lanLink ['Tidy the quarters with Sydney (1:00)', '和悉尼一起整理宿舍 (1:00)'] 'Deadwood Reblooms Sydney Quarters Work'>>
     <<deadwood-reblooms-sydney-work-check 'quarters'>>
-    <<if _workTogether>>
-      <<set _cleaningSource to $passage, _cleaningDay to Time.days>>
-      <<set _sydneyWorkTogether to true>>
+    <<if _work_together>>
+      <<set _sydney_cleaning_source to $passage, _sydney_cleaning_day to Time.days>>
+      <<set _sydney_work_together to true>>
       <<pass 60>>
-      <<unset _sydneyWorkTogether>>
+      <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'quarters' true>>
-      <<if _workTogether and $passage is _cleaningSource and Time.days is _cleaningDay>>
-        <<set $SydneyExpansion.quartersDay to Time.days>>
+      <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
+        <<set $SydneyExpansion.quarters_day to Time.days>>
         <<set $temple_quarters to Math.min(100, $temple_quarters + 6)>>
         <<grace 1 monk>><<housekeeping 1 1000>>
         <<deadwood-sydney-steadfast>>
@@ -63,18 +63,18 @@
 
 <!-- 苦难审判日只补长椅旁的准备对白，夜间审判本身仍由原版处理。 -->
 <<widget 'deadwood-reblooms-sydney-trial-talk-link'>><<silently>>
-  <<if _sydneyAvailable is undefined>>
+  <<if _sydney_available is undefined>>
     <<sydneySchedule>>
   <</if>>
-  <<set _canTalkBeforeTrial to _sydneyAvailable and $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour lt 20 and !$weekly.trialFailed and $exposed lte 0 and $SydneyExpansion.trialTalkDay isnot Time.days>>
-<</silently>><<if _canTalkBeforeTrial>>
-  <<templeicon 'pew'>><<lanLink ['Sit with Sydney by the pew (0:10)', '在长椅旁陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>><<set $phase to 'sydney-trial-talk'>><<set $SydneyExpansion.trialTalkDay to Time.days>><<pass 10>><</lanLink>><br>
+  <<set _can_talk_before_trial to _sydney_available and $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour lt 20 and !$weekly.trialFailed and $exposed lte 0 and $SydneyExpansion.trial_talk_day isnot Time.days>>
+<</silently>><<if _can_talk_before_trial>>
+  <<templeicon 'pew'>><<lanLink ['Sit with Sydney by the pew (0:10)', '在长椅旁陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>><<set $phase to 'sydney-trial-talk'>><<set $SydneyExpansion.trial_talk_day to Time.days>><<pass 10>><</lanLink>><br>
 <</if>><</widget>>
 
 :: Deadwood Reblooms Sydney Garden Work
 <<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'garden' 'followup'>>
 <<if $phase isnot 'sydney-garden-work'
-  or !_workTogether>>
+  or !_work_together>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>
@@ -113,7 +113,7 @@
 :: Deadwood Reblooms Sydney Garden Help
 <<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'garden' 'followup'>>
 <<if $phase isnot 'sydney-garden-help'
-  or !_workTogether or pcAreArmsBound('both')>>
+  or !_work_together or pcAreArmsBound('both')>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>
@@ -139,7 +139,7 @@
 :: Deadwood Reblooms Sydney Garden Tease
 <<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'garden' 'followup'>>
 <<if $phase isnot 'sydney-garden-tease'
-  or !_workTogether or !maplebirch.get('Sydney').canTease>>
+  or !_work_together or !maplebirch.get('Sydney').canTease>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>
@@ -179,12 +179,12 @@
 
 :: Deadwood Reblooms Sydney Quarters Work
 <<set $outside to 0>><<set $location to 'temple'>>
-<<if _sydneyAvailable is undefined>>
+<<if _sydney_available is undefined>>
   <<sydneySchedule>>
 <</if>>
 <<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>
 <<if $phase isnot 'sydney-quarters-work'
-  or !_workTogether>>
+  or !_work_together>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>
@@ -212,7 +212,7 @@
       <</if>>
   <</language>>
   <br><br>
-  <<if _dormAccess>>
+  <<if _dorm_access>>
     <<wardrobeicon>><<lanLink ['Help Sydney put away the robes', '帮悉尼收好修道袍'] 'Deadwood Reblooms Sydney Dorm Wardrobe'>><</lanLink>><br>
   <<else>>
     <<icon 'temple/folded-laundry.png'>><<lanLink ['Help Sydney put away the laundry (0:10)', '帮悉尼收好衣物 (0:10)'] 'Deadwood Reblooms Sydney Quarters Help'>><<set $phase to 'sydney-quarters-help'>><<pass 10>><</lanLink>><br>
@@ -322,7 +322,7 @@
 :: Deadwood Reblooms Sydney Quarters Help
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>
 <<if $phase isnot 'sydney-quarters-help'
-  or !_workTogether or pcAreArmsBound('both')>>
+  or !_work_together or pcAreArmsBound('both')>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>
@@ -344,7 +344,7 @@
 :: Deadwood Reblooms Sydney Quarters Tease
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>
 <<if $phase isnot 'sydney-quarters-tease'
-  or !_workTogether or !maplebirch.get('Sydney').canTease>>
+  or !_work_together or !maplebirch.get('Sydney').canTease>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<unset $phase>>

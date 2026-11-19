@@ -1,7 +1,7 @@
 :: Deadwood Whitney Aftercare Widgets [widget]
 <!-- 营救后的课前、午休或放学时开放，原版强制事件先行，交谈留足十分钟。 -->
 <<widget 'deadwood-whitney-aftercare-ready'>><<silently>>
-  <<set _whitneyAftercareReady to !!$WhitneyExpansion?.rescued and $whitneyReunionScene is undefined
+  <<set _whitney_aftercare_ready to !!$WhitneyExpansion?.rescued and $whitneyReunionScene is undefined
     and ['active', 'rescued'].includes(C.npc.Whitney.state) and Time.schoolDay and !isInPark('whitney')
     and ['morning', 'lunch', 'afternoon'].includes($schoolstate) and $location is 'school' and $outside is 1
     and Time.hour * 60 + Time.minute lt ($schoolstate is 'morning' ? 9 * 60 : $schoolstate is 'lunch' ? 13 * 60 : 17 * 60) - (_args[0] ? 0 : 10)
@@ -11,7 +11,7 @@
 
 <<widget 'deadwood-whitney-aftercare-link'>>
   <<deadwood-whitney-aftercare-ready>>
-  <<if _whitneyAftercareReady>>
+  <<if _whitney_aftercare_ready>>
     <<socialiseicon>><<lanLink ['Talk to Whitney (0:10)', '去找惠特尼说话 (0:10)'] 'Deadwood Whitney Aftercare'>><</lanLink>><br><br>
   <</if>>
 <</widget>>
@@ -133,14 +133,14 @@
 <<set $outside to 1>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
 <<deadwood-whitney-aftercare-ready>>
-<<if !_whitneyAftercareReady>>
+<<if !_whitney_aftercare_ready>>
   <<lanSwitch 'You cannot stop to talk with Whitney now.' '你现在没法留下来和惠特尼说话。'>><br><br>
 <<else>>
-  <<set _aftercareReturning to $WhitneyExpansion.aftercare_day gte 0>>
+  <<set _aftercare_returning to $WhitneyExpansion.aftercare_day gte 0>>
   <<pass 10>><<schooleffects>>
   <<deadwood-whitney-aftercare-ready true>>
   <<if $passage isnot 'Deadwood Whitney Aftercare'>><<exit>><</if>>
-  <<if !_whitneyAftercareReady>>
+  <<if !_whitney_aftercare_ready>>
     <<lanSwitch 'Whitney heads off before you can finish talking.' '还没聊完，惠特尼便走开了。'>><br><br>
     <<getouticon>><<lanLink ['Return to the front courtyard', '返回前庭'] 'School Front Courtyard'>><</lanLink>><<exit>>
   <</if>>
@@ -149,7 +149,7 @@
   <<npc Whitney>><<person1>>
   <<language>>
     <<option 'EN'>>
-      <<if _aftercareReturning>>
+      <<if _aftercare_returning>>
         Whitney and <<his>> friends crowd around a phone by the gate. Someone laughs. Whitney pushes the phone away and looks at you.
       <<else>>
         Whitney stands by the gate with <<his>> friends. One of them asks about the days <<he>> disappeared. Whitney's smile vanishes. "Drop it." <<He>> spots you and waves the others away.
@@ -171,7 +171,7 @@
         "There's our fucking referee." Whitney grins. "Still owe me a point."
       <</if>>
     <<option 'CN'>>
-      <<if _aftercareReturning>>
+      <<if _aftercare_returning>>
         惠特尼和朋友们站在校门边，挤在一部手机前。有人笑出声，<<he>>把手机推开，看向了你。
       <<else>>
         惠特尼和朋友们站在校门边。一人问起<<he>>失踪的几天，<<his>>脸上的笑容立刻没了。“别提了。”<<He>>看见你，挥手让其他人先走。
@@ -205,16 +205,16 @@
 <br><br><<getouticon>><<lanLink ['Return to the front courtyard', '返回前庭'] 'School Front Courtyard'>><</lanLink>>
 
 :: Deadwood Whitney Aftercare Answer
-<<set $_aftercareChoice to ['whitney-aftercare-space', 'whitney-aftercare-walk'].includes($phase) ? $phase : null>>
-<<if $_aftercareChoice>><<unset $phase>><</if>>
+<<set $_aftercare_choice to ['whitney-aftercare-space', 'whitney-aftercare-walk'].includes($phase) ? $phase : null>>
+<<if $_aftercare_choice>><<unset $phase>><</if>>
 <<set $outside to 1>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<deadwood-whitney-aftercare-ready 'answer'>>
-<<if !$_aftercareChoice or !_whitneyAftercareReady
-  or ($_aftercareChoice is 'whitney-aftercare-walk' and !isLoveInterest('Whitney'))>>
+<<if !$_aftercare_choice or !_whitney_aftercare_ready
+  or ($_aftercare_choice is 'whitney-aftercare-walk' and !isLoveInterest('Whitney'))>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<npc Whitney>><<person1>>
-  <<if $_aftercareChoice is 'whitney-aftercare-walk' and isLoveInterest('Whitney')>>
+  <<if $_aftercare_choice is 'whitney-aftercare-walk' and isLoveInterest('Whitney')>>
     <<language>>
       <<option 'EN'>>
         You walk beside Whitney towards the doors. <<He>> hooks an arm around your shoulders, steering you past the other students. "Keep up, <<bitch>>." When someone steps into your path, <<he>> tells them to move.
@@ -368,7 +368,7 @@
   or !(Time.dayState is 'dawn' or (Time.dayState is 'day' and Weather.precipitation is 'none' and !Time.schoolDay and ![3, 6, 7].includes(Time.weekDay)))>>
   <<lanSwitch 'Whitney has gone back inside.' '惠特尼已经回到屋里。'>><br><br>
 <<else>>
-  <<set _flatWasDawn to Time.dayState is 'dawn'>>
+  <<set _flat_was_dawn to Time.dayState is 'dawn'>>
   <<pass 5>>
   <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'flats' or $passage isnot 'Deadwood Whitney Flats' or !['active', 'rescued'].includes(C.npc.Whitney.state)>><<exit>><</if>>
   <<set $WhitneyExpansion.flats_day to Time.days>>
@@ -391,7 +391,7 @@
   <<npcincr Whitney love 1>><<glove>>
   <br><br>
   <<getinicon>>
-  <<if _flatWasDawn>>
+  <<if _flat_was_dawn>>
     <<lanLink ['Ask to come in', '请求进屋'] 'Whitney Home Knock Dawn'>><</lanLink>>
   <<else>>
     <<lanLink ['Enter the flat', '走进公寓'] 'Whitney Home Enter'>><</lanLink>>

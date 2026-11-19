@@ -3,7 +3,7 @@
 <<widget 'deadwood-pirate-raid-pool'>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.harbour?.raid or $passage isnot 'Pirate Deck' or $location isnot 'pirate_ship' or $combat or $replayScene or $statFreeze or $frozenValues or $possessed or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<if $MoreTransformations.harbour.raid.stage and Math.floor(Time.days) - $MoreTransformations.harbour.raid.day gte 3>>
-    <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needsEffects to false>>
+    <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false>>
   <</if>>
   <<if Weather.dayState is 'night' and !$MoreTransformations.harbour.raid.stage and Math.floor(Time.days) - $MoreTransformations.harbour.raid.day gte 3 and $stress lt $stressmax and $eventskip is 0 and ($pirate_journey is undefined or $pirate_journey gt 1)>>
     <<addinlineevent 'deadwood_pirate_raid' `Weather.bloodMoon ? 1.5 : 0.5`>>
@@ -13,22 +13,22 @@
 <</widget>>
 
 <<widget 'deadwood-pirate-raid-intro'>>
-  <<set _shipRaid to $MoreTransformations?.harbour?.raid>>
-  <<if !_shipRaid or !maplebirch.get('MoreTransformations') or $location isnot 'pirate_ship' or $combat or $replayScene or $statFreeze or $frozenValues or $possessed or $nextPassage or $nextPassageCheck>><<exit>><</if>>
-  <<if !_shipRaid.stage>>
+  <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
+  <<if !_ship_raid or !maplebirch.get('MoreTransformations') or $location isnot 'pirate_ship' or $combat or $replayScene or $statFreeze or $frozenValues or $possessed or $nextPassage or $nextPassageCheck>><<exit>><</if>>
+  <<if !_ship_raid.stage>>
     <<dread 250>><<sanity -30>>
-    <<set _shipRaid.day to Math.floor(Time.days), _shipRaid.stage to 'choice', _shipRaid.outcome to '', _shipRaid.approach to Weather.bloodMoon ? 'blood' : either('bell', 'dark'), _shipRaid.talked to false, _shipRaid.rested to false, _shipRaid.needsEffects to false, _shipRaid.encounters += 1>>
+    <<set _ship_raid.day to Math.floor(Time.days), _ship_raid.stage to 'choice', _ship_raid.outcome to '', _ship_raid.approach to Weather.bloodMoon ? 'blood' : either('bell', 'dark'), _ship_raid.talked to false, _ship_raid.rested to false, _ship_raid.needs_effects to false, _ship_raid.encounters += 1>>
   <</if>>
-  <<if _shipRaid.stage isnot 'choice'>><<exit>><</if>>
+  <<if _ship_raid.stage isnot 'choice'>><<exit>><</if>>
   <<if Weather.dayState isnot 'night'>>
     <<lanSwitch 'Morning light spreads across the deck. The crew cut the last trailing ropes. There is no sign of the other ship.' '晨光洒上甲板。船员们砍断最后几根绳索，那艘船已经不见了。'>><br><br>
     <<getouticon>><<lanLink ['Return to the deck', '返回甲板'] 'Pirate Deck'>>
       <<if $MoreTransformations.harbour.raid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needsEffects to false, $eventskip to 1>>
+        <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false, $eventskip to 1>>
       <</if>>
     <</lanLink>><br><<exit>>
   <</if>>
-  <<switch _shipRaid.approach>>
+  <<switch _ship_raid.approach>>
     <<case 'dark'>>
       <<lanSwitch 'A wet rope strikes the hull. You lean over the rail. An unlit ship is drawing alongside, its barnacled hull scraping yours. A hook catches the wood beside your hand.' '一根湿绳拍在船身上。你探头望向船边，一艘没有航灯的船正靠过来，结满藤壶的船身擦过你们的船。一只铁钩扣住你手边的栏杆。'>>
     <<case 'blood'>>
@@ -40,20 +40,20 @@
     <<option 'EN'>>
       Pale fingers grip the rail. A sailor brings a belaying pin down on them. Bone cracks, but the hand holds fast. Another figure climbs aboard, dripping seawater onto the deck.
       <br><br>
-      <<if _shipRaid.encounters gt 1>>"Back again?" Zephyr shouts. "Cut the ropes! Keep them off me cargo!"
+      <<if _ship_raid.encounters gt 1>>"Back again?" Zephyr shouts. "Cut the ropes! Keep them off me cargo!"
       <<else>>"Boarders!" Zephyr draws a pistol. "Guard the hatch! Don't let those drowned thieves near me cargo!"<</if>>
       The crew rush forward with cutlasses and belaying pins. A wave slams the hulls together. A sailor loses their footing and falls between the ships. You hear splashing below.
     <<option 'CN'>>
       苍白的手指扣住船舷。一名水手用插销棒砸了下去，骨头咔嚓一响，那只手却还抓着木头。另一个人翻上甲板，衣服往下淌着海水。
       <br><br>
-      <<if _shipRaid.encounters gt 1>>“又来了？”泽菲尔喊道。“给老子砍断绳子！别让他们碰货！”
+      <<if _ship_raid.encounters gt 1>>“又来了？”泽菲尔喊道。“给老子砍断绳子！别让他们碰货！”
       <<else>>“有人登船！”泽菲尔拔出手枪。“守住舱口！别让那帮淹死的贼搬走老子的货！”<</if>>
       船员们拿着水手刀和插销棒冲上前。一个浪头将两艘船撞在一起，一名水手脚下不稳，跌进两船之间。下面传来挣扎的水声。
   <</language>><br><br>
-  <<if _shipRaid.encounters gt 1>>
+  <<if _ship_raid.encounters gt 1>>
     <<lanSwitch 'You remember how those dead hands refused to let go. The crew bring a spar to prise them off the rail.' '你记得那些死人手怎么砸都不肯松开。船员们抬来一根长杆，要把它们撬下去。'>><br><br>
   <</if>>
-  <<if _shipRaid.approach is 'blood'>>
+  <<if _ship_raid.approach is 'blood'>>
     <<lanSwitch 'One boarder is much larger than the others. It hauls itself aboard with one hand, weed trailing from its clothes. The railing bends under its weight.' '其中一个登船者比其他人高大得多。它单手撑上船舷，衣服上拖着海草，栏杆被它压得弯了下去。'>><br><br>
   <</if>>
   <<if maplebirch.get('MoreTransformations')?.Undead.active>>
@@ -62,7 +62,7 @@
     <<lanSwitch 'A familiar light stirs beneath your skin. The corpse hisses and leans away, but its fingers stay hooked over the rail.' '熟悉的光芒在你皮肤下流动。尸体嘶叫着向后躲，手指却还扣在栏杆上。'>><br><br>
   <</if>>
   <<if $pirate_rank gte 1>>
-    <<if _shipRaid.encounters gt 1>>
+    <<if _ship_raid.encounters gt 1>>
       <<lanSwitch 'A crewmate thrusts a coil of rope into your hands. "Ye know what to do, mate. Watch those hooks!"' '一个船员将绳子塞进你手里。“知道该怎么干吧，伙计。小心铁钩！”'>>
     <<else>>
       <<lanSwitch 'A crewmate holds out a rope. "Help at the rail, mate! Keep them off the deck!"' '一个船员递来绳子。“去船边帮忙，伙计！别让他们上来！”'>>
@@ -86,13 +86,13 @@
   <<if !pcAreArmsBound('any')>>
     <<set $skulduggerydifficulty to 400>>
     <<icon 'coldmoon-harbour/cut-boarding-ropes.png'>><<lanLink ['Cut the boarding ropes (0:03)', '斩断登船绳 (0:03)'] 'Deadwood Pirate Raid Finish'>>
-      <<set _shipRaid to $MoreTransformations.harbour.raid>>
-      <<if _shipRaid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
+      <<set _ship_raid to $MoreTransformations.harbour.raid>>
+      <<if _ship_raid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
         <<set $skulduggerydifficulty to 400>><<skulduggerycheck 'silent'>>
-        <<set _shipRaid.outcome to $skulduggerysuccess is 1 and currentSkillValue('physique') gte random(Math.ceil($physiquemax * 0.15), Math.ceil($physiquemax * 0.45)) ? 'ropes' : 'ropes_failed', _shipRaid.stage to 'resolved', _shipRaid.needsEffects to true>>
+        <<set _ship_raid.outcome to $skulduggerysuccess is 1 and currentSkillValue('physique') gte random(Math.ceil($physiquemax * 0.15), Math.ceil($physiquemax * 0.45)) ? 'ropes' : 'ropes_failed', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
         <<skulduggeryuse>><<physique 1 'noMessage'>><<tiredness 5>>
-        <<if _shipRaid.outcome is 'ropes'>>
-          <<set _shipRaid.victories += 1>><<pirate_status 2>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
+        <<if _ship_raid.outcome is 'ropes'>>
+          <<set _ship_raid.victories += 1>><<pirate_status 2>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
         <<else>>
           <<pain 4>><<stress 4>>
         <</if>>
@@ -104,12 +104,12 @@
   <</if>>
   <<if !pcAreArmsBound('any') and $leftleg isnot 'bound' and $rightleg isnot 'bound'>>
     <<swimicon>><<lanLink ['Rescue the sailor (0:05)', '救起落水的船员 (0:05)'] 'Deadwood Pirate Raid Finish'>>
-      <<set _shipRaid to $MoreTransformations.harbour.raid>>
-      <<if _shipRaid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set _shipRaid.outcome to currentSkillValue('swimmingskill') gte random(200, 600) and currentSkillValue('physique') gte random(Math.ceil($physiquemax * 0.1), Math.ceil($physiquemax * 0.35)) ? 'rescue' : 'rescue_failed', _shipRaid.stage to 'resolved', _shipRaid.needsEffects to true>>
+      <<set _ship_raid to $MoreTransformations.harbour.raid>>
+      <<if _ship_raid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
+        <<set _ship_raid.outcome to currentSkillValue('swimmingskill') gte random(200, 600) and currentSkillValue('physique') gte random(Math.ceil($physiquemax * 0.1), Math.ceil($physiquemax * 0.35)) ? 'rescue' : 'rescue_failed', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
         <<swimmingskilluse>><<physique 1 'noMessage'>><<tiredness 10>><<water>>
-        <<if _shipRaid.outcome is 'rescue'>>
-          <<set _shipRaid.rescues += 1>><<pirate_status 3>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
+        <<if _ship_raid.outcome is 'rescue'>>
+          <<set _ship_raid.rescues += 1>><<pirate_status 3>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
         <<else>>
           <<pain 4>><<stress 6>>
         <</if>>
@@ -121,7 +121,7 @@
   <</if>>
   <<getouticon>><<lanLink ['Take cover below deck (0:05)', '躲回船舱 (0:05)'] 'Deadwood Pirate Raid Finish'>>
     <<if $MoreTransformations.harbour.raid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-      <<set $MoreTransformations.harbour.raid.outcome to 'shelter', $MoreTransformations.harbour.raid.stage to 'resolved', $MoreTransformations.harbour.raid.needsEffects to true>>
+      <<set $MoreTransformations.harbour.raid.outcome to 'shelter', $MoreTransformations.harbour.raid.stage to 'resolved', $MoreTransformations.harbour.raid.needs_effects to true>>
       <<stress 3>><<pass 5>>
     <</if>>
   <</lanLink>><<gstress>><br>
@@ -129,13 +129,13 @@
 
 <!-- 仅由战斗的结束链接调用。先保存结果，原版 endcombat 自行清理事件。 -->
 <<widget 'deadwood-pirate-raid-end'>>
-  <<set _shipRaid to $MoreTransformations?.harbour?.raid>>
-  <<if _shipRaid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or ($pain gte 100 and $willpowerpain is 0))>>
+  <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
+  <<if _ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or ($pain gte 100 and $willpowerpain is 0))>>
     <<if !$replayScene and !$statFreeze and !$frozenValues>>
-      <<set _shipRaid.outcome to $enemyhealth lte 0 ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : $pain gte 100 and $willpowerpain is 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 ? 'fight_lost' : 'escaped', _shipRaid.stage to 'resolved', _shipRaid.needsEffects to true>>
-      <<if _shipRaid.outcome is 'fight_won'>>
-        <<set _shipRaid.victories += 1>><<pirate_status 3>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
-      <<elseif _shipRaid.outcome is 'escaped'>>
+      <<set _ship_raid.outcome to $enemyhealth lte 0 ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : $pain gte 100 and $willpowerpain is 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 ? 'fight_lost' : 'escaped', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
+      <<if _ship_raid.outcome is 'fight_won'>>
+        <<set _ship_raid.victories += 1>><<pirate_status 3>><<npcincr Zephyr love 1>><<sanity 10>><<psyche-rest 0 150>>
+      <<elseif _ship_raid.outcome is 'escaped'>>
         <<psyche-rest 0 100>>
       <</if>>
     <</if>>
@@ -145,12 +145,12 @@
 <</widget>>
 
 <<widget 'deadwood-pirate-raid-journal'>>
-  <<set _shipRaid to $MoreTransformations?.harbour?.raid>>
-  <<if ['choice', 'fight_pending', 'fight', 'resolved'].includes(_shipRaid?.stage)>>
+  <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
+  <<if ['choice', 'fight_pending', 'fight', 'resolved'].includes(_ship_raid?.stage)>>
     <div class='bold'><<lanSwitch 'Boarders in the fog' '雾中的登船者'>></div>
     <ul class='journal'><li>
-      <<if $location is 'pirate_ship' and !(_shipRaid.stage is 'fight' and !($combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'))>>
-        <<if _shipRaid.stage is 'resolved'>>
+      <<if $location is 'pirate_ship' and !(_ship_raid.stage is 'fight' and !($combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'))>>
+        <<if _ship_raid.stage is 'resolved'>>
           <<lanSwitch 'The dead boarders have been driven off. The sailors are clearing the deck.' '登船的亡灵已被击退，水手们正在清理甲板。'>>
         <<else>>
           <<lanSwitch "A ghost ship drew alongside Zephyr's vessel. The crew are fighting off the boarders. You have not seen how it ends." '一艘鬼船靠近了泽菲尔的船，船员们正在抵抗登船者。你还不知道这场袭击会如何结束。'>>
@@ -168,34 +168,34 @@
       or $passage isnot 'Pirate Deck' or $location isnot 'pirate_ship' or $combat or $replayScene or $statFreeze or $frozenValues
       or $possessed or $eventforced or $nextPassage or $nextPassageCheck or $stress gte $stressmax>><<exit>><</if>>
   <!-- 船舱导航只出现在原版普通菜单中，到港和强制事件先处理完才恢复袭击。 -->
-  <<set $_raidDeckMenu to Array.from(document.querySelectorAll('#passage-content [data-passage]')).some(link => link.dataset.passage is 'Pirate Cabin')>>
-  <<if $_raidDeckMenu>>
+  <<set $_raid_deck_menu to Array.from(document.querySelectorAll('#passage-content [data-passage]')).some(link => link.dataset.passage is 'Pirate Cabin')>>
+  <<if $_raid_deck_menu>>
     <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['See how the crew are doing', '去船员那边看看'] 'Deadwood Pirate Raid'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Pirate Raid
-<<set _shipRaid to $MoreTransformations?.harbour?.raid>>
+<<set _ship_raid to $MoreTransformations?.harbour?.raid>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if $location is 'pirate_ship' and _shipRaid?.stage is 'choice' and !$combat>>
+<<if $location is 'pirate_ship' and _ship_raid?.stage is 'choice' and !$combat>>
   <<set $outside to 1>><<effects>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid'>><</lanLink>></span><<nexttext>>
   <<else>>
     <<deadwood-pirate-raid-intro>>
   <</if>>
-<<elseif $location is 'pirate_ship' and ((_shipRaid?.stage is 'fight_pending' and !$combat) or (_shipRaid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'))>>
+<<elseif $location is 'pirate_ship' and ((_ship_raid?.stage is 'fight_pending' and !$combat) or (_ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'))>>
   <<include 'Deadwood Pirate Raid Fight'>>
-<<elseif $location is 'pirate_ship' and _shipRaid?.stage is 'resolved' and !$combat>>
+<<elseif $location is 'pirate_ship' and _ship_raid?.stage is 'resolved' and !$combat>>
   <<include 'Deadwood Pirate Raid Finish'>>
 <<else>>
   <<lanSwitch 'There are no boarders here. You did not see how the raid ended.' '这里已经没有登船者了，你没能看到袭击如何结束。'>><br><br>
   <<if $location is 'pirate_ship' and !$combat>>
     <<getouticon>><<lanLink ['Return to the deck', '返回甲板'] 'Pirate Deck'>>
       <<if $MoreTransformations?.harbour?.raid and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needsEffects to false, $eventskip to 1>>
+        <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false, $eventskip to 1>>
       <</if>>
     <</lanLink>><br>
   <<else>>
@@ -204,19 +204,19 @@
 <</if>>
 
 :: Deadwood Pirate Raid Fight [DefaultCombat]
-<<set _shipRaid to $MoreTransformations?.harbour?.raid>>
+<<set _ship_raid to $MoreTransformations?.harbour?.raid>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid Fight'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if $location isnot 'pirate_ship' or !['fight_pending', 'fight'].includes(_shipRaid?.stage) or ($combat and $NPCList[0]?.per isnot 'deadwood_ship_undead')>>
+<<if $location isnot 'pirate_ship' or !['fight_pending', 'fight'].includes(_ship_raid?.stage) or ($combat and $NPCList[0]?.per isnot 'deadwood_ship_undead')>>
   <<include 'Deadwood Pirate Raid'>><<exit>>
 <</if>>
-<<if _shipRaid.stage is 'fight_pending' and ($replayScene or $statFreeze or $frozenValues or $possessed)>>
+<<if _ship_raid.stage is 'fight_pending' and ($replayScene or $statFreeze or $frozenValues or $possessed)>>
   <<getouticon>><<lanLink ['Return to the deck', '返回甲板'] 'Pirate Deck'>><</lanLink>><br><<exit>>
 <</if>>
 <<set $outside to 1>>
-<<if _shipRaid.stage is 'fight_pending' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
-  <<if _shipRaid.outcome is 'contact'>>
+<<if _ship_raid.stage is 'fight_pending' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
+  <<if _ship_raid.outcome is 'contact'>>
     <<language>>
       <<option 'EN'>>
         You lean over the broken rail. A jawless corpse paces the other deck. <span @class="'purple ' + basicHypnoCss()">Through the waves and shouting, a raspy voice gives a clear order to work the capstan. You hold your breath, trying to make out the next command.</span> Cold fingers suddenly close around your forearm. You brace your feet against the deck as the corpse uses your arm to haul itself over the rail.
@@ -225,14 +225,14 @@
     <</language>><br><br>
   <</if>>
   <<endevent>><<generateNPC 1 'a'>>
-  <<set $finish to 0, $consensual to 0, $NPCList[0].per to 'deadwood_ship_undead', $NPCList[0].skincolour to 'ghost', $NPCList[0].monster to 'monster', $NPCList[0].health to _shipRaid.approach is 'blood' ? 360 : 300, $NPCList[0].healthmax to $NPCList[0].health, $NPCList[0].role to lanSwitch('undead pirate', '亡灵海盗'), $NPCList[0].fullDescription to lanSwitch('undead pirate', '亡灵海盗')>>
+  <<set $finish to 0, $consensual to 0, $NPCList[0].per to 'deadwood_ship_undead', $NPCList[0].skincolour to 'ghost', $NPCList[0].monster to 'monster', $NPCList[0].health to _ship_raid.approach is 'blood' ? 360 : 300, $NPCList[0].healthmax to $NPCList[0].health, $NPCList[0].role to lanSwitch('undead pirate', '亡灵海盗'), $NPCList[0].fullDescription to lanSwitch('undead pirate', '亡灵海盗')>>
   <<npcClothesType $NPCList[0] 'docker2'>>
   <<person1>><<neutral 1>><<maninit>><<npcidlegenitals>>
-  <<set $enemytrust to -30, $enemyanger to 40, $enemystrength to _shipRaid.approach is 'blood' ? 20000 : 18000, _shipRaid.stage to 'fight'>>
+  <<set $enemytrust to -30, $enemyanger to 40, $enemystrength to _ship_raid.approach is 'blood' ? 20000 : 18000, _ship_raid.stage to 'fight'>>
   <<if C.npc.Zephyr.init is 1 and C.npc.Zephyr.state is 'active'>><<companions-add `C.npc.Zephyr` 'deadwood-zephyr-support'>><</if>>
   <<lanSwitch 'The dead pirate reaches for you, water streaming from its sleeves. You knock its hands aside and brace yourself on the swaying deck.' '亡灵海盗伸手抓向你，袖口不断淌着海水。你架开它的手，在摇晃的甲板上站稳。'>><br><br>
 <</if>>
-<<if _shipRaid.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'>>
+<<if _ship_raid.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_ship_undead'>>
   <<effects>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid Fight'>><</lanLink>></span><<nexttext>><<exit>>
@@ -252,24 +252,24 @@
 <</if>>
 
 :: Deadwood Pirate Raid Finish
-<<set _shipRaid to $MoreTransformations?.harbour?.raid>>
-<<if _shipRaid?.stage is 'resolved' and _shipRaid.outcome is 'fight_lost' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
+<<set _ship_raid to $MoreTransformations?.harbour?.raid>>
+<<if _ship_raid?.stage is 'resolved' and _ship_raid.outcome is 'fight_lost' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
   <<goto 'Deadwood Ghost Ship Capture'>><<exit>>
 <</if>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid Finish'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if $location isnot 'pirate_ship' or _shipRaid?.stage isnot 'resolved' or $combat>>
+<<if $location isnot 'pirate_ship' or _ship_raid?.stage isnot 'resolved' or $combat>>
   <<include 'Deadwood Pirate Raid'>><<exit>>
 <</if>>
-<<if _shipRaid.needsEffects and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
-  <<set _shipRaid.needsEffects to false>><<effects>>
+<<if _ship_raid.needs_effects and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
+  <<set _ship_raid.needs_effects to false>><<effects>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Pirate Raid Finish'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
 <</if>>
-<<if !_shipRaid.talked and !_shipRaid.rested>>
-<<switch _shipRaid.outcome>>
+<<if !_ship_raid.talked and !_ship_raid.rested>>
+<<switch _ship_raid.outcome>>
   <<case 'fight_won'>>
     <<language>>
       <<option 'EN'>>
@@ -345,11 +345,11 @@
   <<default>>
     <<lanSwitch 'The fighting is over. You did not see how it ended.' '打斗声已经平息，你没看到这场袭击如何结束。'>>
 <</switch>><br><br>
-<<if maplebirch.get('MoreTransformations')?.Undead.active and _shipRaid.outcome isnot 'shelter'>>
+<<if maplebirch.get('MoreTransformations')?.Undead.active and _ship_raid.outcome isnot 'shelter'>>
   <<lanSwitch 'You check yourself for injuries. Without pain, it is hard to tell where you were hit. A sailor reaches to steady you, then pulls back at the touch of your cold hand.' '你低头检查身上的伤。没有痛觉，你很难察觉自己挨了几下。一个水手伸手想扶你，碰到冰冷的手掌后，又缩了回去。'>><br><br>
 <</if>>
 <</if>>
-<<if _shipRaid.talked>>
+<<if _ship_raid.talked>>
   <<language>>
     <<option 'EN'>>
       "They stole from me at Coldmoon Harbour, too," Zephyr says, kicking a broken crate into place. "Drowned thieves. Don't ask me where their curse came from."
@@ -366,13 +366,13 @@
       <<pass 5>>
       <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$MoreTransformations.harbour.raid.talked and $passage is 'Deadwood Pirate Raid Finish' and $location is 'pirate_ship'
         and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.talked to true, $MoreTransformations.harbour.raid.needsEffects to true, $MoreTransformations.harbour.ship to true>>
+        <<set $MoreTransformations.harbour.raid.talked to true, $MoreTransformations.harbour.raid.needs_effects to true, $MoreTransformations.harbour.ship to true>>
         <<psyche-rest 0 100>>
       <</if>>
     <</if>>
   <</lanLink>><br>
 <</if>>
-<<if _shipRaid.rested>>
+<<if _ship_raid.rested>>
   <<lanSwitch 'You sit against the bulkhead, out of the crew\'s way. After a few minutes, your breathing settles and you get to your feet.' '你靠着舱壁坐下，避开来往的船员。过了几分钟，你缓过气来，重新站起身。'>><br><br>
 <<elseif !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
   <<relaxicon>><<lanLink ['Rest by the hatch (0:05)', '在舱口缓一缓 (0:05)'] 'Deadwood Pirate Raid Finish'>>
@@ -380,7 +380,7 @@
       <<pass 5>>
       <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$MoreTransformations.harbour.raid.rested and $passage is 'Deadwood Pirate Raid Finish' and $location is 'pirate_ship'
         and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.rested to true, $MoreTransformations.harbour.raid.needsEffects to true>>
+        <<set $MoreTransformations.harbour.raid.rested to true, $MoreTransformations.harbour.raid.needs_effects to true>>
         <<stress -4>><<tiredness -3>><<psyche-rest 0 200>>
       <</if>>
     <</if>>
@@ -391,6 +391,6 @@
   <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
     <<if ['fight_won', 'ropes', 'rescue'].includes($MoreTransformations.harbour.raid.outcome) and $location is 'pirate_ship' and !$eventforced>><<earnFeat 'Deadwood Ghost Ship'>><</if>>
     <<if ['ropes', 'ropes_failed', 'rescue', 'rescue_failed', 'shelter'].includes($MoreTransformations.harbour.raid.outcome)>><<endevent>><</if>>
-    <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needsEffects to false, $eventskip to 1>>
+    <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false, $eventskip to 1>>
   <</if>>
 <</lanLink>><br>

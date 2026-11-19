@@ -24,11 +24,11 @@ export interface DeadwoodRebloomsState {
   /** 本模组自带的随机数发生器状态，用于替换原版 Math.random 的调用点。 */
   rand: RandomState;
   /** 贝利房租债务，单位便士。与房贷分开计息，由每周房租事件单独结算。 */
-  baileyRentDebt: number;
+  bailey_rent_debt: number;
   /** 衣柜界面搜索框的内容，仅用于恢复上次输入的筛选词。 */
-  wardrobeSearch: string;
+  wardrobe_search: string;
   /** 提示面板上次停留的标签页名称。 */
-  activeTab: string;
+  active_tab: string;
 }
 
 export const defaults: DeadwoodRebloomsState = {
@@ -47,7 +47,7 @@ export const defaults: DeadwoodRebloomsState = {
     /** 历史游标，读档后从该位置继续，保证同一种子结果可复现。 */
     index: 0
   },
-  baileyRentDebt: 0,
-  wardrobeSearch: '',
-  activeTab: 'Hint'
+  bailey_rent_debt: 0,
+  wardrobe_search: '',
+  active_tab: 'Hint'
 };

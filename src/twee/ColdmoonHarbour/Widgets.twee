@@ -7,18 +7,18 @@
 <</widget>>
 
 <<widget 'deadwood-harbour-attack'>>
-  <<set $_ghostHand to _args[0], $_ghostTarget to Number(V[_args[0] + 'target'])>>
-  <<set $_ghost to $NPCList[$_ghostTarget]>>
-  <<set $_ghostEncounter to ($_ghost?.per is 'deadwood_harbour_ghost' and $MoreTransformations?.harbour?.fighting and Time.isBloodMoon()) or ($_ghost?.per is 'deadwood_ship_undead' and $MoreTransformations?.harbour?.raid?.stage is 'fight' and $location is 'pirate_ship' and Weather.dayState is 'night') or ($_ghost?.per is 'deadwood_coin_guard' and $MoreTransformations?.treasure?.guardian is 'fight' and $location is 'island')>>
-  <<if !$_ghostEncounter or !maplebirch.get('MoreTransformations') or $possessed or $nextPassage or $nextPassageCheck or $combat isnot 1 or $enemytype isnot 'man' or $enemyhealth lte 0
-    or $consensual isnot 0 or V[$_ghostHand + 'arm'] isnot 0 or $position is 'stalk'
+  <<set $_ghost_hand to _args[0], $_ghost_weapon_target to Number(V[_args[0] + 'target'])>>
+  <<set $_ghost to $NPCList[$_ghost_weapon_target]>>
+  <<set $_ghost_encounter to ($_ghost?.per is 'deadwood_harbour_ghost' and $MoreTransformations?.harbour?.fighting and Time.isBloodMoon()) or ($_ghost?.per is 'deadwood_ship_undead' and $MoreTransformations?.harbour?.raid?.stage is 'fight' and $location is 'pirate_ship' and Weather.dayState is 'night') or ($_ghost?.per is 'deadwood_coin_guard' and $MoreTransformations?.treasure?.guardian is 'fight' and $location is 'island')>>
+  <<if !$_ghost_encounter or !maplebirch.get('MoreTransformations') or $possessed or $nextPassage or $nextPassageCheck or $combat isnot 1 or $enemytype isnot 'man' or $enemyhealth lte 0
+    or $consensual isnot 0 or V[$_ghost_hand + 'arm'] isnot 0 or $position is 'stalk'
     or $orgasmdown gt 0 or $dissociation gte 2 or $trance gt 0 or $panicparalysis gt 0 or $panicviolence gt 0 or ($pain gte 100 and $willpowerpain is 0)
     or $_ghost.active isnot 'active' or $_ghost.stance is 'defeated' or ($enemyno gte 2 and $_ghost.health lte 0)>><<exit>><</if>>
-  <<set $_ghostMaximum to $enemyno gte 2 ? $_ghost.healthmax : $enemyhealthmax>>
+  <<set $_ghost_maximum to $enemyno gte 2 ? $_ghost.healthmax : $enemyhealthmax>>
   <<if _args[1] is 'banish'>>
     <<if $angel lt 4 or $angelBanish lte 0 or $banishDisable>><<exit>><</if>>
-    <<set $angelBanish -= 1, $_ghostDamage to maplebirch.get('VanillaPlus')?.divineTransformations.banishDamage($_ghostMaximum) ?? 10>>
-    <<set $_ghostDamage *= ($purity gte 1000 ? 2 : 1) * (random(1, 100) lte $purity / 20 ? 2 : 1)>>
+    <<set $angelBanish -= 1, $_ghost_damage to maplebirch.get('VanillaPlus')?.divineTransformations.banishDamage($_ghost_maximum) ?? 10>>
+    <<set $_ghost_damage *= ($purity gte 1000 ? 2 : 1) * (random(1, 100) lte $purity / 20 ? 2 : 1)>>
     <<set $speechbanish to 1>>
     <<language>>
       <<option 'EN'>>
@@ -27,35 +27,35 @@
         你在空中划出驱邪的印记。圣光穿透海盗湿透的外套，皮肤上冒出一缕烟。它嘶叫着退了几步。
     <</language>>
   <<else>>
-    <<set $_ghostWeapon to maplebirch.get('LifeSimulation')?.weapons.weapon>>
-    <<if !$_ghostWeapon>><<exit>><</if>>
-    <<set $_ghostDamage to Math.min(9, 2 + Math.floor($_ghostMaximum * (0.05 + Math.clamp($prof[$_ghostWeapon], 0, 1000) / 10000)))>>
-    <<set $_ghostOther to $_ghostHand is 'left' ? 'right' : 'left'>>
-    <<if V[$_ghostOther + 'action'] is 'deadwoodHarbourWeapon'>>
-      <<set V[$_ghostOther + 'action'] to 0>>
+    <<set $_ghost_weapon to maplebirch.get('LifeSimulation')?.weapons.weapon>>
+    <<if !$_ghost_weapon>><<exit>><</if>>
+    <<set $_ghost_damage to Math.min(9, 2 + Math.floor($_ghost_maximum * (0.05 + Math.clamp($prof[$_ghost_weapon], 0, 1000) / 10000)))>>
+    <<set $_ghost_other to $_ghost_hand is 'left' ? 'right' : 'left'>>
+    <<if V[$_ghost_other + 'action'] is 'deadwoodHarbourWeapon'>>
+      <<set V[$_ghost_other + 'action'] to 0>>
     <</if>>
-    <<tiredness 1>><<prof $_ghostWeapon 0.2>><<gtiredness>>
-    <<capture $_ghostWeapon>><<language>>
+    <<tiredness 1>><<prof $_ghost_weapon 0.2>><<gtiredness>>
+    <<capture $_ghost_weapon>><<language>>
       <<option 'EN'>>
-        <<if $_ghostWeapon is 'whip'>>You lash the pirate across the face with your whip.<<else>>You strike the pirate's ribs with your baton.<</if>> The corpse staggers back across the wet planks.
+        <<if $_ghost_weapon is 'whip'>>You lash the pirate across the face with your whip.<<else>>You strike the pirate's ribs with your baton.<</if>> The corpse staggers back across the wet planks.
       <<option 'CN'>>
-        <<if $_ghostWeapon is 'whip'>>你挥动皮鞭，抽上海盗的脸。<<else>>你用短棍砸上海盗的腰肋。<</if>>那具僵硬的身体晃了一下，踉跄着退后。
+        <<if $_ghost_weapon is 'whip'>>你挥动皮鞭，抽上海盗的脸。<<else>>你用短棍砸上海盗的腰肋。<</if>>那具僵硬的身体晃了一下，踉跄着退后。
     <</language>><</capture>>
   <</if>>
   <!-- 多敌由 npcdamage 逐个结算驱邪；单敌在总血池扣除前结算一次。 -->
   <<if $enemyno lt 2 and maplebirch.get('TempleDuties')>>
-    <<temple-exorcism-damage $_ghost $_ghostDamage>><<set $_ghostDamage to _exorcismDamage>>
+    <<temple-exorcism-damage $_ghost $_ghost_damage>><<set $_ghost_damage to _exorcismDamage>>
   <</if>>
-  <<set _thedamage to Math.min(maplebirch.combat.companions.damage($_ghostDamage), $enemyno gte 2 ? $_ghost.health : $enemyhealth)>>
-  <<if $enemyno gte 2>><<npcdamage $_ghostTarget>><</if>>
+  <<set _thedamage to Math.min(maplebirch.combat.companions.damage($_ghost_damage), $enemyno gte 2 ? $_ghost.health : $enemyhealth)>>
+  <<if $enemyno gte 2>><<npcdamage $_ghost_weapon_target>><</if>>
   <<set $enemyhealth -= _thedamage>><<attackstat>><br>
 <</widget>>
 
 <<widget 'deadwood-harbour-context'>>
-  <<set _harbour to $MoreTransformations.harbour, _harbourNight to Time.isBloodMoon()>>
-  <<if _harbour.mist and !_harbourNight>>
+  <<set _harbour to $MoreTransformations.harbour, _harbour_night to Time.isBloodMoon()>>
+  <<if _harbour.mist and !_harbour_night>>
     <<set _harbour.mist to false, _harbour.event to '', _harbour.scene to 'dawn'>>
-  <<elseif _harbourNight>>
+  <<elseif _harbour_night>>
     <<set _harbour.mist to true, _harbour.ship to true>>
   <</if>>
 <</widget>>
@@ -63,17 +63,17 @@
 <<widget 'deadwood-harbour-search'>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.harbour or $replayScene or $statFreeze or $frozenValues
       or $combat or $possessed or $nextPassage or $nextPassageCheck>><<exit>><</if>>
-  <<set $_harbourDawn to $MoreTransformations.harbour.mist and !Time.isBloodMoon()>>
+  <<set $_harbour_dawn to $MoreTransformations.harbour.mist and !Time.isBloodMoon()>>
   <<deadwood-harbour-context>>
-  <<if $_harbourDawn>><<exit>><</if>>
-  <<set $_harbourRoll to random(1, 6)>>
-  <<if _harbourNight and _args[0] is 'dive' and _harbour.zephyr.stage is 2 and $_harbourRoll gte 5>>
+  <<if $_harbour_dawn>><<exit>><</if>>
+  <<set $_harbour_roll to random(1, 6)>>
+  <<if _harbour_night and _args[0] is 'dive' and _harbour.zephyr.stage is 2 and $_harbour_roll gte 5>>
     <<set _harbour.zephyr.stage to 3, _harbour.scene to 'cargo', _harbour.event to ''>>
-  <<elseif _harbourNight and $_harbourRoll lte 3>>
-    <<set _harbour.event to ['hostile', 'chase', 'lucid'][$_harbourRoll - 1], _harbour.scene to ''>>
-  <<elseif _harbourNight and $_harbourRoll is 4>>
+  <<elseif _harbour_night and $_harbour_roll lte 3>>
+    <<set _harbour.event to ['hostile', 'chase', 'lucid'][$_harbour_roll - 1], _harbour.scene to ''>>
+  <<elseif _harbour_night and $_harbour_roll is 4>>
     <<set _harbour.event to 'voice', _harbour.scene to ''>>
-  <<elseif $_harbourRoll is 5>>
+  <<elseif $_harbour_roll is 5>>
     <<set _harbour.event to ''>>
     <<if _args[0] is 'dive' and random(1, 5) is 1>>
       <<set _harbour.scene to either('antiquecoppercompass', 'antiquerustedcutlass')>>
@@ -87,7 +87,7 @@
   <<else>>
     <<set _harbour.scene to _args[0] is 'dive' ? 'silt' : 'search', _harbour.event to ''>>
   <</if>>
-  <<if _harbourNight and _harbour.event and !_harbour.voice>>
+  <<if _harbour_night and _harbour.event and !_harbour.voice>>
     <<dread 200>><<sanity -60>>
     <<set _harbour.voice to true>>
   <</if>>

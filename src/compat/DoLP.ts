@@ -9,7 +9,7 @@ export default function DoLP(maplebirch: MaplebirchCore): void {
   if (passages.get('Widgets Version Info')?.content.includes('Degrees of Lewdity Plus') && !data.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) adaptBike(maplebirch);
   // DoLP 先合计恢复并应用酒精、兽化倍率，只在实际扣除时缩放一次。
   if (maplebirch.get('MoreTransformations') && passages.get('Widgets Sleep')?.content.includes('<<set $tiredness -= Math.round(_tiredness)>>')) {
-    const rule = maplebirch.tool.zone.widgetPassage['Widgets Sleep']?.find(rule => rule.to?.includes('$_undeadSleepStart'));
+    const rule = maplebirch.tool.zone.widgetPassage['Widgets Sleep']?.find(rule => rule.to?.includes('$_undead_sleep_start'));
     if (rule) {
       delete rule.srcmatch;
       rule.src = '<<set $tiredness -= Math.round(_tiredness)>>';
@@ -43,7 +43,7 @@ export default function DoLP(maplebirch: MaplebirchCore): void {
       maplebirch.tool.zone.widgetPassage['Widgets Mirror'] = rules.filter(
         rule =>
           ![rule.to, rule.applybefore, rule.applyafter].some(
-            text => /_mirrorAnimal|_trinityDivine/.test(text ?? '') || text === '$1 and _animal is "$2"$3' || /^ and _divine is "(angel|fallenangel|demon)"$/.test(text ?? '')
+            text => /_mirror_animal|_trinity_divine/.test(text ?? '') || text === '$1 and _animal is "$2"$3' || /^ and _divine is "(angel|fallenangel|demon)"$/.test(text ?? '')
           )
       );
     }

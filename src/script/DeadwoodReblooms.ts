@@ -144,19 +144,19 @@ export default function (maplebirch: MaplebirchCore) {
         {
           src: '<<set _outfitTypes to setup.clothingLayer.torso_inner>>',
           applybefore:
-            '<<lanSwitch "Search: " "搜索：">><<textbox "$DeadwoodReblooms.wardrobeSearch" $DeadwoodReblooms.wardrobeSearch>><<lanButton "confirm" "capitalize" "style:height:36px;padding:0 12px;line-height:1;">><<run Dynamic.render()>><</lanButton>><br>\n\t\t',
+            '<<lanSwitch "Search: " "搜索：">><<textbox "$DeadwoodReblooms.wardrobe_search" $DeadwoodReblooms.wardrobe_search>><<lanButton "confirm" "capitalize" "style:height:36px;padding:0 12px;line-height:1;">><<run Dynamic.render()>><</lanButton>><br>\n\t\t',
           expected: 1
         },
         // 物品数据刚取出时立即过滤，避免匹配前一个 if 的结尾和后续 HTML。
         {
           src: '<<set _itemData to setup.clothes[_wardrobe_list][clothesIndex(_wardrobe_list,_item)]>>',
           applyafter: [
-            '<<if $DeadwoodReblooms.wardrobeSearch isnot "">>',
+            '<<if $DeadwoodReblooms.wardrobe_search isnot "">>',
             '<<language>>',
             '<<option "CN">>',
-            '<<if !_itemData.cn_name_cap.toLowerCase().includes($DeadwoodReblooms.wardrobeSearch.toLowerCase())>><<continue>><</if>>',
+            '<<if !_itemData.cn_name_cap.toLowerCase().includes($DeadwoodReblooms.wardrobe_search.toLowerCase())>><<continue>><</if>>',
             '<<option "EN">>',
-            '<<if !_itemData.name_cap.toLowerCase().includes($DeadwoodReblooms.wardrobeSearch.toLowerCase())>><<continue>><</if>>',
+            '<<if !_itemData.name_cap.toLowerCase().includes($DeadwoodReblooms.wardrobe_search.toLowerCase())>><<continue>><</if>>',
             '<</language>><</if>>'
           ].join(''),
           expected: 1

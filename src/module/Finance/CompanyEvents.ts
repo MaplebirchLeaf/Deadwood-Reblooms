@@ -30,7 +30,7 @@ export default class CompanyEvents {
   private static get signals(): Record<string, number> {
     const cafe = Math.max(0, Number(V.chef_state) || 0);
     const street = V.StreetLife;
-    const publicBankIncident = street?.heist?.entered === true && (!street.heist.campaign || street.heist.raisedAlarm || street.heist.campaign.bank_step >= 6);
+    const publicBankIncident = street?.heist?.entered === true && (!street.heist.campaign || street.heist.raised_alarm || street.heist.campaign.bank_step >= 6);
     const factories = V.Finance?.industry?.factories ?? [];
     return {
       cafe,
@@ -42,12 +42,12 @@ export default class CompanyEvents {
       orphanage_supplies: Number(maplebirch.get('Finance')?.donations.aid.ready('orphanage') ?? false),
       orphanage_dispute: Number(V.RobinExpansion?.bailey_defeated === true),
       bank_incident: Number(publicBankIncident),
-      bank_reopened: Number(publicBankIncident && street.heist.bankClosedUntil >= 0 && Math.floor(Time.days) >= street.heist.bankClosedUntil),
+      bank_reopened: Number(publicBankIncident && street.heist.bank_closed_until >= 0 && Math.floor(Time.days) >= street.heist.bank_closed_until),
       heist_account_disclosure: Number(street?.heist?.campaign?.aftermath.leads.includes('public_record') === true),
       heist_dock_incident: Number(street?.heist?.campaign?.dock.alarm === true && street.heist.campaign.dock.stage >= 3),
-      cargo_arrest: Number(street?.bounties?.completedTypes?.includes('cargo_raid') ?? false),
-      casino_arrest: Number(street?.bounties?.completedTypes?.includes('chips') ?? false),
-      cafe_arrest: Number(street?.bounties?.completedTypes?.includes('intimidation') ?? false),
+      cargo_arrest: Number(street?.bounties?.completed_types?.includes('cargo_raid') ?? false),
+      casino_arrest: Number(street?.bounties?.completed_types?.includes('chips') ?? false),
+      cafe_arrest: Number(street?.bounties?.completed_types?.includes('intimidation') ?? false),
       taxi: V.Transport?.taxi?.completed ?? 0,
       ...Object.fromEntries(Object.keys(events.supplies.street.targets).map(site => [`street_${site}`, street?.jobs?.deliveries?.[site] ?? 0])),
       ...Object.fromEntries(Object.keys(events.supplies.factory.targets).map(symbol => [`factory_${symbol}`, factories.reduce((sum, factory) => sum + (factory.supplied?.[symbol] ?? 0), 0)])),

@@ -58,7 +58,7 @@ export default function adaptFinance(maplebirch: MaplebirchCore): void {
       'Shopping Centre': [{ srcmatchgroup: /setup\.inflation\.canAfford\((5000|10000|1000|200000)\)/g, to: 'setup.inflation.canAfford($1, "shopping")', expected: 4 }],
       'Temple Prayer': [
         {
-          srcmatchgroup: /(?<=<<if )\$money(?= gte \$rentmoney \+ \(\$babyRent or 0\) \+ \(\$bratTax or 0\))/g,
+          srcmatchgroup: /(?<=<<if )\$money(?= gte \$rentMoney \+ \(\$babyRent or 0\) \+ \$baileyBratTax>>)/g,
           to: '($money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0))',
           expected: 2
         }

@@ -270,9 +270,9 @@ class RealEstate {
           const expansion = this.core.get('Sydney') ? V.SydneyExpansion : undefined;
           const halloweenNight = (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
           const halloweenVisit =
-            expansion?.halloweenYear === Time.year || (expansion?.robinHalloweenYear === Time.year && expansion?.whitneyHalloweenYear === Time.year && V.halloween_kylar_proposed === 1);
+            expansion?.halloween_year === Time.year || (expansion?.robin_halloween_year === Time.year && expansion?.whitney_halloween_year === Time.year && V.halloween_kylar_proposed === 1);
           const christmasNight = (Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6);
-          const estateVisit = expansion?.estate.visitDay >= 0 && ((expansion.estate.visitDay === Time.days && Time.hour >= 21) || (expansion.estate.visitDay === Time.days - 1 && Time.hour < 6));
+          const estateVisit = expansion?.estate.visit_day >= 0 && ((expansion.estate.visit_day === Time.days && Time.hour >= 21) || (expansion.estate.visit_day === Time.days - 1 && Time.hour < 6));
           return (
             C.npc.Sydney?.init === 1 &&
             !['prison', 'dungeon'].includes(C.npc.Sydney.state) &&
@@ -281,7 +281,7 @@ class RealEstate {
             Time.weekDay !== 1 &&
             (Time.weekDay !== 7 || Time.hour < 6) &&
             !(halloweenNight && halloweenVisit) &&
-            !(christmasNight && expansion?.christmasRestYear === Time.year) &&
+            !(christmasNight && expansion?.christmas_rest_year === Time.year) &&
             !estateVisit &&
             !V.replayScene
           );

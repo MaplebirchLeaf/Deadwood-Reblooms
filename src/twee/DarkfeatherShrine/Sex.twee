@@ -1,12 +1,12 @@
 :: Deadwood Raven Shrine Sex
-<<set _shrineEncounter to $MoreTransformations?.shrine>>
+<<set _shrine_encounter to $MoreTransformations?.shrine>>
 <<if $sexstart is 1>>
   <<deadwood-raven-home-context>>
-  <<if !(_shrinePerson or _shrineHome and _shrineHomePerson and _shrine.home_action is 'bath_intimate') or C.npc.Tsukihan.init isnot 1 or !isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 30
+  <<if !(_shrine_person or _shrine_home and _shrine_home_person and _shrine.home_action is 'bath_intimate') or C.npc.Tsukihan.init isnot 1 or !isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 30
     or _shrine.scene isnot 'sex' or _shrine.step isnot ''>>
     <<deadwood-raven-home-return>><<exit>>
   <</if>>
-  <<set _shrineEncounter.step to 'encounter'>>
+  <<set _shrine_encounter.step to 'encounter'>>
   <<npc Tsukihan>><<person1>>
   <<set $sexstart to 0>>
   <<consensual>>
@@ -36,7 +36,7 @@
   <<set $enemyarousal to Math.clamp((C.npc.Tsukihan.lust || 0) * 5, 0, 500)>>
   <<set $enemyarousalmax to 600>>
   <<set $outside to 0>>
-<<elseif !_shrineEncounter or _shrineEncounter.scene isnot 'sex' or _shrineEncounter.step isnot 'encounter'
+<<elseif !_shrine_encounter or _shrine_encounter.scene isnot 'sex' or _shrine_encounter.step isnot 'encounter'
   or $combat isnot 1 or !$npc?.includes('Tsukihan') or !['forest_raven_shrine', 'raven_shrine_house'].includes($location) or $nextPassage or $nextPassageCheck>>
   <<deadwood-raven-home-return>><<exit>>
 <</if>>
@@ -56,20 +56,20 @@
 <</if>>
 
 :: Deadwood Raven Shrine Sex Finish
-<<set _shrineEncounter to $MoreTransformations?.shrine>>
-<<if !_shrineEncounter or _shrineEncounter.scene isnot 'sex' or _shrineEncounter.step isnot 'encounter'
+<<set _shrine_encounter to $MoreTransformations?.shrine>>
+<<if !_shrine_encounter or _shrine_encounter.scene isnot 'sex' or _shrine_encounter.step isnot 'encounter'
   or $combat isnot 1 or !$npc?.includes('Tsukihan') or !['forest_raven_shrine', 'raven_shrine_house'].includes($location) or $nextPassage or $nextPassageCheck>>
   <<deadwood-raven-home-return>><<exit>>
 <</if>>
-<<set _shrineEncounter.step to 'finished'>>
-<<set _shrineReal to !$statFreeze and !$replayScene and !$frozenValues>>
+<<set _shrine_encounter.step to 'finished'>>
+<<set _shrine_real to !$statFreeze and !$replayScene and !$frozenValues>>
 <<set $outside to 0>><<effects>><<deadwood-raven-home-context>>
 <<if maplebirch.combat.climax>>
   <<ejaculation>>
-  <<if _shrineReal>>
+  <<if _shrine_real>>
     <<set C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) - 30, 0, 100)>>
     <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>>
-    <<set _shrineEncounter.sex_total to (_shrineEncounter.sex_total || 0) + 1>>
+    <<set _shrine_encounter.sex_total to (_shrine_encounter.sex_total || 0) + 1>>
   <</if>>
   <<stress -12>><<trauma -2>>
 
@@ -107,7 +107,7 @@
           片刻后，<<he>>睁开眼，目光里满是缱绻的眷恋，指尖轻轻抚过你的脸颊。
           “神社里从没有像现在这么暖和过。能像这样和你待在一起……我心里再没有别的渴求了。”
       <</language>>
-  <</switch>><<if _shrineReal>><<llust 'Tsukihan'>><<glove 'Tsukihan'>><</if>><<lstress>><<ltrauma>>
+  <</switch>><<if _shrine_real>><<llust 'Tsukihan'>><<glove 'Tsukihan'>><</if>><<lstress>><<ltrauma>>
   <br><br>
 
 <<elseif $enemyhealth lte 0>>
@@ -146,7 +146,7 @@
 <<clotheson>>
 <<endcombat>>
 <<if $location is 'raven_shrine_house'>>
-  <<if _shrineReal>><<set _shrineEncounter.bathed_at to Time.date.timeStamp>><</if>>
+  <<if _shrine_real>><<set _shrine_encounter.bathed_at to Time.date.timeStamp>><</if>>
   <<getouticon>><<lanLink ['Return to the bedroom', '回到寝室'] 'Deadwood Raven Shrine Room'>><<set $MoreTransformations.shrine.home_action to '', $MoreTransformations.shrine.scene to '', $MoreTransformations.shrine.step to ''>><<endevent>><</lanLink>><br>
 <<else>>
   <<deadwood-raven-shrine-return>>
@@ -156,23 +156,23 @@
 <<widget 'speech-tsukihan'>>
   <<set _npc_speech to true>>
   <<set _nn to _nn ?? 0>>
-  <<set _tsukihanDom to C.npc.Tsukihan.dom>>
-  <<set _tsukihanLust to C.npc.Tsukihan.lust || 0>>
-  <<set _playerSize to $player.penissize ?? 2>>
-  <<set _npcSize to $NPCList[_nn].penissize ?? 2>>
+  <<set _tsukihan_dom to C.npc.Tsukihan.dom>>
+  <<set _tsukihan_lust to C.npc.Tsukihan.lust || 0>>
+  <<set _player_size to $player.penissize ?? 2>>
+  <<set _npc_size to $NPCList[_nn].penissize ?? 2>>
 
   <<switch true>>
     <!-- 1. 初夜与处女/童贞差分 -->
     <<case `$speechNPCPenisVirgin is 1 or $speechNPCVaginaVirgin is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan's breath hitches. <<He>> buries <<his>> burning face against your neck, clinging tightly with stubborn, trembling resolve. "This is... my first time. Before the sacred tree and the ravens, I gave this to you willingly... You had better remember this for the rest of your life, don't you dare forget."
             <<option 'CN'>>
               月羽呼吸急促地滞了一瞬，紧紧抱住你，通红的脸颊埋在你颈侧，声音虽微颤却执拗极了。“……这可是我的第一次。在神树与渡鸦面前，是我心甘情愿交给你的……你可、可得好好记住一辈子，不许忘了。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan's breath stutters, tears of sweetness welling in the corners of <<his>> eyes. "This is my first time... I am so glad it was with you. Please... be gentle with me."
@@ -190,14 +190,14 @@
 
     <<case `$speechNPCAnusVirgin is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan lets out a stifled groan, fingers clutching awkwardly yet tightly at your robes, <<his>> ears burning crimson. "It feels so strange, tight and aching... but I didn't say stop... j-just go slow, all right?"
             <<option 'CN'>>
               月羽闷哼了一声，指尖无措又用力地揪紧你的衣角，耳根红得滴血。“……好奇怪的感觉，又酸又涨……但、但我没有要你停下的意思……慢、慢慢来就好……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan whimpers, trembling in your hold. "It feels so full... please give me a moment to get used to it..."
@@ -223,14 +223,14 @@
 
     <<case `$speechpenisvirgin is 1 or $speechvaginavirgin is 1 or $speechanusvirgin is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan's eyes widen. Running <<his>> fingers through your hair with bashful wonder, <<he>> tries to look composed while blushing furiously. "Is this... your first time...? Then I shall treasure it. A promise made here at the quiet shrine isn't something I will let you take back."
             <<option 'CN'>>
               月羽微微睁大眼睛，指尖带着几分羞涩与难掩的欣喜抚过你的发梢，强撑着镇定却脸红得厉害。“这、这是你的初次吗……？那我就好好收下了。在深山社殿里许下的约定，我可不会让你随便反悔的。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan looks at you with wide, reverent eyes. "Your first time?! I... I will treat you with the utmost tenderness, I swear!"
@@ -281,14 +281,14 @@
           <</language>>
         <<default>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan nips softly at your earlobe like an agitated, flustered fledgling, <<his>> face burning as <<his>> eyes lock onto yours. "...Whose name was that? I-I don't care who it was... I am the one holding you right now. Don't think about anyone else, just look at me..."
                 <<option 'CN'>>
                   月羽像只受惊又委屈的雏鸟般轻咬了下你的耳垂，脸颊滚烫，眼神又羞又急地盯住你。“……刚才唤的是谁的名字？听、听不见，我才不管那是谁……现在抱着的可是我，不准你想旁人，只许看着我……”
               <</language>>
-            <<case `_tsukihanDom lte 30`>>
+            <<case `_tsukihan_dom lte 30`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan looks down, wounded and insecure. "Is... is there someone else in your heart? Am I not enough for you...?"
@@ -306,11 +306,11 @@
       <</switch>>
 
     <!-- 3. 玩家肉棒尺寸差分 -->
-    <<case `$speechpenisbig is 1 or ($player.penisExist and _playerSize gte 4 and random(1, 3) is 1)`>>
+    <<case `$speechpenisbig is 1 or ($player.penisExist and _player_size gte 4 and random(1, 3) is 1)`>>
       <<switch true>>
-        <<case `$NPCList[_nn].penis isnot 'none' and _npcSize gte 3`>>
+        <<case `$NPCList[_nn].penis isnot 'none' and _npc_size gte 3`>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan glances between your generous sizes, <<his>> ears burning red, yet <<he>> stubbornly presses <<his>> lips together. "...How did it grow to be so big? Still, I'm not backing down. Even with you... I can take it properly..."
@@ -327,7 +327,7 @@
           <</switch>>
         <<case `$NPCList[_nn].penis isnot 'none'`>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan stares at your impressive size, blushing to <<his>> ears while trying to look composed. "It looks so intimidating... but I am not going to run away."
@@ -344,14 +344,14 @@
           <</switch>>
         <<default>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan touches you hesitantly, gasping at the heat. "You hid something so large under your robes...? It makes my chest pound just looking at it..."
                 <<option 'CN'>>
                   月羽带着几分迟疑触碰上去，被滚烫的热度惊得轻轻吸气。“衣服底下竟然藏着这么大的尺寸……光是看着，心跳就要跳出胸口了……”
               <</language>>
-            <<case `_tsukihanDom lte 30`>>
+            <<case `_tsukihan_dom lte 30`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan's face flushes crimson, trembling slightly as <<he>> gazes at your massive cock. "It's... so huge... can I really take all of that? Please... be very slow with me..."
@@ -368,16 +368,16 @@
           <</switch>>
       <</switch>>
 
-    <<case `$speechpenissmall is 1 or ($player.penisExist and _playerSize lte 1 and random(1, 3) is 1)`>>
+    <<case `$speechpenissmall is 1 or ($player.penisExist and _player_size lte 1 and random(1, 3) is 1)`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan cradles your member gently in <<his>> palm, blinking shyly with a tender smile. "...There is nothing wrong with being small, don't hide. It feels so warm and cute... I will treat it with all the gentleness in the world. Just leave it to me, all right?"
             <<option 'CN'>>
               月羽小心翼翼地把温存的物事托在手心里，眼睫微眨，羞赧地弯了弯唇角。“……小巧一点也没关系呀，别躲嘛。很温暖、很可爱……我会很温柔对待它的，放心交给我好不好？”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan gently caresses your small cock, kissing your chest softly. "It is so sweet and warm... fits so gently in my embrace. I cherish it dearly."
@@ -396,16 +396,16 @@
     <!-- 4. NPC月羽肉棒尺寸差分 -->
     <<case `$NPCList[_nn].penis isnot 'none' and ($NPCList[_nn].penis is 'vagina' or $NPCList[_nn].penis is 'anus') and random(1, 3) is 1`>>
       <<switch true>>
-        <<case `_npcSize gte 3`>>
+        <<case `_npc_size gte 3`>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan's breath turns ragged. Overwhelmed with emotion, <<he>> sinks in deep, panting softly against your ear. "...Can you feel it? It's all the way in... Is it stretching you too much? If it's too overwhelming... just hold onto me tight..."
                 <<option 'CN'>>
                   月羽呼吸蓦地粗重起来，有些局促又情不自禁地深深没入，紧贴着你耳畔小声轻喘。“……感受到了吗？全都在这里了……会不会太涨？要是吃力……一定要抱紧我……”
               <</language>>
-            <<case `_tsukihanDom lte 30`>>
+            <<case `_tsukihan_dom lte 30`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan worries over your expression as <<he>> thrusts carefully. "I know I am on the larger side... does it hurt? Tell me if I am stretching you too much..."
@@ -420,9 +420,9 @@
                   月羽将粗长挺直的物事顶至深处，被滚烫紧致的吸附感逼得低吟。“能把你填得这么充实……真的太舒服了。”
               <</language>>
           <</switch>>
-        <<case `_npcSize lte 1`>>
+        <<case `_npc_size lte 1`>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan moves carefully, searching your expression for comfort. "I may not be very big... but as long as it brings you warmth, I am happy."
@@ -442,14 +442,14 @@
     <!-- 5. 结合与贯穿差分 -->
     <<case `$speechpenispenetrated is 1 or $speechotheranuspenetrated is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "You are completely inside me now," Tsukihan whispers softly, blushing as <<he>> hugs you close. "Don't pull away... stay like this with me for a while."
             <<option 'CN'>>
               “你已经完全进来了……”月羽红着脸紧紧抱住你的肩颈，小声轻语。“别抽出去……就这样多陪我一会儿好不好？”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Ah... you are inside... it feels so hot and tight..." Tsukihan gasps, clinging to your neck.
@@ -467,14 +467,14 @@
 
     <<case `$speechvaginapenetrated is 1 or $speechanuspenetrated is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "I am all the way inside you now," Tsukihan whispers passionately, pressing <<his>> weight down. "Hold on tight."
             <<option 'CN'>>
               “我已经整根进到你里面了，”月羽沉重地覆下身子，急促地低语。“抱紧我。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "I am inside... does it feel all right? Please tell me if I should slow down..." Tsukihan breathes anxiously.
@@ -495,14 +495,14 @@
       <<switch $speechorgasmcount>>
         <<case 1>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   "Breathing so fast..." Tsukihan murmurs, eyes sparkling with bashful delight as <<he>> gathers your shuddering frame close. "...So lovely, like wet raven feathers caught in the rain... Hold onto me, catch your breath slowly."
                 <<option 'CN'>>
                   “喘得这么厉害呀……”月羽眼底泛着羞涩又欣喜的光彩，小心翼翼地拢紧你颤抖的身子。“……真可爱，像林子里被雨淋湿的羽毛一样……抱紧我，慢慢缓过来。”
               <</language>>
-            <<case `_tsukihanDom lte 30`>>
+            <<case `_tsukihan_dom lte 30`>>
               <<language>>
                 <<option 'EN'>>
                   "You came! Ah, you look so lovely like this... let me hold you."
@@ -519,7 +519,7 @@
           <</switch>>
         <<case 2>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   "A-another one already?" Tsukihan's face flushes crimson. Flustered yet thrilled, <<he>> gently rubs your back. "So quickly... it seems you really love it when I touch you..."
@@ -543,7 +543,7 @@
           <</language>>
         <<default>>
           <<switch true>>
-            <<case `_tsukihanDom gte 70`>>
+            <<case `_tsukihan_dom gte 70`>>
               <<language>>
                 <<option 'EN'>>
                   "You are completely limp in my arms..." Tsukihan draws you into a protective embrace, eyes full of sweet, youthful devotion. "...You're not going anywhere else today. Rest here with me, I will keep you safe."
@@ -563,14 +563,14 @@
     <!-- 7. 挑逗与暴露 -->
     <<case `$speechvaginaflaunt is 1 or $speechgenitals is 1 or $speechbreasts is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "Showing that off so boldly right in front of me...?" Tsukihan's breath hitches, <<his>> ears burning red as <<he>> leans closer, trying to look imposing. "...Do you think I'm too shy to touch you? Just watch..."
             <<option 'CN'>>
               “当、当着我的面还这么大胆……”月羽呼吸微乱，耳尖红得发烫，强撑着气势凑近，“……你以为我真的不敢碰你吗？看我怎么收拾你……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Showing that to me...?" Tsukihan turns bright pink, unable to look away. "You look so enticing..."
@@ -589,14 +589,14 @@
     <!-- 8. 玩家语言动作响应 -->
     <<case `$speechwheeze is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "Out of breath already?" Tsukihan leans close, <<his>> flushed cheek brushing against yours as <<he>> taps your nose. "...Take a breath, slow down. I wasn't rushing you..."
             <<option 'CN'>>
               “这就喘不过气啦？”月羽泛红的脸颊凑过来，轻碰了碰你的鼻尖，“……先歇一歇，慢慢吸气。我可没催你……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Are you okay? Do you need a pause?" Tsukihan asks anxiously, stroking your chest. "We don't have to hurry..."
@@ -614,14 +614,14 @@
 
     <<case `$speechapologise is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "Why are you apologising...?" Tsukihan turns <<his>> head away awkwardly, ears flaming red. "...I wasn't blaming you. As long as you stay and keep me company, I... I won't mind anything."
             <<option 'CN'>>
               “道什么歉呀……”月羽有些别扭地别过头，耳根红彤彤的，“……又没怪你。只要你肯多陪陪我，我就……什么都不计较了。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "No, please don't apologise!" Tsukihan shakes <<his>> head. "You haven't done anything wrong at all."
@@ -639,14 +639,14 @@
 
     <<case `$speechapologiseno is 1 or $speechapologiseunforgiving is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "Still so stubborn..." Tsukihan presses closer to your neck with a deep blush, rubbing affectionately. "...Your skin is burning hot, couldn't you just be honest with me for once?"
             <<option 'CN'>>
               “嘴还是这么硬……”月羽红着脸轻轻贴近你的颈侧，有些不依不饶地蹭了蹭，“……明明身子都这么热了，就不能老实承认一下嘛。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan blushes and looks away. "That is fine... as long as you are happy with me."
@@ -664,14 +664,14 @@
 
     <<case `$speechaskrough is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "R-rougher...?" Tsukihan's eyes widen with nervous anticipation, <<his>> knuckles whitening as blush rushes to <<his>> cheeks. "...You asked for this yourself. If it becomes too much later, you must tell me right away..."
             <<option 'CN'>>
               “重、重一点吗……？”月羽有些紧张地睁大眼睛，指节微微收紧，脸上飞快浮起两朵红云，“……是你自己要求的哦。要是待会儿受不住了，一定要马上喊我……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Rougher...? But I... I would hate to hurt you..." Tsukihan stammers, clutching you hesitantly.
@@ -689,14 +689,14 @@
 
     <<case `$speechdemand is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "Bossing me around in my own shrine...?" Tsukihan huffs softly, though <<his>> sparkling eyes betray <<his>> fondness. "...Well, since we're here together, I'll let you have your way this time."
             <<option 'CN'>>
               “居然还指挥起我来了……”月羽抿着嘴角轻哼了一声，眼里却满是遮掩不住的欢喜与纵容，“……谁让是在社殿里呢，这次就由着你好了。”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Yes! Anything you want, I will try my best!" Tsukihan nods obediently.
@@ -714,14 +714,14 @@
 
     <<case `$speechplead is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "D-don't use that soft voice with me..." Tsukihan looks away with flaming cheeks, <<his>> heart hammering. "...I can never say no to you anyway. If you keep begging like that, I'll lose whatever composure I have left..."
             <<option 'CN'>>
               “你、你别这么软着声音说话……”月羽手忙脚乱地别开通红的脸，心跳如擂鼓，“……本来就拿你没办法，再这样求下去，我什么原则都要丢光了……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Please don't look at me with those eyes... I could never refuse you anything."
@@ -739,14 +739,14 @@
 
     <<case `$speechmoan is 1`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "...That sounded so sweet," Tsukihan murmurs, eyes glistening with tender emotion as <<he>> hugs you close. "...Even the ravens outside might hear. Don't hold it back, let it out as much as you like..."
             <<option 'CN'>>
               “……真好听，”月羽眼底泛起羞怯的水色，有些动容地搂紧你，“……连窗外的渡鸦都要听见了呢。别忍着，想怎么出声都行……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Does it feel that good?" Tsukihan blushes furiously, delighted by your pleasure.
@@ -764,14 +764,14 @@
 
     <<case `($speechsextoy is 1 or $speechSextoyState is 'aroused') and ($rightarm is 'heldSexToy' or $leftarm is 'heldSexToy')`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "A-a device from town...?" Tsukihan stammers, blushing furiously. "I have never seen anything like this at the shrine... are you really going to use it? I-I'm a little nervous..."
             <<option 'CN'>>
               “从、从镇上带来的东西吗……？”月羽脸颊红透，好奇又有些局促。“神社里从来没见过这种物件……真的要用在我身上吗？我、我有点紧张……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "I-in the shrine...?" Tsukihan stammers, flushed pink. "If... if it is what pleases you, I don't mind."
@@ -806,14 +806,14 @@
     <!-- 9. 随情欲与任性分化的常态娇吟与互动 -->
     <<case `$enemyarousal gte ($enemyarousalmax * 0.7)`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan's skin burns hot, ragged breaths spilling across your collarbone. "...I can't hold back anymore, I really can't... Hold onto me, don't let go..."
             <<option 'CN'>>
               月羽浑身滚烫，急促的喘息扑在你的侧颈。“……忍不住了，真的忍不住了……快抓紧我，别放手……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               Tsukihan trembles all over, eyes glossy with overwhelming pleasure. "Ah... it feels like I am burning up inside... hold me..."
@@ -831,14 +831,14 @@
 
     <<case `$enemyarousal gte ($enemyarousalmax * 0.35)`>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "D-don't stop..." Tsukihan nuzzles against your wrist, eyelashes fluttering. "...Everywhere you touch feels numb and warm, please touch me more..."
             <<option 'CN'>>
               “别、别停下……”月羽有些难耐地蹭了蹭你的手腕，睫毛轻颤，“……被你碰着的地方又麻又热，再多摸摸我嘛……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "It feels so warm... every touch sends tingles down my spine..." Tsukihan murmurs shyly.
@@ -856,14 +856,14 @@
 
     <<default>>
       <<switch true>>
-        <<case `_tsukihanDom gte 70`>>
+        <<case `_tsukihan_dom gte 70`>>
           <<language>>
             <<option 'EN'>>
               "You were the one who leaned in first..." Tsukihan mumbles, blushing with bashful anticipation. "...Getting me all stirred up like this, you're not allowed to leave me hanging..."
             <<option 'CN'>>
               “明明是你先靠过来的……”月羽轻声咕哝着，眼神有些羞恼又带着期待，“……把气氛弄成这样，可不许半途丢下我不管……”
           <</language>>
-        <<case `_tsukihanDom lte 30`>>
+        <<case `_tsukihan_dom lte 30`>>
           <<language>>
             <<option 'EN'>>
               "Tell me if I am too heavy, or if anything feels wrong..." Tsukihan whispers gently.
@@ -885,24 +885,24 @@
 <<widget 'ejaculation-tsukihan'>>
   <<set $ejaculating to 1>>
   <<set _nn to _nn ?? 0>>
-  <<set _tsukihanDom to C.npc.Tsukihan.dom>>
-  <<set _tsukihanLust to C.npc.Tsukihan.lust || 0>>
-  <<set _playerSize to $player.penissize ?? 2>>
-  <<set _npcSize to $NPCList[_nn].penissize ?? 2>>
+  <<set _tsukihan_dom to C.npc.Tsukihan.dom>>
+  <<set _tsukihan_lust to C.npc.Tsukihan.lust || 0>>
+  <<set _player_size to $player.penissize ?? 2>>
+  <<set _npc_size to $NPCList[_nn].penissize ?? 2>>
 
   <!-- 女性月羽射精与绝顶 -->
   <<if $NPCList[_nn].vagina isnot 'none' and $NPCList[_nn].penis is 'none'>>
     <<switch $NPCList[_nn].vagina>>
       <<case 'mouthentrance' 'mouth' 'mouthimminent'>>
         <<switch true>>
-          <<case `_tsukihanDom gte 70`>>
+          <<case `_tsukihan_dom gte 70`>>
             <<language>>
               <<option 'EN'>>
                 Tsukihan gasps loudly, pressing <<his>> hips down hard against your face as <<his>> orgasm crests, slender thighs quivering violently against your cheeks.
               <<option 'CN'>>
                 月羽短促地惊呼出声，随着高潮的浪潮猛地将腰腹压向你的脸，修长的大腿在你脸颊两侧剧烈地颤抖。
             <</language>>
-          <<case `_tsukihanDom lte 30`>>
+          <<case `_tsukihan_dom lte 30`>>
             <<language>>
               <<option 'EN'>>
                 Tsukihan bites <<his>> sleeve to stifle <<his>> whimpers, tears leaking from <<his>> closed eyes as wave after wave of pleasure shakes <<his>> body over your mouth.
@@ -939,9 +939,9 @@
       <<case 'penis'>>
         <<ejacstat>><<set $hygiene += 500>><<bodyliquid 'penis' 'goo'>><<thighejacstat>>
         <<switch true>>
-          <<case `_playerSize gte 4`>>
+          <<case `_player_size gte 4`>>
             <<switch true>>
-              <<case `_tsukihanDom gte 70`>>
+              <<case `_tsukihan_dom gte 70`>>
                 <<language>>
                   <<option 'EN'>>
                     Tsukihan grips your shoulders fiercely as <<his>> inner walls clamp tightly around your massive, throbbing shaft. <<He>> bucks down with wild abandon, crying out as waves of slick nectar soak your generous length and thighs. "You filled me to the brim... I can feel every inch of you stretching me!"
@@ -956,9 +956,9 @@
                     被你庞大的尺寸彻底填满，月羽在极致的快感中含泪呼喊着你的名字，内壁在你粗硕的肉刃周围剧烈痉挛，温热的潮吹蜜水喷涌而出，将你的小腹彻底打湿。
                 <</language>>
             <</switch>>
-          <<case `_playerSize lte 1`>>
+          <<case `_player_size lte 1`>>
             <<switch true>>
-              <<case `_tsukihanDom gte 70`>>
+              <<case `_tsukihan_dom gte 70`>>
                 <<language>>
                   <<option 'EN'>>
                     Tsukihan bears down delightfully over your sweet length, smiling as <<his>> rhythmic spasms squeeze every sensitive nerve along your cock, soaking your lap in warm juices.
@@ -975,14 +975,14 @@
             <</switch>>
           <<default>>
             <<switch true>>
-              <<case `_tsukihanDom gte 70`>>
+              <<case `_tsukihan_dom gte 70`>>
                 <<language>>
                   <<option 'EN'>>
                     Tsukihan bears down forcefully onto your <<penis>>, rocking furiously as <<his>> climax hits, soaking your crotch with hot fluids while panting fiercely in your ear.
                   <<option 'CN'>>
                     月羽狠狠压紧在你的<<penis>>上，在极度的高潮中剧烈摇晃着腰肢，滚烫的爱液将你的腿根尽数浸湿，在你耳畔急促地喘息。
                 <</language>>
-              <<case `_tsukihanDom lte 30`>>
+              <<case `_tsukihan_dom lte 30`>>
                 <<language>>
                   <<option 'EN'>>
                     Tsukihan clings to you for dear life, crying your name as <<his>> walls spasm intensely around your cock, shaking with unrestrained ecstasy.
@@ -1012,7 +1012,7 @@
         <<switch $NPCList[_nn].mouth>>
           <<case 'penis'>>
             <<switch true>>
-              <<case `_playerSize gte 4`>>
+              <<case `_player_size gte 4`>>
                 <<language>>
                   <<option 'EN'>>
                     Tsukihan tears up as <<he>> cums around your massive <<penis>>, <<his>> throat stretching to accommodate your generous length before letting out a breathless moan of sheer bliss.
@@ -1064,9 +1064,9 @@
         <<case 'vagina'>>
           <<vaginalejacstat>><<ejacstat>><<set $hygiene += 500>><<bodyliquid 'vagina' 'semen'>>
           <<switch true>>
-            <<case `_npcSize gte 3`>>
+            <<case `_npc_size gte 3`>>
               <<switch true>>
-                <<case `_tsukihanDom gte 70`>>
+                <<case `_tsukihan_dom gte 70`>>
                   <<language>>
                     <<option 'EN'>>
                       Tsukihan leans down over you, panting against your collarbone as <<his>> hips press close against yours. <<He>> holds you tight, trembling as wave after wave of warmth spills into your depths. "You are with me... right here," <<he>> whispers breathlessly, fingers tangled in yours. "Don't let go."
@@ -1081,7 +1081,7 @@
                       月羽贴在你的颈边发出难耐的轻哼，身体微微颤动着抵在最深处，将滚烫的暖流尽数送入你的腹中。小腹里漫开充盈的暖意，<<he>>浑身轻颤着，紧紧把你抱在怀里。
                   <</language>>
               <</switch>>
-            <<case `_npcSize lte 1`>>
+            <<case `_npc_size lte 1`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan gasps with pure joy, thrusting <<his>> small, delicate cock into your depths and releasing warm, gentle pulses of semen that coat your innermost walls.
@@ -1090,14 +1090,14 @@
               <</language>>
             <<default>>
               <<switch true>>
-                <<case `_tsukihanDom gte 70`>>
+                <<case `_tsukihan_dom gte 70`>>
                   <<language>>
                     <<option 'EN'>>
                       Tsukihan gasps, pressing down firmly as <<he>> empties <<himself>> into your <<pussy>>. Waves of warmth fill you as <<he>> pulls you close. "Stay like this a moment," <<he>> murmurs against your cheek, face burning red. "I want to feel you close."
                     <<option 'CN'>>
                       月羽急促地喘息着，紧紧贴合着你的身体，将温热的暖流全数倾注入你的<<pussy>>深处。<<He>>将你拉近，脸颊泛着滚烫的红晕，在你耳畔低语：“先这样待一会儿……我想多感受你一会儿。”
                   <</language>>
-                <<case `_tsukihanDom lte 30`>>
+                <<case `_tsukihan_dom lte 30`>>
                   <<language>>
                     <<option 'EN'>>
                       Tsukihan gasps into your shoulder, trembling as <<he>> empties <<himself>> into your <<pussy>>. Waves of warm semen pulse inside you. "Ah... it is so warm... please forgive me, I couldn't stop myself..."
@@ -1117,7 +1117,7 @@
         <<case 'anus'>>
           <<analejacstat>><<ejacstat>><<set $hygiene += 500>><<bodyliquid 'anus' 'semen'>>
           <<switch true>>
-            <<case `_npcSize gte 3`>>
+            <<case `_npc_size gte 3`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan drives <<his>> massive length into your rectum with a guttural grunt, sending torrents of scorching cum pumping deep into your bowels until your belly bulges with warmth.
@@ -1154,7 +1154,7 @@
         <<case 'mouth'>>
           <<oralejacstat>><<ejacstat>><<cumswallow `$NPCList[_nn].type` null `npcSemenMod($NPCList[_nn].penissize)`>>
           <<switch true>>
-            <<case `_npcSize gte 3`>>
+            <<case `_npc_size gte 3`>>
               <<language>>
                 <<option 'EN'>>
                   Tsukihan thrusts <<his>> huge cock deep into your throat as <<he>> fires, unleashing a flood of warm semen. You swallow desperately, throat bulging as copious seed flows down your gullet without pause.

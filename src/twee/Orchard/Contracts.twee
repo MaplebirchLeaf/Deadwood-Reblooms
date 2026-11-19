@@ -3,8 +3,8 @@
 <<if $stress gte $stressmax>>
   <<passoutfarmroad>><<exit>>
 <</if>>
-<<set _contractOrchard to maplebirch.get('Orchard')>>
-<<if !_contractOrchard or !_contractOrchard.canDeliver>>
+<<set _contract_orchard to maplebirch.get('Orchard')>>
+<<if !_contract_orchard or !_contract_orchard.canDeliver>>
   <<lanSwitch 'Alex cannot arrange a contract now.' '艾利克斯现在无法安排长单。'>><br>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><<exit>>
 <</if>>
@@ -25,13 +25,13 @@
       <</if>>
   <</language>><br><br>
   <<foodstufficon $Orchard.farm_contract.type>><<= $Orchard.farm_contract.amount>> · <<lanSwitch 'Unit price: ' '单价：'>><<printmoney $Orchard.farm_contract.price>><br>
-  <<lanSwitch 'Due: ' '交货期限：'>><<set _contractDate to Time.startDate.addDays($Orchard.farm_contract.deadline)>><<= _contractDate.year>> / <<= _contractDate.month>> / <<= _contractDate.day>><br>
+  <<lanSwitch 'Due: ' '交货期限：'>><<set _contract_date to Time.startDate.addDays($Orchard.farm_contract.deadline)>><<= _contract_date.year>> / <<= _contract_date.month>> / <<= _contract_date.day>><br>
   <<lanSwitch 'Refundable deposit: ' '交货后退回的押金：'>><<printmoney $Orchard.farm_contract.bond>><br>
-  <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the complete order (0:' + _contractOrchard.deliveryMinutes + ')', '交齐这批水果 (0:' + _contractOrchard.deliveryMinutes + ')'] 'Deadwood Orchard Farm Contract Result'>>
-    <<set _contractMinutes to maplebirch.get('Orchard').deliveryMinutes>>
+  <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the complete order (0:' + _contract_orchard.deliveryMinutes + ')', '交齐这批水果 (0:' + _contract_orchard.deliveryMinutes + ')'] 'Deadwood Orchard Farm Contract Result'>>
+    <<set _contract_minutes to maplebirch.get('Orchard').deliveryMinutes>>
     <<set $Orchard.contract_result to maplebirch.get('Orchard').fulfillContract()>>
     <<if $Orchard.contract_result>>
-      <<pass _contractMinutes>>
+      <<pass _contract_minutes>>
     <</if>>
   <</lanLink>><br>
 <<else>>
@@ -57,21 +57,21 @@
         艾利克斯顺着收货人的名单看下去。“整箱的价钱好一些。我能替你留一周的位置，不过要押金。你赶不上车，那位置也得付钱。”
     <</language>><br><br>
   <</if>>
-  <<if _contractOrchard.canContract and _contractOrchard.contractFruit.length>>
-    <<set _contractFruit to _contractOrchard.contractFruit[0]>><<set _contractAmount to _contractOrchard.contractQuantities[0]>>
+  <<if _contract_orchard.canContract and _contract_orchard.contractFruit.length>>
+    <<set _contract_fruit to _contract_orchard.contractFruit[0]>><<set _contract_amount to _contract_orchard.contractQuantities[0]>>
     <label><<lanSwitch 'Fruit: ' '水果：'>>
       <<language>>
         <<option 'EN'>>
-          <<set _contractOptions to {}>>
-          <<for _contractType range _contractOrchard.contractFruit>><<set _contractOptions[_contractType is 'blood_lemon' ? 'Blood lemon' : _contractOrchard.species[_contractType].name[0]] to _contractType>><</for>>
-          <<listbox '_contractFruit' autoselect>><<optionsfrom _contractOptions>><</listbox>>
+          <<set _contract_options to {}>>
+          <<for _contract_type range _contract_orchard.contractFruit>><<set _contract_options[_contract_type is 'blood_lemon' ? 'Blood lemon' : _contract_orchard.species[_contract_type].name[0]] to _contract_type>><</for>>
+          <<listbox '_contract_fruit' autoselect>><<optionsfrom _contract_options>><</listbox>>
         <<option 'CN'>>
-          <<set _contractOptions to {}>>
-          <<for _contractType range _contractOrchard.contractFruit>><<set _contractOptions[_contractType is 'blood_lemon' ? '血柠' : _contractOrchard.species[_contractType].name[1]] to _contractType>><</for>>
-          <<listbox '_contractFruit' autoselect>><<optionsfrom _contractOptions>><</listbox>>
+          <<set _contract_options to {}>>
+          <<for _contract_type range _contract_orchard.contractFruit>><<set _contract_options[_contract_type is 'blood_lemon' ? '血柠' : _contract_orchard.species[_contract_type].name[1]] to _contract_type>><</for>>
+          <<listbox '_contract_fruit' autoselect>><<optionsfrom _contract_options>><</listbox>>
       <</language>>
     </label><br>
-    <label><<lanSwitch 'Quantity: ' '数量：'>><<listbox '_contractAmount' autoselect>><<optionsfrom _contractOrchard.contractQuantities>><</listbox>></label><br>
+    <label><<lanSwitch 'Quantity: ' '数量：'>><<listbox '_contract_amount' autoselect>><<optionsfrom _contract_orchard.contractQuantities>><</listbox>></label><br>
     <<language>>
       <<option 'EN'>>
         The agreed price is 85% of the market-stall price when you sign, fixed for the week. The deposit is 20% of the order. Fruit you marked to keep will not be taken.
@@ -79,15 +79,15 @@
         签单时按集市售价的八五折锁定单价，一周内不变。押金为货款的两成。你标记保留的水果不会用于交货。
     <</language>><br>
     <<icon 'finance/quote.png'>><<lanLink ['Check the quote', '核对报价']>>
-      <<set _contractQuote to maplebirch.get('Orchard').contractQuote(_contractFruit, Number(_contractAmount))>>
+      <<set _contract_quote to maplebirch.get('Orchard').contractQuote(_contract_fruit, Number(_contract_amount))>>
       <<replace '#orchard-contract-quote'>>
-        <<if _contractQuote>>
-          <<lanSwitch 'Order value / deposit: ' '货款／押金：'>><<printmoney `_contractQuote.price * Number(_contractAmount)`>> / <<printmoney _contractQuote.bond>>
+        <<if _contract_quote>>
+          <<lanSwitch 'Order value / deposit: ' '货款／押金：'>><<printmoney `_contract_quote.price * Number(_contract_amount)`>> / <<printmoney _contract_quote.bond>>
         <</if>>
       <</replace>>
     <</lanLink>><div id='orchard-contract-quote'></div>
     <<icon 'orchard/standing-order.png'>><<lanLink ['Reserve the delivery', '签下这批长单'] 'Deadwood Orchard Farm Contract Result'>>
-      <<set $Orchard.contract_result to maplebirch.get('Orchard').acceptContract(_contractFruit, Number(_contractAmount))>>
+      <<set $Orchard.contract_result to maplebirch.get('Orchard').acceptContract(_contract_fruit, Number(_contract_amount))>>
     <</lanLink>><br>
   <</if>>
 <</if>><br>
@@ -102,15 +102,15 @@
   <<passoutfarmroad>><<exit>>
 <</if>>
 <<set _orchard to maplebirch.get('Orchard')>>
-<<set _alexAtDesk to _orchard and !_orchard.farmInterrupted and $farm_work?.alex is 'admin'>>
-<<if _alexAtDesk>>
+<<set _alex_at_desk to _orchard and !_orchard.farmInterrupted and $farm_work?.alex is 'admin'>>
+<<if _alex_at_desk>>
   <<npc Alex>><<person1>>
 <</if>>
 <<if $Orchard.contract_result>>
   <<if $Orchard.farm_contract.status is 'fulfilled'>>
     <<language>>
       <<option 'EN'>>
-        <<if _alexAtDesk>>
+        <<if _alex_at_desk>>
           Alex counts the last crate and signs the dispatch sheet.
           <<if $Orchard.contracts_completed is 1>>
             "That's the lot. A good start."
@@ -124,7 +124,7 @@
           Your fruit has been handed over. You put the payment and returned deposit away with the signed dispatch sheet.
         <</if>>
       <<option 'CN'>>
-        <<if _alexAtDesk>>
+        <<if _alex_at_desk>>
           艾利克斯数完最后一箱，在发货单上签了字。
           <<if $Orchard.contracts_completed is 1>>
             “齐了。开头不错。”
@@ -140,7 +140,7 @@
     <</language>>
     <<glove>>
   <<else>>
-    <<if _alexAtDesk>>
+    <<if _alex_at_desk>>
       <<lanSwitch 'Alex takes the deposit and writes the quantity beside your name.' '艾利克斯收下押金，在你的名字旁写好数量。'>>
     <<else>>
       <<lanSwitch 'The deposit is paid. Your name and the agreed quantity are written on the dispatch sheet.' '押金已经交清，发货单上记着你的名字和约好的数量。'>>

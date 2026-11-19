@@ -9,14 +9,14 @@ export default class RobinRent extends Shared {
 
   /** 承担两人房租所需的周收入门槛，随玩家房租水涨船高。 */
   public get bothRequirement(): number {
-    const pcRent = (Math.max(0, Number(V.rentmoney) || 0) + Math.max(0, Number(V.babyRent) || 0)) / 100;
+    const pcRent = (Math.max(0, Number(V.rentMoney) || 0) + Math.max(0, Number(V.babyRent) || 0)) / 100;
     return Math.max(5000, Math.ceil(pcRent) + 1000);
   }
 
   /** 下一周罗宾应承担的房租，单位英镑。 */
   public get due(): number {
     if (this.free) return 0;
-    const pcRentPennies = Math.max(0, Number(V.rentmoney) || 0);
+    const pcRentPennies = Math.max(0, Number(V.rentMoney) || 0);
     const ownSharePennies = V.robinpaid === 1 && !this.state.self_rent ? pcRentPennies / 2 : pcRentPennies;
     return Math.ceil(ownSharePennies / 100);
   }
@@ -44,7 +44,7 @@ export default class RobinRent extends Shared {
     if (!this.canAcceptSelfRent) return false;
     this.spend(this.debt, false);
     this.state.self_rent = true;
-    if (V.robinpaid === 1) V.rentmoney /= 2;
+    if (V.robinpaid === 1) V.rentMoney /= 2;
     this.state.rent_separated = true;
     V.robindebt = 0;
     return true;
@@ -73,12 +73,12 @@ export default class RobinRent extends Shared {
       !this.state.bailey_defeated &&
       !this.finance?.orphanage.pcFree &&
       this.state.both_rent &&
-      (this.funds - this.due) * 100 >= (Number(V.rentmoney) || 0) + (Number(V.babyRent) || 0)
+      (this.funds - this.due) * 100 >= (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0)
     );
   }
 
   public payPcRent(): boolean {
-    const pennies = (Number(V.rentmoney) || 0) + (Number(V.babyRent) || 0);
+    const pennies = (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0);
     if (!this.canPayPcRent || !this.spend(Math.ceil(pennies / 100))) return false;
     V.money += pennies;
     return true;

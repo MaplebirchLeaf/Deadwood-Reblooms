@@ -2,17 +2,17 @@
 <!-- 面谈前后复用原版地点，不把十分钟讨论延伸到下一堂课或下一项职责。 -->
 <<widget 'deadwood-home-sharing-ready'>><<silently>>
   <<set $_name to _args[0], $_origin to _args[2]>>
-  <<set _homeSharingReady to maplebirch.get('Finance').realEstate.sharingReady($_name, _args[1])>>
-  <<if _homeSharingReady>>
+  <<set _home_sharing_ready to maplebirch.get('Finance').realEstate.sharingReady($_name, _args[1])>>
+  <<if _home_sharing_ready>>
     <<schooleffects>>
     <<if $_name is 'Sydney'>>
       <<sydneySchedule>>
-      <<set _homeSharingReady to ($_origin is 'Temple Sydney' and _sydney_location is 'temple' and ['pray', 'quarters'].includes($sydney_templeWork))
+      <<set _home_sharing_ready to ($_origin is 'Temple Sydney' and _sydney_location is 'temple' and ['pray', 'quarters'].includes($sydney_templeWork))
         or ($_origin is 'Library Rental Counter' and _sydney_location is 'library')
         or ($_origin is 'English Classroom' and _sydney_location is 'rehearsal' and !$englishPlayLate)>>
     <<else>>
       <<set $_area to getKylarLocation().area>>
-      <<set _homeSharingReady to ({'Kylar Library': 'library', 'Kylar Courtyard': 'rear_courtyard', 'Kylar Park': 'park', 'English Classroom': 'english'})[$_origin] is $_area>>
+      <<set _home_sharing_ready to ({'Kylar Library': 'library', 'Kylar Courtyard': 'rear_courtyard', 'Kylar Park': 'park', 'English Classroom': 'english'})[$_origin] is $_area>>
     <</if>>
   <</if>>
 <</silently>><</widget>>
@@ -21,7 +21,7 @@
 <<widget 'deadwood-home-sharing'>>
   <<set $_estate to maplebirch.get('Finance').realEstate, $_name to _args[0], $_home to _args[1], $_return to _args[2], $_origin to _args[3]>>
   <<deadwood-home-sharing-ready $_name $_home $_origin>>
-  <<if !_homeSharingReady>><<exit>><</if>>
+  <<if !_home_sharing_ready>><<exit>><</if>>
   <<set $_living to $_estate.residentsAt($_home).some(profile => profile.id === $_name)>>
   <<if $_estate.managementFor($_home).sharing?.includes($_name)>>
     <<capture $_name>><<language>>
@@ -48,9 +48,9 @@
     <<capture $_name $_home $_return $_origin>>
       <<icon 'property/household-agreement.png'>><<lanLink ['Discuss the rooms and daily routine (0:10)', '说清房间与平日的安排 (0:10)'] $_return>>
         <<deadwood-home-sharing-ready $_name $_home $_origin>>
-        <<if _homeSharingReady and !maplebirch.get('Finance').realEstate.managementFor($_home).sharing?.includes($_name)>>
+        <<if _home_sharing_ready and !maplebirch.get('Finance').realEstate.managementFor($_home).sharing?.includes($_name)>>
           <<pass 10>><<deadwood-home-sharing-ready $_name $_home $_origin>>
-          <<if _homeSharingReady>><<run maplebirch.get('Finance').realEstate.agreeSharing($_name, $_home)>><</if>>
+          <<if _home_sharing_ready>><<run maplebirch.get('Finance').realEstate.agreeSharing($_name, $_home)>><</if>>
         <</if>>
       <</lanLink>><br><br>
     <</capture>>

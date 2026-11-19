@@ -200,33 +200,33 @@
     你伸手挠挠<<babyhawks>>的脑袋，邀请<<babyhawksthem>>和你一起回巢。
 <</language>>
 <br><br>
-<<set _returnNum to 0>>
-<<set _tempIDs to []>>
+<<set _return_count to 0>>
+<<set _bird_candidate_ids to []>>
 <<if maplebirch.get('BirdTower').selectTrait("clumsy")>>
   <!--笨拙小鹰百分百跟PC走-->
   <<language>>
     <<option 'EN'>>
-      <<childrenNames _tempIDs>> answer you at once, excited.
+      <<childrenNames _bird_candidate_ids>> answer you at once, excited.
     <<option 'CN'>>
-      <<childrenNames _tempIDs>>立刻兴奋地回应你。
+      <<childrenNames _bird_candidate_ids>>立刻兴奋地回应你。
   <</language>>
-  <<set _returnNum += _length>>
+  <<set _return_count += _length>>
 <</if>>
-<<if _returnNum lt maplebirch.get('BirdTower').party.length>>
+<<if _return_count lt maplebirch.get('BirdTower').party.length>>
   <!-- 除去笨拙小鹰以外还有其他鹰 -->
   <<language>>
     <<option 'EN'>>
-      <<if _returnNum>>
+      <<if _return_count>>
         The others
       <</if>>
       <<babyhawks>> tilt their heads and look at you for a while,
     <<option 'CN'>>
-      <<if _returnNum>>
+      <<if _return_count>>
         其他
       <</if>>
       <<babyhawks>>歪着脑袋看了你一会儿，
   <</language>>
-  <<if _returnNum>>
+  <<if _return_count>>
     <!-- 笨拙小鹰已经走了，其他鹰就回去继续狩猎。-->
     <<language>>
       <<option 'EN'>>
@@ -237,18 +237,18 @@
   <<else>>
     <!-- 笨拙0只，小鹰随机回家不回家 -->
     <<set _rng to random(0, 1)>>
-    <<set _returnNum += _rng>>
-    <<if _returnNum>>
+    <<set _return_count += _rng>>
+    <<if _return_count>>
       <!-- 随机一只小鹰一起回 -->
       <<set _rng to random(0, maplebirch.get('BirdTower').party.length-1)>>
-      <<set _tempIDs.push($BirdTower.hunt.ids[_rng])>>
+      <<set _bird_candidate_ids.push($BirdTower.hunt.ids[_rng])>>
       <<language>>
         <<option 'EN'>>
           In the end, <<childname $BirdTower.hunt.ids[_rng]>> answers with a chirp and follows you.
         <<option 'CN'>>
           最终，<<childname $BirdTower.hunt.ids[_rng]>>唧唧叫着回应，跟上了你。
       <</language>>
-      <<if _returnNum lt maplebirch.get('BirdTower').party.length>>
+      <<if _return_count lt maplebirch.get('BirdTower').party.length>>
         <<language>>
           <<option 'EN'>>
             The other children chatter at you a few times, spread their wings and fly away. It looks like they still want to keep hunting.
@@ -268,20 +268,20 @@
   <</if>>
 <</if>>
 <br><br>
-<<if _returnNum>>
+<<if _return_count>>
   <!-- 取消狩猎状态 -->
-  <<for _cc to 0; _cc lt _returnNum; _cc++>>
-    <<set $childRecords[_tempIDs[_cc]].development.activity to "rest">>
-    <<set $childRecords[_tempIDs[_cc]].development.timer to undefined>>
+  <<for _cc to 0; _cc lt _return_count; _cc++>>
+    <<set $childRecords[_bird_candidate_ids[_cc]].development.activity to "rest">>
+    <<set $childRecords[_bird_candidate_ids[_cc]].development.timer to undefined>>
   <</for>>
   <<language>>
     <<option 'EN'>>
-      You set off for home with <<childrenNames _tempIDs>>.
+      You set off for home with <<childrenNames _bird_candidate_ids>>.
     <<option 'CN'>>
-      你带着<<childrenNames _tempIDs>>踏上了返程。
+      你带着<<childrenNames _bird_candidate_ids>>踏上了返程。
   <</language>>
   <br><br>
-  <<set $BirdTower.scene.moor_ids to clone(_tempIDs)>>
+  <<set $BirdTower.scene.moor_ids to clone(_bird_candidate_ids)>>
   <<set _time to (100 - $moor) / 5 * 2>>
   <<lanLink `['Continue (0:' + String(_time).padStart(2, '0') + ')', '继续 (0:' + String(_time).padStart(2, '0') + ')']` 'Deadwood BirdTower Moor Return'>>
     <<deadwood-birdtower-hunt-clear>>
@@ -380,22 +380,22 @@
     <<if getChildDays($BirdTower.hunt.ids[_cc]) gte 200 and $childRecords[$BirdTower.hunt.ids[_cc]].development.trait is "clever" and $childRecords[$BirdTower.hunt.ids[_cc]].features.monster and $childRecords[$BirdTower.hunt.ids[_cc]].development.firstWord == null>>
       <<childSelect $BirdTower.hunt.ids[_cc]>>
       <<if getPregnancyOf($childSelected).carrier is "pc">>
-        <<set _playerRole to "妈妈">>
+        <<set _player_role to "妈妈">>
       <<elseif getPregnancyOf($childSelected).donor is "pc">>
-        <<set _playerRole to "爸爸">>
+        <<set _player_role to "爸爸">>
       <<elseif $player.gender_appearance is "m">>
-        <<set _playerRole to "爸爸">>
+        <<set _player_role to "爸爸">>
       <<else>>
-        <<set _playerRole to "妈妈">>
+        <<set _player_role to "妈妈">>
       <</if>>
       <<language>>
         <<option 'EN'>>
-          "Bye bye <<print _playerRole is "妈妈" ? "Mama" : "Dada">>," you hear a lisped farewell from your <<childname>>. When did <<childHe>> learn to talk?...
+          "Bye bye <<print _player_role is "妈妈" ? "Mama" : "Dada">>," you hear a lisped farewell from your <<childname>>. When did <<childHe>> learn to talk?...
         <<option 'CN'>>
-          “拜拜<<print _playerRole>>，”你听见一句口齿不清的告别，来自你的<<childname>>。<<childHe>>什么时候学会说话了？……
+          “拜拜<<print _player_role>>，”你听见一句口齿不清的告别，来自你的<<childname>>。<<childHe>>什么时候学会说话了？……
       <</language>>
       <br><br>
-      <<set $childRecords[$BirdTower.hunt.ids[_cc]].development.firstWord to _playerRole>>
+      <<set $childRecords[$BirdTower.hunt.ids[_cc]].development.firstWord to _player_role>>
       <<break>>
     <</if>>
   <</for>>
@@ -431,7 +431,7 @@
 <<trauma -5>><<ltrauma>>
 <br><br>
 <<if maplebirch.get('BirdTower').selectTrait("dominant")>>
-  <<childSelect  _tempIDs[0]>>
+  <<childSelect  _bird_candidate_ids[0]>>
   <<language>>
     <<option 'EN'>>
       <<childname>> prowls near the pond, seemingly on guard against nearby creatures, but the other children splash water at <<childhim>> from the shore, making <<childhe>> spread <<childhis>> wings and flop into the small pond with a splash, scrapping with <<childsiblings $BirdTower.hunt.ids>>.

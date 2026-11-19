@@ -4,7 +4,7 @@
   <<lanSwitch 'You are no longer at the shrine.' '你已经不在神社了。'>><br><br>
   <<deadwood-raven-shrine-return>><<exit>>
 <</if>>
-<<if !_shrinePerson or C.npc.Tsukihan.init isnot 1 or !isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 50 or _shrine.scene isnot 'close'>>
+<<if !_shrine_person or C.npc.Tsukihan.init isnot 1 or !isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 50 or _shrine.scene isnot 'close'>>
   <<lanSwitch 'There is no invitation waiting for you here now. You can return to the courtyard.' '现在没有人在这里等着与你独处。你可以回到庭院。'>><br><br>
   <<deadwood-raven-shrine-return>><<exit>>
 <</if>>
@@ -12,7 +12,7 @@
 <<if _shrine.step is ''>>
   <<if _shrine.close is Math.floor(Time.days)>>
     <<lanSwitch 'Tsukihan gives you a small smile. "I enjoyed our time together. I should get back to work for a while."' '月羽对你笑了笑。“刚才那一会儿，很喜欢。不过得先回去干些活了。”'>><br><br>
-  <<elseif _shrineMinutes lte 10>>
+  <<elseif _shrine_minutes lte 10>>
     <<lanSwitch 'Tsukihan glances towards the gate. "It is nearly time to close. Come a little earlier next time. I would rather not rush this."' '月羽朝门口看了看。“快要关门了。下回早些来吧，不想连这点相处的时间都赶着过。”'>><br><br>
   <<elseif pcAreArmsBound('both')>>
     <<lanSwitch 'Tsukihan makes room for you on the veranda. "Let us leave it for another time. You can still sit here for a moment."' '月羽给你腾出廊下的位置。“留到下次吧。现在想坐一会儿，也可以。”'>><br><br>
@@ -51,13 +51,13 @@
     <</language>><br><br>
     <<loveicon 'hug'>><<lanLink ['Stay close in private (0:10)', '与月羽私下相伴 (0:10)'] 'Deadwood Raven Shrine Close'>>
       <<deadwood-raven-shrine-act 'close'>>
-      <<if _shrineDone>>
+      <<if _shrine_done>>
         <<set _shrine.step to 'private', C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust - 5, 0, 100)>>
       <</if>>
     <</lanLink>><<lstress>><<glove>><<llust>><br>
     <<socialiseicon>><<lanLink ['Just sit and talk (0:10)', '只坐着聊会儿 (0:10)'] 'Deadwood Raven Shrine Close'>>
       <<deadwood-raven-shrine-act 'close'>>
-      <<if _shrineDone>><<set _shrine.step to 'chat'>><</if>>
+      <<if _shrine_done>><<set _shrine.step to 'chat'>><</if>>
     <</lanLink>><<lstress>><<glove>><br><br>
   <</if>>
 <<elseif _shrine.step is 'private'>>
@@ -77,13 +77,13 @@
       <<elseif C.npc.Tsukihan.dom gte 30>>“刚才很喜欢。”<<He>>看看你，没有先去看木板上等着的活。“希望你也是。”
       <<else>>“谢谢你留下来。”<<He>>停了一下，又添上一句，“还想有下一次。”<</if>>
   <</language>><<lstress>><<glove>><<llust>><br><br>
-  <<if _shrineMinutes gt 5 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+  <<if _shrine_minutes gt 5 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
     <<loveicon 'kiss'>><<lanLink ['Kiss Tsukihan (0:05)', '亲吻月羽 (0:05)'] 'Deadwood Raven Shrine Close'>>
       <<deadwood-raven-shrine-context>>
-      <<if _shrinePerson and _shrine.scene is 'close' and _shrine.step is 'private' and isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50
-        and _shrineMinutes gt 5 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+      <<if _shrine_person and _shrine.scene is 'close' and _shrine.step is 'private' and isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50
+        and _shrine_minutes gt 5 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
         <<pass 5>><<deadwood-raven-shrine-context>>
-        <<if _shrinePerson and _shrine.scene is 'close' and _shrine.step is 'private' and isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50
+        <<if _shrine_person and _shrine.scene is 'close' and _shrine.step is 'private' and isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50
           and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
           <<if _shrine.kiss isnot Math.floor(Time.days)>>
             <<stress -2>><<set C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust + 5, 0, 100), _shrine.kiss to Math.floor(Time.days)>>
@@ -95,10 +95,10 @@
   <</if>>
 <<elseif _shrine.step is 'closer'>>
   <<lanSwitch 'Tsukihan turns towards you when you lean closer, and meets your kiss. For a while you stay side by side, hands linked on the cushion. "I had more to say," <<he>> murmurs, then smiles. "It can wait."' '你靠近时，月羽也转过身，迎上你的吻。你们又并肩坐了一会儿，手牵着手，搁在坐垫上。“刚才还有话想说。”<<he>>低声道，随后自己笑了。“待会儿再说吧。”'>><br><br>
-  <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50 and _shrineMinutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag') and _shrine.sex isnot Math.floor(Time.days)>>
+  <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 50 and _shrine_minutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag') and _shrine.sex isnot Math.floor(Time.days)>>
     <<icon 'raven-shrine/inner-room.png'>><<lanLink ['Invite Tsukihan into the inner shrine (0:30)', '邀月羽一起去社内内室 (0:30)'] 'Deadwood Raven Shrine Sex'>>
       <<deadwood-raven-shrine-act 'sex'>>
-      <<if !_shrineDone and !$nextPassage>><<set $nextPassage to 'Deadwood Raven Shrine'>><</if>>
+      <<if !_shrine_done and !$nextPassage>><<set $nextPassage to 'Deadwood Raven Shrine'>><</if>>
     <</lanLink>><<promiscuous1>><<glust 'Tsukihan'>><<glove 'Tsukihan'>><<lstress>><br>
   <</if>>
 <<elseif _shrine.step is 'chat'>>

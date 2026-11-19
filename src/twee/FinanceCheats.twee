@@ -24,35 +24,35 @@
         V.Finance.bank.balance = value;
       }
     }>>
-    <<for _cheatCard range [
+    <<for _cheat_card range [
       {id:'debit_card', name:['Debit card', '借记卡'], method:'issueDebitCard'},
       {id:'credit_card', name:['Credit card', '信用卡'], method:'issueCreditCard'}
     ]>>
-      <<capture _cheatCard>>
-        <<= lanSwitch(_cheatCard.name[0], _cheatCard.name[1])>>:
-        <<if $Finance.bank[_cheatCard.id]>>
+      <<capture _cheat_card>>
+        <<= lanSwitch(_cheat_card.name[0], _cheat_card.name[1])>>:
+        <<if $Finance.bank[_cheat_card.id]>>
           <span class='green'><<lanSwitch 'Unlocked' '已解锁'>></span>
-        <<elseif _cheatCard.id is 'credit_card' and $Finance.collection.amount gt 0>>
+        <<elseif _cheat_card.id is 'credit_card' and $Finance.collection.amount gt 0>>
           <span class='grey'><<lanSwitch 'Collection debt must be settled first' '须先结清追偿欠款'>></span>
         <<else>>
           <<lanLink ['Unlock', '解锁']>>
-            <<if maplebirch.get('Finance') and $Finance?.bank?.opened and !$Finance.bank[_cheatCard.id]>>
-              <<run maplebirch.get('Finance')[_cheatCard.method]()>>
+            <<if maplebirch.get('Finance') and $Finance?.bank?.opened and !$Finance.bank[_cheat_card.id]>>
+              <<run maplebirch.get('Finance')[_cheat_card.method]()>>
             <</if>>
             <<replace '#deadwood-bank-cheats'>><<deadwood-finance-cheats-content>><</replace>>
           <</lanLink>>
         <</if>>
-        <<if _cheatCard.id is 'debit_card'>> | <<else>><br><</if>>
+        <<if _cheat_card.id is 'debit_card'>> | <<else>><br><</if>>
       <</capture>>
     <</for>>
   <</if>>
   <<if maplebirch.get('Finance').industry.owned.length>>
     <br><span class='gold'><<lanSwitch 'Factories' '工厂'>></span><br>
-    <<for $_cheatFactory range maplebirch.get('Finance').industry.owned>>
-      <b><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[$_cheatFactory.site].name)>></b><br>
-      <<numberStepper `lanSwitch('Working capital', '周转金')` $_cheatFactory.cash {
+    <<for $_cheat_factory range maplebirch.get('Finance').industry.owned>>
+      <b><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[$_cheat_factory.site].name)>></b><br>
+      <<numberStepper `lanSwitch('Working capital', '周转金')` $_cheat_factory.cash {
         activeButtons:['single', 'double', 'triple'], step:1000, min:0, max:10000000000,
-        colorArr:['--yellow'], percentage:false, values:[$_cheatFactory.site],
+        colorArr:['--yellow'], percentage:false, values:[$_cheat_factory.site],
         valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
         callback:(value, arr) => {
           const industry = maplebirch.get('Finance')?.industry;
@@ -63,8 +63,8 @@
           factory.cash = value;
         }
       }>>
-      <<numberStepper `lanSwitch('Morale', '士气')` $_cheatFactory.morale {
-        min:0, max:100, step:1, values:[$_cheatFactory.site],
+      <<numberStepper `lanSwitch('Morale', '士气')` $_cheat_factory.morale {
+        min:0, max:100, step:1, values:[$_cheat_factory.site],
         callback:(value, arr) => {
           const factory = maplebirch.get('Finance')?.industry.owned.find(item => item.site === arr[0]);
           if (factory && Number.isFinite(value)) factory.morale = Math.clamp(value, 0, 100);

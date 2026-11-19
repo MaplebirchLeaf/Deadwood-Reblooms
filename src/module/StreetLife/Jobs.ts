@@ -98,7 +98,7 @@ export default class Jobs {
   public get businessOffers() {
     if (this.state.active) return [];
     return terms.contacts.flatMap(contract => {
-      const npc = this.street.heist.businessCrew.find(npc => npc.heist.role === contract.role && npc.heist.businessDay !== Math.floor(Time.days));
+      const npc = this.street.heist.businessCrew.find(npc => npc.heist.role === contract.role && npc.heist.business_day !== Math.floor(Time.days));
       if (!npc) return [];
       const gross = Math.floor(contract.fee * (1 + (Math.clamp(npc.skills[contract.role === 'scout' ? 'security' : 'athletics'], 0, 1000) / 1000) * terms.business.maximum_skill_bonus));
       const fee = Math.floor((gross * terms.business.crew_share) / 100);
@@ -202,7 +202,7 @@ export default class Jobs {
       if (businessOffer) {
         state.active.crew = { ...businessOffer.crew };
         state.active.fee = businessOffer.crew.gross - businessOffer.crew.fee;
-        V.per_npc[businessOffer.crew.key].heist.businessDay = Math.floor(Time.days);
+        V.per_npc[businessOffer.crew.key].heist.business_day = Math.floor(Time.days);
       } else state.cooldowns[offer.id] = Math.floor(Time.days) + terms.cooldown_days;
       state.report = null;
       return true;

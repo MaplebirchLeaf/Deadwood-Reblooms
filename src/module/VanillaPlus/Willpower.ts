@@ -10,7 +10,7 @@ class Willpower {
   private static readonly PAIN_SHIELD_LIMIT = Willpower.PAIN_LIMIT / 2;
 
   private get state() {
-    return V.VanillaPlus?.willpower?.painShield;
+    return V.VanillaPlus?.willpower?.pain_shield;
   }
 
   public get requirements(): boolean[] {

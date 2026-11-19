@@ -69,6 +69,14 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Farm Upgrades': [
+        // 农场建设菜单也能商量开园，沿用田地入口的进度、日程和安全检查。
+        {
+          src: '<<getouticon>>',
+          applybefore: "<<deadwood-orchard-entry 'farm'>>",
+          expected: 1
+        }
+      ],
       Supermarket: [
         // 在原版货架前追加已解锁种子的购买选项。
         {

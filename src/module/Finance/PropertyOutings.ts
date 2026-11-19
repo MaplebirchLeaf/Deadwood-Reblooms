@@ -64,7 +64,7 @@ export default class PropertyOutings {
     if (name === 'Sydney') {
       const expansion = this.core.get('Sydney') ? V.SydneyExpansion : undefined;
       const festival = (Time.month === 10 && Time.monthDay === 31) || (Time.month === 12 && Time.monthDay === 25);
-      const visit = expansion?.estate?.visitDay ?? -1;
+      const visit = expansion?.estate?.visit_day ?? -1;
       const estateVisit = visit >= 0 && (visit === Time.days || (visit === Time.days - 1 && Time.hour < 6));
       return V.daily.sydney.punish !== 1 && !festival && !estateVisit;
     }

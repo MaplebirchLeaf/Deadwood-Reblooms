@@ -21,9 +21,9 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
 
   maplebirch.tool.inject({
     locationPassage: {
-      // 神社参道接在地点说明后。手动找鸟只放在老教堂墓地的岔路口。
+      // 神社参道接在普通行进菜单前，不依赖地点描述、翻译或换行。手动找鸟仍留在墓地岔路口。
       Forest: [
-        { srcmatch: /<<elseif \$eventskip gte 1>>[^<]*<br><br>/g, applyafter: '\n\t\t<<deadwood-raven-shrine-path>>\n', expected: 5 },
+        { srcmatch: /<<forestdeeper>>/g, applybefore: '<<deadwood-raven-shrine-path>>\n\t\t', expected: 4 },
         { src: '<<if $forest gte 10 and $forest lte 14>>', applyafter: '\n\t\t<<deadwood-raven-link>>', expected: 1 }
       ],
       Park: [
@@ -58,7 +58,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
         // 原版逐项扣除疲劳，合计本小时恢复后乘 0.5，时间推进与其它睡眠结算不变。
         {
           srcmatch: /(<<set \$tiredness -= 200>>[\s\S]*?<<set \$tiredness -= \$_bonusFatigueLoss>>)/,
-          to: '<<set $_undeadSleepStart to $tiredness>>$1<<if maplebirch.get("MoreTransformations")?.Undead.active>><<set $tiredness to $_undeadSleepStart - ($_undeadSleepStart - $tiredness) * 0.5>><</if>>',
+          to: '<<set $_undead_sleep_start to $tiredness>>$1<<if maplebirch.get("MoreTransformations")?.Undead.active>><<set $tiredness to $_undead_sleep_start - ($_undead_sleep_start - $tiredness) * 0.5>><</if>>',
           expected: 1
         },
         {
@@ -77,7 +77,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
       'Widgets Mirror': [
         {
           src: '<<if _animal>>',
-          applyafter: '<<set _mirrorAnimal to _animal>><<for _animal range ["cat", "cow", "wolfgirl", "harpy", "fox"].filter(name => V[name] > 1)>>',
+          applyafter: '<<set _mirror_animal to _animal>><<for _animal range ["cat", "cow", "wolfgirl", "harpy", "fox"].filter(name => V[name] > 1)>>',
           expected: 1
         },
         {
@@ -87,7 +87,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
         },
         {
           srcmatch: /(<<set \$_chimeraOptions to \{[\s\S]*?<<set \$_chimeraEnabled[^\r\n]*>>)/,
-          to: `</div><</for>><<set _animal to _mirrorAnimal>>$1<div @class="'settingsToggleItemWide' + $_chimeraEnabled">`,
+          to: `</div><</for>><<set _animal to _mirror_animal>>$1<div @class="'settingsToggleItemWide' + $_chimeraEnabled">`,
           expected: 1
         }
       ],
@@ -102,12 +102,12 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
         // 捕获原版放逐之前的生命与次数，按实际伤害结算，兼容原版增强模块的伤害加成。
         {
           srcmatch: /<<if \(\$leftaction is "leftbanish" and \$leftactionTarget is _tentacle\.id\)\s*or \(\$rightaction is "rightbanish" and \$rightactionTarget is _tentacle\.id\)>>/,
-          applyafter: '<<set _foxfireHealth to _tentacle.tentaclehealth>><<set _foxfireUses to $angelBanish>>',
+          applyafter: '<<set _foxfire_health to _tentacle.tentaclehealth>><<set _foxfire_uses to $angelBanish>>',
           expected: 1
         },
         {
           srcmatch: /<<tentacle_record "banish" [^>\r\n]+ \* _multi`?>>\s*<<tentacleadvdisable _tentacle>>/,
-          applyafter: '<<if $angelBanish lt _foxfireUses>><<deadwood-foxfire _tentacle `_foxfireHealth - _tentacle.tentaclehealth`>><</if>>',
+          applyafter: '<<if $angelBanish lt _foxfire_uses>><<deadwood-foxfire _tentacle `_foxfire_health - _tentacle.tentaclehealth`>><</if>>',
           expected: 1
         }
       ]

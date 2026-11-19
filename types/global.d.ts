@@ -76,6 +76,8 @@ declare global {
     playerPenisSize(): number;
     npcHasStrapon(index?: number): boolean;
     beastSexEnabledForType(type: string, beastAlreadyGeneratedAsMonster: boolean): boolean;
+    isBestialityOnForAnyCreature(): boolean;
+    resolveIfNamedBeastIsMonster(beast: 'blackwolf' | 'greathawk' | 'nightmonster'): boolean;
     hasSexStat(input: string, required: number, modifiers?: boolean): boolean;
     wearingSchoolOutfit?: () => boolean;
     isCrossdressing?: () => boolean;

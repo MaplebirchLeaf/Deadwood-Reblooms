@@ -70,7 +70,7 @@ class MeteorShower {
   public apply = apply;
 
   private get state(): MeteorShowerState {
-    const state = ((V.CelestialAnomalies ??= {}).meteorShower ??= {
+    const state = ((V.CelestialAnomalies ??= {}).meteor_shower ??= {
       seed: 0,
       stored: []
     });

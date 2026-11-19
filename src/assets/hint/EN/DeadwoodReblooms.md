@@ -1,6 +1,6 @@
 # Getting started
 
-Requires game **0.5.12.13 or later**, maplebirch framework **5.5.6 or later**, and the other dependencies listed by the loader.
+This version targets **DoL 0.5.13.8** and requires **Maplebirch Framework 5.6.1 or later**, plus the other dependencies listed by the loader. For older game versions, install the matching mod release.
 
 Choose modules in the guide contents, save the game and reload. Disabling a parent disables its dependants. Enabling a child enables the modules it needs. Module choices are saved in this browser. Character progress and assets are stored in your save.
 

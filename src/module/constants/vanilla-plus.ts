@@ -9,23 +9,23 @@ export type VanillaPlusTrait = VanillaPlusAttribute | 'incorrigible';
 
 // 模块 VanillaPlus 的存档结构，对应 V.VanillaPlus。
 export interface VanillaPlusState {
-  attitudes: { ironWill: boolean; sadomasochist: boolean };
+  attitudes: { iron_will: boolean; sadomasochist: boolean };
   /** 孤儿院事件进度，镜子检定按游戏日记录，不借用原版 daily。 */
-  orphanEvents: {
-    mirrorDay: number;
-    mirrorDone: boolean;
-    mirrorStage: number;
+  orphan_events: {
+    mirror_day: number;
+    mirror_done: boolean;
+    mirror_stage: number;
   };
   /** 各属性的突破结算锁。为 true 表示该属性的突破已经结算过，不再重复触发。 */
   lock: Record<VanillaPlusAttribute, boolean>;
   /** 各属性特质是否已解锁，incorrigible 需六项属性全部满值后才置位。 */
   traits: Record<VanillaPlusTrait, boolean>;
   /** 神圣转化加成与祈祷室的异常接触。 */
-  divineTransformations: {
+  divine_transformations: {
     /** 转化赋予的额外美貌上限加成，参与 normalCeiling 计算。 */
-    beautyBonus: number;
+    beauty_bonus: number;
     /** 本场遭遇是否已使用过“清除”。 */
-    expungeUsed: boolean;
+    expunge_used: boolean;
     /** 已亲历过的三种原版祈祷室接触，挣脱也计入。 */
     prayer: Record<'holy' | 'stone' | 'dark', boolean>;
     /** 是否获得“三位一体”，允许神圣转化共存。 */
@@ -33,22 +33,22 @@ export interface VanillaPlusState {
     /** 当前接触的结算状态，避免重绘结果时重复施加变化。 */
     contact: 'none' | 'pending' | 'success' | 'failure' | 'escape';
     /** 接触入口使用原版意志检定得到的结果。 */
-    contactHeld: boolean;
+    contact_held: boolean;
   };
   /** 体格相关的一次性事件标记。 */
   physique: {
     /** 本存档已用过一次"挣脱"，用后不再提供。 */
-    breakUsed: boolean;
+    break_used: boolean;
   };
   /** 露出癖相关的场景进度。 */
   exhibitionism: {
     /** 五级突破事件已完成，用于避免重复触发。 */
-    levelFive: number;
+    level_five: number;
   };
   /** 异种癖相关进度与镜子出口坐标。 */
   deviancy: {
     /** 五级突破事件已完成。 */
-    levelFive: number;
+    level_five: number;
     /** 本次爬镜的出发点类型，决定进入触手平原后返回哪里。 */
     mirror: string;
     /** 上次触发镜子事件的游戏日，防止同日重复。 */
@@ -80,21 +80,21 @@ export interface VanillaPlusState {
     /** 臀部引导动作的 NPC 目标，null 表示未占用。 */
     bottom_target: number | null;
     /** 五级突破事件已完成。 */
-    levelFive: number;
+    level_five: number;
   };
   /** 手部抓握开关状态，null 表示尚未选择。 */
-  handGrip: {
+  hand_grip: {
     /** 左手是否启用抓握，null 为未设置。 */
     left: number | null;
     /** 右手是否启用抓握，null 为未设置。 */
     right: number | null;
   };
   /** 双人插入遭遇战的进行状态，不在遭遇战中时为 null。 */
-  npcDoublePenetration: NPCDoublePenetrationData | null;
+  npc_double_penetration: NPCDoublePenetrationData | null;
   /** 意志特质的痛苦护盾。 */
   willpower: {
     /** 痛苦护盾的当前状态。 */
-    painShield: {
+    pain_shield: {
       /** 护盾剩余量，归零后失效。 */
       remaining: number;
       /** 护盾是否已就绪可再次使用。 */
@@ -104,11 +104,11 @@ export interface VanillaPlusState {
 }
 
 export const DEFAULT_VANILLA_PLUS_STATE: VanillaPlusState = {
-  attitudes: { ironWill: true, sadomasochist: true },
-  orphanEvents: {
-    mirrorDay: -1,
-    mirrorDone: false,
-    mirrorStage: 0
+  attitudes: { iron_will: true, sadomasochist: true },
+  orphan_events: {
+    mirror_day: -1,
+    mirror_done: false,
+    mirror_stage: 0
   },
   lock: {
     physique: false,
@@ -127,22 +127,22 @@ export const DEFAULT_VANILLA_PLUS_STATE: VanillaPlusState = {
     promiscuity: false,
     incorrigible: false
   },
-  divineTransformations: {
-    beautyBonus: 0,
-    expungeUsed: false,
+  divine_transformations: {
+    beauty_bonus: 0,
+    expunge_used: false,
     prayer: { holy: false, stone: false, dark: false },
     trinity: false,
     contact: 'none',
-    contactHeld: false
+    contact_held: false
   },
   physique: {
-    breakUsed: false
+    break_used: false
   },
   exhibitionism: {
-    levelFive: 0
+    level_five: 0
   },
   deviancy: {
-    levelFive: 0,
+    level_five: 0,
     mirror: '',
     mirror_day: -1,
     mirror_property: null,
@@ -159,15 +159,15 @@ export const DEFAULT_VANILLA_PLUS_STATE: VanillaPlusState = {
   },
   promiscuity: {
     bottom_target: null,
-    levelFive: 0
+    level_five: 0
   },
-  handGrip: {
+  hand_grip: {
     left: null,
     right: null
   },
-  npcDoublePenetration: null,
+  npc_double_penetration: null,
   willpower: {
-    painShield: {
+    pain_shield: {
       remaining: 0,
       ready: true
     }

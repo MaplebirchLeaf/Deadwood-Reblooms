@@ -3,25 +3,25 @@
 <<if !_shrine or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine'>>
   <<deadwood-raven-shrine-return>><<exit>>
 <</if>>
-<<set _shrineGardenOrchard to maplebirch.get('Orchard')>>
-<<set _shrineGardenPerson to _shrineSafe and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.state is 'active' and _shrineTsukihanLocation is 'raven_shrine_garden'>>
-<<set _shrineGardenGuide to _shrineGardenPerson or _shrinePerson and C.npc.Tsukihan?.init is 1>>
-<<if !_shrineGardenPerson and _shrineTravel and $npc?.includes('Tsukihan')>><<endnpc 'Tsukihan'>><</if>>
+<<set _shrine_garden_orchard to maplebirch.get('Orchard')>>
+<<set _shrine_garden_person to _shrine_safe and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.state is 'active' and _shrine_tsukihan_location is 'raven_shrine_garden'>>
+<<set _shrine_garden_guide to _shrine_garden_person or _shrine_person and C.npc.Tsukihan?.init is 1>>
+<<if !_shrine_garden_person and _shrine_travel and $npc?.includes('Tsukihan')>><<endnpc 'Tsukihan'>><</if>>
 <<language>>
   <<option 'EN'>>
-    <<if _shrineGardenOrchard?.state.unlocked.shrine>>Behind the house, a sunny strip beside the fence has been divided into two fruit-tree plots. Wooden supports line the edge.
+    <<if _shrine_garden_orchard?.state.unlocked.shrine>>Behind the house, a sunny strip beside the fence has been divided into two fruit-tree plots. Wooden supports line the edge.
     <<else>>Behind the house, an apple tree and a plum tree grow in a sunny strip beside the fence. Their lower branches have been tied to wooden supports.<</if>> A worn watering can stands beneath the outside tap.<br><br>
     <<if Weather.isSnow>>Snow covers the ground. Someone has cleared a path to the tap.
     <<elseif Weather.precipitation is 'rain'>>Water drips from the fence onto dark soil. An upturned basket waits beneath the eaves.
     <<else>>A little wind stirs the grass beyond the fence. The ground between the supports is kept clear of weeds.<</if>>
   <<option 'CN'>>
-    <<if _shrineGardenOrchard?.state.unlocked.shrine>>屋后靠着围栏，向阳的一小片地分成两块，用来栽果树。边上立着木架。
+    <<if _shrine_garden_orchard?.state.unlocked.shrine>>屋后靠着围栏，向阳的一小片地分成两块，用来栽果树。边上立着木架。
     <<else>>屋后靠着围栏，向阳的一小片地里长着一棵苹果树和一棵李子树，低垂的枝条用木架托着。<</if>>外面的水龙头下放着一只用旧的浇水壶。<br><br>
     <<if Weather.isSnow>>地上积着雪，有人清出了通往水龙头的小路。
     <<elseif Weather.precipitation is 'rain'>>水滴顺着围栏落进深色的泥土，檐下倒扣着一只竹篮。
     <<else>>风轻轻拨动围栏外的草，木架间的杂草已经除干净了。<</if>>
 <</language>><br><br>
-<<if _shrineGardenPerson>>
+<<if _shrine_garden_person>>
   <<npc Tsukihan>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -40,20 +40,20 @@
     <<lanSwitch '"Wasn\'t this what you wrote on your plaque?" Tsukihan looks along the branches. "I hope there will be enough to fill your basket."' '“绘马上写的，是这件事吧？”月羽顺着枝条看过去，“希望够你装满一篮子。”'>><br><br>
   <</if>>
 <</if>>
-<<if _shrineGardenOrchard>>
-  <<if _shrineGardenOrchard.available('shrine')>>
+<<if _shrine_garden_orchard>>
+  <<if _shrine_garden_orchard.available('shrine')>>
     <<set $Orchard.site to 'shrine'>>
     <<deadwood-orchard-map>><br>
-    <<if _shrineSafe and _shrineGardenOrchard.canWork>>
-      <<for _treeIndex, _tree range $Orchard.shrine>>
-        <<if _shrineGardenOrchard.ripe(_tree)>>
-          <<capture _treeIndex>>
-            <<set _treeName to _shrineGardenOrchard.species[_tree.species].name>>
-            <<foodstufficon _tree.fruit[0].type>><<lanLink ['Pick the ripe fruit from the ' + _treeName[0].toLowerCase() + ' tree (0:10)', '采下' + _treeName[1] + '树上的成熟果实 (0:10)'] 'Deadwood Raven Shrine Garden'>>
+    <<if _shrine_safe and _shrine_garden_orchard.canWork>>
+      <<for _tree_index, _tree range $Orchard.shrine>>
+        <<if _shrine_garden_orchard.ripe(_tree)>>
+          <<capture _tree_index>>
+            <<set _tree_name to _shrine_garden_orchard.species[_tree.species].name>>
+            <<foodstufficon _tree.fruit[0].type>><<lanLink ['Pick the ripe fruit from the ' + _tree_name[0].toLowerCase() + ' tree (0:10)', '采下' + _tree_name[1] + '树上的成熟果实 (0:10)'] 'Deadwood Raven Shrine Garden'>>
               <<deadwood-raven-shrine-context>>
-              <<if _shrineSafe and $location is 'forest_raven_shrine' and $passage is 'Deadwood Raven Shrine Garden'>>
-                <<set _harvestMinutes to maplebirch.get('Orchard')?.act('shrine', _treeIndex, 'harvest')>>
-                <<if _harvestMinutes>><<tiredness 1>><<tending 1>><<pass _harvestMinutes>><</if>>
+              <<if _shrine_safe and $location is 'forest_raven_shrine' and $passage is 'Deadwood Raven Shrine Garden'>>
+                <<set _harvest_minutes to maplebirch.get('Orchard')?.act('shrine', _tree_index, 'harvest')>>
+                <<if _harvest_minutes>><<tiredness 1>><<tending 1>><<pass _harvest_minutes>><</if>>
               <</if>>
             <</lanLink>><<gtiredness>><<gtending>><br>
           <</capture>>
@@ -64,13 +64,13 @@
       <span class='blue'><<lanSwitch 'There is no ripe fruit to pick yet. Watered mature trees set a new crop every seven days.' '枝头还没有成熟的果子。有水的成树每七个生长日结出一批果实。'>></span><br>
     <</if>>
     <<icon 'orchard/sales.png'>><<lanLink ['Fruit inventory and sales', '水果库存与销售'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
-  <<elseif _shrineGardenGuide and _shrineGardenOrchard.ready('shrine') and (_shrineGardenPerson or _shrineMinutes gt 10)>>
+  <<elseif _shrine_garden_guide and _shrine_garden_orchard.ready('shrine') and (_shrine_garden_person or _shrine_minutes gt 10)>>
     <<lanSwitch '"I can keep them watered, but another pair of hands would help. When the fruit is ripe, you can pick some too." Tsukihan points out the basket beneath the eaves.' '“浇水我顾得过来，不过有人搭把手就更好了。果子熟了，你也可以来摘。”月羽指了指檐下的竹篮。'>><br><br>
     <<icon 'temple/garden-tools.png'>><<lanLink ['Help check the trees with Tsukihan (0:10)', '陪月羽检查果树 (0:10)'] 'Deadwood Raven Shrine Garden'>>
       <<deadwood-raven-shrine-context>>
-      <<if _shrineSafe and (_shrinePerson or _shrineTsukihanLocation is 'raven_shrine_garden') and $location is 'forest_raven_shrine' and maplebirch.get('Orchard').ready('shrine')>>
+      <<if _shrine_safe and (_shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden') and $location is 'forest_raven_shrine' and maplebirch.get('Orchard').ready('shrine')>>
         <<pass 10>><<deadwood-raven-shrine-context>>
-        <<if _shrineSafe and (_shrinePerson or _shrineTsukihanLocation is 'raven_shrine_garden') and $passage is 'Deadwood Raven Shrine Garden' and $location is 'forest_raven_shrine'>>
+        <<if _shrine_safe and (_shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden') and $passage is 'Deadwood Raven Shrine Garden' and $location is 'forest_raven_shrine'>>
           <<if maplebirch.get('Orchard').unlock('shrine')>><<set $Orchard.site to 'shrine'>><<tending 1>><</if>>
         <</if>>
       <</if>>

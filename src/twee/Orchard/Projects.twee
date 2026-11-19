@@ -1,20 +1,20 @@
 :: Deadwood Farm Projects Widgets [widget]
 <!-- 这两个临时量跨本文件的显示与操作宏共用。预计等级包含当前施工和待办，实际竣工仍由原版处理。 -->
 <<widget 'deadwood-farm-projects-state'>><<silently>>
-  <<set _farmProjectsReady to !!$Orchard?.projects and !!$farm and $farm_stage gte 7
+  <<set _farm_projects_ready to !!$Orchard?.projects and !!$farm and $farm_stage gte 7
     and C.npc.Alex.init is 1 and !$statFreeze and !$replayScene and !$frozenValues
     and !$possessed and !$farm_assault and !maplebirch.get('Orchard').farmInterrupted>>
-  <<set _farmProjectsLevels to {}>>
+  <<set _farm_projects_levels to {}>>
   <<if $farm and $Orchard?.projects>>
     <<for $_project range maplebirch.get('Orchard').projects>>
-      <<if _farmProjectsLevels[$_project.field] is undefined>><<set _farmProjectsLevels[$_project.field] to $farm[$_project.field] or 0>><</if>>
+      <<if _farm_projects_levels[$_project.field] is undefined>><<set _farm_projects_levels[$_project.field] to $farm[$_project.field] or 0>><</if>>
       <<if $farm.build is $_project.id>>
-        <<set _farmProjectsLevels[$_project.field] to $_project.level or (_farmProjectsLevels[$_project.field] + 1)>>
+        <<set _farm_projects_levels[$_project.field] to $_project.level or (_farm_projects_levels[$_project.field] + 1)>>
       <</if>>
     <</for>>
     <<for $_job range $Orchard.projects.queue>>
       <<set $_project to maplebirch.get('Orchard').projects.find(project => project.id === $_job.id)>>
-      <<if $_project>><<set _farmProjectsLevels[$_project.field] to Math.max(_farmProjectsLevels[$_project.field], $_job.level)>><</if>>
+      <<if $_project>><<set _farm_projects_levels[$_project.field] to Math.max(_farm_projects_levels[$_project.field], $_job.level)>><</if>>
     <</for>>
   <</if>>
 <</silently>><</widget>>
@@ -31,7 +31,7 @@
 <<widget 'deadwood-farm-projects-day'>><<silently>>
   <<deadwood-farm-projects-state>>
   <<set $_today to Math.floor(Time.date.timeStamp / 86400)>>
-  <<if _farmProjectsReady and (_args[0] or $Orchard.projects.day isnot $_today)>>
+  <<if _farm_projects_ready and (_args[0] or $Orchard.projects.day isnot $_today)>>
     <<set $Orchard.projects.day to $_today>>
     <<if !$Orchard.projects.paused>>
       <!-- 手动完成的工程直接从待办移除，不重复付款。 -->
@@ -70,14 +70,14 @@
   <<set $_id to _args[0]>><<set $_level to _args[1]>>
   <<deadwood-farm-projects-state>>
   <<set $_choice to maplebirch.get('Orchard').projects.find(project => project.id === $_id)>>
-  <<if _farmProjectsReady and $_choice and ($_choice.field is 'wall' or $farm_stage gte 8)
-    and $_level is _farmProjectsLevels[$_choice.field] + 1
+  <<if _farm_projects_ready and $_choice and ($_choice.field is 'wall' or $farm_stage gte 8)
+    and $_level is _farm_projects_levels[$_choice.field] + 1
     and ($_choice.level is $_level or ($_choice.field is 'irrigation' and $_level lte Math.min(9, $plots.farm.length)))
     and !$nextPassage and !$nextPassageCheck and !$combat>>
     <<pass 20>>
     <<deadwood-farm-projects-state>>
-    <<if _farmProjectsReady and !$nextPassage and !$nextPassageCheck and !$combat
-      and $_level is _farmProjectsLevels[$_choice.field] + 1>>
+    <<if _farm_projects_ready and !$nextPassage and !$nextPassageCheck and !$combat
+      and $_level is _farm_projects_levels[$_choice.field] + 1>>
       <<run $Orchard.projects.queue.push({ id: $_id, level: $_level })>>
       <<deadwood-farm-projects-day true>>
     <</if>>
@@ -119,7 +119,7 @@
       <<farmicon 'alexdesk'>><<lanLink ['Resume the plans', '恢复施工安排'] 'Deadwood Farm Projects'>><<set $Orchard.projects.paused to false>><<deadwood-farm-projects-day true>><</lanLink>><br>
     <<else>>
       <<refuseicon>><<lanLink ['Put further work on hold', '暂停后续工程'] 'Deadwood Farm Projects'>><<set $Orchard.projects.paused to true>><</lanLink>><br>
-      <<if !$farm.build and _farmProjectsReady>>
+      <<if !$farm.build and _farm_projects_ready>>
         <<farmicon 'alexdesk'>><<lanLink ['Check whether the next job can start', '检查下一项工程能否开工'] 'Deadwood Farm Projects'>><<deadwood-farm-projects-day true>><</lanLink>><br>
       <</if>>
     <</if>>
@@ -128,10 +128,10 @@
   <<else>>
     <<lanSwitch 'You have not arranged any further work.' '你还没有安排后续工程。'>><br><br>
   <</if>>
-  <<if _farmProjectsReady>>
+  <<if _farm_projects_ready>>
     <<for _project range maplebirch.get('Orchard').projects>>
-      <<set _level to _project.level or (_farmProjectsLevels[_project.field] + 1)>>
-      <<if (_project.field is 'wall' or $farm_stage gte 8) and _level is _farmProjectsLevels[_project.field] + 1
+      <<set _level to _project.level or (_farm_projects_levels[_project.field] + 1)>>
+      <<if (_project.field is 'wall' or $farm_stage gte 8) and _level is _farm_projects_levels[_project.field] + 1
         and (_project.field isnot 'irrigation' or _level lte Math.min(9, $plots.farm.length))>>
         <<capture _project _level>>
           <<farmicon 'alexdesk'>><<lanLink [`Plan: ${_project.name[0]} (0:20)`, `安排：${_project.name[1]} (0:20)`] 'Deadwood Farm Projects'>>

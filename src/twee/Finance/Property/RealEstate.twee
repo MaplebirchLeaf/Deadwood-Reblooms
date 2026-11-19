@@ -82,7 +82,7 @@
 
 <!-- 邀请和分开居住都从与 NPC 面对面交谈的原版 Passage 进入。 -->
 <<widget 'deadwood-reblooms-property-invitation-menu'>>
-  <<set $_inviteMenu to {
+  <<set $_invite_menu to {
     'Whitney Home Enter': ['Whitney', 'Deadwood Reblooms Property Invite Whitney'],
     'Kylar Library': ['Kylar', 'Deadwood Reblooms Property Invite Kylar'],
     'Kylar Courtyard': ['Kylar', 'Deadwood Reblooms Property Invite Kylar Courtyard'],
@@ -90,24 +90,24 @@
     'Temple Sydney': ['Sydney', 'Deadwood Reblooms Property Invite Sydney'],
     'Library Rental Counter': ['Sydney', 'Deadwood Reblooms Property Invite Sydney Library']
   }[$passage]>>
-  <<if $_inviteMenu and maplebirch.get('Finance') and $Finance>>
-    <<deadwood-reblooms-property-invitation-link $_inviteMenu[0] $_inviteMenu[1]>>
+  <<if $_invite_menu and maplebirch.get('Finance') and $Finance>>
+    <<deadwood-reblooms-property-invitation-link $_invite_menu[0] $_invite_menu[1]>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-invitation-link'>>
-  <<set $_inviteName to _args[0]>>
-  <<set $_invitePassage to _args[1]>>
-  <<if C.npc[$_inviteName]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_inviteName].state)>><<exit>><</if>>
+  <<set $_invite_name to _args[0]>>
+  <<set $_invite_passage to _args[1]>>
+  <<if C.npc[$_invite_name]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_invite_name].state)>><<exit>><</if>>
   <<if ['Orphanage Bedroom', 'Robin Room', 'Whitney Home Enter', 'Kylar Library', 'Kylar Courtyard', 'Kylar Park', 'Temple Sydney', 'Library Rental Counter'].includes($passage)>>
-    <<deadwood-banquet-followup $_inviteName>>
+    <<deadwood-banquet-followup $_invite_name>>
   <</if>>
   <!-- 是否能当面邀请由原版日程决定，关闭立绘后也照常显示。 -->
-  <<if $_inviteName is 'Sydney' and ['Library Rental Counter', 'Science Lesson'].includes($passage)>>
+  <<if $_invite_name is 'Sydney' and ['Library Rental Counter', 'Science Lesson'].includes($passage)>>
     <<silently>><<sydneySchedule>><</silently>>
   <</if>>
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
-  <<if window.isLoveInterest($_inviteName)
+  <<if window.isLoveInterest($_invite_name)
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
     and maplebirch.get("Finance").realEstate.properties.some(property => maplebirch.get("Finance").realEstate.owns(property.id) && !maplebirch.get("Finance").realEstate.managementFor(property.id).rented)
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
@@ -124,32 +124,32 @@
       and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
     and ($passage isnot 'History Classroom' or ($schoolstate is 'lunch' and $robinhistory is 'seat'))
     and ($passage isnot 'English Classroom' or ($schoolstate is 'afternoon' and $englishPlay is 'ongoing' and !$englishPlayLate
-      and ($_inviteName is 'Sydney' or (getKylarLocation().area is 'english' and ['rehearsal', 'dual_rehearsal'].includes(getKylarLocation().state)))))>>
-    <<loveicon>><<lanLink ['Talk about living together', '谈谈同住的事'] $_invitePassage>><</lanLink>><br>
+      and ($_invite_name is 'Sydney' or (getKylarLocation().area is 'english' and ['rehearsal', 'dual_rehearsal'].includes(getKylarLocation().state)))))>>
+    <<loveicon>><<lanLink ['Talk about living together', '谈谈同住的事'] $_invite_passage>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-invitation'>>
-  <<set $_inviteName to _args[0]>>
-  <<set $_inviteReturn to _args[1]>>
-  <<set $_invitePassage to _args[2]>>
-  <<set $_inLesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_inviteReturn)>>
-  <<set $_inviteProfile to maplebirch.get("Finance").realEstate.residentProfiles.find(profile => profile.id === $_inviteName)>>
-  <<set $_inviteMessage to maplebirch.get("Finance").realEstate.takeHouseholdMessage()>>
-  <<if $_inviteMessage && $_inviteMessage.name is $_inviteName>>
-    <<switch $_inviteMessage.result>>
-      <<case 'joined'>><span class='green'><<= lanSwitch($_inviteProfile.welcome.EN, $_inviteProfile.welcome.CN)>></span><br><br>
-        <<set $_joinedHome to maplebirch.get("Finance").realEstate.residenceOf($_inviteName)>>
-        <<if $_joinedHome>>
-          <<set $_otherResidents to maplebirch.get("Finance").realEstate.residentsAt($_joinedHome.id).filter(profile => profile.id !== $_inviteName)>>
-          <<if $_otherResidents.length gt 0>>
+  <<set $_invite_name to _args[0]>>
+  <<set $_invite_return to _args[1]>>
+  <<set $_invite_passage to _args[2]>>
+  <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
+  <<set $_invite_profile to maplebirch.get("Finance").realEstate.residentProfiles.find(profile => profile.id === $_invite_name)>>
+  <<set $_invite_message to maplebirch.get("Finance").realEstate.takeHouseholdMessage()>>
+  <<if $_invite_message && $_invite_message.name is $_invite_name>>
+    <<switch $_invite_message.result>>
+      <<case 'joined'>><span class='green'><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>></span><br><br>
+        <<set $_joined_home to maplebirch.get("Finance").realEstate.residenceOf($_invite_name)>>
+        <<if $_joined_home>>
+          <<set $_other_residents to maplebirch.get("Finance").realEstate.residentsAt($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
+          <<if $_other_residents.length gt 0>>
             <<language>>
               <<option 'EN'>>
                 You explain who else lives there and show which room is available. Living under the same roof does not mean sharing a bed or entering someone else's room without asking.
               <<option 'CN'>>
                 你说明还有谁住在这里，以及哪间房可以使用。同住不等于同床，进别人的房间之前，也要先问一声。
             <</language>><br><br>
-            <<switch $_inviteName>>
+            <<switch $_invite_name>>
               <<case 'Robin'>>
                 <<language>>
                   <<option 'EN'>>
@@ -165,11 +165,11 @@
                     “别让人乱翻我的东西。”惠特尼说。惠特尼确认了房间的位置，才收起钥匙。
                 <</language>><br>
               <<case 'Kylar'>>
-                <<capture $_otherResidents>><<language>>
+                <<capture $_other_residents>><<language>>
                   <<option 'EN'>>
-                    <<if $_otherResidents.some(profile => profile.id === 'Sydney')>>Kylar slips the key into a pocket. "I know which room is mine. You showed me." <<nnpc_He 'Kylar'>> smiles at you, then checks that the key is still there.<<else>>Kylar's smile falters at the other name. "I thought this was for us." You go over the rooms again. Kylar listens, still holding the key.<</if>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>Kylar slips the key into a pocket. "I know which room is mine. You showed me." <<nnpc_He 'Kylar'>> smiles at you, then checks that the key is still there.<<else>>Kylar's smile falters at the other name. "I thought this was for us." You go over the rooms again. Kylar listens, still holding the key.<</if>>
                   <<option 'CN'>>
-                    <<if $_otherResidents.some(profile => profile.id === 'Sydney')>>凯拉尔把钥匙收进口袋。“我知道住哪间。你给我看过了。”<<nnpc_He 'Kylar'>>朝你笑了，又确认了一下钥匙还在。<<else>>听到另一个名字，凯拉尔的笑容僵了一下。“我以为这是给我们的。”你又说了一遍房间的安排。凯拉尔听着，仍把钥匙攥在手里。<</if>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>凯拉尔把钥匙收进口袋。“我知道住哪间。你给我看过了。”<<nnpc_He 'Kylar'>>朝你笑了，又确认了一下钥匙还在。<<else>>听到另一个名字，凯拉尔的笑容僵了一下。“我以为这是给我们的。”你又说了一遍房间的安排。凯拉尔听着，仍把钥匙攥在手里。<</if>>
                 <</language>><</capture>><br>
               <<case 'Sydney'>>
                 <<language>>
@@ -189,24 +189,24 @@
           你们需要一张双人床，才能住在一起。
       <</language>></span><br><br>
       <<case 'conflict'>>
-        <<set $_refusedPair to [...maplebirch.get('Finance').realEstate.residentsAt($_inviteMessage.property).map(profile => profile.id), $_inviteName]>>
-        <<if $_refusedPair.includes('Kylar') and $_refusedPair.includes('Sydney')>>
-          <<capture $_inviteName>><<language>>
+        <<set $_refused_pair to [...maplebirch.get('Finance').realEstate.residentsAt($_invite_message.property).map(profile => profile.id), $_invite_name]>>
+        <<if $_refused_pair.includes('Kylar') and $_refused_pair.includes('Sydney')>>
+          <<capture $_invite_name>><<language>>
             <<option 'EN'>>
               <<if !($syndromekylar gte 1) or C.npc.Kylar.rage gte 60>>
-                <<if $_inviteName is 'Kylar'>>Kylar shakes <<nnpc_his 'Kylar'>> head. "I thought we were going to live together. You and me."<<else>>"You should ask Kylar first," Sydney says. "I don't think this is what <<nnpc_he 'Kylar'>> had in mind."<</if>> You put the spare key away.
+                <<if $_invite_name is 'Kylar'>>Kylar shakes <<nnpc_his 'Kylar'>> head. "I thought we were going to live together. You and me."<<else>>"You should ask Kylar first," Sydney says. "I don't think this is what <<nnpc_he 'Kylar'>> had in mind."<</if>> You put the spare key away.
               <<else>>
                 You have not settled the arrangement with both of them yet. You leave the spare key where it is.
               <</if>>
             <<option 'CN'>>
               <<if !($syndromekylar gte 1) or C.npc.Kylar.rage gte 60>>
-                <<if $_inviteName is 'Kylar'>>凯拉尔摇了摇头。“我以为是我们一起住。你和我。”<<else>>“你还是先问问凯拉尔吧。”悉尼说。“我想，<<nnpc_he 'Kylar'>>原本不是这样打算的。”<</if>>你收起了备用钥匙。
+                <<if $_invite_name is 'Kylar'>>凯拉尔摇了摇头。“我以为是我们一起住。你和我。”<<else>>“你还是先问问凯拉尔吧。”悉尼说。“我想，<<nnpc_he 'Kylar'>>原本不是这样打算的。”<</if>>你收起了备用钥匙。
               <<else>>
                 这件事还没和两个人都谈妥。你没有把备用钥匙交出去。
               <</if>>
           <</language>><</capture>><br><br>
-        <<elseif $_inviteMessage.refused_by isnot $_inviteName>>
-          <<if $_inviteMessage.refused_by is 'Robin'>>
+        <<elseif $_invite_message.refused_by isnot $_invite_name>>
+          <<if $_invite_message.refused_by is 'Robin'>>
             <<language>>
               <<option 'EN'>>
                 You think of Robin returning home to find Whitney there. You put the spare key away rather than offer Robin's home without agreement.
@@ -228,7 +228,7 @@
                 你没法把凯拉尔的住处也交给惠特尼，装作两人的敌意到了门口就会消失。你收起备用钥匙。
             <</language>><br>
           <</if>>
-          <<if $_inviteName is 'Whitney'>>
+          <<if $_invite_name is 'Whitney'>>
             <<language>>
               <<option 'EN'>>
                 Whitney laughs through the nose. "So find me somewhere better." You leave the occupied house out of the offer.
@@ -236,7 +236,7 @@
                 惠特尼从鼻子里笑了一声。“那就给我找个更好的。”你没有把已经有人住的房子重新提出。
             <</language>><br><br>
           <</if>>
-        <<elseif $_inviteMessage.refused_by is 'Robin'>>
+        <<elseif $_invite_message.refused_by is 'Robin'>>
           <<if C.npc.Robin.dom gte 80 and C.npc.Robin.trauma lt 20>>
             <<language>>
               <<option 'EN'>>
@@ -252,7 +252,7 @@
                 听见惠特尼的名字，罗宾脸上的笑容消失了。“惠特尼也住在那里？那我不想去。”你收起了备用钥匙。
             <</language>><br><br>
           <</if>>
-        <<elseif $_inviteMessage.refused_by is 'Kylar'>>
+        <<elseif $_invite_message.refused_by is 'Kylar'>>
           <<if C.npc.Kylar.rage gte 60>>
             <<language>>
               <<option 'EN'>>
@@ -278,7 +278,7 @@
       <<case 'left'>><<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>><br><br>
     <</switch>>
   <</if>>
-  <<if !window.isLoveInterest($_inviteName)>>
+  <<if !window.isLoveInterest($_invite_name)>>
     <span class='blue'><i><<language>>
       <<option 'EN'>>
         You need to speak as lovers before making such a promise.
@@ -286,7 +286,7 @@
         你们还不是恋人，没法谈这件事。
     <</language>></i></span><br><br>
   <<else>>
-    <<if $_inLesson>>
+    <<if $_in_lesson>>
       <<language>>
         <<option 'EN'>>
           You lean close and keep your voice low so the teacher cannot hear.
@@ -294,26 +294,26 @@
           你凑近对方，压低声音，免得被老师听见。
       <</language>><br><br>
     <</if>>
-    <<set $_currentHome to maplebirch.get("Finance").realEstate.properties.find(property => maplebirch.get("Finance").realEstate.residentsAt(property.id).some(resident => resident.id === $_inviteName))>>
-    <<if $_currentHome>>
-      <<capture $_currentHome $_inviteName>><<language>>
+    <<set $_current_home to maplebirch.get("Finance").realEstate.properties.find(property => maplebirch.get("Finance").realEstate.residentsAt(property.id).some(resident => resident.id === $_invite_name))>>
+    <<if $_current_home>>
+      <<capture $_current_home $_invite_name>><<language>>
         <<option 'EN'>>
-        You mention the keys to <<= $_currentHome.name.EN>>. <<= $_inviteName>> already has one, tucked safely away.
+        You mention the keys to <<= $_current_home.name.EN>>. <<= $_invite_name>> already has one, tucked safely away.
         <br><br>
-        <span class='blue'><i>You can ask <<= $_inviteName>> to live separately again, or offer a different home.</i></span>
+        <span class='blue'><i>You can ask <<= $_invite_name>> to live separately again, or offer a different home.</i></span>
         <<option 'CN'>>
-        你提起<<= $_currentHome.name.CN>>的钥匙。<<= maplebirch.auto($_inviteName)>>已经收好了一把。
+        你提起<<= $_current_home.name.CN>>的钥匙。<<= maplebirch.auto($_invite_name)>>已经收好了一把。
         <br><br>
-        <span class='blue'><i>你可以和<<= maplebirch.auto($_inviteName)>>商量重新分开住，或是搬去另一处房子。</i></span>
+        <span class='blue'><i>你可以和<<= maplebirch.auto($_invite_name)>>商量重新分开住，或是搬去另一处房子。</i></span>
       <</language>><</capture>><br><br>
-      <<if !$_inLesson>><<deadwood-home-sharing $_inviteName $_currentHome.id $_invitePassage $_inviteReturn>><</if>>
-      <<capture $_inviteName $_currentHome>>
-        <<lanLink ['Discuss living separately', '商量分开居住'] $_invitePassage>>
-          <<run maplebirch.get("Finance").realEstate.endCohabitation($_inviteName, $_currentHome.id)>>
+      <<if !$_in_lesson>><<deadwood-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
+      <<capture $_invite_name $_current_home>>
+        <<lanLink ['Discuss living separately', '商量分开居住'] $_invite_passage>>
+          <<run maplebirch.get("Finance").realEstate.endCohabitation($_invite_name, $_current_home.id)>>
         <</lanLink>><br>
       <</capture>>
     <<else>>
-      <<switch $_inviteName>>
+      <<switch $_invite_name>>
         <<case 'Robin'>>
           <<language>>
             <<option 'EN'>>
@@ -344,20 +344,20 @@
           <</language>><br><br>
       <</switch>>
     <</if>>
-    <<for $_inviteProperty range maplebirch.get("Finance").realEstate.properties>>
-      <<capture $_inviteProperty $_inviteName $_inLesson>>
-        <<if maplebirch.get("Finance").realEstate.owns($_inviteProperty.id)
-          and !maplebirch.get("Finance").realEstate.managementFor($_inviteProperty.id).rented
-          and !maplebirch.get("Finance").realEstate.isFrozen($_inviteProperty.id)
-          and $_currentHome?.id isnot $_inviteProperty.id>>
-          <<if !$_inLesson>><<deadwood-home-sharing $_inviteName $_inviteProperty.id $_invitePassage $_inviteReturn>><</if>>
-          <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_inviteProperty.id).length>>
-          <<if $_occupants gte $_inviteProperty.resident_capacity>>
-            <<deadwood-reblooms-property-icon $_inviteProperty.id>><span class='red'><<= lanSwitch($_inviteProperty.name.EN, $_inviteProperty.name.CN)>> · <<lanSwitch 'No room for another resident' '住不下更多人'>></span><br>
-          <<elseif !maplebirch.get("Finance").realEstate.canShareBed($_inviteProperty.id)>>
-            <<deadwood-reblooms-property-icon $_inviteProperty.id>><span class='red'><<= lanSwitch($_inviteProperty.name.EN, $_inviteProperty.name.CN)>> · <<lanSwitch 'Needs a double bed' '需要双人床'>></span><br>
+    <<for $_invite_property range maplebirch.get("Finance").realEstate.properties>>
+      <<capture $_invite_property $_invite_name $_in_lesson>>
+        <<if maplebirch.get("Finance").realEstate.owns($_invite_property.id)
+          and !maplebirch.get("Finance").realEstate.managementFor($_invite_property.id).rented
+          and !maplebirch.get("Finance").realEstate.isFrozen($_invite_property.id)
+          and $_current_home?.id isnot $_invite_property.id>>
+          <<if !$_in_lesson>><<deadwood-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
+          <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).length>>
+          <<if $_occupants gte $_invite_property.resident_capacity>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'No room for another resident' '住不下更多人'>></span><br>
+          <<elseif !maplebirch.get("Finance").realEstate.canShareBed($_invite_property.id)>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'Needs a double bed' '需要双人床'>></span><br>
           <<else>>
-            <<if $_occupants gt 0 and maplebirch.get("Finance").realEstate.householdRefusal([...maplebirch.get("Finance").realEstate.residentsAt($_inviteProperty.id).map(profile => profile.id), $_inviteName], $_inviteProperty.id)>>
+            <<if $_occupants gt 0 and maplebirch.get("Finance").realEstate.householdRefusal([...maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).map(profile => profile.id), $_invite_name], $_invite_property.id)>>
               <span class='red'><i><<language>>
                 <<option 'EN'>>
                   You cannot assume these two will agree to live together. They can stay in separate homes.
@@ -366,19 +366,19 @@
               <</language>></i></span><br>
             <</if>>
             <<if $_occupants gt 0>>
-              <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= maplebirch.get("Finance").realEstate.residentsAt($_inviteProperty.id).map(profile => maplebirch.auto(profile.id)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
+              <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).map(profile => maplebirch.auto(profile.id)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
             <</if>>
-            <<deadwood-reblooms-property-icon $_inviteProperty.id>>
-            <<lanLink `[ $_inviteProperty.name.EN + ($_inLesson ? ' (0:01)' : ' (0:30)'), $_inviteProperty.name.CN + ($_inLesson ? ' (0:01)' : ' (0:30)') ]` $_invitePassage>>
-              <<pass `$_inLesson ? 1 : 30`>>
-              <<run maplebirch.get("Finance").realEstate.inviteResident($_inviteName, $_inviteProperty.id)>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>>
+            <<lanLink `[ $_invite_property.name.EN + ($_in_lesson ? ' (0:01)' : ' (0:30)'), $_invite_property.name.CN + ($_in_lesson ? ' (0:01)' : ' (0:30)') ]` $_invite_passage>>
+              <<pass `$_in_lesson ? 1 : 30`>>
+              <<run maplebirch.get("Finance").realEstate.inviteResident($_invite_name, $_invite_property.id)>>
             <</lanLink>><br>
           <</if>>
         <</if>>
       <</capture>>
     <</for>>
   <</if>>
-  <br><<lanLink ['Continue talking', '继续交谈'] $_inviteReturn>><</lanLink>>
+  <br><<lanLink ['Continue talking', '继续交谈'] $_invite_return>><</lanLink>>
 <</widget>>
 
 <<widget 'deadwood-home-facilities'>>
@@ -445,13 +445,13 @@
 <<widget 'deadwood-reblooms-property-sleep-outfits'>>
   <<run maplebirch.get("Finance").realEstate.openWardrobe()>><<wardrobeSelection true>>
   <<set $storeLocation to 'Deadwood Property Bed'>>
-  <<set _sleepBed to maplebirch.get("Finance").realEstate.furniture(maplebirch.get("Finance").realEstate.current.id, 'bed')>>
+  <<set _sleep_bed to maplebirch.get("Finance").realEstate.furniture(maplebirch.get("Finance").realEstate.current.id, 'bed')>>
   <<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
     <<for _index, _outfit range $outfit>>
       <<if _outfit.type.includes('sleep')>>
         <<capture _index _outfit>>
           <<set _outfitname to _outfit.name + (_outfit.colors is false ? '' : ' [C]')>>
-          <<furnitureicon _sleepBed.iconFile>><<lanLink `['Wear ' + _outfitname + ' and climb in bed', '穿上' + _outfitname + '并爬到床上']` 'Deadwood Reblooms Property Bed'>><<set $wear_outfit to _index>><<saveTempHairStyle>><</lanLink>><br>
+          <<furnitureicon _sleep_bed.iconFile>><<lanLink `['Wear ' + _outfitname + ' and climb in bed', '穿上' + _outfitname + '并爬到床上']` 'Deadwood Reblooms Property Bed'>><<set $wear_outfit to _index>><<saveTempHairStyle>><</lanLink>><br>
         <</capture>>
       <</if>>
     <</for>>
@@ -531,13 +531,13 @@
 <div class='deadwood-card-grid'>
 <<for _property range maplebirch.get("Finance").realEstate.properties.filter(property => !property.tenure)>>
   <<capture _property>>
-    <<set _askingPrice to _property.price>>
-    <<set _baseWeeklyRent to maplebirch.get("Finance").realEstate.baseWeeklyRent(_property.id)>>
+    <<set _asking_price to _property.price>>
+    <<set _base_weekly_rent to maplebirch.get("Finance").realEstate.baseWeeklyRent(_property.id)>>
     <<deadwood-card _property.name.EN _property.name.CN>>
       <div class='dr-finance-summary'>
-        <span><<lanSwitch 'Asking price' '售价'>></span><span><<deadwood-reblooms-finance-money _askingPrice>></span>
+        <span><<lanSwitch 'Asking price' '售价'>></span><span><<deadwood-reblooms-finance-money _asking_price>></span>
         <span><<lanSwitch 'Floors' '楼层数'>></span><span><<= _property.floors.length>></span>
-        <span><<lanSwitch 'Base weekly rent' '基础周租金'>></span><span><<deadwood-reblooms-finance-money _baseWeeklyRent>></span>
+        <span><<lanSwitch 'Base weekly rent' '基础周租金'>></span><span><<deadwood-reblooms-finance-money _base_weekly_rent>></span>
       </div>
       <p><<= lanSwitch(_property.description.EN, _property.description.CN)>></p>
       <<set _management to $Finance.real_estate.management[_property.id]>>
@@ -566,8 +566,8 @@
           <<if Time.days lt _management.vacancy_until>>
             <span class='blue'><<lanSwitch 'Finding a tenant until day ' '寻找租客，预计入住日：'>><<= _management.vacancy_until>></span><br>
           <</if>>
-          <<set _weeklyRent to maplebirch.get("Finance").realEstate.weeklyRent(_property.id)>>
-          <<lanSwitch 'Rented out; weekly rent before upkeep' '已出租。未扣维护费的周租金'>>：<<deadwood-reblooms-finance-money _weeklyRent>><br>
+          <<set _weekly_rent to maplebirch.get("Finance").realEstate.weeklyRent(_property.id)>>
+          <<lanSwitch 'Rented out; weekly rent before upkeep' '已出租。未扣维护费的周租金'>>：<<deadwood-reblooms-finance-money _weekly_rent>><br>
           <<if _management.lease_end_day is null>>
             <<lanLink ['Give tenant seven days notice', '通知租客七天后退租']>>
               <<run maplebirch.get("Finance").realEstate.endLease(_property.id)>>
@@ -578,8 +578,8 @@
           <<lanSwitch 'Auction closes on day' '拍卖结束日'>> <<=_management.auction_day>> · <<lanLink ['Withdraw listing', '撤回拍卖委托']>><<run maplebirch.get("Finance").realEstate.cancelAuction(_property.id)>><<run Dynamic.render('deadwood-property-office-properties')>><</lanLink>><br>
         <<else>>
           <<if _management.renovation lt maplebirch.get("Finance").realEstate.mortgage.terms.rental.max_renovation_level && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
-            <<set _renovationCost to maplebirch.get("Finance").realEstate.renovationCost(_property.id)>>
-            <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _renovationCost>>
+            <<set _renovation_cost to maplebirch.get("Finance").realEstate.renovationCost(_property.id)>>
+            <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _renovation_cost>>
               <<icon 'property/improvements.png'>><<lanLink ["Renovate", "装修"]>>
                 <<run maplebirch.get("Finance").realEstate.renovate(_property.id)>>
                 <<run maplebirch.get('Finance').refresh()>>
@@ -588,11 +588,11 @@
             <<else>>
               <<icon 'property/improvements.png'>><<lanSwitch 'Renovate' '装修'>>
             <</if>>
-            ：<<deadwood-reblooms-finance-money _renovationCost>><br>
+            ：<<deadwood-reblooms-finance-money _renovation_cost>><br>
           <</if>>
           <<if _management.condition lt 100 && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
-            <<set _repairCost to maplebirch.get("Finance").realEstate.repairCost(_property.id)>>
-            <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _repairCost>>
+            <<set _furniture_repair_cost to maplebirch.get("Finance").realEstate.repairCost(_property.id)>>
+            <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _furniture_repair_cost>>
               <<icon 'property/repair.png'>><<lanLink ["Repair", "维修"]>>
                 <<run maplebirch.get("Finance").realEstate.repair(_property.id)>>
                 <<run maplebirch.get('Finance').refresh()>>
@@ -601,7 +601,7 @@
             <<else>>
               <<icon 'property/repair.png'>><<lanSwitch 'Repair' '维修'>>
             <</if>>
-            ：<<deadwood-reblooms-finance-money _repairCost>><br>
+            ：<<deadwood-reblooms-finance-money _furniture_repair_cost>><br>
           <</if>>
           <<if maplebirch.get("Finance").realEstate.residentsAt(_property.id).length is 0 && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
             <<if _management.rental_issue?.type is 'arrears'>>
@@ -623,7 +623,7 @@
       <<elseif !$Finance.bank.opened>>
         <span class='blue'><i><<lanSwitch 'Open a bank account before buying.' '购买前需要开立银行账户。'>></i></span><br>
       <<else>>
-        <<if $Finance.bank.debit_card and $Finance.bank.balance gte _askingPrice>>
+        <<if $Finance.bank.debit_card and $Finance.bank.balance gte _asking_price>>
           <<icon 'property/estate-agency.png'>><<lanLink ['Buy outright', '全款购买']>>
             <<run maplebirch.get("Finance").realEstate.buy(_property.id)>>
             <<run maplebirch.get('Finance').refresh()>>
@@ -631,24 +631,24 @@
           <</lanLink>><br>
         <</if>>
         <<if !$Finance.real_estate.mortgage>>
-          <<set _mortgageCosts to maplebirch.get("Finance").realEstate.mortgage.purchaseCosts(_askingPrice, $Finance.real_estate.mortgage_term)>>
-          <<set _downPayment to _mortgageCosts.deposit>>
-          <<set _closingFee to _mortgageCosts.fee>>
-          <<set _reserve to _mortgageCosts.reserve>>
+          <<set _mortgage_costs to maplebirch.get("Finance").realEstate.mortgage.purchaseCosts(_asking_price, $Finance.real_estate.mortgage_term)>>
+          <<set _down_payment to _mortgage_costs.deposit>>
+          <<set _closing_fee to _mortgage_costs.fee>>
+          <<set _reserve to _mortgage_costs.reserve>>
           <div class='dr-finance-summary'>
-            <span><<lanSwitch 'Mortgage down payment' '房贷首付'>></span><span><<deadwood-reblooms-finance-money _downPayment>></span>
-            <span><<lanSwitch 'Weekly instalment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _mortgageCosts.weekly_payment>></span>
-            <span><<lanSwitch 'Fee paid from bank funds' '手续费（银行扣款）'>></span><span><<deadwood-reblooms-finance-money _closingFee>></span>
+            <span><<lanSwitch 'Mortgage down payment' '房贷首付'>></span><span><<deadwood-reblooms-finance-money _down_payment>></span>
+            <span><<lanSwitch 'Weekly instalment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _mortgage_costs.weekly_payment>></span>
+            <span><<lanSwitch 'Fee paid from bank funds' '手续费（银行扣款）'>></span><span><<deadwood-reblooms-finance-money _closing_fee>></span>
             <span><<lanSwitch 'Required bank reserve (at most 5% of the price)' '银行准备金（不超过房价的 5%）'>></span><span><<deadwood-reblooms-finance-money _reserve>></span>
           </div>
-          <<if maplebirch.get("Finance").realEstate.mortgage.canStart(_askingPrice, false, $Finance.real_estate.mortgage_term)>>
+          <<if maplebirch.get("Finance").realEstate.mortgage.canStart(_asking_price, false, $Finance.real_estate.mortgage_term)>>
             <<icon 'property/collateral.png'>><<lanLink ['Buy with mortgage', '申请房贷购买']>>
               <<run maplebirch.get("Finance").realEstate.buyWithMortgage(_property.id, false, $Finance.real_estate.mortgage_term)>>
               <<run maplebirch.get('Finance').refresh()>>
               <<run Dynamic.render('deadwood-property-mortgage-terms')>>
               <<run Dynamic.render('deadwood-property-office-properties')>>
             <</lanLink>><br>
-          <<elseif maplebirch.get("Finance").realEstate.mortgage.canStart(_askingPrice, true, $Finance.real_estate.mortgage_term)>>
+          <<elseif maplebirch.get("Finance").realEstate.mortgage.canStart(_asking_price, true, $Finance.real_estate.mortgage_term)>>
             <<icon 'property/collateral.png'>><<lanLink ['Mortgage with credit card advance for down payment', '刷信用卡凑首付办房贷']>>
               <<run maplebirch.get("Finance").realEstate.buyWithMortgage(_property.id, true, $Finance.real_estate.mortgage_term)>>
               <<run maplebirch.get('Finance').refresh()>>
@@ -657,7 +657,7 @@
             <</lanLink>><br>
           <<elseif $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0 or $Finance.collection.amount gt 0>>
             <span class='red'><<lanSwitch 'Clear your overdue debts before applying for a mortgage.' '请先清偿逾期债务，再申请房贷。'>></span><br>
-          <<elseif $Finance.bank.balance lt _closingFee + _reserve>>
+          <<elseif $Finance.bank.balance lt _closing_fee + _reserve>>
             <span class='red'><<lanSwitch 'The bank balance must cover the fee and required reserve.' '银行余额不足以支付手续费并留足准备金。'>></span><br>
           <<elseif $Finance.bank.debit_card>>
             <span class='red'><<lanSwitch 'The down payment or available credit is insufficient.' '首付或可用信用额度不足。'>></span><br>
@@ -822,11 +822,11 @@
     <</if>>
     <<for _offer range _offers>>
       <<capture _offer>>
-        <<set _priceLabel to formatMoney(_offer.cost)>>
+        <<set _price_label to formatMoney(_offer.cost)>>
         <div class='shopBlock no-numberify'>
           <<furnitureicon _offer.item.iconFile>> <<= _offer.item.nameCap>> |
           <<if _offer.id is 'custom'>>
-            <<textbox '_customHanging' ''>> |
+            <<textbox '_custom_hanging' ''>> |
           <</if>>
           <<if _offer.item.type.includes('comfy')>>
             <<lanSwitch 'Comfortable' '舒适'>> |
@@ -865,14 +865,14 @@
             </span></mouse> |
           <</if>>
           <<if maplebirch.get("Finance").canPay(_offer.cost, 'furniture')>>
-            <<lanLink _priceLabel 'Deadwood Reblooms Property Furniture Catalogue'>>
-              <<if maplebirch.get("Finance").realEstate.installFurniture(_property.id, $Finance.real_estate.furniture_category, _offer.id, _offer.id is 'custom' ? _customHanging : undefined)>>
+            <<lanLink _price_label 'Deadwood Reblooms Property Furniture Catalogue'>>
+              <<if maplebirch.get("Finance").realEstate.installFurniture(_property.id, $Finance.real_estate.furniture_category, _offer.id, _offer.id is 'custom' ? _custom_hanging : undefined)>>
                 <<money `-_offer.cost` 'furniture'>>
                 <<run Furniture.log(['poster', 'wallpaper'].includes($Finance.real_estate.furniture_category) ? $Finance.real_estate.furniture_category : _offer.id)>>
               <</if>>
             <</lanLink>>
           <<else>>
-            <span class='red'><<= _priceLabel>></span>
+            <span class='red'><<= _price_label>></span>
           <</if>>
         </div>
       <</capture>>
@@ -1188,9 +1188,9 @@
   <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === _companion.id)>>
     <<earnFeat 'Leave a Light On'>>
   <</if>>
-  <<set _eveningKey to _property.id + ':' + _companion.id>>
-  <<if !$Finance.real_estate.daily_evening.includes(_eveningKey)>>
-    <<set $Finance.real_estate.daily_evening.push(_eveningKey)>>
+  <<set _evening_key to _property.id + ':' + _companion.id>>
+  <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
+    <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
     <<stress -2>><<lstress>><br>
   <</if>>
   <<deadwood-pregnancy-property-link>>
@@ -1289,20 +1289,20 @@
 <<lanLink ["Continue","继续"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 
 :: Deadwood Reblooms Property Bed
-<<set _bedProperty to maplebirch.get("Finance").realEstate.current>>
-<<if !_bedProperty || !maplebirch.get("Finance").realEstate.owns(_bedProperty.id) || maplebirch.get("Finance").realEstate.managementFor(_bedProperty.id).rented>>
+<<set _bed_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_bed_property || !maplebirch.get("Finance").realEstate.owns(_bed_property.id) || maplebirch.get("Finance").realEstate.managementFor(_bed_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>><<wearoutfit>>
   <<lanSwitch 'You settle beneath your own sheets.' '你躺进属于自己的被褥里。'>><br><br>
   <<unset $bedGuest>>
-  <<set _bedResidents to maplebirch.get("Finance").realEstate.household.bedroom>>
-  <<if maplebirch.get("Finance").realEstate.canShareBed(_bedProperty.id) && _bedResidents.length gt 0>>
-    <<set _bedCompanion to _bedResidents[0]>>
-    <<set $bedGuest to _bedCompanion.id>>
-    <<run maplebirch.get("Finance").realEstate.meetResident(_bedCompanion.id, _bedProperty.id)>>
-    <<npc _bedCompanion.id>><<person1>>
-    <<switch _bedCompanion.id>>
+  <<set _bed_residents to maplebirch.get("Finance").realEstate.household.bedroom>>
+  <<if maplebirch.get("Finance").realEstate.canShareBed(_bed_property.id) && _bed_residents.length gt 0>>
+    <<set _bed_companion to _bed_residents[0]>>
+    <<set $bedGuest to _bed_companion.id>>
+    <<run maplebirch.get("Finance").realEstate.meetResident(_bed_companion.id, _bed_property.id)>>
+    <<npc _bed_companion.id>><<person1>>
+    <<switch _bed_companion.id>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 20>>
           <<language>>
@@ -1347,51 +1347,51 @@
 <</if>>
 
 :: Deadwood Reblooms Property Sleep
-<<set _sleepProperty to maplebirch.get("Finance").realEstate.current>>
-<<if !_sleepProperty || !maplebirch.get("Finance").realEstate.owns(_sleepProperty.id) || maplebirch.get("Finance").realEstate.managementFor(_sleepProperty.id).rented>>
+<<set _sleep_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_sleep_property || !maplebirch.get("Finance").realEstate.owns(_sleep_property.id) || maplebirch.get("Finance").realEstate.managementFor(_sleep_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<set _autosavehere to true>>
   <<run maplebirch.get("Finance").realEstate.enter('bedroom')>>
-  <<set _sleepPartner to maplebirch.get("Finance").realEstate.currentCompanion>>
-  <<if _sleepPartner
-    and maplebirch.get("Finance").realEstate.residentsHome(_sleepProperty.id).some(resident => resident.id === _sleepPartner.id)>>
-    <<set $bedGuest to _sleepPartner.id>>
+  <<set _sleep_partner to maplebirch.get("Finance").realEstate.currentCompanion>>
+  <<if _sleep_partner
+    and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
+    <<set $bedGuest to _sleep_partner.id>>
   <</if>>
   <!-- 原版按小时睡眠。这里预先选出一个较早的醒来小时，不改动原版 sleephour。 -->
-  <<set _requestedHours to $sleephour>>
-  <<set _nightWake to _sleepPartner
-    and maplebirch.get("Finance").realEstate.residentsHome(_sleepProperty.id).some(resident => resident.id === _sleepPartner.id)
-    and _requestedHours gte 3
+  <<set _requested_hours to $sleephour>>
+  <<set _night_wake to _sleep_partner
+    and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)
+    and _requested_hours gte 3
     and (Time.hour gte 23 or Time.hour lt 3)
     and !$Finance.real_estate.daily_night_wake
     and $nightmares lte 0
     and random(1, 8) is 1>>
-  <<if _nightWake>>
-    <<set $sleephour to random(1, Math.min(2, _requestedHours - 1))>>
+  <<if _night_wake>>
+    <<set $sleephour to random(1, Math.min(2, _requested_hours - 1))>>
   <</if>>
   <<sleep>>
   <!-- 原版只在 $location 为 home 时读取孤儿院的床，自购房在此补上同等的每小时床铺收益。 -->
-  <<set _sleepBed to maplebirch.get("Finance").realEstate.furniture(_sleepProperty.id, 'bed')>>
-  <<if _sleepBed and _sleepBed.type.includes('comfy')>>
+  <<set _sleep_bed to maplebirch.get("Finance").realEstate.furniture(_sleep_property.id, 'bed')>>
+  <<if _sleep_bed and _sleep_bed.type.includes('comfy')>>
     <<set $tiredness to Math.max(0, $tiredness - 10 * $sleepHoursTotal)>>
-  <<elseif _sleepBed and _sleepBed.type.includes('starter')>>
+  <<elseif _sleep_bed and _sleep_bed.type.includes('starter')>>
     <<set $tiredness += 10 * $sleepHoursTotal>>
   <</if>>
   <<if !_dreaming>>
     <<effects>><<wakingEffects $sleepHoursTotal>>
-    <<set _nightWake to _nightWake
+    <<set _night_wake to _night_wake
       and !_wakingEffect
       and $sleepHoursTotal gte 1
       and (Time.hour gte 23 or Time.hour lt 6)
-      and maplebirch.get("Finance").realEstate.residentsHome(_sleepProperty.id).some(resident => resident.id === _sleepPartner.id)>>
+      and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
     <<sleepeffects>>
     <<if $nightmares gte 1 and $controlled is 0>>
       <<nightmareWake>>
     <</if>>
-    <<if _nightWake and !($nightmares gte 1 and $controlled is 0)>>
+    <<if _night_wake and !($nightmares gte 1 and $controlled is 0)>>
       <<set $Finance.real_estate.daily_night_wake to true>>
-      <<set $sleephour to Math.max(1, _requestedHours - $sleepHoursTotal)>>
+      <<set $sleephour to Math.max(1, _requested_hours - $sleepHoursTotal)>>
       <<lanSwitch 'Something shifts beside you in the dark. You wake before the night is over.' '黑暗中，身旁的人动了动。夜还没过去，你已经醒了。'>>
       <br><br>
       <<bedicon>><<lanLink ["Open your eyes", "睁开眼"] 'Deadwood Reblooms Property Night Wake'>><</lanLink>>
@@ -1411,14 +1411,14 @@
         <</language>>
       <</if>>
       <<if !_wakingEffect and Time.schoolDay and Time.hour gte 6 and Time.hour lt 9
-        and (!$LifeSimulation?.school or ($LifeSimulation.school.role is 'student' and !$LifeSimulation.school.attendanceExempt))>>
+        and (!$LifeSimulation?.school or ($LifeSimulation.school.role is 'student' and !$LifeSimulation.school.attendance_exempt))>>
         <br><br><<schoolicon 'building'>><span class='teal'><<lanSwitch 'Today is a school day. Remember your uniform and books before heading out.' '今天有课。出门前记得换好校服，带上课本。'>></span>
       <</if>>
-      <<set _wakingCompanion to maplebirch.get("Finance").realEstate.currentCompanion>>
-      <<if _wakingCompanion>>
+      <<set _waking_companion to maplebirch.get("Finance").realEstate.currentCompanion>>
+      <<if _waking_companion>>
         <br><br>
-        <<if maplebirch.get("Finance").realEstate.residentsHome(_sleepProperty.id).some(resident => resident.id === _wakingCompanion.id)>>
-          <<switch _wakingCompanion.id>>
+        <<if maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _waking_companion.id)>>
+          <<switch _waking_companion.id>>
             <<case 'Robin'>>
               <<language>>
                 <<option 'EN'>>
@@ -1453,7 +1453,7 @@
               <</language>>
           <</switch>>
         <<else>>
-          <<switch _wakingCompanion.id>>
+          <<switch _waking_companion.id>>
             <<case 'Robin'>>
               <<lanSwitch 'Robin has gone out. The spare blanket is folded at the foot of the bed.' '罗宾已经出门了，备用毯子叠在床尾。'>>
             <<case 'Whitney'>>
@@ -1473,8 +1473,8 @@
 <</if>>
 
 :: Deadwood Reblooms Property Wardrobe [exitCheckBypass]
-<<set _wardrobeProperty to maplebirch.get("Finance").realEstate.current>>
-<<if !_wardrobeProperty || !maplebirch.get("Finance").realEstate.owns(_wardrobeProperty.id) || maplebirch.get("Finance").realEstate.managementFor(_wardrobeProperty.id).rented>>
+<<set _wardrobe_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_wardrobe_property || !maplebirch.get("Finance").realEstate.owns(_wardrobe_property.id) || maplebirch.get("Finance").realEstate.managementFor(_wardrobe_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>><<run maplebirch.get("Finance").realEstate.openWardrobe()>>

@@ -2,9 +2,9 @@
 
 const startCheck = `
   <<if
-    $LifeSimulation.historyProject.status is 'none' and
-    $LifeSimulation.historyProject.availableDay gt 0 and
-    Time.days gte $LifeSimulation.historyProject.availableDay
+    $LifeSimulation.history_project.status is 'none' and
+    $LifeSimulation.history_project.available_day gt 0 and
+    Time.days gte $LifeSimulation.history_project.available_day
   >>
     <<deadwood-reblooms-history-project-intro>><<exit>>
   <</if>>`;
@@ -12,11 +12,11 @@ const startCheck = `
 const schedule = `
         <<if
           ['paintingward', 'paintingsnake'].includes(_labelP) and
-          $LifeSimulation.historyProject.status is 'none' and
-          $LifeSimulation.historyProject.availableDay is 0
+          $LifeSimulation.history_project.status is 'none' and
+          $LifeSimulation.history_project.available_day is 0
         >>
-          <<set $LifeSimulation.historyProject.source to _labelP>>
-          <<set $LifeSimulation.historyProject.availableDay to
+          <<set $LifeSimulation.history_project.source to _labelP>>
+          <<set $LifeSimulation.history_project.available_day to
             Time.days + ((8 - Time.weekDay) % 7) + 1
           >>
         <</if>>`;
@@ -47,10 +47,10 @@ export default function (maplebirch: typeof window.maplebirch) {
           // 原版书桌先检查是否有课题选项，历史课题也须通过此开关才能显示入口。
           src: '<<set _projectOptions to [$scienceproject, $mathsproject].includes("ongoing")>>',
           applyafter: `
-	<<if $location is 'home' and $LifeSimulation.historyProject.status is 'ongoing'
-		and Time.days lt $LifeSimulation.historyProject.deadline
-		and $LifeSimulation.historyProject.draft is 0
-		and $LifeSimulation.historyProject.archive gt 0 and $LifeSimulation.historyProject.museum gt 0>>
+	<<if $location is 'home' and $LifeSimulation.history_project.status is 'ongoing'
+		and Time.days lt $LifeSimulation.history_project.deadline
+		and $LifeSimulation.history_project.draft is 0
+		and $LifeSimulation.history_project.archive gt 0 and $LifeSimulation.history_project.museum gt 0>>
 		<<set _projectOptions to true>>
 	<</if>>`,
           expected: 1

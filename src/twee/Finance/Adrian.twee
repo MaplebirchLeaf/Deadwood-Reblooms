@@ -108,7 +108,7 @@
   <<elseif $_working and $passage is 'Deadwood Reblooms Adrian Conversation'>>
     <<set $_location to $_state.service_location>>
   <</if>>
-  <<set _adrianContext to {
+  <<set _adrian_context to {
     state: $_state,
     bank: $_bank,
     location: $_location,
@@ -120,11 +120,11 @@
     netDeposit: maplebirch.get('Finance').netDeposit,
     goodAccount: $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0
   }>>
-  <<set _adrianContext.present to (C.npc.Adrian.init is 0 or C.npc.Adrian.state is 'active') and (Boolean(_adrianContext.desk) or $_location is 'financial_centre_break')>>
-  <<if $_working and $_service>><<set _adrianContext.desk to $passage>><</if>>
-  <<set _adrianContext.canChat to _adrianContext.present and $_state.last_chat isnot Time.days and $combat isnot 1 and $exposed lte 0 and !$worn.face.type.includes('gag')>>
-  <<set _adrianContext.careerAvailable to _adrianContext.present and C.npc.Adrian.init is 1 and ($_state.career gt 0 or ($_state.visits gte 3 and $_bank.opened))>>
-  <<set _adrianContext.businessReady to _adrianContext.goodAccount and _adrianContext.netDeposit gte 2500000>>
+  <<set _adrian_context.present to (C.npc.Adrian.init is 0 or C.npc.Adrian.state is 'active') and (Boolean(_adrian_context.desk) or $_location is 'financial_centre_break')>>
+  <<if $_working and $_service>><<set _adrian_context.desk to $passage>><</if>>
+  <<set _adrian_context.canChat to _adrian_context.present and $_state.last_chat isnot Time.days and $combat isnot 1 and $exposed lte 0 and !$worn.face.type.includes('gag')>>
+  <<set _adrian_context.careerAvailable to _adrian_context.present and C.npc.Adrian.init is 1 and ($_state.career gt 0 or ($_state.visits gte 3 and $_bank.opened))>>
+  <<set _adrian_context.businessReady to _adrian_context.goodAccount and _adrian_context.netDeposit gte 2500000>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-adrian-business-day'>>
@@ -133,11 +133,11 @@
   <<set $_day to _args[0]>>
   <<if Number.isInteger($_day) and $_day lte Time.days and $_day gt $_state.business_day>>
     <<set $_state.business_day to $_day>>
-    <<set $_netDeposit to maplebirch.get('Finance').netDeposit>>
-    <<set $_goodAccount to $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0>>
+    <<set $_net_deposit to maplebirch.get('Finance').netDeposit>>
+    <<set $_good_account to $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0>>
     <<if $_state.career is 1 or $_state.career is 2>>
       <<set $_target to $_state.career is 1 ? 500000 : 2500000>>
-      <<set $_state.business_days to $_goodAccount and $_netDeposit gte $_target ? $_state.business_days + 1 : 0>>
+      <<set $_state.business_days to $_good_account and $_net_deposit gte $_target ? $_state.business_days + 1 : 0>>
       <<if $_state.business_days gte ($_state.career is 1 ? 7 : 14)>>
         <<set $_state.career += 1>>
         <<set $_state.business_days to 0>>
@@ -145,7 +145,7 @@
         <<set C.npc.Adrian.description to 'senior bank clerk'>>
       <</if>>
     <</if>>
-    <<if $_state.career is 4 and (!$_goodAccount or $_netDeposit lt 2500000)>>
+    <<if $_state.career is 4 and (!$_good_account or $_net_deposit lt 2500000)>>
       <<set $_state.career_ready_day to $_day + 7>>
     <</if>>
   <</if>>
@@ -153,10 +153,10 @@
 
 <<widget 'deadwood-reblooms-adrian-greeting'>>
   <<deadwood-reblooms-adrian-context>>
-  <<if _adrianContext.present and _adrianContext.location isnot 'financial_centre_break'>>
-    <<if _adrianContext.state.last_visit isnot Time.days>>
-      <<set _adrianContext.state.last_visit to Time.days>>
-      <<set _adrianContext.state.visits += 1>>
+  <<if _adrian_context.present and _adrian_context.location isnot 'financial_centre_break'>>
+    <<if _adrian_context.state.last_visit isnot Time.days>>
+      <<set _adrian_context.state.last_visit to Time.days>>
+      <<set _adrian_context.state.visits += 1>>
     <</if>>
     <<initnpc 'Adrian'>>
     <<npc 'Adrian'>><<person1>>
@@ -174,21 +174,21 @@
         <<option 'CN'>>
           阿德里安把表格放到读卡器旁。招呼声<span class='blue'>公事公办</span>。“今天需要办理什么业务？”
       <</language>>
-    <<elseif (_adrianContext.location is 'financial_centre_property')>>
+    <<elseif (_adrian_context.location is 'financial_centre_property')>>
       <<language>>
         <<option 'EN'>>
           Adrian has brought a folder from the bank counter. The estate agent passes over a property leaflet. "I'll go through the funding with you. The agent can arrange the viewing."
         <<option 'CN'>>
           阿德里安从银行柜台带来一个文件夹。中介递过房屋介绍。“我来和你核对购房资金。看房的事，中介会安排。”
       <</language>>
-    <<elseif (_adrianContext.location is 'financial_centre_securities')>>
+    <<elseif (_adrian_context.location is 'financial_centre_securities')>>
       <<language>>
         <<option 'EN'>>
           Adrian stands beside the securities clerk with your account forms. "We can check the transfers, fees and your exposure together. Then I'll pass the order to the desk." The market board flickers behind them.
         <<option 'CN'>>
           阿德里安带着账户表格，站在证券职员旁。“划款、费用和持仓风险，我们可以一起核对。委托再交给柜台办理。”身后的行情板闪动着。
       <</language>>
-    <<elseif _adrianContext.state.career is 5>>
+    <<elseif _adrian_context.state.career is 5>>
       <<language>>
         <<option 'EN'>>
           Adrian stands beside the desk marked <span class='gold'>Branch Manager</span>. A member of staff brings over a form for approval. "I'll be with you in a moment." After signing it, Adrian comes over with your account folder. <<if C.npc.Adrian.love gte 20>>"A different desk, and you still have to wait for me." Adrian smiles. "Come through. Tell me how things are going."<<else>>"Thank you for keeping your business with us. What can I help you with today?"<</if>>
@@ -202,7 +202,7 @@
         <<option 'CN'>>
           阿德里安注意到正在等候的你，放下了笔。“见到你真好。还是先办正事？”这声招呼比刚才接待上一位客户时轻了些。
       <</language>>
-    <<elseif (_adrianContext.state.visits gte 3)>>
+    <<elseif (_adrian_context.state.visits gte 3)>>
       <<language>>
         <<option 'EN'>>
           "Welcome back." Adrian recognises you before you reach the glass. A fresh form is placed beside the card reader.
@@ -223,24 +223,24 @@
 
 <<widget 'deadwood-reblooms-adrian-counter-link'>>
   <<deadwood-reblooms-adrian-context>>
-  <<if C.npc.Adrian.init is 1 and _adrianContext.desk and $passage is _adrianContext.desk and _adrianContext.canChat>>
+  <<if C.npc.Adrian.init is 1 and _adrian_context.desk and $passage is _adrian_context.desk and _adrian_context.canChat>>
     <<socialiseicon 'ask'>><<lanLink ['Talk to Adrian (0:05)', '与阿德里安聊聊 (0:05)'] 'Deadwood Reblooms Adrian Conversation'>><</lanLink>><br>
   <</if>>
-  <<if _adrianContext.desk and $passage is _adrianContext.desk>>
+  <<if _adrian_context.desk and $passage is _adrian_context.desk>>
     <<deadwood-reblooms-adrian-career-link>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-adrian-break-link'>>
   <<deadwood-reblooms-adrian-context>>
-  <<if _adrianContext.present and _adrianContext.location is 'financial_centre_break'>>
+  <<if _adrian_context.present and _adrian_context.location is 'financial_centre_break'>>
     <<language>>
       <<option 'EN'>>
         <<if C.npc.Adrian.init is 1>>Adrian<<else>>A bank clerk<</if>> sits beside the entrance with a sandwich and a paper cup. The name badge has been turned face down on the table.
       <<option 'CN'>>
         <<if C.npc.Adrian.init is 1>>阿德里安<<else>>一名银行职员<</if>>坐在入口旁，面前放着三明治和纸杯。名牌被翻过来，扣在桌面上。
     <</language>><br>
-    <<if _adrianContext.canChat>>
+    <<if _adrian_context.canChat>>
       <<socialiseicon>><<lanLink `C.npc.Adrian.init === 1 ? ['Join Adrian for a moment (0:05)', '和阿德里安坐一会儿 (0:05)'] : ['Ask to join the bank clerk (0:05)', '问银行职员能否坐一会儿 (0:05)']` 'Deadwood Reblooms Adrian Conversation'>><</lanLink>><br>
     <</if>>
     <<deadwood-reblooms-adrian-career-link>>
@@ -249,7 +249,7 @@
 
 <<widget 'deadwood-reblooms-adrian-career-link'>>
   <<deadwood-reblooms-adrian-context>>
-  <<if _adrianContext.careerAvailable>>
+  <<if _adrian_context.careerAvailable>>
     <<icon 'assignment.png'>><<lanLink ["Ask about Adrian's work", '询问阿德里安的工作近况'] 'Deadwood Reblooms Adrian Career'>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -259,51 +259,51 @@
 <<set $location to 'financial_centre'>>
 <<effects>>
 <<deadwood-reblooms-adrian-context>>
-<<if _adrianContext.present>>
+<<if _adrian_context.present>>
   <<initnpc 'Adrian'>>
 <</if>>
-<<set _adrianConversation to { topic: '', ownsHome: false, responseUsed: false }>>
-<<if _adrianContext.canChat>>
-  <<set _adrianContext.state.last_chat to Time.days>>
-  <<for _adrianProperty range maplebirch.get('Finance').realEstate.properties>>
-    <<if maplebirch.get('Finance').realEstate.owns(_adrianProperty.id)>>
-      <<set _adrianConversation.ownsHome to true>><<break>>
+<<set _adrian_conversation to { topic: '', ownsHome: false, responseUsed: false }>>
+<<if _adrian_context.canChat>>
+  <<set _adrian_context.state.last_chat to Time.days>>
+  <<for _adrian_property range maplebirch.get('Finance').realEstate.properties>>
+    <<if maplebirch.get('Finance').realEstate.owns(_adrian_property.id)>>
+      <<set _adrian_conversation.ownsHome to true>><<break>>
     <</if>>
   <</for>>
   <<if maplebirch.get('StreetLife')?.heist.state.identified>>
-    <<set _adrianConversation.topic to 'bank_incident'>>
-  <<elseif _adrianContext.bank.credit_missed_payments gt 0 or _adrianContext.bank.loan_missed_payments gt 0 or ($Finance.collection.amount gt 0 and $Finance.collection.source isnot 'margin')>>
-    <<set _adrianConversation.topic to 'overdue'>>
+    <<set _adrian_conversation.topic to 'bank_incident'>>
+  <<elseif _adrian_context.bank.credit_missed_payments gt 0 or _adrian_context.bank.loan_missed_payments gt 0 or ($Finance.collection.amount gt 0 and $Finance.collection.source isnot 'margin')>>
+    <<set _adrian_conversation.topic to 'overdue'>>
   <<elseif $pain gte 50 or $stress gte 600>>
-    <<set _adrianConversation.topic to 'concern'>>
+    <<set _adrian_conversation.topic to 'concern'>>
   <<elseif $Finance.collection.amount gt 0>>
-    <<set _adrianConversation.topic to 'margin_debt'>>
-  <<elseif _adrianContext.location is 'financial_centre' and maplebirch.get('LifeSimulation') and $LifeSimulation?.casino.statistics.bank_day gte Time.days - 1 and ($LifeSimulation.casino.statistics.bank_in or $LifeSimulation.casino.statistics.bank_out)>>
-    <<set _adrianConversation.topic to 'casino_transfer'>>
-  <<elseif _adrianContext.location is 'financial_centre_securities' and ($Finance.brokerage.holdings.RDS gt 0 or $Finance.brokerage.margin.positions.some(position => position.symbol === 'RDS')) and _adrianContext.state.visits % 2 is 0>>
-    <<set _adrianConversation.topic to 'shop_shares'>>
-  <<elseif _adrianContext.location is 'financial_centre_securities' and maplebirch.get('Robin') and $RobinExpansion?.investment.agreed and _adrianContext.state.visits % 2 is 0>>
-    <<set _adrianConversation.topic to 'partnership'>>
-  <<elseif _adrianContext.location is 'financial_centre' and $Finance.bank.loan_project>>
-    <<set _adrianConversation.topic to 'business_loan'>>
-  <<elseif _adrianContext.location is 'financial_centre_property' and maplebirch.get('Finance').realEstate.manager>>
-    <<set _adrianConversation.topic to 'management'>>
-  <<elseif (_adrianContext.location is 'financial_centre_property')>>
-    <<set _adrianConversation.topic to 'property'>>
-  <<elseif (_adrianContext.location is 'financial_centre_securities')>>
-    <<set _adrianConversation.topic to 'securities'>>
-  <<elseif !_adrianContext.state.home_discussed and _adrianConversation.ownsHome>>
-    <<set _adrianConversation.topic to 'home'>><<set _adrianContext.state.home_discussed to true>>
-  <<elseif _adrianContext.bank.opened and !_adrianContext.state.account_discussed>>
-    <<set _adrianConversation.topic to 'account'>><<set _adrianContext.state.account_discussed to true>>
+    <<set _adrian_conversation.topic to 'margin_debt'>>
+  <<elseif _adrian_context.location is 'financial_centre' and maplebirch.get('LifeSimulation') and $LifeSimulation?.casino.statistics.bank_day gte Time.days - 1 and ($LifeSimulation.casino.statistics.bank_in or $LifeSimulation.casino.statistics.bank_out)>>
+    <<set _adrian_conversation.topic to 'casino_transfer'>>
+  <<elseif _adrian_context.location is 'financial_centre_securities' and ($Finance.brokerage.holdings.RDS gt 0 or $Finance.brokerage.margin.positions.some(position => position.symbol === 'RDS')) and _adrian_context.state.visits % 2 is 0>>
+    <<set _adrian_conversation.topic to 'shop_shares'>>
+  <<elseif _adrian_context.location is 'financial_centre_securities' and maplebirch.get('Robin') and $RobinExpansion?.investment.agreed and _adrian_context.state.visits % 2 is 0>>
+    <<set _adrian_conversation.topic to 'partnership'>>
+  <<elseif _adrian_context.location is 'financial_centre' and $Finance.bank.loan_project>>
+    <<set _adrian_conversation.topic to 'business_loan'>>
+  <<elseif _adrian_context.location is 'financial_centre_property' and maplebirch.get('Finance').realEstate.manager>>
+    <<set _adrian_conversation.topic to 'management'>>
+  <<elseif (_adrian_context.location is 'financial_centre_property')>>
+    <<set _adrian_conversation.topic to 'property'>>
+  <<elseif (_adrian_context.location is 'financial_centre_securities')>>
+    <<set _adrian_conversation.topic to 'securities'>>
+  <<elseif !_adrian_context.state.home_discussed and _adrian_conversation.ownsHome>>
+    <<set _adrian_conversation.topic to 'home'>><<set _adrian_context.state.home_discussed to true>>
+  <<elseif _adrian_context.bank.opened and !_adrian_context.state.account_discussed>>
+    <<set _adrian_conversation.topic to 'account'>><<set _adrian_context.state.account_discussed to true>>
   <<else>>
-    <<set _adrianConversation.topic to (_adrianContext.location is 'financial_centre_break') ? 'break' : 'work'>>
+    <<set _adrian_conversation.topic to (_adrian_context.location is 'financial_centre_break') ? 'break' : 'work'>>
   <</if>>
 <</if>>
-<<if _adrianConversation.topic>>
+<<if _adrian_conversation.topic>>
   <<npc 'Adrian'>><<person1>>
   <<pass 5>>
-  <<switch _adrianConversation.topic>>
+  <<switch _adrian_conversation.topic>>
     <<case 'bank_incident'>>
       <<language>>
         <<option 'EN'>>
@@ -382,7 +382,7 @@
           “账户已经开好了。”阿德里安指了指文书上的账号。“<span class='blue'>保管好卡片信息。</span>要是借了钱，也记得<span class='blue'>留意还款日期</span>。”
       <</language>>
     <<case 'property'>>
-      <<if _adrianConversation.ownsHome>>
+      <<if _adrian_conversation.ownsHome>>
         <<language>>
           <<option 'EN'>>
             Adrian turns the leaflet over to the running costs. "The keys are only the first payment. Upkeep, furniture, the mortgage if you have one." A fingertip stops beside the account details. "Leave yourself enough for the next bill. I've seen people buy a house and then have nowhere comfortable to sit in it."
@@ -441,53 +441,53 @@
   <div id='adrian-response'>
     <<lanLink ['Thank Adrian', '向阿德里安道谢']>>
       <<deadwood-reblooms-adrian-context>>
-      <<if _adrianContext.present and _adrianContext.state.last_chat is Time.days and !_adrianConversation.responseUsed>>
-        <<set _adrianConversation.responseUsed to true>>
+      <<if _adrian_context.present and _adrian_context.state.last_chat is Time.days and !_adrian_conversation.responseUsed>>
+        <<set _adrian_conversation.responseUsed to true>>
         <<set C.npc.Adrian.love to Math.clamp((C.npc.Adrian.love ?? 0) + 2, 0, 50)>>
         <<set C.npc.Adrian.rage to Math.max(0, (C.npc.Adrian.rage ?? 0) - 1)>>
         <<if C.npc.Adrian.rage is 0>>
-          <<set _adrianContext.state.last_offence to ''>>
+          <<set _adrian_context.state.last_offence to ''>>
         <</if>>
         <<replace '#adrian-response'>>
           <<language>>
             <<option 'EN'>>
               You listen without interrupting, then thank Adrian.
               <<if C.npc.Adrian.rage gt 0>><<He>> nods, <span class='blue'>still keeping the conversation to your paperwork</span>.
-              <<elseif _adrianConversation.topic is 'overdue'>>"Ask if you need a charge explained." Adrian leaves the statement where you can read it.
-              <<elseif _adrianConversation.topic is 'break'>>Adrian sets the cup down. "It's nice to finish a sentence without a number being called." <span class='teal'><<He>> seems glad of the company.</span>
+              <<elseif _adrian_conversation.topic is 'overdue'>>"Ask if you need a charge explained." Adrian leaves the statement where you can read it.
+              <<elseif _adrian_conversation.topic is 'break'>>Adrian sets the cup down. "It's nice to finish a sentence without a number being called." <span class='teal'><<He>> seems glad of the company.</span>
               <<else>>Adrian gives you a small smile before setting the next form between you.<</if>> <<glove 'Adrian'>>
             <<option 'CN'>>
               你没有打断阿德里安，等<<him>>说完才道了谢。
               <<if C.npc.Adrian.rage gt 0>><<He>>点点头，<span class='blue'>仍只与你谈手上的业务</span>。
-              <<elseif _adrianConversation.topic is 'overdue'>>“哪笔费用不明白，可以问。”阿德里安把账单留在你能看清的地方。
-              <<elseif _adrianConversation.topic is 'break'>>阿德里安放下杯子。“能说完一句话，不用中途去叫号，倒是挺好。”<span class='teal'><<He>>似乎很乐意有人作伴。</span>
+              <<elseif _adrian_conversation.topic is 'overdue'>>“哪笔费用不明白，可以问。”阿德里安把账单留在你能看清的地方。
+              <<elseif _adrian_conversation.topic is 'break'>>阿德里安放下杯子。“能说完一句话，不用中途去叫号，倒是挺好。”<span class='teal'><<He>>似乎很乐意有人作伴。</span>
               <<else>>阿德里安朝你微微一笑，把下一张表格放到你们之间。<</if>> <<glove 'Adrian'>>
           <</language>>
         <</replace>>
       <</if>>
     <</lanLink>><br>
-    <<switch _adrianConversation.topic>>
-      <<case 'margin_debt' 'casino_transfer' 'business_loan'>><<set _adrianFollowup to ['Check the transfers and payment dates together', '一起核对收付与到期日']>>
-      <<case 'shop_shares'>><<set _adrianFollowup to ['Go through the drinks-shop holding', '核对饮品店的持仓']>>
-      <<case 'partnership'>><<set _adrianFollowup to ['Check the ownership and buyback clauses', '核对份额与回购条款']>>
-      <<case 'management'>><<set _adrianFollowup to ['Go through the managing agent’s charges', '核对物业管理的收费']>>
-      <<case 'overdue'>><<set _adrianFollowup to ['Go through the statement together', '一起核对账单']>>
-      <<case 'concern'>><<set _adrianFollowup to ['Sit down and catch your breath', '坐下缓口气']>>
-      <<case 'home' 'property'>><<set _adrianFollowup to ['Tell Adrian about your plans for the house', '聊聊你对房子的打算']>>
-      <<case 'account' 'securities'>><<set _adrianFollowup to ['Ask Adrian to explain the paperwork', '请阿德里安解释表格']>>
-      <<default>><<set _adrianFollowup to ['Ask how the day has been', '问问今天工作怎么样']>>
+    <<switch _adrian_conversation.topic>>
+      <<case 'margin_debt' 'casino_transfer' 'business_loan'>><<set _adrian_followup to ['Check the transfers and payment dates together', '一起核对收付与到期日']>>
+      <<case 'shop_shares'>><<set _adrian_followup to ['Go through the drinks-shop holding', '核对饮品店的持仓']>>
+      <<case 'partnership'>><<set _adrian_followup to ['Check the ownership and buyback clauses', '核对份额与回购条款']>>
+      <<case 'management'>><<set _adrian_followup to ['Go through the managing agent’s charges', '核对物业管理的收费']>>
+      <<case 'overdue'>><<set _adrian_followup to ['Go through the statement together', '一起核对账单']>>
+      <<case 'concern'>><<set _adrian_followup to ['Sit down and catch your breath', '坐下缓口气']>>
+      <<case 'home' 'property'>><<set _adrian_followup to ['Tell Adrian about your plans for the house', '聊聊你对房子的打算']>>
+      <<case 'account' 'securities'>><<set _adrian_followup to ['Ask Adrian to explain the paperwork', '请阿德里安解释表格']>>
+      <<default>><<set _adrian_followup to ['Ask how the day has been', '问问今天工作怎么样']>>
     <</switch>>
-    <<lanLink _adrianFollowup>>
+    <<lanLink _adrian_followup>>
       <<deadwood-reblooms-adrian-context>>
-      <<if _adrianContext.present and _adrianContext.state.last_chat is Time.days and !_adrianConversation.responseUsed>>
-        <<set _adrianConversation.responseUsed to true>>
+      <<if _adrian_context.present and _adrian_context.state.last_chat is Time.days and !_adrian_conversation.responseUsed>>
+        <<set _adrian_conversation.responseUsed to true>>
         <<set C.npc.Adrian.love to Math.clamp((C.npc.Adrian.love ?? 0) + 2, 0, 50)>>
         <<set C.npc.Adrian.rage to Math.max(0, (C.npc.Adrian.rage ?? 0) - 1)>>
         <<if C.npc.Adrian.rage is 0>>
-          <<set _adrianContext.state.last_offence to ''>>
+          <<set _adrian_context.state.last_offence to ''>>
         <</if>>
         <<replace '#adrian-response'>>
-          <<switch _adrianConversation.topic>>
+          <<switch _adrian_conversation.topic>>
             <<case 'margin_debt' 'casino_transfer' 'business_loan'>>
               <<language>>
                 <<option 'EN'>>
@@ -532,7 +532,7 @@
                   你在门边坐下。阿德里安把你的表格留在柜台后，等你缓过来。“不着急。”你放松肩膀，慢慢吐出一口气。<<glove 'Adrian'>><<lstress>>
               <</language>>
             <<case 'home' 'property'>>
-              <<if _adrianConversation.ownsHome>>
+              <<if _adrian_conversation.ownsHome>>
                 <<language>>
                   <<option 'EN'>>
                     You tell Adrian which room you want to furnish first. "A proper bed would be my choice." <<He>> smiles. "Then curtains. You want to be able to sleep in on a day off." <<glove 'Adrian'>>
@@ -555,7 +555,7 @@
                   阿德里安把表格转向你，逐栏解释。你指着不明白的一行问<<him>>。“这是转账金额。你决定好以后再填。”<<glove 'Adrian'>>
               <</language>>
             <<default>>
-              <<if _adrianContext.state.career is 5>>
+              <<if _adrian_context.state.career is 5>>
                 <<language>>
                   <<option 'EN'>>
                     "Two staff off sick, and a drawer that would not balance." Adrian rubs the bridge of <<his>> nose. "I sorted it out. I could do with a quiet afternoon." <<glove 'Adrian'>>
@@ -581,16 +581,16 @@
         <</replace>>
       <</if>>
     <</lanLink>><br>
-    <<if _adrianConversation.topic is 'break' and $money gte 200>>
+    <<if _adrian_conversation.topic is 'break' and $money gte 200>>
       <<icon 'orchard/tea-tray.png'>><<lanLink ['Offer a cup of tea (£2)', '请对方喝杯茶 (£2)']>>
         <<deadwood-reblooms-adrian-context>>
-        <<if _adrianContext.present and _adrianContext.state.last_chat is Time.days and !_adrianConversation.responseUsed and $money gte 200>>
-          <<set _adrianConversation.responseUsed to true>><<money -200>><<stress -3>>
+        <<if _adrian_context.present and _adrian_context.state.last_chat is Time.days and !_adrian_conversation.responseUsed and $money gte 200>>
+          <<set _adrian_conversation.responseUsed to true>><<money -200>><<stress -3>>
           <<run maplebirch.get('Finance').refresh()>>
           <<set C.npc.Adrian.love to Math.clamp((C.npc.Adrian.love ?? 0) + 2, 0, 50)>>
           <<set C.npc.Adrian.rage to Math.max(0, (C.npc.Adrian.rage ?? 0) - 1)>>
           <<if C.npc.Adrian.rage is 0>>
-            <<set _adrianContext.state.last_offence to ''>>
+            <<set _adrian_context.state.last_offence to ''>>
           <</if>>
           <<replace '#adrian-response'>>
             <<language>>
@@ -603,14 +603,14 @@
         <</if>>
       <</lanLink>><br>
     <</if>>
-    <<if C.npc.Adrian.rage gt 0 and _adrianContext.state.last_offence>>
+    <<if C.npc.Adrian.rage gt 0 and _adrian_context.state.last_offence>>
       <<lanLink ['Apologise for how you spoke last time', '为上次说的话道歉']>><<deadwood-adrian-boundary 'apologise'>><</lanLink>>
     <<else>>
-      <<if _adrianConversation.topic is 'overdue'>>
+      <<if _adrian_conversation.topic is 'overdue'>>
         <<lanLink ['Demand overdue record erased', '要求抹掉逾期记录']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
-      <<elseif _adrianContext.location is 'financial_centre_break'>>
+      <<elseif _adrian_context.location is 'financial_centre_break'>>
         <<lanLink ['Mock other clients', '嘲笑其他客户愚钝']>><<deadwood-adrian-boundary 'insult'>><</lanLink>><<llove 'Adrian'>>
-      <<elseif ['account', 'securities', 'property', 'home'].includes(_adrianConversation.topic)>>
+      <<elseif ['account', 'securities', 'property', 'home'].includes(_adrian_conversation.topic)>>
         <<lanLink ['Demand VIP treatment', '要求特殊优待']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
       <<else>>
         <<lanLink ['Demand priority service', '要求插队先办业务']>><<deadwood-adrian-boundary 'queue'>><</lanLink>><<llove 'Adrian'>>
@@ -625,8 +625,8 @@
       阿德里安正在忙，或已经离开了柜台。你得另找时间再聊。
   <</language>><br><br>
 <</if>>
-<<if _adrianContext.desk>>
-  <<icon 'finance/bank-counter.png'>><<lanLink ['Return to the desk', '返回柜台'] _adrianContext.desk>><</lanLink>><br>
+<<if _adrian_context.desk>>
+  <<icon 'finance/bank-counter.png'>><<lanLink ['Return to the desk', '返回柜台'] _adrian_context.desk>><</lanLink>><br>
 <<else>>
   <<getouticon>><<lanLink ['Return to the banking hall', '返回银行大厅'] 'Deadwood Reblooms Financial Centre'>><</lanLink>><br>
 <</if>>
@@ -636,9 +636,9 @@
 <<set $location to 'financial_centre'>>
 <<effects>>
 <<deadwood-reblooms-adrian-context>>
-<<if _adrianContext.careerAvailable>>
+<<if _adrian_context.careerAvailable>>
   <<npc 'Adrian'>><<person1>>
-  <<switch _adrianContext.state.career>>
+  <<switch _adrian_context.state.career>>
     <<case 0>>
       <<language>>
         <<option 'EN'>>
@@ -649,13 +649,13 @@
     <<case 1>>
       <<language>>
         <<option 'EN'>>
-          <<if _adrianContext.state.business_days gt 0>>
+          <<if _adrian_context.state.business_days gt 0>>
             Adrian opens your file to a row of dated statements. "These are what I need. An account that stays in use." <<He>> clips the pages together before returning them to the folder.
           <<else>>
             Adrian finds your account in the customer file. "A card and a deposit that stays here. That's a customer relationship, rather than another withdrawal slip." The file is placed beside several others.
           <</if>>
         <<option 'CN'>>
-          <<if _adrianContext.state.business_days gt 0>>
+          <<if _adrian_context.state.business_days gt 0>>
             阿德里安翻开你的档案，里面的账单按日期排好了。“要的就是这些。账户一直在用。”<<He>>把几页纸夹在一起，放回文件夹。
           <<else>>
             阿德里安在客户档案里找到了你的账户。“办好卡，存款也留在这里。这才是客户业务，不是又一张取款单。”档案被放到另外几份旁边。
@@ -666,13 +666,13 @@
     <<case 2>>
       <<language>>
         <<option 'EN'>>
-          <<if _adrianContext.state.business_days gt 0>>
+          <<if _adrian_context.state.business_days gt 0>>
             Adrian wears the <span class='gold'>Senior Clerk</span> badge now. <<He>> adds your latest statement to the application folder. "I'm putting the larger accounts together. When they ask how I've handled them, I want more than a list of balances."
           <<else>>
             A new badge lies beside Adrian's pen. <span class='gold'>Senior Clerk.</span> "Your account helped. So did the customers who came back rather than moving to another branch." Adrian straightens the badge.<br><br>"There's a management vacancy. They want to see that I can retain larger accounts as well."
           <</if>>
         <<option 'CN'>>
-          <<if _adrianContext.state.business_days gt 0>>
+          <<if _adrian_context.state.business_days gt 0>>
             阿德里安已经戴上了<span class='gold'>资深柜员</span>的名牌。<<He>>把你最新的账单放进竞聘文件夹。“我在整理这些大额账户。问起我怎么做客户业务，总不能只给他们一串余额。”
           <<else>>
             阿德里安的笔旁放着新的名牌。<span class='gold'>资深柜员。</span>“你的账户帮了忙。其他愿意回来，没有转去别的分行的客户也一样。”阿德里安把名牌摆正。<br><br>“现在有个经理职位空出来了。他们还想看看，我能不能留住更大的客户业务。”
@@ -690,20 +690,20 @@
     <<case 4>>
       <<language>>
         <<option 'EN'>>
-          <<if _adrianContext.businessReady and Time.days gte _adrianContext.state.career_ready_day>>
+          <<if _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
             Adrian draws an envelope from the application folder. "The reply's here." <<He>> checks the name on the front before setting it between you.
           <<else>>
             "The interview's arranged. They're checking the portfolio too." Adrian rests a hand on the closed folder. "Don't move money around for my sake. A balance that vanishes before the review doesn't help either of us."
           <</if>>
         <<option 'CN'>>
-          <<if _adrianContext.businessReady and Time.days gte _adrianContext.state.career_ready_day>>
+          <<if _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
             阿德里安从竞聘文件夹里取出信封。“回信到了。”<<He>>核对了一遍信封上的名字，将它放到你们之间。
           <<else>>
             “面试安排好了。他们也在核对客户业务。”阿德里安的手停在合起的文件夹上。“别为了我来回转钱。审核还没结束，存款就不见了，对我们都没帮助。”
           <</if>>
       <</language>>
       <br><br><span class='blue'><<lanSwitch 'The review takes one week. Keep your debit card, at least ' '审核为期一周。期间需持有借记卡，净存款不少于 '>><<printmoney 2500000>><<lanSwitch ' in net deposits and no overdue repayments throughout.' '，且没有逾期还款。'>></span><br>
-      <<lanSwitch 'Earliest result: ' '最早可询问结果的日期：'>><<deadwood-reblooms-finance-date _adrianContext.state.career_ready_day 'date'>>
+      <<lanSwitch 'Earliest result: ' '最早可询问结果的日期：'>><<deadwood-reblooms-finance-date _adrian_context.state.career_ready_day 'date'>>
     <<case 5>>
       <<language>>
         <<option 'EN'>>
@@ -715,10 +715,10 @@
   <</switch>>
   <br><br>
   <div id='adrian-career-actions'>
-    <<if (_adrianContext.location is 'financial_centre') and _adrianContext.state.career is 0>>
+    <<if (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 0>>
       <<icon 'finance/account-contact.png'>><<lanLink ['Assign Adrian as contact (0:05)', '指定负责账户服务 (0:05)']>>
-        <<if _adrianContext.state.career is 0>>
-          <<set _adrianContext.state.career to 1>><<set _adrianContext.state.business_day to Time.days>><<set _adrianContext.state.business_days to 0>>
+        <<if _adrian_context.state.career is 0>>
+          <<set _adrian_context.state.career to 1>><<set _adrian_context.state.business_day to Time.days>><<set _adrian_context.state.business_days to 0>>
           <<pass 5>>
           <<replace '#adrian-career-actions'>>
             <<language>>
@@ -730,10 +730,10 @@
           <</replace>>
         <</if>>
       <</lanLink>><br>
-    <<elseif (_adrianContext.location is 'financial_centre') and _adrianContext.state.career is 3 and _adrianContext.businessReady>>
+    <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 3 and _adrian_context.businessReady>>
       <<icon 'company/agreement.png'>><<lanLink ['Approve bid material (0:05)', '同意计入竞聘材料 (0:05)']>>
-        <<if _adrianContext.state.career is 3>>
-          <<set _adrianContext.state.career to 4>><<set _adrianContext.state.career_ready_day to Time.days + 7>>
+        <<if _adrian_context.state.career is 3>>
+          <<set _adrian_context.state.career to 4>><<set _adrian_context.state.career_ready_day to Time.days + 7>>
           <<pass 5>>
           <<replace '#adrian-career-actions'>>
             <<language>>
@@ -745,10 +745,10 @@
           <</replace>>
         <</if>>
       <</lanLink>><br>
-    <<elseif (_adrianContext.location is 'financial_centre') and _adrianContext.state.career is 4 and _adrianContext.businessReady and Time.days gte _adrianContext.state.career_ready_day>>
+    <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 4 and _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
       <<socialiseicon 'ask'>><<lanLink ['Ask how the interview went (0:05)', '询问面试结果 (0:05)']>>
-        <<if _adrianContext.state.career is 4>>
-          <<set _adrianContext.state.career to 5>>
+        <<if _adrian_context.state.career is 4>>
+          <<set _adrian_context.state.career to 5>>
           <<set C.npc.Adrian.title to 'bank manager'>><<set C.npc.Adrian.description to 'bank manager'>>
           <<pass 5>>
           <<replace '#adrian-career-actions'>>
@@ -761,7 +761,7 @@
           <</replace>>
         <</if>>
       <</lanLink>><br>
-    <<elseif _adrianContext.state.career is 3 or _adrianContext.state.career is 4>>
+    <<elseif _adrian_context.state.career is 3 or _adrian_context.state.career is 4>>
       <<language>>
         <<option 'EN'>>
           Keep the qualifying deposit and payment record. Confirm the paperwork or collect the result during counter hours. If a daily settlement fails during review, the review week starts again.

@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Orchard Trade
 <<set _orchard to maplebirch.get('Orchard')>>
-<<set _orchardReturn to $Orchard?.site is 'shrine' ? 'Deadwood Raven Shrine Garden' : 'Deadwood Reblooms Orchard'>>
+<<set _orchard_return to $Orchard?.site is 'shrine' ? 'Deadwood Raven Shrine Garden' : 'Deadwood Reblooms Orchard'>>
 <<if !_orchard or !_orchard.available($Orchard.site)>>
-  <<getouticon>><<lanLink ['Return', '返回'] _orchardReturn>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return', '返回'] _orchard_return>><</lanLink>><<exit>>
 <</if>>
 <<set $outside to 1>>
 <<if $Orchard.site is 'farm'>>
@@ -50,7 +50,7 @@
     <<lanSwitch 'Alex cannot arrange a delivery right now.' '艾利克斯现在无法安排交货。'>><br>
   <</if>>
 <</if>>
-<<set _orchardKeep to {}>>
+<<set _orchard_keep to {}>>
 <<for _fruit range _orchard.stock>>
   <<capture _fruit>>
     <br><<foodstufficon _fruit.type>><b><<= _fruit.type is 'blood_lemon' ? lanSwitch('Blood lemon', '血柠') : lanSwitch(_orchard.species[_fruit.type].name[0], _orchard.species[_fruit.type].name[1])>></b> × <<= _fruit.amount>><br>
@@ -62,12 +62,12 @@
       <</if>>
       <<run Dynamic.render('deadwood-orchard-trade-ledger')>>
     <</lanLink>><br>
-    <<set _orchardKeep[_fruit.type] to _fruit.reserve>>
-    <<set _reserve_variable to '_orchardKeep.' + _fruit.type>>
+    <<set _orchard_keep[_fruit.type] to _fruit.reserve>>
+    <<set _reserve_variable to '_orchard_keep.' + _fruit.type>>
     <<lanSwitch 'Keep at least: ' '至少保留：'>><<numberbox _reserve_variable _fruit.reserve>>
     <<lanLink ['Save', '保存']>>
       <<set _orchard to maplebirch.get('Orchard')>>
-      <<set _keep to Number(_orchardKeep[_fruit.type])>>
+      <<set _keep to Number(_orchard_keep[_fruit.type])>>
       <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Trade' and _orchard.available($Orchard.site) and Number.isSafeInteger(_keep) and _keep gte 0>>
         <<set $Orchard.reserve[_fruit.type] to _keep>>
       <</if>>
@@ -75,18 +75,18 @@
     <</lanLink>><br>
     <<if _orchard.canDeliver and _orchard.deliveryRemaining gt 0 and _fruit.amount gt _fruit.reserve>>
       <<lanSwitch 'Bulk price per fruit: ' '每个水果收购价：'>><<printmoney _fruit.price>><br>
-      <<set _deliverAmount to Math.min(_fruit.amount - _fruit.reserve, _orchard.deliveryRemaining)>>
-      <<capture _deliverAmount>>
+      <<set _deliver_amount to Math.min(_fruit.amount - _fruit.reserve, _orchard.deliveryRemaining)>>
+      <<capture _deliver_amount>>
         <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the surplus (0:' + _orchard.deliveryMinutes + ')', '交付多余水果 (0:' + _orchard.deliveryMinutes + ')']>>
           <<set _delivery_passage to maplebirch.passage.title>>
-          <<if maplebirch.get('Orchard').deliver(_fruit.type, _deliverAmount)>>
+          <<if maplebirch.get('Orchard').deliver(_fruit.type, _deliver_amount)>>
             <<set _delivery_minutes to maplebirch.get('Orchard').deliveryMinutes>>
             <<pass _delivery_minutes>><<updatesidebarmoney>>
             <<if maplebirch.passage.title is _delivery_passage>><<run maplebirch.SugarCube.Engine.show()>><</if>>
           <<else>>
             <<run Dynamic.render('deadwood-orchard-trade-ledger')>>
           <</if>>
-        <</lanLink>><<lanSwitch ' Quantity: ' ' 数量：'>><<= _deliverAmount>><br>
+        <</lanLink>><<lanSwitch ' Quantity: ' ' 数量：'>><<= _deliver_amount>><br>
       <</capture>>
     <</if>>
   <</capture>>
@@ -122,4 +122,4 @@
   <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss a weekly fruit contract', '商量一周的水果长单'] 'Deadwood Orchard Farm Contract'>><</lanLink>><br>
 <</if>>
 <</deadwood-dynamicblock>>
-<br><<getouticon>><<lanLink ['Return to the orchard', '返回果园'] _orchardReturn>><</lanLink>>
+<br><<getouticon>><<lanLink ['Return to the orchard', '返回果园'] _orchard_return>><</lanLink>>

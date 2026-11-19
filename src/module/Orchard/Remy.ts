@@ -38,7 +38,7 @@ class Remy {
     pregnancy: {
       records: {} as Record<number, RemyPregnancyConversation>,
       id: -1,
-      testId: -1,
+      test_id: -1,
       origin: '',
       location: ''
     }

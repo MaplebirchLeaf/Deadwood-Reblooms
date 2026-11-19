@@ -1,30 +1,30 @@
 :: Deadwood Reblooms Swimming Lesson Widgets [widget]
 
 <<widget 'deadwood-swimming-lesson-check'>>
-  <<set _swimmingPoolSafe to Boolean(maplebirch.get('LifeSimulation')) and $location is 'pool'
+  <<set _swimming_pool_safe to Boolean(maplebirch.get('LifeSimulation')) and $location is 'pool'
     and C.npc.Mason.init is 1 and C.npc.Mason.state is 'active'
     and !$combat and !$statFreeze and !$replayScene and !$possessed
     and !$nextPassage and !$nextPassageCheck and !$eventforced
     and $stress lt $stressmax and !isPregnancyEnding()>>
-  <<set _swimmingLessonSafe to _swimmingPoolSafe
+  <<set _swimming_lesson_safe to _swimming_pool_safe
     and Time.schoolDay and Time.hour is 14 and $schoolstate is 'fifth' and $poolroomstate is 'own'
     and !($swimnudecounter gte 10 and $swimall isnot 1 and !maplebirch.get('LifeSimulation').school.allowsNudity)>>
-  <<set _swimmingLessonReady to _swimmingLessonSafe and Time.minute lt 59 and $phase is 0>>
-  <<set _swimmingPrivateReady to _swimmingPoolSafe and Time.schoolDay
+  <<set _swimming_lesson_ready to _swimming_lesson_safe and Time.minute lt 59 and $phase is 0>>
+  <<set _swimming_private_ready to _swimming_pool_safe and Time.schoolDay
     and ((Time.hour is 14 and Time.minute gte 45) or Time.hour is 15)
     and ($DeadwoodReblooms.daily.swimming.coached or $DeadwoodReblooms.daily.swimming.requested)>>
 <</widget>>
 
 <!-- 无固定目标的链接先重验课堂。同一个面板的重复点击不排入多次跳转。 -->
 <<widget 'deadwood-swimming-lesson-choice'>>
-  <<set _swimmingChoiceTarget to _args[1], _swimmingChoiceSource to $passage, _swimmingChoiceUsed to false>>
-  <<capture _swimmingChoiceTarget _swimmingChoiceSource _swimmingChoiceUsed>>
+  <<set _swimming_choice_target to _args[1], _swimming_choice_source to $passage, _swimming_choice_used to false>>
+  <<capture _swimming_choice_target _swimming_choice_source _swimming_choice_used>>
     <<lanLink _args[0]>>
       <<deadwood-swimming-lesson-check>>
-      <<if !_swimmingChoiceUsed and !_swimmingLessonNavigating and _swimmingLessonReady and $passage is _swimmingChoiceSource>>
-        <<set _swimmingChoiceUsed to true>>
-        <<set _swimmingLessonNavigating to true>>
-        <<goto _swimmingChoiceTarget>>
+      <<if !_swimming_choice_used and !_swimming_lesson_navigating and _swimming_lesson_ready and $passage is _swimming_choice_source>>
+        <<set _swimming_choice_used to true>>
+        <<set _swimming_lesson_navigating to true>>
+        <<goto _swimming_choice_target>>
       <</if>>
     <</lanLink>>
   <</capture>>
@@ -32,14 +32,14 @@
 
 <<widget 'deadwood-swimming-lesson-link'>>
   <<deadwood-swimming-lesson-check>>
-  <<if _swimmingLessonReady>>
+  <<if _swimming_lesson_ready>>
     <<icon 'school/swimming-practice.png'>><<deadwood-swimming-lesson-choice `['Adjust your practice', '调整练习内容']` 'Deadwood Reblooms Swimming Practice'>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-school-pool-private-link'>>
   <<deadwood-swimming-lesson-check>>
-  <<if _swimmingPoolSafe and Time.schoolDay and ((Time.hour is 14 and Time.minute gte 45) or (Time.hour is 15 and Time.minute lte 10))
+  <<if _swimming_pool_safe and Time.schoolDay and ((Time.hour is 14 and Time.minute gte 45) or (Time.hour is 15 and Time.minute lte 10))
     and (C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 15 or $DeadwoodReblooms.daily.swimming.requested)
     and !$DeadwoodReblooms.daily.swimming.coached>>
     <<socialiseicon 'ask'>><<lanLink `['Stay behind for private coaching with Mason', '留下来接受梅森的课后单独辅导']` 'Deadwood Reblooms Swimming Private'>><<set $DeadwoodReblooms.daily.swimming.coached to true>><</lanLink>><br>
@@ -50,7 +50,7 @@
   <<deadwood-swimming-lesson-check>>
   <<if $nextPassage or $nextPassageCheck>>
     <<getouticon>><<lanLink `['Continue', '继续']` `$nextPassage || $nextPassageCheck`>><</lanLink>><br>
-  <<elseif _swimmingLessonReady>>
+  <<elseif _swimming_lesson_ready>>
     <<getouticon>><<lanLink ['Return to the swimming lesson', '返回游泳课'] 'Swimming Lesson'>><</lanLink>><br>
   <<elseif $location is 'pool'>>
     <<getouticon>><<lanLink ['Return to the pool', '返回泳池'] 'School Pool'>><</lanLink>><br>
@@ -62,21 +62,22 @@
 <!-- 沿用 swimminglessoneffects 的原生课时、负担和事件宏。
      课终按 Focus 的互斥更衣分支，避免 exposed 与 swimall 同时成立时重复输出入口。 -->
 <<widget 'deadwood-swimming-lesson-effects'>>
-  <<set $_swimmingPractice to _args[0], _swimmingPracticeSource to $passage>>
+  <<set $_swimming_practice to _args[0], _swimming_practice_source to $passage>>
   <<deadwood-swimming-lesson-check>>
-  <<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+  <<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
   <<advancelesson>>
   <<stress _lesson_progress>><<tiredness _lesson_progress>>
   <<deadwood-swimming-lesson-check>>
-  <<if $passage isnot _swimmingPracticeSource>><<exit>><</if>>
-  <<if !_swimmingLessonSafe>>
+  <<if $passage isnot _swimming_practice_source>><<exit>><</if>>
+  <<if !_swimming_lesson_safe>>
     <<lanSwitch 'Your practice is interrupted before you can finish the exercise.' '你还没完成这组练习，就被别的事打断了。'>><br><br>
     <<deadwood-swimming-lesson-return>>
     <<exit>>
   <</if>>
   <<physique 3>><<swimmingskilluse>>
-  <<if $_swimmingPractice is 'mason'>><<stress -1>><<lstress>><<elseif $_swimmingPractice is 'handson' or $_swimmingPractice is 'flaunt' or $_swimmingPractice is 'underwater'>><<stress -2>><<lstress>><<else>><<tiredness 1>><<gtiredness>><</if>>
+  <<if $_swimming_practice is 'mason'>><<stress -1>><<lstress>><<elseif $_swimming_practice is 'handson' or $_swimming_practice is 'flaunt' or $_swimming_practice is 'underwater'>><<stress -2>><<lstress>><<else>><<tiredness 1>><<gtiredness>><</if>>
   <br><br>
+  <<endevent phaseless>>
   <<if $phase is 1>>
     <<set $phase to 0>>
     <<lanSwitch 'The bell rings. Mason calls the class out of the water and directs everyone towards the changing rooms.' '下课铃响了。梅森招呼全班上岸，让大家前往更衣室。'>><br><br>
@@ -90,7 +91,7 @@
 :: Deadwood Reblooms Swimming Practice
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'There is no time for another exercise in this lesson now.' '现在无法在这堂课上开始另一组练习。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -142,7 +143,7 @@
 :: Deadwood Reblooms Swimming Advice
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'Mason has to attend to the lesson. Your questions will have to wait.' '梅森得先照看课堂，你的问题只能稍后再问。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -180,7 +181,7 @@
 :: Deadwood Reblooms Swimming Guidance
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'Mason has the class move on. You cannot begin that exercise now.' '梅森已经让全班进行下一项安排，现在无法开始这组练习。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -217,7 +218,7 @@
 :: Deadwood Reblooms Swimming Turns
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'The class has moved on. You cannot begin that exercise now.' '课程已经进行到下一项安排，现在无法开始这组练习。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -254,7 +255,7 @@
 :: Deadwood Reblooms Swimming HandsOn
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'Mason has to attend to the class. Hands-on coaching will have to wait.' '梅森得先照看整个班级，贴身指导只能稍后再说了。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -288,7 +289,7 @@
 :: Deadwood Reblooms Swimming HandsOn Focus
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -305,7 +306,7 @@
 :: Deadwood Reblooms Swimming HandsOn Arch
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -326,7 +327,7 @@
 :: Deadwood Reblooms Swimming HandsOn Touch
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -347,7 +348,7 @@
 :: Deadwood Reblooms Swimming Flaunt
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>>
+<<if !_swimming_lesson_ready>>
   <<lanSwitch 'The class is moving on. You cannot pose by the poolside now.' '课堂正在继续，现在没法在池边展示了。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -389,7 +390,7 @@
 :: Deadwood Reblooms Swimming Flaunt Figure
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -406,7 +407,7 @@
 :: Deadwood Reblooms Swimming Flaunt Stroke
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -427,7 +428,7 @@
 :: Deadwood Reblooms Swimming Flaunt Tease
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -444,7 +445,7 @@
 :: Deadwood Reblooms Swimming Underwater
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady or !hasSexStat('promiscuity', 2) or C.npc.Mason.lust lt 10>>
+<<if !_swimming_lesson_ready or !hasSexStat('promiscuity', 2) or C.npc.Mason.lust lt 10>>
   <<lanSwitch 'The class has moved on. You cannot swim underwater to Mason now.' '课堂正在继续，现在无法潜入水下寻找梅森。'>><br><br>
   <<deadwood-swimming-lesson-return>>
   <<exit>>
@@ -470,7 +471,7 @@
 :: Deadwood Reblooms Swimming Underwater Thighs
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -491,7 +492,7 @@
 :: Deadwood Reblooms Swimming Underwater Bulge
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -512,7 +513,7 @@
 :: Deadwood Reblooms Swimming Private Request
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingLessonReady or (C.npc.Mason.love lt 15 and C.npc.Mason.lust lt 15) or $DeadwoodReblooms.daily.swimming.requested or $DeadwoodReblooms.daily.swimming.coached>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready or (C.npc.Mason.love lt 15 and C.npc.Mason.lust lt 15) or $DeadwoodReblooms.daily.swimming.requested or $DeadwoodReblooms.daily.swimming.coached>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -530,7 +531,7 @@
 :: Deadwood Reblooms Swimming Private
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingPrivateReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_private_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<set $location to 'pool'>><<set $outside to 0>>
 <<language>>
@@ -568,12 +569,12 @@
 :: Deadwood Reblooms Swimming Private Talk
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingPrivateReady>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_private_ready>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
-<<set _swimmingPrivateSource to $passage, _swimmingPrivateDay to Time.days>>
+<<set _swimming_private_source to $passage, _swimming_private_day to Time.days>>
 <<pass 20>>
 <<schooleffects>><<deadwood-swimming-lesson-check>>
-<<if !_swimmingPoolSafe or $passage isnot _swimmingPrivateSource or Time.days isnot _swimmingPrivateDay>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_pool_safe or $passage isnot _swimming_private_source or Time.days isnot _swimming_private_day>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
     Mason gets into the pool beside you. "Show me your breaststroke."
@@ -594,12 +595,12 @@
 :: Deadwood Reblooms Swimming Private Kiss
 <<schooleffects>><<effects>>
 <<deadwood-swimming-lesson-check>>
-<<if !_swimmingPrivateReady or (C.npc.Mason.love lt 20 and C.npc.Mason.lust lt 20) or !hasSexStat('promiscuity', 2)>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_private_ready or (C.npc.Mason.love lt 20 and C.npc.Mason.lust lt 20) or !hasSexStat('promiscuity', 2)>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
-<<set _swimmingPrivateSource to $passage, _swimmingPrivateDay to Time.days>>
+<<set _swimming_private_source to $passage, _swimming_private_day to Time.days>>
 <<pass 25>>
 <<schooleffects>><<deadwood-swimming-lesson-check>>
-<<if !_swimmingPoolSafe or $passage isnot _swimmingPrivateSource or Time.days isnot _swimmingPrivateDay>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_pool_safe or $passage isnot _swimming_private_source or Time.days isnot _swimming_private_day>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
     You swim close to the poolside ladder where Mason is standing and reach up, wrapping your wet arms around <<his>> neck and pulling <<him>> down into the buoyant water.
@@ -626,7 +627,7 @@
 <<effects>>
 <<if $sexstart is 1>>
   <<schooleffects>><<deadwood-swimming-lesson-check>>
-  <<if !_swimmingPrivateReady or (C.npc.Mason.love lt 30 and C.npc.Mason.lust lt 30) or !hasSexStat('promiscuity', 3)>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+  <<if !_swimming_private_ready or (C.npc.Mason.love lt 30 and C.npc.Mason.lust lt 30) or !hasSexStat('promiscuity', 3)>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<elseif $combat isnot 1 or $enemytype isnot 'man' or !$NPCList.some(npc => npc.fullDescription === 'Mason')>>
   <<deadwood-swimming-lesson-return>><<exit>>
 <</if>>
@@ -689,8 +690,8 @@
 <</if>>
 <br><br>
 <<clotheson>><<endcombat>>
-<<set _swimmingPrivateSource to $passage, _swimmingPrivateDay to Time.days>>
+<<set _swimming_private_source to $passage, _swimming_private_day to Time.days>>
 <<pass 30>>
 <<schooleffects>><<deadwood-swimming-lesson-check>>
-<<if !_swimmingPoolSafe or $passage isnot _swimmingPrivateSource or Time.days isnot _swimmingPrivateDay>><<deadwood-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_pool_safe or $passage isnot _swimming_private_source or Time.days isnot _swimming_private_day>><<deadwood-swimming-lesson-return>><<exit>><</if>>
 <<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>

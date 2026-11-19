@@ -57,7 +57,7 @@ class SolarEclipse {
   public apply = apply;
 
   private get state(): SolarEclipseState {
-    const state = ((V.CelestialAnomalies ??= {}).solarEclipse ??= {
+    const state = ((V.CelestialAnomalies ??= {}).solar_eclipse ??= {
       seed: 0,
       stored: []
     });

@@ -1,12 +1,12 @@
 :: Deadwood Robin Companion Widgets [widget]
 
 <<widget 'deadwood-robin-reckoning-ready'>><<silently>>
-  <<set _robinReckoningReady to $RobinExpansion?.rebellion and $RobinExpansion.solidarity and !$RobinExpansion.bailey_defeated and $RobinExpansion.victories gte 4 and $baileydefeatedchain gte 3 and maplebirch.get('Robin')?.available and getRobinLocation() is 'orphanage' and C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 40>>
+  <<set _robin_reckoning_ready to $RobinExpansion?.rebellion and $RobinExpansion.solidarity and !$RobinExpansion.bailey_defeated and $RobinExpansion.victories gte 4 and $baileydefeatedchain gte 3 and maplebirch.get('Robin')?.available and getRobinLocation() is 'orphanage' and C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 40>>
 <</silently>><</widget>>
 
 <!-- 与原版口部行动及双臂抓握共用状态，显示和执行时都重新核对。 -->
 <<widget 'deadwood-robin-help-ready'>><<silently>>
-  <<set _deadwoodRobinHelpTarget to -1, _deadwoodRobinHelpMember to maplebirch.combat.companions.get(C.npc.Robin)>>
+  <<set _deadwood_robin_help_target to -1, _deadwood_robin_help_member to maplebirch.combat.companions.get(C.npc.Robin)>>
   <<if $combat is 1 and $enemytype is 'man' and $consensual isnot 1 and $enemyhealth gt 0 and !maplebirch.combat.climax
       and ['robin-rent-fight', 'robin-reckoning-fight'].includes($phase) and $NPCList[0]?.fullDescription is 'Bailey'
       and !$nextPassage and !$nextPassageCheck and !$possessed and $finish isnot 1
@@ -15,29 +15,29 @@
       and !($neckuse is 'hand' and $oxygen lt $oxygenmax and $settings.asphyxiaLevel gte 2)
       and !$abomination and !$gloryhole and $position isnot 'wall' and $robinRentEvent isnot 1
       and maplebirch.get('Robin')?.available and C.npc.Robin.state is 'active' and C.npc.Robin.dom gte 40 and C.npc.Robin.trauma lt 50
-      and _deadwoodRobinHelpMember?.active and _deadwoodRobinHelpMember.health gt 0 and _deadwoodRobinHelpMember.stun is 0
+      and _deadwood_robin_help_member?.active and _deadwood_robin_help_member.health gt 0 and _deadwood_robin_help_member.stun is 0
       and $leftarm is 'grappled' and $rightarm is 'grappled' and $lefttarget is $righttarget
       and Number.isInteger($lefttarget) and $lefttarget gte 0 and $lefttarget lt $enemynomax
       and (!$fightTargets or $fightTargets.includes($lefttarget))
       and $NPCList[$lefttarget]?.active is 'active' and $NPCList[$lefttarget].stance isnot 'defeated' and $NPCList[$lefttarget].health gt 0
       and ($NPCList[$lefttarget].lefthand is 'arms' or $NPCList[$lefttarget].righthand is 'arms')>>
-    <<set _deadwoodRobinHelpTarget to $lefttarget>>
+    <<set _deadwood_robin_help_target to $lefttarget>>
   <</if>>
 <</silently>><</widget>>
 
 <<widget 'deadwood-robin-help'>>
   <<set $mouthactiondefault to 'rest'>>
-  <<if _deadwoodRobinHelped>><<exit>><</if>>
+  <<if _deadwood_robin_helped>><<exit>><</if>>
   <<deadwood-robin-help-ready>>
-  <<if _deadwoodRobinHelpTarget lt 0>><<exit>><</if>>
-  <<set _deadwoodRobinHelped to true, _sound to 1>>
+  <<if _deadwood_robin_help_target lt 0>><<exit>><</if>>
+  <<set _deadwood_robin_helped to true, _sound to 1>>
   <!-- 帮忙挣脱替代本回合的自动掩护，不另外结算伤害或属性成长。 -->
-  <<set _deadwoodRobinHelpChance to Math.clamp(30 + C.npc.Robin.dom / 3 - C.npc.Robin.trauma / 2, 20, 60) * _deadwoodRobinHelpMember.health / _deadwoodRobinHelpMember.healthmax>>
+  <<set _deadwood_robin_help_chance to Math.clamp(30 + C.npc.Robin.dom / 3 - C.npc.Robin.trauma / 2, 20, 60) * _deadwood_robin_help_member.health / _deadwood_robin_help_member.healthmax>>
   <<lanSwitch 'You call to Robin. Robin pushes in beside you and pulls at the hand holding your arms.' '你叫了罗宾一声。罗宾挤到你身旁，试着扳开抓着你双臂的手。'>>
-  <<if random(1, 100) lte _deadwoodRobinHelpChance>>
+  <<if random(1, 100) lte _deadwood_robin_help_chance>>
     <<set $leftarm to 0, $rightarm to 0>>
-    <<if $NPCList[_deadwoodRobinHelpTarget].lefthand is 'arms'>><<set $NPCList[_deadwoodRobinHelpTarget].lefthand to 0>><</if>>
-    <<if $NPCList[_deadwoodRobinHelpTarget].righthand is 'arms'>><<set $NPCList[_deadwoodRobinHelpTarget].righthand to 0>><</if>>
+    <<if $NPCList[_deadwood_robin_help_target].lefthand is 'arms'>><<set $NPCList[_deadwood_robin_help_target].lefthand to 0>><</if>>
+    <<if $NPCList[_deadwood_robin_help_target].righthand is 'arms'>><<set $NPCList[_deadwood_robin_help_target].righthand to 0>><</if>>
     <span class='teal'><<lanSwitch 'The grip loosens, and you pull free.' '钳制一松，你趁机抽出了双臂。'>></span>
   <<else>>
     <span class='purple'><<lanSwitch 'The grip holds firm.' '那只手仍死死地抓着你。'>></span>
@@ -49,13 +49,13 @@
   <<switch _args[0].event>>
     <<case 'effects'>>
       <<silently>>
-        <<if $mouthaction isnot 'deadwoodRobinHelp' and !_deadwoodRobinHelped and maplebirch.get('Robin')?.available and _args[0].npc.dom gte 40 and _args[0].npc.trauma lt 50>>
+        <<if $mouthaction isnot 'deadwoodRobinHelp' and !_deadwood_robin_helped and maplebirch.get('Robin')?.available and _args[0].npc.dom gte 40 and _args[0].npc.trauma lt 50>>
           <<set _args[0].bonus to 0.1 * Math.clamp(_args[0].npc.dom / 100, 0, 1) * (1 - _args[0].npc.trauma / 100) * _args[0].health / _args[0].healthmax>>
           <<set _args[0].guard to _args[0].bonus + ($RobinExpansion.solidarity ? 0.05 : $RobinExpansion.allies ? 0.025 : 0)>>
         <</if>>
       <</silently>>
     <<case 'assist'>>
-      <<if _deadwoodRobinHelped>><<exit>><</if>>
+      <<if _deadwood_robin_helped>><<exit>><</if>>
       <<if !maplebirch.get('Robin')?.available or _args[0].npc.dom lt 40 or _args[0].npc.trauma gte 50>>
         <<companions-leave _args[0].npc>>
       <<elseif $rng gte 60>>
@@ -73,21 +73,21 @@
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Robin Bailey Fight'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if $fightstart is 1>>
-  <<set _robinRentFight to $phase is 'robin-rent-fight'>>
+  <<set _robin_rent_fight to $phase is 'robin-rent-fight'>>
   <<deadwood-robin-reckoning-ready>>
-  <<if !(_robinRentFight ? maplebirch.get('Robin')?.rent.canFight : _robinReckoningReady) or $combat or $possessed or $replayScene or $statFreeze>>
+  <<if !(_robin_rent_fight ? maplebirch.get('Robin')?.rent.canFight : _robin_reckoning_ready) or $combat or $possessed or $replayScene or $statFreeze>>
     <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><</lanLink>><<exit>>
   <</if>>
   <<set $outside to 0, $location to 'home'>><<endevent>>
   <<npc Bailey 1>>
-  <<set _robinEnemyCount to _robinRentFight ? ($baileydefeatedchain gte 3 ? 4 : $baileydefeatedchain gte 1 ? 3 : 2) : 3>>
-  <<for _robinEnemyIndex to 1; _robinEnemyIndex lt _robinEnemyCount; _robinEnemyIndex++>><<generateRole _robinEnemyIndex 0 'thug'>><</for>>
-  <<set $enemyno to _robinEnemyCount, $enemynomax to _robinEnemyCount, $fightstart to 0, $consensual to 0>>
+  <<set _robin_enemy_count to _robin_rent_fight ? ($baileydefeatedchain gte 3 ? 4 : $baileydefeatedchain gte 1 ? 3 : 2) : 3>>
+  <<for _robin_enemy_index to 1; _robin_enemy_index lt _robin_enemy_count; _robin_enemy_index++>><<generateRole _robin_enemy_index 0 'thug'>><</for>>
+  <<set $enemyno to _robin_enemy_count, $enemynomax to _robin_enemy_count, $fightstart to 0, $consensual to 0>>
   <<person1>><<neutral 1>><<maninit>><<npcidlegenitals>>
-  <<set $enemyanger += 200, $phase to _robinRentFight ? 'robin-rent-fight' : 'robin-reckoning-fight'>>
+  <<set $enemyanger += 200, $phase to _robin_rent_fight ? 'robin-rent-fight' : 'robin-reckoning-fight'>>
   <<companions-add `C.npc.Robin` 'deadwood-robin-support'>>
-  <<if _robinRentFight>>
-    <<lanSwitch 'You step between Bailey and Robin. Robin takes your hand for a moment, then lets go. "Together," <<nnpc_he "Robin">> whispers. Bailey motions <<if _robinEnemyCount is 2>>the thug<<else>>the thugs<</if>> forward.' '你挡在贝利和罗宾之间。罗宾握了一下你的手，又松开了。“一起。”<<nnpc_He "Robin">>轻声说。贝利招呼打手上前。'>>
+  <<if _robin_rent_fight>>
+    <<lanSwitch 'You step between Bailey and Robin. Robin takes your hand for a moment, then lets go. "Together," <<nnpc_he "Robin">> whispers. Bailey motions <<if _robin_enemy_count is 2>>the thug<<else>>the thugs<</if>> forward.' '你挡在贝利和罗宾之间。罗宾握了一下你的手，又松开了。“一起。”<<nnpc_He "Robin">>轻声说。贝利招呼打手上前。'>>
   <<else>>
   <<language>>
     <<option 'EN'>>
@@ -132,14 +132,14 @@
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Robin Bailey Fight'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
   <!-- 周租胜败在结束战斗前结算一次；原版交租与双人惩罚仍走各自入口。 -->
-  <<set _robinRentFight to $phase is 'robin-rent-fight'>>
+  <<set _robin_rent_fight to $phase is 'robin-rent-fight'>>
   <<if $statFreeze or $replayScene or $frozenValues>>
     <<if maplebirch.combat.climax>><<ejaculation 'short'>><</if>>
     <<clotheson>><<endcombat>>
   <<elseif $alarm is 1 and $rescue gte 1>>
-    <<clotheson>><<endcombat>><<set $phase to _robinRentFight ? 'robin-rent-escaped' : 'robin-reckoning-escaped'>>
+    <<clotheson>><<endcombat>><<set $phase to _robin_rent_fight ? 'robin-rent-escaped' : 'robin-reckoning-escaped'>>
   <<elseif $enemyhealth lte 0 or maplebirch.combat.climax>>
-    <<if _robinRentFight>>
+    <<if _robin_rent_fight>>
       <<set $RobinExpansion.victories++, $baileydefeatedchain++>>
       <<if maplebirch.combat.climax>>
         <<set $baileydefeatedlewd++>><<earnFeat "Bailey's Trouble Maker">>
@@ -149,16 +149,16 @@
       <<reb 1>><<hope 1>><<trauma -6>><<stress -12>><<greb>><<ghope>><<ltrauma>><<lstress>><br><br>
     <</if>>
     <<if maplebirch.combat.climax>><<ejaculation 'short'>><</if>>
-    <<clotheson>><<endcombat>><<set $phase to _robinRentFight ? 'robin-rent-won' : 'robin-reckoning-won'>>
+    <<clotheson>><<endcombat>><<set $phase to _robin_rent_fight ? 'robin-rent-won' : 'robin-reckoning-won'>>
   <<else>>
-    <<if _robinRentFight>>
-      <<set _robinSupported to $RobinExpansion.solidarity and $RobinExpansion.care_fund gte 10>>
-      <<if _robinSupported>><<set $RobinExpansion.care_fund -= 10>><</if>>
-      <<npcincr Robin trauma `_robinSupported ? 4 : 8`>><<grtrauma true>>
+    <<if _robin_rent_fight>>
+      <<set _robin_supported to $RobinExpansion.solidarity and $RobinExpansion.care_fund gte 10>>
+      <<if _robin_supported>><<set $RobinExpansion.care_fund -= 10>><</if>>
+      <<npcincr Robin trauma `_robin_supported ? 4 : 8`>><<grtrauma true>>
       <<set $baileyRefusedToPay to 0>><<unset $bailey_encroach>>
       <<reb -1>><<lreb>><br><br>
     <</if>>
-    <<clotheson>><<endcombat>><<set $baileydefeatedchain to 0, $phase to _robinRentFight ? 'robin-rent-lost' : 'robin-reckoning-lost'>>
+    <<clotheson>><<endcombat>><<set $baileydefeatedchain to 0, $phase to _robin_rent_fight ? 'robin-rent-lost' : 'robin-reckoning-lost'>>
   <</if>>
 <</if>>
 <<if $phase is 'robin-rent-won'>>

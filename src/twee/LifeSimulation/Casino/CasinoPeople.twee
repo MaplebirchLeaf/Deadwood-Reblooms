@@ -85,9 +85,9 @@
     <<if _casino.canWork>>
       <<icon 'casino/dealer.png'>><<lanLink ['Take the training shift (1:00)', '跟马洛学做荷官 (1:00)'] 'Deadwood Reblooms Casino Training'>>
         <<if maplebirch.get('LifeSimulation').casino.canWork and !$LifeSimulation.casino.trained and !$statFreeze and !$replayScene and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-          <<set _casinoTrainingEnd to Time.date.timeStamp + 3600>>
+          <<set _casino_training_end to Time.date.timeStamp + 3600>>
           <<pass 60>>
-          <<if $passage is 'Deadwood Reblooms Casino Dealer' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues and Time.date.timeStamp gte _casinoTrainingEnd>>
+          <<if $passage is 'Deadwood Reblooms Casino Dealer' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues and Time.date.timeStamp gte _casino_training_end>>
             <<set $LifeSimulation.casino.trained to true>><<money 1000>><<tiredness 4>><<stress 2>>
           <</if>>
         <</if>>
@@ -270,14 +270,14 @@
 <<widget 'deadwood-casino-work-pay'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<if $_casino.canWork and [0, 1].includes(_args[0]) and [0, 1, 2].includes($_casino.state.work_scenario) and !$statFreeze and !$replayScene and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-    <<set $_dealerFatigue to ($_casino.state.trained and $_casino.state.good_shifts gte 10 ? 3 : 4), $_dealerScenario to $_casino.state.work_scenario, $_dealerEnd to Time.date.timeStamp + 3600>>
+    <<set $_dealer_fatigue to ($_casino.state.trained and $_casino.state.good_shifts gte 10 ? 3 : 4), $_dealer_scenario to $_casino.state.work_scenario, $_dealer_end to Time.date.timeStamp + 3600>>
     <<set $_casino.state.work_scenario to null, $_casino.state.last_work_correct to null>>
     <<pass 60>>
-    <<if $passage is 'Deadwood Reblooms Casino Work' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues and Time.date.timeStamp gte $_dealerEnd and $_casino.state.work_scenario is null>>
-      <<set $_casino.state.work_scenario to $_dealerScenario>>
+    <<if $passage is 'Deadwood Reblooms Casino Work' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues and Time.date.timeStamp gte $_dealer_end and $_casino.state.work_scenario is null>>
+      <<set $_casino.state.work_scenario to $_dealer_scenario>>
       <<set $_wage to $_casino.finishWork(_args[0])>>
       <<if $_wage gt 0>>
-        <<money $_wage>><<tiredness $_dealerFatigue>>
+        <<money $_wage>><<tiredness $_dealer_fatigue>>
         <<if $_casino.state.last_work_correct>>
           <<stress 2>><<set C.npc.Marlow.love to Math.clamp(C.npc.Marlow.love + 1, 0, 30)>>
         <<else>><<stress 6>><</if>>

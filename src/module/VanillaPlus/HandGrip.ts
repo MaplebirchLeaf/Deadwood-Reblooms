@@ -8,7 +8,7 @@ class HandGrip {
   }
 
   private state(): { left: number | null; right: number | null } {
-    return (V.VanillaPlus.handGrip ??= { left: null, right: null });
+    return (V.VanillaPlus.hand_grip ??= { left: null, right: null });
   }
 
   private npc(index: number) {

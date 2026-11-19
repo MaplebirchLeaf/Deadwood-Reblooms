@@ -27,7 +27,7 @@ export interface HistoryProjectState {
   /** 证据来源，对应两处原版画作的取得路线。 */
   source: 'none' | 'paintingward' | 'paintingsnake';
   /** 项目可开始的游戏日。 */
-  availableDay: number;
+  available_day: number;
   /** 提交截止的游戏日。 */
   deadline: number;
   /** 是否约好由罗宾协助项目。 */
@@ -37,9 +37,9 @@ export interface HistoryProjectState {
   /** 凯拉尔的介入方式，sabotage 表示破坏。 */
   kylar: 'none' | 'help' | 'sabotage';
   /** 凯拉尔是否已在街头出现。 */
-  kylarStreet: boolean;
+  kylar_street: boolean;
   /** 凯拉尔是否已做好准备。 */
-  kylarPrepared: boolean;
+  kylar_prepared: boolean;
   /** 档案研究得分，30 表示查证最早来源，18 表示照抄目录或整合说法。 */
   archive: number;
   /** 画作考证得分，30 表示对照实物，18 表示照抄目录卡或试穿服装。 */
@@ -120,7 +120,7 @@ export interface LifeSimulationState {
   body_growth: BodyGrowthState;
   casino: CasinoState;
   /** 历史课题的进度与证据结果。 */
-  historyProject: HistoryProjectState;
+  history_project: HistoryProjectState;
   medicine: MedicineState;
   partner_medicine: PartnerMedicineState;
   /** 校园生活的全部状态。 */
@@ -137,16 +137,16 @@ export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
   casino: DEFAULT_CASINO_STATE,
   medicine: { uses: {}, notices: [], review: { day: -1, shared: false, pending: false } },
   partner_medicine: { doses: {} },
-  historyProject: {
+  history_project: {
     status: 'none',
     source: 'none',
-    availableDay: 0,
+    available_day: 0,
     deadline: 0,
     assistant: false,
     companion: false,
     kylar: 'none',
-    kylarStreet: false,
-    kylarPrepared: false,
+    kylar_street: false,
+    kylar_prepared: false,
     archive: 0,
     museum: 0,
     recovery: 'none',

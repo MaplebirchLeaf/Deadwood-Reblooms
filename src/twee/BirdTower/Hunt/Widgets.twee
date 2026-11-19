@@ -9,50 +9,50 @@
 
 <!-- 同一狩猎步只判定、入账一次。跨日或重绘不重新抽取猎物。 -->
 <<widget "deadwood-birdtower-hunt-result">>
-  <<set _huntResult to null>>
+  <<set _hunt_result to null>>
   <<if !$bird.hunts.loot or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-  <<set $_huntMark to [$bird.hunts.timer, $bird.hunts.distanceNorth, $bird.hunts.distanceEast].join(':')>>
-  <<if $BirdTower.hunt.result?.mark isnot $_huntMark>>
-    <<set $BirdTower.hunt.result to {mark: $_huntMark, prey: null, dance: null, tending: null, base: false, left: 0, companion: false}>>
+  <<set $_hunt_mark to [$bird.hunts.timer, $bird.hunts.distanceNorth, $bird.hunts.distanceEast].join(':')>>
+  <<if $BirdTower.hunt.result?.mark isnot $_hunt_mark>>
+    <<set $BirdTower.hunt.result to {mark: $_hunt_mark, prey: null, dance: null, tending: null, base: false, left: 0, companion: false}>>
   <</if>>
-  <<set _huntResult to $BirdTower.hunt.result>>
+  <<set _hunt_result to $BirdTower.hunt.result>>
   <<if _args[0] is 'ambush'>>
-    <<if _huntResult.skulduggery is undefined>>
+    <<if _hunt_result.skulduggery is undefined>>
       <<skulduggerycheck 'silent'>>
-      <<set _huntResult.skulduggery to $skulduggerysuccess>>
+      <<set _hunt_result.skulduggery to $skulduggerysuccess>>
     <</if>>
-    <<set $skulduggerysuccess to _huntResult.skulduggery>>
+    <<set $skulduggerysuccess to _hunt_result.skulduggery>>
   <<elseif _args[0] is 'chase'>>
-    <<if _huntResult.athletics is undefined>><<set _huntResult.athletics to $athleticsSuccess>><</if>>
-    <<set $athleticsSuccess to _huntResult.athletics>>
-  <<elseif _args[0] and _huntResult.dance is null>>
+    <<if _hunt_result.athletics is undefined>><<set _hunt_result.athletics to $athleticsSuccess>><</if>>
+    <<set $athleticsSuccess to _hunt_result.athletics>>
+  <<elseif _args[0] and _hunt_result.dance is null>>
     <<switch _args[0]>>
       <<case 'single'>><<dancedifficulty 1 `600 - maplebirch.get('BirdTower').party.length * 50` true>>
       <<case 'double'>><<dancedifficulty 300 `1200 - maplebirch.get('BirdTower').party.length * 50` true>>
       <<case 'group'>><<dancedifficulty 600 1200 true>><<tendingdifficulty 1 700 true>>
     <</switch>>
-    <<set _huntResult.dance to !!$danceSuccess, _huntResult.tending to !!$tendingSuccess>>
+    <<set _hunt_result.dance to !!$danceSuccess, _hunt_result.tending to !!$tendingSuccess>>
   <</if>>
-  <<if ['single', 'double', 'group'].includes(_args[0])>><<set $danceSuccess to _huntResult.dance, $tendingSuccess to _huntResult.tending>><</if>>
+  <<if ['single', 'double', 'group'].includes(_args[0])>><<set $danceSuccess to _hunt_result.dance, $tendingSuccess to _hunt_result.tending>><</if>>
 <</widget>>
 
 <<widget "deadwood-birdtower-hunt-take">>
-  <<if !_huntResult or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-  <<if !_huntResult.base>>
-    <<set _huntResult.base to true>>
-    <<set $_huntTaken to Math.min(_args[0], Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight)))>>
-    <<set _huntResult.left to _args[0] - $_huntTaken>>
-    <<if $_huntTaken gt 0>><<flight_hunt_get 'lurkers' $_huntTaken>><</if>>
+  <<if !_hunt_result or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+  <<if !_hunt_result.base>>
+    <<set _hunt_result.base to true>>
+    <<set $_hunt_taken to Math.min(_args[0], Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight)))>>
+    <<set _hunt_result.left to _args[0] - $_hunt_taken>>
+    <<if $_hunt_taken gt 0>><<flight_hunt_get 'lurkers' $_hunt_taken>><</if>>
   <</if>>
-  <<if _huntResult.left gt 0>><<lanSwitch 'You leave behind what you cannot carry.' '你放下了带不走的猎物。'>><</if>>
+  <<if _hunt_result.left gt 0>><<lanSwitch 'You leave behind what you cannot carry.' '你放下了带不走的猎物。'>><</if>>
 <</widget>>
 
 <<widget "deadwood-birdtower-hunt-companion-loot">>
   <<deadwood-birdtower-hunt-result>>
-  <<if !_huntResult>><<exit>><</if>>
-  <<if _huntResult.prey is null>><<set _huntResult.prey to maplebirch.get('BirdTower').prey>><</if>>
-  <<set $_prey to _huntResult.prey>>
-  <<if !_huntResult.companion>>
+  <<if !_hunt_result>><<exit>><</if>>
+  <<if _hunt_result.prey is null>><<set _hunt_result.prey to maplebirch.get('BirdTower').prey>><</if>>
+  <<set $_prey to _hunt_result.prey>>
+  <<if !_hunt_result.companion>>
     <<set $_prey.left to Math.max(0, $_prey.caught.length - Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight)))>>
     <<set $_prey.caught to $_prey.caught.slice(0, Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight)))>>
   <</if>>
@@ -102,8 +102,8 @@
           有一只潜伏者，但其他孩子就没那么幸运了。<<= _multi ? "他们" : "">>耀武扬威地高鸣着炫耀自己狩猎成功，而其他孩子只能眼巴巴地看着。
       <</language>><</capture>>
     <</if>>
-    <<if !_huntResult.companion>>
-      <<set _huntResult.companion to true>>
+    <<if !_hunt_result.companion>>
+      <<set _hunt_result.companion to true>>
       <<if _caught gt 0>><<flight_hunt_get "lurkers" _caught>><</if>>
     <</if>>
     <<if $_prey.left gt 0>><<lanSwitch 'There is no room for the rest of the catch. You leave it behind.' '剩下的猎物已经无处携带，你们只好放下。'>><</if>>
@@ -473,7 +473,7 @@
       <br>
       <<if maplebirch.get('BirdTower').selectTrait("sympathy") and !$BirdTower.hunt.shown.north>>
         <<set $BirdTower.hunt.shown.north to 1>>
-        <<childrenNames _tempIDs>><<lanSwitch ' peek about behind you, seemingly very interested in the various creatures moving in the farmland.' '在你的身后探头探脑，似乎对农田里移动的各种生物很感兴趣。'>>
+        <<childrenNames _bird_candidate_ids>><<lanSwitch ' peek about behind you, seemingly very interested in the various creatures moving in the farmland.' '在你的身后探头探脑，似乎对农田里移动的各种生物很感兴趣。'>>
         <br>
       <</if>>
     <<elseif $bird.hunts.distanceEast is 5>>
@@ -488,9 +488,9 @@
         <<set $BirdTower.hunt.shown.east to 1>>
         <<language>>
           <<option 'EN'>>
-            <<childrenNames _tempIDs>> focus intently on the moor below their talons, searching for prey. <<= _length gt 1 ? lanSwitch("They", "他们") : "<<childhim _tempIDs[0]>>" >> will find new hunting grounds one day, but not now.
+            <<childrenNames _bird_candidate_ids>> focus intently on the moor below their talons, searching for prey. <<= _length gt 1 ? lanSwitch("They", "他们") : "<<childhim _bird_candidate_ids[0]>>" >> will find new hunting grounds one day, but not now.
           <<option 'CN'>>
-            <<childrenNames _tempIDs>>专心致志地盯着爪下的荒原寻找猎物。<<= _length gt 1 ? lanSwitch("They", "他们") : "<<childhim _tempIDs[0]>>" >>终有一天会找到新的猎场，但不是现在。
+            <<childrenNames _bird_candidate_ids>>专心致志地盯着爪下的荒原寻找猎物。<<= _length gt 1 ? lanSwitch("They", "他们") : "<<childhim _bird_candidate_ids[0]>>" >>终有一天会找到新的猎场，但不是现在。
         <</language>>
         <br>
       <</if>>
@@ -503,20 +503,20 @@
       <</language>>
       <br>
       <<if maplebirch.get('BirdTower').selectTrait("clever") and !$BirdTower.hunt.shown.south>>
-        <<set _nervousChild to _tempIDs[random(0, _length - 1)]>>
+        <<set _nervous_child to _bird_candidate_ids[random(0, _length - 1)]>>
         <<set $BirdTower.hunt.shown.south to 1>>
         <<language>>
           <<option 'EN'>>
-            <<childname _nervousChild>> seems a little nervous, <<childhis _nervousChild>> feathers puff up slightly as they stare farther across the moor.
+            <<childname _nervous_child>> seems a little nervous, <<childhis _nervous_child>> feathers puff up slightly as they stare farther across the moor.
           <<option 'CN'>>
-            <<childname _nervousChild>>似乎有些紧张，<<childhis _nervousChild>>的羽毛微微蓬起，盯着荒原的更远方。
+            <<childname _nervous_child>>似乎有些紧张，<<childhis _nervous_child>>的羽毛微微蓬起，盯着荒原的更远方。
         <</language>>
         <<if _length gt 1>>
           <<language>>
             <<option 'EN'>>
-              <<childrenNames `_tempIDs.filter(id => id !== _nervousChild)`>> chirp to soothe <<childhim _nervousChild>>.
+              <<childrenNames `_bird_candidate_ids.filter(id => id !== _nervous_child)`>> chirp to soothe <<childhim _nervous_child>>.
             <<option 'CN'>>
-              <<childrenNames `_tempIDs.filter(id => id !== _nervousChild)`>>叽喳叫着安抚<<childhim _nervousChild>>。
+              <<childrenNames `_bird_candidate_ids.filter(id => id !== _nervous_child)`>>叽喳叫着安抚<<childhim _nervous_child>>。
           <</language>>
         <</if>>
         <br>
@@ -542,9 +542,9 @@
         <<set $BirdTower.hunt.shown.west to 1>>
         <<language>>
           <<option 'EN'>>
-            <<childrenNames _tempIDs>> gaze curiously at the dense forest. Perhaps its tangled woods are just right for little <<= _length gt 1 ? lanSwitch("ones", "他们") : "<<childhim _tempIDs[0]>>" >> to practice flying.
+            <<childrenNames _bird_candidate_ids>> gaze curiously at the dense forest. Perhaps its tangled woods are just right for little <<= _length gt 1 ? lanSwitch("ones", "他们") : "<<childhim _bird_candidate_ids[0]>>" >> to practice flying.
           <<option 'CN'>>
-            <<childrenNames _tempIDs>>好奇地望着茂密的森林。也许错综复杂的林间正适合小小的<<= _length gt 1 ? lanSwitch("ones", "他们") : "<<childhim _tempIDs[0]>>" >>练习飞行呢。
+            <<childrenNames _bird_candidate_ids>>好奇地望着茂密的森林。也许错综复杂的林间正适合小小的<<= _length gt 1 ? lanSwitch("ones", "他们") : "<<childhim _bird_candidate_ids[0]>>" >>练习飞行呢。
         <</language>>
         <br>
       <</if>>
@@ -714,7 +714,7 @@
       <<set $daily.birdNightWarning to true>>
       <<babyhawks>><<lanSwitch ' watch the sun sink toward the horizon.' '望着地平线上逐渐落下的太阳。'>>
       <<if maplebirch.get('BirdTower').selectTrait("clumsy")>>
-        <<childname _tempIDs[0]>><<lanSwitch ' chirps uneasily.' '有些不安地喳喳叫。'>>
+        <<childname _bird_candidate_ids[0]>><<lanSwitch ' chirps uneasily.' '有些不安地喳喳叫。'>>
         <br><br>
       <</if>>
     <</if>>

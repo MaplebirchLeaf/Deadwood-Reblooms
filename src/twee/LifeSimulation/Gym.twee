@@ -231,17 +231,17 @@
 <<changingroomicon>><<lanLink ['Return to the changing room', '返回更衣室'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Gym Training
-<<set _gymActivity to $LifeSimulation.gym.activity>>
-<<set _gymTrainingDay to Time.days>>
-<<set _gymGrowthDay to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
+<<set _gym_activity to $LifeSimulation.gym.activity>>
+<<set _gym_training_day to Time.days>>
+<<set _gym_growth_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
 <<if !$statFreeze and !$replayScene and !$frozenValues>><<set $LifeSimulation.gym.activity to ''>><</if>>
-<<set $outside to _gymActivity is 'deck-run' ? 1 : 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if $statFreeze or $replayScene or $frozenValues or $possessed or $nextPassage or $nextPassageCheck or !maplebirch.get("LifeSimulation").canTrainGrowth or $LifeSimulation.gym.sessions_today gte 3 or !['weights', 'run', 'stretch', 'deck-run'].includes(_gymActivity)
-  or $exposed gt 0 or pcAreArmsBound('both') or (_gymActivity is 'deck-run' and (Weather.precipitation is 'rain' or Weather.isFreezing))>>
+<<set $outside to _gym_activity is 'deck-run' ? 1 : 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
+<<if $statFreeze or $replayScene or $frozenValues or $possessed or $nextPassage or $nextPassageCheck or !maplebirch.get("LifeSimulation").canTrainGrowth or $LifeSimulation.gym.sessions_today gte 3 or !['weights', 'run', 'stretch', 'deck-run'].includes(_gym_activity)
+  or $exposed gt 0 or pcAreArmsBound('both') or (_gym_activity is 'deck-run' and (Weather.precipitation is 'rain' or Weather.isFreezing))>>
   <span class='blue'><<lanSwitch 'The equipment is not available now.' '现在没法继续锻炼。'>></span><br><br>
 <<else>>
-  <<endevent>><<set _gymCoachMet to !!$per_npc.deadwood_gym_coach>><<deadwood-gym-coach>>
-  <<if !_gymCoachMet>>
+  <<endevent>><<set _gym_coach_met to !!$per_npc.deadwood_gym_coach>><<deadwood-gym-coach>>
+  <<if !_gym_coach_met>>
     <<language>>
       <<option 'EN'>>
         The coach, a <<person>>, introduces <<himself>> as <<personname>> and starts a training card for you.
@@ -250,16 +250,16 @@
     <</language>><br><br>
   <</if>>
   <<set $LifeSimulation.gym.sessions_today += 1>>
-  <<set _gymTrainingMinutes to _gymActivity is 'weights' ? 60 : _gymActivity is 'stretch' ? 20 : 30>>
-  <<set _gymTrainingEnd to Time.date.timeStamp + _gymTrainingMinutes * 60>>
-  <<pass _gymTrainingMinutes>>
-  <<if $passage isnot 'Deadwood Reblooms Life Simulation Gym Training' or $nextPassage or $nextPassageCheck or $combat or $possessed or $statFreeze or $replayScene or $frozenValues or Time.date.timeStamp lt _gymTrainingEnd>>
+  <<set _gym_training_minutes to _gym_activity is 'weights' ? 60 : _gym_activity is 'stretch' ? 20 : 30>>
+  <<set _gym_training_end to Time.date.timeStamp + _gym_training_minutes * 60>>
+  <<pass _gym_training_minutes>>
+  <<if $passage isnot 'Deadwood Reblooms Life Simulation Gym Training' or $nextPassage or $nextPassageCheck or $combat or $possessed or $statFreeze or $replayScene or $frozenValues or Time.date.timeStamp lt _gym_training_end>>
     <<if $passage is 'Deadwood Reblooms Life Simulation Gym Training'>>
       <span class='blue'><<lanSwitch 'You could not finish the session.' '你没能完成这次训练。'>></span><br><br>
       <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
     <</if>><<exit>>
   <</if>>
-  <<switch _gymActivity>>
+  <<switch _gym_activity>>
     <<case 'weights'>>
       <<lanSwitch 'You work through a set of lifts. Your arms shake by the last repetition, but you put the weights back under control.' '你完成一组举重。最后几次抬举时双臂发颤，仍稳稳地把杠铃放回架上。'>>
       <<physique 6>><<tiredness 6>><<stress -2>><<gphysique>><<gtiredness>><<lstress>>
@@ -273,9 +273,9 @@
       <<lanSwitch 'You follow the fenced path at an even pace. Wind comes in from the sea and cools your face before you turn back towards the building.' '你沿着围栏小径匀速慢跑。海风吹凉了脸颊，你转身跑回建筑门前。'>>
       <<athletics 3>><<tiredness 4>><<stress -2>><<gathletics>><<gtiredness>><<lstress>>
   <</switch>>
-  <<run maplebirch.get('LifeSimulation').trainBodyGrowth(_gymActivity, _gymGrowthDay)>>
-  <<set _gymGuided to maplebirch.get('LifeSimulation').coach.complete(_gymActivity, _gymTrainingDay)>>
-  <<if _gymGuided>>
+  <<run maplebirch.get('LifeSimulation').trainBodyGrowth(_gym_activity, _gym_growth_day)>>
+  <<set _gym_guided to maplebirch.get('LifeSimulation').coach.complete(_gym_activity, _gym_training_day)>>
+  <<if _gym_guided>>
     <br><br>
     <<language>>
       <<option 'EN'>>
@@ -283,27 +283,27 @@
       <<option 'CN'>>
         你照着<<person>>的建议练完这一组。放慢动作后，你更容易保持节奏。
     <</language>>
-    <<if _gymActivity is 'weights'>><<physique 1>><<gphysique>>
-    <<elseif _gymActivity is 'stretch'>><<stress -2>><<lstress>>
+    <<if _gym_activity is 'weights'>><<physique 1>><<gphysique>>
+    <<elseif _gym_activity is 'stretch'>><<stress -2>><<lstress>>
     <<else>><<athletics 1>><<gathletics>><</if>>
   <</if>>
-  <<set _gymEvent to random(1, 3)>>
+  <<set _gym_event to random(1, 3)>>
   <br><br>
-  <<if _gymActivity is 'deck-run'>>
-    <<switch _gymEvent>>
+  <<if _gym_activity is 'deck-run'>>
+    <<switch _gym_event>>
       <<case 1>><<lanSwitch 'A gull lands on the rail. It watches you pass, then lifts off towards the beach.' '一只海鸥落在栏杆上，看着你跑过，随后展翅飞向海滩。'>>
       <<case 2>><<lanSwitch 'Another runner slows at the turn and waves you through first.' '另一位跑者在拐角放慢脚步，示意你先过。'>>
       <<default>><<lanSwitch 'The attendant calls from the doorway to mind the damp patch near the rail.' '管理员从门口提醒你留意栏杆旁还没干透的一块地面。'>>
     <</switch>>
   <<else>>
-    <<switch _gymEvent>>
+    <<switch _gym_event>>
       <<case 1>><<lanSwitch 'The coach gives a short correction to your posture, then moves on to the next visitor.' '教练简短地纠正了你的姿势，随后去照看下一位。'>>
       <<case 2>><<lanSwitch 'A regular waits for you to finish before taking the equipment, thanking you as you step aside.' '一位常客等你用完器械才接手。你让开时，对方向你道了声谢。'>>
       <<default>><<lanSwitch 'Someone at the next mat counts the final few repetitions with you.' '旁边软垫上的人跟着你一起数完最后几次动作。'>>
     <</switch>>
   <</if>><br><br>
 <</if>>
-<<if _gymActivity is 'deck-run'>>
+<<if _gym_activity is 'deck-run'>>
   <<getinicon>><<lanLink ['Head back inside', '返回室内'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
 <<else>>
   <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
@@ -312,27 +312,27 @@
 :: Deadwood Reblooms Life Simulation Gym Coach
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<if maplebirch.get('LifeSimulation').coach.canAdvise>>
-  <<endevent>><<set _gymCoachMet to !!$per_npc.deadwood_gym_coach>><<deadwood-gym-coach>>
-  <<set _gymCoachTraining to maplebirch.get('LifeSimulation').coach.npc.gym_training>>
-  <<set _gymCoachPlan to maplebirch.get('LifeSimulation').coach.suggestion>>
-  <<set _gymCoachAway to Time.days - (maplebirch.get('LifeSimulation').coach.npc.gym_last_day ?? Time.days) gte 7>>
+  <<endevent>><<set _gym_coach_met to !!$per_npc.deadwood_gym_coach>><<deadwood-gym-coach>>
+  <<set _gym_coach_training to maplebirch.get('LifeSimulation').coach.npc.gym_training>>
+  <<set _gym_coach_plan to maplebirch.get('LifeSimulation').coach.suggestion>>
+  <<set _gym_coach_away to Time.days - (maplebirch.get('LifeSimulation').coach.npc.gym_last_day ?? Time.days) gte 7>>
   <<if maplebirch.get('LifeSimulation').coach.advise()>>
     <<language>>
       <<option 'EN'>>
-        <<if !_gymCoachMet>>The coach, a <<person>>, introduces <<himself>> as <<personname>>, then asks what you usually do for exercise.
-        <<elseif (_gymCoachTraining?.weights ?? 0) + (_gymCoachTraining?.run ?? 0) + (_gymCoachTraining?.stretch ?? 0) lt 3>><<personname>> finds your card. "Still getting used to the equipment? Let's make sure you're comfortable with it."
+        <<if !_gym_coach_met>>The coach, a <<person>>, introduces <<himself>> as <<personname>>, then asks what you usually do for exercise.
+        <<elseif (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0) lt 3>><<personname>> finds your card. "Still getting used to the equipment? Let's make sure you're comfortable with it."
         <<else>><<personname>> finds your card without asking your name. <<He>> runs a finger down your previous sessions before choosing an exercise.<</if>>
         <br><br>
-        <<if _gymCoachPlan is 'stretch'>>"<<if _gymCoachAway>>Haven't seen you in a while. Ease yourself back into it.<<else>>Take it easy today. Loosen up first, and don't force anything that hurts.<</if>>" <<He>> sets a mat out and shows you where to rest your weight.
-        <<elseif _gymCoachPlan is 'run'>>"You've been spending more time with the weights. Try a steady run today." <<He>> shows you how to start slowly and ease off at the end.
+        <<if _gym_coach_plan is 'stretch'>>"<<if _gym_coach_away>>Haven't seen you in a while. Ease yourself back into it.<<else>>Take it easy today. Loosen up first, and don't force anything that hurts.<</if>>" <<He>> sets a mat out and shows you where to rest your weight.
+        <<elseif _gym_coach_plan is 'run'>>"You've been spending more time with the weights. Try a steady run today." <<He>> shows you how to start slowly and ease off at the end.
         <<else>>"Let's spend some time on the weights. Start with what you can lift comfortably." <<He>> adjusts your grip, then waits while you try a slow repetition.<</if>>
       <<option 'CN'>>
-        <<if !_gymCoachMet>>一位<<person>>从器械旁走过来，告诉你<<he>>叫<<personname>>，随后问起你平时怎样锻炼。
-        <<elseif (_gymCoachTraining?.weights ?? 0) + (_gymCoachTraining?.run ?? 0) + (_gymCoachTraining?.stretch ?? 0) lt 3>><<personname>>找出你的记录卡。“还在熟悉器械？先看看你用得顺不顺手。”
+        <<if !_gym_coach_met>>一位<<person>>从器械旁走过来，告诉你<<he>>叫<<personname>>，随后问起你平时怎样锻炼。
+        <<elseif (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0) lt 3>><<personname>>找出你的记录卡。“还在熟悉器械？先看看你用得顺不顺手。”
         <<else>><<personname>>没再问你的名字，直接找出了记录卡。<<he>>用手指顺着之前的训练记录划了几行，才选好项目。<</if>>
         <br><br>
-        <<if _gymCoachPlan is 'stretch'>>“<<if _gymCoachAway>>好些天没见到你了。先慢慢找回感觉。<<else>>今天轻松点。先活动开，疼的地方别硬拉。<</if>>”<<he>>铺好软垫，示范该怎样支撑身体。
-        <<elseif _gymCoachPlan is 'run'>>“你最近举重比较多，今天试试匀速跑。”<<he>>示范怎样慢慢起跑，又该如何在最后放缓脚步。
+        <<if _gym_coach_plan is 'stretch'>>“<<if _gym_coach_away>>好些天没见到你了。先慢慢找回感觉。<<else>>今天轻松点。先活动开，疼的地方别硬拉。<</if>>”<<he>>铺好软垫，示范该怎样支撑身体。
+        <<elseif _gym_coach_plan is 'run'>>“你最近举重比较多，今天试试匀速跑。”<<he>>示范怎样慢慢起跑，又该如何在最后放缓脚步。
         <<else>>“今天练练举重吧。从你能稳稳抬起的重量开始。”<<he>>帮你调整握法，等着你慢慢试做一次。<</if>>
     <</language>><<pass 5>><br><br>
   <</if>>
@@ -395,7 +395,7 @@
 <br><br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Gym Doren Run
-<<set _gymGrowthDay to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
+<<set _gym_growth_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<if C.npc.Doren.love gte 10 and maplebirch.get("LifeSimulation").meetDoren(true)>>
   <<npc Doren>><<person1>>
@@ -406,7 +406,7 @@
     <<option 'CN'>>
       多伦先按你跟得上的速度跑。你加快脚步时，<<he>>仍陪在旁边，没有把训练变成比赛。跑完这一组，你喘得厉害。<<he>>把水递给你，提醒你先慢下来再停。
   <</language>><<athletics 3>><<physique 1>><<tiredness 4>><<stress -4>><<npcincr Doren love 1>><<gathletics>><<gphysique>><<gtiredness>><<lstress>><<glove>>
-  <<run maplebirch.get('LifeSimulation').trainBodyGrowth('run', _gymGrowthDay)>>
+  <<run maplebirch.get('LifeSimulation').trainBodyGrowth('run', _gym_growth_day)>>
 <<else>>
   <<lanSwitch 'The running track is no longer free for a shared set.' '跑步通道现在不方便一起训练。'>>
 <</if>>

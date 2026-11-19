@@ -3,50 +3,50 @@
 /* 菜单与点击共用判定，只有本页的小事才使用这份时长和价格。 */
 <<widget 'deadwood-smuggler-pub-check'>>
   <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
-  <<set $_pubTerms to {
+  <<set $_pub_terms to {
     tea: {minutes:5, cost:200},
     rest: {minutes:15, cost:0},
     board: {minutes:5, cost:0},
     listen: {minutes:10, cost:0},
     work: {minutes:15, cost:0}
   }>>
-  <<set _pubTerm to Object.hasOwn($_pubTerms, _args[0]) ? $_pubTerms[_args[0]] : null>>
-  <<set _pubCan to _pub?.available and !!_pubTerm and (_pubTerm.cost is 0 or $money gte _pubTerm.cost)>>
-  <<if _pubCan>>
+  <<set _pub_term to Object.hasOwn($_pub_terms, _args[0]) ? $_pub_terms[_args[0]] : null>>
+  <<set _pub_can to _pub?.available and !!_pub_term and (_pub_term.cost is 0 or $money gte _pub_term.cost)>>
+  <<if _pub_can>>
     <<switch _args[0]>>
       <<case 'tea'>>
-        <<set _pubCan to !$worn.face.type.includes('gag') and (_pub.state.teaDay isnot Math.floor(Time.days) or _pub.state.teaCount lt 3) and !pcAreArmsBound('both')>>
+        <<set _pub_can to !$worn.face.type.includes('gag') and (_pub.state.tea_day isnot Math.floor(Time.days) or _pub.state.tea_count lt 3) and !pcAreArmsBound('both')>>
       <<case 'rest'>>
-        <<set _pubCan to Time.date.timeStamp gte _pub.state.restAt + 3600>>
+        <<set _pub_can to Time.date.timeStamp gte _pub.state.rest_at + 3600>>
       <<case 'listen'>>
-        <<set _pubCan to _pub.state.listenDay isnot Math.floor(Time.days)>>
+        <<set _pub_can to _pub.state.listen_day isnot Math.floor(Time.days)>>
       <<case 'work'>>
-        <<set _pubCan to _pub.state.workDay isnot Math.floor(Time.days) and !pcAreArmsBound('both') and $tiredness lt 1800>>
+        <<set _pub_can to _pub.state.work_day isnot Math.floor(Time.days) and !pcAreArmsBound('both') and $tiredness lt 1800>>
     <</switch>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-smuggler-pub-action'>>
   <<deadwood-smuggler-pub-check _args[0]>>
-  <<if !_pubCan or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
-  <<set $_pubAt to Time.date.timeStamp, _pubDay to Math.floor(Time.days)>>
+  <<if !_pub_can or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
+  <<set $_pub_at to Time.date.timeStamp, _pub_day to Math.floor(Time.days)>>
   /* 先登记限额与茶钱，推进时间中途离场，也不会重复接活或白拿茶。 */
   <<switch _args[0]>>
-    <<case 'work'>><<set _pub.state.workDay to _pubDay>>
-    <<case 'listen'>><<set _pub.state.listenDay to _pubDay>>
-    <<case 'rest'>><<set _pub.state.restAt to $_pubAt>>
+    <<case 'work'>><<set _pub.state.work_day to _pub_day>>
+    <<case 'listen'>><<set _pub.state.listen_day to _pub_day>>
+    <<case 'rest'>><<set _pub.state.rest_at to $_pub_at>>
     <<case 'tea'>>
-      <<if _pub.state.teaDay isnot _pubDay>><<set _pub.state.teaCount to 0>><</if>>
-      <<set _pub.state.teaDay to _pubDay, _pub.state.teaCount += 1>>
-      <<money `-_pubTerm.cost`>>
+      <<if _pub.state.tea_day isnot _pub_day>><<set _pub.state.tea_count to 0>><</if>>
+      <<set _pub.state.tea_day to _pub_day, _pub.state.tea_count += 1>>
+      <<money `-_pub_term.cost`>>
   <</switch>>
-  <<set $_pubLast to {action:_args[0], at:$_pubAt, outcome:'interrupted'}>>
-  <<set _pub.state.last to $_pubLast>>
-  <<pass _pubTerm.minutes>>
+  <<set $_pub_last to {action:_args[0], at:$_pub_at, outcome:'interrupted'}>>
+  <<set _pub.state.last to $_pub_last>>
+  <<pass _pub_term.minutes>>
   /* 重新确认页面、可停留状态和本次记录的引用，强制转场后不结算恢复、工资或技能。 */
-  <<if !_pub?.available or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _pub.state.last isnot $_pubLast>><<exit>><</if>>
-  <<set $_pubLast.outcome to 'done'>>
-  <<switch $_pubLast.action>>
+  <<if !_pub?.available or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _pub.state.last isnot $_pub_last>><<exit>><</if>>
+  <<set $_pub_last.outcome to 'done'>>
+  <<switch $_pub_last.action>>
     <<case 'tea'>><<deadwood-taste>><<stress -8>><</deadwood-taste>><<tiredness -10>>
     <<case 'rest'>><<stress -12>><<tiredness -30>>
     <<case 'work'>><<money 400>><<housekeeping 1>><<tiredness 2>>
@@ -185,28 +185,28 @@
   <</if>>
 <</if>>
 
-<<set _pubOfferedAt to Time.date.timeStamp>>
-<<for _pubOffer range [
+<<set _pub_offered_at to Time.date.timeStamp>>
+<<for _pub_offer range [
   {id:'tea', name:['Buy a mug of tea', '买一杯热茶'], icon:'orchard/tea-tray.png'},
   {id:'rest', name:['Rest on the bench', '在长凳上歇脚'], icon:'actions/relax.png'},
   {id:'board', name:['Read the pinned notices', '查看钉着的告示'], icon:'street/case-board.png'},
   {id:'listen', name:['Listen to the room', '听听周围的闲谈'], icon:'socialise.png'},
   {id:'work', name:['Help clear the tables', '帮忙收拾桌子'], icon:'sponge.png'}
 ]>>
-  <<capture _pub _pubOffer _pubOfferedAt>>
-    <<deadwood-smuggler-pub-check _pubOffer.id>>
-    <<icon _pubOffer.icon>>
-    <<if _pubCan>>
-      <<lanLink _pubOffer.name 'Deadwood Smuggler Pub'>><<deadwood-smuggler-pub-action _pubOffer.id _pubOfferedAt>><</lanLink>>
+  <<capture _pub _pub_offer _pub_offered_at>>
+    <<deadwood-smuggler-pub-check _pub_offer.id>>
+    <<icon _pub_offer.icon>>
+    <<if _pub_can>>
+      <<lanLink _pub_offer.name 'Deadwood Smuggler Pub'>><<deadwood-smuggler-pub-action _pub_offer.id _pub_offered_at>><</lanLink>>
     <<else>>
-      <span class='grey'><<= lanSwitch(_pubOffer.name[0], _pubOffer.name[1])>></span>
+      <span class='grey'><<= lanSwitch(_pub_offer.name[0], _pub_offer.name[1])>></span>
     <</if>>
-    (0:<<= String(_pubTerm.minutes).padStart(2, '0')>>)
-    <<if _pubTerm.cost gt 0>> · <<printmoney _pubTerm.cost>><</if>>
-    <<if _pubOffer.id is 'work'>> · <<lanSwitch 'Pays ' '工钱 '>><<printmoney 400>><</if>>
-    <<if _pubOffer.id is 'tea'>> · <<lanSwitch 'up to three mugs a day' '每天至多三杯'>>
-    <<elseif _pubOffer.id is 'rest'>> · <<lanSwitch 'once an hour' '每小时一次'>>
-    <<elseif ['listen', 'work'].includes(_pubOffer.id)>> · <<lanSwitch 'once a day' '每天一次'>><</if>><br>
+    (0:<<= String(_pub_term.minutes).padStart(2, '0')>>)
+    <<if _pub_term.cost gt 0>> · <<printmoney _pub_term.cost>><</if>>
+    <<if _pub_offer.id is 'work'>> · <<lanSwitch 'Pays ' '工钱 '>><<printmoney 400>><</if>>
+    <<if _pub_offer.id is 'tea'>> · <<lanSwitch 'up to three mugs a day' '每天至多三杯'>>
+    <<elseif _pub_offer.id is 'rest'>> · <<lanSwitch 'once an hour' '每小时一次'>>
+    <<elseif ['listen', 'work'].includes(_pub_offer.id)>> · <<lanSwitch 'once a day' '每天一次'>><</if>><br>
   <</capture>>
 <</for>><br>
 <<if $worn.face.type.includes('gag')>>
@@ -218,15 +218,15 @@
 
 <div id='deadwood-smuggler-pub-talk'></div>
 <<if !$worn.face.type.includes('gag')>>
-  <<for _pubTopic range [
+  <<for _pub_topic range [
     {id:'bar', name:['Ask about the wooden platforms', '问问这里的木平台']},
     {id:'work', name:['Ask what work needs doing', '问问有什么小活']},
     {id:'customers', name:['Ask about the regulars', '问问常来的客人']}
   ]>>
-    <<capture _pubTopic>>
-      <<socialiseicon 'ask'>><<lanLink _pubTopic.name>>
+    <<capture _pub_topic>>
+      <<socialiseicon 'ask'>><<lanLink _pub_topic.name>>
         <<if maplebirch.get('StreetLife')?.smugglerPub.available and !$worn.face.type.includes('gag')>>
-          <<replace '#deadwood-smuggler-pub-talk'>><<deadwood-smuggler-pub-talk _pubTopic.id>><</replace>>
+          <<replace '#deadwood-smuggler-pub-talk'>><<deadwood-smuggler-pub-talk _pub_topic.id>><</replace>>
         <</if>>
       <</lanLink>><br>
     <</capture>>

@@ -1,40 +1,40 @@
 :: Deadwood Reblooms Casino Sic Bo Widgets [widget]
 <<widget 'deadwood-sic-bo-layout'>>
-  <<set $_diceGame to maplebirch.get('LifeSimulation').casino.sicBo>>
-  <<set $_diceNames to {small: ['Small (4–10)', '小（4–10）'], big: ['Big (11–17)', '大（11–17）'], odd: ['Odd', '单'], even: ['Even', '双'], single: ['Single number: ', '单点：'], total: ['Total: ', '总点数：'], triple: ['Triple ', '指定豹子 ']}>>
+  <<set $_dice_game to maplebirch.get('LifeSimulation').casino.sicBo>>
+  <<set $_dice_names to {small: ['Small (4–10)', '小（4–10）'], big: ['Big (11–17)', '大（11–17）'], odd: ['Odd', '单'], even: ['Even', '双'], single: ['Single number: ', '单点：'], total: ['Total: ', '总点数：'], triple: ['Triple ', '指定豹子 ']}>>
   <<deadwood-casino-balance>>
   <label><<lanSwitch 'Chip value: ' '每注金额：'>>
-    <<listbox '_diceAmount' autoselect>><<optionsfrom _diceAmounts>><</listbox>>
+    <<listbox '_dice_amount' autoselect>><<optionsfrom _dice_amounts>><</listbox>>
   </label><br>
-  <p class='poker-summary'><<lanSwitch 'On the layout: ' '已选赌注：'>><<printmoney $_diceGame.stake>> · <<lanSwitch 'Limit per roll: ' '每局总额上限：'>><<printmoney $_diceGame.limit>></p>
+  <p class='poker-summary'><<lanSwitch 'On the layout: ' '已选赌注：'>><<printmoney $_dice_game.stake>> · <<lanSwitch 'Limit per roll: ' '每局总额上限：'>><<printmoney $_dice_game.limit>></p>
   <p class='poker-fee'><<lanSwitch 'Select a position to place the chosen stake; select it again to remove it. Chips are deducted when the dice are rolled.' '点击位置放置所选赌注，再次点击可撤回。开骰时扣除筹码。'>></p>
   <div class='poker-table'>
-  <<for $_diceGroup range ['main', 'triple', 'total', 'single']>>
-    <section @class="'sic-bo-group sic-bo-' + $_diceGroup">
-      <p class='poker-summary'><<switch $_diceGroup>>
+  <<for $_dice_group range ['main', 'triple', 'total', 'single']>>
+    <section @class="'sic-bo-group sic-bo-' + $_dice_group">
+      <p class='poker-summary'><<switch $_dice_group>>
         <<case 'main'>><<lanSwitch 'Big / small and odd / even' '大小与单双'>>
         <<case 'single'>><<lanSwitch 'Single numbers' '单点'>>
         <<case 'total'>><<lanSwitch 'Totals' '总点数'>>
         <<case 'triple'>><<lanSwitch 'Triples' '豹子'>>
       <</switch>></p>
       <div class='sic-bo-bets'>
-      <<for $_diceBet range $_diceGame.bets>>
-        <<if ($_diceGroup is 'main' and ['small', 'big', 'odd', 'even'].includes($_diceBet.key)) or ($_diceGroup isnot 'main' and $_diceBet.key.split('_')[0] is $_diceGroup)>>
-          <<set $_diceParts to $_diceBet.key.split('_')>>
-          <<set $_diceLabel to $_diceBet.key is 'triple' ? ['Any triple', '任意豹子'] : ($_diceParts[0] is 'total' ? [$_diceParts[1], $_diceParts[1]] : $_diceParts[0] is 'triple' ? [$_diceParts[1] + ' × 3', $_diceParts[1] + ' × 3'] : $_diceNames[$_diceParts[0]].map(name => name + ($_diceParts[1] || '')))>>
-          <span @class="'sic-bo-bet' + ($_diceGame.state.bets[$_diceBet.key] ? ' selected' : '')">
-          <<if ['single', 'triple'].includes($_diceParts[0]) and $_diceParts[1]>>
-            <<icon ` 'casino/dice/' + $_diceParts[1] + '.png' `>>
+      <<for $_dice_bet range $_dice_game.bets>>
+        <<if ($_dice_group is 'main' and ['small', 'big', 'odd', 'even'].includes($_dice_bet.key)) or ($_dice_group isnot 'main' and $_dice_bet.key.split('_')[0] is $_dice_group)>>
+          <<set $_dice_parts to $_dice_bet.key.split('_')>>
+          <<set $_dice_label to $_dice_bet.key is 'triple' ? ['Any triple', '任意豹子'] : ($_dice_parts[0] is 'total' ? [$_dice_parts[1], $_dice_parts[1]] : $_dice_parts[0] is 'triple' ? [$_dice_parts[1] + ' × 3', $_dice_parts[1] + ' × 3'] : $_dice_names[$_dice_parts[0]].map(name => name + ($_dice_parts[1] || '')))>>
+          <span @class="'sic-bo-bet' + ($_dice_game.state.bets[$_dice_bet.key] ? ' selected' : '')">
+          <<if ['single', 'triple'].includes($_dice_parts[0]) and $_dice_parts[1]>>
+            <<icon ` 'casino/dice/' + $_dice_parts[1] + '.png' `>>
           <</if>>
-          <<capture $_diceBet>>
-            <<lanLink $_diceLabel>>
-              <<run maplebirch.get('LifeSimulation').casino.sicBo.place($_diceBet.key, _diceAmount)>>
+          <<capture $_dice_bet>>
+            <<lanLink $_dice_label>>
+              <<run maplebirch.get('LifeSimulation').casino.sicBo.place($_dice_bet.key, _dice_amount)>>
               <<replace '#deadwood-sic-bo-layout'>><<deadwood-sic-bo-layout>><</replace>>
             <</lanLink>>
           <</capture>>
-          <span class='poker-fee'><<if $_diceBet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
-          <<else>><<lanSwitch 'Pays ' '净赢 '>><<= $_diceBet.odds>><<lanSwitch ' to 1' ' 倍'>><</if>></span>
-          <<if $_diceGame.state.bets[$_diceBet.key]>><span class='gold'><<printmoney `$_diceGame.state.bets[$_diceBet.key]`>></span><</if>></span>
+          <span class='poker-fee'><<if $_dice_bet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
+          <<else>><<lanSwitch 'Pays ' '净赢 '>><<= $_dice_bet.odds>><<lanSwitch ' to 1' ' 倍'>><</if>></span>
+          <<if $_dice_game.state.bets[$_dice_bet.key]>><span class='gold'><<printmoney `$_dice_game.state.bets[$_dice_bet.key]`>></span><</if>></span>
         <</if>>
       <</for>>
       </div>
@@ -42,12 +42,12 @@
   <</for>>
   </div>
   <div class='poker-controls'>
-  <<if $_diceGame.canRoll>>
+  <<if $_dice_game.canRoll>>
     <<lanLink ['Roll (0:01)', '开骰 (0:01)'] 'Deadwood Reblooms Casino Sic Bo'>>
       <<if maplebirch.get('LifeSimulation').casino.sicBo.roll()>><<pass 1>><</if>>
     <</lanLink>>
   <<else>><span class='blue'><<lanSwitch 'Place bets you can cover before the dice are rolled.' '请先放置赌注，并确保筹码足以支付。'>></span><</if>>
-  <<if $_diceGame.stake gt 0>>
+  <<if $_dice_game.stake gt 0>>
     <<lanLink ['Clear the layout', '撤回全部赌注']>>
       <<set $LifeSimulation.casino.sic_bo.bets to {}>>
       <<replace '#deadwood-sic-bo-layout'>><<deadwood-sic-bo-layout>><</replace>>
@@ -58,9 +58,9 @@
 
 :: Deadwood Reblooms Casino Sic Bo
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
-<<set _diceGame to maplebirch.get('LifeSimulation').casino.sicBo>>
-<<set _diceAmount to maplebirch.get('LifeSimulation').casino.options.blackjack.bets[0]>><<set _diceAmounts to {}>>
-<<for _diceValue range maplebirch.get('LifeSimulation').casino.options.blackjack.bets>><<set _diceAmounts['£' + _diceValue / 100] to _diceValue>><</for>>
+<<set _dice_game to maplebirch.get('LifeSimulation').casino.sicBo>>
+<<set _dice_amount to maplebirch.get('LifeSimulation').casino.options.blackjack.bets[0]>><<set _dice_amounts to {}>>
+<<for _dice_value range maplebirch.get('LifeSimulation').casino.options.blackjack.bets>><<set _dice_amounts['£' + _dice_value / 100] to _dice_value>><</for>>
 <<language>>
   <<option 'EN'>>
     Three dice rattle beneath a covered bowl. The dealer holds a hand above the layout until the last guest pulls back their chips. "No more bets." Conversations break off as the cover rises. Nobody here has to wait for a turn to place a bet.
@@ -70,13 +70,13 @@
 <div id='deadwood-sic-bo'>
   <<deadwood-sic-bo-stage>>
   <div class='sic-bo-result' role='status'>
-  <<if _diceGame.state.dice.length>>
-  <<lanSwitch 'Last roll: ' '上局点数：'>><<= _diceGame.state.dice.join(' + ')>> = <<= _diceGame.state.dice.reduce((sum, value) => sum + value, 0)>><br>
-  <<lanSwitch 'Staked: ' '投入：'>><<printmoney _diceGame.state.stake>> · <<lanSwitch 'Returned, including stakes: ' '返还（含本金）：'>><<printmoney _diceGame.state.payout>><br>
-  <<if _diceGame.state.payout gt _diceGame.state.stake>>
-    <span class='green'><<lanSwitch 'Net win: ' '净赢：'>><<printmoney `_diceGame.state.payout - _diceGame.state.stake`>></span>
-  <<elseif _diceGame.state.payout lt _diceGame.state.stake>>
-    <span class='red'><<lanSwitch 'Net loss: ' '净亏：'>><<printmoney `_diceGame.state.stake - _diceGame.state.payout`>></span>
+  <<if _dice_game.state.dice.length>>
+  <<lanSwitch 'Last roll: ' '上局点数：'>><<= _dice_game.state.dice.join(' + ')>> = <<= _dice_game.state.dice.reduce((sum, value) => sum + value, 0)>><br>
+  <<lanSwitch 'Staked: ' '投入：'>><<printmoney _dice_game.state.stake>> · <<lanSwitch 'Returned, including stakes: ' '返还（含本金）：'>><<printmoney _dice_game.state.payout>><br>
+  <<if _dice_game.state.payout gt _dice_game.state.stake>>
+    <span class='green'><<lanSwitch 'Net win: ' '净赢：'>><<printmoney `_dice_game.state.payout - _dice_game.state.stake`>></span>
+  <<elseif _dice_game.state.payout lt _dice_game.state.stake>>
+    <span class='red'><<lanSwitch 'Net loss: ' '净亏：'>><<printmoney `_dice_game.state.stake - _dice_game.state.payout`>></span>
   <<else>><span class='blue'><<lanSwitch 'Your stakes came back.' '取回了投入的筹码。'>></span><</if>><br><br>
 <</if>>
   </div>

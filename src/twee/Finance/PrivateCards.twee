@@ -8,12 +8,12 @@
       <<refuseicon>><<lanLink ['Say you came as a guest (0:05)', '表明做客身份 (0:05)'] 'Deadwood Reblooms Company Cards Drinks'>>
         <<if !$Finance.company.avery.cards_refused_drinks>>
           <<set $Finance.company.avery.cards_refused_drinks to true>>
-          <<set _privateGuestDrinks to {avery: 'whisky', bailey: 'vodka', leighton: 'gin', quinn: 'brandy'}>>
-          <<for _privateGuest, _privateGuestDrink range _privateGuestDrinks>>
-            <<set $avery_cards.drink[_privateGuest] to _privateGuestDrink>>
-            <<set $avery_cards.drink[_privateGuest + '_spit'] to 'f'>>
-            <<run $avery_cards_drinks_known.pushUnique(_privateGuest)>>
-            <<card_skill _privateGuest -10>>
+          <<set _private_guest_drinks to {avery: 'whisky', bailey: 'vodka', leighton: 'gin', quinn: 'brandy'}>>
+          <<for _private_guest, _private_guest_drink range _private_guest_drinks>>
+            <<set $avery_cards.drink[_private_guest] to _private_guest_drink>>
+            <<set $avery_cards.drink[_private_guest + '_spit'] to 'f'>>
+            <<run $avery_cards_drinks_known.pushUnique(_private_guest)>>
+            <<card_skill _private_guest -10>>
           <</for>>
           <<pass 5>>
         <</if>>
@@ -39,9 +39,9 @@
   <<effects>>
   <<earnFeat 'Backroom Deals'>>
   <!-- 贝利已弃牌：沿用原版 skill 的排序与同分顺序，排除无资格争夺最后底池的贝利。 -->
-  <<set _lastCardNames to ['avery', 'leighton', 'quinn']>>
-  <<run _lastCardNames.sort((a, b) => $avery_cards.skill[b] - $avery_cards.skill[a])>>
-  <<set $cards_win to _lastCardNames[0] + '_cards_win'>>
+  <<set _last_card_names to ['avery', 'leighton', 'quinn']>>
+  <<run _last_card_names.sort((a, b) => $avery_cards.skill[b] - $avery_cards.skill[a])>>
+  <<set $cards_win to _last_card_names[0] + '_cards_win'>>
   <<language>>
     <<option 'EN'>>
       The cards are revealed. <<switch $cards_win>>
@@ -89,8 +89,8 @@
 
 <!-- 在原版调酒、第一局和随机谈话之后插入一次普通牌局。原版 drink / skill 与最后一局均不重置。 -->
 <<widget 'deadwood-private-cards-link'>>
-  <<set _privateCards to maplebirch.get('Finance').company.avery.cards>>
-  <<if _privateCards.present and !_privateCards.session.active and !(_privateCards.session.closed and _privateCards.session.day is Math.floor(Time.days))>>
+  <<set _private_cards to maplebirch.get('Finance').company.avery.cards>>
+  <<if _private_cards.present and !_private_cards.session.active and !(_private_cards.session.closed and _private_cards.session.day is Math.floor(Time.days))>>
     <<if maplebirch.get('Finance').company.avery.peer>>
       <<language>>
         <<option 'EN'>>
@@ -99,7 +99,7 @@
           桌上的数额对你来说，已经不再陌生。艾弗里注意到你的目光。“想拿自己的钱试试？”贝利把手留在牌堆上。“一局。拿你自己的钱。”
       <</language>><br><br>
     <</if>>
-    <<if _privateCards.funds gte _privateCards.buyIns[0] and !pcAreArmsBound('any') and $exposed lte 0 and $stress lt $stressmax>>
+    <<if _private_cards.funds gte _private_cards.buyIns[0] and !pcAreArmsBound('any') and $exposed lte 0 and $stress lt $stressmax>>
       <<icon 'casino/poker-chips.png'>><<lanLink ['Ask to join one hand', '要求加入一局'] 'Deadwood Reblooms Company Cards'>>
         <<if maplebirch.get('Finance').company.avery.cards.enter()>><<set $Finance.company.avery.cards.mode to 'play'>><</if>>
       <</lanLink>><br>
@@ -116,14 +116,14 @@
 <</widget>>
 
 <<widget 'deadwood-private-cards-action'>>
-  <<set $_cards to maplebirch.get('Finance').company.avery.cards>><<set $_cardAccepted to false>>
+  <<set $_cards to maplebirch.get('Finance').company.avery.cards>><<set $_card_accepted to false>>
   <<switch _args[0]>>
-    <<case 'join'>><<set $_cardAccepted to $_cards.join(Number(_args[1]))>>
-    <<case 'deal'>><<set $_cardAccepted to $_cards.deal()>>
-    <<case 'next'>><<set $_cardAccepted to $_cards.next()>>
-    <<default>><<set $_cardAccepted to $_cards.act(_args[0], Number(_args[1]))>>
+    <<case 'join'>><<set $_card_accepted to $_cards.join(Number(_args[1]))>>
+    <<case 'deal'>><<set $_card_accepted to $_cards.deal()>>
+    <<case 'next'>><<set $_card_accepted to $_cards.next()>>
+    <<default>><<set $_card_accepted to $_cards.act(_args[0], Number(_args[1]))>>
   <</switch>>
-  <<if $_cardAccepted and _args[0] isnot 'join'>><<pass `_args[0] is 'deal' ? 2 : 1`>><</if>>
+  <<if $_card_accepted and _args[0] isnot 'join'>><<pass `_args[0] is 'deal' ? 2 : 1`>><</if>>
 <</widget>>
 
 <<widget 'deadwood-private-cards-leave'>>
@@ -133,13 +133,13 @@
 <</widget>>
 
 <<widget 'deadwood-private-cards-reaction'>>
-  <<set $_privateHand to maplebirch.get('Finance').company.avery.cards.state>>
-  <<if $_privateHand.phase isnot 'done'>><<exit>><</if>>
-  <<set $_privateWinner to $_privateHand.pots[0]?.winners[0]>>
-  <<set $_privateName to $_privateHand.seats[$_privateWinner]?.name>>
-  <<capture $_privateHand $_privateName>><<language>>
+  <<set $_private_hand to maplebirch.get('Finance').company.avery.cards.state>>
+  <<if $_private_hand.phase isnot 'done'>><<exit>><</if>>
+  <<set $_private_winner to $_private_hand.pots[0]?.winners[0]>>
+  <<set $_private_name to $_private_hand.seats[$_private_winner]?.name>>
+  <<capture $_private_hand $_private_name>><<language>>
     <<option 'EN'>>
-      <<switch $_privateName>>
+      <<switch $_private_name>>
         <<case 'player'>>
           Bailey counts the pot twice before pushing it over. "Don't let one hand go to your head." Quinn studies your face rather than your cards. "Perhaps we should have found you a chair sooner."
         <<case 'Avery'>>
@@ -151,9 +151,9 @@
         <<case 'Quinn'>>
           "A pleasure doing business." Quinn gathers the chips as Bailey reaches for the deck. "Shall we?"
       <</switch>>
-      <<if $_privateHand.pots[0]?.winners.length gt 1>>They divide the tied pot to the last penny before the conversation resumes.<</if>>
+      <<if $_private_hand.pots[0]?.winners.length gt 1>>They divide the tied pot to the last penny before the conversation resumes.<</if>>
     <<option 'CN'>>
-      <<switch $_privateName>>
+      <<switch $_private_name>>
         <<case 'player'>>
           贝利数了两遍底池，才把筹码推过来。“别赢一局就不知道自己姓什么了。”奎因看着你的脸，没有看牌。“也许早该给你找把椅子。”
         <<case 'Avery'>>
@@ -165,26 +165,26 @@
         <<case 'Quinn'>>
           “合作愉快。”奎因收着筹码，贝利伸手去拿牌堆。“继续？”
       <</switch>>
-      <<if $_privateHand.pots[0]?.winners.length gt 1>>几人把平分的底池分到最后一便士，才又聊了起来。<</if>>
+      <<if $_private_hand.pots[0]?.winners.length gt 1>>几人把平分的底池分到最后一便士，才又聊了起来。<</if>>
   <</language>><</capture>><br><br>
 <</widget>>
 
 :: Deadwood Reblooms Company Cards
-<<effects>><<set _privateCards to maplebirch.get('Finance').company.avery.cards>>
-<<if !_privateCards.session.active or !_privateCards.present>>
+<<effects>><<set _private_cards to maplebirch.get('Finance').company.avery.cards>>
+<<if !_private_cards.session.active or !_private_cards.present>>
   <<lanSwitch 'The table is no longer available.' '这张牌桌已经无法继续。'>><br>
   <<deadwood-private-cards-leave>><<exit>>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    <<if _privateCards.watching>>
+    <<if _private_cards.watching>>
       You sit clear of the four players. Bailey deals, while Quinn talks over the faint clink of Leighton's chips. Avery glances towards you between hands.
     <<else>>
       Bailey brings over a fifth chair. You settle between Quinn and Avery, with Leighton and Bailey across the table. "Your own stake," Bailey repeats, watching you count it out.
     <</if>><br><br>
     For this hand they agree on hold'em: two cards each, five community cards, with blinds and side pots for short all-ins. Nobody can buy more during the hand. The glasses from earlier stay beside the cards.
   <<option 'CN'>>
-    <<if _privateCards.watching>>
+    <<if _private_cards.watching>>
       你在牌桌外围坐下，没有挤进去。贝利发着牌，奎因的说话声盖过礼顿拨动筹码的轻响。艾弗里在两局之间朝你看过来。
     <<else>>
       贝利搬来第五把椅子。你在奎因与艾弗里之间坐下，礼顿和贝利就在对面。“拿自己的本钱。”贝利又说了一遍，盯着你数出的钱。
@@ -193,7 +193,7 @@
   <</language>><br><br>
 <<deadwood-private-cards-reaction>>
 <<deadwood-private-cards-table>>
-<<if !_privateCards.canDeal and !_privateCards.active and _privateCards.state.joined>>
+<<if !_private_cards.canDeal and !_private_cards.active and _private_cards.state.joined>>
   <span class='blue'><<lanSwitch 'Your hand is over. Collect your remaining money and return to the gathering.' '你参与的这一局已经结束，可以收回余款，回到聚会。'>></span><br>
 <</if>>
 <<deadwood-private-cards-leave>>

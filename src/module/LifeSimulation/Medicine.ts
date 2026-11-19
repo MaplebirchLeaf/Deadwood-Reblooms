@@ -22,7 +22,7 @@ interface Use {
   dependence: number;
   until: number;
   rebound: number;
-  settledDay: number;
+  settled_day: number;
 }
 
 export interface MedicineState {
@@ -34,7 +34,7 @@ export interface MedicineState {
 // 药品目录保存展示与效果参数，服药结算复用已有剂量、耐受与有效期。
 export const MEDICINES: readonly MedicineDefinition[] = Object.entries(catalogue).map(([id, item]) => ({ id: id as MedicineId, ...item }));
 
-const EMPTY_USE: Use = { owned: 0, last: -1, day: -1, count: 0, streak: 0, dependence: 0, until: 0, rebound: 0, settledDay: -1 };
+const EMPTY_USE: Use = { owned: 0, last: -1, day: -1, count: 0, streak: 0, dependence: 0, until: 0, rebound: 0, settled_day: -1 };
 const HOURS = 60 * 60;
 
 export default class Medicine {
@@ -47,7 +47,7 @@ export default class Medicine {
   }
 
   private use(id: MedicineId): Use {
-    return (this.state.uses[id] ??= { ...EMPTY_USE, settledDay: Time.days });
+    return (this.state.uses[id] ??= { ...EMPTY_USE, settled_day: Time.days });
   }
 
   /** 最近服用或仍有明显依赖的药片，供哈珀问诊读取。 */
@@ -193,9 +193,9 @@ export default class Medicine {
       const use = this.state.uses[item.id];
       if (!use) continue;
       // 时间事件一次可以跨过多天。停药第二天起回补依赖衰减，不倒放过去的 PC 状态。
-      const previousDay = Math.max(use.settledDay ?? Time.days, use.day + 1);
+      const previousDay = Math.max(use.settled_day ?? Time.days, use.day + 1);
       const days = Math.max(0, Time.days - previousDay);
-      use.settledDay = Math.max(use.settledDay ?? Time.days, Time.days);
+      use.settled_day = Math.max(use.settled_day ?? Time.days, Time.days);
       if (days === 0) continue;
       use.streak = 0;
       if (use.dependence - (days - 1) * 2 >= 12 && !V.statFreeze) {
@@ -229,7 +229,7 @@ export default class Medicine {
       for (const item of MEDICINES) {
         const use = V.LifeSimulation?.medicine?.uses[item.id];
         if (!use) continue;
-        use.settledDay ??= Time.days;
+        use.settled_day ??= Time.days;
         const duration = item.hours * HOURS;
         const savedDuration = use.until - use.last;
         if (use.last >= 0 && use.until >= duration * 1000 && savedDuration > duration && savedDuration <= duration * 1000) {

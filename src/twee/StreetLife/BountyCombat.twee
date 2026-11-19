@@ -1,49 +1,49 @@
 :: Deadwood Street Fight
-<<set _bountyCombat to maplebirch.get('StreetLife')?.bounties, _bountyFight to _bountyCombat?.fight>>
-<<if !_bountyFight or !$per_npc[_bountyFight.key]>>
+<<set _bounty_combat to maplebirch.get('StreetLife')?.bounties, _bounty_fight to _bounty_combat?.fight>>
+<<if !_bounty_fight or !$per_npc[_bounty_fight.key]>>
   <<lanSwitch 'There is no current confrontation to continue.' '当前没有待继续的冲突。'>><br><br>
   <<getouticon>><<lanLink ['Return to the case board', '返回案件告示板'] 'Deadwood Street Bounties'>><</lanLink>><br>
   <<exit>>
 <</if>>
 
-<<if _bountyCombat.fightingHeist>>
+<<if _bounty_combat.fightingHeist>>
   <<set $location to 'financial_centre', $outside to 0>>
-<<elseif _bountyCombat.fightingCargo>>
+<<elseif _bounty_combat.fightingCargo>>
   <<set $location to 'alley', $outside to 1>>
-<<elseif _bountyCombat.fightingHunter>>
+<<elseif _bounty_combat.fightingHunter>>
   <<set $location to 'town', $outside to 1>>
 <<else>>
-  <<set _bountyFightPlace to _bountyCombat.terms.sites[_bountyCombat.state.site]>>
-  <<set $location to _bountyFightPlace.location, $outside to _bountyFightPlace.outside>>
-  <<if _bountyFightPlace.point and ['run', 'drive'].includes(_bountyFight.outcome)>><<set $location to 'town', $outside to 1>><</if>>
+  <<set _bounty_fight_place to _bounty_combat.terms.sites[_bounty_combat.state.site]>>
+  <<set $location to _bounty_fight_place.location, $outside to _bounty_fight_place.outside>>
+  <<if _bounty_fight_place.point and ['run', 'drive'].includes(_bounty_fight.outcome)>><<set $location to 'town', $outside to 1>><</if>>
 <</if>>
 
 <!-- 身份来自本案保存的成人 NPC，只在首次进入初始化，重绘与读档不重置生命。 -->
-<<if !_bountyFight.combatStarted and _bountyCombat.available and !$nextPassage>>
-  <<set _bountyFightStats to _bountyCombat.combatStats>>
-  <<endevent>><<loadNPC 0 _bountyFight.key>>
-  <<set $NPCList[0].health to _bountyFightStats.health, $NPCList[0].healthmax to _bountyFightStats.health>>
+<<if !_bounty_fight.combatStarted and _bounty_combat.available and !$nextPassage>>
+  <<set _bounty_fight_stats to _bounty_combat.combatStats>>
+  <<endevent>><<loadNPC 0 _bounty_fight.key>>
+  <<set $NPCList[0].health to _bounty_fight_stats.health, $NPCList[0].healthmax to _bounty_fight_stats.health>>
   <<neutral 1>><<set $consensual to 0>><<maninit>>
-  <<set $enemytrust to _bountyFightStats.trust, $enemyanger to _bountyFightStats.anger, $enemystrength to _bountyFightStats.strength>>
-  <<npcidlegenitals>><<set _bountyFight.combatStarted to true>><<person1>>
-  <<if _bountyCombat.fightingHeist>><<deadwood-street-heist-bank-incident>><</if>>
+  <<set $enemytrust to _bounty_fight_stats.trust, $enemyanger to _bounty_fight_stats.anger, $enemystrength to _bounty_fight_stats.strength>>
+  <<npcidlegenitals>><<set _bounty_fight.combatStarted to true>><<person1>>
+  <<if _bounty_combat.fightingHeist>><<deadwood-street-heist-bank-incident>><</if>>
   <<language>>
     <<option 'EN'>>
-      <<if _bountyCombat.fightingHeist>>
+      <<if _bounty_combat.fightingHeist>>
         The guard blocks the way. A chair scrapes behind you as you pull your hand free and brace yourself.
-      <<elseif _bountyCombat.fightingCargo>>
+      <<elseif _bounty_combat.fightingCargo>>
         The guard steps between you and the crate. You brace yourself as a hand reaches for your jacket.
-      <<elseif _bountyCombat.fightingHunter>>
+      <<elseif _bounty_combat.fightingHunter>>
         <<print $NPCList[0].name>> reaches for your wrist. You knock the hand aside and brace yourself on the pavement.
       <<else>>
         <<print $NPCList[0].name>> raises an arm as you reach closer. You plant your feet and move to stop them getting past.
       <</if>>
     <<option 'CN'>>
-      <<if _bountyCombat.fightingHeist>>
+      <<if _bounty_combat.fightingHeist>>
         保安挡住去路。你抽回手，站稳脚步，身后传来椅子拖过地面的声音。
-      <<elseif _bountyCombat.fightingCargo>>
+      <<elseif _bounty_combat.fightingCargo>>
         看门人挡在你和工具箱之间。一只手伸向你的外套，你站稳脚步。
-      <<elseif _bountyCombat.fightingHunter>>
+      <<elseif _bounty_combat.fightingHunter>>
         <<print $NPCList[0].name>>伸手抓向你的手腕。你拨开那只手，在人行道上站稳脚步。
       <<else>>
         你靠近时，<<print $NPCList[0].name>>抬起一条手臂。你站稳脚步，试着拦住对方的去路。
@@ -51,7 +51,7 @@
   <</language>><br><br>
 <</if>>
 
-<<if _bountyCombat.inCombat>>
+<<if _bounty_combat.inCombat>>
   <<effects>>
   <<if $passage isnot 'Deadwood Street Fight'>><<exit>><</if>>
   <<effectsman>><<alarmstate>><<man>><<stateman>>
@@ -60,7 +60,7 @@
   <<if $passage isnot 'Deadwood Street Fight'>><<exit>><</if>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Fight'>><</lanLink>></span><<nexttext>>
-  <<elseif _combatend or _bountyCombat.combatComplete>>
+  <<elseif _combatend or _bounty_combat.combatComplete>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Fight Finish'>><</lanLink>></span><<nexttext>>
   <<else>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Fight'>><</lanLink>></span><<nexttext>>
@@ -73,13 +73,13 @@
 <</if>>
 
 :: Deadwood Street Fight Finish
-<<set _bountyCombat to maplebirch.get('StreetLife')?.bounties, _bountyFight to _bountyCombat?.fight>>
+<<set _bounty_combat to maplebirch.get('StreetLife')?.bounties, _bounty_fight to _bounty_combat?.fight>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Fight'>><</lanLink>></span><<nexttext>>
   <<exit>>
 <</if>>
-<<if !_bountyFight or !_bountyCombat.inCombat or !_bountyCombat.combatComplete>>
-  <<if _bountyCombat?.inCombat>>
+<<if !_bounty_fight or !_bounty_combat.inCombat or !_bounty_combat.combatComplete>>
+  <<if _bounty_combat?.inCombat>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Fight'>><</lanLink>></span><<nexttext>>
   <<else>>
     <<lanSwitch 'There is no unfinished confrontation here.' '这里没有待结束的冲突。'>><br><br>
@@ -88,17 +88,17 @@
   <<exit>>
 <</if>>
 
-<<set _bountyWasHunter to _bountyCombat.fightingHunter>>
-<<set _bountyWasCargo to _bountyCombat.fightingCargo>>
-<<set _bountyWasHeist to _bountyCombat.fightingHeist>>
+<<set _bounty_was_hunter to _bounty_combat.fightingHunter>>
+<<set _bounty_was_cargo to _bounty_combat.fightingCargo>>
+<<set _bounty_was_heist to _bounty_combat.fightingHeist>>
 <!-- finish 先保存演员与结果，再调用原版 endcombat，此页不重复清理或发放奖励。 -->
-<<if _bountyCombat.act('finish')>>
+<<if _bounty_combat.act('finish')>>
   <<if $passage isnot 'Deadwood Street Fight Finish'>><<exit>><</if>>
-  <<if _bountyWasHeist>>
+  <<if _bounty_was_heist>>
     <<deadwood-street-heist-finish>>
     <<exit>>
   <</if>>
-  <<if _bountyWasCargo>>
+  <<if _bounty_was_cargo>>
     <<language>>
       <<option 'EN'>>
         <<if $StreetLife.bailey.resolution is 'fight'>>
@@ -119,33 +119,33 @@
   <</if>>
   <<language>>
     <<option 'EN'>>
-      <<if _bountyWasHunter>>
-        <<if _bountyFight.stage is 'escaped'>>
+      <<if _bounty_was_hunter>>
+        <<if _bounty_fight.stage is 'escaped'>>
           You break clear of the hunter and put a few steps between you. The road is open ahead.
         <<else>>
           The hunter catches your arm before you can get clear. You hear a call to the station as their grip tightens.
         <</if>>
-      <<elseif _bountyFight.stage is 'escort'>>
+      <<elseif _bounty_fight.stage is 'escort'>>
         The target stops struggling. You catch your breath, keeping watch as you prepare to take them to the station.
       <<else>>
         You pull back to catch your breath. The target is no longer within reach; there is no one to hand over.
       <</if>>
     <<option 'CN'>>
-      <<if _bountyWasHunter>>
-        <<if _bountyFight.stage is 'escaped'>>
+      <<if _bounty_was_hunter>>
+        <<if _bounty_fight.stage is 'escaped'>>
           你摆脱猎人，拉开了几步距离。前方的道路已经畅通。
         <<else>>
           你还没能脱身，猎人就抓住了你的手臂。握住你的力道收紧，耳边传来拨往警局的电话声。
         <</if>>
-      <<elseif _bountyFight.stage is 'escort'>>
+      <<elseif _bounty_fight.stage is 'escort'>>
         目标停止挣扎。你缓了口气，仍留意着对方的动作，准备将人带往警局。
       <<else>>
         你退开喘了口气。目标已经脱离了你的控制，这次没有人能带回警局。
       <</if>>
   <</language>><br><br>
-  <<if _bountyWasHunter and _bountyFight.stage is 'caught'>>
+  <<if _bounty_was_hunter and _bounty_fight.stage is 'caught'>>
     <<skinicon 'manacles'>><<lanLink ['Be taken to the station', '被带往警局'] 'Deadwood Street Hunter Handover'>><</lanLink>><br>
-  <<elseif _bountyWasHunter>>
+  <<elseif _bounty_was_hunter>>
     <<getouticon>><<lanLink ['Continue', '继续'] 'Deadwood Street Hunter'>><</lanLink>><br>
   <<else>>
     <<getouticon>><<lanLink ['Continue', '继续'] 'Deadwood Street Bounty'>><</lanLink>><br>

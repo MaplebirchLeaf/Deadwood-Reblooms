@@ -28,7 +28,7 @@ export default function (maplebirch: typeof window.maplebirch) {
           // 重复使用原版整张形态卡，保留每种部件的样式、颜色与隐藏选项。
           srcmatch: /<<if _divine>>(?=\s*<div @class="_animal)/,
           applybefore:
-            '<<set _trinityDivine to _divine>>' +
+            '<<set _trinity_divine to _divine>>' +
             '<<for _divine range (maplebirch.get("VanillaPlus")?.divineTransformations.trinity ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
           expected: 1
         },
@@ -49,7 +49,7 @@ export default function (maplebirch: typeof window.maplebirch) {
         },
         {
           src: '<<if _animal>>',
-          applybefore: '<</for>><<set _divine to _trinityDivine>>',
+          applybefore: '<</for>><<set _divine to _trinity_divine>>',
           expected: 1
         }
       ],
@@ -76,17 +76,17 @@ export default function (maplebirch: typeof window.maplebirch) {
             '<<if maplebirch.get("VanillaPlus").divineTransformations.canContact and $rng gte 81 and $rng lte 90>>' +
             '<<deadwood-trinity-contact>>' +
             '<<elseif $rng is 100 or $rng gte 91 and $worn.neck.name is "holy pendant">>' +
-            '<<set $VanillaPlus.divineTransformations.prayer.holy to true>>',
+            '<<set $VanillaPlus.divine_transformations.prayer.holy to true>>',
           expected: 1
         },
         {
           src: '<<elseif $rng is 99 or $rng gte 91 and $worn.neck.name is "stone pendant">>',
-          applyafter: '<<set $VanillaPlus.divineTransformations.prayer.stone to true>>',
+          applyafter: '<<set $VanillaPlus.divine_transformations.prayer.stone to true>>',
           expected: 1
         },
         {
           src: '<<elseif $rng is 98 or $rng gte 91 and $worn.neck.name is "dark pendant">>',
-          applyafter: '<<set $VanillaPlus.divineTransformations.prayer.dark to true>>',
+          applyafter: '<<set $VanillaPlus.divine_transformations.prayer.dark to true>>',
           expected: 1
         }
       ]

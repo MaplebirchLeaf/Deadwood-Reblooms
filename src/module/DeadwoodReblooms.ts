@@ -57,6 +57,7 @@ import Hint_Credits_EN from '@/assets/hint/EN/Credits.md';
 import { defaults } from './constants';
 import Module from './Module';
 import Guide from './Guide';
+import { migrate_story_history, migrate_story_variables } from '../migrations/story-variables';
 
 // prettier-ignore
 const guideSections = {
@@ -141,7 +142,7 @@ class BaileyRent {
 
   private get snapshot(): BaileyRentSnapshot {
     const refusedTotal = Number(V.baileyRefusedToPayTotalStat);
-    const rentStage = Number(V.rentstage);
+    const rentStage = Number(V.rentStage);
     const hold = V.bailey_confiscation;
     const confiscation =
       hold && Array.isArray(hold.items) && Number.isFinite(Number(hold.day))
@@ -160,9 +161,9 @@ class BaileyRent {
   private reconcile(previous: BaileyRentSnapshot): void {
     // 用前后状态差分追踪原版贝利结算，避免覆盖原版多处分支的租金逻辑。
     const current = this.snapshot;
-    if (current.rentStage > previous.rentStage) V.DeadwoodReblooms.baileyRentDebt = 0;
-    else if (current.refusedTotal > previous.refusedTotal) this.accrue();
-    if (previous.confiscation && !current.confiscation && V.bailey_confiscation_lost === 1 && Time.days >= previous.confiscation.day + 8) this.offset(previous.confiscation.value);
+    if (current.rentStage > previous.rentStage) V.DeadwoodReblooms.bailey_rent_debt = 0;
+    else if (current.refusedTotal > previous.refusedTotal && V.options?.maplebirch?.baileyRent === true) this.update_debt();
+    if (previous.confiscation && !current.confiscation && V.bailey_confiscation_lost === 1 && Time.days >= previous.confiscation.day + 8) this.update_debt(previous.confiscation.value);
   }
 
   private readonly sync = (): void => {
@@ -170,22 +171,18 @@ class BaileyRent {
     this.previous = this.snapshot;
   };
 
-  private accrue(): void {
-    if (V.options?.maplebirch?.baileyRent !== true || !Number.isFinite(V.rentmoney)) return;
-    const debt = Number.isFinite(V.DeadwoodReblooms.baileyRentDebt) ? Math.max(0, Math.floor(V.DeadwoodReblooms.baileyRentDebt)) : 0;
-    const rent = Math.max(0, Math.floor(V.rentmoney));
-    const babyRent = Number.isFinite(V.babyRent) ? Math.max(0, Math.floor(V.babyRent)) : 0;
-    const baseRent = Math.max(0, rent - debt);
-    V.DeadwoodReblooms.baileyRentDebt = debt + baseRent + babyRent;
-    V.rentmoney = baseRent + V.DeadwoodReblooms.baileyRentDebt;
-  }
-
-  private offset(value: number): void {
-    if (!Number.isFinite(value) || !Number.isFinite(V.rentmoney)) return;
-    const debt = Number.isFinite(V.DeadwoodReblooms.baileyRentDebt) ? Math.max(0, Math.floor(V.DeadwoodReblooms.baileyRentDebt)) : 0;
-    const baseRent = Math.max(0, Math.floor(V.rentmoney) - debt);
-    V.DeadwoodReblooms.baileyRentDebt = Math.max(0, debt - Math.max(0, Math.floor(value)));
-    V.rentmoney = baseRent + V.DeadwoodReblooms.baileyRentDebt;
+  private update_debt(confiscated_value?: number): void {
+    if (!Number.isFinite(V.rentMoney) || (confiscated_value !== undefined && !Number.isFinite(confiscated_value))) return;
+    const state = V.DeadwoodReblooms;
+    const debt = Number.isFinite(state.bailey_rent_debt) ? Math.max(0, Math.floor(state.bailey_rent_debt)) : 0;
+    const base_rent = Math.max(0, Math.floor(V.rentMoney) - debt);
+    if (confiscated_value === undefined) {
+      const child_rent = Number.isFinite(V.babyRent) ? Math.max(0, Math.floor(V.babyRent)) : 0;
+      state.bailey_rent_debt = debt + base_rent + child_rent;
+    } else {
+      state.bailey_rent_debt = Math.max(0, debt - Math.max(0, Math.floor(confiscated_value)));
+    }
+    V.rentMoney = base_rent + state.bailey_rent_debt;
   }
 
   public preInit(): void {
@@ -261,6 +258,15 @@ class DeadwoodReblooms extends Module {
     this.hint = this.guide.bind(textbox, content);
   }
 
+  public Init(): void {
+    migrate_story_history(this.core.SugarCube.State.history);
+  }
+
+  protected override variable(): void {
+    migrate_story_variables(V);
+    super.variable();
+  }
+
   public async preInit(): Promise<void> {
     const enabled = new Set(Object.keys(this.core.services.modules.dependencyGraph).filter(name => this.core.get(name)));
     const store = this.core.services.indexedDB;
@@ -276,6 +282,7 @@ class DeadwoodReblooms extends Module {
     } catch (error) {
       this.log('Failed to initialise Deadwood module settings', 'ERROR', error);
     }
+    this.core.on(':onLoad', save => migrate_story_history(save.saveObj.state.history));
     this.baileyRent.preInit();
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {
       exact: true,

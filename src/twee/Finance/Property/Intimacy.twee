@@ -97,18 +97,18 @@
 <<set _partner to _estate.currentCompanion>>
 <<set _place to _estate.intimacyPlace>>
 <!-- 三种亲密地点共用同一段遭遇战：泳池、浴室与卧室只在进入、开场白和收尾处分开。 -->
-<<set _placeRoom to _place is 'bath' ? 'bathroom' : _place>>
-<<set _placeInfo to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
-<<set _placeBack to _placeInfo.passage>>
-<<set _placeReturn to _placeInfo.returnLabel>>
+<<set _place_room to _place is 'bath' ? 'bathroom' : _place>>
+<<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
+<<set _place_back to _place_info.passage>>
+<<set _place_return to _place_info.returnLabel>>
 <<if !_property || !_partner || !_estate.owns(_property.id) || _estate.managementFor(_property.id).rented
   || !_estate.placeOpen(_place)
   || ($sexstart is 1 && !_estate.canIntimate(_partner.id, _property.id, _place))>>
   <<set $sexstart to 0>>
-  <<run _estate.enter(_placeRoom)>>
-  <<getouticon>><<lanLink _placeReturn _placeBack>><</lanLink>>
+  <<run _estate.enter(_place_room)>>
+  <<getouticon>><<lanLink _place_return _place_back>><</lanLink>>
 <<else>>
-  <<run _estate.enter(_placeRoom)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>>
+  <<run _estate.enter(_place_room)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>>
   <!-- 悉尼的临时状态每回合重建，沿用原版 Sydney Shopping Sex 的战斗标记。 -->
   <<if _partner.id is 'Sydney'>>
     <<run statusCheck('Sydney')>><<set $corruptionEvent to 1>>
@@ -280,9 +280,9 @@
 <<set _estate to maplebirch.get("Finance").realEstate>>
 <<set _partner to _estate.currentCompanion>>
 <<set _place to _estate.intimacyPlace>>
-<<set _placeInfo to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
-<<set _placeBack to _placeInfo.passage>>
-<<set _placeExit to _placeInfo.exitLabel>>
+<<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
+<<set _place_back to _place_info.passage>>
+<<set _place_exit to _place_info.exitLabel>>
 <<run _estate.enter(_place is 'bath' ? 'bathroom' : _place)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>><<effects>>
 <<if _partner and $combat is 1>>
   <<person1>>
@@ -459,4 +459,4 @@
 <<if setup.clothingLayer.all.some(slot => $store[slot]?.some(item => item.location === 'Deadwood Property Bed'))>>
   <<deadwood-reblooms-property-clothes-on>>
 <</if>>
-<<getouticon>><<lanLink _placeExit _placeBack>><</lanLink>>
+<<getouticon>><<lanLink _place_exit _place_back>><</lanLink>>

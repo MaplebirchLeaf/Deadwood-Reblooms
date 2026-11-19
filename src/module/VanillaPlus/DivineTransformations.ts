@@ -19,8 +19,8 @@ class DivineTransformations {
   private static readonly ATTRIBUTE_MULTIPLIER = 1.1;
   private static readonly ATTRIBUTE_BONUS = 0.1;
 
-  private get state(): VanillaPlusState['divineTransformations'] | undefined {
-    return V.VanillaPlus?.divineTransformations;
+  private get state(): VanillaPlusState['divine_transformations'] | undefined {
+    return V.VanillaPlus?.divine_transformations;
   }
 
   public get angel(): boolean {
@@ -32,7 +32,7 @@ class DivineTransformations {
   }
 
   public get arousalLimit(): number {
-    return this.fallenAngel && V.VanillaPlus.attitudes.ironWill && V.combat !== 1 && !V.masturbating && !V.sexRitual ? V.arousalmax - 1 : V.arousalmax;
+    return this.fallenAngel && V.VanillaPlus.attitudes.iron_will && V.combat !== 1 && !V.masturbating && !V.sexRitual ? V.arousalmax - 1 : V.arousalmax;
   }
 
   public get demon(): boolean {
@@ -91,12 +91,12 @@ class DivineTransformations {
   public update(): void {
     const state = this.state;
     if (!state) return;
-    const previous = Number(state.beautyBonus) || 0;
+    const previous = Number(state.beauty_bonus) || 0;
     const base = Math.max(0, Number(V.beauty) - previous);
     const next = this.demon ? Math.floor(base * DivineTransformations.ATTRIBUTE_BONUS) : 0;
     if (previous !== next) {
       V.beauty = base + next;
-      state.beautyBonus = next;
+      state.beauty_bonus = next;
     }
 
     if (this.demon && V.combat === 1) {
@@ -105,11 +105,11 @@ class DivineTransformations {
     }
     const limit = this.arousalLimit;
     if (limit < V.arousalmax) V.arousal = Math.min(V.arousal, limit);
-    if (V.combat !== 1) state.expungeUsed = false;
+    if (V.combat !== 1) state.expunge_used = false;
   }
 
   public canExpunge(encounter: DivineEncounter): boolean {
-    if (!this.fallenAngel || V.combat !== 1 || this.state?.expungeUsed || V.mouthuse || V.possessed || V.nextPassage || V.nextPassageCheck) return false;
+    if (!this.fallenAngel || V.combat !== 1 || this.state?.expunge_used || V.mouthuse || V.possessed || V.nextPassage || V.nextPassageCheck) return false;
     if (encounter === 'Default') return V.enemytype !== 'man' && Number(V.enemyhealth) > 0;
     if (encounter === 'Struggle') return this.struggleEnemies.some(enemy => Number(enemy.health) > 0 && Number(enemy.satisfied) < 1);
     return this.tentacles.some(tentacle => Number(tentacle.tentaclehealth) > 0 && tentacle.shaft !== 'finished');
@@ -134,7 +134,7 @@ class DivineTransformations {
       }
     }
 
-    state.expungeUsed = true;
+    state.expunge_used = true;
     return true;
   }
 

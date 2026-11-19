@@ -28,11 +28,11 @@
     有一只落单的，还有几只紧靠在一起。
 <</language>>
 <br><br>
-<<set _Single to 600-maplebirch.get('BirdTower').party.length*50>>
-<<set _Double to 1200-maplebirch.get('BirdTower').party.length*50>>
-<<lanLink ["Hunt the one on its own", "狩猎落单的那只"] "Deadwood BirdTower Hunt Lurkers Lot Single">><</lanLink>><<dancedifficulty 1 _Single>>
+<<set _single_lurker_difficulty to 600-maplebirch.get('BirdTower').party.length*50>>
+<<set _double_lurker_difficulty to 1200-maplebirch.get('BirdTower').party.length*50>>
+<<lanLink ["Hunt the one on its own", "狩猎落单的那只"] "Deadwood BirdTower Hunt Lurkers Lot Single">><</lanLink>><<dancedifficulty 1 _single_lurker_difficulty>>
 <br>
-<<lanLink ["Hunt the two huddled together", "狩猎凑在一起的两只"] "Deadwood BirdTower Hunt Lurkers Lot Double">><</lanLink>><<dancedifficulty 300 _Double>>
+<<lanLink ["Hunt the two huddled together", "狩猎凑在一起的两只"] "Deadwood BirdTower Hunt Lurkers Lot Double">><</lanLink>><<dancedifficulty 300 _double_lurker_difficulty>>
 <br>
 <<lanLink ["Hunt the whole group", "狩猎一整群"] "Deadwood BirdTower Hunt Lurkers Lot Group">><</lanLink>><<dancedifficulty 600 1200>><<tendingdifficulty 1 700>>
 <br>
@@ -50,12 +50,12 @@
     <<childname>>成功用爪子抓住了一只。
 <</language>>
 <<if maplebirch.get('BirdTower').party.length gt 1>>
-  <<set _hawksIDcopy to $BirdTower.hunt.ids.filter(id => id !== $BirdTower.hunt.leader)>>
+  <<set _other_hawk_ids to $BirdTower.hunt.ids.filter(id => id !== $BirdTower.hunt.leader)>>
   <<language>>
     <<option 'EN'>>
-      <<childrenNames _hawksIDcopy>> pounce on the lurkers too.
+      <<childrenNames _other_hawk_ids>> pounce on the lurkers too.
     <<option 'CN'>>
-      <<childrenNames _hawksIDcopy>>也扑向潜伏者。
+      <<childrenNames _other_hawk_ids>>也扑向潜伏者。
   <</language>>
 <</if>>
 <br><br>
@@ -132,7 +132,7 @@
     <<option 'CN'>>
       <span class="red">但是你太慢了。</span>其他的潜伏者跳起来拦截了你。你偏离了路径，侧身落地。
   <</language>>
-  <<if _huntResult and !_huntResult.base>><<set _huntResult.base to true>><<pain 3>><</if>><<gpain>>
+  <<if _hunt_result and !_hunt_result.base>><<set _hunt_result.base to true>><<pain 3>><</if>><<gpain>>
   <br><br>
   <<language>>
     <<option 'EN'>>
@@ -180,7 +180,7 @@
     <<option 'CN'>>
       <span class="green">刹那间，恐怖无处遁形。</span>你的尖叫声让潜伏者们瘫痪。你速度极快，足以在它们恢复之前抓住它们。你的感官前所未有地敏锐。你两手各抓住一个潜伏者，准备重返天空。但你瞄到范围内的另一只潜伏者，身体自行移动，双脚直接踩上去，也抓到了它。<<childname>>在空中捕捉到一个。你升上云端，和你的孩子会合。
   <</language>>
-  <<if _huntResult and !_huntResult.base>><<earnFeat "Feather Trick">><</if>>
+  <<if _hunt_result and !_hunt_result.base>><<earnFeat "Feather Trick">><</if>>
   <<deadwood-birdtower-hunt-take 4>>
 <<else>>
   <<language>>
@@ -189,7 +189,7 @@
     <<option 'CN'>>
       <span class="red">但是你太慢了。</span>其他的潜伏者跳起来拦截了你。你偏离了路径，侧身落地。
   <</language>>
-  <<if _huntResult and !_huntResult.base>><<set _huntResult.base to true>><<pain 3>><</if>><<gpain>>
+  <<if _hunt_result and !_hunt_result.base>><<set _hunt_result.base to true>><<pain 3>><</if>><<gpain>>
   <br><br>
   <<language>>
     <<option 'EN'>>
@@ -231,8 +231,8 @@
 <</if>>
 <br><br>
 <!-- 小鹰自己拿东西 -->
-<<set _athlDiffMin to Math.max(0, $bird.hunts.weight - maplebirch.get('BirdTower').party.length) * 50>>
-<<set _athlDiffMax to (_athlDiffMin + 500)>>
+<<set _lurker_athletics_minimum to Math.max(0, $bird.hunts.weight - maplebirch.get('BirdTower').party.length) * 50>>
+<<set _lurker_athletics_maximum to (_lurker_athletics_minimum + 500)>>
 <<set $skulduggerydifficulty to 500>>
 <<if maplebirch.get('BirdTower').leaderTrait isnot "clever">>
   <<lanLink ["Let your child hunt", "让你的孩子捕猎"] "Deadwood BirdTower Hunt Lurkers Few PokemonGo">><</lanLink>>
@@ -240,7 +240,7 @@
 <</if>>
 <<lanLink ["Ambush", "伏击"] "Deadwood BirdTower Hunt Lurkers Few Ambush">><</lanLink>><<skulduggerydifficulty>>
 <br>
-<<lanLink ["Chase", "追赶"] "Deadwood BirdTower Hunt Lurkers Few Chase">><</lanLink>><<athleticsdifficulty _athlDiffMin _athlDiffMax>>
+<<lanLink ["Chase", "追赶"] "Deadwood BirdTower Hunt Lurkers Few Chase">><</lanLink>><<athleticsdifficulty _lurker_athletics_minimum _lurker_athletics_maximum>>
 <br>
 
 :: Deadwood BirdTower Hunt Lurkers Few PokemonGo
@@ -303,9 +303,9 @@
 <<if maplebirch.get('BirdTower').selectTrait("clumsy")>>
   <<language>>
     <<option 'EN'>>
-      <<childrenNames _tempIDs>> lose their balance in a sharp turn and crash face-first into the ground.
+      <<childrenNames _bird_candidate_ids>> lose their balance in a sharp turn and crash face-first into the ground.
     <<option 'CN'>>
-      <<childrenNames _tempIDs>>在一个猛地急转弯之下失去平衡，脸着地撞向了地面。
+      <<childrenNames _bird_candidate_ids>>在一个猛地急转弯之下失去平衡，脸着地撞向了地面。
   <</language>>
   <br>
 <</if>>

@@ -34,12 +34,12 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 沿用原版放逐的命中、双手与满纯洁倍率，只把每层固定伤害扩展为固定值加初始生命百分比。
         {
           src: '<<if $rng lte ($purity / 20)>>',
-          applybefore: '<<set _banishDamage to maplebirch.get("VanillaPlus").divineTransformations.banishDamage(_tentacle.tentaclehealthstart)>>',
+          applybefore: '<<set _banish_damage to maplebirch.get("VanillaPlus").divineTransformations.banishDamage(_tentacle.tentaclehealthstart)>>',
           expected: 1
         },
         {
           srcmatch: /<<set _tentacle\.tentaclehealth -= 10 \* _multi>><<tentacle_record "banish" `?10 \* _multi`?>>/g,
-          to: '<<set _tentacle.tentaclehealth -= _banishDamage * _multi>><<tentacle_record "banish" `_banishDamage * _multi`>>',
+          to: '<<set _tentacle.tentaclehealth -= _banish_damage * _multi>><<tentacle_record "banish" `_banish_damage * _multi`>>',
           expected: 2
         }
       ]
@@ -66,11 +66,11 @@ export default function (maplebirch: typeof window.maplebirch) {
     },
     {
       title: 'Transformation Traits',
-      name: () => text('trait:ironWill:name'),
+      name: () => text('trait:iron_will:name'),
       replace: 'Iron Will',
       colour: 'silver',
       has: () => maplebirch.get('VanillaPlus')!.divineTransformations.fallenAngel,
-      text: () => text('trait:ironWill:text')
+      text: () => text('trait:iron_will:text')
     }
   );
 }

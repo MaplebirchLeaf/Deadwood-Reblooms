@@ -41,9 +41,9 @@
 
 ## 安装与依赖
 
-1. 准备带有 **SugarCube 2 ModLoader** 的游戏。当前以 **DoL 0.5.12.13** 为目标版本。
-2. 安装 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases/latest) 5.5.6 或以上版本**，并按加载器提示补齐服装、美化选择器等依赖。
-3. 从 [**Releases**](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases/latest) 下载 `deadwood-reblooms-*.modpack`，通过 ModLoader 加载。
+1. 使用带有 **SugarCube 2 ModLoader** 的 DoL。模组随原版更新，当前开发版本对应 **DoL 0.5.13.8**。
+2. 在[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)选择与游戏版本对应的模组发行版，下载 `deadwood-reblooms-*.modpack`。
+3. 按所选发行版的要求安装 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)**和其他依赖，再通过 ModLoader 加载模组。
 4. 在框架模块管理中选择要启用的内容，保存游戏并重载。
 
 本体包含基础图片。使用 Fem Goose Compilation 或 Mysterious 美化时，另加载同一发布页对应的 `deadwood-reblooms-fem-goose-*.modpack` 或 `deadwood-reblooms-mysterious-*.modpack`，并在美化选择器中启用对应图片组。

@@ -179,9 +179,10 @@ export default function DoLX(maplebirch: MaplebirchCore): void {
     }
     if (maplebirch.get('Finance')) {
       // 来宾走普通房租结算，沿用 DoLX 的罗宾优先事件。收养停付仍保留原生判断。
+      const guest = 'maplebirch.get("Finance")?.company.avery.state.mansion_guest';
       rules['time.js'].push([
-        /(if \(V\.avery_mansion\.rage\.assess >= 9 \|\| V\.avery_mansion\.days_absent >= 2\) \{\s*V\.renttime--;\s*if \(V\.baileyDeposit >= V\.rentmoney \+ \(V\.babyRent \|\| 0\))\) \{/,
-        '$1 && (!maplebirch.get("Finance")?.company.avery.state.mansion_guest || !robinStandSelfSufficiencyReady())) {'
+        /(if \()(V\.avery_mansion\.rage\.assess >= 9 \|\| V\.avery_mansion\.days_absent >= 2\) \{\s*V\.rentTime--;\s*wikifier\("thuganger", "passive"\);\s*if \(V\.baileyDeposit >= V\.rentMoney \+ \(V\.babyRent \|\| 0\))\) \{/,
+        `$1${guest} || $2 && (!${guest} || !robinStandSelfSufficiencyReady())) {`
       ]);
     }
     if (maplebirch.get('VanillaPlus')) {

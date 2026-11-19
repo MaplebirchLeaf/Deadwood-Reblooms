@@ -2,7 +2,7 @@ export default function CoinCave(maplebirch: typeof window.maplebirch): void {
   // 古董原物采用借展，归还时由温特留下翻模，普通出售不接管任务金币。
   maplebirch.tool.inject({
     locationPassage: {
-      'Island Explore': [{ src: '<<if $island.explore_count gte 100', applybefore: '<<deadwood-coin-cave-discover>><<if _coinDiscovered>><<exit>><</if>>\n', expected: 1 }],
+      'Island Explore': [{ src: '<<if $island.explore_count gte 100', applybefore: '<<deadwood-coin-cave-discover>><<if _coin_discovered>><<exit>><</if>>\n', expected: 1 }],
       Island: [{ src: '<<islandicon "explore">>', applybefore: '<<deadwood-coin-cave-link>>\n', expected: 1 }],
       Museum: [{ src: '<<museumtalk>>', applybefore: '<<deadwood-coin-museum-link>>\n', expected: 1 }],
       'Pirate Return': [{ src: '<<effects>>', applyafter: '<<deadwood-coin-voyage-cancel>>', expected: 1 }],

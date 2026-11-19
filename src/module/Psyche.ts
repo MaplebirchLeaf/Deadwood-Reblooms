@@ -11,7 +11,7 @@ export default class Psyche extends Module {
       cooldown_until: 0,
       mirror: false,
       insight: -1,
-      episode: null as null | { passage: string; mood: number; needsEffects?: boolean }
+      episode: null as null | { passage: string; mood: number; needs_effects?: boolean }
     });
   }
 

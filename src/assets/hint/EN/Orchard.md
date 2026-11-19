@@ -10,6 +10,8 @@ With Orchard enabled, complete the land preparation event by day, suitably dress
 
 Initial preparation at the temple or farm takes an hour. Later, **Continue clearing** works in 40-minute sessions; each new temple plot needs 80 minutes total, and a farm plot 120. Progress can be completed over several visits. The shrine ground is already prepared: check the trees with Tsukihan for 10 minutes to begin.
 
+The farm's **Find Alex to talk about fruit trees** link appears in the **fields** and **farm upgrades menu**. After clearing all nine fields, visit by day while Alex is handling administration. The temple and shrine orchards are not prerequisites, and opening the orchard is not a project under **Arrange further construction**. Deal with any farm attack first.
+
 About half the temple harvest is yours; the kitchen receives the rest and grants grace. Farm and shrine harvests belong to you. Temple access still needs the relevant rank, while farm attacks must be handled first. Shrine work requires Tsukihan to remain active and affection to stay at 10 or above.
 
 ### Find seeds, plant and care

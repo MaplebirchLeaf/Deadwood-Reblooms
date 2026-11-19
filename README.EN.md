@@ -41,9 +41,9 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 
 ## Installation and Dependencies
 
-1. Use a game build with **SugarCube 2 ModLoader**. The current target is **DoL 0.5.12.13**.
-2. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases/latest) 5.5.6 or later** and any clothing, beauty-selector, or other dependencies requested by the loader.
-3. Download `deadwood-reblooms-*.modpack` from [**Releases**](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases/latest) and load it through ModLoader.
+1. Use a DoL build with **SugarCube 2 ModLoader**. The mod follows updates to the base game. The current development version targets **DoL 0.5.13.8**.
+2. Choose the mod release that matches your game version on the [Releases page](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases) and download `deadwood-reblooms-*.modpack`.
+3. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies required by that release, then load the mod through ModLoader.
 4. Choose the modules you want in the framework's module manager, then save and reload.
 
 The main mod includes its base images. If you use Fem Goose Compilation or Mysterious, also load the matching `deadwood-reblooms-fem-goose-*.modpack` or `deadwood-reblooms-mysterious-*.modpack` from the same release and enable its image group in the beauty selector.

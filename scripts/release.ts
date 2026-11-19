@@ -12,7 +12,7 @@ function git(...args: string[]): string {
 
 if (git('branch', '--show-current') !== 'main') throw new Error('Run bun release from the main branch.');
 if (git('status', '--porcelain')) throw new Error('Commit all release changes before running bun release.');
-if (pkg.scml.dependenceInfo.find(item => item.modName === 'GameVersion')?.version !== '>=0.5.12.13') throw new Error('The release must target DoL 0.5.12.13.');
+if (pkg.scml.dependenceInfo.find(item => item.modName === 'GameVersion')?.version !== '>=0.5.13.8') throw new Error('The release must target DoL 0.5.13.8.');
 if (!Bun.file(`${root}/.github/release-notes/${releaseTag}.md`).size) throw new Error(`Missing release notes for ${releaseTag}.`);
 
 let tagged: string | null = null;
@@ -31,4 +31,4 @@ if (republish) {
 } else if (!tagged) git('tag', '-a', releaseTag, '-m', `Deadwood Reblooms ${releaseTag}`);
 
 git('push', ...pushOptions, 'origin', 'refs/heads/main', `refs/tags/${releaseTag}`);
-console.log(`Pushed ${releaseTag}. The release workflow will build DoL 0.5.12.13 and the optional audio package.`);
+console.log(`Pushed ${releaseTag}. The release workflow will build DoL 0.5.13.8 and the optional audio package.`);

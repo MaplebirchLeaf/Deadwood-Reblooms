@@ -41,9 +41,9 @@ export default class Orphanage {
   }
 
   private get weeklyRent(): number {
-    const debt = Math.max(0, V.DeadwoodReblooms?.baileyRentDebt ?? 0);
+    const debt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
     const combined = V.robinpaid === 1 && !V.RobinExpansion?.rent_separated;
-    return Math.max(0, V.rentmoney - debt) / (combined ? 2 : 1);
+    return Math.max(0, V.rentMoney - debt) / (combined ? 2 : 1);
   }
 
   public get prices(): { pc: number; robin: number } {
@@ -55,7 +55,7 @@ export default class Orphanage {
 
   public get offers(): { id: Buyout; price: number; arrears: number; total: number; payable: boolean }[] {
     const quote = this.state.offer ?? this.prices;
-    const pcDebt = Math.max(0, V.DeadwoodReblooms?.baileyRentDebt ?? 0);
+    const pcDebt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
     const robinDebt = Math.max(0, V.robindebt) * (this.finance.core.get('Robin') ? this.weeklyRent : 40000);
     const bank = this.finance.state.bank;
     const funds = V.money + (bank.opened && bank.debit_card ? bank.balance : 0);
@@ -114,15 +114,15 @@ export default class Orphanage {
     if (bank > 0 && this.finance.payFromBankPennies(bank) !== 'ok') return false;
     V.money -= cash;
     this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-total} 'baileyRent' \`{recordOnly: true}\`>>`);
-    const debt = Math.max(0, V.DeadwoodReblooms?.baileyRentDebt ?? 0);
-    V.rentmoney = this.weeklyRent + debt;
+    const debt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
+    V.rentMoney = this.weeklyRent + debt;
     if (choice !== 'robin') {
       this.state.pc_bought_out = true;
-      V.rentmoney -= debt;
-      V.renttime = Math.max(7, V.renttime);
+      V.rentMoney -= debt;
+      V.rentTime = Math.max(7, V.rentTime);
       V.baileyRefusedToPay = 0;
       V.baileyRefusedToPayTotal = 0;
-      if (V.DeadwoodReblooms) V.DeadwoodReblooms.baileyRentDebt = 0;
+      if (V.DeadwoodReblooms) V.DeadwoodReblooms.bailey_rent_debt = 0;
       if (V.bailey_confiscation) this.finance.core.SugarCube.Wikifier.wikifyEval('<<run baileyConfiscationRestore()>>');
     }
     if (choice !== 'pc') {

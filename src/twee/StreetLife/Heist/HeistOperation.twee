@@ -7,196 +7,196 @@
 <</widget>>
 
 <<widget 'deadwood-street-heist-action'>>
-  <<set _heistWork to maplebirch.get('StreetLife')?.heist, _heistAction to _args[0]>>
-  <<if !_heistWork?.available or $passage isnot 'Deadwood Street Heist' or !_heistWork.state.rolls or _heistWork.state.fight>><<exit>><</if>>
-  <<set $_heistState to _heistWork.state>>
-  <<switch _heistAction>>
+  <<set _heist_work to maplebirch.get('StreetLife')?.heist, _heist_action to _args[0]>>
+  <<if !_heist_work?.available or $passage isnot 'Deadwood Street Heist' or !_heist_work.state.rolls or _heist_work.state.fight>><<exit>><</if>>
+  <<set $_heist_state to _heist_work.state>>
+  <<switch _heist_action>>
     <<case 'enter'>>
-      <<if $_heistState.stage isnot 'entry' or $_heistState.entered>><<exit>><</if>>
-      <<if $_heistState.approach is 'quiet' and $_heistState.rolls.entry lte _heistWork.chances.entry>>
-        <<set $_heistState.stage to 'vault'>>
+      <<if $_heist_state.stage isnot 'entry' or $_heist_state.entered>><<exit>><</if>>
+      <<if $_heist_state.approach is 'quiet' and $_heist_state.rolls.entry lte _heist_work.chances.entry>>
+        <<set $_heist_state.stage to 'vault'>>
       <<else>>
         <!-- 察觉到 PC 后仍可交涉或撤回，生成一次守卫并保存，抵抗才进入原版战斗。 -->
         <<endevent>><<generateNPC 1 'a'>><<set $NPCList[0].per to 'deadwood_heist_guard'>><<saveNPC 0 'deadwood_heist_guard'>><<endevent>>
         <<if !$per_npc.deadwood_heist_guard>><<exit>><</if>>
-        <<set $_heistState.raisedAlarm to true, $_heistState.stage to 'challenge'>>
-        <<if $_heistState.approach is 'loud'>>
-          <<set $_heistState.fight to {key: 'deadwood_heist_guard', combatStarted: false, resume: 'vault'}>>
+        <<set $_heist_state.raised_alarm to true, $_heist_state.stage to 'challenge'>>
+        <<if $_heist_state.approach is 'loud'>>
+          <<set $_heist_state.fight to {key: 'deadwood_heist_guard', combatStarted: false, resume: 'vault'}>>
         <</if>>
       <</if>>
       <!-- 实际实施抢劫后才记罪证与停业，柜台接待仍由金融模块处理。 -->
-      <<set $_heistState.entered to true>>
-      <<set $_heistState.bankClosedUntil to Math.max($_heistState.bankClosedUntil, Math.floor(Time.days) + _heistWork.terms.bankClosureDays)>>
-      <<crimeUp _heistWork.terms.crime.entry 'trespassing'>>
-      <<if $_heistState.fight>>
-        <<crimeUp _heistWork.terms.crime.violence 'assault'>><<goto 'Deadwood Street Fight'>>
+      <<set $_heist_state.entered to true>>
+      <<set $_heist_state.bank_closed_until to Math.max($_heist_state.bank_closed_until, Math.floor(Time.days) + _heist_work.terms.bankClosureDays)>>
+      <<crimeUp _heist_work.terms.crime.entry 'trespassing'>>
+      <<if $_heist_state.fight>>
+        <<crimeUp _heist_work.terms.crime.violence 'assault'>><<goto 'Deadwood Street Fight'>>
       <<else>>
         <<pass 5>>
-        <<if _heistWork.available>><<goto 'Deadwood Street Heist'>><</if>>
+        <<if _heist_work.available>><<goto 'Deadwood Street Heist'>><</if>>
       <</if>>
     <<case 'talk'>>
-      <<if $_heistState.stage isnot 'challenge' or $_heistState.talked or $worn.face.type.includes('gag') or !$per_npc.deadwood_heist_guard>><<exit>><</if>>
-      <<set $_heistState.talked to true>>
-      <<if $_heistState.rolls.talk lte _heistWork.chances.talk>>
-        <<set $_heistState.stage to 'vault'>><<deadwood-street-heist-clear-guard>>
+      <<if $_heist_state.stage isnot 'challenge' or $_heist_state.talked or $worn.face.type.includes('gag') or !$per_npc.deadwood_heist_guard>><<exit>><</if>>
+      <<set $_heist_state.talked to true>>
+      <<if $_heist_state.rolls.talk lte _heist_work.chances.talk>>
+        <<set $_heist_state.stage to 'vault'>><<deadwood-street-heist-clear-guard>>
       <</if>>
       <<pass 5>>
-      <<if _heistWork.available>><<goto 'Deadwood Street Heist'>><</if>>
+      <<if _heist_work.available>><<goto 'Deadwood Street Heist'>><</if>>
     <<case 'resist'>>
-      <<if $_heistState.stage isnot 'challenge' or !$per_npc.deadwood_heist_guard>><<exit>><</if>>
-      <<set $_heistState.approach to 'loud', $_heistState.raisedAlarm to true>>
-      <<set $_heistState.fight to {key: 'deadwood_heist_guard', combatStarted: false, resume: 'vault'}>>
-      <<crimeUp _heistWork.terms.crime.violence 'assault'>><<endevent>><<goto 'Deadwood Street Fight'>>
+      <<if $_heist_state.stage isnot 'challenge' or !$per_npc.deadwood_heist_guard>><<exit>><</if>>
+      <<set $_heist_state.approach to 'loud', $_heist_state.raised_alarm to true>>
+      <<set $_heist_state.fight to {key: 'deadwood_heist_guard', combatStarted: false, resume: 'vault'}>>
+      <<crimeUp _heist_work.terms.crime.violence 'assault'>><<endevent>><<goto 'Deadwood Street Fight'>>
     <<case 'take-light' 'take-full'>>
-      <<if $_heistState.stage isnot 'vault'>><<exit>><</if>>
-      <<set _heistPotential to _heistWork.terms.loot * ($_heistState.approach is 'loud' ? _heistWork.terms.loudLootRatio : 1)>>
-      <<set $_heistFull to _heistAction is 'take-full' and $_heistState.rolls.vault lte _heistWork.chances.vault>>
-      <<set $_heistState.vaultFailed to _heistAction is 'take-full' and !$_heistFull>>
-      <<set $_heistState.haul to $_heistFull ? 'full' : 'light'>>
-      <<if $_heistState.vaultFailed>><<set $_heistState.raisedAlarm to true>><</if>>
-      <<set $_heistRatio to $_heistFull ? 1 : ($_heistState.vaultFailed ? _heistWork.terms.vaultFailureRatio : _heistWork.terms.lightRatio)>>
-      <<set $_heistState.loot to Math.floor(_heistPotential * $_heistRatio), $_heistState.stage to 'escape'>>
-      <<if $_heistState.campaign>>
-        <<set _bank_team to $_heistState.campaign.team, _bank_carrier to _heistWork.crew.find(npc => npc.heist.role === 'carrier'), _bank_scout to _heistWork.crew.find(npc => npc.heist.role === 'scout')>>
-        <<if _bank_carrier and _heistAction is 'take-full' and ($_heistState.vaultFailed or $_heistState.campaign.alarm gte 2)>>
+      <<if $_heist_state.stage isnot 'vault'>><<exit>><</if>>
+      <<set _heist_potential to _heist_work.terms.loot * ($_heist_state.approach is 'loud' ? _heist_work.terms.loudLootRatio : 1)>>
+      <<set $_heist_full to _heist_action is 'take-full' and $_heist_state.rolls.vault lte _heist_work.chances.vault>>
+      <<set $_heist_state.vault_failed to _heist_action is 'take-full' and !$_heist_full>>
+      <<set $_heist_state.haul to $_heist_full ? 'full' : 'light'>>
+      <<if $_heist_state.vault_failed>><<set $_heist_state.raised_alarm to true>><</if>>
+      <<set $_heist_ratio to $_heist_full ? 1 : ($_heist_state.vault_failed ? _heist_work.terms.vaultFailureRatio : _heist_work.terms.lightRatio)>>
+      <<set $_heist_state.loot to Math.floor(_heist_potential * $_heist_ratio), $_heist_state.stage to 'escape'>>
+      <<if $_heist_state.campaign>>
+        <<set _bank_team to $_heist_state.campaign.team, _bank_carrier to _heist_work.crew.find(npc => npc.heist.role === 'carrier'), _bank_scout to _heist_work.crew.find(npc => npc.heist.role === 'scout')>>
+        <<if _bank_carrier and _heist_action is 'take-full' and ($_heist_state.vault_failed or $_heist_state.campaign.alarm gte 2)>>
           <<run _bank_team.injured.pushUnique(_bank_carrier.per)>><<set _bank_carrier.health to Math.max(1, _bank_carrier.health - Math.ceil(_bank_carrier.healthmax * 0.1))>>
         <</if>>
-        <<if _bank_scout and $_heistState.campaign.alarm gte 2 and $_heistState.campaign.bank_rolls[4] gt Math.clamp(_bank_scout.skills.security / 10, 20, 85)>><<run _bank_team.separated.pushUnique(_bank_scout.per)>><</if>>
-        <<if $_heistState.campaign.alarm gte 3 and $_heistState.campaign.bank_rolls[5] gt 50>><<run _bank_team.separated.pushUnique('Wren')>><</if>>
+        <<if _bank_scout and $_heist_state.campaign.alarm gte 2 and $_heist_state.campaign.bank_rolls[4] gt Math.clamp(_bank_scout.skills.security / 10, 20, 85)>><<run _bank_team.separated.pushUnique(_bank_scout.per)>><</if>>
+        <<if $_heist_state.campaign.alarm gte 3 and $_heist_state.campaign.bank_rolls[5] gt 50>><<run _bank_team.separated.pushUnique('Wren')>><</if>>
       <</if>>
-      <<crimeUp _heistWork.terms.crime.vault 'thievery'>>
-      <<if _heistAction is 'take-full'>><<physique 1 'noMessage'>><<tiredness 4>><<else>><<tiredness 1>><</if>>
-      <<pass `$_heistState.approach is 'loud' ? 5 : 10`>>
-      <<if _heistWork.available>><<goto 'Deadwood Street Heist'>><</if>>
+      <<crimeUp _heist_work.terms.crime.vault 'thievery'>>
+      <<if _heist_action is 'take-full'>><<physique 1 'noMessage'>><<tiredness 4>><<else>><<tiredness 1>><</if>>
+      <<pass `$_heist_state.approach is 'loud' ? 5 : 10`>>
+      <<if _heist_work.available>><<goto 'Deadwood Street Heist'>><</if>>
     <<case 'withdraw'>>
-      <<if !_heistWork.inAction>><<exit>><</if>>
-      <<set $_heistState.loot to 0, $_heistState.outcome to 'withdrawn', $_heistState.stage to 'settlement'>>
-      <<deadwood-street-heist-clear-guard>><<pass _heistWork.terms.escapeMinutes>><<tiredness 4>>
-      <<if _heistWork.available>><<goto 'Deadwood Street Heist Return'>><</if>>
+      <<if !_heist_work.inAction>><<exit>><</if>>
+      <<set $_heist_state.loot to 0, $_heist_state.outcome to 'withdrawn', $_heist_state.stage to 'settlement'>>
+      <<deadwood-street-heist-clear-guard>><<pass _heist_work.terms.escapeMinutes>><<tiredness 4>>
+      <<if _heist_work.available>><<goto 'Deadwood Street Heist Return'>><</if>>
     <<case 'run' 'drive' 'run-careful' 'drive-careful'>>
-      <<if $_heistState.stage isnot 'escape' or ($_heistState.campaign and $_heistState.campaign.bank_step isnot 8)>><<exit>><</if>>
-      <<set $_heistDriving to _heistAction.startsWith('drive'), _heistCareful to _heistAction.endsWith('-careful')>>
-      <<set $_heistEscapeMinutes to _heistWork.terms.escapeMinutes + (_heistCareful ? _heistWork.terms.carefulMinutes : 0)>>
-      <<if $_heistDriving>>
-        <<if !_heistWork.vehicleReady>><<exit>><</if>>
-        <<set _heistTransport to maplebirch.get('Transport'), _heistVehicle to _heistWork.vehicle>>
-        <<set _heistModel to _heistTransport.catalog.models.find(item => item.id === _heistVehicle.model)>>
+      <<if $_heist_state.stage isnot 'escape' or ($_heist_state.campaign and $_heist_state.campaign.bank_step isnot 8)>><<exit>><</if>>
+      <<set $_heist_driving to _heist_action.startsWith('drive'), _heist_careful to _heist_action.endsWith('-careful')>>
+      <<set $_heist_escape_minutes to _heist_work.terms.escapeMinutes + (_heist_careful ? _heist_work.terms.carefulMinutes : 0)>>
+      <<if $_heist_driving>>
+        <<if !_heist_work.vehicleReady>><<exit>><</if>>
+        <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
+        <<set _heist_model to _heist_transport.catalog.models.find(item => item.id === _heist_vehicle.model)>>
         <!-- 谨慎撤离多用十分钟，实际燃油也必须足够，不能截到零当成已经付清。 -->
-        <<if _heistVehicle.fuel lt _heistModel.fuel_use * $_heistEscapeMinutes>><<exit>><</if>>
+        <<if _heist_vehicle.fuel lt _heist_model.fuel_use * $_heist_escape_minutes>><<exit>><</if>>
       <<else>>
         <<if $worn.feet.type.includes('shackle')>><<exit>><</if>>
-        <<set $_heistState.vehicle to null>>
+        <<set $_heist_state.vehicle to null>>
       <</if>>
-      <<set $_heistState.escapeMode to _heistCareful ? 'careful' : 'normal'>>
-      <<set $_heistEscapeChance to Math.min(95, _heistWork.chances.escape + (_heistCareful ? _heistWork.terms.carefulBonus : 0))>>
-      <<if _heistCareful>><<set $_heistState.loot to Math.floor($_heistState.loot * _heistWork.terms.carefulRatio)>><</if>>
-      <<if $_heistDriving>>
-        <<set _heistVehicle.fuel to Math.max(0, _heistVehicle.fuel - _heistModel.fuel_use * $_heistEscapeMinutes)>>
-        <<set _heistVehicle.condition to Math.max(0, _heistVehicle.condition - _heistTransport.journeyWear(_heistModel, $_heistEscapeMinutes))>>
-        <<set _heistVehicle.point to 'harvest', _heistTransport.state.driving to Math.min(1000, _heistTransport.state.driving + 4)>>
+      <<set $_heist_state.escape_mode to _heist_careful ? 'careful' : 'normal'>>
+      <<set $_heist_escape_chance to Math.min(95, _heist_work.chances.escape + (_heist_careful ? _heist_work.terms.carefulBonus : 0))>>
+      <<if _heist_careful>><<set $_heist_state.loot to Math.floor($_heist_state.loot * _heist_work.terms.carefulRatio)>><</if>>
+      <<if $_heist_driving>>
+        <<set _heist_vehicle.fuel to Math.max(0, _heist_vehicle.fuel - _heist_model.fuel_use * $_heist_escape_minutes)>>
+        <<set _heist_vehicle.condition to Math.max(0, _heist_vehicle.condition - _heist_transport.journeyWear(_heist_model, $_heist_escape_minutes))>>
+        <<set _heist_vehicle.point to 'harvest', _heist_transport.state.driving to Math.min(1000, _heist_transport.state.driving + 4)>>
       <</if>>
-      <<if $_heistState.campaign>><<set $_heistEscapeChance to Math.clamp($_heistEscapeChance - $_heistState.campaign.alarm * 3, 5, 95)>><</if>>
-      <<set $_heistState.outcome to $_heistState.rolls.escape lte $_heistEscapeChance ? 'success' : 'failed'>>
+      <<if $_heist_state.campaign>><<set $_heist_escape_chance to Math.clamp($_heist_escape_chance - $_heist_state.campaign.alarm * 3, 5, 95)>><</if>>
+      <<set $_heist_state.outcome to $_heist_state.rolls.escape lte $_heist_escape_chance ? 'success' : 'failed'>>
       <!-- 判定与人员后果使用开场保存的同一次骰点，先关阶段再记伤势，重绘不会重伤或再扣款。 -->
-      <<set $_heistState.stage to 'settlement'>>
-      <<if $_heistState.outcome is 'failed'>>
-        <<set $_heistSevere to $_heistState.rolls.escape - $_heistEscapeChance gte _heistWork.terms.failure.severeMargin>>
-        <<set $_heistLoss to $_heistSevere ? _heistWork.terms.failure.severe : _heistWork.terms.failure.minor>>
-        <<set $_heistState.loot to 0, $_heistState.escapeFailure to $_heistSevere ? 'custody' : 'injury'>>
-        <<for _heistCrewMember range _heistWork.crew>>
-          <<if _heistCrewMember.health gt 0 and (!$_heistState.campaign or !$_heistState.campaign.team.separated.includes(_heistCrewMember.per) or $_heistState.campaign.team.rejoined.includes(_heistCrewMember.per))>>
-            <<set _heistCrewMember.health to Math.max(1, _heistCrewMember.health - Math.ceil(_heistCrewMember.healthmax * $_heistLoss.crewInjury))>>
-            <<if $_heistSevere and _heistCrewMember.heist.role is 'carrier'>><<set _heistCrewMember.heist.status to 'arrested'>><</if>>
+      <<set $_heist_state.stage to 'settlement'>>
+      <<if $_heist_state.outcome is 'failed'>>
+        <<set $_heist_severe to $_heist_state.rolls.escape - $_heist_escape_chance gte _heist_work.terms.failure.severeMargin>>
+        <<set $_heist_loss to $_heist_severe ? _heist_work.terms.failure.severe : _heist_work.terms.failure.minor>>
+        <<set $_heist_state.loot to 0, $_heist_state.escape_failure to $_heist_severe ? 'custody' : 'injury'>>
+        <<for _heist_crew_member range _heist_work.crew>>
+          <<if _heist_crew_member.health gt 0 and (!$_heist_state.campaign or !$_heist_state.campaign.team.separated.includes(_heist_crew_member.per) or $_heist_state.campaign.team.rejoined.includes(_heist_crew_member.per))>>
+            <<set _heist_crew_member.health to Math.max(1, _heist_crew_member.health - Math.ceil(_heist_crew_member.healthmax * $_heist_loss.crewInjury))>>
+            <<if $_heist_severe and _heist_crew_member.heist.role is 'carrier'>><<set _heist_crew_member.heist.status to 'arrested'>><</if>>
           <</if>>
         <</for>>
-        <<pain $_heistLoss.pain>><<tiredness $_heistLoss.fatigue>>
+        <<pain $_heist_loss.pain>><<tiredness $_heist_loss.fatigue>>
       <</if>>
-      <<if $_heistState.campaign>>
-        <<if $_heistState.outcome is 'success'>>
-          <<set $_heistState.campaign.gold.bars to Math.max(1, Math.floor($_heistState.loot / 500000)), $_heistState.campaign.gold.value to $_heistState.loot, $_heistState.campaign.gold.ready_day to Math.floor(Time.days) + 2>>
+      <<if $_heist_state.campaign>>
+        <<if $_heist_state.outcome is 'success'>>
+          <<set $_heist_state.campaign.gold.bars to Math.max(1, Math.floor($_heist_state.loot / 500000)), $_heist_state.campaign.gold.value to $_heist_state.loot, $_heist_state.campaign.gold.ready_day to Math.floor(Time.days) + 2>>
         <</if>>
       <</if>>
-      <<endevent>><<pass $_heistEscapeMinutes>>
-      <<if $_heistState.campaign and !$nextPassage and !$nextPassageCheck>><<set $_heistState.campaign.bank_step to 9>><</if>>
-      <<if !$_heistDriving>>
+      <<endevent>><<pass $_heist_escape_minutes>>
+      <<if $_heist_state.campaign and !$nextPassage and !$nextPassageCheck>><<set $_heist_state.campaign.bank_step to 9>><</if>>
+      <<if !$_heist_driving>>
         <<tiredness 8>>
-        <<if $_heistState.outcome is 'success'>><<athletics 1>><</if>>
+        <<if $_heist_state.outcome is 'success'>><<athletics 1>><</if>>
       <</if>>
-      <<if _heistWork.available>><<goto 'Deadwood Street Heist Return'>><</if>>
+      <<if _heist_work.available>><<goto 'Deadwood Street Heist Return'>><</if>>
     <<case 'sting' 'contact'>>
-      <<if !_heistWork.inAction>><<exit>><</if>>
-      <<if !$_heistState.entered>>
+      <<if !_heist_work.inAction>><<exit>><</if>>
+      <<if !$_heist_state.entered>>
         <!-- 尚未实施抢劫：交线索并退出，不凭同伙出现在街上就宣称现场抓获。 -->
-        <<set $_heistState.informed to true, $_heistState.loot to 0, $_heistState.outcome to 'reported', $_heistState.stage to 'settlement'>>
+        <<set $_heist_state.informed to true, $_heist_state.loot to 0, $_heist_state.outcome to 'reported', $_heist_state.stage to 'settlement'>>
         <<deadwood-street-heist-clear-guard>><<pass 20>>
-        <<if _heistWork.available>><<goto 'Deadwood Street Heist Debrief'>><</if>>
+        <<if _heist_work.available>><<goto 'Deadwood Street Heist Debrief'>><</if>>
       <<else>>
-        <<if _heistAction is 'sting' ? !$_heistState.policePlan : $_heistState.policePlan>><<exit>><</if>>
-        <<set $_heistState.lateReport to _heistAction is 'contact', $_heistState.informed to true>>
-        <<set $_heistState.loot to 0, $_heistState.outcome to 'sting', $_heistState.stage to 'settlement'>>
-        <<for _heistCrewKey range $_heistState.crew>>
-          <<if $per_npc[_heistCrewKey]?.heist and (!$_heistState.campaign or !$_heistState.campaign.team.separated.includes(_heistCrewKey) or $_heistState.campaign.team.rejoined.includes(_heistCrewKey))>><<set $per_npc[_heistCrewKey].heist.status to 'arrested'>><</if>>
+        <<if _heist_action is 'sting' ? !$_heist_state.police_plan : $_heist_state.police_plan>><<exit>><</if>>
+        <<set $_heist_state.late_report to _heist_action is 'contact', $_heist_state.informed to true>>
+        <<set $_heist_state.loot to 0, $_heist_state.outcome to 'sting', $_heist_state.stage to 'settlement'>>
+        <<for _heist_crew_key range $_heist_state.crew>>
+          <<if $per_npc[_heist_crew_key]?.heist and (!$_heist_state.campaign or !$_heist_state.campaign.team.separated.includes(_heist_crew_key) or $_heist_state.campaign.team.rejoined.includes(_heist_crew_key))>><<set $per_npc[_heist_crew_key].heist.status to 'arrested'>><</if>>
         <</for>>
-        <<if !$_heistState.betrayed>>
-          <<set $_heistState.betrayed to true>>
-          <<npcincr Landry love _heistWork.terms.favour.landryBetrayal>>
-          <<npcincr Wren love _heistWork.terms.favour.wrenBetrayal>>
+        <<if !$_heist_state.betrayed>>
+          <<set $_heist_state.betrayed to true>>
+          <<npcincr Landry love _heist_work.terms.favour.landryBetrayal>>
+          <<npcincr Wren love _heist_work.terms.favour.wrenBetrayal>>
         <</if>>
         <<deadwood-street-heist-clear-guard>><<pass 10>>
-        <<if _heistWork.available>><<goto 'Deadwood Street Heist Handover'>><</if>>
+        <<if _heist_work.available>><<goto 'Deadwood Street Heist Handover'>><</if>>
       <</if>>
   <</switch>>
 <</widget>>
 
 <!-- 秘密提供消息与经过核验、主动同意的警方安排分开保存。 -->
 <<widget 'deadwood-street-heist-grant'>>
-  <<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-  <<if !_heistWork or $passage isnot 'Deadwood Street Detective'>><<exit>><</if>>
-  <<if _heistWork.state.stage is 'prep' and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-    <<if !_heistWork.state.informed>>
+  <<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+  <<if !_heist_work or $passage isnot 'Deadwood Street Detective'>><<exit>><</if>>
+  <<if _heist_work.state.stage is 'prep' and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+    <<if !_heist_work.state.informed>>
       <<icon 'street/detective-notebook.png'>><<lanLink ['Tell Grant about bank heist (0:10)', '向格兰特告发劫案 (0:10)'] 'Deadwood Street Detective'>>
-        <<if _heistWork.state.stage is 'prep' and !_heistWork.state.informed and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-          <<set _heistWork.state.informed to true>><<pass 10>>
+        <<if _heist_work.state.stage is 'prep' and !_heist_work.state.informed and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+          <<set _heist_work.state.informed to true>><<pass 10>>
         <</if>>
       <</lanLink>><br>
     <<else>>
       <<language>>
         <<option 'EN'>>
-          <<if _heistWork.state.policePlan>>
+          <<if _heist_work.state.police_plan>>
             Grant taps the account you agreed on. "If you change your mind, tell me. Don't go in there and decide afterwards that you were doing me a favour." The notebook stays on the desk. "This agreement is not immunity. We still deal with your own record before any payment."
           <<else>>
             Grant keeps the conversation low. "I've recorded what you told me. I still need to check it." The notebook stays on the desk. "If you want to help further, we agree on that separately."
           <</if>>
         <<option 'CN'>>
-          <<if _heistWork.state.policePlan>>
+          <<if _heist_work.state.police_plan>>
             格兰特点了点你们说好的安排。“改主意就告诉我。别等进了银行，才决定自己是在帮我的忙。”记事簿留在桌上。“约定协助，可不是免罪。你自己的案子得先处理，报酬也要等到那之后。”
           <<else>>
             格兰特压低声音。“你说的这些，我记下了，还得核验。”记事簿留在桌上。“如果还想继续帮忙，就另把事情说清楚。”
           <</if>>
       <</language>><br><br>
     <</if>>
-    <<if _heistWork.ready>>
-      <<if !_heistWork.state.policePlan>>
+    <<if _heist_work.ready>>
+      <<if !_heist_work.state.police_plan>>
         <<policeicon>><<lanLink ['Agree handover with Grant (0:10)', '与格兰特商定交接 (0:10)'] 'Deadwood Street Detective'>>
-          <<if _heistWork.state.stage is 'prep' and _heistWork.ready and !_heistWork.state.policePlan and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-            <<set _heistWork.state.informed to true, _heistWork.state.policePlan to true>><<pass 10>>
+          <<if _heist_work.state.stage is 'prep' and _heist_work.ready and !_heist_work.state.police_plan and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+            <<set _heist_work.state.informed to true, _heist_work.state.police_plan to true>><<pass 10>>
           <</if>>
         <</lanLink>><br>
       <<else>>
         <<refuseicon>><<lanLink ['Withdraw from police operation', '向警方退出行动'] 'Deadwood Street Detective'>>
-          <<if _heistWork.state.stage is 'prep' and _heistWork.state.policePlan and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-            <<set _heistWork.state.policePlan to false>>
+          <<if _heist_work.state.stage is 'prep' and _heist_work.state.police_plan and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+            <<set _heist_work.state.police_plan to false>>
           <</if>>
         <</lanLink>><br>
       <</if>>
       <<icon 'street/witness-statement.png'>><<lanLink ['Submit the preparations and withdraw from the plan (0:10)', '交出线索退出计划 (0:10)']>>
-        <<if _heistWork.state.stage is 'prep' and _heistWork.ready and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-          <<set _heistWork.state.informed to true, _heistWork.state.outcome to 'reported', _heistWork.state.stage to 'settlement', _heistWork.state.loot to 0>>
+        <<if _heist_work.state.stage is 'prep' and _heist_work.ready and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+          <<set _heist_work.state.informed to true, _heist_work.state.outcome to 'reported', _heist_work.state.stage to 'settlement', _heist_work.state.loot to 0>>
           <<endevent>><<pass 10>>
-          <<if _heistWork.available>><<goto 'Deadwood Street Heist Debrief'>><</if>>
+          <<if _heist_work.available>><<goto 'Deadwood Street Heist Debrief'>><</if>>
         <</if>>
       <</lanLink>><br>
-    <<elseif _heistWork.state.informed>>
+    <<elseif _heist_work.state.informed>>
       <<language>>
         <<option 'EN'>>
           "Bring me something I can check," Grant says. "Who agreed to take part, and what has actually been arranged. An invitation isn't a completed case."
@@ -204,18 +204,18 @@
           “带点能核验的东西来。”格兰特说，“谁答应参加，实际安排过什么。听到一份邀请，可不算办完了案子。”
       <</language>><br><br>
     <</if>>
-  <<elseif _heistWork.state.stage is 'settlement' and ['reported', 'sting'].includes(_heistWork.state.outcome) and _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+  <<elseif _heist_work.state.stage is 'settlement' and ['reported', 'sting'].includes(_heist_work.state.outcome) and _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
     <<icon 'street/witness-statement.png'>><<lanLink ['Review the bank operation statement', '核对银行行动的笔录'] 'Deadwood Street Heist Debrief'>><<endevent>><</lanLink>><br>
-  <<elseif _heistWork.state.informed and _heistWork.inAction>>
+  <<elseif _heist_work.state.informed and _heist_work.inAction>>
     <<language>>
       <<option 'EN'>>
-        <<if _heistWork.state.policePlan>>
+        <<if _heist_work.state.police_plan>>
           Grant has the verified account and your agreement to help. What you do next will still need to be explained.
         <<else>>
           Grant has your earlier information. You have not agreed to a police operation; the station still needs to establish what happened.
         <</if>>
       <<option 'CN'>>
-        <<if _heistWork.state.policePlan>>
+        <<if _heist_work.state.police_plan>>
           格兰特留着核验过的材料，也记着你答应协助的安排。接下来做了什么，仍得交代清楚。
         <<else>>
           格兰特留着你先前提供的消息，你并未答应参加警方行动。警局还需要核实后来发生了什么。
@@ -226,69 +226,69 @@
 
 <!-- 已确认的分成先读取，领取后才变更关系，避免好感变化反过来改写本单报价。 -->
 <<widget 'deadwood-street-heist-settle'>>
-  <<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-  <<if !_heistWork?.available or $passage isnot 'Deadwood Street Heist Debrief' or _heistWork.state.stage isnot 'settlement' or _heistWork.state.settled>><<exit>><</if>>
-  <<set $_heistOutcome to _heistWork.state.outcome, $_heistPayout to $_heistOutcome is 'success' ? _heistWork.payout : 0>>
-  <<if ['reported', 'sting'].includes($_heistOutcome)>>
-    <<if !_heistWork.grantAvailable or maplebirch.npc.Schedule.get('Grant').location isnot 'police_station'>><<exit>><</if>>
-    <<set $_heistPayout to _heistWork.terms.reward>>
-  <<elseif !_heistWork.atMeeting or !_heistWork.meetingAvailable>>
+  <<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+  <<if !_heist_work?.available or $passage isnot 'Deadwood Street Heist Debrief' or _heist_work.state.stage isnot 'settlement' or _heist_work.state.settled>><<exit>><</if>>
+  <<set $_heist_outcome to _heist_work.state.outcome, $_heist_payout to $_heist_outcome is 'success' ? _heist_work.payout : 0>>
+  <<if ['reported', 'sting'].includes($_heist_outcome)>>
+    <<if !_heist_work.grantAvailable or maplebirch.npc.Schedule.get('Grant').location isnot 'police_station'>><<exit>><</if>>
+    <<set $_heist_payout to _heist_work.terms.reward>>
+  <<elseif !_heist_work.atMeeting or !_heist_work.meetingAvailable>>
     <<exit>>
   <</if>>
-  <<if !$_heistOutcome>><<exit>><</if>>
-  <<if $_heistOutcome is 'success' and _heistWork.state.campaign and (_heistWork.state.campaign.aftermath.stage lt 6 or _heistWork.state.campaign.gold.trade.stage isnot 5)>><<exit>><</if>>
-  <<set _heistWork.state.settled to true, _heistWork.state.stage to 'closed'>>
-  <<switch $_heistOutcome>>
+  <<if !$_heist_outcome>><<exit>><</if>>
+  <<if $_heist_outcome is 'success' and _heist_work.state.campaign and (_heist_work.state.campaign.aftermath.stage lt 6 or _heist_work.state.campaign.gold.trade.stage isnot 5)>><<exit>><</if>>
+  <<set _heist_work.state.settled to true, _heist_work.state.stage to 'closed'>>
+  <<switch $_heist_outcome>>
     <<case 'success'>>
-      <<money $_heistPayout 'pubStolenGoods'>>
-      <<set $_heistCampaign to _heistWork.state.campaign>>
-      <<if $_heistCampaign and $_heistCampaign.dock.stage is 6 and $_heistCampaign.reception.stage is 6 and $_heistCampaign.gold.proceeds gt 0>>
+      <<money $_heist_payout 'pubStolenGoods'>>
+      <<set $_heist_campaign to _heist_work.state.campaign>>
+      <<if $_heist_campaign and $_heist_campaign.dock.stage is 6 and $_heist_campaign.reception.stage is 6 and $_heist_campaign.gold.proceeds gt 0>>
         <<earnFeat 'Deadwood Heist Closed'>>
-        <<if _heistWork.state.approach is 'quiet' and !_heistWork.state.raisedAlarm and !_heistWork.state.identified>><<earnFeat 'Deadwood Quiet Heist'>><</if>>
+        <<if _heist_work.state.approach is 'quiet' and !_heist_work.state.raised_alarm and !_heist_work.state.identified>><<earnFeat 'Deadwood Quiet Heist'>><</if>>
       <</if>>
-      <<if !_heistWork.state.campaign or _heistWork.state.campaign.gold.proceeds gt 0>>
-        <<npcincr Landry love _heistWork.terms.favour.landrySuccess>>
-        <<npcincr Wren love _heistWork.terms.favour.wrenSuccess>>
-        <<set maplebirch.get('StreetLife').reputation += _heistWork.terms.successReputation>>
-        <<deadwood-street-crew-gain `_heistWork.state.crew.filter(key => !_heistWork.state.campaign?.team.separated.includes(key) || _heistWork.state.campaign.team.rejoined.includes(key))` 50 5>>
+      <<if !_heist_work.state.campaign or _heist_work.state.campaign.gold.proceeds gt 0>>
+        <<npcincr Landry love _heist_work.terms.favour.landrySuccess>>
+        <<npcincr Wren love _heist_work.terms.favour.wrenSuccess>>
+        <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.successReputation>>
+        <<deadwood-street-crew-gain `_heist_work.state.crew.filter(key => !_heist_work.state.campaign?.team.separated.includes(key) || _heist_work.state.campaign.team.rejoined.includes(key))` 50 5>>
       <</if>>
     <<case 'reported' 'sting'>>
-      <<money $_heistPayout 'police'>>
-      <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heistWork.terms.favour.grantSuccess, 0, 100)>>
+      <<money $_heist_payout 'police'>>
+      <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grantSuccess, 0, 100)>>
     <<case 'failed' 'arrested'>>
-      <<set maplebirch.get('StreetLife').reputation += _heistWork.terms.failurePenalty>>
+      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.failurePenalty>>
     <<case 'withdrawn'>>
-      <<set maplebirch.get('StreetLife').reputation += _heistWork.terms.withdrawPenalty>>
+      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.withdrawPenalty>>
   <</switch>>
   <!-- 已实际参与犯罪又放弃约定，也会失去信任，仅会面、入场前退出不视为背叛。 -->
-  <<if _heistWork.state.policePlan and _heistWork.state.entered and !['reported', 'sting'].includes($_heistOutcome)>>
-    <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heistWork.terms.favour.grantBetrayal, 0, 100)>>
+  <<if _heist_work.state.police_plan and _heist_work.state.entered and !['reported', 'sting'].includes($_heist_outcome)>>
+    <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grantBetrayal, 0, 100)>>
   <</if>>
 <</widget>>
 
 <!-- 供共享战斗结束页调用，这里只显示结果，战斗状态由 Bounties 的原有终局结算。 -->
 <<widget 'deadwood-street-heist-finish'>>
-  <<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-  <<if !_heistWork>><<exit>><</if>>
+  <<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+  <<if !_heist_work>><<exit>><</if>>
   <<language>>
     <<option 'EN'>>
-      <<if ['vault', 'escape'].includes(_heistWork.state.stage)>>
+      <<if ['vault', 'escape'].includes(_heist_work.state.stage)>>
         The guard draws back. Wren doesn't linger. <<if C.npc.Wren.love gte 40>>"You've made your point. Can we get moving?"<<else>>"Still here? Good. Don't forget what we came for."<</if>> The hired pair look towards the empty bags; the noise outside hasn't stopped.
       <<else>>
         You get clear without the money. Wren has already found a way out, and a glance back doesn't slow the retreat. You must make your own way back. The plan has come apart.
       <</if>>
     <<option 'CN'>>
-      <<if ['vault', 'escape'].includes(_heistWork.state.stage)>>
+      <<if ['vault', 'escape'].includes(_heist_work.state.stage)>>
         守卫退开了，伦恩没有留下多看。<<if C.npc.Wren.love gte 40>>“已经让人见识过了，能继续了吗？”<<else>>“还在？不错。别忘了我们来干什么。”<</if>>两名雇员看向空袋子，外面的动静没有停下。
       <<else>>
         你脱身时没有带走钱。伦恩已经找到了自己的退路，回头的一眼也没让撤离的脚步慢下来。你还得自己走回去，计划已经乱了套。
       <</if>>
   <</language>><br><br>
-  <<if _heistWork.state.stage is 'settlement'>>
+  <<if _heist_work.state.stage is 'settlement'>>
     <<getouticon>><<lanLink ['Get clear of the bank (0:20)', '离开银行附近 (0:20)']>>
-      <<if _heistWork.available and _heistWork.state.stage is 'settlement'>>
-        <<endevent>><<pass _heistWork.terms.escapeMinutes>><<tiredness 4>>
-        <<if _heistWork.available>><<goto 'Deadwood Street Heist Return'>><</if>>
+      <<if _heist_work.available and _heist_work.state.stage is 'settlement'>>
+        <<endevent>><<pass _heist_work.terms.escapeMinutes>><<tiredness 4>>
+        <<if _heist_work.available>><<goto 'Deadwood Street Heist Return'>><</if>>
       <</if>>
     <</lanLink>><br>
   <<else>>
@@ -297,21 +297,21 @@
 <</widget>>
 
 <<widget 'deadwood-street-heist-losses'>>
-  <<set $_heistLossState to maplebirch.get('StreetLife')?.heist.state>>
-  <<if $_heistLossState?.escapeFailure is 'injury'>>
+  <<set $_heist_loss_state to maplebirch.get('StreetLife')?.heist.state>>
+  <<if $_heist_loss_state?.escape_failure is 'injury'>>
     <span class='red'><<lanSwitch 'The haul is gone. You and those still with you were hurt getting clear.' '赃款已经丢失。你和仍在身边的同伙在脱身时受了伤。'>></span><br>
-  <<elseif $_heistLossState?.escapeFailure is 'custody'>>
+  <<elseif $_heist_loss_state?.escape_failure is 'custody'>>
     <span class='red'><<lanSwitch 'The haul is gone. You escaped hurt, and the carrier was taken into custody.' '赃款已经丢失。你带伤脱身，搬运员被警方带走了。'>></span><br>
   <</if>>
-  <<if $_heistLossState?.entered>>
+  <<if $_heist_loss_state?.entered>>
     <span class='orange'><<lanSwitch 'Leaving the bank does not remove the evidence against you. Counter services remain suspended until the bank reopens.' '离开银行不等于消除了罪证。银行恢复营业前，柜台仍会暂停接待。'>></span><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Street Heist Start
 <<set $location to 'financial_centre', $outside to 1, $bus to 'high'>><<effects>>
-<<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-<<if _heistWork?.available and _heistWork.unlocked and _heistWork.ready>>
+<<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+<<if _heist_work?.available and _heist_work.unlocked and _heist_work.ready>>
   <<language>>
     <<option 'EN'>>
       The financial centre's bronze lettering catches the light above the doors. People pass you carrying shopping bags and folded newspapers. Wren stands a little way off with the two people you hired. Landry has stayed at the pub; the agreement is already made.<br><br>
@@ -331,14 +331,14 @@
       <</if>>现在还来得及停下。
   <</language>><br><br>
   <<icon 'street/heist-plan.png'>><<lanLink ['Commit to the operation (0:05)', '确认开始行动 (0:05)']>>
-    <<if _heistWork.available and _heistWork.unlocked and _heistWork.ready and _heistWork.state.stage is 'prep'>>
-      <<set _heistWork.state.shares to clone(_heistWork.split)>>
-      <<if _heistWork.state.campaign>>
-        <<set _heistWork.state.campaign.bank_rolls to [random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100)], _heistWork.state.campaign.alarm to Number(_heistWork.state.campaign.dock.alarm) + Number(_heistWork.state.campaign.reception.alarm)>>
+    <<if _heist_work.available and _heist_work.unlocked and _heist_work.ready and _heist_work.state.stage is 'prep'>>
+      <<set _heist_work.state.shares to clone(_heist_work.split)>>
+      <<if _heist_work.state.campaign>>
+        <<set _heist_work.state.campaign.bank_rolls to [random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100), random(1, 100)], _heist_work.state.campaign.alarm to Number(_heist_work.state.campaign.dock.alarm) + Number(_heist_work.state.campaign.reception.alarm)>>
       <</if>>
-      <<set _heistWork.state.rolls to {entry: random(1, 100), vault: random(1, 100), escape: random(1, 100), talk: random(1, 100)}, _heistWork.state.stage to 'entry'>>
+      <<set _heist_work.state.rolls to {entry: random(1, 100), vault: random(1, 100), escape: random(1, 100), talk: random(1, 100)}, _heist_work.state.stage to 'entry'>>
       <<endevent>><<pass 5>>
-      <<if _heistWork.available>><<goto 'Deadwood Street Heist'>><</if>>
+      <<if _heist_work.available>><<goto 'Deadwood Street Heist'>><</if>>
     <</if>>
   <</lanLink>><<dangerousText>><br>
 <<else>>
@@ -347,33 +347,33 @@
 <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Street Heist
-<<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-<<if _heistWork?.state.campaign>><<deadwood-heist-bank-scene>><<exit>><</if>>
-<<if !_heistWork>>
+<<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+<<if _heist_work?.state.campaign>><<deadwood-heist-bank-scene>><<exit>><</if>>
+<<if !_heist_work>>
   <<lanSwitch 'There is no bank operation to continue.' '当前没有待继续的银行行动。'>><br><br>
   <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
   <<exit>>
 <</if>>
-<<if _heistWork.state.fight>>
+<<if _heist_work.state.fight>>
   <<lanSwitch 'The confrontation is still in progress.' '冲突尚未结束。'>><br><br>
   <span id='next'><<lanLink ['Continue the confrontation', '继续应对冲突'] 'Deadwood Street Fight'>><</lanLink>></span><br>
   <<exit>>
 <</if>>
-<<set $location to _heistWork.state.stage is 'escape' ? 'town' : 'financial_centre', $outside to _heistWork.state.stage is 'escape' ? 1 : 0, $bus to 'high'>><<effects>>
-<<if !_heistWork.available>>
+<<set $location to _heist_work.state.stage is 'escape' ? 'town' : 'financial_centre', $outside to _heist_work.state.stage is 'escape' ? 1 : 0, $bus to 'high'>><<effects>>
+<<if !_heist_work.available>>
   <<lanSwitch 'You cannot continue the operation in your current circumstances.' '你现在无法继续这次行动。'>><br><br>
   <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
   <<exit>>
 <</if>>
-<<set _heistScout to _heistWork.crew.find(npc => npc.heist.role === 'scout'), _heistCarrier to _heistWork.crew.find(npc => npc.heist.role === 'carrier')>>
-<<switch _heistWork.state.stage>>
+<<set _heist_scout to _heist_work.crew.find(npc => npc.heist.role === 'scout'), _heist_carrier to _heist_work.crew.find(npc => npc.heist.role === 'carrier')>>
+<<switch _heist_work.state.stage>>
   <<case 'entry'>>
     <<language>>
       <<option 'EN'>>
         People still cross the public banking hall on ordinary business. Your agreement calls for something different. The hired pair have joined you; Wren checks that each knows the part agreed at the pub.<br><br>
-        <<if _heistWork.state.approach is 'quiet'>>
-          <<if (_heistScout?.skills.security ?? 0) gte 600>>
-            <<= _heistScout.name>> points out a detail that didn't match the earlier account. You take a moment to compare it with what you learned during the preparations.
+        <<if _heist_work.state.approach is 'quiet'>>
+          <<if (_heist_scout?.skills.security ?? 0) gte 600>>
+            <<= _heist_scout.name>> points out a detail that didn't match the earlier account. You take a moment to compare it with what you learned during the preparations.
           <<else>>
             The scout looks to you before committing to the next move. You will have to judge the earlier information for yourself.
           <</if>>
@@ -382,9 +382,9 @@
         <</if>>
       <<option 'CN'>>
         大厅里仍有人在办理普通业务，你们谈好的却是另一回事。两名雇员已经跟上，伦恩确认各人还记得在酒馆分好的活。<br><br>
-        <<if _heistWork.state.approach is 'quiet'>>
-          <<if (_heistScout?.skills.security ?? 0) gte 600>>
-            <<= _heistScout.name>>指出一处与先前说法不符的细节。你停了片刻，将它与筹备时核对过的消息进行比较。
+        <<if _heist_work.state.approach is 'quiet'>>
+          <<if (_heist_scout?.skills.security ?? 0) gte 600>>
+            <<= _heist_scout.name>>指出一处与先前说法不符的细节。你停了片刻，将它与筹备时核对过的消息进行比较。
           <<else>>
             侦察员先看向你，才准备跟上下一步。先前的消息是否可信，还得由你自己判断。
           <</if>>
@@ -392,35 +392,35 @@
           你们说好了公开强行推进。也许能多带出一些钱，但抵抗首先落到你身上，没人答应替你面对。
         <</if>>
     <</language>><br><br>
-    <<icon 'street/bank-vault.png'>><<lanLink ['Begin the robbery with the crew', '与同伙开始实施抢劫']>><<deadwood-street-heist-action 'enter'>><</lanLink>><<dangerousText>><<if _heistWork.state.approach is 'quiet'>> · <<lanSwitch 'Unnoticed entry: ' '不被察觉：'>><span class='teal'><<= _heistWork.chances.entry>>%</span><</if>><br>
+    <<icon 'street/bank-vault.png'>><<lanLink ['Begin the robbery with the crew', '与同伙开始实施抢劫']>><<deadwood-street-heist-action 'enter'>><</lanLink>><<dangerousText>><<if _heist_work.state.approach is 'quiet'>> · <<lanSwitch 'Unnoticed entry: ' '不被察觉：'>><span class='teal'><<= _heist_work.chances.entry>>%</span><</if>><br>
   <<case 'challenge'>>
     <<if $per_npc.deadwood_heist_guard>><<endevent>><<loadNPC 0 'deadwood_heist_guard'>><<person1>><</if>>
     <<language>>
       <<option 'EN'>>
-        <<if _heistWork.state.talked>>
+        <<if _heist_work.state.talked>>
           Your answer hasn't persuaded the guard. "That's enough. Stay where you are." The hired pair stop talking. Wren has moved away from the centre of the commotion; the next decision is yours.
         <<else>>
           "Hold on. What's happening here?" The guard stops you before the group can go further. The earlier quiet has broken. Wren glances at you. "You wanted to do the talking." The others wait within earshot.
         <</if>>
-        <<if _heistWork.conditionPenalty gt 20>>
+        <<if _heist_work.conditionPenalty gt 20>>
           <br><br>Your present condition makes it harder to keep your answer steady.
-        <<elseif _heistWork.skills.english gte 600>>
+        <<elseif _heist_work.skills.english gte 600>>
           <br><br>You can put an answer together without stumbling over it. Whether the guard will accept it is another matter.
         <</if>>
       <<option 'CN'>>
-        <<if _heistWork.state.talked>>
+        <<if _heist_work.state.talked>>
           你的回答没能说服守卫。“够了，待在原地。”两名雇员不再说话。伦恩已经离开动静最大的地方，接下来仍得由你作决定。
         <<else>>
           “等等，你们在做什么？”一行人还没能继续，守卫就拦住了你，先前的安静已经被打破。伦恩瞥了你一眼。“你不是要负责说话吗？”其余人就在旁边听着。
         <</if>>
-        <<if _heistWork.conditionPenalty gt 20>>
+        <<if _heist_work.conditionPenalty gt 20>>
           <br><br>你现在的身体与精神状态，让平稳地作答也困难了些。
-        <<elseif _heistWork.skills.english gte 600>>
+        <<elseif _heist_work.skills.english gte 600>>
           <br><br>你能把话组织清楚，不至于磕磕绊绊。守卫是否会接受，就是另一回事了。
         <</if>>
     <</language>><br><br>
-    <<if !_heistWork.state.talked and !$worn.face.type.includes('gag') and $per_npc.deadwood_heist_guard>>
-      <<socialiseicon 'ask'>><<lanLink ['Try to talk the guard down (0:05)', '试着与守卫交涉 (0:05)']>><<deadwood-street-heist-action 'talk'>><</lanLink>> · <<lanSwitch 'Success: ' '成功率：'>><span class='teal'><<= _heistWork.chances.talk>>%</span><br>
+    <<if !_heist_work.state.talked and !$worn.face.type.includes('gag') and $per_npc.deadwood_heist_guard>>
+      <<socialiseicon 'ask'>><<lanLink ['Try to talk the guard down (0:05)', '试着与守卫交涉 (0:05)']>><<deadwood-street-heist-action 'talk'>><</lanLink>> · <<lanSwitch 'Success: ' '成功率：'>><span class='teal'><<= _heist_work.chances.talk>>%</span><br>
     <<elseif $worn.face.type.includes('gag')>>
       <span class='grey'><<lanSwitch 'You cannot give a clear answer with your mouth obstructed.' '嘴被堵住，你无法清楚地作答。'>></span><br>
     <</if>>
@@ -428,48 +428,48 @@
       <<lanLink ['Resist and force the job through', '强行突围']>><<deadwood-street-heist-action 'resist'>><</lanLink>><<dangerousText>><br>
     <</if>>
   <<case 'vault'>>
-    <<set _heistPotential to _heistWork.terms.loot * (_heistWork.state.approach is 'loud' ? _heistWork.terms.loudLootRatio : 1)>>
-    <<set _heistVaultDuration to _heistWork.state.approach is 'loud' ? '(0:05)' : '(0:10)'>>
+    <<set _heist_potential to _heist_work.terms.loot * (_heist_work.state.approach is 'loud' ? _heist_work.terms.loudLootRatio : 1)>>
+    <<set _heist_vault_duration to _heist_work.state.approach is 'loud' ? '(0:05)' : '(0:10)'>>
     <<language>>
       <<option 'EN'>>
         The bustle of the hall sounds distant from the back room. The bags are still empty. You must decide how much to have carried out.<br><br>
-        <<if (_heistCarrier?.skills.athletics ?? 0) gte 600>>
-          <<= _heistCarrier.name>> checks the handles without being prompted. "Give me something I can keep hold of. More isn't better if it ends up on the floor."
+        <<if (_heist_carrier?.skills.athletics ?? 0) gte 600>>
+          <<= _heist_carrier.name>> checks the handles without being prompted. "Give me something I can keep hold of. More isn't better if it ends up on the floor."
         <<else>>
           The carrier shifts an empty bag between hands. "I can do my part. Just don't expect me to carry everything." You will have to help judge the load.
         <</if>>
-        <<if _heistWork.skills.physique gte 600>>
+        <<if _heist_work.skills.physique gte 600>>
           <br><br>Your own strength gives you a better chance of helping with a full load.
         <</if>>
-        <<if _heistWork.state.talked>>
+        <<if _heist_work.state.talked>>
           <br><br>You kept the earlier confrontation from becoming a fight. That hasn't restored the quiet outside.
         <</if>>
         <br><br>Wren has a bag ready. <<if C.npc.Wren.love gte 40>>"It's our money to count afterwards. Let's get it there first."<<else>>"My share is still my share. Decide before it gets too heavy to argue about."<</if>>
       <<option 'CN'>>
         大厅的动静从后面的工作间传来，钱袋仍是空的。现在得决定让人带走多少。<br><br>
-        <<if (_heistCarrier?.skills.athletics ?? 0) gte 600>>
-          不用催促，<<= _heistCarrier.name>>便检查了提手。“给我能拿稳的。掉到地上，再多也没用。”
+        <<if (_heist_carrier?.skills.athletics ?? 0) gte 600>>
+          不用催促，<<= _heist_carrier.name>>便检查了提手。“给我能拿稳的。掉到地上，再多也没用。”
         <<else>>
           搬运员把空袋子换了只手。“我能做自己的那一份，别指望我把所有东西都搬走。”你还得帮着掂量负担。
         <</if>>
-        <<if _heistWork.skills.physique gte 600>>
+        <<if _heist_work.skills.physique gte 600>>
           <br><br>你自己的力气，让帮忙带走满载的一份也多了些把握。
         <</if>>
-        <<if _heistWork.state.talked>>
+        <<if _heist_work.state.talked>>
           <br><br>你没让先前的交涉变成打斗，但外面并没有因此重新安静下来。
         <</if>>
         <br><br>伦恩已经拿好了袋子。<<if C.npc.Wren.love gte 40>>“出去再数我们的钱，先把它带出去。”<<else>>“我的那一份还是我的。趁还没重得让人吵起来，赶紧决定。”<</if>>
     <</language>><br><br>
-    <<icon 'street/cash-bundle.png'>><<lanLink `['Take a manageable share ' + _heistVaultDuration, '带走能稳稳拿住的一份 ' + _heistVaultDuration]`>><<deadwood-street-heist-action 'take-light'>><</lanLink>> · <<printmoney `Math.floor(_heistPotential * _heistWork.terms.lightRatio)`>><br>
-    <<icon 'street/money-holdall.png'>><<lanLink `['Try to carry the full haul ' + _heistVaultDuration, '试着满载带走 ' + _heistVaultDuration]`>><<deadwood-street-heist-action 'take-full'>><</lanLink>> · <<printmoney _heistPotential>> · <<lanSwitch 'Full haul: ' '满载成功率：'>><span class='teal'><<= _heistWork.chances.vault>>%</span><<dangerousText>><br>
+    <<icon 'street/cash-bundle.png'>><<lanLink `['Take a manageable share ' + _heist_vault_duration, '带走能稳稳拿住的一份 ' + _heist_vault_duration]`>><<deadwood-street-heist-action 'take-light'>><</lanLink>> · <<printmoney `Math.floor(_heist_potential * _heist_work.terms.lightRatio)`>><br>
+    <<icon 'street/money-holdall.png'>><<lanLink `['Try to carry the full haul ' + _heist_vault_duration, '试着满载带走 ' + _heist_vault_duration]`>><<deadwood-street-heist-action 'take-full'>><</lanLink>> · <<printmoney _heist_potential>> · <<lanSwitch 'Full haul: ' '满载成功率：'>><span class='teal'><<= _heist_work.chances.vault>>%</span><<dangerousText>><br>
     <span class='blue'><<lanSwitch 'Taking less by choice keeps 65% of the haul. A failed attempt at a full load leaves only 35% and raises the alarm.' '主动少拿可带走65%。勉强满载失败，则只剩35%，还会惊动外面的人。'>></span><br>
   <<case 'escape'>>
     <<language>>
       <<option 'EN'>>
         The group has reached the street. The scout watches the others as you lift the bag again.
-        <<if _heistWork.state.vaultFailed>>
+        <<if _heist_work.state.vault_failed>>
           The attempt to carry everything went wrong. Most of the money was left behind, and the noise has drawn attention.
-        <<elseif _heistWork.state.haul is 'full'>>
+        <<elseif _heist_work.state.haul is 'full'>>
           The full load drags at your arm. Keeping hold of all of it will slow you down.
         <<else>>
           You have left part of the money behind. The bags are easier to carry, though nobody looks relaxed.
@@ -477,30 +477,30 @@
         <br><br>Wren is already moving. <<if C.npc.Wren.love gte 40>>"Stay with it. I'm not counting an empty bag."<<else>>"I'm not waiting for anyone who stops to count it here."<</if>>
       <<option 'CN'>>
         一行人到了街上。你再次提起袋子时，侦察员看着其余人。
-        <<if _heistWork.state.vaultFailed>>
+        <<if _heist_work.state.vault_failed>>
           满载的尝试出了岔子。大半的钱没能带出来，动静也已经引来了注意。
-        <<elseif _heistWork.state.haul is 'full'>>
+        <<elseif _heist_work.state.haul is 'full'>>
           满载的钱袋坠着你的手臂，要全部拿稳会拖慢动作。
         <<else>>
           你们留下了一部分钱。袋子轻了些，但没人显得放松。
         <</if>>
         <br><br>伦恩已经动身。<<if C.npc.Wren.love gte 40>>“拿稳了。我可不想最后数个空袋子。”<<else>>“谁在这里停下来数钱，我可不会等。”<</if>>
     <</language>><br><br>
-    <<if _heistWork.vehicleReady>>
-      <<icon `'transport/' + _heistWork.vehicle.model + '.png'`>><<lanLink ['Leave in the agreed vehicle (0:20)', '乘约定的车撤离 (0:20)']>><<deadwood-street-heist-action 'drive'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heistWork.chances.escapeByCar>>%</span><br>
-      <<set _heistTransport to maplebirch.get('Transport'), _heistVehicle to _heistWork.vehicle>>
-      <<set _heistModel to _heistTransport.catalog.models.find(item => item.id === _heistVehicle.model)>>
-      <<if _heistVehicle.fuel gte _heistModel.fuel_use * (_heistWork.terms.escapeMinutes + _heistWork.terms.carefulMinutes)>>
-        <<icon `'transport/' + _heistWork.vehicle.model + '.png'`>><<lanLink ['Leave part behind and depart more carefully by car (0:30)', '留下部分钱后乘车谨慎撤离 (0:30)']>><<deadwood-street-heist-action 'drive-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heistWork.chances.escapeByCar + _heistWork.terms.carefulBonus)>>%</span><br>
+    <<if _heist_work.vehicleReady>>
+      <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave in the agreed vehicle (0:20)', '乘约定的车撤离 (0:20)']>><<deadwood-street-heist-action 'drive'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heist_work.chances.escapeByCar>>%</span><br>
+      <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
+      <<set _heist_model to _heist_transport.catalog.models.find(item => item.id === _heist_vehicle.model)>>
+      <<if _heist_vehicle.fuel gte _heist_model.fuel_use * (_heist_work.terms.escapeMinutes + _heist_work.terms.carefulMinutes)>>
+        <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave part behind and depart more carefully by car (0:30)', '留下部分钱后乘车谨慎撤离 (0:30)']>><<deadwood-street-heist-action 'drive-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeByCar + _heist_work.terms.carefulBonus)>>%</span><br>
       <<else>>
         <span class='grey'><<lanSwitch 'There is not enough fuel for the longer, careful departure.' '车辆的燃油不足以支持更久的谨慎撤离。'>></span><br>
       <</if>>
-    <<elseif _heistWork.state.vehicle isnot null>>
+    <<elseif _heist_work.state.vehicle isnot null>>
       <span class='grey'><<lanSwitch 'The agreed vehicle cannot be used here now.' '约定的车辆现在无法从这里出发。'>></span><br>
     <</if>>
     <<if !$worn.feet.type.includes('shackle')>>
-      <<getouticon>><<lanLink ['Try to get away on foot (0:20)', '试着步行脱身 (0:20)']>><<deadwood-street-heist-action 'run'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heistWork.chances.escapeOnFoot>>%</span><br>
-      <<getouticon>><<lanLink ['Leave part behind and withdraw more carefully on foot (0:30)', '留下部分钱后步行谨慎撤离 (0:30)']>><<deadwood-street-heist-action 'run-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heistWork.chances.escapeOnFoot + _heistWork.terms.carefulBonus)>>%</span><br>
+      <<getouticon>><<lanLink ['Try to get away on foot (0:20)', '试着步行脱身 (0:20)']>><<deadwood-street-heist-action 'run'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heist_work.chances.escapeOnFoot>>%</span><br>
+      <<getouticon>><<lanLink ['Leave part behind and withdraw more carefully on foot (0:30)', '留下部分钱后步行谨慎撤离 (0:30)']>><<deadwood-street-heist-action 'run-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeOnFoot + _heist_work.terms.carefulBonus)>>%</span><br>
     <</if>>
     <span class='blue'><<lanSwitch 'A careful departure leaves a fifth of the money behind and takes ten minutes longer. Failure loses the whole haul and can leave the crew injured or the carrier in custody.' '谨慎撤离会留下五分之一的钱，并多花十分钟。脱身失败会丢掉全部赃款，同伙也可能受伤，搬运员甚至会被扣留。'>></span><br>
   <<case 'settlement' 'closed'>>
@@ -511,9 +511,9 @@
     <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
     <<exit>>
 <</switch>>
-<<if !_heistWork.state.entered>>
+<<if !_heist_work.state.entered>>
   <<policeicon>><<lanLink ['Leave the plan and submit the information at the station (0:20)', '退出计划并去警局提交线索 (0:20)']>><<deadwood-street-heist-action 'contact'>><</lanLink>><br>
-<<elseif _heistWork.state.policePlan>>
+<<elseif _heist_work.state.police_plan>>
   <<policeicon>><<lanLink ['Follow the handover agreed with Grant (0:10)', '执行与格兰特约定的交接 (0:10)']>><<deadwood-street-heist-action 'sting'>><</lanLink>><br>
   <span class='blue'><<lanSwitch 'This openly exposes the arrangement. The hired crew may be taken into custody, and the others will know your part in it.' '这会公开暴露安排。雇员可能被带走，其余人也会知道你参与了交接。'>></span><br>
 <<else>>
@@ -523,8 +523,8 @@
 <<refuseicon>><<lanLink ['Leave the money and withdraw (0:20)', '放下钱并撤回 (0:20)']>><<deadwood-street-heist-action 'withdraw'>><</lanLink>><br>
 
 :: Deadwood Street Heist Handover
-<<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-<<if !_heistWork or _heistWork.state.stage isnot 'settlement' or _heistWork.state.outcome isnot 'sting'>>
+<<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+<<if !_heist_work or _heist_work.state.stage isnot 'settlement' or _heist_work.state.outcome isnot 'sting'>>
   <<lanSwitch 'There is no police handover waiting here.' '这里没有待办理的警方移交。'>><br><br>
   <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
   <<exit>>
@@ -532,28 +532,28 @@
 <<set $location to 'town', $outside to 1, $bus to 'high'>><<effects>>
 <<language>>
   <<option 'EN'>>
-    <<if _heistWork.state.lateReport>>
+    <<if _heist_work.state.late_report>>
       You step away from the others and ask to speak to the police. There is no arranged signal and no one waiting to vouch for you. An officer listens, then calls the station when you mention Grant.
     <<else>>
       You step out at the agreed handover. Officers separate you from the hires still with you. One calls the station to confirm your account with Grant.
     <</if>><br><br>
-    <<if _heistWork.state.campaign?.team.separated.includes('Wren') and !_heistWork.state.campaign.team.rejoined.includes('Wren')>>Wren is still out of sight.<<else>>Wren has slipped away in the confusion.<</if>> Landry stayed at the pub, but this will reach Landry soon enough. The officer keeps a hand near your arm. "We'll hear your statement at the station. That includes what you did."
+    <<if _heist_work.state.campaign?.team.separated.includes('Wren') and !_heist_work.state.campaign.team.rejoined.includes('Wren')>>Wren is still out of sight.<<else>>Wren has slipped away in the confusion.<</if>> Landry stayed at the pub, but this will reach Landry soon enough. The officer keeps a hand near your arm. "We'll hear your statement at the station. That includes what you did."
   <<option 'CN'>>
-    <<if _heistWork.state.lateReport>>
+    <<if _heist_work.state.late_report>>
       你离开同伙，主动要求与警方交谈。没有约好的信号，也没人等着替你担保。一名警员听着你的话，在听到格兰特的名字后联系了警局。
     <<else>>
       你按约定出面交接。警员把你与仍在身边的雇员分开，其中一人联系警局，请格兰特核对你的说法。
     <</if>><br><br>
-    <<if _heistWork.state.campaign?.team.separated.includes('Wren') and !_heistWork.state.campaign.team.rejoined.includes('Wren')>>伦恩仍不见踪影。<<else>>伦恩已经趁乱溜走。<</if>>兰德里留在酒馆，但消息迟早会传到那里。警员的手停在你的胳膊旁。“去警局做笔录。也包括你自己做过的事。”
-<</language>><<if _heistWork.state.betrayed>><<llove 'Landry'>><<llove 'Wren'>><</if>><br><br>
-<<if _heistWork.available>>
+    <<if _heist_work.state.campaign?.team.separated.includes('Wren') and !_heist_work.state.campaign.team.rejoined.includes('Wren')>>伦恩仍不见踪影。<<else>>伦恩已经趁乱溜走。<</if>>兰德里留在酒馆，但消息迟早会传到那里。警员的手停在你的胳膊旁。“去警局做笔录。也包括你自己做过的事。”
+<</language>><<if _heist_work.state.betrayed>><<llove 'Landry'>><<llove 'Wren'>><</if>><br><br>
+<<if _heist_work.available>>
   <<policeicon>><<lanLink ['Accompany the officers (1:00)', '跟警员走 (1:00)']>>
-    <<if _heistWork.available and _heistWork.state.stage is 'settlement' and _heistWork.state.outcome is 'sting'>>
-      <<set _heistDetained to maplebirch.get('StreetLife').bounties.wanted>>
+    <<if _heist_work.available and _heist_work.state.stage is 'settlement' and _heist_work.state.outcome is 'sting'>>
+      <<set _heist_detained to maplebirch.get('StreetLife').bounties.wanted>>
       <<endevent>><<pass 60>>
       <<if !$nextPassage and !$nextPassageCheck>>
         <<set $bus to 'barb'>>
-        <<if _heistDetained>>
+        <<if _heist_detained>>
           <<set $leftarm to 'bound', $rightarm to 'bound'>><<unbind>><<goto 'Police Cell'>>
         <<else>>
           <<goto 'Deadwood Street Detective'>>
@@ -564,43 +564,43 @@
 <</if>>
 
 :: Deadwood Street Heist Return
-<<set _heistWork to maplebirch.get('StreetLife')?.heist>>
+<<set _heist_work to maplebirch.get('StreetLife')?.heist>>
 <<set $location to 'town', $outside to 1, $bus to 'harvest'>><<effects>>
-<<if _heistWork?.state.stage is 'settlement' and !['reported', 'sting'].includes(_heistWork.state.outcome)>>
+<<if _heist_work?.state.stage is 'settlement' and !['reported', 'sting'].includes(_heist_work.state.outcome)>>
   <<language>>
     <<option 'EN'>>
-      You have left the financial centre behind and reached Harvest Street. <<if _heistWork.state.vehicle isnot null>>The car is parked by the kerb.<</if>><br><br>
-      <<if _heistWork.state.campaign and _heistWork.state.outcome is 'success'>>The bars are hidden away, but nobody has paid for them yet. Return to the smugglers' pub between nine in the morning and six in the evening to check the arrangements left for you.<<else>>Meet Landry at the smugglers' pub between nine in the morning and six in the evening to settle the job.<</if>>
+      You have left the financial centre behind and reached Harvest Street. <<if _heist_work.state.vehicle isnot null>>The car is parked by the kerb.<</if>><br><br>
+      <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>The bars are hidden away, but nobody has paid for them yet. Return to the smugglers' pub between nine in the morning and six in the evening to check the arrangements left for you.<<else>>Meet Landry at the smugglers' pub between nine in the morning and six in the evening to settle the job.<</if>>
     <<option 'CN'>>
-      你已经离开金融中心，来到了丰收街。<<if _heistWork.state.vehicle isnot null>>车停在路边。<</if>><br><br>
-      <<if _heistWork.state.campaign and _heistWork.state.outcome is 'success'>>金条已经藏好，却还没换成钱。上午九点至下午六点，回走私者酒馆看看留给你的安排。<<else>>上午九点至下午六点，可以去走私者酒馆找兰德里结清这趟买卖。<</if>>
+      你已经离开金融中心，来到了丰收街。<<if _heist_work.state.vehicle isnot null>>车停在路边。<</if>><br><br>
+      <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>金条已经藏好，却还没换成钱。上午九点至下午六点，回走私者酒馆看看留给你的安排。<<else>>上午九点至下午六点，可以去走私者酒馆找兰德里结清这趟买卖。<</if>>
   <</language>><br><br>
 <</if>>
 <<deadwood-street-heist-losses>>
 <<getouticon>><<lanLink ['Continue along Harvest Street', '回到丰收街'] 'Harvest Street'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Street Heist Debrief
-<<set _heistWork to maplebirch.get('StreetLife')?.heist>>
-<<if !_heistWork or !['settlement', 'closed'].includes(_heistWork.state.stage)>>
+<<set _heist_work to maplebirch.get('StreetLife')?.heist>>
+<<if !_heist_work or !['settlement', 'closed'].includes(_heist_work.state.stage)>>
   <<lanSwitch 'There is no completed operation to settle here.' '这里没有待结算的行动。'>><br><br>
   <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
   <<exit>>
 <</if>>
-<<if _heistWork.state.campaign and _heistWork.state.outcome is 'success'>>
+<<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>
   <<deadwood-heist-gold-debrief>>
   <<getouticon>><<lanLink ['Return to the smugglers’ pub', '回到走私者酒馆'] 'Smuggler Pub'>><</lanLink>><br><<exit>>
 <</if>>
-<<set _heistPolice to ['reported', 'sting'].includes(_heistWork.state.outcome), _heistArrested to _heistWork.state.crew.filter(key => $per_npc[key]?.heist?.status is 'arrested').length>>
-<<if !_heistPolice and (!_heistWork.atMeeting or !_heistWork.meetingAvailable)>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
-<<set $location to _heistPolice ? 'police_station' : 'underground', $outside to 0>>
-<<if _heistPolice>><<set $bus to 'barb'>><<else>><<unset $bus>><</if>><<effects>>
+<<set _heist_police to ['reported', 'sting'].includes(_heist_work.state.outcome), _heist_arrested to _heist_work.state.crew.filter(key => $per_npc[key]?.heist?.status is 'arrested').length>>
+<<if !_heist_police and (!_heist_work.atMeeting or !_heist_work.meetingAvailable)>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
+<<set $location to _heist_police ? 'police_station' : 'underground', $outside to 0>>
+<<if _heist_police>><<set $bus to 'barb'>><<else>><<unset $bus>><</if>><<effects>>
 <<language>>
   <<option 'EN'>>
-    <<switch _heistWork.state.outcome>>
+    <<switch _heist_work.state.outcome>>
       <<case 'success'>>
         Landry moves a glass aside for the bags. "First we count. Then everyone gets what we agreed." Wren rests against the back of a chair, keeping an eye on the door. The hired pair wait at the other end of the table.<br><br>
-        The money brought back amounts to <<printmoney _heistWork.state.loot>>. Your agreed share is <span class='gold'><<= _heistWork.split.pc>>%</span>: <<printmoney _heistWork.payout>>.
-        <<if _heistWork.state.policePlan>>
+        The money brought back amounts to <<printmoney _heist_work.state.loot>>. Your agreed share is <span class='gold'><<= _heist_work.split.pc>>%</span>: <<printmoney _heist_work.payout>>.
+        <<if _heist_work.state.police_plan>>
           <br><br>You didn't follow the arrangement with Grant. The station has checked your earlier account against what happened at the bank; the agreed handover never happened.
         <</if>>
       <<case 'reported'>>
@@ -610,7 +610,7 @@
           The duty officer files your statement with the preparatory material. Grant is away from the desk; the payment must wait.
         <</if>> The station will check the people and arrangements you named. Landry has received no account of this conversation.
       <<case 'sting'>>
-        <<if _heistArrested gt 0>><<= _heistArrested>> of your hires have been taken into custody.<<else>>None of your hires were with you at the handover.<</if>> <<if _heistWork.state.campaign?.team.separated.includes('Wren') and !_heistWork.state.campaign.team.rejoined.includes('Wren')>>Wren is still unaccounted for;<<else>>Wren got clear during the confusion;<</if>> Landry was never at the bank. Your part in the handover is no longer a private matter.<br><br>
+        <<if _heist_arrested gt 0>><<= _heist_arrested>> of your hires have been taken into custody.<<else>>None of your hires were with you at the handover.<</if>> <<if _heist_work.state.campaign?.team.separated.includes('Wren') and !_heist_work.state.campaign.team.rejoined.includes('Wren')>>Wren is still unaccounted for;<<else>>Wren got clear during the confusion;<</if>> Landry was never at the bank. Your part in the handover is no longer a private matter.<br><br>
         <<if maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
           Grant turns a page in the notebook. "Now tell me what you actually did. Helping at the end doesn't erase what happened before it."
         <<else>>
@@ -624,11 +624,11 @@
         The operation has ended with you in custody. The station has its own record to deal with; there is no money waiting to be divided at the pub.
     <</switch>>
   <<option 'CN'>>
-    <<switch _heistWork.state.outcome>>
+    <<switch _heist_work.state.outcome>>
       <<case 'success'>>
         兰德里把杯子挪到一旁，给钱袋腾出地方。“先数清楚，再按说好的分。”伦恩靠着椅背，仍留意着门口，两名雇员在桌子的另一头等着。<br><br>
-        带回的钱一共是<<printmoney _heistWork.state.loot>>。按约定，你拿<span class='gold'><<= _heistWork.split.pc>>%</span>，也就是<<printmoney _heistWork.payout>>。
-        <<if _heistWork.state.policePlan>>
+        带回的钱一共是<<printmoney _heist_work.state.loot>>。按约定，你拿<span class='gold'><<= _heist_work.split.pc>>%</span>，也就是<<printmoney _heist_work.payout>>。
+        <<if _heist_work.state.police_plan>>
           <br><br>你没有执行与格兰特的约定。警局已经把你先前的陈述与现场记录核对过，说好的交接没有发生。
         <</if>>
       <<case 'reported'>>
@@ -638,7 +638,7 @@
           值班警员把你的笔录与筹备材料归到一起。格兰特不在桌前，领款还得等等。
         <</if>>警局会核验你说的人员与安排，兰德里尚不知道这次谈话的经过。
       <<case 'sting'>>
-        <<if _heistArrested gt 0>><<= _heistArrested>>名雇员已经被带走。<<else>>交接时，没有雇员跟在你身边。<</if>><<if _heistWork.state.campaign?.team.separated.includes('Wren') and !_heistWork.state.campaign.team.rejoined.includes('Wren')>>伦恩仍下落不明，<<else>>伦恩趁乱脱身了，<</if>>兰德里则从未到过银行。你参与交接的事，已不再是秘密。<br><br>
+        <<if _heist_arrested gt 0>><<= _heist_arrested>>名雇员已经被带走。<<else>>交接时，没有雇员跟在你身边。<</if>><<if _heist_work.state.campaign?.team.separated.includes('Wren') and !_heist_work.state.campaign.team.rejoined.includes('Wren')>>伦恩仍下落不明，<<else>>伦恩趁乱脱身了，<</if>>兰德里则从未到过银行。你参与交接的事，已不再是秘密。<br><br>
         <<if maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
           格兰特翻过记事簿的一页。“现在，说说你实际上做过什么。最后帮了忙，不等于前面的事就没发生。”
         <<else>>
@@ -653,20 +653,20 @@
     <</switch>>
 <</language>><br><br>
 <<deadwood-street-heist-losses>>
-<<lanSwitch 'Recorded expenses: ' '已记录支出：'>><<printmoney _heistWork.state.spent>><br>
-<<if _heistWork.state.outcome is 'success'>>
-  <<lanSwitch 'Your share after those expenses: ' '分账扣除上述支出后：'>><<printmoney `_heistWork.payout - _heistWork.state.spent`>><br>
-<<elseif ['reported', 'sting'].includes(_heistWork.state.outcome)>>
-  <<lanSwitch 'Police payment after those expenses, if you can collect: ' '能够领款时，警方报酬扣除上述支出后：'>><<printmoney `_heistWork.terms.reward - _heistWork.state.spent`>><br>
+<<lanSwitch 'Recorded expenses: ' '已记录支出：'>><<printmoney _heist_work.state.spent>><br>
+<<if _heist_work.state.outcome is 'success'>>
+  <<lanSwitch 'Your share after those expenses: ' '分账扣除上述支出后：'>><<printmoney `_heist_work.payout - _heist_work.state.spent`>><br>
+<<elseif ['reported', 'sting'].includes(_heist_work.state.outcome)>>
+  <<lanSwitch 'Police payment after those expenses, if you can collect: ' '能够领款时，警方报酬扣除上述支出后：'>><<printmoney `_heist_work.terms.reward - _heist_work.state.spent`>><br>
 <</if>><br>
-<<if _heistWork.state.settled>>
+<<if _heist_work.state.settled>>
   <span class='green'><<lanSwitch 'This operation has been settled.' '这次行动已经结清。'>></span>
-  <<if _heistWork.state.outcome is 'success'>><<glove 'Landry'>><<glove 'Wren'>><<elseif _heistPolice>><<glove 'Grant'>><</if>>
-  <<if _heistWork.state.policePlan and _heistWork.state.entered and !_heistPolice>><<llove 'Grant'>><</if>><br><br>
-<<elseif _heistWork.available>>
-  <<if _heistPolice>>
-    <<if _heistWork.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-      <<icon 'street/job-payment.png'>><<lanLink ['Collect the verified payment and close the operation', '领取核验后的报酬并结案'] 'Deadwood Street Heist Debrief'>><<deadwood-street-heist-settle>><</lanLink>> · <<printmoney _heistWork.terms.reward>><br>
+  <<if _heist_work.state.outcome is 'success'>><<glove 'Landry'>><<glove 'Wren'>><<elseif _heist_police>><<glove 'Grant'>><</if>>
+  <<if _heist_work.state.police_plan and _heist_work.state.entered and !_heist_police>><<llove 'Grant'>><</if>><br><br>
+<<elseif _heist_work.available>>
+  <<if _heist_police>>
+    <<if _heist_work.grantAvailable and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+      <<icon 'street/job-payment.png'>><<lanLink ['Collect the verified payment and close the operation', '领取核验后的报酬并结案'] 'Deadwood Street Heist Debrief'>><<deadwood-street-heist-settle>><</lanLink>> · <<printmoney _heist_work.terms.reward>><br>
     <<else>>
       <span class='blue'><<lanSwitch 'Return while Grant is at the station and your own outstanding record allows payment.' '等格兰特在警局、且你自己的待处理记录允许领款时再来。'>></span><br>
     <</if>>
@@ -675,10 +675,10 @@
   <</if>>
 <</if>>
 <br>
-<<if _heistWork.businessCrew.length and _heistWork.atMeeting and _heistWork.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
+<<if _heist_work.businessCrew.length and _heist_work.atMeeting and _heist_work.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
   <<socialiseicon 'ask'>><<lanLink ['Ask the former crew about ordinary work', '向原班雇员打听普通差事'] 'Deadwood Street Heist Contacts'>><<endevent>><</lanLink>><br>
 <</if>>
-<<if _heistPolice>>
+<<if _heist_police>>
   <<getouticon>><<lanLink ['Return to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>><br>
 <<else>>
   <<getouticon>><<lanLink ['Return to the smugglers’ pub', '返回走私者酒馆'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>

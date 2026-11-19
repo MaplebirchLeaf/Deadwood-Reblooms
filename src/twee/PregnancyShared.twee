@@ -1,13 +1,13 @@
 :: Deadwood Pregnancy Widgets [widget]
 <<widget 'deadwood-pregnancy-state'>>
   <<set _pregnancy_name to _args[0]>>
-  <<set _pregnancy_record to getLabouringPregnancy(_pregnancy_name) ?? getActivePregnancies(_pregnancy_name)[0]>>
+  <<set _pregnancy_record to getLabouringPregnancy(_pregnancy_name)>>
   <<set $_pregnancy_recent to $pregnancies.findLast(record => record.carrier === _pregnancy_name
     && record.deliveredDate !== null && Time.date.timeStamp - record.deliveredDate < 7 * TimeConstants.secondsPerDay
     && knowsPregnancy(record.pregnancyId, 'pc'))>>
   <<set _pregnancy_known to !!_pregnancy_record and knowsPregnancy(_pregnancy_record.pregnancyId, 'pc')>>
   <<set _pregnancy_aware to !!_pregnancy_record and knowsPregnancy(_pregnancy_record.pregnancyId, _pregnancy_name)>>
-  <<set _pregnancy_birth to npcPregnancyEnding(_pregnancy_name)>>
+  <<set _pregnancy_birth to Boolean(_pregnancy_record?.waterBreaking)>>
   <<set _pregnancy_reveal to _pregnancy_record and !talkedAboutPregnancy(_pregnancy_name, 'pc', _pregnancy_record.pregnancyId)
     and (_pregnancy_known or _pregnancy_aware or npcBellyVisible(_pregnancy_name))>>
   <<if !_pregnancy_birth and !_pregnancy_reveal and !_pregnancy_known>>
@@ -107,7 +107,7 @@
 <</widget>>
 
 <<widget 'deadwood-pregnancy-answer-links'>>
-  <<set $_pregnancyCareGain to ($DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []).length is 0>>
+  <<set $_pregnancy_care_gain to ($DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []).length is 0>>
   <<capture _pregnancy_name>>
     <<loveicon 'hug'>><<lanLink ['Tell them you are here to listen (0:05)', '告诉对方，你会认真听 (0:05)'] _args[0]>>
       <<deadwood-pregnancy-context _pregnancy_name>>
@@ -116,7 +116,7 @@
         <<setTalkedAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
         <<deadwood-pregnancy-care-action _pregnancy_name 'comfort' 5>>
       <</if>>
-    <</lanLink>><<if $_pregnancyCareGain>><<glove _pregnancy_name>><<lstress>><</if>><br>
+    <</lanLink>><<if $_pregnancy_care_gain>><<glove _pregnancy_name>><<lstress>><</if>><br>
     <<socialiseicon 'ask'>><<lanLink ['Ask what needs doing first (0:05)', '询问眼前需要帮什么 (0:05)'] _args[0]>>
       <<deadwood-pregnancy-context _pregnancy_name>>
       <<if _pregnancy_context and _pregnancy_reveal and !_pregnancy_birth>>
@@ -124,7 +124,7 @@
         <<setTalkedAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
         <<deadwood-pregnancy-care-action _pregnancy_name 'practical' 5>>
       <</if>>
-    <</lanLink>><<if $_pregnancyCareGain>><<glove _pregnancy_name>><<lstress>><</if>><br>
+    <</lanLink>><<if $_pregnancy_care_gain>><<glove _pregnancy_name>><<lstress>><</if>><br>
   <</capture>>
   <<deadwood-pregnancy-return _pregnancy_name>>
 <</widget>>
@@ -240,9 +240,6 @@
     <<option 'CN'>>
       救护人员把人交给产科医护。你等护士安排好，才搬了把椅子坐到床边。护士讲起接下来的步骤时，<<he>>朝你伸出手。
   <</language>><br><br>
-  <<setKnowsAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
-  <<setKnowsAboutPregnancy _pregnancy_name _pregnancy_name _pregnancy_record.pregnancyId>>
-  <<setTalkedAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
   <<birthUi _pregnancy_name 'hospital' 'home' 'Deadwood Pregnancy After' 180>>
 <</if>>
 

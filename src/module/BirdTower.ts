@@ -130,19 +130,19 @@ class BirdTower extends Module {
     return 3 + party + (party > 0 && this.state.seen.subadult === true && this.state.seen.immature === true ? 1 : 0);
   }
 
-  /** 按性格筛选本次随行队伍，写回原版共享的 _tempIDs 与 _length。 */
+  /** 按性格筛选本次随行队伍，写回共享的 _bird_candidate_ids 与 _length。 */
   public selectTrait(trait: BirdTowerTrait): number {
-    T.tempIDs = this.party.filter(child => child.development.trait === trait).map(child => child.childId);
-    T.length = T.tempIDs.length;
+    T.bird_candidate_ids = this.party.filter(child => child.development.trait === trait).map(child => child.childId);
+    T.length = T.bird_candidate_ids.length;
     return T.length;
   }
 
-  /** 把活跃鹰崽写回原版共享的 _tempIDs 与 _length。 */
+  /** 把活跃鹰崽写回共享的 _bird_candidate_ids 与 _length。 */
   public selectActive(location = 'tower'): number {
-    T.tempIDs = this.at(location)
+    T.bird_candidate_ids = this.at(location)
       .filter(child => child.development.activity !== 'hunting')
       .map(child => child.childId);
-    T.length = T.tempIDs.length;
+    T.length = T.bird_candidate_ids.length;
     return T.length;
   }
 
@@ -158,14 +158,17 @@ class BirdTower extends Module {
   /** 普通喂食、逐只喂食和分食共用库存检查与成长记录。 */
   public feed(target: number | 'all' | 'share' = 'all'): number[] {
     const stock = V.bird.materials.lurkers;
-    const children = typeof target === 'number' ? this.hungry.filter(child => child.childId === target) : this.hungry;
-    const receipt: BirdTowerState['feeding'] = { ids: [], spent: 0, remaining: stock, waiting: this.hungry.map(child => child.childId) };
+    const hungry = this.hungry;
+    const children = typeof target === 'number' ? hungry.filter(child => child.childId === target) : hungry;
+    const receipt: BirdTowerState['feeding'] = { ids: [], spent: 0, remaining: stock, waiting: hungry.map(child => child.childId) };
     this.state.feeding = receipt;
     if (!children.length || !(stock > 0)) return [];
     const cost = typeof target === 'number' || !children.some(child => getChildDays(child.childId) >= 35) ? 1 : children.length;
     if (target !== 'share' && stock < cost) return [];
     const spent = target === 'share' ? Math.min(stock, cost) : cost;
     const portion = spent / cost;
+    const eating = new DateTime(Time.date).addHours(-3);
+    const activity_day = Math.floor((eating.timeStamp - Time.startDate.timeStamp) / TimeConstants.secondsPerDay);
     V.bird.materials.lurkers -= spent;
     for (const child of children) {
       this.init(child.childId);
@@ -173,8 +176,7 @@ class BirdTower extends Module {
       // 分食累加可能产生浮点误差，整餐份额保持整数。
       child.development.fed_daily = Math.abs(fed - Math.round(fed)) < 1e-9 ? Math.round(fed) : fed;
       child.development.activity = 'lurkerEat';
-      const eating = new DateTime(Time.date).addHours(-3);
-      child.development.activityDay = Math.floor((eating.timeStamp - Time.startDate.timeStamp) / TimeConstants.secondsPerDay);
+      child.development.activityDay = activity_day;
       child.development.activityHour = eating.hour;
     }
     receipt.ids = children.map(child => child.childId);
@@ -256,14 +258,14 @@ class BirdTower extends Module {
     return { followers, caught: followers.slice(0, random(0, followers.length)) };
   }
 
-  /** 把当前狩猎队伍中还没吃饱的鹰崽写回 _tempIDs，并让它们就地进食。 */
+  /** 把当前狩猎队伍中还没吃饱的鹰崽写回 _bird_candidate_ids，并让它们就地进食。 */
   public hungryParty(loot: number): number {
     const available = Math.max(0, Math.floor(loot));
-    T.tempIDs = this.party
+    T.bird_candidate_ids = this.party
       .filter(child => this.needsFood(child))
       .slice(0, available)
       .map(child => child.childId);
-    for (const id of T.tempIDs) {
+    for (const id of T.bird_candidate_ids) {
       this.init(id);
       const child = V.childRecords[id] as HawkChild;
       child.development.activity = 'lurkerEat';
@@ -271,7 +273,7 @@ class BirdTower extends Module {
       child.development.activityDay = Time.days;
       child.development.activityHour = Time.hour;
     }
-    T.length = T.tempIDs.length;
+    T.length = T.bird_candidate_ids.length;
     return T.length;
   }
 
@@ -287,13 +289,13 @@ class BirdTower extends Module {
   }
 
   /** 初始化已孵化鹰崽的成长数据，重复调用保留已有值。 */
-  public init(childId: number): void {
-    const child = V.childRecords[childId] as HawkChild | undefined;
+  public init(child_id: number): void {
+    const child = V.childRecords[child_id] as HawkChild | undefined;
     if (child?.species !== 'hawk' || !childIsBorn(child)) return;
     // 缺失累计按真实出生年龄建立每天一顿的基线，收养日期不改变营养年龄。
     child.development.fed_total ??= child.bornDate == null ? 0 : Math.max(0, window.childAgeOf(child));
     child.development.fed_daily ??= 0;
-    const days = getChildDays(childId);
+    const days = getChildDays(child_id);
     child.development.stage ??= BIRD_TOWER_STAGES.find(entry => days >= entry.from && days <= entry.to)?.stage ?? 'ERROR';
     this.assignTrait(child, days);
   }
@@ -318,23 +320,23 @@ class BirdTower extends Module {
   }
 
   /** 按原版刷新间隔挑选活动，尚未归巢的独自狩猎不会被日常活动覆盖。 */
-  public activity(childId: number): void {
-    const child = V.childRecords[childId] as HawkChild | undefined;
+  public activity(child_id: number): void {
+    const child = V.childRecords[child_id] as HawkChild | undefined;
     if (child?.species !== 'hawk' || !childIsBorn(child)) return;
-    this.init(childId);
-    const { activity, activityDay = Time.days, activityHour = Time.hour } = child.development;
+    this.init(child_id);
+    const { activity, activityDay: activity_day = Time.days, activityHour: activity_hour = Time.hour } = child.development;
     if (activity === 'hunting') {
       child.development.timer ??= 30;
       if (Number.isFinite(child.development.timer)) return;
     }
     // activityDay 属于从开局时刻起算的 24 小时区间，其边界不是午夜。
-    const dayStart = Time.startDate.timeStamp + activityDay * TimeConstants.secondsPerDay;
-    let activityAt = Math.floor(dayStart / TimeConstants.secondsPerDay) * TimeConstants.secondsPerDay + activityHour * TimeConstants.secondsPerHour;
-    if (activityAt < dayStart) activityAt += TimeConstants.secondsPerDay;
+    const day_start = Time.startDate.timeStamp + activity_day * TimeConstants.secondsPerDay;
+    let activity_at = Math.floor(day_start / TimeConstants.secondsPerDay) * TimeConstants.secondsPerDay + activity_hour * TimeConstants.secondsPerHour;
+    if (activity_at < day_start) activity_at += TimeConstants.secondsPerDay;
     // 回拨时间后保留未来记录，不为推进活动而把它强移到过去。
-    const elapsed = Math.max(0, (Time.date.timeStamp - activityAt) / TimeConstants.secondsPerHour);
+    const elapsed = Math.max(0, (Time.date.timeStamp - activity_at) / TimeConstants.secondsPerHour);
     if (elapsed < 4 && !(Time.hour === 7 && elapsed >= 2) && activity !== 'noEvent') return;
-    const days = getChildDays(childId);
+    const days = getChildDays(child_id);
     const night = Time.dayState === 'night' && V.bird.state === 'home' && ['sleep', 'rest', 'brood'].includes(V.bird.activity);
     const pool: string[] = [];
     const push = (...items: string[]) => pool.push(...items);
@@ -436,7 +438,7 @@ class BirdTower extends Module {
     const hatched = new DateTime(Time.date).addDays(-200).timeStamp;
     const laid = new DateTime(hatched).addDays(-28).timeStamp;
     const conceived = new DateTime(laid).addDays(-14).timeStamp;
-    const pregnancyId = pushPregnancyRecord({
+    const pregnancy_id = pushPregnancyRecord({
       carrier: 'unknown hawk',
       carrierSpecies: 'hawk',
       donor: 'unknown hawk',
@@ -449,12 +451,12 @@ class BirdTower extends Module {
       hatchDelay: 0,
       layCare: 0
     });
-    const childId = pushChildRecord({ pregnancyId, species: 'hawk', name, gender, features, bornDate: hatched });
-    const child = V.childRecords[childId] as HawkChild;
+    const child_id = pushChildRecord({ pregnancyId: pregnancy_id, species: 'hawk', name, gender, features, bornDate: hatched });
+    const child = V.childRecords[child_id] as HawkChild;
     beginRearing(child, 'otherNest', 'unknown');
     child.development.trait = trait;
-    this.init(childId);
-    return childId;
+    this.init(child_id);
+    return child_id;
   }
 }
 

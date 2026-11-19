@@ -27,7 +27,7 @@ class Achievements {
       case 'LifeSimulation': {
         maplebirch.dynamic.regStateEvent('append', 'life-simulation-history-feat', {
           output: 'earnFeat "Local History Exhibition"',
-          cond: () => V.feats?.currentSave['Local History Exhibition'] === undefined && V.LifeSimulation?.historyProject?.status === 'won'
+          cond: () => V.feats?.currentSave['Local History Exhibition'] === undefined && V.LifeSimulation?.history_project?.status === 'won'
         });
 
         maplebirch.dynamic.regStateEvent('append', 'life-simulation-president-feat', {

@@ -19,70 +19,70 @@
 
 <!-- 所有实际动作先留足营业时间，再在耗时后复核同一笔交易和原版强制状态。 -->
 <<widget 'deadwood-heist-gold-trade'>>
-  <<set _goldAction to _args[0], _gold_done to false>>
+  <<set _gold_action to _args[0], _gold_done to false>>
   <<deadwood-heist-gold-check>>
   <<if !_gold_here or _gold_trade.stage gte 5 or !['Deadwood Street Heist Gold', 'Deadwood Street Heist Gold Appointment', 'Deadwood Street Heist Gold Recovery', 'Deadwood Street Heist Aftermath'].includes($passage)>><<exit>><</if>>
-  <<set _goldSaved to _gold_trade, _goldStage to _gold_trade.stage, _goldSource to $passage, _goldToday to Math.floor(Time.days), _goldMinutes to 0, _goldAllowed to false>>
-  <<switch _goldAction>>
+  <<set _gold_saved to _gold_trade, _gold_stage to _gold_trade.stage, _gold_source to $passage, _gold_today to Math.floor(Time.days), _gold_minutes to 0, _gold_allowed to false>>
+  <<switch _gold_action>>
     <<case 'careful' 'quick'>>
-      <<set _goldAllowed to _goldStage is 0 and (_goldAction is 'quick' or _gold_campaign.aftermath.landry isnot 'left'), _goldMinutes to 5>>
+      <<set _gold_allowed to _gold_stage is 0 and (_gold_action is 'quick' or _gold_campaign.aftermath.landry isnot 'left'), _gold_minutes to 5>>
     <<case 'attend'>>
-      <<set _goldAllowed to _goldStage is 1 and _goldToday is _gold_trade.day and _goldToday gte _gold.ready_day, _goldMinutes to 10>>
+      <<set _gold_allowed to _gold_stage is 1 and _gold_today is _gold_trade.day and _gold_today gte _gold.ready_day, _gold_minutes to 10>>
     <<case 'missed'>>
-      <<set _goldAllowed to [1, 2].includes(_goldStage) and _goldToday gt _gold_trade.day>>
+      <<set _gold_allowed to [1, 2].includes(_gold_stage) and _gold_today gt _gold_trade.day>>
     <<case 'reschedule' 'switch'>>
-      <<set _goldAllowed to !_gold_trade.handed_over and ((_goldStage is 4 and _gold_trade.reason is 'missed') or (_goldAction is 'switch' and [1, 2].includes(_goldStage))), _goldMinutes to 5>>
+      <<set _gold_allowed to !_gold_trade.handed_over and ((_gold_stage is 4 and _gold_trade.reason is 'missed') or (_gold_action is 'switch' and [1, 2].includes(_gold_stage))), _gold_minutes to 5>>
     <<case 'weigh' 'papers'>>
-      <<set _goldAllowed to _goldStage is 2 and _gold_trade.amount is 0 and _goldToday is _gold_trade.day, _goldMinutes to 15>>
+      <<set _gold_allowed to _gold_stage is 2 and _gold_trade.amount is 0 and _gold_today is _gold_trade.day, _gold_minutes to 15>>
     <<case 'bargain'>>
-      <<set _goldAllowed to _goldStage is 2 and _gold_trade.amount gt 0 and !_gold_trade.reason.includes('bargained') and _goldToday is _gold_trade.day and !$worn.face.type.includes('gag'), _goldMinutes to 10>>
+      <<set _gold_allowed to _gold_stage is 2 and _gold_trade.amount gt 0 and !_gold_trade.reason.includes('bargained') and _gold_today is _gold_trade.day and !$worn.face.type.includes('gag'), _gold_minutes to 10>>
     <<case 'accept'>>
-      <<set _goldAllowed to _goldStage is 2 and _gold_trade.amount gt 0 and _goldToday is _gold_trade.day, _goldMinutes to 10>>
+      <<set _gold_allowed to _gold_stage is 2 and _gold_trade.amount gt 0 and _gold_today is _gold_trade.day, _gold_minutes to 10>>
     <<case 'collect'>>
-      <<set _goldAllowed to _goldStage is 3 and _goldToday gte _gold_trade.day, _goldMinutes to 5>>
+      <<set _gold_allowed to _gold_stage is 3 and _gold_today gte _gold_trade.day, _gold_minutes to 5>>
     <<case 'documents'>>
-      <<set _goldAllowed to _goldStage is 4 and _gold_trade.handed_over and (_gold_trade.secured or (_gold_work.skills.maths gte 400 and _gold_campaign.aftermath.leads.includes('guarantee'))), _goldMinutes to 20>>
+      <<set _gold_allowed to _gold_stage is 4 and _gold_trade.handed_over and (_gold_trade.secured or (_gold_work.skills.maths gte 400 and _gold_campaign.aftermath.leads.includes('guarantee'))), _gold_minutes to 20>>
     <<case 'talk'>>
-      <<set _goldAllowed to _goldStage is 4 and _gold_trade.reason is 'default' and !$worn.face.type.includes('gag'), _goldMinutes to 15>>
+      <<set _gold_allowed to _gold_stage is 4 and _gold_trade.reason is 'default' and !$worn.face.type.includes('gag'), _gold_minutes to 15>>
     <<case 'assign'>>
-      <<set _goldAllowed to _goldStage is 4 and _gold_trade.handed_over, _goldMinutes to 15>>
+      <<set _gold_allowed to _gold_stage is 4 and _gold_trade.handed_over, _gold_minutes to 15>>
     <<case 'fight'>>
-      <<set _goldAllowed to _goldStage is 4 and ['default', 'default-talked'].includes(_gold_trade.reason), _goldMinutes to 5>>
+      <<set _gold_allowed to _gold_stage is 4 and ['default', 'default-talked'].includes(_gold_trade.reason), _gold_minutes to 5>>
     <<case 'abandon'>>
-      <<set _goldAllowed to true, _goldMinutes to 5>>
+      <<set _gold_allowed to true, _gold_minutes to 5>>
   <</switch>>
-  <<if !_goldAllowed>><<exit>><</if>>
-  <<if Time.hour * 60 + Time.minute + _goldMinutes gte 18 * 60>>
+  <<if !_gold_allowed>><<exit>><</if>>
+  <<if Time.hour * 60 + Time.minute + _gold_minutes gte 18 * 60>>
     <<replace '#heist-gold-feedback'>><span class='blue'><<lanSwitch 'There is not enough time to finish before the buyer leaves at six. Return earlier to continue.' '买家六点离开，剩下的时间不够办完。下次请早些来。'>></span><br><</replace>><<exit>>
   <</if>>
-  <<pass _goldMinutes>><<deadwood-heist-gold-check>>
-  <<if !_gold_here or _gold_trade isnot _goldSaved or _gold_trade.stage isnot _goldStage or $passage isnot _goldSource or Math.floor(Time.days) isnot _goldToday>><<exit>><</if>>
-  <<switch _goldAction>>
+  <<pass _gold_minutes>><<deadwood-heist-gold-check>>
+  <<if !_gold_here or _gold_trade isnot _gold_saved or _gold_trade.stage isnot _gold_stage or $passage isnot _gold_source or Math.floor(Time.days) isnot _gold_today>><<exit>><</if>>
+  <<switch _gold_action>>
     <<case 'careful' 'quick'>>
-      <<set _gold.buyer to _goldAction is 'careful' ? 'landry' : 'broker', _gold_trade.stage to 1, _gold_trade.day to Math.max(_gold.ready_day, _goldToday + (_goldAction is 'careful' ? 1 : 0)), _gold_trade.reason to 'appointed'>>
+      <<set _gold.buyer to _gold_action is 'careful' ? 'landry' : 'broker', _gold_trade.stage to 1, _gold_trade.day to Math.max(_gold.ready_day, _gold_today + (_gold_action is 'careful' ? 1 : 0)), _gold_trade.reason to 'appointed'>>
       <<if _gold_trade.rolls.length is 0>><<set _gold_trade.rolls to [random(1, 100), random(1, 100), random(1, 100), random(1, 100)]>><</if>>
     <<case 'attend'>>
       <<set _gold_trade.stage to 2, _gold_trade.reason to 'inspection'>>
     <<case 'missed'>>
       <<set _gold_trade.stage to 4, _gold_trade.reason to 'missed'>>
     <<case 'reschedule' 'switch'>>
-      <<if _goldAction is 'switch'>><<set _gold.buyer to _gold.buyer is 'landry' ? 'broker' : (_gold_campaign.aftermath.landry is 'left' ? 'broker' : 'landry')>><</if>>
-      <<set _gold_trade.stage to 1, _gold_trade.day to Math.max(_gold.ready_day, _goldToday + 1), _gold_trade.amount to 0, _gold_trade.secured to false, _gold_trade.reason to 'appointed', _gold_trade.reschedules += 1>>
+      <<if _gold_action is 'switch'>><<set _gold.buyer to _gold.buyer is 'landry' ? 'broker' : (_gold_campaign.aftermath.landry is 'left' ? 'broker' : 'landry')>><</if>>
+      <<set _gold_trade.stage to 1, _gold_trade.day to Math.max(_gold.ready_day, _gold_today + 1), _gold_trade.amount to 0, _gold_trade.secured to false, _gold_trade.reason to 'appointed', _gold_trade.reschedules += 1>>
     <<case 'weigh' 'papers'>>
-      <<set _goldSkill to _goldAction is 'weigh' ? _gold_work.skills.science : _gold_work.skills.maths, _goldGood to _gold_trade.rolls[0] lte Math.clamp(25 + _goldSkill * 0.06 - _gold_work.conditionPenalty, 5, 95)>>
-      <<set _goldRatio to _gold.buyer is 'landry' ? (_goldGood ? (_goldAction is 'weigh' ? 1 : 0.95) : 0.8) : (_goldGood ? 0.85 : 0.7)>>
-      <<set _gold_trade.amount to Math.floor(_gold.value * Math.max(50, Math.round(_goldRatio * 100) - Math.min(10, _gold_trade.reschedules * 2) - (_gold_campaign.aftermath.leads.includes('public_record') ? 5 : 0)) / 100), _gold_trade.secured to _goldAction is 'papers' and _goldGood, _gold_trade.reason to _goldAction + (_goldGood ? '-checked' : '-discounted')>>
-      <<if _goldAction is 'weigh'>><<scienceskill 5 'no_star'>><<else>><<mathsskill 5 'no_star'>><</if>>
+      <<set _gold_skill to _gold_action is 'weigh' ? _gold_work.skills.science : _gold_work.skills.maths, _gold_good to _gold_trade.rolls[0] lte Math.clamp(25 + _gold_skill * 0.06 - _gold_work.conditionPenalty, 5, 95)>>
+      <<set _gold_ratio to _gold.buyer is 'landry' ? (_gold_good ? (_gold_action is 'weigh' ? 1 : 0.95) : 0.8) : (_gold_good ? 0.85 : 0.7)>>
+      <<set _gold_trade.amount to Math.floor(_gold.value * Math.max(50, Math.round(_gold_ratio * 100) - Math.min(10, _gold_trade.reschedules * 2) - (_gold_campaign.aftermath.leads.includes('public_record') ? 5 : 0)) / 100), _gold_trade.secured to _gold_action is 'papers' and _gold_good, _gold_trade.reason to _gold_action + (_gold_good ? '-checked' : '-discounted')>>
+      <<if _gold_action is 'weigh'>><<scienceskill 5 'no_star'>><<else>><<mathsskill 5 'no_star'>><</if>>
     <<case 'bargain'>>
-      <<set _goldGood to _gold_trade.rolls[1] lte Math.clamp(20 + _gold_work.skills.english * 0.065 - _gold_work.conditionPenalty, 5, 95)>>
-      <<set _gold_trade.amount to Math.floor(Math.clamp(_gold_trade.amount + _gold.value * (_goldGood ? 0.05 : -0.02), 0, _gold.value * (_gold.buyer is 'landry' ? 1 : 0.9))), _gold_trade.reason += '-bargained'>>
+      <<set _gold_good to _gold_trade.rolls[1] lte Math.clamp(20 + _gold_work.skills.english * 0.065 - _gold_work.conditionPenalty, 5, 95)>>
+      <<set _gold_trade.amount to Math.floor(Math.clamp(_gold_trade.amount + _gold.value * (_gold_good ? 0.05 : -0.02), 0, _gold.value * (_gold.buyer is 'landry' ? 1 : 0.9))), _gold_trade.reason += '-bargained'>>
       <<englishskill 5 'no_star'>>
     <<case 'accept'>>
       <<set _gold_trade.handed_over to true, _gold_campaign.aftermath.choice to _gold.buyer>>
       <<if _gold.buyer is 'broker'>>
         <<set _gold_trade.deposit to 0, _gold.proceeds to _gold_trade.amount, _gold_trade.stage to 5, _gold_trade.reason to 'paid'>>
       <<else>>
-        <<set _gold_trade.deposit to Math.floor(_gold_trade.amount * 0.3), _gold.proceeds to _gold_trade.deposit, _gold_trade.stage to 3, _gold_trade.day to _goldToday + 2, _gold_trade.reason to 'balance'>>
+        <<set _gold_trade.deposit to Math.floor(_gold_trade.amount * 0.3), _gold.proceeds to _gold_trade.deposit, _gold_trade.stage to 3, _gold_trade.day to _gold_today + 2, _gold_trade.reason to 'balance'>>
       <</if>>
     <<case 'collect'>>
       <<if _gold_trade.rolls[2] lte (_gold_trade.secured ? 90 : 50 + _gold_work.contacts.landryTier * 10)>>
@@ -164,26 +164,26 @@
 <</widget>>
 
 <<widget 'deadwood-heist-gold-journal'>>
-  <<set _goldJournal to $StreetLife?.heist?.campaign?.gold, _goldJournalTrade to _goldJournal?.trade>>
-  <<if !_goldJournalTrade or $StreetLife.heist.campaign.aftermath.stage lt 5 or _goldJournal.bars lte 0 or _goldJournalTrade.stage gte 5>><<exit>><</if>>
+  <<set _gold_journal to $StreetLife?.heist?.campaign?.gold, _gold_journal_trade to _gold_journal?.trade>>
+  <<if !_gold_journal_trade or $StreetLife.heist.campaign.aftermath.stage lt 5 or _gold_journal.bars lte 0 or _gold_journal_trade.stage gte 5>><<exit>><</if>>
   <<lanSwitch 'Gold payment: ' '销金与收款：'>>
-  <<switch _goldJournalTrade.stage>>
+  <<switch _gold_journal_trade.stage>>
     <<case 0>><<lanSwitch 'Arrange a buyer at the smugglers’ pub, 09:00–18:00. The bars cannot be handed over before their agreed release day.' '09:00–18:00到走私者酒馆约买家。仍需等到金条可交接的日期。'>>
     <<case 1 2>>
-      <<if Math.floor(Time.days) gt _goldJournalTrade.day>><<lanSwitch 'You missed the appointment. Return to the smugglers’ pub, 09:00–18:00, to arrange another day or close the sale.' '已经错过约见。09:00–18:00回走私者酒馆改约，或明确放弃。'>><<else>><<lanSwitch 'Days until the inspection appointment: ' '距验货约见还有：'>><<= _goldJournalTrade.day - Math.floor(Time.days)>>。<<lanSwitch 'Attend at the smugglers’ pub, 09:00–18:00; check the weight, receipt and fixed price before handing anything over.' '约见当日09:00–18:00到走私者酒馆，先核对重量、凭据和固定报价，再决定交货。'>><</if>>
-    <<case 3>><<lanSwitch 'The gold has been handed over and the deposit received. Days until the balance is due: ' '已经交货并收定金。距尾款付款日还有：'>><<= Math.max(0, _goldJournalTrade.day - Math.floor(Time.days))>>。<<lanSwitch 'Collect at the smugglers’ pub, 09:00–18:00.' '09:00–18:00到走私者酒馆收取。'>>
-    <<case 4>><<if _goldJournalTrade.reason is 'missed'>><<lanSwitch 'Rearrange the missed inspection at the smugglers’ pub, 09:00–18:00.' '09:00–18:00到走私者酒馆重新约验货。'>><<else>><<lanSwitch 'The buyer has defaulted. Return to the smugglers’ pub, 09:00–18:00, with the receipt, negotiate, pursue the confrontation, transfer the claim or give it up explicitly.' '买家拖欠尾款。09:00–18:00到走私者酒馆，凭收据追讨、交涉、应对冲突、转让债权，或明确放弃。'>><</if>>
+      <<if Math.floor(Time.days) gt _gold_journal_trade.day>><<lanSwitch 'You missed the appointment. Return to the smugglers’ pub, 09:00–18:00, to arrange another day or close the sale.' '已经错过约见。09:00–18:00回走私者酒馆改约，或明确放弃。'>><<else>><<lanSwitch 'Days until the inspection appointment: ' '距验货约见还有：'>><<= _gold_journal_trade.day - Math.floor(Time.days)>>。<<lanSwitch 'Attend at the smugglers’ pub, 09:00–18:00; check the weight, receipt and fixed price before handing anything over.' '约见当日09:00–18:00到走私者酒馆，先核对重量、凭据和固定报价，再决定交货。'>><</if>>
+    <<case 3>><<lanSwitch 'The gold has been handed over and the deposit received. Days until the balance is due: ' '已经交货并收定金。距尾款付款日还有：'>><<= Math.max(0, _gold_journal_trade.day - Math.floor(Time.days))>>。<<lanSwitch 'Collect at the smugglers’ pub, 09:00–18:00.' '09:00–18:00到走私者酒馆收取。'>>
+    <<case 4>><<if _gold_journal_trade.reason is 'missed'>><<lanSwitch 'Rearrange the missed inspection at the smugglers’ pub, 09:00–18:00.' '09:00–18:00到走私者酒馆重新约验货。'>><<else>><<lanSwitch 'The buyer has defaulted. Return to the smugglers’ pub, 09:00–18:00, with the receipt, negotiate, pursue the confrontation, transfer the claim or give it up explicitly.' '买家拖欠尾款。09:00–18:00到走私者酒馆，凭收据追讨、交涉、应对冲突、转让债权，或明确放弃。'>><</if>>
   <</switch>><br>
 <</widget>>
 
 <<widget 'deadwood-heist-gold-statistics'>>
-  <<set _goldStats to $StreetLife?.heist?.campaign?.gold, _goldStatsTrade to _goldStats?.trade>>
-  <<if !_goldStatsTrade>><<exit>><</if>>
-  <<deadwood-reblooms-progress-check `_goldStatsTrade.amount > 0` `["Inspect the gold and fix a price", "验货并确认固定报价"]`>>
-  <<deadwood-reblooms-progress-check `_goldStatsTrade.handed_over` `["Actually hand over the bars", "实际交出金条"]`>>
-  <<deadwood-reblooms-progress-check `_goldStatsTrade.stage === 5` `["Settle or explicitly abandon the buyer’s account", "结清或明确放弃买家的欠账"]`>>
-  <<if _goldStatsTrade.amount gt 0>><<lanSwitch 'Quoted total / deposit received: ' '报价总额／已收定金：'>><span class='gold'><<= formatMoney(_goldStatsTrade.amount)>> / <<= formatMoney(_goldStatsTrade.deposit)>></span><br><</if>>
-  <<if _goldStatsTrade.handed_over and _goldStatsTrade.stage lt 5>><<lanSwitch 'Unpaid balance: ' '尚未支付的尾款：'>><span class='gold'><<= formatMoney(Math.max(0, _goldStatsTrade.amount - _goldStats.proceeds))>></span><br><</if>>
+  <<set _gold_stats to $StreetLife?.heist?.campaign?.gold, _gold_stats_trade to _gold_stats?.trade>>
+  <<if !_gold_stats_trade>><<exit>><</if>>
+  <<deadwood-reblooms-progress-check `_gold_stats_trade.amount > 0` `["Inspect the gold and fix a price", "验货并确认固定报价"]`>>
+  <<deadwood-reblooms-progress-check `_gold_stats_trade.handed_over` `["Actually hand over the bars", "实际交出金条"]`>>
+  <<deadwood-reblooms-progress-check `_gold_stats_trade.stage === 5` `["Settle or explicitly abandon the buyer’s account", "结清或明确放弃买家的欠账"]`>>
+  <<if _gold_stats_trade.amount gt 0>><<lanSwitch 'Quoted total / deposit received: ' '报价总额／已收定金：'>><span class='gold'><<= formatMoney(_gold_stats_trade.amount)>> / <<= formatMoney(_gold_stats_trade.deposit)>></span><br><</if>>
+  <<if _gold_stats_trade.handed_over and _gold_stats_trade.stage lt 5>><<lanSwitch 'Unpaid balance: ' '尚未支付的尾款：'>><span class='gold'><<= formatMoney(Math.max(0, _gold_stats_trade.amount - _gold_stats.proceeds))>></span><br><</if>>
 <</widget>>
 
 :: Deadwood Street Heist Gold
@@ -211,18 +211,18 @@
 <<getouticon>><<lanLink ['Leave without settling the debt yet', '暂时离开'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Street Heist Gold Fight Result
-<<set _goldFightWork to maplebirch.get('StreetLife')?.heist, _goldFightCampaign to _goldFightWork?.state.campaign, _goldFight to _goldFightCampaign?.fight>>
-<<if !$combat and _goldFightWork?.available and !$possessed and !$replayScene and !$statFreeze and _goldFightWork.state.outcome is 'success' and _goldFightWork.state.stage is 'settlement' and !_goldFightWork.state.settled and _goldFight?.return_passage is 'Deadwood Street Heist Gold Fight Result' and ['won', 'lost'].includes(_goldFight.result)>>
-  <<set _goldFightWon to _goldFight.result is 'won'>>
-  <<deadwood-heist-fight-clear>><<set _goldFightCampaign.fight to null>>
-  <<if _goldFightCampaign.gold.trade.stage is 4 and _goldFightCampaign.gold.trade.reason is 'default-fight'>>
-    <<if _goldFightWon>>
-      <<set _goldFightCampaign.gold.proceeds to _goldFightCampaign.gold.trade.amount, _goldFightCampaign.gold.trade.stage to 5, _goldFightCampaign.gold.trade.reason to 'recovered', _goldFightCampaign.gold.sold to _goldFightCampaign.gold.bars, _goldFightCampaign.aftermath.stage to 6>>
+<<set _gold_fight_work to maplebirch.get('StreetLife')?.heist, _gold_fight_campaign to _gold_fight_work?.state.campaign, _gold_fight to _gold_fight_campaign?.fight>>
+<<if !$combat and _gold_fight_work?.available and !$possessed and !$replayScene and !$statFreeze and _gold_fight_work.state.outcome is 'success' and _gold_fight_work.state.stage is 'settlement' and !_gold_fight_work.state.settled and _gold_fight?.return_passage is 'Deadwood Street Heist Gold Fight Result' and ['won', 'lost'].includes(_gold_fight.result)>>
+  <<set _gold_fight_won to _gold_fight.result is 'won'>>
+  <<deadwood-heist-fight-clear>><<set _gold_fight_campaign.fight to null>>
+  <<if _gold_fight_campaign.gold.trade.stage is 4 and _gold_fight_campaign.gold.trade.reason is 'default-fight'>>
+    <<if _gold_fight_won>>
+      <<set _gold_fight_campaign.gold.proceeds to _gold_fight_campaign.gold.trade.amount, _gold_fight_campaign.gold.trade.stage to 5, _gold_fight_campaign.gold.trade.reason to 'recovered', _gold_fight_campaign.gold.sold to _gold_fight_campaign.gold.bars, _gold_fight_campaign.aftermath.stage to 6>>
       <<lanSwitch 'The attendants let you reach the ledger and collect the balance set aside for this lot. The receipt is marked paid. The money goes into the shared account.' '随从退开，你得以拿到账簿，收回为这批货留出的尾款。收据盖上已付标记，款项记入公账。'>>
     <<else>>
-      <<set _goldFightCampaign.gold.trade.reason to 'default-defeated'>>
+      <<set _gold_fight_campaign.gold.trade.reason to 'default-defeated'>>
       <<lanSwitch 'You leave without the balance. The buyer still owes it; the deposit already paid remains recorded. You can use the papers, transfer the claim or stop pursuing it.' '你没拿到尾款，只得离开。欠账仍在，已经收到的定金也仍有记录。还可以凭文书追讨、转让债权，或不再继续。'>>
     <</if>>
   <</if>><br><br>
 <</if>>
-<<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Heist Gold Fight Result'>><</lanLink>></span><<nexttext>><<elseif _goldFightWork?.atMeeting>><<getouticon>><<lanLink ['Return to the payment arrangements', '回去处理货款'] 'Deadwood Street Heist Gold'>><</lanLink>><br><<else>><<deadwood-heist-aftermath-leave>><</if>>
+<<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Next', '继续'] 'Deadwood Street Heist Gold Fight Result'>><</lanLink>></span><<nexttext>><<elseif _gold_fight_work?.atMeeting>><<getouticon>><<lanLink ['Return to the payment arrangements', '回去处理货款'] 'Deadwood Street Heist Gold'>><</lanLink>><br><<else>><<deadwood-heist-aftermath-leave>><</if>>

@@ -12,7 +12,7 @@ export default function migration(runner: Migration, robin: RobinFacade): void {
     utils.fill(data, { ...clone(DEFAULT_ROBIN_EXPANSION_STATE) });
     const state = data as unknown as RobinExpansionState;
     if (state.self_rent && !state.rent_separated) {
-      if (V.robinpaid === 1) V.rentmoney /= 2;
+      if (V.robinpaid === 1) V.rentMoney /= 2;
       state.rent_separated = true;
     }
     const old = state.investment as typeof state.investment & { migrated?: boolean; invested_total?: number; returned_total?: number; dividends_total?: number };

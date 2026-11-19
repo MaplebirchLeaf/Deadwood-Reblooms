@@ -26,7 +26,7 @@
 <</widget>>
 
 <<widget "GreatHawk">>
-  <<if $greathawkmonster is 2 or $monster is 1>>
+  <<if resolveIfNamedBeastIsMonster('greathawk')>>
     <<lanSwitch "harpy" "哈比">>
   <<else>>
     <<lanSwitch "Great Hawk" "巨鹰">>
@@ -40,51 +40,51 @@
 <<widget "babyhawkicon">>
   <<switch _args[0]>>
     <<case "children">>
-      <<set _childrenIconSelect to maplebirch.get('BirdTower').at('otherNest').map(child => child.childId)>>
-      <<if !_childrenIconSelect.length>>
+      <<set _children_icon_ids to maplebirch.get('BirdTower').at('otherNest').map(child => child.childId)>>
+      <<if !_children_icon_ids.length>>
         <<icon "bird-tower/tower.png">>
-      <<elseif _childrenIconSelect.length gte 2>>
-        <<set $_child1 to _childrenIconSelect[0]>>
-        <<set $_child2 to _childrenIconSelect[1]>>
+      <<elseif _children_icon_ids.length gte 2>>
+        <<set $_child1 to _children_icon_ids[0]>>
+        <<set $_child2 to _children_icon_ids[1]>>
         <<if $childRecords[$_child1].features.monster is $childRecords[$_child2].features.monster>>
           <<if $childRecords[$_child1].features.monster is "monster">>
-            <<set _childIconFilter1 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour)>>
-            <<set _childIconFilter2 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour)>>
-            <<set $_baseIcon to "bird-tower/child-harpies.png">>
-            <<set $_skinIcon1 to "bird-tower/child-harpies-skin1.png">>
-            <<set $_skinIcon2 to "bird-tower/child-harpies-skin2.png">>
+            <<set _child_icon_filter_1 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour)>>
+            <<set _child_icon_filter_2 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour)>>
+            <<set $_base_icon to "bird-tower/child-harpies.png">>
+            <<set $_skin_icon_1 to "bird-tower/child-harpies-skin1.png">>
+            <<set $_skin_icon_2 to "bird-tower/child-harpies-skin2.png">>
             <span class="icon-container">
-              <<icon $_baseIcon>>
-              <span @style="_childIconFilter1">
-                <<icon $_skinIcon2>>
+              <<icon $_base_icon>>
+              <span @style="_child_icon_filter_1">
+                <<icon $_skin_icon_2>>
               </span>
-              <span @style="_childIconFilter2">
-                <<icon $_skinIcon1>>
+              <span @style="_child_icon_filter_2">
+                <<icon $_skin_icon_1>>
               </span>
             </span>
           <<else>>
             <<icon "bird-tower/child-hawks.png">>
           <</if>>
         <<else>>
-          <<set _childIconFilter = "filter: " + ($childRecords[$_child1].features.monster is "monster" ? setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour) : setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour))>>
-          <<set $_baseIcon to "bird-tower/child-birds.png">>
-          <<set $_skinIcon to "bird-tower/child-birds-skin.png">>
+          <<set _child_icon_filter = "filter: " + ($childRecords[$_child1].features.monster is "monster" ? setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour) : setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour))>>
+          <<set $_base_icon to "bird-tower/child-birds.png">>
+          <<set $_skin_icon to "bird-tower/child-birds-skin.png">>
           <span class="icon-container">
-            <<icon $_baseIcon>>
-            <span @style="_childIconFilter">
-              <<icon $_skinIcon>>
+            <<icon $_base_icon>>
+            <span @style="_child_icon_filter">
+              <<icon $_skin_icon>>
             </span>
           </span>
         <</if>>
       <<else>>
-        <<if $childRecords[_childrenIconSelect[0]].features.monster is "monster">>
-          <<set _childIconFilter = "filter: " + setup.colours.getSkinCSSFilter($childRecords[_childrenIconSelect[0]].features.skinColour)>>
-          <<set $_baseIcon to "bird-tower/child-harpy.png">>
-          <<set $_skinIcon to "bird-tower/child-harpy-skin.png">>
+        <<if $childRecords[_children_icon_ids[0]].features.monster is "monster">>
+          <<set _child_icon_filter = "filter: " + setup.colours.getSkinCSSFilter($childRecords[_children_icon_ids[0]].features.skinColour)>>
+          <<set $_base_icon to "bird-tower/child-harpy.png">>
+          <<set $_skin_icon to "bird-tower/child-harpy-skin.png">>
           <span class="icon-container">
-            <<icon $_baseIcon>>
-            <span @style="_childIconFilter">
-              <<icon $_skinIcon>>
+            <<icon $_base_icon>>
+            <span @style="_child_icon_filter">
+              <<icon $_skin_icon>>
             </span>
           </span>
         <<else>>
@@ -97,11 +97,11 @@
         <<icon "antiques/antique-gold-ring.png">>
       <<else>>
         <<set _colour = setup.colours.eyes_map[$childRecords[$orphanHawkChildId].features.eyeColour].variable>>
-        <<set $_baseIcon to "bird-tower/gold-ring.png">>
-        <<set $_gemIcon to "bird-tower/gold-ring-gem.png">>
-        <<icon $_baseIcon infront>>
+        <<set $_base_icon to "bird-tower/gold-ring.png">>
+        <<set $_gem_icon to "bird-tower/gold-ring-gem.png">>
+        <<icon $_base_icon infront>>
         <span @class="'eye-' + _colour.replace(/ /g, '-')">
-          <span class="colour-eye" style="color:#6E4E11;"><<icon $_gemIcon>></span>
+          <span class="colour-eye" style="color:#6E4E11;"><<icon $_gem_icon>></span>
         </span>
       <</if>>
     <<default>>
@@ -154,8 +154,8 @@
 
 <<widget 'deadwood-birdtower-moor-events'>>
   <!-- 根据小鹰数量写差分（单只、多只小鹰才能触发的不同事件） -->
-  <<set _moorIds to maplebirch.get('BirdTower').startHunt('moor')>>
-  <<if !_moorIds.length>>
+  <<set _moor_ids to maplebirch.get('BirdTower').startHunt('moor')>>
+  <<if !_moor_ids.length>>
     <<exit>>
   <</if>>
   <<childSelect $BirdTower.hunt.ids[0]>>
@@ -255,52 +255,52 @@
         <</switch>>
       <<else>>
         <<if maplebirch.get('BirdTower').selectTrait("dominant")>>
-          <<childSelect _tempIDs[0]>><!--dom小鹰当领队-->
-          <<set $childRecords[_tempIDs[0]].development.hunt_loot to "lurkers">>
-          <<set _otherHawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "dominant" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
+          <<childSelect _bird_candidate_ids[0]>><!--dom小鹰当领队-->
+          <<set $childRecords[_bird_candidate_ids[0]].development.hunt_loot to "lurkers">>
+          <<set _other_hawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "dominant" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
           <<language>>
             <<option 'EN'>>
-              <<childname>> flies ahead while <<childname _otherHawk>> follows behind <<childhim>>, straining to keep up with <<childhis>> speed. Suddenly <<childname>> spots something and dives. <<childname _otherHawk>>, a beat behind, dives as well.
+              <<childname>> flies ahead while <<childname _other_hawk>> follows behind <<childhim>>, straining to keep up with <<childhis>> speed. Suddenly <<childname>> spots something and dives. <<childname _other_hawk>>, a beat behind, dives as well.
             <<option 'CN'>>
-              <<childname>>在前方飞行，而<<childname _otherHawk>>跟在<<childhim>>的身后，努力跟上<<childhis>>的速度。忽然，<<childname>>似乎发现了什么，猛地向下俯冲而去，<<childname _otherHawk>>慢一拍行动，也跟着降落。
+              <<childname>>在前方飞行，而<<childname _other_hawk>>跟在<<childhim>>的身后，努力跟上<<childhis>>的速度。忽然，<<childname>>似乎发现了什么，猛地向下俯冲而去，<<childname _other_hawk>>慢一拍行动，也跟着降落。
           <</language>>
           <br>
-          <<lanSwitch "Before long you see them take off again, but only " "没过多久，你看见他们重新起飞，但只有">><<childname>><<lanSwitch " carries prey in their talons. " "的爪里抓着猎物，而">><<childname _otherHawk>><<lanSwitch " comes back empty-handed, chattering at " "空着手回到天空中，对着">><<childsiblings _tempIDs[0]>><<lanSwitch " and trying to beg a share from " "叽喳叫，试图从">><<childhim>><<lanSwitch "." "手里分一杯羹。">>
+          <<lanSwitch "Before long you see them take off again, but only " "没过多久，你看见他们重新起飞，但只有">><<childname>><<lanSwitch " carries prey in their talons. " "的爪里抓着猎物，而">><<childname _other_hawk>><<lanSwitch " comes back empty-handed, chattering at " "空着手回到天空中，对着">><<childsiblings _bird_candidate_ids[0]>><<lanSwitch " and trying to beg a share from " "叽喳叫，试图从">><<childhim>><<lanSwitch "." "手里分一杯羹。">>
           <br>
           <<language>>
             <<option 'EN'>>
-              <<childHe _otherHawk>> fails, and <<childname>>, <<= $cmonster ? lanSwitch("giggling", "咯咯的笑着") : lanSwitch("chattering a string of boasts", "发出一连串炫耀的叽叽叫")>>, carries the prey away.
+              <<childHe _other_hawk>> fails, and <<childname>>, <<= $cmonster ? lanSwitch("giggling", "咯咯的笑着") : lanSwitch("chattering a string of boasts", "发出一连串炫耀的叽叽叫")>>, carries the prey away.
             <<option 'CN'>>
-              <<childHe _otherHawk>>没能成功，<<childname>>，<<= $cmonster ? lanSwitch("giggling", "咯咯的笑着") : lanSwitch("chattering a string of boasts", "发出一连串炫耀的叽叽叫")>>，带着猎物飞远了。
+              <<childHe _other_hawk>>没能成功，<<childname>>，<<= $cmonster ? lanSwitch("giggling", "咯咯的笑着") : lanSwitch("chattering a string of boasts", "发出一连串炫耀的叽叽叫")>>，带着猎物飞远了。
           <</language>>
         <<elseif maplebirch.get('BirdTower').selectTrait("clever")>>
-          <<childSelect _tempIDs[0]>><!--clever小鹰当领队-->
-          <<set _otherHawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "clever" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
+          <<childSelect _bird_candidate_ids[0]>><!--clever小鹰当领队-->
+          <<set _other_hawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "clever" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
           <<language>>
             <<option 'EN'>>
-              <<childname>> flies ahead while <<childname _otherHawk>> follows close behind <<childhim>>, watching the ground. Suddenly <<childname>> spots something, and <<childhe>> chirps back at <<childname _otherHawk>> before leading <<childsiblings _otherHawk>> down to the ground.
+              <<childname>> flies ahead while <<childname _other_hawk>> follows close behind <<childhim>>, watching the ground. Suddenly <<childname>> spots something, and <<childhe>> chirps back at <<childname _other_hawk>> before leading <<childsiblings _other_hawk>> down to the ground.
             <<option 'CN'>>
-              <<childname>>在前方飞行，而<<childname _otherHawk>>紧紧跟在<<childhim>>的身后，观察着地面的动静。忽然，<<childname>>似乎发现了什么，<<childhe>>回头对<<childname _otherHawk>>叽喳几声，带着<<childsiblings _otherHawk>>一起降落到地面上。
+              <<childname>>在前方飞行，而<<childname _other_hawk>>紧紧跟在<<childhim>>的身后，观察着地面的动静。忽然，<<childname>>似乎发现了什么，<<childhe>>回头对<<childname _other_hawk>>叽喳几声，带着<<childsiblings _other_hawk>>一起降落到地面上。
           <</language>>
           <br>
           <<lanSwitch "Before long you see them take off again, both with talons full of glittering things, flying off happily with their spoils." "没过多久，你看见他们重新起飞，两只小鹰的爪里都抓着满满当当的亮闪闪，他们高兴地带着战利品飞远了。">>
           <<set $childRecords[$BirdTower.hunt.ids[0]].development.hunt_loot to "bracelet">>
           <<set $childRecords[$BirdTower.hunt.ids[1]].development.hunt_loot to "necklace">>
         <<elseif maplebirch.get('BirdTower').selectTrait("sympathy")>>
-          <<childSelect _tempIDs[0]>><!--sympathy小鹰当领队，另一只是clumsy-->
-          <<set _otherHawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "sympathy" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
+          <<childSelect _bird_candidate_ids[0]>><!--sympathy小鹰当领队，另一只是clumsy-->
+          <<set _other_hawk to ($childRecords[$BirdTower.hunt.ids[0]].development.trait is "sympathy" ? $BirdTower.hunt.ids[1] : $BirdTower.hunt.ids[0])>>
           <<language>>
             <<option 'EN'>>
-              <<childname>> glides leisurely, looping around <<childname _otherHawk>> from time to time, as if wanting <<childhim _otherHawk>> to play.
+              <<childname>> glides leisurely, looping around <<childname _other_hawk>> from time to time, as if wanting <<childhim _other_hawk>> to play.
             <<option 'CN'>>
-              <<childname>>悠闲地在空中滑翔，时不时在<<childname _otherHawk>>身边绕圈飞行，似乎想要<<childhim _otherHawk>>陪自己玩耍。
+              <<childname>>悠闲地在空中滑翔，时不时在<<childname _other_hawk>>身边绕圈飞行，似乎想要<<childhim _other_hawk>>陪自己玩耍。
           <</language>>
           <br>
           <<language>>
             <<option 'EN'>>
-              <<childname _otherHawk>> tries to match <<childsiblings _tempIDs[0]>>'s moves. They chase each other's tails and tumble around in the air for a good while before moving on.
+              <<childname _other_hawk>> tries to match <<childsiblings _bird_candidate_ids[0]>>'s moves. They chase each other's tails and tumble around in the air for a good while before moving on.
             <<option 'CN'>>
-              <<childname _otherHawk>>试图跟上<<childsiblings _tempIDs[0]>>的动作，他们互相追逐着尾巴，在空中玩闹了好一会儿才继续上路。
+              <<childname _other_hawk>>试图跟上<<childsiblings _bird_candidate_ids[0]>>的动作，他们互相追逐着尾巴，在空中玩闹了好一会儿才继续上路。
           <</language>>
         <</if>>
       <</if>>

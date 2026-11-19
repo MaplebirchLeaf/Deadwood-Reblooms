@@ -6,20 +6,18 @@ type NPCDoubleStage = 'entrance' | 'imminent' | 'penetrated';
 interface NPCDoublePenetrationState {
   recipient: number;
   partner: number;
-  partnerLocation?: string | number;
-  partnerVagina?: string | number;
+  partner_location?: string | number;
+  partner_vagina?: string | number;
   orifice: NPCDoubleOrifice;
   stage: NPCDoubleStage;
-  playerLegLock?: NPCDoublePlayerLegLockState;
+  player_leg_lock?: NPCDoublePlayerLegLockState;
 }
 
 interface NPCDoublePlayerLegLockState {
   targets: number[];
 }
 
-export type NPCDoublePenetrationData = Partial<NPCDoublePenetrationState> & {
-  playerLegLock?: NPCDoublePlayerLegLockState;
-};
+export type NPCDoublePenetrationData = Partial<NPCDoublePenetrationState>;
 
 // 沿用原版“插入另一名 NPC”的 other 阶段命名，不含 vagina/anus/double，避免原版把同伴误判为正在插入 PC。
 const PARTNER_ENTRANCE = 'otherentrance';
@@ -37,7 +35,7 @@ class NPCDoublePenetration {
 
   public get state(): NPCDoublePenetrationState | undefined {
     // 战斗姿势必须属于当前存档，这里不缓存 NPC 引用，读档后从新的 NPCList 重新验证。
-    const state = V.VanillaPlus?.npcDoublePenetration;
+    const state = V.VanillaPlus?.npc_double_penetration;
     if (!state || typeof state.recipient !== 'number' || typeof state.partner !== 'number' || !state.orifice || !state.stage) return undefined;
     return state as NPCDoublePenetrationState;
   }
@@ -45,20 +43,20 @@ class NPCDoublePenetration {
   public setPlayerLegLock(targets: number[]): void {
     const activeTargets = [...new Set(targets.map(Number))].filter(target => this.validNPC(target));
     if (activeTargets.length < 2) return;
-    const state = V.VanillaPlus.npcDoublePenetration ?? {};
-    state.playerLegLock = { targets: activeTargets };
-    V.VanillaPlus.npcDoublePenetration = state;
+    const state = V.VanillaPlus.npc_double_penetration ?? {};
+    state.player_leg_lock = { targets: activeTargets };
+    V.VanillaPlus.npc_double_penetration = state;
   }
 
   public clearPlayerLegLock(): void {
-    const state = V.VanillaPlus?.npcDoublePenetration;
+    const state = V.VanillaPlus?.npc_double_penetration;
     if (!state) return;
-    delete state.playerLegLock;
-    if (typeof state.recipient !== 'number' || typeof state.partner !== 'number') V.VanillaPlus.npcDoublePenetration = null;
+    delete state.player_leg_lock;
+    if (typeof state.recipient !== 'number' || typeof state.partner !== 'number') V.VanillaPlus.npc_double_penetration = null;
   }
 
   public get playerLegLock(): NPCDoublePlayerLegLockState | undefined {
-    return V.VanillaPlus?.npcDoublePenetration?.playerLegLock;
+    return V.VanillaPlus?.npc_double_penetration?.player_leg_lock;
   }
 
   // 阴道与肛门双插可以同时存在，锁腿需要得到当前所有实际插入 PC 的 NPC。
@@ -158,22 +156,22 @@ class NPCDoublePenetration {
     if (!Number.isInteger(recipientTarget) || !Number.isInteger(partnerTarget) || recipientTarget === partnerTarget || !this.validNPC(recipientTarget) || !this.validNPC(partnerTarget)) return false;
     const partnerNPC = V.NPCList[partnerTarget];
     if (!this.canJoin(partnerTarget)) return false;
-    const playerLegLock = this.playerLegLock;
+    const player_leg_lock = this.playerLegLock;
     this.clearNPCPenetration();
 
-    V.VanillaPlus.npcDoublePenetration = {
+    V.VanillaPlus.npc_double_penetration = {
       recipient: recipientTarget,
       partner: partnerTarget,
-      partnerLocation: partnerNPC.location?.genitals ?? 0,
-      partnerVagina: partnerNPC.vagina,
+      partner_location: partnerNPC.location?.genitals ?? 0,
+      partner_vagina: partnerNPC.vagina,
       orifice,
       stage: this.pcStage(orifice),
-      ...(playerLegLock ? { playerLegLock } : {})
+      ...(player_leg_lock ? { player_leg_lock } : {})
     };
     partnerNPC.location ??= {};
     partnerNPC.location.genitals = 'genitals';
-    partnerNPC.penis = this.partnerState(V.VanillaPlus.npcDoublePenetration.stage);
-    this.markRecipient(V.VanillaPlus.npcDoublePenetration);
+    partnerNPC.penis = this.partnerState(V.VanillaPlus.npc_double_penetration.stage);
+    this.markRecipient(V.VanillaPlus.npc_double_penetration);
     // 双性 NPC 的空闲阴部会触发原版 vaginainit，造成其一边插入目标、一边随机转向 PC。
     if (partnerNPC.vagina === 0) partnerNPC.vagina = PARTNER_BODY;
     return this.update();
@@ -192,14 +190,14 @@ class NPCDoublePenetration {
     state.stage = this.pcStage(state.orifice);
     const partner = V.NPCList[state.partner];
     partner.penis = this.partnerState(state.stage);
-    if (state.partnerVagina === 0) partner.vagina = PARTNER_BODY;
+    if (state.partner_vagina === 0) partner.vagina = PARTNER_BODY;
     this.markRecipient(state);
     return true;
   }
 
   public clear(): void {
     this.clearNPCPenetration();
-    if (V.VanillaPlus) V.VanillaPlus.npcDoublePenetration = null;
+    if (V.VanillaPlus) V.VanillaPlus.npc_double_penetration = null;
   }
 
   private clearNPCPenetration(): void {
@@ -209,17 +207,17 @@ class NPCDoublePenetration {
     if (partner && PARTNER_STATES.includes(partner.penis)) {
       partner.penis = 0;
       partner.location ??= {};
-      partner.location.genitals = state?.partnerLocation ?? 0;
+      partner.location.genitals = state?.partner_location ?? 0;
     }
-    if (state?.partnerVagina === 0 && partner?.vagina === PARTNER_BODY) partner.vagina = 0;
+    if (state?.partner_vagina === 0 && partner?.vagina === PARTNER_BODY) partner.vagina = 0;
     const recipient = state && V.NPCList?.[state.recipient];
-    if (state && recipient?.VanillaPlus?.npcDoublePenetration?.partner === state.partner) {
-      delete recipient.VanillaPlus.npcDoublePenetration;
+    if (state && recipient?.VanillaPlus?.npc_double_penetration?.partner === state.partner) {
+      delete recipient.VanillaPlus.npc_double_penetration;
       if (Object.keys(recipient.VanillaPlus).length === 0) delete recipient.VanillaPlus;
     }
     if (V.VanillaPlus && state) {
-      const playerLegLock = state.playerLegLock;
-      V.VanillaPlus.npcDoublePenetration = playerLegLock ? { playerLegLock } : null;
+      const player_leg_lock = state.player_leg_lock;
+      V.VanillaPlus.npc_double_penetration = player_leg_lock ? { player_leg_lock } : null;
     }
   }
 
@@ -253,7 +251,7 @@ class NPCDoublePenetration {
   private markRecipient(state: NPCDoublePenetrationState): void {
     const recipient = V.NPCList[state.recipient];
     recipient.VanillaPlus ??= {};
-    recipient.VanillaPlus.npcDoublePenetration = { partner: state.partner, orifice: state.orifice, stage: state.stage };
+    recipient.VanillaPlus.npc_double_penetration = { partner: state.partner, orifice: state.orifice, stage: state.stage };
   }
 
   private pcStage(orifice: NPCDoubleOrifice): NPCDoubleStage {

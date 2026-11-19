@@ -25,7 +25,7 @@
     and Time.hour gte 17 and Time.hour lt 21
     and _sydney_location is 'temple'
     and $sydney_templeWork is 'quarters'
-    and $SydneyExpansion.estate.visitDay isnot Time.days
+    and $SydneyExpansion.estate.visit_day isnot Time.days
     and $daily.sydney.punish isnot 1
     and $stress lt $stressmax
     and $exposed lte 0>>
@@ -44,10 +44,10 @@
 
 <!-- 原版日程把 Sydney 的一部分时段标为 home。已搬去玩家住宅时不再出现在此处。 -->
 <<widget 'deadwood-reblooms-sirris-estate-presence'>>
-  <<set $_estatePresence to maplebirch.get('Sydney').estatePresence>>
-  <<set _sydneyAtEstate to $_estatePresence.sydney>>
+  <<set $_estate_presence to maplebirch.get('Sydney').estatePresence>>
+  <<set _sydney_at_estate to $_estate_presence.sydney>>
   <!-- 西里斯教科学课且经营商店。只在晚上，或无课的商店休息日安排在家。 -->
-  <<set _sirrisAtEstate to $_estatePresence.sirris>>
+  <<set _sirris_at_estate to $_estate_presence.sirris>>
 <</widget>>
 
 :: Deadwood Reblooms Sirris Estate Invitation
@@ -97,9 +97,9 @@
   and Time.hour gte 17 and Time.hour lt 21
   and _sydney_location is 'temple'
   and $sydney_templeWork is 'quarters'
-  and $SydneyExpansion.estate.visitDay isnot Time.days
+  and $SydneyExpansion.estate.visit_day isnot Time.days
   and $daily.sydney.punish isnot 1>>
-  <<set $SydneyExpansion.estate.visitDay to Time.days>>
+  <<set $SydneyExpansion.estate.visit_day to Time.days>>
   <<language>>
     <<option 'EN'>>
       Sydney is putting away a stack of books in the quarters when you ask about visiting home tonight. "I still have work here," <<he>> says, looking toward the stairs. "Once I've finished, meet me at the house <span class='gold'>after nine</span>."
@@ -130,9 +130,9 @@
         You remember the thorny bushes around <span class='blue'>Kylar's manor</span>. This garden has not been left to grow wild.
         <br><br>
       <</if>>
-      <<if _sydneyAtEstate>>
+      <<if _sydney_at_estate>>
         A light burns in an upstairs window. You recognise Sydney's books stacked against the glass.
-      <<elseif _sirrisAtEstate>>
+      <<elseif _sirris_at_estate>>
         Light spills across the ground floor windows. A car is parked beside the house.
       <<else>>
         The windows are dark. <span class='blue'>No one answers when you ring.</span>
@@ -144,20 +144,20 @@
         你想起<span class='blue'>凯拉尔庄园</span>外那些带刺的灌木。这里的花草没有任其疯长。
         <br><br>
       <</if>>
-      <<if _sydneyAtEstate>>
+      <<if _sydney_at_estate>>
         楼上的窗户亮着灯。你认出玻璃后那一摞悉尼的书。
-      <<elseif _sirrisAtEstate>>
+      <<elseif _sirris_at_estate>>
         一楼的窗户透出灯光。房子旁边停着一辆车。
       <<else>>
         窗户黑着。<span class='blue'>你按了门铃，却没人应答。</span>
       <</if>>
   <</language>><br><br>
-  <<if _sydneyAtEstate or _sirrisAtEstate>>
+  <<if _sydney_at_estate or _sirris_at_estate>>
     <<icon 'sirris/hall.png'>><<lanLink ["Enter Sirris's home (0:01)", '走进西里斯家 (0:01)'] 'Deadwood Reblooms Sirris Estate Hall'>><<pass 1>><</lanLink>><br>
   <</if>>
-  <<if _sydneyAtEstate
+  <<if _sydney_at_estate
     and $sydneySeen.includes('Kylar manor')
-    and !$SydneyExpansion.estate.kylarTalk>>
+    and !$SydneyExpansion.estate.kylar_talk>>
     <<socialiseicon 'ask'>>
     <<lanLink ["Talk to Sydney about Kylar's manor", '和悉尼谈谈凯拉尔的庄园'] 'Deadwood Reblooms Sirris Estate Kylar Talk'>><</lanLink>><br>
   <</if>>
@@ -167,7 +167,7 @@
 :: Deadwood Reblooms Sirris Estate Kylar Talk
 <<set $outside to 1>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !_sydneyAtEstate or !$sydneySeen.includes('Kylar manor')>>
+<<if !_sydney_at_estate or !$sydneySeen.includes('Kylar manor')>>
   <<lanSwitch 'Sydney is not here to talk.' '悉尼现在不在这里。'>>
 <<else>>
   <<npc Sydney>><<person1>>
@@ -188,15 +188,15 @@
   <br><br>
   <<socialiseicon 'ask'>>
   <<lanLink ['Ask Sydney what happened later', '问悉尼后来发生了什么'] 'Deadwood Reblooms Sirris Estate Kylar Answer'>>
-    <<if !$SydneyExpansion.estate.kylarTalk>>
-      <<set $SydneyExpansion.estate.kylarTalk to 'ask'>>
+    <<if !$SydneyExpansion.estate.kylar_talk>>
+      <<set $SydneyExpansion.estate.kylar_talk to 'ask'>>
       <<npcincr Sydney love 1>>
     <</if>>
   <</lanLink>><br>
   <<gardenicon>>
   <<lanLink ['Walk through the garden with Sydney', '陪悉尼在花园走走'] 'Deadwood Reblooms Sirris Estate Kylar Answer'>>
-    <<if !$SydneyExpansion.estate.kylarTalk>>
-      <<set $SydneyExpansion.estate.kylarTalk to 'walk'>>
+    <<if !$SydneyExpansion.estate.kylar_talk>>
+      <<set $SydneyExpansion.estate.kylar_talk to 'walk'>>
       <<npcincr Sydney love 1>>
     <</if>>
   <</lanLink>><br>
@@ -207,7 +207,7 @@
 :: Deadwood Reblooms Sirris Estate Kylar Answer
 <<set $outside to 1>><<set $location to 'sirris_estate'>><<effects>>
 <<npc Sydney>><<person1>>
-<<if $SydneyExpansion.estate.kylarTalk is 'ask'>>
+<<if $SydneyExpansion.estate.kylar_talk is 'ask'>>
   <<language>>
     <<option 'EN'>>
       "I wasn't allowed to go back," Sydney says. <<He>> starts to say something else, then stops. "I don't want to talk about why. Not yet."
@@ -237,12 +237,12 @@
 :: Deadwood Reblooms Sirris Estate Hall
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sirrisAtEstate>>
+<<if _sirris_at_estate>>
   <<npc Sirris>><<person1>>
-<<elseif _sydneyAtEstate>>
+<<elseif _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
-<<if !$SydneyExpansion.estate.invited or (!_sydneyAtEstate and !_sirrisAtEstate)>>
+<<if !$SydneyExpansion.estate.invited or (!_sydney_at_estate and !_sirris_at_estate)>>
   <<lanSwitch 'The house is quiet. You step back outside and pull the door shut.' '屋里安静得很。你退回门外，轻轻带上门。'>><br><br>
   <<getouticon>><<lanLink ['Walk back to the gate', '走向大门'] 'Deadwood Reblooms Sirris Estate Gate'>><</lanLink>>
 <<else>>
@@ -252,7 +252,7 @@
       <<option 'EN'>>
         You wipe your shoes before entering. Shelves of books share the front hall with coats and a pair of muddy gardening gloves. A box of shop stock waits beneath the stairs.
         <br><br>
-        <<if _sirrisAtEstate>>
+        <<if _sirris_at_estate>>
           Sirris takes your coat. "Mind the box," <<he>> says, shifting it out of your way. "I did mean to clear that before you came."
         <<else>>
           Sydney opens the door and lets you in. "<<nnpc_Mum 'Sirris'>> left the light on for me," <<he>> says, moving the box from your path.
@@ -260,7 +260,7 @@
       <<option 'CN'>>
         你擦净鞋底才走进前厅。书架旁挂着外套，一双沾泥的园艺手套搁在下面。楼梯底下还放着一箱尚未整理的店铺货品。
         <br><br>
-        <<if _sirrisAtEstate>>
+        <<if _sirris_at_estate>>
           西里斯替你接过外套。“当心箱子。”<<he>>把它挪开，“我本来打算在你来之前收好。”
         <<else>>
           悉尼为你开门。“<<nnpc_Mum 'Sirris'>>给我留了灯。”<<he>>说着，把挡路的箱子搬到一旁。
@@ -269,7 +269,7 @@
   <<else>>
     <<lanSwitch 'The front hall smells faintly of paper and damp earth. The box has been pushed out of the way.' '前厅里有淡淡的纸张与湿土气息。那箱货品被推到了不碍事的地方。'>>
   <</if>>
-  <<if _sydneyAtEstate>>
+  <<if _sydney_at_estate>>
     <br><br>
     <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
     <<language>>
@@ -304,43 +304,43 @@
 :: Deadwood Reblooms Sirris Estate Living Room
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sydneyAtEstate>>
+<<if _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     A worn sofa faces the windows of the living room. School papers lie on the low table beside an unfinished shopping list. There is room for guests, but Sydney's books have claimed one end of the sofa.
     <br><br>
-    <<if _sirrisAtEstate and _sydneyAtEstate>>
+    <<if _sirris_at_estate and _sydney_at_estate>>
       Sirris brings in three cups. Sydney shifts a stack of books to make room for yours.
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       Sirris sets a cup on the table for you, then sits among the school papers.
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       Sydney sits beside you and puts <<his>> book face down so you can talk.
     <</if>>
   <<option 'CN'>>
     客厅的窗边放着一张坐旧的沙发。矮桌上，学校讲义压着尚未写完的购物单。这里有招待客人的地方，沙发的一端却被悉尼的书占去了。
     <br><br>
-    <<if _sirrisAtEstate and _sydneyAtEstate>>
+    <<if _sirris_at_estate and _sydney_at_estate>>
       西里斯端来三只杯子。悉尼挪开一摞书，给你的杯子腾出位置。
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       西里斯为你放下一杯茶，自己在讲义旁坐了下来。
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       悉尼在你身边坐下，合上书，准备陪你说话。
     <</if>>
 <</language>>
 <br><br>
-<<if _sirrisAtEstate and _sydneyAtEstate and isLoveInterest('Sydney') and !$SydneyExpansion.estate.familyTalk>>
+<<if _sirris_at_estate and _sydney_at_estate and isLoveInterest('Sydney') and !$SydneyExpansion.estate.family_talk>>
   <<socialiseicon 'ask'>>
   <<lanLink ['Talk with Sirris and Sydney about the future (0:10)', '与两人谈谈将来 (0:10)'] 'Deadwood Reblooms Sirris Estate Family Talk'>><<pass 10>><</lanLink>><br>
 <</if>>
-<<if _sydneyAtEstate
+<<if _sydney_at_estate
   and isLoveInterest('Sydney')
-  and $SydneyExpansion.estate.teaseDay isnot Time.days>>
+  and $SydneyExpansion.estate.tease_day isnot Time.days>>
   <<loveicon>>
   <<lanLink ['Tease Sydney quietly (0:10)', '悄悄逗悉尼 (0:10)'] 'Deadwood Reblooms Sirris Estate Sydney Tease'>>
-    <<if $SydneyExpansion.estate.teaseDay isnot Time.days>>
-      <<set $SydneyExpansion.estate.teaseDay to Time.days>>
+    <<if $SydneyExpansion.estate.tease_day isnot Time.days>>
+      <<set $SydneyExpansion.estate.tease_day to Time.days>>
       <<npcincr Sydney love 1>><<npcincr Sydney lust 2>>
       <<pass 10>>
     <</if>>
@@ -355,7 +355,7 @@
 <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
 <<language>>
   <<option 'EN'>>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       Sirris turns back to the papers on the table. You lean close to Sydney and brush a finger against <<his>> hand where it rests beside the books. <<He>> tries to keep reading.
     <<else>>
       You take the empty place beside Sydney on the sofa. When <<he>> reaches for a book, you catch <<his>> hand and keep it in yours.
@@ -369,7 +369,7 @@
       Sydney smiles over the top of <<his>> book. "I was waiting to see how long you'd last," <<he>> says.
     <</if>>
   <<option 'CN'>>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       西里斯低头继续看桌上的讲义。你悄悄挨近悉尼，轻碰<<his>>搭在书边的手。<<He>>装作还在读书。
     <<else>>
       你在沙发上悉尼身边的空位坐下。<<He>>伸手拿书时，你握住<<his>>手，没有松开。
@@ -420,14 +420,14 @@
 <</language>>
 <br><br>
 <<socialiseicon>><<lanLink ['Let Sydney finish speaking', '让悉尼把话说完'] 'Deadwood Reblooms Sirris Estate Family Answer'>>
-  <<if !$SydneyExpansion.estate.familyTalk>>
-    <<set $SydneyExpansion.estate.familyTalk to 'listen'>>
+  <<if !$SydneyExpansion.estate.family_talk>>
+    <<set $SydneyExpansion.estate.family_talk to 'listen'>>
     <<npcincr Sydney love 1>><<npcincr Sirris love 1>>
   <</if>>
 <</lanLink>><br>
 <<loveicon>><<lanLink ['Tell Sirris you will support Sydney', '告诉西里斯你会支持悉尼'] 'Deadwood Reblooms Sirris Estate Family Answer'>>
-  <<if !$SydneyExpansion.estate.familyTalk>>
-    <<set $SydneyExpansion.estate.familyTalk to 'support'>>
+  <<if !$SydneyExpansion.estate.family_talk>>
+    <<set $SydneyExpansion.estate.family_talk to 'support'>>
     <<npcincr Sydney love 1>><<npcincr Sirris love 1>>
   <</if>>
 <</lanLink>><br>
@@ -435,7 +435,7 @@
 :: Deadwood Reblooms Sirris Estate Family Answer
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<npc Sydney 1>><<person1>><<npc Sirris 2>><<person2>>
-<<if $SydneyExpansion.estate.familyTalk is 'listen'>>
+<<if $SydneyExpansion.estate.family_talk is 'listen'>>
   <<language>>
     <<option 'EN'>>
       You wait. Sydney puts down <<nnpc_his 'Sydney'>> cup and tells Sirris what <<nnpc_he 'Sydney'>> has been trying to say. Sirris listens without touching the papers again.
@@ -473,22 +473,22 @@
 :: Deadwood Reblooms Sirris Estate Study
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sirrisAtEstate>>
+<<if _sirris_at_estate>>
   <<npc Sirris>><<person1>>
-<<elseif _sydneyAtEstate>>
+<<elseif _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     School notebooks fill one shelf of the study. The next holds shop ledgers and unopened letters. A wide desk faces the garden, with a magnifying glass left beside a page of careful drawings.
     <br><br>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       Sirris looks up from a student's work. "I was meant to finish these before coming home," <<he>> says. "Would you check my diagram?"
       <<if $scienceprojectwon is 1>>
         <br><br>
         "I remember your science fair display," <<he>> adds, sliding the drawing toward you. <span class='teal'>"You have a good eye for this."</span>
       <</if>>
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       Sydney points to the drawings. "<<nnpc_Mum 'Sirris'>> says you can understand a thing better once you've drawn it."
     <<else>>
       No one is at the desk. A lesson plan lies open beside the drawings.
@@ -496,26 +496,26 @@
   <<option 'CN'>>
     书房的一层架子放满了学校的笔记本，另一层则是店铺账册和没拆封的信。宽大的书桌朝向花园，放大镜压在一页画得很仔细的示意图旁。
     <br><br>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       西里斯从学生的作业上抬起头。“我本该回家前就改完的。”<<he>>说，“要不要帮我看看这张图？”
       <<if $scienceprojectwon is 1>>
         <br><br>
         “我记得你在科学展上的作品。”<<he>>把图纸推向你，<span class='teal'>“你看这个很在行。”</span>
       <</if>>
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       悉尼指着那些图。“<<nnpc_Mum 'Sirris'>>总说，能画出来，才算真的看明白了。”
     <<else>>
       书桌旁没有人。一本教案摊开放在示意图旁。
     <</if>>
 <</language>>
 <br><br>
-<<if $SydneyExpansion.estate.studyDay isnot Time.days>>
+<<if $SydneyExpansion.estate.study_day isnot Time.days>>
   <<icon 'sirris/science-papers.png'>>
   <<lanLink ['Sort the science papers (0:20)', '整理桌上的科学讲义 (0:20)'] 'Deadwood Reblooms Sirris Estate Study Help'>>
-    <<if $SydneyExpansion.estate.studyDay isnot Time.days>>
-      <<set $SydneyExpansion.estate.studyDay to Time.days>>
-      <<set $SydneyExpansion.estate.studyInsight to currentSkillValue('science') gte 500>>
-      <<if $SydneyExpansion.estate.studyInsight>><<scienceskill 2>><<else>><<scienceskill 1>><</if>>
+    <<if $SydneyExpansion.estate.study_day isnot Time.days>>
+      <<set $SydneyExpansion.estate.study_day to Time.days>>
+      <<set $SydneyExpansion.estate.study_insight to currentSkillValue('science') gte 500>>
+      <<if $SydneyExpansion.estate.study_insight>><<scienceskill 2>><<else>><<scienceskill 1>><</if>>
       <<pass 20>>
     <</if>>
   <</lanLink>><br>
@@ -524,7 +524,7 @@
   <<lanLink ['Look over the drawings again (0:10)', '再看看书桌上的图纸 (0:10)'] 'Deadwood Reblooms Sirris Estate Study Revisit'>><<pass 10>><</lanLink>><br>
 <</if>>
 <<if maplebirch.get('LifeSimulation') and $LifeSimulation.school.role isnot 'student'
-  and (_sirrisAtEstate or _sydneyAtEstate)
+  and (_sirris_at_estate or _sydney_at_estate)
   and $LifeSimulation.school.study_session_day isnot Time.days>>
   <<scienceicon>><<lanLink ['Prepare an after-school session (0:30)', '准备学生会的课后讲解 (0:30)'] 'Deadwood Reblooms Sirris School Project'>><<pass 30>><</lanLink>><br>
 <</if>>
@@ -534,12 +534,12 @@
 :: Deadwood Reblooms Sirris School Project
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !maplebirch.get('LifeSimulation') or $LifeSimulation.school.role is 'student' or (!_sirrisAtEstate and !_sydneyAtEstate)>>
+<<if !maplebirch.get('LifeSimulation') or $LifeSimulation.school.role is 'student' or (!_sirris_at_estate and !_sydney_at_estate)>>
   <<lanSwitch 'The study is empty. You leave the lesson plan where it is.' '书房里没有人。你把教案留在原处。'>><br><br>
 <<else>>
-  <<set _scienceReady to currentSkillValue('science') gte 500>>
-  <<if maplebirch.get("LifeSimulation").school.organiseStudySession(_scienceReady)>>
-    <<if _sirrisAtEstate>>
+  <<set _science_ready to currentSkillValue('science') gte 500>>
+  <<if maplebirch.get("LifeSimulation").school.organiseStudySession(_science_ready)>>
+    <<if _sirris_at_estate>>
       <<npc Sirris>><<person1>>
     <<else>>
       <<npc Sydney>><<person1>>
@@ -547,20 +547,20 @@
     <<language>>
       <<option 'EN'>>
         You spread a draft for an after-school session across the desk.
-        <<if _sirrisAtEstate>>
+        <<if _sirris_at_estate>>
           Sirris points out which diagrams the younger students have already seen.
         <<else>>
           Sydney finds the relevant temple notes and marks two passages to explain in plain words.
         <</if>>
       <<option 'CN'>>
         你把课后讲解的草稿铺在桌上。
-        <<if _sirrisAtEstate>>
+        <<if _sirris_at_estate>>
           西里斯指出低年级学生已经学过哪些图示。
         <<else>>
           悉尼翻出神殿的相关笔记，圈了两处需要用简单说法解释的地方。
         <</if>>
     <</language>><br><br>
-    <<if _scienceReady>>
+    <<if _science_ready>>
       <span class='teal'><<lanSwitch 'You catch an error in the experiment notes and correct it before the session is announced.' '你发现实验笔记里有一处错误，在活动公布前改好了。'>></span>
       <<scienceskill 1>><<gscience>><br>
     <<else>>
@@ -574,45 +574,45 @@
 :: Deadwood Reblooms Sirris Estate Study Help
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<set _scienceInsight to $SydneyExpansion.estate.studyInsight>>
-<<if _sirrisAtEstate>>
+<<set _science_insight to $SydneyExpansion.estate.study_insight>>
+<<if _sirris_at_estate>>
   <<npc Sirris>><<person1>>
-<<elseif _sydneyAtEstate>>
+<<elseif _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     You sort the papers by lesson and put the shop receipts in a separate pile. A page about plant cells has been filed with the invoices. You carry it back to the desk.
-    <<if _scienceInsight>>
+    <<if _science_insight>>
       <br><br>
       One label on the cell drawing points to the wrong part. You mark it in pencil before putting the page down.
     <</if>>
     <br><br>
-    <<if _sirrisAtEstate>>
-      <<if _scienceInsight>>
+    <<if _sirris_at_estate>>
+      <<if _science_insight>>
         "There it is," Sirris says. "I'd have taken that to the shop tomorrow." <<He>> checks the stack again, then notices your correction. <span class='teal'>"You're right. I missed that."</span>
       <<else>>
         "There it is," Sirris says. "I'd have taken that to the shop tomorrow." <<He>> thanks you and checks the stack again.
       <</if>>
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       Sydney laughs when <<he>> sees the missing page. "That happens every week. Thank you."
     <<else>>
       You leave the missing page on top of the sorted papers for Sirris to find.
     <</if>>
   <<option 'CN'>>
     你按课程整理讲义，把店铺收据单独放好。一张画着植物细胞的纸被夹进了账单里，你把它找出来，放回书桌。
-    <<if _scienceInsight>>
+    <<if _science_insight>>
       <br><br>
       图上有一处标注指错了地方。你拿铅笔改好，才把纸放下。
     <</if>>
     <br><br>
-    <<if _sirrisAtEstate>>
-      <<if _scienceInsight>>
+    <<if _sirris_at_estate>>
+      <<if _science_insight>>
         “原来在这里。”西里斯说，“明天我差点就把它带去店里了。”<<He>>检查了一遍那叠纸，看到了你的修改。<span class='teal'>“你说得对，这里是我标错了。”</span>
       <<else>>
         “原来在这里。”西里斯说，“明天我差点就把它带去店里了。”<<He>>向你道谢，又检查了一遍那叠纸。
       <</if>>
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       悉尼看到失而复得的那一页，笑出了声。“每周都这样。谢谢你。”
     <<else>>
       你把失而复得的那页纸放在整理好的讲义上，留给西里斯回来时查看。
@@ -625,24 +625,24 @@
 :: Deadwood Reblooms Sirris Estate Study Revisit
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sirrisAtEstate>>
+<<if _sirris_at_estate>>
   <<npc Sirris>><<person1>>
-<<elseif _sydneyAtEstate>>
+<<elseif _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     You return to the drawings on the desk. With the papers already sorted, you take your time tracing the diagrams.
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       Sirris glances over and leaves you to look.
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       Sydney sits beside you and turns a page.
     <</if>>
   <<option 'CN'>>
     你又翻起书桌上的图纸。讲义已经理好，你便慢慢看起图中的细节。
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       西里斯看了你一眼，让你安心翻阅。
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       悉尼在你身旁坐下，替你翻过一页。
     <</if>>
 <</language>>
@@ -652,45 +652,45 @@
 :: Deadwood Reblooms Sirris Estate Kitchen
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sydneyAtEstate>>
+<<if _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     A kettle stands on the stove. Three mismatched mugs dry by the sink, and a list of groceries is pinned above the counter. The kitchen is warm enough to fog the window overlooking the garden.
     <br><br>
-    <<if _sydneyAtEstate and _sirrisAtEstate>>
+    <<if _sydney_at_estate and _sirris_at_estate>>
       Sydney is putting the mugs away while Sirris searches a cupboard for biscuits.
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       Sydney offers to put the kettle on while you look for the tea.
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       Sirris has left the kettle ready to boil.
     <<else>>
       The kettle has cooled. No one is in the kitchen.
     <</if>>
-    <<if _sydneyAtEstate and $sydneySeen.includes('Kylar manor')>>
+    <<if _sydney_at_estate and $sydneySeen.includes('Kylar manor')>>
       <br><br>
       Sydney finds an old recipe for <span class='yellow'>apple crumble</span> tucked into the shopping list. "I used to ask my <<sydneyOtherParent>> to make this," <<he>> says. <<He>> folds the paper carefully and puts it back.
     <</if>>
   <<option 'CN'>>
     炉上放着水壶，三只不成套的杯子晾在水槽旁。橱柜上钉着采购清单。厨房暖得让朝向花园的窗户蒙上一层雾。
     <br><br>
-    <<if _sydneyAtEstate and _sirrisAtEstate>>
+    <<if _sydney_at_estate and _sirris_at_estate>>
       悉尼正把杯子收起来，西里斯则在橱柜里翻找饼干。
-    <<elseif _sydneyAtEstate>>
+    <<elseif _sydney_at_estate>>
       悉尼说<<he>>来烧水，让你找找茶叶放在哪里。
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       西里斯已经把水壶准备好了。
     <<else>>
       水壶已经凉了。厨房里没有人。
     <</if>>
-    <<if _sydneyAtEstate and $sydneySeen.includes('Kylar manor')>>
+    <<if _sydney_at_estate and $sydneySeen.includes('Kylar manor')>>
       <br><br>
       悉尼从采购清单里抽出一张旧食谱，上面写着<span class='yellow'>苹果酥</span>的做法。“小时候，我总缠着我<<sydneyOtherParent>>做这个。”<<he>>说。<<He>>小心叠好纸，又把它放了回去。
     <</if>>
 <</language>>
 <br><br>
-<<if _sydneyAtEstate
+<<if _sydney_at_estate
   and isLoveInterest('Sydney')
   and $sydneySeen.includes('Kylar manor')
   and Time.hour gte 21 and Time.hour lt 23
@@ -698,11 +698,11 @@
   <<icon 'tending/apple-crumble.png'>>
   <<lanLink ['Make apple crumble from the old recipe with Sydney (0:30)', '与悉尼照食谱做苹果酥 (0:30)'] 'Deadwood Reblooms Sirris Estate Recipe'>><</lanLink>><br>
 <</if>>
-<<if $SydneyExpansion.estate.kitchenDay isnot Time.days>>
+<<if $SydneyExpansion.estate.kitchen_day isnot Time.days>>
   <<icon 'orchard/tea-tray.png'>>
   <<lanLink ['Help prepare tea (0:15)', '帮忙准备茶点 (0:15)'] 'Deadwood Reblooms Sirris Estate Kitchen Help'>>
-    <<if $SydneyExpansion.estate.kitchenDay isnot Time.days>>
-      <<set $SydneyExpansion.estate.kitchenDay to Time.days>>
+    <<if $SydneyExpansion.estate.kitchen_day isnot Time.days>>
+      <<set $SydneyExpansion.estate.kitchen_day to Time.days>>
       <<stress -2>>
       <<pass 15>>
     <</if>>
@@ -716,7 +716,7 @@
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
 <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-<<if !_sydneyAtEstate
+<<if !_sydney_at_estate
   or !isLoveInterest('Sydney')
   or !$sydneySeen.includes('Kylar manor')
   or Time.hour lt 21 or Time.hour gte 23
@@ -727,7 +727,7 @@
     <<option 'EN'>>
       Sydney lays the old recipe beside two apples and a chipped mixing bowl. The paper is soft from being unfolded so often. "I remember the smell better than the measurements," <<he>> says. Flour dusts the end of <<his>> sleeve.
       <br><br>
-      <<if _sirrisAtEstate>>
+      <<if _sirris_at_estate>>
         Sirris calls from the living room that there is enough butter in the cold cupboard. Sydney looks relieved to have someone else remember that part.
       <<else>>
         The house is quiet. Sydney reads each line aloud while you find the ingredients.
@@ -735,7 +735,7 @@
     <<option 'CN'>>
       悉尼把旧食谱摊在两只苹果和一只缺了口的搅拌碗旁。纸被翻得很软。“分量我记不清了。”<<he>>说，“但味道还记得。”面粉沾在<<his>>袖口上。
       <br><br>
-      <<if _sirrisAtEstate>>
+      <<if _sirris_at_estate>>
         西里斯从客厅提醒你们，冷柜里还有黄油。悉尼松了口气，幸好有人记得放在哪里。
       <<else>>
         屋里很安静。悉尼一行行读着做法，你照着找齐材料。
@@ -748,18 +748,18 @@
 <br><br><<getouticon>><<lanLink ["Return to the kitchen", "返回厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><</lanLink>>
 
 :: Deadwood Reblooms Sirris Estate Recipe Careful
-<<set _sirrisRecipeStyle to 'careful'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
+<<set _sirris_recipe_style to 'careful'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
 
 :: Deadwood Reblooms Sirris Estate Recipe Sydney
-<<set _sirrisRecipeStyle to 'sydney'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
+<<set _sirris_recipe_style to 'sydney'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
 
 :: Deadwood Reblooms Sirris Estate Recipe Finish
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
 <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-<<if _sydneyAtEstate and Time.hour gte 21 and Time.hour lt 23 and $SydneyExpansion.estate.recipe_day isnot Time.days>>
+<<if _sydney_at_estate and Time.hour gte 21 and Time.hour lt 23 and $SydneyExpansion.estate.recipe_day isnot Time.days>>
   <<set $SydneyExpansion.estate.recipe_day to Time.days>>
-  <<if _sirrisRecipeStyle is 'careful'>>
+  <<if _sirris_recipe_style is 'careful'>>
     <<lanSwitch 'You measure each spoonful while Sydney cuts the apples. The crust browns evenly. Sydney sets three plates on the table when Sirris is home, and two when you are alone together.' '你量好每一勺材料，悉尼负责切苹果。酥皮烤得色泽均匀。西里斯在家时，悉尼摆出三只盘子。家里只有你们时，桌上便只有两只。'>>
     <<scienceskill 1>><<gscience>>
   <<else>>
@@ -785,9 +785,9 @@
   <<option 'EN'>>
     You fill the kettle and set out the mugs. By the time the tea has brewed, there is enough for everyone at home.
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       Sydney nudges a biscuit toward you. "<span class='teal'>You helped. You get the first one.</span>"
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       Sirris takes a cup and thanks you for saving <<nnpc_him 'Sirris'>> a little work.
     <<else>>
       You leave the remaining tea in the pot for when they return.
@@ -795,9 +795,9 @@
   <<option 'CN'>>
     你给水壶添满水，摆好杯子。茶泡好时，屋里的人每人都能分到一杯。
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       悉尼把一块饼干推到你面前。“<span class='teal'>你帮了忙，第一块归你。</span>”
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       西里斯接过茶，谢你替<<nnpc_him 'Sirris'>>省了一会儿工夫。
     <<else>>
       你把剩下的茶留在壶里，等他们回来再喝。
@@ -810,16 +810,16 @@
 :: Deadwood Reblooms Sirris Estate Garden
 <<set $outside to 1>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sydneyAtEstate>>
+<<if _sydney_at_estate>>
   <<npc Sydney>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
     A narrow glasshouse stands at the end of the back garden. Seed trays line its shelves, each marked in careful handwriting. The path is clear of weeds, though moss has taken hold between the old stones.
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       Sydney checks the soil in one of the trays. "We used to start seedlings here before planting them outside," <<he>> says.
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       Sirris is reading the labels, trying to remember which tray was planted first.
     <<else>>
       The glasshouse is quiet. The watering can is still by the door.
@@ -827,20 +827,20 @@
   <<option 'CN'>>
     后花园尽头有一间不大的玻璃温室。架上的育苗盘都贴着字迹工整的标签。石板缝间生了青苔，小路上的杂草却被拔得干干净净。
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       悉尼摸了摸一只育苗盘里的土。“以前我们会先在这里育苗，再把它们移到外面。”<<he>>说。
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       西里斯正挨个看标签，回想哪一盘是最早种下的。
     <<else>>
       温室里静悄悄的。水壶还放在门边。
     <</if>>
 <</language>>
 <br><br>
-<<if $SydneyExpansion.estate.gardenDay isnot Time.days>>
+<<if $SydneyExpansion.estate.garden_day isnot Time.days>>
   <<gardenicon>>
   <<lanLink ['Water the seed trays (0:20)', '给育苗盘浇水 (0:20)'] 'Deadwood Reblooms Sirris Estate Garden Help'>>
-    <<if $SydneyExpansion.estate.gardenDay isnot Time.days>>
-      <<set $SydneyExpansion.estate.gardenDay to Time.days>>
+    <<if $SydneyExpansion.estate.garden_day isnot Time.days>>
+      <<set $SydneyExpansion.estate.garden_day to Time.days>>
       <<tending 1>>
       <<pass 20>>
     <</if>>
@@ -856,9 +856,9 @@
   <<option 'EN'>>
     You check the labels before watering each tray. A thin stream of water darkens the soil without washing the seeds free. You put the can back by the door when you're done.
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       Sydney checks your work and smiles. "<span class='green'>They'll be all right until tomorrow.</span>"
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       Sirris thanks you, then moves the smallest tray toward the light.
     <<else>>
       You move the smallest tray toward the light before leaving.
@@ -866,9 +866,9 @@
   <<option 'CN'>>
     你先核对标签，再给每盘苗浇水。细细的水流润湿泥土，没有把种子冲走。忙完后，你把水壶放回门边。
     <br><br>
-    <<if _sydneyAtEstate>>
+    <<if _sydney_at_estate>>
       悉尼检查了你的成果，笑了。“<span class='green'>它们明天也会好好的。</span>”
-    <<elseif _sirrisAtEstate>>
+    <<elseif _sirris_at_estate>>
       西里斯向你道谢，把最小的育苗盘移到阳光下。
     <<else>>
       离开前，你把最小的育苗盘移到阳光下。
@@ -881,14 +881,14 @@
 :: Deadwood Reblooms Sirris Estate Sydney Room
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if _sydneyAtEstate>>
+<<if _sydney_at_estate>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
 <</if>>
   <<language>>
     <<option 'EN'>>
       Sydney's room has a narrow bed, a desk and more books than the shelves will hold. A school project from years ago rests against the wall. Some things are left exactly where Sydney put them before moving between school and the temple.
       <br><br>
-      <<if !_sydneyAtEstate>>
+      <<if !_sydney_at_estate>>
         Sydney is away. You leave the books and bedding as Sydney arranged them.
       <<elseif !isLoveInterest('Sydney')>>
         Sydney shows you the books on the desk and makes room for you to look around.
@@ -899,9 +899,9 @@
       <<else>>
         Sydney finds a place for you among the books. "I never seem to take enough of them back to the temple," <<he>> admits.
       <</if>>
-      <<if _sydneyAtEstate and isLoveInterest('Sydney') and $SydneyExpansion.estate.familyTalk>>
+      <<if _sydney_at_estate and isLoveInterest('Sydney') and $SydneyExpansion.estate.family_talk>>
         <br><br>
-        <<if $SydneyExpansion.estate.familyTalk is 'listen'>>
+        <<if $SydneyExpansion.estate.family_talk is 'listen'>>
           "I meant what I said downstairs," <<he>> adds. <span class='teal'>"Thank you for giving me time to say it."</span>
         <<else>>
           Sydney touches your hand. <span class='teal'>"I know you'll stand beside me. I won't forget to tell you what I need."</span>
@@ -910,7 +910,7 @@
     <<option 'CN'>>
       悉尼的房间里有一张窄床、一张书桌，还有书架装不下的书。几年前的学校作品靠墙放着。悉尼在学校和神殿间来回奔忙时，有些东西仍留在原处。
       <br><br>
-      <<if !_sydneyAtEstate>>
+      <<if !_sydney_at_estate>>
         悉尼不在家。你没有碰悉尼摆好的书和被褥。
       <<elseif !isLoveInterest('Sydney')>>
         悉尼向你介绍桌上的书，又挪出一点地方，让你四处看看。
@@ -921,9 +921,9 @@
       <<else>>
         悉尼挪开几本书，给你腾出位置。“我每次带去神殿的书都不够。”<<he>>承认道。
       <</if>>
-      <<if _sydneyAtEstate and isLoveInterest('Sydney') and $SydneyExpansion.estate.familyTalk>>
+      <<if _sydney_at_estate and isLoveInterest('Sydney') and $SydneyExpansion.estate.family_talk>>
         <br><br>
-        <<if $SydneyExpansion.estate.familyTalk is 'listen'>>
+        <<if $SydneyExpansion.estate.family_talk is 'listen'>>
           “我刚才在楼下说的，都是真心话。”<<he>>又说，<span class='teal'>“谢谢你给我时间说出来。”</span>
         <<else>>
           悉尼碰了碰你的手。<span class='teal'>“我知道你会陪着我。我也会记得告诉你，我自己需要什么。”</span>
@@ -931,7 +931,7 @@
       <</if>>
   <</language>>
   <br><br>
-  <<if _sydneyAtEstate and isLoveInterest('Sydney')>>
+  <<if _sydney_at_estate and isLoveInterest('Sydney')>>
     <<if $earSlime.event and $earSlime.noSleep>>
       <span class='red'><<lanSwitch 'The slime will not let you sleep yet.' '史莱姆现在不让你睡觉。'>></span><br>
     <<else>>
@@ -955,11 +955,11 @@
     <</if>>
     <br>
     <<mirroricon>><<lanLink ['Mirror', '镜子'] 'Deadwood Reblooms Sirris Estate Sydney Mirror'>><<preMirror>><</lanLink>><br>
-    <<if $SydneyExpansion.estate.roomDay isnot Time.days>>
+    <<if $SydneyExpansion.estate.room_day isnot Time.days>>
       <<loveicon 'kiss'>>
       <<lanLink ['Kiss Sydney beside the bed (0:10)', '在床边吻悉尼 (0:10)'] 'Deadwood Reblooms Sirris Estate Sydney Kiss'>>
-        <<if $SydneyExpansion.estate.roomDay isnot Time.days>>
-          <<set $SydneyExpansion.estate.roomDay to Time.days>>
+        <<if $SydneyExpansion.estate.room_day isnot Time.days>>
+          <<set $SydneyExpansion.estate.room_day to Time.days>>
           <<npcincr Sydney love 1>>
           <<pass 10>>
         <</if>>
@@ -976,7 +976,7 @@
 :: Deadwood Reblooms Sirris Estate Sydney Mirror
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !$SydneyExpansion.estate.invited or !isLoveInterest('Sydney') or !_sydneyAtEstate>>
+<<if !$SydneyExpansion.estate.invited or !isLoveInterest('Sydney') or !_sydney_at_estate>>
   <<lanSwitch 'Sydney is away. You step back from the mirror.' '悉尼不在家。你从镜子前退开。'>><br><br>
   <<getouticon>><<lanLink ['Return to the hall', '返回门厅'] 'Deadwood Reblooms Sirris Estate Hall'>><</lanLink>>
 <<else>>
@@ -993,7 +993,7 @@
 :: Deadwood Reblooms Sirris Estate Sydney Bed
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>><<wearoutfit>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !_sydneyAtEstate or !isLoveInterest('Sydney')>>
+<<if !_sydney_at_estate or !isLoveInterest('Sydney')>>
   <<lanSwitch 'Sydney has left the house. You pull back the covers and get up.' '悉尼已经离开了。你掀开被子，起身下床。'>>
   <br><br>
   <<icon 'temple/sydney-bed.png'>>
@@ -1036,16 +1036,16 @@
 :: Deadwood Reblooms Sirris Estate Sydney Sleep
 <<set $outside to 0>><<set $location to 'sirris_estate'>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<set _requestedHours to $sleephour>>
-<<set _nightWake to _sydneyAtEstate
+<<set _requested_hours to $sleephour>>
+<<set _night_wake to _sydney_at_estate
   and isLoveInterest('Sydney')
-  and _requestedHours gte 3
+  and _requested_hours gte 3
   and (Time.hour gte 22 or Time.hour lt 3)
   and $SydneyExpansion.night_wake_day isnot Time.days
   and $nightmares lte 0
   and random(1, 8) is 1>>
-<<if _nightWake>>
-  <<set $sleephour to random(1, Math.min(2, _requestedHours - 1))>>
+<<if _night_wake>>
+  <<set $sleephour to random(1, Math.min(2, _requested_hours - 1))>>
 <</if>>
 <<set $bedGuest to 'Sydney'>><<set _autosavehere to true>>
 <<sleep>>
@@ -1053,14 +1053,14 @@
   <<effects>><<wakingEffects $sleepHoursTotal>>
   <<deadwood-reblooms-sirris-estate-presence>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-  <<set _nightWake to _nightWake
-    and _sydneyAtEstate
+  <<set _night_wake to _night_wake
+    and _sydney_at_estate
     and !_wakingEffect
     and $sleepHoursTotal gte 1
     and (Time.hour gte 23 or Time.hour lt 6)>>
-  <<if _nightWake>>
+  <<if _night_wake>>
     <<set $SydneyExpansion.night_wake_day to Time.days>>
-    <<set $sleephour to Math.max(1, _requestedHours - $sleepHoursTotal)>>
+    <<set $sleephour to Math.max(1, _requested_hours - $sleepHoursTotal)>>
     <<sleepeffects>>
     <<lanSwitch 'The narrow bed shifts beneath you. You wake before dawn.' '窄床在身下轻轻一晃。天还没亮，你便醒了。'>>
     <br><br>
@@ -1078,7 +1078,7 @@
           Daylight falls across the books on the desk.
         <</if>>
         <br><br>
-        <<if _sydneyAtEstate>>
+        <<if _sydney_at_estate>>
           Sydney is still beside you. <<He>> reaches over you to rescue a book slipping from the bed, then settles back under the covers.
         <<else>>
           Sydney has gone to <<his>> duties. <<He>> left the blanket tucked around you and a note beside the lamp: <span class='teal'>"See you soon."</span>
@@ -1091,7 +1091,7 @@
           日光落在书桌上的书脊间。
         <</if>>
         <br><br>
-        <<if _sydneyAtEstate>>
+        <<if _sydney_at_estate>>
           悉尼仍在你身旁。一本书快从床沿滑下，<<he>>越过你把它接住，又缩回被子里。
         <<else>>
           悉尼已经去忙今天的事了。<<He>>替你掖好了被角，还在床头灯旁留下一张字条：<span class='teal'>“回头见。”</span>
@@ -1111,7 +1111,7 @@
 :: Deadwood Reblooms Sirris Estate Sydney Night Wake
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !_sydneyAtEstate or !isLoveInterest('Sydney')>>
+<<if !_sydney_at_estate or !isLoveInterest('Sydney')>>
   <<lanSwitch 'Sydney has left. The other side of the bed is empty.' '悉尼已经离开。床的另一侧空了。'>>
   <br><br>
   <<getouticon>>
@@ -1194,7 +1194,7 @@
   <<option 'EN'>>
     Sydney closes the bedroom door and puts the book in <<his>> hands on the desk. <<He>> moves the loose papers aside so you can sit together on the bed.
     <br><br>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       You hear Sirris downstairs. Sydney waits until the footsteps pass, then turns back to you.
     <<else>>
       The house is quiet. Sydney takes your hand and draws you closer.
@@ -1210,7 +1210,7 @@
   <<option 'CN'>>
     悉尼关上卧室门，把手里的书放到桌上，又挪开散落的纸张，让你们能一起坐在床边。
     <br><br>
-    <<if _sirrisAtEstate>>
+    <<if _sirris_at_estate>>
       楼下传来西里斯的脚步声。悉尼等声音远了，才重新看向你。
     <<else>>
       屋里很安静。悉尼握住你的手，把你拉近了些。

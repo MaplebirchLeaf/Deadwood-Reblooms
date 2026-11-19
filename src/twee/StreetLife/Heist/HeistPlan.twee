@@ -3,17 +3,17 @@
 <!-- 约谈与筹备只在明确点击时结算，日志不生成、加载或修改 NPC。 -->
 <!-- 丰收街只约时间，按原版路线到地下酒馆，不能从邀请直接传送。 -->
 <<widget 'deadwood-street-heist-invitation'>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if _streetHeist?.available and (_streetHeist.unlocked or _streetHeist.state.appointment)>>
-    <<if _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment and _streetHeist.meetingAvailable and 18 * 60 - Time.hour * 60 - Time.minute gt 30>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if _street_heist?.available and (_street_heist.unlocked or _street_heist.state.appointment)>>
+    <<if _street_heist.state.stage is 'idle' and !_street_heist.state.appointment and _street_heist.meetingAvailable and 18 * 60 - Time.hour * 60 - Time.minute gt 30>>
       <<icon 'street/heist-plan.png'>><<lanLink ['Arrange a private meeting at the smugglers’ pub (0:30)', '约在走私者酒馆私下碰面 (0:30)'] $passage>>
-        <<if _streetHeist.available and _streetHeist.unlocked and _streetHeist.meetingAvailable and _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment>>
+        <<if _street_heist.available and _street_heist.unlocked and _street_heist.meetingAvailable and _street_heist.state.stage is 'idle' and !_street_heist.state.appointment>>
           <<deadwood-street-heist-arrange>>
         <</if>>
       <</lanLink>><br>
-    <<elseif _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment and _streetHeist.meetingAvailable>>
+    <<elseif _street_heist.state.stage is 'idle' and !_street_heist.state.appointment and _street_heist.meetingAvailable>>
       <span class='blue'><<lanSwitch 'Not enough opening time left to arrange the meeting.' '剩余营业时间不足，无法谈完会面安排。'>></span><br>
-    <<elseif !_streetHeist.inAction and _streetHeist.state.stage isnot 'closed'>>
+    <<elseif !_street_heist.inAction and _street_heist.state.stage isnot 'closed'>>
       <span class='blue'><<lanSwitch 'Landry keeps the details for the private meeting at the smugglers\' pub. Go there by the usual route between 9 a.m. and 6 p.m.' '兰德里把具体的事留到走私者酒馆私下谈。请沿熟悉的路线过去，在上午九点至下午六点之间碰面。'>></span><br>
     <</if>>
   <</if>>
@@ -26,20 +26,20 @@
 
 <<widget 'deadwood-street-heist-link'>>
   <<deadwood-street-crew-link>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if $passage is 'Smuggler Pub' and _streetHeist?.atMeeting and _streetHeist.businessCrew.length and _streetHeist.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if $passage is 'Smuggler Pub' and _street_heist?.atMeeting and _street_heist.businessCrew.length and _street_heist.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
     <<socialiseicon 'ask'>><<lanLink ['Ask your former crew about ordinary work', '向原班雇员打听普通差事'] 'Deadwood Street Heist Contacts'>><<endevent>><</lanLink>><br>
   <</if>>
-  <<if $passage is 'Smuggler Pub' and _streetHeist?.atMeeting and _streetHeist.available and (_streetHeist.unlocked or _streetHeist.state.stage isnot 'idle')>>
-    <<if _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment>>
-      <<if _streetHeist.meetingAvailable and 18 * 60 - Time.hour * 60 - Time.minute gt 30>>
+  <<if $passage is 'Smuggler Pub' and _street_heist?.atMeeting and _street_heist.available and (_street_heist.unlocked or _street_heist.state.stage isnot 'idle')>>
+    <<if _street_heist.state.stage is 'idle' and !_street_heist.state.appointment>>
+      <<if _street_heist.meetingAvailable and 18 * 60 - Time.hour * 60 - Time.minute gt 30>>
         <<socialiseicon 'ask'>><<lanLink ['Arrange a meeting about a larger job (0:30)', '约好谈一桩大买卖 (0:30)'] 'Deadwood Street Heist Plan'>>
-          <<if _streetHeist.available and _streetHeist.unlocked and _streetHeist.meetingAvailable and _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment>>
+          <<if _street_heist.available and _street_heist.unlocked and _street_heist.meetingAvailable and _street_heist.state.stage is 'idle' and !_street_heist.state.appointment>>
             <<deadwood-street-heist-arrange>>
           <</if>>
         <</lanLink>><br>
       <<else>>
-        <span class='blue'><<= _streetHeist.meetingAvailable ? lanSwitch('Not enough opening time left to arrange the meeting.', '剩余营业时间不足，无法谈完会面安排。') : lanSwitch('Come back between 9 a.m. and 6 p.m. to arrange the meeting.', '请在上午九点至下午六点之间回来约谈。')>></span><br>
+        <span class='blue'><<= _street_heist.meetingAvailable ? lanSwitch('Not enough opening time left to arrange the meeting.', '剩余营业时间不足，无法谈完会面安排。') : lanSwitch('Come back between 9 a.m. and 6 p.m. to arrange the meeting.', '请在上午九点至下午六点之间回来约谈。')>></span><br>
       <</if>>
     <<else>>
       <<socialiseicon 'ask'>><<lanLink ['Ask about the bank job', '谈谈银行那桩买卖'] 'Deadwood Street Heist Plan'>><<endevent>><</lanLink>><br>
@@ -49,13 +49,13 @@
 
 <!-- 金融中心的柜台是行动入口，约谈页面不能把 PC 直接传送到银行。 -->
 <<widget 'deadwood-street-heist-bank'>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if $passage is 'Deadwood Reblooms Financial Centre Bank' and _streetHeist?.available>>
-    <<if _streetHeist.inAction>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if $passage is 'Deadwood Reblooms Financial Centre Bank' and _street_heist?.available>>
+    <<if _street_heist.inAction>>
       <<icon 'street/heist-plan.png'>><<lanLink ['Continue the bank job', '继续银行的行动'] 'Deadwood Street Heist'>><<endevent>><</lanLink>><br>
-    <<elseif !_streetHeist.bankClosed and Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
+    <<elseif !_street_heist.bankClosed and Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
       <<deadwood-street-heist-briefing-link>>
-      <<if _streetHeist.ready>>
+      <<if _street_heist.ready>>
         <<icon 'street/heist-plan.png'>><<lanLink ['Begin the bank job', '按计划行动'] 'Deadwood Street Heist Start'>><<endevent>><</lanLink>><br>
       <</if>>
     <</if>>
@@ -63,13 +63,13 @@
 <</widget>>
 
 <<widget 'deadwood-street-heist-status'>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if _streetHeist and _streetHeist.state.stage isnot 'idle'>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if _street_heist and _street_heist.state.stage isnot 'idle'>>
     <div class='gold bold'><<lanSwitch 'The bank job' '银行豪劫'>></div>
     <div><<lanSwitch 'Private meetings and settlement: smugglers\' pub, 9 a.m.–6 p.m.' '私下会面与分账：走私者酒馆，上午九点至下午六点。'>></div>
     <ul class='journal'>
       <li>
-        <<switch _streetHeist.state.stage>>
+        <<switch _street_heist.state.stage>>
           <<case 'prep'>><<lanSwitch 'Preparing the job.' '正在筹备。'>>
           <<case 'entry'>><<lanSwitch 'The crew is ready to enter the bank.' '同伙已就位，正在接近银行。'>>
           <<case 'challenge'>><<lanSwitch 'An unexpected problem needs your decision.' '行动中出现了变故，等待你作出决定。'>>
@@ -77,7 +77,7 @@
           <<case 'escape'>><<lanSwitch 'The crew must get clear of the bank.' '需要离开银行并脱身。'>>
           <<case 'settlement'>><<lanSwitch 'The outcome is ready to settle.' '行动结束，尚待结算。'>>
           <<case 'closed'>>
-            <<switch _streetHeist.state.outcome>>
+            <<switch _street_heist.state.outcome>>
               <<case 'success'>><span class='green'><<lanSwitch 'The job is finished and the shares are settled.' '行动已经结束，所得也已分清。'>></span>
               <<case 'withdrawn'>><<lanSwitch 'You withdrew from the job.' '你已经退出这桩买卖。'>>
               <<case 'reported'>><<lanSwitch 'You handed the information to Grant.' '你把消息交给了格兰特。'>>
@@ -87,34 +87,34 @@
             <</switch>>
         <</switch>>
       </li>
-      <<if _streetHeist.state.approach>>
-        <li><<lanSwitch 'Approach: ' '方式：'>><<= _streetHeist.state.approach is 'quiet' ? lanSwitch('Quiet', '隐蔽行事') : lanSwitch('Forceful', '强行闯入')>></li>
+      <<if _street_heist.state.approach>>
+        <li><<lanSwitch 'Approach: ' '方式：'>><<= _street_heist.state.approach is 'quiet' ? lanSwitch('Quiet', '隐蔽行事') : lanSwitch('Forceful', '强行闯入')>></li>
       <</if>>
-      <<if _streetHeist.state.mickeyReview>>
-        <<set _streetReview to _streetHeist.terms.mickey.reviews.find(item => item.id === _streetHeist.state.mickeyReview)>>
-        <li><<lanSwitch "Mickey's review: " '米奇复核：'>><span class='green'><<= lanSwitch(_streetReview.name[0], _streetReview.name[1])>></span></li>
+      <<if _street_heist.state.mickey_review>>
+        <<set _street_review to _street_heist.terms.mickey.reviews.find(item => item.id === _street_heist.state.mickey_review)>>
+        <li><<lanSwitch "Mickey's review: " '米奇复核：'>><span class='green'><<= lanSwitch(_street_review.name[0], _street_review.name[1])>></span></li>
       <</if>>
-      <<if _streetHeist.state.stage is 'prep'>>
-        <li><<lanSwitch 'Preparations: ' '准备事项：'>><span class='teal'><<= _streetHeist.state.preparations.length>></span> / <<= _streetHeist.terms.preparations.length>></li>
-        <<for _streetPrep range _streetHeist.terms.preparations>>
-          <<if _streetHeist.state.preparations.includes(_streetPrep.id)>>
-            <<set _streetChoice to _streetHeist.state.preparationChoices[_streetPrep.id]>>
-            <<set _streetMethod to _streetPrep.options.find(item => item.id === _streetChoice?.method)>>
-            <li><span class='green'><<= lanSwitch(_streetPrep.name[0], _streetPrep.name[1])>></span><<if _streetMethod>> · <<= lanSwitch(_streetMethod.name[0], _streetMethod.name[1])>><</if>> · <<lanSwitch 'Quality: ' '准备质量：'>><span class='teal'><<= _streetChoice.quality>> / 10</span></li>
+      <<if _street_heist.state.stage is 'prep'>>
+        <li><<lanSwitch 'Preparations: ' '准备事项：'>><span class='teal'><<= _street_heist.state.preparations.length>></span> / <<= _street_heist.terms.preparations.length>></li>
+        <<for _street_prep range _street_heist.terms.preparations>>
+          <<if _street_heist.state.preparations.includes(_street_prep.id)>>
+            <<set _street_choice to _street_heist.state.preparation_choices[_street_prep.id]>>
+            <<set _street_method to _street_prep.options.find(item => item.id === _street_choice?.method)>>
+            <li><span class='green'><<= lanSwitch(_street_prep.name[0], _street_prep.name[1])>></span><<if _street_method>> · <<= lanSwitch(_street_method.name[0], _street_method.name[1])>><</if>> · <<lanSwitch 'Quality: ' '准备质量：'>><span class='teal'><<= _street_choice.quality>> / 10</span></li>
           <</if>>
         <</for>>
 
       <</if>>
-      <li><<lanSwitch 'Recorded expenses: ' '已记录支出：'>><<printmoney _streetHeist.state.spent>></li>
-      <<for _streetCrew range _streetHeist.crew>>
-        <li><<icon `'street/' + _streetCrew.heist.role + '.png'`>><<= _streetCrew.heist.role is 'scout' ? lanSwitch('Scout: ', '侦察员：') : lanSwitch('Carrier: ', '搬运员：')>><<= _streetCrew.name>> · <<lanSwitch 'Skill: ' '熟练：'>><span class='teal'><<= _streetCrew.skills[_streetCrew.heist.role is 'scout' ? 'security' : 'athletics']>></span> / 1000 · <<lanSwitch 'Share: ' '抽成：'>><span class='gold'><<= _streetCrew.heist.cut>>%</span> · <<lanSwitch 'Health: ' '身体状况：'>><span class='teal'><<= Math.round(_streetCrew.health / _streetCrew.healthmax * 100)>>%</span><<if _streetCrew.heist.status is 'arrested'>> · <span class='red'><<lanSwitch 'in custody' '已被扣留'>></span><</if>></li>
+      <li><<lanSwitch 'Recorded expenses: ' '已记录支出：'>><<printmoney _street_heist.state.spent>></li>
+      <<for _street_crew range _street_heist.crew>>
+        <li><<icon `'street/' + _street_crew.heist.role + '.png'`>><<= _street_crew.heist.role is 'scout' ? lanSwitch('Scout: ', '侦察员：') : lanSwitch('Carrier: ', '搬运员：')>><<= _street_crew.name>> · <<lanSwitch 'Skill: ' '熟练：'>><span class='teal'><<= _street_crew.skills[_street_crew.heist.role is 'scout' ? 'security' : 'athletics']>></span> / 1000 · <<lanSwitch 'Share: ' '抽成：'>><span class='gold'><<= _street_crew.heist.cut>>%</span> · <<lanSwitch 'Health: ' '身体状况：'>><span class='teal'><<= Math.round(_street_crew.health / _street_crew.healthmax * 100)>>%</span><<if _street_crew.heist.status is 'arrested'>> · <span class='red'><<lanSwitch 'in custody' '已被扣留'>></span><</if>></li>
       <</for>>
-      <<if _streetHeist.state.vehicle is null>>
+      <<if _street_heist.state.vehicle is null>>
         <li><<lanSwitch 'Departure: on foot.' '撤离方式：徒步。'>></li>
-      <<elseif _streetHeist.vehicle>>
-        <<set _streetModel to _streetHeist.catalog.models.find(item => item.id === _streetHeist.vehicle.model)>>
-        <li><<lanSwitch 'Vehicle: ' '接应车辆：'>><<= maplebirch.t(_streetModel.name)>><<if _streetHeist.state.stage is 'prep' and !_streetHeist.vehicleReady>> · <span class='red'><<lanSwitch 'not ready at High Street.' '尚未在商业街就绪。'>></span><</if>></li>
-      <<elseif _streetHeist.state.stage is 'prep'>>
+      <<elseif _street_heist.vehicle>>
+        <<set _street_model to _street_heist.catalog.models.find(item => item.id === _street_heist.vehicle.model)>>
+        <li><<lanSwitch 'Vehicle: ' '接应车辆：'>><<= maplebirch.t(_street_model.name)>><<if _street_heist.state.stage is 'prep' and !_street_heist.vehicleReady>> · <span class='red'><<lanSwitch 'not ready at High Street.' '尚未在商业街就绪。'>></span><</if>></li>
+      <<elseif _street_heist.state.stage is 'prep'>>
         <li class='red'><<lanSwitch 'The selected vehicle is missing. Choose another vehicle or leave on foot.' '选定的车辆已经不在了。请另选车辆，或改为徒步。'>></li>
       <</if>>
     </ul>
@@ -122,33 +122,33 @@
 <</widget>>
 
 <<widget 'deadwood-street-heist-arrange'>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if !_streetHeist>><<exit>><</if>>
-  <<set _streetHeist.state.feedback to {action:'meeting', outcome:'unavailable', minutes:0, cost:0}>>
-  <<if !_streetHeist.available or !_streetHeist.unlocked or !_streetHeist.meetingAvailable or _streetHeist.state.stage isnot 'idle' or _streetHeist.state.appointment>><<exit>><</if>>
-  <<set _streetStarted to Time.date.timeStamp, _streetClosing to Time.date.timeStamp + (18 * 60 - Time.hour * 60 - Time.minute) * 60>>
-  <<if _streetStarted + 30 * 60 gte _streetClosing>><<set _streetHeist.state.feedback.outcome to 'too_late'>><<exit>><</if>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if !_street_heist>><<exit>><</if>>
+  <<set _street_heist.state.feedback to {action:'meeting', outcome:'unavailable', minutes:0, cost:0}>>
+  <<if !_street_heist.available or !_street_heist.unlocked or !_street_heist.meetingAvailable or _street_heist.state.stage isnot 'idle' or _street_heist.state.appointment>><<exit>><</if>>
+  <<set _street_started to Time.date.timeStamp, _street_closing to Time.date.timeStamp + (18 * 60 - Time.hour * 60 - Time.minute) * 60>>
+  <<if _street_started + 30 * 60 gte _street_closing>><<set _street_heist.state.feedback.outcome to 'too_late'>><<exit>><</if>>
   <<endevent>><<pass 30>>
-  <<set _streetHeist.state.feedback to {action:'meeting', outcome:'interrupted', minutes:Math.max(0, Math.round((Time.date.timeStamp - _streetStarted) / 60)), cost:0}>>
-  <<if _streetHeist.available and _streetHeist.unlocked and _streetHeist.state.stage is 'idle' and !_streetHeist.state.appointment and Time.date.timeStamp lt _streetClosing>>
-    <<set _streetHeist.state.appointment to true, _streetHeist.state.feedback.outcome to 'completed'>>
+  <<set _street_heist.state.feedback to {action:'meeting', outcome:'interrupted', minutes:Math.max(0, Math.round((Time.date.timeStamp - _street_started) / 60)), cost:0}>>
+  <<if _street_heist.available and _street_heist.unlocked and _street_heist.state.stage is 'idle' and !_street_heist.state.appointment and Time.date.timeStamp lt _street_closing>>
+    <<set _street_heist.state.appointment to true, _street_heist.state.feedback.outcome to 'completed'>>
   <</if>>
 <</widget>>
 
 
 :: Deadwood Street Heist Plan
-<<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-<<if !_streetHeist?.atMeeting>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
+<<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+<<if !_street_heist?.atMeeting>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
 <<set $location to 'underground', $outside to 0>><<unset $bus>><<effects>>
 <<deadwood-street-heist-feedback>>
-<<if !_streetHeist or !_streetHeist.state.appointment>>
-  <<if _streetHeist and !_streetHeist.meetingAvailable>>
+<<if !_street_heist or !_street_heist.state.appointment>>
+  <<if _street_heist and !_street_heist.meetingAvailable>>
     <<lanSwitch 'It is too late or too early to arrange this meeting. Speak to Landry between 9 a.m. and 6 p.m.' '现在太晚或太早，无法安排这次会面。请在上午九点至下午六点之间找兰德里谈。'>><br>
   <<else>>
     <<lanSwitch 'Landry has not arranged this meeting. Agree on a time before discussing the job here.' '兰德里还没有安排这次会面。先约好时间，再在这里谈这桩买卖。'>><br>
   <</if>>
 
-<<elseif ['idle', 'prep'].includes(_streetHeist.state.stage) and !_streetHeist.meetingAvailable>>
+<<elseif ['idle', 'prep'].includes(_street_heist.state.stage) and !_street_heist.meetingAvailable>>
   <<language>>
     <<option 'EN'>>
       The arrangements are for daytime. Wren has other business this evening, and there is no joint meeting at Landry's table now. Return between nine in the morning and six in the evening to continue.
@@ -156,7 +156,7 @@
       约好的会面是在白天。伦恩今晚另有自己的事，兰德里的桌边现在没有安排三人碰面。请在上午九点至下午六点之间回来继续。
   <</language>><br><br>
   <<deadwood-street-heist-status>>
-<<elseif _streetHeist.state.stage is 'idle'>>
+<<elseif _street_heist.state.stage is 'idle'>>
   <<language>>
     <<option 'EN'>>
       A wooden partition separates the table from the cavern bar. Landry has come for the agreed meeting and waits until the next table has emptied before setting a folded note in front of you. "You've handled enough work to know when something costs more than it pays. This one might pay rather well. It might also cost you everything."
@@ -176,17 +176,17 @@
       “现在还什么都没做。”兰德里把纸收回手边。“不想接，就到此为止。”伦恩稍稍举起酒杯。“要接，就先把分成谈清楚，别急着逞能。”
   <</language>><br><br>
   <span class='red'><<lanSwitch 'This is a robbery. Accepting starts preparations; entering the bank for the job creates evidence against you. Violence can create further evidence, and you can be arrested.' '这是一起抢劫。接下后开始筹备，正式进入银行实施行动会留下犯罪证据。暴力行为可能留下更多罪证，也可能导致被捕。'>></span><br><br>
-  <<if _streetHeist.available and _streetHeist.unlocked and _streetHeist.meetingAvailable>>
+  <<if _street_heist.available and _street_heist.unlocked and _street_heist.meetingAvailable>>
     <<icon 'street/heist-plan.png'>><<lanLink ['Agree to prepare the job', '同意筹备这桩买卖'] 'Deadwood Street Heist Plan'>>
-      <<if _streetHeist.available and _streetHeist.unlocked and _streetHeist.meetingAvailable and _streetHeist.state.appointment and _streetHeist.state.stage is 'idle'>>
-        <<endevent>><<set _streetHeist.state.stage to 'prep'>><<deadwood-heist-campaign-init>>
+      <<if _street_heist.available and _street_heist.unlocked and _street_heist.meetingAvailable and _street_heist.state.appointment and _street_heist.state.stage is 'idle'>>
+        <<endevent>><<set _street_heist.state.stage to 'prep'>><<deadwood-heist-campaign-init>>
       <</if>>
     <</lanLink>><br>
   <<else>>
     <span class='blue'><<lanSwitch 'You cannot make this commitment just now. Finish your current work and return when the others are ready to work with you.' '你眼下无法接下这桩买卖。先处理手头的差事，等双方都有意合作时再谈。'>></span><br>
   <</if>>
-  <<refuseicon>><<lanLink ['Decline the offer', '拒绝这份提议'] 'Smuggler Pub'>><<endevent>><<if _streetHeist>><<set _streetHeist.state.activity to '', _streetHeist.state.candidate to ''>><</if>><</lanLink>><br>
-<<elseif _streetHeist.state.stage is 'prep'>>
+  <<refuseicon>><<lanLink ['Decline the offer', '拒绝这份提议'] 'Smuggler Pub'>><<endevent>><<if _street_heist>><<set _street_heist.state.activity to '', _street_heist.state.candidate to ''>><</if>><</lanLink>><br>
+<<elseif _street_heist.state.stage is 'prep'>>
   <<deadwood-heist-cases-plan>>
   <<language>>
     <<option 'EN'>>
@@ -195,7 +195,7 @@
       折好的笔记还放在兰德里的桌上。伦恩补了几条意见，也在分成旁另写了一个数字。“各拿各的那一份。”兰德里说。“你决定怎么做，我安排谈好的事。”
   <</language>><br><br>
   <<deadwood-street-heist-status>>
-  <<if _streetHeist.available>>
+  <<if _street_heist.available>>
     <div class='gold bold'><<lanSwitch 'Approach' '行动方式'>></div>
     <<language>>
       <<option 'EN'>>
@@ -203,15 +203,15 @@
       <<option 'CN'>>
         隐蔽行事有机会避开正面冲突，强行闯入则一开始就会遭到抵抗。无论哪一种，都不是合法差事。
     <</language>><br>
-    <<for _streetApproach range ['quiet', 'loud']>>
-      <<capture _streetHeist _streetApproach>>
-        <<if _streetHeist.state.approach is _streetApproach>>
-          <span class='gold'><<= _streetApproach is 'quiet' ? lanSwitch('Quiet', '隐蔽行事') : lanSwitch('Forceful', '强行闯入')>></span>
+    <<for _street_approach range ['quiet', 'loud']>>
+      <<capture _street_heist _street_approach>>
+        <<if _street_heist.state.approach is _street_approach>>
+          <span class='gold'><<= _street_approach is 'quiet' ? lanSwitch('Quiet', '隐蔽行事') : lanSwitch('Forceful', '强行闯入')>></span>
         <<else>>
-          <<lanLink `_streetApproach === 'quiet' ? ['Choose a quiet approach', '选择隐蔽行事'] : ['Choose a forceful approach', '选择强行闯入']` 'Deadwood Street Heist Plan'>>
-            <<if _streetHeist.available and _streetHeist.state.stage is 'prep'>><<set _streetHeist.state.approach to _streetApproach>><</if>>
+          <<lanLink `_street_approach === 'quiet' ? ['Choose a quiet approach', '选择隐蔽行事'] : ['Choose a forceful approach', '选择强行闯入']` 'Deadwood Street Heist Plan'>>
+            <<if _street_heist.available and _street_heist.state.stage is 'prep'>><<set _street_heist.state.approach to _street_approach>><</if>>
           <</lanLink>>
-        <</if>><<if _streetApproach is 'quiet'>> | <</if>>
+        <</if>><<if _street_approach is 'quiet'>> | <</if>>
       <</capture>>
     <</for>><br><br>
 
@@ -222,24 +222,24 @@
       <<option 'CN'>>
         兰德里把纸留在你伸手可及的地方。“花钱买来一箱东西，不等于你知道里面有什么。最好弄清楚。”伦恩点了点名字旁边的空白。“还有，先把另外两个人找来。别让我跟空气排演。”
     <</language>><br><br>
-    <<for _streetPrep range _streetHeist.preparations>>
-      <<capture _streetHeist _streetPrep>>
-        <<icon _streetPrep.icon>><<= lanSwitch(_streetPrep.name[0], _streetPrep.name[1])>>：
-        <<if _streetHeist.state.preparations.includes(_streetPrep.id)>>
-          <<set _streetChoice to _streetHeist.state.preparationChoices[_streetPrep.id]>>
-          <<set _streetMethod to _streetPrep.options.find(item => item.id === _streetChoice?.method)>>
-          <span class='green'><<lanSwitch 'completed' '已完成'>></span><<if _streetMethod>> · <<= lanSwitch(_streetMethod.name[0], _streetMethod.name[1])>><</if>> · <<lanSwitch 'Quality: ' '准备质量：'>><span class='teal'><<= _streetChoice.quality>> / 10</span>
-        <<elseif _streetPrep.place is 'bank'>>
+    <<for _street_prep range _street_heist.preparations>>
+      <<capture _street_heist _street_prep>>
+        <<icon _street_prep.icon>><<= lanSwitch(_street_prep.name[0], _street_prep.name[1])>>：
+        <<if _street_heist.state.preparations.includes(_street_prep.id)>>
+          <<set _street_choice to _street_heist.state.preparation_choices[_street_prep.id]>>
+          <<set _street_method to _street_prep.options.find(item => item.id === _street_choice?.method)>>
+          <span class='green'><<lanSwitch 'completed' '已完成'>></span><<if _street_method>> · <<= lanSwitch(_street_method.name[0], _street_method.name[1])>><</if>> · <<lanSwitch 'Quality: ' '准备质量：'>><span class='teal'><<= _street_choice.quality>> / 10</span>
+        <<elseif _street_prep.place is 'bank'>>
           <span class='blue'><<lanSwitch 'Visit the financial centre bank counter on High Street during its opening hours.' '营业时到商业街金融中心的银行柜台查看。'>></span>
-        <<elseif _streetPrep.id is 'rehearsal' and !_streetHeist.crewReady>>
+        <<elseif _street_prep.id is 'rehearsal' and !_street_heist.crewReady>>
           <span class='grey'><<lanSwitch 'Hire one person for each role first, and make sure both are fit to take part.' '先分别聘好两种角色，并确认两人都能够参加。'>></span>
         <<else>>
           <<lanLink ['Work through this with the crew', '与同伙一起落实这项准备'] 'Deadwood Street Heist Preparation'>>
-            <<if _streetHeist.available and _streetHeist.state.stage is 'prep' and _streetHeist.meetingAvailable and !_streetHeist.state.preparations.includes(_streetPrep.id) and (_streetPrep.id isnot 'rehearsal' or _streetHeist.crewReady)>>
-              <<endevent>><<set _streetHeist.state.activity to _streetPrep.id, _streetHeist.state.feedback to null>>
-              <<if _streetPrep.id is 'rehearsal'>>
-                <<for _streetCrewIndex = 0; _streetCrewIndex lt _streetHeist.state.crew.length; _streetCrewIndex++>>
-                  <<loadNPC _streetCrewIndex `_streetHeist.state.crew[_streetCrewIndex]`>>
+            <<if _street_heist.available and _street_heist.state.stage is 'prep' and _street_heist.meetingAvailable and !_street_heist.state.preparations.includes(_street_prep.id) and (_street_prep.id isnot 'rehearsal' or _street_heist.crewReady)>>
+              <<endevent>><<set _street_heist.state.activity to _street_prep.id, _street_heist.state.feedback to null>>
+              <<if _street_prep.id is 'rehearsal'>>
+                <<for _street_crew_index = 0; _street_crew_index lt _street_heist.state.crew.length; _street_crew_index++>>
+                  <<loadNPC _street_crew_index `_street_heist.state.crew[_street_crew_index]`>>
                 <</for>>
               <</if>>
             <</if>>
@@ -247,24 +247,24 @@
         <</if>><br>
       <</capture>>
     <</for>><br>
-    <<if _streetHeist.conditionPenalty gte 10>>
+    <<if _street_heist.conditionPenalty gte 10>>
       <span class='orange'><<lanSwitch 'You are not at your best. Take care of yourself before committing to the remaining work.' '你现在的状态不太好。落实剩余准备前，先把自己缓过来。'>></span><br><br>
     <</if>>
 
     <div class='gold bold'><<lanSwitch 'Putting the plan together' '把安排理清'>></div>
-    <<set _streetEquipmentCost to _streetHeist.terms.preparations.find(item => item.id === 'equipment').options[0].cost, _streetRehearsalCost to _streetHeist.terms.preparations.find(item => item.id === 'rehearsal').options[0].cost>>
-    <<lanSwitch 'Ordinary supplies and rehearsal: ' '普通用品与排演：'>><<printmoney `_streetEquipmentCost + _streetRehearsalCost`>> · <<lanSwitch 'Two advances, your equipment and any vehicle costs come on top. Paid advances are not refunded if you stop.' '另需支付两人的定金，并自行准备武器或车辆。中途停手，已付定金也不会退。'>><br>
-    <<if _streetHeist.crewReady>>
+    <<set _street_equipment_cost to _street_heist.terms.preparations.find(item => item.id === 'equipment').options[0].cost, _street_rehearsal_cost to _street_heist.terms.preparations.find(item => item.id === 'rehearsal').options[0].cost>>
+    <<lanSwitch 'Ordinary supplies and rehearsal: ' '普通用品与排演：'>><<printmoney `_street_equipment_cost + _street_rehearsal_cost`>> · <<lanSwitch 'Two advances, your equipment and any vehicle costs come on top. Paid advances are not refunded if you stop.' '另需支付两人的定金，并自行准备武器或车辆。中途停手，已付定金也不会退。'>><br>
+    <<if _street_heist.crewReady>>
       <<lanSwitch 'With the current crew and your present condition: ' '按目前人手和你的状态：'>><br>
-      <<lanSwitch 'Unnoticed entry ' '隐蔽进入 '>><span class='teal'><<= _streetHeist.chances.entry>>%</span> ·
-      <<lanSwitch 'Talk past a guard ' '交涉 '>><span class='teal'><<= _streetHeist.chances.talk>>%</span> ·
-      <<lanSwitch 'Full haul ' '带出满载 '>><span class='teal'><<= _streetHeist.chances.vault>>%</span> ·
+      <<lanSwitch 'Unnoticed entry ' '隐蔽进入 '>><span class='teal'><<= _street_heist.chances.entry>>%</span> ·
+      <<lanSwitch 'Talk past a guard ' '交涉 '>><span class='teal'><<= _street_heist.chances.talk>>%</span> ·
+      <<lanSwitch 'Full haul ' '带出满载 '>><span class='teal'><<= _street_heist.chances.vault>>%</span> ·
       <<lanSwitch 'Escape before a full load ' '未负重时脱身 '>>
       <!-- 筹备时未装钱袋，满载会在实际撤离前追加负重影响，先把差别说清。 -->
-      <span class='teal'><<= _streetHeist.chances.escape>>%</span><br>
+      <span class='teal'><<= _street_heist.chances.escape>>%</span><br>
       <span class='blue'><<lanSwitch 'These are the present estimates, before a full load or an alarm makes escape harder. Your skills, the crew\'s health and the quality of each preparation all matter. Rest or choose a lighter load if the risk is too high.' '这是尚未负重、尚未惊动守卫时的估计。你的本领、雇员伤势和每项准备的质量都会影响结果。风险太高，可以先休息，也可以少拿一些。'>></span><br>
     <</if>>
-    <<if _streetHeist.crewLeader>>
+    <<if _street_heist.crewLeader>>
       <span class='green'><<lanSwitch 'The rehearsal has brought the crew together. Crew Leader is active; each hire\'s role contributes 10% more skill.' '排演已经让两人配合起来。“知人善任”生效，各自分工中的技能贡献提高10%。'>></span><br>
     <<else>>
       <span class='blue'><<lanSwitch 'A full, available crew and a rehearsal quality of at least 8 earn Crew Leader. The bonus improves the hires\' own contributions.' '两种分工都有人能够参加，排演质量达到8，可获得“知人善任”。这份默契能让同伙多发挥一些本领。'>></span><br>
@@ -273,8 +273,8 @@
 
     <div class='gold bold'><<lanSwitch 'Crew' '雇用同伙'>></div>
     <<deadwood-street-crew-summary>>
-    <<if _streetHeist.crewReady>>
-      <<lanSwitch 'Agreed shares: ' '约定分成：'>><<= maplebirch.auto('Landry')>> <span class='gold'><<= _streetHeist.split.landry>>%</span> · <<= maplebirch.auto('Wren')>> <span class='gold'><<= _streetHeist.split.wren>>%</span> · <<lanSwitch 'crew ' '雇员 '>><span class='gold'><<= _streetHeist.split.crew>>%</span> · <<lanSwitch 'you ' '你 '>><span class='gold'><<= _streetHeist.split.pc>>%</span><br>
+    <<if _street_heist.crewReady>>
+      <<lanSwitch 'Agreed shares: ' '约定分成：'>><<= maplebirch.auto('Landry')>> <span class='gold'><<= _street_heist.split.landry>>%</span> · <<= maplebirch.auto('Wren')>> <span class='gold'><<= _street_heist.split.wren>>%</span> · <<lanSwitch 'crew ' '雇员 '>><span class='gold'><<= _street_heist.split.crew>>%</span> · <<lanSwitch 'you ' '你 '>><span class='gold'><<= _street_heist.split.pc>>%</span><br>
     <</if>>
     <<socialiseicon 'ask'>><<lanLink ['Discuss the crew and their roles', '商量人手与分工'] 'Deadwood Street Crew'>><<endevent>><</lanLink>><br><br>
 
@@ -285,35 +285,35 @@
       <<option 'CN'>>
         可以徒步离开。若要用车，请把自己的汽车停在商业街，备足燃油，并为伦恩和两名雇员留出乘客座位。你也要有驾照，并处于能够驾驶的状态。
     <</language>><br>
-    <<if _streetHeist.state.vehicle is null>>
+    <<if _street_heist.state.vehicle is null>>
       <span class='gold'><<lanSwitch 'On foot' '徒步'>></span><br>
     <<else>>
       <<getouticon>><<lanLink ['Leave on foot', '选择徒步'] 'Deadwood Street Heist Plan'>>
-        <<if _streetHeist.available and _streetHeist.state.stage is 'prep'>><<set _streetHeist.state.vehicle to null>><</if>>
+        <<if _street_heist.available and _street_heist.state.stage is 'prep'>><<set _street_heist.state.vehicle to null>><</if>>
       <</lanLink>><br>
     <</if>>
-    <<for _streetVehicle range _streetHeist.vehicles>>
-      <<set _streetModel to _streetHeist.catalog.models.find(item => item.id === _streetVehicle.model)>>
-      <<capture _streetHeist _streetVehicle _streetModel>>
-        <<icon `'transport/' + _streetModel.id + '.png'`>>
-        <<if _streetHeist.state.vehicle is _streetVehicle.id>>
-          <span class='gold'><<= maplebirch.t(_streetModel.name)>></span>
+    <<for _street_vehicle range _street_heist.vehicles>>
+      <<set _street_model to _street_heist.catalog.models.find(item => item.id === _street_vehicle.model)>>
+      <<capture _street_heist _street_vehicle _street_model>>
+        <<icon `'transport/' + _street_model.id + '.png'`>>
+        <<if _street_heist.state.vehicle is _street_vehicle.id>>
+          <span class='gold'><<= maplebirch.t(_street_model.name)>></span>
         <<else>>
-          <<lanLink `[maplebirch.t(_streetModel.name), maplebirch.t(_streetModel.name)]` 'Deadwood Street Heist Plan'>>
-            <<if _streetHeist.available and _streetHeist.state.stage is 'prep' and _streetHeist.vehicles.some(item => item.id === _streetVehicle.id)>><<set _streetHeist.state.vehicle to _streetVehicle.id>><</if>>
+          <<lanLink `[maplebirch.t(_street_model.name), maplebirch.t(_street_model.name)]` 'Deadwood Street Heist Plan'>>
+            <<if _street_heist.available and _street_heist.state.stage is 'prep' and _street_heist.vehicles.some(item => item.id === _street_vehicle.id)>><<set _street_heist.state.vehicle to _street_vehicle.id>><</if>>
           <</lanLink>>
         <</if>><br>
       <</capture>>
     <</for>><br>
-    <<if _streetHeist.ready>>
+    <<if _street_heist.ready>>
       <span class='green'><<lanSwitch 'The preparations are agreed. Go to the bank counter inside the financial centre on High Street to begin. You can still decide against entering.' '准备事项已经谈妥。到商业街金融中心的银行柜台开始行动，正式进入前仍可以反悔。'>></span><br>
     <<else>>
       <span class='blue'><<lanSwitch 'Choose an approach, finish all three preparations, and hire one person for each role before beginning. A selected vehicle must also remain ready on High Street.' '先选择方式，完成三项准备，并分别聘好两个角色。若选了车辆，车也要仍在商业街就绪。'>></span><br>
     <</if>><br>
-    <<if !_streetHeist.state.campaign or [_streetHeist.state.campaign.dock.stage, _streetHeist.state.campaign.reception.stage].every(stage => stage === 0 || stage === 6)>>
+    <<if !_street_heist.state.campaign or [_street_heist.state.campaign.dock.stage, _street_heist.state.campaign.reception.stage].every(stage => stage === 0 || stage === 6)>>
       <<refuseicon>><<lanLink ['Withdraw from the job', '退出这桩买卖'] 'Deadwood Street Heist Plan'>>
-        <<if _streetHeist.available and _streetHeist.state.stage is 'prep' and (!_streetHeist.state.campaign or [_streetHeist.state.campaign.dock.stage, _streetHeist.state.campaign.reception.stage].every(stage => stage === 0 || stage === 6))>>
-          <<endevent>><<set _streetHeist.state.stage to 'closed', _streetHeist.state.outcome to 'withdrawn', _streetHeist.state.settled to true, _streetHeist.state.activity to '', _streetHeist.state.candidate to ''>>
+        <<if _street_heist.available and _street_heist.state.stage is 'prep' and (!_street_heist.state.campaign or [_street_heist.state.campaign.dock.stage, _street_heist.state.campaign.reception.stage].every(stage => stage === 0 || stage === 6))>>
+          <<endevent>><<set _street_heist.state.stage to 'closed', _street_heist.state.outcome to 'withdrawn', _street_heist.state.settled to true, _street_heist.state.activity to '', _street_heist.state.candidate to ''>>
         <</if>>
       <</lanLink>><br>
     <<else>>
@@ -324,24 +324,24 @@
   <</if>>
 <<else>>
   <<deadwood-street-heist-status>>
-  <<if _streetHeist.inAction>>
+  <<if _street_heist.inAction>>
     <span class='blue'>
-      <<if _streetHeist.state.campaign?.bank_step gte 6>>
+      <<if _street_heist.state.campaign?.bank_step gte 6>>
         <<lanSwitch 'You have reached the street. Return to High Street to continue getting clear; these preparations can no longer be changed.' '你已经到了街上。回商业街继续脱身，这里的准备事项已经不能更改。'>>
       <<else>>
         <<lanSwitch 'The job has begun. Return to the financial centre bank counter on High Street to continue; these preparations can no longer be changed.' '行动已经开始。到商业街金融中心的银行柜台继续。这里的准备事项已经不能更改。'>>
       <</if>>
     </span><br>
-  <<elseif _streetHeist.state.stage is 'settlement'>>
-    <<if ['reported', 'sting'].includes(_streetHeist.state.outcome)>>
+  <<elseif _street_heist.state.stage is 'settlement'>>
+    <<if ['reported', 'sting'].includes(_street_heist.state.outcome)>>
       <span class='blue'><<lanSwitch 'Speak to Grant at the police station to settle the verified outcome.' '到警局找格兰特，结算核实后的结果。'>></span><br>
-    <<elseif _streetHeist.available and _streetHeist.meetingAvailable>>
+    <<elseif _street_heist.available and _street_heist.meetingAvailable>>
       <<socialiseicon 'ask'>><<lanLink ['Review the outcome with Landry', '与兰德里核对结果'] 'Deadwood Street Heist Debrief'>><<endevent>><</lanLink>><br>
     <</if>>
   <</if>>
 <</if>><br>
-<<if _streetHeist?.businessCrew.length and _streetHeist.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
+<<if _street_heist?.businessCrew.length and _street_heist.meetingAvailable and maplebirch.get('StreetLife').jobs.available>>
   <<socialiseicon 'ask'>><<lanLink ['Ask the former crew about warehouse and delivery work', '向员工打听仓储差事'] 'Deadwood Street Heist Contacts'>><<endevent>><</lanLink>><br>
 <</if>>
 <<deadwood-heist-aftermath-plan>>
-<<getouticon>><<lanLink ['Return to the smugglers’ pub', '回到走私者酒馆'] 'Smuggler Pub'>><<endevent>><<if _streetHeist>><<set _streetHeist.state.activity to '', _streetHeist.state.candidate to ''>><</if>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the smugglers’ pub', '回到走私者酒馆'] 'Smuggler Pub'>><<endevent>><<if _street_heist>><<set _street_heist.state.activity to '', _street_heist.state.candidate to ''>><</if>><</lanLink>><br>

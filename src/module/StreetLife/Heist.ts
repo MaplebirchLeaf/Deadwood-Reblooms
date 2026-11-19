@@ -44,10 +44,10 @@ interface HeistState {
   appointment: boolean;
   approach: '' | 'quiet' | 'loud';
   preparations: string[];
-  preparationChoices: Record<string, { method: string; quality: number }>;
+  preparation_choices: Record<string, { method: string; quality: number }>;
   activity: string;
   candidate: string;
-  mickeyReview: '' | 'information' | 'crew' | 'risk';
+  mickey_review: '' | 'information' | 'crew' | 'risk';
   crew: string[];
   candidates: string[];
   introduced: boolean;
@@ -57,19 +57,19 @@ interface HeistState {
   shares: { landry: number; wren: number; crew: number; pc: number } | null;
   loot: number;
   spent: number;
-  vaultFailed: boolean;
-  escapeFailure: '' | 'injury' | 'custody';
+  vault_failed: boolean;
+  escape_failure: '' | 'injury' | 'custody';
   informed: boolean;
-  policePlan: boolean;
-  raisedAlarm: boolean;
+  police_plan: boolean;
+  raised_alarm: boolean;
   talked: boolean;
   haul: '' | 'light' | 'full';
-  escapeMode: '' | 'normal' | 'careful';
-  bankClosedUntil: number;
+  escape_mode: '' | 'normal' | 'careful';
+  bank_closed_until: number;
   identified: boolean;
-  bankReaction: boolean;
+  bank_reaction: boolean;
   entered: boolean;
-  lateReport: boolean;
+  late_report: boolean;
   betrayed: boolean;
   outcome: '' | 'success' | 'withdrawn' | 'failed' | 'reported' | 'sting' | 'arrested';
   settled: boolean;
@@ -85,10 +85,10 @@ export default class Heist {
     appointment: false,
     approach: '',
     preparations: [],
-    preparationChoices: {},
+    preparation_choices: {},
     activity: '',
     candidate: '',
-    mickeyReview: '',
+    mickey_review: '',
     crew: [],
     candidates: [],
     introduced: false,
@@ -98,19 +98,19 @@ export default class Heist {
     shares: null,
     loot: 0,
     spent: 0,
-    vaultFailed: false,
-    escapeFailure: '',
+    vault_failed: false,
+    escape_failure: '',
     informed: false,
-    policePlan: false,
-    raisedAlarm: false,
+    police_plan: false,
+    raised_alarm: false,
     talked: false,
     haul: '',
-    escapeMode: '',
-    bankClosedUntil: -1,
+    escape_mode: '',
+    bank_closed_until: -1,
     identified: false,
-    bankReaction: false,
+    bank_reaction: false,
     entered: false,
-    lateReport: false,
+    late_report: false,
     betrayed: false,
     outcome: '',
     settled: false,
@@ -230,7 +230,7 @@ export default class Heist {
 
   /** 排演已经落实，两种分工仍有人能够参加，才发挥统筹的收益。 */
   public get crewLeader(): boolean {
-    return this.state.preparations.includes('rehearsal') && (this.state.preparationChoices.rehearsal?.quality ?? 0) >= terms.crewLeader.quality && this.crewReady;
+    return this.state.preparations.includes('rehearsal') && (this.state.preparation_choices.rehearsal?.quality ?? 0) >= terms.crewLeader.quality && this.crewReady;
   }
 
   /** 原版体能上限随体型变化，其它技能使用原版有效值，统一成 0～1000 参与判定。 */
@@ -292,7 +292,7 @@ export default class Heist {
   }
 
   public get bankClosed(): boolean {
-    return Math.floor(Time.days) < this.state.bankClosedUntil;
+    return Math.floor(Time.days) < this.state.bank_closed_until;
   }
 
   /** 米奇沿用丰收街酒馆的正式引见与空闲状态，不搬到地下会面。 */
@@ -385,9 +385,9 @@ export default class Heist {
     const scoutSkill = scout && !missing.includes(scout.per) ? Math.clamp(this.roleSkills[scout.per].scout * coordination, 0, 1000) * Math.clamp(scout.health / scout.healthmax, 0, 1) : 0;
     const carrierSkill =
       carrier && !missing.includes(carrier.per) ? Math.clamp(this.roleSkills[carrier.per].carrier * coordination, 0, 1000) * Math.clamp(carrier.health / carrier.healthmax, 0, 1) : 0;
-    const briefing = this.state.preparationChoices.briefing?.quality ?? 0;
-    const equipment = this.state.preparationChoices.equipment?.quality ?? 0;
-    const rehearsal = this.state.preparationChoices.rehearsal?.quality ?? 0;
+    const briefing = this.state.preparation_choices.briefing?.quality ?? 0;
+    const equipment = this.state.preparation_choices.equipment?.quality ?? 0;
+    const rehearsal = this.state.preparation_choices.rehearsal?.quality ?? 0;
     const penalty = this.conditionPenalty;
     const escape = (driving: boolean) =>
       Math.round(
@@ -396,12 +396,12 @@ export default class Heist {
             story.escape +
             (!driving ? skills.athletics : Math.clamp(this.street.core.get('Transport')?.state.driving ?? 0, 0, 1000)) * 0.04 +
             scoutSkill * 0.015 +
-            (this.state.mickeyReview === 'risk' ? terms.mickey.bonus : 0) +
+            (this.state.mickey_review === 'risk' ? terms.mickey.bonus : 0) +
             rehearsal * 0.5 -
             penalty -
             (this.state.haul === 'full' ? (driving ? 3 : 10) : 0) -
-            (this.state.policePlan ? 25 : 0) -
-            (this.state.raisedAlarm ? 10 : 0) -
+            (this.state.police_plan ? 25 : 0) -
+            (this.state.raised_alarm ? 10 : 0) -
             (Weather.isSnow ? 15 : 0),
           5,
           95
@@ -418,7 +418,7 @@ export default class Heist {
             skills.willpower * 0.01 +
             scoutSkill * 0.02 +
             briefing +
-            (this.state.mickeyReview === 'information' ? terms.mickey.bonus : 0) -
+            (this.state.mickey_review === 'information' ? terms.mickey.bonus : 0) -
             penalty,
           5,
           95
@@ -426,7 +426,7 @@ export default class Heist {
       ),
       talk: V.worn.face.type.includes('gag') ? 0 : Math.round(Math.clamp(20 + story.talk + account + skills.english * 0.04 + skills.willpower * 0.015 + briefing - penalty, 5, 95)),
       vault: Math.round(
-        Math.clamp(25 + story.vault + skills.physique * 0.025 + carrierSkill * 0.025 + equipment + rehearsal * 0.5 + (this.state.mickeyReview === 'crew' ? terms.mickey.bonus : 0) - penalty, 5, 95)
+        Math.clamp(25 + story.vault + skills.physique * 0.025 + carrierSkill * 0.025 + equipment + rehearsal * 0.5 + (this.state.mickey_review === 'crew' ? terms.mickey.bonus : 0) - penalty, 5, 95)
       ),
       escape: escape(this.state.vehicle !== null),
       escapeOnFoot: escape(false),

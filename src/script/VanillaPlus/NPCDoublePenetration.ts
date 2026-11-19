@@ -331,12 +331,12 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 双目标锁定只替换原版用于显示目标的表达式，保留整行状态文本、颜色和高潮分支。
         {
           src: '<<personselect $leglocktarget>><<combatperson>>',
-          to: '<<if maplebirch.get("VanillaPlus").NPCDoublePenetration.playerLegLock>><<deadwood-reblooms-double-leglock-targets $VanillaPlus.npcDoublePenetration.playerLegLock.targets>><<else>>$&<</if>>',
+          to: '<<if maplebirch.get("VanillaPlus").NPCDoublePenetration.playerLegLock>><<deadwood-reblooms-double-leglock-targets $VanillaPlus.npc_double_penetration.player_leg_lock.targets>><<else>>$&<</if>>',
           expected: 1
         },
         {
           src: '$NPCList[$leglocktarget].pronouns.him',
-          to: '<<if maplebirch.get("VanillaPlus").NPCDoublePenetration.playerLegLock>><<deadwood-reblooms-double-leglock-targets $VanillaPlus.npcDoublePenetration.playerLegLock.targets>><<else>>$&<</if>>',
+          to: '<<if maplebirch.get("VanillaPlus").NPCDoublePenetration.playerLegLock>><<deadwood-reblooms-double-leglock-targets $VanillaPlus.npc_double_penetration.player_leg_lock.targets>><<else>>$&<</if>>',
           expected: 1
         }
       ],
@@ -364,7 +364,8 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 双插同伴是第二名受锁者时，原版主动拔出判定也要识别双目标锁定。
         {
           src: '<<if _nn is $leglocktarget',
-          applyafter: ' or ($VanillaPlus.npcDoublePenetration and $VanillaPlus.npcDoublePenetration.playerLegLock and $VanillaPlus.npcDoublePenetration.playerLegLock.targets.includes(Number(_nn)))',
+          applyafter:
+            ' or ($VanillaPlus.npc_double_penetration and $VanillaPlus.npc_double_penetration.player_leg_lock and $VanillaPlus.npc_double_penetration.player_leg_lock.targets.includes(Number(_nn)))',
           expected: 1
         },
         // 第二名插入者由扩展组件处理，避免原版把其自定义状态误判为射入 PC。

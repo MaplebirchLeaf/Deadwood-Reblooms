@@ -41,9 +41,9 @@ interface BountiesState {
   board: string[];
   completed: number;
   leads: number;
-  completedTypes: string[];
+  completed_types: string[];
   earned: number;
-  hunterDay: number;
+  hunter_day: number;
   hunter: Hunter | null;
   arrested: number;
   last: { id: string; outcome: 'paid' | 'lead' | 'abandoned' | 'released' | 'interrupted'; fee: number } | null;
@@ -85,9 +85,9 @@ export default class Bounties {
     board: [],
     completed: 0,
     leads: 0,
-    completedTypes: [],
+    completed_types: [],
     earned: 0,
-    hunterDay: -1,
+    hunter_day: -1,
     hunter: null,
     arrested: 0,
     last: null
@@ -104,11 +104,11 @@ export default class Bounties {
   }
 
   public get bountyHunter(): boolean {
-    return this.state.cooperating && terms.cases.every(item => this.state.completedTypes?.includes(item.id));
+    return this.state.cooperating && terms.cases.every(item => this.state.completed_types?.includes(item.id));
   }
 
   public get remainingTypes(): Case[] {
-    return terms.cases.filter(item => !this.state.completedTypes?.includes(item.id));
+    return terms.cases.filter(item => !this.state.completed_types?.includes(item.id));
   }
 
   public get payout(): number {
@@ -284,10 +284,10 @@ export default class Bounties {
 
   /** append 确认原版普通街道菜单后调用，先记日期，刷新及强制事件不会重抽。 */
   public checkHunter(): void {
-    if (this.state.hunter || this.state.hunterDay === Math.floor(Time.days) || !this.available || !this.point || this.street.heist.busy) return;
+    if (this.state.hunter || this.state.hunter_day === Math.floor(Time.days) || !this.available || !this.point || this.street.heist.busy) return;
     const offence = window.crimeSumCurrent();
     if (offence < terms.hunter_evidence) return;
-    this.state.hunterDay = Math.floor(Time.days);
+    this.state.hunter_day = Math.floor(Time.days);
     if (random(1, 100) > Math.min(terms.hunter_max_chance, terms.hunter_chance + Math.floor((offence - terms.hunter_evidence) / 500))) return;
     this.state.hunter = {
       stage: 'approach',
@@ -448,8 +448,8 @@ export default class Bounties {
       if (V.per_npc[job.key]) wiki(`<<endevent>><<clearNPC '${job.key}'>>`);
       wiki(`<<money ${fee} 'police'>>`);
       // 先按付款前资格结算，完成最后一种委托的这单不提前获得奖金。
-      const completedTypes = (state.completedTypes ??= []);
-      if (!completedTypes.includes(job.id)) completedTypes.push(job.id);
+      const completed_types = (state.completed_types ??= []);
+      if (!completed_types.includes(job.id)) completed_types.push(job.id);
       return true;
     }
     if (action === 'abandon' || action === 'release') {

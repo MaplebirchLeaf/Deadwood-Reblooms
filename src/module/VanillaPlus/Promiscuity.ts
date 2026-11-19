@@ -40,7 +40,10 @@ class Promiscuity {
       return name?.trim() && V.settings.transformAnimalEnabled && this.vanillaPlus.core.npc.Transformation.level(name, 'fox') > 0 ? ['promiscuity', 'deviancy'] : ['promiscuity'];
     }
     if (V.enemytype !== 'beast') return [];
-    return V.settings.bestialityEnabled || npc.monster === 'monster' ? ['deviancy'] : [];
+    // 原版生成兽人后会改写物种名称，设置仍按基础物种保存。
+    const type = npc.type.replace(/(?:boy|girl)$/, '');
+    const settingType = ({ bull: 'cow', centaur: 'horse', harpy: 'hawk', creature: 'wolf' } as Record<string, string>)[type] ?? type;
+    return window.beastSexEnabledForType(settingType, npc.monster === 'monster') ? ['deviancy'] : [];
   }
 
   public canAdvancedActions(index: number): boolean {

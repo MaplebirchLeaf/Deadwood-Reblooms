@@ -13,11 +13,11 @@
       <<if _bank_action is 'clear' and $worn.face.type.includes('gag')>><<exit>><</if>>
       <<set _bank_campaign.clerk to _bank_action is 'enter' ? '' : _bank_action is 'warn' ? 'warned' : _bank_action is 'clear' ? 'cleared' : 'loading'>>
       <<if ['warn', 'clear'].includes(_bank_action)>><<set _bank_work.state.approach to 'loud', _bank_campaign.alarm += 1>><</if>>
-      <<set _bank_work.state.entered to true, _bank_work.state.bankClosedUntil to Math.max(_bank_work.state.bankClosedUntil, Math.floor(Time.days) + _bank_work.terms.bankClosureDays)>>
+      <<set _bank_work.state.entered to true, _bank_work.state.bank_closed_until to Math.max(_bank_work.state.bank_closed_until, Math.floor(Time.days) + _bank_work.terms.bankClosureDays)>>
       <<crimeUp _bank_work.terms.crime.entry 'trespassing'>>
       <<set _bank_campaign.bank_step to _bank_work.state.approach is 'quiet' and _bank_work.state.rolls.entry lte _bank_work.chances.entry ? 2 : 1>>
       <<if _bank_campaign.bank_step is 1>>
-        <<set _bank_work.state.stage to 'challenge', _bank_work.state.raisedAlarm to true, _bank_campaign.alarm += 1>>
+        <<set _bank_work.state.stage to 'challenge', _bank_work.state.raised_alarm to true, _bank_campaign.alarm += 1>>
       <<else>><<set _bank_work.state.stage to 'vault'>><</if>>
       <<deadwood-street-heist-bank-incident>><<pass 5>>
     <<case 'answer'>>
@@ -30,7 +30,7 @@
       <<else>><<set _bank_campaign.alarm += 1>><</if>>
     <<case 'fight'>>
       <<if ![1, 3, 6].includes(_bank_step)>><<exit>><</if>>
-      <<set _bank_campaign.alarm += 1, _bank_work.state.raisedAlarm to true, _bank_work.state.approach to 'loud'>>
+      <<set _bank_campaign.alarm += 1, _bank_work.state.raised_alarm to true, _bank_work.state.approach to 'loud'>>
       <<crimeUp _bank_work.terms.crime.violence 'assault'>>
       <<deadwood-street-heist-bank-incident>>
       <<deadwood-heist-fight 'Deadwood Street Bank Fight Result' `_bank_step === 6 ? 3 : 2` `_bank_step === 6 ? 'town' : 'financial_centre'` `_bank_step === 6 ? 1 : 0` `_bank_step === 6 ? 3 : 2`>><<exit>>
@@ -41,19 +41,19 @@
       <<if !_bank_work.available or $passage isnot 'Deadwood Street Heist' or _bank_campaign.bank_step isnot _bank_step>><<exit>><</if>>
       <<set _bank_campaign.bank_step to 3>>
       <<if _bank_campaign.bank_rolls[0] gt Math.clamp(_bank_chance - _bank_work.conditionPenalty, 5, 95)>>
-        <<set _bank_campaign.alarm += 1, _bank_work.state.raisedAlarm to true>><<stress 4>>
+        <<set _bank_campaign.alarm += 1, _bank_work.state.raised_alarm to true>><<stress 4>>
       <</if>>
       <<if _bank_action is 'figures'>><<mathsskill 5 'no_star'>><<else>><<skulduggery 2>><</if>>
     <<case 'vault'>>
       <<if _bank_step isnot 3>><<exit>><</if>>
-      <<set _bank_chance to 25 + _bank_work.skills.science * 0.025 + _bank_work.skills.skulduggery * 0.025 + (_bank_work.state.preparationChoices.equipment?.quality ?? 0) - _bank_work.conditionPenalty>>
+      <<set _bank_chance to 25 + _bank_work.skills.science * 0.025 + _bank_work.skills.skulduggery * 0.025 + (_bank_work.state.preparation_choices.equipment?.quality ?? 0) - _bank_work.conditionPenalty>>
       <<pass 10>>
       <<if !_bank_work.available or $passage isnot 'Deadwood Street Heist' or _bank_campaign.bank_step isnot _bank_step>><<exit>><</if>>
       <<scienceskill 5 'no_star'>>
       <<if _bank_campaign.bank_rolls[1] lte Math.clamp(_bank_chance, 5, 95)>>
         <<set _bank_campaign.bank_step to 4>>
       <<else>>
-        <<set _bank_campaign.alarm += 1, _bank_work.state.raisedAlarm to true>>
+        <<set _bank_campaign.alarm += 1, _bank_work.state.raised_alarm to true>>
         <<deadwood-heist-fight 'Deadwood Street Bank Fight Result' 2 'financial_centre' 0 2>><<exit>>
       <</if>>
     <<case 'help' 'press'>>
@@ -67,7 +67,7 @@
         <<set _bank_campaign.bank_step to 7>>
         <<if _bank_action is 'slip'>><<skulduggery 2>><<else>><<englishskill 5 'no_star'>><</if>>
       <<else>>
-        <<set _bank_campaign.alarm += 1, _bank_work.state.raisedAlarm to true>>
+        <<set _bank_campaign.alarm += 1, _bank_work.state.raised_alarm to true>>
         <<deadwood-heist-fight 'Deadwood Street Bank Fight Result' 3 'town' 1 3>><<exit>>
       <</if>>
     <<case 'wait' 'rush'>>
@@ -79,7 +79,7 @@
       <<if _bank_action is 'wait'>>
         <<set _bank_campaign.alarm to Math.max(0, _bank_campaign.alarm - 1)>><<stress -3>>
       <<elseif _bank_campaign.bank_rolls[3] gt Math.clamp(30 + _bank_work.skills.athletics * 0.05 - _bank_work.conditionPenalty, 5, 95)>>
-        <<set _bank_campaign.alarm += 1, _bank_work.state.raisedAlarm to true>><<pain 5>><<tiredness 4>>
+        <<set _bank_campaign.alarm += 1, _bank_work.state.raised_alarm to true>><<pain 5>><<tiredness 4>>
       <<else>><<athletics 1>><</if>>
   <</switch>>
   <<if _bank_work.available and $passage is 'Deadwood Street Heist'>><<goto 'Deadwood Street Heist'>><</if>>
@@ -225,7 +225,7 @@
         <<walkicon>><<lanLink ['Take less gold and leave carefully on foot (0:30)', '少带些黄金谨慎步行 (0:30)']>><<deadwood-street-heist-action 'run-careful'>><</lanLink>><br>
       <</if>>
   <</switch>><br>
-  <<if _bank_work.state.policePlan>>
+  <<if _bank_work.state.police_plan>>
     <<policeicon>><<lanLink ['Follow the agreed police handover (0:10)', '执行约定的警方交接 (0:10)']>><<deadwood-street-heist-action 'sting'>><</lanLink>><br>
   <<else>>
     <<policeicon>><<lanLink ['Stop and report to the police', '中止行动并报警']>><<deadwood-street-heist-action 'contact'>><</lanLink>><br>

@@ -1,33 +1,33 @@
 :: Deadwood Remy Pregnancy Widgets [widget]
 <<widget 'deadwood-remy-pregnancy-context'>>
-  <<set _remyPregnancy to maplebirch.get('Orchard')?.remy>>
-  <<set _remyPregnancyPresent to !!_remyPregnancy and (_remyPregnancy.available or _remyPregnancy.captive) and !$statFreeze and !$replayScene and $combat isnot 1>>
-  <<set _remyPregnancies to []>>
-  <<if _remyPregnancyPresent>>
-    <<set _remyPregnancies to $pregnancies.filter(record => record.carrier !== 'cleared' && (
+  <<set _remy_pregnancy to maplebirch.get('Orchard')?.remy>>
+  <<set _remy_pregnancy_present to !!_remy_pregnancy and (_remy_pregnancy.available or _remy_pregnancy.captive) and !$statFreeze and !$replayScene and $combat isnot 1>>
+  <<set _remy_pregnancies to []>>
+  <<if _remy_pregnancy_present>>
+    <<set _remy_pregnancies to $pregnancies.filter(record => record.carrier !== 'cleared' && (
       record.carrier === 'Remy' && (knowsPregnancy(record.pregnancyId, 'pc') || knowsPregnancy(record.pregnancyId, 'Remy') || (record.deliveredDate === null && npcBellyVisible('Remy')))
       || record.carrier === 'pc' && knowsPregnancy(record.pregnancyId, 'pc') && (couldBeDonor(record, 'Remy') || $Orchard.remy.romance || $Orchard.remy.pregnancy.records[record.pregnancyId]?.disclosed)
     ) && (record.deliveredDate === null || $Orchard.remy.pregnancy.records[record.pregnancyId]?.disclosed || knowsPregnancy(record.pregnancyId, 'pc')))>>
   <</if>>
-  <<set _remyRecord to _remyPregnancies.find(record => record.pregnancyId === $Orchard?.remy?.pregnancy.id)>>
-  <<set _remyEntry to _remyRecord and $Orchard.remy.pregnancy.records[_remyRecord.pregnancyId]>>
-  <<set _remyContext to _remyPregnancyPresent and !!_remyRecord and $passage is $Orchard.remy.pregnancy.origin and $location is $Orchard.remy.pregnancy.location>>
+  <<set _remy_record to _remy_pregnancies.find(record => record.pregnancyId === $Orchard?.remy?.pregnancy.id)>>
+  <<set _remy_entry to _remy_record and $Orchard.remy.pregnancy.records[_remy_record.pregnancyId]>>
+  <<set _remy_context to _remy_pregnancy_present and !!_remy_record and $passage is $Orchard.remy.pregnancy.origin and $location is $Orchard.remy.pregnancy.location>>
 <</widget>>
 
 <<widget 'deadwood-remy-pregnancy-links'>>
   <<deadwood-remy-pregnancy-context>>
   <<deadwood-remy-pregnancy-ended>>
-  <<if _remyPregnancyPresent and _remyPregnancies.length>>
+  <<if _remy_pregnancy_present and _remy_pregnancies.length>>
     <div id='deadwood-remy-pregnancy'>
-      <<for _remyCandidate range _remyPregnancies>>
-        <<capture _remyCandidate>>
-          <<socialiseicon 'ask'>><<lanLink `_remyCandidate.carrier === 'pc' ? (_remyCandidate.deliveredDate === null ? ['Talk about your pregnancy', '谈谈你的怀孕'] : ['Talk about your children', '谈谈你的孩子']) : (_remyCandidate.deliveredDate === null ? ["Talk about Remy's pregnancy", '谈谈雷米的怀孕'] : ["Ask about Remy's children", '问问雷米的孩子'])`>>
+      <<for _remy_candidate range _remy_pregnancies>>
+        <<capture _remy_candidate>>
+          <<socialiseicon 'ask'>><<lanLink `_remy_candidate.carrier === 'pc' ? (_remy_candidate.deliveredDate === null ? ['Talk about your pregnancy', '谈谈你的怀孕'] : ['Talk about your children', '谈谈你的孩子']) : (_remy_candidate.deliveredDate === null ? ["Talk about Remy's pregnancy", '谈谈雷米的怀孕'] : ["Ask about Remy's children", '问问雷米的孩子'])`>>
             <<deadwood-remy-pregnancy-context>>
-            <<if _remyPregnancies.some(record => record.pregnancyId === _remyCandidate.pregnancyId)>>
-              <<set $Orchard.remy.pregnancy.id to _remyCandidate.pregnancyId>>
+            <<if _remy_pregnancies.some(record => record.pregnancyId === _remy_candidate.pregnancyId)>>
+              <<set $Orchard.remy.pregnancy.id to _remy_candidate.pregnancyId>>
               <<set $Orchard.remy.pregnancy.origin to $passage>>
               <<set $Orchard.remy.pregnancy.location to $location>>
-              <<set $Orchard.remy.pregnancy.records[_remyCandidate.pregnancyId] to $Orchard.remy.pregnancy.records[_remyCandidate.pregnancyId] ?? { disclosed: false, plan: '', day: -1, topics: [], place: $location }>>
+              <<set $Orchard.remy.pregnancy.records[_remy_candidate.pregnancyId] to $Orchard.remy.pregnancy.records[_remy_candidate.pregnancyId] ?? { disclosed: false, plan: '', day: -1, topics: [], place: $location }>>
               <<replace '#deadwood-remy-pregnancy'>><<deadwood-remy-pregnancy-panel 'opening'>><</replace>>
             <</if>>
           <</lanLink>><br>
@@ -39,21 +39,21 @@
 
 <<widget 'deadwood-remy-pregnancy-action'>>
   <<deadwood-remy-pregnancy-context>>
-  <<set $_remyReward to false>>
-  <<if _remyContext and _remyEntry and _remyEntry.day isnot Time.days>>
-    <<set _remyEntry.day to Time.days>><<set _remyEntry.topics to []>>
+  <<set $_remy_reward to false>>
+  <<if _remy_context and _remy_entry and _remy_entry.day isnot Time.days>>
+    <<set _remy_entry.day to Time.days>><<set _remy_entry.topics to []>>
   <</if>>
-  <<if _remyContext and _remyEntry and !_remyEntry.topics.includes(_args[0])>>
-    <<set $_remyReward to !_remyEntry.topics.some(topic => topic !== 'sample') and !_remyPregnancy.captive and _args[0] isnot 'sample'>>
-    <<run _remyEntry.topics.push(_args[0])>>
-    <<if $_remyReward>><<npcincr Remy love 1>><<stress -2>><</if>>
+  <<if _remy_context and _remy_entry and !_remy_entry.topics.includes(_args[0])>>
+    <<set $_remy_reward to !_remy_entry.topics.some(topic => topic !== 'sample') and !_remy_pregnancy.captive and _args[0] isnot 'sample'>>
+    <<run _remy_entry.topics.push(_args[0])>>
+    <<if $_remy_reward>><<npcincr Remy love 1>><<stress -2>><</if>>
     <<pass 10>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-remy-pregnancy-panel'>>
   <<deadwood-remy-pregnancy-context>>
-  <<if !_remyContext or !_remyEntry>>
+  <<if !_remy_context or !_remy_entry>>
     <<language>>
       <<option 'EN'>>
         There is no opportunity to continue this conversation.
@@ -63,29 +63,29 @@
     <<exit>>
   <</if>>
   <<npc Remy>><<person1>>
-  <<if _remyPregnancy.available>><<set $Orchard.remy.last_meeting_day to Time.days>><</if>>
-  <<set _remyTopic to _args[0]>>
-  <<if _remyTopic is 'opening' and !_remyEntry.disclosed>>
-    <<run setKnowsPregnancy(_remyRecord.pregnancyId, 'pc')>>
-    <<run setKnowsPregnancy(_remyRecord.pregnancyId, 'Remy')>>
-    <<run markTalkedAbout(_remyRecord.pregnancyId, _remyRecord.carrier === 'pc' ? 'Remy' : 'pc')>>
-    <<set _remyEntry.disclosed to true>>
+  <<if _remy_pregnancy.available>><<set $Orchard.remy.last_meeting_day to Time.days>><</if>>
+  <<set _remy_topic to _args[0]>>
+  <<if _remy_topic is 'opening' and !_remy_entry.disclosed>>
+    <<run setKnowsPregnancy(_remy_record.pregnancyId, 'pc')>>
+    <<run setKnowsPregnancy(_remy_record.pregnancyId, 'Remy')>>
+    <<run markTalkedAbout(_remy_record.pregnancyId, _remy_record.carrier === 'pc' ? 'Remy' : 'pc')>>
+    <<set _remy_entry.disclosed to true>>
     <<deadwood-remy-pregnancy-opening>>
-  <<elseif _remyTopic is 'opening'>>
+  <<elseif _remy_topic is 'opening'>>
     <<deadwood-remy-pregnancy-progress>>
   <<else>>
-    <<deadwood-remy-pregnancy-topic _remyTopic>>
+    <<deadwood-remy-pregnancy-topic _remy_topic>>
   <</if>>
   <br><br>
-  <<if knowsDonor(_remyRecord.pregnancyId, 'pc')>>
-    <<if _remyRecord.donor is (_remyRecord.carrier is 'pc' ? 'Remy' : 'pc')>>
+  <<if knowsDonor(_remy_record.pregnancyId, 'pc')>>
+    <<if _remy_record.donor is (_remy_record.carrier is 'pc' ? 'Remy' : 'pc')>>
       <<language>>
         <<option 'EN'>>
           You already know you share the child's parentage.
         <<option 'CN'>>
           你已经知道，你们都是孩子的亲生父母。
       <</language>>
-      <<run setKnowsDonor(_remyRecord.pregnancyId, 'Remy')>>
+      <<run setKnowsDonor(_remy_record.pregnancyId, 'Remy')>>
     <<else>>
       <<language>>
         <<option 'EN'>>
@@ -94,7 +94,7 @@
           你说出自己所知的亲子关系。雷米听着，没有作出承诺。
       <</language>>
     <</if>>
-  <<elseif couldBeDonor(_remyRecord, _remyRecord.carrier is 'pc' ? 'Remy' : 'pc')>>
+  <<elseif couldBeDonor(_remy_record, _remy_record.carrier is 'pc' ? 'Remy' : 'pc')>>
     <<language>>
       <<option 'EN'>>
         You could share the child's parentage. Neither a guess nor Remy's confidence settles it; you can ask the hospital about a paternity test.
@@ -102,32 +102,32 @@
         你们可能都是孩子的亲生父母。猜测和雷米的笃定都不能当作答案，你可以向医院询问亲子鉴定。
     <</language>>
   <</if>><br><br>
-  <<set _remyTopics to _remyRecord.deliveredDate is null ? ['comfort', 'arrangements', 'boundaries', 'names'] : ['children', 'arrangements', 'boundaries', 'names']>>
-  <<if _remyRecord.deliveredDate is null and !_remyPregnancy.captive and !knowsDonor(_remyRecord.pregnancyId, 'pc') and !_remyEntry.sample and !_remyEntry.tested and couldBeDonor(_remyRecord, _remyRecord.carrier is 'pc' ? 'Remy' : 'pc')>>
-    <<run _remyTopics.push('sample')>>
+  <<set _remy_topics to _remy_record.deliveredDate is null ? ['comfort', 'arrangements', 'boundaries', 'names'] : ['children', 'arrangements', 'boundaries', 'names']>>
+  <<if _remy_record.deliveredDate is null and !_remy_pregnancy.captive and !knowsDonor(_remy_record.pregnancyId, 'pc') and !_remy_entry.sample and !_remy_entry.tested and couldBeDonor(_remy_record, _remy_record.carrier is 'pc' ? 'Remy' : 'pc')>>
+    <<run _remy_topics.push('sample')>>
   <</if>>
-  <<if _remyEntry.day isnot Time.days>><<set _remyEntry.topics to []>><</if>>
-  <<for _remyAction range _remyTopics>>
-    <<if !_remyEntry.topics.includes(_remyAction)>>
-      <<capture _remyAction>>
-        <<if _remyAction is 'sample'>>
+  <<if _remy_entry.day isnot Time.days>><<set _remy_entry.topics to []>><</if>>
+  <<for _remy_action range _remy_topics>>
+    <<if !_remy_entry.topics.includes(_remy_action)>>
+      <<capture _remy_action>>
+        <<if _remy_action is 'sample'>>
           <<icon 'medicine/paternity-sample.png'>>
         <<else>>
           <<socialiseicon 'ask'>>
-        <</if>><<lanLink `({ sample: ['Ask for a paternity test sample (0:10)', '询问是否愿意提供鉴定样本 (0:10)'], comfort: ['Sit together (0:10)', '一起坐一会儿 (0:10)'], arrangements: ['Discuss the arrangements (0:10)', '商量接下来的安排 (0:10)'], boundaries: ['Say what you want to decide yourself (0:10)', '说清哪些事要由你自己决定 (0:10)'], names: ['Talk about names (0:10)', '聊聊名字 (0:10)'], children: ['Ask about caring for the children (0:10)', '聊聊照料孩子 (0:10)'] })[_remyAction]`>>
+        <</if>><<lanLink `({ sample: ['Ask for a paternity test sample (0:10)', '询问是否愿意提供鉴定样本 (0:10)'], comfort: ['Sit together (0:10)', '一起坐一会儿 (0:10)'], arrangements: ['Discuss the arrangements (0:10)', '商量接下来的安排 (0:10)'], boundaries: ['Say what you want to decide yourself (0:10)', '说清哪些事要由你自己决定 (0:10)'], names: ['Talk about names (0:10)', '聊聊名字 (0:10)'], children: ['Ask about caring for the children (0:10)', '聊聊照料孩子 (0:10)'] })[_remy_action]`>>
           <<deadwood-remy-pregnancy-context>>
-          <<if _remyContext>>
-            <<deadwood-remy-pregnancy-action _remyAction>>
-            <<replace '#deadwood-remy-pregnancy'>><<deadwood-remy-pregnancy-panel _remyAction>><</replace>>
+          <<if _remy_context>>
+            <<deadwood-remy-pregnancy-action _remy_action>>
+            <<replace '#deadwood-remy-pregnancy'>><<deadwood-remy-pregnancy-panel _remy_action>><</replace>>
           <</if>>
-        <</lanLink>><<if _remyAction isnot 'sample' and !_remyPregnancy.captive and !_remyEntry.topics.some(topic => topic !== 'sample')>><<glove 'Remy'>><<lstress>><</if>><br>
+        <</lanLink>><<if _remy_action isnot 'sample' and !_remy_pregnancy.captive and !_remy_entry.topics.some(topic => topic !== 'sample')>><<glove 'Remy'>><<lstress>><</if>><br>
       <</capture>>
     <</if>>
   <</for>>
-  <<if _remyRecord.carrier is 'Remy' and npcPregnancyEnding('Remy') and !_remyPregnancy.captive>>
+  <<if _remy_record.carrier is 'Remy' and npcPregnancyEnding('Remy') and !_remy_pregnancy.captive>>
     <<icon 'medicine/ambulance.png'>><<lanLink ['Offer to call an ambulance (0:20)', '提出叫救护车 (0:20)'] 'Deadwood Remy Pregnancy Hospital'>>
       <<deadwood-remy-pregnancy-context>>
-      <<if _remyContext and _remyRecord.carrier is 'Remy' and npcPregnancyEnding('Remy')>>
+      <<if _remy_context and _remy_record.carrier is 'Remy' and npcPregnancyEnding('Remy')>>
         <<set $Orchard.remy.pregnancy.origin to 'Deadwood Remy Pregnancy Hospital'>>
         <<set $Orchard.remy.pregnancy.location to 'hospital'>>
         <<pass 20>>
@@ -140,11 +140,11 @@
 <</widget>>
 
 <<widget 'deadwood-remy-pregnancy-opening'>>
-<<if _remyRecord.deliveredDate isnot null>>
+<<if _remy_record.deliveredDate isnot null>>
   <<deadwood-remy-pregnancy-progress>>
   <<exit>>
 <</if>>
-<<if _remyRecord.carrier is 'pc'>>
+<<if _remy_record.carrier is 'pc'>>
 <<language>>
   <<option 'EN'>>
     You tell Remy you are pregnant. For a moment the glove stays half pulled over <<his>> fingers. "How long have you known?" <<He>> asks. <<if $speech_attitude is 'bratty'>>You tell <<him>> this is a conversation, not an interrogation.<<elseif $speech_attitude is 'meek'>>You ask <<him>> to let you finish before asking anything else.<<else>>You tell <<him>> what you actually know.<</if>>
@@ -159,7 +159,7 @@
     雷米合上登记簿。“有件事。”有人经过门口时，<<he>>停了一下，才告诉你，<<he>>怀孕了。“还是由我亲口告诉你比较好。”<<His>>手一直按在合起的本子上。
 <</language>>
 <</if>><br><br>
-<<if _remyPregnancy.captive>>
+<<if _remy_pregnancy.captive>>
 <<language>>
   <<option 'EN'>>
     "We'll have someone check," Remy says. You look at the keys on <<his>> belt. <<He>> follows your gaze. "One thing at a time." The gate stays shut.
@@ -184,7 +184,7 @@
 <</widget>>
 
 <<widget 'deadwood-remy-pregnancy-progress'>>
-<<if _remyPregnancy.captive>>
+<<if _remy_pregnancy.captive>>
   <<language>>
     <<option 'EN'>>
       You call Remy back to the gate. The keys stop jingling as <<he>> turns. "What is it this time?"
@@ -193,33 +193,33 @@
   <</language>>
   <<exit>>
 <</if>>
-<<if _remyRecord.deliveredDate isnot null>>
+<<if _remy_record.deliveredDate isnot null>>
 <<language>>
   <<option 'EN'>>
     The conversation is no longer about a date somewhere ahead. Remy asks how things have gone since the birth, checking each answer before asking another question.
   <<option 'CN'>>
     这次谈话，不再围绕将来的某个日子。雷米问起分娩之后的事，听清一个答案，再接着问下一个。
 <</language>>
-<<elseif _remyRecord.carrier is 'Remy' and npcPregnancyEnding('Remy')>>
+<<elseif _remy_record.carrier is 'Remy' and npcPregnancyEnding('Remy')>>
 <<language>>
   <<option 'EN'>>
     Remy stops in the middle of a sentence and grips the desk. "Get someone to cover the lesson." <<He>> waits for the pain to ease before speaking again. "And the hospital number."
   <<option 'CN'>>
     雷米说到一半，忽然停下，抓住桌沿。“找个人代课。”<<He>>等那阵疼痛缓过去，才继续说：“还有医院的电话。”
 <</language>>
-<<elseif pregnancyProgress(_remyRecord) gte 0.8>>
+<<elseif pregnancyProgress(_remy_record) gte 0.8>>
 <<language>>
   <<option 'EN'>>
     There is a folded appointment slip beside the register. Remy keeps checking the date, although <<he>> clearly remembers it. "Have you decided what to take?"
   <<option 'CN'>>
     登记簿旁放着折好的预约单。雷米明明记得日期，却还是又看了一遍。“要带的东西，想好了吗？”
 <</language>>
-<<elseif pregnancyProgress(_remyRecord) gte 0.4>>
+<<elseif pregnancyProgress(_remy_record) gte 0.4>>
 <<language>>
   <<option 'EN'>>
-    Remy notices the pause before you sit down. <<if _remyRecord.carrier is 'Remy'>><<He>> takes the other chair, more slowly than usual.<<else>><<He>> pushes the spare chair out with <<his>> foot.<</if>> "We have ten minutes before the next group."
+    Remy notices the pause before you sit down. <<if _remy_record.carrier is 'Remy'>><<He>> takes the other chair, more slowly than usual.<<else>><<He>> pushes the spare chair out with <<his>> foot.<</if>> "We have ten minutes before the next group."
   <<option 'CN'>>
-    雷米注意到你坐下前的迟疑。<<if _remyRecord.carrier is 'Remy'>><<He>>在另一张椅子上落座，动作比平时慢些。<<else>><<He>>用脚把空椅子推出来。<</if>>“下一批学员来之前，还有十分钟。”
+    雷米注意到你坐下前的迟疑。<<if _remy_record.carrier is 'Remy'>><<He>>在另一张椅子上落座，动作比平时慢些。<<else>><<He>>用脚把空椅子推出来。<</if>>“下一批学员来之前，还有十分钟。”
 <</language>>
 <<else>>
 <<language>>
@@ -234,9 +234,9 @@
 <<widget 'deadwood-remy-pregnancy-topic'>>
 <<switch _args[0]>>
 <<case 'sample'>>
-  <<if !_remyPregnancy.captive and _remyRecord.deliveredDate is null and !knowsDonor(_remyRecord.pregnancyId, 'pc') and couldBeDonor(_remyRecord, _remyRecord.carrier is 'pc' ? 'Remy' : 'pc')>>
+  <<if !_remy_pregnancy.captive and _remy_record.deliveredDate is null and !knowsDonor(_remy_record.pregnancyId, 'pc') and couldBeDonor(_remy_record, _remy_record.carrier is 'pc' ? 'Remy' : 'pc')>>
     <<if $Orchard.remy.romance or C.npc.Remy.love gte 20>>
-      <<set _remyEntry.sample to true>>
+      <<set _remy_entry.sample to true>>
       <<language>>
         <<option 'EN'>>
           Remy takes the sample kit from the desk. "If we are doing this, get an answer properly." <<He>> seals the sample and writes the details on the envelope. You can take it to the hospital for testing.
@@ -253,7 +253,7 @@
     <</if>>
   <</if>>
 <<case 'comfort'>>
-<<if _remyPregnancy.captive>>
+<<if _remy_pregnancy.captive>>
 <<language>>
   <<option 'EN'>>
     You ask for somewhere more comfortable to rest. Remy looks at the straw, then tells a worker to check the bedding. "Anything else?" <<He>> stays outside the gate. You keep your answer short; the worker is still listening.
@@ -276,14 +276,14 @@
 <</language>>
 <</if>>
 <<case 'arrangements'>>
-<<if _remyPregnancy.captive>>
+<<if _remy_pregnancy.captive>>
 <<language>>
   <<option 'EN'>>
     Remy offers to have everything arranged. You ask who will explain the arrangements to you. "The person doing the examination," <<he>> says. You ask to hear from them yourself. <<He>> dislikes the repetition, but the request stays in the conversation.
   <<option 'CN'>>
     雷米说，事情都能安排好。你问，谁会把安排讲给你听。“负责检查的人。”<<he>>说。你要求亲自听对方解释。重复追问让<<he>>有些不耐烦，但你没有把要求收回。
 <</language>>
-<<elseif _remyRecord.deliveredDate isnot null>>
+<<elseif _remy_record.deliveredDate isnot null>>
 <<language>>
   <<option 'EN'>>
     Remy asks for the visiting times, rather than another vague assurance that someone is helping. You agree to check the arrangements where the children are actually being cared for. <<He>> writes down the question before proposing a time.
@@ -293,9 +293,9 @@
 <<else>>
 <<language>>
   <<option 'EN'>>
-    You separate appointments from work on a sheet of paper. <<if _remyRecord.carrier is 'Remy'>>Remy crosses out one lesson, then tries to move it elsewhere. "Someone still has to teach it."<<else>>Remy asks how you intend to get to the hospital and who else knows.<</if>> <<if $science gte 400>>You use what you learned in science to organise the questions, leaving the diagnosis to the staff.<<else>>You write down what needs asking instead of guessing at the answers.<</if>> Remy keeps the list beside the register.
+    You separate appointments from work on a sheet of paper. <<if _remy_record.carrier is 'Remy'>>Remy crosses out one lesson, then tries to move it elsewhere. "Someone still has to teach it."<<else>>Remy asks how you intend to get to the hospital and who else knows.<</if>> <<if $science gte 400>>You use what you learned in science to organise the questions, leaving the diagnosis to the staff.<<else>>You write down what needs asking instead of guessing at the answers.<</if>> Remy keeps the list beside the register.
   <<option 'CN'>>
-    你在纸上把检查和工作分开。<<if _remyRecord.carrier is 'Remy'>>雷米划掉一节课，又想把它挪到别处。“总得有人教。”<<else>>雷米问，你打算怎么去医院，还有谁知道这件事。<</if>> <<if $science gte 400>>你用科学课学到的知识整理问题，把诊断留给医护人员。<<else>>你记下需要问的事，没有猜答案。<</if>> 雷米把单子放在登记簿旁。
+    你在纸上把检查和工作分开。<<if _remy_record.carrier is 'Remy'>>雷米划掉一节课，又想把它挪到别处。“总得有人教。”<<else>>雷米问，你打算怎么去医院，还有谁知道这件事。<</if>> <<if $science gte 400>>你用科学课学到的知识整理问题，把诊断留给医护人员。<<else>>你记下需要问的事，没有猜答案。<</if>> 雷米把单子放在登记簿旁。
 <</language>>
 <</if>>
 <<case 'boundaries'>>
@@ -306,7 +306,7 @@
     你说，检查、住在哪里，以及由谁照料孩子，都得跟你商量。雷米用铅笔敲着桌面。“你觉得我安排不了？”你告诉<<him>>，安排事情和替你作决定是两回事。
 <</language>>
 <br><br>
-<<if _remyPregnancy.captive>>
+<<if _remy_pregnancy.captive>>
 <<language>>
   <<option 'EN'>>
     "You're here now," <<he>> says. You ask again to be included in the decisions. Remy calls a worker over instead of opening the gate. You have made your objection clear; <<he>> has not agreed to release you.
@@ -328,8 +328,8 @@
     “那要谈的可就多了。”雷米说。你没有接受尚未听完整的提议，把问题留着继续谈。
 <</language>>
 <</if>>
-<<set _remyEntry.plan to 'discuss_together'>>
-<<if _remyPregnancy.farmConflict>><br><br>
+<<set _remy_entry.plan to 'discuss_together'>>
+<<if _remy_pregnancy.farmConflict>><br><br>
 <<language>>
   <<option 'EN'>>
     When you mention Alex's farm, Remy's voice turns flat. "That's another matter." You cannot mistake the answer for a truce.
@@ -338,9 +338,9 @@
 <</language>>
 <</if>>
 <<case 'names'>>
-<<if _remyRecord.deliveredDate isnot null>>
-<<set $_remyChildren to getChildrenOf(_remyRecord.pregnancyId).filter(child => knowsChild(child.childId, 'pc') && childIsBorn(child))>>
-<<if $_remyChildren.length and $_remyChildren.every(child => child.name)>>
+<<if _remy_record.deliveredDate isnot null>>
+<<set $_remy_children to getChildrenOf(_remy_record.pregnancyId).filter(child => knowsChild(child.childId, 'pc') && childIsBorn(child))>>
+<<if $_remy_children.length and $_remy_children.every(child => child.name)>>
 <<language>>
   <<option 'EN'>>
     You repeat the names already chosen. Remy tries one aloud, less formally the second time. "It sounds different when there is someone to answer it."
@@ -364,7 +364,7 @@
 <</language>>
 <</if>>
 <<case 'children'>>
-<<if _remyEntry.reflection is 'care'>>
+<<if _remy_entry.reflection is 'care'>>
   <<language>>
     <<option 'EN'>>
       You ask which visits Remy can make in person. "Give me the times," <<he>> says. You keep asking until the answer names a day rather than an assistant.
@@ -372,7 +372,7 @@
       你问雷米能亲自来哪些次。“告诉我时间。”<<he>>说。你接着问，直到答案落在某一天，而不是某个助理身上。
   <</language>>
   <br><br>
-<<elseif _remyEntry.reflection is 'independent'>>
+<<elseif _remy_entry.reflection is 'independent'>>
   <<language>>
     <<option 'EN'>>
       You tell Remy you will check the care arrangements yourself. "Then keep me informed." You agree to another conversation, not to hand over the decisions.
@@ -381,13 +381,13 @@
   <</language>>
   <br><br>
 <</if>>
-<<set $_remyChildren to getChildrenOf(_remyRecord.pregnancyId).filter(child => knowsChild(child.childId, 'pc') && childIsBorn(child))>>
-<<if $_remyChildren.length>>
-<<capture $_remyChildren>><<language>>
+<<set $_remy_children to getChildrenOf(_remy_record.pregnancyId).filter(child => knowsChild(child.childId, 'pc') && childIsBorn(child))>>
+<<if $_remy_children.length>>
+<<capture $_remy_children>><<language>>
   <<option 'EN'>>
-    Remy starts with the costs. You ask about feeding and sleeping before returning to the figures. <<if $_remyChildren.length gt 1>>You talk about each child in turn and how to share the work of caring for them.<<else>>You ask what happens when the child wakes in the night.<</if>> <<if $Orchard.remy.romance and C.npc.Remy.love gte 50>>"I heard you the first time," <<he>> says, then moves the figures aside long enough to answer.<<else>>Remy looks at the clock. "You'll need to ask the person on duty as well."<</if>>
+    Remy starts with the costs. You ask about feeding and sleeping before returning to the figures. <<if $_remy_children.length gt 1>>You talk about each child in turn and how to share the work of caring for them.<<else>>You ask what happens when the child wakes in the night.<</if>> <<if $Orchard.remy.romance and C.npc.Remy.love gte 50>>"I heard you the first time," <<he>> says, then moves the figures aside long enough to answer.<<else>>Remy looks at the clock. "You'll need to ask the person on duty as well."<</if>>
   <<option 'CN'>>
-    雷米先说起开销。你让<<him>>先谈喂食和睡觉，再回头算账。<<if $_remyChildren.length gt 1>>孩子不止一个，你们逐个谈起，商量如何分担照料。<<else>>你问起孩子半夜醒了该怎么办。<</if>> <<if $Orchard.remy.romance and C.npc.Remy.love gte 50>>“第一遍就听见了。”<<he>>说，却还是把账目放到一边，先回答你的问题。<<else>>雷米看了眼钟。“还得问当班的人。”<</if>>
+    雷米先说起开销。你让<<him>>先谈喂食和睡觉，再回头算账。<<if $_remy_children.length gt 1>>孩子不止一个，你们逐个谈起，商量如何分担照料。<<else>>你问起孩子半夜醒了该怎么办。<</if>> <<if $Orchard.remy.romance and C.npc.Remy.love gte 50>>“第一遍就听见了。”<<he>>说，却还是把账目放到一边，先回答你的问题。<<else>>雷米看了眼钟。“还得问当班的人。”<</if>>
 <</language>><</capture>>
 <<else>>
 <<language>>
@@ -402,22 +402,22 @@
 
 
 <<widget 'deadwood-remy-pregnancy-ended'>>
-  <<if !_remyPregnancyPresent>><<exit>><</if>>
-  <<for _remyPast range Object.keys($Orchard.remy.pregnancy.records).map(Number)>>
-    <<if $Orchard.remy.pregnancy.records[_remyPast].disclosed and $pregnancies[_remyPast]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remyPast].ended_day isnot Time.days>>
-      <<capture _remyPast>>
-        <div @id="'deadwood-remy-ended-' + _remyPast">
+  <<if !_remy_pregnancy_present>><<exit>><</if>>
+  <<for _remy_past range Object.keys($Orchard.remy.pregnancy.records).map(Number)>>
+    <<if $Orchard.remy.pregnancy.records[_remy_past].disclosed and $pregnancies[_remy_past]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remy_past].ended_day isnot Time.days>>
+      <<capture _remy_past>>
+        <div @id="'deadwood-remy-ended-' + _remy_past">
           <<socialiseicon 'ask'>><<lanLink ['Talk about the pregnancy that ended (0:10)', '谈起已经结束的那次怀孕 (0:10)']>>
             <<deadwood-remy-pregnancy-context>>
-            <<if _remyPregnancyPresent and $pregnancies[_remyPast]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remyPast]?.disclosed and $Orchard.remy.pregnancy.records[_remyPast].ended_day isnot Time.days>>
-              <<set $Orchard.remy.pregnancy.records[_remyPast].ended_day to Time.days>>
-              <<replace `'#deadwood-remy-ended-' + _remyPast`>>
+            <<if _remy_pregnancy_present and $pregnancies[_remy_past]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remy_past]?.disclosed and $Orchard.remy.pregnancy.records[_remy_past].ended_day isnot Time.days>>
+              <<set $Orchard.remy.pregnancy.records[_remy_past].ended_day to Time.days>>
+              <<replace `'#deadwood-remy-ended-' + _remy_past`>>
                 <<npc Remy>><<person1>>
                 <<language>>
                   <<option 'EN'>>
-                    You tell Remy the pregnancy has ended. <<He>> reaches for the old appointment slip, then stops. "What do you want to do with this?" You ask <<him>> to leave it aside while you speak. <<if _remyPregnancy.captive>>A worker looks over from the next pen. You lower your voice; Remy stays outside the gate.<<elseif $Orchard.remy.romance and C.npc.Remy.love gte 50>><<He>> leaves the register closed and waits for you to continue.<<else>><<He>> looks uncomfortable with a conversation that has no timetable to settle.<</if>>
+                    You tell Remy the pregnancy has ended. <<He>> reaches for the old appointment slip, then stops. "What do you want to do with this?" You ask <<him>> to leave it aside while you speak. <<if _remy_pregnancy.captive>>A worker looks over from the next pen. You lower your voice; Remy stays outside the gate.<<elseif $Orchard.remy.romance and C.npc.Remy.love gte 50>><<He>> leaves the register closed and waits for you to continue.<<else>><<He>> looks uncomfortable with a conversation that has no timetable to settle.<</if>>
                   <<option 'CN'>>
-                    你告诉雷米，那次怀孕已经结束。<<He>>伸手去拿旧预约单，又停住。“这个，你想怎么处理？”你请<<him>>先放到一旁，听你说。<<if _remyPregnancy.captive>>隔壁栏位的工人望过来。你压低声音。雷米仍在门外。<<elseif $Orchard.remy.romance and C.npc.Remy.love gte 50>><<He>>没有打开登记簿，等着你继续说。<<else>>这场谈话没有什么待排的时间表，<<he>>显得有些不自在。<</if>>
+                    你告诉雷米，那次怀孕已经结束。<<He>>伸手去拿旧预约单，又停住。“这个，你想怎么处理？”你请<<him>>先放到一旁，听你说。<<if _remy_pregnancy.captive>>隔壁栏位的工人望过来。你压低声音。雷米仍在门外。<<elseif $Orchard.remy.romance and C.npc.Remy.love gte 50>><<He>>没有打开登记簿，等着你继续说。<<else>>这场谈话没有什么待排的时间表，<<he>>显得有些不自在。<</if>>
                 <</language>>
                 <<pass 10>>
               <</replace>>
@@ -430,22 +430,22 @@
 <</widget>>
 
 <<widget 'deadwood-remy-birth-reflection'>>
-  <<set _remyBirthRecord to $pregnancies[$recentBirthId]>>
-  <<set _remyBirthEntry to $Orchard?.remy?.pregnancy.records[_remyBirthRecord?.pregnancyId]>>
-  <<if !maplebirch.get('Orchard') or $statFreeze or $replayScene or $combat is 1 or _remyBirthRecord?.carrier isnot 'pc' or _remyBirthRecord.deliveredDate is null or !_remyBirthEntry?.disclosed>><<exit>><</if>>
+  <<set _remy_birth_record to $pregnancies[$recentBirthId]>>
+  <<set _remy_birth_entry to $Orchard?.remy?.pregnancy.records[_remy_birth_record?.pregnancyId]>>
+  <<if !maplebirch.get('Orchard') or $statFreeze or $replayScene or $combat is 1 or _remy_birth_record?.carrier isnot 'pc' or _remy_birth_record.deliveredDate is null or !_remy_birth_entry?.disclosed>><<exit>><</if>>
   <div id='deadwood-remy-birth-reflection'>
     <<socialiseicon 'ask'>><<lanLink ['Think about what to tell Remy', '想想该怎么告诉雷米']>>
-      <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $recentBirthId is _remyBirthRecord.pregnancyId>>
+      <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $recentBirthId is _remy_birth_record.pregnancyId>>
         <<replace '#deadwood-remy-birth-reflection'>>
           <<language>>
             <<option 'EN'>>
-              You remember your conversation with Remy <<if _remyBirthEntry.place is 'riding_school'>>at the school<<else>>across the farm gate<</if>>, and Remy's questions about arrangements. Now there is someone sleeping beside you. The next conversation will need more than a date on the register.
+              You remember your conversation with Remy <<if _remy_birth_entry.place is 'riding_school'>>at the school<<else>>across the farm gate<</if>>, and Remy's questions about arrangements. Now there is someone sleeping beside you. The next conversation will need more than a date on the register.
             <<option 'CN'>>
-              你想起<<if _remyBirthEntry.place is 'riding_school'>>在学校<<else>>隔着农场栏门<</if>>的那次交谈，以及雷米对后续安排的追问。如今，身旁已经有人安静地睡着。下一次见面，要谈的不会只是登记簿上的一个日期。
+              你想起<<if _remy_birth_entry.place is 'riding_school'>>在学校<<else>>隔着农场栏门<</if>>的那次交谈，以及雷米对后续安排的追问。如今，身旁已经有人安静地睡着。下一次见面，要谈的不会只是登记簿上的一个日期。
           <</language>>
           <br><br>
           <<lanLink ['Decide to ask for a share of the care', '准备提出一起分担照料']>>
-            <<set _remyBirthEntry.reflection to 'care'>>
+            <<set _remy_birth_entry.reflection to 'care'>>
             <<replace '#deadwood-remy-birth-reflection'>>
               <<language>>
                 <<option 'EN'>>
@@ -456,7 +456,7 @@
             <</replace>>
           <</lanLink>><br>
           <<lanLink ['Decide to keep the arrangements in your hands', '准备把安排留在自己手里']>>
-            <<set _remyBirthEntry.reflection to 'independent'>>
+            <<set _remy_birth_entry.reflection to 'independent'>>
             <<replace '#deadwood-remy-birth-reflection'>>
               <<language>>
                 <<option 'EN'>>
@@ -474,27 +474,27 @@
 
 <<widget 'deadwood-remy-paternity-link'>>
   <<if !maplebirch.get('Orchard') or $statFreeze or $replayScene or $combat is 1>><<exit>><</if>>
-  <<for _remyTest range $pregnancies.filter(record => ['pc', 'Remy'].includes(record.carrier) && record.deliveredDate === null && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && $Orchard.remy.pregnancy.records[record.pregnancyId]?.sample && !$Orchard.remy.pregnancy.records[record.pregnancyId]?.tested)>>
-    <<capture _remyTest>>
+  <<for _remy_test range $pregnancies.filter(record => ['pc', 'Remy'].includes(record.carrier) && record.deliveredDate === null && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && $Orchard.remy.pregnancy.records[record.pregnancyId]?.sample && !$Orchard.remy.pregnancy.records[record.pregnancyId]?.tested)>>
+    <<capture _remy_test>>
       <<if $money gte 500000>>
-        <<procedureicon 'paternity'>><<lanLink `_remyTest.carrier === 'pc' ? ['Test whether Remy is the other parent (£5,000 1:00)', '鉴定雷米是否为另一位亲生父母 (£5,000 1:00)'] : ['Test whether you are the other parent (£5,000 1:00)', '鉴定你是否为另一位亲生父母 (£5,000 1:00)']` 'Deadwood Remy Paternity Result'>>
-          <<set _remyActualTest to $pregnancies[_remyTest.pregnancyId]>>
-          <<set _remyActualEntry to $Orchard?.remy?.pregnancy.records[_remyTest.pregnancyId]>>
-          <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $money gte 500000 and _remyActualTest.deliveredDate is null and ['pc', 'Remy'].includes(_remyActualTest.carrier) and _remyActualEntry?.sample and !_remyActualEntry.tested and !knowsDonor(_remyTest.pregnancyId, 'pc')>>
-            <<set $Orchard.remy.pregnancy.testId to _remyTest.pregnancyId>>
-            <<set _remyActualEntry.tested to true>><<set _remyActualEntry.sample to false>>
+        <<procedureicon 'paternity'>><<lanLink `_remy_test.carrier === 'pc' ? ['Test whether Remy is the other parent (£5,000 1:00)', '鉴定雷米是否为另一位亲生父母 (£5,000 1:00)'] : ['Test whether you are the other parent (£5,000 1:00)', '鉴定你是否为另一位亲生父母 (£5,000 1:00)']` 'Deadwood Remy Paternity Result'>>
+          <<set _remy_actual_test to $pregnancies[_remy_test.pregnancyId]>>
+          <<set _remy_actual_entry to $Orchard?.remy?.pregnancy.records[_remy_test.pregnancyId]>>
+          <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $money gte 500000 and _remy_actual_test.deliveredDate is null and ['pc', 'Remy'].includes(_remy_actual_test.carrier) and _remy_actual_entry?.sample and !_remy_actual_entry.tested and !knowsDonor(_remy_test.pregnancyId, 'pc')>>
+            <<set $Orchard.remy.pregnancy.test_id to _remy_test.pregnancyId>>
+            <<set _remy_actual_entry.tested to true>><<set _remy_actual_entry.sample to false>>
             <<money -500000 'hospitalPaternityTest'>>
-            <<set _remyTestParent to _remyActualTest.carrier is 'pc' ? 'Remy' : 'pc'>>
-            <<if _remyActualTest.donor is _remyTestParent>>
-              <<run setKnowsDonor(_remyTest.pregnancyId, 'pc')>>
-              <<run setKnowsDonor(_remyTest.pregnancyId, 'Remy')>>
+            <<set _remy_test_parent to _remy_actual_test.carrier is 'pc' ? 'Remy' : 'pc'>>
+            <<if _remy_actual_test.donor is _remy_test_parent>>
+              <<run setKnowsDonor(_remy_test.pregnancyId, 'pc')>>
+              <<run setKnowsDonor(_remy_test.pregnancyId, 'Remy')>>
             <<else>>
-              <<set _remyActualTest.possibleDonors to _remyActualTest.possibleDonors.filter(donor => donor.name !== _remyTestParent)>>
-              <<run resolvePaternity(_remyTest.pregnancyId)>>
+              <<set _remy_actual_test.possibleDonors to _remy_actual_test.possibleDonors.filter(donor => donor.name !== _remy_test_parent)>>
+              <<run resolvePaternity(_remy_test.pregnancyId)>>
             <</if>>
             <<pass 60>>
           <<else>>
-            <<set $Orchard.remy.pregnancy.testId to -1>>
+            <<set $Orchard.remy.pregnancy.test_id to -1>>
           <</if>>
         <</lanLink>><br>
       <<else>>
@@ -513,9 +513,9 @@
 
 :: Deadwood Remy Pregnancy Hospital
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
-<<set _remyBirth to $pregnancies[$Orchard?.remy?.pregnancy.id]>>
+<<set _remy_birth to $pregnancies[$Orchard?.remy?.pregnancy.id]>>
 <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $combat isnot 1 and C.npc.Remy.init is 1 and C.npc.Remy.state is 'active'
-  and $Orchard.remy.pregnancy.origin is $passage and _remyBirth?.carrier is 'Remy' and _remyBirth.deliveredDate is null and npcPregnancyEnding('Remy')>>
+  and $Orchard.remy.pregnancy.origin is $passage and _remy_birth?.carrier is 'Remy' and _remy_birth.deliveredDate is null and npcPregnancyEnding('Remy')>>
   <<npc Remy>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -538,8 +538,8 @@
 
 :: Deadwood Remy Pregnancy After
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
-<<set _remyBirth to $pregnancies[$recentBirthId]>>
-<<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and _remyBirth?.carrier is 'Remy' and _remyBirth.pregnancyId is $Orchard.remy.pregnancy.id and _remyBirth.deliveredDate isnot null>>
+<<set _remy_birth to $pregnancies[$recentBirthId]>>
+<<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and _remy_birth?.carrier is 'Remy' and _remy_birth.pregnancyId is $Orchard.remy.pregnancy.id and _remy_birth.deliveredDate isnot null>>
   <<npc Remy>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -560,8 +560,8 @@
 
 :: Deadwood Remy Paternity Result
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
-<<set _remyTestResult to $pregnancies[$Orchard?.remy?.pregnancy.testId]>>
-<<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and ['pc', 'Remy'].includes(_remyTestResult?.carrier) and $Orchard.remy.pregnancy.records[_remyTestResult.pregnancyId]?.tested>>
+<<set _remy_test_result to $pregnancies[$Orchard?.remy?.pregnancy.test_id]>>
+<<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and ['pc', 'Remy'].includes(_remy_test_result?.carrier) and $Orchard.remy.pregnancy.records[_remy_test_result.pregnancyId]?.tested>>
   <<language>>
     <<option 'EN'>>
       A member of staff hands you the report. The conclusion is printed beneath the details of the samples.
@@ -569,7 +569,7 @@
       医护人员把报告交给你。样本资料的下面，印着鉴定结论。
   <</language>>
   <br><br>
-  <<if _remyTestResult.donor is (_remyTestResult.carrier is 'pc' ? 'Remy' : 'pc')>>
+  <<if _remy_test_result.donor is (_remy_test_result.carrier is 'pc' ? 'Remy' : 'pc')>>
     <span class='pink'>
     <<language>>
       <<option 'EN'>>

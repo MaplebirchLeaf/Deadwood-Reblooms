@@ -14,8 +14,8 @@ export type SchoolStudent = 'Robin' | 'Sydney' | 'Kylar' | 'Whitney';
 
 export interface SchoolState {
   role: SchoolRole;
-  attendanceExempt: boolean;
-  attendanceDay: number;
+  attendance_exempt: boolean;
+  attendance_day: number;
   // 住宅与西里斯庄园共用每日一次的课后辅导机会。
   study_session_day: number;
   council: {
@@ -28,15 +28,15 @@ export interface SchoolState {
     /** 上次私会的对象，用于后续文案。 */
     private_with: SchoolStudent | null;
   };
-  leightonApprovalDay: number;
-  baileySigned: boolean;
-  studentSupport: number;
-  staffSupport: number;
+  leighton_approval_day: number;
+  bailey_signed: boolean;
+  student_support: number;
+  staff_support: number;
   corruption: number;
   feedback: [number, number, number] | null;
   duties: {
     completed: number;
-    lastDay: number;
+    last_day: number;
     target: SchoolStudent | null;
     encounter: SchoolStudent | null;
   };
@@ -46,10 +46,10 @@ export interface SchoolState {
     previous: SchoolDressPolicy;
     proposal: SchoolDressPolicy | null;
     route: SchoolApprovalRoute;
-    trialUntil: number;
-    cooldownUntil: number;
+    trial_until: number;
+    cooldown_until: number;
   };
-  clothesStored: boolean;
+  clothes_stored: boolean;
   locker_stored_at: number;
   locker_checked_day: number;
   locker_thefts: number;
@@ -57,27 +57,27 @@ export interface SchoolState {
 }
 
 interface SchoolPolicyRequirements {
-  studentSupport: number;
-  staffSupport: number;
+  student_support: number;
+  staff_support: number;
   corruption: number;
   leightonLove: number;
 }
 
 export const DEFAULT_SCHOOL_STATE: SchoolState = {
   role: 'student',
-  attendanceExempt: false,
-  attendanceDay: -1,
+  attendance_exempt: false,
+  attendance_day: -1,
   study_session_day: -1,
   council: { work_day: -1, work: null, rest_day: -1, study_day: -1, private_day: -1, private_with: null },
-  leightonApprovalDay: -1,
-  baileySigned: false,
-  studentSupport: 20,
-  staffSupport: 20,
+  leighton_approval_day: -1,
+  bailey_signed: false,
+  student_support: 20,
+  staff_support: 20,
   corruption: 0,
   feedback: null,
   duties: {
     completed: 0,
-    lastDay: -1,
+    last_day: -1,
     target: null,
     encounter: null
   },
@@ -87,10 +87,10 @@ export const DEFAULT_SCHOOL_STATE: SchoolState = {
     previous: 'uniform',
     proposal: null,
     route: 'none',
-    trialUntil: 0,
-    cooldownUntil: 0
+    trial_until: 0,
+    cooldown_until: 0
   },
-  clothesStored: false,
+  clothes_stored: false,
   locker_stored_at: 0,
   locker_checked_day: -1,
   locker_thefts: 0,
@@ -154,7 +154,7 @@ class School {
     }
     state.locker_thefts++;
     state.locker_missing = { name: item.name, cn_name: item.cn_name_cap ?? item.cn_name ?? item.name };
-    state.clothesStored = this.storedClothes;
+    state.clothes_stored = this.storedClothes;
   }
 
   /** 当前穿着是否满足已生效的着装政策。政策为 uniform 时沿用原版判定。 */
@@ -177,7 +177,7 @@ class School {
     if (
       this.state.role !== 'president' ||
       this.state.dress.proposal !== null ||
-      this.state.dress.trialUntil !== 0 ||
+      this.state.dress.trial_until !== 0 ||
       index < 0 ||
       index > DRESS_POLICIES.indexOf(this.state.dress.highest) ||
       this.state.dress.active === policy
@@ -205,21 +205,21 @@ class School {
 
   public get canRequestAttendanceExemption(): boolean {
     const topMarks = V.schooltrait >= 4 && V.sciencetrait >= 4 && V.mathstrait >= 4 && V.englishtrait >= 4 && V.historytrait >= 4;
-    return !(this.state.attendanceExempt || this.state.leightonApprovalDay >= 0 || !topMarks || (C.npc.Leighton.love < 10 && V.headblackmailed !== 1));
+    return !(this.state.attendance_exempt || this.state.leighton_approval_day >= 0 || !topMarks || (C.npc.Leighton.love < 10 && V.headblackmailed !== 1));
   }
 
   public get canSignAttendanceExemption(): boolean {
-    return !(this.state.attendanceExempt || this.state.baileySigned || this.state.leightonApprovalDay < 0 || (!V.RobinExpansion?.bailey_defeated && V.baileypaychain < 3));
+    return !(this.state.attendance_exempt || this.state.bailey_signed || this.state.leighton_approval_day < 0 || (!V.RobinExpansion?.bailey_defeated && V.baileypaychain < 3));
   }
 
   public get canGrantAttendanceExemption(): boolean {
-    return !(this.state.attendanceExempt || this.state.leightonApprovalDay < 0 || !this.state.baileySigned);
+    return !(this.state.attendance_exempt || this.state.leighton_approval_day < 0 || !this.state.bailey_signed);
   }
 
   /** 同次调查沿用出发时的同行记录，仍排除失踪、受伤与收容。 */
   public get historyAssistantAvailable(): boolean {
     return (
-      !!V.LifeSimulation.historyProject.companion &&
+      !!V.LifeSimulation.history_project.companion &&
       C.npc.Robin?.init === 1 &&
       C.npc.Robin.state === 'active' &&
       !V.robinmissing &&
@@ -296,7 +296,7 @@ class School {
 
   public get canDelegate(): boolean {
     return (
-      this.councilOpen && Time.hour < 9 && this.state.role === 'president' && this.state.duties.lastDay !== Time.days && this.state.duties.target === null && this.state.council.work_day !== Time.days
+      this.councilOpen && Time.hour < 9 && this.state.role === 'president' && this.state.duties.last_day !== Time.days && this.state.duties.target === null && this.state.council.work_day !== Time.days
     );
   }
 
@@ -315,7 +315,7 @@ class School {
         break;
       case 'delegate':
         if (!this.canDelegate) return false;
-        this.state.duties.lastDay = Time.days;
+        this.state.duties.last_day = Time.days;
         this.adjustStanding(0, 1);
         break;
       default:
@@ -327,7 +327,7 @@ class School {
   }
 
   public get canAppointPresident(): boolean {
-    return this.state.role === 'prefect' && this.state.duties.completed >= 5 && this.state.studentSupport >= 25 && this.state.staffSupport >= 25;
+    return this.state.role === 'prefect' && this.state.duties.completed >= 5 && this.state.student_support >= 25 && this.state.staff_support >= 25;
   }
 
   public appointPresident(): boolean {
@@ -343,7 +343,7 @@ class School {
       Time.schoolDay &&
       Time.hour >= 7 &&
       Time.hour < 9 &&
-      this.state.duties.lastDay !== Time.days &&
+      this.state.duties.last_day !== Time.days &&
       SCHOOL_STUDENT_ROSTER.some(student => this.isStudentAvailable(student))
     );
   }
@@ -384,7 +384,7 @@ class School {
     this.adjustStanding(...DUTY_STANDING_CHANGES[target][outcome]);
 
     this.state.duties.completed += 1;
-    this.state.duties.lastDay = Time.days;
+    this.state.duties.last_day = Time.days;
     const npc = C.npc?.[target];
     if (npc) npc.love = Math.clamp((npc.love ?? 0) + loveChange, 0, target === 'Whitney' ? 30 : target === 'Sydney' ? 150 : 100);
     this.state.duties.target = null;
@@ -415,7 +415,7 @@ class School {
   }
 
   public get canProposePolicy(): boolean {
-    return this.state.role === 'president' && this.nextPolicy !== undefined && this.state.dress.proposal === null && this.state.dress.trialUntil === 0 && Time.days >= this.state.dress.cooldownUntil;
+    return this.state.role === 'president' && this.nextPolicy !== undefined && this.state.dress.proposal === null && this.state.dress.trial_until === 0 && Time.days >= this.state.dress.cooldown_until;
   }
 
   private get nextPolicy(): SchoolDressPolicy | undefined {
@@ -443,9 +443,9 @@ class School {
 
     switch (route) {
       case 'formal':
-        return this.state.staffSupport >= requirement.staffSupport && C.npc.Leighton.love >= requirement.leightonLove;
+        return this.state.staff_support >= requirement.staff_support && C.npc.Leighton.love >= requirement.leightonLove;
       case 'petition':
-        return this.state.studentSupport >= requirement.studentSupport + 10;
+        return this.state.student_support >= requirement.student_support + 10;
       case 'pressure':
         return V.headdrive === 1 || V.headblackmailed === 1;
     }
@@ -460,7 +460,7 @@ class School {
     this.state.dress.active = policy;
     this.state.dress.proposal = null;
     this.state.dress.route = route;
-    this.state.dress.trialUntil = Time.days + 7;
+    this.state.dress.trial_until = Time.days + 7;
 
     if (route === 'formal') this.adjustStanding(0, 1, -1);
     if (route === 'petition') this.adjustStanding(2, -1, 0);
@@ -469,12 +469,12 @@ class School {
   }
 
   public get canReviewPolicy(): boolean {
-    return this.state.dress.trialUntil > 0 && Time.days >= this.state.dress.trialUntil;
+    return this.state.dress.trial_until > 0 && Time.days >= this.state.dress.trial_until;
   }
 
   public get canKeepPolicy(): boolean {
     const requirement = this.policyRequirements[this.state.dress.active];
-    return this.canReviewPolicy && this.state.studentSupport >= Math.max(0, requirement.studentSupport - 10) && this.state.staffSupport >= Math.max(0, requirement.staffSupport - 10);
+    return this.canReviewPolicy && this.state.student_support >= Math.max(0, requirement.student_support - 10) && this.state.staff_support >= Math.max(0, requirement.staff_support - 10);
   }
 
   public reviewPolicy(keep: boolean): boolean {
@@ -484,12 +484,12 @@ class School {
       this.state.dress.highest = this.state.dress.active;
     } else {
       this.state.dress.active = this.state.dress.previous;
-      this.state.dress.cooldownUntil = Time.days + 3;
+      this.state.dress.cooldown_until = Time.days + 3;
     }
 
     this.state.dress.previous = this.state.dress.active;
     this.state.dress.route = 'none';
-    this.state.dress.trialUntil = 0;
+    this.state.dress.trial_until = 0;
     return true;
   }
 
@@ -512,17 +512,17 @@ class School {
     }
   }
 
-  private adjustStanding(studentSupport: number, staffSupport: number, corruption = 0): void {
-    const previous: [number, number, number] = [this.state.studentSupport, this.state.staffSupport, this.state.corruption];
-    this.state.studentSupport = Math.clamp(previous[0] + studentSupport, 0, 100);
-    this.state.staffSupport = Math.clamp(previous[1] + staffSupport, 0, 100);
+  private adjustStanding(student_support: number, staff_support: number, corruption = 0): void {
+    const previous: [number, number, number] = [this.state.student_support, this.state.staff_support, this.state.corruption];
+    this.state.student_support = Math.clamp(previous[0] + student_support, 0, 100);
+    this.state.staff_support = Math.clamp(previous[1] + staff_support, 0, 100);
     this.state.corruption = Math.clamp(previous[2] + corruption, 0, 100);
-    this.state.feedback = [this.state.studentSupport - previous[0], this.state.staffSupport - previous[1], this.state.corruption - previous[2]];
+    this.state.feedback = [this.state.student_support - previous[0], this.state.staff_support - previous[1], this.state.corruption - previous[2]];
   }
 
   /** 在原版每次每日学校结算后豁免新增旷课，保留实际出勤消除旧记录的收益。 */
   public attendance(settle: () => void): void {
-    if (!this.state.attendanceExempt) {
+    if (!this.state.attendance_exempt) {
       settle();
       return;
     }

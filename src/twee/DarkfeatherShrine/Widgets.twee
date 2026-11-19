@@ -21,19 +21,19 @@
 
 <!-- 神社属于更多转化。原版地点只插入入口，自己的剧情、条件与结算留在 Twee。 -->
 <<widget 'deadwood-raven-shrine-context'>>
-  <<set _shrineModule to maplebirch.get('MoreTransformations')>>
-  <<set _shrine to _shrineModule ? $MoreTransformations?.shrine : null>>
-  <<set _shrineTravel to !!_shrine and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
-  <<set _shrineSafe to _shrineTravel and !$possessed and $stress lt $stressmax and $foresthunt lt 1>>
-  <<set _shrineTsukihanLocation to maplebirch.npc.Schedule.location.Tsukihan>>
-  <<set _shrinePresent to !!_shrine and Time.hour gte 9 and Time.hour lt 18 and !Weather.bloodMoon
-    and _shrineTsukihanLocation is 'forest_raven_shrine'
+  <<set _shrine_module to maplebirch.get('MoreTransformations')>>
+  <<set _shrine to _shrine_module ? $MoreTransformations?.shrine : null>>
+  <<set _shrine_travel to !!_shrine and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+  <<set _shrine_safe to _shrine_travel and !$possessed and $stress lt $stressmax and $foresthunt lt 1>>
+  <<set _shrine_tsukihan_location to maplebirch.npc.Schedule.location.Tsukihan>>
+  <<set _shrine_present to !!_shrine and Time.hour gte 9 and Time.hour lt 18 and !Weather.bloodMoon
+    and _shrine_tsukihan_location is 'forest_raven_shrine'
     and $location is 'forest_raven_shrine' and (C.npc.Tsukihan?.init is 0 or C.npc.Tsukihan?.state is 'active')>>
-  <<set _shrinePerson to _shrineSafe and _shrinePresent>>
-  <<set _shrineMinutes to (Time.hour lt 12 ? (Time.weekDay is 3 and Time.hour lt 10 ? 10 : 12) : Time.hour lt 16 ? 16 : 18) * 60 - Time.hour * 60 - Time.minute>>
-  <<set _shrineConfessionReady to _shrinePerson and !_shrine.confessed and C.npc.Tsukihan?.love gte 100 and _shrine.feelings isnot Math.floor(Time.days)
-    and _shrineMinutes gt 10 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
-  <<set _shrineGwylan to _shrineSafe and $location is 'forest_shop' and $forest_shop_intro is 1
+  <<set _shrine_person to _shrine_safe and _shrine_present>>
+  <<set _shrine_minutes to (Time.hour lt 12 ? (Time.weekDay is 3 and Time.hour lt 10 ? 10 : 12) : Time.hour lt 16 ? 16 : 18) * 60 - Time.hour * 60 - Time.minute>>
+  <<set _shrine_confession_ready to _shrine_person and !_shrine.confessed and C.npc.Tsukihan?.love gte 100 and _shrine.feelings isnot Math.floor(Time.days)
+    and _shrine_minutes gt 10 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+  <<set _shrine_gwylan to _shrine_safe and $location is 'forest_shop' and $forest_shop_intro is 1
     and C.npc.Gwylan.init is 1 and $npc?.includes('Gwylan')
     and ['Gwylan Talk Shop', 'Deadwood Raven Gwylan'].includes($passage) and C.npc.Gwylan.state is 'active' and gwylanSchedule() is 'shop' and !isGwylanAbsent()
     and !$daily.gwylan.noTalk and !$robin_in_forest_shop and !$gwylan.punishment and !$gwylan.taken and !$gwylan.timer.wrap and !$gwylan.timer.eventShopEnd>>
@@ -42,61 +42,61 @@
 <<widget 'deadwood-raven-shrine-presence'>>
   <<deadwood-raven-shrine-context>>
   <!-- 休息跨过接待时间后，只结束月羽的在场状态，保留强制场景中的演员。 -->
-  <<if !_shrinePresent and !$combat and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and $npc?.includes('Tsukihan')>>
+  <<if !_shrine_present and !$combat and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and $npc?.includes('Tsukihan')>>
     <<endnpc 'Tsukihan'>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-raven-shrine-action-check'>>
-  <<set _shrineCanAct to true>>
-  <<if ['walk', 'kiss', 'sex'].includes(_shrineChoice) and pcAreArmsBound('any')>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if ['talk', 'tea', 'kiss', 'sex', 'feelings', 'close'].includes(_shrineChoice) and ($daily.no_sing or $worn.face.type.includes('gag'))>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'tea' and (C.npc.Tsukihan.love lt 10 or pcAreArmsBound('both'))>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'walk' and (C.npc.Tsukihan.love lt 20 or $leftleg is 'bound' or $rightleg is 'bound')>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'kiss' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20)>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'sex' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 30)>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'feelings' and (_shrine.confessed or C.npc.Tsukihan.love lt 100)>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'close' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 50 or pcAreArmsBound('both') or _shrine.scene isnot 'close' or _shrine.step isnot '')>><<set _shrineCanAct to false>><<exit>><</if>>
-  <<if _shrineChoice is 'donate' and ($money lt 500 or pcAreArmsBound('both'))>><<set _shrineCanAct to false>><<exit>><</if>>
+  <<set _shrine_can_act to true>>
+  <<if ['walk', 'kiss', 'sex'].includes(_shrine_choice) and pcAreArmsBound('any')>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if ['talk', 'tea', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice) and ($daily.no_sing or $worn.face.type.includes('gag'))>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'tea' and (C.npc.Tsukihan.love lt 10 or pcAreArmsBound('both'))>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'walk' and (C.npc.Tsukihan.love lt 20 or $leftleg is 'bound' or $rightleg is 'bound')>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'kiss' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20)>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'sex' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 30)>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'feelings' and (_shrine.confessed or C.npc.Tsukihan.love lt 100)>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'close' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 50 or pcAreArmsBound('both') or _shrine.scene isnot 'close' or _shrine.step isnot '')>><<set _shrine_can_act to false>><<exit>><</if>>
+  <<if _shrine_choice is 'donate' and ($money lt 500 or pcAreArmsBound('both'))>><<set _shrine_can_act to false>><<exit>><</if>>
 <</widget>>
 
 <<widget 'deadwood-raven-shrine-act'>>
-  <<set _shrineDone to false, _shrineChoice to _args[0]>>
+  <<set _shrine_done to false, _shrine_choice to _args[0]>>
   <<deadwood-raven-shrine-context>>
-  <<if !_shrineSafe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
-  <<set $_shrineKey to ['work', 'prayer', 'rest', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrineChoice) ? _shrineChoice : _shrineChoice is 'donate' ? 'prayer' : ''>>
-  <<if !$_shrineKey or _shrine[$_shrineKey] is Math.floor(Time.days)>><<exit>><</if>>
-  <<set $_shrineCompany to ['work', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrineChoice)>>
-  <<if $_shrineCompany and !_shrinePerson>><<exit>><</if>>
-  <<if $_shrineCompany and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
+  <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
+  <<set $_shrine_key to ['work', 'prayer', 'rest', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice) ? _shrine_choice : _shrine_choice is 'donate' ? 'prayer' : ''>>
+  <<if !$_shrine_key or _shrine[$_shrine_key] is Math.floor(Time.days)>><<exit>><</if>>
+  <<set $_shrine_company to ['work', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice)>>
+  <<if $_shrine_company and !_shrine_person>><<exit>><</if>>
+  <<if $_shrine_company and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
   <<deadwood-raven-shrine-action-check>>
-  <<if !_shrineCanAct or (_shrineChoice is 'close' and $passage isnot 'Deadwood Raven Shrine Close')>><<exit>><</if>>
-  <<set $_shrineDuration to _shrineChoice is 'sex' ? 30 : _shrineChoice is 'kiss' ? 5 : _shrineChoice is 'walk' ? 20 : ['talk', 'rest', 'feelings', 'close'].includes(_shrineChoice) ? 10 : 15>>
-  <<if $_shrineCompany and _shrineMinutes lte $_shrineDuration>><<exit>><</if>>
-  <<set $_shrineTopic to _args[1]>>
-  <<if _shrineChoice is 'talk'>>
-    <<if $_shrineTopic is undefined>>
-      <<set $_shrineTopics to C.npc.Tsukihan.love gte 10 ? ['shrine', 'birds', 'town', 'personal'] : ['shrine', 'birds', 'town']>>
-      <<set $_shrineTopic to $_shrineTopics[(Math.floor(Time.days) + _shrine.helped + _shrine.walks) % $_shrineTopics.length]>>
-    <<elseif !['shrine', 'birds', 'town', 'personal'].includes($_shrineTopic)>><<exit>><</if>>
+  <<if !_shrine_can_act or (_shrine_choice is 'close' and $passage isnot 'Deadwood Raven Shrine Close')>><<exit>><</if>>
+  <<set $_shrine_duration to _shrine_choice is 'sex' ? 30 : _shrine_choice is 'kiss' ? 5 : _shrine_choice is 'walk' ? 20 : ['talk', 'rest', 'feelings', 'close'].includes(_shrine_choice) ? 10 : 15>>
+  <<if $_shrine_company and _shrine_minutes lte $_shrine_duration>><<exit>><</if>>
+  <<set $_shrine_topic to _args[1]>>
+  <<if _shrine_choice is 'talk'>>
+    <<if $_shrine_topic is undefined>>
+      <<set $_shrine_topics to C.npc.Tsukihan.love gte 10 ? ['shrine', 'birds', 'town', 'personal'] : ['shrine', 'birds', 'town']>>
+      <<set $_shrine_topic to $_shrine_topics[(Math.floor(Time.days) + _shrine.helped + _shrine.walks) % $_shrine_topics.length]>>
+    <<elseif !['shrine', 'birds', 'town', 'personal'].includes($_shrine_topic)>><<exit>><</if>>
   <</if>>
-  <<set _shrineSource to $passage>>
-  <<pass $_shrineDuration>>
+  <<set _shrine_source to $passage>>
+  <<pass $_shrine_duration>>
   <!-- 耗时后重查地点、营业时间和强制场景，再扣款、记次数并发放收益。 -->
   <<deadwood-raven-shrine-context>>
-  <<if !_shrineSafe or _shrine.stage isnot 3 or $passage isnot _shrineSource or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
-  <<if $_shrineCompany and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
-  <<if $_shrineCompany and !_shrinePerson>>
+  <<if !_shrine_safe or _shrine.stage isnot 3 or $passage isnot _shrine_source or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
+  <<if $_shrine_company and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
+  <<if $_shrine_company and !_shrine_person>>
     <<set $nextPassage to 'Deadwood Raven Shrine'>><<exit>>
   <</if>>
   <<deadwood-raven-shrine-action-check>>
-  <<if !_shrineCanAct>><<set $nextPassage to 'Deadwood Raven Shrine'>><<exit>><</if>>
-  <<set _shrine[$_shrineKey] to Math.floor(Time.days), _shrine.action to _shrineChoice, _shrineDone to true>>
-  <<set _shrine.scene to _shrineChoice, _shrine.step to ''>>
-  <<switch _shrineChoice>>
+  <<if !_shrine_can_act>><<set $nextPassage to 'Deadwood Raven Shrine'>><<exit>><</if>>
+  <<set _shrine[$_shrine_key] to Math.floor(Time.days), _shrine.action to _shrine_choice, _shrine_done to true>>
+  <<set _shrine.scene to _shrine_choice, _shrine.step to ''>>
+  <<switch _shrine_choice>>
     <<case 'prayer' 'donate'>>
       <<stress -6>><<trauma -1>><<psyche-rest 5 100>>
-      <<if _shrineChoice is 'donate'>><<money -500>><<set _shrine.donations += 500>><</if>>
+      <<if _shrine_choice is 'donate'>><<money -500>><<set _shrine.donations += 500>><</if>>
       <<if _shrine.donations gte 2500>><<stress -3>><</if>>
       <<if _shrine.wish.count gte 7>><<trauma -1>><</if>>
       <<if _shrine.donations gte 10000>><<tiredness -3>><</if>>
@@ -104,7 +104,7 @@
       <<stress -3>><<tiredness -6>><<psyche-rest 0 100>>
       <<if _shrine.donations gte 5000>><<tiredness -3>><</if>>
     <<case 'talk'>>
-      <<set _shrine.topic to $_shrineTopic>><<stress -2>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+      <<set _shrine.topic to $_shrine_topic>><<stress -2>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
     <<case 'tea'>>
       <<stress -2>><<deadwood-taste>><<stress -3>><</deadwood-taste>><<tiredness -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>>
     <<case 'walk'>>
@@ -117,7 +117,7 @@
     <<case 'close'>>
       <<stress -4>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>>
   <</switch>>
-  <<if ['talk', 'tea', 'walk', 'close'].includes(_shrineChoice) and C.npc.Tsukihan.love gte 20>><<psyche-rest 5 100>><</if>>
+  <<if ['talk', 'tea', 'walk', 'close'].includes(_shrine_choice) and C.npc.Tsukihan.love gte 20>><<psyche-rest 5 100>><</if>>
 <</widget>>
 
 <<widget 'deadwood-raven-shrine-wish-progress'>>
@@ -125,10 +125,10 @@
   <<if _args[0] is 'harvest'>>
     <<set $MoreTransformations.shrine.harvests += 1>>
   <</if>>
-  <<set $_wishProgress to $MoreTransformations?.shrine?.wish>>
-  <<if $_wishProgress and !$_wishProgress.returned and $_wishProgress.kind is _args[0]
-    and (_args[0] isnot 'peace' or Math.floor(Time.days) gt $_wishProgress.day)>>
-    <<set $_wishProgress.ready to true>>
+  <<set $_wish_progress to $MoreTransformations?.shrine?.wish>>
+  <<if $_wish_progress and !$_wish_progress.returned and $_wish_progress.kind is _args[0]
+    and (_args[0] isnot 'peace' or Math.floor(Time.days) gt $_wish_progress.day)>>
+    <<set $_wish_progress.ready to true>>
   <</if>>
 <</widget>>
 
@@ -140,92 +140,92 @@
 <</widget>>
 
 <<widget 'deadwood-raven-shrine-step'>>
-  <<set $_shrineReply to _args[0], _shrineScene to _args[1], _shrineMemory to _args[2], _shrinePrevious to _args[3] ?? ''>>
+  <<set $_shrine_reply to _args[0], _shrine_scene to _args[1], _shrine_memory to _args[2], _shrine_previous to _args[3] ?? ''>>
   <<deadwood-raven-shrine-context>>
-  <<if !_shrinePerson or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or _shrine.scene isnot _shrineScene or _shrine.step isnot _shrinePrevious>><<exit>><</if>>
-  <<set $_shrinePages to { intro: 'Deadwood Raven Shrine Intro', work: 'Deadwood Raven Shrine Work', tea: 'Deadwood Raven Shrine Tea', walk: 'Deadwood Raven Shrine Walk', talk: 'Deadwood Raven Shrine Talk', kiss: 'Deadwood Raven Shrine Together', feelings: 'Deadwood Raven Shrine Feelings' }>>
-  <<if $passage isnot $_shrinePages[_shrineScene] and !(_shrineScene is 'intro' and $passage is 'Deadwood Raven Shrine')>><<exit>><</if>>
-  <<set $_shrineReplies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'formal'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
-  <<if _shrineScene is 'tea' and ['learn', 'joke', 'watch'].includes(_shrinePrevious)>>
-    <<if !['keep', 'return_paper'].includes($_shrineReply)>><<exit>><</if>>
-  <<elseif _shrinePrevious isnot '' or !$_shrineReplies[_shrineScene]?.includes($_shrineReply)>><<exit>>
+  <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or _shrine.scene isnot _shrine_scene or _shrine.step isnot _shrine_previous>><<exit>><</if>>
+  <<set $_shrine_pages to { intro: 'Deadwood Raven Shrine Intro', work: 'Deadwood Raven Shrine Work', tea: 'Deadwood Raven Shrine Tea', walk: 'Deadwood Raven Shrine Walk', talk: 'Deadwood Raven Shrine Talk', kiss: 'Deadwood Raven Shrine Together', feelings: 'Deadwood Raven Shrine Feelings' }>>
+  <<if $passage isnot $_shrine_pages[_shrine_scene] and !(_shrine_scene is 'intro' and $passage is 'Deadwood Raven Shrine')>><<exit>><</if>>
+  <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'formal'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
+  <<if _shrine_scene is 'tea' and ['learn', 'joke', 'watch'].includes(_shrine_previous)>>
+    <<if !['keep', 'return_paper'].includes($_shrine_reply)>><<exit>><</if>>
+  <<elseif _shrine_previous isnot '' or !$_shrine_replies[_shrine_scene]?.includes($_shrine_reply)>><<exit>>
   <</if>>
-  <<if _shrineScene is 'work' and $_shrineReply isnot 'company' and pcAreArmsBound('any')>><<exit>><</if>>
-  <<if _shrineScene is 'intro' and $_shrineReply isnot 'quiet' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
-  <<if $_shrineReply is 'hand' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
-  <<if _shrineScene is 'kiss' and ['kiss', 'hug'].includes($_shrineReply) and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
-  <<if _shrineScene is 'kiss' and $_shrineReply is 'kiss' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
-  <<if _shrineScene is 'feelings' and (C.npc.Tsukihan.love lt 100 or $daily.no_sing or $worn.face.type.includes('gag') or $_shrineReply is 'friend' and isLoveInterest('Tsukihan'))>><<exit>><</if>>
-  <<set _shrine.step to $_shrineReply>>
+  <<if _shrine_scene is 'work' and $_shrine_reply isnot 'company' and pcAreArmsBound('any')>><<exit>><</if>>
+  <<if _shrine_scene is 'intro' and $_shrine_reply isnot 'quiet' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
+  <<if $_shrine_reply is 'hand' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
+  <<if _shrine_scene is 'kiss' and ['kiss', 'hug'].includes($_shrine_reply) and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
+  <<if _shrine_scene is 'kiss' and $_shrine_reply is 'kiss' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
+  <<if _shrine_scene is 'feelings' and (C.npc.Tsukihan.love lt 100 or $daily.no_sing or $worn.face.type.includes('gag') or $_shrine_reply is 'friend' and isLoveInterest('Tsukihan'))>><<exit>><</if>>
+  <<set _shrine.step to $_shrine_reply>>
   <!-- 任性衡量是否惯着小脾气。亲密互动的好感与欲望单独结算。 -->
-  <<if _shrineScene is 'talk' and $_shrineReply is 'formal'>>
+  <<if _shrine_scene is 'talk' and $_shrine_reply is 'formal'>>
     <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom - 2, 0, 100)>>
-  <<elseif _shrineScene is 'tea' and $_shrineReply is 'joke'>>
+  <<elseif _shrine_scene is 'tea' and $_shrine_reply is 'joke'>>
     <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 1, 0, 100)>>
   <</if>>
-  <<if ['bell', 'paper_raven'].includes(_shrineMemory)>><<set _shrine.memory to _shrineMemory>><</if>>
-  <<if _shrineScene is 'intro' and $_shrineReply is 'polite'>>
+  <<if ['bell', 'paper_raven'].includes(_shrine_memory)>><<set _shrine.memory to _shrine_memory>><</if>>
+  <<if _shrine_scene is 'intro' and $_shrine_reply is 'polite'>>
     <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
-  <<elseif _shrineScene is 'work'>>
+  <<elseif _shrine_scene is 'work'>>
     <<stress -2>>
     <<if C.npc.Tsukihan.love gte 20>><<psyche-rest 5 100>><</if>>
-    <<if $_shrineReply is 'company'>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+    <<if $_shrine_reply is 'company'>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
     <<else>><<set _shrine.helped += 1>><<housekeeping 2>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>><</if>>
-  <<elseif $_shrineReply is 'hand'>>
+  <<elseif $_shrine_reply is 'hand'>>
     <<set C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) + 2, 0, 100)>>
     <<takeHandholdingVirginity 'Tsukihan' 'romantic'>>
-  <<elseif _shrineScene is 'kiss' and $_shrineReply is 'kiss'>>
+  <<elseif _shrine_scene is 'kiss' and $_shrine_reply is 'kiss'>>
     <<stress -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100), C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) + 5, 0, 100)>><<takeKissVirginity 'Tsukihan' 'loveInterest'>>
-  <<elseif _shrineScene is 'kiss' and $_shrineReply is 'hug'>>
+  <<elseif _shrine_scene is 'kiss' and $_shrine_reply is 'hug'>>
     <<stress -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
-  <<elseif _shrineScene is 'feelings' and $_shrineReply is 'accept'>>
+  <<elseif _shrine_scene is 'feelings' and $_shrine_reply is 'accept'>>
     <<set _shrine.confessed to true>>
     <<if !isLoveInterest('Tsukihan')>><<silently>><<loveInterestAdd 'Tsukihan'>><</silently>><</if>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-raven-shrine-favour'>>
-  <<set $_shrineFavour to _args[0]>>
+  <<set $_shrine_favour to _args[0]>>
   <<deadwood-raven-shrine-context>>
-  <<if !_shrinePerson or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour'>><<exit>><</if>>
-  <<set $_shrineFavourDay to Math.floor(Time.days), _shrinePromise to _shrine.promise>>
-  <<if _shrinePromise gte 0>>
-    <<if !['deliver', 'apology'].includes($_shrineFavour)>><<exit>><</if>>
+  <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour'>><<exit>><</if>>
+  <<set $_shrine_favour_day to Math.floor(Time.days), _shrine_promise to _shrine.promise>>
+  <<if _shrine_promise gte 0>>
+    <<if !['deliver', 'apology'].includes($_shrine_favour)>><<exit>><</if>>
   <<else>>
-    <<if C.npc.Tsukihan.love lt 10 or _shrine.favour is $_shrineFavourDay>><<exit>><</if>>
-    <<if !['stay', 'gift', 'promise', 'decline'].includes($_shrineFavour)>><<exit>><</if>>
-    <<if $_shrineFavour is 'stay' and $_shrineFavourDay % 2 isnot 0>><<exit>><</if>>
-    <<if ['gift', 'promise'].includes($_shrineFavour) and $_shrineFavourDay % 2 isnot 1>><<exit>><</if>>
+    <<if C.npc.Tsukihan.love lt 10 or _shrine.favour is $_shrine_favour_day>><<exit>><</if>>
+    <<if !['stay', 'gift', 'promise', 'decline'].includes($_shrine_favour)>><<exit>><</if>>
+    <<if $_shrine_favour is 'stay' and $_shrine_favour_day % 2 isnot 0>><<exit>><</if>>
+    <<if ['gift', 'promise'].includes($_shrine_favour) and $_shrine_favour_day % 2 isnot 1>><<exit>><</if>>
   <</if>>
-  <<set $_shrineFavourFruit to ['gift', 'deliver'].includes($_shrineFavour), _shrineFavourTimed to $_shrineFavour is 'stay' or $_shrineFavourFruit>>
-  <<if $_shrineFavourFruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
-  <<if _shrineFavourTimed>>
-    <<if _shrineMinutes lte 5>><<exit>><</if>>
+  <<set $_shrine_favour_fruit to ['gift', 'deliver'].includes($_shrine_favour), _shrine_favour_timed to $_shrine_favour is 'stay' or $_shrine_favour_fruit>>
+  <<if $_shrine_favour_fruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
+  <<if _shrine_favour_timed>>
+    <<if _shrine_minutes lte 5>><<exit>><</if>>
     <<pass 5>><<deadwood-raven-shrine-context>>
-    <<if !_shrinePerson or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour' or _shrine.promise isnot _shrinePromise>><<exit>><</if>>
-    <<if _shrinePromise lt 0 and C.npc.Tsukihan.love lt 10>><<exit>><</if>>
-    <<if _shrinePromise lt 0 and _shrine.favour is Math.floor(Time.days)>><<exit>><</if>>
-    <<if $_shrineFavourFruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
+    <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour' or _shrine.promise isnot _shrine_promise>><<exit>><</if>>
+    <<if _shrine_promise lt 0 and C.npc.Tsukihan.love lt 10>><<exit>><</if>>
+    <<if _shrine_promise lt 0 and _shrine.favour is Math.floor(Time.days)>><<exit>><</if>>
+    <<if $_shrine_favour_fruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
   <</if>>
-  <<set _shrine.favour to Math.floor(Time.days), _shrine.favour_result to $_shrineFavour, _shrine.favour_late to _shrinePromise gte 0 and Math.floor(Time.days) gt _shrinePromise>>
-  <<set $_shrineFavourLove to 0, $_shrineFavourWill to 0>>
-  <<switch $_shrineFavour>>
+  <<set _shrine.favour to Math.floor(Time.days), _shrine.favour_result to $_shrine_favour, _shrine.favour_late to _shrine_promise gte 0 and Math.floor(Time.days) gt _shrine_promise>>
+  <<set $_shrine_favour_love to 0, $_shrine_favour_will to 0>>
+  <<switch $_shrine_favour>>
     <<case 'stay'>>
-      <<set $_shrineFavourLove to 2, $_shrineFavourWill to 2>><<stress -2>>
+      <<set $_shrine_favour_love to 2, $_shrine_favour_will to 2>><<stress -2>>
     <<case 'gift'>>
-      <<set $foodstuff.strawberry.amount -= 1, $_shrineFavourLove to 2, $_shrineFavourWill to 2>>
+      <<set $foodstuff.strawberry.amount -= 1, $_shrine_favour_love to 2, $_shrine_favour_will to 2>>
     <<case 'promise'>>
-      <<set _shrine.promise to Math.floor(Time.days) + 1, $_shrineFavourWill to 1>>
+      <<set _shrine.promise to Math.floor(Time.days) + 1, $_shrine_favour_will to 1>>
     <<case 'decline'>>
-      <<set $_shrineFavourWill to -2>>
+      <<set $_shrine_favour_will to -2>>
     <<case 'deliver'>>
-      <<set $foodstuff.strawberry.amount -= 1, $_shrineFavourLove to _shrine.favour_late ? 1 : 2, $_shrineFavourWill to -1, _shrine.promise to -1>>
+      <<set $foodstuff.strawberry.amount -= 1, $_shrine_favour_love to _shrine.favour_late ? 1 : 2, $_shrine_favour_will to -1, _shrine.promise to -1>>
       <<if _shrine.favour_late>><<set _shrine.favour_result to 'late'>><</if>>
     <<case 'apology'>>
-      <<set $_shrineFavourLove to _shrine.favour_late ? -1 : 0, $_shrineFavourWill to -2, _shrine.promise to -1>>
+      <<set $_shrine_favour_love to _shrine.favour_late ? -1 : 0, $_shrine_favour_will to -2, _shrine.promise to -1>>
   <</switch>>
-  <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + $_shrineFavourLove, 0, 100)>>
-  <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + $_shrineFavourWill, 0, 100)>>
+  <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + $_shrine_favour_love, 0, 100)>>
+  <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + $_shrine_favour_will, 0, 100)>>
 <</widget>>
 
 <<widget 'deadwood-tsukihan-wilfulness-hint'>>
@@ -235,11 +235,11 @@
 <<widget 'deadwood-raven-shrine-return'>>
   <<deadwood-raven-shrine-context>>
   <<if _shrine?.stage is 3 and $location is 'forest_raven_shrine'>>
-    <<set _shrineReturn to ['veranda', 'pond'].includes(_args[0]) ? _args[0] : 'courtyard'>>
-    <<capture _shrineReturn>>
-      <<getouticon>><<lanLink [_shrineReturn is 'veranda' ? 'Return to the veranda' : _shrineReturn is 'pond' ? 'Return to the pond' : 'Return to the courtyard', _shrineReturn is 'veranda' ? '回到廊下' : _shrineReturn is 'pond' ? '回到池边' : '返回神社庭院'] `_shrineReturn is 'veranda' ? 'Deadwood Raven Shrine Veranda' : _shrineReturn is 'pond' ? 'Deadwood Raven Shrine Pond' : 'Deadwood Raven Shrine'`>>
+    <<set _shrine_return to ['veranda', 'pond'].includes(_args[0]) ? _args[0] : 'courtyard'>>
+    <<capture _shrine_return>>
+      <<getouticon>><<lanLink [_shrine_return is 'veranda' ? 'Return to the veranda' : _shrine_return is 'pond' ? 'Return to the pond' : 'Return to the courtyard', _shrine_return is 'veranda' ? '回到廊下' : _shrine_return is 'pond' ? '回到池边' : '返回神社庭院'] `_shrine_return is 'veranda' ? 'Deadwood Raven Shrine Veranda' : _shrine_return is 'pond' ? 'Deadwood Raven Shrine Pond' : 'Deadwood Raven Shrine'`>>
         <<deadwood-raven-shrine-context>>
-        <<if _shrineTravel and _shrine.stage is 3 and $location is 'forest_raven_shrine'>>
+        <<if _shrine_travel and _shrine.stage is 3 and $location is 'forest_raven_shrine'>>
           <<set _shrine.scene to '', _shrine.step to '', _shrine.favour_result to ''>><<endevent>>
         <</if>>
       <</lanLink>><br>
@@ -282,37 +282,37 @@
 
 <<widget 'deadwood-raven-shrine-journal'>>
   <<if maplebirch.get('MoreTransformations') and $MoreTransformations?.shrine>>
-    <<set $_shrineNote to $MoreTransformations.shrine>>
-    <<if $_shrineNote.stage lt 3 and ($_shrineNote.stage gt 0 or $_shrineNote.feeds gt 0) or $_shrineNote.promise gte 0 or ($_shrineNote.wish.ready and !$_shrineNote.wish.returned)>>
-      <div class='bold'><<lanSwitch `$_shrineNote.stage < 3 ? 'The ravens\' letter' : 'Darkfeather Shrine'` `$_shrineNote.stage < 3 ? '渡鸦的来信' : '黯羽神社'`>></div>
+    <<set $_shrine_note to $MoreTransformations.shrine>>
+    <<if $_shrine_note.stage lt 3 and ($_shrine_note.stage gt 0 or $_shrine_note.feeds gt 0) or $_shrine_note.promise gte 0 or ($_shrine_note.wish.ready and !$_shrine_note.wish.returned)>>
+      <div class='bold'><<lanSwitch `$_shrine_note.stage < 3 ? 'The ravens\' letter' : 'Darkfeather Shrine'` `$_shrine_note.stage < 3 ? '渡鸦的来信' : '黯羽神社'`>></div>
       <ul class='journal'><li>
-        <<switch $_shrineNote.stage>>
+        <<switch $_shrine_note.stage>>
           <<case 0>>
-            <<if $_shrineNote.feeds gte 3>>
+            <<if $_shrine_note.feeds gte 3>>
               <<lanSwitch 'A familiar raven is carrying a letter. Look for it in the forest or old churchyard, or by the park bench in the morning or evening before dark.' '一只熟悉的渡鸦衔着信。去森林、老教堂墓地，或早晚天未黑时的公园长椅旁找找它。'>>
             <<else>>
               <<lanSwitch 'The birds are becoming used to you. Bring blackberries, strawberries or an apple on three separate days.' '鸟群渐渐熟悉了你。带上黑莓、草莓或苹果，分三天去喂喂它们吧。'>>
-              <span class='teal'><<= $_shrineNote.feeds>> / 3</span>
+              <span class='teal'><<= $_shrine_note.feeds>> / 3</span>
             <</if>>
           <<case 1>>
             <<lanSwitch 'The letter is addressed to Gwylan at the forest shop.' '信是给森林商店的格威岚的。'>>
           <<case 2>>
             <<lanSwitch 'Gwylan marked a side path in the woods a little beyond the outskirts (forest depth 20–40). Follow it to Darkfeather Shrine.' '格威岚标出了外缘稍深处的岔路（森林深度20～40）。沿参道可到黯羽神社。'>>
           <<case 3>>
-            <<if $_shrineNote.promise gte 0>>
-              <<if Math.floor(Time.days) gt $_shrineNote.promise>>
+            <<if $_shrine_note.promise gte 0>>
+              <<if Math.floor(Time.days) gt $_shrine_note.promise>>
                 <span class='red'><<lanSwitch 'The day you promised to bring strawberries has passed. Speak with Tsukihan at the shrine.' '约好送草莓的日子已经过了。去神社和月羽说说吧。'>></span>
               <<else>>
-                <<capture $_shrineNote>><<language>>
+                <<capture $_shrine_note>><<language>>
                   <<option 'EN'>>
-                    You promised to bring Tsukihan a portion of strawberries by 18:00 on <span @class='$_shrineNote.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrineNote.promise>></span>.
+                    You promised to bring Tsukihan a portion of strawberries by 18:00 on <span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrine_note.promise>></span>.
                   <<option 'CN'>>
-                    你答应在<span @class='$_shrineNote.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrineNote.promise>></span>18:00前给月羽带一份草莓。
+                    你答应在<span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrine_note.promise>></span>18:00前给月羽带一份草莓。
                 <</language>><</capture>>
               <</if>>
             <</if>>
-            <<if $_shrineNote.wish.ready and !$_shrineNote.wish.returned>>
-              <<if $_shrineNote.promise gte 0>><br><</if>><<lanSwitch 'Your wish has come true. You can return to the shrine to give thanks.' '绘马上的心愿已实现，可以回神社还愿。'>>
+            <<if $_shrine_note.wish.ready and !$_shrine_note.wish.returned>>
+              <<if $_shrine_note.promise gte 0>><br><</if>><<lanSwitch 'Your wish has come true. You can return to the shrine to give thanks.' '绘马上的心愿已实现，可以回神社还愿。'>>
             <</if>>
         <</switch>>
       </li></ul><hr>

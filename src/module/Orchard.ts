@@ -110,7 +110,7 @@ interface OrchardState {
   sales_income: number;
   worker_expenses: number;
   seed_expenses: number;
-  haul_expenses?: number;
+  haul_expenses: number;
   seed: OrchardSpecies;
   known: OrchardSpecies[];
   soil: Record<OrchardSite, OrchardSoil[]>;
@@ -167,6 +167,7 @@ const defaults: OrchardState = {
   sales_income: 0,
   worker_expenses: 0,
   seed_expenses: 0,
+  haul_expenses: 0,
   seed: 'apple',
   known: [],
   soil: { temple: [], farm: [], shrine: [] },

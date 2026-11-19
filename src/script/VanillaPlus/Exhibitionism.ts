@@ -70,8 +70,8 @@ export default function (maplebirch: typeof window.maplebirch) {
       ],
       'Widgets Home': [
         {
-          src: '<<if $exposed gte 1>>',
-          to: '<<if maplebirch.get("VanillaPlus").exhibitionism.canRoamTown>>\n\t\t<<deadwood-reblooms-public-home-exit>>\n\t<<elseif $exposed gte 1>>',
+          src: '<<if $exposedRaw gte 1>>',
+          to: '<<if maplebirch.get("VanillaPlus").exhibitionism.canRoamTown>>\n\t\t<<deadwood-reblooms-public-home-exit>>\n\t<<elseif $exposedRaw gte 1>>',
           expected: 1
         }
       ],
@@ -86,7 +86,7 @@ export default function (maplebirch: typeof window.maplebirch) {
         {
           src: '<<set $exhibitionism to Math.clamp($exhibitionism, 0, 100)>>',
           applybefore:
-            '<<if $_n is 5 and $VanillaPlus.lock.exhibitionism and $exhibitionism gte maplebirch.get("VanillaPlus").normalCeiling("exhibitionism") and $exhibitionism lt maplebirch.get("VanillaPlus").ceiling("exhibitionism") and $desperateaction isnot 1 and $desperateaction isnot 2 and typeof $desperateaction isnot "string">>\n\t<<set $VanillaPlus.exhibitionism.levelFive to ($VanillaPlus.exhibitionism.levelFive || 0) + 1>>\n\t<<if $VanillaPlus.exhibitionism.levelFive gte 4>>\n\t\t<<set $VanillaPlus.exhibitionism.levelFive -= 4>>\n\t\t<<set $exhibitionism to Math.clamp($exhibitionism + 1, maplebirch.get("VanillaPlus").normalCeiling("exhibitionism"), maplebirch.get("VanillaPlus").ceiling("exhibitionism"))>>\n\t<</if>>\n<</if>>\n',
+            '<<if $_n is 5 and $VanillaPlus.lock.exhibitionism and $exhibitionism gte maplebirch.get("VanillaPlus").normalCeiling("exhibitionism") and $exhibitionism lt maplebirch.get("VanillaPlus").ceiling("exhibitionism") and $desperateaction isnot 1 and $desperateaction isnot 2 and typeof $desperateaction isnot "string">>\n\t<<set $VanillaPlus.exhibitionism.level_five to ($VanillaPlus.exhibitionism.level_five || 0) + 1>>\n\t<<if $VanillaPlus.exhibitionism.level_five gte 4>>\n\t\t<<set $VanillaPlus.exhibitionism.level_five -= 4>>\n\t\t<<set $exhibitionism to Math.clamp($exhibitionism + 1, maplebirch.get("VanillaPlus").normalCeiling("exhibitionism"), maplebirch.get("VanillaPlus").ceiling("exhibitionism"))>>\n\t<</if>>\n<</if>>\n',
           expected: 1
         },
         // 只替换钳制表达式，使原版结算遵守突破后的上下限。

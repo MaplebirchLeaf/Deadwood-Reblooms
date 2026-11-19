@@ -2,23 +2,23 @@
 
 <<widget 'deadwood-adrian-boundary'>>
   <<deadwood-reblooms-adrian-context>>
-  <<set $_adrianReply to _args[0]>>
-  <<if $passage is 'Deadwood Reblooms Adrian Conversation' and _adrianContext.present and _adrianContext.state.last_chat is Time.days and !_adrianConversation.responseUsed and ['pressure', 'insult', 'queue', 'apologise'].includes($_adrianReply)>>
-    <<if $_adrianReply isnot 'apologise' or (C.npc.Adrian.rage gt 0 and _adrianContext.state.last_offence)>>
-      <<set _adrianConversation.responseUsed to true>>
-      <<set _adrianConversation.offence to _adrianContext.state.last_offence>>
-      <<if $_adrianReply is 'apologise'>>
+  <<set $_adrian_reply to _args[0]>>
+  <<if $passage is 'Deadwood Reblooms Adrian Conversation' and _adrian_context.present and _adrian_context.state.last_chat is Time.days and !_adrian_conversation.responseUsed and ['pressure', 'insult', 'queue', 'apologise'].includes($_adrian_reply)>>
+    <<if $_adrian_reply isnot 'apologise' or (C.npc.Adrian.rage gt 0 and _adrian_context.state.last_offence)>>
+      <<set _adrian_conversation.responseUsed to true>>
+      <<set _adrian_conversation.offence to _adrian_context.state.last_offence>>
+      <<if $_adrian_reply is 'apologise'>>
         <<set C.npc.Adrian.rage to Math.max(0, C.npc.Adrian.rage - 4)>>
         <<if C.npc.Adrian.rage is 0>>
-          <<set _adrianContext.state.last_offence to ''>>
+          <<set _adrian_context.state.last_offence to ''>>
         <</if>>
       <<else>>
-        <<set _adrianContext.state.last_offence to $_adrianReply>>
+        <<set _adrian_context.state.last_offence to $_adrian_reply>>
         <<set C.npc.Adrian.love to Math.max(0, C.npc.Adrian.love - 4)>>
         <<set C.npc.Adrian.rage to Math.min(30, (C.npc.Adrian.rage ?? 0) + 5)>>
       <</if>>
       <<replace '#adrian-response'>>
-        <<switch $_adrianReply>>
+        <<switch $_adrian_reply>>
           <<case 'pressure'>>
             <<language>>
               <<option 'EN'>>
@@ -44,27 +44,27 @@
             <<language>>
               <<option 'EN'>>
                 Adrian listens without interrupting.
-                <<if _adrianConversation.offence is 'insult'>>"Those forms aren't easy the first time. <span class='teal'>I'm glad you understand.</span>"
-                <<elseif _adrianConversation.offence is 'queue'>>"Thank you. When your number comes up, I'll have time to go through it properly."
+                <<if _adrian_conversation.offence is 'insult'>>"Those forms aren't easy the first time. <span class='teal'>I'm glad you understand.</span>"
+                <<elseif _adrian_conversation.offence is 'queue'>>"Thank you. When your number comes up, I'll have time to go through it properly."
                 <<else>>"I can help you understand the terms. I can't change them for you. <span class='teal'>Thank you for understanding.</span>"<</if>>
-                <<if _adrianConversation.topic is "break">>
+                <<if _adrian_conversation.topic is "break">>
                   Adrian takes another sip from the cup.
                 <<else>>
                   Adrian picks up the pen again.
                 <</if>>
               <<option 'CN'>>
                 阿德里安没有打断你，等你把话说完。
-                <<if _adrianConversation.offence is 'insult'>>“头一次填那些表格，是不容易。<span class='teal'>你明白就好。</span>”
-                <<elseif _adrianConversation.offence is 'queue'>>“谢谢。轮到你的号码，我会好好替你核对。”
+                <<if _adrian_conversation.offence is 'insult'>>“头一次填那些表格，是不容易。<span class='teal'>你明白就好。</span>”
+                <<elseif _adrian_conversation.offence is 'queue'>>“谢谢。轮到你的号码，我会好好替你核对。”
                 <<else>>“条款不明白，我可以帮你看。专门替你改，就不行。<span class='teal'>谢谢你能理解。</span>”<</if>>
-                <<if _adrianConversation.topic is "break">>
+                <<if _adrian_conversation.topic is "break">>
                   阿德里安又喝了一口杯里的饮料。
                 <<else>>
                   阿德里安重新拿起笔。
                 <</if>>
             <</language>>
         <</switch>>
-        <<if $_adrianReply isnot 'apologise'>>
+        <<if $_adrian_reply isnot 'apologise'>>
           <<llove 'Adrian'>>
         <</if>>
       <</replace>>

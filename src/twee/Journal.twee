@@ -280,9 +280,9 @@
             <</if>>
           <</if>>
           <<if _factory_state.invoices.length>>
-            <<set $_factoryReceivables to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, invoice.order.total), 0), $_factoryRefunds to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, -invoice.order.total), 0)>>
-            <<if $_factoryReceivables gt 0>><li><<lanSwitch 'Unpaid invoices: ' '待收货款：'>><<deadwood-reblooms-finance-money $_factoryReceivables>></li><</if>>
-            <<if $_factoryRefunds gt 0>><li class='red'><<lanSwitch 'Advances to return: ' '应退预付款：'>><<deadwood-reblooms-finance-money $_factoryRefunds 'red'>></li><</if>>
+            <<set $_factory_receivables to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, invoice.order.total), 0), $_factory_refunds to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, -invoice.order.total), 0)>>
+            <<if $_factory_receivables gt 0>><li><<lanSwitch 'Unpaid invoices: ' '待收货款：'>><<deadwood-reblooms-finance-money $_factory_receivables>></li><</if>>
+            <<if $_factory_refunds gt 0>><li class='red'><<lanSwitch 'Advances to return: ' '应退预付款：'>><<deadwood-reblooms-finance-money $_factory_refunds 'red'>></li><</if>>
           <</if>>
           <<if _factory_state.automatic or _factory_state.laboratory.automatic>>
             <<if !_factory_state.manager>>
@@ -340,10 +340,10 @@
         <</switch>>
         <<if $Finance.adrian.career is 5>>
           <strong class='gold'><<lanSwitch 'Personal-loan weekly rates' '个人贷款周利率'>></strong><br>
-          <<for _adrianLoan range maplebirch.get('Finance').loanProducts>>
-            <<= _adrianLoan.days>> <<lanSwitch 'days' '天'>>：
-            <<= (_adrianLoan.baseWeeklyRate * 100).toFixed(3)>>% →
-            <span class='blue'><<= (_adrianLoan.weeklyRate * 100).toFixed(3)>>%</span><br>
+          <<for _adrian_loan range maplebirch.get('Finance').loanProducts>>
+            <<= _adrian_loan.days>> <<lanSwitch 'days' '天'>>：
+            <<= (_adrian_loan.baseWeeklyRate * 100).toFixed(3)>>% →
+            <span class='blue'><<= (_adrian_loan.weeklyRate * 100).toFixed(3)>>%</span><br>
           <</for>>
           <<if $Finance.bank.credit_missed_payments gt 0 or $Finance.bank.loan_missed_payments gt 0>>
             <<language>>
@@ -525,20 +525,20 @@
   <</if>>
   <<if _finance_statement_bank.loan_debt gt 0>>
     <<deadwood-card 'Personal loan' '个人贷款'>>
-      <<set $_loanRate to _finance_statement_bank.loan_rate * (_finance_statement_bank.loan_next_payment_day gt _finance_statement_bank.loan_due_day ? maplebirch.get('Finance').terms.loanOverdueMultiplier : 1)>>
-      <<set $_loanDue to _finance_statement_bank.loan_debt + Math.ceil(_finance_statement_bank.loan_debt * $_loanRate * Math.max(0, _finance_statement_bank.loan_next_payment_day - _finance_statement_bank.loan_interest_last_day) / 7)>>
-      <<if _finance_statement_bank.loan_next_payment_day lt _finance_statement_bank.loan_due_day>><<set $_loanDue to Math.min($_loanDue, _finance_statement_bank.loan_payment)>><</if>>
+      <<set $_loan_rate to _finance_statement_bank.loan_rate * (_finance_statement_bank.loan_next_payment_day gt _finance_statement_bank.loan_due_day ? maplebirch.get('Finance').terms.loanOverdueMultiplier : 1)>>
+      <<set $_loan_due to _finance_statement_bank.loan_debt + Math.ceil(_finance_statement_bank.loan_debt * $_loan_rate * Math.max(0, _finance_statement_bank.loan_next_payment_day - _finance_statement_bank.loan_interest_last_day) / 7)>>
+      <<if _finance_statement_bank.loan_next_payment_day lt _finance_statement_bank.loan_due_day>><<set $_loan_due to Math.min($_loan_due, _finance_statement_bank.loan_payment)>><</if>>
       <div class='dr-finance-summary'>
         <span><<lanSwitch 'Loan term' '贷款期限'>></span><span><<= _finance_statement_bank.loan_term>> <<lanSwitch 'days' '天'>></span>
         <span><<lanSwitch 'Weekly interest' '周利率'>></span><span class='gold'><<= (_finance_statement_bank.loan_rate * (Time.days gt _finance_statement_bank.loan_due_day ? 200 : 100)).toFixed(2)>>%</span>
         <span><<lanSwitch 'Weekly payment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.loan_payment>></span>
-        <span><<lanSwitch 'Next payment' '下次还款'>></span><span><<deadwood-reblooms-finance-money $_loanDue>> · <<deadwood-reblooms-finance-date _finance_statement_bank.loan_next_payment_day>></span>
+        <span><<lanSwitch 'Next payment' '下次还款'>></span><span><<deadwood-reblooms-finance-money $_loan_due>> · <<deadwood-reblooms-finance-date _finance_statement_bank.loan_next_payment_day>></span>
         <span><<lanSwitch 'Final payment' '贷款到期'>></span><span><<deadwood-reblooms-finance-date _finance_statement_bank.loan_due_day>></span>
         <span><<lanSwitch 'Missed payments' '未足额还款次数'>></span><span @class="_finance_statement_bank.loan_missed_payments > 0 ? 'red' : 'teal'"><<= _finance_statement_bank.loan_missed_payments>></span>
       </div>
       <<if _finance_statement_bank.loan_missed_payments gt 0 or _finance_statement_bank.loan_due_day lt Time.days>>
         <span class='red'><<lanSwitch 'Overdue. Visit the bank counter to repay.' '已逾期，请到银行柜台还款。'>></span>
-      <<elseif _finance_statement_bank.balance lt $_loanDue>>
+      <<elseif _finance_statement_bank.balance lt $_loan_due>>
         <span class='red'><<lanSwitch 'Bank funds are insufficient for the next payment.' '银行余额不足以支付下次还款。'>></span>
       <</if>>
     <</deadwood-card>>
@@ -655,12 +655,12 @@
     <<set _operations_receivables += _operations_company.state.contract.due>>
   <</if>>
   <<deadwood-card 'Business accounts' '经营总账'>>
-    <<set $_operationsRefunds to _operations_factories.reduce((sum, factory) => sum + factory.invoices.reduce((total, invoice) => total + Math.max(0, -invoice.order.total), 0), 0)>>
+    <<set $_operations_refunds to _operations_factories.reduce((sum, factory) => sum + factory.invoices.reduce((total, invoice) => total + Math.max(0, -invoice.order.total), 0), 0)>>
     <div class='dr-finance-summary'>
       <span><<lanSwitch 'Factory working funds' '工厂周转金'>></span><span><<deadwood-reblooms-finance-money `_operations_factories.reduce((sum, factory) => sum + factory.cash, 0)`>></span>
       <span><<lanSwitch 'Outstanding customer payments' '待收客户货款'>></span><span><<deadwood-reblooms-finance-money _operations_receivables>></span>
-      <<if $_operationsRefunds gt 0>>
-        <span><<lanSwitch 'Advances to return' '应退预付款'>></span><span><<deadwood-reblooms-finance-money $_operationsRefunds 'red'>></span>
+      <<if $_operations_refunds gt 0>>
+        <span><<lanSwitch 'Advances to return' '应退预付款'>></span><span><<deadwood-reblooms-finance-money $_operations_refunds 'red'>></span>
       <</if>>
       <span><<lanSwitch 'Unpaid business wages and bills' '经营欠薪与未付费用'>></span><span><<deadwood-reblooms-finance-money _operations_arrears `_operations_arrears > 0 ? 'red' : 'gold'`>></span>
       <<if _operations_factories.length>>
@@ -676,25 +676,25 @@
 <!-- 本地历史展览 -->
 
 <<widget 'deadwood-reblooms-history-project-journal'>>
-  <<if $LifeSimulation.historyProject.status is 'ongoing'>>
+  <<if $LifeSimulation.history_project.status is 'ongoing'>>
     <hr>
     <div class='bold'><<lanSwitch 'Local History Exhibition' '本地历史展览'>></div>
-    <<set _historyDays to $LifeSimulation.historyProject.deadline - Time.days>>
-    <<if $LifeSimulation.historyProject.draft gt 0>>
+    <<set _history_days to $LifeSimulation.history_project.deadline - Time.days>>
+    <<if $LifeSimulation.history_project.draft gt 0>>
       <<language>>
         <<option 'EN'>>
           <span class="blue"><i>The exhibition is ready. Present it at the museum.</i></span>
         <<option 'CN'>>
           <span class="blue"><i>展览已经准备完成。到博物馆开展。</i></span>
       <</language>>
-    <<elseif _historyDays lt 0>>
+    <<elseif _history_days lt 0>>
       <<language>>
         <<option 'EN'>>
           The preparation deadline has <span class="pink">passed</span>. Take your project to the museum.
         <<option 'CN'>>
           展览准备期限<span class="pink">已过</span>。到博物馆提交项目。
       <</language>>
-    <<elseif _historyDays is 0>>
+    <<elseif _history_days is 0>>
       <<language>>
         <<option 'EN'>>
           Your project is due <span class="pink">today</span>. Take it to the museum.
@@ -704,22 +704,22 @@
     <<else>>
       <<language>>
         <<option 'EN'>>
-          Your project is due in <span class="gold"><<print _historyDays>></span>
-        <<if _historyDays is 1>>
+          Your project is due in <span class="gold"><<print _history_days>></span>
+        <<if _history_days is 1>>
           day
         <<else>>
           days
         <</if>>
         .
         <<option 'CN'>>
-          距离展览准备截止还有 <span class="gold"><<print _historyDays>></span> 天。
+          距离展览准备截止还有 <span class="gold"><<print _history_days>></span> 天。
       <</language>>
     <</if>>
     <br>
-    <<if $LifeSimulation.historyProject.draft is 0 and _historyDays gt 0>>
-      <<if $LifeSimulation.historyProject.archive is 0>>
+    <<if $LifeSimulation.history_project.draft is 0 and _history_days gt 0>>
+      <<if $LifeSimulation.history_project.archive is 0>>
         <<lanSwitch 'Read the town records at the school library next.' '下一步可以到学校图书馆查阅小镇史料。'>><br>
-      <<elseif $LifeSimulation.historyProject.museum is 0>>
+      <<elseif $LifeSimulation.history_project.museum is 0>>
         <<lanSwitch 'Visit the museum to examine and compare the painting.' '下一步到博物馆，检查、比对画作。'>><br>
       <<else>>
         <<lanSwitch 'You have enough material for a draft. Write at your desk at home; the lake survey is optional.' '已有足够材料动笔。可以回家在书桌前准备展览稿，湖泊实地调查可自行选择。'>><br>
@@ -729,21 +729,21 @@
       <<lanSwitch 'Robin is helping you organise the project.' '罗宾正在协助你整理项目。'>><br>
     <</if>>
     <<lanSwitch 'Historical records' '历史记录'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.historyProject.archive > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
+      <<= $LifeSimulation.history_project.archive > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
     <<lanSwitch 'Painting examination' '画作考证'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.historyProject.museum > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
+      <<= $LifeSimulation.history_project.museum > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
     <<lanSwitch 'Optional field trip' '可选实地调查'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.historyProject.ruin > 0 ? lanSwitch('complete', '已完成') : lanSwitch('not attempted', '尚未进行') >><br>
-    <<if $LifeSimulation.historyProject.ruin gt 0>>
+      <<= $LifeSimulation.history_project.ruin > 0 ? lanSwitch('complete', '已完成') : lanSwitch('not attempted', '尚未进行') >><br>
+    <<if $LifeSimulation.history_project.ruin gt 0>>
       <<antiqueicon 'golden-priestess'>>
       <<lanSwitch 'Forest lake field notes recorded' '已记录森林湖实地笔记'>><br>
-    <<elseif $LifeSimulation.historyProject.archive gt 0 and $LifeSimulation.historyProject.museum gt 0 and Time.days lt $LifeSimulation.historyProject.deadline>>
+    <<elseif $LifeSimulation.history_project.archive gt 0 and $LifeSimulation.history_project.museum gt 0 and Time.days lt $LifeSimulation.history_project.deadline>>
       <span class='blue'><i>
         <<lanSwitch 'Survey the ruin from the forest lake shore between 06:00 and 18:00, when the lake is not frozen. This field trip is optional. You can also prepare your draft at home.' '可在湖面未结冰时，于 06:00 至 18:00 从森林湖岸勘察废墟。实地调查是可选内容，也可以直接在家准备展览稿。'>>
       </i></span><br>
     <</if>>
     <<lanSwitch 'Exhibition draft' '展览草稿'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.historyProject.draft > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >>
+      <<= $LifeSimulation.history_project.draft > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >>
     <hr>
   <</if>>
 <</widget>>
@@ -782,17 +782,17 @@
 <!-- 校园事务 -->
 
 <<widget 'deadwood-reblooms-life-simulation-school-journal'>>
-  <<set _schoolJournal to $LifeSimulation?.school>>
-  <<if !_schoolJournal or !(
-    !_schoolJournal.attendanceExempt and _schoolJournal.leightonApprovalDay gte 0
-    or _schoolJournal.dress.proposal or _schoolJournal.dress.trialUntil gt 0
-    or _schoolJournal.role is 'president' and _schoolJournal.dress.cooldownUntil gt Time.days
+  <<set _school_journal to $LifeSimulation?.school>>
+  <<if !_school_journal or !(
+    !_school_journal.attendance_exempt and _school_journal.leighton_approval_day gte 0
+    or _school_journal.dress.proposal or _school_journal.dress.trial_until gt 0
+    or _school_journal.role is 'president' and _school_journal.dress.cooldown_until gt Time.days
   )>><<exit>><</if>>
   <h1 class='header gold bold'><<lanSwitch 'School affairs' '校园事务'>></h1>
   <ul class='journal'>
-    <<if !_schoolJournal.attendanceExempt and _schoolJournal.leightonApprovalDay gte 0>>
+    <<if !_school_journal.attendance_exempt and _school_journal.leighton_approval_day gte 0>>
       <li>
-        <<if _schoolJournal.baileySigned>>
+        <<if _school_journal.bailey_signed>>
           <<lanSwitch 'Bailey has signed the exemption form. Return it to Leighton in the head\'s office to activate your exemption.' '贝利已在免听申请上签字。把表格交回校长办公室，免听凭证才会生效。'>>
         <<else>>
           <<lanSwitch 'Leighton has approved the exemption application. ' '礼顿已通过免听申请的学校审核。'>>
@@ -804,16 +804,16 @@
         <</if>>
       </li>
     <</if>>
-    <<if _schoolJournal.dress.proposal>>
-      <li><<lanSwitch 'Discuss your proposal for ' '与礼顿商议'>><span class='blue'><<= maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _schoolJournal.dress.proposal)>></span><<lanSwitch ' with Leighton.' '提案。'>></li>
+    <<if _school_journal.dress.proposal>>
+      <li><<lanSwitch 'Discuss your proposal for ' '与礼顿商议'>><span class='blue'><<= maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _school_journal.dress.proposal)>></span><<lanSwitch ' with Leighton.' '提案。'>></li>
     <</if>>
-    <<if _schoolJournal.dress.trialUntil gt Time.days>>
-      <li><<lanSwitch 'Days left in the dress-policy trial: ' '着装校规剩余试行天数：'>><span class='gold'><<= _schoolJournal.dress.trialUntil - Time.days>></span></li>
+    <<if _school_journal.dress.trial_until gt Time.days>>
+      <li><<lanSwitch 'Days left in the dress-policy trial: ' '着装校规剩余试行天数：'>><span class='gold'><<= _school_journal.dress.trial_until - Time.days>></span></li>
     <<elseif maplebirch.get('LifeSimulation').school.canReviewPolicy>>
       <li><<lanSwitch 'The dress-policy trial has ended. Ask Leighton to review the rule.' '着装校规试行期已结束，去找礼顿复核校规。'>></li>
     <</if>>
-    <<if _schoolJournal.role is 'president' and _schoolJournal.dress.cooldownUntil gt Time.days>>
-      <li><<lanSwitch 'You can propose another dress policy in ' '还要等 '>><span class='gold'><<= _schoolJournal.dress.cooldownUntil - Time.days>></span><<lanSwitch ' days.' '天才能再次提出着装校规。'>></li>
+    <<if _school_journal.role is 'president' and _school_journal.dress.cooldown_until gt Time.days>>
+      <li><<lanSwitch 'You can propose another dress policy in ' '还要等 '>><span class='gold'><<= _school_journal.dress.cooldown_until - Time.days>></span><<lanSwitch ' days.' '天才能再次提出着装校规。'>></li>
     <</if>>
   </ul>
   <hr>
@@ -839,8 +839,8 @@
       <<if $Orchard.worker.hired>>
         <li><<lanSwitch 'Orchard worker paid until: ' '果园雇工薪资已付至：'>><span class='blue'><<= getFormattedDate(new DateTime($Orchard.worker.paid_until))>></span><<if $Orchard.worker.paid_until lte Time.date.timeStamp>> · <span class='red'><<lanSwitch 'Work is suspended until wages are renewed.' '续薪后才能恢复工作。'>></span><</if>></li>
       <</if>>
-      <<set _orchardJournalReport to maplebirch.get('Orchard').workerReport>>
-      <<if _orchardJournalReport?.interrupted>>
+      <<set _orchard_journal_report to maplebirch.get('Orchard').workerReport>>
+      <<if _orchard_journal_report?.interrupted>>
         <li class='blue'><<lanSwitch 'The last orchard shift was interrupted by trouble at the farm. Wages and contract renewal still apply; watering, harvesting and deliveries were paused.' '上次果园班次因农场遇袭中断。工资与续薪照常处理，浇水、收获与送货暂停。'>></li>
       <</if>>
       <<if _crew.npc>>
@@ -983,38 +983,38 @@
 <!-- 街头往来只记已结识人物的合作态度，交谈与行动仍到现场进行。 -->
 
 <<widget 'deadwood-street-contact-status'>>
-  <<set _streetHeist to maplebirch.get('StreetLife')?.heist>>
-  <<if _streetHeist>>
-    <<set _streetContacts to _streetHeist.contacts>>
+  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if _street_heist>>
+    <<set _street_contacts to _street_heist.contacts>>
     <ul class='journal'>
       <<if C.npc.Landry?.init is 1>>
         <li><<= maplebirch.auto('Landry')>>：
-          <<if _streetHeist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and withholds further arrangements.' '已经知道你出卖了这次合作，不肯再透露安排。'>></span>
-          <<elseif _streetContacts.landryTier is 2>><span class='green'><<lanSwitch 'has seen you finish worthwhile work.' '已经见识过你办事的本事。'>></span>
-          <<elseif _streetContacts.landryTier is 1>><span class='teal'><<lanSwitch 'sees a reason to keep doing business with you.' '觉得与你继续做生意有利可图。'>></span>
+          <<if _street_heist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and withholds further arrangements.' '已经知道你出卖了这次合作，不肯再透露安排。'>></span>
+          <<elseif _street_contacts.landryTier is 2>><span class='green'><<lanSwitch 'has seen you finish worthwhile work.' '已经见识过你办事的本事。'>></span>
+          <<elseif _street_contacts.landryTier is 1>><span class='teal'><<lanSwitch 'sees a reason to keep doing business with you.' '觉得与你继续做生意有利可图。'>></span>
           <<else>><<lanSwitch 'is still weighing what you can bring to the table.' '仍在掂量你能带来什么。'>><</if>>
         </li>
       <</if>>
       <<if C.npc.Wren?.init is 1>>
         <li><<= maplebirch.auto('Wren')>>：
-          <<if _streetHeist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and no longer trusts your part in it.' '已经知道你出卖了这次合作，不再相信你的承诺。'>></span>
-          <<elseif _streetContacts.wrenTier is 2>><span class='green'><<lanSwitch 'is willing to hear out another joint venture.' '愿意认真听听下一桩合作。'>></span>
-          <<elseif _streetContacts.wrenTier is 1>><span class='teal'><<lanSwitch 'finds the prospect of working with you interesting.' '觉得与你搭伙有些意思。'>></span>
+          <<if _street_heist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and no longer trusts your part in it.' '已经知道你出卖了这次合作，不再相信你的承诺。'>></span>
+          <<elseif _street_contacts.wrenTier is 2>><span class='green'><<lanSwitch 'is willing to hear out another joint venture.' '愿意认真听听下一桩合作。'>></span>
+          <<elseif _street_contacts.wrenTier is 1>><span class='teal'><<lanSwitch 'finds the prospect of working with you interesting.' '觉得与你搭伙有些意思。'>></span>
           <<else>><<lanSwitch 'keeps a little distance when business comes up.' '谈到生意时，仍与你保持着些距离。'>><</if>>
         </li>
       <</if>>
       <<if $mickeyPub gte 2>>
         <li><<lanSwitch 'Mickey' '米奇'>>：
           <<if ['hiding', 'hidingKnown'].includes($pubfame?.status)>><span class='orange'><<lanSwitch 'is lying low and cannot meet you at the pub.' '正在避风头，暂时无法在酒馆见你。'>></span>
-          <<elseif _streetHeist.state.betrayed>><<lanSwitch 'will not review another bank arrangement with you.' '不肯再替你复核银行的安排。'>>
+          <<elseif _street_heist.state.betrayed>><<lanSwitch 'will not review another bank arrangement with you.' '不肯再替你复核银行的安排。'>>
           <<else>><<lanSwitch 'can check information and agreed plans behind the scenes.' '可以在幕后核对消息与谈妥的安排。'>><</if>>
         </li>
       <</if>>
       <<if C.npc.Grant?.init is 1>>
         <li><<= maplebirch.auto('Grant')>>：
-          <<if _streetHeist.state.settled and _streetHeist.state.policePlan and _streetHeist.state.entered and !['reported', 'sting'].includes(_streetHeist.state.outcome)>><span class='red'><<lanSwitch 'knows you did not honour the agreed handover.' '知道你没有按约完成交接。'>></span>
-          <<elseif _streetContacts.grantTier is 2>><span class='green'><<lanSwitch 'takes your reports seriously, and checks them.' '认真对待你的线索，也会核实。'>></span>
-          <<elseif _streetContacts.grantTier is 1>><span class='teal'><<lanSwitch 'recognises your ability to follow a lead.' '认可你追查线索的本事。'>></span>
+          <<if _street_heist.state.settled and _street_heist.state.police_plan and _street_heist.state.entered and !['reported', 'sting'].includes(_street_heist.state.outcome)>><span class='red'><<lanSwitch 'knows you did not honour the agreed handover.' '知道你没有按约完成交接。'>></span>
+          <<elseif _street_contacts.grantTier is 2>><span class='green'><<lanSwitch 'takes your reports seriously, and checks them.' '认真对待你的线索，也会核实。'>></span>
+          <<elseif _street_contacts.grantTier is 1>><span class='teal'><<lanSwitch 'recognises your ability to follow a lead.' '认可你追查线索的本事。'>></span>
           <<else>><<lanSwitch 'expects you to give an accurate account.' '等着你把事情如实说清。'>><</if>>
         </li>
       <</if>>
@@ -1251,16 +1251,16 @@
 <!-- 悉尼：只提醒尚未回应的换班消息和未赴约的邀请。 -->
 <<widget 'deadwood-sydney-journal'>>
   <<if !maplebirch.get('Sydney') or C.npc.Sydney.init isnot 1 or !$SydneyExpansion>><<exit>><</if>>
-  <<if ($SydneyExpansion.scienceHint and $sydneyScience isnot 1) or ($SydneyExpansion.estate.invited and !$SydneyExpansion.estate.visited) or ($SydneyExpansion.dormInvited and !$SydneyExpansion.dormVisited)>>
+  <<if ($SydneyExpansion.science_hint and $sydneyScience isnot 1) or ($SydneyExpansion.estate.invited and !$SydneyExpansion.estate.visited) or ($SydneyExpansion.dorm_invited and !$SydneyExpansion.dorm_visited)>>
     <div class='bold'><<lanSwitch "Sydney's plans" '悉尼的安排'>></div>
     <ul class='journal'>
-      <<if $SydneyExpansion.scienceHint and $sydneyScience isnot 1>>
+      <<if $SydneyExpansion.science_hint and $sydneyScience isnot 1>>
         <li><<lanSwitch 'Sydney has mentioned moving to your science class. Ask about it after having lunch together in the school canteen.' '悉尼提过换到你的科学班。可以在学校食堂一起吃过午饭后问问。'>></li>
       <</if>>
       <<if $SydneyExpansion.estate.invited and !$SydneyExpansion.estate.visited>>
         <li><<lanSwitch 'Sirris has invited you to the house on Danube Street. Visit when Sirris or Sydney is home.' '西里斯邀请你到多瑙河街的庄园。可以在西里斯或悉尼在家时拜访。'>></li>
       <</if>>
-      <<if $SydneyExpansion.dormInvited and !$SydneyExpansion.dormVisited>>
+      <<if $SydneyExpansion.dorm_invited and !$SydneyExpansion.dorm_visited>>
         <li><<lanSwitch 'Sydney has invited you to sit by the bunk in the temple quarters.' '悉尼邀请你到神殿宿舍的床铺旁坐坐。'>></li>
       <</if>>
     </ul>
@@ -1314,9 +1314,9 @@
         <</if>>
       </ul>
       <<if _journal_winery.state.automation.installed>>
-        <<set _journal_winePlan to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_winery.state.automation.recipe)>>
+        <<set _journal_wine_plan to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_winery.state.automation.recipe)>>
         <<lanSwitch 'Refill recipe: ' '空桶继续酿：'>>
-        <<if _journal_winePlan>><<lanSwitch _journal_winePlan.name[0] _journal_winePlan.name[1]>><<else>><<lanSwitch 'No new batches' '不再投料'>><</if>><br>
+        <<if _journal_wine_plan>><<lanSwitch _journal_wine_plan.name[0] _journal_wine_plan.name[1]>><<else>><<lanSwitch 'No new batches' '不再投料'>><</if>><br>
       <</if>>
       <<deadwood-orchard-winery-automation-status>>
     <</deadwood-card>><hr>

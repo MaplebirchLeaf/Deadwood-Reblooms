@@ -15,7 +15,7 @@ export default function (maplebirch: typeof window.maplebirch) {
   const active = (index: number) => V.combat === 1 && V.position !== 'stalk' && maplebirch.get('VanillaPlus')!.promiscuity.canAdvancedActions(Number(index)) && V.walltype !== 'front' && !V.gloryhole;
   const direct = (destination: 'vagina' | 'anus', changePosition = false) => {
     const prepare = changePosition ? `preparePenisSwitch("${destination}", Number($penistarget))` : `canDirect("offer-${destination}-to-penis", Number($penistarget))`;
-    return `<<if $combat is 1 and $position isnot "stalk" and $walltype isnot "front" and !$gloryhole and maplebirch.get("VanillaPlus").promiscuity.canAdvancedActions(Number($penistarget)) and maplebirch.get("VanillaPlus").promiscuity.${prepare}>><<set _vanillaPlusPromiscuity to "penis-${destination}">><<set _vanillaPlusPromiscuityIgnore to $promiscuityIgnore>><<set _vanillaPlusPromiscuityTarget to Number($penistarget)>><<set $promiscuityIgnore to true>><<set $penisaction to "penisto${destination}">><</if>>`;
+    return `<<if $combat is 1 and $position isnot "stalk" and $walltype isnot "front" and !$gloryhole and maplebirch.get("VanillaPlus").promiscuity.canAdvancedActions(Number($penistarget)) and maplebirch.get("VanillaPlus").promiscuity.${prepare}>><<set _vanilla_plus_promiscuity to "penis-${destination}">><<set _vanilla_plus_promiscuity_ignore to $promiscuityIgnore>><<set _vanilla_plus_promiscuity_target to Number($penistarget)>><<set $promiscuityIgnore to true>><<set $penisaction to "penisto${destination}">><</if>>`;
   };
   const targetName = (index: number) => {
     const npc = V.NPCList?.[Number(index)];
@@ -96,7 +96,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       orifice === 'vagina'
         ? V.penisuse === 'othervagina' && ['entrance', 'imminent', 'penetrated'].includes(V.penisstate)
         : V.penisuse === 'otheranus' && ['otheranusentrance', 'otheranusimminent', 'otheranus'].includes(V.penisstate);
-    const differentPartner = !V.VanillaPlus.npcDoublePenetration || Number(V.VanillaPlus.npcDoublePenetration.partner) !== selected;
+    const differentPartner = !V.VanillaPlus.npc_double_penetration || Number(V.VanillaPlus.npc_double_penetration.partner) !== selected;
     return enabled && correctUse && selected !== recipient && differentPartner && window.playerPenisSize() >= 2 && V.NPCList[selected].penissize >= 2;
   };
   const guideLabel = (hand: GuideHand, destination: GuideDestination) => {
@@ -473,7 +473,7 @@ export default function (maplebirch: typeof window.maplebirch) {
         {
           src: '<<combatpromiscuityN 5>>',
           applyafter:
-            '\n\t<<if $VanillaPlus.lock.promiscuity and $promiscuity gte maplebirch.get("VanillaPlus").normalCeiling("promiscuity") and $promiscuity lt maplebirch.get("VanillaPlus").ceiling("promiscuity") and $enemytype is "man" and $consensual is 1 and !$promiscuityIgnore>>\n\t\t<<set $VanillaPlus.promiscuity.levelFive to ($VanillaPlus.promiscuity.levelFive || 0) + 1>>\n\t\t<<if $VanillaPlus.promiscuity.levelFive gte 4>>\n\t\t\t<<set $VanillaPlus.promiscuity.levelFive -= 4>>\n\t\t\t<<set $promiscuity to Math.clamp($promiscuity + 1, maplebirch.get("VanillaPlus").normalCeiling("promiscuity"), maplebirch.get("VanillaPlus").ceiling("promiscuity"))>>\n\t\t<</if>>\n\t<</if>>',
+            '\n\t<<if $VanillaPlus.lock.promiscuity and $promiscuity gte maplebirch.get("VanillaPlus").normalCeiling("promiscuity") and $promiscuity lt maplebirch.get("VanillaPlus").ceiling("promiscuity") and $enemytype is "man" and $consensual is 1 and !$promiscuityIgnore>>\n\t\t<<set $VanillaPlus.promiscuity.level_five to ($VanillaPlus.promiscuity.level_five || 0) + 1>>\n\t\t<<if $VanillaPlus.promiscuity.level_five gte 4>>\n\t\t\t<<set $VanillaPlus.promiscuity.level_five -= 4>>\n\t\t\t<<set $promiscuity to Math.clamp($promiscuity + 1, maplebirch.get("VanillaPlus").normalCeiling("promiscuity"), maplebirch.get("VanillaPlus").ceiling("promiscuity"))>>\n\t\t<</if>>\n\t<</if>>',
           expected: 1
         },
         // 两处相同的阶段上限和数值钳制都显式批量替换，避免依赖先后顺序逐次命中。

@@ -9,15 +9,15 @@
       雷米从登记簿上抬起头。“给我的，还是给马的？”你告诉<<him>>，带了些吃的。
   <</language>><br><br>
   <div id='deadwood-remy-gift-panel'>
-    <<for _remyFood range _remy.giftTypes>>
-      <<capture _remyFood>>
-        <<foodstufficon _remyFood>><<lanLink `setup.foodstuff[_remyFood].singular`>>
-          <<if maplebirch.get('Orchard')?.remy.giveFood(_remyFood)>>
+    <<for _remy_food range _remy.giftTypes>>
+      <<capture _remy_food>>
+        <<foodstufficon _remy_food>><<lanLink `setup.foodstuff[_remy_food].singular`>>
+          <<if maplebirch.get('Orchard')?.remy.giveFood(_remy_food)>>
             <<pass 5>>
-            <<replace '#deadwood-remy-gift-panel'>><<deadwood-remy-food-response _remyFood>><</replace>>
+            <<replace '#deadwood-remy-gift-panel'>><<deadwood-remy-food-response _remy_food>><</replace>>
           <</if>>
         <</lanLink>> × 1
-        <<if $foodstuff[_remyFood]?.knownFavorite?.includes('Remy')>>
+        <<if $foodstuff[_remy_food]?.knownFavorite?.includes('Remy')>>
           <span class='gold'>
           <<language>>
             <<option 'EN'>>
@@ -27,11 +27,11 @@
           <</language>>
           </span>
         <</if>>
-        <<if _remy.ownHarvest(_remyFood)>>
+        <<if _remy.ownHarvest(_remy_food)>>
           | <<lanLink ['Mention your farm harvest as you give it', '送出时提起农场的收成']>>
-            <<if maplebirch.get('Orchard')?.remy.giveFood(_remyFood, true)>>
+            <<if maplebirch.get('Orchard')?.remy.giveFood(_remy_food, true)>>
               <<pass 5>>
-              <<replace '#deadwood-remy-gift-panel'>><<deadwood-remy-food-response _remyFood>><</replace>>
+              <<replace '#deadwood-remy-gift-panel'>><<deadwood-remy-food-response _remy_food>><</replace>>
             <</if>>
           <</lanLink>>
         <</if>><br>
@@ -50,9 +50,9 @@
 
 :: Deadwood Remy Food Widgets [widget]
 <<widget 'deadwood-remy-food-response'>>
-  <<set _remyFood to _args[0]>><<set _remy to maplebirch.get('Orchard')?.remy>>
+  <<set _remy_food to _args[0]>><<set _remy to maplebirch.get('Orchard')?.remy>>
   <<npc Remy>><<person1>>
-  <<set _remyTaste to _remy.preference(_remyFood)>>
+  <<set _remy_taste to _remy.preference(_remy_food)>>
   <<if _remy.state.gift_from_farm and _remy.farmConflict>>
     <<language>>
       <<option 'EN'>>
@@ -60,8 +60,8 @@
       <<option 'CN'>>
         你提起收成时，雷米问：“艾利克斯的地？”<<He>>把水果放在饲料箱旁，离桌上的杯子有些远。“那希望你还给自己留了点。”跑道上的学员叫了<<him>>一声，<<he>>先去回答对方，没有再说什么。
     <</language>>
-  <<elseif _remyTaste is 'favourite'>>
-    <<npcincr Remy love 3>><<saveFavoriteFood 'Remy' _remyFood>>
+  <<elseif _remy_taste is 'favourite'>>
+    <<npcincr Remy love 3>><<saveFavoriteFood 'Remy' _remy_food>>
     <<language>>
       <<option 'EN'>>
         Remy puts the register away before you have finished explaining. "Scones. That was a good choice." <<He>> breaks off a piece, keeping the crumbs over the plate. "I can eat these before a lesson without needing the whole afternoon." <<if _remy.stage is 'close'>>Another piece lands on the edge nearest you. "You remembered."<<else>>You notice that <<he>> has stopped watching the clock.<</if>>
@@ -69,21 +69,21 @@
         你还没介绍完，雷米就把登记簿收起来。“司康饼。选得不错。”<<He>>掰下一块，把碎屑留在盘子里。“课前就能吃完，不必搭上一整个下午。”<<if _remy.stage is 'close'>>另一块被放到靠近你的盘沿。“你记住了。”<<else>>你发现，<<he>>没再盯着钟看。<</if>>
     <</language>>
     <<gglove 'Remy'>>
-  <<elseif _remyTaste is 'spicy'>>
+  <<elseif _remy_taste is 'spicy'>>
     <<language>>
       <<option 'EN'>>
         Remy tries a little, then reaches for the water. "I still have people to speak to." <<He>> pushes the plate aside and wipes <<his>> mouth. "Something milder next time." <<if $speech_attitude is 'bratty'>>You ask whether the pupils would notice a difference. <<He>> gives you a level look over the glass. "I would."<</if>>
       <<option 'CN'>>
         雷米尝了一点，就伸手拿水。“我还有人要见。”<<He>>把盘子推到一旁，擦了擦嘴。“下次淡一些。”<<if $speech_attitude is 'bratty'>>你问，学员能不能听出区别。<<He>>隔着杯子平静地看你。“我能。”<</if>>
     <</language>>
-  <<elseif _remyTaste is 'sour'>>
+  <<elseif _remy_taste is 'sour'>>
     <<language>>
       <<option 'EN'>>
         Remy tastes the fruit and stops. "This belongs in something." <<He>> sets the rest down beside the kettle. "Preferably with sugar." You have found something <<he>> does not enjoy eating on its own.
       <<option 'CN'>>
         雷米尝了水果，停下来。“这个该加进别的东西里。”<<He>>把余下的放在水壶旁。“最好加点糖。”你发现，<<he>>不喜欢把它直接当水果吃。
     <</language>>
-  <<elseif _remyTaste is 'alcohol'>>
+  <<elseif _remy_taste is 'alcohol'>>
     <<npcincr Remy love 1>>
     <<language>>
       <<option 'EN'>>
@@ -91,7 +91,7 @@
       <<option 'CN'>>
         雷米看看你带来的东西，把它放到离课程登记簿远些的地方。“下班以后再说。”庭院里的学员叫了<<him>>一声。“我还是希望他们来找我时，能听见个清楚的回答。”<<He>>没有打开，留到之后再享用。
     <</language>><<glove 'Remy'>>
-  <<elseif _remyTaste is 'drink'>>
+  <<elseif _remy_taste is 'drink'>>
     <<npcincr Remy love 1>>
     <<language>>
       <<option 'EN'>>
@@ -104,16 +104,16 @@
     <<npcincr Remy love 2>>
     <<language>>
       <<option 'EN'>>
-        Remy clears a space beside the kettle. <<if _remyFood is 'apple'>>"Usually these are for the horses." <<He>> polishes the apple on a handkerchief before setting it apart from the feed.<<else>>"You came prepared." <<He>> tastes the food, then asks where you got it.<</if>> <<if _remy.stage is 'former'>>"Thank you," <<he>> adds, carefully polite.<<elseif _remy.state.romance>>"Next time, let me know. I can leave a little longer between lessons."<<else>>"I'll remember that."<</if>>
+        Remy clears a space beside the kettle. <<if _remy_food is 'apple'>>"Usually these are for the horses." <<He>> polishes the apple on a handkerchief before setting it apart from the feed.<<else>>"You came prepared." <<He>> tastes the food, then asks where you got it.<</if>> <<if _remy.stage is 'former'>>"Thank you," <<he>> adds, carefully polite.<<elseif _remy.state.romance>>"Next time, let me know. I can leave a little longer between lessons."<<else>>"I'll remember that."<</if>>
       <<option 'CN'>>
-        雷米在水壶旁腾出一点地方。<<if _remyFood is 'apple'>>“一般这些都是给马的。”<<He>>拿手帕擦了擦苹果，再把它与饲料分开放好。<<else>>“准备得挺周全。”<<He>>尝过食物，问你从哪里弄来的。<</if>> <<if _remy.stage is 'former'>>“谢谢。”<<he>>补了一句，客气得很谨慎。<<elseif _remy.state.romance>>“下次提前说一声。我能把课间留长一点。”<<else>>“我会记住的。”<</if>>
+        雷米在水壶旁腾出一点地方。<<if _remy_food is 'apple'>>“一般这些都是给马的。”<<He>>拿手帕擦了擦苹果，再把它与饲料分开放好。<<else>>“准备得挺周全。”<<He>>尝过食物，问你从哪里弄来的。<</if>> <<if _remy.stage is 'former'>>“谢谢。”<<he>>补了一句，客气得很谨慎。<<elseif _remy.state.romance>>“下次提前说一声。我能把课间留长一点。”<<else>>“我会记住的。”<</if>>
     <</language>>
     <<glove 'Remy'>>
   <</if>>
   <<if _remy.pregnancyTopic>>
     <br><br><<deadwood-remy-family-smalltalk>>
   <</if>>
-  <<if $remySeen.includes('livestock') and _remyFood is 'apple'>>
+  <<if $remySeen.includes('livestock') and _remy_food is 'apple'>>
     <br><br>
     <<language>>
       <<option 'EN'>>
@@ -122,7 +122,7 @@
         苹果在<<his>>手套里转了一圈。你想起那个被拿在手里、够不着的苹果，留意着敞开的庭院门。
     <</language>>
   <</if>><br><br>
-  <<if !(_remy.state.gift_from_farm and _remy.farmConflict) and !['spicy', 'sour', 'alcohol'].includes(_remyTaste)>>
+  <<if !(_remy.state.gift_from_farm and _remy.farmConflict) and !['spicy', 'sour', 'alcohol'].includes(_remy_taste)>>
     <<lanLink ['Ask to share it (0:05)', '问能否一起吃 (0:05)']>>
       <<if maplebirch.get('Orchard')?.remy.finishGift()>>
         <<stress -2>><<pass 5>>

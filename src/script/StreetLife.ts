@@ -161,7 +161,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         bounty.available &&
         Array.isArray(V.link_table) &&
         V.link_table.some(entry => entry.includes('|Bus]]')) &&
-        (bounty.state.hunter ? bounty.state.hunter.stage === 'approach' && bounty.state.hunter.source === maplebirch.passage.title : bounty.state.hunterDay !== Math.floor(Time.days))
+        (bounty.state.hunter ? bounty.state.hunter.stage === 'approach' && bounty.state.hunter.source === maplebirch.passage.title : bounty.state.hunter_day !== Math.floor(Time.days))
       );
     },
     action: () => maplebirch.get('StreetLife')?.bounties.checkHunter(),

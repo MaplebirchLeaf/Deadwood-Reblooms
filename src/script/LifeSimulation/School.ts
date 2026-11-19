@@ -15,13 +15,13 @@ export default function School(maplebirch: typeof window.maplebirch): void {
     for (const event of events ?? []) {
       if (event.name === 'school day') {
         const condition = event.condition;
-        event.condition = () => (!maplebirch.get('LifeSimulation') || !V.LifeSimulation.school.attendanceExempt) && condition.call(event);
+        event.condition = () => (!maplebirch.get('LifeSimulation') || !V.LifeSimulation.school.attendance_exempt) && condition.call(event);
       }
       if (event.name === 'tomorrow') {
-        event.text = `<<if maplebirch.get('LifeSimulation') and $LifeSimulation.school.attendanceExempt>><<lanSwitch 'You may attend school tomorrow.' '明天你可以自愿上课。'>><<else>>${event.text}<</if>>`;
+        event.text = `<<if maplebirch.get('LifeSimulation') and $LifeSimulation.school.attendance_exempt>><<lanSwitch 'You may attend school tomorrow.' '明天你可以自愿上课。'>><<else>>${event.text}<</if>>`;
       }
       if (event.name === 'no school') {
-        event.text = `<<if maplebirch.get('LifeSimulation') and $LifeSimulation.school.attendanceExempt and Time.schoolDay>><<lanSwitch 'You may attend lessons today.' '今天你可以自愿上课。'>><<else>>${event.text}<</if>>`;
+        event.text = `<<if maplebirch.get('LifeSimulation') and $LifeSimulation.school.attendance_exempt and Time.schoolDay>><<lanSwitch 'You may attend lessons today.' '今天你可以自愿上课。'>><<else>>${event.text}<</if>>`;
       }
     }
   });
@@ -38,7 +38,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       title: 'School Traits',
       name: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:attendancePass:name'),
       colour: 'green',
-      has: () => !!maplebirch.get('LifeSimulation') && V.LifeSimulation.school.attendanceExempt,
+      has: () => !!maplebirch.get('LifeSimulation') && V.LifeSimulation.school.attendance_exempt,
       text: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:attendancePass:text')
     },
     {
@@ -67,7 +67,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
   // 更衣提示结束当前页面，不跨过原版课时分支包裹后续内容。
   const classroomChoice = {
     srcmatch: /<<classRoomEarSlime "[^"]+">>(?=\s*<<if \$worn\.upper\.type\.includes\("naked"\))/,
-    applyafter: '<<deadwood-reblooms-life-simulation-school-classroom-dress>><<if _schoolDressRejected>><<exit>><</if>>',
+    applyafter: '<<deadwood-reblooms-life-simulation-school-classroom-dress>><<if _school_dress_rejected>><<exit>><</if>>',
     expected: 1
   };
 
@@ -146,7 +146,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
           applyafter: '<<deadwood-reblooms-life-simulation-school-classroom-dress>>',
           expected: 1
         },
-        { src: '<<if $poolroomstate is "own">>', applybefore: '<<if _schoolDressRejected isnot true>>', expected: 1 },
+        { src: '<<if $poolroomstate is "own">>', applybefore: '<<if _school_dress_rejected isnot true>>', expected: 1 },
         { srcmatch: /<<\/if>>\s*$/, applyafter: '<</if>>', expected: 1 }
       ],
       'School Swimming Late': swimmingDress.map(rule => ({ ...rule })),
@@ -393,15 +393,15 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       ],
       'Widgets Sydney': [
         // 免听只解除针对 PC 的逃课警告。悉尼自己的上课与值班安排照常执行。
-        { src: '<<widget "sydneyLibrary">>', applyafter: '<<if $LifeSimulation.school.attendanceExempt>><<unset $daily.sydney.classWarn>><</if>>', expected: 1 },
+        { src: '<<widget "sydneyLibrary">>', applyafter: '<<if $LifeSimulation.school.attendance_exempt>><<unset $daily.sydney.classWarn>><</if>>', expected: 1 },
         {
           src: '($sydneyScience isnot 1 and $schoolstate is "first") or ["fourth", "fifth"].includes($schoolstate)',
-          to: '($&) and !$LifeSimulation.school.attendanceExempt',
+          to: '($&) and !$LifeSimulation.school.attendance_exempt',
           expected: 1
         },
         {
           srcmatch: /(?:We're late for science class!|我们上课要迟到了！)/,
-          to: '<<if $LifeSimulation.school.attendanceExempt>><<lanSwitch "I\'m late for science class!" "我上课要迟到了！">><<else>>$&<</if>>',
+          to: '<<if $LifeSimulation.school.attendance_exempt>><<lanSwitch "I\'m late for science class!" "我上课要迟到了！">><<else>>$&<</if>>',
           expected: 1
         },
         // 在原版留堂条件上追加学生身份检查，其余限制照常保留。

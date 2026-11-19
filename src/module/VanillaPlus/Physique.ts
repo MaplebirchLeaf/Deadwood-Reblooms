@@ -24,12 +24,12 @@ class Physique {
   }
 
   public get canBreakBindings(): boolean {
-    return V.VanillaPlus.traits.physique && !V.VanillaPlus.physique.breakUsed;
+    return V.VanillaPlus.traits.physique && !V.VanillaPlus.physique.break_used;
   }
 
   public outsideBreak(): boolean {
     if (V.combat === 1 || !V.VanillaPlus.traits.physique) return false;
-    V.VanillaPlus.physique.breakUsed = false;
+    V.VanillaPlus.physique.break_used = false;
     return window.breakableSoftBinding();
   }
 

@@ -58,16 +58,16 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       'Rent Seduce': [
         // 放宽两个诱惑交租选项的金额判断：贝利获授权后，随身现金与银行余额均可用于足额交租。
         {
-          srcmatchgroup: /<<if \$money gte \$rentmoney \+ \(\$babyRent or 0\)>>/g,
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          srcmatchgroup: /<<if \$money gte \$rentMoney \+ \(\$babyRent or 0\)>>/g,
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 2
         }
       ],
       'Temple Prayer': [
         // 放宽两个神殿代缴租金选项的金额判断，使其与贝利授权后的银行扣款规则保持一致。
         {
-          srcmatchgroup: /<<if \$money gte \$rentmoney \+ \(\$babyRent or 0\)>>/g,
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          srcmatchgroup: /<<if \$money gte \$rentMoney \+ \(\$babyRent or 0\)>>/g,
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 2
         }
       ],
@@ -383,48 +383,48 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       ],
       // 原版各条收租路线没有统一的支付入口，所以只替换相同的金额判断。
       'Widgets Rent': [
-        // 放宽 Widgets Rent 中两个可交租分支的前置判断，授权账户余额可以补足随身现金。
+        // 四个可交租分支共用授权账户余额，保留原版追租与拒付分支。
         {
-          srcmatchgroup: /<<if \$money gte \$rentmoney \+ \(\$babyRent or 0\)>>/g,
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
-          expected: 2
+          srcmatchgroup: /<<if \$money gte \$rentMoney \+ \(\$babyRent or 0\)>>/g,
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
+          expected: 4
         },
         // 在最终 money 扣款前按授权从银行补足现金，原版宏仍负责租金统计、音效与后续结算。
         {
-          src: '\t<<money `-($rentmoney + ($babyRent or 0))` "baileyRent">>',
-          applybefore: '\t<<if $Finance.bank.bailey_knows_account>>\n\t\t<<run maplebirch.get("Finance").prepareBaileyRent($rentmoney + ($babyRent or 0))>>\n\t<</if>>\n',
+          src: '\t<<money `-($rentMoney + ($babyRent or 0))` "baileyRent">>',
+          applybefore: '\t<<if $Finance.bank.bailey_knows_account>>\n\t\t<<run maplebirch.get("Finance").prepareBaileyRent($rentMoney + ($babyRent or 0))>>\n\t<</if>>\n',
           expected: 1
         }
       ],
       'Farm Widgets': [
         // 放宽农场路线中的交租判断，避免授权账户有钱却因随身现金不足而隐藏付款选项。
         {
-          src: '<<if $money gte $rentmoney + ($babyRent or 0)>>',
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          src: '<<if $money gte $rentMoney + ($babyRent or 0)>>',
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 1
         }
       ],
       'Widgets Temple': [
         // 放宽神殿通用组件中的交租判断，使银行授权覆盖该条原版租金结算路线。
         {
-          src: '<<if $money gte $rentmoney + ($babyRent or 0)>>',
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          src: '<<if $money gte $rentMoney + ($babyRent or 0)>>',
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 1
         }
       ],
       'Widgets Actions Speak': [
         // 放宽对话动作组件中的交租判断，使对话内付款也能读取已授权的银行余额。
         {
-          src: '<<if $money gte $rentmoney + ($babyRent or 0)>>',
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          src: '<<if $money gte $rentMoney + ($babyRent or 0)>>',
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 1
         }
       ],
       'Widgets Effects Man': [
         // 放宽人物效果组件中的交租判断，覆盖该组件生成的另一条原版租金付款入口。
         {
-          src: '<<if $money gte $rentmoney + ($babyRent or 0)>>',
-          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentmoney + ($babyRent or 0)>>',
+          src: '<<if $money gte $rentMoney + ($babyRent or 0)>>',
+          to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $rentMoney + ($babyRent or 0)>>',
           expected: 1
         }
       ],

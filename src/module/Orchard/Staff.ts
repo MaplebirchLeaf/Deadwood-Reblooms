@@ -144,7 +144,7 @@ export default class Staff {
       return;
     }
     if (state.route === 'rest') return;
-    if (V.farm_attacked || V.farm_assault || V.farm_attack_timer === 0 || Weather.bloodMoon || !V.settings.bestialityEnabled || !V.settings.lurkersEnabled) {
+    if (V.farm_attacked || V.farm_assault || V.farm_attack_timer === 0 || Weather.bloodMoon || !window.isBestialityOnForAnyCreature() || !V.settings.lurkersEnabled) {
       state.report = 'suspended';
       return;
     }

@@ -199,7 +199,7 @@ export default class DonationAid {
     const state = this.state(fund);
     if (action === 'rest') return fund === 'temple' && state.rest_day !== Math.floor(Time.days) && this.free(fund, 30);
     if (action === 'visit') return state.visit_week !== this.week && this.free(fund, 20);
-    return fund === 'orphanage' && !state.rent_used && !this.donations.finance.orphanage.pcFree && V.renttime >= 0 && V.renttime <= 7 && this.free(fund, 5);
+    return fund === 'orphanage' && !state.rent_used && !this.donations.finance.orphanage.pcFree && V.rentTime >= 0 && V.rentTime <= 7 && this.free(fund, 5);
   }
 
   public use(fund: AidFund, action: 'rest' | 'visit' | 'delay'): boolean {
@@ -209,7 +209,7 @@ export default class DonationAid {
     else if (action === 'visit') state.visit_week = this.week;
     else {
       state.rent_used = true;
-      V.renttime += 7;
+      V.rentTime += 7;
     }
     return true;
   }

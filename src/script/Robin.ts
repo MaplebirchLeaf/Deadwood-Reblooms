@@ -76,7 +76,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     actionType: 'mouthaction',
     cond: () => {
       maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-robin-help-ready>>');
-      return T.deadwoodRobinHelpTarget >= 0;
+      return T.deadwood_robin_help_target >= 0;
     },
     display: () => lanSwitch('Ask for help breaking free', '请同伴帮忙挣脱'),
     value: () => 'deadwoodRobinHelp',
@@ -89,7 +89,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     maplebirch.tool.macro.wrap(
       name,
       function (next) {
-        if (!maplebirch.get('Robin')?.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.renttime <= -14))) return next();
+        if (!maplebirch.get('Robin')?.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14))) return next();
         if (name === 'rentduerobin') {
           new maplebirch.SugarCube.Wikifier(this.output, '<<rentdue 0>>');
           return;
@@ -109,9 +109,9 @@ export default function (maplebirch: typeof window.maplebirch): void {
         { src: '<<robinbully>>', applybefore: '<<deadwood-robin-room-links>>\n\t\t', expected: 1 }
       ],
       'Widgets Journal': [
-        // 原版先列房租，DoLP 先列押金。在共同房租分支前追加罗宾日志。
+        // 原版房租日志先展示罗宾的共同承诺，再保留贝利追租的两种状态。
         {
-          src: '<<if !_avery_pay>>',
+          src: '<<if $rentTime isnot undefined>>',
           applybefore: `<<deadwood-robin-journal>>
             <<if $RobinExpansion.bailey_defeated>>
               <li><span class='green'><<lanSwitch 'Bailey no longer collects rent from you or Robin.' '贝利不再向你和罗宾收租。'>></span></li>
@@ -121,9 +121,9 @@ export default function (maplebirch: typeof window.maplebirch): void {
         },
         // 逼退贝利后不再显示原版欠租说明，其余日志结构照常保留。
         {
-          src: '!_avery_pay',
-          applyafter: ' and !$RobinExpansion.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree',
-          expected: 1
+          srcmatchgroup: /(?<=<<if )isRentDue\(\) or isBaileyLookingForPlayer\(\)(?=>>)|(?<=<<elseif )isAveryPayingBailey\(\) isnot 2(?=>>)/g,
+          to: '($&) and !$RobinExpansion.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree',
+          expected: 2
         }
       ],
       'Widgets Rent': [
@@ -133,8 +133,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
           expected: 1
         },
         {
-          src: '<<set $renttime to 7>><<set $rentday to Time.weekDay>>\n<</widget>>\n\n<<widget "rentnopay">>',
-          applybefore: '<<deadwood-robin-rent-links>>\n\t',
+          srcmatch: /<<widget "rentduerobin">>(?:(?!<<\/widget>>)[\s\S])*?(?=<<\/widget>>)/,
+          applyafter: '<<deadwood-robin-rent-links>>\n\t',
           expected: 1
         }
       ],
@@ -142,14 +142,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
         {
           src: '<<set $robinReunionScene to "asylum">>',
           applyafter: "\n\t<<if $RobinExpansion.asylum.status is 'admitted'>><<unset $robinReunionScene>><</if>>",
-          expected: 1
-        }
-      ],
-      'Widgets School Events': [
-        // 原版位置函数返回字符串，不接受地点参数。非空的 asylum 也会被误判为真。
-        {
-          src: 'getRobinLocation("school")',
-          to: 'getRobinLocation() is "school"',
           expected: 1
         }
       ],
@@ -213,8 +205,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
       ],
       "Bailey's Office Robin 2": [
         {
-          src: '<<set $rentmoney *= 2>>',
-          to: '<<if !$RobinExpansion.self_rent>><<set $rentmoney *= 2>><</if>>',
+          src: '<<set $rentMoney *= 2>>',
+          to: '<<if !$RobinExpansion.self_rent>><<set $rentMoney *= 2>><</if>>',
           expected: 1
         }
       ],

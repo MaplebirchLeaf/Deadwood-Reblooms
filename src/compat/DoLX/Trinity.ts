@@ -4,14 +4,14 @@ export default function adaptTrinity(maplebirch: MaplebirchCore): void {
   if (!maplebirch.get('VanillaPlus')) return;
   const mirror = maplebirch.tool.zone.widgetPassage['Widgets Mirror'];
   // DoLX 没有原版的神圣形态卡，改用下方原生部件控件，不重复套用原版卡片补丁。
-  if (mirror) maplebirch.tool.zone.widgetPassage['Widgets Mirror'] = mirror.filter(rule => !rule.applybefore?.includes('_trinityDivine') && !rule.applyafter?.includes('_divine is '));
+  if (mirror) maplebirch.tool.zone.widgetPassage['Widgets Mirror'] = mirror.filter(rule => !rule.applybefore?.includes('_trinity_divine') && !rule.applyafter?.includes('_divine is '));
   const active = '($settings.transformDivineEnabled and maplebirch.get("VanillaPlus")?.divineTransformations.trinity)';
-  const independent = (forms: string[]) => `<<for _deadwoodDivineForm range (${active} ? ${JSON.stringify(forms)} : [false])>>`;
+  const independent = (forms: string[]) => `<<for _deadwood_divine_form range (${active} ? ${JSON.stringify(forms)} : [false])>>`;
   const options = (part: string) =>
-    '<<if _deadwoodDivineForm>><<set _options to Object.fromEntries(Object.entries(_options).filter(([, value]) => value === 0 || value[0] === _deadwoodDivineForm).map(([label, value]) => [label, value === 0 ? "disabled" : value[1]]))>>' +
-    `<<set _deadwoodDivineValue to $transformationParts[_deadwoodDivineForm].${part}>>` +
+    '<<if _deadwood_divine_form>><<set _options to Object.fromEntries(Object.entries(_options).filter(([, value]) => value === 0 || value[0] === _deadwood_divine_form).map(([label, value]) => [label, value === 0 ? "disabled" : value[1]]))>>' +
+    `<<set _deadwood_divine_value to $transformationParts[_deadwood_divine_form].${part}>>` +
     // 自动选择也会写回字段，保留隐藏或其它模组已有款式，打开菜单不应改变外观。
-    '<<if Object.keys(_options).length gt 1 and !Object.values(_options).includes(_deadwoodDivineValue)>><<set _options[lanSwitch(_deadwoodDivineValue === "hidden" ? "Hidden" : "Current", _deadwoodDivineValue === "hidden" ? "隐藏" : "当前")] to _deadwoodDivineValue>><</if>><</if>>';
+    '<<if Object.keys(_options).length gt 1 and !Object.values(_options).includes(_deadwood_divine_value)>><<set _options[lanSwitch(_deadwood_divine_value === "hidden" ? "Hidden" : "Current", _deadwood_divine_value === "hidden" ? "隐藏" : "当前")] to _deadwood_divine_value>><</if>><</if>>';
 
   maplebirch.tool.inject({
     widgetPassage: {
@@ -22,7 +22,7 @@ export default function adaptTrinity(maplebirch: MaplebirchCore): void {
         { src: '<<if !_haloChoice>>', applybefore: options('halo'), expected: 1 },
         {
           src: '<<listbox "_haloChoice" autoselect>>',
-          to: '<<listbox `_deadwoodDivineForm ? "$transformationParts." + _deadwoodDivineForm + ".halo" : "_haloChoice"` autoselect>>',
+          to: '<<listbox `_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".halo" : "_haloChoice"` autoselect>>',
           expected: 1
         },
         { src: '/* Divine Wings */', applybefore: independent(['angel', 'fallenAngel', 'demon', 'okami', 'seraphim']), expected: 1 },
@@ -30,12 +30,12 @@ export default function adaptTrinity(maplebirch: MaplebirchCore): void {
         { src: '<<if !_divineWingsChoice>>', applybefore: options('wings'), expected: 1 },
         {
           src: '<<listbox "_divineWingsChoice" autoselect>>',
-          to: '<<listbox `_deadwoodDivineForm ? "$transformationParts." + _deadwoodDivineForm + ".wings" : "_divineWingsChoice"` autoselect>>',
+          to: '<<listbox `_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".wings" : "_divineWingsChoice"` autoselect>>',
           expected: 1
         },
         {
           srcmatch: /<<if _demonFullCheck>>(?=\s*<span class="small-description">Demon colour:)/,
-          to: '<<if _demonFullCheck and (!_deadwoodDivineForm or _deadwoodDivineForm is "demon")>>',
+          to: '<<if _demonFullCheck and (!_deadwood_divine_form or _deadwood_divine_form is "demon")>>',
           expected: 1
         },
         ...['tf-halo', 'tf-divine-wings'].map(part => ({

@@ -81,19 +81,19 @@ class IncantationCheatCollection {
   }
 
   public get panel(): string {
-    T.IncantationCheatCollectionNamebox ??= '';
-    T.IncantationCheatCollectionCodebox ??= '';
+    T.incantation_cheat_collection_namebox ??= '';
+    T.incantation_cheat_collection_codebox ??= '';
     let html: string = `<div class='input-row cheat-main-row'>`;
     html += `<span class='gold cheat-label'><<lanSwitch 'Name' '名称'>></span>`;
-    html += `<<textbox '_IncantationCheatCollectionNamebox' _IncantationCheatCollectionNamebox>>`;
+    html += `<<textbox '_incantation_cheat_collection_namebox' _incantation_cheat_collection_namebox>>`;
     html += `<span class='gold cheat-label'><<lanSwitch 'Command' '命令'>></span>`;
-    html += `<<textbox '_IncantationCheatCollectionCodebox' _IncantationCheatCollectionCodebox>>`;
+    html += `<<textbox '_incantation_cheat_collection_codebox' _incantation_cheat_collection_codebox>>`;
     html += `<span class='cheat-action-row'>`;
-    const isExisting: CheatItem | undefined = this.cache.find(item => item.name === T.IncantationCheatCollectionNamebox);
+    const isExisting: CheatItem | undefined = this.cache.find(item => item.name === T.incantation_cheat_collection_namebox);
     if (isExisting) {
-      html += `<<lanButton lanSwitch('Modify', '修改') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").modifyForm(_IncantationCheatCollectionNamebox, _IncantationCheatCollectionCodebox)>><</lanButton>>`;
+      html += `<<lanButton lanSwitch('Modify', '修改') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").modifyForm(_incantation_cheat_collection_namebox, _incantation_cheat_collection_codebox)>><</lanButton>>`;
     } else {
-      html += `<<lanButton lanSwitch('Create', '创建') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").createForm(_IncantationCheatCollectionNamebox, _IncantationCheatCollectionCodebox)>><</lanButton>>`;
+      html += `<<lanButton lanSwitch('Create', '创建') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").createForm(_incantation_cheat_collection_namebox, _incantation_cheat_collection_codebox)>><</lanButton>>`;
     }
     html += `<<lanButton lanSwitch('Clear', '清除') 'capitalize' 'class:red'>><<run maplebirch.get("IncantationCheatCollection").clearForm()>><</lanButton>>`;
     html += `</span>`;
@@ -102,11 +102,11 @@ class IncantationCheatCollection {
   }
 
   public get search(): string {
-    T.IncantationCheatCollectionSearch ??= '';
+    T.incantation_cheat_collection_search ??= '';
     let html: string = `<div class='input-row cheat-search-row'>`;
-    html += `<<textbox '_IncantationCheatCollectionSearch' _IncantationCheatCollectionSearch>>`;
+    html += `<<textbox '_incantation_cheat_collection_search' _incantation_cheat_collection_search>>`;
     html += `<span class='cheat-search-action-row'>`;
-    html += `<<lanButton lanSwitch('Search', '搜索') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").searchForm(_IncantationCheatCollectionSearch)>><</lanButton>>`;
+    html += `<<lanButton lanSwitch('Search', '搜索') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").searchForm(_incantation_cheat_collection_search)>><</lanButton>>`;
     html += `<<lanButton lanSwitch('Sort', '排序') 'capitalize'>><<run maplebirch.get("IncantationCheatCollection").sortForm()>><</lanButton>>`;
     html += `</span>`;
     html += `<span class='cheat-transfer-row'>`;
@@ -124,15 +124,15 @@ class IncantationCheatCollection {
   }
 
   public updateForm(name: string): void {
-    if (T.IncantationCheatCollectionNamebox === name) {
-      T.IncantationCheatCollectionNamebox = '';
-      T.IncantationCheatCollectionCodebox = '';
+    if (T.incantation_cheat_collection_namebox === name) {
+      T.incantation_cheat_collection_namebox = '';
+      T.incantation_cheat_collection_codebox = '';
       this.editingName = null;
     } else {
       const item: CheatItem | undefined = this.cache.find(c => c.name === name);
       if (!item) return;
-      T.IncantationCheatCollectionNamebox = item.name;
-      T.IncantationCheatCollectionCodebox = item.code;
+      T.incantation_cheat_collection_namebox = item.name;
+      T.incantation_cheat_collection_codebox = item.code;
       this.editingName = item.name;
     }
     this.updateContainer('maplebirch-cheat-panel', this.panel);
@@ -149,7 +149,7 @@ class IncantationCheatCollection {
       await store.put({ name: name, code: code, type: type, favorite: false });
     });
     await this.refreshCache();
-    T.IncantationCheatCollectionNamebox = T.IncantationCheatCollectionCodebox = '';
+    T.incantation_cheat_collection_namebox = T.incantation_cheat_collection_codebox = '';
     this.editingName = null;
     this.updateContainer('maplebirch-cheat-panel', this.panel);
     this.updateDisplay();
@@ -171,7 +171,7 @@ class IncantationCheatCollection {
       await store.put({ name: newName, code: newCode, type: type, favorite: Boolean(oldItem.favorite) });
     });
     await this.refreshCache();
-    T.IncantationCheatCollectionNamebox = T.IncantationCheatCollectionCodebox = '';
+    T.incantation_cheat_collection_namebox = T.incantation_cheat_collection_codebox = '';
     this.editingName = null;
     this.updateContainer('maplebirch-cheat-panel', this.panel);
     this.updateDisplay();
@@ -236,7 +236,7 @@ class IncantationCheatCollection {
       await store.delete(name);
     });
     await this.refreshCache();
-    if (T.IncantationCheatCollectionNamebox === name) T.IncantationCheatCollectionNamebox = T.IncantationCheatCollectionCodebox = '';
+    if (T.incantation_cheat_collection_namebox === name) T.incantation_cheat_collection_namebox = T.incantation_cheat_collection_codebox = '';
     if (this.editingName === name) this.editingName = null;
     this.updateDisplay();
     return true;
@@ -332,11 +332,11 @@ class IncantationCheatCollection {
         }
       });
       await this.refreshCache();
-      if (!this.cache.find(item => item.name === T.IncantationCheatCollectionNamebox)) {
-        T.IncantationCheatCollectionNamebox = T.IncantationCheatCollectionCodebox = '';
+      if (!this.cache.find(item => item.name === T.incantation_cheat_collection_namebox)) {
+        T.incantation_cheat_collection_namebox = T.incantation_cheat_collection_codebox = '';
         this.editingName = null;
       }
-      T.IncantationCheatCollectionSearch = '';
+      T.incantation_cheat_collection_search = '';
       this.updateContainer('maplebirch-cheat-panel', this.panel);
       this.updateContainer('maplebirch-cheat-search', this.search);
       this.updateContainer('maplebirch-cheat-content', this.content);
@@ -375,19 +375,19 @@ class IncantationCheatCollection {
       for (const item of removableItems) await store.delete(item.name);
     });
     await this.refreshCache();
-    if (!this.cache.find(item => item.name === T.IncantationCheatCollectionNamebox)) {
-      T.IncantationCheatCollectionNamebox = T.IncantationCheatCollectionCodebox = '';
+    if (!this.cache.find(item => item.name === T.incantation_cheat_collection_namebox)) {
+      T.incantation_cheat_collection_namebox = T.incantation_cheat_collection_codebox = '';
       this.editingName = null;
     }
-    T.IncantationCheatCollectionSearch = '';
+    T.incantation_cheat_collection_search = '';
     this.updateContainer('maplebirch-cheat-panel', this.panel);
     this.updateContainer('maplebirch-cheat-search', this.search);
     this.updateContainer('maplebirch-cheat-content', this.content);
   }
 
   private updateDisplay(): void {
-    if (T.IncantationCheatCollectionSearch?.trim()) {
-      this.searchForm(T.IncantationCheatCollectionSearch);
+    if (T.incantation_cheat_collection_search?.trim()) {
+      this.searchForm(T.incantation_cheat_collection_search);
     } else {
       this.updateContainer('maplebirch-cheat-content', this.content);
     }

@@ -343,19 +343,19 @@ class Raven extends Transformation {
           // 在原版清空动作前，用临时变量记录本次融合资格。
           {
             src: '<<if $mouthaction is "mock" or $mouthaction is "disparage">>',
-            applyafter: `<<set _ravenOmen to $mouthaction is "disparage" and $combat is 1 and $consensual isnot 1 and $enemytype is "man" and ($angelforgive isnot 1 or maplebirch.get('MoreTransformations').Raven.retry) and maplebirch.get('MoreTransformations').Raven.omen>>`,
+            applyafter: `<<set _raven_omen to $mouthaction is "disparage" and $combat is 1 and $consensual isnot 1 and $enemytype is "man" and ($angelforgive isnot 1 or maplebirch.get('MoreTransformations').Raven.retry) and maplebirch.get('MoreTransformations').Raven.omen>>`,
             expected: 1
           },
           // 发声失败不会到达这里，不扣次数。计数随存档保存，读档不会补回机会。
           {
             src: '<<set $mockaction to $NPCList[$mouthtarget].insecurity>>',
-            applyafter: '<<if _ravenOmen>><<set $MoreTransformations.raven.disparaged to $angelforgive is 1 ? $MoreTransformations.raven.disparaged + 1 : 1>><</if>>',
+            applyafter: '<<if _raven_omen>><<set $MoreTransformations.raven.disparaged to $angelforgive is 1 ? $MoreTransformations.raven.disparaged + 1 : 1>><</if>>',
             expected: 1
           },
           // 在原版嘲讽结算后追加融合效果，不捕获或重写中间的语言、目标与自愿分支。
           {
             src: '<<brat `1 + $englishtrait` $mouthtarget>>',
-            applyafter: `<<if _ravenOmen>><<combattrauma \`-($englishtrait + 1) * ${speech}\`>><<if $pain gt 0>><<set _ravenPain to $pain>><<set $pain *= 0.85>><<painclamp>><<if $pain lt _ravenPain>><<lpain>><</if>><</if>><</if>>`,
+            applyafter: `<<if _raven_omen>><<combattrauma \`-($englishtrait + 1) * ${speech}\`>><<if $pain gt 0>><<set _raven_pain to $pain>><<set $pain *= 0.85>><<painclamp>><<if $pain lt _raven_pain>><<lpain>><</if>><</if>><</if>>`,
             expected: 1
           },
           // 在原版演说倍率之后相乘，保留目标、拒绝分支与技能等级。
@@ -363,7 +363,7 @@ class Raven extends Transformation {
           // 只有非自愿嘲讽分支的自控恢复翻倍，自愿分支的 submission 不变。
           {
             src: `<<combatcontrol \`(1 + $englishtrait) * ${speech}\`>>`,
-            to: `<<combatcontrol \`(1 + $englishtrait) * ${speech} * (_ravenOmen ? 2 : 1)\`>>`,
+            to: `<<combatcontrol \`(1 + $englishtrait) * ${speech} * (_raven_omen ? 2 : 1)\`>>`,
             expected: 1
           },
           // 技能等级带来的额外言语效果使用同一演说倍率。

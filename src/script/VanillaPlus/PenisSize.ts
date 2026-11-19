@@ -98,6 +98,8 @@ export default function (maplebirch: typeof window.maplebirch) {
   const scene = /(<<switch \$player\.penissize>>(?:(?!<<\/switch>>)[\s\S])*?)(<<case 6>>)/;
   const remaining = /(<<switch \$player\.penissize>>(?:(?!<<case 7>>|<<\/switch>>)[\s\S])*?)(<<case 6>>)/g;
   const widgetPassage: typeof maplebirch.tool.zone.widgetPassage = {
+    // 触及高度沿用原版最大档，保留实际尺寸供独立名称描述读取。
+    'Widgets Masturbation': [{ srcmatchgroup: /(\[(?:\d+,)*\d+\])\[\$player\.penissize\]/g, to: '$1[Math.min($player.penissize, 6)]', expected: 2 }],
     // 设置与名称仍使用原版数据表，现有存档的个人尺寸上限不强制改写。
     'Widgets variablesStatic': [{ srcmatch: /<<set setup\.penisSizes to \[[^\]\n]+\]>>/, applyafter: '<<run setup.penisSizes.push(lanSwitch("gargantuan", "骇人"))>>', expected: 1 }],
     gameStartOnly: [{ src: '<<set $penissizemax to 6>>', to: '<<set $penissizemax to 7>>', expected: 1 }],
@@ -126,8 +128,8 @@ export default function (maplebirch: typeof window.maplebirch) {
         expected: 1
       },
       {
-        src: 'Math.clamp($penisgrowthtimer, 0, 1000)',
-        to: 'Math.clamp($penisgrowthtimer, $player.penissize is 6 ? -1400 : 0, $player.penissize is 7 ? 2400 : 1000)',
+        src: 'Math.clamp($penisgrowthtimer, -400, 1500)',
+        to: 'Math.clamp($penisgrowthtimer, $player.penissize is 6 ? -1400 : -400, $player.penissize is 7 ? 2400 : 1500)',
         expected: 1
       }
     ],
@@ -135,7 +137,14 @@ export default function (maplebirch: typeof window.maplebirch) {
       { src: '<<set $_penisGrowthMin to 0>>', to: '<<set $_penisGrowthMin to ($player.penissize is 6 ? -1400 : 0)>>', expected: 1 },
       { src: '<<set $_penisGrowthMax to 1000>>', to: '<<set $_penisGrowthMax to ($player.penissize is 7 ? 2400 : 1000)>>', expected: 1 }
     ],
-    'Widgets Text': [{ srcmatch: /<<case 6>><<set _text_output to "[^"\n]+">>/, applybefore: '<<case 7>><<set _text_output to lanSwitch("gargantuan", "骇人")>>', expected: 1 }],
+    'Widgets Text': [
+      { srcmatch: /<<case 6>><<set _text_output to "[^"\n]+">>/, applybefore: '<<case 7>><<set _text_output to lanSwitch("gargantuan", "骇人")>>', expected: 1 },
+      {
+        srcmatch: /(<<widget "ballsize">>(?:(?!<<\/widget>>)[\s\S])*?)(?=<<default>>)/,
+        applyafter: '<<case 7>><<set _text_output to [lanSwitch("enormous", "硕大"), lanSwitch("weighty", "沉重"), lanSwitch("bulky", "厚实")].pluck()>>\n\t\t',
+        expected: 1
+      }
+    ],
     'Widgets Settings': [
       {
         srcmatch: /<<set _penisNames to \[[^\]\n]+\]>>/g,
@@ -233,7 +242,6 @@ export default function (maplebirch: typeof window.maplebirch) {
     ['Bath Ask', 1],
     ['Farm Shower', 2],
     ['Swimming Lesson Naked Backstroke', 1],
-    ['School Detention', 2],
     ['Avery Office Warming Paperwork 3', 4]
   ] as const)
     locationPassage[passage] = [{ ...large, expected }];

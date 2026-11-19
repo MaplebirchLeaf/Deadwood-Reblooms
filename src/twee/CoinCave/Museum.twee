@@ -2,8 +2,8 @@
 
 <<widget 'deadwood-coin-museum-link'>>
   <<deadwood-coin-context>>
-  <<if !_coinReady or $combat or !_coinCave.found or !(_coinCave.coins gt 0 or _coinCave.museumCoins gt 0 or _coinCave.appraised)>><<exit>><</if>>
-  <<antiqueicon 'cursed-coin'>><<lanLink `_coinCave.museumCoins gt 0 ? ['Ask to collect the loaned coins', '询问取回借展的金币'] : ['Ask about the island coins', '询问海岛金币的事']` 'Deadwood Coin Museum'>><</lanLink>><br>
+  <<if !_coin_ready or $combat or !_coin_cave.found or !(_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised)>><<exit>><</if>>
+  <<antiqueicon 'cursed-coin'>><<lanLink `_coin_cave.museum_coins gt 0 ? ['Ask to collect the loaned coins', '询问取回借展的金币'] : ['Ask about the island coins', '询问海岛金币的事']` 'Deadwood Coin Museum'>><</lanLink>><br>
 <</widget>>
 
 :: Deadwood Coin Museum
@@ -11,20 +11,20 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Coin Museum'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if _coinReady and !$combat and (_coinCave.coins gt 0 or _coinCave.museumCoins gt 0 or _coinCave.appraised)>>
+<<if _coin_ready and !$combat and (_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised)>>
   <<npc 'Winter'>><<person1>>
-  <<if _coinCave.scene is 'collected'>>
+  <<if _coin_cave.scene is 'collected'>>
     <<lanSwitch 'Winter counts the coins into a pouch and hands it to you. "We have the casts and measurements. I hope you know what you are doing with the originals."' '温特把金币数进钱袋，交还给你，又在账册上划去借展记录。“翻模和记录都做好了。希望你知道该拿它们怎么办。”'>><br><br>
-  <<elseif _coinCave.scene is 'loaned'>>
+  <<elseif _coin_cave.scene is 'loaned'>>
     <<lanSwitch 'Winter places the coins in a lined tray and writes you a receipt. "A temporary loan. Come back whenever you need the originals."' '温特把金币放进垫着软布的托盘，给你开了张借据。“临时借展。需要原物时，随时来取。”'>><br><br>
-  <<elseif _coinCave.coins lte 0 and _coinCave.museumCoins lte 0>>
+  <<elseif _coin_cave.coins lte 0 and _coin_cave.museum_coins lte 0>>
     <<language>>
       <<option 'EN'>>
         Winter opens a notebook at a sketch of the gold coin.
-        <<if _coinCave.bound>>"The account said every coin had to go back. Have you found the others?"<<else>>"I still have the drawings and measurements. Did you learn anything else about where they came from?"<</if>>
+        <<if _coin_cave.bound>>"The account said every coin had to go back. Have you found the others?"<<else>>"I still have the drawings and measurements. Did you learn anything else about where they came from?"<</if>>
       <<option 'CN'>>
         温特翻开笔记，找到绘着金币纹饰的那一页。
-        <<if _coinCave.bound>>“记载里说，必须把取走的金币全部放回去。剩下的都找到了吗？”<<else>>“图样和尺寸都记在这里了。关于它们的来历，你还有什么发现吗？”<</if>>
+        <<if _coin_cave.bound>>“记载里说，必须把取走的金币全部放回去。剩下的都找到了吗？”<<else>>“图样和尺寸都记在这里了。关于它们的来历，你还有什么发现吗？”<</if>>
     <</language>><br><br>
   <<else>>
     <<language>>
@@ -42,29 +42,29 @@
         “水手们的传闻。”温特看了看你苍白的手腕。“但若你打算照着做，最好一枚也别漏。交给别人的，也得找回来。”
     <</language>><br><br>
   <</if>>
-  <<if !_coinCave.appraised and _coinCave.coins gt 0>>
+  <<if !_coin_cave.appraised and _coin_cave.coins gt 0>>
     <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Let Winter record the markings (0:15)', '让温特记录纹饰 (0:15)'] 'Deadwood Coin Museum'>>
-      <<deadwood-coin-context>><<if _coinReady and !$combat and $location is 'museum' and !_coinCave.appraised and _coinCave.coins gt 0>>
-        <<set _coinCave.appraised to true, _coinCave.scene to ''>>
+      <<deadwood-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and !_coin_cave.appraised and _coin_cave.coins gt 0>>
+        <<set _coin_cave.appraised to true, _coin_cave.scene to ''>>
         <<money 10000>><<npcincr 'Winter' love 1>>
         <<pass 15>>
       <</if>>
     <</lanLink>> · <<lanSwitch 'Research fee: ' '考察酬金：'>><<printmoney 10000>><<glove 'Winter'>><br>
   <</if>>
-  <<if _coinCave.appraised and _coinCave.coins gt 0 and !_coinCave.museumCoins>>
+  <<if _coin_cave.appraised and _coin_cave.coins gt 0 and !_coin_cave.museum_coins>>
     <<antiqueicon 'cursed-coin'>><<lanLink ['Lend the coins for a display', '将携带的金币借给温特展览'] 'Deadwood Coin Museum'>>
-      <<deadwood-coin-context>><<if _coinReady and !$combat and $location is 'museum' and _coinCave.appraised and _coinCave.coins gt 0 and !_coinCave.museumCoins>>
-        <<set _coinCave.museumCoins to _coinCave.coins, _coinCave.coins to 0, _coinCave.scene to 'loaned'>>
+      <<deadwood-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and _coin_cave.appraised and _coin_cave.coins gt 0 and !_coin_cave.museum_coins>>
+        <<set _coin_cave.museum_coins to _coin_cave.coins, _coin_cave.coins to 0, _coin_cave.scene to 'loaned'>>
         <<if $museumAntiques.antiques.antiquecursedcoin is 'notFound'>>
           <<museumAntiqueStatus 'antiquecursedcoin' 'found'>><<museumAntiqueStatus 'antiquecursedcoin' 'talk'>>
         <</if>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<if _coinCave.museumCoins gt 0>>
+  <<if _coin_cave.museum_coins gt 0>>
     <<antiqueicon 'cursed-coin'>><<lanLink ['Collect every loaned coin', '取回借展的全部金币'] 'Deadwood Coin Museum'>>
-      <<deadwood-coin-context>><<if _coinReady and !$combat and $location is 'museum' and _coinCave.museumCoins gt 0>>
-        <<set _coinCave.coins += _coinCave.museumCoins, _coinCave.museumCoins to 0, _coinCave.scene to 'collected'>>
+      <<deadwood-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and _coin_cave.museum_coins gt 0>>
+        <<set _coin_cave.coins += _coin_cave.museum_coins, _coin_cave.museum_coins to 0, _coin_cave.scene to 'collected'>>
       <</if>>
     <</lanLink>><br>
   <</if>>

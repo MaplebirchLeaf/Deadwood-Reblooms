@@ -2,14 +2,14 @@
 
 <!-- 礼顿先审成绩，贝利只签监护人许可。原版连续交租次数作为贝利的条件。 -->
 <<widget 'deadwood-reblooms-life-simulation-attendance-link'>>
-  <<if !$RobinExpansion?.bailey_defeated and !$LifeSimulation.school.attendanceExempt and !$LifeSimulation.school.baileySigned and $LifeSimulation.school.leightonApprovalDay gte 0 and Time.hour gte 7 and Time.hour lte 9>>
+  <<if !$RobinExpansion?.bailey_defeated and !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed and $LifeSimulation.school.leighton_approval_day gte 0 and Time.hour gte 7 and Time.hour lte 9>>
     <<icon 'school/exemption.png'>><<lanLink ['Ask Bailey for a class exemption', '请贝利批准免听凭证'] 'Deadwood Reblooms Life Simulation Attendance Approval'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <!-- 原版 Avery 纸牌路线确认贝利住在倒钩街公寓。反抗成功后只在公寓找他。 -->
 <<widget 'deadwood-reblooms-life-simulation-bailey-flat-link'>>
-  <<if $RobinExpansion?.bailey_defeated and !$LifeSimulation.school.attendanceExempt and !$LifeSimulation.school.baileySigned and $LifeSimulation.school.leightonApprovalDay gte 0 and $exposed lt 1 and Time.hour gte 7 and Time.hour lt 21>>
+  <<if $RobinExpansion?.bailey_defeated and !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed and $LifeSimulation.school.leighton_approval_day gte 0 and $exposed lt 1 and Time.hour gte 7 and Time.hour lt 21>>
     <<dooricon>><<lanLink ["Visit Bailey's flat for exemption (0:02)", '去贝利公寓申请免听 (0:02)'] 'Deadwood Reblooms Life Simulation Attendance Approval'>><<pass 2>><</lanLink>><br><br>
   <</if>>
 <</widget>>
@@ -91,10 +91,10 @@
 <!-- 职位申请与新校规提案都必须当面向礼顿提出。 -->
 <<widget 'deadwood-reblooms-life-simulation-school-office-options'>>
   <<if Time.schoolDay and $schoolstate isnot 'early' and $schoolstate isnot 'late' and $pillory.tenant.special.name isnot 'Leighton' and (wearingSchoolOutfit() or Time.hour gte 14)>>
-    <<if !$LifeSimulation.school.attendanceExempt and $LifeSimulation.school.leightonApprovalDay lt 0>>
+    <<if !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
       <<icon 'school/exemption.png'>><<lanLink ['Apply to Leighton for class exemption', '向礼顿申请免听凭证'] 'Deadwood Reblooms Life Simulation Attendance Application'>><</lanLink>><br>
     <</if>>
-    <<if $LifeSimulation.school.baileySigned and !$LifeSimulation.school.attendanceExempt>>
+    <<if $LifeSimulation.school.bailey_signed and !$LifeSimulation.school.attendance_exempt>>
       <<icon 'school/exemption.png'>><<lanLink ['Return the signed exemption form', '交回签好的免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
     <</if>>
     <<if $LifeSimulation.school.role is 'student'>>
@@ -144,9 +144,9 @@
 
 <!-- 原版课堂时段与耳部史莱姆事件先执行，保留衣物时不授予上课入口。 -->
 <<widget 'deadwood-reblooms-life-simulation-school-classroom-dress'>>
-  <<set _schoolDressRejected to maplebirch.get('LifeSimulation').school.requiresNudity and !wearingSchoolOutfit()
+  <<set _school_dress_rejected to maplebirch.get('LifeSimulation').school.requiresNudity and !wearingSchoolOutfit()
     and !pcAreArmsBound('any') and $feetuse isnot 'bound' and !$nextPassage and !$nextPassageCheck>>
-  <<if _schoolDressRejected>>
+  <<if _school_dress_rejected>>
     <<lanSwitch 'The current school rule requires you to attend without clothing. You can change to take part, or keep your clothes and return to the hallways.' '现行校规要求脱衣参加课程。你可以主动更衣后上课，也可以保留衣物，返回走廊。'>><br><br>
     <<if $combat isnot 1 and !$statFreeze and !$replayScene and !$possessed>>
       <<lockericon>><<lanLink ['Undress and continue', '脱衣后继续'] $passage>>
@@ -161,10 +161,10 @@
 <<widget 'deadwood-reblooms-life-simulation-school-store-clothes'>>
   <<if $combat isnot 1 and !$statFreeze and !$replayScene and !$possessed and !pcAreArmsBound('both')>>
     <<silently>>
-      <<set $_schoolLockerOccupied to maplebirch.get('LifeSimulation').school.storedClothes>>
+      <<set $_school_locker_occupied to maplebirch.get('LifeSimulation').school.storedClothes>>
       <<undress 'lifeSimulationSchool'>>
-      <<set $LifeSimulation.school.clothesStored to maplebirch.get('LifeSimulation').school.storedClothes>>
-      <<if $LifeSimulation.school.clothesStored and !$_schoolLockerOccupied>>
+      <<set $LifeSimulation.school.clothes_stored to maplebirch.get('LifeSimulation').school.storedClothes>>
+      <<if $LifeSimulation.school.clothes_stored and !$_school_locker_occupied>>
         <<set $LifeSimulation.school.locker_stored_at to Time.date.timeStamp>>
       <</if>>
       <<exposure>>
@@ -197,7 +197,7 @@
   <<if $passage is 'School Lockers' and maplebirch.get('LifeSimulation').school.storedClothes and $combat isnot 1 and !$statFreeze and !$replayScene and !$possessed and !pcAreArmsBound('both')>>
     <<silently>>
       <<storeon 'lifeSimulationSchool'>>
-      <<set $LifeSimulation.school.clothesStored to maplebirch.get('LifeSimulation').school.storedClothes>>
+      <<set $LifeSimulation.school.clothes_stored to maplebirch.get('LifeSimulation').school.storedClothes>>
       <<exposure>>
     <</silently>>
   <</if>>
@@ -226,28 +226,28 @@
   <<set $_slack to _args.length gt 1 ? _args[1] : 0>>
   <<if _policy>>
     <<set $_need to maplebirch.get('LifeSimulation').school.policyRequirements[_policy]>>
-    <<set $_petitionNeed to Math.max(0, $_need.studentSupport + ($_slack gt 0 ? -$_slack : 10))>>
-    <<set $_staffNeed to Math.max(0, $_need.staffSupport - $_slack)>>
-    <<set $_corruptionNeed to Math.max(0, $_need.corruption - $_slack)>>
-    <<set $_loveNeed to Math.max(0, $_need.leightonLove - $_slack)>>
-    <<set $_townCorruption to $world_corruption_soft is undefined ? 0 : $world_corruption_soft>>
+    <<set $_petition_need to Math.max(0, $_need.student_support + ($_slack gt 0 ? -$_slack : 10))>>
+    <<set $_staff_need to Math.max(0, $_need.staff_support - $_slack)>>
+    <<set $_corruption_need to Math.max(0, $_need.corruption - $_slack)>>
+    <<set $_love_need to Math.max(0, $_need.leightonLove - $_slack)>>
+    <<set $_town_corruption to $world_corruption_soft is undefined ? 0 : $world_corruption_soft>>
     <ul class='journal'>
       <<if $_slack is 0>>
-        <li><<lanSwitch 'School corruption: ' '校内堕落：'>><span @class="_school.corruption gte $_corruptionNeed ? 'green' : 'red'"><<print _school.corruption>></span><span class='gold'><<print ' / ' + $_corruptionNeed>></span></li>
-        <li><<lanSwitch 'Town corruption: ' '城镇堕落：'>><span @class="$_townCorruption gte $_corruptionNeed ? 'green' : 'red'"><<print $_townCorruption>></span><span class='gold'><<print ' / ' + $_corruptionNeed>></span></li>
-        <li><<lanSwitch 'Affection with Leighton: ' '礼顿好感：'>><span @class="C.npc.Leighton.love gte $_loveNeed ? 'green' : 'red'"><<print C.npc.Leighton.love>></span><span class='gold'><<print ' / ' + $_loveNeed>></span></li>
+        <li><<lanSwitch 'School corruption: ' '校内堕落：'>><span @class="_school.corruption gte $_corruption_need ? 'green' : 'red'"><<print _school.corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
+        <li><<lanSwitch 'Town corruption: ' '城镇堕落：'>><span @class="$_town_corruption gte $_corruption_need ? 'green' : 'red'"><<print $_town_corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
+        <li><<lanSwitch 'Affection with Leighton: ' '礼顿好感：'>><span @class="C.npc.Leighton.love gte $_love_need ? 'green' : 'red'"><<print C.npc.Leighton.love>></span><span class='gold'><<print ' / ' + $_love_need>></span></li>
       <</if>>
-      <li><<lanSwitch 'Staff trust: ' '教职工信任：'>><span @class="_school.staffSupport gte $_staffNeed ? 'green' : 'red'"><<print _school.staffSupport>></span><span class='gold'><<print ' / ' + $_staffNeed>></span></li>
-      <li><<if $_slack gt 0>><<lanSwitch 'Student support: ' '学生支持：'>><<else>><<lanSwitch 'Student petition: ' '学生联署：'>><</if>><span @class="_school.studentSupport gte $_petitionNeed ? 'green' : 'red'"><<print _school.studentSupport>></span><span class='gold'><<print ' / ' + $_petitionNeed>></span></li>
+      <li><<lanSwitch 'Staff trust: ' '教职工信任：'>><span @class="_school.staff_support gte $_staff_need ? 'green' : 'red'"><<print _school.staff_support>></span><span class='gold'><<print ' / ' + $_staff_need>></span></li>
+      <li><<if $_slack gt 0>><<lanSwitch 'Student support: ' '学生支持：'>><<else>><<lanSwitch 'Student petition: ' '学生联署：'>><</if>><span @class="_school.student_support gte $_petition_need ? 'green' : 'red'"><<print _school.student_support>></span><span class='gold'><<print ' / ' + $_petition_need>></span></li>
     </ul>
     <<if $_slack gt 0>>
       <i><<lanSwitch 'Both student support and staff trust must qualify. Each threshold is ten below the proposal\'s base requirement.' '学生支持与教职工信任都要达标，门槛各比提案的基础要求低十点。'>></i>
     <<else>>
       <i><<lanSwitch 'School and town corruption must both meet the requirement. Then choose one route: staff trust and Leighton\'s affection, a student petition, or leverage against Leighton.' '校内与城镇堕落都要达标。之后只需走通一条路线：教职工信任加礼顿好感、学生联署，或掌握礼顿的把柄。'>></i><br>
-      <<if $_townCorruption lt $_corruptionNeed>>
+      <<if $_town_corruption lt $_corruption_need>>
         <span class='red'><<lanSwitch 'The town is not yet ready for this policy.' '镇上还无法接受这样的校规。'>></span><br>
       <</if>>
-      <<if C.npc.Leighton.love lt $_loveNeed>>
+      <<if C.npc.Leighton.love lt $_love_need>>
         <span class='pink'><<lanSwitch 'Leighton is not close enough to you to back the staff proposal. A petition or leverage may offer another route.' '礼顿与你的关系还不足以支持教职工提案，也可以尝试联署或施压。'>></span><br>
       <</if>>
       <span @class="$headdrive is 1 or $headblackmailed is 1 ? 'green' : 'red'"><<lanSwitch 'Leverage: ' '把柄：'>><<lanSwitch `($headdrive is 1 or $headblackmailed is 1) ? 'available' : 'not obtained'` `($headdrive is 1 or $headblackmailed is 1) ? '已掌握' : '尚未掌握'`>></span>
@@ -258,11 +258,11 @@
 <<widget 'deadwood-reblooms-life-simulation-school-standing-list'>>
   <ul class='journal'>
     <li>
-      <<lanSwitch 'Student standing: ' '学生声望：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.studentSupport>>
+      <<lanSwitch 'Student standing: ' '学生声望：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.student_support>>
       <<if _args[0]>><<lanSwitch ' (at least ' '（至少 '>> <span class='gold'><<= _args[0]>></span><<lanSwitch ')' '）'>><</if>>
     </li>
     <li>
-      <<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.staffSupport>>
+      <<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.staff_support>>
       <<if _args[0]>><<lanSwitch ' (at least ' '（至少 '>> <span class='gold'><<= _args[0]>></span><<lanSwitch ')' '）'>><</if>>
     </li>
     <li><<lanSwitch 'School corruption: ' '校内堕落：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.corruption true>></li>
@@ -334,7 +334,7 @@
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
 <<if maplebirch.get('LifeSimulation').school.canRequestAttendanceExemption>>
-  <<set $LifeSimulation.school.leightonApprovalDay to Time.days>>
+  <<set $LifeSimulation.school.leighton_approval_day to Time.days>>
   <<lanSwitch 'Leighton signs the school half of the form. "Bring it back with Bailey\'s signature. Until then, lessons are still compulsory."' '礼顿签了学校的那一栏。“拿到贝利的签名再来。在那之前，你还得照常上课。”'>><br><br>
   <span class='gold'><<lanSwitch 'The school review is complete. Bailey\'s permission is still required.' '学校审核已通过，还需贝利许可。'>></span><br>
 <<else>>
@@ -347,7 +347,7 @@
 <<set $location to $RobinExpansion?.bailey_defeated ? 'flats' : 'home'>>
 <<effects>>
 <<npc Bailey>><<person1>>
-<<if $LifeSimulation.school.leightonApprovalDay gte 0 and !$LifeSimulation.school.attendanceExempt and !$LifeSimulation.school.baileySigned>>
+<<if $LifeSimulation.school.leighton_approval_day gte 0 and !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed>>
   <<language>>
     <<option 'EN'>>
       <<if $RobinExpansion?.bailey_defeated>>
@@ -379,11 +379,11 @@
       <</if>>
   <</language>><br><br>
   <<if maplebirch.get('LifeSimulation').school.canSignAttendanceExemption>>
-    <<set $LifeSimulation.school.baileySigned to true>>
+    <<set $LifeSimulation.school.bailey_signed to true>>
     <span class='green'><<lanSwitch 'Bailey has signed the guardian section.' '贝利签了监护人的那一栏。'>></span><br>
     <span class='teal'><i><<lanSwitch 'Take the form back to Leighton before skipping any lessons.' '要把表格交回礼顿，上课才能由你自行安排。'>></i></span><br>
   <</if>>
-<<elseif $LifeSimulation.school.baileySigned and !$LifeSimulation.school.attendanceExempt>>
+<<elseif $LifeSimulation.school.bailey_signed and !$LifeSimulation.school.attendance_exempt>>
   <<lanSwitch 'Bailey has already signed. Take the form back to Leighton.' '贝利已经签字了。把表格交回礼顿。'>><br>
 <<else>>
   <<lanSwitch 'Bailey has no reason to sign another request.' '贝利没理由再签一份申请。'>><br>
@@ -396,8 +396,8 @@
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
 <<if maplebirch.get('LifeSimulation').school.canGrantAttendanceExemption>>
-  <<set $LifeSimulation.school.attendanceExempt to true>>
-  <<set $LifeSimulation.school.attendanceDay to Time.days>>
+  <<set $LifeSimulation.school.attendance_exempt to true>>
+  <<set $LifeSimulation.school.attendance_day to Time.days>>
   <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form, and files it. "The choice to attend is yours now. The exams are not going away."' '礼顿核对贝利的签名，在表格上盖章并归档。“来不来上课由你决定，考试可不会因此取消。”'>><br><br>
   <span class='green'><<lanSwitch 'Missing lessons will no longer count as truancy.' '缺课不再记作旷课。'>></span><br>
   <<lanSwitch 'Your exemption remains separate from any student council position.' '免听凭证与学生会职务分别办理。'>><br>
@@ -413,8 +413,8 @@
 <<effects>>
 <<set _school to $LifeSimulation.school>>
 <<set _policies to maplebirch.get("LifeSimulation").school.policies>>
-<<set _availablePolicies to _policies.slice(0, _policies.indexOf(_school.dress.highest) + 1)>>
-<<set _canSelect to _school.role is 'president' and _school.dress.proposal is null and _school.dress.trialUntil is 0>>
+<<set _available_policies to _policies.slice(0, _policies.indexOf(_school.dress.highest) + 1)>>
+<<set _can_select to _school.role is 'president' and _school.dress.proposal is null and _school.dress.trial_until is 0>>
 <h1 class='header gold bold'><<lanSwitch "Student affairs noticeboard" "学生事务公告栏">></h1>
 <<language>>
   <<option 'EN'>>
@@ -438,7 +438,7 @@
   <</if>>
 </ul>
 <<deadwood-reblooms-life-simulation-school-standing-list>>
-<<if _school.attendanceExempt>>
+<<if _school.attendance_exempt>>
   <span class='green'><<lanSwitch 'Leighton and Bailey approved your exemption from class attendance.' '礼顿与贝利已批准免听凭证，不上课也不会记缺课。'>></span><br>
 <</if>>
 <br>
@@ -505,12 +505,12 @@
     <<option 'CN'>>
       试行期已经结束，这项校规需要正式复核。
   <</language>><br><br>
-<<elseif _school.dress.trialUntil gt Time.days>>
+<<elseif _school.dress.trial_until gt Time.days>>
   <<language>>
     <<option 'EN'>>
-      The current rule remains on trial for <<print _school.dress.trialUntil - Time.days>> more days.
+      The current rule remains on trial for <<print _school.dress.trial_until - Time.days>> more days.
     <<option 'CN'>>
-      当前校规还将试行 <<print _school.dress.trialUntil - Time.days>> 天。
+      当前校规还将试行 <<print _school.dress.trial_until - Time.days>> 天。
   <</language>><br><br>
 <<elseif maplebirch.get("LifeSimulation").school.canProposePolicy>>
   <<language>>
@@ -521,7 +521,7 @@
   <</language>><br><br>
 <</if>>
 
-<<if _canSelect and _availablePolicies.length gt 1>>
+<<if _can_select and _available_policies.length gt 1>>
   <<lanSwitch 'Earlier rules that survived review remain on file. As president, you may reinstate one without repeating its trial.' '通过复核的旧规定仍留在档案里。作为学生会长，你可以恢复其中一项，无须重新试行。'>><br><br>
   <<assignmenticon>><<lanLink ['Choose an approved dress policy', '选择已批准的着装规范'] 'Deadwood Reblooms Life Simulation Dress Selection'>><</lanLink>><br><br>
 <</if>>
@@ -534,21 +534,21 @@
 <<effects>>
 <<set _school to $LifeSimulation.school>>
 <<set _policies to maplebirch.get("LifeSimulation").school.policies>>
-<<set _availablePolicies to _policies.slice(0, _policies.indexOf(_school.dress.highest) + 1)>>
-<<set _canSelect to _school.role is 'president' and _school.dress.proposal is null and _school.dress.trialUntil is 0>>
+<<set _available_policies to _policies.slice(0, _policies.indexOf(_school.dress.highest) + 1)>>
+<<set _can_select to _school.role is 'president' and _school.dress.proposal is null and _school.dress.trial_until is 0>>
 <h1 class='header gold bold'><<lanSwitch 'Approved dress policies' '已批准的着装规范'>></h1>
-<<if _canSelect and _availablePolicies.length gt 1>>
+<<if _can_select and _available_policies.length gt 1>>
   <<lanSwitch 'The board keeps a copy of every rule that passed its trial. Choose which one to put back into effect.' '公告栏保存着每条通过试行的规定。你可以选择其中一条恢复执行。'>><br><br>
-  <<for _policy range _availablePolicies>>
+  <<for _policy range _available_policies>>
     <<if _policy isnot $LifeSimulation.school.dress.active>>
-      <<set _policyLabel to maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _policy)>>
+      <<set _policy_label to maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _policy)>>
       <<capture _policy>>
-        <<assignmenticon>><<lanLink _policyLabel 'Deadwood Reblooms Life Simulation School Board'>><<run maplebirch.get("LifeSimulation").school.selectPolicy(_policy)>><</lanLink>><br>
+        <<assignmenticon>><<lanLink _policy_label 'Deadwood Reblooms Life Simulation School Board'>><<run maplebirch.get("LifeSimulation").school.selectPolicy(_policy)>><</lanLink>><br>
       <</capture>>
     <</if>>
   <</for>>
 <<else>>
-  <<if _canSelect>>
+  <<if _can_select>>
     <<lanSwitch 'No earlier dress rule has been approved yet.' '目前还没有通过复核的旧校规。'>><br>
   <<elseif _school.role isnot 'president'>>
     <span class='blue'><i><<lanSwitch 'Only the student council president can restore an older rule.' '只有学生会长才能恢复旧校规。'>></i></span><br>
@@ -836,10 +836,10 @@
 <<schooleffects>>
 <<effects>>
 <<set _student to $LifeSimulation.school.duties.target>>
-<<set _loveBefore to _student ? C.npc[_student].love : 0>>
-<<set _kylarClose to _student is 'Kylar' and C.npc.Kylar.love gte 30>>
+<<set _love_before to _student ? C.npc[_student].love : 0>>
+<<set _kylar_close to _student is 'Kylar' and C.npc.Kylar.love gte 30>>
 <<set _invitation to maplebirch.get("LifeSimulation").school.inviteStudent()>>
-<<set _loveChange to _student ? C.npc[_student].love - _loveBefore : 0>>
+<<set _love_change to _student ? C.npc[_student].love - _love_before : 0>>
 <<if _invitation is 'accepted' or _invitation is 'refused'>>
   <<npc _student>><<person1>>
 <</if>>
@@ -874,7 +874,7 @@
           你凑近惠特尼，邀对方避开人群。惠特尼坏笑起来：“总算知道那块徽章该怎么用了？”惠特尼叫朋友们让开入口，随后领着你往空教室走。
       <</language>>
   <</switch>>
-  <<if _loveChange gt 0>>
+  <<if _love_change gt 0>>
     <<glove _student>>
   <</if>>
   <br>
@@ -908,7 +908,7 @@
             凯拉尔抱紧被涂写的书，瞪了你一眼：“现在才看见我？”那股怒气截断了你的邀约。凯拉尔独自从侧门进了学校。
         <</language>>
       <<else>>
-        <<if _kylarClose>>
+        <<if _kylar_close>>
           <<language>>
             <<option 'EN'>>
               Kylar looks down at the writing on <<his>> book and shakes <<his>> head. "Not today," <<he>> says, and then, quieter, "Not today, <<kylar_pet_name>>. Please." Kylar slips through the side door before you can say more.
@@ -932,7 +932,7 @@
           惠特尼笑出了声，却退开一步：“等你不拿那块徽章冲我摆架子，再来问。”惠特尼用肩膀挤开堵着门的人，转身走了。
       <</language>>
   <</switch>>
-  <<if _loveChange lt 0>>
+  <<if _love_change lt 0>>
     <<llove _student>>
   <</if>>
   <br>
@@ -1039,8 +1039,8 @@
 <<schooleffects>>
 <<effects>>
 <<set _student to $LifeSimulation.school.duties.target>>
-<<set _loveBefore to _student ? C.npc[_student].love : 0>>
-<<set _whitneyClose to _student is 'Whitney' and (C.npc.Whitney.love gte 25 or $whitneyromance is 1)>>
+<<set _love_before to _student ? C.npc[_student].love : 0>>
+<<set _whitney_close to _student is 'Whitney' and (C.npc.Whitney.love gte 25 or $whitneyromance is 1)>>
 <<if maplebirch.get("LifeSimulation").school.finishDuty($phase)>>
   <<npc _student>><<person1>>
   <<if _student is 'Robin'>>
@@ -1147,7 +1147,7 @@
           你把惠特尼的名字和堵门经过写进报告。惠特尼骂了你一句，你举起写好的记录，惠特尼才让开。学生们赶紧从旁边通过。
       <</language>>
     <<elseif $phase is 'mediate'>>
-      <<if _whitneyClose>>
+      <<if _whitney_close>>
         <<language>>
           <<option 'EN'>>
             You tell Whitney to let the students pass. Whitney gives you a crooked smile and steps aside, making a show of obeying only because you asked. You keep the queue moving until the gate clears.
@@ -1169,7 +1169,7 @@
         <<option 'CN'>>
           你警告惠特尼，再堵着校门就叫礼顿过来问责。
       <</language>>
-      <<if _whitneyClose>>
+      <<if _whitney_close>>
         <<lanSwitch "Whitney's smile disappears. Whitney does not answer for a while." '惠特尼脸上的笑容消失了，好一会儿都没再开口。'>>
       <<else>>
         <span class='red'><<lanSwitch '"This is not over," Whitney mutters.' '“这事没完。”惠特尼低声说。'>></span>
@@ -1184,11 +1184,11 @@
       <</language>>
     <</if>>
   <</if>>
-  <<set _loveChange to C.npc[_student].love - _loveBefore>>
-  <<if _loveChange gt 0>>
+  <<set _love_change to C.npc[_student].love - _love_before>>
+  <<if _love_change gt 0>>
     <<glove _student>>
   <</if>>
-  <<if _loveChange lt 0>>
+  <<if _love_change lt 0>>
     <<llove _student>>
   <</if>>
   <br><<deadwood-reblooms-life-simulation-school-feedback>>
@@ -1223,9 +1223,9 @@
     <span class='blue'><i><<lanSwitch 'Only the student council president may submit a dress proposal.' '只有学生会长可以提出着装校规。'>></i></span><br>
   <<elseif $LifeSimulation.school.dress.proposal>>
     <span class='blue'><<lanSwitch 'Leighton has not decided on your previous proposal.' '礼顿还没有决定是否批准上一份提案。'>></span><br>
-  <<elseif $LifeSimulation.school.dress.trialUntil gt 0>>
+  <<elseif $LifeSimulation.school.dress.trial_until gt 0>>
     <span class='blue'><<lanSwitch 'The current dress rule is still awaiting its review.' '现行着装校规还在等待复核。'>></span><br>
-  <<elseif $LifeSimulation.school.dress.cooldownUntil gt Time.days>>
+  <<elseif $LifeSimulation.school.dress.cooldown_until gt Time.days>>
     <span class='blue'><<lanSwitch 'You must wait before proposing another dress rule.' '还得再等几天，才能提出下一项着装校规。'>></span><br>
   <<else>>
     <span class='blue'><<lanSwitch 'Every dress rule has already been considered.' '所有着装校规都已提出。'>></span><br>

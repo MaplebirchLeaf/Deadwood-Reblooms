@@ -27,7 +27,7 @@ export default function (maplebirch: typeof window.maplebirch) {
           title,
           [
             { srcmatch: /<<historyicon>>/g, applybefore: '<<deadwood-reblooms-sydney-science-transfer-link>>\n', expected: index === 0 ? 6 : 1 },
-            ...(index === 0 ? [{ src: '<<if $sydneyScience is 1>>', applybefore: '<<if $sydneyScience isnot 1>><<set $SydneyExpansion.scienceHint to true>><</if>>', expected: 1 }] : [])
+            ...(index === 0 ? [{ src: '<<if $sydneyScience is 1>>', applybefore: '<<if $sydneyScience isnot 1>><<set $SydneyExpansion.science_hint to true>><</if>>', expected: 1 }] : [])
           ]
         ])
       ),
