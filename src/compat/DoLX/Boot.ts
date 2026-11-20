@@ -3,7 +3,7 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 type ScriptRule = { fileName: string; from: string; to: string };
 type PassageRule = { passage: string; replace?: string };
 
-export default function adaptBoot(maplebirch: MaplebirchCore): void {
+export default function Boot(maplebirch: MaplebirchCore): void {
   const plugins = maplebirch.services.addonPlugin.info.get('deadwood-reblooms')?.mod.bootJson.addonPlugin;
   if (!plugins) return;
   const patcher = plugins.find(plugin => plugin.modName === 'ReplacePatcher' && plugin.addonName === 'ReplacePatcherAddon');

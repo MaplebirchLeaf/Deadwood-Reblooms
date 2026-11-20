@@ -1,5 +1,3 @@
-// ./src/scripts/main.ts
-
 import DoLP from '../compat/DoLP';
 import DoLX from '../compat/DoLX';
 import NewWorld from '../compat/NewWorld';
@@ -33,6 +31,7 @@ if (maplebirch.get('NPCTransformations')) NPCTransformations(maplebirch);
 if (maplebirch.get('NPCSidebarPortrait')) NPCSidebarPortrait(maplebirch);
 if (maplebirch.get('Finance')) Finance(maplebirch);
 if (maplebirch.get('VanillaPlus')) VanillaPlus(maplebirch);
+// 停用理智模块时，场景仍可能调用其宏。
 Psyche(maplebirch);
 if (maplebirch.get('Sydney')) Sydney(maplebirch);
 if (maplebirch.get('Robin')) Robin(maplebirch);
@@ -42,9 +41,10 @@ if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);
 if (maplebirch.get('Orchard')) Orchard(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
+// 武器类型说明随服装目录加载。
 StreetLife(maplebirch);
 
-// 各模块的普通注入登记完后，再按当前原版源码选择对应兼容规则。
+// 底版适配在模组补丁登记完成后应用。
 DoLP(maplebirch);
 DoLX(maplebirch);
 NewWorld(maplebirch);

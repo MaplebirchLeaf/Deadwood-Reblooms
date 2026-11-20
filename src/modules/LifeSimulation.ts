@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation.ts
-
 import Achievements from './Achievements';
 import Module from './Module';
 import AcademicHonours from './LifeSimulation/AcademicHonours';
@@ -30,7 +28,7 @@ class LifeSimulation extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'LifeSimulation');
+    Achievements(this.core, 'LifeSimulation');
     this.pool_party.preInit();
     this.medicine.preInit();
     this.core.on(':variable', () => this.hands.setup());

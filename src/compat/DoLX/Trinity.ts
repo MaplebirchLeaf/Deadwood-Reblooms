@@ -1,6 +1,6 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-export default function adaptTrinity(maplebirch: MaplebirchCore): void {
+export default function Trinity(maplebirch: MaplebirchCore): void {
   if (!maplebirch.get('VanillaPlus')) return;
   const mirror = maplebirch.tool.zone.widgetPassage['Widgets Mirror'];
   // DoLX 没有原版的神圣形态卡，改用下方原生部件控件，不重复套用原版卡片补丁。

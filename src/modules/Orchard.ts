@@ -1,5 +1,3 @@
-// ./src/modules/Orchard.ts
-
 import Achievements from './Achievements';
 import Module from './Module';
 import type Robin from './Robin';
@@ -203,7 +201,7 @@ class Orchard extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'Orchard');
+    Achievements(this.core, 'Orchard');
     this.remy.preInit();
     // 天气变化时及时补水。再次读入同一雨天存档不会重触发 onEnter，推进前仍需核对。
     this.core.dynamic.regWeatherEvent(':deadwood-orchard-rain', {

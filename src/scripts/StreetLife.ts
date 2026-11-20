@@ -3,7 +3,7 @@ import SmugglerPub from './StreetLife/SmugglerPub';
 
 export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   const weaponTrait = () => {
-    // 原版 clothingtrait 按 type 读取这张表及同名图标，物品标识不能只有 type 而没有说明。
+    // 原版 clothingtrait 使用装备类型查找说明和同名图标。
     setup.shopDetails.weapon = {
       name: maplebirch.t('deadwood-reblooms:clothing-type:weapon:name'),
       desc: maplebirch.t('deadwood-reblooms:clothing-type:weapon:description'),
@@ -12,7 +12,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   };
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
-  // 服装目录独立于模块开关加载，类型说明常驻，玩法只在模块启用时接入。
   if (!maplebirch.get('StreetLife')) return;
   maplebirch.tool.patch.traits.add(
     {

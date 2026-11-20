@@ -1,5 +1,3 @@
-// ./src/modules/Whitney.ts
-
 import Achievements from './Achievements';
 import Module from './Module';
 import { DEFAULT_WHITNEY_EXPANSION_STATE } from './constants';
@@ -11,7 +9,7 @@ class Whitney extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'Whitney');
+    Achievements(this.core, 'Whitney');
     this.core.npc.Pregnancy.add('Whitney', { canBePregnant: true });
   }
 }

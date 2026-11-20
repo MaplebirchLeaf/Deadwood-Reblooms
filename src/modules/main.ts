@@ -1,5 +1,3 @@
-// ./src/modules/main.ts
-
 import DeadwoodReblooms from './DeadwoodReblooms';
 import UnLockCheatAndCombatStatusDisplay from './UnLockCheatAndCombatStatusDisplay';
 import LongerCombat from './LongerCombat';

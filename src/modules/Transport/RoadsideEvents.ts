@@ -1,5 +1,3 @@
-// ./src/modules/Transport/TravelEvents.ts
-
 import type Transport from '../Transport';
 
 export interface RoadsideEvent {
@@ -62,7 +60,9 @@ export type RoadAction =
   | 'fine'
   | 'surrender';
 
-export default class TravelEvents {
+const TRAVEL_PASSAGE = 'Deadwood Transport Travel';
+
+export default class RoadsideEvents {
   public constructor(private readonly transport: Transport) {}
 
   public roll(destination: string, minutes: number, commute: boolean): RoadsideEvent | undefined {
@@ -122,7 +122,7 @@ export default class TravelEvents {
       this.pending &&
       !!trip?.event?.started &&
       !trip.event.combat &&
-      this.transport.core.passage.title === 'Deadwood Transport Travel' &&
+      this.transport.core.passage.title === TRAVEL_PASSAGE &&
       this.transport.ready &&
       !V.eventforced &&
       !V.frozenValues &&
@@ -207,64 +207,13 @@ export default class TravelEvents {
 
   public resolve(action: RoadAction): boolean {
     if (!this.can(action)) return false;
+    if (action === 'fix_together' || action === 'force_together') return this.resolveWithPassenger(action);
+    if (action === 'check') return this.checkPoliceStop();
+
     const transport = this.transport;
     const trip = transport.state.trip!;
     const event = trip.event!;
     const vehicle = transport.vehicle!;
-    if (action === 'fix_together' || action === 'force_together') {
-      const helpers = transport.companions.aboard.filter(name => name !== 'Robin' || C.npc.Robin.trauma < 40);
-      const location = V.location;
-      const point = vehicle.point;
-      const minutes = action === 'fix_together' ? 20 : 3;
-      const end = Time.date.timeStamp + minutes * 60;
-      // 先消耗本次事件和耗材；协作者离场时，补足单人耗时，不保留协作优惠。
-      event.resolved = true;
-      if (action === 'fix_together') transport.state.repair_parts.motor--;
-      transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
-      const valid = () =>
-        transport.core.get('Transport') === transport &&
-        transport.state.trip === trip &&
-        trip.event === event &&
-        transport.vehicle === vehicle &&
-        vehicle.point === point &&
-        transport.canDepart &&
-        transport.core.passage.title === 'Deadwood Transport Travel' &&
-        V.location === location &&
-        !V.eventforced &&
-        !V.frozenValues &&
-        !V.nextPassage &&
-        !V.nextPassageCheck;
-      if (!valid() || Time.date.timeStamp < end) {
-        if (transport.state.trip === trip && trip.event === event) this.stop(false);
-        return false;
-      }
-      const helped = helpers.some(name => transport.companions.aboard.includes(name) && (name !== 'Robin' || C.npc.Robin.trauma < 40));
-      if (!helped) {
-        const rest = action === 'fix_together' ? 10 : 1;
-        const finish = Time.date.timeStamp + rest * 60;
-        transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${rest}>>`);
-        if (!valid() || Time.date.timeStamp < finish) {
-          if (transport.state.trip === trip && trip.event === event) this.stop(false);
-          return false;
-        }
-      }
-      event.outcome = action === 'fix_together' ? (helped ? 'fixed_together' : 'fixed') : helped ? 'force_together' : 'force';
-      transport.core.SugarCube.Wikifier.wikifyEval(action === 'fix_together' ? '<<housekeeping 2>>' : `<<physique 1>><<tiredness ${helped ? 1 : 3}>>`);
-      return true;
-    }
-    if (event.kind === 'police' && action === 'check') {
-      event.checked = true;
-      transport.core.SugarCube.Wikifier.wikifyEval('<<pass 3>>');
-      if (transport.state.trip !== trip) return false;
-      const interrupted = !!V.nextPassage || !!V.nextPassageCheck || transport.core.passage.title !== 'Deadwood Transport Travel';
-      if (!transport.canDepart || interrupted) this.stop(!interrupted);
-      else if (window.crimeSumCurrent() < 1000 && (event.drunk ?? 0) < 120) {
-        // 核查结束时读取当前罪证。醉驾仍按出发快照，不因途中醒酒放行。
-        event.resolved = true;
-        event.outcome = 'cleared';
-      }
-      return true;
-    }
     if (
       action === 'fight' ||
       (action === 'escape' && ['roadblock', 'police'].includes(event.kind) && (event.roll ?? 99) >= this.escapeChance) ||
@@ -345,7 +294,7 @@ export default class TravelEvents {
     }
     this.transport.core.SugarCube.Wikifier.wikifyEval(effects + (minutes ? `<<pass ${minutes}>>` : ''));
     if (transport.state.trip !== trip) return false;
-    const interrupted = !!V.nextPassage || !!V.nextPassageCheck || transport.core.passage.title !== 'Deadwood Transport Travel';
+    const interrupted = this.passageInterrupted(TRAVEL_PASSAGE);
     if (stop || !transport.canDepart || interrupted) this.stop(!interrupted);
     return true;
   }
@@ -415,7 +364,7 @@ export default class TravelEvents {
     const injury = police && V.enemyhealth < V.enemyhealthmax ? '<<crimeUp 400 "assault">>' : '';
     transport.core.SugarCube.Wikifier.wikifyEval(`${injury}<<clotheson>><<endcombat>>${event.outcome === 'stolen' ? '<<stress 12>>' : ''}`);
     V.outside = 1;
-    const interrupted = !!V.nextPassage || !!V.nextPassageCheck || transport.core.passage.title !== 'Deadwood Transport Road Fight Finish';
+    const interrupted = this.passageInterrupted('Deadwood Transport Road Fight Finish');
     if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || !transport.canDepart || interrupted)) this.stop(!interrupted);
     return true;
   }
@@ -460,7 +409,7 @@ export default class TravelEvents {
   public get available(): boolean {
     const trip = this.transport.state.trip;
     return (
-      this.transport.core.passage.title === 'Deadwood Transport Travel' &&
+      this.transport.core.passage.title === TRAVEL_PASSAGE &&
       this.transport.ready &&
       !V.eventforced &&
       !V.frozenValues &&
@@ -493,7 +442,7 @@ export default class TravelEvents {
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
     if (
       this.transport.core.get('Transport') !== this.transport ||
-      this.transport.core.passage.title !== 'Deadwood Transport Travel' ||
+      this.transport.core.passage.title !== TRAVEL_PASSAGE ||
       !this.transport.ready ||
       V.eventforced ||
       V.frozenValues ||
@@ -510,5 +459,71 @@ export default class TravelEvents {
     event.action = tools ? 'tools' : 'help';
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<stress -${tools ? 2 : 1}>>`);
     return true;
+  }
+
+  private resolveWithPassenger(action: 'fix_together' | 'force_together'): boolean {
+    const transport = this.transport;
+    const { core, companions } = transport;
+    const trip = transport.state.trip!;
+    const event = trip.event!;
+    const vehicle = transport.vehicle!;
+    const helpers = companions.aboard.filter(name => name !== 'Robin' || C.npc.Robin.trauma < 40);
+    const location = V.location;
+    const point = vehicle.point;
+    const stillAtEncounter = () =>
+      core.get('Transport') === transport &&
+      transport.state.trip === trip &&
+      trip.event === event &&
+      transport.vehicle === vehicle &&
+      vehicle.point === point &&
+      transport.canDepart &&
+      core.passage.title === TRAVEL_PASSAGE &&
+      V.location === location &&
+      !V.eventforced &&
+      !V.frozenValues &&
+      !V.nextPassage &&
+      !V.nextPassageCheck;
+    const advance = (minutes: number): boolean => {
+      const end = Time.date.timeStamp + minutes * 60;
+      core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
+      if (!stillAtEncounter() || Time.date.timeStamp < end) {
+        if (transport.state.trip === trip && trip.event === event) this.stop(false);
+        return false;
+      }
+      return true;
+    };
+
+    const repair = action === 'fix_together';
+    // 先消耗事件和耗材。同行者中途离开时，补足单人耗时。
+    event.resolved = true;
+    if (repair) transport.state.repair_parts.motor--;
+    if (!advance(repair ? 20 : 3)) return false;
+    const helped = helpers.some(name => companions.aboard.includes(name) && (name !== 'Robin' || C.npc.Robin.trauma < 40));
+    if (!helped && !advance(repair ? 10 : 1)) return false;
+
+    event.outcome = repair ? (helped ? 'fixed_together' : 'fixed') : helped ? 'force_together' : 'force';
+    core.SugarCube.Wikifier.wikifyEval(repair ? '<<housekeeping 2>>' : `<<physique 1>><<tiredness ${helped ? 1 : 3}>>`);
+    return true;
+  }
+
+  private checkPoliceStop(): boolean {
+    const transport = this.transport;
+    const trip = transport.state.trip!;
+    const event = trip.event!;
+    event.checked = true;
+    transport.core.SugarCube.Wikifier.wikifyEval('<<pass 3>>');
+    if (transport.state.trip !== trip) return false;
+    const interrupted = this.passageInterrupted(TRAVEL_PASSAGE);
+    if (!transport.canDepart || interrupted) this.stop(!interrupted);
+    else if (window.crimeSumCurrent() < 1000 && (event.drunk ?? 0) < 120) {
+      // 核查结束时读取当前罪证。醉驾仍按出发快照，不因途中醒酒放行。
+      event.resolved = true;
+      event.outcome = 'cleared';
+    }
+    return true;
+  }
+
+  private passageInterrupted(expectedPassage: string): boolean {
+    return !!V.nextPassage || !!V.nextPassageCheck || this.transport.core.passage.title !== expectedPassage;
   }
 }

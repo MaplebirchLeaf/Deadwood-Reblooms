@@ -1,5 +1,3 @@
-// ./src/modules/MoreTransformations.ts
-
 import Achievements from './Achievements';
 import Whale from './MoreTransformations/Whale';
 import Horse from './MoreTransformations/Horse';
@@ -129,7 +127,7 @@ class MoreTransformations extends Module {
   public override preInit(): void {
     super.preInit();
     // 转化会衰减，成就只在首次达到完整形态时授予。
-    Achievements.add(this.core, 'MoreTransformations');
+    Achievements(this.core, 'MoreTransformations');
 
     this.Whale.apply(this.core);
     this.Horse.apply(this.core);

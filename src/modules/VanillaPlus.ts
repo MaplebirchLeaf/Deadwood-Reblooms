@@ -1,5 +1,3 @@
-// ./src/modules/VanillaPlus.ts
-
 import Achievements from './Achievements';
 import boosts from '../assets/vanilla-plus/boosts.json';
 import progress from '../assets/vanilla-plus/progress.json';
@@ -41,7 +39,7 @@ class VanillaPlus extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'VanillaPlus');
+    Achievements(this.core, 'VanillaPlus');
     this.beauty.preInit();
     this.deviancy.preInit();
     this.divineTransformations.preInit(this.core);

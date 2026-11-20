@@ -1,5 +1,3 @@
-// ./src/modules/Finance.ts
-
 import Module from './Module';
 import Achievements from './Achievements';
 import RealEstate, { type RealEstateState } from './Finance/RealEstate';
@@ -323,7 +321,7 @@ class Finance extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'Finance');
+    Achievements(this.core, 'Finance');
     this.realEstate.preInit();
     this.company.avery.preInit();
     this.company.suite.preInit();

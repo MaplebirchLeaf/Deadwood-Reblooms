@@ -36,7 +36,7 @@ export default class StreetLife extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'StreetLife');
+    Achievements(this.core, 'StreetLife');
     this.core.on(':passagestart', () => {
       if (V.StreetLife?.races) this.races.enterPassage();
     });

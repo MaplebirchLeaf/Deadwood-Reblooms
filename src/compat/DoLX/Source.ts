@@ -1,14 +1,14 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import adaptRobin from './Robin';
+import Robin from './Robin';
 
 type Rule = [RegExp, string];
 
-export default function patchSource(maplebirch: MaplebirchCore): void {
+export default function Source(maplebirch: MaplebirchCore): void {
   const manager = maplebirch.services.addonPlugin;
   const previous = manager.SC2DataManager.getSC2DataInfoAfterPatch();
   if (!previous.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) return;
   const data = previous.cloneSC2DataInfo();
-  adaptRobin(maplebirch);
+  Robin(maplebirch);
   const floor = (stat: string) => `maplebirch.get('VanillaPlus')?.minimum('${stat}') ?? 0`;
   const max = (stat: string, original: string) => {
     const ceiling = `(maplebirch.get('VanillaPlus') && V.VanillaPlus?.lock?.${stat} ? Math.floor(${original} * 1.25) : ${original})`;

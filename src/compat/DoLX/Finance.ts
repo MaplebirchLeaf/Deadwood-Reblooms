@@ -1,16 +1,15 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import type Finance from '../../modules/Finance';
 
 type EconomySetup = typeof setup & {
   inflation: { spendPrice(amount: number, source?: unknown): number; rentPayable(): number };
   hbsc: { paymentBalance(source?: unknown): number };
 };
 
-export default function adaptFinance(maplebirch: MaplebirchCore): void {
-  const finance = maplebirch.get('Finance') as Finance | undefined;
+export default function Finance(core: MaplebirchCore): void {
+  const finance = core.get('Finance');
   if (!finance) return;
-  const zone = maplebirch.tool.zone;
-  const passages = maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map;
+  const zone = core.tool.zone;
+  const passages = core.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map;
 
   // 这些购买判断已由 DoLX 的通胀/HBSC 接口负责，余额桥接保留两套银行卡各自扣款。
   for (const group of [zone.locationPassage, zone.widgetPassage]) {
@@ -33,7 +32,7 @@ export default function adaptFinance(maplebirch: MaplebirchCore): void {
   };
   for (const [title, source] of Object.entries(merchants)) {
     const group = passages.get(title)?.tags.includes('widget') ? 'widgetPassage' : 'locationPassage';
-    maplebirch.tool.inject({
+    core.tool.inject({
       [group]: {
         [title]: [
           {
@@ -53,7 +52,7 @@ export default function adaptFinance(maplebirch: MaplebirchCore): void {
       }
     });
   }
-  maplebirch.tool.inject({
+  core.tool.inject({
     locationPassage: {
       'Shopping Centre': [{ srcmatchgroup: /setup\.inflation\.canAfford\((5000|10000|1000|200000)\)/g, to: 'setup.inflation.canAfford($1, "shopping")', expected: 4 }],
       'Temple Prayer': [
@@ -78,7 +77,7 @@ export default function adaptFinance(maplebirch: MaplebirchCore): void {
   });
 
   // 原生租金提示与最终扣租共享同一余额口径，不把未授权或定期账户纳入。
-  maplebirch.tool.onInit(() => {
+  core.tool.onInit(() => {
     const economy = setup as EconomySetup;
     const paymentBalance = economy.hbsc.paymentBalance.bind(economy.hbsc);
     const rentPayable = economy.inflation.rentPayable.bind(economy.inflation);

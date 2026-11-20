@@ -1,5 +1,3 @@
-// ./src/modules/Sydney.ts
-
 import Achievements from './Achievements';
 import Module from './Module';
 import { DEFAULT_SYDNEY_EXPANSION_STATE } from './constants';
@@ -76,7 +74,7 @@ class Sydney extends Module {
 
   public override preInit(): void {
     super.preInit();
-    Achievements.add(this.core, 'Sydney');
+    Achievements(this.core, 'Sydney');
     this.core.npc.Pregnancy.add('Sydney', { canBePregnant: true });
     this.core.dynamic.regStateEvent('gate', 'deadwood-sydney-science-inspection', {
       extra: { passage: ['Science Lesson'] },

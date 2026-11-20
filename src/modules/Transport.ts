@@ -1,5 +1,3 @@
-// ./src/modules/Transport.ts
-
 import Module from './Module';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
 import DrivingSchool from './Transport/DrivingSchool';
@@ -8,7 +6,7 @@ import Repairs from './Transport/Repairs';
 import Maintenance from './Transport/Maintenance';
 import Companions from './Transport/Companions';
 import Commute, { type AveryReply, type Ride } from './Transport/Commute';
-import TravelEvents, { type RoadsideEvent } from './Transport/TravelEvents';
+import RoadsideEvents, { type RoadsideEvent } from './Transport/RoadsideEvents';
 import Taxi, { type TaxiLeg, type TaxiState } from './Transport/Taxi';
 
 interface Journey {
@@ -91,7 +89,7 @@ class Transport extends Module {
   public readonly maintenance = new Maintenance(this);
   public readonly companions = new Companions(this);
   public readonly commute = new Commute(this);
-  public readonly events = new TravelEvents(this);
+  public readonly events = new RoadsideEvents(this);
   public readonly taxi = new Taxi(this);
   public external_bicycle = false;
   private trail_menu = false;

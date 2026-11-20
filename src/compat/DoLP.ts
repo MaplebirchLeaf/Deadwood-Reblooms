@@ -1,12 +1,10 @@
-// ./src/compat/DoLP.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import adaptBike from './Bike';
+import Bike from './Bike';
 
 export default function DoLP(maplebirch: MaplebirchCore): void {
   const data = maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch();
   const passages = data.passageDataItems.map;
-  if (passages.get('Widgets Version Info')?.content.includes('Degrees of Lewdity Plus') && !data.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) adaptBike(maplebirch);
+  if (passages.get('Widgets Version Info')?.content.includes('Degrees of Lewdity Plus') && !data.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) Bike(maplebirch);
   // DoLP 先合计恢复并应用酒精、兽化倍率，只在实际扣除时缩放一次。
   if (maplebirch.get('MoreTransformations') && passages.get('Widgets Sleep')?.content.includes('<<set $tiredness -= Math.round(_tiredness)>>')) {
     const rule = maplebirch.tool.zone.widgetPassage['Widgets Sleep']?.find(rule => rule.to?.includes('$_undead_sleep_start'));

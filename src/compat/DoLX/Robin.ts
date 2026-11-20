@@ -1,8 +1,6 @@
-// ./src/compat/DoLX/Robin.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-export default function adaptRobin(maplebirch: MaplebirchCore): void {
+export default function Robin(maplebirch: MaplebirchCore): void {
   const robin = maplebirch.get('Robin');
   if (!robin) return;
   const income = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(robin), 'income')!.get!.bind(robin);

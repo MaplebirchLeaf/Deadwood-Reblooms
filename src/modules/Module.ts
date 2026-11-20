@@ -1,19 +1,19 @@
-// ./src/modules/Module.ts
-
 abstract class Module {
   public log!: (message: string, level?: string, ...objects: unknown[]) => void;
 
   protected constructor(
     readonly core: typeof maplebirch,
-    private readonly name: string,
+    private readonly key: string,
     private readonly defaults: object
   ) {}
 
   public preInit(): void {
-    const { isPlainObject } = this.core.host.modLoader.lodash;
-    this.core.on(':variable', () => {
-      const state = (V[this.name] ??= {});
-      this.core.utils.mergefn(state, (_key, value, _depth, current) => current === undefined || (isPlainObject(value) && isPlainObject(current)), clone(this.defaults));
+    const { core } = this;
+    const { isPlainObject } = core.host.modLoader.lodash;
+    core.on(':variable', () => {
+      const state = (V[this.key] ??= {});
+      // 只递归补齐普通对象的缺项，保留存档里的数组和显式空值。
+      core.utils.mergefn(state, (_key, value, _depth, saved) => saved === undefined || (isPlainObject(value) && isPlainObject(saved)), clone(this.defaults));
     });
   }
 }

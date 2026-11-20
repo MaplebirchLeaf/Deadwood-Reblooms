@@ -1,6 +1,6 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-export default function adaptPassages(maplebirch: MaplebirchCore): void {
+export default function Passages(maplebirch: MaplebirchCore): void {
   const zone = maplebirch.tool.zone;
   const journal = zone.widgetPassage['Widgets Journal'];
   if (journal) {
