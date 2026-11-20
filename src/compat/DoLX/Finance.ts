@@ -1,5 +1,5 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import type Finance from '../../module/Finance';
+import type Finance from '../../modules/Finance';
 
 type EconomySetup = typeof setup & {
   inflation: { spendPrice(amount: number, source?: unknown): number; rentPayable(): number };

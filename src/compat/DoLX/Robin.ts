@@ -35,10 +35,8 @@ export default function adaptRobin(maplebirch: MaplebirchCore): void {
         if (stand.fellBehind === 1 && state.self_rent) {
           state.self_rent = false;
           state.both_rent = false;
-          state.rent_separated = false;
         } else if (stand.selfSufficient === 1 && !state.self_rent) {
           state.self_rent = true;
-          state.rent_separated = true;
         }
         sync();
         if (state.self_rent) stand.selfSufficient = 1;

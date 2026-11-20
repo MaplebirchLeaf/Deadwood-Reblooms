@@ -3,31 +3,26 @@ import { existsSync } from 'node:fs';
 import { rspack, type Configuration } from '@rspack/core';
 import { production } from './scripts/production';
 
-const entryNames = ['module', 'script', 'game', 'preload', 'earlyload', 'inject_early'] as const;
-
-type EntryName = (typeof entryNames)[number];
-
-function resolveEntry(rootDir: string, name: EntryName): string | null {
-  const entryPath = path.join(rootDir, 'src', name, 'main.ts');
-  return existsSync(entryPath) ? entryPath : null;
-}
-
-function resolveEntries(rootDir: string): Record<string, string> {
-  const entries: Record<string, string> = {};
-  for (const entryName of entryNames) {
-    const entry = resolveEntry(rootDir, entryName);
-    if (entry) entries[entryName] = entry;
-  }
-  return entries;
-}
+const entryDirectories = {
+  module: 'modules',
+  script: 'scripts',
+  game: 'game',
+  preload: 'preload',
+  earlyload: 'earlyload',
+  inject_early: 'inject_early'
+};
 
 const rootDir = __dirname;
 
 export default (_env: unknown, argv: { mode?: string }): Configuration => {
   const isProduction = argv.mode === 'production';
-  const entry = resolveEntries(rootDir);
+  const entry: Record<string, string> = {};
+  for (const [name, directory] of Object.entries(entryDirectories)) {
+    const file = path.join(rootDir, 'src', directory, 'main.ts');
+    if (existsSync(file)) entry[name] = file;
+  }
   if (Object.keys(entry).length === 0)
-    throw new Error('No rspack entries found. Add one of src/module/main.ts, src/script/main.ts, src/game/main.ts, src/preload/main.ts, src/earlyload/main.ts, or src/inject_early/main.ts.');
+    throw new Error('No rspack entries found. Add one of src/modules/main.ts, src/scripts/main.ts, src/game/main.ts, src/preload/main.ts, src/earlyload/main.ts, or src/inject_early/main.ts.');
 
   const config: Configuration = {
     entry,

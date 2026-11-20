@@ -1,15 +1,14 @@
 // ./src/compat/DoLX.ts
 
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import { npc_size_patch } from '../script/VanillaPlus/PenisSize';
+import { npc_size_patch } from '../scripts/VanillaPlus/PenisSize';
 import adaptFinance from './DoLX/Finance';
 import adaptPassages from './DoLX/Passages';
 import adaptBoot from './DoLX/Boot';
 import adaptTrinity from './DoLX/Trinity';
 import adaptBike from './Bike';
-import adaptRobin from './DoLX/Robin';
+import patchSource from './DoLX/Source';
 
-type Rule = [RegExp, string];
 export default function DoLX(maplebirch: MaplebirchCore): void {
   const data = maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch();
   if (data.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) {
@@ -43,13 +42,13 @@ export default function DoLX(maplebirch: MaplebirchCore): void {
       }
       // AMC 公式在下方单独处理，只移除对应的原版规则，其余钳制、作弊和战斗补丁照常接入。
       const attributes = ['beauty', 'physique', 'willpower'];
-      const legacy: Record<string, string[]> = {
+      const vanillaStatRules: Record<string, string[]> = {
         'Widgets Clamp': attributes.map(stat => `Math\\.clamp\\(\\$${stat},`),
         Widgets: ['Math\\.clamp\\(\\$physique,'],
         Cheats: attributes.map(stat => `\\$${stat} "${stat}"`),
         'Widgets Difficulty': ['currentSkillValue\\("seductionskill"\\)']
       };
-      for (const [title, patterns] of Object.entries(legacy)) {
+      for (const [title, patterns] of Object.entries(vanillaStatRules)) {
         if (zone.widgetPassage[title]) {
           zone.widgetPassage[title] = zone.widgetPassage[title].filter(
             rule =>
@@ -109,164 +108,6 @@ export default function DoLX(maplebirch: MaplebirchCore): void {
     }
   }
 
-  maplebirch.once(':addon:beforePatch', () => {
-    const manager = maplebirch.services.addonPlugin;
-    const previous = manager.SC2DataManager.getSC2DataInfoAfterPatch();
-    const data = previous.cloneSC2DataInfo();
-    if (!data.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) return;
-    adaptRobin(maplebirch);
-    const floor = (stat: string) => `maplebirch.get('VanillaPlus')?.minimum('${stat}') ?? 0`;
-    const max = (stat: string, original: string) => {
-      const ceiling = `(maplebirch.get('VanillaPlus') && V.VanillaPlus?.lock?.${stat} ? Math.floor(${original} * 1.25) : ${original})`;
-      return stat === 'beauty' ? `(maplebirch.get('VanillaPlus')?.divineTransformations.beautyCeiling(${ceiling}) ?? ${ceiling})` : ceiling;
-    };
-    const baseFloor = `(() => {
-      const state = V.xchange;
-      const pct = typeof state.physiqueChangePercent === 'number' ? state.physiqueChangePercent / 100 : 1;
-      const factor = V.physiquesize / state.baseStats.physiquesize * (V.player.gender !== V.player.sex ? pct : 1);
-      return Number.isFinite(factor) && factor > 0 ? Math.ceil((${floor('physique')}) / factor) : 0;
-    })()`;
-    const rules: Record<string, Rule[]> = {
-      'time.js': [
-        [
-          /if \(V\.robinpaid === 1\) \{\n\t\t\tV\.robinPayout = 0;/,
-          "if (V.robinpaid === 1 || (maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted'))) {\n\t\t\tV.robinPayout = 0;"
-        ],
-        [
-          /if \(ensureRobinStand\(\)\.selfSufficient === 1\) \{/,
-          "if (ensureRobinStand().selfSufficient === 1 && !(maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted'))) {"
-        ],
-        [/V\.robinmoney <= 0 && V\.robindebt >= 0/, "(maplebirch.get('Robin') ? V.robinmoney < 0 : V.robinmoney <= 0) && V.robindebt >= 0"],
-        [
-          /if \(V\.robinpaid !== 1 && V\.robindebt >= V\.robindebtlimit/,
-          "if (!(maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted')) && V.robinpaid !== 1 && V.robindebt >= V.robindebtlimit"
-        ],
-        [/V\.robinmoney \+= robinStandWeeklyTick\(\);/, "if (!(maplebirch.get('Robin') && V.RobinExpansion?.asylum?.status === 'admitted')) V.robinmoney += robinStandWeeklyTick();"],
-        [
-          /const rentPaused = inRentPausedBadEnd\(\);/,
-          "const rentPaused = inRentPausedBadEnd() || (maplebirch.get('Robin') && V.RobinExpansion?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree;"
-        ],
-        [/if \(V\.sydney_templeWork === "garden"\) \{/, 'if (V.sydney_templeWork === "garden" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],
-        [/else if \(V\.sydney_templeWork === "quarters"\) \{/, 'else if (V.sydney_templeWork === "quarters" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],
-        [
-          /V\.xchange\.baseStats\.physique -= decay;/,
-          `V.xchange.baseStats.physique = (${floor('physique')}) > 0 ? Math.max(${baseFloor}, V.xchange.baseStats.physique - decay) : V.xchange.baseStats.physique - decay;`
-        ]
-      ],
-      'stat-changes.js': [
-        [
-          /amcClamp\(\(V\.beauty \|\| 0\) \+ getBeautyBoost\(\), V\.beautymax \|\| 1000, V\.AMCTraits\?\.beauty \|\| 1, V\.beauty \|\| 0\)/,
-          `amcClamp((V.beauty || 0) + getBeautyBoost(), ${max('beauty', 'V.beautymax')} || 1000, V.AMCTraits?.beauty || 1, V.beauty || 0)`
-        ],
-        [
-          /V\.willpower = amcClamp\(V\.willpower \+ amount \* 2, V\.willpowermax, V\.AMCTraits\.willpower, V\.willpower\);/,
-          `V.willpower = Math.max(${floor('willpower')}, amcClamp(V.willpower + amount * 2, ${max('willpower', 'V.willpowermax')}, V.AMCTraits.willpower, V.willpower));`
-        ],
-        [/const maxValue = \(type === "beauty" \? V\.beautymax : V\[type \+ "max"\]\) \|\| 1000;/, `const maxValue = (type === "beauty" ? ${max('beauty', 'V.beautymax')} : V[type + "max"]) || 1000;`],
-        [
-          /V\[type\] = amcClamp\(V\[type\] \+ amount \* \(V\.statGainMult \/ 100\), maxValue, maxMultiplier, V\[type\]\);/,
-          "V[type] = Math.max(type === 'beauty' ? (maplebirch.get('VanillaPlus')?.minimum('beauty') ?? 0) : 0, amcClamp(V[type] + amount * (V.statGainMult / 100), maxValue, maxMultiplier, V[type]));"
-        ]
-      ],
-      'xchange.js': [
-        [/V\.physique = amcClamp\(/, `if ((${floor('physique')}) > 0) V.xchange.baseStats.physique = Math.max(V.xchange.baseStats.physique, ${baseFloor});\n V.physique = amcClamp(`],
-        [/\n\t\tV\.physiquesize,\n\t\tNumber\(V\.AMCTraits\?\.physique\) \|\| 1/, `\n\t\t${max('physique', 'V.physiquesize')},\n\t\tNumber(V.AMCTraits?.physique) || 1`]
-      ]
-    };
-    // 原生搜索在分页前筛选，只补目录中的中文名，共用原有控件与手提包筛选。
-    if (data.scriptFileItems.getByNameWithOrWithoutPath('x_wardrobes.js')?.content.includes('function wardrobeItemMatches(item)')) {
-      rules['x_wardrobes.js'] = [[/\[item\.name, item\.colour, item\.pattern\]/, '[item.name, setup.clothes[item.slot]?.[clothesIndex(item.slot, item)]?.cn_name_cap, item.colour, item.pattern]']];
-    }
-    if (maplebirch.get('Finance')) {
-      // 来宾走普通房租结算，沿用 DoLX 的罗宾优先事件。收养停付仍保留原生判断。
-      const guest = 'maplebirch.get("Finance")?.company.avery.state.mansion_guest';
-      rules['time.js'].push([
-        /(if \()(V\.avery_mansion\.rage\.assess >= 9 \|\| V\.avery_mansion\.days_absent >= 2\) \{\s*V\.rentTime--;\s*wikifier\("thuganger", "passive"\);\s*if \(V\.baileyDeposit >= V\.rentMoney \+ \(V\.babyRent \|\| 0\))\) \{/,
-        `$1${guest} || $2 && (!${guest} || !robinStandSelfSufficiencyReady())) {`
-      ]);
-    }
-    if (maplebirch.get('VanillaPlus')) {
-      // DoLX 生成和还原身体时使用自己的绝对上限，只扩展 PC 的这一项。
-      rules['koztools.js'] = [
-        [/repairBounds\("penissizemin", "penissizemax", 0, 6\);/, 'repairBounds("penissizemin", "penissizemax", 0, 7);'],
-        [/penis: \{ absMax: 6,/, 'penis: { absMax: 7,']
-      ];
-      rules['save.js'] = [
-        [/(penissize(?:min|max):\s*\{\s*min: 0,\s*max:) 6/g, '$1 7'],
-        [/(penissize(?:min|max):\s*\{[\s\S]*?textMap:\s*\{)/g, '$& 7: lanSwitch("Gargantuan", "骇人"),']
-      ];
-    }
-    for (const [name, replacements] of Object.entries(rules)) {
-      const file = data.scriptFileItems.getByNameWithOrWithoutPath(name);
-      if (!file) continue;
-      file.content = manager.replace(file.content, replacements, 'Deadwood DoLX');
-    }
-
-    // 接入 DoLX 的 AMC 公式与缓存后的诱惑评分，保留特质倍率和作弊控件回调。
-    const passageRules: Record<string, Rule[]> = {
-      // DoLX 的称号使用块函数，统一普通返回值与旧版双性后缀，保留异装称谓。
-      Traits: [
-        [
-          /return "((?:Wolf|Cat|Bird)(?:boy|girl|kin)|(?:Bunny|Bear) (?:boy|girl)|(?:Bunny|Bear)kin|Bull|Cow|Bovine|Foxboy|Foxkin|Vixen|Harpy|Incubus|Succubus|Demon)(?: \((?:female|male)\))?"(?: \+ \(V\.player\.sex is "h" \? "<<lanSwitch ' \(⚥\)' '\(⚥\)'>>" : ""\))?;/g,
-          'return "$1<<deadwood-trait-sex>>";'
-        ],
-        [/return "((?:Incubus|Succubus) \(" \+ transGenderLabel \+ "\))";/g, 'return "$1<<deadwood-trait-sex>>";']
-      ]
-    };
-    if (maplebirch.get('VanillaPlus')) {
-      Object.assign(passageRules, {
-        Cheats: [
-          [
-            /amcDisplayCap\(\$beauty, 10000, \$AMCTraits\.beauty\)/,
-            'Math.max($&, maplebirch.get("VanillaPlus").divineTransformations.beautyCeiling($VanillaPlus.lock.beauty ? maplebirch.get("VanillaPlus").ceiling("beauty") : maplebirch.get("VanillaPlus").normalCeiling("beauty")))'
-          ],
-          [/amcDisplayCap\(\$physique, \$physiquesize, \$AMCTraits\.physique\)/, 'Math.max($&, $VanillaPlus.lock.physique ? maplebirch.get("VanillaPlus").ceiling("physique") : 0)'],
-          [/amcDisplayCap\(\$willpower, 1000, \$AMCTraits\.willpower\)/, 'Math.max($&, $VanillaPlus.lock.willpower ? maplebirch.get("VanillaPlus").ceiling("willpower") : 0)']
-        ],
-        'Widgets Clamp': [
-          [
-            /amcClamp\(\$beauty, \$beautymax, \$AMCTraits\.beauty\)/,
-            'Math.max(maplebirch.get("VanillaPlus").minimum("beauty"), amcClamp($beauty, maplebirch.get("VanillaPlus").divineTransformations.beautyCeiling($beautymax * ($VanillaPlus.lock.beauty ? 1.25 : 1)), $AMCTraits.beauty))'
-          ],
-          [
-            /amcClamp\(\$physique, \$physiquesize, \$AMCTraits\.physique\)/,
-            'Math.max(maplebirch.get("VanillaPlus").minimum("physique"), amcClamp($physique, $physiquesize * ($VanillaPlus.lock.physique ? 1.25 : 1), $AMCTraits.physique))'
-          ],
-          [
-            /amcClamp\(\$willpower, \$willpowermax, \$AMCTraits\.willpower\)/,
-            'Math.max(maplebirch.get("VanillaPlus").minimum("willpower"), amcClamp($willpower, $willpowermax * ($VanillaPlus.lock.willpower ? 1.25 : 1), $AMCTraits.willpower))'
-          ]
-        ],
-        Widgets: [
-          [
-            /amcClamp\(\$xchange\.baseStats\.physique, \$xchange\.baseStats\.physiquesize, \$AMCTraits\.physique(, _amcPrev)?\)/g,
-            'amcClamp($xchange.baseStats.physique, $xchange.baseStats.physiquesize * ($VanillaPlus.lock.physique ? 1.25 : 1), $AMCTraits.physique$1)'
-          ]
-        ],
-        'Widgets Difficulty': [[/\$attractiveness \+ \(_seductionSkill \* 5\)/g, '$& + maplebirch.get("VanillaPlus").beauty.seductionBonus']]
-      } satisfies Record<string, Rule[]>);
-      passageRules['Widgets Settings'] = [
-        [
-          /"\$xchange\.bodyPenisSizeMin" "\$xchange\.bodyPenisSizeMax" \$xchange\.bodyPenisSizeMin \$xchange\.bodyPenisSizeMax 0 6 1/,
-          '"$xchange.bodyPenisSizeMin" "$xchange.bodyPenisSizeMax" $xchange.bodyPenisSizeMin $xchange.bodyPenisSizeMax 0 7 1'
-        ],
-        [
-          /<<rangeslider "\$xchange\.bodyPenisSizeMin" "\$xchange\.bodyPenisSizeMax" \$xchange\.bodyPenisSizeMin \$xchange\.bodyPenisSizeMax 0 7 1[\s\S]*?var name = \[[^\]\n]+\];/,
-          '$&name.push(lanSwitch("Gargantuan", "骇人"));'
-        ]
-      ];
-    }
-    if (maplebirch.get('MoreTransformations')) {
-      (passageRules.Widgets ??= []).push([
-        /<<set \$oxygen -= _waterActionTime \* 7>>/,
-        '<<set $oxygen -= _waterActionTime * 7 * ($transformationParts.traits.deep_diver && isPartEnabled($transformationParts.traits.deep_diver) ? 0.25 : 1)>>'
-      ]);
-    }
-    for (const [title, replacements] of Object.entries(passageRules)) {
-      const passage = data.passageDataItems.map.get(title);
-      if (passage) passage.content = manager.replace(passage.content, replacements, `Deadwood DoLX: ${title}`);
-    }
-    data.passageDataItems.back2Array();
-    manager.modUtils.replaceFollowSC2DataInfo(data, previous);
-  });
+  // 源码修改使用其他模组合并后的缓存，和上面的注入规则分别登记。
+  maplebirch.once(':addon:beforePatch', () => patchSource(maplebirch));
 }

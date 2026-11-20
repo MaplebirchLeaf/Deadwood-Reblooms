@@ -3,7 +3,7 @@ import { copyFile, readdir, readFile } from 'node:fs/promises';
 import AdmZip from 'adm-zip';
 import { load as loadYaml } from 'js-yaml';
 import { readPackageJSON } from 'pkg-types';
-import { parseDMConfig } from '../src/module/DynamicMusic';
+import { parseDMConfig } from '../src/modules/DynamicMusic';
 
 interface ScmlPlugin {
   modName: string;
@@ -500,20 +500,16 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   }
 
   const zip = new AdmZip();
-  publicFiles.forEach((buffer, filePath) => zip.addFile(filePath, buffer));
-  sourceTweeFiles.forEach((buffer, filePath) => zip.addFile(filePath, buffer));
-  sourceStyleFiles.forEach((buffer, filePath) => zip.addFile(filePath, buffer));
-  distFiles.forEach((buffer, filePath) => zip.addFile(filePath, buffer));
-
   const allFiles: string[] = [];
-  publicFiles.forEach((_, filePath) => allFiles.push(filePath));
-  sourceTweeFiles.forEach((_, filePath) => allFiles.push(filePath));
-  sourceStyleFiles.forEach((_, filePath) => allFiles.push(filePath));
-  distFiles.forEach((_, filePath) => allFiles.push(filePath));
+  for (const files of [publicFiles, sourceTweeFiles, sourceStyleFiles, distFiles]) {
+    for (const [filePath, buffer] of files) {
+      zip.addFile(filePath, buffer);
+      allFiles.push(filePath);
+    }
+  }
   allFiles.sort();
 
-  const distFileSet = new Set<string>();
-  distFiles.forEach((_, filePath) => distFileSet.add(filePath));
+  const distFileSet = new Set(distFiles.keys());
   const translationFiles = {
     CN: [...publicFiles.keys()].filter(filePath => filePath.startsWith('translations/CN/') && /\.ya?ml$/i.test(filePath)).sort(),
     EN: [...publicFiles.keys()].filter(filePath => filePath.startsWith('translations/EN/') && /\.ya?ml$/i.test(filePath)).sort()

@@ -1,7 +1,7 @@
-import type { PlayingCard } from '../src/module/LifeSimulation/Casino/Blackjack';
-import type { Security, FinanceState } from '../src/module/Finance';
-import type { BirdTowerState } from '../src/module/constants';
-import type { TransportState } from '../src/module/Transport';
+import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack';
+import type { Security, FinanceState } from '../src/modules/Finance';
+import type { BirdTowerState } from '../src/modules/constants';
+import type { TransportState } from '../src/modules/Transport';
 
 declare module 'twine-sugarcube' {
   interface SugarCubeSetupObject {
