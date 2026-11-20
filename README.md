@@ -46,9 +46,18 @@
 3. 按所选发行版的要求安装 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)**和其他依赖，再通过 ModLoader 加载模组。
 4. 在框架模块管理中选择要启用的内容，保存游戏并重载。
 
-本体包含基础图片。使用 Fem Goose Compilation 或 Mysterious 美化时，另加载同一发布页对应的 `deadwood-reblooms-fem-goose-*.modpack` 或 `deadwood-reblooms-mysterious-*.modpack`，并在美化选择器中启用对应图片组。
-
 检测到部分功能重叠的原模组时，枯木逢春会停用自身对应模块。完整依赖以安装包的声明和加载器提示为准。
+
+### 发布文件与图包
+
+| 发布文件                                           | 用途                                |
+| -------------------------------------------------- | ----------------------------------- |
+| `deadwood-reblooms-<游戏版本>-v<模组版本>.modpack` | 本体，包含基础图片                  |
+| `deadwood-reblooms-audio-*.modpack`                | 可选音频包                          |
+| `deadwood-reblooms-fem-goose-*.modpack`            | 可选 Fem Goose Compilation 图片适配 |
+| `deadwood-reblooms-mysterious-*.modpack`           | 可选 Mysterious 图片适配            |
+
+使用 Fem Goose 时，加载 Fem Goose Compilation 和同一发行版的枯木适配包。在美化选择器启用这三组，并从上到下排列为 `Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`。新增街头装备使用枯木的 Fem Goose 图层，原版防毒面具等物品使用原图包的图层。
 
 ## 游戏指南与设置
 

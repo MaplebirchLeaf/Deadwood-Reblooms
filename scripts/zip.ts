@@ -73,15 +73,17 @@ interface BeautySelectorParams {
   }>;
 }
 
-const BEAUTY_SELECTOR_TYPES = [
-  { type: 'Deadwood-Reblooms-Images', sourceDir: '', imgFileListFile: 'Deadwood-Reblooms-Images.json' },
-  {
-    type: 'Deadwood-Reblooms-Fem-Goose-Compilation',
-    sourceDir: 'Fem Goose Compilation/',
-    imgFileListFile: 'Fem Goose Compilation/Deadwood-Reblooms-Fem-Goose-Compilation.json'
-  },
-  { type: 'Deadwood-Reblooms-Mysterious', sourceDir: 'Mysterious/', imgFileListFile: 'Mysterious/Deadwood-Reblooms-Mysterious.json' }
-] as const;
+interface ImagePack {
+  suffix: string;
+  type: string;
+  sourceDir: string;
+}
+
+export const IMAGE_PACKS: readonly ImagePack[] = [
+  { suffix: 'fem-goose', type: 'Deadwood-Reblooms-Fem-Goose-Compilation', sourceDir: 'Fem Goose Compilation' },
+  { suffix: 'mysterious', type: 'Deadwood-Reblooms-Mysterious', sourceDir: 'Mysterious' }
+];
+const BEAUTY_SELECTOR_TYPES = [{ type: 'Deadwood-Reblooms-Images', sourceDir: '' }, ...IMAGE_PACKS];
 const SIDEBAR_CLOTHES_DIR = 'named-npc-clothes';
 
 const scriptFileLists = {
@@ -235,7 +237,7 @@ function BeautySelectorImageFiles(files: string[]): string[] {
   return collectImageFiles(files).filter(filePath => {
     const normalized = normalizePath(filePath);
     if (normalized.startsWith('dist/')) return false;
-    return BEAUTY_SELECTOR_TYPES.some(({ sourceDir }) => normalized.startsWith(`${sourceDir}img/`));
+    return BEAUTY_SELECTOR_TYPES.some(({ sourceDir }) => normalized.startsWith(path.posix.join(sourceDir, 'img/')));
   });
 }
 
@@ -265,12 +267,14 @@ function AdditionDirs(imgFileList: string[]): string[] {
 function BeautySelectorParams(imgFileList: string[]): { params: BeautySelectorParams; lists: Map<string, string[]> } | null {
   const lists = new Map<string, string[]>();
   const types: BeautySelectorParams['types'] = [];
-  for (const { type, sourceDir, imgFileListFile } of BEAUTY_SELECTOR_TYPES) {
+  for (const { type, sourceDir } of BEAUTY_SELECTOR_TYPES) {
+    const prefix = sourceDir ? `${sourceDir}/` : '';
     const images = imgFileList
-      .filter(filePath => normalizePath(filePath).startsWith(`${sourceDir}img/`))
-      .map(filePath => normalizePath(filePath).slice(sourceDir.length))
+      .filter(filePath => normalizePath(filePath).startsWith(`${prefix}img/`))
+      .map(filePath => normalizePath(filePath).slice(prefix.length))
       .sort();
     if (!images.length) continue;
+    const imgFileListFile = `${prefix}${type}.json`;
     types.push({ type, imgFileListFile });
     lists.set(imgFileListFile, images);
   }
@@ -483,7 +487,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   ]);
 
   const [publicFiles, sourceTweeFiles, sourceStyleFiles, distFiles, tweePatcherRulesRaw, replacePatcherRaw] = await Promise.all([
-    scan(publicDir, { excludes: ['Fem Goose Compilation', 'Mysterious'] }),
+    scan(publicDir, { excludes: IMAGE_PACKS.map(pack => pack.sourceDir) }),
     scan(path.join(rootDir, 'src', 'twee')),
     scan(path.join(rootDir, 'src', 'styles')),
     scan(distDir, {
@@ -575,14 +579,16 @@ export async function createZipPackage(rootDir: string): Promise<PackageAsset> {
   };
 }
 
-async function createImagePack(rootDir: string, suffix: string, variant: (typeof BEAUTY_SELECTOR_TYPES)[number]): Promise<PackageAsset> {
+async function createImagePack(rootDir: string, variant: ImagePack): Promise<PackageAsset> {
   const pkg = (await readPackageJSON(rootDir)) as RootPackage;
   const info = await modPackageInfo(rootDir);
-  const files = await scan(path.join(rootDir, 'public', variant.sourceDir), { prefix: variant.sourceDir });
-  const selector = BeautySelectorParams(collectImageFiles([...files.keys()]));
+  const { suffix, sourceDir } = variant;
+  const files = await scan(path.join(rootDir, 'public', sourceDir, 'img'), { prefix: path.posix.join(sourceDir, 'img') });
+  const imageFiles = collectImageFiles([...files.keys()]);
+  const selector = BeautySelectorParams(imageFiles);
   if (!selector) throw new Error(`Image pack is empty: ${suffix}`);
   const zip = new AdmZip();
-  files.forEach((buffer, filePath) => zip.addFile(filePath, buffer));
+  for (const filePath of imageFiles) zip.addFile(filePath, files.get(filePath)!);
   selector.lists.forEach((images, filePath) => zip.addFile(filePath, Buffer.from(JSON.stringify(images, null, 2))));
   zip.addFile(
     'boot.json',
@@ -590,7 +596,7 @@ async function createImagePack(rootDir: string, suffix: string, variant: (typeof
       JSON.stringify(
         {
           name: `${pkg.name}-${suffix}`,
-          nickName: { en: `Deadwood Reblooms: ${variant.sourceDir.slice(0, -1)}`, cn: `枯木逢春：${variant.sourceDir.slice(0, -1)}兼容图片` },
+          nickName: { en: `Deadwood Reblooms: ${sourceDir}`, cn: `枯木逢春：${sourceDir}兼容图片` },
           alias: [],
           version: pkg.version,
           imgFileList: [],
@@ -601,7 +607,7 @@ async function createImagePack(rootDir: string, suffix: string, variant: (typeof
           scriptFileList_preload: [],
           scriptFileList_earlyload: [],
           scriptFileList_inject_early: [],
-          additionDir: [variant.sourceDir.slice(0, -1)],
+          additionDir: [sourceDir],
           additionBinaryFile: [],
           addonPlugin: [{ modName: 'BeautySelectorAddon', addonName: 'BeautySelectorAddon', modVersion: '^2.0.0', params: selector.params }],
           dependenceInfo: [{ modName: pkg.name, version: `>=${pkg.version}` }, ...pkg.scml.dependenceInfo.filter(dep => ['BeautySelectorAddon', 'ModLoader', 'GameVersion'].includes(dep.modName))]
@@ -615,7 +621,7 @@ async function createImagePack(rootDir: string, suffix: string, variant: (typeof
 }
 
 export async function createImagePackPackages(rootDir: string): Promise<PackageAsset[]> {
-  return Promise.all([createImagePack(rootDir, 'fem-goose', BEAUTY_SELECTOR_TYPES[1]), createImagePack(rootDir, 'mysterious', BEAUTY_SELECTOR_TYPES[2])]);
+  return Promise.all(IMAGE_PACKS.map(pack => createImagePack(rootDir, pack)));
 }
 
 export async function createAudioPackPackage(rootDir: string): Promise<PackageAsset> {

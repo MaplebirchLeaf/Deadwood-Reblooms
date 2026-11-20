@@ -1,13 +1,14 @@
 import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
-import { modPackageInfo } from './zip';
+import { IMAGE_PACKS, modPackageInfo } from './zip';
 
 const rootDir = path.join(import.meta.dir, '..');
 const tool = path.join(rootDir, 'tools/dol-mod-protection-tools/src/zip-to-modpack.ts');
 const packageDir = path.join(rootDir, 'package');
 const info = await modPackageInfo(rootDir);
-const zipNames = [info.baseName, ...['audio', 'fem-goose', 'mysterious'].map(suffix => `${info.name}-${suffix}-${info.gameVersion}-v${info.version}`)].map(name => `${name}.mod.zip`);
+const suffixes = ['audio', ...IMAGE_PACKS.map(pack => pack.suffix)];
+const zipNames = [info.baseName, ...suffixes.map(suffix => `${info.name}-${suffix}-${info.gameVersion}-v${info.version}`)].map(name => `${name}.mod.zip`);
 const temporaryDir = await mkdtemp(path.join(os.tmpdir(), 'deadwood-protected-release-'));
 
 try {

@@ -4,6 +4,12 @@
 - `src/twee/` 保存段落、宏和玩法文本，`src/assets/` 保存配置与素材。分支适配放在 `src/compat/`。
 - `src/migrations/` 保存存档结构转换和对应的版本判断。
 
+## 图片与适配包
+
+- `public/img/` 放枯木的基础图，`public/Fem Goose Compilation/img/` 和 `public/Mysterious/img/` 放各自的适配图层。
+- 适配图沿用基础图的相对路径和文件名，按对应纸娃娃的画布与锚点绘制，覆盖渲染器使用的完整度状态和手持姿态。
+- 美化选择器按列表顺序取首个匹配图层。打包时检查基础图组与独立适配图组的归属。
+
 ## 命名与注释
 
 - TypeScript 类用 `PascalCase`，方法和接口成员用 `camelCase`。内部存档字段及自有 Twee 临时变量用 `snake_case`。保留顶层存档命名空间、原版变量和公开接口。

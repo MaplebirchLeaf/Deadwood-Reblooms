@@ -46,9 +46,18 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 3. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies required by that release, then load the mod through ModLoader.
 4. Choose the modules you want in the framework's module manager, then save and reload.
 
-The main mod includes its base images. If you use Fem Goose Compilation or Mysterious, also load the matching `deadwood-reblooms-fem-goose-*.modpack` or `deadwood-reblooms-mysterious-*.modpack` from the same release and enable its image group in the beauty selector.
-
 When certain original mods with overlapping features are detected, Deadwood Reblooms disables its corresponding module. The package's dependency declarations and loader messages provide the full requirements.
+
+### Release files and image packs
+
+| Release file                                              | Purpose                                      |
+| --------------------------------------------------------- | -------------------------------------------- |
+| `deadwood-reblooms-<game-version>-v<mod-version>.modpack` | Main mod with base images                    |
+| `deadwood-reblooms-audio-*.modpack`                       | Optional audio pack                          |
+| `deadwood-reblooms-fem-goose-*.modpack`                   | Optional Fem Goose Compilation image support |
+| `deadwood-reblooms-mysterious-*.modpack`                  | Optional Mysterious image support            |
+
+For Fem Goose, load Fem Goose Compilation and the matching Deadwood compatibility pack from the same Deadwood release. In Beauty Selector, enable the three groups and order them from top to bottom as `Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`. New street equipment uses Deadwood's Fem Goose layers. Original items such as the gas mask use the upstream pack's layers.
 
 ## Game Guide and Settings
 
