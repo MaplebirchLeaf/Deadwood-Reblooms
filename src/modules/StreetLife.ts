@@ -59,7 +59,8 @@ export default class StreetLife extends Module {
     const item = V.worn?.[hand === 'left' ? 'handheld_left' : 'handheld'];
     const weapon = setup.clothes.handheld[item?.index];
     const firearm = weapon?.streetWeapon;
-    const target = V.NPCList?.[Number(V[`${hand}target`])];
+    const targetIndex = V[`${hand}target`];
+    const target = V.NPCList?.[targetIndex];
     return (
       !!this.core.get('StreetLife') &&
       V.combat === 1 &&
@@ -77,6 +78,9 @@ export default class StreetLife extends Module {
       V.position !== 'stalk' &&
       !V.gloryhole &&
       V.walltype !== 'front' &&
+      Number.isInteger(targetIndex) &&
+      targetIndex >= 0 &&
+      (!V.fightTargets || V.fightTargets.includes(targetIndex)) &&
       target?.active === 'active' &&
       target.stance !== 'defeated' &&
       (V.enemyno < 2 || target.health > 0) &&

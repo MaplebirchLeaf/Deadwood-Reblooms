@@ -40,6 +40,8 @@ interface JobsState {
   report: { id: string; outcome: 'paid' | 'returned' | 'cancelled' | 'lost'; fee: number; late: boolean; crew?: CrewQuote } | null;
 }
 
+const handoverMinutes = 10;
+
 /** 委托只保存本批货物，原版 blackmoney、黑箱与警方记录继续各自结算。 */
 export default class Jobs {
   public static readonly defaults: JobsState = { active: null, offer: '', site: 'pub', cooldowns: {}, day: -1, board: [], completed: 0, earned: 0, losses: 0, report: null };
@@ -115,35 +117,54 @@ export default class Jobs {
   }
 
   public get receiving(): boolean {
+    return this.receivesAfter(0);
+  }
+
+  private receivesAfter(minutes: number): boolean {
+    const date = minutes ? new DateTime(Time.date.timeStamp + minutes * 60) : Time.date;
     switch (this.place) {
       case 'casino':
-        return !!this.street.core.get('LifeSimulation')?.casino.open && V.id > 0;
+        return !!this.street.core.get('LifeSimulation')?.casino.openAt(date.hour) && V.id > 0;
       case 'cafe':
-        return Time.openingHours() && this.cafeOpen;
+        return Time.openingHours(minutes) && this.cafeOpen;
       case 'docks':
       case 'townhall':
-        return Time.dayState !== 'night';
+        return date.dayState !== 'night';
       case 'tailor':
-        return Time.dayState !== 'night' && Time.hour !== 21;
+        return date.dayState !== 'night' && date.hour !== 21;
       case 'library':
-        return Time.schoolDay && Time.hour >= 7 && Time.hour < 17;
+        return Time.isSchoolDay(date) && date.hour >= 7 && date.hour < 17;
       case 'finance':
-        return Time.weekDay >= 2 && Time.weekDay <= 6 && Time.hour >= 9 && Time.hour < 17;
+        return date.weekDay >= 2 && date.weekDay <= 6 && date.hour >= 9 && date.hour < 17;
       default:
         return true;
     }
   }
 
   public get expired(): boolean {
-    return !!this.state.active && !!this.contract && Time.date.timeStamp > this.state.active.due + this.contract.grace_hours * 3600;
+    return this.expiredAt(Time.date.timeStamp);
   }
 
-  public get fee(): number {
+  public get handoverBlock(): 'closed' | 'expired' | null {
+    if (this.expiredAt(this.handoverEnd)) return 'expired';
+    return this.receivesAfter(handoverMinutes) ? null : 'closed';
+  }
+
+  public get handoverFee(): number {
     const job = this.state.active;
     const contract = this.contract;
     if (!job || !contract) return 0;
-    if (job.stage === 'settlement') return job.fee;
-    return this.quote(job, contract, Time.date.timeStamp > job.due).fee;
+    return this.quote(job, contract, this.handoverEnd > job.due).fee;
+  }
+
+  private get handoverEnd(): number {
+    return Time.date.timeStamp + handoverMinutes * 60;
+  }
+
+  private expiredAt(time: number): boolean {
+    const job = this.state.active;
+    const contract = this.contract;
+    return !!job && !!contract && time > job.due + contract.grace_hours * 3600;
   }
 
   private quote(job: Job, contract: Contract, late: boolean): { fee: number; commission: number } {
@@ -319,9 +340,9 @@ export default class Jobs {
   }
 
   private deliver(state: JobsState, title: string, job: Job, contract: Contract): boolean {
-    if (!this.canDeliver(title, job, contract)) return false;
-    const end = Time.date.timeStamp + 10 * 60;
-    this.street.core.SugarCube.Wikifier.wikifyEval('<<pass 10>>');
+    if (!this.canDeliver(title, job, contract) || this.handoverBlock) return false;
+    const end = this.handoverEnd;
+    this.street.core.SugarCube.Wikifier.wikifyEval(`<<pass ${handoverMinutes}>>`);
     // 完成交接后才结算，同一批货物在中断、超时或柜台关闭后仍由玩家保管。
     if (this.state.active !== job || this.contract !== contract || this.street.core.passage.title !== title || !this.available || !this.canDeliver(title, job, contract) || Time.date.timeStamp < end)
       return false;

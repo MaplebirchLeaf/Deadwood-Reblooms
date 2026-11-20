@@ -159,13 +159,16 @@
   <<icon 'street/weapon-case.png'>><<lanLink ['Browse handheld equipment', '查看手持物品']>>
     <<replace '#clothingShop-div'>><<HandheldShop>><</replace>>
   <</lanLink>><br>
+  <<icon 'clothes/street-balaclava.png'>><<lanLink ['Browse masks', '查看面罩']>>
+    <<replace '#clothingShop-div'>><<FaceShop>><</replace>>
+  <</lanLink>><br>
   <<if $tryOn.value gt 0>>
-    <<lanSwitch 'Equipment you are trying: ' '正在试拿的物品：'>><<printmoney $tryOn.value>><br>
-    <<refuseicon>><<lanLink ['Return the equipment', '归还试拿物品']>>
+    <<lanSwitch 'Equipment you are trying: ' '正在试用的装备：'>><<printmoney $tryOn.value>><br>
+    <<refuseicon>><<lanLink ['Return the equipment', '归还试用装备']>>
       <<clothingReset>><<updatesidebarimg>><<updatesidebardescription>><<updateclothingshop>>
     <</lanLink>><br>
     <<if maplebirch.get('Finance')?.canPay($tryOn.value, 'clothes') ?? $tryOn.value lte $money>>
-      <<highicon>><<lanLink ['Buy and keep holding', '购买并继续手持']>>
+      <<highicon>><<lanLink ['Buy and keep equipped', '购买并装备']>>
         <<buyTryOnClothes 'wear'>><<updatesidebarmoney>><<updateclothingshop>>
       <</lanLink>><br>
       <<sendItemsToDropdown>>
@@ -220,7 +223,7 @@
 :: Deadwood Street Weapon Widgets [widget]
 <<widget 'deadwood-street-weapon'>>
   <<if !maplebirch.get('StreetLife').canUse(_args[0])>><<exit>><</if>>
-  <<set $_street_hand to _args[0]>><<set $_street_target to Number(V[$_street_hand + 'target'])>>
+  <<set $_street_hand to _args[0]>><<set $_street_target to V[$_street_hand + 'target']>>
   <<set $_street_weapon to setup.clothes.handheld[$worn[$_street_hand is 'left' ? 'handheld_left' : 'handheld'].index]>>
   <<switch $_street_weapon.variable>>
     <<case 'street_knife'>>
@@ -229,11 +232,25 @@
       <<lanSwitch 'You swing your crowbar at your attacker.' '你抡起撬棍，砸向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
     <<case 'street_machete'>>
       <<lanSwitch 'You slash at your attacker with your machete.' '你挥动砍刀，劈向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
+    <<case 'street_riot_baton'>>
+      <<lanSwitch 'You swing the baton at your attacker.' '你挥起防暴警棍，打向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
     <<case 'street_stunner'>>
-      <<lanSwitch 'You press the stun device against your attacker.' '你把电击器抵向袭击者。'>>
-      <<set _thedamage to Math.min(maplebirch.combat.companions.damage(6), $enemyno gte 2 ? $NPCList[$_street_target].health : $enemyhealth)>>
-      <<if $enemyno gte 2>><<npcdamage $_street_target>><</if>>
-      <<set $enemyhealth -= _thedamage>><<set $enemyanger += 5>><<attackstat>>
+      <<set _street_other_hand to $_street_hand is 'left' ? 'right' : 'left'>>
+      <<set _street_held_arm to _street_other_hand + 'arm', _street_enemy to $NPCList[$_street_target]>>
+      <<set _street_grips to ['arms', _street_held_arm]>>
+      <<if V[_street_held_arm] is 'grappled' and V[_street_other_hand + 'target'] is $_street_target
+          and (_street_grips.includes(_street_enemy.lefthand) or _street_grips.includes(_street_enemy.righthand))>>
+        <<set V[_street_held_arm] to 0, V[_street_other_hand + 'action'] to 0>>
+        <<if _street_grips.includes(_street_enemy.lefthand)>><<set _street_enemy.lefthand to 0>><</if>>
+        <<if _street_grips.includes(_street_enemy.righthand)>><<set _street_enemy.righthand to 0>><</if>>
+        <<lanSwitch 'Your attacker recoils from the shock. <span class="teal">You pull your arm free.</span>' '袭击者被电得一缩。<span class="teal">你趁机抽出了手臂。</span>'>>
+      <<else>>
+        <<lanSwitch 'Your attacker flinches at the shock.' '袭击者被电得缩了一下。'>>
+        <<set _thedamage to Math.min(maplebirch.combat.companions.damage(6), $enemyno gte 2 ? _street_enemy.health : $enemyhealth)>>
+        <<if $enemyno gte 2>><<npcdamage $_street_target>><</if>>
+        <<set $enemyhealth -= _thedamage>>
+      <</if>>
+      <<set $enemyanger += 5>><<attackstat>>
     <<case 'street_handgun' 'street_shotgun' 'street_smg' 'street_rifle'>>
       <<set $_street_firearm to $_street_weapon.streetWeapon>>
       <<set $_street_shots to Math.min($_street_firearm.shots, $StreetLife.ammo[$_street_firearm.ammo])>>

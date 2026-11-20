@@ -127,7 +127,11 @@ class Casino {
   }
 
   public get open(): boolean {
-    return Time.hour >= 18 || Time.hour < 4;
+    return this.openAt(Time.hour);
+  }
+
+  public openAt(hour: number): boolean {
+    return hour >= 18 || hour < 4;
   }
 
   public get night(): number {

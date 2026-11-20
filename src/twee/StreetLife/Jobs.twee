@@ -237,16 +237,23 @@
       <<else>>
         <<deadwood-street-job-handover>>
         <<deadwood-street-job-resolution>>
-        <<lanSwitch 'Fee if you complete this handover: ' '按当前条件交货的报酬：'>><<printmoney _street_jobs.fee>><br>
-        <<if _street_job.issue is 'recognised'>>
-          <span class='red'><<lanSwitch 'Continuing will leave evidence linking you to the stolen goods.' '继续交易将留下你经手赃物的证据。'>></span><br>
-        <</if>>
         <<if _street_job.issue is 'queue'>>
           <span class='blue'><<lanSwitch 'The receiver cannot take the goods yet. Wait here, or return the shipment.' '收货人暂时无法接货。可以在这里等待，或退回货物。'>></span><br>
-        <<elseif _street_job.issue isnot 'hassle'>>
-          <<icon 'street/cargo-handover.png'>><<lanLink ['Complete the handover (0:10)', '完成交接 (0:10)'] 'Deadwood Street Cargo'>>
-            <<if _street_jobs.act('deliver')>><<tiredness _street_contract.cargo>><</if>>
-          <</lanLink>><br>
+        <<elseif !['hassle', 'label', 'seized'].includes(_street_job.issue)>>
+          <<switch _street_jobs.handoverBlock>>
+            <<case 'closed'>>
+              <span class='blue'><<lanSwitch 'There is not enough time to finish before the receiving counter closes.' '收货柜台快关了，剩下的时间来不及办完交接。'>></span><br>
+            <<case 'expired'>>
+              <span class='red'><<lanSwitch 'The delivery window will end before you can finish the handover.' '交货期限会在交接办完前结束。'>></span><br>
+            <<default>>
+              <<lanSwitch 'Fee at the end of the handover: ' '交接完成时的报酬：'>><<printmoney _street_jobs.handoverFee>><br>
+              <<if _street_job.issue is 'recognised'>>
+                <span class='red'><<lanSwitch 'Continuing will leave evidence linking you to the stolen goods.' '继续交易将留下你经手赃物的证据。'>></span><br>
+              <</if>>
+              <<icon 'street/cargo-handover.png'>><<lanLink ['Complete the handover (0:10)', '完成交接 (0:10)'] 'Deadwood Street Cargo'>>
+                <<if _street_jobs.act('deliver')>><<tiredness _street_contract.cargo>><</if>>
+              <</lanLink>><br>
+          <</switch>>
         <</if>>
       <</if>>
       <<icon 'street/cargo-return.png'>><<lanLink ['Decide to return the goods', '决定退回货物'] 'Deadwood Street Cargo'>>

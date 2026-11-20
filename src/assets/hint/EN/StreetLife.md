@@ -5,7 +5,7 @@ Enable **Street Life** and reload. Police keep a separate criminal record. Start
 | Goal                              | Entrance                                                    | What you need                                                                               |
 | --------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Deliveries, recovery and fencing  | Harvest Street pub → Landry                                 | Able to act, with no other cargo job active                                                 |
-| Weapons and ammunition            | Discovered smuggler's pub → weapon shop                     | Funds through your current merchant payment method; weapons use the handheld catalogue      |
+| Equipment and ammunition          | Discovered smuggler's pub → weapon shop                     | Browse the handheld equipment or masks with your current merchant payment method            |
 | Police bounties                   | Police station, 08:00–18:00                                 | An agreement with Grant and a criminal record that permits payment                          |
 | Ask Mickey to check information   | Smuggler's pub, 09:00–18:00                                 | Have met the original Mickey and be able to talk                                            |
 | Find a crew and take smaller jobs | Smuggler's pub, 09:00–18:00 → unfinished business           | 20 street standing, Landry willing to talk, and some delivery or fencing experience         |
@@ -36,13 +36,15 @@ Discover the pub through the original underground route before using its new dai
 
 Tea costs <span class="gold">£2</span>, takes five minutes and is limited to three cups per day. Rest for fifteen minutes, once per hour; listening to news is once per day. Tidying takes fifteen minutes, once per day, and pays <span class="gold">£4</span> on completion. Deal with an original task or character event before returning to these activities.
 
-## Weapons and handheld items
+## Weapons and equipment
 
-The weapon shop uses the clothing shop's purchase, durability and equipment controls, with only handheld weapons for sale. Its range includes a small knife, stun device, crowbar, machete, handgun, shotgun, submachine gun and rifle. Manage both held items in the same handheld category; items sharing a functional tag cannot be equipped together.
+The weapon shop uses the clothing shop's purchase and equipment controls. Browse the handheld catalogue for the riot baton, stun device, other melee weapons and firearms. Manage both held items in the same category. Items sharing a functional tag cannot be equipped together.
+
+The mask catalogue carries the knitted balaclava, three-hole mask and original gas mask. They follow the game's face-covering rules. Buy a motorcycle helmet in the Harvest Street motorcycle showroom, where you can also check whether you own one.
 
 The weapon shop also sells pepper spray charges for £2500 each. Each restores one use. You cannot buy a charge while the canister is full.
 
-Weapon actions appear in **combat against human attackers**. The relevant arm must be usable and the target still fighting.
+Weapon actions appear in **combat against human attackers**. Use a free arm and select a valid opponent who is still fighting. The stun device can free your other arm from that opponent's grip.
 
 | Firearm        | Rounds per action | Ammunition         |
 | -------------- | ----------------- | ------------------ |
@@ -61,7 +63,7 @@ The daily selection aims for three legal jobs and one illegal job. Standing, loc
 
 1. Take the job and collect its cargo at the named location. Shortages, disputed fees or paperwork problems may allow inspection, waiting or negotiation.
 2. Carry it on foot or load it into a nearby vehicle with enough cargo space. Loaded goods travel with that vehicle; arriving without it does not let you deliver its load.
-3. Unload and deliver during the receiver's opening hours, then return for payment where required. Accepting or delivering a job alone is not recorded as money received.
+3. Unload and allow ten minutes to finish the handover. The page quotes the fee at the time of completion. Then return for payment as agreed.
 4. Return the cargo or cancel if you cannot continue, accepting the consequences shown. Illegal cargo may bring searches, seizure or conflict; ordinary deliveries can also go wrong.
 
 Drinks for the upstairs gambling room, pub uniforms, cafe supplies and dockside tools each have a one-in-four chance of someone causing trouble: a patron blocking the stairs, persistent unwanted attention, or a stranger demanding a handling charge. Wait where staff can see you for ten minutes, or use 400 Skulduggery to slip through the crowd in five. You can still leave or return the shipment. Clearing the obstruction does not reduce your fee, though time lost can make a delivery late.
@@ -110,7 +112,7 @@ After agreeing to work with Grant, the board offers cases according to trust and
 
 After handover, collect payment at the police station between 08:00 and 18:00. Follow the medical handover instructions for a gunshot casualty. Your criminal record may prevent taking or being paid for a case; police work does not erase it.
 
-After confirming the target's identity, you may instead give the verified lead to Grant at the bounty desk while on duty, 08:00–18:00. Police take over the pursuit, paying **20%** of the base reward and increasing trust by 1. This closes your assignment. Lead fees do not count as captures or case-type progress, receive no bounty hunter bonus, and cannot be followed by a capture payment for that same assignment.
+After confirming the target's identity, you can give the verified lead to Grant at the bounty desk. Allow ten minutes before he goes off duty or the lead expires. The police take over the pursuit, pay **20%** of the base reward and close the assignment. Statistics records this as a lead fee.
 
 **Bounty Hunter** requires at least one actual payment from each of the current twelve case types. The board and journal show completed types and missing names. Repeating one type does not complete another. The final qualifying case pays its base reward; subsequent payments gain **15%** while you remain in cooperation with Grant. Your first verified and paid handover also earns **In the Net**.
 

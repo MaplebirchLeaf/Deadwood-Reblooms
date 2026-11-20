@@ -122,6 +122,11 @@ export default class Bounties {
 
   /** 核实身份后可将追缉交给警方，线索报酬不冒充抓捕完成。 */
   public get canReportLead(): boolean {
+    const minutes = terms.lead_minutes;
+    return this.leadOpen && Time.betweenHours(8, 17, minutes) && Time.date.timeStamp + minutes * 60 <= this.state.active!.due;
+  }
+
+  private get leadOpen(): boolean {
     return (
       this.street.core.passage.title === 'Deadwood Street Bounties' &&
       this.available &&
@@ -132,8 +137,9 @@ export default class Bounties {
       this.state.active?.stage === 'identified' &&
       !this.expired &&
       !!this.target &&
-      Time.hour >= 8 &&
-      Time.hour < 18 &&
+      Time.betweenHours(8, 17) &&
+      C.npc.Grant?.init === 1 &&
+      C.npc.Grant.state === 'active' &&
       this.street.core.npc.Schedule.get('Grant').location === 'police_station'
     );
   }
@@ -426,6 +432,9 @@ export default class Bounties {
     if (!job || !contract) return false;
     if (action === 'report-lead') {
       if (!this.canReportLead) return false;
+      const end = Time.date.timeStamp + terms.lead_minutes * 60;
+      wiki(`<<pass ${terms.lead_minutes}>>`);
+      if (state.active !== job || Time.date.timeStamp < end || !this.leadOpen) return false;
       const fee = this.leadFee;
       state.last = { id: job.id, outcome: 'lead', fee };
       state.active = null;
