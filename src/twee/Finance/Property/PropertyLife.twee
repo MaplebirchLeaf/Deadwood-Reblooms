@@ -14,6 +14,16 @@
           厨师<<print _life_cook.name>>在灶旁清出一块地方，替你备好干净的餐具。“准备上桌的时候，叫我一声。”
       <</language>><br><br>
     <</if>>
+    <<for _wash_resident range _life_estate.household.kitchen>>
+      <<if _home_life.ready('wash', 10, _wash_resident.id)>>
+        <<capture _wash_resident>>
+          <<set _wash_name_cn to maplebirch.services.translator.get(_wash_resident.id)?.CN ?? _wash_resident.id>>
+          <<icon 'broom-dustpan.png'>><<lanLink `['Help ' + _wash_resident.id + ' with the washing-up (0:10)', '帮' + _wash_name_cn + '洗餐具 (0:10)']` 'Deadwood Reblooms Property Life Finish'>>
+            <<deadwood-home-life-act 'wash' null _wash_resident.id>>
+          <</lanLink>><<ghousekeeping 600>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
     <<deadwood-home-company>>
     <<set _home_dishes to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.includes('tainted') && ($foodstuff[key]?.amount ?? 0) >= 2)>>
     <<set _home_drinks to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.some(tag => ['tainted', 'alcohol'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
@@ -74,13 +84,15 @@
 <!-- 开始时消耗食物与酒；完成活动后才结算陪伴收益。 -->
 <<widget 'deadwood-home-life-act'>>
   <<set $_life_estate to maplebirch.get('Finance').realEstate>>
-  <<if (_args[0] isnot 'wine' or !(playerIsPregnant() and playerAwareTheyArePregnant())) and $_life_estate.life.begin(_args[0], _args[1])>>
+  <<if (_args[0] isnot 'wine' or !(playerIsPregnant() and playerAwareTheyArePregnant())) and $_life_estate.life.begin(_args[0], _args[1], _args[2])>>
     <<set $_life_scene to $_life_estate.life.scene, $_life_day to Time.days, $_life_origin to $passage, $_life_location to $location>>
     <<set $_life_duration to 20>>
     <<switch $_life_scene.action>>
       <<case 'meal' 'tea'>>
         <<tending_give $_life_scene.item -2>>
         <<if $_life_scene.action is 'tea'>><<set $_life_duration to 15>><</if>>
+      <<case 'wash'>>
+        <<set $_life_duration to 10>>
       <<case 'film'>>
         <<set $_life_duration to 45>>
       <<case 'wine'>>
@@ -91,7 +103,8 @@
     <<pass $_life_duration>>
     <<if $_life_estate.life.scene isnot $_life_scene or $_life_estate.current?.id isnot $_life_scene.property_id
         or $passage isnot $_life_origin or maplebirch.passage.title isnot $_life_scene.origin or $location isnot $_life_location
-        or $Finance.real_estate.room_companion isnot $_life_scene.partner or !$_life_estate.life.ready($_life_scene.action, 0)>>
+        or ($_life_scene.action isnot 'wash' and $Finance.real_estate.room_companion isnot $_life_scene.partner)
+        or !$_life_estate.life.ready($_life_scene.action, 0, $_life_scene.partner)>>
       <<if $_life_estate.life.scene is $_life_scene>><<set $Finance.real_estate.life.scene to null>><</if>>
       <<exit>>
     <</if>>
@@ -100,6 +113,8 @@
       <<case 'meal' 'tea'>>
         <<stress `$_life_scene.action is 'meal' ? -3 : -2`>>
         <<if $_life_scene.first and $_life_scene.quality gte 2>><<stress -1>><</if>>
+      <<case 'wash'>>
+        <<housekeeping 1 600>>
       <<case 'tidy'>>
         <<housekeeping 1 600>><<tiredness `$_life_scene.quality >= 2 || currentSkillValue('housekeeping') >= 500 ? 1 : 2`>>
       <<case 'music'>>
@@ -113,7 +128,7 @@
       <<case 'wine'>>
         <<stress -3>>
     <</switch>>
-    <<if $_life_scene.partner and $_life_scene.first>>
+    <<if $_life_scene.partner and $_life_scene.first and $_life_scene.action isnot 'wash'>>
       <<npcincr $_life_scene.partner love 1>>
       <<if $_life_scene.partner is 'Robin'>>
         <<npcincr Robin trauma -1>>
@@ -407,6 +422,15 @@
     <<switch _life_scene.action>>
       <<case 'meal'>>You set two portions of <<recipe_name _life_scene.item>> on the table. <<if Time.hour lt 11>>The meal gives you a little time together before the day's errands.<<elseif Time.hour gte 21>>You sit down for a late supper, keeping your voices low in the quiet house.<<else>>The kitchen smells of the food you prepared. For a while, the conversation follows the small things that happened today.<</if>><<if _life_scene.quality gte 2>> The cook has cleared the worktop and left you space at the table.<</if>>
       <<case 'tea'>>You bring two servings of <<recipe_name _life_scene.item>> to the table. You leave the washing-up until later and sit down together.
+      <<case 'wash'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>
+            You hold out a clean dish, and Robin takes it from you. <<if C.npc.Robin.dom gte 40>>"You wash, I'll dry. We'll be done in a minute."<<else>>"I can dry, if you like."<</if>> Soon the rack is empty.
+          <<case 'Whitney'>>
+            Whitney flicks a little water at you when you reach for a mug. "All yours, then." <<nnpc_He 'Whitney'>> takes the tea towel anyway.
+          <<case 'Sydney'>>
+            Sydney hands you a plate to dry and fishes a teaspoon out of the suds. "I wondered where that went." You put it away with the others.
+        <</switch>><<ghousekeeping 600>>
       <<case 'tidy'>>You gather the cups, clear the table and shake the folds from the blanket. <<if currentSkillValue('housekeeping') gte 500>>You work from one side of the room to the other, leaving nothing to move twice.<<else>>You have to clear a place before putting the next pile away.<</if>><<if _life_scene.quality gte 2>> The housekeeper takes the cleared cups through to the kitchen while you finish the last pile.<</if>> The room feels easier to move through when you finish.
       <<case 'music'>>You find something to listen to and settle into the seat. <<if ['rain', 'snow'].includes(Weather.precipitation)>>The weather taps against the windows beneath the tune.<<else>>The tune fills the pauses between the sounds of the house.<</if>> <span class='teal'>You have a little less on your mind.</span>
       <<case 'film'>>The lights dim and the film fills the screen. <<if _life_scene.item is 'comedy'>>A misplaced suitcase starts an argument which follows the characters from one room to the next. By the time the owner arrives, nobody will admit who opened it.<<elseif _life_scene.item is 'erotic'>>Two figures embrace in the warm, low light on screen, whispering softly as clothes are cast aside. The hushed sighs and murmurs echo gently off the padded walls, casting warm amber shadows across the darkened room. Your pulse picks up as the intimate scene unfolds until the tape ends with a fading glow.<<else>>A visitor arrives at a house which ought to be empty. You follow the clues until a familiar detail finally gives the ending away.<</if>> <<if $drunk gte 20>>The warmth of the wine lingers in your veins, softening the edges of the dark room and making every breath beside you feel intoxicatingly close.<</if>> <<if _estate.current.id is 'cliff'>>Beyond the curtains, the sea keeps moving.<<else>>The town remains beyond the soundproofed window.<</if>> You let the story carry you through to the credits.
@@ -421,6 +445,15 @@
     <<switch _life_scene.action>>
       <<case 'meal'>>你在桌上摆了两份<<recipe_name _life_scene.item>>。<<if Time.hour lt 11>>这顿饭让你们在各自出门忙碌之前，还能一起坐会儿。<<elseif Time.hour gte 21>>夜已经深了，你们放低声音，安静吃着这顿夜宵。<<else>>厨房里仍留着烹调后的香气。你们边吃边聊，说起今天发生的小事。<</if>><<if _life_scene.quality gte 2>>厨师已经收好操作台，把餐桌旁的地方留给你们。<</if>>
       <<case 'tea'>>你把两份<<recipe_name _life_scene.item>>端到桌上，将洗餐具的事留到稍后，一起坐了下来。
+      <<case 'wash'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>
+            你递出洗净的盘子，罗宾伸手接过。<<if C.npc.Robin.dom gte 40>>“你洗，我擦。一会儿就好了。”<<else>>“要不，我来擦吧。”<</if>>没过多久，你们就把沥水架上的餐具都收好了。
+          <<case 'Whitney'>>
+            你伸手去拿杯子，惠特尼朝你弹了几滴水。“那就归你了。”<<nnpc_he 'Whitney'>>嘴上这么说，手里倒是拿起了擦杯布。
+          <<case 'Sydney'>>
+            悉尼递给你一只盘子让你擦干，又从泡沫里捞出一把小勺。“原来在这儿。”你把它和其他勺子收在一起。
+        <</switch>><<ghousekeeping 600>>
       <<case 'tidy'>>你收起杯子，擦干桌子，抖开毯子上的折痕。<<if currentSkillValue('housekeeping') gte 500>>你从房间一边收拾到另一边，不用把同一叠东西搬两遍。<<else>>你得先清出一块地方，才能放好下一叠东西。<</if>><<if _life_scene.quality gte 2>>你整理最后一叠东西时，保洁员将收好的杯子端去了厨房。<</if>>收拾完后，走动也方便多了。
       <<case 'music'>>你选好音乐，在座位里坐稳。<<if ['rain', 'snow'].includes(Weather.precipitation)>>窗外的雨雪伴着旋律轻敲玻璃。<<else>>曲调填满了屋里声响之间的空隙。<</if>><span class='teal'>心里的杂念少了些。</span>
       <<case 'film'>>灯光暗下来，影片铺满屏幕。<<if _life_scene.item is 'comedy'>>一只放错地方的箱子，让片中人从这间房吵到那间房。等箱子的主人找过来，谁也不肯承认是自己打开的。<<elseif _life_scene.item is 'erotic'>>屏幕在柔和昏暗的暖光中亮起，两道身影在榻间低语拥缠，衣衫渐褪。细碎温存的呢喃在隔音软垫墙板间轻轻回荡，屏幕的微光在幽暗中投下朦胧的剪影。随着亲昵画面渐深，你的脉搏不由自主地加快，直到片尾微弱的光晕渐渐隐去。<<else>>访客走进一幢本该空着的房子。你跟着线索往下看，终于从熟悉的细节里猜中了结局。<</if>><<if $drunk gte 20>>先前的酒意在温暖幽暗的放映室中缓缓发散开来，微醺的晕眩让周遭的一切变得朦胧，身旁伴侣的每一次轻微触碰与呼吸都显得格外灼人。<</if>><<if _estate.current.id is 'cliff'>>窗帘之外，海水仍在流动。<<else>>小镇留在隔音窗外。<</if>>你一直看到片尾字幕。
@@ -432,7 +465,7 @@
         <<elseif _life_scene.item is 'ghostbrew'>>咽下酒后，凉意仍留在舌头上。杯底下的桌纹似乎缓缓流动。你眨了眨眼，它们却还在动。<</if>>
     <</switch>>
 <</language>><<if _life_scene.action is 'wine' and _life_scene.item is 'ghostbrew'>><<ghallucinogens>><</if>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>
-<<if _life_scene.partner>>
+<<if _life_scene.partner and _life_scene.action isnot 'wash'>>
   <<deadwood-home-life-reaction>>
   <<if _life_scene.first and !_life_scene.followup>>
     <<glove _life_scene.partner>>
@@ -447,10 +480,12 @@
   <</if>><br><br>
 <</if>>
 <</if>>
-<<if _life_scene.partner and _life_scene.action isnot 'wine'>><<deadwood-home-life-followup>><</if>>
+<<if _life_scene.partner and _life_scene.action isnot 'wine' and _life_scene.action isnot 'wash'>><<deadwood-home-life-followup>><</if>>
 <<switch _life_scene.action>>
   <<case 'meal' 'tea'>>
     <<getouticon>><<lanLink ['Clear the table', '收好餐桌'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><br>
+  <<case 'wash'>>
+    <<getouticon>><<lanLink ['Back to the kitchen', '返回厨房'] 'Deadwood Reblooms Property Kitchen'>><<set $Finance.real_estate.life.scene to null>><</lanLink>><br>
   <<case 'film'>>
     <<if _life_scene.partner and (_life_scene.item is 'erotic' or $drunk gte 20) and _estate.canIntimate(_life_scene.partner, _estate.current.id, 'cinema')>>
       <<if hasSexStat('promiscuity', 2)>>

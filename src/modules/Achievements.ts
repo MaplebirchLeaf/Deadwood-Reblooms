@@ -90,7 +90,7 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
         'Feels Like Home',
         () => {
           const estate = core.get('Finance')?.realEstate;
-          return V.Finance?.real_estate != null && !!estate && estate.properties.some(property => estate.furnished(property.id));
+          return V.Finance?.real_estate != null && !!estate && estate.properties.some(property => estate.furniture.complete(property.id));
         },
         ['Deadwood Reblooms Property Furniture Catalogue', 'Deadwood Reblooms Property Home']
       );

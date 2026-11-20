@@ -1,6 +1,5 @@
 // ./src/modules/Finance/RealEstate.ts
 
-import paperhangings from './Paperhangings.json';
 import PropertyCatalog, { type Property, type ResidentProfile } from './PropertyCatalog';
 import type Finance from '../Finance';
 import Mortgage, { type MortgageState } from './Mortgage';
@@ -10,14 +9,12 @@ import PropertyLife, { type PropertyLifeState } from './PropertyLife';
 import PropertyStaff, { type PropertyStaffState, type StaffRole } from './PropertyStaff';
 import PropertyBanquet, { type PropertyBanquetState } from './PropertyBanquet';
 import PropertyOutings, { type PropertyOutingState } from './PropertyOutings';
+import PropertyFurniture, { type FurnitureKind, type FurnitureState } from './PropertyFurniture';
 
 type PropertyId = string;
 type PropertyRoom = keyof Property['rooms'] | Property['extensions'][number]['id'];
 /** 亲密场景可选的地点。泳池与浴室不需要双人床，卧室仍按家具判断。 */
 export type IntimacyPlace = keyof typeof intimacyPlaces;
-type PaperKind = 'poster' | 'wallpaper';
-type FurnitureKind = PaperKind | 'bed' | 'table' | 'chair' | 'desk' | 'wardrobe' | 'decoration' | 'windowsill';
-type PropertyFurniture = { id: string; name: string; nameCap: string; cost: number; type: string[]; category: string[]; iconFile: string; description?: string; showCheck?: string; tier?: number };
 
 export interface RealEstateState {
   // 每次从当前存档的 V 读取。房产表放在配置中，这里只保留产权与房屋的可变状态。
@@ -52,7 +49,7 @@ export interface RealEstateState {
   outings: PropertyOutingState;
 }
 
-interface PropertyManagement {
+interface PropertyManagement extends FurnitureState {
   /** 凯拉尔与悉尼分别答应的共同住址，搬离后重新商量。 */
   sharing?: string[];
   staff?: PropertyStaffState;
@@ -67,10 +64,6 @@ interface PropertyManagement {
   next_settlement_day: number;
   vacancy_until: number;
   rental_issue: { type: 'leak' | 'arrears'; rent: number; day: number } | null;
-  bed_id: string | null;
-  wardrobe_id: string | null;
-  furnishings?: Partial<Record<FurnitureKind, string>>;
-  paperhangings?: Partial<Record<PaperKind, { design: string; custom: boolean }>>;
   managed?: boolean;
   management_report?: { day: number; fee: number; repairs: number; recovered: number; blocked: boolean };
 }
@@ -119,6 +112,7 @@ class RealEstate {
   private loadedResidents?: ResidentProfile[];
   public readonly mortgage: Mortgage;
   public readonly life: PropertyLife;
+  public readonly furniture: PropertyFurniture;
   public readonly staff: PropertyStaff;
   public readonly banquet: PropertyBanquet;
   public readonly outings: PropertyOutings;
@@ -131,6 +125,7 @@ class RealEstate {
   ) {
     this.mortgage = new Mortgage(finance, (id, debt, day) => this.sellByAuction(id, 'foreclosure', debt, day));
     this.life = new PropertyLife(this, core);
+    this.furniture = new PropertyFurniture(this, finance, core);
     this.staff = new PropertyStaff(this, finance);
     this.banquet = new PropertyBanquet(core, finance, this);
     this.outings = new PropertyOutings(this, core);
@@ -292,18 +287,27 @@ class RealEstate {
     });
   }
 
-  public get household(): Record<'home' | 'bedroom' | 'guest' | 'common', ResidentProfile[]> {
+  public get household(): Record<'home' | 'bedroom' | 'guest' | 'common' | 'kitchen', ResidentProfile[]> {
     const property = this.current;
-    if (!property) return { home: [], bedroom: [], guest: [], common: [] };
+    if (!property) return { home: [], bedroom: [], guest: [], common: [], kitchen: [] };
     const home = this.residentsHome(property.id).filter(profile => profile.id !== this.life.bathing?.partner);
-    const selected = home.find(profile => profile.id === this.state.meeting_resident);
+    // 同床后的对白读取 currentCompanion，清晨的房间分配仍按日程走。
+    const kitchen =
+      Time.hour >= 5 && Time.hour < 7
+        ? home.filter(profile => {
+            if (profile.id === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted';
+            return profile.id === 'Whitney' || profile.id === 'Sydney';
+          })
+        : [];
+    const remaining = home.filter(profile => !kitchen.includes(profile));
+    const selected = remaining.find(profile => profile.id === this.state.meeting_resident);
     // 选中的同住者离开后保持主卧空置，不把客房里的另一人自动换进来。
     let bedroom: ResidentProfile[] = [];
     if (this.state.meeting_resident) bedroom = selected ? [selected] : [];
-    else if (Time.hour !== 23 && this.residentsAt(property.id).length < 2) bedroom = home.slice(0, 1);
-    const guest = property.rooms.guest && Time.hour !== 23 ? home.filter(profile => !bedroom.includes(profile)) : [];
-    const common = home.filter(profile => !bedroom.includes(profile) && !guest.includes(profile));
-    return { home, bedroom, guest, common };
+    else if (Time.hour !== 23 && this.residentsAt(property.id).length < 2) bedroom = remaining.slice(0, 1);
+    const guest = property.rooms.guest && Time.hour !== 23 ? remaining.filter(profile => !bedroom.includes(profile)) : [];
+    const common = remaining.filter(profile => !bedroom.includes(profile) && !guest.includes(profile));
+    return { home, bedroom, guest, common, kitchen };
   }
 
   // 拒绝来自受霸凌的一方，或不愿与别人分享伴侣的凯拉尔。
@@ -327,7 +331,7 @@ class RealEstate {
     if (!['Kylar', 'Sydney'].includes(name) || !(V.syndromekylar >= 1) || C.npc.Kylar.rage >= 60) return false;
     if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
     const property = this.properties.find(item => item.id === id);
-    if (!property || !this.owns(id) || this.isFrozen(id) || this.managementFor(id).rented || property.resident_capacity < 2 || !property.rooms.guest || !this.canShareBed(id)) return false;
+    if (!property || !this.owns(id) || this.isFrozen(id) || this.managementFor(id).rented || property.resident_capacity < 2 || !property.rooms.guest || !this.furniture.doubleBed(id)) return false;
     if (!['Kylar', 'Sydney'].every(npc => window.isLoveInterest(npc) && C.npc[npc]?.init === 1 && ['active', 'rescued'].includes(C.npc[npc].state))) return false;
     const residents = this.residentsAt(id).map(profile => profile.id);
     return residents.includes(name === 'Kylar' ? 'Sydney' : 'Kylar') || (residents.length === 1 && residents[0] === name);
@@ -352,7 +356,7 @@ class RealEstate {
     const refusedBy = this.householdRefusal([...residents, name], id);
     let result: 'joined' | 'full' | 'bed' | 'conflict';
     if (residents.length >= property.resident_capacity) result = 'full';
-    else if (!this.canShareBed(id)) result = 'bed';
+    else if (!this.furniture.doubleBed(id)) result = 'bed';
     else if (refusedBy) result = 'conflict';
     else {
       // 恋人只在一处住宅登记同住。玩家的其他空置房屋仍可随时自住。
@@ -395,7 +399,7 @@ class RealEstate {
       !!id &&
       this.owns(id) &&
       !this.state.management[id]?.rented &&
-      (place !== 'bedroom' || this.canShareBed(id)) &&
+      (place !== 'bedroom' || this.furniture.doubleBed(id)) &&
       (place === 'bath' || id !== this.current?.id || this.life.bathing?.partner !== name) &&
       window.isLoveInterest(name) &&
       this.residentsHome(id).some(profile => profile.id === name) &&
@@ -546,128 +550,6 @@ class RealEstate {
 
   public managementFor(id: PropertyId): PropertyManagement {
     return (this.state.management[id] ??= RealEstate.newManagement());
-  }
-
-  /** 原版家具数据可能来自中文本体，按稳定 ID 读取当前语言，保留未识别的其他模组家具。 */
-  private furnitureText(id: string, item: PropertyFurniture): PropertyFurniture {
-    const result = { ...item };
-    for (const field of ['nameCap', 'description'] as const) {
-      const key = `deadwood-reblooms:finance:furniture:${id}:${field}`;
-      if (this.core.services.translator.has(key)) result[field] = this.core.t(key);
-      else if (result[field]) result[field] = this.core.auto(result[field]);
-    }
-    return result;
-  }
-
-  public furniture(id: PropertyId, kind: FurnitureKind): PropertyFurniture | null {
-    const property = this.properties.find(item => item.id === id);
-    if (!property) return null;
-    const state = this.managementFor(id);
-    if (kind === 'poster' || kind === 'wallpaper') {
-      const hanging = state.paperhangings?.[kind];
-      const template = window.Furniture.get(kind, true);
-      if (!hanging || !template) return null;
-      const label = !hanging.custom ? (paperhangings[kind] as Record<string, { EN: string; CN: string }>)[hanging.design] : undefined;
-      const name = label ? lanSwitch(label.EN, label.CN) : hanging.design;
-      const iconFile =
-        kind === 'poster'
-          ? (this.core.get('MoreLoveInterestsAndNPCAvatars')?.icon(hanging.design, !hanging.custom) ?? (hanging.custom ? 'poster' : `poster-${hanging.design}`))
-          : hanging.custom
-            ? 'wallpaper-custom'
-            : `wallpaper-${hanging.design.replaceAll(' ', '-')}`;
-      return { ...template, id: hanging.custom ? 'custom' : hanging.design, name, nameCap: name, iconFile, description: undefined, category: [kind] };
-    }
-    const desk = property.rooms.desk || property.extensions.some(extension => extension.id === 'study' && (extension.cost === 0 || state.upgrades.includes(extension.id)));
-    const installed =
-      state.furnishings?.[kind] ?? (kind === 'bed' ? (state.bed_id ?? property.bed_id) : kind === 'wardrobe' ? (state.wardrobe_id ?? property.wardrobe_id) : kind === 'desk' && desk ? 'desk' : null);
-    if (!installed) return null;
-    const item = window.Furniture.get(installed, true);
-    return item ? { ...this.furnitureText(installed, item as PropertyFurniture), id: installed, category: [] } : null;
-  }
-
-  public furnished(id: PropertyId): boolean {
-    const property = this.properties.find(item => item.id === id);
-    if (!property || !this.owns(id)) return false;
-    const kinds: FurnitureKind[] = ['bed', 'wardrobe', 'table', 'chair', 'decoration'];
-    if (this.furniture(id, 'desk')) kinds.push('desk');
-    return kinds.every(kind => this.furniture(id, kind) !== null);
-  }
-
-  public canShareBed(id: PropertyId): boolean {
-    return this.furniture(id, 'bed')?.type.includes('double') === true;
-  }
-
-  public furnitureOffers(id: PropertyId, kind: FurnitureKind): { id: string; item: PropertyFurniture; cost: number }[] {
-    const property = this.properties.find(item => item.id === id);
-    if (!property || (kind === 'desk' && !this.furniture(id, 'desk'))) return [];
-    const current = this.furniture(id, kind);
-    if (kind === 'poster' || kind === 'wallpaper') {
-      const template = window.Furniture.get(kind, true);
-      if (!template) return [];
-      const cost = window.Furniture.setPrice(template.cost);
-      const offers = Object.entries(paperhangings[kind])
-        .filter(([design]) => design !== current?.id)
-        .map(([design, label]) => ({
-          id: design,
-          cost,
-          item: {
-            ...template,
-            id: design,
-            category: [kind],
-            name: lanSwitch(label.EN, label.CN),
-            nameCap: lanSwitch(label.EN, label.CN),
-            description: undefined,
-            iconFile: `${kind}-${design.replaceAll(' ', '-')}`
-          }
-        }));
-      if (Time.dayState !== 'night')
-        offers.push({
-          id: 'custom',
-          cost: cost * 2,
-          item: {
-            ...template,
-            id: 'custom',
-            category: [kind],
-            name: lanSwitch('Custom design', '定制图案'),
-            nameCap: lanSwitch('Custom design', '定制图案'),
-            description: undefined,
-            iconFile: kind === 'wallpaper' ? 'wallpaper-custom' : 'poster'
-          }
-        });
-      return offers;
-    }
-    // notBedroom 只限制原版孤儿院卧室，自购房仍可选购双人床。
-    const stock = setup.furniture as Map<string, PropertyFurniture>;
-    return Array.from(stock.entries())
-      .filter(([key, item]) => item.category.includes(kind) && !item.type.includes('starter') && key !== current?.id && item.showCheck !== 'disabled')
-      .filter(([, item]) => item.showCheck !== 'isWardrobeHigherTier' || (item.tier ?? 0) > (current?.tier ?? 0))
-      .map(([key, item]) => ({ id: key, item: this.furnitureText(key, item), cost: window.Furniture.setPrice(item.cost) }));
-  }
-
-  public installFurniture(id: PropertyId, kind: FurnitureKind, itemId: string, design?: string): boolean {
-    if (!this.owns(id) || this.managementFor(id).rented || this.isFrozen(id)) return false;
-    const offer = this.furnitureOffers(id, kind).find(item => item.id === itemId);
-    if (!offer || !this.finance.canPay(offer.cost, 'furniture')) return false;
-    const management = this.managementFor(id);
-    if (kind === 'poster' || kind === 'wallpaper') {
-      const custom = itemId === 'custom';
-      const name = custom
-        ? this.core.host.sugarcube
-            .require()
-            .Util.escape(String(design ?? '').trim() || lanSwitch('a custom design', '定制图案'))
-            .replaceAll('[', '&#91;')
-            .replaceAll(']', '&#93;')
-        : itemId;
-      management.paperhangings ??= {};
-      management.paperhangings[kind] = { design: name, custom };
-      return true;
-    }
-    management.furnishings ??= {};
-    management.furnishings[kind] = itemId;
-    if (kind === 'bed') management.bed_id = itemId;
-    if (kind === 'wardrobe') management.wardrobe_id = itemId;
-    // 家具目录的默认目标只有原版住所，自购房的安装状态独立存档。
-    return true;
   }
 
   public visit(id: PropertyId): boolean {
@@ -1002,7 +884,7 @@ class RealEstate {
           this.managementFor(item.id).auction_day === null &&
           (this.state.residents?.[item.id] ?? []).length === 0 &&
           item.resident_capacity >= displaced.length &&
-          this.canShareBed(item.id)
+          this.furniture.doubleBed(item.id)
       );
       if (alternative) this.state.residents[alternative.id] = displaced;
     }
@@ -1016,45 +898,6 @@ class RealEstate {
 
   private static get today(): number {
     return Math.max(0, Math.floor(Number(Time.days) || 0));
-  }
-
-  public openWardrobe(): void {
-    const property = this.current;
-    if (!property || !this.owns(property.id) || !V.wardrobes) return;
-    const key = `deadwood_${property.id}`;
-    const name = lanSwitch(property.name.EN, property.name.CN);
-    const wardrobes = V.wardrobes as Record<string, Record<string, unknown>>;
-    wardrobes[key] ??= {
-      face: [],
-      feet: [],
-      hands: [],
-      handheld: [],
-      handheld_left: [],
-      head: [],
-      legs: [],
-      lower: [],
-      neck: [],
-      over_head: [],
-      over_lower: [],
-      over_upper: [],
-      genitals: [],
-      under_lower: [],
-      under_upper: [],
-      upper: [],
-      unlocked: true,
-      shopSend: true,
-      transfer: true,
-      isolated: true,
-      locationRequirement: [],
-      space: 20,
-      name
-    };
-    // 拍卖曾锁住过这个衣柜，再次买下同一处房产时，保留衣物并恢复使用权。
-    wardrobes[key].unlocked = true;
-    wardrobes[key].name = name;
-    const wardrobe = this.furniture(property.id, 'wardrobe');
-    wardrobes[key].space = wardrobe?.type.includes('organiser') ? 40 : wardrobe?.type.includes('spacious') ? 30 : 20;
-    V.wardrobe_location = key;
   }
 }
 

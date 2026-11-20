@@ -6,7 +6,7 @@
   <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<home_effects>><<effects>>
   <<= lanSwitch(_property.interior.bedroom.EN, _property.interior.bedroom.CN)>><br><br>
   <<for _paper_kind range ['wallpaper', 'poster']>>
-    <<set _hanging to maplebirch.get("Finance").realEstate.furniture(_property.id, _paper_kind)>>
+    <<set _hanging to maplebirch.get("Finance").realEstate.furniture.get(_property.id, _paper_kind)>>
     <<if _hanging>>
       <<furnitureicon _hanging.iconFile>>
       <<if _paper_kind is 'poster'>>
@@ -54,11 +54,11 @@
         <</language>>
     <</switch>><br><br>
   <</if>>
-  <<set _bed to maplebirch.get("Finance").realEstate.furniture(_property.id, 'bed')>>
+  <<set _bed to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'bed')>>
   <<if $earSlime.event and $earSlime.noSleep>>
     <span class='red'><<lanSwitch 'The slime will not let you sleep yet.' '史莱姆现在不让你睡觉。'>></span><br>
   <<elseif _bed>>
-    <<if maplebirch.get("Finance").realEstate.canShareBed(_property.id)>>
+    <<if maplebirch.get("Finance").realEstate.furniture.doubleBed(_property.id)>>
       <<lanSwitch 'The bed is made up for two. There is room to turn over without disturbing the other side.' '双人床铺好了被褥。即使翻身，也不会碰到另一侧的人。'>>
     <<else>>
       <<lanSwitch 'You smooth the sheets across the narrow mattress. There is room for only one person.' '你抚平窄床垫上的被褥。这里仅够一个人睡下。'>>
@@ -79,7 +79,7 @@
     <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _bedroom_companion.id 'kiss'>><br>
   <</if>>
   <br>
-  <<set _wardrobe to maplebirch.get("Finance").realEstate.furniture(_property.id, 'wardrobe')>>
+  <<set _wardrobe to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'wardrobe')>>
   <<if _wardrobe>>
     <<if _wardrobe.type.includes('organiser')>>
       <<lanSwitch 'The wardrobe has drawers for smaller things and a rail for your clothes.' '衣柜里有收纳小物的抽屉，也有挂衣服的横杆。'>>
@@ -95,7 +95,7 @@
   <<set _desk_in_bedroom to _study ? _study.access === 'bedroom' : _property.rooms.desk === _property.rooms.bedroom>>
   <<set _room_furnishings to ['table', 'chair', 'desk', 'decoration', 'windowsill']>>
   <<for _kind range _room_furnishings>>
-    <<set _furnishing to maplebirch.get("Finance").realEstate.furniture(_property.id, _kind)>>
+    <<set _furnishing to maplebirch.get("Finance").realEstate.furniture.get(_property.id, _kind)>>
     <<if _furnishing and (_kind isnot 'desk' or _desk_in_bedroom)>>
       <<furnitureicon _furnishing.iconFile>><<= _furnishing.nameCap>><br>
     <</if>>
@@ -131,8 +131,8 @@
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('desk')>><<effects>>
-  <<set _desk_furniture to maplebirch.get("Finance").realEstate.furniture(_property.id, 'desk')>>
-  <<set _desk_chair to maplebirch.get("Finance").realEstate.furniture(_property.id, 'chair')>>
+  <<set _desk_furniture to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'desk')>>
+  <<set _desk_chair to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'chair')>>
   <<set _desk to _desk_furniture>>
   <<if _study>>
     <<= lanSwitch(_study.description.EN, _study.description.CN)>>
@@ -357,7 +357,7 @@
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
-  <<run maplebirch.get("Finance").realEstate.openWardrobe()>>
+  <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
   <<language>>
     <<option 'EN'>>
       Your skin is still damp.
@@ -399,37 +399,32 @@
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('kitchen')>><<effects>>
+  <<if $nextPassage>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
   <<= lanSwitch(_property.interior.kitchen.EN, _property.interior.kitchen.CN)>><br><br>
-  <<for _resident range maplebirch.get('Finance').realEstate.household.common>>
-    <<npc _resident.id>><<person1>>
+  <<for _resident range maplebirch.get('Finance').realEstate.household.kitchen>>
     <<switch _resident.id>>
       <<case 'Robin'>>
         <<language>>
           <<option 'EN'>>
-            Robin has put two plates on the table and <span class='teal'>left the second chair out for you</span>.
+            Robin sets a cup in the dish rack and looks up as you come in.
           <<option 'CN'>>
-            罗宾在桌上摆了两只盘子，还<span class='teal'>给你留出了另一张椅子</span>。
+            罗宾把杯子放上沥水架，听见你进来，便抬起了头。
         <</language>>
       <<case 'Whitney'>>
         <<language>>
           <<option 'EN'>>
-            Whitney is looking through the cupboard. "What are you making?" <<He>> asks without turning around.
+            Whitney stands at the sink, trying to pick the cleanest mug from the pile.
           <<option 'CN'>>
-            惠特尼正在翻橱柜。“你要做什么？”<<He>>头也不回地问。
-        <</language>>
-      <<case 'Kylar'>>
-        <<language>>
-          <<option 'EN'>>
-            Kylar stays close to the worktop, watching your hands. <<He>> offers to wash anything you use.
-          <<option 'CN'>>
-            凯拉尔靠在操作台旁，看着你的动作。<<He>>说，你用过的任何东西都可以交给<<him>>洗。
+            惠特尼站在水槽边，试着从一堆杯子里挑出最干净的那只。
         <</language>>
       <<case 'Sydney'>>
         <<language>>
           <<option 'EN'>>
-            Sydney sets a clean cup beside yours, then <span class='teal'>rolls up <<his>> sleeves to help</span>.
+            Sydney pushes up <<nnpc_his 'Sydney'>> sleeves and runs the tap.
           <<option 'CN'>>
-            悉尼把一只干净的杯子放在你的杯子旁，随后<span class='teal'>卷起袖子准备帮忙</span>。
+            悉尼卷起袖子，拧开了水龙头。
         <</language>>
     <</switch>><br><br>
   <</for>>

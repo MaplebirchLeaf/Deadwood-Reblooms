@@ -4,7 +4,7 @@ import type RealEstate from './RealEstate';
 import type { StaffRole } from './PropertyStaff';
 import type { WineRecipe } from '../Orchard/Winery';
 
-type Activity = 'meal' | 'tea' | 'tidy' | 'music' | 'film' | 'wine' | 'rehearse';
+type Activity = 'meal' | 'tea' | 'wash' | 'tidy' | 'music' | 'film' | 'wine' | 'rehearse';
 
 export interface PropertyLifeState {
   days: Record<string, number>;
@@ -50,7 +50,7 @@ export interface PropertyLifeState {
 }
 
 const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);
-const minutes: Record<Activity, number> = { meal: 20, tea: 15, tidy: 20, music: 20, film: 45, wine: 20, rehearse: 120 };
+const minutes: Record<Activity, number> = { meal: 20, tea: 15, wash: 10, tidy: 20, music: 20, film: 45, wine: 20, rehearse: 120 };
 
 /** 保存居家活动与当天机会，原版食物、技能与时间由点击回调结算。 */
 export default class PropertyLife {
@@ -188,18 +188,37 @@ export default class PropertyLife {
     if (!bath) return true;
     let start = bath.hour * 60 + bath.minute;
     if (start + bath.duration <= now) start += 1440;
-    return now + duration <= start || now >= start + bath.duration;
+    return now + duration < start;
+  }
+
+  public canSit(name: string, property: string): boolean {
+    return (
+      this.available &&
+      this.core.passage.title === 'Deadwood Reblooms Property Home' &&
+      this.estate.current?.id === property &&
+      this.estate.household.common.some(profile => profile.id === name) &&
+      this.free(name, 20)
+    );
   }
 
   public get scene(): PropertyLifeState['scene'] {
     return this.state.scene;
   }
 
-  public ready(action: Activity, duration = minutes[action]): boolean {
+  public ready(action: Activity, duration = minutes[action], partner = V.Finance?.real_estate.room_companion ?? null): boolean {
     if (!this.available || window.pcAreArmsBound('both')) return false;
-    if (action === 'rehearse' ? this.core.passage.title !== 'Deadwood Reblooms Property Desk' : !rooms.includes(this.core.passage.title)) return false;
+    const passage = this.core.passage.title;
+    if (action === 'rehearse' ? passage !== 'Deadwood Reblooms Property Desk' : !rooms.includes(passage)) return false;
+    if (action === 'wash') {
+      return (
+        passage === 'Deadwood Reblooms Property Kitchen' &&
+        !!partner &&
+        this.state.days[`${partner}:wash`] !== Time.days &&
+        this.estate.household.kitchen.some(profile => profile.id === partner) &&
+        this.free(partner, duration)
+      );
+    }
     const property = this.estate.current!;
-    const partner = V.Finance.real_estate.room_companion;
     if (partner && partner === this.bathing?.partner) return false;
     if (partner && !this.estate.residentsHome(property.id).some(resident => resident.id === partner)) return false;
     if (partner && !this.free(partner, duration)) return false;
@@ -223,10 +242,10 @@ export default class PropertyLife {
     return ['meal', 'tea', 'tidy', 'music'].includes(action);
   }
 
-  public begin(action: Activity, item: string | null = null): boolean {
+  public begin(action: Activity, item: string | null = null, partner = V.Finance?.real_estate.room_companion ?? null): boolean {
     // 同一个开酒链接在页面跳转前不能再次消费，返回房间时由酒菜单结束旧场景。
     if (action === 'wine' && this.scene?.action === 'wine') return false;
-    if (!this.ready(action)) return false;
+    if (!this.ready(action, minutes[action], partner)) return false;
     if (['meal', 'tea', 'wine'].includes(action)) {
       const food = item ? setup.foodstuff[item] : undefined;
       const winery = action === 'wine' ? this.core.get('Orchard')?.winery : undefined;
@@ -243,7 +262,6 @@ export default class PropertyLife {
       }
     }
     const property = this.estate.current!;
-    const partner = V.Finance.real_estate.room_companion;
     const key = `${partner ?? 'pc'}:${action}`;
     const first = this.state.days[key] !== Time.days;
     // 活动完成后再由原有日记录占用首次收益，开始时只保留本次场景。

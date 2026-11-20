@@ -1,6 +1,14 @@
-Buy a home first, then select that property from the furniture-shop entrance. Living there, inviting residents, renting it out and borrowing against it each have their own requirements. The journal lists bills, residents and upcoming obligations.
+### What to do next
 
-### Property running costs and steps
+| Goal                            | Where to go                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buy a home                      | Go to **High Street → Financial Centre → Estate agency** and choose a property and payment option.                                                                      |
+| Furnish your new home           | Enter from the property's street. At the furniture-shop entrance, choose **Shop for furniture for your homes**, then pick a property.                                   |
+| Invite someone to live with you | Select them as a love interest and prepare a suitable bed and a free resident place. Meet them at one of the locations below and choose **Talk about living together**. |
+| Spend time at home              | Look for residents in the sitting room. To share a meal or a drink, prepare two portions of food or an alcohol-free drink first, then choose company in the kitchen.    |
+| Check bills or manage a home    | Open **Journal → Finances** for accounts and due dates. Handle lettings, ending a tenancy, repairs and auctions at the estate agency.                                   |
+
+### Purchase and weekly costs
 
 Outright purchases use bank deposits. A mortgage requires a 20% deposit, a 2% fee, and a bank reserve equal to the lower of one weekly payment or 5% of the price. Credit may cover the deposit shortfall, but not the bank fee or reserve. Every non-rented, unfrozen home remains usable, and the orphanage room stays available.
 
@@ -12,11 +20,7 @@ Outright purchases use bank deposits. A mortgage requires a 20% deposit, a 2% fe
 | Cliff Street sea-view house | <span class="gold">£400,000</span> | Two floors, upstairs sea-view nook and balcony. Salt wind makes planting unsuitable                           |
 | Danube Street manor         | <span class="gold">£600,000</span> | Three floors, guest bedroom, conservatory, walled garden, and upper balcony. Two co-resident places           |
 
-1. Choose a property and full payment or mortgage at the counter. Purchase mortgages and property-backed cash loans offer **7, 30, 60 or 90 days**, defaulting to 30. Weekly interest is **0.20%, 0.25%, 0.30% or 0.35%**, respectively, and stays fixed after signing. You can hold one mortgage at a time. Choosing a term updates the deposit and weekly payment immediately. Credit-funded deposit gaps incur cash-advance fees and cannot replace the fee or payment reserve held in the bank.
-2. Enter from that property's street. Any owned, unrented and unfrozen home can be used. The orphanage remains available.
-3. At the furniture-shop entrance, select owned-home furniture and the target property before selecting beds, tables, chairs, desks, wardrobes, ornaments or miscellaneous items. Check the property name so you do not confuse orphanage upgrades with owned-home upgrades.
-4. Use the property counter for tenancy, renovation, repairs or auctions. End a tenancy before using the property as a normal home again.
-5. Check the next game-date settlement in the journal and retain bank funds. Every additional property adds maintenance, including vacant homes.
+Purchase mortgages and property-backed loans offer **7, 30, 60 or 90 days**, defaulting to 30. The respective weekly rates are **0.20%, 0.25%, 0.30% and 0.35%**. You can hold one property loan at a time, and its rate is fixed at signing. Changing the term updates the deposit and weekly payment quote. Funding a deposit shortfall with credit incurs a cash-advance fee. Each home adds a maintenance bill, including vacant properties.
 
 | Property                   | Weekly maintenance                | Residents besides the PC |
 | -------------------------- | --------------------------------- | ------------------------ |
@@ -91,12 +95,12 @@ Meet the character at one of these entrances, choose the residency invitation an
 
 Residents still leave for school, work, temple duties and story events.
 
-Check the living room first, then chat or invite one person upstairs. A double bed holds the PC and one partner. The other stays in the living or guest room according to the time. Joint conversation requires both residents currently present.
+Check the sitting room first. A resident who is home may be in the main bedroom, guest room or bathroom. In the early morning, look in the kitchen for Robin, Whitney or Sydney getting ready to leave. You can help with the dishes if there is time. A double bed holds you and one partner. A shared conversation requires both residents to be home.
 
 - Robin and Kylar refuse to live with Whitney.
 - Kylar refuses additional residents when jealousy is high. Reduce jealousy or arrange separate homes before asking again.
 - Kylar and Sydney refuse shared accommodation by default. With vanilla Stockholm Syndrome: Kylar, jealousy below 60, both as your lovers and a separate guest room, discuss the rooms and routine with each of them. Both must agree before moving in. Moving out or changing address requires a new discussion.
-- Resolve tenancy, freezes, insufficient beds, lost love-interest status or registration elsewhere before inviting someone.
+- Choose a home you can occupy with a free resident place. To change a resident's address, speak to them again and choose the new home.
 
 ### Time together as three
 
@@ -155,7 +159,7 @@ The vanilla invitation also requires progress through Avery's or Landry's artefa
 
 ### A drink at home
 
-Open original red or white wine, or your own bottled orchard wine, in the sitting room, lounge, kitchen or cellar. Choose a resident lover who is home before opening a bottle. Each bottle takes 20 minutes. Afterwards, talk, finish, or explicitly agree to spend some time together. If you know you are pregnant or are too drunk to keep sipping, leave the bottle and choose an alcohol-free drink.
+Open a bottle in the sitting room, lounge, kitchen or cellar. Choose red or white wine, your bottled orchard wine, or ghostbrew from your stock with Vanilla Plus enabled. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
 
 ### Rehearsing at home
 
