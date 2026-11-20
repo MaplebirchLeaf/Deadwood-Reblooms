@@ -77,7 +77,7 @@ export default class Orphanage {
   }
 
   public get canNegotiate(): boolean {
-    return !this.boughtOut && !V.RobinExpansion?.bailey_defeated && Time.hour >= 7 && Time.hour < 10 && !V.replayScene && !V.statFreeze;
+    return !this.boughtOut && !V.RobinExpansion?.bailey_defeated && Time.hour >= 7 && Time.hour < 10 && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.combat && !V.possessed;
   }
 
   public get canManageAdoption(): boolean {
@@ -122,6 +122,8 @@ export default class Orphanage {
       V.rentTime = Math.max(7, V.rentTime);
       V.baileyRefusedToPay = 0;
       V.baileyRefusedToPayTotal = 0;
+      delete V.bailey_encroach;
+      this.finance.core.SugarCube.Wikifier.wikifyEval('<<thuganger -5>>');
       if (V.DeadwoodReblooms) V.DeadwoodReblooms.bailey_rent_debt = 0;
       if (V.bailey_confiscation) this.finance.core.SugarCube.Wikifier.wikifyEval('<<run baileyConfiscationRestore()>>');
     }

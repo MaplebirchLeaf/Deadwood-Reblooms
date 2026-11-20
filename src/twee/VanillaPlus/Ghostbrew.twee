@@ -10,14 +10,16 @@
     and $npc?.includes('Gwylan') and gwylanSchedule() is 'shop' and !isGwylanAbsent()
     and !$daily.gwylan.noTalk and !$robin_in_forest_shop and !$gwylan.punishment
     and !$gwylan.taken and !$gwylan.timer.wrap and !$gwylan.timer.eventShopEnd>>
+  <<set _ghostbrew_can_learn to _ghostbrew_teacher and !Story.has('Gwylan Brewing Lesson')
+    and $foodstuff.ghostshroom?.amount gte 1 and !$foodstuff.ghostbrew?.knows_recipe>>
 <</widget>>
 
 <<widget 'deadwood-ghostbrew-lesson-link'>>
   <<deadwood-ghostbrew-check>>
-  <<if _ghostbrew_teacher and $foodstuff.ghostshroom?.amount gte 1 and !$foodstuff.ghostbrew?.knows_recipe>>
+  <<if _ghostbrew_can_learn>>
     <<foodstufficon 'ghostshroom'>><<lanLink ['Ask about the pale mushrooms (0:10)', '问问这些灰白色的蘑菇 (0:10)'] 'Deadwood Ghostbrew Lesson'>>
       <<deadwood-ghostbrew-check>>
-      <<if _ghostbrew_teacher and $foodstuff.ghostshroom?.amount gte 1 and !$foodstuff.ghostbrew?.knows_recipe>>
+      <<if _ghostbrew_can_learn>>
         <<set $phase to 'deadwood-ghostbrew-lesson'>>
       <</if>>
     <</lanLink>><br>
@@ -38,14 +40,13 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if _ghostbrew_lesson and _ghostbrew_teacher
-  and $foodstuff.ghostshroom?.amount gte 1 and !$foodstuff.ghostbrew?.knows_recipe>>
+<<if _ghostbrew_lesson and _ghostbrew_can_learn>>
   <<pass 10>><<deadwood-ghostbrew-check>>
   <<if $passage isnot 'Deadwood Ghostbrew Lesson'>><<exit>><</if>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
-  <<if _ghostbrew_teacher>>
+  <<if _ghostbrew_can_learn>>
     <<npc Gwylan>><<person1>>
     <<language>>
       <<option 'CN'>>

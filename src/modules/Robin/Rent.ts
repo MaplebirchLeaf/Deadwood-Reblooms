@@ -98,6 +98,11 @@ export default class RobinRent extends Shared {
       this.robinAvailable &&
       V.bus === 'home' &&
       !V.combat &&
+      !V.possessed &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.frozenValues &&
+      !window.isPregnancyEnding() &&
       window.getRobinLocation() === 'orphanage' &&
       C.npc.Robin.dom >= 60 &&
       C.npc.Robin.trauma < 40

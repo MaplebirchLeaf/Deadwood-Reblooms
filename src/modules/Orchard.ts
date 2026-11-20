@@ -456,10 +456,9 @@ class Orchard extends Module {
   }
 
   public ready(site: OrchardSite): boolean {
+    if (this.state.unlocked[site] || !this.canWork) return false;
     if (site === 'shrine')
       return (
-        !this.state.unlocked.shrine &&
-        this.canWork &&
         !!this.core.get('MoreTransformations') &&
         V.MoreTransformations?.shrine?.stage === 3 &&
         C.npc.Tsukihan?.init === 1 &&
@@ -467,11 +466,12 @@ class Orchard extends Module {
         C.npc.Tsukihan.love >= 10 &&
         V.location === 'forest_raven_shrine'
       );
-    return (
-      !this.state.unlocked[site] &&
-      this.canWork &&
-      (site === 'farm' ? V.farm_stage >= 12 && V.farm_work?.alex === 'admin' && !this.farmInterrupted : ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100)
-    );
+    if (site === 'farm') {
+      const job = V.farm_work?.alex;
+      // 刚开完最后一块田时，原版在日程更新前也把艾利克斯视为在桌边。
+      return V.farm_stage >= 12 && !this.farmInterrupted && (job === 'admin' || (job === 'clearing' && V.farm_stage === 12));
+    }
+    return ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100;
   }
 
   public unlock(site: OrchardSite): boolean {

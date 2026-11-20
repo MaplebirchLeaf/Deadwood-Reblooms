@@ -89,7 +89,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     maplebirch.tool.macro.wrap(
       name,
       function (next) {
-        if (!maplebirch.get('Robin')?.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14))) return next();
+        if (!maplebirch.get('Robin')?.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14 || V.rentThug?.anger >= 4))) return next();
         if (name === 'rentduerobin') {
           new maplebirch.SugarCube.Wikifier(this.output, '<<rentdue 0>>');
           return;

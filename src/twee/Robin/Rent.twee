@@ -141,8 +141,8 @@
   <<lanSwitch '"You owe me," Bailey says. Robin opens a second ledger: the weeks paid, the days worked, and every time Bailey changed the amount. One child speaks, then another. Bailey looks from face to face, searching for someone willing to stand alone. No one does.' '“你们还欠我钱。”贝利说。罗宾翻开另一本账本，上面记着付过房租的星期、做过的工，还有贝利每次加价的日期。一个孩子开口，另一个也接了话。贝利挨个看过去，想找个落单的人。这里没有。'>>
   <br><br><span class='red'><<lanSwitch 'Bailey reaches for the ledger. Robin passes it to you before Bailey can take it.' '贝利伸手要夺账本。罗宾先把账本递到你手里。'>></span>
   <br><br>
-  <<socialiseicon 'ask'>><<lanLink ['Let Robin speak for everyone', '让罗宾替大家说话'] 'Deadwood Robin Bailey Reckoning Finish'>><<set $phase to 1>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Stand beside Robin and speak together', '站到罗宾身旁一起说'] 'Deadwood Robin Bailey Reckoning Finish'>><<set $phase to 2>><</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Let Robin speak for everyone', '让罗宾替大家说话'] 'Deadwood Robin Bailey Reckoning Finish'>><<set $phase to 'robin-reckoning-speak'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Stand beside Robin and speak together', '站到罗宾身旁一起说'] 'Deadwood Robin Bailey Reckoning Finish'>><<set $phase to 'robin-reckoning-joint'>><</lanLink>><br>
   <<deadwood-robin-reckoning-ready>>
   <<if _robin_reckoning_ready>>
     <<refuseicon>><<lanLink ['Stand your ground with Robin', '和罗宾一起迎战'] 'Deadwood Robin Bailey Fight'>><<set $fightstart to 1, $phase to 'robin-reckoning-fight'>><</lanLink>>
@@ -154,7 +154,9 @@
 
 :: Deadwood Robin Bailey Reckoning Finish
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<if $RobinExpansion.solidarity and !$RobinExpansion.bailey_defeated and $RobinExpansion.victories gte 4 and $baileydefeatedchain gte 3>>
+<<if ['robin-reckoning-won', 'robin-reckoning-speak', 'robin-reckoning-joint'].includes($phase)
+    and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues and !isPregnancyEnding()
+    and $RobinExpansion.solidarity and !$RobinExpansion.bailey_defeated and $RobinExpansion.victories gte 4 and $baileydefeatedchain gte 3>>
   <<if $phase is 'robin-reckoning-won'>>
     <<language>>
       <<option 'EN'>>
@@ -164,7 +166,7 @@
         贝利捂着瘀青的手臂，退向门口。罗宾站在你身旁，喘得厉害。贝利又伸手去拿账本，罗宾立即把它收到了身后。
         “不行。这个留在我们这里。”声音还有些发颤，罗宾却没有后退。
     <</language>>
-  <<elseif $phase is 1>>
+  <<elseif $phase is 'robin-reckoning-speak'>>
     <<lanSwitch 'Robin draws a deep, steadying breath, fists clenched tight at <<his>> sides until <<his>> knuckles pale. "You cannot keep making us pay just for living here," Robin says. The words tremble slightly at first, then harden into resolve. You stay beside Robin while the others repeat them, one after another.' '罗宾深深吸了一口气，垂在身侧的小手用力攥紧，指节发白。“你不能……你不能因为我们住在这里，就一直向我们要钱。”罗宾的声音最初有些发颤，但很快便坚定下来。你站在一旁，听其他孩子一个接一个地重复这句话。'>>
     <<npcincr Robin dom 4>><<gdom>>
   <<else>>
@@ -175,8 +177,15 @@
   <<lanSwitch 'Bailey threatens to come back with help. Robin puts a copy of the ledger into another orphan\'s hands. More copies are already outside the room. Bailey sees that taking one book will change nothing. At last, Bailey closes their own ledger and leaves. The children stay together until the footsteps have faded.' '贝利威胁要带人回来。罗宾把账本的副本交给另一名孤儿。屋外还留着几份。贝利终于明白，抢走一本也没用。<<nnpc_He \'Bailey\'>>合上自己的账本，转身离开。孩子们仍站在一起，直到脚步声彻底消失。'>>
   <br><br><span class='green'><<lanSwitch 'Bailey will no longer collect rent from you or Robin.' '贝利不会再向你和罗宾收租。'>></span>
   <<set $RobinExpansion.bailey_defeated to true>>
-  <<set $rentTime to Math.max(7, $rentTime)>>
-  <<set $robindebt to 0>>
+  <!-- 拒付标记独立于原版收租倒数，结案时一并清掉。 -->
+  <<set $rentTime to Math.max(7, $rentTime), $baileyRefusedToPay to 0, $baileyRefusedToPayTotal to 0, $robindebt to 0, $robineventnote to 0>>
+  <<unset $bailey_encroach>><<thuganger -5>>
+  <<if $DeadwoodReblooms?.bailey_rent_debt gt 0>>
+    <<set $rentMoney to Math.max(0, $rentMoney - $DeadwoodReblooms.bailey_rent_debt), $DeadwoodReblooms.bailey_rent_debt to 0>>
+  <</if>>
+  <<if $bailey_confiscation>>
+    <<run baileyConfiscationRestore()>><br><span class='blue'><<lanSwitch 'Bailey has returned your confiscated belongings to you.' '贝利把扣下的东西还给了你。'>></span>
+  <</if>>
   <<earnFeat 'Deadwood Robin Free'>>
   <<hope 5>><<reb 5>><<ghope>><<greb>>
 <<else>>
