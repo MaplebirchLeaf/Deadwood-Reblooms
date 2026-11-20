@@ -1,8 +1,8 @@
 :: Deadwood Transport Motors
-<<set _transport to maplebirch.get('Transport')>>
+<<set _shop to maplebirch.get('Transport').shop>>
 <<set $Transport.shop to 'motors', $location to 'deadwood_transport_motors', $bus to 'harvest', $outside to 0>>
 <<= maplebirch.t('deadwood-reblooms:transport:place:motors')>><br><br>
-<<if !_transport.shopOpen>>
+<<if !_shop.open>>
   <<language>>
     <<option 'EN'>>
       The forecourt gates are chained together. Price cards are still propped against the windscreens, but no one comes out from the office when you stop to look.
@@ -49,10 +49,10 @@
 <<deadwood-transport-return>>
 
 :: Deadwood Transport Dealer
-<<set _transport to maplebirch.get('Transport')>>
-<<set $location to $Transport.shop is 'bicycle' ? 'deadwood_transport_bicycle' : 'deadwood_transport_motors', $bus to _transport.shopPoint, $outside to 0>>
+<<set _shop to maplebirch.get('Transport').shop>>
+<<set $location to $Transport.shop is 'bicycle' ? 'deadwood_transport_bicycle' : 'deadwood_transport_motors', $bus to _shop.point, $outside to 0>>
 <<= maplebirch.t('deadwood-reblooms:transport:place:' + $Transport.shop)>><br><br>
-<<if !_transport.dealerOpen>>
+<<if !_shop.dealerOpen>>
   <<language>>
     <<option 'EN'>>
       <<if $Transport.shop is 'bicycle'>>
@@ -93,16 +93,17 @@
       <</if>>
   <</language>><br><br>
   <<deadwood-dynamicblock 'deadwood-transport-dealer'>>
+  <<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
   <i><<lanSwitch 'Journey estimates are from Harvest Street to the farmlands, using your current skill and weather.' '参考行程为丰收街至农田，按当前技能与天气估算。'>></i>
   <div class='deadwood-card-grid deadwood-transport-catalog'>
-    <<for _model range _transport.models>>
+    <<for _model range _shop.models>>
       <<set _catalog_vehicle to $Transport.vehicles.find(vehicle => vehicle.model === _model.id) ?? null>>
       <<capture _model _catalog_vehicle>>
         <<deadwood-transport-vehicle-card _model _catalog_vehicle>>
           <<if _catalog_vehicle>>
             <<if _catalog_vehicle.stolen>>
               <span class='red'><<lanSwitch 'Stolen. Ask at the workshop about tracing it.' '已失窃。可到修车厂询问寻回。'>></span>
-            <<elseif _catalog_vehicle.point is _transport.shopPoint and !_catalog_vehicle.garage>>
+            <<elseif _catalog_vehicle.point is _shop.point and !_catalog_vehicle.garage>>
               <<shopicon 'register'>><<lanLink ['Sell', '出售'] 'Deadwood Transport Sell'>>
                 <<set $Transport.selected to _catalog_vehicle.id, $Transport.notice to null>>
               <</lanLink>>
@@ -119,15 +120,20 @@
       <</capture>>
     <</for>>
   </div>
-  <<if $Transport.shop is 'motorcycle' and !$Transport.helmet>>
-    <<lanSwitch 'Motorcycle helmet: ' '摩托车头盔：'>><<deadwood-transport-money 8000>>
-    <<if _transport.canPay(8000)>>
-      <<icon 'transport/helmet.png'>><<lanLink ['Buy a helmet', '购买头盔']>>
-        <<if maplebirch.get('Transport').service('helmet')>>
-          <<updatesidebarmoney>>
-          <<run Dynamic.render('deadwood-transport-dealer-notice', 'deadwood-transport-dealer')>>
-        <</if>>
-      <</lanLink>>
+  <<if $Transport.shop is 'motorcycle'>>
+    <<icon 'transport/helmet.png'>><<lanSwitch 'Motorcycle helmet' '摩托车头盔'>>
+    <<if $Transport.helmet>>
+      | <span class='green'><<lanSwitch 'Owned' '已购入'>></span>
+    <<else>>
+      · <<deadwood-transport-money _shop.helmetPrice>>
+      <<if _transport.canPay(_shop.helmetPrice)>><br>
+        <<lanLink ['Buy a helmet', '购买头盔']>>
+          <<if maplebirch.get('Transport').shop.service('helmet')>>
+            <<updatesidebarmoney>>
+            <<run Dynamic.render('deadwood-transport-dealer-notice', 'deadwood-transport-dealer')>>
+          <</if>>
+        <</lanLink>>
+      <</if>>
     <</if>><br><br>
   <</if>>
   <<if $Transport.shop is 'bicycle'>>
@@ -144,8 +150,8 @@
 <</if>>
 
 :: Deadwood Transport Buy
-<<set _transport to maplebirch.get('Transport'), _model to _transport.offer>>
-<<if !_model or !_transport.dealerOpen>>
+<<set _transport to maplebirch.get('Transport'), _shop to _transport.shop, _model to _shop.offer>>
+<<if !_model or !_shop.dealerOpen>>
   <<getouticon>><<lanLink ['Return to the showroom', '返回展厅'] 'Deadwood Transport Dealer'>><</lanLink>><br>
 <<else>>
   <<icon `'transport/' + _model.id + '.png'`>><<= maplebirch.t(_model.name)>><br><br>
@@ -208,7 +214,7 @@
     <span class='green'><<lanSwitch 'You own this model.' '你已拥有这款载具。'>></span><br>
   <<elseif (_model.kind is 'bicycle' or $id gt 0) and _transport.canPay(_model.price)>>
     <<shopicon 'register'>><<lanLink `_model.kind is 'bicycle' ? ["Buy (0:05)", "购买 (0:05)"] : ["Buy (0:15)", "购买 (0:15)"]`>>
-      <<if maplebirch.get('Transport').buy() and $passage is 'Deadwood Transport Buy'>>
+      <<if maplebirch.get('Transport').shop.buy() and $passage is 'Deadwood Transport Buy'>>
         <<goto 'Deadwood Transport Dealer'>>
       <</if>>
     <</lanLink>><br>
@@ -223,10 +229,10 @@
 <</if>>
 
 :: Deadwood Transport Service
-<<set _transport to maplebirch.get('Transport')>>
-<<set $location to $Transport.shop is 'bicycle' ? 'deadwood_transport_bicycle' : 'deadwood_transport_service', $bus to _transport.shopPoint, $outside to 0>>
+<<set _shop to maplebirch.get('Transport').shop>>
+<<set $location to $Transport.shop is 'bicycle' ? 'deadwood_transport_bicycle' : 'deadwood_transport_service', $bus to _shop.point, $outside to 0>>
 <<= maplebirch.t('deadwood-reblooms:transport:place:' + ($Transport.shop is 'bicycle' ? 'bicycle' : 'garage'))>><br><br>
-<<if !_transport.shopOpen>>
+<<if !_shop.open>>
   <<language>>
     <<option 'EN'>>
       <<if $Transport.shop is 'bicycle'>>
@@ -263,11 +269,12 @@
       <</if>>
   <</language>><br><br>
   <<deadwood-dynamicblock 'deadwood-transport-service'>>
-  <<if !_transport.shopOpen>>
+  <<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
+  <<if !_shop.open>>
     <span class='purple'><<lanSwitch 'The mechanic shuts the workshop for the evening.' '修理工关上了车间，今天的营业时间已经结束了。'>></span><br><br>
   <<else>>
-  <<if _transport.shopVehicles.length>>
-    <<for _owned range _transport.shopVehicles>>
+  <<if _shop.vehicles.length>>
+    <<for _owned range _shop.vehicles>>
       <<set _model to _transport.catalog.models.find(model => model.id === _owned.model)>>
       <<capture _owned>>
         <<icon `'transport/' + _model.id + '.png'`>><<lanLink `maplebirch.t(_model.name)`>>
@@ -277,10 +284,10 @@
         <<if _owned.garage>><i><<lanSwitch '(in a garage)' '（车库内）'>></i><</if>><br>
       <</capture>>
     <</for>><br>
-    <<if _transport.vehicle and _transport.shopVehicles.includes(_transport.vehicle)>>
+    <<if _transport.vehicle and _shop.vehicles.includes(_transport.vehicle)>>
       <<icon `'transport/' + _transport.model.id + '.png'`>><<= maplebirch.t(_transport.model.name)>><br>
       <<lanSwitch 'Condition: ' '车况：'>><<deadwood-transport-condition _transport.vehicle>><br>
-      <<if !_transport.availableAtShop and _transport.recoveryCost gt 0>>
+      <<if !_shop.vehicleHere and _shop.recoveryCost gt 0>>
         <<if _transport.vehicle.stolen>>
           <<language>>
             <<option 'EN'>>
@@ -294,22 +301,22 @@
           <<option 'CN'>>
             你告诉柜台后的人车停在哪里。对方确认了位置，报出取车的价钱。
         <</language>><br><</if>>
-        <<lanSwitch 'Collection fee: ' '取车费用：'>><<deadwood-transport-money _transport.recoveryCost>><br>
-        <<if _transport.canPay(_transport.recoveryCost)>>
-          <<icon 'transport/recovery.png'>><<lanLink `lanSwitch('Arrange collection', '请人取车') + ' (' + Math.floor(_transport.recoveryMinutes / 60) + ':' + String(_transport.recoveryMinutes % 60).padStart(2, '0') + ')'`>>
-            <<if maplebirch.get('Transport').service('recover') and $passage is 'Deadwood Transport Service'>>
+        <<lanSwitch 'Collection fee: ' '取车费用：'>><<deadwood-transport-money _shop.recoveryCost>><br>
+        <<if _transport.canPay(_shop.recoveryCost)>>
+          <<icon 'transport/recovery.png'>><<lanLink `lanSwitch('Arrange collection', '请人取车') + ' (' + Math.floor(_shop.recoveryMinutes / 60) + ':' + String(_shop.recoveryMinutes % 60).padStart(2, '0') + ')'`>>
+            <<if maplebirch.get('Transport').shop.service('recover') and $passage is 'Deadwood Transport Service'>>
               <<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-service-notice', 'deadwood-transport-service')>>
             <</if>>
           <</lanLink>><br>
         <<else>>
           <span class='purple'><<lanSwitch 'You cannot afford the collection fee.' '你付不起取车费用。'>></span><br>
         <</if>>
-      <<elseif _transport.availableAtShop>>
-        <<if _transport.repairCost gt 0>>
-          <<lanSwitch 'Repairs: ' '维修：'>><<deadwood-transport-money _transport.repairCost>><br>
-          <<if _transport.canPay(_transport.repairCost)>>
-            <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' (' + Math.floor(_transport.repairMinutes / 60) + ':' + String(_transport.repairMinutes % 60).padStart(2, '0') + ')'`>>
-              <<if maplebirch.get('Transport').service('repair') and $passage is 'Deadwood Transport Service'>>
+      <<elseif _shop.vehicleHere>>
+        <<if _shop.repairCost gt 0>>
+          <<lanSwitch 'Repairs: ' '维修：'>><<deadwood-transport-money _shop.repairCost>><br>
+          <<if _transport.canPay(_shop.repairCost)>>
+            <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' (' + Math.floor(_shop.repairMinutes / 60) + ':' + String(_shop.repairMinutes % 60).padStart(2, '0') + ')'`>>
+              <<if maplebirch.get('Transport').shop.service('repair') and $passage is 'Deadwood Transport Service'>>
                 <<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-service-notice', 'deadwood-transport-service')>>
               <</if>>
             <</lanLink>><br>
@@ -340,10 +347,10 @@
 <</if>>
 
 :: Deadwood Transport Petrol
-<<set _transport to maplebirch.get('Transport')>>
-<<set $location to 'deadwood_transport_petrol', $bus to _transport.shopPoint, $outside to 1>>
+<<set _shop to maplebirch.get('Transport').shop>>
+<<set $location to 'deadwood_transport_petrol', $bus to _shop.point, $outside to 1>>
 <<= maplebirch.t('deadwood-reblooms:transport:place:petrol')>><br><br>
-<<if !_transport.shopOpen>>
+<<if !_shop.open>>
   <<deadwood-transport-return>>
 <<else>>
   <<deadwood-dynamicblock 'deadwood-transport-petrol-notice'>>
@@ -362,8 +369,9 @@
       <<if Weather.isSnow>>加油机到柜亭之间铲出了一条小路。路边的车辙旁堆着被踩脏的雪。<</if>>
   <</language>><br><br>
   <<deadwood-dynamicblock 'deadwood-transport-petrol'>>
-  <<if _transport.shopVehicles.length>>
-    <<for _owned range _transport.shopVehicles>>
+  <<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
+  <<if _shop.vehicles.length>>
+    <<for _owned range _shop.vehicles>>
       <<set _model to _transport.catalog.models.find(model => model.id === _owned.model)>>
       <<capture _owned>>
         <<icon `'transport/' + _model.id + '.png'`>><<lanLink `maplebirch.t(_model.name)`>>
@@ -372,14 +380,14 @@
         <</lanLink>><br>
       <</capture>>
     <</for>><br>
-    <<if _transport.vehicle and _transport.shopVehicles.includes(_transport.vehicle) and _transport.availableAtShop>>
+    <<if _shop.vehicleHere>>
       <<icon `'transport/' + _transport.model.id + '.png'`>><<= maplebirch.t(_transport.model.name)>><br>
       <<lanSwitch 'Fuel: ' '油量：'>><<print _transport.vehicle.fuel.toFixed(1)>> / <<print _transport.model.tank>> L<br>
-      <<if _transport.fuelCost gt 0>>
-        <<lanSwitch 'Fill the tank: ' '加满油箱：'>><<deadwood-transport-money _transport.fuelCost>><br>
-        <<if _transport.canPay(_transport.fuelCost)>>
+      <<if _shop.fuelCost gt 0>>
+        <<lanSwitch 'Fill the tank: ' '加满油箱：'>><<deadwood-transport-money _shop.fuelCost>><br>
+        <<if _transport.canPay(_shop.fuelCost)>>
           <<icon 'transport/fuel-pump.png'>><<lanLink ['Fill the tank (0:05)', '加满油箱 (0:05)']>>
-            <<if maplebirch.get('Transport').service('fuel') and $passage is 'Deadwood Transport Petrol'>>
+            <<if maplebirch.get('Transport').shop.service('fuel') and $passage is 'Deadwood Transport Petrol'>>
               <<goto 'Deadwood Transport Petrol'>>
             <</if>>
           <</lanLink>><br>
@@ -445,8 +453,8 @@
 
 :: Deadwood Transport Sell
 <<deadwood-dynamicblock 'deadwood-transport-sell'>>
-<<set _transport to maplebirch.get('Transport')>>
-<<if _transport.dealerOpen and _transport.vehicle and _transport.shopVehicles.includes(_transport.vehicle) and _transport.availableAtShop>>
+<<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
+<<if _shop.dealerOpen and _shop.vehicleHere>>
   <<language>>
     <<option 'EN'>>
       <<if _transport.model.kind is 'bicycle'>>
@@ -480,7 +488,7 @@
     <</if>>
   <<else>>
     <<shopicon 'register'>><<lanLink ['Sell', '出售']>>
-      <<if maplebirch.get('Transport').service('sell') and $passage is 'Deadwood Transport Sell'>>
+      <<if maplebirch.get('Transport').shop.service('sell') and $passage is 'Deadwood Transport Sell'>>
         <<goto 'Deadwood Transport Dealer'>>
       <</if>>
     <</lanLink>><br>

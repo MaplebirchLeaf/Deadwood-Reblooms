@@ -37,7 +37,7 @@ export default class Repairs {
 
   public buy(kind: RepairKind): boolean {
     const transport = this.transport;
-    if (!transport.ready || !transport.shopOpen || (transport.core.passage.title !== 'Deadwood Transport Dealer' && transport.core.passage.title !== 'Deadwood Transport Service')) return false;
+    if (!transport.ready || !transport.shop.open || (transport.core.passage.title !== 'Deadwood Transport Dealer' && transport.core.passage.title !== 'Deadwood Transport Service')) return false;
     if (kind === 'motor' ? !['motorcycle', 'garage'].includes(transport.state.shop!) : !['bicycle', 'garage'].includes(transport.state.shop!)) return false;
     const owned = transport.state.repair_tools[kind];
     if (owned && transport.state.repair_parts[kind] >= terms.parts_capacity) return false;

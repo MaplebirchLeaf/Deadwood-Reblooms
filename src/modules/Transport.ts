@@ -1,5 +1,6 @@
 import Module from './Module';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
+import Shop from './Transport/Shop';
 import DrivingSchool from './Transport/DrivingSchool';
 import Fuel from './Transport/Fuel';
 import Repairs from './Transport/Repairs';
@@ -83,6 +84,7 @@ class Transport extends Module {
   };
 
   public readonly catalog = Catalog;
+  public readonly shop = new Shop(this);
   public readonly school = new DrivingSchool(this);
   public readonly fuel = new Fuel(this);
   public readonly repairs = new Repairs(this);
@@ -161,63 +163,6 @@ class Transport extends Module {
       const passage = link.getAttribute('data-passage');
       return passage === 'Bus' || (passage !== this.core.passage.title && passage != null && Catalog.point(passage) != null);
     });
-  }
-
-  public get shopPoint(): string {
-    return this.state.shop === 'bicycle' ? 'high' : this.state.shop === 'school' ? 'elk' : 'harvest';
-  }
-
-  public get shopPassage(): string {
-    switch (this.state.shop) {
-      case 'motors':
-        return 'Deadwood Transport Motors';
-      case 'garage':
-        return 'Deadwood Transport Service';
-      case 'petrol':
-        return 'Deadwood Transport Petrol';
-      case 'school':
-        return 'Deadwood Transport School';
-      default:
-        return 'Deadwood Transport Dealer';
-    }
-  }
-
-  public get shopOpen(): boolean {
-    return (
-      this.state.shop !== null &&
-      this.point === this.shopPoint &&
-      !this.atGarage &&
-      ['Deadwood Transport Motors', 'Deadwood Transport Dealer', 'Deadwood Transport Buy', 'Deadwood Transport Service', 'Deadwood Transport Sell', 'Deadwood Transport Petrol'].includes(
-        this.core.passage.title
-      ) &&
-      (this.state.shop === 'petrol' || (Time.hour >= 8 && Time.hour < 18))
-    );
-  }
-
-  public get dealerOpen(): boolean {
-    return ['bicycle', 'motorcycle', 'car'].includes(this.state.shop ?? '') && this.shopOpen;
-  }
-
-  public get models(): readonly VehicleModel[] {
-    return Catalog.models.filter(model => model.outlet === this.state.shop && (!this.external_bicycle || model.kind !== 'bicycle'));
-  }
-
-  public get shopVehicles(): Vehicle[] {
-    return this.state.vehicles.filter(vehicle => {
-      const model = Catalog.models.find(model => model.id === vehicle.model);
-      if (!model) return false;
-      if (this.state.shop === 'garage') return true;
-      if (this.state.shop === 'petrol') return model.tank > 0 && vehicle.point === this.shopPoint && vehicle.garage === null;
-      return model.outlet === this.state.shop;
-    });
-  }
-
-  public get availableAtShop(): boolean {
-    return !!this.vehicle && !this.vehicle.stolen && this.shopVehicles.includes(this.vehicle) && this.vehicle.point === this.shopPoint && this.vehicle.garage === null;
-  }
-
-  public get offer(): VehicleModel | null {
-    return this.models.find(model => model.id === this.state.offer) ?? null;
   }
 
   public get nearby(): Vehicle[] {
@@ -359,11 +304,11 @@ class Transport extends Module {
   }
 
   public open(vehicle_id?: number): boolean {
-    if (!this.ready || (!this.canApproach && !this.shopOpen && this.core.passage.title !== 'Deadwood Reblooms Property Garage')) return false;
+    if (!this.ready || (!this.canApproach && !this.shop.open && this.core.passage.title !== 'Deadwood Reblooms Property Garage')) return false;
     if (this.taxi.active && (vehicle_id === undefined || vehicle_id !== this.taxi.state.shift?.vehicle)) return false;
     const vehicle = vehicle_id === undefined ? this.nearby[0] : this.nearby.find(vehicle => vehicle.id === vehicle_id);
-    if (vehicle_id !== undefined && (!vehicle || this.core.passage.title === 'Shopping Centre' || this.shopOpen)) return false;
-    const shop = this.shopOpen ? this.state.shop : null;
+    if (vehicle_id !== undefined && (!vehicle || this.core.passage.title === 'Shopping Centre' || this.shop.open)) return false;
+    const shop = this.shop.open ? this.state.shop : null;
     const passengers = vehicle?.id === this.state.trip?.vehicle && this.state.trip?.settled ? this.companions.aboard : [];
     this.state.origin = this.point;
     if (!shop) this.state.return_passage = this.core.passage.title;
@@ -375,102 +320,6 @@ class Transport extends Module {
     this.state.commute = null;
     this.state.selected = vehicle?.id ?? null;
     return this.state.origin !== null;
-  }
-
-  public buy(): boolean {
-    const model = this.offer;
-    if (
-      this.core.passage.title !== 'Deadwood Transport Buy' ||
-      !this.ready ||
-      !this.dealerOpen ||
-      !model ||
-      this.state.vehicles.some(vehicle => vehicle.model === model.id) ||
-      (model.kind !== 'bicycle' && V.id <= 0) ||
-      !this.canPay(model.price)
-    )
-      return false;
-    this.state.offer = null;
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money -${model.price} 'transport'>>`);
-    const id = this.state.next_id++;
-    this.state.vehicles.push({ id, model: model.id, point: this.shopPoint, garage: null, condition: 100, fuel: model.tank, upkeep_day: Math.floor(Time.days), arrears: 0 });
-    this.state.selected = id;
-    this.state.notice = 'bought';
-    this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${model.kind === 'bicycle' ? 5 : 15}>>`);
-    return true;
-  }
-
-  public get repairCost(): number {
-    return this.vehicle && this.model ? Math.ceil((100 - this.vehicle.condition) * this.model.price * 0.0008) : 0;
-  }
-
-  public get repairMinutes(): number {
-    return this.vehicle ? Math.max(10, Math.ceil((100 - this.vehicle.condition) / 10) * 5 + 10) : 0;
-  }
-
-  public get recoveryMinutes(): number {
-    return this.vehicle?.stolen ? 180 : 60;
-  }
-
-  public get fuelCost(): number {
-    return this.vehicle && this.model ? Math.ceil((this.model.tank - this.vehicle.fuel) * this.fuel.terms.price_per_litre) : 0;
-  }
-
-  public get recoveryCost(): number {
-    if (!this.vehicle || !this.model || (!this.vehicle.stolen && this.vehicle.point === this.shopPoint && this.vehicle.garage === null)) return 0;
-    const [area, depth] = this.vehicle.point.split(':');
-    const distance = Catalog.distance(this.shopPoint, this.vehicle.point) ?? (area === 'forest' ? 30 + Number(depth) * 2 : 165 + Number(depth) * 2);
-    return (this.model.kind === 'bicycle' ? 1500 : this.model.kind === 'motorcycle' ? 3500 : 10000) + distance * 50 + (this.vehicle.stolen ? 5000 : 0);
-  }
-
-  public service(action: 'repair' | 'fuel' | 'sell' | 'helmet' | 'recover'): boolean {
-    if (!this.ready || !this.shopOpen) return false;
-    const passage = this.core.passage.title;
-    if (action === 'helmet') {
-      if (passage !== 'Deadwood Transport Dealer' || this.state.shop !== 'motorcycle' || this.state.helmet || !this.canPay(8000)) return false;
-      this.core.SugarCube.Wikifier.wikifyEval("<<money -8000 'transport'>>");
-      this.state.helmet = true;
-      this.state.notice = 'helmet';
-      return true;
-    }
-    const vehicle = this.vehicle;
-    const model = this.model;
-    if (!vehicle || !model || !this.shopVehicles.includes(vehicle)) return false;
-    if (action === 'repair' || action === 'recover') {
-      if (passage !== 'Deadwood Transport Service' || !['bicycle', 'garage'].includes(this.state.shop!)) return false;
-    } else if (action === 'fuel') {
-      if (passage !== 'Deadwood Transport Petrol' || this.state.shop !== 'petrol' || model.tank <= 0) return false;
-    } else if (passage !== 'Deadwood Transport Sell' || !['bicycle', 'motorcycle', 'car'].includes(this.state.shop!) || model.outlet !== this.state.shop) return false;
-    if (action === 'recover') {
-      const cost = this.recoveryCost;
-      const minutes = this.recoveryMinutes;
-      if (!cost || !this.canPay(cost)) return false;
-      this.core.SugarCube.Wikifier.wikifyEval(`<<money -${cost} 'transport'>>`);
-      this.state.notice = vehicle.stolen ? 'retrieved' : 'recovered';
-      if (vehicle.stolen) vehicle.condition = Math.max(0, vehicle.condition - 8);
-      delete vehicle.stolen;
-      vehicle.point = this.shopPoint;
-      vehicle.garage = null;
-      this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
-      return true;
-    }
-    if (!this.availableAtShop) return false;
-    if (action === 'sell') {
-      if ((vehicle.arrears ?? 0) > 0 || this.taxi.state.shift?.vehicle === vehicle.id) return false;
-      this.core.SugarCube.Wikifier.wikifyEval(`<<money ${Math.floor((model.price * vehicle.condition) / 200)}>>`);
-      this.state.vehicles = this.state.vehicles.filter(item => item.id !== vehicle.id);
-      this.state.selected = null;
-      this.state.notice = 'sold';
-      return true;
-    }
-    const cost = action === 'repair' ? this.repairCost : this.fuelCost;
-    const minutes = action === 'repair' ? this.repairMinutes : 5;
-    if (cost <= 0 || !this.canPay(cost)) return false;
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money -${cost} 'transport'>>`);
-    if (action === 'repair') vehicle.condition = 100;
-    else vehicle.fuel = model.tank;
-    this.state.notice = action === 'repair' ? 'repaired' : 'fuelled';
-    this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
-    return true;
   }
 
   public park(store: boolean): boolean {
