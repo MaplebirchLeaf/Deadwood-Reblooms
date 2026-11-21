@@ -1,0 +1,196 @@
+:: Deadwood Reblooms Property Bed
+<<set _bed_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_bed_property || !maplebirch.get("Finance").realEstate.owns(_bed_property.id) || maplebirch.get("Finance").realEstate.managementFor(_bed_property.id).rented>>
+  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>><<wearoutfit>>
+  <<lanSwitch 'You settle beneath your own sheets.' '你躺进属于自己的被褥里。'>><br><br>
+  <<unset $bedGuest>>
+  <<set _bed_residents to maplebirch.get("Finance").realEstate.household.bedroom>>
+  <<if maplebirch.get("Finance").realEstate.furniture.doubleBed(_bed_property.id) && _bed_residents.length gt 0>>
+    <<set _bed_companion to _bed_residents[0]>>
+    <<set $bedGuest to _bed_companion.id>>
+    <<run maplebirch.get("Finance").realEstate.meetResident(_bed_companion.id, _bed_property.id)>>
+    <<npc _bed_companion.id>><<person1>>
+    <<switch _bed_companion.id>>
+      <<case 'Robin'>>
+        <<if C.npc.Robin.trauma gte 20>>
+          <<language>>
+            <<option 'EN'>>
+              "Can we leave the lamp on?" Robin asks. You do, and <<he>> settles beside you.
+            <<option 'CN'>>
+              “能留着灯吗？”罗宾问。你点亮床边的灯，<<he>>在你身旁躺下。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Robin slips under the covers and takes your hand. <<He>> closes <<his>> eyes with a smile.
+            <<option 'CN'>>
+              罗宾钻进被窝，握住你的手，笑着闭上眼睛。
+          <</language>>
+        <</if>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            "You're taking up the whole bed," Whitney mutters. <<He>> pulls you closer anyway.
+          <<option 'CN'>>
+            “你把整张床都占了。”惠特尼嘟囔着，却把你拉得更近。
+        <</language>>
+      <<case 'Kylar'>>
+        <<language>>
+          <<option 'EN'>>
+            "Are you comfortable?" Kylar asks. When you nod, <<he>> curls up beside you.
+          <<option 'CN'>>
+            “你睡得舒服吗？”凯拉尔问。你点点头，<<he>>便蜷在你身旁。
+        <</language>>
+      <<case 'Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney sets <<his>> temple pendant on the bedside table and lies down beside you.
+          <<option 'CN'>>
+            悉尼把神殿吊坠放在床边，在你身旁躺下。
+        <</language>>
+    <</switch>><br><br>
+  <</if>>
+  <<generateSleepLinks 'Deadwood Reblooms Property Sleep'>>
+  <<lanLink ["Get up", "起床"] 'Deadwood Reblooms Property Bedroom'>><<deadwood-reblooms-property-clothes-on>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Sleep
+<<set _sleep_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_sleep_property || !maplebirch.get("Finance").realEstate.owns(_sleep_property.id) || maplebirch.get("Finance").realEstate.managementFor(_sleep_property.id).rented>>
+  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<else>>
+  <<set _autosavehere to true>>
+  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>>
+  <<set _sleep_partner to maplebirch.get("Finance").realEstate.currentCompanion>>
+  <<if _sleep_partner
+    and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
+    <<set $bedGuest to _sleep_partner.id>>
+  <</if>>
+  <!-- 原版按小时睡眠。这里预先选出一个较早的醒来小时，不改动原版 sleephour。 -->
+  <<set _requested_hours to $sleephour>>
+  <<set _night_wake to _sleep_partner
+    and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)
+    and _requested_hours gte 3
+    and (Time.hour gte 23 or Time.hour lt 3)
+    and !$Finance.real_estate.daily_night_wake
+    and $nightmares lte 0
+    and random(1, 8) is 1>>
+  <<if _night_wake>>
+    <<set $sleephour to random(1, Math.min(2, _requested_hours - 1))>>
+  <</if>>
+  <<sleep>>
+  <!-- 原版只在 $location 为 home 时读取孤儿院的床，自购房在此补上同等的每小时床铺收益。 -->
+  <<set _sleep_bed to maplebirch.get("Finance").realEstate.furniture.get(_sleep_property.id, 'bed')>>
+  <<if _sleep_bed and _sleep_bed.type.includes('comfy')>>
+    <<set $tiredness to Math.max(0, $tiredness - 10 * $sleepHoursTotal)>>
+  <<elseif _sleep_bed and _sleep_bed.type.includes('starter')>>
+    <<set $tiredness += 10 * $sleepHoursTotal>>
+  <</if>>
+  <<if !_dreaming>>
+    <<effects>><<wakingEffects $sleepHoursTotal>>
+    <<set _night_wake to _night_wake
+      and !_wakingEffect
+      and $sleepHoursTotal gte 1
+      and (Time.hour gte 23 or Time.hour lt 6)
+      and maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
+    <<sleepeffects>>
+    <<if $nightmares gte 1 and $controlled is 0>>
+      <<nightmareWake>>
+    <</if>>
+    <<if _night_wake and !($nightmares gte 1 and $controlled is 0)>>
+      <<set $Finance.real_estate.daily_night_wake to true>>
+      <<set $sleephour to Math.max(1, _requested_hours - $sleepHoursTotal)>>
+      <<lanSwitch 'Something shifts beside you in the dark. You wake before the night is over.' '黑暗中，身旁的人动了动。夜还没过去，你已经醒了。'>>
+      <br><br>
+      <<bedicon>><<lanLink ["Open your eyes", "睁开眼"] 'Deadwood Reblooms Property Night Wake'>><</lanLink>>
+    <<else>>
+      <<if !_wakingEffect>>
+        <<language>>
+          <<option 'EN'>>
+            <<if $nightmares gte 1 and $controlled is 0>>You open your eyes and clutch the sheet. Your own room comes back into focus, though the thing chasing you is harder to forget.
+            <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>You wake in your own bed, your head still heavy. You lie against the pillow a little longer before sitting up.
+            <<elseif $anxiety gte 1 and $controlled is 0>>You wake in your own bed and listen for a moment before moving. The door is shut. The sounds outside belong to the street.
+            <<else>>You wake in your own bed.<</if>>
+          <<option 'CN'>>
+            <<if $nightmares gte 1 and $controlled is 0>>你睁开眼，攥紧了床单。眼前渐渐变回自己的房间，那追着你的东西却没那么容易忘掉。
+            <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>你在自己的床上醒来，头还有些昏沉。你在枕头上又躺了一会儿，才坐起身。
+            <<elseif $anxiety gte 1 and $controlled is 0>>你在自己的床上醒来，先听了听周围的动静。门还关着。外面的声音来自街上。
+            <<else>>你在自己的床上醒来。<</if>>
+        <</language>>
+      <</if>>
+      <<if !_wakingEffect and Time.schoolDay and Time.hour gte 6 and Time.hour lt 9
+        and (!$LifeSimulation?.school or ($LifeSimulation.school.role is 'student' and !$LifeSimulation.school.attendance_exempt))>>
+        <br><br><<schoolicon 'building'>><span class='teal'><<lanSwitch 'Today is a school day. Remember your uniform and books before heading out.' '今天有课。出门前记得换好校服，带上课本。'>></span>
+      <</if>>
+      <<set _waking_companion to maplebirch.get("Finance").realEstate.currentCompanion>>
+      <<if _waking_companion>>
+        <br><br>
+        <<if maplebirch.get("Finance").realEstate.residentsHome(_sleep_property.id).some(resident => resident.id === _waking_companion.id)>>
+          <<switch _waking_companion.id>>
+            <<case 'Robin'>>
+              <<language>>
+                <<option 'EN'>>
+                  <<if C.npc.Robin.trauma gte 20>>Robin stirs when you move. <<nnpc_He 'Robin'>> looks at the door, then finds your hand beneath the covers. "Are you getting up?"
+                  <<elseif C.npc.Robin.dom gte 60>>Robin catches your hand as you lift the covers. "Stay a little longer," <<nnpc_he 'Robin'>> mumbles, pulling it back beneath the blanket.
+                  <<else>>Robin is still beside you, one hand curled around yours. <<nnpc_He 'Robin'>> smiles without opening <<nnpc_his 'Robin'>> eyes when you squeeze it.<</if>>
+                <<option 'CN'>>
+                  <<if C.npc.Robin.trauma gte 20>>你一动，罗宾便醒了。<<nnpc_He 'Robin'>>先看向房门，又在被子里找到你的手。“你要起床了吗？”
+                  <<elseif C.npc.Robin.dom gte 60>>你刚掀开被子，罗宾便捉住你的手。“再躺一会儿。”<<nnpc_he 'Robin'>>含糊地说，又把它拉回被子里。
+                  <<else>>罗宾仍睡在你身边，一只手还握着你的手。你轻轻捏了捏，<<nnpc_he 'Robin'>>闭着眼笑了。<</if>>
+              <</language>>
+            <<case 'Whitney'>>
+              <<lanSwitch 'Whitney is still asleep, an arm draped over you.' '惠特尼还睡着，一只胳膊搭在你身上。'>>
+            <<case 'Kylar'>>
+              <<language>>
+                <<option 'EN'>>
+                  <<if C.npc.Kylar.rage gte 60>>Kylar opens <<nnpc_his 'Kylar'>> eyes as soon as you move. "Where are you going?" <<nnpc_He 'Kylar'>> keeps hold of the edge of your pillow.
+                  <<else>>Kylar shifts closer when you stir. <<nnpc_He 'Kylar'>> murmurs your name, then settles with <<nnpc_his 'Kylar'>> cheek against your shoulder.<</if>>
+                <<option 'CN'>>
+                  <<if C.npc.Kylar.rage gte 60>>你才动了一下，凯拉尔便睁开眼。“你要去哪？”<<nnpc_He 'Kylar'>>的手还抓着你的枕头边。
+                  <<else>>你一动，凯拉尔便往你身边靠了靠。<<nnpc_He 'Kylar'>>含糊地叫了声你的名字，脸颊贴着你的肩膀，又安静下来。<</if>>
+              <</language>>
+            <<case 'Sydney'>>
+              <<run statusCheck('Sydney')>>
+              <<language>>
+                <<option 'EN'>>
+                  <<if _sydneyStatus.includes('corrupt')>>Sydney has taken most of the blanket. <<nnpc_He 'Sydney'>> opens one eye when you tug it back, then lifts a corner for you with a grin.
+                  <<else>>Sydney is still beside you. <<nnpc_He 'Sydney'>> reaches for the temple pendant on the bedside table, notices you watching and smiles sleepily.<</if>>
+                <<option 'CN'>>
+                  <<if _sydneyStatus.includes('corrupt')>>被子大半裹在悉尼身上。你往回拉了拉，<<nnpc_he 'Sydney'>>睁开一只眼，笑着给你掀起一角。
+                  <<else>>悉尼仍在你身旁。<<nnpc_He 'Sydney'>>伸手去拿床头的神殿吊坠，发觉你在看，便带着睡意朝你笑了笑。<</if>>
+              <</language>>
+          <</switch>>
+        <<else>>
+          <<switch _waking_companion.id>>
+            <<case 'Robin'>>
+              <<lanSwitch 'Robin has gone out. The spare blanket is folded at the foot of the bed.' '罗宾已经出门了，备用毯子叠在床尾。'>>
+            <<case 'Whitney'>>
+              <<lanSwitch 'Whitney has gone out. The second pillow is still pressed against yours.' '惠特尼出门了，第二只枕头还挨着你的枕头。'>>
+            <<case 'Kylar'>>
+              <<lanSwitch 'Kylar has gone out. The second pillow has been pulled close to yours.' '凯拉尔出门了，另一只枕头被拉到了你的枕头旁。'>>
+            <<case 'Sydney'>>
+              <<lanSwitch 'Sydney has gone out. The pendant is gone from the bedside table.' '悉尼已经出门了，床头的吊坠也不见了。'>>
+          <</switch>>
+        <</if>>
+      <</if>>
+      <br><br>
+      <<lanLink ["Get up", "起床"] 'Deadwood Reblooms Property Bedroom'>><<deadwood-reblooms-property-clothes-on>><</lanLink>><br>
+      <<lanLink ["Go back to sleep", "继续睡觉"] 'Deadwood Reblooms Property Bed'>><</lanLink>>
+  <</if>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Property Wardrobe [exitCheckBypass]
+<<set _wardrobe_property to maplebirch.get("Finance").realEstate.current>>
+<<if !_wardrobe_property || !maplebirch.get("Finance").realEstate.owns(_wardrobe_property.id) || maplebirch.get("Finance").realEstate.managementFor(_wardrobe_property.id).rented>>
+  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>><<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
+  <<lanSwitch 'You open the wardrobe in your home.' '你打开了家里的衣柜。'>><br><br>
+  <<wardrobeSelection>>
+  <div id='wardrobewear'><<wardrobewear>></div>
+  <div id='wardrobeExits'><<wardrobeExits>></div>
+  <<wardrobe>>
+<</if>>

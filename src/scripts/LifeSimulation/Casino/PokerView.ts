@@ -5,7 +5,7 @@ import type Holdem from '../../../modules/LifeSimulation/Casino/Holdem';
 import type ThreeCard from '../../../modules/LifeSimulation/Casino/ThreeCard';
 import type { PlayingCard } from '../../../modules/LifeSimulation/Casino/Blackjack';
 import { casinoPassage } from '../../../modules/LifeSimulation/Casino';
-import { privateCardsPassage } from '../../../modules/Finance/PrivateCards';
+import { privateCardsPassage } from '../../../modules/Finance/Company/PrivateCards';
 
 const holdemPassage = 'Deadwood Reblooms Life Simulation Holdem';
 const threeCardPassage = 'Deadwood Reblooms Life Simulation Three Card';

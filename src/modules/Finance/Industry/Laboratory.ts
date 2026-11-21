@@ -2,8 +2,8 @@
 
 import terms from '../../../assets/finance/laboratory.json';
 import type Finance from '../../Finance';
-import type Industry from '../Industry';
-import type { FactoryState } from '../Industry';
+import type Industry from './Industry';
+import type { FactoryState } from './Industry';
 
 type Ingredient = 'phial' | 'flower';
 type Buyer = 'compound' | 'broker' | 'shop';

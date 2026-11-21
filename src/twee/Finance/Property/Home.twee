@@ -1,0 +1,359 @@
+:: Deadwood Reblooms Property Home
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<lanLink ["Return to High Street", "返回商业街"] 'High Street'>><</lanLink>>
+<<elseif maplebirch.get("Finance").realEstate.mortgage.baileyAtDoor(_property.id)>>
+  <<run maplebirch.get("Finance").realEstate.setFloor(1)>><<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
+  <<language>>
+    <<option 'EN'>>
+      Bailey waits on your doorstep with a bank notice in hand. "Your mortgage is overdue. <span class='red'>Pay what you owe, or I'll see this place taken from you.</span>"
+    <<option 'CN'>>
+      贝利拿着银行的催缴通知，堵在你家门前。“房贷逾期了。<span class='red'>把欠款交出来，不然我就看着他们收走这房子。</span>”
+  <</language>><br><br>
+  <<lanLink ['Speak to Bailey', '与贝利交涉'] 'Deadwood Reblooms Mortgage Bailey'>><</lanLink>><br>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.setFloor(1)>><<run maplebirch.get("Finance").realEstate.enter()>><<home_effects>><<effects>>
+  <<if $nextPassage>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
+  <<run maplebirch.get("Finance").realEstate.life.arrive()>>
+  <<= lanSwitch(_property.floors[0].description.EN, _property.floors[0].description.CN)>><br><br>
+  <<if Weather.precipitation is 'rain'>>
+    <<lanSwitch 'With the door shut behind you, the rain is a softer sound against the windows.' '关上身后的门，雨声隔在窗外，轻了许多。'>><br><br>
+  <<elseif Time.dayState is 'night'>>
+    <<lanSwitch 'Beyond the windows, the street has grown dark. Inside, you can hear the small sounds of the house.' '窗外的街道已经暗了下来，屋里细小的声响反而清楚起来。'>><br><br>
+  <</if>>
+  <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).renovation gt 0>>
+    <<= lanSwitch(_property.interior.renovated.EN, _property.interior.renovated.CN)>><br><br>
+  <</if>>
+  <<if maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+    <span class='red'><<lanSwitch 'The bank has frozen this property.' '银行已经冻结这处房产。'>></span><br>
+  <</if>>
+  <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
+  <<deadwood-home-staff-presence>>
+  <<deadwood-home-return-link>>
+  <<deadwood-home-outing-life-links>>
+  <<deadwood-home-daily-link>>
+  <<deadwood-home-repair-link>>
+  <<set _home_estate to maplebirch.get('Finance').realEstate>>
+  <<for _resident range _home_estate.household.common>>
+    <<capture _resident _property _home_estate>>
+      <<npc _resident.id>><<person1>>
+      <<= lanSwitch(_resident.evening.EN, _resident.evening.CN)>><br><br>
+      <<deadwood-banquet-followup _resident.id>>
+      <<switch _resident.id>>
+        <<case 'Robin'>>
+          <<if C.npc.Robin.trauma gte 20>>
+            <<language>>
+              <<option 'EN'>>
+                Robin keeps the hall lamp on and <span class='red'>glances at the door</span> whenever a sound carries in from the street.
+              <<option 'CN'>>
+                罗宾留着门厅的灯。街上传来一点动静，便<span class='red'>朝门口望去</span>。
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Robin pours you a cup of tea. "<span class='teal'>We can worry about the orphanage tomorrow</span>," <<he>> says.
+              <<option 'CN'>>
+                罗宾给你倒了杯茶。“<span class='teal'>孤儿院的事，明天再操心吧。</span>”<<he>>说。
+            <</language>>
+          <</if>><br><br>
+        <<case 'Whitney'>>
+          <<if C.npc.Whitney.dom gte 10>>
+            <<language>>
+              <<option 'EN'>>
+                Whitney has taken the best chair. "What?" <<He>> <span class='teal'>moves over</span> when you come closer.
+              <<option 'CN'>>
+                惠特尼占了最舒服的椅子。“干嘛？”你走近时，<<he>>还是<span class='teal'>挪出一块地方</span>。
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Whitney looks up when you come in. "You're late," <<he>> mutters, shifting aside and nodding at the empty coat hook beside the door.
+              <<option 'CN'>>
+                你进门时，惠特尼抬头看了你一眼。“回来晚了。”<<he>>小声说着，侧身让开，朝门边空着的衣帽钩点了点头。
+            <</language>>
+          <</if>><br><br>
+        <<case 'Kylar'>>
+          <<if C.npc.Kylar.love gte 60>>
+            <<language>>
+              <<option 'EN'>>
+                Kylar looks up from the window when you come in. "<span class='teal'>There you are.</span>" <<He>> hurries over to meet you.
+              <<option 'CN'>>
+                你一进门，凯拉尔便从窗边抬起头。“<span class='teal'>你回来啦。</span>”<<He>>连忙迎上来。
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Kylar sits near the door, turning the spare key over in <<his>> hands. <<He>> <span class='teal'>lets out a breath</span> when <<he>> sees you.
+              <<option 'CN'>>
+                凯拉尔坐在门边，攥着备用钥匙翻来覆去。见你进来，<<he>>才<span class='teal'>松了口气</span>。
+            <</language>>
+          <</if>><br><br>
+        <<case 'Sydney'>>
+          <<run statusCheck('Sydney')>>
+          <<if _sydneyStatus.includes('corrupt')>>
+            <<language>>
+              <<option 'EN'>>
+                Sydney puts the temple robes aside and draws you close by the wrist. "<span class='lewd'>Come sit here.</span>"
+              <<option 'CN'>>
+                悉尼把神殿长袍搁到一旁，握住你的手腕拉你靠近。“<span class='lewd'>过来坐。</span>”
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Sydney folds the temple robes before sitting beside you. "<span class='teal'>It's good to be home</span>," <<he>> says quietly.
+              <<option 'CN'>>
+                悉尼叠好神殿长袍，在你身边坐下。“<span class='teal'>回到家真好。</span>”<<he>>轻声说。
+            <</language>>
+          <</if>><br><br>
+      <</switch>>
+      <<if _home_estate.life.canSit(_resident.id, _property.id)>>
+        <<lanLink ['Spend time together (0:20)', '一起待一会儿 (0:20)'] 'Deadwood Reblooms Property Evening Together'>>
+          <<if _home_estate.life.canSit(_resident.id, _property.id) and _home_estate.meetResident(_resident.id, _property.id)>>
+            <<pass 20>>
+            <<if $nextPassageCheck>><<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>><</if>>
+          <<else>>
+            <<set $nextPassage to 'Deadwood Reblooms Property Home'>>
+          <</if>>
+        <</lanLink>><br><br>
+      <</if>>
+    <</capture>>
+  <</for>>
+  <<set _home_pair to maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':')>>
+  <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).length is 2
+    and (_home_pair isnot 'Kylar:Sydney' or !maplebirch.get('Finance').realEstate.householdRefusal(['Kylar', 'Sydney'], _property.id))>>
+    <<socialiseicon>><<lanLink ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)'] 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br><br>
+  <</if>>
+  <<deadwood-company-suite-home>>
+  <<deadwood-home-outing-link>>
+  <<if !maplebirch.get('Finance').realEstate.facilities.some(room => room.id === 'lounge' and room.inline and room.floor === 1 and room.access === 'sitting')>>
+    <<deadwood-home-life-menu 'sitting'>>
+  <</if>>
+  <<deadwood-property-staff-entry>>
+  <<deadwood-banquet-link>>
+  <<deadwood-blackjack-home-entry 'Deadwood Reblooms Property Home'>>
+  <<deadwood-reblooms-property-floor-rooms 1>>
+  <<if _property.floors.length gt 1>>
+    <<stairsicon 'up'>><<lanLink ["Go up (0:01)", "上楼 (0:01)"] 'Deadwood Reblooms Property Landing'>><<run maplebirch.get("Finance").realEstate.setFloor(2)>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <br>
+  <<deadwood-reblooms-property-street-icon _property.id>><<lanLink ['Leave', '离开'] _property.street>><<pass 2>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Invite Robin
+<<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-property-invitation 'Robin' 'Robin Options' 'Deadwood Reblooms Property Invite Robin'>>
+
+:: Deadwood Reblooms Property Invite Robin History
+<<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-property-invitation 'Robin' 'History Classroom' 'Deadwood Reblooms Property Invite Robin History'>>
+
+:: Deadwood Reblooms Property Invite Robin Lesson
+<<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-property-invitation 'Robin' 'History Lesson' 'Deadwood Reblooms Property Invite Robin Lesson'>>
+
+:: Deadwood Reblooms Property Invite Whitney
+<<effects>><<npc Whitney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Whitney' 'Whitney Home Enter' 'Deadwood Reblooms Property Invite Whitney'>>
+
+:: Deadwood Reblooms Property Invite Whitney Maths
+<<effects>><<npc Whitney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Whitney' 'Maths Lesson' 'Deadwood Reblooms Property Invite Whitney Maths'>>
+
+:: Deadwood Reblooms Property Invite Kylar
+<<effects>><<npc Kylar>><<person1>>
+<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Library' 'Deadwood Reblooms Property Invite Kylar'>>
+
+:: Deadwood Reblooms Property Invite Kylar Courtyard
+<<effects>><<npc Kylar>><<person1>>
+<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Courtyard' 'Deadwood Reblooms Property Invite Kylar Courtyard'>>
+
+:: Deadwood Reblooms Property Invite Kylar Park
+<<effects>><<npc Kylar>><<person1>>
+<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Park' 'Deadwood Reblooms Property Invite Kylar Park'>>
+
+:: Deadwood Reblooms Property Invite Kylar English
+<<effects>><<npc Kylar>><<person1>>
+<<deadwood-reblooms-property-invitation 'Kylar' 'English Classroom' 'Deadwood Reblooms Property Invite Kylar English'>>
+
+:: Deadwood Reblooms Property Invite Kylar Lesson
+<<effects>><<npc Kylar>><<person1>>
+<<deadwood-reblooms-property-invitation 'Kylar' 'English Lesson' 'Deadwood Reblooms Property Invite Kylar Lesson'>>
+
+:: Deadwood Reblooms Property Invite Sydney
+<<effects>><<npc Sydney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Sydney' 'Temple Sydney' 'Deadwood Reblooms Property Invite Sydney'>>
+
+:: Deadwood Reblooms Property Invite Sydney Library
+<<effects>><<npc Sydney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Sydney' 'Library Rental Counter' 'Deadwood Reblooms Property Invite Sydney Library'>>
+
+:: Deadwood Reblooms Property Invite Sydney English
+<<effects>><<npc Sydney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Sydney' 'English Classroom' 'Deadwood Reblooms Property Invite Sydney English'>>
+
+:: Deadwood Reblooms Property Invite Sydney Science
+<<effects>><<npc Sydney>><<person1>>
+<<deadwood-reblooms-property-invitation 'Sydney' 'Science Lesson' 'Deadwood Reblooms Property Invite Sydney Science'>>
+
+:: Deadwood Reblooms Property Evening Together
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<set _companion to maplebirch.get("Finance").realEstate.currentCompanion>>
+<<if !_property || !_companion>>
+  <<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
+  <<if $nextPassage>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
+  <<npc _companion.id>><<person1>>
+  <<if maplebirch.get("Finance").realEstate.residentsAt(_property.id).length gt 1>>
+    <<lanSwitch 'You find a quiet place to talk. The other resident\'s room stays undisturbed.' '你们找了一处安静的地方说话，没有去打扰另一位住户的房间。'>><br><br>
+  <</if>>
+  <<= lanSwitch(_companion.together.EN, _companion.together.CN)>><br><br>
+  <<switch _companion.id>>
+    <<case 'Robin'>>
+      <<if C.npc.Robin.trauma gte 20>>
+        <<language>>
+          <<option 'EN'>>
+            Robin's hand <span class='red'>trembles around the cup</span>. You sit beside <<him>> until <<he>> puts it down and begins telling you about the orphanage.
+          <<option 'CN'>>
+            罗宾捧着杯子的手<span class='red'>微微发抖</span>。你在<<him>>身旁坐了一会儿，直到<<he>>放下杯子，说起孤儿院的事。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Robin lists tomorrow's chores. When you offer to take the earliest one, <<he>> laughs and <span class='teal'>rests <<his>> head on your shoulder</span>.
+          <<option 'CN'>>
+            罗宾数着明天要做的杂事。你主动揽下最早的一项，<<he>>笑着<span class='teal'>把头靠在你肩上</span>。
+        <</language>>
+      <</if>>
+      <<if maplebirch.get('Robin') and $RobinExpansion.shop and C.npc.Robin.trauma lt 20>>
+        <br><br>
+        <<language>>
+          <<option 'EN'>>
+            Robin sets a paper bag from the shop on the table. "I saved the last one for you." <<He>> waits while you try it, watching your face more closely than the food.
+          <<option 'CN'>>
+            罗宾把从店里带回的纸袋放在桌上。“最后一份给你留着。”<<He>>等你尝了一口，看你的脸比看食物还仔细。
+        <</language>>
+      <</if>><br><br>
+    <<case 'Whitney'>>
+      <<if C.npc.Whitney.dom gte 10>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney makes fun of your furniture. "You could do better." <<He>> pulls you into the chair anyway, <span class='lewd'>keeping an arm around your waist</span>.
+          <<option 'CN'>>
+            惠特尼拿你的家具打趣。“你还能挑得更好点。”<<He>>却把你拉进椅子里，<span class='lewd'>胳膊搭在你的腰上</span>。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney complains about school while you sit together, keeping half a cushion between you. <<He>> does not look at you while <<he>> talks, and does not leave either.
+          <<option 'CN'>>
+            惠特尼挨着你抱怨学校的事，中间却隔着半个坐垫。<<he>>说话时不看你，但也没有走开。
+        <</language>>
+      <</if>>
+      <<if maplebirch.get('Whitney') and $WhitneyExpansion.rescued>>
+        <br><br>
+        <<language>>
+          <<option 'EN'>>
+            A noise outside makes Whitney look toward the door. <<He>> sees that you have noticed, then <span class='teal'>pulls you closer</span> without a word.
+          <<option 'CN'>>
+            门外有些动静，惠特尼转头看去。<<He>>发觉你注意到了，便一言不发地<span class='teal'>把你拉近</span>。
+        <</language>>
+      <</if>><br><br>
+    <<case 'Kylar'>>
+      <<if C.npc.Kylar.love gte 60>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar shows you the spare key. "I kept it safe." When you say <<he>> can keep it, <<he>> <span class='teal'>presses it against <<his>> chest</span>.
+          <<option 'CN'>>
+            凯拉尔把备用钥匙拿给你看。“我保管得好好的。”你说<<he>>可以留着，<<he>>便<span class='teal'>把钥匙贴在胸前</span>。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            "I can stay, can't I?" Kylar asks, holding your sleeve. You tell <<him>> yes. <<He>> <span class='green'>smiles and lets go</span>.
+          <<option 'CN'>>
+            “我能留下来，对吧？”凯拉尔攥着你的衣袖问。你答应了，<<he>>才<span class='green'>松开手笑起来</span>。
+        <</language>>
+      <</if>>
+      <<if maplebirch.get('Kylar') and $KylarExpansion.stay_invited>>
+        <br><br>
+        <<language>>
+          <<option 'EN'>>
+            Kylar lays <<his>> manor key beside the key to this house. <<He>> picks up the second one before you can say anything and <span class='teal'>holds it tightly</span>.
+          <<option 'CN'>>
+            凯拉尔把庄园的钥匙放在这间房的钥匙旁。你还没开口，<<he>>便拿起后者，<span class='teal'>紧紧攥在手里</span>。
+        <</language>>
+      <</if>><br><br>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corruptLust')>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney tells you about an errand at the temple, then leans close. "<span class='lewd'>I've been thinking about you all day.</span>" <<His>> fingers brush your wrist.
+          <<option 'CN'>>
+            悉尼说起神殿里的差事，又靠近你。“<span class='lewd'>我一整天都在想你。</span>”<<His>>手指轻轻擦过你的手腕。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney tells you about someone <<he>> helped at the temple. You tell <<him>> about your day. <<He>> listens, <span class='teal'>still holding your hand</span>.
+          <<option 'CN'>>
+            悉尼说起今天在神殿帮过的人。你也讲了自己的一天，<<he>><span class='teal'>一直握着你的手听</span>。
+        <</language>>
+      <</if>>
+      <<if maplebirch.get('Sydney') and $SydneyExpansion.estate.visited>>
+        <br><br>
+        <<language>>
+          <<option 'EN'>>
+            Sydney unfolds a recipe <<nnpc_Mum 'Sirris'>> wrote out at the estate. "We could make this here," <<he>> says, looking toward the kitchen.
+          <<option 'CN'>>
+            悉尼摊开一张从庄园带来的食谱，上面是<<nnpc_Mum 'Sirris'>>的字迹。“我们可以在这里试试。”<<he>>望向厨房。
+        <</language>>
+      <</if>><br><br>
+  <</switch>>
+  <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
+  <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === _companion.id)>>
+    <<earnFeat 'Leave a Light On'>>
+  <</if>>
+  <<set _evening_key to _property.id + ':' + _companion.id>>
+  <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
+    <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
+    <<stress -2>><<lstress>><br>
+  <</if>>
+  <<deadwood-pregnancy-property-link>>
+  <<deadwood-partner-medicine-links _companion.id>>
+  <<if maplebirch.get("Finance").realEstate.canIntimate(_companion.id, _property.id)>>
+    <<loveicon 'kiss'>>
+    <<lanLink ['Go to the bedroom for intimacy with your lover', '与恋人回卧室亲密'] 'Deadwood Reblooms Property Intimacy'>>
+      <<run maplebirch.get("Finance").realEstate.requestIntimacy(_companion.id, 'bedroom')>>
+      <<set $sexstart to 1>>
+    <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _companion.id 'kiss'>><br>
+  <</if>>
+  <br>
+  <<getouticon>><<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Landing
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<set _floor to maplebirch.get("Finance").realEstate.currentFloor>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented || _floor lte 1 || _floor gt _property.floors.length>>
+  <<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
+  <strong><<= lanSwitch(_property.floors[_floor - 1].name.EN, _property.floors[_floor - 1].name.CN)>></strong><br>
+  <<= lanSwitch(_property.floors[_floor - 1].description.EN, _property.floors[_floor - 1].description.CN)>><br><br>
+  <<deadwood-reblooms-property-floor-rooms _floor>>
+  <br>
+  <<if _floor lt _property.floors.length>>
+    <<stairsicon 'up'>><<lanLink ["Go up (0:01)", "上楼 (0:01)"] 'Deadwood Reblooms Property Landing'>><<run maplebirch.get("Finance").realEstate.setFloor(maplebirch.get("Finance").realEstate.currentFloor + 1)>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _floor is 2>>
+    <<stairsicon 'down'>><<lanLink ["Go down (0:01)", "下楼 (0:01)"] 'Deadwood Reblooms Property Home'>><<run maplebirch.get("Finance").realEstate.setFloor(1)>><<pass 1>><</lanLink>>
+  <<else>>
+    <<stairsicon 'down'>><<lanLink ["Go down (0:01)", "下楼 (0:01)"] 'Deadwood Reblooms Property Landing'>><<run maplebirch.get("Finance").realEstate.setFloor(maplebirch.get("Finance").realEstate.currentFloor - 1)>><<pass 1>><</lanLink>>
+  <</if>>
+<</if>>

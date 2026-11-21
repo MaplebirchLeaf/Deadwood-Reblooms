@@ -1,0 +1,73 @@
+:: Deadwood Reblooms Property Mortgage Result
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<if $Finance.last_result is 'ok'>>
+  <<if $Finance.real_estate.mortgage>>
+    <<lanSwitch 'The agent stamps the notice and hands you a receipt.' '中介在催缴单上盖了章，把收据递给你。'>>
+  <<else>>
+    <<lanSwitch 'The agent marks the mortgage as paid in full.' '中介在房贷合同上注明款项已经结清。'>>
+  <</if>>
+<<elseif ['no-mortgage', 'nothing-due'].includes($Finance.last_result)>>
+  <<deadwood-reblooms-finance-result 'no-debt'>>
+<<else>><<deadwood-reblooms-finance-result $Finance.last_result>><</if>><br><br>
+<<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Office'>><</lanLink>>
+
+:: Deadwood Reblooms Mortgage Bailey
+<<set _loan to $Finance.real_estate.mortgage>>
+<<if !_loan || _loan.stage isnot 'notice' || !_loan.bailey_pending>>
+  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<else>>
+  <<effects>><<npc Bailey>>
+  <<language>>
+    <<option 'EN'>>
+      Bailey taps the notice against the doorframe. "I'll give you a chance to settle the arrears. <span class='red'>Make me drag you out and the bank will freeze the deed.</span>"
+    <<option 'CN'>>
+      贝利用催缴单拍了拍门框。“给你一个补缴的机会。<span class='red'>非要我动手赶人，银行就会冻结房契。</span>”
+  <</language>><br><br>
+  <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte $Finance.real_estate.mortgage.arrears>>
+    <<lanLink ["Pay overdue balance", "补缴逾期款"] 'Deadwood Reblooms Property Office'>><<run maplebirch.get("Finance").realEstate.mortgage.repay('arrears')>><</lanLink>><br>
+  <</if>>
+  <<lanLink ["Fight Bailey", "反抗贝利"] 'Deadwood Reblooms Mortgage Fight'>><<set $fightstart to 1>><</lanLink>><br>
+  <<lanLink ['Refuse to pay', '拒绝缴款'] 'Deadwood Reblooms Property Office'>><<run maplebirch.get("Finance").realEstate.mortgage.refuseBailey()>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Mortgage Fight
+<<if $fightstart is 1>>
+  <<set $fightstart to 0>><<neutral 1>><<maninit>><<set $enemyanger += 200>><<npcidlegenitals>>
+  <<language>>
+    <<option 'EN'>>
+      "<span class='red'>Then I'll take the deed myself</span>," Bailey snarls.
+    <<option 'CN'>>
+      “<span class='red'>那我就亲手把房契拿走。</span>”贝利怒吼道。
+  <</language>>
+  <br><br>
+<</if>>
+<<effects>><<effectsman>><<man>><<stateman>>
+<br><br>
+<<actionsman>>
+<<if _combatend or ($pain gte 100 and $willpowerpain is 0)>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Mortgage Fight Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Mortgage Fight'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Mortgage Fight Finish
+<<effects>>
+<<if maplebirch.combat.climax or $enemyhealth lte 0>>
+  <<run maplebirch.get("Finance").realEstate.mortgage.fightBailey(true)>>
+  <<language>>
+    <<option 'EN'>>
+      Bailey retreats, furious. <span class='teal'>You have seven more days to clear the arrears</span> before the bank freezes the property.
+    <<option 'CN'>>
+      贝利愤愤退走。<span class='teal'>你又争取到七天补缴欠款</span>，否则银行就会冻结房产。
+    <</language>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.mortgage.fightBailey(false)>>
+  <<language>>
+    <<option 'EN'>>
+      Bailey pins you down and takes the notice to the bank. <span class='red'>Your property is frozen.</span>
+    <<option 'CN'>>
+      贝利制服了你，拿着催缴通知回了银行。<span class='red'>你的房产已被冻结。</span>
+  <</language>>
+<</if>>
+<<endcombat>><br><br>
+<<lanLink ["Continue","继续"] 'Deadwood Reblooms Property Office'>><</lanLink>>

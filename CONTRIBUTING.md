@@ -4,6 +4,18 @@
 - `src/twee/` 保存段落、宏和玩法文本，`src/assets/` 保存配置与素材。分支适配放在 `src/compat/`。
 - `src/migrations/` 保存存档结构转换和对应的版本判断。
 
+金融的 `src/modules/Finance.ts` 负责模块装配、银行业务与账务调度。`src/modules/Finance/` 和 `src/twee/Finance/` 按业务划分：
+
+| 目录                  | 职责                                               |
+| --------------------- | -------------------------------------------------- |
+| `Banking`             | 账户、贷款和追偿的柜台流程，追偿子类负责欠款与结案 |
+| `Market`              | 证券目录、行情、交易、分红、杠杆与金融新闻         |
+| `Property`            | 房屋产权、租赁、房贷、家具与居家活动               |
+| `Company`、`Industry` | 公司治理、股东事务和工厂经营                       |
+| `Community`           | 捐助、助学、孤儿院与社区认可                       |
+
+脚本补丁按相同业务目录维护。Twee 文件按玩家走的流程划分，段落名、widget ID 和存档键沿用现有约定。街头模块的委托、悬赏和豪劫分别放在 `Jobs`、`Bounties`、`Heist`。
+
 ## 图片与适配包
 
 - `public/img/` 放枯木的基础图，`public/Fem Goose Compilation/img/` 和 `public/Mysterious/img/` 放各自的适配图层。

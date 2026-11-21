@@ -1,18 +1,17 @@
 import Module from './Module';
 import Achievements from './Achievements';
-import RealEstate, { type RealEstateState } from './Finance/RealEstate';
-import Securities, { type Security } from './Finance/Securities';
-import MarginTrading, { type MarginState } from './Finance/MarginTrading';
-import Newspaper, { type NewspaperState } from './Finance/Newspaper';
-import CompanyEvents from './Finance/CompanyEvents';
-import Industry, { type IndustryState } from './Finance/Industry';
-import Orphanage, { type OrphanageState } from './Finance/Orphanage';
-import Donations, { type DonationsState } from './Finance/Donations';
-import Recognition, { type RecognitionState } from './Finance/Recognition';
-import Company, { type CompanyState } from './Finance/Company';
-import tradingTerms from '../assets/finance/trading.json';
+import RealEstate, { type RealEstateState } from './Finance/Property/RealEstate';
+import Securities, { type Security } from './Finance/Market/Securities';
+import MarginTrading, { type MarginState } from './Finance/Market/MarginTrading';
+import Newspaper, { type NewspaperState } from './Finance/Market/Newspaper';
+import Market from './Finance/Market/Market';
+import Industry, { type IndustryState } from './Finance/Industry/Industry';
+import Orphanage, { type OrphanageState } from './Finance/Community/Orphanage';
+import Donations, { type DonationsState } from './Finance/Community/Donations';
+import Recognition, { type RecognitionState } from './Finance/Community/Recognition';
+import Company, { type CompanyState } from './Finance/Company/Company';
+import Collection, { type CollectionState } from './Finance/Banking/Collection';
 import bankingTerms from '../assets/finance/banking.json';
-import securitiesSource from '@/assets/finance/securities.yaml';
 import type Robin from './Robin';
 
 export type FinanceResult =
@@ -129,7 +128,7 @@ export interface FinanceState {
   donations: DonationsState;
   company: CompanyState;
   recognition: RecognitionState;
-  collection: { amount: number; due_day: number; source: 'mortgage' | 'margin' | 'bank' | 'mixed'; destination: 'farm' | 'brothel' | null; extended: boolean; encounter_day: number };
+  collection: CollectionState;
   last_result: string | null;
 }
 
@@ -237,12 +236,13 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
   donations: Donations.defaults,
   company: Company.defaults,
   recognition: Recognition.defaults,
-  collection: { amount: 0, due_day: 0, source: 'mortgage', destination: null, extended: false, encounter_day: -1 },
+  collection: Collection.defaults,
   last_result: null
 };
 
 class Finance extends Module {
   public readonly terms = bankingTerms;
+  public readonly market = new Market(this);
   public readonly margin = new MarginTrading(this);
   public readonly newspaper = new Newspaper(this);
   public readonly industry = new Industry(this);
@@ -250,6 +250,7 @@ class Finance extends Module {
   public readonly donations = new Donations(this);
   public readonly recognition = new Recognition(this);
   public readonly company = new Company(this);
+  public readonly collection = new Collection(this);
   public loanDiscount: () => number = () => 0;
   public readonly realEstate: RealEstate;
 
@@ -264,31 +265,8 @@ class Finance extends Module {
     return bankingTerms.loanProducts.map(product => ({ days: product.days, baseWeeklyRate: product.weeklyRate, weeklyRate: Number((product.weeklyRate * (1 - discount)).toFixed(8)) }));
   }
 
-  public get securities(): readonly Security[] {
-    // setup 只缓存静态目录。扩展企业按当前模块解锁，已挂牌证券保留报价与平仓入口。
-    const finance = ((setup.DeadwoodReblooms ??= {}).finance ??= {});
-    const securities = (finance.securities ??= Finance.loadSecurities(this.core));
-    return securities.filter(item => {
-      if (item.symbol === 'ALF') return Number(V.farm_stage) >= 7;
-      if (item.symbol === 'RDS') return !!this.core.get('Robin')?.state?.shop || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
-      if (item.symbol === 'CSN') return !!this.core.get('LifeSimulation')?.casino || (V.Finance?.market?.prices?.CSN ?? 0) > 0;
-      if (item.symbol === 'HSG') return !!this.core.get('Transport') || (V.Finance?.market?.prices?.[item.symbol] ?? 0) > 0;
-      return true;
-    });
-  }
-
   public get state(): FinanceState {
-    return Finance.ensureState(this.securities);
-  }
-
-  public get sellableShares(): Record<string, number> {
-    const { holdings, unsettled } = this.state.brokerage;
-    const locked = unsettled !== null && Finance.currentDay < unsettled.available_day;
-    return Object.fromEntries(Object.entries(holdings).map(([symbol, shares]) => [symbol, Math.max(0, shares - (locked ? (unsettled.shares[symbol] ?? 0) : 0))]));
-  }
-
-  public get shareSupply(): ReturnType<typeof Securities.supply> {
-    return Securities.supply(this.state, this.securities);
+    return Finance.ensureState(this.market.catalog);
   }
 
   public get creditMinimumPayment(): number {
@@ -326,13 +304,7 @@ class Finance extends Module {
     this.company.avery.preInit();
     this.company.suite.preInit();
     this.company.ascension.preInit();
-    // 追债只在小镇街道遇到，神殿、农场、战斗和昏厥流程不插入金融事件。
-    this.core.dynamic.regStateEvent('gate', 'deadwood-finance-collection', {
-      extra: { passage: ['High Street'] },
-      forceExit: true,
-      cond: () => !!V.Finance && this.core.get('Finance')!.collectionEncounter,
-      output: 'deadwood-finance-collection-gate'
-    });
+    this.collection.preInit();
     // 明确拒绝艾弗里收养或已买断身份时，拦截强行收养与豪宅绑架剧情，保护玩家自主权
     this.core.dynamic.regStateEvent('gate', 'deadwood-orphanage-avery-adoption-block', {
       extra: { passage: ['Mansion Intro Orphanage', 'Mansion Intro'] },
@@ -340,22 +312,7 @@ class Finance extends Module {
       cond: () => !V.replayScene && !V.statFreeze && !!V.Finance?.orphanage && (this.orphanage.averyAdoptionRefused || this.orphanage.pcFree),
       output: 'deadwood-finance-orphanage-adoption-refused-gate'
     });
-    this.core.tool.onInit(() => void this.securities);
-    this.core.on(':variable', () => CompanyEvents.capture(this.state.market, this.securities));
-    this.core.on(':passagestart', passage => {
-      if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advanceMarketThrough(Finance.currentDay);
-    });
-    this.core.on(':passageend', (passage, content) => {
-      if (
-        V.replayScene ||
-        V.statFreeze ||
-        !/^(?:Cliff Street$|Ocean Breeze$|Chef |Photo|Farm |Deadwood Robin Bailey Reckoning Finish$|Deadwood Street (?:Cargo|Bount|Heist)|Deadwood Transport Taxi|Deadwood Reblooms (?:Robin|Orchard|Orphanage|Financial Centre|Factory|Company))/.test(
-          passage.title
-        )
-      )
-        return;
-      this.advanceMarketThrough(Finance.currentDay, content);
-    });
+    this.market.preInit();
     this.moneyMacro();
     // 行情在时间事件里刷新。银行周账务由房地产逐日推进，保持批量跳日时的真实顺序。
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-finance-market', {
@@ -373,38 +330,12 @@ class Finance extends Module {
     // 行情仍按游戏时间事件刷新，个人债务由房产结算循环按日期推进。
     Finance.updateAccountTier(this.state.bank);
     Finance.resetAtmLimit(this.state.bank);
-    this.advanceMarketThrough(Finance.currentDay);
-  }
-
-  public advanceMarketThrough(day: number, content?: ParentNode): void {
-    if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Finance.currentDay || day < this.state.market.day) return;
-    Securities.updatePrices(
-      this.state,
-      this.securities,
-      day => {
-        this.payDividends(day);
-        this.margin.advance(day);
-      },
-      day
-    );
-    if (day === Finance.currentDay) {
-      const robin = this.core.get('Robin')?.state;
-      Securities.applyEvents(
-        this.state.market,
-        this.securities,
-        robin?.shop,
-        robin?.shop ? { upgrades: robin.lemonade + robin.chocolate, staff: robin.shop_staff, orders: this.core.get('Orchard')?.state.orders_completed ?? 0 } : undefined,
-        content
-      );
-    }
-    this.margin.advance(day);
-    const latest = this.state.market.history.at(-1);
-    if (latest?.day === day) latest.prices = { ...this.state.market.prices };
+    this.market.advance(Finance.currentDay);
   }
 
   public advanceBankThrough(day: number): void {
     // 每处理完一天的房租和房贷，才处理同一天的存款、个人贷款和信用卡。
-    this.advanceMarketThrough(day);
+    this.market.advance(day);
     const bank = this.state.bank;
     if (!bank.opened) bank.bank_interest_last_day = day;
     else {
@@ -749,190 +680,6 @@ class Finance extends Module {
     if (document.getElementById('dr-finance-caption')) this.core.SugarCube.Wikifier.wikifyEval('<<replace "#dr-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
   }
 
-  public buy(symbol: unknown, amount: unknown): FinanceResult {
-    if (symbol === 'ALF' || symbol === 'RDS') return 'share-limit';
-    this.advanceMarketThrough(Finance.currentDay);
-    const { brokerage, market } = this.state;
-    if (!brokerage.opened) return 'brokerage-required';
-    if (!this.margin.open) return 'market-closed';
-    const item = this.securities.find(security => security.symbol === symbol);
-    if (!item) return 'unknown-security';
-    const shares = Finance.toShares(amount);
-    if (shares == null) return 'invalid-amount';
-    if (shares > this.shareSupply[item.symbol].available) return 'share-limit';
-    const cost = market.prices[item.symbol] * shares;
-    if (!Number.isSafeInteger(cost)) return 'invalid-amount';
-    const fee = this.tradingFee(cost);
-    if (cost + fee > brokerage.cash) return 'insufficient-brokerage';
-    brokerage.cash -= cost + fee;
-    brokerage.holdings[item.symbol] += shares;
-    brokerage.costs[item.symbol] = (brokerage.costs[item.symbol] ?? 0) + cost + fee;
-    const day = Finance.currentDay;
-    if (brokerage.unsettled === null || day >= brokerage.unsettled.available_day) brokerage.unsettled = { available_day: Securities.nextTradingDay(day), shares: {} };
-    brokerage.unsettled.shares[item.symbol] = (brokerage.unsettled.shares[item.symbol] ?? 0) + shares;
-    // 成交后重置未来行情，避免回退后按已知涨跌交易。
-    market.seed = Securities.generate();
-    return 'ok';
-  }
-
-  public sell(symbol: unknown, amount: unknown): FinanceResult {
-    this.advanceMarketThrough(Finance.currentDay);
-    const { brokerage, market } = this.state;
-    if (!brokerage.opened) return 'brokerage-required';
-    if (!this.margin.open) return 'market-closed';
-    const item = this.securities.find(security => security.symbol === symbol);
-    if (!item) return 'unknown-security';
-    const shares = Finance.toShares(amount);
-    if (shares == null) return 'invalid-amount';
-    if (shares > brokerage.holdings[item.symbol]) return 'insufficient-shares';
-    if (shares > this.sellableShares[item.symbol]) return 'unsettled-shares';
-    const proceeds = market.prices[item.symbol] * shares;
-    if (!Number.isSafeInteger(proceeds)) return 'invalid-amount';
-    const cost = Math.round(((brokerage.costs[item.symbol] ?? 0) * shares) / brokerage.holdings[item.symbol]);
-    const net = proceeds - this.tradingFee(proceeds);
-    if (net < 0) return 'invalid-amount';
-    brokerage.holdings[item.symbol] -= shares;
-    brokerage.costs[item.symbol] = Math.max(0, (brokerage.costs[item.symbol] ?? 0) - cost);
-    brokerage.realised += net - cost;
-    brokerage.cash += net;
-    market.seed = Securities.generate();
-    return 'ok';
-  }
-
-  public resetMarketSeed(): void {
-    this.state.market.seed = Securities.generate();
-  }
-
-  public tradingFee(value: number): number {
-    return Math.max(tradingTerms.minimumFee, Math.ceil(value * tradingTerms.feeRate));
-  }
-
-  public maximumShares(symbol: string): number {
-    if (symbol === 'ALF' || symbol === 'RDS') return 0;
-    const available = this.shareSupply[symbol]?.available ?? 0;
-    const price = this.state.market.prices[symbol];
-    if (!price || available <= 0) return 0;
-    const cash = this.state.brokerage.cash;
-    let shares = Math.clamp(Math.floor((cash - tradingTerms.minimumFee) / price), 0, available);
-    shares = Math.min(shares, Math.floor(cash / (price * (1 + tradingTerms.feeRate))));
-    while (shares > 0 && price * shares + this.tradingFee(price * shares) > cash) shares--;
-    return shares;
-  }
-
-  private payDividends(day: number): void {
-    const { brokerage, market } = this.state;
-    if (!brokerage.opened || brokerage.dividend_day < 0) return;
-    while (brokerage.dividend_day + 7 <= day) {
-      const averyRate = this.company.shareholders.dividend(brokerage.dividend_day + 7);
-      const payment = this.securities.reduce(
-        (total, item) =>
-          total +
-          (['ALF', 'RDS'].includes(item.symbol) ? 0 : Math.floor(brokerage.holdings[item.symbol] * market.prices[item.symbol] * item.weeklyDividendRate * (item.symbol === 'AVY' ? averyRate : 1))),
-        0
-      );
-      brokerage.cash += payment;
-      brokerage.dividends += payment;
-      // 融券卖出的股票仍属于出借人，分红日需补偿对方，不将卖出款当作可用资金。
-      for (const position of brokerage.margin.positions) {
-        if (position.kind !== 'stock' || position.side !== -1 || position.opened >= brokerage.dividend_day + 7) continue;
-        if (position.symbol === 'ALF' || position.symbol === 'RDS') continue;
-        const item = this.securities.find(item => item.symbol === position.symbol);
-        position.fees += Math.floor(position.units * market.prices[position.symbol] * (item?.weeklyDividendRate ?? 0) * (position.symbol === 'AVY' ? averyRate : 1));
-      }
-      brokerage.dividend_day += 7;
-    }
-  }
-
-  /** 交易跳空与拍卖差额不挤进信用卡额度，也不被下一笔贷款覆盖。 */
-  public addCollectionDebt(amount: number, source: FinanceState['collection']['source'], day = Finance.currentDay): void {
-    if (!Number.isSafeInteger(amount) || amount <= 0) return;
-    const debt = this.state.collection;
-    if (debt.amount === 0) {
-      debt.due_day = day + tradingTerms.collectionDays;
-      debt.extended = false;
-      debt.destination = null;
-    }
-    if (!debt.extended) debt.due_day = Math.min(debt.due_day, day + tradingTerms.collectionDays);
-    debt.source = debt.amount > 0 && debt.source !== source ? 'mixed' : source;
-    debt.amount += amount;
-    const recovery = this.state.brokerage.margin.recovery;
-    if (recovery) recovery.repaid = false;
-  }
-
-  public repayCollection(): boolean {
-    const debt = this.state.collection;
-    if (debt.amount <= 0) return false;
-    const fromBank = Math.min(this.state.bank.balance, debt.amount);
-    const cash = debt.amount - fromBank;
-    if (V.money < cash) return false;
-    this.state.bank.balance -= fromBank;
-    if (cash > 0) this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-cash} 'deadwoodDebt'>>`);
-    debt.amount = 0;
-    const recovery = this.state.brokerage.margin.recovery;
-    if (recovery) recovery.repaid = true;
-    return true;
-  }
-
-  public get canExtendCollection(): boolean {
-    const debt = this.state.collection;
-    return debt.amount > 0 && !debt.extended && this.state.bank.balance >= Math.ceil(debt.amount * 0.05);
-  }
-
-  public extendCollection(): boolean {
-    if (!this.canExtendCollection) return false;
-    const debt = this.state.collection;
-    this.state.bank.balance -= Math.ceil(debt.amount * 0.05);
-    debt.due_day = Math.max(Finance.currentDay, debt.due_day) + 7;
-    debt.extended = true;
-    return true;
-  }
-
-  public get collectionEncounter(): boolean {
-    const debt = this.state.collection;
-    return debt.amount > 0 && Time.days >= debt.due_day && Time.days > debt.encounter_day && !V.statFreeze && V.combat !== 1 && V.exposed <= 0 && V.stress < V.stressmax && !V.possessed;
-  }
-
-  public evadeCollection(): void {
-    this.state.collection.encounter_day = Finance.currentDay;
-  }
-
-  /** 被带走抵偿本次追债，已有其他贷款和原版房租仍按各自账目结算。 */
-  public surrenderCollection(): void {
-    this.state.collection.amount = 0;
-    this.state.brokerage.margin.recovery = null;
-  }
-
-  // 配置与存档状态
-  private static loadSecurities(core: typeof maplebirch): Security[] {
-    const data = core.yaml.load(securitiesSource);
-    if (!Array.isArray(data)) throw new Error('Finance securities config must be an array.');
-    return data.map((item, index) => {
-      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`Finance security #${index + 1} is invalid.`);
-      const security = item as Partial<Security>;
-      if (!security.symbol || typeof security.name !== 'string' || !security.name.trim() || !Number.isFinite(security.initialPrice) || !Number.isFinite(security.volatility)) {
-        throw new Error(`Finance security #${index + 1} is incomplete.`);
-      }
-      if (
-        !Number.isSafeInteger(security.totalShares) ||
-        security.totalShares! <= 0 ||
-        !Number.isSafeInteger(security.listedShares) ||
-        security.listedShares! <= 0 ||
-        security.listedShares! > security.totalShares!
-      ) {
-        throw new Error(`Finance security #${index + 1} has an invalid share supply.`);
-      }
-      return {
-        symbol: String(security.symbol),
-        name: security.name,
-        initialPrice: Math.max(1, Math.floor(security.initialPrice!)),
-        totalShares: security.totalShares!,
-        listedShares: security.listedShares!,
-        volatility: Math.clamp(Math.floor(security.volatility!), 1, 20),
-        weeklyDividendRate: Math.clamp(Number(security.weeklyDividendRate) || 0, 0, 0.01)
-      };
-    });
-  }
-
   private static ensureState(securities: readonly Security[]): FinanceState {
     // 账户和行情始终读取当前 V，不把可变状态放进 setup 或模块实例。
     const finance = V.Finance as FinanceState;
@@ -970,11 +717,6 @@ class Finance extends Module {
 
   private static toPennies(value: unknown): number | null {
     const amount = Math.round(Number(value) * PENCE_PER_POUND);
-    return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
-  }
-
-  private static toShares(value: unknown): number | null {
-    const amount = Number(value);
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   }
 
@@ -1079,7 +821,7 @@ class Finance extends Module {
         bank.loan_missed_payments++;
         // 两期不足额后转交追偿，原贷款清账，避免继续重复计息和扣款。
         if (bank.loan_missed_payments >= 2) {
-          this.addCollectionDebt(bank.loan_debt, 'bank', day);
+          this.collection.add(bank.loan_debt, 'bank', day);
           Finance.clearLoan(bank);
           break;
         }
@@ -1104,7 +846,7 @@ class Finance extends Module {
         bank.credit_debt += bankingTerms.creditLatePennies;
         bank.credit_missed_payments++;
         if (bank.credit_missed_payments >= 2) {
-          this.addCollectionDebt(bank.credit_debt, 'bank', bank.credit_due_day);
+          this.collection.add(bank.credit_debt, 'bank', bank.credit_due_day);
           Finance.clearCredit(bank);
           bank.credit_card = false;
           break;

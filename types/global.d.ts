@@ -1,5 +1,6 @@
 import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack';
-import type { Security, FinanceState } from '../src/modules/Finance';
+import type { FinanceState } from '../src/modules/Finance';
+import type { Security } from '../src/modules/Finance/Market/Securities';
 import type { BirdTowerState } from '../src/modules/constants';
 import type { TransportState } from '../src/modules/Transport';
 

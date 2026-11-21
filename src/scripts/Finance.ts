@@ -1,11 +1,11 @@
 // ./src/scripts/Finance.ts
 
 import Adrian from './Finance/Adrian';
-import RealEstate from './Finance/RealEstate';
-import Orphanage from './Finance/Orphanage';
-import Donations from './Finance/Donations';
-import Industry from './Finance/Industry';
-import Company from './Finance/Company';
+import RealEstate from './Finance/Property/RealEstate';
+import Orphanage from './Finance/Community/Orphanage';
+import Donations from './Finance/Community/Donations';
+import Industry from './Finance/Industry/Industry';
+import Company from './Finance/Company/Company';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
   Industry(maplebirch);

@@ -2,7 +2,7 @@
 
 import terms from '../../assets/transport/fuel.json';
 import type Transport from '../Transport';
-import type { Property } from '../Finance/PropertyCatalog';
+import type { Property } from '../Finance/Property/Catalog';
 
 export default class Fuel {
   public readonly terms = terms;

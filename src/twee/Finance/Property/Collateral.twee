@@ -1,0 +1,53 @@
+:: Deadwood Reblooms Property Collateral
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<set _risk_estate to maplebirch.get('Finance').realEstate>>
+<<set _risk_property to $Finance.real_estate.collateral_property>>
+<<set _risk_limit to _risk_estate.collateralLimit(_risk_property)>>
+<<if _risk_limit lte 0>>
+  <<lanSwitch 'This deed is not available as collateral.' '这份房契现在无法用于抵押。'>><br>
+<<else>>
+  <<deadwood-reblooms-adrian-greeting 'financial_centre_property'>>
+  <<language>>
+    <<option 'EN'>>
+      The agent checks the deed against the inspection notes. "You can stay there, or keep collecting rent. If you stop paying, we take the property. An auction does not guarantee that the debt is cleared."
+    <<option 'CN'>>
+      中介把房契与查验记录核对了一遍。“你可以继续住，也可以继续收租。停了还款，我们就收房。拍卖不一定能把欠款全部抵清。”
+  <</language>><br><br>
+  <<lanSwitch 'Appraised value: ' '评估价：'>><<deadwood-reblooms-finance-money `_risk_estate.appraisal(_risk_property)`>><br>
+  <<lanSwitch 'Maximum borrowing (60%): ' '可借上限（60%）：'>><<deadwood-reblooms-finance-money _risk_limit>><br>
+  <<language>>
+    <<option 'EN'>>
+      The bank deducts a 2% fee from the advance. The term you choose sets the weekly interest rate. Keep enough in your account for the first instalment.
+    <<option 'CN'>>
+      银行从放款中扣除 2% 手续费，周利率随你选择的期限变化。记得在账户里留够第一期还款。
+  <</language>><br>
+  <<set _collateral_amount to Math.floor(_risk_limit / 100)>>
+  <div onchange="Dynamic.render('deadwood-collateral-quote')">
+    <label><<lanSwitch 'Borrow £' '借款 £'>><<numberbox '_collateral_amount' _collateral_amount>></label><br>
+    <<if !_risk_estate.mortgage.terms.available_terms.includes($Finance.real_estate.mortgage_term)>>
+      <<set $Finance.real_estate.mortgage_term to _risk_estate.mortgage.terms.term_days>>
+    <</if>>
+    <label><<lanSwitch 'Term (days): ' '期限（天）：'>><<listbox '$Finance.real_estate.mortgage_term' autoselect>><<optionsfrom _risk_estate.mortgage.terms.available_terms>><</listbox>></label>
+  </div>
+  <<deadwood-dynamicblock 'deadwood-collateral-quote'>>
+    <<deadwood-finance-collateral-quote _collateral_amount>>
+  <</deadwood-dynamicblock>><br>
+
+  <<icon 'property/collateral.png'>><<lanLink ['Sign the mortgage', '签订抵押借款合同'] 'Deadwood Reblooms Property Collateral Result'>>
+    <<set $Finance.last_result to maplebirch.get('Finance').realEstate.borrowAgainst($Finance.real_estate.collateral_property, Number(_collateral_amount), $Finance.real_estate.mortgage_term)>>
+  <</lanLink>><br>
+  <<deadwood-reblooms-adrian-counter-link>>
+<</if>><br>
+<<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Office'>><</lanLink>>
+
+:: Deadwood Reblooms Property Collateral Result
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<if $Finance.last_result is 'ok'>>
+  <<language>>
+    <<option 'EN'>>
+      The clerk registers the charge against your deed. The money appears in your bank account, less the fee. The copy you take away lists the first payment date.
+    <<option 'CN'>>
+      柜员登记了房契上的抵押。扣除手续费后的借款进入银行账户。你带走的合同副本上列着第一次还款的日期。
+  <</language>>
+<<else>><span class='red'><<lanSwitch 'The mortgage could not be arranged.' '这笔抵押借款未能办理。'>></span><</if>><br><br>
+<<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Office'>><</lanLink>>

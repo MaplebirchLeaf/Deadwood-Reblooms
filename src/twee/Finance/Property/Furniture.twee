@@ -1,0 +1,172 @@
+:: Deadwood Reblooms Property Furnishings
+<<set $outside to 0>><<set $location to 'shopping_centre'>><<effects>>
+<<lanSwitch 'Choose the home to which the furniture should be delivered.' '选择要配送家具的住处。'>><br><br>
+<<for _property range maplebirch.get("Finance").realEstate.properties>>
+  <<capture _property>>
+    <<if maplebirch.get("Finance").realEstate.owns(_property.id)>>
+      <<deadwood-reblooms-property-icon _property.id>>
+      <<lanLink [_property.name.EN, _property.name.CN] 'Deadwood Reblooms Property Furniture Catalogue'>>
+        <<set $Finance.real_estate.furniture_property to _property.id>>
+        <<set $Finance.real_estate.furniture_category to 'bed'>>
+      <</lanLink>><br>
+    <</if>>
+  <</capture>>
+<</for>>
+<br><<getouticon>><<lanLink ['Return to the furniture shop', '返回家具店'] 'Furniture Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Property Furniture Catalogue
+<<set $outside to 0>><<set $location to 'shopping_centre'>><<effects>>
+<<set _property to maplebirch.get("Finance").realEstate.properties.find(item => item.id === $Finance.real_estate.furniture_property && maplebirch.get("Finance").realEstate.owns(item.id))>>
+<<if !_property>>
+  <<lanSwitch 'Choose a home first.' '请先选择住处。'>><br><br>
+  <<getouticon>><<lanLink ["Return", "返回"] 'Deadwood Reblooms Property Furnishings'>><</lanLink>>
+<<else>>
+  <strong class='gold'><<= lanSwitch(_property.name.EN, _property.name.CN)>></strong><br><br>
+  <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).rented or maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+    <span class='red'><<lanSwitch 'Furniture cannot be delivered while this home is rented out or frozen.' '房屋出租或冻结期间，无法配送家具。'>></span><br><br>
+  <<else>>
+    <<lanSwitch 'You browse the furniture catalogue. "No Refunds!" is printed along the top.' '你浏览着家具目录。顶部印着“不退款！”的字样。'>><br><br>
+    <hr>
+    <div class='settingsHeader'><<lanSwitch 'Furniture' '家具'>></div>
+    <div id='furnitureContainer'>
+      <<dynamic 'deadwood-reblooms-property-furniture-links' 'furnitureContainerHeader'>>
+      <<dynamic 'deadwood-reblooms-property-furniture-list' 'furniture-menu-container'>>
+    </div>
+  <</if>>
+  <br><br><<getouticon>><<lanLink ['Return to your homes', '返回住处列表'] 'Deadwood Reblooms Property Furnishings'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Furniture Links [widget]
+<<widget 'deadwood-reblooms-property-furniture-links'>>
+  <<set _categories to [
+    { id: 'bed', EN: 'Bed', CN: '床' },
+    { id: 'table', EN: 'Table', CN: '茶几' },
+    { id: 'chair', EN: 'Chairs', CN: '椅子' },
+    { id: 'desk', EN: 'Desks', CN: '书桌' },
+    { id: 'wardrobe', EN: 'Wardrobe', CN: '衣橱' },
+    { id: 'decoration', EN: 'Decorations', CN: '饰品' },
+    { id: 'windowsill', EN: 'Miscellaneous', CN: '杂项' },
+    { id: 'poster', EN: 'Posters', CN: '海报' },
+    { id: 'wallpaper', EN: 'Wallpaper', CN: '壁纸' }
+  ]>>
+  <<for _category range _categories>>
+    <<capture _category>>
+      <div @class="$Finance.real_estate.furniture_category is _category.id ? 'shopTabSelected' : 'shopTab'">
+        <button
+          @class="($Finance.real_estate.furniture_category is _category.id ? 'selected' : '')"
+          @id="Dynamic.eventBinder(_category.id)"
+          onclick="(id) => $Finance.real_estate.furniture_category = id"
+        ><<= lanSwitch(_category.EN, _category.CN)>>
+        </button>
+      </div>
+    <</capture>>
+  <</for>>
+<</widget>>
+
+:: Deadwood Reblooms Property Furniture List [widget]
+<<widget 'deadwood-reblooms-property-furniture-list'>>
+  <<set _estate to maplebirch.get('Finance').realEstate, _furniture to _estate.furniture>>
+  <<set _property to _estate.properties.find(item => item.id === $Finance.real_estate.furniture_property && _estate.owns(item.id))>>
+  <<set _current to _furniture.get(_property.id, $Finance.real_estate.furniture_category)>>
+  <<if ['poster', 'wallpaper'].includes($Finance.real_estate.furniture_category)>>
+    <<lanSwitch 'You browse the samples of pre-made designs. A custom design costs twice as much.' '你翻看着预制图案的样品。支付双倍价格，可以定制图案。'>><br><br>
+  <</if>>
+  <<lanSwitch 'Currently installed in this home:' '这处住处当前布置的是：'>>
+  <<if _current>>
+    <<furnitureicon _current.iconFile>> <<= _current.nameCap>><br>
+    <<if _current.description>>
+      <span class='description'><<= _current.description>>
+        <<if $Finance.real_estate.furniture_category is 'wardrobe' and _current.type.includes('organiser')>>
+          <<lanSwitch 'Can hold 40 of each item type.' '每种物品类别可容纳 40 个。'>>
+        <</if>>
+        <<if $Finance.real_estate.furniture_category is 'wardrobe' and _current.type.includes('spacious')>>
+          <<lanSwitch 'Can hold 30 of each item type.' '每种物品类别可容纳 30 个。'>>
+        <</if>>
+        <<if $Finance.real_estate.furniture_category is 'wardrobe' and _current.type.includes('starter')>>
+          <<lanSwitch 'Can hold 20 of each item type.' '每种物品类别可容纳 20 个。'>>
+        <</if>>
+        <<if _current.type.includes('comfy')>>
+          <<if $Finance.real_estate.furniture_category is 'bed'>>
+            <<lanSwitch 'Improves sleep quality.' '提高睡眠质量。'>>
+          <<else>>
+            <<lanSwitch 'Makes working at your desk more effective.' '提高你在书桌前学习的效率。'>>
+          <</if>>
+        <</if>>
+        <<if _current.type.includes('double')>>
+          <<lanSwitch 'Has enough space for a proper sleepover.' '有足够的空间容纳两个人过夜。'>>
+        <</if>>
+      </span>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Nothing.' '暂无。'>>
+  <</if>>
+  <hr>
+  <div id='furnitureContainer'>
+    <<set _offers to _furniture.offers(_property.id, $Finance.real_estate.furniture_category)>>
+    <<if $Finance.real_estate.furniture_category is 'desk' and !_current>>
+      <span class='blue'><i><<language>>
+        <<option 'EN'>>
+          There is no space for a desk yet. The agent can arrange a foldaway study corner for this home.
+        <<option 'CN'>>
+          这里还没有放书桌的地方。你可以到房产柜台，为这处住处扩建折叠学习角。
+      <</language>></i></span><br>
+    <</if>>
+    <<for _offer range _offers>>
+      <<capture _offer _property _furniture>>
+        <<set _price_label to formatMoney(_offer.cost)>>
+        <div class='shopBlock no-numberify'>
+          <<furnitureicon _offer.item.iconFile>> <<= _offer.item.nameCap>> |
+          <<if _offer.id is 'custom'>>
+            <<textbox '_custom_hanging' ''>> |
+          <</if>>
+          <<if _offer.item.type.includes('comfy')>>
+            <<lanSwitch 'Comfortable' '舒适'>> |
+          <</if>>
+          <<if _offer.item.type.includes('single')>>
+            <<lanSwitch 'Single' '单人'>> |
+          <</if>>
+          <<if _offer.item.type.includes('double')>>
+            <<lanSwitch 'Double' '双人'>> |
+          <</if>>
+          <<if _offer.item.type.includes('spacious')>>
+            <<lanSwitch 'Spacious' '宽敞'>> |
+          <</if>>
+          <<if _offer.item.type.includes('organiser')>>
+            <<lanSwitch 'Organiser' '收纳'>> |
+          <</if>>
+          <<if _offer.item.description>>
+            <mouse class='tooltip linkBlue'>(?)<span><<= _offer.item.description>>
+              <<if _offer.item.type.includes('comfy')>>
+                <br>
+                <<if $Finance.real_estate.furniture_category is 'bed'>>
+                  <<lanSwitch 'Improves sleep quality.' '提高睡眠质量。'>>
+                <<else>>
+                  <<lanSwitch 'Makes working at your desk more effective.' '提高你在书桌前学习的效率。'>>
+                <</if>>
+              <</if>>
+              <<if _offer.item.type.includes('double')>>
+                <br><<lanSwitch 'Has enough space for a proper sleepover.' '有足够的空间容纳两个人过夜。'>>
+              <</if>>
+              <<if _offer.item.type.includes('spacious')>>
+                <br><<lanSwitch 'Can hold 30 of each item type.' '每种物品类别可容纳 30 个。'>>
+              <</if>>
+              <<if _offer.item.type.includes('organiser')>>
+                <br><<lanSwitch 'Can hold 40 of each item type.' '每种物品类别可容纳 40 个。'>>
+              <</if>>
+            </span></mouse> |
+          <</if>>
+          <<if maplebirch.get("Finance").canPay(_offer.cost, 'furniture')>>
+            <<lanLink _price_label 'Deadwood Reblooms Property Furniture Catalogue'>>
+              <<if _furniture.install(_property.id, $Finance.real_estate.furniture_category, _offer.id, _offer.id is 'custom' ? _custom_hanging : undefined)>>
+                <<money `-_offer.cost` 'furniture'>>
+                <<run Furniture.log(['poster', 'wallpaper'].includes($Finance.real_estate.furniture_category) ? $Finance.real_estate.furniture_category : _offer.id)>>
+              <</if>>
+            <</lanLink>>
+          <<else>>
+            <span class='red'><<= _price_label>></span>
+          <</if>>
+        </div>
+      <</capture>>
+    <</for>>
+  </div>
+<</widget>>

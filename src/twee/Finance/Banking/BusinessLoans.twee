@@ -1,0 +1,73 @@
+:: Deadwood Reblooms Business Loan
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<if maplebirch.get('StreetLife')?.heist.bankClosed>>
+  <<deadwood-street-heist-bank-closed>>
+  <<getouticon>><<lanLink ['Return to the bank', '返回银行柜台'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><<exit>>
+<<elseif Time.weekDay lt 2 or Time.weekDay gt 6 or Time.hour lt 9 or Time.hour gte 17>>
+  <<deadwood-reblooms-finance-counter-closed>>
+  <<getouticon>><<lanLink ['Return to the bank', '返回银行柜台'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><<exit>>
+<</if>>
+<<deadwood-reblooms-adrian-greeting 'financial_centre_bank'>>
+<<language>>
+  <<option 'EN'>>
+    At the end of the counter, the clerk clears a space beside the calculator for your paperwork, then asks for the shop plans, delivery records or factory deeds. "This is a personal loan for business expenses. Your name goes on it, even if someone else runs the place. Thirty days. The instalments come from your account."
+  <<option 'CN'>>
+    柜台尽头，柜员在计算器旁给你的文件腾出一块地方，要你出示店铺计划、交货记录或工厂产权文件。“这是用于经营的个人贷款。即使生意由别人经营，签的也是你的名字。期限三十天，还款从你的账户扣。”
+<</language>><br><br>
+<<set _business_finance to maplebirch.get('Finance')>>
+<<set _business_product to _business_finance.loanProducts.find(item => item.days === 30)>>
+<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weeklyRate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _business_finance.accountLimits.loan>><br>
+<<set _business_amount to 2000>>
+<<set _business_labels to {shop: ['Apply for drinks-shop funding', '申请饮品店经营贷款'], orchard: ['Apply for orchard funding', '申请果园经营贷款'], factory: ['Apply for factory funding', '申请工厂经营贷款']}>>
+<label><<lanSwitch 'Borrow £' '借款 £'>><<numberbox '_business_amount' 2000>></label><br><br>
+<<if $Finance.bank.loan_debt lte 0>>
+  <<lanLink ['Calculate repayments', '计算还款']>><<replace '#deadwood-business-loan-quote'>><<deadwood-finance-loan-quote _business_amount 30>><</replace>><</lanLink>>
+  <div id='deadwood-business-loan-quote'><<deadwood-finance-loan-quote _business_amount 30>></div>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The loan goes into your bank account. Shop funding must still be passed to Robin, orchard supplies bought separately, and factory working funds transferred at the yard. Factory materials need a separate allowance.
+  <<option 'CN'>>
+    借款会存入你的银行账户。饮品店的资金仍需交给罗宾，果园物资另行采购，工厂周转金到厂里转入。工厂原料款另行预留。
+<</language>><br><br>
+<<if _business_finance.businessProjects.some(project => project.id is 'factory' and project.eligible)>>
+  <<for _business_factory range _business_finance.industry.owned>>
+    <b><<= maplebirch.t(_business_finance.industry.terms.sites[_business_factory.site].name)>></b>：
+    <<lanSwitch 'Working funds ' '周转金 '>><<deadwood-reblooms-finance-money _business_factory.cash>> ·
+    <<lanSwitch 'Unpaid wages and bills ' '欠薪与欠费 '>><<deadwood-reblooms-finance-money `_business_factory.wage_arrears + _business_factory.overhead_arrears`>> ·
+    <<lanSwitch 'Three days of wages and site bills ' '三天工资与厂房费用 '>><<deadwood-reblooms-finance-money `_business_finance.industry.dailyCosts[_business_factory.site] * 3`>><br>
+  <</for>><br>
+<</if>>
+<<for _business_project range _business_finance.businessProjects>>
+  <<capture _business_project>>
+    <<if _business_project.eligible>>
+      <<icon `_business_project.id === 'shop' ? 'robin/robin-shop.png' : _business_project.id === 'orchard' ? 'orchard/orchard.png' : 'industry/workshop.png'`>><<lanLink _business_labels[_business_project.id] 'Deadwood Reblooms Business Loan Result'>>
+        <<set $Finance.last_result to maplebirch.get('Finance').takeBusinessLoan(_business_project.id, Number(_business_amount))>>
+      <</lanLink>><br>
+    <</if>>
+  <</capture>>
+<</for>>
+<<if !_business_finance.businessProjects.some(item => item.eligible)>>
+  <<language>>
+      <<option 'EN'>>
+        Bring a shop plan, farm-orchard sales records or factory deeds with no unpaid wages.
+      <<option 'CN'>>
+        需要开店计划、农场果园销售记录，或没有欠薪的工厂产权文件。
+    <</language>>
+    <br>
+<</if>><br>
+<<deadwood-reblooms-adrian-counter-link>>
+<<getouticon>><<lanLink ['Return to the bank', '返回银行柜台'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>>
+
+:: Deadwood Reblooms Business Loan Result
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<deadwood-reblooms-finance-result $Finance.last_result>><br><br>
+<<if $Finance.last_result is 'ok'>>
+  <<language>>
+    <<option 'EN'>>
+      The bank credits your account. You put the repayment schedule away with your receipts. The business will still need the money passed on or spent on supplies. Factory funds must be transferred at the yard.
+    <<option 'CN'>>
+      银行把借款存进你的账户。你把还款表与收据放在一起。这笔钱还得由你交给生意，或用来购置物资。工厂的周转金需要到厂里转入。
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre Bank Loan'>><</lanLink>>

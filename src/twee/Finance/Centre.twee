@@ -1,0 +1,376 @@
+:: Deadwood Reblooms Finance Common Widgets [widget]
+
+<!-- 到期日显示提醒，历史记录和开放日期传入 date，只显示日期。 -->
+<<widget 'deadwood-reblooms-finance-date'>>
+  <<set $_date to Time.startDate.addDays(_args[0]), $_days_left to Math.ceil(_args[0] - Time.days)>>
+  <span @class="_args[1] is 'date' or $_days_left gt 0 ? 'gold' : $_days_left is 0 ? 'pink' : 'red'"><<= lanSwitch(`${$_date.day} ${$_date.monthName} ${$_date.year}`, `${$_date.year}年${$_date.month}月${$_date.day}日`)>></span>
+  <<if _args[1] isnot 'date'>>
+    <<if $_days_left gt 0>>
+      <<lanSwitch ' (in ' '(还有 '>> <<= $_days_left>> <<lanSwitch ' days)' '天)'>>
+    <<elseif $_days_left is 0>>
+      <<lanSwitch ' (due today)' '(今日到期)'>>
+    <<else>>
+      <span class='red'><<lanSwitch ' (overdue)' '(已到期)'>></span>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 金额沿用原版格式，负值先取绝对值，避免英镑部分向下取整。 -->
+<<widget 'deadwood-reblooms-finance-money'>>
+  <<set _finance_money_amount to Number(_args[0])>>
+  <<if Number.isFinite(_finance_money_amount)>>
+    <span @class='_args[1] ? _args[1] : "gold"'><<= (_finance_money_amount < 0 ? '-' : '') + formatMoney(Math.abs(_finance_money_amount))>></span>
+  <<else>>
+    <span class='red'>—</span>
+  <</if>>
+<</widget>>
+
+<!-- High Street 只增加一个金融中心地点，内部业务不再重复消耗时间。 -->
+<<widget 'deadwood-reblooms-finance-high-street'>>
+  <<set _finance_heist to maplebirch.get('StreetLife')?.heist>>
+  <<if _finance_heist?.inAction and _finance_heist.state.campaign?.bank_step gte 6 and _finance_heist.available>>
+    <<icon 'street/heist-plan.png'>><<lanLink ['Continue getting clear of the bank', '继续从银行附近脱身'] 'Deadwood Street Heist'>><<endevent>><</lanLink>><br>
+  <</if>>
+  <<icon 'finance/financial-centre.png'>><<lanLink ['Financial centre (0:02)', '金融中心 (0:02)'] 'Deadwood Reblooms Financial Centre'>><<pass 2>><</lanLink>>
+  <br>
+<</widget>>
+
+<!-- 贝利银行授权入口：只有玩家开立账户后，才能主动向贝利提出。 -->
+<<widget 'deadwood-reblooms-finance-bailey-bank-option'>>
+  <<if _options is 1 && $Finance.bank.opened && !$Finance.bank.bailey_knows_account>>
+    <<socialiseicon 'ask'>><<lanLink ['Tell Bailey about your bank account', '告诉贝利你的银行账户'] 'Deadwood Reblooms Bailey Bank Account'>><</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+<!-- 全局地点说明：常驻显示账户概要，并只在下方留出间距。 -->
+<<widget 'deadwood-reblooms-finance-caption'>>
+  <span id='dr-finance-caption' class='dr-finance-caption'><<deadwood-reblooms-finance-caption-content>></span><br>
+<</widget>>
+
+<!-- 侧栏只显示银行余额、档位与欠款提醒，证券明细与还款日程集中在日志。 -->
+<<widget 'deadwood-reblooms-finance-caption-content'>>
+  <<if $Finance.bank.opened>>
+    <span class='dr-finance-caption-grid'>
+      <span><<lanSwitch 'Account tier' '账户档位'>></span>
+      <span>
+        <<switch $Finance.bank.account_tier>>
+          <<case 'premier'>><i class='green'><<lanSwitch 'Premier' '尊享'>></i>
+          <<case 'preferred'>><i class='lblue'><<lanSwitch 'Preferred' '优选'>></i>
+          <<default>><i class='white'><<lanSwitch 'Current' '普通'>></i>
+        <</switch>>
+      </span>
+      <span><<lanSwitch 'Bank account' '银行账户'>></span>
+      <span><<deadwood-reblooms-finance-money $Finance.bank.balance>></span>
+    <<if $Finance.bank.credit_debt gt 0>>
+      <span class='red'><<lanSwitch 'Credit balance' '信用卡欠款'>></span>
+      <span><<deadwood-reblooms-finance-money $Finance.bank.credit_debt 'red'>></span>
+      <<if $Finance.bank.credit_missed_payments gt 0>>
+        <span class='red'><<lanSwitch 'Credit payments missed' '信用卡逾期次数'>></span>
+        <span class='red'><<= $Finance.bank.credit_missed_payments>></span>
+      <</if>>
+    <</if>>
+    <<if $Finance.bank.loan_debt gt 0>>
+      <span class='red'><<lanSwitch 'Loan balance' '贷款余额'>></span>
+      <span><<deadwood-reblooms-finance-money $Finance.bank.loan_debt 'red'>></span>
+      <<if $Finance.bank.loan_missed_payments gt 0>>
+        <span class='red'><<lanSwitch 'Loan payments missed' '贷款漏还次数'>></span>
+        <span class='red'><<= $Finance.bank.loan_missed_payments>></span>
+      <</if>>
+    <</if>>
+    </span>
+    <br>
+    <<deadwood-reblooms-finance-payment-method>>
+  <<else>>
+    <span class='blue'><<lanSwitch 'You have no financial accounts.' '你还没有开立金融账户。'>></span>
+  <</if>>
+<</widget>>
+
+<!-- 支付方式：只影响有明确商户来源的消费，不接管剧情付款。 -->
+<<widget 'deadwood-reblooms-finance-payment-method'>>
+  <span id='dr-finance-payment-method'>
+    <<lanSwitch 'Payment' '支付方式'>>：
+    <<if $Finance.bank.payment_method is 'cash'>>
+      <span class='gold'><<lanSwitch 'Cash' '现金'>></span>
+    <<else>>
+      <<lanLink ['Cash', '现金']>><<run maplebirch.get("Finance").setPaymentMethod('cash')>><<replace '#dr-finance-payment-method'>><<deadwood-reblooms-finance-payment-method>><</replace>><</lanLink>>
+    <</if>>
+    <<if $Finance.bank.debit_card>>
+      |
+      <<if $Finance.bank.payment_method is 'debit'>>
+        <span class='gold'><<lanSwitch 'Debit card' '借记卡'>></span>
+      <<else>>
+        <<lanLink ['Debit card', '借记卡']>><<run maplebirch.get("Finance").setPaymentMethod('debit')>><<replace '#dr-finance-payment-method'>><<deadwood-reblooms-finance-payment-method>><</replace>><</lanLink>>
+      <</if>>
+    <</if>>
+    <<if $Finance.bank.credit_card>>
+      |
+      <<if $Finance.bank.payment_method is 'credit'>>
+        <span class='gold'><<lanSwitch 'Credit card' '信用卡'>></span>
+      <<else>>
+        <<lanLink ['Credit card', '信用卡']>><<run maplebirch.get("Finance").setPaymentMethod('credit')>><<replace '#dr-finance-payment-method'>><<deadwood-reblooms-finance-payment-method>><</replace>><</lanLink>>
+      <</if>>
+    <</if>>
+  </span>
+<</widget>>
+
+<!-- 快捷转账结算：正数转入目标账户，负数转回资金来源。 -->
+<<widget 'deadwood-reblooms-finance-quick-transfer-action'>>
+  <<set _finance_quick_mode to _args[0]>>
+  <<set $_finance_quick_amount to Number(_args[1])>>
+  <<switch _finance_quick_mode>>
+    <<case 'bank'>>
+      <<if $_finance_quick_amount gt 0>>
+        <<set _finance_result to maplebirch.get("Finance").deposit($_finance_quick_amount)>>
+      <<else>>
+        <<set _finance_result to maplebirch.get("Finance").withdraw(Math.abs($_finance_quick_amount))>>
+      <</if>>
+      <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
+    <<case 'atm'>>
+      <<if $_finance_quick_amount gt 0>>
+        <<set _finance_result to maplebirch.get("Finance").deposit($_finance_quick_amount, true)>>
+      <<else>>
+        <<set _finance_result to maplebirch.get("Finance").withdraw(Math.abs($_finance_quick_amount), true)>>
+      <</if>>
+      <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
+    <<case 'brokerage'>>
+      <<if $_finance_quick_amount gt 0>>
+        <<set _finance_result to maplebirch.get("Finance").transferToBrokerage($_finance_quick_amount)>>
+      <<else>>
+        <<set _finance_result to maplebirch.get("Finance").transferFromBrokerage(Math.abs($_finance_quick_amount))>>
+      <</if>>
+      <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
+    <<case 'credit'>>
+      <<if $_finance_quick_amount gt 0>>
+        <<set _finance_result to maplebirch.get("Finance").creditAdvance($_finance_quick_amount)>>
+      <<else>>
+        <<set _finance_result to maplebirch.get("Finance").repayCredit(Math.abs($_finance_quick_amount))>>
+      <</if>>
+      <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
+    <<case 'loan'>>
+      <<if $_finance_quick_amount gt 0>>
+        <<set _finance_result to maplebirch.get("Finance").takeLoan($_finance_quick_amount, _finance_loan_term)>>
+      <<else>>
+        <<set _finance_result to maplebirch.get("Finance").repayLoan(Math.abs($_finance_quick_amount))>>
+      <</if>>
+      <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
+  <</switch>>
+  <<run maplebirch.get('Finance').refresh()>>
+  <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
+<</widget>>
+
+<!-- 快捷金额：提供三个常用档位，并明确资金的转入与转出方向。 -->
+<<widget 'deadwood-reblooms-finance-quick-transfers'>>
+  <<set _finance_quick_mode to _args[0]>>
+  <<set _finance_quick_amounts to _args.length gt 1 ? _args.slice(1) : [100, 1000, 10000]>>
+  <div class='dr-finance-quick-transfer'>
+    <div class='dr-finance-quick-row'>
+      <span class='dr-finance-quick-label'>
+        <<switch _finance_quick_mode>>
+          <<case 'brokerage'>><<lanSwitch 'To bank account' '转回银行'>>
+          <<case 'credit'>><<lanSwitch 'Repay credit card' '偿还信用卡'>>
+          <<case 'loan'>><<lanSwitch 'Repay loan' '偿还贷款'>>
+          <<default>><<lanSwitch 'Withdraw' '取款'>>
+        <</switch>>
+      </span>
+      <span class='dr-finance-quick-links'>
+        <<for _finance_quick_value range _finance_quick_amounts>>
+          <<set _finance_quick_label to '−£' + _finance_quick_value.toLocaleString('en-GB')>>
+          <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
+            <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode `-_finance_quick_value`>><</lanLink>>
+          <</capture>>
+        <</for>>
+      </span>
+    </div>
+    <div class='dr-finance-quick-row'>
+      <span class='dr-finance-quick-label'>
+        <<switch _finance_quick_mode>>
+          <<case 'brokerage'>><<lanSwitch 'To securities account' '转入证券'>>
+          <<case 'credit'>><<lanSwitch 'Cash advance' '信用卡取现'>>
+          <<case 'loan'>><<lanSwitch 'Take out a loan' '申请贷款'>>
+          <<default>><<lanSwitch 'Deposit' '存款'>>
+        <</switch>>
+      </span>
+      <span class='dr-finance-quick-links'>
+        <<for _finance_quick_value range _finance_quick_amounts>>
+          <<set _finance_quick_label to '+£' + _finance_quick_value.toLocaleString('en-GB')>>
+          <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
+            <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode _finance_quick_value>><</lanLink>>
+          <</capture>>
+        <</for>>
+      </span>
+    </div>
+  </div>
+<</widget>>
+
+<!-- 所有业务页面共用同一个结果区域。 -->
+<<widget 'deadwood-reblooms-finance-result'>>
+  <<switch _args[0]>>
+    <<case 'ok'>>
+      <span class='green'><<lanSwitch 'Transaction completed.' '交易已完成。'>></span>
+    <<case 'already-open'>>
+      <span class='red'><<lanSwitch 'This account is already open.' '你已经开过这个账户。'>></span>
+    <<case 'already-owned'>>
+      <span class='red'><<lanSwitch 'You already have this card.' '你已经持有这张卡。'>></span>
+    <<case 'invalid-amount'>>
+      <span class='red'><<lanSwitch 'Enter a valid positive amount.' '请输入有效的正数金额。'>></span>
+    <<case 'invalid-term'>>
+      <span class='red'><<lanSwitch 'Choose a valid loan term.' '请选择有效的贷款期限。'>></span>
+    <<case 'bank-required'>>
+      <span class='red'><<lanSwitch 'A bank account is required.' '需要先开立银行账户。'>></span>
+    <<case 'debit-required'>>
+      <span class='red'><<lanSwitch 'A debit card is required.' '需要持有借记卡。'>></span>
+    <<case 'atm-limit'>>
+      <span class='red'><<lanSwitch 'This withdrawal exceeds your remaining weekly ATM limit.' '本次取款超过了 ATM 本周剩余额度。'>></span>
+    <<case 'credit-required'>>
+      <span class='red'><<lanSwitch 'A credit card is required.' '需要持有信用卡。'>></span>
+    <<case 'brokerage-required'>>
+      <span class='red'><<lanSwitch 'A securities account is required.' '需要先开立证券账户。'>></span>
+    <<case 'insufficient-cash'>>
+      <span class='red'><<lanSwitch 'You do not have enough cash.' '你的随身现金不足。'>></span>
+    <<case 'insufficient-bank'>>
+      <span class='red'><<lanSwitch 'Your bank balance is too low.' '你的银行余额不足。'>></span>
+    <<case 'insufficient-brokerage'>>
+      <span class='red'><<lanSwitch 'Your available securities funds are too low.' '你的证券账户可用资金不足。'>></span>
+    <<case 'credit-limit'>>
+      <span class='red'><<lanSwitch 'This cash advance would exceed your credit limit.' '这笔取现会超过信用额度。'>></span>
+    <<case 'credit-overdue'>>
+      <span class='red'><<lanSwitch 'Your credit card is suspended until the overdue balance is repaid in full.' '信用卡已停用，须先还清逾期欠款。'>></span>
+    <<case 'loan-outstanding'>>
+      <span class='red'><<lanSwitch 'Repay your current loan before taking another.' '偿清当前贷款后才能再次借款。'>></span>
+    <<case 'loan-limit'>>
+      <span class='red'><<lanSwitch 'That exceeds your current borrowing limit.' '该金额超过了你当前的贷款额度。'>></span>
+    <<case 'no-debt'>>
+      <span class='red'><<lanSwitch 'There is no outstanding balance to repay.' '没有待还欠款。'>></span>
+    <<case 'unknown-security'>>
+      <span class='red'><<lanSwitch 'The selected security is unavailable.' '所选证券不可交易。'>></span>
+    <<case 'insufficient-shares'>>
+      <span class='red'><<lanSwitch 'You do not own enough shares.' '你的持股数量不足。'>></span>
+    <<case 'unsettled-shares'>>
+      <span class='red'><<lanSwitch 'Newly bought shares cannot be sold until the next trading day.' '新买入的股票须等到下一交易日才能卖出。'>></span>
+    <<case 'share-limit'>>
+      <span class='red'><<lanSwitch 'There are not enough shares available for this order.' '可交易的股票不足，无法完成这笔委托。'>></span>
+    <<case 'market-closed'>>
+      <span class='red'><<lanSwitch 'The trading desk is closed.' '证券业务台已经停止营业。'>></span>
+  <</switch>>
+  <<if document.getElementById('dr-finance-caption')>>
+    <<replace '#dr-finance-caption'>><<deadwood-reblooms-finance-caption-content>><</replace>>
+  <</if>>
+<</widget>>
+
+<!-- 金融中心导航：银行和证券柜台按营业时间开放。房产柜台集中设在大厅。 -->
+<<widget 'deadwood-reblooms-finance-navigation'>>
+  <<if Time.weekDay gte 2 && Time.weekDay lte 6 && Time.hour gte 9 && Time.hour lt 17>>
+    <<icon 'finance/bank-counter.png'>><<lanLink ["Bank counter", "银行柜台"] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
+    <<icon 'finance/securities-desk.png'>><<lanLink ["Securities desk", "证券业务台"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
+  <<else>>
+    <span class='blue'><<lanSwitch 'The bank and securities counters are closed.' '银行与证券柜台已经停止营业。'>></span><br>
+  <</if>>
+  <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
+  <<icon 'property/estate-agency.png'>><<lanLink ["Estate agency", "房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>><br>
+<</widget>>
+
+<!-- 非营业时间：柜台关闭，只保留全天开放的 ATM。 -->
+<<widget 'deadwood-reblooms-finance-counter-closed'>>
+  <<if Time.weekDay lt 2 or Time.weekDay gt 6>>
+    <<lanSwitch 'The blinds are down over the banking windows. A notice gives the weekday opening hours; the ATM is still lit beside the entrance.' '银行窗口的百叶帘拉着，告示上写着工作日的营业时间。入口旁的自助取款机仍亮着。'>>
+  <<elseif Time.hour lt 9>>
+    <<lanSwitch 'The banking windows have not opened yet. Forms wait in neat stacks behind the glass.' '银行窗口还没开。玻璃后面，表格已分门别类地摞好。'>>
+  <<else>>
+    <<lanSwitch 'The banking windows are shut for the day. The cash drawers have been put away, leaving only the signs facing the hall.' '银行窗口已经结束了今天的接待。钱箱收起来了，只留下几块朝着大厅的业务牌。'>>
+  <</if>><br><br>
+  <span class='blue'><<lanSwitch 'The counters open from 9:00 am to 5:00 pm, Monday to Friday.' '柜台营业时间为周一至周五 09:00–17:00。'>></span><br><br>
+  <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Financial Centre
+<<set $outside to 0>>
+<<set $location to 'financial_centre'>>
+<<effects>>
+<strong><<lanSwitch 'Financial Centre' '金融中心'>></strong><br>
+<<language>>
+  <<option 'EN'>>
+    Bronze lettering marks the stone frontage. Through the glass doors, a row of banking windows faces the hall. The securities desk sits beneath an electronic market board; property particulars fill the display beside the estate desk. An ATM hums near the entrance.
+  <<option 'CN'>>
+    石砌门面上嵌着青铜字样。穿过玻璃门，一排银行窗口朝着大厅。证券业务台设在电子行情板下，房产柜台旁的橱窗贴满房源资料。入口附近，自助取款机低低地响着。
+<</language>>
+<<if maplebirch.get('StreetLife')?.heist.bankClosed>>
+  <<lanSwitch 'A notice at the banking windows directs customers to self-service. The chairs in front of them are empty.' '银行窗口贴着转用自助服务的通知，前面的座椅空着。'>>
+<<elseif Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
+  <<lanSwitch 'A printer rattles behind the glass. People wait with cards and folded paperwork in their hands.' '玻璃后面，打印机响了一阵。等候的人拿着银行卡和折好的文件。'>>
+<<elseif Time.weekDay lt 2 or Time.weekDay gt 6>>
+  <<lanSwitch 'The bank and securities windows are dark for the weekend. There is no queue at either desk.' '周末，银行与证券窗口都没有亮灯，窗口前没有等候的人。'>>
+<<elseif Time.hour lt 9>>
+  <<lanSwitch 'The service windows are still shut. The opening hours are displayed beside the entrance.' '业务窗口还关着，入口旁贴着营业时间。'>>
+<<else>>
+  <<lanSwitch 'The last transaction slips have been cleared from the banking windows. The ATM screen is still bright.' '银行窗口前最后几张业务凭条也收走了，自助取款机的屏幕仍亮着。'>>
+<</if>>
+<<if Weather.precipitation is 'rain'>>
+  <<lanSwitch 'Rain ticks against the glass doors, briefly louder whenever they open.' '雨点敲在玻璃门上，门一开，雨声就清楚一些。'>>
+<<elseif Weather.isSnow>>
+  <<lanSwitch 'Snow is gathering outside the doors. The entrance mat is damp with meltwater.' '门外积着雪，入口的地垫被雪水浸湿了。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-finance-navigation>>
+<br>
+<<deadwood-reblooms-adrian-break-link>>
+<<deadwood-street-cargo-link 'finance'>>
+<<highicon>><<lanLink ["Return to High Street", "返回商业街"] 'High Street'>><</lanLink>><br>
+
+
+:: Deadwood Reblooms Finance Risk Widgets [widget]
+<<widget 'deadwood-finance-risk-summary'>>
+  <<if $Finance.collection.amount gt 0>>
+    <span class='red'><<lanSwitch 'Outstanding recovery debt: ' '待追偿欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>></span><br>
+    <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>><br>
+    <<if $location is 'financial_centre' and !_args[0]>>
+      <<icon 'finance/repayment.png'>><<lanLink ['Deal with the debt', '处理欠款'] 'Deadwood Reblooms Financial Debt'>><</lanLink>><br>
+    <<else>><<lanSwitch 'Visit the financial centre to settle the debt.' '到金融中心办理清偿。'>><br><</if>>
+  <</if>>
+  <<if $Finance.brokerage.margin.positions.length>>
+    <<lanSwitch 'Margin positions: ' '杠杆持仓：'>><<= $Finance.brokerage.margin.positions.length>> ·
+    <<set $_margin_equity to maplebirch.get('Finance').margin.equityTotal>>
+    <<lanSwitch 'Current equity: ' '当前权益：'>><<deadwood-reblooms-finance-money $_margin_equity>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-finance-margin-quote'>>
+  <<if _args[0]>>
+    <div class='dr-finance-summary'>
+      <span><<lanSwitch 'Order value' '交易总额'>></span><span><<deadwood-reblooms-finance-money _args[0].notional>></span>
+      <span><<lanSwitch 'Margin / opening fee' '保证金／开仓手续费'>></span><span><<deadwood-reblooms-finance-money _args[0].margin>> / <<deadwood-reblooms-finance-money _args[0].fee>></span>
+      <span><<lanSwitch 'Required funds' '所需资金'>></span><span><<deadwood-reblooms-finance-money _args[0].total>></span>
+    </div>
+    <<if _args[0].total gt $Finance.brokerage.cash>>
+      <span class='red'><<lanSwitch 'Insufficient available funds.' '可用资金不足。'>></span>
+    <</if>>
+  <<else>>
+    <span class='red'><<lanSwitch 'Check the quantity, leverage and available share supply.' '请核对数量、杠杆与可交易股数。'>></span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-finance-bank-notice'>>
+  <<if $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0>>
+    <span class='red'><<lanSwitch 'A payment was not covered. Two insufficient payments on the same loan or credit account send its remaining debt to collection.' '有一期还款未付足。同一笔贷款或信用卡累计两次未足额还款后，剩余欠款将转交追偿。'>></span><br>
+  <</if>>
+  <<deadwood-finance-risk-summary>>
+<</widget>>
+
+<<widget 'deadwood-finance-collection-gate'>>
+  <<if maplebirch.get('Finance').collection.encounter>>
+    <<goto 'Deadwood Reblooms Financial Debt Encounter'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-finance-collateral-quote'>>
+  <<set $_amount to Math.round(Number(_args[0]) * 100)>>
+  <<if !Number.isSafeInteger($_amount) or $_amount lte 0 or $_amount gt maplebirch.get('Finance').realEstate.collateralLimit($Finance.real_estate.collateral_property)>>
+    <span class='red'><<lanSwitch 'Enter an amount within the borrowing limit.' '请输入借款上限内的金额。'>></span>
+  <<else>>
+    <<set $_mortgage to maplebirch.get('Finance').realEstate.mortgage>>
+    <<set $_quote to $_mortgage.cashQuote($_amount, $Finance.real_estate.mortgage_term)>>
+    <<lanSwitch 'Weekly interest: ' '周利率：'>><span class='gold'><<= ($_mortgage.rate($Finance.real_estate.mortgage_term) * 100).toFixed(2)>>%</span><br>
+    <<lanSwitch 'Fee / advance after fees: ' '手续费／实际到账：'>><<deadwood-reblooms-finance-money $_quote.fee>> / <<deadwood-reblooms-finance-money $_quote.net>><br>
+    <<lanSwitch 'Weekly instalment: ' '每周应还：'>><<deadwood-reblooms-finance-money $_quote.weekly_payment>>
+  <</if>>
+<</widget>>

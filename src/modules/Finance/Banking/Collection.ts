@@ -1,0 +1,98 @@
+import terms from '../../../assets/finance/trading.json';
+import type Finance from '../../Finance';
+
+export interface CollectionState {
+  amount: number;
+  due_day: number;
+  source: 'mortgage' | 'margin' | 'bank' | 'mixed';
+  destination: 'farm' | 'brothel' | null;
+  extended: boolean;
+  encounter_day: number;
+}
+
+export default class Collection {
+  public static readonly defaults: CollectionState = { amount: 0, due_day: 0, source: 'mortgage', destination: null, extended: false, encounter_day: -1 };
+
+  public constructor(private readonly finance: Finance) {}
+
+  public preInit(): void {
+    const { core } = this.finance;
+    // 追债只在小镇街道遇到，神殿、农场、战斗和昏厥流程不插入金融事件。
+    core.dynamic.regStateEvent('gate', 'deadwood-finance-collection', {
+      extra: { passage: ['High Street'] },
+      forceExit: true,
+      cond: () => !!V.Finance && core.get('Finance')!.collection.encounter,
+      output: 'deadwood-finance-collection-gate'
+    });
+  }
+
+  private get state(): CollectionState {
+    return this.finance.state.collection;
+  }
+
+  private get day(): number {
+    return Math.max(0, Math.floor(Number(Time.days) || 0));
+  }
+
+  /** 交易跳空与拍卖差额不挤进信用卡额度，也不被下一笔贷款覆盖。 */
+  public add(amount: number, source: CollectionState['source'], day: number): void {
+    if (!Number.isSafeInteger(amount) || amount <= 0) return;
+    const debt = this.state;
+    if (debt.amount === 0) {
+      debt.due_day = day + terms.collectionDays;
+      debt.extended = false;
+      debt.destination = null;
+    }
+    if (!debt.extended) debt.due_day = Math.min(debt.due_day, day + terms.collectionDays);
+    debt.source = debt.amount > 0 && debt.source !== source ? 'mixed' : source;
+    debt.amount += amount;
+    const recovery = this.finance.state.brokerage.margin.recovery;
+    if (recovery) recovery.repaid = false;
+  }
+
+  public repay(): boolean {
+    const debt = this.state;
+    if (debt.amount <= 0) return false;
+    const fromBank = Math.min(this.finance.state.bank.balance, debt.amount);
+    const cash = debt.amount - fromBank;
+    if (V.money < cash) return false;
+    this.finance.state.bank.balance -= fromBank;
+    if (cash > 0) this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-cash} 'deadwoodDebt'>>`);
+    debt.amount = 0;
+    const recovery = this.finance.state.brokerage.margin.recovery;
+    if (recovery) recovery.repaid = true;
+    return true;
+  }
+
+  public get extensionFee(): number {
+    return Math.ceil(this.state.amount * 0.05);
+  }
+
+  public get canExtend(): boolean {
+    const debt = this.state;
+    return debt.amount > 0 && !debt.extended && this.finance.state.bank.balance >= this.extensionFee;
+  }
+
+  public extend(): boolean {
+    if (!this.canExtend) return false;
+    const debt = this.state;
+    this.finance.state.bank.balance -= this.extensionFee;
+    debt.due_day = Math.max(this.day, debt.due_day) + 7;
+    debt.extended = true;
+    return true;
+  }
+
+  public get encounter(): boolean {
+    const debt = this.state;
+    return debt.amount > 0 && Time.days >= debt.due_day && Time.days > debt.encounter_day && !V.statFreeze && V.combat !== 1 && V.exposed <= 0 && V.stress < V.stressmax && !V.possessed;
+  }
+
+  public evade(): void {
+    this.state.encounter_day = this.day;
+  }
+
+  public surrender(): void {
+    this.state.amount = 0;
+    this.finance.state.brokerage.margin.recovery = null;
+  }
+}
