@@ -51,7 +51,7 @@ export default class Shareholders {
   }
 
   public get held(): number {
-    return this.company.finance.market.sellable.AVY ?? 0;
+    return this.company.finance.market.settled('AVY');
   }
 
   public get controller(): boolean {
@@ -190,12 +190,8 @@ export default class Shareholders {
 
   private acquire(shares: number, cost: number): void {
     const finance = this.company.finance;
-    const brokerage = finance.state.brokerage;
     const day = Math.floor(Time.days);
-    brokerage.holdings.AVY = (brokerage.holdings.AVY ?? 0) + shares;
-    brokerage.costs.AVY = (brokerage.costs.AVY ?? 0) + cost;
-    if (!brokerage.unsettled || day >= brokerage.unsettled.available_day) brokerage.unsettled = { available_day: Securities.nextTradingDay(day), shares: {} };
-    brokerage.unsettled.shares.AVY = (brokerage.unsettled.shares.AVY ?? 0) + shares;
+    Securities.acquire(finance.state, 'AVY', shares, cost, day);
     finance.market.resetSeed();
   }
 

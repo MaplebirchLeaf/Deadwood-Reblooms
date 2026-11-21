@@ -1,5 +1,13 @@
 import { holdemView } from '../../LifeSimulation/Casino/PokerView';
 
+function dateReturn(expected: number) {
+  return {
+    srcmatch: /<<if \$avery_mansion>>/g,
+    to: '<<if $avery_mansion and !$Finance?.company.avery.mansion_guest>>',
+    expected
+  };
+}
+
 export default function CompanyAvery(maplebirch: typeof window.maplebirch): void {
   const journal = maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Journal');
   if (journal?.content.includes('/* Is Avery paying for the PC? */')) {
@@ -48,6 +56,11 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       ]
     },
     locationPassage: {
+      // 原版普通约会用庄园是否已初始化判断住址。登门做客不会改变回家路线。
+      'Avery Date 4': [dateReturn(2)],
+      'Avery Date Refuse': [dateReturn(1)],
+      'Avery Date Strip': [dateReturn(1)],
+      'Avery Date Sex Finish': [dateReturn(3)],
       Orphanage: [
         {
           // 罗宾的告别以被收养搬家为前提，私人拜访不触发。

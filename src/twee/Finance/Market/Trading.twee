@@ -47,7 +47,7 @@
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
           <</lanLink>>
           <<lanLink ['Transfer all from bank', '银行余额全部转入']>>
-            <<set _finance_result to maplebirch.get("Finance").transferToBrokerage($Finance.bank.balance / 100)>>
+            <<set _finance_result to maplebirch.get('Finance').transferToBrokerage(maplebirch.get('Finance').availableBank / 100)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -195,7 +195,7 @@
             <<set _finance_result to maplebirch.get("Finance").market.sell(_finance_symbol, _finance_shares)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
-            <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
+            <<replace '#deadwood-reblooms-finance-result'>><<deadwood-finance-market-result _finance_result>><</replace>>
           <</lanLink>>
           <<lanLink ['Sell all available', '卖出全部可卖股份']>>
             <<set _finance_holding to maplebirch.get('Finance').market.sellable[_finance_symbol]>>
@@ -203,10 +203,10 @@
               <<set _finance_result to maplebirch.get('Finance').market.sell(_finance_symbol, _finance_holding)>>
               <<run maplebirch.get('Finance').refresh()>>
             <<else>>
-              <<set _finance_result to $Finance.brokerage.holdings[_finance_symbol] gt 0 ? 'unsettled-shares' : 'insufficient-shares'>>
+              <<set _finance_result to maplebirch.get('Finance').market.canSell(_finance_symbol, 1)>>
             <</if>>
             <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
-            <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
+            <<replace '#deadwood-reblooms-finance-result'>><<deadwood-finance-market-result _finance_result>><</replace>>
           <</lanLink>>
         </div>
       <</deadwood-card>>
@@ -226,6 +226,7 @@
   <<deadwood-finance-paper-counter>>
   <span><<icon 'finance/securities-account.png'>><<lanLink ["Securities account", "证券账户"] 'Deadwood Reblooms Financial Centre Securities Account'>><</lanLink>></span><br>
   <span><<icon 'finance/securities-trading.png'>><<lanLink ["Trading", "证券交易"] 'Deadwood Reblooms Financial Centre Securities Trading'>><</lanLink>></span><br>
+  <<icon 'finance/securities-trading.png'>><<lanLink ['Limit orders', '限价委托'] 'Deadwood Reblooms Financial Centre Securities Orders'>><</lanLink>><br>
   <<if $Finance.brokerage.opened>>
     <<icon 'finance/securities-margin.png'>><<lanLink ['Margin and futures', '融资与期货'] 'Deadwood Reblooms Financial Centre Margin'>><</lanLink>><br>
   <</if>>
@@ -263,6 +264,7 @@
   <div id='deadwood-reblooms-finance-result' role='status' aria-live='polite'></div>
   <<deadwood-reblooms-finance-exchange-trade-panel>>
   <br><br>
+  <<icon 'finance/securities-trading.png'>><<lanLink ['Limit orders', '限价委托'] 'Deadwood Reblooms Financial Centre Securities Orders'>><</lanLink>><br>
   <<deadwood-reblooms-adrian-counter-link>>
   <span><<icon 'finance/securities-desk.png'>><<lanLink ["Return to securities desk", "返回证券业务台"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>></span><br>
 <<else>>

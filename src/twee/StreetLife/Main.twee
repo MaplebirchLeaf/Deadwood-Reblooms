@@ -2,7 +2,7 @@
 
 <!-- 系数与 deadwood-street-weapon 的 _street_aim 公式保持一致，只读原版练枪统计，不另建技能。 -->
 <<widget 'deadwood-street-firearm-effectiveness'>>
-  <<if maplebirch.get('StreetLife') and ['handheld', 'handheld_left'].some(slot => setup.clothes.handheld[$worn[slot]?.index]?.streetWeapon)>>
+  <<if maplebirch.get('StreetLife')?.firearmEquipped>>
     <<set _street_gun_factor to Math.clamp(0.6 + Math.clamp($stat_shoot / 1000, 0, 1) * 0.4 - Math.clamp($pain / 100, 0, 1) * 0.1, 0.6, 1)>>
     <<language>>
       <<option 'EN'>>
@@ -133,6 +133,10 @@
 </div>
 
 :: Deadwood Street Shop Widgets [widget]
+<<widget 'deadwood-street-mask-dust'>>
+  <<lanSwitch 'Dust rises as you search. Your mask keeps the worst of it out.' '翻找时扬起一片尘土。面具挡住了不少灰尘。'>> <<stress 3>><<gstress>>
+<</widget>>
+
 <<widget 'deadwoodStreetShop-main'>>
   <<set $location to 'underground'>><<set $outside to 0>><<effects>>
   <<if $tryOn.autoReset isnot false>>
@@ -224,7 +228,7 @@
 <<widget 'deadwood-street-weapon'>>
   <<if !maplebirch.get('StreetLife').canUse(_args[0])>><<exit>><</if>>
   <<set $_street_hand to _args[0]>><<set $_street_target to V[$_street_hand + 'target']>>
-  <<set $_street_weapon to setup.clothes.handheld[$worn[$_street_hand is 'left' ? 'handheld_left' : 'handheld'].index]>>
+  <<set $_street_weapon to maplebirch.get('StreetLife').weapon($_street_hand)>>
   <<switch $_street_weapon.variable>>
     <<case 'street_knife'>>
       <<lanSwitch 'You strike with your small knife.' '你用小刀发动攻击。'>><<defiance 3 $_street_target>><<attackstat>>

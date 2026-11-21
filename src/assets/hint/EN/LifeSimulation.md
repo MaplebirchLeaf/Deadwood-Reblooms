@@ -49,9 +49,9 @@ To increase overall body size, actively consult and start a plan:
 
 Only one plan can run at a time. It changes overall size alone, following your game's tiers, including expansion sizes, up to its maximum.
 
-### Two handheld items and medicine gifts
+### Held items and medicine gifts
 
-Choose a second compatible item in the wardrobe's **Handheld** category to retain the first, and use **Swap** to change the main hand. You cannot carry the same item twice or two items sharing a functional type; ordinary and school occasion tags do not prevent combinations. Umbrella and bag functions remain usable. Bindings or curses can prevent swapping.
+Choose a second compatible item in the wardrobe's **Handheld** category and use **Swap hands** to switch your items. An umbrella still keeps you dry in the off hand. Items of the same kind or with the same function cannot be equipped together. Bindings and curses can prevent swapping. The wardrobe also lets you check or put away the item in your off hand.
 
 Prepare original breast, penis or bottom growth/reduction pills and speak normally to a present, selected love interest to offer medicine. Common entries include Robin's room, Kylar's manor, Whitney's flat, Sydney's temple, Alex's cottage, Avery's home, Remy's riding school and time with residents in your home.
 

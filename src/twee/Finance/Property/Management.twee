@@ -92,7 +92,7 @@
   <<deadwood-home-repair-check _args[0]>>
   <<if !_home_repair_ready>><<exit>><</if>>
   <<capture _home_repair_mode _home_repair_property _home_repair_management _home_repair_condition>>
-    <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _home_repair_cost>>
+    <<if $Finance.bank.opened and $Finance.bank.debit_card and _home_repair_finance.availableBank gte _home_repair_cost>>
       <<lanLink `[_home_repair_mode is 'frame' ? 'Steady the door (0:30)' : 'Replace the seals (0:45)', _home_repair_mode is 'frame' ? '扶正门扇 (0:30)' : '更换密封条 (0:45)']`>>
         <<deadwood-home-repair-act _home_repair_mode _home_repair_property _home_repair_management _home_repair_condition>>
       <</lanLink>>
@@ -100,7 +100,7 @@
       <<lanSwitch `_home_repair_mode is 'frame' ? ['Steady the door (0:30)', '扶正门扇 (0:30)'] : ['Replace the seals (0:45)', '更换密封条 (0:45)']`>>
     <</if>>
     — <<printmoney _home_repair_cost>> · <span class='green'><<lanSwitch 'Condition +' '房况 +'>><<print _home_repair_gain>></span><<gtiredness>>
-    <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance lt _home_repair_cost>> · <span class='purple'><<lanSwitch 'Not enough money in the bank' '银行余额不足'>></span><</if>><br>
+    <<if $Finance.bank.opened and $Finance.bank.debit_card and _home_repair_finance.availableBank lt _home_repair_cost>> · <span class='purple'><<lanSwitch 'Not enough available funds' '可用余额不足'>></span><</if>><br>
   <</capture>>
 <</widget>>
 
@@ -110,7 +110,7 @@
   <<if !_home_repair_ready or $passage isnot 'Deadwood Reblooms Property Small Repair'
       or _home_repair_property isnot $_repair_property or _home_repair_management isnot $_repair_management
       or _home_repair_condition isnot $_repair_condition
-      or !$Finance.bank.opened or !$Finance.bank.debit_card or $Finance.bank.balance lt _home_repair_cost>><<exit>><</if>>
+      or !$Finance.bank.opened or !$Finance.bank.debit_card or _home_repair_finance.availableBank lt _home_repair_cost>><<exit>><</if>>
   <<set $_repair_source to $passage, $_repair_cost to _home_repair_cost, $_repair_gain to _home_repair_gain,
     $_repair_minutes to _home_repair_minutes, $_repair_end to Time.date.timeStamp + _home_repair_minutes * 60>>
   <<pass $_repair_minutes>>

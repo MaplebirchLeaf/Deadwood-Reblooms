@@ -16,6 +16,20 @@ type MarketState = FinanceState['market'];
 
 /** 证券行情与剧情涨跌，不持有存档，始终操作调用方提供的状态。 */
 export default class Securities {
+  public static settled(finance: FinanceState, symbol: string, day: number): number {
+    const { holdings, unsettled } = finance.brokerage;
+    const pending = unsettled && day < unsettled.available_day ? (unsettled.shares[symbol] ?? 0) : 0;
+    return Math.max(0, (holdings[symbol] ?? 0) - pending);
+  }
+
+  public static acquire(finance: FinanceState, symbol: string, shares: number, cost: number, day: number): void {
+    const { brokerage } = finance;
+    brokerage.holdings[symbol] = (brokerage.holdings[symbol] ?? 0) + shares;
+    brokerage.costs[symbol] = (brokerage.costs[symbol] ?? 0) + cost;
+    if (!brokerage.unsettled || day >= brokerage.unsettled.available_day) brokerage.unsettled = { available_day: Securities.nextTradingDay(day), shares: {} };
+    brokerage.unsettled.shares[symbol] = (brokerage.unsettled.shares[symbol] ?? 0) + shares;
+  }
+
   public static supply(finance: FinanceState, securities: readonly Security[]): Record<string, { total: number; listed: number; held: number; available: number }> {
     const { holdings, margin } = finance.brokerage;
     return Object.fromEntries(
@@ -78,8 +92,7 @@ export default class Securities {
       if (item.symbol === 'ALF' || item.symbol === 'RDS') continue;
       if (CompanyEvents.hash(`capital:${item.symbol}`, day, market.seed) / 0x100000000 >= terms.capitalChance) continue;
       const event = (['share_issue', 'share_buyback', 'share_release', 'share_lockup'] as const)[CompanyEvents.hash(`capital-event:${item.symbol}`, day, market.seed) % 4];
-      const unsettled = finance.brokerage.unsettled;
-      const held = (finance.brokerage.holdings.AVY ?? 0) - (unsettled && day < unsettled.available_day ? (unsettled.shares.AVY ?? 0) : 0);
+      const held = Securities.settled(finance, 'AVY', day);
       if (item.symbol === 'AVY' && held > finance.market.shares.AVY.total / 2 && (event === 'share_issue' || event === 'share_buyback')) continue;
       const shares = market.shares[item.symbol];
       const percent = terms.capitalMinPercent + (CompanyEvents.hash(`capital-size:${item.symbol}`, day, market.seed) % (terms.capitalMaxPercent - terms.capitalMinPercent + 1));

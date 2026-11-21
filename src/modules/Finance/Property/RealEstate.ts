@@ -1,6 +1,7 @@
 import PropertyCatalog, { type Property, type ResidentProfile } from './Catalog';
 import type Finance from '../../Finance';
 import type { FinanceResult } from '../../Finance';
+import type { InsuranceCover } from '../Insurance/Insurance';
 import Mortgage, { type MortgageState } from './Mortgage';
 import rentalTerms from '../../../assets/finance/rentals.json';
 import intimacyPlaces from '../../../assets/finance/intimacy.json';
@@ -62,7 +63,7 @@ interface PropertyManagement extends FurnitureState {
   auction_day: number | null;
   next_settlement_day: number;
   vacancy_until: number;
-  rental_issue: { type: 'leak' | 'arrears'; rent: number; day: number } | null;
+  rental_issue: { type: 'leak' | 'arrears'; rent: number; day: number; cover?: InsuranceCover | null } | null;
   managed?: boolean;
   management_report?: { day: number; fee: number; repairs: number; recovered: number; blocked: boolean };
 }
@@ -614,14 +615,14 @@ class RealEstate {
     return 'ok';
   }
 
-  public repair(id: PropertyId): string {
+  public repair(id: PropertyId, day = RealEstate.today): string {
     if (!this.owns(id)) return 'not-owned';
     if (this.properties.find(property => property.id === id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
     if (management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
     const cost = this.repairCost(id);
     if (cost <= 0) return 'nothing-due';
-    const result = this.finance.payFromBankPennies(cost);
+    const result = this.finance.payFromBankPennies(cost, false, day);
     if (result !== 'ok') return result;
     management.condition = 100;
     return 'ok';
@@ -651,18 +652,26 @@ class RealEstate {
     return property ? Math.ceil(property.price * rentalTerms.repairPriceRate) : 0;
   }
 
-  public repairLeak(id: PropertyId): FinanceResult | 'unavailable' {
+  public rentalRepairDue(id: PropertyId, day = RealEstate.today): number {
+    const issue = this.managementFor(id).rental_issue;
+    const cover = issue?.type === 'leak' ? issue.cover : null;
+    return this.rentalRepairCost(id) - this.finance.insurance.benefit('rental', id, cover, day);
+  }
+
+  public repairLeak(id: PropertyId, day = RealEstate.today): FinanceResult | 'unavailable' {
     const management = this.managementFor(id);
-    if (management.rental_issue?.type !== 'leak' || !this.owns(id) || !management.rented || this.isFrozen(id)) return 'unavailable';
-    const result = this.finance.payFromBankPennies(this.rentalRepairCost(id));
+    const issue = management.rental_issue;
+    if (issue?.type !== 'leak' || !this.owns(id) || !management.rented || this.isFrozen(id)) return 'unavailable';
+    const result = this.finance.payFromBankPennies(this.rentalRepairDue(id, day), false, day);
     if (result !== 'ok') return result;
+    this.finance.insurance.claim('rental', id, issue.cover, day);
     management.condition = Math.min(100, management.condition + rentalTerms.neglectedConditionLoss);
     management.rental_issue = null;
     return 'ok';
   }
 
   public resolveIssue(id: PropertyId, choice: 'repair' | 'wait' | 'negotiate', day = RealEstate.today): boolean {
-    if (choice === 'repair') return this.repairLeak(id) === 'ok';
+    if (choice === 'repair') return this.repairLeak(id, day) === 'ok';
     const management = this.managementFor(id);
     const issue = management.rental_issue;
     if (issue?.type !== 'arrears') return false;
@@ -707,20 +716,20 @@ class RealEstate {
     const fee = Math.max(rentalTerms.managementMinimumPennies, Math.ceil(this.weeklyRent(id) * rentalTerms.managementFeeRate));
     const report = { day, fee: 0, repairs: 0, recovered: 0, blocked: false };
     management.management_report = report;
-    if (!this.manager || this.finance.payFromBankPennies(fee) !== 'ok') {
+    if (!this.manager || this.finance.payFromBankPennies(fee, false, day) !== 'ok') {
       report.blocked = true;
       return;
     }
     report.fee = fee;
     const issue = management.rental_issue;
     if (issue?.type === 'leak') {
-      const cost = this.rentalRepairCost(id);
+      const cost = this.rentalRepairDue(id, day);
       if (this.resolveIssue(id, 'repair', day)) report.repairs += cost;
       else report.blocked = true;
     } else if (issue?.type === 'arrears' && day - issue.day >= 7 && this.resolveIssue(id, 'wait', day)) report.recovered = issue.rent;
     if (management.condition <= rentalTerms.repairCondition) {
       const cost = this.repairCost(id);
-      if (this.repair(id) === 'ok') report.repairs += cost;
+      if (this.repair(id, day) === 'ok') report.repairs += cost;
       else report.blocked = true;
     }
   }
@@ -783,7 +792,9 @@ class RealEstate {
             // 租客支付当周租金和维护费。冻结时净租金先抵房贷。
             let netRent = Math.max(0, this.weeklyRent(property.id) - upkeep);
             if (!management.rental_issue && random(1, 100) <= rentalTerms.issueChance) {
-              management.rental_issue = { type: random(0, 1) ? 'leak' : 'arrears', rent: netRent, day };
+              management.rental_issue = random(0, 1)
+                ? { type: 'leak', rent: netRent, day, cover: this.finance.insurance.record('rental', property.id, this.rentalRepairCost(property.id), day) }
+                : { type: 'arrears', rent: netRent, day };
             }
             if (management.rental_issue?.type === 'leak') {
               netRent = Math.floor(netRent * rentalTerms.leakRentMultiplier);
@@ -854,6 +865,7 @@ class RealEstate {
 
   public vacate(id: PropertyId): void {
     if (!this.owns(id)) return;
+    this.finance.insurance.close('rental', id);
     this.staff.clear(id);
     this.life.clear(id);
     this.outings.clear(id);

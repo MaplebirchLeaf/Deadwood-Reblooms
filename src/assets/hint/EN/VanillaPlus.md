@@ -1,6 +1,6 @@
 ## Choose where to start
 
-Enable **VanillaPlus** and reload. Banking, property and Adrian have their own Finance chapters; dual handhelds, school life and gifts are in Life Simulation.
+Enable **VanillaPlus** and reload. Banking, property and Adrian are covered in Finance. Held items, school life and gifts are covered in Life Simulation.
 
 | Goal                       | Entrance                                                   | First requirement                                                 |
 | -------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |

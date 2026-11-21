@@ -16,16 +16,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-temple-donation-links>>', expected: 1 }],
-      'Hospital Parasite': [
-        // 金额与支付判断不依赖原版的中英文标签。
-        { srcmatchgroup: /£250(?!\d|\.\d)/g, to: '<<printmoney `maplebirch.get("Finance").donations.aid.fee`>>', expected: 2 },
-        {
-          srcmatchgroup: /<<money -25000 (?=["']hospitalParasiteRemoval["']>>)/g,
-          to: '<<money `-maplebirch.get("Finance").donations.aid.fee` ',
-          expected: 1
-        }
-      ]
+      'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-temple-donation-links>>', expected: 1 }]
     }
   });
   // 已渲染的正常图书馆场景追加项目成果，原版昏厥、对峙等导航仍有优先权。

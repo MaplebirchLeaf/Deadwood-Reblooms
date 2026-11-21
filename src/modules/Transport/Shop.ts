@@ -2,8 +2,6 @@ import Catalog, { type Vehicle, type VehicleModel } from './Catalog';
 import type { default as Transport, TransportState } from '../Transport';
 
 export default class Shop {
-  public readonly helmetPrice = 8000;
-
   public constructor(private readonly transport: Transport) {}
 
   private get state(): TransportState {
@@ -118,17 +116,10 @@ export default class Shop {
     return (model.kind === 'bicycle' ? 1500 : model.kind === 'motorcycle' ? 3500 : 10000) + distance * 50 + (vehicle.stolen ? 5000 : 0);
   }
 
-  public service(action: 'repair' | 'fuel' | 'sell' | 'helmet' | 'recover'): boolean {
+  public service(action: 'repair' | 'fuel' | 'sell' | 'recover'): boolean {
     const { transport } = this;
     if (!transport.ready || !this.open) return false;
     const passage = transport.core.passage.title;
-    if (action === 'helmet') {
-      if (passage !== 'Deadwood Transport Dealer' || this.state.shop !== 'motorcycle' || this.state.helmet || !transport.canPay(this.helmetPrice)) return false;
-      transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.helmetPrice} 'transport'>>`);
-      this.state.helmet = true;
-      this.state.notice = 'helmet';
-      return true;
-    }
     const vehicle = transport.vehicle;
     const model = transport.model;
     if (!vehicle || !model || !this.vehicles.includes(vehicle)) return false;

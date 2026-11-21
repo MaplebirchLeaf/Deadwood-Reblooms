@@ -38,13 +38,13 @@ Tea costs <span class="gold">£2</span>, takes five minutes and is limited to th
 
 ## Weapons and equipment
 
-The weapon shop uses the clothing shop's purchase and equipment controls. Browse the handheld catalogue for the riot baton, stun device, other melee weapons and firearms. Manage both held items in the same category. Items sharing a functional tag cannot be equipped together.
+The weapon shop uses the clothing shop's purchase and equipment controls. Browse the handheld catalogue for the riot baton, stun device, other melee weapons and firearms. With Life Simulation enabled, swap your weapon to the off hand in the wardrobe to carry an umbrella or another item in your main hand. You can equip one weapon at a time.
 
-The mask catalogue carries the knitted balaclava, three-hole mask and original gas mask. They follow the game's face-covering rules. Buy a motorcycle helmet in the Harvest Street motorcycle showroom, where you can also check whether you own one.
+The mask catalogue carries the knitted balaclava, three-hole mask and the game's replica gas mask. All three follow the game's face-covering rules. Wearing an intact gas mask reduces the stress from dust when searching the bird tower.
 
 The weapon shop also sells pepper spray charges for £2500 each. Each restores one use. You cannot buy a charge while the canister is full.
 
-Weapon actions appear in **combat against human attackers**. Use a free arm and select a valid opponent who is still fighting. The stun device can free your other arm from that opponent's grip.
+Weapon actions appear under the hand holding the weapon when a person attacks you. That arm must be free and an active opponent must be selected. The stun device can free the other arm from the same attacker’s grip.
 
 | Firearm        | Rounds per action | Ammunition         |
 | -------------- | ----------------- | ------------------ |

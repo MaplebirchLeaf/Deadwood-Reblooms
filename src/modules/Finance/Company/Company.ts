@@ -99,7 +99,7 @@ export default class Company {
 
   public get share(): number {
     const total = this.finance.state.market.shares.AVY?.total ?? 0;
-    return total > 0 ? (this.finance.market.sellable.AVY ?? 0) / total : 0;
+    return total > 0 ? this.finance.market.settled('AVY') / total : 0;
   }
 
   public get eligible(): boolean {
@@ -272,6 +272,7 @@ export default class Company {
   public advance(day: number): void {
     const state = this.state;
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Math.floor(Time.days) || day <= state.last_day) return;
+    this.finance.market.finishBefore(day);
     if (state.office) {
       while (state.rent_day <= day) {
         const due = state.rent_arrears + terms.weeklyRent;
@@ -298,10 +299,8 @@ export default class Company {
 
     // 按既有日结游标处理关系收益，营业时间只限制会面，不限制日结。
     const shareholders = this.shareholders;
-    const brokerage = this.finance.state.brokerage;
-    const unsettled = brokerage.unsettled;
     // 快进逐日结算时使用该日的交割资格，不能把最终日期已交割的股份倒填到过去。
-    const held = Math.max(0, (brokerage.holdings.AVY ?? 0) - (unsettled && day < unsettled.available_day ? (unsettled.shares.AVY ?? 0) : 0));
+    const held = this.finance.market.settled('AVY', day);
     const controller = held > shareholders.stock.total / 2;
     const director = shareholders.state.board && held / shareholders.stock.total >= shareholders.terms.boardShare;
     const meeting = shareholders.state.minutes;

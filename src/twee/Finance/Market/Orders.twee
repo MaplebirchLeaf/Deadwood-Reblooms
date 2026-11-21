@@ -1,0 +1,112 @@
+:: Deadwood Reblooms Financial Centre Securities Orders Widgets [widget]
+
+<<widget 'deadwood-finance-market-result'>>
+  <<switch _args[0]>>
+    <<case 'placed'>>
+      <span class='green'><<lanSwitch 'Order placed.' '委托已提交。'>></span>
+    <<case 'cancelled'>>
+      <span class='green'><<lanSwitch 'Order cancelled.' '委托已撤销。'>></span>
+    <<case 'order-limit'>>
+      <span class='red'><<lanSwitch 'You have reached the limit for open orders.' '未完成的委托已达上限。'>></span>
+    <<case 'order-unavailable'>>
+      <span class='red'><<lanSwitch 'This order is no longer open.' '这笔委托已结算。'>></span>
+    <<case 'reserved-shares'>>
+      <span class='red'><<lanSwitch 'Some of those shares are reserved for other orders.' '其中部分股份已留给其他委托。'>></span>
+    <<default>>
+      <<deadwood-reblooms-finance-result _args[0]>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-finance-order-place'>>
+  <<set $_order_result to maplebirch.get('Finance').market.orders.place(_args[0], _order_symbol, _order_shares, _order_price)>>
+  <<set $Finance.brokerage.orders.notice to $_order_result is 'ok' ? 'placed' : $_order_result>>
+<</widget>>
+
+<<widget 'deadwood-finance-order-panel'>>
+  <<set $_market to maplebirch.get('Finance').market>>
+  <<set _order_state to $_market.orders.state>>
+  <<set _order_security_options to {}>>
+  <<for $_security range $_market.catalog>>
+    <<if !['ALF', 'RDS'].includes($_security.symbol)>>
+      <<set _order_security_options[maplebirch.t($_security.name)] to $_security.symbol>>
+    <</if>>
+  <</for>>
+  <<deadwood-card 'Place a limit order' '提交限价委托'>>
+    <<lanSwitch 'Orders are checked at the next five weekday openings at 9:00. The full order trades at the opening price if your limit is met.' '委托从下一交易日起于每天 09:00 开市时检查，最多检查五个交易日。开市价达到你的限价条件时，按开市价整笔成交。'>><br><br>
+    <<lanSwitch 'Available funds' '可用资金'>> <<deadwood-reblooms-finance-money $Finance.brokerage.cash>><br>
+    <div class='dr-finance-form'>
+      <label><<lanSwitch 'Security' '证券'>>
+        <<listbox '_order_symbol' autoselect>><<optionsfrom _order_security_options>><</listbox>>
+      </label><br>
+      <label><<lanSwitch 'Shares' '股数'>> <<textbox '_order_shares' _order_shares>></label><br>
+      <label><<lanSwitch 'Price limit per share (£)' '每股限价（£）'>> <<textbox '_order_price' _order_price>></label>
+    </div>
+    <div class='dr-finance-actions'>
+      <<lanLink ['Place buy order', '委托买入'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-finance-order-place 'buy'>><</lanLink>>
+      <<lanLink ['Place sell order', '委托卖出'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-finance-order-place 'sell'>><</lanLink>>
+    </div>
+  <</deadwood-card>>
+
+  <<deadwood-card 'Open orders' '待成交委托'>>
+    <<if !_order_state.active.length>>
+      <<lanSwitch 'There are no open orders.' '目前没有待成交的委托。'>>
+    <</if>>
+    <<for _order range _order_state.active>>
+      <<deadwood-finance-order-summary _order>>
+      <<if _order.side is 'buy'>>
+        | <<lanSwitch 'Reserved' '已预留'>> <<deadwood-reblooms-finance-money _order.reserve>>
+      <</if>>
+      | <<lanSwitch 'Last opening' '最后一个开市日'>> <<deadwood-reblooms-finance-date _order.expiry_day 'date'>>
+      <<set _order_id to _order.id>>
+      <<capture _order_id>>
+        <<lanLink ['Cancel order', '撤销委托'] 'Deadwood Reblooms Financial Centre Securities Orders'>>
+          <<set $_order_result to maplebirch.get('Finance').market.orders.cancel(_order_id)>>
+          <<set $Finance.brokerage.orders.notice to $_order_result is 'ok' ? 'cancelled' : $_order_result>>
+        <</lanLink>>
+      <</capture>><br>
+    <</for>>
+  <</deadwood-card>>
+
+  <<if _order_state.history.length>>
+    <<deadwood-card 'Recent orders' '近期委托'>>
+      <<for _order range _order_state.history>>
+        <<deadwood-finance-order-summary _order>>
+        | <<switch _order.reason>>
+          <<case 'filled'>><<lanSwitch 'Filled at' '成交价'>> <<deadwood-reblooms-finance-money _order.price>>
+          <<case 'cancelled'>><<lanSwitch 'Cancelled' '已撤销'>>
+          <<case 'expired'>><<lanSwitch 'Expired' '已到期'>>
+        <</switch>>
+        | <<deadwood-reblooms-finance-date _order.day 'date'>><br>
+      <</for>>
+    <</deadwood-card>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-finance-order-summary'>>
+  <<if _args[0].side is 'buy'>><<lanSwitch 'Buy' '买入'>><<else>><<lanSwitch 'Sell' '卖出'>><</if>>
+  <<= _args[0].symbol>> × <<= _args[0].shares>>
+  | <<lanSwitch 'Limit' '限价'>> <<deadwood-reblooms-finance-money _args[0].limit>>
+<</widget>>
+
+:: Deadwood Reblooms Financial Centre Securities Orders
+<<set $outside to 0>>
+<<set $location to 'financial_centre'>>
+<<effects>>
+<<if maplebirch.get('Finance').margin.open>>
+  <strong><<lanSwitch 'Limit orders' '限价委托'>></strong><br><br>
+  <<if $Finance.brokerage.opened>>
+    <<set _order_symbol to 'AVY', _order_shares to '', _order_price to ''>>
+    <<if $Finance.brokerage.orders.notice>>
+      <div role='status'><<deadwood-finance-market-result $Finance.brokerage.orders.notice>></div>
+      <<set $Finance.brokerage.orders.notice to null>>
+    <</if>>
+    <<deadwood-finance-order-panel>><br>
+  <<else>>
+    <<deadwood-finance-market-result 'brokerage-required'>><br><br>
+  <</if>>
+  <<icon 'finance/securities-trading.png'>><<lanLink ['Trading', '证券交易'] 'Deadwood Reblooms Financial Centre Securities Trading'>><</lanLink>><br>
+  <<icon 'finance/securities-desk.png'>><<lanLink ['Return to securities desk', '返回证券业务台'] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
+<<else>>
+  <<deadwood-reblooms-finance-counter-closed>>
+  <<icon 'finance/financial-centre.png'>><<lanLink ['Return to the hall', '返回大厅'] 'Deadwood Reblooms Financial Centre'>><</lanLink>><br>
+<</if>>

@@ -189,6 +189,9 @@
         <<if _industry_report_entry.event is 'delivered'>>The goods have left the yard. <<if _industry_report_entry.amount lt 0>>The delivery deduction exceeds the balance. <span class='red'>You must return <<deadwood-reblooms-finance-money `-_industry_report_entry.amount`>> of the advance.</span><<else>>The invoice is for <<deadwood-reblooms-finance-money _industry_report_entry.amount>>, <span class='blue'>the payment has not arrived yet</span>.<</if>>
         <<elseif _industry_report_entry.event is 'refunded'>>The factory has returned <<deadwood-reblooms-finance-money _industry_report_entry.amount>> of the advance. Rowan files the transfer slip with the late-delivery notice.
         <<elseif _industry_report_entry.event is 'default'>>The buyer's promised transfer has not arrived. The debt-recovery agent has returned the file marked <span class='red'>unrecoverable</span>. An invoice for <<deadwood-reblooms-finance-money _industry_report_entry.amount>> is written off.
+          <<if _industry_report_entry.insurance_paid>>
+            Rowan clips the insurer's receipt to the closed invoice. The payment of <<deadwood-reblooms-finance-money _industry_report_entry.insurance_paid 'green'>> went into the factory account.
+          <</if>>
         <<elseif _industry_report_entry.event is 'overdue'>>
           Robin's drinks shop has not covered the invoice for <<deadwood-reblooms-finance-money _industry_report_entry.amount>>. Rowan clips the delivery receipt to it. "They've asked for another week. That doesn't pay our crew." The money remains owed; nothing has reached the factory account.
         <<elseif _industry_report_entry.event is 'resigned'>>
@@ -234,6 +237,9 @@
         <<if _industry_report_entry.event is 'delivered'>>货物已经离开院子。<<if _industry_report_entry.amount lt 0>>迟交扣款超过尾款，<span class='red'>须退回<<deadwood-reblooms-finance-money `-_industry_report_entry.amount`>>预付款。</span><<else>>货款为<<deadwood-reblooms-finance-money _industry_report_entry.amount>>，<span class='blue'>尚未到账</span>。<</if>>
         <<elseif _industry_report_entry.event is 'refunded'>>工厂已退回<<deadwood-reblooms-finance-money _industry_report_entry.amount>>预付款。罗文把转账回执和迟交通知夹在一起。
         <<elseif _industry_report_entry.event is 'default'>>采购方承诺的转账没有到账。收账的人退回了档案，上面写着<span class='red'>无法追回</span>。<<deadwood-reblooms-finance-money _industry_report_entry.amount>>的应收货款被记作坏账。
+          <<if _industry_report_entry.insurance_paid>>
+            罗文把保险回执夹进已结案的发票。<<deadwood-reblooms-finance-money _industry_report_entry.insurance_paid 'green'>>赔款已经转入工厂账户。
+          <</if>>
         <<elseif _industry_report_entry.event is 'overdue'>>
           罗宾的饮品店尚未付足<<deadwood-reblooms-finance-money _industry_report_entry.amount>>货款。罗文把收货回执夹在账单上。“那边想再缓一周。可我们的工人也得拿工资。”这笔钱仍记在应收账里，工厂账户尚未到账。
         <<elseif _industry_report_entry.event is 'resigned'>>
@@ -760,12 +766,16 @@
   <<set _factory_issue to _factory_state.issue>>
   <<switch _factory_issue.type>>
     <<case 'machine'>>
-      <<language>>
-        <<option 'EN'>>
-          A belt hangs loose beneath the press. The fitter has chalked a cross on the switch. "Run it like this and it can take a hand with it." Rowan puts the repair estimate in front of you.
-        <<option 'CN'>>
-          压机下面的皮带松垮地垂着。维修工在开关上画了个粉笔叉。“这样还开，能把手一起卷进去。”罗文把维修报价放到你面前。
-      <</language>><br><br>
+      <<if _factory_issue.origin is 'retaliation'>>
+        <<lanSwitch 'The fitter lays the cut cable on the desk next to the repair estimate. Splinters of window glass cling to his boots.' '维修工把剪断的电线放在桌上，旁边是维修报价。他的靴子上还沾着碎玻璃。'>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            A belt hangs loose beneath the press. The fitter has chalked a cross on the switch. "Run it like this and it can take a hand with it." Rowan puts the repair estimate in front of you.
+          <<option 'CN'>>
+            压机下面的皮带松垮地垂着。维修工在开关上画了个粉笔叉。“这样还开，能把手一起卷进去。”罗文把维修报价放到你面前。
+        <</language>>
+      <</if>><br><br>
       <<set _factory_choice to 'repair'>><<set _factory_action to ['Arrange the repair (0:15)', '安排维修 (0:15)']>>
     <<case 'injury'>>
       <<language>>
@@ -832,7 +842,8 @@
     <<elseif _factory_issue.type is 'machine' or _factory_issue.type is 'shipment'>><<stress 4>><<gstress>><</if>>
   <</if>>
   <<if _factory.available and ['machine', 'injury', 'shipment'].includes(_factory_issue.type)>>
-    <<deadwood-reblooms-finance-money _factory_issue.cost>><br>
+    <<lanSwitch 'Bill: ' '费用：'>><<deadwood-reblooms-finance-money _factory_issue.cost>><br>
+    <<deadwood-insurance-bill _factory_issue.cost `_factory.issueDue()`>>
     <<icon `_factory_issue.type === 'injury' ? 'industry/worker-compensation.png' : _factory_issue.type === 'shipment' ? 'industry/' + (_factory_state.order?.product ?? 'crates') + '.png' : 'industry/repairs.png'`>><<lanLink _factory_action 'Deadwood Reblooms Factory'>>
       <<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve(_factory_choice) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 15>><</if>>
     <</lanLink>><br>
@@ -962,7 +973,9 @@
     买家不会为这些应收款另付钱。加工中的批次、原料、成品与加工间未收货款，须在交接前处理完。
 <</language>><br><br>
 <<lanSwitch "Proceeds after deductions: " "扣款后所得：">><<deadwood-reblooms-finance-money `_factory.saleProceeds`>><br>
-<<if _factory.open and !_factory_state.issue and _factory.saleProceeds gte 0>>
+<<if maplebirch.get('Finance').funding.restricted(_factory_state) gt 0>>
+  <span class='blue'><<lanSwitch 'Use the remaining bank funding for factory expenses before handing over the keys.' '交接前，先把余下的银行专款用于工厂开销。'>></span><br>
+<<elseif _factory.open and !_factory_state.issue and _factory.saleProceeds gte 0>>
   <<icon 'industry/factory-sale.png'>><<lanLink ['Sign away this factory (0:30)', '签字转让这座工厂 (0:30)'] 'Deadwood Reblooms Factory Decision'>>
     <<set $Finance.industry.result to maplebirch.get('Finance').industry.liquidate() ? 'ok' : 'failed'>>
     <<if $Finance.industry.result is 'ok'>><<stress 8>><<pass 30>><</if>>

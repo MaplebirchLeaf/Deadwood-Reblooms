@@ -6,6 +6,7 @@ export interface PartnershipState {
   treasury: number;
   reserve: number;
   loans: { pc: number; partner: number };
+  restricted: number;
   contributed: number;
   returned: number;
   income: number;
@@ -23,6 +24,7 @@ export default class Partnership {
     treasury: 0,
     reserve: 100000,
     loans: { pc: 0, partner: 0 },
+    restricted: 0,
     contributed: 0,
     returned: 0,
     income: 0,
@@ -45,7 +47,11 @@ export default class Partnership {
   }
 
   private get active(): boolean {
-    return this.state.agreed && !V.statFreeze && !V.replayScene && !V.frozenValues;
+    return this.state.agreed && !this.paused;
+  }
+
+  private get paused(): boolean {
+    return !!(V.statFreeze || V.replayScene || V.frozenValues);
   }
 
   public agree(): boolean {
@@ -74,16 +80,37 @@ export default class Partnership {
     return true;
   }
 
-  public spend(amount: number): boolean {
-    if (!this.active || !Number.isSafeInteger(amount) || amount < 0 || this.state.treasury < amount || !Number.isSafeInteger(this.state.expenses + amount)) return false;
-    this.state.treasury -= amount;
-    this.state.expenses += amount;
+  /** 银行拨款记为玩家垫入的经营专款。 */
+  public borrow(amount: number, startup = false): boolean {
+    const state = this.state;
+    if (this.paused || (!state.agreed && !startup) || !Number.isSafeInteger(amount) || amount <= 0) return false;
+    if (![state.treasury + amount, state.loans.pc + amount, state.restricted + amount].every(Number.isSafeInteger)) return false;
+    state.treasury += amount;
+    state.loans.pc += amount;
+    state.restricted += amount;
+    return true;
+  }
+
+  public spend(amount: number, startup = false): boolean {
+    const state = this.state;
+    if (
+      (startup ? this.paused || state.agreed || amount > state.restricted : !this.active) ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      state.treasury < amount ||
+      !Number.isSafeInteger(state.expenses + amount)
+    )
+      return false;
+    state.treasury -= amount;
+    state.expenses += amount;
+    state.restricted = Math.max(0, state.restricted - amount);
     return true;
   }
 
   public repay(partner = false): boolean {
     const key = partner ? 'partner' : 'pc';
-    const amount = Math.min(this.state.treasury, this.state.loans[key]);
+    const state = this.state;
+    const amount = Math.min(state.treasury - state.restricted, state.loans[key] - (partner ? 0 : state.restricted));
     if (!this.active || amount <= 0) return false;
     this.state.treasury -= amount;
     this.state.loans[key] -= amount;

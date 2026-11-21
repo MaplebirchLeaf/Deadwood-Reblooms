@@ -1,11 +1,11 @@
 ## Getting started
 
-Choose a vehicle for the work you want to do. Bicycles suit short trips; motorcycles need a helmet and the corresponding qualification. Cars carry passengers, and some models carry cargo or work as taxis. Begin motor-vehicle training at the Elk Street driving school. After buying, remember where you parked and choose destinations from the vehicle's street menu.
+Bicycles suit short trips. You need the appropriate qualification to ride a motorcycle or drive a car. Some cars can also carry cargo or work as taxis. Apply for a provisional licence at the Elk Street driving school. After buying, remember where you parked and choose destinations from the vehicle's street menu.
 
 | Goal                            | Prepare                                                | Read next                                   |
 | ------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
 | Cycle around town               | Bicycle, suitable route and working condition          | Buying and using vehicles; Roads and trails |
-| Drive a motor vehicle           | ID, qualification and fuel; a helmet for motorcycles   | Learning to drive; Parking and maintenance  |
+| Drive a motor vehicle           | ID, qualification and fuel                             | Learning to drive; Parking and maintenance  |
 | Give someone a lift             | Nearby car, spare seat, fuel and a compatible schedule | Companions and homes                        |
 | Work as a taxi driver           | Full car licence, ID and registration fee              | Taxi work                                   |
 | Move cargo or arrange an escape | A suitable vehicle with cargo space or passenger seats | [Street Life](#deadwood-guide-StreetLife)   |
@@ -33,7 +33,7 @@ Take your ID to the driving school and apply for a <span class="teal">provisiona
 Lessons and licence appointments require sobriety. You cannot attend with both arms bound or foot shackles on. Having ID does not allow bookings while alcohol or drugs are still affecting you; reception explains the current obstacle.
 
 - **Cars:** pass the theory test, reach **200** practical preparation in that category and **300** driving skill, then prepare for the road test. Its four sections ask you to observe the road and choose suitable actions. Minor faults are recorded. <span class="red">A dangerous fault fails the test.</span>
-- **Motorcycles:** complete basic training and theory, reach those preparation thresholds, then take the off-road test before the road test. You may pass theory before basic training. Basic training costs **£160**, takes **six hours** and must start by **11:00**. The school supplies a helmet and learner motorcycle. The certificate permits practice on a small scooter while wearing a helmet.
+- **Motorcycles:** complete basic training and theory, reach those preparation thresholds, then take the off-road test before the road test. You may pass theory before basic training. Basic training costs **£160**, takes **six hours** and must start by **11:00**. The school provides a learner motorcycle. The certificate permits practice on a small scooter.
 - **At the test centre:** a borderline result caused by minor faults may leave an opportunity to bluff or bribe the examiner. Being caught brings police attention and suspends bookings for **three days**.
 
 Supervised lessons supply a practice vehicle and take **one hour**, costing **£45** for motorcycles or **£50** for cars. Each adds **70** to both category preparation and driving skill; basic motorcycle training adds **150** to each. Riding or driving your own vehicle improves shared driving skill, but does not replace category preparation from lessons. The school displays both requirements and your next step.
@@ -70,7 +70,7 @@ Travel between the town streets and farmlands. The menu lists streets and the fa
 
 - **Park:** bicycles can enter. Motor vehicles stay on nearby streets.
 - **Forest:** bicycles can reach the outskirts. Mountain bikes can follow the trail in short stages until dense woodland forces you onto foot. Restoring the road towards the lake lets other bicycles use that section too.
-- **Moor:** mountain bikes and trail motorcycles can follow tracks near the edge in dry weather. Wet ground, rocks and deeper terrain require walking.
+- **Moor:** open the vehicle menu in the farmlands. In dry weather, mountain bikes and trail motorcycles can follow the wheel ruts through the heather. Park before the rocky ground and continue on foot. In rain or snow you can still ride back to the farmlands.
 - **Narrow alleyways, tunnels and bogs:** leave your vehicle near the entrance and continue on foot.
 
 Trail journeys still advance exploration and hunts. Forest trails can lead to harassment, while the restored lake road follows vanilla safety rules. After a quiet ride, continue from your current depth or dismount to look around. Remember where you parked before leaving the road.

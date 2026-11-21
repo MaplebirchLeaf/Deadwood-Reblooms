@@ -17,6 +17,17 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
     if (mask && !mask.shop.includes('deadwoodStreet')) mask.shop.push('deadwoodStreet');
   });
+  maplebirch.tool.inject({
+    locationPassage: {
+      'Bird Tower Search': [
+        {
+          srcmatch: /(^[ \t]*<<if \$bird\.clean lte 5>>[ \t]*\r?\n[ \t]*)([^\r\n]+<<stress 6>>[ \t]*<<gstress>>)/m,
+          to: '$1<<if $worn.face?.variable is "gasmask" and $worn.face.integrity gt 0>><<deadwood-street-mask-dust>><<else>>$2<</if>>',
+          expected: 1
+        }
+      ]
+    }
+  });
   maplebirch.tool.patch.traits.add(
     {
       title: 'Special Traits',
@@ -291,14 +302,14 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       combatType: 'Default',
       cond: () => maplebirch.get('StreetLife')?.canUse(hand) === true,
       display: () => {
-        const item = V.worn[hand === 'left' ? 'handheld_left' : 'handheld'];
-        const data = setup.clothes.handheld[item.index];
+        const data = maplebirch.get('StreetLife')?.weapon(hand);
+        if (!data) return '';
         return data.streetWeapon ? lanSwitch(`Fire ${data.name}`, `使用${data.cn_name_cap}开火`) : lanSwitch(`Use ${data.name}`, `使用${data.cn_name_cap}`);
       },
       value: () => `streetWeapon${hand}`,
       color: 'def',
       difficulty: () => {
-        const firearm = setup.clothes.handheld[V.worn[hand === 'left' ? 'handheld_left' : 'handheld'].index].streetWeapon;
+        const firearm = maplebirch.get('StreetLife')?.weapon(hand)?.streetWeapon;
         if (!firearm) return '';
         const rounds = V.StreetLife.ammo[firearm.ammo];
         const shots = Math.min(firearm.shots, rounds);

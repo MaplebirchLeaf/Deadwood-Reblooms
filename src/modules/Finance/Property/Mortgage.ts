@@ -77,6 +77,21 @@ class Mortgage {
     return loan ? loan.outstanding + Mortgage.interest(loan, Mortgage.today) : 0;
   }
 
+  public billsThrough(cutoff: number): number {
+    const current = this.current;
+    if (!current || current.next_payment_day > cutoff) return 0;
+    const loan = { ...current };
+    let total = 0;
+    for (let day = loan.next_payment_day; day <= cutoff && loan.outstanding > 0; day = Mortgage.nextPaymentDay(loan, day)) {
+      this.accrueInterest(loan, day);
+      const due = Math.min(loan.outstanding, Mortgage.scheduled(loan, day, loan.outstanding) + loan.arrears);
+      total += due;
+      loan.outstanding -= due;
+      loan.arrears = 0;
+    }
+    return total;
+  }
+
   public rate(days = this.terms.term_days): number {
     return LOAN_TERMS.find(term => term.days === days)?.weekly_rate ?? LOAN_TERMS[1].weekly_rate;
   }
@@ -115,8 +130,9 @@ class Mortgage {
       return false;
     const { deposit, fee, reserve } = this.purchaseCosts(price, days);
     const bankReserve = fee + reserve;
-    if (bank.balance < bankReserve) return false;
-    return useCredit ? this.finance.canPayWithCreditPennies(deposit, bankReserve) : bank.balance >= deposit + bankReserve;
+    const available = this.finance.availableBank;
+    if (available < bankReserve) return false;
+    return useCredit ? this.finance.canPayWithCreditPennies(deposit, bankReserve) : available >= deposit + bankReserve;
   }
 
   public start(property_id: string, price: number, useCredit = false, days = this.terms.term_days): MortgageResult {
@@ -129,7 +145,7 @@ class Mortgage {
     const result = useCredit ? this.finance.payWithCreditPennies(deposit, fee + reserve) : this.finance.payFromBankPennies(deposit);
     if (result !== 'ok') return result;
     // canStart() 已检查银行余额。信用卡只补首付，手续费必须从银行账户划走。
-    this.finance.payFromBankPennies(fee);
+    this.finance.payFromBankPennies(fee, true);
     // 价格、首付、本金和 weekly_payment 全部是便士。信用卡仅补首付差额，不进入房贷本金。
     const principal = price - deposit;
     const today = Mortgage.today;
@@ -192,7 +208,7 @@ class Mortgage {
     if (!loan) return 'no-mortgage';
     const amount = which === 'all' ? this.payoff : Math.min(loan.arrears, loan.outstanding);
     if (amount <= 0) return 'nothing-due';
-    const result = useCredit ? this.finance.payWithCreditPennies(amount) : this.finance.payFromBankPennies(amount);
+    const result = useCredit ? this.finance.payWithCreditPennies(amount, 0, true) : this.finance.payFromBankPennies(amount, true);
     if (result !== 'ok') return result;
     this.applyPayment(amount);
     return 'ok';
@@ -243,7 +259,7 @@ class Mortgage {
       if (day >= loan.next_payment_day || day === loan.maturity_day) {
         this.accrueInterest(loan, day);
         // 每七天收一笔，到期日收取剩余本金与不足一周的利息。
-        const scheduled = Math.min(loan.outstanding, day >= loan.maturity_day ? loan.outstanding : loan.weekly_payment);
+        const scheduled = Mortgage.scheduled(loan, day, loan.outstanding);
         const due = Math.min(loan.outstanding, scheduled + loan.arrears);
         const paid = this.finance.collectBankPennies(due);
         loan.outstanding -= paid;
@@ -257,7 +273,7 @@ class Mortgage {
           loan.outstanding += this.terms.late_fee_pennies;
           loan.arrears += this.terms.late_fee_pennies;
         } else Mortgage.clearDefault(loan);
-        loan.next_payment_day = day < loan.maturity_day ? Math.min(day + 7, loan.maturity_day) : day + 7;
+        loan.next_payment_day = Mortgage.nextPaymentDay(loan, day);
       }
       if (loan.stage === 'current' && loan.arrears > 0) {
         loan.stage = 'notice';
@@ -284,6 +300,14 @@ class Mortgage {
   private static interest(loan: MortgageState, day: number): number {
     const elapsedDays = Math.max(0, day - loan.last_interest_day);
     return Math.ceil((loan.outstanding * loan.weekly_rate * elapsedDays) / 7);
+  }
+
+  private static scheduled(loan: MortgageState, day: number, outstanding: number): number {
+    return day >= loan.maturity_day ? outstanding : Math.min(outstanding, loan.weekly_payment);
+  }
+
+  private static nextPaymentDay(loan: MortgageState, day: number): number {
+    return day < loan.maturity_day ? Math.min(day + 7, loan.maturity_day) : day + 7;
   }
 
   private freeze(loan: MortgageState, day: number): void {

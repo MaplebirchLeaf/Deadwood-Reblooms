@@ -34,8 +34,9 @@ export default class Orphanage {
     return V.Finance?.orphanage?.robin_bought_out === true;
   }
 
-  public get averyAdoptionRefused(): boolean {
-    return Boolean(this.state.avery_adoption_refused);
+  public get blocksAdoption(): boolean {
+    const state = V.Finance?.orphanage;
+    return !V.replayScene && !V.statFreeze && (state?.avery_adoption_refused === true || state?.pc_bought_out === true);
   }
 
   private get weeklyRent(): number {

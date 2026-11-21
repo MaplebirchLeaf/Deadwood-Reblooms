@@ -1,18 +1,25 @@
 import securitiesSource from '@/assets/finance/securities.yaml';
 import terms from '../../../assets/finance/trading.json';
 import CompanyEvents from './CompanyEvents';
+import Orders, { type LimitOrder } from './Orders';
 import Securities, { type Security } from './Securities';
 import type Finance from '../../Finance';
 import type { FinanceResult, FinanceState } from '../../Finance';
 
+type SellResult = FinanceResult | 'reserved-shares';
+
 export default class Market {
-  public constructor(private readonly finance: Finance) {}
+  public readonly orders: Orders;
+
+  public constructor(private readonly finance: Finance) {
+    this.orders = new Orders(finance, this, (order, day) => this.fill(order, day));
+  }
 
   private get state(): FinanceState {
     return this.finance.state;
   }
 
-  private get day(): number {
+  public get day(): number {
     return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 
@@ -30,9 +37,11 @@ export default class Market {
   }
 
   public get sellable(): Record<string, number> {
-    const { holdings, unsettled } = this.state.brokerage;
-    const locked = unsettled !== null && this.day < unsettled.available_day;
-    return Object.fromEntries(Object.entries(holdings).map(([symbol, shares]) => [symbol, Math.max(0, shares - (locked ? (unsettled.shares[symbol] ?? 0) : 0))]));
+    return Object.fromEntries(Object.keys(this.state.brokerage.holdings).map(symbol => [symbol, Math.max(0, this.settled(symbol) - this.orders.reserved(symbol))]));
+  }
+
+  public settled(symbol: string, day = this.day): number {
+    return Securities.settled(this.state, symbol, day);
   }
 
   public get supply(): ReturnType<typeof Securities.supply> {
@@ -42,6 +51,11 @@ export default class Market {
   public preInit(): void {
     const { core } = this.finance;
     core.tool.onInit(() => void this.catalog);
+    core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-market-open', {
+      exact: true,
+      cond: () => !!V.Finance?.brokerage?.orders?.active.length,
+      action: () => this.advance(this.day)
+    });
     core.on(':variable', () => CompanyEvents.capture(this.state.market, this.catalog));
     core.on(':passagestart', passage => {
       if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advance(this.day);
@@ -59,17 +73,26 @@ export default class Market {
     });
   }
 
+  public finishBefore(day: number): void {
+    // 跳时可能越过上一次报价日的开市时刻，先用当日旧报价结算。
+    const quotedDay = this.state.market.day;
+    if (day > quotedDay) this.orders.advance(quotedDay);
+  }
+
   public advance(day: number, content?: ParentNode): void {
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > this.day || day < this.state.market.day) return;
+    this.finishBefore(day);
     Securities.updatePrices(
       this.state,
       this.catalog,
       day => {
         this.payDividends(day);
         this.finance.margin.advance(day);
+        this.orders.advance(day);
       },
       day
     );
+    this.orders.advance(day);
     if (day === this.day) {
       const robin = this.finance.core.get('Robin')?.state;
       Securities.applyEvents(
@@ -95,23 +118,13 @@ export default class Market {
     if (!item) return 'unknown-security';
     const shares = Market.shares(amount);
     if (shares == null) return 'invalid-amount';
-    if (shares > this.supply[item.symbol].available) return 'share-limit';
-    const cost = market.prices[item.symbol] * shares;
-    if (!Number.isSafeInteger(cost)) return 'invalid-amount';
-    const fee = this.fee(cost);
-    if (cost + fee > brokerage.cash) return 'insufficient-brokerage';
-    brokerage.cash -= cost + fee;
-    brokerage.holdings[item.symbol] += shares;
-    brokerage.costs[item.symbol] = (brokerage.costs[item.symbol] ?? 0) + cost + fee;
-    const day = this.day;
-    if (brokerage.unsettled === null || day >= brokerage.unsettled.available_day) brokerage.unsettled = { available_day: Securities.nextTradingDay(day), shares: {} };
-    brokerage.unsettled.shares[item.symbol] = (brokerage.unsettled.shares[item.symbol] ?? 0) + shares;
     // 成交后重置未来行情，避免回退后按已知涨跌交易。
-    market.seed = Securities.generate();
-    return 'ok';
+    const result = this.buyAt(item.symbol, shares, market.prices[item.symbol], this.day);
+    if (result === 'ok') this.resetSeed();
+    return result;
   }
 
-  public sell(symbol: unknown, amount: unknown): FinanceResult {
+  public sell(symbol: unknown, amount: unknown): SellResult {
     this.advance(this.day);
     const { brokerage, market } = this.state;
     if (!brokerage.opened) return 'brokerage-required';
@@ -120,18 +133,16 @@ export default class Market {
     if (!item) return 'unknown-security';
     const shares = Market.shares(amount);
     if (shares == null) return 'invalid-amount';
-    if (shares > brokerage.holdings[item.symbol]) return 'insufficient-shares';
-    if (shares > this.sellable[item.symbol]) return 'unsettled-shares';
-    const proceeds = market.prices[item.symbol] * shares;
-    if (!Number.isSafeInteger(proceeds)) return 'invalid-amount';
-    const cost = Math.round(((brokerage.costs[item.symbol] ?? 0) * shares) / brokerage.holdings[item.symbol]);
-    const net = proceeds - this.fee(proceeds);
-    if (net < 0) return 'invalid-amount';
-    brokerage.holdings[item.symbol] -= shares;
-    brokerage.costs[item.symbol] = Math.max(0, (brokerage.costs[item.symbol] ?? 0) - cost);
-    brokerage.realised += net - cost;
-    brokerage.cash += net;
-    market.seed = Securities.generate();
+    const result = this.sellAt(item.symbol, shares, market.prices[item.symbol], this.day);
+    if (result === 'ok') this.resetSeed();
+    return result;
+  }
+
+  public canSell(symbol: string, shares: number, day = this.day, release = 0): SellResult {
+    if (shares > (this.state.brokerage.holdings[symbol] ?? 0)) return 'insufficient-shares';
+    const settled = this.settled(symbol, day);
+    if (shares > settled) return 'unsettled-shares';
+    if (shares > settled - this.orders.reserved(symbol) + release) return 'reserved-shares';
     return 'ok';
   }
 
@@ -155,27 +166,66 @@ export default class Market {
     return shares;
   }
 
+  private buyAt(symbol: string, shares: number, price: number, day: number, reserve?: number): FinanceResult {
+    if (shares > (this.supply[symbol]?.available ?? 0)) return 'share-limit';
+    const { brokerage } = this.state;
+    const value = price * shares;
+    const cost = value + this.fee(value);
+    const cash = brokerage.cash + (reserve ?? 0) - cost;
+    if (![cost, cash, (brokerage.costs[symbol] ?? 0) + cost].every(Number.isSafeInteger)) return 'invalid-amount';
+    if (cost > (reserve ?? brokerage.cash)) return 'insufficient-brokerage';
+    brokerage.cash = cash;
+    Securities.acquire(this.state, symbol, shares, cost, day);
+    return 'ok';
+  }
+
+  private sellAt(symbol: string, shares: number, price: number, day: number, release = 0): SellResult {
+    const result = this.canSell(symbol, shares, day, release);
+    if (result !== 'ok') return result;
+    const { brokerage } = this.state;
+    const value = price * shares;
+    const net = value - this.fee(value);
+    const cost = Math.round((brokerage.costs[symbol] ?? 0) * (shares / brokerage.holdings[symbol]));
+    if (net < 0 || ![value, brokerage.cash + net, brokerage.realised + net - cost].every(Number.isSafeInteger)) return 'invalid-amount';
+    brokerage.holdings[symbol] -= shares;
+    brokerage.costs[symbol] = Math.max(0, (brokerage.costs[symbol] ?? 0) - cost);
+    brokerage.realised += net - cost;
+    brokerage.cash += net;
+    return 'ok';
+  }
+
+  private fill(order: LimitOrder, day: number): number | null {
+    const price = this.state.market.prices[order.symbol];
+    if (order.side === 'buy') {
+      if (price > order.limit || this.buyAt(order.symbol, order.shares, price, day, order.reserve) !== 'ok') return null;
+    } else if (price < order.limit || this.sellAt(order.symbol, order.shares, price, day, order.shares) !== 'ok') return null;
+    return price;
+  }
+
   private payDividends(day: number): void {
     const { brokerage, market } = this.state;
     if (!brokerage.opened || brokerage.dividend_day < 0) return;
     while (brokerage.dividend_day + 7 <= day) {
-      const averyRate = this.finance.company.shareholders.dividend(brokerage.dividend_day + 7);
+      const recordDay = brokerage.dividend_day + 7;
+      const averyRate = this.finance.company.shareholders.dividend(recordDay);
       const payment = this.catalog.reduce(
         (total, item) =>
           total +
-          (['ALF', 'RDS'].includes(item.symbol) ? 0 : Math.floor(brokerage.holdings[item.symbol] * market.prices[item.symbol] * item.weeklyDividendRate * (item.symbol === 'AVY' ? averyRate : 1))),
+          (['ALF', 'RDS'].includes(item.symbol)
+            ? 0
+            : Math.floor(this.settled(item.symbol, recordDay) * market.prices[item.symbol] * item.weeklyDividendRate * (item.symbol === 'AVY' ? averyRate : 1))),
         0
       );
       brokerage.cash += payment;
       brokerage.dividends += payment;
       // 融券卖出的股票仍属于出借人，分红日需补偿对方，不将卖出款当作可用资金。
       for (const position of brokerage.margin.positions) {
-        if (position.kind !== 'stock' || position.side !== -1 || position.opened >= brokerage.dividend_day + 7) continue;
+        if (position.kind !== 'stock' || position.side !== -1 || position.opened >= recordDay) continue;
         if (position.symbol === 'ALF' || position.symbol === 'RDS') continue;
         const item = this.catalog.find(item => item.symbol === position.symbol);
         position.fees += Math.floor(position.units * market.prices[position.symbol] * (item?.weeklyDividendRate ?? 0) * (position.symbol === 'AVY' ? averyRate : 1));
       }
-      brokerage.dividend_day += 7;
+      brokerage.dividend_day = recordDay;
     }
   }
 

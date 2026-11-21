@@ -43,6 +43,7 @@ export default function Adrian(maplebirch: typeof window.maplebirch): void {
       date => {
         if (date.hour === 11) return 'financial_centre_property';
         if (date.hour === 12) return 'financial_centre_break';
+        if (date.hour === 14) return 'financial_centre_insurance';
         if (date.hour === 15) return 'financial_centre_securities';
         return 'financial_centre';
       }

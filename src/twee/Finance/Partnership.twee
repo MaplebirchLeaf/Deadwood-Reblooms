@@ -6,6 +6,7 @@
   <<set $_state to $_business.state>>
   <span class='gold'><<lanSwitch 'Your share: 50%. Partner: 50%.' '你的份额：50%。合伙人的份额：50%。'>></span><br>
   <<lanSwitch 'Working money: ' '经营周转金：'>><<printmoney $_state.treasury>><br>
+  <<if $_state.restricted gt 0>><<lanSwitch 'Earmarked bank funding: ' '待使用的银行专款：'>><<printmoney $_state.restricted>><br><</if>>
   <<lanSwitch 'Advances owed to you: ' '尚欠你的垫款：'>><<printmoney $_state.loans.pc>><br>
   <<if $_state.loans.partner gt 0>><<lanSwitch 'Advances owed to your partner: ' '尚欠合伙人的垫款：'>><<printmoney $_state.loans.partner>><br><</if>>
   <<lanSwitch 'Dividends received: ' '已领分红：'>><<printmoney $_state.dividends>><br><br>
@@ -32,7 +33,7 @@
         <<run Dynamic.render($_kind === 'farm' ? 'deadwood-farm-partnership' : 'deadwood-shop-partnership')>>
       <</lanLink>><br>
       <<else>><span class='blue'><<lanSwitch 'You need £100 in cash to advance working money.' '垫入周转金需要携带£100现金。'>></span><br><</if>>
-      <<if $_state.loans.pc gt 0 and $_state.treasury gt 0>>
+      <<if $_state.loans.pc gt $_state.restricted and $_state.treasury gt $_state.restricted>>
         <<icon 'finance/repayment.png'>><<lanLink ['Take back available advances', '收回能够偿还的垫款']>>
           <<set $_business to $_kind is 'farm' ? maplebirch.get('Orchard').partnership : maplebirch.get('Robin').shop.partnership>>
           <<if !$nextPassageCheck and !$combat>><<run $_business.repay()>><</if>>

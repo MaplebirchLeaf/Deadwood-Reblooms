@@ -8,6 +8,13 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
       ]
     },
     locationPassage: {
+      Orphanage: [
+        {
+          src: 'and averyMansionScore() gte 130',
+          applybefore: 'and !maplebirch.get("Finance")?.orphanage.blocksAdoption ',
+          expected: 1
+        }
+      ],
       "Bailey's Office": [
         {
           src: '<<if $robinpaid isnot 1 and $robindebtknown is 1',

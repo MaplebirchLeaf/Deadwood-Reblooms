@@ -25,6 +25,8 @@ Net balance deducts credit, personal loan, mortgage and collection debts. Eligib
 
 **Furniture payment problems**: check the selected home, issued cards, completed reload, sufficient deposits or available credit, and overdue restrictions. A large bank balance does not mean a debit card was issued. A credit limit is not an equal personal-loan entitlement.
 
+Use **Reserve funds for repayments** at the bank to keep funds available for loans, credit cards and mortgages due within the next seven accounting days. The bank shows the reserved and spendable amounts. You can turn the reserve off at the counter to free the money.
+
 Before borrowing, enter an amount and term and choose **Calculate repayments** to see the first payment date, weekly instalment, final payment and total. The estimate uses the current rate and assumes every instalment is paid on time. Recalculate after changing either input. The journal's next payment amount includes the remaining days of a final partial week.
 
 Markets respond to farm progress and raids, Ocean Breeze Cafe prices, adverts, expansion, ingredient rumours and police investigations, Avery’s company outcomes, and Robin’s shop opening, improvements, staff and orchard deliveries. Orchard deliveries to the drinks shop move its quote at the first, fifth and tenth completed order.
@@ -49,9 +51,11 @@ A long position profits when prices rise; a short position profits when they fal
 
 Issued and listed quantities change through trading-day company announcements. New issues increase both totals, while repurchases and cancellations reduce them. Shareholders releasing retained shares or taking long-term holdings only change the listed supply. Notices record the quantity changed. They cannot remove your cash holdings, financed shares or outstanding borrowed shares.
 
-Cash purchases, financed shares and short sales share the available supply. Selling or closing returns shares to it. The quote board combines cash and financed holdings and calculates ownership against the current issued total. A new issue can dilute your percentage without reducing the number of shares you hold. Futures settle in cash and confer no ownership. The farm and Robin’s drinks shop are private partnerships, owned 50/50. Founder shares are not traded at the securities desk. Earlier positions can be sold or closed, but cannot be increased and receive no further exchange dividends.
+Cash purchases, financed shares and short sales share the available supply. Selling or closing returns shares to it. The quote board shows cash and financed shares together as a long position. Weekly dividends and Avery voting rights use settled cash shares. A new issue can dilute your percentage without reducing the number of shares you hold. Futures settle in cash and confer no ownership. The farm and Robin’s drinks shop are private partnerships, owned 50/50. Founder shares are not traded at the securities desk. Earlier positions can be sold or closed, but cannot be increased and receive no further exchange dividends.
 
 <span class="blue">No trade can be exited on the day it opens.</span> Newly bought shares, financed shares, short sales and futures become sellable or closable from the next trading day. Weekends are excluded, so a Friday purchase waits until Monday. Previously settled shares remain sellable. **Sell all available** sells only the unlocked quantity.
+
+**Limit orders** reserve the purchase funds and fee, or the settled shares for sale. They are checked at 09:00 for five weekdays from the next trading day. If the price meets your limit, the whole order fills at the opening price. Buy orders return any difference. Shares reserved for selling keep their voting and dividend rights until the order fills. Cancel an unfilled order at the counter or let it expire to release its reserve.
 
 | Product                    | How to trade                                                   | Settlement                                                                                                      |
 | -------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -89,13 +93,13 @@ Printed figures are a record. Check the securities desk for the price used when 
 
 ### Business borrowing and recovery debt
 
-The **business-purpose loan** page at the bank accepts Robin's shop plans, an established farm-orchard sales record, or factory deeds with no unpaid wages. PC signs as the borrower and receives the funds in the bank account. Shop funding must be passed to Robin, orchard supplies purchased separately, and factory working funds transferred at the yard. For factories, the application lists current working funds, unpaid wages and bills, and three days of wages and site bills. Materials need a separate allowance.
+Choose the drinks shop, farm or a specific factory on the bank’s **business-purpose loan** page. You sign and repay it through your personal loan account. The bank credits the chosen business directly. Funds for Robin’s shop can cover opening costs. The farm requires a signed partnership with Alex and a record of sales or completed orders. A factory must be owned and free of wage arrears. Unused funds stay on the business ledger, separate from trading profit.
 
 Recovery debt appears in the finance journal with its deadline. Pay it from bank funds and cash, or buy one short extension. Once overdue, Bailey can intercept PC on High Street. Pay, resist or submit; fighting off the collector does not erase the debt. Being taken away can lead to the vanilla underground brothel or Remy’s underground farm. After two insufficient personal-loan or credit-card payments, the remaining balance and accrued charges transfer to collection with fourteen days to pay. The original account stops collecting that debt. A defaulted credit card is withdrawn; a new application is available after the collection debt is cleared.
 
 ### Adrian and the management application
 
-Adrian is the financial centre's bank clerk, handling personal accounts and banking enquiries across the desks. Weekday hours are 09:00–17:00: the estate desk at 11:00–12:00, lunch beside the hall entrance at 12:00–13:00, the securities desk at 15:00–16:00, and the bank counter otherwise. Adrian is absent on weekends and after work. Other staff continue to handle ordinary services.
+Adrian is the financial centre's bank clerk, handling personal accounts and banking enquiries across the desks. Weekday hours are 09:00–17:00: the estate desk at 11:00–12:00, lunch beside the hall entrance at 12:00–13:00, the insurance desk at 14:00–15:00, the securities desk at 15:00–16:00, and the bank counter otherwise. Adrian is absent on weekends and after work. Other staff continue to handle ordinary services.
 
 With Finance enabled, visit a financial-centre counter on a weekday, or approach the bank clerk beside the hall entrance at lunchtime.
 

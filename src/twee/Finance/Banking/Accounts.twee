@@ -51,6 +51,17 @@
           开户满 <span class='blue'>7 天</span>且净余额峰值达到 <span class='gold'>£5,000</span>可升级为优选账户。满 <span class='blue'>30 天</span>且达到 <span class='gold'>£25,000</span>可升级为尊享账户。信用卡或贷款逾期会<span class='red'>暂停升级</span>。
       <</language>><br>
       <<lanSwitch 'Bank balances earn ' '银行存款每周计息'>><span class='blue'><<= (maplebirch.get('Finance').terms.depositWeeklyRate * 100).toFixed(2)>>%</span><<lanSwitch ' interest each week.' '。'>>
+      <<deadwood-card 'Upcoming repayments' '近期还款'>>
+        <<set _bank_account to maplebirch.get('Finance')>>
+        <<lanSwitch 'Due in the next seven days: ' '未来七天应还：'>><<deadwood-reblooms-finance-money _bank_account.billsDue>><br>
+        <<lanSwitch 'Available balance: ' '可用余额：'>><<deadwood-reblooms-finance-money _bank_account.availableBank>><br>
+        <<if $Finance.bank.reserve_bills>>
+          <<lanSwitch 'The reserved amount stays in your account until payment. Rent and other compulsory charges still come out as usual.' '预留款继续留在账户里，等到期扣款。房租等必须缴纳的款项照常扣除。'>><br>
+        <</if>>
+        <<icon 'finance/working-reserve.png'>><<lanLink `$Finance.bank.reserve_bills ? ['Release the reserve', '取消还款预留'] : ['Reserve funds for repayments', '预留还款款项']` 'Deadwood Reblooms Financial Centre Bank Debit'>>
+          <<set $Finance.bank.reserve_bills to !$Finance.bank.reserve_bills>>
+        <</lanLink>>
+      <</deadwood-card>>
       <<deadwood-card 'Account transactions' '账户存取'>>
         <<deadwood-reblooms-finance-quick-transfers 'bank'>>
         <div class='dr-finance-form'>
@@ -76,7 +87,7 @@
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
           <</lanLink>>
           <<lanLink ['Withdraw all', '全部取出']>>
-            <<set _finance_result to maplebirch.get("Finance").withdraw($Finance.bank.balance / 100)>>
+            <<set _finance_result to maplebirch.get("Finance").withdraw(maplebirch.get('Finance').availableBank / 100)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -291,7 +302,7 @@
             <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
           <</lanLink>>
-          <<set _finance_atm_maximum to Math.min($Finance.bank.balance, _finance_atm_remaining)>>
+          <<set _finance_atm_maximum to Math.min(maplebirch.get('Finance').availableBank, _finance_atm_remaining)>>
           <<if _finance_atm_maximum gt 0>>
             <<lanLink ['Withdraw maximum', '按限额取款']>>
               <<set _finance_result to maplebirch.get("Finance").withdraw(_finance_atm_maximum / 100, true)>>

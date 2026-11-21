@@ -98,15 +98,18 @@
     'Deadwood Reblooms Financial Centre Securities Trading': 'financial_centre_securities',
     'Deadwood Reblooms Financial Centre Margin': 'financial_centre_securities',
     'Deadwood Reblooms Shop Investment': 'financial_centre_securities',
+    'Deadwood Reblooms Insurance Office': 'financial_centre_insurance',
     'Deadwood Reblooms Business Loan': 'financial_centre',
     'Deadwood Reblooms Financial Centre Bank': 'financial_centre'
   }[$passage]>>
-  <<set $_working to ['financial_centre', 'financial_centre_property', 'financial_centre_securities'].includes($_location)>>
-  <<if $_working and $_service>>
+  <<set $_working to ['financial_centre', 'financial_centre_property', 'financial_centre_securities', 'financial_centre_insurance'].includes($_location)>>
+  <<if $_working and $_service and (($_service is 'financial_centre_insurance') is ($_location is 'financial_centre_insurance'))>>
     <<set $_state.service_location to $_service>>
     <<set $_location to $_service>>
   <<elseif $_working and $passage is 'Deadwood Reblooms Adrian Conversation'>>
-    <<set $_location to $_state.service_location>>
+    <<set $_location to (($_state.service_location is 'financial_centre_insurance') is ($_location is 'financial_centre_insurance')) ? $_state.service_location : ''>>
+  <<elseif $_service and ($_service is 'financial_centre_insurance' or $_location is 'financial_centre_insurance')>>
+    <<set $_location to ''>>
   <</if>>
   <<set _adrian_context to {
     state: $_state,
@@ -115,13 +118,14 @@
     desk: {
       financial_centre: 'Deadwood Reblooms Financial Centre Bank',
       financial_centre_property: 'Deadwood Reblooms Property Office',
+      financial_centre_insurance: 'Deadwood Reblooms Insurance Office',
       financial_centre_securities: 'Deadwood Reblooms Financial Centre Securities'
     }[$_location] or '',
     netDeposit: maplebirch.get('Finance').netDeposit,
     goodAccount: $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0
   }>>
   <<set _adrian_context.present to (C.npc.Adrian.init is 0 or C.npc.Adrian.state is 'active') and (Boolean(_adrian_context.desk) or $_location is 'financial_centre_break')>>
-  <<if $_working and $_service>><<set _adrian_context.desk to $passage>><</if>>
+  <<if $_working and $_service and $_location is $_service>><<set _adrian_context.desk to $passage>><</if>>
   <<set _adrian_context.canChat to _adrian_context.present and $_state.last_chat isnot Time.days and $combat isnot 1 and $exposed lte 0 and !$worn.face.type.includes('gag')>>
   <<set _adrian_context.careerAvailable to _adrian_context.present and C.npc.Adrian.init is 1 and ($_state.career gt 0 or ($_state.visits gte 3 and $_bank.opened))>>
   <<set _adrian_context.businessReady to _adrian_context.goodAccount and _adrian_context.netDeposit gte 2500000>>
@@ -174,6 +178,8 @@
         <<option 'CN'>>
           阿德里安把表格放到读卡器旁。招呼声<span class='blue'>公事公办</span>。“今天需要办理什么业务？”
       <</language>>
+    <<elseif _adrian_context.location is 'financial_centre_insurance'>>
+      <<lanSwitch 'Adrian is checking the policy slips against the ledger. A finger stops on the date beside the premium. "Here is where we start."' '阿德里安正在把保单凭条逐张与账簿核对。手指在保费旁的日期上停住。“我们先看这里。”'>>
     <<elseif (_adrian_context.location is 'financial_centre_property')>>
       <<language>>
         <<option 'EN'>>
@@ -286,6 +292,8 @@
     <<set _adrian_conversation.topic to 'partnership'>>
   <<elseif _adrian_context.location is 'financial_centre' and $Finance.bank.loan_project>>
     <<set _adrian_conversation.topic to 'business_loan'>>
+  <<elseif _adrian_context.location is 'financial_centre_insurance'>>
+    <<set _adrian_conversation.topic to 'insurance'>>
   <<elseif _adrian_context.location is 'financial_centre_property' and maplebirch.get('Finance').realEstate.manager>>
     <<set _adrian_conversation.topic to 'management'>>
   <<elseif (_adrian_context.location is 'financial_centre_property')>>
@@ -396,6 +404,14 @@
           <<option 'CN'>>
             “看中哪一处了？”阿德里安等你看过契据。“签字前，我可以陪你核对首付和还款条件。房间的情况由中介介绍。”最便宜的那张资料也被放到你够得着的位置。“贷款借得更多，不一定住得更好。”
         <</language>>
+      <</if>>
+    <<case 'insurance'>>
+      <<if Object.values($Finance.insurance.policies).some(periods => periods.some(policy => policy.paid > 0 and policy.end_day + maplebirch.get('Finance').insurance.terms.report_days > Time.days))>>
+        <<lanSwitch 'Adrian sets your receipt next to the policy slip. "This is the part you paid. The rest is already on the insurer’s account." A crease in the receipt is pressed flat. "Keep this copy with the policy."' '阿德里安把你的收据和保单凭条并排放好。“这是你付的部分。余款已经记到承保方账上了。”收据上的折痕被抚平了。“这一联和保单放在一起吧。”'>>
+      <<elseif Object.values($Finance.insurance.policies).some(periods => periods.some(policy => policy.end_day > Time.days))>>
+        <<lanSwitch 'Adrian draws a line beneath the end date. "Come in during the last week if you want another term. The new cover can start as this one ends."' '阿德里安在到期日期下画了一道线。“想继续保的话，最后一周可以来。新一期正好接上。”'>>
+      <<else>>
+        <<lanSwitch 'Adrian turns a sample policy round so you can see the figures. "This is what you pay now, and this is what you would still have to pay if something goes wrong." A paperweight is put on the corner of the form. "Take your time."' '阿德里安把保单样本转过来，让你看清上面的数字。“这是现在付的保费。这一栏是出了事以后，你还得自己承担的部分。”一枚镇纸压在表角。“慢慢看。”'>>
       <</if>>
     <<case 'securities'>>
       <<if $Finance.brokerage.opened>>

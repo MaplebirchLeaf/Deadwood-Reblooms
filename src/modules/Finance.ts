@@ -5,14 +5,17 @@ import Securities, { type Security } from './Finance/Market/Securities';
 import MarginTrading, { type MarginState } from './Finance/Market/MarginTrading';
 import Newspaper, { type NewspaperState } from './Finance/Market/Newspaper';
 import Market from './Finance/Market/Market';
+import Orders, { type OrderState } from './Finance/Market/Orders';
 import Industry, { type IndustryState } from './Finance/Industry/Industry';
 import Orphanage, { type OrphanageState } from './Finance/Community/Orphanage';
 import Donations, { type DonationsState } from './Finance/Community/Donations';
 import Recognition, { type RecognitionState } from './Finance/Community/Recognition';
 import Company, { type CompanyState } from './Finance/Company/Company';
 import Collection, { type CollectionState } from './Finance/Banking/Collection';
+import Funding, { type BusinessProject } from './Finance/Banking/Funding';
+import Insurance, { type InsuranceState } from './Finance/Insurance/Insurance';
+import Medical from './Finance/Insurance/Medical';
 import bankingTerms from '../assets/finance/banking.json';
-import type Robin from './Robin';
 
 export type FinanceResult =
   | 'ok'
@@ -50,6 +53,7 @@ interface BankState {
   peak_balance: number;
   payment_method: PaymentMethod;
   balance: number;
+  reserve_bills: boolean;
   bailey_knows_account: boolean;
   debit_card: boolean;
   atm_withdrawn: number;
@@ -67,7 +71,8 @@ interface BankState {
   loan_next_payment_day: number;
   loan_interest_last_day: number;
   loan_missed_payments: number;
-  loan_project: 'shop' | 'orchard' | 'factory' | null;
+  loan_project: BusinessProject | null;
+  factory_funding: Partial<Record<number, { amount: number; spent: number }>>;
 }
 
 interface BrokerageState {
@@ -79,6 +84,7 @@ interface BrokerageState {
   realised: number;
   dividends: number;
   dividend_day: number;
+  orders: OrderState;
   margin: MarginState;
 }
 
@@ -129,6 +135,8 @@ export interface FinanceState {
   company: CompanyState;
   recognition: RecognitionState;
   collection: CollectionState;
+  insurance: InsuranceState;
+  medical_onset: number | null;
   last_result: string | null;
 }
 
@@ -191,6 +199,7 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
     peak_balance: 0,
     payment_method: 'cash',
     balance: 0,
+    reserve_bills: false,
     bailey_knows_account: false,
     debit_card: false,
     atm_withdrawn: 0,
@@ -208,7 +217,8 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
     loan_next_payment_day: 0,
     loan_interest_last_day: -1,
     loan_missed_payments: 0,
-    loan_project: null
+    loan_project: null,
+    factory_funding: {}
   },
   brokerage: {
     opened: false,
@@ -219,6 +229,7 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
     realised: 0,
     dividends: 0,
     dividend_day: -1,
+    orders: Orders.defaults,
     margin: MarginTrading.defaults
   },
   market: {
@@ -237,6 +248,8 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
   company: Company.defaults,
   recognition: Recognition.defaults,
   collection: Collection.defaults,
+  insurance: Insurance.defaults,
+  medical_onset: null,
   last_result: null
 };
 
@@ -251,6 +264,9 @@ class Finance extends Module {
   public readonly recognition = new Recognition(this);
   public readonly company = new Company(this);
   public readonly collection = new Collection(this);
+  public readonly funding = new Funding(this);
+  public readonly insurance = new Insurance(this);
+  public readonly medical = new Medical(this);
   public loanDiscount: () => number = () => 0;
   public readonly realEstate: RealEstate;
 
@@ -276,16 +292,48 @@ class Finance extends Module {
   /** 价格感受只看现金与可用存款，不把授信额度或未售出的资产当成花得出去的钱。 */
   public get spendingMoney(): number {
     const bank = this.state.bank;
-    return Finance.cashOnHand + (bank.opened && bank.debit_card ? bank.balance : 0);
+    return Finance.cashOnHand + (bank.opened && bank.debit_card ? this.spendable(bank) : 0);
+  }
+
+  public get availableBank(): number {
+    return this.spendable(this.state.bank);
+  }
+
+  public get billsDue(): number {
+    return this.upcoming(this.state.bank, Finance.currentDay);
+  }
+
+  private upcoming(bank: BankState, day: number): number {
+    const cutoff = day + 7;
+    let total = this.realEstate.mortgage.billsThrough(cutoff);
+    if (bank.loan_debt > 0 && bank.loan_next_payment_day <= cutoff) {
+      const loan = { ...bank };
+      for (let day = loan.loan_next_payment_day; day <= cutoff && loan.loan_debt > 0; day = Finance.nextLoanPaymentDay(day, loan.loan_due_day)) {
+        loan.loan_debt += Finance.loanInterest(loan, day);
+        loan.loan_interest_last_day = day;
+        const due = Finance.loanScheduled(loan, day);
+        total += due;
+        loan.loan_debt -= due;
+      }
+    }
+    let credit = bank.credit_debt;
+    for (let day = bank.credit_due_day; day <= cutoff && credit > 0; day += bankingTerms.creditBillingDays) {
+      credit += Finance.creditInterest(credit);
+      const due = Finance.creditMinimumPayment(credit);
+      total += due;
+      credit -= due;
+    }
+    return total;
+  }
+
+  private spendable(bank: BankState, day = Finance.currentDay): number {
+    return bank.reserve_bills ? Math.max(0, bank.balance - this.upcoming(bank, day)) : bank.balance;
   }
 
   public get loanPayoff(): number {
     const bank = this.state.bank;
     if (bank.loan_debt <= 0) return 0;
-    const day = Finance.currentDay;
-    const elapsedDays = Math.max(0, day - bank.loan_interest_last_day);
-    const rate = bank.loan_rate * (day > bank.loan_due_day ? bankingTerms.loanOverdueMultiplier : 1);
-    return bank.loan_debt + (elapsedDays > 0 ? Math.ceil((bank.loan_debt * rate * elapsedDays) / 7) : 0);
+    return bank.loan_debt + Finance.loanInterest(bank, Finance.currentDay);
   }
 
   public get accountLimits(): { credit: number; loan: number; atm: number } {
@@ -305,11 +353,11 @@ class Finance extends Module {
     this.company.suite.preInit();
     this.company.ascension.preInit();
     this.collection.preInit();
-    // 明确拒绝艾弗里收养或已买断身份时，拦截强行收养与豪宅绑架剧情，保护玩家自主权
+    // 其他入口直接跳到收养剧情时，也要在庄园初始化前保留书面决定。
     this.core.dynamic.regStateEvent('gate', 'deadwood-orphanage-avery-adoption-block', {
       extra: { passage: ['Mansion Intro Orphanage', 'Mansion Intro'] },
       forceExit: true,
-      cond: () => !V.replayScene && !V.statFreeze && !!V.Finance?.orphanage && (this.orphanage.averyAdoptionRefused || this.orphanage.pcFree),
+      cond: () => this.orphanage.blocksAdoption,
       output: 'deadwood-finance-orphanage-adoption-refused-gate'
     });
     this.market.preInit();
@@ -398,9 +446,10 @@ class Finance extends Module {
     const { bank } = finance;
     if (!bank.opened) return 'bank-required';
     if (atm && !bank.debit_card) return 'debit-required';
-    if (!atm) return Finance.moveFunds(finance, amount, 'bank', 'cash');
     const value = Finance.toPennies(amount);
     if (value == null) return 'invalid-amount';
+    if (value > this.spendable(bank)) return 'insufficient-bank';
+    if (!atm) return Finance.moveFunds(finance, amount, 'bank', 'cash');
     Finance.resetAtmLimit(bank);
     if (bank.atm_withdrawn + value > this.accountLimits.atm) return 'atm-limit';
     const result = Finance.moveFunds(finance, amount, 'bank', 'cash');
@@ -409,13 +458,13 @@ class Finance extends Module {
   }
 
   // 房产金额已经以便士储存，此入口不再做英镑换算。
-  public payFromBankPennies(amount: unknown): FinanceResult {
+  public payFromBankPennies(amount: unknown, useReserve = false, day = Finance.currentDay): FinanceResult {
     const bank = this.state.bank;
     if (!bank.opened) return 'bank-required';
     if (!bank.debit_card) return 'debit-required';
     const value = Number(amount);
     if (!Number.isSafeInteger(value) || value <= 0) return 'invalid-amount';
-    if (bank.balance < value) return 'insufficient-bank';
+    if ((useReserve ? bank.balance : this.spendable(bank, day)) < value) return 'insufficient-bank';
     bank.balance -= value;
     return 'ok';
   }
@@ -423,29 +472,30 @@ class Finance extends Module {
   public canPayWithCreditPennies(amount: unknown, keepBalance = 0): boolean {
     const value = Number(amount);
     const bank = this.state.bank;
-    if (!bank.opened || !Number.isSafeInteger(value) || value <= 0 || !Number.isSafeInteger(keepBalance) || keepBalance < 0 || bank.balance < keepBalance) return false;
-    const available = bank.balance - keepBalance;
+    if (!bank.opened || !Number.isSafeInteger(value) || value <= 0 || !Number.isSafeInteger(keepBalance) || keepBalance < 0) return false;
+    const available = this.spendable(bank) - keepBalance;
+    if (available < 0) return false;
     if (available >= value) return true;
     if (!bank.credit_card || bank.credit_missed_payments > 0 || this.state.collection.amount > 0) return false;
     return bank.credit_debt + Finance.addPercentage(value - available, bankingTerms.creditAdvancePercent) <= this.accountLimits.credit;
   }
 
-  // 房贷可预留手续费和首周周供，其他调用者仍默认使用全部银行余额。
-  public payWithCreditPennies(amount: unknown, keepBalance = 0): FinanceResult {
+  // 房贷首付另留手续费和准备金。实际偿还旧债时可动用账单预留。
+  public payWithCreditPennies(amount: unknown, keepBalance = 0, useReserve = false): FinanceResult {
     const value = Number(amount);
     const bank = this.state.bank;
     if (!bank.opened) return 'bank-required';
     if (!Number.isSafeInteger(value) || value <= 0 || !Number.isSafeInteger(keepBalance) || keepBalance < 0) return 'invalid-amount';
-    if (bank.balance < keepBalance) return 'insufficient-bank';
-    const available = bank.balance - keepBalance;
-    if (available >= value) return this.payFromBankPennies(value);
+    const available = (useReserve ? bank.balance : this.spendable(bank)) - keepBalance;
+    if (available < 0) return 'insufficient-bank';
+    if (available >= value) return this.payFromBankPennies(value, useReserve);
     if (!bank.credit_card) return 'credit-required';
     if (bank.credit_missed_payments > 0 || this.state.collection.amount > 0) return 'credit-overdue';
     const advance = value - available;
     const debt = Finance.addPercentage(advance, bankingTerms.creditAdvancePercent);
     if (bank.credit_debt + debt > this.accountLimits.credit) return 'credit-limit';
     Finance.addCreditDebt(bank, debt);
-    bank.balance = keepBalance;
+    bank.balance -= available;
     return 'ok';
   }
 
@@ -506,6 +556,14 @@ class Finance extends Module {
   }
 
   public takeLoan(amount: unknown, term: unknown): FinanceResult {
+    return this.openLoan(amount, term);
+  }
+
+  public takeBusinessLoan(project: BusinessProject, amount: number, site?: number): FinanceResult {
+    return this.openLoan(amount, 30, { project, site });
+  }
+
+  private openLoan(amount: unknown, term: unknown, funding?: { project: BusinessProject; site?: number }): FinanceResult {
     const bank = this.state.bank;
     if (!bank.opened) return 'bank-required';
     if (bank.credit_missed_payments > 0 || this.state.collection.amount > 0) return 'credit-overdue';
@@ -516,7 +574,12 @@ class Finance extends Module {
     const days = Number(term);
     const product = this.loanProducts.find(option => option.days === days);
     if (!product) return 'invalid-term';
-    bank.balance += value;
+    if (funding) {
+      if (!this.funding.credit(funding.project, value, funding.site)) return 'invalid-amount';
+    } else {
+      if (!Number.isSafeInteger(bank.balance + value)) return 'invalid-amount';
+      bank.balance += value;
+    }
     bank.loan_debt = value;
     bank.loan_rate = product.weeklyRate;
     bank.loan_term = product.days;
@@ -526,24 +589,8 @@ class Finance extends Module {
     bank.loan_next_payment_day = Math.min(Finance.currentDay + 7, bank.loan_due_day);
     bank.loan_interest_last_day = Finance.currentDay;
     bank.loan_missed_payments = 0;
+    bank.loan_project = funding?.project ?? null;
     return 'ok';
-  }
-
-  public get businessProjects(): { id: 'shop' | 'orchard' | 'factory'; eligible: boolean }[] {
-    const robin = this.core.get('Robin') as Robin | undefined;
-    return [
-      { id: 'shop', eligible: !!robin?.available && V.RobinExpansion.shop_stage !== 'none' },
-      { id: 'orchard', eligible: !!this.core.get('Orchard')?.state.unlocked.farm && (V.Orchard.sales_income > 0 || V.Orchard.contracts_completed > 0) },
-      { id: 'factory', eligible: this.industry.owned.length > 0 && this.industry.owned.every(factory => factory.wage_arrears === 0) }
-    ];
-  }
-
-  /** PC 是签约借款人，经营贷款复用银行账单，借来的存款不会被当作经营利润。 */
-  public takeBusinessLoan(project: 'shop' | 'orchard' | 'factory', amount: number): FinanceResult {
-    if (!this.businessProjects.some(item => item.id === project && item.eligible)) return 'invalid-amount';
-    const result = this.takeLoan(amount, 30);
-    if (result === 'ok') this.state.bank.loan_project = project;
-    return result;
   }
 
   public repayLoan(amount: unknown): FinanceResult {
@@ -581,6 +628,9 @@ class Finance extends Module {
     const { bank, brokerage } = finance;
     if (!bank.opened) return 'bank-required';
     if (!brokerage.opened) return 'brokerage-required';
+    const value = Finance.toPennies(amount);
+    if (value == null) return 'invalid-amount';
+    if (value > this.spendable(bank)) return 'insufficient-bank';
     return Finance.moveFunds(finance, amount, 'bank', 'brokerage');
   }
 
@@ -609,7 +659,7 @@ class Finance extends Module {
     const cash = Finance.cashOnHand;
     if (source != null && !Finance.isMerchantSource(source)) return cash;
     const bank = this.state.bank;
-    const debit = bank.debit_card ? bank.balance : 0;
+    const debit = bank.debit_card ? this.spendable(bank) : 0;
     const credit = bank.credit_card && bank.credit_missed_payments === 0 && this.state.collection.amount === 0 ? Math.max(0, this.accountLimits.credit - bank.credit_debt) : 0;
     return Math.max(cash, debit, credit);
   }
@@ -627,7 +677,7 @@ class Finance extends Module {
     const bank = this.state.bank;
     const available: Record<PaymentMethod, boolean> = {
       cash: Finance.cashOnHand >= value,
-      debit: bank.debit_card && bank.balance >= value,
+      debit: bank.debit_card && this.spendable(bank) >= value,
       credit: bank.credit_card && bank.credit_missed_payments === 0 && this.state.collection.amount === 0 && bank.credit_debt + value <= this.accountLimits.credit
     };
     const methods: PaymentMethod[] = [bank.payment_method, 'cash', 'debit', 'credit'];
@@ -800,18 +850,34 @@ class Finance extends Module {
     return Math.clamp(Math.ceil((debt * bankingTerms.creditMinimumPercent) / 100), Math.min(debt, bankingTerms.creditMinimumPennies), debt);
   }
 
+  private static creditInterest(debt: number): number {
+    return Math.ceil(debt * bankingTerms.creditWeeklyRate);
+  }
+
+  private static loanInterest(bank: BankState, day: number): number {
+    const elapsed = Math.max(0, day - bank.loan_interest_last_day);
+    const rate = bank.loan_rate * (day > bank.loan_due_day ? bankingTerms.loanOverdueMultiplier : 1);
+    return Math.ceil((bank.loan_debt * rate * elapsed) / 7);
+  }
+
+  private static loanScheduled(bank: BankState, day: number): number {
+    return day >= bank.loan_due_day ? bank.loan_debt : Math.min(bank.loan_payment, bank.loan_debt);
+  }
+
+  private static nextLoanPaymentDay(day: number, maturity: number): number {
+    return day < maturity ? Math.min(day + 7, maturity) : day + 7;
+  }
+
   private advanceLoan(bank: BankState, currentDay: number): void {
     // 时间事件仍可每天触发，但银行只在周付款日和最终到期日计息、扣款。
     if (bank.loan_debt <= 0) return;
     while (bank.loan_debt > 0 && bank.loan_next_payment_day <= currentDay) {
       const day = bank.loan_next_payment_day;
-      const elapsedDays = Math.max(0, day - bank.loan_interest_last_day);
-      if (elapsedDays !== 0) {
-        const rate = bank.loan_rate * (day > bank.loan_due_day ? bankingTerms.loanOverdueMultiplier : 1);
-        bank.loan_debt += Math.ceil((bank.loan_debt * rate * elapsedDays) / 7);
+      if (day > bank.loan_interest_last_day) {
+        bank.loan_debt += Finance.loanInterest(bank, day);
         bank.loan_interest_last_day = day;
       }
-      const scheduled = Math.min(day >= bank.loan_due_day ? bank.loan_debt : bank.loan_payment, bank.loan_debt);
+      const scheduled = Finance.loanScheduled(bank, day);
       const paid = Math.min(bank.balance, scheduled);
       bank.balance -= paid;
       bank.loan_debt -= paid;
@@ -826,7 +892,7 @@ class Finance extends Module {
           break;
         }
       }
-      bank.loan_next_payment_day = day < bank.loan_due_day ? Math.min(day + 7, bank.loan_due_day) : day + 7;
+      bank.loan_next_payment_day = Finance.nextLoanPaymentDay(day, bank.loan_due_day);
     }
     if (bank.loan_debt === 0) Finance.clearLoan(bank);
   }
@@ -837,7 +903,7 @@ class Finance extends Module {
       return;
     }
     while (bank.credit_due_day <= currentDay && bank.credit_debt > 0) {
-      bank.credit_debt += Math.ceil(bank.credit_debt * bankingTerms.creditWeeklyRate);
+      bank.credit_debt += Finance.creditInterest(bank.credit_debt);
       const minimum = Finance.creditMinimumPayment(bank.credit_debt);
       const paid = Math.min(bank.balance, minimum);
       bank.balance -= paid;

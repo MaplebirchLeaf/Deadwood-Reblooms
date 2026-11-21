@@ -43,7 +43,6 @@ export interface TransportState {
   offer: string | null;
   shop: VehicleOutlet | 'motors' | 'garage' | 'petrol' | 'school' | null;
   driving: number;
-  helmet: boolean;
   fuel_stores: Record<string, { cans: number; litres: number }>;
   repair_tools: { bicycle: boolean; motor: boolean };
   repair_parts: { bicycle: number; motor: number };
@@ -55,7 +54,7 @@ export interface TransportState {
   taxi: TaxiState;
   school: typeof DrivingSchool.defaults;
   trip: Journey | null;
-  notice: 'bought' | 'repaired' | 'fuelled' | 'parked' | 'taken' | 'sold' | 'helmet' | 'recovered' | 'retrieved' | 'delivered' | 'refilled' | 'tools' | 'parts' | 'patched' | null;
+  notice: 'bought' | 'repaired' | 'fuelled' | 'parked' | 'taken' | 'sold' | 'recovered' | 'retrieved' | 'delivered' | 'refilled' | 'tools' | 'parts' | 'patched' | null;
 }
 
 class Transport extends Module {
@@ -68,7 +67,6 @@ class Transport extends Module {
     offer: null,
     shop: null,
     driving: 0,
-    helmet: false,
     fuel_stores: {},
     repair_tools: { bicycle: false, motor: false },
     repair_parts: { bicycle: 0, motor: 0 },
@@ -157,7 +155,11 @@ class Transport extends Module {
       return Time.dayState !== 'night' && Time.hour !== 21 && links.links.some(link => ['Supermarket', 'Hairdressers', 'Furniture Shop'].includes(link.getAttribute('data-passage') ?? ''));
     }
     if (['Forest', 'Moor'].includes(this.core.passage.title)) {
-      return this.trail_menu && links.links.filter(link => link.getAttribute('data-passage') === this.core.passage.title).length >= 3;
+      if (!this.trail_menu) return false;
+      const targets = links.links.map(link => link.getAttribute('data-passage'));
+      const trailLinks = targets.filter(target => target === this.core.passage.title).length;
+      // 荒原入口的第三条原版移动链接通往农田。
+      return trailLinks >= 3 || (this.point === 'moor:0' && trailLinks === 2 && targets.includes('Farmland'));
     }
     return links.links.some(link => {
       const passage = link.getAttribute('data-passage');
@@ -224,7 +226,7 @@ class Transport extends Module {
       return false;
     if (this.model.kind === 'bicycle') return !this.external_bicycle;
     // 私人出行允许冒险酒驾。约好的接送与营运仍要求清醒。
-    return (V.drunk <= 0 || (!this.taxi.active && !this.state.commute)) && V.drugged <= 0 && V.stress < V.stressmax && this.qualified && (this.model.kind !== 'motorcycle' || this.state.helmet);
+    return (V.drunk <= 0 || (!this.taxi.active && !this.state.commute)) && V.drugged <= 0 && V.stress < V.stressmax && this.qualified;
   }
 
   public journeyMinutes(model: VehicleModel, distance: number, trail = false): number {
@@ -260,12 +262,13 @@ class Transport extends Module {
     let choices: { id: string; distance: number }[];
     const [area, value] = from.split(':');
     const depth = Number(value);
+    const moorDry = !Weather.isSnow && Weather.precipitation === 'none';
     if (area === 'forest' || area === 'moor') {
       choices = [];
       const forest = area === 'forest';
       const limit = forest ? (model.terrain.includes('forest_trail') ? 50 : V.town_projects.road >= 4 && model.kind === 'bicycle' ? 25 : 0) : model.terrain.includes('moor_track') ? 20 : 0;
       if (depth >= 0 && depth <= limit) {
-        if (depth < limit && (forest || (!Weather.isSnow && Weather.precipitation !== 'rain'))) choices.push({ id: `${area}:${Math.min(limit, depth + 5)}`, distance: 10 });
+        if (depth < limit && (forest || moorDry)) choices.push({ id: `${area}:${Math.min(limit, depth + 5)}`, distance: 10 });
         if (depth > 0) choices.push({ id: `${area}:${Math.max(0, depth - 5)}`, distance: 10 });
       }
       if (depth === 0) choices.push(...(forest ? ['nightingale', 'wolf', 'danube'] : ['farmland']).map(id => ({ id, distance: forest ? 10 : 5 })));
@@ -282,7 +285,7 @@ class Transport extends Module {
             : [{ id: route.id, distance: distance + (this.atGarage || this.state.commute?.property || this.core.get('Finance')?.realEstate.outings.plan?.stage === 'out' ? 2 : 0) }];
         });
       if (model.kind === 'bicycle' && ['wolf', 'nightingale', 'danube'].includes(from)) choices.push({ id: 'forest:0', distance: 10 });
-      if (model.terrain.includes('moor_track') && from === 'farmland' && !Weather.isSnow && Weather.precipitation !== 'rain') choices.push({ id: 'moor:0', distance: 5 });
+      if (model.terrain.includes('moor_track') && from === 'farmland' && moorDry) choices.push({ id: 'moor:0', distance: 5 });
       const estate = this.core.get('Finance')?.realEstate;
       for (const property of estate?.properties ?? []) {
         if (!estate!.owns(property.id) || estate!.isFrozen(property.id) || estate!.managementFor(property.id).rented) continue;

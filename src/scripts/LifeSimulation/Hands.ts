@@ -1,12 +1,15 @@
-// ./src/scripts/LifeSimulation/Hands.ts
-
 export default function Hands(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.inject({
     widgetPassage: {
       'Widgets variablesStatic': [{ src: '<<set setup.wardrobeSkip to', applybefore: '<<run maplebirch.get("LifeSimulation").hands.setup()>>\n', expected: 1 }],
       'Widgets Clothing': [
         // 损坏主手物品时，只检查该物品，副手鱼竿仍在，不应清除它的鱼饵。
-        { src: '<<if $worn.handheld.type.includes("fishing_rod")>>', to: '<<if Array.prototype.includes.call($worn.handheld.type, "fishing_rod")>>', expected: 1 }
+        { src: '<<if $worn.handheld.type.includes("fishing_rod")>>', to: '<<if Array.prototype.includes.call($worn.handheld.type, "fishing_rod")>>', expected: 1 },
+        {
+          srcmatch: /<<widget "ruined">>(?:(?!<<\/widget>>)[\s\S])*?<<handheldruined>>/,
+          applyafter: '\n\t<<generalRuined "handheld_left">>',
+          expected: 1
+        }
       ],
       'Widgets Wardrobe': [
         // 使用一个衣柜标签，两个内部槽仍交给原版存取，避免改写暂存记录。
@@ -32,6 +35,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
       ]
     },
     locationPassage: {
+      'Hospital Arrest Journey': [{ src: '<<handheldruined>>', applyafter: '<<generalRuined "handheld_left">>', expected: 1 }],
       // 中文原文一处分支遗漏了 $，修正标识符，英文继续使用原判断。
       'Gwylan Walk School Solo': [{ srcmatch: /\$?worn\.handheld\.type\.includes\("bookbag"\)/g, to: '$worn.handheld.type.includes("bookbag")', expected: 2 }],
       // 这里既有裸变量文本，也有 set/if。改物品引用，不接触原版的中英文句子。
@@ -53,15 +57,18 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     }
   });
 
-  // 副手伞沿用原版遮罩，头发与头饰都需要接收，浮动 PC 模型也保持一致。
-  const secondary_mask = (options: CanvasModelOptionsData) => {
-    const item = options.worn?.handheld_left;
-    if (maplebirch.get('LifeSimulation') && item?.index > 0 && item.setup?.mask_img === 1) return `img/clothes/handheld/${item.setup.variable}/mask.png`;
+  const offhand = (options: CanvasModelOptionsData) => (maplebirch.get('LifeSimulation') ? options.worn?.handheld_left : undefined);
+  // 只有绘出伞面的副手衣物才遮住头发和头饰。
+  const offhandMask = (options: CanvasModelOptionsData) => {
+    const item = offhand(options);
+    if (!item?.index || item.setup.mask_img !== 1 || (item.setup.back_img !== 1 && item.setup.back_img_acc !== 1)) return;
+    if (!options.show_clothes || options.hide_all || ['none', 'cover'].includes(options.arm_left) || (options.prop && options.prop.armPosition !== 'handsfree')) return;
+    return `img/clothes/handheld/${item.setup.variable}/mask.png`;
   };
   maplebirch.char.use(
     'pre',
     options => {
-      const mask = secondary_mask(options);
+      const mask = offhandMask(options);
       if (mask && !options.headMask.includes(mask)) options.headMask.push(mask);
     },
     ['main', maplebirch.char.pet.modelName]
@@ -77,7 +84,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
             {
               masksrcfn(this: LayerConfig, options: CanvasModelOptionsData) {
                 const source = original?.call(this, options);
-                const mask = secondary_mask(options);
+                const mask = offhandMask(options);
                 if (!mask || options.worn.over_upper.setup.name === 'kaiju costume') return source;
                 const masks = Array.isArray(source) ? source : source ? [source] : [];
                 return masks.includes(mask) ? masks : [...masks, mask];
@@ -91,49 +98,53 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     );
   });
 
-  // 复用原版持物的全部图层，坐标、姿势、左右素材和遮挡规则交给原版。
-  const sources = ['right', 'right_acc', 'right_detail', 'left', 'left_acc', 'left_detail', 'back', 'back_acc'];
+  // 只复用原版左手和背层。原版 leftImage 也用于主手持有的一对物品。
+  const sources = ['left', 'back', 'back_acc'];
   maplebirch.char.use(
     Object.fromEntries(
       sources.map(source => {
-        const evaluate = (field: string, receiver: any, options: any, fallback: unknown) => {
-          const item = options.worn?.handheld_left;
+        const evaluate = <K extends keyof LayerConfig>(field: K, receiver: LayerConfig, options: CanvasModelOptionsData, fallback: LayerConfig[K]): LayerConfig[K] => {
+          const item = offhand(options);
           if (!item?.index) return fallback;
           const native = receiver.model?.layers[`handheld_${source}`];
           if (!native) return fallback;
+          const foreground = source === 'left';
+          if (foreground && (item.setup.offhandImage !== 1 || options.worn.handheld.setup.holdPosition === 'idle_both' || !['idle', 'cover'].includes(options.arm_left))) return fallback;
           const view = {
             ...options,
-            handheld_animation: item.setup.name === 'heart hand warmer' ? 'handWarmer' : 'idle',
-            worn: { ...options.worn, handheld: item }
+            // 原版背层用右臂姿势判断显隐，此处读副手的实际姿势。
+            arm_right: options.arm_left,
+            worn: { ...options.worn, handheld: foreground ? { ...item, setup: { ...item.setup, leftImage: 1 } } : item }
           };
-          return typeof native[`${field}fn`] === 'function' ? native[`${field}fn`].call(native, view) : (native[field] ?? fallback);
+          const read = native[`${String(field)}fn`];
+          return typeof read === 'function' ? read.call(native, view) : (native[field] ?? fallback);
         };
         return [
           `handheld_secondary_${source}`,
           {
-            showfn(this: any, options: any): boolean {
-              return !!maplebirch.get('LifeSimulation') && !!evaluate('show', this, options, false);
+            showfn(this: LayerConfig, options: CanvasModelOptionsData): boolean {
+              return evaluate('show', this, options, false) ?? false;
             },
-            srcfn(options: any) {
+            srcfn(this: LayerConfig, options: CanvasModelOptionsData) {
               return evaluate('src', this, options, '');
             },
-            zfn(options: any) {
-              return Number(evaluate('z', this, options, maplebirch.char.ZIndices.handheld));
+            zfn(this: LayerConfig, options: CanvasModelOptionsData) {
+              return evaluate('z', this, options, maplebirch.char.ZIndices.handheld) ?? maplebirch.char.ZIndices.handheld;
             },
-            alphafn(options: any) {
-              return evaluate('alpha', this, options, 1);
+            alphafn(this: LayerConfig, options: CanvasModelOptionsData) {
+              return evaluate('alpha', this, options, 1) ?? 1;
             },
-            animationfn(options: any) {
+            animationfn(this: LayerConfig, options: CanvasModelOptionsData) {
               return evaluate('animation', this, options, 'idle');
             },
-            masksrcfn(options: any) {
+            masksrcfn(this: LayerConfig, options: CanvasModelOptionsData) {
               return evaluate('masksrc', this, options, undefined);
             },
-            filtersfn(options: any) {
-              return (evaluate('filters', this, options, []) as string[]).map(filter => filter.replace('worn_handheld', 'worn_handheld_left'));
+            filtersfn(this: LayerConfig, options: CanvasModelOptionsData) {
+              return evaluate('filters', this, options, [])?.map(filter => (typeof filter === 'string' ? filter.replace('worn_handheld', 'worn_handheld_left') : filter));
             },
-            wornfn(options: any) {
-              return evaluate('worn', this, options, undefined) as CanvasLayerWorn | undefined;
+            wornfn(this: LayerConfig, options: CanvasModelOptionsData) {
+              return evaluate('worn', this, options, undefined);
             }
           }
         ];

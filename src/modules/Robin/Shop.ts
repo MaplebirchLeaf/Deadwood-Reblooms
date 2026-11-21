@@ -20,6 +20,17 @@ export default class RobinShop extends Shared {
     return this.state.shop && this.partnership.state.agreed ? this.partnership.spend(Math.round(amount * 100)) : super.spend(amount, protectNextRent);
   }
 
+  public canPaySetup(pounds: number): boolean {
+    const remaining = Math.max(0, pounds - this.partnership.state.restricted / 100);
+    return remaining === 0 || super.canSpend(remaining);
+  }
+
+  private paySetup(pounds: number): boolean {
+    const restricted = Math.min(Math.round(pounds * 100), this.partnership.state.restricted);
+    if (!this.canPaySetup(pounds) || (restricted > 0 && !this.partnership.spend(restricted, true))) return false;
+    return restricted === Math.round(pounds * 100) || super.spend(pounds - restricted / 100);
+  }
+
   public fundFromRobin(pounds: number): boolean {
     const amount = Math.round(pounds * 100);
     if (
@@ -297,7 +308,7 @@ export default class RobinShop extends Shared {
 
   /** 提交开店申请，花 500 英镑，记录申请日。 */
   public applyForPermit(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'planning' || !this.spend(500)) return false;
+    if (!this.robinAvailable || this.state.shop_stage !== 'planning' || !this.paySetup(500)) return false;
     this.state.shop_stage = 'applied';
     this.state.shop_application_day = Time.days;
     return true;
@@ -305,14 +316,14 @@ export default class RobinShop extends Shared {
 
   /** 落实店面，花 1500 英镑。 */
   public secureSite(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'applied' || !this.spend(1500)) return false;
+    if (!this.robinAvailable || this.state.shop_stage !== 'applied' || !this.paySetup(1500)) return false;
     this.state.shop_stage = 'site';
     return true;
   }
 
   /** 付费接受验店（1400 英镑），须在申请次日之后。 */
   public payInspection(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'site' || Time.days <= this.state.shop_application_day || !this.spend(1400)) return false;
+    if (!this.robinAvailable || this.state.shop_stage !== 'site' || Time.days <= this.state.shop_application_day || !this.paySetup(1400)) return false;
     this.state.shop_stage = 'inspected';
     this.state.shop_inspection_day = Time.days;
     return true;
@@ -328,7 +339,7 @@ export default class RobinShop extends Shared {
   /** 正式开张：花 4000 英镑，初始饮品库存 3 箱。 */
   public open(): boolean {
     const state = this.state;
-    if (!this.robinAvailable || state.shop || state.shop_stage !== 'permitted' || state.lemonade < 2 || state.chocolate < 2 || !this.spend(4000)) return false;
+    if (!this.robinAvailable || state.shop || state.shop_stage !== 'permitted' || state.lemonade < 2 || state.chocolate < 2 || !this.paySetup(4000)) return false;
     state.shop = true;
     state.shop_stock = 3;
     this.partnership.agree();

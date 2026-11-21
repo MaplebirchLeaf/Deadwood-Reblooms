@@ -55,10 +55,20 @@ export default class StreetLife extends Module {
     return !V.combat && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.possessed && !V.eventforced && !V.nextPassage && !V.nextPassageCheck && !window.isPregnancyEnding() && V.exposed <= 0;
   }
 
+  public weapon(hand: 'left' | 'right') {
+    if (hand !== 'right' && (hand !== 'left' || !this.core.get('LifeSimulation'))) return undefined;
+    const item = V.worn?.[hand === 'right' ? 'handheld' : 'handheld_left'];
+    return item?.index ? setup.clothes.handheld[item.index] : undefined;
+  }
+
+  public get firearmEquipped(): boolean {
+    return !!(this.weapon('right')?.streetWeapon || this.weapon('left')?.streetWeapon);
+  }
+
   public canUse(hand: 'left' | 'right'): boolean {
-    const item = V.worn?.[hand === 'left' ? 'handheld_left' : 'handheld'];
-    const weapon = setup.clothes.handheld[item?.index];
-    const firearm = weapon?.streetWeapon;
+    const weapon = this.weapon(hand);
+    if (!weapon) return false;
+    const firearm = weapon.streetWeapon;
     const targetIndex = V[`${hand}target`];
     const target = V.NPCList?.[targetIndex];
     return (
@@ -84,7 +94,7 @@ export default class StreetLife extends Module {
       target?.active === 'active' &&
       target.stance !== 'defeated' &&
       (V.enemyno < 2 || target.health > 0) &&
-      (firearm ? V.StreetLife.ammo[firearm.ammo] > 0 : weapon?.streetMelee > 0 || ['street_knife', 'street_stunner'].includes(weapon?.variable))
+      (firearm ? V.StreetLife.ammo[firearm.ammo] > 0 : weapon.streetMelee > 0 || ['street_knife', 'street_stunner'].includes(weapon.variable))
     );
   }
 }

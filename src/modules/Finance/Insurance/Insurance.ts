@@ -1,0 +1,185 @@
+import terms from '../../../assets/finance/insurance.json';
+import type Finance from '../../Finance';
+import type { FinanceResult } from '../../Finance';
+
+export type InsuranceProduct = keyof typeof terms.products;
+
+interface Policy {
+  start_day: number;
+  end_day: number;
+  premium: number;
+  excess: number;
+  percent: number;
+  limit: number;
+  paid: number;
+  last_claim_day: number | null;
+  claimed_invoices?: number[];
+}
+
+export interface InsuranceCover {
+  policy: string;
+  start_day: number;
+  day: number;
+  amount: number;
+  invoice?: number;
+}
+
+export interface InsuranceState {
+  policies: Record<string, Policy[]>;
+}
+
+type Result = FinanceResult | 'unavailable' | 'covered' | 'known-risk' | 'insufficient-factory';
+
+export default class Insurance {
+  public static readonly defaults: InsuranceState = { policies: {} };
+  public readonly terms = terms;
+
+  public constructor(private readonly finance: Finance) {}
+
+  private get today(): number {
+    return Math.floor(Time.days);
+  }
+
+  public get open(): boolean {
+    return Time.weekDay >= 2 && Time.weekDay <= 6 && Time.hour >= 9 && Time.hour < 17;
+  }
+
+  private get atDesk(): boolean {
+    return this.open && V.passage === 'Deadwood Reblooms Insurance Office' && !V.replayScene && !V.statFreeze && !V.frozenValues;
+  }
+
+  private get state(): InsuranceState {
+    return V.Finance.insurance;
+  }
+
+  private stored(product: InsuranceProduct, subject: string): readonly Policy[] {
+    return this.state.policies[`${product}:${subject}`] ?? [];
+  }
+
+  public periods(product: InsuranceProduct, subject: string): readonly Policy[] {
+    return this.stored(product, subject).filter(policy => this.today < policy.end_day + terms.report_days);
+  }
+
+  private factory(subject: string) {
+    return V.Finance.industry.factories.find(site => String(site.site) === subject);
+  }
+
+  public premium(product: InsuranceProduct, subject: string): number {
+    const config = terms.products[product];
+    return config.premium || Math.ceil((this.finance.realEstate.rentalRepairCost(subject) * config.premium_rate) / 100);
+  }
+
+  public status(product: InsuranceProduct, subject: string): Result {
+    const latest = this.periods(product, subject).at(-1);
+    if (latest && (this.today < latest.start_day || this.today < latest.end_day - terms.renewal_days)) return 'covered';
+    const renewing = latest !== undefined && this.today < latest.end_day;
+    if (product === 'medical') {
+      if (subject !== 'player') return 'unavailable';
+      return !renewing && this.finance.medical.hasCondition ? 'known-risk' : 'ok';
+    }
+    if (product === 'rental') {
+      const estate = this.finance.realEstate;
+      if (!estate.owns(subject) || estate.isFrozen(subject)) return 'unavailable';
+      const property = estate.managementFor(subject);
+      if (!property.rented || property.auction_day !== null) return 'unavailable';
+      return !renewing && property.rental_issue?.type === 'leak' ? 'known-risk' : 'ok';
+    }
+    const factory = this.factory(subject);
+    if (!factory?.owned || this.today < factory.ready_day) return 'unavailable';
+    if (renewing || product === 'credit') return 'ok';
+    if (factory.rush) return 'known-risk';
+    if (product === 'machine' && factory.issue) return 'known-risk';
+    if (product === 'injury' && factory.issue?.type === 'injury') return 'known-risk';
+    return product === 'cargo' && factory.issue?.type === 'shipment' ? 'known-risk' : 'ok';
+  }
+
+  public buy(product: InsuranceProduct, subject: string): Result {
+    if (!this.atDesk) return 'unavailable';
+    const status = this.status(product, subject);
+    if (status !== 'ok') return status;
+    const premium = this.premium(product, subject);
+    if (product !== 'rental' && product !== 'medical') {
+      const factory = this.factory(subject);
+      if (!factory?.owned) return 'unavailable';
+      if (factory.cash < premium) return 'insufficient-factory';
+      factory.cash -= premium;
+      factory.spent += premium;
+    } else {
+      const result = this.finance.payFromBankPennies(premium);
+      if (result !== 'ok') return result;
+    }
+    const periods = this.periods(product, subject);
+    const latest = periods.at(-1);
+    const start_day = latest && this.today < latest.end_day ? latest.end_day : this.today + terms.waiting_days;
+    const { excess, percent, limit } = terms.products[product];
+    this.state.policies[`${product}:${subject}`] = [
+      ...periods,
+      {
+        start_day,
+        end_day: start_day + terms.term_days,
+        premium,
+        excess,
+        percent,
+        limit,
+        paid: 0,
+        last_claim_day: null
+      }
+    ];
+    return 'ok';
+  }
+
+  public cancel(product: InsuranceProduct, subject: string): boolean {
+    const periods = this.periods(product, subject);
+    const policy = periods.at(-1);
+    if (!this.atDesk || !policy || this.today >= policy.start_day) return false;
+    if (product !== 'rental' && product !== 'medical') {
+      const factory = this.factory(subject);
+      if (!factory?.owned) return false;
+      factory.cash += policy.premium;
+      factory.spent -= policy.premium;
+    } else this.finance.creditBankPennies(policy.premium);
+    this.state.policies[`${product}:${subject}`] = periods.slice(0, -1);
+    return true;
+  }
+
+  public close(product: InsuranceProduct, subject: string): void {
+    delete this.state.policies[`${product}:${subject}`];
+  }
+
+  public record(product: InsuranceProduct, subject: string, full: number, day: number, invoice?: number): InsuranceCover | null {
+    if (!Number.isInteger(day) || day > this.today || !Number.isSafeInteger(full)) return null;
+    if (product === 'credit' && (invoice === undefined || !Number.isSafeInteger(invoice) || invoice < 1)) return null;
+    const policy = this.stored(product, subject).find(period => day >= period.start_day && day < period.end_day);
+    if (!policy || full <= policy.excess) return null;
+    const cover = { policy: `${product}:${subject}`, start_day: policy.start_day, day, amount: Math.floor(((full - policy.excess) * policy.percent) / 100) };
+    return product === 'credit' ? { ...cover, invoice } : cover;
+  }
+
+  public benefit(product: InsuranceProduct, subject: string, cover: InsuranceCover | null | undefined, day = this.today): number {
+    if (cover?.policy !== `${product}:${subject}` || day < cover.day || day > this.today) return 0;
+    const policy = this.stored(product, subject).find(period => period.start_day === cover.start_day);
+    if (!policy || day >= policy.end_day + terms.report_days) return 0;
+    if (product === 'credit') {
+      if (cover.invoice === undefined || policy.claimed_invoices?.includes(cover.invoice)) return 0;
+    } else if (policy.last_claim_day !== null && (product === 'medical' || policy.last_claim_day >= cover.day)) return 0;
+    return Math.max(0, Math.min(cover.amount, policy.limit - policy.paid));
+  }
+
+  public claim(product: InsuranceProduct, subject: string, cover: InsuranceCover | null | undefined, day = this.today): number {
+    const amount = this.benefit(product, subject, cover, day);
+    if (!cover || amount <= 0) return 0;
+    const policy = this.stored(product, subject).find(period => period.start_day === cover.start_day)!;
+    policy.paid += amount;
+    if (product === 'credit' && cover.invoice !== undefined) (policy.claimed_invoices ??= []).push(cover.invoice);
+    else policy.last_claim_day = cover.day;
+    return amount;
+  }
+
+  public medicalCost(full: number, day: number): number {
+    return full - this.benefit('medical', 'player', this.record('medical', 'player', full, day));
+  }
+
+  public settleMedical(full: number, day: number): void {
+    this.claim('medical', 'player', this.record('medical', 'player', full, day));
+  }
+}

@@ -36,14 +36,16 @@ function configure(core: MaplebirchCore): void {
     );
   }
   VanillaPlus(core);
-  if (core.get('Finance')) {
+  const finance = core.get('Finance');
+  if (finance) {
     // 医疗减免沿用 DoLX 的通胀显示、余额判定与两条原生治疗分支。
+    finance.medical.canAfford = amount => (setup as typeof setup & { inflation: { canAfford(amount: number, source: string): boolean } }).inflation.canAfford(amount, 'hospitalParasiteRemoval');
     const hospitalRules = locationPassage['Hospital Parasite'] ?? [];
     locationPassage['Hospital Parasite'] = [
-      ...hospitalRules.filter(rule => !rule.to?.includes('donations.aid.fee')),
-      { srcmatchgroup: /<<printprice 25000>>/g, to: '<<printprice `maplebirch.get("Finance").donations.aid.fee`>>', expected: 4 },
-      { srcmatchgroup: /25000(?=, ["']hospitalParasiteRemoval["']\))/g, to: 'maplebirch.get("Finance").donations.aid.fee', expected: 2 },
-      { srcmatchgroup: /<<money -25000 (?=["']hospitalParasiteRemoval["']>>)/g, to: '<<money `-maplebirch.get("Finance").donations.aid.fee` ', expected: 2 }
+      ...hospitalRules.filter(rule => !rule.to?.includes('.medical.') && rule.to !== '<<deadwood-hospital-private-link>>'),
+      { srcmatchgroup: /<<printprice 25000>>/g, to: '<<printprice `maplebirch.get("Finance").medical.fee`>>', expected: 4 },
+      { srcmatchgroup: /25000(?=, ["']hospitalParasiteRemoval["']\))/g, to: 'maplebirch.get("Finance").medical.fee', expected: 2 },
+      { srcmatchgroup: /<<money -25000 ["']hospitalParasiteRemoval["']>>/g, to: '<<run maplebirch.get("Finance").medical.pay()>>', expected: 2 }
     ];
   }
   // DoLX 已有独立 NPC 第 5 档，仅移除本模组为原版补缺的三组规则。

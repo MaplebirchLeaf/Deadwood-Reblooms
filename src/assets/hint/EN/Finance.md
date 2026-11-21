@@ -27,6 +27,21 @@ Check the **journal** for current accounts and tasks, and **statistics** for cum
 
 When days pass, business and staff accounts settle on their billing dates, including orchard and Robin’s shop investments. Each day’s income comes before debts due that day; vehicle upkeep counts whole weeks.
 
+Banking and insurance days roll over at the time the game began. Limit orders are checked at 09:00 on weekdays, with weekends excluded from the order term.
+
+## Taking out cover and claiming
+
+Visit the insurance desk in the Financial Centre during weekday business hours. The policy gives its start and end dates, premium, excess and limit. New cover has a waiting period. Renew by choice near the end of a policy to start the next term as the current one ends. Cancel before a term starts to get its premium back.
+
+- **Rental leaks**: cover a property with an active tenancy. When the tenant reports a leak, the agent shows the insurer’s share of the repair. The property manager uses the same quote when arranging the work.
+- **Factory breakdown**: cover an operating factory. Ordinary machinery faults qualify for a deduction from the repair bill. The factory pays for faults from rush production and deliberate damage.
+- **Workplace injury**: share the cost of compensation for an injury during ordinary production. The worker receives the full compensation. The factory pays its share when the accident is settled.
+- **Legal cargo**: share the cost of replacing goods damaged while a factory fills a lawful order. The insurer’s share comes off the replacement bill.
+- **Trade credit**: cover ordinary trade receivables raised during the policy term. If a customer misses the due date, the factory writes off the invoice before cover pays against the unpaid balance. The payout goes into the factory’s working funds and appears separately on the invoice receipt.
+- **Paid hospital treatment**: take out cover before symptoms begin. Eligible parasite treatment receives one deduction per term, and the hospital uses the lower of its donor rate and the insured price. The free procedure is still available.
+
+Cover follows the policy in force on the incident or invoice date. Incidents that need to be settled have a short claim window after expiry. An insured invoice is settled against its original policy when the debt is written off.
+
 ## Links to street life
 
 With Street Life enabled, the financial centre bank is also the heist target, and a factory packaging line can help with supplies. An incident suspends counter service for two days; existing loans and regular bills still need attention. See **Street Life** for the route and choices.

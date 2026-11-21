@@ -6,10 +6,12 @@ import Orphanage from './Finance/Community/Orphanage';
 import Donations from './Finance/Community/Donations';
 import Industry from './Finance/Industry/Industry';
 import Company from './Finance/Company/Company';
+import Insurance from './Finance/Insurance';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
   Industry(maplebirch);
   Company(maplebirch);
+  Insurance(maplebirch);
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-journal');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
@@ -157,10 +159,10 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Hospital Parasite': [
-        // 私人除虫手术的 £250 门槛改为三种支付方式联合判断。
+        // 付款门槛与自费治疗的报价共用同一金额。
         {
           src: '<<if $money gte 25000>>',
-          to: '<<if maplebirch.get("Finance").canPay(maplebirch.get("Finance").donations.aid.fee, "hospitalParasiteRemoval")>>',
+          to: '<<if maplebirch.get("Finance").medical.canAfford(maplebirch.get("Finance").medical.fee)>>',
           expected: 1
         }
       ],
