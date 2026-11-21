@@ -1,4 +1,6 @@
+import type { InsuranceCover } from '../Finance/Insurance/Insurance';
 import type Transport from '../Transport';
+import type { Vehicle } from './Catalog';
 
 export interface RoadsideEvent {
   kind: 'breakdown' | 'bags' | 'roadblock' | 'traffic' | 'puncture' | 'load' | 'molestation' | 'police' | 'skid';
@@ -15,6 +17,8 @@ export interface RoadsideEvent {
   handover?: boolean;
   /** 本次路障战中实际协助过的乘客，供结束清理后的叙述使用。 */
   support?: string[];
+  rescue?: { subject: string; cover: InsuranceCover; paid?: number };
+  liability?: number;
   outcome?:
     | 'wait'
     | 'escape'
@@ -168,6 +172,56 @@ export default class RoadsideEvents {
     );
   }
 
+  public recordPuncture(): void {
+    const transport = this.transport;
+    const trip = transport.state.trip;
+    const event = trip?.event;
+    const vehicle = transport.vehicle;
+    if (
+      !trip ||
+      event?.kind !== 'puncture' ||
+      event.rescue ||
+      !event.started ||
+      event.resolved ||
+      event.drunk !== 0 ||
+      V.drunk > 0 ||
+      V.drugged > 0 ||
+      V.frozenValues ||
+      trip.taxi ||
+      trip.commute ||
+      transport.taxi.active ||
+      transport.model?.kind !== 'motor_vehicle' ||
+      !vehicle ||
+      vehicle.id <= 0 ||
+      vehicle.id !== trip.vehicle ||
+      vehicle.condition < 40 ||
+      (vehicle.arrears ?? 0) > 0
+    )
+      return;
+    if (this.contractUse(vehicle)) return;
+    const passengers = trip.passengers.filter(name => transport.state.passengers.includes(name));
+    const insurance = transport.core.get('Finance')?.insurance;
+    const rescue = insurance?.recordRoadside(passengers, this.punctureCost);
+    if (rescue) event.rescue = rescue;
+  }
+
+  public get punctureCost(): number {
+    return this.transport.model?.kind === 'bicycle' ? 2000 : 5000;
+  }
+
+  public get puncturePrice(): number {
+    const rescue = this.transport.state.trip?.event?.rescue;
+    const benefit = rescue ? this.transport.core.get('Finance')?.insurance.benefit('roadside', rescue.subject, rescue.cover) : 0;
+    return this.punctureCost - (benefit ?? 0);
+  }
+
+  private contractUse(vehicle: Vehicle): boolean {
+    const street = this.transport.core.get('StreetLife');
+    const cargo = street?.jobs.state.active;
+    const escort = street?.bounties.state.active;
+    return (cargo?.vehicle === vehicle.id && ['carrying', 'return'].includes(cargo.stage)) || (escort?.stage === 'escort' && escort.vehicle === vehicle.id);
+  }
+
   public can(action: RoadAction): boolean {
     if (!this.atHazard) return false;
     const event = this.transport.state.trip!.event!;
@@ -186,7 +240,7 @@ export default class RoadsideEvents {
       const repair = this.transport.model!.kind === 'bicycle' ? 'bicycle' : 'motor';
       return (
         action === 'limp' ||
-        (action === 'wait' && V.money >= (repair === 'bicycle' ? 2000 : 5000)) ||
+        (action === 'wait' && V.money >= this.puncturePrice) ||
         ((action === 'fix' || (action === 'fix_together' && !twoWheels)) &&
           this.transport.state.repair_tools[repair] &&
           this.transport.state.repair_parts[repair] > 0 &&
@@ -250,7 +304,17 @@ export default class RoadsideEvents {
         if (transport.model!.kind !== 'bicycle') transport.state.driving = Math.min(1000, transport.state.driving + 3);
       } else {
         event.outcome = 'scraped';
+        const before = vehicle.condition;
         vehicle.condition = Math.max(0, vehicle.condition - 3);
+        const motor = transport.core.get('Finance')?.insurance.motor;
+        if (motor && !trip.taxi && motor.required(vehicle)) {
+          if (trip.cover_day !== undefined && event.kind === 'traffic' && transport.model!.kind === 'motor_vehicle' && motor.liability(vehicle, 8500, trip.cover_day)) {
+            event.liability = 8500;
+          }
+          if (['traffic', 'skid', 'load'].includes(event.kind) && !(event.drunk ?? 0) && V.drunk <= 0 && !this.contractUse(vehicle)) {
+            motor.recordDamage(vehicle, before - vehicle.condition);
+          }
+        }
         minutes = 4;
         effects = '<<stress 6>>' + (transport.model!.kind !== 'motor_vehicle' ? '<<pain 2>>' : '');
       }
@@ -280,9 +344,23 @@ export default class RoadsideEvents {
       vehicle.condition = Math.max(0, vehicle.condition - 6);
       effects = '<<stress 3>>';
     } else if (event.kind === 'puncture') {
+      const price = this.puncturePrice;
+      const cash = V.money;
+      try {
+        transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${price} undefined {cashOnly: true}>>`);
+      } catch (error) {
+        event.resolved = false;
+        throw error;
+      }
+      if (V.money !== cash - price) {
+        event.resolved = false;
+        return false;
+      }
+      if (event.rescue && price < this.punctureCost) {
+        event.rescue.paid = transport.core.get('Finance')?.insurance.claim('roadside', event.rescue.subject, event.rescue.cover);
+      }
       event.outcome = 'collected';
       minutes = 30;
-      effects = `<<money -${transport.model!.kind === 'bicycle' ? 2000 : 5000}>>`;
     } else {
       event.outcome = 'wait';
       minutes = event.kind === 'roadblock' ? 10 : event.kind === 'load' ? 8 : event.kind === 'skid' ? 3 : 4;

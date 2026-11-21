@@ -233,6 +233,7 @@ export default class PropertyOutings {
         vehicle.stolen ||
         vehicle.condition <= 0 ||
         (vehicle.arrears ?? 0) > 0 ||
+        !transport.hasRoadCover(vehicle) ||
         vehicle.fuel < Math.ceil((distance * 2 + 4) * model.fuel_use * 100) / 100 ||
         (vehicle.garage !== property.id && !(vehicle.garage === null && vehicle.point === from))
       )
@@ -342,6 +343,7 @@ export default class PropertyOutings {
       vehicle.stolen ||
       vehicle.condition <= 0 ||
       (vehicle.arrears ?? 0) > 0 ||
+      !transport.hasRoadCover(vehicle) ||
       distance === null ||
       vehicle.fuel < Math.ceil((distance * 2 + 4) * model.fuel_use * 100) / 100 ||
       (plan!.activity === 'walk' && Weather.precipitation !== 'none')

@@ -536,10 +536,8 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
     passage: "Bailey's Office"
   });
 
-  // 在全局地点说明区域持续显示账户、证券资金与贷款概要。
-  maplebirch.tool.addTo('CaptionDescription', {
-    widget: 'deadwood-reblooms-finance-caption'
-  });
+  // 开户后在地点说明显示银行余额、欠款提醒和付款方式。
+  maplebirch.tool.addTo('CaptionDescription', 'deadwood-reblooms-finance-caption');
 
   Adrian(maplebirch);
   RealEstate(maplebirch);

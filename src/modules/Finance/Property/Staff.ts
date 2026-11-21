@@ -100,7 +100,7 @@ export default class PropertyStaff {
           contract.employed = false;
           this.forget(property.id, role);
           report.left.push(role);
-        } else if (this.finance.payFromBankPennies(terms[role].weeklyWage) === 'ok') {
+        } else if (this.finance.payFromBankPennies(terms[role].weeklyWage, false, day) === 'ok') {
           contract.paid_until = day + 7;
           report.paid += terms[role].weeklyWage;
         } else report.missed.push(role);

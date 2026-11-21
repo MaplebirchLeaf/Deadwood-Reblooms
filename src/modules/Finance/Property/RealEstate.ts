@@ -317,21 +317,26 @@ class RealEstate {
       if (names.includes('Robin')) return 'Robin';
       if (names.includes('Kylar')) return 'Kylar';
     }
+    if (names.includes('Kylar') && C.npc.Kylar.rage >= 60) return 'Kylar';
     if (id && names.includes('Kylar') && names.includes('Sydney')) {
       if (!(V.syndromekylar >= 1)) return 'Kylar';
       const sharing = this.managementFor(id).sharing ?? [];
       if (!sharing.includes('Kylar')) return 'Kylar';
       if (!sharing.includes('Sydney')) return 'Sydney';
-      return null;
     }
-    return names.includes('Kylar') && C.npc.Kylar.rage >= 60 ? 'Kylar' : null;
+    return null;
+  }
+
+  public canInviteTo(id: PropertyId): boolean {
+    const management = this.state.management[id];
+    return this.owns(id) && !this.isFrozen(id) && !management?.rented && (management?.auction_day ?? null) === null;
   }
 
   public sharingReady(name: string, id: PropertyId): boolean {
     if (!['Kylar', 'Sydney'].includes(name) || !(V.syndromekylar >= 1) || C.npc.Kylar.rage >= 60) return false;
     if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
     const property = this.properties.find(item => item.id === id);
-    if (!property || !this.owns(id) || this.isFrozen(id) || this.managementFor(id).rented || property.resident_capacity < 2 || !property.rooms.guest || !this.furniture.doubleBed(id)) return false;
+    if (!property || !this.canInviteTo(id) || property.resident_capacity < 2 || !property.rooms.guest || !this.furniture.doubleBed(id)) return false;
     if (!['Kylar', 'Sydney'].every(npc => window.isLoveInterest(npc) && C.npc[npc]?.init === 1 && ['active', 'rescued'].includes(C.npc[npc].state))) return false;
     const residents = this.residentsAt(id).map(profile => profile.id);
     return residents.includes(name === 'Kylar' ? 'Sydney' : 'Kylar') || (residents.length === 1 && residents[0] === name);
@@ -348,7 +353,7 @@ class RealEstate {
   public inviteResident(name: string, id: PropertyId): boolean {
     this.pruneResidents();
     const property = this.properties.find(item => item.id === id);
-    if (!property || !this.owns(id) || this.managementFor(id).rented || this.isFrozen(id)) return false;
+    if (!property || !this.canInviteTo(id)) return false;
     const profile = this.residentProfiles.find(item => item.id === name);
     if (!profile || !window.isLoveInterest(name)) return false;
     const residents = (this.state.residents[id] ??= []);

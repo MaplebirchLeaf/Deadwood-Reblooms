@@ -89,9 +89,12 @@ export default class Shop {
     return true;
   }
 
-  public get repairCost(): number {
+  public get repairQuote(): { gross: number; cover: number; cost: number } {
     const { vehicle, model } = this.transport;
-    return vehicle && model ? Math.ceil((100 - vehicle.condition) * model.price * 0.0008) : 0;
+    if (!vehicle || !model) return { gross: 0, cover: 0, cost: 0 };
+    const gross = Math.ceil((100 - vehicle.condition) * model.price * 0.0008);
+    const cover = model.kind === 'bicycle' ? 0 : (this.transport.core.get('Finance')?.insurance.motor.repairCover(vehicle, gross) ?? 0);
+    return { gross, cover, cost: gross - cover };
   }
 
   public get repairMinutes(): number {
@@ -145,18 +148,29 @@ export default class Shop {
     if (action === 'sell') {
       if ((vehicle.arrears ?? 0) > 0 || transport.taxi.state.shift?.vehicle === vehicle.id) return false;
       transport.core.SugarCube.Wikifier.wikifyEval(`<<money ${Math.floor((model.price * vehicle.condition) / 200)}>>`);
+      transport.core.get('Finance')?.insurance.motor.close(vehicle);
       this.state.vehicles = this.state.vehicles.filter(item => item.id !== vehicle.id);
       this.state.selected = null;
       this.state.notice = 'sold';
       return true;
     }
-    const cost = action === 'repair' ? this.repairCost : this.fuelCost;
-    const minutes = action === 'repair' ? this.repairMinutes : 5;
-    if (cost <= 0 || !transport.canPay(cost)) return false;
-    transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${cost} 'transport'>>`);
-    if (action === 'repair') vehicle.condition = 100;
-    else vehicle.fuel = model.tank;
-    this.state.notice = action === 'repair' ? 'repaired' : 'fuelled';
+    const repair = action === 'repair' ? this.repairQuote : null;
+    const cost = repair?.cost ?? this.fuelCost;
+    const minutes = repair ? this.repairMinutes : 5;
+    if ((repair?.gross ?? cost) <= 0 || !transport.canPay(cost)) return false;
+    if (cost > 0) {
+      const spent = V.moneyStats.transport?.spentCount ?? 0;
+      transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${cost} 'transport'>>`);
+      if (repair && (V.moneyStats.transport?.spentCount ?? 0) <= spent) return false;
+    }
+    if (repair) {
+      // 理赔仍需读取维修前的车况。先确认扣款，再核销事故记录。
+      transport.core.get('Finance')?.insurance.motor.settleRepair(vehicle, repair.gross);
+      vehicle.condition = 100;
+    } else {
+      vehicle.fuel = model.tank;
+    }
+    this.state.notice = repair ? 'repaired' : 'fuelled';
     transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
     return true;
   }

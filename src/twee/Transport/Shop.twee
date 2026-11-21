@@ -296,14 +296,19 @@
           <span class='purple'><<lanSwitch 'You cannot afford the collection fee.' '你付不起取车费用。'>></span><br>
         <</if>>
       <<elseif _shop.vehicleHere>>
-        <<if _shop.repairCost gt 0>>
-          <<lanSwitch 'Repairs: ' '维修：'>><<deadwood-transport-money _shop.repairCost>><br>
-          <<if _transport.canPay(_shop.repairCost)>>
-            <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' (' + Math.floor(_shop.repairMinutes / 60) + ':' + String(_shop.repairMinutes % 60).padStart(2, '0') + ')'`>>
-              <<if maplebirch.get('Transport').shop.service('repair') and $passage is 'Deadwood Transport Service'>>
-                <<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-service-notice', 'deadwood-transport-service')>>
-              <</if>>
-            <</lanLink>><br>
+        <<set _repair_quote to _shop.repairQuote>>
+        <<if _repair_quote.gross gt 0>>
+          <<lanSwitch 'Repairs: ' '维修：'>><<deadwood-transport-money _repair_quote.gross>><br>
+          <<if _repair_quote.cover gt 0>><<deadwood-insurance-bill _repair_quote.gross _repair_quote.cost>><</if>>
+          <<if _transport.canPay(_repair_quote.cost)>>
+            <<set _repair_vehicle_id to _transport.vehicle.id>>
+            <<capture _repair_vehicle_id>>
+              <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' (' + Math.floor(_shop.repairMinutes / 60) + ':' + String(_shop.repairMinutes % 60).padStart(2, '0') + ')'`>>
+                <<if $Transport.selected is _repair_vehicle_id and maplebirch.get('Transport').shop.service('repair') and $passage is 'Deadwood Transport Service'>>
+                  <<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-service-notice', 'deadwood-transport-service')>><<run updateMoment()>>
+                <</if>>
+              <</lanLink>><br>
+            <</capture>>
           <<else>>
             <span class='purple'><<lanSwitch 'You cannot afford the repairs.' '你付不起维修费用。'>></span><br>
           <</if>>

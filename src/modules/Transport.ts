@@ -32,6 +32,7 @@ interface Journey {
   event?: RoadsideEvent;
   taxi?: TaxiLeg;
   taxi_job?: number;
+  cover_day?: number;
 }
 
 export interface TransportState {
@@ -117,7 +118,15 @@ class Transport extends Module {
       this.events.enterPassage();
       const trip = this.state.trip;
       // 普通随车可在停车的街道继续下一程，进入别的场景或离开车辆所在街道便结束同行。
-      if (trip && !trip.commute && !trip.taxi && !this.core.get('Finance')?.realEstate.outings.travelling && !title.startsWith('Deadwood Transport') && Catalog.point(title) !== this.vehicle?.point) {
+      if (
+        trip &&
+        !trip.commute &&
+        !trip.taxi &&
+        !this.core.get('Finance')?.realEstate.outings.travelling &&
+        !title.startsWith('Deadwood Transport') &&
+        title !== 'Deadwood Reblooms Motor Insurance' &&
+        Catalog.point(title) !== this.vehicle?.point
+      ) {
         this.state.passengers = [];
         trip.passengers = [];
       }
@@ -229,6 +238,11 @@ class Transport extends Module {
     return (V.drunk <= 0 || (!this.taxi.active && !this.state.commute)) && V.drugged <= 0 && V.stress < V.stressmax && this.qualified;
   }
 
+  public hasRoadCover(vehicle: Vehicle): boolean {
+    const motor = this.core.get('Finance')?.insurance.motor;
+    return !motor?.required(vehicle) || motor.covered(vehicle);
+  }
+
   public journeyMinutes(model: VehicleModel, distance: number, trail = false): number {
     const slow = Weather.isSnow ? 1.5 : Weather.precipitation === 'rain' ? 1.2 : 1;
     const ratio = trail ? (model.kind === 'bicycle' ? 0.65 : 0.5) : model.travel_ratio;
@@ -336,9 +350,12 @@ class Transport extends Module {
 
   public startTrip(destination: string, taxi?: TaxiLeg): boolean {
     const route = this.destinations.find(route => route.id === destination);
+    const vehicle = this.vehicle;
     if (
       (taxi ? !this.taxi.validLeg(taxi, destination) : this.core.passage.title !== 'Deadwood Transport Menu' || this.taxi.active) ||
+      !vehicle ||
       !this.canDepart ||
+      (!taxi && !this.hasRoadCover(vehicle)) ||
       !route?.affordable ||
       (this.state.trip && !this.state.trip.settled)
     )
@@ -353,7 +370,7 @@ class Transport extends Module {
     if (commute && !passengers.includes(commute.npc)) return false;
     this.state.passengers = passengers;
     this.state.trip = {
-      vehicle: this.vehicle!.id,
+      vehicle: vehicle.id,
       from: this.point!,
       to: destination,
       minutes: route.minutes + (taxi === 'dropoff' && this.taxi.state.job?.service === 'calm' ? 2 : 0),
@@ -366,6 +383,7 @@ class Transport extends Module {
       commute: commute?.kind,
       taxi,
       taxi_job: taxi ? this.taxi.state.job?.id : undefined,
+      cover_day: !taxi && this.core.get('Finance')?.insurance.motor.covered(vehicle) ? Math.floor(Time.days) : undefined,
       scene: this.core.get('DeadwoodReblooms')!.rand.int(2),
       event: this.events.roll(destination, route.minutes, !!commute)
     };
@@ -411,6 +429,7 @@ class Transport extends Module {
       return false;
     }
     if (pending) {
+      this.events.recordPuncture();
       vehicle.point = trip.event!.point!;
       vehicle.garage = null;
       this.state.origin = vehicle.point;

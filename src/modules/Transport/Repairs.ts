@@ -54,8 +54,11 @@ export default class Repairs {
     if (this.transport.core.passage.title !== 'Deadwood Transport Menu') return false;
     const amount = this.amount;
     if (amount <= 0) return false;
-    this.transport.vehicle!.condition = Math.round((this.transport.vehicle!.condition + amount) * 100) / 100;
+    const vehicle = this.transport.vehicle!;
+    const previous = vehicle.condition;
+    vehicle.condition = Math.round((previous + amount) * 100) / 100;
     this.transport.state.repair_parts[this.kind]--;
+    this.transport.core.get('Finance')?.insurance.motor.repaired(vehicle, vehicle.condition - previous);
     this.transport.state.notice = 'patched';
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${terms[this.kind].minutes}>>`);
     return true;

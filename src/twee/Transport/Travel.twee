@@ -9,6 +9,11 @@
   <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print maplebirch.t(_transport.model.name)>></b> — <<print _transport.catalog.name(_transport.point)>><<deadwood-street-bounty-transit _transport.vehicle.id>><br><br>
   <<deadwood-taxi-menu>>
   <<if !_transport.taxi.active>>
+    <<if maplebirch.get('Finance')?.insurance.motor.required(_transport.vehicle)>>
+      <<icon 'finance/motor-policy.png'>><<lanLink ['Motor insurance', '车辆保险'] 'Deadwood Reblooms Motor Insurance'>>
+        <<set $Finance.insurance.motor_vehicle to maplebirch.get('Transport').vehicle.id, $Finance.last_result to null>>
+      <</lanLink>><br><br>
+    <</if>>
     <<if (_transport.vehicle.arrears ?? 0) gt 0>>
       <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<deadwood-transport-money _transport.vehicle.arrears>><br>
       <<if $money gte _transport.vehicle.arrears>>
@@ -75,7 +80,7 @@
         <</lanLink>><br>
       <</if>><br>
     <</if>>
-    <<if !_transport.canDepart>>
+    <<if !_transport.canDepart or !_transport.hasRoadCover(_transport.vehicle)>>
       <<if _transport.vehicle.condition lte 0>>
         <span class='red'><<lanSwitch 'It needs repairs before you can use it.' '修好之前，它没法上路。'>></span>
       <<elseif (_transport.vehicle.arrears ?? 0) gt 0>>
@@ -84,6 +89,8 @@
         <<lanSwitch 'It is parked in the garage.' '它停在车库里。'>>
       <<elseif !_transport.qualified>>
         <span class='purple'><<lanSwitch 'You need a licence for this vehicle.' '你需要相应的驾驶资格。'>></span>
+      <<elseif !_transport.hasRoadCover(_transport.vehicle)>>
+        <span class='purple'><<lanSwitch 'You need third-party insurance before you can set off.' '投保第三者责任险后才能上路。'>></span>
       <<else>>
         <span class='purple'><<lanSwitch 'You cannot use it in your current condition.' '你现在的状况不适合出行。'>></span>
       <</if>><br><br>

@@ -153,6 +153,7 @@ export default class Commute {
         vehicle.garage === null &&
         vehicle.condition > 0 &&
         !(vehicle.arrears ?? 0) &&
+        this.transport.hasRoadCover(vehicle) &&
         Number.isFinite(distance) &&
         vehicle.fuel >= Math.ceil(distance * model.fuel_use * 100) / 100
       );

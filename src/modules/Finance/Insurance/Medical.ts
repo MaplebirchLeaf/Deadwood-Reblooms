@@ -18,7 +18,7 @@ export default class Medical {
   }
 
   public observe(previous: boolean): void {
-    if (V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (!V.Finance || V.replayScene || V.statFreeze || V.frozenValues) return;
     if (!this.hasCondition) this.finance.state.medical_onset = null;
     else if (!previous) this.finance.state.medical_onset = Math.floor(Time.days);
   }

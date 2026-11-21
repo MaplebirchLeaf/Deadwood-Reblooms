@@ -43,16 +43,15 @@
   <</if>>
 <</widget>>
 
-<!-- 全局地点说明：常驻显示账户概要，并只在下方留出间距。 -->
 <<widget 'deadwood-reblooms-finance-caption'>>
-  <span id='dr-finance-caption' class='dr-finance-caption'><<deadwood-reblooms-finance-caption-content>></span><br>
+  <span id='dr-finance-caption' class='dr-finance-caption'><<deadwood-reblooms-finance-caption-content>></span>
 <</widget>>
 
 <!-- 侧栏只显示银行余额、档位与欠款提醒，证券明细与还款日程集中在日志。 -->
 <<widget 'deadwood-reblooms-finance-caption-content'>>
   <<if $Finance.bank.opened>>
     <span class='dr-finance-caption-grid'>
-      <span><<lanSwitch 'Account tier' '账户档位'>></span>
+      <span><<lanSwitch 'Account tier' '账户等级'>></span>
       <span>
         <<switch $Finance.bank.account_tier>>
           <<case 'premier'>><i class='green'><<lanSwitch 'Premier' '尊享'>></i>
@@ -60,29 +59,27 @@
           <<default>><i class='white'><<lanSwitch 'Current' '普通'>></i>
         <</switch>>
       </span>
-      <span><<lanSwitch 'Bank account' '银行账户'>></span>
+      <span><<lanSwitch 'Bank balance' '银行余额'>></span>
       <span><<deadwood-reblooms-finance-money $Finance.bank.balance>></span>
-    <<if $Finance.bank.credit_debt gt 0>>
-      <span class='red'><<lanSwitch 'Credit balance' '信用卡欠款'>></span>
-      <span><<deadwood-reblooms-finance-money $Finance.bank.credit_debt 'red'>></span>
-      <<if $Finance.bank.credit_missed_payments gt 0>>
-        <span class='red'><<lanSwitch 'Credit payments missed' '信用卡逾期次数'>></span>
-        <span class='red'><<= $Finance.bank.credit_missed_payments>></span>
+      <<if $Finance.bank.credit_debt gt 0>>
+        <span class='red'><<lanSwitch 'Credit balance' '信用卡欠款'>></span>
+        <span><<deadwood-reblooms-finance-money $Finance.bank.credit_debt 'red'>></span>
+        <<if $Finance.bank.credit_missed_payments gt 0>>
+          <span class='red'><<lanSwitch 'Credit payments missed' '信用卡逾期次数'>></span>
+          <span class='red'><<= $Finance.bank.credit_missed_payments>></span>
+        <</if>>
       <</if>>
-    <</if>>
-    <<if $Finance.bank.loan_debt gt 0>>
-      <span class='red'><<lanSwitch 'Loan balance' '贷款余额'>></span>
-      <span><<deadwood-reblooms-finance-money $Finance.bank.loan_debt 'red'>></span>
-      <<if $Finance.bank.loan_missed_payments gt 0>>
-        <span class='red'><<lanSwitch 'Loan payments missed' '贷款漏还次数'>></span>
-        <span class='red'><<= $Finance.bank.loan_missed_payments>></span>
+      <<if $Finance.bank.loan_debt gt 0>>
+        <span class='red'><<lanSwitch 'Loan balance' '贷款余额'>></span>
+        <span><<deadwood-reblooms-finance-money $Finance.bank.loan_debt 'red'>></span>
+        <<if $Finance.bank.loan_missed_payments gt 0>>
+          <span class='red'><<lanSwitch 'Loan payments missed' '贷款漏还次数'>></span>
+          <span class='red'><<= $Finance.bank.loan_missed_payments>></span>
+        <</if>>
       <</if>>
-    <</if>>
     </span>
     <br>
-    <<deadwood-reblooms-finance-payment-method>>
-  <<else>>
-    <span class='blue'><<lanSwitch 'You have no financial accounts.' '你还没有开立金融账户。'>></span>
+    <<deadwood-reblooms-finance-payment-method>><br>
   <</if>>
 <</widget>>
 
@@ -251,21 +248,21 @@
     <<case 'share-limit'>>
       <span class='red'><<lanSwitch 'There are not enough shares available for this order.' '可交易的股票不足，无法完成这笔委托。'>></span>
     <<case 'market-closed'>>
-      <span class='red'><<lanSwitch 'The trading desk is closed.' '证券业务台已经停止营业。'>></span>
+      <span class='red'><<lanSwitch 'The trading desk is closed.' '证券交易暂不办理。'>></span>
   <</switch>>
   <<if document.getElementById('dr-finance-caption')>>
     <<replace '#dr-finance-caption'>><<deadwood-reblooms-finance-caption-content>><</replace>>
   <</if>>
 <</widget>>
 
-<!-- 金融中心导航：银行和证券柜台按营业时间开放。房产柜台集中设在大厅。 -->
+<!-- 银行、证券和保险使用相同营业时段。 -->
 <<widget 'deadwood-reblooms-finance-navigation'>>
   <<if Time.weekDay gte 2 && Time.weekDay lte 6 && Time.hour gte 9 && Time.hour lt 17>>
-    <<icon 'finance/bank-counter.png'>><<lanLink ["Bank counter", "银行柜台"] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
-    <<icon 'finance/securities-desk.png'>><<lanLink ["Securities desk", "证券业务台"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
-    <<icon 'finance/insurance-desk.png'>><<lanLink ['Insurance desk', '保险柜台'] 'Deadwood Reblooms Insurance Office'>><</lanLink>><br>
+    <<icon 'finance/bank-counter.png'>><<lanLink ["Banking", "银行业务"] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
+    <<icon 'finance/securities-desk.png'>><<lanLink ["Securities trading", "证券交易"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
+    <<icon 'finance/insurance-desk.png'>><<lanLink ['Insurance', '保险服务'] 'Deadwood Reblooms Insurance Office'>><</lanLink>><br>
   <<else>>
-    <span class='blue'><<lanSwitch 'The bank and securities counters are closed.' '银行与证券柜台已经停止营业。'>></span><br>
+    <span class='blue'><<lanSwitch 'Banking, securities trading and insurance are closed for now.' '银行、证券和保险业务暂不办理。'>></span><br>
   <</if>>
   <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
   <<icon 'property/estate-agency.png'>><<lanLink ["Estate agency", "房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>><br>
@@ -293,14 +290,14 @@
   <<option 'EN'>>
     Bronze lettering marks the stone frontage. Through the glass doors, a row of banking windows faces the hall. The securities desk sits beneath an electronic market board. The insurance and estate desks share the far wall, and an ATM hums near the entrance.
   <<option 'CN'>>
-    石砌门面上嵌着青铜字样。穿过玻璃门，一排银行窗口朝着大厅。证券业务台设在电子行情板下，保险和房产柜台沿着对面的墙排开。入口附近，自助取款机低低地响着。
+    石砌门面上嵌着青铜字样。穿过玻璃门，一排银行窗口朝着大厅。电子行情板下可以办理证券交易。保险和房产服务在大厅对面。入口附近，自助取款机低低地响着。
 <</language>>
 <<if maplebirch.get('StreetLife')?.heist.bankClosed>>
   <<lanSwitch 'A notice at the banking windows directs customers to self-service. The chairs in front of them are empty.' '银行窗口贴着转用自助服务的通知，前面的座椅空着。'>>
 <<elseif Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
   <<lanSwitch 'A printer rattles behind the glass. People wait with cards and folded paperwork in their hands.' '玻璃后面，打印机响了一阵。等候的人拿着银行卡和折好的文件。'>>
 <<elseif Time.weekDay lt 2 or Time.weekDay gt 6>>
-  <<lanSwitch 'The bank and securities windows are dark for the weekend. There is no queue at either desk.' '周末，银行与证券窗口都没有亮灯，窗口前没有等候的人。'>>
+  <<lanSwitch 'The shutters are down for the weekend. The ATM is lit beside the entrance.' '周末，几个柜台的卷帘都已拉下。入口旁的自助取款机仍亮着。'>>
 <<elseif Time.hour lt 9>>
   <<lanSwitch 'The service windows are still shut. The opening hours are displayed beside the entrance.' '业务窗口还关着，入口旁贴着营业时间。'>>
 <<else>>

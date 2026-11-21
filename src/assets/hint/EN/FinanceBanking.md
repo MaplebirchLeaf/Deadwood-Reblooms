@@ -2,11 +2,11 @@ Start by opening an account at the High Street financial centre, then apply for 
 
 ### Opening and using bank services
 
-1. Open a free bank account and deposit carried cash. Apply for a free debit card to spend those deposits at merchants.
+1. Open a free account under **Banking** and deposit carried cash. Apply for a free debit card to spend those deposits at merchants.
 2. Apply separately for a free credit card. Purchases create debt rather than directly consuming deposits. A personal loan is a different service, not another name for available card credit.
 3. Set your preferred payment method before visiting a supported merchant. It tries that method first, then other available methods if necessary. The method actually used becomes the new preference.
 4. Cash-only stalls still require carried cash. Withdraw bank funds if needed. A credit cash advance has a **5% fee**, unlike ordinary card purchases.
-5. Open a separate brokerage account at its counter and transfer funds from the bank. Brokerage cash, bank deposits and stock value are separate. Shares are bought with brokerage cash.
+5. Open a separate brokerage account under **Securities trading** and transfer funds from the bank. Brokerage cash, bank deposits and stock value are separate. Shares are bought with brokerage cash.
 
 | Account tier | Account age and highest net-balance requirements                                          | Credit limit                      | Personal-loan limit               | Weekly ATM limit                  |
 | ------------ | ----------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- | --------------------------------- |
@@ -45,7 +45,7 @@ Ordinary quotes include expected business growth of **0.02%–0.08% per trading 
 
 ### Shares, financing and futures
 
-Open a bank account, then a brokerage account at the **securities desk**, and transfer money from the bank. The shares page shows quotes, held and sellable quantities, cost basis and profit or loss. Ordinary shares must be paid for in full. Buying and selling charge a fee, and weekly distributions enter brokerage cash.
+Open a bank account, then a brokerage account under **Securities trading**, and transfer money from the bank. The shares page shows quotes, held and sellable quantities, cost basis and profit or loss. Ordinary shares must be paid for in full. Buying and selling charge a fee, and weekly distributions enter brokerage cash.
 
 A long position profits when prices rise; a short position profits when they fall. Financing and futures require a margin deposit, but gains and losses follow the full position value. Choose a security, quantity and leverage, then select **Check the quote** to review the margin, fee and funds required.
 
@@ -86,10 +86,10 @@ Set stop-loss and take-profit orders from the positions page. Triggers use a per
 The Financial Daily prints closing prices, price movements and local business news from the latest completed trading day. Copies remain available on weekends, using the latest trading close. <span class="blue">The journal records the most recent copy you actually read. Its figures do not update automatically on later days.</span>
 
 - **Street paper seller:** between 06:00 and 12:00, you may encounter a seller on High Street or Danube Street. A copy costs <span class="gold">£1</span> in cash, with ten minutes to buy and read it.
-- **Securities desk:** a communal copy is available in the waiting area, Monday–Friday, 09:00–17:00. Reading is free and takes ten minutes. Reading the same day's copy again takes no additional time.
+- **Securities trading:** a communal copy is available in the waiting area, Monday–Friday, 09:00–17:00. Reading is free and takes ten minutes. Reading the same day's copy again takes no additional time.
 - **Orphanage loft reading nook:** choose the native newspaper action to read its business pages during the existing twenty-minute action.
 
-Printed figures are a record. Check the securities desk for the price used when placing an order.
+Printed figures are a record. Check the current quote under **Securities trading** before placing an order.
 
 ### Business borrowing and recovery debt
 
