@@ -3,7 +3,7 @@
 <<widget 'deadwood-street-bailey-landry-link'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.available and _bailey_work.offer>>
-    <<icon 'street/tools-case.png'>><<lanLink ['Ask about the delivery being held up', '问问被扣下的货物'] 'Deadwood Street Bailey Job'>><<endevent>><</lanLink>><br>
+    <<icon 'street/tools-case.png'>><<lanLink ['Ask about the held goods', '打听被扣的货'] 'Deadwood Street Bailey Job'>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -16,7 +16,7 @@
         <<icon 'street/tools-case.png'>><<lanLink ['Ask about the delivery', '问问运货的事'] 'Deadwood Street Bailey Delivery'>><<endevent>><</lanLink>><br>
       <</if>>
       <<if _bailey_work.state.finished and (!_bailey_work.state.discussed or (!_bailey_work.state.invitation and ['negotiated', 'paid', 'fight'].includes(_bailey_work.state.resolution)))>>
-        <<socialiseicon 'ask'>><<lanLink ['Speak to Bailey about the held delivery (0:05)', '和贝利谈谈那批被扣的货 (0:05)'] 'Deadwood Street Bailey'>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Bailey about the goods (0:05)', '问贝利扣货的事 (0:05)'] 'Deadwood Street Bailey'>>
           <<if _bailey_work.available and _bailey_work.atHome>>
             <<endevent>><<pass 5>>
             <<if _bailey_work.available and _bailey_work.atHome and !$nextPassage and !$nextPassageCheck>><<set _bailey_work.state.discussed to true>><</if>>
@@ -115,25 +115,25 @@
   <</if>>
   <<if _bailey_work.available and _bailey_work.seized and !_bailey_work.jobs.expired>>
     <<if _bailey_work.canNegotiate>>
-      <<socialiseicon 'angry'>><<lanLink ['Challenge the charge using the delivery note (0:05)', '拿送货单据理力争 (0:05)'] 'Deadwood Street Cargo'>>
+      <<socialiseicon 'angry'>><<lanLink ['Dispute the charge (0:05)', '拿送货单交涉 (0:05)'] 'Deadwood Street Cargo'>>
         <<deadwood-street-bailey-resolve 'negotiated'>>
       <</lanLink>><br>
     <<else>>
       <span class='grey'><<lanSwitch 'You cannot yet make a convincing case for releasing the crate.' '你暂时还没有足够的说服力，让对方放行这只箱子。'>></span><br>
     <</if>>
     <<if maplebirch.get('Finance')?.canPay(_bailey_work.terms.fee, 'pub') ?? $money gte _bailey_work.terms.fee>>
-      <<highicon>><<lanLink ['Pay the storage charge (0:05)', '付清所谓的保管费 (0:05)'] 'Deadwood Street Cargo'>>
+      <<highicon>><<lanLink ['Pay the storage fee (0:05)', '付保管费 (0:05)'] 'Deadwood Street Cargo'>>
         <<deadwood-street-bailey-resolve 'paid'>>
       <</lanLink>> · <<printmoney _bailey_work.terms.fee>><br>
     <<else>>
-      <span class='grey'><<lanSwitch 'Pay the storage charge' '付清所谓的保管费'>> · <<printmoney _bailey_work.terms.fee>></span><br>
+      <span class='grey'><<lanSwitch 'Pay the storage fee' '付保管费'>> · <<printmoney _bailey_work.terms.fee>></span><br>
     <</if>>
     <<lanLink ['Force your way to the crate', '强行取回木箱']>><<deadwood-street-bailey-resolve 'fight'>><</lanLink>><<dangerousText>><br>
     <<language>>
       <<option 'EN'>>
-        <span class='blue'>Landry will not reimburse this charge. You can take the note to Detective Grant at the station during the day, or tell Landry you cannot finish. Neither choice delivers the goods.</span>
+        <span class='blue'>Landry won’t cover the charge. You can take the note to Grant at the station during the day or call off the job with Landry.</span>
       <<option 'CN'>>
-        <span class='blue'>兰德里不会报销这笔费用。你也可以白天带单据去警局找格兰特，或告诉兰德里无法完成。这两种选择都不算交付货物。</span>
+        <span class='blue'>这笔钱兰德里不报销。白天可以带单子去警局找格兰特，也可以回去找兰德里取消。</span>
     <</language>><br><br>
   <</if>>
 <</widget>>
@@ -141,7 +141,7 @@
 <<widget 'deadwood-street-bailey-police-link'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.available and _bailey_work.seized and _bailey_work.state.witnessed and !_bailey_work.jobs.expired and !maplebirch.get('StreetLife').bounties.wanted and Time.hour gte 8 and Time.hour lt 18 and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-    <<icon 'street/detective-notebook.png'>><<lanLink ['Submit the held delivery note (0:10)', '提交被扣货物的送货单 (0:10)'] 'Deadwood Street Detective'>>
+    <<icon 'street/detective-notebook.png'>><<lanLink ['Hand in the delivery note (0:10)', '交送货单 (0:10)'] 'Deadwood Street Detective'>>
       <<deadwood-street-bailey-resolve 'reported'>>
     <</lanLink>><<glove 'Grant'>><br>
     <<language>>
@@ -248,7 +248,7 @@
     <<option 'CN'>>
       <span class='blue'>按时完成可得 <span class='gold'>£200</span>。若支付 <span class='gold'>£100</span> 费用，最后剩下 <span class='gold'>£100</span>。迟到交货扣四分之一报酬，再过 24 小时收货方将不收货。提交线索或放弃运送都没有报酬。</span>
   <</language>><br><br>
-  <<icon _bailey_offer.icon>><<lanLink ['Take the delivery note (0:05)', '接下差事并拿上送货单 (0:05)'] 'Deadwood Street Jobs'>>
+  <<icon _bailey_offer.icon>><<lanLink ['Take the job (0:05)', '接下差事 (0:05)'] 'Deadwood Street Jobs'>>
     <<if _bailey_work.available and _bailey_work.offer and _bailey_work.jobs.act('accept', 'bailey_cargo')>><<pass 5>><</if>>
   <</lanLink>><br>
 <<else>>
@@ -337,10 +337,10 @@
         <</if>>
     <</language>><br><br>
     <<if !_bailey_work.state.invitation>>
-      <<socialiseicon 'ask'>><<lanLink ['Agree to hear the terms before deciding', '先听听条件'] 'Deadwood Street Bailey Delivery'>>
+      <<socialiseicon 'ask'>><<lanLink ['Hear the terms', '先听听条件'] 'Deadwood Street Bailey Delivery'>>
         <<if _bailey_work.available and _bailey_work.atHome and _bailey_work.state.finished and !_bailey_work.state.invitation>><<set _bailey_work.state.invitation to 'interested'>><</if>>
       <</lanLink>><br>
-      <<refuseicon>><<lanLink ['Decline further deliveries', '拒绝后续运送差事'] 'Deadwood Street Bailey'>>
+      <<refuseicon>><<lanLink ['Decline more work', '不再接活'] 'Deadwood Street Bailey'>>
         <<if _bailey_work.available and _bailey_work.atHome and _bailey_work.state.finished and !_bailey_work.state.invitation>><<set _bailey_work.state.invitation to 'declined'>><</if>>
       <</lanLink>><br>
     <<elseif _bailey_work.state.invitation is 'interested'>>
@@ -376,14 +376,14 @@
       <<if _bailey_work.peer>>
         “就这一趟。做完拿钱，别想太多。”<<He>>把单子推到你们之间。
       <<elseif _bailey_work.free>>
-        “你要听价钱。这就是。”
+        “报酬都写在这儿。”
       <<else>>
         “这是做事拿钱，不是减房租。别搞混了。”
       <</if>>“箱子丢了，或者拖得太久，一分钱也没有。送不了，就退回装卸门。”
   <</language>><br><br>
   <<lanSwitch 'Fee: ' '报酬：'>><<printmoney _bailey_offer.fee>><br>
   <<lanSwitch 'Delivery deadline: ' '交货时限：'>><<= _bailey_offer.deadline_hours>> <<lanSwitch 'hours' '小时'>><br>
-  <span class='blue'><<lanSwitch 'The paperwork lists replacement parts. No grace period. Bring the signed receipt back to Bailey during visiting hours to be paid.' '单据注明货物是替换零件，交货没有宽限时间。完成后，在会面时间把签收凭据交给贝利领取报酬。'>></span><br><br>
+  <span class='blue'><<lanSwitch 'No late deliveries. Bring the receipt to Bailey during visiting hours to get paid.' '过了期限就不能交货。趁贝利能见客时带签收单去领钱。'>></span><br><br>
   <<icon 'street/tools-case.png'>><<lanLink ['Take the delivery note (0:05)', '拿上送货单 (0:05)'] 'Deadwood Street Bailey Delivery'>>
     <<run _bailey_work.jobs.act('accept', 'bailey_delivery')>>
   <</lanLink>><br>
@@ -397,7 +397,7 @@
       <<if _bailey_job.stage is 'settlement'>>
         Bailey holds your receipt flat against the desk and reads the signature. "They took it, then." <<He>> reaches for the delivery note to compare the two.
       <<elseif _bailey_work.jobs.lost>>
-        "Where's the box?" Bailey asks. You explain what happened to the vehicle. <<His>> expression does not change. "That's not a signature."
+        "Where's the box?" Bailey asks. You explain what happened to the vehicle. <<His>> expression does not change. "No signature. No pay."
       <<elseif _bailey_work.jobs.expired>>
         Bailey looks at the date on the delivery note. "Too late. Take it back if you've collected it."
       <<else>>
@@ -407,7 +407,7 @@
       <<if _bailey_job.stage is 'settlement'>>
         贝利把签收凭据按在桌上，看过签名。“他们收下了。”<<He>>伸手拿过送货单，准备核对。
       <<elseif _bailey_work.jobs.lost>>
-        “箱子呢？”贝利问。你解释了载货车辆的事。<<His>>脸色没有变化。“这可不是签名。”
+        “箱子呢？”贝利问。听你说完车的事，<<His>>脸色没变。“没签收单就没钱。”
       <<elseif _bailey_work.jobs.expired>>
         贝利看了眼送货单上的日期。“晚了。要是已经拿了货，就退回去。”
       <<else>>
@@ -416,11 +416,11 @@
   <</language>><br><br>
   <<deadwood-street-job-status>>
   <<if _bailey_job.stage is 'settlement'>>
-    <<icon 'street/job-payment.png'>><<lanLink ['Hand over the receipt (0:05)', '交回签收凭据 (0:05)'] 'Deadwood Street Bailey Delivery'>>
+    <<icon 'street/job-payment.png'>><<lanLink ['Hand over the receipt (0:05)', '交签收单 (0:05)'] 'Deadwood Street Bailey Delivery'>>
       <<run _bailey_work.jobs.act('pay')>>
     <</lanLink>><br>
   <<elseif _bailey_job.stage is 'pickup' or _bailey_work.jobs.lost>>
-    <<refuseicon>><<lanLink ['Tell Bailey you cannot finish (0:05)', '告诉贝利无法完成 (0:05)'] 'Deadwood Street Bailey Delivery'>>
+    <<refuseicon>><<lanLink ['Call it off (0:05)', '告诉贝利送不成了 (0:05)'] 'Deadwood Street Bailey Delivery'>>
       <<run _bailey_work.jobs.act('cancel')>>
     <</lanLink>><br>
   <</if>>

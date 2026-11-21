@@ -29,7 +29,7 @@
 <<widget 'deadwood-reblooms-finance-high-street'>>
   <<set _finance_heist to maplebirch.get('StreetLife')?.heist>>
   <<if _finance_heist?.inAction and _finance_heist.state.campaign?.bank_step gte 6 and _finance_heist.available>>
-    <<icon 'street/heist-plan.png'>><<lanLink ['Continue getting clear of the bank', '继续从银行附近脱身'] 'Deadwood Street Heist'>><<endevent>><</lanLink>><br>
+    <<icon 'street/heist-plan.png'>><<lanLink ['Get away from the bank', '撤离银行'] 'Deadwood Street Heist'>><<endevent>><</lanLink>><br>
   <</if>>
   <<icon 'finance/financial-centre.png'>><<lanLink ['Financial centre (0:02)', '金融中心 (0:02)'] 'Deadwood Reblooms Financial Centre'>><<pass 2>><</lanLink>>
   <br>
@@ -38,7 +38,7 @@
 <!-- 贝利银行授权入口：只有玩家开立账户后，才能主动向贝利提出。 -->
 <<widget 'deadwood-reblooms-finance-bailey-bank-option'>>
   <<if _options is 1 && $Finance.bank.opened && !$Finance.bank.bailey_knows_account>>
-    <<socialiseicon 'ask'>><<lanLink ['Tell Bailey about your bank account', '告诉贝利你的银行账户'] 'Deadwood Reblooms Bailey Bank Account'>><</lanLink>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk to Bailey about rent', '和贝利谈交租'] 'Deadwood Reblooms Bailey Bank Account'>><</lanLink>>
     <br>
   <</if>>
 <</widget>>
@@ -65,7 +65,7 @@
         <span class='red'><<lanSwitch 'Credit balance' '信用卡欠款'>></span>
         <span><<deadwood-reblooms-finance-money $Finance.bank.credit_debt 'red'>></span>
         <<if $Finance.bank.credit_missed_payments gt 0>>
-          <span class='red'><<lanSwitch 'Credit payments missed' '信用卡逾期次数'>></span>
+          <span class='red'><<lanSwitch 'Missed card payments' '信用卡逾期'>></span>
           <span class='red'><<= $Finance.bank.credit_missed_payments>></span>
         <</if>>
       <</if>>
@@ -73,7 +73,7 @@
         <span class='red'><<lanSwitch 'Loan balance' '贷款余额'>></span>
         <span><<deadwood-reblooms-finance-money $Finance.bank.loan_debt 'red'>></span>
         <<if $Finance.bank.loan_missed_payments gt 0>>
-          <span class='red'><<lanSwitch 'Loan payments missed' '贷款漏还次数'>></span>
+          <span class='red'><<lanSwitch 'Missed loan payments' '贷款逾期'>></span>
           <span class='red'><<= $Finance.bank.loan_missed_payments>></span>
         <</if>>
       <</if>>
@@ -204,27 +204,27 @@
 <<widget 'deadwood-reblooms-finance-result'>>
   <<switch _args[0]>>
     <<case 'ok'>>
-      <span class='green'><<lanSwitch 'Transaction completed.' '交易已完成。'>></span>
+      <span class='green'><<lanSwitch 'Done.' '办好了。'>></span>
     <<case 'already-open'>>
       <span class='red'><<lanSwitch 'This account is already open.' '你已经开过这个账户。'>></span>
     <<case 'already-owned'>>
       <span class='red'><<lanSwitch 'You already have this card.' '你已经持有这张卡。'>></span>
     <<case 'invalid-amount'>>
-      <span class='red'><<lanSwitch 'Enter a valid positive amount.' '请输入有效的正数金额。'>></span>
+      <span class='red'><<lanSwitch 'Enter an amount above zero.' '请输入大于零的金额。'>></span>
     <<case 'invalid-term'>>
-      <span class='red'><<lanSwitch 'Choose a valid loan term.' '请选择有效的贷款期限。'>></span>
+      <span class='red'><<lanSwitch 'Choose a loan term.' '请选择贷款期限。'>></span>
     <<case 'bank-required'>>
-      <span class='red'><<lanSwitch 'A bank account is required.' '需要先开立银行账户。'>></span>
+      <span class='red'><<lanSwitch 'Open a bank account first.' '请先开银行账户。'>></span>
     <<case 'debit-required'>>
-      <span class='red'><<lanSwitch 'A debit card is required.' '需要持有借记卡。'>></span>
+      <span class='red'><<lanSwitch 'You’ll need a debit card.' '需要一张借记卡。'>></span>
     <<case 'atm-limit'>>
-      <span class='red'><<lanSwitch 'This withdrawal exceeds your remaining weekly ATM limit.' '本次取款超过了 ATM 本周剩余额度。'>></span>
+      <span class='red'><<lanSwitch 'That is more than you can withdraw this week.' '本周还能取的金额不够。'>></span>
     <<case 'credit-required'>>
-      <span class='red'><<lanSwitch 'A credit card is required.' '需要持有信用卡。'>></span>
+      <span class='red'><<lanSwitch 'You’ll need a credit card.' '需要一张信用卡。'>></span>
     <<case 'brokerage-required'>>
-      <span class='red'><<lanSwitch 'A securities account is required.' '需要先开立证券账户。'>></span>
+      <span class='red'><<lanSwitch 'Open a securities account first.' '请先开证券账户。'>></span>
     <<case 'insufficient-cash'>>
-      <span class='red'><<lanSwitch 'You do not have enough cash.' '你的随身现金不足。'>></span>
+      <span class='red'><<lanSwitch 'You do not have enough cash.' '你的现金不够。'>></span>
     <<case 'insufficient-bank'>>
       <span class='red'><<lanSwitch 'Your bank balance is too low.' '你的银行余额不足。'>></span>
     <<case 'insufficient-brokerage'>>
@@ -246,7 +246,7 @@
     <<case 'unsettled-shares'>>
       <span class='red'><<lanSwitch 'Newly bought shares cannot be sold until the next trading day.' '新买入的股票须等到下一交易日才能卖出。'>></span>
     <<case 'share-limit'>>
-      <span class='red'><<lanSwitch 'There are not enough shares available for this order.' '可交易的股票不足，无法完成这笔委托。'>></span>
+      <span class='red'><<lanSwitch 'There aren’t enough shares available.' '可买的股数不够。'>></span>
     <<case 'market-closed'>>
       <span class='red'><<lanSwitch 'The trading desk is closed.' '证券交易暂不办理。'>></span>
   <</switch>>
@@ -271,11 +271,11 @@
 <!-- 非营业时间：柜台关闭，只保留全天开放的 ATM。 -->
 <<widget 'deadwood-reblooms-finance-counter-closed'>>
   <<if Time.weekDay lt 2 or Time.weekDay gt 6>>
-    <<lanSwitch 'The blinds are down over the banking windows. A notice gives the weekday opening hours; the ATM is still lit beside the entrance.' '银行窗口的百叶帘拉着，告示上写着工作日的营业时间。入口旁的自助取款机仍亮着。'>>
+    <<lanSwitch 'The blinds are down. The ATM beside the entrance is still on.' '柜台拉着百叶帘。门口的自助取款机还亮着。'>>
   <<elseif Time.hour lt 9>>
-    <<lanSwitch 'The banking windows have not opened yet. Forms wait in neat stacks behind the glass.' '银行窗口还没开。玻璃后面，表格已分门别类地摞好。'>>
+    <<lanSwitch 'The banking windows haven’t opened yet.' '银行柜台还没开。'>>
   <<else>>
-    <<lanSwitch 'The banking windows are shut for the day. The cash drawers have been put away, leaving only the signs facing the hall.' '银行窗口已经结束了今天的接待。钱箱收起来了，只留下几块朝着大厅的业务牌。'>>
+    <<lanSwitch 'The banking windows have shut for the day.' '银行柜台今天已经关门了。'>>
   <</if>><br><br>
   <span class='blue'><<lanSwitch 'The counters open from 9:00 am to 5:00 pm, Monday to Friday.' '柜台营业时间为周一至周五 09:00–17:00。'>></span><br><br>
   <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
@@ -288,9 +288,9 @@
 <strong><<lanSwitch 'Financial Centre' '金融中心'>></strong><br>
 <<language>>
   <<option 'EN'>>
-    Bronze lettering marks the stone frontage. Through the glass doors, a row of banking windows faces the hall. The securities desk sits beneath an electronic market board. The insurance and estate desks share the far wall, and an ATM hums near the entrance.
+    Through the glass doors, the banking windows face the market board. The insurance desk and the estate agent are farther in. An ATM hums by the entrance.
   <<option 'CN'>>
-    石砌门面上嵌着青铜字样。穿过玻璃门，一排银行窗口朝着大厅。电子行情板下可以办理证券交易。保险和房产服务在大厅对面。入口附近，自助取款机低低地响着。
+    玻璃门里，银行窗口正对着行情板。保险和房产在大厅里侧。门边的自助取款机嗡嗡响着。
 <</language>>
 <<if maplebirch.get('StreetLife')?.heist.bankClosed>>
   <<lanSwitch 'A notice at the banking windows directs customers to self-service. The chairs in front of them are empty.' '银行窗口贴着转用自助服务的通知，前面的座椅空着。'>>
@@ -349,7 +349,7 @@
 
 <<widget 'deadwood-finance-bank-notice'>>
   <<if $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0>>
-    <span class='red'><<lanSwitch 'A payment was not covered. Two insufficient payments on the same loan or credit account send its remaining debt to collection.' '有一期还款未付足。同一笔贷款或信用卡累计两次未足额还款后，剩余欠款将转交追偿。'>></span><br>
+    <span class='red'><<lanSwitch 'You missed a payment. Miss two on the same loan or credit card and the rest of that debt goes to collection.' '有一期没还足。同一笔贷款或同一张信用卡累计两次没还足，剩下的欠款就会转去催收。'>></span><br>
   <</if>>
   <<deadwood-finance-risk-summary>>
 <</widget>>

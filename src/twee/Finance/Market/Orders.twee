@@ -31,8 +31,8 @@
       <<set _order_security_options[maplebirch.t($_security.name)] to $_security.symbol>>
     <</if>>
   <</for>>
-  <<deadwood-card 'Place a limit order' '提交限价委托'>>
-    <<lanSwitch 'Orders are checked at the next five weekday openings at 9:00. The full order trades at the opening price if your limit is met.' '委托从下一交易日起于每天 09:00 开市时检查，最多检查五个交易日。开市价达到你的限价条件时，按开市价整笔成交。'>><br><br>
+  <<deadwood-card 'New limit order' '新限价单'>>
+    <<lanSwitch 'Starting next trading day, the order is checked at 9:00 for five trading days. If the opening price meets your limit, the whole order fills at that price.' '从下一交易日起，连续五个交易日看 09:00 的开盘价。买价不高于限价，或卖价不低于限价，就按开盘价整单成交。'>><br><br>
     <<lanSwitch 'Available funds' '可用资金'>> <<deadwood-reblooms-finance-money $Finance.brokerage.cash>><br>
     <div class='dr-finance-form'>
       <label><<lanSwitch 'Security' '证券'>>
@@ -49,17 +49,17 @@
 
   <<deadwood-card 'Open orders' '待成交委托'>>
     <<if !_order_state.active.length>>
-      <<lanSwitch 'There are no open orders.' '目前没有待成交的委托。'>>
+      <<lanSwitch 'No open orders.' '暂无待成交委托。'>>
     <</if>>
     <<for _order range _order_state.active>>
       <<deadwood-finance-order-summary _order>>
       <<if _order.side is 'buy'>>
         | <<lanSwitch 'Reserved' '已预留'>> <<deadwood-reblooms-finance-money _order.reserve>>
       <</if>>
-      | <<lanSwitch 'Last opening' '最后一个开市日'>> <<deadwood-reblooms-finance-date _order.expiry_day 'date'>>
+      | <<lanSwitch 'Last chance to fill' '最晚成交日'>> <<deadwood-reblooms-finance-date _order.expiry_day 'date'>>
       <<set _order_id to _order.id>>
       <<capture _order_id>>
-        <<lanLink ['Cancel order', '撤销委托'] 'Deadwood Reblooms Financial Centre Securities Orders'>>
+        <<lanLink ['Cancel order', '撤单'] 'Deadwood Reblooms Financial Centre Securities Orders'>>
           <<set $_order_result to maplebirch.get('Finance').market.orders.cancel(_order_id)>>
           <<set $Finance.brokerage.orders.notice to $_order_result is 'ok' ? 'cancelled' : $_order_result>>
         <</lanLink>>

@@ -103,7 +103,7 @@ Taking gold curses you with undeath:
 - Defiance damage −50%, including borrowed melee weapons. Spray and effects that directly remove tentacle health are unaffected.
 - Robin's drinks, shrine tea and similar mod scenes lose the comfort of taste, while company still helps. Clear moonlight reveals your bones beside the sea or on deck.
 
-The notebook, carvings and Winter's appraisal provide leads. Lift the curse by returning **every original coin to its chest**; giving them away is insufficient. You can take them again afterwards. Winter can appraise and borrow them, but you must collect the originals. The museum keeps a cast, with a research fee paid once.
+The notebook, carvings and Winter all offer clues. To lift the curse, put **every original coin back in the chest**. Collect any you gave away or lent to the museum. You can take coins again afterwards. Winter pays you the first time they study the coins. The museum can keep a cast on display.
 
 Tell Zephyr about the cavern to arrange the original voyage of about a week, then take a boat ashore together. Back aboard, choose the return journey. Sharing gold before learning the warning curses the captain too, and coins may be given to helpful sailors. Recall every share, using evidence, crew standing, your relationship or compensation in negotiation.
 

@@ -1,6 +1,6 @@
 ## Start here
 
-Enable **Finance** and reload. Enter the financial centre from High Street and select owned-home furniture at the **furniture-shop entrance**. Select the character as a love interest before inviting them to move in.
+Enable **Finance** and reload. Enter the Financial Centre from High Street.
 
 | Goal                   | Where                                          | Prepare first                                                         |
 | ---------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
@@ -9,8 +9,6 @@ Enable **Finance** and reload. Enter the financial centre from High Street and s
 | Furnish an owned home  | Furniture-shop entrance → owned-home furniture | A purchased usable home, selected before its furniture category       |
 | Invite a love interest | Their current vanilla location                 | Love-interest selection, usable bed, capacity, no tenancy or freeze   |
 | Check bills            | Journal finance section                        | Accounts, holdings, property totals, payment dates and overdue status |
-
-<span class="teal">Property purchases, loans and recurring bills have their own bank settlement rules. They are not the same as the merchant payment preference.</span>
 
 ## Choose your route
 
@@ -21,28 +19,28 @@ Enable **Finance** and reload. Enter the financial centre from High Street and s
 | A place on Avery's board  | Business and governance | Settle three contracts → hold 20% in settled shares → pass a meeting resolution → seek control |
 | A home and cohabitants    | Homes and living        | Choose a property → pay and furnish → invite a lover where they are                            |
 
-Check the **journal** for current accounts and tasks, and **statistics** for cumulative deliveries and payments. Find the cheat options under **Cheats → Deadwood Reblooms**.
+Check the **journal** for your accounts and repayment dates. **Statistics** tracks total deliveries and payments.
 
 ## Time and accounting periods
 
-When days pass, business and staff accounts settle on their billing dates, including orchard and Robin’s shop investments. Each day’s income comes before debts due that day; vehicle upkeep counts whole weeks.
+When you skip days, business and staff accounts catch up. Income goes in before debts come out that day. Vehicle upkeep is charged by the full week.
 
 Banking and insurance days roll over at the time the game began. Limit orders are checked at 09:00 on weekdays, with weekends excluded from the order term.
 
 ## Taking out cover and claiming
 
-Choose **Insurance** at the Financial Centre during weekday business hours. The policy gives its start and end dates, premium, excess and limit. New personal, rental and factory policies have a waiting period. Renew them near the end of a term to keep cover in place. Cancel before a term starts to get its premium back.
+Choose **Insurance** at the Financial Centre on weekdays from 09:00 to 17:00. Personal and rental premiums come out of your bank account. Factory premiums come from the factory's funds. Check the policy for its start and expiry dates. Renew near expiry or cancel before it starts to get your premium back.
 
-- **Rental leaks**: cover a property with an active tenancy. When the tenant reports a leak, the agent shows the insurer’s share of the repair. The property manager uses the same quote when arranging the work.
-- **Factory breakdown**: cover an operating factory. Ordinary machinery faults qualify for a deduction from the repair bill. The factory pays for faults from rush production and deliberate damage.
-- **Workplace injury**: share the cost of compensation for an injury during ordinary production. The worker receives the full compensation. The factory pays its share when the accident is settled.
-- **Legal cargo**: share the cost of replacing goods damaged while a factory fills a lawful order. The insurer’s share comes off the replacement bill.
-- **Trade credit**: cover ordinary trade receivables raised during the policy term. If a customer misses the due date, the factory writes off the invoice before cover pays against the unpaid balance. The payout goes into the factory’s working funds and appears separately on the invoice receipt.
-- **Paid hospital treatment**: take out cover before symptoms begin. Eligible parasite treatment receives one deduction per term, and the hospital uses the lower of its donor rate and the insured price. The free procedure is still available.
-- **Companion roadside cover**: name a partner who lives with you once you have a driving licence and your own car with a passenger seat. Cover takes part of the roadside tyre repair bill once per term when that partner is with you and you are sober. Commercial trips and cars below 40% condition are excluded.
-- **Motor insurance**: a private car or motorcycle needs third-party cover before you drive it. Pay in cash at your vehicle or under **Insurance** in the Financial Centre. A new policy starts immediately, and advance renewals begin when the current term ends. Optional own damage cover comes off the garage bill after a covered collision.
+- **Rental leak cover** pays towards repairs after a tenant reports a leak. The property manager uses the same quote as the agent.
+- **Machinery breakdown cover** takes part of the cost off a repair bill when a machine breaks down during normal production.
+- **Workplace injury cover** shares the cost of treatment and lost wages when a worker is injured during normal production. The worker still gets full compensation.
+- **Factory cargo cover** takes part of the cost off the bill for replacing damaged goods on a lawful order.
+- **Trade credit cover** pays towards an ordinary factory invoice once it is written off. The payout goes into the factory's funds and is shown on the invoice receipt.
+- **Private treatment cover** pays towards one private procedure to remove body parasites per term. Take it out before symptoms start. The hospital charges whichever is lower, the donor rate or the insured price.
+- **Companion roadside cover** lets you name a partner who lives with you once you have a driving licence and a car with a passenger seat. It pays towards one roadside tyre repair per term when you drive that partner on a private trip. You must be sober and the car must have at least 40% condition.
+- **Motor insurance** is available at your vehicle or at the Financial Centre. Pay in cash and cover starts right away. Cars and motorcycles need third-party cover for public roads. With own damage cover, the garage takes the payout off the repair bill after a covered collision.
 
-Cover follows the policy in force on the incident or invoice date. Incidents that need to be settled have a short claim window after expiry. An insured invoice is settled against its original policy when the debt is written off.
+Cover depends on the date of the incident or invoice. After expiry, settle before the deadline shown on your policy.
 
 ## Links to street life
 

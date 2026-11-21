@@ -86,7 +86,7 @@
         <br>
         <<set _upkeep to maplebirch.get("Finance").realEstate.maintenanceCost(_property.id)>>
         <<if maplebirch.get('Finance').realEstate.collateralLimit(_property.id) gt 0>>
-          <<icon 'property/collateral.png'>><<lanLink ['Borrow against this property', '以这处房产抵押借款'] 'Deadwood Reblooms Property Collateral'>><<set $Finance.real_estate.collateral_property to _property.id>><</lanLink>><br>
+          <<icon 'property/collateral.png'>><<lanLink ['Borrow against the property', '用房产抵押借款'] 'Deadwood Reblooms Property Collateral'>><<set $Finance.real_estate.collateral_property to _property.id>><</lanLink>><br>
         <</if>>
         <div class='dr-finance-summary'>
           <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _management.condition>>/100</span>
@@ -108,7 +108,7 @@
             <</lanLink>><br>
           <</if>>
         <<elseif _management.auction_day isnot null>>
-          <<lanSwitch 'Auction closes on day' '拍卖结束日'>> <<=_management.auction_day>> · <<lanLink ['Withdraw listing', '撤回拍卖委托']>><<run maplebirch.get("Finance").realEstate.cancelAuction(_property.id)>><<run Dynamic.render('deadwood-property-office-properties')>><</lanLink>><br>
+          <<lanSwitch 'Auction closes on day' '拍卖结束日'>> <<=_management.auction_day>> · <<lanLink ['Withdraw listing', '取消拍卖']>><<run maplebirch.get("Finance").realEstate.cancelAuction(_property.id)>><<run Dynamic.render('deadwood-property-office-properties')>><</lanLink>><br>
         <<else>>
           <<if _management.renovation lt maplebirch.get("Finance").realEstate.mortgage.terms.rental.max_renovation_level && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
             <<set _renovation_cost to maplebirch.get("Finance").realEstate.renovationCost(_property.id)>>
@@ -154,7 +154,7 @@
           <</if>>
         <</if>>
       <<elseif !$Finance.bank.opened>>
-        <span class='blue'><i><<lanSwitch 'Open a bank account before buying.' '购买前需要开立银行账户。'>></i></span><br>
+        <span class='blue'><i><<lanSwitch 'Open a bank account before buying.' '先开户再买房。'>></i></span><br>
       <<else>>
         <<if $Finance.bank.debit_card and maplebirch.get('Finance').availableBank gte _asking_price>>
           <<icon 'property/estate-agency.png'>><<lanLink ['Buy outright', '全款购买']>>
@@ -175,14 +175,14 @@
             <span><<lanSwitch 'Required bank reserve (at most 5% of the price)' '银行准备金（不超过房价的 5%）'>></span><span><<deadwood-reblooms-finance-money _reserve>></span>
           </div>
           <<if maplebirch.get("Finance").realEstate.mortgage.canStart(_asking_price, false, $Finance.real_estate.mortgage_term)>>
-            <<icon 'property/collateral.png'>><<lanLink ['Buy with mortgage', '申请房贷购买']>>
+            <<icon 'property/collateral.png'>><<lanLink ['Buy with mortgage', '贷款买房']>>
               <<run maplebirch.get("Finance").realEstate.buyWithMortgage(_property.id, false, $Finance.real_estate.mortgage_term)>>
               <<run maplebirch.get('Finance').refresh()>>
               <<run Dynamic.render('deadwood-property-mortgage-terms')>>
               <<run Dynamic.render('deadwood-property-office-properties')>>
             <</lanLink>><br>
           <<elseif maplebirch.get("Finance").realEstate.mortgage.canStart(_asking_price, true, $Finance.real_estate.mortgage_term)>>
-            <<icon 'property/collateral.png'>><<lanLink ['Mortgage with credit card advance for down payment', '刷信用卡凑首付办房贷']>>
+            <<icon 'property/collateral.png'>><<lanLink ['Use a cash advance for the deposit', '信用卡取现凑首付']>>
               <<run maplebirch.get("Finance").realEstate.buyWithMortgage(_property.id, true, $Finance.real_estate.mortgage_term)>>
               <<run maplebirch.get('Finance').refresh()>>
               <<run Dynamic.render('deadwood-property-mortgage-terms')>>
@@ -191,7 +191,7 @@
           <<elseif $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0 or $Finance.collection.amount gt 0>>
             <span class='red'><<lanSwitch 'Clear your overdue debts before applying for a mortgage.' '请先清偿逾期债务，再申请房贷。'>></span><br>
           <<elseif maplebirch.get('Finance').availableBank lt _closing_fee + _reserve>>
-            <span class='red'><<lanSwitch 'The available balance must cover the fee and required reserve.' '可用余额不足以支付手续费并留足准备金。'>></span><br>
+            <span class='red'><<lanSwitch 'The available balance must cover the fee and required reserve.' '余额不够付手续费和留足准备金。'>></span><br>
           <<elseif $Finance.bank.debit_card>>
             <span class='red'><<lanSwitch 'The down payment or available credit is insufficient.' '首付或可用信用额度不足。'>></span><br>
           <</if>>

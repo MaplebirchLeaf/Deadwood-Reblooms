@@ -12,18 +12,18 @@
     <<lanSwitch 'Premium: ' '保费：'>><<printmoney `_motor_policy.premium(_motor_vehicle, _motor_kind)`>><br>
     <<if _motor_kind is 'damage'>>
       <<lanSwitch 'Excess per accident: ' '每起事故免赔额：'>><<printmoney `_motor_policy.excess(_motor_vehicle)`>>
-      | <<lanSwitch 'Share above the excess: ' '超出免赔额的赔付比例：'>><<= _motor_policy.config.damage.percent>>%
-      | <<lanSwitch 'Term limit: ' '每期赔付上限：'>><<printmoney _motor_policy.config.damage.limit>><br>
+      | <<lanSwitch 'Pays above excess: ' '免赔额以上赔付：'>><<= _motor_policy.config.damage.percent>>%
+      | <<lanSwitch 'Limit per term: ' '每期赔付上限：'>><<printmoney _motor_policy.config.damage.limit>><br>
     <</if>>
     <<set _motor_periods to _motor_policy.periods(_motor_vehicle, _motor_kind)>>
-    <<if !_motor_periods.length>><span class='blue'><<lanSwitch 'No cover on this vehicle.' '这辆车尚未投保。'>></span><br><</if>>
+    <<if !_motor_periods.length>><span class='blue'><<lanSwitch 'No policy.' '未投保。'>></span><br><</if>>
     <<for _motor_period range _motor_periods>>
       <<if _motor_period.start_day gt Time.days>>
-        <<lanSwitch 'Renewed cover begins on ' '续保生效于 '>><<deadwood-insurance-date _motor_period.start_day>><br>
+        <<lanSwitch 'Renewal starts: ' '续保生效：'>><<deadwood-insurance-date _motor_period.start_day>><br>
       <<elseif _motor_period.end_day lte Time.days>>
-        <<lanSwitch 'Cover has ended. Settle existing claims before ' '保期已结束。已承保的事故可结算至 '>><<deadwood-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
+        <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
       <<else>>
-        <<lanSwitch 'Cover ends on ' '保障结束于 '>><<deadwood-insurance-date _motor_period.end_day>><br>
+        <<lanSwitch 'Expires: ' '到期：'>><<deadwood-insurance-date _motor_period.end_day>><br>
       <</if>>
     <</for>>
     <<if (_motor_policy.atTransport or maplebirch.get('Finance').insurance.open) and _motor_policy.available(_motor_vehicle, _motor_kind)>>
@@ -40,28 +40,28 @@
   <<set $outside to 0, $location to 'financial_centre'>><<effects>>
 <</if>>
 <<if $Finance.last_result is 'bought'>>
-  <span class='green'><<lanSwitch 'You keep the signed policy with the vehicle papers.' '你把签好的保单收进车辆文件里。'>></span><br><br>
+  <span class='green'><<lanSwitch 'You put the policy with the vehicle papers.' '你把保单和车证放在一起。'>></span><br><br>
 <<elseif $Finance.last_result is 'unavailable'>>
-  <span class='red'><<lanSwitch 'You cannot buy this policy now.' '现在无法办理这份保单。'>></span><br><br>
+  <span class='red'><<lanSwitch 'You cannot take out this policy now.' '这份保单现在还办不了。'>></span><br><br>
 <<elseif $Finance.last_result>>
   <<deadwood-insurance-result $Finance.last_result>><br><br>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    Your car or motorcycle needs third-party cover for public roads. The insurer pays the other party for covered damage.
-    You can add own damage cover for collisions on private trips. Ordinary wear, drink-driving and paid driving are excluded. The garage deducts any claim from the repair bill.
+    A car or motorcycle needs third-party cover before it can go on public roads. It pays the other party for losses the policy covers.
+    Own damage cover helps with repairs after a collision on a private trip while sober. The garage takes the payout off your bill.
   <<option 'CN'>>
-    自家的汽车和摩托车上公共道路前须投保第三者责任险。属于承保范围的损失由保险方赔给对方。
-    车辆损失险可以另投，分担私人出行途中碰撞产生的维修费。日常磨损、酒驾和驾车营运不承保。修理厂会从账单中扣除赔款。
+    汽车和摩托车上路前得买第三者责任险。发生事故时，保险会按条款赔偿对方。
+    车辆损失险分担你自己的碰撞维修费，只保清醒驾驶的私人行程。修理厂会从账单中扣除赔款。
 <</language>><br><br>
 <<language>>
   <<option 'EN'>>
-    Pay the premium in cash. A new policy starts straight away and lasts <<= _motor_insurance.terms.term_days>> days. You can renew in the final <<= _motor_insurance.terms.renewal_days>> days, with the next term starting when the current one ends.
+    Cash only. New cover starts straight away and lasts <<= _motor_insurance.terms.term_days>> days. Renew in the last <<= _motor_insurance.terms.renewal_days>> days to keep cover in place.
   <<option 'CN'>>
-    保费以现金支付。新保单立即生效，每期 <<= _motor_insurance.terms.term_days>> 天。到期前最后 <<= _motor_insurance.terms.renewal_days>> 天可续保，下一期从本期到期时开始。
+    只收现金。新保单当场生效，每期 <<= _motor_insurance.terms.term_days>> 天。到期前 <<= _motor_insurance.terms.renewal_days>> 天可续保，下一期接着生效。
 <</language>><br><br>
 <<if !_motor.atTransport and !_motor_insurance.open>>
-  <<lanSwitch 'The insurance desk opens from nine to five on weekdays.' '保险柜台在工作日九点到十七点营业。'>><br><br>
+  <<lanSwitch 'The desk opens on weekdays from 09:00 to 17:00.' '保险窗口在工作日 09:00 到 17:00 营业。'>><br><br>
 <</if>>
 <<for _motor_vehicle range _motor.vehicles>>
   <<if !_motor.atTransport or _motor_vehicle.id is $Finance.insurance.motor_vehicle>>
@@ -78,7 +78,7 @@
     <<set $Finance.insurance.motor_vehicle to null, $Finance.last_result to null>>
   <</lanLink>>
 <<else>>
-  <<getouticon>><<lanLink ['Return to insurance', '返回保险服务'] 'Deadwood Reblooms Insurance Office'>>
+  <<getouticon>><<lanLink ['Back to insurance', '回保险窗口'] 'Deadwood Reblooms Insurance Office'>>
     <<set $Finance.last_result to null>>
   <</lanLink>>
 <</if>>

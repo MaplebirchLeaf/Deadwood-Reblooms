@@ -15,9 +15,9 @@
   <<if maplebirch.get('StreetLife')?.heist.state.identified>>
     <<language>>
       <<option 'EN'>>
-        <span class='red'>remembers seeing you during the bank robbery</span>, and keeps a firm distance.
+        <span class='red'>remembers seeing you during the bank robbery</span> and sticks to business.
       <<option 'CN'>>
-        <span class='red'>记得在银行抢劫时认出过你</span>，与你保持着明确的距离。
+        <span class='red'>记得在银行抢劫时见过你</span>，只肯和你谈业务。
     <</language>>
   <<elseif C.npc.Adrian.rage gt 0 and $Finance.adrian.last_offence is 'pressure'>>
     <<language>>
@@ -256,7 +256,7 @@
 <<widget 'deadwood-reblooms-adrian-career-link'>>
   <<deadwood-reblooms-adrian-context>>
   <<if _adrian_context.careerAvailable>>
-    <<icon 'assignment.png'>><<lanLink ["Ask about Adrian's work", '询问阿德里安的工作近况'] 'Deadwood Reblooms Adrian Career'>><</lanLink>><br>
+    <<icon 'assignment.png'>><<lanLink ["Ask about Adrian's work", '聊聊工作'] 'Deadwood Reblooms Adrian Career'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -455,7 +455,7 @@
   <</switch>>
   <br><br>
   <div id='adrian-response'>
-    <<lanLink ['Thank Adrian', '向阿德里安道谢']>>
+    <<lanLink ['Thank Adrian', '道谢']>>
       <<deadwood-reblooms-adrian-context>>
       <<if _adrian_context.present and _adrian_context.state.last_chat is Time.days and !_adrian_conversation.responseUsed>>
         <<set _adrian_conversation.responseUsed to true>>
@@ -483,14 +483,14 @@
       <</if>>
     <</lanLink>><br>
     <<switch _adrian_conversation.topic>>
-      <<case 'margin_debt' 'casino_transfer' 'business_loan'>><<set _adrian_followup to ['Check the transfers and payment dates together', '一起核对收付与到期日']>>
+      <<case 'margin_debt' 'casino_transfer' 'business_loan'>><<set _adrian_followup to ['Check payments and due dates', '核对账目和日期']>>
       <<case 'shop_shares'>><<set _adrian_followup to ['Go through the drinks-shop holding', '核对饮品店的持仓']>>
       <<case 'partnership'>><<set _adrian_followup to ['Check the ownership and buyback clauses', '核对份额与回购条款']>>
-      <<case 'management'>><<set _adrian_followup to ['Go through the managing agent’s charges', '核对物业管理的收费']>>
-      <<case 'overdue'>><<set _adrian_followup to ['Go through the statement together', '一起核对账单']>>
+      <<case 'management'>><<set _adrian_followup to ['Check the agent’s fees', '核对物业收费']>>
+      <<case 'overdue'>><<set _adrian_followup to ['Check the statement', '核对账单']>>
       <<case 'concern'>><<set _adrian_followup to ['Sit down and catch your breath', '坐下缓口气']>>
-      <<case 'home' 'property'>><<set _adrian_followup to ['Tell Adrian about your plans for the house', '聊聊你对房子的打算']>>
-      <<case 'account' 'securities'>><<set _adrian_followup to ['Ask Adrian to explain the paperwork', '请阿德里安解释表格']>>
+      <<case 'home' 'property'>><<set _adrian_followup to ['Talk about the house', '聊聊房子']>>
+      <<case 'account' 'securities'>><<set _adrian_followup to ['Ask about the forms', '问问怎么填表']>>
       <<default>><<set _adrian_followup to ['Ask how the day has been', '问问今天工作怎么样']>>
     <</switch>>
     <<lanLink _adrian_followup>>
@@ -620,25 +620,25 @@
       <</lanLink>><br>
     <</if>>
     <<if C.npc.Adrian.rage gt 0 and _adrian_context.state.last_offence>>
-      <<lanLink ['Apologise for how you spoke last time', '为上次说的话道歉']>><<deadwood-adrian-boundary 'apologise'>><</lanLink>>
+      <<lanLink ['Apologise', '为上次道歉']>><<deadwood-adrian-boundary 'apologise'>><</lanLink>>
     <<else>>
       <<if _adrian_conversation.topic is 'overdue'>>
-        <<lanLink ['Demand overdue record erased', '要求抹掉逾期记录']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
+        <<lanLink ['Demand the late record be erased', '要求抹掉逾期记录']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
       <<elseif _adrian_context.location is 'financial_centre_break'>>
-        <<lanLink ['Mock other clients', '嘲笑其他客户愚钝']>><<deadwood-adrian-boundary 'insult'>><</lanLink>><<llove 'Adrian'>>
+        <<lanLink ['Mock other clients', '嘲笑其他客户']>><<deadwood-adrian-boundary 'insult'>><</lanLink>><<llove 'Adrian'>>
       <<elseif ['account', 'securities', 'property', 'home'].includes(_adrian_conversation.topic)>>
-        <<lanLink ['Demand VIP treatment', '要求特殊优待']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
+        <<lanLink ['Demand VIP treatment', '要求优待']>><<deadwood-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
       <<else>>
-        <<lanLink ['Demand priority service', '要求插队先办业务']>><<deadwood-adrian-boundary 'queue'>><</lanLink>><<llove 'Adrian'>>
+        <<lanLink ['Demand to go first', '要求插队']>><<deadwood-adrian-boundary 'queue'>><</lanLink>><<llove 'Adrian'>>
       <</if>>
     <</if>>
   </div><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
-      Adrian is occupied, or has already left the counter. You'll have to catch up another time.
+      Adrian isn’t free. You can talk another time.
     <<option 'CN'>>
-      阿德里安正在忙，或已经离开了柜台。你得另找时间再聊。
+      阿德里安这会儿没空。改天再聊吧。
   <</language>><br><br>
 <</if>>
 <<if _adrian_context.desk>>
@@ -658,9 +658,9 @@
     <<case 0>>
       <<language>>
         <<option 'EN'>>
-          "They look at the customers you bring in, and whether those customers stay." Adrian slides an account leaflet across the desk. "I'd like to move beyond the counter. But I need a portfolio they can actually point to."<br><br>"You can name me as your regular contact. I'll handle your account enquiries. Only do it if you intend to bank here."
+          "They look at how many customers I bring in and how many stick around." Adrian slides an account leaflet across the desk. "I'd like to move beyond the counter. But I need a portfolio they can actually point to."<br><br>"If you plan to keep banking here, you can name me as your contact. Bring any account questions to me."
         <<option 'CN'>>
-          “他们会看你带来了多少客户，以及这些客户会不会留下。”阿德里安把一张账户介绍推过桌面。“我想从柜台再往前走一步。但得拿出实实在在的业务。”<br><br>“你可以指定我负责你的账户服务。以后有账户问题，就来找我。前提是，你确实打算在这里办业务。”
+          “他们看我能拉来多少客户，又能留住多少。”阿德里安把一张账户介绍推过桌面。“我想往上走一步。手上得有几份拿得出手的账户。”<br><br>“如果你打算继续在这儿办业务，可以指定我负责你的账户。有问题就来找我。”
       <</language>>
     <<case 1>>
       <<language>>
@@ -699,9 +699,9 @@
     <<case 3>>
       <<language>>
         <<option 'EN'>>
-          "The figures are there now." Adrian closes a folder of account reports. "If you're willing, I'll include your account in the portfolio for my application. They'll still interview me and check how I've handled the rest of the work."<br><br><span class='blue'>Confirm this at the counter while your qualifying deposit and payment record are still in place.</span>
+          "The figures are there now." Adrian closes a folder of account reports. "If you're willing, I'll include your account in the portfolio for my application. They'll still interview me and check how I've handled the rest of the work."<br><br><span class='blue'>Sign at the counter while your balance and payment record still qualify.</span>
         <<option 'CN'>>
-          “现在业绩已经够了。”阿德里安合上装着账户报告的文件夹。“如果你同意，我会把你的账户业务列进竞聘材料。他们还会面试我，检查我处理其他工作的情况。”<br><br><span class='blue'>保持符合条件的存款和还款记录，在柜台确认授权。</span>
+          “现在业绩已经够了。”阿德里安合上装着账户报告的文件夹。“如果你同意，我会把你的账户业务列进竞聘材料。他们还会面试我，检查我处理其他工作的情况。”<br><br><span class='blue'>存款和还款记录达标时，可在柜台签字。</span>
       <</language>>
     <<case 4>>
       <<language>>
@@ -723,16 +723,16 @@
     <<case 5>>
       <<language>>
         <<option 'EN'>>
-          "More forms. A different desk." Adrian shows you the appointment letter. <span class='gold'>Branch Manager.</span> "The accounts got me an interview. They liked my work at it too." The letter is folded away. "Thank you for trusting me with your business."<br><br><span class='green'>You qualify for the branch's preferred personal-loan rate.</span> With no missed-payment records, the weekly interest rate on new personal loans is reduced by <span class='green'>10%</span>. The rate is fixed when you borrow.
+          "A new desk. More forms." Adrian shows you the appointment letter. <span class='gold'>Branch Manager.</span> "The accounts got me an interview. They liked my work at it too." The letter is folded away. "Thank you for trusting me with your business."<br><br><span class='green'>You qualify for a lower personal-loan rate.</span> With no missed-payment records, the weekly interest rate on new personal loans is reduced by <span class='green'>10%</span>. The rate is fixed when you borrow.
         <<option 'CN'>>
-          “更多表格。一张不同的桌子。”阿德里安拿出任命信。<span class='gold'>分行经理。</span>“这些客户业务让我拿到了面试机会。面试里，他们也认可了我的工作。”信被收好。“谢谢你愿意把业务交给我。”<br><br><span class='green'>你可以享受分行的个人贷款优惠利率。</span>没有漏还记录时，新个人贷款的<span class='green'>周利率降低 10%</span>，签约时确定合同利率。
+          “换张桌子接着填表。”阿德里安拿出任命信。<span class='gold'>分行经理。</span>“这些客户业务让我拿到了面试机会。面试里，他们也认可了我的工作。”信被收好。“谢谢你愿意把业务交给我。”<br><br><span class='green'>分行给你的个人贷款利率更低了。</span>没有漏还记录时，新个人贷款的<span class='green'>周利率降低 10%</span>，签约时确定合同利率。
       <</language>>
       <<note `lanSwitch('Existing contracts, late charges and mortgage terms are unchanged.', '已有合同、逾期费用和房贷条款仍按原来的规定执行。')` 'blue'>>
   <</switch>>
   <br><br>
   <div id='adrian-career-actions'>
     <<if (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 0>>
-      <<icon 'finance/account-contact.png'>><<lanLink ['Assign Adrian as contact (0:05)', '指定负责账户服务 (0:05)']>>
+      <<icon 'finance/account-contact.png'>><<lanLink ['Assign Adrian as contact (0:05)', '请阿德里安经办 (0:05)']>>
         <<if _adrian_context.state.career is 0>>
           <<set _adrian_context.state.career to 1>><<set _adrian_context.state.business_day to Time.days>><<set _adrian_context.state.business_days to 0>>
           <<pass 5>>
@@ -747,7 +747,7 @@
         <</if>>
       <</lanLink>><br>
     <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 3 and _adrian_context.businessReady>>
-      <<icon 'company/agreement.png'>><<lanLink ['Approve bid material (0:05)', '同意计入竞聘材料 (0:05)']>>
+      <<icon 'company/agreement.png'>><<lanLink ['Approve the paperwork (0:05)', '同意列入材料 (0:05)']>>
         <<if _adrian_context.state.career is 3>>
           <<set _adrian_context.state.career to 4>><<set _adrian_context.state.career_ready_day to Time.days + 7>>
           <<pass 5>>
@@ -756,13 +756,13 @@
               <<option 'EN'>>
                 You sign the authorisation. Adrian puts it with the portfolio, ready for the internal review. "Now it's my turn. I'd better give them a good interview."
               <<option 'CN'>>
-                你签好授权，阿德里安把它放进送交内部审核的材料里。“接下来就看我了。面试得好好表现。”
+                你签了字。阿德里安把授权书夹进材料。“接下来就看我了。面试得好好表现。”
             <</language>>
           <</replace>>
         <</if>>
       <</lanLink>><br>
     <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 4 and _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask how the interview went (0:05)', '询问面试结果 (0:05)']>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask how the interview went (0:05)', '问面试结果 (0:05)']>>
         <<if _adrian_context.state.career is 4>>
           <<set _adrian_context.state.career to 5>>
           <<set C.npc.Adrian.title to 'bank manager'>><<set C.npc.Adrian.description to 'bank manager'>>
@@ -772,7 +772,7 @@
               <<option 'EN'>>
                 Adrian opens the letter. <span class='gold'>The appointment is confirmed.</span> "They approved it. I'll be moving to the new desk." A smaller leaflet follows. "Your account qualifies for our preferred loan rate. That was approved too."
               <<option 'CN'>>
-                阿德里安打开信。<span class='gold'>任命已经获批。</span>“通过了。以后我会在新的办公桌。”随后又递来一张小些的介绍单。“你的账户可以享受优惠贷款利率。这个也批下来了。”
+                阿德里安打开信。<span class='gold'>任命已经获批。</span>“通过了。以后得换个地方办公了。”随后又递来一张小些的介绍单。“你的账户可以享受优惠贷款利率。这个也批下来了。”
             <</language>>
           <</replace>>
         <</if>>
@@ -780,9 +780,9 @@
     <<elseif _adrian_context.state.career is 3 or _adrian_context.state.career is 4>>
       <<language>>
         <<option 'EN'>>
-          Keep the qualifying deposit and payment record. Confirm the paperwork or collect the result during counter hours. If a daily settlement fails during review, the review week starts again.
+          Keep the qualifying deposit and payment record. Confirm the paperwork or collect the result during counter hours. If you fall short on any day under review, the week starts again.
         <<option 'CN'>>
-          保持符合条件的存款与还款记录，在柜台办公时确认材料或领取结果。审核期间有一次日结不符合条件，审核周会重新计算。
+          保持符合条件的存款与还款记录，在柜台办公时确认材料或领取结果。审核期间有一天没达标，就得重新等一周。
       <</language>><br>
     <</if>>
   </div>

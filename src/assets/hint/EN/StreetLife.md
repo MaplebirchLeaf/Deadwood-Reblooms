@@ -1,13 +1,13 @@
 ## Where to start
 
-Enable **Street Life** and reload. Police keep a separate criminal record. Start with Landry at the Harvest Street pub, or meet Detective Grant at the police station.
+Enable **Street Life** and reload. For jobs, see Landry at the Harvest Street pub. For bounties, meet Detective Grant at the police station.
 
 | Goal                              | Entrance                                                    | What you need                                                                               |
 | --------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Deliveries, recovery and fencing  | Harvest Street pub → Landry                                 | Able to act, with no other cargo job active                                                 |
 | Equipment and ammunition          | Discovered smuggler's pub → weapon shop                     | Browse the handheld equipment or masks with your current merchant payment method            |
 | Police bounties                   | Police station, 08:00–18:00                                 | An agreement with Grant and a criminal record that permits payment                          |
-| Ask Mickey to check information   | Smuggler's pub, 09:00–18:00                                 | Have met the original Mickey and be able to talk                                            |
+| Talk to Mickey                    | Harvest Street pub → Landry                                 | Landry has introduced you to Mickey and you can talk                                        |
 | Find a crew and take smaller jobs | Smuggler's pub, 09:00–18:00 → unfinished business           | 20 street standing, Landry willing to talk, and some delivery or fencing experience         |
 | Plan the bank heist               | Landry → private meeting at the smuggler's pub              | All three earlier arrangements settled, Finance, 70 standing, and Landry's and Wren's trust |
 | Enter a road race                 | First farm-road section outside Harvest Street, 20:00–04:00 | Transport, a car parked locally, driving qualifications, enough fuel and cash               |
@@ -59,16 +59,16 @@ While you hold a firearm in either hand, the weapon section of the characteristi
 
 ## Landry's jobs
 
-The daily selection aims for three legal jobs and one illegal job. Standing, location and module requirements can reduce the visible selection. Hospital supplies, books, food, garage parts, uniforms and documents are among the deliveries; stolen goods and drug transport are also available. Read the origin, destination, reward, deadline and risk before accepting.
+There are up to three legal jobs and one illegal job each day. Check where to collect and deliver the goods, how much it pays, and when it’s due.
 
-1. Take the job and collect its cargo at the named location. Shortages, disputed fees or paperwork problems may allow inspection, waiting or negotiation.
-2. Carry it on foot or load it into a nearby vehicle with enough cargo space. Loaded goods travel with that vehicle; arriving without it does not let you deliver its load.
-3. Unload and allow ten minutes to finish the handover. The page quotes the fee at the time of completion. Then return for payment as agreed.
-4. Return the cargo or cancel if you cannot continue, accepting the consequences shown. Illegal cargo may bring searches, seizure or conflict; ordinary deliveries can also go wrong.
+1. Take the job and collect the goods. If anything is missing, the label is wrong or the buyer cuts the fee, check what you can do on the spot.
+2. Carry the goods or load them into a nearby vehicle with enough space. Take the loaded vehicle to the delivery address.
+3. Allow ten minutes for the handover. Take the receipt back to Landry at the Harvest Street pub, or to Bailey if Bailey arranged the job.
+4. If you can’t finish, return the goods to the address on the job. If you haven’t collected them yet, cancel with the person who hired you.
 
-Drinks for the upstairs gambling room, pub uniforms, cafe supplies and dockside tools each have a one-in-four chance of someone causing trouble: a patron blocking the stairs, persistent unwanted attention, or a stranger demanding a handling charge. Wait where staff can see you for ten minutes, or use 400 Skulduggery to slip through the crowd in five. You can still leave or return the shipment. Clearing the obstruction does not reduce your fee, though time lost can make a delivery late.
+Drinks for the gambling room, pub uniforms, café supplies and dockside tools have a one-in-four chance of someone getting in your way. Wait near staff for ten minutes, or slip past in five with 400 Skulduggery.
 
-Late delivery normally pays 75%. Unresolved shortages and price disputes also reduce payment, and both reductions can apply. Theft of a loaded vehicle, seized cargo and an expired grace period can prevent completion.
+On jobs with a grace period, you have one extra day to deliver and lose a quarter of the fee. Unresolved shortages or price disputes can reduce it further.
 
 ## The three smaller arrangements
 
@@ -122,7 +122,7 @@ You may take Landry's work and hunt wanted targets, but Landry and Grant are not
 
 Bailey's jobs, confiscations and threats connect with factories and the existing rent relationship. Look for the relevant options at the original office or flats. Negotiation depends on English skill, economic standing or established independence. Pay, refuse, seek help or resist through the choices offered; street standing alone does not remove an old debt.
 
-Mickey helps check information, division of work and risks while retaining the original fame jobs. Two copies of a rumour are not two reliable sources.
+Once Landry has introduced you, ask Mickey about deliveries, crews or reputation at the Harvest Street pub. With the bank preparations in place, you can also pay Mickey to check one part of the plan between 09:00 and 18:00.
 
 ## The bank heist
 
@@ -131,7 +131,7 @@ The target is the **financial centre bank**. Starting a new operation requires a
 1. Discuss the plan with Landry and Wren. A newly accepted bank arrangement first opens **the harbour pay chest** and **the civic reception**. Visit each scene and report its actual outcome at the pub.
 2. Choose a quiet or openly forceful approach, check bank information, prepare equipment and rehearse. English, maths, science, housekeeping, skulduggery and physical condition affect quality. A working factory with a packaging line can help with supplies.
 3. Confirm your scout, carrier, roles and shares. Advances and later shares are separate; withdrawing does not refund pay already given. Ability, injuries and the pair's familiarity all matter.
-4. Once both jobs are reported and preparation and crew are ready, begin at the High Street financial centre bank counter, Tuesday–Saturday, 09:00–17:00. The hall, inner passage, vault, carrying and escape each need actual decisions; confrontations use native combat. Once the operation has begun, the counter closing does not by itself interrupt the scene. Stress, fatigue, pain, alcohol and drugs impair performance.
+4. Once you've reported back on both jobs and the supplies and crew are ready, start at the financial centre bank on High Street. The bank opens at 09:00, Monday–Friday. Start before it closes at 17:00. Talk your way past the questions in the hall, find a way into the vault and get the gold out. If a fight breaks out, you'll enter combat. Once you've started, you can carry on past closing time. Stress, fatigue, pain, alcohol and drugs can all make the job harder.
 5. The haul is gold. After escape, deal with the missing crew and sale arrangements, wait until the agreed date, sell it and settle the split. The gold estimate, sale proceeds, your collected share and recorded expenses are separate amounts.
 
 ### The two preceding cases

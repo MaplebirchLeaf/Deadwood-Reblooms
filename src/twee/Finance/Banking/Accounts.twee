@@ -10,12 +10,12 @@
       <<if $id is 1>>
         <<language>>
           <<option 'EN'>>
-            The clerk slides an application form across the counter, then asks for photographic identification. You hand over the card Briar arranged. It passes beneath the scanner; a green light appears without complaint. The clerk studies it for a moment, then begins copying the details onto the form.
+            The clerk asks for photo ID. You hand over the card Briar arranged. The scanner lights up green, and the clerk starts filling in the form.
           <<option 'CN'>>
-            柜员把开户表推到你面前，随后要求查看带照片的身份证件。你递上布莱尔替你办好的卡片。卡片从扫描器下划过，绿灯亮起。柜员端详片刻，开始把上面的资料抄到表格里。
+            柜员请你出示带照片的证件。你递上布莱尔替你办的卡。扫描器亮起绿灯，柜员开始填表。
         <</language>>
         <br><br>
-        <<icon 'finance/bank-counter.png'>><<lanLink ["Open a bank account", "开立银行账户"]>>
+        <<icon 'finance/bank-counter.png'>><<lanLink ["Open an account", "开户"]>>
           <<set _finance_result to maplebirch.get("Finance").openBankAccount()>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
@@ -24,9 +24,9 @@
       <<else>>
         <<language>>
           <<option 'EN'>>
-            The clerk slides an application form across the counter, then asks for photographic identification. Bailey still has your legal papers. When you admit you cannot produce any, the form is drawn back. "I'm afraid we can't open an account without it."
+            The clerk asks for photo ID. Your papers are still with Bailey. The clerk takes the form back when you say you don’t have any. "Sorry. I need to see ID to open an account."
           <<option 'CN'>>
-            柜员把开户表推到你面前，随后要求查看带照片的身份证件。你的合法证件仍扣在贝利手里。听你承认拿不出证件后，柜员收回了表格。“抱歉，没有证件就不能开户。”
+            柜员要看带照片的证件。你的证件还在贝利手里。听说你拿不出来，柜员便收回了表格。“抱歉，得有证件才能开户。”
         <</language>>
       <</if>>
     <<else>>
@@ -56,9 +56,9 @@
         <<lanSwitch 'Due in the next seven days: ' '未来七天应还：'>><<deadwood-reblooms-finance-money _bank_account.billsDue>><br>
         <<lanSwitch 'Available balance: ' '可用余额：'>><<deadwood-reblooms-finance-money _bank_account.availableBank>><br>
         <<if $Finance.bank.reserve_bills>>
-          <<lanSwitch 'The reserved amount stays in your account until payment. Rent and other compulsory charges still come out as usual.' '预留款继续留在账户里，等到期扣款。房租等必须缴纳的款项照常扣除。'>><br>
+          <<lanSwitch 'Money set aside stays in the account until the bills are due. Rent still comes out as usual.' '这笔钱留在账户里，到期再扣。房租照常扣。'>><br>
         <</if>>
-        <<icon 'finance/working-reserve.png'>><<lanLink `$Finance.bank.reserve_bills ? ['Release the reserve', '取消还款预留'] : ['Reserve funds for repayments', '预留还款款项']` 'Deadwood Reblooms Financial Centre Bank Debit'>>
+        <<icon 'finance/working-reserve.png'>><<lanLink `$Finance.bank.reserve_bills ? ['Release the reserve', '取消预留'] : ['Reserve for bills', '预留还款']` 'Deadwood Reblooms Financial Centre Bank Debit'>>
           <<set $Finance.bank.reserve_bills to !$Finance.bank.reserve_bills>>
         <</lanLink>>
       <</deadwood-card>>
@@ -105,7 +105,7 @@
       <<set _finance_credit_amount to ''>>
     <</if>>
     <<if !$Finance.bank.opened>>
-      <span class='blue'><i><<lanSwitch 'Open a bank account before applying for credit.' '申请信用卡前需要先开立银行账户。'>></i></span>
+      <span class='blue'><i><<lanSwitch 'Open a bank account to apply for a card.' '先开银行账户，再办信用卡。'>></i></span>
     <<else>>
       <<set _finance_limits to maplebirch.get("Finance").accountLimits>>
       <<lanSwitch 'Credit card' '信用卡'>>：
@@ -207,7 +207,7 @@
       <<set _finance_loan_term to 30>>
     <</if>>
     <<if !$Finance.bank.opened>>
-      <span class='blue'><i><<lanSwitch 'Open a bank account before applying for a loan.' '申请贷款前需要先开立银行账户。'>></i></span>
+      <span class='blue'><i><<lanSwitch 'Open a bank account to apply for a loan.' '先开银行账户，再申请贷款。'>></i></span>
     <<else>>
       <<set _finance_limits to maplebirch.get("Finance").accountLimits>>
       <<language>>
@@ -273,9 +273,9 @@
       <<set _finance_atm_amount to ''>>
     <</if>>
     <<if !$Finance.bank.opened>>
-      <span class='blue'><i><<lanSwitch 'The machine cannot find an account for you.' '机器无法找到你的账户。'>></i></span>
+      <span class='blue'><i><<lanSwitch 'No account found. Open one at the bank.' '查不到你的账户。请先到银行开户。'>></i></span>
     <<elseif !$Finance.bank.debit_card>>
-      <span class='red'><<lanSwitch 'Insert a debit card to use the ATM.' '使用 ATM 前需要插入借记卡。'>></span>
+      <span class='red'><<lanSwitch 'Insert a debit card to use the ATM.' '请插入借记卡。'>></span>
     <<else>>
       <<set _finance_atm_limit to maplebirch.get("Finance").accountLimits.atm>>
       <<set _finance_atm_remaining to Math.max(0, _finance_atm_limit - $Finance.bank.atm_withdrawn)>>
@@ -401,7 +401,7 @@
 <<effects>>
 <<deadwood-finance-bank-notice>>
 <<if !maplebirch.get('StreetLife')?.heist.bankClosed>>
-  <<icon 'finance/business-loan.png'>><<lanLink ['Business-purpose loan', '经营用途贷款'] 'Deadwood Reblooms Business Loan'>><</lanLink>><br><br>
+  <<icon 'finance/business-loan.png'>><<lanLink ['Business loan', '经营贷款'] 'Deadwood Reblooms Business Loan'>><</lanLink>><br><br>
 <</if>>
 <<if maplebirch.get('StreetLife')?.heist.bankClosed>>
   <<deadwood-street-heist-bank-closed>>
@@ -424,7 +424,7 @@
 <<set $location to 'financial_centre'>>
 <<effects>>
 <strong><<lanSwitch 'ATM' 'ATM'>></strong><br>
-<<lanSwitch 'The recessed machine waits beneath a small security camera.' '嵌入墙面的机器静候在一枚小型监控摄像头下。'>><br><br>
+<<lanSwitch 'A security camera watches the ATM.' '取款机上方装着一个摄像头。'>><br><br>
 <div id='deadwood-reblooms-finance-result' role='status' aria-live='polite'></div>
 <<deadwood-reblooms-finance-atm-panel>>
 <br><br>
@@ -439,15 +439,15 @@
   <<option 'EN'>>
     You tell Bailey that you have opened a bank account, and offer to use it for the weekly rent.
     <br><br>
-    Bailey puts down <<his>> pen. "Useful," <<he>> says, pulling a form from a drawer and sliding it towards you. "Sign this. When the rent is due, the account pays first. If it's short, you cover the rest in cash."
+    Bailey puts down <<his>> pen. "Fine." <<He>> slides a form across the desk. "Sign here. I take the rent from the account. If it comes up short, you make up the rest in cash."
   <<option 'CN'>>
-    你告诉贝利自己开了银行账户，并提出以后用账户支付每周租金。
+    你问贝利，以后能不能从银行账户里扣每周的房租。
     <br><br>
-    贝利放下笔。“有点用。”<<he>>从抽屉里抽出一张表格，推到你面前，“签了。租金到期时先从账户里取，不够的部分你再用现金补上。”
+    贝利放下笔。“行。”<<he>>把表格推过来。“签这儿。房租先从账户里扣，差多少你拿现金补。”
 <</language>>
 <br><br>
 <<lanLink ['Authorise bank payments', '授权银行扣款'] 'Deadwood Reblooms Bailey Bank Account Authorised'>><</lanLink>><br>
-<<lanLink ['Keep the account private', '不透露账户'] 'Orphanage'>><</lanLink>><br>
+<<lanLink ['Leave without signing', '先不签字'] 'Orphanage'>><</lanLink>><br>
 
 :: Deadwood Reblooms Bailey Bank Account Authorised
 <<set $outside to 0>>
@@ -459,7 +459,7 @@
   <<option 'EN'>>
     You sign the form. Bailey checks it, then files it away. <span class="red">"Good. That removes one excuse."</span>
   <<option 'CN'>>
-    你在表格上签了字。贝利检查一遍，把它收进文件里。<span class="red">“很好。这下你又少了一个借口。”</span>
+    你在表格上签了字。贝利检查一遍，把它收进文件里。<span class="red">“很好。以后少一个借口。”</span>
 <</language>>
 <br><br>
 <span><<icon 'orphanage.png'>><<lanLink ["Return", "返回"] 'Orphanage'>><</lanLink>></span><br>

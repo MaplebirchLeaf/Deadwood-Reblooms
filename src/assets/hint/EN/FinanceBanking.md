@@ -25,7 +25,7 @@ Net balance deducts credit, personal loan, mortgage and collection debts. Eligib
 
 **Furniture payment problems**: check the selected home, issued cards, completed reload, sufficient deposits or available credit, and overdue restrictions. A large bank balance does not mean a debit card was issued. A credit limit is not an equal personal-loan entitlement.
 
-Use **Reserve funds for repayments** at the bank to keep funds available for loans, credit cards and mortgages due within the next seven accounting days. The bank shows the reserved and spendable amounts. You can turn the reserve off at the counter to free the money.
+Use **Reserve for bills** at the bank to set money aside for loans, credit cards and mortgages due in the next seven accounting days. The page shows what is due and how much you can spend now. Release the reserve if you need that money.
 
 Before borrowing, enter an amount and term and choose **Calculate repayments** to see the first payment date, weekly instalment, final payment and total. The estimate uses the current rate and assumes every instalment is paid on time. Recalculate after changing either input. The journal's next payment amount includes the remaining days of a final partial week.
 
@@ -89,7 +89,7 @@ The Financial Daily prints closing prices, price movements and local business ne
 - **Securities trading:** a communal copy is available in the waiting area, Monday–Friday, 09:00–17:00. Reading is free and takes ten minutes. Reading the same day's copy again takes no additional time.
 - **Orphanage loft reading nook:** choose the native newspaper action to read its business pages during the existing twenty-minute action.
 
-Printed figures are a record. Check the current quote under **Securities trading** before placing an order.
+Check the board at the securities desk for today’s prices.
 
 ### Business borrowing and recovery debt
 

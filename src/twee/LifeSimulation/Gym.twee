@@ -33,7 +33,7 @@
     <<if Time.hour lt 6 or Time.hour gte 22>>
       前台的灯熄着，里门的把手上穿着锁链，杠铃都收回了架上。刷卡器旁贴着通知：<span class='blue'>“每日营业：06:00–22:00。”</span>
       <<if Weather.precipitation is 'rain'>>雨拍打着朝海的窗户。<<else>>四下安静，公路下方的海声传了上来。<</if>>
-    <<elseif Time.hour lt 10>>管理员在前台核对入场资格。几个人赶在上工前锻炼，有人轻声数着抬举次数，一扇窗刚被推开，散出屋里的闷气。
+    <<elseif Time.hour lt 10>>管理员在前台检票。几个人赶在上工前锻炼，有人轻声数着抬举次数，一扇窗刚被推开，散出屋里的闷气。
     <<elseif Time.hour lt 17>>学生和趁空休息的工人挤满训练区。鞋底在软垫上发出吱响。
     <<elseif Time.hour gte 21>>最后几位客人正把杠铃放回原处。管理员从前台收起一摞退还的储物柜钥匙，又抬头看了看钟。
     <<else>>下工后来的人把外套挂在储物柜旁，才走向训练区。<</if>>
@@ -45,14 +45,14 @@
     <span class='red'><<lanSwitch 'The attendant asks you to dress before entering.' '管理员请你先穿好衣服再进来。'>></span><br>
   <<else>>
     <<if maplebirch.get("LifeSimulation").has>>
-      <span class='green'><<lanSwitch 'Your pass is valid.' '你的入场资格仍然有效。'>></span><br><br>
+      <span class='green'><<lanSwitch 'Your pass is still valid.' '你的票还能用。'>></span><br><br>
       <<icon 'gym/training-floor.png'>><<lanLink ['Training floor (0:01)', '训练区 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Floor'>><<pass 1>><</lanLink>><br>
       <<icon 'gym/sea-deck.png'>><<lanLink ['Seafront deck (0:01)', '临海平台 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Deck'>><<pass 1>><</lanLink>><br>
     <<else>>
-      <<lanSwitch 'A single visit costs' '单次入场费为'>> <span class='gold'>£20</span>.
+      <<lanSwitch 'A single visit costs' '一次入场要'>> <span class='gold'>£20</span>.
       <<lanSwitch 'The attendant points to the membership rates beside the desk.' '管理员指向前台旁的会员价目表。'>><br><br>
       <<if $money gte 2000 or (maplebirch.get('Finance') and maplebirch.get("Finance").canPay(2000, 'shopping'))>>
-        <<icon 'gym/day-pass.png'>><<lanLink ['Buy a single visit', '购买单次入场券']>>
+        <<icon 'gym/day-pass.png'>><<lanLink ['Buy a single ticket', '买单次票']>>
           <<money -2000 'shopping'>>
           <<run maplebirch.get("LifeSimulation").activate('visit')>>
           <<updatesidebarmoney>>
@@ -62,7 +62,7 @@
         <span class='red'><<lanSwitch 'You cannot afford a single visit.' '你付不起单次入场费。'>></span><br>
       <</if>>
     <</if>>
-    <<icon 'gym/membership.png'>><<lanLink ['Ask about memberships', '查看会员卡'] 'Deadwood Reblooms Life Simulation Gym Membership'>><</lanLink>><br>
+    <<icon 'gym/membership.png'>><<lanLink ['Membership rates', '会员价目表'] 'Deadwood Reblooms Life Simulation Gym Membership'>><</lanLink>><br>
     <<changingroomicon>><<lanLink ['Changing room (0:01)', '更衣室 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><<pass 1>><</lanLink>><br>
   <</if>>
 <</deadwood-dynamicblock>>
@@ -73,10 +73,10 @@
 
 :: Deadwood Reblooms Life Simulation Gym Membership
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
-<<lanSwitch 'The attendant turns the rate card towards you. Every card grants the same training floor, changing room and seafront deck access. Only the term changes.' '管理员把价目表转向你。每张卡都能使用训练区、更衣室和临海平台，区别只有期限。'>><br><br>
+<<lanSwitch 'The attendant shows you the rates. Every card covers the training floor, changing room and seafront deck.' '管理员把价目表转过来。办哪种卡都能去训练区、更衣室和临海平台。'>><br><br>
 <<deadwood-dynamicblock 'deadwood-gym-membership'>>
   <<if $LifeSimulation.gym.membership is 'lifetime'>>
-    <span class='green'><<lanSwitch 'You have a lifetime membership.' '你持有终身会员卡。'>></span><br>
+    <span class='green'><<lanSwitch 'You have a lifetime membership.' '你是终身会员。'>></span><br>
   <<elseif $LifeSimulation.gym.membership isnot 'none' and $LifeSimulation.gym.expires_at gt Time.date.timeStamp>>
     <span class='green'><<lanSwitch 'Your membership is active.' '你的会员卡仍然有效。'>></span>
     <<lanSwitch 'Days remaining:' '剩余天数：'>> <span class='gold'><<= Math.ceil(($LifeSimulation.gym.expires_at - Time.date.timeStamp) / 86400)>></span><br>
@@ -127,7 +127,7 @@
     <<elseif $exposed gt 0>>
       <<lanSwitch 'Put on suitable clothes before entering the training floor.' '进入训练区前，请先穿好合适的衣物。'>>
     <<else>>
-      <<lanSwitch 'You need a valid pass to enter the training floor.' '进入训练区需要有效入场资格。'>>
+      <<lanSwitch 'Show a valid pass to use the training floor.' '进训练区前要出示有效的票或会员卡。'>>
     <</if>>
   </span><br><br>
 <<else>>
@@ -141,7 +141,7 @@
     <</language>><br>
   <</if>>
   <<if maplebirch.get('LifeSimulation').coach.canAdvise>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask the coach about your routine (0:05)', '请教练安排训练 (0:05)'] 'Deadwood Reblooms Life Simulation Gym Coach'>><</lanLink>><br><br>
+    <<socialiseicon 'ask'>><<lanLink ['Ask for training advice (0:05)', '向教练请教 (0:05)'] 'Deadwood Reblooms Life Simulation Gym Coach'>><</lanLink>><br><br>
   <</if>>
   <<run maplebirch.get("LifeSimulation").rollDorenVisit()>>
   <<if maplebirch.get("LifeSimulation").dorenPresent>>
