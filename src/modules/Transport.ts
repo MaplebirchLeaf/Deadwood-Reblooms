@@ -361,7 +361,7 @@ class Transport extends Module {
     )
       return false;
     const commute = this.state.commute;
-    if (commute && (!this.commute.active || !commute.boarded || destination !== commute.to)) return false;
+    if (commute && (!this.commute.active || !commute.boarded || destination !== commute.to || !this.commute.canFinish(route.minutes))) return false;
     const outings = this.core.get('Finance')?.realEstate.outings;
     const escort = this.core.get('StreetLife')?.bounties.state.active;
     if (escort?.stage === 'escort' && escort.vehicle === this.vehicle?.id && (taxi || commute || outings?.travelling || this.state.passengers.length)) return false;
@@ -397,7 +397,12 @@ class Transport extends Module {
       !trip ||
       trip.settled ||
       (trip.taxi && (!this.taxi.available || this.taxi.destination(trip.taxi) !== trip.to || (trip.taxi !== 'return' && trip.taxi_job !== this.taxi.state.job?.id))) ||
-      (trip.commute && (!this.commute.active || !this.state.commute?.boarded || trip.to !== this.state.commute.to || !trip.passengers.includes(this.state.commute.npc))) ||
+      (trip.commute &&
+        (!this.commute.active ||
+          !this.commute.canFinish(trip.minutes - (trip.progress ?? 0)) ||
+          !this.state.commute?.boarded ||
+          trip.to !== this.state.commute.to ||
+          !trip.passengers.includes(this.state.commute.npc))) ||
       !this.canDepart ||
       this.vehicle?.id !== trip.vehicle ||
       this.point !== (trip.event?.started ? trip.event.point : trip.from) ||
@@ -419,7 +424,7 @@ class Transport extends Module {
     vehicle.condition = Math.max(0, Math.round((vehicle.condition - wear) * 1000) / 1000);
     this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
     // 强制转场先接管，不能再把地点写回路边或结算旧行程的送达。
-    if (this.state.trip !== trip || this.core.passage.title !== 'Deadwood Transport Travel' || !this.ready || V.nextPassage || V.nextPassageCheck) {
+    if (this.state.trip !== trip || this.core.passage.title !== 'Deadwood Transport Travel' || !this.ready || V.nextPassage || V.nextPassageCheck || (trip.commute && V.eventforced)) {
       trip.interrupted = true;
       trip.settled = true;
       if (this.state.trip === trip) {

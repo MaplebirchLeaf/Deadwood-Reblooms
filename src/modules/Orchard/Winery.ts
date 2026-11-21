@@ -2,7 +2,6 @@
 
 import terms from '../../assets/orchard/winery.json';
 import type Orchard from '../Orchard';
-import type { OrchardFruit } from './Species';
 
 export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine';
 
@@ -166,12 +165,7 @@ export default class Winery {
   /** 酿造、自动作业与界面共用可用原料，不占用保留量和有效订单。 */
   public spareFruit(recipe: WineRecipe, day: number): number {
     const data = terms.recipes.find(item => item.id === recipe);
-    if (!data) return 0;
-    const promised = [this.orchard.state.order, this.orchard.state.farm_contract].reduce(
-      (total, order) => total + (order?.status === 'pending' && order.deadline >= day && order.type === data.fruit ? order.amount : 0),
-      0
-    );
-    return Math.max(0, (V.foodstuff?.[data.fruit]?.amount ?? 0) - (this.orchard.state.reserve[data.fruit as OrchardFruit] ?? 0) - promised);
+    return data ? this.orchard.spareFruit(data.fruit, day) : 0;
   }
 
   private prepare(recipe: WineRecipe, timestamp: number, day: number): boolean {

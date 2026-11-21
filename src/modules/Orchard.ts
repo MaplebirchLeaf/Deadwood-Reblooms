@@ -134,6 +134,8 @@ interface OrchardState {
   shrine: (OrchardTree | null)[];
 }
 
+type FruitOrder = NonNullable<OrchardState['order'] | OrchardState['farm_contract']>;
+
 const defaults: OrchardState = {
   partnership: clone(Partnership.defaults),
   projects: { queue: [], paused: false, day: -1 },
@@ -295,7 +297,7 @@ class Orchard extends Module {
     const order = this.state.order;
     const shop = (this.core.get('Robin') as Robin | undefined)?.shop;
     if (!this.canSupplyRobin || !shop || !order || this.orderStatus !== 'pending') return false;
-    if ((V.foodstuff[order.type]?.amount ?? 0) - (this.state.reserve[order.type] ?? 0) < order.amount) return false;
+    if (this.orderFruit(order) < order.amount) return false;
     const income = order.price * order.amount;
     if (!shop.spend(income / 100)) return false;
     V.foodstuff[order.type].amount -= order.amount;
@@ -343,8 +345,7 @@ class Orchard extends Module {
   public fulfillContract(): boolean {
     const contract = this.state.farm_contract;
     if (!this.canDeliver || !contract || contract.status !== 'pending' || Time.days > contract.deadline) return false;
-    const item = this.stock.find(fruit => fruit.type === contract.type);
-    if (!item || item.amount - item.reserve < contract.amount) return false;
+    if (this.orderFruit(contract) < contract.amount) return false;
     V.foodstuff[contract.type].amount -= contract.amount;
     contract.status = 'fulfilled';
     this.state.contracts_completed++;
@@ -360,7 +361,7 @@ class Orchard extends Module {
   }
 
   public get regularStock(): Orchard['stock'] {
-    const displayed = this.stock.filter(item => item.amount - item.reserve >= 5 && V.foodstuff[item.type].marketStall !== false);
+    const displayed = this.stock.filter(item => item.spare >= 5 && V.foodstuff[item.type].marketStall !== false);
     const preferred = displayed.find(item => item.type === this.state.regular_favourite);
     return this.state.regular_visits >= 3 && preferred ? [preferred] : displayed;
   }
@@ -388,13 +389,45 @@ class Orchard extends Module {
     if (this.state.sales.length > trade.ledgerEntries) this.state.sales.shift();
   }
 
+  private pendingOrders(type: string, day: number): FruitOrder[] {
+    const { order, order_day, farm_contract, contract_day } = this.state;
+    return [order_day <= day ? order : null, contract_day <= day ? farm_contract : null].filter(
+      (candidate): candidate is FruitOrder => candidate?.status === 'pending' && candidate.type === type && day <= candidate.deadline
+    );
+  }
+
+  private fruitBalance(type: string, day: number) {
+    const amount = V.foodstuff?.[type]?.amount ?? 0;
+    const reserve = this.state.reserve[type as OrchardFruit] ?? 0;
+    const promised = this.pendingOrders(type, day).reduce((total, order) => total + order.amount, 0);
+    return { amount, reserve, promised, spare: Math.max(0, amount - reserve - promised) };
+  }
+
+  public spareFruit(type: string, day = Time.days): number {
+    return this.fruitBalance(type, day).spare;
+  }
+
+  /** 同品种缺货时先保留较早到期的订单，同日优先罗宾的小批供货。 */
+  public orderFruit(order: FruitOrder): number {
+    const pending = this.pendingOrders(order.type, Time.days);
+    if (!pending.includes(order)) return 0;
+    const other = pending.find(item => item !== order);
+    const prior = other && (other.deadline < order.deadline || (other.deadline === order.deadline && other === this.state.order)) ? other.amount : 0;
+    const { amount, reserve } = this.fruitBalance(order.type, Time.days);
+    return Math.max(0, amount - reserve - prior);
+  }
+
   /** 直接读取原版食品库存，野外采摘与果园收成都可交货。 */
-  public get stock(): { type: OrchardFruit; amount: number; price: number; reserve: number }[] {
+  public get stock() {
+    return this.stockFor(Time.days);
+  }
+
+  private stockFor(day: number) {
     return fruitTypes.flatMap(type => {
-      const amount = V.foodstuff[type]?.amount ?? 0;
+      const balance = this.fruitBalance(type, day);
       const price = setup.foodstuff[type]?.shop?.sell_price;
-      if (amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
-      return [{ type, amount, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), reserve: this.state.reserve[type] ?? 0 }];
+      if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
+      return [{ type, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), ...balance }];
     });
   }
 
@@ -423,7 +456,7 @@ class Orchard extends Module {
   public deliver(type: OrchardFruit, amount: number): boolean {
     if (!this.canDeliver || !Number.isSafeInteger(amount) || amount < 1 || amount > this.deliveryRemaining) return false;
     const item = this.stock.find(item => item.type === type);
-    if (!item || amount > item.amount - item.reserve) return false;
+    if (!item || amount > item.spare) return false;
     const income = item.price * amount;
     if (!Number.isSafeInteger(income)) return false;
     V.foodstuff[type].amount -= amount;
@@ -806,12 +839,10 @@ class Orchard extends Module {
     if (worker.haul && this.carrier && finance && V.Finance.bank.debit_card) {
       const gameDay = Math.floor((morning - Time.startDate.timeStamp) / 86400);
       let remaining = Math.max(0, trade.bulkDailyLimit - (this.state.sold_day === gameDay ? this.state.sold_today : 0));
-      const cargo = this.stock
+      const cargo = this.stockFor(gameDay)
         .filter(item => item.type !== 'blood_lemon')
         .flatMap(item => {
-          const orders = [this.state.order, this.state.farm_contract];
-          const promised = orders.reduce((total, order) => total + (order?.status === 'pending' && order.deadline >= gameDay && order.type === item.type ? order.amount : 0), 0);
-          const amount = Math.clamp(item.amount - item.reserve - promised, 0, remaining);
+          const amount = Math.min(item.spare, remaining);
           remaining -= amount;
           return amount > 0 ? [{ ...item, amount }] : [];
         });

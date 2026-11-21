@@ -28,7 +28,7 @@ Return the original blood moon or snake-woman painting to the museum and complet
 
 1. Research library archives for an hour.
 2. Compare museum records and the painting for an hour.
-3. Optionally investigate the forest lake ruins for two hours, before the deadline at 06:00–18:00 while the lake is unfrozen.
+3. If you want to survey the ruins in the forest lake, set out between 06:00 and 16:00 on a day before the deadline when the lake is free of ice. The survey takes two hours.
 4. Prepare the exhibition at home for an hour.
 5. Present it at the museum for two hours.
 

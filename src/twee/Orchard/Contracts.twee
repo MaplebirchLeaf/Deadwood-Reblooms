@@ -5,7 +5,7 @@
 <</if>>
 <<set _contract_orchard to maplebirch.get('Orchard')>>
 <<if !_contract_orchard or !_contract_orchard.canDeliver>>
-  <<lanSwitch 'Alex cannot arrange a contract now.' '艾利克斯现在无法安排长单。'>><br>
+  <<lanSwitch 'The order will have to wait.' '订单的事晚点再谈。'>><br>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><<exit>>
 <</if>>
 <<npc Alex>><<person1>>
@@ -13,48 +13,53 @@
   <<language>>
     <<option 'EN'>>
       <<if $Orchard.contracts_completed gte 3>>
-        Alex points out your name on the dispatch sheet. "Got your usual space. Whole order together, same as before."
+        Alex puts a tick by your name. "I kept your usual spot. Bring it all together, same as last time."
       <<else>>
-        Alex checks your name against the dispatch sheet. "I've left room on the cart. All of it needs to arrive together."
+        Alex sets the dispatch sheet aside. "I've left room on the cart. Bring it all at once. Give me a shout if the crates are too heavy."
       <</if>>
     <<option 'CN'>>
       <<if $Orchard.contracts_completed gte 3>>
-        艾利克斯指指发货单上你的名字。“老位置。还是和以前一样，这批得一起交齐。”
+        艾利克斯在你名字旁打了个勾。“还是老位置，给你留着呢。跟上次一样，攒齐了一起送来。”
       <<else>>
-        艾利克斯在发货单上找出你的名字。“车上给你留了位置。这批得一起交齐。”
+        艾利克斯把发货单放到一旁。“车上给你留了位置。到时一次交齐。箱子要是太沉，就喊我一声。”
       <</if>>
   <</language>><br><br>
   <<foodstufficon $Orchard.farm_contract.type>><<= $Orchard.farm_contract.amount>> · <<lanSwitch 'Unit price: ' '单价：'>><<printmoney $Orchard.farm_contract.price>><br>
   <<lanSwitch 'Due: ' '交货期限：'>><<set _contract_date to Time.startDate.addDays($Orchard.farm_contract.deadline)>><<= _contract_date.year>> / <<= _contract_date.month>> / <<= _contract_date.day>><br>
-  <<lanSwitch 'Refundable deposit: ' '交货后退回的押金：'>><<printmoney $Orchard.farm_contract.bond>><br>
-  <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the complete order (0:' + _contract_orchard.deliveryMinutes + ')', '交齐这批水果 (0:' + _contract_orchard.deliveryMinutes + ')'] 'Deadwood Orchard Farm Contract Result'>>
-    <<set _contract_minutes to maplebirch.get('Orchard').deliveryMinutes>>
-    <<set $Orchard.contract_result to maplebirch.get('Orchard').fulfillContract()>>
-    <<if $Orchard.contract_result>>
-      <<pass _contract_minutes>>
-    <</if>>
-  <</lanLink>><br>
+  <<lanSwitch 'Deposit back on delivery: ' '交齐后退押金：'>><<printmoney $Orchard.farm_contract.bond>><br>
+  <<set _contract_fruit_available to _contract_orchard.orderFruit($Orchard.farm_contract)>>
+  <<if _contract_fruit_available gte $Orchard.farm_contract.amount>>
+    <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the order (0:' + _contract_orchard.deliveryMinutes + ')', '交这批水果 (0:' + _contract_orchard.deliveryMinutes + ')'] 'Deadwood Orchard Farm Contract Result'>>
+      <<set _contract_minutes to maplebirch.get('Orchard').deliveryMinutes>>
+      <<set $Orchard.contract_result to maplebirch.get('Orchard').fulfillContract()>>
+      <<if $Orchard.contract_result>>
+        <<pass _contract_minutes>>
+      <</if>>
+    <</lanLink>><br>
+  <<else>>
+    <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _contract_fruit_available>> / <<= $Orchard.farm_contract.amount>></span><br>
+  <</if>>
 <<else>>
   <<if $Orchard.farm_contract?.status is 'failed'>>
     <<language>>
       <<option 'EN'>>
-        Alex folds the old dispatch sheet. "The cart went without yours. I had to fill the space." <<He>> sets it aside. "The deposit covered that. Don't book more than you can bring."
+        Alex looks at the empty line on the old sheet. "I waited as long as I could. Had to fill your spot with something else. That's what the deposit's for." <<He>> folds the sheet. "If you want another go, come see me once you've got the fruit."
       <<option 'CN'>>
-        艾利克斯折起旧发货单。“车走了，没等到你的货。我得找别的补上。”<<He>>把单子放到一旁。“押金抵了这笔。能送多少，再订多少。”
+        艾利克斯看着旧单子上空着的那一行。“能等的我都等了。后来只能拿别的货顶上，押金就抵这笔。”艾利克斯折起单子。“还想再试的话，水果备齐了就来找我。”
     <</language>><br><br>
   <<elseif $Orchard.contracts_completed gte 3>>
     <<language>>
       <<option 'EN'>>
-        Alex pulls over the dispatch sheet when you approach. "Another crate? Tell me what you're bringing. I'll see where I can fit it."
+        Alex slides the dispatch sheet between you and makes room on the bench. "Back for another? I was about to leave your usual spot empty out of habit. What have you got for me this time?"
       <<option 'CN'>>
-        你走近时，艾利克斯拉过发货单。“再来一箱？说说你准备送什么，我看看怎么安排。”
+        艾利克斯把发货单往你面前一推，挪了挪身子给你腾地方。“又来啦？我刚才差点顺手就把老位置给你留着了。这回送什么？”
     <</language>><br><br>
   <<else>>
     <<language>>
       <<option 'EN'>>
-        Alex runs a finger down the buyers' list. "A full crate gets a better price. I'll book the space for a week, but I need a deposit. If you miss the cart, I still have to pay for it."
+        Alex runs a finger down the buyers' list, then looks up at you. "A full crate gets a better price. I can hold a spot for a week. If the cart goes without your fruit, the deposit pays for the spot." <<He>> pauses. "Think you can get that much together? No sense wearing yourself out over one cart."
       <<option 'CN'>>
-        艾利克斯顺着收货人的名单看下去。“整箱的价钱好一些。我能替你留一周的位置，不过要押金。你赶不上车，那位置也得付钱。”
+        艾利克斯翻了翻买家的名单。“整箱能卖个好价钱。交了押金，车上的位置就给你留一周。赶不上车，押金就抵这个车位。”艾利克斯说到这儿，抬眼看你。“这么多能备齐吗？别为了一趟车把自己累坏了。”
     <</language>><br><br>
   <</if>>
   <<if _contract_orchard.canContract and _contract_orchard.contractFruit.length>>
@@ -74,11 +79,11 @@
     <label><<lanSwitch 'Quantity: ' '数量：'>><<listbox '_contract_amount' autoselect>><<optionsfrom _contract_orchard.contractQuantities>><</listbox>></label><br>
     <<language>>
       <<option 'EN'>>
-        The agreed price is 85% of the market-stall price when you sign, fixed for the week. The deposit is 20% of the order. Fruit you marked to keep will not be taken.
+        You get 85% of today's market price for the whole week. The deposit is 20% of the total. Set aside any fruit you want to keep before delivery.
       <<option 'CN'>>
-        签单时按集市售价的八五折锁定单价，一周内不变。押金为货款的两成。你标记保留的水果不会用于交货。
+        这周按今天集市价的八五折收，押金是货款的两成。想留给自己吃的，交货前先设好数量。
     <</language>><br>
-    <<icon 'finance/quote.png'>><<lanLink ['Check the quote', '核对报价']>>
+    <<icon 'finance/quote.png'>><<lanLink ['Check the price', '看看报价']>>
       <<set _contract_quote to maplebirch.get('Orchard').contractQuote(_contract_fruit, Number(_contract_amount))>>
       <<replace '#orchard-contract-quote'>>
         <<if _contract_quote>>
@@ -86,13 +91,13 @@
         <</if>>
       <</replace>>
     <</lanLink>><div id='orchard-contract-quote'></div>
-    <<icon 'orchard/standing-order.png'>><<lanLink ['Reserve the delivery', '签下这批长单'] 'Deadwood Orchard Farm Contract Result'>>
+    <<icon 'orchard/standing-order.png'>><<lanLink ['Take the order', '接下订单'] 'Deadwood Orchard Farm Contract Result'>>
       <<set $Orchard.contract_result to maplebirch.get('Orchard').acceptContract(_contract_fruit, Number(_contract_amount))>>
     <</lanLink>><br>
   <</if>>
 <</if>><br>
 <<if maplebirch.get('Finance')>>
-  <span class='blue'><<lanSwitch 'Your delivery records can support a business-purpose loan application at the financial centre.' '这些交货记录可以带去金融中心，申请经营用途贷款。'>></span><br>
+  <span class='blue'><<lanSwitch 'You can show these delivery records when you apply for a business loan at the financial centre.' '去金融中心办经营贷款时，可以带上这些交货记录。'>></span><br>
 <</if>>
 <<getouticon>><<lanLink ['Return to the deliveries', '返回交货处'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>>
 
@@ -113,11 +118,11 @@
         <<if _alex_at_desk>>
           Alex counts the last crate and signs the dispatch sheet.
           <<if $Orchard.contracts_completed is 1>>
-            "That's the lot. A good start."
+            Alex gives the top crate a pat. "All here, then. Good work getting it to me."
           <<elseif $Orchard.contracts_completed gte 3>>
-            "All here. You know where the crates go by now."
+            "All here. That's one less thing to worry about when it's you bringing it in."
           <<else>>
-            "That's the lot. I'll put you on the list for the next cart."
+            "That's the lot. The cart can go on time now. Thanks."
           <</if>>
           <<He>> hands over the payment and your deposit.
         <<else>>
@@ -127,26 +132,26 @@
         <<if _alex_at_desk>>
           艾利克斯数完最后一箱，在发货单上签了字。
           <<if $Orchard.contracts_completed is 1>>
-            “齐了。开头不错。”
+            艾利克斯拍了拍最上面的箱子。“都齐了。辛苦你跑这一趟。”
           <<elseif $Orchard.contracts_completed gte 3>>
-            “都到了。箱子放哪儿，你也熟了。”
+            “齐了。你这一趟，我就少操一份心了。”
           <<else>>
-            “齐了。下趟车，我还把你记在名单上。”
+            “齐了。这车货也能按时发了。谢了。”
           <</if>>
-          <<He>>把货款和押金交给你。
+          艾利克斯把货款和押金交给你。
         <<else>>
-          水果已经交齐。你收好货款和退回的押金，把签好的发货单一并放好。
+          水果已经交齐。你收起货款、退回的押金和签好的发货单。
         <</if>>
     <</language>>
-    <<glove>>
+    <<glove 'Alex'>>
   <<else>>
     <<if _alex_at_desk>>
-      <<lanSwitch 'Alex takes the deposit and writes the quantity beside your name.' '艾利克斯收下押金，在你的名字旁写好数量。'>>
+      <<lanSwitch 'Alex takes the deposit and writes the quantity beside your name. "There, that spot is yours. Give me a shout if you’re running short."' '艾利克斯收下押金，在你名字旁写上数量。“好了，位置给你留着。东西要是凑不齐，提前跟我说一声。”'>>
     <<else>>
       <<lanSwitch 'The deposit is paid. Your name and the agreed quantity are written on the dispatch sheet.' '押金已经交清，发货单上记着你的名字和约好的数量。'>>
     <</if>>
   <</if>>
-<<else>><span class='red'><<lanSwitch 'The order cannot be completed. Check the deposit, fruit reserved for yourself, deadline and delivery arrangements.' '这次未能办理。检查押金、保留库存、交货期限与发货安排。'>></span><</if>><br><br>
+<<else>><span class='red'><<lanSwitch 'The order fell through. Check the deposit, how much fruit you have ready and when the cart leaves.' '这单没办成。看看押金够不够、备了多少水果、还能不能赶上发货。'>></span><</if>><br><br>
 <<if _orchard and _orchard.farmInterrupted>>
   <<lanSwitch 'Shouts carry from the fields. The next delivery will have to wait.' '田地那边传来喊声。下趟货的事得先放一放。'>><br><br>
   <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>>

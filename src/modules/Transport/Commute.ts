@@ -31,7 +31,18 @@ export default class Commute {
   public constructor(private readonly transport: Transport) {}
 
   public enterPassage(): void {
-    this.whitney_reunion = this.transport.core.passage.title === 'School Leave Whitney' && V.whitneyReunionScene !== undefined;
+    const title = this.transport.core.passage.title;
+    this.whitney_reunion = title === 'School Leave Whitney' && V.whitneyReunionScene !== undefined;
+    if (V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (!['Deadwood Transport Boarding', 'Deadwood Transport Menu', 'Deadwood Transport Repair', 'Deadwood Transport Travel', 'Deadwood Reblooms Motor Insurance'].includes(title)) this.cancel();
+  }
+
+  public cancel(): void {
+    const state = this.transport.state;
+    const plan = state.commute;
+    if (!plan) return;
+    state.commute = null;
+    if (plan.boarded) state.passengers = state.passengers.filter(name => name !== plan.npc);
   }
 
   private linksTo(...destinations: string[]): boolean {
@@ -64,7 +75,7 @@ export default class Commute {
       if (!this.healthy(resident.id)) return [];
       const temple = resident.id === 'Sydney' && Time.hour === 5;
       const school = resident.id !== 'Sydney' && Time.schoolDay && Time.hour === 6;
-      if (!temple && !school) return [];
+      if ((!temple && !school) || this.transport.state.affection_days[`${resident.id}:${temple ? 'temple' : 'school'}`] === Time.days) return [];
       return [
         {
           npc: resident.id,
@@ -91,11 +102,13 @@ export default class Commute {
   }
 
   public get offer(): Ride | null {
-    if (this.transport.taxi.active || !this.transport.ready || V.nextPassageCheck) return null;
+    if (this.transport.taxi.active || !this.transport.ready || V.nextPassage || V.nextPassageCheck || V.eventforced || V.frozenValues) return null;
     const source = this.transport.core.passage.title;
+    const estate = this.transport.core.get('Finance')?.realEstate;
     const plan = (npc: string, kind: Ride['kind'], from: string, to: string, arrival: string, walk: number): Ride | null => {
       if (!this.healthy(npc) || this.transport.state.affection_days[npc + ':' + kind] === Time.days) return null;
-      const home = kind === 'home' ? this.transport.core.get('Finance')?.realEstate.residenceOf(npc)?.id : undefined;
+      const home = kind === 'home' ? estate?.residenceOf(npc)?.id : undefined;
+      if (home && !estate?.outings.valid(npc, home)) return null;
       return {
         npc,
         kind,
@@ -118,7 +131,7 @@ export default class Commute {
       Time.hour < 20 &&
       T.sydney_location === 'temple' &&
       V.sydney_templeWork === 'quarters' &&
-      this.transport.core.get('Finance')?.realEstate.residenceOf('Sydney') &&
+      estate?.residenceOf('Sydney') &&
       V.NPCList?.[0]?.fullDescription === 'Sydney' &&
       this.linksTo('Temple')
     )
@@ -170,8 +183,9 @@ export default class Commute {
 
   public get active(): boolean {
     const plan = this.transport.state.commute;
+    if (V.nextPassage || V.nextPassageCheck || V.eventforced || V.frozenValues) return false;
     if (!plan || (plan.until ? Time.date.timeStamp >= plan.until : plan.day !== Math.floor(Time.days)) || !this.healthy(plan.npc)) return false;
-    if (plan.home && this.transport.core.get('Finance')?.realEstate.residenceOf(plan.npc)?.id !== plan.home) return false;
+    if (plan.home && !this.transport.core.get('Finance')?.realEstate.outings.valid(plan.npc, plan.home)) return false;
     if (plan.property)
       return (
         (plan.kind === 'temple' ? Time.hour >= 5 && Time.hour < 7 : Time.schoolDay && Time.hour >= 6 && Time.hour < 9) &&
@@ -187,24 +201,33 @@ export default class Commute {
     );
   }
 
+  public canFinish(minutes: number): boolean {
+    return this.transport.state.commute?.source !== 'Temple Sydney' || Time.hour * 60 + Time.minute + minutes < 21 * 60;
+  }
+
+  public get canBoard(): boolean {
+    const { state } = this.transport;
+    const plan = state.commute;
+    return (
+      this.transport.core.passage.title === 'Deadwood Transport Boarding' &&
+      this.transport.ready &&
+      !!plan &&
+      !plan.boarded &&
+      this.active &&
+      this.vehicles(plan).some(vehicle => vehicle.id === state.selected)
+    );
+  }
+
   public board(): boolean {
     const state = this.transport.state;
-    const plan = state.commute;
-    if (
-      this.transport.core.passage.title !== 'Deadwood Transport Boarding' ||
-      !this.transport.ready ||
-      !this.active ||
-      !plan ||
-      plan.boarded ||
-      !this.vehicles(plan).some(vehicle => vehicle.id === state.selected)
-    )
-      return false;
+    if (!this.canBoard) return false;
+    const plan = state.commute!;
     if (plan.kind === 'home' || plan.kind === 'temple') this.transport.core.SugarCube.Wikifier.wikifyEval('<<schoolclothesreset>>');
     V.outside = 1;
     V.location = 'town';
     V.bus = plan.from;
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${plan.walk}>>`);
-    if (this.transport.core.passage.title !== 'Deadwood Transport Boarding' || !this.transport.ready || !this.active) return false;
+    if (state.commute !== plan || !this.canBoard) return false;
     plan.boarded = true;
     state.origin = plan.from;
     state.return_passage = Catalog.passage(plan.from);
@@ -217,10 +240,11 @@ export default class Commute {
   public arrive(): void {
     const plan = this.transport.state.commute;
     if (!plan?.boarded || plan.arrived || this.transport.state.trip?.to !== plan.to) return;
+    const estate = this.transport.core.get('Finance')?.realEstate;
+    if ((plan.home && (estate?.current?.id !== plan.home || !estate.outings.valid(plan.npc, plan.home))) || !this.canFinish(0)) return;
     plan.arrived = true;
     this.transport.state.return_passage = plan.arrival;
-    const estate = this.transport.core.get('Finance')?.realEstate;
-    if (plan.home && estate?.current?.id === plan.home) estate.outings.receive(plan.npc, plan.home, 'ride');
+    if (plan.home && estate) estate.outings.receive(plan.npc, plan.home, 'ride');
     else if (plan.property && estate) estate.outings.drop(plan.npc, plan.property, plan.kind === 'temple' ? 'temple' : 'school');
     else if (plan.npc === 'Robin') this.transport.core.SugarCube.Wikifier.wikifyEval(`<<run setRobinLocationOverride('${plan.kind === 'school' ? 'school' : 'orphanage'}', ${Time.hour})>>`);
     if (plan.npc === 'Sydney' && plan.kind === 'temple') {

@@ -28,7 +28,7 @@
   <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>><<exit>>
 <</if>>
 <h3><<lanSwitch 'Fruit inventory and sales' '水果库存与销售'>></h3>
-<<lanSwitch 'You check your fruit and decide what to sell.' '你检查手头的水果，决定拿出哪些去卖。'>><br><br>
+<<lanSwitch 'You sort through the fruit you have on hand.' '你清点手头的水果。'>><br><br>
 <<deadwood-dynamicblock 'deadwood-orchard-trade-ledger'>>
 <<set _orchard to maplebirch.get('Orchard')>>
 <<if $Orchard.site is 'farm'>>
@@ -42,23 +42,26 @@
     <</language>><br>
     <<language>>
       <<option 'EN'>>
-      Bulk deliveries pay less than selling at the market stall. Remaining capacity today:
+      The farm pays less per fruit than the market. Still taking today:
       <<option 'CN'>>
-      批量交货的收购价低于集市售价。今天还能收购：
+      农场收得比集市便宜。今天还能收：
     <</language>><<= _orchard.deliveryRemaining>><br>
   <<else>>
-    <<lanSwitch 'Alex cannot arrange a delivery right now.' '艾利克斯现在无法安排交货。'>><br>
+    <<lanSwitch 'The farm isn\'t taking deliveries right now.' '农场现在不收货，晚点再来吧。'>><br>
   <</if>>
 <</if>>
 <<set _orchard_keep to {}>>
 <<for _fruit range _orchard.stock>>
   <<capture _fruit>>
     <br><<foodstufficon _fruit.type>><b><<= _fruit.type is 'blood_lemon' ? lanSwitch('Blood lemon', '血柠') : lanSwitch(_orchard.species[_fruit.type].name[0], _orchard.species[_fruit.type].name[1])>></b> × <<= _fruit.amount>><br>
-    <<set _display_label to $foodstuff[_fruit.type].marketStall is false ? ['Display at the market stall', '在集市摆出'] : ['Keep off the market stall', '不在集市摆出']>>
+    <<if _fruit.promised gt 0>>
+      <<lanSwitch 'Needed for orders: ' '订单还需：'>><<= _fruit.promised>> | <<lanSwitch 'Left over: ' '剩余可用：'>><<= _fruit.spare>><br>
+    <</if>>
+    <<set _display_label to $foodstuff[_fruit.type].marketStall is false ? ['Put out at the stall', '摆上摊位'] : ['Take off the stall', '从摊位撤下']>>
     <<lanLink _display_label>>
       <<set _orchard to maplebirch.get('Orchard')>>
       <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Trade' and _orchard.available($Orchard.site) and $foodstuff[_fruit.type]>>
-        <<set $foodstuff[_fruit.type].marketStall to $foodstuff[_fruit.type].marketStall is false>>
+        <<set $foodstuff[_fruit.type].marketStall to $foodstuff[_fruit.type].marketStall is false>><<run updateMoment()>>
       <</if>>
       <<run Dynamic.render('deadwood-orchard-trade-ledger')>>
     <</lanLink>><br>
@@ -69,20 +72,23 @@
       <<set _orchard to maplebirch.get('Orchard')>>
       <<set _keep to Number(_orchard_keep[_fruit.type])>>
       <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Trade' and _orchard.available($Orchard.site) and Number.isSafeInteger(_keep) and _keep gte 0>>
-        <<set $Orchard.reserve[_fruit.type] to _keep>>
+        <<set $Orchard.reserve[_fruit.type] to _keep>><<run updateMoment()>>
       <</if>>
       <<run Dynamic.render('deadwood-orchard-trade-ledger')>>
     <</lanLink>><br>
-    <<if _orchard.canDeliver and _orchard.deliveryRemaining gt 0 and _fruit.amount gt _fruit.reserve>>
-      <<lanSwitch 'Bulk price per fruit: ' '每个水果收购价：'>><<printmoney _fruit.price>><br>
-      <<set _deliver_amount to Math.min(_fruit.amount - _fruit.reserve, _orchard.deliveryRemaining)>>
+    <<if _orchard.canDeliver and _orchard.deliveryRemaining gt 0 and _fruit.spare gt 0>>
+      <<lanSwitch 'Price per fruit: ' '每个收购价：'>><<printmoney _fruit.price>><br>
+      <<set _deliver_amount to Math.min(_fruit.spare, _orchard.deliveryRemaining)>>
       <<capture _deliver_amount>>
-        <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the surplus (0:' + _orchard.deliveryMinutes + ')', '交付多余水果 (0:' + _orchard.deliveryMinutes + ')']>>
+        <<icon 'orchard/dispatch.png'>><<lanLink ['Sell to the farm (0:' + _orchard.deliveryMinutes + ')', '卖给农场 (0:' + _orchard.deliveryMinutes + ')']>>
           <<set _delivery_passage to maplebirch.passage.title>>
           <<if maplebirch.get('Orchard').deliver(_fruit.type, _deliver_amount)>>
             <<set _delivery_minutes to maplebirch.get('Orchard').deliveryMinutes>>
             <<pass _delivery_minutes>><<updatesidebarmoney>>
-            <<if maplebirch.passage.title is _delivery_passage>><<run maplebirch.SugarCube.Engine.show()>><</if>>
+            <<if maplebirch.passage.title is _delivery_passage>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<run updateMoment()>><</if>>
+              <<run maplebirch.SugarCube.Engine.show()>>
+            <</if>>
           <<else>>
             <<run Dynamic.render('deadwood-orchard-trade-ledger')>>
           <</if>>
@@ -93,15 +99,15 @@
 <</for>>
 <br><h3><<lanSwitch 'Orchard accounts' '果园账目'>></h3>
 <<lanSwitch 'Fruit sales income: ' '水果销售收入：'>><<printmoney $Orchard.sales_income>><br>
-<<lanSwitch 'Worker wages: ' '雇工薪资：'>><<printmoney $Orchard.worker_expenses>><br>
+<<lanSwitch 'Worker wages: ' '雇工工资：'>><<printmoney $Orchard.worker_expenses>><br>
 <<lanSwitch 'Transport costs: ' '运输支出：'>><<printmoney $Orchard.haul_expenses>><br>
-<<lanSwitch 'Seeds bought: ' '种源购买支出：'>><<printmoney $Orchard.seed_expenses>><br>
+<<lanSwitch 'Seed costs: ' '买种子的花费：'>><<printmoney $Orchard.seed_expenses>><br>
 
 <<language>>
   <<option 'EN'>>
-  This ledger records payments from the day you started keeping accounts. Other market stall earnings and fertiliser purchases are not included.
+  The ledger lists the fruit sales, wages, transport and seed costs recorded since you opened it.
   <<option 'CN'>>
-  账本从启用当天开始记账，不包含其它集市收入和购买肥料的费用。
+  从开账那天起，水果销售、工钱、运费和买种子的开销都记在这里。
 <</language>><br><br>
 <<for _sale range $Orchard.sales.slice().reverse()>>
   <<lanSwitch 'Day ' '第 '>><<= _sale.day>><<lanSwitch ': ' ' 天：'>>
@@ -119,7 +125,7 @@
   — <<foodstufficon _sale.type>><<= _sale.amount>> — <<printmoney _sale.income>><br>
 <</for>>
 <<if $Orchard.site is 'farm' and _orchard.canDeliver>>
-  <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss a weekly fruit contract', '商量一周的水果长单'] 'Deadwood Orchard Farm Contract'>><</lanLink>><br>
+  <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss a bulk order', '商量整批交货'] 'Deadwood Orchard Farm Contract'>><</lanLink>><br>
 <</if>>
 <</deadwood-dynamicblock>>
 <br><<getouticon>><<lanLink ['Return to the orchard', '返回果园'] _orchard_return>><</lanLink>>

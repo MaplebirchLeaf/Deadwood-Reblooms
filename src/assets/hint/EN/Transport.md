@@ -98,6 +98,8 @@ Depart from a garage or street to reach bus-stop streets and accessible owned ho
 
 On school days, offer to drive when Robin, Whitney or Sydney is ready to walk to school with you. After lessons, offer a lift home when you meet Robin or Whitney by the school gate, or Kylar in the rear courtyard; Kylar's home must already be unlocked. When Sydney is leaving the library or rehearsal for the temple, you can offer a lift there. Your car must be parked nearby, with a passenger seat and enough fuel. Each type of lift grants affection once per partner each day.
 
+After driving a partner you live with home, you can go inside and talk for a moment. If you need to change a weekend outing, talk it over while your partner is home.
+
 When you meet Alex shopping in town, you can offer a lift back towards the farm. Your car must be parked on that street, with a spare seat and enough fuel for the country road. You need not be dating Alex; completing the lift increases affection once per day. The car stays beside the road in the farmlands; entering the farm still uses the original track.
 
 When Avery arrives to pick you up after school, you can mention that you brought your own vehicle. Avery's response varies with anger and your position in the company. If Robin is there too, you can invite Robin to ride home to the orphanage.

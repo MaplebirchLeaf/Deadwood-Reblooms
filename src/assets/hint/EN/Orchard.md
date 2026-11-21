@@ -55,7 +55,7 @@ The worker tends trees at 08:00 daily, watering by default. You can also authori
 
 ### Fruit sales and orders
 
-Open **Fruit stock and sales** from an orchard and set how much of each fruit to reserve. Deliveries only take the surplus, and matching fruit picked elsewhere can also be sold.
+Open **Fruit inventory and sales** from the orchard and set how much you want to keep. Set orders get first claim on the rest. Any fruit left over can go to the farm, your market regular, the delivery worker or the winery. Fruit picked in the wild counts too. If two orders need the same fruit and you come up short, fill whichever is due first. If both are due on the same day, fill Robin's first.
 
 | Channel               | How it works                                                                                                                                                                                                                      |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,11 +64,11 @@ Open **Fruit stock and sales** from an orchard and set how much of each fruit to
 | Robin's drinks shop   | Discuss lemon or orange orders after opening, with Robin present. Price is 70% of the original; the trial needs 10 fruit and repeats 20, with winter repeats halved. Deliver within three days, with one new order per seven days |
 | Alex's standing order | Choose 50, 100 or 200 fruit at 85% of the original sale price and pay a 20% deposit. Deliver the entire order within a week for payment and deposit return; lateness loses the deposit and trust                                  |
 
-Robin must have enough shop funds, and your reserves must allow delivery. Supplying grants <span class="gold">£5</span> off the next drinks restock without stacking. Cancellation or expiry does not immediately reset the seven-day order interval. Harvest your own lemons or oranges and then supply the same fruit to earn **From Branch to Counter**.
+You can deliver to Robin once the fruit is ready and there's enough money in the shop. Your next drinks restock costs <span class="gold">£5</span> less, with one discount per restock. If you cancel or miss a delivery, you can take the next order seven days after accepting the last one. Harvest your own lemons or oranges and fill an order for the same fruit to earn **From Branch to Counter**.
 
 Complete **three Robin drinks-shop orders and three Alex standing orders** to earn **Seasoned Supplier**. Ordinary bulk fruit deliveries then take twenty minutes.
 
-A new market regular can buy five displayed fruit at the original price once daily. The ledger records farm, shop and regular-customer sales.
+The market regular buys five fruit at the usual price once a day, from what's on display and left over after reserves and orders. The ledger records farm, shop and regular-customer sales.
 
 ### Orchard winemaking and bottled sales
 
@@ -114,7 +114,7 @@ With Orchard enabled, choose **Approach Remy** at the riding school during the d
 After three ordinary conversations, Remy appears among the important relationships on the Social page. Agree to start dating before choosing Remy as a love interest.
 
 1. Have an ordinary conversation once daily for 10 minutes. Teaching and care topics build familiarity; confronting farm conflict, the mask or captivity is separate and does not count towards relationship conversations.
-2. Give one stocked dish or fruit daily. Scones are a favourite, and reserved orchard fruit is not gifted.
+2. Give one stocked dish or fruit daily. Scones are a favourite. For fruit, choose from what's left over after reserves and orders.
 3. After three conversations and 20 affection, arrive early to suggest 45 minutes alone, once daily. Tea is indoors. Outside winter, you can also walk by the fence when there is no rain or snow.
 4. After at least five conversations, two dates and 30 affection, discuss dating explicitly. Agreement makes Remy eligible; select Remy on the Attitudes page afterwards.
 

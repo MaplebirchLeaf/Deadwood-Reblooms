@@ -110,7 +110,7 @@ class Remy {
   public get giftTypes(): string[] {
     return Object.keys(setup.foodstuff ?? {}).filter(type => {
       const data = setup.foodstuff[type];
-      return (data.category === 'dish' || data.category === 'fruit') && (V.foodstuff?.[type]?.amount ?? 0) > (this.orchard.state.reserve[type as keyof typeof this.orchard.state.reserve] ?? 0);
+      return (data.category === 'dish' || data.category === 'fruit') && this.orchard.spareFruit(type) > 0;
     });
   }
 

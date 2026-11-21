@@ -23,6 +23,16 @@ class Sydney extends Module {
     return V.sydneyromance === 1 && window.hasSexStat('promiscuity', 2) && !window.pcAreArmsBound('both');
   }
 
+  public get estateVisitTonight(): boolean {
+    // 原版在早上七点切换游戏日，午夜前后的约定使用同一个 Time.days。
+    const day = V.SydneyExpansion?.estate.visit_day;
+    return day !== undefined && day >= 0 && day === Time.days;
+  }
+
+  public get estateVisitActive(): boolean {
+    return this.estateVisitTonight && (Time.hour >= 21 || Time.hour < 6);
+  }
+
   /** 原版地点和事务先结算，节庆、留宿及接送共用一个入口。 */
   public schedule(): void {
     const state = V.SydneyExpansion;
@@ -33,15 +43,13 @@ class Sydney extends Module {
     const sirrisMorning =
       active && state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
     const christmasRest = state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6));
-    const visit = state.estate.visit_day;
-    const estateVisit = visit >= 0 && ((visit === Time.days && Time.hour >= 21) || (visit === Time.days - 1 && Time.hour < 6));
 
     if (active && !V.replayScene) {
       if (festivalNight || sirrisMorning || christmasRest) {
         T.sydney_location = 'temple';
         T.sydney_location_message = 'temple';
         V.sydney_templeWork = (festivalNight && state.halloween_rest_year === Time.year) || christmasRest ? 'sleep' : 'pray';
-      } else if (estateVisit && ['home', 'temple'].includes(T.sydney_location) && V.sydney_templeWork !== 'anguish') {
+      } else if (this.estateVisitActive && ['home', 'temple'].includes(T.sydney_location) && V.sydney_templeWork !== 'anguish') {
         T.sydney_location = 'home';
         T.sydney_location_message = 'home';
       } else {

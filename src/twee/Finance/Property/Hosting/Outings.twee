@@ -48,7 +48,7 @@
 
 <<widget 'deadwood-home-return-link'>>
   <<if maplebirch.get('Finance').realEstate.outings.note>>
-    <<icon 'couch.png'>><<lanLink ['Settle back in together', '一起安顿下来'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
+    <<icon 'couch.png'>><<lanLink ['Talk for a moment', '到家聊两句'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -104,16 +104,16 @@
   <<if _outings.plan.stage is 'booked'>>
     <<language>>
       <<option 'EN'>>
-        You have agreed to meet at the home you share. Have a car ready in the garage or on the street outside.
-        <<if _outings.plan.name is 'Sydney'>>Sydney has set aside a short break between duties. You will need to be back before nine.<</if>>
+        You’ll meet at home. Leave the car in the garage or out front.
+        <<if _outings.plan.name is 'Sydney'>>Sydney is free before evening prayers. You’ll need to be back before nine.<</if>>
       <<option 'CN'>>
-        你们约好在共同居住的住宅碰面。把车准备在车库或门前的街道上，就能一起出发。
-        <<if _outings.plan.name is 'Sydney'>>悉尼在事务之间留出一小段空闲，你们得在九点前回来。<</if>>
+        你们约好在家碰面。到时候把车停在门口或车库里。
+        <<if _outings.plan.name is 'Sydney'>>悉尼晚祷前有空。你们得在九点前回来。<</if>>
     <</language>><br><br>
-    <<if _outings.weather>>
-      <<socialiseicon>><<lanLink ['Discuss the weather and your plans', '商量天气与出门安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br><br>
+    <<if _outings.canReschedule>>
+      <<socialiseicon>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br><br>
     <</if>>
-    <<icon 'property/handwritten-note.png'>><<lanLink ['Leave a note cancelling the outing (0:02)', '留张纸条取消这次外出 (0:02)']>>
+    <<icon 'property/handwritten-note.png'>><<lanLink ['Leave a note cancelling the outing (0:02)', '留纸条说不去了 (0:02)']>>
       <<set _outing_source to $passage>>
       <<if maplebirch.get('Finance').realEstate.outings.cancel()>><<pass 2>><<if $passage is _outing_source>><<run Dynamic.render('deadwood-home-outing-plan')>><</if>><</if>>
     <</lanLink>><br><br>
@@ -122,7 +122,7 @@
   <<if _outings.plan?.stage is 'cancelled'>>
     <<if _outings.plan.source is 'partner'>><<lanSwitch 'That invitation has been set aside.' '这次邀约暂时搁下了。'>><<else>><<lanSwitch 'You have cancelled the arrangement. The note is left where your housemate will find it.' '这次约定已经取消。纸条留在同住恋人能看见的地方。'>><</if>><br><br>
   <<elseif _outings.plan?.stage is 'missed'>>
-    <span class='purple'><<lanSwitch 'The agreed meeting time has passed. You will need to make a new arrangement.' '约好的碰面时间已经过去了。想一起出门，得重新约个时间。'>></span><br><br>
+    <span class='purple'><<lanSwitch 'You missed the time you agreed on. You can make plans for another day.' '已经过了约好的时间。可以再约一天。'>></span><br><br>
   <</if>>
   <<language>>
     <<option 'EN'>>
@@ -139,7 +139,7 @@
         <<for _outing_kind range (_outing_hour lt 20 ? ['meal', 'shopping', 'walk'] : _outing_hour lt 21 ? ['shopping', 'walk'] : ['walk'])>>
           <<capture _outing_resident _outing_day _outing_kind>>
             <<deadwood-outing-icon _outing_kind>>
-            <<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起喝咖啡、吃点心', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind])`>>
+            <<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起去喝咖啡', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind])`>>
               <<if maplebirch.get('Finance').realEstate.outings.book(_outing_resident.id, _outing_day, _outing_kind)>>
                 <<set _outing_source to $passage>><<pass 5>>
                 <<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -197,12 +197,13 @@
   <<else>>
     <<lanSwitch 'The cafe is closed for renovations.' '咖啡馆正在翻修，暂不营业。'>>
   <</if>><br><br>
-  <<getouticon>><<lanLink ['Return to the car and head home', '回到车旁，一起回家']>>
+  <<getouticon>><<lanLink ['Return to the car and head home', '上车回家']>>
     <<if _outings.back()>><<goto 'Deadwood Transport Menu'>><</if>>
   <</lanLink>><<exit>>
 <</if>>
 <<set $outside to _plan.activity is 'walk' ? 1 : 0>><<set $location to {meal: 'cafe', shopping: 'shopping_centre', walk: 'town'}[_plan.activity]>><<effects>><<npc _plan.name>><<person1>>
 <<set _outing_cost to {meal: 1400, shopping: 1200, walk: 0}[_plan.activity]>>
+<<set _outing_quote to maplebirch.get('Finance').purchasePrice(_outing_cost, 'transport')>>
 <<language>>
   <<option 'EN'>>
     <<switch _plan.activity>>
@@ -270,74 +271,78 @@
       <<npcincr _plan.name love 2>><<stress -2>><<pass 20>>
       <<if $passage is _outing_source>><<goto 'Deadwood Transport Menu'>><</if>>
     <</if>>
-  <</lanLink>><<glove>><<lstress>><<if _outing_cost gt 0>> · <<printmoney _outing_cost>><</if>><br>
+  <</lanLink>><<glove>><<lstress>><<if _outing_quote gt 0>> · <<printmoney _outing_quote>><</if>><br>
 <<else>>
-  <span class='red'><<lanSwitch 'You cannot cover this bill.' '你现在付不起这笔账单。'>></span> <<printmoney _outing_cost>><br>
+  <span class='red'><<lanSwitch 'You cannot cover this bill.' '你现在付不起这笔账单。'>></span> <<printmoney _outing_quote>><br>
 <</if>>
 <<if _outings.canIntimate>>
   <<loveicon>>
   <<lanLink ['Find somewhere out of sight before you drive back', '回家前找个没人的地方亲热'] 'Deadwood Reblooms Property Outing Closeness Invite'>>
   <</lanLink>><<promiscuous2>><br>
 <</if>>
-<br><<getouticon>><<lanLink ['Return to the car and head home', '回到车旁，一起回家']>>
+<br><<getouticon>><<lanLink ['Return to the car and head home', '上车回家']>>
   <<if maplebirch.get('Finance').realEstate.outings.back()>><<goto 'Deadwood Transport Menu'>><</if>>
 <</lanLink>>
 
 :: Deadwood Reblooms Property Return
-<<set _estate to maplebirch.get('Finance').realEstate>><<set _return to _estate.outings.note>>
+<<set _estate to maplebirch.get('Finance').realEstate>><<set _outings to _estate.outings, _return to _outings.note>>
 <<if !_return>>
   <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
-<<run _estate.enter()>><<effects>><<npc _return.name>><<person1>>
+<<run _estate.enter()>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Return'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<npc _return.name>><<person1>>
 <<language>>
   <<option 'EN'>>
-    <<if _return.kind is 'temple'>>You close the door behind you. Robin puts <<his>> things near the door. "I'll put these away in a minute," <<he>> says.<<else>>You put the car keys down inside the door. <<if _return.kind is 'ride'>>The journey is over. <<He>> sets <<his>> bag down near the door.<<elseif _return.short>>You came back sooner than planned. For a moment, you stand together in the quiet hall.<<else>>The noise of the town falls away when the door closes behind you.<</if>><</if>>
+    <<if _return.kind is 'temple'>>You close the door behind you. Robin puts <<his>> things near the door. "I'll put these away in a minute," <<he>> says.<<else>>You put the car keys down inside the door. <<if _return.kind is 'ride'>><<He>> sets <<his>> bag down near the door.<<elseif _return.short>>You came back sooner than planned. For a moment, you stand together in the quiet hall.<<else>>The noise of the town falls away when the door closes behind you.<</if>><</if>>
     <br><br>
     <<switch _return.name>>
       <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>"<<if Weather.lightsOn>>Could we leave the light on a little longer?<<else>>Could we sit down for a bit?<</if>>" Robin checks the latch once, then looks back at you. You stay nearby while <<he>> settles.<<else>>Robin looks around the hall. "Home," <<he>> says, trying the word out with a small smile.<</if>>
+        <<if _return.kind is 'ride'>>"Thanks for picking me up." Robin glances towards the sitting room. "Want to sit for a bit?"<<elseif C.npc.Robin.trauma gte 40>>"<<if Weather.lightsOn>>Could we leave the light on a little longer?<<else>>Could we sit down for a bit?<</if>>" Robin checks the latch once, then looks back at you. You stay nearby while <<he>> settles.<<else>>Robin looks around the hall. "Home," <<he>> says, trying the word out with a small smile.<</if>>
       <<case 'Whitney'>>
-        Whitney leans against the doorframe. "<<if C.npc.Whitney.dom gte 10>>I pick the music next time.<<else>>Maybe you can pick the music next time. Just nothing shit.<</if>>" <<He>> catches you looking and rolls <<his>> eyes, still lingering beside the door.
+        <<if _return.kind is 'ride'>>"Still beats walking," Whitney says, nudging <<his>> bag out of the way with a foot. "You just going to stand there?"<<else>>Whitney leans against the doorframe. "<<if C.npc.Whitney.dom gte 10>>I pick the music next time.<<else>>Maybe you can pick the music next time. Just nothing shit.<</if>>" <<He>> catches you looking and rolls <<his>> eyes, still lingering beside the door.<</if>>
       <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>"Staying now?" Kylar asks. You tell <<him>> what you have planned next. <<He>> listens with the keys still in <<his>> hand.<<else>>Kylar puts your keys beside <<his>>, carefully lining them up. "I liked coming back with you."<</if>>
+        <<if C.npc.Kylar.rage gte 40>>"Are you staying in now?" Kylar asks, still holding on to <<his>> keys.<<else>>Kylar puts your keys beside <<his>>, carefully lining them up. "Can we come home together again next time?"<</if>>
       <<case 'Sydney'>>
-        Sydney checks the time again. "<<if Time.hour gte 20>>I'll need to head back for evening prayers soon.<<else>>I can stay a little longer, but I'll need to be back for evening prayers.<</if>>" <<He>> sits down for a moment. "Thank you for making time."
+        Sydney checks the time. "<<if Time.hour gte 20>>I’ll have to head back for prayers soon.<<elseif _return.kind is 'ride'>>I’ve got time to put my things away.<<else>>I can stay a bit before prayers.<</if>>" "Thanks for today."
     <</switch>>
   <<option 'CN'>>
-    <<if _return.kind is 'temple'>>你合上家门。罗宾把随身的东西放在门边。“一会儿再收起来吧。”<<he>>说。<<else>>你进门放下车钥匙。<<if _return.kind is 'ride'>>这趟路已经走完，<<he>>把包放在门边。<<elseif _return.short>>你们比原计划回来得早，在安静的门厅里一起站了片刻。<<else>>家门在身后合上，小镇的喧闹也随之远了。<</if>><</if>>
+    <<if _return.kind is 'temple'>>你合上家门。罗宾把随身的东西放在门边。“一会儿再收起来吧。”<<else>>你进门放下车钥匙。<<if _return.kind is 'ride'>><<= maplebirch.auto(_return.name)>>把包放在门边。<<elseif _return.short>>你们比原计划回来得早，在安静的门厅里一起站了片刻。<<else>>家门在身后合上，小镇的喧闹也随之远了。<</if>><</if>>
     <br><br>
     <<switch _return.name>>
       <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>“<<if Weather.lightsOn>>灯能再开一会儿吗？<<else>>能坐下歇一会儿吗？<</if>>”罗宾检查了一次门闩，回头望向你。你留在旁边，陪<<him>>安顿下来。<<else>>罗宾环顾门厅。“回家了。”<<he>>带着一点笑，像是在试着说这个词。<</if>>
+        <<if _return.kind is 'ride'>>“谢谢你来接我。”罗宾往起居室看了一眼。“要坐会儿吗？”<<elseif C.npc.Robin.trauma gte 40>>“<<if Weather.lightsOn>>灯能再开一会儿吗？<<else>>能坐下歇一会儿吗？<</if>>”罗宾检查了一次门闩，回头望向你。你留在旁边，陪罗宾安顿下来。<<else>>罗宾环顾门厅，带着一点笑。“回家了。”<</if>>
       <<case 'Whitney'>>
-        惠特尼靠着门框。“<<if C.npc.Whitney.dom gte 10>>下次我选歌。<<else>>下次也许让你选歌。别挑那些烂的就行。<</if>>”发现你看着<<him>>，<<he>>翻了个白眼，却还在门边磨蹭。
+        <<if _return.kind is 'ride'>>“总比走回来强。”惠特尼用脚把包往旁边拨了拨。“还杵在门口干嘛？”<<else>>惠特尼靠着门框。“<<if C.npc.Whitney.dom gte 10>>下次我选歌。<<else>>下次也许让你选歌。别挑那些烂的就行。<</if>>”发现你在看，惠特尼翻了个白眼，却还在门边磨蹭。<</if>>
       <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>“接下来留在这儿吗？”凯拉尔问。你告诉<<him>>之后还有什么安排，<<he>>听着，钥匙仍攥在手里。<<else>>凯拉尔把你的钥匙放到自己的旁边，仔细摆齐。“我喜欢跟你一起回来。”<</if>>
+        <<if C.npc.Kylar.rage gte 40>>“你等会儿还出门吗？”凯拉尔问，手里还攥着钥匙。<<else>>凯拉尔把两串钥匙仔细摆齐。“下次也一起回来，好吗？”<</if>>
       <<case 'Sydney'>>
-        悉尼又看了看时间。“<<if Time.hour gte 20>>差不多该回去参加晚祷了。<<else>>还能留一会儿，不过晚祷之前得回去。<</if>>”<<He>>坐下歇了片刻。“谢谢你留出时间陪我。”
+        悉尼看了眼时间。“<<if Time.hour gte 20>>我得回去做晚祷了。<<elseif _return.kind is 'ride'>>还有时间把东西放好。<<else>>晚祷前还能待会儿。<</if>>”“今天谢谢你陪我。”
     <</switch>>
 <</language>><br><br>
-<<if maplebirch.get("Finance").realEstate.canIntimate(_return.name, _return.property)>>
+<<if _outings.canLinger and _estate.canIntimate(_return.name, _return.property)>>
   <!-- 沿用主卧的亲密入口，回家提醒仍由原有收尾选项结算。 -->
   <<loveicon>><<lanLink `Time.hour >= 18 ? ['Let the evening go where it leads', '让这个晚上继续下去'] : ['Stay close a little longer', '再亲近一会儿']`>>
-    <<if maplebirch.get('Finance').realEstate.requestIntimacy(_return.name, 'bedroom')>>
+    <<if _outings.canLinger and _estate.requestIntimacy(_return.name, 'bedroom')>>
       <<set $sexstart to 1>><<goto 'Deadwood Reblooms Property Intimacy'>>
     <</if>>
   <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _return.name 'kiss'>><br><br>
 <</if>>
-<<if _return.name isnot 'Sydney' or Time.hour * 60 + Time.minute + 5 lt 21 * 60>>
+<<if _outings.canLinger>>
   <<socialiseicon>><<lanLink ['Sit together for a few minutes (0:05)', '一起坐一会儿 (0:05)']>>
     <<set _return_source to $passage>>
-    <<if maplebirch.get('Finance').realEstate.outings.finish()>><<stress -1>><<pass 5>><<if $passage is _return_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
+    <<if _outings.canLinger and _outings.finish()>><<stress -1>><<pass 5>><<if $passage is _return_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
   <</lanLink>><<lstress>><br>
-  <<icon 'broom-dustpan.png'>><<lanLink ['Put your things away together (0:05)', '一起收好带回来的东西 (0:05)']>>
+  <<icon 'broom-dustpan.png'>><<lanLink ['Put your things away together (0:05)', '一起收拾东西 (0:05)']>>
     <<set _return_source to $passage>>
-    <<if maplebirch.get('Finance').realEstate.outings.finish()>><<housekeeping 1>><<pass 5>><<if $passage is _return_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
+    <<if _outings.canLinger and _outings.finish()>><<housekeeping 1>><<pass 5>><<if $passage is _return_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
   <</lanLink>><<ghousekeeping>><br><br>
 <<else>>
-  <span class='blue'><<lanSwitch 'Sydney needs to head back for evening prayers.' '悉尼得赶回去参加晚祷。'>></span><br><br>
+  <span class='blue'><<lanSwitch 'There isn’t time to sit together.' '这会儿来不及坐下来聊了。'>></span><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Carry on with your day', '继续安排自己的时间'] 'Deadwood Reblooms Property Home'>><<run maplebirch.get('Finance').realEstate.outings.finish()>><</lanLink>>
+<<getouticon>><<lanLink ['Return to the sitting room', '回起居室'] 'Deadwood Reblooms Property Home'>><<run maplebirch.get('Finance').realEstate.outings.finish()>><</lanLink>>
 
 :: Deadwood Reblooms Property Outing Closeness Invite
 <<set _outings to maplebirch.get('Finance').realEstate.outings>><<set _plan to _outings.plan>>

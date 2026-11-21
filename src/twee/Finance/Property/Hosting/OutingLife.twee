@@ -2,11 +2,11 @@
 
 <<widget 'deadwood-home-outing-life-links'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
-  <<if _outings?.weather>>
-    <<icon 'property/outing-weather.png'>><<lanLink ['Make another plan for the wet weather', '重新商量出行安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
+  <<if _outings?.canReschedule>>
+    <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
   <<elseif _outings and !_outings.note and !_outings.waiting and !_outings.travelling and !maplebirch.get('Finance').realEstate.banquet.active>>
     <<if _outings.memory>>
-      <<icon 'property/weekend-outing.png'>><<lanLink ['Talk about your last outing', '聊聊上次一起出门的事'] 'Deadwood Reblooms Property Outing Recall'>><</lanLink>><br>
+      <<icon 'property/weekend-outing.png'>><<lanLink ['Talk about your last outing', '聊聊上次出门'] 'Deadwood Reblooms Property Outing Recall'>><</lanLink>><br>
     <<elseif _outings.offer>>
       <<icon 'property/weekend-outing.png'>><<lanLink `lanSwitch('Hear ', '听听') + maplebirch.auto(_outings.offer.name) + lanSwitch("'s suggestion for the weekend", '的周末安排')` 'Deadwood Reblooms Property Outing Invitation'>><</lanLink>><br>
     <</if>>
@@ -15,9 +15,9 @@
 
 <<widget 'deadwood-outing-weather-link'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
-  <<if _outings?.weather and _outings.canLeave(_outings.plan.property) and Time.date.timeStamp + 120 lt _outings.plan.at + 1800>>
-    <<icon 'property/outing-weather.png'>><<lanLink ['Step inside to discuss the weather (0:02)', '进屋商量行程安排 (0:02)']>>
-      <<if _outings.weather and _outings.canLeave(_outings.plan.property) and Time.date.timeStamp + 120 lt _outings.plan.at + 1800>>
+  <<if _outings?.waiting and _outings.canReschedule and _outings.canLeave(_outings.plan.property) and Time.date.timeStamp + 120 lt _outings.plan.at + 1800>>
+    <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Go inside to talk it over (0:02)', '进屋再商量 (0:02)']>>
+      <<if _outings.waiting and _outings.canReschedule and _outings.canLeave(_outings.plan.property) and Time.date.timeStamp + 120 lt _outings.plan.at + 1800>>
         <<set _outing_source to $passage>><<pass 2>>
         <<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Weather'>><</if>>
       <</if>>
@@ -36,7 +36,7 @@
     <<switch _offer.name>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>
-          Robin has written down a time on a scrap of paper. "Would you like to go somewhere together? Somewhere quiet, if we can." <<He>> leaves the paper beside you. "We can change the plan if we need to."
+          Robin has written down a time on a scrap of paper. "Would you like to go somewhere together? Somewhere quiet, if we can." <<He>> leaves the paper beside you. "If that doesn’t work, we can go another day."
         <<else>>
           Robin looks up as you enter. "I've been thinking. <<if _offer.hour is 21>>After I close the shop<<else>>After I finish at the stall<</if>>, maybe we could go out together?" <<He>> shows you the time <<he>> has written down. "I checked when I'd be free."
         <</if>>
@@ -46,13 +46,13 @@
         "Could we go out at the weekend? Just us?" Kylar has already written down a time. <<if C.npc.Kylar.rage gte 40>><<He>> watches your face. "You haven't promised it to someone else, have you?"<<else>><<He>> moves the paper closer so you can read it. "We could choose somewhere together."<</if>>
       <<case 'Sydney'>>
         <<run statusCheck('Sydney')>>
-        Sydney closes <<his>> book with a finger marking the page. "I have a little time between duties over the coming weekend." <<if _sydneyStatus.includes('corrupt')>>A smile spreads across <<his>> face. "And I'd rather spend it with you. Will you take me out?"<<else>>"Would you like to go somewhere together? We'll need to be back for prayers."<</if>>
+        Sydney closes <<his>> book with a finger marking the page. "I’ve got a little time free this weekend." <<if _sydneyStatus.includes('corrupt')>>A smile spreads across <<his>> face. "And I'd rather spend it with you. Will you take me out?"<<else>>"Would you like to go somewhere together? We'll need to be back for prayers."<</if>>
     <</switch>>
   <<option 'CN'>>
     <<switch _offer.name>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>
-          罗宾在一张纸上记好了时间。“你想和我一起出去吗？要是可以，找个安静点的地方。”<<He>>把纸条放在你旁边。“到时候也可以换个安排。”
+          罗宾在一张纸上记好了时间。“你想和我一起出去吗？要是可以，找个安静点的地方。”<<He>>把纸条放在你旁边。“要是不方便，咱们就改天。”
         <<else>>
           你进来时，罗宾抬起头。“我在想，<<if _offer.hour is 21>>等我关了店<<else>>等我收了摊<</if>>，要不要一起出去走走？”<<He>>把写好的时间给你看。“我看过了，那时候有空。”
         <</if>>
@@ -62,13 +62,13 @@
         “周末能一起出去吗？就我们两个？”凯拉尔已经把时间写好了。<<if C.npc.Kylar.rage gte 40>><<He>>盯着你的脸。“你没答应那时候和别人出去吧？”<<else>><<He>>把纸挪近些，方便你看清。“我们可以一起挑地方。”<</if>>
       <<case 'Sydney'>>
         <<run statusCheck('Sydney')>>
-        悉尼合上书，用手指夹住读到的那页。“周末，事务之间有一小段空闲。”<<if _sydneyStatus.includes('corrupt')>><<He>>笑起来。“我想和你一起过。带我出去，好吗？”<<else>>“你愿意一起出去吗？得在晚祷前回来。”<</if>>
+        悉尼合上书，用手指夹住读到的那页。“周末有一小会儿空。”<<if _sydneyStatus.includes('corrupt')>><<He>>笑起来。“那会儿我想跟你待在一起。带我出去走走？”<<else>>“你愿意一起出去吗？得在晚祷前回来。”<</if>>
     <</switch>>
 <</language>><br><br>
 <<deadwood-outing-icon _offer.activity>><<deadwood-outing-activity _offer.activity>> · <span class='blue'><<print getFormattedDate(new DateTime(_offer.at))>> <<print _offer.hour>>:00</span><br><br>
 <<for _outing_kind range _outings.choices>>
   <<capture _outing_kind>>
-    <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Agree to coffee and a snack', shopping: 'Suggest browsing the shops', walk: 'Agree to a walk along the seafront'}[_outing_kind], {meal: '约好一起喝咖啡、吃点心', shopping: '提议一起逛商店', walk: '约好一起沿海滨散步'}[_outing_kind]) + ' (0:02)'`>>
+    <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Agree to coffee and a snack', shopping: 'Suggest browsing the shops', walk: 'Agree to a walk along the seafront'}[_outing_kind], {meal: '约去喝咖啡', shopping: '提议逛街', walk: '约去海边散步'}[_outing_kind]) + ' (0:02)'`>>
       <<set _outing_source to $passage>>
       <<if maplebirch.get('Finance').realEstate.outings.accept(_outing_kind)>>
         <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -76,7 +76,7 @@
     <</lanLink>><br>
   <</capture>>
 <</for>>
-<<socialiseicon>><<lanLink ['Say you would rather leave it this time (0:01)', '告诉恋人这次先不约了 (0:01)']>>
+<<socialiseicon>><<lanLink ['Say no this time (0:01)', '这次先不约了 (0:01)']>>
   <<set _outing_source to $passage>>
   <<if maplebirch.get('Finance').realEstate.outings.decline()>><<pass 1>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
 <</lanLink>><br><br>
@@ -84,63 +84,73 @@
 
 :: Deadwood Reblooms Property Outing Weather
 <<set _estate to maplebirch.get('Finance').realEstate>><<set _outings to _estate.outings>><<set _plan to _outings.plan>>
-<<if !_outings.weather>>
+<<if !_outings.canReschedule>>
   <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
-<<run _estate.enter()>><<effects>><<npc _plan.name>><<person1>>
-<<language>>
-  <<option 'EN'>>
-    <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>You step into the entryway together to discuss your plans. <</if>><<if Weather.precipitation is 'snow'>>Snow has begun to settle outside.<<else>>Rain taps against the window.<</if>> You had planned to walk along the seafront together.
-    <br><br>
-    <<switch _plan.name>>
-      <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>"Could we go somewhere inside instead?" Robin asks. "Or wait for another day."<<else>>Robin looks out at the weather. "Well, there goes that idea. We could still do something else?"<</if>>
-      <<case 'Whitney'>>
-        Whitney looks outside, then back at you. <<if C.npc.Whitney.dom gte 10>>"I'm not standing in that. You've got another plan, right?"<<else>>"Fuck that. Let's find somewhere dry."<</if>>
-      <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>"We're still going out together, right?" Kylar asks. "We could change where we're going."<<else>>"It doesn't have to be the seafront." Kylar looks to you. "I'd still like to spend the time together."<</if>>
-      <<case 'Sydney'>>
-        <<run statusCheck('Sydney')>>
-        Sydney checks the time. <<if _sydneyStatus.includes('corrupt')>>"Somewhere dry, then? We still have a little time."<<else>>"We can change the place, if there's time. Or make another arrangement."<</if>>
-    <</switch>>
-  <<option 'CN'>>
-    <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>你们一起进到门厅，重新商量安排。<</if>><<if Weather.precipitation is 'snow'>>窗外开始积雪了。<<else>>雨点敲着窗户。<</if>>你们原本约好一起沿海滨散步。
-    <br><br>
-    <<switch _plan.name>>
-      <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>“换个室内的地方，好吗？”罗宾问。“或者等别的日子。”<<else>>罗宾看着窗外。“好吧，这下没法去了。要不，换件事做？”<</if>>
-      <<case 'Whitney'>>
-        惠特尼看了看外面，又转向你。<<if C.npc.Whitney.dom gte 10>>“我可不想站在那里面。你有别的安排，对吧？”<<else>>“去他妈的。找个干燥的地方吧。”<</if>>
-      <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>“我们还是要一起出去的，对吗？”凯拉尔问。“可以换个地方。”<<else>>“不一定非要去海滨。”凯拉尔望着你。“我还是想和你一起过。”<</if>>
-      <<case 'Sydney'>>
-        <<run statusCheck('Sydney')>>
-        悉尼看了看时间。<<if _sydneyStatus.includes('corrupt')>>“那就换个能避开雨雪的地方？我们还有一点时间。”<<else>>“时间够的话，可以换个地方。也可以另外再约。”<</if>>
-    <</switch>>
-<</language>><br><br>
-<<set _outings to maplebirch.get('Finance').realEstate.outings>>
+<<run _estate.enter()>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<npc _plan.name>><<person1>>
 <<if _outings.weather>>
-  <<for _outing_kind range _outings.alternatives>>
-    <<capture _outing_kind>>
-      <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack instead', shopping: 'Browse the shops instead'}[_outing_kind], {meal: '改为一起喝咖啡、吃点心', shopping: '改为一起逛商店'}[_outing_kind]) + ' (0:02)'`>>
-        <<set _outing_source to $passage>>
-        <<if maplebirch.get('Finance').realEstate.outings.reschedule(Math.floor(Time.days), _outing_kind)>>
-          <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
-        <</if>>
-      <</lanLink>><br>
-    <</capture>>
-  <</for>>
-  <<if !_outings.alternatives.length>>
-    <span class='blue'><<lanSwitch 'You cannot fit an indoor outing into the current arrangements. You can choose another day or leave this outing.' '按现在的安排，没法再换个室内的地方逛了。你们可以另外再约一天，或取消这次外出。'>></span><br>
+  <<language>>
+    <<option 'EN'>>
+      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>You step back inside together. <</if>><<if Weather.precipitation is 'snow'>>Snow has begun to settle outside.<<else>>Rain taps against the window.<</if>> You had planned to walk along the seafront together.
+      <br><br>
+      <<switch _plan.name>>
+        <<case 'Robin'>>
+          <<if C.npc.Robin.trauma gte 40>>"Could we go somewhere indoors?" Robin asks. "Another day is fine, too."<<else>>Robin looks out at the weather. "There goes our walk. Want to go somewhere else?"<</if>>
+        <<case 'Whitney'>>
+          Whitney looks outside, then back at you. <<if C.npc.Whitney.dom gte 10>>"I’m not standing out in that. Got a better idea?"<<else>>"Fuck this weather. Let’s get inside."<</if>>
+        <<case 'Kylar'>>
+          <<if C.npc.Kylar.rage gte 40>>"You still want to go out with me, right?" Kylar asks. "We could go somewhere else."<<else>>"We don’t have to go to the seafront." Kylar looks at you. "I’d still like to spend a little time with you."<</if>>
+        <<case 'Sydney'>>
+          <<run statusCheck('Sydney')>>
+          Sydney checks the time. <<if _sydneyStatus.includes('corrupt')>>"Want to find somewhere dry while we still have time?"<<else>>"Is there time to go somewhere else? If not, let’s go another day."<</if>>
+      <</switch>>
+    <<option 'CN'>>
+      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>你们先回到屋里。<</if>><<if Weather.precipitation is 'snow'>>窗外开始积雪了。<<else>>雨点敲着窗户。<</if>>你们本来约好去海边散步。
+      <br><br>
+      <<switch _plan.name>>
+        <<case 'Robin'>>
+          <<if C.npc.Robin.trauma gte 40>>“要不找个能在屋里坐会儿的地方？”罗宾问。“改天也行。”<<else>>罗宾看着窗外。“看来海边去不成了。换个地方？”<</if>>
+        <<case 'Whitney'>>
+          惠特尼看了看外面，又转向你。<<if C.npc.Whitney.dom gte 10>>“我可不想在外头耗着。你还有别的主意没？”<<else>>“这鬼天气。找个地方躲躲。”<</if>>
+        <<case 'Kylar'>>
+          <<if C.npc.Kylar.rage gte 40>>“你还想跟我一起出去吧？”凯拉尔问。“换个地方也行。”<<else>>“不去海边也行。”凯拉尔望着你。“只要还能和你待一会儿。”<</if>>
+        <<case 'Sydney'>>
+          <<run statusCheck('Sydney')>>
+          悉尼看了看时间。<<if _sydneyStatus.includes('corrupt')>>“趁还有空，找个地方坐坐？”<<else>>“还来得及去别处吗？来不及的话，我们就改天。”<</if>>
+      <</switch>>
+  <</language>><br><br>
+<<else>>
+  <<lanSwitch 'You look at the time you wrote down. Maybe another evening would work better.' '你们看了看纸上约好的时间。也许换个晚上更合适。'>><br><br>
+<</if>>
+<<set _outings to maplebirch.get('Finance').realEstate.outings>>
+<<if _outings.canReschedule>>
+  <<if _outings.weather>>
+    <<for _outing_kind range _outings.alternatives>>
+      <<capture _outing_kind>>
+        <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack instead', shopping: 'Browse the shops instead'}[_outing_kind], {meal: '改去咖啡馆', shopping: '改去逛街'}[_outing_kind]) + ' (0:02)'`>>
+          <<set _outing_source to $passage>>
+          <<if maplebirch.get('Finance').realEstate.outings.reschedule(Math.floor(Time.days), _outing_kind)>>
+            <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</for>>
+    <<if !_outings.alternatives.length>>
+      <span class='blue'><<lanSwitch 'There’s nowhere indoors you can go today. You can try another day.' '今天没合适的室内去处。可以改天再约。'>></span><br>
+    <</if>>
   <</if>>
   <br><span class='gold bold'><<lanSwitch 'Choose another weekend evening' '换个周末的晚上'>></span><br>
   <<for _outing_day range _outings.days>>
     <<set _outing_hour to _outings.hour(_outings.plan.name, _outing_day)>>
-    <<if _outing_hour isnot null>>
+    <<if _outing_hour isnot null and _outing_day isnot _outings.plan.day>>
       <span class='blue'><<deadwood-journal-date _outing_day>> <<print _outing_hour>>:00</span><br>
       <<for _outing_kind range (_outing_hour lt 20 ? ['meal', 'shopping', 'walk'] : _outing_hour lt 21 ? ['shopping', 'walk'] : ['walk'])>>
         <<capture _outing_day _outing_kind>>
-          <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起喝咖啡、吃点心', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind]) + ' (0:02)'`>>
+          <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起去喝咖啡', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind]) + ' (0:02)'`>>
             <<set _outing_source to $passage>>
             <<if maplebirch.get('Finance').realEstate.outings.reschedule(_outing_day, _outing_kind)>>
               <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -151,11 +161,11 @@
     <</if>>
   <</for>>
 <</if>>
-<<socialiseicon>><<lanLink ['Agree to leave this outing (0:02)', '商量好取消这次外出 (0:02)']>>
+<<socialiseicon>><<lanLink ['Call off the outing (0:02)', '这次先不去了 (0:02)']>>
   <<set _outing_source to $passage>>
   <<if maplebirch.get('Finance').realEstate.outings.cancel()>><<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
 <</lanLink>><br><br>
-<<getouticon>><<lanLink ['Leave the arrangement as it is for now', '暂时保留原来的约定'] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<<getouticon>><<lanLink ['Keep the original plan', '还是按原计划'] 'Deadwood Reblooms Property Home'>><</lanLink>>
 
 :: Deadwood Reblooms Property Outing Recall
 <<set _estate to maplebirch.get('Finance').realEstate>><<set _memory to _estate.outings.memory>>
@@ -217,6 +227,6 @@
     <<stress -1>><<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Home'>><</if>>
   <</if>>
 <</lanLink>><<lstress>><br>
-<<getouticon>><<lanLink ['Leave it there and get on with the day', '聊到这里，继续今天的安排']>>
+<<getouticon>><<lanLink ['End the conversation', '先聊到这儿']>>
   <<if maplebirch.get('Finance').realEstate.outings.recall(_memory.name)>><<goto 'Deadwood Reblooms Property Home'>><</if>>
 <</lanLink>>

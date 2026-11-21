@@ -80,8 +80,10 @@
         <</lanLink>><br>
       <</if>><br>
     <</if>>
-    <<if !_transport.canDepart or !_transport.hasRoadCover(_transport.vehicle)>>
-      <<if _transport.vehicle.condition lte 0>>
+    <<if ($Transport.commute and !_transport.commute.active) or !_transport.canDepart or !_transport.hasRoadCover(_transport.vehicle)>>
+      <<if $Transport.commute and !_transport.commute.active>>
+        <span class='blue'><<lanSwitch 'You can’t give them a lift now.' '现在没法一起走了。'>></span>
+      <<elseif _transport.vehicle.condition lte 0>>
         <span class='red'><<lanSwitch 'It needs repairs before you can use it.' '修好之前，它没法上路。'>></span>
       <<elseif (_transport.vehicle.arrears ?? 0) gt 0>>
         <span class='red'><<lanSwitch 'Pay the outstanding upkeep before setting off.' '补缴保养费用后才能上路。'>></span>
@@ -114,8 +116,7 @@
         <</language>><br><br>
       <</if>>
       <<if $Transport.commute>>
-        <<npc $Transport.commute.npc>><<person1>>
-        <<lanSwitch 'You agreed to give <<him>> a lift.' '你答应了送<<him>>一程。'>><br><br>
+        <<lanSwitch 'You agreed to give ' '你答应送'>><<= maplebirch.auto($Transport.commute.npc)>><<lanSwitch ' a lift.' '一程。'>><br><br>
       <</if>>
       <<for _destination range _transport.destinations.filter(destination => (!$Transport.commute || destination.id === $Transport.commute.to) && (!maplebirch.get('Finance')?.realEstate.outings.travelling || destination.id === maplebirch.get('Finance').realEstate.outings.target))>>
         <<capture _destination>>
@@ -127,7 +128,9 @@
             <<case 'home'>><<homeicon>>
             <<default>><<print '<<' + _destination.id + 'icon>>'>>
           <</switch>>
-          <<if _destination.affordable>>
+          <<if !_transport.commute.canFinish(_destination.minutes)>>
+            <span class='blue'><<lanSwitch 'If you take Sydney home now, Sydney will miss evening prayers.' '这会儿送悉尼回家会耽误晚祷。'>></span>
+          <<elseif _destination.affordable>>
             <<lanLink `_destination.name + ' (' + Math.floor(_destination.minutes / 60) + ':' + String(_destination.minutes % 60).padStart(2, '0') + ')'`>>
               <<if maplebirch.get('Transport').startTrip(_destination.id)>>
                 <<goto 'Deadwood Transport Travel'>>
@@ -298,7 +301,7 @@
               <<if maplebirch.get('Transport').companions.canDate>><<goto 'Deadwood Transport Date'>><</if>>
             <</lanLink>><<lstress>><<for $_date_hint_name range _transport.companions.aboard>><<if $Transport.affection_days[$_date_hint_name + ':date'] isnot Time.days>><<glove $_date_hint_name>><</if>><</for>><br>
           <</if>>
-          <<getouticon>><<lanLink ['Continue', '继续'] _transport.arrival>>
+          <<getouticon>><<lanLink `($Transport.commute?.arrived && $Transport.commute.home) ? ['Go inside together', '一起进屋'] : ['Continue', '继续']` _transport.arrival>>
             <<if $Transport.trip.event>><<set $Transport.trip.event.resolved to true>><</if>>
             <<if $Transport.trip.commute>><<endevent>><<set $eventskip to 1>><<set $Transport.avery_reply to null>><</if>>
             <<set $phase to 0>>

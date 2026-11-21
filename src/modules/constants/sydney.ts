@@ -66,7 +66,7 @@ export interface SydneyExpansionState {
     invited: boolean;
     /** 是否已初访。 */
     visited: boolean;
-    /** 上次到访的游戏日。 */
+    /** 约定晚间探访的游戏日。 */
     visit_day: number;
     /** 上次家人对话的标识。 */
     family_talk: string;

@@ -60,11 +60,8 @@ export default class PropertyOutings {
     if (V.replayScene || V.statFreeze || npc?.init !== 1 || !['active', 'rescued'].includes(npc.state) || this.estate.residenceOf(name)?.id !== property) return false;
     if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted';
     if (name === 'Sydney') {
-      const expansion = this.core.get('Sydney') ? V.SydneyExpansion : undefined;
       const festival = (Time.month === 10 && Time.monthDay === 31) || (Time.month === 12 && Time.monthDay === 25);
-      const visit = expansion?.estate?.visit_day ?? -1;
-      const estateVisit = visit >= 0 && (visit === Time.days || (visit === Time.days - 1 && Time.hour < 6));
-      return V.daily.sydney.punish !== 1 && !festival && !estateVisit;
+      return V.daily.sydney.punish !== 1 && !festival && !this.core.get('Sydney')?.estateVisitTonight;
     }
     return ['Whitney', 'Kylar'].includes(name);
   }
@@ -83,7 +80,8 @@ export default class PropertyOutings {
   }
 
   public get days(): number[] {
-    return Array.from({ length: 7 }, (_, index) => Math.floor(Time.days) + index + 1).filter(day => [1, 7].includes(new DateTime(Time.startDate).addDays(day).weekDay));
+    const today = this.day(Time.date.timeStamp);
+    return Array.from({ length: 7 }, (_, index) => today + index + 1).filter(day => [1, 7].includes(new DateTime(Time.startDate).addDays(day).weekDay));
   }
 
   public hour(name: string, day: number): number | null {
@@ -112,6 +110,9 @@ export default class PropertyOutings {
     return (
       !V.combat &&
       !V.possessed &&
+      !V.eventforced &&
+      !V.frozenValues &&
+      !V.nextPassage &&
       !V.nextPassageCheck &&
       this.valid(name, property) &&
       this.estate.current?.id === property &&
@@ -189,7 +190,12 @@ export default class PropertyOutings {
   }
 
   public get weather(): boolean {
-    return this.waiting && this.plan!.activity === 'walk' && Weather.precipitation !== 'none' && this.present(this.plan!.name, this.plan!.property);
+    return this.waiting && this.plan!.activity === 'walk' && Weather.precipitation !== 'none';
+  }
+
+  public get canReschedule(): boolean {
+    const plan = this.plan;
+    return !!plan && plan.stage === 'booked' && Time.date.timeStamp < plan.at + 1800 && !this.estate.banquet.active && this.present(plan.name, plan.property);
   }
 
   public get alternatives(): OutingActivity[] {
@@ -198,11 +204,11 @@ export default class PropertyOutings {
 
   public reschedule(day: number, activity: OutingActivity): boolean {
     const plan = this.plan;
-    if (V.passage !== 'Deadwood Reblooms Property Outing Weather' || !this.weather || !plan || !['meal', 'shopping', 'walk'].includes(activity)) return false;
-    const today = day === Math.floor(Time.days);
+    if (V.passage !== 'Deadwood Reblooms Property Outing Weather' || !this.canReschedule || !plan || !['meal', 'shopping', 'walk'].includes(activity)) return false;
+    const today = day === this.day(Time.date.timeStamp);
     const hour = today ? plan.hour : this.hour(plan.name, day);
-    if ((!today && !this.days.includes(day)) || hour === null || (activity === 'meal' && hour >= 20) || (activity === 'shopping' && hour >= 21)) return false;
-    if (today && (activity === 'walk' || !this.indoor(activity))) return false;
+    if ((!today && (day === plan.day || !this.days.includes(day))) || hour === null || (activity === 'meal' && hour >= 20) || (activity === 'shopping' && hour >= 21)) return false;
+    if (today && !this.alternatives.includes(activity)) return false;
     plan.moved ??= plan.at;
     if (!today) {
       plan.day = day;
@@ -370,6 +376,11 @@ export default class PropertyOutings {
     if (plan.stage === 'out') plan.stage = 'visit';
     else if (plan.stage === 'return' && this.estate.current?.id === plan.property) {
       plan.stage = 'done';
+      const transport = this.core.get('Transport');
+      if (transport) {
+        transport.state.passengers = transport.state.passengers.filter(name => name !== plan.name);
+        if (transport.state.trip) transport.state.trip.passengers = transport.state.trip.passengers.filter(name => name !== plan.name);
+      }
       this.receive(plan.name, plan.property, 'outing');
       this.state.memories[plan.name] = { name: plan.name, property: plan.property, activity: plan.activity, at: Time.date.timeStamp, short: !plan.enjoyed, wet: !!plan.wet, seen: false };
     }
@@ -432,9 +443,20 @@ export default class PropertyOutings {
     return note && !note.done && note.property === this.estate.current?.id && note.day === Math.floor(Time.days) && this.home(note.name, note.property) === true ? note : null;
   }
 
+  private get returnInterrupted(): boolean {
+    return !!(V.eventforced || V.nextPassage || V.nextPassageCheck);
+  }
+
+  public get canLinger(): boolean {
+    const note = this.note;
+    return !!note && !this.returnInterrupted && (note.name !== 'Sydney' || Time.hour * 60 + Time.minute + 5 < 21 * 60);
+  }
+
   public finish(): boolean {
-    if (V.passage !== 'Deadwood Reblooms Property Return' || !this.note || V.combat || V.possessed || V.nextPassageCheck) return false;
-    this.note.done = true;
+    if (V.passage !== 'Deadwood Reblooms Property Return' || V.combat || V.possessed || this.returnInterrupted) return false;
+    const note = this.note;
+    if (!note) return false;
+    note.done = true;
     return true;
   }
 
@@ -461,16 +483,18 @@ export default class PropertyOutings {
     if (!V.Finance?.real_estate) return original;
     const property = this.estate.residenceOf(name)?.id;
     if (!property || !this.valid(name, property)) return original;
-    const ride = this.core.get('Transport')?.state.commute;
-    if (ride?.boarded && !ride.arrived && ride.npc === name && ride.property === property) return 'deadwood_outing';
+    const transport = this.core.get('Transport');
+    const ride = transport?.state.commute;
+    if (ride?.boarded && !ride.arrived && ride.npc === name && (ride.property === property || ride.home === property) && transport?.commute.active) return 'deadwood_outing';
     if (this.travelling && this.plan!.name === name) return 'deadwood_outing';
-    if (this.core.get('Transport')?.companions.aboard.includes(name)) return 'deadwood_outing';
+    if (transport?.companions.aboard.includes(name)) return 'deadwood_outing';
     const visit = this.state.visits[name];
     if (visit?.property === property && visit.until > Time.date.timeStamp) {
       // 接回家只覆盖空闲时段，店铺、家教、排练和神殿事务仍按原日程进行。
+      // 放学后 15 点这一小时，原版仍把罗宾标记为在学校。
       const free =
         name === 'Robin'
-          ? ['orphanage', 'sleep'].includes(original)
+          ? ['orphanage', 'sleep'].includes(original) || (original === 'school' && Time.hour === 15)
           : name === 'Kylar'
             ? ['unknown', 'park', 'arcade', 'manor_bedroom'].includes(original)
             : original === 'home' || (original === 'library' && Time.hour >= 16) || (original === 'temple' && V.sydney_templeWork === 'quarters');

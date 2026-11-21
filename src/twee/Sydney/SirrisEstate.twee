@@ -15,20 +15,24 @@
   <</if>>
 <</widget>>
 
-<!-- 只在悉尼确实待在宿舍的晚间提供约定，回家前不会凭空出现在庄园。 -->
-<<widget 'deadwood-reblooms-sirris-estate-evening-link'>>
-  <<silently>>
-    <<sydneySchedule>>
-  <</silently>>
-  <<if $SydneyExpansion.estate.invited
+<<widget 'deadwood-reblooms-sirris-estate-evening-check'>>
+  <<sydneySchedule>>
+  <<set _can_arrange_sirris_visit to $SydneyExpansion.estate.invited
     and isLoveInterest('Sydney')
     and Time.hour gte 17 and Time.hour lt 21
-    and _sydney_location is 'temple'
+    and _sydney_available
     and $sydney_templeWork is 'quarters'
     and $SydneyExpansion.estate.visit_day isnot Time.days
-    and $daily.sydney.punish isnot 1
+    and !$replayScene and !$statFreeze and !$combat and !$possessed
+    and !$nextPassage and !$nextPassageCheck and !$eventforced
     and $stress lt $stressmax
     and $exposed lte 0>>
+<</widget>>
+
+<!-- 只在悉尼确实待在宿舍的晚间提供约定。 -->
+<<widget 'deadwood-reblooms-sirris-estate-evening-link'>>
+  <<silently>><<deadwood-reblooms-sirris-estate-evening-check>><</silently>>
+  <<if _can_arrange_sirris_visit>>
     <<socialiseicon 'ask'>><<lanLink ["Ask Sydney to visit Sirris's house tonight (0:10)", '约悉尼今晚回西里斯家 (0:10)'] 'Deadwood Reblooms Sirris Estate Evening Invitation'>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -91,28 +95,19 @@
 
 :: Deadwood Reblooms Sirris Estate Evening Invitation
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
-<<sydneySchedule>><<npc Sydney>><<person1>>
-<<if $SydneyExpansion.estate.invited
-  and isLoveInterest('Sydney')
-  and Time.hour gte 17 and Time.hour lt 21
-  and _sydney_location is 'temple'
-  and $sydney_templeWork is 'quarters'
-  and $SydneyExpansion.estate.visit_day isnot Time.days
-  and $daily.sydney.punish isnot 1>>
+<<deadwood-reblooms-sirris-estate-evening-check>>
+<<if _can_arrange_sirris_visit>>
   <<set $SydneyExpansion.estate.visit_day to Time.days>>
+  <<npc Sydney>><<person1>>
   <<language>>
     <<option 'EN'>>
-      Sydney is putting away a stack of books in the quarters when you ask about visiting home tonight. "I still have work here," <<he>> says, looking toward the stairs. "Once I've finished, meet me at the house <span class='gold'>after nine</span>."
-      <br><br>
-      <<He>> writes a note for the temple schedule and folds it beneath the book at the top of the stack. "<<nnpc_Mum 'Sirris'>> will be glad to see you."
+      You ask Sydney if you can come by the house tonight. "Let me finish up here first." Sydney slides a book back onto the shelf. "Come by <span class='gold'>after nine</span>, all right? <<nnpc_Mum 'Sirris'>> will be glad to see you."
     <<option 'CN'>>
-      你问悉尼今晚能否回家坐坐。<<he>>正把一摞书放回宿舍的架上，听完后朝楼梯望了一眼。“我还得做完这里的事。”<<he>>说，“忙完我就回去。<span class='gold'>九点以后</span>到家里找我吧。”
-      <br><br>
-      <<He>>给神殿日程留了张字条，夹在最上面那本书底下。“<<nnpc_Mum 'Sirris'>>见到你会高兴的。”
+      你问今晚能不能去西里斯家找悉尼。“等我把这儿的事忙完。”悉尼把手里的书放回架上。“<span class='gold'>九点以后</span>来，好吗？<<= C.npc.Sirris.pronoun is 'm' ? '爸爸' : '妈妈'>>见到你会高兴的。”
   <</language>>
   <<pass 10>>
 <<else>>
-  <<lanSwitch 'Sydney cannot make that plan tonight.' '悉尼今晚无法赴约。'>>
+  <<lanSwitch 'You cannot arrange a visit with Sydney right now.' '现在没法和悉尼约好见面。'>>
 <</if>>
 <br><br><<templeicon 'quarters'>><<lanLink ['Return to the temple quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>>
 

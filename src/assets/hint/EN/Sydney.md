@@ -8,11 +8,9 @@ Borrowing notes grants learning and affection benefits once daily; skills and Sy
 
 ### Temple chores
 
-While Sydney works in the garden or quarters, the area improves by **1 point per hour, capped at 100**.
+While Sydney works alone, the garden or quarters improves by **1 point** an hour, up to 100.
 
-Join Sydney on duty to tend the garden or tidy the quarters. One hour improves the area by **6 points** and grants Tending or Housekeeping practice and grace.
-
-Leave a full hour to finish before Sydney's duty ends.
+You can help Sydney once a day in each area. Leave an hour to finish before Sydney goes off duty. Working together raises the area's score by **6 points**, gives you practice in Tending or Housekeeping and earns grace.
 
 ### Temple bunk
 
@@ -33,7 +31,7 @@ After the invitation, enter **Danube Street → Sirris's estate** to visit the h
 
 Moving between rooms inside the estate takes no time. Walking to the garden or street takes time.
 
-To visit with Sydney, ask in the temple quarters between 17:00 and before 21:00 while Sydney is doing chores. Go to the estate after 21:00 that night; temple duties or punishment can still take priority.
+To see Sydney at home that evening, ask while Sydney is doing chores in the temple quarters, from 17:00 until 21:00. Once you've made plans, you can visit the estate from 21:00 that evening until 06:00 the next morning. Sydney may still be kept at the temple by duties or punishment.
 
 The study offers reading and after-school explanations. Prefects and student council presidents can prepare materials once daily, sharing that opportunity with after-school activities at a purchased home. Sufficient science skill unlocks correcting the handout.
 
