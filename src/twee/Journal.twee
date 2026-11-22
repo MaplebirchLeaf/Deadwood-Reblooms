@@ -1289,14 +1289,16 @@
 <<widget 'deadwood-orchard-orders-journal'>>
   <<set _journal_orchard to maplebirch.get('Orchard')>>
   <<if !_journal_orchard or !$Orchard>><<exit>><</if>>
-  <<if _journal_orchard.orderStatus is 'pending' or ($Orchard.farm_contract?.status is 'pending' and Time.days lte $Orchard.farm_contract.deadline)>>
+  <<set _journal_shop_order to _journal_orchard.orderStatus is 'pending'>>
+  <<set _journal_farm_order to $Orchard.farm_contract?.status is 'pending' and Time.days lte $Orchard.farm_contract.deadline>>
+  <<if _journal_shop_order or _journal_farm_order>>
     <<deadwood-card 'Fruit deliveries' '水果供货'>>
       <ul class='journal'>
-        <<if _journal_orchard.orderStatus is 'pending'>>
-          <li><<lanSwitch "Robin's drinks shop: " '罗宾饮品店：'>><<foodstufficon $Orchard.order.type>><<= setup.foodstuff[$Orchard.order.type].singular>> × <<= $Orchard.order.amount>> · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `$Orchard.order.price * $Orchard.order.amount`>> · <span class='blue'><<deadwood-journal-date $Orchard.order.deadline>></span></li>
+        <<if _journal_shop_order>>
+          <li><<deadwood-orchard-order-note $Orchard.order 'shop'>></li>
         <</if>>
-        <<if ($Orchard.farm_contract?.status is 'pending' and Time.days lte $Orchard.farm_contract.deadline)>>
-          <li><<lanSwitch "Alex's farm: " '艾利克斯的农场：'>><<foodstufficon $Orchard.farm_contract.type>><<= setup.foodstuff[$Orchard.farm_contract.type].singular>> × <<= $Orchard.farm_contract.amount>> · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `$Orchard.farm_contract.price * $Orchard.farm_contract.amount`>> · <span class='blue'><<deadwood-journal-date $Orchard.farm_contract.deadline>></span></li>
+        <<if _journal_farm_order>>
+          <li><<deadwood-orchard-order-note $Orchard.farm_contract 'farm'>></li>
         <</if>>
       </ul>
     <</deadwood-card>>

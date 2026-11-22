@@ -1,4 +1,25 @@
 :: Deadwood Orchard Order Widgets [widget]
+<<widget 'deadwood-orchard-order-note'>>
+  <<set _delivery_order to _args[0], _delivery_shop to _args[1] is 'shop'>>
+  <<set _delivery_shortage to Math.max(0, _delivery_order.amount - maplebirch.get('Orchard').orderFruit(_delivery_order))>>
+  <<if _delivery_shop>><<lanSwitch "Robin's drinks shop: " '罗宾饮品店：'>>
+  <<else>><<lanSwitch "Alex's farm: " '艾利克斯的农场：'>><</if>>
+  <<foodstufficon _delivery_order.type>><<= setup.foodstuff[_delivery_order.type]?.singular ?? _delivery_order.type>> × <<= _delivery_order.amount>>
+  · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `_delivery_order.price * _delivery_order.amount`>>
+  · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-journal-date _delivery_order.deadline>></span><br>
+  <<if _delivery_shop and (!maplebirch.get('Robin') or !$RobinExpansion?.shop)>>
+    <span class='blue'><<lanSwitch 'Robin’s shop is unavailable. Fruit set aside for this order is held until it expires.' '罗宾的饮品店暂时无法交货。这单的水果会预留到截止。'>></span>
+  <<elseif _delivery_shortage gt 0>>
+    <span class='blue'><<lanSwitch 'Fruit still needed: ' '还缺水果：'>><<= _delivery_shortage>></span>
+  <<elseif _delivery_shop and !maplebirch.get('Robin').shop.canSpend(_delivery_order.price * _delivery_order.amount / 100)>>
+    <span class='blue'><<lanSwitch 'The fruit is ready, but the shop is short of money for this order.' '水果已经备齐，店里的钱还不够付这笔货款。'>></span>
+  <<elseif _delivery_shop>>
+    <<lanSwitch 'The fruit is ready. Take it to Robin at the shop.' '水果已经备齐，等罗宾在店时送过去。'>>
+  <<else>>
+    <<lanSwitch 'The fruit is ready. Take it to Alex while Alex is doing the farm paperwork.' '水果已经备齐，等艾利克斯在农场处理账目时送过去。'>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-orchard-shop-entry'>>
   <<if maplebirch.get('Orchard')?.canSupplyRobin>>
     <br><<icon 'orchard/contract.png'>><<lanLink ['Talk about fruit orders', '聊聊水果订单'] 'Deadwood Orchard Robin Order'>><</lanLink>><br>

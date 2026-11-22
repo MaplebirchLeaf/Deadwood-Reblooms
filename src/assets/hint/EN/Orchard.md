@@ -68,6 +68,8 @@ You can deliver to Robin once the fruit is ready and there's enough money in the
 
 Complete **three Robin drinks-shop orders and three Alex standing orders** to earn **Seasoned Supplier**. Ordinary bulk fruit deliveries then take twenty minutes.
 
+Once you accept an order, **Fruit deliveries** in the journal shows the deadline and how many more fruit you need. Check it for where to deliver once you have enough.
+
 The market regular buys five fruit at the usual price once a day, from what's on display and left over after reserves and orders. The ledger records farm, shop and regular-customer sales.
 
 ### Orchard winemaking and bottled sales
