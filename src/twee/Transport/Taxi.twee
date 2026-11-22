@@ -121,8 +121,8 @@
       <<if Time.hour gte 20 or Time.hour lt 6>>车灯从仪表盘上扫过。夜间车费比白天高四分之一。<</if>>
   <</language>><br><br>
   <<if _taxi.state.job>>
-    <<if $Transport.trip?.interrupted>>
-      <span class='red'><<lanSwitch 'The journey was interrupted. Notify dispatch before taking another booking.' '行程中断了。接下一单之前，先向调度说明情况。'>></span><br>
+    <<if _taxi.bookingBlocked>>
+      <span class='red'><<lanSwitch 'This booking cannot continue. Notify dispatch before taking another.' '这单没法继续了。接下一单之前，先向调度说明情况。'>></span><br>
       <<deadwood-taxi-cancel>>
     <<else>>
       <<icon 'transport/taxi-booking.png'>><<lanLink ['Return to the current booking', '继续当前订单'] 'Deadwood Transport Taxi Pickup'>><</lanLink>><br>
@@ -191,6 +191,9 @@
   <<getouticon>><<lanLink ['Return to dispatch', '返回派单'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
 <<elseif _taxi.expired>>
   <<lanSwitch 'The passenger has made other arrangements. Let dispatch know before taking another booking.' '乘客已经另作安排。接下一单之前，先通知调度。'>><br><br>
+  <<deadwood-taxi-cancel>>
+<<elseif _taxi.bookingBlocked>>
+  <<lanSwitch 'Notify dispatch about the interrupted booking.' '请向调度说明这单中断了。'>><br><br>
   <<deadwood-taxi-cancel>>
 <<elseif _job.phase isnot 'payment' and !_transport.canDepart>>
   <span class='purple'><<lanSwitch 'You cannot safely take the passenger any further. Notify dispatch.' '你现在无法安全地继续载客，先通知调度。'>></span><br><br>

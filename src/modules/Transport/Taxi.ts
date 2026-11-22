@@ -273,6 +273,18 @@ export default class Taxi {
     return !!job && ['pickup', 'boarding'].includes(job.phase) && this.now > job.pickup_by;
   }
 
+  private get farePending(): boolean {
+    const job = this.state.job;
+    const trip = this.transport.state.trip;
+    return job?.phase === 'payment' && trip?.taxi === 'dropoff' && trip.taxi_job === job.id && trip.settled && !trip.interrupted && this.transport.point === job.to;
+  }
+
+  public get bookingBlocked(): boolean {
+    const job = this.state.job;
+    const trip = this.transport.state.trip;
+    return !!job && (this.expired || (trip?.taxi_job === job.id && trip.interrupted) || (job.phase === 'payment' && !this.farePending));
+  }
+
   public passengerNPC(): void {
     const trip = this.transport.state.trip;
     const encounter = trip?.taxi === 'dropoff' && trip.taxi_job === this.state.job?.id && this.state.job?.phase === 'riding' && trip.event?.kind === 'molestation' && this.transport.events.pending;
@@ -304,21 +316,8 @@ export default class Taxi {
 
   public pay(accept_short = false): boolean {
     const job = this.state.job;
-    const trip = this.transport.state.trip;
     const shift = this.state.shift;
-    if (
-      !this.available ||
-      this.transport.core.passage.title !== 'Deadwood Transport Travel' ||
-      !job ||
-      !shift ||
-      job.phase !== 'payment' ||
-      trip?.taxi !== 'dropoff' ||
-      trip.taxi_job !== job.id ||
-      !trip.settled ||
-      trip.interrupted ||
-      this.transport.point !== job.to
-    )
-      return false;
+    if (!this.available || this.transport.core.passage.title !== 'Deadwood Transport Travel' || !job || !shift || !this.farePending) return false;
     const late = this.now > job.arrive_by;
     const disputed = job.event === 'dispute';
     const recovered = !disputed || (!accept_short && window.currentSkillValue('skulduggery') >= 300);

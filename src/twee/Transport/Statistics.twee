@@ -1,14 +1,19 @@
 :: Deadwood Transport Statistics Widgets [widget]
 
 <<widget 'deadwood-transport-statistics'>>
-  <<if maplebirch.get('Transport') and $Transport and ($Transport.vehicles?.length or $Transport.driving or $Transport.school?.motorcycle?.licensed or $Transport.school?.motor_vehicle?.licensed or $Transport.taxi?.registered or $Transport.taxi?.completed)>>
+  <<if !maplebirch.get('Transport') or !$Transport?.school>><<exit>><</if>>
+  <<set _transport_courses to [$Transport.school.motorcycle, $Transport.school.motor_vehicle]>>
+  <<if _transport_courses.some(record => record.licensed || record.lessons) or $Transport.taxi?.registered or $Transport.taxi?.completed>>
     <<foldout false "_deadwood_transport_foldout">>
       <span class='gold'><<lanSwitch 'Transport records' '交通记录'>></span>
-      <<deadwood-reblooms-progress-check `Boolean($Transport.school?.motorcycle?.licensed)` `["Obtain a motorcycle licence", "取得摩托车驾驶资格"]`>>
-      <<deadwood-reblooms-progress-check `Boolean($Transport.school?.motor_vehicle?.licensed)` `["Obtain a car driving licence", "取得汽车驾驶资格"]`>>
-      <<lanSwitch 'Vehicles currently owned: ' '当前持有车辆：'>><<= $Transport.vehicles?.length ?? 0>><br>
-      <<lanSwitch 'Driving licences held: ' '已取得驾驶资格：'>><<= Number(Boolean($Transport.school?.motorcycle?.licensed)) + Number(Boolean($Transport.school?.motor_vehicle?.licensed))>> / 2<br>
-      <<lanSwitch 'Driving experience: ' '驾驶经验：'>><<= $Transport.driving ?? 0>> / 1000<br>
+      <<if $Transport.school.motorcycle.licensed>><span class='green'>✓ <<lanSwitch 'Motorcycle licence' '摩托车驾照'>></span><br><</if>>
+      <<if $Transport.school.motor_vehicle.licensed>><span class='green'>✓ <<lanSwitch 'Car driving licence' '汽车驾照'>></span><br><</if>>
+      <<if $Transport.school.motorcycle.lessons>>
+        <<lanSwitch 'Motorcycle training sessions completed: ' '已完成摩托车实操训练：'>><<= $Transport.school.motorcycle.lessons>><br>
+      <</if>>
+      <<if $Transport.school.motor_vehicle.lessons>>
+        <<lanSwitch 'Car lessons completed: ' '已完成汽车实操课：'>><<= $Transport.school.motor_vehicle.lessons>><br>
+      <</if>>
       <<if $Transport.taxi?.registered or $Transport.taxi?.completed>>
         <<lanSwitch 'Taxi bookings completed: ' '已结算出租车订单：'>><<= $Transport.taxi.completed ?? 0>><br>
         <<lanSwitch 'Taxi earnings collected: ' '出租车累计实收：'>><span class='gold'><<= formatMoney($Transport.taxi.earnings ?? 0)>></span><br>

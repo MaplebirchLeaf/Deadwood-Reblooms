@@ -1146,8 +1146,8 @@
 <!-- 出租车工作 -->
 
 <<widget 'deadwood-taxi-journal'>>
-  <<set _journal_taxi to maplebirch.get('Transport').taxi>>
-  <<if _journal_taxi.active>>
+  <<set _journal_transport to maplebirch.get('Transport'), _journal_taxi to _journal_transport?.taxi>>
+  <<if _journal_taxi?.active>>
     <<deadwood-card 'Taxi work' '出租车工作'>>
       <div class='dr-finance-summary'>
         <span><<lanSwitch 'This shift' '本班车辆'>></span><span><<lanSwitch `_journal_taxi.state.shift.mode is 'fleet' ? 'Company car' : 'Own car'` `_journal_taxi.state.shift.mode is 'fleet' ? '车行营运车' : '自备汽车'`>></span>
@@ -1155,6 +1155,23 @@
           <span><<lanSwitch 'Awaiting collection' '待结算收入'>></span><span><<deadwood-transport-money _journal_taxi.state.shift.earned>></span>
         <</if>>
       </div>
+      <<set _journal_job to _journal_taxi.state.job>>
+      <<if _journal_job>>
+        <p>
+          <<if _journal_taxi.bookingBlocked>>
+            <<lanSwitch 'Contact dispatch before taking another booking.' '接下一单之前，先联系调度。'>>
+          <<else>>
+            <<switch _journal_job.phase>>
+              <<case 'pickup' 'boarding'>>
+                <<lanSwitch 'Pick up your passenger at ' '到'>><<= _journal_transport.catalog.name(_journal_job.from)>><<lanSwitch '.' '接乘客。'>>
+              <<case 'riding'>>
+                <<lanSwitch 'Drop off your passenger at ' '送乘客去'>><<= _journal_transport.catalog.name(_journal_job.to)>><<lanSwitch '.' '。'>>
+              <<case 'payment'>>
+                <<lanSwitch 'You have arrived. Collect the fare from your passenger.' '已经到了。向乘客收取车费。'>>
+            <</switch>>
+          <</if>>
+        </p>
+      <</if>>
     <</deadwood-card>>
     <hr>
   <</if>>
@@ -1327,11 +1344,11 @@
 <<widget 'deadwood-driving-school-journal'>>
   <<if !maplebirch.get('Transport') or !$Transport?.school>><<exit>><</if>>
   <<set _journal_driving to maplebirch.get('Transport').school, _journal_school to $Transport.school>>
-  <<if !_journal_school.provisional.issued and _journal_school.provisional.applied_day lt 0
+  <<if (!_journal_school.provisional.issued and _journal_school.provisional.applied_day lt 0)
       or _journal_driving.record.licensed>><<exit>><</if>>
   <div class='bold'><<lanSwitch 'Driving school' '驾校'>></div>
   <ul class='journal'>
-    <li><<lanSwitch 'Harvest Street driving school, 09:00–17:00, closed on Sundays. Lessons and exams must finish before closing.' '丰收街驾校，09:00–17:00，周日休息。课程与考试须在关门前结束。'>></li>
+    <li><<lanSwitch 'Elk Street, 09:00–17:00. Closed on Sundays.' '麋鹿街，09:00–17:00，周日休息。'>></li>
     <<if _journal_school.penalty_until gt Time.days>>
       <li class='red'><<lanSwitch 'The school will accept you again from ' '驾校暂停受理，恢复日期：'>><<deadwood-journal-date _journal_school.penalty_until>></li>
     <<elseif _journal_school.exam>>
@@ -1349,7 +1366,11 @@
           <<case 'theory'>>
             <<lanSwitch 'Take the theory test at the front desk.' '到前台申请参加理论考试。'>>
           <<case 'lesson'>>
-            <<lanSwitch 'Take practical lessons at the school. Training cars are provided; you do not need to buy one.' '继续在驾校上实操课。驾校提供练习车辆，不必先买车。'>>
+            <<if _journal_driving.record.practice lt _journal_driving.requirements.practice>>
+              <<lanSwitch 'Take another lesson for this licence. The school provides the vehicle.' '继续上这类驾照的实操课。驾校提供练习车辆。'>>
+            <<else>>
+              <<lanSwitch 'You have enough practice for this licence. Build your driving skill with another lesson or by driving a vehicle you can already use.' '这类驾照的实操练习够了。再上一课，或驾驶已有资格使用的车辆，提高驾驶熟练度。'>>
+            <</if>>
           <<case 'module_1'>>
             <<lanSwitch 'Your training is sufficient for the motorcycle manoeuvring test.' '练习已经达标，可以申请摩托车场地考试。'>>
           <<case 'test'>>

@@ -10,7 +10,7 @@ Bicycles suit short trips. You need the appropriate qualification to ride a moto
 | Work as a taxi driver           | Full car licence, ID and registration fee              | Taxi work                                   |
 | Move cargo or arrange an escape | A suitable vehicle with cargo space or passenger seats | [Street Life](#deadwood-guide-StreetLife)   |
 
-The journal shows vehicle locations, arrears and current bookings. Statistics shows existing qualifications, vehicles and taxi pay actually settled. Obtain driving qualifications at the school.
+The journal shows where you parked, your current booking and the next step at the driving school. Mod statistics shows lessons completed, licences held and taxi pay collected.
 
 ## Buying and using vehicles
 
@@ -41,6 +41,8 @@ Supervised lessons supply a practice vehicle and take **one hour**, costing **£
 Theory passes, basic training certificates and full driving qualifications are <span class="green">valid for life</span>. You may take only one exam per day; after a failure, book again from the next day. The school closes on Sundays. Falling snow, snow-covered roads and heavy rain suspend practical activities without invalidating theory passes. Bookings need enough time to finish by **17:00**: one-hour lessons start by **16:00**, theory tests by **15:30**, and road tests reserve **fifty minutes**. Reception explains weather, time, fees or waiting dates when the next booking is unavailable.
 
 Driving proficiency appears in your <span class="blue">characteristics</span>. Better handling, braking and awareness can shorten road journeys by up to **30%**, or trail journeys by up to **15%**. Rain and snow still slow you down.
+
+Once you have a provisional licence, **Mods cheats → Transport** lets you raise practical preparation for each vehicle type to the test requirement. Complete the remaining training and exams at the school.
 
 ## Parking and maintenance
 
@@ -117,6 +119,6 @@ Waiting for dispatch takes **5 minutes** and offers up to three bookings, each v
 
 Fares start at **<span class="gold">£8</span>** and rise with road distance. The **20:00–06:00** night tariff is **25%** higher. Driving proficiency shortens the journey; at **600**, an uneventful, on-time journey adds **<span class="gold">£1</span>** to the tip. Helping with luggage, taking bends gently or chatting at the lights also affects tips. Housekeeping improves luggage assistance. Gentle driving adds two minutes. If a passenger offers less than agreed, accept it or spend three minutes pursuing payment. At **300** skulduggery, you recognise the excuse and recover the full fare.
 
-Refuse a passenger before departure or notify dispatch to cancel an interrupted journey. Completed bookings add a little fatigue and stress. Business fame increases up to five times a day. The journal records completed bookings, total pay received and uncollected company-car wages.
+Refuse a passenger before departure or notify dispatch to cancel an interrupted journey. Completed bookings add a little fatigue and stress. Business fame increases up to five times a day. The journal shows where to collect or drop off your passenger and any company-car pay still to collect.
 
 Own-car drivers can sign off at the final street. Return a company car to Harvest Street to finish the shift. If you cannot keep driving, ask the company to collect it: wait **20 minutes**, with up to **<span class="gold">£30</span>** taken from shift earnings. Complete or cancel the current booking before signing off.

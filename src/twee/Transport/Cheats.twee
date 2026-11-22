@@ -5,12 +5,37 @@
   <div class='settingsGrid'>
     <div class='settingsToggleItemWide'>
       <span class='gold'><<lanSwitch 'Transport' '交通'>></span><br>
-      <<numberStepper `lanSwitch('Driving proficiency', '驾驶熟练度')` $Transport.driving {
-        min:0, max:1000, step:10,
-        callback:value => {
-          if (maplebirch.get('Transport') && V.Transport && Number.isFinite(value)) V.Transport.driving = Math.clamp(value, 0, 1000);
-        }
-      }>>
+      <<if $Transport.school?.exam>>
+        <span class='blue'><<lanSwitch 'You can adjust driving skills after the road test.' '路考结束后可以调整驾驶熟练度。'>></span><br>
+      <<else>>
+        <<numberStepper `lanSwitch('Driving proficiency', '驾驶熟练度')` $Transport.driving {
+          min:0, max:1000, step:10,
+          callback:value => {
+            if (maplebirch.get('Transport') && V.Transport && !V.Transport.school?.exam && Number.isFinite(value)) V.Transport.driving = Math.clamp(value, 0, 1000);
+          }
+        }>>
+      <</if>>
+      <<if $Transport.school?.provisional.issued and !$Transport.school.exam and maplebirch.get('Transport').ready>>
+        <<set _practice_target to maplebirch.get('Transport').school.requirements.practice>>
+        <<for _practice_id, _practice_name range {
+          motorcycle: ['Motorcycle practice', '摩托车实操准备'],
+          motor_vehicle: ['Car practice', '汽车实操准备']
+        }>>
+          <<set _practice_record to $Transport.school[_practice_id]>>
+          <<if !_practice_record.licensed and _practice_record.practice lt _practice_target>>
+            <<numberStepper `lanSwitch(_practice_name)` _practice_record.practice {
+              min:0, max:_practice_target, step:10, percentage:false, values:[_practice_id],
+              callback:(value, args) => {
+                const transport = maplebirch.get('Transport');
+                const school = transport?.school;
+                const record = school?.state[args[0]];
+                if (!transport?.ready || !school.state.provisional.issued || school.state.exam || !record || record.licensed) return;
+                if (Number.isSafeInteger(value) && value >= 0 && value <= school.requirements.practice) record.practice = value;
+              }
+            }>>
+          <</if>>
+        <</for>>
+      <</if>>
       <<if $Transport.trip or $Transport.commute or $Transport.taxi?.job>>
         <span class='blue'><<lanSwitch 'Finish the journey or passenger arrangement before adjusting a vehicle.' '请先结束行程或载客安排，再调整车辆。'>></span><br>
       <<elseif !$Transport.vehicles.length>>
