@@ -3,9 +3,10 @@
 <<widget 'deadwood-transport-ride-link'>>
   <<set _ride to maplebirch.get('Transport').commute.offer>>
   <<if _ride>>
+    <<set _ride_distance to maplebirch.get('Transport').commute.distance(_ride)>>
     <<for _ride_car range maplebirch.get('Transport').commute.vehicles(_ride)>>
       <<set _ride_model to maplebirch.get('Transport').catalog.models.find(model => model.id === _ride_car.model)>>
-      <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').journeyMinutes(_ride_model, maplebirch.get('Transport').commute.distance(_ride))>>
+      <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').journeyMinutes(_ride_model, _ride_distance)>>
       <<capture _ride_car>>
         <<icon `'transport/' + _ride_model.id + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:commute:' + _ride.kind) + ' — ' + maplebirch.t(_ride_model.name) + ' (' + Math.floor(_ride_minutes / 60) + ':' + String(_ride_minutes % 60).padStart(2, '0') + ')'`>>
           <<if maplebirch.get('Transport').commute.prepare(_ride_car.id)>><<goto 'Deadwood Transport Boarding'>><</if>>
@@ -25,7 +26,7 @@
         <<capture _home_ride>>
           <<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>><<lanLink `lanSwitch('Drive ', '开车送') + maplebirch.auto(_home_ride.npc) + lanSwitch(_home_ride.kind === 'temple' ? ' to the temple' : ' to school', _home_ride.kind === 'temple' ? '去神殿' : '去学校')`>>
             <<if maplebirch.get('Transport').commute.prepareHome(_home_ride.npc)>><<goto 'Deadwood Transport Boarding'>><</if>>
-          <</lanLink>><<if $Transport.affection_days[_home_ride.npc + ':' + _home_ride.kind] isnot Time.days>><<glove _home_ride.npc>><</if>><br>
+          <</lanLink>><<glove _home_ride.npc>><br>
         <</capture>>
       <</if>>
     <</for>>

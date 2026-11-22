@@ -194,22 +194,16 @@ export default class Insurance {
   }
 
   public benefit(product: InsuranceProduct, subject: string, cover: InsuranceCover | null | undefined, day = this.today): number {
-    if (cover?.policy !== `${product}:${subject}` || day < cover.day || day > this.today) return 0;
-    const policy = this.stored(product, subject).find(period => period.start_day === cover.start_day);
-    if (!policy || day >= policy.end_day + terms.report_days) return 0;
-    if (product === 'credit') {
-      if (cover.invoice === undefined || policy.claimed_invoices?.includes(cover.invoice)) return 0;
-    } else if (policy.last_claim_day !== null && (product === 'medical' || product === 'roadside' || policy.last_claim_day >= cover.day)) return 0;
-    return Math.max(0, Math.min(cover.amount, policy.limit - policy.paid));
+    return this.payout(product, subject, cover, day)?.amount ?? 0;
   }
 
   public claim(product: InsuranceProduct, subject: string, cover: InsuranceCover | null | undefined, day = this.today): number {
-    const amount = this.benefit(product, subject, cover, day);
-    if (!cover || amount <= 0) return 0;
-    const policy = this.stored(product, subject).find(period => period.start_day === cover.start_day)!;
+    const payout = this.payout(product, subject, cover, day);
+    if (!payout || payout.amount <= 0) return 0;
+    const { policy, cover: loss, amount } = payout;
     policy.paid += amount;
-    if (product === 'credit' && cover.invoice !== undefined) (policy.claimed_invoices ??= []).push(cover.invoice);
-    else policy.last_claim_day = cover.day;
+    if (product === 'credit' && loss.invoice !== undefined) (policy.claimed_invoices ??= []).push(loss.invoice);
+    else policy.last_claim_day = loss.day;
     return amount;
   }
 
@@ -219,5 +213,15 @@ export default class Insurance {
 
   public settleMedical(full: number, day: number): void {
     this.claim('medical', 'player', this.record('medical', 'player', full, day));
+  }
+
+  private payout(product: InsuranceProduct, subject: string, cover: InsuranceCover | null | undefined, day: number) {
+    if (cover?.policy !== `${product}:${subject}` || day < cover.day || day > this.today) return;
+    const policy = this.stored(product, subject).find(period => period.start_day === cover.start_day);
+    if (!policy || day >= policy.end_day + terms.report_days) return;
+    if (product === 'credit') {
+      if (cover.invoice === undefined || policy.claimed_invoices?.includes(cover.invoice)) return;
+    } else if (policy.last_claim_day !== null && (product === 'medical' || product === 'roadside' || policy.last_claim_day >= cover.day)) return;
+    return { policy, cover, amount: Math.max(0, Math.min(cover.amount, policy.limit - policy.paid)) };
   }
 }

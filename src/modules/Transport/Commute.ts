@@ -50,6 +50,10 @@ export default class Commute {
     return links.detect() && links.links.some(link => destinations.includes(link.getAttribute('data-passage') ?? ''));
   }
 
+  private get interrupted(): boolean {
+    return !!(V.nextPassage || V.nextPassageCheck || V.eventforced || V.frozenValues);
+  }
+
   private healthy(name: string): boolean {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
@@ -102,7 +106,7 @@ export default class Commute {
   }
 
   public get offer(): Ride | null {
-    if (this.transport.taxi.active || !this.transport.ready || V.nextPassage || V.nextPassageCheck || V.eventforced || V.frozenValues) return null;
+    if (this.transport.taxi.active || !this.transport.ready || this.interrupted) return null;
     const source = this.transport.core.passage.title;
     const estate = this.transport.core.get('Finance')?.realEstate;
     const plan = (npc: string, kind: Ride['kind'], from: string, to: string, arrival: string, walk: number): Ride | null => {
@@ -155,9 +159,10 @@ export default class Commute {
   public vehicles(plan = this.offer): Vehicle[] {
     if (this.transport.taxi.active || !plan || V.drunk > 0 || V.drugged > 0 || V.stress >= V.stressmax || V.worn.feet.type.includes('shackle') || !this.transport.state.school.motor_vehicle.licensed)
       return [];
+    const distance = this.distance(plan);
+    if (!Number.isFinite(distance)) return [];
     return this.transport.state.vehicles.filter(vehicle => {
       const model = Catalog.models.find(model => model.id === vehicle.model);
-      const distance = this.distance(plan);
       return (
         model?.kind === 'motor_vehicle' &&
         model.seats > 0 &&
@@ -167,7 +172,6 @@ export default class Commute {
         vehicle.condition > 0 &&
         !(vehicle.arrears ?? 0) &&
         this.transport.hasRoadCover(vehicle) &&
-        Number.isFinite(distance) &&
         vehicle.fuel >= Math.ceil(distance * model.fuel_use * 100) / 100
       );
     });
@@ -183,7 +187,7 @@ export default class Commute {
 
   public get active(): boolean {
     const plan = this.transport.state.commute;
-    if (V.nextPassage || V.nextPassageCheck || V.eventforced || V.frozenValues) return false;
+    if (this.interrupted) return false;
     if (!plan || (plan.until ? Time.date.timeStamp >= plan.until : plan.day !== Math.floor(Time.days)) || !this.healthy(plan.npc)) return false;
     if (plan.home && !this.transport.core.get('Finance')?.realEstate.outings.valid(plan.npc, plan.home)) return false;
     if (plan.property)

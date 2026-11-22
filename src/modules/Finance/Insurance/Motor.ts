@@ -119,7 +119,8 @@ export default class Motor {
     const period = this.active(vehicle, 'damage', this.today);
     if (!period) return;
     const cover = this.state[vehicle.id];
-    cover.losses = cover.losses.filter(loss => cover.damage.some(policy => loss.start_day === policy.start_day && this.today < policy.end_day + terms.report_days));
+    const periods = this.periods(vehicle, 'damage');
+    cover.losses = cover.losses.filter(loss => periods.some(policy => loss.start_day === policy.start_day));
     cover.losses.push({ start_day: period.start_day, condition });
   }
 
@@ -164,9 +165,10 @@ export default class Motor {
   }
 
   public settleRepair(vehicle: Vehicle, cost: number): void {
-    if (!this.state[vehicle.id]) return;
+    const cover = this.state[vehicle.id];
+    if (!cover) return;
     for (const { period, amount } of this.repairShares(vehicle, cost)) period.paid += amount;
-    this.state[vehicle.id].losses = [];
+    cover.losses = [];
   }
 
   public close(vehicle: Vehicle): void {

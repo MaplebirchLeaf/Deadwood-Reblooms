@@ -65,7 +65,6 @@
     <<set _order_payment to $Orchard.order.amount * $Orchard.order.price>>
     <<foodstufficon $Orchard.order.type>><<= $Orchard.order.amount>> — <<printmoney _order_payment>><br>
     <<lanSwitch 'Days left: ' '剩余天数：'>><<= Math.max(0, $Orchard.order.deadline - Time.days)>><br>
-    <<lanSwitch 'Robin pays from the shop funds.' '罗宾从店里的账上付钱。'>><br>
     <<set _order_fruit to _orchard.orderFruit($Orchard.order)>>
     <<if _order_fruit gte $Orchard.order.amount>>
       <<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
@@ -73,7 +72,7 @@
           <<pass 10>>
           <<if maplebirch.passage.title is 'Deadwood Orchard Robin Order' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<goto 'Deadwood Orchard Robin Supplied'>><</if>>
         <<else>>
-          <<replace '#deadwood-orchard-supply-note'>><span class='blue'><<lanSwitch 'The delivery will have to wait.' '这批水果得晚点再交。'>></span><br><</replace>>
+          <<replace '#deadwood-orchard-supply-note'>><span class='blue'><<lanSwitch 'You can’t deliver yet. Check the fruit and the shop funds.' '这批水果还交不了。看看水果和店里的钱够不够。'>></span><br><</replace>>
         <</if>>
       <</lanLink>><br>
       <span id='deadwood-orchard-supply-note'></span>
@@ -102,12 +101,13 @@
         罗宾把订单纸卷起的一角按平。“这三天能匀我<<= _orchard.orderQuantity>>个吗？柠檬或橘子都行。我想趁还没忙起来，先在后屋备一点。”
     <</language>><br>
 
-    <<foodstufficon 'lemon'>><<lanLink ['Agree to supply lemons', '答应送来柠檬']>>
-      <<if maplebirch.get('Orchard').requestOrder('lemon')>><<run updateMoment()>><</if>><<run Dynamic.render('deadwood-orchard-robin-order')>>
-    <</lanLink>><br>
-    <<foodstufficon 'orange'>><<lanLink ['Agree to supply oranges', '答应送来橘子']>>
-      <<if maplebirch.get('Orchard').requestOrder('orange')>><<run updateMoment()>><</if>><<run Dynamic.render('deadwood-orchard-robin-order')>>
-    <</lanLink>><br>
+    <<set _order_labels to { lemon: ['Agree to supply lemons', '答应送来柠檬'], orange: ['Agree to supply oranges', '答应送来橘子'] }>>
+    <<for _order_type, _order_label range _order_labels>><<capture _order_type>>
+      <<foodstufficon _order_type>><<lanLink _order_label>>
+        <<if maplebirch.get('Orchard').requestOrder(_order_type)>><<run updateMoment()>><</if>>
+        <<run Dynamic.render('deadwood-orchard-robin-order')>>
+      <</lanLink>><br>
+    <</capture>><</for>>
   <</if>>
 <<else>>
   <<lanSwitch 'Come back another time to talk about the fruit.' '改天再来谈水果的事吧。'>>

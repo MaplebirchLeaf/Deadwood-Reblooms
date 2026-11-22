@@ -38,12 +38,12 @@ export default class Collection {
   public add(amount: number, source: CollectionState['source'], day: number): void {
     if (!Number.isSafeInteger(amount) || amount <= 0) return;
     const debt = this.state;
+    const dueDay = day + terms.collectionDays;
     if (debt.amount === 0) {
-      debt.due_day = day + terms.collectionDays;
+      debt.due_day = dueDay;
       debt.extended = false;
       debt.destination = null;
-    }
-    if (!debt.extended) debt.due_day = Math.min(debt.due_day, day + terms.collectionDays);
+    } else if (!debt.extended) debt.due_day = Math.min(debt.due_day, dueDay);
     debt.source = debt.amount > 0 && debt.source !== source ? 'mixed' : source;
     debt.amount += amount;
     const recovery = this.finance.state.brokerage.margin.recovery;
