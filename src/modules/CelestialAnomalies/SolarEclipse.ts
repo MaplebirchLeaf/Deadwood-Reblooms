@@ -143,21 +143,23 @@ class SolarEclipse {
     return p < 1 ? 0 : p < 4 ? 1 : p < 9 ? 2 : p < 16 ? 3 : p < 21 ? 4 : p < 24 ? 5 : 6;
   }
 
-  private refresh(count = SolarEclipse.config.futureCount) {
+  public refresh(rewind = false): void {
     const now = new DateTime(Time.date);
     const state = this.state;
+    const count = SolarEclipse.config.futureCount;
+    if (rewind) state.stored = [];
     const sort = (a: SolarEclipseStored, b: SolarEclipseStored) => a.year - b.year || a.month - b.month || a.day - b.day;
     state.stored = state.stored
       .filter(e => {
         const d = new DateTime(e.year, e.month, e.day);
-        return d.timeStamp >= now.midnight.timeStamp;
+        return d.timeStamp + e.end >= now.timeStamp;
       })
       .sort(sort)
       .slice(0, count);
     const known = new Set(state.stored.map(e => `${e.year}-${e.month}-${e.day}`));
     for (let d = now.midnight, i = 0; state.stored.length < count && i < SolarEclipse.config.searchDays; d = new DateTime(d).addDays(1), i++) {
       const eclipse = this.build(d);
-      if (!eclipse) continue;
+      if (!eclipse || d.timeStamp + eclipse.end < now.timeStamp) continue;
       const key = `${eclipse.year}-${eclipse.month}-${eclipse.day}`;
       if (!known.has(key)) {
         known.add(key);

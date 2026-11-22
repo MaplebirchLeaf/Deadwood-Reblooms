@@ -38,11 +38,15 @@ class CelestialAnomalies extends Module {
     return this.solarEclipse.active;
   }
 
-  get SolarEclipseStored() {
+  private get eclipseWindows() {
     return this.solarEclipse.stored.map(event => {
       const midnight = new DateTime(event.year, event.month, event.day).timeStamp;
-      return { start: formatTime(midnight + event.start), end: formatTime(midnight + event.end) };
+      return { start: midnight + event.start, end: midnight + event.end };
     });
+  }
+
+  get SolarEclipseStored() {
+    return this.eclipseWindows.map(event => ({ start: formatTime(event.start), end: formatTime(event.end) }));
   }
 
   get MeteorShowerActive() {
@@ -61,9 +65,29 @@ class CelestialAnomalies extends Module {
     return this.meteorShower.stored.map(event => ({ start: formatTime(event.start), end: formatTime(event.end) }));
   }
 
+  public get calendar() {
+    const options = V.options?.maplebirch?.CelestialAnomalies;
+    if (!V.CelestialAnomalies) return [];
+    const now = Time.date.timeStamp;
+    const events: { kind: 'eclipse' | 'meteor'; start: number; end: number }[] = [];
+    const eclipse = options?.SolarEclipse && this.eclipseWindows.find(event => event.end >= now);
+    const meteor = options?.MeteorShower && this.meteorShower.stored.find(event => event.end >= now);
+    if (eclipse) events.push({ kind: 'eclipse', ...eclipse });
+    if (meteor) events.push({ kind: 'meteor', start: meteor.start, end: meteor.end });
+    return events.sort((a, b) => a.start - b.start);
+  }
+
   public preInit(): void {
     this.solarEclipse.preInit();
     this.meteorShower.preInit();
+    // 跳转前的日历只保留当时的未来时段，向过去跳转时需从保存的种子重算。
+    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-celestial-calendar', {
+      action: data => {
+        const rewind = data.direction === 'backward';
+        this.solarEclipse.refresh(rewind);
+        this.meteorShower.refresh(rewind);
+      }
+    });
     // 保留原版宏处理普通天气，仅天象活动期间换图，并复用原版 skybox 提示。
     this.core.tool.macro.wrap('weatherIcon', function (next) {
       if (!Weather.solarEclipse && !Weather.meteorShower) return next();

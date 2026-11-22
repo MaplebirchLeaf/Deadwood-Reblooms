@@ -133,9 +133,14 @@ class MeteorShower {
     };
   }
 
-  private refresh(count = MeteorShower.config.futureCount): void {
+  public refresh(rewind = false): void {
     const now = new DateTime(Time.date);
     const state = this.state;
+    const count = MeteorShower.config.futureCount;
+    if (rewind) state.stored = [];
+    // 跳到凌晨时，仍在持续的流星雨可能是昨晚开始的。
+    const overnight = this.build(new DateTime(now.midnight).addDays(-1));
+    if (overnight && overnight.end >= now.timeStamp && !state.stored.some(event => event.start === overnight.start)) state.stored.push(overnight);
     state.stored = state.stored
       .filter(event => event.end >= now.timeStamp)
       .sort((a, b) => a.start - b.start)
@@ -144,7 +149,7 @@ class MeteorShower {
     const known = new Set(state.stored.map(event => event.start));
     for (let date = now.midnight, searched = 0; state.stored.length < count && searched < MeteorShower.config.searchDays; date = new DateTime(date).addDays(1), searched++) {
       const event = this.build(date);
-      if (!event || known.has(event.start)) continue;
+      if (!event || event.end < now.timeStamp || known.has(event.start)) continue;
       known.add(event.start);
       state.stored.push(event);
     }

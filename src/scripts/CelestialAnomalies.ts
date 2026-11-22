@@ -59,6 +59,7 @@ class SolarEclipse {
 
 export default function (maplebirch: MaplebirchCore) {
   maplebirch.tool.addTo('Options', 'deadwood-celestial-options');
+  maplebirch.tool.addTo('Statistics', 'deadwood-celestial-calendar');
   maplebirch.tool.onInit(() => {
     SolarEclipse.patch();
     SolarEclipse.descriptions();
