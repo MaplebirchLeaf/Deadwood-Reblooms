@@ -1,33 +1,31 @@
 :: Deadwood Transformation Statistics Widgets [widget]
 
 <<widget 'deadwood-transformation-statistics'>>
-  <<if maplebirch.get('MoreTransformations') and $maplebirch?.transformation>>
+  <<if !maplebirch.get('MoreTransformations')>><<exit>><</if>>
+  <<set _transformation_labels to {
+    raven: { name: ['Raven transformation', '渡鸦转化'], colour: 'purple' },
+    horse: { name: ['Horse transformation', '马转化'], colour: 'softbrown' },
+    whale: { name: ['Whale transformation', '鲸转化'], colour: 'lblue' }
+  }>>
+  <<set _transformation_state to $maplebirch?.transformation>>
+  <<set _transformations_started to Object.keys(_transformation_labels).filter(id => (_transformation_state?.[id]?.build ?? 0) > 0 || (_transformation_state?.[id]?.level ?? 0) > 0)>>
+  <<if _transformations_started.length or $MoreTransformations?.shrine?.stage is 3
+      or $MoreTransformations?.harbour?.ship or $MoreTransformations?.harbour?.raid?.encounters gt 0
+      or $MoreTransformations?.treasure?.found>>
     <<foldout false "_deadwood_transformations_foldout">>
       <span class='gold'><<lanSwitch 'Transformations' '转化进度'>></span>
-      <<lanSwitch 'Raven transformation:' '渡鸦转化：'>>
-      <span class='purple'><<= $maplebirch.transformation.raven?.level ?? 0>> / 6</span>
-      (<span class='purple'><<= $maplebirch.transformation.raven?.build ?? 0>> / 100</span>)<br>
-      <<lanSwitch 'Horse transformation:' '马转化：'>>
-      <span class='softbrown'><<= $maplebirch?.transformation?.horse?.level ?? 0>> / 6</span>
-      (<span class='softbrown'><<= $maplebirch?.transformation?.horse?.build ?? 0>> / 100</span>)<br>
-      <<lanSwitch 'Whale transformation:' '鲸转化：'>>
-      <span class='lblue'><<= $maplebirch?.transformation?.whale?.level ?? 0>> / 6</span>
-      (<span class='lblue'><<= $maplebirch?.transformation?.whale?.build ?? 0>> / 100</span>)<br>
-      <<deadwood-reblooms-progress-check `($maplebirch.transformation.raven?.level ?? 0) >= 6` `["Complete the raven transformation", "完成渡鸦转化"]`>>
-      <<deadwood-reblooms-progress-check `($maplebirch.transformation.horse?.level ?? 0) >= 6` `["Complete the horse transformation", "完成马转化"]`>>
-      <<deadwood-reblooms-progress-check `($maplebirch.transformation.whale?.level ?? 0) >= 6` `["Complete the whale transformation", "完成鲸转化"]`>>
-      <<if $MoreTransformations?.shrine>>
-        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 1` `["Receive the raven’s letter", "接过渡鸦衔来的信"]`>>
-        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 2` `["Take the letter to Gwylan", "把信交给格威岚"]`>>
-        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 3` `["Find Darkfeather Shrine", "找到黯羽神社"]`>>
-        <<if $MoreTransformations.shrine.stage is 3>>
-          <br><span class='gold'><<lanSwitch 'Darkfeather Shrine' '黯羽神社'>></span><br>
-          <<lanSwitch 'Days helping at the shrine: ' '神社帮忙天数：'>><<= $MoreTransformations.shrine.helped>><br>
-          <<lanSwitch 'Offerings left: ' '累计奉纳：'>><span class='gold'><<= formatMoney($MoreTransformations.shrine.donations)>></span><br>
-          <<lanSwitch 'Walks with Tsukihan: ' '与月羽散步次数：'>><<= $MoreTransformations.shrine.walks ?? 0>><br>
-          <<if ($MoreTransformations.shrine.sex_total ?? 0) gt 0>>
-            <<lanSwitch 'Times intimate with Tsukihan: ' '与月羽温存次数：'>><<= $MoreTransformations.shrine.sex_total>><br>
-          <</if>>
+      <<for _transformation_id range _transformations_started>>
+        <<set _transformation_label to _transformation_labels[_transformation_id], _transformation_progress to _transformation_state[_transformation_id]>>
+        <<lanSwitch _transformation_label.name>><<lanSwitch ': ' '：'>><span @class="_transformation_label.colour"><<= _transformation_progress.level ?? 0>> / 6</span>
+        <<if (_transformation_progress.level ?? 0) lt 6>>(<span @class="_transformation_label.colour"><<= _transformation_progress.build ?? 0>> / 100</span>)<</if>><br>
+      <</for>>
+      <<if $MoreTransformations?.shrine?.stage is 3>>
+        <br><span class='gold'><<lanSwitch 'Darkfeather Shrine' '黯羽神社'>></span><br>
+        <<lanSwitch 'Days helping at the shrine: ' '神社帮忙天数：'>><<= $MoreTransformations.shrine.helped>><br>
+        <<lanSwitch 'Offerings left: ' '累计奉纳：'>><span class='gold'><<= formatMoney($MoreTransformations.shrine.donations)>></span><br>
+        <<lanSwitch 'Walks with Tsukihan: ' '与月羽散步次数：'>><<= $MoreTransformations.shrine.walks ?? 0>><br>
+        <<if ($MoreTransformations.shrine.sex_total ?? 0) gt 0>>
+          <<lanSwitch 'Times intimate with Tsukihan: ' '与月羽温存次数：'>><<= $MoreTransformations.shrine.sex_total>><br>
         <</if>>
       <</if>>
       <<if $MoreTransformations?.harbour?.ship>>
@@ -46,8 +44,6 @@
       <</if>>
       <<if $MoreTransformations?.treasure?.found>>
         <br><span class='gold'><<lanSwitch 'The island gold' '海岛藏金'>></span><br>
-        <<deadwood-reblooms-progress-check `$MoreTransformations.treasure.visited.includes('vault')` `["Find the stone chest", "找到藏金石箱"]`>>
-        <<deadwood-reblooms-progress-check `$MoreTransformations.treasure.appraised` `["Have the coins examined", "鉴定海岛金币"]`>>
         <<lanSwitch 'Cavern areas explored: ' '已探索的洞窟区域：'>><<= $MoreTransformations.treasure.visited.length>><br>
         <<lanSwitch 'Completed returns: ' '完整归还次数：'>><<= $MoreTransformations.treasure.returns>><br>
       <</if>>

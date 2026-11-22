@@ -6,32 +6,29 @@
     <<if _deadwood_jobs?.completed or _deadwood_jobs?.losses or _deadwood_bounties?.completed or _deadwood_bounties?.leads or _deadwood_bounties?.arrested or _deadwood_races?.started or (_deadwood_heist?.stage is 'closed' and _deadwood_heist.settled) or $smuggler_pub_known is 1 or _deadwood_jobs?.report or _deadwood_bounties?.last or _deadwood_races?.last>>
       <<foldout false "_deadwood_street_foldout">>
         <span class='gold'><<lanSwitch 'Street work and cases' '街头差事与案件'>></span>
-        <<deadwood-reblooms-progress-check `$smuggler_pub_known === 1` `["Find the smugglers’ pub", "找到走私者酒馆"]`>>
-        <<deadwood-reblooms-progress-check `(_deadwood_jobs?.completed ?? 0) > 0` `["Collect payment for a street job", "领取一份街头委托的报酬"]`>>
+        <<if $smuggler_pub_known is 1>><span class='green'>✓ <<lanSwitch 'Found the smugglers’ pub' '已找到走私者酒馆'>></span><br><</if>>
         <<deadwood-street-story-statistics>>
         <<deadwood-heist-campaign-statistics>>
         <<if _deadwood_races?.started>>
           <<lanSwitch 'Road races entered / finished / won: ' '公路赛报名／完赛／冠军：'>><<= _deadwood_races.started>> / <<= _deadwood_races.completed>> / <<= _deadwood_races.wins>><br>
           <<lanSwitch 'Race entry fees paid: ' '赛事报名累计支出：'>><span class='gold'><<= formatMoney(_deadwood_races.fees)>></span><br>
           <<lanSwitch 'Race prizes collected: ' '赛事奖金累计实收：'>><span class='gold'><<= formatMoney(_deadwood_races.earned)>></span><br>
-          <span class='small-description'><i><<lanSwitch 'Prize income is before entry fees, fuel and repairs.' '奖金实收尚未扣除报名费、燃油和修车费用。'>></i></span><br>
         <</if>>
-        <<if _deadwood_jobs>>
+        <<if _deadwood_jobs?.completed or _deadwood_jobs?.losses or _deadwood_jobs?.report>>
           <<lanSwitch 'Street jobs paid: ' '已领款的街头委托：'>><<= _deadwood_jobs.completed ?? 0>><br>
-          <<lanSwitch 'Street job rewards collected: ' '街头委托累计实收：'>><span class='gold'><<= formatMoney(_deadwood_jobs.earned ?? 0)>></span><br>
+          <<lanSwitch 'Your job earnings: ' '委托个人实收：'>><span class='gold'><<= formatMoney(_deadwood_jobs.earned ?? 0)>></span><br>
           <<lanSwitch 'Cargo losses reported: ' '已结案的货物丢失：'>><span class='red'><<= _deadwood_jobs.losses ?? 0>></span><br>
           <<set _deadwood_crew_work to Object.values($per_npc ?? {}).filter(npc => npc.heist?.businessCompleted gt 0)>>
           <<if _deadwood_crew_work.length>>
             <<lanSwitch 'Colleague deliveries paid: ' '已结算的合作人委托：'>><<= _deadwood_crew_work.reduce((sum, npc) => sum + npc.heist.businessCompleted, 0)>><br>
             <<lanSwitch 'Colleagues\' shares paid: ' '合作人累计实领：'>><span class='gold'><<= formatMoney(_deadwood_crew_work.reduce((sum, npc) => sum + (npc.heist.businessEarned ?? 0), 0))>></span><br>
-            <span class='small-description'><i><<lanSwitch 'Street job earnings show your share after colleagues are paid.' '街头委托累计实收统计你扣除合作人分成后的所得。'>></i></span><br>
           <</if>>
         <</if>>
-        <<if _deadwood_bounties>>
+        <<if _deadwood_bounties?.completed or _deadwood_bounties?.leads or _deadwood_bounties?.arrested or _deadwood_bounties?.last>>
           <<deadwood-reblooms-progress-check `maplebirch.get('StreetLife').bounties.bountyHunter` `["Obtain Bounty Hunter", "取得赏金猎人特质"]`>>
           <<lanSwitch 'Verified leads paid: ' '已领款的核实线索：'>><<= _deadwood_bounties.leads ?? 0>><br>
           <<lanSwitch 'Verified bounties paid: ' '已领款的核验悬赏：'>><<= _deadwood_bounties.completed ?? 0>><br>
-          <<lanSwitch 'Bounty rewards collected: ' '悬赏累计实收：'>><span class='gold'><<= formatMoney(_deadwood_bounties.earned ?? 0)>></span><br>
+          <<lanSwitch 'Bounty and lead fees collected: ' '悬赏及线索累计实收：'>><span class='gold'><<= formatMoney(_deadwood_bounties.earned ?? 0)>></span><br>
           <<lanSwitch 'Bounty types paid: ' '已领款的悬赏类型：'>><<= maplebirch.get('StreetLife').bounties.terms.cases.length - maplebirch.get('StreetLife').bounties.remainingTypes.length>> / <<= maplebirch.get('StreetLife').bounties.terms.cases.length>><br>
           <<lanSwitch 'Arrests by bounty hunters: ' '被赏金猎人移交拘捕次数：'>><span class='red'><<= _deadwood_bounties.arrested ?? 0>></span><br>
         <</if>>
@@ -64,7 +61,6 @@
                 <<if _street_report.late>><span class='blue'><<lanSwitch ' (late delivery)' '（迟到交货）'>></span><</if>>
                 <<if _street_report.crew>>
                   <br><<= _street_report.crew.name>> · <<lanSwitch 'Colleague\'s payment: ' '合作人实领：'>><<printmoney _street_report.crew.fee>>
-                  <br><span class='blue'><<lanSwitch 'Your recorded fee is after the agreed colleague\'s share.' '你的实收已扣除说好的合作人分成。'>></span>
                 <</if>>
               <<elseif _street_report.outcome is 'lost'>>
                 <span class='red'><<lanSwitch 'You reported a lost shipment. Your street reputation suffered.' '你报告了货物丢失，街头口碑受到影响。'>></span>
@@ -91,18 +87,31 @@
             </li></ul>
           <</if>>
           <<if _deadwood_races?.last>>
-            <<set _journal_race to _deadwood_races.last>>
-            <<if _journal_race.outcome is 'finished'>>
-              <<lanSwitch 'Last finishing position: ' '上次完赛名次：'>><span class='teal'><<= _journal_race.place>></span><br>
+            <<set _street_race_receipt to _deadwood_races.last>>
+            <<if _street_race_receipt.outcome is 'finished'>>
+              <<lanSwitch 'Last finishing position: ' '上次完赛名次：'>><span class='teal'><<= _street_race_receipt.place>></span><br>
             <<else>>
               <<lanSwitch 'The last race ended without a finish.' '上一场比赛未能完赛。'>><br>
             <</if>>
-            <<lanSwitch 'Prize collected: ' '奖金实收：'>><<printmoney _journal_race.payout>><br>
-            <<lanSwitch 'Fuel used: ' '消耗燃油：'>><span class='teal'><<= _journal_race.fuel.toFixed(2)>> L</span> · <<lanSwitch 'Condition lost: ' '车况下降：'>><span class='red'><<= _journal_race.wear.toFixed(1)>></span> <<lanSwitch 'percentage points' '个百分点'>><br>
+            <<lanSwitch 'Prize collected: ' '奖金实收：'>><<printmoney _street_race_receipt.payout>><br>
+            <<lanSwitch 'Fuel used: ' '消耗燃油：'>><span class='teal'><<= _street_race_receipt.fuel.toFixed(2)>> L</span> · <<lanSwitch 'Condition lost: ' '车况下降：'>><span class='red'><<= _street_race_receipt.wear.toFixed(1)>></span> <<lanSwitch 'percentage points' '个百分点'>><br>
           <</if>>
         <</if>>
-        <span class='small-description'><i><<lanSwitch 'Job rewards are recorded when paid. Bounty income includes capture rewards, paid bonuses and verified lead fees; bank-operation shares and police statement rewards are separate.' '委托报酬在领款时登记。悬赏实收包含抓捕报酬、已支付奖金与核实线索费。银行行动分账与警方笔录奖励另计。'>></i></span><br><br>
+        <br>
       <</foldout>>
     <</if>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-street-ammunition-statistics'>>
+  <<set _street to maplebirch.get('StreetLife')>>
+  <<if !_street or !$StreetLife?.ammo or (!_street.firearmEquipped and !Object.values($StreetLife.ammo).some(count => count > 0))>><<exit>><</if>>
+  <<foldout false '_deadwood_ammunition_foldout'>>
+    <span class='gold'><<lanSwitch 'Ammunition' '弹药'>></span>
+    <div class='dr-finance-summary'>
+      <<for _ammo_id, _ammo range _street.ammunition>>
+        <span><<icon _ammo.icon>><<= lanSwitch(_ammo.name[0], _ammo.name[1])>></span><span class='teal'><<= $StreetLife.ammo[_ammo_id]>><<lanSwitch ' rounds' ' 发'>></span>
+      <</for>>
+    </div>
+  <</foldout>>
 <</widget>>

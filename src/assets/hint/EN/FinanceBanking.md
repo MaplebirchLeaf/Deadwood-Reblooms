@@ -62,7 +62,7 @@ A position's **equity** is its margin plus its unrealised profit or loss, less a
 
 With a <span class="gold">£100</span> margin, the liquidation threshold is <span class="gold">£25</span> of equity. The opening fee is paid separately, and a closing fee still applies. A price gap can cause losses beyond the margin. The excess first consumes idle brokerage cash and bank deposits. Any remaining amount becomes collection debt.
 
-Add margin from the positions page. Closing records show the reason and profit or loss for voluntary closes, expiry and forced liquidation.
+Add margin from the positions page. Open **Mod statistics → Financial records** for the reasons and profit or loss on recent closes.
 
 Financed shares offer **2×, 3×, 5×, 10×, 20× or 50×**; futures offer **5×, 10×, 20×, 50×, 100× or 200×**. Fees apply to the full traded value and financing interest accrues on borrowed funds. At 200×, a 1% move equals twice the initial margin; a gap against you can consume that margin and create recovery debt. Futures use the company securities listed at the desk.
 
@@ -93,7 +93,7 @@ Ordinary quotes include expected business growth of **0.02%–0.08% per trading 
 
 ### Financial Daily
 
-The Financial Daily prints closing prices, price movements and local business news from the latest completed trading day. Copies remain available on weekends, using the latest trading close. <span class="blue">The journal records the most recent copy you actually read. Its figures do not update automatically on later days.</span>
+The Financial Daily prints closing prices, price movements and local business news from the latest completed trading day. Copies remain available on weekends, using the latest trading close. <span class="blue">Reread your last copy under **Mod statistics → Financial records**.</span>
 
 - **Street paper seller:** between 06:00 and 12:00, you may encounter a seller on High Street or Danube Street. A copy costs <span class="gold">£1</span> in cash, with ten minutes to buy and read it.
 - **Securities trading:** a communal copy is available in the waiting area, Monday–Friday, 09:00–17:00. Reading is free and takes ten minutes. Reading the same day's copy again takes no additional time.
@@ -156,4 +156,4 @@ The work conversation shows the standard rate, current rate and discount eligibi
 - A workshop's **1st, 5th and 10th** on-time supply orders for each listed customer each give that customer's quote **+1%**. Its first actual refusal to pay for a delivered order gives **−2%**.
 - The **25th and 100th** paid taxi trips each give Harvest Street Motors (HSG) **+1%**, reflecting fuel and servicing demand.
 
-Event effects combine with ordinary market movements; favourable news does not guarantee a positive daily return. **Weekend news waits for the next trading day.** The securities desk and financial journal show the latest three notices, their effects and any pending pricing. The Financial Daily keeps the historical copy you read.
+Event effects combine with ordinary market movements; favourable news does not guarantee a positive daily return. **Weekend news waits for the next trading day.** The securities desk and **Journal → Finances → Accounts and holdings** show the latest three notices and whether their effects are already priced in.

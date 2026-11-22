@@ -12,7 +12,7 @@ Enable **Street Life** and reload. For jobs, see Landry at the Harvest Street pu
 | Plan the bank heist               | Landry → private meeting at the smuggler's pub              | All three earlier arrangements settled, Finance, 70 standing, and Landry's and Wren's trust |
 | Enter a road race                 | First farm-road section outside Harvest Street, 20:00–04:00 | Transport, a car parked locally, driving qualifications, enough fuel and cash               |
 
-Check the **journal** for active jobs, cargo locations and next steps. **Statistics** shows actual payments, cargo losses and closed operations.
+Check the **journal** for active jobs, cargo locations and next steps. **Mod statistics** shows payments, cargo losses, closed operations and ammunition.
 
 ## Farm-road races
 
@@ -24,7 +24,7 @@ The novice entry fee is <span class="gold">£25</span>, with prizes of <span cla
 
 Choose whether to drive steadily, build speed or push harder at each stage. Steady driving is easier on the car; taking risks may gain places or cause a mistake. Traffic, bends and rain affect those choices. Each class allows one entry per night, including a run you withdraw from. A new racing night begins at 4 am; midnight does not reset the limit.
 
-Finishing pays the prize for your position and records your driving progress. Entry fees, fuel and wear are real costs. Withdrawing does not refund the fee or return you and the car to the start. Being identified while racing can add to your original crime record; cooperating with the police does not cancel those consequences. The **journal** keeps your current race and latest result, while **statistics** records entries, wins, entry fees and prizes collected.
+Finishing pays the prize for your position and records your driving progress. Entry fees, fuel and wear are real costs. Withdrawing does not refund the fee or return you and the car to the start. Being identified while racing can add to your original crime record; cooperating with the police does not cancel those consequences. Check the **journal** for the current race and **mod statistics** for your latest result, entries, wins, entry fees and prizes.
 
 **Seasoned Driver**: Reach 600 driving experience and finish ten races to reduce baseline condition loss from driving cars by **10%**, both on ordinary trips and in road races. Extra wear from hard driving and accidents is unchanged. Bicycles and motorcycles do not receive this benefit. The journal shows your progress towards the trait.
 
@@ -114,7 +114,7 @@ After handover, collect payment at the police station between 08:00 and 18:00. F
 
 After confirming the target's identity, you can give the verified lead to Grant at the bounty desk. Allow ten minutes before he goes off duty or the lead expires. The police take over the pursuit, pay **20%** of the base reward and close the assignment. Statistics records this as a lead fee.
 
-**Bounty Hunter** requires at least one actual payment from each of the current twelve case types. The board and journal show completed types and missing names. Repeating one type does not complete another. The final qualifying case pays its base reward; subsequent payments gain **15%** while you remain in cooperation with Grant. Your first verified and paid handover also earns **In the Net**.
+**Bounty Hunter** requires at least one actual payment from each of the current twelve case types. The board lists the types you still need. Mod statistics shows how many have paid out. The final qualifying case pays its base reward; subsequent payments gain **15%** while you remain in cooperation with Grant. Your first verified and paid handover also earns **In the Net**.
 
 You may take Landry's work and hunt wanted targets, but Landry and Grant are not allies. With a serious criminal record, other bounty hunters may pursue you in town. Before being spotted, you can try to slip away using skulduggery. If caught, you can still negotiate, run or resist. Evading the hunter leaves your evidence intact, but this street pursuit will not trigger again that day.
 

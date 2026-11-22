@@ -303,23 +303,20 @@
 <!-- 账户、证券与房产账目 -->
 
 <<widget 'deadwood-reblooms-finance-journal'>>
-  <<if $Finance and ($Finance.bank.opened or $Finance.brokerage.opened or $Finance.company.name or maplebirch.get('Finance').industry.owned.length or maplebirch.get('Orchard')?.state.worker.hired or maplebirch.get('Orchard')?.staff.employed or $Finance.newspaper.report or $Finance.orphanage.offer isnot null or Object.values($Finance.real_estate.owned).some(Boolean) or $Finance.collection.amount gt 0 or $Finance.donations.receipts.length or Object.values($Finance.donations.total).some(value => value > 0))>>
-    <<set _finance_mortgage to maplebirch.get("Finance").realEstate.mortgage.current>>
+  <<set _journal_finance to maplebirch.get('Finance')>>
+  <<if !_journal_finance or !$Finance>><<exit>><</if>>
+  <<set _finance_offer to $Finance.orphanage.offer isnot null and !_journal_finance.orphanage.boughtOut>>
+  <<if $Finance.bank.opened or $Finance.brokerage.opened or _journal_finance.company.state.office
+      or _journal_finance.industry.owned.length or _finance_offer or $Finance.company.suite.signed
+      or Object.values($Finance.real_estate.owned).some(Boolean) or $Finance.collection.amount gt 0
+      or Object.values($Finance.donations.total).some(value => value > 0)>>
+    <<set _finance_mortgage to _journal_finance.realEstate.mortgage.current>>
+    <<set _finance_repayments to $Finance.bank.loan_debt gt 0 or $Finance.bank.credit_debt gt 0>>
     <h1 class='header gold bold'><<lanSwitch 'Finances' '财务'>></h1>
     <<deadwood-finance-risk-summary true>>
-    <<deadwood-finance-account-statements>>
-    <<deadwood-finance-operations>>
-    <<if $Finance.brokerage.opened>>
-      <<deadwood-finance-holdings>>
-      <<deadwood-finance-news>>
-    <</if>>
-    <<if $Finance.brokerage.margin.history.length>><<deadwood-finance-closing-records>><</if>>
-    <<if Object.values($Finance.real_estate.owned).some(Boolean)>><<deadwood-finance-property-accounts>><</if>>
-    <<deadwood-finance-donation-receipts>>
-    <<deadwood-finance-school-donation-journal>>
-    <<deadwood-finance-aid-journal>>
-    <!-- 晋升履历只读。不调用柜台情境或每日结算，查日志不会增加来访与业务天数。 -->
-    <<if C.npc.Adrian.init is 1 and $Finance.adrian.career gt 0>>
+    <<if _finance_repayments>><<deadwood-finance-account-statements>><</if>>
+    <!-- 晋升进度直接读存档，避免记入柜台来访。 -->
+    <<if C.npc.Adrian.init is 1 and $Finance.adrian.career gt 0 and $Finance.adrian.career lt 5>>
       <<deadwood-card "Adrian's promotion" '阿德里安的晋升'>>
         <<switch $Finance.adrian.career>>
           <<case 1 2>>
@@ -335,57 +332,13 @@
           <<case 4>>
             <<lanSwitch 'The application is under review. Earliest result: ' '竞聘材料正在审核。最早可询问结果的日期：'>><<deadwood-reblooms-finance-date $Finance.adrian.career_ready_day>><br>
             <<lanSwitch 'Keep at least ' '保持至少 '>><<printmoney 2500000>><<lanSwitch ' in net deposits, a debit card and no overdue repayments. A failed daily settlement restarts the review week. Ask Adrian at the counter after the review.' '净存款、已办借记卡且没有逾期还款。日结不符合条件时，审核周重新计算。审核结束后，回柜台找阿德里安询问。'>><br>
-          <<case 5>>
-            <span class='green'><<lanSwitch 'Adrian has been appointed branch manager.' '阿德里安已获任分行经理。'>></span><br>
         <</switch>>
-        <<if $Finance.adrian.career is 5>>
-          <strong class='gold'><<lanSwitch 'Personal-loan weekly rates' '个人贷款周利率'>></strong><br>
-          <<for _adrian_loan range maplebirch.get('Finance').loanProducts>>
-            <<= _adrian_loan.days>> <<lanSwitch 'days' '天'>>：
-            <<= (_adrian_loan.baseWeeklyRate * 100).toFixed(3)>>% →
-            <span class='blue'><<= (_adrian_loan.weeklyRate * 100).toFixed(3)>>%</span><br>
-          <</for>>
-          <<if $Finance.bank.credit_missed_payments gt 0 or $Finance.bank.loan_missed_payments gt 0>>
-            <<language>>
-              <<option 'EN'>>
-                <span class='red'>The discount is currently suspended because of missed repayments.</span> The rates above show your current quote. Clear the affected credit-card or personal-loan debt to reset its missed-payment record.
-              <<option 'CN'>>
-                <span class='red'>当前有逾期记录，优惠已暂停。</span>上方显示的是当前报价。结清有逾期记录的信用卡或个人贷款欠款，才能清除对应的漏还记录。
-            <</language>>
-          <<else>>
-            <<language>>
-              <<option 'EN'>>
-                <span class='green'>The discount is active.</span> Deposit interest, credit-card interest and mortgages are unaffected.
-              <<option 'CN'>>
-                <span class='green'>优惠已生效。</span>存款利息、信用卡利息和房贷不受影响。
-            <</language>>
-          <</if>>
-          <br><br>
-        <</if>>
-        <<if $Finance.adrian.career gt 0 and $Finance.adrian.career lt 5>>
-          <<language>>
-            <<option 'EN'>>
-              <i>Net deposits are your bank balance minus credit-card, personal-loan, mortgage and collection debts.</i>
-            <<option 'CN'>>
-              <i>净存款为银行余额扣除信用卡、个人贷款、房贷与追偿欠款。</i>
-          <</language>><br>
-        <</if>>
       <</deadwood-card>>
+    <<elseif $Finance.adrian.career is 5 and ($Finance.bank.credit_missed_payments gt 0 or $Finance.bank.loan_missed_payments gt 0)>>
+      <span class='red'><<lanSwitch 'The loan discount is suspended until you clear the overdue debt.' '结清逾期欠款后，才可恢复贷款优惠。'>></span><br>
     <</if>>
-    <ul class='journal'>
-      <<if $Finance.orphanage.pc_bought_out or $Finance.orphanage.robin_bought_out>>
-        <li class='green'>
-          <<language>>
-            <<option 'EN'>>
-              <<if $Finance.orphanage.pc_bought_out>>Your rent is bought out. Your room at the orphanage remains available.<</if>>
-              <<if $Finance.orphanage.robin_bought_out>>Robin's rent is bought out. Robin's room remains available.<</if>>
-            <<option 'CN'>>
-              <<if $Finance.orphanage.pc_bought_out>>你的房租已买断，孤儿院原来的房间仍能使用。<</if>>
-              <<if $Finance.orphanage.robin_bought_out>>罗宾的房租已买断，原房间仍能使用。<</if>>
-          <</language>>
-        </li>
-      <</if>>
-      <<if $Finance.orphanage.offer isnot null and !maplebirch.get('Finance').orphanage.boughtOut>>
+    <<if _finance_offer>>
+      <ul class='journal'>
         <li>
           <<language>>
             <<option 'EN'>>
@@ -409,26 +362,25 @@
             <</language>>
           <</if>>
         </li>
-      <</if>>
-      <<if $Finance.newspaper.report>>
-        <li><<deadwood-finance-paper-summary>></li>
-      <</if>>
-    </ul>
-    <<for _finance_property range maplebirch.get('Finance').realEstate.properties>>
+      </ul>
+    <</if>>
+    <<deadwood-finance-operations>>
+    <<deadwood-finance-school-donation-journal>>
+    <<deadwood-finance-aid-journal>>
+    <<for _finance_property range _journal_finance.realEstate.properties>>
       <<capture _finance_property>>
-        <<if maplebirch.get('Finance').realEstate.owns(_finance_property.id) or (_finance_property.tenure is 'company' and $Finance.company.suite.signed and ($Finance.company.suite.arrears gt 0 or Object.values($wardrobes.deadwood_penthouse ?? {}).some(items => Array.isArray(items) and items.length gt 0)))>>
-          <<set _finance_property_state to maplebirch.get('Finance').realEstate.managementFor(_finance_property.id)>>
-          <<set _finance_property_upkeep to maplebirch.get('Finance').realEstate.maintenanceCost(_finance_property.id)>>
+        <<if _journal_finance.realEstate.owns(_finance_property.id) or (_finance_property.tenure is 'company' and $Finance.company.suite.signed and ($Finance.company.suite.arrears gt 0 or Object.values($wardrobes.deadwood_penthouse ?? {}).some(items => Array.isArray(items) and items.length gt 0)))>>
+          <<set _finance_property_state to _journal_finance.realEstate.managementFor(_finance_property.id)>>
+          <<set _finance_property_upkeep to _journal_finance.realEstate.maintenanceCost(_finance_property.id)>>
           <<deadwood-card _finance_property.name.EN _finance_property.name.CN>>
             <<if _finance_property.tenure is 'company'>><<deadwood-property-suite-record>><</if>>
-            <<if maplebirch.get('Finance').realEstate.owns(_finance_property.id)>>
+            <<if _journal_finance.realEstate.owns(_finance_property.id)>>
               <<if _finance_property_state.rented>>
-                <<set _finance_property_rent to maplebirch.get("Finance").realEstate.weeklyRent(_finance_property.id)>>
+                <<set _finance_property_rent to _journal_finance.realEstate.weeklyRent(_finance_property.id)>>
                 <<lanSwitch 'Rented out, weekly rent: ' '已出租，每周租金：'>>
                 <<deadwood-reblooms-finance-money _finance_property_rent>>
               <<elseif _finance_property_state.auction_day isnot null>>
-                <span class='blue'><<lanSwitch 'Auction closes on day ' '拍卖于第 '>>
-                <<= _finance_property_state.auction_day>><<lanSwitch '.' ' 天结束。'>></span>
+                <span class='blue'><<lanSwitch 'Auction closes: ' '拍卖截止：'>><<deadwood-reblooms-finance-date _finance_property_state.auction_day>></span>
               <<else>>
                 <span class='green'><<lanSwitch 'Your home' '你的住所'>></span>
               <</if>>
@@ -438,13 +390,13 @@
               <<deadwood-reblooms-finance-date `_finance_property.tenure === 'company' ? $Finance.company.suite.next_upkeep_day : _finance_property_state.next_settlement_day`>><<lanSwitch '.' '。'>>
               <br><<lanSwitch 'Condition: ' '房屋状况：'>><<= _finance_property_state.condition>>/100
               <<deadwood-outing-record _finance_property.id>>
-              <<if maplebirch.get('Finance').realEstate.staff.weekly(_finance_property.id) gt 0>>
-                <br><<lanSwitch 'Household weekly wages: ' '住宅雇员周薪：'>><<printmoney `maplebirch.get('Finance').realEstate.staff.weekly(_finance_property.id)`>>
-                <<for _journal_role range maplebirch.get('Finance').realEstate.staff.roles>>
+              <<if _journal_finance.realEstate.staff.weekly(_finance_property.id) gt 0>>
+                <br><<lanSwitch 'Household weekly wages: ' '住宅雇员周薪：'>><<printmoney `_journal_finance.realEstate.staff.weekly(_finance_property.id)`>>
+                <<for _journal_role range _journal_finance.realEstate.staff.roles>>
                   <<set _journal_contract to _finance_property_state.staff?.contracts[_journal_role]>>
                   <<if _journal_contract?.employed>>
                     <<set _journal_person to $per_npc['deadwood_home_' + _finance_property.id + '_' + _journal_role]>>
-                    <br><<icon `maplebirch.get('Finance').realEstate.staff.terms[_journal_role].icon`>><<= lanSwitch(maplebirch.get('Finance').realEstate.staff.terms[_journal_role].name.EN, maplebirch.get('Finance').realEstate.staff.terms[_journal_role].name.CN)>><<if _journal_person?.name_known is 1>> · <<print _journal_person.name>><</if>> · <<lanSwitch 'Renewal: ' '下次续付：'>><<deadwood-reblooms-finance-date _journal_contract.paid_until>>
+                    <br><<icon `_journal_finance.realEstate.staff.terms[_journal_role].icon`>><<= lanSwitch(_journal_finance.realEstate.staff.terms[_journal_role].name.EN, _journal_finance.realEstate.staff.terms[_journal_role].name.CN)>><<if _journal_person?.name_known is 1>> · <<print _journal_person.name>><</if>> · <<lanSwitch 'Renewal: ' '下次续付：'>><<deadwood-reblooms-finance-date _journal_contract.paid_until>>
                     <<if _journal_contract.paid_until lte Time.days>><span class='red'> | <<lanSwitch 'Work suspended' '工作暂停'>></span><</if>>
                   <</if>>
                 <</for>>
@@ -453,8 +405,7 @@
                 <br><span class='blue'><<lanSwitch 'A private dinner is being arranged here.' '你正在这里筹办私人宴会。'>></span>
               <</if>>
               <<if _finance_property_state.lease_end_day isnot null>>
-                <br><span class='blue'><<lanSwitch 'Tenant leaves on day ' '租客将在第 '>>
-                <<= _finance_property_state.lease_end_day>><<lanSwitch '.' ' 天退租。'>></span>
+                <br><span class='blue'><<lanSwitch 'Tenant moves out: ' '退租日：'>><<deadwood-reblooms-finance-date _finance_property_state.lease_end_day>></span>
               <</if>>
               <<if _finance_mortgage?.property_id is _finance_property.id>>
                 <br><<lanSwitch 'Mortgage balance: ' '房贷余额：'>><<deadwood-reblooms-finance-money _finance_mortgage.outstanding>>
@@ -469,7 +420,7 @@
                   <br><span class='red'><<lanSwitch 'The bank has issued a payment notice.' '银行已发出催缴通知。'>></span>
                   <<if _finance_mortgage.bailey_pending>><<lanSwitch ' Bailey is waiting outside the financial centre.' ' 贝利正在金融中心门外等你。'>><</if>>
                 <<elseif _finance_mortgage.stage is 'frozen'>>
-                  <br><span class='red'><<lanSwitch 'The property is frozen. Foreclosure auction: ' '房产已冻结，强制拍卖日期：'>></span><<deadwood-reblooms-finance-date `_finance_mortgage.frozen_day + maplebirch.get('Finance').realEstate.mortgage.terms.auction_after_freeze_days`>>
+                  <br><span class='red'><<lanSwitch 'The property is frozen. Foreclosure auction: ' '房产已冻结，强制拍卖日期：'>></span><<deadwood-reblooms-finance-date `_finance_mortgage.frozen_day + _journal_finance.realEstate.mortgage.terms.auction_after_freeze_days`>>
                 <</if>>
               <</if>>
             <</if>>
@@ -477,16 +428,15 @@
         <</if>>
       <</capture>>
     <</for>>
-    <<if $Finance.real_estate.last_auction>>
-      <<set _finance_auction to $Finance.real_estate.last_auction>>
-      <<set _finance_auction_property to maplebirch.get('Finance').realEstate.properties.find(item => item.id === _finance_auction.property_id)>>
-      <<if _finance_auction_property>>
-        <<deadwood-card 'Last auction' '最近一次拍卖'>>
-          <span class='gold'><<= lanSwitch(_finance_auction_property.name.EN, _finance_auction_property.name.CN)>></span><br>
-          <<lanSwitch 'Proceeds returned to bank: ' '返还银行账户：'>>
-          <<deadwood-reblooms-finance-money _finance_auction.surplus>>
-        <</deadwood-card>>
-      <</if>>
+    <<if ($Finance.bank.opened and !_finance_repayments) or $Finance.brokerage.opened>>
+      <<foldout false '_deadwood_finance_accounts_foldout'>>
+        <span class='gold'><<lanSwitch 'Accounts and holdings' '账户与持仓'>></span>
+        <<if !_finance_repayments>><<deadwood-finance-account-statements>><</if>>
+        <<if $Finance.brokerage.opened>>
+          <<deadwood-finance-holdings>>
+          <<deadwood-finance-news>>
+        <</if>>
+      <</foldout>>
     <</if>>
     <hr>
   <</if>>
@@ -576,67 +526,6 @@
           <tr><td colspan='4' class='blue'><<lanSwitch 'No securities held.' '暂无持仓。'>></td></tr>
         <</if>>
       </table>
-    </div>
-    <<lanSwitch 'Realised profit / dividends: ' '已实现盈亏／分红：'>><<deadwood-reblooms-finance-money $Finance.brokerage.realised `$Finance.brokerage.realised >= 0 ? 'green' : 'red'`>> / <<deadwood-reblooms-finance-money $Finance.brokerage.dividends>>
-  <</deadwood-card>>
-<</widget>>
-
-<<widget 'deadwood-finance-closing-records'>>
-  <<deadwood-card 'Closing records' '平仓记录'>>
-    <<set _margin to maplebirch.get('Finance').margin>>
-    <<if _margin.history.length>>
-      <div class='dr-finance-scroll'>
-        <table class='dr-finance-quotes'>
-          <thead><tr>
-            <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
-            <th scope='col'><<lanSwitch 'Reason' '平仓原因'>></th>
-            <th scope='col'><<lanSwitch 'Profit / loss' '盈亏'>></th>
-          </tr></thead>
-          <tbody>
-            <<for _trade range _margin.history.slice(-10).reverse()>>
-              <tr>
-                <td><<= _trade.symbol>><<if _trade.side>><br><span class='blue'><<lanSwitch `_trade.side === 1 ? 'Long' : 'Short'` `_trade.side === 1 ? '多头' : '空头'`>></span><</if>></td>
-                <td><<lanSwitch `_trade.reason === 'liquidated' ? 'Forced liquidation' : _trade.reason === 'expired' ? 'Expired' : _trade.reason === 'stopped' ? 'Stop-loss' : _trade.reason === 'target' ? 'Take-profit' : 'Closed'` `_trade.reason === 'liquidated' ? '强制平仓' : _trade.reason === 'expired' ? '到期交割' : _trade.reason === 'stopped' ? '止损' : _trade.reason === 'target' ? '止盈' : '主动平仓'`>></td>
-                <td><<deadwood-reblooms-finance-money _trade.profit `_trade.profit >= 0 ? 'green' : 'red'`>></td>
-              </tr>
-            <</for>>
-          </tbody>
-        </table>
-      </div>
-    <<else>>
-      <span class='blue'><<lanSwitch 'No closing records yet.' '暂无平仓记录。'>></span>
-    <</if>>
-  <</deadwood-card>>
-<</widget>>
-
-<<widget 'deadwood-finance-property-accounts'>>
-  <<set _estate to maplebirch.get('Finance').realEstate>>
-  <<set _account_rent to 0, _account_cost to 0>>
-  <<deadwood-card 'Property accounts' '房产总账'>>
-    <<language>>
-      <<option 'EN'>>
-        Expected weekly figures; vacant rooms and unpaid rent can leave you with less.
-      <<option 'CN'>>
-        预计每周收支。空置或欠租时，实际到账可能更少。
-    <</language>>
-    <div class='dr-finance-summary'>
-      <<for _account_property range _estate.properties>>
-        <<if _estate.owns(_account_property.id)>>
-          <<set _account_management to _estate.managementFor(_account_property.id)>>
-          <<set _rent to _account_management.rented and Time.days gte _account_management.vacancy_until ? _estate.weeklyRent(_account_property.id) : 0>>
-          <<set _upkeep to _estate.maintenanceCost(_account_property.id)>>
-          <<set _fee to _account_management.managed ? Math.max(_estate.rentalTerms.managementMinimumPennies, Math.ceil(_estate.weeklyRent(_account_property.id) * _estate.rentalTerms.managementFeeRate)) : 0>>
-          <<set _wages to _estate.staff.weekly(_account_property.id)>>
-          <<set _account_rent += _rent, _account_cost += _upkeep + _fee + _wages>>
-          <span><<= lanSwitch(_account_property.name.EN, _account_property.name.CN)>></span>
-          <span><<deadwood-reblooms-finance-money _rent 'green'>> / <<deadwood-reblooms-finance-money `_upkeep + _fee + _wages` 'red'>></span>
-        <</if>>
-      <</for>>
-      <<if $Finance.real_estate.mortgage>>
-        <<set _account_cost += $Finance.real_estate.mortgage.weekly_payment>>
-        <span><<lanSwitch 'Mortgage instalment' '房贷周供'>></span><span><<printmoney $Finance.real_estate.mortgage.weekly_payment>></span>
-      <</if>>
-      <span><<lanSwitch 'Expected weekly net' '预计每周净收支'>></span><span><<deadwood-reblooms-finance-money `_account_rent - _account_cost` `_account_rent >= _account_cost ? 'green' : 'red'`>></span>
     </div>
   <</deadwood-card>>
 <</widget>>
@@ -980,49 +869,7 @@
   <</if>>
 <</widget>>
 
-<!-- 街头往来只记已结识人物的合作态度，交谈与行动仍到现场进行。 -->
-
-<<widget 'deadwood-street-contact-status'>>
-  <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
-  <<if _street_heist>>
-    <<set _street_contacts to _street_heist.contacts>>
-    <ul class='journal'>
-      <<if C.npc.Landry?.init is 1>>
-        <li><<= maplebirch.auto('Landry')>>：
-          <<if _street_heist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and withholds further arrangements.' '已经知道你出卖了这次合作，不肯再透露安排。'>></span>
-          <<elseif _street_contacts.landryTier is 2>><span class='green'><<lanSwitch 'has seen you finish worthwhile work.' '已经见识过你办事的本事。'>></span>
-          <<elseif _street_contacts.landryTier is 1>><span class='teal'><<lanSwitch 'sees a reason to keep doing business with you.' '觉得与你继续做生意有利可图。'>></span>
-          <<else>><<lanSwitch 'is still weighing what you can bring to the table.' '仍在掂量你能带来什么。'>><</if>>
-        </li>
-      <</if>>
-      <<if C.npc.Wren?.init is 1>>
-        <li><<= maplebirch.auto('Wren')>>：
-          <<if _street_heist.state.betrayed>><span class='red'><<lanSwitch 'knows you betrayed this venture, and no longer trusts your part in it.' '已经知道你出卖了这次合作，不再相信你的承诺。'>></span>
-          <<elseif _street_contacts.wrenTier is 2>><span class='green'><<lanSwitch 'is willing to hear out another joint venture.' '愿意认真听听下一桩合作。'>></span>
-          <<elseif _street_contacts.wrenTier is 1>><span class='teal'><<lanSwitch 'finds the prospect of working with you interesting.' '觉得与你搭伙有些意思。'>></span>
-          <<else>><<lanSwitch 'keeps a little distance when business comes up.' '谈到生意时，仍与你保持着些距离。'>><</if>>
-        </li>
-      <</if>>
-      <<if $mickeyPub gte 2>>
-        <li><<lanSwitch 'Mickey' '米奇'>>：
-          <<if ['hiding', 'hidingKnown'].includes($pubfame?.status)>><span class='orange'><<lanSwitch 'is lying low and cannot meet you at the pub.' '正在避风头，暂时无法在酒馆见你。'>></span>
-          <<elseif _street_heist.state.betrayed>><<lanSwitch 'will not review another bank arrangement with you.' '不肯再替你复核银行的安排。'>>
-          <<else>><<lanSwitch 'can check information and agreed plans behind the scenes.' '可以在幕后核对消息与谈妥的安排。'>><</if>>
-        </li>
-      <</if>>
-      <<if C.npc.Grant?.init is 1>>
-        <li><<= maplebirch.auto('Grant')>>：
-          <<if _street_heist.state.settled and _street_heist.state.police_plan and _street_heist.state.entered and !['reported', 'sting'].includes(_street_heist.state.outcome)>><span class='red'><<lanSwitch 'knows you did not honour the agreed handover.' '知道你没有按约完成交接。'>></span>
-          <<elseif _street_contacts.grantTier is 2>><span class='green'><<lanSwitch 'takes your reports seriously, and checks them.' '认真对待你的线索，也会核实。'>></span>
-          <<elseif _street_contacts.grantTier is 1>><span class='teal'><<lanSwitch 'recognises your ability to follow a lead.' '认可你追查线索的本事。'>></span>
-          <<else>><<lanSwitch 'expects you to give an accurate account.' '等着你把事情如实说清。'>><</if>>
-        </li>
-      <</if>>
-    </ul>
-  <</if>>
-<</widget>>
-
-<!-- 街头委托：只读当前货物、期限和回执，交接与报酬在委托页面结算。 -->
+<!-- 街头委托只记录已经接下的差事或约定。 -->
 
 <<widget 'deadwood-street-job-journal'>>
   <<if $StreetLife.jobs.active or $StreetLife.bailey.finished and !$StreetLife.bailey.discussed
@@ -1041,13 +888,6 @@
       <<elseif $StreetLife.heist.stage isnot 'closed'>>
         <<deadwood-street-heist-status>>
       <</if>>
-    <</deadwood-card>>
-    <hr>
-  <</if>>
-
-  <<if maplebirch.get('StreetLife') and (['Landry', 'Wren', 'Grant'].some(name => C.npc[name]?.init === 1) or $mickeyPub gte 2)>>
-    <<deadwood-card 'Street contacts' '街头往来'>>
-      <<deadwood-street-contact-status>>
     <</deadwood-card>>
     <hr>
   <</if>>
@@ -1075,26 +915,8 @@
   <<set _journal_bounties to maplebirch.get('StreetLife')?.bounties>>
   <<if !_journal_bounties>><<exit>><</if>>
   <<set _journal_bounty_state to _journal_bounties.state>>
-  <<if (C.npc.Grant.init is 1 and C.npc.Grant.state is 'active') or _journal_bounty_state.cooperating or _journal_bounty_state.active or _journal_bounty_state.last or _journal_bounty_state.hunter>>
+  <<if _journal_bounty_state.active or _journal_bounty_state.hunter>>
     <<deadwood-card 'Cases and bounties' '案件与悬赏'>>
-      <<if C.npc.Grant.init is 1 and C.npc.Grant.state is 'active'>>
-        <ul class='journal'>
-          <li>
-            <<lanSwitch 'Grant receives visitors beside the noticeboard in the Barb Street police station every day, 08:00–18:00.' '格兰特每天08:00–18:00在倒钩街警察局的告示板旁接待来访。'>>
-          </li>
-          <<if !_journal_bounty_state.active and !_journal_bounties.wanted>>
-            <<if _journal_bounty_state.cooperating>>
-              <li><<lanSwitch 'Visit the bounty desk during those hours to look over the open cases.' '可在这段时间前往悬赏柜台，查看待办案件。'>></li>
-            <<else>>
-              <li><<lanSwitch 'Speak with the detective about helping with enquiries before taking a case.' '先与警探谈谈协助查案，再接取案件。'>></li>
-            <</if>>
-          <</if>>
-        </ul>
-      <<elseif _journal_bounty_state.cooperating>>
-        <ul class='journal'>
-          <li><<lanSwitch 'You have agreed to help Grant with enquiries.' '你答应了协助格兰特查案。'>></li>
-        </ul>
-      <</if>>
       <<deadwood-street-bounty-status>>
       <<if _journal_bounty_state.active?.stage is 'escort' and _journal_bounty_state.active.vehicle isnot null and !_journal_bounties.lost and maplebirch.get('Transport')>>
         <<set _journal_bounty_vehicle to _journal_bounties.vehicle, _journal_bounty_transport to maplebirch.get('Transport')>>
@@ -1114,32 +936,13 @@
           <</switch>>
         </li></ul>
       <</if>>
-      <<if _journal_bounties.wanted>>
-        <ul class='journal'><li class='red'><<lanSwitch 'The police have enough evidence to arrest you. New assignments and reward payments are suspended. Ask at reception about your own record first; helping with enquiries does not clear it.' '警方已有足够罪证拘捕你，新委托与赏金发放暂时停止。先到前台处理你自己的记录。协助查案不会消除罪证。'>></li></ul>
+      <<if _journal_bounty_state.active and _journal_bounties.wanted>>
+        <ul class='journal'><li class='red'><<lanSwitch 'Your case is on hold. Ask at the police station reception about your own record.' '你手上的案子暂时办不了。先到警局前台问问你自己的记录。'>></li></ul>
       <<elseif _journal_bounty_state.active?.stage is 'settlement'>>
         <span class='blue'><<lanSwitch 'Reward collection: police station, 08:00–18:00.' '赏金领取：警察局，08:00–18:00。'>></span><br>
       <</if>>
     <</deadwood-card>>
     <hr>
-  <</if>>
-<</widget>>
-
-<!-- 弹药库存只读，购买与开火在现场结算。 -->
-
-<<widget 'deadwood-street-ammunition-journal'>>
-  <<set _journal_street to maplebirch.get('StreetLife')>>
-  <<if _journal_street and (_journal_street.firearmEquipped or Object.values($StreetLife.ammo).some(count => count > 0))>>
-    <<deadwood-card 'Ammunition' '弹药'>>
-      <div class='dr-finance-summary'>
-        <<for _journal_ammo_id, _journal_ammo range _journal_street.ammunition>>
-          <span><<icon _journal_ammo.icon>><<= lanSwitch(_journal_ammo.name[0], _journal_ammo.name[1])>></span><span class='teal'><<= $StreetLife.ammo[_journal_ammo_id]>><<lanSwitch ' rounds' ' 发'>></span>
-        <</for>>
-      </div>
-      <ul class='journal'>
-        <li><<lanSwitch 'The weapon seller at the smugglers\' pub stocks ammunition.' '走私者酒馆的武器卖家也出售弹药。'>></li>
-        <li><<lanSwitch 'Practice with Eden improves your aim; pain makes it harder to keep steady.' '与伊甸练枪有助于瞄准。疼痛会让你更难保持稳定。'>></li>
-      </ul>
-    <</deadwood-card>><hr>
   <</if>>
 <</widget>>
 
@@ -1306,13 +1109,12 @@
   <</if>>
 <</widget>>
 
-<!-- 酿造只读保存的批次与库存，查看日志不装瓶、不出售。 -->
+<!-- 投料后才记下酿造中的批次。 -->
 <<widget 'deadwood-orchard-winery-journal'>>
   <<set _journal_winery to maplebirch.get('Orchard')?.winery>>
-  <<if _journal_winery?.state.installed>>
+  <<if _journal_winery?.state.batches.length>>
     <<deadwood-card 'Orchard winery' '果园酿酒间'>>
       <ul class='journal'>
-        <li><<icon 'orchard/winery.png'>><<lanSwitch 'Barrels in use: ' '在用酒桶：'>><span class='teal'><<= _journal_winery.state.batches.length>> / <<= _journal_winery.terms.barrelCapacity>></span></li>
         <<for _journal_batch range _journal_winery.state.batches>>
           <<set _journal_wine to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_batch.recipe)>>
           <li><<lanSwitch _journal_wine.name[0] _journal_wine.name[1]>> · <<= _journal_batch.bottles>> <<lanSwitch 'bottles' '瓶'>> ·
@@ -1323,21 +1125,7 @@
             <</if>>
           </li>
         <</for>>
-        <<for _journal_wine range _journal_winery.terms.recipes>>
-          <<if _journal_winery.state.stock[_journal_wine.id] gt 0>>
-            <li><<lanSwitch _journal_wine.name[0] _journal_wine.name[1]>> · <span class='teal'><<= _journal_winery.state.stock[_journal_wine.id]>></span> <<lanSwitch 'bottles, keep at least: ' '瓶，保留目标：'>><<= _journal_winery.state.reserve[_journal_wine.id]>></li>
-          <</if>>
-        <</for>>
-        <<if _journal_winery.state.shop_enabled>>
-          <li><<lanSwitch "Bottles on Robin's shelf: " '罗宾侧柜存酒：'>><span class='teal'><<= _journal_winery.shopStock>></span> / <<= _journal_winery.terms.shopStockLimit>> · <<lanSwitch 'Weekly sales limit: ' '每周最多售出：'>><<= _journal_winery.terms.shopWeeklyLimit>></li>
-        <</if>>
       </ul>
-      <<if _journal_winery.state.automation.installed>>
-        <<set _journal_wine_plan to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_winery.state.automation.recipe)>>
-        <<lanSwitch 'Refill recipe: ' '空桶继续酿：'>>
-        <<if _journal_wine_plan>><<lanSwitch _journal_wine_plan.name[0] _journal_wine_plan.name[1]>><<else>><<lanSwitch 'No new batches' '不再投料'>><</if>><br>
-      <</if>>
-      <<deadwood-orchard-winery-automation-status>>
     <</deadwood-card>><hr>
   <</if>>
 <</widget>>
@@ -1394,22 +1182,6 @@
 
 <<widget 'deadwood-journal-date'>>
   <<= getFormattedDate(new DateTime(Time.startDate).addDays(_args[0]))>>
-<</widget>>
-
-<<widget 'deadwood-finance-donation-receipts'>>
-  <<if $Finance.donations.receipts.length gt 0>>
-    <<deadwood-card 'Recent donation receipts' '近期捐赠收据'>>
-      <ul class='journal'>
-        <<for _donation_receipt range $Finance.donations.receipts.slice(-4).reverse()>>
-          <li>
-            <<print maplebirch.t('deadwood-reblooms:donations:' + _donation_receipt.fund)>><<if _donation_receipt.purpose>> · <<print lanSwitch(_donation_receipt.purpose.EN, _donation_receipt.purpose.CN)>><</if>>:
-            <<deadwood-reblooms-finance-money _donation_receipt.amount>>
-            <<if _donation_receipt.anonymous>><i><<lanSwitch ' (anonymous)' '（匿名）'>></i><</if>>
-          </li>
-        <</for>>
-      </ul>
-    <</deadwood-card>>
-  <</if>>
 <</widget>>
 
 <<widget 'deadwood-donation-rewards'>>

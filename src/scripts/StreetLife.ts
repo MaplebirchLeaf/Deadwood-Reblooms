@@ -13,7 +13,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
   if (!maplebirch.get('StreetLife')) return;
-  maplebirch.tool.addTo('Statistics', 'deadwood-street-statistics');
+  maplebirch.tool.addTo('Statistics', 'deadwood-street-statistics', 'deadwood-street-ammunition-statistics');
   maplebirch.tool.addTo('Cheats', 'deadwood-street-cheats');
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
@@ -56,7 +56,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   Detective(maplebirch);
   SmugglerPub(maplebirch);
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-street-detective-link', passage: 'Police Station' });
-  maplebirch.tool.addTo('Journal', 'deadwood-street-bounty-journal', 'deadwood-street-ammunition-journal');
   maplebirch.tool.addTo('ReputationModify', 'deadwood-street-police-reputation');
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
   // 强制转场只收束本案敌人，原版逮捕、昏倒和救援仍先执行。
@@ -185,7 +184,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   });
   maplebirch.tool.addTo('Reputation', 'deadwood-street-reputation');
   maplebirch.tool.addTo('WeaponBox', 'deadwood-street-firearm-effectiveness');
-  maplebirch.tool.addTo('Journal', 'deadwood-street-job-journal', 'deadwood-street-story-journal', 'deadwood-street-race-journal');
+  maplebirch.tool.addTo('Journal', 'deadwood-street-job-journal', 'deadwood-street-story-journal', 'deadwood-street-bounty-journal', 'deadwood-street-race-journal');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-street-shop-link', passage: 'Smuggler Pub' },

@@ -6,7 +6,7 @@
 | Furnish your new home           | Enter from the property's street. At the furniture-shop entrance, choose **Shop for furniture for your homes**, then pick a property.                                   |
 | Invite someone to live with you | Select them as a love interest and prepare a suitable bed and a free resident place. Meet them at one of the locations below and choose **Talk about living together**. |
 | Spend time at home              | Look for residents in the sitting room. To share a meal or a drink, prepare two portions of food or an alcohol-free drink first, then choose company in the kitchen.    |
-| Check bills or manage a home    | Open **Journal → Finances** for accounts and due dates. Handle lettings, ending a tenancy, repairs and auctions at the estate agency.                                   |
+| Check bills or manage a home    | Open **Journal → Finances** for repayments and due dates. Handle lettings, ending a tenancy, repairs and auctions at the estate agency.                                 |
 
 ### Purchase and weekly costs
 
@@ -47,7 +47,7 @@ Voluntary auctions do not pay immediately. They settle after seven days at 75% o
 | Danube Street manor  | Conservatory lounge, attic study and two-car garage | Enclosed garden-wing pool                                                |
 
 - **Rest:** fifteen minutes reduces fatigue. The first rest in each house each day also reduces stress. Invite a resident lover who is awake in a common room.
-- **Study:** each of the four subjects takes fifteen minutes and uses the native skill calculation. Reading reduces stress. The property accounts in your journal list expected weekly rent, upkeep, management fees and mortgage instalments for all houses.
+- **Study:** each of the four subjects takes fifteen minutes and uses the native skill calculation. Reading reduces stress. **Mod statistics → Financial records → Property accounts** lists expected weekly rent, upkeep, management fees and mortgage instalments for all houses.
 - **Swimming:** twenty minutes improves native swimming and physique while increasing fatigue. Keep your clothes on, choose a swimwear outfit from the property's wardrobe, or undress. Dry off and put your original clothes back on when leaving. Cursed clothes cannot be forcibly removed.
 - **Pool intimacy:** with a cohabiting lover selected in the common-room menu, the pool page offers **Invite your lover into the water** and enters the encounter wearing whatever you would swim in. If both residents would join a three-way, **Invite both lovers into the water** also appears. The lovers must agree to join you. Put your original clothes back on when leaving the pool.
 - **Weather:** the cliffside pool closes in rain and snow, and needs heating in winter. The manor's indoor pool is usable all year.

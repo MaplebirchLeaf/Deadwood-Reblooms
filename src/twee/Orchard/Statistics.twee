@@ -1,11 +1,11 @@
 :: Deadwood Orchard Statistics Widgets [widget]
 
 <<widget 'deadwood-orchard-statistics'>>
-  <<if maplebirch.get('Orchard') and $Orchard>>
+  <<if maplebirch.get('Orchard') and $Orchard and (Object.values($Orchard.unlocked ?? {}).some(Boolean)
+      or $Orchard.sales_income or $Orchard.seed_expenses or $Orchard.worker_expenses or $Orchard.haul_expenses
+      or $Orchard.orders_completed or $Orchard.contracts_completed or $Orchard.winery?.installed or $Orchard.staff?.spent)>>
     <<foldout false "_deadwood_orchard_foldout">>
       <span class='gold'><<lanSwitch "Orchard accounts" "果园账目">></span>
-      <<deadwood-reblooms-progress-check `($Orchard.orders_completed ?? 0) > 0` `["Fulfil a shop supply order", "履行一份店铺供货单"]`>>
-      <<deadwood-reblooms-progress-check `Boolean($Orchard.winery?.installed)` `["Install the winery equipment", "装设酿酒器具"]`>>
       <<lanSwitch "Fruit sales income: " "累计果品销售收入：">><span class='gold'><<= formatMoney($Orchard.sales_income ?? 0)>></span><br>
       <<lanSwitch "Orchard worker wages: " "累计果树雇工工资：">><span class='gold'><<= formatMoney($Orchard.worker_expenses ?? 0)>></span><br>
       <<lanSwitch "Seed purchases: " "累计种苗开销：">><span class='gold'><<= formatMoney($Orchard.seed_expenses ?? 0)>></span><br>
@@ -18,7 +18,7 @@
         <<lanSwitch 'Wine bottled: ' '已装瓶果酒：'>><<= $Orchard.winery.produced>><br>
         <<lanSwitch 'Wine sold wholesale / supplied to Robin: ' '批发／供应罗宾的果酒：'>><<= $Orchard.winery.sold>> / <<= $Orchard.winery.supplied>><br>
         <<lanSwitch 'Wine sales income: ' '累计果酒销售收入：'>><span class='gold'><<= formatMoney($Orchard.winery.income)>></span><br>
-        <<lanSwitch 'Winery equipment, processing, bottles and delivery costs: ' '酿酒器具、加工、酒瓶与配送开销：'>><span class='gold'><<= formatMoney($Orchard.winery.expenses)>></span><br>
+        <<lanSwitch 'Winery expenses: ' '酿酒开支：'>><span class='gold'><<= formatMoney($Orchard.winery.expenses)>></span><br>
         <<if $Orchard.winery.automation?.installed>>
           <<lanSwitch 'Production line: ' '自动生产线：'>><span class='green'><<lanSwitch 'Installed' '已装设'>></span><br>
           <<lanSwitch 'Automatic delivery fees: ' '累计自动配送费：'>><span class='gold'><<= formatMoney($Orchard.winery.automation.fees)>></span><br>
@@ -27,7 +27,7 @@
       <<if $Orchard.staff?.spent>>
         <<lanSwitch "Trapper recruitment, escort and search spending: " "捕手雇佣、护送与搜寻累计支出：">><span class='gold'><<= formatMoney($Orchard.staff.spent)>></span><br>
       <</if>>
-      <span class='small-description'><i><<lanSwitch 'Sales income includes fruit supplied from your existing inventory. Returned farm-contract deposits are excluded.' '销售收入包含从现有库存交付的果品，不包含退还的农场合同保证金。'>></i></span><br><br>
+      <br>
     <</foldout>>
   <</if>>
 <</widget>>

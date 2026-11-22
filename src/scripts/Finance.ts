@@ -9,11 +9,11 @@ import Company from './Finance/Company/Company';
 import Insurance from './Finance/Insurance';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-journal');
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-journal');
-  maplebirch.tool.addTo('Statistics', 'deadwood-finance-statistics', 'deadwood-company-statistics', 'deadwood-factory-statistics', 'deadwood-insurance-statistics');
+  maplebirch.tool.addTo('Statistics', 'deadwood-finance-statistics', 'deadwood-finance-records', 'deadwood-company-statistics', 'deadwood-factory-statistics', 'deadwood-insurance-statistics');
   maplebirch.tool.addTo('Cheats', 'deadwood-finance-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
