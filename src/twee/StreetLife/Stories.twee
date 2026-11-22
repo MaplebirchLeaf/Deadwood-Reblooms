@@ -227,15 +227,7 @@
 
 <<widget 'deadwood-street-story-journal'>>
   <<set _story_journal_work to maplebirch.get('StreetLife')?.stories>>
-  <<if !_story_journal_work>><<exit>><</if>>
-  <<if !Object.values(_story_journal_work.state).some(record => record.stage > 0 && record.stage < 4)>>
-    <<if _story_journal_work.ready and $StreetLife.heist.stage is 'idle' and !$StreetLife.heist.appointment>>
-      <<deadwood-card 'The next arrangement' '下一桩买卖'>>
-        <ul class='journal'><li><<lanSwitch 'The three smaller jobs are settled. Speak to Landry at the Harvest Street pub about the larger venture. Landry and Wren still need to trust you enough to proceed.' '三件小买卖已经结清。可以到丰收街酒馆，找兰德里谈那桩更大的买卖。继续之前，仍需取得兰德里与伦恩的信任。'>></li></ul>
-      <</deadwood-card>><hr>
-    <</if>>
-    <<exit>>
-  <</if>>
+  <<if !_story_journal_work or !Object.values(_story_journal_work.state).some(record => record.stage > 0 && record.stage < 4)>><<exit>><</if>>
   <<deadwood-card 'The crew’s arrangements' '同伙与手头的差事'>>
     <<for _story_journal_id range ['landry', 'wren', 'mickey']>>
       <<set $_story_journal_record to _story_journal_work.state[_story_journal_id]>>
@@ -257,13 +249,14 @@
 <<widget 'deadwood-street-story-statistics'>>
   <<set $_story_stats_work to maplebirch.get('StreetLife')?.stories>>
   <<if !$_story_stats_work>><<exit>><</if>>
-  <div class='gold'><<lanSwitch 'Before the big job' '大买卖之前'>></div>
-  <<for $_story_stats_id range ['landry', 'wren', 'mickey']>>
+  <<set _settled_stories to Object.keys($_story_stats_work.state).filter(id => $_story_stats_work.state[id].stage === 4)>>
+  <<if !_settled_stories.length>><<exit>><</if>>
+  <div class='gold'><<lanSwitch 'Settled arrangements' '已结清的差事'>></div>
+  <<for $_story_stats_id range _settled_stories>>
     <<set $_story_stats_chain to $_story_stats_work.terms.chains[$_story_stats_id], $_story_stats_record to $_story_stats_work.state[$_story_stats_id]>>
-    <<deadwood-reblooms-progress-check `$_story_stats_record.stage === 4` $_story_stats_chain.name>>
-    <<if $_story_stats_record.stage is 4>><span class='small-description'><i><<lanSwitch $_story_stats_chain.outcomes[$_story_stats_record.outcome].text[0] $_story_stats_chain.outcomes[$_story_stats_record.outcome].text[1]>></i></span><br><</if>>
+    <span class='green'>✓ <<lanSwitch $_story_stats_chain.name>></span> ·
+    <<lanSwitch $_story_stats_chain.outcomes[$_story_stats_record.outcome].text>><br>
   <</for>>
-  <<lanSwitch 'Arrangements completed: ' '已完成的差事：'>><<= Object.values($_story_stats_work.state).filter(record => record.stage === 4).length>> / 3<br>
   <<lanSwitch 'Arrangements paid / expenses: ' '差事累计报酬／支出：'>><span class='gold'><<printmoney `Object.values($_story_stats_work.state).reduce((total, record) => total + record.paid, 0)`>></span> / <span class='gold'><<printmoney `Object.values($_story_stats_work.state).reduce((total, record) => total + record.spent, 0)`>></span><br>
 <</widget>>
 

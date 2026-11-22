@@ -13,9 +13,13 @@
   <<deadwood-street-story-entry _args[0]>>
   <<deadwood-street-bounty-link _args[0]>>
   <<set _street_jobs to maplebirch.get('StreetLife')?.jobs>>
-  <<if _street_jobs?.available and _street_jobs.receiving and _street_jobs.state.active and _street_jobs.state.active.stage isnot 'settlement'>>
-    <<set _street_contract to _street_jobs.contract>>
-    <<if _args[0] is _street_contract.source or _args[0] is _street_contract.target or (_args[0] is _street_contract.return_to and _street_jobs.state.active.stage is 'return')>>
+  <<if _street_jobs?.available and _street_jobs.state.active and _street_jobs.contract>>
+    <<set _street_contract to _street_jobs.contract, _cargo_job to _street_jobs.state.active>>
+    <<set _cargo_endpoint to [_street_contract.source, _street_contract.target].includes(_args[0])>>
+    <<if (_cargo_job.stage is 'pickup' and _args[0] is _street_contract.source and _street_jobs.receiving)
+      or (_cargo_job.stage is 'carrying' and _cargo_endpoint)
+      or (_cargo_job.stage is 'return' and ((_args[0] is _street_contract.return_to and _street_jobs.receiving)
+        or (_cargo_endpoint and _street_jobs.cargoHere and (_cargo_job.vehicle isnot null or _street_jobs.vehicles.length))))>>
       <<icon _street_contract.icon>><<lanLink ['See to the delivery (0:01)', '查看货物 (0:01)'] 'Deadwood Street Cargo'>>
         <<set $StreetLife.jobs.site to _args[0]>><<pass 1>>
       <</lanLink>><br>

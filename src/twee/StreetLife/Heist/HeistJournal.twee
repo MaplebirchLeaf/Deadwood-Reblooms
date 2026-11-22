@@ -13,15 +13,9 @@
     <<if _heist_journal_state.stage is 'prep'>>
       <<for _heist_journal_case_id range ['dock', 'reception']>>
         <<set _heist_journal_case to _heist_journal_campaign[_heist_journal_case_id]>>
-        <<if _heist_journal_case.stage lt 6 or _heist_journal_case.result is 'failed'>>
+        <<if (_heist_journal_case.stage gt 0 and _heist_journal_case.stage lt 6) or _heist_journal_case.result is 'failed'>>
           <li><strong><<= _heist_journal_case_id is 'dock' ? lanSwitch('The harbour pay chest', '码头押款') : lanSwitch('The civic reception', '市政招待会')>></strong>：
             <<switch _heist_journal_case.stage>>
-              <<case 0>>
-                <<if _heist_journal_case_id is 'reception' and !(_heist_journal_campaign.dock.stage is 6 and _heist_journal_campaign.dock.result isnot 'failed')>>
-                  <<lanSwitch 'First report a completed or partial dock job at the smugglers’ pub, 09:00–18:00.' '先办妥码头一案，09:00–18:00回走私者酒馆交代完成或有所折损的结果。'>>
-                <<else>>
-                  <<lanSwitch 'Discuss the job at the smugglers’ pub, 09:00–18:00.' '09:00–18:00到走私者酒馆，商量这桩安排。'>>
-                <</if>>
               <<case 6>>
                 <<lanSwitch 'The failed attempt has been reported. Return to the smugglers’ pub, 09:00–18:00, to agree and pay for a fresh attempt.' '失手的经过已经交代。09:00–18:00回走私者酒馆，重新谈妥并支付下一次安排的开销。'>>
               <<case 5>>
@@ -49,6 +43,9 @@
           </li>
         <</if>>
       <</for>>
+      <<if _heist_journal_campaign.reception.stage is 0 and (_heist_journal_campaign.dock.stage is 0 or (_heist_journal_campaign.dock.stage is 6 and _heist_journal_campaign.dock.result isnot 'failed'))>>
+        <li><<lanSwitch 'Meet the crew at the smugglers’ pub between 09:00 and 18:00.' '09:00–18:00到走私者酒馆见同伙。'>></li>
+      <</if>>
       <<if _heist_journal_campaign.dock.stage is 6 and _heist_journal_campaign.dock.result isnot 'failed' and _heist_journal_campaign.reception.stage is 6 and _heist_journal_campaign.reception.result isnot 'failed'>>
         <li><<lanSwitch 'You have reported back on both jobs. Check the bank details, get the supplies and rehearse at the places you agreed on. You can meet privately at the smugglers’ pub from 09:00 to 18:00.' '前两件事都交代清楚了。接下来去约好的地方核对银行的消息、备齐东西，再练一遍。要私下谈，09:00 到 18:00 去走私者酒馆。'>></li>
         <li><<lanSwitch 'Once everything is ready and the crew is set, go to the financial centre bank on High Street. You can start there Monday–Friday from 09:00 until closing at 17:00.' '东西和人手都齐了，就去商业街金融中心的银行。周一至周五 09:00 开门，17:00 前都能开始行动。'>></li>
@@ -93,10 +90,8 @@
 
 <<widget 'deadwood-heist-campaign-statistics'>>
   <<set _heist_stats_state to $StreetLife?.heist, _heist_stats_campaign to $StreetLife?.heist?.campaign>>
-  <<if !_heist_stats_campaign>><<exit>><</if>>
+  <<if !_heist_stats_campaign or !(_heist_stats_campaign.dock.stage is 6 or _heist_stats_campaign.reception.stage is 6 or _heist_stats_state.settled)>><<exit>><</if>>
   <br><span class='gold'><<lanSwitch 'The bank arrangement' '银行的约定'>></span><br>
-  <<deadwood-reblooms-progress-check `_heist_stats_campaign.dock.stage === 6` `["Report the outcome of the dock cash transfer", "交代码头押款的结果"]`>>
-  <<deadwood-reblooms-progress-check `_heist_stats_campaign.reception.stage === 6` `["Report the outcome of the town hall reception", "交代市政招待会的结果"]`>>
   <<for _heist_stats_case_id range ['dock', 'reception']>>
     <<set _heist_stats_case to _heist_stats_campaign[_heist_stats_case_id]>>
     <<if _heist_stats_case.stage is 6>>
