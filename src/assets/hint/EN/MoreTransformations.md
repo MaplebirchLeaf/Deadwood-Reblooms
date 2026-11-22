@@ -107,4 +107,4 @@ The notebook, carvings and Winter all offer clues. To lift the curse, put **ever
 
 Tell Zephyr about the cavern to arrange the original voyage of about a week, then take a boat ashore together. Back aboard, choose the return journey. Sharing gold before learning the warning curses the captain too, and coins may be given to helpful sailors. Recall every share, using evidence, crew standing, your relationship or compensation in negotiation.
 
-The journal tracks missing coins and current leads; mod statistics retain exploration and return records.
+The journal records where the coins went and what you have learned about returning them. Mod statistics keeps your exploration and return records.

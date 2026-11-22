@@ -8,7 +8,7 @@
 
 <<widget 'deadwood-coin-cave-discover'>>
   <<deadwood-coin-context>><<set _coin_discovered to false>>
-  <<if !_coin_ready or $combat or _coin_cave.found or $location isnot 'island' or $island.explore_count lt 6 or !$island.explore_locations.includes('shore')>><<exit>><</if>>
+  <<if !_coin_ready or $combat or _coin_cave.found or $location isnot 'island' or $island.explore isnot 'shore' or $island.explore_count lt 6 or !$island.explore_locations.includes('shore')>><<exit>><</if>>
   <<set _coin_cave.found to true, _coin_discovered to true>>
   <<language>>
     <<option 'EN'>>
@@ -146,26 +146,9 @@
 <<widget 'deadwood-coin-journal'>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.treasure?.found>><<exit>><</if>>
   <<set _coin_cave to $MoreTransformations.treasure>>
-  <<if _coin_cave.returns gt 0 and !_coin_cave.bound and !_coin_cave.voyage>><<exit>><</if>>
+  <<if !_coin_cave.bound and !(_coin_cave.voyage and !_coin_cave.together)>><<exit>><</if>>
   <div class='gold bold'><<lanSwitch 'The island gold' '海岛藏金'>></div>
   <ul class='journal'>
-    <<if _coin_cave.shortcut and !_coin_cave.visited.includes('vault')>>
-      <li><<lanSwitch 'You found a dry passage from the entrance to the carved arch. It avoids the flooded crossing.' '你找到了洞口通往石刻拱门的干路，可以绕过积水。'>></li>
-    <</if>>
-    <<if _coin_cave.visited.includes('inscription_deep') and _coin_cave.guardian isnot 'cleared'>>
-      <li><<lanSwitch 'The carved figures approach with open hands. The guard may recognise the same gesture.' '石刻中的人影摊着双手走向石箱。守卫也许还认得这个手势。'>></li>
-    <</if>>
-    <<if !_coin_cave.visited.includes('vault')>>
-      <li><<lanSwitch 'You marked the way from camp to the cavern. Firelight flickers inside. Earlier visitors may have left clues among the passages and old bunks.' '你记下了营地通往石窟的路。里面有火光，可以沿通道和旧铺位找找前人留下的东西。'>></li>
-    <<elseif !_coin_cave.bound and !_coin_cave.returns>>
-      <li>
-        <<if _coin_cave.inscription or _coin_cave.journal or _coin_cave.appraised>>
-          <<lanSwitch 'The stone chest is full of old gold coins. The accounts warn that every coin taken must be returned.' '石箱里装满了古金币。你查到的记载警告来者，取走的金币必须全数归还。'>>
-        <<else>>
-          <<lanSwitch 'You found a stone chest full of old gold coins. The old bunks and carvings nearby may tell you who left them here.' '你发现了一只装满古金币的石箱。附近的旧铺位和石刻，也许能说明是谁留下了它们。'>>
-        <</if>>
-      </li>
-    <</if>>
     <<if _coin_cave.voyage and !_coin_cave.together>>
       <li><<lanSwitch 'You arranged an island expedition with Zephyr. Follow the voyage aboard ship; the captain will point out your landing on arrival.' '你与泽菲尔约好前往海岛。航程中先在船上等候，抵达时船长会指出留有记号的登陆点。'>></li>
     <</if>>
@@ -179,20 +162,18 @@
         <<if _coin_cave.inscription or _coin_cave.journal or _coin_cave.appraised>>
           <<lanSwitch 'Every coin taken from the vault must be returned to the stone coffer. Parting with them or leaving them elsewhere will not lift the curse.' '所有被带离石室的金币都必须全数放回石箱。遗落在外或转交他人，都无法破除亡灵诅咒。'>>
         <<else>>
-          <<lanSwitch 'Your pulse ceased the moment you took the gold. Search the cavern for clues about the curse, or take a coin to Winter at the museum.' '取走金币后，你的心跳彻底止息了。可以返回石窟寻找碑记线索，或带一枚金币请温特鉴定。'>>
+          <<lanSwitch "Your pulse stopped when you took the coins. You still don't know why." '拿走金币后，你就摸不到自己的脉搏了。你还不知道是怎么回事。'>>
         <</if>>
       </li>
       <<if _coin_cave.zephyr_coins gt 0>>
         <li><<if _coin_cave.agreed>><<lanSwitch 'Zephyr has agreed to return the captain\'s entire share. Speak with the captain to arrange a voyage back to the cavern.' '泽菲尔已答应将金币全数带回。只要找船长安排航程，便可一同前往石窟了结此事。'>>
-        <<else>><<lanSwitch 'Zephyr still retains <<his>> cut of the plunder. Speak with the captain aboard ship or at the smugglers\' pub to demand its return.' '泽菲尔手中仍留有分得的金币。必须在船上或走私者酒馆与船长商议归还。'>><</if>></li>
+        <<else>><<lanSwitch 'Zephyr still has a share of the gold.' '泽菲尔那里还有分到的金币。'>><</if>></li>
       <</if>>
       <<if _coin_cave.museum_coins gt 0>><li><<lanSwitch 'Collect all loaned coins from Winter before making the voyage back to the cavern.' '返回石窟前，需要先向温特取回借展的那些金币。'>></li><</if>>
       <<if _coin_cave.crew_coins gt 0>><li><<lanSwitch 'Zephyr gave two coins to the sailors who rowed the boat. Ask the captain to collect them before returning the gold.' '泽菲尔给划船的水手分了两枚金币。归还前，还得请船长将它们收回来。'>></li><</if>>
       <<if _coin_cave.coins gt 0 and !_coin_cave.zephyr_coins and !_coin_cave.museum_coins and !_coin_cave.crew_coins and (_coin_cave.inscription or _coin_cave.journal or _coin_cave.appraised)>>
         <li><<lanSwitch 'You have all the remaining coins. Take them back to the stone chest in the cavern.' '剩下的金币都在你手里了。带回石窟，放进石箱。'>></li>
       <</if>>
-    <<elseif _coin_cave.returns gt 0>>
-      <li class='green'><<lanSwitch 'The stolen gold is back in its chest. The cold grip has faded, and your heartbeat has returned.' '所有取走的金币均已归位。石箱重阖，温热的心跳终于重新回到了你的胸膛。'>></li>
     <</if>>
   </ul><hr>
 <</widget>>
