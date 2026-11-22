@@ -3,9 +3,24 @@
 import Shared from './Shared';
 
 export default class RobinTutoring extends Shared {
+  private readonly lessonStart = 17 * 60 + 30;
+  private readonly lessonEnd = 18 * 60 + 30;
+
+  private get minuteOfDay(): number {
+    return Time.hour * 60 + Time.minute;
+  }
+
   /** 固定课时：周二、周四，六次授课后再加周五。 */
   public get lessonDays(): number[] {
     return this.state.tutor_lessons >= 6 ? [3, 5, 6] : [3, 5];
+  }
+
+  public get lessonInProgress(): boolean {
+    return Time.schoolDay && this.lessonDays.includes(Time.weekDay) && this.minuteOfDay >= this.lessonStart && this.minutesRemaining > 0;
+  }
+
+  public get minutesRemaining(): number {
+    return Math.max(0, this.lessonEnd - this.minuteOfDay);
   }
 
   /** 周家教收入，单位英镑。学期外为 0，六节以上提价。 */
@@ -22,7 +37,7 @@ export default class RobinTutoring extends Shared {
     if (!this.canStart) return false;
     this.state.tutor = true;
     // 当天尚未到授课时间，罗宾也能自行完成试课，已过授课时间则从下个上课日开始。
-    this.state.tutor_day = Time.hour < 19 ? Time.days - 1 : Time.days;
+    this.state.tutor_day = this.minutesRemaining > 0 ? Time.days - 1 : Time.days;
     return true;
   }
 
@@ -36,10 +51,8 @@ export default class RobinTutoring extends Shared {
       V.exposed <= 0 &&
       V.stress < V.stressmax &&
       !V.worn.face.type.includes('gag') &&
-      Time.schoolDay &&
-      this.lessonDays.includes(Time.weekDay) &&
       this.state.tutor_day !== Time.days &&
-      ((Time.hour === 17 && Time.minute >= 30) || (Time.hour === 18 && Time.minute < 30)) &&
+      this.lessonInProgress &&
       window.getRobinLocation() === 'tutor' &&
       !V.robinmissing &&
       V.robin.timer.hurt === 0 &&

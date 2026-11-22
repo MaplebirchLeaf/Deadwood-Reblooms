@@ -776,96 +776,27 @@
   <</if>>
 <</widget>>
 
-<!-- 罗宾摊位、开店筹备与家教 -->
+<!-- 已谈妥的合伙事务和试课附在原版租金日志之后。 -->
 
 <<widget 'deadwood-robin-journal'>>
-  <<if C.npc.Robin.init is 1 and $RobinExpansion.topics.lemonade gt $RobinExpansion.lemonade and $RobinExpansion.lemonade lt 2>>
+  <<set _journal_robin to maplebirch.get('Robin')>>
+  <<if !_journal_robin?.available>><<exit>><</if>>
+  <<if $RobinExpansion.tutor and !$RobinExpansion.tutor_lessons and Time.schoolTerm>>
+    <li><<lanSwitch 'Robin has a trial lesson on Danube Street after school. You can join on Tuesday or Thursday, 17:30–18:30.' '罗宾约好了放学后去多瑙河街试课。周二或周四17:30–18:30，你可以过去帮忙。'>></li>
+  <</if>>
+  <<set _shop_override to $robinlocationoverride>>
+  <<if _journal_robin.shop.meetingDayReady
+    and _shop_override?.location is _journal_robin.shop.meetingVenue and _shop_override.during.some(hour => hour >= Time.hour)>>
     <li>
-      <<if $RobinExpansion.asylum.status is 'admitted' and $RobinExpansion.asylum.met>>
-        <<lanSwitch 'The lemonade stall can be improved. Wait until Robin leaves the asylum before discussing it.' '柠檬水摊还有改造的余地。等罗宾离开精神病院后，再谈改造。'>>
-      <<elseif $robinmissing or $RobinExpansion.asylum.status is 'admitted'>>
-        <<lanSwitch 'The lemonade stall can be improved. Wait until Robin returns before discussing it.' '柠檬水摊还有改造的余地。等罗宾回来后，再谈改造。'>>
-      <<elseif $robin.timer.hurt isnot 0>>
-        <<lanSwitch 'The lemonade stall can be improved. Wait until Robin recovers before discussing it.' '柠檬水摊还有改造的余地。等罗宾伤势恢复后，再谈改造。'>>
+      <<if _shop_override.location is 'townhall'>>
+        <<lanSwitch 'You agreed to meet Robin at Cliff Street town hall today. Leave time at the counter before it closes at 17:00.' '你和罗宾约好今天在峭壁街市政厅碰面。17:00关门，记得留够办事的时间。'>>
       <<else>>
-        <<lanSwitch 'The lemonade stall can be improved. Return to Robin\'s room to discuss it with Robin.' '柠檬水摊还有改造的余地。回罗宾的房间，和罗宾谈谈改造。'>>
+        <<lanSwitch 'You agreed to meet Robin at the shop on Cliff Street today.' '你和罗宾约好今天在峭壁街的铺子碰面。'>>
       <</if>>
     </li>
-  <</if>>
-  <<if C.npc.Robin.init is 1 and $RobinExpansion.topics.chocolate gt $RobinExpansion.chocolate and $RobinExpansion.chocolate lt 2>>
-    <li>
-      <<if $RobinExpansion.asylum.status is 'admitted' and $RobinExpansion.asylum.met>>
-        <<lanSwitch 'The hot chocolate stall can be improved. Wait until Robin leaves the asylum before discussing it.' '热巧克力摊还有改造的余地。等罗宾离开精神病院后，再谈改造。'>>
-      <<elseif $robinmissing or $RobinExpansion.asylum.status is 'admitted'>>
-        <<lanSwitch 'The hot chocolate stall can be improved. Wait until Robin returns before discussing it.' '热巧克力摊还有改造的余地。等罗宾回来后，再谈改造。'>>
-      <<elseif $robin.timer.hurt isnot 0>>
-        <<lanSwitch 'The hot chocolate stall can be improved. Wait until Robin recovers before discussing it.' '热巧克力摊还有改造的余地。等罗宾伤势恢复后，再谈改造。'>>
-      <<else>>
-        <<lanSwitch 'The hot chocolate stall can be improved. Return to Robin\'s room to discuss it with Robin.' '热巧克力摊还有改造的余地。回罗宾的房间，和罗宾谈谈改造。'>>
-      <</if>>
-    </li>
-  <</if>>
-  <<if $RobinExpansion.topics.tutor and !$RobinExpansion.tutor>>
-    <li><<lanSwitch 'A family on Danube Street is looking for a tutor. You can discuss it with Robin in Robin\'s room.' '多瑙河街的一户人家正在找家教。可以回罗宾的房间谈谈。'>></li>
-  <</if>>
-  <<if $RobinExpansion.tutor and ($RobinExpansion.asylum.status is 'admitted' or $robinmissing or $robin.timer.hurt gt 0)>>
-    <li><<lanSwitch 'Robin\'s tutoring lessons are paused while Robin is away.' '罗宾不在时，家教课程暂时停了。'>></li>
-  <<elseif $RobinExpansion.tutor and !Time.schoolTerm>>
-    <li><<lanSwitch 'Robin\'s tutoring lessons are paused for the school holidays.' '学校放假期间，罗宾的家教课程暂时停了。'>></li>
-  <<elseif $RobinExpansion.tutor and $RobinExpansion.tutor_lessons is 0>>
-    <li><<lanSwitch 'Robin has arranged a trial tutoring lesson after school on Danube Street. Robin can teach without you, or you can join the lesson.' '罗宾约好多瑙河街的放学后试课。罗宾可以独自授课，你也可以过去帮忙。'>></li>
-  <<elseif $RobinExpansion.tutor and $RobinExpansion.tutor_lessons gt 0>>
-    <li><<language>>
-      <<option 'EN'>>
-        Robin tutors on Danube Street on school Tuesdays and Thursdays.
-        <<if $RobinExpansion.tutor_lessons gte 6>>There is also a Friday lesson.<</if>>
-      <<option 'CN'>>
-        罗宾在上学期间的周二、周四，去多瑙河街做家教。
-        <<if $RobinExpansion.tutor_lessons gte 6>>周五也安排了一堂课。<</if>>
-    <</language>>
-      <<if $RobinExpansion.tutor_lessons gte 6>>
-        <<lanSwitch 'The regular lessons earn £60 each week.' '固定课程每周收入 £60。'>>
-      <<else>>
-        <<lanSwitch 'The regular lessons earn £40 each week.' '固定课程每周收入 £40。'>>
-      <</if>>
-    </li>
-  <</if>>
-  <<if $RobinExpansion.topics.shop and $RobinExpansion.lemonade gte 2 and $RobinExpansion.chocolate gte 2 and $RobinExpansion.shop_stage is 'none'>>
-    <li><<lanSwitch 'Both stalls are fully equipped. Robin may be ready to discuss a shop on Cliff Street.' '两处摊位都已改造妥当。可以和罗宾谈谈在峭壁街开店。'>></li>
-  <</if>>
-  <<if !$RobinExpansion.shop and $RobinExpansion.shop_stage isnot 'none' and !maplebirch.get('Robin').shop.meeting>>
-    <li><<lanSwitch 'Before going together, arrange a same-day meeting in Robin\'s room on a day without school, while Robin is home and free. Once Robin feels ready, some paperwork can also be handled alone.' '一起办理开店的事之前，先在不上学的一天，趁罗宾在家有空时去房间约好当天见面。等罗宾准备好，也能独自办理部分手续。'>></li>
-  <</if>>
-  <<if $RobinExpansion.shop_stage is 'planning'>>
-    <li><<lanSwitch 'Robin has the stall records ready. Go to the Cliff Street town hall between 09:00 and 17:00, then wait in line to apply at the counter.' '罗宾已备好摊位账本。09:00–17:00到峭壁街的市政厅，排队后在柜台申请饮品店许可。'>></li>
-    <<if C.npc.Robin.dom lt 60 or C.npc.Robin.trauma gte 50>>
-      <li><<lanSwitch 'Robin would rather have you beside them at the town hall counter.' '罗宾希望你陪着去市政厅柜台。'>></li>
-    <</if>>
-  <<elseif $RobinExpansion.shop_stage is 'applied'>>
-    <li><<lanSwitch 'The shop application is accepted. A vacant shop on Cliff Street is waiting for a deposit.' '开店申请已经受理。峭壁街的空铺还等着交押金。'>></li>
-    <<if C.npc.Robin.dom lt 70 or C.npc.Robin.trauma gte 50>>
-      <li><<lanSwitch 'Robin wants your company when signing for the vacant shop.' '签下空铺前，罗宾想让你一起去看看。'>></li>
-    <</if>>
-  <<elseif $RobinExpansion.shop_stage is 'site'>>
-    <<if Time.days lte $RobinExpansion.shop_application_day>>
-      <li><<lanSwitch 'The inspection can be arranged from tomorrow. Meet Robin at the vacant shop on Cliff Street.' '明天起才能安排检查。和罗宾约好，到峭壁街的空铺碰面。'>></li>
-    <<else>>
-      <li><<lanSwitch 'Meet Robin at the vacant shop on Cliff Street to pay for the fittings and inspection.' '和罗宾约好，到峭壁街的空铺支付设备与检查费用。'>></li>
-    <</if>>
-  <<elseif $RobinExpansion.shop_stage is 'inspected'>>
-    <li>
-    <<if Time.days gt $RobinExpansion.shop_inspection_day>>
-      <<lanSwitch 'The business permit is ready. Meet Robin at the town hall between 09:00 and 17:00, then wait in line to collect it at the counter.' '经营许可已办好。与罗宾约好后，09:00–17:00到市政厅，排队后在柜台领取。'>>
-    <<else>>
-      <<lanSwitch 'The town hall will issue the business permit tomorrow.' '市政厅明天才会发放经营许可。'>>
-    <</if>>
-    </li>
-  <<elseif $RobinExpansion.shop_stage is 'permitted' and !$RobinExpansion.shop>>
-    <li><<lanSwitch 'The permit is ready. Discuss opening with Robin at the Cliff Street shop; the equipment and first stock cost £4,000.' '经营许可已到手。到峭壁街的店铺和罗宾商量开业，还需准备£4,000添置设备和首批原料。'>></li>
   <</if>>
   <<if $RobinExpansion.pc_loan gt 0 and !$RobinExpansion.shop>>
-    <li><<lanSwitch 'Robin owes you' '罗宾还欠你'>> <span class='gold'>£<<print $RobinExpansion.pc_loan>></span><<lanSwitch '. The amount is recorded in the shop ledger.' '。这笔借款已经记在店铺账本里。'>></li>
-    <li><<lanSwitch 'Check the ledger with Robin to discuss repayment.' '和罗宾核对账本，商量还款。'>></li>
+    <li><<lanSwitch 'Robin still owes you ' '罗宾还欠你'>><<printmoney `$RobinExpansion.pc_loan * 100`>><<lanSwitch '. You can talk it over with the ledger.' '。可以一起核对账本。'>></li>
   <</if>>
 <</widget>>
 
@@ -1000,72 +931,35 @@
 <<widget 'deadwood-robin-shop-journal'>>
   <<set _journal_robin to maplebirch.get('Robin')>>
   <<if !_journal_robin or C.npc.Robin.init isnot 1 or !$RobinExpansion?.shop>><<exit>><</if>>
-  <<set _journal_shop to _journal_robin.shop, _journal_contract to _journal_shop.partnership.state>>
+  <<set _shop_terms to _journal_robin.shop.partnership.state>>
+  <<if !$RobinExpansion.pc_loan and $RobinExpansion.shop_stock gt 0 and (!_shop_terms.agreed or _shop_terms.next_settlement lt 0)>><<exit>><</if>>
   <<deadwood-card "Robin's drinks shop" '罗宾饮品店'>>
-    <<lanSwitch 'Cliff Street · 09:00–21:00' '峭壁街 · 09:00–21:00'>>
-    <div class='dr-finance-summary'>
-      <span><<lanSwitch "Robin's cash and reserve" '罗宾的现金与储备金'>></span><span><<printmoney `_journal_robin.funds * 100`>></span>
-      <span><<lanSwitch 'Shared-shift ingredients (crates)' '共同看店原料（箱）'>></span><span @class='$RobinExpansion.shop_stock > 0 ? "teal" : "red"'><<= $RobinExpansion.shop_stock>></span>
-      <span><<lanSwitch 'Permanent staff' '正式店员'>></span><span class='teal'><<= $RobinExpansion.shop_staff>></span>
-      <<if $RobinExpansion.shop_staff gt 0>>
-        <span><<lanSwitch 'Weekly staff wages' '店员周薪合计'>></span><span><<printmoney `_journal_shop.staffWages * 100`>></span>
+    <ul class='journal'>
+      <<if $RobinExpansion.shop_stock is 0>>
+        <li class='blue'><<lanSwitch 'The shop is out of ingredients for shared shifts. Talk to Robin about restocking.' '一起看店用的原料没了。可以和罗宾商量补货。'>></li>
       <</if>>
       <<if $RobinExpansion.pc_loan gt 0>>
-        <span><<lanSwitch 'Loan owed to you' '尚欠你的借款'>></span><span><<printmoney `$RobinExpansion.pc_loan * 100`>></span>
+        <li><<lanSwitch 'Robin still owes you ' '罗宾还欠你'>><<printmoney `$RobinExpansion.pc_loan * 100`>><<lanSwitch '.' '。'>></li>
       <</if>>
-      <<if $RobinExpansion.shop_flowers>>
-        <span><<lanSwitch 'Flowers in stock' '鲜花库存'>></span><span class='teal'><<= _journal_robin.flowers.stockTotal>></span>
+      <<if _shop_terms.agreed and _shop_terms.next_settlement gte 0>>
+        <li><<lanSwitch 'Next settlement: ' '下次结算：'>><<deadwood-journal-date _shop_terms.next_settlement>></li>
       <</if>>
-      <<if _journal_contract.agreed>>
-        <span><<lanSwitch 'Private partnership' '私人合伙份额'>></span><span class='teal'><<lanSwitch 'You 50% / Robin 50%' '你50%／罗宾50%'>></span>
-        <span><<lanSwitch 'Shop working money' '店铺周转金'>></span><span><<printmoney _journal_contract.treasury>></span>
-        <<if _journal_contract.next_settlement gte 0>>
-          <span><<lanSwitch 'Next settlement' '下次结算'>></span><span class='blue'><<deadwood-journal-date _journal_contract.next_settlement>></span>
-        <</if>>
-      <</if>>
-    </div>
-    <<if _journal_shop.employees.length or _journal_contract.report or maplebirch.get('Orchard')?.freshSupplySales gt 0 or $RobinExpansion.shop_stock is 0 or $RobinExpansion.pc_loan gt 0>>
-      <ul class='journal'>
-        <<if _journal_shop.employees.length>>
-          <li><<lanSwitch 'Staff: ' '店员：'>><span class='blue'><<= _journal_shop.employees.join(lanSwitch(', ', '、'))>></span></li>
-        <</if>>
-        <<if _journal_contract.report>>
-          <li><<lanSwitch 'Latest accounts: ' '上期经营：'>>
-          <<lanSwitch 'Recorded business income: ' '已入账经营收入：'>><<printmoney _journal_contract.report.income>>
-          · <<lanSwitch 'Dividend paid: ' '已付分红：'>><<printmoney _journal_contract.report.dividend>></li>
-        <</if>>
-
-        <<if maplebirch.get('Orchard')?.freshSupplySales gt 0>>
-          <li><span class='teal'><<lanSwitch 'Your recent fruit delivery is supplying the shop.' '你最近送来的水果正在供应店铺。'>></span></li>
-        <</if>>
-        <<if $RobinExpansion.shop_stock is 0>>
-          <li class='blue'><<lanSwitch 'Shared-shift ingredients have run out. Discuss restocking with Robin at the shop.' '共同看店的原料用完了，可以到店里和罗宾商量补货。'>></li>
-        <</if>>
-        <<if $RobinExpansion.pc_loan gt 0>>
-          <li><<lanSwitch 'Check the ledger with Robin to discuss repayment.' '和罗宾核对账本，商量还款。'>></li>
-        <</if>>
-      </ul>
-    <</if>>
-  <</deadwood-card>>
-  <hr>
+    </ul>
+  <</deadwood-card>><hr>
 <</widget>>
 
 <<widget 'deadwood-robin-asylum-journal'>>
-  <<if !maplebirch.get('Robin') or C.npc.Robin.init isnot 1 or !$RobinExpansion?.asylum>><<exit>><</if>>
-  <<set _journal_asylum to $RobinExpansion.asylum>>
-  <<if _journal_asylum.status is 'admitted'>>
-    <div class='bold'><<lanSwitch 'Robin in the asylum' '精神病院里的罗宾'>></div>
-    <ul class='journal'>
-      <<if !_journal_asylum.met>>
-        <li><<lanSwitch 'Robin has been taken to the asylum. Once inside, look for Robin in the ward during a free period.' '罗宾被送进了精神病院。进入院内后，可以在自由活动时去病区找罗宾。'>></li>
-      <<elseif _journal_asylum.plan lt 2>>
-        <li><<lanSwitch 'You are planning an escape with Robin. Visit the ward again after another staff shift has been observed.' '你正在与罗宾计划逃离。等罗宾再观察一次换班后，回病区继续商量。'>></li>
-      <<else>>
-        <li><<lanSwitch "The escape plan is ready. You'll need Harper's keycard and an opportunity after lights out." '逃离计划已准备好。还需要哈珀的门禁卡，以及熄灯后的机会。'>></li>
-      <</if>>
-    </ul>
-    <hr>
-  <</if>>
+  <<set _journal_asylum to $RobinExpansion?.asylum>>
+  <<if !maplebirch.get('Robin') or !_journal_asylum?.met or _journal_asylum.status isnot 'admitted' or _journal_asylum.plan lt 1>><<exit>><</if>>
+  <div class='bold'><<lanSwitch 'Robin in the asylum' '精神病院里的罗宾'>></div>
+  <ul class='journal'><li>
+    <<if _journal_asylum.plan lt 2>>
+      <<lanSwitch 'Robin is watching the staff change shifts. Ask what Robin saw the next time you visit the ward.' '罗宾在留意工作人员换班。下次去病区时，可以问问罗宾看到了什么。'>>
+    <<else>>
+      <<lanSwitch 'You and Robin agreed to slip out after lights out.' '你和罗宾约好熄灯后溜出去。'>>
+      <<if $asylumkeycard isnot 1>><<lanSwitch " You still need Harper's keycard." ' 还缺哈珀的门禁卡。'>><</if>>
+    <</if>>
+  </li></ul><hr>
 <</widget>>
 
 <!-- 悉尼：只提醒尚未回应的换班消息和未赴约的邀请。 -->

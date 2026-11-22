@@ -83,10 +83,12 @@ export default class RobinShop extends Shared {
   public get canArrangeMeeting(): boolean {
     const outing = this.finance?.realEstate.outings;
     const ride = this.core.get('Transport')?.state.commute;
+    const stage = this.state.shop_stage;
     return (
       this.robinAvailable &&
-      !this.state.shop &&
-      this.state.shop_stage !== 'none' &&
+      this.meetingDayReady &&
+      (stage !== 'site' || Time.hour < 15) &&
+      (this.meetingVenue !== 'townhall' || Time.hour * 60 + Time.minute + (stage === 'planning' ? 40 : 20) < 17 * 60) &&
       window.getRobinLocation() === 'orphanage' &&
       !V.replayScene &&
       !V.statFreeze &&
@@ -109,11 +111,21 @@ export default class RobinShop extends Shared {
     );
   }
 
+  public get meetingDayReady(): boolean {
+    const stage = this.state.shop_stage;
+    return !this.state.shop && stage !== 'none' && (stage !== 'site' || Time.days > this.state.shop_application_day) && (stage !== 'inspected' || Time.days > this.state.shop_inspection_day);
+  }
+
+  public get meetingVenue(): 'townhall' | 'shop' {
+    return ['planning', 'inspected'].includes(this.state.shop_stage) ? 'townhall' : 'shop';
+  }
+
   /** 只接受双方明确约好的原版地点覆盖，来到街道本身不会把罗宾带来。 */
   public get meeting(): boolean {
-    const venue = ['planning', 'inspected'].includes(this.state.shop_stage) ? 'townhall' : 'shop';
+    const venue = this.meetingVenue;
     return (
       this.robinAvailable &&
+      this.meetingDayReady &&
       !V.replayScene &&
       !V.statFreeze &&
       !V.combat &&

@@ -1,11 +1,14 @@
 :: Deadwood Robin Statistics Widgets [widget]
 
 <<widget 'deadwood-robin-statistics'>>
-  <<if maplebirch.get('Robin') and C.npc.Robin?.init is 1 and $RobinExpansion>>
+  <<if maplebirch.get('Robin') and C.npc.Robin?.init is 1 and $RobinExpansion
+    and ($RobinExpansion.lemonade or $RobinExpansion.chocolate or $RobinExpansion.shop or $RobinExpansion.investment?.agreed)>>
     <<foldout false '_deadwood_robin_foldout'>>
       <span class='gold'><<lanSwitch 'Robin' '罗宾'>></span>
-      <<lanSwitch 'Stall upgrades: ' '摊位改造次数：'>><<= ($RobinExpansion.lemonade ?? 0) + ($RobinExpansion.chocolate ?? 0)>> / 4<br>
-      <<deadwood-reblooms-progress-check `Boolean($RobinExpansion.shop)` `["Open Robin’s shop", "罗宾的店开业"]`>>
+      <<if $RobinExpansion.lemonade or $RobinExpansion.chocolate>>
+        <<lanSwitch 'Stall upgrades: ' '摊位改造次数：'>><<= ($RobinExpansion.lemonade ?? 0) + ($RobinExpansion.chocolate ?? 0)>><br>
+      <</if>>
+      <<if $RobinExpansion.shop>><span class='green'>✓ <<lanSwitch 'Robin’s shop is open' '罗宾的店已开业'>></span><br><</if>>
       <<if $RobinExpansion.investment?.agreed>>
         <<lanSwitch "Shop partnership contributions: " "店铺合伙累计出资：">><span class='gold'><<= formatMoney($RobinExpansion.investment.contributed)>></span><br>
         <<lanSwitch "Partnership dividends / advances repaid: " "合伙累计分红／垫款收回：">><span class='gold'><<= formatMoney($RobinExpansion.investment.dividends)>></span> / <span class='gold'><<= formatMoney($RobinExpansion.investment.returned)>></span><br>

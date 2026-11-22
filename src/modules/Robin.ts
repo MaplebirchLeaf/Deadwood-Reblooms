@@ -186,15 +186,7 @@ class Robin extends Module implements RobinFacade {
         (Time.season === 'winter' ? (V.RobinExpansion?.chocolate ?? 0) >= 1 : (V.RobinExpansion?.lemonade ?? 0) >= 1)
       ) {
         location = Time.season === 'winter' ? 'park' : 'beach';
-      } else if (
-        V.RobinExpansion?.tutor &&
-        location === 'orphanage' &&
-        Time.schoolDay &&
-        this.tutoring.lessonDays.includes(Time.weekDay) &&
-        ((Time.hour === 17 && Time.minute >= 30) || (Time.hour === 18 && Time.minute < 30)) &&
-        V.robin.timer.hurt === 0 &&
-        C.npc.Robin.trauma < 80
-      ) {
+      } else if (V.RobinExpansion?.tutor && location === 'orphanage' && this.tutoring.lessonInProgress && V.robin.timer.hurt === 0 && C.npc.Robin.trauma < 80) {
         location = 'tutor';
       } else if (
         V.RobinExpansion?.shop &&

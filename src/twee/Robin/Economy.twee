@@ -7,12 +7,13 @@
 <</widget>>
 <<widget 'deadwood-robin-tutor-clue'>>
   <<if C.npc.Robin.init is 1 and !$robinmissing and $robin.timer.hurt is 0
+    and $RobinExpansion.asylum.status isnot 'admitted' and Time.schoolDay and Time.hour gte 16 and Time.hour lt 21
     and !$RobinExpansion.topics.tutor and !$RobinExpansion.tutor
     and ($RobinExpansion.lemonade gt 0 or $RobinExpansion.chocolate gt 0)
     and C.npc.Robin.dom gte 40>>
     <<set $RobinExpansion.topics.tutor to true>>
     <<lanSwitch 'A younger orphan shows you an exercise book. Robin explained the difficult questions after school, and the child wants another lesson. Tucked inside is a notice from a family on Danube Street looking for a tutor.' '一个年幼的孩子拿着练习册给你看。罗宾放学后替孩子讲过几道难题，孩子还想再听一次。书页里夹着一张多瑙河街的家教启事。'>>
-    <br><span class='blue'><i><<lanSwitch 'You could bring this up with Robin in Robin\'s room.' '你可以回罗宾的房间和罗宾谈谈。'>></i></span><br><br>
+    <br><br>
   <</if>>
 <</widget>>
 
@@ -36,8 +37,9 @@
     <<if maplebirch.get('Robin').shop.canArrangeMeeting>>
       <<socialiseicon>><<linkreplace `lanSwitch('Arrange to meet Robin about the shop today', '约罗宾今天一起办理开店的事')`>>
         <<if maplebirch.get('Robin').shop.canArrangeMeeting>>
-          <<run setRobinLocationOverride(['planning', 'inspected'].includes($RobinExpansion.shop_stage) ? 'townhall' : 'shop', numbersBetween(Math.max(9, Time.hour), ['planning', 'inspected'].includes($RobinExpansion.shop_stage) ? 16 : 20))>>
-          <<if ['planning', 'inspected'].includes($RobinExpansion.shop_stage)>>
+          <<set _robin_meeting_venue to maplebirch.get('Robin').shop.meetingVenue>>
+          <<run setRobinLocationOverride(_robin_meeting_venue, numbersBetween(Math.max(9, Time.hour), _robin_meeting_venue is 'townhall' ? 16 : 20))>>
+          <<if _robin_meeting_venue is 'townhall'>>
             <<lanSwitch 'Robin gathers the papers. "I\'ll meet you at the town hall today. Come before five; we\'ll need time at the counter."' '罗宾收好材料。“我今天在市政厅等你。记得五点前来，还得留够在柜台办事的时间。”'>>
           <<else>>
             <<lanSwitch 'Robin gathers the papers. "I\'ll meet you at the Cliff Street shop today. Come early if we\'re fitting the equipment."' '罗宾收好材料。“我今天在峭壁街那间铺子等你。要装设备的话，记得早点来。”'>>
@@ -259,12 +261,12 @@
     <<icon 'robin/robin-shop.png'>><<lanLink ['Prepare to open with Robin', '与罗宾准备开业'] 'Deadwood Robin Shop Opening'>><</lanLink>><br>
   <</if>>
   <<if $RobinExpansion.shop and $RobinExpansion.asylum.status isnot 'admitted' and !$robinmissing and Time.hour gte 9 and Time.hour lt 21 and $exposed lte 0>>
-    <<icon 'robin/robin-shop.png'>><<lanLink ['Visit your shop with Robin', '去你和罗宾的店'] 'Deadwood Robin Shop'>><</lanLink>><br>
+    <<icon 'robin/robin-shop.png'>><<lanLink ['Visit the drinks shop', '去饮品店'] 'Deadwood Robin Shop'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-robin-shop-permit-link'>>
-  <<if C.npc.Robin.init is 1 and $RobinExpansion.asylum.status isnot 'admitted' and !$robinmissing and maplebirch.get('Robin').shop.meeting and $RobinExpansion.shop_stage is 'planning' and Time.hour gte 9 and Time.hour lt 17>>
+  <<if C.npc.Robin.init is 1 and $RobinExpansion.asylum.status isnot 'admitted' and !$robinmissing and maplebirch.get('Robin').shop.meeting and $RobinExpansion.shop_stage is 'planning' and Time.hour gte 9 and Time.hour * 60 + Time.minute + 20 lt 17 * 60>>
     <<icon 'robin/business-permit.png'>><<lanLink ['Apply for the shop permit with Robin', '与罗宾申请饮品店许可'] 'Deadwood Robin Shop Application'>><</lanLink>><br>
   <<elseif C.npc.Robin.init is 1 and $RobinExpansion.asylum.status isnot 'admitted' and !$robinmissing and maplebirch.get('Robin').shop.meeting and $RobinExpansion.shop_stage is 'inspected' and Time.hour gte 9 and Time.hour lt 17>>
     <<icon 'robin/business-permit.png'>><<lanLink ['Get the trading permit with Robin', '与罗宾领取经营许可'] 'Deadwood Robin Shop Permit'>><</lanLink>><br>
@@ -273,7 +275,7 @@
 
 <<widget 'deadwood-robin-tutor-link'>>
   <<if maplebirch.get('Robin').tutoring.canTutorToday and $exposed lte 0>>
-    <<set $_robin_tutor_minutes to 18 * 60 + 30 - (Time.hour * 60 + Time.minute)>>
+    <<set $_robin_tutor_minutes to maplebirch.get('Robin').tutoring.minutesRemaining>>
     <<set $_robin_tutor_time to Math.floor($_robin_tutor_minutes / 60) + ':' + String($_robin_tutor_minutes % 60).padStart(2, '0')>>
     <<icon 'school/exercise-book.png'>><<lanLink ["Join Robin's tutoring lesson (" + $_robin_tutor_time + ')', '陪罗宾做家教 (' + $_robin_tutor_time + ')'] 'Deadwood Robin Tutoring'>><</lanLink>><br>
   <</if>>
@@ -712,7 +714,7 @@
     <</language>></span><<npcincr Robin dom 3>><<gdom>><br><br>
   <</if>>
   <span class='blue'><<lanSwitch 'The parent pays you <<printmoney 750>> for helping with the extra exercises. Robin adds <<printmoney 800>> from the additional fee to the business reserve.' '家长为额外的习题辅导付给你<<printmoney 750>>。罗宾也得到<<printmoney 800>>额外报酬，记入营业储备金。'>></span>
-  <<pass `18 * 60 + 30 - (Time.hour * 60 + Time.minute)`>>
+  <<pass `maplebirch.get('Robin').tutoring.minutesRemaining`>>
 <<else>>
   <<lanSwitch 'This lesson cannot continue now.' '现在无法继续这堂课。'>>
 <</if>>

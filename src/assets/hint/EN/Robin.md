@@ -12,13 +12,13 @@ While Robin still lives at the orphanage, quietly leave **£20, £50 or £100** 
 
 ### Tutoring
 
-After upgrading at least one stall, read the tutoring notice at the orphanage and discuss it in Robin's room. Robin needs **45 confidence** to begin teaching.
+After upgrading at least one stall, look for a tutoring notice in the orphanage hall after school and discuss it in Robin's room. Robin needs **45 confidence** to begin teaching.
 
 The trial and later visits are on **Danube Street**. During term, accompany Robin on Tuesdays and Thursdays at 17:30–18:30; Fridays are added after six lessons. Arriving late means helping for the remaining lesson time, still finishing at 18:30. The link shows the actual duration. Completing a lesson gives the PC <span class="gold">£7.50</span> and adds <span class="gold">£8</span> to Robin's business reserves. Robin can also teach alone. Visiting and leaving without teaching does not count.
 
 ### Setting up and opening the drinks shop
 
-Upgrade both stalls to level two, **check the ledger with Robin**, then discuss a proper shop in the room and follow the journal:
+Upgrade both stalls to level two, **check the ledger with Robin**, then discuss a proper shop in the room. The journal notes where to meet once you have made an appointment.
 
 Planning the shop together for the first time needs **60 affection**.
 
