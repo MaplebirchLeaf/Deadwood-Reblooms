@@ -6,7 +6,7 @@
   <<set _insurance_today to Math.floor(Time.days)>>
   <<set _insurance_periods to Object.values($Finance.insurance.policies).flat()>>
   <<for _insurance_vehicle range _insurance_stats.motor.vehicles>>
-    <<run _insurance_periods.push(..._insurance_stats.motor.periods(_insurance_vehicle, 'liability'), ..._insurance_stats.motor.periods(_insurance_vehicle, 'damage'))>>
+    <<set _insurance_periods to _insurance_periods.concat(_insurance_stats.motor.periods(_insurance_vehicle, 'liability'), _insurance_stats.motor.periods(_insurance_vehicle, 'damage'))>>
   <</for>>
   <<set _insurance_active to _insurance_periods.filter(term => term.start_day <= _insurance_today && _insurance_today < term.end_day)>>
   <<set _insurance_upcoming to _insurance_periods.filter(term => term.start_day > _insurance_today).length>>
