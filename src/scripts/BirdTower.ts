@@ -2,6 +2,8 @@
 
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
+  maplebirch.tool.addTo('Statistics', 'deadwood-birdtower-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-birdtower-cheats');
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:name'),

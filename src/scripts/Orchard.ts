@@ -6,6 +6,8 @@ import { species, type OrchardSpecies } from '../modules/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
   Remy(maplebirch);
+  maplebirch.tool.addTo('Statistics', 'deadwood-orchard-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-orchard-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-farm-projects-link', passage: 'Farm Upgrades' },

@@ -42,6 +42,8 @@ Choose **Insurance** at the Financial Centre on weekdays from 09:00 to 17:00. Pe
 
 Cover depends on the date of the incident or invoice. After expiry, settle before the deadline shown on your policy.
 
+See **Statistics → Mod statistics → Insurance** for the number of active policies and the next expiry. Check Insurance Services for renewal and claim deadlines.
+
 ## Links to street life
 
 With Street Life enabled, the financial centre bank is also the heist target, and a factory packaging line can help with supplies. An incident suspends counter service for two days; existing loans and regular bills still need attention. See **Street Life** for the route and choices.

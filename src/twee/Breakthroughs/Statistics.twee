@@ -1,0 +1,40 @@
+:: Deadwood Attribute Breakthrough Statistics Widgets [widget]
+
+<<widget 'deadwood-breakthrough-statistics'>>
+  <<if maplebirch.get('Breakthroughs') and $Breakthroughs>>
+    <<foldout false "_deadwood_attributes_foldout">>
+      <span class='gold'><<lanSwitch 'Attribute breakthroughs' '属性突破'>></span>
+      <<lanSwitch 'Ceilings unlocked: ' '已突破属性：'>>
+      <<= Object.values($Breakthroughs.lock ?? {}).filter(Boolean).length>> / 6<br>
+      <<lanSwitch 'Breakthrough traits:' '突破特质：'>>
+      <span class='green'><<= Object.values($Breakthroughs.traits ?? {}).filter(Boolean).length>> / 7</span><br>
+      <<deadwood-reblooms-breakthrough-progress>>
+    <</foldout>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-breakthrough-progress'>>
+  <<set $_progress_module to maplebirch.get('Breakthroughs')>>
+  <<for $_attribute range $_progress_module.progress>>
+    <<set $_requirements to $_progress_module[$_attribute.id].requirements>>
+    <br><span class='gold'><<lanSwitch $_attribute.name>></span> —
+    <<if $Breakthroughs.lock[$_attribute.id]>><span class='green'><<lanSwitch 'Ceiling unlocked' '已突破'>></span>
+    <<else>>
+      <<lanSwitch 'Requirements met: ' '已满足突破条件：'>><<= $_requirements.filter(Boolean).length>> / <<= $_requirements.length>>
+    <</if>>
+    <<if $Breakthroughs.traits[$_attribute.id]>> · <span class='green'><<lanSwitch 'Trait obtained' '已获得特质'>></span><</if>><br>
+    <<lanSwitch 'Current / normal ceiling / new ceiling: ' '当前值／原版上限／突破上限：'>><<= V[$_attribute.id]>> / <<= $_progress_module.normalCeiling($_attribute.id)>> / <<= $_progress_module.ceiling($_attribute.id)>><br>
+    <<foldout false `'_deadwood_breakthrough_' + $_attribute.id`>>
+      <span class='gold'><<lanSwitch 'Requirements' '突破条件'>></span>
+      <<for $_index, $_step range $_attribute.steps>>
+        <<deadwood-reblooms-progress-check $_requirements[$_index] $_step.text $_step.hint>>
+      <</for>>
+    <</foldout>>
+    <<if $_attribute.id is 'willpower' and !$Breakthroughs.lock.willpower and $_requirements.every(Boolean)>>
+      <span class='green'><<lanSwitch 'Ready: return to the lake ruins’ underwater prison and dive towards the rune again.' '准备就绪：回到湖底废墟监狱，再次潜向符文。'>></span><br>
+    <</if>>
+    <<if $_attribute.id is 'exhibitionism'>>
+      <<lanSwitch 'Nude swimming counter: ' '裸泳计数：'>><<= $swimnudecounter ?? 0>><br>
+    <</if>>
+  <</for>><br>
+<</widget>>

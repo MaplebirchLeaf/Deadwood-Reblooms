@@ -16,6 +16,8 @@ import Willpower from './Breakthroughs/Willpower';
 
 export default function (maplebirch: typeof window.maplebirch) {
   'use strict';
+  maplebirch.tool.addTo('Statistics', 'deadwood-breakthrough-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-breakthrough-cheat-panel');
 
   const { macro } = maplebirch.tool;
   macro.create('lwillpower', () => macro.statChange(`${lanSwitch('Willpower', '意志')}`, -1, 'lblue'));

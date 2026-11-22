@@ -3,6 +3,8 @@
 import Catalog from '../modules/Transport/Catalog';
 
 export default function Transport(maplebirch: typeof window.maplebirch): void {
+  maplebirch.tool.addTo('Statistics', 'deadwood-transport-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-transport-cheats');
   maplebirch.tool.addTo('BeforeLinkZone', {
     widget: "dynamic 'deadwood-transport-entry' 'deadwood-transport-entry'",
     passage: [...Catalog.routes, ...Catalog.roads]

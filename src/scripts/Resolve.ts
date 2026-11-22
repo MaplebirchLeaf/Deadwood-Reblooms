@@ -34,6 +34,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('StatusBar', 'psyche-status');
   maplebirch.tool.addTo('MobileStats', 'psyche-mobile-status');
   maplebirch.tool.addTo('Statistics', 'psyche-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-psyche-cheats-content');
   maplebirch.tool.addTo('Journal', 'psyche-journal');
   maplebirch.once(':storyready', () => {
     for (const pill of setup.pills) {

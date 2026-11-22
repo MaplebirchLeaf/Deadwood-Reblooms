@@ -1,0 +1,20 @@
+:: Deadwood Factory Statistics Widgets [widget]
+
+<<widget 'deadwood-factory-statistics'>>
+  <<if maplebirch.get('Finance') and $Finance?.industry?.factories?.some(factory => factory.owned || factory.earned || factory.spent || factory.delivered || factory.defaults)>>
+    <<set _deadwood_factories to $Finance.industry.factories, _deadwood_distribution to $Finance.industry.distribution>>
+    <<foldout false "_deadwood_factories_foldout">>
+      <span class='gold'><<lanSwitch "Factory accounts" "工厂账目">></span>
+      <<deadwood-reblooms-progress-check `_deadwood_factories.some(factory => factory.owned)` `["Own a factory", "持有一间工厂"]`>>
+      <<deadwood-reblooms-progress-check `_deadwood_factories.some(factory => factory.delivered > 0)` `["Deliver a factory order", "交付一份工厂订单"]`>>
+      <<lanSwitch 'Factories currently owned: ' '当前持有工厂：'>><<= _deadwood_factories.filter(factory => factory.owned).length>><br>
+      <<lanSwitch "Receipts / operating costs: " "累计经营收入／支出：">><span class='gold'><<= formatMoney(_deadwood_factories.reduce((sum, factory) => sum + (factory.earned ?? 0), 0))>></span> / <span class='gold'><<= formatMoney(_deadwood_factories.reduce((sum, factory) => sum + (factory.spent ?? 0), 0))>></span><br>
+      <<lanSwitch "Delivered orders / bad debts: " "交付订单／坏账：">><<= _deadwood_factories.reduce((sum, factory) => sum + (factory.delivered ?? 0), 0)>> / <<= _deadwood_factories.reduce((sum, factory) => sum + (factory.defaults ?? 0), 0)>><br>
+      <<if _deadwood_distribution and (_deadwood_distribution.compound_sales or _deadwood_distribution.independent_sales or _deadwood_factories.some(factory => factory.laboratory?.installed))>>
+        <<lanSwitch 'Medicine bottles dispatched to the compound / independent buyers: ' '向大院／独立渠道累计发运的药品瓶数：'>><<= _deadwood_distribution.compound_sales ?? 0>> / <<= _deadwood_distribution.independent_sales ?? 0>><br>
+        <span class='small-description'><i><<lanSwitch 'Dispatched bottles are recorded before invoice payment; their value is included in receipts only when paid.' '发运瓶数在账款支付前登记，收到货款后才计入经营收入。'>></i></span><br>
+      <</if>>
+      <span class='small-description'><i><<lanSwitch "Fund transfers and loans are not sales. Land and the initial factory purchase are outside operating costs." "资金转入与贷款不算销售收入。土地与初次购厂款不计入经营支出。">></i></span><br><br>
+    <</foldout>>
+  <</if>>
+<</widget>>

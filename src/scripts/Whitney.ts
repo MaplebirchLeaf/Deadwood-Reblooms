@@ -1,6 +1,7 @@
 // ./src/scripts/Whitney.ts
 
 export default function (maplebirch: typeof window.maplebirch): void {
+  maplebirch.tool.addTo('Statistics', 'deadwood-whitney-statistics');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-whitney-pier-link', passage: 'Docks' },

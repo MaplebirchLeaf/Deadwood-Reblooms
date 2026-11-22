@@ -1,0 +1,24 @@
+:: Deadwood School Cheat Widgets [widget]
+
+<<widget 'deadwood-school-cheats'>>
+  <<if !maplebirch.get('LifeSimulation') or !$LifeSimulation?.school>><<exit>><</if>>
+  <div class='settingsGrid'>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'School affairs' '校园事务'>></span><br>
+      <<for _cheat_school_field range [
+        {id:'student_support', name:['Student support', '学生声望']},
+        {id:'staff_support', name:['Staff support', '教职工信任']},
+        {id:'corruption', name:['School corruption', '校内堕落']}
+      ]>>
+        <<numberStepper `lanSwitch(_cheat_school_field.name[0], _cheat_school_field.name[1])` $LifeSimulation.school[_cheat_school_field.id] {
+          min:0, max:100, step:1, values:[_cheat_school_field.id],
+          callback:(value, arr) => {
+            if (!maplebirch.get('LifeSimulation') || !V.LifeSimulation?.school || !['student_support', 'staff_support', 'corruption'].includes(arr[0]) || !Number.isFinite(value)) return;
+            V.LifeSimulation.school[arr[0]] = Math.clamp(value, 0, 100);
+          }
+        }>>
+      <</for>>
+      <span class='blue'><<lanSwitch 'Appointments and school policies still need approval.' '职务与校规仍须取得批准。'>></span><br>
+    </div>
+  </div>
+<</widget>>

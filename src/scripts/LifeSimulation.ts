@@ -24,6 +24,8 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Weapons(maplebirch);
   Medicine(maplebirch);
   Kitchen(maplebirch);
+  maplebirch.tool.addTo('Statistics', 'deadwood-school-statistics', 'deadwood-body-growth-statistics', 'deadwood-casino-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-school-cheats', 'deadwood-medicine-cheats', 'deadwood-body-growth-cheats');
   Casino(maplebirch);
   PoolParty(maplebirch);
   Hands(maplebirch);

@@ -93,9 +93,10 @@ const guideGroups = [
   { title: ['People and relationships', '人物与关系'], sections: ['Sydney', 'Robin', 'Whitney', 'Kylar', 'MoreLoveInterestsAndNPCAvatars'] },
   { title: ['Everyday life', '城镇日常'], sections: ['LifeSimulation', 'Transport', 'StreetLife'] },
   { title: ['Business and property', '经营与置业'], sections: ['Finance', 'FinanceBanking', 'FinanceBusiness', 'FinanceHomes', 'Orchard'] },
-  { title: ['Condition and progression', '状态与成长'], sections: ['Resolve', 'Breakthroughs'] },
-  { title: ['Exploration and encounters', '探索与遭遇'], sections: ['CelestialAnomalies', 'MoreTransformations', 'NPCTransformations', 'BirdTower', 'LongerCombat'] },
-  { title: ['Presentation and tools', '表现与工具'], sections: ['NPCSidebarPortrait', 'DynamicMusic', 'UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection'] },
+  { title: ['Game mechanics', '游戏机制'], sections: ['Resolve', 'Breakthroughs', 'CelestialAnomalies', 'NPCTransformations', 'LongerCombat'] },
+  { title: ['Exploration and stories', '探索与剧情'], sections: ['MoreTransformations', 'BirdTower'] },
+  { title: ['Visuals and audio', '画面与音频'], sections: ['NPCSidebarPortrait', 'DynamicMusic'] },
+  { title: ['Tools', '工具'], sections: ['UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection'] },
   { title: ['Appendix', '附录'], sections: ['Credits'] }
 ] as const satisfies readonly { title: readonly [string, string]; sections: readonly (keyof typeof guideSections)[] }[];
 

@@ -47,7 +47,9 @@ To increase overall body size, actively consult and start a plan:
 - **Training plan**: complete strength or running sessions on 30 different dates to grow one tier. Only one day counts per date; stretching is excluded, while running with Doren counts.
 - **Hospital treatment**: pay <span class="gold">£5,000</span> in the hospital foyer for two weeks of treatment and one tier of growth; stopping early gives no refund.
 
-Only one plan can run at a time. It changes overall size alone, following your game's tiers, including expansion sizes, up to its maximum.
+You can follow one plan at a time. Overall body size grows one tier at a time, using the sizes available in your game. Check the remaining days under **Statistics → Mod Statistics**.
+
+With cheats enabled, use **Mods cheats → Body growth programme** to adjust the number of completed days. Finish the final day as usual.
 
 ### Held items and medicine gifts
 

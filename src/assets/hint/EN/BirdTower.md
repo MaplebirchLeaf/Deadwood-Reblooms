@@ -29,6 +29,8 @@ Guide your chicks through their first flight and first hunt to gain **Falconer**
 
 When the tower offers a new nest, build and improve it through the upgrade menu. You can keep visiting the children there.
 
+See **Statistics → Mod statistics → Bird Tower** for hatched chicks, first flight, first hunt and the new nest.
+
 ### Feats
 
 **Our First Flight**: witness the first flight. **Wild Animals**: drive off a wild animal with your chicks. **Dances with Fox**: witness a friendship between chick and fox.

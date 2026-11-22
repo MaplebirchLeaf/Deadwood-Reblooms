@@ -1,0 +1,47 @@
+:: Deadwood Transport Cheat Widgets [widget]
+
+<<widget 'deadwood-transport-cheats'>>
+  <<if !maplebirch.get('Transport') or !$Transport?.vehicles>><<exit>><</if>>
+  <div class='settingsGrid'>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Transport' '交通'>></span><br>
+      <<numberStepper `lanSwitch('Driving proficiency', '驾驶熟练度')` $Transport.driving {
+        min:0, max:1000, step:10,
+        callback:value => {
+          if (maplebirch.get('Transport') && V.Transport && Number.isFinite(value)) V.Transport.driving = Math.clamp(value, 0, 1000);
+        }
+      }>>
+      <<if $Transport.trip or $Transport.commute or $Transport.taxi?.job>>
+        <span class='blue'><<lanSwitch 'Finish the journey or passenger arrangement before adjusting a vehicle.' '请先结束行程或载客安排，再调整车辆。'>></span><br>
+      <<elseif !$Transport.vehicles.length>>
+        <<lanSwitch 'You do not own a vehicle.' '你还没有车辆。'>><br>
+      <<else>>
+        <<for _cheat_vehicle range $Transport.vehicles>>
+          <<set _cheat_model to maplebirch.get('Transport').catalog.models.find(model => model.id is _cheat_vehicle.model)>>
+          <<if _cheat_model>>
+            <b><<= maplebirch.t(_cheat_model.name)>> #<<= _cheat_vehicle.id>></b><br>
+            <<numberStepper `lanSwitch('Condition', '车况')` _cheat_vehicle.condition {
+              min:0, max:100, step:1, values:[_cheat_vehicle.id],
+              callback:(value, arr) => {
+                if (!maplebirch.get('Transport') || !V.Transport || V.Transport.trip || V.Transport.commute || V.Transport.taxi?.job || !Number.isFinite(value)) return;
+                const vehicle = V.Transport.vehicles.find(item => item.id === arr[0]);
+                if (vehicle) vehicle.condition = Math.clamp(value, 0, 100);
+              }
+            }>>
+            <<if _cheat_model.tank gt 0>>
+              <<numberStepper `lanSwitch('Fuel (litres)', '燃油（升）')` _cheat_vehicle.fuel {
+                min:0, max:_cheat_model.tank, step:1, percentage:false, values:[_cheat_vehicle.id],
+                callback:(value, arr) => {
+                  if (!maplebirch.get('Transport') || !V.Transport || V.Transport.trip || V.Transport.commute || V.Transport.taxi?.job || !Number.isFinite(value)) return;
+                  const vehicle = V.Transport.vehicles.find(item => item.id === arr[0]);
+                  const model = vehicle && maplebirch.get('Transport').catalog.models.find(item => item.id === vehicle.model);
+                  if (model) vehicle.fuel = Math.clamp(value, 0, model.tank);
+                }
+              }>>
+            <</if>>
+          <</if>>
+        <</for>>
+      <</if>>
+    </div>
+  </div>
+<</widget>>

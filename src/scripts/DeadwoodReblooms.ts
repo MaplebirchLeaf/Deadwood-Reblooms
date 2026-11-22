@@ -51,7 +51,6 @@ export default function (maplebirch: MaplebirchCore) {
   });
 
   maplebirch.tool.addTo('Options', 'deadwood-options');
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');
   maplebirch.char.use(
     'post',
     options => {

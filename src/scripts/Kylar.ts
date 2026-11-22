@@ -1,6 +1,7 @@
 // ./src/scripts/Kylar.ts
 
 export default function Kylar(maplebirch: typeof window.maplebirch): void {
+  maplebirch.tool.addTo('Statistics', 'deadwood-kylar-statistics');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-kylar-school-link', passage: ['Kylar Courtyard', 'Kylar Library'] },

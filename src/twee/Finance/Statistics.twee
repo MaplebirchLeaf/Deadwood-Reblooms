@@ -1,0 +1,23 @@
+:: Deadwood Finance Statistics Widgets [widget]
+
+<<widget 'deadwood-finance-statistics'>>
+  <<if maplebirch.get('Finance') and $Finance>>
+    <<foldout false "_deadwood_finance_foldout">>
+      <span class='gold'><<lanSwitch 'Finance and property' '金融与房产'>></span>
+      <<deadwood-reblooms-progress-check `Boolean($Finance.bank?.opened)` `["Open a bank account", "开立银行账户"]`>>
+      <<deadwood-reblooms-progress-check `Boolean($Finance.brokerage?.opened)` `["Open a share-trading account", "开立股票交易账户"]`>>
+      <<lanSwitch 'Owned properties:' '已持有房产：'>>
+      <<= Object.values($Finance.real_estate?.owned ?? {}).filter(Boolean).length>><br>
+      <<lanSwitch 'Cohabitants:' '同住者：'>>
+      <<= Object.values($Finance.real_estate?.residents ?? {}).flat().length>><br>
+      <<if $Finance.brokerage?.opened>>
+        <<lanSwitch "Realised share-trading profit / loss: " "普通股票已实现盈亏：">>
+        <span class='gold'><<= formatMoney($Finance.brokerage.realised)>></span><br>
+        <<lanSwitch "Stock dividends: " "股票累计分红：">><span class='gold'><<= formatMoney($Finance.brokerage.dividends)>></span><br>
+        <<lanSwitch "Settled margin trades: " "保证金交易累计平仓：">><<= $Finance.brokerage.margin.closed ?? 0>><br>
+        <<lanSwitch "Margin-trading profit / loss after fees: " "保证金交易累计扣费盈亏：">><span class='gold'><<= formatMoney($Finance.brokerage.margin.realised ?? 0)>></span><br>
+      <</if>>
+      <br>
+    <</foldout>>
+  <</if>>
+<</widget>>

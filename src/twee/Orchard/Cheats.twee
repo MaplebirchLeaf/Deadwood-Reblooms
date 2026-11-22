@@ -1,0 +1,56 @@
+:: Deadwood Orchard Cheat Widgets [widget]
+
+<<widget 'deadwood-orchard-cheats'>>
+  <<if !maplebirch.get('Orchard') or !$Orchard?.reserve or !$foodstuff>><<exit>><</if>>
+  <div class='settingsGrid'>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Orchard supplies' '果园物资'>></span><br>
+      <<for _cheat_fruit_id, _cheat_fruit range maplebirch.get('Orchard').species>>
+        <<if $foodstuff[_cheat_fruit_id]>>
+          <<numberStepper `lanSwitch(_cheat_fruit.name[0], _cheat_fruit.name[1])` $foodstuff[_cheat_fruit_id].amount {
+            min:Math.max(0, $Orchard.reserve[_cheat_fruit_id] ?? 0), max:Math.max(10000, $foodstuff[_cheat_fruit_id].amount, $Orchard.reserve[_cheat_fruit_id] ?? 0), step:1,
+            activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_fruit_id],
+            callback:(value, arr) => {
+              if (!maplebirch.get('Orchard') || !V.Orchard?.reserve || !V.foodstuff?.[arr[0]] || !Number.isSafeInteger(value) || value < Math.max(0, V.Orchard.reserve[arr[0]] ?? 0)) return;
+              V.foodstuff[arr[0]].amount = value;
+            }
+          }>>
+        <</if>>
+      <</for>>
+      <<if $foodstuff.blood_lemon>>
+        <<numberStepper `lanSwitch('Blood lemon', '血柠')` $foodstuff.blood_lemon.amount {
+          min:Math.max(0, $Orchard.reserve.blood_lemon ?? 0), max:Math.max(10000, $foodstuff.blood_lemon.amount, $Orchard.reserve.blood_lemon ?? 0), step:1,
+          activeButtons:['single', 'double', 'triple'], percentage:false,
+          callback:value => {
+            if (!maplebirch.get('Orchard') || !V.Orchard?.reserve || !V.foodstuff?.blood_lemon || !Number.isSafeInteger(value) || value < Math.max(0, V.Orchard.reserve.blood_lemon ?? 0)) return;
+            V.foodstuff.blood_lemon.amount = value;
+          }
+        }>>
+      <</if>>
+      <<if $fertiliser>>
+        <<numberStepper `lanSwitch('Fertiliser', '肥料')` $fertiliser.current {
+          min:0, max:Math.max(10000, $fertiliser.current), step:1,
+          activeButtons:['single', 'double', 'triple'], percentage:false,
+          callback:value => {
+            if (maplebirch.get('Orchard') && V.Orchard && V.fertiliser && Number.isSafeInteger(value) && value >= 0) V.fertiliser.current = value;
+          }
+        }>>
+      <</if>>
+      <<if $Orchard.winery?.installed>>
+        <span class='gold'><<lanSwitch 'Bottled fruit wine' '瓶装果酒'>></span><br>
+        <<for _cheat_wine range maplebirch.get('Orchard').winery.terms.recipes>>
+          <<numberStepper `lanSwitch(_cheat_wine.name[0], _cheat_wine.name[1])` $Orchard.winery.stock[_cheat_wine.id] {
+            min:0, max:Math.max(10000, $Orchard.winery.stock[_cheat_wine.id]), step:1,
+            activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_wine.id],
+            callback:(value, arr) => {
+              const winery = V.Orchard?.winery;
+              if (!winery?.installed || !Object.hasOwn(winery.stock, arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
+              winery.stock[arr[0]] = value;
+            }
+          }>>
+        <</for>>
+      <</if>>
+      <span class='blue'><<lanSwitch 'Fruit reserved for orders cannot be removed.' '预留给订单的果实不能移除。'>></span><br>
+    </div>
+  </div>
+<</widget>>

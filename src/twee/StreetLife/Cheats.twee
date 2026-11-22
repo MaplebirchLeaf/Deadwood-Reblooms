@@ -1,0 +1,27 @@
+:: Deadwood Street Life Cheat Widgets [widget]
+
+<<widget 'deadwood-street-cheats'>>
+  <<if !maplebirch.get('StreetLife') or !$StreetLife?.ammo>><<exit>><</if>>
+  <div class='settingsGrid'>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Street life' '街头'>></span><br>
+      <<numberStepper `lanSwitch('Street reputation', '街头声誉')` `maplebirch.get('StreetLife').reputation` {
+        min:0, max:100, step:1,
+        callback:value => {
+          if (maplebirch.get('StreetLife') && V.StreetLife && Number.isFinite(value)) maplebirch.get('StreetLife').reputation = Math.clamp(value, 0, 100);
+        }
+      }>>
+      <<for _cheat_ammo_id, _cheat_ammo range maplebirch.get('StreetLife').ammunition>>
+        <<numberStepper `lanSwitch(_cheat_ammo.name[0], _cheat_ammo.name[1])` $StreetLife.ammo[_cheat_ammo_id] {
+          min:0, max:Math.max(10000, $StreetLife.ammo[_cheat_ammo_id]), step:1,
+          activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_ammo_id],
+          callback:(value, arr) => {
+            if (!maplebirch.get('StreetLife') || !V.StreetLife?.ammo || !Object.hasOwn(V.StreetLife.ammo, arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
+            V.StreetLife.ammo[arr[0]] = value;
+          }
+        }>>
+      <</for>>
+      <span class='blue'><<lanSwitch 'Changing reputation does not complete jobs.' '更改声誉不会完成委托。'>></span><br>
+    </div>
+  </div>
+<</widget>>

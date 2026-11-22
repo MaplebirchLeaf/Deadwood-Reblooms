@@ -1,27 +1,19 @@
-// ./src/modules/LifeSimulation/GymCoach.ts
-
-import type { GymState } from '../constants';
+import type Gym from '../Gym';
+import type { GymState } from '../../constants';
 
 type Training = Exclude<GymState['activity'], ''>;
 type Routine = 'weights' | 'run' | 'stretch';
 
 /** 教练身份和训练记录一起保存在原版持久 NPC 中，读档后继续使用。 */
-export default class GymCoach {
+export default class Coach {
+  public constructor(private readonly gym: Gym) {}
+
   public get npc() {
     return V.per_npc?.deadwood_gym_coach;
   }
 
   public get canAdvise(): boolean {
-    return (
-      !!maplebirch.get('LifeSimulation')?.has &&
-      Time.hour >= 6 &&
-      Time.hour < 22 &&
-      V.exposed <= 0 &&
-      V.stress < V.stressmax &&
-      !window.pcAreArmsBound('both') &&
-      V.LifeSimulation.gym.sessions_today < 3 &&
-      this.npc?.gym_advice_day !== Time.days
-    );
+    return this.gym.canTrain && !window.pcAreArmsBound('both') && V.LifeSimulation.gym.sessions_today < 3 && this.npc?.gym_advice_day !== Time.days;
   }
 
   /** 疲劳或疼痛时先舒缓，否则补足较少练习的项目。 */

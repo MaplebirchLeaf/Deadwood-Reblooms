@@ -8,16 +8,25 @@
 
 指南按玩家寻找内容的方式分组。文件和模块开关按结算职责组织，目录标题可以包含多个模块，也可以包含同一模块的几个章节。
 
-| 目录分类   | 主要模块                                                                                       | 职责                                             |
-| ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 人物与关系 | `Sydney`、`Robin`、`Whitney`、`Kylar`、`MoreLoveInterestsAndNPCAvatars`                        | 人物自己的日程、关系与剧情                       |
-| 城镇日常   | `LifeSimulation`、`Transport`、`StreetLife`                                                    | 校园、健身、医疗、料理、出行与街头事务           |
-| 经营与置业 | `Finance`、`Orchard`                                                                           | 资金、公司、房产，以及果树、供货和酿造           |
-| 状态与成长 | `Resolve`、`Breakthroughs`                                                                     | 理智与心绪；属性上限、突破进度、特质及新周目加成 |
-| 探索与遭遇 | `MoreTransformations`、`NPCTransformations`、`CelestialAnomalies`、`BirdTower`、`LongerCombat` | 转化、天象、地区探索与遭遇结算                   |
-| 表现与工具 | `NPCSidebarPortrait`、`DynamicMusic`、作弊相关模块                                             | 立绘、音频与调试入口                             |
+| 目录分类   | 主要模块                                                                               | 职责                                     |
+| ---------- | -------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 人物与关系 | `Sydney`、`Robin`、`Whitney`、`Kylar`、`MoreLoveInterestsAndNPCAvatars`                | 人物自己的日程、关系与剧情               |
+| 城镇日常   | `LifeSimulation`、`Transport`、`StreetLife`                                            | 校园、健身、医疗、料理、出行与街头事务   |
+| 经营与置业 | `Finance`、`Orchard`                                                                   | 资金、公司、房产，以及果树、供货和酿造   |
+| 游戏机制   | `Resolve`、`Breakthroughs`、`CelestialAnomalies`、`NPCTransformations`、`LongerCombat` | 状态、属性成长、天象、NPC 转化和遭遇规则 |
+| 探索与剧情 | `MoreTransformations`、`BirdTower`                                                     | 地点探索、角色剧情与相关转化内容         |
+| 画面与音频 | `NPCSidebarPortrait`、`DynamicMusic`                                                   | 根据游戏状态选择立绘和音乐               |
+| 工具       | `UnLockCheatAndCombatStatusDisplay`、`IncantationCheatCollection`                      | 作弊入口、战斗数值显示和命令管理         |
 
 同一笔事务由所属模块保存和结算。例如果园处理水果库存与发货，金融处理入账。医院入口由 `LifeSimulation` 管理，金融可参与付款。新接入的剧情优先留在对应人物的 Twee 文件。
+
+### 统计与作弊
+
+- 由模块脚本用框架的 `Statistics`、`Cheats` 和 `Journal` 挂点接入，组件放在所属模块的 `Statistics.twee` 或 `Cheats.twee`。同一模块有多项业务时，组件可放到对应业务目录。
+- 统计读取已保存的结果、成长或进度，日志提示当前约定与下一步。画面和音频模块以设置入口为主。
+- 作弊优先调可验证的数值和库存。支付、授勋、任务结案以及人物出场继续走所属玩法的结算。点击回调再次检查当前模块与目标记录。
+
+`LifeSimulation` 装配校园、健身、医疗和赌场等业务。健身房的入场、训练及陪练资格由 `Gym` 管理。健身计划与医院疗程共用 `BodyGrowth` 的进度和体型结算。Twee 的入口与子场景归入各自目录，入口使用 `Main.twee`。
 
 ## 金融目录
 

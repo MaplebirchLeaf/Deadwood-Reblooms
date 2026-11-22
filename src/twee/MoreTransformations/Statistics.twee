@@ -1,0 +1,57 @@
+:: Deadwood Transformation Statistics Widgets [widget]
+
+<<widget 'deadwood-transformation-statistics'>>
+  <<if maplebirch.get('MoreTransformations') and $maplebirch?.transformation>>
+    <<foldout false "_deadwood_transformations_foldout">>
+      <span class='gold'><<lanSwitch 'Transformations' '转化进度'>></span>
+      <<lanSwitch 'Raven transformation:' '渡鸦转化：'>>
+      <span class='purple'><<= $maplebirch.transformation.raven?.level ?? 0>> / 6</span>
+      (<span class='purple'><<= $maplebirch.transformation.raven?.build ?? 0>> / 100</span>)<br>
+      <<lanSwitch 'Horse transformation:' '马转化：'>>
+      <span class='softbrown'><<= $maplebirch?.transformation?.horse?.level ?? 0>> / 6</span>
+      (<span class='softbrown'><<= $maplebirch?.transformation?.horse?.build ?? 0>> / 100</span>)<br>
+      <<lanSwitch 'Whale transformation:' '鲸转化：'>>
+      <span class='lblue'><<= $maplebirch?.transformation?.whale?.level ?? 0>> / 6</span>
+      (<span class='lblue'><<= $maplebirch?.transformation?.whale?.build ?? 0>> / 100</span>)<br>
+      <<deadwood-reblooms-progress-check `($maplebirch.transformation.raven?.level ?? 0) >= 6` `["Complete the raven transformation", "完成渡鸦转化"]`>>
+      <<deadwood-reblooms-progress-check `($maplebirch.transformation.horse?.level ?? 0) >= 6` `["Complete the horse transformation", "完成马转化"]`>>
+      <<deadwood-reblooms-progress-check `($maplebirch.transformation.whale?.level ?? 0) >= 6` `["Complete the whale transformation", "完成鲸转化"]`>>
+      <<if $MoreTransformations?.shrine>>
+        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 1` `["Receive the raven’s letter", "接过渡鸦衔来的信"]`>>
+        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 2` `["Take the letter to Gwylan", "把信交给格威岚"]`>>
+        <<deadwood-reblooms-progress-check `$MoreTransformations.shrine.stage >= 3` `["Find Darkfeather Shrine", "找到黯羽神社"]`>>
+        <<if $MoreTransformations.shrine.stage is 3>>
+          <br><span class='gold'><<lanSwitch 'Darkfeather Shrine' '黯羽神社'>></span><br>
+          <<lanSwitch 'Days helping at the shrine: ' '神社帮忙天数：'>><<= $MoreTransformations.shrine.helped>><br>
+          <<lanSwitch 'Offerings left: ' '累计奉纳：'>><span class='gold'><<= formatMoney($MoreTransformations.shrine.donations)>></span><br>
+          <<lanSwitch 'Walks with Tsukihan: ' '与月羽散步次数：'>><<= $MoreTransformations.shrine.walks ?? 0>><br>
+          <<if ($MoreTransformations.shrine.sex_total ?? 0) gt 0>>
+            <<lanSwitch 'Times intimate with Tsukihan: ' '与月羽温存次数：'>><<= $MoreTransformations.shrine.sex_total>><br>
+          <</if>>
+        <</if>>
+      <</if>>
+      <<if $MoreTransformations?.harbour?.ship>>
+        <br><span class='gold'><<lanSwitch 'Coldmoon Harbour' '寒月港湾'>></span><br>
+        <span class='green'>✓ <<lanSwitch 'Seen the black ship in the blood-moon fog' '见过血月海雾中的黑船'>></span><br>
+        <<if $MoreTransformations.harbour.voice>><<lanSwitch 'You heard voices calling beneath the pier.' '你听见码头下的水里有人呼唤。'>><br><</if>>
+        <<if $MoreTransformations.harbour.spoke>><<lanSwitch 'A dead pirate told you the curse draws them back to sea at dawn.' '一名亡灵海盗说，诅咒会在天亮时把他们拖回海里。'>><br><</if>>
+        <<if $MoreTransformations.harbour.exchanged>><<lanSwitch 'You traded a recovered keepsake for old coins.' '你用打捞的旧物换过旧硬币。'>><br><</if>>
+        <<if $MoreTransformations.harbour.zephyr.stage is 4>><span class='green'>✓ <<lanSwitch 'Recovered Zephyr’s cargo and collected payment' '找回泽菲尔的货物并领款'>></span><br><</if>>
+      <</if>>
+      <<if $MoreTransformations?.harbour?.raid?.encounters gt 0>>
+        <br><span class='gold'><<lanSwitch 'Undead boarders' '亡灵船袭'>></span><br>
+        <<lanSwitch 'Attacks witnessed: ' '遭遇袭击：'>><<= $MoreTransformations.harbour.raid.encounters>><br>
+        <<lanSwitch 'Boarders repelled or ropes cut: ' '击退登船者或成功断绳：'>><<= $MoreTransformations.harbour.raid.victories>><br>
+        <<lanSwitch 'Sailors rescued: ' '救起船员：'>><<= $MoreTransformations.harbour.raid.rescues>><br>
+      <</if>>
+      <<if $MoreTransformations?.treasure?.found>>
+        <br><span class='gold'><<lanSwitch 'The island gold' '海岛藏金'>></span><br>
+        <<deadwood-reblooms-progress-check `$MoreTransformations.treasure.visited.includes('vault')` `["Find the stone chest", "找到藏金石箱"]`>>
+        <<deadwood-reblooms-progress-check `$MoreTransformations.treasure.appraised` `["Have the coins examined", "鉴定海岛金币"]`>>
+        <<lanSwitch 'Cavern areas explored: ' '已探索的洞窟区域：'>><<= $MoreTransformations.treasure.visited.length>><br>
+        <<lanSwitch 'Completed returns: ' '完整归还次数：'>><<= $MoreTransformations.treasure.returns>><br>
+      <</if>>
+      <br>
+    <</foldout>>
+  <</if>>
+<</widget>>
