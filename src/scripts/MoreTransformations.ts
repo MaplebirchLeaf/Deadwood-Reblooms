@@ -99,7 +99,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
         }
       ],
       'Widgets Combat Tentacle Adv': [
-        // 捕获原版放逐之前的生命与次数，按实际伤害结算，兼容原版增强模块的伤害加成。
+        // 捕获原版放逐之前的生命与次数，按实际伤害结算，保留神圣转化的伤害加成。
         {
           srcmatch: /<<if \(\$leftaction is "leftbanish" and \$leftactionTarget is _tentacle\.id\)\s*or \(\$rightaction is "rightbanish" and \$rightactionTarget is _tentacle\.id\)>>/,
           applyafter: '<<set _foxfire_health to _tentacle.tentaclehealth>><<set _foxfire_uses to $angelBanish>>',

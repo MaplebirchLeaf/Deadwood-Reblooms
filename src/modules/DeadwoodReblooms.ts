@@ -14,8 +14,8 @@ import Hint_IncantationCheatCollection_CN from '@/assets/hint/CN/IncantationChea
 import Hint_IncantationCheatCollection_EN from '@/assets/hint/EN/IncantationCheatCollection.md';
 import Hint_CelestialAnomalies_CN from '@/assets/hint/CN/CelestialAnomalies.md';
 import Hint_CelestialAnomalies_EN from '@/assets/hint/EN/CelestialAnomalies.md';
-import Hint_Psyche_CN from '@/assets/hint/CN/Psyche.md';
-import Hint_Psyche_EN from '@/assets/hint/EN/Psyche.md';
+import Hint_Resolve_CN from '@/assets/hint/CN/Resolve.md';
+import Hint_Resolve_EN from '@/assets/hint/EN/Resolve.md';
 import Hint_MoreTransformations_CN from '@/assets/hint/CN/MoreTransformations.md';
 import Hint_MoreTransformations_EN from '@/assets/hint/EN/MoreTransformations.md';
 import Hint_NPCTransformations_CN from '@/assets/hint/CN/NPCTransformations.md';
@@ -32,8 +32,8 @@ import Hint_FinanceHomes_CN from '@/assets/hint/CN/FinanceHomes.md';
 import Hint_FinanceHomes_EN from '@/assets/hint/EN/FinanceHomes.md';
 import Hint_StreetLife_CN from '@/assets/hint/CN/StreetLife.md';
 import Hint_StreetLife_EN from '@/assets/hint/EN/StreetLife.md';
-import Hint_VanillaPlus_CN from '@/assets/hint/CN/VanillaPlus.md';
-import Hint_VanillaPlus_EN from '@/assets/hint/EN/VanillaPlus.md';
+import Hint_Breakthroughs_CN from '@/assets/hint/CN/Breakthroughs.md';
+import Hint_Breakthroughs_EN from '@/assets/hint/EN/Breakthroughs.md';
 import Hint_Sydney_CN from '@/assets/hint/CN/Sydney.md';
 import Hint_Sydney_EN from '@/assets/hint/EN/Sydney.md';
 import Hint_Robin_CN from '@/assets/hint/CN/Robin.md';
@@ -66,56 +66,38 @@ const guideSections = {
   MoreLoveInterestsAndNPCAvatars:    { EN: Hint_MoreLoveInterestsAndNPCAvatars_EN   , CN: Hint_MoreLoveInterestsAndNPCAvatars_CN   , title: { EN: 'Love interests and portraits', CN: '更多恋人与社交栏头像' } },
   IncantationCheatCollection:        { EN: Hint_IncantationCheatCollection_EN       , CN: Hint_IncantationCheatCollection_CN       , title: { EN: 'Cheat collection'            , CN: '作弊集' } },
   CelestialAnomalies:                { EN: Hint_CelestialAnomalies_EN               , CN: Hint_CelestialAnomalies_CN               , title: { EN: 'Celestial anomalies'         , CN: '天体异象' } },
-  Psyche:                            { EN: Hint_Psyche_EN                           , CN: Hint_Psyche_CN                           , title: { EN: 'Psyche'                      , CN: '心智' } },
+  Resolve:                            { EN: Hint_Resolve_EN                           , CN: Hint_Resolve_CN                           , title: { EN: 'Resolve'                     , CN: '意志坚定' } },
   MoreTransformations:               { EN: Hint_MoreTransformations_EN              , CN: Hint_MoreTransformations_CN              , title: { EN: 'Transformations'             , CN: '更多转化' } },
   NPCTransformations:                { EN: Hint_NPCTransformations_EN               , CN: Hint_NPCTransformations_CN               , title: { EN: 'NPC transformations'         , CN: 'NPC 转化' } },
   NPCSidebarPortrait:                { EN: Hint_NPCSidebarPortrait_EN               , CN: Hint_NPCSidebarPortrait_CN               , title: { EN: 'Sidebar portraits'           , CN: 'NPC 侧边栏立绘' } },
-  Finance:                           { EN: Hint_Finance_EN                          , CN: Hint_Finance_CN                          , title: { EN: 'Finance'                     , CN: '金融系统' } },
+  Finance:                           { EN: Hint_Finance_EN                          , CN: Hint_Finance_CN                          , title: { EN: 'Finance'                     , CN: '金融' } },
   FinanceBanking:                    { EN: Hint_FinanceBanking_EN                   , CN: Hint_FinanceBanking_CN                   , title: { EN: 'Banking and investing'       , CN: '银行与投资' }, module: undefined },
   FinanceBusiness:                   { EN: Hint_FinanceBusiness_EN                  , CN: Hint_FinanceBusiness_CN                  , title: { EN: 'Business and governance'    , CN: '企业与治理' }, module: undefined },
   FinanceHomes:                      { EN: Hint_FinanceHomes_EN                     , CN: Hint_FinanceHomes_CN                     , title: { EN: 'Homes and living'            , CN: '住宅与生活' }, module: undefined },
   StreetLife:                        { EN: Hint_StreetLife_EN                       , CN: Hint_StreetLife_CN                       , title: { EN: 'Street Life'                 , CN: '街头生活' } },
-  VanillaPlus:                       { EN: Hint_VanillaPlus_EN                      , CN: Hint_VanillaPlus_CN                      , title: { EN: 'Vanilla Plus'                , CN: '原版增强' } },
+  Breakthroughs:                     { EN: Hint_Breakthroughs_EN                    , CN: Hint_Breakthroughs_CN                    , title: { EN: 'Attribute breakthroughs'     , CN: '属性突破' } },
   Sydney:                            { EN: Hint_Sydney_EN                           , CN: Hint_Sydney_CN                           , title: { EN: 'Sydney'                      , CN: '悉尼拓展' } },
   Robin:                             { EN: Hint_Robin_EN                            , CN: Hint_Robin_CN                            , title: { EN: 'Robin'                       , CN: '罗宾拓展' } },
   Whitney:                           { EN: Hint_Whitney_EN                          , CN: Hint_Whitney_CN                          , title: { EN: 'Whitney'                     , CN: '惠特尼拓展' } },
   Kylar:                             { EN: Hint_Kylar_EN                            , CN: Hint_Kylar_CN                            , title: { EN: 'Kylar'                       , CN: '凯拉尔拓展' } },
   LifeSimulation:                    { EN: Hint_LifeSimulation_EN                   , CN: Hint_LifeSimulation_CN                   , title: { EN: 'Life Simulation'             , CN: '模拟人生' } },
-  Orchard:                           { EN: Hint_Orchard_EN                          , CN: Hint_Orchard_CN                          , title: { EN: 'Orchard'                      , CN: '果园' } },
+  Orchard:                           { EN: Hint_Orchard_EN                          , CN: Hint_Orchard_CN                          , title: { EN: 'Orchards and winemaking'      , CN: '果园与酿造' } },
   BirdTower:                         { EN: Hint_BirdTower_EN                        , CN: Hint_BirdTower_CN                        , title: { EN: 'Bird Tower'                  , CN: '高塔扩展' } },
   Transport:                         { EN: Hint_Transport_EN                        , CN: Hint_Transport_CN                        , title: { EN: 'Transport'                   , CN: '交通' } },
   DynamicMusic:                      { EN: Hint_DynamicMusic_EN                     , CN: Hint_DynamicMusic_CN                     , title: { EN: 'Dynamic Music'               , CN: '动态音乐' } },
   Credits:                           { EN: Hint_Credits_EN                          , CN: Hint_Credits_CN                          , title: { EN: 'Credits and sources'         , CN: '致谢与素材来源' } }
 } as const;
 
-const guideOrder = [
-  'DeadwoodReblooms',
-  'Sydney',
-  'Robin',
-  'Whitney',
-  'Kylar',
-  'LifeSimulation',
-  'Orchard',
-  'BirdTower',
-  'Transport',
-  'StreetLife',
-  'Finance',
-  'FinanceBanking',
-  'FinanceBusiness',
-  'FinanceHomes',
-  'VanillaPlus',
-  'Psyche',
-  'CelestialAnomalies',
-  'MoreTransformations',
-  'NPCTransformations',
-  'LongerCombat',
-  'MoreLoveInterestsAndNPCAvatars',
-  'NPCSidebarPortrait',
-  'UnLockCheatAndCombatStatusDisplay',
-  'IncantationCheatCollection',
-  'DynamicMusic',
-  'Credits'
-] as const;
+const guideGroups = [
+  { title: ['Getting started', '初次游玩'], sections: ['DeadwoodReblooms'] },
+  { title: ['People and relationships', '人物与关系'], sections: ['Sydney', 'Robin', 'Whitney', 'Kylar', 'MoreLoveInterestsAndNPCAvatars'] },
+  { title: ['Everyday life', '城镇日常'], sections: ['LifeSimulation', 'Transport', 'StreetLife'] },
+  { title: ['Business and property', '经营与置业'], sections: ['Finance', 'FinanceBanking', 'FinanceBusiness', 'FinanceHomes', 'Orchard'] },
+  { title: ['Condition and progression', '状态与成长'], sections: ['Resolve', 'Breakthroughs'] },
+  { title: ['Exploration and encounters', '探索与遭遇'], sections: ['CelestialAnomalies', 'MoreTransformations', 'NPCTransformations', 'BirdTower', 'LongerCombat'] },
+  { title: ['Presentation and tools', '表现与工具'], sections: ['NPCSidebarPortrait', 'DynamicMusic', 'UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection'] },
+  { title: ['Appendix', '附录'], sections: ['Credits'] }
+] as const satisfies readonly { title: readonly [string, string]; sections: readonly (keyof typeof guideSections)[] }[];
 
 // 使用 boot.json 的模组名识别已加载模组。只关闭重叠的本模组模块，不改动玩家安装的外部模组。
 const overlappingMods = {
@@ -220,10 +202,13 @@ class DeadwoodReblooms extends Module {
     return this.guide.render(
       'deadwood-guide',
       lanSwitch(Hint_EN, Hint_CN),
-      guideOrder.map(name => {
-        const section = guideSections[name];
-        const title = lanSwitch(section.title.EN, section.title.CN);
-        return { id: name, title, content: lanSwitch(section.EN, section.CN), module: 'module' in section ? section.module : name === 'Credits' ? undefined : name };
+      guideGroups.flatMap(group => {
+        const category = lanSwitch(...group.title);
+        return group.sections.map(name => {
+          const section = guideSections[name];
+          const title = lanSwitch(section.title.EN, section.title.CN);
+          return { id: name, title, category, content: lanSwitch(section.EN, section.CN), module: 'module' in section ? section.module : name === 'Credits' ? undefined : name };
+        });
       })
     );
   }

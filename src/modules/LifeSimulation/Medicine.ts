@@ -141,7 +141,7 @@ export default class Medicine {
     // 重复使用只增加风险，不累积或延长当前药效。
     const fresh = !this.active(id);
     const strength = this.level(id) >= 2 ? 0.5 : 1;
-    const moodBefore = this.core.get('Psyche')?.state.mood ?? 0;
+    const moodBefore = this.core.get('Resolve')?.state.mood ?? 0;
     if (fresh) {
       use.until = now + item.hours * HOURS;
       const before = id === 'alert' ? V.tiredness : V.trauma;
@@ -153,12 +153,12 @@ export default class Medicine {
         soothe: `<<trauma ${-2 * strength}>><<tiredness 2>>`
       };
       this.core.SugarCube.Wikifier.wikifyEval(effects[id]);
-      if (item.relief) this.core.get('Psyche')?.rest(0, -item.relief * strength);
+      if (item.relief) this.core.get('Resolve')?.rest(0, -item.relief * strength);
       if (id === 'alert' || id === 'soothe') use.rebound = Math.max(0, before - (id === 'alert' ? V.tiredness : V.trauma));
     } else {
       this.core.SugarCube.Wikifier.wikifyEval('<<stress 3>><<tiredness 3>>');
     }
-    const moodReduced = Math.abs(this.core.get('Psyche')?.state.mood ?? moodBefore) < Math.abs(moodBefore) ? Math.sign(moodBefore) : 0;
+    const moodReduced = Math.abs(this.core.get('Resolve')?.state.mood ?? moodBefore) < Math.abs(moodBefore) ? Math.sign(moodBefore) : 0;
     V.lastPillTakenDescription = `<<deadwood-medicine-dose '${id}' \`${JSON.stringify(item.description)}\` ${fresh} ${repeat} ${use.count > 1} ${use.streak >= 7} ${moodReduced}>>`;
     this.core.SugarCube.Engine.play('Take Pill From Medicine Drawer');
   }

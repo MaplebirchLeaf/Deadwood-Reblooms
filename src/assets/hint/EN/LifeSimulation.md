@@ -63,7 +63,17 @@ The pharmacy adds calming, sleep, stimulant, focus and soothing pills. Buy them 
 
 Calming pills relieve stress but add fatigue; sleep pills help sleep recovery; stimulants temporarily suppress fatigue; focus pills improve actual learning; soothing pills temporarily ease trauma burden. Temporarily suppressed burdens can return when effects end.
 
-Focus pills increase learning gains by 15%, shown on the characteristics page. Early repeat doses or use over several days can build dependence, without stacking effects. Harper may ask about recent use: disclose or conceal it, but consultation does not immediately clear dependence. See [Psyche](#deadwood-guide-Psyche) for effects on dread and fascination.
+Focus pills increase learning gains by 15%, shown on the characteristics page. Early repeat doses or use over several days can build dependence, without stacking effects. Harper may ask about recent use: disclose or conceal it, but consultation does not immediately clear dependence. See [Resolve](#deadwood-guide-Resolve) for effects on dread and fascination.
+
+### Hospital services
+
+**Virginity restoration** is offered in the hospital foyer for eligible anatomy, at <span class="gold">£1,000</span> and about one hour per procedure. Body state and chastity equipment restrict eligibility.
+
+### Ghostbrew
+
+Pick **ghostshrooms** in Kylar's manor grounds once a day, taking one hour. Bring one to Gwylan while they are at the shop to learn the recipe: one **ghostshroom, white wine and strange flower**. Prepare it in a native kitchen that allows these ingredients. Each bottle takes one hour.
+
+Bring a bottle to a purchased home and select it from the wine menu in the sitting room, kitchen or wine cellar. Drinking takes twenty minutes. Each bottle adds **60 base alcohol** and **120 hallucinogen points**. Your tolerance affects how drunk you become, and the effects fade over time. A resident can keep you company.
 
 ### Temple weapons
 

@@ -5,6 +5,7 @@ interface GuideSection {
   title: string;
   content: string;
   module?: string;
+  category?: string;
 }
 
 class GuideView {
@@ -151,7 +152,7 @@ export default class Guide {
   public render(id: string, intro: string, sections: readonly GuideSection[]): string {
     const scoped = (prefix: string, sections: readonly GuideSection[]): GuideSection[] => sections.map(section => ({ ...section, id: `${prefix}-${section.id}` }));
     const entries = scoped(id, sections);
-    const extra = [...this.groups].flatMap(([prefix, sections]) => scoped(prefix, sections()));
+    const extra = [...this.groups].flatMap(([prefix, sections]) => scoped(prefix, sections()).map(section => ({ ...section, category: section.category ?? lanSwitch('Companion mods', '联动模组') })));
     const credits = sections.findIndex(section => section.id === 'Credits');
     entries.splice(credits < 0 ? entries.length : credits, 0, ...extra);
     const escape = (text: string): string => text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
@@ -161,10 +162,13 @@ export default class Guide {
     };
     const target = (section: GuideSection): string => escape(section.id);
     const contents = entries
-      .map(
-        section =>
-          `<div class='settingsToggleItem' style='display:flex;align-items:center;gap:.5em'><a href='#${target(section)}' data-guide-target='${target(section)}' style='min-width:0;overflow-wrap:anywhere'>${escape(section.title)}</a>${section.module ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(section.title)}' style='margin-left:auto;flex-shrink:0' disabled>` : ''}</div>`
-      )
+      .map((section, index) => {
+        const heading = section.category && section.category !== entries[index - 1]?.category ? `<h3 class='settingsToggleItemWide gold'>${escape(section.category)}</h3>` : '';
+        const checkbox = section.module
+          ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(section.title)}' style='margin-left:auto;flex-shrink:0' disabled>`
+          : '';
+        return `${heading}<div class='settingsToggleItem' style='display:flex;align-items:center;gap:.5em'><a href='#${target(section)}' data-guide-target='${target(section)}' style='min-width:0;overflow-wrap:anywhere'>${escape(section.title)}</a>${checkbox}</div>`;
+      })
       .join('');
     const body = entries.map(section => `<section id='${target(section)}'><h2><span class='gold'>${escape(section.title)}</span></h2>${markdown(section.content)}</section>`).join('<br>');
     return `${markdown(intro)}<nav aria-label='${lanSwitch('Guide contents', '指南目录')}'><div class='settingsGrid'>${contents}<div data-guide-status role='status' aria-live='polite' hidden></div></div></nav><br>${body}`;

@@ -1,6 +1,6 @@
 ## Start here
 
-Enable **Finance** and reload. Enter the Financial Centre from High Street.
+Enable **Finance** and reload. Enter the Financial Centre from High Street. For your first share purchase, follow the example in [Banking and investing](#deadwood-guide-FinanceBanking).
 
 | Goal                   | Where                                          | Prepare first                                                         |
 | ---------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |

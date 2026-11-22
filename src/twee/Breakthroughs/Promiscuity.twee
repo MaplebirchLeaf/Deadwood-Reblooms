@@ -1,0 +1,560 @@
+:: Deadwood Reblooms Vanilla Plus Promiscuity Widgets [widget]
+
+<!-- 动作成功后按对应等级调用原版结算。亚人增长两项，但动作代价只执行一次。 -->
+<<widget 'deadwood-reblooms-combat-stat-settle'>>
+  <<set $_sexstat_level to _args[1] || 6>>
+  <<set $_sexstat_attributes to maplebirch.get('Breakthroughs').promiscuity.attributesFor(Number(_args[0]))>>
+  <<if !$promiscuityIgnore and !$statFreeze and ($consensual is 1 or $_sexstat_level is 6)>>
+    <<set $_sexstat_primary to $_sexstat_attributes[0] || 'promiscuity'>>
+    <<set $_sexstat_limit to $_sexstat_level is 6 and $Breakthroughs.lock.promiscuity ? maplebirch.get('Breakthroughs').ceiling('promiscuity') : Math.min(20 * $_sexstat_level, maplebirch.get('Breakthroughs').normalCeiling('promiscuity'))>>
+    <<if $_sexstat_attributes.length is 2 and $promiscuity gte $_sexstat_limit and ($consensual is 1 or $_sexstat_level is 6)>>
+      <<set $_sexstat_primary to 'deviancy'>>
+    <</if>>
+    <<set $_sexstat_secondary to $_sexstat_attributes.find(attribute => attribute isnot $_sexstat_primary)>>
+    <<set $_sexstat_gain to $control lt $controlmax ? 2 : 1>>
+    <<if $_sexstat_primary is 'deviancy'>>
+      <<combatdeviancyN $_sexstat_level>>
+    <<elseif $_sexstat_level is 5>>
+      <<combatpromiscuity5>>
+    <<else>>
+      <<combatpromiscuityN $_sexstat_level>>
+    <</if>>
+    <<if $_sexstat_secondary>>
+      <!-- 第二项复用同一动作执行前的原版成长倍率，不再重复施加动作代价。 -->
+      <<set $_sexstat_ceiling to $Breakthroughs.lock[$_sexstat_secondary] ? maplebirch.get('Breakthroughs').ceiling($_sexstat_secondary) : maplebirch.get('Breakthroughs').normalCeiling($_sexstat_secondary)>>
+      <<set $_sexstat_limit to $_sexstat_level is 6 ? $_sexstat_ceiling : Math.min(20 * $_sexstat_level, $_sexstat_ceiling)>>
+      <<set $_sexstat_before to V[$_sexstat_secondary]>>
+      <<if V[$_sexstat_secondary] lt $_sexstat_limit>>
+        <<set V[$_sexstat_secondary] to Math.min(V[$_sexstat_secondary] + $_sexstat_gain, $_sexstat_ceiling)>>
+      <</if>>
+      <<if $_sexstat_level is 5 and $consensual is 1 and V[$_sexstat_secondary] lte $_sexstat_before and $Breakthroughs.lock[$_sexstat_secondary] and V[$_sexstat_secondary] gte maplebirch.get('Breakthroughs').normalCeiling($_sexstat_secondary) and V[$_sexstat_secondary] lt $_sexstat_ceiling>>
+        <<set $Breakthroughs[$_sexstat_secondary].level_five to ($Breakthroughs[$_sexstat_secondary].level_five || 0) + 1>>
+        <<if $Breakthroughs[$_sexstat_secondary].level_five gte 4>>
+          <<set $Breakthroughs[$_sexstat_secondary].level_five -= 4>>
+          <<set V[$_sexstat_secondary] to Math.min(V[$_sexstat_secondary] + 1, $_sexstat_ceiling)>>
+        <</if>>
+      <</if>>
+      <<earSlimeSeenActions $_sexstat_secondary $_sexstat_level 5>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 按目标适用的属性输出同等级提示，主提示沿用原版战斗分流与隐藏设置。 -->
+<<widget 'deadwood-reblooms-combat-stat-rating'>>
+  <<set $_sexstat_rating to _args[1] || 6>>
+  <<combatpromiscuous $_sexstat_rating>>
+  <<if $enemytype is 'man' and ($consensual is 1 or $_sexstat_rating is 6) and !$promiscuityIgnore and maplebirch.get('Breakthroughs').promiscuity.attributesFor(Number(_args[0])).includes('deviancy')>>
+    <<deviant $_sexstat_rating>>
+  <</if>>
+<</widget>>
+
+<!-- 舌吻是独立的深度法式舌吻动作，不覆盖原版普通亲吻。 -->
+<<widget 'deadwood-reblooms-promiscuity-tongue-kiss'>>
+  <<set $_promiscuity_tongue_kiss_target to Number($mouthtarget)>>
+  <<set $_promiscuity_tongue_kiss_npc to $NPCList[$_promiscuity_tongue_kiss_target]>>
+  <<set $_promiscuity_tongue_kiss_available to $_promiscuity_tongue_kiss_npc and $mouthuse is 'kiss' and ['kissentrance', 'kissimminent', 'kiss'].includes($mouthstate) and $_promiscuity_tongue_kiss_npc.mouth.toString().includes('kiss') and $_promiscuity_tongue_kiss_npc.location.genitals isnot 'head'>>
+  <<if $_promiscuity_tongue_kiss_available>>
+    <<personselect $_promiscuity_tongue_kiss_target>>
+    <<oralskilluse>>
+    <<set $_promiscuity_tongue_kiss_success to maplebirch.get("Breakthroughs").promiscuity.mastered or $gamemode is 'soft' or combatSkillCheck('oral', $_promiscuity_tongue_kiss_target, $_promiscuity_tongue_kiss_npc.fullDescription)>>
+    <<if $_promiscuity_tongue_kiss_success>>
+      <<set $mouthuse to 'kiss'>><<set $mouthstate to 'kiss'>>
+      <<set $_promiscuity_tongue_kiss_npc.mouth to 'kiss'>>
+      <<set $_promiscuity_tongue_kiss_npc.location.head to 'head'>>
+      <<deadwood-reblooms-combat-stat-settle $_promiscuity_tongue_kiss_target 3>>
+      <<submission 3>><<sex 3 'mouth' $_promiscuity_tongue_kiss_target>>
+      <<language>>
+        <<option 'EN'>>
+          You cradle <<his>> face and <span class="sub">pull <<him>> into a deep kiss</span>. You part <<his>> lips and press your tongue deep into <<his>> mouth, <span class="sub">winding it slowly around <<his>> in a thorough French kiss</span>, until strands of saliva cling between you.
+        <<option 'CN'>>
+          你捧住<<his>>脸，<span class="sub">毫不迟疑地吻住<<him>></span>。你撬开<<his>>唇齿，将舌头深深探入口中，<span class="sub">缓慢而彻底地缠住<<his>>舌头反复吮吻</span>，直到你们分开时唇间仍牵着细细的唾液。
+      <</language>>
+      <<if $player.virginity.kiss is true>>
+        <<set $speechkissvirgin to 1>>
+      <</if>>
+      <<if $npcrow.includes($_promiscuity_tongue_kiss_target)>>
+        <<takeKissVirginityNamed `$npc[$npcrow.indexOf($_promiscuity_tongue_kiss_target)]` true>>
+      <<else>>
+        <<takeKissVirginity $_promiscuity_tongue_kiss_npc 'consensual'>>
+      <</if>>
+      <<namedNpcReaction $_promiscuity_tongue_kiss_target 'kissDeep'>>
+    <<else>>
+      <<set $mouthactiondefault to 'kissback'>>
+      <<language>>
+        <<option 'EN'>>
+          You try to draw <<him>> into a deep kiss, <span class="red">but <<he>> turns away before your tongue can reach <<his>> lips.</span>
+        <<option 'CN'>>
+          你试图将<<him>>拉入一个深吻，<span class="red">但在你的舌尖触及<<his>>唇瓣前，<<he>>已经偏头避开。</span>
+      <</language>>
+    <</if>>
+  <<else>>
+    <<set $mouthactiondefault to 'kissback'>>
+    <span class="red"><<lanSwitch 'Their mouth is no longer free for a kiss.' '对方的嘴已经无法再与你接吻。' >></span>
+  <</if>>
+<</widget>>
+
+<!-- 左右手沿用原版目标选择，执行时读取当前手臂状态，菜单临时量不会跨段落保留。 -->
+<<widget 'deadwood-reblooms-promiscuity-guide'>>
+  <<set $_promiscuity_guide_hand to _args[0]>>
+  <<set $_promiscuity_guide_destination to _args[1]>>
+  <<set $_promiscuity_guide_target to Number($_promiscuity_guide_hand is 'left' ? $lefttarget : $righttarget)>>
+  <<set $_promiscuity_guide_npc to $NPCList[$_promiscuity_guide_target]>>
+  <<set $_promiscuity_guide_success to false>>
+  <<set $_promiscuity_guide_ready to false>>
+  <<set $_promiscuity_guide_orifice to $_promiscuity_guide_destination.includes('vagina') ? 'vagina' : 'anus'>>
+  <<set $_promiscuity_guide_level to $_promiscuity_guide_destination.startsWith('NPC-') or ($_promiscuity_guide_orifice is 'vagina' ? $vaginause : $anususe) is 'penis' ? 6 : 5>>
+  <<set $_promiscuity_guide_allowed to maplebirch.get('Breakthroughs').promiscuity.canAdvancedActions($_promiscuity_guide_target) and $walltype isnot 'front' and !$gloryhole>>
+  <<set $_promiscuity_guide_allowed to $_promiscuity_guide_allowed and V[$_promiscuity_guide_hand + 'arm'] is 0>>
+  <<if $_promiscuity_guide_destination.startsWith('player-')>>
+    <<set $_promiscuity_guide_allowed to $_promiscuity_guide_allowed and !playerChastity($_promiscuity_guide_orifice) and ($_promiscuity_guide_orifice is 'vagina' ? $player.vaginaExist : $settings.analEnabled)>>
+  <<else>>
+    <<set $_promiscuity_guide_allowed to $_promiscuity_guide_allowed and $enemytype is 'man' and ($_promiscuity_guide_orifice isnot 'anus' or $settings.analEnabled)>>
+  <</if>>
+  <<if $_promiscuity_guide_allowed and $combat is 1 and $position isnot 'stalk' and $_promiscuity_guide_npc and $_promiscuity_guide_npc.penis isnot 'clothed' and maplebirch.get("Breakthroughs").promiscuity.hasPenis($_promiscuity_guide_target) and !$_promiscuity_guide_npc.chastity.penis.includes('chastity')>>
+    <<handstat>><<handskilluse>>
+    <<set $_promiscuity_guide_success to maplebirch.get("Breakthroughs").promiscuity.mastered or $gamemode is 'soft' or $gloryhole>>
+    <<if !$_promiscuity_guide_success>>
+      <<set $_promiscuity_guide_success to combatSkillCheck('hand', $_promiscuity_guide_target, $_promiscuity_guide_npc.fullDescription)>>
+    <</if>>
+    <<if $_promiscuity_guide_success>>
+      <<if $_promiscuity_guide_destination.startsWith('player-')>>
+        <<set $_promiscuity_guide_use to $_promiscuity_guide_orifice is 'vagina' ? $vaginause : $anususe>>
+        <<set $_promiscuity_guide_primary to $_promiscuity_guide_orifice is 'vagina' ? $vaginatarget : $anustarget>>
+        <<if $_promiscuity_guide_use is 'penis' and Number($_promiscuity_guide_primary) isnot $_promiscuity_guide_target>>
+          <<run maplebirch.get("Breakthroughs").promiscuity.releasePenis($_promiscuity_guide_target)>>
+          <<deadwood-reblooms-player-double-begin $_promiscuity_guide_orifice $_promiscuity_guide_target>>
+          <<set $_promiscuity_guide_ready to $_promiscuity_guide_orifice is 'vagina' ? $vaginause is 'penisdouble' and Number($vaginadoubletarget) is $_promiscuity_guide_target : $anususe is 'penisdouble' and Number($anusdoubletarget) is $_promiscuity_guide_target>>
+        <<else>>
+          <<set $_promiscuity_guide_action to $_promiscuity_guide_orifice is 'vagina' ? 'penetrate-vagina' : 'penetrate-anus'>>
+          <<set $_promiscuity_guide_ready to maplebirch.get("Breakthroughs").promiscuity.move($_promiscuity_guide_action, $_promiscuity_guide_target)>>
+          <<if $_promiscuity_guide_ready>>
+            <<deadwood-reblooms-promiscuity-request-penetration $_promiscuity_guide_orifice $_promiscuity_guide_target>>
+          <</if>>
+        <</if>>
+      <<else>>
+        <<run maplebirch.get("Breakthroughs").promiscuity.releasePenis($_promiscuity_guide_target)>>
+        <<deadwood-reblooms-npc-double-begin $_promiscuity_guide_orifice $_promiscuity_guide_target>>
+        <<set $_promiscuity_guide_ready to $Breakthroughs.npc_double_penetration and Number($Breakthroughs.npc_double_penetration.partner) is $_promiscuity_guide_target and $Breakthroughs.npc_double_penetration.orifice is $_promiscuity_guide_orifice>>
+      <</if>>
+      <<if $_promiscuity_guide_ready>>
+        <<submission 5>><<sexControl 5 `currentSkillValue('handskill')` $_promiscuity_guide_target>><<deadwood-reblooms-combat-stat-settle $_promiscuity_guide_target $_promiscuity_guide_level>>
+        <<personselect $_promiscuity_guide_target>>
+        <<capture $_promiscuity_guide_target>><<language>>
+          <<option 'EN'>>
+            <span class="lblue">You take hold of <<combatperson>>'s <<npcPenis $_promiscuity_guide_target>> and guide it into position.</span>
+          <<option 'CN'>>
+            <span class="lblue">你握住<<combatperson>>的<<npcPenis $_promiscuity_guide_target>>，将它引向合适的位置。</span>
+        <</language>><</capture>>
+      <<else>>
+        <span class="red"><<lanSwitch 'The position is no longer available.' '所需的位置已经无法使用。'>></span>
+      <</if>>
+    <<else>>
+      <<personselect $_promiscuity_guide_target>>
+      <<capture $_promiscuity_guide_target>><<language>>
+        <<option 'EN'>>
+          You reach for <<combatperson>>'s <<npcPenis $_promiscuity_guide_target>>, <span class="blue">but fail to move it where you want.</span>
+        <<option 'CN'>>
+          你伸手去抓<<combatperson>>的<<npcPenis $_promiscuity_guide_target>>，<span class="blue">却没能把它移到想要的位置。</span>
+      <</language>><</capture>>
+    <</if>>
+  <<else>>
+    <span class="red"><<lanSwitch 'That penis is no longer available to guide.' '那根肉棒已经无法再由你引导。'>></span>
+  <</if>>
+<</widget>>
+
+<!-- Ask 请求：由原版口部目标决定对象，只保留需要 NPC 配合的动作。 -->
+<<widget 'deadwood-reblooms-promiscuity-request-options'>>
+  <<set $_promiscuity_target to Number($mouthtarget)>>
+  <<set $_promiscuity_commands to _askActions>>
+  <<if $position isnot 'stalk' and maplebirch.get("Breakthroughs").promiscuity.canAdvancedActions($_promiscuity_target) and $enemytype is 'man' and $NPCList[$_promiscuity_target]>>
+    <<set $_promiscuity_target_name to lanSwitch( $NPCList[$_promiscuity_target].fullDescription, $NPCList[$_promiscuity_target].fullDescription_CN || $NPCList[$_promiscuity_target].fullDescription )>>
+    <!-- Ask 沿用原版说服难度，双重插入按所选对象显示对应属性。 -->
+    <<set $_promiscuity_difficulty to _diffText>>
+    <<set $_promiscuity_level6 to _diffText + ' ' + $('<span>').wiki('<<deadwood-reblooms-combat-stat-rating ' + $_promiscuity_target + '>>').text().trim()>>
+    <<set $_promiscuity_lower_exposed to $worn.lower.vagina_exposed gte 1>>
+    <<set $_promiscuity_lower_exposed to $_promiscuity_lower_exposed or setup.clothes.lower[clothesIndex('lower', $worn.lower)].skirt gte 1>>
+    <<set $_promiscuity_genitals_exposed to $worn.over_lower.vagina_exposed gte 1>>
+    <<set $_promiscuity_genitals_exposed to $_promiscuity_genitals_exposed and $_promiscuity_lower_exposed>>
+    <<set $_promiscuity_genitals_exposed to $_promiscuity_genitals_exposed and $worn.under_lower.vagina_exposed gte 1>>
+    <<set $_promiscuity_genitals_exposed to $_promiscuity_genitals_exposed and $worn.genitals.vagina_exposed gte 1>>
+    <<set $_promiscuity_his to $NPCList[$_promiscuity_target].pronouns.his>>
+    <<set $_promiscuity_front_accessible to $position isnot 'wall' or $walltype is 'front'>>
+    <<set $_promiscuity_behind_accessible to $walltype isnot 'front'>>
+    <<set $_promiscuity_has_penis to maplebirch.get("Breakthroughs").promiscuity.hasPenis($_promiscuity_target)>>
+    <<if $walltype isnot 'front'>>
+      <<if $_promiscuity_genitals_exposed and maplebirch.get("Breakthroughs").promiscuity.canAsk('hand-vagina', $_promiscuity_target) and !playerChastity('vagina')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' hands on your pussy', '用手玩弄你的小穴')+$_promiscuity_difficulty] to 'promiscuity-hand-vagina'>>
+      <</if>>
+      <<if $_promiscuity_genitals_exposed and maplebirch.get("Breakthroughs").promiscuity.canAsk('hand-penis', $_promiscuity_target) and !playerChastity('penis')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' hands on your penis', '用手玩弄你的肉棒')+$_promiscuity_difficulty] to 'promiscuity-hand-penis'>>
+      <</if>>
+      <<if $_promiscuity_genitals_exposed and maplebirch.get("Breakthroughs").promiscuity.canAsk('hand-anus', $_promiscuity_target) and !playerChastity('anus')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' hands on your anus', '用手玩弄你的菊穴')+$_promiscuity_difficulty] to 'promiscuity-hand-anus'>>
+      <</if>>
+    <</if>>
+    <!-- NPC 的嘴正在做其他事时仍保留 Ask，检定成功后再把它移到新动作。 -->
+    <<set $_promiscuity_can_kiss to $_promiscuity_front_accessible and !$gloryhole and $head isnot 'bound'>>
+    <<set $_promiscuity_can_kiss to $_promiscuity_can_kiss and !$worn.face.type.includes('face_covering')>>
+    <<set $_promiscuity_can_kiss to $_promiscuity_can_kiss and !$worn.face.type.includes('gag')>>
+    <<if $_promiscuity_can_kiss and maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-kiss', $_promiscuity_target)>>
+      <<set $_promiscuity_commands[lanSwitch('to kiss you', '亲吻你')+$_promiscuity_difficulty] to 'promiscuity-mouth-kiss'>>
+    <</if>>
+    <<if $_promiscuity_front_accessible and !$gloryhole and maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-chest', $_promiscuity_target)>>
+      <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your chest', '亲吻你的胸部')+$_promiscuity_difficulty] to 'promiscuity-mouth-chest'>>
+    <</if>>
+    <<if $_promiscuity_behind_accessible and maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-thigh', $_promiscuity_target)>>
+      <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your thighs', '亲吻你的大腿')+$_promiscuity_difficulty] to 'promiscuity-mouth-thigh'>>
+    <</if>>
+    <<if $_promiscuity_behind_accessible and maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-bottom', $_promiscuity_target)>>
+      <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your bottom', '亲吻你的屁股')+$_promiscuity_difficulty] to 'promiscuity-mouth-bottom'>>
+    <</if>>
+    <<if $_promiscuity_genitals_exposed and $_promiscuity_behind_accessible>>
+      <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-vagina', $_promiscuity_target) and !playerChastity('vagina')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your pussy', '舔你的小穴')+$_promiscuity_difficulty] to 'promiscuity-mouth-vagina'>>
+      <</if>>
+      <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-penis', $_promiscuity_target) and !playerChastity('penis')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your penis', '舔你的肉棒')+$_promiscuity_difficulty] to 'promiscuity-mouth-penis'>>
+      <</if>>
+      <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('mouth-anus', $_promiscuity_target) and !playerChastity('anus')>>
+        <<set $_promiscuity_commands[lanSwitch('to use ' + $_promiscuity_his + ' mouth on your anus', '舔你的菊穴')+$_promiscuity_difficulty] to 'promiscuity-mouth-anus'>>
+      <</if>>
+    <</if>>
+    <!-- 口部请求：允许当前 NPC 将阴茎、阴部或肛门移到 PC 的嘴边。 -->
+    <<set $_promiscuity_mouth_available to $_promiscuity_front_accessible and !$gloryhole and $head isnot 'bound'>>
+    <<set $_promiscuity_mouth_available to $_promiscuity_mouth_available and !$worn.face.type.includes('face_covering')>>
+    <<set $_promiscuity_mouth_available to $_promiscuity_mouth_available and !$worn.face.type.includes('gag')>>
+    <<if $_promiscuity_mouth_available>>
+      <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('offer-penis-to-mouth', $_promiscuity_target) and !$NPCList[$_promiscuity_target].chastity.penis.includes('chastity')>>
+        <<set $_promiscuity_commands[lanSwitch('to put '+$_promiscuity_his+' penis to your lips', '把肉棒送到你的唇边')+$_promiscuity_difficulty] to 'promiscuity-offer-penis-to-mouth'>>
+      <</if>>
+      <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('offer-vagina-to-mouth', $_promiscuity_target) and !$NPCList[$_promiscuity_target].chastity.vagina.includes('chastity')>>
+        <<if $settings.facesitEnabled>>
+          <<set $_promiscuity_commands[lanSwitch('to lower '+$_promiscuity_his+' pussy onto your mouth', '把小穴压到你的嘴上')+$_promiscuity_difficulty] to 'promiscuity-offer-vagina-to-mouth'>>
+        <</if>>
+      <</if>>
+      <<if $settings.analingusGivingEnabled and maplebirch.get("Breakthroughs").promiscuity.canAsk('offer-anus-to-mouth', $_promiscuity_target)>>
+        <<set $_promiscuity_commands[lanSwitch('to lower '+$_promiscuity_his+' anus onto your mouth', '把菊穴压到你的嘴上')+$_promiscuity_difficulty] to 'promiscuity-offer-anus-to-mouth'>>
+      <</if>>
+    <</if>>
+    <<if $_promiscuity_genitals_exposed and $_promiscuity_behind_accessible>>
+      <<if $_promiscuity_has_penis>>
+        <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('penetrate-vagina', $_promiscuity_target) and !playerChastity('vagina')>>
+          <<set $_promiscuity_commands[lanSwitch('to enter your pussy', '插入你的小穴')+$_promiscuity_difficulty] to 'promiscuity-penetrate-vagina'>>
+        <</if>>
+        <<if maplebirch.get("Breakthroughs").promiscuity.canAsk('penetrate-anus', $_promiscuity_target) and !playerChastity('anus')>>
+          <<set $_promiscuity_commands[lanSwitch('to enter your anus', '插入你的菊穴')+$_promiscuity_difficulty] to 'promiscuity-penetrate-anus'>>
+        <</if>>
+      <</if>>
+    <</if>>
+    <!-- 玩家承受双插直接写入原版阴道/肛门第二目标，因此两组可以同时存在。 -->
+    <<if $_promiscuity_genitals_exposed and $_promiscuity_behind_accessible and $_promiscuity_has_penis>>
+      <<if $settings.vaginalDoubleEnabled and $vaginause is 'penis' and $_promiscuity_target isnot Number($vaginatarget)>>
+        <<set $_promiscuity_commands[lanSwitch('to join the penis at your pussy', '与另一根肉棒一起插入你的小穴')+$_promiscuity_level6] to 'promiscuity-penetrate-player-vagina-double'>>
+      <</if>>
+      <<if $settings.analDoubleEnabled and $anususe is 'penis' and $_promiscuity_target isnot Number($anustarget)>>
+        <<set $_promiscuity_commands[lanSwitch('to join the penis at your anus', '与另一根肉棒一起插入你的菊穴')+$_promiscuity_level6] to 'promiscuity-penetrate-player-anus-double'>>
+      <</if>>
+    <</if>>
+    <!-- NPC 承受双插取决于 PC 当前插入的目标，锁腿只约束插入 PC 的对象，不妨碍引导或请求另一名 NPC 加入。 -->
+    <<if ['othervagina', 'otheranus'].includes($penisuse)>>
+      <<if $NPCList[$penistarget] and $_promiscuity_target isnot Number($penistarget)>>
+        <<set $_promiscuity_different_partner to !$Breakthroughs.npc_double_penetration or $_promiscuity_target isnot Number($Breakthroughs.npc_double_penetration.partner)>>
+        <<if $_promiscuity_different_partner and playerPenisSize() gte 2 and $NPCList[$_promiscuity_target].penissize gte 2 and $_promiscuity_has_penis>>
+          <<set $_promiscuity_recipient_name to lanSwitch( $NPCList[$penistarget].fullDescription, $NPCList[$penistarget].fullDescription_CN || $NPCList[$penistarget].fullDescription )>>
+          <<if $settings.vaginalDoubleEnabled and $penisuse is 'othervagina'>>
+            <<if ['entrance', 'imminent', 'penetrated'].includes($penisstate)>>
+              <<set $_promiscuity_join_text to lanSwitch('to join you inside '+$_promiscuity_recipient_name+"'s pussy", '与你一起插入'+$_promiscuity_recipient_name+'的小穴')>>
+              <<set $_promiscuity_commands[$_promiscuity_join_text+$_promiscuity_level6] to 'promiscuity-penetrate-npc-vagina-double'>>
+            <</if>>
+          <</if>>
+          <<if $settings.analDoubleEnabled and $penisuse is 'otheranus'>>
+            <<if ['otheranusentrance', 'otheranusimminent', 'otheranus'].includes($penisstate)>>
+              <<set $_promiscuity_join_text to lanSwitch('to join you inside '+$_promiscuity_recipient_name+"'s anus", '与你一起插入'+$_promiscuity_recipient_name+'的菊穴')>>
+              <<set $_promiscuity_commands[$_promiscuity_join_text+$_promiscuity_level6] to 'promiscuity-penetrate-npc-anus-double'>>
+            <</if>>
+          <</if>>
+        <</if>>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- Ask 请求结算：锁定当前口部目标，检定后令该 NPC 调整姿势。 -->
+<<widget 'deadwood-reblooms-promiscuity-request'>>
+  <<if $mouthaction is 'ask' and typeof $askAction is 'string' and $askAction.startsWith('promiscuity-')>>
+    <<set $_promiscuity_choice to $askAction>>
+    <<set $_promiscuity_target to Number($mouthtarget)>>
+    <<set $mouthaction to 0>>
+    <<set $mouthactiondefault to 'rest'>>
+    <<unset $askAction>>
+    <<set $_promiscuity_player_double to $_promiscuity_choice.startsWith('promiscuity-penetrate-player-')>>
+    <<if $_promiscuity_player_double>>
+      <<set $_promiscuity_orifice to $_promiscuity_choice.includes('vagina') ? 'vagina' : 'anus'>>
+      <<set $_promiscuity_primary to $_promiscuity_orifice is 'vagina' ? $vaginatarget : $anustarget>>
+      <<set $_promiscuity_use to $_promiscuity_orifice is 'vagina' ? $vaginause : $anususe>>
+      <<set $_promiscuity_available to $_promiscuity_use is 'penis' and $_promiscuity_target isnot Number($_promiscuity_primary)>>
+      <<set $_promiscuity_available to $_promiscuity_available and maplebirch.get("Breakthroughs").promiscuity.hasPenis($_promiscuity_target)>>
+    <<elseif $_promiscuity_choice.startsWith('promiscuity-penetrate-npc-')>>
+      <<set $_promiscuity_available to $_promiscuity_target isnot Number($penistarget)>>
+      <<set $_promiscuity_available to $_promiscuity_available and (!$Breakthroughs.npc_double_penetration or $_promiscuity_target isnot Number($Breakthroughs.npc_double_penetration.partner))>>
+      <<set $_promiscuity_available to $_promiscuity_available and maplebirch.get("Breakthroughs").promiscuity.hasPenis($_promiscuity_target)>>
+      <<set $_promiscuity_available to $_promiscuity_available and ( ($_promiscuity_choice.includes('vagina') and $penisuse is 'othervagina' and ['entrance', 'imminent', 'penetrated'].includes($penisstate)) or ($_promiscuity_choice.includes('anus') and $penisuse is 'otheranus' and ['otheranusentrance', 'otheranusimminent', 'otheranus'].includes($penisstate)) )>>
+    <<else>>
+      <<set $_promiscuity_action to $_promiscuity_choice.replace('promiscuity-', '')>>
+      <<set $_promiscuity_available to maplebirch.get("Breakthroughs").promiscuity.canAsk($_promiscuity_action, $_promiscuity_target)>>
+    <</if>>
+    <<if $combat isnot 1 or $position is 'stalk' or $enemytype isnot 'man' or !maplebirch.get('Breakthroughs').promiscuity.canAdvancedActions($_promiscuity_target)>>
+      <<set $_promiscuity_available to false>>
+    <</if>>
+    <<if !$_promiscuity_available>>
+      <span class="red"><<lanSwitch 'You cannot move them into that position now.' '现在无法让对方换到那个位置。' >></span>
+    <<else>>
+      <<personselect $_promiscuity_target>>
+      <<set $_promiscuity_success to maplebirch.get("Breakthroughs").promiscuity.mastered or $gamemode is 'soft' or $gloryhole>>
+      <<set $_promiscuity_success to $_promiscuity_success or combatSkillCheck('seduction', $_promiscuity_target, $NPCList[$_promiscuity_target].fullDescription)>>
+      <<if $_promiscuity_success>>
+        <!-- 只在 Ask 成功后解除选定 NPC 的旧动作，检定失败不改变任何姿势。 -->
+        <<if $_promiscuity_player_double>>
+          <<run maplebirch.get("Breakthroughs").promiscuity.releasePenis($_promiscuity_target)>>
+          <<set $_promiscuity_ready to maplebirch.get("Breakthroughs").NPCDoublePenetration.canJoinPlayer($_promiscuity_target, $_promiscuity_orifice)>>
+        <<elseif $_promiscuity_choice.startsWith('promiscuity-penetrate-npc-')>>
+          <<run maplebirch.get("Breakthroughs").promiscuity.releasePenis($_promiscuity_target)>>
+          <<set $_promiscuity_ready to maplebirch.get("Breakthroughs").NPCDoublePenetration.canJoin($_promiscuity_target)>>
+        <<else>>
+          <<set $_promiscuity_ready to maplebirch.get("Breakthroughs").promiscuity.move($_promiscuity_action, $_promiscuity_target)>>
+        <</if>>
+        <<if $_promiscuity_ready>>
+          <<if $_promiscuity_choice.startsWith('promiscuity-penetrate-npc-')>>
+            <<set $_promiscuity_recipient_name to lanSwitch( $NPCList[$penistarget].fullDescription, $NPCList[$penistarget].fullDescription_CN || $NPCList[$penistarget].fullDescription )>>
+            <<set $_promiscuity_recipient_hole to $_promiscuity_choice.includes('vagina') ? 'pussy' : 'anus'>>
+            <<set $_promiscuity_recipient_hole_cn to $_promiscuity_choice.includes('vagina') ? '小穴' : '菊穴'>>
+            <<capture $_promiscuity_recipient_hole $_promiscuity_recipient_hole_cn $_promiscuity_recipient_name>><<language>>
+              <<option 'EN'>>
+                You tell <<him>> to press <<his>> penis alongside yours inside <<print $_promiscuity_recipient_name+"'s "+$_promiscuity_recipient_hole>>.
+              <<option 'CN'>>
+                你让<<him>>把肉棒贴向你的肉棒，一起挤进<<print $_promiscuity_recipient_name>>的<<print $_promiscuity_recipient_hole_cn>>。
+            <</language>><</capture>>
+          <<elseif $_promiscuity_player_double>>
+            <<set $_promiscuity_recipient_hole to $_promiscuity_choice.includes('vagina') ? 'pussy' : 'anus'>>
+            <<set $_promiscuity_recipient_hole_cn to $_promiscuity_choice.includes('vagina') ? '小穴' : '菊穴'>>
+            <<capture $_promiscuity_recipient_hole $_promiscuity_recipient_hole_cn>><<language>>
+              <<option 'EN'>>
+                You tell <<him>> to put <<his>> penis beside the one already waiting at your <<print $_promiscuity_recipient_hole>>.
+              <<option 'CN'>>
+                你让<<him>>把肉棒贴到堵在你<<print $_promiscuity_recipient_hole_cn>>口的另一根肉棒旁。
+            <</language>><</capture>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                You meet <<his>> gaze and state exactly what you want <<him>> to do.
+              <<option 'CN'>>
+                你迎上<<his>>目光，直截了当地说出自己的要求。
+            <</language>>
+          <</if>>
+          <<if $_promiscuity_choice.startsWith('promiscuity-penetrate-npc-')>>
+            <<capture $_promiscuity_recipient_hole $_promiscuity_recipient_hole_cn $_promiscuity_recipient_name>><<language>>
+              <<option 'EN'>>
+                <<He_Short>> watches your penis move against <<print $_promiscuity_recipient_name+"'s "+$_promiscuity_recipient_hole>>, then <span class="green">eagerly moves in beside you.</span>
+              <<option 'CN'>>
+                <<He_Short>>盯着你的肉棒抵在<<print $_promiscuity_recipient_name>>的<<print $_promiscuity_recipient_hole_cn>>处，随后<span class="green">迫不及待地贴到你身旁。</span>
+            <</language>><</capture>>
+          <<elseif $_promiscuity_player_double>>
+            <<language>>
+              <<option 'EN'>>
+                <<He_Short>> glances at the other penis, then <span class="green">eagerly crowds in beside it.</span>
+              <<option 'CN'>>
+                <<He_Short>>看了一眼另一根肉棒，随后<span class="green">迫不及待地挤到它旁边。</span>
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                <<He_Short>> studies you for a moment, then <span class="green">shifts into position.</span>
+              <<option 'CN'>>
+                <<He_Short>>打量你片刻，随后<span class="green">依照你的要求调整姿势。</span>
+            <</language>>
+          <</if>>
+          <<switch $_promiscuity_choice>>
+            <<case 'promiscuity-hand-vagina' 'promiscuity-hand-penis' 'promiscuity-hand-anus'>>
+              <<set $_promiscuity_hand to $NPCList[$_promiscuity_target].lefthand is 0 ? 'lefthand' : 'righthand'>>
+              <<if $_promiscuity_choice is 'promiscuity-hand-vagina'>>
+                <<set $NPCList[$_promiscuity_target][$_promiscuity_hand] to 'vaginaentrance'>>
+                <<set $vaginause to 1>>
+                <<set $vaginastate to 'otherhandentrance'>>
+                <<set $vaginatarget to $_promiscuity_target>>
+              <<elseif $_promiscuity_choice is 'promiscuity-hand-penis'>>
+                <<set $NPCList[$_promiscuity_target][$_promiscuity_hand] to 'penisentrance'>>
+                <<set $penisuse to 1>>
+                <<set $penisstate to 'otherhandentrance'>>
+                <<set $penistarget to $_promiscuity_target>>
+              <<else>>
+                <<set $NPCList[$_promiscuity_target][$_promiscuity_hand] to 'anusentrance'>>
+                <<set $anususe to 'handentrance'>>
+                <<set $anusstate to 'handentrance'>>
+                <<set $anustarget to $_promiscuity_target>>
+              <</if>>
+            <<case 'promiscuity-mouth-vagina' 'promiscuity-mouth-penis' 'promiscuity-mouth-anus'>>
+              <<set $NPCList[$_promiscuity_target].location.head to 'genitals'>>
+              <<if $_promiscuity_choice is 'promiscuity-mouth-vagina'>>
+                <<set $NPCList[$_promiscuity_target].mouth to 'vaginaentrance'>>
+                <<set $vaginause to 'othermouth'>>
+                <<set $vaginastate to 'othermouthentrance'>>
+                <<set $vaginatarget to $_promiscuity_target>>
+              <<elseif $_promiscuity_choice is 'promiscuity-mouth-penis'>>
+                <<set $NPCList[$_promiscuity_target].mouth to 'penisentrance'>>
+                <<set $penisuse to 'othermouth'>>
+                <<set $penisstate to 'othermouthentrance'>>
+                <<set $penistarget to $_promiscuity_target>>
+              <<else>>
+                <<set $NPCList[$_promiscuity_target].mouth to 'anusentrance'>>
+                <<set $anususe to 'othermouth'>>
+                <<set $anusstate to 'othermouthentrance'>>
+                <<set $anustarget to $_promiscuity_target>>
+              <</if>>
+            <<case 'promiscuity-mouth-kiss'>>
+              <<set $NPCList[$_promiscuity_target].mouth to 'kissentrance'>>
+              <<set $NPCList[$_promiscuity_target].location.head to 'head'>>
+              <<set $mouthuse to 'kiss'>>
+              <<set $mouthstate to 'kissentrance'>>
+              <<set $mouthtarget to $_promiscuity_target>>
+            <<case 'promiscuity-mouth-chest'>>
+              <<set $NPCList[$_promiscuity_target].mouth to 'chestentrance'>>
+              <<set $NPCList[$_promiscuity_target].location.head to 'head'>>
+              <<set $chestuse to 'mouth'>>
+              <<set $cheststate to 'mouthentrance'>>
+              <<set $chesttarget to $_promiscuity_target>>
+            <<case 'promiscuity-mouth-thigh'>>
+              <<set $NPCList[$_promiscuity_target].mouth to 'thigh'>>
+              <<set $NPCList[$_promiscuity_target].location.head to 'genitals'>>
+              <<set $thighuse to 'mouth'>>
+              <<set $thightarget to $_promiscuity_target>>
+            <<case 'promiscuity-mouth-bottom'>>
+              <<set $NPCList[$_promiscuity_target].mouth to 'bottom'>>
+              <<set $NPCList[$_promiscuity_target].location.head to 'genitals'>>
+              <<set $bottomuse to 'mouth'>>
+              <<set $Breakthroughs.promiscuity.bottom_target to $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-vagina'>>
+              <<deadwood-reblooms-promiscuity-request-penetration 'vagina' $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-anus'>>
+              <<deadwood-reblooms-promiscuity-request-penetration 'anus' $_promiscuity_target>>
+            <<case 'promiscuity-offer-penis-to-mouth'>>
+              <<set $NPCList[$_promiscuity_target].penis to 'mouthentrance'>>
+              <<if !$NPCList[$_promiscuity_target].location.genitals>>
+                <<set $NPCList[$_promiscuity_target].location.genitals to 'head'>>
+              <</if>>
+              <<set $mouthuse to 'penis'>>
+              <<set $mouthstate to 'entrance'>>
+              <<set $mouthtarget to $_promiscuity_target>>
+            <<case 'promiscuity-offer-vagina-to-mouth'>>
+              <<if $position is 'doggy'>>
+                <<set $position to 'missionary'>>
+              <</if>>
+              <<set $NPCList[$_promiscuity_target].vagina to 'facesit'>>
+              <<if !$NPCList[$_promiscuity_target].location.genitals>>
+                <<set $NPCList[$_promiscuity_target].location.genitals to 'head'>>
+              <</if>>
+              <<set $mouthuse to 'facesit'>>
+              <<set $mouthstate to 'vagina'>>
+              <<set $mouthtarget to $_promiscuity_target>>
+            <<case 'promiscuity-offer-anus-to-mouth'>>
+              <<if $position is 'doggy'>>
+                <<set $position to 'missionary'>>
+              <</if>>
+              <<set $NPCList[$_promiscuity_target].vagina to 'facesitanal'>>
+              <<if !$NPCList[$_promiscuity_target].location.genitals>>
+                <<set $NPCList[$_promiscuity_target].location.genitals to 'head'>>
+              <</if>>
+              <<set $mouthuse to 'facesit'>>
+              <<set $mouthstate to 'anal'>>
+              <<set $mouthtarget to $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-npc-vagina-double'>>
+              <<deadwood-reblooms-npc-double-begin 'vagina' $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-npc-anus-double'>>
+              <<deadwood-reblooms-npc-double-begin 'anus' $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-player-vagina-double'>>
+              <<deadwood-reblooms-player-double-begin 'vagina' $_promiscuity_target>>
+            <<case 'promiscuity-penetrate-player-anus-double'>>
+              <<deadwood-reblooms-player-double-begin 'anus' $_promiscuity_target>>
+          <</switch>>
+          <<set $_promiscuity_double_success to ($_promiscuity_choice.startsWith('promiscuity-penetrate-npc-') and $Breakthroughs.npc_double_penetration and Number($Breakthroughs.npc_double_penetration.partner) is $_promiscuity_target)>>
+          <<set $_promiscuity_double_success to ($_promiscuity_double_success or ($_promiscuity_choice is 'promiscuity-penetrate-player-vagina-double' and $vaginause is 'penisdouble' and Number($vaginadoubletarget) is $_promiscuity_target))>>
+          <<set $_promiscuity_double_success to ($_promiscuity_double_success or ($_promiscuity_choice is 'promiscuity-penetrate-player-anus-double' and $anususe is 'penisdouble' and Number($anusdoubletarget) is $_promiscuity_target))>>
+          <<if $_promiscuity_double_success>>
+            <<deadwood-reblooms-combat-stat-settle $_promiscuity_target>>
+          <</if>>
+        <<else>>
+          <span class="red"><<lanSwitch 'They cannot reach the position you asked for.' '对方无法调整到你要求的姿势。' >></span>
+        <</if>>
+      <<else>>
+        <span class="red">
+          <<language>>
+            <<option 'EN'>>
+              <<He_Short>> gives you a dismissive look and ignores the request.
+            <<option 'CN'>>
+              <<He_Short>>不以为意地瞥了你一眼，没有理会你的要求。
+          <</language>>
+        </span>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 主动插入：将已同意的请求写入原版战斗部位状态。 -->
+<<widget 'deadwood-reblooms-promiscuity-request-penetration'>>
+  <<set $_promiscuity_part to _args[0]>>
+  <<set $_promiscuity_target to _args[1]>>
+  <<personselect $_promiscuity_target>>
+  <<if $enemytype is 'beast'>><<set $NPCList[$_promiscuity_target].stance to 'top'>><</if>>
+  <<if $_promiscuity_part is 'vagina'>>
+    <<set $vaginause to 'penis'>>
+    <<set $vaginastate to 'entrance'>>
+    <<set $vaginatarget to $_promiscuity_target>>
+    <<set $NPCList[$_promiscuity_target].penis to 'vaginaentrance'>>
+    <<set $NPCList[$_promiscuity_target].location.genitals to 'genitals'>>
+    <<language>>
+      <<option 'EN'>>
+        <<He_Short>> lines up <<his>> penis and presses the tip against your <<pussy>>.
+      <<option 'CN'>>
+        <<He_Short>>对准位置，将<<his>>肉棒龟头抵在你的<<pussy>>上。
+    <</language>>
+  <<else>>
+    <<set $anususe to 'penis'>>
+    <<set $anusstate to 'entrance'>>
+    <<set $anustarget to $_promiscuity_target>>
+    <<set $NPCList[$_promiscuity_target].penis to 'anusentrance'>>
+    <<set $NPCList[$_promiscuity_target].location.genitals to 'genitals'>>
+    <<language>>
+      <<option 'EN'>>
+        <<He_Short>> lines up <<his>> penis and presses the tip against your anus.
+      <<option 'CN'>>
+        <<He_Short>>对准位置，将<<his>>肉棒龟头抵在你的菊穴上。
+    <</language>>
+  <</if>>
+<</widget>>
+
+<!-- 框架动作结果：只有原版姿势确实写入后才结算成长，并恢复临时的判定标记。 -->
+<<widget 'deadwood-reblooms-combat-direct-result'>>
+  <<if _vanilla_plus_promiscuity is _args[0] and _vanilla_plus_promiscuity_target isnot undefined>>
+    <<set $_promiscuity_direct_success to false>>
+    <<switch _args[0]>>
+      <<case 'vagina'>>
+        <<set $_promiscuity_direct_success to $vaginause is 'penis'>>
+        <<set $_promiscuity_direct_success to $_promiscuity_direct_success and $NPCList[_vanilla_plus_promiscuity_target].penis is 'vaginaentrance'>>
+      <<case 'anus'>>
+        <<set $_promiscuity_direct_success to $anususe is 'penis'>>
+        <<set $_promiscuity_direct_success to $_promiscuity_direct_success and $NPCList[_vanilla_plus_promiscuity_target].penis is 'anusentrance'>>
+      <<case 'penis-vagina'>>
+        <<set $_promiscuity_direct_success to $penisuse is 'othervagina'>>
+        <<set $_promiscuity_direct_success to $_promiscuity_direct_success and $NPCList[_vanilla_plus_promiscuity_target].vagina is 'penisentrance'>>
+      <<case 'penis-anus'>>
+        <<set $_promiscuity_direct_success to $penisuse is 'otheranus'>>
+        <<set $_promiscuity_direct_success to $_promiscuity_direct_success and [ $NPCList[_vanilla_plus_promiscuity_target].vagina, $NPCList[_vanilla_plus_promiscuity_target].penis ].includes('otheranusentrance')>>
+    <</switch>>
+    <<set $promiscuityIgnore to _vanilla_plus_promiscuity_ignore>>
+    <<if $_promiscuity_direct_success>>
+      <<deadwood-reblooms-combat-stat-settle _vanilla_plus_promiscuity_target 5>>
+    <</if>>
+    <<unset _vanilla_plus_promiscuity>>
+    <<unset _vanilla_plus_promiscuity_ignore>>
+    <<unset _vanilla_plus_promiscuity_target>>
+  <</if>>
+<</widget>>

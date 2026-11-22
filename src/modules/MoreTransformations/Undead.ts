@@ -63,7 +63,7 @@ class Undead extends Transformation {
       action: data => {
         V.pain = 0;
         const hours = (data.passed ?? 0) / 3600;
-        core.get('Psyche')?.change(-2 * hours);
+        core.get('Resolve')?.change(-2 * hours);
         window.statChange.stress(hours);
       }
     });

@@ -4,6 +4,23 @@
 - `src/twee/` 保存段落、宏和玩法文本，`src/assets/` 保存配置与素材。分支适配放在 `src/compat/`。
 - `src/migrations/` 保存存档结构转换和对应的版本判断。
 
+## 模块归属
+
+指南按玩家寻找内容的方式分组。文件和模块开关按结算职责组织，目录标题可以包含多个模块，也可以包含同一模块的几个章节。
+
+| 目录分类   | 主要模块                                                                                       | 职责                                             |
+| ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 人物与关系 | `Sydney`、`Robin`、`Whitney`、`Kylar`、`MoreLoveInterestsAndNPCAvatars`                        | 人物自己的日程、关系与剧情                       |
+| 城镇日常   | `LifeSimulation`、`Transport`、`StreetLife`                                                    | 校园、健身、医疗、料理、出行与街头事务           |
+| 经营与置业 | `Finance`、`Orchard`                                                                           | 资金、公司、房产，以及果树、供货和酿造           |
+| 状态与成长 | `Resolve`、`Breakthroughs`                                                                     | 理智与心绪；属性上限、突破进度、特质及新周目加成 |
+| 探索与遭遇 | `MoreTransformations`、`NPCTransformations`、`CelestialAnomalies`、`BirdTower`、`LongerCombat` | 转化、天象、地区探索与遭遇结算                   |
+| 表现与工具 | `NPCSidebarPortrait`、`DynamicMusic`、作弊相关模块                                             | 立绘、音频与调试入口                             |
+
+同一笔事务由所属模块保存和结算。例如果园处理水果库存与发货，金融处理入账。医院入口由 `LifeSimulation` 管理，金融可参与付款。新接入的剧情优先留在对应人物的 Twee 文件。
+
+## 金融目录
+
 金融的 `src/modules/Finance.ts` 负责模块装配、银行业务与账务调度。`src/modules/Finance/` 和 `src/twee/Finance/` 按业务划分：
 
 | 目录                  | 职责                                               |
@@ -33,7 +50,7 @@
 
 ## 命名与注释
 
-- TypeScript 类用 `PascalCase`，方法和接口成员用 `camelCase`。内部存档字段及自有 Twee 临时变量用 `snake_case`。保留顶层存档命名空间、原版变量和公开接口。
+- TypeScript 类用 `PascalCase`，方法和接口成员用 `camelCase`。内部存档字段及自有 Twee 临时变量用 `snake_case`。沿用原版变量。新版本基线改名时，同步更新模块注册、存档键、分支补丁与联动调用。已发布的存档结构变更集中在 `src/migrations/`。
 - 入口函数沿用模块或文件名，例如 `Achievements`。入口按运行顺序列出调用。
 - 对象或文件已说明用途时，可用 `config`、`queue` 这样的短名。反复访问同一个深层对象时，先取局部引用。
 - 注释说明代码看不出的原因，例如原版锚点、注册时机或结算顺序。文件路径由目录表达，关键限制写在对应代码旁。

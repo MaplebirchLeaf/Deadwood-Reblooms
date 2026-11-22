@@ -1,7 +1,7 @@
 // ./src/modules/constants/index.ts
 
 export { defaults, type DeadwoodRebloomsState } from './deadwood-reblooms';
-export { DEFAULT_VANILLA_PLUS_STATE, type VanillaPlusAttribute, type VanillaPlusState, type VanillaPlusTrait } from './vanilla-plus';
+export { DEFAULT_BREAKTHROUGHS_STATE, type BreakthroughsAttribute, type BreakthroughsState, type BreakthroughsTrait } from './breakthroughs';
 export {
   DEFAULT_LIFE_SIMULATION_STATE,
   DEFAULT_POOL_PARTY_STATE,

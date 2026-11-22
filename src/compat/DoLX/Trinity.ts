@@ -1,11 +1,11 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function Trinity(maplebirch: MaplebirchCore): void {
-  if (!maplebirch.get('VanillaPlus')) return;
+  if (!maplebirch.get('Breakthroughs')) return;
   const mirror = maplebirch.tool.zone.widgetPassage['Widgets Mirror'];
   // DoLX 没有原版的神圣形态卡，改用下方原生部件控件，不重复套用原版卡片补丁。
   if (mirror) maplebirch.tool.zone.widgetPassage['Widgets Mirror'] = mirror.filter(rule => !rule.applybefore?.includes('_trinity_divine') && !rule.applyafter?.includes('_divine is '));
-  const active = '($settings.transformDivineEnabled and maplebirch.get("VanillaPlus")?.divineTransformations.trinity)';
+  const active = '($settings.transformDivineEnabled and maplebirch.get("Breakthroughs")?.divineTransformations.trinity)';
   const independent = (forms: string[]) => `<<for _deadwood_divine_form range (${active} ? ${JSON.stringify(forms)} : [false])>>`;
   const options = (part: string) =>
     '<<if _deadwood_divine_form>><<set _options to Object.fromEntries(Object.entries(_options).filter(([, value]) => value === 0 || value[0] === _deadwood_divine_form).map(([label, value]) => [label, value === 0 ? "disabled" : value[1]]))>>' +
@@ -41,7 +41,7 @@ export default function Trinity(maplebirch: MaplebirchCore): void {
         ...['tf-halo', 'tf-divine-wings'].map(part => ({
           // 独立控件直接写入原有部件字段，跳过会清空其它形态的原生回调。统一重绘仍照常执行。
           src: `jQuery('.passage').on('change', 'div.${part} select.macro-listbox', function (e) {`,
-          applyafter: '\n            if (V.settings.transformDivineEnabled && maplebirch.get("VanillaPlus")?.divineTransformations.trinity) return;',
+          applyafter: '\n            if (V.settings.transformDivineEnabled && maplebirch.get("Breakthroughs")?.divineTransformations.trinity) return;',
           expected: 1
         }))
       ]
@@ -54,7 +54,7 @@ export default function Trinity(maplebirch: MaplebirchCore): void {
     const data = previous.cloneSC2DataInfo();
     const file = data.scriptFileItems.getByNameWithOrWithoutPath('transformations-state.js');
     if (!file) return;
-    const enabled = '(V.settings.transformDivineEnabled && maplebirch.get("VanillaPlus")?.divineTransformations.trinity)';
+    const enabled = '(V.settings.transformDivineEnabled && maplebirch.get("Breakthroughs")?.divineTransformations.trinity)';
     // 三位一体只解除神圣形态的优先排除，各形态等级、部件、能力次数与副作用仍由 DoLX 原流程判定。
     file.content = manager.replace(
       file.content,

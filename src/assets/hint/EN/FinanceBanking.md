@@ -1,4 +1,15 @@
-Start by opening an account at the High Street financial centre, then apply for a card or brokerage account as needed. Bank deposits, brokerage cash and pocket money are separate. Check the journal for balances, due dates and positions, and statistics for cumulative trading records.
+### Buying your first shares
+
+Money left in the bank earns weekly interest. Buying shares is a separate activity. You use your securities account to buy a share in a company. What you get back depends on the price when you sell and the trading fees.
+
+1. Go to **High Street → Financial Centre → Banking**, open an account and deposit some cash.
+2. In the same building, go to **Securities trading → Securities account** and choose **Open a securities account**. Enter an amount under **Transfer funds** and choose **To securities**. The money moves from the bank to your securities account. The cash in your pocket stays the same.
+3. Return to the **Trading** page. Under **Place an order**, choose a company, enter the number of shares and select **Buy**. The quoted price is for one share. A fee is added to the purchase.
+4. Wait until the next trading day. Shares bought on Friday can be sold from Monday. Select the same company, enter how many shares to sell and select **Sell**. The proceeds go to your securities account. Use **To bank** on the account page to move spendable money back.
+
+**Example.** Buying 10 shares at £2 each costs £21 including the fee. Selling all 10 later at £2.50 each puts £24 in your securities account after the selling fee. Your profit is £3. If the price falls, you can lose money. Even selling at the original price costs you both fees. Some shares also pay a weekly dividend into the securities account while you hold them.
+
+The desk opens weekdays from 09:00 to 17:00. Ordinary trading is enough for your first purchase. Margin, futures and limit orders are covered below.
 
 ### Opening and using bank services
 
@@ -6,7 +17,6 @@ Start by opening an account at the High Street financial centre, then apply for 
 2. Apply separately for a free credit card. Purchases create debt rather than directly consuming deposits. A personal loan is a different service, not another name for available card credit.
 3. Set your preferred payment method before visiting a supported merchant. It tries that method first, then other available methods if necessary. The method actually used becomes the new preference.
 4. Cash-only stalls still require carried cash. Withdraw bank funds if needed. A credit cash advance has a **5% fee**, unlike ordinary card purchases.
-5. Open a separate brokerage account under **Securities trading** and transfer funds from the bank. Brokerage cash, bank deposits and stock value are separate. Shares are bought with brokerage cash.
 
 | Account tier | Account age and highest net-balance requirements                                          | Credit limit                      | Personal-loan limit               | Weekly ATM limit                  |
 | ------------ | ----------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- | --------------------------------- |
@@ -29,23 +39,7 @@ Use **Reserve for bills** at the bank to set money aside for loans, credit cards
 
 Before borrowing, enter an amount and term and choose **Calculate repayments** to see the first payment date, weekly instalment, final payment and total. The estimate uses the current rate and assumes every instalment is paid on time. Recalculate after changing either input. The journal's next payment amount includes the remaining days of a final partial week.
 
-Markets respond to farm progress and raids, Ocean Breeze Cafe prices, adverts, expansion, ingredient rumours and police investigations, Avery’s company outcomes, and Robin’s shop opening, improvements, staff and orchard deliveries. Orchard deliveries to the drinks shop move its quote at the first, fifth and tenth completed order.
-
-<span class="blue">The cafe keeps trading for a week after announcing its expansion. Construction closure is a separate report. Maximum suspicion alone does not mean the police have discovered it. An actual investigation on Cliff Street causes the larger fall.</span> Publicly disclosing the ingredients at reopening also affects the quote.
-
-**Niki’s Photo Studio (NPS)** is tradable, with a **0.04%** weekly distribution. After starting modelling at the studio, first reaching 100, 400 and 1,000 modelling fame affects its quote once at each milestone. The cafe’s advertising campaign also benefits the studio.
-
-Companies can also receive trading-day reports about orders, customers, costs, equipment and delays. These can be positive or negative. Current reports appear at the securities desk, and a read copy of the Financial Daily preserves its printed reports. Routine trading reports pause while the cafe is closed for construction or Robin’s shop is shut.
-
-Ordinary quotes include expected business growth of **0.02%–0.08% per trading day**, depending on risk, with two-way moves of **0.5%–2%** around that expectation. Routine business reports move quotes by **1%–4%**. Larger market shocks occur occasionally, while major story reports follow the actual events. Weekly distributions use current market value: **0.14%** for Mer Shipping, **0.10%** for Elk Industries and the shopping centre, **0.08%** for Avery's company, and **0.03%–0.07%** for the other businesses. Avery's actual payout also follows the shareholder resolution. The orphanage's donated supplies produce their favourable operating report once, after delivery.
-
-**RDS: Robin’s Drinks Shop** is a private partnership owned 50/50, with earnings settled under the partnership agreement. Earlier exchange positions can only be sold or closed. The furniture and tailor shops belong to High Street Shopping Centre rather than listing separately.
-
-**CSN: Connudatus Street Casino** becomes available with Life Simulation. **SCB: Strip Club** and **HSF: Harvest Street Pub** are also listed. The casino and club have relatively high day-to-day volatility and weekly distributions of 0.03%. Chips and brokerage cash remain separate.
-
 ### Shares, financing and futures
-
-Open a bank account, then a brokerage account under **Securities trading**, and transfer money from the bank. The shares page shows quotes, held and sellable quantities, cost basis and profit or loss. Ordinary shares must be paid for in full. Buying and selling charge a fee, and weekly distributions enter brokerage cash.
 
 A long position profits when prices rise; a short position profits when they fall. Financing and futures require a margin deposit, but gains and losses follow the full position value. Choose a security, quantity and leverage, then select **Check the quote** to review the margin, fee and funds required.
 
@@ -80,6 +74,22 @@ Set stop-loss and take-profit orders from the positions page. Triggers use a per
 
 - **Flying Without a Net:** have a losing leveraged position forcibly liquidated. Voluntary closes, stop-loss orders and expiry do not count.
 - **Back on My Feet:** after liquidation leaves collection debt, repay it in full and recover the full loss, including fees, through cumulative net profits from ordinary shares or leveraged trades after that liquidation. Only profits realised by selling or closing count, and later losses reduce your progress. Deposits, loans and dividends do not count. Being taken away to settle the debt ends that recovery attempt.
+
+### Why prices move
+
+Markets respond to farm progress and raids, Ocean Breeze Cafe prices, adverts, expansion, ingredient rumours and police investigations, Avery’s company outcomes, and Robin’s shop opening, improvements, staff and orchard deliveries. Orchard deliveries to the drinks shop move its quote at the first, fifth and tenth completed order.
+
+<span class="blue">The cafe keeps trading for a week after announcing its expansion. Construction closure is a separate report. Maximum suspicion alone does not mean the police have discovered it. An actual investigation on Cliff Street causes the larger fall.</span> Publicly disclosing the ingredients at reopening also affects the quote.
+
+**Niki’s Photo Studio (NPS)** is tradable, with a **0.04%** weekly distribution. After starting modelling at the studio, first reaching 100, 400 and 1,000 modelling fame affects its quote once at each milestone. The cafe’s advertising campaign also benefits the studio.
+
+Companies can also receive trading-day reports about orders, customers, costs, equipment and delays. These can be positive or negative. Current reports appear at the securities desk, and a read copy of the Financial Daily preserves its printed reports. Routine trading reports pause while the cafe is closed for construction or Robin’s shop is shut.
+
+Ordinary quotes include expected business growth of **0.02%–0.08% per trading day**, depending on risk, with two-way moves of **0.5%–2%** around that expectation. Routine business reports move quotes by **1%–4%**. Larger market shocks occur occasionally, while major story reports follow the actual events. Weekly distributions use current market value: **0.14%** for Mer Shipping, **0.10%** for Elk Industries and the shopping centre, **0.08%** for Avery's company, and **0.03%–0.07%** for the other businesses. Avery's actual payout also follows the shareholder resolution. The orphanage's donated supplies produce their favourable operating report once, after delivery.
+
+**RDS: Robin’s Drinks Shop** is a private partnership owned 50/50, with earnings settled under the partnership agreement. Earlier exchange positions can only be sold or closed. The furniture and tailor shops belong to High Street Shopping Centre rather than listing separately.
+
+**CSN: Connudatus Street Casino** becomes available with Life Simulation. **SCB: Strip Club** and **HSF: Harvest Street Pub** are also listed. The casino and club have relatively high day-to-day volatility and weekly distributions of 0.03%. Chips and brokerage cash remain separate.
 
 ### Financial Daily
 

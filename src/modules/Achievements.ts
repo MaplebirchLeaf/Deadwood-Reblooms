@@ -1,6 +1,6 @@
 import definitions from '../assets/achievements.json';
 
-type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Orchard' | 'Robin' | 'StreetLife' | 'Sydney' | 'VanillaPlus' | 'Whitney';
+type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Orchard' | 'Robin' | 'StreetLife' | 'Sydney' | 'Breakthroughs' | 'Whitney';
 
 export default function Achievements(core: typeof maplebirch, module: AchievementModule): void {
   core.tool.onInit(() => {
@@ -58,14 +58,14 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       award('undead-cure-feat', 'Deadwood Back Among the Living', () => !V.statFreeze && !V.replayScene && !V.frozenValues && (V.MoreTransformations?.treasure?.returns ?? 0) > 0);
       break;
     }
-    case 'VanillaPlus': {
-      award('beauty-max', 'Unadorned', () => V.VanillaPlus != null && core.get('VanillaPlus')?.beauty.max === true);
-      award('deviancy-max', 'Beyond Nature', () => V.VanillaPlus != null && core.get('VanillaPlus')?.deviancy.max === true);
-      award('exhibitionism-max', 'Beyond Shame', () => V.VanillaPlus != null && core.get('VanillaPlus')?.exhibitionism.max === true);
-      award('physique-max', 'Unbreakable', () => V.VanillaPlus != null && core.get('VanillaPlus')?.physique.max === true);
-      award('promiscuity-max', 'Every Inch', () => V.VanillaPlus != null && core.get('VanillaPlus')?.promiscuity.max === true);
-      award('willpower-max', 'Sovereign Will', () => V.VanillaPlus != null && core.get('VanillaPlus')?.willpower.max === true);
-      award('vanilla-plus-all-max-feat', 'Every Limit Broken', () => V.VanillaPlus != null && V.VanillaPlus.traits.incorrigible);
+    case 'Breakthroughs': {
+      award('beauty-max', 'Unadorned', () => V.Breakthroughs != null && core.get('Breakthroughs')?.beauty.max === true);
+      award('deviancy-max', 'Beyond Nature', () => V.Breakthroughs != null && core.get('Breakthroughs')?.deviancy.max === true);
+      award('exhibitionism-max', 'Beyond Shame', () => V.Breakthroughs != null && core.get('Breakthroughs')?.exhibitionism.max === true);
+      award('physique-max', 'Unbreakable', () => V.Breakthroughs != null && core.get('Breakthroughs')?.physique.max === true);
+      award('promiscuity-max', 'Every Inch', () => V.Breakthroughs != null && core.get('Breakthroughs')?.promiscuity.max === true);
+      award('willpower-max', 'Sovereign Will', () => V.Breakthroughs != null && core.get('Breakthroughs')?.willpower.max === true);
+      award('vanilla-plus-all-max-feat', 'Every Limit Broken', () => V.Breakthroughs != null && V.Breakthroughs.traits.incorrigible);
       break;
     }
     case 'Finance': {

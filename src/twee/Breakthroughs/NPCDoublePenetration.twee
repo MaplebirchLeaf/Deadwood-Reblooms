@@ -1,0 +1,383 @@
+:: Deadwood Reblooms NPC Double Penetration Widgets [widget]
+
+<!-- 将原版双插状态中的泛称替换为当前两名 NPC，单插时保留原版措辞。 -->
+<<widget 'deadwood-reblooms-double-penetration-status'>>
+  <<set $_npc_double_status_mode to _args[0]>>
+  <<if $_npc_double_status_mode.startsWith('player-')>>
+    <<set $_npc_double_status_orifice to $_npc_double_status_mode.includes('vagina') ? 'vagina' : 'anus'>>
+    <<set $_npc_double_status_first to Number($_npc_double_status_orifice is 'vagina' ? $vaginatarget : $anustarget)>>
+    <<set $_npc_double_status_second to Number($_npc_double_status_orifice is 'vagina' ? $vaginadoubletarget : $anusdoubletarget)>>
+    <<capture $_npc_double_status_first $_npc_double_status_orifice $_npc_double_status_second>><<language>>
+      <<option 'EN'>>
+        <<personselect $_npc_double_status_first>><<combatPersons>> and <<personselect $_npc_double_status_second>><<combatpersons>> penises penetrate your
+        <<if $_npc_double_status_orifice is 'vagina'>>
+          <<pussy>>
+        <<else>>
+          anus
+        <</if>>
+        .
+      <<option 'CN'>>
+        <<personselect $_npc_double_status_first>><<combatperson>>与<<personselect $_npc_double_status_second>><<combatperson>>的阴茎插到你的
+        <<if $_npc_double_status_orifice is 'vagina'>>
+          <<pussy>>
+        <<else>>
+          菊穴
+        <</if>>
+        里。
+    <</language>><</capture>>
+    <<personselect $_npc_double_status_first>>
+  <<else>>
+    <<set $_npc_double_status to maplebirch.get("Breakthroughs").NPCDoublePenetration.state>>
+    <<set $_npc_double_status_orifice to $_npc_double_status_mode.includes('vagina') ? 'vagina' : 'anus'>>
+    <<if maplebirch.get("Breakthroughs").NPCDoublePenetration.visible and $_npc_double_status and $_npc_double_status.recipient is Number($penistarget) and $_npc_double_status.orifice is $_npc_double_status_orifice>>
+      <<capture $_npc_double_status $_npc_double_status_orifice>><<language>>
+        <<option 'EN'>>
+          <<personselect $_npc_double_status.recipient>><<combatPersons>>
+          <<if $_npc_double_status_orifice is 'vagina'>>
+            vagina
+          <<else>>
+            ass
+          <</if>>
+          envelops your penis alongside <<personselect $_npc_double_status.partner>><<combatpersons>> penis.
+        <<option 'CN'>>
+          <<personselect $_npc_double_status.recipient>><<combatperson>>的
+          <<if $_npc_double_status_orifice is 'vagina'>>
+            小穴
+          <<else>>
+            屁股
+          <</if>>
+          包裹着你与<<personselect $_npc_double_status.partner>><<combatperson>>的阴茎。
+      <</language>><</capture>>
+      <<personselect $_npc_double_status.recipient>>
+    <<else>>
+      <<capture $_npc_double_status_orifice>><<language>>
+        <<option 'EN'>>
+          <<combatPersons>>
+          <<if $_npc_double_status_orifice is 'vagina'>>
+            vagina
+          <<else>>
+            ass
+          <</if>>
+          envelops your <<penis>>.
+        <<option 'CN'>>
+          <<combatPersons>>的
+          <<if $_npc_double_status_orifice is 'vagina'>>
+            小穴裹住了
+          <<else>>
+            屁股包裹着
+          <</if>>
+          你的<<penis>>。
+      <</language>><</capture>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 原版中英文使用相同状态入口，名单同时覆盖阴道与肛门双插。 -->
+<<widget 'deadwood-reblooms-double-leglock-targets'>>
+  <<set _npc_double_leg_lock_targets to _args[0]>>
+  <<for _npc_double_leg_lock_index = 0; _npc_double_leg_lock_index lt _npc_double_leg_lock_targets.length; _npc_double_leg_lock_index++>>
+    <<if _npc_double_leg_lock_index gt 0>>
+      <<if _npc_double_leg_lock_index is _npc_double_leg_lock_targets.length - 1>>
+        <<lanSwitch ' and ' '、'>>
+      <<else>>
+        <<lanSwitch ', ' '、'>>
+      <</if>>
+    <</if>>
+    <<personselect _npc_double_leg_lock_targets[_npc_double_leg_lock_index]>><<combatperson>>
+  <</for>>
+<</widget>>
+
+<!-- 双腿锁定、持续和解除操作全部插入者，并沿用原版腿部技能与性行为控制判定。 -->
+<<widget 'deadwood-reblooms-double-leglock-effect'>>
+  <<set $_npc_double_leg_lock_action to _args[0]>>
+  <<if ['NPCDoubleLegLockVagina', 'NPCDoubleLegLockAnus', 'NPCDoubleLegLockKeep'].includes($_npc_double_leg_lock_action)>>
+    <<set _npc_double_leg_lock_targets to []>>
+    <<set $_npc_double_leg_lock_keep to $_npc_double_leg_lock_action is 'NPCDoubleLegLockKeep'>>
+    <<thighskilluse>><<set $feetactiondefault to $_npc_double_leg_lock_keep ? 'NPCDoubleLegLockKeep' : $_npc_double_leg_lock_action>>
+    <<if $_npc_double_leg_lock_keep is false>>
+      <<combatpromiscuity6>>
+    <</if>>
+    <<if $_npc_double_leg_lock_keep is false>>
+      <<set _npc_double_leg_lock_targets to maplebirch.get("Breakthroughs").NPCDoublePenetration.playerPenetrators()>>
+    <<elseif $Breakthroughs.npc_double_penetration and $Breakthroughs.npc_double_penetration.player_leg_lock>>
+      <<set _npc_double_leg_lock_targets to $Breakthroughs.npc_double_penetration.player_leg_lock.targets>>
+    <</if>>
+    <<set $_npc_double_leg_lock_success to _npc_double_leg_lock_targets.length gte 2 and ($Breakthroughs.traits.promiscuity or $gamemode is 'soft' or $gloryhole)>>
+    <<if !$_npc_double_leg_lock_success and _npc_double_leg_lock_targets.length gte 2>>
+      <<set $_npc_double_leg_lock_success to true>>
+      <<for _npc_double_leg_lock_target range _npc_double_leg_lock_targets>>
+        <<set $_npc_double_leg_lock_difficulty to Math.floor((100 - $NPCList[_npc_double_leg_lock_target].pregnancyAvoidance) * ($_npc_double_leg_lock_keep ? 10 : 15))>>
+        <<if !combatSkillCheck('thigh', _npc_double_leg_lock_target, $NPCList[_npc_double_leg_lock_target].fullDescription, $_npc_double_leg_lock_difficulty)>>
+          <<set $_npc_double_leg_lock_success to false>>
+        <</if>>
+      <</for>>
+    <</if>>
+    <<if $_npc_double_leg_lock_success>>
+      <<for _npc_double_leg_lock_target range _npc_double_leg_lock_targets>><<sex 5 'genitals' _npc_double_leg_lock_target>><</for>>
+      <<if $_npc_double_leg_lock_keep is false>>
+        <<brat 2>><<run maplebirch.get("Breakthroughs").NPCDoublePenetration.setPlayerLegLock(_npc_double_leg_lock_targets)>><<set $leglocktarget to _npc_double_leg_lock_targets[0]>>
+        <<set $feetuse to 'legLock'>><<set $feetactiondefault to 'NPCDoubleLegLockKeep'>><<set $speechleglock to 1>>
+      <<else>>
+        <<brat 2>><<set $speechleglock to 1>>
+      <</if>>
+      <span @class="($_npc_double_leg_lock_keep ? 'lewd' : 'lblue')">
+        <<if $_npc_double_leg_lock_keep>>
+          <<lanSwitch 'You keep ' '你继续用腿'>>
+          <<if $position is 'missionary'>>
+            <<lanSwitch 'your legs wrapped around ' '缠住了'>>
+          <<else>>
+            <<lanSwitch 'pushing back against ' '向后压住了'>>
+          <</if>>
+          <<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch ', leaving none of them room to pull away.' '，不让任何人抽身。'>>
+        <<else>>
+          <<lanSwitch 'You ' '你用腿'>>
+          <<if $position is 'missionary'>>
+            <<lanSwitch 'wrap your legs around ' '缠住了'>>
+          <<else>>
+            <<lanSwitch 'push back against ' '向后压住了'>>
+          <</if>>
+          <<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch ', preventing any of them from pulling out.' '，不让任何人抽出。'>>
+        <</if>>
+      </span>
+      <<thighstat>>
+    <<elseif $orgasmdown gte 1>>
+      <<for _npc_double_leg_lock_target range _npc_double_leg_lock_targets>><<sex 5 'genitals' _npc_double_leg_lock_target>><</for>><<set $speechleglock to 1>>
+      <span class="lewd"><<lanSwitch 'As you climax, you ' '高潮时，你用腿更用力地'>>
+      <<if $position is 'missionary'>>
+        <<lanSwitch 'clench around ' '缠住了'>>
+      <<else>>
+        <<lanSwitch 'push back against ' '向后压住了'>>
+      <</if>>
+      <<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch ', preventing any of them from pulling away.' '，不让任何人抽身。'>></span>
+    <<else>>
+      <<set $feetactiondefault to $_npc_double_leg_lock_action>><<set $feetuse to 0>><<set $leglocktarget to undefined>><<run maplebirch.get("Breakthroughs").NPCDoublePenetration.clearPlayerLegLock()>>
+      <<if $_npc_double_leg_lock_keep>>
+        <span class="blue"><<lanSwitch 'You try to keep hold of ' '你试图继续用腿锁住'>><<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch ', but your hold fails.' '，但没能继续困住任何人。'>></span>
+      <<else>>
+        <<lanSwitch 'You try to lock ' '你试图用腿锁住'>><<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch ', but your hold fails.' '，但没能困住任何人。'>>
+      <</if>>
+    <</if>>
+  <<elseif $_npc_double_leg_lock_action is 'NPCDoubleLegLockRelease'>>
+    <<set _npc_double_leg_lock_targets to $Breakthroughs.npc_double_penetration and $Breakthroughs.npc_double_penetration.player_leg_lock ? $Breakthroughs.npc_double_penetration.player_leg_lock.targets : []>>
+    <<set $feetactiondefault to 'NPCDoubleLegLockRelease'>><<set $feetuse to 0>><<set $leglocktarget to undefined>><<run maplebirch.get("Breakthroughs").NPCDoublePenetration.clearPlayerLegLock()>>
+    <<lanSwitch 'You release ' '你松开双腿，放开了'>><<deadwood-reblooms-double-leglock-targets _npc_double_leg_lock_targets>><<lanSwitch '.' '。'>>
+  <</if>>
+<</widget>>
+
+<!-- PC 主动控制双插同伴和自己一同享受，技能、淫乱与意识门槛显示在动作栏。 -->
+<<widget 'deadwood-reblooms-npc-double-pleasure'>>
+  <<set $_npc_double to $Breakthroughs.npc_double_penetration>>
+  <!-- 人类与非人战斗分别读取淫乱和异种癖等级，再组合意识及自愿条件。 -->
+  <<set $_npc_double_pleasure_stat to $enemytype is 'man' ? 'promiscuity' : 'deviancy'>>
+  <<set $_npc_double_pleasure_stat_ready to hasSexStat($_npc_double_pleasure_stat, 5)>>
+  <<set $_npc_double_pleasure_aware to $promiscuityIgnore or ($awareness gte 300 and $_npc_double_pleasure_stat_ready)>>
+  <<set $_npc_double_can_use_pleasure to $Breakthroughs.traits.promiscuity or ($consensual is 1 and $_npc_double_pleasure_aware)>>
+  <<if maplebirch.get("Breakthroughs").NPCDoublePenetration.visible and $_npc_double and $_npc_double_can_use_pleasure and ($Breakthroughs.traits.promiscuity or currentSkillValue('penileskill') gte 800)>>
+    <<set $penisactiondefault to 'NPCDoublePleasure'>>
+    <<combatpromiscuity5>>
+    <<set $_npc_double_recipient to $NPCList[$_npc_double.recipient]>>
+    <<set $_npc_double_partner to $NPCList[$_npc_double.partner]>>
+    <<set $_npc_double_recipient_name to lanSwitch( $_npc_double_recipient.fullDescription, $_npc_double_recipient.fullDescription_CN || $_npc_double_recipient.fullDescription )>>
+    <<set $_npc_double_partner_name to lanSwitch( $_npc_double_partner.fullDescription, $_npc_double_partner.fullDescription_CN || $_npc_double_partner.fullDescription )>>
+    <<set $_npc_double_hole to $_npc_double.orifice is 'vagina' ? 'pussy' : 'anus'>>
+    <<set $_npc_double_hole_cn to $_npc_double.orifice is 'vagina' ? '小穴' : '菊穴'>>
+    <<personselect $_npc_double.recipient>>
+    <<capture $_npc_double_hole $_npc_double_hole_cn $_npc_double_partner_name $_npc_double_recipient_name>><<language>>
+      <<option 'EN'>>
+        You drive in time with <<print $_npc_double_partner_name>>, <span class="lewd">taking pleasure in the two shafts moving together</span> inside <<print $_npc_double_recipient_name+"'s "+$_npc_double_hole>>.
+      <<option 'CN'>>
+        你主动挺身，和<<print $_npc_double_partner_name>>一同抽插，<span class="lewd">享受两根肉棒在<<print $_npc_double_recipient_name>>的<<print $_npc_double_hole_cn>>里一同挤磨</span>。
+    <</language>><</capture>>
+    <<submission 5>>
+    <<sexControl 5 `currentSkillValue("penileskill")` $_npc_double.recipient $_npc_double.partner>>
+    <<penileskilluse>>
+  <<else>>
+    <span class="red"><<lanSwitch 'The double penetration is no longer available.' '双插姿势已经无法继续。'>></span>
+    <<set $penisactiondefault to 'cooperate'>>
+  <</if>>
+<</widget>>
+
+<!-- PC 双插开始：指定当前 NPC 作为原版阴道或肛门的第二名插入者。 -->
+<<widget 'deadwood-reblooms-player-double-begin'>>
+  <<set $_npc_double_orifice to _args[0]>>
+  <<set $_npc_double_partner to _args[1]>>
+  <<set $_npc_double_joined to maplebirch.get("Breakthroughs").NPCDoublePenetration.joinPlayer($_npc_double_partner, $_npc_double_orifice)>>
+  <<if $_npc_double_joined>>
+    <<personselect $_npc_double_partner>>
+    <<set $_npc_double_primary to $_npc_double_orifice is 'vagina' ? $vaginatarget : $anustarget>>
+    <<set $_npc_double_primary_npc to $NPCList[$_npc_double_primary]>>
+    <<set $_npc_double_primary_name to lanSwitch( $_npc_double_primary_npc.fullDescription, $_npc_double_primary_npc.fullDescription_CN || $_npc_double_primary_npc.fullDescription )>>
+    <<if $NPCList[$_npc_double_partner].condom and $NPCList[$_npc_double_partner].condom.willUse is true and $NPCList[$_npc_double_partner].condom.worn is false and !$NPCList[$_npc_double_partner].penisdesc.includes('strap-on')>>
+      <<if $NPCList[$_npc_double_partner].chastity.penis.includes('chastity')>>
+        <<capture $_npc_double_partner>><<language>>
+          <<option 'EN'>>
+            <<He>> tries to put a condom on, but cannot get it over <<his>> <<print $NPCList[$_npc_double_partner].chastity.penis>>. <span class="red"><<He>> quickly gives up.</span>
+          <<option 'CN'>>
+            <<He>>试着戴上避孕套，却怎么也套不过<<his>><<= $NPCList[$_npc_double_partner].chastity.penis.replace("chastity belt","贞操带").replace("chastity cage","贞操笼").replace("anal shield","护肛板")>>。<span class="red"><<He>>很快放弃了。</span>
+        <</language>><</capture>>
+        <<set $NPCList[$_npc_double_partner].condom.willUse to false>>
+      <<else>>
+        <span class="green">
+          <<capture $_npc_double_partner>><<language>>
+            <<option 'EN'>>
+              <<He>> slips <<condomDesc $_npc_double_partner>> on <<his>> penis.
+            <<option 'CN'>>
+              <<He>>给<<his>>肉棒戴上<<condomDesc $_npc_double_partner>>。
+          <</language>><</capture>>
+        </span>
+        <<equipNPCCondom $_npc_double_partner>>
+      <</if>>
+    <</if>>
+    <<if $_npc_double_orifice is 'vagina'>>
+      <<capture $_npc_double_primary_name>><<language>>
+        <<option 'EN'>>
+          <<He>> moves beside <<print $_npc_double_primary_name>> and <span class="blue">presses <<his>> penis against your <<pussy>></span>, crowding the other shaft at your entrance.
+        <<option 'CN'>>
+          <<He>>挤到<<print $_npc_double_primary_name>>身旁，<span class="blue">将肉棒抵在你的<<pussy>>口</span>，与另一根肉棒一同堵住入口。
+      <</language>><</capture>>
+    <<else>>
+      <<capture $_npc_double_primary_name>><<language>>
+        <<option 'EN'>>
+          <<He>> moves beside <<print $_npc_double_primary_name>> and <span class="blue">presses <<his>> penis against your anus</span>, crowding the other shaft at your entrance.
+        <<option 'CN'>>
+          <<He>>挤到<<print $_npc_double_primary_name>>身旁，<span class="blue">将肉棒抵在你的菊穴口</span>，与另一根肉棒一同堵住入口。
+      <</language>><</capture>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- NPC 双插开始：占用第二名 NPC 的阴茎，并补充进入目标时的动作文本。 -->
+<<widget 'deadwood-reblooms-npc-double-begin'>>
+  <<set $_npc_double_orifice to _args[0]>>
+  <<set $_npc_double_partner to _args[1]>>
+  <<set $_npc_double_started to maplebirch.get("Breakthroughs").NPCDoublePenetration.begin($penistarget, $_npc_double_partner, $_npc_double_orifice)>>
+  <<if $_npc_double_started>>
+    <<personselect $_npc_double_partner>>
+    <<set $_npc_double_recipient to $NPCList[$Breakthroughs.npc_double_penetration.recipient]>>
+    <<set $_npc_double_recipient_name to lanSwitch( $_npc_double_recipient.fullDescription, $_npc_double_recipient.fullDescription_CN || $_npc_double_recipient.fullDescription )>>
+    <<if $NPCList[$_npc_double_partner].condom and $NPCList[$_npc_double_partner].condom.willUse is true and $NPCList[$_npc_double_partner].condom.worn is false and !$NPCList[$_npc_double_partner].penisdesc.includes('strap-on')>>
+      <<if $NPCList[$_npc_double_partner].chastity.penis.includes('chastity')>>
+        <<capture $_npc_double_partner>><<language>>
+          <<option 'EN'>>
+            <<He>> tries to put a condom on, but cannot get it over <<his>> <<print $NPCList[$_npc_double_partner].chastity.penis>>. <span class="red"><<He>> quickly gives up.</span>
+          <<option 'CN'>>
+            <<He>>试着戴上避孕套，却怎么也套不过<<his>><<= $NPCList[$_npc_double_partner].chastity.penis.replace("chastity belt","贞操带").replace("chastity cage","贞操笼").replace("anal shield","护肛板")>>。<span class="red"><<He>>很快放弃了。</span>
+        <</language>><</capture>>
+        <<set $NPCList[$_npc_double_partner].condom.willUse to false>>
+      <<else>>
+        <span class="green">
+          <<capture $_npc_double_partner>><<language>>
+            <<option 'EN'>>
+              <<He>> slips <<condomDesc $_npc_double_partner>> on <<his>> penis.
+            <<option 'CN'>>
+              <<He>>给<<his>>肉棒戴上<<condomDesc $_npc_double_partner>>。
+          <</language>><</capture>>
+        </span>
+        <<equipNPCCondom $_npc_double_partner>>
+      <</if>>
+    <</if>>
+    <<if $Breakthroughs.npc_double_penetration.stage is 'penetrated'>>
+      <<if $_npc_double_orifice is 'vagina'>>
+        <<capture $_npc_double_recipient_name>><<language>>
+          <<option 'EN'>>
+            <<He>> pushes <<his>> penis in alongside yours. <<print $_npc_double_recipient_name+"'s">> <span class="pink">pussy stretches around both cocks</span>, squeezing them tightly together as they thrust.
+          <<option 'CN'>>
+            <<He>>将肉棒贴着你的肉棒顶了进去。<<print $_npc_double_recipient_name>>的<span class="pink">小穴被两根肉棒撑开</span>，紧紧夹着你们一同抽插。
+        <</language>><</capture>>
+      <<else>>
+        <<capture $_npc_double_recipient_name>><<language>>
+          <<option 'EN'>>
+            <<He>> pushes <<his>> penis in alongside yours. <<print $_npc_double_recipient_name+"'s">> <span class="pink">anus stretches around both cocks</span>, squeezing them tightly together as they thrust.
+          <<option 'CN'>>
+            <<He>>将肉棒贴着你的肉棒顶了进去。<<print $_npc_double_recipient_name>>的<span class="pink">菊穴被两根肉棒撑开</span>，紧紧夹着你们一同抽插。
+        <</language>><</capture>>
+      <</if>>
+    <<else>>
+      <<capture $_npc_double_orifice $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He>> presses the head of <<his>> penis against <<print $_npc_double_recipient_name+"'s">> <<print $_npc_double_orifice is 'vagina' ? 'pussy' : 'anus'>>, rubbing it against yours as <<he>> tries to squeeze in.
+        <<option 'CN'>>
+          <<He>>将龟头抵在<<print $_npc_double_recipient_name>>的<<print $_npc_double_orifice is 'vagina' ? '小穴' : '菊穴'>>口，贴着你的肉棒来回磨蹭，试图和你一起挤进去。
+      <</language>><</capture>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- NPC 双插回合：以明确的同伴和承受者关系取代原版仅面向 PC 的随机动作文本。 -->
+<<widget 'deadwood-reblooms-npc-double-turn'>>
+  <<if maplebirch.get("Breakthroughs").NPCDoublePenetration.update()>>
+    <<set $_npc_double to $Breakthroughs.npc_double_penetration>>
+    <<set $_npc_double_recipient to $NPCList[$_npc_double.recipient]>>
+    <<set $_npc_double_recipient_name to lanSwitch( $_npc_double_recipient.fullDescription, $_npc_double_recipient.fullDescription_CN || $_npc_double_recipient.fullDescription )>>
+    <<if $_npc_double.stage is 'penetrated'>>
+      <<capture $_npc_double $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He_Short>> keeps close beside you, <<his>> hips driving in the same rough rhythm as <span class="pink">both cocks grind inside <<print $_npc_double_recipient_name+"'s">> <<print $_npc_double.orifice is 'vagina' ? 'pussy' : 'anus'>></span>.
+        <<option 'CN'>>
+          <<He_Short>>紧贴在你身旁，胯部随着你的动作一同挺动，<span class="pink">两根肉棒在<<print $_npc_double_recipient_name>>的<<print $_npc_double.orifice is 'vagina' ? '小穴' : '菊穴'>>里挤磨</span>。
+      <</language>><</capture>>
+    <<elseif $_npc_double.stage is 'imminent'>>
+      <<capture $_npc_double $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He_Short>> crowds against you and pushes harder, <span class="purple"><<his>> tip squeezing beside yours at <<print $_npc_double_recipient_name+"'s">> <<print $_npc_double.orifice is 'vagina' ? 'pussy' : 'anus'>></span>.
+        <<option 'CN'>>
+          <<He_Short>>贴着你继续用力，<span class="purple">龟头抵着你的肉棒，一同挤向<<print $_npc_double_recipient_name>>的<<print $_npc_double.orifice is 'vagina' ? '小穴' : '菊穴'>></span>。
+      <</language>><</capture>>
+    <<else>>
+      <<capture $_npc_double $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He_Short>> <span class="purple">grinds <<his>> tip against yours at <<print $_npc_double_recipient_name+"'s">> <<print $_npc_double.orifice is 'vagina' ? 'pussy' : 'anus'>></span>, searching for room to press in beside you.
+        <<option 'CN'>>
+          <<He_Short>><span class="purple">把龟头贴着你的肉棒，在<<print $_npc_double_recipient_name>>的<<print $_npc_double.orifice is 'vagina' ? '小穴' : '菊穴'>>口来回磨蹭</span>，寻找与你一同挤进去的空隙。
+      <</language>><</capture>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- NPC 双插射精：将第二名 NPC 的精液结算给被 PC 插入的目标，而不是 PC。 -->
+<<widget 'deadwood-reblooms-npc-double-ejaculation'>>
+  <<set $_npc_double to $Breakthroughs.npc_double_penetration>>
+  <<set $_npc_double_recipient to $NPCList[$_npc_double.recipient]>>
+  <<set $_npc_double_partner to $NPCList[$_npc_double.partner]>>
+  <<set $_npc_double_recipient_name to lanSwitch( $_npc_double_recipient.fullDescription, $_npc_double_recipient.fullDescription_CN || $_npc_double_recipient.fullDescription )>>
+  <<set $_npc_double_hole to $_npc_double.orifice is 'vagina' ? 'pussy' : 'anus'>>
+  <<set $_npc_double_hole_cn to $_npc_double.orifice is 'vagina' ? '小穴' : '菊穴'>>
+  <<set $_npc_double_depth to $_npc_double.stage is 'penetrated' ? 'deep' : $_npc_double.stage is 'imminent' ? 'imminent' : 'outside'>>
+  <<if npcHasStrapon($_npc_double.partner)>>
+    <<language>>
+      <<option 'EN'>>
+        <<He>> shudders and grinds the strap-on against your penis.
+      <<option 'CN'>>
+        <<He>>浑身颤抖，绑带阳具紧贴着你的肉棒摩擦。
+    <</language>>
+  <<elseif _condomResult is 'contained'>>
+    <<language>>
+      <<option 'EN'>>
+        <<He>> groans beside you, <<his>> condom swelling with every pulse.
+      <<option 'CN'>>
+        <<He>>贴着你的肉棒，低吼着一股股射进避孕套，直至套身鼓胀。
+    <</language>>
+  <<else>>
+    <<if _condomResult is 'leaked'>>
+      <span class="red"><<lanSwitch 'The condom broke.' '避孕套破了。'>></span>
+    <<elseif _condomResult is 'burst'>>
+      <span class="red"><<lanSwitch 'The tip of the condom bursts open.' '避孕套顶端爆开了。'>></span>
+    <</if>>
+    <<if $_npc_double.stage is 'penetrated'>>
+      <<capture $_npc_double_hole $_npc_double_hole_cn $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He>> rams in beside you and groans, <<his>> penis pulsing against yours as thick semen spills deep into <<print $_npc_double_recipient_name+"'s "+$_npc_double_hole>>.
+        <<option 'CN'>>
+          <<He>>贴着你猛顶到底，肉棒抵着你的肉棒一阵抽搐，将浓稠的精液灌进<<print $_npc_double_recipient_name>>的<<print $_npc_double_hole_cn>>深处。
+      <</language>><</capture>>
+    <<else>>
+      <<capture $_npc_double_hole $_npc_double_hole_cn $_npc_double_recipient_name>><<language>>
+        <<option 'EN'>>
+          <<He>> groans and ejaculates before <<he>> can force <<his>> way in, splattering semen across <<print $_npc_double_recipient_name+"'s "+$_npc_double_hole>> and your penis.
+        <<option 'CN'>>
+          <<He>>还没能完全挤进去便低吼着射了出来，浓稠的精液溅满<<print $_npc_double_recipient_name>>的<<print $_npc_double_hole_cn>>和你的肉棒。
+      <</language>><</capture>>
+    <</if>>
+    <<npcPregnancyRoll $_npc_double_recipient.fullDescription $_npc_double_recipient.type $_npc_double_partner.fullDescription $_npc_double_partner.type $_npc_double.orifice $_npc_double_depth $location 1 $_npc_double.recipient >>
+  <</if>>
+<</widget>>

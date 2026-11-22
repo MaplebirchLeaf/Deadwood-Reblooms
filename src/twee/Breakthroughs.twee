@@ -1,0 +1,434 @@
+:: Deadwood Reblooms Vanilla Plus Widgets [widget]
+
+<!-- 主动离开或昏厥后按镜面来源提供出口，出口 passage 各自完成 location 与状态收尾。 -->
+<<widget 'deadwood-reblooms-deviancy-mirror-return'>>
+  <<if _args[0]>>
+    <<set $outside to 0>><<set $location to 'tentworld'>><<effects>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _args[0] is 'passout'>>
+          You wake on the floor. The mirror above you is still, and the plain is gone.
+        <<else>>
+          You step through the mirror. The plain falls away behind the glass.
+        <</if>>
+      <<option 'CN'>>
+        <<if _args[0] is 'passout'>>
+          你在地板上醒来。头顶的镜面纹丝不动，平原已经消失。
+        <<else>>
+          你穿过镜面。平原在镜后褪去。
+        <</if>>
+    <</language>>
+    <br><br>
+  <</if>>
+  <<set _mirror_return to $Breakthroughs.deviancy.mirror>>
+  <<if _mirror_return is 'home'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Home'>><</lanLink>>
+  <<elseif _mirror_return is 'farm'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Farm'>><</lanLink>>
+  <<elseif _mirror_return is 'tower'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Tower'>><</lanLink>>
+  <<elseif _mirror_return is 'temple'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Temple'>><</lanLink>>
+  <<elseif _mirror_return is 'sirris'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Sirris'>><</lanLink>>
+  <<elseif _mirror_return is 'kylar'>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Kylar'>><</lanLink>>
+  <<elseif _mirror_return and _mirror_return.startsWith('property:')>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Property'>><</lanLink>>
+  <<else>>
+    <<lanLink ['Continue', '继续'] 'Bedroom'>><<set $location to 'home'>><<set $outside to 0>><</lanLink>>
+  <</if>>
+<</widget>>
+
+<!-- 镜子出口统一结束触手世界，并按实际出口结算成就。未指定出口时只清理状态。 -->
+<<widget 'deadwood-reblooms-mirror-exit'>>
+  <<effects>><<tentacleworldend>>
+  <<if _args[0] and $Breakthroughs.deviancy.mirror and $Breakthroughs.deviancy.mirror isnot _args[0]>>
+    <<earnFeat 'Beyond the Mirror'>>
+  <</if>>
+  <<set $Breakthroughs.deviancy.mirror to ''>>
+<</widget>>
+
+<!-- 属性达到第七级上限后，显示本轮实际获得的特质，属性突破提示仍由各自场景负责。 -->
+<<widget 'deadwood-reblooms-trait-unlocks'>>
+  <<set $_unlocked_traits to maplebirch.get("Breakthroughs").unlockTraits()>>
+  <<for _trait range $_unlocked_traits>>
+    <<set _trait_name to maplebirch.t(`deadwood-reblooms:Breakthroughs:traits:${_trait}:name`)>>
+    <<set $_trait_notice to maplebirch.t('deadwood-reblooms:Breakthroughs:traits:unlocked').replace('{name}', _trait_name)>>
+    <span @class="_trait is 'incorrigible' ? 'silver' : ['exhibitionism', 'deviancy', 'promiscuity'].includes(_trait) ? 'lustful' : 'gold'"><<= $_trait_notice>></span><br>
+  <</for>>
+<</widget>>
+
+<!-- 属性突破结算：解锁上限并显示提示。 -->
+<<widget 'deadwood-reblooms-unlock'>>
+  <<set $Breakthroughs.lock[_args[0]] to true>>
+  <<set $_unlock_name to maplebirch.get('Breakthroughs').progress.find(item => item.id is _args[0]).name>>
+  <span class="gold"><<= maplebirch.t('deadwood-reblooms:Breakthroughs:unlock').replace('{name}', window.lanSwitch($_unlock_name))>></span><br>
+<</widget>>
+
+<!-- 属性面板扩展：突破后追加第七档，拉满时统一显示 7/7。 -->
+<<widget 'deadwood-reblooms-characteristics-degrees-display'>>
+  <<if $Breakthroughs.lock.physique>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to `Your body is ${$player.bodyshape === 'soft' ? 'powerful' : 'perfectly conditioned'} and at its peak.`>>
+      <<option 'CN'>>
+        <<set $_display_text to `你的身体${$player.bodyshape === 'soft' ? '强壮' : '健美'}且已臻巅峰。`>>
+    <</language>>
+    <<set _physiqueConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('physique')>>
+    <<run _physiqueConfig.states.push({ requiredValue: _physiqueConfig.maxValue, level: 7, color: 'gold', description: $_display_text })>>
+    <<if $physique gte _physiqueConfig.maxValue>>
+      <<set _physiqueConfig.percent to 100>>
+    <</if>>
+  <</if>>
+
+  <<if $Breakthroughs.lock.willpower>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to 'Your will is unshakable.'>>
+      <<option 'CN'>>
+        <<set $_display_text to '你坚毅不可撼动。'>>
+    <</language>>
+    <<set _willpowerConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('willpower')>>
+    <<run _willpowerConfig.states.push({ requiredValue: _willpowerConfig.maxValue, level: 7, color: 'gold', description: $_display_text })>>
+    <<if $willpower gte _willpowerConfig.maxValue>>
+      <<set _willpowerConfig.percent to 100>>
+    <</if>>
+  <</if>>
+
+  <<if $Breakthroughs.lock.beauty>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to 'Your beauty is transcendent.'>>
+      <<option 'CN'>>
+        <<set $_display_text to '你的容貌超凡脱俗。'>>
+    <</language>>
+    <<set _beautyConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('beauty')>>
+    <<run _beautyConfig.states.push({ requiredValue: _beautyConfig.maxValue, level: 7, color: 'gold', description: $_display_text })>>
+    <<if $beauty gte _beautyConfig.maxValue>>
+      <<set _beautyConfig.percent to 100>>
+    <</if>>
+  <</if>>
+
+  <<if $Breakthroughs.lock.promiscuity>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to 'You are consumed by your lust.'>>
+      <<option 'CN'>>
+        <<set $_display_text to '你已被欲望吞噬。'>>
+    <</language>>
+
+    <<set _promiscuityConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('promiscuity')>>
+    <<run _promiscuityConfig.states.push({ requiredValue: _promiscuityConfig.maxValue, level: 7, color: 'lustful', description: $_display_text })>>
+    <<if $promiscuity gte _promiscuityConfig.maxValue>>
+      <<set _promiscuityConfig.percent to 100>>
+    <</if>>
+  <</if>>
+
+  <<if $Breakthroughs.lock.exhibitionism>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to 'The pleasure of nakedness drives you to rapture.'>>
+      <<option 'CN'>>
+        <<set $_display_text to '赤裸之欢愉教你神魂颠倒。'>>
+    <</language>>
+    <<set _exhibitionismConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('exhibitionism')>>
+    <<run _exhibitionismConfig.states.push({ requiredValue: _exhibitionismConfig.maxValue, level: 7, color: 'lustful', description: $_display_text })>>
+    <<if $exhibitionism gte _exhibitionismConfig.maxValue>>
+      <<set _exhibitionismConfig.percent to 100>>
+    <</if>>
+  <</if>>
+
+  <<if $Breakthroughs.lock.deviancy>>
+    <<language>>
+      <<option 'EN'>>
+        <<set $_display_text to 'Taboo instincts now rule you.'>>
+      <<option 'CN'>>
+        <<set $_display_text to '禁忌本能正在主宰你。'>>
+    <</language>>
+    <<set _deviancyConfig.maxValue to maplebirch.get("Breakthroughs").ceiling('deviancy')>>
+    <<run _deviancyConfig.states.push({ requiredValue: _deviancyConfig.maxValue, level: 7, color: 'lustful', description: $_display_text })>>
+    <<if $deviancy gte _deviancyConfig.maxValue>>
+      <<set _deviancyConfig.percent to 100>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 露出癖战斗效果：达到特质后调整控制、压力与欲望。 -->
+<<widget 'deadwood-reblooms-exhibitionism-trait-effects'>>
+  <<if $Breakthroughs.traits.exhibitionism and !$desperateaction and _args[0] isnot 6>>
+    <<set $_exhibitionism_level to _args[0]>>
+    <<if $control lt $controlmax>>
+      <<control $controlmax>><<gggcontrol>>
+    <</if>>
+    <<stress $_exhibitionism_level -300>><<lstress>><<arousal `$_exhibitionism_level * 100`>><<garousal>>
+  <</if>>
+<</widget>>
+
+<!-- 原版地图的相邻地点与移动组件仍负责路线和效果，特质只补足白天裸露时被隐藏的链接。 -->
+<<widget 'deadwood-reblooms-public-walk-links'>>
+  <<if maplebirch.get("Breakthroughs").exhibitionism.canRoamTown and $map.available and $map.available[$passage]>>
+    <<set _route_widgets to { 'Domus Street': 'domus', 'Barb Street': 'barb', 'Danube Street': 'danube', 'Connudatus Street': 'connudatus', 'Cliff Street': 'cliff', 'Wolf Street': 'wolf', 'High Street': 'high', 'Starfish Street': 'starfish', 'Nightingale Street': 'nightingale', 'Oxford Street': 'oxford', 'Mer Street': 'mer', 'Elk Street': 'elk', 'Harvest Street': 'harvest', 'Residential Alleyways': 'residential', 'Commercial Alleyways': 'commercial', 'Industrial Alleyways': 'industrial', 'Park': 'park' }>>
+    <<if Time.dayState isnot 'night'>>
+      <<set _walk_targets to $map.available[$passage].filter(target => _route_widgets[target] && !$link_table.some(link => link.includes('|' + target + ']]')) )>>
+      <<if _walk_targets.length>>
+        <<add_link `'<br>' + lanSwitch('Public walk', '公开裸行') + '<br>'`>><<hideDisplay>>
+        <<for _target range _walk_targets>>
+          <<run maplebirch.SugarCube.Wikifier.wikifyEval('<<' + _route_widgets[_target] + '>>')>>
+        <</for>>
+      <</if>>
+    <</if>>
+    <<for _walk_index to 0; _walk_index lt $link_table.length; _walk_index++>>
+      <<set _walk_destination to $link_table[_walk_index].split('|')[1]>>
+      <<if _walk_destination>>
+        <<set _walk_destination to _walk_destination.split(']]')[0]>>
+      <</if>>
+      <<if $map.available[$passage].includes(_walk_destination) and $link_table[_walk_index].includes('<<pass 5>>') and !$link_table[_walk_index].includes('<<exhibitionism6>>')>>
+        <<set $link_table[_walk_index] to $link_table[_walk_index].replace('<<pass 5>>', '<<pass 5>><<exhibitionism6>><<fameexhibitionism 5>>')>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-public-home-exit'>>
+  <<set _deadwood_public_fully_naked to ['over_upper', 'upper', 'under_upper', 'over_lower', 'lower', 'under_lower'].every(slot => $worn[slot].name === 'naked')>>
+  <<if _deadwood_public_fully_naked>>
+    <<lanSwitch 'Domus Street is busy beyond the door. One step outside, and everyone passing by will see your naked body.' '门外就是人来人往的宅邸街。只要跨出这道门，过路人就会把你赤裸的身体看个清楚。'>>
+    <<set _deadwood_public_exit_label to ['Walk out with nothing on and let the whole street see you (0:01)', '故意一丝不挂地走上街，任所有人看个清楚 (0:01)']>>
+  <<else>>
+    <<lanSwitch 'People are passing just outside. What you are wearing cannot hide your exposed body from their eyes.' '门外不时有人经过。身上的衣物遮不住暴露的身体。只要走出去，就得迎上那些目光。'>>
+    <<set _deadwood_public_exit_label to ['Walk onto the street exposed and let passers-by stare (0:01)', '带着暴露的身体走上街，任路人打量 (0:01)']>>
+  <</if>>
+  <br><br>
+  <<dooricon 'orphanage'>><<lanLink _deadwood_public_exit_label 'Domus Street'>><<pass 1>><<exhibitionism6>><<fameexhibitionism 5>><</lanLink>>
+  <br>
+<</widget>>
+
+<!-- 日常挣脱入口：体能足够时允许玩家挣断可破坏的束缚。 -->
+<<widget 'deadwood-reblooms-physique-break-bindings'>>
+  <<if breakableSoftBinding()>>
+    <<undobindingsicon>><<lanLink ['Break your bindings', '挣断束缚'] $passage>>
+      <<if pcAreArmsBound('any')>>
+        <<if pcAreArmsBound('right') and $worn.handheld.name isnot 'naked'>>
+          <<handheldruined>>
+        <</if>>
+        <<arm_unbind>>
+      <</if>>
+      <<set $_legs_bound to ['ropes', 'vines'].includes($worn.feet.name)>>
+      <<set $_legs_bound to $_legs_bound or [$feetuse, $leftleg, $rightleg].includes('bound')>>
+      <<if $_legs_bound and !['ankle cuffs', 'ball and chain'].includes($worn.feet.name)>>
+        <<leg_unbind>>
+      <</if>>
+      <<if $head is 'bound'>>
+        <<set $head to 0>>
+      <</if>>
+    <</lanLink>> <<note `lanSwitch('Physique', '体能')` 'gold'>>
+    <br>
+  <</if>>
+<</widget>>
+
+<!-- 战斗挣脱结算：消耗体能突破效果并解除指定部位束缚。 -->
+<<widget 'deadwood-reblooms-physique-combat-break'>>
+  <<set $Breakthroughs.physique.break_used to true>>
+  <<switch _args[0]>>
+    <<case 'arms'>>
+      <<arm_unbind>>
+      <span class="teal"><<lanSwitch 'You flex hard. The bindings bite into your skin, then snap.' '你猛然发力。束缚勒进皮肤，随后应声断裂。'>></span>
+    <<case 'legs'>>
+      <<leg_unbind>>
+      <<set $_break_free_text to lanSwitch( 'You spread your legs with all your strength. The bindings strain, then tear apart.', '你用尽力气分开双腿。束缚被拉紧，随即撕裂。' )>>
+      <span class="teal"><<= $_break_free_text>></span>
+    <<case 'head'>>
+      <<set $head to 0>>
+      <span class="teal"><<lanSwitch 'You wrench your head back and rip yourself free.' '你猛地向后仰头，从束缚中挣脱出来。'>></span>
+  <</switch>>
+<</widget>>
+
+<!-- 诡异镜入口：已发现镜面且通道开放时进入触手平原。 -->
+<<widget 'deadwood-reblooms-deviancy-eerie-mirror-link'>>
+  <<silently>>
+    <<set $_banish_available to !pcAreArmsBound('both') and $angel gte 4 and $angelBanish gte 1>>
+    <<set $_show_mirror_link to _args[0] is ($_banish_available ? 1 : 0) and maplebirch.get("Breakthroughs").deviancy.mirrorOpen and maplebirch.get("Breakthroughs").deviancy.discovered('home')>>
+  <</silently>>
+  <<if $_show_mirror_link>>
+    <<deadwood-reblooms-deviancy-mirror-enter-link 'home'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-deviancy-mirror-enter-link'>>
+  <<set $_mirror to _args[0], $_mirror_property to _args[0] is 'property' ? maplebirch.get('Finance')?.realEstate.current?.id : undefined, $_mirror_source to $passage, $_mirror_used to false>>
+  <<if maplebirch.get('Breakthroughs')?.deviancy.mirrorOpen and maplebirch.get('Breakthroughs').deviancy.discovered($_mirror, $_mirror_property)>>
+    <br>
+    <<capture $_mirror $_mirror_property $_mirror_source $_mirror_used>>
+      <<mirroricon 'blood'>><<lanLink ['Step through the eerie mirror', '穿过诡异镜面']>>
+        <<if !$_mirror_used and $passage is $_mirror_source and maplebirch.get('Breakthroughs')?.deviancy.mirrorOpen
+            and maplebirch.get('Breakthroughs').deviancy.discovered($_mirror, $_mirror_property)
+            and ($_mirror isnot 'property' or (maplebirch.get('Finance')?.realEstate.current?.id is $_mirror_property and maplebirch.get('Finance').realEstate.owns($_mirror_property)))
+            and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+          <<set $_mirror_used to true, $Breakthroughs.deviancy.mirror to $_mirror is 'property' ? 'property:' + $_mirror_property : $_mirror>>
+          <<if $_mirror is 'property'>><<set $Breakthroughs.deviancy.mirror_property to $_mirror_property>><</if>>
+          <<run maplebirch.get('Breakthroughs').deviancy.enter()>>
+          <<goto 'Deadwood Reblooms Deviancy Mirror Enter'>>
+        <</if>>
+      <</lanLink>>
+    <</capture>>
+    <<note `lanSwitch('Deviancy', '异种癖')` 'red'>>
+    <br>
+  <</if>>
+<</widget>>
+
+<!-- 诡异镜出口：按触手平原坐标显示已经发现的返回地点。 -->
+<<widget 'deadwood-reblooms-deviancy-mirror-hint'>>
+  <<set _mirror_locations to $Breakthroughs.deviancy.mirror_locations>>
+  <<set $_mirror_targets to []>>
+  <<if maplebirch.get('Sydney')>>
+    <<deadwood-reblooms-sirris-estate-presence>>
+  <</if>>
+  <<set _sirris_mirror_ready to maplebirch.get('Sydney')
+    and $SydneyExpansion.estate.invited and isLoveInterest('Sydney') and _sydney_at_estate>>
+  <<set _kylar_mirror_ready to maplebirch.get('Kylar')
+    and $KylarExpansion.stay_invited and isLoveInterest('Kylar')
+    and C.npc.Kylar.state is 'active'
+    and (Time.hour gte 18 or getKylarLocation().area is 'manor_bedroom')
+    and (!maplebirch.get('Finance') or !maplebirch.get("Finance").realEstate.residenceOf('Kylar'))>>
+  <<if _mirror_locations.home and maplebirch.get("Breakthroughs").deviancy.discovered('home')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.home), EN: 'your bedroom mirror', CN: '卧室的镜子'})>>
+  <</if>>
+  <<for _property range (maplebirch.get("Finance")?.realEstate.properties ?? [])>>
+    <<set $_coordinates to _mirror_locations['property:' + _property.id]>>
+    <<if $_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)
+      and maplebirch.get("Finance").realEstate.owns(_property.id)
+      and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+      <<run $_mirror_targets.push({
+        north: $_coordinates.north,
+        east: $_coordinates.east,
+        EN: _property.name.EN + ' mirror',
+        CN: _property.name.CN + '的镜子'
+      })>>
+    <</if>>
+  <</for>>
+  <<if _mirror_locations.farm and maplebirch.get("Breakthroughs").deviancy.discovered('farm')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.farm), EN: 'the farm mirror', CN: '农场的镜子'})>>
+  <</if>>
+  <<if _mirror_locations.tower and maplebirch.get("Breakthroughs").deviancy.discovered('tower')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.tower), EN: 'the tower mirror', CN: '高塔的镜子'})>>
+  <</if>>
+  <<if _mirror_locations.temple and maplebirch.get("Breakthroughs").deviancy.discovered('temple')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.temple), EN: 'the temple mirror', CN: '神殿宿舍的镜子'})>>
+  <</if>>
+  <<if _mirror_locations.sirris and _sirris_mirror_ready and maplebirch.get("Breakthroughs").deviancy.discovered('sirris')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.sirris), EN: "Sydney's bedroom mirror", CN: '悉尼卧室的镜子'})>>
+  <</if>>
+  <<if _mirror_locations.kylar and _kylar_mirror_ready and maplebirch.get("Breakthroughs").deviancy.discovered('kylar')>>
+    <<run $_mirror_targets.push({...(_mirror_locations.kylar), EN: "Kylar's bedroom mirror", CN: '凯拉尔卧室的镜子'})>>
+  <</if>>
+  <!-- 只提示最近的异地出口。同格出口由下方真实链接显示，无需方向提示。 -->
+  <<set $_nearest_mirror to null>><<set $_nearest_distance to 100>>
+  <<for _target range $_mirror_targets>>
+    <<set _distance to Math.abs(_target.north - $tentnorth) + Math.abs(_target.east - $tenteast)>>
+    <<if _distance gt 0 and _distance lt $_nearest_distance>>
+      <<set $_nearest_mirror to _target>><<set $_nearest_distance to _distance>>
+    <</if>>
+  <</for>>
+  <<if $_nearest_mirror>>
+    <<set $_north_step to Math.sign($_nearest_mirror.north - $tentnorth)>>
+    <<set $_east_step to Math.sign($_nearest_mirror.east - $tenteast)>>
+    <<set $_direction_en to
+      ($_north_step gt 0 ? 'north' : $_north_step lt 0 ? 'south' : '') +
+      ($_east_step gt 0 ? 'east' : $_east_step lt 0 ? 'west' : '')>>
+    <<set $_direction_cn to
+      ($_east_step gt 0 ? '东' : $_east_step lt 0 ? '西' : '') +
+      ($_north_step gt 0 ? '北' : $_north_step lt 0 ? '南' : '')>>
+    <span class='purple'>
+      <<capture $_direction_cn $_direction_en $_nearest_mirror>><<language>>
+        <<option 'EN'>>
+          You feel a faint pull from <<= $_nearest_mirror.EN>> to the <<= $_direction_en>>.
+        <<option 'CN'>>
+          你隐约感到<<= $_nearest_mirror.CN>>在<<= $_direction_cn>>方牵引着你。
+      <</language>><</capture>>
+    </span><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-deviancy-mirror-exits'>>
+  <<if $tentacleEntrance is 'mirror' and $Breakthroughs.deviancy.mirror>>
+    <<set _mirror_locations to $Breakthroughs.deviancy.mirror_locations>>
+    <<deadwood-reblooms-deviancy-mirror-hint>>
+    <<if _mirror_locations.home
+      and $tentnorth is _mirror_locations.home.north
+      and $tenteast is _mirror_locations.home.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('home')>>
+      <<mirroricon 'blood'>><<lanLink ['Climb through the bedroom mirror', '从卧室镜子爬出去'] 'Deadwood Reblooms Deviancy Mirror Home'>><</lanLink>>
+      <br>
+    <</if>>
+    <<for _property range (maplebirch.get("Finance")?.realEstate.properties ?? [])>>
+      <<capture _property>>
+        <<set _mirror_coordinates to _mirror_locations['property:' + _property.id]>>
+        <<if _mirror_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)
+          and maplebirch.get("Finance").realEstate.owns(_property.id)
+          and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+          <<if $tentnorth is _mirror_coordinates.north and $tenteast is _mirror_coordinates.east>>
+            <<mirroricon 'blood'>><<lanLink [_property.mirror_label.EN, _property.mirror_label.CN] 'Deadwood Reblooms Deviancy Mirror Property'>>
+              <<set $Breakthroughs.deviancy.mirror_property to _property.id>>
+            <</lanLink>>
+            <br>
+          <</if>>
+        <</if>>
+      <</capture>>
+    <</for>>
+    <<if _mirror_locations.farm
+      and $tentnorth is _mirror_locations.farm.north
+      and $tenteast is _mirror_locations.farm.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('farm')>>
+      <<mirroricon 'blood'>><<lanLink ['Climb through the farm mirror', '从农场镜子爬出去'] 'Deadwood Reblooms Deviancy Mirror Farm'>><</lanLink>>
+      <br>
+    <</if>>
+    <<if _mirror_locations.tower
+      and $tentnorth is _mirror_locations.tower.north
+      and $tenteast is _mirror_locations.tower.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('tower')>>
+      <<mirroricon 'blood'>><<lanLink ['Climb through the tower mirror', '从高塔镜子爬出去'] 'Deadwood Reblooms Deviancy Mirror Tower'>><</lanLink>>
+      <br>
+    <</if>>
+    <<if _mirror_locations.temple
+      and $tentnorth is _mirror_locations.temple.north
+      and $tenteast is _mirror_locations.temple.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('temple')>>
+      <<mirroricon 'blood'>><<lanLink ['Climb through the temple mirror', '从神殿宿舍的镜子爬出去'] 'Deadwood Reblooms Deviancy Mirror Temple'>><</lanLink>>
+      <br>
+    <</if>>
+    <<if _mirror_locations.sirris and _sirris_mirror_ready
+      and $tentnorth is _mirror_locations.sirris.north
+      and $tenteast is _mirror_locations.sirris.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('sirris')>>
+      <<mirroricon 'blood'>><<lanLink ["Climb through Sydney's bedroom mirror", '从悉尼卧室的镜子爬出去'] 'Deadwood Reblooms Deviancy Mirror Sirris'>><</lanLink>><br>
+    <</if>>
+    <<if _mirror_locations.kylar and _kylar_mirror_ready
+      and $tentnorth is _mirror_locations.kylar.north
+      and $tenteast is _mirror_locations.kylar.east
+      and maplebirch.get("Breakthroughs").deviancy.discovered('kylar')>>
+      <<mirroricon 'blood'>><<lanLink ["Climb through Kylar's bedroom mirror", '从凯拉尔房里的镜子钻出'] 'Deadwood Reblooms Deviancy Mirror Kylar'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 意志突破入口：条件满足时允许再次潜向符文。 -->
+<<widget 'deadwood-reblooms-willpower-unlock'>>
+  <<if maplebirch.get("Breakthroughs").willpower.unlock>>
+    <<swimicon 'down'>><<lanLink ["Dive towards the rune again", "再次潜向符文"] "Deadwood Reblooms Willpower Unlock 1">><<wraith_pass 2>><</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+
+<<widget 'deadwood-reblooms-trait-attitudes'>>
+  <<set _trait_module to maplebirch.get('Breakthroughs')>>
+  <<if _trait_module.divineTransformations.fallenAngel>>
+    <label><<checkbox '$Breakthroughs.attitudes.iron_will' false true autocheck>><<lanSwitch 'Being overwhelmed by pleasure' '被快感冲昏头脑'>><br>
+    <span class='black small-description'><i><<lanSwitch 'If unchecked, growing arousal can bring you to climax during everyday activities. Masturbation, combat and Gwylan\'s ritual are unaffected.' '取消勾选此项，你在平时也可能因兴奋积累而高潮。自慰、战斗与格威岚的仪式不受影响。'>></i></span></label><br>
+  <</if>>
+  <<if _trait_module.sadomasochist>>
+    <label><<checkbox '$Breakthroughs.attitudes.sadomasochist' true false autocheck>><<lanSwitch 'Reflecting on the pain you have given and received' '反思你施加和承受过的折磨'>><br>
+    <span class='black small-description'><i><<lanSwitch 'If unchecked, your taste for giving and receiving pain will no longer fade with time.' '取消勾选此项，你对施加和承受折磨的兴趣就不会随着日子过去而减退。'>></i></span></label><br>
+  <</if>>
+<</widget>>

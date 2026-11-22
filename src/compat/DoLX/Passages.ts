@@ -20,7 +20,7 @@ export default function Passages(maplebirch: MaplebirchCore): void {
   for (const rule of zone.widgetPassage['Widgets State Man'] ?? []) {
     if (rule.applybefore?.includes('Math.round($enemyarousal)')) rule.expected = 17;
   }
-  if (maplebirch.get('Psyche')) {
+  if (maplebirch.get('Resolve')) {
     // DoLX 在天气活动后才推进一小时，恢复移到实际睡满后，按完成时所在的游戏日计入额度。
     const recovery = zone.widgetPassage['Widgets Sleep']?.find(rule => rule.src === '<<set Weather.BodyTemperature.addActivity("sleep")>>' && rule.applyafter === '<<psyche-sleep>>');
     if (recovery && maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Sleep')?.content.includes('<<set $sleepTimePassing to false>>')) {
@@ -173,20 +173,20 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     srcmatch: /<<namedNpcComments (namedNpcInSlot\(_n\) _n)>>/
   }));
   // DoLX 五级动作本身能在原版上限后继续缓慢成长，只有原生结算未增长时才累计模组补偿。
-  if (maplebirch.get('VanillaPlus')) {
+  if (maplebirch.get('Breakthroughs')) {
     const deviancy = (zone.widgetPassage['Widgets Deviancy'] ??= []);
     for (const name of ['deviancyN', 'combatdeviancyN']) {
       deviancy.push({ src: `<<widget "${name}">>`, applyafter: '<<set $_deadwood_deviancy_before to $deviancy>>', expected: 1 });
     }
     for (const rule of deviancy) {
       for (const field of ['applybefore', 'applyafter'] as const) {
-        if (rule[field]?.includes('$VanillaPlus.deviancy.level_five')) rule[field] = rule[field]!.replace('<<if $_n is 5 and ', '<<if $_n is 5 and $deviancy lte $_deadwood_deviancy_before and ');
+        if (rule[field]?.includes('$Breakthroughs.deviancy.level_five')) rule[field] = rule[field]!.replace('<<if $_n is 5 and ', '<<if $_n is 5 and $deviancy lte $_deadwood_deviancy_before and ');
       }
     }
     const promiscuity = zone.widgetPassage['Widgets Promiscuity'] ?? [];
     for (const rule of promiscuity) {
-      if (rule.src === '<<combatpromiscuityN 5>>' && rule.applyafter?.includes('$VanillaPlus.promiscuity.level_five')) {
-        rule.applyafter = rule.applyafter.replace('<<if $VanillaPlus.lock.promiscuity', '<<if $promiscuity lte $_deadwood_promiscuity_before and $VanillaPlus.lock.promiscuity');
+      if (rule.src === '<<combatpromiscuityN 5>>' && rule.applyafter?.includes('$Breakthroughs.promiscuity.level_five')) {
+        rule.applyafter = rule.applyafter.replace('<<if $Breakthroughs.lock.promiscuity', '<<if $promiscuity lte $_deadwood_promiscuity_before and $Breakthroughs.lock.promiscuity');
       }
     }
     promiscuity.push({ src: '<<widget "combatpromiscuity5">>', applyafter: '<<set $_deadwood_promiscuity_before to $promiscuity>>', expected: 1 });
@@ -234,7 +234,7 @@ export default function Passages(maplebirch: MaplebirchCore): void {
   replace('widgetPassage', 'Widgets Combat Man-Combat', '<<hand_section>>', rule => ({
     ...rule,
     src: '<<hand_section _n>>',
-    to: '<<if !maplebirch.get("VanillaPlus").NPCDoublePenetration.isPartner(_n)>><<hand_section _n>><</if>>'
+    to: '<<if !maplebirch.get("Breakthroughs").NPCDoublePenetration.isPartner(_n)>><<hand_section _n>><</if>>'
   }));
 
   // 检查流程已改用原生衣物查询函数，新增分支复用相同的穿着差分。

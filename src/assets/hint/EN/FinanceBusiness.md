@@ -148,7 +148,7 @@ With the real stones and a successful ending, you change alongside Avery in **th
 
 - Ascended prevents the daily trauma increase from the elk scar. The scar remains, and other sources of trauma retain their effects.
 - Each hour, stress falls by an additional **2% of its maximum** and fatigue by **4% of its maximum**. Short actions receive recovery in proportion to the time spent.
-- With Psyche enabled, sanity loss and new dread or fascination are halved, and the daily base sanity recovery allowance rises to **60 points**. Existing dread or fascination eases by **40 points per hour**, stopping at calm.
+- With Resolve enabled, sanity loss and new dread or fascination are halved, and the daily base sanity recovery allowance rises to **60 points**. Existing dread or fascination eases by **40 points per hour**, stopping at calm.
 - The scar's effects on awareness and purity remain, as do the native consequences for world corruption and Gwylan.
 
 After recognition, arrange private conversations through the office-building lobby on weekdays. Avery meets in person, while Harper and Remy speak by telephone. One conversation is available per day and takes fifteen minutes. Selling shares does not remove the title or trait. Neither exempts the business from unpaid wages, office rent or supply-agreement conditions. Penthouse accommodation and company voting rights retain their own share requirements. You may also tell Jordan about the tower, or discuss the change during Gwylan's existing scar conversation.

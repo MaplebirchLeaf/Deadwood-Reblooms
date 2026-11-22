@@ -26,7 +26,7 @@ export default function Boot(maplebirch: MaplebirchCore): void {
     if (hearing) hearing.to = hearing.to.replace("['any', 'hearing'].includes(sense)", "['any', 'hearing'].includes(sense) && !playerWearsHeadphones()");
   }
   // DoLX 抗焦虑片复用原版服药效果数组，不改写创伤或过量结算。
-  if (maplebirch.get('Psyche')) {
+  if (maplebirch.get('Resolve')) {
     maplebirch.once(':storyready', () => {
       const pill = setup.pills.find((item: { type: string }) => item.type === 'calmoryl');
       if (!pill) return;

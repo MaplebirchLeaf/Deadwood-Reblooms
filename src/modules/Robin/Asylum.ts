@@ -22,7 +22,7 @@ export default class RobinAsylum extends Shared {
     const asylum = this.state.asylum;
     if (asylum.status !== 'admitted') return false;
     if (asylum.tentacle_day === Time.days) return false;
-    return V.VanillaPlus?.traits?.deviancy === true;
+    return V.Breakthroughs?.traits?.deviancy === true;
   }
 
   /** 进入平原开始寻找罗宾：当天锁上，并把遭遇计数清零。 */

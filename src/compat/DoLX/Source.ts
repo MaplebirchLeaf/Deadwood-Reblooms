@@ -9,10 +9,10 @@ export default function Source(maplebirch: MaplebirchCore): void {
   if (!previous.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) return;
   const data = previous.cloneSC2DataInfo();
   Robin(maplebirch);
-  const floor = (stat: string) => `maplebirch.get('VanillaPlus')?.minimum('${stat}') ?? 0`;
+  const floor = (stat: string) => `maplebirch.get('Breakthroughs')?.minimum('${stat}') ?? 0`;
   const max = (stat: string, original: string) => {
-    const ceiling = `(maplebirch.get('VanillaPlus') && V.VanillaPlus?.lock?.${stat} ? Math.floor(${original} * 1.25) : ${original})`;
-    return stat === 'beauty' ? `(maplebirch.get('VanillaPlus')?.divineTransformations.beautyCeiling(${ceiling}) ?? ${ceiling})` : ceiling;
+    const ceiling = `(maplebirch.get('Breakthroughs') && V.Breakthroughs?.lock?.${stat} ? Math.floor(${original} * 1.25) : ${original})`;
+    return stat === 'beauty' ? `(maplebirch.get('Breakthroughs')?.divineTransformations.beautyCeiling(${ceiling}) ?? ${ceiling})` : ceiling;
   };
   const baseFloor = `(() => {
       const state = V.xchange;
@@ -59,7 +59,7 @@ export default function Source(maplebirch: MaplebirchCore): void {
       [/const maxValue = \(type === "beauty" \? V\.beautymax : V\[type \+ "max"\]\) \|\| 1000;/, `const maxValue = (type === "beauty" ? ${max('beauty', 'V.beautymax')} : V[type + "max"]) || 1000;`],
       [
         /V\[type\] = amcClamp\(V\[type\] \+ amount \* \(V\.statGainMult \/ 100\), maxValue, maxMultiplier, V\[type\]\);/,
-        "V[type] = Math.max(type === 'beauty' ? (maplebirch.get('VanillaPlus')?.minimum('beauty') ?? 0) : 0, amcClamp(V[type] + amount * (V.statGainMult / 100), maxValue, maxMultiplier, V[type]));"
+        "V[type] = Math.max(type === 'beauty' ? (maplebirch.get('Breakthroughs')?.minimum('beauty') ?? 0) : 0, amcClamp(V[type] + amount * (V.statGainMult / 100), maxValue, maxMultiplier, V[type]));"
       ]
     ],
     'xchange.js': [
@@ -79,7 +79,7 @@ export default function Source(maplebirch: MaplebirchCore): void {
       `$1${guest} || $2 && (!${guest} || !robinStandSelfSufficiencyReady())) {`
     ]);
   }
-  if (maplebirch.get('VanillaPlus')) {
+  if (maplebirch.get('Breakthroughs')) {
     // DoLX 生成和还原身体时使用自己的绝对上限，只扩展 PC 的这一项。
     rules['koztools.js'] = [
       [/repairBounds\("penissizemin", "penissizemax", 0, 6\);/, 'repairBounds("penissizemin", "penissizemax", 0, 7);'],
@@ -107,37 +107,37 @@ export default function Source(maplebirch: MaplebirchCore): void {
       [/return "((?:Incubus|Succubus) \(" \+ transGenderLabel \+ "\))";/g, 'return "$1<<deadwood-trait-sex>>";']
     ]
   };
-  if (maplebirch.get('VanillaPlus')) {
+  if (maplebirch.get('Breakthroughs')) {
     Object.assign(passageRules, {
       Cheats: [
         [
           /amcDisplayCap\(\$beauty, 10000, \$AMCTraits\.beauty\)/,
-          'Math.max($&, maplebirch.get("VanillaPlus").divineTransformations.beautyCeiling($VanillaPlus.lock.beauty ? maplebirch.get("VanillaPlus").ceiling("beauty") : maplebirch.get("VanillaPlus").normalCeiling("beauty")))'
+          'Math.max($&, maplebirch.get("Breakthroughs").divineTransformations.beautyCeiling($Breakthroughs.lock.beauty ? maplebirch.get("Breakthroughs").ceiling("beauty") : maplebirch.get("Breakthroughs").normalCeiling("beauty")))'
         ],
-        [/amcDisplayCap\(\$physique, \$physiquesize, \$AMCTraits\.physique\)/, 'Math.max($&, $VanillaPlus.lock.physique ? maplebirch.get("VanillaPlus").ceiling("physique") : 0)'],
-        [/amcDisplayCap\(\$willpower, 1000, \$AMCTraits\.willpower\)/, 'Math.max($&, $VanillaPlus.lock.willpower ? maplebirch.get("VanillaPlus").ceiling("willpower") : 0)']
+        [/amcDisplayCap\(\$physique, \$physiquesize, \$AMCTraits\.physique\)/, 'Math.max($&, $Breakthroughs.lock.physique ? maplebirch.get("Breakthroughs").ceiling("physique") : 0)'],
+        [/amcDisplayCap\(\$willpower, 1000, \$AMCTraits\.willpower\)/, 'Math.max($&, $Breakthroughs.lock.willpower ? maplebirch.get("Breakthroughs").ceiling("willpower") : 0)']
       ],
       'Widgets Clamp': [
         [
           /amcClamp\(\$beauty, \$beautymax, \$AMCTraits\.beauty\)/,
-          'Math.max(maplebirch.get("VanillaPlus").minimum("beauty"), amcClamp($beauty, maplebirch.get("VanillaPlus").divineTransformations.beautyCeiling($beautymax * ($VanillaPlus.lock.beauty ? 1.25 : 1)), $AMCTraits.beauty))'
+          'Math.max(maplebirch.get("Breakthroughs").minimum("beauty"), amcClamp($beauty, maplebirch.get("Breakthroughs").divineTransformations.beautyCeiling($beautymax * ($Breakthroughs.lock.beauty ? 1.25 : 1)), $AMCTraits.beauty))'
         ],
         [
           /amcClamp\(\$physique, \$physiquesize, \$AMCTraits\.physique\)/,
-          'Math.max(maplebirch.get("VanillaPlus").minimum("physique"), amcClamp($physique, $physiquesize * ($VanillaPlus.lock.physique ? 1.25 : 1), $AMCTraits.physique))'
+          'Math.max(maplebirch.get("Breakthroughs").minimum("physique"), amcClamp($physique, $physiquesize * ($Breakthroughs.lock.physique ? 1.25 : 1), $AMCTraits.physique))'
         ],
         [
           /amcClamp\(\$willpower, \$willpowermax, \$AMCTraits\.willpower\)/,
-          'Math.max(maplebirch.get("VanillaPlus").minimum("willpower"), amcClamp($willpower, $willpowermax * ($VanillaPlus.lock.willpower ? 1.25 : 1), $AMCTraits.willpower))'
+          'Math.max(maplebirch.get("Breakthroughs").minimum("willpower"), amcClamp($willpower, $willpowermax * ($Breakthroughs.lock.willpower ? 1.25 : 1), $AMCTraits.willpower))'
         ]
       ],
       Widgets: [
         [
           /amcClamp\(\$xchange\.baseStats\.physique, \$xchange\.baseStats\.physiquesize, \$AMCTraits\.physique(, _amcPrev)?\)/g,
-          'amcClamp($xchange.baseStats.physique, $xchange.baseStats.physiquesize * ($VanillaPlus.lock.physique ? 1.25 : 1), $AMCTraits.physique$1)'
+          'amcClamp($xchange.baseStats.physique, $xchange.baseStats.physiquesize * ($Breakthroughs.lock.physique ? 1.25 : 1), $AMCTraits.physique$1)'
         ]
       ],
-      'Widgets Difficulty': [[/\$attractiveness \+ \(_seductionSkill \* 5\)/g, '$& + maplebirch.get("VanillaPlus").beauty.seductionBonus']]
+      'Widgets Difficulty': [[/\$attractiveness \+ \(_seductionSkill \* 5\)/g, '$& + maplebirch.get("Breakthroughs").beauty.seductionBonus']]
     } satisfies Record<string, Rule[]>);
     passageRules['Widgets Settings'] = [
       [

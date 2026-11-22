@@ -37,6 +37,7 @@ export default function Medicine(maplebirch: typeof window.maplebirch): void {
   );
   maplebirch.tool.inject({
     locationPassage: {
+      'Hospital Foyer': [{ src: '<<pillicon>>', applybefore: '<<deadwood-reblooms-virginity-restoration-link>>\n\t\t', expected: 1 }],
       "Doctor Harper's Office": [
         // 已敲门并载入哈珀，原版诊疗事件尚未开始。中英文共用这个逻辑锚点。
         {

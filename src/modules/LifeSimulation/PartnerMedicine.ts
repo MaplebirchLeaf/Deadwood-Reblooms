@@ -49,7 +49,7 @@ export default class PartnerMedicine {
     if (part === 'penis' && (npc.penis === 'none' || !(npc.penissize > 0))) return false;
     const size = npc[`${part}size`] ?? (part === 'bottom' ? 2 : undefined);
     const minimum = part === 'penis' ? 1 : 0;
-    const maximum = part === 'penis' && this.core.get('VanillaPlus') ? 5 : 4;
+    const maximum = part === 'penis' && this.core.get('Breakthroughs') ? 5 : 4;
     return Number.isFinite(size) && (direction === 'growth' ? size < maximum : size > minimum);
   }
 

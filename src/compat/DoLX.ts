@@ -1,11 +1,11 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import { npc_size_patch } from '../scripts/VanillaPlus/PenisSize';
+import { npc_size_patch } from '../scripts/Breakthroughs/PenisSize';
 import Bike from './Bike';
 import Boot from './DoLX/Boot';
 import Finance from './DoLX/Finance';
 import Passages from './DoLX/Passages';
 import Trinity from './DoLX/Trinity';
-import VanillaPlus from './DoLX/VanillaPlus';
+import Breakthroughs from './DoLX/Breakthroughs';
 import Hands from './DoLX/Hands';
 import Source from './DoLX/Source';
 
@@ -35,7 +35,7 @@ function configure(core: MaplebirchCore): void {
       rule.src === ' and $cheatsEnabled is true' ? { srcmatchgroup: / and \$cheatsEnabled is true/g, to: '', expected: 2 } : rule
     );
   }
-  VanillaPlus(core);
+  Breakthroughs(core);
   const finance = core.get('Finance');
   if (finance) {
     // 医疗减免沿用 DoLX 的通胀显示、余额判定与两条原生治疗分支。

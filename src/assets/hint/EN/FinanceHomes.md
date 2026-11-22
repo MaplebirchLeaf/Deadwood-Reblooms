@@ -159,7 +159,7 @@ The vanilla invitation also requires progress through Avery's or Landry's artefa
 
 ### A drink at home
 
-Open a bottle in the sitting room, lounge, kitchen or cellar. Choose red or white wine, your bottled orchard wine, or ghostbrew from your stock with Vanilla Plus enabled. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
+Open a bottle in the sitting room, lounge, kitchen or cellar. Choose red or white wine, your bottled orchard wine, or ghostbrew from your stock with Life Simulation enabled. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
 
 ### Rehearsing at home
 

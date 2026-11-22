@@ -7,6 +7,7 @@ import School from './LifeSimulation/School';
 import SchoolNPCs from './LifeSimulation/SchoolNPCs';
 import Weapons from './LifeSimulation/Weapons';
 import Medicine from './LifeSimulation/Medicine';
+import Kitchen from './LifeSimulation/Kitchen';
 import Casino from './LifeSimulation/Casino';
 import PoolParty from './LifeSimulation/PoolParty';
 import Hands from './LifeSimulation/Hands';
@@ -22,6 +23,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   SchoolNPCs(maplebirch);
   Weapons(maplebirch);
   Medicine(maplebirch);
+  Kitchen(maplebirch);
   Casino(maplebirch);
   PoolParty(maplebirch);
   Hands(maplebirch);

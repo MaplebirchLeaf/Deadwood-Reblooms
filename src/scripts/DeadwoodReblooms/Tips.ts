@@ -29,7 +29,7 @@ export default function Tips(core: typeof maplebirch): void {
       ['You can give your live-in lover a lift when you drive out.', '开车出门时，也可以捎上同住的恋人。']
     );
 
-  if (core.get('VanillaPlus')) add('general', ['Pushing your limits takes more than practice. Some experiences leave a lasting change.', '想突破极限，光练习还不够。有些经历会留下长久的改变。']);
+  if (core.get('Breakthroughs')) add('general', ['Pushing your limits takes more than practice. Some experiences leave a lasting change.', '想突破极限，光练习还不够。有些经历会留下长久的改变。']);
 
   if (core.get('LifeSimulation')) {
     add(
@@ -47,7 +47,7 @@ export default function Tips(core: typeof maplebirch): void {
     add('tentacles', ['A whip or baton borrowed from the temple can help against tentacles. Keep a hand free to use it.', '神殿借来的鞭子或短棍，可以用来对付触手。记得留出一只空闲的手。']);
   }
 
-  if (core.get('Psyche'))
+  if (core.get('Resolve'))
     add(
       'general',
       ['A clear head makes studying easier. Some strange encounters can unsettle your mind.', '头脑清醒时，学习也更轻松。有些怪事却会动摇你的理智。'],

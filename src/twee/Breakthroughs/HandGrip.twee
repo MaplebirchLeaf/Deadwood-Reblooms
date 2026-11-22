@@ -1,0 +1,81 @@
+:: Deadwood Reblooms Vanilla Plus Hand Grip Widgets [widget]
+
+<!-- 抓握状态沿用原版左右手的 handheld 行，只替换属于本模块的状态文本。 -->
+<<widget 'deadwood-reblooms-hand-grip-status'>>
+  <<set _hand_grip_hand to _args[0]>>
+  <<set _hand_grip_target to maplebirch.get("Breakthroughs").handGrip.target(_hand_grip_hand)>>
+  <<if _hand_grip_target isnot undefined>>
+    <span @class="($orgasmdown gte 1 ? 'lewd' : ($lastOptions[_hand_grip_hand] isnot 'handheld' ? 'gold' : ''))">
+      <<personselect _hand_grip_target>>
+      <<if $orgasmdown gte 1>>
+        <<lanSwitch 'As you climax, you tighten your grip on ' '当你高潮时，你更用力地抓紧了'>><<combatperson>><<lanSwitch "'s hips." '的腰臀。'>>
+      <<else>>
+        <<lanSwitch 'You are gripping ' '你正抓住'>><<combatperson>><<lanSwitch ' by the hips.' '的腰臀。'>>
+      <</if>>
+    </span>
+  <</if>>
+<</widget>>
+
+<!-- 左右手共用同一结算，每只手保存自己的目标，所以允许同时抓握。 -->
+<<widget 'deadwood-reblooms-hand-grip'>>
+  <<set _hand_grip_hand to _args[0]>>
+  <<set $_hand_grip_action to _args[1]>>
+  <<set _hand_grip_target to $_hand_grip_action is 'start' ? Number(_hand_grip_hand is 'left' ? $lefttarget : $righttarget) : maplebirch.get("Breakthroughs").handGrip.target(_hand_grip_hand)>>
+  <<if $_hand_grip_action is 'release'>>
+    <<run maplebirch.get("Breakthroughs").handGrip.clear(_hand_grip_hand)>>
+    <<if _hand_grip_hand is 'left'>>
+      <<set $leftactiondefault to 'rest'>>
+    <<else>>
+      <<set $rightactiondefault to 'rest'>>
+    <</if>>
+    <<lanSwitch 'You release your grip.' '你松开了手。'>>
+  <<elseif _hand_grip_target isnot undefined>>
+    <<set $_hand_grip_success to $orgasmdown gte 1 or maplebirch.get("Breakthroughs").promiscuity.mastered or $gamemode is 'soft' or $gloryhole>>
+    <<if !$_hand_grip_success>>
+      <<set $_hand_grip_success to combatSkillCheck('hand', _hand_grip_target, $NPCList[_hand_grip_target].fullDescription)>>
+    <</if>>
+    <<handstat>><<handskilluse>>
+    <<if $_hand_grip_success and maplebirch.get("Breakthroughs").handGrip.set(_hand_grip_hand, _hand_grip_target)>>
+      <<if _hand_grip_hand is 'left'>>
+        <<set $leftactiondefault to 'BreakthroughsHandGripLeftKeep'>>
+      <<else>>
+        <<set $rightactiondefault to 'BreakthroughsHandGripRightKeep'>>
+      <</if>>
+      <<submission 5>><<sexControl 5 `currentSkillValue('handskill')` _hand_grip_target>>
+      <<if $consensual is 0>>
+        <<combatpromiscuity6>>
+      <<else>>
+        <<combatpromiscuity3>>
+      <</if>>
+      <<personselect _hand_grip_target>>
+      <span class="lewd">
+      <<if $_hand_grip_action is 'keep' and $orgasmdown gte 1>>
+        <<lanSwitch 'As you climax, you tighten your grip on ' '当你高潮时，你更用力地抓紧了'>>
+      <<elseif $_hand_grip_action is 'keep'>>
+        <<lanSwitch 'You keep your grip on ' '你继续抓住'>>
+      <<else>>
+        <<lanSwitch 'You grip ' '你抓住'>>
+      <</if>>
+      <<combatperson>>
+      <<if $_hand_grip_action is 'keep' and $orgasmdown gte 1>>
+        <<lanSwitch "'s hips, giving them no chance to escape." '的腰臀，不许对方逃开。'>>
+      <<else>>
+        <<lanSwitch "'s hips, holding them steady through each thrust." '的腰臀，在抽插中稳住对方。'>>
+      <</if>>
+      </span>
+    <<else>>
+      <<run maplebirch.get("Breakthroughs").handGrip.clear(_hand_grip_hand)>><<personselect _hand_grip_target>>
+      <<if _hand_grip_hand is 'left'>>
+        <<set $leftactiondefault to 'rest'>>
+      <<else>>
+        <<set $rightactiondefault to 'rest'>>
+      <</if>>
+      <<if $_hand_grip_action is 'keep'>>
+        <<lanSwitch 'You try to keep hold of ' '你试图继续抓住'>>
+      <<else>>
+        <<lanSwitch 'You try to grab ' '你试图抓住'>>
+      <</if>>
+      <<combatperson>><<lanSwitch "'s hips, " '的腰臀，'>><span class="blue"><<lanSwitch 'but lose your grip.' '却没能抓稳。'>></span>
+    <</if>>
+  <</if>>
+<</widget>>
