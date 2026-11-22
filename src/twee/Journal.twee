@@ -962,20 +962,28 @@
   </li></ul><hr>
 <</widget>>
 
-<!-- 悉尼：只提醒尚未回应的换班消息和未赴约的邀请。 -->
+<!-- 赴约后保留今晚的日程，只结束提醒。 -->
 <<widget 'deadwood-sydney-journal'>>
-  <<if !maplebirch.get('Sydney') or C.npc.Sydney.init isnot 1 or !$SydneyExpansion>><<exit>><</if>>
-  <<if ($SydneyExpansion.science_hint and $sydneyScience isnot 1) or ($SydneyExpansion.estate.invited and !$SydneyExpansion.estate.visited) or ($SydneyExpansion.dorm_invited and !$SydneyExpansion.dorm_visited)>>
-    <div class='bold'><<lanSwitch "Sydney's plans" '悉尼的安排'>></div>
+  <<set _journal_sydney to maplebirch.get('Sydney'), _journal_estate to $SydneyExpansion?.estate>>
+  <<if !_journal_sydney or C.npc.Sydney.init isnot 1 or !_journal_estate>><<exit>><</if>>
+  <<set _visit_pending to _journal_sydney.available and _journal_sydney.estateVisitTonight and (Time.hour gte 7 or _journal_sydney.estateVisitActive)
+    and _journal_estate.visit_met_day isnot _journal_estate.visit_day>>
+  <<set _estate_invitation to _journal_estate.invited and !_journal_estate.visited>>
+  <<set _dorm_invitation to $SydneyExpansion.dorm_invited and !$SydneyExpansion.dorm_visited>>
+  <<if _visit_pending or _estate_invitation or _dorm_invitation>>
+    <div class='bold'><<lanSwitch "Sydney's plans" '悉尼的邀约'>></div>
     <ul class='journal'>
-      <<if $SydneyExpansion.science_hint and $sydneyScience isnot 1>>
-        <li><<lanSwitch 'Sydney has mentioned moving to your science class. Ask about it after having lunch together in the school canteen.' '悉尼提过换到你的科学班。可以在学校食堂一起吃过午饭后问问。'>></li>
+      <<if _visit_pending>>
+        <<if Time.hour lt 21 and !_journal_sydney.estateVisitActive>>
+          <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine tonight." '你和悉尼约好今晚九点后在多瑙河街的西里斯家见面。'>></li>
+        <<else>>
+          <li><<lanSwitch "Sydney is expecting you at Sirris's house on Danube Street." '你和悉尼约在多瑙河街的西里斯家见面。'>></li>
+        <</if>>
+      <<elseif _estate_invitation>>
+        <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>
       <</if>>
-      <<if $SydneyExpansion.estate.invited and !$SydneyExpansion.estate.visited>>
-        <li><<lanSwitch 'Sirris has invited you to the house on Danube Street. Visit when Sirris or Sydney is home.' '西里斯邀请你到多瑙河街的庄园。可以在西里斯或悉尼在家时拜访。'>></li>
-      <</if>>
-      <<if $SydneyExpansion.dorm_invited and !$SydneyExpansion.dorm_visited>>
-        <li><<lanSwitch 'Sydney has invited you to sit by the bunk in the temple quarters.' '悉尼邀请你到神殿宿舍的床铺旁坐坐。'>></li>
+      <<if _dorm_invitation>>
+        <li><<lanSwitch 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>></li>
       <</if>>
     </ul>
     <hr>

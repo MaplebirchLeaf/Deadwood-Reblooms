@@ -68,6 +68,8 @@ export interface SydneyExpansionState {
     visited: boolean;
     /** 约定晚间探访的游戏日。 */
     visit_day: number;
+    /** 悉尼在约定时段接待过玩家的游戏日。 */
+    visit_met_day: number;
     /** 上次家人对话的标识。 */
     family_talk: string;
     /** 上次凯拉尔相关对话的标识。 */
@@ -126,6 +128,7 @@ export const DEFAULT_SYDNEY_EXPANSION_STATE: SydneyExpansionState = {
     invited: false,
     visited: false,
     visit_day: -1,
+    visit_met_day: -1,
     family_talk: '',
     kylar_talk: '',
     study_day: -1,

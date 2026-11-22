@@ -1,6 +1,6 @@
 ### Transfer to science class
 
-Reach 10 affection with Sydney and share lunch in the school canteen, then ask about transferring classes. Sirris may also mention it during science. Finish any bodywriting or other interruption before talking. Sydney joins your class from the day after confirmation, and the journal keeps a reminder while the conversation is pending.
+Reach 10 affection with Sydney and share lunch in the school canteen, then ask about transferring classes. Sirris may also mention it during science. Finish any bodywriting or other interruption before talking. Sydney joins your class from the day after confirmation.
 
 Compare notes or chat during the ordinary 09:00 science lesson. Sydney sometimes oversleeps; you can wake Sydney at the temple and head to school together. Exams, Leighton's inspections and emergencies take priority.
 
@@ -31,7 +31,7 @@ After the invitation, enter **Danube Street → Sirris's estate** to visit the h
 
 Moving between rooms inside the estate takes no time. Walking to the garden or street takes time.
 
-To see Sydney at home that evening, ask while Sydney is doing chores in the temple quarters, from 17:00 until 21:00. Once you've made plans, you can visit the estate from 21:00 that evening until 06:00 the next morning. Sydney may still be kept at the temple by duties or punishment.
+To see Sydney at home that evening, ask while Sydney is doing chores in the temple quarters, from 17:00 until 21:00. Once you've made plans, you can visit the estate from 21:00 that evening until 06:00 the next morning. The journal notes the agreed visit. Duties or punishment can still keep Sydney away.
 
 The study offers reading and after-school explanations. Prefects and student council presidents can prepare materials once daily, sharing that opportunity with after-school activities at a purchased home. Sufficient science skill unlocks correcting the handout.
 

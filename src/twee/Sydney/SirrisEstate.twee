@@ -17,12 +17,15 @@
 
 <<widget 'deadwood-reblooms-sirris-estate-evening-check'>>
   <<sydneySchedule>>
+  <<set _estate_outings to maplebirch.get('Finance')?.realEstate.outings, _estate_ride to maplebirch.get('Transport')?.state.commute>>
   <<set _can_arrange_sirris_visit to $SydneyExpansion.estate.invited
     and isLoveInterest('Sydney')
     and Time.hour gte 17 and Time.hour lt 21
     and _sydney_available
     and $sydney_templeWork is 'quarters'
     and $SydneyExpansion.estate.visit_day isnot Time.days
+    and !(_estate_outings?.live and _estate_outings.plan?.name is 'Sydney')
+    and !(_estate_ride?.boarded and !_estate_ride.arrived and _estate_ride.npc is 'Sydney')
     and !$replayScene and !$statFreeze and !$combat and !$possessed
     and !$nextPassage and !$nextPassageCheck and !$eventforced
     and $stress lt $stressmax
@@ -241,6 +244,9 @@
   <<lanSwitch 'The house is quiet. You step back outside and pull the door shut.' '屋里安静得很。你退回门外，轻轻带上门。'>><br><br>
   <<getouticon>><<lanLink ['Walk back to the gate', '走向大门'] 'Deadwood Reblooms Sirris Estate Gate'>><</lanLink>>
 <<else>>
+  <<if _sydney_at_estate and maplebirch.get('Sydney').estateVisitActive and !$replayScene and !$statFreeze>>
+    <<set $SydneyExpansion.estate.visit_met_day to Time.days>>
+  <</if>>
   <<if !$SydneyExpansion.estate.visited>>
     <<set $SydneyExpansion.estate.visited to true>>
     <<language>>
