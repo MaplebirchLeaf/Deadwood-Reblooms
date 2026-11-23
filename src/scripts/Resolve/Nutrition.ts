@@ -16,7 +16,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     if (!tile) return;
     const key = tile.dataset.product;
     const grid = tile.parentElement;
-    if (!key || !grid || !meals.canEat || !meals.portable(key)) return;
+    if (!key || !grid || !meals.active || !meals.portable(key)) return;
 
     const previous = grid.querySelector('button.deadwood-reblooms-nutrition-product.selected');
     previous?.classList.remove('selected');
@@ -68,17 +68,17 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
         {
           // 原版每次展开日志都会登记此监听，重复打开会重绘同一产品列表多次。
           src: 'jQuery(document).on("change", "#listbox--invdisplay", function (e) {',
-          to: 'jQuery(document).off("change.deadwoodProducts", "#listbox--invdisplay").on("change.deadwoodProducts", "#listbox--invdisplay", function (e) {\n\t\t\t\tthis.closest("details")?.querySelector(".deadwood-reblooms-nutrition-product-details")?.remove();',
+          to: 'jQuery(document).off("change.deadwoodRebloomsProducts", "#listbox--invdisplay").on("change.deadwoodRebloomsProducts", "#listbox--invdisplay", function (e) {\n\t\t\t\tthis.closest("details")?.querySelector(".deadwood-reblooms-nutrition-product-details")?.remove();',
           expected: 1
         },
         {
           src: '<<set $_filter to _args[0] || "all">>',
-          applyafter: '\n\t<<set _journal_meals to maplebirch.get("Resolve")?.nutrition, _journal_can_eat to _journal_meals?.canEat>>',
+          applyafter: '\n\t<<set _journal_meals to maplebirch.get("Resolve")?.nutrition>>',
           expected: 1
         },
         {
           srcmatch: /<div class="item" @tooltip="_tooltip">\s*<<foodstufficon _foodstuffKey>>\s*<hr>\s*<<= _amount>>\s*<\/div>/,
-          to: '<<if _journal_can_eat and _journal_meals.portable(_foodstuffKey)>><<deadwood-reblooms-nutrition-product _foodstuffKey _tooltip _amount>><<else>>$&<</if>>',
+          to: '<<if _journal_meals?.active and _journal_meals.portable(_foodstuffKey)>><<deadwood-reblooms-nutrition-product _foodstuffKey _tooltip _amount>><<else>>$&<</if>>',
           expected: 1
         }
       ],

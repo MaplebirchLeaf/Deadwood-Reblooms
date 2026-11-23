@@ -53,33 +53,40 @@
   </button>
 <</widget>>
 
-<<widget 'deadwood-reblooms-nutrition-product-details'>>
+<<widget 'deadwood-reblooms-nutrition-product-details'>><<nobr>>
   <<set _portion_key to _args[0], _nutrition to maplebirch.get('Resolve')?.nutrition>>
   <<set _portion to _nutrition?.portion(_portion_key)>>
   <<if !_portion>><<exit>><</if>>
   <<set _portion_name to _nutrition.name(_portion_key), _food_effects to _portion.effects>>
-  <<foodstufficon _portion_key>>
-  <<if _portion.blocked>>
+  <span class='deadwood-reblooms-nutrition-product-name'>
+    <<foodstufficon _portion_key>>
+    <span><<= _portion_name>> <span class='deadwood-reblooms-nutrition-product-count'>× <<= $foodstuff[_portion_key].amount.toLocaleString()>></span></span>
+  </span>
+  <<if !_nutrition.canEat>>
+    <span class='blue'><<lanSwitch 'You cannot eat or drink right now.' '你现在没法吃喝。'>></span>
+  <<elseif _portion.blocked>>
     <span class='blue'><<lanSwitch 'You cannot bring yourself to drink while you know you are pregnant.' '知道自己怀孕后，你喝不下这份酒。'>></span>
   <<elseif _nutrition.available(_portion_key) gte 1>>
-    <span>
+    <span class='deadwood-reblooms-nutrition-product-effects'>
       <<if _food_effects.satiety isnot 0>><span @class="_food_effects.satiety gt 0 ? 'green' : 'red'"><<lanSwitch 'Satiety' '饱腹'>> <<= _food_effects.satiety gt 0 ? '+' : ''>><<= _food_effects.satiety>>%</span><</if>>
-      <<if _food_effects.satiety isnot 0 and _food_effects.hydration isnot 0>> | <</if>>
       <<if _food_effects.hydration isnot 0>><span @class="_food_effects.hydration gt 0 ? 'teal' : 'red'"><<lanSwitch 'Hydration' '饮水'>> <<= _food_effects.hydration gt 0 ? '+' : ''>><<= _food_effects.hydration>>%</span><</if>>
-      <<if _food_effects.stress lt 0>> | <span class='green'>- <<lanSwitch 'Stress' '压力'>></span>
-      <<elseif _food_effects.stress gt 0>> | <span class='red'>+ <<lanSwitch 'Stress' '压力'>></span><</if>>
-      <<if _food_effects.tiredness lt 0>> | <span class='green'>- <<lanSwitch 'Fatigue' '疲劳'>></span>
-      <<elseif _food_effects.tiredness gt 0>> | <span class='red'>+ <<lanSwitch 'Fatigue' '疲劳'>></span><</if>>
-      <<if _food_effects.drunk gt 0>> | <span class='purple'>+ <<lanSwitch 'Alcohol' '醉酒'>></span><</if>>
-      <<if _food_effects.pain gt 0>> | <span class='red'>+ <<lanSwitch 'Pain' '疼痛'>></span><</if>>
+      <<if _food_effects.stress lt 0>><span class='green'>- <<lanSwitch 'Stress' '压力'>></span>
+      <<elseif _food_effects.stress gt 0>><span class='red'>+ <<lanSwitch 'Stress' '压力'>></span><</if>>
+      <<if _food_effects.tiredness lt 0>><span class='green'>- <<lanSwitch 'Fatigue' '疲劳'>></span>
+      <<elseif _food_effects.tiredness gt 0>><span class='red'>+ <<lanSwitch 'Fatigue' '疲劳'>></span><</if>>
+      <<if _food_effects.drunk gt 0>><span class='purple'>+ <<lanSwitch 'Alcohol' '醉酒'>></span><</if>>
+      <<if _food_effects.pain gt 0>><span class='red'>+ <<lanSwitch 'Pain' '疼痛'>></span><</if>>
     </span>
     <<set _portion_verb to _portion.drink or _portion_name.endsWith('汤') ? '喝' : '吃'>>
     <<if !/\p{Ideographic}/u.test(_portion_name)>><<set _portion_verb += ' '>><</if>>
-    <<lanLink [(_portion.drink ? 'Drink ' : 'Eat ') + _portion_name, _portion_verb + _portion_name] 'class:teal deadwood-reblooms-nutrition-consume'>><</lanLink>>
+    <span class='deadwood-reblooms-nutrition-product-action'>
+      <span aria-hidden='true'>|</span>
+      <<lanLink [(_portion.drink ? 'Drink ' : 'Eat ') + _portion_name, _portion_verb + _portion_name] 'class:gold deadwood-reblooms-nutrition-consume'>><</lanLink>>
+    </span>
   <<else>>
-    <span><<= _portion_name>> · <<lanSwitch 'Reserved for an order.' '已留给订单。'>></span>
+    <span><<lanSwitch 'Reserved for an order.' '已留给订单。'>></span>
   <</if>>
-<</widget>>
+<</nobr>><</widget>>
 
 <<widget 'deadwood-reblooms-nutrition-lunch'>>
   <<set _nutrition to maplebirch.get('Resolve')?.nutrition, _meal_day to Time.date.midnight.timeStamp>>
