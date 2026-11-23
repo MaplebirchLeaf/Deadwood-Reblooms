@@ -76,9 +76,9 @@ export default function (maplebirch: typeof window.maplebirch) {
         }
       ],
       'Widgets Journal': [
-        // 在原版数学课题日志分支前插入历史课题日志，使两个课题可以同时显示。
+        // 历史展览与原版数学竞赛、英语戏剧同属校内课题。
         {
-          src: '<<if $mathsproject is "ongoing">>',
+          src: '<<if $englishPlay is "ongoing">>',
           applybefore: '<<deadwood-reblooms-history-project-journal>>\n\t',
           expected: 1
         }

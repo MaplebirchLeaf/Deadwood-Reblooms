@@ -11,6 +11,6 @@ Choose **Insurance** at the Financial Centre on weekdays from 09:00 to 17:00. Pe
 
 Cover depends on the date of the incident or invoice. After expiry, settle before the deadline shown on your policy.
 
-See **Mod statistics → Business and assets → Insurance** for the number of active policies and the next expiry. Check Insurance Services for renewal and claim deadlines.
+See **Mod statistics → Insurance** for the number of active policies and the next expiry. Check Insurance Services for renewal and claim deadlines.
 
 Insurance days roll over at the time the game began.

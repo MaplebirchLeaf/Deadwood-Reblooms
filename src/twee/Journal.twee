@@ -456,76 +456,47 @@
 <!-- 本地历史展览 -->
 
 <<widget 'deadwood-reblooms-history-project-journal'>>
-  <<if $LifeSimulation.history_project.status is 'ongoing'>>
-    <hr>
-    <div class='bold'><<lanSwitch 'Local History Exhibition' '本地历史展览'>></div>
-    <<set _history_days to $LifeSimulation.history_project.deadline - Time.days>>
-    <<if $LifeSimulation.history_project.draft gt 0>>
-      <<language>>
-        <<option 'EN'>>
-          <span class="blue"><i>The exhibition is ready. Present it at the museum.</i></span>
-        <<option 'CN'>>
-          <span class="blue"><i>展览已经准备完成。到博物馆开展。</i></span>
-      <</language>>
-    <<elseif _history_days lt 0>>
-      <<language>>
-        <<option 'EN'>>
-          The preparation deadline has <span class="pink">passed</span>. Take your project to the museum.
-        <<option 'CN'>>
-          展览准备期限<span class="pink">已过</span>。到博物馆提交项目。
-      <</language>>
-    <<elseif _history_days is 0>>
-      <<language>>
-        <<option 'EN'>>
-          Your project is due <span class="pink">today</span>. Take it to the museum.
-        <<option 'CN'>>
-          展览准备期限在<span class="pink">今天</span>截止。到博物馆提交项目。
-      <</language>>
-    <<else>>
-      <<language>>
-        <<option 'EN'>>
-          Your project is due in <span class="gold"><<print _history_days>></span>
-        <<if _history_days is 1>>
-          day
-        <<else>>
-          days
-        <</if>>
-        .
-        <<option 'CN'>>
-          距离展览准备截止还有 <span class="gold"><<print _history_days>></span> 天。
-      <</language>>
-    <</if>>
-    <br>
-    <<if $LifeSimulation.history_project.draft is 0 and _history_days gt 0>>
-      <<if $LifeSimulation.history_project.archive is 0>>
-        <<lanSwitch 'Read the town records at the school library next.' '下一步可以到学校图书馆查阅小镇史料。'>><br>
-      <<elseif $LifeSimulation.history_project.museum is 0>>
-        <<lanSwitch 'Visit the museum to examine and compare the painting.' '下一步到博物馆，检查、比对画作。'>><br>
-      <<else>>
-        <<lanSwitch 'You have enough notes to start your draft at your desk at home.' '手头的资料够了，可以回家在书桌前写展览稿。'>><br>
-      <</if>>
-    <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
-      <<lanSwitch 'Robin is helping you organise the project.' '罗宾正在协助你整理项目。'>><br>
-    <</if>>
-    <<lanSwitch 'Historical records' '历史记录'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.history_project.archive > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
-    <<lanSwitch 'Painting examination' '画作考证'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.history_project.museum > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >><br>
-    <<lanSwitch 'Optional field trip' '可选实地调查'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.history_project.ruin > 0 ? lanSwitch('complete', '已完成') : lanSwitch('not attempted', '尚未进行') >><br>
-    <<if $LifeSimulation.history_project.ruin gt 0>>
-      <<antiqueicon 'golden-priestess'>>
-      <<lanSwitch 'Forest lake field notes recorded' '已记录森林湖实地笔记'>><br>
-    <<elseif $LifeSimulation.history_project.archive gt 0 and $LifeSimulation.history_project.museum gt 0 and Time.days lt $LifeSimulation.history_project.deadline>>
-      <span class='blue'><i>
-        <<lanSwitch 'While the lake is free of ice, you can start the two-hour survey from the shore between 06:00 and 16:00.' '湖面没结冰时，06:00 到 16:00 可以从湖岸出发，勘察要两个小时。'>>
-      </i></span><br>
-    <</if>>
-    <<lanSwitch 'Exhibition draft' '展览草稿'>><<lanSwitch ': ' '：'>>
-      <<= $LifeSimulation.history_project.draft > 0 ? lanSwitch('complete', '已完成') : lanSwitch('incomplete', '未完成') >>
-    <hr>
+  <<set _history to $LifeSimulation.history_project>>
+  <<if _history.status isnot 'ongoing'>><<exit>><</if>>
+  <hr>
+  <h1 class='header gold bold'><<lanSwitch 'History Exhibition' '历史展览'>></h1>
+  <<set _history_days to _history.deadline - Time.days>>
+  <<if _history_days gt 0>>
+    <<language>>
+      <<option 'EN'>>
+        You have <span class='gold'><<= _history_days>></span> <<pluralise _history_days 'day'>> left to prepare your exhibition at the museum.
+      <<option 'CN'>>
+        距离博物馆的展览筹备截止还有<span class='gold'><<= _history_days>></span>天。
+    <</language>>
+  <<elseif _history_days is 0>>
+    <<lanSwitch "Your project is due <span class='pink'>today</span>." "你的课题<span class='pink'>今天</span>到期。">>
+  <<else>>
+    <<lanSwitch "The preparation deadline has <span class='pink'>passed</span>. You can still present your work at the museum." "展览筹备期限<span class='pink'>已过</span>，你仍可以到博物馆展示你的课题。">>
   <</if>>
+  <br>
+  <<if _history.draft gt 0>>
+    <span class='green'><<lanSwitch 'Your draft is ready. Speak with Winter at the museum to present it.' '展稿已经写好了。去博物馆找温特，就可以布展。'>></span>
+  <<elseif _history_days gt 0>>
+    <<if _history.archive is 0>>
+      <<lanSwitch 'You can look up the town records at the school library.' '你可以到学校图书馆查阅小镇史料。'>>
+    <<elseif _history.museum is 0>>
+      <<lanSwitch 'You have read the town records. You can now compare them with the painting at the museum.' '小镇史料已经查过了。你可以到博物馆，拿史料和画作对照。'>>
+    <<else>>
+      <<lanSwitch 'You have compared the records with the painting. You can write up your findings at your desk.' '史料和画作都对照过了。你可以回自己的书桌前，把查到的东西写进展稿。'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Take what you have to Winter at the museum.' '把手头的资料带去博物馆，交给温特。'>>
+  <</if>>
+  <<if _history.ruin gt 0>>
+    <br><<antiqueicon 'golden-priestess'>>
+    <<lanSwitch 'You have notes from your survey of the forest lake.' '你已经记下了森林湖的勘察结果。'>>
+  <<elseif _history.archive gt 0 and _history.museum gt 0 and _history_days gt 0 and _history.draft is 0>>
+    <br><span class='blue'><<lanSwitch 'While the lake is free of ice, you can start the two-hour survey from the shore between 06:00 and 16:00.' '湖面没结冰时，06:00 到 16:00 可以从湖岸出发，勘察要两个小时。'>></span>
+  <</if>>
+  <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <br><<lanSwitch 'Robin is helping you organise the project.' '罗宾在帮你整理展览资料。'>>
+  <</if>>
+  <br>
 <</widget>>
 
 <!-- 泳池派对 -->
