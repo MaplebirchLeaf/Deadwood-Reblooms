@@ -14,7 +14,7 @@ export default function Traits(core: MaplebirchCore): void {
         ...(matches ? [{ srcmatchgroup: condition, to: '$1deadwoodTransformation: true,\n$1$2', expected: matches }] : []),
         {
           src: '<<run maplebirch.tool.patch.traits.inject(_traitLists)>>',
-          applybefore: '<<deadwood-transformation-traits>>\n\t',
+          applybefore: '<<deadwood-reblooms-transformation-traits>>\n\t',
           expected: 1
         }
       ]

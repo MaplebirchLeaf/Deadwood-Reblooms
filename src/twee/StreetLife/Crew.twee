@@ -1,20 +1,20 @@
-:: Deadwood Street Crew Widgets [widget]
+:: Deadwood Reblooms Street Crew Widgets [widget]
 
-<<widget 'deadwood-street-crew-link'>>
+<<widget 'deadwood-reblooms-street-crew-link'>>
   <<set _crew_heist to maplebirch.get('StreetLife')?.heist>>
-  <<if ['Smuggler Pub', 'Deadwood Street Work'].includes($passage) and _crew_heist?.recruitmentAvailable>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask Landry about people looking for work', '向兰德里打听帮手'] 'Deadwood Street Crew'>><<endevent>><</lanLink>><br>
+  <<if ['Smuggler Pub', 'Deadwood Reblooms Street Work'].includes($passage) and _crew_heist?.recruitmentAvailable>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Landry about people looking for work', '向兰德里打听帮手'] 'Deadwood Reblooms Street Crew'>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-crew-invalidate'>>
+<<widget 'deadwood-reblooms-street-crew-invalidate'>>
   <<set _crew_heist to maplebirch.get('StreetLife').heist>>
   <<set _crew_heist.state.preparations to _crew_heist.state.preparations.filter(id => id !== 'rehearsal')>>
   <<run delete _crew_heist.state.preparation_choices.rehearsal>>
 <</widget>>
 
 <!-- 调用方先推进任务阶段，再传入实际参加的名单。这里只结算成长，不另掷骰。 -->
-<<widget 'deadwood-street-crew-gain'>>
+<<widget 'deadwood-reblooms-street-crew-gain'>>
   <<if $statFreeze or $replayScene>><<exit>><</if>>
   <<set $_crew_gain_keys to [...new Set(_args[0])].filter(key => $per_npc[key]?.heist and $per_npc[key].health gt 0 and $per_npc[key].heist.status isnot 'arrested' and ['scout', 'carrier'].includes($per_npc[key].heist.role))>>
   <<set $_crew_base_gain to Math.max(0, Number(_args[1]) || 0), _crew_pair_gain to Math.max(0, Number(_args[2]) || 0)>>
@@ -31,11 +31,11 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-heist-find-crew'>>
+<<widget 'deadwood-reblooms-street-heist-find-crew'>>
   <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
   <<if !_street_heist>><<exit>><</if>>
   <<set _street_heist.state.feedback to {action:'recruitment', outcome:'unavailable', minutes:0, cost:0}>>
-  <<if $passage isnot 'Deadwood Street Crew' or !_street_heist.recruitmentAvailable or _street_heist.state.introduced>><<exit>><</if>>
+  <<if $passage isnot 'Deadwood Reblooms Street Crew' or !_street_heist.recruitmentAvailable or _street_heist.state.introduced>><<exit>><</if>>
   <<set _street_started to Time.date.timeStamp, _street_closing to Time.date.timeStamp + (18 * 60 - Time.hour * 60 - Time.minute) * 60>>
   <<if _street_started + 15 * 60 gte _street_closing>><<set _street_heist.state.feedback.outcome to 'too_late'>><<exit>><</if>>
   <<endevent>><<pass 15>>
@@ -46,8 +46,8 @@
     <<set _street_key to 'deadwood_street_heist_' + _street_recruit.id>>
     <<if !$per_npc[_street_key]>>
       <<generateNPC 1 'a'>>
-      <<set $_street_base to {scout: random(_street_recruit.skills.scout[0], _street_recruit.skills.scout[1]), carrier: random(_street_recruit.skills.carrier[0], _street_recruit.skills.carrier[1])}>>
-      <<set $_street_growth to {scout: random(_street_recruit.growth.scout[0], _street_recruit.growth.scout[1]), carrier: random(_street_recruit.growth.carrier[0], _street_recruit.growth.carrier[1])}>>
+      <<set $_street_base to {scout: maplebirch.get('DeadwoodReblooms').random.roll(_street_recruit.skills.scout[0], _street_recruit.skills.scout[1]), carrier: maplebirch.get('DeadwoodReblooms').random.roll(_street_recruit.skills.carrier[0], _street_recruit.skills.carrier[1])}>>
+      <<set $_street_growth to {scout: maplebirch.get('DeadwoodReblooms').random.roll(_street_recruit.growth.scout[0], _street_recruit.growth.scout[1]), carrier: maplebirch.get('DeadwoodReblooms').random.roll(_street_recruit.growth.carrier[0], _street_recruit.growth.carrier[1])}>>
       <<set $NPCList[0].per to _street_key, $NPCList[0].heist to {role: '', base: $_street_base, growth: $_street_growth, familiarity: {}, paid: false, cut: _street_recruit.cut, fee: _street_recruit.fee}>>
       <<set $NPCList[0].skills.security to $_street_base.scout, $NPCList[0].skills.athletics to $_street_base.carrier>>
       <<saveNPC 0 _street_key>><<endevent>>
@@ -57,17 +57,17 @@
   <<set _street_heist.state.feedback.outcome to 'completed'>>
 <</widget>>
 
-<<widget 'deadwood-street-heist-candidate-action'>>
+<<widget 'deadwood-reblooms-street-heist-candidate-action'>>
   <<set _street_heist to maplebirch.get('StreetLife')?.heist, _street_action to _args[0]>>
   <<if !_street_heist>><<exit>><</if>>
   <<set _street_heist.state.feedback to {action:_street_action is 'negotiate' ? 'negotiation' : 'recruitment', outcome:'unavailable', minutes:0, cost:0}>>
   <<set _street_key to _street_heist.state.candidate, _street_candidate to $per_npc[_street_key]>>
-  <<if $passage isnot 'Deadwood Street Heist Candidate' or !_street_heist.recruitmentAvailable or !_street_candidate?.heist>><<exit>><</if>>
+  <<if $passage isnot 'Deadwood Reblooms Street Heist Candidate' or !_street_heist.recruitmentAvailable or !_street_candidate?.heist>><<exit>><</if>>
   <<if _street_action is 'dismiss'>>
     <<if !_street_heist.state.crew.includes(_street_key)>><<exit>><</if>>
     <<set _street_heist.state.crew.delete(_street_key), _street_heist.state.candidates.push(_street_key)>>
     <<set _street_candidate.heist.role to ''>>
-    <<deadwood-street-crew-invalidate>>
+    <<deadwood-reblooms-street-crew-invalidate>>
     <<set _street_heist.state.feedback.outcome to 'completed'>><<endevent>><<exit>>
   <</if>>
   <<if !_street_heist.state.candidates.includes(_street_key) or _street_candidate.health lte 0 or _street_candidate.heist.status is 'arrested'>><<exit>><</if>>
@@ -93,21 +93,21 @@
     <<if !_street_candidate.heist.paid>><<money `-$_street_fee`>><<set _street_heist.state.spent += $_street_fee, _street_candidate.heist.paid to true>><</if>>
     <<set _street_candidate.heist.role to _street_action>>
     <<set _street_heist.state.candidates.delete(_street_key), _street_heist.state.crew.push(_street_key), _street_heist.state.feedback.cost to $_street_fee>>
-    <<deadwood-street-crew-invalidate>>
+    <<deadwood-reblooms-street-crew-invalidate>>
   <</if>>
   <<set _street_heist.state.feedback.outcome to 'completed'>><<endevent>>
 <</widget>>
 
-<<widget 'deadwood-street-crew-swap'>>
+<<widget 'deadwood-reblooms-street-crew-swap'>>
   <<set _crew_heist to maplebirch.get('StreetLife')?.heist>>
-  <<if $passage isnot 'Deadwood Street Crew' or !_crew_heist?.recruitmentAvailable or !_crew_heist.crewReady>><<exit>><</if>>
+  <<if $passage isnot 'Deadwood Reblooms Street Crew' or !_crew_heist?.recruitmentAvailable or !_crew_heist.crewReady>><<exit>><</if>>
   <<for _crew_member range _crew_heist.crew>>
     <<set _crew_member.heist.role to _crew_member.heist.role is 'scout' ? 'carrier' : 'scout'>>
   <</for>>
-  <<deadwood-street-crew-invalidate>>
+  <<deadwood-reblooms-street-crew-invalidate>>
 <</widget>>
 
-<<widget 'deadwood-street-crew-skills'>>
+<<widget 'deadwood-reblooms-street-crew-skills'>>
   <<set $_crew_person to _args[0], _crew_skill_set to maplebirch.get('StreetLife').heist.roleSkills[_args[0].per]>>
   <<for _crew_role range ['scout', 'carrier']>>
     <<icon `'street/' + _crew_role + '.png'`>><<lanSwitch `_crew_role === 'scout' ? 'Scout: ' : 'Carrier: '` `_crew_role === 'scout' ? '侦察：' : '搬运：'`>><span class='teal'><<= _crew_skill_set[_crew_role]>></span> / 1000
@@ -115,7 +115,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-street-crew-summary'>>
+<<widget 'deadwood-reblooms-street-crew-summary'>>
   <<set _crew_heist to maplebirch.get('StreetLife').heist>>
   <<for _crew_member range _crew_heist.crew>>
     <<icon `'street/' + _crew_member.heist.role + '.png'`>><<= _crew_member.name>> · <<lanSwitch 'Skill: ' '本领：'>><span class='teal'><<= _crew_heist.roleSkills[_crew_member.per][_crew_member.heist.role]>></span> / 1000<br>
@@ -125,51 +125,51 @@
   <<else>><span class='blue'><<lanSwitch 'Choose one scout and one carrier.' '需要一名侦察员与一名搬运员。'>></span><br><</if>>
 <</widget>>
 
-:: Deadwood Street Crew
+:: Deadwood Reblooms Street Crew
 <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
-<<if !_street_heist?.atMeeting>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
+<<if !_street_heist?.atMeeting>><<deadwood-reblooms-street-heist-meeting-required>><<exit>><</if>>
 <<set $location to 'underground', $outside to 0>><<unset $bus>><<effects>>
-<<deadwood-street-heist-feedback>>
+<<deadwood-reblooms-street-heist-feedback>>
 <<if !_street_heist.recruitmentAvailable>>
   <<lanSwitch 'The introductions will have to wait. Come back to the pub in the daytime, when the current job is finished.' '介绍人手的事得先等等。等手里的差事结束，再在白天回酒馆谈。'>><br><br>
 <<else>>
   <<lanSwitch 'Landry looks towards a table by the wall. "People come here looking for work. Agree on the job before you hand over any money." An advance pays for their time; it is not returned if you change your mind.' '兰德里朝墙边的桌子看了一眼。“来这里找活干的人不少。先谈好干什么，再掏钱。”定金付的是对方的时间，改主意也不会退。'>><br><br>
   <<if !_street_heist.state.introduced>>
     <<if 18 * 60 - Time.hour * 60 - Time.minute gt 15>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask for three introductions (0:15)', '请兰德里介绍三个人选 (0:15)'] 'Deadwood Street Crew'>><<deadwood-street-heist-find-crew>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask for three introductions (0:15)', '请兰德里介绍三个人选 (0:15)'] 'Deadwood Reblooms Street Crew'>><<deadwood-reblooms-street-heist-find-crew>><</lanLink>><br>
     <<else>><span class='blue'><<lanSwitch 'There is not enough time to finish the introductions before closing.' '关门前来不及把三个人都介绍完。'>></span><br><</if>>
   <<else>>
     <div class='gold bold'><<lanSwitch 'Agreed crew' '已经约好的人手'>></div>
-    <<deadwood-street-crew-summary>><br>
+    <<deadwood-reblooms-street-crew-summary>><br>
     <<for _street_candidate range _street_heist.crew.concat(_street_heist.candidates)>>
       <<set _street_key to _street_candidate.per>>
       <<capture _street_key _street_candidate>>
-        <<socialiseicon 'ask'>><<lanLink `[_street_candidate.name, _street_candidate.name]` 'Deadwood Street Heist Candidate'>>
+        <<socialiseicon 'ask'>><<lanLink `[_street_candidate.name, _street_candidate.name]` 'Deadwood Reblooms Street Heist Candidate'>>
           <<if maplebirch.get('StreetLife').heist.recruitmentAvailable>>
             <<endevent>><<set maplebirch.get('StreetLife').heist.state.candidate to _street_key>><<loadNPC 0 _street_key>>
           <</if>>
         <</lanLink>><<if _street_heist.state.crew.includes(_street_key)>> · <span class='green'><<= _street_candidate.heist.role is 'scout' ? lanSwitch('scout', '侦察员') : lanSwitch('carrier', '搬运员')>></span><</if>><br>
-        <<deadwood-street-crew-skills _street_candidate>>
+        <<deadwood-reblooms-street-crew-skills _street_candidate>>
         <<lanSwitch 'Advance: ' '定金：'>><<printmoney _street_candidate.heist.fee>><<if _street_candidate.heist.paid>> · <span class='green'><<lanSwitch 'already paid' '已付，再邀不另收费'>></span><</if>> · <<lanSwitch 'Share on a larger job: ' '大单分成：'>><span class='gold'><<= _street_candidate.heist.cut>>%</span><br><br>
       <</capture>>
     <</for>>
     <<if _street_heist.crewReady>>
-      <<socialiseicon 'ask'>><<lanLink ['Exchange the two roles', '交换两人的分工'] 'Deadwood Street Crew'>><<deadwood-street-crew-swap>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Exchange the two roles', '交换两人的分工'] 'Deadwood Reblooms Street Crew'>><<deadwood-reblooms-street-crew-swap>><</lanLink>><br>
     <</if>>
     <span class='blue'><<lanSwitch 'Changing either person or their role means rehearsing the plan again. Each pair develops its own familiarity.' '换人或换分工后，需要重新排演。每对搭档的默契各自积累。'>></span><br>
   <</if>>
 <</if>><br>
 <<if _street_heist.state.appointment>>
-  <<icon 'street/heist-plan.png'>><<lanLink ['Return to the bank plan', '回到银行行动的安排'] 'Deadwood Street Heist Plan'>><<endevent>><</lanLink>><br>
+  <<icon 'street/heist-plan.png'>><<lanLink ['Return to the bank plan', '回到银行行动的安排'] 'Deadwood Reblooms Street Heist Plan'>><<endevent>><</lanLink>><br>
 <<else>>
   <<getouticon>><<lanLink ['Return to the pub', '回到酒馆'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>
 <</if>>
 
-:: Deadwood Street Heist Candidate
+:: Deadwood Reblooms Street Heist Candidate
 <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
-<<if !_street_heist?.atMeeting>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
+<<if !_street_heist?.atMeeting>><<deadwood-reblooms-street-heist-meeting-required>><<exit>><</if>>
 <<set $location to 'underground', $outside to 0>><<unset $bus>><<effects>>
-<<deadwood-street-heist-feedback>>
+<<deadwood-reblooms-street-heist-feedback>>
 <<set _street_candidate to $per_npc[_street_heist?.state.candidate]>>
 <<if !_street_heist?.recruitmentAvailable or !_street_candidate?.heist or !_street_heist.state.candidates.concat(_street_heist.state.crew).includes(_street_heist.state.candidate)>>
   <<lanSwitch 'This meeting is not available. Return to Landry before making another arrangement.' '这次会面现在无法继续。重新安排前，先回到兰德里那里。'>><br>
@@ -202,14 +202,14 @@
         对方用拇指摩挲着桌沿。“我没接过这么大的活，这点我不会骗你。”停顿了一会儿，话题又回到定金上。
     <</language>>
   <</if>><br><br>
-  <<deadwood-street-crew-skills _street_candidate>><br>
+  <<deadwood-reblooms-street-crew-skills _street_candidate>><br>
   <<lanSwitch 'Advance: ' '定金：'>><<printmoney _street_candidate.heist.fee>> · <<lanSwitch 'Share: ' '抽成：'>><span class='gold'><<= _street_candidate.heist.cut>>%</span><br>
   <<if _street_candidate.heist.paid>>
     <span class='green'><<lanSwitch 'The advance has been paid. You can invite this person back without paying it again.' '定金已经付过，再邀回来不另收费。'>></span><br>
   <<elseif !_street_candidate.heist.negotiateTried>>
     <<if !$worn.face.type.includes('gag') and 18 * 60 - Time.hour * 60 - Time.minute gt 5>>
-      <<icon 'street/job-payment.png'>><<lanLink ['Discuss the advance (0:05)', '谈谈定金 (0:05)'] 'Deadwood Street Heist Candidate'>>
-        <<deadwood-street-heist-candidate-action 'negotiate'>>
+      <<icon 'street/job-payment.png'>><<lanLink ['Discuss the advance (0:05)', '谈谈定金 (0:05)'] 'Deadwood Reblooms Street Heist Candidate'>>
+        <<deadwood-reblooms-street-heist-candidate-action 'negotiate'>>
       <</lanLink>><br>
     <<else>>
       <span class='blue'><<= $worn.face.type.includes('gag') ? lanSwitch('You cannot negotiate while gagged.', '戴着口塞时无法议价。') : lanSwitch('Not enough opening time left to discuss the advance.', '剩余营业时间不足，无法谈完定金。')>></span><br>
@@ -230,7 +230,7 @@
     <</language>><br>
   <</if>><br>
   <<if _street_heist.state.crew.includes(_street_candidate.per)>>
-    <<refuseicon>><<lanLink ['Release this person from the arrangement', '请对方暂时退出安排'] 'Deadwood Street Crew'>><<deadwood-street-heist-candidate-action 'dismiss'>><</lanLink>><br>
+    <<refuseicon>><<lanLink ['Release this person from the arrangement', '请对方暂时退出安排'] 'Deadwood Reblooms Street Crew'>><<deadwood-reblooms-street-heist-candidate-action 'dismiss'>><</lanLink>><br>
   <<else>>
   <<for _street_role range ['scout', 'carrier']>>
     <<capture _street_heist _street_role>>
@@ -238,8 +238,8 @@
       <<if _street_heist.crew.length lt 2 and !_street_heist.crew.some(npc => npc.heist.role === _street_role)>>
         <<icon `'street/' + _street_role + '.png'`>>
         <<if (_street_candidate.heist.paid or $money gte _street_candidate.heist.fee) and _street_candidate.health gt 0 and _street_candidate.heist.status isnot 'arrested' and 18 * 60 - Time.hour * 60 - Time.minute gt 5>>
-          <<lanLink `_street_role === 'scout' ? ['Agree on the scout role (0:05)', '约定侦察员的分工 (0:05)'] : ['Agree on the carrier role (0:05)', '约定搬运员的分工 (0:05)']` 'Deadwood Street Crew'>>
-            <<deadwood-street-heist-candidate-action _street_role>>
+          <<lanLink `_street_role === 'scout' ? ['Agree on the scout role (0:05)', '约定侦察员的分工 (0:05)'] : ['Agree on the carrier role (0:05)', '约定搬运员的分工 (0:05)']` 'Deadwood Reblooms Street Crew'>>
+            <<deadwood-reblooms-street-heist-candidate-action _street_role>>
           <</lanLink>><br>
         <<else>>
           <span class='grey'><<= _street_role is 'scout' ? lanSwitch('Agree on the scout role', '约定侦察员的分工') : lanSwitch('Agree on the carrier role', '约定搬运员的分工')>></span><<if 18 * 60 - Time.hour * 60 - Time.minute lte 5>> · <span class='blue'><<lanSwitch 'Not enough opening time left.' '剩余营业时间不足。'>></span><</if>><br>
@@ -249,4 +249,4 @@
   <</for>>
   <</if>>
 <</if>><br>
-<<getouticon>><<lanLink ['Return to the crew', '回去商量人手'] 'Deadwood Street Crew'>><<endevent>><<if _street_heist>><<set _street_heist.state.candidate to ''>><</if>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the crew', '回去商量人手'] 'Deadwood Reblooms Street Crew'>><<endevent>><<if _street_heist>><<set _street_heist.state.candidate to ''>><</if>><</lanLink>><br>

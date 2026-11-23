@@ -1,6 +1,6 @@
 import Achievements from './Achievements';
 import Module from './Module';
-import { DEFAULT_WHITNEY_EXPANSION_STATE } from './constants';
+import { DEFAULT_WHITNEY_EXPANSION_STATE } from './constants/whitney';
 
 class Whitney extends Module {
   public constructor(core: typeof maplebirch) {

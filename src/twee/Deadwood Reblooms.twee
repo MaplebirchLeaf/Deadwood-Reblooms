@@ -1,19 +1,19 @@
 :: Deadwood Reblooms Widgets [widget]
 
 <!-- 原版排队场景依赖大厅生成的两人，只补齐返回时缺失的遭遇槽。 -->
-<<widget 'deadwood-town-hall-visitors'>>
+<<widget 'deadwood-reblooms-town-hall-visitors'>>
   <<if !$NPCList[0]?.pronoun>><<generate1>><</if>>
   <<if !$NPCList[1]?.pronoun>><<generate2>><</if>>
 <</widget>>
 
 <!-- 首次同步输出，供原版页尾检查链接。后续仍由 Dynamic 局部刷新。 -->
-<<widget 'deadwood-dynamicblock' 'container'>>
+<<widget 'deadwood-reblooms-dynamicblock' 'container'>>
   <<run Dynamic.bindTo(_args[0], _contents)>>
   <div @id='_args[0]'><<print _contents>></div>
 <</widget>>
 
 <!-- 通用方形卡片：可传入中英文标题，局部变量与操作写在卡片内容中。 -->
-<<widget 'deadwood-card' 'container'>>
+<<widget 'deadwood-reblooms-card' 'container'>>
   <section class='deadwood-card'>
     <<if _args.length gte 2>>
       <div class='deadwood-card-title header gold bold'><<lanSwitch _args[0] _args[1]>></div>
@@ -23,7 +23,7 @@
 <</widget>>
 
 <!-- 模组设置 -->
-<<widget 'deadwood-options'>>
+<<widget 'deadwood-reblooms-options'>>
   <details open>
     <summary class='settingsHeader options'><span class='gold'><<lanSwitch 'Deadwood Reblooms' '枯木逢春'>></span></summary>
     <div class='settingsGrid'>
@@ -87,11 +87,11 @@
   <</if>>
   <<switch $DeadwoodReblooms.active_tab>>
     <<case 'Hint'>>
-      <<deadwood-hint-content>>
+      <<deadwood-reblooms-hint-content>>
     <<case 'Content'>>
       <<= setup.maplebirch.content.play>>
     <<default>>
-      <<deadwood-hint-content>>
+      <<deadwood-reblooms-hint-content>>
   <</switch>>
 <</widget>>
 
@@ -123,8 +123,8 @@
 <</widget>>
 
 <!-- 侧边栏提示内容：提供提示搜索与清空操作。 -->
-<<widget 'deadwood-hint-content'>>
-  <span class='searchButtons' style='display:flex'>
+<<widget 'deadwood-reblooms-hint-content'>>
+  <span id='deadwood-guide-search' class='searchButtons' style='display:flex'>
     <<textbox '_deadwood_reblooms_hint_textbox' ''>>
     <<lanButton 'search' 'title'>><<run maplebirch.get("DeadwoodReblooms").hint?.search()>><</lanButton>>
     <<lanButton 'clear' 'title'>><<run maplebirch.get("DeadwoodReblooms").hint?.clear()>><</lanButton>>
@@ -134,15 +134,15 @@
 <</widget>>
 
 <!-- 内建包只展示音乐，导入库保留文件管理，环境音交给动态调度器。 -->
-<<widget 'deadwood-audio-playback'>>
+<<widget 'deadwood-reblooms-audio-playback'>>
   <<set _playback_library to _args[0] is 'deadwood-reblooms-audio' ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
   <<set _playback_tracks to maplebirch.audio.playlist(_playback_library).tracks.filter(track => _playback_library !== 'deadwood-reblooms-audio' || track.audioName.startsWith('music/'))>>
   <div class='deadwood-reblooms-playback-left'>
     <div class='deadwood-reblooms-playback-track'>
       <<if maplebirch.get('DynamicMusic').installed>>
-        <<lanLink ['Audio Pack', '音频包'] 'title'>><<deadwood-dynamic-music-library 'deadwood-reblooms-audio'>><</lanLink>>
+        <<lanLink ['Audio Pack', '音频包'] 'title'>><<deadwood-reblooms-dynamic-music-library 'deadwood-reblooms-audio'>><</lanLink>>
       <</if>>
-      <<lanLink ['Imported Audio', '导入音频'] 'title'>><<deadwood-dynamic-music-library 'deadwood-reblooms'>><</lanLink>>
+      <<lanLink ['Imported Audio', '导入音频'] 'title'>><<deadwood-reblooms-dynamic-music-library 'deadwood-reblooms'>><</lanLink>>
     </div>
     <<for _track range _playback_tracks>>
       <<capture _track _playback_library>>
@@ -151,7 +151,7 @@
             <<run maplebirch.audio.playFromMod(_playback_library, _track.audioName).then(library => {
               if (typeof library !== 'string') return;
               if (library === 'deadwood-reblooms-audio') maplebirch.audio.PlayMode = 'loop_one';
-              maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-dynamic-music-library ${JSON.stringify(library)}>>`);
+              maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
             })>>
           <</lanLink>>
           <span class='deadwood-reblooms-playback-format'><<= _track.format>></span>
@@ -167,7 +167,7 @@
         <span class='deadwood-reblooms-playback-clear'>
           <<lanLink ['Clear Imported Audio', '清空导入音频'] 'title'>>
             <<run maplebirch.audio.clearAudio('deadwood-reblooms').then(library => {
-              if (typeof library === 'string') maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-dynamic-music-library ${JSON.stringify(library)}>>`);
+              if (typeof library === 'string') maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
             })>>
           <</lanLink>>
         </span>
@@ -178,18 +178,18 @@
           accept='audio/*'
           onchange='
             if (this.files.length) maplebirch.audio.addFile(this.files[0], "deadwood-reblooms").then(library => {
-              if (typeof library === "string") maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-dynamic-music-library ${JSON.stringify(library)}>>`);
+              if (typeof library === "string") maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
             });
           '
         >
       </div>
     <</if>>
   </div>
-  <div id='deadwood-reblooms-playback-controls' class='deadwood-reblooms-playback-right'><<deadwood-audio-controls _playback_library>></div>
+  <div id='deadwood-reblooms-playback-controls' class='deadwood-reblooms-playback-right'><<deadwood-reblooms-audio-controls _playback_library>></div>
 <</widget>>
 
 <!-- 音频包的切歌只在音乐之间移动，防止环境音进入主播放器。 -->
-<<widget 'deadwood-dynamic-music-skip'>>
+<<widget 'deadwood-reblooms-dynamic-music-skip'>>
   <<run ((library, direction) => {
     const current = maplebirch.audio.CurrentTrack;
     if (!current) return;
@@ -205,13 +205,13 @@
       });
     } else result = direction < 0 ? maplebirch.audio.previous() : maplebirch.audio.next();
     result.then(success => {
-      if (success !== false) maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-dynamic-music-library ${JSON.stringify(library)}>>`);
+      if (success !== false) maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
     });
   })(_args[0], _args[1])>>
 <</widget>>
 
 <!-- 控制的是当前主曲目，音乐和环境音的分层开关、音量在模组设置中。 -->
-<<widget 'deadwood-audio-controls'>>
+<<widget 'deadwood-reblooms-audio-controls'>>
   <<set _audio_master_volume to maplebirch.audio.Volume>>
   <<if maplebirch.audio.CurrentTrack>>
     <<set _snap to maplebirch.audio.snapshot, _builtin_music to _snap.track.modName is 'deadwood-reblooms-audio'>>
@@ -241,27 +241,27 @@
       </span>
     </div>
     <div class='deadwood-reblooms-playback-button-row'>
-      <<lanLink ['Previous Track', '上一首'] 'title'>><<deadwood-dynamic-music-skip _args[0] -1>><</lanLink>>
+      <<lanLink ['Previous Track', '上一首'] 'title'>><<deadwood-reblooms-dynamic-music-skip _args[0] -1>><</lanLink>>
       <<if _snap.state is 'playing'>>
         <<lanLink ['Pause', '暂停'] 'title'>>
           <<run maplebirch.audio.pause()>>
-          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
         <</lanLink>>
       <<else>>
         <<lanLink ['Resume', '恢复'] 'title'>>
           <<run maplebirch.audio.resume()>>
-          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
         <</lanLink>>
       <</if>>
       <<lanLink ['Stop', '停止'] 'title'>>
         <<run maplebirch.audio.stop()>>
-        <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
+        <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
       <</lanLink>>
-      <<lanLink ['Next Track', '下一首'] 'title'>><<deadwood-dynamic-music-skip _args[0] 1>><</lanLink>>
+      <<lanLink ['Next Track', '下一首'] 'title'>><<deadwood-reblooms-dynamic-music-skip _args[0] 1>><</lanLink>>
       <<if !_builtin_music>>
         <<lanLink ['Repeat Mode', '循环模式'] 'title'>>
           <<run maplebirch.audio.cyclePlayMode()>>
-          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-audio-controls _args[0]>><</replace>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
         <</lanLink>>
       <</if>>
     </div>
@@ -284,7 +284,7 @@
 <</widget>>
 
 <!-- 定制涂鸦 -->
-<<widget 'deadwood-bodywriting'>>
+<<widget 'deadwood-reblooms-bodywriting'>>
   <<if Object.keys(_bodyPartOptions).length gt 0 && $options.maplebirch.bodywriting is true>>
     <div class='settingsToggleItemWide'>
     <<set _bodywriting to {}>>

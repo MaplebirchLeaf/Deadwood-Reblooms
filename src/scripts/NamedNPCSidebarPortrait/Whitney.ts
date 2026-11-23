@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Whitney.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -66,7 +67,7 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
       const upperOptions = C.npc?.Whitney?.pronoun === 'm' ? ['standard', 'band_t_shirt', 'boxy_t_shirt'] : ['standard'];
       let upper = colours.outfit.get('tshirt_shorts.upper');
       if (!upper || !upperOptions.includes(upper)) {
-        upper = upperOptions[Math.floor(Math.random() * upperOptions.length)];
+        upper = upperOptions[Math.floor(Random.current.visual() * upperOptions.length)];
         colours.outfit.set('tshirt_shorts.upper', upper);
       }
       if (upper === 'band_t_shirt') sidebar.apply(clothes, Clothing.band_t_shirt);
@@ -75,7 +76,7 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
       const lowerOptions = ['standard', 'denim_shorts'];
       let lower = colours.outfit.get('tshirt_shorts.lower');
       if (!lower || !lowerOptions.includes(lower)) {
-        lower = lowerOptions[Math.floor(Math.random() * lowerOptions.length)];
+        lower = lowerOptions[Math.floor(Random.current.visual() * lowerOptions.length)];
         colours.outfit.set('tshirt_shorts.lower', lower);
       }
       if (lower === 'denim_shorts') sidebar.apply(clothes, Clothing.denim_shorts);

@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/School.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import schoolData from '../../assets/life-simulation/school.json';
 
 type SchoolRole = 'student' | 'prefect' | 'president';
@@ -138,7 +139,7 @@ class School {
     }
     if (state.locker_checked_day === Time.days || state.locker_missing || Time.date.timeStamp - state.locker_stored_at < 3600) return;
     state.locker_checked_day = Time.days;
-    if (random(1, 100) !== 1) return;
+    if (Random.current.roll(1, 100) !== 1) return;
     type StoredItem = { name: string; cn_name?: string; cn_name_cap?: string; location: string; temp?: number; outfitPrimary?: Record<string, string>; outfitSecondary?: [string, string] };
     const candidates = (setup.clothingLayer.all as string[]).flatMap(slot =>
       ((V.store[slot] as StoredItem[] | undefined) ?? [])
@@ -146,7 +147,7 @@ class School {
         .map(item => ({ slot, item }))
     );
     if (!candidates.length) return;
-    const { slot, item } = candidates[random(0, candidates.length - 1)];
+    const { slot, item } = candidates[Random.current.roll(0, candidates.length - 1)];
     for (const [part, name] of Object.entries({ ...item.outfitPrimary, [slot]: item.name })) {
       const stored = V.store[part] as StoredItem[];
       const index = stored.findIndex(piece => piece.location === 'lifeSimulationSchool' && piece.name === name && (part === slot || piece.outfitSecondary?.[0] === slot));

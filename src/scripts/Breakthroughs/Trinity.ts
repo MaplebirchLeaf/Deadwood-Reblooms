@@ -74,7 +74,7 @@ export default function (maplebirch: typeof window.maplebirch) {
           src: '<<if $rng is 100 or $rng gte 91 and $worn.neck.name is "holy pendant">>',
           to:
             '<<if maplebirch.get("Breakthroughs").divineTransformations.canContact and $rng gte 81 and $rng lte 90>>' +
-            '<<deadwood-trinity-contact>>' +
+            '<<deadwood-reblooms-trinity-contact>>' +
             '<<elseif $rng is 100 or $rng gte 91 and $worn.neck.name is "holy pendant">>' +
             '<<set $Breakthroughs.divine_transformations.prayer.holy to true>>',
           expected: 1

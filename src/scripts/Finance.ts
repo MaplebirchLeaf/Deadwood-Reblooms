@@ -13,12 +13,19 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-finance-statistics', 'deadwood-finance-records', 'deadwood-company-statistics', 'deadwood-factory-statistics', 'deadwood-insurance-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-finance-cheats');
+  maplebirch.tool.addTo(
+    'Statistics',
+    'deadwood-reblooms-finance-statistics',
+    'deadwood-reblooms-finance-records',
+    'deadwood-reblooms-company-statistics',
+    'deadwood-reblooms-factory-statistics',
+    'deadwood-reblooms-insurance-statistics'
+  );
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-finance-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-finance-paper-street', passage: ['High Street', 'Danube Street'] },
-    { widget: 'deadwood-finance-paper-loft', passage: 'Orphanage Loft Reading Nook 2' }
+    { widget: 'deadwood-reblooms-finance-paper-street', passage: ['High Street', 'Danube Street'] },
+    { widget: 'deadwood-reblooms-finance-paper-loft', passage: 'Orphanage Loft Reading Nook 2' }
   );
 
   // 通过框架补丁注册原版天气侧栏地点，base 元素必须提供 image 字段。

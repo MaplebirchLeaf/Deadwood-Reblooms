@@ -1,3 +1,5 @@
+import Meals from './Resolve/Meals';
+
 /** 遭遇与噩梦沿用原版结算，完整休息与药柜复用原有入口。 */
 export default function Resolve(maplebirch: typeof window.maplebirch): void {
   const resolve = maplebirch.get('Resolve');
@@ -27,15 +29,16 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
     }
   }
   if (!resolve) return;
-  maplebirch.tool.addTo('DegreesBox', 'psyche-attribute');
-  maplebirch.tool.addTo('DegreesBonusDisplay', 'psyche-willpower');
-  maplebirch.tool.addTo('SubjectBoxBonusDisplay', 'psyche-subjects');
-  maplebirch.tool.addTo('SkillsBonusDisplay', 'psyche-skills');
-  maplebirch.tool.addTo('StatusBar', 'psyche-status');
-  maplebirch.tool.addTo('MobileStats', 'psyche-mobile-status');
-  maplebirch.tool.addTo('Statistics', 'psyche-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-psyche-cheats-content');
-  maplebirch.tool.addTo('Journal', 'psyche-journal');
+  Meals(maplebirch);
+  maplebirch.tool.addTo('DegreesBox', 'deadwood-reblooms-psyche-attribute');
+  maplebirch.tool.addTo('DegreesBonusDisplay', 'deadwood-reblooms-psyche-willpower');
+  maplebirch.tool.addTo('SubjectBoxBonusDisplay', 'deadwood-reblooms-psyche-subjects');
+  maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-psyche-skills');
+  maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-psyche-status', 'deadwood-reblooms-resolve-needs-status');
+  maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-psyche-mobile-status', 'deadwood-reblooms-resolve-needs-mobile');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-psyche-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-psyche-cheats-content');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-psyche-journal');
   maplebirch.once(':storyready', () => {
     for (const pill of setup.pills) {
       if (!['harper', 'asylum'].includes(pill.type)) continue;
@@ -57,7 +60,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
     'Deadwood Reblooms Property Home'
   ];
   // 原版地点与强制事件先执行，玩家可在正常行动菜单中停下来平复恐惧。
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'psyche-calm', passage: passages });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-psyche-calm', passage: passages });
   maplebirch.tool.inject({
     widgetPassage: {
       Widgets: [
@@ -72,7 +75,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
         {
           // 只有完整睡过一小时才恢复，保留中途惊醒与噩梦结算。
           src: '<<set Weather.BodyTemperature.addActivity("sleep")>>',
-          applyafter: '<<psyche-sleep>>',
+          applyafter: '<<deadwood-reblooms-psyche-sleep>>',
           expected: 1
         },
         { src: '<<set $wraith.nightmare to 2>>', applyafter: '<<dread 200>><<sanity -30>>', expected: 1 }
@@ -99,14 +102,14 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
         {
           // 沿用原版意志结果与选择文字，在离开清醒结局时结算。
           srcmatch: /<<link \[\[[^|]+\|Asylum Depths Mirror 4 3\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<if $Resolve.sanity lt 1000>><<gsanity>><</if>><<ggdread>><</if>>',
+          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<deadwood-reblooms-psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<if $Resolve.sanity lt 1000>><<gsanity>><</if>><<ggdread>><</if>>',
           expected: 1
         }
       ],
       'Asylum Depths Mirror 4 Dance': [
         {
           srcmatch: /<<link \[\[[^|]+\|Asylum Depths Mirror 4 3\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<lsanity>><<ggfascination>><</if>>',
+          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<deadwood-reblooms-psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<lsanity>><<ggfascination>><</if>>',
           expected: 1
         }
       ],
@@ -114,7 +117,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
         {
           // 共用洞察各条支线的实际完成入口，重绘与读档不触发恢复。
           srcmatch: /<<link \[\[[^|]+\|Gwylan Hypnosis End\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Go back in the shop", "回商店里"] "Gwylan Hypnosis End">><<psyche-insight>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and $Resolve.insight isnot Time.date.timeStamp>><<if $Resolve.mood gt 0>><<llldread>><<elseif $Resolve.mood lt 0>><<lllfascination>><</if>><</if>>',
+          to: '<<lanLink ["Go back in the shop", "回商店里"] "Gwylan Hypnosis End">><<deadwood-reblooms-psyche-insight>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and $Resolve.insight isnot Time.date.timeStamp>><<if $Resolve.mood gt 0>><<llldread>><<elseif $Resolve.mood lt 0>><<lllfascination>><</if>><</if>>',
           expected: 1
         }
       ]

@@ -1,13 +1,13 @@
 :: Deadwood Reblooms Hospital Donation Widgets [widget]
 
-<<widget 'deadwood-hospital-donation-exit'>>
+<<widget 'deadwood-reblooms-hospital-donation-exit'>>
   <<getouticon>><<lanLink ['Return to the foyer (0:01)', '返回大厅 (0:01)']>>
     <<set _hospital_source to $passage>><<endevent>><<pass 1>>
     <<if $passage is _hospital_source>><<goto 'Hospital Foyer'>><</if>>
   <</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-hospital-donation-progress'>><<silently>>
+<<widget 'deadwood-reblooms-hospital-donation-progress'>><<silently>>
   <<set _hospital_aid to maplebirch.get('Finance').donations.aid>>
   <<set _hospital_show to _hospital_aid.canAudit('hospital') or _hospital_aid.canInspect('hospital') or _hospital_aid.canSign('hospital')>>
 <</silently>><<if _hospital_show>>
@@ -22,7 +22,7 @@
   <</if>>
 <</if>><</widget>>
 
-<<widget 'deadwood-hospital-donation-link'>><<silently>>
+<<widget 'deadwood-reblooms-hospital-donation-link'>><<silently>>
   <<set _hospital_aid to maplebirch.get('Finance').donations.aid>>
   <<set _hospital_links to new maplebirch.tool.link()>><<run _hospital_links.detect()>>
   <<set _hospital_show to _hospital_aid.available('hospital') and _hospital_links.links.some(link => link.getAttribute('data-passage') === 'Pharmacy') and _hospital_links.links.some(link => link.getAttribute('data-passage') === 'Hospital front') and (_hospital_aid.canMeet('hospital') or _hospital_aid.canAudit('hospital') or _hospital_aid.canInspect('hospital') or _hospital_aid.canSign('hospital') or _hospital_aid.canFollow('hospital') or _hospital_aid.canGrant('hospital') or _hospital_aid.has('hospital'))>>
@@ -42,10 +42,10 @@
   <<if _hospital_aid.canFollow('hospital')>>
     <<socialiseicon>><<lanLink ['Ask how the emergency supplies are being used', '问问急救物资的使用情况'] 'Deadwood Reblooms Hospital Donation Followup'>><</lanLink>><br>
   <</if>>
-  <<deadwood-hospital-donation-benefits>>
+  <<deadwood-reblooms-hospital-donation-benefits>>
 <</if>><</widget>>
 
-<<widget 'deadwood-hospital-donation-supplies'>><<silently>>
+<<widget 'deadwood-reblooms-hospital-donation-supplies'>><<silently>>
   <<set _hospital_aid to maplebirch.get('Finance').donations.aid>>
   <<set _hospital_links to new maplebirch.tool.link()>><<run _hospital_links.detect()>>
   <<set _hospital_show to !$combat and !$possessed and !$nextPassageCheck and !$replayScene and !$statFreeze and _hospital_aid.ready('hospital') and _hospital_links.links.some(link => link.getAttribute('data-passage') === 'Pharmacy') and _hospital_links.links.some(link => link.getAttribute('data-passage') === 'Hospital front')>>
@@ -58,7 +58,7 @@
   <</language>><br>
 <</if>><</widget>>
 
-<<widget 'deadwood-hospital-donation-benefits'>><<silently>>
+<<widget 'deadwood-reblooms-hospital-donation-benefits'>><<silently>>
   <<set _hospital_aid to maplebirch.get('Finance').donations.aid>>
   <<set _hospital_rights to _hospital_aid.available('hospital') and (_hospital_aid.canGrant('hospital') or _hospital_aid.has('hospital'))>>
 <</silently>><<if _hospital_rights>>
@@ -96,7 +96,7 @@
         <<if maplebirch.get('Finance').company.ascension.active>><br><br>哈珀的目光在你身上停了一下。“塔楼那晚之后，你睡得怎么样？”你指了指目录。<<He>>笑了笑，把目录翻回刚才那页。“那就先谈交付。”<</if>>
     <</language>>
     <<run $harperSeen.pushUnique('hospital')>><br><br>
-    <<deadwood-card 'Following the hospital fund' '参与医院资助项目'>>
+    <<deadwood-reblooms-card 'Following the hospital fund' '参与医院资助项目'>>
       <<icon 'school/procurement-audit.png'>><<lanLink ['Request the purchase records (0:10)', '要求查看采购记录 (0:10)']>>
         <<set _hospital_source to $passage>>
         <<if maplebirch.get('Finance').donations.aid.agree('hospital', 'accounts')>>
@@ -110,8 +110,8 @@
                   哈珀把目录拉近。“除了感谢信，你还想看具体的数字。”<<He>>在收据上记了一笔。“发票和交付报告。等订单送到，我们可以一起核对。”
               <</language>><br><br>
               <span class='gold'><<lanSwitch 'Agreed: a review of the hospital purchases and delivery charges.' '已谈妥：核对医院采购与交付费用。'>></span><br><br>
-              <<deadwood-hospital-donation-progress>>
-              <<deadwood-hospital-donation-exit>>
+              <<deadwood-reblooms-hospital-donation-progress>>
+              <<deadwood-reblooms-hospital-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
@@ -129,18 +129,18 @@
                   “想看看设备本身。”哈珀在装箱单上做了标记。“可以安排。等物资送到，把收据拿给前台。我会在病房工作人员领走之前，带你看看。”
               <</language>><br><br>
               <span class='gold'><<lanSwitch 'Agreed: check the donated equipment and supplies with Harper.' '已谈妥：与哈珀一起点验捐赠设备和耗材。'>></span><br><br>
-              <<deadwood-hospital-donation-progress>>
-              <<deadwood-hospital-donation-exit>>
+              <<deadwood-reblooms-hospital-donation-progress>>
+              <<deadwood-reblooms-hospital-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
       <</lanLink>> | <span class='blue'><<lanSwitch 'Equipment and supplies' '设备与耗材'>></span><br>
-    <</deadwood-card>>
-    <<deadwood-hospital-donation-exit>>
+    <</deadwood-reblooms-card>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'The receptionist asks you to return during a weekday office session to discuss the hospital fund.' '前台请你在工作日办公时段回来，商谈医院资助项目。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Hospital Donation Accounts
@@ -155,12 +155,12 @@
       <<option 'CN'>>
         哈珀把采购报告放在桌上，供应商发票夹在后面。安装与交付发票的金额是<span class='gold'>£1,200</span>，报告却为这项工作列了<span class='gold'>£2,000</span>。
     <</language>><br><br>
-    <<deadwood-card 'Hospital procurement report' '医院采购报告'>>
+    <<deadwood-reblooms-card 'Hospital procurement report' '医院采购报告'>>
       <<lanSwitch 'Monitoring and oxygen equipment' '监测与供氧设备'>>：<span class='gold'>£12,000</span><br>
       <<lanSwitch 'Dressings and disposable supplies' '敷料与一次性耗材'>>：<span class='gold'>£6,000</span><br>
       <<lanSwitch 'Installation and delivery' '安装与交付'>>：<span class='gold'>£2,000</span><br>
       <<lanSwitch 'Total' '合计'>>：<span class='gold'>£20,000</span><br>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
     <<if currentSkillValue('maths') gte 400>>
       <<icon 'school/procurement-audit.png'>><<lanLink ['Direct £800 balance to supplies (0:10)', '将差额转入耗材 (0:10)']>>
         <<set _hospital_source to $passage>>
@@ -175,8 +175,8 @@
                   你对照发票号码与送货单，问剩下的八百镑会用在哪里。哈珀看了看你的笔记，又看向你。“预留给后续费用。”你请<<him>>列出那些费用，或把钱用于募款原本要补充的耗材。<<He>>转过报告，写上新的数字。“那就留给下次补充。你倒很注意细节。”
               <</language>><br><br>
               <span class='green'><<lanSwitch 'The report now lists £6,800 for emergency supplies and £1,200 for installation and delivery.' '报告已改为急救耗材 £6,800、安装与交付 £1,200。'>></span><br><br>
-              <<deadwood-hospital-donation-progress>>
-              <<deadwood-hospital-donation-exit>>
+              <<deadwood-reblooms-hospital-donation-progress>>
+              <<deadwood-reblooms-hospital-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
@@ -189,17 +189,17 @@
         <<if $passage is _hospital_source>>
           <<replace '#deadwood-hospital-accounts'>>
             <<lanSwitch 'You finish reading the report and return it. Harper adds your acknowledgement to the project file. "Thank you. We can look at the delivery as well."' '你读完报告，把它递了回去。哈珀将你的确认附在项目档案里。“谢谢。我们还可以看看送来的物资。”'>><br><br>
-            <<deadwood-hospital-donation-progress>>
-            <<deadwood-hospital-donation-exit>>
+            <<deadwood-reblooms-hospital-donation-progress>>
+            <<deadwood-reblooms-hospital-donation-exit>>
           <</replace>><<run updateMoment()>>
         <</if>>
       <</if>>
     <</lanLink>><br><br>
-    <<deadwood-hospital-donation-exit>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'The hospital purchase report is not available for review now.' '现在无法核对医院采购报告。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Hospital Donation Inspection
@@ -230,8 +230,8 @@
                   你把转接件放在规格表旁。哈珀对照看过，把零件交给护士。“先把这个单独放好。我会联系供应商。”<<He>>圈出清单上的型号。“明天会送来正确的接头。到时候再来确认完整的交付。”
               <</language>><br><br>
               <span class='blue'><<lanSwitch 'The replacement is due in one day.' '替换配件将在一天后送达。'>></span><br><br>
-              <<deadwood-hospital-donation-progress>>
-              <<deadwood-hospital-donation-exit>>
+              <<deadwood-reblooms-hospital-donation-progress>>
+              <<deadwood-reblooms-hospital-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
@@ -244,17 +244,17 @@
         <<if $passage is _hospital_source>>
           <<replace '#deadwood-hospital-inspection'>>
             <<lanSwitch 'You finish matching the boxes to the packing list. Harper makes a note beside your receipt. "The ward staff will check the equipment before use. Let us finish the paperwork."' '你对照装箱单检查完箱子。哈珀在你的收据旁做了记录。“病房工作人员会在使用前检查设备。我们把手续办完吧。”'>><br><br>
-            <<deadwood-hospital-donation-progress>>
-            <<deadwood-hospital-donation-exit>>
+            <<deadwood-reblooms-hospital-donation-progress>>
+            <<deadwood-reblooms-hospital-donation-exit>>
           <</replace>><<run updateMoment()>>
         <</if>>
       <</if>>
     <</lanLink>><br><br>
-    <<deadwood-hospital-donation-exit>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'The emergency equipment delivery is not ready for inspection now.' '这批急救设备现在还无法点验。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Hospital Donation Receipt
@@ -286,17 +286,17 @@
                 <<if $harper_appointments?.enabled>>“你的常规预约仍在周五。前台会另外保留那份预约。”<<elseif $schoolPsych>>“学校已经替你转介了。想商量那次预约时，把卡片给前台看。”<<else>>“有需要时，前台可以向你说明普通预约与诊疗项目。”<</if>><<He>>为你打开办公室的门。
             <</language>><br><br>
             <span class='green'><<lanSwitch 'The hospital delivery has been recorded.' '医院物资交付已完成登记。'>></span><br><br>
-            <<deadwood-hospital-donation-benefits>>
-            <<deadwood-hospital-donation-exit>>
+            <<deadwood-reblooms-hospital-donation-benefits>>
+            <<deadwood-reblooms-hospital-donation-exit>>
           <</replace>><<run updateMoment()>>
         <</if>>
       <</if>>
     <</lanLink>><br><br>
-    <<deadwood-hospital-donation-exit>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'The hospital delivery acknowledgement is not ready to be signed now.' '现在还无法签署医院物资交付确认。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Hospital Donation Followup
@@ -341,17 +341,17 @@
               <<option 'CN'>>
                 前台给你看准备贴上医院告示板的交付简报。新设备旁记着你的资助。哈珀说，生产合适储物用品的工厂，可以收到日常采购询价。
             <</language>><br><br>
-            <<deadwood-hospital-donation-benefits>>
-            <<deadwood-hospital-donation-exit>>
+            <<deadwood-reblooms-hospital-donation-benefits>>
+            <<deadwood-reblooms-hospital-donation-exit>>
           <</replace>><<run updateMoment()>>
         <</if>>
       <</if>>
     <</lanLink>><br><br>
-    <<deadwood-hospital-donation-exit>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'Harper has no new supply report to discuss with you now.' '哈珀现在没有新的物资使用报告可和你讨论。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Hospital Donation Privileges
@@ -368,7 +368,7 @@
         哈珀从架上取下办完的捐款档案。“医院应该照顾愿意照顾它的人。”<<He>>微笑着，一根手指夹在书页间。“我们的私密寄生虫治疗，可以给你减免部分费用。前台也能每周留出一次简短的咨询时间。你可以告诉我，最近身体怎么样。”
         <<if $harperSeen.includes('party') or maplebirch.get('Finance').company.ascension.active>>“我想，我们有不少可以聊的。”<<His>>笑容停留得稍久了些。<</if>>
     <</language>><br><br>
-    <<deadwood-card 'Hospital benefactor arrangements' '医院资助者待遇'>>
+    <<deadwood-reblooms-card 'Hospital benefactor arrangements' '医院资助者待遇'>>
       <<lanSwitch 'Private parasite treatment: 25% off the usual fee.' '私密寄生虫治疗：费用减免 25%。'>><br>
       <<lanSwitch 'Routine consultation: one 20-minute appointment each week; reduces pain and stress.' '常规咨询：每周一次，20 分钟，减少疼痛与压力。'>><br>
       <<if _hospital_aid.canGrant('hospital')>>
@@ -380,7 +380,7 @@
               <<replace '#deadwood-hospital-privileges'>>
                 <<lanSwitch 'Harper signs the fee arrangement and sends a copy to reception. "Show them this when you come for treatment. They will know who you are." You keep the copy bearing your name.' '哈珀签好费用安排，将一份交给前台。“来治疗时，给他们看这个。他们会知道你是谁。”你收好写着自己姓名的副本。'>><<gcontrol>><br><br>
                 <span class='green'><<lanSwitch 'Your reduced treatment fee and weekly consultation are active.' '治疗费用优惠与每周咨询已生效。'>></span><br>
-                <<deadwood-hospital-donation-benefits>><<deadwood-hospital-donation-exit>>
+                <<deadwood-reblooms-hospital-donation-benefits>><<deadwood-reblooms-hospital-donation-exit>>
               <</replace>><<run updateMoment()>>
             <</if>>
           <</if>>
@@ -388,7 +388,7 @@
       <<else>>
         <span class='green'><<lanSwitch 'These arrangements are active.' '这些安排已经生效。'>></span><br>
       <</if>>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
     <<if _hospital_aid.canUse('hospital', 'visit')>>
       <<icon 'medicine/routine-consultation.png'>><<lanLink ['Use your routine consultation (0:20)', '接受常规健康咨询 (0:20)']>>
         <<set _hospital_source to $passage>>
@@ -403,15 +403,15 @@
                 <<option 'CN'>>
                   哈珀问起睡眠、饮食和近来的疼痛。<<He>>熟练地按着你的脉搏，又核对档案里的记录。“有机会就休息一下。你要操心的事情可不少。”护士送来冷敷袋，在一旁等着你用完。起身准备离开时，你觉得舒缓了些。哈珀看着你放下冷敷袋，才合上档案。
               <</language>><<lpain>><<lstress>><br><br>
-              <<deadwood-hospital-donation-exit>>
+              <<deadwood-reblooms-hospital-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
       <</lanLink>> | <span class='green'><<lanSwitch '− Pain, − Stress' '− 疼痛，− 压力'>></span><br>
     <</if>>
-    <<deadwood-hospital-donation-exit>>
+    <<deadwood-reblooms-hospital-donation-exit>>
   </div>
 <<else>>
   <<lanSwitch 'The hospital cannot arrange a benefactor consultation now.' '医院现在无法安排资助者咨询。'>><br><br>
-  <<deadwood-hospital-donation-exit>>
+  <<deadwood-reblooms-hospital-donation-exit>>
 <</if>>

@@ -1,5 +1,6 @@
 // ./src/modules/CelestialAnomalies/SolarEclipse.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import apply from './SolarEclipseLayer';
 
 type StageIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -91,7 +92,7 @@ class SolarEclipse {
 
   private seed(): number {
     const d = new DateTime(Time.date);
-    return (d.year * 10000 + d.month * 100 + d.day + Math.random() * 0xffffffff) >>> 0;
+    return (d.year * 10000 + d.month * 100 + d.day + Random.current.unit() * 0xffffffff) >>> 0;
   }
 
   private hash(date: DateTime, salt: number): number {

@@ -1,3 +1,4 @@
+import Random from '../DeadwoodReblooms/Random';
 import type { InsuranceCover } from '../Finance/Insurance/Insurance';
 import type Transport from '../Transport';
 import type { Vehicle } from './Catalog';
@@ -64,7 +65,7 @@ export type RoadAction =
   | 'fine'
   | 'surrender';
 
-const TRAVEL_PASSAGE = 'Deadwood Transport Travel';
+const TRAVEL_PASSAGE = 'Deadwood Reblooms Transport Travel';
 
 export default class RoadsideEvents {
   public constructor(private readonly transport: Transport) {}
@@ -81,7 +82,7 @@ export default class RoadsideEvents {
     const town = this.transport.catalog.routes.some(route => route.id === destination && route.terrain === 'road');
     if (!town && !country) return;
     if ([from, destination].some(point => /^(?:forest|moor):/.test(point))) return;
-    const rand = this.transport.core.get('DeadwoodReblooms')!.rand;
+    const rand = Random.current.source;
     const drunk = Math.max(0, V.drunk ?? 0);
     const motor = this.transport.model?.kind === 'motorcycle' || this.transport.model?.kind === 'motor_vehicle';
     const position = (point: string) => (point === 'farmland' ? 160 : (this.transport.catalog.roads.find(road => road.id === point)?.position ?? 0));
@@ -164,7 +165,7 @@ export default class RoadsideEvents {
   public get policeArrested(): boolean {
     const event = this.transport.state.trip?.event;
     return (
-      ['Deadwood Transport Travel', 'Deadwood Transport Road Fight Finish', 'Deadwood Transport Police Handover'].includes(this.transport.core.passage.title) &&
+      ['Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Transport Road Fight Finish', 'Deadwood Reblooms Transport Police Handover'].includes(this.transport.core.passage.title) &&
       event?.kind === 'police' &&
       event.resolved &&
       event.outcome === 'arrested' &&
@@ -402,7 +403,7 @@ export default class RoadsideEvents {
 
   public beginCombat(): boolean {
     const transport = this.transport;
-    if (!this.combatPending || transport.core.passage.title !== 'Deadwood Transport Road Fight' || !transport.ready || transport.vehicle?.id !== transport.state.trip!.vehicle) return false;
+    if (!this.combatPending || transport.core.passage.title !== 'Deadwood Reblooms Transport Road Fight' || !transport.ready || transport.vehicle?.id !== transport.state.trip!.vehicle) return false;
     // 同行者保留在行程状态中，战斗只载入当前对手。
     transport.core.SugarCube.Wikifier.wikifyEval('<<endevent>>');
     if (transport.state.trip!.event!.kind === 'molestation') {
@@ -420,7 +421,7 @@ export default class RoadsideEvents {
 
   public finishCombat(): boolean {
     const transport = this.transport;
-    if (transport.core.passage.title !== 'Deadwood Transport Road Fight Finish' || !this.combatComplete) return false;
+    if (transport.core.passage.title !== 'Deadwood Reblooms Transport Road Fight Finish' || !this.combatComplete) return false;
     // 本场战斗照常结束，冻结与回放不结算行程、车辆和犯罪。
     if (V.statFreeze || V.frozenValues || V.replayScene) {
       transport.core.SugarCube.Wikifier.wikifyEval('<<clotheson>><<endcombat>>');
@@ -442,7 +443,7 @@ export default class RoadsideEvents {
     const injury = police && V.enemyhealth < V.enemyhealthmax ? '<<crimeUp 400 "assault">>' : '';
     transport.core.SugarCube.Wikifier.wikifyEval(`${injury}<<clotheson>><<endcombat>>${event.outcome === 'stolen' ? '<<stress 12>>' : ''}`);
     V.outside = 1;
-    const interrupted = this.passageInterrupted('Deadwood Transport Road Fight Finish');
+    const interrupted = this.passageInterrupted('Deadwood Reblooms Transport Road Fight Finish');
     if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || !transport.canDepart || interrupted)) this.stop(!interrupted);
     return true;
   }
@@ -450,7 +451,7 @@ export default class RoadsideEvents {
   public enterPassage(): void {
     const transport = this.transport;
     // 原版昏迷等分支可能在别处结束战斗，不能把旧行程再次送达。
-    if (!this.inCombat || V.combat || /^Deadwood Transport Road Fight(?: Finish)?$/.test(transport.core.passage.title)) return;
+    if (!this.inCombat || V.combat || /^Deadwood Reblooms Transport Road Fight(?: Finish)?$/.test(transport.core.passage.title)) return;
     const trip = transport.state.trip!;
     const vehicle = trip.vehicle === transport.taxi.fleet?.id ? transport.taxi.fleet : transport.state.vehicles.find(vehicle => vehicle.id === trip.vehicle);
     if (vehicle && trip.event!.kind === 'roadblock') vehicle.stolen = true;

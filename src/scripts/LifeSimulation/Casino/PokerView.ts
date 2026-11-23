@@ -28,7 +28,7 @@ class TableView {
     private readonly cashTable?: CashTableView
   ) {
     this.root.id = mode === 'private' ? 'deadwood-private-cards' : mode === 'watch' ? 'deadwood-poker-watch' : mode === 'holdem' ? 'deadwood-holdem' : 'deadwood-three-card';
-    const widget = cashTable?.widget ?? (['watch', 'private'].includes(mode) ? `<<deadwood-poker-holdem-view '${mode}'>>` : `<<deadwood-poker-${mode}-view>>`);
+    const widget = cashTable?.widget ?? (['watch', 'private'].includes(mode) ? `<<deadwood-reblooms-poker-holdem-view '${mode}'>>` : `<<deadwood-reblooms-poker-${mode}-view>>`);
     this.root.append(core.SugarCube.Wikifier.wikifyEval(widget));
     for (const spot of this.root.querySelectorAll<HTMLElement>('[data-cards]')) {
       const cards = spot.dataset.cards === 'board' ? (game as Holdem).state.board : (game.state.seats[Number(spot.dataset.cards)]?.cards ?? []);
@@ -58,7 +58,7 @@ class TableView {
       return;
     }
     if (this.mode === 'private') {
-      this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-private-cards-action '${action}' ${amount}>>`);
+      this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-private-cards-action '${action}' ${amount}>>`);
       if (this.core.passage.title === privateCardsPassage) this.core.SugarCube.Engine.play(privateCardsPassage);
       else this.root.inert = false;
       return;
@@ -68,7 +68,7 @@ class TableView {
       else this.root.inert = false;
       return;
     }
-    this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-casino-table-action '${this.mode}' '${action}' ${amount}>>`);
+    this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-casino-table-action '${this.mode}' '${action}' ${amount}>>`);
     const passage = this.mode === 'holdem' ? holdemPassage : threeCardPassage;
     if (this.core.passage.title === passage) {
       if (action === 'seats' || (this.mode === 'holdem' && action === 'join') || (this.mode === 'three' && ['ante', 'look'].includes(action))) {

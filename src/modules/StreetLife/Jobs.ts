@@ -1,3 +1,4 @@
+import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/street/jobs.json';
 import type StreetLife from '../StreetLife';
 import type { TransportState } from '../Transport';
@@ -60,9 +61,9 @@ export default class Jobs {
 
   public get place(): Site | null {
     const title = this.street.core.passage.title;
-    if (['Deadwood Street Jobs', 'Deadwood Street Job Offer', 'Deadwood Street Bailey Job'].includes(title)) return 'pub';
-    if (title === 'Deadwood Street Heist Contacts') return 'smuggler';
-    if (title === 'Deadwood Street Cargo') return this.state.site;
+    if (['Deadwood Reblooms Street Jobs', 'Deadwood Reblooms Street Job Offer', 'Deadwood Reblooms Street Bailey Job'].includes(title)) return 'pub';
+    if (title === 'Deadwood Reblooms Street Heist Contacts') return 'smuggler';
+    if (title === 'Deadwood Reblooms Street Cargo') return this.state.site;
     return (Object.keys(terms.sites) as Site[]).find(site => terms.sites[site].passage === title) ?? null;
   }
 
@@ -230,7 +231,7 @@ export default class Jobs {
       case 'deliver':
         return this.deliver(state, title, job, contract);
       case 'return':
-        if (title !== 'Deadwood Street Cargo' || job.stage !== 'carrying' || !this.cargoHere) return false;
+        if (title !== 'Deadwood Reblooms Street Cargo' || job.stage !== 'carrying' || !this.cargoHere) return false;
         job.stage = 'return';
         return true;
       default:
@@ -239,15 +240,19 @@ export default class Jobs {
   }
 
   private accept(state: JobsState, title: string, value?: string | number): boolean {
-    const business = title === 'Deadwood Street Heist Contacts';
+    const business = title === 'Deadwood Reblooms Street Heist Contacts';
     const businessOffer = business ? this.businessOffers.find(item => item.id === value) : undefined;
     const offer = business
       ? businessOffer
       : (this.offers.find(item => item.id === value) ?? (value === 'bailey_cargo' ? this.street.bailey.offer : value === 'bailey_delivery' ? this.street.bailey.delivery : undefined));
-    if (!['Deadwood Street Job Offer', 'Deadwood Street Bailey Job', 'Deadwood Street Heist Contacts', 'Deadwood Street Bailey Delivery'].includes(title) || !offer || state.offer !== value)
+    if (
+      !['Deadwood Reblooms Street Job Offer', 'Deadwood Reblooms Street Bailey Job', 'Deadwood Reblooms Street Heist Contacts', 'Deadwood Reblooms Street Bailey Delivery'].includes(title) ||
+      !offer ||
+      state.offer !== value
+    )
       return false;
     if (offer.id === 'bailey_delivery') {
-      if (title !== 'Deadwood Street Bailey Delivery') return false;
+      if (title !== 'Deadwood Reblooms Street Bailey Delivery') return false;
       const end = Time.date.timeStamp + 5 * 60;
       this.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');
       if (this.state !== state || this.street.core.passage.title !== title || !this.available || this.street.bailey.delivery !== offer || Time.date.timeStamp < end) return false;
@@ -255,7 +260,7 @@ export default class Jobs {
     }
     if (business && (!this.street.heist.atMeeting || !this.street.heist.meetingAvailable)) return false;
     // 货物问题只在接单时抽取一次，种类与概率留在目录中维护。
-    const issue = offer.issues[random(1, offer.issues.length) - 1] as Job['issue'];
+    const issue = offer.issues[Random.current.roll(offer.issues.length - 1)] as Job['issue'];
     state.active = { id: offer.id, stage: 'pickup', due: Time.date.timeStamp + offer.deadline_hours * 3600, vehicle: null, searches: 0, issue, handled: '', fee: offer.fee, late: false };
     if (businessOffer) {
       state.active.crew = { ...businessOffer.crew };
@@ -268,7 +273,7 @@ export default class Jobs {
 
   private handleIssue(action: IssueAction, title: string, job: Job, contract: Contract): boolean {
     // 现场问题只在当前地点处理一次，展示页面与日志不会推进事件。
-    if (title !== 'Deadwood Street Cargo' || this.expired || !this.cargoHere || job.handled || !this.receiving) return false;
+    if (title !== 'Deadwood Reblooms Street Cargo' || this.expired || !this.cargoHere || job.handled || !this.receiving) return false;
     const pickup = job.stage === 'pickup' && this.place === contract.source;
     const delivery = job.stage === 'carrying' && this.place === contract.target;
     if (action === 'check') {
@@ -295,7 +300,7 @@ export default class Jobs {
 
   private collect(title: string, job: Job, contract: Contract): boolean {
     if (
-      title !== 'Deadwood Street Cargo' ||
+      title !== 'Deadwood Reblooms Street Cargo' ||
       this.place !== contract.source ||
       job.stage !== 'pickup' ||
       this.expired ||
@@ -308,7 +313,8 @@ export default class Jobs {
     if (
       contract.id === 'recovery' &&
       ++job.searches === 1 &&
-      random(1, 100) > Math.clamp(terms.search_chance_base + window.currentSkillValue('skulduggery') / terms.search_skill_divisor, terms.search_chance_base, terms.search_chance_max)
+      this.street.core.get('DeadwoodReblooms')!.rng >
+        Math.clamp(terms.search_chance_base + window.currentSkillValue('skulduggery') / terms.search_skill_divisor, terms.search_chance_base, terms.search_chance_max)
     )
       return true;
     job.stage = 'carrying';
@@ -329,7 +335,7 @@ export default class Jobs {
 
   private canDeliver(title: string, job: Job, contract: Contract): boolean {
     return (
-      title === 'Deadwood Street Cargo' &&
+      title === 'Deadwood Reblooms Street Cargo' &&
       this.place === contract.target &&
       job.stage === 'carrying' &&
       this.cargoHere &&
@@ -362,12 +368,12 @@ export default class Jobs {
 
   private close(action: 'cancel' | 'pay', state: JobsState, title: string, job: Job, contract: Contract): boolean {
     const bailey = job.id === 'bailey_delivery';
-    if (bailey && title === 'Deadwood Street Bailey Delivery') {
+    if (bailey && title === 'Deadwood Reblooms Street Bailey Delivery') {
       if (!this.street.bailey.atDesk || this.street.bailey.state.invitation !== 'accepted' || (action === 'pay' ? job.stage !== 'settlement' : job.stage !== 'pickup' && !this.lost)) return false;
       const end = Time.date.timeStamp + 5 * 60;
       this.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');
       if (this.state.active !== job || this.street.core.passage.title !== title || !this.available || !this.street.bailey.atDesk || Time.date.timeStamp < end) return false;
-    } else if (!['Deadwood Street Jobs', 'Deadwood Street Cargo'].includes(title)) return false;
+    } else if (!['Deadwood Reblooms Street Jobs', 'Deadwood Reblooms Street Cargo'].includes(title)) return false;
     const closed = action === 'pay' ? this.pay(state, title, job, contract, bailey) : this.cancel(state, title, job, contract, bailey);
     if (!closed) return false;
     if (bailey) this.street.bailey.state.invitation = action === 'pay' ? 'paid' : 'failed';
@@ -380,7 +386,7 @@ export default class Jobs {
   }
 
   private pay(state: JobsState, title: string, job: Job, contract: Contract, bailey: boolean): boolean {
-    if (job.stage !== 'settlement' || (bailey ? title !== 'Deadwood Street Bailey Delivery' : this.place !== 'pub')) return false;
+    if (job.stage !== 'settlement' || (bailey ? title !== 'Deadwood Reblooms Street Bailey Delivery' : this.place !== 'pub')) return false;
     state.report = { id: job.id, outcome: 'paid', fee: job.fee, late: job.late, ...(job.crew ? { crew: { ...job.crew } } : {}) };
     state.active = null;
     state.completed++;
@@ -407,7 +413,7 @@ export default class Jobs {
     const beforePickup = job.stage === 'pickup';
     const settleAtOffice = beforePickup || lost;
     const returnSite = settleAtOffice ? 'pub' : contract.return_to;
-    const canCloseHere = bailey && settleAtOffice ? title === 'Deadwood Street Bailey Delivery' : this.place === returnSite;
+    const canCloseHere = bailey && settleAtOffice ? title === 'Deadwood Reblooms Street Bailey Delivery' : this.place === returnSite;
     if (!canCloseHere || (job.stage === 'return' && !lost && !this.receiving)) return false;
     if (job.stage === 'settlement' || (!lost && !beforePickup && (job.stage !== 'return' || !this.cargoHere))) return false;
     const outcome = lost ? 'lost' : beforePickup ? 'cancelled' : 'returned';

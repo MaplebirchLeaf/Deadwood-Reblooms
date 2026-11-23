@@ -5,10 +5,10 @@ import Tsukihan from './DarkfeatherShrine/Tsukihan';
 export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch): void {
   Tsukihan(maplebirch);
 
-  maplebirch.tool.onInit('deadwood-raven-clothes-init');
-  maplebirch.tool.addTo('State', 'deadwood-raven-clothes-state');
-  maplebirch.tool.addTo('Journal', 'deadwood-raven-shrine-journal');
-  maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-raven-shrine-skill');
+  maplebirch.tool.onInit('deadwood-reblooms-raven-clothes-init');
+  maplebirch.tool.addTo('State', 'deadwood-reblooms-raven-clothes-state');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-raven-shrine-journal');
+  maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-raven-shrine-skill');
   maplebirch.tool.patch.traits.add(
     {
       title: 'General Traits',
@@ -30,7 +30,7 @@ export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch):
       'Widgets School': [
         {
           src: '<<delinquency -1 "bonus">>',
-          applyafter: '\n\t<<if _args[1] isnot "sleep">><<deadwood-raven-shrine-wish-progress "study">><</if>>',
+          applyafter: '\n\t<<if _args[1] isnot "sleep">><<deadwood-reblooms-raven-shrine-wish-progress "study">><</if>>',
           expected: 1
         }
       ]
@@ -51,5 +51,5 @@ export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch):
     }
   });
   maplebirch.tool.patch.location.configure('raven_shrine_house', { customMapping: () => 'forest_raven_shrine' });
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-raven-shrine-gwylan-link', passage: 'Gwylan Talk Shop' });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-raven-shrine-gwylan-link', passage: 'Gwylan Talk Shop' });
 }

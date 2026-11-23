@@ -21,7 +21,7 @@ export default function Casino(maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.inject({
     locationPassage: {
-      'Connudatus Street': [{ src: '<<if $skulduggeryDintro is 1 and $exposed lte 0>>', applybefore: '<<deadwood-casino-street>>\n\t\t', expected: 1 }]
+      'Connudatus Street': [{ src: '<<if $skulduggeryDintro is 1 and $exposed lte 0>>', applybefore: '<<deadwood-reblooms-casino-street>>\n\t\t', expected: 1 }]
     }
   });
 
@@ -45,22 +45,22 @@ export default function Casino(maplebirch: typeof window.maplebirch): void {
     { overwrite: true }
   );
 
-  maplebirch.tool.macro.defineS('deadwood-holdem-table', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-holdem-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.holdem;
     if (game) return holdemView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-casino-watch-table', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-casino-watch-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.watch;
     if (game) return holdemView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-three-card-table', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-three-card-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.threeCard;
     if (game) return threeCardView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-sic-bo-stage', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-sic-bo-stage', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.sicBo;
     if (game) return sicBoView(game);
   });

@@ -1,13 +1,13 @@
-:: Deadwood Coin Cave Widgets [widget]
+:: Deadwood Reblooms Coin Cave Widgets [widget]
 
-<<widget 'deadwood-coin-context'>>
+<<widget 'deadwood-reblooms-coin-context'>>
   <<set _coin_cave to $MoreTransformations?.treasure>>
   <<set _coin_ready to !!maplebirch.get('MoreTransformations') and !!_coin_cave and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
   <<set _coin_insight to maplebirch.get('Resolve')?.active and $Resolve.mood lte -(currentSkillValue('history') gte 500 ? 200 : 400)>>
 <</widget>>
 
-<<widget 'deadwood-coin-cave-discover'>>
-  <<deadwood-coin-context>><<set _coin_discovered to false>>
+<<widget 'deadwood-reblooms-coin-cave-discover'>>
+  <<deadwood-reblooms-coin-context>><<set _coin_discovered to false>>
   <<if !_coin_ready or $combat or _coin_cave.found or $location isnot 'island' or $island.explore isnot 'shore' or $island.explore_count lt 6 or !$island.explore_locations.includes('shore')>><<exit>><</if>>
   <<set _coin_cave.found to true, _coin_discovered to true>>
   <<language>>
@@ -21,15 +21,15 @@
       石阶下方隐约有火光，却听不见人声。你在沿途岩石上刻下记号，标出回营地的路。
   <</language>><br><br>
   <span class='gold'><<lanSwitch 'You have found a secluded sea cavern.' '你发现了一处隐蔽的海蚀石窟。'>></span><br><br>
-  <<deadwood-coin-cave-link>>
+  <<deadwood-reblooms-coin-cave-link>>
   <<getouticon>><<lanLink ['Return to camp', '回到营地'] 'Island'>><<island_explore_end>><</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-coin-cave-link'>>
-  <<deadwood-coin-context>>
+<<widget 'deadwood-reblooms-coin-cave-link'>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or !_coin_cave.found or $location isnot 'island' or $stress gte $stressmax or $hunger gte 2000>><<exit>><</if>>
-  <<icon 'coin-cave/old-cavern.png'>><<lanLink ['Walk to the old cavern (0:20)', '前往旧洞窟 (0:20)'] 'Deadwood Coin Cave'>>
-    <<deadwood-coin-context>>
+  <<icon 'coin-cave/old-cavern.png'>><<lanLink ['Walk to the old cavern (0:20)', '前往旧洞窟 (0:20)'] 'Deadwood Reblooms Coin Cave'>>
+    <<deadwood-reblooms-coin-context>>
     <<if _coin_ready and !$combat and $location is 'island'>>
       <<set _coin_cave.room to 'mouth', _coin_cave.scene to '', _coin_cave.voyage to false, _coin_cave.together to false>>
       <<island_pass 20>>
@@ -37,21 +37,21 @@
   <</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-coin-cave-time'>>
+<<widget 'deadwood-reblooms-coin-cave-time'>>
   <<set $MoreTransformations.treasure.torch to Math.max(0, $MoreTransformations.treasure.torch - _args[0])>>
   <<island_pass _args[0]>>
 <</widget>>
 
-<<widget 'deadwood-coin-cave-move'>>
-  <<deadwood-coin-context>>
+<<widget 'deadwood-reblooms-coin-cave-move'>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or $location isnot 'island' or !_coin_cave.found or !['mouth', 'passage', 'camp', 'water', 'writing', 'vault'].includes(_args[0])>><<exit>><</if>>
   <<set _coin_cave.room to _args[0], _coin_cave.scene to ''>>
   <<if !['mouth', 'vault'].includes(_args[0])>>
-    <<set $_cave_roll to random(1, 8)>>
+    <<set $_cave_roll to maplebirch.get('DeadwoodReblooms').random.roll(1, 8)>>
     <<if $_cave_roll is 1>>
       <<set _coin_cave.torch to Math.max(0, _coin_cave.torch - 10), _coin_cave.scene to 'wind'>>
     <<elseif $_cave_roll is 2>>
-      <<if random(1, 100) lte _coin_cave.torch + currentSkillValue('skulduggery') / 25 + 25 * (maplebirch.get('Resolve')?.alertness ?? 0)>>
+      <<if maplebirch.get('DeadwoodReblooms').rng lte _coin_cave.torch + currentSkillValue('skulduggery') / 25 + 25 * (maplebirch.get('Resolve')?.alertness ?? 0)>>
         <<set _coin_cave.scene to 'trap_seen'>>
       <<else>>
         <<set _coin_cave.scene to 'trip'>><<pain 4>><<stress 6>>
@@ -65,16 +65,16 @@
   <</if>>
   <<set _coin_cave.visited.pushUnique(_args[0])>>
   <<if _args[0] is 'vault' and _coin_cave.guardian is 'cleared'>><<set _coin_cave.shortcut to true>><</if>>
-  <<deadwood-coin-cave-time _args[1]>>
+  <<deadwood-reblooms-coin-cave-time _args[1]>>
 <</widget>>
 
-<<widget 'deadwood-coin-cave-route'>>
+<<widget 'deadwood-reblooms-coin-cave-route'>>
   <<set $_cave_route to _args[1], $_cave_minutes to _args[2]>>
-  <<capture $_cave_route, $_cave_minutes>><<caveicon 'east'>><<lanLink `_args[0]` 'Deadwood Coin Cave'>><<deadwood-coin-cave-move $_cave_route $_cave_minutes>><</lanLink>><</capture>><br>
+  <<capture $_cave_route, $_cave_minutes>><<caveicon 'east'>><<lanLink `_args[0]` 'Deadwood Reblooms Coin Cave'>><<deadwood-reblooms-coin-cave-move $_cave_route $_cave_minutes>><</lanLink>><</capture>><br>
 <</widget>>
 
-<<widget 'deadwood-coin-take'>>
-  <<deadwood-coin-context>>
+<<widget 'deadwood-reblooms-coin-take'>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or $location isnot 'island' or _coin_cave.room isnot 'vault' or _coin_cave.guardian isnot 'cleared' or pcAreArmsBound('both')>><<exit>><</if>>
   <<if ![1, 3].includes(_args[0])>><<exit>><</if>>
   <<set $_coin_shared to _coin_cave.together and !_coin_cave.bound and _coin_cave.returns is 0 and !(_coin_cave.journal or _coin_cave.inscription or _coin_cave.appraised)>>
@@ -89,8 +89,8 @@
   <<run maplebirch.char.transformation.setTransform('undead', 1)>>
 <</widget>>
 
-<<widget 'deadwood-coin-return'>>
-  <<deadwood-coin-context>>
+<<widget 'deadwood-reblooms-coin-return'>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or $location isnot 'island' or _coin_cave.room isnot 'vault' or _coin_cave.guardian isnot 'cleared' or !_coin_cave.bound or pcAreArmsBound('both')>><<exit>><</if>>
   <<set _coin_cave.coins to 0, _coin_cave.scene to 'part_returned'>>
   <<if _coin_cave.together and _coin_cave.agreed>><<set _coin_cave.zephyr_coins to 0>><</if>>
@@ -100,13 +100,13 @@
     <<run maplebirch.char.transformation.setTransform('undead', 0)>>
     <<run maplebirch.npc.Transformation.set('Zephyr', 'undead', 0)>>
   <</if>>
-  <<deadwood-coin-cave-time 5>>
+  <<deadwood-reblooms-coin-cave-time 5>>
 <</widget>>
 
 <!-- 各种读法共用证据转换，完成用时后再结算，同一线索只生效一次。 -->
-<<widget 'deadwood-coin-read'>>
+<<widget 'deadwood-reblooms-coin-read'>>
   <<set $_coin_evidence to _args[0], $_coin_reading to _args[1]>>
-  <<deadwood-coin-context>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or $location isnot 'island' or !['journal', 'inscription'].includes($_coin_evidence) or !['plain', 'careful', 'deep', 'recall'].includes($_coin_reading)
     or _coin_cave[$_coin_evidence] or _coin_cave.room isnot ($_coin_evidence is 'journal' ? 'camp' : 'writing') or _coin_cave.torch lt 20>><<exit>><</if>>
   <<set $_coin_psyche to maplebirch.get('Resolve'), $_coin_room to _coin_cave.room>>
@@ -123,8 +123,8 @@
     <</if>>
   <</if>>
   <<set $_coin_minutes to $_coin_deep ? Math.ceil(10 * ($_coin_psyche?.research ?? 1)) : $_coin_reading is 'careful' ? 20 : 10>>
-  <<deadwood-coin-cave-time $_coin_minutes>>
-  <<deadwood-coin-context>>
+  <<deadwood-reblooms-coin-cave-time $_coin_minutes>>
+  <<deadwood-reblooms-coin-context>>
   <<if !_coin_ready or $combat or $location isnot 'island' or _coin_cave.room isnot $_coin_room or _coin_cave[$_coin_evidence]>><<exit>><</if>>
   <<if $_coin_reading is 'recall' and !_coin_insight>><<exit>><</if>>
   <<set _coin_cave[$_coin_evidence] to true, _coin_cave.scene to ($_coin_evidence is 'journal' ? 'notes' : 'writing') + ($_coin_deep ? '_deep' : $_coin_sanity is -15 ? '_careful' : '')>>
@@ -143,7 +143,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-coin-journal'>>
+<<widget 'deadwood-reblooms-coin-journal'>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.treasure?.found>><<exit>><</if>>
   <<set _coin_cave to $MoreTransformations.treasure>>
   <<if !_coin_cave.bound and !(_coin_cave.voyage and !_coin_cave.together)>><<exit>><</if>>
@@ -178,8 +178,8 @@
   </ul><hr>
 <</widget>>
 
-<<widget 'deadwood-coin-voyage-cancel'>>
-  <<deadwood-coin-context>>
+<<widget 'deadwood-reblooms-coin-voyage-cancel'>>
+  <<deadwood-reblooms-coin-context>>
   <<if _coin_ready and !$combat and _coin_cave.voyage and !_coin_cave.together>>
     <<set _coin_cave.voyage to false>>
   <</if>>

@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Doren.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -30,10 +31,10 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
     wardrobe.modify('Doren', (clothes, context) => {
       if (context.key !== 'tracksuit') return;
       if (C.npc?.Doren?.pronoun !== 'm') sidebar.apply(clothes, Clothing.sports_bra);
-      if (!colours.outfit.has('sport')) colours.outfit.set('sport', Math.random() < 0.5 ? 'jacket' : 'shirt');
+      if (!colours.outfit.has('sport')) colours.outfit.set('sport', Random.current.visual() < 0.5 ? 'jacket' : 'shirt');
       if (colours.outfit.get('sport') === 'shirt') sidebar.apply(clothes, Clothing.jersey_shirt);
       if (C.npc?.Doren?.pronoun !== 'm') {
-        if (!colours.outfit.has('sport.lower')) colours.outfit.set('sport.lower', Math.random() < 0.5 ? 'trousers' : 'skort');
+        if (!colours.outfit.has('sport.lower')) colours.outfit.set('sport.lower', Random.current.visual() < 0.5 ? 'trousers' : 'skort');
         if (colours.outfit.get('sport.lower') === 'skort') sidebar.apply(clothes, Clothing.open_side_skort);
       }
       // 上下装主色取各自资源的共同选项，运动衫的配饰色也与裤子的配饰选项保持一致。

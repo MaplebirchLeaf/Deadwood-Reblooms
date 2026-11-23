@@ -159,7 +159,7 @@ export default class Medicine {
       this.core.SugarCube.Wikifier.wikifyEval('<<stress 3>><<tiredness 3>>');
     }
     const moodReduced = Math.abs(this.core.get('Resolve')?.state.mood ?? moodBefore) < Math.abs(moodBefore) ? Math.sign(moodBefore) : 0;
-    V.lastPillTakenDescription = `<<deadwood-medicine-dose '${id}' \`${JSON.stringify(item.description)}\` ${fresh} ${repeat} ${use.count > 1} ${use.streak >= 7} ${moodReduced}>>`;
+    V.lastPillTakenDescription = `<<deadwood-reblooms-medicine-dose '${id}' \`${JSON.stringify(item.description)}\` ${fresh} ${repeat} ${use.count > 1} ${use.streak >= 7} ${moodReduced}>>`;
     this.core.SugarCube.Engine.play('Take Pill From Medicine Drawer');
   }
 
@@ -216,13 +216,13 @@ export default class Medicine {
     this.core.dynamic.regStateEvent('gate', 'life-simulation-medicine-notices', {
       forceExit: false,
       cond: () => V.combat !== 1 && this.core.get('LifeSimulation')?.medicine?.pending === true,
-      output: 'deadwood-medicine-notices'
+      output: 'deadwood-reblooms-medicine-notices'
     });
 
     this.core.dynamic.regStateEvent('gate', 'life-simulation-medicine-sale', {
       forceExit: true,
       cond: () => Boolean(this.core.get('LifeSimulation')) && MEDICINES.some(item => V.pharmacyItem?.type === `deadwood-${item.id}`),
-      output: 'deadwood-medicine-sale',
+      output: 'deadwood-reblooms-medicine-sale',
       extra: { passage: ['Pharmacy Sale'] }
     });
     this.core.on(':variable', () => {

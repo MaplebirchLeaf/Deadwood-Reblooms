@@ -1,7 +1,7 @@
-:: Deadwood Coldmoon Harbour Encounter
+:: Deadwood Reblooms Coldmoon Harbour Encounter
 
 <<if !_harbour_night or !_harbour.event>>
-  <<deadwood-harbour-result>>
+  <<deadwood-reblooms-harbour-result>>
 <<else>>
   <<switch _harbour.event>>
     <<case 'hostile'>>
@@ -46,14 +46,14 @@
       <</language>>
   <</switch>><br><br>
   <<if _harbour.event is 'lucid'>>
-    <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['Ask about the ship (0:05)', '问问那艘船 (0:05)'] 'Deadwood Coldmoon Harbour Sailor'>>
-      <<pass 5>><<deadwood-harbour-context>>
+    <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['Ask about the ship (0:05)', '问问那艘船 (0:05)'] 'Deadwood Reblooms Coldmoon Harbour Sailor'>>
+      <<pass 5>><<deadwood-reblooms-harbour-context>>
       <<if _harbour_night and !$nextPassage and !$nextPassageCheck>><<set _harbour.spoke to true>><</if>>
     <</lanLink>><br>
     <<if !_harbour.spoke and maplebirch.get('Resolve')?.active>>
-      <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['Stay to hear the rest (0:10)', '留下来听海盗说完 (0:10)'] 'Deadwood Coldmoon Harbour Sailor'>>
+      <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['Stay to hear the rest (0:10)', '留下来听海盗说完 (0:10)'] 'Deadwood Reblooms Coldmoon Harbour Sailor'>>
         <<if !$MoreTransformations.harbour.spoke and $MoreTransformations.harbour.event is 'lucid' and maplebirch.get('Resolve')?.active>>
-          <<pass 10>><<deadwood-harbour-context>>
+          <<pass 10>><<deadwood-reblooms-harbour-context>>
           <<if _harbour_night and _harbour.event is 'lucid' and !_harbour.spoke and !$nextPassage and !$nextPassageCheck>>
             <<set _harbour.spoke to true, _harbour.scene to 'sailor_deep'>>
             <<fascination 200>><<sanity -30>>
@@ -63,8 +63,8 @@
     <</if>>
   <<else>>
     <<set $skulduggerydifficulty to 400>>
-    <<sneakicon>><<lanLink ['Slip behind the fishing nets (0:02)', '躲进渔网后 (0:02)'] 'Deadwood Coldmoon Harbour Fight'>>
-      <<pass 2>><<deadwood-harbour-context>>
+    <<sneakicon>><<lanLink ['Slip behind the fishing nets (0:02)', '躲进渔网后 (0:02)'] 'Deadwood Reblooms Coldmoon Harbour Fight'>>
+      <<pass 2>><<deadwood-reblooms-harbour-context>>
       <<if _harbour_night and !$nextPassage and !$nextPassageCheck>>
         <<set $skulduggerydifficulty to 400>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
         <<set _harbour.scene to $skulduggerysuccess is 1 ? 'evaded' : 'caught'>>
@@ -77,26 +77,26 @@
     <<runicon>><<lanLink ['Run for the harbour steps (0:02)', '跑向港湾石阶 (0:02)']>>
       <<if maplebirch.get('MoreTransformations') and Time.isBloodMoon() and $location is 'sea' and $sublocation is 'seadocks' and $passage is _harbour_escape_origin and $MoreTransformations.harbour.event is _harbour_escape_event
           and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
-        <<pass 2>><<deadwood-harbour-context>>
+        <<pass 2>><<deadwood-reblooms-harbour-context>>
         <<if _harbour_night and $location is 'sea' and $sublocation is 'seadocks' and $passage is _harbour_escape_origin and _harbour.event is _harbour_escape_event and !$combat and !$possessed and !$eventforced
             and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
           <<athletics 1>>
-          <<set _harbour.scene to currentSkillValue('athletics') gte random(_harbour_escape_minimum, _harbour_escape_maximum) ? 'escaped' : 'caught'>>
+          <<set _harbour.scene to currentSkillValue('athletics') gte maplebirch.get('DeadwoodReblooms').random.roll(_harbour_escape_minimum, _harbour_escape_maximum) ? 'escaped' : 'caught'>>
           <<if _harbour.scene is 'escaped'>><<set _harbour.event to ''>><<psyche-rest 0 100>><</if>>
-          <<goto 'Deadwood Coldmoon Harbour Fight'>>
+          <<goto 'Deadwood Reblooms Coldmoon Harbour Fight'>>
         <<elseif $passage is _harbour_escape_origin and $location is 'sea' and $sublocation is 'seadocks'>><<goto _harbour_escape_origin>><</if>>
       <</if>>
     <</lanLink>><<athleticsdifficulty _harbour_escape_minimum _harbour_escape_maximum>><<if _harbour_escape_minimum lt 200>><<note `lanSwitch('Your fear urges you onwards.', '恐惧催着你迈开脚步。')`>><</if>><br>
     <</capture>>
-    <<icon 'alert.png'>><<lanLink ['Stand your ground', '留下来反抗'] 'Deadwood Coldmoon Harbour Fight'>><</lanLink>><br>
+    <<icon 'alert.png'>><<lanLink ['Stand your ground', '留下来反抗'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>><br>
   <</if>>
 <</if>>
 <br><<getouticon>><<lanLink ['Leave the harbour (0:05)', '离开港湾 (0:05)'] 'Mer Street'>>
   <<set $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.scene to ''>><<pass 5>>
 <</lanLink>><br>
 
-:: Deadwood Coldmoon Harbour Sailor
-<<location 'seadocks'>><<effects>><<deadwood-harbour-context>>
+:: Deadwood Reblooms Coldmoon Harbour Sailor
+<<location 'seadocks'>><<effects>><<deadwood-reblooms-harbour-context>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
@@ -131,20 +131,20 @@
     <</language>><br><br>
   <</if>>
   <<if _harbour.relics gt 0 and !_harbour.exchanged>>
-    <<icon 'coldmoon-harbour/salvage-trade.png'>><<lanLink ['Trade a recovered trinket for £10 (0:05)', '用旧物换£10 (0:05)'] 'Deadwood Coldmoon Harbour Exchange'>>
-      <<pass 5>><<deadwood-harbour-context>>
+    <<icon 'coldmoon-harbour/salvage-trade.png'>><<lanLink ['Trade a recovered trinket for £10 (0:05)', '用旧物换£10 (0:05)'] 'Deadwood Reblooms Coldmoon Harbour Exchange'>>
+      <<pass 5>><<deadwood-reblooms-harbour-context>>
       <<if _harbour_night and _harbour.event is 'lucid' and _harbour.relics gt 0 and !_harbour.exchanged and !$nextPassage and !$nextPassageCheck>>
         <<set _harbour.relics -= 1, _harbour.exchanged to true, $money += 1000>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-<<else>><<deadwood-harbour-result>><</if>>
-<<getouticon>><<lanLink ['Step back towards the lamps', '退回灯光下'] 'Deadwood Coldmoon Harbour'>>
+<<else>><<deadwood-reblooms-harbour-result>><</if>>
+<<getouticon>><<lanLink ['Step back towards the lamps', '退回灯光下'] 'Deadwood Reblooms Coldmoon Harbour'>>
   <<set $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.scene to ''>>
 <</lanLink>><br>
 
-:: Deadwood Coldmoon Harbour Exchange
-<<location 'seadocks'>><<effects>><<deadwood-harbour-context>>
+:: Deadwood Reblooms Coldmoon Harbour Exchange
+<<location 'seadocks'>><<effects>><<deadwood-reblooms-harbour-context>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
@@ -155,7 +155,7 @@
     <<option 'CN'>>
       海盗用指甲刮去旧物上的泥，举起来对着月光看了看。“……在底下泡了不少年。”几枚旧硬币被推过箱盖。你收好钱，将旧物递过去。海盗把它塞进湿外套，又用手盖住剩下的钱。
   <</language>><br><br>
-<<else>><<deadwood-harbour-result>><</if>>
-<<getouticon>><<lanLink ['Return to the harbour steps', '返回港湾石阶'] 'Deadwood Coldmoon Harbour'>>
+<<else>><<deadwood-reblooms-harbour-result>><</if>>
+<<getouticon>><<lanLink ['Return to the harbour steps', '返回港湾石阶'] 'Deadwood Reblooms Coldmoon Harbour'>>
   <<set $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.scene to ''>>
 <</lanLink>><br>

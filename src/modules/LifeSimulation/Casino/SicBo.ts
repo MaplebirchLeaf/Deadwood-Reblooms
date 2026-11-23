@@ -1,3 +1,4 @@
+import Random from '../../DeadwoodReblooms/Random';
 import type Casino from '../Casino';
 
 /** 赔率均为净赢倍数，结算另退本金，本桌不使用随机倍率。 */
@@ -50,7 +51,7 @@ export default class SicBo {
   /** 单点按出现次数净赢 1/2/3 倍，豹子使大小、单双全部输，合计点数照常结算。 */
   public roll(): boolean {
     if (!this.canRoll) return false;
-    const dice = Array.from({ length: 3 }, () => random(1, 6));
+    const dice = Array.from({ length: 3 }, () => Random.current.roll(1, 6));
     const total = dice.reduce((sum, value) => sum + value, 0);
     const triple = dice.every(value => value === dice[0]);
     const stake = this.stake;

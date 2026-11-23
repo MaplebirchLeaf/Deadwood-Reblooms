@@ -1,6 +1,6 @@
-:: Deadwood BirdTower Integration [widget]
-<<widget "deadwood-birdtower-activity-return">>
-  <<lanLink ["Next", "继续"] `$BirdTower.scene.other_nest ? "Deadwood BirdTower Childrens Home" : "Childrens Home"`>>
+:: Deadwood Reblooms BirdTower Integration [widget]
+<<widget "deadwood-reblooms-birdtower-activity-return">>
+  <<lanLink ["Next", "继续"] `$BirdTower.scene.other_nest ? "Deadwood Reblooms BirdTower Childrens Home" : "Childrens Home"`>>
     <<if $BirdTower.scene.other_nest>>
       <<unset $exitPassage>><<set $BirdTower.scene.other_nest to false>>
     <</if>>
@@ -8,13 +8,13 @@
     <<endevent>>
   <</lanLink>>
 <</widget>>
-<<widget "deadwood-birdtower-nest-link">>
+<<widget "deadwood-reblooms-birdtower-nest-link">>
   <<if maplebirch.get('BirdTower').at('otherNest').length>>
-    <<babyhawkicon "children">><<lanLink ["Visit the children's nest", "查看孩子的巢"] "Deadwood BirdTower Childrens Home">><</lanLink>>
+    <<babyhawkicon "children">><<lanLink ["Visit the children's nest", "查看孩子的巢"] "Deadwood Reblooms BirdTower Childrens Home">><</lanLink>>
     <br><br>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-hunt-invitation">>
+<<widget "deadwood-reblooms-birdtower-hunt-invitation">>
   <<if maplebirch.get('BirdTower').canInvite and $rng lte 25>>
     <<run maplebirch.get('BirdTower').startHunt()>>
     <<childSelect $BirdTower.hunt.ids[0]>>
@@ -32,16 +32,16 @@
         <<babyhawksthem>>似乎想要和你一起去狩猎。
     <</language>>
     <br><br>
-    <<lanLink ["Bring your children along", "带上你的孩子"] "Deadwood BirdTower Hunt Accept">>
+    <<lanLink ["Bring your children along", "带上你的孩子"] "Deadwood Reblooms BirdTower Hunt Accept">>
       <<bird_fly_reveal_wings>>
     <</lanLink>>
     <br>
-    <<lanLink ["Refuse", "拒绝"] "Deadwood BirdTower Hunt Refuse">><</lanLink>>
+    <<lanLink ["Refuse", "拒绝"] "Deadwood Reblooms BirdTower Hunt Refuse">><</lanLink>>
     <br>
     <<exitAll>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-hunt-loot">>
+<<widget "deadwood-reblooms-birdtower-hunt-loot">>
   <<set _birdtower_fed to maplebirch.get('BirdTower').hungryParty(_args[0])>>
   <<if _birdtower_fed gt 0>>
     <<language>>
@@ -74,21 +74,21 @@
     <br><br>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-moor-event">>
+<<widget "deadwood-reblooms-birdtower-moor-event">>
   <!-- 白天、荒原深处、每日一次、十分之一概率遇上小鹰正在单独狩猎 -->
   <<if Time.dayState isnot "night" and $moor gte 21 and !$BirdTower.daily.moor_event and $rng lte 10 and maplebirch.get('BirdTower').at('otherNest').some(child => child.development.activity isnot "hunting")>>
     <<set $BirdTower.daily.moor_event to true>>
-    <<deadwood-birdtower-moor-events>>
+    <<deadwood-reblooms-birdtower-moor-events>>
     <<exitAll>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-pool-link">>
+<<widget "deadwood-reblooms-birdtower-pool-link">>
   <<if $BirdTower.daily.sex_help isnot true>>
-    <<skinicon "masturbate">><<lanLink ["Masturbate in the rain pool", "在雨水池里自慰"] "Deadwood BirdTower Masturbation Help">><</lanLink>>
+    <<skinicon "masturbate">><<lanLink ["Masturbate in the rain pool", "在雨水池里自慰"] "Deadwood Reblooms BirdTower Masturbation Help">><</lanLink>>
     <br>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-child-activity">>
+<<widget "deadwood-reblooms-birdtower-child-activity">>
   <<switch $childRecords[_args[0]].development.activity>>
     <<case "beg">>
       <<language>>
@@ -97,7 +97,7 @@
         <<option 'CN'>>
           <<childHe>>在巢里
       <</language>>
-      <<set _rng to random(1,4)>>
+      <<set _rng to maplebirch.get('DeadwoodReblooms').random.roll(1,4)>>
       <<language>>
         <<option 'EN'>>
           <<childcry _rng>>. As you come closer, <<childhe>> lifts <<childhis>> head and opens <<childhis>> beak wide at you.
@@ -106,13 +106,13 @@
       <</language>>
       <br>
       <<if $bird.materials.lurkers gte 1>>
-        <<lanLink ["Feed your child a lurker (0:15)", "给孩子喂食一只潜伏者 (0:15)"] "Deadwood BirdTower Activity Events">>
-          <<set $childActivityEvent to {event:"begHawk", childid:_args[0], roll:random(1,4)}>>
+        <<lanLink ["Feed your child a lurker (0:15)", "给孩子喂食一只潜伏者 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+          <<set $childActivityEvent to {event:"begHawk", childid:_args[0], roll:maplebirch.get('DeadwoodReblooms').random.roll(1,4)}>>
           <<if $childActivityEvent.roll isnot 4 and !maplebirch.get('BirdTower').feed(_args[0]).length>>
             <<set $childActivityEvent.roll to 4>>
           <</if>>
           <<pass 15>>
-          <<deadwood-birdtower-resolve-activity>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
         <</lanLink>>
         |
       <<else>>
@@ -130,10 +130,10 @@
                 <<childHe>>跟在正在筑巢的<<GreatHawk>>身后。
             <</language>>
             <br>
-            <<lanLink ["Watch them (0:15)", "看看他们 (0:15)"] "Deadwood BirdTower Activity Events">>
+            <<lanLink ["Watch them (0:15)", "看看他们 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
               <<pass 15>>
               <<set $childActivityEvent to {event:"Hawk_build", childid:_args[0]}>>
-              <<deadwood-birdtower-resolve-activity>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
             <</lanLink>>
             |
           <<case "brood">>
@@ -153,10 +153,10 @@
               <</language>>
             <</if>>
             <br>
-            <<lanLink ["Pick your child up (0:15)", "抱起孩子 (0:15)"] "Deadwood BirdTower Activity Events">>
+            <<lanLink ["Pick your child up (0:15)", "抱起孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
               <<pass 15>>
               <<set $childActivityEvent to {event:"Hawk_brood", childid:_args[0]}>>
-              <<deadwood-birdtower-resolve-activity>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
             <</lanLink>>
             |
           <<case "rest">>
@@ -167,10 +167,10 @@
                 <<your_bird_text>>正在对<<childHe>>轻声<<= $monster ? "说些什么" : "唧唧叫">>。
             <</language>>
             <br>
-            <<lanLink ["Observe them (0:15)", "观察他们 (0:15)"] "Deadwood BirdTower Activity Events">>
+            <<lanLink ["Observe them (0:15)", "观察他们 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
               <<pass 15>>
               <<set $childActivityEvent to {event:"Hawk_rest", childid:_args[0]}>>
-              <<deadwood-birdtower-resolve-activity>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
             <</lanLink>>
             |
         <</switch>>
@@ -191,10 +191,10 @@
             <<childHe>>在巢里瑟瑟发抖。
         <</language>>
         <br>
-        <<lanLink ["Help keep your child warm (0:15)", "帮孩子保暖 (0:15)"] "Deadwood BirdTower Activity Events">>
+        <<lanLink ["Help keep your child warm (0:15)", "帮孩子保暖 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
           <<pass 15>>
           <<set $childActivityEvent to {event:"Hawk_weather_cold", childid:_args[0]}>>
-          <<deadwood-birdtower-resolve-activity>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
         <</lanLink>>
         |
       <<elseif Weather.temperature gte 30>>
@@ -205,10 +205,10 @@
             <<childHe>>在巢里张着嘴巴喘气。
         <</language>>
         <br>
-        <<lanLink ["Help cool your child down (0:15)", "帮孩子降温 (0:15)"] "Deadwood BirdTower Activity Events">>
+        <<lanLink ["Help cool your child down (0:15)", "帮孩子降温 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
           <<pass 15>>
           <<set $childActivityEvent to {event:"Hawk_weather_hot", childid:_args[0]}>>
-          <<deadwood-birdtower-resolve-activity>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
         <</lanLink>>
         |
       <<else>>
@@ -219,10 +219,10 @@
             <<childHe>>在巢里向外看着天空。
         <</language>>
         <br>
-        <<lanLink ["Stay with your child (0:15)", "陪伴孩子 (0:15)"] "Deadwood BirdTower Activity Events">>
+        <<lanLink ["Stay with your child (0:15)", "陪伴孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
           <<pass 15>>
           <<set $childActivityEvent to {event:"Hawk_weather_mild", childid:_args[0]}>>
-          <<deadwood-birdtower-resolve-activity>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
         <</lanLink>>
         |
       <</if>>
@@ -241,10 +241,10 @@
           <<childHe>>正在巢里扑打着翅膀。
       <</language>>
       <br>
-      <<lanLink ["Help your child try to fly (0:15)", "帮孩子尝试飞行 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Help your child try to fly (0:15)", "帮孩子尝试飞行 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Fledgling_fly", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "explore">>
@@ -255,13 +255,13 @@
           <<childHe>>不在巢里。
       <</language>>
       <br>
-      <<lanLink ["Look for your child (0:15)", "寻找孩子 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Look for your child (0:15)", "寻找孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
-        <<set $childActivityEvent to {event:"explore", childid:_args[0], roll:random(1,4)}>>
+        <<set $childActivityEvent to {event:"explore", childid:_args[0], roll:maplebirch.get('DeadwoodReblooms').random.roll(1,4)}>>
         <<if $childActivityEvent.roll is 1>>
           <<set $childActivityEvent.fed to maplebirch.get('BirdTower').feed(_args[0]).length gt 0>>
         <</if>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "Fledgling_preen">>
@@ -272,10 +272,10 @@
           <<childHe>>正在和自己的翅膀做斗争。
       <</language>>
       <br>
-      <<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Fledgling_preen", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "Fledgling_perch">>
@@ -286,10 +286,10 @@
           <<childHe>>向外看着栖木。
       <</language>>
       <br>
-      <<lanLink ["Take your child to the perch (0:15)", "带孩子去栖木那里 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Take your child to the perch (0:15)", "带孩子去栖木那里 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Fledgling_perch", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "Subadult_fly">>
@@ -300,10 +300,10 @@
           <<childHe>>正在高塔附近练习飞行。
       <</language>>
       <br>
-      <<lanLink ["Watch over your child (0:15)", "守望孩子 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Watch over your child (0:15)", "守望孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Subadult_fly", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "Subadult_preen">>
@@ -314,10 +314,10 @@
           <<childHe>>正在梳理自己的羽毛。
       <</language>>
       <br>
-      <<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Subadult_preen", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "Subadult_perch">>
@@ -328,10 +328,10 @@
           <<childHe>>正在向栖木走去。
       <</language>>
       <br>
-      <<lanLink ["Follow your child (0:15)", "跟上孩子 (0:15)"] "Deadwood BirdTower Activity Events">>
+      <<lanLink ["Follow your child (0:15)", "跟上孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
         <<pass 15>>
         <<set $childActivityEvent to {event:"Subadult_perch", childid:_args[0]}>>
-        <<deadwood-birdtower-resolve-activity>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
       |
     <<case "rest">>
@@ -381,7 +381,7 @@
       <</language>>
   <</switch>>
 <</widget>>
-<<widget "deadwood-birdtower-child-feeding">>
+<<widget "deadwood-reblooms-birdtower-child-feeding">>
   <<if $childRecords[_args[0]].development.fed_daily>>
     <<language>>
       <<option 'EN'>>
@@ -421,7 +421,7 @@
     <</if>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-child-growth">>
+<<widget "deadwood-reblooms-birdtower-child-growth">>
   <<if $childRecords[_args[0]].development.size_hint>>
     <<language>>
       <<option 'EN'>>
@@ -433,7 +433,7 @@
     <<run delete $childRecords[_args[0]].development.size_hint>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-nest-upgrade">>
+<<widget "deadwood-reblooms-birdtower-nest-upgrade">>
   <<set $_upgrade to _args[0]>>
   <<switch $bird.upgrades.otherNest>>
     <<case 0>>
@@ -443,7 +443,7 @@
         <<option 'CN'>>
           <span class="red">没有备用巢 (0)</span>：你的孩子和你们睡在一个巢里。有点挤。
       <</language>>
-      <<set $_upgrade.passage to "Deadwood BirdTower Build OtherNest">>
+      <<set $_upgrade.passage to "Deadwood Reblooms BirdTower Build OtherNest">>
       <<set $_upgrade.timeTaken to 60>>
       <<set $_upgrade.materialsUsed to {
         wood: 4,
@@ -467,7 +467,7 @@
       <</language>>
   <</switch>>
 <</widget>>
-<<widget "deadwood-birdtower-hunt-trespasser">>
+<<widget "deadwood-reblooms-birdtower-hunt-trespasser">>
   <<if !$BirdTower.seen.nestling_danger and $bird.trespasser and $bird.hunts.duo is true and $bird.materials.lurkers gt 3 and $dateCount.GreatHawkHunts gte 20 and $bird.hunts.timer gte 45 and (_distanceNorthSouth gte 4 or _distanceEastWest lte -4) and getBornChildren().find(child => (child.development?.stage == "Nestling" || child.development?.stage == "Hatchling")) isnot undefined>>
     <<addinlineevent "babyhawk_hunt_trespasser" 2>>
       <<set $BirdTower.seen.nestling_danger to true>>
@@ -536,7 +536,7 @@
       <<set _flightTime to Math.floor(_flightTime / 2)>>
       <<set _hoursPassed to Math.floor(_flightTime / 60)>>
       <<set _minutesPassed to _flightTime % 60>>
-      <<lanLink `["Return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "返回城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Trespasser">>
+      <<lanLink `["Return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "返回城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Trespasser">>
         <<set $fatigueMod to _fatigueMod>>
         <<set $flightTime to _flightTime>>
         <<bird_pass _flightTime>>
@@ -547,7 +547,7 @@
     <</addinlineevent>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-hunt-ambush">>
+<<widget "deadwood-reblooms-birdtower-hunt-ambush">>
   <<if $BirdTower and maplebirch.get('BirdTower').party.length gt 0>>
     <<if maplebirch.get('BirdTower').party.length gt 1>>
       <<language>>

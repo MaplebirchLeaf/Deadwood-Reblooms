@@ -1,7 +1,7 @@
-:: Deadwood Street Job Scene Widgets [widget]
+:: Deadwood Reblooms Street Job Scene Widgets [widget]
 
 <!-- 环境只读取当前地点、天气和载货状态，委托随机项在接单时确定。 -->
-<<widget 'deadwood-street-job-environment'>>
+<<widget 'deadwood-reblooms-street-job-environment'>>
   <<language>>
     <<option 'EN'>>
       <<switch $StreetLife.jobs.site>>
@@ -161,7 +161,7 @@
 <</widget>>
 
 <!-- 报价页说明来路、交接对象与退货去处，期限及金额由调用页列出。 -->
-<<widget 'deadwood-street-job-pitch'>>
+<<widget 'deadwood-reblooms-street-job-pitch'>>
   <<set $_last_delivery to _street_jobs.state.report>>
   <<if $_last_delivery?.id is _street_contract.id>>
     <<capture $_last_delivery>><<language>>
@@ -271,7 +271,7 @@
   <</language>><br><br>
 <</widget>>
 
-<<widget 'deadwood-street-job-pickup'>>
+<<widget 'deadwood-reblooms-street-job-pickup'>>
   <<language>>
     <<option 'EN'>>
       <<switch _street_contract.id>>
@@ -416,7 +416,7 @@
   <</language>><br><br>
 <</widget>>
 
-<<widget 'deadwood-street-job-handover'>>
+<<widget 'deadwood-reblooms-street-job-handover'>>
   <<if _street_job.issue is 'hassle'>>
     <<language>>
       <<option 'EN'>>
@@ -614,7 +614,7 @@
 <</widget>>
 
 <!-- 已交接后的收尾只描述收货方和回执，报酬由兰德里的领取链接结算。 -->
-<<widget 'deadwood-street-job-receipt'>>
+<<widget 'deadwood-reblooms-street-job-receipt'>>
   <<if _street_job.stage is 'settlement'>>
     <<language>>
       <<option 'EN'>>
@@ -680,34 +680,34 @@
 <</widget>>
 
 <!-- 选择只在点击时结算，场景重绘不改变随机项，也不推进时间。 -->
-<<widget 'deadwood-street-job-resolution'>>
+<<widget 'deadwood-reblooms-street-job-resolution'>>
   <<if _street_jobs.available and _street_jobs.receiving and _street_jobs.cargoHere and !_street_jobs.expired>>
     <<if _street_job.stage is 'pickup' and $StreetLife.jobs.site is _street_contract.source>>
       <<if (_street_contract.id is 'supplies' and _street_job.issue is 'shortage') or _street_job.issue is 'label'>>
-        <<icon 'investigate.png'>><<lanLink [_street_job.issue === 'label' ? 'Ask for a new label (0:10)' : 'Check the order (0:10)', _street_job.issue === 'label' ? '请发货人换标签 (0:10)' : '和酒保核对订单 (0:10)'] 'Deadwood Street Cargo'>>
+        <<icon 'investigate.png'>><<lanLink [_street_job.issue === 'label' ? 'Ask for a new label (0:10)' : 'Check the order (0:10)', _street_job.issue === 'label' ? '请发货人换标签 (0:10)' : '和酒保核对订单 (0:10)'] 'Deadwood Reblooms Street Cargo'>>
           <<if _street_jobs.act('check')>><<pass 10>><</if>>
         <</lanLink>><br>
       <<elseif _street_contract.id is 'recovery' and _street_job.issue is 'queue'>>
-        <<loitericon>><<lanLink ['Wait for the loading bay (0:10)', '等装货区空出来 (0:10)'] 'Deadwood Street Cargo'>>
+        <<loitericon>><<lanLink ['Wait for the loading bay (0:10)', '等装货区空出来 (0:10)'] 'Deadwood Reblooms Street Cargo'>>
           <<if _street_jobs.act('wait')>><<pass 10>><</if>>
         <</lanLink>><br>
       <</if>>
     <<elseif _street_job.stage is 'carrying' and $StreetLife.jobs.site is _street_contract.target>>
       <<if _street_job.issue is 'queue'>>
-        <<loitericon>><<lanLink ['Wait for the goods check (0:15)', '等人核对货物 (0:15)'] 'Deadwood Street Cargo'>>
+        <<loitericon>><<lanLink ['Wait for the goods check (0:15)', '等人核对货物 (0:15)'] 'Deadwood Reblooms Street Cargo'>>
           <<if _street_jobs.act('wait')>><<pass 15>><</if>>
         <</lanLink>><br>
       <<elseif _street_job.issue is 'hassle'>>
-        <<loitericon>><<lanLink ['Wait near the staff (0:10)', '到工作人员附近等 (0:10)'] 'Deadwood Street Cargo'>>
+        <<loitericon>><<lanLink ['Wait near the staff (0:10)', '到工作人员附近等 (0:10)'] 'Deadwood Reblooms Street Cargo'>>
           <<if _street_jobs.act('wait')>><<pass 10>><</if>>
         <</lanLink>><br>
         <<if currentSkillValue('skulduggery') gte 400>>
-          <<icon 'actions/sneak.png'>><<lanLink ['Slip past with the crowd (0:05)', '跟着人群绕开 (0:05)'] 'Deadwood Street Cargo'>>
+          <<icon 'actions/sneak.png'>><<lanLink ['Slip past with the crowd (0:05)', '跟着人群绕开 (0:05)'] 'Deadwood Reblooms Street Cargo'>>
             <<if _street_jobs.act('avoid')>><<pass 5>><</if>>
           <</lanLink>><br>
         <</if>>
       <<elseif ['fence', 'stolen_tools', 'drugs'].includes(_street_contract.id) and _street_job.issue is 'price' and currentSkillValue('english') gte 400>>
-        <<socialiseicon 'ask'>><<lanLink ['Insist on the agreed pay (0:10)', '坚持原价 (0:10)'] 'Deadwood Street Cargo'>>
+        <<socialiseicon 'ask'>><<lanLink ['Insist on the agreed pay (0:10)', '坚持原价 (0:10)'] 'Deadwood Reblooms Street Cargo'>>
           <<if _street_jobs.act('negotiate')>><<pass 10>><</if>>
         <</lanLink>><br>
       <</if>>

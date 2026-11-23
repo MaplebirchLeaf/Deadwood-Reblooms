@@ -5,11 +5,11 @@ import { slotSymbols } from '../../../modules/LifeSimulation/Casino/SlotMachine'
 export default function SlotMachine(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.inject({
     locationPassage: {
-      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-slot-entry>>\n\t\t', expected: 1 }]
+      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-reblooms-slot-entry>>\n\t\t', expected: 1 }]
     }
   });
 
-  maplebirch.tool.macro.defineS('deadwood-slot-machine', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-slot-machine', () => {
     const slots = maplebirch.get('LifeSimulation')?.casino.slots;
     if (!slots) return;
     const currentPassage = maplebirch.passage.title;
@@ -27,7 +27,7 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     spin.addEventListener('click', () => {
       if (spin.disabled || !slots.canPlay) return;
       spin.disabled = true;
-      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-slot-spin>>');
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-slot-spin>>');
       // 时间事件若已带走玩家，不把强制事件覆盖成机台页面。
       if (maplebirch.passage.title === currentPassage) maplebirch.SugarCube.Engine.play(currentPassage);
     });
@@ -62,7 +62,7 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
       }
     });
     const showResult = () => {
-      result.replaceChildren(maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-slot-result>>'));
+      result.replaceChildren(maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-slot-result>>'));
       spin.disabled = !slots.canPlay;
     };
     result.textContent = lanSwitch('The three reels wait behind the glass.', '三条转轮静静地停在玻璃后。');

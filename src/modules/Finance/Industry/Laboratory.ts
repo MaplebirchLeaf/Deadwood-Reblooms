@@ -1,5 +1,6 @@
 // ./src/modules/Finance/Industry/Laboratory.ts
 
+import Random from '../../DeadwoodReblooms/Random';
 import terms from '../../../assets/finance/laboratory.json';
 import type Finance from '../../Finance';
 import type Industry from './Industry';
@@ -236,10 +237,10 @@ export default class Laboratory {
     const talk = this.trade.talks[person];
     const present =
       person === 'remy'
-        ? this.finance.core.get('Orchard')?.remy.available && passage === 'Deadwood Remy Laboratory'
+        ? this.finance.core.get('Orchard')?.remy.available && passage === 'Deadwood Reblooms Remy Laboratory'
         : person === 'harper'
-          ? V.location === 'hospital' && passage === 'Deadwood Harper Laboratory' && !!V.harperSeen?.includes('hospital') && C.npc.Harper?.state === 'active'
-          : V.location === 'adult_shop' && passage === (person === 'sirris' ? 'Deadwood Sirris Laboratory' : 'Deadwood Sydney Laboratory');
+          ? V.location === 'hospital' && passage === 'Deadwood Reblooms Harper Laboratory' && !!V.harperSeen?.includes('hospital') && C.npc.Harper?.state === 'active'
+          : V.location === 'adult_shop' && passage === (person === 'sirris' ? 'Deadwood Reblooms Sirris Laboratory' : 'Deadwood Reblooms Sydney Laboratory');
     if (
       !this.unlocked ||
       !this.industry.available ||
@@ -361,12 +362,12 @@ export default class Laboratory {
       state.offer_week = week;
       for (const buyer of ['compound', 'broker', ...(this.trade.shop_approved ? ['shop'] : [])] as Buyer[]) {
         if ((this.trade.exclusive && buyer !== 'compound') || state.offers.some(sale => sale.buyer === buyer)) continue;
-        const roll = random(1, 100);
+        const roll = Random.current.roll(1, 100);
         state.offers.push({
           id: factory.next_id++,
           buyer,
-          units: random(2, 6) * 20,
-          price: buyer === 'compound' ? 1800 : buyer === 'shop' ? 2600 : random(1900, 3600),
+          units: Random.current.roll(2, 6) * 20,
+          price: buyer === 'compound' ? 1800 : buyer === 'shop' ? 2600 : Random.current.roll(1900, 3600),
           deadline: day + 6,
           pay_day: 0,
           total: 0,
@@ -384,8 +385,8 @@ export default class Laboratory {
     state.job.progress += capacity * (supervised ? terms.harper_capacity : 1);
     if (state.job.progress < state.job.work) return true;
     const { ingredient, amount } = state.job;
-    const failed = random(1, 100) <= (supervised ? terms.harper_failure : this.trade.inspected ? 5 : factory.rush ? 22 : 12);
-    const units = Math.floor(amount * terms[`${ingredient}_yield`] * (failed ? random(35, 60) / 100 : random(supervised ? terms.harper_yield : 85, 100) / 100));
+    const failed = Random.current.roll(1, 100) <= (supervised ? terms.harper_failure : this.trade.inspected ? 5 : factory.rush ? 22 : 12);
+    const units = Math.floor(amount * terms[`${ingredient}_yield`] * (failed ? Random.current.roll(35, 60) / 100 : Random.current.roll(supervised ? terms.harper_yield : 85, 100) / 100));
     state.batches.push({ units, expires_day: day + terms.shelf_days, taint: ingredient === 'phial' ? amount : 0 });
     state.job = null;
     state.result = failed ? 'loss' : 'finished';

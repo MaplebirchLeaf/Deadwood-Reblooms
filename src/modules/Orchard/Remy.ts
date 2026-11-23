@@ -139,7 +139,7 @@ class Remy {
   }
 
   public giveFood(type: string, fromFarm = false): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Gift' || !this.canGift || !this.giftTypes.includes(type) || (fromFarm && !this.ownHarvest(type))) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Gift' || !this.canGift || !this.giftTypes.includes(type) || (fromFarm && !this.ownHarvest(type))) return false;
     this.state.last_gift_day = Time.days;
     this.state.last_meeting_day = Time.days;
     this.state.last_gift_type = type;
@@ -151,7 +151,7 @@ class Remy {
   }
 
   public finishGift(): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Gift' || !this.available || this.state.last_gift_day !== Time.days || this.state.gift_followup_day === Time.days) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Gift' || !this.available || this.state.last_gift_day !== Time.days || this.state.gift_followup_day === Time.days) return false;
     this.state.gift_followup_day = Time.days;
     return true;
   }
@@ -181,7 +181,7 @@ class Remy {
   }
 
   public daily(action: 'rest' | 'tack' | 'rota' | 'relationship'): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Daily' || !this.canDaily || !['rest', 'tack', 'rota', 'relationship'].includes(action)) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Daily' || !this.canDaily || !['rest', 'tack', 'rota', 'relationship'].includes(action)) return false;
     if (action === 'tack' && window.pcAreArmsBound('both')) return false;
     if (action === 'relationship' && !this.state.romance && !this.state.ended) return false;
     this.state.last_daily_day = Time.days;
@@ -197,13 +197,13 @@ class Remy {
   }
 
   public startDate(kind: 'walk' | 'tea' | 'picnic'): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Dates' || !this.canDate || !this.dateOptions.includes(kind)) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Dates' || !this.canDate || !this.dateOptions.includes(kind)) return false;
     this.state.date_kind = kind;
     return true;
   }
 
   public dateTopic(): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Date' || !this.available || this.state.last_date_day !== Time.days || this.state.date_topic_day === Time.days) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Date' || !this.available || this.state.last_date_day !== Time.days || this.state.date_topic_day === Time.days) return false;
     this.state.date_topic_day = Time.days;
     return true;
   }
@@ -236,7 +236,7 @@ class Remy {
 
   /** 场景地点跟随本次单独相处：室内是办公室，室外是围栏后的马厩一侧。 */
   public startIntimacy(): boolean {
-    if (this.orchard.core.passage.title !== 'Deadwood Remy Date' || !this.canIntimate) return false;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Remy Date' || !this.canIntimate) return false;
     this.state.last_intimacy_day = Time.days;
     this.state.intimacy_site = this.state.date_kind;
     return true;
@@ -256,7 +256,7 @@ class Remy {
   public act(action: 'talk' | 'confront' | 'gift' | 'date' | 'romance' | 'break'): boolean {
     const passage = this.orchard.core.passage.title;
     if (action === 'break') {
-      if ((!this.available || passage !== 'Deadwood Remy Conversation') && !this.captive) return false;
+      if ((!this.available || passage !== 'Deadwood Reblooms Remy Conversation') && !this.captive) return false;
       if (!this.state.romance) return false;
       this.orchard.core.SugarCube.Wikifier.wikifyEval('<<loveInterestRemove "Remy">>');
       this.state.romance = false;
@@ -268,19 +268,19 @@ class Remy {
     }
     if (!this.available) return false;
     if (action === 'talk' || action === 'confront') {
-      if (!['Deadwood Remy Talk', 'Deadwood Remy Business'].includes(passage) || !this.canTalk) return false;
+      if (!['Deadwood Reblooms Remy Talk', 'Deadwood Reblooms Remy Business'].includes(passage) || !this.canTalk) return false;
       this.state.last_talk_day = Time.days;
       this.state.last_meeting_day = Time.days;
       if (action === 'talk') this.state.visits++;
     } else if (action === 'gift') {
       return this.giveFood('apple');
     } else if (action === 'date') {
-      if (passage !== 'Deadwood Remy Date' || !this.canDate) return false;
+      if (passage !== 'Deadwood Reblooms Remy Date' || !this.canDate) return false;
       this.state.last_date_day = Time.days;
       this.state.dates++;
       this.state.last_meeting_day = Time.days;
     } else if (action === 'romance') {
-      if (passage !== 'Deadwood Remy Promise' || !this.canCourt) return false;
+      if (passage !== 'Deadwood Reblooms Remy Promise' || !this.canCourt) return false;
       this.state.romance = true;
       this.state.ended = false;
       return true;

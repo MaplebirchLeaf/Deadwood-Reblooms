@@ -1,11 +1,11 @@
 :: Deadwood Reblooms Life Simulation Poker View Widgets [widget]
-<<widget 'deadwood-poker-name'>>
+<<widget 'deadwood-reblooms-poker-name'>>
   <<set $_names to {player: ['You', '你'], Wren: ['Wren', '伦恩'], Avery: ['Avery', '艾弗里'], Bailey: ['Bailey', '贝利'], Leighton: ['Leighton', '礼顿'], Quinn: ['Quinn', '奎因'], regular: ['The regular', '熟客'], visitor: ['The visitor', '来客'], guest: ['The other player', '另一位客人']}>>
   <<if $_names[_args[0]]>><<lanSwitch `$_names[_args[0]][0]` `$_names[_args[0]][1]`>>
   <<else>><<lanSwitch 'Guest ' '客人 '>><<= Number(_args[0].split('_')[1]) + 1>><</if>>
 <</widget>>
 
-<<widget 'deadwood-poker-stakes'>>
+<<widget 'deadwood-reblooms-poker-stakes'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<set $_stakes to _args[0] is 'holdem' ? $_casino.holdem.buyIns : _args[0] is 'three' ? $_casino.threeCard.antes : $_casino.blackjack.bets>>
   <<for $_index, $_stake range $_stakes>>
@@ -19,11 +19,11 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-poker-log'>>
+<<widget 'deadwood-reblooms-poker-log'>>
   <<set $_poker_log_game to _args[0] is 'pub' ? maplebirch.get('StreetLife').smugglerPub.cards.holdem : _args[0] is 'private' ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('LifeSimulation').casino.watch : _args[0] is 'holdem' ? maplebirch.get('LifeSimulation').casino.holdem : maplebirch.get('LifeSimulation').casino.threeCard>>
   <div class='poker-log' role='log'>
     <<for $_poker_entry range $_poker_log_game.state.log.slice(-6)>>
-      <p><<deadwood-poker-name `$_poker_log_game.state.seats[$_poker_entry.seat].name`>>
+      <p><<deadwood-reblooms-poker-name `$_poker_log_game.state.seats[$_poker_entry.seat].name`>>
         <<switch $_poker_entry.action>>
           <<case 'fold'>><<lanSwitch 'folds' '弃牌'>>
           <<case 'check'>><<lanSwitch 'checks' '过牌'>>
@@ -43,7 +43,7 @@
   </div>
 <</widget>>
 
-<<widget 'deadwood-poker-holdem-view'>>
+<<widget 'deadwood-reblooms-poker-holdem-view'>>
   <<set $_holdem_hand_names to [['High card', '高牌'], ['One pair', '一对'], ['Two pair', '两对'], ['Three of a kind', '三条'], ['Straight', '顺子'], ['Flush', '同花'], ['Full house', '葫芦'], ['Four of a kind', '四条'], ['Straight flush', '同花顺']]>>
   <<set $_holdem_private to _args[0] is 'private'>>
   <<set $_holdem_pub to _args[0] is 'pub'>>
@@ -88,7 +88,7 @@
       <<for $_holdem_index, $_holdem_seat range $_holdem_state.seats>>
         <<set $_holdem_visible to (!$_holdem_watching and $_holdem_index is 0) or ($_holdem_state.phase is 'done' and $_holdem_state.showdown and !$_holdem_seat.folded)>>
         <section @class="'poker-seat' + ($_holdem_seat.folded ? ' poker-folded' : '')">
-          <strong><<deadwood-poker-name `$_holdem_seat.name`>>
+          <strong><<deadwood-reblooms-poker-name `$_holdem_seat.name`>>
           <<if $_holdem_index is $_holdem_state.button>>
             <<lanSwitch ' · Button' ' · 庄位'>>
           <</if>>
@@ -107,7 +107,7 @@
     <</if>>
   </div>
   <<if $_holdem_state.joined>>
-    <<deadwood-poker-log `$_holdem_pub ? 'pub' : $_holdem_private ? 'private' : $_holdem_watching ? 'watch' : 'holdem'`>>
+    <<deadwood-reblooms-poker-log `$_holdem_pub ? 'pub' : $_holdem_private ? 'private' : $_holdem_watching ? 'watch' : 'holdem'`>>
   <</if>>
   <div class='poker-controls'>
     <<if $_holdem_watching>>
@@ -147,14 +147,14 @@
         <<if $_holdem_winner_index gt 0>>
           /
         <</if>>
-        <<deadwood-poker-name `$_holdem_state.seats[$_holdem_winner].name`>><</for>>
+        <<deadwood-reblooms-poker-name `$_holdem_state.seats[$_holdem_winner].name`>><</for>>
       </p>
     <</for>>
     <<if !$_holdem_private and !$_holdem_pub>><p class='poker-fee'><<lanSwitch 'Table fee' '本局抽水'>> <<printmoney $_holdem_state.fee>></p><</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-poker-three-view'>>
+<<widget 'deadwood-reblooms-poker-three-view'>>
   <<set $_three_hand_names to [['High card', '单张'], ['Pair', '对子'], ['Straight', '顺子'], ['Flush', '金花'], ['Straight flush', '顺金'], ['Three of a kind', '豹子']]>>
   <<set $_three to maplebirch.get('LifeSimulation').casino.threeCard>><<set $_three_state to $_three.state>>
   <p><<lanSwitch 'Seats: ' '本桌人数：'>><<= $_three.tableSize>></p>
@@ -164,7 +164,7 @@
       <<for $_three_index, $_three_seat range $_three_state.seats>>
         <<set $_three_visible to $_three_index is 0 ? ($_three_seat.seen or $_three_state.compared.length gt 0) : $_three_state.trick.peeked is $_three_index or $_three_state.compared.includes($_three_index) or ($_three_state.phase is 'done' and $_three_state.showdown and !$_three_seat.folded)>>
         <section @class="'poker-seat' + ($_three_seat.folded ? ' poker-folded' : '')">
-          <strong><<deadwood-poker-name `$_three_seat.name`>></strong>
+          <strong><<deadwood-reblooms-poker-name `$_three_seat.name`>></strong>
           <p class='poker-seat-detail'><<lanSwitch 'Committed' '累计投入'>> <<printmoney $_three_seat.total>> ·
             <<if $_three_seat.folded>><<lanSwitch 'Folded' '已弃牌'>>
             <<elseif $_three_seat.seen>><<lanSwitch 'Seen' '已看牌'>>
@@ -178,7 +178,7 @@
       <</for>>
     <<else>><div class='poker-cards' data-cards='0' data-visible='false' data-placeholders='3'></div><</if>>
   </div>
-  <<deadwood-poker-log 'three'>>
+  <<deadwood-reblooms-poker-log 'three'>>
   <div class='poker-controls'>
     <<if $_three_state.phase is 'player'>>
       <button type='button' data-action='look' @data-disabled="!$_three.canAct || $_three_state.seats[0].seen"><<lanSwitch 'Look at your cards' '看牌'>></button>
@@ -188,7 +188,7 @@
         <<for $_three_target, $_three_opponent range $_three_state.seats>>
           <<if $_three_target gt 0 and !$_three_opponent.folded>>
             <button type='button' data-action='compare' @data-amount="$_three_target" @data-disabled="!$_three.canAct || $_three.funds < $_three.compareCost">
-              <<lanSwitch 'Compare with ' '与'>><<deadwood-poker-name `$_three_state.seats[$_three_target].name`>><<lanSwitch ' (' '比牌 ('>><<printmoney $_three.compareCost>> 0:01)
+              <<lanSwitch 'Compare with ' '与'>><<deadwood-reblooms-poker-name `$_three_state.seats[$_three_target].name`>><<lanSwitch ' (' '比牌 ('>><<printmoney $_three.compareCost>> 0:01)
             </button>
           <</if>>
         <</for>>
@@ -207,7 +207,7 @@
   <<if $_three_state.phase is 'done'>>
     <p @class="$_three_state.winners.includes(0) ? 'gold' : 'red'">
       <<if $_three_state.winners.includes(0)>><<lanSwitch 'You win ' '你赢得 '>><<printmoney $_three_state.payout>><<lanSwitch ' after the table fee.' '，已扣除抽水。'>>
-      <<else>><<lanSwitch 'Hand won by ' '本局赢家：'>><<for $_three_winner_index, $_three_winner range $_three_state.winners>><<if $_three_winner_index gt 0>> / <</if>><<deadwood-poker-name `$_three_state.seats[$_three_winner].name`>><</for>>.<</if>>
+      <<else>><<lanSwitch 'Hand won by ' '本局赢家：'>><<for $_three_winner_index, $_three_winner range $_three_state.winners>><<if $_three_winner_index gt 0>> / <</if>><<deadwood-reblooms-poker-name `$_three_state.seats[$_three_winner].name`>><</for>>.<</if>>
     </p>
   <</if>>
 <</widget>>

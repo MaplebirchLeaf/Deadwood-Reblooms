@@ -1,3 +1,4 @@
+import Random from './DeadwoodReblooms/Random';
 import Achievements from './Achievements';
 import Module from './Module';
 import type Robin from './Robin';
@@ -220,7 +221,7 @@ class Orchard extends Module {
       action: () => {
         this.advance();
         if (!V.Orchard) return;
-        $.wiki('<<deadwood-farm-projects-day>>');
+        $.wiki('<<deadwood-reblooms-farm-projects-day>>');
         // 已安排的工程款先保留，不能先分红再因施工资金不足要求 PC 重新垫钱。
         const committed = this.state.projects.queue.reduce((total, job) => {
           const project = this.projects.find(item => item.id === job.id);
@@ -367,7 +368,7 @@ class Orchard extends Module {
   }
 
   public sellRegular(type: OrchardFruit): boolean {
-    if (this.core.passage.title !== 'Deadwood Orchard Regular' || !this.canMeetRegular || !V.per_npc?.deadwood_orchard_regular) return false;
+    if (this.core.passage.title !== 'Deadwood Reblooms Orchard Regular' || !this.canMeetRegular || !V.per_npc?.deadwood_orchard_regular) return false;
     const item = this.regularStock.find(item => item.type === type);
     if (!item) return false;
     const price = setup.foodstuff[type]?.shop?.sell_price;
@@ -433,7 +434,7 @@ class Orchard extends Module {
 
   public get canDeliver(): boolean {
     return (
-      ['Deadwood Reblooms Orchard Trade', 'Deadwood Orchard Farm Contract'].includes(this.core.passage.title) &&
+      ['Deadwood Reblooms Orchard Trade', 'Deadwood Reblooms Orchard Farm Contract'].includes(this.core.passage.title) &&
       V.location === 'alex_farm' &&
       this.state.site === 'farm' &&
       this.available('farm') &&
@@ -514,7 +515,7 @@ class Orchard extends Module {
     const data = orchardSites[site];
     this.state.clearing[site] = this.state[site].map((_, index) => (index < data.initialPlots ? 0 : data.clearingMinutes));
     this.state.soil[site] = this.state[site].map(() => {
-      const quality = random(1, 3);
+      const quality = Random.current.roll(1, 3);
       return { base_quality: quality, quality };
     });
     // 保留地点原有的成树。果实仍由正常生长与季节结算生成。
@@ -651,7 +652,7 @@ class Orchard extends Module {
   public discover(type: string, source: 'pick' | 'garden'): boolean {
     const key = type as OrchardSpecies;
     if (!species[key] || species[key].seedSource !== source || this.state.known.includes(key)) return false;
-    if (source === 'pick' && random(1, 100) + window.currentSkillValue('tending') / 10 < 95) return false;
+    if (source === 'pick' && Random.current.roll(1, 100) + window.currentSkillValue('tending') / 10 < 95) return false;
     return this.learn(key);
   }
 
@@ -693,7 +694,7 @@ class Orchard extends Module {
   public yield(tree: OrchardTree, quality: number, season = Time.season): number {
     const tier = harvestTiers.filter(tier => tree.harvests >= tier.harvests).at(-1)!;
     const upper = Math.floor(window.currentSkillValue('tending') / tier.skillDivisor + tier.upperBase);
-    const amount = random(10, Math.max(10, upper));
+    const amount = Random.current.roll(10, Math.max(10, upper));
     const data = species[tree.species];
     const multiplier = data.yieldMultiplier * soilMultipliers[Math.clamp(quality - 1, 0, 3)] * (data.fruitSeasons.includes(season) ? 1 : offSeasonYieldMultiplier);
     return Math.trunc(amount * multiplier * (V.backgroundTraits.includes('greenthumb') ? 1.2 : 1) * (V.settings.tendingYieldModifier / 5));
@@ -944,7 +945,7 @@ class Orchard extends Module {
     if (donated > 0) this.core.SugarCube.Wikifier.wikifyEval('<<grace 1 monk>>');
     tree.fruit = [];
     tree.harvests++;
-    if (site === 'shrine' && this.core.get('MoreTransformations')) this.core.SugarCube.Wikifier.wikifyEval('<<deadwood-raven-shrine-wish-progress "harvest">>');
+    if (site === 'shrine' && this.core.get('MoreTransformations')) this.core.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-raven-shrine-wish-progress "harvest">>');
     return { tool: 'harvest', kept, donated };
   }
 

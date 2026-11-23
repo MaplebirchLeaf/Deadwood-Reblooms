@@ -1,20 +1,20 @@
-:: Deadwood Street Heist Aftermath Widgets [widget]
+:: Deadwood Reblooms Street Heist Aftermath Widgets [widget]
 
 <!-- 便笺与余波只属于已经实际进行的新案。原版犯罪记录和人物日程不在这里改动。 -->
-<<widget 'deadwood-heist-aftermath-check'>>
+<<widget 'deadwood-reblooms-heist-aftermath-check'>>
   <<set _aftermath_work to maplebirch.get('StreetLife')?.heist, _aftermath_campaign to _aftermath_work?.state.campaign, _aftermath to _aftermath_campaign?.aftermath>>
   <<set _aftermath_active to Boolean(_aftermath_campaign and _aftermath_work.state.entered and ['settlement', 'closed'].includes(_aftermath_work.state.stage) and ['success', 'sting'].includes(_aftermath_work.state.outcome))>>
   <<set _aftermath_ok to _aftermath_active and _aftermath_work.available and !$eventforced and !$frozenValues and !isPregnancyEnding() and !$nextPassage and !$nextPassageCheck and !_aftermath_campaign.fight>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-update'>>
+<<widget 'deadwood-reblooms-heist-aftermath-update'>>
   <<if ['safe', 'rescued', 'left'].includes(_aftermath.wren) and ['safe', 'rescued', 'left'].includes(_aftermath.landry) and _aftermath.leads.includesAll('wren_met', 'landry_met')>><<set _aftermath.stage to Math.max(5, _aftermath.stage)>><<elseif _aftermath.leads.includes('wren_met') or _aftermath.leads.includes('landry_met')>><<set _aftermath.stage to Math.max(4, _aftermath.stage)>><<elseif _aftermath.leads.includes('wren_site') or _aftermath.leads.includes('landry_site')>><<set _aftermath.stage to Math.max(3, _aftermath.stage)>><</if>>
 <</widget>>
 
 <!-- 每份材料只登记一次。耗时前后都核对现场，不用换页绕过营业或强制事件。 -->
-<<widget 'deadwood-heist-aftermath-action'>>
+<<widget 'deadwood-reblooms-heist-aftermath-action'>>
   <<set $_after_action to _args[0], $_after_minutes to _args[1], $_after_source to $passage, $_after_place to $location>>
-  <<deadwood-heist-aftermath-check>><<set _aftermath_done to false>>
+  <<deadwood-reblooms-heist-aftermath-check>><<set _aftermath_done to false>>
   <<if !_aftermath_ok>><<exit>><</if>>
   <<set $_after_record to _aftermath_campaign, $_after_allowed to false, $_after_cost to 0>>
   <<if ['grant', 'grant_explain'].includes($_after_action)>><<set $_after_minutes to Math.max(5, (_aftermath_work.contacts.grantTier gte 2 ? 5 : 15) - (['warned', 'cleared'].includes(_aftermath_campaign.clerk) ? 5 : 0))>><</if>>
@@ -22,34 +22,34 @@
     <<case 'letter'>>
       <<set $_after_allowed to !_aftermath.letter_read and (($passage is 'Bedroom' and $location is 'home') or ($passage is 'Smuggler Pub' and _aftermath_work.atMeeting))>>
     <<case 'pub'>>
-      <<set $_after_allowed to _aftermath.letter_read and !_aftermath.leads.includes('pub') and $passage is 'Deadwood Street Heist Aftermath' and _aftermath_work.atMeeting and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
+      <<set $_after_allowed to _aftermath.letter_read and !_aftermath.leads.includes('pub') and $passage is 'Deadwood Reblooms Street Heist Aftermath' and _aftermath_work.atMeeting and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
     <<case 'grant'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('grant') and $passage is 'Deadwood Street Heist Aftermath Grant' and $location is 'police_station' and _aftermath_work.grantAvailable and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station' and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('grant') and $passage is 'Deadwood Reblooms Street Heist Aftermath Grant' and $location is 'police_station' and _aftermath_work.grantAvailable and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station' and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
     <<case 'quinn'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('quinn') and $passage is 'Deadwood Street Heist Aftermath Records' and $location is 'townhall' and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 17 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('quinn') and $passage is 'Deadwood Reblooms Street Heist Aftermath Records' and $location is 'townhall' and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 17 * 60>>
     <<case 'bailey'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('bailey') and $passage is 'Deadwood Street Heist Aftermath Bailey' and $location is (maplebirch.get('StreetLife').bailey.defeated ? 'flats' : 'home') and maplebirch.get('StreetLife').bailey.atHome and Time.hour * 60 + Time.minute + $_after_minutes lt (maplebirch.get('StreetLife').bailey.defeated ? 21 : 10) * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('bailey') and $passage is 'Deadwood Reblooms Street Heist Aftermath Bailey' and $location is (maplebirch.get('StreetLife').bailey.defeated ? 'flats' : 'home') and maplebirch.get('StreetLife').bailey.atHome and Time.hour * 60 + Time.minute + $_after_minutes lt (maplebirch.get('StreetLife').bailey.defeated ? 21 : 10) * 60>>
       <<if !maplebirch.get('StreetLife').bailey.canNegotiate>><<set $_after_cost to 10000>><</if>>
     <<case 'briar'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('briar') and $passage is 'Deadwood Street Heist Aftermath Briar' and $location is 'brothel' and C.npc.Briar.init is 1 and C.npc.Briar.state is 'active'>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('briar') and $passage is 'Deadwood Reblooms Street Heist Aftermath Briar' and $location is 'brothel' and C.npc.Briar.init is 1 and C.npc.Briar.state is 'active'>>
       <<set $_after_cost to C.npc.Briar.love gte 30 ? 10000 : 20000>>
     <<case 'hospital'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('hospital') and $passage is 'Deadwood Street Heist Aftermath Hospital' and $location is 'hospital' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('hospital') and $passage is 'Deadwood Reblooms Street Heist Aftermath Hospital' and $location is 'hospital' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
     <<case 'docks'>>
-      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('docks') and $passage is 'Deadwood Street Heist Aftermath Docks' and $location is 'docks' and Time.hour gte 6 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('pub') and !_aftermath.leads.includes('docks') and $passage is 'Deadwood Reblooms Street Heist Aftermath Docks' and $location is 'docks' and Time.hour gte 6 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
     <<case 'grant_explain'>>
-      <<set $_after_allowed to _aftermath.leads.includes('grant') and _aftermath.leads.includesAny('quinn_private', 'public_record') and !_aftermath.leads.includes('grant_explain') and $passage is 'Deadwood Street Heist Aftermath Grant' and $location is 'police_station' and _aftermath_work.grantAvailable and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station' and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('grant') and _aftermath.leads.includesAny('quinn_private', 'public_record') and !_aftermath.leads.includes('grant_explain') and $passage is 'Deadwood Reblooms Street Heist Aftermath Grant' and $location is 'police_station' and _aftermath_work.grantAvailable and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station' and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60>>
     <<case 'quinn_public' 'quinn_private'>>
-      <<set $_after_allowed to _aftermath.leads.includes('quinn') and !_aftermath.leads.includesAny('quinn_public', 'quinn_private') and $passage is 'Deadwood Street Heist Aftermath Records' and $location is 'townhall' and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 17 * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('quinn') and !_aftermath.leads.includesAny('quinn_public', 'quinn_private') and $passage is 'Deadwood Reblooms Street Heist Aftermath Records' and $location is 'townhall' and Time.hour gte 9 and Time.hour * 60 + Time.minute + $_after_minutes lt 17 * 60>>
     <<case 'bailey_close'>>
-      <<set $_after_allowed to _aftermath.leads.includes('bailey') and _aftermath.leads.includes('landry:freed') and !_aftermath.leads.includes('bailey_close') and $passage is 'Deadwood Street Heist Aftermath Bailey' and $location is (maplebirch.get('StreetLife').bailey.defeated ? 'flats' : 'home') and maplebirch.get('StreetLife').bailey.atHome and Time.hour * 60 + Time.minute + $_after_minutes lt (maplebirch.get('StreetLife').bailey.defeated ? 21 : 10) * 60>>
+      <<set $_after_allowed to _aftermath.leads.includes('bailey') and _aftermath.leads.includes('landry:freed') and !_aftermath.leads.includes('bailey_close') and $passage is 'Deadwood Reblooms Street Heist Aftermath Bailey' and $location is (maplebirch.get('StreetLife').bailey.defeated ? 'flats' : 'home') and maplebirch.get('StreetLife').bailey.atHome and Time.hour * 60 + Time.minute + $_after_minutes lt (maplebirch.get('StreetLife').bailey.defeated ? 21 : 10) * 60>>
     <<case 'hospital_aid'>>
-      <<set $_after_allowed to _aftermath.leads.includes('hospital') and !_aftermath.leads.includes('hospital_aid') and _aftermath_campaign.team?.injured.includes('Wren') and !_aftermath_campaign.team.aid.includes('Wren') and !_aftermath.leads.includes('wren_met') and $passage is 'Deadwood Street Heist Aftermath Hospital' and $location is 'hospital' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60, $_after_cost to 5000>>
+      <<set $_after_allowed to _aftermath.leads.includes('hospital') and !_aftermath.leads.includes('hospital_aid') and _aftermath_campaign.team?.injured.includes('Wren') and !_aftermath_campaign.team.aid.includes('Wren') and !_aftermath.leads.includes('wren_met') and $passage is 'Deadwood Reblooms Street Heist Aftermath Hospital' and $location is 'hospital' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60, $_after_cost to 5000>>
     <<case 'harper_paid' 'medical_record'>>
-      <<set $_after_allowed to !_aftermath.leads.includesAny('harper_paid', 'medical_record') and $passage is 'Deadwood Street Heist Aftermath Hospital' and $location is 'hospital' and $pain gt 0 and $harper_appointments?.enabled and Time.weekDay is 6 and $daily.harperVisit isnot 1 and $trauma lt $traumamax * 0.9 and C.npc.Harper.init is 1 and C.npc.Harper.state is 'active' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60, $_after_cost to $_after_action is 'harper_paid' ? 10000 : 0>>
+      <<set $_after_allowed to !_aftermath.leads.includesAny('harper_paid', 'medical_record') and $passage is 'Deadwood Reblooms Street Heist Aftermath Hospital' and $location is 'hospital' and $pain gt 0 and $harper_appointments?.enabled and Time.weekDay is 6 and $daily.harperVisit isnot 1 and $trauma lt $traumamax * 0.9 and C.npc.Harper.init is 1 and C.npc.Harper.state is 'active' and Time.hour gte 8 and Time.hour * 60 + Time.minute + $_after_minutes lt 18 * 60, $_after_cost to $_after_action is 'harper_paid' ? 10000 : 0>>
   <</switch>>
   <<if !$_after_allowed or $money lt $_after_cost>><<exit>><</if>>
-  <<pass $_after_minutes>><<deadwood-heist-aftermath-check>>
+  <<pass $_after_minutes>><<deadwood-reblooms-heist-aftermath-check>>
   <<if !_aftermath_ok or _aftermath_campaign isnot $_after_record or $passage isnot $_after_source or $location isnot $_after_place or $money lt $_after_cost>><<exit>><</if>>
   <<if ['pub', 'grant', 'grant_explain', 'hospital', 'hospital_aid', 'harper_paid', 'medical_record'].includes($_after_action) and Time.hour gte 18>><<exit>><</if>>
   <<if ['grant', 'grant_explain'].includes($_after_action) and (!_aftermath_work.grantAvailable or C.npc.Grant.state isnot 'active' or maplebirch.npc.Schedule.get('Grant').location isnot 'police_station')>><<exit>><</if>>
@@ -102,24 +102,24 @@
         <<pain -4>>
         <<if $_after_action is 'medical_record'>><<npcincr 'Harper' dom 1>><<else>><<npcincr 'Harper' love 1>><</if>>
     <</switch>>
-    <<deadwood-heist-aftermath-update>>
+    <<deadwood-reblooms-heist-aftermath-update>>
   <</if>>
   <<set _aftermath_done to true>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-open'>>
-  <<set $_after_target to _args[0]>><<deadwood-heist-aftermath-check>>
+<<widget 'deadwood-reblooms-heist-aftermath-open'>>
+  <<set $_after_target to _args[0]>><<deadwood-reblooms-heist-aftermath-check>>
   <<if _aftermath_ok>><<endevent>><<goto $_after_target>><</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-entry'>>
-  <<deadwood-heist-gold-entry>>
-  <<deadwood-heist-letters-entry>>
-  <<deadwood-heist-aftermath-check>>
+<<widget 'deadwood-reblooms-heist-aftermath-entry'>>
+  <<deadwood-reblooms-heist-gold-entry>>
+  <<deadwood-reblooms-heist-letters-entry>>
+  <<deadwood-reblooms-heist-aftermath-check>>
   <<if _aftermath_active and _aftermath_campaign.fight and !$combat and !$eventforced and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>>
-    <<if ['won', 'lost'].includes(_aftermath_campaign.fight.result) and ['Deadwood Street Heist Wren Fight End', 'Deadwood Street Heist Landry Fight End'].includes(_aftermath_campaign.fight.return_passage)>>
+    <<if ['won', 'lost'].includes(_aftermath_campaign.fight.result) and ['Deadwood Reblooms Street Heist Wren Fight End', 'Deadwood Reblooms Street Heist Landry Fight End'].includes(_aftermath_campaign.fight.return_passage)>>
       <<icon 'street/case-board.png'>><<lanLink ['Find out how the dockside confrontation ended', '查看码头冲突的后续']>>
-        <<deadwood-heist-aftermath-check>>
+        <<deadwood-reblooms-heist-aftermath-check>>
         <<if _aftermath_active and _aftermath_campaign.fight and ['won', 'lost'].includes(_aftermath_campaign.fight.result) and !$combat and !$eventforced and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>><<goto `_aftermath_campaign.fight.return_passage`>><</if>>
       <</lanLink>><br>
     <</if>>
@@ -128,89 +128,89 @@
   <<if !_aftermath_ok or _aftermath.stage gte 6>><<exit>><</if>>
   <<if !_aftermath.letter_read>><<exit>><</if>>
   <<if $passage is 'Smuggler Pub' and _aftermath_work.atMeeting>>
-    <<icon 'street/case-board.png'>><<lanLink ['Check the arrangements left after the bank job', '查看银行行动留下的安排']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath'>><</lanLink>><br>
+    <<icon 'street/case-board.png'>><<lanLink ['Check the arrangements left after the bank job', '查看银行行动留下的安排']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath'>><</lanLink>><br>
   <<elseif _aftermath.leads.includes('pub')>>
     <<if $passage is 'Police Station' and $location is 'police_station' and (!_aftermath.leads.includes('grant') or (_aftermath.leads.includesAny('quinn_private', 'public_record') and !_aftermath.leads.includes('grant_explain'))) and _aftermath_work.grantAvailable and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-      <<policeicon>><<lanLink ['Ask Grant about the private guards', '向格兰特询问那些私人守卫']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Grant'>><</lanLink>><br>
+      <<policeicon>><<lanLink ['Ask Grant about the private guards', '向格兰特询问那些私人守卫']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Grant'>><</lanLink>><br>
     <<elseif $passage is 'Town Hall Wait' and $location is 'townhall' and (!_aftermath.leads.includes('quinn') or !_aftermath.leads.includesAny('quinn_public', 'quinn_private')) and Time.hour gte 9 and Time.hour lt 17>>
-      <<icon 'street/source-check.png'>><<lanLink ['Ask to inspect the warehouse permits', '申请查阅仓库许可']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Records'>><</lanLink>><br>
+      <<icon 'street/source-check.png'>><<lanLink ['Ask to inspect the warehouse permits', '申请查阅仓库许可']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Records'>><</lanLink>><br>
     <<elseif (($passage is "Bailey's Office" and _options is 1 and !maplebirch.get('StreetLife').bailey.defeated) or ($passage is 'Flats' and maplebirch.get('StreetLife').bailey.defeated)) and $location is (maplebirch.get('StreetLife').bailey.defeated ? 'flats' : 'home') and (!_aftermath.leads.includes('bailey') or (_aftermath.leads.includes('landry:freed') and !_aftermath.leads.includes('bailey_close'))) and maplebirch.get('StreetLife').bailey.atHome>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask Bailey about the warehouse guarantor', '向贝利打听仓库担保人']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Bailey'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask Bailey about the warehouse guarantor', '向贝利打听仓库担保人']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Bailey'>><</lanLink>><br>
     <<elseif $passage is "Briar's Office" and $phase is 0 and $location is 'brothel' and !_aftermath.leads.includes('briar') and C.npc.Briar.init is 1 and C.npc.Briar.state is 'active'>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask about a visitor to the private warehouse', '打听去私人仓库的访客']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Briar'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask about a visitor to the private warehouse', '打听去私人仓库的访客']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Briar'>><</lanLink>><br>
     <<elseif $passage is 'Hospital Foyer' and $location is 'hospital' and (!_aftermath.leads.includes('hospital') or (_aftermath_campaign.team?.injured.includes('Wren') and !_aftermath_campaign.team.aid.includes('Wren') and !_aftermath.leads.includes('wren_met') and !_aftermath.leads.includes('hospital_aid')) or ($pain gt 0 and $harper_appointments?.enabled and Time.weekDay is 6 and $daily.harperVisit isnot 1 and $trauma lt $traumamax * 0.9 and C.npc.Harper.init is 1 and C.npc.Harper.state is 'active' and !_aftermath.leads.includesAny('harper_paid', 'medical_record'))) and Time.hour gte 8 and Time.hour lt 18>>
-      <<icon 'bandages.png'>><<lanLink ['Ask about the dockside first-aid collection', '询问码头的急救用品领取单']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Hospital'>><</lanLink>><br>
+      <<icon 'bandages.png'>><<lanLink ['Ask about the dockside first-aid collection', '询问码头的急救用品领取单']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Hospital'>><</lanLink>><br>
     <<elseif $passage is 'Docks' and $location is 'docks' and Time.hour gte 6 and Time.hour lt 22>>
       <<if !_aftermath.leads.includes('docks') and Time.hour lt 18>>
-        <<socialiseicon 'ask'>><<lanLink ['Ask the dockers about the private warehouse', '向码头工人打听私人仓库']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Docks'>><</lanLink>><br>
+        <<socialiseicon 'ask'>><<lanLink ['Ask the dockers about the private warehouse', '向码头工人打听私人仓库']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Docks'>><</lanLink>><br>
       <</if>>
       <<if _aftermath.leads.includes('wren_site') and !_aftermath.leads.includes('wren_met') and C.npc.Wren.init is 1 and C.npc.Wren.state is 'active'>>
-        <<icon 'street/cargo-handover.png'>><<lanLink ['Keep the collection appointment with Wren', '赴伦恩的取货之约']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Wren'>><</lanLink>><br>
+        <<icon 'street/cargo-handover.png'>><<lanLink ['Keep the collection appointment with Wren', '赴伦恩的取货之约']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Wren'>><</lanLink>><br>
       <</if>>
       <<if _aftermath.leads.includes('landry_site') and !_aftermath.leads.includes('landry_met') and C.npc.Landry.init is 1 and C.npc.Landry.state is 'active'>>
-        <<socialiseicon 'ask'>><<lanLink ['Look for Landry by the guarantor’s office', '去担保室附近找兰德里']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath Landry'>><</lanLink>><br>
+        <<socialiseicon 'ask'>><<lanLink ['Look for Landry by the guarantor’s office', '去担保室附近找兰德里']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath Landry'>><</lanLink>><br>
       <</if>>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-plan'>>
-  <<deadwood-heist-aftermath-check>>
+<<widget 'deadwood-reblooms-heist-aftermath-plan'>>
+  <<deadwood-reblooms-heist-aftermath-check>>
   <<if !_aftermath_ok or !_aftermath_work.atMeeting>><<exit>><</if>>
   <<if !_aftermath.letter_read>>
-    <<icon 'street/document-envelope.png'>><<lanLink ['Collect the folded note from the bar', '去吧台取折叠的便笺']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Letter'>><</lanLink>><br>
+    <<icon 'street/document-envelope.png'>><<lanLink ['Collect the folded note from the bar', '去吧台取折叠的便笺']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Letter'>><</lanLink>><br>
   <<else>>
-    <<icon 'street/case-board.png'>><<lanLink ['Review the remaining arrangements', '查看尚未了结的安排']>><<deadwood-heist-aftermath-open 'Deadwood Street Heist Aftermath'>><</lanLink>><br>
+    <<icon 'street/case-board.png'>><<lanLink ['Review the remaining arrangements', '查看尚未了结的安排']>><<deadwood-reblooms-heist-aftermath-open 'Deadwood Reblooms Street Heist Aftermath'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-unavailable'>>
+<<widget 'deadwood-reblooms-heist-aftermath-unavailable'>>
   <<lanSwitch 'The meeting cannot go ahead now. You can return when the way is clear.' '现在无法继续这场会面。等脱开身，再回来处理。'>><br><br>
-  <<deadwood-heist-aftermath-leave>>
+  <<deadwood-reblooms-heist-aftermath-leave>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-leave'>>
+<<widget 'deadwood-reblooms-heist-aftermath-leave'>>
   <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat>>
     <<getouticon>><<lanLink ['Leave', '离开'] `$location === 'docks' ? 'Docks' : $location === 'police_station' ? 'Police Station' : $location === 'townhall' ? 'Cliff Street' : $location === 'hospital' ? 'Hospital Foyer' : $location === 'brothel' ? 'Brothel' : $location === 'underground' ? 'Smuggler Pub' : $location === 'flats' ? 'Flats' : $location === 'home' ? 'Bedroom' : previous()`>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <!-- 可以明确退出一人的约见，不以本人在场或原版状态恢复作为销金的永久前置。 -->
-<<widget 'deadwood-heist-aftermath-withdraw'>>
-  <<set $_after_name to _args[0]>><<deadwood-heist-aftermath-check>>
-  <<if !_aftermath_ok or $passage isnot 'Deadwood Street Heist Aftermath' or !_aftermath_work.atMeeting or !['wren', 'landry'].includes($_after_name) or !_aftermath.leads.includes('pub') or _aftermath.leads.includes($_after_name + '_met')>><<exit>><</if>>
+<<widget 'deadwood-reblooms-heist-aftermath-withdraw'>>
+  <<set $_after_name to _args[0]>><<deadwood-reblooms-heist-aftermath-check>>
+  <<if !_aftermath_ok or $passage isnot 'Deadwood Reblooms Street Heist Aftermath' or !_aftermath_work.atMeeting or !['wren', 'landry'].includes($_after_name) or !_aftermath.leads.includes('pub') or _aftermath.leads.includes($_after_name + '_met')>><<exit>><</if>>
   <<set _aftermath[$_after_name] to 'left'>>
   <<run _aftermath.leads.pushUnique($_after_name + '_met', $_after_name + ':withdrawn')>>
   <<if !_aftermath.leads.includes($_after_name + ':freed')>><<npcincr `$_after_name === 'wren' ? 'Wren' : 'Landry'` love -2>><</if>>
-  <<deadwood-heist-aftermath-update>><<goto 'Deadwood Street Heist Aftermath'>>
+  <<deadwood-reblooms-heist-aftermath-update>><<goto 'Deadwood Reblooms Street Heist Aftermath'>>
 <</widget>>
 
 <!-- 两人各自的处理只记本人。旁观不冒充营救，战败也不再扣第二遍原版战斗代价。 -->
 
-<<widget 'deadwood-heist-aftermath-sale'>>
+<<widget 'deadwood-reblooms-heist-aftermath-sale'>>
   <<if _aftermath.stage lt 5>><<exit>><</if>>
   <<if _aftermath.stage gte 6>>
     <<lanSwitch 'The remaining arrangements have been settled.' '剩下的安排已经了结。'>><br>
     <<if _aftermath_work.state.outcome is 'success' and !_aftermath_work.state.settled>>
       <<icon 'street/job-payment.png'>><<lanLink ['Take the accounts to the agreed division', '拿账目去按约分账']>>
-        <<deadwood-heist-aftermath-check>>
-        <<if _aftermath_ok and _aftermath_work.atMeeting and Time.hour gte 9 and Time.hour lt 18 and _aftermath.stage is 6 and _aftermath_campaign.gold.trade.stage is 5>><<endevent>><<goto 'Deadwood Street Heist Debrief'>><</if>>
+        <<deadwood-reblooms-heist-aftermath-check>>
+        <<if _aftermath_ok and _aftermath_work.atMeeting and Time.hour gte 9 and Time.hour lt 18 and _aftermath.stage is 6 and _aftermath_campaign.gold.trade.stage is 5>><<endevent>><<goto 'Deadwood Reblooms Street Heist Debrief'>><</if>>
       <</lanLink>><br>
     <</if>>
   <<elseif _aftermath_campaign.gold.bars lte 0>>
     <<lanSwitch 'No gold remains to sell. Close the outstanding accounts when you are ready.' '没有留下可卖的黄金。准备好了，就了结剩下的账目。'>><br>
     <<refuseicon>><<lanLink ['Close these arrangements', '了结这些安排']>>
-      <<deadwood-heist-aftermath-check>>
-      <<if _aftermath_ok and _aftermath_work.atMeeting and $passage is 'Deadwood Street Heist Aftermath' and _aftermath.stage is 5 and _aftermath_campaign.gold.bars lte 0>><<set _aftermath.stage to 6, _aftermath_campaign.gold.trade.stage to 5, _aftermath_campaign.gold.trade.reason to 'empty'>><<goto 'Deadwood Street Heist Aftermath'>><</if>>
+      <<deadwood-reblooms-heist-aftermath-check>>
+      <<if _aftermath_ok and _aftermath_work.atMeeting and $passage is 'Deadwood Reblooms Street Heist Aftermath' and _aftermath.stage is 5 and _aftermath_campaign.gold.bars lte 0>><<set _aftermath.stage to 6, _aftermath_campaign.gold.trade.stage to 5, _aftermath_campaign.gold.trade.reason to 'empty'>><<goto 'Deadwood Reblooms Street Heist Aftermath'>><</if>>
     <</lanLink>><br>
   <<else>>
-    <<deadwood-heist-gold-menu>>
+    <<deadwood-reblooms-heist-gold-menu>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-journal'>>
-  <<deadwood-heist-aftermath-check>>
-  <<deadwood-heist-letters-journal>>
+<<widget 'deadwood-reblooms-heist-aftermath-journal'>>
+  <<deadwood-reblooms-heist-aftermath-check>>
+  <<deadwood-reblooms-heist-letters-journal>>
   <<if !_aftermath_active or _aftermath.stage gte 6>><<exit>><</if>>
   <<if !_aftermath.letter_read>><<exit>><</if>>
   <<if !_aftermath.leads.includes('pub')>>
@@ -229,7 +229,7 @@
           <<if _aftermath.leads.includes(_after_person.key + ':freed')>><<lanSwitch 'The handover was settled, but you did not finish the escort.' '交接已经办妥，你没有完成后续护送。'>><<else>><<lanSwitch 'Will handle the disputed business separately.' '有争议的生意将自行处理。'>><</if>>
       <</switch>><br>
       <<if !_aftermath.leads.includes(_after_person.key + '_met') and _aftermath.leads.includes(_after_person.key + '_site')>>
-        <<deadwood-heist-rescue-journal _after_person.key>>
+        <<deadwood-reblooms-heist-rescue-journal _after_person.key>>
       <</if>>
     <</for>>
     <<if (!_aftermath.leads.includes('wren_site') and _aftermath.wren is 'held') or (!_aftermath.leads.includes('landry_site') and _aftermath.landry is 'held')>>
@@ -244,15 +244,15 @@
       <<lanSwitch 'Bailey keeps the guarantee; the hospital has a dockside supply receipt. These offer other leads.' '贝利握着担保单，医院留有送往码头的用品收据，也能从这些地方另找线索。'>><br>
       <<if C.npc.Briar.init is 1>><<lanSwitch 'Briar also knows a visitor to the rear office.' '布莱尔还认识一位去后方办公室的访客。'>><br><</if>>
     <<elseif _aftermath_campaign.gold.bars gt _aftermath_campaign.gold.sold>>
-      <<deadwood-heist-gold-journal>>
+      <<deadwood-reblooms-heist-gold-journal>>
     <<else>>
       <<lanSwitch 'Return to the smugglers’ pub to close the remaining arrangements.' '回走私者酒馆了结剩余的安排。'>><br>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-statistics'>>
-  <<deadwood-heist-aftermath-check>>
+<<widget 'deadwood-reblooms-heist-aftermath-statistics'>>
+  <<deadwood-reblooms-heist-aftermath-check>>
   <<if !_aftermath_active>><<exit>><</if>>
   <<for _after_row range [
     [_aftermath.letter_read, ['Read the anonymous note', '读过匿名便笺']],
@@ -274,24 +274,24 @@
   <<if _aftermath.wren is 'left' or _aftermath.landry is 'left'>><span class='blue'><<lanSwitch 'A resolved meeting does not necessarily mean a successful rescue.' '会面已经了结，不代表一定成功救援。'>></span><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-inquire'>>
+<<widget 'deadwood-reblooms-heist-aftermath-inquire'>>
   <<if !_aftermath.leads.includes(_args[0])>>
     <<capture _args>>
       <<lanLink `_args[2]`>>
-        <<deadwood-heist-aftermath-action _args[0] _args[1]>>
-        <<if _aftermath_done>><<goto $passage>><<else>><<deadwood-heist-aftermath-feedback>><</if>>
+        <<deadwood-reblooms-heist-aftermath-action _args[0] _args[1]>>
+        <<if _aftermath_done>><<goto $passage>><<else>><<deadwood-reblooms-heist-aftermath-feedback>><</if>>
       <</lanLink>><br>
     <</capture>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-feedback'>>
+<<widget 'deadwood-reblooms-heist-aftermath-feedback'>>
   <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat>>
     <<replace '#heist-aftermath-feedback'>><span class='blue'><<lanSwitch 'The arrangement could not be completed. Check the time, the fee and whether the person is still available.' '这件事没能办完。需要看看时间、钱款，以及对方现在是否方便。'>></span><br><</replace>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-aftermath-extra'>>
+<<widget 'deadwood-reblooms-heist-aftermath-extra'>>
   <<switch _args[0]>>
     <<case 'grant'>>
       <<if _aftermath.leads.includes('grant') and ['warned', 'cleared'].includes(_aftermath_campaign.clerk)>>
@@ -312,7 +312,7 @@
             “这回有个能对上的账户编号了。”格兰特看过市政厅副本，说。“想质疑哪条，就弄清楚是哪条。别进去以后，只会照着别人的威胁再念一遍。”
         <</language>><br><br>
         <<set _grant_minutes to Math.max(5, (_aftermath_work.contacts.grantTier gte 2 ? 5 : 15) - (['warned', 'cleared'].includes(_aftermath_campaign.clerk) ? 5 : 0))>>
-        <<deadwood-heist-aftermath-inquire 'grant_explain' _grant_minutes `['Clarify the discrepancy for the statement (0:' + String(_grant_minutes).padStart(2, '0') + ')', '向警探说明账目中的出入 (0:' + String(_grant_minutes).padStart(2, '0') + ')']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'grant_explain' _grant_minutes `['Clarify the discrepancy for the statement (0:' + String(_grant_minutes).padStart(2, '0') + ')', '向警探说明账目中的出入 (0:' + String(_grant_minutes).padStart(2, '0') + ')']`>>
       <</if>>
     <<case 'quinn'>>
       <<if _aftermath.leads.includes('quinn_public')>>
@@ -340,8 +340,8 @@
             旧收据上的编号，与租约里一项金融中心的受托收款账户相符。柜台给出两种表格：公开确认获准收款范围的声明，或者带编号的私人担保副本。奎恩要求，在有人明确作出决定之前，不要把私人材料挂成公开告示。<br><br>
             公开后，更容易质疑追加的索偿，但账户会被摆出来，市长的名字也要签在下面。取私人副本，则保留口头答应的谨慎，也能拿到担保本身。
         <</language>><br><br>
-        <<deadwood-heist-aftermath-inquire 'quinn_public' 10 `['Submit a redacted, signed public record (0:10)', '提交隐去私人姓名的公开签字备案 (0:10)']`>>
-        <<deadwood-heist-aftermath-inquire 'quinn_private' 10 `['Take the private copy and promise discretion (0:10)', '领取私人副本，答应不公开张贴 (0:10)']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'quinn_public' 10 `['Submit a redacted, signed public record (0:10)', '提交隐去私人姓名的公开签字备案 (0:10)']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'quinn_private' 10 `['Take the private copy and promise discretion (0:10)', '领取私人副本，答应不公开张贴 (0:10)']`>>
       <</if>>
     <<case 'bailey'>>
       <<if _aftermath.leads.includes('bailey_close')>>
@@ -353,7 +353,7 @@
         <</language>><br><br>
       <<elseif _aftermath.leads.includes('bailey') and _aftermath.leads.includes('landry:freed')>>
         <<lanSwitch 'Bailey wants the cancellation brought back before closing the old account. If you made the guarantee public, expect an argument about who was meant to keep it private.' '贝利要你带回注销凭证，才肯关掉旧账。如果已经公开了担保，免不了争论是谁该把它收好。'>><br><br>
-        <<deadwood-heist-aftermath-inquire 'bailey_close' 10 `['Bring back the cancelled guarantee (0:10)', '交回注销的担保凭证 (0:10)']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'bailey_close' 10 `['Bring back the cancelled guarantee (0:10)', '交回注销的担保凭证 (0:10)']`>>
       <<elseif _aftermath.leads.includes('bailey')>>
         <<lanSwitch '“Bring back the cancellation. I want this line closed before somebody bills it through me again.”' '“把注销的凭证带回来。我得先关掉这一栏，省得又有人从我这里过一遍账。”'>><br><br>
       <</if>>
@@ -363,7 +363,7 @@
           <<lanSwitch 'You have paid for a sealed dressing kit and instructions for supporting the injury. It still needs to be used before the dockside escort.' '你已付钱领取封好的敷料包，以及支撑伤处的说明。去码头护送前，还得实际替伦恩用上。'>><br><br>
         <<else>>
           <<lanSwitch 'Reception can supply dressings and a simple support for £50. No name or medical history is needed to buy supplies. The injured person will still need help moving.' '前台能提供敷料和简单的支撑用品，收五十镑。买用品不必交出谁的姓名或病历，受伤的人走动时仍需要帮忙。'>><br><br>
-          <<deadwood-heist-aftermath-inquire 'hospital_aid' 10 `['Pay for dressings and instructions: £50 (0:10)', '付五十镑领取敷料和使用说明 (0:10)']`>>
+          <<deadwood-reblooms-heist-aftermath-inquire 'hospital_aid' 10 `['Pay for dressings and instructions: £50 (0:10)', '付五十镑领取敷料和使用说明 (0:10)']`>>
         <</if>>
       <</if>>
       <<if _aftermath.leads.includes('harper_paid')>>
@@ -379,16 +379,16 @@
             哈伯留意到你走动的姿势。“走之前，那个最好看看。”空白表格转到你面前。“额外处理，一百镑。或者说说怎么弄的，留个记录，我就算进今天的病例。”钢笔整齐地放在签名栏旁。<br><br>
             你可以付钱，只说明伤处，也可以让哈伯保留你签字的经过。哪种都不会替你解决警局的事情。
         <</language>><br><br>
-        <<deadwood-heist-aftermath-inquire 'harper_paid' 20 `['Pay £100 and describe only the injury (0:20)', '付一百镑，只说明伤处 (0:20)']`>>
-        <<deadwood-heist-aftermath-inquire 'medical_record' 20 `['Let Harper keep a signed account (0:20)', '让哈伯留下签字的受伤记录 (0:20)']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'harper_paid' 20 `['Pay £100 and describe only the injury (0:20)', '付一百镑，只说明伤处 (0:20)']`>>
+        <<deadwood-reblooms-heist-aftermath-inquire 'medical_record' 20 `['Let Harper keep a signed account (0:20)', '让哈伯留下签字的受伤记录 (0:20)']`>>
       <</if>>
   <</switch>>
 <</widget>>
 
-:: Deadwood Street Heist Aftermath Grant
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'police_station' or !_aftermath_work.grantAvailable or C.npc.Grant?.init isnot 1 or C.npc.Grant.state isnot 'active' or maplebirch.npc.Schedule.get('Grant').location isnot 'police_station'>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Grant
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'police_station' or !_aftermath_work.grantAvailable or C.npc.Grant?.init isnot 1 or C.npc.Grant.state isnot 'active' or maplebirch.npc.Schedule.get('Grant').location isnot 'police_station'>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <!-- 重绘会重新建立此页人物，先结束上一场自由交谈。 -->
 <<endevent>><<npc 'Grant'>><<person1>>
@@ -414,15 +414,15 @@
   <</language>><br><br>
 <<else>>
   <<set _grant_minutes to Math.max(5, (_aftermath_work.contacts.grantTier gte 2 ? 5 : 15) - (['warned', 'cleared'].includes(_aftermath_campaign.clerk) ? 5 : 0))>>
-  <<deadwood-heist-aftermath-inquire 'grant' _grant_minutes `['Give the verifiable details (0:' + String(_grant_minutes).padStart(2, '0') + ')', '提供可以查证的细节 (0:' + String(_grant_minutes).padStart(2, '0') + ')']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'grant' _grant_minutes `['Give the verifiable details (0:' + String(_grant_minutes).padStart(2, '0') + ')', '提供可以查证的细节 (0:' + String(_grant_minutes).padStart(2, '0') + ')']`>>
 <</if>>
-<<deadwood-heist-aftermath-extra 'grant'>>
+<<deadwood-reblooms-heist-aftermath-extra 'grant'>>
 <<getouticon>><<lanLink ['Return to reception', '回到前台'] 'Police Station'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath Records
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'townhall' or Time.hour lt 9 or Time.hour gte 17>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Records
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'townhall' or Time.hour lt 9 or Time.hour gte 17>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <div id='heist-aftermath-feedback'></div>
 <<language>>
@@ -443,16 +443,16 @@
       有一句话被划了两道：<i>市政厅并未指示或许可在此处追收私人债务。</i>回函附上了两处地址。市长写得很谨慎，登记簿之外的事，一件也没有答应。
   <</language>><br><br>
 <<else>>
-  <<deadwood-heist-aftermath-inquire 'quinn' 20 `['Request the public record (0:20)', '申请调阅公开登记 (0:20)']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'quinn' 20 `['Request the public record (0:20)', '申请调阅公开登记 (0:20)']`>>
 <</if>>
-<<deadwood-heist-aftermath-extra 'quinn'>>
+<<deadwood-reblooms-heist-aftermath-extra 'quinn'>>
 <<getouticon>><<lanLink ['Leave the town hall', '离开市政厅'] 'Cliff Street'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath Bailey
-<<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Bailey
+<<deadwood-reblooms-heist-aftermath-check>>
 <<set _after_bailey to maplebirch.get('StreetLife').bailey>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot (_after_bailey.defeated ? 'flats' : 'home') or !_after_bailey.atHome>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot (_after_bailey.defeated ? 'flats' : 'home') or !_after_bailey.atHome>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <!-- 重绘会重新建立此页人物，先结束上一场自由交谈。 -->
 <<endevent>><<npc 'Bailey'>><<person1>>
@@ -476,15 +476,15 @@
   <</language>><br><br>
 <<else>>
   <<if !_after_bailey.canNegotiate>><<lanSwitch 'Bailey asks for a £100 deposit against the copied guarantee, returned when you bring back its cancellation. You can look for another source instead.' '贝利要押一百镑，等你带回注销的担保，才肯退还。你也可以另找线索。'>><br><</if>>
-  <<deadwood-heist-aftermath-inquire 'bailey' 10 `_after_bailey.canNegotiate ? ['Point out the limits written on the guarantee (0:10)', '指出担保单写明的范围 (0:10)'] : ['Leave the deposit and copy the receipt (0:10)', '交押款，抄下收据 (0:10)']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'bailey' 10 `_after_bailey.canNegotiate ? ['Point out the limits written on the guarantee (0:10)', '指出担保单写明的范围 (0:10)'] : ['Leave the deposit and copy the receipt (0:10)', '交押款，抄下收据 (0:10)']`>>
 <</if>>
-<<deadwood-heist-aftermath-extra 'bailey'>>
+<<deadwood-reblooms-heist-aftermath-extra 'bailey'>>
 <<getouticon>><<lanLink ['Leave', '离开'] `_after_bailey.defeated ? 'Flats' : "Bailey's Office"`>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath Briar
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'brothel' or C.npc.Briar.init isnot 1 or C.npc.Briar.state isnot 'active'>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Briar
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'brothel' or C.npc.Briar.init isnot 1 or C.npc.Briar.state isnot 'active'>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <!-- 重绘会重新建立此页人物，先结束上一场自由交谈。 -->
 <<endevent>><<npc 'Briar'>><<person1>>
@@ -505,14 +505,14 @@
       布莱尔给了你预约单和后方办公室的地址。单上写着一份对方确实在等的货物，不是搜查令，也不是什么新身份。“他们还是会问，你送来了什么。想好怎么回答。”
   <</language>><br><br>
 <<else>>
-  <<deadwood-heist-aftermath-inquire 'briar' 10 `['Buy the delivery appointment (0:10)', '买下送货预约 (0:10)']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'briar' 10 `['Buy the delivery appointment (0:10)', '买下送货预约 (0:10)']`>>
 <</if>>
 <<getouticon>><<lanLink ['Return downstairs', '回到楼下'] 'Brothel'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath Hospital
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'hospital' or Time.hour lt 8 or Time.hour gte 18>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Hospital
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'hospital' or Time.hour lt 8 or Time.hour gte 18>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <<set _aftermath_harper to $harper_appointments?.enabled and Time.weekDay is 6 and $daily.harperVisit isnot 1 and $trauma lt $traumamax * 0.9 and C.npc.Harper.init is 1 and C.npc.Harper.state is 'active'>>
 <<if _aftermath_harper>><<endevent>><<npc 'Harper'>><<person1>><</if>>
@@ -533,15 +533,15 @@
       用品收据写明仓库和侧门。接待员圈出领取急救用品的编号，你不必再去追问病人的姓名。编号能核实货物，却不能说明谁曾需要治疗。真有人需要敷料，可以另外购买。
   <</language>><br><br>
 <<else>>
-  <<deadwood-heist-aftermath-inquire 'hospital' 15 `['Check the collection receipt (0:15)', '核对用品领取收据 (0:15)']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'hospital' 15 `['Check the collection receipt (0:15)', '核对用品领取收据 (0:15)']`>>
 <</if>>
-<<deadwood-heist-aftermath-extra 'hospital'>>
+<<deadwood-reblooms-heist-aftermath-extra 'hospital'>>
 <<getouticon>><<lanLink ['Return to the foyer', '回到大厅'] 'Hospital Foyer'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath Docks
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'docks' or Time.hour lt 6 or Time.hour gte 18>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath Docks
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.leads.includes('pub') or $location isnot 'docks' or Time.hour lt 6 or Time.hour gte 18>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <div id='heist-aftermath-feedback'></div>
 <<language>>
@@ -558,14 +558,14 @@
       一名理货员认出仓库，以及后面的担保室。“六点到十点。那些人在等人签字，不是替我们干活。”对方远远指出两扇门。“你去说什么都行，别提是我告诉你的。”
   <</language>><br><br>
 <<else>>
-  <<deadwood-heist-aftermath-inquire 'docks' 40 `['Follow the cargo numbers through the shifts (0:40)', '顺着货号逐班打听 (0:40)']`>>
+  <<deadwood-reblooms-heist-aftermath-inquire 'docks' 40 `['Follow the cargo numbers through the shifts (0:40)', '顺着货号逐班打听 (0:40)']`>>
 <</if>>
 <<getouticon>><<lanLink ['Return to the quay', '回到码头'] 'Docks'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Street Heist Aftermath
-<<deadwood-heist-aftermath-check>>
-<<if !_aftermath_ok or !_aftermath.letter_read or !_aftermath_work.atMeeting>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-aftermath-check>>
+:: Deadwood Reblooms Street Heist Aftermath
+<<deadwood-reblooms-heist-aftermath-check>>
+<<if !_aftermath_ok or !_aftermath.letter_read or !_aftermath_work.atMeeting>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-aftermath-check>>
 <<if !_aftermath_ok or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
@@ -578,7 +578,7 @@
 <div id='heist-aftermath-feedback'></div>
 <<if !_aftermath.leads.includes('pub')>>
   <<icon 'street/source-check.png'>><<lanLink ['Compare the copies with the agreed arrangements (0:20)', '核对副本与先前的约定 (0:20)']>>
-    <<deadwood-heist-aftermath-action 'pub' 20>><<if _aftermath_done>><<goto 'Deadwood Street Heist Aftermath'>><<else>><<deadwood-heist-aftermath-feedback>><</if>>
+    <<deadwood-reblooms-heist-aftermath-action 'pub' 20>><<if _aftermath_done>><<goto 'Deadwood Reblooms Street Heist Aftermath'>><<else>><<deadwood-reblooms-heist-aftermath-feedback>><</if>>
   <</lanLink>><br>
   <<if Time.hour lt 9 or Time.hour * 60 + Time.minute + 20 gte 18 * 60>><span class='blue'><<lanSwitch 'The records can be checked between nine and six. Leave enough time before the evening crowd arrives.' '上午九点到下午六点可以核对记录，须赶在晚间客人到来前办完。'>></span><br><</if>>
 <<else>>
@@ -590,19 +590,19 @@
       伦恩的那份涉及银行行动前接下的一批货。私人追债人如今声称，那是另一笔大额欠款的抵押物。兰德里的那份，则是为销货安排的仓库担保。有人把两笔账凑到了一起，逼问下一个买家的名字。<br><br>
       两人仍能照常做自己的生意，危险的是接下来的取货与担保会面。两张纸都不是逮捕令。
   <</language>><br><br>
-  <<deadwood-heist-aftermath-journal>>
+  <<deadwood-reblooms-heist-aftermath-journal>>
   <<if _aftermath.stage lt 5>>
     <<for _after_person range [{key:'wren',name:['Leave Wren to handle the appointment', '不再介入伦恩的约见']},{key:'landry',name:['Leave Landry to handle the appointment', '不再介入兰德里的约见']}]>>
       <<if !_aftermath.leads.includes(_after_person.key + '_met')>>
         <<capture _after_person>>
-          <<lanLink _after_person.name>><<deadwood-heist-aftermath-withdraw _after_person.key>><</lanLink>><br>
+          <<lanLink _after_person.name>><<deadwood-reblooms-heist-aftermath-withdraw _after_person.key>><</lanLink>><br>
         <</capture>>
       <</if>>
     <</for>>
     <span class='blue'><<lanSwitch 'Leaving before they are clear of the dispute will strain the relationship. You can still arrange a buyer for the gold.' '对方尚未脱身时退出，会损伤彼此的关系。黄金仍可另找买家。'>></span><br>
   <</if>>
   <<if _aftermath.stage gte 5>>
-    <<deadwood-heist-aftermath-sale>>
+    <<deadwood-reblooms-heist-aftermath-sale>>
   <</if>>
 <</if>><br>
 <<getouticon>><<lanLink ['Return to the bar', '回到吧台'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>

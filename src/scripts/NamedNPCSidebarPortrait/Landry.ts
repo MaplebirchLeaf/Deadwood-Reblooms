@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Landry.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -29,7 +30,7 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
     wardrobe.modify('Landry', (clothes, context) => {
       if (context.key !== 'sweater_trousers') return;
       const variants = ['standard', 'cable'] as const;
-      if (!colours.outfit.has('sweater')) colours.outfit.set('sweater', variants[Math.floor(Math.random() * variants.length)]);
+      if (!colours.outfit.has('sweater')) colours.outfit.set('sweater', variants[Math.floor(Random.current.visual() * variants.length)]);
       if (colours.outfit.get('sweater') === 'cable') sidebar.apply(clothes, { ...Clothing.cable_knit_turtleneck, colour: 'black', exposed: 0, lastTaken: 'wardrobe' });
     });
   });

@@ -24,7 +24,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       }
     });
   }
-  maplebirch.tool.macro.defineS('deadwood-private-cards-table', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-private-cards-table', () => {
     const game = maplebirch.get('Finance')?.company.avery.cards;
     if (game) return holdemView(maplebirch, game, true);
   });
@@ -50,7 +50,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
         {
           // 共用原版庄园日程入口，许可与地牢知识由 Twee 写回原版变量。
           src: '<<averySchedule>>',
-          applyafter: '<<deadwood-avery-controller-access>>',
+          applyafter: '<<deadwood-reblooms-avery-controller-access>>',
           expected: 1
         }
       ]
@@ -72,7 +72,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       'Avery Valentines 11': [
         {
           src: '<<else>> /* Dislike it */',
-          applyafter: '\n\t\t<<if maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-avery-guest-housekeeping>><<else>>',
+          applyafter: '\n\t\t<<if maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<else>>',
           expected: 1
         },
         {
@@ -93,12 +93,12 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
   });
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-private-cards-guest-link', passage: ['Avery Cards', 'Avery Cards 4'] },
-    { widget: 'deadwood-private-cards-boundary-link', passage: ['Avery Cards 8', 'Avery Cards Table Protest'] },
-    { widget: 'deadwood-private-cards-link', passage: 'Avery Cards 6' },
-    { widget: 'deadwood-avery-site-link', passage: 'Skyscraper' },
-    { widget: 'deadwood-avery-ceremony-link', passage: 'Skyscraper Party 11' },
-    { widget: 'deadwood-avery-dinner-link', passage: ['Avery Date Order', 'Avery Date Cheap', 'Avery Date Expensive'] }
+    { widget: 'deadwood-reblooms-private-cards-guest-link', passage: ['Avery Cards', 'Avery Cards 4'] },
+    { widget: 'deadwood-reblooms-private-cards-boundary-link', passage: ['Avery Cards 8', 'Avery Cards Table Protest'] },
+    { widget: 'deadwood-reblooms-private-cards-link', passage: 'Avery Cards 6' },
+    { widget: 'deadwood-reblooms-avery-site-link', passage: 'Skyscraper' },
+    { widget: 'deadwood-reblooms-avery-ceremony-link', passage: 'Skyscraper Party 11' },
+    { widget: 'deadwood-reblooms-avery-dinner-link', passage: ['Avery Date Order', 'Avery Date Cheap', 'Avery Date Expensive'] }
   );
-  maplebirch.tool.addTo('Journal', 'deadwood-avery-journal');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-avery-journal');
 }

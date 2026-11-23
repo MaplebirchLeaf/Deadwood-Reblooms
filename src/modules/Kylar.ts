@@ -1,7 +1,7 @@
 // ./src/modules/Kylar.ts
 
 import Module from './Module';
-import { DEFAULT_KYLAR_EXPANSION_STATE } from './constants';
+import { DEFAULT_KYLAR_EXPANSION_STATE } from './constants/kylar';
 
 class Kylar extends Module {
   public constructor(core: typeof maplebirch) {

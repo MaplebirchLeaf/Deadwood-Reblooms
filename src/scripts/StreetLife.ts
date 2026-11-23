@@ -1,5 +1,6 @@
 import Detective from './StreetLife/Detective';
 import SmugglerPub from './StreetLife/SmugglerPub';
+import Weapons from './StreetLife/Weapons';
 
 export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   const weaponTrait = () => {
@@ -13,8 +14,8 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
   if (!maplebirch.get('StreetLife')) return;
-  maplebirch.tool.addTo('Statistics', 'deadwood-street-statistics', 'deadwood-street-ammunition-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-street-cheats');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-street-statistics', 'deadwood-reblooms-street-ammunition-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-street-cheats');
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
     if (mask && !mask.shop.includes('deadwoodStreet')) mask.shop.push('deadwoodStreet');
@@ -24,7 +25,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       'Bird Tower Search': [
         {
           srcmatch: /(^[ \t]*<<if \$bird\.clean lte 5>>[ \t]*\r?\n[ \t]*)([^\r\n]+<<stress 6>>[ \t]*<<gstress>>)/m,
-          to: '$1<<if $worn.face?.variable is "gasmask" and $worn.face.integrity gt 0>><<deadwood-street-mask-dust>><<else>>$2<</if>>',
+          to: '$1<<if $worn.face?.variable is "gasmask" and $worn.face.integrity gt 0>><<deadwood-reblooms-street-mask-dust>><<else>>$2<</if>>',
           expected: 1
         }
       ]
@@ -55,9 +56,9 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   );
   Detective(maplebirch);
   SmugglerPub(maplebirch);
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-street-detective-link', passage: 'Police Station' });
-  maplebirch.tool.addTo('ReputationModify', 'deadwood-street-police-reputation');
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-detective-link', passage: 'Police Station' });
+  maplebirch.tool.addTo('ReputationModify', 'deadwood-reblooms-street-police-reputation');
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
   // 强制转场只收束本案敌人，原版逮捕、昏倒和救援仍先执行。
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-heist-campaign-interrupted', {
     cond: () => {
@@ -68,7 +69,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         !!heist &&
         !!campaign &&
         ((!!campaign.fight?.combat_started && !V.combat) ||
-          (campaign.bank_step === 8 && heist.state.stage === 'settlement' && campaign.gold.bars > 0 && maplebirch.passage.title !== 'Deadwood Street Heist') ||
+          (campaign.bank_step === 8 && heist.state.stage === 'settlement' && campaign.gold.bars > 0 && maplebirch.passage.title !== 'Deadwood Reblooms Street Heist') ||
           (maplebirch.passage.title === 'Police Cell' && (heist.inAction || [campaign.dock.stage, campaign.reception.stage].some(stage => stage > 0 && stage < 5))))
       );
     },
@@ -100,7 +101,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
           record.loot = 0;
         }
       }
-      const bankFights = ['Deadwood Street Bank Fight Result', 'Deadwood Street Bank Regroup Result'];
+      const bankFights = ['Deadwood Reblooms Street Bank Fight Result', 'Deadwood Reblooms Street Bank Regroup Result'];
       if (heist.state.outcome === 'arrested' && campaign.fight && bankFights.includes(campaign.fight.return_passage)) campaign.fight = null;
       if (heist.inAction) {
         heist.state.stage = 'settlement';
@@ -180,16 +181,22 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       );
     },
     action: () => maplebirch.get('StreetLife')?.bounties.checkHunter(),
-    output: 'deadwood-street-hunter-entry'
+    output: 'deadwood-reblooms-street-hunter-entry'
   });
-  maplebirch.tool.addTo('Reputation', 'deadwood-street-reputation');
-  maplebirch.tool.addTo('WeaponBox', 'deadwood-street-firearm-effectiveness');
-  maplebirch.tool.addTo('Journal', 'deadwood-street-job-journal', 'deadwood-street-story-journal', 'deadwood-street-bounty-journal', 'deadwood-street-race-journal');
+  maplebirch.tool.addTo('Reputation', 'deadwood-reblooms-street-reputation');
+  maplebirch.tool.addTo('WeaponBox', 'deadwood-reblooms-street-firearm-effectiveness');
+  maplebirch.tool.addTo(
+    'Journal',
+    'deadwood-reblooms-street-job-journal',
+    'deadwood-reblooms-street-story-journal',
+    'deadwood-reblooms-street-bounty-journal',
+    'deadwood-reblooms-street-race-journal'
+  );
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-street-shop-link', passage: 'Smuggler Pub' },
-    { widget: 'deadwood-street-mickey-link', passage: 'Pub Landry' },
-    { widget: 'deadwood-street-unload', match: / Street$/ }
+    { widget: 'deadwood-reblooms-street-shop-link', passage: 'Smuggler Pub' },
+    { widget: 'deadwood-reblooms-street-mickey-link', passage: 'Pub Landry' },
+    { widget: 'deadwood-reblooms-street-unload', match: / Street$/ }
   );
   maplebirch.tool.inject({
     locationPassage: {
@@ -197,7 +204,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 普通公路菜单的进城选项前，避开昏倒、来车逼近与搭便车事件。
           src: '<<entertownicon>>',
-          applybefore: '<<deadwood-street-race-link>>\n\t',
+          applybefore: '<<deadwood-reblooms-street-race-link>>\n\t',
           expected: 1
         }
       ],
@@ -205,7 +212,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 原版正常菜单的下水道出口前，不插入 Zephyr 强制事件或 Wren 初遇。
           src: '<<sewericon>>',
-          applybefore: "<<deadwood-street-story-entry 'smuggler'>>\n<<deadwood-street-heist-link>>\n<<deadwood-heist-aftermath-entry>>\n",
+          applybefore: "<<deadwood-reblooms-street-story-entry 'smuggler'>>\n<<deadwood-reblooms-street-heist-link>>\n<<deadwood-reblooms-heist-aftermath-entry>>\n",
           expected: 1
         }
       ],
@@ -213,7 +220,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 普通咖啡馆菜单的离店选项前，避开 Sam 剧情及昏倒，营业状态由货物入口重验。
           src: '<<clifficon>>',
-          applybefore: "<<deadwood-street-cargo-link 'cafe'>>\n",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'cafe'>>\n",
           expected: 1
         }
       ],
@@ -221,27 +228,27 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 码头总览的原版衣物检查前，委托入口排除夜间封锁，不进入潜入事件。
           src: '<<storeon "docks" "check">>',
-          applybefore: "<<deadwood-street-cargo-link 'docks'>>\n<<deadwood-heist-case-entry>>\n<<deadwood-heist-aftermath-entry>>\n",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'docks'>>\n<<deadwood-reblooms-heist-case-entry>>\n<<deadwood-reblooms-heist-aftermath-entry>>\n",
           expected: 1
         }
       ],
-      Bedroom: [{ src: '<<deskText "noicon">>', applybefore: '<<deadwood-heist-aftermath-entry>>\n', expected: 1 }],
-      'Police Station': [{ src: '<<barbicon>>', applybefore: '<<deadwood-heist-aftermath-entry>>\n', expected: 1 }],
-      "Briar's Office": [{ src: '<<if isPubfameTaskAccepted("briar")>>', applybefore: '<<deadwood-heist-aftermath-entry>>\n', expected: 1 }],
+      Bedroom: [{ src: '<<deskText "noicon">>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],
+      'Police Station': [{ src: '<<barbicon>>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],
+      "Briar's Office": [{ src: '<<if isPubfameTaskAccepted("briar")>>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],
       'School Library': [
         {
           // 原版日常自习菜单内，强制争执与昏倒分支不走这里。
           src: '<<projectoptions>>',
-          applybefore: "<<deadwood-street-cargo-link 'library'>>\n",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'library'>>\n",
           expected: 1
         }
       ],
-      'Town Hall': [{ src: '<<loitericon>>', applybefore: '<<deadwood-heist-case-entry>>\n', expected: 1 }],
+      'Town Hall': [{ src: '<<loitericon>>', applybefore: '<<deadwood-reblooms-heist-case-entry>>\n', expected: 1 }],
       'Town Hall Wait': [
         {
           // 已按原版排队二十分钟、轮到前台办理，保留随后出现的原版委托。
           src: '<<if $hookah_plot is 1>>',
-          applybefore: "<<deadwood-street-cargo-link 'townhall'>>\n<<deadwood-heist-aftermath-entry>>\n",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'townhall'>>\n<<deadwood-reblooms-heist-aftermath-entry>>\n",
           expected: 1
         }
       ],
@@ -249,7 +256,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 普通店员分支的修补选项前，继承裸露、压力、闭店与二十一点清场规则。
           src: '<<if $tailor_cost gte 1',
-          applybefore: "<<deadwood-street-cargo-link 'tailor'>>\n",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'tailor'>>\n",
           expected: 1
         }
       ],
@@ -257,7 +264,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 原版药房入口所在的普通菜单，继承压力、裸露与急救分支，不打断医院事件。
           src: '<<pillicon>>',
-          applybefore: "<<deadwood-street-cargo-link 'hospital'>>\n<<deadwood-heist-aftermath-entry>>\n\t\t",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'hospital'>>\n<<deadwood-reblooms-heist-aftermath-entry>>\n\t\t",
           expected: 1
         }
       ],
@@ -265,7 +272,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 原版普通探索分支的梯子选项前，不穿过街头遭遇或泳池聚会的强制入口。
           src: '<<laddericon>>',
-          applybefore: "<<deadwood-street-cargo-link 'alley'>>\n\t\t",
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'alley'>>\n\t\t",
           expected: 1
         }
       ]
@@ -275,7 +282,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 与原版兰德里选项一同出现，独占的艾弗里与 Wren 介绍段不调用此 widget。
           src: '<<widget "landryoptions">>',
-          applyafter: '\n\t<<deadwood-street-landry-link>>',
+          applyafter: '\n\t<<deadwood-reblooms-street-landry-link>>',
           expected: 1
         }
       ],
@@ -296,27 +303,5 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  for (const hand of ['left', 'right'] as const) {
-    maplebirch.combat.CombatAction.reg({
-      id: `street-weapon-${hand}`,
-      actionType: hand === 'left' ? 'leftaction' : 'rightaction',
-      combatType: 'Default',
-      cond: () => maplebirch.get('StreetLife')?.canUse(hand) === true,
-      display: () => {
-        const data = maplebirch.get('StreetLife')?.weapon(hand);
-        if (!data) return '';
-        return data.streetWeapon ? lanSwitch(`Fire ${data.name}`, `使用${data.cn_name_cap}开火`) : lanSwitch(`Use ${data.name}`, `使用${data.cn_name_cap}`);
-      },
-      value: () => `streetWeapon${hand}`,
-      color: 'def',
-      difficulty: () => {
-        const firearm = maplebirch.get('StreetLife')?.weapon(hand)?.streetWeapon;
-        if (!firearm) return '';
-        const rounds = V.StreetLife.ammo[firearm.ammo];
-        const shots = Math.min(firearm.shots, rounds);
-        return lanSwitch(`${rounds} rounds remaining · Fires ${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · 本次耗弹 ${shots} 发`);
-      },
-      effect: `<<deadwood-street-weapon '${hand}'>>`
-    });
-  }
+  Weapons(maplebirch);
 }

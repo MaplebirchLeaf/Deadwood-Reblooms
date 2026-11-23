@@ -1,5 +1,6 @@
 // ./src/modules/CelestialAnomalies/MeteorShower.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import apply from './MeteorShowerLayer';
 
 interface MeteorDate {
@@ -104,7 +105,7 @@ class MeteorShower {
 
   private seed(): number {
     const date = new DateTime(Time.date);
-    return (date.year * 10000 + date.month * 100 + date.day + Math.random() * 0xffffffff) >>> 0;
+    return (date.year * 10000 + date.month * 100 + date.day + Random.current.unit() * 0xffffffff) >>> 0;
   }
 
   private date(date: DateTime): MeteorDate {

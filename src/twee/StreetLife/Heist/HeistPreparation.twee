@@ -1,10 +1,10 @@
-:: Deadwood Street Heist Preparation Widgets [widget]
+:: Deadwood Reblooms Street Heist Preparation Widgets [widget]
 
 <!-- 柜台的信息准备从现场进入，酒馆不提供银行传送链接。 -->
-<<widget 'deadwood-street-heist-briefing-link'>>
+<<widget 'deadwood-reblooms-street-heist-briefing-link'>>
   <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
   <<if $passage is 'Deadwood Reblooms Financial Centre Bank' and _street_heist?.available and _street_heist.state.stage is 'prep' and !_street_heist.state.preparations.includes('briefing') and !_street_heist.bankClosed and Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
-    <<icon 'street/source-check.png'>><<lanLink ['Take some time to understand the bank', '花些时间了解银行'] 'Deadwood Street Heist Preparation'>>
+    <<icon 'street/source-check.png'>><<lanLink ['Take some time to understand the bank', '花些时间了解银行'] 'Deadwood Reblooms Street Heist Preparation'>>
       <<if _street_heist.available and _street_heist.meetingAvailable and _street_heist.state.stage is 'prep' and !_street_heist.state.preparations.includes('briefing') and !_street_heist.bankClosed and Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
         <<endevent>><<set _street_heist.state.activity to 'briefing', _street_heist.state.feedback to null>>
       <</if>>
@@ -13,11 +13,11 @@
 <</widget>>
 
 <!-- 每次点击重新读取有效选项，质量在动手时保存，增长仅在行动完成后结算。 -->
-<<widget 'deadwood-street-heist-prepare'>>
+<<widget 'deadwood-reblooms-street-heist-prepare'>>
   <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
   <<if !_street_heist>><<exit>><</if>>
   <<set _street_heist.state.feedback to {action:'preparation', outcome:'unavailable', minutes:0, cost:0}>>
-  <<if $passage isnot 'Deadwood Street Heist Preparation' or !_street_heist.available or _street_heist.state.stage isnot 'prep' or _street_heist.state.activity isnot _args[0] or _street_heist.state.preparations.includes(_args[0])>><<exit>><</if>>
+  <<if $passage isnot 'Deadwood Reblooms Street Heist Preparation' or !_street_heist.available or _street_heist.state.stage isnot 'prep' or _street_heist.state.activity isnot _args[0] or _street_heist.state.preparations.includes(_args[0])>><<exit>><</if>>
   <<set _street_prep to _street_heist.preparations.find(item => item.id === _args[0])>>
   <<set _street_option to _street_prep?.options.find(item => item.id === _args[1])>>
   <<if !_street_option?.available or $money lt _street_option.cost>><<exit>><</if>>
@@ -47,7 +47,7 @@
   <<set $_street_new_rehearsal to $_street_preparation_id is 'rehearsal' and !_street_heist.state.rehearsed.includes(_street_roster)>>
   <<if $_street_new_rehearsal>>
     <<set _street_heist.state.rehearsed.push(_street_roster)>>
-    <<deadwood-street-crew-gain _street_crew_keys 10 5>>
+    <<deadwood-reblooms-street-crew-gain _street_crew_keys 10 5>>
   <</if>>
   <<if $_street_preparation_id isnot 'rehearsal' or $_street_new_rehearsal>>
     <<switch $_street_preparation_id + ':' + _street_method_id>>
@@ -63,7 +63,7 @@
   <<endevent>>
 <</widget>>
 
-<<widget 'deadwood-street-heist-feedback'>>
+<<widget 'deadwood-reblooms-street-heist-feedback'>>
   <<set $_street_feedback to maplebirch.get('StreetLife')?.heist.state.feedback>>
   <<if $_street_feedback>>
     <<switch $_street_feedback.outcome>>
@@ -80,17 +80,17 @@
 <</widget>>
 
 
-:: Deadwood Street Heist Preparation
+:: Deadwood Reblooms Street Heist Preparation
 <<set _street_heist to maplebirch.get('StreetLife')?.heist>>
 <<set _street_prep to _street_heist?.preparations.find(item => item.id === _street_heist.state.activity)>>
 <<set $outside to 0>>
 <<if _street_prep?.place is 'bank' and $location isnot 'financial_centre'>>
   <<lanSwitch 'Visit the bank counter at the financial centre to check the public information.' '请先到金融中心的银行柜台，再核对公开材料。'>><br>
   <<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>>
-<<elseif _street_prep?.place isnot 'bank' and !_street_heist?.atMeeting>><<deadwood-street-heist-meeting-required>><<exit>><</if>>
+<<elseif _street_prep?.place isnot 'bank' and !_street_heist?.atMeeting>><<deadwood-reblooms-street-heist-meeting-required>><<exit>><</if>>
 <<if _street_prep?.place is 'bank'>><<set $location to 'financial_centre', $bus to 'high'>><<else>><<set $location to 'underground'>><<unset $bus>><</if>>
 <<effects>>
-<<deadwood-street-heist-feedback>>
+<<deadwood-reblooms-street-heist-feedback>>
 <<if !_street_heist or !_street_prep or _street_heist.state.stage isnot 'prep'>>
   <<lanSwitch 'There is no preparation arranged here.' '这里没有安排中的准备事项。'>><br>
 <<elseif !_street_heist.available>>
@@ -225,8 +225,8 @@
       <<icon _street_option.icon>>
       <<set _street_remaining to (_street_prep.place is 'bank' ? 17 : 18) * 60 - Time.hour * 60 - Time.minute>>
       <<if _street_option.available and $money gte _street_option.cost and _street_remaining gt _street_option.minutes>>
-        <<lanLink _street_option.name 'Deadwood Street Heist Preparation'>>
-          <<deadwood-street-heist-prepare _street_prep.id _street_option.id>>
+        <<lanLink _street_option.name 'Deadwood Reblooms Street Heist Preparation'>>
+          <<deadwood-reblooms-street-heist-prepare _street_prep.id _street_option.id>>
         <</lanLink>>
       <<else>>
         <span class='grey'><<= lanSwitch(_street_option.name[0], _street_option.name[1])>></span>
@@ -240,5 +240,5 @@
 <<if _street_prep?.place is 'bank'>>
   <<getouticon>><<lanLink ['Return to the bank counter', '回到银行柜台'] 'Deadwood Reblooms Financial Centre Bank'>><<endevent>><<if _street_heist>><<set _street_heist.state.activity to ''>><</if>><</lanLink>><br>
 <<else>>
-  <<getouticon>><<lanLink ["Return to Landry's table", '回到兰德里的桌边'] 'Deadwood Street Heist Plan'>><<endevent>><<if _street_heist>><<set _street_heist.state.activity to ''>><</if>><</lanLink>><br>
+  <<getouticon>><<lanLink ["Return to Landry's table", '回到兰德里的桌边'] 'Deadwood Reblooms Street Heist Plan'>><<endevent>><<if _street_heist>><<set _street_heist.state.activity to ''>><</if>><</lanLink>><br>
 <</if>>

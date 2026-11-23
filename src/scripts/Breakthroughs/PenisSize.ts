@@ -141,7 +141,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       { srcmatch: /<<case 6>><<set _text_output to "[^"\n]+">>/, applybefore: '<<case 7>><<set _text_output to lanSwitch("gargantuan", "骇人")>>', expected: 1 },
       {
         srcmatch: /(<<widget "ballsize">>(?:(?!<<\/widget>>)[\s\S])*?)(?=<<default>>)/,
-        applyafter: '<<case 7>><<set _text_output to [lanSwitch("enormous", "硕大"), lanSwitch("weighty", "沉重"), lanSwitch("bulky", "厚实")].pluck()>>\n\t\t',
+        applyafter: '<<case 7>><<set _text_output to maplebirch.get("DeadwoodReblooms").random.pick([lanSwitch("enormous", "硕大"), lanSwitch("weighty", "沉重"), lanSwitch("bulky", "厚实")])>>\n\t\t',
         expected: 1
       }
     ],
@@ -195,10 +195,10 @@ export default function (maplebirch: typeof window.maplebirch) {
   };
 
   for (const [passage, widget, contexts] of [
-    ['Widgets Effects Man', 'deadwood-npc-size-five-effects-man', ['swallow']],
+    ['Widgets Effects Man', 'deadwood-reblooms-npc-size-five-effects-man', ['swallow']],
     [
       'Widgets Combat Man-Combat',
-      'deadwood-npc-size-five-combat-man',
+      'deadwood-reblooms-npc-size-five-combat-man',
       [
         'vagina-repeat',
         'vagina-first',
@@ -215,7 +215,7 @@ export default function (maplebirch: typeof window.maplebirch) {
     ],
     [
       'Widgets Ejaculation',
-      'deadwood-npc-size-five-ejaculation',
+      'deadwood-reblooms-npc-size-five-ejaculation',
       ['consensual-vagina', 'consensual-vagina-double', 'consensual-anus', 'consensual-mouthentrance', 'consensual-mouth', 'forced-vagina', 'forced-anus', 'forced-mouthentrance', 'forced-mouth']
     ]
   ] as const) {

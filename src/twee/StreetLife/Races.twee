@@ -1,16 +1,16 @@
-:: Deadwood Street Race Widgets [widget]
+:: Deadwood Reblooms Street Race Widgets [widget]
 
-<<widget 'deadwood-street-race-link'>>
+<<widget 'deadwood-reblooms-street-race-link'>>
   <<if maplebirch.get('StreetLife')?.races.available and maplebirch.get('StreetLife').races.nightOpen and !Weather.isSnow and maplebirch.get('Transport')?.ready and !$nextPassage and !$nextPassageCheck>>
     <<icon 'street/race-meet.png'>><<lanLink ['Approach the cars by the roadside', '走近停在路边的赛车']>>
       <<if maplebirch.get('StreetLife')?.races.open() and $passage is 'Farm Road 1'>>
-        <<goto 'Deadwood Street Races'>>
+        <<goto 'Deadwood Reblooms Street Races'>>
       <</if>>
     <</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-race-reason'>>
+<<widget 'deadwood-reblooms-street-race-reason'>>
   <<switch _args[0]>>
     <<case 'closed'>>
       <<lanSwitch 'The drivers gather here between 8 pm and 4 am.' '车手们在晚上八点到凌晨四点之间聚集在这里。'>>
@@ -41,11 +41,11 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-street-race-status'>>
+<<widget 'deadwood-reblooms-street-race-status'>>
   <<set $_race_status_vehicle to _args[0] ?? _street_races.vehicle>>
   <<set $_race_status_model to maplebirch.get('Transport').catalog.models.find(item => item.id === $_race_status_vehicle?.model)>>
   <<if $_race_status_vehicle and $_race_status_model>>
-    <<icon `'transport/' + $_race_status_model.id + '.png'`>><b><<= maplebirch.t($_race_status_model.name)>></b> · <<lanSwitch 'Condition: ' '车况：'>><<deadwood-transport-condition $_race_status_vehicle>> · <<lanSwitch 'Fuel: ' '油量：'>><span class='teal'><<= $_race_status_vehicle.fuel.toFixed(1)>> L</span><br>
+    <<icon `'transport/' + $_race_status_model.id + '.png'`>><b><<= maplebirch.t($_race_status_model.name)>></b> · <<lanSwitch 'Condition: ' '车况：'>><<deadwood-reblooms-transport-condition $_race_status_vehicle>> · <<lanSwitch 'Fuel: ' '油量：'>><span class='teal'><<= $_race_status_vehicle.fuel.toFixed(1)>> L</span><br>
     <<if _street_races.seasonedDriver>>
       <span class='green'><<lanSwitch 'Seasoned Driver: baseline driving wear on cars is reduced by 10%.' '老练车手：驾驶汽车的基础车况损耗降低10%。'>></span><br>
     <</if>>
@@ -56,13 +56,13 @@
 <</widget>>
 
 <!-- 名次取自已结算的赛段，重绘只显示记录，不重新抽取结果。 -->
-<<widget 'deadwood-street-race-standings'>>
+<<widget 'deadwood-reblooms-street-race-standings'>>
   <<for _race_standing range _street_races.standings>>
     <span @class="_race_standing.id === 'pc' ? 'gold' : ''"><<= _race_standing.place>>. <<= lanSwitch(_race_standing.name.EN, _race_standing.name.CN)>></span><br>
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-street-race-incident'>>
+<<widget 'deadwood-reblooms-street-race-incident'>>
   <<switch _args[0]>>
     <<case 'traffic'>>
       <<language>>
@@ -89,19 +89,19 @@
 <</widget>>
 
 <!-- 停赛或关闭模块时仍按实际抵达节点离开，不把车辆送回起点。 -->
-<<widget 'deadwood-street-race-exit'>>
+<<widget 'deadwood-reblooms-street-race-exit'>>
   <<set _race_exit_point to $StreetLife?.races?.session?.point ?? $Transport?.origin ?? $StreetLife?.races?.last?.point ?? 'farmroad1'>>
   <<set _race_exit_passage to _street_races?.exitPassage ?? (_race_exit_point is 'farmland' ? 'Farmland' : /^farmroad[1-6]$/.test(_race_exit_point) ? 'Farm Road ' + _race_exit_point.slice(-1) : 'Farm Road 1')>>
   <<getouticon>><<lanLink `_race_exit_passage === 'Farmland' ? ['Continue into the farmlands', '走向农田'] : ['Return to the road', '返回公路']` _race_exit_passage>><</lanLink>><br>
 <</widget>>
 
 
-:: Deadwood Street Races
+:: Deadwood Reblooms Street Races
 <<set _street_races to maplebirch.get('StreetLife')?.races>>
 <<if _street_races and maplebirch.get('Transport')>>
   <<if _street_races.state.session>>
-    <<deadwood-street-race-status>><br>
-    <<roadicon>><<lanLink ['Continue the race', '继续比赛'] 'Deadwood Street Race'>><</lanLink>><br>
+    <<deadwood-reblooms-street-race-status>><br>
+    <<roadicon>><<lanLink ['Continue the race', '继续比赛'] 'Deadwood Reblooms Street Race'>><</lanLink>><br>
   <<else>>
     <<if _street_races.state.last>>
       <<set _race_report to _street_races.state.last>>
@@ -133,7 +133,7 @@
           <<earnFeat 'Deadwood First Open Win'>>
         <</if>>
         <<lanSwitch 'Final standings' '最终名次'>><br>
-        <<deadwood-street-race-standings>><br>
+        <<deadwood-reblooms-street-race-standings>><br>
       <</if>>
       <<lanSwitch 'Entry fee paid: ' '已付报名费：'>><<printmoney _street_races.group.fee>><br>
       <<lanSwitch 'Prize received: ' '已领奖金：'>><<printmoney _race_report.payout>><br>
@@ -147,7 +147,7 @@
           <<= lanSwitch(_race_rival_reply.EN, _race_rival_reply.CN)>><br>
         <</for>><br>
       <</if>>
-      <<deadwood-street-race-status `maplebirch.get('Transport').state.vehicles.find(item => item.id === _race_report.vehicle)`>>
+      <<deadwood-reblooms-street-race-status `maplebirch.get('Transport').state.vehicles.find(item => item.id === _race_report.vehicle)`>>
     <</if>>
     <<if $Transport.origin is 'farmroad1'>>
       <<language>>
@@ -193,15 +193,15 @@
             <<else>>
               <<lanLink `maplebirch.t(_race_car_model.name)`>>
                 <<if maplebirch.get('StreetLife')?.races.nearby.some(item => item.id === _race_car.id)>>
-                  <<set $Transport.selected to _race_car.id>><<goto 'Deadwood Street Races'>>
+                  <<set $Transport.selected to _race_car.id>><<goto 'Deadwood Reblooms Street Races'>>
                 <</if>>
               <</lanLink>>
-            <</if>> · <<deadwood-transport-condition _race_car>> · <span class='teal'><<= _race_car.fuel.toFixed(1)>> L</span><br>
+            <</if>> · <<deadwood-reblooms-transport-condition _race_car>> · <span class='teal'><<= _race_car.fuel.toFixed(1)>> L</span><br>
           <</capture>>
         <</for>><br>
       <</if>>
       <<if _street_races.reason>>
-        <span class='blue'><<deadwood-street-race-reason _street_races.reason>></span><br><br>
+        <span class='blue'><<deadwood-reblooms-street-race-reason _street_races.reason>></span><br><br>
       <</if>>
       <<for _race_entry range _street_races.entries>>
         <<capture _race_entry>>
@@ -212,17 +212,17 @@
           <</if>>
           <<if !_race_entry.reason>>
             <<icon 'street/race-entry.png'>><<lanLink ['Pay the fee and start (0:02)', '缴费并发车 (0:02)']>>
-              <<if maplebirch.get('StreetLife')?.races.begin(_race_entry.id) and $passage is 'Deadwood Street Races'>>
+              <<if maplebirch.get('StreetLife')?.races.begin(_race_entry.id) and $passage is 'Deadwood Reblooms Street Races'>>
                 <<updatesidebarmoney>>
                 <<if maplebirch.get('StreetLife').races.state.session>>
-                  <<goto 'Deadwood Street Race'>>
+                  <<goto 'Deadwood Reblooms Street Race'>>
                 <<else>>
-                  <<goto 'Deadwood Street Races'>>
+                  <<goto 'Deadwood Reblooms Street Races'>>
                 <</if>>
               <</if>>
             <</lanLink>>
           <<elseif _race_entry.reason isnot _street_races.reason>>
-            <span class='blue'><<deadwood-street-race-reason _race_entry.reason>></span>
+            <span class='blue'><<deadwood-reblooms-street-race-reason _race_entry.reason>></span>
           <</if>><br><br>
         <</capture>>
       <</for>>
@@ -235,32 +235,32 @@
         <</language>><br>
       <<elseif _street_races.nightOpen and !Weather.isSnow and maplebirch.get('Transport').ready and !$nextPassage and !$nextPassageCheck>>
         <<roadicon>><<lanLink ['Watch the cars set off (0:10)', '留在起点观看发车 (0:10)']>>
-          <<if maplebirch.get('StreetLife')?.races.watch() and $passage is 'Deadwood Street Races'>>
-            <<goto 'Deadwood Street Races'>>
+          <<if maplebirch.get('StreetLife')?.races.watch() and $passage is 'Deadwood Reblooms Street Races'>>
+            <<goto 'Deadwood Reblooms Street Races'>>
           <</if>>
         <</lanLink>><br>
       <</if>>
     <</if>>
   <</if>><br>
-  <<deadwood-street-race-exit>>
+  <<deadwood-reblooms-street-race-exit>>
 <<else>>
   <<lanSwitch 'There is no race to enter.' '现在没有可以参加的比赛。'>><br>
-  <<deadwood-street-race-exit>>
+  <<deadwood-reblooms-street-race-exit>>
 <</if>>
 
 
-:: Deadwood Street Race
+:: Deadwood Reblooms Street Race
 <<set _street_races to maplebirch.get('StreetLife')?.races>>
 <<if _street_races?.state.session and maplebirch.get('Transport')>>
   <<set _race_run to _street_races.state.session, _race_step to _race_run.step, _race_stage to _street_races.stage>>
   <<if _race_step gt 0>>
     <b><<lanSwitch 'Previous section: ' '上一赛段：'>><<= lanSwitch(_street_races.terms.stages[_race_step - 1].name.EN, _street_races.terms.stages[_race_step - 1].name.CN)>></b><br>
-    <<deadwood-street-race-incident _race_run.incident>><br>
+    <<deadwood-reblooms-street-race-incident _race_run.incident>><br>
   <</if>>
-  <<deadwood-street-race-status>><br>
+  <<deadwood-reblooms-street-race-status>><br>
   <<if _race_step gt 0>>
     <<lanSwitch 'Current standings' '当前名次'>><br>
-    <<deadwood-street-race-standings>><br>
+    <<deadwood-reblooms-street-race-standings>><br>
   <</if>>
   <b><<lanSwitch 'Next section: ' '下一赛段：'>><<= _race_step + 1>> / <<= _street_races.terms.stages.length>> · <<= lanSwitch(_race_stage.name.EN, _race_stage.name.CN)>></b><br>
   <<= lanSwitch(_race_stage.description.EN, _race_stage.description.CN)>><br><br>
@@ -270,11 +270,11 @@
   <<for _race_style range _street_races.terms.styles>>
     <<capture _race_style _race_step>>
       <<roadicon>><<lanLink `lanSwitch(_race_style.name.EN, _race_style.name.CN) + ' (0:' + String(_race_stage.minutes).padStart(2, '0') + ')'`>>
-        <<if maplebirch.get('StreetLife')?.races.advance(_race_style.id, _race_step) and $passage is 'Deadwood Street Race'>>
+        <<if maplebirch.get('StreetLife')?.races.advance(_race_style.id, _race_step) and $passage is 'Deadwood Reblooms Street Race'>>
           <<if maplebirch.get('StreetLife').races.state.session>>
-            <<goto 'Deadwood Street Race'>>
+            <<goto 'Deadwood Reblooms Street Race'>>
           <<else>>
-            <<updatesidebarmoney>><<goto 'Deadwood Street Races'>>
+            <<updatesidebarmoney>><<goto 'Deadwood Reblooms Street Races'>>
           <</if>>
         <</if>>
       <</lanLink>>
@@ -283,16 +283,16 @@
   <</for>><br>
   <<capture _race_step>>
     <<refuseicon>><<lanLink ['Pull over and withdraw', '停车退赛']>>
-      <<if maplebirch.get('StreetLife')?.races.withdraw(_race_step) and $passage is 'Deadwood Street Race'>>
-        <<goto 'Deadwood Street Races'>>
+      <<if maplebirch.get('StreetLife')?.races.withdraw(_race_step) and $passage is 'Deadwood Reblooms Street Race'>>
+        <<goto 'Deadwood Reblooms Street Races'>>
       <</if>>
     <</lanLink>><br>
   <</capture>>
 <<else>>
   <<lanSwitch 'This run is over.' '这场比赛已经结束了。'>><br>
   <<if _street_races and maplebirch.get('Transport')>>
-    <<getouticon>><<lanLink ['Review the result', '查看比赛结果'] 'Deadwood Street Races'>><</lanLink>><br>
+    <<getouticon>><<lanLink ['Review the result', '查看比赛结果'] 'Deadwood Reblooms Street Races'>><</lanLink>><br>
   <<else>>
-    <<deadwood-street-race-exit>>
+    <<deadwood-reblooms-street-race-exit>>
   <</if>>
 <</if>>

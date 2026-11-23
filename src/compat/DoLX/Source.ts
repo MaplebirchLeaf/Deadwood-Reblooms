@@ -102,9 +102,9 @@ export default function Source(maplebirch: MaplebirchCore): void {
     Traits: [
       [
         /return "((?:Wolf|Cat|Bird)(?:boy|girl|kin)|(?:Bunny|Bear) (?:boy|girl)|(?:Bunny|Bear)kin|Bull|Cow|Bovine|Foxboy|Foxkin|Vixen|Harpy|Incubus|Succubus|Demon)(?: \((?:female|male)\))?"(?: \+ \(V\.player\.sex is "h" \? "<<lanSwitch ' \(⚥\)' '\(⚥\)'>>" : ""\))?;/g,
-        'return "$1<<deadwood-trait-sex>>";'
+        'return "$1<<deadwood-reblooms-trait-sex>>";'
       ],
-      [/return "((?:Incubus|Succubus) \(" \+ transGenderLabel \+ "\))";/g, 'return "$1<<deadwood-trait-sex>>";']
+      [/return "((?:Incubus|Succubus) \(" \+ transGenderLabel \+ "\))";/g, 'return "$1<<deadwood-reblooms-trait-sex>>";']
     ]
   };
   if (maplebirch.get('Breakthroughs')) {

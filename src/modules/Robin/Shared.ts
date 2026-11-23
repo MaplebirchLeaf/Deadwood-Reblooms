@@ -1,7 +1,7 @@
 // ./src/modules/Robin/Shared.ts
 
 import type Finance from '../Finance';
-import type { RobinExpansionState } from '../constants';
+import type { RobinExpansionState } from '../constants/robin';
 import type RobinShop from './Shop';
 import type RobinFlowers from './Flowers';
 

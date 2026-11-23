@@ -2,7 +2,7 @@ import Achievements from './Achievements';
 import boosts from '../assets/breakthroughs/boosts.json';
 import progress from '../assets/breakthroughs/progress.json';
 import Module from './Module';
-import { DEFAULT_BREAKTHROUGHS_STATE, type BreakthroughsAttribute, type BreakthroughsTrait } from './constants';
+import { DEFAULT_BREAKTHROUGHS_STATE, type BreakthroughsAttribute, type BreakthroughsTrait } from './constants/breakthroughs';
 import Beauty from './Breakthroughs/Beauty';
 import Deviancy from './Breakthroughs/Deviancy';
 import DivineTransformations from './Breakthroughs/DivineTransformations';

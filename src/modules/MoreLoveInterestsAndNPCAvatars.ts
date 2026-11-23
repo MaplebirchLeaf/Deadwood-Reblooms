@@ -1,5 +1,6 @@
 // ./src/modules/MoreLoveInterestsAndNPCAvatars.ts
 
+import Random from './DeadwoodReblooms/Random';
 import NPCAvatars, { type AvatarOverlay, type AvatarProfile, type NPCData } from './MoreLoveInterestsAndNPCAvatars/Avatars';
 
 class MoreLoveInterests {
@@ -244,7 +245,9 @@ class MoreLoveInterestsAndNPCAvatars {
       seabird: ['seabird', '海鸟']
     };
     for (const [icon, names] of Object.entries(aliases)) if (names.includes(normalized)) return `poster-${icon}`;
-    if (['象牙怨灵', 'ivory wraith'].some(alias => normalized.includes(alias))) return this.core.get('DeadwoodReblooms')!.rng > 96 ? 'poster-iwlife' : `poster-iw${V.wraith.state}`;
+    if (['象牙怨灵', 'ivory wraith'].some(alias => normalized.includes(alias))) {
+      return Random.current.visual(Time.date.midnight.timeStamp) >= 0.96 ? 'poster-iwlife' : `poster-iw${V.wraith.state}`;
+    }
     return ['dol', 'degrees of lewdity'].some(alias => normalized.includes(alias)) ? 'poster-dol' : 'poster';
   }
 

@@ -1,5 +1,5 @@
 :: Deadwood Reblooms Real Estate Widgets [widget]
-<<widget 'deadwood-property-management'>>
+<<widget 'deadwood-reblooms-property-management'>>
   <<set $_estate to maplebirch.get('Finance').realEstate>>
   <<set $_management to $_estate.managementFor(_args[0])>>
   <<if $_management.managed or ($_estate.manager and !$_estate.isFrozen(_args[0]) and $_management.auction_day is null)>>
@@ -101,7 +101,7 @@
   <<set _invite_estate to maplebirch.get('Finance').realEstate>>
   <<if C.npc[$_invite_name]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_invite_name].state)>><<exit>><</if>>
   <<if ['Orphanage Bedroom', 'Robin Room', 'Whitney Home Enter', 'Kylar Library', 'Kylar Courtyard', 'Kylar Park', 'Temple Sydney', 'Library Rental Counter'].includes($passage)>>
-    <<deadwood-banquet-followup $_invite_name>>
+    <<deadwood-reblooms-banquet-followup $_invite_name>>
   <</if>>
   <!-- 是否能当面邀请由原版日程决定，关闭立绘后也照常显示。 -->
   <<if $_invite_name is 'Sydney' and ['Library Rental Counter', 'Science Lesson'].includes($passage)>>
@@ -307,7 +307,7 @@
         <br><br>
         <span class='blue'><i>你可以和<<= maplebirch.auto($_invite_name)>>商量重新分开住，或是搬去另一处房子。</i></span>
       <</language>><</capture>><br><br>
-      <<if !$_in_lesson>><<deadwood-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
+      <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
       <<capture $_invite_name $_current_home>>
         <<lanLink ['Discuss living separately', '商量分开居住'] $_invite_passage>>
           <<run maplebirch.get("Finance").realEstate.endCohabitation($_invite_name, $_current_home.id)>>
@@ -349,7 +349,7 @@
       <<capture $_invite_property $_invite_name $_in_lesson>>
         <<if maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id)
           and $_current_home?.id isnot $_invite_property.id>>
-          <<if !$_in_lesson>><<deadwood-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
+          <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
           <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).length>>
           <<if $_occupants gte $_invite_property.resident_capacity>>
             <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'No room for another resident' '住不下更多人'>></span><br>
@@ -380,7 +380,7 @@
   <br><<lanLink ['Continue talking', '继续交谈'] $_invite_return>><</lanLink>>
 <</widget>>
 
-<<widget 'deadwood-home-facilities'>>
+<<widget 'deadwood-reblooms-home-facilities'>>
   <<for _facility range maplebirch.get('Finance').realEstate.facilities>>
     <<if _facility.access is _args[0] and _facility.floor is _args[1] and _facility.id isnot 'pool_heating' and !_facility.inline>>
       <<capture _facility>>
@@ -429,8 +429,8 @@
     and !_room_estate.facilities.some(facility => facility.id === 'study')>>
     <<deskchairicon>><<lanLink ['Writing desk', '书桌'] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
   <</if>>
-  <<deadwood-home-facilities _room_access _args[0]>>
-  <<deadwood-home-lounge _room_access _args[0]>>
+  <<deadwood-reblooms-home-facilities _room_access _args[0]>>
+  <<deadwood-reblooms-home-lounge _room_access _args[0]>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-wardrobe-exit'>>

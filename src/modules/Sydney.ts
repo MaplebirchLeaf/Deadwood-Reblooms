@@ -1,6 +1,6 @@
 import Achievements from './Achievements';
 import Module from './Module';
-import { DEFAULT_SYDNEY_EXPANSION_STATE } from './constants';
+import { DEFAULT_SYDNEY_EXPANSION_STATE } from './constants/sydney';
 
 class Sydney extends Module {
   public constructor(core: typeof maplebirch) {

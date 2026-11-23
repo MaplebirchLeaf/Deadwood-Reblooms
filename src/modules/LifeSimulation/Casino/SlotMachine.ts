@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/Casino/SlotMachine.ts
 
+import Random from '../../DeadwoodReblooms/Random';
 export const slotSymbols = [
   { image: 'cherry', name: ['Cherries', '樱桃'], payout: 20 },
   { image: 'lemon', name: ['Lemons', '柠檬'], payout: 30 },
@@ -45,7 +46,7 @@ export default class SlotMachine {
   /** 这里只确定结果，钱和时间由原版宏结算，动画不接触存档。 */
   public spin(): boolean {
     if (!this.canPlay) return false;
-    const reels: SlotMachineState['reels'] = [random(0, 5), random(0, 5), random(0, 5)];
+    const reels: SlotMachineState['reels'] = [Random.current.roll(0, 5), Random.current.roll(0, 5), Random.current.roll(0, 5)];
     this.state.reels = reels;
     this.state.payout = slotPayout(reels);
     this.state.played = true;

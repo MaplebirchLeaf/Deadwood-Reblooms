@@ -1,6 +1,6 @@
 // ./src/modules/LifeSimulation/PoolParty.ts
 
-import { POOL_PARTY_COMPANIONS, type PoolPartyCompanion, type PoolPartyState } from '../constants';
+import { POOL_PARTY_COMPANIONS, type PoolPartyCompanion, type PoolPartyState } from '../constants/life-simulation';
 
 const SCHOOL_MEETING_PASSAGES: Record<string, string> = { library: 'School Library', canteen: 'Canteen', rear_courtyard: 'School Rear Courtyard' };
 

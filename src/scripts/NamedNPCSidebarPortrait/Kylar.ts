@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Kylar.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -146,7 +147,7 @@ export default function (
     wardrobe.wear('Kylar', 'wedding', 'rose_wedding_dress', () => C.npc?.Kylar?.pronoun !== 'm');
     wardrobe.modify('Kylar', (clothes, context) => {
       if (!['rose_wedding_suit', 'rose_wedding_dress'].includes(context.key)) return;
-      colours.roseEyepatch ??= Math.random() < 0.5 ? 'none' : 'alt';
+      colours.roseEyepatch ??= Random.current.visual() < 0.5 ? 'none' : 'alt';
       sidebar.apply(clothes, { ...Clothing.rose_eyepatch, altposition: colours.roseEyepatch });
     });
 
@@ -157,7 +158,7 @@ export default function (
     for (const key of femaleChristmas) {
       wardrobe.wear('Kylar', 'christmas', key, () => {
         if (C.npc?.Kylar?.pronoun === 'm') return false;
-        if (!colours.christmas.has('female')) colours.christmas.set('female', femaleChristmas[Math.floor(Math.random() * femaleChristmas.length)]);
+        if (!colours.christmas.has('female')) colours.christmas.set('female', femaleChristmas[Math.floor(Random.current.visual() * femaleChristmas.length)]);
         return colours.christmas.get('female') === key;
       });
     }

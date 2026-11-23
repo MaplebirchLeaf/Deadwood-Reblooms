@@ -1,8 +1,13 @@
 import Module from './Module';
+import Meals from './Resolve/Meals';
 import stages from '../assets/resolve.json';
+
+const needsCapacity = { satiety: 16 * 3600, hydration: 12 * 3600 };
 
 /** 理智承受超自然经历，恐惧与入迷共用心绪，压力与创伤沿用原版。 */
 export default class Resolve extends Module {
+  public readonly meals = new Meals(this);
+
   public constructor(core: typeof maplebirch) {
     super(core, 'Resolve', {
       sanity: 1000,
@@ -11,7 +16,17 @@ export default class Resolve extends Module {
       cooldown_until: 0,
       mirror: false,
       insight: -1,
+      needs: { ...needsCapacity, lunch_day: -1, cafe_day: -1 },
       episode: null as null | { passage: string; mood: number; needs_effects?: boolean }
+    });
+  }
+
+  public override preInit(): void {
+    super.preInit();
+    this.core.dynamic.regTimeEvent('onAfter', ':deadwood-resolve-needs', {
+      action: ({ sec = 0 }) => {
+        if (sec > 0 && this.needsAvailable && !V.statFreeze && !V.replayScene) this.nourish(-sec, -sec);
+      }
     });
   }
 
@@ -25,6 +40,32 @@ export default class Resolve extends Module {
 
   public get free(): boolean {
     return this.active && !V.statFreeze && !V.replayScene && !V.combat && !V.possessed && !V.eventforced && !V.nextPassage && !V.nextPassageCheck && V.stress < V.stressmax;
+  }
+
+  /** 海岛、巨鹰塔与牲畜区沿用原版的局部需求，普通农场仍按日常结算。 */
+  public get needsAvailable(): boolean {
+    return (
+      this.active &&
+      !['island', 'tower'].includes(V.location) &&
+      !(V.location === 'farm' && V.bus === 'livestock') &&
+      !/^(?:Island(?:er)?|Bird|Great Hawk|Moor Bird|Deadwood Reblooms BirdTower|Livestock|Pregnancy Birth Livestock|Tie Stall Barn Release)\b/.test(this.core.passage.title)
+    );
+  }
+
+  public get needsPercent() {
+    const { satiety, hydration } = this.state.needs;
+    return { satiety: (100 * satiety) / needsCapacity.satiety, hydration: (100 * hydration) / needsCapacity.hydration };
+  }
+
+  /** 以剩余秒数计，短动作、长休息和跨日共用一次结算。 */
+  public nourish(food: number, water: number): void {
+    const needs = this.state.needs;
+    needs.satiety = Math.clamp(needs.satiety + food, 0, needsCapacity.satiety);
+    needs.hydration = Math.clamp(needs.hydration + water, 0, needsCapacity.hydration);
+  }
+
+  public nourishPercent(satiety: number, hydration: number): void {
+    this.nourish((needsCapacity.satiety * satiety) / 100, (needsCapacity.hydration * hydration) / 100);
   }
 
   public readonly stages = stages;

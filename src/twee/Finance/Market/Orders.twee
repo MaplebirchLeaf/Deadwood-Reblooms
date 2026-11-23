@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Financial Centre Securities Orders Widgets [widget]
 
-<<widget 'deadwood-finance-market-result'>>
+<<widget 'deadwood-reblooms-finance-market-result'>>
   <<switch _args[0]>>
     <<case 'placed'>>
       <span class='green'><<lanSwitch 'Order placed.' '委托已提交。'>></span>
@@ -17,12 +17,12 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-finance-order-place'>>
+<<widget 'deadwood-reblooms-finance-order-place'>>
   <<set $_order_result to maplebirch.get('Finance').market.orders.place(_args[0], _order_symbol, _order_shares, _order_price)>>
   <<set $Finance.brokerage.orders.notice to $_order_result is 'ok' ? 'placed' : $_order_result>>
 <</widget>>
 
-<<widget 'deadwood-finance-order-panel'>>
+<<widget 'deadwood-reblooms-finance-order-panel'>>
   <<set $_market to maplebirch.get('Finance').market>>
   <<set _order_state to $_market.orders.state>>
   <<set _order_security_options to {}>>
@@ -31,7 +31,7 @@
       <<set _order_security_options[maplebirch.t($_security.name)] to $_security.symbol>>
     <</if>>
   <</for>>
-  <<deadwood-card 'New limit order' '新限价单'>>
+  <<deadwood-reblooms-card 'New limit order' '新限价单'>>
     <<lanSwitch 'Starting next trading day, the order is checked at 9:00 for five trading days. If the opening price meets your limit, the whole order fills at that price.' '从下一交易日起，连续五个交易日看 09:00 的开盘价。买价不高于限价，或卖价不低于限价，就按开盘价整单成交。'>><br><br>
     <<lanSwitch 'Available funds' '可用资金'>> <<deadwood-reblooms-finance-money $Finance.brokerage.cash>><br>
     <div class='dr-finance-form'>
@@ -42,17 +42,17 @@
       <label><<lanSwitch 'Price limit per share (£)' '每股限价（£）'>> <<textbox '_order_price' _order_price>></label>
     </div>
     <div class='dr-finance-actions'>
-      <<lanLink ['Place buy order', '委托买入'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-finance-order-place 'buy'>><</lanLink>>
-      <<lanLink ['Place sell order', '委托卖出'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-finance-order-place 'sell'>><</lanLink>>
+      <<lanLink ['Place buy order', '委托买入'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-reblooms-finance-order-place 'buy'>><</lanLink>>
+      <<lanLink ['Place sell order', '委托卖出'] 'Deadwood Reblooms Financial Centre Securities Orders'>><<deadwood-reblooms-finance-order-place 'sell'>><</lanLink>>
     </div>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 
-  <<deadwood-card 'Open orders' '待成交委托'>>
+  <<deadwood-reblooms-card 'Open orders' '待成交委托'>>
     <<if !_order_state.active.length>>
       <<lanSwitch 'No open orders.' '暂无待成交委托。'>>
     <</if>>
     <<for _order range _order_state.active>>
-      <<deadwood-finance-order-summary _order>>
+      <<deadwood-reblooms-finance-order-summary _order>>
       <<if _order.side is 'buy'>>
         | <<lanSwitch 'Reserved' '已预留'>> <<deadwood-reblooms-finance-money _order.reserve>>
       <</if>>
@@ -65,12 +65,12 @@
         <</lanLink>>
       <</capture>><br>
     <</for>>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 
   <<if _order_state.history.length>>
-    <<deadwood-card 'Recent orders' '近期委托'>>
+    <<deadwood-reblooms-card 'Recent orders' '近期委托'>>
       <<for _order range _order_state.history>>
-        <<deadwood-finance-order-summary _order>>
+        <<deadwood-reblooms-finance-order-summary _order>>
         | <<switch _order.reason>>
           <<case 'filled'>><<lanSwitch 'Filled at' '成交价'>> <<deadwood-reblooms-finance-money _order.price>>
           <<case 'cancelled'>><<lanSwitch 'Cancelled' '已撤销'>>
@@ -78,11 +78,11 @@
         <</switch>>
         | <<deadwood-reblooms-finance-date _order.day 'date'>><br>
       <</for>>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-order-summary'>>
+<<widget 'deadwood-reblooms-finance-order-summary'>>
   <<if _args[0].side is 'buy'>><<lanSwitch 'Buy' '买入'>><<else>><<lanSwitch 'Sell' '卖出'>><</if>>
   <<= _args[0].symbol>> × <<= _args[0].shares>>
   | <<lanSwitch 'Limit' '限价'>> <<deadwood-reblooms-finance-money _args[0].limit>>
@@ -97,12 +97,12 @@
   <<if $Finance.brokerage.opened>>
     <<set _order_symbol to 'AVY', _order_shares to '', _order_price to ''>>
     <<if $Finance.brokerage.orders.notice>>
-      <div role='status'><<deadwood-finance-market-result $Finance.brokerage.orders.notice>></div>
+      <div role='status'><<deadwood-reblooms-finance-market-result $Finance.brokerage.orders.notice>></div>
       <<set $Finance.brokerage.orders.notice to null>>
     <</if>>
-    <<deadwood-finance-order-panel>><br>
+    <<deadwood-reblooms-finance-order-panel>><br>
   <<else>>
-    <<deadwood-finance-market-result 'brokerage-required'>><br><br>
+    <<deadwood-reblooms-finance-market-result 'brokerage-required'>><br><br>
   <</if>>
   <<icon 'finance/securities-trading.png'>><<lanLink ['Trading', '证券交易'] 'Deadwood Reblooms Financial Centre Securities Trading'>><</lanLink>><br>
   <<icon 'finance/securities-desk.png'>><<lanLink ['Return to securities trading', '返回证券交易'] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>

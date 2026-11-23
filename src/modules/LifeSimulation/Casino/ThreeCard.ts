@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/Casino/ThreeCard.ts
 
+import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type ThreeCardOptions } from '../../constants/casino';
 import type { PlayingCard } from './Blackjack';
 import { compareHands, compareThreeCardHands, threeCardRank } from './Poker';
@@ -116,7 +117,7 @@ class ThreeCard {
   public start(): boolean {
     if (!this.canStart) return false;
     const state = this.state,
-      deck = window.shuffle(window.deck());
+      deck = Random.current.shuffle(window.deck());
     const size = this.tableSize;
     if (!this.options.seats.includes(size)) return false;
     Object.assign(state, clone(DEFAULT_THREE_CARD_STATE), { phase: 'player', ante: state.ante, stake: state.ante, table_size: size, paid: false });
@@ -176,9 +177,9 @@ class ThreeCard {
       if (seat.folded) continue;
       const distracted = state.trick.distracted === i;
       if (distracted) state.trick.distracted = null;
-      if (!seat.seen && !distracted && random(1, 100) <= 55) seat.seen = true;
+      if (!seat.seen && !distracted && Random.current.roll(1, 100) <= 55) seat.seen = true;
       const rank = seat.seen ? threeCardRank(seat.cards) : null;
-      const roll = random(1, 100);
+      const roll = Random.current.roll(1, 100);
       if (rank && rank[0] === 0 && state.stake > state.ante && roll > 45) {
         seat.folded = true;
         state.log.push({ seat: i, action: 'fold', amount: 0 });
@@ -187,7 +188,7 @@ class ThreeCard {
       // 已看牌的客人也会主动比牌：按自己的牌决定是否挑战，先付注，再判定对手。
       const targets = state.seats.flatMap((other, index) => (index !== i && !other.folded ? [index] : []));
       if (!distracted && rank && state.rounds >= 2 && roll < 12 && targets.length) {
-        const target = targets[random(0, targets.length - 1)];
+        const target = targets[Random.current.roll(0, targets.length - 1)];
         const cost = state.stake * 4;
         seat.total += cost;
         state.log.push({ seat: i, action: 'compare', amount: cost });

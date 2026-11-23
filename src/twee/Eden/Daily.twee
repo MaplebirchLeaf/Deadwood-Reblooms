@@ -1,7 +1,7 @@
-:: Deadwood Eden Daily Widgets [widget]
+:: Deadwood Reblooms Eden Daily Widgets [widget]
 
 <!-- 框架在当前页原版选项渲染后填充区域，只在已结束练枪的分支提供收靶。 -->
-<<widget 'deadwood-eden-range-link'>>
+<<widget 'deadwood-reblooms-eden-range-link'>>
   <<set $_eden_range_exit to document.querySelector('#passage-content .macro-link[data-passage="Eden Cabin"]')>>
   <<if maplebirch.get('LifeSimulation') and ['Eden Shoot', 'Eden Shoot First Focus', 'Eden Shoot Focus'].includes($passage)
       and maplebirch.passage.title is $passage and $_eden_range_exit and $eden_shoot gte 2
@@ -13,14 +13,14 @@
     <<set $_eden_range to { day: Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay), source: $passage, daily: $daily.eden, used: false }>>
     <<capture $_eden_range>>
       <<edenicon 'target'>><<lanLink ['Help put the target away (0:05)', '帮忙收靶 (0:05)']>>
-        <<deadwood-eden-range-pack $_eden_range>>
+        <<deadwood-reblooms-eden-range-pack $_eden_range>>
       <</lanLink>><<glove 'Eden'>><br>
     <</capture>>
   <</if>>
 <</widget>>
 
 <!-- 每日机会先消耗，完整收拾后才增加好感；保留原版射击成长和中断事件。 -->
-<<widget 'deadwood-eden-range-pack'>>
+<<widget 'deadwood-reblooms-eden-range-pack'>>
   <<set $_range to _args[0]>>
   <<if !maplebirch.get('LifeSimulation') or !$_range or $_range.used or $_range.source isnot $passage
       or $_range.daily isnot $daily.eden or $_range.day isnot Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) or $daily.eden.deadwoodRange
@@ -35,14 +35,14 @@
       and !$edenCaged and !$edenCagedEscape and !$nextPassage and !$nextPassageCheck and !$eventforced
       and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
     <<set $daily.eden.deadwoodRange to 'done'>><<npcincr Eden love 1>>
-    <<goto 'Deadwood Eden Range'>>
+    <<goto 'Deadwood Reblooms Eden Range'>>
   <<elseif $passage is $_range.source and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace '#beforeLinkZone'>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
   <</if>>
 <</widget>>
 
 <!-- 只补原版狩猎归来的状态回应，不重复果篮的好感与两小时路程。 -->
-<<widget 'deadwood-eden-hunt-return'>>
+<<widget 'deadwood-reblooms-eden-hunt-return'>>
   <<if maplebirch.get('LifeSimulation') and $passage is 'Eden Hunt 3' and C.npc.Eden.init is 1
       and [0, 1, 2].includes($phase) and edenFreedomStatus() lt 1 and !$edenCaged and !$edenCagedEscape
       and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
@@ -69,7 +69,7 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Eden Range
+:: Deadwood Reblooms Eden Range
 <<effects>>
 <<if $daily.eden.deadwoodRange is 'done'>>
   <<npc Eden>><<person1>>

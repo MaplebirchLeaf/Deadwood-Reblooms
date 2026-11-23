@@ -1,6 +1,6 @@
-:: Deadwood Transport Commute Widgets [widget]
+:: Deadwood Reblooms Transport Commute Widgets [widget]
 
-<<widget 'deadwood-transport-ride-link'>>
+<<widget 'deadwood-reblooms-transport-ride-link'>>
   <<set _ride to maplebirch.get('Transport').commute.offer>>
   <<if _ride>>
     <<set _ride_distance to maplebirch.get('Transport').commute.distance(_ride)>>
@@ -9,7 +9,7 @@
       <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').journeyMinutes(_ride_model, _ride_distance)>>
       <<capture _ride_car>>
         <<icon `'transport/' + _ride_model.id + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:commute:' + _ride.kind) + ' — ' + maplebirch.t(_ride_model.name) + ' (' + Math.floor(_ride_minutes / 60) + ':' + String(_ride_minutes % 60).padStart(2, '0') + ')'`>>
-          <<if maplebirch.get('Transport').commute.prepare(_ride_car.id)>><<goto 'Deadwood Transport Boarding'>><</if>>
+          <<if maplebirch.get('Transport').commute.prepare(_ride_car.id)>><<goto 'Deadwood Reblooms Transport Boarding'>><</if>>
         <</lanLink>><<glove _ride.npc>>
         <<if _ride.from is 'oxford' and maplebirch.get('LifeSimulation')?.school.storedClothes>>
           | <<lockericon>><<lanLink ['Visit your school locker first (0:02)', '先去学校储物柜取衣 (0:02)'] 'School Lockers'>><<pass 2>><</lanLink>>
@@ -19,13 +19,13 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-rides'>>
+<<widget 'deadwood-reblooms-home-rides'>>
   <<if maplebirch.get('Transport').canDepart>>
     <<for _home_ride range maplebirch.get('Transport').commute.homeOffers>>
       <<if maplebirch.get('Transport').commute.vehicles(_home_ride).includes(maplebirch.get('Transport').vehicle)>>
         <<capture _home_ride>>
           <<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>><<lanLink `lanSwitch('Drive ', '开车送') + maplebirch.auto(_home_ride.npc) + lanSwitch(_home_ride.kind === 'temple' ? ' to the temple' : ' to school', _home_ride.kind === 'temple' ? '去神殿' : '去学校')`>>
-            <<if maplebirch.get('Transport').commute.prepareHome(_home_ride.npc)>><<goto 'Deadwood Transport Boarding'>><</if>>
+            <<if maplebirch.get('Transport').commute.prepareHome(_home_ride.npc)>><<goto 'Deadwood Reblooms Transport Boarding'>><</if>>
           <</lanLink>><<glove _home_ride.npc>><br>
         <</capture>>
       <</if>>
@@ -33,7 +33,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-ride-arrival'>>
+<<widget 'deadwood-reblooms-transport-ride-arrival'>>
   <<if $Transport.trip.commute and $Transport.commute?.arrived>>
     <<npc $Transport.commute.npc>><<person1>>
     <<language>>
@@ -77,18 +77,18 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-avery-link'>>
+<<widget 'deadwood-reblooms-transport-avery-link'>>
   <<if maplebirch.get('Transport').commute.avery>>
     <<socialiseicon>><<lanLink ['Say you brought your vehicle', '说明今天自己有车']>>
-      <<if maplebirch.get('Transport').commute.answerAvery()>><<goto 'Deadwood Transport Avery'>><</if>>
+      <<if maplebirch.get('Transport').commute.answerAvery()>><<goto 'Deadwood Reblooms Transport Avery'>><</if>>
     <</lanLink>><br>
   <</if>>
 <</widget>>
 
-:: Deadwood Transport Boarding
+:: Deadwood Reblooms Transport Boarding
 <<set _commute to maplebirch.get('Transport').commute>><<set _ride to $Transport.commute>>
 <<if $nextPassage or $nextPassageCheck or $eventforced>>
-  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Transport Boarding'>><</lanLink>></span><<nexttext>><<exit>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Transport Boarding'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if _commute.canBoard>>
   <<npc _ride.npc>><<person1>>
@@ -130,10 +130,10 @@
   <</language>><br><br>
   <span id='deadwood-ride-board'>
     <<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>><<lanLink `lanSwitch('Walk to the car', '一起走到车旁') + ' (0:0' + _ride.walk + ')'`>>
-      <<if maplebirch.get('Transport').commute.board()>><<goto 'Deadwood Transport Menu'>>
-      <<elseif $passage is 'Deadwood Transport Boarding' and ($nextPassage or $nextPassageCheck or $eventforced)>>
-        <<replace '#deadwood-ride-board'>><span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Transport Boarding'>><</lanLink>></span><<nexttext>><</replace>>
-      <<elseif $passage is 'Deadwood Transport Boarding'>>
+      <<if maplebirch.get('Transport').commute.board()>><<goto 'Deadwood Reblooms Transport Menu'>>
+      <<elseif $passage is 'Deadwood Reblooms Transport Boarding' and ($nextPassage or $nextPassageCheck or $eventforced)>>
+        <<replace '#deadwood-ride-board'>><span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Transport Boarding'>><</lanLink>></span><<nexttext>><</replace>>
+      <<elseif $passage is 'Deadwood Reblooms Transport Boarding'>>
         <<replace '#deadwood-ride-board'>><<lanSwitch 'You can no longer make the trip together.' '你们现在没法一起出发了。'>><</replace>>
       <</if>>
     <</lanLink>>
@@ -144,7 +144,7 @@
   <<getouticon>><<lanLink ['Return', '返回'] ` _ride?.source ?? 'Oxford Street' `>><<run maplebirch.get('Transport').commute.cancel()>><</lanLink>><br>
 <</if>>
 
-:: Deadwood Transport Avery
+:: Deadwood Reblooms Transport Avery
 <<set _avery_reply to maplebirch.get('Transport').commute.averyReply>>
 <<if _avery_reply>>
 <<npc Avery>><<person1>>
@@ -174,7 +174,7 @@
     <<if _avery_reply.robin>>罗宾一直站在你身旁，直到艾弗里离开。<</if>>
     艾弗里开车离去。你的车还停在原处。
 <</language>><br><br>
-<<deadwood-transport-ride-link>>
+<<deadwood-reblooms-transport-ride-link>>
 <<else>>
   <<lanSwitch 'Avery has already left.' '艾弗里已经离开了。'>><br><br>
 <</if>>

@@ -30,7 +30,7 @@ export default class CompanyAscension {
     core.dynamic.regStateEvent('gate', ':deadwood-ascension-terms', {
       forceExit: true,
       cond: () => !!V.Finance?.company && this.negotiation,
-      output: 'deadwood-ascension-terms-room',
+      output: 'deadwood-reblooms-ascension-terms-room',
       extra: { passage: ['Skyscraper Party 13'] }
     });
     core.dynamic.regStateEvent('gate', ':deadwood-ascension-awakening', {
@@ -52,12 +52,12 @@ export default class CompanyAscension {
       action: () => {
         this.state.recognized = true;
       },
-      output: 'deadwood-ascension-recognition',
+      output: 'deadwood-reblooms-ascension-recognition',
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
     core.dynamic.regTimeEvent('onAfter', ':deadwood-ascension-recovery', {
       cond: data => core.get('Finance') === this.company.finance && !!V.Finance?.company && this.active && (data.passed ?? 0) > 0,
-      action: data => core.SugarCube.Wikifier.wikifyEval(`<<deadwood-ascension-recovery ${data.passed}>>`)
+      action: data => core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-ascension-recovery ${data.passed}>>`)
     });
   }
 

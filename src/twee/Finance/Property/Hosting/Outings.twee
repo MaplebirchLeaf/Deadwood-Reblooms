@@ -1,12 +1,12 @@
 :: Deadwood Reblooms Property Outing Widgets [widget]
 
-<<widget 'deadwood-home-outing-link'>>
+<<widget 'deadwood-reblooms-home-outing-link'>>
   <<if maplebirch.get('Transport') and maplebirch.get('Finance').realEstate.household.home.length>>
     <<icon 'property/weekend-outing.png'>><<lanLink ['Arrange a weekend outing', '约好周末一起出门'] 'Deadwood Reblooms Property Outing Plan'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-outing-departure'>>
+<<widget 'deadwood-reblooms-home-outing-departure'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
   <<if _outings?.due and _outings.canLeave(_outings.plan.property) and maplebirch.get('Transport').nearby.some(car => maplebirch.get('Transport').catalog.models.some(model => model.id === car.model and model.kind === 'motor_vehicle' and model.seats > 0))>>
     <<npc _outings.plan.name>><<person1>>
@@ -25,7 +25,7 @@
             <<if maplebirch.get('Finance').realEstate.outings.begin(_outing_car.id)>>
               <<pass 1>>
               <<if $passage is _outing_source>>
-                <<if $passage is 'Deadwood Transport Menu'>><<run Dynamic.render('deadwood-transport-menu')>><<else>><<goto 'Deadwood Transport Menu'>><</if>>
+                <<if $passage is 'Deadwood Reblooms Transport Menu'>><<run Dynamic.render('deadwood-transport-menu')>><<else>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
               <</if>>
             <<else>>
               <<replace '#deadwood-outing-departure-message'>>
@@ -46,13 +46,13 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-return-link'>>
+<<widget 'deadwood-reblooms-home-return-link'>>
   <<if maplebirch.get('Finance').realEstate.outings.note>>
     <<icon 'couch.png'>><<lanLink ['Talk for a moment', '到家聊两句'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-outing-icon'>>
+<<widget 'deadwood-reblooms-outing-icon'>>
   <<switch _args[0]>>
     <<case 'meal'>><<icon 'property/outing-coffee.png'>>
     <<case 'shopping'>><<icon 'property/outing-shopping.png'>>
@@ -61,7 +61,7 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-outing-activity'>>
+<<widget 'deadwood-reblooms-outing-activity'>>
   <<switch _args[0]>>
     <<case 'meal'>><<lanSwitch 'A bite to eat at the Ocean Breeze Cafe' '去海风咖啡馆吃点东西'>>
     <<case 'shopping'>><<lanSwitch 'Browse the shopping centre' '一起逛购物中心'>>
@@ -69,13 +69,13 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-outing-arrival'>>
+<<widget 'deadwood-reblooms-outing-arrival'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
   <<if _outings?.travelling and _outings.plan.stage is 'visit'>>
-    <<deadwood-outing-icon _outings.plan.activity>><<lanLink ['Spend the time you planned together', '按约定一起逛逛'] 'Deadwood Reblooms Property Outing'>><</lanLink>><br>
+    <<deadwood-reblooms-outing-icon _outings.plan.activity>><<lanLink ['Spend the time you planned together', '按约定一起逛逛'] 'Deadwood Reblooms Property Outing'>><</lanLink>><br>
     <<getouticon>><<lanLink ['Head home together', '一起回家']>>
       <<if maplebirch.get('Finance').realEstate.outings.back()>>
-        <<if $passage is 'Deadwood Transport Menu'>><<run Dynamic.render('deadwood-transport-menu')>><<else>><<goto 'Deadwood Transport Menu'>><</if>>
+        <<if $passage is 'Deadwood Reblooms Transport Menu'>><<run Dynamic.render('deadwood-transport-menu')>><<else>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
       <</if>>
     <</lanLink>><br>
   <</if>>
@@ -87,11 +87,11 @@
   <<getouticon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><<exit>>
 <</if>>
 <<run _estate.enter()>><<effects>>
-<<deadwood-dynamicblock 'deadwood-home-outing-plan'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-home-outing-plan'>>
 <<set _outings to maplebirch.get('Finance').realEstate.outings>>
 <<if _outings.live>>
   <<print maplebirch.auto(_outings.plan.name)>> · <span class='blue'><<print getFormattedDate(new DateTime(_outings.plan.at))>> <<print _outings.plan.hour>>:<<print String(new DateTime(_outings.plan.at).minute).padStart(2, '0')>></span><br>
-  <<deadwood-outing-activity _outings.plan.activity>><br><br>
+  <<deadwood-reblooms-outing-activity _outings.plan.activity>><br><br>
   <<if _outings.plan.stage is 'offered'>>
     <<if _outings.offer>>
       <<socialiseicon>><<lanLink ['Discuss the invitation', '聊聊这次邀约'] 'Deadwood Reblooms Property Outing Invitation'>><</lanLink>><br><br>
@@ -135,10 +135,10 @@
     <<for _outing_day range _outings.days>>
       <<set _outing_hour to _outings.hour(_outing_resident.id, _outing_day)>>
       <<if _outing_hour isnot null>>
-        <span class='blue'><<deadwood-journal-date _outing_day>> <<print _outing_hour>>:00</span><br>
+        <span class='blue'><<deadwood-reblooms-journal-date _outing_day>> <<print _outing_hour>>:00</span><br>
         <<for _outing_kind range (_outing_hour lt 20 ? ['meal', 'shopping', 'walk'] : _outing_hour lt 21 ? ['shopping', 'walk'] : ['walk'])>>
           <<capture _outing_resident _outing_day _outing_kind>>
-            <<deadwood-outing-icon _outing_kind>>
+            <<deadwood-reblooms-outing-icon _outing_kind>>
             <<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起去喝咖啡', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind])`>>
               <<if maplebirch.get('Finance').realEstate.outings.book(_outing_resident.id, _outing_day, _outing_kind)>>
                 <<set _outing_source to $passage>><<pass 5>>
@@ -152,7 +152,7 @@
   <</for>>
 <</if>>
 <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>>
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 
 :: Deadwood Reblooms Property Outing Agreed
 <<set _plan to maplebirch.get('Finance').realEstate.outings.plan>>
@@ -188,7 +188,7 @@
 :: Deadwood Reblooms Property Outing
 <<set _estate to maplebirch.get('Finance').realEstate>><<set _outings to _estate.outings>><<set _plan to _outings.plan>>
 <<if !_outings.travelling or _plan.stage isnot 'visit'>>
-  <<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Transport Menu'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Reblooms Transport Menu'>><</lanLink>><<exit>>
 <</if>>
 <<if _plan.activity is 'meal' and !_outings.cafeOpen>>
   <<set $outside to 1, $location to 'town'>><<effects>>
@@ -198,7 +198,7 @@
     <<lanSwitch 'The cafe is closed for renovations.' '咖啡馆正在翻修，暂不营业。'>>
   <</if>><br><br>
   <<getouticon>><<lanLink ['Return to the car and head home', '上车回家']>>
-    <<if _outings.back()>><<goto 'Deadwood Transport Menu'>><</if>>
+    <<if _outings.back()>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
   <</lanLink>><<exit>>
 <</if>>
 <<set $outside to _plan.activity is 'walk' ? 1 : 0>><<set $location to {meal: 'cafe', shopping: 'shopping_centre', walk: 'town'}[_plan.activity]>><<effects>><<npc _plan.name>><<person1>>
@@ -233,7 +233,7 @@
   <<option 'CN'>>
     <<switch _plan.activity>>
       <<case 'meal'>>
-        你们在海风咖啡馆找了一张避开拥挤过道的桌子，一起看看饮品与点心。
+        你们在海风咖啡馆找了张靠里的桌子，坐下来看菜单。
       <<case 'shopping'>>
         <<if Time.hour gte 20>>购物的人渐渐朝出口走去。店员开始整理货架，过道空了下来。<<else>>你们让开一群经过的购物者，再一起看看货架上的东西。<</if>>
       <<case 'walk'>>
@@ -243,17 +243,17 @@
     <<switch _plan.name>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>
-          <<if _plan.activity is 'meal'>>罗宾在你旁边坐下，避开过道。“这儿挺好的。”<<else>>罗宾留在你身旁。“我们能慢慢来吗？”你让<<him>>决定什么时候停下来。<</if>>
+          <<if _plan.activity is 'meal'>>罗宾挨着你坐下，望了一眼过道。“这儿挺好的。”<<else>>罗宾留在你身旁。“我们能慢慢来吗？”你说，想停的时候告诉你一声就好。<</if>>
         <<else>>
-          <<if _plan.activity is 'meal'>>罗宾凑过来看菜单。“要一起分着吃点什么吗？”<<He>>指给你看一道点心，等你答复。<<else>>罗宾指给你看这周偶然发现的东西。“一直想着，你可能会想看看。”<<He>>为自己还记得这件事而高兴。<</if>>
+          <<if _plan.activity is 'meal'>>罗宾把菜单往你这边挪了挪，指着一道点心问：“要不要一起尝尝这个？”<<else>>罗宾指给你看这周偶然发现的东西，笑了笑。“我看到的时候就想，你应该会喜欢。”<</if>>
         <</if>>
       <<case 'Whitney'>>
-        惠特尼碰了碰你的胳膊肘。“地方是你挑的。让我看看你的本事。”<<if C.npc.Whitney.dom gte 10>><<He>>把你的选择打量一番，短促地点了点头，像是在批准什么。<<else>><<He>>把脸转开，没让你看清那个笑。<</if>>
+        惠特尼碰了碰你的胳膊肘。“地方是你挑的。让我看看你的本事。”<<if C.npc.Whitney.dom gte 10>>惠特尼打量一番，略一点头，算是满意。<<else>>你刚瞥见一点笑意，惠特尼就把脸转开了。<</if>>
       <<case 'Kylar'>>
-        凯拉尔伸手来牵你。<<if C.npc.Kylar.rage gte 40>><<He>>不断留意望向你的人。“我们是一起出来的。”<<he>>小声说。你把话题拉回这次想看的东西。<<else>>“我一直在等这一天。”<<He>>轻轻握紧你的手，又让你决定往哪边走。<</if>>
+        凯拉尔伸手来牵你。<<if C.npc.Kylar.rage gte 40>>有人朝你看过来，凯拉尔也跟着望过去。“我们是一起出来的。”声音很轻。你指了指刚才说想看的东西。<<else>>“我一直盼着今天呢。”凯拉尔轻轻捏了捏你的手，等你带路。<</if>>
       <<case 'Sydney'>>
         <<run statusCheck('Sydney')>>
-        <<if _sydneyStatus.includes('corrupt')>>“以后该多出来几次。”悉尼又靠近了些。“不过，晚祷还是不能忘。”<<else>>你提起时间，悉尼才抬头。“事务之间有件盼着的事，感觉挺好。”<</if>>
+        <<if _sydneyStatus.includes('corrupt')>>“以后该多出来几次。”悉尼又靠近了些。“不过，晚祷可不能忘。”<<else>>你提起时间，悉尼抬起头来。“待会儿还得回去晚祷。”悉尼笑了笑。“我一直想找个空，和你坐一会儿。”<</if>>
     <</switch>>
 <</language>><br><br>
 <<if _plan.activity is 'walk' and Weather.precipitation isnot 'none'>>
@@ -263,13 +263,16 @@
 <<elseif !_outings.canStay>>
   <span class='blue'><<lanSwitch 'Sydney checks the time. You will need to leave now to get back before evening prayers.' '悉尼看了看时间。现在得回去了，才能赶上晚祷。'>></span><br>
 <<elseif maplebirch.get('Finance').canPay(_outing_cost, 'transport')>>
-  <<if _plan.activity is 'shopping'>><<icon 'property/bookmark.png'>><<else>><<deadwood-outing-icon _plan.activity>><</if>><<lanLink `lanSwitch({meal: 'Order two coffees and two fruit salads', shopping: 'Choose a bookmark together', walk: "Walk at your lover's pace"}[_plan.activity], {meal: '点两杯咖啡与两份水果沙拉', shopping: '一起挑一张书签', walk: '陪恋人慢慢走一段'}[_plan.activity]) + ' (0:20)'`>>
+  <<if _plan.activity is 'shopping'>><<icon 'property/bookmark.png'>><<else>><<deadwood-reblooms-outing-icon _plan.activity>><</if>><<lanLink `lanSwitch({meal: 'Order two coffees and two fruit salads', shopping: 'Choose a bookmark together', walk: "Walk at your lover's pace"}[_plan.activity], {meal: '点两杯咖啡与两份水果沙拉', shopping: '一起挑一张书签', walk: '陪恋人慢慢走一段'}[_plan.activity]) + ' (0:20)'`>>
     <<set _outing_source to $passage>>
     <<if maplebirch.get('Finance').canPay(_outing_cost, 'transport') and maplebirch.get('Finance').realEstate.outings.back(true)>>
       <<if _outing_cost gt 0>><<money `-_outing_cost` 'transport'>><</if>>
       <<if _plan.activity is 'walk'>><<athletics 1>><<elseif _plan.activity is 'meal'>><<set $daily.cafeEaten to 1>><<tiredness -4>><</if>>
       <<npcincr _plan.name love 2>><<stress -2>><<pass 20>>
-      <<if $passage is _outing_source>><<goto 'Deadwood Transport Menu'>><</if>>
+      <<if $passage is _outing_source>>
+        <<if _plan.activity is 'meal' and !$nextPassage and !$nextPassageCheck>><<deadwood-reblooms-resolve-meal-portion 'coffee' 'fruit salad'>><</if>>
+        <<goto 'Deadwood Reblooms Transport Menu'>>
+      <</if>>
     <</if>>
   <</lanLink>><<glove>><<lstress>><<if _outing_quote gt 0>> · <<printmoney _outing_quote>><</if>><br>
 <<else>>
@@ -281,7 +284,7 @@
   <</lanLink>><<promiscuous2>><br>
 <</if>>
 <br><<getouticon>><<lanLink ['Return to the car and head home', '上车回家']>>
-  <<if maplebirch.get('Finance').realEstate.outings.back()>><<goto 'Deadwood Transport Menu'>><</if>>
+  <<if maplebirch.get('Finance').realEstate.outings.back()>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
 <</lanLink>>
 
 :: Deadwood Reblooms Property Return

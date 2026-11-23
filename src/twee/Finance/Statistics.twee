@@ -1,6 +1,6 @@
-:: Deadwood Finance Statistics Widgets [widget]
+:: Deadwood Reblooms Finance Statistics Widgets [widget]
 
-<<widget 'deadwood-finance-statistics'>>
+<<widget 'deadwood-reblooms-finance-statistics'>>
   <<if !maplebirch.get('Finance') or !$Finance>><<exit>><</if>>
   <<set _finance_owned_total to Object.values($Finance.real_estate.owned).filter(Boolean).length>>
   <<set _finance_brokerage to $Finance.brokerage>>
@@ -31,10 +31,10 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-closing-records'>>
+<<widget 'deadwood-reblooms-finance-closing-records'>>
   <<set _closing_history to $Finance.brokerage.margin.history>>
   <<if !_closing_history.length>><<exit>><</if>>
-  <<deadwood-card 'Closing records' '平仓记录'>>
+  <<deadwood-reblooms-card 'Closing records' '平仓记录'>>
     <div class='dr-finance-scroll'>
       <table class='dr-finance-quotes'>
         <thead><tr>
@@ -53,13 +53,13 @@
         </tbody>
       </table>
     </div>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</widget>>
 
-<<widget 'deadwood-finance-property-accounts'>>
+<<widget 'deadwood-reblooms-finance-property-accounts'>>
   <<set _estate to maplebirch.get('Finance').realEstate>>
   <<set _account_rent to 0, _account_cost to 0>>
-  <<deadwood-card 'Property accounts' '房产总账'>>
+  <<deadwood-reblooms-card 'Property accounts' '房产总账'>>
     <span class='blue'><<lanSwitch 'Estimated weekly rent / expenses' '预计每周租金／支出'>></span>
     <div class='dr-finance-summary'>
       <<for _account_property range _estate.properties>>
@@ -80,12 +80,12 @@
       <</if>>
       <span><<lanSwitch 'Expected weekly net' '预计每周净收支'>></span><span><<deadwood-reblooms-finance-money `_account_rent - _account_cost` `_account_rent >= _account_cost ? 'green' : 'red'`>></span>
     </div>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</widget>>
 
-<<widget 'deadwood-finance-donation-receipts'>>
+<<widget 'deadwood-reblooms-finance-donation-receipts'>>
   <<if $Finance.donations.receipts.length gt 0>>
-    <<deadwood-card 'Recent donation receipts' '近期捐赠收据'>>
+    <<deadwood-reblooms-card 'Recent donation receipts' '近期捐赠收据'>>
       <ul class='journal'>
         <<for _donation_receipt range $Finance.donations.receipts.slice(-4).reverse()>>
           <li>
@@ -95,32 +95,32 @@
           </li>
         <</for>>
       </ul>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-records'>>
+<<widget 'deadwood-reblooms-finance-records'>>
   <<if !maplebirch.get('Finance') or !$Finance>><<exit>><</if>>
   <<set _finance_record_properties to Object.values($Finance.real_estate.owned).some(Boolean)>>
   <<if !_finance_record_properties and !$Finance.real_estate.last_auction and !$Finance.brokerage.margin.history.length
       and !$Finance.donations.receipts.length and !$Finance.newspaper.report>><<exit>><</if>>
   <<foldout false '_deadwood_finance_records_foldout'>>
     <span class='gold'><<lanSwitch 'Financial records' '财务记录'>></span>
-    <<deadwood-finance-closing-records>>
-    <<if _finance_record_properties>><<deadwood-finance-property-accounts>><</if>>
-    <<deadwood-finance-donation-receipts>>
+    <<deadwood-reblooms-finance-closing-records>>
+    <<if _finance_record_properties>><<deadwood-reblooms-finance-property-accounts>><</if>>
+    <<deadwood-reblooms-finance-donation-receipts>>
     <<if $Finance.newspaper.report>>
-      <<deadwood-card 'Last issue read' '最近读过的报纸'>><<deadwood-finance-paper-summary>><</deadwood-card>>
+      <<deadwood-reblooms-card 'Last issue read' '最近读过的报纸'>><<deadwood-reblooms-finance-paper-summary>><</deadwood-reblooms-card>>
     <</if>>
     <<if $Finance.real_estate.last_auction>>
       <<set _finance_auction to $Finance.real_estate.last_auction>>
       <<set _finance_auction_property to maplebirch.get('Finance').realEstate.properties.find(item => item.id === _finance_auction.property_id)>>
       <<if _finance_auction_property>>
-        <<deadwood-card 'Last auction' '最近一次拍卖'>>
+        <<deadwood-reblooms-card 'Last auction' '最近一次拍卖'>>
           <span class='gold'><<= lanSwitch(_finance_auction_property.name.EN, _finance_auction_property.name.CN)>></span><br>
           <<lanSwitch 'Proceeds returned to bank: ' '返还银行账户：'>>
           <<deadwood-reblooms-finance-money _finance_auction.surplus>>
-        <</deadwood-card>>
+        <</deadwood-reblooms-card>>
       <</if>>
     <</if>>
   <</foldout>>

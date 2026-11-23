@@ -1,5 +1,5 @@
 :: Deadwood Reblooms Orchard Widgets [widget]
-<<widget 'deadwood-orchard-entry'>>
+<<widget 'deadwood-reblooms-orchard-entry'>>
   <<set _orchard_site to _args[0]>>
   <<capture _orchard_site>>
     <<if maplebirch.get('Orchard') and $stress lt $stressmax and (_orchard_site isnot 'farm' or !maplebirch.get('Orchard').farmInterrupted)>>
@@ -17,7 +17,7 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-orchard-event-return'>>
+<<widget 'deadwood-reblooms-orchard-event-return'>>
   <<set $_orchard to maplebirch.get('Orchard')>>
   <<set $_return_to to $_orchard and $_orchard.available('farm') and !$_orchard.farmInterrupted ? 'Deadwood Reblooms Orchard' : 'Farm Fields'>>
   <<lanLink ['Next', '继续'] $_return_to>>
@@ -25,12 +25,12 @@
   <</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-orchard-worker-recruitment'>>
+<<widget 'deadwood-reblooms-orchard-worker-recruitment'>>
   <<set $_pub_menu to document.querySelector('#passage-content .macro-link[data-passage="Harvest Street"]')>>
   <<if !$_pub_menu>>
     <<exit>>
   <</if>>
-  <<deadwood-orchard-trapper-recruitment>>
+  <<deadwood-reblooms-orchard-trapper-recruitment>>
   <<set $_orchard to maplebirch.get('Orchard')>>
   <!-- 普通酒馆菜单才招聘，先结束菜单里的随机 NPC，避免占用同一个人物槽。 -->
   <<if $_orchard and $_orchard.available('farm') and !$_orchard.state.worker.hired and $exposed lte 0 and $stress lt $stressmax and !pcAreArmsBound('both')>>
@@ -40,7 +40,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-worker-task'>>
+<<widget 'deadwood-reblooms-orchard-worker-task'>>
   <<set $_orchard to maplebirch.get('Orchard')>>
   <<run $_orchard.advance()>>
   <<if !$_orchard.state.worker.hired or !$_orchard.available('farm') or !['auto_renew', 'haul', 'pick', 'fertilise'].includes(_args[0]) or typeof _args[1] isnot 'boolean'>>
@@ -55,7 +55,7 @@
   <<set $_orchard.state.worker[_args[0]] to _args[1]>>
 <</widget>>
 
-<<widget 'deadwood-orchard-worker'>>
+<<widget 'deadwood-reblooms-orchard-worker'>>
   <<set $_orchard to maplebirch.get('Orchard')>>
   <<if !$_orchard or $Orchard.site isnot 'farm' or !$_orchard.available('farm')>>
     <<exit>>
@@ -88,26 +88,26 @@
     <<if $_worker.pick>>
       <<lanSwitch 'Waters trees when the soil dries and picks ripe fruit.' '土壤干燥时浇水，并采收成熟水果。'>><br>
       <<icon 'orchard/harvest.png'>><<lanLink ['Leave the picking to me', '让我自己采收']>>
-        <<deadwood-orchard-worker-task 'pick' `false`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'pick' `false`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <<else>>
       <<lanSwitch 'Waters trees when the soil dries. Leaves the fruit for you.' '土壤干燥时浇水，把水果留给你采收。'>><br>
       <<icon 'orchard/harvest.png'>><<lanLink ['Ask the worker to pick ripe fruit too', '也让雇工采收成熟水果']>>
-        <<deadwood-orchard-worker-task 'pick' `true`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'pick' `true`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <</if>>
     <<if $_worker.fertilise>>
       <<lanSwitch 'Uses your fertiliser when the previous application wears off.' '肥效耗尽后，使用你现有的肥料补肥。'>><br>
       <<gardenicon 'fertiliser'>><<lanLink ['Leave fertilising to me', '让我自己施肥']>>
-        <<deadwood-orchard-worker-task 'fertilise' `false`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'fertilise' `false`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <<else>>
       <<gardenicon 'fertiliser'>><<lanLink ['Allow the worker to use your fertiliser', '允许雇工使用你的肥料']>>
-        <<deadwood-orchard-worker-task 'fertilise' `true`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'fertilise' `true`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <</if>>
     <<if maplebirch.get('Finance') and $Finance.bank.debit_card>>
@@ -122,8 +122,8 @@
     <</if>>
     <<if $_worker.auto_renew or (maplebirch.get('Finance') and $Finance.bank.debit_card)>>
       <<lanLink `$_worker.auto_renew ? ['Stop automatic wage renewal', '停止自动续薪'] : ['Renew wages automatically', '自动续付薪资']`>>
-        <<deadwood-orchard-worker-task 'auto_renew' `!maplebirch.get('Orchard').state.worker.auto_renew`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'auto_renew' `!maplebirch.get('Orchard').state.worker.auto_renew`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <</if>>
     <<if $_worker.haul>>
@@ -133,8 +133,8 @@
         <span class='red'><<lanSwitch 'The delivery worker is unavailable. Fruit stays in storage.' '送货工不在，水果留在仓库。'>></span><br>
       <</if>>
       <<lanLink ['Stop morning deliveries', '停止早班运输']>>
-        <<deadwood-orchard-worker-task 'haul' `false`>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<deadwood-reblooms-orchard-worker-task 'haul' `false`>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>><br>
     <</if>>
     <<if (maplebirch.get('Finance') and $Finance.bank.debit_card) and $_orchard.canWork and !$_orchard.farmInterrupted and !$farm_assault>>
@@ -165,7 +165,7 @@
         <span class='gold'><<lanSwitch 'Fertiliser ran out before every tree could be tended.' '肥料已经用完，有些树还没补肥。'>></span><br>
       <</if>>
       <<if Object.values($_report.kept).some(amount => amount gt 0)>>
-        <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-orchard-worker-harvest>><br>
+        <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-reblooms-orchard-worker-harvest>><br>
       <<elseif !$_report.interrupted and !$_report.renewal_failed>>
         <<lanSwitch 'No fruit picked.' '没有采收水果。'>><br>
       <</if>>
@@ -182,7 +182,7 @@
       <<icon 'industry/payroll.png'>><<lanLink ['Pay for another week', '预付下一周薪资']>>
         <<run maplebirch.get('Orchard').payWorker()>>
         <<updatesidebarmoney>>
-        <<replace '#deadwood-orchard-worker'>><<deadwood-orchard-worker>><</replace>>
+        <<replace '#deadwood-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
       <</lanLink>> (<<printmoney $_orchard.workerWage>>)<br>
     <<elseif !(maplebirch.get('Finance')?.canPay($_orchard.workerWage, 'orchard') ?? $money gte $_orchard.workerWage)>>
       <span class='red'><<lanSwitch 'You cannot afford another week.' '你付不起下一周的薪资。'>></span> (<<printmoney $_orchard.workerWage>>)<br>
@@ -193,7 +193,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-worker-harvest'>>
+<<widget 'deadwood-reblooms-orchard-worker-harvest'>>
   <<set $_orchard_kept to maplebirch.get('Orchard')?.workerReport?.kept>>
   <<if $_orchard_kept>>
     <<set $_orchard_separator to ''>>
@@ -212,7 +212,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-seed-shop'>>
+<<widget 'deadwood-reblooms-orchard-seed-shop'>>
   <<set _orchard to maplebirch.get('Orchard')>>
   <<if _orchard and _orchard.canWork and Time.dayState isnot 'night' and Time.hour isnot 21>>
     <<for _orchard_seed, _orchard_data range _orchard.species>>
@@ -352,16 +352,16 @@
       <</if>>
   <</language>><br><br>
   <<if maplebirch.get('Orchard').available($Orchard.site)>>
-    <<deadwood-orchard-map>>
+    <<deadwood-reblooms-orchard-map>>
     <<icon 'orchard/sales.png'>><<lanLink ['Fruit inventory and sales', '水果库存与销售'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
     <<if $Orchard.site is 'farm'>>
-      <<icon 'orchard/winery.png'>><<lanLink ['Orchard winery', '果园酿酒间'] 'Deadwood Orchard Winery'>><</lanLink>><br>
+      <<icon 'orchard/winery.png'>><<lanLink ['Orchard winery', '果园酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
     <</if>>
     <<if maplebirch.get('Orchard').canTalkAlex>>
-      <<socialiseicon>><<lanLink ['Spend time in orchard with Alex', '邀艾利克斯在果园小坐'] 'Deadwood Orchard Alex'>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Spend time in orchard with Alex', '邀艾利克斯在果园小坐'] 'Deadwood Reblooms Orchard Alex'>><</lanLink>><br>
     <</if>>
     <<if $Orchard.site is 'farm'>>
-      <div id='deadwood-orchard-worker'><<deadwood-orchard-worker>></div>
+      <div id='deadwood-orchard-worker'><<deadwood-reblooms-orchard-worker>></div>
     <</if>>
     <<if Weather.dayState is 'night'>>
       <<lanSwitch 'It is too dark to work.' '天太黑了，无法干活。'>><br>
@@ -436,12 +436,12 @@
       <</if>>
   <</language>><<pass 5>><br><br>
   <<if Object.values(_orchard_report.kept).some(amount => amount gt 0)>>
-    <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-orchard-worker-harvest>><br><br>
+    <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-reblooms-orchard-worker-harvest>><br><br>
   <</if>>
 <<else>>
   <<lanSwitch "Your worker is not available to go over the morning's work now. The latest work record remains beside the orchard." '雇工现在没法陪你检查早上的工作。最近一次的工作记录仍留在果园旁。'>><br><br>
 <</if>>
-<<deadwood-orchard-event-return>>
+<<deadwood-reblooms-orchard-event-return>>
 
 :: Deadwood Reblooms Orchard Hire
 <<set $outside to 0>><<set $location to 'pub'>><<set $bus to 'harvest'>><<effects>>

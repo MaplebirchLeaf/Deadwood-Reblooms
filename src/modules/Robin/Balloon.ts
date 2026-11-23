@@ -1,6 +1,6 @@
 // ./src/modules/Robin/Balloon.ts
 
-import type { BalloonRoute } from '../constants';
+import type { BalloonRoute } from '../constants/robin';
 import Shared from './Shared';
 
 /** 竞争营业日需要赢下的场次。 */

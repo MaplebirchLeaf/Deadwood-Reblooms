@@ -102,7 +102,7 @@ export default class Winery {
     return (
       this.available &&
       this.state.installed &&
-      this.orchard.core.passage.title === 'Deadwood Orchard Winery' &&
+      this.orchard.core.passage.title === 'Deadwood Reblooms Orchard Winery' &&
       V.location === 'alex_farm' &&
       !V.statFreeze &&
       !V.replayScene &&
@@ -146,7 +146,7 @@ export default class Winery {
       this.state.shop_enabled &&
       !V.nextPassage &&
       !V.nextPassageCheck &&
-      this.orchard.core.passage.title === 'Deadwood Orchard Robin Wine' &&
+      this.orchard.core.passage.title === 'Deadwood Reblooms Orchard Robin Wine' &&
       this.orchard.canSupplyRobin &&
       this.shopStock + terms.shopSupplyQuantity <= terms.shopStockLimit
     );

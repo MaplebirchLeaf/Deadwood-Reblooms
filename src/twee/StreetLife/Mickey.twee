@@ -1,18 +1,18 @@
-:: Deadwood Street Mickey Widgets [widget]
+:: Deadwood Reblooms Street Mickey Widgets [widget]
 
 <!-- 沿用原版 generateMickey / per_npc.hacker，米奇的身份和原版名声委托保持同一份数据。 -->
-<<widget 'deadwood-street-mickey-link'>>
+<<widget 'deadwood-reblooms-street-mickey-link'>>
   <!-- 原版普通会面的离开链接已渲染才显示，避开棕狐与伦恩的强制剧情。 -->
   <<set $_mickey_pub_menu to document.querySelector('#passage-content a[data-passage="Pub"]')>>
   <<if $passage is 'Pub Landry' and maplebirch.get('StreetLife')?.heist.mickeyAvailable and $_mickey_pub_menu>>
-    <<icon 'street/source-check.png'>><<lanLink ['Talk to Mickey (0:05)', '找米奇聊聊 (0:05)'] 'Deadwood Street Mickey'>>
+    <<icon 'street/source-check.png'>><<lanLink ['Talk to Mickey (0:05)', '找米奇聊聊 (0:05)'] 'Deadwood Reblooms Street Mickey'>>
       <<endevent>><<pass 5>>
     <</lanLink>><br>
-    <<deadwood-street-story-entry 'pub'>>
+    <<deadwood-reblooms-street-story-entry 'pub'>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-mickey-response'>>
+<<widget 'deadwood-reblooms-street-mickey-response'>>
   <<if !maplebirch.get('StreetLife')?.heist.mickeyAvailable>><<exit>><</if>>
   <<switch _args[0]>>
     <<case 'work'>>
@@ -76,7 +76,7 @@
   <</switch>>
 <</widget>>
 
-:: Deadwood Street Mickey
+:: Deadwood Reblooms Street Mickey
 <<set _mickey_work to maplebirch.get('StreetLife')?.heist>>
 <<if $location isnot 'pub'>>
   <<getouticon>><<back `lanSwitch('Return', '返回')`>><br><<exit>>
@@ -98,7 +98,7 @@
   <<for _mickey_topic range [{id:'work', name:['Ask about deliveries', '问送货的事']}, {id:'police', name:['Ask about working both sides', '问给两边做事']}, {id:'crew', name:['Ask about your crew', '问同伙的事']}, {id:'fame', name:['Ask about reputation', '问名声的事']} ]>>
     <<capture _mickey_topic>>
       <<socialiseicon 'ask'>><<lanLink _mickey_topic.name>>
-        <<replace '#deadwood-mickey-response'>><<deadwood-street-mickey-response _mickey_topic.id>><</replace>>
+        <<replace '#deadwood-mickey-response'>><<deadwood-reblooms-street-mickey-response _mickey_topic.id>><</replace>>
       <</lanLink>><br>
     <</capture>>
   <</for>><br>
@@ -129,15 +129,15 @@
               <<if _mickey_work.mickeyAvailable and _mickey_work.meetingAvailable and _mickey_work.state is _mickey_review_state and _mickey_work.ready and !_mickey_work.state.mickey_review and $money gte _mickey_work.terms.mickey.cost and 18 * 60 - Time.hour * 60 - Time.minute gt _mickey_work.terms.mickey.minutes>>
                 <<set _mickey_review_end to Time.date.timeStamp + _mickey_work.terms.mickey.minutes * 60>>
                 <<pass _mickey_work.terms.mickey.minutes>>
-                <<deadwood-street-story-next 'deadwood-mickey-plan'>>
-                <<if _mickey_work.state is _mickey_review_state and Time.date.timeStamp gte _mickey_review_end and _mickey_work.meetingAvailable and _mickey_work.mickeyAvailable and _mickey_work.ready and !_mickey_work.state.mickey_review and $money gte _mickey_work.terms.mickey.cost and $passage is 'Deadwood Street Mickey' and !$nextPassage and !$nextPassageCheck>>
+                <<deadwood-reblooms-street-story-next 'deadwood-mickey-plan'>>
+                <<if _mickey_work.state is _mickey_review_state and Time.date.timeStamp gte _mickey_review_end and _mickey_work.meetingAvailable and _mickey_work.mickeyAvailable and _mickey_work.ready and !_mickey_work.state.mickey_review and $money gte _mickey_work.terms.mickey.cost and $passage is 'Deadwood Reblooms Street Mickey' and !$nextPassage and !$nextPassageCheck>>
                   <<money `-_mickey_work.terms.mickey.cost`>><<set _mickey_work.state.spent += _mickey_work.terms.mickey.cost>><<set _mickey_work.state.mickey_review to _mickey_review.id>>
-                  <<replace '#deadwood-mickey-response'>><<deadwood-street-mickey-response `_mickey_review.id === 'crew' ? 'division' : _mickey_review.id`>><</replace>>
+                  <<replace '#deadwood-mickey-response'>><<deadwood-reblooms-street-mickey-response `_mickey_review.id === 'crew' ? 'division' : _mickey_review.id`>><</replace>>
                   <<replace '#deadwood-mickey-plan'>><<lanSwitch 'Mickey has checked that part of the plan.' '米奇已经核对过其中一项。'>><</replace>>
-                <<elseif $passage is 'Deadwood Street Mickey' and maplebirch.passage.title is $passage and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+                <<elseif $passage is 'Deadwood Reblooms Street Mickey' and maplebirch.passage.title is $passage and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$eventforced>>
                   <<replace '#deadwood-mickey-response'>><span class='blue'><<lanSwitch 'The review was interrupted. You weren’t charged.' '核对被打断了。这次没收钱。'>></span><</replace>>
                 <</if>>
-                <<if $passage is 'Deadwood Street Mickey' and maplebirch.passage.title is $passage and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+                <<if $passage is 'Deadwood Reblooms Street Mickey' and maplebirch.passage.title is $passage and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
               <</if>>
             <</lanLink>>
           <<else>>

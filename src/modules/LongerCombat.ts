@@ -1,5 +1,6 @@
 // ./src/modules/LongerCombat.ts
 
+import Random from './DeadwoodReblooms/Random';
 type FluidPart = Parameters<typeof maplebirch.npc.fluids.add>[1];
 type FluidType = NonNullable<Parameters<typeof maplebirch.npc.fluids.add>[3]>;
 type DialogueHistory = Record<string, { line: string; namedLine: string }>;
@@ -319,7 +320,7 @@ class LongerCombat {
     if (options.unlimited) return false;
     if (typeof options.end === 'boolean') return options.end;
     const chance = Math.clamp(options.again, 0, 100);
-    options.end = Number(options.rounds || 0) + 1 >= Math.max(1, Number(options.max) || 1) || Math.random() * 100 >= chance;
+    options.end = Number(options.rounds || 0) + 1 >= Math.max(1, Number(options.max) || 1) || Random.current.unit() * 100 >= chance;
     return options.end;
   }
 
@@ -365,7 +366,7 @@ class LongerCombat {
       current.rounds = Number(current.rounds || 0) + 1;
       current.end = null;
       const stat = this.climaxStat;
-      V[stat] = Math.floor(V[`${stat}max`] * (0.15 + Math.random() * 0.1));
+      V[stat] = Math.floor(V[`${stat}max`] * (0.15 + Random.current.unit() * 0.1));
       if (V.enemytype === 'beast') V[`${stat}${V.active_enemy + 1}`] = V[stat];
       T.combatend = false;
       this.continuation = { moment, variables: V, nodes: Array.from(fragment.childNodes) };

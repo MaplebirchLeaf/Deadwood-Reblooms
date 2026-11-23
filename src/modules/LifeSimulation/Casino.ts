@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/Casino.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import Blackjack, { DEFAULT_BLACKJACK_STATE, type BlackjackState } from './Casino/Blackjack';
 import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from './Casino/Holdem';
 import ThreeCard, { DEFAULT_THREE_CARD_STATE, type ThreeCardState } from './Casino/ThreeCard';
@@ -431,15 +432,15 @@ class Casino {
       this.state.guest_night = night;
       this.state.suspicion = 0;
       this.state.cheating_caught = 0;
-      this.state.wren_visit = random(1, 100) <= 35;
-      this.state.landry_visit = random(1, 100) <= 25;
-      this.state.atmosphere = random(0, 9);
+      this.state.wren_visit = Random.current.roll(1, 100) <= 35;
+      this.state.landry_visit = Random.current.roll(1, 100) <= 25;
+      this.state.atmosphere = Random.current.roll(0, 9);
     }
   }
 
   public beginWork(): boolean {
     if (!this.canWork || !this.state.trained || this.state.work_scenario !== null) return false;
-    this.state.work_scenario = random(0, 2);
+    this.state.work_scenario = Random.current.roll(0, 2);
     this.state.last_work_correct = null;
     return true;
   }

@@ -1,15 +1,15 @@
 :: Deadwood Reblooms Newspaper Widgets [widget]
 
-<<widget 'deadwood-finance-paper-date'>>
+<<widget 'deadwood-reblooms-finance-paper-date'>>
   <<set $_date to Time.startDate.addDays(_args[0])>>
   <span class='blue'><<= lanSwitch(`${$_date.day} ${$_date.monthName} ${$_date.year}`, `${$_date.year}年${$_date.month}月${$_date.day}日`)>></span>
 <</widget>>
 
-<<widget 'deadwood-finance-paper-summary'>>
+<<widget 'deadwood-reblooms-finance-paper-summary'>>
   <!-- 语言切换在 widget 退出后重绘，摘要快照须保留到本页结束。 -->
   <<set _newspaper_summary_report to $Finance.newspaper.report>>
   <<if _newspaper_summary_report>>
-    <strong><<lanSwitch 'Financial Daily' '金融日报'>></strong> · <<deadwood-finance-paper-date _newspaper_summary_report.issued_day>>
+    <strong><<lanSwitch 'Financial Daily' '金融日报'>></strong> · <<deadwood-reblooms-finance-paper-date _newspaper_summary_report.issued_day>>
     <<if _newspaper_summary_report.issued_day lt maplebirch.get('Finance').newspaper.day>>
       <i class='blue'><<lanSwitch ' (last read copy)' '（上次读过的报纸）'>></i>
     <</if>>
@@ -24,7 +24,7 @@
       <</if>>
     <</for>>
     <<if _newspaper_summary_report.quote_day isnot null>>
-      <br><<lanSwitch 'Closing prices: ' '收盘行情：'>><<deadwood-finance-paper-date _newspaper_summary_report.quote_day>>
+      <br><<lanSwitch 'Closing prices: ' '收盘行情：'>><<deadwood-reblooms-finance-paper-date _newspaper_summary_report.quote_day>>
     <</if>>
     <<language>>
       <<option 'EN'>>
@@ -59,11 +59,11 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-paper-street'>>
+<<widget 'deadwood-reblooms-finance-paper-street'>>
   <<set $_paper to maplebirch.get('Finance').newspaper>>
   <<if $_paper.streetAvailable and !$_paper.readToday>>
     <<if $Finance.newspaper.street_day isnot $_paper.day>>
-      <<rng 100>>
+      <<rng 100 'deadwood'>>
       <<set $Finance.newspaper.street_day to $_paper.day>>
       <<set $Finance.newspaper.street_passage to $rng lte $_paper.terms.streetChance ? $passage : null>>
     <</if>>
@@ -93,7 +93,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-paper-counter'>>
+<<widget 'deadwood-reblooms-finance-paper-counter'>>
   <<set $_paper to maplebirch.get('Finance').newspaper>>
   <<if $_paper.counterAvailable>>
     <<if $_paper.readToday>>
@@ -117,7 +117,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-paper-loft'>>
+<<widget 'deadwood-reblooms-finance-paper-loft'>>
   <<if $phase is 'newspaper' and $daily.reading_nook and maplebirch.get('Finance').newspaper.available and !maplebirch.get('Finance').newspaper.readToday>>
     <<if maplebirch.get('Finance').newspaper.read('loft')>>
       <<language>>
@@ -126,12 +126,12 @@
         <<option 'CN'>>
           你翻到财经版。折痕穿过了报价栏，数字还看得清。
       <</language>><br>
-      <<deadwood-finance-paper-summary>><br><br>
+      <<deadwood-reblooms-finance-paper-summary>><br><br>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-finance-paper-return'>>
+<<widget 'deadwood-reblooms-finance-paper-return'>>
   <<set $_return to ['High Street', 'Danube Street', 'Deadwood Reblooms Financial Centre Securities'].includes($Finance.newspaper.return_passage) ? $Finance.newspaper.return_passage : 'High Street'>>
   <<getouticon>><<lanLink ['Return', '返回'] $_return>>
     <<if $passage is 'Deadwood Reblooms Newspaper Seller'>>
@@ -163,7 +163,7 @@
     <span class='red'><<lanSwitch 'You do not have enough cash.' '你的现金不够。'>></span><br>
   <</if>>
 <</if>>
-<<deadwood-finance-paper-return>>
+<<deadwood-reblooms-finance-paper-return>>
 
 :: Deadwood Reblooms Newspaper Read
 <<effects>>
@@ -176,8 +176,8 @@
         纸页带着油墨味。报价一列列排在交货、修缮和新订单的消息旁。你记下数字，折起报纸。
     <</language>><br><br>
   <</if>>
-  <<deadwood-finance-paper-summary>><br><br>
-  <<deadwood-card 'Printed prices' '报刊报价'>>
+  <<deadwood-reblooms-finance-paper-summary>><br><br>
+  <<deadwood-reblooms-card 'Printed prices' '报刊报价'>>
     <<set $_report to $Finance.newspaper.report>>
     <div class='dr-finance-scroll'>
       <table class='dr-finance-quotes'>
@@ -209,9 +209,9 @@
         </tbody>
       </table>
     </div>
-  <</deadwood-card>>
-  <<deadwood-finance-news $Finance.newspaper.report.news>><br><br>
+  <</deadwood-reblooms-card>>
+  <<deadwood-reblooms-finance-news $Finance.newspaper.report.news>><br><br>
 <<else>>
   <span class='blue'><<lanSwitch 'You could not obtain a new copy.' '你没拿到新的报纸。'>></span><br><br>
 <</if>>
-<<deadwood-finance-paper-return>>
+<<deadwood-reblooms-finance-paper-return>>

@@ -4,6 +4,7 @@ import Cheats from './DeadwoodReblooms/Cheats';
 import Tips from './DeadwoodReblooms/Tips';
 import Traits from './DeadwoodReblooms/Traits';
 import Science from './DeadwoodReblooms/Science';
+import Random from '../modules/DeadwoodReblooms/Random';
 import antiquesData from '../assets/antiques.json';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
@@ -15,8 +16,18 @@ export default function (maplebirch: MaplebirchCore) {
   Traits(maplebirch);
   Science(maplebirch);
 
-  maplebirch.tool.onInit('deadwood-forest-outfits-init');
-  maplebirch.tool.addTo('State', 'deadwood-forest-outfits-state');
+  maplebirch.tool.macro.wrap(
+    'rng',
+    function (next) {
+      if (this.args.at(-1) !== 'deadwood') return next();
+      const [first, last] = this.args.slice(0, -1);
+      V.rng = V.debug && typeof V.rngOverride === 'number' ? V.rngOverride : Random.current.roll(last === undefined ? 1 : first, last ?? first ?? 100);
+    },
+    'storyinit'
+  );
+
+  maplebirch.tool.onInit('deadwood-reblooms-forest-outfits-init');
+  maplebirch.tool.addTo('State', 'deadwood-reblooms-forest-outfits-state');
 
   const antiques = () => {
     for (const [key, { module, translation, ...data }] of Object.entries(antiquesData)) {
@@ -50,7 +61,7 @@ export default function (maplebirch: MaplebirchCore) {
     }
   });
 
-  maplebirch.tool.addTo('Options', 'deadwood-options');
+  maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
   maplebirch.char.use(
     'post',
     options => {
@@ -111,7 +122,7 @@ export default function (maplebirch: MaplebirchCore) {
   maplebirch.tool.inject({
     locationPassage: {
       // 从募捐、登记或悬赏现场返回时，原版大厅的临时 NPC 可能已经清理。
-      'Town Hall Wait': [{ src: '<<effects>>', applyafter: '<<deadwood-town-hall-visitors>>', expected: 1 }]
+      'Town Hall Wait': [{ src: '<<effects>>', applyafter: '<<deadwood-reblooms-town-hall-visitors>>', expected: 1 }]
     },
     widgetPassage: {
       // 停用副手模块后保留存档中的副手物品，等待重新启用。原版不能读取已停用的衣物目录。
@@ -165,7 +176,7 @@ export default function (maplebirch: MaplebirchCore) {
         // 在镜子设置的下一项控件前插入身体刻字组件，保持原版设置网格的 HTML 层级不变。
         {
           srcmatch: /<div class="settingsToggleItemWide">(?=(?:(?!<\/div>)[\s\S])*<<listbox "\$player\.bodyshape" autoselect>>)/,
-          applybefore: '<<deadwood-bodywriting>>\n\t\t',
+          applybefore: '<<deadwood-reblooms-bodywriting>>\n\t\t',
           expected: 1
         }
       ]

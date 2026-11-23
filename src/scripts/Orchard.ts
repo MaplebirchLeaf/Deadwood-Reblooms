@@ -6,23 +6,29 @@ import { species, type OrchardSpecies } from '../modules/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
   Remy(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-orchard-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-orchard-cheats');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-orchard-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-orchard-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-farm-projects-link', passage: 'Farm Upgrades' },
-    { widget: 'deadwood-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
-    { widget: 'deadwood-remy-school-link', passage: 'Riding School' },
-    { widget: 'deadwood-remy-captivity', passage: 'Livestock Cell Remy' },
-    { widget: 'deadwood-remy-estate-link', passage: 'Estate Approach' },
-    { widget: 'deadwood-alex-gift-response', passage: 'Alex Gifts' }
+    { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },
+    { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
+    { widget: 'deadwood-reblooms-remy-school-link', passage: 'Riding School' },
+    { widget: 'deadwood-reblooms-remy-captivity', passage: 'Livestock Cell Remy' },
+    { widget: 'deadwood-reblooms-remy-estate-link', passage: 'Estate Approach' },
+    { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' }
   );
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-remy-birth-reflection', passage: 'Pregnancy Birth Hospital 4' },
-    { widget: 'deadwood-remy-paternity-link', passage: 'Hospital Paternity Test' }
+    { widget: 'deadwood-reblooms-remy-birth-reflection', passage: 'Pregnancy Birth Hospital 4' },
+    { widget: 'deadwood-reblooms-remy-paternity-link', passage: 'Hospital Paternity Test' }
   );
-  maplebirch.tool.addTo('Journal', 'deadwood-orchard-staff-journal', 'deadwood-orchard-orders-journal', 'deadwood-orchard-winery-journal', 'deadwood-farm-partnership-journal');
+  maplebirch.tool.addTo(
+    'Journal',
+    'deadwood-reblooms-orchard-staff-journal',
+    'deadwood-reblooms-orchard-orders-journal',
+    'deadwood-reblooms-orchard-winery-journal',
+    'deadwood-reblooms-farm-partnership-journal'
+  );
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:orchard:trait:supplier:name'),
@@ -40,10 +46,10 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.addTo(
     'CustomLinkZone',
-    { widget: 'deadwood-alex-break-link', passage: ['Farm Cottage', 'Farm Rest'] },
-    { widget: [-1, 'deadwood-orchard-staff-link'], passage: 'Farm Still' },
-    { widget: [-1, 'deadwood-orchard-worker-recruitment'], passage: 'Pub' },
-    { widget: [-1, 'deadwood-orchard-regular-link'], passage: 'Stall Manage' }
+    { widget: 'deadwood-reblooms-alex-break-link', passage: ['Farm Cottage', 'Farm Rest'] },
+    { widget: [-1, 'deadwood-reblooms-orchard-staff-link'], passage: 'Farm Still' },
+    { widget: [-1, 'deadwood-reblooms-orchard-worker-recruitment'], passage: 'Pub' },
+    { widget: [-1, 'deadwood-reblooms-orchard-regular-link'], passage: 'Stall Manage' }
   );
 
   // 回执在本次页面显示完后清除，不能带进稍后的遭遇或下一次进园。
@@ -59,7 +65,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 在神殿花园的普通离开选项前追加果园入口。
         {
           srcmatch: /<<wolficon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Temple\]\]>>)/,
-          applybefore: "<<deadwood-orchard-entry 'temple'>>",
+          applybefore: "<<deadwood-reblooms-orchard-entry 'temple'>>",
           expected: 1
         }
       ],
@@ -67,7 +73,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 原版农田说明结束后才显示果园入口，与农田的耕作信息分开。
         {
           srcmatch: /<<getouticon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Work\]\]>>)/,
-          applybefore: "<<deadwood-orchard-entry 'farm'>>",
+          applybefore: "<<deadwood-reblooms-orchard-entry 'farm'>>",
           expected: 1
         }
       ],
@@ -75,7 +81,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 农场建设菜单也能商量开园，沿用田地入口的进度、日程和安全检查。
         {
           src: '<<getouticon>>',
-          applybefore: "<<deadwood-orchard-entry 'farm'>>",
+          applybefore: "<<deadwood-reblooms-orchard-entry 'farm'>>",
           expected: 1
         }
       ],
@@ -83,7 +89,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 在原版货架前追加已解锁种子的购买选项。
         {
           src: '<<supermarketDisplay "supermarket">>',
-          applybefore: '<<deadwood-orchard-seed-shop>>',
+          applybefore: '<<deadwood-reblooms-orchard-seed-shop>>',
           expected: 1
         }
       ]
@@ -93,7 +99,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 只扩展返回条件，保留原版 widget、农田返回链接和事件清理。
         {
           src: '<<if $bus is "farm_fields">>',
-          to: '<<if $bus is "deadwood_orchard">><<deadwood-orchard-event-return>><<elseif $bus is "farm_fields">>',
+          to: '<<if $bus is "deadwood_orchard">><<deadwood-reblooms-orchard-event-return>><<elseif $bus is "farm_fields">>',
           expected: 1
         }
       ]
@@ -121,7 +127,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   }
 
   // 由框架安排宏的安装时机，并把返回的地图节点插入输出。
-  maplebirch.tool.macro.defineS('deadwood-orchard-map', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-orchard-map', () => {
     const orchard = maplebirch.get('Orchard');
     if (!orchard) return;
     const site = orchard.state.site;

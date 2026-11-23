@@ -1,5 +1,6 @@
 // ./src/modules/CelestialAnomalies/MeteorShowerLayer.ts
 
+import Random from '../DeadwoodReblooms/Random';
 function meteorEffect(rate: number) {
   return {
     effect: 'meteorShower',
@@ -62,21 +63,21 @@ export default function applyMeteorShowerLayer(): void {
               shrinkDuration: 0.5
             },
             generator: () => {
-              const speed = 90 + Math.random() * 60;
-              const angle = 0.42 + Math.random() * 0.18;
+              const speed = 90 + Random.current.visual() * 60;
+              const angle = 0.42 + Random.current.visual() * 0.18;
               return {
-                position: { x: Math.random() * width * 0.95, y: Math.random() * height * 0.5 },
+                position: { x: Random.current.visual() * width * 0.95, y: Random.current.visual() * height * 0.5 },
                 velocity: {
                   x: Math.cos(angle) * speed,
                   y: Math.sin(angle) * speed
                 },
                 size: {
-                  w: (24 + Math.random() * 24) * scale,
-                  h: Math.random() < 0.2 ? 2 : 1
+                  w: (24 + Random.current.visual() * 24) * scale,
+                  h: Random.current.visual() < 0.2 ? 2 : 1
                 },
-                color: Math.random() < 0.25 ? '#b9d8ff' : '#f4f1df',
-                lifetime: 1.4 + Math.random() * 0.8,
-                fadeStart: 0.35 + Math.random() * 0.25
+                color: Random.current.visual() < 0.25 ? '#b9d8ff' : '#f4f1df',
+                lifetime: 1.4 + Random.current.visual() * 0.8,
+                fadeStart: 0.35 + Random.current.visual() * 0.25
               };
             }
           });

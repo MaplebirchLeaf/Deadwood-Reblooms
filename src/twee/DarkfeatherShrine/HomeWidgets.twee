@@ -1,7 +1,7 @@
-:: Deadwood Raven Shrine Home Widgets [widget]
+:: Deadwood Reblooms Raven Shrine Home Widgets [widget]
 
-<<widget 'deadwood-raven-home-context'>>
-  <<deadwood-raven-shrine-context>>
+<<widget 'deadwood-reblooms-raven-home-context'>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <<set _shrine_home_travel to !$combat and !$replayScene and !$statFreeze and !$nextPassage and !$nextPassageCheck>>
   <<set _shrine_home_ready to _shrine_safe and _shrine.stage is 3 and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.state is 'active'
     and ['forest_raven_shrine', 'raven_shrine_house'].includes($location)>>
@@ -15,21 +15,21 @@
   <<set _shrine_home_minutes to (Time.hour lt 9 ? 9 : Time.hour is 12 ? 13 : Time.hour lt 20 and _shrine?.bathed_at lt Math.floor(Time.date.timeStamp / 86400) * 86400 ? 20 : 22) * 60 - Time.hour * 60 - Time.minute>>
 <</widget>>
 
-<<widget 'deadwood-raven-home-presence'>>
-  <<deadwood-raven-home-context>>
+<<widget 'deadwood-reblooms-raven-home-presence'>>
+  <<deadwood-reblooms-raven-home-context>>
   <<if (!_shrine_home_person or !_shrine_home) and _shrine_home_travel and $npc?.includes('Tsukihan')>>
     <<endnpc 'Tsukihan'>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-home-act'>>
+<<widget 'deadwood-reblooms-raven-home-act'>>
   <<set $_home_choice to _args[0], _home_source to $passage>>
-  <<deadwood-raven-home-context>>
+  <<deadwood-reblooms-raven-home-context>>
   <<if $_home_choice is 'leave'>>
     <!-- 离开不要求仍是恋人，也不因邀请失效或压力升高而困住玩家。 -->
     <<if !_shrine_home_travel>><<exit>><</if>>
     <<if $location is 'raven_shrine_house'>>
-      <<pass 1>><<deadwood-raven-home-context>>
+      <<pass 1>><<deadwood-reblooms-raven-home-context>>
       <<if !_shrine_home_travel or $passage isnot _home_source or $location isnot 'raven_shrine_house'>><<exit>><</if>>
       <<set $location to 'forest_raven_shrine', $outside to 1>>
     <<elseif $location isnot 'forest_raven_shrine'>><<exit>><</if>>
@@ -38,9 +38,9 @@
   <</if>>
   <<if !_shrine_home_ready>><<exit>><</if>>
   <<if $_home_choice is 'sneak'>>
-    <<if _shrine_home or _shrine_home_awake or $passage isnot 'Deadwood Raven Shrine Door' or $location isnot 'forest_raven_shrine'
+    <<if _shrine_home or _shrine_home_awake or $passage isnot 'Deadwood Reblooms Raven Shrine Door' or $location isnot 'forest_raven_shrine'
       or $DeadwoodReblooms.daily.shrine.sneak or pcAreArmsBound('any')>><<exit>><</if>>
-    <<pass 5>><<deadwood-raven-home-context>>
+    <<pass 5>><<deadwood-reblooms-raven-home-context>>
     <<if !_shrine_home_ready or _shrine_home or _shrine_home_awake or $passage isnot _home_source or $location isnot 'forest_raven_shrine'
       or $DeadwoodReblooms.daily.shrine.sneak or pcAreArmsBound('any')>><<exit>><</if>>
     <<set $skulduggerydifficulty to _shrine_home_person ? 500 : 300>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
@@ -50,8 +50,8 @@
     <<endevent>><<exit>>
   <</if>>
   <<if $_home_choice is 'knock'>>
-    <<if $passage isnot 'Deadwood Raven Shrine Door' or $location isnot 'forest_raven_shrine' or !_shrine_knock>><<exit>><</if>>
-    <<pass 1>><<deadwood-raven-home-context>>
+    <<if $passage isnot 'Deadwood Reblooms Raven Shrine Door' or $location isnot 'forest_raven_shrine' or !_shrine_knock>><<exit>><</if>>
+    <<pass 1>><<deadwood-reblooms-raven-home-context>>
     <<if !_shrine_home_ready or $passage isnot _home_source or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
     <<if !_shrine_knock>><<exit>><</if>>
     <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 30>>
@@ -62,16 +62,16 @@
     <<exit>>
   <</if>>
   <<if $_home_choice is 'enter'>>
-    <<if !_shrine_home or $passage isnot 'Deadwood Raven Shrine Door' or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
-    <<pass 1>><<deadwood-raven-home-context>>
+    <<if !_shrine_home or $passage isnot 'Deadwood Reblooms Raven Shrine Door' or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
+    <<pass 1>><<deadwood-reblooms-raven-home-context>>
     <<if !_shrine_home or $passage isnot _home_source or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
     <<set $location to 'raven_shrine_house', $outside to 0, _shrine.home_action to '', _shrine.home_sneaking to false>>
     <<endevent>><<exit>>
   <</if>>
   <<if !['talk', 'read'].includes($_home_choice) or !_shrine_home or !_shrine_home_awake or $location isnot 'raven_shrine_house'
-    or $passage isnot 'Deadwood Raven Shrine Room' or _shrine.home_time is Math.floor(Time.days) or _shrine_home_minutes lte 10>><<exit>><</if>>
+    or $passage isnot 'Deadwood Reblooms Raven Shrine Room' or _shrine.home_time is Math.floor(Time.days) or _shrine_home_minutes lte 10>><<exit>><</if>>
   <<if $_home_choice is 'talk' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
-  <<pass 10>><<deadwood-raven-home-context>>
+  <<pass 10>><<deadwood-reblooms-raven-home-context>>
   <<if !_shrine_home or !_shrine_home_awake or $passage isnot _home_source or $location isnot 'raven_shrine_house'
     or _shrine.home_time is Math.floor(Time.days)>><<exit>><</if>>
   <<if $_home_choice is 'talk' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
@@ -80,13 +80,13 @@
   <<stress -4>>
 <</widget>>
 
-<<widget 'deadwood-raven-home-return'>>
+<<widget 'deadwood-reblooms-raven-home-return'>>
   <<if ['forest_raven_shrine', 'raven_shrine_house'].includes($location)>>
     <br>
-    <<getouticon>><<lanLink [$location is 'raven_shrine_house' ? 'Return to the courtyard (0:01)' : 'Return to the courtyard', $location is 'raven_shrine_house' ? '返回庭院 (0:01)' : '返回庭院'] 'Deadwood Raven Shrine'>>
-      <<deadwood-raven-home-act 'leave'>>
+    <<getouticon>><<lanLink [$location is 'raven_shrine_house' ? 'Return to the courtyard (0:01)' : 'Return to the courtyard', $location is 'raven_shrine_house' ? '返回庭院 (0:01)' : '返回庭院'] 'Deadwood Reblooms Raven Shrine'>>
+      <<deadwood-reblooms-raven-home-act 'leave'>>
     <</lanLink>><br>
   <<else>>
-    <<deadwood-raven-shrine-return>>
+    <<deadwood-reblooms-raven-shrine-return>>
   <</if>>
 <</widget>>

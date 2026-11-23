@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Robin.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -98,7 +99,7 @@ export default function (
       const upperOptions = C.npc?.Robin?.pronoun === 'm' ? ['standard', 'band_t_shirt', 'boxy_t_shirt'] : ['standard'];
       let upper = colours.outfit.get('tshirt_shorts.upper');
       if (!upper || !upperOptions.includes(upper)) {
-        upper = upperOptions[Math.floor(Math.random() * upperOptions.length)];
+        upper = upperOptions[Math.floor(Random.current.visual() * upperOptions.length)];
         colours.outfit.set('tshirt_shorts.upper', upper);
       }
       if (upper === 'band_t_shirt') sidebar.apply(clothes, Clothing.band_t_shirt);
@@ -107,7 +108,7 @@ export default function (
       const lowerOptions = ['standard', 'denim_shorts'];
       let lower = colours.outfit.get('tshirt_shorts.lower');
       if (!lower || !lowerOptions.includes(lower)) {
-        lower = lowerOptions[Math.floor(Math.random() * lowerOptions.length)];
+        lower = lowerOptions[Math.floor(Random.current.visual() * lowerOptions.length)];
         colours.outfit.set('tshirt_shorts.lower', lower);
       }
       if (lower === 'denim_shorts') sidebar.apply(clothes, Clothing.denim_shorts);
@@ -300,7 +301,7 @@ export default function (
     if (C.npc?.Robin?.init !== 1) return '';
 
     // 住院与刚逃出的连续场景优先于上学、睡觉和约好的外出。
-    if (V.RobinExpansion?.asylum?.status === 'admitted' || title.startsWith('Deadwood Robin Asylum') || title.startsWith('Deadwood Robin Tentacle')) return 'asylum';
+    if (V.RobinExpansion?.asylum?.status === 'admitted' || title.startsWith('Deadwood Reblooms Robin Asylum') || title.startsWith('Deadwood Reblooms Robin Tentacle')) return 'asylum';
 
     // 历史项目湖底勘察
     if (title.startsWith('Deadwood Reblooms History Project Lake') && V.LifeSimulation?.history_project?.assistant) return 'historyDive';

@@ -8,7 +8,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
   DarkfeatherShrine(maplebirch);
   ColdmoonHarbour(maplebirch);
   CoinCave(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-transformation-statistics');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-transformation-statistics');
 
   maplebirch.tool.onInit(() => {
     maplebirch.tool.patch.traits.add({
@@ -24,13 +24,13 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
     locationPassage: {
       // 神社参道接在普通行进菜单前，不依赖地点描述、翻译或换行。手动找鸟仍留在墓地岔路口。
       Forest: [
-        { srcmatch: /<<forestdeeper>>/g, applybefore: '<<deadwood-raven-shrine-path>>\n\t\t', expected: 4 },
-        { src: '<<if $forest gte 10 and $forest lte 14>>', applyafter: '\n\t\t<<deadwood-raven-link>>', expected: 1 }
+        { srcmatch: /<<forestdeeper>>/g, applybefore: '<<deadwood-reblooms-raven-shrine-path>>\n\t\t', expected: 4 },
+        { src: '<<if $forest gte 10 and $forest lte 14>>', applyafter: '\n\t\t<<deadwood-reblooms-raven-link>>', expected: 1 }
       ],
       Park: [
         {
           src: '<<if $leftleg is "bound" or $rightleg is "bound">>',
-          applybefore: '<<icon "raven-shrine/bench.png">><<lanLink ["Sit on a park bench", "到公园长椅上坐坐"] "Deadwood Park Bench">><</lanLink>><br>\n',
+          applybefore: '<<icon "raven-shrine/bench.png">><<lanLink ["Sit on a park bench", "到公园长椅上坐坐"] "Deadwood Reblooms Park Bench">><</lanLink>><br>\n',
           expected: 1
         }
       ]
@@ -95,7 +95,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
       'Widgets Forest': [
         {
           src: '<<addinlineevent "safeforest_easytrail" 0.33>>',
-          applybefore: '<<deadwood-raven-events>>\n\t',
+          applybefore: '<<deadwood-reblooms-raven-events>>\n\t',
           expected: 1
         }
       ],
@@ -108,11 +108,11 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
         },
         {
           srcmatch: /<<tentacle_record "banish" [^>\r\n]+ \* _multi`?>>\s*<<tentacleadvdisable _tentacle>>/,
-          applyafter: '<<if $angelBanish lt _foxfire_uses>><<deadwood-foxfire _tentacle `_foxfire_health - _tentacle.tentaclehealth`>><</if>>',
+          applyafter: '<<if $angelBanish lt _foxfire_uses>><<deadwood-reblooms-foxfire _tentacle `_foxfire_health - _tentacle.tentaclehealth`>><</if>>',
           expected: 1
         }
       ]
     }
   });
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-raven-link', passage: 'Churchyard' }, { widget: 'deadwood-undead-moon', passage: ['Pirate Deck', 'Beach'] });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-raven-link', passage: 'Churchyard' }, { widget: 'deadwood-reblooms-undead-moon', passage: ['Pirate Deck', 'Beach'] });
 }

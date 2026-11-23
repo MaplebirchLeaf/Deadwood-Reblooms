@@ -1,6 +1,6 @@
 import Achievements from './Achievements';
 import Module from './Module';
-import { DEFAULT_ROBIN_EXPANSION_STATE, type RobinExpansionState } from './constants';
+import { DEFAULT_ROBIN_EXPANSION_STATE, type RobinExpansionState } from './constants/robin';
 import type { RobinFacade } from './Robin/Shared';
 import RobinAsylum from './Robin/Asylum';
 import RobinBalloon from './Robin/Balloon';

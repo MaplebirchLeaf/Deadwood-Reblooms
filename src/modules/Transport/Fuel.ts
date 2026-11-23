@@ -45,7 +45,7 @@ export default class Fuel {
   }
 
   public deliver(id: string, new_can: boolean): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Transport Petrol' || this.transport.state.shop !== 'petrol' || !this.transport.ready || !this.transport.shop.open) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Petrol' || this.transport.state.shop !== 'petrol' || !this.transport.ready || !this.transport.shop.open) return false;
     const order = this.quote(id, new_can);
     if (!order || !this.transport.canPay(order.price)) return false;
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${order.price} 'transport'>>`);
@@ -58,7 +58,7 @@ export default class Fuel {
   }
 
   public refill(): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Transport Menu' || !this.transport.ready) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Menu' || !this.transport.ready) return false;
     const amount = this.refillAmount;
     if (amount <= 0) return false;
     const store = this.transport.state.fuel_stores[this.current!.id];

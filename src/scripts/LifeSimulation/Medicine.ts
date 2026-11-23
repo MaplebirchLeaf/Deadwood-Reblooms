@@ -5,8 +5,8 @@ import { MEDICINES } from '../../modules/LifeSimulation/Medicine';
 export default function Medicine(maplebirch: typeof window.maplebirch): void {
   const medicine = () => maplebirch.get('LifeSimulation')!.medicine;
 
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-medicine-shop'], passage: 'Pharmacy' });
-  maplebirch.tool.addTo('SchoolMarksText', 'deadwood-medicine-learning-bonus');
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-medicine-shop'], passage: 'Pharmacy' });
+  maplebirch.tool.addTo('SchoolMarksText', 'deadwood-reblooms-medicine-learning-bonus');
 
   maplebirch.tool.patch.traits.add(
     ...MEDICINES.flatMap(item => [
@@ -42,7 +42,7 @@ export default function Medicine(maplebirch: typeof window.maplebirch): void {
         // 已敲门并载入哈珀，原版诊疗事件尚未开始。中英文共用这个逻辑锚点。
         {
           src: '<<if !$harper_appointments.hypnosis_intro>>',
-          applybefore: '<<deadwood-medicine-review>>\n\n',
+          applybefore: '<<deadwood-reblooms-medicine-review>>\n\n',
           expected: 1
         }
       ]

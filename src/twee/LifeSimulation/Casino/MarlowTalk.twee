@@ -12,10 +12,10 @@
       <<if C.npc.Marlow.rage gt 0>>“只能聊几分钟。我还得回牌桌。”马洛把牌留在手边。
       <<else>>“下次发牌前还有几分钟。想聊什么？”<</if>>
   <</language>><br><br>
-  <<socialiseicon>><<lanLink ['Ask about the work (0:05)', '聊聊荷官的工作 (0:05)']>><<deadwood-marlow-talk 'work'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Ask how Marlow learned to deal (0:05)', '问问马洛是怎么入行的 (0:05)']>><<deadwood-marlow-talk 'past'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Talk about gambling (0:05)', '聊聊赌钱的事 (0:05)']>><<deadwood-marlow-talk 'gambling'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Ask about life away from the tables (0:05)', '问问下班后做些什么 (0:05)']>><<deadwood-marlow-talk 'off_duty'>><</lanLink>><br><br>
+  <<socialiseicon>><<lanLink ['Ask about the work (0:05)', '聊聊荷官的工作 (0:05)']>><<deadwood-reblooms-marlow-talk 'work'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Ask how Marlow learned to deal (0:05)', '问问马洛是怎么入行的 (0:05)']>><<deadwood-reblooms-marlow-talk 'past'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Talk about gambling (0:05)', '聊聊赌钱的事 (0:05)']>><<deadwood-reblooms-marlow-talk 'gambling'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Ask about life away from the tables (0:05)', '问问下班后做些什么 (0:05)']>><<deadwood-reblooms-marlow-talk 'off_duty'>><</lanLink>><br><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -105,15 +105,15 @@
   <</switch>><br><br>
   <div id='marlow-reply'>
     <<if _marlow.chat_reply>>
-      <<deadwood-marlow-reply-text>>
+      <<deadwood-reblooms-marlow-reply-text>>
     <<elseif maplebirch.get('LifeSimulation').casino.canReply>>
-      <<socialiseicon>><<lanLink ['Listen and thank Marlow', '认真听完，向马洛道谢']>><<deadwood-marlow-reply 'listen'>><</lanLink>><br>
-      <<socialiseicon>><<lanLink ['Make a light-hearted remark', '顺着话题开个玩笑']>><<deadwood-marlow-reply 'joke'>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Listen and thank Marlow', '认真听完，向马洛道谢']>><<deadwood-reblooms-marlow-reply 'listen'>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Make a light-hearted remark', '顺着话题开个玩笑']>><<deadwood-reblooms-marlow-reply 'joke'>><</lanLink>><br>
       <<if _marlow.chat_topic is 'gambling'>>
-        <<lanLink ['Ask Marlow to overlook a little cheating', '请马洛对出千睁只眼闭只眼']>><<deadwood-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>><br>
+        <<lanLink ['Ask Marlow to overlook a little cheating', '请马洛对出千睁只眼闭只眼']>><<deadwood-reblooms-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>><br>
       <</if>>
       <<if C.npc.Marlow.rage gt 0>>
-        <<lanLink ['Apologise for your behaviour at the table', '为牌桌上的失礼道歉']>><<deadwood-marlow-reply 'apologise'>><</lanLink>><br>
+        <<lanLink ['Apologise for your behaviour at the table', '为牌桌上的失礼道歉']>><<deadwood-reblooms-marlow-reply 'apologise'>><</lanLink>><br>
       <</if>>
     <<else>>
       <<lanSwitch "Marlow goes back to the table. You'll have to finish talking another time." "马洛回到牌桌旁。剩下的话，改天再聊吧。">>
@@ -125,7 +125,7 @@
 <<getouticon>><<lanLink ['Return to Marlow', '返回马洛身旁'] 'Deadwood Reblooms Casino Dealer'>><</lanLink>><br>
 
 :: Deadwood Reblooms Casino Marlow Talk Widgets [widget]
-<<widget 'deadwood-marlow-talk'>>
+<<widget 'deadwood-reblooms-marlow-talk'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<if $_casino.canTalk and ['work', 'past', 'gambling', 'off_duty'].includes(_args[0])>>
     <<set $_casino.state.last_chat_night to $_casino.state.guest_night>>
@@ -137,7 +137,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-marlow-reply'>>
+<<widget 'deadwood-reblooms-marlow-reply'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<if $_casino.canReply and $_casino.state.last_chat_night is $_casino.state.guest_night and $_casino.state.chat_topic and !$_casino.state.chat_reply and (['listen', 'joke'].includes(_args[0]) or (_args[0] is 'pressure' and $_casino.state.chat_topic is 'gambling') or (_args[0] is 'apologise' and C.npc.Marlow.rage gt 0)) and !$worn.face.type.includes('gag')>>
     <<set $_casino.state.chat_reply to _args[0]>>
@@ -148,7 +148,7 @@
     <<else>>
       <<set C.npc.Marlow.love to Math.min(30, C.npc.Marlow.love + 1)>>
     <</if>>
-    <<replace '#marlow-reply'>><<deadwood-marlow-reply-text>>
+    <<replace '#marlow-reply'>><<deadwood-reblooms-marlow-reply-text>>
       <<if _args[0] is 'pressure'>>
         <<llove 'Marlow'>>
       <<elseif _args[0] isnot 'apologise'>>
@@ -158,7 +158,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-marlow-reply-text'>>
+<<widget 'deadwood-reblooms-marlow-reply-text'>>
   <<language>>
     <<option 'EN'>>
       <<if $LifeSimulation.casino.chat_reply is 'pressure'>>

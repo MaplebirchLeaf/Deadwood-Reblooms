@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Mason.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import { poolNudity } from './Common/Scenes';
 
@@ -33,7 +34,7 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
     for (const key of ['school_swimsuit', 'school_swim_two_piece'])
       wardrobe.wear('Mason', '*', key, () => {
         if (location() !== 'swim' || C.npc?.Mason?.pronoun === 'm') return false;
-        if (!colours.outfit.has('swim')) colours.outfit.set('swim', Math.random() < 0.75 ? 'school_swim_two_piece' : 'school_swimsuit');
+        if (!colours.outfit.has('swim')) colours.outfit.set('swim', Random.current.visual() < 0.75 ? 'school_swim_two_piece' : 'school_swimsuit');
         return colours.outfit.get('swim') === key;
       });
     wardrobe.wear('Mason', '*', 'diving_suit', () => location() === 'diving');

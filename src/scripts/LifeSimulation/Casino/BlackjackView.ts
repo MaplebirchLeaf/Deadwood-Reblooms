@@ -30,9 +30,9 @@ export default class BlackjackView {
     if (state.partner) table.append(this.hand('partner', lanSwitch(state.partner, names[state.partner] ?? state.partner), state.partner_cards, state.phase === 'player', animation));
     table.append(this.hand('player', lanSwitch('Your hand', '你的牌'), state.player, false, animation));
     const context = cashTable ? ` '${cashTable.context}'` : '';
-    this.root.append(table, this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-blackjack-status${context}>>`));
+    this.root.append(table, this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-status${context}>>`));
     this.controls.className = 'blackjack-controls';
-    this.controls.append(this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-blackjack-controls${context}>>`));
+    this.controls.append(this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-controls${context}>>`));
     this.root.append(this.controls);
     for (const button of this.controls.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       button.disabled = button.dataset.disabled === 'true';
@@ -44,7 +44,7 @@ export default class BlackjackView {
           if (!this.cashTable.action(action, button.dataset.value ?? '')) this.controls.inert = false;
           return;
         }
-        const macro = ['start', 'hit', 'stand'].includes(action) ? 'deadwood-blackjack-action' : 'deadwood-blackjack-choice';
+        const macro = ['start', 'hit', 'stand'].includes(action) ? 'deadwood-reblooms-blackjack-action' : 'deadwood-reblooms-blackjack-choice';
         this.core.SugarCube.Wikifier.wikifyEval(`<<${macro} '${action}' ${JSON.stringify(button.dataset.value ?? '')}>>`);
         if (this.core.passage.title === blackjackPassage) {
           if (['bet', 'wager', 'decline', 'reset'].includes(action)) {

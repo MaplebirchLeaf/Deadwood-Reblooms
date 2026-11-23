@@ -34,7 +34,16 @@ export default class Commute {
     const title = this.transport.core.passage.title;
     this.whitney_reunion = title === 'School Leave Whitney' && V.whitneyReunionScene !== undefined;
     if (V.replayScene || V.statFreeze || V.frozenValues) return;
-    if (!['Deadwood Transport Boarding', 'Deadwood Transport Menu', 'Deadwood Transport Repair', 'Deadwood Transport Travel', 'Deadwood Reblooms Motor Insurance'].includes(title)) this.cancel();
+    if (
+      ![
+        'Deadwood Reblooms Transport Boarding',
+        'Deadwood Reblooms Transport Menu',
+        'Deadwood Reblooms Transport Repair',
+        'Deadwood Reblooms Transport Travel',
+        'Deadwood Reblooms Motor Insurance'
+      ].includes(title)
+    )
+      this.cancel();
   }
 
   public cancel(): void {
@@ -87,7 +96,7 @@ export default class Commute {
           from,
           to: temple ? 'wolf' : 'oxford',
           arrival: temple ? 'Temple' : 'School Front Courtyard',
-          source: 'Deadwood Transport Menu',
+          source: 'Deadwood Reblooms Transport Menu',
           walk: 1,
           day: Math.floor(Time.days),
           until: Time.date.timeStamp + (24 * 60 - Time.hour * 60 - Time.minute) * 60,
@@ -145,7 +154,10 @@ export default class Commute {
     if (Time.hour >= 8 && Time.hour < 10 && this.linksTo('Whitney Home School Walk')) return plan('Whitney', 'school', 'barb', 'oxford', 'School Front Courtyard', 2);
     if (Time.hour >= 6 && Time.hour < 9 && this.linksTo('Sydney Walk School')) return plan('Sydney', 'school', 'wolf', 'oxford', 'School Front Courtyard', 1);
     if (Time.hour < 15 || Time.hour >= 17 || (V.detention >= 1 && V.daily.school.detentionAttended !== 1 && V.headnodetention !== 1 && V.pillory.tenant.special.name !== 'Leighton')) return null;
-    if (((source === 'School Front Courtyard' && this.linksTo('Oxford Street')) || (source === 'Deadwood Transport Avery' && this.averyReply?.robin)) && window.getRobinLocation() === 'school')
+    if (
+      ((source === 'School Front Courtyard' && this.linksTo('Oxford Street')) || (source === 'Deadwood Reblooms Transport Avery' && this.averyReply?.robin)) &&
+      window.getRobinLocation() === 'school'
+    )
       return plan('Robin', 'home', 'oxford', 'domus', 'Orphanage', 1);
     if (source === 'Kylar Courtyard' && V.syndromekylar >= 1 && window.getKylarLocation().area === 'rear_courtyard' && this.linksTo('School Rear Courtyard'))
       return plan('Kylar', 'home', 'oxford', 'danube', 'Danube Street', 3);
@@ -213,7 +225,7 @@ export default class Commute {
     const { state } = this.transport;
     const plan = state.commute;
     return (
-      this.transport.core.passage.title === 'Deadwood Transport Boarding' &&
+      this.transport.core.passage.title === 'Deadwood Reblooms Transport Boarding' &&
       this.transport.ready &&
       !!plan &&
       !plan.boarded &&
@@ -291,6 +303,6 @@ export default class Commute {
 
   public get averyReply(): AveryReply | null {
     const reply = this.transport.state.avery_reply;
-    return this.transport.core.passage.title === 'Deadwood Transport Avery' && reply?.day === Math.floor(Time.days) ? reply : null;
+    return this.transport.core.passage.title === 'Deadwood Reblooms Transport Avery' && reply?.day === Math.floor(Time.days) ? reply : null;
   }
 }

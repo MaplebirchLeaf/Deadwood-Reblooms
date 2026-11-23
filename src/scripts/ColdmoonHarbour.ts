@@ -54,7 +54,7 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
     // 仅替换本组港湾页面的侧栏画面，保留原版地点与其他码头页面的映射。
     maplebirch.tool.patch.location.configure('seadocks', {
       customMapping: () => {
-        if (maplebirch.passage.title.startsWith('Deadwood Coldmoon Harbour')) return 'deadwood_coldmoon_harbour';
+        if (maplebirch.passage.title.startsWith('Deadwood Reblooms Coldmoon Harbour')) return 'deadwood_coldmoon_harbour';
         return typeof originalMapping === 'function' ? originalMapping.call(setup.Locations) : originalImage;
       }
     });
@@ -66,27 +66,27 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
       'Widgets Pirates': [
         {
           srcmatch: /<<widget "events_pirate_deck">>\s*<<cleareventpool>>/,
-          applyafter: '\n\t<<deadwood-pirate-raid-pool>>',
+          applyafter: '\n\t<<deadwood-reblooms-pirate-raid-pool>>',
           expected: 1
         }
       ]
     },
     locationPassage: {
-      'Mer Street': [{ src: '<<merpiericon>>', applybefore: '<<deadwood-harbour-link>>\n\t\t', expected: 1 }],
-      'Pirate Zephyr': [{ src: '<<getouticon>>', applybefore: '<<deadwood-harbour-zephyr-link>>\n', expected: 1 }],
-      'Smuggler Pub Zephyr': [{ srcmatch: /<<link \[\[[^\]]+\|Smuggler Pub\]\]>>/, applybefore: '<<deadwood-harbour-zephyr-link>>\n', expected: 1 }],
+      'Mer Street': [{ src: '<<merpiericon>>', applybefore: '<<deadwood-reblooms-harbour-link>>\n\t\t', expected: 1 }],
+      'Pirate Zephyr': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-harbour-zephyr-link>>\n', expected: 1 }],
+      'Smuggler Pub Zephyr': [{ srcmatch: /<<link \[\[[^\]]+\|Smuggler Pub\]\]>>/, applybefore: '<<deadwood-reblooms-harbour-zephyr-link>>\n', expected: 1 }],
       'Pirate Return 2': [{ src: '$spear_vessel is "zephyr"', to: '$spear_vessel is "Zephyr"', expected: 1 }]
     }
   });
-  maplebirch.tool.addTo('Journal', 'deadwood-harbour-journal', 'deadwood-pirate-raid-journal', 'deadwood-ghostship-journal');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-harbour-journal', 'deadwood-reblooms-pirate-raid-journal', 'deadwood-reblooms-ghostship-journal');
   // 实际离船时收束囚禁，保留当前页面的剧情与出口。
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-ghostship-interrupted', {
-    cond: () => V.MoreTransformations?.harbour?.captivity?.active && !maplebirch.passage.title.startsWith('Deadwood Ghost Ship '),
+    cond: () => V.MoreTransformations?.harbour?.captivity?.active && !maplebirch.passage.title.startsWith('Deadwood Reblooms Ghost Ship '),
     action: () => {
-      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-ghostship-release "interrupted">>');
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-ghostship-release "interrupted">>');
     }
   });
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-pirate-raid-link', passage: 'Pirate Deck' });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-pirate-raid-link', passage: 'Pirate Deck' });
 
   const ready = (hand: 'left' | 'right') => {
     const target = V.NPCList?.[Number(V[`${hand}target`])];
@@ -122,7 +122,7 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
         value: () => 'deadwoodHarbourBanish',
         color: 'def',
         order: 1,
-        effect: `<<deadwood-harbour-attack '${hand}' 'banish'>>`
+        effect: `<<deadwood-reblooms-harbour-attack '${hand}' 'banish'>>`
       },
       {
         id: `coldmoon-weapon-${hand}`,
@@ -132,7 +132,7 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
         value: () => 'deadwoodHarbourWeapon',
         color: 'def',
         order: 1,
-        effect: `<<deadwood-harbour-attack '${hand}' 'weapon'>>`
+        effect: `<<deadwood-reblooms-harbour-attack '${hand}' 'weapon'>>`
       }
     );
   }

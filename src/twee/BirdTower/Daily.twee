@@ -1,16 +1,16 @@
-:: Deadwood BirdTower Daily Events [widget]
+:: Deadwood Reblooms BirdTower Daily Events [widget]
 /*args[0] - location, args[1] - passageExit*/
-<<widget "deadwood-birdtower-events">>
+<<widget "deadwood-reblooms-birdtower-events">>
   <<if _args[0] and maplebirch.get('BirdTower').selectActive(_args[0])>>
     <<set $childPassageExit to _args[1]>>
-    <<if _bird_candidate_ids.length is 1 or random(0, 100) gt 40>>
-      <<addevent "deadwood-birdtower-single-event">>
+    <<if _bird_candidate_ids.length is 1 or maplebirch.get('DeadwoodReblooms').random.roll(0, 100) gt 40>>
+      <<addevent "deadwood-reblooms-birdtower-single-event">>
     <<else>>
-      <<addevent "deadwood-birdtower-group-event">>
+      <<addevent "deadwood-reblooms-birdtower-group-event">>
     <</if>>
   <</if>>
 <</widget>>
-<<widget "deadwood-birdtower-care-links">>
+<<widget "deadwood-reblooms-birdtower-care-links">>
   <<if $cmonster is 1 and $lactating is 1 and $breastfeedingdisable is "f" and $milk_amount gte 1>>
     <<lanLink ["Nurse (0:30)", "哺乳 (0:30)"] `_args[0] + "BreastFeed"`>>
       <<pass 30>>
@@ -29,12 +29,12 @@
     <<pass 30>>
   <</lanLink>>
 <</widget>>
-<<widget "deadwood-birdtower-single-event">>
-  <<set _bird_child_id to _bird_candidate_ids[random(0,_bird_candidate_ids.length-1)]>>
+<<widget "deadwood-reblooms-birdtower-single-event">>
+  <<set _bird_child_id to _bird_candidate_ids[maplebirch.get('DeadwoodReblooms').random.roll(0,_bird_candidate_ids.length-1)]>>
   <<childSelect _bird_child_id>>
   <<switch $childRecords[_bird_child_id].development.stage>>
     <<case "Fledgling" "Subadult">>
-      <<if random(0,1) is 1>>
+      <<if maplebirch.get('DeadwoodReblooms').random.roll(0,1) is 1>>
         <br>
         <<language>>
           <<option 'EN'>>
@@ -47,7 +47,7 @@
             你轻拍<<childhim>>，<<childhe>><<childgiggles>>动来动去。
         <</language>>
         <br><br>
-        <<deadwood-birdtower-care-links "Deadwood BirdTower ">>
+        <<deadwood-reblooms-birdtower-care-links "Deadwood Reblooms BirdTower ">>
       <<else>>
         <<language>>
           <<option 'EN'>>
@@ -55,7 +55,7 @@
           <<option 'CN'>>
             你看到<<childname>>正在鸟巢里低头啄弄着什么。你一靠近，<<childhe>>立马坐正，<<childgiggles>>。
         <</language>>
-        <<if random(20) is 1>>
+        <<if maplebirch.get('DeadwoodReblooms').random.roll(20) is 1>>
           <<language>>
             <<option 'EN'>>
               You notice a few plucked twigs behind <<childhis>> back. It looks like <<childHe>> was just wrecking the nest.
@@ -78,7 +78,7 @@
         <</lanLink>>
       <</if>>
     <<case "Immature">>
-      <<if random(0,1) is 1>>
+      <<if maplebirch.get('DeadwoodReblooms').random.roll(0,1) is 1>>
         <br>
         <<language>>
           <<option 'EN'>>
@@ -91,7 +91,7 @@
             你抱起<<childhim>>，<<childhe>><<childgiggles>>回拥你。
         <</language>>
         <br><br>
-        <<deadwood-birdtower-care-links "Deadwood BirdTower ">>
+        <<deadwood-reblooms-birdtower-care-links "Deadwood Reblooms BirdTower ">>
       <<else>>
         <<switch $childRecords[_bird_child_id].development.trait>>
           <<case "clumsy">>
@@ -138,7 +138,7 @@
       <</if>>
     <<default>>
       <!--null or "Hatchling" or "Nestling"-->
-      <<if random(0,1) is 1>>
+      <<if maplebirch.get('DeadwoodReblooms').random.roll(0,1) is 1>>
         <<language>>
           <<option 'EN'>>
             You notice your <<childtype>><<childname>> lying in the nest watching you, reaching <<childhands>> out towards you.
@@ -150,7 +150,7 @@
             你抱起<<childhim>>，<<childhe>><<childgiggles>>动来动去。
         <</language>>
         <br><br>
-        <<deadwood-birdtower-care-links "child">>
+        <<deadwood-reblooms-birdtower-care-links "child">>
       <<else>>
         <<language>>
           <<option 'EN'>>
@@ -168,8 +168,8 @@
   <</switch>>
   <br>
 <</widget>>
-<<widget "deadwood-birdtower-group-event">>
-  <<switch random(0,3)>>
+<<widget "deadwood-reblooms-birdtower-group-event">>
+  <<switch maplebirch.get('DeadwoodReblooms').random.roll(0,3)>>
     <<case 0>>
       <<language>>
         <<option 'EN'>>
@@ -178,8 +178,8 @@
           你注意到<<childrenNames _bird_candidate_ids>>正在彼此身上滚来滚去。
       <</language>>
       <br>
-      <<set _child1 to _bird_candidate_ids.pluck()>>
-      <<set _child2 to _bird_candidate_ids.pluck()>>
+      <<set _child1 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
+      <<set _child2 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
       <<language>>
         <<option 'EN'>>
           The children stop now and then to look at each other. After a while, <<childname _child1>> goes around behind <<childSelect _child2>><<childname>> and starts preening <<childhim>>.
@@ -200,8 +200,8 @@
           你注意到孩子们正在巢里吵成一团。
       <</language>>
       <br>
-      <<set _child1 to _bird_candidate_ids.pluck()>>
-      <<set _child2 to _bird_candidate_ids.pluck()>>
+      <<set _child1 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
+      <<set _child2 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
       <<language>>
         <<option 'EN'>>
           <<childname _child1>> is standing on top of <<childname _child2>>, flapping <<childhis>> wings and tearing at <<childsiblings _child2>>'s feathers.
@@ -225,8 +225,8 @@
           你听见巢里传来了焦急的叽喳叫声。
       <</language>>
       <br>
-      <<set _child1 to _bird_candidate_ids.pluck()>>
-      <<set _child2 to _bird_candidate_ids.pluck()>>
+      <<set _child1 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
+      <<set _child2 to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
       <<language>>
         <<option 'EN'>>
           <<childname _child1>> and <<childname _child2>> have their claws caught together; the young hawks flap their wings desperately, but that only wedges them tighter.

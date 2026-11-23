@@ -45,3 +45,7 @@ After completing Gwylan's insight hypnosis, returning to the shop settles 300 dr
 Trinity reduces sanity loss and new dread or fascination by 25%; Ascended reduces them by 50%. Only the stronger effect applies. Opposing experiences first counteract your current state. Resistance applies to what builds up after crossing calm.
 
 With **Revelation: The Book of Return**, shared work, choir practice, temple fieldwork, returning the Ivory Wraith's relic and Lost Lamb dreams also affect sanity or your state of mind. Routine activities share the recovery allowance above.
+
+## Food and drink
+
+Satiety and hydration fall as time passes. What you eat or drink at school, at the Ocean Breeze Café or over a meal shared at home determines what you regain. Takeaway milkshakes count when you drink them. The journal's Products section shows your ingredients and prepared food. The island, the Great Hawk's tower and the livestock area use their own rules.

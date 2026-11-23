@@ -1,7 +1,7 @@
-:: Deadwood Smuggler Pub Widgets [widget]
+:: Deadwood Reblooms Smuggler Pub Widgets [widget]
 
 /* 菜单与点击共用判定，只有本页的小事才使用这份时长和价格。 */
-<<widget 'deadwood-smuggler-pub-check'>>
+<<widget 'deadwood-reblooms-smuggler-pub-check'>>
   <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
   <<set $_pub_terms to {
     tea: {minutes:5, cost:200},
@@ -26,9 +26,9 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-smuggler-pub-action'>>
-  <<deadwood-smuggler-pub-check _args[0]>>
-  <<if !_pub_can or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
+<<widget 'deadwood-reblooms-smuggler-pub-action'>>
+  <<deadwood-reblooms-smuggler-pub-check _args[0]>>
+  <<if !_pub_can or maplebirch.passage.title isnot 'Deadwood Reblooms Smuggler Pub' or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
   <<set $_pub_at to Time.date.timeStamp, _pub_day to Math.floor(Time.days)>>
   /* 先登记限额与茶钱，推进时间中途离场，也不会重复接活或白拿茶。 */
   <<switch _args[0]>>
@@ -44,16 +44,16 @@
   <<set _pub.state.last to $_pub_last>>
   <<pass _pub_term.minutes>>
   /* 重新确认页面、可停留状态和本次记录的引用，强制转场后不结算恢复、工资或技能。 */
-  <<if !_pub?.available or maplebirch.passage.title isnot 'Deadwood Smuggler Pub' or _pub.state.last isnot $_pub_last>><<exit>><</if>>
+  <<if !_pub?.available or maplebirch.passage.title isnot 'Deadwood Reblooms Smuggler Pub' or _pub.state.last isnot $_pub_last>><<exit>><</if>>
   <<set $_pub_last.outcome to 'done'>>
   <<switch $_pub_last.action>>
-    <<case 'tea'>><<deadwood-taste>><<stress -8>><</deadwood-taste>><<tiredness -10>>
+    <<case 'tea'>><<deadwood-reblooms-taste>><<stress -8>><</deadwood-reblooms-taste>><<tiredness -10>>
     <<case 'rest'>><<stress -12>><<tiredness -30>>
     <<case 'work'>><<money 400>><<housekeeping 1>><<tiredness 2>>
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-smuggler-pub-environment'>>
+<<widget 'deadwood-reblooms-smuggler-pub-environment'>>
   <<language>>
     <<option 'EN'>>
       You stand on a wooden platform inside the smugglers' pub. Chairs scrape across the boards and glasses clink. Someone laughs behind a wooden partition. Lanterns hang from thick wooden posts, lighting the bar at the back of the cave. Cups, folded papers and a cloth-covered case occupy the tables nearer the entrance.
@@ -76,13 +76,13 @@
   <</language>><br><br>
 <</widget>>
 
-<<widget 'deadwood-smuggler-pub-menu'>>
+<<widget 'deadwood-reblooms-smuggler-pub-menu'>>
   <<if maplebirch.get('StreetLife')?.smugglerPub.available>>
-    <<icon 'smuggler.png'>><<lanLink ['Spend some time in the pub', '在酒馆里待一会儿'] 'Deadwood Smuggler Pub'>><<endevent>><</lanLink>><br>
+    <<icon 'smuggler.png'>><<lanLink ['Spend some time in the pub', '在酒馆里待一会儿'] 'Deadwood Reblooms Smuggler Pub'>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-smuggler-pub-talk'>>
+<<widget 'deadwood-reblooms-smuggler-pub-talk'>>
   <<switch _args[0]>>
     <<case 'bar'>>
       <<language>>
@@ -108,7 +108,7 @@
   <</switch>><br><br>
 <</widget>>
 
-:: Deadwood Smuggler Pub
+:: Deadwood Reblooms Smuggler Pub
 <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
 <<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
   <<lanSwitch 'You need to reach the smugglers\' pub before you can spend time there.' '你得先到走私者酒馆，才能在这里喝茶或歇脚。'>><br>
@@ -119,7 +119,7 @@
   <<lanSwitch 'You cannot stop for a drink or a rest just now.' '你眼下无法留下喝茶或歇脚。'>><br>
   <<getouticon>><<lanLink ['Return to the pub', '返回酒馆'] 'Smuggler Pub'>><<endevent>><</lanLink>><<exit>>
 <</if>>
-<<deadwood-smuggler-pub-environment>>
+<<deadwood-reblooms-smuggler-pub-environment>>
 
 <<if _pub.state.last and Time.date.timeStamp - _pub.state.last.at lte 3600>>
   <<if _pub.state.last.outcome is 'interrupted'>>
@@ -138,7 +138,7 @@
               杯子捧着很暖。糖粒在勺下化开，茶水却依旧没有滋味。你在桌下放松双腿，慢慢把它喝完。
             <<else>>
               杯子很厚，捧着正好暖手。茶泡得有些浓，你开口要糖，酒保便把糖罐拿了过来。你慢慢喝完，旁边有人给下一只托盘腾出位置。<span class='green'>你稍微放松了一些。</span><</if>>
-        <</language>><<deadwood-taste>><<lstress>><</deadwood-taste>><br><br>
+        <</language>><<deadwood-reblooms-taste>><<lstress>><</deadwood-reblooms-taste>><br><br>
       <<case 'rest'>>
         <<language>>
           <<option 'EN'>>
@@ -194,10 +194,10 @@
   {id:'work', name:['Help clear the tables', '帮忙收拾桌子'], icon:'sponge.png'}
 ]>>
   <<capture _pub _pub_offer _pub_offered_at>>
-    <<deadwood-smuggler-pub-check _pub_offer.id>>
+    <<deadwood-reblooms-smuggler-pub-check _pub_offer.id>>
     <<icon _pub_offer.icon>>
     <<if _pub_can>>
-      <<lanLink _pub_offer.name 'Deadwood Smuggler Pub'>><<deadwood-smuggler-pub-action _pub_offer.id _pub_offered_at>><</lanLink>>
+      <<lanLink _pub_offer.name 'Deadwood Reblooms Smuggler Pub'>><<deadwood-reblooms-smuggler-pub-action _pub_offer.id _pub_offered_at>><</lanLink>>
     <<else>>
       <span class='grey'><<= lanSwitch(_pub_offer.name[0], _pub_offer.name[1])>></span>
     <</if>>
@@ -226,7 +226,7 @@
     <<capture _pub_topic>>
       <<socialiseicon 'ask'>><<lanLink _pub_topic.name>>
         <<if maplebirch.get('StreetLife')?.smugglerPub.available and !$worn.face.type.includes('gag')>>
-          <<replace '#deadwood-smuggler-pub-talk'>><<deadwood-smuggler-pub-talk _pub_topic.id>><</replace>>
+          <<replace '#deadwood-smuggler-pub-talk'>><<deadwood-reblooms-smuggler-pub-talk _pub_topic.id>><</replace>>
         <</if>>
       <</lanLink>><br>
     <</capture>>
@@ -239,10 +239,10 @@
     隔墙后的两张小桌边，一位熟客坐庄玩二十一点，几名客人围着另一桌打德州扑克。硬币和钞票就放在纸牌旁。每次下注，他们都先报清金额，再把钱推到桌子中间。
 <</language>><br><br>
 <<if _pub.gamblingAvailable>>
-  <<icon 'casino/blackjack.png'>><<lanLink ['Join the cash blackjack table', '加入现金二十一点牌桌'] 'Deadwood Smuggler Pub Blackjack'>>
+  <<icon 'casino/blackjack.png'>><<lanLink ['Join the cash blackjack table', '加入现金二十一点牌桌'] 'Deadwood Reblooms Smuggler Pub Blackjack'>>
     <<run _pub.cards.enter('blackjack')>>
   <</lanLink>><br>
-  <<icon 'casino/holdem.png'>><<lanLink ["Join the cash hold'em table", '加入现金德州扑克牌桌'] 'Deadwood Smuggler Pub Holdem'>>
+  <<icon 'casino/holdem.png'>><<lanLink ["Join the cash hold'em table", '加入现金德州扑克牌桌'] 'Deadwood Reblooms Smuggler Pub Holdem'>>
     <<run _pub.cards.enter('holdem')>>
   <</lanLink>><br>
 <<else>>

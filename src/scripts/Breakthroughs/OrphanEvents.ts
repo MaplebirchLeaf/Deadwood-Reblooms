@@ -3,7 +3,7 @@
 export default function OrphanEvents(maplebirch: typeof window.maplebirch): void {
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-ominous-mirror', {
     extra: { passage: ['Mirror'] },
-    output: 'deadwood-ominous-mirror-entry',
+    output: 'deadwood-reblooms-ominous-mirror-entry',
     cond: () =>
       V.Breakthroughs != null &&
       !V.replayScene &&
@@ -32,16 +32,16 @@ export default function OrphanEvents(maplebirch: typeof window.maplebirch): void
           applybefore:
             '\t\t<<case 16>>\n' +
             '\t\t\t<<if $fame.sex lte 50 or $fame.rape lte 50 or $fame.bestiality lte 50>>\n' +
-            '\t\t\t\t<<deadwood-orphan-event "doctor">>\n' +
+            '\t\t\t\t<<deadwood-reblooms-orphan-event "doctor">>\n' +
             '\t\t\t<<else>>\n' +
-            '\t\t\t\t<<deadwood-orphan-skip>>\n' +
+            '\t\t\t\t<<deadwood-reblooms-orphan-skip>>\n' +
             '\t\t\t<</if>>\n' +
             '\t\t<<case 17>>\n' +
-            '\t\t\t<<deadwood-orphan-event "judge">>\n' +
+            '\t\t\t<<deadwood-reblooms-orphan-event "judge">>\n' +
             '\t\t<<case 18>>\n' +
-            '\t\t\t<<deadwood-orphan-event "masturbation">>\n' +
+            '\t\t\t<<deadwood-reblooms-orphan-event "masturbation">>\n' +
             '\t\t<<case 19>>\n' +
-            '\t\t\t<<deadwood-orphan-event "erection">>\n',
+            '\t\t\t<<deadwood-reblooms-orphan-event "erection">>\n',
           expected: 1
         }
       ]

@@ -18,7 +18,7 @@ export default function Insurance(maplebirch: typeof window.maplebirch): void {
       'Hospital Parasite': [
         {
           srcmatch: /<<link \[\[[^\]\r\n]+\|Hospital Parasite Private\]\]>>\s*<<money -25000 ["']hospitalParasiteRemoval["']>>\s*<<\/link>>/,
-          to: '<<deadwood-hospital-private-link>>',
+          to: '<<deadwood-reblooms-hospital-private-link>>',
           expected: 1
         },
         { srcmatch: /£250(?!\d|\.\d)/, to: '<<printmoney `maplebirch.get("Finance").medical.fee`>>', expected: 1 }

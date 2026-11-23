@@ -19,7 +19,7 @@ export interface DeadwoodRebloomsState {
     };
     swimming: { coached: boolean; requested: boolean };
   };
-  /** 本模组自带的随机数发生器状态，用于替换原版 Math.random 的调用点。 */
+  /** 本模组的玩法随机序列，随存档与历史节点保存。 */
   rand: RandomState;
   /** 贝利房租债务，单位便士。与房贷分开计息，由每周房租事件单独结算。 */
   bailey_rent_debt: number;

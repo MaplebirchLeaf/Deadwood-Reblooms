@@ -2,8 +2,8 @@
 
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Statistics', 'deadwood-birdtower-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-birdtower-cheats');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-birdtower-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-birdtower-cheats');
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:name'),
@@ -28,7 +28,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         },
         {
           srcmatch: /Bird Tower Hunt End Children\]\]>><<set \$bird\.materials\.lurkers -=1>>/g,
-          to: 'Deadwood BirdTower Hunt End Food]]>><<deadwood-birdtower-feed>>',
+          to: 'Deadwood Reblooms BirdTower Hunt End Food]]>><<deadwood-reblooms-birdtower-feed>>',
           expected: 2
         },
         {
@@ -38,12 +38,12 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         },
         {
           src: '<<if $_lurkerLoot gte 1>>',
-          applybefore: '<<deadwood-birdtower-hunt-loot $_lurkerLoot>><<set $_lurkerLoot -= _birdtower_fed>>\n',
+          applybefore: '<<deadwood-reblooms-birdtower-hunt-loot $_lurkerLoot>><<set $_lurkerLoot -= _birdtower_fed>>\n',
           expected: 1
         },
         {
           src: '<<case "nest">>',
-          applybefore: '<<case "otherNest">><<deadwood-birdtower-nest-upgrade $_upgrade>>\n',
+          applybefore: '<<case "otherNest">><<deadwood-reblooms-birdtower-nest-upgrade $_upgrade>>\n',
           expected: 1
         }
       ],
@@ -51,17 +51,17 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         {
           src: '<<case "lurkerEat">>',
           applybefore:
-            '<<case "beg" "GreatHawk" "weather" "GoldRing" "Fledgling_fly" "explore" "Fledgling_preen" "Fledgling_perch" "Subadult_fly" "Subadult_preen" "Subadult_perch" "rest" "hunting">><<deadwood-birdtower-child-activity _args[0]>>\n',
+            '<<case "beg" "GreatHawk" "weather" "GoldRing" "Fledgling_fly" "explore" "Fledgling_preen" "Fledgling_perch" "Subadult_fly" "Subadult_preen" "Subadult_perch" "rest" "hunting">><<deadwood-reblooms-birdtower-child-activity _args[0]>>\n',
           expected: 1
         },
         {
           src: '<<if $childRecords[_args[0]].development.interactionsTotal>>',
-          applybefore: '<<deadwood-birdtower-child-feeding _args[0]>>\n',
+          applybefore: '<<deadwood-reblooms-birdtower-child-feeding _args[0]>>\n',
           expected: 1
         },
         {
           src: '<<widget "hawkChildActivity">>\n\t<span class="no-numberify">',
-          applyafter: '<<deadwood-birdtower-child-growth _args[0]>>',
+          applyafter: '<<deadwood-reblooms-birdtower-child-growth _args[0]>>',
           expected: 1
         }
       ]
@@ -75,61 +75,61 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         },
         {
           src: '<<effects>>',
-          applyafter: '<<deadwood-birdtower-nest-growth>>',
+          applyafter: '<<deadwood-reblooms-birdtower-nest-growth>>',
           expected: 1
         }
       ],
       'Childrens Home': [
         {
           src: '<<childrenEvents $location $passage>>',
-          to: '<<if $location is "tower">><<deadwood-birdtower-events $location $passage>><<else>><<childrenEvents $location $passage>><</if>>',
+          to: '<<if $location is "tower">><<deadwood-reblooms-birdtower-events $location $passage>><<else>><<childrenEvents $location $passage>><</if>>',
           expected: 1
         }
       ],
       'Children Activity Events': [
         {
           srcmatch: /<<link \[\[[^\]\r\n]*\|Childrens Home\]\]>><<unset \$childActivityEvent>><<endevent>><<\/link>>/,
-          to: '<<deadwood-birdtower-activity-return>>',
+          to: '<<deadwood-reblooms-birdtower-activity-return>>',
           expected: 1
         }
       ],
       'Bird Tower': [
         {
           src: '<<if $bird.clean gte 100>>',
-          applybefore: '<<deadwood-birdtower-nest-link>>',
+          applybefore: '<<deadwood-reblooms-birdtower-nest-link>>',
           expected: 1
         },
         {
           src: '<<bird_schedule>>',
-          applyafter: '<<deadwood-birdtower-fledgling>>',
+          applyafter: '<<deadwood-reblooms-birdtower-fledgling>>',
           expected: 1
         }
       ],
       'Bird Hunt Start Alone': [
         {
           src: '<<effects>>',
-          applyafter: '<<deadwood-birdtower-hunt-invitation>>',
+          applyafter: '<<deadwood-reblooms-birdtower-hunt-invitation>>',
           expected: 1
         }
       ],
       Moor: [
         {
           src: '<<elseif $eventskip is 0>>',
-          applyafter: '<<deadwood-birdtower-moor-event>>',
+          applyafter: '<<deadwood-reblooms-birdtower-moor-event>>',
           expected: 1
         }
       ],
       'Bird Tower Rainwater Pool': [
         {
           src: '<<if $bird.activity is "bathe" and $bird.state is "home">>',
-          applyafter: '<<deadwood-birdtower-pool-link>>',
+          applyafter: '<<deadwood-reblooms-birdtower-pool-link>>',
           expected: 1
         }
       ],
       'Bird Hunt Event': [
         {
           src: '<<if Weather.bloodMoon>>',
-          applybefore: '<<deadwood-birdtower-hunt-trespasser>>',
+          applybefore: '<<deadwood-reblooms-birdtower-hunt-trespasser>>',
           expected: 1
         }
       ],
@@ -137,21 +137,21 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         {
           src: '<<birdEggLayEvent "perch">>',
           applyafter:
-            '\n<<elseif maplebirch.get("BirdTower").at("tower").some(child => child.development.grow_hint_subadult is 1) and $bird.state is "home" and ["groom","sing"].includes($bird.activity) and Weather.precipitation isnot "rain">>\n<<deadwood-birdtower-first-flight>>\n',
+            '\n<<elseif maplebirch.get("BirdTower").at("tower").some(child => child.development.grow_hint_subadult is 1) and $bird.state is "home" and ["groom","sing"].includes($bird.activity) and Weather.precipitation isnot "rain">>\n<<deadwood-reblooms-birdtower-first-flight>>\n',
           expected: 1
         }
       ],
       'Bird Tower Hunt Ask': [
         {
           src: '<<if $bird.hunts.unlocked is false>>',
-          applybefore: '<<deadwood-birdtower-first-hunt>>',
+          applybefore: '<<deadwood-reblooms-birdtower-first-hunt>>',
           expected: 1
         }
       ],
       'Bird Hunt Ambush Point': [
         {
           src: '<<effects>>',
-          applyafter: '<<deadwood-birdtower-hunt-ambush>>',
+          applyafter: '<<deadwood-reblooms-birdtower-hunt-ambush>>',
           expected: 1
         }
       ],
@@ -159,7 +159,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
         {
           // 先让同行鹰崽分食原版战利品，再清空这次队伍。
           src: '<<flight_hunt_loot>>\n<</if>>',
-          applyafter: '\n<<deadwood-birdtower-hunt-clear>>',
+          applyafter: '\n<<deadwood-reblooms-birdtower-hunt-clear>>',
           expected: 1
         }
       ]

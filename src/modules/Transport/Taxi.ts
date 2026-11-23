@@ -1,5 +1,6 @@
 // ./src/modules/Transport/Taxi.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/transport/taxi.json';
 import type Transport from '../Transport';
 import type { Vehicle, VehicleModel } from './Catalog';
@@ -90,11 +91,13 @@ export default class Taxi {
   }
 
   public get atDesk(): boolean {
-    return this.transport.core.passage.title === 'Deadwood Transport Taxi' && this.transport.point === 'harvest' && Time.hour >= 8 && Time.hour < 18;
+    return this.transport.core.passage.title === 'Deadwood Reblooms Transport Taxi' && this.transport.point === 'harvest' && Time.hour >= 8 && Time.hour < 18;
   }
 
   private get scene(): boolean {
-    return ['Deadwood Transport Taxi', 'Deadwood Transport Taxi Dispatch', 'Deadwood Transport Taxi Pickup', 'Deadwood Transport Travel'].includes(this.transport.core.passage.title);
+    return ['Deadwood Reblooms Transport Taxi', 'Deadwood Reblooms Transport Taxi Dispatch', 'Deadwood Reblooms Transport Taxi Pickup', 'Deadwood Reblooms Transport Travel'].includes(
+      this.transport.core.passage.title
+    );
   }
 
   public get canRegister(): boolean {
@@ -135,7 +138,7 @@ export default class Taxi {
 
   public start(mode: Shift['mode'], id?: number): boolean {
     const transport = this.transport;
-    const menu = transport.core.passage.title === 'Deadwood Transport Menu' && !transport.state.commute && !transport.state.passengers.length;
+    const menu = transport.core.passage.title === 'Deadwood Reblooms Transport Menu' && !transport.state.commute && !transport.state.passengers.length;
     if ((!this.atDesk && !menu) || !this.eligible || this.active || !this.state.registered) return false;
     if (!transport.catalog.routes.some(route => route.id === transport.point && route.terrain === 'road' && route.id !== 'farmland')) return false;
     if (mode === 'fleet' && !this.atDesk) return false;
@@ -174,18 +177,18 @@ export default class Taxi {
   }
 
   public refresh(): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Transport Taxi Dispatch' || !this.available || this.state.job || !this.transport.canDepart) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.available || this.state.job || !this.transport.canDepart) return false;
     this.state.offers = [];
     this.state.receipt = null;
     this.state.notice = null;
     this.wikify(`<<pass ${terms.refresh_minutes}>>`);
-    if (!this.available || this.transport.core.passage.title !== 'Deadwood Transport Taxi Dispatch' || !this.transport.canDepart) return false;
+    if (!this.available || this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.transport.canDepart) return false;
     const model = this.transport.model!;
     const requests = terms.requests.filter(request => {
       const open = request.start < request.end ? Time.hour >= request.start && Time.hour < request.end : Time.hour >= request.start || Time.hour < request.end;
       return open && request.people <= model.seats && request.cargo <= model.cargo && (request.kind !== 'appointment' || model.id === 'luxury_saloon');
     });
-    const rand = this.transport.core.get('DeadwoodReblooms')!.rand;
+    const rand = Random.current.source;
     for (let index = 0; index < 3 && requests.length; index++) {
       const request = requests.splice(rand.int(requests.length - 1), 1)[0];
       const from = request.from[rand.int(request.from.length - 1)];
@@ -231,7 +234,7 @@ export default class Taxi {
   }
 
   public accept(id: number): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Transport Taxi Dispatch' || !this.canAccept(id)) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.canAccept(id)) return false;
     const offer = this.offers.find(offer => offer.id === id)!;
     const minutes = this.transport.journeyMinutes(this.transport.model!, this.transport.catalog.distance(this.transport.point!, offer.from)!);
     this.state.job = { ...offer, phase: this.transport.point === offer.from ? 'boarding' : 'pickup', pickup_by: this.now + minutes + 15, arrive_by: 0, service: 'ordinary', tip: 0 };
@@ -249,7 +252,12 @@ export default class Taxi {
 
   public validLeg(leg: TaxiLeg, destination: string): boolean {
     const title = this.transport.core.passage.title;
-    return this.available && !this.expired && this.destination(leg) === destination && (leg === 'return' ? title === 'Deadwood Transport Taxi Dispatch' : title === 'Deadwood Transport Taxi Pickup');
+    return (
+      this.available &&
+      !this.expired &&
+      this.destination(leg) === destination &&
+      (leg === 'return' ? title === 'Deadwood Reblooms Transport Taxi Dispatch' : title === 'Deadwood Reblooms Transport Taxi Pickup')
+    );
   }
 
   public arrive(leg: TaxiLeg): void {
@@ -260,7 +268,7 @@ export default class Taxi {
 
   public get waiting(): boolean {
     return (
-      this.transport.core.passage.title === 'Deadwood Transport Taxi Pickup' &&
+      this.transport.core.passage.title === 'Deadwood Reblooms Transport Taxi Pickup' &&
       this.available &&
       this.state.job?.phase === 'boarding' &&
       this.transport.point === this.state.job.from &&
@@ -311,13 +319,13 @@ export default class Taxi {
   }
 
   public get waitingForRoad(): boolean {
-    return this.available && this.transport.core.passage.title === 'Deadwood Transport Taxi Pickup' && this.state.job?.phase === 'riding' && this.transport.point === this.state.job.from;
+    return this.available && this.transport.core.passage.title === 'Deadwood Reblooms Transport Taxi Pickup' && this.state.job?.phase === 'riding' && this.transport.point === this.state.job.from;
   }
 
   public pay(accept_short = false): boolean {
     const job = this.state.job;
     const shift = this.state.shift;
-    if (!this.available || this.transport.core.passage.title !== 'Deadwood Transport Travel' || !job || !shift || !this.farePending) return false;
+    if (!this.available || this.transport.core.passage.title !== 'Deadwood Reblooms Transport Travel' || !job || !shift || !this.farePending) return false;
     const late = this.now > job.arrive_by;
     const disputed = job.event === 'dispute';
     const recovered = !disputed || (!accept_short && window.currentSkillValue('skulduggery') >= 300);
@@ -348,7 +356,11 @@ export default class Taxi {
   }
 
   public cancel(): boolean {
-    if (!this.available || !this.state.job || !['Deadwood Transport Taxi Pickup', 'Deadwood Transport Taxi Dispatch', 'Deadwood Transport Travel'].includes(this.transport.core.passage.title))
+    if (
+      !this.available ||
+      !this.state.job ||
+      !['Deadwood Reblooms Transport Taxi Pickup', 'Deadwood Reblooms Transport Taxi Dispatch', 'Deadwood Reblooms Transport Travel'].includes(this.transport.core.passage.title)
+    )
       return false;
     this.state.notice = this.now > this.state.job.pickup_by && ['pickup', 'boarding'].includes(this.state.job.phase) ? 'expired' : 'cancelled';
     this.state.job = null;
@@ -364,7 +376,7 @@ export default class Taxi {
   }
 
   public finish(recovery = false): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Transport Taxi Dispatch' || !this.available || this.state.job) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.available || this.state.job) return false;
     const shift = this.state.shift!;
     const fleet = shift.fleet;
     if (fleet && (fleet.point !== 'harvest' || fleet.stolen)) {
@@ -390,7 +402,7 @@ export default class Taxi {
   }
 
   public resume(): boolean {
-    if (!this.active || !this.transport.ready || (!this.atDesk && this.transport.core.passage.title !== 'Deadwood Transport Menu' && !this.transport.canApproach)) return false;
+    if (!this.active || !this.transport.ready || (!this.atDesk && this.transport.core.passage.title !== 'Deadwood Reblooms Transport Menu' && !this.transport.canApproach)) return false;
     const vehicle = this.state.shift!.fleet ?? this.transport.state.vehicles.find(vehicle => vehicle.id === this.state.shift!.vehicle);
     if (!vehicle || vehicle.point !== this.transport.point || vehicle.garage !== null) return false;
     this.transport.state.selected = vehicle.id;

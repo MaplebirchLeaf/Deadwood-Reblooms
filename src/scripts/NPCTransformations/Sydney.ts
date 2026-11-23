@@ -38,7 +38,7 @@ export default function Sydney(maplebirch: MaplebirchCore): void {
   maplebirch.tool.inject({
     widgetPassage: {
       // 只在悉尼本人的完整收尾结算，不叠加公共高潮或场景刷新入口。
-      'Widgets Ejaculation-SYDNEY': [{ src: '<</widget>>', applybefore: '\t<<if _args[0] isnot "short">><<deadwood-sydney-angelic>><</if>>\n', expected: 1 }],
+      'Widgets Ejaculation-SYDNEY': [{ src: '<</widget>>', applybefore: '\t<<if _args[0] isnot "short">><<deadwood-reblooms-sydney-angelic>><</if>>\n', expected: 1 }],
       'Widgets Temple': [
         {
           // 共同行为在点击并完成祈祷后才结算，保留原版事件与时间优先级。
@@ -48,10 +48,10 @@ export default function Sydney(maplebirch: MaplebirchCore): void {
         },
         {
           src: '<<pass 60>><<set $phase to 2>>',
-          applyafter: '<<if $_steadfast and $passage is $_source and Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) is $_day>><<deadwood-sydney-steadfast>><</if>>',
+          applyafter: '<<if $_steadfast and $passage is $_source and Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) is $_day>><<deadwood-reblooms-sydney-steadfast>><</if>>',
           expected: 1
         },
-        { src: '<<lawareness>><<lstress>><<larousal>>', applyafter: '<<if _sydneyPray>><<deadwood-sydney-steadfast "hint">><</if>>', expected: 1 }
+        { src: '<<lawareness>><<lstress>><<larousal>>', applyafter: '<<if _sydneyPray>><<deadwood-reblooms-sydney-steadfast "hint">><</if>>', expected: 1 }
       ]
     }
   });
@@ -64,7 +64,7 @@ export default function Sydney(maplebirch: MaplebirchCore): void {
         const vow = C.npc.Sydney?.virginity.temple === true;
         const result = next();
         // 原版先判断誓约对象、梦境与身体部位，形态迁移只读取它结算后的悉尼本人状态。
-        maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-sydney-fall ${vow}>>`);
+        maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sydney-fall ${vow}>>`);
         return result;
       }
       if (V.consensual !== 1) return next();
@@ -109,7 +109,7 @@ export default function Sydney(maplebirch: MaplebirchCore): void {
     action({ prevDate, currentDate }) {
       // 框架跨多日只发一次事件，日范围交给 Twee 按当前人物状态结算。
       const seconds = TimeConstants.secondsPerDay;
-      maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-sydney-divine ${Math.floor(prevDate!.timeStamp / seconds)} ${Math.floor(currentDate!.timeStamp / seconds)}>>`);
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sydney-divine ${Math.floor(prevDate!.timeStamp / seconds)} ${Math.floor(currentDate!.timeStamp / seconds)}>>`);
     }
   });
 }

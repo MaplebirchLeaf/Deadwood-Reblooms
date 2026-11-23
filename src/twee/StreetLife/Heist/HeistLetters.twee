@@ -1,8 +1,8 @@
-:: Deadwood Street Heist Letters Widgets [widget]
+:: Deadwood Reblooms Street Heist Letters Widgets [widget]
 
 <!-- 纸条不署名、不把联络人写进同一张名单。已读历史保存在本案线索里。 -->
-<<widget 'deadwood-heist-letters-check'>>
-  <<deadwood-heist-aftermath-check>><<set _letter_kind to ''>>
+<<widget 'deadwood-reblooms-heist-letters-check'>>
+  <<deadwood-reblooms-heist-aftermath-check>><<set _letter_kind to ''>>
   <<if !_aftermath_active>><<exit>><</if>>
   <<set _letter_due to Number(_aftermath.leads.find(item => item.startsWith('meeting_day:'))?.split(':')[1] ?? -1)>>
   <<if !_aftermath.letter_read>>
@@ -22,45 +22,45 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-letters-entry'>>
-  <<deadwood-heist-letters-check>>
+<<widget 'deadwood-reblooms-heist-letters-entry'>>
+  <<deadwood-reblooms-heist-letters-check>>
   <<if !_aftermath_ok or (!_letter_kind and !(_aftermath.stage is 6 and !_aftermath.leads.includes('letter:reply_sent'))) or !(($passage is 'Bedroom' and $location is 'home') or ($passage is 'Smuggler Pub' and _aftermath_work.atMeeting))>><<exit>><</if>>
   <<icon 'street/document-envelope.png'>><<lanLink `!_letter_kind ? ['Leave a short reply', '留一句简短的回话'] : _letter_kind === 'initial' ? ['Read the folded note left for you', '读留给你的折叠便笺'] : ['Read the new folded note', '读新留下的折叠便笺']`>>
-    <<deadwood-heist-letters-check>>
-    <<if _aftermath_ok and (_letter_kind or (_aftermath.stage is 6 and !_aftermath.leads.includes('letter:reply_sent'))) and (($passage is 'Bedroom' and $location is 'home') or ($passage is 'Smuggler Pub' and _aftermath_work.atMeeting))>><<endevent>><<goto 'Deadwood Street Heist Letter'>><</if>>
+    <<deadwood-reblooms-heist-letters-check>>
+    <<if _aftermath_ok and (_letter_kind or (_aftermath.stage is 6 and !_aftermath.leads.includes('letter:reply_sent'))) and (($passage is 'Bedroom' and $location is 'home') or ($passage is 'Smuggler Pub' and _aftermath_work.atMeeting))>><<endevent>><<goto 'Deadwood Reblooms Street Heist Letter'>><</if>>
   <</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-heist-letters-read'>>
+<<widget 'deadwood-reblooms-heist-letters-read'>>
   <<set $_letter_kind to _args[0], $_letter_record to maplebirch.get('StreetLife')?.heist.state.campaign>>
-  <<deadwood-heist-letters-check>><<set _letter_done to false>>
-  <<if !_aftermath_ok or $passage isnot 'Deadwood Street Heist Letter' or !['home', 'underground'].includes($location) or $_letter_kind isnot _letter_kind or !['initial', 'inquiry', 'missed', 'escort', 'trade_missed', 'trade_default', 'reply'].includes($_letter_kind) or _aftermath.leads.includes('letter:read:' + $_letter_kind)>><<exit>><</if>>
-  <<pass 1>><<deadwood-heist-letters-check>>
-  <<if !_aftermath_ok or _aftermath_campaign isnot $_letter_record or $passage isnot 'Deadwood Street Heist Letter' or !['home', 'underground'].includes($location) or _aftermath.leads.includes('letter:read:' + $_letter_kind)>><<exit>><</if>>
+  <<deadwood-reblooms-heist-letters-check>><<set _letter_done to false>>
+  <<if !_aftermath_ok or $passage isnot 'Deadwood Reblooms Street Heist Letter' or !['home', 'underground'].includes($location) or $_letter_kind isnot _letter_kind or !['initial', 'inquiry', 'missed', 'escort', 'trade_missed', 'trade_default', 'reply'].includes($_letter_kind) or _aftermath.leads.includes('letter:read:' + $_letter_kind)>><<exit>><</if>>
+  <<pass 1>><<deadwood-reblooms-heist-letters-check>>
+  <<if !_aftermath_ok or _aftermath_campaign isnot $_letter_record or $passage isnot 'Deadwood Reblooms Street Heist Letter' or !['home', 'underground'].includes($location) or _aftermath.leads.includes('letter:read:' + $_letter_kind)>><<exit>><</if>>
   <<run _aftermath.leads.push('letter:read:' + $_letter_kind)>>
   <<if $_letter_kind is 'initial'>><<set _aftermath.letter_read to true, _aftermath.stage to Math.max(1, _aftermath.stage)>><</if>>
   <<set _letter_done to true>>
 <</widget>>
 
 <!-- 回信与读信分别提交，避免页面回调跨 widget 时丢失本次记录引用。 -->
-<<widget 'deadwood-heist-letters-reply'>>
-  <<deadwood-heist-aftermath-check>><<set _letter_done to false>>
-  <<if !_aftermath_ok or $passage isnot 'Deadwood Street Heist Letter' or $location isnot 'underground' or _aftermath.stage isnot 6 or _aftermath.leads.includes('letter:reply_sent')>><<exit>><</if>>
-  <<set $_letter_record to _aftermath_campaign>><<pass 5>><<deadwood-heist-aftermath-check>>
-  <<if !_aftermath_ok or _aftermath_campaign isnot $_letter_record or $passage isnot 'Deadwood Street Heist Letter' or $location isnot 'underground' or _aftermath.stage isnot 6 or _aftermath.leads.includes('letter:reply_sent')>><<exit>><</if>>
+<<widget 'deadwood-reblooms-heist-letters-reply'>>
+  <<deadwood-reblooms-heist-aftermath-check>><<set _letter_done to false>>
+  <<if !_aftermath_ok or $passage isnot 'Deadwood Reblooms Street Heist Letter' or $location isnot 'underground' or _aftermath.stage isnot 6 or _aftermath.leads.includes('letter:reply_sent')>><<exit>><</if>>
+  <<set $_letter_record to _aftermath_campaign>><<pass 5>><<deadwood-reblooms-heist-aftermath-check>>
+  <<if !_aftermath_ok or _aftermath_campaign isnot $_letter_record or $passage isnot 'Deadwood Reblooms Street Heist Letter' or $location isnot 'underground' or _aftermath.stage isnot 6 or _aftermath.leads.includes('letter:reply_sent')>><<exit>><</if>>
   <<run _aftermath.leads.pushUnique('letter:reply_sent')>><<set _letter_done to true>>
 <</widget>>
 
-<<widget 'deadwood-heist-letters-journal'>>
-  <<deadwood-heist-letters-check>>
+<<widget 'deadwood-reblooms-heist-letters-journal'>>
+  <<deadwood-reblooms-heist-letters-check>>
   <<if _aftermath_active and _aftermath.stage is 6 and !_aftermath.leads.includes('letter:reply_sent') and !_letter_kind>><<lanSwitch 'A short reply can be left at the smugglers’ pub.' '可以去走私者酒馆留下一句简短的回话。'>><br>
   <<elseif _aftermath_active and _letter_kind>><span class='blue'><<lanSwitch 'A new folded note can be collected in your orphanage bedroom or at the smugglers’ pub.' '孤儿院卧室或走私者酒馆有新留下的折叠便笺，可以取来看看。'>></span><br><</if>>
 <</widget>>
 
-:: Deadwood Street Heist Letter
-<<deadwood-heist-letters-check>>
-<<if !_aftermath_ok or !['home', 'underground'].includes($location)>><<deadwood-heist-aftermath-unavailable>><<exit>><</if>>
-<<effects>><<deadwood-heist-letters-check>>
+:: Deadwood Reblooms Street Heist Letter
+<<deadwood-reblooms-heist-letters-check>>
+<<if !_aftermath_ok or !['home', 'underground'].includes($location)>><<deadwood-reblooms-heist-aftermath-unavailable>><<exit>><</if>>
+<<effects>><<deadwood-reblooms-heist-letters-check>>
 <<if !_aftermath_ok>><<exit>><</if>>
 <<if !_letter_kind>><<set _letter_kind to _aftermath.leads.filter(item => item.startsWith('letter:read:')).at(-1)?.split(':')[2] ?? 'initial'>><</if>>
 <<language>>
@@ -132,19 +132,19 @@
 <<if !_aftermath.leads.includes('letter:read:' + _letter_kind)>>
   <<capture _letter_kind>>
     <<icon 'street/document-envelope.png'>><<lanLink ['Put the note away (0:01)', '收好便笺 (0:01)']>>
-      <<deadwood-heist-letters-read _letter_kind>>
-      <<if _letter_done>><<goto 'Deadwood Street Heist Letter'>><<else>><<deadwood-heist-aftermath-feedback>><</if>>
+      <<deadwood-reblooms-heist-letters-read _letter_kind>>
+      <<if _letter_done>><<goto 'Deadwood Reblooms Street Heist Letter'>><<else>><<deadwood-reblooms-heist-aftermath-feedback>><</if>>
     <</lanLink>><br>
   <</capture>>
 <</if>>
 <<if _aftermath.stage is 6 and !_aftermath.leads.includes('letter:reply_sent')>>
   <<if $location is 'underground'>>
   <<icon 'street/document-envelope.png'>><<lanLink ['Leave a reply at the bar (0:05)', '在吧台留下回话 (0:05)']>>
-    <<deadwood-heist-letters-reply>>
-    <<if _letter_done>><<goto 'Deadwood Street Heist Letter'>><<else>><<deadwood-heist-aftermath-feedback>><</if>>
+    <<deadwood-reblooms-heist-letters-reply>>
+    <<if _letter_done>><<goto 'Deadwood Reblooms Street Heist Letter'>><<else>><<deadwood-reblooms-heist-aftermath-feedback>><</if>>
   <</lanLink>><br>
   <<else>><span class='blue'><<lanSwitch 'The reply can be left at the smugglers’ pub.' '回话可以留在走私者酒馆。'>></span><br><</if>>
 <<elseif _aftermath.leads.includes('letter:reply_sent')>>
   <<lanSwitch 'Your short reply has been left behind the bar. No names were included.' '简短的回话已经留在吧台后，没有写谁的名字。'>><br>
 <</if>><br>
-<<deadwood-heist-aftermath-leave>>
+<<deadwood-reblooms-heist-aftermath-leave>>

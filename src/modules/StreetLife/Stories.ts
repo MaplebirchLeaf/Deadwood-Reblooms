@@ -83,7 +83,7 @@ export default class Stories {
       const chain = terms.chains[id];
       return chain.stages[record.stage].flatMap(target => {
         const site = terms.sites[target.site as keyof typeof terms.sites];
-        const atSite = this.street.core.passage.title === site.passage || (target.site === 'smuggler' && this.street.core.passage.title === 'Deadwood Street Work');
+        const atSite = this.street.core.passage.title === site.passage || (target.site === 'smuggler' && this.street.core.passage.title === 'Deadwood Reblooms Street Work');
         return atSite &&
           V.location === site.location &&
           Time.hour >= site.open &&

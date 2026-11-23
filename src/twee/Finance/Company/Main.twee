@@ -1,12 +1,12 @@
 :: Deadwood Reblooms Company Widgets [widget]
 
-<<widget 'deadwood-company-registration-link'>>
+<<widget 'deadwood-reblooms-company-registration-link'>>
   <<if !maplebirch.get('Finance').company.state.name and maplebirch.get('Finance').company.available and maplebirch.get('Finance').company.open>>
     <<icon 'company/registration.png'>><<lanLink ['Ask about registering a business', '询问企业登记'] 'Deadwood Reblooms Company Registration'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-company-office-link'>>
+<<widget 'deadwood-reblooms-company-office-link'>>
   <<set _company to maplebirch.get('Finance').company>>
   <<if _company.state.name and _company.available and _company.open and $officecomplaints lt 10 and !($managerLove gte 10 and _avery_available is 'office unlock')>>
     <<if _company.state.office>>
@@ -17,7 +17,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-company-header'>>
+<<widget 'deadwood-reblooms-company-header'>>
   <<set _company to maplebirch.get('Finance').company>>
   <<set _company_state to _company.state>>
   <<set $outside to 0>>
@@ -31,7 +31,7 @@
   <<effects>>
 <</widget>>
 
-<<widget 'deadwood-company-return'>>
+<<widget 'deadwood-reblooms-company-return'>>
   <br><<getouticon>>
   <<lanLink `$Finance.company.office ? ['Return to your office', '返回自己的办公室'] : ['Return to the lobby', '返回大厅']` `$Finance.company.office ? 'Deadwood Reblooms Company Office' : 'Office Lobby'`>>
     <<if $passage is 'Deadwood Reblooms Company Agreement' and $NPCList[0]?.fullDescription is 'Avery'>><<endevent>><</if>>
@@ -40,7 +40,7 @@
 <</widget>>
 
 <!-- 签约前按所选厂房估算，复用生产日历与迟交扣款，不写入合同或存档进度。 -->
-<<widget 'deadwood-company-estimate'>>
+<<widget 'deadwood-reblooms-company-estimate'>>
   <<set $_company to maplebirch.get('Finance').company, $_industry to maplebirch.get('Finance').industry>>
   <<if currentSkillValue('maths') lt 400 and !($_company.dealing and $_company.staff.accountant)>><<exit>><</if>>
   <<set $_factory to _args[0], $_quote to _args[1]>>
@@ -80,7 +80,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Company Registration
-<<deadwood-company-header 'town'>>
+<<deadwood-reblooms-company-header 'town'>>
 <<if _company.available and _company.open and !_company_state.name>>
   <<language>>
     <<option 'EN'>>
@@ -140,7 +140,7 @@
 <<getouticon>><<lanLink ['Return to the front desk', '返回前台'] 'Town Hall Wait'>><</lanLink>>
 
 :: Deadwood Reblooms Company Lease
-<<deadwood-company-header>>
+<<deadwood-reblooms-company-header>>
 <<if $officejobintro is 1>>
   <<generateManager>><<person1>>
   <<language>>
@@ -172,11 +172,11 @@
     <<if $Finance.company.result is 'leased'>><<pass 10>><</if>>
   <</lanLink>><br>
 <</if>>
-<<deadwood-company-return>>
+<<deadwood-reblooms-company-return>>
 
 :: Deadwood Reblooms Company Office
-<<deadwood-company-header>>
-<<if !_company_state.office>><<deadwood-company-return>><<exit>><</if>>
+<<deadwood-reblooms-company-header>>
+<<if !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <h3><<print _company_state.name>></h3>
 <<language>>
   <<option 'EN'>>
@@ -185,7 +185,7 @@
     盖过章的登记表与租金收据一起放在抽屉里。你把文件夹放上桌，<<if _company.open>>门外传来小推车运送邮件的声音。<<else>>门外的走廊静悄悄的。<</if>>
 <</language>>
 <br><br>
-<<deadwood-company-staff-environment>>
+<<deadwood-reblooms-company-staff-environment>>
 <<if !_company.available or !_company.open>>
   <span class='blue'>
     <<language>>
@@ -289,8 +289,8 @@
 <<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>>
 
 :: Deadwood Reblooms Company Contract
-<<deadwood-company-header>>
-<<if !_company.canOrder>><<deadwood-company-return>><<exit>><</if>>
+<<deadwood-reblooms-company-header>>
+<<if !_company.canOrder>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<set _company_quote to _company.quote>>
 <<language>>
   <<option 'EN'>>
@@ -335,7 +335,7 @@
       <</if>>
   <</language>><br><br>
 <</if>>
-<<deadwood-card 'Supply terms' '供货条款'>>
+<<deadwood-reblooms-card 'Supply terms' '供货条款'>>
   <<lanSwitch 'Batches: ' '批次：'>><span class='blue'><<= _company_quote.batches>></span><br>
   <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date `Math.floor(Time.days) + _company.terms.deliveryDays`>><br>
   <<lanSwitch 'Materials paid at signing: ' '签约时采购原料：'>><<deadwood-reblooms-finance-money _company_quote.materials>><br>
@@ -358,7 +358,7 @@
         取消订单时必须退还预付款，另付工厂的违约金，原料款不退。迟交扣款若超过尾款，多收的预付款也须退回，退清前不能结单。
     <</language>>
   </i></span><br>
-<</deadwood-card>>
+<</deadwood-reblooms-card>>
 <<if currentSkillValue('maths') gte 400 or (_company.dealing and _company.staff.accountant)>>
   <<language>>
     <<option 'EN'>>
@@ -373,7 +373,7 @@
 <<for _company_factory range _company.factories>>
   <<capture _company_factory>>
     <strong><<print maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_company_factory.site].name)>></strong><br>
-    <<deadwood-company-estimate _company_factory _company_quote>>
+    <<deadwood-reblooms-company-estimate _company_factory _company_quote>>
     <<icon 'finance/bank-deposit.png'>><<lanLink ['Sign with an advance (0:10)', '签预付款合同 (0:10)'] 'Deadwood Reblooms Company Result'>>
       <<set $Finance.company.result to _company.take(_company_factory.site, false) ? 'advance' : 'failed'>>
       <<if $Finance.company.result is 'advance'>><<pass 10>><</if>>
@@ -384,11 +384,11 @@
     <</lanLink>><br><br>
   <</capture>>
 <</for>>
-<<deadwood-company-return>>
+<<deadwood-reblooms-company-return>>
 
 :: Deadwood Reblooms Company Collection
-<<deadwood-company-header>>
-<<if !_company.available or !_company.open or _company_state.contract?.stage isnot 'disputed'>><<deadwood-company-return>><<exit>><</if>>
+<<deadwood-reblooms-company-header>>
+<<if !_company.available or !_company.open or _company_state.contract?.stage isnot 'disputed'>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
     The accounts clerk compares your invoice with a delivery receipt. "The goods are here. The transfer hasn't been authorised."
@@ -409,11 +409,11 @@
   <<set $Finance.company.result to _company.collect(true) ? 'discount' : 'failed'>>
   <<if $Finance.company.result is 'discount'>><<pass 5>><<stress 2>><</if>>
 <</lanLink>><br>
-<<deadwood-company-return>>
+<<deadwood-reblooms-company-return>>
 
 :: Deadwood Reblooms Company Agreement
-<<deadwood-company-header>>
-<<if !_company.meeting or (!_company_state.agreement and !_company.eligible)>><<deadwood-company-return>><<exit>><</if>>
+<<deadwood-reblooms-company-header>>
+<<if !_company.meeting or (!_company_state.agreement and !_company.eligible)>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<set _company_first_meeting to C.npc.Avery.init isnot 1>>
 <<npc 'Avery'>><<person1>>
 <<language>>
@@ -458,12 +458,12 @@
         “采购照普通计划执行。你这边的条款要改，还是得我们两个签字。”
       <</if>>
   <</language>><br><br>
-  <<deadwood-card 'Current supply schedule' '当前供货安排'>>
+  <<deadwood-reblooms-card 'Current supply schedule' '当前供货安排'>>
     <<lanSwitch 'Batches per new order: ' '新订单批次：'>><span class='blue'><<= _company.quote.batches>></span><br>
     <<lanSwitch 'Advance per new order: ' '新订单预付款：'>><<deadwood-reblooms-finance-money _company.quote.advance>><br>
     <<lanSwitch 'Price per new order: ' '新订单总价：'>><<deadwood-reblooms-finance-money _company.quote.total>><br>
     <<lanSwitch 'Signed orders keep their original quantity, price and advance.' '已签订单的数量、总价与预付款照旧。'>>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</if>>
 <<if !_company_state.agreement and _company.eligible>>
   <<language>>
@@ -522,11 +522,11 @@
   <</language>>
   <br>
 <</if>>
-<<deadwood-company-return>>
+<<deadwood-reblooms-company-return>>
 
 :: Deadwood Reblooms Company Result
 <<if $NPCList[0]?.fullDescription is 'Avery'>><<endevent>><</if>>
-<<deadwood-company-header `$Finance.company.result === 'registered' ? 'town' : 'office'`>>
+<<deadwood-reblooms-company-header `$Finance.company.result === 'registered' ? 'town' : 'office'`>>
 <<switch _company_state.result>>
   <<case 'registered'>>
     <<language>>
@@ -619,5 +619,5 @@
 <<if _company_state.result is 'registered'>>
   <<getouticon>><<lanLink ['Return to the front desk', '返回前台'] 'Town Hall Wait'>><<set $Finance.company.result to null>><</lanLink>>
 <<else>>
-  <<deadwood-company-return>>
+  <<deadwood-reblooms-company-return>>
 <</if>>

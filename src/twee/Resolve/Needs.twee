@@ -1,0 +1,78 @@
+:: Deadwood Reblooms Resolve Needs Widgets [widget]
+
+<<widget 'deadwood-reblooms-resolve-needs-text'>>
+  <<if _args[0] is 'satiety'>>
+    <<if _args[1] lte 15>><<lanSwitch 'You are hungry.' '你饿了。'>>
+    <<elseif _args[1] lte 40>><<lanSwitch 'You are peckish.' '你有点饿。'>>
+    <<else>><<lanSwitch 'You are satisfied.' '你不觉得饿。'>><</if>>
+  <<else>>
+    <<if _args[1] lte 15>><<lanSwitch 'You are thirsty.' '你口渴了。'>>
+    <<elseif _args[1] lte 40>><<lanSwitch 'Your throat feels dry.' '你的嗓子有点干。'>>
+    <<else>><<lanSwitch 'You are not thirsty.' '你不觉得渴。'>><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-needs-status'>>
+  <<set _resolve to maplebirch.get('Resolve')>>
+  <<if !_resolve?.needsAvailable or $options.sidebarStats is 'disabled'>><<exit>><</if>>
+  <<for _need, _level range _resolve.needsPercent>>
+    <<if $options.sidebarStats is 'all' or _level lte 40>>
+      <<mobileStatsColorSetIverted _level 100>>
+      <div @id="'resolve-' + _need + 'caption'">
+        <div @class="$options.showCaptionText ? '' : 'rightMeterText'">
+          <<lanSwitch `_need is 'satiety' ? 'Satiety: ' : 'Hydration: '` `_need is 'satiety' ? '饱腹：' : '饮水：'`>>
+          <<if $options.showCaptionText>>
+            <span @class="_mobileColor"><<deadwood-reblooms-resolve-needs-text _need _level>></span>
+          <</if>>
+        </div>
+        <<statbarinverted _level 100 `!$options.showCaptionText`>>
+      </div>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-needs-mobile'>>
+  <<set _resolve to maplebirch.get('Resolve')>>
+  <<if !_resolve?.needsAvailable or $options.sidebarStats is 'disabled'>><<exit>><</if>>
+  <<for _need, _level range _resolve.needsPercent>>
+    <<if $options.sidebarStats is 'all' or _level lte 40>>
+      <<mobileStatsColorSetIverted _level 100>>
+      <div @class="'stat ' + _mobileColor">
+        <mouse class='tooltip-centertop' @data-deadwood-stat="'resolve-' + _need"><<lanSwitch `_need is 'satiety' ? 'Sa' : 'Hy'` `_need is 'satiety' ? '饱' : '饮'`>><span>
+          <<deadwood-reblooms-resolve-needs-text _need _level>>
+        </span></mouse>
+      </div>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-meal-food'>>
+  <<run maplebirch.get('Resolve')?.meals.restore(_args[0])>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-lunch'>>
+  <<set _resolve to maplebirch.get('Resolve')>>
+  <<set _meal_day to Time.date.midnight.timeStamp>>
+  <<if _resolve?.needsAvailable and !$statFreeze and !$replayScene and $daily.school.lunchEaten is 1 and $Resolve.needs.lunch_day isnot _meal_day>>
+    <<set $Resolve.needs.lunch_day to _meal_day>>
+    <<run _resolve.nourish(8 * 3600, 6 * 3600)>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-cafe-meal'>>
+  <<set _resolve to maplebirch.get('Resolve')>>
+  <<set _meal_day to Time.date.midnight.timeStamp>>
+  <<if !_resolve?.needsAvailable or $statFreeze or $replayScene or $daily.cafeEaten isnot 1 or $Resolve.needs.cafe_day is _meal_day>><<exit>><</if>>
+  <<set $Resolve.needs.cafe_day to _meal_day>>
+  <<deadwood-reblooms-resolve-meal-portion _args[0]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-resolve-meal-portion'>>
+  <<set _resolve to maplebirch.get('Resolve')>>
+  <<if !_resolve?.needsAvailable or $statFreeze or $replayScene>><<exit>><</if>>
+  <<set _portions to { coffee: [0, 35], 'fruit salad': [25, 32], gingerbread: [18, 3], pancakes: [39, 38], crepes: [34, 10], milkshake: [16, 30] }>>
+  <<for _meal_food range _args>>
+    <<set _meal_portion to _portions[_meal_food]>>
+    <<if _meal_portion>><<run _resolve.nourishPercent(_meal_portion[0], _meal_portion[1])>><</if>>
+  <</for>>
+<</widget>>

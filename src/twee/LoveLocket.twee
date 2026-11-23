@@ -1,6 +1,6 @@
-:: Deadwood Love Locket Widgets [widget]
+:: Deadwood Reblooms Love Locket Widgets [widget]
 
-<<widget 'deadwood-locket-context'>>
+<<widget 'deadwood-reblooms-locket-context'>>
   <<set _locket_name to _args[0], _locket_photo to $worn.neck.photo || ''>>
   <<set _locket_id to 'deadwood-locket-' + _locket_name.replaceAll(' ', '-')>>
   <<set _locket_entry to $DeadwoodReblooms.locket[_locket_name]>>
@@ -25,7 +25,7 @@
       <<set _locket_available to _locket_available and !isGwylanAbsent()>>
       <<set _locket_formal to _locket_selected and isPossibleLoveInterest(_locket_name)>>
     <<case 'Tsukihan'>>
-      <<deadwood-raven-home-context>>
+      <<deadwood-reblooms-raven-home-context>>
       <<set _locket_available to _locket_available and _shrine?.stage is 3 and !$daily.no_sing and !$worn.face.type.includes('gag')
         and (_shrine_person or $location is 'raven_shrine_house' and _shrine_home and _shrine_home_awake
           or _shrine_safe and ($location is 'shopping_centre' and _shrine_tsukihan_location is 'shopping_centre' and $exposed lte 0
@@ -36,24 +36,24 @@
   <<set _locket_familiar to _locket_entry?.familiar ?? false>>
 <</widget>>
 
-<<widget 'deadwood-locket-link'>>
-  <<deadwood-locket-context _args[0]>>
+<<widget 'deadwood-reblooms-locket-link'>>
+  <<deadwood-reblooms-locket-context _args[0]>>
   <<if !_locket_available>><<exit>><</if>>
   <div @id="_locket_id">
     <<if _locket_entry?.last_day is Time.days>>
       <<if !_locket_entry.choice and _locket_entry.photo is _locket_photo>>
-        <<deadwood-locket-conversation _locket_name>>
+        <<deadwood-reblooms-locket-conversation _locket_name>>
       <</if>>
     <<else>>
       <<capture _locket_name>>
         <<icon 'locket.png'>><<lanLink ['Show your love locket', '展示同心吊坠']>>
-          <<deadwood-locket-context _locket_name>>
+          <<deadwood-reblooms-locket-context _locket_name>>
           <<if _locket_available and _locket_entry?.last_day isnot Time.days>>
             <<set $DeadwoodReblooms.locket[_locket_name] to {
               last_day: Time.days, photo: _locket_photo,
               familiar: !!_locket_entry?.choice and _locket_entry.photo is _locket_photo, choice: ''
             }>>
-            <<replace `'#' + _locket_id`>><<deadwood-locket-conversation _locket_name>><</replace>>
+            <<replace `'#' + _locket_id`>><<deadwood-reblooms-locket-conversation _locket_name>><</replace>>
           <</if>>
         <</lanLink>><br>
       <</capture>>
@@ -61,25 +61,25 @@
   </div>
 <</widget>>
 
-<<widget 'deadwood-locket-conversation'>>
-  <<deadwood-locket-context _args[0]>>
+<<widget 'deadwood-reblooms-locket-conversation'>>
+  <<deadwood-reblooms-locket-context _args[0]>>
   <<if !_locket_available or !_locket_entry or _locket_entry.photo isnot _locket_photo or _locket_entry.choice>><<exit>><</if>>
-  <<deadwood-locket-text 'intro'>>
+  <<deadwood-reblooms-locket-text 'intro'>>
   <br><br>
   <<if _locket_photo is _locket_name and _locket_selected and _locket_formal>>
-    <<deadwood-locket-choice 'affection' `['Say you like keeping the photo close', '说你喜欢把这张照片带在身边']`>>
+    <<deadwood-reblooms-locket-choice 'affection' `['Say you like keeping the photo close', '说你喜欢把这张照片带在身边']`>>
   <<elseif _locket_selected and _locket_photo isnot _locket_name>>
-    <<deadwood-locket-choice 'reassure' `['Say you came to spend time together', '说你今天是来陪对方的']`>>
+    <<deadwood-reblooms-locket-choice 'reassure' `['Say you came to spend time together', '说你今天是来陪对方的']`>>
   <</if>>
-  <<deadwood-locket-choice 'explain' `_locket_photo ? ['Talk about what the photo means to you', '说说这张照片对你的意义'] : ['Explain that you also like it as jewellery', '说你也喜欢把它当作饰品']`>>
-  <<deadwood-locket-choice 'private' `['Close the locket and change the subject', '合上吊坠，换个话题']`>>
+  <<deadwood-reblooms-locket-choice 'explain' `_locket_photo ? ['Talk about what the photo means to you', '说说这张照片对你的意义'] : ['Explain that you also like it as jewellery', '说你也喜欢把它当作饰品']`>>
+  <<deadwood-reblooms-locket-choice 'private' `['Close the locket and change the subject', '合上吊坠，换个话题']`>>
 <</widget>>
 
-<<widget 'deadwood-locket-choice'>>
+<<widget 'deadwood-reblooms-locket-choice'>>
   <<set _locket_action to _args[0]>>
   <<capture _locket_name, _locket_action>>
     <<lanLink `_args[1]`>>
-      <<deadwood-locket-context _locket_name>>
+      <<deadwood-reblooms-locket-context _locket_name>>
       <<if _locket_available and _locket_entry?.last_day is Time.days and !_locket_entry.choice
         and _locket_entry.photo is _locket_photo
         and (_locket_action isnot 'affection' or (_locket_selected and _locket_formal and _locket_photo is _locket_name))
@@ -93,7 +93,7 @@
           <<npcincr Kylar rage -1>>
         <</if>>
         <<replace `'#' + _locket_id`>>
-          <<deadwood-locket-text _locket_action>>
+          <<deadwood-reblooms-locket-text _locket_action>>
           <<if _locket_action is 'affection'>><<glove `_locket_name`>><<lstress>><</if>>
           <<if _locket_name is 'Kylar' and ['affection', 'reassure'].includes(_locket_action)>><<lksuspicion>><</if>>
           <br><br>
@@ -103,17 +103,17 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-locket-text'>>
+<<widget 'deadwood-reblooms-locket-text'>>
   <<switch _locket_name>>
-    <<case 'Sydney'>><<deadwood-locket-sydney-text _args[0]>>
-    <<case 'Kylar'>><<deadwood-locket-kylar-text _args[0]>>
-    <<case 'Remy'>><<deadwood-locket-remy-text _args[0]>>
-    <<case 'Robin'>><<deadwood-locket-robin-text _args[0]>>
-    <<case 'Whitney'>><<deadwood-locket-whitney-text _args[0]>>
-    <<case 'Avery'>><<deadwood-locket-avery-text _args[0]>>
-    <<case 'Alex'>><<deadwood-locket-alex-text _args[0]>>
-    <<case 'Gwylan'>><<deadwood-locket-gwylan-text _args[0]>>
-    <<case 'Tsukihan'>><<deadwood-locket-tsukihan-text _args[0]>>
+    <<case 'Sydney'>><<deadwood-reblooms-locket-sydney-text _args[0]>>
+    <<case 'Kylar'>><<deadwood-reblooms-locket-kylar-text _args[0]>>
+    <<case 'Remy'>><<deadwood-reblooms-locket-remy-text _args[0]>>
+    <<case 'Robin'>><<deadwood-reblooms-locket-robin-text _args[0]>>
+    <<case 'Whitney'>><<deadwood-reblooms-locket-whitney-text _args[0]>>
+    <<case 'Avery'>><<deadwood-reblooms-locket-avery-text _args[0]>>
+    <<case 'Alex'>><<deadwood-reblooms-locket-alex-text _args[0]>>
+    <<case 'Gwylan'>><<deadwood-reblooms-locket-gwylan-text _args[0]>>
+    <<case 'Tsukihan'>><<deadwood-reblooms-locket-tsukihan-text _args[0]>>
     <<default>>
       <<language>>
         <<option 'EN'>>
@@ -164,7 +164,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-locket-memory'>>
+<<widget 'deadwood-reblooms-locket-memory'>>
   <<set _locket_memory_name to $carried.neck.photo>>
   <<if !_locket_memory_name or !C.npc[_locket_memory_name]>><<exit>><</if>>
   <<language>>
@@ -217,7 +217,7 @@
   <</language>>
 <</widget>>
 
-<<widget 'deadwood-locket-sydney-text'>>
+<<widget 'deadwood-reblooms-locket-sydney-text'>>
   <<set _locket_sydney_corrupt to C.npc.Sydney.corruption gte 10>>
   <<language>>
     <<option 'EN'>>
@@ -297,7 +297,7 @@
   <</language>>
 <</widget>>
 
-<<widget 'deadwood-locket-kylar-text'>>
+<<widget 'deadwood-reblooms-locket-kylar-text'>>
   <<language>>
     <<option 'EN'>>
       <<if _args[0] is 'intro'>>

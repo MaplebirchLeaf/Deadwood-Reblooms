@@ -1,19 +1,19 @@
-:: Deadwood Orchard Staff Widgets [widget]
+:: Deadwood Reblooms Orchard Staff Widgets [widget]
 
-<<widget 'deadwood-orchard-staff-link'>>
+<<widget 'deadwood-reblooms-orchard-staff-link'>>
   <<set $_staff_menu to document.querySelector('#passage-content .macro-link[data-passage="Farm Work"]')>>
   <<if maplebirch.get('Orchard')?.staff.available and $_staff_menu>>
-    <<icon 'orchard/trapper.png'>><<lanLink ['Trapping and laboratory deliveries', '捕捉与原液运输'] 'Deadwood Orchard Staff'>><</lanLink>><br>
+    <<icon 'orchard/trapper.png'>><<lanLink ['Trapping and laboratory deliveries', '捕捉与原液运输'] 'Deadwood Reblooms Orchard Staff'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-trapper-recruitment'>>
+<<widget 'deadwood-reblooms-orchard-trapper-recruitment'>>
   <<if maplebirch.get('Orchard')?.staff.available and !maplebirch.get('Orchard').staff.employed>>
-    <<icon 'orchard/trapper.png'>><<lanLink ['Ask about a trapper (0:15)', '打听捕捉工 (0:15)'] 'Deadwood Orchard Trapper'>><<endevent>><<pass 15>><</lanLink>><br>
+    <<icon 'orchard/trapper.png'>><<lanLink ['Ask about a trapper (0:15)', '打听捕捉工 (0:15)'] 'Deadwood Reblooms Orchard Trapper'>><<endevent>><<pass 15>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-staff-report'>>
+<<widget 'deadwood-reblooms-orchard-staff-report'>>
   <<set _crew to maplebirch.get('Orchard')?.staff>>
   <<if !_crew>>
     <<exit>>
@@ -116,7 +116,7 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Orchard Staff
+:: Deadwood Reblooms Orchard Staff
 <<set $outside to 0>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<effects>><<endevent>>
 <<set _crew to maplebirch.get('Orchard')?.staff>>
 <<if !_crew?.available>>
@@ -133,8 +133,8 @@
     <br><br>
     艾利克斯在第一栏旁留了句提醒。<span class='red'>“它往脸上扑，就把袋子丢下，赶紧叫人帮忙。别一个人追过去。”</span>
 <</language>><br><br>
-<<deadwood-dynamicblock 'deadwood-orchard-staff-workbook'>>
-<div id='deadwood-orchard-staff-record'><<deadwood-orchard-staff-report>></div><br>
+<<deadwood-reblooms-dynamicblock 'deadwood-orchard-staff-workbook'>>
+<div id='deadwood-orchard-staff-record'><<deadwood-reblooms-orchard-staff-report>></div><br>
 <<if !_crew.employed>>
   <<language>>
     <<option 'EN'>>
@@ -153,14 +153,14 @@
     <<lanSwitch 'The search party is still out.' '搜索的人还没有回来。'>><br>
   <</if>>
 <<elseif _crew.employed>>
-  <<lanSwitch 'Weekly wages: ' '周薪：'>><<printmoney _crew.terms.weekly_wage>> · <<lanSwitch 'Paid until: ' '已付至：'>><<deadwood-journal-date _crew_state.paid_until>><br>
+  <<lanSwitch 'Weekly wages: ' '周薪：'>><<printmoney _crew.terms.weekly_wage>> · <<lanSwitch 'Paid until: ' '已付至：'>><<deadwood-reblooms-journal-date _crew_state.paid_until>><br>
   <<if _crew_state.status is 'injured'>>
-    <span class='gold'><<lanSwitch 'Recovering until: ' '养伤至：'>></span><<deadwood-journal-date _crew_state.recover_day>><br>
+    <span class='gold'><<lanSwitch 'Recovering until: ' '养伤至：'>></span><<deadwood-reblooms-journal-date _crew_state.recover_day>><br>
   <</if>>
   <<if _crew_state.paid_until lte Math.floor(Time.days) + 7>>
     <<icon 'industry/payroll.png'>><<lanLink ['Pay another week', '续付一周工资']>><<run _crew.act('pay')>><<run maplebirch.get('Finance')?.refresh()>><<run Dynamic.render('deadwood-orchard-staff-workbook')>><</lanLink>><br>
   <</if>>
-  <<socialiseicon 'ask'>><<lanLink ['Talk to the worker (0:05)', '与雇工谈谈 (0:05)'] 'Deadwood Orchard Staff Talk'>><<pass 5>><</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Talk to the worker (0:05)', '与雇工谈谈 (0:05)'] 'Deadwood Reblooms Orchard Staff Talk'>><<pass 5>><</lanLink>><br>
   <<refuseicon>><<lanLink ['End the employment', '结束雇用']>><<run _crew.act('dismiss')>><<run Dynamic.render('deadwood-orchard-staff-workbook')>><</lanLink>><br>
 <</if>>
 <br>
@@ -198,7 +198,7 @@
       农场的送货工每天下午可以运走最多三瓶<span class='teal'>这里已经取出的原液</span>。每趟收<<printmoney _crew.terms.haul_fee>>，由收货工厂用储备金以外的现金支付。你随身带着的瓶子留下。加工间存满十瓶后，运输暂停。
   <</language>><br>
   <<if !$per_npc.deadwood_orchard_carrier>>
-    <<icon 'orchard/bottle-delivery.png'>><<lanLink ['Meet the delivery worker (0:05)', '见见送货工 (0:05)'] 'Deadwood Orchard Carrier'>><<pass 5>><</lanLink>><br>
+    <<icon 'orchard/bottle-delivery.png'>><<lanLink ['Meet the delivery worker (0:05)', '见见送货工 (0:05)'] 'Deadwood Reblooms Orchard Carrier'>><<pass 5>><</lanLink>><br>
   <</if>>
   <label>
     <<lanSwitch 'Deliver bottles to: ' '原液送往：'>>
@@ -224,10 +224,10 @@
   <<run Dynamic.render('deadwood-orchard-staff-workbook')>>
 <</lanLink>><br><br>
 <<lanSwitch 'Caught / bottles delivered: ' '捕获／运送原液：'>><span class='teal'><<= _crew_state.caught>> / <<= _crew_state.delivered>></span> · <<lanSwitch 'Trapping, escort and search expenses: ' '捕捉、接应及搜索支出：'>><<printmoney _crew_state.spent>><br>
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 <<getouticon>><<lanLink ['Return to the laboratory', '返回实验室'] 'Farm Still'>><</lanLink>><br>
 
-:: Deadwood Orchard Trapper
+:: Deadwood Reblooms Orchard Trapper
 <<set $outside to 0>><<set $location to 'pub'>><<set $bus to 'harvest'>><<effects>><<endevent>>
 <<set _crew to maplebirch.get('Orchard')?.staff>>
 <<if !_crew?.available or _crew.employed>>
@@ -277,7 +277,7 @@
 <</if>>
 <<getouticon>><<lanLink ['Leave the table', '离开这张桌子'] 'Pub'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Orchard Carrier
+:: Deadwood Reblooms Orchard Carrier
 <<set $outside to 0>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<effects>><<endevent>>
 <<if !maplebirch.get('Orchard')?.staff.available>>
   <<getouticon>><<lanLink ['Return to the laboratory', '返回实验室'] 'Farm Still'>><</lanLink>><<exit>>
@@ -298,13 +298,13 @@
     <<He>>拍拍收据本。“运费收货的厂房出。那边把运费花掉了，东西就留在这里。”
 <</language>><br><br>
 <<set $NPCList[0].name_known to 1>><<saveNPC 0 'deadwood_orchard_carrier'>>
-<<icon 'property/handwritten-note.png'>><<lanLink ['Write down the delivery address', '写下收货地址'] 'Deadwood Orchard Staff'>><<endevent>><</lanLink>><br>
+<<icon 'property/handwritten-note.png'>><<lanLink ['Write down the delivery address', '写下收货地址'] 'Deadwood Reblooms Orchard Staff'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Orchard Staff Talk
+:: Deadwood Reblooms Orchard Staff Talk
 <<set $outside to 0>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<effects>><<endevent>>
 <<set _crew to maplebirch.get('Orchard')?.staff>>
 <<if !_crew?.available or !_crew.npc or !_crew.employed or _crew.state.status is 'missing'>>
-  <<getouticon>><<lanLink ['Return to the work book', '返回工作名册'] 'Deadwood Orchard Staff'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to the work book', '返回工作名册'] 'Deadwood Reblooms Orchard Staff'>><</lanLink>><<exit>>
 <</if>>
 <<loadNPC 0 'deadwood_orchard_trapper'>><<person1>>
 <<language>>
@@ -351,4 +351,4 @@
       <<He>>用拇指摸过网眼，寻找断掉的线。“艾利克斯说别追。我信。空着袋子回来，总比回不来好。”
     <</if>>
 <</language>><br><br>
-<<getouticon>><<lanLink ['Return to the work book', '返回工作名册'] 'Deadwood Orchard Staff'>><<endevent>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the work book', '返回工作名册'] 'Deadwood Reblooms Orchard Staff'>><<endevent>><</lanLink>><br>

@@ -310,13 +310,13 @@ export default class PropertyOutings {
   }
 
   public canLeave(id: string): boolean {
-    if (!['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(V.passage)) return false;
+    if (!['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(V.passage)) return false;
     const transport = this.core.get('Transport');
     const property = this.estate.properties.find(item => item.id === id);
     if (!transport || !property) return false;
     if (transport.atGarage) return this.estate.current?.id === id;
     const street = property.street === 'Office Lobby' ? 'High Street' : property.street;
-    return V.passage === 'Deadwood Transport Menu' && !transport.state.shop && transport.state.return_passage === street && transport.point === Catalog.point(street);
+    return V.passage === 'Deadwood Reblooms Transport Menu' && !transport.state.shop && transport.state.return_passage === street && transport.point === Catalog.point(street);
   }
 
   public begin(vehicleId: number): boolean {
@@ -407,7 +407,7 @@ export default class PropertyOutings {
     if (
       !this.travelling ||
       !transport ||
-      !['Deadwood Reblooms Property Outing', 'Deadwood Transport Travel', 'Deadwood Transport Menu'].includes(V.passage) ||
+      !['Deadwood Reblooms Property Outing', 'Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Transport Menu'].includes(V.passage) ||
       !['visit', 'out'].includes(this.plan!.stage) ||
       transport.state.trip?.interrupted ||
       !transport.ready ||

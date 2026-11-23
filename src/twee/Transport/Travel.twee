@@ -1,13 +1,13 @@
-:: Deadwood Transport Menu
-<<deadwood-dynamicblock 'deadwood-transport-menu'>>
+:: Deadwood Reblooms Transport Menu
+<<deadwood-reblooms-dynamicblock 'deadwood-transport-menu'>>
 <<set _transport to maplebirch.get('Transport')>>
-<<deadwood-transport-notice>>
+<<deadwood-reblooms-transport-notice>>
 <<if !_transport.point or !_transport.vehicle or !_transport.nearby.includes(_transport.vehicle)>>
   <<lanSwitch 'Your vehicles are parked elsewhere.' '你的载具停在别处。'>><br><br>
-  <<deadwood-transport-return>>
+  <<deadwood-reblooms-transport-return>>
 <<else>>
-  <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print maplebirch.t(_transport.model.name)>></b> — <<print _transport.catalog.name(_transport.point)>><<deadwood-street-bounty-transit _transport.vehicle.id>><br><br>
-  <<deadwood-taxi-menu>>
+  <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print maplebirch.t(_transport.model.name)>></b> — <<print _transport.catalog.name(_transport.point)>><<deadwood-reblooms-street-bounty-transit _transport.vehicle.id>><br><br>
+  <<deadwood-reblooms-taxi-menu>>
   <<if !_transport.taxi.active>>
     <<if maplebirch.get('Finance')?.insurance.motor.required(_transport.vehicle)>>
       <<icon 'finance/motor-policy.png'>><<lanLink ['Motor insurance', '车辆保险'] 'Deadwood Reblooms Motor Insurance'>>
@@ -15,7 +15,7 @@
       <</lanLink>><br><br>
     <</if>>
     <<if (_transport.vehicle.arrears ?? 0) gt 0>>
-      <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<deadwood-transport-money _transport.vehicle.arrears>><br>
+      <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<deadwood-reblooms-transport-money _transport.vehicle.arrears>><br>
       <<if $money gte _transport.vehicle.arrears>>
         <<shopicon 'register'>><<lanLink ['Pay cash', '用现金补缴']>>
           <<if maplebirch.get('Transport').maintenance.pay('cash')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-menu')>><</if>>
@@ -32,8 +32,8 @@
     <<if _transport.vehicle.condition lt _transport.repairs.terms.condition_limit>>
       <<if _transport.repairs.amount gt 0>>
         <<icon `'transport/' + _transport.repairs.kind + '-repair-kit.png'`>><<lanLink `lanSwitch('Make roadside repairs', '应急维修') + ' (0:' + _transport.repairs.terms[_transport.repairs.kind].minutes + ')'`>>
-          <<if maplebirch.get('Transport').repairs.use() and $passage is 'Deadwood Transport Menu'>>
-            <<goto 'Deadwood Transport Repair'>>
+          <<if maplebirch.get('Transport').repairs.use() and $passage is 'Deadwood Reblooms Transport Menu'>>
+            <<goto 'Deadwood Reblooms Transport Repair'>>
           <</if>>
         <</lanLink>> | <span class='green'><<lanSwitch 'Condition +' '车况 +'>><<print Math.floor(_transport.repairs.amount)>>%</span><br>
       <<else>>
@@ -50,10 +50,10 @@
         <</capture>>
       <</for>><br>
     <</if>>
-    <<deadwood-home-outing-departure>>
-    <<deadwood-outing-weather-link>>
-    <<deadwood-outing-arrival>>
-    <<deadwood-home-rides>>
+    <<deadwood-reblooms-home-outing-departure>>
+    <<deadwood-reblooms-outing-weather-link>>
+    <<deadwood-reblooms-outing-arrival>>
+    <<deadwood-reblooms-home-rides>>
     <<if _transport.garage>>
       <<lanSwitch 'Occupied spaces of this type: ' '此类车位已占用：'>><<print _transport.garage.used>> / <<print _transport.garage.capacity>><br>
       <<if _transport.vehicle.garage>>
@@ -74,7 +74,7 @@
       <<lanSwitch 'Stored fuel: ' '储备燃油：'>><span class='teal'><<print _transport.fuel.store.litres.toFixed(1)>> L</span><br>
       <<if _transport.fuel.refillAmount gt 0>>
         <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Refuel from a can', '用油桶补油') + ' (' + Math.floor(_transport.fuel.terms.refill_minutes / 60) + ':' + String(_transport.fuel.terms.refill_minutes % 60).padStart(2, '0') + ')'`>>
-          <<if maplebirch.get('Transport').fuel.refill() and $passage is 'Deadwood Transport Menu'>>
+          <<if maplebirch.get('Transport').fuel.refill() and $passage is 'Deadwood Reblooms Transport Menu'>>
             <<run Dynamic.render('deadwood-transport-status')>><<run Dynamic.render('deadwood-transport-menu')>>
           <</if>>
         <</lanLink>><br>
@@ -133,7 +133,7 @@
           <<elseif _destination.affordable>>
             <<lanLink `_destination.name + ' (' + Math.floor(_destination.minutes / 60) + ':' + String(_destination.minutes % 60).padStart(2, '0') + ')'`>>
               <<if maplebirch.get('Transport').startTrip(_destination.id)>>
-                <<goto 'Deadwood Transport Travel'>>
+                <<goto 'Deadwood Reblooms Transport Travel'>>
               <</if>>
             <</lanLink>>
             <<if _destination.id.includes(':') and _transport.point.includes(':')>>
@@ -152,39 +152,39 @@
       <</for>><br>
     <</if>>
   <</if>>
-  <<deadwood-transport-return>>
+  <<deadwood-reblooms-transport-return>>
 <</if>>
 
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 
-:: Deadwood Transport Travel
-<<deadwood-dynamicblock 'deadwood-transport-travel'>>
+:: Deadwood Reblooms Transport Travel
+<<deadwood-reblooms-dynamicblock 'deadwood-transport-travel'>>
 <<set _transport to maplebirch.get('Transport')>>
 <<if $Transport.trip and !$Transport.trip.settled>>
   <<run _transport.completeTrip()>>
-  <<if $passage is 'Deadwood Transport Travel'>><<run Dynamic.render('deadwood-transport-status')>><</if>>
+  <<if $passage is 'Deadwood Reblooms Transport Travel'>><<run Dynamic.render('deadwood-transport-status')>><</if>>
 <</if>>
-<<if $passage is 'Deadwood Transport Travel'>>
+<<if $passage is 'Deadwood Reblooms Transport Travel'>>
   <<if _transport.events.policeArrested>>
-    <<deadwood-transport-hazard-result>>
-    <<skinicon 'manacles'>><<lanLink ['Be taken to the station', '被带往警局'] 'Deadwood Transport Police Handover'>><</lanLink>><br>
+    <<deadwood-reblooms-transport-hazard-result>>
+    <<skinicon 'manacles'>><<lanLink ['Be taken to the station', '被带往警局'] 'Deadwood Reblooms Transport Police Handover'>><</lanLink>><br>
   <<elseif _transport.events.combatPending or _transport.events.inCombat>>
-    <<icon 'alert.png'>><<lanLink ['Continue', '继续'] 'Deadwood Transport Road Fight'>><</lanLink>>
+    <<icon 'alert.png'>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Transport Road Fight'>><</lanLink>>
   <<elseif _transport.events.atHazard>>
-    <<deadwood-street-cargo-travel>>
-    <<deadwood-transport-hazard>>
+    <<deadwood-reblooms-street-cargo-travel>>
+    <<deadwood-reblooms-transport-hazard>>
   <<elseif !$Transport.trip or !$Transport.trip.settled or $Transport.trip.interrupted>>
-    <<deadwood-transport-hazard-result>>
+    <<deadwood-reblooms-transport-hazard-result>>
     <<lanSwitch 'You cannot complete the journey.' '你没能完成这次行程。'>><br><br>
     <<if _transport.taxi.active>>
-      <<icon 'transport/dispatch-radio.png'>><<lanLink ['Contact dispatch', '联系调度'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
+      <<icon 'transport/dispatch-radio.png'>><<lanLink ['Contact dispatch', '联系调度'] 'Deadwood Reblooms Transport Taxi Dispatch'>><</lanLink>><br>
     <</if>>
     <<getouticon>><<lanLink ['Return', '返回'] $Transport.return_passage>>
       <<run maplebirch.get('Finance')?.realEstate.outings.abandon()>>
       <<set $Transport.trip to null>>
     <</lanLink>>
   <<else>>
-    <<deadwood-transport-hazard-result>>
+    <<deadwood-reblooms-transport-hazard-result>>
     <<language>>
       <<option 'EN'>>
         <<if _transport.model.kind is 'bicycle'>>
@@ -222,7 +222,7 @@
         <<elseif Weather.precipitation is 'rain'>>
           The wet surface gleams beneath you. You leave extra room to brake.
         <</if>>
-        <<deadwood-transport-road-scene>>
+        <<deadwood-reblooms-transport-road-scene>>
         You stop at <<print _transport.catalog.name($Transport.trip.to)>> and leave your vehicle at the side.
       <<option 'CN'>>
         <<if _transport.model.kind is 'bicycle'>>
@@ -260,31 +260,31 @@
         <<elseif Weather.precipitation is 'rain'>>
           湿漉漉的路面泛着光。你留出更长的距离，免得来不及刹车。
         <</if>>
-        <<deadwood-transport-road-scene>>
+        <<deadwood-reblooms-transport-road-scene>>
         到了<<print _transport.catalog.name($Transport.trip.to)>>，你停下车，把它留在路边。
-    <</language>><<deadwood-street-bounty-transit _transport.vehicle.id>><br><br>
-    <<deadwood-street-cargo-travel>>
+    <</language>><<deadwood-reblooms-street-bounty-transit _transport.vehicle.id>><br><br>
+    <<deadwood-reblooms-street-cargo-travel>>
     <<if $Transport.trip.taxi>>
-      <<deadwood-taxi-arrival>>
+      <<deadwood-reblooms-taxi-arrival>>
     <<else>>
-      <<deadwood-transport-passenger-reaction>>
-      <<deadwood-transport-ride-arrival>>
-      <<deadwood-transport-roadside-event>>
+      <<deadwood-reblooms-transport-passenger-reaction>>
+      <<deadwood-reblooms-transport-ride-arrival>>
+      <<deadwood-reblooms-transport-roadside-event>>
       <<if $Transport.trip.to.startsWith('forest:') and !$nextPassageCheck>>
         <<if $stress gte $stressmax and !$possessed>><<passoutforest>>
         <<elseif $foresthunt gte 10 and !$possessed>><<foresthunt>>
-        <<elseif _transport.forestRoad>><<deadwood-transport-ride-options>>
+        <<elseif _transport.forestRoad>><<deadwood-reblooms-transport-ride-options>>
         <<else>>
-          <<rng>>
+          <<rng 'deadwood'>>
           <<if $rng gte 81>><<eventforestitem>>
           <<elseif dangerEvent($forestmod)>>
             <<if $forest lte 20>><<eventforestoutskirts>><<else>><<eventforest>><</if>>
-          <<else>><<deadwood-transport-ride-options>><</if>>
+          <<else>><<deadwood-reblooms-transport-ride-options>><</if>>
         <</if>>
       <<else>>
         <<if maplebirch.get('Finance')?.realEstate.outings.travelling>>
           <<if maplebirch.get('Finance').realEstate.outings.plan.stage is 'visit'>>
-            <<deadwood-outing-arrival>>
+            <<deadwood-reblooms-outing-arrival>>
           <<else>>
             <<getouticon>><<lanLink ['Continue', '继续'] _transport.arrival>><</lanLink>><br>
           <</if>>
@@ -292,13 +292,13 @@
           <<if _transport.companions.canFoolAround>>
             <<loveicon>><<lanLink ['Pull over somewhere quiet', '把车停到僻静处']>>
               <<if maplebirch.get('Transport').companions.foolAround()>>
-                <<set $Transport.trip.pullstart to true>><<goto 'Deadwood Transport Pull Over'>>
+                <<set $Transport.trip.pullstart to true>><<goto 'Deadwood Reblooms Transport Pull Over'>>
               <</if>>
             <</lanLink>><<promiscuous2>><br>
           <</if>>
           <<if _transport.companions.canDate>>
             <<lanLink ['Spend some time together', '一起逛逛']>>
-              <<if maplebirch.get('Transport').companions.canDate>><<goto 'Deadwood Transport Date'>><</if>>
+              <<if maplebirch.get('Transport').companions.canDate>><<goto 'Deadwood Reblooms Transport Date'>><</if>>
             <</lanLink>><<lstress>><<for $_date_hint_name range _transport.companions.aboard>><<if $Transport.affection_days[$_date_hint_name + ':date'] isnot Time.days>><<glove $_date_hint_name>><</if>><</for>><br>
           <</if>>
           <<getouticon>><<lanLink `($Transport.commute?.arrived && $Transport.commute.home) ? ['Go inside together', '一起进屋'] : ['Continue', '继续']` _transport.arrival>>
@@ -311,13 +311,13 @@
     <</if>>
   <</if>>
 <</if>>
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 
-:: Deadwood Transport Repair
-<<deadwood-transport-notice>><br><br>
-<<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Transport Menu'>><</lanLink>><br>
+:: Deadwood Reblooms Transport Repair
+<<deadwood-reblooms-transport-notice>><br><br>
+<<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Reblooms Transport Menu'>><</lanLink>><br>
 
-:: Deadwood Transport Pull Over
+:: Deadwood Reblooms Transport Pull Over
 <<set _transport to maplebirch.get('Transport')>>
 <<set _pull_name to $Transport.trip?.passengers?.[0]>>
 <<set _pull_start to $Transport.trip?.pullstart ? 1 : 0>>
@@ -344,13 +344,13 @@
   <<effects>><<effectsman>><<man>><<stateman>>
   <br><br><<actionsman>>
   <<if _combatend or _controlRegain is 1>>
-    <span id='next'><<lanLink ["Next", '继续'] 'Deadwood Transport Pull Over Finish'>><</lanLink>></span><<nexttext>>
+    <span id='next'><<lanLink ["Next", '继续'] 'Deadwood Reblooms Transport Pull Over Finish'>><</lanLink>></span><<nexttext>>
   <<else>>
-    <span id='next'><<lanLink ["Next", '继续'] 'Deadwood Transport Pull Over'>><</lanLink>></span><<nexttext>>
+    <span id='next'><<lanLink ["Next", '继续'] 'Deadwood Reblooms Transport Pull Over'>><</lanLink>></span><<nexttext>>
   <</if>>
 <</if>>
 
-:: Deadwood Transport Pull Over Finish
+:: Deadwood Reblooms Transport Pull Over Finish
 <<effects>>
 <<set _pull_name to $Transport.trip?.passengers?.[0]>>
 <<if _pull_name>>
@@ -370,27 +370,27 @@
 <<endcombat>>
 <<getouticon>><<lanLink ['Continue', '继续'] _transport.arrival>><</lanLink>>
 
-:: Deadwood Transport Date
+:: Deadwood Reblooms Transport Date
 <<set _transport to maplebirch.get('Transport'), _date_trip to $Transport.trip>>
 <<if !_date_trip?.settled or _date_trip.interrupted or _date_trip.commute or _date_trip.taxi or _transport.vehicle?.id isnot _date_trip.vehicle or _transport.vehicle?.point isnot _date_trip.to>>
   <<lanSwitch 'You can no longer spend time here together.' '你们现在没法一起在这里停留。'>><br><br>
-  <<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Transport Travel'>><</lanLink>><br><<exit>>
+  <<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Reblooms Transport Travel'>><</lanLink>><br><<exit>>
 <</if>>
 <<set $location to _date_trip.date_choice is 'arcade' ? 'arcade' : 'town', $outside to _date_trip.date_choice is 'arcade' ? 0 : 1>><<effects>>
 <<if $nextPassage or $nextPassageCheck>>
-  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Transport Date'>><</lanLink>></span><<nexttext>><<exit>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Transport Date'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if _date_trip.date_choice>>
-  <<deadwood-transport-date-scene>>
-  <<deadwood-transport-date-replies>>
+  <<deadwood-reblooms-transport-date-scene>>
+  <<deadwood-reblooms-transport-date-replies>>
   <<if _transport.companions.canFoolAround>>
     <<loveicon>><<lanLink ['Find somewhere quiet before going home', '回家前找个没人的地方亲热']>>
-      <<if maplebirch.get('Transport').companions.foolAround()>><<set $Transport.trip.pullstart to true>><<goto 'Deadwood Transport Pull Over'>><</if>>
+      <<if maplebirch.get('Transport').companions.foolAround()>><<set $Transport.trip.pullstart to true>><<goto 'Deadwood Reblooms Transport Pull Over'>><</if>>
     <</lanLink>><<promiscuous2>><br><br>
   <</if>>
   <<lanSwitch 'You return to the vehicle together and decide where to go next.' '你们一起回到车旁，商量接下来去哪儿。'>><br><br>
   <<if _date_trip.event?.outcome and ['scraped', 'limped', 'escape', 'evaded'].includes(_date_trip.event.outcome)>>
-    <<deadwood-transport-hazard-companion>>
+    <<deadwood-reblooms-transport-hazard-companion>>
   <</if>>
 <<elseif _transport.companions.canDate>>
   <<language>>
@@ -418,7 +418,7 @@
   <div id='deadwood-transport-date-options'>
   <<for _date_option range _date_choices>><<capture _date_option _date_trip>>
     <<if _date_option[0] isnot 'arcade' or ($money gte 500 and $exposed lte 0 and !pcAreArmsBound('any') and ['day', 'dusk'].includes(Time.dayState) and Time.hour gte 9 and Time.hour * 60 + Time.minute + 20 lt 21 * 60)>>
-      <<lanLink [_date_option[1] + ' (0:20)', _date_option[2] + ' (0:20)']>><<deadwood-transport-date-action _date_option[0] _date_trip>><</lanLink>>
+      <<lanLink [_date_option[1] + ' (0:20)', _date_option[2] + ' (0:20)']>><<deadwood-reblooms-transport-date-action _date_option[0] _date_trip>><</lanLink>>
       <<switch _date_option[0]>>
         <<case 'bench'>><<ltiredness>>
         <<case 'path'>> | <span class='teal'><<lanSwitch 'Athletics' '运动'>></span><<gtiredness>>
@@ -437,14 +437,14 @@
 <<else>>
   <<lanSwitch 'Your companion is no longer free to stay.' '同行的人已经没法继续在这里停留。'>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Transport Travel'>><<set $location to 'town', $outside to 1>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to your vehicle', '返回载具旁'] 'Deadwood Reblooms Transport Travel'>><<set $location to 'town', $outside to 1>><</lanLink>><br>
 
-:: Deadwood Transport Date Widgets [widget]
+:: Deadwood Reblooms Transport Date Widgets [widget]
 
 <!-- 每次行程只选一项；原有耗时与每日好感仍由 companions.date 结算，正文只读结果。 -->
-<<widget 'deadwood-transport-date-action'>>
+<<widget 'deadwood-reblooms-transport-date-action'>>
   <<set $_date_transport to maplebirch.get('Transport'), $_date_choice to _args[0], $_date_trip to $Transport.trip>>
-  <<if $passage isnot 'Deadwood Transport Date' or !$_date_transport?.companions.canDate or $_date_trip isnot _args[1] or !{
+  <<if $passage isnot 'Deadwood Reblooms Transport Date' or !$_date_transport?.companions.canDate or $_date_trip isnot _args[1] or !{
     cliff: ['bench', 'path'], starfish: ['promenade', 'arcade'], danube: ['stonework', 'quiet'], high: ['advert', 'furniture']
   }[$_date_trip.to]?.includes($_date_choice)>><<exit>><</if>>
   <<if $_date_choice is 'arcade'>>
@@ -465,12 +465,12 @@
       <<case 'furniture'>><<mathsskill 1 'no_star'>>
     <</switch>>
   <</if>>
-  <<deadwood-transport-next '#deadwood-transport-date-options'>>
-  <<if $passage is 'Deadwood Transport Date' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
-  <<if $passage is 'Deadwood Transport Date' and maplebirch.get('Transport') and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Transport Date'>><</if>>
+  <<deadwood-reblooms-transport-next '#deadwood-transport-date-options'>>
+  <<if $passage is 'Deadwood Reblooms Transport Date' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+  <<if $passage is 'Deadwood Reblooms Transport Date' and maplebirch.get('Transport') and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Transport Date'>><</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-date-scene'>>
+<<widget 'deadwood-reblooms-transport-date-scene'>>
   <<language>>
     <<option 'EN'>>
       <<switch $Transport.trip.date_choice>>
@@ -505,7 +505,7 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-transport-date-replies'>>
+<<widget 'deadwood-reblooms-transport-date-replies'>>
   <<for $_date_name range $Transport.trip.passengers>>
     <<npc $_date_name>><<person1>><<if $_date_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
     <<capture $_date_name>><<language>>

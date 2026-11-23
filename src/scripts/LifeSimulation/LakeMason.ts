@@ -8,7 +8,7 @@ export default function LakeMason(maplebirch: MaplebirchCore): void {
       'Lake Mason': [
         {
           srcmatch: /<<link \[\[[^\]\n]+\|Lake Mason Greet]]>><<stress -6>><<\/link>><<lstress>>\s*<br>/,
-          applyafter: '\n<<deadwood-lake-mason-options>>',
+          applyafter: '\n<<deadwood-reblooms-lake-mason-options>>',
           expected: 1
         }
       ]
@@ -17,7 +17,7 @@ export default function LakeMason(maplebirch: MaplebirchCore): void {
       'Widgets Mason': [
         {
           srcmatch: /<<link \[\[[^\]\n]+\|Mason Pond Flirt]]>><<pass 30>><<npcincr Mason love -1>><<npcincr Mason lust 1>><<\/link>><<promiscuous1>><<llove>><<glust>>\s*<br>/,
-          applyafter: '\n\t\t<<deadwood-mason-pond-options>>',
+          applyafter: '\n\t\t<<deadwood-reblooms-mason-pond-options>>',
           expected: 1
         }
       ]

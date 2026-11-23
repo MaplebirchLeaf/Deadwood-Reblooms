@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/Casino/Blackjack.ts
 
+import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type BlackjackOptions, type CardTrickState } from '../../constants/casino';
 import BlackjackClothes, { type BlackjackClothesState, type BlackjackSeat } from './BlackjackClothes';
 
@@ -284,7 +285,7 @@ class Blackjack {
       this.state.clothing = this.clothes.prepare(this.state.companion!, this.state.partner);
       if (!this.state.clothing) return false;
     }
-    const deck = window.shuffle(window.deck());
+    const deck = Random.current.shuffle(window.deck());
     Object.assign(this.state, { deck, player: [], dealer: [], partner_cards: [], phase: 'player', result: null, paid: false, stripped_seats: [], trick: clone(DEFAULT_CARD_TRICK_STATE) });
     const hands = { player: this.state.player, dealer: this.state.dealer, partner: this.state.partner_cards };
     for (let i = 0; i < 2; i++) for (const seat of this.activeSeats) hands[seat].push(deck.shift()!);

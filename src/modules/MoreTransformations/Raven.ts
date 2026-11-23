@@ -1,5 +1,6 @@
 // ./src/modules/MoreTransformations/Raven.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import message from '@/assets/transformations/raven.yaml';
 import Transformation, { type TransformationOption } from './Transformation';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
@@ -201,7 +202,7 @@ class Raven extends Transformation {
       case 'search':
         if (!this.canSearch) return false;
         this.flock.searched = Math.floor(Time.days);
-        gain = random(1, 100) <= this.searchChance ? 5 : 0;
+        gain = Random.current.roll(1, 100) <= this.searchChance ? 5 : 0;
         minutes = 15;
         break;
       case 'visit':
@@ -238,7 +239,7 @@ class Raven extends Transformation {
         return false;
     }
     this.flock.met ||= action !== 'search' || gain > 0;
-    const returns: Record<string, string> = { churchyard: 'Churchyard', park: 'Park', forest_raven_shrine: 'Deadwood Raven Shrine' };
+    const returns: Record<string, string> = { churchyard: 'Churchyard', park: 'Park', forest_raven_shrine: 'Deadwood Reblooms Raven Shrine' };
     this.flock.origin = returns[V.location] ?? 'Forest';
     this.flock.action = action;
     // 使用原版宏，使转化压制、时间事件和森林追猎计时继续正常结算。

@@ -54,7 +54,8 @@ import Hint_Transport_CN from '@/assets/hint/CN/Transport.md';
 import Hint_Transport_EN from '@/assets/hint/EN/Transport.md';
 import Hint_Credits_CN from '@/assets/hint/CN/Credits.md';
 import Hint_Credits_EN from '@/assets/hint/EN/Credits.md';
-import { defaults } from './constants';
+import { defaults } from './constants/deadwood-reblooms';
+import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
 import Guide from './Guide';
 
@@ -190,7 +191,7 @@ class DeadwoodReblooms extends Module {
 
   public readonly guide: Guide;
   public hint?: ReturnType<Guide['bind']>;
-  private random?: ReturnType<typeof maplebirch.tool.rand.create>;
+  public readonly random = new Random(this.core);
   private readonly baileyRent: BaileyRent;
 
   public constructor(core: typeof maplebirch) {
@@ -222,14 +223,7 @@ class DeadwoodReblooms extends Module {
   }
 
   public get rng(): number {
-    return this.rand.percent();
-  }
-
-  public get rand(): ReturnType<typeof maplebirch.tool.rand.create> {
-    const state = (V.DeadwoodReblooms.rand ??= { seed: null, history: [], index: 0 });
-    if (!Number.isInteger(state.index)) state.index = 0;
-    if (this.random && this.random.state === state) return this.random;
-    return (this.random = this.core.tool.rand.create(state));
+    return this.random.source.percent();
   }
 
   public open(): void {
@@ -237,7 +231,7 @@ class DeadwoodReblooms extends Module {
   }
 
   public bindHint(): void {
-    const textbox = document.querySelector<HTMLInputElement>('#textbox--deadwoodrebloomshinttextbox');
+    const textbox = document.querySelector<HTMLInputElement>('#deadwood-guide-search input[type="text"]');
     const content = document.querySelector<HTMLElement>('#modhint-content');
     if (!textbox || !content) return;
     this.hint = this.guide.bind(textbox, content);
@@ -268,8 +262,6 @@ class DeadwoodReblooms extends Module {
     this.core.once(':storyready', () => {
       // 保留各分支的原生总列表，衣物插件追加的上下装只补入一次。
       for (const item of [...setup.clothes.upper, ...setup.clothes.lower]) if (!setup.clothes.all.includes(item)) setup.clothes.all.push(item);
-      $('#history-backward').ariaClick(() => this.rand.back(1));
-      $('#history-forward').ariaClick(() => this.rand.forward(1));
     });
     this.core.var.options.define(DeadwoodReblooms.options);
     super.preInit();

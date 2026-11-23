@@ -60,7 +60,7 @@ export default class CompanySuite {
         !this.occupied &&
         core.passage.title.startsWith('Deadwood Reblooms Property ') &&
         (V.location === 'deadwood_home' || core.passage.title === 'Deadwood Reblooms Property Home'),
-      output: 'deadwood-company-suite-expired'
+      output: 'deadwood-reblooms-company-suite-expired'
     });
   }
 

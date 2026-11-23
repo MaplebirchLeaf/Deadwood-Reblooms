@@ -1,37 +1,12 @@
-:: Deadwood Street Life Widgets [widget]
+:: Deadwood Reblooms Street Life Widgets [widget]
 
-<<widget 'deadwood-street-road-cover-note'>>
+<<widget 'deadwood-reblooms-street-road-cover-note'>>
   <<if maplebirch.get('Transport') and !maplebirch.get('Transport').hasRoadCover(_args[0])>>
     | <span class='blue'><<lanSwitch 'Arrange third-party cover from the vehicle menu before setting off.' '出发前请在车辆菜单办理第三者责任险。'>></span>
   <</if>>
 <</widget>>
 
-<!-- 系数与 deadwood-street-weapon 的 _street_aim 公式保持一致，只读原版练枪统计，不另建技能。 -->
-<<widget 'deadwood-street-firearm-effectiveness'>>
-  <<if maplebirch.get('StreetLife')?.firearmEquipped>>
-    <<set _street_gun_factor to Math.clamp(0.6 + Math.clamp($stat_shoot / 1000, 0, 1) * 0.4 - Math.clamp($pain / 100, 0, 1) * 0.1, 0.6, 1)>>
-    <<language>>
-      <<option 'EN'>>
-        <<set _street_gun_description to 'Effective damage: ' + Number((_street_gun_factor * 100).toFixed(2)) + '%<br>Shooting practice: ' + $stat_shoot>>
-      <<option 'CN'>>
-        <<set _street_gun_description to '有效伤害系数：' + Number((_street_gun_factor * 100).toFixed(2)) + '%<br>射击练习：' + $stat_shoot>>
-    <</language>>
-    <<if $pain gt 0>>
-      <<set _street_gun_pain_penalty to Number(((0.6 + Math.clamp($stat_shoot / 1000, 0, 1) * 0.4 - _street_gun_factor) * 100).toFixed(2))>>
-      <<if _street_gun_pain_penalty gt 0>>
-        <<language>>
-          <<option 'EN'>>
-            <<set _street_gun_description += '<br><span class="red">Pain: −' + _street_gun_pain_penalty + ' percentage points</span>'>>
-          <<option 'CN'>>
-            <<set _street_gun_description += '<br><span class="red">疼痛影响：−' + _street_gun_pain_penalty + ' 个百分点</span>'>>
-        <</language>>
-      <</if>>
-    <</if>>
-    <<characteristic-box `{name: lanSwitch('Firearm effectiveness', '枪械效能'), icon: 'misc/icon/clothes/street-handgun', currentValue: _street_gun_factor * 100, description: _street_gun_description, color: 'blue', meterColor: 'blue', modifier: 100, modTypes: {good: [], bad: []}}`>>
-  <</if>>
-<</widget>>
-
-<<widget 'deadwood-street-reputation'>>
+<<widget 'deadwood-reblooms-street-reputation'>>
   <<set $_street_rep to maplebirch.get('StreetLife').reputation>>
   <<if $_street_rep gte 80>>
     <<set $_street_description to lanSwitch('On the town’s streets, you are known for <span class="gold">getting difficult jobs done.</span>', '在镇上的街头，你已经有了<span class="gold">能办成棘手差事的名声。</span>')>>
@@ -49,14 +24,14 @@
 <</widget>>
 
 <!-- ReputationModify 在原版警局卡片绘制前运行，只扩充原卡片的说明。 -->
-<<widget 'deadwood-street-police-reputation'>>
+<<widget 'deadwood-reblooms-street-police-reputation'>>
   <<if _policeBoxConfig and maplebirch.get('StreetLife')>>
-    <<set _policeBoxConfig.description += '<br><<deadwood-street-police-reputation-text>>'>>
+    <<set _policeBoxConfig.description += '<br><<deadwood-reblooms-street-police-reputation-text>>'>>
   <</if>>
 <</widget>>
 
 <!-- 罪证与历史仍由原版两段 relation-text 显示，查案记录不抵消犯罪记录。 -->
-<<widget 'deadwood-street-police-reputation-text'>>
+<<widget 'deadwood-reblooms-street-police-reputation-text'>>
   <<set $_street_police to maplebirch.get('StreetLife').bounties>>
   <<if $_street_police.wanted>>
     <<language>>
@@ -126,24 +101,24 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-shop-link'>>
+<<widget 'deadwood-reblooms-street-shop-link'>>
   <<if maplebirch.get('StreetLife').available and !($temple_spear_mission gte 1 and !$smuggler_pub_zephyr) and !(C.npc.Wren.love gte 40 and !$smuggler_pub_wren)>>
-    <<deadwood-street-cargo-link 'smuggler'>>
-    <<icon 'street/weapon-case.png'>><<lanLink ["Look over the weapon seller's stock (0:01)", '看看武器卖家的货 (0:01)'] 'Deadwood Street Weapon Shop'>><<pass 1>><</lanLink>><br>
+    <<deadwood-reblooms-street-cargo-link 'smuggler'>>
+    <<icon 'street/weapon-case.png'>><<lanLink ["Look over the weapon seller's stock (0:01)", '看看武器卖家的货 (0:01)'] 'Deadwood Reblooms Street Weapon Shop'>><<pass 1>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-:: Deadwood Street Weapon Shop
+:: Deadwood Reblooms Street Weapon Shop
 <div id='clothingShop-div' class='main-shop-div'>
-  <<deadwoodStreetShop-main>>
+  <<deadwood-reblooms-street-shop-main>>
 </div>
 
-:: Deadwood Street Shop Widgets [widget]
-<<widget 'deadwood-street-mask-dust'>>
+:: Deadwood Reblooms Street Shop Widgets [widget]
+<<widget 'deadwood-reblooms-street-mask-dust'>>
   <<lanSwitch 'Dust rises as you search. Your mask keeps the worst of it out.' '翻找时扬起一片尘土。面具挡住了不少灰尘。'>> <<stress 3>><<gstress>>
 <</widget>>
 
-<<widget 'deadwoodStreetShop-main'>>
+<<widget 'deadwood-reblooms-street-shop-main'>>
   <<set $location to 'underground'>><<set $outside to 0>><<effects>>
   <<if $tryOn.autoReset isnot false>>
     <<tryOnReset>>
@@ -187,37 +162,19 @@
       <</lanLink>><br>
     <</if>>
   <</if>><br>
-  <<deadwood-street-ammunition>><br>
-  <<deadwood-street-spray>><br>
+  <<deadwood-reblooms-street-ammunition>><br>
+  <<deadwood-reblooms-street-spray>><br>
   <<getouticon>><<lanLink ['Return to the pub (0:01)', '返回酒馆 (0:01)'] 'Smuggler Pub'>>
     <<clothingReset>><<set $tryOn.autoReset to true>><<shopClothingFilterReset>><<pass 1>>
   <</lanLink>><br>
 <</widget>>
 
 <!-- 弹药留在武器店主柜台，原版目录自行布局返回按钮与分类页。money 宏沿用侧栏支付方式。 -->
-<<widget 'deadwood-street-ammunition'>>
-  <span class='gold bold'><<lanSwitch 'Ammunition' '弹药'>></span><br>
-  <<for _street_ammo_id, _street_ammo range maplebirch.get('StreetLife').ammunition>>
-    <<capture _street_ammo_id _street_ammo>>
-      <<icon _street_ammo.icon>><<= lanSwitch(_street_ammo.name[0], _street_ammo.name[1])>> · <<lanSwitch 'In reserve: ' '备用：'>><span class='teal'><<= $StreetLife.ammo[_street_ammo_id]>></span><br>
-      <<if maplebirch.get('Finance')?.canPay(_street_ammo.cost, 'clothes') ?? _street_ammo.cost lte $money>>
-        <<lanLink ['Buy ' + _street_ammo.count + ' rounds', '购买 ' + _street_ammo.count + ' 发']>>
-          <<if maplebirch.get('StreetLife').available and (maplebirch.get('Finance')?.canPay(_street_ammo.cost, 'clothes') ?? _street_ammo.cost lte $money)>>
-            <<money `-_street_ammo.cost` 'clothes'>><<set $StreetLife.ammo[_street_ammo_id] += _street_ammo.count>><<updatesidebarmoney>><<updateclothingshop>>
-          <</if>>
-        <</lanLink>>
-      <<else>>
-        <span class='grey'><<lanSwitch 'Buy ' '购买 '>><<= _street_ammo.count>><<lanSwitch ' rounds' ' 发'>></span>
-      <</if>> · <<printmoney _street_ammo.cost>><br>
-    <</capture>>
-  <</for>>
-<</widget>>
-
-<<widget 'deadwood-street-spray'>>
+<<widget 'deadwood-reblooms-street-spray'>>
   <<peppersprayicon>>
   <<if $spray lt $spraymax and (maplebirch.get('Finance')?.canPay(250000, 'clothes') ?? $money gte 250000)>>
     <<lanLink ['Buy a pepper spray charge', '购买防狼喷雾补充剂']>>
-      <<if $passage is 'Deadwood Street Weapon Shop' and maplebirch.get('StreetLife')?.available and $spray lt $spraymax
+      <<if $passage is 'Deadwood Reblooms Street Weapon Shop' and maplebirch.get('StreetLife')?.available and $spray lt $spraymax
         and (maplebirch.get('Finance')?.canPay(250000, 'clothes') ?? $money gte 250000)>>
         <<money -250000 'clothes'>><<spray 1>><<updatesidebarmoney>>
         <<run $('#pepper-sprays').replaceWith(maplebirch.SugarCube.Wikifier.wikifyEval('<<peppersprays>>'))>>
@@ -228,60 +185,4 @@
     <span class='grey'><<lanSwitch 'Buy a pepper spray charge' '购买防狼喷雾补充剂'>></span>
   <</if>> · <<printmoney 250000>>
   <<note `$spray + ' / ' + $spraymax` 'blue'>>
-<</widget>>
-
-:: Deadwood Street Weapon Widgets [widget]
-<<widget 'deadwood-street-weapon'>>
-  <<if !maplebirch.get('StreetLife').canUse(_args[0])>><<exit>><</if>>
-  <<set $_street_hand to _args[0]>><<set $_street_target to V[$_street_hand + 'target']>>
-  <<set $_street_weapon to maplebirch.get('StreetLife').weapon($_street_hand)>>
-  <<switch $_street_weapon.variable>>
-    <<case 'street_knife'>>
-      <<lanSwitch 'You strike with your small knife.' '你用小刀发动攻击。'>><<defiance 3 $_street_target>><<attackstat>>
-    <<case 'street_crowbar'>>
-      <<lanSwitch 'You swing your crowbar at your attacker.' '你抡起撬棍，砸向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
-    <<case 'street_machete'>>
-      <<lanSwitch 'You slash at your attacker with your machete.' '你挥动砍刀，劈向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
-    <<case 'street_riot_baton'>>
-      <<lanSwitch 'You swing the baton at your attacker.' '你挥起防暴警棍，打向袭击者。'>><<defiance $_street_weapon.streetMelee $_street_target>><<attackstat>>
-    <<case 'street_stunner'>>
-      <<set _street_other_hand to $_street_hand is 'left' ? 'right' : 'left'>>
-      <<set _street_held_arm to _street_other_hand + 'arm', _street_enemy to $NPCList[$_street_target]>>
-      <<set _street_grips to ['arms', _street_held_arm]>>
-      <<if V[_street_held_arm] is 'grappled' and V[_street_other_hand + 'target'] is $_street_target
-          and (_street_grips.includes(_street_enemy.lefthand) or _street_grips.includes(_street_enemy.righthand))>>
-        <<set V[_street_held_arm] to 0, V[_street_other_hand + 'action'] to 0>>
-        <<if _street_grips.includes(_street_enemy.lefthand)>><<set _street_enemy.lefthand to 0>><</if>>
-        <<if _street_grips.includes(_street_enemy.righthand)>><<set _street_enemy.righthand to 0>><</if>>
-        <<lanSwitch 'Your attacker recoils from the shock. <span class="teal">You pull your arm free.</span>' '袭击者被电得一缩。<span class="teal">你趁机抽出了手臂。</span>'>>
-      <<else>>
-        <<lanSwitch 'Your attacker flinches at the shock.' '袭击者被电得缩了一下。'>>
-        <<set _thedamage to Math.min(maplebirch.combat.companions.damage(6), $enemyno gte 2 ? _street_enemy.health : $enemyhealth)>>
-        <<if $enemyno gte 2>><<npcdamage $_street_target>><</if>>
-        <<set $enemyhealth -= _thedamage>>
-      <</if>>
-      <<set $enemyanger += 5>><<attackstat>>
-    <<case 'street_handgun' 'street_shotgun' 'street_smg' 'street_rifle'>>
-      <<set $_street_firearm to $_street_weapon.streetWeapon>>
-      <<set $_street_shots to Math.min($_street_firearm.shots, $StreetLife.ammo[$_street_firearm.ammo])>>
-      <<set $StreetLife.ammo[$_street_firearm.ammo] -= $_street_shots>>
-      <<capture $_street_shots $_street_weapon>><<language>>
-        <<option 'EN'>>
-          You fire your <<= $_street_weapon.name>>. <<if $_street_shots gt 1>>Shots crack in quick succession, cutting through the struggle.<<else>>The shot cracks through the struggle.<</if>> Your attacker staggers, clutching the wound.
-        <<option 'CN'>>
-          你用<<= $_street_weapon.cn_name_cap>>开火。<<if $_street_shots gt 1>>枪声接连响起，打断了拉扯。<<else>>枪声骤然响起，打断了拉扯。<</if>>袭击者踉跄了一下，捂住伤处。
-      <</language>><</capture>>
-      <<set $_street_health_max to $enemyno gte 2 ? $NPCList[$_street_target].healthmax : $enemyhealthmax>>
-      <!-- 练枪统计达到 1000 时熟练，伤害系数保持 60%–100%，疼痛最多扣 10 个百分点。 -->
-      <<set _street_aim to Math.clamp(0.6 + Math.clamp($stat_shoot / 1000, 0, 1) * 0.4 - Math.clamp($pain / 100, 0, 1) * 0.1, 0.6, 1)>>
-      <<set _thedamage to Math.min(maplebirch.combat.companions.damage(($_street_firearm.damage + $_street_health_max * $_street_firearm.damage_percent / 100) * $_street_shots * _street_aim), $enemyno gte 2 ? $NPCList[$_street_target].health : $enemyhealth)>>
-      <<if $enemyno gte 2>><<npcdamage $_street_target>><</if>>
-      <<set $enemyhealth -= _thedamage, $enemyanger += 30>><<attackstat>>
-      <<set $NPCList[$_street_target].deadwoodGunshot to true>>
-      <<if !($NPCList[$_street_target].per is 'deadwood_ship_undead' and $location is 'pirate_ship' and $MoreTransformations?.harbour?.raid?.stage is 'fight')
-          and !($NPCList[$_street_target].per is 'deadwood_harbour_ghost' and $location is 'sea' and $sublocation is 'seadocks' and $MoreTransformations?.harbour?.fighting and Time.isBloodMoon())
-          and !($NPCList[$_street_target].per is 'deadwood_coin_guard' and $location is 'island' and $MoreTransformations?.treasure?.guardian is 'fight')>>
-        <<crimeUp $_street_firearm.crime 'assault'>>
-      <</if>>
-  <</switch>><br>
 <</widget>>

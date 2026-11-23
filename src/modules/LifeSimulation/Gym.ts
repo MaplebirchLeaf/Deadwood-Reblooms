@@ -1,5 +1,6 @@
+import Random from '../DeadwoodReblooms/Random';
 import Coach from './Gym/Coach';
-import type { GymPlan } from '../constants';
+import type { GymPlan } from '../constants/life-simulation';
 
 export default class Gym {
   public readonly coach = new Coach(this);
@@ -46,7 +47,7 @@ export default class Gym {
     const gym = this.state;
     if (!this.hasPass || !this.dorenCanVisit || gym.doren_checked_day === Time.days) return;
     gym.doren_checked_day = Time.days;
-    gym.doren_present = Math.random() < 0.5;
+    gym.doren_present = Random.current.unit() < 0.5;
   }
 
   public get dorenPresent(): boolean {

@@ -13,7 +13,7 @@
     柜员把两张表放在行情板旁。“融资是借钱买股票。期货在平仓或者到期时结算差价。当天开的仓都不能当天平掉。保证金不够，最早也得等到下一交易日。”签名栏下还有一行小字：<span class='red'>亏损超过保证金的部分仍须偿还。</span>
 <</language>><br><br>
 <<lanSwitch 'Available securities funds: ' '证券可用资金：'>><<deadwood-reblooms-finance-money $Finance.brokerage.cash>><br>
-<<deadwood-finance-risk-summary>>
+<<deadwood-reblooms-finance-risk-summary>>
 <<language>>
   <<option 'EN'>>
     Stock financing and short sales share the same limited supply as cash purchases. Futures are cash-settled and do not consume shares.<br>
@@ -38,7 +38,7 @@
     <<set _margin_options[maplebirch.t(_risk_security.name)] to _risk_security.symbol>>
   <</for>>
   <div class='deadwood-card-grid'>
-    <<deadwood-card 'Stock financing and short sales' '股票融资与融券'>>
+    <<deadwood-reblooms-card 'Stock financing and short sales' '股票融资与融券'>>
       <<set $_margin to maplebirch.get('Finance').margin>>
       <div class='dr-finance-form dr-finance-fields'>
         <label><span><<lanSwitch 'Security' '证券'>></span><<listbox '_margin_symbol' autoselect>><<optionsfrom _margin_options>><</listbox>></label>
@@ -56,15 +56,15 @@
         <<lanLink ['Check the quote', '核对报价']>>
           <!-- 点击时卡片 widget 已退出，报价须传过随后的嵌套宏调用。 -->
           <<set _risk_margin_quote to maplebirch.get('Finance').margin.orderQuote('stock', _margin_symbol, Number(_stock_side), Number(_margin_shares), Number(_stock_leverage))>>
-          <<replace '#deadwood-stock-quote'>><<deadwood-finance-margin-quote _risk_margin_quote>><</replace>>
+          <<replace '#deadwood-stock-quote'>><<deadwood-reblooms-finance-margin-quote _risk_margin_quote>><</replace>>
         <</lanLink>>
         <<lanLink ['Place the stock order', '提交股票委托'] 'Deadwood Reblooms Financial Centre Margin Result'>>
           <<set $Finance.last_result to maplebirch.get('Finance').margin.place('stock', _margin_symbol, Number(_stock_side), Number(_margin_shares), Number(_stock_leverage)) ? 'ok' : 'rejected'>>
         <</lanLink>>
       </div>
       <div id='deadwood-stock-quote' aria-live='polite'></div>
-    <</deadwood-card>>
-    <<deadwood-card 'Futures' '期货'>>
+    <</deadwood-reblooms-card>>
+    <<deadwood-reblooms-card 'Futures' '期货'>>
       <<set $_margin to maplebirch.get('Finance').margin>>
       <<set _future_symbol to _margin_symbol>>
       <div class='dr-finance-form dr-finance-fields'>
@@ -81,7 +81,7 @@
       <div class='dr-finance-actions'>
         <<lanLink ['Check the quote', '核对报价']>>
           <<set _risk_margin_quote to maplebirch.get('Finance').margin.orderQuote('futures', _future_symbol, 1, Number(_margin_lots), Number(_futures_leverage))>>
-          <<replace '#deadwood-futures-quote'>><<deadwood-finance-margin-quote _risk_margin_quote>><</replace>>
+          <<replace '#deadwood-futures-quote'>><<deadwood-reblooms-finance-margin-quote _risk_margin_quote>><</replace>>
         <</lanLink>>
         <<lanLink ['Open long', '买入开仓'] 'Deadwood Reblooms Financial Centre Margin Result'>>
           <<set $Finance.last_result to maplebirch.get('Finance').margin.place('futures', _future_symbol, 1, Number(_margin_lots), Number(_futures_leverage)) ? 'ok' : 'rejected'>>
@@ -91,11 +91,11 @@
         <</lanLink>>
       </div>
       <div id='deadwood-futures-quote' aria-live='polite'></div>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
   </div>
 <</if>>
 <<if _risk_margin.positions.length>>
-  <<deadwood-card 'Stop-loss and take-profit orders' '止盈止损委托'>>
+  <<deadwood-reblooms-card 'Stop-loss and take-profit orders' '止盈止损委托'>>
     <<set $_margin to maplebirch.get('Finance').margin>>
     <<language>>
       <<option 'EN'>>
@@ -122,9 +122,9 @@
         <<set $Finance.last_result to maplebirch.get('Finance').margin.limits(Number(_closing_id), Number(_closing_loss), Number(_closing_profit)) ? 'limits' : 'rejected'>>
       <</lanLink>>
     </div>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</if>>
-<<deadwood-card 'Open positions' '当前持仓'>>
+<<deadwood-reblooms-card 'Open positions' '当前持仓'>>
   <<set $_margin to maplebirch.get('Finance').margin>>
   <<if $_margin.positions.length>>
     <<for $_position range $_margin.positions>>
@@ -164,7 +164,7 @@
   <<else>>
     <span class='blue'><<lanSwitch 'No open positions.' '暂无持仓。'>></span>
   <</if>>
-<</deadwood-card>>
+<</deadwood-reblooms-card>>
 
 <<deadwood-reblooms-adrian-counter-link>>
 <<getouticon>><<lanLink ['Return to securities trading', '返回证券交易'] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>>
@@ -184,7 +184,7 @@
   <<if _risk_settlement>>
     <<lanSwitch 'Profit / loss after fees: ' '扣费后盈亏：'>><<deadwood-reblooms-finance-money _risk_settlement.profit>><br>
   <</if>>
-  <<deadwood-finance-risk-summary>>
+  <<deadwood-reblooms-finance-risk-summary>>
 <<elseif $Finance.last_result is 'limits'>>
   <<lanSwitch 'The clerk files your instructions. You can see the limits beside the position.' '柜员收好委托单。持仓旁能看到你设的限额。'>>
 <<elseif $Finance.last_result is 'topped-up'>>

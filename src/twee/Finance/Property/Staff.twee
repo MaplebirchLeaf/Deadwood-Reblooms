@@ -1,13 +1,13 @@
 :: Deadwood Reblooms Property Staff Widgets [widget]
 
-<<widget 'deadwood-property-staff-entry'>>
+<<widget 'deadwood-reblooms-property-staff-entry'>>
   <<set _home_staff to maplebirch.get('Finance').realEstate.staff>>
   <<if _home_staff.book and !maplebirch.get('Finance').realEstate.facilities.some(room => room.id === 'staff_room')>>
     <<icon 'property/household-staff.png'>><<lanLink ['Household staff (0:01)', '安排住宅雇员 (0:01)'] 'Deadwood Reblooms Property Staff Quarters'>><<pass 1>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-property-staff-chat'>>
+<<widget 'deadwood-reblooms-property-staff-chat'>>
   <<set _chat_staff to maplebirch.get('Finance').realEstate.staff>>
   <<set _chat_role to _chat_staff.selected>>
   <<if !_chat_staff.book or !_chat_staff.state?.contracts[_chat_role]?.employed or $NPCList[0]?.per isnot _chat_staff.key(_chat_role)>><<exit>><</if>>
@@ -53,7 +53,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-staff-presence'>>
+<<widget 'deadwood-reblooms-home-staff-presence'>>
   <<set $_presence_estate to maplebirch.get('Finance').realEstate>>
   <<set $_presence_property to $_presence_estate.current>>
   <<if !$_presence_property>><<exit>><</if>>
@@ -124,7 +124,7 @@
 <</widget>>
 
 <!-- 厨师沿用原版食材和菜谱，委托不计入玩家亲自烹饪。 -->
-<<widget 'deadwood-property-cook-menu'>>
+<<widget 'deadwood-reblooms-property-cook-menu'>>
   <<set $_cook_estate to maplebirch.get('Finance')?.realEstate, $_cook_property to $_cook_estate?.current>>
   <<if !$_cook_property or $location isnot 'deadwood_home' or $passage isnot 'Deadwood Reblooms Property Kitchen'>><<exit>><</if>>
   <<if _property_cook_result>>
@@ -191,7 +191,7 @@
       <<capture _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
         <<if Object.entries(_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * _cook_count) and $_cook_shift>>
           <<lanLink ['Prepare ' + (_cook_formula.servings * _cook_count) + (_cook_formula.servings * _cook_count === 1 ? ' portion' : ' portions') + $_cook_time, '准备' + (_cook_formula.servings * _cook_count) + '份' + $_cook_time]>>
-            <<deadwood-property-cook-order _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
+            <<deadwood-reblooms-property-cook-order _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
           <</lanLink>>
         <<else>>
           <span class='grey'><<lanSwitch 'Prepare ' '准备'>><<print _cook_formula.servings * _cook_count>><<lanSwitch `(_cook_formula.servings * _cook_count === 1 ? ' portion' : ' portions')` '份'>></span> · <span class='purple'><<if !$_cook_shift>><<lanSwitch 'Not enough time before the shift ends' '本班剩余时间不够'>><<else>><<lanSwitch 'Not enough ingredients' '食材不足'>><</if>></span>
@@ -203,7 +203,7 @@
   <<if !$_cook_available>><span class='blue'><<lanSwitch 'There are no suitable recipes to prepare here.' '这里暂时没有合适的菜肴可供准备。'>></span><br><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-property-cook-order'>>
+<<widget 'deadwood-reblooms-property-cook-order'>>
   <<set $_cook_estate to maplebirch.get('Finance')?.realEstate>>
   <<if !$_cook_estate>><<exit>><</if>>
   <<set $_cook_property to _args[0], $_cook_key to _args[1], $_cook_npc to _args[2], $_cook_contract to _args[3], $_cook_recipe to _args[4], $_cook_count to _args[5], $_cook_formula to _args[6], $_cook_plan to _args[7], $_cook_token to _args[8]>>
@@ -250,7 +250,7 @@
   <<if $passage is 'Deadwood Reblooms Property Kitchen' and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck>><<run updateMoment()>><</if>>
 <</widget>>
 
-<<widget 'deadwood-property-staff-menu'>>
+<<widget 'deadwood-reblooms-property-staff-menu'>>
   <<set _staff to maplebirch.get('Finance').realEstate.staff>>
   <<if !_staff.book>><<exit>><</if>>
   <<set _staff_day to Math.floor(Time.days)>>
@@ -259,7 +259,7 @@
       <<set _terms to _staff.terms[_role]>>
       <<set _contract to _staff.state.contracts[_role] ?? { employed: false, paid_until: 0 }>>
       <<set _staff_key to _staff.key(_role)>>
-      <<deadwood-card _terms.name.EN _terms.name.CN>>
+      <<deadwood-reblooms-card _terms.name.EN _terms.name.CN>>
         <p><<icon _terms.icon>><<= lanSwitch(_terms.description.EN, _terms.description.CN)>></p>
         <<if _contract.employed>>
           <<print $per_npc[_staff_key]?.name>> · <<if _contract.paid_until gt _staff_day>><span class='green'><<lanSwitch 'Wages paid' '已预付工资'>></span><<else>><span class='red'><<lanSwitch 'Work suspended' '工作暂停'>></span><</if>><br>
@@ -284,7 +284,7 @@
         <<else>>
           <span class='blue'><<lanSwitch 'A staff room is needed for this post.' '这个岗位需要雇员房。'>></span><br>
         <</if>>
-      <</deadwood-card>>
+      <</deadwood-reblooms-card>>
     <</capture>>
   <</for>>
 <</widget>>
@@ -301,7 +301,7 @@
 <<if _staff_room>><<run _estate.enter('staff_room')>><<else>><<run _estate.enter()>><</if>><<effects>>
 <span class='gold bold'><<lanSwitch 'Household staff' '住宅雇员'>></span><br><br>
 <<if _staff_room>>
-  <<deadwood-home-staff-room>><br><br>
+  <<deadwood-reblooms-home-staff-room>><br><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -310,9 +310,9 @@
       你在起居室的桌上腾出地方，放下一张清洁安排表。上门的保洁员会带着用品来，做完便离开。
   <</language>><br><br>
 <</if>>
-<<deadwood-dynamicblock 'deadwood-property-staff-payroll'>>
-  <<deadwood-property-staff-menu>>
-<</deadwood-dynamicblock>>
+<<deadwood-reblooms-dynamicblock 'deadwood-property-staff-payroll'>>
+  <<deadwood-reblooms-property-staff-menu>>
+<</deadwood-reblooms-dynamicblock>>
 <<language>>
   <<option 'EN'>>
     The first week's wages are paid when you sign. Each following week is paid from your bank account in advance. If there is not enough money, work stops until you renew the arrangement. After seven days without a paid week, the employee leaves. Paid weeks are not refunded.
@@ -320,7 +320,7 @@
     签约时预付首周工资，此后每周从银行预付。余额不足时停工，续付后恢复。停工满七天，雇员离职。已经支付的周薪不退还。
 <</language>><br><br>
 <<if _staff_room>>
-  <<deadwood-home-exit 'staff_room'>>
+  <<deadwood-reblooms-home-exit 'staff_room'>>
 <<else>>
   <<getouticon>><<lanLink ['Return to the sitting room (0:01)', '返回起居室 (0:01)'] 'Deadwood Reblooms Property Home'>><<run maplebirch.get('Finance').realEstate.setFloor(1)>><<pass 1>><</lanLink>>
 <</if>>
@@ -379,12 +379,12 @@
 <</language>><br><br>
 <<set $NPCList[0].name_known to 1>><<saveNPC 0 _staff_key>>
 <<set _staff_result to null, _staff_note to null>>
-<<deadwood-dynamicblock 'deadwood-property-staff-contract'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-property-staff-contract'>>
   <<set _staff to maplebirch.get('Finance').realEstate.staff>>
   <<set _role to _staff.selected>>
   <<set _contract to _staff.state?.contracts[_role] ?? { employed: false, paid_until: 0 }>>
   <<set _terms to _staff.terms[_role]>>
-  <<deadwood-property-staff-chat>>
+  <<deadwood-reblooms-property-staff-chat>>
   <<if _staff_result>>
     <<language>>
       <<option 'EN'>>
@@ -436,5 +436,5 @@
   <<elseif _staff_result is 'dismiss-ok'>>
     <<lanSwitch 'Return to the staff arrangements to meet another applicant.' '返回雇员安排，可以面试新的应聘者。'>><br>
   <</if>>
-<</deadwood-dynamicblock>><br>
+<</deadwood-reblooms-dynamicblock>><br>
 <<getouticon>><<lanLink ['Return to the staff arrangements (0:01)', '返回雇员安排 (0:01)'] 'Deadwood Reblooms Property Staff Quarters'>><<endevent>><<pass 1>><</lanLink>>

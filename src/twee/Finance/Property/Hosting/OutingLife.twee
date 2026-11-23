@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Property Outing Life Widgets [widget]
 
-<<widget 'deadwood-home-outing-life-links'>>
+<<widget 'deadwood-reblooms-home-outing-life-links'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
   <<if _outings?.canReschedule>>
     <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
@@ -13,7 +13,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-outing-weather-link'>>
+<<widget 'deadwood-reblooms-outing-weather-link'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
   <<if _outings?.waiting and _outings.canReschedule and _outings.canLeave(_outings.plan.property) and Time.date.timeStamp + 120 lt _outings.plan.at + 1800>>
     <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Go inside to talk it over (0:02)', '进屋再商量 (0:02)']>>
@@ -65,10 +65,10 @@
         悉尼合上书，用手指夹住读到的那页。“周末有一小会儿空。”<<if _sydneyStatus.includes('corrupt')>><<He>>笑起来。“那会儿我想跟你待在一起。带我出去走走？”<<else>>“你愿意一起出去吗？得在晚祷前回来。”<</if>>
     <</switch>>
 <</language>><br><br>
-<<deadwood-outing-icon _offer.activity>><<deadwood-outing-activity _offer.activity>> · <span class='blue'><<print getFormattedDate(new DateTime(_offer.at))>> <<print _offer.hour>>:00</span><br><br>
+<<deadwood-reblooms-outing-icon _offer.activity>><<deadwood-reblooms-outing-activity _offer.activity>> · <span class='blue'><<print getFormattedDate(new DateTime(_offer.at))>> <<print _offer.hour>>:00</span><br><br>
 <<for _outing_kind range _outings.choices>>
   <<capture _outing_kind>>
-    <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Agree to coffee and a snack', shopping: 'Suggest browsing the shops', walk: 'Agree to a walk along the seafront'}[_outing_kind], {meal: '约去喝咖啡', shopping: '提议逛街', walk: '约去海边散步'}[_outing_kind]) + ' (0:02)'`>>
+    <<deadwood-reblooms-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Agree to coffee and a snack', shopping: 'Suggest browsing the shops', walk: 'Agree to a walk along the seafront'}[_outing_kind], {meal: '约去喝咖啡', shopping: '提议逛街', walk: '约去海边散步'}[_outing_kind]) + ' (0:02)'`>>
       <<set _outing_source to $passage>>
       <<if maplebirch.get('Finance').realEstate.outings.accept(_outing_kind)>>
         <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -95,7 +95,7 @@
 <<if _outings.weather>>
   <<language>>
     <<option 'EN'>>
-      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>You step back inside together. <</if>><<if Weather.precipitation is 'snow'>>Snow has begun to settle outside.<<else>>Rain taps against the window.<</if>> You had planned to walk along the seafront together.
+      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(previous())>>You step back inside together. <</if>><<if Weather.precipitation is 'snow'>>Snow has begun to settle outside.<<else>>Rain taps against the window.<</if>> You had planned to walk along the seafront together.
       <br><br>
       <<switch _plan.name>>
         <<case 'Robin'>>
@@ -109,7 +109,7 @@
           Sydney checks the time. <<if _sydneyStatus.includes('corrupt')>>"Want to find somewhere dry while we still have time?"<<else>>"Is there time to go somewhere else? If not, let’s go another day."<</if>>
       <</switch>>
     <<option 'CN'>>
-      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Transport Menu'].includes(previous())>>你们先回到屋里。<</if>><<if Weather.precipitation is 'snow'>>窗外开始积雪了。<<else>>雨点敲着窗户。<</if>>你们本来约好去海边散步。
+      <<if ['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(previous())>>你们先回到屋里。<</if>><<if Weather.precipitation is 'snow'>>窗外开始积雪了。<<else>>雨点敲着窗户。<</if>>你们本来约好去海边散步。
       <br><br>
       <<switch _plan.name>>
         <<case 'Robin'>>
@@ -131,7 +131,7 @@
   <<if _outings.weather>>
     <<for _outing_kind range _outings.alternatives>>
       <<capture _outing_kind>>
-        <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack instead', shopping: 'Browse the shops instead'}[_outing_kind], {meal: '改去咖啡馆', shopping: '改去逛街'}[_outing_kind]) + ' (0:02)'`>>
+        <<deadwood-reblooms-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack instead', shopping: 'Browse the shops instead'}[_outing_kind], {meal: '改去咖啡馆', shopping: '改去逛街'}[_outing_kind]) + ' (0:02)'`>>
           <<set _outing_source to $passage>>
           <<if maplebirch.get('Finance').realEstate.outings.reschedule(Math.floor(Time.days), _outing_kind)>>
             <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -143,14 +143,14 @@
       <span class='blue'><<lanSwitch 'There’s nowhere indoors you can go today.' '今天没合适的室内去处。'>></span><br>
     <</if>>
   <</if>>
-  <br><span class='gold bold'><<lanSwitch 'Choose another weekend evening' '换个周末的晚上'>></span><br>
+  <br><<icon 'furniture/calendar.png'>><span class='gold bold'><<lanSwitch 'Choose another weekend evening' '换个周末的晚上'>></span><br>
   <<for _outing_day range _outings.days>>
     <<set _outing_hour to _outings.hour(_outings.plan.name, _outing_day)>>
     <<if _outing_hour isnot null and _outing_day isnot _outings.plan.day>>
-      <span class='blue'><<deadwood-journal-date _outing_day>> <<print _outing_hour>>:00</span><br>
+      <span class='blue'><<deadwood-reblooms-journal-date _outing_day>> <<print _outing_hour>>:00</span><br>
       <<for _outing_kind range (_outing_hour lt 20 ? ['meal', 'shopping', 'walk'] : _outing_hour lt 21 ? ['shopping', 'walk'] : ['walk'])>>
         <<capture _outing_day _outing_kind>>
-          <<deadwood-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起去喝咖啡', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind]) + ' (0:02)'`>>
+          <<deadwood-reblooms-outing-icon _outing_kind>><<lanLink `lanSwitch({meal: 'Have coffee and a snack together', shopping: 'Browse the shops together', walk: 'Walk along the seafront'}[_outing_kind], {meal: '一起去喝咖啡', shopping: '一起逛商店', walk: '沿海滨散步'}[_outing_kind]) + ' (0:02)'`>>
             <<set _outing_source to $passage>>
             <<if maplebirch.get('Finance').realEstate.outings.reschedule(_outing_day, _outing_kind)>>
               <<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Outing Agreed'>><</if>>
@@ -161,7 +161,7 @@
     <</if>>
   <</for>>
 <</if>>
-<<socialiseicon>><<lanLink ['Call off the outing (0:02)', '这次先不去了 (0:02)']>>
+<<refuseicon>><<lanLink ['Call off the outing (0:02)', '这次先不去了 (0:02)']>>
   <<set _outing_source to $passage>>
   <<if maplebirch.get('Finance').realEstate.outings.cancel()>><<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
 <</lanLink>><br><br>

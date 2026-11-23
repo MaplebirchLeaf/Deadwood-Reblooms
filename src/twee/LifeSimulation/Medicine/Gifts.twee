@@ -1,20 +1,20 @@
-:: Deadwood Partner Medicine Widgets [widget]
+:: Deadwood Reblooms Partner Medicine Widgets [widget]
 
-<<widget 'deadwood-partner-medicine-links'>>
+<<widget 'deadwood-reblooms-partner-medicine-links'>>
   <<set _name to _args[0]>>
   <<set _medicines to maplebirch.get('LifeSimulation')?.partner_medicine>>
   <<if _medicines?.stock.length and _medicines.nearby.includes(_name)>>
     <div @id="'deadwood-medicine-' + setup.NPCNameList.indexOf(_name)">
       <<capture _name>>
         <<icon 'medicine/tablet-information.png'>><<lanLink ['Discuss the tablets with ' + _name, '和' + maplebirch.auto(_name) + '谈谈药片']>>
-          <<replace `'#deadwood-medicine-' + setup.NPCNameList.indexOf(_name)`>><<deadwood-partner-medicine-menu _name>><</replace>>
+          <<replace `'#deadwood-medicine-' + setup.NPCNameList.indexOf(_name)`>><<deadwood-reblooms-partner-medicine-menu _name>><</replace>>
         <</lanLink>>
       <</capture>>
     </div>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-partner-medicine-menu'>>
+<<widget 'deadwood-reblooms-partner-medicine-menu'>>
   <<set _name to _args[0]>>
   <<set _medicines to maplebirch.get('LifeSimulation')?.partner_medicine>>
   <<if !_medicines?.nearby.includes(_name)>><<exit>><</if>>
@@ -23,9 +23,9 @@
   <<elseif npcIsPregnant(_name)>>
     <span class='blue'><<lanSwitch 'They are not taking these tablets while pregnant.' '怀孕期间，对方暂不服用这些药片。'>></span><br>
   <<elseif !_medicines.willing(_name)>>
-    <<deadwood-partner-medicine-reply _name false>>
+    <<deadwood-reblooms-partner-medicine-reply _name false>>
   <<else>>
-    <<deadwood-partner-medicine-reply _name true>>
+    <<deadwood-reblooms-partner-medicine-reply _name true>>
     <<set _available to _medicines.stock.filter(dose => _medicines.canTake(_name, dose.part, dose.direction))>>
     <<if !_available.length>>
       <<if !_medicines.stock.length>>
@@ -51,7 +51,7 @@
             <<set _medicine_result to maplebirch.get('LifeSimulation').partner_medicine.give(_name, _part, _direction)>>
             <<replace `'#deadwood-medicine-' + setup.NPCNameList.indexOf(_name)`>>
               <<if _medicine_result is 'refused'>>
-                <<deadwood-partner-medicine-reply _name false>>
+                <<deadwood-reblooms-partner-medicine-reply _name false>>
               <<else>>
                 <<language>>
                   <<option 'EN'>>
@@ -61,7 +61,7 @@
                     你把一粒药片连同包装递过去。<<print maplebirch.auto(_name)>>听完你的说明后，接过药片，就着水服下。
                     <<if _medicine_result is 'changed'>><span class='purple'>逐渐积累的变化已经显现。</span><</if>>
                 <</language>><br>
-                <<deadwood-partner-medicine-taken _name>>
+                <<deadwood-reblooms-partner-medicine-taken _name>>
               <</if>>
             <</replace>>
             <<if _medicine_result isnot 'refused'>><<pass 5>><<updatesidebarimg>><</if>>
@@ -73,7 +73,7 @@
 <</widget>>
 
 <!-- 拒绝不扣库存、不改变好感，高好感也不使强制场景变成自愿服药。 -->
-<<widget 'deadwood-partner-medicine-reply'>>
+<<widget 'deadwood-reblooms-partner-medicine-reply'>>
   <<set _name to _args[0]>><<set $_agreed to _args[1]>>
   <<capture $_agreed>><<language>>
     <<option 'EN'>>
@@ -118,7 +118,7 @@
 <</widget>>
 
 <!-- 服药后的简短反应，不重复菜单中的说明与同意过程。 -->
-<<widget 'deadwood-partner-medicine-taken'>>
+<<widget 'deadwood-reblooms-partner-medicine-taken'>>
   <<language>>
     <<option 'EN'>>
       <<switch _args[0]>>

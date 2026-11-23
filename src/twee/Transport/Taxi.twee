@@ -1,9 +1,9 @@
-:: Deadwood Transport Taxi
+:: Deadwood Reblooms Transport Taxi
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi>>
 <<set $Transport.origin to 'harvest', $Transport.shop to 'motors', $location to 'deadwood_transport_motors', $bus to 'harvest', $outside to 0>>
 <<lanSwitch 'Taxi desk' '出租车柜台'>><br><br>
-<<deadwood-dynamicblock 'deadwood-taxi-desk'>>
-<<deadwood-taxi-notice>>
+<<deadwood-reblooms-dynamicblock 'deadwood-taxi-desk'>>
+<<deadwood-reblooms-taxi-notice>>
 <<if !_taxi.atDesk>>
   <<language>>
     <<option 'EN'>>
@@ -25,33 +25,33 @@
       板下挂着一排钥匙。其中一块牌子上的号码，和门外那辆四门轿车相同。
   <</language>><br><br>
   <<if !_taxi.state.registered>>
-    <<deadwood-card 'Driver registration' '司机登记'>>
+    <<deadwood-reblooms-card 'Driver registration' '司机登记'>>
       <<language>>
         <<option 'EN'>>
-          The dispatcher needs your ID and full car licence. Registration and the radio cost <<deadwood-transport-money _taxi.terms.registration>>.
+          The dispatcher needs your ID and full car licence. Registration and the radio cost <<deadwood-reblooms-transport-money _taxi.terms.registration>>.
           The registration stays valid. You can collect a company car here or use your own saloon.
         <<option 'CN'>>
-          调度员要核对你的身份证和正式汽车驾照。登记和无线电共需<<deadwood-transport-money _taxi.terms.registration>>。
+          调度员要核对你的身份证和正式汽车驾照。登记和无线电共需<<deadwood-reblooms-transport-money _taxi.terms.registration>>。
           登记长期有效。你可以在这里领营运车，也可以开自己的轿车接单。
       <</language>><br>
       <<if _taxi.canRegister>>
         <<icon 'transport/driver-registration.png'>><<lanLink ['Register (0:15)', '登记 (0:15)']>>
-          <<if maplebirch.get('Transport').taxi.register() and $passage is 'Deadwood Transport Taxi'>>
+          <<if maplebirch.get('Transport').taxi.register() and $passage is 'Deadwood Reblooms Transport Taxi'>>
             <<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-desk')>>
           <</if>>
         <</lanLink>>
       <<elseif $id lte 0 or !$Transport.school.motor_vehicle.licensed>>
         <span class='purple'><<lanSwitch 'Bring your ID and full car licence.' '带上身份证，并取得正式汽车驾照。'>></span>
       <<elseif !_transport.canPay(_taxi.terms.registration)>>
-        <span class='purple'><<lanSwitch 'Registration and the radio cost ' '登记和无线电共需'>><<deadwood-transport-money _taxi.terms.registration>><<lanSwitch '. Return when you can cover the fee.' '。备足费用后再来登记。'>></span>
+        <span class='purple'><<lanSwitch 'Registration and the radio cost ' '登记和无线电共需'>><<deadwood-reblooms-transport-money _taxi.terms.registration>><<lanSwitch '. Return when you can cover the fee.' '。备足费用后再来登记。'>></span>
       <<else>>
         <span class='purple'><<lanSwitch 'You cannot complete the registration at present.' '你现在还办不了登记。'>></span>
       <</if>>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
   <<elseif _taxi.active>>
     <<if (_taxi.fleet ?? _transport.state.vehicles.find(vehicle => vehicle.id === _taxi.state.shift.vehicle))?.point is 'harvest'>>
       <<icon 'transport/taxi.png'>><<lanLink ['Continue your shift', '继续接单']>>
-        <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+        <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
       <</lanLink>><br>
     <<else>>
       <<lanSwitch 'Your car is still at ' '你的车还停在'>><<print _transport.catalog.name(_taxi.fleet?.point ?? _transport.state.vehicles.find(vehicle => vehicle.id === _taxi.state.shift.vehicle)?.point ?? 'harvest')>><<lanSwitch '. Return there to continue the shift.' '，回到那里就能继续接单。'>><br>
@@ -59,7 +59,7 @@
   <<elseif !_taxi.eligible>>
     <span class='purple'><<lanSwitch 'You are not in a fit state to drive. Come back when you can safely take passengers.' '你现在的状态不适合驾驶。等能安全载客时再来。'>></span><br><br>
   <<else>>
-    <<deadwood-card 'Company car' '车行营运车'>>
+    <<deadwood-reblooms-card 'Company car' '车行营运车'>>
       <<icon 'transport/taxi.png'>><<language>>
         <<option 'EN'>>
           The four-door saloon has room for three passengers. The company supplies a full tank and covers its upkeep.
@@ -69,10 +69,10 @@
           交还钥匙时结算五成半车费和小费。柜台关门后，无线电仍会派单。
       <</language>><br>
       <<icon 'transport/vehicle-keys.png'>><<lanLink ['Collect the keys', '领取钥匙']>>
-        <<if maplebirch.get('Transport').taxi.start('fleet')>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+        <<if maplebirch.get('Transport').taxi.start('fleet')>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
       <</lanLink>>
-    <</deadwood-card>>
-    <<deadwood-card 'Your own car' '自备汽车'>>
+    <</deadwood-reblooms-card>>
+    <<deadwood-reblooms-card 'Your own car' '自备汽车'>>
       <<language>>
         <<option 'EN'>>
           Bring a used, four-door or long-wheelbase saloon in good repair. You keep 80% of the fare and all tips, paid after each journey.
@@ -85,33 +85,33 @@
         <<capture _taxi_car>>
           <<set _taxi_model to _transport.catalog.models.find(model => model.id === _taxi_car.model)>>
           <<icon `'transport/' + _taxi_model.id + '.png'`>><<lanLink `maplebirch.t(_taxi_model.name)`>>
-            <<if maplebirch.get('Transport').taxi.start('own', _taxi_car.id)>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+            <<if maplebirch.get('Transport').taxi.start('own', _taxi_car.id)>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
           <</lanLink>><br>
         <</capture>>
       <</for>>
       <<if !_taxi.cars.length>><i><<lanSwitch 'Bring a suitable saloon to the forecourt. It needs at least 50% condition and paid upkeep.' '把合适的轿车开到门前。车况需要达到 50%，保养费用也需结清。'>></i><</if>>
-    <</deadwood-card>>
+    <</deadwood-reblooms-card>>
   <</if>>
 <</if>>
-<br><<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Transport Motors'>><</lanLink>><br>
-<</deadwood-dynamicblock>>
+<br><<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Transport Motors'>><</lanLink>><br>
+<</deadwood-reblooms-dynamicblock>>
 
-:: Deadwood Transport Taxi Dispatch
+:: Deadwood Reblooms Transport Taxi Dispatch
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi>>
 <<if _taxi.active>>
   <<set $location to 'town', $bus to $Transport.origin, $outside to 0>>
 <<else>>
   <<set $location to 'town', $bus to $Transport.origin, $outside to 1>>
 <</if>>
-<<deadwood-dynamicblock 'deadwood-taxi-dispatch'>>
-<<deadwood-taxi-notice>>
+<<deadwood-reblooms-dynamicblock 'deadwood-taxi-dispatch'>>
+<<deadwood-reblooms-taxi-notice>>
 <<if !_taxi.active or !_taxi.available>>
   <<lanSwitch 'You are not at your working vehicle.' '你现在不在营运车辆旁。'>><br><br>
   <<getouticon>><<lanLink ['Return', '返回'] _transport.arrival>><</lanLink>><br>
 <<else>>
   <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print maplebirch.t(_transport.model.name)>></b> — <<print _transport.catalog.name(_transport.point)>><br>
   <<lanSwitch 'Completed this shift: ' '本班完成：'>><span class='teal'><<print _taxi.state.shift.jobs>></span> |
-  <<lanSwitch `_taxi.state.shift.mode is 'fleet' ? 'Pay awaiting collection: ' : 'Earned this shift: '` `_taxi.state.shift.mode is 'fleet' ? '待结算收入：' : '本班收入：'`>><<deadwood-transport-money _taxi.state.shift.earned>><br><br>
+  <<lanSwitch `_taxi.state.shift.mode is 'fleet' ? 'Pay awaiting collection: ' : 'Earned this shift: '` `_taxi.state.shift.mode is 'fleet' ? '待结算收入：' : '本班收入：'`>><<deadwood-reblooms-transport-money _taxi.state.shift.earned>><br><br>
   <<language>>
     <<option 'EN'>>
       The radio calls out an address, then falls quiet. You check the road before reaching for it.
@@ -123,37 +123,37 @@
   <<if _taxi.state.job>>
     <<if _taxi.bookingBlocked>>
       <span class='red'><<lanSwitch 'This booking cannot continue. Notify dispatch before taking another.' '这单没法继续了。接下一单之前，先向调度说明情况。'>></span><br>
-      <<deadwood-taxi-cancel>>
+      <<deadwood-reblooms-taxi-cancel>>
     <<else>>
-      <<icon 'transport/taxi-booking.png'>><<lanLink ['Return to the current booking', '继续当前订单'] 'Deadwood Transport Taxi Pickup'>><</lanLink>><br>
-      <<deadwood-taxi-cancel>>
+      <<icon 'transport/taxi-booking.png'>><<lanLink ['Return to the current booking', '继续当前订单'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><br>
+      <<deadwood-reblooms-taxi-cancel>>
     <</if>>
   <<else>>
     <<if _transport.canDepart>>
       <<for _booking range _taxi.offers>>
         <<capture _booking>>
-          <<deadwood-card `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)` `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)`>>
+          <<deadwood-reblooms-card `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)` `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)`>>
             <<print '<<' + _booking.from + 'icon>>'>><<print _transport.catalog.name(_booking.from)>> → <<print _transport.catalog.name(_booking.to)>><br>
             <<lanSwitch 'Passengers: ' '乘客：'>><<print _booking.people>> |
-            <<lanSwitch 'Fare: ' '车费：'>><<deadwood-transport-money _booking.fare>><br>
+            <<lanSwitch 'Fare: ' '车费：'>><<deadwood-reblooms-transport-money _booking.fare>><br>
             <<set _booking_quote to _taxi.quote(_booking)>>
             <<lanSwitch 'Pickup and delivery: ' '接客与送达：'>><span class='blue'><<print Math.floor(_booking_quote.minutes / 60)>>:<<print String(_booking_quote.minutes % 60).padStart(2, '0')>></span> |
             <<lanSwitch 'Fuel: ' '耗油：'>><span class='blue'><<print _booking_quote.fuel.toFixed(2)>> L</span><br>
-            <<lanSwitch 'Your fare share: ' '你的车费分成：'>><<deadwood-transport-money _booking_quote.income>><br>
+            <<lanSwitch 'Your fare share: ' '你的车费分成：'>><<deadwood-reblooms-transport-money _booking_quote.income>><br>
             <<if _taxi.canAccept(_booking.id)>>
               <<icon 'transport/taxi-booking.png'>><<lanLink ['Accept', '接单']>>
-                <<if maplebirch.get('Transport').taxi.accept(_booking.id)>><<goto 'Deadwood Transport Taxi Pickup'>>
+                <<if maplebirch.get('Transport').taxi.accept(_booking.id)>><<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
                 <<else>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
               <</lanLink>>
             <<else>>
               <span class='purple'><<lanSwitch 'Refuel before accepting this journey.' '油量不足以完成接客和送达，先去补油。'>></span>
             <</if>>
-          <</deadwood-card>>
+          <</deadwood-reblooms-card>>
         <</capture>>
       <</for>>
       <<if !_taxi.offers.length>><i><<lanSwitch 'Listen for the next booking.' '等待下一条派车消息。'>></i><br><</if>>
       <<icon 'transport/dispatch-radio.png'>><<lanLink ['Wait for bookings (0:05)', '等候派单 (0:05)']>>
-        <<if maplebirch.get('Transport').taxi.refresh() and $passage is 'Deadwood Transport Taxi Dispatch'>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
+        <<if maplebirch.get('Transport').taxi.refresh() and $passage is 'Deadwood Reblooms Transport Taxi Dispatch'>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
       <</lanLink>><br>
     <<else>>
       <span class='purple'><<lanSwitch 'You cannot drive at present. End the shift or arrange to return the company car.' '你现在无法继续驾驶，可以结束接单，或请车行收回营运车。'>></span><br>
@@ -161,11 +161,11 @@
     <<if _taxi.state.shift.mode is 'fleet' and (_transport.point isnot 'harvest' or _taxi.fleet.stolen)>>
       <<if _transport.canDepart and _transport.destinations.some(route => route.id === 'harvest' and route.affordable)>>
         <<harvesticon>><<lanLink ['Drive back to the dealership', '开回车行']>>
-          <<if maplebirch.get('Transport').startTrip('harvest', 'return')>><<goto 'Deadwood Transport Travel'>><</if>>
+          <<if maplebirch.get('Transport').startTrip('harvest', 'return')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
         <</lanLink>><br>
       <</if>>
       <<icon 'transport/dispatch-radio.png'>><<lanLink `_taxi.fleet.stolen ? ['Report the theft and finish the shift (0:20)', '报告失窃并交班 (0:20)'] : ['Ask the company to collect the car (0:20)', '请车行收回营运车 (0:20)']`>>
-        <<if maplebirch.get('Transport').taxi.finish(true) and $passage is 'Deadwood Transport Taxi Dispatch'>>
+        <<if maplebirch.get('Transport').taxi.finish(true) and $passage is 'Deadwood Reblooms Transport Taxi Dispatch'>>
           <<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-dispatch')>>
         <</if>>
       <</lanLink>> | <i><<lanSwitch 'Up to <<printmoney 3000>> deducted from shift earnings' '从本班收入中扣除回收费用，最高<<printmoney 3000>>'>></i><br>
@@ -176,36 +176,36 @@
     <</if>>
   <</if>>
 <</if>>
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 
-:: Deadwood Transport Taxi Pickup
+:: Deadwood Reblooms Transport Taxi Pickup
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi>>
-<<deadwood-dynamicblock 'deadwood-taxi-pickup'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-taxi-pickup'>>
 <<set _job to _taxi.state.job>>
 <<if _job and _taxi.available>>
   <<print '<<' + _job.to + 'icon>>'>><<lanSwitch 'Destination: ' '目的地：'>><<print _transport.catalog.name(_job.to)>> |
-  <<lanSwitch 'Fare: ' '车费：'>><<deadwood-transport-money _job.fare>><br><br>
+  <<lanSwitch 'Fare: ' '车费：'>><<deadwood-reblooms-transport-money _job.fare>><br><br>
 <</if>>
 <<if !_job or !_taxi.available>>
   <<lanSwitch 'There is no passenger waiting for you here.' '这里没有你的乘客。'>><br><br>
-  <<getouticon>><<lanLink ['Return to dispatch', '返回派单'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to dispatch', '返回派单'] 'Deadwood Reblooms Transport Taxi Dispatch'>><</lanLink>><br>
 <<elseif _taxi.expired>>
   <<lanSwitch 'The passenger has made other arrangements. Let dispatch know before taking another booking.' '乘客已经另作安排。接下一单之前，先通知调度。'>><br><br>
-  <<deadwood-taxi-cancel>>
+  <<deadwood-reblooms-taxi-cancel>>
 <<elseif _taxi.bookingBlocked>>
   <<lanSwitch 'Notify dispatch about the interrupted booking.' '请向调度说明这单中断了。'>><br><br>
-  <<deadwood-taxi-cancel>>
+  <<deadwood-reblooms-taxi-cancel>>
 <<elseif _job.phase isnot 'payment' and !_transport.canDepart>>
   <span class='purple'><<lanSwitch 'You cannot safely take the passenger any further. Notify dispatch.' '你现在无法安全地继续载客，先通知调度。'>></span><br><br>
-  <<deadwood-taxi-cancel>>
+  <<deadwood-reblooms-taxi-cancel>>
 <<elseif _job.phase is 'pickup'>>
   <<lanSwitch 'The passenger is waiting at ' '乘客在'>><<print _transport.catalog.name(_job.from)>><<lanSwitch '.' '等车。'>><br><br>
-  <<deadwood-taxi-leg 'pickup'>>
-  <<deadwood-taxi-cancel>>
+  <<deadwood-reblooms-taxi-leg 'pickup'>>
+  <<deadwood-reblooms-taxi-cancel>>
 <<elseif _job.phase is 'boarding'>>
   <<if !_taxi.waiting>>
     <<lanSwitch 'You find nobody at the agreed spot. Dispatch says the passenger has left.' '约好的地方没有人。调度说，乘客已经离开了。'>><br><br>
-    <<deadwood-taxi-cancel>>
+    <<deadwood-reblooms-taxi-cancel>>
   <<else>>
     <<run _taxi.passengerNPC()>>
     <<language>>
@@ -246,26 +246,26 @@
           <<default>><<He>>靠着座椅，望向车窗外。
         <</switch>>
     <</language>><br><br>
-    <<deadwood-taxi-board 'ordinary' 'Set off' '出发'>>
-    <<if _job.event is 'bags'>><<deadwood-taxi-board 'help' 'Help arrange the luggage' '帮忙安放行李'>> | <span class='teal'><<lanSwitch 'Housekeeping helps' '家务技能有助于整理'>></span><br>
-    <<elseif _job.event is 'anxious'>><<deadwood-taxi-board 'calm' 'Take the bends slowly' '放慢转弯速度'>> | <i><<lanSwitch 'Two extra minutes' '行程增加两分钟'>></i><br>
-    <<elseif _job.event is 'talk'>><<deadwood-taxi-board 'chat' 'Chat while waiting at the lights' '等红灯时聊几句'>><br>
+    <<deadwood-reblooms-taxi-board 'ordinary' 'Set off' '出发'>>
+    <<if _job.event is 'bags'>><<deadwood-reblooms-taxi-board 'help' 'Help arrange the luggage' '帮忙安放行李'>> | <span class='teal'><<lanSwitch 'Housekeeping helps' '家务技能有助于整理'>></span><br>
+    <<elseif _job.event is 'anxious'>><<deadwood-reblooms-taxi-board 'calm' 'Take the bends slowly' '放慢转弯速度'>> | <i><<lanSwitch 'Two extra minutes' '行程增加两分钟'>></i><br>
+    <<elseif _job.event is 'talk'>><<deadwood-reblooms-taxi-board 'chat' 'Chat while waiting at the lights' '等红灯时聊几句'>><br>
     <</if>>
-    <br><<deadwood-taxi-cancel>>
+    <br><<deadwood-reblooms-taxi-cancel>>
   <</if>>
 <<elseif _job.phase is 'riding'>>
   <<lanSwitch 'The passenger has boarded. Take the agreed route.' '乘客已经上车，按约定驶向目的地。'>><br><br>
-  <<deadwood-taxi-leg 'dropoff'>>
-  <<deadwood-taxi-cancel>>
+  <<deadwood-reblooms-taxi-leg 'dropoff'>>
+  <<deadwood-reblooms-taxi-cancel>>
 <<else>>
   <<lanSwitch 'The passenger has reached the destination.' '乘客已经抵达目的地。'>><br><br>
-  <<icon 'transport/fare-meter.png'>><<lanLink ['Collect the fare', '结算车费'] 'Deadwood Transport Travel'>><</lanLink>><br>
+  <<icon 'transport/fare-meter.png'>><<lanLink ['Collect the fare', '结算车费'] 'Deadwood Reblooms Transport Travel'>><</lanLink>><br>
 <</if>>
-<</deadwood-dynamicblock>>
+<</deadwood-reblooms-dynamicblock>>
 
-:: Deadwood Transport Taxi Widgets [widget]
+:: Deadwood Reblooms Transport Taxi Widgets [widget]
 
-<<widget 'deadwood-taxi-notice'>>
+<<widget 'deadwood-reblooms-taxi-notice'>>
   <<switch maplebirch.get('Transport').taxi.state.notice>>
     <<case 'registered'>><<lanSwitch 'The dispatcher files your details and hands you a driver card.' '调度员收好你的资料，把司机证递给你。'>><br><br>
     <<case 'cancelled'>><<lanSwitch 'You notify dispatch and release the booking. Another driver will be called.' '你向调度说明情况，取消了订单。调度会另找司机。'>><br><br>
@@ -277,20 +277,20 @@
   <<if ['ended', 'recovered'].includes(maplebirch.get('Transport').taxi.state.notice) and maplebirch.get('Transport').taxi.state.last_shift>>
     <<set $_shift_receipt to maplebirch.get('Transport').taxi.state.last_shift>>
     <<lanSwitch 'Completed: ' '完成订单：'>><span class='teal'><<print $_shift_receipt.jobs>></span> |
-    <<lanSwitch 'Shift pay: ' '本班实收：'>><<deadwood-transport-money $_shift_receipt.net>>
+    <<lanSwitch 'Shift pay: ' '本班实收：'>><<deadwood-reblooms-transport-money $_shift_receipt.net>>
     <<if $_shift_receipt.recovery gt 0>> |
-      <<lanSwitch 'Collection charge: ' '回收费用：'>><<deadwood-transport-money $_shift_receipt.recovery>>
+      <<lanSwitch 'Collection charge: ' '回收费用：'>><<deadwood-reblooms-transport-money $_shift_receipt.recovery>>
     <</if>><br><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-taxi-leg'>>
+<<widget 'deadwood-reblooms-taxi-leg'>>
   <<set _leg to _args[0], _leg_transport to maplebirch.get('Transport')>>
   <<set _leg_destination to _leg_transport.taxi.destination(_leg), _leg_route to _leg_transport.destinations.find(route => route.id === _leg_destination)>>
   <<if _leg_route and _leg_route.affordable and _leg_transport.canDepart>>
     <<capture _leg _leg_destination _leg_route>>
       <<print '<<' + _leg_destination + 'icon>>'>><<lanLink `_leg_route.name + ' (' + Math.floor(_leg_route.minutes / 60) + ':' + String(_leg_route.minutes % 60).padStart(2, '0') + ')'`>>
-        <<if maplebirch.get('Transport').startTrip(_leg_destination, _leg)>><<goto 'Deadwood Transport Travel'>><</if>>
+        <<if maplebirch.get('Transport').startTrip(_leg_destination, _leg)>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
       <</lanLink>><br>
     <</capture>>
   <<else>>
@@ -298,7 +298,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-taxi-board'>>
+<<widget 'deadwood-reblooms-taxi-board'>>
   <<set _board_service to _args[0], _board_label to lanSwitch(_args[1], _args[2])>>
   <<capture _board_service>>
     <<switch _board_service>>
@@ -307,29 +307,29 @@
       <<default>><<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>>
     <</switch>><<lanLink _board_label>>
       <<if maplebirch.get('Transport').taxi.board(_board_service)>>
-        <<if maplebirch.get('Transport').startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Transport Travel'>>
+        <<if maplebirch.get('Transport').startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>>
         <<else>><<run Dynamic.render('deadwood-taxi-pickup')>><</if>>
-      <<elseif $passage is 'Deadwood Transport Taxi Pickup'>><<run Dynamic.render('deadwood-taxi-pickup')>>
+      <<elseif $passage is 'Deadwood Reblooms Transport Taxi Pickup'>><<run Dynamic.render('deadwood-taxi-pickup')>>
       <</if>>
     <</lanLink>>
   <</capture>>
   <<if _board_service is 'ordinary'>><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-taxi-cancel'>>
+<<widget 'deadwood-reblooms-taxi-cancel'>>
   <<icon 'transport/dispatch-radio.png'>><<lanLink ['Notify dispatch and cancel', '通知调度取消订单']>>
-    <<if maplebirch.get('Transport').taxi.cancel()>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+    <<if maplebirch.get('Transport').taxi.cancel()>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
   <</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-taxi-arrival'>>
-  <<deadwood-dynamicblock 'deadwood-taxi-arrival'>>
+<<widget 'deadwood-reblooms-taxi-arrival'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-taxi-arrival'>>
   <<set _taxi_arrival to maplebirch.get('Transport').taxi, _taxi_job to _taxi_arrival.state.job>>
   <<if $Transport.trip.taxi is 'pickup'>>
-    <<icon 'transport/taxi-booking.png'>><<lanLink ['Meet the passenger', '接乘客上车'] 'Deadwood Transport Taxi Pickup'>><</lanLink>><br>
+    <<icon 'transport/taxi-booking.png'>><<lanLink ['Meet the passenger', '接乘客上车'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><br>
   <<elseif $Transport.trip.taxi is 'return'>>
     <<lanSwitch 'You park on the forecourt and turn off the engine. The key-return box is beside the workshop door.' '你把车停在门前，熄了火。交还钥匙的箱子就在车间门旁。'>><br><br>
-    <<icon 'transport/vehicle-keys.png'>><<lanLink ['Finish the shift', '交班结算'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
+    <<icon 'transport/vehicle-keys.png'>><<lanLink ['Finish the shift', '交班结算'] 'Deadwood Reblooms Transport Taxi Dispatch'>><</lanLink>><br>
   <<elseif _taxi_job?.phase is 'payment'>>
     <<run _taxi_arrival.passengerNPC()>>
     <<language>>
@@ -361,32 +361,32 @@
       <</lanLink>><br>
     <</if>>
   <<elseif _taxi_arrival.state.receipt>>
-    <<deadwood-card 'Journey earnings' '行程收入'>>
+    <<deadwood-reblooms-card 'Journey earnings' '行程收入'>>
       <div class='dr-finance-summary'>
-        <span><<lanSwitch 'Fare' '车费'>></span><span><<deadwood-transport-money _taxi_arrival.state.receipt.gross>></span>
-        <span><<lanSwitch 'Company share' '车行分成'>></span><span><<deadwood-transport-money _taxi_arrival.state.receipt.commission>></span>
-        <span><<lanSwitch 'Tip' '小费'>></span><span><<deadwood-transport-money _taxi_arrival.state.receipt.tip>></span>
-        <span><<lanSwitch 'Your earnings' '你的收入'>></span><span><<deadwood-transport-money _taxi_arrival.state.receipt.net>></span>
+        <span><<lanSwitch 'Fare' '车费'>></span><span><<deadwood-reblooms-transport-money _taxi_arrival.state.receipt.gross>></span>
+        <span><<lanSwitch 'Company share' '车行分成'>></span><span><<deadwood-reblooms-transport-money _taxi_arrival.state.receipt.commission>></span>
+        <span><<lanSwitch 'Tip' '小费'>></span><span><<deadwood-reblooms-transport-money _taxi_arrival.state.receipt.tip>></span>
+        <span><<lanSwitch 'Your earnings' '你的收入'>></span><span><<deadwood-reblooms-transport-money _taxi_arrival.state.receipt.net>></span>
       </div>
       <<if _taxi_arrival.state.shift?.mode is 'fleet'>><i><<lanSwitch 'Added to your pay for this shift.' '已计入本班待结算收入。'>></i><</if>>
       <<if _taxi_arrival.state.receipt.late>> <span class='purple'><<lanSwitch 'The passenger was kept waiting. There is no tip.' '乘客等得有些久，没有留下小费。'>></span><</if>>
-    <</deadwood-card>><<gstress>><br>
-    <<getouticon>><<lanLink ['Return to dispatch', '继续接单或交班'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
+    <</deadwood-reblooms-card>><<gstress>><br>
+    <<getouticon>><<lanLink ['Return to dispatch', '继续接单或交班'] 'Deadwood Reblooms Transport Taxi Dispatch'>><</lanLink>><br>
   <<else>>
-    <<getouticon>><<lanLink ['Return to dispatch', '返回派单'] 'Deadwood Transport Taxi Dispatch'>><</lanLink>><br>
+    <<getouticon>><<lanLink ['Return to dispatch', '返回派单'] 'Deadwood Reblooms Transport Taxi Dispatch'>><</lanLink>><br>
   <</if>>
-  <</deadwood-dynamicblock>>
+  <</deadwood-reblooms-dynamicblock>>
 <</widget>>
 
-<<widget 'deadwood-taxi-menu'>>
+<<widget 'deadwood-reblooms-taxi-menu'>>
   <<set _menu_taxi to maplebirch.get('Transport').taxi>>
   <<if _menu_taxi.active>>
     <<icon 'transport/taxi.png'>><<lanLink ['Continue your taxi shift', '继续出租车工作']>>
-      <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+      <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
     <</lanLink>><br><br>
   <<elseif _menu_taxi.state.registered and _menu_taxi.cars.some(car => car.id === $Transport.selected) and !$Transport.commute and !$Transport.passengers.length>>
     <<icon 'transport/taxi-booking.png'>><<lanLink ['Take taxi bookings', '接出租车订单']>>
-      <<if maplebirch.get('Transport').taxi.start('own', $Transport.selected)>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+      <<if maplebirch.get('Transport').taxi.start('own', $Transport.selected)>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
     <</lanLink>><br><br>
   <</if>>
 <</widget>>

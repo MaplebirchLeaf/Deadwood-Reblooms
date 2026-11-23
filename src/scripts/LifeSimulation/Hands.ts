@@ -16,12 +16,12 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
         { src: '<<set _eIndextemNames to []>>', applybefore: '<<run _equip.push("handheld_left")>>\n', expected: 1 },
         {
           src: '<<elseif $wardrobeOption is "wear">>',
-          applyafter: '\n\t\t\t<<if !maplebirch.get("LifeSimulation").hands.prepare(_item, _slot, true)>><<deadwood-hands-duplicate>><<continue>><</if>>',
+          applyafter: '\n\t\t\t<<if !maplebirch.get("LifeSimulation").hands.prepare(_item, _slot, true)>><<deadwood-reblooms-hands-duplicate>><<continue>><</if>>',
           expected: 1
         },
         {
           srcmatchgroup: /<<set _wardrobe_list to _args\[0\]>>/g,
-          applyafter: '\n\t<<if _wardrobe_list is "handheld">><<deadwood-hands-wardrobe>><</if>>',
+          applyafter: '\n\t<<if _wardrobe_list is "handheld">><<deadwood-reblooms-hands-wardrobe>><</if>>',
           expected: 2
         }
       ],
@@ -180,7 +180,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
         }
       }
       if (item && hands && !hands.prepare(item, slot)) {
-        new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-hands-duplicate>>');
+        new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-hands-duplicate>>');
         return;
       }
       const result = next();
@@ -236,7 +236,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
   for (const name of ['wardrobeList', 'oldWardrobeList']) {
     maplebirch.tool.macro.wrap(name, function (next) {
       const result = next();
-      if (this.args[0] === 'handheld' && maplebirch.get('LifeSimulation')) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-hands-stock>>');
+      if (this.args[0] === 'handheld' && maplebirch.get('LifeSimulation')) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-hands-stock>>');
       return result;
     });
   }

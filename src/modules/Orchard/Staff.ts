@@ -1,5 +1,6 @@
 // ./src/modules/Orchard/Staff.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/orchard/staff.json';
 import type Orchard from '../Orchard';
 
@@ -69,11 +70,11 @@ export default class Staff {
     const state = this.state;
     const day = Math.floor(Time.days);
     if (action === 'hire') {
-      if (this.orchard.core.passage.title !== 'Deadwood Orchard Trapper' || state.status !== 'vacant' || !this.charge(terms.weekly_wage)) return false;
+      if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Trapper' || state.status !== 'vacant' || !this.charge(terms.weekly_wage)) return false;
       const destination = state.destination;
       const spent = state.spent;
       Object.assign(state, clone(Staff.defaults), { status: 'hired', destination, spent, paid_until: day + 7, last_day: day });
-    } else if (this.orchard.core.passage.title !== 'Deadwood Orchard Staff') {
+    } else if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Staff') {
       return false;
     } else if (action === 'pay') {
       if (!this.employed || state.status === 'missing' || state.paid_until > day + 7 || !this.charge(terms.weekly_wage)) return false;
@@ -111,7 +112,7 @@ export default class Staff {
     if (state.status === 'missing') {
       if (state.search_day >= 0 && day >= state.search_day) {
         state.search_day = -1;
-        if (random(1, 100) <= 75) {
+        if (Random.current.roll(1, 100) <= 75) {
           state.status = 'injured';
           state.recover_day = day + 5;
           state.injuries++;
@@ -162,7 +163,7 @@ export default class Staff {
     }
     state.experience = Math.clamp(state.experience + 1, 0, 80);
     const moor = state.route === 'moor';
-    const danger = random(1, 100);
+    const danger = Random.current.roll(1, 100);
     const missing = moor ? terms.moor_missing * (state.escort ? 0.25 : 1) : 0;
     const injury = (moor ? terms.moor_injury : terms.farm_injury) * (state.escort ? 0.5 : 1);
     if (danger <= missing) {
@@ -172,10 +173,10 @@ export default class Staff {
     } else if (danger <= missing + injury) {
       state.status = 'injured';
       state.injuries++;
-      state.recover_day = day + random(3, 6);
+      state.recover_day = day + Random.current.roll(3, 6);
       state.report = 'injured';
-    } else if (random(1, 100) <= (moor ? terms.moor_encounter : terms.farm_encounter)) {
-      if (random(1, 100) <= 60 + state.experience * 0.4) {
+    } else if (Random.current.roll(1, 100) <= (moor ? terms.moor_encounter : terms.farm_encounter)) {
+      if (Random.current.roll(1, 100) <= 60 + state.experience * 0.4) {
         V.lurkers_stored = (V.lurkers_stored ?? 0) + 1;
         if (!(V.farm.still_timer > 0)) V.farm.still_timer = 7;
         state.caught++;

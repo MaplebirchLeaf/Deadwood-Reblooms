@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Gwylan.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -75,7 +76,7 @@ export default function (maplebirch: MaplebirchCore, colours: DailyCache): void 
     for (const key of townOutfits) {
       wardrobe.wear('Gwylan', townLocations, key, () => {
         if (Time.season === 'winter' || Weather.temperature > 24) return false;
-        colours.outfit.set('town', colours.outfit.get('town') ?? townOutfits[Math.floor(Math.random() * townOutfits.length)]);
+        colours.outfit.set('town', colours.outfit.get('town') ?? townOutfits[Math.floor(Random.current.visual() * townOutfits.length)]);
         return colours.outfit.get('town') === key;
       });
     }
@@ -116,7 +117,7 @@ export default function (maplebirch: MaplebirchCore, colours: DailyCache): void 
       }
       if (context.key === 'turtleneck_slacks') {
         const variants = ['standard', 'cable_knit_turtleneck'] as const;
-        colours.outfit.set('turtleneck_slacks.variant', colours.outfit.get('turtleneck_slacks.variant') ?? variants[Math.floor(Math.random() * variants.length)]);
+        colours.outfit.set('turtleneck_slacks.variant', colours.outfit.get('turtleneck_slacks.variant') ?? variants[Math.floor(Random.current.visual() * variants.length)]);
         if (colours.outfit.get('turtleneck_slacks.variant') === 'cable_knit_turtleneck') sidebar.apply(clothes, Clothing.cable_knit_turtleneck);
       }
 

@@ -84,7 +84,7 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
   for (const phase of ['onBefore', 'onAfter'] as const) maplebirch.dynamic.regTimeEvent(phase, 'deadwood-tsukihan-bathing', { action: bathing });
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-tsukihan-bathing', { action: bathing });
 
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-tsukihan-town-link', passage: ['Shopping Centre'] });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-tsukihan-town-link', passage: ['Shopping Centre'] });
 
   TsukihanPortrait(maplebirch);
 }

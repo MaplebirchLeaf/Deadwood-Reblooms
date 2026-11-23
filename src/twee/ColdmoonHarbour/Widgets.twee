@@ -1,12 +1,12 @@
-:: Deadwood Coldmoon Harbour Widgets [widget]
+:: Deadwood Reblooms Coldmoon Harbour Widgets [widget]
 
-<<widget 'deadwood-harbour-link'>>
+<<widget 'deadwood-reblooms-harbour-link'>>
   <<if maplebirch.get('MoreTransformations') and $MoreTransformations?.harbour and !$replayScene and !$statFreeze and !$frozenValues>>
-    <<icon 'coldmoon-harbour/harbour.png'>><<lanLink ['Coldmoon Harbour (0:05)', '寒月港湾 (0:05)'] 'Deadwood Coldmoon Harbour'>><<pass 5>><</lanLink>><br>
+    <<icon 'coldmoon-harbour/harbour.png'>><<lanLink ['Coldmoon Harbour (0:05)', '寒月港湾 (0:05)'] 'Deadwood Reblooms Coldmoon Harbour'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-harbour-attack'>>
+<<widget 'deadwood-reblooms-harbour-attack'>>
   <<set $_ghost_hand to _args[0], $_ghost_weapon_target to Number(V[_args[0] + 'target'])>>
   <<set $_ghost to $NPCList[$_ghost_weapon_target]>>
   <<set $_ghost_encounter to ($_ghost?.per is 'deadwood_harbour_ghost' and $MoreTransformations?.harbour?.fighting and Time.isBloodMoon()) or ($_ghost?.per is 'deadwood_ship_undead' and $MoreTransformations?.harbour?.raid?.stage is 'fight' and $location is 'pirate_ship' and Weather.dayState is 'night') or ($_ghost?.per is 'deadwood_coin_guard' and $MoreTransformations?.treasure?.guardian is 'fight' and $location is 'island')>>
@@ -18,7 +18,7 @@
   <<if _args[1] is 'banish'>>
     <<if $angel lt 4 or $angelBanish lte 0 or $banishDisable>><<exit>><</if>>
     <<set $angelBanish -= 1, $_ghost_damage to maplebirch.get('Breakthroughs')?.divineTransformations.banishDamage($_ghost_maximum) ?? 10>>
-    <<set $_ghost_damage *= ($purity gte 1000 ? 2 : 1) * (random(1, 100) lte $purity / 20 ? 2 : 1)>>
+    <<set $_ghost_damage *= ($purity gte 1000 ? 2 : 1) * (maplebirch.get('DeadwoodReblooms').rng lte $purity / 20 ? 2 : 1)>>
     <<set $speechbanish to 1>>
     <<language>>
       <<option 'EN'>>
@@ -51,7 +51,7 @@
   <<set $enemyhealth -= _thedamage>><<attackstat>><br>
 <</widget>>
 
-<<widget 'deadwood-harbour-context'>>
+<<widget 'deadwood-reblooms-harbour-context'>>
   <<set _harbour to $MoreTransformations.harbour, _harbour_night to Time.isBloodMoon()>>
   <<if _harbour.mist and !_harbour_night>>
     <<set _harbour.mist to false, _harbour.event to '', _harbour.scene to 'dawn'>>
@@ -60,13 +60,13 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-harbour-search'>>
+<<widget 'deadwood-reblooms-harbour-search'>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.harbour or $replayScene or $statFreeze or $frozenValues
       or $combat or $possessed or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<set $_harbour_dawn to $MoreTransformations.harbour.mist and !Time.isBloodMoon()>>
-  <<deadwood-harbour-context>>
+  <<deadwood-reblooms-harbour-context>>
   <<if $_harbour_dawn>><<exit>><</if>>
-  <<set $_harbour_roll to random(1, 6)>>
+  <<set $_harbour_roll to maplebirch.get('DeadwoodReblooms').random.roll(1, 6)>>
   <<if _harbour_night and _args[0] is 'dive' and _harbour.zephyr.stage is 2 and $_harbour_roll gte 5>>
     <<set _harbour.zephyr.stage to 3, _harbour.scene to 'cargo', _harbour.event to ''>>
   <<elseif _harbour_night and $_harbour_roll lte 3>>
@@ -75,7 +75,7 @@
     <<set _harbour.event to 'voice', _harbour.scene to ''>>
   <<elseif $_harbour_roll is 5>>
     <<set _harbour.event to ''>>
-    <<if _args[0] is 'dive' and random(1, 5) is 1>>
+    <<if _args[0] is 'dive' and maplebirch.get('DeadwoodReblooms').random.roll(1, 5) is 1>>
       <<set _harbour.scene to either('antiquecoppercompass', 'antiquerustedcutlass')>>
       <<set $antiquemoney += _harbour.scene is 'antiquecoppercompass' ? 50 : 10>>
       <<museumAntiqueStatus _harbour.scene 'found'>>
@@ -93,7 +93,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-harbour-result'>>
+<<widget 'deadwood-reblooms-harbour-result'>>
   <<switch _harbour.scene>>
     <<case 'cargo' 'cargo_voice'>>
       <<language>>
@@ -229,7 +229,7 @@
   <<if _harbour.scene>><br><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-harbour-journal'>>
+<<widget 'deadwood-reblooms-harbour-journal'>>
   <<set _harbour_job to $MoreTransformations?.harbour?.zephyr>>
   <<if maplebirch.get('MoreTransformations') and (_harbour_job?.stage is 2 or _harbour_job?.stage is 3)>>
     <div class='bold'><<lanSwitch 'Zephyr’s missing cargo' '泽菲尔丢失的货物'>></div>

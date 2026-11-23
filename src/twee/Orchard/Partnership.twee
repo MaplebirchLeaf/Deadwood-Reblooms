@@ -1,21 +1,21 @@
-:: Deadwood Farm Partnership Widgets [widget]
-<<widget 'deadwood-farm-partnership-link'>>
+:: Deadwood Reblooms Farm Partnership Widgets [widget]
+<<widget 'deadwood-reblooms-farm-partnership-link'>>
   <<set $_menu to document.querySelector('#passage-content a[data-passage="Farm Alex Bedroom"], #passage-content a[data-passage="Farm Cottage"]')>>
   <<if $Orchard?.partnership and $farm_stage gte 7 and $farm_attack_timer isnot undefined and C.npc.Alex.init is 1
     and !$statFreeze and !$replayScene and !$frozenValues
     and $_menu>>
-    <<farmicon 'alexdesk'>><<lanLink ['Look through the farm accounts', '查看农场账目'] 'Deadwood Farm Partnership'>><</lanLink>><br><br>
+    <<farmicon 'alexdesk'>><<lanLink ['Look through the farm accounts', '查看农场账目'] 'Deadwood Reblooms Farm Partnership'>><</lanLink>><br><br>
   <</if>>
 <</widget>>
 
-:: Deadwood Farm Partnership
+:: Deadwood Reblooms Farm Partnership
 <<set $location to 'alex_cottage'>><<set $outside to 0>><<effects>><<farm_work_update>>
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<if !$Orchard?.partnership or $farm_stage lt 7 or $farm_attack_timer is undefined or C.npc.Alex.init isnot 1>>
   <<lanSwitch 'There are no joint accounts to look through.' '这里还没有共同经营的账目。'>>
 <<else>>
   <<set _farm_partnership to maplebirch.get('Orchard').partnership>>
-  <<deadwood-dynamicblock 'deadwood-farm-partnership'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-farm-partnership'>>
     <<if !_farm_partnership.state.agreed>>
       <<if C.npc.Alex.state is 'active' and $farm_work.alex is 'admin' and !maplebirch.get('Orchard').farmInterrupted and !$statFreeze and !$replayScene and !$frozenValues>>
         <<npc Alex>><<person1>>
@@ -25,7 +25,7 @@
           <<option 'CN'>>
             艾利克斯放下笔。“说好一起管这地方，我是认真的。农场能重新撑起来，也有你的份。”<<He>>把一张纸推到你面前。“一人一半。先留够干活的钱，拿出来的再平分。”
         <</language>><br><br>
-        <<socialiseicon 'agree'>><<lanLink ['Agree to run the farm together', '约定共同经营农场'] 'Deadwood Farm Partnership'>>
+        <<socialiseicon 'agree'>><<lanLink ['Agree to run the farm together', '约定共同经营农场'] 'Deadwood Reblooms Farm Partnership'>>
           <<farm_work_update>>
           <<if C.npc.Alex.state is 'active' and $farm_work.alex is 'admin' and !maplebirch.get('Orchard').farmInterrupted and !$nextPassage and !$nextPassageCheck>>
             <<run maplebirch.get('Orchard').partnership.agree()>>
@@ -41,7 +41,7 @@
         <<option 'CN'>>
           你与艾利克斯各持有农场的一半。周转金留在农场账里，原有的农活报酬和自行领走的农产品另算。
       <</language>><br><br>
-      <<deadwood-partnership-accounts 'farm'>>
+      <<deadwood-reblooms-partnership-accounts 'farm'>>
       <<if C.npc.Alex.state is 'active' and $farm_work.alex is 'admin' and !maplebirch.get('Orchard').farmInterrupted>>
         <<npc Alex>><<person1>>
         <<set _farm_report to _farm_partnership.state.report>>
@@ -84,7 +84,7 @@
       <<set _value to Object.entries(_stock).reduce((sum, [key, type]) => sum + Math.floor($farm.stock?.[key] || 0) * (setup.foodstuff[type]?.shop?.sell_price || 0), 0)>>
       <<if _value gt 0 and !maplebirch.get('Orchard').farmInterrupted and !$statFreeze and !$replayScene and !$frozenValues>>
         <<lanSwitch 'Available surplus produce: ' '可出售的剩余农产品：'>><<printmoney _value>><br>
-        <<icon 'pound.png'>><<lanLink ['Sell the surplus for the farm (0:10)', '把剩余农产品售出，货款留给农场 (0:10)'] 'Deadwood Farm Partnership'>>
+        <<icon 'pound.png'>><<lanLink ['Sell the surplus for the farm (0:10)', '把剩余农产品售出，货款留给农场 (0:10)'] 'Deadwood Reblooms Farm Partnership'>>
           <<if !maplebirch.get('Orchard').farmInterrupted and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
             <<pass 10>>
             <<if !maplebirch.get('Orchard').farmInterrupted and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$combat>>
@@ -97,16 +97,16 @@
           <</if>>
         <</lanLink>><br><br>
       <</if>>
-      <<farmicon 'alexdesk'>><<lanLink ['Arrange further construction', '安排后续工程'] 'Deadwood Farm Projects'>><</lanLink>><br>
+      <<farmicon 'alexdesk'>><<lanLink ['Arrange further construction', '安排后续工程'] 'Deadwood Reblooms Farm Projects'>><</lanLink>><br>
     <</if>>
-  <</deadwood-dynamicblock>>
+  <</deadwood-reblooms-dynamicblock>>
 <</if>>
 <br><<getouticon>><<lanLink ['Close the accounts', '合上账本'] 'Farm Upgrades'>><</lanLink>>
 
-:: Deadwood Farm Partnership Journal [widget]
-<<widget 'deadwood-farm-partnership-journal'>>
+:: Deadwood Reblooms Farm Partnership Journal [widget]
+<<widget 'deadwood-reblooms-farm-partnership-journal'>>
   <<if $Orchard?.partnership.agreed>>
-    <<deadwood-card 'Farm partnership' '农场合伙'>>
+    <<deadwood-reblooms-card 'Farm partnership' '农场合伙'>>
       <<lanSwitch 'You and Alex own 50% each.' '你与艾利克斯各持50%。'>><br>
       <<lanSwitch 'Working money: ' '经营周转金：'>><<printmoney $Orchard.partnership.treasury>><br>
       <<lanSwitch 'Advances owed to you: ' '尚欠你的垫款：'>><<printmoney $Orchard.partnership.loans.pc>><br>
@@ -114,6 +114,6 @@
       <<if $Orchard.projects.queue.length>>
         <<lanSwitch 'Further jobs planned: ' '待办工程：'>><<print $Orchard.projects.queue.length>>
       <</if>>
-    <</deadwood-card>><hr>
+    <</deadwood-reblooms-card>><hr>
   <</if>>
 <</widget>>

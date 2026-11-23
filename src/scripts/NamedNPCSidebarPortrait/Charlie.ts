@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Charlie.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -30,7 +31,7 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
     wardrobe.wear('Charlie', '*', 'dance_leotard');
     wardrobe.modify('Charlie', clothes => {
       if (!colours.outfit.has('variant')) {
-        const roll = Math.random() * 10;
+        const roll = Random.current.visual() * 10;
         colours.outfit.set('variant', roll < 6 ? 'skimpy' : roll < 8 ? 'plain' : roll < 9 ? 'latex' : 'turtleneck');
       }
       const variants = {

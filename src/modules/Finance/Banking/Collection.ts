@@ -22,7 +22,7 @@ export default class Collection {
       extra: { passage: ['High Street'] },
       forceExit: true,
       cond: () => !!V.Finance && core.get('Finance')!.collection.encounter,
-      output: 'deadwood-finance-collection-gate'
+      output: 'deadwood-reblooms-finance-collection-gate'
     });
   }
 

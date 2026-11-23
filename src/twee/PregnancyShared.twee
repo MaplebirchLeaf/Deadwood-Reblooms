@@ -1,5 +1,5 @@
-:: Deadwood Pregnancy Widgets [widget]
-<<widget 'deadwood-pregnancy-state'>>
+:: Deadwood Reblooms Pregnancy Widgets [widget]
+<<widget 'deadwood-reblooms-pregnancy-state'>>
   <<set _pregnancy_name to _args[0]>>
   <<set _pregnancy_record to getLabouringPregnancy(_pregnancy_name)>>
   <<set $_pregnancy_recent to $pregnancies.findLast(record => record.carrier === _pregnancy_name
@@ -16,11 +16,11 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-links'>>
+<<widget 'deadwood-reblooms-pregnancy-links'>>
   <<set _pregnancy_name to _args[0]>>
   <<set _pregnancy_prefix to _args[1]>>
   <<if _args[2] and maplebirch.get(_pregnancy_name) and !$statFreeze and !$replayScene>>
-    <<deadwood-pregnancy-state _pregnancy_name>>
+    <<deadwood-reblooms-pregnancy-state _pregnancy_name>>
     <<set _pregnancy_birth_passage to _pregnancy_prefix + ' Birth'>>
     <<set _pregnancy_reveal_passage to _pregnancy_prefix + ' Pregnancy'>>
     <<set _pregnancy_care_passage to _pregnancy_prefix + ' Pregnancy Care'>>
@@ -42,9 +42,9 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-context'>>
+<<widget 'deadwood-reblooms-pregnancy-context'>>
   <<set _pregnancy_name to _args[0]>>
-  <<deadwood-pregnancy-state _pregnancy_name>>
+  <<deadwood-reblooms-pregnancy-state _pregnancy_name>>
   <<set _pregnancy_context to !!_pregnancy_record and !!maplebirch.get(_pregnancy_name) and !$statFreeze and !$replayScene and $deadwood_pregnancy?.npc is _pregnancy_name
     and _pregnancy_record?.pregnancyId is $deadwood_pregnancy?.id
     and ['active', 'rescued'].includes(C.npc[_pregnancy_name].state)
@@ -52,7 +52,7 @@
     and (_pregnancy_name isnot 'Sydney' or maplebirch.get('Sydney').available)>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-return'>>
+<<widget 'deadwood-reblooms-pregnancy-return'>>
   <<if $deadwood_pregnancy?.npc is _args[0]>>
     <<getouticon>><<lanLink ['Return', '返回'] $deadwood_pregnancy.return_passage>>
       <<unset $deadwood_pregnancy>>
@@ -62,17 +62,17 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-unavailable'>>
+<<widget 'deadwood-reblooms-pregnancy-unavailable'>>
   <<language>>
     <<option 'EN'>>
       This conversation is no longer available. You can speak again when you meet.
     <<option 'CN'>>
       现在没法继续这次谈话。下次见面时，你可以再问问。
   <</language>><br><br>
-  <<deadwood-pregnancy-return _args[0]>>
+  <<deadwood-reblooms-pregnancy-return _args[0]>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-parentage'>>
+<<widget 'deadwood-reblooms-pregnancy-parentage'>>
   <<if knowsDonor(_pregnancy_record.pregnancyId, 'pc') and _pregnancy_record.donor is 'pc'>>
     <span class='pink'><<language>>
       <<option 'EN'>>
@@ -90,8 +90,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-care-action'>>
-  <<deadwood-pregnancy-context _args[0]>>
+<<widget 'deadwood-reblooms-pregnancy-care-action'>>
+  <<deadwood-reblooms-pregnancy-context _args[0]>>
   <<if _pregnancy_context and _pregnancy_known and !_pregnancy_birth>>
     <<set $deadwood_pregnancy.choice to _args[1]>>
     <<set $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] to $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []>>
@@ -106,30 +106,30 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-answer-links'>>
+<<widget 'deadwood-reblooms-pregnancy-answer-links'>>
   <<set $_pregnancy_care_gain to ($DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []).length is 0>>
   <<capture _pregnancy_name>>
     <<loveicon 'hug'>><<lanLink ['Tell them you are here to listen (0:05)', '告诉对方，你会认真听 (0:05)'] _args[0]>>
-      <<deadwood-pregnancy-context _pregnancy_name>>
+      <<deadwood-reblooms-pregnancy-context _pregnancy_name>>
       <<if _pregnancy_context and _pregnancy_reveal and !_pregnancy_birth>>
         <<setKnowsAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
         <<setTalkedAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
-        <<deadwood-pregnancy-care-action _pregnancy_name 'comfort' 5>>
+        <<deadwood-reblooms-pregnancy-care-action _pregnancy_name 'comfort' 5>>
       <</if>>
     <</lanLink>><<if $_pregnancy_care_gain>><<glove _pregnancy_name>><<lstress>><</if>><br>
     <<socialiseicon 'ask'>><<lanLink ['Ask what needs doing first (0:05)', '询问眼前需要帮什么 (0:05)'] _args[0]>>
-      <<deadwood-pregnancy-context _pregnancy_name>>
+      <<deadwood-reblooms-pregnancy-context _pregnancy_name>>
       <<if _pregnancy_context and _pregnancy_reveal and !_pregnancy_birth>>
         <<setKnowsAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
         <<setTalkedAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
-        <<deadwood-pregnancy-care-action _pregnancy_name 'practical' 5>>
+        <<deadwood-reblooms-pregnancy-care-action _pregnancy_name 'practical' 5>>
       <</if>>
     <</lanLink>><<if $_pregnancy_care_gain>><<glove _pregnancy_name>><<lstress>><</if>><br>
   <</capture>>
-  <<deadwood-pregnancy-return _pregnancy_name>>
+  <<deadwood-reblooms-pregnancy-return _pregnancy_name>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-care-links'>>
+<<widget 'deadwood-reblooms-pregnancy-care-links'>>
   <<set _pregnancy_care_passage to _args[0]>>
   <<set _pregnancy_done to $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []>>
   <<if _pregnancy_done.length gt 0>>
@@ -140,7 +140,7 @@
         你们还可以多待一会儿。相处带来的好感与减压，每天只生效一次。
     <</language>></i></span><br><br>
   <</if>>
-  <<if $passage is 'Deadwood Pregnancy After'>>
+  <<if $passage is 'Deadwood Reblooms Pregnancy After'>>
     <<set _pregnancy_options to [
       { choice: 'hospital_rest', minutes: 10, label: ['Sit quietly while they rest (0:10)', '安静陪着，让对方休息 (0:10)'] },
       { choice: 'hospital_plan', minutes: 10, label: ['Ask the nurse about the next arrangements (0:10)', '向护士询问接下来的安排 (0:10)'] }
@@ -164,19 +164,19 @@
           <<case 'hospital_plan'>><<hospitalicon>>
           <<default>><<socialiseicon>>
         <</switch>><<lanLink _pregnancy_action.label _pregnancy_care_passage>>
-          <<deadwood-pregnancy-care-action _pregnancy_name _pregnancy_action.choice _pregnancy_action.minutes>>
+          <<deadwood-reblooms-pregnancy-care-action _pregnancy_name _pregnancy_action.choice _pregnancy_action.minutes>>
         <</lanLink>><<if _pregnancy_done.length is 0>><<glove _pregnancy_name>><<lstress>><</if>><br>
       <</capture>>
     <</if>>
   <</for>>
-  <<if $passage is 'Deadwood Pregnancy After'>>
+  <<if $passage is 'Deadwood Reblooms Pregnancy After'>>
     <<getouticon>><<lanLink ['Let them rest and leave the hospital', '让对方休息，离开医院'] 'Hospital Foyer'>><<unset $deadwood_pregnancy>><</lanLink>>
   <<else>>
-    <<deadwood-pregnancy-return _pregnancy_name>>
+    <<deadwood-reblooms-pregnancy-return _pregnancy_name>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-hospital-link'>>
+<<widget 'deadwood-reblooms-pregnancy-hospital-link'>>
   <span class='blue'><i><<language>>
     <<option 'EN'>>
       Hospital staff can help with the birth. You can choose names once the children arrive.
@@ -184,8 +184,8 @@
       医院的医护人员可以协助分娩。孩子出生后，你可以为他们取名。
   <</language>></i></span><br><br>
   <<capture _pregnancy_name>>
-    <<icon 'medicine/ambulance.png'>><<lanLink ['Call an ambulance and go along (0:20)', '叫救护车，并陪同前往 (0:20)'] 'Deadwood Pregnancy Hospital'>>
-      <<deadwood-pregnancy-context _pregnancy_name>>
+    <<icon 'medicine/ambulance.png'>><<lanLink ['Call an ambulance and go along (0:20)', '叫救护车，并陪同前往 (0:20)'] 'Deadwood Reblooms Pregnancy Hospital'>>
+      <<deadwood-reblooms-pregnancy-context _pregnancy_name>>
       <<if _pregnancy_context and _pregnancy_birth>>
         <<set $deadwood_pregnancy.choice to null>>
         <<setKnowsAboutPregnancy _pregnancy_name 'pc' _pregnancy_record.pregnancyId>>
@@ -195,10 +195,10 @@
       <</if>>
     <</lanLink>><br>
   <</capture>>
-  <<deadwood-pregnancy-return _pregnancy_name>>
+  <<deadwood-reblooms-pregnancy-return _pregnancy_name>>
 <</widget>>
 
-<<widget 'deadwood-pregnancy-property-link'>>
+<<widget 'deadwood-reblooms-pregnancy-property-link'>>
   <<set $_pregnancy_companion to maplebirch.get('Finance')?.realEstate.currentCompanion>>
   <<set $_pregnancy_property to maplebirch.get('Finance')?.realEstate.current>>
   <<if $_pregnancy_companion and $_pregnancy_property
@@ -206,23 +206,23 @@
     <<switch $_pregnancy_companion.id>>
     <<case 'Robin'>>
       <<set _pregnancy_present to maplebirch.get('Robin')?.available>>
-      <<deadwood-pregnancy-links 'Robin' 'Deadwood Robin' _pregnancy_present>>
+      <<deadwood-reblooms-pregnancy-links 'Robin' 'Deadwood Reblooms Robin' _pregnancy_present>>
     <<case 'Kylar'>>
       <<set _pregnancy_present to C.npc.Kylar.state is 'active'>>
-      <<deadwood-pregnancy-links 'Kylar' 'Deadwood Reblooms Kylar' _pregnancy_present>>
+      <<deadwood-reblooms-pregnancy-links 'Kylar' 'Deadwood Reblooms Kylar' _pregnancy_present>>
     <<case 'Sydney'>>
       <<set _pregnancy_present to maplebirch.get('Sydney')?.available>>
-      <<deadwood-pregnancy-links 'Sydney' 'Deadwood Reblooms Sydney' _pregnancy_present>>
+      <<deadwood-reblooms-pregnancy-links 'Sydney' 'Deadwood Reblooms Sydney' _pregnancy_present>>
     <<case 'Whitney'>>
       <<set _pregnancy_present to ['active', 'rescued'].includes(C.npc.Whitney.state)>>
-      <<deadwood-pregnancy-links 'Whitney' 'Deadwood Whitney' _pregnancy_present>>
+      <<deadwood-reblooms-pregnancy-links 'Whitney' 'Deadwood Reblooms Whitney' _pregnancy_present>>
     <</switch>>
   <</if>>
 <</widget>>
 
-:: Deadwood Pregnancy Hospital
+:: Deadwood Reblooms Pregnancy Hospital
 <<set _pregnancy_name to $deadwood_pregnancy?.npc>>
-<<deadwood-pregnancy-context _pregnancy_name>>
+<<deadwood-reblooms-pregnancy-context _pregnancy_name>>
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<if !_pregnancy_context or !_pregnancy_birth>>
   <<language>>
@@ -240,10 +240,10 @@
     <<option 'CN'>>
       救护人员把人交给产科医护。你等护士安排好，才搬了把椅子坐到床边。护士讲起接下来的步骤时，<<he>>朝你伸出手。
   <</language>><br><br>
-  <<birthUi _pregnancy_name 'hospital' 'home' 'Deadwood Pregnancy After' 180>>
+  <<birthUi _pregnancy_name 'hospital' 'home' 'Deadwood Reblooms Pregnancy After' 180>>
 <</if>>
 
-:: Deadwood Pregnancy After
+:: Deadwood Reblooms Pregnancy After
 <<set _pregnancy_name to $deadwood_pregnancy?.npc>>
 <<set _birth_record to $pregnancies[$recentBirthId]>>
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
@@ -269,10 +269,10 @@
     <</language>><br><br>
   <</if>>
   <<switch _pregnancy_name>>
-  <<case 'Robin'>><<deadwood-robin-pregnancy-after>>
-  <<case 'Kylar'>><<deadwood-kylar-pregnancy-after>>
-  <<case 'Sydney'>><<deadwood-sydney-pregnancy-after>>
-  <<case 'Whitney'>><<deadwood-whitney-pregnancy-after>>
+  <<case 'Robin'>><<deadwood-reblooms-robin-pregnancy-after>>
+  <<case 'Kylar'>><<deadwood-reblooms-kylar-pregnancy-after>>
+  <<case 'Sydney'>><<deadwood-reblooms-sydney-pregnancy-after>>
+  <<case 'Whitney'>><<deadwood-reblooms-whitney-pregnancy-after>>
   <</switch>>
   <span class='blue'><i><<language>>
     <<option 'EN'>>
@@ -280,7 +280,7 @@
     <<option 'CN'>>
       孩子将由孤儿院育儿室照料，你可以前去探望。照料与费用按孤儿院的既有规则处理。
   <</language>></i></span><br><br>
-  <<deadwood-pregnancy-care-links 'Deadwood Pregnancy After'>>
+  <<deadwood-reblooms-pregnancy-care-links 'Deadwood Reblooms Pregnancy After'>>
 <<else>>
   <<language>>
     <<option 'EN'>>

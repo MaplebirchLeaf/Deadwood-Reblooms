@@ -42,7 +42,7 @@ function configure(core: MaplebirchCore): void {
     finance.medical.canAfford = amount => (setup as typeof setup & { inflation: { canAfford(amount: number, source: string): boolean } }).inflation.canAfford(amount, 'hospitalParasiteRemoval');
     const hospitalRules = locationPassage['Hospital Parasite'] ?? [];
     locationPassage['Hospital Parasite'] = [
-      ...hospitalRules.filter(rule => !rule.to?.includes('.medical.') && rule.to !== '<<deadwood-hospital-private-link>>'),
+      ...hospitalRules.filter(rule => !rule.to?.includes('.medical.') && rule.to !== '<<deadwood-reblooms-hospital-private-link>>'),
       { srcmatchgroup: /<<printprice 25000>>/g, to: '<<printprice `maplebirch.get("Finance").medical.fee`>>', expected: 4 },
       { srcmatchgroup: /25000(?=, ["']hospitalParasiteRemoval["']\))/g, to: 'maplebirch.get("Finance").medical.fee', expected: 2 },
       { srcmatchgroup: /<<money -25000 ["']hospitalParasiteRemoval["']>>/g, to: '<<run maplebirch.get("Finance").medical.pay()>>', expected: 2 }
@@ -51,7 +51,7 @@ function configure(core: MaplebirchCore): void {
   // DoLX 已有独立 NPC 第 5 档，仅移除本模组为原版补缺的三组规则。
   for (const title of ['Widgets Effects Man', 'Widgets Combat Man-Combat', 'Widgets Ejaculation']) {
     const rules = widgetPassage[title];
-    if (rules) widgetPassage[title] = rules.filter(rule => rule.srcmatch?.source !== npc_size_patch.srcmatch.source || !rule.to?.startsWith('$1<<case 5>><<deadwood-npc-size-five-'));
+    if (rules) widgetPassage[title] = rules.filter(rule => rule.srcmatch?.source !== npc_size_patch.srcmatch.source || !rule.to?.startsWith('$1<<case 5>><<deadwood-reblooms-npc-size-five-'));
   }
   if (core.get('LifeSimulation')) Hands(core, data.passageDataItems.map.get('Widgets Wardrobe')?.content);
 }

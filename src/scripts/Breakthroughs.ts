@@ -16,8 +16,8 @@ import Willpower from './Breakthroughs/Willpower';
 
 export default function (maplebirch: typeof window.maplebirch) {
   'use strict';
-  maplebirch.tool.addTo('Statistics', 'deadwood-breakthrough-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-breakthrough-cheat-panel');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-breakthrough-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-breakthrough-cheat-panel');
 
   const { macro } = maplebirch.tool;
   macro.create('lwillpower', () => macro.statChange(`${lanSwitch('Willpower', '意志')}`, -1, 'lblue'));
@@ -33,7 +33,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       missing: () => lanSwitch('Unlock this boost by obtaining the "{feat}" feat.', '获得【{feat}】成就后解锁这项加成。').replace('{feat}', setup.feats[boost.feat].title),
       text: () => maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + boost.attribute + ':text'),
       upgrade: () => lanSwitch('Start the game with this trait and its attribute limit already broken.', '开局时获得这项特质，并突破对应属性的上限。'),
-      effect: `<<deadwood-feat-boost-apply '${boost.attribute}'>>`
+      effect: `<<deadwood-reblooms-feat-boost-apply '${boost.attribute}'>>`
     });
   }
   maplebirch.tool.inject({

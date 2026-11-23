@@ -7,7 +7,7 @@ import Heist from './StreetLife/Heist';
 import SmugglerPub from './StreetLife/SmugglerPub';
 import Races from './StreetLife/Races';
 import Stories from './StreetLife/Stories';
-import ammunition from '../assets/street/ammunition.json';
+import Weapons from './StreetLife/Weapons';
 
 /** 街头口碑独立于警方证据，原版委托的贡献只读取，不重复增加原版计数。 */
 export default class StreetLife extends Module {
@@ -18,7 +18,7 @@ export default class StreetLife extends Module {
   public readonly smugglerPub = new SmugglerPub(this);
   public readonly races = new Races(this);
   public readonly stories = new Stories(this);
-  public readonly ammunition = ammunition;
+  public readonly weapons = new Weapons(this.core);
 
   public constructor(core: typeof maplebirch) {
     super(core, 'StreetLife', {
@@ -53,49 +53,6 @@ export default class StreetLife extends Module {
 
   public get available(): boolean {
     return !V.combat && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.possessed && !V.eventforced && !V.nextPassage && !V.nextPassageCheck && !window.isPregnancyEnding() && V.exposed <= 0;
-  }
-
-  public weapon(hand: 'left' | 'right') {
-    if (hand !== 'right' && (hand !== 'left' || !this.core.get('LifeSimulation'))) return undefined;
-    const item = V.worn?.[hand === 'right' ? 'handheld' : 'handheld_left'];
-    return item?.index ? setup.clothes.handheld[item.index] : undefined;
-  }
-
-  public get firearmEquipped(): boolean {
-    return !!(this.weapon('right')?.streetWeapon || this.weapon('left')?.streetWeapon);
-  }
-
-  public canUse(hand: 'left' | 'right'): boolean {
-    const weapon = this.weapon(hand);
-    if (!weapon) return false;
-    const firearm = weapon.streetWeapon;
-    const targetIndex = V[`${hand}target`];
-    const target = V.NPCList?.[targetIndex];
-    return (
-      !!this.core.get('StreetLife') &&
-      V.combat === 1 &&
-      V.enemytype === 'man' &&
-      V.enemyhealth > 0 &&
-      V.consensual === 0 &&
-      !V.possessed &&
-      !V.nextPassage &&
-      !V.nextPassageCheck &&
-      V[`${hand}arm`] === 0 &&
-      V.orgasmdown < 1 &&
-      V.dissociation < 2 &&
-      !(V.trance > 0 || V.panicparalysis > 0 || V.panicviolence > 0) &&
-      !(V.pain >= 100 && V.willpowerpain === 0) &&
-      V.position !== 'stalk' &&
-      !V.gloryhole &&
-      V.walltype !== 'front' &&
-      Number.isInteger(targetIndex) &&
-      targetIndex >= 0 &&
-      (!V.fightTargets || V.fightTargets.includes(targetIndex)) &&
-      target?.active === 'active' &&
-      target.stance !== 'defeated' &&
-      (V.enemyno < 2 || target.health > 0) &&
-      (firearm ? V.StreetLife.ammo[firearm.ammo] > 0 : weapon.streetMelee > 0 || ['street_knife', 'street_stunner'].includes(weapon.variable))
-    );
   }
 }
 

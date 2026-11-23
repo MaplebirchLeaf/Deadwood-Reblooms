@@ -1,13 +1,13 @@
 :: Deadwood Reblooms Shareholder Widgets [widget]
 
-<<widget 'deadwood-shareholder-lobby-link'>>
+<<widget 'deadwood-reblooms-shareholder-lobby-link'>>
   <<set _shareholders to maplebirch.get('Finance').company.shareholders>>
   <<if _shareholders.available and maplebirch.get('Finance').company.share gte _shareholders.terms.meetingShare and $officecomplaints lt 10 and !($managerLove gte 10 and _avery_available is 'office unlock')>>
     <<icon 'company/shareholder-reception.png'>><<lanLink ['Shareholder reception (0:05)', '股东接待处 (0:05)'] 'Deadwood Reblooms Shareholder Office'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-company-identity'>>
+<<widget 'deadwood-reblooms-company-identity'>>
   <<if maplebirch.get('Finance') and $Finance>>
     <<set $_identity_company to maplebirch.get('Finance').company>>
     <<set $_identity_board to $_identity_company.shareholders>>
@@ -28,12 +28,12 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-shareholder-header'>>
-  <<deadwood-company-header>><<endevent>>
+<<widget 'deadwood-reblooms-shareholder-header'>>
+  <<deadwood-reblooms-company-header>><<endevent>>
   <<set _shareholders to _company.shareholders>>
   <<set _board_state to _shareholders.state>>
   <<set _shareholder_access to _shareholders.available and _company.share gte _shareholders.terms.meetingShare>>
-  <<deadwood-avery-controller-access>>
+  <<deadwood-reblooms-avery-controller-access>>
   <<if !_shareholder_access>>
     <<language>>
       <<option 'EN'>>
@@ -53,11 +53,11 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-shareholder-return'>>
+<<widget 'deadwood-reblooms-shareholder-return'>>
   <br><<getouticon>><<lanLink ['Return to the reception desk', '返回股东接待处'] 'Deadwood Reblooms Shareholder Office'>><<endevent>><</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-shareholder-result'>>
+<<widget 'deadwood-reblooms-shareholder-result'>>
   <<if _company_state.result>>
     <span @class='_company_state.result === "corporate-ok" ? "green" : "red"'>
       <<if _company_state.result is 'corporate-ok'>>
@@ -71,7 +71,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Shareholder Office
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
 <h3><<lanSwitch 'Shareholder reception' '股东接待处'>></h3>
 <<language>>
@@ -90,8 +90,8 @@
       你的名字在董事会文件的传阅名单上。职员递给你一份标着编号的副本。
     <</if>>
 <</language>><br><br>
-<<deadwood-shareholder-result>>
-<<deadwood-card 'Share register' '股东登记簿'>>
+<<deadwood-reblooms-shareholder-result>>
+<<deadwood-reblooms-card 'Share register' '股东登记簿'>>
   <<lanSwitch 'Settled shares: ' '已结算持股：'>><span class='blue'><<= _shareholders.held.toLocaleString()>></span><br>
   <<lanSwitch 'Current total shares: ' '当前总股本：'>><<= _shareholders.stock.total.toLocaleString()>><br>
   <<lanSwitch 'Voting share: ' '表决权比例：'>><span class='teal'><<= (_company.share * 100).toFixed(2)>>%</span><br>
@@ -104,7 +104,7 @@
       每股普通股有一票。借来的股票与保证金仓位不计入你的表决权，新取得的股份在下一工作日结算后才计入。
       供货订单收到货款后，可以通过自己的办公室与艾弗里商谈供货合作。
   <</language>>
-<</deadwood-card>>
+<</deadwood-reblooms-card>>
 <<if _shareholders.canMeet>>
   <<icon 'company/shareholder-meeting.png'>><<lanLink ['Attend the shareholder meeting', '参加股东大会'] 'Deadwood Reblooms Shareholder Meeting'>><</lanLink>><br>
 <<else>>
@@ -128,9 +128,9 @@
 <<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>><br>
 
 :: Deadwood Reblooms Shareholder Meeting
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<if !_shareholders.canMeet>><<deadwood-shareholder-return>><<exit>><</if>>
+<<if !_shareholders.canMeet>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<set _first_meeting to C.npc.Avery.init isnot 1>>
 <<npc Avery>><<person1>>
 <<language>>
@@ -163,7 +163,7 @@
       “账目的事，你可以问。”艾弗里说。“有股份，也不是每份提案都能变成决定。”
     <</if>>
 <</language>><br><br>
-<<deadwood-card 'Profit and financing proposals' '利润与融资提案'>>
+<<deadwood-reblooms-card 'Profit and financing proposals' '利润与融资提案'>>
   <<language>>
     <<option 'EN'>>
       The clerk has set out three proposals using the same weekly dividend basis. Purchasing will follow the resolution; signed orders stay as agreed.
@@ -196,13 +196,13 @@
       <</language>></span><br><br>
     <</capture>>
   <</for>>
-<</deadwood-card>>
-<<deadwood-shareholder-return>>
+<</deadwood-reblooms-card>>
+<<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Shareholder Minutes
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<deadwood-shareholder-result>>
+<<deadwood-reblooms-shareholder-result>>
 <<if _board_state.minutes>>
   <<set _minutes to _board_state.minutes>>
   <<lanSwitch 'Meeting date: ' '会议日期：'>><<deadwood-reblooms-finance-date _minutes.day 'date'>><br>
@@ -270,13 +270,13 @@
       <</if>>
   <</language>><br>
 <</if>>
-<<deadwood-shareholder-return>>
+<<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Shareholder Subscription
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<deadwood-shareholder-result>>
-<<if !_shareholders.canSubscribe>><<deadwood-shareholder-return>><<exit>><</if>>
+<<deadwood-reblooms-shareholder-result>>
+<<if !_shareholders.canSubscribe>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<set _issue_price to _shareholders.placementPrice>>
 <<set _subscription_amount to 100000>>
 <<language>>
@@ -300,12 +300,12 @@
     <<if $Finance.company.result is 'corporate-ok'>><<pass 15>><</if>>
   <</lanLink>><br>
 <</capture>>
-<<deadwood-shareholder-return>>
+<<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Shareholder Negotiation
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<if !_shareholders.canNegotiate>><<deadwood-shareholder-return>><<exit>><</if>>
+<<if !_shareholders.canNegotiate>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<npc Avery>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -339,14 +339,14 @@
   <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.negotiate() ? 'corporate-ok' : 'corporate-failed'>>
   <<if $Finance.company.result is 'corporate-ok'>><<pass 15>><</if>>
 <</lanLink>><br>
-<<deadwood-shareholder-result>>
-<<deadwood-shareholder-return>>
+<<deadwood-reblooms-shareholder-result>>
+<<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Shareholder Tower
-<<deadwood-shareholder-header>>
+<<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<deadwood-shareholder-result>>
-<<if !_shareholders.director and !_shareholders.controller>><<deadwood-shareholder-return>><<exit>><</if>>
+<<deadwood-reblooms-shareholder-result>>
+<<if !_shareholders.director and !_shareholders.controller>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
     The project folder smells of damp paper. A site photograph is clipped beside the cost estimates.
@@ -426,4 +426,4 @@
     阶段结束或项目关闭后，未用的工程款退回公司账上。
 <</language>>
 <br>
-<<deadwood-shareholder-return>>
+<<deadwood-reblooms-shareholder-return>>

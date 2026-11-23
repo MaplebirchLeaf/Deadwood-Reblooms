@@ -2,7 +2,7 @@ import Blackjack, { DEFAULT_BLACKJACK_STATE, type BlackjackState } from '../Life
 import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from '../LifeSimulation/Casino/Holdem';
 import type SmugglerPub from './SmugglerPub';
 
-export const pubCardPassages = { blackjack: 'Deadwood Smuggler Pub Blackjack', holdem: 'Deadwood Smuggler Pub Holdem' };
+export const pubCardPassages = { blackjack: 'Deadwood Reblooms Smuggler Pub Blackjack', holdem: 'Deadwood Reblooms Smuggler Pub Holdem' };
 type PubGame = keyof typeof pubCardPassages;
 interface PubCardsState {
   mode: PubGame | null;
@@ -63,7 +63,7 @@ export default class SmugglerCards {
   public static readonly defaults: PubCardsState = {
     mode: null,
     revision: 0,
-    blackjack: { ...clone(DEFAULT_BLACKJACK_STATE), venue: 'pub', bet: 100, return_passage: 'Deadwood Smuggler Pub' },
+    blackjack: { ...clone(DEFAULT_BLACKJACK_STATE), venue: 'pub', bet: 100, return_passage: 'Deadwood Reblooms Smuggler Pub' },
     holdem: { ...clone(DEFAULT_HOLDEM_STATE), buy_in: 500, table_size: 3 }
   };
   public readonly blackjack: PubBlackjack;
@@ -82,7 +82,7 @@ export default class SmugglerCards {
   }
 
   public enter(game: PubGame): boolean {
-    if (!Object.hasOwn(pubCardPassages, game) || this.pub.core.passage.title !== 'Deadwood Smuggler Pub' || !this.pub.gamblingAvailable) return false;
+    if (!Object.hasOwn(pubCardPassages, game) || this.pub.core.passage.title !== 'Deadwood Reblooms Smuggler Pub' || !this.pub.gamblingAvailable) return false;
     this.close();
     this.state.mode = game;
     this.state.revision++;

@@ -1,19 +1,19 @@
-:: Deadwood Orchard Winery Widgets [widget]
+:: Deadwood Reblooms Orchard Winery Widgets [widget]
 
-<<widget 'deadwood-orchard-winery-refresh'>>
-  <<if maplebirch.passage.title is 'Deadwood Orchard Winery' and $location is 'alex_farm' and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+<<widget 'deadwood-reblooms-orchard-winery-refresh'>>
+  <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Winery' and $location is 'alex_farm' and !$nextPassage and !$nextPassageCheck and !$eventforced>>
     <<run updateMoment()>>
     <<if _args[0] is 'panel'>><<run Dynamic.render('deadwood-orchard-winery')>><<else>><<run maplebirch.SugarCube.Engine.show()>><</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-wine-shop-entry'>>
+<<widget 'deadwood-reblooms-orchard-wine-shop-entry'>>
   <<if maplebirch.get('Orchard')?.winery.available and maplebirch.get('Orchard').winery.state.installed and maplebirch.get('Orchard').canSupplyRobin and C.npc.Robin.trauma lt 80 and !$nextPassage and !$nextPassageCheck>>
-    <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss bottled orchard wine', '商量瓶装果酒供货'] 'Deadwood Orchard Robin Wine'>><</lanLink>><br>
+    <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss bottled orchard wine', '商量瓶装果酒供货'] 'Deadwood Reblooms Orchard Robin Wine'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-winery-automation-status'>>
+<<widget 'deadwood-reblooms-orchard-winery-automation-status'>>
   <<set _wine_line_module to maplebirch.get('Orchard')?.winery>>
   <<if !_wine_line_module?.state.automation.installed>><<exit>><</if>>
   <<set _wine_line to _wine_line_module.state.automation>>
@@ -31,7 +31,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-winery-automation'>>
+<<widget 'deadwood-reblooms-orchard-winery-automation'>>
   <<set _wine_line_module to maplebirch.get('Orchard').winery>><<set _wine_line to _wine_line_module.state.automation>>
   <br><span class='gold'><<lanSwitch 'Bottling equipment and regular deliveries' '封瓶设备与定期配送'>></span><br>
   <<if !_wine_line.installed>>
@@ -50,14 +50,14 @@
           <<set _wine_line.day to _wine_plan_day, _wine_line.supply_day to _wine_plan_day>>
           <<set _wine_line.expenses += _wine_line_module.terms.automationCost, _wine_line_module.state.expenses += _wine_line_module.terms.automationCost>>
           <<pass _wine_line_module.terms.automationMinutes>><<updatesidebarmoney>>
-          <<deadwood-orchard-winery-refresh>>
+          <<deadwood-reblooms-orchard-winery-refresh>>
         <</if>>
       <</lanLink>><br>
     <<else>>
       <span class='blue'><<lanSwitch 'You need enough money and a quiet spell to fit the equipment.' '得备好费用，也得有工夫把设备装起来。'>></span><br>
     <</if>>
   <<else>>
-    <<deadwood-orchard-winery-automation-status>>
+    <<deadwood-reblooms-orchard-winery-automation-status>>
     <div id='deadwood-winery-instructions'>
       <<icon 'library.png'>><<lanLink ['Read the equipment and delivery notes', '查看设备与配送说明']>>
         <<replace '#deadwood-winery-instructions'>>
@@ -88,7 +88,7 @@
           <<set _wine_line.bottle to _wine_plan.bottle, _wine_line.recipe to _wine_plan.recipe || null, _wine_line.supply to _wine_plan.supply>>
           <<set _wine_plan_day to Math.floor(Time.date.timeStamp / 86400) - (Time.hour lt _wine_line_module.terms.automationHour ? 1 : 0)>>
           <<set _wine_line.day to Math.max(_wine_line.day, _wine_plan_day), _wine_line.supply_day to Math.max(_wine_line.supply_day, _wine_plan_day)>>
-          <<deadwood-orchard-winery-refresh 'panel'>>
+          <<deadwood-reblooms-orchard-winery-refresh 'panel'>>
         <</if>>
       <</lanLink>><br>
       <span class='grey'><<lanSwitch 'Changes after 09:00 apply to the next day. Turning work off stops it immediately.' '09:00后更改安排，从明天开始。取消的工作会立即停下。'>></span><br>
@@ -97,7 +97,7 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Orchard Winery
+:: Deadwood Reblooms Orchard Winery
 <<set _winery to maplebirch.get('Orchard')?.winery>>
 <<if _winery?.available>>
   <<set $Orchard.site to 'farm'>><<set $outside to 0>><<set $location to 'alex_farm'>><<farm_work_update>><<effects>>
@@ -105,7 +105,7 @@
   <<if maplebirch.get('Orchard').farmInterrupted or $farm_assault>>
     <<lanSwitch 'The trouble on the farm has stopped work here. Leave the bottles where they are for now.' '农场的乱子让这里停了工。先把酒瓶留在原处。'>><br>
   <<else>>
-    <<deadwood-dynamicblock 'deadwood-orchard-winery'>>
+    <<deadwood-reblooms-dynamicblock 'deadwood-orchard-winery'>>
       <<set _winery to maplebirch.get('Orchard').winery>>
       <<if !_winery.state.installed>>
         <<language>>
@@ -119,13 +119,13 @@
           <<if maplebirch.get('Finance')?.canPay(_winery.terms.equipmentCost, 'orchard') ?? $money gte _winery.terms.equipmentCost>>
             <<icon 'orchard/fruit-press.png'>><<lanLink ['Set up the winery (0:30)', '布置果园酿酒间 (0:30)']>>
               <<set _winery to maplebirch.get('Orchard').winery>>
-              <<if maplebirch.passage.title is 'Deadwood Orchard Winery' and $location is 'alex_farm' and _winery.available and !_winery.state.installed
+              <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Winery' and $location is 'alex_farm' and _winery.available and !_winery.state.installed
                 and maplebirch.get('Orchard').canWork and !maplebirch.get('Orchard').farmInterrupted and !$farm_assault and !$nextPassage and !$nextPassageCheck
                 and (maplebirch.get('Finance')?.canPay(_winery.terms.equipmentCost, 'orchard') ?? $money gte _winery.terms.equipmentCost)>>
                 <<money `-_winery.terms.equipmentCost` 'orchard'>>
                 <<set _winery.state.installed to true>><<set _winery.state.expenses += _winery.terms.equipmentCost>>
                 <<pass 30>><<updatesidebarmoney>>
-                <<deadwood-orchard-winery-refresh>>
+                <<deadwood-reblooms-orchard-winery-refresh>>
               <<else>>
                 <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'You cannot set up the equipment right now.' '现在无法布置设备。'>></span><br><</replace>>
               <</if>>
@@ -167,7 +167,7 @@
                   <<set _bottle_minutes to maplebirch.get('Orchard').winery.bottleMinutes>>
                   <<if maplebirch.get('Orchard').winery.bottle(_batch.id)>>
                     <<pass _bottle_minutes>><<updatesidebarmoney>>
-                    <<deadwood-orchard-winery-refresh>>
+                    <<deadwood-reblooms-orchard-winery-refresh>>
                   <<else>>
                     <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'This batch cannot be bottled right now. Check the bottle cost and whether work is interrupted.' '现在无法装瓶。看看费用是否足够，作业是否中断。'>></span><br><</replace>>
                   <</if>>
@@ -192,7 +192,7 @@
               <<icon 'orchard/fermentation.png'>><<lanLink ['Prepare ' + _recipe.name[0] + ' (0:' + _winery.terms.startMinutes + ')', '准备酿制' + _recipe.name[1] + ' (0:' + _winery.terms.startMinutes + ')']>>
                 <<if maplebirch.get('Orchard').winery.begin(_recipe.id)>>
                   <<pass `maplebirch.get('Orchard').winery.terms.startMinutes`>><<updatesidebarmoney>>
-                  <<deadwood-orchard-winery-refresh>>
+                  <<deadwood-reblooms-orchard-winery-refresh>>
                 <<else>>
                   <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'You need enough spare fruit, supplies and an empty vessel to start this batch.' '开始这一批需要足够的多余水果、辅料费用与空发酵桶。'>></span><br><</replace>>
                 <</if>>
@@ -222,7 +222,7 @@
             <<lanLink ['Save', '保存']>>
               <<set _winery to maplebirch.get('Orchard').winery>><<set _wine_keep_amount to Number(_wine_keep[_recipe.id])>>
               <<if _winery.canOperate and Number.isSafeInteger(_wine_keep_amount) and _wine_keep_amount gte 0 and _wine_keep_amount lte _winery.state.stock[_recipe.id]>>
-                <<set _winery.state.reserve[_recipe.id] to _wine_keep_amount>><<deadwood-orchard-winery-refresh 'panel'>>
+                <<set _winery.state.reserve[_recipe.id] to _wine_keep_amount>><<deadwood-reblooms-orchard-winery-refresh 'panel'>>
               <<else>>
                 <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'Choose a whole number between zero and your current stock.' '请填写零到现有库存之间的整数。'>></span><br><</replace>>
               <</if>>
@@ -233,7 +233,7 @@
                 <<icon 'company/sales.png'>><<lanLink ['Sell the surplus (' + _wine_sale_amount + ' bottles, 0:' + _winery.terms.saleMinutes + ')', '批发多余库存（' + _wine_sale_amount + '瓶，0:' + _winery.terms.saleMinutes + '）']>>
                   <<if maplebirch.get('Orchard').winery.sell(_recipe.id, _wine_sale_amount)>>
                     <<pass `maplebirch.get('Orchard').winery.terms.saleMinutes`>><<updatesidebarmoney>>
-                    <<deadwood-orchard-winery-refresh>>
+                    <<deadwood-reblooms-orchard-winery-refresh>>
                   <<else>>
                     <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'That delivery cannot be completed right now.' '现在无法完成这笔交货。'>></span><br><</replace>>
                   <</if>>
@@ -242,7 +242,7 @@
             <</capture>>
           <</capture>><</if>>
         <</for>>
-        <<deadwood-orchard-winery-automation>>
+        <<deadwood-reblooms-orchard-winery-automation>>
         <br><span class='gold'><<lanSwitch 'Winery accounts' '果酒账目'>></span><br>
         <<lanSwitch 'Bottles produced: ' '累计装瓶：'>><span class='blue'><<= _winery.state.produced>></span><br>
         <<lanSwitch 'Sales before delivery fees: ' '扣运费前的销售货款：'>><span class='gold'><<printmoney _winery.state.income>></span><br>
@@ -250,7 +250,7 @@
         <<lanSwitch 'Bring your saved bottles to your property to enjoy them.' '保留下来的酒，可以在自家房产里享用。'>><br>
       <</if>>
       <div id='deadwood-orchard-winery-note'></div>
-    <</deadwood-dynamicblock>>
+    <</deadwood-reblooms-dynamicblock>>
   <</if>>
   <br><<getouticon>><<lanLink ['Return to the orchard', '返回果园'] 'Deadwood Reblooms Orchard'>><</lanLink>>
 <<else>>
@@ -258,9 +258,9 @@
   <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>>
 <</if>>
 
-:: Deadwood Orchard Robin Wine
+:: Deadwood Reblooms Orchard Robin Wine
 <<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
-<<deadwood-dynamicblock 'deadwood-orchard-robin-wine'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-orchard-robin-wine'>>
   <<set _winery to maplebirch.get('Orchard')?.winery>>
   <<if _winery?.available and _winery.state.installed and maplebirch.get('Orchard').canSupplyRobin and C.npc.Robin.trauma lt 80 and !$nextPassage and !$nextPassageCheck>>
     <<npc Robin>><<person1>>
@@ -275,13 +275,13 @@
       <<if maplebirch.get('Finance')?.canPay(_winery.terms.shopSetupCost, 'orchard') ?? $money gte _winery.terms.shopSetupCost>>
         <<icon 'orchard/bottle-cabinet.png'>><<lanLink ['Pay for the bottle cabinet (0:15)', '出钱添置瓶装酒柜 (0:15)']>>
           <<set _winery to maplebirch.get('Orchard').winery>>
-          <<if maplebirch.passage.title is 'Deadwood Orchard Robin Wine' and _winery.available and _winery.state.installed and !_winery.state.shop_enabled
+          <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and _winery.available and _winery.state.installed and !_winery.state.shop_enabled
             and maplebirch.get('Orchard').canSupplyRobin and C.npc.Robin.trauma lt 80 and !$nextPassage and !$nextPassageCheck
             and (maplebirch.get('Finance')?.canPay(_winery.terms.shopSetupCost, 'orchard') ?? $money gte _winery.terms.shopSetupCost)>>
             <<money `-_winery.terms.shopSetupCost` 'orchard'>>
             <<set _winery.state.shop_enabled to true>><<set _winery.state.expenses += _winery.terms.shopSetupCost>>
             <<pass 15>><<updatesidebarmoney>>
-            <<if maplebirch.passage.title is 'Deadwood Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
+            <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
           <<else>>
             <<replace '#deadwood-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'You cannot arrange the cabinet right now.' '现在无法添置酒柜。'>></span><br><</replace>>
           <</if>>
@@ -358,7 +358,7 @@
               <<icon 'orchard/wine-delivery.png'>><<lanLink ['Deliver ' + _recipe.name[0] + ' (0:' + _winery.terms.supplyMinutes + ')', '交付' + _recipe.name[1] + ' (0:' + _winery.terms.supplyMinutes + ')']>>
                 <<if maplebirch.get('Orchard').winery.supply(_recipe.id)>>
                   <<pass `maplebirch.get('Orchard').winery.terms.supplyMinutes`>><<updatesidebarmoney>>
-                  <<if maplebirch.passage.title is 'Deadwood Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
+                  <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
                 <<else>>
                   <<replace '#deadwood-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'The stock, cabinet space or available payment has changed. Check the delivery again.' '库存、酒柜空位或可用货款发生了变化。请重新核对交货。'>></span><br><</replace>>
                 <</if>>
@@ -377,5 +377,5 @@
   <<else>>
     <<lanSwitch 'Now is not a good time to discuss wine supplies.' '现在不方便商量果酒供货。'>>
   <</if>>
-<</deadwood-dynamicblock>>
-<br><br><<getouticon>><<lanLink ['Return to the drinks shop', '返回饮品店'] 'Deadwood Robin Shop'>><</lanLink>>
+<</deadwood-reblooms-dynamicblock>>
+<br><br><<getouticon>><<lanLink ['Return to the drinks shop', '返回饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

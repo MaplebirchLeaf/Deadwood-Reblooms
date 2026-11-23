@@ -1,5 +1,5 @@
 import type Gym from './Gym';
-import type { BodyGrowthState } from '../constants';
+import type { BodyGrowthState } from '../constants/life-simulation';
 
 export default class BodyGrowth {
   public constructor(

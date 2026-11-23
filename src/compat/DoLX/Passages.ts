@@ -7,7 +7,7 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     // DoLX 用同一分支显示押金与欠租。罗宾的日志留在分支外，免租后隐藏原生租金提示。
     const payment = '<<if !_avery_pay>>';
     zone.widgetPassage['Widgets Journal'] = journal.map(rule => {
-      if (rule.applybefore?.includes('<<deadwood-robin-journal>>')) return { ...rule, src: payment };
+      if (rule.applybefore?.includes('<<deadwood-reblooms-robin-journal>>')) return { ...rule, src: payment };
       if (!rule.srcmatchgroup?.source.includes('isAveryPayingBailey')) return rule;
       return {
         src: payment,
@@ -22,7 +22,7 @@ export default function Passages(maplebirch: MaplebirchCore): void {
   }
   if (maplebirch.get('Resolve')) {
     // DoLX 在天气活动后才推进一小时，恢复移到实际睡满后，按完成时所在的游戏日计入额度。
-    const recovery = zone.widgetPassage['Widgets Sleep']?.find(rule => rule.src === '<<set Weather.BodyTemperature.addActivity("sleep")>>' && rule.applyafter === '<<psyche-sleep>>');
+    const recovery = zone.widgetPassage['Widgets Sleep']?.find(rule => rule.src === '<<set Weather.BodyTemperature.addActivity("sleep")>>' && rule.applyafter === '<<deadwood-reblooms-psyche-sleep>>');
     if (recovery && maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Sleep')?.content.includes('<<set $sleepTimePassing to false>>')) {
       recovery.src = '<<set $sleepTimePassing to false>>';
     }
@@ -80,12 +80,12 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     const cache = maplebirch.modUtils.getMod('deadwood-reblooms')?.cache;
     for (const [title, from, to] of [
       [
-        'Deadwood Coin Zephyr',
+        'Deadwood Reblooms Coin Zephyr',
         '<<set $pirate_journey to 7>>',
         '<<unset $pirate_journey_done>><<set $pirate_journey_total to 7>><<set $pirate_journey_startDay to Time.days>><<set $pirate_journey to $pirate_journey_total>>'
       ],
       [
-        'Deadwood Coin Voyage Arrival',
+        'Deadwood Reblooms Coin Voyage Arrival',
         '<<unset $pirate_journey>>',
         '<<set $pirate_journey_done to true>><<unset $pirate_journey>><<unset $pirate_journey_total>><<unset $pirate_journey_startDay>><<unset $pirate_journey_startStamp>>'
       ]

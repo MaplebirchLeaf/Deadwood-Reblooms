@@ -1,4 +1,4 @@
-:: Deadwood Remy Daily
+:: Deadwood Reblooms Remy Daily
 <<effects>><<set _remy to maplebirch.get('Orchard')?.remy>>
 <<if _remy?.canDaily>>
   <<npc Remy>><<person1>>
@@ -18,7 +18,7 @@
             <<case 'rota'>><<icon 'furniture/calendar.png'>>
             <<default>><<socialiseicon>>
           <</switch>><<lanLink `({ rest: ['Keep Remy company between lessons (0:15)', '课间陪雷米待一会儿 (0:15)'], tack: ['Help check the tack (0:15)', '帮忙检查马具 (0:15)'], rota: ['Look over the lesson rota together (0:15)', '一起看看课程安排 (0:15)'], relationship: _remy.state.ended ? ['Discuss how to meet after the breakup (0:15)', '谈谈分手后如何来往 (0:15)'] : ['Talk about making time for each other (0:15)', '商量怎样给彼此留时间 (0:15)'] })[_remy_activity]`>>
-            <<deadwood-remy-daily-action _remy_activity _remy_daily_state>>
+            <<deadwood-reblooms-remy-daily-action _remy_activity _remy_daily_state>>
           <</lanLink>><br>
         <</capture>>
       <</if>>
@@ -32,39 +32,39 @@
       课间休息已经结束。下次课程之间有空时，可以再来相处。
   <</language>>
 <</if>>
-<<deadwood-remy-evening-plan>>
-<<deadwood-remy-return>>
+<<deadwood-reblooms-remy-evening-plan>>
+<<deadwood-reblooms-remy-return>>
 
-:: Deadwood Remy Daily Widgets [widget]
+:: Deadwood Reblooms Remy Daily Widgets [widget]
 
-<<widget 'deadwood-remy-next'>>
-  <<if ['Deadwood Remy Conversation', 'Deadwood Remy Daily'].includes($passage) and maplebirch.passage.title is $passage
+<<widget 'deadwood-reblooms-remy-next'>>
+  <<if ['Deadwood Reblooms Remy Conversation', 'Deadwood Reblooms Remy Daily'].includes($passage) and maplebirch.passage.title is $passage
       and !$statFreeze and !$replayScene and !$frozenValues and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace `_args[0]`>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
   <</if>>
 <</widget>>
 
 <!-- 每日次数先消耗；完整相处后才结算，旧链接不作用于读档后的状态。 -->
-<<widget 'deadwood-remy-daily-action'>>
+<<widget 'deadwood-reblooms-remy-daily-action'>>
   <<set $_daily_remy to maplebirch.get('Orchard')?.remy, $_daily_state to _args[1], $_daily_action to _args[0]>>
   <<if $_daily_remy?.state isnot $_daily_state or $frozenValues or $possessed or $eventforced or $nextPassage or $nextPassageCheck
       or !$_daily_remy?.daily($_daily_action)>><<exit>><</if>>
   <<set $_daily_day to Time.days, $_daily_end to Time.date.timeStamp + 15 * 60>>
   <<pass 15>>
-  <<deadwood-remy-next '#deadwood-remy-daily'>>
-  <<if $passage is 'Deadwood Remy Daily' and maplebirch.get('Orchard')?.remy is $_daily_remy and $_daily_remy.state is $_daily_state
+  <<deadwood-reblooms-remy-next '#deadwood-remy-daily'>>
+  <<if $passage is 'Deadwood Reblooms Remy Daily' and maplebirch.get('Orchard')?.remy is $_daily_remy and $_daily_remy.state is $_daily_state
       and $_daily_remy.available and Time.days is $_daily_day and Time.date.timeStamp gte $_daily_end
       and !$frozenValues and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<if $_daily_action isnot 'relationship' or !$_daily_state.ended>><<npcincr Remy love 1>><</if>>
     <<if $_daily_action is 'rest'>><<stress -4>><<tiredness -20>><</if>>
-    <<replace '#deadwood-remy-daily'>><<deadwood-remy-daily-response $_daily_action>><</replace>>
-  <<elseif $passage is 'Deadwood Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>>
+    <<replace '#deadwood-remy-daily'>><<deadwood-reblooms-remy-daily-response $_daily_action>><</replace>>
+  <<elseif $passage is 'Deadwood Reblooms Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<replace '#deadwood-remy-daily'>><<lanSwitch 'The break is over. Remy returns to the lessons.' '课间休息结束了。雷米回去照看课程。'>><</replace>>
   <</if>>
-  <<if $passage is 'Deadwood Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+  <<if $passage is 'Deadwood Reblooms Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
 <</widget>>
 <!-- 约定只记日期，不占课间或晚访的每日相处收益。 -->
-<<widget 'deadwood-remy-evening-plan'>>
+<<widget 'deadwood-reblooms-remy-evening-plan'>>
   <<set $_plan_remy to maplebirch.get('Orchard')?.remy>>
   <<if !$_plan_remy?.available or !$_plan_remy.state.romance or $_plan_remy.state.ended or $_plan_remy.state.syndrome or $_plan_remy.inLabour
     or C.npc.Remy.state isnot 'active' or $possessed or $eventforced or $nextPassage or $nextPassageCheck or $frozenValues
@@ -95,7 +95,7 @@
           and Time.hour * 60 + Time.minute + 5 lt $closinghour * 60>>
           <<set _remy_plan_token.used to true, _remy_plan_finish to Time.date.timeStamp + 5 * 60>>
           <<pass 5>>
-          <<deadwood-remy-next '#deadwood-remy-evening-plan'>>
+          <<deadwood-reblooms-remy-next '#deadwood-remy-evening-plan'>>
           <<if Time.days is _remy_plan_day and Time.date.timeStamp gte _remy_plan_finish and $passage is _remy_plan_source and $Orchard.remy is _remy_plan_token.state and maplebirch.get('Orchard')?.remy.available
             and $Orchard.remy.romance and !$Orchard.remy.ended and !$Orchard.remy.syndrome and !maplebirch.get('Orchard').remy.inLabour
             and C.npc.Remy.state is 'active' and !$frozenValues and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck>>
@@ -119,7 +119,7 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-remy-daily-response'>>
+<<widget 'deadwood-reblooms-remy-daily-response'>>
   <<set _remy to maplebirch.get('Orchard')?.remy>>
   <<npc Remy>><<person1>>
   <<switch _args[0]>>
@@ -179,11 +179,11 @@
       <</if>>
   <</switch>>
   <<if _args[0] isnot 'relationship' or !_remy.state.ended>><<glove 'Remy'>><</if>>
-  <<deadwood-locket-remy-memory _args[0]>>
-  <<if _remy.pregnancyTopic>><br><br><<deadwood-remy-family-smalltalk>><</if>>
+  <<deadwood-reblooms-locket-remy-memory _args[0]>>
+  <<if _remy.pregnancyTopic>><br><br><<deadwood-reblooms-remy-family-smalltalk>><</if>>
 <</widget>>
 
-<<widget 'deadwood-remy-family-smalltalk'>>
+<<widget 'deadwood-reblooms-remy-family-smalltalk'>>
   <<set _remy to maplebirch.get('Orchard')?.remy>>
   <<switch _remy?.pregnancyTopic>>
     <<case 'pc'>>
@@ -210,7 +210,7 @@
   <</switch>>
 <</widget>>
 
-<<widget 'deadwood-remy-arrival'>>
+<<widget 'deadwood-reblooms-remy-arrival'>>
   <<set _remy to maplebirch.get('Orchard')?.remy>>
   <<if !_remy?.available or !(_remy.stage is 'former' or (!_remy.state.romance and _remy.daysAway gte 7) or ['courting', 'familiar'].includes(_remy.stage))>><<exit>><</if>>
   <<if _remy.stage is 'former'>>

@@ -24,7 +24,7 @@ export default function Detective(maplebirch: typeof window.maplebirch): void {
     { Grant: { EN: 'Grant', CN: '格兰特' }, detective: { EN: 'detective', CN: '警探' } }
   );
 
-  maplebirch.tool.addTo('NPCinit', 'deadwood-grant-introduction');
+  maplebirch.tool.addTo('NPCinit', 'deadwood-reblooms-grant-introduction');
   maplebirch.npc.addSchedule('Grant', schedule => {
     schedule.at(0, 'grant_home');
     schedule.when(date => date.hour >= 8 && date.hour < 18, 'police_station');

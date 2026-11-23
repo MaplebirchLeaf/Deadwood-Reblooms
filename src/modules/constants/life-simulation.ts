@@ -104,17 +104,6 @@ export interface PoolPartyState {
   kylar_broke_day: number;
 }
 
-export const DEFAULT_POOL_PARTY_STATE: PoolPartyState = {
-  selected: null,
-  reply: null,
-  return_passage: null,
-  companions: [],
-  scenes: [],
-  last_day: -1,
-  kylar_warned_day: -1,
-  kylar_broke_day: -1
-};
-
 // 模块 LifeSimulation 的存档结构，对应 V.LifeSimulation。
 export interface LifeSimulationState {
   body_growth: BodyGrowthState;
@@ -166,5 +155,14 @@ export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
     doren_present: false,
     doren_interaction_day: -1
   },
-  pool_party: DEFAULT_POOL_PARTY_STATE
+  pool_party: {
+    selected: null,
+    reply: null,
+    return_passage: null,
+    companions: [],
+    scenes: [],
+    last_day: -1,
+    kylar_warned_day: -1,
+    kylar_broke_day: -1
+  }
 };

@@ -33,29 +33,29 @@ export default class SmugglerPub {
     return (
       /^Smuggler Pub(?: |$)/.test(passage) ||
       [
-        'Deadwood Smuggler Pub',
+        'Deadwood Reblooms Smuggler Pub',
         ...Object.values(pubCardPassages),
-        'Deadwood Street Weapon Shop',
-        'Deadwood Street Work',
-        'Deadwood Street Crew',
-        'Deadwood Street Heist Plan',
-        'Deadwood Street Heist Preparation',
-        'Deadwood Street Heist Candidate',
-        'Deadwood Street Heist Debrief',
-        'Deadwood Street Heist Contacts',
-        'Deadwood Street Mickey'
+        'Deadwood Reblooms Street Weapon Shop',
+        'Deadwood Reblooms Street Work',
+        'Deadwood Reblooms Street Crew',
+        'Deadwood Reblooms Street Heist Plan',
+        'Deadwood Reblooms Street Heist Preparation',
+        'Deadwood Reblooms Street Heist Candidate',
+        'Deadwood Reblooms Street Heist Debrief',
+        'Deadwood Reblooms Street Heist Contacts',
+        'Deadwood Reblooms Street Mickey'
       ].includes(passage) ||
-      /^Deadwood Street (?:Landry|Wren|Mickey) (?:Offer|Debrief)$/.test(passage) ||
-      (passage === 'Deadwood Street Cargo' && V.StreetLife.jobs.site === 'smuggler')
+      /^Deadwood Reblooms Street (?:Landry|Wren|Mickey) (?:Offer|Debrief)$/.test(passage) ||
+      (passage === 'Deadwood Reblooms Street Cargo' && V.StreetLife.jobs.site === 'smuggler')
     );
   }
 
   public get available(): boolean {
-    return this.present && ['Smuggler Pub', 'Deadwood Smuggler Pub'].includes(this.street.core.passage.title);
+    return this.present && ['Smuggler Pub', 'Deadwood Reblooms Smuggler Pub'].includes(this.street.core.passage.title);
   }
 
   public get gamblingAvailable(): boolean {
-    return this.present && ['Deadwood Smuggler Pub', ...Object.values(pubCardPassages)].includes(this.core.passage.title) && V.stress < V.stressmax && !window.pcAreArmsBound('any');
+    return this.present && ['Deadwood Reblooms Smuggler Pub', ...Object.values(pubCardPassages)].includes(this.core.passage.title) && V.stress < V.stressmax && !window.pcAreArmsBound('any');
   }
 
   private get present(): boolean {

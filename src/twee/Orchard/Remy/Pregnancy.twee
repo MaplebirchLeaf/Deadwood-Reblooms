@@ -1,5 +1,5 @@
-:: Deadwood Remy Pregnancy Widgets [widget]
-<<widget 'deadwood-remy-pregnancy-context'>>
+:: Deadwood Reblooms Remy Pregnancy Widgets [widget]
+<<widget 'deadwood-reblooms-remy-pregnancy-context'>>
   <<set _remy_pregnancy to maplebirch.get('Orchard')?.remy>>
   <<set _remy_pregnancy_present to !!_remy_pregnancy and (_remy_pregnancy.available or _remy_pregnancy.captive) and !$statFreeze and !$replayScene and $combat isnot 1>>
   <<set _remy_pregnancies to []>>
@@ -14,21 +14,21 @@
   <<set _remy_context to _remy_pregnancy_present and !!_remy_record and $passage is $Orchard.remy.pregnancy.origin and $location is $Orchard.remy.pregnancy.location>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-links'>>
-  <<deadwood-remy-pregnancy-context>>
-  <<deadwood-remy-pregnancy-ended>>
+<<widget 'deadwood-reblooms-remy-pregnancy-links'>>
+  <<deadwood-reblooms-remy-pregnancy-context>>
+  <<deadwood-reblooms-remy-pregnancy-ended>>
   <<if _remy_pregnancy_present and _remy_pregnancies.length>>
     <div id='deadwood-remy-pregnancy'>
       <<for _remy_candidate range _remy_pregnancies>>
         <<capture _remy_candidate>>
           <<socialiseicon 'ask'>><<lanLink `_remy_candidate.carrier === 'pc' ? (_remy_candidate.deliveredDate === null ? ['Talk about your pregnancy', '谈谈你的怀孕'] : ['Talk about your children', '谈谈你的孩子']) : (_remy_candidate.deliveredDate === null ? ["Talk about Remy's pregnancy", '谈谈雷米的怀孕'] : ["Ask about Remy's children", '问问雷米的孩子'])`>>
-            <<deadwood-remy-pregnancy-context>>
+            <<deadwood-reblooms-remy-pregnancy-context>>
             <<if _remy_pregnancies.some(record => record.pregnancyId === _remy_candidate.pregnancyId)>>
               <<set $Orchard.remy.pregnancy.id to _remy_candidate.pregnancyId>>
               <<set $Orchard.remy.pregnancy.origin to $passage>>
               <<set $Orchard.remy.pregnancy.location to $location>>
               <<set $Orchard.remy.pregnancy.records[_remy_candidate.pregnancyId] to $Orchard.remy.pregnancy.records[_remy_candidate.pregnancyId] ?? { disclosed: false, plan: '', day: -1, topics: [], place: $location }>>
-              <<replace '#deadwood-remy-pregnancy'>><<deadwood-remy-pregnancy-panel 'opening'>><</replace>>
+              <<replace '#deadwood-remy-pregnancy'>><<deadwood-reblooms-remy-pregnancy-panel 'opening'>><</replace>>
             <</if>>
           <</lanLink>><br>
         <</capture>>
@@ -37,8 +37,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-action'>>
-  <<deadwood-remy-pregnancy-context>>
+<<widget 'deadwood-reblooms-remy-pregnancy-action'>>
+  <<deadwood-reblooms-remy-pregnancy-context>>
   <<set $_remy_reward to false>>
   <<if _remy_context and _remy_entry and _remy_entry.day isnot Time.days>>
     <<set _remy_entry.day to Time.days>><<set _remy_entry.topics to []>>
@@ -51,8 +51,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-panel'>>
-  <<deadwood-remy-pregnancy-context>>
+<<widget 'deadwood-reblooms-remy-pregnancy-panel'>>
+  <<deadwood-reblooms-remy-pregnancy-context>>
   <<if !_remy_context or !_remy_entry>>
     <<language>>
       <<option 'EN'>>
@@ -70,11 +70,11 @@
     <<run setKnowsPregnancy(_remy_record.pregnancyId, 'Remy')>>
     <<run markTalkedAbout(_remy_record.pregnancyId, _remy_record.carrier === 'pc' ? 'Remy' : 'pc')>>
     <<set _remy_entry.disclosed to true>>
-    <<deadwood-remy-pregnancy-opening>>
+    <<deadwood-reblooms-remy-pregnancy-opening>>
   <<elseif _remy_topic is 'opening'>>
-    <<deadwood-remy-pregnancy-progress>>
+    <<deadwood-reblooms-remy-pregnancy-progress>>
   <<else>>
-    <<deadwood-remy-pregnancy-topic _remy_topic>>
+    <<deadwood-reblooms-remy-pregnancy-topic _remy_topic>>
   <</if>>
   <br><br>
   <<if knowsDonor(_remy_record.pregnancyId, 'pc')>>
@@ -115,20 +115,20 @@
         <<else>>
           <<socialiseicon 'ask'>>
         <</if>><<lanLink `({ sample: ['Ask for a paternity test sample (0:10)', '询问是否愿意提供鉴定样本 (0:10)'], comfort: ['Sit together (0:10)', '一起坐一会儿 (0:10)'], arrangements: ['Discuss the arrangements (0:10)', '商量接下来的安排 (0:10)'], boundaries: ['Say what you want to decide yourself (0:10)', '说清哪些事要由你自己决定 (0:10)'], names: ['Talk about names (0:10)', '聊聊名字 (0:10)'], children: ['Ask about caring for the children (0:10)', '聊聊照料孩子 (0:10)'] })[_remy_action]`>>
-          <<deadwood-remy-pregnancy-context>>
+          <<deadwood-reblooms-remy-pregnancy-context>>
           <<if _remy_context>>
-            <<deadwood-remy-pregnancy-action _remy_action>>
-            <<replace '#deadwood-remy-pregnancy'>><<deadwood-remy-pregnancy-panel _remy_action>><</replace>>
+            <<deadwood-reblooms-remy-pregnancy-action _remy_action>>
+            <<replace '#deadwood-remy-pregnancy'>><<deadwood-reblooms-remy-pregnancy-panel _remy_action>><</replace>>
           <</if>>
         <</lanLink>><<if _remy_action isnot 'sample' and !_remy_pregnancy.captive and !_remy_entry.topics.some(topic => topic !== 'sample')>><<glove 'Remy'>><<lstress>><</if>><br>
       <</capture>>
     <</if>>
   <</for>>
   <<if _remy_record.carrier is 'Remy' and npcPregnancyEnding('Remy') and !_remy_pregnancy.captive>>
-    <<icon 'medicine/ambulance.png'>><<lanLink ['Offer to call an ambulance (0:20)', '提出叫救护车 (0:20)'] 'Deadwood Remy Pregnancy Hospital'>>
-      <<deadwood-remy-pregnancy-context>>
+    <<icon 'medicine/ambulance.png'>><<lanLink ['Offer to call an ambulance (0:20)', '提出叫救护车 (0:20)'] 'Deadwood Reblooms Remy Pregnancy Hospital'>>
+      <<deadwood-reblooms-remy-pregnancy-context>>
       <<if _remy_context and _remy_record.carrier is 'Remy' and npcPregnancyEnding('Remy')>>
-        <<set $Orchard.remy.pregnancy.origin to 'Deadwood Remy Pregnancy Hospital'>>
+        <<set $Orchard.remy.pregnancy.origin to 'Deadwood Reblooms Remy Pregnancy Hospital'>>
         <<set $Orchard.remy.pregnancy.location to 'hospital'>>
         <<pass 20>>
       <</if>>
@@ -139,9 +139,9 @@
   <</lanLink>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-opening'>>
+<<widget 'deadwood-reblooms-remy-pregnancy-opening'>>
 <<if _remy_record.deliveredDate isnot null>>
-  <<deadwood-remy-pregnancy-progress>>
+  <<deadwood-reblooms-remy-pregnancy-progress>>
   <<exit>>
 <</if>>
 <<if _remy_record.carrier is 'pc'>>
@@ -183,7 +183,7 @@
 <</if>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-progress'>>
+<<widget 'deadwood-reblooms-remy-pregnancy-progress'>>
 <<if _remy_pregnancy.captive>>
   <<language>>
     <<option 'EN'>>
@@ -231,7 +231,7 @@
 <</if>>
 <</widget>>
 
-<<widget 'deadwood-remy-pregnancy-topic'>>
+<<widget 'deadwood-reblooms-remy-pregnancy-topic'>>
 <<switch _args[0]>>
 <<case 'sample'>>
   <<if !_remy_pregnancy.captive and _remy_record.deliveredDate is null and !knowsDonor(_remy_record.pregnancyId, 'pc') and couldBeDonor(_remy_record, _remy_record.carrier is 'pc' ? 'Remy' : 'pc')>>
@@ -401,14 +401,14 @@
 <</widget>>
 
 
-<<widget 'deadwood-remy-pregnancy-ended'>>
+<<widget 'deadwood-reblooms-remy-pregnancy-ended'>>
   <<if !_remy_pregnancy_present>><<exit>><</if>>
   <<for _remy_past range Object.keys($Orchard.remy.pregnancy.records).map(Number)>>
     <<if $Orchard.remy.pregnancy.records[_remy_past].disclosed and $pregnancies[_remy_past]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remy_past].ended_day isnot Time.days>>
       <<capture _remy_past>>
         <div @id="'deadwood-remy-ended-' + _remy_past">
           <<socialiseicon 'ask'>><<lanLink ['Talk about the pregnancy that ended (0:10)', '谈起已经结束的那次怀孕 (0:10)']>>
-            <<deadwood-remy-pregnancy-context>>
+            <<deadwood-reblooms-remy-pregnancy-context>>
             <<if _remy_pregnancy_present and $pregnancies[_remy_past]?.carrier is 'cleared' and $Orchard.remy.pregnancy.records[_remy_past]?.disclosed and $Orchard.remy.pregnancy.records[_remy_past].ended_day isnot Time.days>>
               <<set $Orchard.remy.pregnancy.records[_remy_past].ended_day to Time.days>>
               <<replace `'#deadwood-remy-ended-' + _remy_past`>>
@@ -429,7 +429,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-remy-birth-reflection'>>
+<<widget 'deadwood-reblooms-remy-birth-reflection'>>
   <<set _remy_birth_record to $pregnancies[$recentBirthId]>>
   <<set _remy_birth_entry to $Orchard?.remy?.pregnancy.records[_remy_birth_record?.pregnancyId]>>
   <<if !maplebirch.get('Orchard') or $statFreeze or $replayScene or $combat is 1 or _remy_birth_record?.carrier isnot 'pc' or _remy_birth_record.deliveredDate is null or !_remy_birth_entry?.disclosed>><<exit>><</if>>
@@ -472,12 +472,12 @@
   </div>
 <</widget>>
 
-<<widget 'deadwood-remy-paternity-link'>>
+<<widget 'deadwood-reblooms-remy-paternity-link'>>
   <<if !maplebirch.get('Orchard') or $statFreeze or $replayScene or $combat is 1>><<exit>><</if>>
   <<for _remy_test range $pregnancies.filter(record => ['pc', 'Remy'].includes(record.carrier) && record.deliveredDate === null && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && $Orchard.remy.pregnancy.records[record.pregnancyId]?.sample && !$Orchard.remy.pregnancy.records[record.pregnancyId]?.tested)>>
     <<capture _remy_test>>
       <<if $money gte 500000>>
-        <<procedureicon 'paternity'>><<lanLink `_remy_test.carrier === 'pc' ? ['Test whether Remy is the other parent (£5,000 1:00)', '鉴定雷米是否为另一位亲生父母 (£5,000 1:00)'] : ['Test whether you are the other parent (£5,000 1:00)', '鉴定你是否为另一位亲生父母 (£5,000 1:00)']` 'Deadwood Remy Paternity Result'>>
+        <<procedureicon 'paternity'>><<lanLink `_remy_test.carrier === 'pc' ? ['Test whether Remy is the other parent (£5,000 1:00)', '鉴定雷米是否为另一位亲生父母 (£5,000 1:00)'] : ['Test whether you are the other parent (£5,000 1:00)', '鉴定你是否为另一位亲生父母 (£5,000 1:00)']` 'Deadwood Reblooms Remy Paternity Result'>>
           <<set _remy_actual_test to $pregnancies[_remy_test.pregnancyId]>>
           <<set _remy_actual_entry to $Orchard?.remy?.pregnancy.records[_remy_test.pregnancyId]>>
           <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $money gte 500000 and _remy_actual_test.deliveredDate is null and ['pc', 'Remy'].includes(_remy_actual_test.carrier) and _remy_actual_entry?.sample and !_remy_actual_entry.tested and !knowsDonor(_remy_test.pregnancyId, 'pc')>>
@@ -511,7 +511,7 @@
   <</for>>
 <</widget>>
 
-:: Deadwood Remy Pregnancy Hospital
+:: Deadwood Reblooms Remy Pregnancy Hospital
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<set _remy_birth to $pregnancies[$Orchard?.remy?.pregnancy.id]>>
 <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and $combat isnot 1 and C.npc.Remy.init is 1 and C.npc.Remy.state is 'active'
@@ -524,7 +524,7 @@
       雷米一直吩咐护士，直到她请<<him>>先让自己说完。<<He>>安静下来，望着门口。你在护士搬来的椅子上坐下。“待在我看得见的地方。”<<he>>说。护士向你们一起讲解接下来的安排。
   <</language>>
   <br><br>
-  <<birthUi 'Remy' 'hospital' 'home' 'Deadwood Remy Pregnancy After' 180>>
+  <<birthUi 'Remy' 'hospital' 'home' 'Deadwood Reblooms Remy Pregnancy After' 180>>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -536,7 +536,7 @@
   <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><</lanLink>>
 <</if>>
 
-:: Deadwood Remy Pregnancy After
+:: Deadwood Reblooms Remy Pregnancy After
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<set _remy_birth to $pregnancies[$recentBirthId]>>
 <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and _remy_birth?.carrier is 'Remy' and _remy_birth.pregnancyId is $Orchard.remy.pregnancy.id and _remy_birth.deliveredDate isnot null>>
@@ -558,7 +558,7 @@
 <</if>>
 <<getouticon>><<lanLink ['Let Remy rest and leave', '让雷米休息，离开'] 'Hospital Foyer'>><</lanLink>>
 
-:: Deadwood Remy Paternity Result
+:: Deadwood Reblooms Remy Paternity Result
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<set _remy_test_result to $pregnancies[$Orchard?.remy?.pregnancy.test_id]>>
 <<if maplebirch.get('Orchard') and !$statFreeze and !$replayScene and ['pc', 'Remy'].includes(_remy_test_result?.carrier) and $Orchard.remy.pregnancy.records[_remy_test_result.pregnancyId]?.tested>>

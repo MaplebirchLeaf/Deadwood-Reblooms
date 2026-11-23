@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Motor Insurance Widgets [widget]
 
-<<widget 'deadwood-motor-policy'>>
+<<widget 'deadwood-reblooms-motor-policy'>>
   <<set _motor_kind to _args[0], _motor_vehicle to _args[1]>>
   <<set _motor_policy to maplebirch.get('Finance').insurance.motor>>
   <<capture _motor_kind _motor_vehicle>>
@@ -19,11 +19,11 @@
     <<if !_motor_periods.length>><span class='blue'><<lanSwitch 'No policy.' '未投保。'>></span><br><</if>>
     <<for _motor_period range _motor_periods>>
       <<if _motor_period.start_day gt Time.days>>
-        <<lanSwitch 'Renewal starts: ' '续保生效：'>><<deadwood-insurance-date _motor_period.start_day>><br>
+        <<lanSwitch 'Renewal starts: ' '续保生效：'>><<deadwood-reblooms-insurance-date _motor_period.start_day>><br>
       <<elseif _motor_period.end_day lte Time.days>>
-        <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
+        <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-reblooms-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
       <<else>>
-        <<lanSwitch 'Expires: ' '到期：'>><<deadwood-insurance-date _motor_period.end_day>><br>
+        <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _motor_period.end_day>><br>
       <</if>>
     <</for>>
     <<if (_motor_policy.atTransport or maplebirch.get('Finance').insurance.open) and _motor_policy.available(_motor_vehicle, _motor_kind)>>
@@ -44,7 +44,7 @@
 <<elseif $Finance.last_result is 'unavailable'>>
   <span class='red'><<lanSwitch 'You cannot take out this policy now.' '这份保单现在还办不了。'>></span><br><br>
 <<elseif $Finance.last_result>>
-  <<deadwood-insurance-result $Finance.last_result>><br><br>
+  <<deadwood-reblooms-insurance-result $Finance.last_result>><br><br>
 <</if>>
 <<language>>
   <<option 'EN'>>
@@ -67,14 +67,14 @@
   <<if !_motor.atTransport or _motor_vehicle.id is $Finance.insurance.motor_vehicle>>
     <<set _motor_model to maplebirch.get('Transport').catalog.models.find(model => model.id === _motor_vehicle.model)>>
     <<set _motor_name to maplebirch.t(_motor_model.name) + ' #' + _motor_vehicle.id>>
-    <<deadwood-card _motor_name _motor_name>>
-      <<deadwood-motor-policy 'liability' _motor_vehicle>><br>
-      <<deadwood-motor-policy 'damage' _motor_vehicle>>
-    <</deadwood-card>>
+    <<deadwood-reblooms-card _motor_name _motor_name>>
+      <<deadwood-reblooms-motor-policy 'liability' _motor_vehicle>><br>
+      <<deadwood-reblooms-motor-policy 'damage' _motor_vehicle>>
+    <</deadwood-reblooms-card>>
   <</if>>
 <</for>>
 <<if _motor.atTransport>>
-  <<getouticon>><<lanLink ['Return to the vehicle', '返回车旁'] 'Deadwood Transport Menu'>>
+  <<getouticon>><<lanLink ['Return to the vehicle', '返回车旁'] 'Deadwood Reblooms Transport Menu'>>
     <<set $Finance.insurance.motor_vehicle to null, $Finance.last_result to null>>
   <</lanLink>>
 <<else>>

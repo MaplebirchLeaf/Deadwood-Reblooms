@@ -24,13 +24,14 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Weapons(maplebirch);
   Medicine(maplebirch);
   Kitchen(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-school-statistics', 'deadwood-body-growth-statistics', 'deadwood-casino-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-school-cheats', 'deadwood-medicine-cheats', 'deadwood-body-growth-cheats');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-school-statistics', 'deadwood-reblooms-body-growth-statistics', 'deadwood-reblooms-casino-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-school-cheats', 'deadwood-reblooms-medicine-cheats', 'deadwood-reblooms-body-growth-cheats');
   Casino(maplebirch);
   PoolParty(maplebirch);
   Hands(maplebirch);
   PartnerMedicine(maplebirch);
   LakeMason(maplebirch);
   Eden(maplebirch);
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-body-growth-clinic-link'], passage: 'Hospital Foyer' });
+  maplebirch.tool.addTo('Footer', 'deadwood-reblooms-carry');
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-body-growth-clinic-link'], passage: 'Hospital Foyer' });
 }

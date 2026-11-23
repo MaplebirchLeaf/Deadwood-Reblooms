@@ -1,3 +1,4 @@
+import Random from '../../DeadwoodReblooms/Random';
 import terms from '../../../assets/finance/industry.json';
 import laboratoryTerms from '../../../assets/finance/laboratory.json';
 import Securities from '../Market/Securities';
@@ -405,7 +406,7 @@ export default class Industry {
         state.cash += terms.risks.haulFee;
         state.earned += terms.risks.haulFee;
       }
-      state.issue = choice === 'refuse' && random(1, 100) <= 40 ? { type: 'machine', cost: terms.risks.damage, day: Math.floor(Time.days), seen: false, origin: 'retaliation' } : null;
+      state.issue = choice === 'refuse' && Random.current.roll(1, 100) <= 40 ? { type: 'machine', cost: terms.risks.damage, day: Math.floor(Time.days), seen: false, origin: 'retaliation' } : null;
       state.pressure_day = Math.floor(Time.days) + terms.risks.cooldown;
       V.Finance.industry.decision = choice;
       return true;
@@ -598,9 +599,9 @@ export default class Industry {
         !state.issue &&
         state.workers >= 2 &&
         current >= state.pressure_day &&
-        random(1, 100) <= (state.security && state.overhead_arrears === 0 ? terms.risks.guardedPressureChance : terms.risks.pressureChance)
+        Random.current.roll(1, 100) <= (state.security && state.overhead_arrears === 0 ? terms.risks.guardedPressureChance : terms.risks.pressureChance)
       ) {
-        const type = random(0, 1) === 0 ? 'protection' : 'haul';
+        const type = Random.current.roll(0, 1) === 0 ? 'protection' : 'haul';
         state.issue = { type, cost: type === 'protection' ? terms.risks.protection : 0, day: current, seen: false };
         state.pressure_day = current + terms.risks.cooldown;
       }
@@ -627,8 +628,8 @@ export default class Industry {
       if (state.automatic && state.manager) this.dispatch(state, current);
       return;
     }
-    if (!state.issue && random(1, 100) <= (state.rush ? terms.rushEventChance : terms.eventChance)) {
-      const type = (['machine', 'injury', 'shipment'] as const)[random(0, 2)];
+    if (!state.issue && Random.current.roll(1, 100) <= (state.rush ? terms.rushEventChance : terms.eventChance)) {
+      const type = (['machine', 'injury', 'shipment'] as const)[Random.current.roll(0, 2)];
       const cost = type === 'machine' ? terms.risks.machine : type === 'injury' ? terms.risks.injury : Math.ceil(state.order.materials * 0.25);
       const cover = state.rush ? null : this.finance.insurance.record(accidentCover[type], String(state.site), cost, current);
       state.issue = { type, cost, day: current, seen: false, origin: state.rush ? 'rush' : 'routine', cover };
@@ -684,14 +685,14 @@ export default class Industry {
     const season = Time.getSeason(new DateTime(Time.startDate).addDays(day));
     const index = ['winter', 'spring', 'summer', 'autumn'].indexOf(season);
     const batches = Math.clamp(
-      Math.round((random(6, 15) * product.seasons[Math.max(0, index)] * terms.sites[state.site].multiplier) / 100),
+      Math.round((Random.current.roll(6, 15) * product.seasons[Math.max(0, index)] * terms.sites[state.site].multiplier) / 100),
       3,
       customer === 'RDS' ? 5 : Math.round(24 * terms.sites[state.site].multiplier)
     );
-    const roll = random(1, 100);
+    const roll = Random.current.roll(1, 100);
     const reputation = this.reputation;
     const repeat = Math.min(3, state.paid?.[customer] ?? 0);
-    const multiplier = (random(1, 100) > 94 - reputation * 2 ? random(150, 220) : random(80, 120) + reputation * 2) + repeat * 2;
+    const multiplier = (Random.current.roll(1, 100) > 94 - reputation * 2 ? Random.current.roll(150, 220) : Random.current.roll(80, 120) + reputation * 2) + repeat * 2;
     return {
       id,
       product: product.id as Product,
@@ -699,7 +700,7 @@ export default class Industry {
       batches,
       materials: product.materials * batches,
       total: Math.round((product.price * batches * multiplier) / 100),
-      deadline: day + random(5, 10),
+      deadline: day + Random.current.roll(5, 10),
       outcome: roll <= 8 - reputation - repeat && customer !== 'RDS' ? 'default' : roll <= 25 - reputation - repeat * 2 ? 'late' : 'paid',
       progress: 0
     };
@@ -713,8 +714,8 @@ export default class Industry {
         symbol =>
           this.finance.market.catalog.some(item => item.symbol === symbol) && (symbol !== 'RDS' || this.finance.core.get('Robin')?.state.shop) && (symbol !== 'AVY' || V.avery_fate === 'ascended')
       );
-      if (!customers.length || random(1, 100) > product.seasons[Math.max(0, index)]) return [];
-      const customer = customers[random(0, customers.length - 1)];
+      if (!customers.length || Random.current.roll(1, 100) > product.seasons[Math.max(0, index)]) return [];
+      const customer = customers[Random.current.roll(0, customers.length - 1)];
       return [this.quote(state, product, day, customer, state.next_id++)];
     });
     // 四处机构轮流发出日常采购询价，每周只交给一处具备相应生产线的工厂。
@@ -738,7 +739,7 @@ export default class Industry {
         materials: product.materials * batches,
         total: product.price * batches,
         deadline: day + 10,
-        outcome: random(1, 100) <= (fund === 'orphanage' ? 20 : 8) ? 'late' : 'paid',
+        outcome: Random.current.roll(1, 100) <= (fund === 'orphanage' ? 20 : 8) ? 'late' : 'paid',
         progress: 0
       });
     }

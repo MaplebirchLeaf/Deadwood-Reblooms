@@ -4,7 +4,7 @@ import { pubCardPassages } from '../../modules/StreetLife/SmugglerCards';
 
 export default function SmugglerPub(maplebirch: typeof window.maplebirch): void {
   for (const game of ['blackjack', 'holdem'] as const) {
-    maplebirch.tool.macro.defineS(`deadwood-pub-${game}-table`, () => {
+    maplebirch.tool.macro.defineS(`deadwood-reblooms-pub-${game}-table`, () => {
       if (!V.StreetLife?.smuggler_pub?.cards) return;
       const cards = maplebirch.get('StreetLife')?.smugglerPub.cards;
       if (!cards) return;
@@ -12,13 +12,13 @@ export default function SmugglerPub(maplebirch: typeof window.maplebirch): void 
       const action = (name: string, amount: number): boolean => {
         const accepted = cards.action(game, name, amount, revision);
         if (accepted && maplebirch.passage.title === pubCardPassages[game]) {
-          maplebirch.SugarCube.Engine.play(cards.state.mode ? pubCardPassages[game] : 'Deadwood Smuggler Pub');
+          maplebirch.SugarCube.Engine.play(cards.state.mode ? pubCardPassages[game] : 'Deadwood Reblooms Smuggler Pub');
         }
         return accepted;
       };
       return game === 'blackjack'
         ? new BlackjackView(maplebirch, cards.blackjack, { context: 'pub', action: (name, value) => action(name, Number(value)) }).root
-        : holdemView(maplebirch, cards.holdem, false, { widget: "<<deadwood-poker-holdem-view 'pub'>>", action });
+        : holdemView(maplebirch, cards.holdem, false, { widget: "<<deadwood-reblooms-poker-holdem-view 'pub'>>", action });
     });
   }
   maplebirch.on(':passagestart', passage => {
@@ -47,8 +47,8 @@ export default function SmugglerPub(maplebirch: typeof window.maplebirch): void 
   maplebirch.tool.inject({
     locationPassage: {
       'Smuggler Pub': [
-        { src: '<<effects>>', applyafter: '\n<<deadwood-smuggler-pub-environment>>\n', expected: 1 },
-        { src: '<<sewericon>>', applybefore: '<<deadwood-smuggler-pub-menu>>\n', expected: 1 }
+        { src: '<<effects>>', applyafter: '\n<<deadwood-reblooms-smuggler-pub-environment>>\n', expected: 1 },
+        { src: '<<sewericon>>', applybefore: '<<deadwood-reblooms-smuggler-pub-menu>>\n', expected: 1 }
       ]
     }
   });

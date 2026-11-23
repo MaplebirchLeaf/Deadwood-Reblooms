@@ -182,7 +182,7 @@ class Whale extends Transformation {
           // 在原版潜水链接前加入休憩选项，不匹配英汉链接文本。
           {
             src: '<<swimicon "dive">>',
-            applybefore: '<<deadwood-whale-rest>>\n',
+            applybefore: '<<deadwood-reblooms-whale-rest>>\n',
             expected: 1
           }
         ],
@@ -212,13 +212,13 @@ class Whale extends Transformation {
           // 独立于技能是否已满，原版、DoLP 与 DoLX 都从同一游泳动作入口结算鲸化。
           {
             src: '<<widget "swimmingskilluse">>',
-            applyafter: '\n<<deadwood-whale-growth "swim">>',
+            applyafter: '\n<<deadwood-reblooms-whale-growth "swim">>',
             expected: 1
           },
           // 只累计实际完成的水下动作时间，避免反复短动作获得整点成长。
           {
             src: '<<pass _waterActionTime sec>>',
-            applyafter: '<<deadwood-whale-growth "dive" _waterActionTime>>',
+            applyafter: '<<deadwood-reblooms-whale-growth "dive" _waterActionTime>>',
             expected: 1
           }
         ]

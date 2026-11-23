@@ -1,12 +1,12 @@
-:: Deadwood Road Companion Widgets [widget]
+:: Deadwood Reblooms Road Companion Widgets [widget]
 
 <!-- 只由路障战的初始化分支调用，名单沿用本次实际乘车的恋人。 -->
-<<widget 'deadwood-road-companions'>>
+<<widget 'deadwood-reblooms-road-companions'>>
   <<if $Transport.trip?.event?.kind isnot 'roadblock' or !maplebirch.get('Transport').events.inCombat>><<exit>><</if>>
   <<for _road_name range maplebirch.get('Transport').companions.aboard>>
     <<if ['Robin', 'Sydney', 'Kylar', 'Whitney'].includes(_road_name)
         and (_road_name isnot 'Robin' or (C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 40))>>
-      <<companions-add `C.npc[_road_name]` 'deadwood-road-support'>>
+      <<companions-add `C.npc[_road_name]` 'deadwood-reblooms-road-support'>>
       <<if maplebirch.combat.companions.get(C.npc[_road_name])?.active>>
         <<switch _road_name>>
           <<case 'Robin'>><<lanSwitch 'Robin steps away from the vehicle, swallowing hard. "I\'m not leaving you here."' '罗宾咽了口唾沫，从车旁走过来。“我不会把你一个人留在这里。”'>>
@@ -19,7 +19,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-road-support'>>
+<<widget 'deadwood-reblooms-road-support'>>
   <<if $Transport.trip?.event?.kind isnot 'roadblock' or !maplebirch.get('Transport').events.inCombat
       or !maplebirch.get('Transport').companions.fighting.includes(_args[0].npc.nam) or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<switch _args[0].event>>
@@ -42,12 +42,12 @@
 <</widget>>
 
 <!-- 原版结束宏会清除同伴，先把本场结果留给行程的战后页面。 -->
-<<widget 'deadwood-road-support-result'>>
+<<widget 'deadwood-reblooms-road-support-result'>>
   <<if !$Transport.trip?.event or !maplebirch.get('Transport').events.combatComplete>><<exit>><</if>>
   <<set $Transport.trip.event.support to maplebirch.combat.companions.members.filter(member => member.source === 'named' and maplebirch.get('Transport').companions.fighting.includes(member.key)).map(member => member.key)>>
 <</widget>>
 
-<<widget 'deadwood-road-support-after'>>
+<<widget 'deadwood-reblooms-road-support-after'>>
   <<for _road_name range $Transport.trip?.event?.support ?? []>>
     <<switch _road_name>>
       <<case 'Robin'>><<lanSwitch 'Robin catches your hand. "You okay?"' '罗宾握住你的手。“你没事吧？”'>>

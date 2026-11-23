@@ -109,15 +109,15 @@ export default function School(maplebirch: typeof window.maplebirch): void {
   // 校规允许裸体后，检查仍照常进行，只为原版的脱衣、穿衣句补上实际衣物判断。
   const inspectionLower = {
     srcmatch: /(?:You <<nervously>> pull down your \$worn\.lower\.name as instructed, |你<<nervously>>按照指示(?:拉下了你的\$worn\.lower\.cn_name_cap，|将你的\$worn\.lower\.cn_name_cap拉开，))/g,
-    to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "stand">><</if>>'
+    to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "stand">><</if>>'
   };
   const inspectionRaise = {
     srcmatch: /(?: and you pull your \$worn\.lower\.name back up|，而你则把你的\$worn\.lower\.cn_name_cap拉了回来)/,
-    to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "raise">><</if>>',
+    to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "raise">><</if>>',
     expected: 1
   };
   const inspectionDesk = {
-    applybefore: '<<if $worn.lower.name is "naked">><<deadwood-school-inspection-posture "desk" "give">><<else>>',
+    applybefore: '<<if $worn.lower.name is "naked">><<deadwood-reblooms-school-inspection-posture "desk" "give">><<else>>',
     expected: 1
   };
   const inspectionDressAgain = {
@@ -154,7 +154,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       'Penis Inspection Flaunt': [
         {
           srcmatch: /(?:Confident, you tug down your \$worn\.lower\.name, |你自信满满，扯下了你(?:的|那破旧的)\$worn\.lower\.cn_name_cap，)/g,
-          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "flaunt">><</if>>',
+          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "flaunt">><</if>>',
           expected: 4
         },
         { ...inspectionRaise }
@@ -162,12 +162,12 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       'Penis Inspection Flaunt No Penis': [
         {
           srcmatch: /(?:You tug down your \$worn\.lower\.name, |你拽下你的\$worn\.lower\.cn_name_cap，)/,
-          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "stand">><</if>>',
+          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "stand">><</if>>',
           expected: 1
         },
         {
           srcmatch: /(?:You pull your \$worn\.lower\.name back up and |你把你的\$worn\.lower\.cn_name_cap拉了回去，)/,
-          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "seat">><</if>>',
+          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "seat">><</if>>',
           expected: 1
         },
         {
@@ -193,7 +193,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         {
           ...inspectionDesk,
           src: '<<if !$worn.under_lower.type.includes("naked")>>',
-          applybefore: '<<if $worn.lower.name is "naked">><<deadwood-school-inspection-posture "defiant" true>><<else>>'
+          applybefore: '<<if $worn.lower.name is "naked">><<deadwood-reblooms-school-inspection-posture "defiant" true>><<else>>'
         },
         { src: '<<exhibitionism4>>', applybefore: '<</if>>', expected: 1 }
       ],
@@ -201,12 +201,12 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         {
           srcmatch:
             /(?:Your face flushes as you (?:realise most people already know what is in|think about the secret hidden in) your \$worn\.lower\.name\.|你的脸一下子涨得通红，因为你明白大多数人都知道你的\$worn\.lower\.cn_name_cap下有什么。|当你想到隐藏在你的\$worn\.lower\.cn_name_cap中的秘密时，你的脸红了起来。)/g,
-          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "notice">><</if>>',
+          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "notice">><</if>>',
           expected: 4
         },
         {
           srcmatch: /(?:You feel more conscious of the secret beneath your \$worn\.lower\.name as time goes on\.|随着时间的推移，你对自己\$worn\.lower\.cn_name_cap下面的秘密愈加在意起来。)/,
-          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-school-inspection-posture "notice">><</if>>',
+          to: '<<if $worn.lower.name isnot "naked">>$&<<else>><<deadwood-reblooms-school-inspection-posture "notice">><</if>>',
           expected: 1
         }
       ],
@@ -226,7 +226,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         { ...inspectionDressAgain, expected: 3 }
       ],
       'Pussy Inspection Forced': [
-        { ...inspectionDesk, src: '<<if $worn.under_lower.type.includes("naked")>>', applybefore: '<<if $worn.lower.name is "naked">><<deadwood-school-inspection-posture "desk">><<else>>' },
+        { ...inspectionDesk, src: '<<if $worn.under_lower.type.includes("naked")>>', applybefore: '<<if $worn.lower.name is "naked">><<deadwood-reblooms-school-inspection-posture "desk">><<else>>' },
         { src: '<<if $inspection.gender_appearance is "f">>', applybefore: '<</if>>', expected: 1 },
         {
           srcmatch: /(?:You readjust your clothes and |你重新整理你的衣服，)/,
@@ -238,7 +238,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         {
           ...inspectionDesk,
           src: '<<if setup.clothes.lower[clothesIndex(\'lower\', $worn.lower)].skirt is 1 and !$worn.under_lower.type.includes("naked")>>',
-          applybefore: '<<if $worn.lower.name is "naked">><<deadwood-school-inspection-posture "defiant">><<else>>'
+          applybefore: '<<if $worn.lower.name is "naked">><<deadwood-reblooms-school-inspection-posture "defiant">><<else>>'
         },
         { src: '<<exhibitionism4>>', applybefore: '<</if>>', expected: 1 },
         {
@@ -251,7 +251,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 已获批的校规不再触发旧裸体泳课的礼顿惩罚，不修改原版全班任务记录。
         { src: '$swimnudecounter gte 10 and $swimall isnot 1', applyafter: ' and !maplebirch.get("LifeSimulation").school.allowsNudity', expected: 1 },
         // 两个练习入口插在 Focus／Socialise 之后、Daydream 之前，和原版课程选项排在一起。
-        { src: '<<daydreamicon>>', applybefore: '<<deadwood-swimming-lesson-link>>', expected: 1 }
+        { src: '<<daydreamicon>>', applybefore: '<<deadwood-reblooms-swimming-lesson-link>>', expected: 1 }
       ],
       "Head's Office": [
         {
@@ -305,14 +305,14 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 职位免除强制留堂，仍可在原版留堂入口旁主动参加。
         {
           srcmatch: /<<if \$schoolstate is "afternoon"(?=[^\n]*\$pillory\.tenant\.special\.name)/,
-          applybefore: '<<deadwood-school-voluntary-detention>>',
+          applybefore: '<<deadwood-reblooms-school-voluntary-detention>>',
           expected: 1
         },
         { ...studentDetention },
         // 储物柜前的链接数随留堂和特殊事件变化，按原版储物柜定位公告栏。
         {
           srcmatch: /<<lockericon>><<link \[\[[^\]\n]+\|School Lockers]]>/,
-          applybefore: '<<deadwood-reblooms-life-simulation-school-board-link>><<deadwood-school-council-link>>',
+          applybefore: '<<deadwood-reblooms-life-simulation-school-board-link>><<deadwood-reblooms-school-council-link>>',
           expected: 1
         }
       ],
@@ -422,7 +422,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       'Widgets Events Swimming': [
         {
           src: '<<widget "destinationpoolchangingroom">>',
-          applyafter: '\n\t<<deadwood-school-pool-private-link>>',
+          applyafter: '\n\t<<deadwood-reblooms-school-pool-private-link>>',
           expected: 1
         }
       ]

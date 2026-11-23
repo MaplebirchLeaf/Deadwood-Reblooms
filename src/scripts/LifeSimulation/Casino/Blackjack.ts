@@ -5,11 +5,11 @@ import BlackjackView from './BlackjackView';
 export default function Blackjack(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.inject({
     locationPassage: {
-      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-blackjack-arcade-entry>>\n\t\t', expected: 1 }]
+      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-reblooms-blackjack-arcade-entry>>\n\t\t', expected: 1 }]
     }
   });
 
-  maplebirch.tool.macro.defineS('deadwood-blackjack-table', () => {
+  maplebirch.tool.macro.defineS('deadwood-reblooms-blackjack-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.blackjack;
     if (!game) return;
     return new BlackjackView(maplebirch, game).root;

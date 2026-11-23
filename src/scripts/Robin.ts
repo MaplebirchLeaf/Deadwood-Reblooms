@@ -1,8 +1,8 @@
 // ./src/scripts/Robin.ts
 
 export default function (maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Statistics', 'deadwood-robin-statistics');
-  maplebirch.tool.addTo('Journal', 'deadwood-robin-shop-journal', 'deadwood-robin-asylum-journal');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-robin-statistics');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-robin-shop-journal', 'deadwood-reblooms-robin-asylum-journal');
   // 饮品店使用独立地点，开店前查看空铺时仍显示原版街景。
   maplebirch.tool.patch.location.configure(
     'deadwood_robin_shop',
@@ -60,29 +60,29 @@ export default function (maplebirch: typeof window.maplebirch): void {
   // 这些入口补充当前场景，各 widget 按人物日程和剧情状态限制显示。
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-robin-lemonade-links', passage: "Robin's Lemonade" },
-    { widget: 'deadwood-robin-beach-links', passage: "Robin's Lemonade" },
-    { widget: 'deadwood-robin-chocolate-links', passage: 'Robin Chocolate' },
-    { widget: 'deadwood-robin-balloon-links', passage: 'Balloon Stand' },
-    { widget: 'deadwood-robin-shop-permit-link', passage: 'Town Hall Wait' },
-    { widget: 'deadwood-robin-night-link', passage: "Robin's Room Entrance" },
-    { widget: 'deadwood-robin-savings-link', passage: "Robin's Room Entrance" },
-    { widget: 'deadwood-robin-tentacle-plains-link', passage: 'Tentacle Plains' },
-    { widget: 'deadwood-robin-pregnancy-link', passage: 'Robin Options' }
+    { widget: 'deadwood-reblooms-robin-lemonade-links', passage: "Robin's Lemonade" },
+    { widget: 'deadwood-reblooms-robin-beach-links', passage: "Robin's Lemonade" },
+    { widget: 'deadwood-reblooms-robin-chocolate-links', passage: 'Robin Chocolate' },
+    { widget: 'deadwood-reblooms-robin-balloon-links', passage: 'Balloon Stand' },
+    { widget: 'deadwood-reblooms-robin-shop-permit-link', passage: 'Town Hall Wait' },
+    { widget: 'deadwood-reblooms-robin-night-link', passage: "Robin's Room Entrance" },
+    { widget: 'deadwood-reblooms-robin-savings-link', passage: "Robin's Room Entrance" },
+    { widget: 'deadwood-reblooms-robin-tentacle-plains-link', passage: 'Tentacle Plains' },
+    { widget: 'deadwood-reblooms-robin-pregnancy-link', passage: 'Robin Options' }
   );
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-robin-asylum-links'], passage: 'Asylum' });
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-robin-asylum-links'], passage: 'Asylum' });
 
   maplebirch.combat.CombatAction.reg({
     id: 'robin-help',
     actionType: 'mouthaction',
     cond: () => {
-      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-robin-help-ready>>');
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-robin-help-ready>>');
       return T.deadwood_robin_help_target >= 0;
     },
     display: () => lanSwitch('Ask for help breaking free', '请同伴帮忙挣脱'),
     value: () => 'deadwoodRobinHelp',
     color: 'def',
-    effect: '<<deadwood-robin-help>>'
+    effect: '<<deadwood-reblooms-robin-help>>'
   });
 
   // 谈妥反抗后在收租时并肩迎敌，首次胁迫罗宾的原版剧情仍优先。
@@ -96,7 +96,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
           return;
         }
         const result = next();
-        new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-robin-rent-links true>>');
+        new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-rent-links true>>');
         return result;
       },
       'storyinit'
@@ -107,13 +107,13 @@ export default function (maplebirch: typeof window.maplebirch): void {
     widgetPassage: {
       'Widgets Robin': [
         // 各房间页面共用普通菜单，上学、就寝和剧情分支不会经过这里。
-        { src: '<<robinbully>>', applybefore: '<<deadwood-robin-room-links>>\n\t\t', expected: 1 }
+        { src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-robin-room-links>>\n\t\t', expected: 1 }
       ],
       'Widgets Journal': [
         // 原版房租日志先展示罗宾的共同承诺，再保留贝利追租的两种状态。
         {
           src: '<<if $rentTime isnot undefined>>',
-          applybefore: `<<deadwood-robin-journal>>
+          applybefore: `<<deadwood-reblooms-robin-journal>>
             <<if $RobinExpansion.bailey_defeated>>
               <li><span class='green'><<lanSwitch 'Bailey no longer collects rent from you or Robin.' '贝利不再向你和罗宾收租。'>></span></li>
             <</if>>
@@ -135,7 +135,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
         },
         {
           srcmatch: /<<widget "rentduerobin">>(?:(?!<<\/widget>>)[\s\S])*?(?=<<\/widget>>)/,
-          applyafter: '<<deadwood-robin-rent-links>>\n\t',
+          applyafter: '<<deadwood-reblooms-robin-rent-links>>\n\t',
           expected: 1
         }
       ],
@@ -156,18 +156,18 @@ export default function (maplebirch: typeof window.maplebirch): void {
     },
     locationPassage: {
       // 只跟随普通地点菜单，街道事件和孤儿院强制剧情不会经过这些锚点。
-      'Cliff Street': [{ src: '<<beachicon>>', applybefore: '<<deadwood-robin-shop-link>>\n\t\t', expected: 1 }],
+      'Cliff Street': [{ src: '<<beachicon>>', applybefore: '<<deadwood-reblooms-robin-shop-link>>\n\t\t', expected: 1 }],
       'Danube Street': [
         {
           srcmatch: /<<if \$exposed lte 0 and Time\.openingHours\(2\)>>(?=\s*<<spaicon>>)/,
-          applybefore: '<<deadwood-robin-tutor-link>>\n\t\t',
+          applybefore: '<<deadwood-reblooms-robin-tutor-link>>\n\t\t',
           expected: 1
         }
       ],
-      Orphanage: [{ src: '<<gardenicon>>', applybefore: '<<deadwood-robin-tutor-clue>><<deadwood-robin-meteor-hall-link>>\n\t', expected: 1 }],
+      Orphanage: [{ src: '<<gardenicon>>', applybefore: '<<deadwood-reblooms-robin-tutor-clue>><<deadwood-reblooms-robin-meteor-hall-link>>\n\t', expected: 1 }],
       // 钓鱼陪伴只接普通等待分支，约会结算只接海滩普通菜单。
-      'Fishing Beach Wait': [{ src: '<<fishingBeachWaitAmbient>>', applyafter: '<<deadwood-robin-fishing-wait>>', expected: 1 }],
-      Beach: [{ src: '<<if Time.weekDay is 1 and Time.hour is 9 and !Weather.isOvercast>>', applybefore: '<<deadwood-robin-fishing-return>>\n\t\t', expected: 1 }],
+      'Fishing Beach Wait': [{ src: '<<fishingBeachWaitAmbient>>', applyafter: '<<deadwood-reblooms-robin-fishing-wait>>', expected: 1 }],
+      Beach: [{ src: '<<if Time.weekDay is 1 and Time.hour is 9 and !Weather.isOvercast>>', applybefore: '<<deadwood-reblooms-robin-fishing-return>>\n\t\t', expected: 1 }],
       // 保留原版探望、援助条件，仅排除本模组收容中的罗宾。
       'School Infirmary Wakeup': [
         {
@@ -200,7 +200,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
       Sleep: [
         {
           src: '<<set $wardrobe_location to "wardrobe">>',
-          applybefore: '<<deadwood-robin-school-wake>>\n\t\t',
+          applybefore: '<<deadwood-reblooms-robin-school-wake>>\n\t\t',
           expected: 1
         }
       ],
@@ -215,7 +215,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
         // 将独立交租纸条放在原版纸条分支前，不重写后续条件。
         {
           src: '<<if $robinpaid is 1 and $robinmissing is 0 and $robinnote isnot 1 and C.npc.Robin.lust gte 10 and C.npc.Robin.love gte 60 and C.npc.Robin.trauma lt 10>>',
-          applybefore: '<<deadwood-robin-independent-note-link>>\n',
+          applybefore: '<<deadwood-reblooms-robin-independent-note-link>>\n',
           expected: 1
         },
         // 独立交租后排除原版代交租纸条，保留其他判定。

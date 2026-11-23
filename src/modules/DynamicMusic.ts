@@ -75,17 +75,17 @@ class DynamicMusic {
     const passage = this.core.passage.title;
     const heist = V.StreetLife?.heist?.stage;
     let action =
-      passage.startsWith('Deadwood Street Heist') && ['entry', 'challenge', 'vault', 'escape'].includes(heist ?? '')
+      passage.startsWith('Deadwood Reblooms Street Heist') && ['entry', 'challenge', 'vault', 'escape'].includes(heist ?? '')
         ? heist === 'escape'
           ? 'pursuit'
           : 'heist'
-        : passage.startsWith('Deadwood Street Bounty') && V.StreetLife?.bounties?.active?.stage === 'pursuit'
+        : passage.startsWith('Deadwood Reblooms Street Bounty') && V.StreetLife?.bounties?.active?.stage === 'pursuit'
           ? 'pursuit'
           : 'none';
     if (
       V.location === 'pirate_ship' &&
       Weather.dayState === 'night' &&
-      ['Pirate Deck', 'Deadwood Pirate Raid', 'Deadwood Pirate Raid Fight'].includes(passage) &&
+      ['Pirate Deck', 'Deadwood Reblooms Pirate Raid', 'Deadwood Reblooms Pirate Raid Fight'].includes(passage) &&
       ['choice', 'fight_pending', 'fight'].includes(V.MoreTransformations?.harbour?.raid?.stage ?? '')
     ) {
       action = 'raid';
@@ -248,7 +248,7 @@ class DynamicMusic {
     this.core.var.options.define('DynamicMusic', DynamicMusic.options);
     this.effects.install();
     this.core.tool.onInit(() => {
-      setup.maplebirch.content.push('<<deadwood-dynamic-music-player>>');
+      setup.maplebirch.content.push('<<deadwood-reblooms-dynamic-music-player>>');
       if (this.installed) this.loading ??= this.loadConfig();
     });
     this.core.on(':passageinit', () => this.audio.effects.stop(AUDIO_PACK), 'DynamicMusic effects navigation');

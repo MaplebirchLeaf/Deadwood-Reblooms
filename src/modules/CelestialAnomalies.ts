@@ -3,7 +3,7 @@
 import Module from './Module';
 import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';
-import { DEFAULT_CELESTIAL_ANOMALIES_STATE } from './constants';
+import { DEFAULT_CELESTIAL_ANOMALIES_STATE } from './constants/celestial-anomalies';
 
 function formatTime(timestamp: number): string {
   const date = new DateTime(timestamp);

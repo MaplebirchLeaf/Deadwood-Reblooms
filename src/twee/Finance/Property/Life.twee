@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Property Life Widgets [widget]
 
-<<widget 'deadwood-home-life-menu'>>
+<<widget 'deadwood-reblooms-home-life-menu'>>
   <<set _life_estate to maplebirch.get('Finance').realEstate>>
   <<set _home_life to _life_estate.life>>
   <<if !_life_estate.current>><<exit>><</if>>
@@ -19,28 +19,28 @@
         <<capture _wash_resident>>
           <<set _wash_name_cn to maplebirch.services.translator.get(_wash_resident.id)?.CN ?? _wash_resident.id>>
           <<icon 'broom-dustpan.png'>><<lanLink `['Help ' + _wash_resident.id + ' with the washing-up (0:10)', '帮' + _wash_name_cn + '洗餐具 (0:10)']` 'Deadwood Reblooms Property Life Finish'>>
-            <<deadwood-home-life-act 'wash' null _wash_resident.id>>
+            <<deadwood-reblooms-home-life-act 'wash' null _wash_resident.id>>
           <</lanLink>><<ghousekeeping 600>><br>
         <</capture>>
       <</if>>
     <</for>>
-    <<deadwood-home-company>>
+    <<deadwood-reblooms-home-company>>
     <<set _home_dishes to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.includes('tainted') && ($foodstuff[key]?.amount ?? 0) >= 2)>>
     <<set _home_drinks to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.some(tag => ['tainted', 'alcohol'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
     <<if _home_life.ready('meal') and _home_dishes.length>>
-      <<deadwood-home-meal-invitation>>
+      <<deadwood-reblooms-home-meal-invitation>>
       <<set _home_meal_options to {}>>
       <<for _food range _home_dishes>>
         <<set _home_meal_options[setup.foodstuff[_food].name] to _food>>
       <</for>>
       <label><<lanSwitch 'Meal: ' '餐点：'>><<listbox '_home_meal' autoselect>><<optionsfrom _home_meal_options>><</listbox>></label><br>
       <<icon 'property/shared-meal.png'>><<lanLink ['Share a homemade meal (0:20)', '一起吃做好的餐点 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
-        <<deadwood-home-life-act 'meal' _home_meal>>
+        <<deadwood-reblooms-home-life-act 'meal' _home_meal>>
       <</lanLink>><<lstress>><span class='blue'> | <<lanSwitch 'Two portions' '两份餐点'>></span><br>
       <<if $Finance.real_estate.room_companion is 'Robin'
           and !($Finance.real_estate.life.recollections.Robin?.day is Math.floor(Time.days)
             and $Finance.real_estate.life.recollections.Robin.property_id is _life_estate.current.id)>>
-        <<refuseicon>><<lanLink ['Not just now', '现在先不吃'] 'Deadwood Reblooms Property Kitchen'>><<deadwood-home-meal-decline>><</lanLink>><br>
+        <<refuseicon>><<lanLink ['Not just now', '现在先不吃'] 'Deadwood Reblooms Property Kitchen'>><<deadwood-reblooms-home-meal-decline>><</lanLink>><br>
       <</if>>
     <</if>>
     <<if _home_life.ready('tea') and _home_drinks.length>>
@@ -50,7 +50,7 @@
       <</for>>
       <label><<lanSwitch 'Drink: ' '饮品：'>><<listbox '_home_drink' autoselect>><<optionsfrom _home_drink_options>><</listbox>></label><br>
       <<icon 'property/shared-drinks.png'>><<lanLink ['Sit together over a drink (0:15)', '喝点东西，坐一会儿 (0:15)'] 'Deadwood Reblooms Property Life Finish'>>
-        <<deadwood-home-life-act 'tea' _home_drink>>
+        <<deadwood-reblooms-home-life-act 'tea' _home_drink>>
       <</lanLink>><<lstress>><span class='blue'> | <<lanSwitch 'Two portions' '两份饮品'>></span><br>
     <</if>>
     <<if $Finance.real_estate.room_companion and !_home_dishes.length and !_home_drinks.length>>
@@ -66,23 +66,23 @@
           保洁员<<print _life_housekeeper.name>>已经收好洗净的杯子，叠起备用毯子。桌边留着一块抹布，洒了东西随时可以擦。
       <</language>><br><br>
     <</if>>
-    <<if !_args[1]>><<deadwood-home-company>><</if>>
+    <<if !_args[1]>><<deadwood-reblooms-home-company>><</if>>
     <<if _home_life.ready('music')>>
       <<icon 'radio.png'>><<lanLink ['Listen to music (0:20)', '听会儿音乐 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
-        <<deadwood-home-life-act 'music'>>
+        <<deadwood-reblooms-home-life-act 'music'>>
       <</lanLink>><<lstress>><br>
     <</if>>
     <<if _home_life.ready('tidy')>>
       <<icon 'broom-dustpan.png'>><<lanLink ['Put the room in order (0:20)', '收拾房间 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
-        <<deadwood-home-life-act 'tidy'>>
+        <<deadwood-reblooms-home-life-act 'tidy'>>
       <</lanLink>><<ghousekeeping 600>><<gtiredness>><br>
     <</if>>
   <</if>>
-  <<deadwood-home-wine-menu>>
+  <<deadwood-reblooms-home-wine-menu>>
 <</widget>>
 
 <!-- 开始时消耗食物与酒；完成活动后才结算陪伴收益。 -->
-<<widget 'deadwood-home-life-act'>>
+<<widget 'deadwood-reblooms-home-life-act'>>
   <<set $_life_estate to maplebirch.get('Finance').realEstate>>
   <<if (_args[0] isnot 'wine' or !(playerIsPregnant() and playerAwareTheyArePregnant())) and $_life_estate.life.begin(_args[0], _args[1], _args[2])>>
     <<set $_life_scene to $_life_estate.life.scene, $_life_day to Time.days, $_life_origin to $passage, $_life_location to $location>>
@@ -111,6 +111,7 @@
     <<set $Finance.real_estate.life.days[($_life_scene.partner ?? 'pc') + ':' + $_life_scene.action] to $_life_day>>
     <<switch $_life_scene.action>>
       <<case 'meal' 'tea'>>
+        <<deadwood-reblooms-resolve-meal-food $_life_scene.item>>
         <<stress `$_life_scene.action is 'meal' ? -3 : -2`>>
         <<if $_life_scene.first and $_life_scene.quality gte 2>><<stress -1>><</if>>
       <<case 'wash'>>
@@ -147,7 +148,7 @@
       <<psyche-rest 2 `$_life_scene.action is 'film' ? 60 : 40`>>
     <</if>>
     <<if $_life_scene.action is 'meal' and $_life_scene.partner is 'Robin'>>
-      <<deadwood-home-moment 'Robin' 'join'>>
+      <<deadwood-reblooms-home-moment 'Robin' 'join'>>
     <</if>>
     <<if $_life_scene.action is 'wine'>>
       <<goto 'Deadwood Reblooms Property Life Finish'>>
@@ -161,7 +162,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-life-reaction'>>
+<<widget 'deadwood-reblooms-home-life-reaction'>>
   <<set _life_scene to maplebirch.get('Finance').realEstate.life.scene>>
   <<if !_life_scene?.partner>><<exit>><</if>>
   <<npc _life_scene.partner>><<person1>>
@@ -291,7 +292,7 @@
 <</widget>>
 
 <!-- 复用本次活动的时间与回应记录，不延长人物在家日程。 -->
-<<widget 'deadwood-home-life-followup-ready'>>
+<<widget 'deadwood-reblooms-home-life-followup-ready'>>
   <<set _home_estate to maplebirch.get('Finance').realEstate, _home_scene to _home_estate.life.scene>>
   <<set $_followup_duration to _args[0] ?? 10>>
   <<set _home_followup_ready to maplebirch.passage.title is 'Deadwood Reblooms Property Life Finish'
@@ -306,14 +307,14 @@
     and !$nextPassage and !$nextPassageCheck and $stress lt $stressmax>>
 <</widget>>
 
-<<widget 'deadwood-home-life-followup-act'>>
-  <<deadwood-home-life-followup-ready>>
+<<widget 'deadwood-reblooms-home-life-followup-act'>>
+  <<deadwood-reblooms-home-life-followup-ready>>
   <<if !_home_followup_ready or _home_scene isnot _args[1] or !['talk', 'close'].includes(_args[0])>><<exit>><</if>>
   <<if _args[0] is 'talk' and $worn.face.type.includes('gag')>><<exit>><</if>>
   <<set $_followup_scene to _home_scene, $_followup_choice to _args[0], $_followup_origin to $passage, $_followup_location to $location>>
   <<pass 10>>
   <!-- 完成后不再预留十分钟，只确认这次交谈仍在原处、对方仍在。 -->
-  <<deadwood-home-life-followup-ready 0>>
+  <<deadwood-reblooms-home-life-followup-ready 0>>
   <<if !_home_followup_ready or _home_scene isnot $_followup_scene or $passage isnot $_followup_origin or $location isnot $_followup_location
       or ($_followup_choice is 'talk' and $worn.face.type.includes('gag'))>><<exit>><</if>>
   <<set $_followup_scene.followup to $_followup_choice>>
@@ -333,8 +334,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-life-followup'>>
-  <<deadwood-home-life-followup-ready>>
+<<widget 'deadwood-reblooms-home-life-followup'>>
+  <<deadwood-reblooms-home-life-followup-ready>>
   <<if _home_scene.followup>>
     <<language>>
       <<option 'EN'>>
@@ -394,9 +395,9 @@
   <<elseif _home_followup_ready>>
     <<capture _home_scene>>
       <<if !$worn.face.type.includes('gag')>>
-        <<socialiseicon>><<lanLink ['Talk about your day (0:10)', '聊聊今天的事 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-home-life-followup-act 'talk' _home_scene>><</lanLink>><<lstress>><br>
+        <<socialiseicon>><<lanLink ['Talk about your day (0:10)', '聊聊今天的事 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-reblooms-home-life-followup-act 'talk' _home_scene>><</lanLink>><<lstress>><br>
       <</if>>
-      <<relaxicon>><<lanLink ['Sit quietly together (0:10)', '安静坐一会儿 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-home-life-followup-act 'close' _home_scene>><</lanLink>><<lstress>><<ltiredness>><br>
+      <<relaxicon>><<lanLink ['Sit quietly together (0:10)', '安静坐一会儿 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-reblooms-home-life-followup-act 'close' _home_scene>><</lanLink>><<lstress>><<ltiredness>><br>
     <</capture>>
     <br>
   <</if>>
@@ -415,7 +416,7 @@
 <</if>>
 <<set _life_wine_recipe to maplebirch.get('Orchard')?.winery.terms.recipes.find(recipe => recipe.id === _life_scene.item)>>
 <<if _life_scene.action is 'wine' and _life_scene.followup>>
-  <<deadwood-home-wine-aftermath>>
+  <<deadwood-reblooms-home-wine-aftermath>>
 <<else>>
 <<language>>
   <<option 'EN'>>
@@ -466,7 +467,7 @@
     <</switch>>
 <</language>><<if _life_scene.action is 'wine' and _life_scene.item is 'ghostbrew'>><<ghallucinogens>><</if>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>
 <<if _life_scene.partner and _life_scene.action isnot 'wash'>>
-  <<deadwood-home-life-reaction>>
+  <<deadwood-reblooms-home-life-reaction>>
   <<if _life_scene.first and !_life_scene.followup>>
     <<glove _life_scene.partner>>
     <<if _life_scene.partner is 'Robin'>><<lrtrauma>><</if>>
@@ -480,7 +481,7 @@
   <</if>><br><br>
 <</if>>
 <</if>>
-<<if _life_scene.partner and _life_scene.action isnot 'wine' and _life_scene.action isnot 'wash'>><<deadwood-home-life-followup>><</if>>
+<<if _life_scene.partner and _life_scene.action isnot 'wine' and _life_scene.action isnot 'wash'>><<deadwood-reblooms-home-life-followup>><</if>>
 <<switch _life_scene.action>>
   <<case 'meal' 'tea'>>
     <<getouticon>><<lanLink ['Clear the table', '收好餐桌'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><br>
@@ -512,7 +513,7 @@
     <</if>>
     <<getouticon>><<lanLink ['Turn the lights up', '开灯'] 'Deadwood Reblooms Property Screening Room'>><<set $Finance.real_estate.life.scene to null>><</lanLink>><br>
   <<case 'wine'>>
-    <<deadwood-home-wine-followups>>
+    <<deadwood-reblooms-home-wine-followups>>
   <<default>>
     <<getouticon>><<lanLink ['Stand up', '起身'] _life_scene.origin>><<run _estate.setFloor(_life_scene.floor)>><</lanLink>><br>
 <</switch>>

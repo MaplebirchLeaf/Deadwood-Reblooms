@@ -1,5 +1,6 @@
 // ./src/modules/Transport/DrivingSchool.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import type Transport from '../Transport';
 
 type DrivingCategory = 'motorcycle' | 'motor_vehicle';
@@ -149,7 +150,7 @@ class DrivingSchool {
       V.drunk <= 0 &&
       V.drugged <= 0 &&
       !V.worn.feet.type.includes('shackle') &&
-      this.transport.core.passage.title === 'Deadwood Transport School' &&
+      this.transport.core.passage.title === 'Deadwood Reblooms Transport School' &&
       Time.hour >= 9 &&
       Time.hour < 17 &&
       Time.weekDay !== 1 &&
@@ -377,7 +378,7 @@ class DrivingSchool {
         this.state.result = 'failed';
       }
     } else if (activity === 'test') {
-      const random = this.transport.core.get('DeadwoodReblooms')!.rand;
+      const random = Random.current.source;
       this.state.exam = { category, day, step: 0, variants: Array.from({ length: 4 }, () => random.int(1)), observed: false, minor_faults: 0, serious_faults: 0 };
     } else {
       const chance = activity === 'bribe' ? 55 : Math.min(85, 20 + window.currentSkillValue('skulduggery') / 15);

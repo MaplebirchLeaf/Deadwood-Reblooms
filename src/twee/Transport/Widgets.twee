@@ -1,10 +1,10 @@
-:: Deadwood Transport Widgets [widget]
+:: Deadwood Reblooms Transport Widgets [widget]
 
-<<widget 'deadwood-transport-money'>>
+<<widget 'deadwood-reblooms-transport-money'>>
   <span class='gold'><<= formatMoney(_args[0])>></span>
 <</widget>>
 
-<<widget 'deadwood-transport-shop-link'>>
+<<widget 'deadwood-reblooms-transport-shop-link'>>
   <<set _shop to _args[0], _minutes to _args[1], _destination to _args[2]>>
   <<capture _shop _minutes _destination>>
     <<icon `'transport/' + (_shop is 'school' ? 'driving-school' : _shop) + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:place:' + _shop) + ' (0:' + String(_minutes).padStart(2, '0') + ')'`>>
@@ -23,27 +23,27 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-transport-places'>>
+<<widget 'deadwood-reblooms-transport-places'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<set $_places_position to $passage is 'Harvest Street' and document.querySelector('#passage-content .macro-link[data-passage="Brothel Escort Job Ride"]') ? 1 : 0>>
   <<if _transport.canApproach and (_args[0] ?? 0) is $_places_position>>
     <<if $passage is 'Shopping Centre' and !_transport.external_bicycle and Time.dayState isnot 'night' and Time.hour isnot 21>>
-      <<deadwood-transport-shop-link 'bicycle' 1 'Deadwood Transport Dealer'>>
+      <<deadwood-reblooms-transport-shop-link 'bicycle' 1 'Deadwood Reblooms Transport Dealer'>>
     <<elseif $passage is 'Harvest Street'>>
-      <<deadwood-transport-shop-link 'motors' 2 'Deadwood Transport Motors'>>
-      <<deadwood-transport-shop-link 'petrol' 3 'Deadwood Transport Petrol'>>
+      <<deadwood-reblooms-transport-shop-link 'motors' 2 'Deadwood Reblooms Transport Motors'>>
+      <<deadwood-reblooms-transport-shop-link 'petrol' 3 'Deadwood Reblooms Transport Petrol'>>
     <<elseif $passage is 'Elk Street'>>
-      <<deadwood-transport-shop-link 'school' 2 'Deadwood Transport School'>>
+      <<deadwood-reblooms-transport-shop-link 'school' 2 'Deadwood Reblooms Transport School'>>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-entry'>>
+<<widget 'deadwood-reblooms-transport-entry'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<if _transport.taxi.fleet?.point is _transport.point and _transport.canApproach and $passage isnot 'Shopping Centre'>>
     <br><<lanSwitch 'Taxi work' '出租车工作'>><br>
     <<icon 'transport/taxi.png'>><<lanLink ['Continue your shift', '继续接单']>>
-      <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Transport Taxi Dispatch'>><</if>>
+      <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
     <</lanLink>><br>
   <</if>>
   <<if _transport.ready and _transport.nearby.length and ((_transport.canApproach and $passage isnot 'Shopping Centre') or $passage is 'Deadwood Reblooms Property Garage')>>
@@ -54,15 +54,15 @@
       <<capture _available_vehicle _vehicle_source>>
         <<icon `'transport/' + _available_model.id + '.png'`>><<lanLink `maplebirch.t(_available_model.name)`>>
           <<if maplebirch.get('Transport').open(_available_vehicle.id)>>
-            <<if $passage is _vehicle_source>><<goto 'Deadwood Transport Menu'>><</if>>
+            <<if $passage is _vehicle_source>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
           <</if>>
-        <</lanLink>><<deadwood-street-bounty-transit _available_vehicle.id>><br>
+        <</lanLink>><<deadwood-reblooms-street-bounty-transit _available_vehicle.id>><br>
       <</capture>>
     <</for>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-garage'>>
+<<widget 'deadwood-reblooms-transport-garage'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<if _transport.fuel.current>>
     <<lanSwitch 'Petrol cans: ' '油桶：'>><span class='teal'><<print _transport.fuel.store.cans>> / <<print _transport.fuel.terms.garage_cans>></span><br>
@@ -70,11 +70,11 @@
       <<lanSwitch 'Stored fuel: ' '储备燃油：'>><span class='teal'><<print _transport.fuel.store.litres.toFixed(1)>> / <<print _transport.fuel.store.cans * _transport.fuel.terms.can_capacity>> L</span><br>
     <</if>><br>
   <</if>>
-  <<deadwood-transport-entry>>
+  <<deadwood-reblooms-transport-entry>>
 <</widget>>
 
-<<widget 'deadwood-transport-header'>>
-  <<deadwood-dynamicblock 'deadwood-transport-status'>>
+<<widget 'deadwood-reblooms-transport-header'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-transport-status'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<if _transport.vehicle and _transport.model and _transport.nearby.includes(_transport.vehicle)>>
     <div class='characteristic-box-list deadwood-transport-status'>
@@ -85,14 +85,14 @@
       <</if>>
     </div>
   <</if>>
-  <</deadwood-dynamicblock>>
+  <</deadwood-reblooms-dynamicblock>>
 <</widget>>
 
-<<widget 'deadwood-transport-skill'>>
+<<widget 'deadwood-reblooms-transport-skill'>>
   <<characteristic-box `{name: lanSwitch('Driving', '驾驶'), currentValue: maplebirch.get('Transport').state.driving, displayType: 'grade', modifier: 100, modTypes: {good: [], bad: []}, states: [{requiredValue: 0, level: lanSwitch('None', '无'), color: 'red'}, {requiredValue: 1, level: 'F', color: 'red'}, {requiredValue: 100, level: 'E', color: 'pink'}, {requiredValue: 200, level: 'D', color: 'purple'}, {requiredValue: 400, level: 'C', color: 'lblue'}, {requiredValue: 600, level: 'B', color: 'blue'}, {requiredValue: 800, level: 'A', color: 'teal'}, {requiredValue: 1000, level: 'S', color: 'green'}]}`>>
 <</widget>>
 
-<<widget 'deadwood-transport-notice'>>
+<<widget 'deadwood-reblooms-transport-notice'>>
   <<set $_transport_state to maplebirch.get('Transport').state>>
   <<switch $_transport_state.notice>>
     <<case 'tools'>><<lanSwitch 'You put the repair kit in your bag.' '你把维修工具收进包里。'>>
@@ -183,12 +183,12 @@
   <<if $_transport_state.notice>><br><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-school-book'>>
+<<widget 'deadwood-reblooms-transport-school-book'>>
   <<set _school_booking_action to _args[0], _school_booking_revision to _args[1]>>
   <<set _school_booking_stale to _school_booking_revision isnot $Transport.school.revision>>
-  <<if maplebirch.get('Transport').school.attend(_school_booking_action, _school_booking_revision) and maplebirch.passage.title is 'Deadwood Transport School'>>
-    <<goto 'Deadwood Transport School'>>
-  <<elseif maplebirch.passage.title is 'Deadwood Transport School' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$replayScene and !$statFreeze>>
+  <<if maplebirch.get('Transport').school.attend(_school_booking_action, _school_booking_revision) and maplebirch.passage.title is 'Deadwood Reblooms Transport School'>>
+    <<goto 'Deadwood Reblooms Transport School'>>
+  <<elseif maplebirch.passage.title is 'Deadwood Reblooms Transport School' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$replayScene and !$statFreeze>>
     <!-- 预约失效时重新核对当前条件，避免保留一个没有回应的旧按钮。 -->
     <<run Dynamic.render('deadwood-transport-school')>>
     <<replace '#deadwood-transport-school-notice'>>
@@ -197,13 +197,13 @@
       <<elseif _school_booking_revision isnot $Transport.school.revision>>
         <span class='purple'><<lanSwitch 'The instructor closes the file. "That session was interrupted. Come back to the desk when you can continue."' '教练合上档案。“刚才那项没能办完。能继续的时候，再来前台安排。”'>></span>
       <<elseif _school_booking_action isnot _school.nextStep>>
-        <<deadwood-transport-school-blocked _school.fees[_school_booking_action] _school_booking_action>>
+        <<deadwood-reblooms-transport-school-blocked _school.fees[_school_booking_action] _school_booking_action>>
       <</if>><br><br>
     <</replace>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-school-next'>>
+<<widget 'deadwood-reblooms-transport-school-next'>>
   <<set _school_next to _school.nextStep>>
   <<if _school_next>>
     <span class='blue'><<lanSwitch `_school.record.licensed ? 'Optional: ' : 'Next step: '` `_school.record.licensed ? '可选：' : '下一步：'`>></span>
@@ -222,12 +222,12 @@
         <<lanSwitch 'Take the road test. Allow fifty minutes, including observations.' '参加道路考试。请预留五十分钟，包含观察路况的时间。'>>
     <</switch>><br>
     <<if !_school.canBook(_school_next)>>
-      <<deadwood-transport-school-blocked _school.fees[_school_next] _school_next>><br>
+      <<deadwood-reblooms-transport-school-blocked _school.fees[_school_next] _school_next>><br>
     <</if>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-school-blocked'>>
+<<widget 'deadwood-reblooms-transport-school-blocked'>>
   <<set _fee to _args.length gt 0 ? _args[0] : 0>>
   <<set _school to maplebirch.get('Transport').school, _transport to maplebirch.get('Transport')>>
   <<set _record to _school.record, _state to $Transport.school>>
@@ -269,15 +269,15 @@
     <span class='purple'><<lanSwitch 'The receptionist has nothing to book for you today.' '前台今天没有可以给你安排的东西。'>></span>
   <</if>>
 <</widget>>
-<<widget 'deadwood-transport-return'>>
+<<widget 'deadwood-reblooms-transport-return'>>
   <<set _return_passage to $Transport.return_passage, _return_source to $passage, _return_minutes to 0>>
-  <<if $passage is 'Deadwood Transport Menu' and $Transport.shop>>
+  <<if $passage is 'Deadwood Reblooms Transport Menu' and $Transport.shop>>
     <<set _return_passage to maplebirch.get('Transport').shop.passage>>
-  <<elseif $passage is 'Deadwood Transport School'>>
+  <<elseif $passage is 'Deadwood Reblooms Transport School'>>
     <<set _return_passage to 'Elk Street', _return_minutes to 2>>
-  <<elseif _return_passage is 'Harvest Street' and ['Deadwood Transport Dealer', 'Deadwood Transport Buy', 'Deadwood Transport Service', 'Deadwood Transport Sell'].includes($passage)>>
-    <<set _return_passage to 'Deadwood Transport Motors'>>
-  <<elseif ['Deadwood Transport Motors', 'Deadwood Transport Dealer', 'Deadwood Transport Buy', 'Deadwood Transport Service', 'Deadwood Transport Sell', 'Deadwood Transport Petrol'].includes($passage)>>
+  <<elseif _return_passage is 'Harvest Street' and ['Deadwood Reblooms Transport Dealer', 'Deadwood Reblooms Transport Buy', 'Deadwood Reblooms Transport Service', 'Deadwood Reblooms Transport Sell'].includes($passage)>>
+    <<set _return_passage to 'Deadwood Reblooms Transport Motors'>>
+  <<elseif ['Deadwood Reblooms Transport Motors', 'Deadwood Reblooms Transport Dealer', 'Deadwood Reblooms Transport Buy', 'Deadwood Reblooms Transport Service', 'Deadwood Reblooms Transport Sell', 'Deadwood Reblooms Transport Petrol'].includes($passage)>>
     <<set _return_minutes to $Transport.shop is 'bicycle' ? 1 : $Transport.shop is 'petrol' ? 3 : 2>>
   <</if>>
   <<capture _return_passage _return_source _return_minutes>>
@@ -286,7 +286,7 @@
         <<pass _return_minutes>>
       <</if>>
       <<if $passage is _return_source>>
-        <<if _return_source is 'Deadwood Transport Menu'>><<run maplebirch.get('Finance')?.realEstate.outings.abandon()>><</if>>
+        <<if _return_source is 'Deadwood Reblooms Transport Menu'>><<run maplebirch.get('Finance')?.realEstate.outings.abandon()>><</if>>
         <<if ['Forest', 'Moor'].includes(_return_passage)>>
           <<set $eventskip to 1>>
         <</if>>
@@ -296,29 +296,29 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-transport-condition'>>
+<<widget 'deadwood-reblooms-transport-condition'>>
   <<set $_condition_vehicle to _args[0]>>
   <span @class="$_condition_vehicle.condition >= 50 ? 'green' : $_condition_vehicle.condition >= 25 ? 'blue' : 'red'"><<print Math.max($_condition_vehicle.condition > 0 ? 1 : 0, Math.round($_condition_vehicle.condition))>>%<<if $_condition_vehicle.condition lte 0>> <<lanSwitch '(broken)' '（故障）'>><</if>></span>
 <</widget>>
 
-<<widget 'deadwood-transport-vehicle-status'>>
+<<widget 'deadwood-reblooms-transport-vehicle-status'>>
   <<set $_status_model to _args[0], _status_vehicle to _args[1]>>
   <<set $_status_home to maplebirch.get('Finance')?.realEstate.properties.find(property => property.id === _status_vehicle.garage)>>
   <span><<lanSwitch 'Parked at' '停放地点'>></span><span><<if _status_vehicle.stolen>><span class='red'><<lanSwitch 'Stolen' '失窃'>></span><<else>><<print $_status_home ? lanSwitch($_status_home.name.EN, $_status_home.name.CN) : maplebirch.get('Transport').catalog.name(_status_vehicle.point)>><<if _status_vehicle.garage>> <i><<lanSwitch '(garage)' '（车库）'>></i><</if>><</if>></span>
-  <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-transport-condition _status_vehicle>></span>
+  <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _status_vehicle>></span>
   <<if $_status_model.tank gt 0>><span><<lanSwitch 'Fuel' '油量'>></span><span @class="_status_vehicle.fuel >= $_status_model.tank / 4 ? 'blue' : 'red'"><<print _status_vehicle.fuel.toFixed(1)>> / <<print $_status_model.tank>> L</span><</if>>
   <<if _status_vehicle.arrears gt 0>><span><<lanSwitch 'Unpaid upkeep' '保养欠费'>></span><span class='red'><<= formatMoney(_status_vehicle.arrears)>></span><</if>>
 <</widget>>
 
 
 
-<<widget 'deadwood-transport-vehicle-card' 'container'>>
+<<widget 'deadwood-reblooms-transport-vehicle-card' 'container'>>
   <<set _card_model to _args[0], _card_vehicle to _args[1] ?? null, _card_actions to _contents>>
-  <<deadwood-card `maplebirch.t(_card_model.name)` `maplebirch.t(_card_model.name)`>>
+  <<deadwood-reblooms-card `maplebirch.t(_card_model.name)` `maplebirch.t(_card_model.name)`>>
     <div class='deadwood-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
     <div class='dr-finance-summary'>
-      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
-      <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-transport-money _card_model.weekly_upkeep>></span>
+      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
+      <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-reblooms-transport-money _card_model.weekly_upkeep>></span>
       <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
       <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').journeyWear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
       <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set $_card_minutes to maplebirch.get('Transport').journeyMinutes(_card_model, 160)>><<print Math.floor($_card_minutes / 60)>>:<<print String($_card_minutes % 60).padStart(2, '0')>></span>
@@ -329,17 +329,17 @@
         <span><<lanSwitch 'Journey fuel' '行程耗油'>></span><span class='blue'><<print (_card_model.fuel_use * 160).toFixed(2)>> L</span>
       <</if>>
       <<if _card_vehicle>>
-        <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-transport-condition _card_vehicle>></span>
+        <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _card_vehicle>></span>
         <<if _card_model.tank gt 0>><span><<lanSwitch 'Fuel remaining' '剩余油量'>></span><span @class="_card_vehicle.fuel >= _card_model.tank / 4 ? 'blue' : 'red'"><<print _card_vehicle.fuel.toFixed(1)>> L</span><</if>>
       <</if>>
     </div>
     <div class='deadwood-transport-actions'><<print _card_actions>></div>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</widget>>
 
-<<widget 'deadwood-transport-repair-shop'>>
+<<widget 'deadwood-reblooms-transport-repair-shop'>>
   <<set _repair_kind to _args[0], _repair_notice to _args[1], _repair_block to _args[2], _repairs to maplebirch.get('Transport').repairs>>
-  <<deadwood-card `_repair_kind is 'bicycle' ? 'Bicycle repair kit' : 'Vehicle repair kit'` `_repair_kind is 'bicycle' ? '自行车维修包' : '随车维修工具'`>>
+  <<deadwood-reblooms-card `_repair_kind is 'bicycle' ? 'Bicycle repair kit' : 'Vehicle repair kit'` `_repair_kind is 'bicycle' ? '自行车维修包' : '随车维修工具'`>>
     <<icon `'transport/' + _repair_kind + '-repair-kit.png'`>><<language>>
       <<option 'EN'>>
         <<if _repair_kind is 'bicycle'>>A tyre pump, patches and small tools fit inside a pouch that straps beneath the saddle.<<else>>A tool roll, spare fuses and sealing tape fit beneath a seat.<</if>>
@@ -352,7 +352,7 @@
       <<lanSwitch 'Supplies remaining: ' '剩余耗材：'>><span class='teal'><<print $Transport.repair_parts[_repair_kind]>> / <<print _repairs.terms.parts_capacity>></span><br>
     <</if>>
     <<if !$Transport.repair_tools[_repair_kind] or $Transport.repair_parts[_repair_kind] lt _repairs.terms.parts_capacity>>
-      <<deadwood-transport-money `_repairs.price(_repair_kind)`>> —
+      <<deadwood-reblooms-transport-money `_repairs.price(_repair_kind)`>> —
       <<if maplebirch.get('Transport').canPay(_repairs.price(_repair_kind))>>
         <<capture _repair_kind _repair_notice _repair_block>>
           <<icon `'transport/' + _repair_kind + ($Transport.repair_tools[_repair_kind] ? '-repair-parts.png' : '-repair-kit.png')`>><<lanLink `$Transport.repair_tools[_repair_kind] ? ['Restock supplies', '补充耗材'] : ['Buy', '购买']`>>
@@ -363,15 +363,15 @@
         <</capture>>
       <<else>><span class='purple'><<lanSwitch 'You cannot afford it.' '你买不起。'>></span><</if>>
     <</if>>
-  <</deadwood-card>>
+  <</deadwood-reblooms-card>>
 <</widget>>
 
-<<widget 'deadwood-transport-ride-options'>>
-  <<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>><<lanLink ['Keep riding', '继续骑行'] 'Deadwood Transport Menu'>><</lanLink>><br>
+<<widget 'deadwood-reblooms-transport-ride-options'>>
+  <<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>><<lanLink ['Keep riding', '继续骑行'] 'Deadwood Reblooms Transport Menu'>><</lanLink>><br>
   <<foresticon>><<lanLink ['Dismount and look around', '下车查看四周'] 'Forest'>><<set $eventskip to 1>><</lanLink>><br>
 <</widget>>
 
-<<widget 'deadwood-transport-passenger-reaction'>>
+<<widget 'deadwood-reblooms-transport-passenger-reaction'>>
   <<set $_ride_scene to $Transport.trip.scene ?? 0>>
   <<for _ride_name range ($Transport.trip.passengers ?? [])>>
     <<npc _ride_name>><<person1>><<if _ride_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>

@@ -1,12 +1,12 @@
-:: Deadwood Street Story Widgets [widget]
+:: Deadwood Reblooms Street Story Widgets [widget]
 
 <!-- 原版地点只调用入口。接洽、外出、取舍与结账均在自有页面，重绘只读已保存的结果。 -->
-<<widget 'deadwood-street-story-entry'>>
+<<widget 'deadwood-reblooms-street-story-entry'>>
   <<set _story_entry_work to maplebirch.get('StreetLife')?.stories>>
   <<if !_story_entry_work?.available>><<exit>><</if>>
   <<if _args[0] is 'smuggler'>>
     <<if _story_entry_work.unlocked.landry or Object.values(_story_entry_work.state).some(record => record.stage > 0)>>
-      <<icon 'street/crew-briefing.png'>><<lanLink ['Check the crew’s unfinished business', '看看同伙与手头的差事'] 'Deadwood Street Work'>><<endevent>><</lanLink>><br>
+      <<icon 'street/crew-briefing.png'>><<lanLink ['Check the crew’s unfinished business', '看看同伙与手头的差事'] 'Deadwood Reblooms Street Work'>><<endevent>><</lanLink>><br>
     <</if>>
   <<else>>
     <<for _story_entry range _story_entry_work.entries.filter(entry => entry.site === _args[0])>>
@@ -15,7 +15,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-story-header'>>
+<<widget 'deadwood-reblooms-street-story-header'>>
   <<set _story_page_unavailable to true, _story_page_work to maplebirch.get('StreetLife')?.stories>>
   <<set $_story_page_chain to _story_page_work?.terms.chains[_args[0]], _story_page_stage to _args[1], _story_page_site to _story_page_work?.terms.sites[_args[2]]>>
   <<if !$_story_page_chain or !_story_page_site>><<exit>><</if>>
@@ -41,7 +41,7 @@
   <div class='gold bold'><<lanSwitch $_story_page_chain.name[0] $_story_page_chain.name[1]>></div><br>
 <</widget>>
 
-<<widget 'deadwood-street-story-leave'>>
+<<widget 'deadwood-reblooms-street-story-leave'>>
   <<set _story_leave_site to maplebirch.get('StreetLife')?.stories.terms.sites[_args[0]]>>
   <<if _args[0] is 'cafe' and !maplebirch.get('StreetLife')?.jobs.cafeOpen and !$nextPassage and !$nextPassageCheck>>
     <br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>><br>
@@ -53,14 +53,14 @@
 <</widget>>
 
 <!-- 本次风波的骰点在接受时保存。行动前显示的把握与实际使用的数值一致。 -->
-<<widget 'deadwood-street-story-chance'>>
+<<widget 'deadwood-reblooms-street-story-chance'>>
   <<set $_story_chance_work to maplebirch.get('StreetLife'), _story_chance_record to $_story_chance_work.stories.state[_args[0]], _story_chance_action to $_story_chance_work.stories.terms.chains[_args[0]].actions[_args[1]]>>
   <<set $_story_chance_role to $_story_chance_work.heist.crew.find(npc => npc.heist.role === _story_chance_action.role)>>
   <<set $_story_chance_skill to $_story_chance_role ? (_story_chance_action.role is 'scout' ? $_story_chance_role.skills.security : $_story_chance_role.skills.athletics) * Math.clamp($_story_chance_role.health / $_story_chance_role.healthmax, 0, 1) : 0>>
   <<set _story_chance to Math.round(Math.clamp(25 + ($_story_chance_work.heist.skills[_story_chance_action.skill] + $_story_chance_skill) / 20 + _story_chance_record.quality * 5 + $_story_chance_work.heist.familiarity / 20 - $_story_chance_work.heist.conditionPenalty, 5, 95))>>
 <</widget>>
 
-<<widget 'deadwood-street-story-choice'>>
+<<widget 'deadwood-reblooms-street-story-choice'>>
   <<set _story_choice_id to _args[0], _story_choice_key to _args[1], _story_choice_work to maplebirch.get('StreetLife')?.stories>>
   <<set _story_choice_action to _story_choice_work?.terms.chains[_story_choice_id]?.actions[_story_choice_key], _story_choice_record to _story_choice_work?.state[_story_choice_id]>>
   <<if !_story_choice_action or _story_choice_record.paused or _story_choice_record.stage isnot _story_choice_action.stage>><<exit>><</if>>
@@ -72,13 +72,13 @@
   <<capture _story_choice_id _story_choice_key _story_choice_record>>
     <<icon _story_choice_action.icon>>
     <<if _story_choice_work.available and _story_choice_heist.crewReady and (_story_choice_work.current is null or _story_choice_work.current is _story_choice_id) and $money gte _story_choice_action.cost and Time.hour gte _story_choice_site.open and Time.hour * 60 + Time.minute + _story_choice_action.minutes lt _story_choice_site.close * 60>>
-      <<lanLink _story_choice_action.name>><<deadwood-street-story-action _story_choice_id _story_choice_key _story_choice_record>><</lanLink>>
+      <<lanLink _story_choice_action.name>><<deadwood-reblooms-street-story-action _story_choice_id _story_choice_key _story_choice_record>><</lanLink>>
     <<else>>
       <span class='grey'><<lanSwitch _story_choice_action.name[0] _story_choice_action.name[1]>></span>
     <</if>>
     <<if _story_choice_action.cost gt 0>> · <span class='gold'><<printmoney _story_choice_action.cost>></span><</if>>
     <<if _story_choice_action.skill>>
-      <<deadwood-street-story-chance _story_choice_id _story_choice_key>> · <<lanSwitch 'Chance: ' '把握：'>><span class='teal'><<= _story_chance>>%</span>
+      <<deadwood-reblooms-street-story-chance _story_choice_id _story_choice_key>> · <<lanSwitch 'Chance: ' '把握：'>><span class='teal'><<= _story_chance>>%</span>
     <</if>>
     <<if _story_choice_action.gain gt 0>><span class='green'> | + <<lanSwitch 'Crew experience' '同伙经验'>></span><</if>>
     <<if _story_choice_action.bond gt 0>><span class='green'> | + <<lanSwitch 'Familiarity' '默契'>></span><</if>>
@@ -91,7 +91,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-story-action'>>
+<<widget 'deadwood-reblooms-street-story-action'>>
   <<set _story_act_id to _args[0], _story_act_key to _args[1], _story_act_street to maplebirch.get('StreetLife')>>
   <<set _story_act_work to _story_act_street?.stories, _story_act_heist to _story_act_street?.heist>>
   <<set _story_act_chain to _story_act_work?.terms.chains[_story_act_id], _story_act_record to _story_act_work?.state[_story_act_id], _story_act_action to _story_act_chain?.actions[_story_act_key]>>
@@ -106,10 +106,10 @@
   <<set _story_act_end to Time.date.timeStamp + _story_act_action.minutes * 60>>
   <<set _story_act_closing to Time.date.timeStamp + (_story_act_site.close * 60 - Time.hour * 60 - Time.minute) * 60, _story_act_roster to _story_act_heist.roster>>
   <<if Time.date.timeStamp + _story_act_action.minutes * 60 gte _story_act_closing>><<exit>><</if>>
-  <<if _story_act_action.skill>><<deadwood-street-story-chance _story_act_id _story_act_key>><<set _story_act_success to _story_act_record.roll lte _story_chance>><<else>><<set _story_act_success to true>><</if>>
+  <<if _story_act_action.skill>><<deadwood-reblooms-street-story-chance _story_act_id _story_act_key>><<set _story_act_success to _story_act_record.roll lte _story_chance>><<else>><<set _story_act_success to true>><</if>>
   <<endevent>><<pass _story_act_action.minutes>>
   <<if $statFreeze or $replayScene or $frozenValues or $passage isnot _story_act_target.passage or maplebirch.passage.title isnot _story_act_target.passage>><<exit>><</if>>
-  <<deadwood-street-story-next _story_act_target.block>>
+  <<deadwood-reblooms-street-story-next _story_act_target.block>>
   <<if maplebirch.get('StreetLife') isnot _story_act_street or _story_act_work.state[_story_act_id] isnot _story_act_record or _story_act_record.stage isnot _story_act_action.stage>><<run updateMoment()>><<exit>><</if>>
   <<if !_story_act_work.available or !_story_act_heist.crewReady or _story_act_record.paused or $location isnot _story_act_site.location
       or _story_act_heist.roster isnot _story_act_roster or Time.date.timeStamp lt _story_act_end or Time.date.timeStamp gte _story_act_closing or $money lt _story_act_action.cost
@@ -122,7 +122,7 @@
   <<if _story_act_action.cost gt 0>><<money `-_story_act_action.cost`>><<set _story_act_record.spent += _story_act_action.cost>><</if>>
   <<set _story_act_record.stage += 1, _story_act_record.result to _story_act_success ? 'success' : 'setback'>>
   <<if _story_act_action.kind is 'accept'>>
-    <<set _story_act_record.crew to _story_act_heist.state.crew.slice(), _story_act_record.roll to random(1, 100), _story_act_record.source to _story_act_key>>
+    <<set _story_act_record.crew to _story_act_heist.state.crew.slice(), _story_act_record.roll to maplebirch.get('DeadwoodReblooms').rng, _story_act_record.source to _story_act_key>>
     <<if _story_act_id is 'landry' and (_story_act_street.jobs.state.completed gte 5 or $pub_task_stat gte 10 or ($moneyStats?.pubStolenGoods?.earned ?? 0) gte 400000)>><<set _story_act_record.quality to 1>><</if>>
     <<if _story_act_id is 'wren' and $wrenSeen?.includes('heist')>><<set _story_act_record.quality to 1>><</if>>
   <</if>>
@@ -148,19 +148,19 @@
     <<if _story_act_id is 'landry'>><<npcincr Landry love _story_act_outcome.favour>><<elseif _story_act_id is 'wren'>><<npcincr Wren love _story_act_outcome.favour>><</if>>
     <<if _story_act_id is 'mickey' and _story_act_record.choice is 'police'>><<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + 2, 0, 100)>><</if>>
   <</if>>
-  <<deadwood-street-crew-gain _story_act_record.crew `Math.round(_story_act_action.gain * (_story_act_success ? 1 : 0.5))` `_story_act_success ? _story_act_action.bond : Math.floor(_story_act_action.bond / 2)`>>
+  <<deadwood-reblooms-street-crew-gain _story_act_record.crew `Math.round(_story_act_action.gain * (_story_act_success ? 1 : 0.5))` `_story_act_success ? _story_act_action.bond : Math.floor(_story_act_action.bond / 2)`>>
   <<updatesidebarmoney>>
   <<if $passage is _story_act_target.passage and $location is _story_act_site.location and !$nextPassage and !$nextPassageCheck>><<run Dynamic.render(_story_act_target.block)>><<run updateMoment()>><</if>>
 <</widget>>
 
 <!-- 无目标选择耗时后仍交给原版有目标链接处理强制转场。 -->
-<<widget 'deadwood-street-story-next'>>
+<<widget 'deadwood-reblooms-street-story-next'>>
   <<if maplebirch.passage.title is $passage and !$statFreeze and !$replayScene and !$frozenValues and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace `'#' + _args[0]`>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-story-result'>>
+<<widget 'deadwood-reblooms-street-story-result'>>
   <<set $_story_result_work to maplebirch.get('StreetLife')?.stories, _story_result_id to _args[0], _story_result_record to $_story_result_work?.state[_args[0]]>>
   <<if !_story_result_record>><<exit>><</if>>
   <<if _story_result_record.paused>>
@@ -185,9 +185,9 @@
 <</widget>>
 
 <!-- 暂缓保留进度与取舍。重新约人只更换未完成阶段的参与名单，不重抽、不重领。 -->
-<<widget 'deadwood-street-story-arrangement'>>
+<<widget 'deadwood-reblooms-street-story-arrangement'>>
   <<set $_story_arrange_work to maplebirch.get('StreetLife')?.stories, $_story_arrange_id to $_story_arrange_work?.current>>
-  <<if !$_story_arrange_id or !$_story_arrange_work.available or $passage isnot 'Deadwood Street Work' or $location isnot 'underground'>><<exit>><</if>>
+  <<if !$_story_arrange_id or !$_story_arrange_work.available or $passage isnot 'Deadwood Reblooms Street Work' or $location isnot 'underground'>><<exit>><</if>>
   <<set $_story_arrange_resume to $_story_arrange_work.state[$_story_arrange_id].paused, $_story_arrange_site to $_story_arrange_work.terms.sites.smuggler>>
   <<set $_story_arrange_terms to $_story_arrange_work.terms[$_story_arrange_resume ? 'resume' : 'pause']>>
   <<if Time.hour lt $_story_arrange_site.open or Time.hour * 60 + Time.minute + $_story_arrange_terms.minutes gte $_story_arrange_site.close * 60>><<exit>><</if>>
@@ -197,24 +197,24 @@
   <<set $_story_arrange_record to $_story_arrange_work.state[$_story_arrange_id]>>
   <<capture $_story_arrange_id $_story_arrange_resume $_story_arrange_work $_story_arrange_record>>
     <<socialiseicon 'ask'>><<lanLink $_story_arrange_terms.name>>
-      <<deadwood-street-story-arrange $_story_arrange_id $_story_arrange_resume $_story_arrange_record $_story_arrange_work>>
+      <<deadwood-reblooms-street-story-arrange $_story_arrange_id $_story_arrange_resume $_story_arrange_record $_story_arrange_work>>
     <</lanLink>><br>
   <</capture>>
 <</widget>>
 
 <!-- 行动独立于展示帧，旧链接退出与局部重绘互不改写。 -->
-<<widget 'deadwood-street-story-arrange'>>
+<<widget 'deadwood-reblooms-street-story-arrange'>>
   <<set $_story_arrange_id to _args[0], $_story_arrange_resume to _args[1], $_story_arrange_record to _args[2], $_story_arrange_work to _args[3]>>
   <<set $_story_arrange_street to maplebirch.get('StreetLife')>>
   <<if $_story_arrange_street?.stories isnot $_story_arrange_work or $_story_arrange_work.state[$_story_arrange_id] isnot $_story_arrange_record>><<exit>><</if>>
   <<set $_story_arrange_heist to $_story_arrange_street.heist, $_story_arrange_site to $_story_arrange_work.terms.sites.smuggler, $_story_arrange_terms to $_story_arrange_work.terms[$_story_arrange_resume ? 'resume' : 'pause']>>
-  <<if $_story_arrange_work.current isnot $_story_arrange_id or !$_story_arrange_work.available or $location isnot 'underground' or $passage isnot 'Deadwood Street Work' or $_story_arrange_record.paused isnot $_story_arrange_resume or ($_story_arrange_resume and !$_story_arrange_heist.crewReady) or Time.hour lt $_story_arrange_site.open>><<exit>><</if>>
+  <<if $_story_arrange_work.current isnot $_story_arrange_id or !$_story_arrange_work.available or $location isnot 'underground' or $passage isnot 'Deadwood Reblooms Street Work' or $_story_arrange_record.paused isnot $_story_arrange_resume or ($_story_arrange_resume and !$_story_arrange_heist.crewReady) or Time.hour lt $_story_arrange_site.open>><<exit>><</if>>
   <<set $_story_arrange_end to Time.date.timeStamp + $_story_arrange_terms.minutes * 60>>
   <<set $_story_arrange_stage to $_story_arrange_record.stage, $_story_arrange_roster to $_story_arrange_heist.roster, $_story_arrange_closing to Time.date.timeStamp + ($_story_arrange_site.close * 60 - Time.hour * 60 - Time.minute) * 60>>
   <<if Time.date.timeStamp + $_story_arrange_terms.minutes * 60 gte $_story_arrange_closing>><<exit>><</if>>
   <<endevent>><<pass $_story_arrange_terms.minutes>>
-  <<if $statFreeze or $replayScene or $frozenValues or $passage isnot 'Deadwood Street Work' or maplebirch.passage.title isnot $passage>><<exit>><</if>>
-  <<deadwood-street-story-next 'deadwood-street-work'>>
+  <<if $statFreeze or $replayScene or $frozenValues or $passage isnot 'Deadwood Reblooms Street Work' or maplebirch.passage.title isnot $passage>><<exit>><</if>>
+  <<deadwood-reblooms-street-story-next 'deadwood-street-work'>>
   <<if maplebirch.get('StreetLife') isnot $_story_arrange_street or $_story_arrange_work.state[$_story_arrange_id] isnot $_story_arrange_record
       or !$_story_arrange_work.available or $_story_arrange_work.current isnot $_story_arrange_id or $location isnot 'underground'
       or $_story_arrange_record.stage isnot $_story_arrange_stage or $_story_arrange_record.paused isnot $_story_arrange_resume
@@ -225,28 +225,28 @@
   <<run Dynamic.render('deadwood-street-work')>><<run updateMoment()>>
 <</widget>>
 
-<<widget 'deadwood-street-story-journal'>>
+<<widget 'deadwood-reblooms-street-story-journal'>>
   <<set _story_journal_work to maplebirch.get('StreetLife')?.stories>>
   <<if !_story_journal_work or !Object.values(_story_journal_work.state).some(record => record.stage > 0 && record.stage < 4)>><<exit>><</if>>
-  <<deadwood-card 'The crew’s arrangements' '同伙与手头的差事'>>
+  <<deadwood-reblooms-card 'The crew’s arrangements' '同伙与手头的差事'>>
     <<for _story_journal_id range ['landry', 'wren', 'mickey']>>
       <<set $_story_journal_record to _story_journal_work.state[_story_journal_id]>>
       <<if $_story_journal_record.stage gt 0 and $_story_journal_record.stage lt 4>>
         <div class='gold'><<lanSwitch _story_journal_work.terms.chains[_story_journal_id].name[0] _story_journal_work.terms.chains[_story_journal_id].name[1]>></div>
         <ul class='journal'><li>
-          <<deadwood-street-story-result _story_journal_id>>
+          <<deadwood-reblooms-street-story-result _story_journal_id>>
           <<lanSwitch 'Agreed participants: ' '约好的人手：'>><<= $_story_journal_record.crew.map(key => $per_npc[key]?.name ?? lanSwitch('absent', '缺席')).join(lanSwitch(' and ', '、'))>>
         </li></ul>
       <</if>>
     <</for>>
     <<if maplebirch.get('StreetLife').heist.state.introduced>>
       <div class='gold'><<lanSwitch 'Current crew' '眼下的人手'>></div>
-      <<deadwood-street-crew-summary>>
+      <<deadwood-reblooms-street-crew-summary>>
     <</if>>
-  <</deadwood-card>><hr>
+  <</deadwood-reblooms-card>><hr>
 <</widget>>
 
-<<widget 'deadwood-street-story-statistics'>>
+<<widget 'deadwood-reblooms-street-story-statistics'>>
   <<set $_story_stats_work to maplebirch.get('StreetLife')?.stories>>
   <<if !$_story_stats_work>><<exit>><</if>>
   <<set _settled_stories to Object.keys($_story_stats_work.state).filter(id => $_story_stats_work.state[id].stage === 4)>>
@@ -260,11 +260,11 @@
   <<lanSwitch 'Arrangements paid / expenses: ' '差事累计报酬／支出：'>><span class='gold'><<printmoney `Object.values($_story_stats_work.state).reduce((total, record) => total + record.paid, 0)`>></span> / <span class='gold'><<printmoney `Object.values($_story_stats_work.state).reduce((total, record) => total + record.spent, 0)`>></span><br>
 <</widget>>
 
-:: Deadwood Street Work
+:: Deadwood Reblooms Street Work
 <<set _street_stories to maplebirch.get('StreetLife')?.stories>>
 <<if $location isnot 'underground' or !_street_stories>><<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>><</if>>
 <<set $outside to 0>><<unset $bus>><<effects>>
-<<deadwood-dynamicblock 'deadwood-street-work'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-street-work'>>
   <<set _street_stories to maplebirch.get('StreetLife').stories>>
   <<if !_street_stories.available or (!_street_stories.unlocked.landry and !Object.values(_street_stories.state).some(record => record.stage > 0))>>
     <span class='blue'><<lanSwitch 'There is no arrangement to discuss here just now.' '眼下没有能在这里商量的差事。'>></span><br><<exit>>
@@ -274,7 +274,7 @@
   <<for _story_hub_id range ['landry', 'wren', 'mickey']>>
     <<if _street_stories.unlocked[_story_hub_id] or _street_stories.state[_story_hub_id].stage gt 0>>
       <div class='gold'><<icon _street_stories.terms.chains[_story_hub_id].icon>><<lanSwitch _street_stories.terms.chains[_story_hub_id].name[0] _street_stories.terms.chains[_story_hub_id].name[1]>></div>
-      <<if _street_stories.state[_story_hub_id].stage gt 0>><<deadwood-street-story-result _story_hub_id>><</if>>
+      <<if _street_stories.state[_story_hub_id].stage gt 0>><<deadwood-reblooms-street-story-result _story_hub_id>><</if>>
       <<for _story_hub_entry range _street_stories.entries.filter(entry => entry.id === _story_hub_id and entry.site === 'smuggler')>>
         <<capture _story_hub_entry>>
           <<socialiseicon 'ask'>><<lanLink ['Discuss this arrangement', '谈谈这份约定'] _story_hub_entry.passage>><<endevent>><</lanLink>><br>
@@ -282,10 +282,10 @@
       <</for>><br>
     <</if>>
   <</for>>
-  <<if !_street_stories.busy>><<deadwood-street-crew-link>><</if>>
-  <<deadwood-street-story-arrangement>>
+  <<if !_street_stories.busy>><<deadwood-reblooms-street-crew-link>><</if>>
+  <<deadwood-reblooms-street-story-arrangement>>
   <<if _street_stories.ready>>
     <span class='blue'><<lanSwitch 'These smaller jobs are settled. When Landry and Wren trust you enough, Landry will discuss the larger job at the pub.' '这些小买卖都已经有了交代。等兰德里和伦恩足够信任你，兰德里就会在酒馆和你谈那桩大买卖。'>></span><br>
   <</if>>
-<</deadwood-dynamicblock>>
-<<deadwood-street-story-leave 'smuggler'>>
+<</deadwood-reblooms-dynamicblock>>
+<<deadwood-reblooms-street-story-leave 'smuggler'>>

@@ -1,6 +1,7 @@
+import Random from './DeadwoodReblooms/Random';
 import Achievements from './Achievements';
 import Module from './Module';
-import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, DEFAULT_BIRD_TOWER_STATE, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants';
+import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, DEFAULT_BIRD_TOWER_STATE, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
 
 /** 随孩子记录保存的鹰崽成长字段。 */
 interface HawkDevelopment {
@@ -49,7 +50,7 @@ class BirdTower extends Module {
       extra: { passage: ['Bird Tower'] },
       cond: () => !!this.state?.daily,
       action: () => (this.returned = this.returnHunters),
-      output: 'deadwood-birdtower-hunters-return'
+      output: 'deadwood-reblooms-birdtower-hunters-return'
     });
     this.core.dynamic.regTimeEvent('onBefore', ':deadwood-birdtower-init', { action: init });
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-birdtower-daily', {
@@ -96,7 +97,7 @@ class BirdTower extends Module {
   public beginScene(ids: number[], limit = 3): void {
     const pool = [...ids];
     const actors: number[] = [];
-    for (let i = 0; i < Math.min(ids.length, limit); i++) actors.push(pool.splice(random(0, pool.length - 1), 1)[0]);
+    for (let i = 0; i < Math.min(ids.length, limit); i++) actors.push(pool.splice(Random.current.roll(0, pool.length - 1), 1)[0]);
     this.state.scene.ids = [...ids];
     this.state.scene.actors = actors;
   }
@@ -197,9 +198,9 @@ class BirdTower extends Module {
     if (!ids.length) return [];
     this.resetHunt();
     if (mode === 'invite') this.state.daily.hunt_ask = true;
-    const total = random(1, ids.length);
+    const total = Random.current.roll(1, ids.length);
     for (let i = 0; i < total; i++) {
-      const id = ids.splice(random(0, ids.length - 1), 1)[0];
+      const id = ids.splice(Random.current.roll(0, ids.length - 1), 1)[0];
       this.hunt.ids.push(id);
       if (mode === 'moor') {
         const child = V.childRecords[id] as HawkChild;
@@ -228,14 +229,14 @@ class BirdTower extends Module {
         loot = 'lurkers';
       } else {
         const pool = ['nothing', 'junk', 'materials', 'valuables', 'lurkers'];
-        loot = pool[random(0, pool.length - 1)];
+        loot = pool[Random.current.roll(0, pool.length - 1)];
       }
       if (loot === 'materials') {
         const pool = ['leaves', 'sticks', 'fabric', 'wood'];
-        loot = pool[random(0, pool.length - 1)];
+        loot = pool[Random.current.roll(0, pool.length - 1)];
       } else if (loot === 'valuables') {
         const pool = ['watch', 'ring', 'necklace', 'bracelet'];
-        loot = pool[random(0, pool.length - 1)];
+        loot = pool[Random.current.roll(0, pool.length - 1)];
       }
       const eating = loot === 'lurkers' && this.needsFood(child);
       if (eating) {
@@ -253,7 +254,7 @@ class BirdTower extends Module {
   /** 同行猎物按实际同伴数量抽取，沿用原版 flight_hunt_get 入账。 */
   public get prey(): { followers: number[]; caught: number[] } {
     const followers = this.party.filter(child => child.childId !== this.hunt.leader).map(child => child.childId);
-    return { followers, caught: followers.slice(0, random(0, followers.length)) };
+    return { followers, caught: followers.slice(0, Random.current.roll(0, followers.length)) };
   }
 
   /** 把当前狩猎队伍中还没吃饱的鹰崽写回 _bird_candidate_ids，并让它们就地进食。 */
@@ -305,7 +306,7 @@ class BirdTower extends Module {
   private assignTrait(child: HawkChild, days: number): void {
     if (days < 65 || child.development.trait != null) return;
     const fed = child.development.fed_total ?? 0;
-    let roll = Math.random();
+    let roll = Random.current.unit();
     if (child.features.size === 'large') roll += 0.2;
     else if (child.features.size === 'small') roll -= 0.1;
     else if (child.features.size === 'tiny') roll -= 0.2;
@@ -362,7 +363,7 @@ class BirdTower extends Module {
     if (child.childId === V.orphanHawkChildId && V.BirdTower.ring.kept) push('GoldRing');
     if (child.development.location === 'otherNest' && Time.dayState !== 'night') push('hunting');
 
-    child.development.activity = pool.length ? pool[random(0, pool.length - 1)] : 'noEvent';
+    child.development.activity = pool.length ? pool[Random.current.roll(0, pool.length - 1)] : 'noEvent';
     if (child.development.activity === 'hunting') child.development.timer = 30;
     child.development.event = true;
     child.development.activityDay = Time.days;
@@ -427,7 +428,7 @@ class BirdTower extends Module {
   public pickLeader(): void {
     const hunt = this.hunt;
     const party = this.party;
-    const leader = party.find(child => ['dominant', 'clever'].includes(child.development.trait ?? '')) ?? (party.length ? party[random(0, party.length - 1)] : undefined);
+    const leader = party.find(child => ['dominant', 'clever'].includes(child.development.trait ?? '')) ?? (party.length ? party[Random.current.roll(0, party.length - 1)] : undefined);
     hunt.leader = leader?.childId ?? null;
   }
 

@@ -3,10 +3,10 @@
 import Catalog from '../modules/Transport/Catalog';
 
 export default function Transport(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Statistics', 'deadwood-transport-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-transport-cheats');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-transport-statistics');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-transport-cheats');
   maplebirch.tool.addTo('BeforeLinkZone', {
-    widget: "dynamic 'deadwood-transport-entry' 'deadwood-transport-entry'",
+    widget: "dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'",
     passage: [...Catalog.routes, ...Catalog.roads]
       .filter(route => !route.passage.endsWith(' Street'))
       .map(route => route.passage)
@@ -17,7 +17,7 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
       Widgets: [
         {
           src: '<<set $map.location to _args[0]>>',
-          applybefore: "<<if $passage.endsWith(' Street') and !_args[1]>><<dynamic 'deadwood-transport-entry' 'deadwood-transport-entry'>><</if>>",
+          applybefore: "<<if $passage.endsWith(' Street') and !_args[1]>><<dynamic 'deadwood-transport-entry' 'deadwood-reblooms-transport-entry'>><</if>>",
           expected: 1
         }
       ]
@@ -61,19 +61,19 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
       { overwrite: true }
     );
   }
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-transport-places', passage: ['Harvest Street', 'Elk Street', 'Shopping Centre'] });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-transport-places', passage: ['Harvest Street', 'Elk Street', 'Shopping Centre'] });
   maplebirch.tool.addTo('CustomLinkZone', { widget: [1, 'deadwood-transport-places 1'], passage: 'Harvest Street' });
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     {
-      widget: 'deadwood-transport-ride-link',
+      widget: 'deadwood-reblooms-transport-ride-link',
       match: /^(?:Robin|Whitney Home|Sydney|Temple Sydney|Library Rental Counter|Book Rental|English Play|School Front Courtyard|School Leave Whitney|Kylar Courtyard)| Street$/
     },
-    { widget: 'deadwood-transport-avery-link', passage: 'Oxford Street' }
+    { widget: 'deadwood-reblooms-transport-avery-link', passage: 'Oxford Street' }
   );
-  maplebirch.tool.addTo('Header', { widget: 'deadwood-transport-header', match: /^Deadwood Transport (?:Menu|Travel|Taxi (?:Dispatch|Pickup))$/ });
-  maplebirch.tool.addTo('SkillsBox', 'deadwood-transport-skill');
-  maplebirch.tool.addTo('Journal', 'deadwood-transport-journal', 'deadwood-driving-school-journal');
+  maplebirch.tool.addTo('Header', { widget: 'deadwood-reblooms-transport-header', match: /^Deadwood Reblooms Transport (?:Menu|Travel|Taxi (?:Dispatch|Pickup))$/ });
+  maplebirch.tool.addTo('SkillsBox', 'deadwood-reblooms-transport-skill');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-transport-journal', 'deadwood-reblooms-driving-school-journal');
 
   // 路考资格是赛事、悬赏、劫案、出租车与出游的共同前置，单独列出一条特质。
   maplebirch.tool.patch.traits.add({

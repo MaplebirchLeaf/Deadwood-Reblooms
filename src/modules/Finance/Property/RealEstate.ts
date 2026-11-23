@@ -1,3 +1,4 @@
+import Random from '../../DeadwoodReblooms/Random';
 import PropertyCatalog, { type Property, type ResidentProfile } from './Catalog';
 import type Finance from '../../Finance';
 import type { FinanceResult } from '../../Finance';
@@ -796,8 +797,8 @@ class RealEstate {
           } else if (management.rented && management.condition >= this.mortgage.terms.rental.minimum_condition) {
             // 租客支付当周租金和维护费。冻结时净租金先抵房贷。
             let netRent = Math.max(0, this.weeklyRent(property.id) - upkeep);
-            if (!management.rental_issue && random(1, 100) <= rentalTerms.issueChance) {
-              management.rental_issue = random(0, 1)
+            if (!management.rental_issue && Random.current.roll(1, 100) <= rentalTerms.issueChance) {
+              management.rental_issue = Random.current.roll(0, 1)
                 ? { type: 'leak', rent: netRent, day, cover: this.finance.insurance.record('rental', property.id, this.rentalRepairCost(property.id), day) }
                 : { type: 'arrears', rent: netRent, day };
             }

@@ -1,3 +1,4 @@
+import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/street/races.json';
 import Catalog, { type Vehicle, type VehicleModel } from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
@@ -69,7 +70,7 @@ export default class Races {
 
   public get available(): boolean {
     const title = this.street.core.passage.title;
-    return !!this.transport && (title === 'Farm Road 1' || (['Deadwood Street Races', 'Deadwood Street Race'].includes(title) && this.state.origin === 'farmroad1'));
+    return !!this.transport && (title === 'Farm Road 1' || (['Deadwood Reblooms Street Races', 'Deadwood Reblooms Street Race'].includes(title) && this.state.origin === 'farmroad1'));
   }
 
   public get nearby(): Vehicle[] {
@@ -174,7 +175,7 @@ export default class Races {
   /** 离开赛事页面不领奖，强制转场时保留最后已经经过的道路节点。 */
   public enterPassage(): void {
     if (V.replayScene || V.statFreeze || V.frozenValues) return;
-    if (['Deadwood Street Races', 'Deadwood Street Race'].includes(this.street.core.passage.title)) return;
+    if (['Deadwood Reblooms Street Races', 'Deadwood Reblooms Street Race'].includes(this.street.core.passage.title)) return;
     if (this.state.session) this.finish('interrupted');
     this.state.origin = null;
   }
@@ -183,7 +184,7 @@ export default class Races {
     if (
       this.working ||
       !this.street.available ||
-      this.street.core.passage.title !== 'Deadwood Street Races' ||
+      this.street.core.passage.title !== 'Deadwood Reblooms Street Races' ||
       !this.available ||
       !this.nightOpen ||
       Weather.isSnow ||
@@ -196,12 +197,12 @@ export default class Races {
       return false;
     this.state.watched = this.night;
     this.street.core.SugarCube.Wikifier.wikifyEval(`<<pass ${terms.watch_minutes}>>`);
-    return this.street.core.passage.title === 'Deadwood Street Races' && !V.nextPassage && !V.nextPassageCheck;
+    return this.street.core.passage.title === 'Deadwood Reblooms Street Races' && !V.nextPassage && !V.nextPassageCheck;
   }
 
   public begin(id: string): boolean {
     const group = this.entries.find(group => group.id === id);
-    if (this.working || this.street.core.passage.title !== 'Deadwood Street Races' || !group || group.reason) return false;
+    if (this.working || this.street.core.passage.title !== 'Deadwood Reblooms Street Races' || !group || group.reason) return false;
     this.working = true;
     this.state.played[id] = this.night;
     this.state.started++;
@@ -226,10 +227,10 @@ export default class Races {
     } finally {
       this.working = false;
     }
-    if (!this.state.session || this.street.core.passage.title !== 'Deadwood Street Races' || !this.fit) {
+    if (!this.state.session || this.street.core.passage.title !== 'Deadwood Reblooms Street Races' || !this.fit) {
       this.finish('interrupted');
       // 同页中断后刷新回执，原版强制转场或待处理事件继续接管页面。
-      return this.street.core.passage.title === 'Deadwood Street Races' && !V.nextPassage && !V.nextPassageCheck;
+      return this.street.core.passage.title === 'Deadwood Reblooms Street Races' && !V.nextPassage && !V.nextPassageCheck;
     }
     return true;
   }
@@ -240,7 +241,7 @@ export default class Races {
     const stage = this.stage;
     const vehicle = this.vehicle;
     const model = this.model;
-    if (this.working || this.street.core.passage.title !== 'Deadwood Street Race' || !session || session.step !== expectedStep || !style || !stage) return false;
+    if (this.working || this.street.core.passage.title !== 'Deadwood Reblooms Street Race' || !session || session.step !== expectedStep || !style || !stage) return false;
     if (!vehicle || !model) {
       this.finish('interrupted');
       return !V.nextPassage && !V.nextPassageCheck;
@@ -262,9 +263,9 @@ export default class Races {
     const driving = Math.clamp(this.transport!.state.driving, 0, 1000);
     const rain = Weather.precipitation === 'rain';
     const risk = Math.clamp(style.risk + stage.risk + (rain ? 8 : 0) + Math.max(0, 70 - vehicle.condition) / 3 - driving / 125, 1, 45);
-    const slip = random(1, 100) <= risk;
-    const crash = slip && random(1, 100) <= (style.id === 'risk' ? 12 : 4);
-    const traffic = !slip && random(1, 100) <= 12;
+    const slip = Random.current.roll(1, 100) <= risk;
+    const crash = slip && Random.current.roll(1, 100) <= (style.id === 'risk' ? 12 : 4);
+    const traffic = !slip && Random.current.roll(1, 100) <= 12;
     const performance = (terms.performance as Record<string, number>)[model.id] ?? 0;
     session.lastGain =
       40 +
@@ -272,15 +273,18 @@ export default class Races {
       performance +
       style.pace +
       (style.id === 'risk' ? stage.risk_bonus : stage[style.id as 'steady' | 'press']) +
-      random(-6, 6) -
+      Random.current.roll(-6, 6) -
       (rain ? 2 : 0) -
       (100 - vehicle.condition) / 8 -
       (traffic ? 3 : 0) -
-      (slip ? random(18, 30) : 0);
+      (slip ? Random.current.roll(18, 30) : 0);
     session.scores.pc += session.lastGain;
-    for (const rival of terms.rivals) session.scores[rival.id] += rival.pace + this.group!.pace + random(-rival.spread, rival.spread) - (rain ? 2 : 0);
+    for (const rival of terms.rivals) session.scores[rival.id] += rival.pace + this.group!.pace + Random.current.roll(-rival.spread, rival.spread) - (rain ? 2 : 0);
     const fuel = Math.min(vehicle.fuel, Math.ceil(stage.distance * model.fuel_use * style.fuel * 100) / 100);
-    session.lastWear = Math.min(vehicle.condition, style.wear + this.transport!.journeyWear(model, stage.minutes) + (slip ? random(1, 3) / 10 : 0) + (crash ? random(5, 10) : 0));
+    session.lastWear = Math.min(
+      vehicle.condition,
+      style.wear + this.transport!.journeyWear(model, stage.minutes) + (slip ? Random.current.roll(1, 3) / 10 : 0) + (crash ? Random.current.roll(5, 10) : 0)
+    );
     vehicle.fuel = Math.max(0, Math.round((vehicle.fuel - fuel) * 100) / 100);
     vehicle.condition = Math.max(0, Math.round((vehicle.condition - session.lastWear) * 1000) / 1000);
     session.fuel = Math.round((session.fuel + fuel) * 100) / 100;
@@ -297,7 +301,7 @@ export default class Races {
     V.outside = 1;
     V.location = stage.point === 'farmroad3' ? 'forest' : ['farmroad6', 'farmland'].includes(stage.point) ? 'farm' : 'moor';
     this.transport!.state.driving = Math.min(1000, driving + (style.id === 'steady' ? 1 : 2));
-    const noticed = !session.noticed && random(1, 100) <= (this.group!.id === 'open' ? 4 : 2) + (style.id === 'risk' ? 2 : 0);
+    const noticed = !session.noticed && Random.current.roll(1, 100) <= (this.group!.id === 'open' ? 4 : 2) + (style.id === 'risk' ? 2 : 0);
     if (noticed) session.noticed = true;
     try {
       this.street.core.SugarCube.Wikifier.wikifyEval(`${noticed ? `<<crimeUp ${this.group!.crime} 'petty'>>` : ''}<<pass ${stage.minutes}>>`);
@@ -305,9 +309,9 @@ export default class Races {
       this.working = false;
     }
     if (!this.state.session) return false;
-    if (this.street.core.passage.title !== 'Deadwood Street Race' || !this.fit) {
+    if (this.street.core.passage.title !== 'Deadwood Reblooms Street Race' || !this.fit) {
       this.finish('interrupted');
-      return this.street.core.passage.title === 'Deadwood Street Race' && !V.nextPassage && !V.nextPassageCheck;
+      return this.street.core.passage.title === 'Deadwood Reblooms Street Race' && !V.nextPassage && !V.nextPassageCheck;
     } else if (crash) this.finish('crashed');
     else if (session.step === terms.stages.length) this.finish('finished');
     return true;
@@ -317,7 +321,7 @@ export default class Races {
     if (
       this.working ||
       !this.street.available ||
-      !['Deadwood Street Races', 'Deadwood Street Race'].includes(this.street.core.passage.title) ||
+      !['Deadwood Reblooms Street Races', 'Deadwood Reblooms Street Race'].includes(this.street.core.passage.title) ||
       !this.state.session ||
       this.state.session.step !== expectedStep
     )

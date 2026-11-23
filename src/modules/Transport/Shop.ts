@@ -15,15 +15,15 @@ export default class Shop {
   public get passage(): string {
     switch (this.state.shop) {
       case 'motors':
-        return 'Deadwood Transport Motors';
+        return 'Deadwood Reblooms Transport Motors';
       case 'garage':
-        return 'Deadwood Transport Service';
+        return 'Deadwood Reblooms Transport Service';
       case 'petrol':
-        return 'Deadwood Transport Petrol';
+        return 'Deadwood Reblooms Transport Petrol';
       case 'school':
-        return 'Deadwood Transport School';
+        return 'Deadwood Reblooms Transport School';
       default:
-        return 'Deadwood Transport Dealer';
+        return 'Deadwood Reblooms Transport Dealer';
     }
   }
 
@@ -32,9 +32,14 @@ export default class Shop {
       this.state.shop !== null &&
       this.transport.point === this.point &&
       !this.transport.atGarage &&
-      ['Deadwood Transport Motors', 'Deadwood Transport Dealer', 'Deadwood Transport Buy', 'Deadwood Transport Service', 'Deadwood Transport Sell', 'Deadwood Transport Petrol'].includes(
-        this.transport.core.passage.title
-      ) &&
+      [
+        'Deadwood Reblooms Transport Motors',
+        'Deadwood Reblooms Transport Dealer',
+        'Deadwood Reblooms Transport Buy',
+        'Deadwood Reblooms Transport Service',
+        'Deadwood Reblooms Transport Sell',
+        'Deadwood Reblooms Transport Petrol'
+      ].includes(this.transport.core.passage.title) &&
       (this.state.shop === 'petrol' || (Time.hour >= 8 && Time.hour < 18))
     );
   }
@@ -70,7 +75,7 @@ export default class Shop {
     const { transport } = this;
     const model = this.offer;
     if (
-      transport.core.passage.title !== 'Deadwood Transport Buy' ||
+      transport.core.passage.title !== 'Deadwood Reblooms Transport Buy' ||
       !transport.ready ||
       !this.dealerOpen ||
       !model ||
@@ -127,10 +132,10 @@ export default class Shop {
     const model = transport.model;
     if (!vehicle || !model || !this.vehicles.includes(vehicle)) return false;
     if (action === 'repair' || action === 'recover') {
-      if (passage !== 'Deadwood Transport Service' || !['bicycle', 'garage'].includes(this.state.shop!)) return false;
+      if (passage !== 'Deadwood Reblooms Transport Service' || !['bicycle', 'garage'].includes(this.state.shop!)) return false;
     } else if (action === 'fuel') {
-      if (passage !== 'Deadwood Transport Petrol' || this.state.shop !== 'petrol' || model.tank <= 0) return false;
-    } else if (passage !== 'Deadwood Transport Sell' || !['bicycle', 'motorcycle', 'car'].includes(this.state.shop!) || model.outlet !== this.state.shop) return false;
+      if (passage !== 'Deadwood Reblooms Transport Petrol' || this.state.shop !== 'petrol' || model.tank <= 0) return false;
+    } else if (passage !== 'Deadwood Reblooms Transport Sell' || !['bicycle', 'motorcycle', 'car'].includes(this.state.shop!) || model.outlet !== this.state.shop) return false;
     if (action === 'recover') {
       const cost = this.recoveryCost;
       const minutes = this.recoveryMinutes;

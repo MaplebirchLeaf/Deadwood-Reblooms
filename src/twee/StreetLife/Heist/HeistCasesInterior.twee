@@ -1,13 +1,13 @@
-:: Deadwood Heist Interior Widgets [widget]
+:: Deadwood Reblooms Heist Interior Widgets [widget]
 
 <!-- 新场合也让位于原版伤病、命运、离场、约会和周五门诊。 -->
-<<widget 'deadwood-heist-reception-presence'>>
+<<widget 'deadwood-reblooms-heist-reception-presence'>>
   <<set _hc_avery_present to C.npc.Avery?.init is 1 and C.npc.Avery.state is 'active' and !$avery_injury and !['fallen', 'kicked'].includes($avery_fate) and !['away', 'party', 'party_prepare', 'date', 'sleep', 'bath', 'pool', 'dressing'].includes($avery_mansion?.schedule) and !$averydate and !$averydatedone and !$averydatemissed and !($avery_valentines?.invite and !$avery_valentines.done)>>
   <<set _hc_harper_present to C.npc.Harper?.init is 1 and C.npc.Harper.state is 'active' and $harperSeen?.includes('party') and !(Time.weekDay is 6 and $harper_appointments?.enabled) and !$schoolPsych>>
 <</widget>>
 
 <!-- 分工使用雇员当下的原版技能和健康。熟悉程度只改善本人的贡献。 -->
-<<widget 'deadwood-heist-case-roles'>>
+<<widget 'deadwood-reblooms-heist-case-roles'>>
   <<set _hc_role_heist to maplebirch.get('StreetLife')?.heist>>
   <<set _hc_scout to _hc_role_heist?.crew.find(npc => npc.heist.role === 'scout'), _hc_carrier to _hc_role_heist?.crew.find(npc => npc.heist.role === 'carrier')>>
   <<set _hc_coordination to 1 + (_hc_role_heist?.crewLeader ? (_hc_role_heist.terms.crewLeader.skillBonus ?? 0) : 0) + (_hc_role_heist?.familiarity ?? 0) / 100 * (_hc_role_heist?.terms?.crewLeader?.familiarityBonus ?? 0)>>
@@ -15,8 +15,8 @@
   <<set _hc_carrier_skill to _hc_carrier ? Math.clamp((_hc_role_heist.roleSkills[_hc_carrier.per]?.carrier ?? 0) * Math.clamp(_hc_carrier.health / _hc_carrier.healthmax, 0, 1) * _hc_coordination, 0, 1000) : 0>>
 <</widget>>
 
-<<widget 'deadwood-heist-reception-interior'>>
-  <<set _hc_interior_ready to false>><<deadwood-heist-case-roles>>
+<<widget 'deadwood-reblooms-heist-reception-interior'>>
+  <<set _hc_interior_ready to false>><<deadwood-reblooms-heist-case-roles>>
   <<if !_hc_steps.includes('gallery_entered')>>
     <<language>><<option 'EN'>>
       The reception continues above the stairwell. The private gallery below displays the donors' deposits behind glass. Beyond it is a separate vault room. Briar's case has been carried there for the final count; the chair upstairs no longer holds it.<br><br>
@@ -28,18 +28,18 @@
     <<if !_hc_record.alarm and (_hc_steps.includes('avery_intro') or _hc_steps.includes('quinn_registered')) and C.npc.Quinn.state is 'active'>>
       <<set _hc_gallery_cost to _hc_steps.includes('avery_intro') ? 0 : C.npc.Quinn.love gte 10 ? 10000 : 25000>>
       <<if _hc_steps.includes('avery_intro')>><<lanSwitch 'Quinn accepts the £200 receipt already issued beside Avery’s name. There is no second contribution to pay.' '奎恩认可了艾弗里名字旁已经开出的200镑收据，不必再交一份捐款。'>><br><</if>>
-      <<deadwood-heist-case-action `['Accept Quinn’s public receipt and view the gallery (0:10)', '接受奎恩的公开收据安排，进入展厅 (0:10)']` 10 'reception' 2 'Deadwood Street Heist Reception' false 'gallery_entered' `_hc_gallery_cost`>>
+      <<deadwood-reblooms-heist-case-action `['Accept Quinn’s public receipt and view the gallery (0:10)', '接受奎恩的公开收据安排，进入展厅 (0:10)']` 10 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'gallery_entered' `_hc_gallery_cost`>>
         <<if C.npc.Quinn.state is 'active'>>
           <<if $_hc_extra_cost gt 0>><<money `-$_hc_extra_cost`>><<set _hc_heist.state.spent += $_hc_extra_cost>><</if>><<run _hc_record.steps.pushUnique('gallery_entered', 'quinn_terms')>>
         <</if>>
-      <</deadwood-heist-case-action>> · <<printmoney _hc_gallery_cost>> · <<lanSwitch 'A signed public receipt.' '留有签字的公开收据。'>><br>
+      <</deadwood-reblooms-heist-case-action>> · <<printmoney _hc_gallery_cost>> · <<lanSwitch 'A signed public receipt.' '留有签字的公开收据。'>><br>
     <</if>>
-    <<deadwood-heist-case-chance 'skulduggery' 'english' 'scout'>>
-    <<deadwood-heist-case-action `['Follow the scout into the gallery without accepting the offer (0:15)', '不接受条件，跟随侦察员进入展厅 (0:15)']` 15 'reception' 2 'Deadwood Street Heist Reception' false 'gallery_entered'>>
-      <<deadwood-heist-case-chance 'skulduggery' 'english' 'scout'>>
+    <<deadwood-reblooms-heist-case-chance 'skulduggery' 'english' 'scout'>>
+    <<deadwood-reblooms-heist-case-action `['Follow the scout into the gallery without accepting the offer (0:15)', '不接受条件，跟随侦察员进入展厅 (0:15)']` 15 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'gallery_entered'>>
+      <<deadwood-reblooms-heist-case-chance 'skulduggery' 'english' 'scout'>>
       <<run _hc_record.steps.pushUnique('gallery_entered', 'quinn_bypassed')>>
-      <<if (_hc_record.rolls[4] ?? _hc_record.rolls[0]) gt _hc_chance>><<set _hc_record.alarm to true>><<deadwood-heist-fight 'Deadwood Street Heist Reception' 2 'townhall' 0 2>><</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+      <<if (_hc_record.rolls[4] ?? _hc_record.rolls[0]) gt _hc_chance>><<set _hc_record.alarm to true>><<deadwood-reblooms-heist-fight 'Deadwood Reblooms Street Heist Reception' 2 'townhall' 0 2>><</if>>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
   <<elseif !_hc_steps.includes('vault_opened')>>
     <<language>><<option 'EN'>>
       The gallery ends at the vault's counting room. A clerk holds Briar's case beside a table of sealed deposits. The attendant bars your way. "The reception is back upstairs." Permission to look through the gallery has brought you no further.<br><br>
@@ -48,23 +48,23 @@
       展厅尽头是金库的清点室。一名办事员拿着布莱尔的皮箱，桌上还摆着封好的寄存物。看守伸手拦住你。“招待会在楼上。”获准看展厅，可没让你得到更多许可。<br><br>
       侦察员和搬运员在你身边停下。他们能帮忙做事，或护住通道。真被看守堵住，还得由你自己应付。
     <</language>><br><br>
-    <<deadwood-heist-case-chance 'science' 'housekeeping' 'scout'>>
+    <<deadwood-reblooms-heist-case-chance 'science' 'housekeeping' 'scout'>>
     <<set _hc_vault_minutes to _hc_scout_skill gte 500 ? 10 : 15>>
-    <<deadwood-heist-case-action `['Work towards the counting room with the scout (0:' + String(_hc_vault_minutes).padStart(2, '0') + ')', '与侦察员一道进入清点室 (0:' + String(_hc_vault_minutes).padStart(2, '0') + ')']` `_hc_vault_minutes` 'reception' 2 'Deadwood Street Heist Reception' false 'vault_opened'>>
-      <<deadwood-heist-case-chance 'science' 'housekeeping' 'scout'>>
+    <<deadwood-reblooms-heist-case-action `['Work towards the counting room with the scout (0:' + String(_hc_vault_minutes).padStart(2, '0') + ')', '与侦察员一道进入清点室 (0:' + String(_hc_vault_minutes).padStart(2, '0') + ')']` `_hc_vault_minutes` 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'vault_opened'>>
+      <<deadwood-reblooms-heist-case-chance 'science' 'housekeeping' 'scout'>>
       <<run _hc_record.steps.pushUnique('vault_opened')>><<crimeUp 700 'trespassing'>>
       <<if (_hc_record.rolls[3] ?? _hc_record.rolls[0]) gt _hc_chance>>
-        <<set _hc_record.alarm to true>><<deadwood-heist-fight 'Deadwood Street Heist Reception' `_hc_scout_skill gte 600 ? 2 : 3` 'townhall' 0 2>>
+        <<set _hc_record.alarm to true>><<deadwood-reblooms-heist-fight 'Deadwood Reblooms Street Heist Reception' `_hc_scout_skill gte 600 ? 2 : 3` 'townhall' 0 2>>
       <</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
-    <<deadwood-heist-case-chance 'physique' 'athletics' 'carrier'>>
-    <<deadwood-heist-case-action `['Hold the heavy door while the carrier brings the empty bags through (0:20)', '撑住沉重的门，让搬运员带着空袋进入清点室 (0:20)']` 20 'reception' 2 'Deadwood Street Heist Reception' false 'vault_opened'>>
-      <<deadwood-heist-case-chance 'physique' 'athletics' 'carrier'>>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+    <<deadwood-reblooms-heist-case-chance 'physique' 'athletics' 'carrier'>>
+    <<deadwood-reblooms-heist-case-action `['Hold the heavy door while the carrier brings the empty bags through (0:20)', '撑住沉重的门，让搬运员带着空袋进入清点室 (0:20)']` 20 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'vault_opened'>>
+      <<deadwood-reblooms-heist-case-chance 'physique' 'athletics' 'carrier'>>
       <<run _hc_record.steps.pushUnique('vault_opened', 'vault_carried')>><<crimeUp 700 'trespassing'>>
       <<if (_hc_record.rolls[5] ?? _hc_record.rolls[0]) gt _hc_chance>>
-        <<pain 6>><<tiredness 8>><<set _hc_record.alarm to true>><<deadwood-heist-fight 'Deadwood Street Heist Reception' 2 'townhall' 0 2>>
+        <<pain 6>><<tiredness 8>><<set _hc_record.alarm to true>><<deadwood-reblooms-heist-fight 'Deadwood Reblooms Street Heist Reception' 2 'townhall' 0 2>>
       <<else>><<tiredness 3>><</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
   <<elseif !_hc_steps.includes('vault_copy')>>
     <<language>><<option 'EN'>>
       You are inside the private vault. Numbered deposits fill the shelves, and Briar's open case lies on the counting table. The bundle marked for the financial centre is smaller than expected. Other pages concern clients' pledged property, not the bank's gold account.<br><br>
@@ -73,15 +73,15 @@
       你已经进入私人金库。架上放满编号寄存物，布莱尔敞开的皮箱留在清点桌上。标着金融中心的文件，比你预想的薄得多。其余几页涉及客人抵押的物品，可不是银行的金条账户。<br><br>
       “那一份。”伦恩指着账户封皮，“兰德里要的是有用的东西。抄一串名字，可不是一回事。”侦察员比对收据，搬运员扶稳袋口。
     <</language>><br><br>
-    <<deadwood-heist-case-chance 'maths' 'science' 'scout'>>
-    <<deadwood-heist-case-action `['Copy and check the gold-account terms (0:15)', '抄录并核对金条账户条款 (0:15)']` 15 'reception' 2 'Deadwood Street Heist Reception' false 'vault_copy'>>
-      <<deadwood-heist-case-chance 'maths' 'science' 'scout'>>
+    <<deadwood-reblooms-heist-case-chance 'maths' 'science' 'scout'>>
+    <<deadwood-reblooms-heist-case-action `['Copy and check the gold-account terms (0:15)', '抄录并核对金条账户条款 (0:15)']` 15 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'vault_copy'>>
+      <<deadwood-reblooms-heist-case-chance 'maths' 'science' 'scout'>>
       <<run _hc_record.steps.pushUnique('vault_copy')>>
       <<if (_hc_record.rolls[6] ?? _hc_record.rolls[1]) lte _hc_chance>><<run _hc_record.steps.pushUnique('account_verified')>><<else>><<run _hc_record.steps.pushUnique('account_incomplete')>><<stress 4>><</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
-    <<deadwood-heist-case-action `['Take longer to separate the bank papers with the scout (0:25)', '与侦察员多花时间，把银行文件单独理清 (0:25)']` 25 'reception' 2 'Deadwood Street Heist Reception' false 'vault_copy'>>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+    <<deadwood-reblooms-heist-case-action `['Take longer to separate the bank papers with the scout (0:25)', '与侦察员多花时间，把银行文件单独理清 (0:25)']` 25 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'vault_copy'>>
       <<run _hc_record.steps.pushUnique('vault_copy', 'account_verified')>><<tiredness 4>>
-    <</deadwood-heist-case-action>> · <<lanSwitch 'More time and fatigue; a complete copy.' '耗时与疲劳更多。得到完整副本。'>><br>
+    <</deadwood-reblooms-heist-case-action>> · <<lanSwitch 'More time and fatigue; a complete copy.' '耗时与疲劳更多。得到完整副本。'>><br>
   <<elseif !_hc_steps.includes('briar_interest')>>
     <<language>><<option 'EN'>>
       Briar's voice beyond the doorway makes the carrier turn. "Client pledges. Leave those where they are." The attendant is being sent to check the papers, but has not reached the counting table yet. The case contains a smaller payment packet that can be carried without disturbing them.<br><br>
@@ -90,12 +90,12 @@
       门外传来布莱尔的声音，让搬运员回过头。“客人的抵押单。放回原处。”看守正被派来核对文件，还没走到清点桌边。箱中有一只较小的款袋，可以单独拿走，不必把那些寄存物也翻出来。<br><br>
       “账户条件已经抄了。”伦恩说，“再想想，还打算拿什么。”侦察员听见楼梯上又有看守赶来。
     <</language>><br><br>
-    <<deadwood-heist-case-action `['Leave the client pledges and take the smaller payment (0:05)', '留下客人的抵押物，只取较小的款子 (0:05)']` 5 'reception' 2 'Deadwood Street Heist Reception' false 'briar_interest'>>
+    <<deadwood-reblooms-heist-case-action `['Leave the client pledges and take the smaller payment (0:05)', '留下客人的抵押物，只取较小的款子 (0:05)']` 5 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'briar_interest'>>
       <<run _hc_record.steps.pushUnique('briar_interest', 'client_files_spared')>>
-    <</deadwood-heist-case-action>> · <<lanSwitch '35% less money; fewer people pursue you.' '少取35%的钱。追赶的人较少。'>><br>
-    <<deadwood-heist-case-action `['Keep the whole bundle despite Briar’s warning (0:05)', '不理会布莱尔，仍拿整捆款物 (0:05)']` 5 'reception' 2 'Deadwood Street Heist Reception' false 'briar_interest'>>
+    <</deadwood-reblooms-heist-case-action>> · <<lanSwitch '35% less money; fewer people pursue you.' '少取35%的钱。追赶的人较少。'>><br>
+    <<deadwood-reblooms-heist-case-action `['Keep the whole bundle despite Briar’s warning (0:05)', '不理会布莱尔，仍拿整捆款物 (0:05)']` 5 'reception' 2 'Deadwood Reblooms Street Heist Reception' false 'briar_interest'>>
       <<run _hc_record.steps.pushUnique('briar_interest', 'client_files_taken')>><<set _hc_record.alarm to true>>
-    <</deadwood-heist-case-action>> · <span class='red'><<lanSwitch 'The attendants pursue you in force.' '看守会全力追赶。'>></span><br>
+    <</deadwood-reblooms-heist-case-action>> · <span class='red'><<lanSwitch 'The attendants pursue you in force.' '看守会全力追赶。'>></span><br>
   <<else>>
     <<set _hc_interior_ready to true>>
     <<if _hc_steps.includes('account_verified')>>
@@ -107,9 +107,9 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-reception-social'>>
+<<widget 'deadwood-reblooms-heist-reception-social'>>
   <<set _hc_social_ready to false>>
-  <<deadwood-heist-reception-presence>>
+  <<deadwood-reblooms-heist-reception-presence>>
   <<if !_hc_steps.includes('social_settled')>>
     <<language>><<option 'EN'>>
       The guests have not yet been called into the private gallery. Quinn is collecting names for the reception's public account. A staff place admits you to work here; it does not admit you to the vault downstairs.
@@ -124,42 +124,42 @@
         招待会的赞助者名单上写着艾弗里。<<nnpc_He 'Avery'>>来签公开账目，之后还要回去办事。<<if $face isnot 'covered' and !$worn.face.type.includes('mask')>>注意到工作人员桌边的你，<<nnpc_he 'Avery'>>停了停。<<if maplebirch.get('Finance')?.company.avery.guest>>“我还以为，你会坐在客人那边。”<<else>>“今天下午在这里干活？”<</if>><<nnpc_He 'Avery'>>瞥了眼名单。“正式介绍一下，倒是可以。介绍之后做什么，你自己负责。”<<else>><<nnpc_He 'Avery'>>扫过工作人员的桌边，又低头去看赞助者名单。你可以上前报上名字。<</if>>
       <</language>><br><br>
       <<if maplebirch.get('Finance')?.company.avery.guest or C.npc.Avery.love gte 40>>
-        <<deadwood-heist-case-action `['Ask Avery for a lawful introduction and pay the £200 reception contribution (0:10)', '请艾弗里正式引见，并支付200镑招待会捐款 (0:10)']` 10 'reception' 1 'Deadwood Street Heist Reception' false 'social_settled' 20000>>
-          <<deadwood-heist-reception-presence>>
+        <<deadwood-reblooms-heist-case-action `['Ask Avery for a lawful introduction and pay the £200 reception contribution (0:10)', '请艾弗里正式引见，并支付200镑招待会捐款 (0:10)']` 10 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'social_settled' 20000>>
+          <<deadwood-reblooms-heist-reception-presence>>
           <<if _hc_avery_present and (maplebirch.get('Finance')?.company.avery.guest or C.npc.Avery.love gte 40)>>
             <<money -20000>><<set _hc_heist.state.spent += 20000>><<run _hc_record.steps.pushUnique('social_settled', 'avery_intro')>>
           <</if>>
-        <</deadwood-heist-case-action>><br>
+        <</deadwood-reblooms-heist-case-action>><br>
       <</if>>
-      <<deadwood-heist-case-action `['Ask Avery to cover for you if the case goes missing (0:05)', '问艾弗里能否在皮箱失踪后替你遮掩 (0:05)']` 5 'reception' 1 'Deadwood Street Heist Reception' false 'social_settled'>>
-        <<deadwood-heist-reception-presence>>
+      <<deadwood-reblooms-heist-case-action `['Ask Avery to cover for you if the case goes missing (0:05)', '问艾弗里能否在皮箱失踪后替你遮掩 (0:05)']` 5 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'social_settled'>>
+        <<deadwood-reblooms-heist-reception-presence>>
         <<if _hc_avery_present>>
           <<run _hc_record.steps.pushUnique('social_settled', 'avery_refused')>><<npcincr Avery love -1>><<npcincr Avery rage 3>>
         <</if>>
-      <</deadwood-heist-case-action>> · <span class='red'><<lanSwitch 'Avery will not agree to this.' '艾弗里不会答应这种要求。'>></span><br>
+      <</deadwood-reblooms-heist-case-action>> · <span class='red'><<lanSwitch 'Avery will not agree to this.' '艾弗里不会答应这种要求。'>></span><br>
     <</if>>
-    <<deadwood-heist-case-action `['Give Quinn your name for the public reception account (0:10)', '向奎恩登记名字，列入招待会公开账目 (0:10)']` 10 'reception' 1 'Deadwood Street Heist Reception' false 'social_settled'>>
+    <<deadwood-reblooms-heist-case-action `['Give Quinn your name for the public reception account (0:10)', '向奎恩登记名字，列入招待会公开账目 (0:10)']` 10 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'social_settled'>>
       <<if C.npc.Quinn.state is 'active'>><<run _hc_record.steps.pushUnique('social_settled', 'quinn_registered')>><</if>>
-    <</deadwood-heist-case-action>> · <<lanSwitch 'A place in the public record; easier formal access.' '留下公开记录。正式接洽更容易。'>><br>
-    <<deadwood-heist-case-action `['Keep your place among the staff (0:05)', '仍留在临时员工那边 (0:05)']` 5 'reception' 1 'Deadwood Street Heist Reception' false 'social_settled'>>
+    <</deadwood-reblooms-heist-case-action>> · <<lanSwitch 'A place in the public record; easier formal access.' '留下公开记录。正式接洽更容易。'>><br>
+    <<deadwood-reblooms-heist-case-action `['Keep your place among the staff (0:05)', '仍留在临时员工那边 (0:05)']` 5 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'social_settled'>>
       <<run _hc_record.steps.pushUnique('social_settled', 'staff_only')>>
-    <</deadwood-heist-case-action>><br>
+    <</deadwood-reblooms-heist-case-action>><br>
   <<elseif !_hc_steps.includes('harper_settled')>>
     <<language>><<option 'EN'>>
       <<if _hc_harper_present>>Harper has been invited to the reception's health-advice table. The doctor remains beside the screened staff room. "You still look tense. We can stop for a moment."<<else>>The reception's first-aid attendant waits beside the screened staff room. "You can stop for a moment if you need to."<</if>> A small case lies on a chair. "A brief check costs fifty. Or just sit and have some water." You can decline.
     <<option 'CN'>>
       <<if _hc_harper_present>>哈珀应邀来招待会的健康咨询台值一会儿班，还在有屏风的员工休息室旁。“看起来还是很紧张。可以停一会儿。”<<else>>招待会的值台医护守在有屏风的员工休息室旁。“需要的话，可以停下来歇一会儿。”<</if>>椅上放着小箱子。“简单检查收五十。或者坐下来，喝点水。”你可以婉拒。
     <</language>><br><br>
-    <<deadwood-heist-case-action `['Rest with some water and decline an examination (0:10)', '喝水休息，婉拒检查 (0:10)']` 10 'reception' 1 'Deadwood Street Heist Reception' false 'harper_settled'>>
-      <<deadwood-heist-reception-presence>><<run _hc_record.steps.pushUnique('harper_settled', _hc_harper_present ? 'harper_rest' : 'first_aid_rest')>><<stress -5>>
-    <</deadwood-heist-case-action>><br>
-    <<deadwood-heist-case-action `['Pay £50 for a brief check in the staff room (0:15)', '付50镑，在休息室接受简短检查 (0:15)']` 15 'reception' 1 'Deadwood Street Heist Reception' false 'harper_settled' 5000>>
-      <<deadwood-heist-reception-presence>>
+    <<deadwood-reblooms-heist-case-action `['Rest with some water and decline an examination (0:10)', '喝水休息，婉拒检查 (0:10)']` 10 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'harper_settled'>>
+      <<deadwood-reblooms-heist-reception-presence>><<run _hc_record.steps.pushUnique('harper_settled', _hc_harper_present ? 'harper_rest' : 'first_aid_rest')>><<stress -5>>
+    <</deadwood-reblooms-heist-case-action>><br>
+    <<deadwood-reblooms-heist-case-action `['Pay £50 for a brief check in the staff room (0:15)', '付50镑，在休息室接受简短检查 (0:15)']` 15 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'harper_settled' 5000>>
+      <<deadwood-reblooms-heist-reception-presence>>
       <<money -5000>><<set _hc_heist.state.spent += 5000>><<run _hc_record.steps.pushUnique('harper_settled', _hc_harper_present ? 'harper_checked' : 'first_aid_checked')>><<pain -5>><<stress -8>>
-    <</deadwood-heist-case-action>> · <<lanSwitch 'The consultation is separate from your hospital appointments.' '这次咨询不代替医院预约。'>><br>
-    <<deadwood-heist-case-action `['Decline and return to the work (0:02)', '婉拒，回到手头的工作 (0:02)']` 2 'reception' 1 'Deadwood Street Heist Reception' false 'harper_settled'>>
-      <<deadwood-heist-reception-presence>><<run _hc_record.steps.pushUnique('harper_settled', _hc_harper_present ? 'harper_declined' : 'first_aid_declined')>>
-    <</deadwood-heist-case-action>><br>
+    <</deadwood-reblooms-heist-case-action>> · <<lanSwitch 'The consultation is separate from your hospital appointments.' '这次咨询不代替医院预约。'>><br>
+    <<deadwood-reblooms-heist-case-action `['Decline and return to the work (0:02)', '婉拒，回到手头的工作 (0:02)']` 2 'reception' 1 'Deadwood Reblooms Street Heist Reception' false 'harper_settled'>>
+      <<deadwood-reblooms-heist-reception-presence>><<run _hc_record.steps.pushUnique('harper_settled', _hc_harper_present ? 'harper_declined' : 'first_aid_declined')>>
+    <</deadwood-reblooms-heist-case-action>><br>
   <<else>>
     <<set _hc_social_ready to true>>
     <<if _hc_steps.includes('avery_intro')>>
@@ -171,8 +171,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-heist-dock-interior'>>
-  <<set _hc_interior_ready to false>><<deadwood-heist-case-roles>>
+<<widget 'deadwood-reblooms-heist-dock-interior'>>
+  <<set _hc_interior_ready to false>><<deadwood-reblooms-heist-case-roles>>
   <<if !_hc_steps.includes('warehouse_entered')>>
     <<language>><<option 'EN'>>
       The tally is not finished. The chest has been wheeled inside the warehouse, beyond the open loading doors. Your scout returns from the doorway: the office and the loading floor are still working. The carrier watches a loose stack of crates beside the passage.<br><br>
@@ -181,20 +181,20 @@
       清点还没结束，款箱已经被推进仓库，越过敞开的装卸门。侦察员从门边回来：账房和库内仍有人在干活。搬运员留意着通道旁一垛捆扎松动的货箱。<br><br>
       伦恩看看工人，又看看你。“来拿一笔钱，可不值得把谁埋在箱子底下。”
     <</language>><br><br>
-    <<deadwood-heist-case-chance 'skulduggery' 'science' 'scout'>>
-    <<deadwood-heist-case-action `['Go inside with the scout (0:15)', '与侦察员进入仓库 (0:15)']` 15 'dock' 2 'Deadwood Street Heist Dock' false 'warehouse_entered'>>
-      <<deadwood-heist-case-chance 'skulduggery' 'science' 'scout'>>
+    <<deadwood-reblooms-heist-case-chance 'skulduggery' 'science' 'scout'>>
+    <<deadwood-reblooms-heist-case-action `['Go inside with the scout (0:15)', '与侦察员进入仓库 (0:15)']` 15 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'warehouse_entered'>>
+      <<deadwood-reblooms-heist-case-chance 'skulduggery' 'science' 'scout'>>
       <<run _hc_record.steps.pushUnique('warehouse_entered')>>
       <<if (_hc_record.rolls[3] ?? _hc_record.rolls[0]) gt _hc_chance>>
-        <<set _hc_record.alarm to true>><<deadwood-heist-fight 'Deadwood Street Heist Dock' 2 'docks' 0 2>>
+        <<set _hc_record.alarm to true>><<deadwood-reblooms-heist-fight 'Deadwood Reblooms Street Heist Dock' 2 'docks' 0 2>>
       <</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
     <<set _hc_brace_minutes to _hc_carrier_skill gte 500 ? 10 : 15>>
-    <<deadwood-heist-case-action `["Help the carrier secure the loose load (0:" + String(_hc_brace_minutes).padStart(2, '0') + ")", '协助搬运员扶稳松动的货垛 (0:' + String(_hc_brace_minutes).padStart(2, '0') + ')']` `_hc_brace_minutes` 'dock' 2 'Deadwood Street Heist Dock' false 'warehouse_entered'>>
-      <<deadwood-heist-case-chance 'physique' 'housekeeping' 'carrier'>>
+    <<deadwood-reblooms-heist-case-action `["Help the carrier secure the loose load (0:" + String(_hc_brace_minutes).padStart(2, '0') + ")", '协助搬运员扶稳松动的货垛 (0:' + String(_hc_brace_minutes).padStart(2, '0') + ')']` `_hc_brace_minutes` 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'warehouse_entered'>>
+      <<deadwood-reblooms-heist-case-chance 'physique' 'housekeeping' 'carrier'>>
       <<run _hc_record.steps.pushUnique('warehouse_entered', 'load_secured')>>
       <<if (_hc_record.rolls[5] ?? _hc_record.rolls[0]) gt _hc_chance>><<pain 4>><<tiredness 6>><<else>><<tiredness 2>><</if>>
-    <</deadwood-heist-case-action>><br>
+    <</deadwood-reblooms-heist-case-action>><br>
   <<elseif !_hc_steps.includes('warehouse_record')>>
     <<language>><<option 'EN'>>
       Inside, dust hangs above long rows of stored cargo. An office window looks onto the floor. The chest stands beneath it. A worker holds out an unpaid wage sheet; the clerk points to the payment being counted. The same chest is meant to cover both the owner's balance and the workers' pay.<br><br>
@@ -203,22 +203,22 @@
       库内一排排货物上方浮着灰尘。账房的小窗正对装卸地面，款箱就放在窗下。一名工人拿着尚未结清的工钱单，办事员指了指正在清点的钱。这只箱子里，不只有货主的尾款，还有工人的工钱。<br><br>
       侦察员把两张送货收据并排放下，其中一张涉及金融中心的装卸入口。你可以核对货物究竟送到了哪里，不把眼熟的公司名字当成证据。
     <</language>><br><br>
-    <<deadwood-heist-case-chance 'maths' 'english' 'scout'>>
+    <<deadwood-reblooms-heist-case-chance 'maths' 'english' 'scout'>>
     <<if !_hc_record.alarm and C.npc.Bailey.state is 'active' and maplebirch.get('StreetLife').bailey.canNegotiate>>
-      <<deadwood-heist-case-action `['Ask Bailey to confirm the guarantee and delivery heading (0:05)', '请贝利核对担保范围和送货抬头 (0:05)']` 5 'dock' 2 'Deadwood Street Heist Dock' false 'warehouse_record'>>
+      <<deadwood-reblooms-heist-case-action `['Ask Bailey to confirm the guarantee and delivery heading (0:05)', '请贝利核对担保范围和送货抬头 (0:05)']` 5 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'warehouse_record'>>
         <<if !_hc_record.alarm and C.npc.Bailey.state is 'active' and maplebirch.get('StreetLife').bailey.canNegotiate>>
           <<run _hc_record.steps.pushUnique('warehouse_record', 'loading_route', 'bailey_confirmed')>>
         <</if>>
-      <</deadwood-heist-case-action>> · <<lanSwitch 'Before the alarm, use your established standing or English to have the public receipt checked.' '趁现场尚未惊动，凭既有身份或英语本领，请对方核对公开收据。'>><br>
+      <</deadwood-reblooms-heist-case-action>> · <<lanSwitch 'Before the alarm, use your established standing or English to have the public receipt checked.' '趁现场尚未惊动，凭既有身份或英语本领，请对方核对公开收据。'>><br>
     <</if>>
-    <<deadwood-heist-case-action `['Check the warehouse receipts together (0:10)', '一起核对仓库收据 (0:10)']` 10 'dock' 2 'Deadwood Street Heist Dock' false 'warehouse_record'>>
-      <<deadwood-heist-case-chance 'maths' 'english' 'scout'>>
+    <<deadwood-reblooms-heist-case-action `['Check the warehouse receipts together (0:10)', '一起核对仓库收据 (0:10)']` 10 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'warehouse_record'>>
+      <<deadwood-reblooms-heist-case-chance 'maths' 'english' 'scout'>>
       <<run _hc_record.steps.pushUnique('warehouse_record')>>
       <<if (_hc_record.rolls[4] ?? _hc_record.rolls[0]) lte _hc_chance>><<run _hc_record.steps.pushUnique('loading_route')>><<else>><<run _hc_record.steps.pushUnique('route_incomplete')>><</if>>
-    <</deadwood-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
-    <<deadwood-heist-case-action `['Leave the uncertain receipts and focus on the chest (0:05)', '放下无法确定的收据，先看款箱 (0:05)']` 5 'dock' 2 'Deadwood Street Heist Dock' false 'warehouse_record'>>
+    <</deadwood-reblooms-heist-case-action>> · <span class='teal'><<= _hc_chance>>%</span><br>
+    <<deadwood-reblooms-heist-case-action `['Leave the uncertain receipts and focus on the chest (0:05)', '放下无法确定的收据，先看款箱 (0:05)']` 5 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'warehouse_record'>>
       <<run _hc_record.steps.pushUnique('warehouse_record', 'route_incomplete')>>
-    <</deadwood-heist-case-action>><br>
+    <</deadwood-reblooms-heist-case-action>><br>
   <<elseif !_hc_steps.includes('dock_interest')>>
     <<language>><<option 'EN'>>
       The clerk separates the wage packet from the owner's balance. A shout comes from the doors: the remaining attendants want the chest returned. The workers stay beside the office, waiting to see which money you reach for.<br><br>
@@ -228,12 +228,12 @@
       <<if maplebirch.get('StreetLife').bailey.defeated>>贝利按住旧账单。“货主要的是尾款。我来结清旧担保，这可不是我的仓库。”<<elseif _hc_record.method.startsWith('force-seen') and maplebirch.get('StreetLife').bailey.peer>>“你该懂得账是怎么算的。”贝利说，“艾弗里的引见，可没把这笔钱变成你的。”<<elseif _hc_record.method.startsWith('force-seen') and maplebirch.get('StreetLife').bailey.free>>“你以前交的那些钱，跟这笔没关系。”贝利说，“别碰尾款。”<<elseif _hc_record.method.startsWith('force-seen')>>“先交清你自己的钱。”贝利在门边喊，“抢走这一笔，可不算交账。”<<else>>贝利转向工头。“箱子留在账房旁边。尾款还没清点完。”<</if>>
     <</language>><br><br>
     <<if _hc_steps.includes('loading_route')>><span class='green'><<lanSwitch 'The loading receipt is consistent with the warehouse record. You keep the checked copy.' '装卸收据与库内记录相符。你收好核对过的副本。'>></span><br><</if>>
-    <<deadwood-heist-case-action `['Leave the wage packet and take only the owner’s balance (0:05)', '留下工钱袋，只取货主的尾款 (0:05)']` 5 'dock' 2 'Deadwood Street Heist Dock' false 'dock_interest'>>
+    <<deadwood-reblooms-heist-case-action `['Leave the wage packet and take only the owner’s balance (0:05)', '留下工钱袋，只取货主的尾款 (0:05)']` 5 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'dock_interest'>>
       <<run _hc_record.steps.pushUnique('dock_interest', 'wages_spared')>>
-    <</deadwood-heist-case-action>> · <<lanSwitch '20% less money; the workers keep out of the pursuit.' '少取20%的钱。工人不会加入追赶。'>><br>
-    <<deadwood-heist-case-action `['Take the whole payment despite the workers’ protest (0:05)', '不顾工人抗议，仍取整笔款子 (0:05)']` 5 'dock' 2 'Deadwood Street Heist Dock' false 'dock_interest'>>
+    <</deadwood-reblooms-heist-case-action>> · <<lanSwitch '20% less money; the workers keep out of the pursuit.' '少取20%的钱。工人不会加入追赶。'>><br>
+    <<deadwood-reblooms-heist-case-action `['Take the whole payment despite the workers’ protest (0:05)', '不顾工人抗议，仍取整笔款子 (0:05)']` 5 'dock' 2 'Deadwood Reblooms Street Heist Dock' false 'dock_interest'>>
       <<run _hc_record.steps.pushUnique('dock_interest', 'workers_exposed')>><<set _hc_record.alarm to true>><<npcincr Wren love -1>>
-    <</deadwood-heist-case-action>> · <span class='red'><<lanSwitch 'A larger pursuit; Wren disapproves.' '追赶的人更多。伦恩不赞同。'>></span><br>
+    <</deadwood-reblooms-heist-case-action>> · <span class='red'><<lanSwitch 'A larger pursuit; Wren disapproves.' '追赶的人更多。伦恩不赞同。'>></span><br>
   <<else>>
     <<set _hc_interior_ready to true>>
     <<lanSwitch 'The chest is now within reach inside the warehouse. Your decision about the wage packet still stands.' '仓库里的款箱已经近在手边。你刚才对工钱袋作出的决定仍然有效。'>><br><br>

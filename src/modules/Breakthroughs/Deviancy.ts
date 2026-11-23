@@ -1,5 +1,6 @@
 // ./src/modules/Breakthroughs/Deviancy.ts
 
+import Random from '../DeadwoodReblooms/Random';
 import type Breakthroughs from '../Breakthroughs';
 
 type MirrorId = 'home' | 'farm' | 'tower' | 'temple' | 'sirris' | 'kylar';
@@ -28,7 +29,7 @@ class Deviancy {
     // 在点击入口时重排出口，而不是在入口 Passage 渲染时重排，以免读档后坐标移动。
     const locations: typeof V.Breakthroughs.deviancy.mirror_locations = {};
     V.Breakthroughs.deviancy.mirror_locations = locations;
-    const randomLocation = () => ({ north: Math.floor(Math.random() * 9) - 4, east: Math.floor(Math.random() * 9) - 4 });
+    const randomLocation = () => ({ north: Math.floor(Random.current.unit() * 9) - 4, east: Math.floor(Random.current.unit() * 9) - 4 });
     for (const mirror of ['home', 'farm', 'tower', 'temple', 'sirris', 'kylar']) locations[mirror] = randomLocation();
     for (const property of this.breakthroughs.core.get('Finance')?.realEstate.properties ?? []) locations[`property:${property.id}`] = randomLocation();
   }

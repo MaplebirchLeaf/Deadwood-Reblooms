@@ -10,7 +10,7 @@ import PoolParty from './LifeSimulation/PoolParty';
 import Hands from './LifeSimulation/Hands';
 import PartnerMedicine from './LifeSimulation/PartnerMedicine';
 import BodyGrowth from './LifeSimulation/BodyGrowth';
-import { DEFAULT_LIFE_SIMULATION_STATE } from './constants';
+import { DEFAULT_LIFE_SIMULATION_STATE } from './constants/life-simulation';
 
 class LifeSimulation extends Module {
   public readonly casino = new Casino(this.core);

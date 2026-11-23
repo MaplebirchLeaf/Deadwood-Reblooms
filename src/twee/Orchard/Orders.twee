@@ -1,12 +1,12 @@
-:: Deadwood Orchard Order Widgets [widget]
-<<widget 'deadwood-orchard-order-note'>>
+:: Deadwood Reblooms Orchard Order Widgets [widget]
+<<widget 'deadwood-reblooms-orchard-order-note'>>
   <<set _delivery_order to _args[0], _delivery_shop to _args[1] is 'shop'>>
   <<set _delivery_shortage to Math.max(0, _delivery_order.amount - maplebirch.get('Orchard').orderFruit(_delivery_order))>>
   <<if _delivery_shop>><<lanSwitch "Robin's drinks shop: " '罗宾饮品店：'>>
   <<else>><<lanSwitch "Alex's farm: " '艾利克斯的农场：'>><</if>>
   <<foodstufficon _delivery_order.type>><<= setup.foodstuff[_delivery_order.type]?.singular ?? _delivery_order.type>> × <<= _delivery_order.amount>>
   · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `_delivery_order.price * _delivery_order.amount`>>
-  · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-journal-date _delivery_order.deadline>></span><br>
+  · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-journal-date _delivery_order.deadline>></span><br>
   <<if _delivery_shop and (!maplebirch.get('Robin') or !$RobinExpansion?.shop)>>
     <span class='blue'><<lanSwitch 'Robin’s shop is unavailable. Fruit set aside for this order is held until it expires.' '罗宾的饮品店暂时无法交货。这单的水果会预留到截止。'>></span>
   <<elseif _delivery_shortage gt 0>>
@@ -20,15 +20,15 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-orchard-shop-entry'>>
+<<widget 'deadwood-reblooms-orchard-shop-entry'>>
   <<if maplebirch.get('Orchard')?.canSupplyRobin>>
-    <br><<icon 'orchard/contract.png'>><<lanLink ['Talk about fruit orders', '聊聊水果订单'] 'Deadwood Orchard Robin Order'>><</lanLink>><br>
+    <br><<icon 'orchard/contract.png'>><<lanLink ['Talk about fruit orders', '聊聊水果订单'] 'Deadwood Reblooms Orchard Robin Order'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-:: Deadwood Orchard Robin Order
+:: Deadwood Reblooms Orchard Robin Order
 <<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
-<<deadwood-dynamicblock 'deadwood-orchard-robin-order'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-orchard-robin-order'>>
 <<set _orchard to maplebirch.get('Orchard')>>
 <<if _orchard and _orchard.canSupplyRobin>>
   <<npc Robin>><<person1>>
@@ -91,7 +91,7 @@
       <<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
         <<if maplebirch.get('Orchard').supplyRobin()>>
           <<pass 10>>
-          <<if maplebirch.passage.title is 'Deadwood Orchard Robin Order' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<goto 'Deadwood Orchard Robin Supplied'>><</if>>
+          <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<goto 'Deadwood Reblooms Orchard Robin Supplied'>><</if>>
         <<else>>
           <<replace '#deadwood-orchard-supply-note'>><span class='blue'><<lanSwitch 'You can’t deliver yet. Check the fruit and the shop funds.' '这批水果还交不了。看看水果和店里的钱够不够。'>></span><br><</replace>>
         <</if>>
@@ -133,10 +133,10 @@
 <<else>>
   <<lanSwitch 'Come back another time to talk about the fruit.' '改天再来谈水果的事吧。'>>
 <</if>>
-<</deadwood-dynamicblock>>
-<br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Robin Shop'>><</lanLink>>
+<</deadwood-reblooms-dynamicblock>>
+<br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
 
-:: Deadwood Orchard Robin Supplied
+:: Deadwood Reblooms Orchard Robin Supplied
 <<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
 <<if $Orchard?.order?.status is 'fulfilled' and $Orchard.last_supply_day is Time.days>>
   <<npc Robin>><<person1>>
@@ -150,4 +150,4 @@
 <<else>>
   <<lanSwitch 'The delivery will have to wait.' '这批水果得晚点再交。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Robin Shop'>><</lanLink>>
+<br><br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

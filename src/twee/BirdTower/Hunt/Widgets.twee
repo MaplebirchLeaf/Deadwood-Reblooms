@@ -1,14 +1,14 @@
-:: Deadwood BirdTower Hunt Widgets [widget]
+:: Deadwood Reblooms BirdTower Hunt Widgets [widget]
 
 <!-- 首轮由初始化调用，之后只随继续动作结算，重绘正文不重复扣血。 -->
-<<widget 'deadwood-birdtower-hunt-strike'>>
+<<widget 'deadwood-reblooms-birdtower-hunt-strike'>>
   <<if $combat is 1 and $enemytype is 'beast' and $enemyhealth gt 0 and !$nextPassage and !$nextPassageCheck>>
     <<set $enemyhealth -= maplebirch.get('BirdTower').party.length * _args[0]>>
   <</if>>
 <</widget>>
 
 <!-- 同一狩猎步只判定、入账一次。跨日或重绘不重新抽取猎物。 -->
-<<widget "deadwood-birdtower-hunt-result">>
+<<widget "deadwood-reblooms-birdtower-hunt-result">>
   <<set _hunt_result to null>>
   <<if !$bird.hunts.loot or $combat or $replayScene or $statFreeze>><<exit>><</if>>
   <<set $_hunt_mark to [$bird.hunts.timer, $bird.hunts.distanceNorth, $bird.hunts.distanceEast].join(':')>>
@@ -36,7 +36,7 @@
   <<if ['single', 'double', 'group'].includes(_args[0])>><<set $danceSuccess to _hunt_result.dance, $tendingSuccess to _hunt_result.tending>><</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-take">>
+<<widget "deadwood-reblooms-birdtower-hunt-take">>
   <<if !_hunt_result or $combat or $replayScene or $statFreeze>><<exit>><</if>>
   <<if !_hunt_result.base>>
     <<set _hunt_result.base to true>>
@@ -47,8 +47,8 @@
   <<if _hunt_result.left gt 0>><<lanSwitch 'You leave behind what you cannot carry.' '你放下了带不走的猎物。'>><</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-companion-loot">>
-  <<deadwood-birdtower-hunt-result>>
+<<widget "deadwood-reblooms-birdtower-hunt-companion-loot">>
+  <<deadwood-reblooms-birdtower-hunt-result>>
   <<if !_hunt_result>><<exit>><</if>>
   <<if _hunt_result.prey is null>><<set _hunt_result.prey to maplebirch.get('BirdTower').prey>><</if>>
   <<set $_prey to _hunt_result.prey>>
@@ -111,9 +111,9 @@
   <</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-scavenge-options">>
+<<widget "deadwood-reblooms-birdtower-scavenge-options">>
   <<if $bird.hunts.weight gte maplebirch.get('BirdTower').capacity or $stress gte $stressmax or isPregnancyEnding() or $pain gte 90 or $bird.hunts.timer gte 90>>
-    <<deadwood-birdtower-hunt-return>>
+    <<deadwood-reblooms-birdtower-hunt-return>>
   <<elseif $daily.emptyCampLoot lte 0>>
     <<language>>
       <<option 'EN'>>
@@ -122,7 +122,7 @@
         你再次看了一眼周围。你已经拿走了所有值钱的东西，现在能做到只有离开了。
     <</language>>
     <<endevent>>
-    <<deadwood-birdtower-hunt-return>>
+    <<deadwood-reblooms-birdtower-hunt-return>>
   <<else>>
     <<switch $daily.emptyCampLoot>>
       <<case 3>>
@@ -150,24 +150,24 @@
     <br><br>
     <<set _time to Math.max(1, 10 - maplebirch.get('BirdTower').party.length * 2)>>
     <<set _showtime to String(_time).padStart(2, "0")>>
-    <<lanLink ["Keep searching (0:" + _showtime + ")", "继续搜寻 (0:" + _showtime + ")"] "Deadwood BirdTower Hunt Scavenge">>
+    <<lanLink ["Keep searching (0:" + _showtime + ")", "继续搜寻 (0:" + _showtime + ")"] "Deadwood Reblooms BirdTower Hunt Scavenge">>
       <<bird_pass _time>>
     <</lanLink>>
     <br>
-    <<lanLink ["Leave", "离开"] "Deadwood BirdTower Hunt Scavenge Leave">><</lanLink>>
+    <<lanLink ["Leave", "离开"] "Deadwood Reblooms BirdTower Hunt Scavenge Leave">><</lanLink>>
     <br>
   <</if>>
 <</widget>>
 
-:: Deadwood BirdTower Widget BabyHawk HuntTogether [widget]
+:: Deadwood Reblooms BirdTower Widget BabyHawk HuntTogether [widget]
 <!-- 清理随行狩猎状态：交给 TS 模块重置队伍、领队与方向提示。 -->
-<<widget "deadwood-birdtower-hunt-clear">>
+<<widget "deadwood-reblooms-birdtower-hunt-clear">>
   <<unset $BirdTower.hunt.result>>
   <<run maplebirch.get("BirdTower").resetHunt()>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-loot-select">>
-  <<rng>>
+<<widget "deadwood-reblooms-birdtower-hunt-loot-select">>
+  <<rng 'deadwood'>>
   <<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
     <<set $rng += 40>>
   <<elseif maplebirch.get('BirdTower').leaderTrait is "clever">>
@@ -189,9 +189,9 @@
   <</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-chance">>
+<<widget "deadwood-reblooms-birdtower-hunt-chance">>
   <<if $bird.hunts.goal is "babyhawk">>
-    <<deadwood-birdtower-hunt-loot-select>>
+    <<deadwood-reblooms-birdtower-hunt-loot-select>>
     <<switch _babyhawk_loot_select>>
       <<case "lurker">>
         <<set $_goal to "lurkers">>
@@ -207,9 +207,9 @@
   <</if>>
   <<set _flight_hunt_chance to {
     nothing: 2,
-    lurkers: random(1, 3),
-    materials: random(1, 2),
-    valuables: random(0, 2),
+    lurkers: maplebirch.get('DeadwoodReblooms').random.roll(1, 3),
+    materials: maplebirch.get('DeadwoodReblooms').random.roll(1, 2),
+    valuables: maplebirch.get('DeadwoodReblooms').random.roll(0, 2),
     other: 1
   }>>
   <<set _flight_hunt_chance[$_goal] += ($bird.hunts.goal is "babyhawk" ? maplebirch.get('BirdTower').party.length : 1 + Math.floor(currentSkillValue("skulduggery") / 500))>>
@@ -220,24 +220,24 @@
     <<set _flight_hunt_chance.nothing += 2>>
   <</if>>
   <<if $daily.huntRemyCampNorth is undefined>>
-    <<set $daily.huntRemyCampNorth to random(2,5)>>
-    <<set $daily.huntRemyCampEast to random(-5,5)>>
+    <<set $daily.huntRemyCampNorth to maplebirch.get('DeadwoodReblooms').random.roll(2,5)>>
+    <<set $daily.huntRemyCampEast to maplebirch.get('DeadwoodReblooms').random.roll(-5,5)>>
   <</if>>
   <<if $daily.emptyCampNorth is undefined>>
-    <<set $daily.emptyCampNorth to random(2,5)>>
-    <<set $daily.emptyCampEast to random(-5,5)>>
+    <<set $daily.emptyCampNorth to maplebirch.get('DeadwoodReblooms').random.roll(2,5)>>
+    <<set $daily.emptyCampEast to maplebirch.get('DeadwoodReblooms').random.roll(-5,5)>>
     <<if $daily.emptyCampNorth is $daily.huntRemyCampNorth and $daily.emptyCampEast is $daily.huntRemyCampEast>>
       <<if $daily.emptyCampNorth is 5>>
         <<set $daily.emptyCampNorth -= 1>>
       <<else>>
         <<set $daily.emptyCampNorth += 1>>
       <</if>>
-      <<set $daily.emptyCampEast to random(-5,5)>>
+      <<set $daily.emptyCampEast to maplebirch.get('DeadwoodReblooms').random.roll(-5,5)>>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-options">>
+<<widget "deadwood-reblooms-birdtower-hunt-options">>
   <<childSelect $BirdTower.hunt.leader>>
   <<flight_time_check 20 "silent">>
   <<if $bird.hunts.goal is "babyhawk">>
@@ -254,7 +254,7 @@
     <<if $bird.hunts.distanceEast gt -5 and !($bird.hunts.distanceEast is 1 and _distanceNorthSouth is 0)>>
       <<run _directionPool.pushUnique("west")>>
     <</if>>
-    <<set $bird.hunts.direction to _directionPool.pluck()>>
+    <<set $bird.hunts.direction to maplebirch.get('DeadwoodReblooms').random.pluck(_directionPool)>>
     <<switch $bird.hunts.direction>>
       <<case "north">>
         <<set _distanceNorthSouth to 1>>
@@ -270,7 +270,7 @@
         <<set _distanceEastWest to -1>>
     <</switch>>
     <<capture _distanceNorthSouth _distanceEastWest _fatigueMod _flightTime _fatigueText>>
-      <<lanLink `["Keep hunting" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "继续打猎" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Event">>
+      <<lanLink `["Keep hunting" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "继续打猎" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Event">>
         <<set $bird.hunts.distanceNorth += _distanceNorthSouth>>
         <<set $bird.hunts.distanceEast += _distanceEastWest>>
         <<set $fatigueMod to _fatigueMod>>
@@ -280,13 +280,13 @@
       <<print _fatigueText>>
     <</capture>>
     <br><br>
-    <<lanLink ["Ask to hunt something else", "要求狩猎其它东西"] "Deadwood BirdTower Hunt Goal">>
+    <<lanLink ["Ask to hunt something else", "要求狩猎其它东西"] "Deadwood Reblooms BirdTower Hunt Goal">>
       <<endevent>>
       <<set $phase to 2>>
     <</lanLink>>
     <br>
     <<flight_time_check _returnTime "silent">>
-    <<lanLink `["Ask to return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "要求回到城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Return Ask">>
+    <<lanLink `["Ask to return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "要求回到城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Return Ask">>
       <<set $fatigueMod to _fatigueMod>>
       <<set $flightTime to _flightTime>>
       <<bird_pass _flightTime>>
@@ -503,7 +503,7 @@
       <</language>>
       <br>
       <<if maplebirch.get('BirdTower').selectTrait("clever") and !$BirdTower.hunt.shown.south>>
-        <<set _nervous_child to _bird_candidate_ids[random(0, _length - 1)]>>
+        <<set _nervous_child to _bird_candidate_ids[maplebirch.get('DeadwoodReblooms').random.roll(0, _length - 1)]>>
         <<set $BirdTower.hunt.shown.south to 1>>
         <<language>>
           <<option 'EN'>>
@@ -558,7 +558,7 @@
     <br>
     <<capture _hoursPassed _minutesPassed _fatigueMod _flightTime _fatigueText>>
       <<if $bird.hunts.distanceNorth lt 5>>
-        <<lanLink `["North" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "北" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Event">>
+        <<lanLink `["North" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "北" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Event">>
           <<set $bird.hunts.direction to "north">>
           <<set $bird.hunts.distanceNorth++>>
           <<set $fatigueMod to _fatigueMod>>
@@ -569,7 +569,7 @@
         <br>
       <</if>>
       <<if $bird.hunts.distanceEast lt 5>>
-        <<lanLink `["East" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "东" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Event">>
+        <<lanLink `["East" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "东" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Event">>
           <<set $bird.hunts.direction to "east">>
           <<set $bird.hunts.distanceEast++>>
           <<set $fatigueMod to _fatigueMod>>
@@ -580,7 +580,7 @@
         <br>
       <</if>>
       <<if $bird.hunts.distanceNorth gt -5>>
-        <<lanLink `["South" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "南" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Event">>
+        <<lanLink `["South" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "南" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Event">>
           <<set $bird.hunts.direction to "south">>
           <<set $bird.hunts.distanceNorth-->>
           <<set $fatigueMod to _fatigueMod>>
@@ -591,7 +591,7 @@
         <br>
       <</if>>
       <<if $bird.hunts.distanceEast gt -5>>
-        <<lanLink `["West" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "西" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Event">>
+        <<lanLink `["West" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "西" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Event">>
           <<set $bird.hunts.direction to "west">>
           <<set $bird.hunts.distanceEast-->>
           <<set $fatigueMod to _fatigueMod>>
@@ -603,14 +603,14 @@
       <</if>>
     <</capture>>
     <br>
-    <<lanLink ["Hunt something else", "捕些别的"] "Deadwood BirdTower Hunt Goal">>
+    <<lanLink ["Hunt something else", "捕些别的"] "Deadwood Reblooms BirdTower Hunt Goal">>
       <<endevent>>
       <<set $phase to 1>>
     <</lanLink>>
     <br>
     <<flight_distance_check>>
     <<flight_time_check _returnTime "silent">>
-    <<lanLink `["Return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "返回城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Return">>
+    <<lanLink `["Return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "返回城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Return">>
       <<set $fatigueMod to _fatigueMod>>
       <<set $flightTime to _flightTime>>
       <<bird_pass _flightTime>>
@@ -622,7 +622,7 @@
   <</if>>
 <</widget>>
 
-<<widget "deadwood-birdtower-hunt-return">>
+<<widget "deadwood-reblooms-birdtower-hunt-return">>
   <<childSelect $BirdTower.hunt.leader>>
   <<if $bird.hunts.weight gte maplebirch.get('BirdTower').capacity and $stress lt $stressmax and !isPregnancyEnding()>>
     <<language>>
@@ -634,7 +634,7 @@
     <br><br>
     <<flight_distance_check>>
     <<flight_time_check _returnTime "silent">>
-    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Return">>
+    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Return">>
       <<set $fatigueMod to _fatigueMod>>
       <<set $flightTime to _flightTime>>
       <<bird_pass _flightTime>>
@@ -659,7 +659,7 @@
         你感觉到半空中有什么抓住了你，随着你再次开始上升，你的耳膜感到一阵胀痛。
     <</language>>
     <br><br>
-    <<lanLink ["Continue (?:??)", "继续 (?:??)"] "Deadwood BirdTower Hunt Passout">>
+    <<lanLink ["Continue (?:??)", "继续 (?:??)"] "Deadwood Reblooms BirdTower Hunt Passout">>
       <<bird_pass _returnTime>>
     <</lanLink>>
     <br>
@@ -673,7 +673,7 @@
     <br><br>
     <<flight_distance_check>>
     <<flight_time_check _returnTime "silent">>
-    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Return">>
+    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Return">>
       <<set $fatigueMod to _fatigueMod>>
       <<set $flightTime to _flightTime>>
       <<bird_pass _flightTime>>
@@ -693,7 +693,7 @@
     <br><br>
     <<flight_distance_check>>
     <<flight_time_check _returnTime "silent">>
-    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood BirdTower Hunt Return">>
+    <<lanLink `["Return to the castle" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")", "回到城堡" + "(" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Return">>
       <<set $fatigueMod to _fatigueMod>>
       <<set $flightTime to _flightTime>>
       <<bird_pass _flightTime>>
@@ -723,6 +723,6 @@
       <<set $phase to 2>>
     <</if>>
     <br><br>
-    <<deadwood-birdtower-hunt-options>>
+    <<deadwood-reblooms-birdtower-hunt-options>>
   <</if>>
 <</widget>>

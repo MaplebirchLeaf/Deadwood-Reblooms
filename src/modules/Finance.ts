@@ -358,7 +358,7 @@ class Finance extends Module {
       extra: { passage: ['Mansion Intro Orphanage', 'Mansion Intro'] },
       forceExit: true,
       cond: () => this.orphanage.blocksAdoption,
-      output: 'deadwood-finance-orphanage-adoption-refused-gate'
+      output: 'deadwood-reblooms-finance-orphanage-adoption-refused-gate'
     });
     this.market.preInit();
     this.moneyMacro();

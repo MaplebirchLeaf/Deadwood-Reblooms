@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Sirris.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -31,7 +32,7 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
     for (const key of outfits)
       wardrobe.wear('Sirris', '*', key, () => {
         if (V.location === 'school') return false;
-        if (!colours.outfit.has('town')) colours.outfit.set('town', outfits[Math.floor(Math.random() * outfits.length)]);
+        if (!colours.outfit.has('town')) colours.outfit.set('town', outfits[Math.floor(Random.current.visual() * outfits.length)]);
         return colours.outfit.get('town') === key;
       });
     wardrobe.modify('Sirris', clothes => sidebar.apply(clothes, Clothing.cordovan_loafers));

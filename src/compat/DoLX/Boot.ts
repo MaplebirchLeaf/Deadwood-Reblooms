@@ -36,6 +36,6 @@ export default function Boot(maplebirch: MaplebirchCore): void {
   const replacer = plugins.find(plugin => plugin.modName === 'TweeReplacer' && plugin.addonName === 'TweeReplacerAddon');
   if (Array.isArray(replacer?.params)) {
     // DoLX 的块函数称号已统一处理，避免之后再次追加生理标记。
-    replacer.params = (replacer.params as PassageRule[]).filter(rule => rule.passage !== 'Traits' || !rule.replace?.includes('<<deadwood-trait-sex>>'));
+    replacer.params = (replacer.params as PassageRule[]).filter(rule => rule.passage !== 'Traits' || !rule.replace?.includes('<<deadwood-reblooms-trait-sex>>'));
   }
 }

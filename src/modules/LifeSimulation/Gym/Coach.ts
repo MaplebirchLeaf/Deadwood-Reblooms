@@ -1,5 +1,5 @@
 import type Gym from '../Gym';
-import type { GymState } from '../../constants';
+import type { GymState } from '../../constants/life-simulation';
 
 type Training = Exclude<GymState['activity'], ''>;
 type Routine = 'weights' | 'run' | 'stretch';

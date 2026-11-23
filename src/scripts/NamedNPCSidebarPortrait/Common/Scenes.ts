@@ -27,18 +27,18 @@ export default function scene(core: MaplebirchCore, name: string): string | unde
   const outside = name === 'Robin' && Time.season === 'winter' ? 'park' : casual[name];
 
   if (name === 'Robin') {
-    const privateScene = title.startsWith('Deadwood Robin Private ');
-    if (title === 'Deadwood Robin Swim Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'swim')) return 'school_swim';
-    if (title === 'Deadwood Robin Meteor Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'meteor')) return outside;
-    if (title === 'Deadwood Robin Fishing Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'fishing')) return 'beach';
+    const privateScene = title.startsWith('Deadwood Reblooms Robin Private ');
+    if (title === 'Deadwood Reblooms Robin Swim Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'swim')) return 'school_swim';
+    if (title === 'Deadwood Reblooms Robin Meteor Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'meteor')) return outside;
+    if (title === 'Deadwood Reblooms Robin Fishing Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'fishing')) return 'beach';
   }
 
-  if (title.startsWith('Deadwood Transport ')) {
+  if (title.startsWith('Deadwood Reblooms Transport ')) {
     const ride = transport?.state.commute;
     if (ride?.npc === name && school[name]) return name === 'Sydney' && ride.kind !== 'school' ? 'temple' : school[name];
     if (estate?.outings.travelling && estate.outings.plan?.name === name) return outside;
     if ((transport?.state.trip?.passengers ?? transport?.state.passengers)?.includes(name)) return Time.schoolDay && Time.hour >= 7 && Time.hour < 17 ? school[name] : outside;
-    if (title === 'Deadwood Transport Avery' && name === 'Avery') return 'business';
+    if (title === 'Deadwood Reblooms Transport Avery' && name === 'Avery') return 'business';
     return;
   }
 

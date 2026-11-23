@@ -1,5 +1,6 @@
 // ./src/scripts/NamedNPCSidebarPortrait/Alex.ts
 
+import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';
@@ -95,7 +96,7 @@ export default function (maplebirch: MaplebirchCore, colours: DailyCache): void 
     function weightedChoice(options: string[], weights: number[]): string {
       const total = weights.reduce((sum, weight) => sum + Math.max(0, weight), 0);
       if (total <= 0) return options[0];
-      let roll = Math.random() * total;
+      let roll = Random.current.visual() * total;
       for (let index = 0; index < options.length; index++) {
         roll -= Math.max(0, weights[index] ?? 0);
         if (roll < 0) return options[index];

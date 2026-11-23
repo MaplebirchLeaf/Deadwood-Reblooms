@@ -1,6 +1,6 @@
-:: Deadwood Raven Shrine Widgets [widget]
+:: Deadwood Reblooms Raven Shrine Widgets [widget]
 
-<<widget 'deadwood-raven-clothes-init'>>
+<<widget 'deadwood-reblooms-raven-clothes-init'>>
   <!-- 服装组由原版生成展示对话，并结算好感与每日交谈次数。 -->
   <<run setup.specialClothes.push({
     name: 'raven feather necklace', sets: ['raven_necklace']
@@ -13,14 +13,14 @@
   }>>
 <</widget>>
 
-<<widget 'deadwood-raven-clothes-state'>>
+<<widget 'deadwood-reblooms-raven-clothes-state'>>
   <<if $specialClothes and !$specialClothes.some(item => item.name is 'raven feather necklace')>>
     <<run $specialClothes.push({ name: 'raven feather necklace', unlocked: ($MoreTransformations?.shrine?.stage ?? 0) >= 2 ? 3 : 0 })>>
   <</if>>
 <</widget>>
 
 <!-- 神社属于更多转化。原版地点只插入入口，自己的剧情、条件与结算留在 Twee。 -->
-<<widget 'deadwood-raven-shrine-context'>>
+<<widget 'deadwood-reblooms-raven-shrine-context'>>
   <<set _shrine_module to maplebirch.get('MoreTransformations')>>
   <<set _shrine to _shrine_module ? $MoreTransformations?.shrine : null>>
   <<set _shrine_travel to !!_shrine and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
@@ -35,19 +35,19 @@
     and _shrine_minutes gt 10 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
   <<set _shrine_gwylan to _shrine_safe and $location is 'forest_shop' and $forest_shop_intro is 1
     and C.npc.Gwylan.init is 1 and $npc?.includes('Gwylan')
-    and ['Gwylan Talk Shop', 'Deadwood Raven Gwylan'].includes($passage) and C.npc.Gwylan.state is 'active' and gwylanSchedule() is 'shop' and !isGwylanAbsent()
+    and ['Gwylan Talk Shop', 'Deadwood Reblooms Raven Gwylan'].includes($passage) and C.npc.Gwylan.state is 'active' and gwylanSchedule() is 'shop' and !isGwylanAbsent()
     and !$daily.gwylan.noTalk and !$robin_in_forest_shop and !$gwylan.punishment and !$gwylan.taken and !$gwylan.timer.wrap and !$gwylan.timer.eventShopEnd>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-presence'>>
-  <<deadwood-raven-shrine-context>>
+<<widget 'deadwood-reblooms-raven-shrine-presence'>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <!-- 休息跨过接待时间后，只结束月羽的在场状态，保留强制场景中的演员。 -->
   <<if !_shrine_present and !$combat and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and $npc?.includes('Tsukihan')>>
     <<endnpc 'Tsukihan'>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-action-check'>>
+<<widget 'deadwood-reblooms-raven-shrine-action-check'>>
   <<set _shrine_can_act to true>>
   <<if ['walk', 'kiss', 'sex'].includes(_shrine_choice) and pcAreArmsBound('any')>><<set _shrine_can_act to false>><<exit>><</if>>
   <<if ['talk', 'tea', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice) and ($daily.no_sing or $worn.face.type.includes('gag'))>><<set _shrine_can_act to false>><<exit>><</if>>
@@ -60,17 +60,17 @@
   <<if _shrine_choice is 'donate' and ($money lt 500 or pcAreArmsBound('both'))>><<set _shrine_can_act to false>><<exit>><</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-act'>>
+<<widget 'deadwood-reblooms-raven-shrine-act'>>
   <<set _shrine_done to false, _shrine_choice to _args[0]>>
-  <<deadwood-raven-shrine-context>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
   <<set $_shrine_key to ['work', 'prayer', 'rest', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice) ? _shrine_choice : _shrine_choice is 'donate' ? 'prayer' : ''>>
   <<if !$_shrine_key or _shrine[$_shrine_key] is Math.floor(Time.days)>><<exit>><</if>>
   <<set $_shrine_company to ['work', 'talk', 'tea', 'walk', 'kiss', 'sex', 'feelings', 'close'].includes(_shrine_choice)>>
   <<if $_shrine_company and !_shrine_person>><<exit>><</if>>
   <<if $_shrine_company and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
-  <<deadwood-raven-shrine-action-check>>
-  <<if !_shrine_can_act or (_shrine_choice is 'close' and $passage isnot 'Deadwood Raven Shrine Close')>><<exit>><</if>>
+  <<deadwood-reblooms-raven-shrine-action-check>>
+  <<if !_shrine_can_act or (_shrine_choice is 'close' and $passage isnot 'Deadwood Reblooms Raven Shrine Close')>><<exit>><</if>>
   <<set $_shrine_duration to _shrine_choice is 'sex' ? 30 : _shrine_choice is 'kiss' ? 5 : _shrine_choice is 'walk' ? 20 : ['talk', 'rest', 'feelings', 'close'].includes(_shrine_choice) ? 10 : 15>>
   <<if $_shrine_company and _shrine_minutes lte $_shrine_duration>><<exit>><</if>>
   <<set $_shrine_topic to _args[1]>>
@@ -83,14 +83,14 @@
   <<set _shrine_source to $passage>>
   <<pass $_shrine_duration>>
   <!-- 耗时后重查地点、营业时间和强制场景，再扣款、记次数并发放收益。 -->
-  <<deadwood-raven-shrine-context>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_safe or _shrine.stage isnot 3 or $passage isnot _shrine_source or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
   <<if $_shrine_company and C.npc.Tsukihan.init isnot 1>><<exit>><</if>>
   <<if $_shrine_company and !_shrine_person>>
-    <<set $nextPassage to 'Deadwood Raven Shrine'>><<exit>>
+    <<set $nextPassage to 'Deadwood Reblooms Raven Shrine'>><<exit>>
   <</if>>
-  <<deadwood-raven-shrine-action-check>>
-  <<if !_shrine_can_act>><<set $nextPassage to 'Deadwood Raven Shrine'>><<exit>><</if>>
+  <<deadwood-reblooms-raven-shrine-action-check>>
+  <<if !_shrine_can_act>><<set $nextPassage to 'Deadwood Reblooms Raven Shrine'>><<exit>><</if>>
   <<set _shrine[$_shrine_key] to Math.floor(Time.days), _shrine.action to _shrine_choice, _shrine_done to true>>
   <<set _shrine.scene to _shrine_choice, _shrine.step to ''>>
   <<switch _shrine_choice>>
@@ -106,7 +106,7 @@
     <<case 'talk'>>
       <<set _shrine.topic to $_shrine_topic>><<stress -2>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
     <<case 'tea'>>
-      <<stress -2>><<deadwood-taste>><<stress -3>><</deadwood-taste>><<tiredness -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>>
+      <<stress -2>><<deadwood-reblooms-taste>><<stress -3>><</deadwood-reblooms-taste>><<tiredness -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100)>>
     <<case 'walk'>>
       <<set _shrine.walks += 1>><<stress -4>><<trauma -1>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 3, 0, 100)>>
     <<case 'sex'>>
@@ -120,7 +120,7 @@
   <<if ['talk', 'tea', 'walk', 'close'].includes(_shrine_choice) and C.npc.Tsukihan.love gte 20>><<psyche-rest 5 100>><</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-wish-progress'>>
+<<widget 'deadwood-reblooms-raven-shrine-wish-progress'>>
   <<if !maplebirch.get('MoreTransformations') or $MoreTransformations?.shrine?.stage isnot 3 or $combat or $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<if _args[0] is 'harvest'>>
     <<set $MoreTransformations.shrine.harvests += 1>>
@@ -132,19 +132,19 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-skill'>>
+<<widget 'deadwood-reblooms-raven-shrine-skill'>>
   <<if maplebirch.get('MoreTransformations') and ($MoreTransformations?.shrine?.harvests ?? 0) gte 3>>
     <<set _tendingConfig.modifier to Math.floor(_tendingConfig.modifier * 1.07)>>
     <<run _tendingConfig.modTypes.good.pushUnique(maplebirch.t('deadwood-reblooms:Traits:springglow:name'))>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-step'>>
+<<widget 'deadwood-reblooms-raven-shrine-step'>>
   <<set $_shrine_reply to _args[0], _shrine_scene to _args[1], _shrine_memory to _args[2], _shrine_previous to _args[3] ?? ''>>
-  <<deadwood-raven-shrine-context>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or _shrine.scene isnot _shrine_scene or _shrine.step isnot _shrine_previous>><<exit>><</if>>
-  <<set $_shrine_pages to { intro: 'Deadwood Raven Shrine Intro', work: 'Deadwood Raven Shrine Work', tea: 'Deadwood Raven Shrine Tea', walk: 'Deadwood Raven Shrine Walk', talk: 'Deadwood Raven Shrine Talk', kiss: 'Deadwood Raven Shrine Together', feelings: 'Deadwood Raven Shrine Feelings' }>>
-  <<if $passage isnot $_shrine_pages[_shrine_scene] and !(_shrine_scene is 'intro' and $passage is 'Deadwood Raven Shrine')>><<exit>><</if>>
+  <<set $_shrine_pages to { intro: 'Deadwood Reblooms Raven Shrine Intro', work: 'Deadwood Reblooms Raven Shrine Work', tea: 'Deadwood Reblooms Raven Shrine Tea', walk: 'Deadwood Reblooms Raven Shrine Walk', talk: 'Deadwood Reblooms Raven Shrine Talk', kiss: 'Deadwood Reblooms Raven Shrine Together', feelings: 'Deadwood Reblooms Raven Shrine Feelings' }>>
+  <<if $passage isnot $_shrine_pages[_shrine_scene] and !(_shrine_scene is 'intro' and $passage is 'Deadwood Reblooms Raven Shrine')>><<exit>><</if>>
   <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'formal'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
   <<if _shrine_scene is 'tea' and ['learn', 'joke', 'watch'].includes(_shrine_previous)>>
     <<if !['keep', 'return_paper'].includes($_shrine_reply)>><<exit>><</if>>
@@ -184,10 +184,10 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-favour'>>
+<<widget 'deadwood-reblooms-raven-shrine-favour'>>
   <<set $_shrine_favour to _args[0]>>
-  <<deadwood-raven-shrine-context>>
-  <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour'>><<exit>><</if>>
+  <<deadwood-reblooms-raven-shrine-context>>
+  <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Reblooms Raven Shrine Favour'>><<exit>><</if>>
   <<set $_shrine_favour_day to Math.floor(Time.days), _shrine_promise to _shrine.promise>>
   <<if _shrine_promise gte 0>>
     <<if !['deliver', 'apology'].includes($_shrine_favour)>><<exit>><</if>>
@@ -201,8 +201,8 @@
   <<if $_shrine_favour_fruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
   <<if _shrine_favour_timed>>
     <<if _shrine_minutes lte 5>><<exit>><</if>>
-    <<pass 5>><<deadwood-raven-shrine-context>>
-    <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Raven Shrine Favour' or _shrine.promise isnot _shrine_promise>><<exit>><</if>>
+    <<pass 5>><<deadwood-reblooms-raven-shrine-context>>
+    <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or $passage isnot 'Deadwood Reblooms Raven Shrine Favour' or _shrine.promise isnot _shrine_promise>><<exit>><</if>>
     <<if _shrine_promise lt 0 and C.npc.Tsukihan.love lt 10>><<exit>><</if>>
     <<if _shrine_promise lt 0 and _shrine.favour is Math.floor(Time.days)>><<exit>><</if>>
     <<if $_shrine_favour_fruit and (($foodstuff?.strawberry?.amount ?? 0) lt 1 or pcAreArmsBound('both'))>><<exit>><</if>>
@@ -228,17 +228,17 @@
   <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + $_shrine_favour_will, 0, 100)>>
 <</widget>>
 
-<<widget 'deadwood-tsukihan-wilfulness-hint'>>
+<<widget 'deadwood-reblooms-tsukihan-wilfulness-hint'>>
   <<if $statFreeze isnot true and !$replayScene and !$settings.blindStatsEnabled>> | <span class='purple'><<= _args[0] lt 0 ? '− ' : '+ ' >><<lanSwitch 'Wilfulness' '任性'>></span><</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-return'>>
-  <<deadwood-raven-shrine-context>>
+<<widget 'deadwood-reblooms-raven-shrine-return'>>
+  <<deadwood-reblooms-raven-shrine-context>>
   <<if _shrine?.stage is 3 and $location is 'forest_raven_shrine'>>
     <<set _shrine_return to ['veranda', 'pond'].includes(_args[0]) ? _args[0] : 'courtyard'>>
     <<capture _shrine_return>>
-      <<getouticon>><<lanLink [_shrine_return is 'veranda' ? 'Return to the veranda' : _shrine_return is 'pond' ? 'Return to the pond' : 'Return to the courtyard', _shrine_return is 'veranda' ? '回到廊下' : _shrine_return is 'pond' ? '回到池边' : '返回神社庭院'] `_shrine_return is 'veranda' ? 'Deadwood Raven Shrine Veranda' : _shrine_return is 'pond' ? 'Deadwood Raven Shrine Pond' : 'Deadwood Raven Shrine'`>>
-        <<deadwood-raven-shrine-context>>
+      <<getouticon>><<lanLink [_shrine_return is 'veranda' ? 'Return to the veranda' : _shrine_return is 'pond' ? 'Return to the pond' : 'Return to the courtyard', _shrine_return is 'veranda' ? '回到廊下' : _shrine_return is 'pond' ? '回到池边' : '返回神社庭院'] `_shrine_return is 'veranda' ? 'Deadwood Reblooms Raven Shrine Veranda' : _shrine_return is 'pond' ? 'Deadwood Reblooms Raven Shrine Pond' : 'Deadwood Reblooms Raven Shrine'`>>
+        <<deadwood-reblooms-raven-shrine-context>>
         <<if _shrine_travel and _shrine.stage is 3 and $location is 'forest_raven_shrine'>>
           <<set _shrine.scene to '', _shrine.step to '', _shrine.favour_result to ''>><<endevent>>
         <</if>>
@@ -280,7 +280,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-raven-shrine-journal'>>
+<<widget 'deadwood-reblooms-raven-shrine-journal'>>
   <<if maplebirch.get('MoreTransformations') and $MoreTransformations?.shrine>>
     <<set $_shrine_note to $MoreTransformations.shrine>>
     <<if $_shrine_note.stage is 1 or $_shrine_note.stage is 2 or $_shrine_note.promise gte 0 or ($_shrine_note.wish.ready and !$_shrine_note.wish.returned)>>
@@ -298,9 +298,9 @@
               <<else>>
                 <<capture $_shrine_note>><<language>>
                   <<option 'EN'>>
-                    You promised to bring Tsukihan a portion of strawberries by 18:00 on <span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrine_note.promise>></span>.
+                    You promised to bring Tsukihan a portion of strawberries by 18:00 on <span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-reblooms-journal-date $_shrine_note.promise>></span>.
                   <<option 'CN'>>
-                    你答应在<span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-journal-date $_shrine_note.promise>></span>18:00前给月羽带一份草莓。
+                    你答应在<span @class='$_shrine_note.promise is Math.floor(Time.days) ? "pink" : "gold"'><<deadwood-reblooms-journal-date $_shrine_note.promise>></span>18:00前给月羽带一份草莓。
                 <</language>><</capture>>
               <</if>>
             <</if>>

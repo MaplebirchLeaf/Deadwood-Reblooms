@@ -6,11 +6,11 @@ export default function Company(maplebirch: typeof window.maplebirch): void {
   CompanyAscension(maplebirch);
   maplebirch.tool.addTo(
     'CustomLinkZone',
-    { widget: [-1, 'deadwood-company-registration-link'], passage: 'Town Hall Wait' },
-    { widget: [-1, 'deadwood-company-office-link'], passage: 'Office Lobby' },
-    { widget: [-1, 'deadwood-shareholder-lobby-link'], passage: 'Office Lobby' }
+    { widget: [-1, 'deadwood-reblooms-company-registration-link'], passage: 'Town Hall Wait' },
+    { widget: [-1, 'deadwood-reblooms-company-office-link'], passage: 'Office Lobby' },
+    { widget: [-1, 'deadwood-reblooms-shareholder-lobby-link'], passage: 'Office Lobby' }
   );
-  maplebirch.tool.addTo('Journal', 'deadwood-company-journal');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-company-journal');
   maplebirch.tool.patch.traits.add(
     {
       title: 'NPC Traits',
@@ -32,7 +32,7 @@ export default function Company(maplebirch: typeof window.maplebirch): void {
       Characteristics: [
         {
           src: '<<pcGender>>',
-          applyafter: '<<deadwood-company-identity>>',
+          applyafter: '<<deadwood-reblooms-company-identity>>',
           expected: 1
         }
       ]

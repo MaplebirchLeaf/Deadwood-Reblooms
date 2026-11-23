@@ -1,22 +1,22 @@
-:: Deadwood Street Bailey Widgets [widget]
+:: Deadwood Reblooms Street Bailey Widgets [widget]
 
-<<widget 'deadwood-street-bailey-landry-link'>>
+<<widget 'deadwood-reblooms-street-bailey-landry-link'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.available and _bailey_work.offer>>
-    <<icon 'street/tools-case.png'>><<lanLink ['Ask about the held goods', '打听被扣的货'] 'Deadwood Street Bailey Job'>><<endevent>><</lanLink>><br>
+    <<icon 'street/tools-case.png'>><<lanLink ['Ask about the held goods', '打听被扣的货'] 'Deadwood Reblooms Street Bailey Job'>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-bailey-link'>>
+<<widget 'deadwood-reblooms-street-bailey-link'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.available and _bailey_work.atHome>>
     <<if ($passage is "Bailey's Office" and _options is 1 and !_bailey_work.defeated) or ($passage is 'Flats' and _bailey_work.defeated and Array.isArray($link_table) and $link_table.some(entry => typeof entry === 'string' && entry.includes('|Barb Street]]')))>>
-      <<deadwood-heist-aftermath-entry>>
+      <<deadwood-reblooms-heist-aftermath-entry>>
       <<if _bailey_work.atDesk and ['interested', 'accepted', 'failed'].includes(_bailey_work.state.invitation) and (!_bailey_work.jobs.state.active or _bailey_work.jobs.state.active.id is 'bailey_delivery')>>
-        <<icon 'street/tools-case.png'>><<lanLink ['Ask about the delivery', '问问运货的事'] 'Deadwood Street Bailey Delivery'>><<endevent>><</lanLink>><br>
+        <<icon 'street/tools-case.png'>><<lanLink ['Ask about the delivery', '问问运货的事'] 'Deadwood Reblooms Street Bailey Delivery'>><<endevent>><</lanLink>><br>
       <</if>>
       <<if _bailey_work.state.finished and (!_bailey_work.state.discussed or (!_bailey_work.state.invitation and ['negotiated', 'paid', 'fight'].includes(_bailey_work.state.resolution)))>>
-        <<socialiseicon 'ask'>><<lanLink ['Ask Bailey about the goods (0:05)', '问贝利扣货的事 (0:05)'] 'Deadwood Street Bailey'>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Bailey about the goods (0:05)', '问贝利扣货的事 (0:05)'] 'Deadwood Reblooms Street Bailey'>>
           <<if _bailey_work.available and _bailey_work.atHome>>
             <<endevent>><<pass 5>>
             <<if _bailey_work.available and _bailey_work.atHome and !$nextPassage and !$nextPassageCheck>><<set _bailey_work.state.discussed to true>><</if>>
@@ -28,17 +28,17 @@
 <</widget>>
 
 <!-- 本单的现场选择均重验批次与地点，放行不等于取货，交付和报酬仍由原委托结算。 -->
-<<widget 'deadwood-street-bailey-resolve'>>
+<<widget 'deadwood-reblooms-street-bailey-resolve'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey, _bailey_action to _args[0]>>
   <<if _bailey_work?.available and _bailey_work.seized and !_bailey_work.jobs.expired and !_bailey_work.state.finished>>
     <<if _bailey_action is 'reported'>>
-      <<if _bailey_work.state.witnessed and $passage is 'Deadwood Street Detective' and Time.hour gte 8 and Time.hour lt 18 and !_bailey_work.jobs.contract.illegal and !maplebirch.get('StreetLife').bounties.wanted and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
+      <<if _bailey_work.state.witnessed and $passage is 'Deadwood Reblooms Street Detective' and Time.hour gte 8 and Time.hour lt 18 and !_bailey_work.jobs.contract.illegal and !maplebirch.get('StreetLife').bounties.wanted and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
         <<set _bailey_work.jobs.state.report to {id: 'bailey_cargo', outcome: 'cancelled', fee: 0, late: false}>>
         <<set _bailey_work.jobs.state.active to null, _bailey_work.state.resolution to 'reported', _bailey_work.state.finished to true>>
         <!-- Grant 的信任上限沿用注册数据，原版 npcincr 仅允许原版 NPC 名单。 -->
         <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + 2, 0, 100)>><<pass 10>>
       <</if>>
-    <<elseif $passage is 'Deadwood Street Cargo' and _bailey_work.jobs.state.site is 'alley' and _bailey_work.jobs.receiving>>
+    <<elseif $passage is 'Deadwood Reblooms Street Cargo' and _bailey_work.jobs.state.site is 'alley' and _bailey_work.jobs.receiving>>
       <<if _bailey_action is 'negotiated' and _bailey_work.canNegotiate>>
         <<set _bailey_work.jobs.state.active.issue to 'none', _bailey_work.state.resolution to 'negotiated'>><<pass 5>>
       <<elseif _bailey_action is 'paid' and (maplebirch.get('Finance')?.canPay(_bailey_work.terms.fee, 'pub') ?? $money gte _bailey_work.terms.fee)>>
@@ -48,14 +48,14 @@
         <<endevent>><<generateNPC 1 'a'>><<saveNPC 0 'deadwood_bailey_guard'>><<endevent>>
         <<if $per_npc.deadwood_bailey_guard>>
           <<set _bailey_work.state.fight to {key: 'deadwood_bailey_guard', combatStarted: false}>>
-          <<goto 'Deadwood Street Fight'>>
+          <<goto 'Deadwood Reblooms Street Fight'>>
         <</if>>
       <</if>>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-bailey-seizure'>>
+<<widget 'deadwood-reblooms-street-bailey-seizure'>>
   <<set _bailey_work to maplebirch.get('StreetLife').bailey>>
   <<if !_bailey_work.seized>>
     <<language>>
@@ -85,7 +85,7 @@
     <<exit>>
   <</if>>
   <!-- 只有实际看到当前批次的扣货现场，才能向警探提交亲眼所见的经过。 -->
-  <<if !_bailey_work.state.witnessed and _bailey_work.available and _bailey_work.seized and $passage is 'Deadwood Street Cargo' and _bailey_work.jobs.state.site is 'alley'>>
+  <<if !_bailey_work.state.witnessed and _bailey_work.available and _bailey_work.seized and $passage is 'Deadwood Reblooms Street Cargo' and _bailey_work.jobs.state.site is 'alley'>>
     <<set _bailey_work.state.witnessed to true>>
   <</if>>
   <<language>>
@@ -115,20 +115,20 @@
   <</if>>
   <<if _bailey_work.available and _bailey_work.seized and !_bailey_work.jobs.expired>>
     <<if _bailey_work.canNegotiate>>
-      <<socialiseicon 'angry'>><<lanLink ['Dispute the charge (0:05)', '拿送货单交涉 (0:05)'] 'Deadwood Street Cargo'>>
-        <<deadwood-street-bailey-resolve 'negotiated'>>
+      <<socialiseicon 'angry'>><<lanLink ['Dispute the charge (0:05)', '拿送货单交涉 (0:05)'] 'Deadwood Reblooms Street Cargo'>>
+        <<deadwood-reblooms-street-bailey-resolve 'negotiated'>>
       <</lanLink>><br>
     <<else>>
       <span class='grey'><<lanSwitch 'You cannot yet make a convincing case for releasing the crate.' '你暂时还没有足够的说服力，让对方放行这只箱子。'>></span><br>
     <</if>>
     <<if maplebirch.get('Finance')?.canPay(_bailey_work.terms.fee, 'pub') ?? $money gte _bailey_work.terms.fee>>
-      <<highicon>><<lanLink ['Pay the storage fee (0:05)', '付保管费 (0:05)'] 'Deadwood Street Cargo'>>
-        <<deadwood-street-bailey-resolve 'paid'>>
+      <<highicon>><<lanLink ['Pay the storage fee (0:05)', '付保管费 (0:05)'] 'Deadwood Reblooms Street Cargo'>>
+        <<deadwood-reblooms-street-bailey-resolve 'paid'>>
       <</lanLink>> · <<printmoney _bailey_work.terms.fee>><br>
     <<else>>
       <span class='grey'><<lanSwitch 'Pay the storage fee' '付保管费'>> · <<printmoney _bailey_work.terms.fee>></span><br>
     <</if>>
-    <<lanLink ['Force your way to the crate', '强行取回木箱']>><<deadwood-street-bailey-resolve 'fight'>><</lanLink>><<dangerousText>><br>
+    <<lanLink ['Force your way to the crate', '强行取回木箱']>><<deadwood-reblooms-street-bailey-resolve 'fight'>><</lanLink>><<dangerousText>><br>
     <<language>>
       <<option 'EN'>>
         <span class='blue'>Landry won’t cover the charge. You can take the note to Grant at the station during the day or call off the job with Landry.</span>
@@ -138,11 +138,11 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-bailey-police-link'>>
+<<widget 'deadwood-reblooms-street-bailey-police-link'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.available and _bailey_work.seized and _bailey_work.state.witnessed and !_bailey_work.jobs.expired and !maplebirch.get('StreetLife').bounties.wanted and Time.hour gte 8 and Time.hour lt 18 and maplebirch.npc.Schedule.get('Grant').location is 'police_station'>>
-    <<icon 'street/detective-notebook.png'>><<lanLink ['Hand in the delivery note (0:10)', '交送货单 (0:10)'] 'Deadwood Street Detective'>>
-      <<deadwood-street-bailey-resolve 'reported'>>
+    <<icon 'street/detective-notebook.png'>><<lanLink ['Hand in the delivery note (0:10)', '交送货单 (0:10)'] 'Deadwood Reblooms Street Detective'>>
+      <<deadwood-reblooms-street-bailey-resolve 'reported'>>
     <</lanLink>><<glove 'Grant'>><br>
     <<language>>
       <<option 'EN'>>
@@ -160,7 +160,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-bailey-landry-response'>>
+<<widget 'deadwood-reblooms-street-bailey-landry-response'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work?.state.finished and _bailey_work.state.resolution>>
     <<language>>
@@ -198,7 +198,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-street-bailey-journal'>>
+<<widget 'deadwood-reblooms-street-bailey-journal'>>
   <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
   <<if _bailey_work and (_bailey_work.seized or _bailey_work.state.finished)>>
     <div class='gold bold'><<icon 'street/tools-case.png'>><<lanSwitch 'A held delivery' '被扣下的货物'>></div>
@@ -225,7 +225,7 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Street Bailey Job
+:: Deadwood Reblooms Street Bailey Job
 <<set $location to 'pub', $outside to 0>><<effects>><<npc 'Landry'>><<person1>>
 <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
 <<if _bailey_work?.offer and _bailey_work.available>>
@@ -248,7 +248,7 @@
     <<option 'CN'>>
       <span class='blue'>按时完成可得 <span class='gold'>£200</span>。若支付 <span class='gold'>£100</span> 费用，最后剩下 <span class='gold'>£100</span>。迟到交货扣四分之一报酬，再过 24 小时收货方将不收货。提交线索或放弃运送都没有报酬。</span>
   <</language>><br><br>
-  <<icon _bailey_offer.icon>><<lanLink ['Take the job (0:05)', '接下差事 (0:05)'] 'Deadwood Street Jobs'>>
+  <<icon _bailey_offer.icon>><<lanLink ['Take the job (0:05)', '接下差事 (0:05)'] 'Deadwood Reblooms Street Jobs'>>
     <<if _bailey_work.available and _bailey_work.offer and _bailey_work.jobs.act('accept', 'bailey_cargo')>><<pass 5>><</if>>
   <</lanLink>><br>
 <<else>>
@@ -256,7 +256,7 @@
 <</if>>
 <<refuseicon>><<lanLink ['Leave it for now', '暂时不接'] 'Pub Landry'>><<endevent>><<set $phase to 1>><</lanLink>><br>
 
-:: Deadwood Street Bailey
+:: Deadwood Reblooms Street Bailey
 <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
 <<if !_bailey_work>><<getouticon>><<lanLink ['Return to the pub', '返回酒馆'] 'Pub'>><</lanLink>><<exit>><</if>>
 <<set $location to _bailey_work.defeated ? 'flats' : 'home', $outside to 0>><<effects>>
@@ -337,14 +337,14 @@
         <</if>>
     <</language>><br><br>
     <<if !_bailey_work.state.invitation>>
-      <<socialiseicon 'ask'>><<lanLink ['Hear the terms', '先听听条件'] 'Deadwood Street Bailey Delivery'>>
+      <<socialiseicon 'ask'>><<lanLink ['Hear the terms', '先听听条件'] 'Deadwood Reblooms Street Bailey Delivery'>>
         <<if _bailey_work.available and _bailey_work.atHome and _bailey_work.state.finished and !_bailey_work.state.invitation>><<set _bailey_work.state.invitation to 'interested'>><</if>>
       <</lanLink>><br>
-      <<refuseicon>><<lanLink ['Decline more work', '不再接活'] 'Deadwood Street Bailey'>>
+      <<refuseicon>><<lanLink ['Decline more work', '不再接活'] 'Deadwood Reblooms Street Bailey'>>
         <<if _bailey_work.available and _bailey_work.atHome and _bailey_work.state.finished and !_bailey_work.state.invitation>><<set _bailey_work.state.invitation to 'declined'>><</if>>
       <</lanLink>><br>
     <<elseif _bailey_work.state.invitation is 'interested'>>
-      <<socialiseicon 'ask'>><<lanLink ['Hear the terms', '听听条件'] 'Deadwood Street Bailey Delivery'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Hear the terms', '听听条件'] 'Deadwood Reblooms Street Bailey Delivery'>><</lanLink>><br>
     <<else>>
       <<lanSwitch 'Bailey folds the note. "Suit yourself." There is no further offer.' '贝利折起单子。“随你。”没有再提别的差事。'>><br><br>
     <</if>>
@@ -353,7 +353,7 @@
 <<getouticon>><<lanLink ['Leave', '离开'] `_bailey_work.home`>><<endevent>><</lanLink>><br>
 
 
-:: Deadwood Street Bailey Delivery
+:: Deadwood Reblooms Street Bailey Delivery
 <<set _bailey_work to maplebirch.get('StreetLife')?.bailey>>
 <<if !_bailey_work>><<getouticon>><<lanLink ['Leave', '离开'] 'Orphanage'>><</lanLink>><<exit>><</if>>
 <<set $location to _bailey_work.defeated ? 'flats' : 'home', $outside to 0>><<effects>><<npc 'Bailey'>><<person1>>
@@ -384,10 +384,10 @@
   <<lanSwitch 'Fee: ' '报酬：'>><<printmoney _bailey_offer.fee>><br>
   <<lanSwitch 'Delivery deadline: ' '交货时限：'>><<= _bailey_offer.deadline_hours>> <<lanSwitch 'hours' '小时'>><br>
   <span class='blue'><<lanSwitch 'No late deliveries. Bring the receipt to Bailey during visiting hours to get paid.' '过了期限就不能交货。趁贝利能见客时带签收单去领钱。'>></span><br><br>
-  <<icon 'street/tools-case.png'>><<lanLink ['Take the delivery note (0:05)', '拿上送货单 (0:05)'] 'Deadwood Street Bailey Delivery'>>
+  <<icon 'street/tools-case.png'>><<lanLink ['Take the delivery note (0:05)', '拿上送货单 (0:05)'] 'Deadwood Reblooms Street Bailey Delivery'>>
     <<run _bailey_work.jobs.act('accept', 'bailey_delivery')>>
   <</lanLink>><br>
-  <<refuseicon>><<lanLink ['Turn down the job', '不接这份差事'] 'Deadwood Street Bailey Delivery'>>
+  <<refuseicon>><<lanLink ['Turn down the job', '不接这份差事'] 'Deadwood Reblooms Street Bailey Delivery'>>
     <<if _bailey_work.delivery>><<set _bailey_work.state.invitation to 'declined'>><</if>>
   <</lanLink>><br>
 <<elseif _bailey_work.state.invitation is 'accepted' and _bailey_work.jobs.state.active?.id is 'bailey_delivery'>>
@@ -414,13 +414,13 @@
         贝利瞥了眼送货单。“码头。签收。然后再回来。”
       <</if>>
   <</language>><br><br>
-  <<deadwood-street-job-status>>
+  <<deadwood-reblooms-street-job-status>>
   <<if _bailey_job.stage is 'settlement'>>
-    <<icon 'street/job-payment.png'>><<lanLink ['Hand over the receipt (0:05)', '交签收单 (0:05)'] 'Deadwood Street Bailey Delivery'>>
+    <<icon 'street/job-payment.png'>><<lanLink ['Hand over the receipt (0:05)', '交签收单 (0:05)'] 'Deadwood Reblooms Street Bailey Delivery'>>
       <<run _bailey_work.jobs.act('pay')>>
     <</lanLink>><br>
   <<elseif _bailey_job.stage is 'pickup' or _bailey_work.jobs.lost>>
-    <<refuseicon>><<lanLink ['Call it off (0:05)', '告诉贝利送不成了 (0:05)'] 'Deadwood Street Bailey Delivery'>>
+    <<refuseicon>><<lanLink ['Call it off (0:05)', '告诉贝利送不成了 (0:05)'] 'Deadwood Reblooms Street Bailey Delivery'>>
       <<run _bailey_work.jobs.act('cancel')>>
     <</lanLink>><br>
   <</if>>

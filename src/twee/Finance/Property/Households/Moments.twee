@@ -1,14 +1,14 @@
 :: Deadwood Reblooms Property Moments Widgets [widget]
 
 <!-- 只在接受或明确拒绝后记下事实，暂时离开不作承诺，也不算拒绝。 -->
-<<widget 'deadwood-home-moment'>>
+<<widget 'deadwood-reblooms-home-moment'>>
   <<set _moment_estate to maplebirch.get('Finance').realEstate>>
   <<if ['Robin', 'Sydney'].includes(_args[0]) and ['join', 'leave'].includes(_args[1]) and _moment_estate.current>>
     <<set $Finance.real_estate.life.recollections[_args[0]] to { property_id: _moment_estate.current.id, day: Math.floor(Time.days), choice: _args[1] }>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-meal-invitation'>>
+<<widget 'deadwood-reblooms-home-meal-invitation'>>
   <<set _meal_estate to maplebirch.get('Finance').realEstate>>
   <<if $Finance.real_estate.room_companion isnot 'Robin' or !_meal_estate.life.ready('meal')>><<exit>><</if>>
   <<set _meal_memory to $Finance.real_estate.life.recollections.Robin>>
@@ -41,15 +41,15 @@
   <</language>><br><br>
 <</widget>>
 
-<<widget 'deadwood-home-meal-decline'>>
+<<widget 'deadwood-reblooms-home-meal-decline'>>
   <<set _meal_estate to maplebirch.get('Finance').realEstate>>
   <<if $Finance.real_estate.room_companion is 'Robin' and _meal_estate.life.ready('meal')
       and Object.keys(setup.foodstuff).some(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.some(tag => ['drink', 'tainted'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
-    <<deadwood-home-moment 'Robin' 'leave'>>
+    <<deadwood-reblooms-home-moment 'Robin' 'leave'>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-moment-check'>>
+<<widget 'deadwood-reblooms-home-moment-check'>>
   <<set _moment_estate to maplebirch.get('Finance').realEstate, _moment_name to _args[0]>>
   <<set _moment_memory to $Finance.real_estate.life.recollections[_moment_name]>>
   <<set _moment_ready to $location is 'deadwood_home' and _moment_estate.current
@@ -59,12 +59,12 @@
     and !$nextPassage and !$nextPassageCheck and !$worn.face.type.includes('gag') and $stress lt $stressmax>>
 <</widget>>
 
-<<widget 'deadwood-home-moment-links'>>
-  <<deadwood-home-moment-check 'Robin'>>
+<<widget 'deadwood-reblooms-home-moment-links'>>
+  <<deadwood-reblooms-home-moment-check 'Robin'>>
   <<if _moment_ready>>
     <<socialiseicon>><<lanLink ['Mention yesterday’s meal to Robin', '跟罗宾提起昨天的餐点'] 'Deadwood Reblooms Property Robin Meal Memory'>><</lanLink>><br>
   <</if>>
-  <<deadwood-home-moment-check 'Sydney'>>
+  <<deadwood-reblooms-home-moment-check 'Sydney'>>
   <<if _moment_ready>>
     <<socialiseicon>><<lanLink ['Ask Sydney about the book from yesterday', '问问悉尼昨天那本书'] 'Deadwood Reblooms Property Sydney Reading Memory'>><</lanLink>><br>
   <</if>>
@@ -75,7 +75,7 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Robin Meal Memory'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<deadwood-home-moment-check 'Robin'>>
+<<deadwood-reblooms-home-moment-check 'Robin'>>
 <<if _moment_ready>>
   <<language>>
     <<option 'EN'>>
@@ -115,7 +115,7 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Sydney Reading Memory'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<deadwood-home-moment-check 'Sydney'>>
+<<deadwood-reblooms-home-moment-check 'Sydney'>>
 <<if _moment_ready>>
   <<run statusCheck('Sydney')>>
   <<language>>

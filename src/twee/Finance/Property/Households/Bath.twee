@@ -1,5 +1,5 @@
 :: Deadwood Reblooms Resident Bath Widgets [widget]
-<<widget 'deadwood-home-bath-occupied'>>
+<<widget 'deadwood-reblooms-home-bath-occupied'>>
   <<set _bathing to maplebirch.get('Finance').realEstate.life.bathing>>
   <<language>>
     <<option 'EN'>>
@@ -8,23 +8,23 @@
       浴室的门关着，里面传来水声。<<print ({ Robin: '罗宾', Sydney: '悉尼', Kylar: '凯拉尔', Whitney: '惠特尼' })[_bathing.partner]>>正在洗澡。
   <</language>><br><br>
   <<capture _bathing>>
-  <<icon 'property/knock.png'>><<lanLink ['Knock (0:01)', '敲门 (0:01)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'knock' _bathing.partner>><</lanLink>><br>
+  <<icon 'property/knock.png'>><<lanLink ['Knock (0:01)', '敲门 (0:01)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'knock' _bathing.partner>><</lanLink>><br>
   <<if !pcAreArmsBound('any')>>
-    <<towelicon>><<lanLink ['Bring a clean towel (0:02)', '送条干净浴巾 (0:02)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'towel' _bathing.partner>><</lanLink>><br>
+    <<towelicon>><<lanLink ['Bring a clean towel (0:02)', '送条干净浴巾 (0:02)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'towel' _bathing.partner>><</lanLink>><br>
   <</if>>
   <<if !pcAreArmsBound('any') and $Finance.real_estate.life.days['bath-intrude:' + maplebirch.get('Finance').realEstate.current.id + ':' + _bathing.partner] isnot Math.floor(Time.days)>>
     <<set $skulduggerydifficulty to 300>>
-    <<crimeicon>><<lanLink ['Slip in quietly (0:03)', '悄悄溜进去 (0:03)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'sneak' _bathing.partner>><</lanLink>><<skulduggerydifficulty>><br>
-    <<dooricon>><<lanLink ['Push the door open (0:01)', '直接推门进去 (0:01)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'barge' _bathing.partner>><</lanLink>><br>
+    <<crimeicon>><<lanLink ['Slip in quietly (0:03)', '悄悄溜进去 (0:03)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'sneak' _bathing.partner>><</lanLink>><<skulduggerydifficulty>><br>
+    <<dooricon>><<lanLink ['Push the door open (0:01)', '直接推门进去 (0:01)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'barge' _bathing.partner>><</lanLink>><br>
   <</if>>
-  <<icon 'antiques/antique-hourglass.png'>><<lanLink ['Wait outside', '在门外等候'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'wait' _bathing.partner>><</lanLink>>
+  <<icon 'antiques/antique-hourglass.png'>><<lanLink ['Wait outside', '在门外等候'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'wait' _bathing.partner>><</lanLink>>
   (0:<<print String(_bathing.minutes).padStart(2, '0')>>)<br><br>
   <</capture>>
-  <<deadwood-home-exit 'bathroom'>>
+  <<deadwood-reblooms-home-exit 'bathroom'>>
 <</widget>>
 
 <!-- 时间、洗浴和爱意只在点击回调结算，重绘、读档不重复发放。 -->
-<<widget 'deadwood-home-bath-act'>>
+<<widget 'deadwood-reblooms-home-bath-act'>>
   <<set _estate to maplebirch.get('Finance').realEstate>>
   <<set _action to _args[0]>>
   <<set _bathing to _estate.life.bathing>>
@@ -86,7 +86,7 @@
   <<run _estate.enter('bathroom')>><<effects>>
   <<lanSwitch 'You ease the door open beneath the noise of the running water. The shower curtain is drawn. You stop by the door, unnoticed.' '你借着水声，轻轻推开了门。浴帘拉着，你停在门边，里面的人还没发现你。'>><br><br>
   <<capture _bath>>
-    <<socialiseicon>><<lanLink ['Make yourself known', '出声打招呼'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'greet' _bath.partner>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Make yourself known', '出声打招呼'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'greet' _bath.partner>><</lanLink>><br>
   <</capture>>
   <<getouticon>><<lanLink ['Slip back out', '悄悄退出去'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
 <<else>>
@@ -192,15 +192,15 @@
         <<case 'Whitney'>>
           <<lanSwitch '"Then get in. You\'re letting the steam out." Whitney steps aside.' '“那就进来。热气都让你放跑了。”惠特尼侧身让开。'>>
       <</switch>><br><br>
-      <<bathroomicon 'bath'>><<lanLink ['Join <<him>> (0:10)', '一起洗澡 (0:10)'] 'Deadwood Reblooms Property Resident Bath Join'>><<deadwood-home-bath-act 'join' _bath.partner>><</lanLink>><<lstress>><br>
+      <<bathroomicon 'bath'>><<lanLink ['Join <<him>> (0:10)', '一起洗澡 (0:10)'] 'Deadwood Reblooms Property Resident Bath Join'>><<deadwood-reblooms-home-bath-act 'join' _bath.partner>><</lanLink>><<lstress>><br>
     <<else>>
       <<lanSwitch 'You decide to leave <<him>> some privacy.' '你决定让<<him>>一个人再待一会儿。'>><br><br>
     <</if>>
   <<elseif _estate.life.bathing?.partner is _bath.partner && !['wait', 'join'].includes(_bath.action)>>
     <<if _bath.intruded && _bath.action isnot 'apologise'>>
-      <<socialiseicon>><<lanLink ['Step back and apologise', '退到门边道歉'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'apologise' _bath.partner>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Step back and apologise', '退到门边道歉'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'apologise' _bath.partner>><</lanLink>><br>
     <<else>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask to join <<him>>', '问能不能一起洗'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-home-bath-act 'ask' _bath.partner>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask to join <<him>>', '问能不能一起洗'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'ask' _bath.partner>><</lanLink>><br>
     <</if>>
   <</if>>
   <<if _estate.life.bathing?.partner is _bath.partner>>

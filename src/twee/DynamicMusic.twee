@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Dynamic Music Widgets [widget]
 
 <!-- 总开关和分层开关均在修改后刷新调度器，音量仍独立保存。 -->
-<<widget 'deadwood-dynamic-music-options'>>
+<<widget 'deadwood-reblooms-dynamic-music-options'>>
   <details open>
     <summary class='settingsHeader options'><span class='gold'><<lanSwitch 'Dynamic Music' '动态音乐'>></span></summary>
     <div class='settingsGrid' onchange='if (event.target.type === "checkbox") maplebirch.get("DynamicMusic").refresh()'>
@@ -67,7 +67,7 @@
 <</widget>>
 
 <!-- 内建曲库和本地导入库共用播放器，异步加载完成后才绘制列表。 -->
-<<widget 'deadwood-dynamic-music-player'>>
+<<widget 'deadwood-reblooms-dynamic-music-player'>>
   <<set _music_library to maplebirch.get('DynamicMusic').installed ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
   <details class='deadwood-reblooms-playback'>
     <summary class='deadwood-reblooms-playback-summary'><span class='red'><<lanSwitch 'Music Player' '音乐播放器'>></span></summary>
@@ -76,18 +76,18 @@
     </div>
   </details>
   <<capture _music_library>>
-    <<done>><<deadwood-dynamic-music-library _music_library>><</done>>
+    <<done>><<deadwood-reblooms-dynamic-music-library _music_library>><</done>>
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-dynamic-music-library'>>
+<<widget 'deadwood-reblooms-dynamic-music-library'>>
   <<run ((library) => {
     const target = document.getElementById('deadwood-reblooms-playback');
     if (!target || !['deadwood-reblooms-audio', 'deadwood-reblooms'].includes(library)) return;
     target.dataset.library = library;
     maplebirch.audio.getPlaylist(library).then(() => {
       if (document.getElementById('deadwood-reblooms-playback') !== target || target.dataset.library !== library) return;
-      maplebirch.SugarCube.Wikifier.wikifyEval(`<<replace '#deadwood-reblooms-playback'>><<deadwood-audio-playback ${JSON.stringify(library)}>><</replace>>`);
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<replace '#deadwood-reblooms-playback'>><<deadwood-reblooms-audio-playback ${JSON.stringify(library)}>><</replace>>`);
     }).catch(error => maplebirch.audio.log('Audio library could not be loaded', 'WARN', error));
   })(_args[0])>>
 <</widget>>

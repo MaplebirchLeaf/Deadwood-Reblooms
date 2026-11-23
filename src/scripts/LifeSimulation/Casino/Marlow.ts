@@ -32,7 +32,7 @@ export default function Marlow(maplebirch: typeof window.maplebirch): void {
     }
   );
 
-  maplebirch.tool.addTo('NPCinit', 'deadwood-marlow-introduction');
+  maplebirch.tool.addTo('NPCinit', 'deadwood-reblooms-marlow-introduction');
 
   maplebirch.npc.addSchedule('Marlow', schedule => {
     schedule.at(0, 'marlow_home');

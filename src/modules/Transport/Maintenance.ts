@@ -26,8 +26,8 @@ export default class Maintenance {
     const vehicle = this.transport.vehicle;
     const bank = this.transport.core.get('Finance')?.state.bank;
     if (
-      !['Deadwood Transport Menu', 'Deadwood Transport Sell'].includes(this.transport.core.passage.title) ||
-      (this.transport.core.passage.title === 'Deadwood Transport Sell' && !this.transport.shop.dealerOpen) ||
+      !['Deadwood Reblooms Transport Menu', 'Deadwood Reblooms Transport Sell'].includes(this.transport.core.passage.title) ||
+      (this.transport.core.passage.title === 'Deadwood Reblooms Transport Sell' && !this.transport.shop.dealerOpen) ||
       !this.transport.ready ||
       !vehicle ||
       !this.transport.nearby.includes(vehicle) ||

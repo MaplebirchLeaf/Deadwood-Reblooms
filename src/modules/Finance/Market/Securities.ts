@@ -1,3 +1,4 @@
+import Random from '../../DeadwoodReblooms/Random';
 import type { FinanceState } from '../../Finance';
 import terms from '../../../assets/finance/market.json';
 import CompanyEvents from './CompanyEvents';
@@ -61,7 +62,7 @@ export default class Securities {
 
   // 每日行情
   public static generate(): number {
-    return Math.floor(Math.random() * 0x100000000) >>> 0 || 1;
+    return Math.floor(Random.current.unit() * 0x100000000) >>> 0 || 1;
   }
 
   public static dailyMove(item: Security, day: number, seed: number): number {

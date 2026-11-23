@@ -47,7 +47,7 @@ export default class Companions {
 
   public invite(name: string): boolean {
     const state = this.transport.state;
-    if (this.transport.core.passage.title !== 'Deadwood Transport Menu' || !this.transport.ready || !this.available.includes(name)) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Menu' || !this.transport.ready || !this.available.includes(name)) return false;
     if (state.passengers.includes(name)) state.passengers = state.passengers.filter(passenger => passenger !== name);
     else {
       if (state.passengers.length >= (this.transport.model?.seats ?? 0)) return false;
@@ -60,7 +60,7 @@ export default class Companions {
     const trip = this.transport.state.trip;
     const aboard = this.aboard;
     return (
-      ['Deadwood Transport Travel', 'Deadwood Transport Date'].includes(this.transport.core.passage.title) &&
+      ['Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Transport Date'].includes(this.transport.core.passage.title) &&
       this.transport.ready &&
       !!trip?.settled &&
       !trip.interrupted &&
@@ -94,7 +94,7 @@ export default class Companions {
     const trip = this.transport.state.trip;
     const aboard = this.aboard;
     return (
-      ['Deadwood Transport Travel', 'Deadwood Transport Date'].includes(this.transport.core.passage.title) &&
+      ['Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Transport Date'].includes(this.transport.core.passage.title) &&
       this.transport.ready &&
       !!trip?.settled &&
       !trip.interrupted &&

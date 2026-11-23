@@ -1,7 +1,7 @@
-:: Deadwood Resolve Widgets [widget]
+:: Deadwood Reblooms Resolve Widgets [widget]
 
 <!-- 镜室的原版进度在结局前已到第五档，只记录结局是否结算。 -->
-<<widget 'psyche-mirror'>>
+<<widget 'deadwood-reblooms-psyche-mirror'>>
   <<if !maplebirch.get('Resolve')?.active or $Resolve.mirror or $asylum_mirror isnot 5 or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<switch $passage>>
     <<case 'Asylum Depths Mirror 4 Willpower'>>
@@ -13,7 +13,7 @@
 <</widget>>
 
 <!-- 在返回商店的原版链接中结算，完成时刻去重，保留再次接受疗程的原版条件。 -->
-<<widget 'psyche-insight'>>
+<<widget 'deadwood-reblooms-psyche-insight'>>
   <<if !maplebirch.get('Resolve')?.active or $passage isnot 'Gwylan Hypnosis Insight Wake'
       or !Number.isFinite($hypnosis_potency) or !($hypnosisTimers.insight?.time gt 0)
       or $Resolve.insight is Time.date.timeStamp or $nextPassage or $nextPassageCheck>><<exit>><</if>>
@@ -21,14 +21,14 @@
 <</widget>>
 
 <!-- 在原版睡满一小时的结算点调用，先处理入迷的浅眠，再平复心绪。 -->
-<<widget 'psyche-sleep'>>
+<<widget 'deadwood-reblooms-psyche-sleep'>>
   <<if maplebirch.get('Resolve')?.active>>
     <<if $Resolve.mood lt -200>><<tiredness `Math.clamp((-$Resolve.mood - 200) / 800, 0, 1)`>><</if>>
     <<psyche-rest 5 80>>
   <</if>>
 <</widget>>
 
-<<widget 'psyche-attribute'>>
+<<widget 'deadwood-reblooms-psyche-attribute'>>
   <<set $_psyche to maplebirch.get('Resolve')>>
   <<if $_psyche?.active>>
     <<set $_psyche_config to {
@@ -44,7 +44,7 @@
 <</widget>>
 
 <!-- 原版共享配置保留其它修正，恐惧与入迷只补当前有效意志倍率。 -->
-<<widget 'psyche-willpower'>>
+<<widget 'deadwood-reblooms-psyche-willpower'>>
   <<set $_psyche_willpower to maplebirch.get('Resolve')?.willpower ?? 1>>
   <<if $_psyche_willpower lt 1 and _willpowerConfig>>
     <<set _willpowerConfig.modifier to Math.floor(_willpowerConfig.modifier * $_psyche_willpower)>>
@@ -53,7 +53,7 @@
 <</widget>>
 
 <!-- 四科显示与有效技能共用同一倍率，保留原版的其它加成。 -->
-<<widget 'psyche-subjects'>>
+<<widget 'deadwood-reblooms-psyche-subjects'>>
   <<set $_psyche to maplebirch.get('Resolve')>>
   <<if $_psyche?.active>>
     <<for $_subject_config range [_scienceConfig, _mathsConfig, _englishConfig, _historyConfig]>>
@@ -68,7 +68,7 @@
 <</widget>>
 
 <!-- 尾随中的藏身和逃跑沿用原版技能与动作限制。 -->
-<<widget 'psyche-skills'>>
+<<widget 'deadwood-reblooms-psyche-skills'>>
   <<set $_psyche to maplebirch.get('Resolve')>>
   <<if $_psyche?.active>>
     <<for $_skill, $_skill_config range { skulduggery: _skulduggeryConfig, athletics: _athleticsConfig }>>
@@ -81,7 +81,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'psyche-status'>>
+<<widget 'deadwood-reblooms-psyche-status'>>
   <<set $_mood to Math.abs($Resolve?.mood ?? 0)>>
   <<if maplebirch.get('Resolve')?.active and $options.sidebarStats isnot 'disabled' and ($options.sidebarStats is 'all' or $_mood gte 400)>>
     <div id='psyche-moodcaption'>
@@ -129,7 +129,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'psyche-mobile-status'>>
+<<widget 'deadwood-reblooms-psyche-mobile-status'>>
   <<set $_mood to Math.abs($Resolve?.mood ?? 0)>>
   <<if maplebirch.get('Resolve')?.active and $options.sidebarStats isnot 'disabled' and ($options.sidebarStats is 'all' or $_mood gte 400)>>
     <<mobileStatsColorSet $_mood 1000>>
@@ -139,7 +139,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'psyche-journal'>>
+<<widget 'deadwood-reblooms-psyche-journal'>>
   <<set $_mood to Math.abs($Resolve?.mood ?? 0)>>
   <<if maplebirch.get('Resolve')?.active and ($_mood gte 800 or $Resolve.sanity lt 150)>>
     <div class='gold bold'><<lanSwitch 'Peace of mind' '心神'>></div>
@@ -156,7 +156,7 @@
 <</widget>>
 
 <!-- 只在普通行动菜单中提供选择，不抢占原版事件，也不在重绘时结算。 -->
-<<widget 'psyche-calm'>>
+<<widget 'deadwood-reblooms-psyche-calm'>>
   <<set $_psyche_exit to ({
     Bedroom: 'Kitchen', Temple: 'Wolf Street', 'Temple Garden': 'Forest', 'School Library': 'Hallways',
     'Lake Shore': 'Lake Waterfall', 'Pirate Deck': 'Pirate Cabin',
@@ -181,7 +181,7 @@
           <<set $Resolve.episode to { passage: _psyche_origin, mood: $Resolve.mood, needs_effects: true }>>
           <<psyche-rest 0 200>><<stress -1>>
           <<set $Resolve.cooldown_until to Time.date.timeStamp + 1800>>
-          <<goto 'Deadwood Resolve Recovery'>>
+          <<goto 'Deadwood Reblooms Resolve Recovery'>>
         <<elseif $nextPassage or $nextPassageCheck>>
           <<goto `_psyche_origin`>>
         <</if>>
@@ -191,14 +191,14 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Resolve Recovery
+:: Deadwood Reblooms Resolve Recovery
 <!-- 恢复只在点击回调结算，结果页重绘不重复生效。 -->
 <<set _psyche_recovered to false>>
 <<if $Resolve?.episode?.needs_effects and !$statFreeze and !$replayScene and !$frozenValues>>
   <<set $Resolve.episode.needs_effects to false>><<set _psyche_recovered to true>><<effects>>
 <</if>>
 <<if $nextPassage>>
-  <<lanLink ['Continue', '继续'] 'Deadwood Resolve Recovery'>><</lanLink>><br><<exit>>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Resolve Recovery'>><</lanLink>><br><<exit>>
 <</if>>
 <<if $Resolve?.episode and Story.has($Resolve.episode.passage)>>
   <<language>>

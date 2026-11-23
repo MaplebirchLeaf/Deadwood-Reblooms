@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Property Wine Widgets [widget]
 
 <!-- 普通住宅也能小酌，瓶装果酒与果园销售、罗宾供货使用同一库存。 -->
-<<widget 'deadwood-home-wine-menu'>>
+<<widget 'deadwood-reblooms-home-wine-menu'>>
   <<if ['Home', 'Lounge', 'Kitchen', 'Wine Cellar'].some(room => $passage === 'Deadwood Reblooms Property ' + room)>>
     <<set _wine_life to maplebirch.get('Finance').realEstate.life>>
     <<if _wine_life.scene?.action is 'wine'>><<set $Finance.real_estate.life.scene to null>><</if>>
@@ -26,7 +26,7 @@
     <<elseif _wine_life.ready('wine') and Object.keys(_home_wine_options).length>>
       <label><<lanSwitch 'Wine: ' '酒：'>><<listbox '_home_wine' autoselect>><<optionsfrom _home_wine_options>><</listbox>></label><br>
       <<icon 'tending/red-wine.png'>><<lanLink ['Open a bottle and linger (0:20)', '开一瓶酒，坐一会儿 (0:20)']>>
-        <<deadwood-home-life-act 'wine' _home_wine>>
+        <<deadwood-reblooms-home-life-act 'wine' _home_wine>>
       <</lanLink>><<gdrunk>><<lstress>><span class='blue'> | <<lanSwitch 'One bottle' '一瓶酒'>></span><br>
     <<elseif $drunk gte 240>>
       <span @class="'blue ' + basicDrunkCss(3)"><<lanSwitch 'You have had enough for now. Leave the next bottle closed.' '你已经喝得够多了。下一瓶还是先别开了。'>></span><br>
@@ -40,7 +40,7 @@
 <</widget>>
 
 <!-- 后续选择只在上一选择后一小时内开放，仅点击推进时刷新时间，重看页面不刷新。 -->
-<<widget 'deadwood-home-wine-followup-ready'>>
+<<widget 'deadwood-reblooms-home-wine-followup-ready'>>
   <<set _wine_estate to maplebirch.get('Finance').realEstate>>
   <<set _wine_scene to _wine_estate.life.scene>>
   <<set $_wine_stage to _wine_scene?.stage ?? (_wine_scene?.followup is 'close' ? 1 : 0)>>
@@ -62,8 +62,8 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-wine-followup-act'>>
-  <<deadwood-home-wine-followup-ready _args[0]>>
+<<widget 'deadwood-reblooms-home-wine-followup-act'>>
+  <<deadwood-reblooms-home-wine-followup-ready _args[0]>>
   <<if _wine_followup_ready>>
     <<set _wine_scene.followup to _args[0]>>
     <<if _args[0] is 'close'>><<set _wine_scene.stage to 1>><<set _wine_scene.at to Time.date.timeStamp>><</if>>
@@ -79,14 +79,14 @@
 <</widget>>
 
 <!-- 第二层靠近：只在已经坐到一起、场景仍有效时开放。 -->
-<<widget 'deadwood-home-wine-deeper-ready'>>
-  <<deadwood-home-wine-followup-ready 'close' 1 15>>
+<<widget 'deadwood-reblooms-home-wine-deeper-ready'>>
+  <<deadwood-reblooms-home-wine-followup-ready 'close' 1 15>>
   <<set _wine_deeper_ready to _wine_followup_ready>>
 <</widget>>
 
 <!-- 第二层：玩家选嘴还是选手，两条路都通向同一张床。 -->
-<<widget 'deadwood-home-wine-deeper-act'>>
-  <<deadwood-home-wine-deeper-ready>>
+<<widget 'deadwood-reblooms-home-wine-deeper-act'>>
+  <<deadwood-reblooms-home-wine-deeper-ready>>
   <<if _wine_deeper_ready>>
     <<set _wine_scene.stage to 2>>
     <<set _wine_scene.at to Time.date.timeStamp>>
@@ -104,33 +104,33 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-wine-followups'>>
-  <<deadwood-home-wine-followup-ready 'talk'>>
+<<widget 'deadwood-reblooms-home-wine-followups'>>
+  <<deadwood-reblooms-home-wine-followup-ready 'talk'>>
   <<if _wine_followup_ready>>
     <<socialiseicon>><<lanLink ['Keep talking (0:15)', '再聊一会儿 (0:15)']>>
-      <<deadwood-home-wine-followup-act 'talk'>>
+      <<deadwood-reblooms-home-wine-followup-act 'talk'>>
     <</lanLink>><<lstress>><br>
   <</if>>
-  <<deadwood-home-wine-followup-ready 'close'>>
+  <<deadwood-reblooms-home-wine-followup-ready 'close'>>
   <<if _wine_followup_ready>>
     <<loveicon>><<lanLink ['Ask to stay close (0:30)', '问恋人是否愿意相伴 (0:30)']>>
-      <<deadwood-home-wine-followup-act 'close'>>
+      <<deadwood-reblooms-home-wine-followup-act 'close'>>
     <</lanLink>><<lstress>><br>
   <</if>>
-  <<deadwood-home-wine-deeper-ready>>
+  <<deadwood-reblooms-home-wine-deeper-ready>>
   <<if _wine_deeper_ready>>
     <<loveicon 'kiss'>><<lanLink ['Put your mouth on their throat (0:15)', '把嘴贴上对方的喉咙 (0:15)']>>
-      <<deadwood-home-wine-deeper-act 'mouth'>>
+      <<deadwood-reblooms-home-wine-deeper-act 'mouth'>>
     <</lanLink>><br>
     <<loveicon>><<lanLink ['Slide a hand under their clothes (0:15)', '把手探进对方的衣服里 (0:15)']>>
-      <<deadwood-home-wine-deeper-act 'hands'>>
+      <<deadwood-reblooms-home-wine-deeper-act 'hands'>>
     <</lanLink>><br>
   <</if>>
   <span id='deadwood-home-wine-message'></span>
-  <<deadwood-home-wine-followup-ready 'close' 2 0>>
+  <<deadwood-reblooms-home-wine-followup-ready 'close' 2 0>>
   <<if _wine_followup_ready and _wine_estate.canIntimate(_wine_scene.partner, _wine_scene.property_id)>>
     <<bedicon>><<lanLink ['Take them to the bedroom', '把对方带进卧室']>>
-      <<deadwood-home-wine-followup-ready 'close' 2 0>>
+      <<deadwood-reblooms-home-wine-followup-ready 'close' 2 0>>
       <<if _wine_followup_ready and _wine_estate.requestIntimacy(_wine_scene.partner, 'bedroom')>>
         <<set $sexstart to 1>>
         <<set $Finance.real_estate.life.scene to null>>
@@ -151,7 +151,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-home-wine-aftermath'>>
+<<widget 'deadwood-reblooms-home-wine-aftermath'>>
   <<set _wine_scene to maplebirch.get('Finance').realEstate.life.scene>>
   <<npc _wine_scene.partner>><<person1>>
   <<if _wine_scene.followup is 'talk'>>
@@ -177,15 +177,15 @@
     <</language>>
   <<elseif _wine_scene.followup is 'close'>>
     <<if _wine_scene.stage gte 2>>
-      <<deadwood-home-wine-deeper>>
+      <<deadwood-reblooms-home-wine-deeper>>
     <<else>>
-      <<deadwood-home-wine-closer>>
+      <<deadwood-reblooms-home-wine-closer>>
     <</if>>
   <</if>><br><br>
 <</widget>>
 
 <!-- 第一层：坐到一起。衣服还在身上，分寸刚刚松动。 -->
-<<widget 'deadwood-home-wine-closer'>>
+<<widget 'deadwood-reblooms-home-wine-closer'>>
   <<set _wine_scene to maplebirch.get('Finance').realEstate.life.scene>>
   <<if _wine_scene.stage lt 1>><<exit>><</if>>
   <<if _wine_scene.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
@@ -258,7 +258,7 @@
 <</widget>>
 
 <!-- 第二层：衣服开始挡不住事。台词按玩家选的那张嘴或那只手分岔。 -->
-<<widget 'deadwood-home-wine-deeper'>>
+<<widget 'deadwood-reblooms-home-wine-deeper'>>
   <<set _wine_scene to maplebirch.get('Finance').realEstate.life.scene>>
   <<if _wine_scene.stage lt 2>><<exit>><</if>>
   <<if _wine_scene.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>

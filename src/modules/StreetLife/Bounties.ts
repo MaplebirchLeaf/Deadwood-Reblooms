@@ -1,3 +1,4 @@
+import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/street/bounties.json';
 import Catalog from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
@@ -128,7 +129,7 @@ export default class Bounties {
 
   private get leadOpen(): boolean {
     return (
-      this.street.core.passage.title === 'Deadwood Street Bounties' &&
+      this.street.core.passage.title === 'Deadwood Reblooms Street Bounties' &&
       this.available &&
       this.state.cooperating &&
       !this.wanted &&
@@ -222,9 +223,9 @@ export default class Bounties {
 
   public get point(): string | null {
     const title = this.street.core.passage.title;
-    if (['Deadwood Street Bounties', 'Deadwood Street Detective', 'Police Station'].includes(title)) return 'barb';
-    if (title === 'Deadwood Street Bounty') return terms.sites[this.state.site]?.point ?? null;
-    if (title === 'Deadwood Street Hunter') return this.state.hunter?.point ?? null;
+    if (['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Detective', 'Police Station'].includes(title)) return 'barb';
+    if (title === 'Deadwood Reblooms Street Bounty') return terms.sites[this.state.site]?.point ?? null;
+    if (title === 'Deadwood Reblooms Street Hunter') return this.state.hunter?.point ?? null;
     const site = Object.values(terms.sites).find(site => site.passage === title);
     return site ? site.point : (Catalog.point(title) ?? this.street.core.get('Transport')?.point ?? null);
   }
@@ -246,7 +247,7 @@ export default class Bounties {
     if (!job) return false;
     if (job.stage === 'escort') return job.vehicle === null || (!!this.vehicle && !this.vehicle.stolen && this.vehicle.garage === null && this.vehicle.point === this.point);
     const title = this.street.core.passage.title;
-    return title === terms.sites[job.site].passage || (title === 'Deadwood Street Bounty' && this.state.site === job.site);
+    return title === terms.sites[job.site].passage || (title === 'Deadwood Reblooms Street Bounty' && this.state.site === job.site);
   }
 
   public get vehicles(): Vehicle[] {
@@ -294,13 +295,13 @@ export default class Bounties {
     const offence = window.crimeSumCurrent();
     if (offence < terms.hunter_evidence) return;
     this.state.hunter_day = Math.floor(Time.days);
-    if (random(1, 100) > Math.min(terms.hunter_max_chance, terms.hunter_chance + Math.floor((offence - terms.hunter_evidence) / 500))) return;
+    if (Random.current.roll(1, 100) > Math.min(terms.hunter_max_chance, terms.hunter_chance + Math.floor((offence - terms.hunter_evidence) / 500))) return;
     this.state.hunter = {
       stage: 'approach',
       key: 'deadwood_bounty_hunter',
       source: this.street.core.passage.title,
       point: this.point,
-      rolls: { talk: random(1, 100), run: random(1, 100) },
+      rolls: { talk: Random.current.roll(1, 100), run: Random.current.roll(1, 100) },
       outcome: '',
       combatStarted: false,
       amount: Math.round(offence / 5) * 100,
@@ -316,7 +317,17 @@ export default class Bounties {
     // 原版 endcombat 会清空遭遇槽，在清理之前保存演员并读取结果，刷新不能再结算。
     if (action === 'finish') {
       const fight = this.fight;
-      if (title !== 'Deadwood Street Fight Finish' || !fight || !this.combatComplete || V.possessed || V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || window.isPregnancyEnding())
+      if (
+        title !== 'Deadwood Reblooms Street Fight Finish' ||
+        !fight ||
+        !this.combatComplete ||
+        V.possessed ||
+        V.replayScene ||
+        V.statFreeze ||
+        V.frozenValues ||
+        V.eventforced ||
+        window.isPregnancyEnding()
+      )
         return false;
       const hunter = this.fightingHunter;
       const cargo = this.fightingCargo;
@@ -355,7 +366,7 @@ export default class Bounties {
     if (!this.available) return false;
     if (['face', 'hunter-avoid', 'hunter-talk', 'hunter-run', 'hunter-resist', 'hunter-surrender', 'leave', 'arrest'].includes(action)) {
       const hunter = state.hunter;
-      if (!hunter || (title !== 'Deadwood Street Hunter' && title !== hunter.source && !(action === 'arrest' && title === 'Deadwood Street Hunter Handover'))) return false;
+      if (!hunter || (title !== 'Deadwood Reblooms Street Hunter' && title !== hunter.source && !(action === 'arrest' && title === 'Deadwood Reblooms Street Hunter Handover'))) return false;
       if (action === 'face' || action === 'hunter-avoid') {
         if (hunter.stage !== 'approach') return false;
         if (action === 'hunter-avoid' && value === 1) {
@@ -400,13 +411,13 @@ export default class Bounties {
     }
     if (this.busy || this.street.heist.busy) return false;
     if (action === 'cooperate' || action === 'quit') {
-      if (title !== 'Deadwood Street Detective' || this.wanted || state.active || Time.hour < 8 || Time.hour >= 18) return false;
+      if (title !== 'Deadwood Reblooms Street Detective' || this.wanted || state.active || Time.hour < 8 || Time.hour >= 18) return false;
       state.cooperating = action === 'cooperate';
       return true;
     }
     if (action === 'accept') {
       const offer = this.offers.find(item => item.id === value);
-      if (title !== 'Deadwood Street Bounties' || !offer || Time.hour < 8 || Time.hour >= 18) return false;
+      if (title !== 'Deadwood Reblooms Street Bounties' || !offer || Time.hour < 8 || Time.hour >= 18) return false;
       const key = `deadwood_bounty_${offer.id}`;
       wiki(`<<endevent>><<generateNPC 1 'a'>><<saveNPC 0 '${key}'>><<endevent>>`);
       if (!V.per_npc[key]) return false;
@@ -418,7 +429,7 @@ export default class Bounties {
         site: offer.site as Site,
         due: Time.date.timeStamp + terms.deadline_hours * 3600,
         searches: 0,
-        rolls: { talk: random(1, 100), run: random(1, 100), drive: random(1, 100) },
+        rolls: { talk: Random.current.roll(1, 100), run: Random.current.roll(1, 100), drive: Random.current.roll(1, 100) },
         vehicle: null,
         outcome: '',
         combatStarted: false
@@ -447,7 +458,7 @@ export default class Bounties {
       return true;
     }
     if (action === 'pay') {
-      if (title !== 'Deadwood Street Bounties' || job.stage !== 'settlement' || this.wanted || Time.hour < 8 || Time.hour >= 18) return false;
+      if (title !== 'Deadwood Reblooms Street Bounties' || job.stage !== 'settlement' || this.wanted || Time.hour < 8 || Time.hour >= 18) return false;
       const fee = this.payout;
       state.last = { id: job.id, outcome: 'paid', fee };
       state.active = null;
@@ -464,8 +475,8 @@ export default class Bounties {
     if (action === 'abandon' || action === 'release') {
       const missing = this.lost || !V.per_npc[job.key];
       if (
-        !['Deadwood Street Bounties', 'Deadwood Street Bounty'].includes(title) ||
-        (action === 'release' ? job.stage !== 'escort' || !this.here : job.stage === 'settlement' || (job.stage === 'escort' && !(title === 'Deadwood Street Bounties' && missing)))
+        !['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) ||
+        (action === 'release' ? job.stage !== 'escort' || !this.here : job.stage === 'settlement' || (job.stage === 'escort' && !(title === 'Deadwood Reblooms Street Bounties' && missing)))
       )
         return false;
       state.last = { id: job.id, outcome: action === 'release' ? 'released' : 'abandoned', fee: 0 };
@@ -476,22 +487,23 @@ export default class Bounties {
     }
     if (!V.per_npc[job.key] || this.expired) return false;
     if (job.site === 'cafe' && ['search', 'identified'].includes(job.stage) && !this.street.jobs.cafeOpen) return false;
-    if (action === 'unload' && title === 'Deadwood Street Bounties') {
+    if (action === 'unload' && title === 'Deadwood Reblooms Street Bounties') {
       if (job.stage !== 'escort' || job.vehicle === null || !this.here) return false;
       job.vehicle = null;
       return true;
     }
     if (action === 'medical-handover') {
-      if (!['Deadwood Street Bounties', 'Deadwood Street Bounty'].includes(title) || job.stage !== 'escort' || !this.here || !this.wounded || !this.point || job.vehicle !== null) return false;
+      if (!['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) || job.stage !== 'escort' || !this.here || !this.wounded || !this.point || job.vehicle !== null)
+        return false;
       // 伤者由医护和警员接走，PC 留在原地，不借用原版针对 PC 的 ambulance。
       wiki('<<pass 30>>');
       if (state.active !== job || title !== this.street.core.passage.title || !this.available || !this.here) return false;
       job.stage = 'settlement';
     } else if (action === 'handover') {
-      if (!['Deadwood Street Bounties', 'Deadwood Street Bounty'].includes(title) || this.point !== 'barb' || job.stage !== 'escort' || !this.here || this.wounded) return false;
+      if (!['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) || this.point !== 'barb' || job.stage !== 'escort' || !this.here || this.wounded) return false;
       job.stage = 'settlement';
       job.vehicle = null;
-    } else if (title !== 'Deadwood Street Bounty' || !this.here) return false;
+    } else if (title !== 'Deadwood Reblooms Street Bounty' || !this.here) return false;
     else if (action === 'investigate') {
       if (job.stage !== 'search' || this.state.site !== job.site || (job.site === 'docks' && Time.dayState === 'night')) return false;
       if (++job.searches >= 2 || window.currentSkillValue('skulduggery') >= 400) job.stage = 'identified';

@@ -27,7 +27,8 @@ class GuideView {
       const section = document.getElementById(link.dataset.guideTarget || '');
       if (!section) return;
       event.preventDefault();
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     });
     this.content.addEventListener('change', event => {
       const checkbox = event.target;
@@ -51,7 +52,6 @@ class GuideView {
     for (const [index, status] of [...this.content.querySelectorAll<HTMLElement>('[data-guide-status]')].entries()) {
       status.replaceChildren();
       const visible = index === 0 && pending.length > 0;
-      status.classList.toggle('settingsToggleItemWide', visible);
       status.hidden = !visible;
       if (!visible) continue;
       const text = document.createElement('span');
@@ -80,7 +80,6 @@ class GuideView {
       const status = this.content.querySelector<HTMLElement>('[data-guide-status]');
       if (status) {
         status.hidden = false;
-        status.classList.add('settingsToggleItemWide');
         const message = document.createElement('span');
         message.className = 'red';
         message.textContent = lanSwitch('Could not save module settings. ', '模块开关保存失败。') + (error instanceof Error ? error.message : String(error));
@@ -161,16 +160,31 @@ export default class Guide {
       return typeof rendered === 'string' ? rendered : '';
     };
     const target = (section: GuideSection): string => escape(section.id);
-    const contents = entries
-      .map((section, index) => {
-        const heading = section.category && section.category !== entries[index - 1]?.category ? `<h3 class='settingsToggleItemWide gold'>${escape(section.category)}</h3>` : '';
-        const checkbox = section.module
-          ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(section.title)}' style='margin-left:auto;flex-shrink:0' disabled>`
-          : '';
-        return `${heading}<div class='settingsToggleItem' style='display:flex;align-items:center;gap:.5em'><a href='#${target(section)}' data-guide-target='${target(section)}' style='min-width:0;overflow-wrap:anywhere'>${escape(section.title)}</a>${checkbox}</div>`;
+    const groups = new Map<string, GuideSection[]>();
+    for (const section of entries) {
+      const category = section.category ?? '';
+      const group = groups.get(category) ?? [];
+      group.push(section);
+      groups.set(category, group);
+    }
+    const contents = [...groups]
+      .map(([category, group]) => {
+        const heading = category ? `<h2 class='deadwood-guide-group-title'>${escape(category)}</h2>` : '';
+        const items = group.map(section => {
+          const checkbox = section.module
+            ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(lanSwitch('Enable ' + section.title, '启用' + section.title))}' disabled>`
+            : '';
+          return `<li><a href='#${target(section)}' data-guide-target='${target(section)}'>${escape(section.title)}</a>${checkbox}</li>`;
+        });
+        return `<section class='deadwood-guide-group'>${heading}<ul>${items.join('')}</ul></section>`;
       })
       .join('');
-    const body = entries.map(section => `<section id='${target(section)}'><h2><span class='gold'>${escape(section.title)}</span></h2>${markdown(section.content)}</section>`).join('<br>');
-    return `${markdown(intro)}<nav aria-label='${lanSwitch('Guide contents', '指南目录')}'><div class='settingsGrid'>${contents}<div data-guide-status role='status' aria-live='polite' hidden></div></div></nav><br>${body}`;
+    const body = entries
+      .map(
+        section =>
+          `<section id='${target(section)}' class='deadwood-guide-chapter' tabindex='-1'><h2 class='deadwood-guide-chapter-title'>${escape(section.title)}</h2>${markdown(section.content)}</section>`
+      )
+      .join('');
+    return `<div class='deadwood-guide-intro'>${markdown(intro)}</div><nav class='deadwood-guide-contents' aria-label='${lanSwitch('Guide contents', '指南目录')}'><p data-guide-status role='status' aria-live='polite' hidden></p>${contents}</nav>${body}`;
   }
 }

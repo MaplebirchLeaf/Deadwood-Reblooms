@@ -1,14 +1,14 @@
-:: Deadwood Transport Event Widgets [widget]
+:: Deadwood Reblooms Transport Event Widgets [widget]
 
 <!-- 耗时后用原版有目标链接接续事件，保留检查状态和返回目的地。 -->
-<<widget 'deadwood-transport-next'>>
-  <<if ['Deadwood Transport Travel', 'Deadwood Transport Date'].includes($passage) and maplebirch.passage.title is $passage
+<<widget 'deadwood-reblooms-transport-next'>>
+  <<if ['Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Transport Date'].includes($passage) and maplebirch.passage.title is $passage
       and !$statFreeze and !$replayScene and !$frozenValues and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace `_args[0]`>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-hazard'>>
+<<widget 'deadwood-reblooms-transport-hazard'>>
   <<set $_hazard to $Transport.trip.event, _road_events to maplebirch.get('Transport').events>>
   <<set $_road_bicycle to maplebirch.get('Transport').model.kind is 'bicycle'>>
   <<if $_hazard.kind is 'molestation'>><<run maplebirch.get('Transport').taxi.passengerNPC()>><</if>>
@@ -80,52 +80,52 @@
       <<if $Transport.trip.taxi is 'dropoff' and $_hazard.kind isnot 'molestation'>>乘客安静下来，等着你决定怎么办。
       <<elseif $Transport.trip.passengers.length>>同行的人看了看路面，又看向你。<</if>>
   <</language>><</capture>><br><br>
-  <<deadwood-transport-hazard-advice>>
+  <<deadwood-reblooms-transport-hazard-advice>>
   <<if $_hazard.kind is 'police'>>
     <<if !$_hazard.checked>>
-      <<deadwood-transport-road-action 'check'>>
+      <<deadwood-reblooms-transport-road-action 'check'>>
     <<else>>
       <<if _road_events.can('fine')>>
-        <<deadwood-transport-road-action 'fine'>>
+        <<deadwood-reblooms-transport-road-action 'fine'>>
       <<elseif _road_events.policeFine gt 0>>
-        <<lanSwitch 'Fine: ' '罚款：'>><<deadwood-transport-money _road_events.policeFine>> · <span class='purple'><<lanSwitch 'Not enough cash' '现金不足'>></span><br>
+        <<lanSwitch 'Fine: ' '罚款：'>><<deadwood-reblooms-transport-money _road_events.policeFine>> · <span class='purple'><<lanSwitch 'Not enough cash' '现金不足'>></span><br>
       <</if>>
-      <<deadwood-transport-road-action 'surrender'>>
+      <<deadwood-reblooms-transport-road-action 'surrender'>>
     <</if>>
-    <<deadwood-transport-road-action 'escape'>>
-    <<if _road_events.can('fight')>><<deadwood-transport-road-action 'fight'>><</if>>
+    <<deadwood-reblooms-transport-road-action 'escape'>>
+    <<if _road_events.can('fight')>><<deadwood-reblooms-transport-road-action 'fight'>><</if>>
   <<elseif $_hazard.kind is 'skid'>>
-    <<deadwood-transport-road-action 'wait'>>
-    <<deadwood-transport-road-action 'escape'>>
+    <<deadwood-reblooms-transport-road-action 'wait'>>
+    <<deadwood-reblooms-transport-road-action 'escape'>>
   <<elseif $_hazard.kind is 'molestation'>>
-    <<deadwood-transport-road-action 'warn'>>
-    <<if _road_events.can('eject')>><<deadwood-transport-road-action 'eject'>><</if>>
-    <<deadwood-transport-road-action 'fight'>>
+    <<deadwood-reblooms-transport-road-action 'warn'>>
+    <<if _road_events.can('eject')>><<deadwood-reblooms-transport-road-action 'eject'>><</if>>
+    <<deadwood-reblooms-transport-road-action 'fight'>>
   <<elseif $_hazard.kind is 'puncture'>>
     <<if _road_events.can('fix')>>
-      <<deadwood-transport-road-action 'fix'>>
+      <<deadwood-reblooms-transport-road-action 'fix'>>
     <</if>>
-    <<if _road_events.can('fix_together')>><<deadwood-transport-road-action 'fix_together'>><</if>>
+    <<if _road_events.can('fix_together')>><<deadwood-reblooms-transport-road-action 'fix_together'>><</if>>
     <<if _road_events.can('wait')>>
-      <<deadwood-transport-road-action 'wait'>>
+      <<deadwood-reblooms-transport-road-action 'wait'>>
     <</if>>
-    <<deadwood-transport-road-action 'limp'>>
-    <<deadwood-transport-road-action 'walk'>>
+    <<deadwood-reblooms-transport-road-action 'limp'>>
+    <<deadwood-reblooms-transport-road-action 'walk'>>
   <<else>>
-    <<deadwood-transport-road-action 'wait'>>
-    <<if _road_events.can('observe')>><<deadwood-transport-road-action 'observe'>><</if>>
-    <<if _road_events.can('force')>><<deadwood-transport-road-action 'force'>><</if>>
-    <<if _road_events.can('force_together')>><<deadwood-transport-road-action 'force_together'>><</if>>
-    <<deadwood-transport-road-action 'escape'>>
+    <<deadwood-reblooms-transport-road-action 'wait'>>
+    <<if _road_events.can('observe')>><<deadwood-reblooms-transport-road-action 'observe'>><</if>>
+    <<if _road_events.can('force')>><<deadwood-reblooms-transport-road-action 'force'>><</if>>
+    <<if _road_events.can('force_together')>><<deadwood-reblooms-transport-road-action 'force_together'>><</if>>
+    <<deadwood-reblooms-transport-road-action 'escape'>>
     <<if $_hazard.kind is 'roadblock'>>
-      <<if _road_events.can('pay')>><<deadwood-transport-road-action 'pay'>><</if>>
-      <<deadwood-transport-road-action 'fight'>>
-      <<deadwood-transport-road-action 'yield'>>
+      <<if _road_events.can('pay')>><<deadwood-reblooms-transport-road-action 'pay'>><</if>>
+      <<deadwood-reblooms-transport-road-action 'fight'>>
+      <<deadwood-reblooms-transport-road-action 'yield'>>
     <</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-road-action'>>
+<<widget 'deadwood-reblooms-transport-road-action'>>
   <<set _road_events to maplebirch.get('Transport').events, _road_action to _args[0], _road_trip to $Transport.trip, _road_event to $Transport.trip.event, _road_kind to $Transport.trip.event.kind, _road_bike to maplebirch.get('Transport').model.kind is 'bicycle'>>
   <<capture _road_action _road_trip _road_event>>
     <<switch _road_action>>
@@ -173,15 +173,15 @@
     <<lanLink `_road_label`>>
       <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and $Transport.trip.event is _road_event>>
         <<set _road_resolved to maplebirch.get('Transport').events.resolve(_road_action)>>
-        <<deadwood-transport-next '#deadwood-transport-travel'>>
-        <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and $Transport.trip.event is _road_event and $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_resolved or _road_event.resolved)>>
+        <<deadwood-reblooms-transport-next '#deadwood-transport-travel'>>
+        <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and $Transport.trip.event is _road_event and $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_resolved or _road_event.resolved)>>
           <<if maplebirch.get('Transport').events.combatPending>>
-            <<goto 'Deadwood Transport Road Fight'>>
+            <<goto 'Deadwood Reblooms Transport Road Fight'>>
           <<else>>
             <<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-travel')>>
           <</if>>
         <</if>>
-        <<if $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+        <<if $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
       <</if>>
     <</lanLink>>
     <<switch _road_action>>
@@ -195,14 +195,14 @@
       <<case 'limp'>> | <span class='red'><<lanSwitch 'Condition −6%' '车况 −6%'>></span>
       <<case 'yield'>> | <span class='red'><<lanSwitch 'Lose the vehicle' '丢失载具'>></span>
       <<case 'fight'>> | <span class='red'><<lanSwitch 'Combat' '战斗'>></span><<if _road_kind is 'police'>><<crime 'assault'>><</if>>
-      <<case 'fine'>> — <<deadwood-transport-money _road_events.policeFine>>
+      <<case 'fine'>> — <<deadwood-reblooms-transport-money _road_events.policeFine>>
       <<case 'surrender'>> | <span class='red'><<lanSwitch 'The offence will be processed at the station' '前往警局接受处理'>></span>
       <<case 'warn'>>
         <<difficulty _road_events.boundaryChance>> | <span class='red'><<lanSwitch 'Refusal starts an encounter' '对方拒绝会进入遭遇战'>></span>
       <<case 'eject'>> | <span class='teal'><<lanSwitch 'Physique' '体能'>></span> | <span class='red'><<lanSwitch 'Cancel the booking' '取消订单'>></span>
       <<case 'wait'>>
         <<if _road_kind is 'puncture'>>
-          — <<deadwood-transport-money _road_events.puncturePrice>>
+          — <<deadwood-reblooms-transport-money _road_events.puncturePrice>>
           <<if _road_events.puncturePrice lt _road_events.punctureCost>>
             | <span class='teal'><<lanSwitch 'Roadside cover' '救援险抵扣'>></span>
           <</if>>
@@ -211,9 +211,9 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-transport-hazard-result'>>
+<<widget 'deadwood-reblooms-transport-hazard-result'>>
   <<set $_road_result to $Transport.trip?.event>>
-  <<if $_road_result?.outcome and (!$_road_result.combat or $passage is 'Deadwood Transport Road Fight Finish')>>
+  <<if $_road_result?.outcome and (!$_road_result.combat or $passage is 'Deadwood Reblooms Transport Road Fight Finish')>>
     <<capture $_road_result>><<language>>
       <<option 'EN'>>
         <<switch $_road_result.outcome>>
@@ -312,18 +312,18 @@
         <<if $Transport.trip.taxi and $Transport.trip.interrupted>>调度记下你的位置，取消了订单。<<if maplebirch.get('Transport').taxi.fleet?.stolen>>对方让你先顾好自己，丢失的营运车由车行处理。<</if>><</if>>
     <</language>><</capture>>
     <<if $_road_result.outcome is 'collected' and $_road_result.rescue?.paid>>
-      <br><<deadwood-insurance-bill `maplebirch.get('Transport').events.punctureCost` `maplebirch.get('Transport').events.punctureCost - $_road_result.rescue.paid`>>
+      <br><<deadwood-reblooms-insurance-bill `maplebirch.get('Transport').events.punctureCost` `maplebirch.get('Transport').events.punctureCost - $_road_result.rescue.paid`>>
     <</if>>
     <<if ['scraped', 'paid', 'limped', 'stolen'].includes($_road_result.outcome)>><<gstress>><</if>>
     <<if ['fixed_together', 'force_together'].includes($_road_result.outcome)>>
-      <<deadwood-transport-work-companion>>
+      <<deadwood-reblooms-transport-work-companion>>
     <<elseif $Transport.trip.passengers.length>>
-      <<deadwood-transport-hazard-companion>>
+      <<deadwood-reblooms-transport-hazard-companion>>
     <</if>><br><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-transport-hazard-advice'>>
+<<widget 'deadwood-reblooms-transport-hazard-advice'>>
   <<set $_hazard_event to $Transport.trip.event>>
   <<if $Transport.trip.taxi>><<exit>><</if>>
   <<for $_hazard_npc range maplebirch.get('Transport').companions.aboard>>
@@ -389,7 +389,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-transport-work-companion'>>
+<<widget 'deadwood-reblooms-transport-work-companion'>>
   <<for $_work_name range maplebirch.get('Transport').companions.aboard>>
     <<if $_work_name is 'Robin' and C.npc.Robin.trauma gte 40>><<continue>><</if>>
     <<npc $_work_name>><<person1>><<if $_work_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
@@ -412,7 +412,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-transport-hazard-companion'>>
+<<widget 'deadwood-reblooms-transport-hazard-companion'>>
   <<if $Transport.trip.taxi>><<exit>><</if>>
   <<for $_hazard_npc range $Transport.trip.passengers>>
     <<if C.npc[$_hazard_npc]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_hazard_npc].state)>><<continue>><</if>>
@@ -460,7 +460,7 @@
   <</for>>
 <</widget>>
 
-<<widget 'deadwood-transport-road-scene'>>
+<<widget 'deadwood-reblooms-transport-road-scene'>>
   <<set $_road_scene to $Transport.trip.scene ?? 0>>
   <<capture $_road_scene>><<language>>
     <<option 'EN'>>
@@ -528,8 +528,8 @@
   <</language>><</capture>>
 <</widget>>
 
-<<widget 'deadwood-transport-roadside-event'>>
-  <<deadwood-dynamicblock 'deadwood-transport-roadside-event'>>
+<<widget 'deadwood-reblooms-transport-roadside-event'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-transport-roadside-event'>>
     <<set _roadside_trip to $Transport.trip, _roadside to $Transport.trip.event>>
     <<if _roadside and !$Transport.trip.interrupted and (!_roadside.resolved or _roadside.action)>>
       <<if _roadside.action>>
@@ -543,7 +543,7 @@
             <<elseif _roadside.kind is 'breakdown'>>司机借给你一部手机。你向修车厂说清最近的路口，约好让人过来看看。对方松了口气，向你道谢。
             <<else>>你捡起散落的东西，路人则扶住破了的袋子。对方找出一个备用袋子，装好最后几样，向你道谢后离开了。<</if>>
         <</language>>
-        <<deadwood-transport-roadside-companion>>
+        <<deadwood-reblooms-transport-roadside-companion>>
       <<else>>
         <<language>>
           <<option 'EN'>>
@@ -558,11 +558,11 @@
             <<icon `_roadside.kind is 'breakdown' ? 'transport/service.png' : 'give-hand.png'`>><<lanLink `_roadside.kind is 'breakdown' ? ['Help arrange repairs (0:05)', '帮忙联系修车厂 (0:05)'] : ['Help pick things up (0:02)', '帮忙捡起来 (0:02)']`>>
               <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside>>
                 <<set _road_helped to maplebirch.get('Transport').events.help()>>
-                <<deadwood-transport-next '#deadwood-transport-travel'>>
-                <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside and $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_helped or _roadside.resolved)>>
+                <<deadwood-reblooms-transport-next '#deadwood-transport-travel'>>
+                <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside and $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_helped or _roadside.resolved)>>
                   <<run Dynamic.render('deadwood-transport-roadside-event')>>
                 <</if>>
-                <<if $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+                <<if $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
               <</if>>
             <</lanLink>><<lstress>>
             <<if maplebirch.get('Transport').events.canUseTools>>
@@ -570,11 +570,11 @@
               <<icon 'transport/motor-repair-kit.png'>><<lanLink [currentSkillValue('housekeeping') gte 600 ? 'Secure the loose connection (0:03)' : 'Secure the loose connection (0:05)', currentSkillValue('housekeeping') gte 600 ? '用工具固定接头 (0:03)' : '用工具固定接头 (0:05)']>>
                 <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside>>
                   <<set _road_helped to maplebirch.get('Transport').events.help(true)>>
-                  <<deadwood-transport-next '#deadwood-transport-travel'>>
-                  <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside and $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_helped or _roadside.resolved)>>
+                  <<deadwood-reblooms-transport-next '#deadwood-transport-travel'>>
+                  <<if maplebirch.get('Transport') and $Transport.trip is _roadside_trip and $Transport.trip.event is _roadside and $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_helped or _roadside.resolved)>>
                     <<run Dynamic.render('deadwood-transport-roadside-event')>>
                   <</if>>
-                  <<if $passage is 'Deadwood Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
+                  <<if $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
                 <</if>>
               <</lanLink>> | <span class='teal'><<lanSwitch 'Housekeeping' '家务'>></span> | <span class='teal'><<lanSwitch 'Repair supplies −1' '维修耗材 −1'>></span>
             <</if>>
@@ -582,10 +582,10 @@
         <</if>>
       <</if>><br><br>
     <</if>>
-  <</deadwood-dynamicblock>>
+  <</deadwood-reblooms-dynamicblock>>
 <</widget>>
 
-<<widget 'deadwood-transport-roadside-companion'>>
+<<widget 'deadwood-reblooms-transport-roadside-companion'>>
   <<for $_roadside_name range maplebirch.get('Transport').companions.aboard>>
     <<npc $_roadside_name>><<person1>><<if $_roadside_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
     <<capture $_roadside_name>><<language>>

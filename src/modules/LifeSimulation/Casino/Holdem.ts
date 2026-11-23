@@ -1,5 +1,6 @@
 // ./src/modules/LifeSimulation/Casino/Holdem.ts
 
+import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type HoldemOptions } from '../../constants/casino';
 import type { PlayingCard } from './Blackjack';
 import { holdemRank, settlePots, type PokerPot } from './Poker';
@@ -181,7 +182,7 @@ class Holdem {
     if (!this.canDeal) return false;
     const state = this.state;
     const count = state.seats.length;
-    state.deck = window.shuffle(window.deck());
+    state.deck = Random.current.shuffle(window.deck());
     Object.assign(state, {
       board: [],
       phase: 'preflop',
@@ -335,14 +336,14 @@ class Holdem {
     const rank = state.board.length ? holdemRank([...seat.cards, ...state.board]) : null;
     const strength = rank ? Math.min(0.95, 0.2 + rank[0] * 0.14 + rank[1] / 80) : values[0] === values[1] ? 0.65 + values[0] / 60 : (values[0] + values[1]) / 40;
     const due = state.current_bet - seat.street_bet,
-      roll = random(1, 100) / 100;
-    if (due > 0 && strength < 0.5 && due > this.bigBlind && roll > strength + 0.15) {
+      decision = Random.current.roll(1, 100) / 100;
+    if (due > 0 && strength < 0.5 && due > this.bigBlind && decision > strength + 0.15) {
       this.takeAction(index, 'fold');
       return;
     }
     const target = state.current_bet + Math.max(state.last_raise, this.bigBlind * 2);
     if (
-      roll < (0.12 + strength * 0.12) * (distracted ? 0.25 : 1) &&
+      decision < (0.12 + strength * 0.12) * (distracted ? 0.25 : 1) &&
       this.raiseOpen(index) &&
       seat.stack + seat.street_bet >= target &&
       state.seats.some((other, otherIndex) => otherIndex !== index && !other.folded && other.stack > 0)

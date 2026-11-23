@@ -1,3 +1,4 @@
+import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
 import Shop from './Transport/Shop';
@@ -123,7 +124,7 @@ class Transport extends Module {
         !trip.commute &&
         !trip.taxi &&
         !this.core.get('Finance')?.realEstate.outings.travelling &&
-        !title.startsWith('Deadwood Transport') &&
+        !title.startsWith('Deadwood Reblooms Transport') &&
         title !== 'Deadwood Reblooms Motor Insurance' &&
         Catalog.point(title) !== this.vehicle?.point
       ) {
@@ -147,7 +148,7 @@ class Transport extends Module {
       return property ? (property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street)) : null;
     }
     if (this.core.passage.title === 'Shopping Centre') return 'high';
-    return Catalog.point(this.core.passage.title) ?? (this.core.passage.title.startsWith('Deadwood Transport') ? this.state.origin : null);
+    return Catalog.point(this.core.passage.title) ?? (this.core.passage.title.startsWith('Deadwood Reblooms Transport') ? this.state.origin : null);
   }
 
   public get canApproach(): boolean {
@@ -190,13 +191,14 @@ class Transport extends Module {
       );
     });
     const fleet = this.taxi.fleet;
-    if (fleet && !fleet.stolen && fleet.point === this.point && /^Deadwood Transport (?:Taxi|Travel|Road Fight)/.test(this.core.passage.title)) vehicles.push(fleet);
+    if (fleet && !fleet.stolen && fleet.point === this.point && /^Deadwood Reblooms Transport (?:Taxi|Travel|Road Fight)/.test(this.core.passage.title)) vehicles.push(fleet);
     return vehicles;
   }
 
   public get atGarage(): boolean {
     return (
-      this.core.passage.title === 'Deadwood Reblooms Property Garage' || (this.core.passage.title.startsWith('Deadwood Transport') && this.state.return_passage === 'Deadwood Reblooms Property Garage')
+      this.core.passage.title === 'Deadwood Reblooms Property Garage' ||
+      (this.core.passage.title.startsWith('Deadwood Reblooms Transport') && this.state.return_passage === 'Deadwood Reblooms Property Garage')
     );
   }
 
@@ -340,7 +342,7 @@ class Transport extends Module {
   }
 
   public park(store: boolean): boolean {
-    if (this.core.passage.title !== 'Deadwood Transport Menu' || !this.ready || !this.vehicle || !this.nearby.includes(this.vehicle)) return false;
+    if (this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || !this.ready || !this.vehicle || !this.nearby.includes(this.vehicle)) return false;
     const garage = this.garage;
     if (!garage || (store ? this.vehicle.garage !== null || garage.used >= garage.capacity : this.vehicle.garage !== garage.id)) return false;
     this.vehicle.garage = store ? garage.id : null;
@@ -352,7 +354,7 @@ class Transport extends Module {
     const route = this.destinations.find(route => route.id === destination);
     const vehicle = this.vehicle;
     if (
-      (taxi ? !this.taxi.validLeg(taxi, destination) : this.core.passage.title !== 'Deadwood Transport Menu' || this.taxi.active) ||
+      (taxi ? !this.taxi.validLeg(taxi, destination) : this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || this.taxi.active) ||
       !vehicle ||
       !this.canDepart ||
       (!taxi && !this.hasRoadCover(vehicle)) ||
@@ -384,7 +386,7 @@ class Transport extends Module {
       taxi,
       taxi_job: taxi ? this.taxi.state.job?.id : undefined,
       cover_day: !taxi && this.core.get('Finance')?.insurance.motor.covered(vehicle) ? Math.floor(Time.days) : undefined,
-      scene: this.core.get('DeadwoodReblooms')!.rand.int(2),
+      scene: Random.current.roll(2),
       event: this.events.roll(destination, route.minutes, !!commute)
     };
     return true;
@@ -393,7 +395,7 @@ class Transport extends Module {
   public completeTrip(): boolean {
     const trip = this.state.trip;
     if (
-      this.core.passage.title !== 'Deadwood Transport Travel' ||
+      this.core.passage.title !== 'Deadwood Reblooms Transport Travel' ||
       !trip ||
       trip.settled ||
       (trip.taxi && (!this.taxi.available || this.taxi.destination(trip.taxi) !== trip.to || (trip.taxi !== 'return' && trip.taxi_job !== this.taxi.state.job?.id))) ||
@@ -424,7 +426,7 @@ class Transport extends Module {
     vehicle.condition = Math.max(0, Math.round((vehicle.condition - wear) * 1000) / 1000);
     this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
     // 强制转场先接管，不能再把地点写回路边或结算旧行程的送达。
-    if (this.state.trip !== trip || this.core.passage.title !== 'Deadwood Transport Travel' || !this.ready || V.nextPassage || V.nextPassageCheck || (trip.commute && V.eventforced)) {
+    if (this.state.trip !== trip || this.core.passage.title !== 'Deadwood Reblooms Transport Travel' || !this.ready || V.nextPassage || V.nextPassageCheck || (trip.commute && V.eventforced)) {
       trip.interrupted = true;
       trip.settled = true;
       if (this.state.trip === trip) {

@@ -75,13 +75,13 @@ export default class CompanyAvery {
     core.dynamic.regStateEvent('gate', ':deadwood-private-cards-guest-finish', {
       forceExit: true,
       cond: () => this.cards.present && !!V.avery_cards && this.state.cards_guest,
-      output: 'deadwood-private-cards-guest-finish',
+      output: 'deadwood-reblooms-private-cards-guest-finish',
       extra: { passage: ['Avery Cards 9'] }
     });
     core.dynamic.regStateEvent('gate', ':deadwood-private-cards-bailey-guest', {
       forceExit: true,
       cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze && !V.possessed && !!V.avery_cards && this.state.cards_guest,
-      output: 'deadwood-private-cards-bailey-guest',
+      output: 'deadwood-reblooms-private-cards-bailey-guest',
       extra: { passage: ['Avery Cards Bailey 2'] }
     });
     core.dynamic.regStateEvent('append', ':deadwood-company-avery-dream', {

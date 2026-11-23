@@ -1,7 +1,7 @@
-:: Deadwood Alex Break Widgets [widget]
+:: Deadwood Reblooms Alex Break Widgets [widget]
 
 <!-- 入口和点击回调共用本人在场检查。_alex_free 跨 widget 使用，不改为宏内变量。 -->
-<<widget 'deadwood-alex-available'>><<silently>>
+<<widget 'deadwood-reblooms-alex-available'>><<silently>>
   <<farm_work_update>>
   <<set _alex_free to !!maplebirch.get('Orchard') and C.npc.Alex?.init is 1 and C.npc.Alex.state is 'active' and $farm_stage gte 7
     and ['alex_farm', 'alex_cottage'].includes($location) and ['admin', 'relax'].includes($farm_work.alex)
@@ -12,27 +12,27 @@
     and !(npcIsPregnant('Alex') and npcBellySize('Alex') gte 1 and !talkedAboutPregnancy('Alex', 'pc'))>>
 <</silently>><</widget>>
 
-<<widget 'deadwood-alex-break-link'>>
+<<widget 'deadwood-reblooms-alex-break-link'>>
   <<set $_alex_menu to $passage is 'Farm Cottage'
     ? document.querySelector('#passage-content .macro-link[data-passage="Farm Bedroom"]')
     : document.querySelector('#passage-content .macro-link[data-passage="Farm Rest"]')
       and document.querySelector('#passage-content .macro-link[data-passage="Farm Work"]')>>
   <<if !$_alex_menu>><<exit>><</if>>
-  <<deadwood-alex-available>>
+  <<deadwood-reblooms-alex-available>>
   <<if _alex_free and ($Orchard.alex_talk_day isnot Time.days or canGiftFood('Alex'))>>
-    <<if $farm_work.alex is 'relax'>><<farmicon 'relax'>><<else>><<icon 'orchard/alex-cottage-chat.png'>><</if>><<lanLink ['Spend some time with Alex', '陪艾利克斯待一会儿'] 'Deadwood Alex Break'>><</lanLink>><br>
+    <<if $farm_work.alex is 'relax'>><<farmicon 'relax'>><<else>><<icon 'orchard/alex-cottage-chat.png'>><</if>><<lanLink ['Spend some time with Alex', '陪艾利克斯待一会儿'] 'Deadwood Reblooms Alex Break'>><</lanLink>><br>
   <</if>>
   <<if $passage is 'Farm Rest' and _alex_free>>
-    <<deadwood-alex-ride-link>>
+    <<deadwood-reblooms-alex-ride-link>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-alex-ride-link'>>
+<<widget 'deadwood-reblooms-alex-ride-link'>>
   <<if $farm_work.alex is 'relax' and $farm_work.alex_relax lt 3 and C.npc.Alex.love gte 60 and $phase isnot 5
     and Weather.precipitation isnot 'rain' and !$daily.alexMeadowDate>>
     <<lanSwitch 'Alex looks across the yard. "Want to go for a walk?"' '艾利克斯望向院子。“要不要出去走走？”'>><br><br>
     <<animalicon 'horse'>><<lanLink ['Go for a walk with Alex (0:20)', '和艾利克斯出去走走 (0:20)'] 'Farm Meadow Date'>>
-      <<deadwood-alex-available>>
+      <<deadwood-reblooms-alex-available>>
       <<if _alex_free and $farm_work.alex is 'relax' and $farm_work.alex_relax lt 3 and C.npc.Alex.love gte 60 and $phase isnot 5
         and Weather.precipitation isnot 'rain' and !$daily.alexMeadowDate>>
         <!-- 原版骑行结尾推进二十分钟，邀请不再重复耗时或重复结算休息奖励。 -->
@@ -44,7 +44,7 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-alex-gift-response'>>
+<<widget 'deadwood-reblooms-alex-gift-response'>>
   <<if maplebirch.get('Orchard') and $farm_stage gte 7 and $daily.giftedFood.Alex is $gift>>
     <br><br>
     <<language>>
@@ -82,8 +82,8 @@
   <</if>>
 <</widget>>
 
-:: Deadwood Alex Break
-<<effects>><<deadwood-alex-available>>
+:: Deadwood Reblooms Alex Break
+<<effects>><<deadwood-reblooms-alex-available>>
 <<if _alex_free>>
   <<npc Alex>><<person1>>
   <<set $outside to $farm_work.alex is 'relax' ? 1 : 0>>
@@ -107,10 +107,10 @@
       <<lanSwitch 'You have brought something to eat. What would you like to offer?' '你带了些吃的，想给艾利克斯尝尝什么？'>><br><br>
       <<set _food_gift_found to false>><<food_gift_list>>
       <<skinicon 'give'>><<lanLink ['Go upstairs with Alex and offer the food (0:05)', '和艾利克斯上楼，送上食物 (0:05)'] 'Alex Gifts'>>
-        <<deadwood-alex-available>>
+        <<deadwood-reblooms-alex-available>>
         <<if _alex_free and canGiftFood('Alex') and setup.foodstuff[$gift]?.category is 'dish' and ($foodstuff[$gift]?.amount ?? 0) gt 0>>
-          <<pass 5>><<deadwood-alex-available>>
-          <<if _alex_free and $passage is 'Deadwood Alex Break' and canGiftFood('Alex')
+          <<pass 5>><<deadwood-reblooms-alex-available>>
+          <<if _alex_free and $passage is 'Deadwood Reblooms Alex Break' and canGiftFood('Alex')
             and setup.foodstuff[$gift]?.category is 'dish' and ($foodstuff[$gift]?.amount ?? 0) gt 0>>
             <!-- 消耗和日限由原版宏记账，喜好、好感与成就由原版 Alex Gifts 结算一次。 -->
             <<give_gift 'Alex'>><<set $outside to 0, $location to 'alex_cottage'>><<endevent>><<set $phase to 1>>
@@ -124,9 +124,9 @@
     <</if>>
     <<if $Orchard.alex_talk_day isnot Time.days>>
       <<if $outside>><<farmicon 'relax'>><<else>><<icon 'orchard/alex-cottage-chat.png'>><</if>><<lanLink ['Keep Alex company (0:15)', '陪艾利克斯坐一会儿 (0:15)']>>
-        <<deadwood-alex-available>>
+        <<deadwood-reblooms-alex-available>>
         <<if _alex_free and $Orchard.alex_talk_day isnot Time.days>>
-          <<set $Orchard.alex_talk_day to Time.days>><<pass 15>><<deadwood-alex-available>>
+          <<set $Orchard.alex_talk_day to Time.days>><<pass 15>><<deadwood-reblooms-alex-available>>
           <<replace '#deadwood-alex-break'>>
             <<if _alex_free>>
               <<npcincr Alex love 1>><<stress -2>>
