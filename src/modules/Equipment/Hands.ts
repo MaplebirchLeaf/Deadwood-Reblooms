@@ -40,7 +40,7 @@ export default class Hands {
 
   /** 只扩展原版的能力查询，索引、迭代、深拷贝和存档仍得到物品自己的类型。 */
   public refresh(): void {
-    // 副手只提供持物功能，从原版暂存流程取回后也不改变模型姿势。
+    // 原版只按一件手持物选姿势，副手的姿势由模型读取目录决定。
     if (V.worn?.handheld_left) V.worn.handheld_left.holdPosition = undefined;
     if (V.lastWardrobeSlot === 'handheld_left') V.lastWardrobeSlot = 'handheld';
     const types: string[] | undefined = V.worn?.handheld?.type;
@@ -66,15 +66,22 @@ export default class Hands {
     return !!item && (item.name !== 'naked' || other?.name !== 'naked') && !item.cursed && !!other && !other.cursed && !V.combat && !V.replayScene && !V.statFreeze && !window.pcAreArmsBound('any');
   }
 
-  /** 原版装备前检查另一槽，衣柜选第二件时保留已持有的不同物品。 */
+  private compatible(item: Record<string, any>, other: Record<string, any>): boolean {
+    if (other.name === 'naked') return true;
+    if (other.name === item.name) return false;
+    const catalogue = setup.clothes.handheld;
+    if (catalogue[item.index]?.holdPosition === 'idle_both' || catalogue[other.index]?.holdPosition === 'idle_both') return false;
+    // 场合与外观标签不代表物品功能，查询原始 type，避免能力视图混入另一槽。
+    const common = ['naked', 'normal', 'school', 'formal', 'costume', 'unstealthy'];
+    return !(item.type ?? []).some((type: string) => !common.includes(type) && Array.prototype.includes.call(other.type ?? [], type));
+  }
+
+  /** 原版装备前检查另一槽，衣柜只会自动保留能一起携带的旧物品。 */
   public prepare(item: Record<string, any>, slot: string, keep = false): boolean {
     if (!['handheld', 'handheld_left'].includes(slot) || !item || item.name === 'naked') return true;
     const other = V.worn[slot === 'handheld' ? 'handheld_left' : 'handheld'];
-    if (other.name !== 'naked' && other.name === item.name) return false;
-    // 场合与外观标签不代表物品功能，查询原始 type，避免能力视图混入另一槽。
-    const common = ['naked', 'normal', 'school', 'formal', 'costume', 'unstealthy'];
-    if ((item.type ?? []).some((type: string) => !common.includes(type) && Array.prototype.includes.call(other.type ?? [], type))) return false;
-    if (keep && other.name === 'naked' && V.worn[slot].name !== item.name && this.canSwap) this.swap();
+    if (!this.compatible(item, other)) return false;
+    if (keep && other.name === 'naked' && this.compatible(item, V.worn[slot]) && this.canSwap) this.swap();
     return true;
   }
 

@@ -38,7 +38,7 @@ Tea costs <span class="gold">£2</span>, takes five minutes and is limited to th
 
 ## Weapons and equipment
 
-The weapon shop uses the clothing shop's purchase and equipment controls. Browse the handheld catalogue for the riot baton, stun device, other melee weapons and firearms. With Life Simulation enabled, swap your weapon to the off hand in the wardrobe to carry an umbrella or another item in your main hand. You can equip one weapon at a time.
+The weapon shop uses the clothing shop's purchase and equipment controls. Browse the handheld catalogue for the riot baton, stun device, other melee weapons and firearms. With Carry and Equipment enabled, swap a weapon to the off hand in the wardrobe to carry an umbrella or another item in your main hand. You can equip one weapon at a time.
 
 The mask catalogue carries the knitted balaclava, three-hole mask and the game's replica gas mask. All three follow the game's face-covering rules. Wearing an intact gas mask reduces the stress from dust when searching the bird tower.
 

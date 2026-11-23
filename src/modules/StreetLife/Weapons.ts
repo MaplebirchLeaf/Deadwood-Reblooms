@@ -6,7 +6,7 @@ export default class Weapons {
   public constructor(private readonly core: typeof maplebirch) {}
 
   public held(hand: 'left' | 'right') {
-    if (hand !== 'right' && (hand !== 'left' || !this.core.get('LifeSimulation'))) return undefined;
+    if (hand !== 'right' && (hand !== 'left' || !this.core.get('Equipment'))) return undefined;
     const item = V.worn?.[hand === 'right' ? 'handheld' : 'handheld_left'];
     return item?.index ? setup.clothes.handheld[item.index] : undefined;
   }
