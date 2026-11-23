@@ -15,7 +15,7 @@ export default class Resolve extends Module {
   public override preInit(): void {
     super.preInit();
     this.medicine.preInit();
-    this.core.dynamic.regTimeEvent('onAfter', ':deadwood-nutrition', { action: ({ sec = 0 }) => this.nutrition.advance(sec) });
+    this.core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-nutrition', { action: ({ sec = 0 }) => this.nutrition.advance(sec) });
   }
 
   public get state() {

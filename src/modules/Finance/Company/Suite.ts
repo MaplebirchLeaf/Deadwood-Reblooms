@@ -48,7 +48,7 @@ export default class CompanySuite {
   public preInit(): void {
     const core = this.company.finance.core;
     core.on(':passagestart', () => this.sync(), 'Company suite');
-    core.dynamic.regStateEvent('gate', 'deadwood-company-suite-expired', {
+    core.dynamic.regStateEvent('gate', 'deadwood-reblooms-company-suite-expired', {
       forceExit: true,
       cond: () =>
         !!V.Finance?.company &&

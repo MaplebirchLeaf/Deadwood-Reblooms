@@ -27,27 +27,27 @@ export default class CompanyAscension {
 
   public preInit(): void {
     const core = this.company.finance.core;
-    core.dynamic.regStateEvent('gate', ':deadwood-ascension-terms', {
+    core.dynamic.regStateEvent('gate', ':deadwood-reblooms-ascension-terms', {
       forceExit: true,
       cond: () => !!V.Finance?.company && this.negotiation,
       output: 'deadwood-reblooms-ascension-terms-room',
       extra: { passage: ['Skyscraper Party 13'] }
     });
-    core.dynamic.regStateEvent('gate', ':deadwood-ascension-awakening', {
+    core.dynamic.regStateEvent('gate', ':deadwood-reblooms-ascension-awakening', {
       cond: () => !!V.Finance?.company && this.state.accepted && !this.active && this.company.avery.ceremony && V.fake_artefact !== 'Avery',
       action: () => {
         T.deadwood_ascension = true;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
-    core.dynamic.regStateEvent('append', ':deadwood-ascension-grant', {
+    core.dynamic.regStateEvent('append', ':deadwood-reblooms-ascension-grant', {
       cond: () => !!V.Finance?.company && !this.active && this.canAwaken,
       action: () => {
         this.state.ascended = true;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
-    core.dynamic.regStateEvent('gate', ':deadwood-ascension-recognition', {
+    core.dynamic.regStateEvent('gate', ':deadwood-reblooms-ascension-recognition', {
       cond: () => !!V.Finance?.company && this.active && !this.state.recognized && !V.replayScene && !V.statFreeze && V.avery_fate === 'ascended',
       action: () => {
         this.state.recognized = true;
@@ -55,7 +55,7 @@ export default class CompanyAscension {
       output: 'deadwood-reblooms-ascension-recognition',
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
-    core.dynamic.regTimeEvent('onAfter', ':deadwood-ascension-recovery', {
+    core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-ascension-recovery', {
       cond: data => core.get('Finance') === this.company.finance && !!V.Finance?.company && this.active && (data.passed ?? 0) > 0,
       action: data => core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-ascension-recovery ${data.passed}>>`)
     });

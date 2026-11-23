@@ -59,7 +59,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('ReputationModify', 'deadwood-reblooms-street-police-reputation');
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
   // 强制转场只收束本案敌人，原版逮捕、昏倒和救援仍先执行。
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-heist-campaign-interrupted', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-heist-campaign-interrupted', {
     cond: () => {
       if (V.replayScene || V.statFreeze || V.frozenValues) return false;
       const heist = maplebirch.get('StreetLife')?.heist;
@@ -112,7 +112,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       }
     }
   });
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-street-fight-interrupted', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-street-fight-interrupted', {
     cond: () => {
       if (V.replayScene || V.statFreeze || V.frozenValues) return false;
       const street = maplebirch.get('StreetLife');
@@ -165,7 +165,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       }
     }
   });
-  maplebirch.dynamic.regStateEvent('append', 'deadwood-street-bounty-hunter', {
+  maplebirch.dynamic.regStateEvent('append', 'deadwood-reblooms-street-bounty-hunter', {
     extra: { match: / Street$/ },
     // 原文及普通街道菜单已完成，才能拦路，强制事件没有当页 Bus 链接。
     cond: () => {

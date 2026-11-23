@@ -3,7 +3,7 @@
 <<widget 'deadwood-reblooms-orchard-winery-refresh'>>
   <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Winery' and $location is 'alex_farm' and !$nextPassage and !$nextPassageCheck and !$eventforced>>
     <<run updateMoment()>>
-    <<if _args[0] is 'panel'>><<run Dynamic.render('deadwood-orchard-winery')>><<else>><<run maplebirch.SugarCube.Engine.show()>><</if>>
+    <<if _args[0] is 'panel'>><<run Dynamic.render('deadwood-reblooms-orchard-winery')>><<else>><<run maplebirch.SugarCube.Engine.show()>><</if>>
   <</if>>
 <</widget>>
 
@@ -58,9 +58,9 @@
     <</if>>
   <<else>>
     <<deadwood-reblooms-orchard-winery-automation-status>>
-    <div id='deadwood-winery-instructions'>
+    <div id='deadwood-reblooms-winery-instructions'>
       <<icon 'library.png'>><<lanLink ['Read the equipment and delivery notes', '查看设备与配送说明']>>
-        <<replace '#deadwood-winery-instructions'>>
+        <<replace '#deadwood-reblooms-winery-instructions'>>
           <<language>>
             <<option 'EN'>>
               Work starts at 09:00: mature batches are bottled first, then empty vessels are filled with your chosen recipe. Reserved fruit and outstanding orders are kept aside. Supplies and bottles still cost money; without enough fruit or funds, no new batch starts.
@@ -105,7 +105,7 @@
   <<if maplebirch.get('Countryside').orchard.farmInterrupted or $farm_assault>>
     <<lanSwitch 'The trouble on the farm has stopped work here. Leave the bottles where they are for now.' '农场的乱子让这里停了工。先把酒瓶留在原处。'>><br>
   <<else>>
-    <<deadwood-reblooms-dynamicblock 'deadwood-orchard-winery'>>
+    <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-orchard-winery'>>
       <<set _winery to maplebirch.get('Countryside').orchard.winery>>
       <<if !_winery.state.installed>>
         <<language>>
@@ -127,7 +127,7 @@
                 <<pass 30>><<updatesidebarmoney>>
                 <<deadwood-reblooms-orchard-winery-refresh>>
               <<else>>
-                <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'You cannot set up the equipment right now.' '现在无法布置设备。'>></span><br><</replace>>
+                <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'You cannot set up the equipment right now.' '现在无法布置设备。'>></span><br><</replace>>
               <</if>>
             <</lanLink>><br>
           <<else>>
@@ -169,7 +169,7 @@
                     <<pass _bottle_minutes>><<updatesidebarmoney>>
                     <<deadwood-reblooms-orchard-winery-refresh>>
                   <<else>>
-                    <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'This batch cannot be bottled right now. Check the bottle cost and whether work is interrupted.' '现在无法装瓶。看看费用是否足够，作业是否中断。'>></span><br><</replace>>
+                    <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'This batch cannot be bottled right now. Check the bottle cost and whether work is interrupted.' '现在无法装瓶。看看费用是否足够，作业是否中断。'>></span><br><</replace>>
                   <</if>>
                 <</lanLink>><br>
               <</if>>
@@ -194,7 +194,7 @@
                   <<pass `maplebirch.get('Countryside').orchard.winery.terms.startMinutes`>><<updatesidebarmoney>>
                   <<deadwood-reblooms-orchard-winery-refresh>>
                 <<else>>
-                  <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'You need enough spare fruit, supplies and an empty vessel to start this batch.' '开始这一批需要足够的多余水果、辅料费用与空发酵桶。'>></span><br><</replace>>
+                  <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'You need enough spare fruit, supplies and an empty vessel to start this batch.' '开始这一批需要足够的多余水果、辅料费用与空发酵桶。'>></span><br><</replace>>
                 <</if>>
               <</lanLink>><br>
             <</if>>
@@ -224,7 +224,7 @@
               <<if _winery.canOperate and Number.isSafeInteger(_wine_keep_amount) and _wine_keep_amount gte 0 and _wine_keep_amount lte _winery.state.stock[_recipe.id]>>
                 <<set _winery.state.reserve[_recipe.id] to _wine_keep_amount>><<deadwood-reblooms-orchard-winery-refresh 'panel'>>
               <<else>>
-                <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'Choose a whole number between zero and your current stock.' '请填写零到现有库存之间的整数。'>></span><br><</replace>>
+                <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'Choose a whole number between zero and your current stock.' '请填写零到现有库存之间的整数。'>></span><br><</replace>>
               <</if>>
             <</lanLink>><br>
             <<set _wine_sale_amount to Math.min(_winery.state.stock[_recipe.id] - _winery.state.reserve[_recipe.id], _winery.saleRemaining)>>
@@ -235,7 +235,7 @@
                     <<pass `maplebirch.get('Countryside').orchard.winery.terms.saleMinutes`>><<updatesidebarmoney>>
                     <<deadwood-reblooms-orchard-winery-refresh>>
                   <<else>>
-                    <<replace '#deadwood-orchard-winery-note'>><span class='blue'><<lanSwitch 'That delivery cannot be completed right now.' '现在无法完成这笔交货。'>></span><br><</replace>>
+                    <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'That delivery cannot be completed right now.' '现在无法完成这笔交货。'>></span><br><</replace>>
                   <</if>>
                 <</lanLink>><br>
               <</if>>
@@ -249,7 +249,7 @@
         <<lanSwitch 'Equipment, production and delivery expenses: ' '设备、生产与配送支出：'>><span class='gold'><<printmoney _winery.state.expenses>></span><br>
         <<lanSwitch 'Bring your saved bottles to your property to enjoy them.' '保留下来的酒，可以在自家房产里享用。'>><br>
       <</if>>
-      <div id='deadwood-orchard-winery-note'></div>
+      <div id='deadwood-reblooms-orchard-winery-note'></div>
     <</deadwood-reblooms-dynamicblock>>
   <</if>>
   <br><<getouticon>><<lanLink ['Return to the orchard', '返回果园'] 'Deadwood Reblooms Orchard'>><</lanLink>>
@@ -260,7 +260,7 @@
 
 :: Deadwood Reblooms Orchard Robin Wine
 <<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
-<<deadwood-reblooms-dynamicblock 'deadwood-orchard-robin-wine'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-orchard-robin-wine'>>
   <<set _winery to maplebirch.get('Countryside')?.orchard.winery>>
   <<if _winery?.available and _winery.state.installed and maplebirch.get('Countryside').orchard.canSupplyRobin and C.npc.Robin.trauma lt 80 and !$nextPassage and !$nextPassageCheck>>
     <<npc Robin>><<person1>>
@@ -283,7 +283,7 @@
             <<pass 15>><<updatesidebarmoney>>
             <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
           <<else>>
-            <<replace '#deadwood-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'You cannot arrange the cabinet right now.' '现在无法添置酒柜。'>></span><br><</replace>>
+            <<replace '#deadwood-reblooms-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'You cannot arrange the cabinet right now.' '现在无法添置酒柜。'>></span><br><</replace>>
           <</if>>
         <</lanLink>><br>
       <<else>>
@@ -360,7 +360,7 @@
                   <<pass `maplebirch.get('Countryside').orchard.winery.terms.supplyMinutes`>><<updatesidebarmoney>>
                   <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and $location is 'deadwood_robin_shop' and !$nextPassage and !$nextPassageCheck>><<run maplebirch.SugarCube.Engine.show()>><</if>>
                 <<else>>
-                  <<replace '#deadwood-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'The stock, cabinet space or available payment has changed. Check the delivery again.' '库存、酒柜空位或可用货款发生了变化。请重新核对交货。'>></span><br><</replace>>
+                  <<replace '#deadwood-reblooms-orchard-robin-wine-note'>><span class='blue'><<lanSwitch 'The stock, cabinet space or available payment has changed. Check the delivery again.' '库存、酒柜空位或可用货款发生了变化。请重新核对交货。'>></span><br><</replace>>
                 <</if>>
               <</lanLink>><br>
             <<else>>
@@ -373,7 +373,7 @@
         <br><span class='blue'><<lanSwitch 'The cabinet has no room for another delivery yet.' '酒柜暂时放不下下一批货。'>></span><br>
       <</if>>
     <</if>>
-    <div id='deadwood-orchard-robin-wine-note'></div>
+    <div id='deadwood-reblooms-orchard-robin-wine-note'></div>
   <<else>>
     <<lanSwitch 'Now is not a good time to discuss wine supplies.' '现在不方便商量果酒供货。'>>
   <</if>>

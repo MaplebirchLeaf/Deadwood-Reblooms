@@ -171,22 +171,22 @@ export default class Guide {
     }
     const contents = [...groups]
       .map(([category, group]) => {
-        const heading = category ? `<h2 class='deadwood-guide-group-title'>${escape(category)}</h2>` : '';
+        const heading = category ? `<h2 class='deadwood-reblooms-guide-group-title'>${escape(category)}</h2>` : '';
         const items = group.map(section => {
           const checkbox = section.module
             ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(lanSwitch('Enable ' + section.title, '启用' + section.title))}' disabled>`
             : '';
           return `<li><a href='#${target(section)}'>${escape(section.title)}</a>${checkbox}</li>`;
         });
-        return `<section class='deadwood-guide-group'>${heading}<ul>${items.join('')}</ul></section>`;
+        return `<section class='deadwood-reblooms-guide-group'>${heading}<ul>${items.join('')}</ul></section>`;
       })
       .join('');
     const body = entries
       .map(
         section =>
-          `<section id='${target(section)}' class='deadwood-guide-chapter' tabindex='-1'><h2 class='deadwood-guide-chapter-title'>${escape(section.title)}</h2>${markdown(section.content)}</section>`
+          `<section id='${target(section)}' class='deadwood-reblooms-guide-chapter' tabindex='-1'><h2 class='deadwood-reblooms-guide-chapter-title'>${escape(section.title)}</h2>${markdown(section.content)}</section>`
       )
       .join('');
-    return `<div class='deadwood-guide-intro'>${markdown(intro)}</div><nav class='deadwood-guide-contents' aria-label='${lanSwitch('Guide contents', '指南目录')}'><p data-guide-status role='status' aria-live='polite' hidden></p>${contents}</nav>${body}`;
+    return `<div class='deadwood-reblooms-guide-intro'>${markdown(intro)}</div><nav class='deadwood-reblooms-guide-contents' aria-label='${lanSwitch('Guide contents', '指南目录')}'><p data-guide-status role='status' aria-live='polite' hidden></p>${contents}</nav>${body}`;
   }
 }

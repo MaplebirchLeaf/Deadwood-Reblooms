@@ -45,7 +45,7 @@
             <<if _chat_topic is 'stock'>><<set $NPCList[0].deadwood_work.stock to true>><</if>>
             <<set $NPCList[0].deadwood_work.chats += 1>><<saveNPC 0 `_staff.key(_role)`>>
             <<set _staff_note to _chat_topic>><<pass 5>>
-            <<run Dynamic.render('deadwood-property-staff-contract')>>
+            <<run Dynamic.render('deadwood-reblooms-property-staff-contract')>>
           <</if>>
         <</lanLink>><br>
       <</capture>>
@@ -227,7 +227,7 @@
           and maplebirch.get('Finance') and !$replayScene and !$statFreeze and !$frozenValues
           and ($nextPassage or $nextPassageCheck or $eventforced)>>
         <!-- 有目标的原版式链接负责接续强制事件，不动用食材。 -->
-        <<replace '#deadwood-property-cook'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><</replace>>
+        <<replace '#deadwood-reblooms-property-cook'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><</replace>>
         <<run updateMoment()>>
       <</if>>
       <<exit>>
@@ -246,7 +246,7 @@
   <<else>>
     <<set _property_cook_result to { kind: 'missing' }>>
   <</if>>
-  <<run Dynamic.render('deadwood-property-cook', 'deadwood-property-kitchen-company', 'deadwood-property-kitchen-cooking')>>
+  <<run Dynamic.render('deadwood-reblooms-property-cook', 'deadwood-reblooms-property-kitchen-company', 'deadwood-reblooms-property-kitchen-cooking')>>
   <<if $passage is 'Deadwood Reblooms Property Kitchen' and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck>><<run updateMoment()>><</if>>
 <</widget>>
 
@@ -310,7 +310,7 @@
       你在起居室的桌上腾出地方，放下一张清洁安排表。上门的保洁员会带着用品来，做完便离开。
   <</language>><br><br>
 <</if>>
-<<deadwood-reblooms-dynamicblock 'deadwood-property-staff-payroll'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-staff-payroll'>>
   <<deadwood-reblooms-property-staff-menu>>
 <</deadwood-reblooms-dynamicblock>>
 <<language>>
@@ -379,7 +379,7 @@
 <</language>><br><br>
 <<set $NPCList[0].name_known to 1>><<saveNPC 0 _staff_key>>
 <<set _staff_result to null, _staff_note to null>>
-<<deadwood-reblooms-dynamicblock 'deadwood-property-staff-contract'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-staff-contract'>>
   <<set _staff to maplebirch.get('Finance').realEstate.staff>>
   <<set _role to _staff.selected>>
   <<set _contract to _staff.state?.contracts[_role] ?? { employed: false, paid_until: 0 }>>
@@ -419,19 +419,19 @@
       <<icon 'industry/payroll.png'>><<lanLink ['Pay the next week (0:05)', '续付一周工资 (0:05)']>>
         <<set _staff_result to maplebirch.get('Finance').realEstate.staff.renew(_role) ? 'renew-ok' : 'failed'>>
         <<if _staff_result is 'renew-ok'>><<pass 5>><</if>>
-        <<run maplebirch.get('Finance').refresh()>><<run Dynamic.render('deadwood-property-staff-contract')>>
+        <<run maplebirch.get('Finance').refresh()>><<run Dynamic.render('deadwood-reblooms-property-staff-contract')>>
       <</lanLink>><br>
     <</if>>
     <<refuseicon>><<lanLink ['End the employment (0:05)', '解除聘用 (0:05)']>>
       <<set _staff_result to maplebirch.get('Finance').realEstate.staff.dismiss(_role) ? 'dismiss-ok' : 'failed'>>
       <<if _staff_result is 'dismiss-ok'>><<pass 5>><</if>>
-      <<run Dynamic.render('deadwood-property-staff-contract')>>
+      <<run Dynamic.render('deadwood-reblooms-property-staff-contract')>>
     <</lanLink>><br>
   <<elseif _staff.available(_role) and $per_npc[_staff.key(_role)]>>
     <<icon _terms.icon>><<lanLink ['Hire and pay the first week (0:10)', '聘用并预付首周工资 (0:10)']>>
       <<set _staff_result to maplebirch.get('Finance').realEstate.staff.hire(_role) ? 'hire-ok' : 'failed'>>
       <<if _staff_result is 'hire-ok'>><<pass 10>><</if>>
-      <<run maplebirch.get('Finance').refresh()>><<run Dynamic.render('deadwood-property-staff-contract')>>
+      <<run maplebirch.get('Finance').refresh()>><<run Dynamic.render('deadwood-reblooms-property-staff-contract')>>
     <</lanLink>><br>
   <<elseif _staff_result is 'dismiss-ok'>>
     <<lanSwitch 'Return to the staff arrangements to meet another applicant.' '返回雇员安排，可以面试新的应聘者。'>><br>

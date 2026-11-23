@@ -76,7 +76,7 @@ class Sydney {
 
   public preInit(): void {
     this.core.npc.Pregnancy.add('Sydney', { canBePregnant: true });
-    this.core.dynamic.regStateEvent('gate', 'deadwood-sydney-science-inspection', {
+    this.core.dynamic.regStateEvent('gate', 'deadwood-reblooms-sydney-science-inspection', {
       extra: { passage: ['Science Lesson'] },
       action: () => {
         T.deadwood_science_event = V.schoolevent;

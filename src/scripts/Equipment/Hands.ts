@@ -152,11 +152,11 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     { pet: true }
   );
 
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-hand-capabilities', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-hand-capabilities', {
     cond: () => !!V.worn?.handheld && !!V.worn.handheld_left,
     action: () => maplebirch.get('Equipment')?.hands.refresh()
   });
-  maplebirch.dynamic.regTimeEvent('onBefore', ':deadwood-hand-capabilities', {
+  maplebirch.dynamic.regTimeEvent('onBefore', ':deadwood-reblooms-hand-capabilities', {
     action: () => maplebirch.get('Equipment')?.hands.refresh()
   });
 

@@ -211,7 +211,7 @@ class DeadwoodReblooms extends Module {
 
   public get wiki(): string {
     return this.guide.render(
-      'deadwood-guide',
+      'deadwood-reblooms-guide',
       lanSwitch(Hint_EN, Hint_CN),
       guideGroups.flatMap(group => {
         const category = lanSwitch(...group.title);
@@ -241,7 +241,7 @@ class DeadwoodReblooms extends Module {
   }
 
   public bindHint(): void {
-    const textbox = document.querySelector<HTMLInputElement>('#deadwood-guide-search input[type="text"]');
+    const textbox = document.querySelector<HTMLInputElement>('#deadwood-reblooms-guide-search input[type="text"]');
     const content = document.querySelector<HTMLElement>('#modhint-content');
     if (!textbox || !content) return;
     this.hint = this.guide.bind(textbox, content);

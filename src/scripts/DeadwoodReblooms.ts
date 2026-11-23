@@ -86,7 +86,7 @@ export default function (maplebirch: MaplebirchCore) {
       if (!V.options.maplebirch.mobile_history || !maplebirch.host.sugarcube.require().Config.history.controls) return '';
       const backward = document.getElementById('history-backward') as HTMLButtonElement | null;
       if (!backward) return '';
-      return `<button id="deadwood-mobile-history" type="button" class="stat deadwood-mobile-history"
+      return `<button id="deadwood-reblooms-mobile-history" type="button" class="stat deadwood-reblooms-mobile-history"
         ${backward.disabled ? 'disabled aria-disabled="true"' : ''} onclick="document.getElementById('history-backward')?.click()"><span class="fa" aria-hidden="true">&#xe825;</span></button>`;
     }
   );
@@ -96,14 +96,15 @@ export default function (maplebirch: MaplebirchCore) {
       if (!V.options.maplebirch.mobile_status_bars) return;
       const mobile = document.getElementById('mobileStats');
       if (!mobile) return;
-      for (const marker of mobile.querySelectorAll<HTMLElement>('mouse[data-deadwood-stat]')) {
+      for (const marker of mobile.querySelectorAll<HTMLElement>('mouse[data-deadwood-reblooms-stat]')) {
         const stat = marker.parentElement;
         if (!stat || stat.querySelector('.meter, .rightMeter')) continue;
-        const name = marker.dataset.deadwoodStat === 'fatigue' ? 'tiredness' : marker.dataset.deadwoodStat;
+        const statKey = marker.dataset.deadwoodRebloomsStat;
+        const name = statKey === 'fatigue' ? 'tiredness' : statKey;
         const source = document.getElementById(`${name}caption`)?.querySelector<HTMLElement>('.meter, .rightMeter');
         if (!source) continue;
         const meter = source.cloneNode(true) as HTMLElement;
-        meter.className = 'meter deadwood-mobile-status-bar';
+        meter.className = 'meter deadwood-reblooms-mobile-status-bar';
         meter.removeAttribute('id');
         for (const child of meter.querySelectorAll('[id]')) child.removeAttribute('id');
         meter.setAttribute('role', 'meter');
@@ -113,7 +114,7 @@ export default function (maplebirch: MaplebirchCore) {
         const width = Number.parseFloat(meter.querySelector<HTMLElement>('div')?.style.width ?? '0');
         meter.setAttribute('aria-valuenow', String(Number.isFinite(width) ? Math.clamp(width, 0, 100) : 0));
         stat.append(meter);
-        stat.classList.add('deadwood-mobile-status');
+        stat.classList.add('deadwood-reblooms-mobile-status');
       }
     });
     return '';
@@ -148,7 +149,7 @@ export default function (maplebirch: MaplebirchCore) {
       mobileStats: [
         {
           srcmatch: /(<<mobileStatsColor "(pain|arousal|fatigue|stress|innocence|trauma|control|allure|drunk|drugged|hallucinogen)">>[\s\S]*?<mouse class="tooltip-centertop")/g,
-          to: '$1 data-deadwood-stat="$2"',
+          to: '$1 data-deadwood-reblooms-stat="$2"',
           expected: 11
         }
       ],

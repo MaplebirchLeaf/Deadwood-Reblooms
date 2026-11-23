@@ -27,7 +27,8 @@ class TableView {
     private readonly game: Holdem | ThreeCard,
     private readonly cashTable?: CashTableView
   ) {
-    this.root.id = mode === 'private' ? 'deadwood-private-cards' : mode === 'watch' ? 'deadwood-poker-watch' : mode === 'holdem' ? 'deadwood-holdem' : 'deadwood-three-card';
+    this.root.id =
+      mode === 'private' ? 'deadwood-reblooms-private-cards' : mode === 'watch' ? 'deadwood-reblooms-poker-watch' : mode === 'holdem' ? 'deadwood-reblooms-holdem' : 'deadwood-reblooms-three-card';
     const widget = cashTable?.widget ?? (['watch', 'private'].includes(mode) ? `<<deadwood-reblooms-poker-holdem-view '${mode}'>>` : `<<deadwood-reblooms-poker-${mode}-view>>`);
     this.root.append(core.SugarCube.Wikifier.wikifyEval(widget));
     for (const spot of this.root.querySelectorAll<HTMLElement>('[data-cards]')) {
@@ -72,7 +73,7 @@ class TableView {
     const passage = this.mode === 'holdem' ? holdemPassage : threeCardPassage;
     if (this.core.passage.title === passage) {
       if (action === 'seats' || (this.mode === 'holdem' && action === 'join') || (this.mode === 'three' && ['ante', 'look'].includes(action))) {
-        this.core.SugarCube.Wikifier.wikifyEval(`<<run Dynamic.render('${this.mode === 'holdem' ? 'deadwood-holdem-panel' : 'deadwood-three-card-panel'}')>>`);
+        this.core.SugarCube.Wikifier.wikifyEval(`<<run Dynamic.render('${this.mode === 'holdem' ? 'deadwood-reblooms-holdem-panel' : 'deadwood-reblooms-three-card-panel'}')>>`);
       } else this.core.SugarCube.Engine.play(action === 'cashout' ? casinoPassage : passage);
     }
   }

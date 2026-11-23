@@ -1,7 +1,7 @@
 // ./src/scripts/Breakthroughs/OrphanEvents.ts
 
 export default function OrphanEvents(maplebirch: typeof window.maplebirch): void {
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-ominous-mirror', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-ominous-mirror', {
     extra: { passage: ['Mirror'] },
     output: 'deadwood-reblooms-ominous-mirror-entry',
     cond: () =>

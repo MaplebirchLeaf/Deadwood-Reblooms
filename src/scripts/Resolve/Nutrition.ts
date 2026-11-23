@@ -12,16 +12,16 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
 
   function selectProduct(event: MouseEvent): void {
     if (!(event.target instanceof Element)) return;
-    const tile = event.target.closest<HTMLButtonElement>('#journalInv button.deadwood-nutrition-product');
+    const tile = event.target.closest<HTMLButtonElement>('#journalInv button.deadwood-reblooms-nutrition-product');
     if (!tile) return;
     const key = tile.dataset.product;
     const grid = tile.parentElement;
     if (!key || !grid || !meals.canEat || !meals.portable(key)) return;
 
-    const previous = grid.querySelector('button.deadwood-nutrition-product.selected');
+    const previous = grid.querySelector('button.deadwood-reblooms-nutrition-product.selected');
     previous?.classList.remove('selected');
     previous?.setAttribute('aria-expanded', 'false');
-    grid.closest('details')?.querySelector('.deadwood-nutrition-product-details')?.remove();
+    grid.closest('details')?.querySelector('.deadwood-reblooms-nutrition-product-details')?.remove();
     if (previous === tile) return;
 
     // 详情贴在所选格的整行下面，避免拆开这一排图标。
@@ -29,7 +29,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     const rowTop = tile.offsetTop;
     while (last.nextElementSibling instanceof HTMLElement && last.nextElementSibling.offsetTop === rowTop) last = last.nextElementSibling;
     const details = document.createElement('div');
-    details.className = 'itemInventory itemDetails deadwood-nutrition-product-details';
+    details.className = 'itemInventory itemDetails deadwood-reblooms-nutrition-product-details';
     new maplebirch.SugarCube.Wikifier(details, `<<deadwood-reblooms-nutrition-product-details ${JSON.stringify(key)}>>`);
     // 选在最后一排时，把详情接在格子外，保留原版少量物品时的列宽。
     (last.nextElementSibling ? last : grid).after(details);
@@ -37,7 +37,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     tile.setAttribute('aria-expanded', 'true');
     details.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
-    details.querySelector('a.deadwood-nutrition-consume')?.addEventListener(
+    details.querySelector('a.deadwood-reblooms-nutrition-consume')?.addEventListener(
       'click',
       event => {
         event.preventDefault();
@@ -68,7 +68,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
         {
           // 原版每次展开日志都会登记此监听，重复打开会重绘同一产品列表多次。
           src: 'jQuery(document).on("change", "#listbox--invdisplay", function (e) {',
-          to: 'jQuery(document).off("change.deadwoodProducts", "#listbox--invdisplay").on("change.deadwoodProducts", "#listbox--invdisplay", function (e) {\n\t\t\t\tthis.closest("details")?.querySelector(".deadwood-nutrition-product-details")?.remove();',
+          to: 'jQuery(document).off("change.deadwoodProducts", "#listbox--invdisplay").on("change.deadwoodProducts", "#listbox--invdisplay", function (e) {\n\t\t\t\tthis.closest("details")?.querySelector(".deadwood-reblooms-nutrition-product-details")?.remove();',
           expected: 1
         },
         {

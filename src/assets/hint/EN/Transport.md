@@ -2,13 +2,13 @@
 
 Bicycles suit short trips. You need the appropriate qualification to ride a motorcycle or drive a car. Some cars can also carry cargo or work as taxis. Apply for a provisional licence at the Elk Street driving school. After buying, remember where you parked and choose destinations from the vehicle's street menu.
 
-| Goal                            | Prepare                                                | Read next                                   |
-| ------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| Cycle around town               | Bicycle, suitable route and working condition          | Buying and using vehicles; Roads and trails |
-| Drive a motor vehicle           | ID, qualification and fuel                             | Learning to drive; Parking and maintenance  |
-| Give someone a lift             | Nearby car, spare seat, fuel and a compatible schedule | Companions and homes                        |
-| Work as a taxi driver           | Full car licence, ID and registration fee              | Taxi work                                   |
-| Move cargo or arrange an escape | A suitable vehicle with cargo space or passenger seats | [Street Life](#deadwood-guide-StreetLife)   |
+| Goal                            | Prepare                                                | Read next                                          |
+| ------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| Cycle around town               | Bicycle, suitable route and working condition          | Buying and using vehicles; Roads and trails        |
+| Drive a motor vehicle           | ID, qualification and fuel                             | Learning to drive; Parking and maintenance         |
+| Give someone a lift             | Nearby car, spare seat, fuel and a compatible schedule | Companions and homes                               |
+| Work as a taxi driver           | Full car licence, ID and registration fee              | Taxi work                                          |
+| Move cargo or arrange an escape | A suitable vehicle with cargo space or passenger seats | [Street Life](#deadwood-reblooms-guide-StreetLife) |
 
 The journal shows where you parked, your current booking and the next step at the driving school. Mod statistics shows lessons completed, licences held and taxi pay collected.
 

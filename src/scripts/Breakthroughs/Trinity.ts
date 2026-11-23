@@ -4,11 +4,11 @@ export default function (maplebirch: typeof window.maplebirch) {
   const transformation = maplebirch.char.transformation as typeof maplebirch.char.transformation & TrinityTransformation;
   const active = () => maplebirch.get('Breakthroughs')?.divineTransformations.trinity === true && V.settings.transformDivineEnabled;
 
-  transformation.hooks.change.add('deadwood-trinity', context => {
+  transformation.hooks.change.add('deadwood-reblooms-trinity', context => {
     if (active() && ['angel', 'fallen', 'demon'].includes(context.name) && context.change < 0) context.change = 0;
   });
   transformation.hooks.divine.add(
-    'deadwood-trinity',
+    'deadwood-reblooms-trinity',
     context => {
       if (!active()) return;
       // 各形态每次只结算一次，沿用原版阶段、部件与提示。
@@ -96,7 +96,7 @@ export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.patch.traits.add({
     title: 'Transformation Traits',
     name: () => maplebirch.t('deadwood-reblooms:Breakthroughs:divineTransformations:trait:trinity:name'),
-    colour: () => `deadwood-trinity${V.options.textAnimsAll ? ' deadwood-trinity-animated' : ''}`,
+    colour: () => `deadwood-reblooms-trinity${V.options.textAnimsAll ? ' deadwood-reblooms-trinity-animated' : ''}`,
     has: () => maplebirch.get('Breakthroughs')!.divineTransformations.trinity,
     text: () => maplebirch.t('deadwood-reblooms:Breakthroughs:divineTransformations:trait:trinity:text')
   });

@@ -27,7 +27,7 @@ class LifeSimulation extends Module {
     Achievements(this.core, 'LifeSimulation');
     this.pool_party.preInit();
     this.bodyGrowth.preInit();
-    this.core.dynamic.regTimeEvent('onHour', ':deadwood-school-locker', { exact: true, action: () => this.school.checkLocker() });
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-locker', { exact: true, action: () => this.school.checkLocker() });
     this.gym.preInit();
   }
 }

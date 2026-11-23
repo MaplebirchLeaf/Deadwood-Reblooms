@@ -80,7 +80,7 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
   });
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-harbour-journal', 'deadwood-reblooms-pirate-raid-journal', 'deadwood-reblooms-ghostship-journal');
   // 实际离船时收束囚禁，保留当前页面的剧情与出口。
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-ghostship-interrupted', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-ghostship-interrupted', {
     cond: () => V.MoreTransformations?.harbour?.captivity?.active && !maplebirch.passage.title.startsWith('Deadwood Reblooms Ghost Ship '),
     action: () => {
       maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-ghostship-release "interrupted">>');

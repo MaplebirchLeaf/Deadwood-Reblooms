@@ -88,16 +88,16 @@ export default class OrchardView {
     root: HTMLElement
   ) {
     this.notice = orchard.notice;
-    root.id = 'deadwood-orchard';
-    this.grid.className = 'deadwood-orchard-grid';
-    this.tray.className = 'deadwood-orchard-tools';
-    this.detail.className = 'deadwood-orchard-detail';
+    root.id = 'deadwood-reblooms-orchard';
+    this.grid.className = 'deadwood-reblooms-orchard-grid';
+    this.tray.className = 'deadwood-reblooms-orchard-tools';
+    this.detail.className = 'deadwood-reblooms-orchard-detail';
     this.detail.setAttribute('aria-live', 'polite');
     const scene = document.createElement('div');
-    scene.className = 'deadwood-orchard-scene';
+    scene.className = 'deadwood-reblooms-orchard-scene';
     scene.append(this.grid, this.tray);
-    this.supplies.className = 'deadwood-orchard-supplies';
-    this.summary.className = 'deadwood-orchard-summary';
+    this.supplies.className = 'deadwood-reblooms-orchard-supplies';
+    this.summary.className = 'deadwood-reblooms-orchard-summary';
     root.append(scene, this.summary, this.detail, this.supplies);
     for (const [tool, en, cn] of tools) {
       let dropped = false;
@@ -125,7 +125,7 @@ export default class OrchardView {
         this.render();
         button.setPointerCapture(event.pointerId);
         ghost = this.toolIcon(tool);
-        ghost.id = 'deadwood-orchard-drag';
+        ghost.id = 'deadwood-reblooms-orchard-drag';
         document.body.append(ghost);
         ghost.style.left = `${event.clientX - 15}px`;
         ghost.style.top = `${event.clientY - 15}px`;
@@ -201,7 +201,7 @@ export default class OrchardView {
       const label = `${index + 1} · ${tree ? `${lanSwitch(species[tree.species].name[0], species[tree.species].name[1])} · ${stages[stage]}` : lanSwitch('Empty', '空地')}`;
       const button = this.button('', () => this.apply(index));
       button.dataset.orchardTree = String(index);
-      button.className = 'deadwood-orchard-plot';
+      button.className = 'deadwood-reblooms-orchard-plot';
       button.classList.toggle('watered', !!tree?.moisture);
       button.classList.toggle('fertilised', !!tree?.fertiliser || soil.quality > soil.base_quality);
       button.classList.toggle('ready', this.orchard.ripe(tree));
@@ -213,9 +213,9 @@ export default class OrchardView {
         if (this.orchard.ripe(tree)) {
           const type = tree.fruit.some(crop => crop.type === 'blood_lemon') ? 'blood_lemon' : tree.fruit[0].type;
           const fruit = fruitImage(type);
-          fruit.className = 'deadwood-orchard-fruit';
+          fruit.className = 'deadwood-reblooms-orchard-fruit';
           const count = document.createElement('span');
-          count.className = 'deadwood-orchard-count';
+          count.className = 'deadwood-reblooms-orchard-count';
           count.textContent = String(tree.fruit.reduce((total, crop) => total + crop.amount, 0));
           count.setAttribute('aria-hidden', 'true');
           button.append(fruit, count);
@@ -374,7 +374,7 @@ export default class OrchardView {
     if (next !== -1 && this.orchard.canWork && !(this.site === 'farm' && this.orchard.farmInterrupted)) {
       const minutes = Math.min(clearingStepMinutes, this.orchard.state.clearing[this.site][next]);
       const clearing = document.createElement('div');
-      clearing.className = 'deadwood-orchard-clearing';
+      clearing.className = 'deadwood-reblooms-orchard-clearing';
       clearing.append(
         this.toolIcon('shovel'),
         this.link(lanSwitch(`Clear more land (0:${String(minutes).padStart(2, '0')})`, `继续开垦土地 (0:${String(minutes).padStart(2, '0')})`), () => this.perform(next, 'shovel')),

@@ -81,8 +81,8 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
     if (now >= rainBath && shrine.rain_at < rainBath && shrine.rain_at > shrine.bathed_at) shrine.bathed_at = rainBath;
     if (Weather.precipitation === 'rain' && ['forest_raven_shrine', 'raven_shrine_garden'].includes(maplebirch.npc.Schedule.location.Tsukihan)) shrine.rain_at = now;
   };
-  for (const phase of ['onBefore', 'onAfter'] as const) maplebirch.dynamic.regTimeEvent(phase, 'deadwood-tsukihan-bathing', { action: bathing });
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-tsukihan-bathing', { action: bathing });
+  for (const phase of ['onBefore', 'onAfter'] as const) maplebirch.dynamic.regTimeEvent(phase, 'deadwood-reblooms-tsukihan-bathing', { action: bathing });
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-tsukihan-bathing', { action: bathing });
 
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-tsukihan-town-link', passage: ['Shopping Centre'] });
 

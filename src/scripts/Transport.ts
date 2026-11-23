@@ -16,7 +16,7 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
       Widgets: [
         {
           src: '<<set $map.location to _args[0]>>',
-          applybefore: "<<if $passage.endsWith(' Street') and !_args[1]>><<dynamic 'deadwood-transport-entry' 'deadwood-reblooms-transport-entry'>><</if>>",
+          applybefore: "<<if $passage.endsWith(' Street') and !_args[1]>><<dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'>><</if>>",
           expected: 1
         }
       ]
@@ -61,7 +61,7 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
     );
   }
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-transport-places', passage: ['Harvest Street', 'Elk Street', 'Shopping Centre'] });
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [1, 'deadwood-transport-places 1'], passage: 'Harvest Street' });
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [1, 'deadwood-reblooms-transport-places 1'], passage: 'Harvest Street' });
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     {

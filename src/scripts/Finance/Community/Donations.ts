@@ -20,7 +20,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
     }
   });
   // 已渲染的正常图书馆场景追加项目成果，原版昏厥、对峙等导航仍有优先权。
-  maplebirch.dynamic.regStateEvent('append', ':deadwood-school-donation-supplies', {
+  maplebirch.dynamic.regStateEvent('append', ':deadwood-reblooms-school-donation-supplies', {
     extra: { passage: ['School Library'] },
     cond: () => !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && !V.nextPassageCheck && maplebirch.get('Finance')?.donations.school.ready === true,
     output: 'deadwood-reblooms-school-donation-school'
@@ -30,7 +30,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
     ['hospital', ['Hospital Foyer'], 'deadwood-reblooms-hospital-donation-supplies'],
     ['orphanage', ['Orphanage'], 'deadwood-reblooms-orphanage-donation-hall']
   ] as const) {
-    maplebirch.dynamic.regStateEvent('append', `:deadwood-${fund}-donation-supplies`, {
+    maplebirch.dynamic.regStateEvent('append', `:deadwood-reblooms-${fund}-donation-supplies`, {
       extra: { passage: [...passage] },
       cond: () => !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && !V.nextPassageCheck && maplebirch.get('Finance')?.donations.aid.ready(fund) === true,
       output

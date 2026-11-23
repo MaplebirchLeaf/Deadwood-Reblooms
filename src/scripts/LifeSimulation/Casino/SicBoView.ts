@@ -61,7 +61,7 @@ export function sicBoView(game: SicBo): HTMLElement {
   void (async () => {
     // The macro appends this node after the current synchronous call returns.
     await Promise.resolve();
-    const controls = stage.closest<HTMLElement>('#deadwood-sic-bo');
+    const controls = stage.closest<HTMLElement>('#deadwood-reblooms-sic-bo');
     if (!controls) {
       stage.dataset.reveal = 'ready';
       return;

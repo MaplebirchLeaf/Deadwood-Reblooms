@@ -19,7 +19,7 @@ export default class BlackjackView {
     private readonly game: Blackjack,
     private readonly cashTable?: { context: string; action: (action: string, value: string) => boolean }
   ) {
-    this.root.id = 'deadwood-blackjack';
+    this.root.id = 'deadwood-reblooms-blackjack';
     const table = document.createElement('div');
     table.className = 'blackjack-table';
     const state = game.state;
@@ -48,7 +48,7 @@ export default class BlackjackView {
         this.core.SugarCube.Wikifier.wikifyEval(`<<${macro} '${action}' ${JSON.stringify(button.dataset.value ?? '')}>>`);
         if (this.core.passage.title === blackjackPassage) {
           if (['bet', 'wager', 'decline', 'reset'].includes(action)) {
-            this.core.SugarCube.Wikifier.wikifyEval("<<run Dynamic.render('deadwood-blackjack-panel')>>");
+            this.core.SugarCube.Wikifier.wikifyEval("<<run Dynamic.render('deadwood-reblooms-blackjack-panel')>>");
             if (['wager', 'reset'].includes(action)) {
               // 牌桌只刷新侧栏，衣柜的保暖预览节点不在当前页面。
               this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarimg>><<updatesidebardescription>><<updateallure>>');

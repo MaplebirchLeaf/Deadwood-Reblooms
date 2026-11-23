@@ -55,16 +55,16 @@ export default class Orchard {
 
   public preInit(): void {
     // 天气变化时及时补水。再次读入同一雨天存档不会重触发 onEnter，推进前仍需核对。
-    this.core.dynamic.regWeatherEvent(':deadwood-orchard-rain', {
+    this.core.dynamic.regWeatherEvent(':deadwood-reblooms-orchard-rain', {
       condition: () => !!V.Countryside?.orchard && !V.statFreeze,
       precip: 'rain',
       onEnter: () => this.advance()
     });
-    this.core.dynamic.regTimeEvent('onBefore', ':deadwood-orchard-sync', {
+    this.core.dynamic.regTimeEvent('onBefore', ':deadwood-reblooms-orchard-sync', {
       action: () => this.advance()
     });
     // 只在跨日时结算生长，单次跨过多天仍由 advance 按日期逐日处理。
-    this.core.dynamic.regTimeEvent('onDay', ':deadwood-orchard-growth', {
+    this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-orchard-growth', {
       exact: true,
       action: () => {
         this.advance();
@@ -78,8 +78,8 @@ export default class Orchard {
         this.partnership.settle(Math.floor(Time.days), committed);
       }
     });
-    this.core.dynamic.regTimeEvent('onHour', ':deadwood-orchard-worker', { exact: true, action: () => this.advance() });
-    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-orchard-travel', {
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-orchard-worker', { exact: true, action: () => this.advance() });
+    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-orchard-travel', {
       cond: data => data.direction === 'forward',
       action: () => this.advance()
     });

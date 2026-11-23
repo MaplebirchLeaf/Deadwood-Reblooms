@@ -14,7 +14,7 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     if (!slots) return;
     const currentPassage = maplebirch.passage.title;
     const root = document.createElement('div');
-    root.id = 'deadwood-slot-machine';
+    root.id = 'deadwood-reblooms-slot-machine';
     const reels = document.createElement('div');
     reels.className = 'slot-reels';
     reels.setAttribute('aria-hidden', 'true');

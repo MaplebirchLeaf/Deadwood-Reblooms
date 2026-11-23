@@ -10,4 +10,4 @@ Choose a second compatible item in the wardrobe's **Handheld** category and use 
 
 Borrow a whip or baton through the original temple process. In a suitable forced tentacle encounter, use a free hand to select a tentacle, vine, root, shoot or tendril and strike. Proficiency improves the effect, and selecting the weapon with both hands still strikes only once.
 
-Select a tentacle target in mixed encounters too. Other weapons are covered in [Street Life](#deadwood-guide-StreetLife).
+Select a tentacle target in mixed encounters too. Other weapons are covered in [Street Life](#deadwood-reblooms-guide-StreetLife).

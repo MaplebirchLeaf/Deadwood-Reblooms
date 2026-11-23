@@ -45,15 +45,15 @@ class BirdTower extends Module {
       for (const child of this.all) this.init(child.childId);
     };
     // 进入段落先补齐鹰崽数据，onBefore 覆盖同页孵化后立即推进时间的情况。
-    this.core.dynamic.regStateEvent('gate', 'deadwood-birdtower-init', { priority: 10, action: init });
-    this.core.dynamic.regStateEvent('gate', 'deadwood-birdtower-return', {
+    this.core.dynamic.regStateEvent('gate', 'deadwood-reblooms-birdtower-init', { priority: 10, action: init });
+    this.core.dynamic.regStateEvent('gate', 'deadwood-reblooms-birdtower-return', {
       extra: { passage: ['Bird Tower'] },
       cond: () => !!this.state?.daily,
       action: () => (this.returned = this.returnHunters),
       output: 'deadwood-reblooms-birdtower-hunters-return'
     });
-    this.core.dynamic.regTimeEvent('onBefore', ':deadwood-birdtower-init', { action: init });
-    this.core.dynamic.regTimeEvent('onDay', ':deadwood-birdtower-daily', {
+    this.core.dynamic.regTimeEvent('onBefore', ':deadwood-reblooms-birdtower-init', { action: init });
+    this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-birdtower-daily', {
       exact: true,
       action: data => {
         const previous = data.prevDate?.timeStamp ?? Time.date.timeStamp - TimeConstants.secondsPerDay;
@@ -63,7 +63,7 @@ class BirdTower extends Module {
       }
     });
     // 狩猎队伍在外时按实际秒数累计，只在身处鹰塔、荒原或城堡时计时。
-    this.core.dynamic.regTimeEvent('onAfter', ':deadwood-birdtower-hunt-timer', {
+    this.core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-birdtower-hunt-timer', {
       action: data => {
         if (V.replayScene || V.statFreeze || !['tower', 'moor', 'castle'].includes(V.location)) return;
         const seconds = Number(data.diffSeconds);

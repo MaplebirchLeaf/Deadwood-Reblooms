@@ -9,7 +9,7 @@ const packageDir = path.join(rootDir, 'package');
 const info = await modPackageInfo(rootDir);
 const suffixes = ['audio', ...IMAGE_PACKS.map(pack => pack.suffix)];
 const zipNames = [info.baseName, ...suffixes.map(suffix => `${info.name}-${suffix}-${info.gameVersion}-v${info.version}`)].map(name => `${name}.mod.zip`);
-const temporaryDir = await mkdtemp(path.join(os.tmpdir(), 'deadwood-protected-release-'));
+const temporaryDir = await mkdtemp(path.join(os.tmpdir(), 'deadwood-reblooms-protected-release-'));
 
 try {
   for (const zipName of zipNames) {

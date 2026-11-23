@@ -219,7 +219,7 @@ export default class Medicine {
 
     this.core.dynamic.regStateEvent('gate', 'resolve-medicine-sale', {
       forceExit: true,
-      cond: () => Boolean(this.core.get('Resolve')) && MEDICINES.some(item => V.pharmacyItem?.type === `deadwood-${item.id}`),
+      cond: () => Boolean(this.core.get('Resolve')) && MEDICINES.some(item => V.pharmacyItem?.type === `deadwood-reblooms-${item.id}`),
       output: 'deadwood-reblooms-medicine-sale',
       extra: { passage: ['Pharmacy Sale'] }
     });

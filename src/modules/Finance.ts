@@ -354,7 +354,7 @@ class Finance extends Module {
     this.company.ascension.preInit();
     this.collection.preInit();
     // 其他入口直接跳到收养剧情时，也要在庄园初始化前保留书面决定。
-    this.core.dynamic.regStateEvent('gate', 'deadwood-orphanage-avery-adoption-block', {
+    this.core.dynamic.regStateEvent('gate', 'deadwood-reblooms-orphanage-avery-adoption-block', {
       extra: { passage: ['Mansion Intro Orphanage', 'Mansion Intro'] },
       forceExit: true,
       cond: () => this.orphanage.blocksAdoption,

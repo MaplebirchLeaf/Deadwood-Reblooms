@@ -6,7 +6,7 @@ export const npc_size_patch = {
 
 export default function (maplebirch: typeof window.maplebirch) {
   // 原版 effects 尚未覆盖增长到 7、缩回 6，在正文前提示并消费对应消息。
-  maplebirch.dynamic.regStateEvent('gate', 'deadwood-size-seven-change', {
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-size-seven-change', {
     cond: () => !!V.effectsmessage && !V.statFreeze && !V.silenceNotifications && (V.penisgrowthmessage === 7 || V.penisshrinkmessage === 6),
     output: 'deadwood-reblooms-size-seven-change'
   });

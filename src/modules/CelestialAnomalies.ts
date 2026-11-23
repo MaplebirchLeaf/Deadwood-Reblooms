@@ -82,7 +82,7 @@ class CelestialAnomalies extends Module {
     this.solarEclipse.preInit();
     this.meteorShower.preInit();
     // 跳转前的日历只保留当时的未来时段，向过去跳转时需从保存的种子重算。
-    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-celestial-calendar', {
+    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-celestial-calendar', {
       action: data => {
         const rewind = data.direction === 'backward';
         this.solarEclipse.refresh(rewind);

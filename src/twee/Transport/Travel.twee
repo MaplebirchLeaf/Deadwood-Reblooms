@@ -1,5 +1,5 @@
 :: Deadwood Reblooms Transport Menu
-<<deadwood-reblooms-dynamicblock 'deadwood-transport-menu'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-menu'>>
 <<set _transport to maplebirch.get('Transport')>>
 <<deadwood-reblooms-transport-notice>>
 <<if !_transport.point or !_transport.vehicle or !_transport.nearby.includes(_transport.vehicle)>>
@@ -18,14 +18,14 @@
       <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<deadwood-reblooms-transport-money _transport.vehicle.arrears>><br>
       <<if $money gte _transport.vehicle.arrears>>
         <<shopicon 'register'>><<lanLink ['Pay cash', '用现金补缴']>>
-          <<if maplebirch.get('Transport').maintenance.pay('cash')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-menu')>><</if>>
+          <<if maplebirch.get('Transport').maintenance.pay('cash')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <<else>>
         <span class='grey'><<lanSwitch 'You do not have enough cash to clear the upkeep.' '随身现金不足以结清保养欠费。'>></span><br>
       <</if>>
       <<if maplebirch.get('Finance')?.state.bank.opened and maplebirch.get('Finance').state.bank.balance gte _transport.vehicle.arrears>>
         <<icon 'finance/bank-withdraw.png'>><<lanLink ['Pay from your bank account', '从银行账户补缴']>>
-          <<if maplebirch.get('Transport').maintenance.pay('bank')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-transport-menu')>><</if>>
+          <<if maplebirch.get('Transport').maintenance.pay('bank')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <</if>><br>
     <</if>>
@@ -45,7 +45,7 @@
       <<for _passenger range _transport.companions.available>>
         <<capture _passenger>>
           <<socialiseicon 'ask'>><<lanLink `lanSwitch(_passenger, {Robin: '罗宾', Whitney: '惠特尼', Kylar: '凯拉尔', Sydney: '悉尼'}[_passenger])`>>
-            <<run maplebirch.get('Transport').companions.invite(_passenger)>><<run Dynamic.render('deadwood-transport-menu')>>
+            <<run maplebirch.get('Transport').companions.invite(_passenger)>><<run Dynamic.render('deadwood-reblooms-transport-menu')>>
           <</lanLink>><<if $Transport.passengers.includes(_passenger)>> <span class='green'><<lanSwitch '(coming along)' '（一同出发）'>></span><</if>><br>
         <</capture>>
       <</for>><br>
@@ -59,12 +59,12 @@
       <<if _transport.vehicle.garage>>
         <<icon `'transport/' + _transport.model.id + '.png'`>><<lanLink ['Move it out of the garage', '移出车库']>>
           <<run maplebirch.get('Transport').park(false)>>
-          <<run Dynamic.render('deadwood-transport-menu')>>
+          <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
         <</lanLink>><br>
       <<elseif _transport.garage.used lt _transport.garage.capacity>>
         <<icon 'property/garage.png'>><<lanLink ['Put it in the garage', '存入车库']>>
           <<run maplebirch.get('Transport').park(true)>>
-          <<run Dynamic.render('deadwood-transport-menu')>>
+          <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
         <</lanLink>><br>
       <<else>>
         <span class='purple'><<lanSwitch 'These spaces are full.' '此类车位已经停满了。'>></span><br>
@@ -75,7 +75,7 @@
       <<if _transport.fuel.refillAmount gt 0>>
         <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Refuel from a can', '用油桶补油') + ' (' + Math.floor(_transport.fuel.terms.refill_minutes / 60) + ':' + String(_transport.fuel.terms.refill_minutes % 60).padStart(2, '0') + ')'`>>
           <<if maplebirch.get('Transport').fuel.refill() and $passage is 'Deadwood Reblooms Transport Menu'>>
-            <<run Dynamic.render('deadwood-transport-status')>><<run Dynamic.render('deadwood-transport-menu')>>
+            <<run Dynamic.render('deadwood-reblooms-transport-status')>><<run Dynamic.render('deadwood-reblooms-transport-menu')>>
           <</if>>
         <</lanLink>><br>
       <</if>><br>
@@ -158,11 +158,11 @@
 <</deadwood-reblooms-dynamicblock>>
 
 :: Deadwood Reblooms Transport Travel
-<<deadwood-reblooms-dynamicblock 'deadwood-transport-travel'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-travel'>>
 <<set _transport to maplebirch.get('Transport')>>
 <<if $Transport.trip and !$Transport.trip.settled>>
   <<run _transport.completeTrip()>>
-  <<if $passage is 'Deadwood Reblooms Transport Travel'>><<run Dynamic.render('deadwood-transport-status')>><</if>>
+  <<if $passage is 'Deadwood Reblooms Transport Travel'>><<run Dynamic.render('deadwood-reblooms-transport-status')>><</if>>
 <</if>>
 <<if $passage is 'Deadwood Reblooms Transport Travel'>>
   <<if _transport.events.policeArrested>>
@@ -415,7 +415,7 @@
     danube: [['stonework', 'Compare the old houses from the pavement', '沿街看看旧宅的建筑细节'], ['quiet', 'Talk on the quieter side of the street', '到清静些的街边说说话']],
     high: [['advert', 'Read the shop-window advertisement together', '一起读读橱窗里的广告'], ['furniture', 'Compare the furniture and prices', '比较家具和价钱']]
   }[_date_trip.to]>>
-  <div id='deadwood-transport-date-options'>
+  <div id='deadwood-reblooms-transport-date-options'>
   <<for _date_option range _date_choices>><<capture _date_option _date_trip>>
     <<if _date_option[0] isnot 'arcade' or ($money gte 500 and $exposed lte 0 and !pcAreArmsBound('any') and ['day', 'dusk'].includes(Time.dayState) and Time.hour gte 9 and Time.hour * 60 + Time.minute + 20 lt 21 * 60)>>
       <<lanLink [_date_option[1] + ' (0:20)', _date_option[2] + ' (0:20)']>><<deadwood-reblooms-transport-date-action _date_option[0] _date_trip>><</lanLink>>
@@ -465,7 +465,7 @@
       <<case 'furniture'>><<mathsskill 1 'no_star'>>
     <</switch>>
   <</if>>
-  <<deadwood-reblooms-transport-next '#deadwood-transport-date-options'>>
+  <<deadwood-reblooms-transport-next '#deadwood-reblooms-transport-date-options'>>
   <<if $passage is 'Deadwood Reblooms Transport Date' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
   <<if $passage is 'Deadwood Reblooms Transport Date' and maplebirch.get('Transport') and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Transport Date'>><</if>>
 <</widget>>

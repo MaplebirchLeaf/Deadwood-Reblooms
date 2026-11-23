@@ -74,10 +74,10 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-header'>>
-  <<deadwood-reblooms-dynamicblock 'deadwood-transport-status'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-status'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<if _transport.vehicle and _transport.model and _transport.nearby.includes(_transport.vehicle)>>
-    <div class='characteristic-box-list deadwood-transport-status'>
+    <div class='characteristic-box-list deadwood-reblooms-transport-status'>
       <<characteristic-box `{name: lanSwitch('Condition', '车况'), icon: 'misc/icon/transport/service', currentValue: _transport.vehicle.condition, description: Math.max(_transport.vehicle.condition > 0 ? 1 : 0, Math.round(_transport.vehicle.condition)) + '%', color: _transport.vehicle.condition >= 75 ? 'green' : _transport.vehicle.condition >= 50 ? 'teal' : _transport.vehicle.condition >= 25 ? 'lblue' : 'red', meterColor: _transport.vehicle.condition >= 75 ? 'green' : _transport.vehicle.condition >= 50 ? 'teal' : _transport.vehicle.condition >= 25 ? 'lblue' : 'red', modifier: 100, modTypes: {good: [], bad: []}}`>>
       <<if _transport.model.tank gt 0>>
         <<set _transport_fuel_percent to _transport.vehicle.fuel / _transport.model.tank * 100>>
@@ -190,8 +190,8 @@
     <<goto 'Deadwood Reblooms Transport School'>>
   <<elseif maplebirch.passage.title is 'Deadwood Reblooms Transport School' and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$replayScene and !$statFreeze>>
     <!-- 预约失效时重新核对当前条件，避免保留一个没有回应的旧按钮。 -->
-    <<run Dynamic.render('deadwood-transport-school')>>
-    <<replace '#deadwood-transport-school-notice'>>
+    <<run Dynamic.render('deadwood-reblooms-transport-school')>>
+    <<replace '#deadwood-reblooms-transport-school-notice'>>
       <<if _school_booking_stale>>
         <span class='purple'><<lanSwitch 'The receptionist checks the booking again. "The arrangements have changed. Please choose again."' '前台重新核对预约。“安排已经变了，请重新选一项。”'>></span>
       <<elseif _school_booking_revision isnot $Transport.school.revision>>
@@ -315,7 +315,7 @@
 <<widget 'deadwood-reblooms-transport-vehicle-card' 'container'>>
   <<set _card_model to _args[0], _card_vehicle to _args[1] ?? null, _card_actions to _contents>>
   <<deadwood-reblooms-card `maplebirch.t(_card_model.name)` `maplebirch.t(_card_model.name)`>>
-    <div class='deadwood-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
+    <div class='deadwood-reblooms-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
     <div class='dr-finance-summary'>
       <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
       <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-reblooms-transport-money _card_model.weekly_upkeep>></span>
@@ -333,7 +333,7 @@
         <<if _card_model.tank gt 0>><span><<lanSwitch 'Fuel remaining' '剩余油量'>></span><span @class="_card_vehicle.fuel >= _card_model.tank / 4 ? 'blue' : 'red'"><<print _card_vehicle.fuel.toFixed(1)>> L</span><</if>>
       <</if>>
     </div>
-    <div class='deadwood-transport-actions'><<print _card_actions>></div>
+    <div class='deadwood-reblooms-transport-actions'><<print _card_actions>></div>
   <</deadwood-reblooms-card>>
 <</widget>>
 

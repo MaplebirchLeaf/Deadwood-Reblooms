@@ -72,26 +72,26 @@ export default class CompanyAvery {
       );
     });
     // 只有 PC 明确阻止人身下注后才改变结算与离场，默认四条原版赢家路线仍照常运行。
-    core.dynamic.regStateEvent('gate', ':deadwood-private-cards-guest-finish', {
+    core.dynamic.regStateEvent('gate', ':deadwood-reblooms-private-cards-guest-finish', {
       forceExit: true,
       cond: () => this.cards.present && !!V.avery_cards && this.state.cards_guest,
       output: 'deadwood-reblooms-private-cards-guest-finish',
       extra: { passage: ['Avery Cards 9'] }
     });
-    core.dynamic.regStateEvent('gate', ':deadwood-private-cards-bailey-guest', {
+    core.dynamic.regStateEvent('gate', ':deadwood-reblooms-private-cards-bailey-guest', {
       forceExit: true,
       cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze && !V.possessed && !!V.avery_cards && this.state.cards_guest,
       output: 'deadwood-reblooms-private-cards-bailey-guest',
       extra: { passage: ['Avery Cards Bailey 2'] }
     });
-    core.dynamic.regStateEvent('append', ':deadwood-company-avery-dream', {
+    core.dynamic.regStateEvent('append', ':deadwood-reblooms-company-avery-dream', {
       cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze,
       action: () => {
         this.state.dream_seen = true;
       },
       extra: { passage: ['Skyscraper Dream 4'] }
     });
-    core.dynamic.regTimeEvent('onDay', ':deadwood-company-avery-date', {
+    core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-company-avery-date', {
       exact: true,
       action: () => this.advanceDate()
     });

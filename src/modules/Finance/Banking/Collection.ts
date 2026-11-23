@@ -18,7 +18,7 @@ export default class Collection {
   public preInit(): void {
     const { core } = this.finance;
     // 追债只在小镇街道遇到，神殿、农场、战斗和昏厥流程不插入金融事件。
-    core.dynamic.regStateEvent('gate', 'deadwood-finance-collection', {
+    core.dynamic.regStateEvent('gate', 'deadwood-reblooms-finance-collection', {
       extra: { passage: ['High Street'] },
       forceExit: true,
       cond: () => !!V.Finance && core.get('Finance')!.collection.encounter,

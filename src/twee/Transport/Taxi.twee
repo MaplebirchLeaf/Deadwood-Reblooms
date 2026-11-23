@@ -2,7 +2,7 @@
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi>>
 <<set $Transport.origin to 'harvest', $Transport.shop to 'motors', $location to 'deadwood_transport_motors', $bus to 'harvest', $outside to 0>>
 <<lanSwitch 'Taxi desk' '出租车柜台'>><br><br>
-<<deadwood-reblooms-dynamicblock 'deadwood-taxi-desk'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-taxi-desk'>>
 <<deadwood-reblooms-taxi-notice>>
 <<if !_taxi.atDesk>>
   <<language>>
@@ -37,7 +37,7 @@
       <<if _taxi.canRegister>>
         <<icon 'transport/driver-registration.png'>><<lanLink ['Register (0:15)', '登记 (0:15)']>>
           <<if maplebirch.get('Transport').taxi.register() and $passage is 'Deadwood Reblooms Transport Taxi'>>
-            <<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-desk')>>
+            <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-desk')>>
           <</if>>
         <</lanLink>>
       <<elseif $id lte 0 or !$Transport.school.motor_vehicle.licensed>>
@@ -103,7 +103,7 @@
 <<else>>
   <<set $location to 'town', $bus to $Transport.origin, $outside to 1>>
 <</if>>
-<<deadwood-reblooms-dynamicblock 'deadwood-taxi-dispatch'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-taxi-dispatch'>>
 <<deadwood-reblooms-taxi-notice>>
 <<if !_taxi.active or !_taxi.available>>
   <<lanSwitch 'You are not at your working vehicle.' '你现在不在营运车辆旁。'>><br><br>
@@ -143,7 +143,7 @@
             <<if _taxi.canAccept(_booking.id)>>
               <<icon 'transport/taxi-booking.png'>><<lanLink ['Accept', '接单']>>
                 <<if maplebirch.get('Transport').taxi.accept(_booking.id)>><<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
-                <<else>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
+                <<else>><<run Dynamic.render('deadwood-reblooms-taxi-dispatch')>><</if>>
               <</lanLink>>
             <<else>>
               <span class='purple'><<lanSwitch 'Refuel before accepting this journey.' '油量不足以完成接客和送达，先去补油。'>></span>
@@ -153,7 +153,7 @@
       <</for>>
       <<if !_taxi.offers.length>><i><<lanSwitch 'Listen for the next booking.' '等待下一条派车消息。'>></i><br><</if>>
       <<icon 'transport/dispatch-radio.png'>><<lanLink ['Wait for bookings (0:05)', '等候派单 (0:05)']>>
-        <<if maplebirch.get('Transport').taxi.refresh() and $passage is 'Deadwood Reblooms Transport Taxi Dispatch'>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
+        <<if maplebirch.get('Transport').taxi.refresh() and $passage is 'Deadwood Reblooms Transport Taxi Dispatch'>><<run Dynamic.render('deadwood-reblooms-taxi-dispatch')>><</if>>
       <</lanLink>><br>
     <<else>>
       <span class='purple'><<lanSwitch 'You cannot drive at present. End the shift or arrange to return the company car.' '你现在无法继续驾驶，可以结束接单，或请车行收回营运车。'>></span><br>
@@ -166,12 +166,12 @@
       <</if>>
       <<icon 'transport/dispatch-radio.png'>><<lanLink `_taxi.fleet.stolen ? ['Report the theft and finish the shift (0:20)', '报告失窃并交班 (0:20)'] : ['Ask the company to collect the car (0:20)', '请车行收回营运车 (0:20)']`>>
         <<if maplebirch.get('Transport').taxi.finish(true) and $passage is 'Deadwood Reblooms Transport Taxi Dispatch'>>
-          <<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-dispatch')>>
+          <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-dispatch')>>
         <</if>>
       <</lanLink>> | <i><<lanSwitch 'Up to <<printmoney 3000>> deducted from shift earnings' '从本班收入中扣除回收费用，最高<<printmoney 3000>>'>></i><br>
     <<else>>
       <<icon `_taxi.state.shift.mode is 'fleet' ? 'transport/vehicle-keys.png' : 'transport/fare-meter.png'`>><<lanLink `_taxi.state.shift.mode is 'fleet' ? ['Return the keys and collect your pay', '交还钥匙并结算'] : ['Finish taking bookings', '结束接单']`>>
-        <<if maplebirch.get('Transport').taxi.finish()>><<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-dispatch')>><</if>>
+        <<if maplebirch.get('Transport').taxi.finish()>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-dispatch')>><</if>>
       <</lanLink>><br>
     <</if>>
   <</if>>
@@ -180,7 +180,7 @@
 
 :: Deadwood Reblooms Transport Taxi Pickup
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi>>
-<<deadwood-reblooms-dynamicblock 'deadwood-taxi-pickup'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-taxi-pickup'>>
 <<set _job to _taxi.state.job>>
 <<if _job and _taxi.available>>
   <<print '<<' + _job.to + 'icon>>'>><<lanSwitch 'Destination: ' '目的地：'>><<print _transport.catalog.name(_job.to)>> |
@@ -308,8 +308,8 @@
     <</switch>><<lanLink _board_label>>
       <<if maplebirch.get('Transport').taxi.board(_board_service)>>
         <<if maplebirch.get('Transport').startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>>
-        <<else>><<run Dynamic.render('deadwood-taxi-pickup')>><</if>>
-      <<elseif $passage is 'Deadwood Reblooms Transport Taxi Pickup'>><<run Dynamic.render('deadwood-taxi-pickup')>>
+        <<else>><<run Dynamic.render('deadwood-reblooms-taxi-pickup')>><</if>>
+      <<elseif $passage is 'Deadwood Reblooms Transport Taxi Pickup'>><<run Dynamic.render('deadwood-reblooms-taxi-pickup')>>
       <</if>>
     <</lanLink>>
   <</capture>>
@@ -323,7 +323,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-taxi-arrival'>>
-  <<deadwood-reblooms-dynamicblock 'deadwood-taxi-arrival'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-taxi-arrival'>>
   <<set _taxi_arrival to maplebirch.get('Transport').taxi, _taxi_job to _taxi_arrival.state.job>>
   <<if $Transport.trip.taxi is 'pickup'>>
     <<icon 'transport/taxi-booking.png'>><<lanLink ['Meet the passenger', '接乘客上车'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><br>
@@ -353,11 +353,11 @@
         <</switch>>
     <</language>><br><br>
     <<icon 'transport/fare-meter.png'>><<lanLink `_taxi_job.event is 'dispute' ? ['Insist on the agreed fare (0:03)', '重申约好的车费 (0:03)'] : ['Collect the fare', '结算车费']`>>
-      <<if maplebirch.get('Transport').taxi.pay()>><<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-arrival')>><</if>>
+      <<if maplebirch.get('Transport').taxi.pay()>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-arrival')>><</if>>
     <</lanLink>><<if _taxi_job.event is 'dispute'>> | <span class='teal'><<lanSwitch 'Skulduggery helps' '诡术有助于识破借口'>></span><</if>><br>
     <<if _taxi_job.event is 'dispute'>>
       <<icon 'pound.png'>><<lanLink ['Take the offered money', '收下对方给的钱']>>
-        <<if maplebirch.get('Transport').taxi.pay(true)>><<updatesidebarmoney>><<run Dynamic.render('deadwood-taxi-arrival')>><</if>>
+        <<if maplebirch.get('Transport').taxi.pay(true)>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-arrival')>><</if>>
       <</lanLink>><br>
     <</if>>
   <<elseif _taxi_arrival.state.receipt>>

@@ -144,7 +144,7 @@ After signing and following up, the four institutions take turns sending routine
 
 Buying out your own contract also blocks Avery from acquiring custody through Bailey. Withdrawing a refusal does not undo that buyout. Buying out only Robin's contract does not block your adoption storyline.
 
-Neither refusal nor buying out your contract blocks the separate **director or controlling shareholder mansion invitation** described in [Business and governance](#deadwood-guide-FinanceBusiness). That route opens the mansion without adoption or Avery paying your rent.
+Neither refusal nor buying out your contract blocks the separate **director or controlling shareholder mansion invitation** described in [Business and governance](#deadwood-reblooms-guide-FinanceBusiness). That route opens the mansion without adoption or Avery paying your rent.
 
 The vanilla invitation also requires progress through Avery's or Landry's artefact storyline, Avery still active, no existing mansion storyline, and a visit to the orphanage outside nighttime. You need at least **50 affection**, **400 housekeeping**, **6 known recipes**, and **6 completed dates**, plus an adoption score of **130**. The score is **housekeeping ÷ 20 + affection ÷ 2 + recipes × 2 + dates × 3**. Meeting only the four minimums gives **75**.
 

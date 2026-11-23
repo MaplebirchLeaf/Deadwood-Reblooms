@@ -99,7 +99,7 @@ The equipment works daily at **09:00**, bottling mature wine before refilling em
 
 Automatic deliveries need Robin at the shop to receive the stock: six bottles per trip, at most twelve a day, with <span class="gold">£5</span> freight taken directly from each trip's payment. The shop needs enough joint working funds to pay for the bottles, and the cabinet holds twenty-four. Manual deliveries have their usual rules and do not share the automatic twelve-bottle limit. Changes after 09:00 start the next day; switching work off is immediate. A farm attack pauses that day's production. The journal and statistics show equipment, recipe, work and reasons for pauses.
 
-You can also open your bottled wine at home. See [Homes and living](#deadwood-guide-FinanceHomes).
+You can also open your bottled wine at home. See [Homes and living](#deadwood-reblooms-guide-FinanceHomes).
 
 ### Later automation and transport
 

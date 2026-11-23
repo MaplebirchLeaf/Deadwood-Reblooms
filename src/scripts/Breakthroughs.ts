@@ -24,7 +24,7 @@ export default function (maplebirch: typeof window.maplebirch) {
   macro.create('lllwillpower', () => macro.statChange(`${lanSwitch('Willpower', '意志')}`, -3, 'lblue'));
 
   for (const boost of maplebirch.get('Breakthroughs')!.boosts) {
-    maplebirch.tool.patch.featBoosts.add('deadwood-' + boost.attribute, {
+    maplebirch.tool.patch.featBoosts.add('deadwood-reblooms-' + boost.attribute, {
       name: () => maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + boost.attribute + ':name'),
       required: [boost.feat],
       cost: boost.cost,
