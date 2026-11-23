@@ -19,6 +19,10 @@ export default class Market {
     return this.finance.state;
   }
 
+  private get robin() {
+    return this.finance.core.get('Romance') ? V.Romance?.robin : undefined;
+  }
+
   public get day(): number {
     return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
@@ -29,7 +33,7 @@ export default class Market {
     const securities = (finance.securities ??= this.loadCatalog());
     return securities.filter(item => {
       if (item.symbol === 'ALF') return Number(V.farm_stage) >= 7;
-      if (item.symbol === 'RDS') return !!this.finance.core.get('Romance')?.robin.state?.shop || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
+      if (item.symbol === 'RDS') return this.robin?.shop === true || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
       if (item.symbol === 'CSN') return !!this.finance.core.get('LifeSimulation')?.casino || (V.Finance?.market?.prices?.CSN ?? 0) > 0;
       if (item.symbol === 'HSG') return !!this.finance.core.get('Transport') || (V.Finance?.market?.prices?.[item.symbol] ?? 0) > 0;
       return true;
@@ -94,7 +98,7 @@ export default class Market {
     );
     this.orders.advance(day);
     if (day === this.day) {
-      const robin = this.finance.core.get('Romance')?.robin.state;
+      const robin = this.robin;
       Securities.applyEvents(
         this.state.market,
         this.catalog,
