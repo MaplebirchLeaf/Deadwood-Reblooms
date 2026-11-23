@@ -301,7 +301,7 @@ export default function (
     if (C.npc?.Robin?.init !== 1) return '';
 
     // 住院与刚逃出的连续场景优先于上学、睡觉和约好的外出。
-    if (V.RobinExpansion?.asylum?.status === 'admitted' || title.startsWith('Deadwood Reblooms Robin Asylum') || title.startsWith('Deadwood Reblooms Robin Tentacle')) return 'asylum';
+    if (V.Romance?.robin?.asylum?.status === 'admitted' || title.startsWith('Deadwood Reblooms Robin Asylum') || title.startsWith('Deadwood Reblooms Robin Tentacle')) return 'asylum';
 
     // 历史项目湖底勘察
     if (title.startsWith('Deadwood Reblooms History Project Lake') && V.LifeSimulation?.history_project?.assistant) return 'historyDive';

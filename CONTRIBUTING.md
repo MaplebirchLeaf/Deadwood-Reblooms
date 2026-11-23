@@ -8,26 +8,33 @@
 
 指南按玩家寻找内容的方式分组。文件和模块开关按结算职责组织，目录标题可以包含多个模块，也可以包含同一模块的几个章节。
 
-| 目录分类   | 主要模块                                                                               | 职责                                     |
-| ---------- | -------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 人物与关系 | `Sydney`、`Robin`、`Whitney`、`Kylar`、`MoreLoveInterestsAndNPCAvatars`                | 人物自己的日程、关系与剧情               |
-| 城镇日常   | `LifeSimulation`、`Transport`、`StreetLife`                                            | 校园、健身、医疗、料理、出行与街头事务   |
-| 经营与置业 | `Finance`、`Orchard`                                                                   | 资金、公司、房产，以及果树、供货和酿造   |
-| 游戏机制   | `Resolve`、`Breakthroughs`、`CelestialAnomalies`、`NPCTransformations`、`LongerCombat` | 状态、属性成长、天象、NPC 转化和遭遇规则 |
-| 探索与剧情 | `MoreTransformations`、`BirdTower`                                                     | 地点探索、角色剧情与相关转化内容         |
-| 画面与音频 | `NPCSidebarPortrait`、`DynamicMusic`                                                   | 根据游戏状态选择立绘和音乐               |
-| 工具       | `UnLockCheatAndCombatStatusDisplay`、`IncantationCheatCollection`                      | 作弊入口、战斗数值显示和命令管理         |
+| 目录分类   | 主要模块                                                                                            | 职责                                               |
+| ---------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 基础       | `DeadwoodReblooms`                                                                                  | 模组设置、指南、通用挂点与随机序列                 |
+| 人物与关系 | `Romance`、`MoreLoveInterestsAndNPCAvatars`                                                         | 恋人日程、关系与剧情，社交一览与头像               |
+| 城镇日常   | `LifeSimulation`、`Transport`、`StreetLife`                                                         | 校园、健身、医院服务、牌局、出行与街头事务         |
+| 经营与置业 | `Finance`                                                                                           | 账户、证券、保险、企业、房产与社区捐助             |
+| 游戏机制   | `Resolve`、`Equipment`、`Breakthroughs`、`CelestialAnomalies`、`NPCTransformations`、`LongerCombat` | 身心状态、装备、属性成长、天象、NPC 转化和遭遇规则 |
+| 探索与剧情 | `Countryside`、`MoreTransformations`、`BirdTower`                                                   | 田园经营、野外活动、地点探索与相关剧情             |
+| 画面与音频 | `NPCSidebarPortrait`、`DynamicMusic`                                                                | 根据游戏状态选择立绘和音乐                         |
+| 工具       | `UnLockCheatAndCombatStatusDisplay`、`IncantationCheatCollection`                                   | 作弊入口、战斗数值显示和命令管理                   |
 
-同一笔事务由所属模块保存和结算。例如果园处理水果库存与发货，金融处理入账。医院入口由 `LifeSimulation` 管理，金融可参与付款。新接入的剧情优先留在对应人物的 Twee 文件。
+一次行动由所属模块落档。学校、咖啡馆和家中仍提供自己的用餐情境，`Resolve/Nutrition` 统一结算饱腹和饮水。果园管理备货和发货，金融负责入账。`Equipment` 复用原版穿戴状态。
+
+`Countryside` 下的 `Orchard` 管果树、雇工与供货，`Remy` 管个人关系与庄园剧情。两者分别保存到 `V.Countryside.orchard` 和 `V.Countryside.remy`，默认值集中在 `constants/countryside.ts`。
+
+`Romance` 是悉尼、罗宾、惠特尼和凯拉尔的共同入口与开关。日程和剧情各归对应子类，存档各归 `V.Romance` 下的同名键。与 DomRobin 一起启用时，冲突检测会停用 `Romance`。
+
+`MoreTransformations` 管玩家的转化和相关探索。`NPCTransformations` 通过框架登记人物形态和进度，人物路线继续由各自模块处理。`NPCSidebarPortrait` 根据这些状态绘制立绘。社交一览里的头像与恋人选项由 `MoreLoveInterestsAndNPCAvatars` 管理。
 
 ### 统计与作弊
 
-- 由模块脚本用框架的 `Statistics`、`Cheats` 和 `Journal` 挂点接入，组件放在所属模块的 `Statistics.twee` 或 `Cheats.twee`。同一模块有多项业务时，组件可放到对应业务目录。
+- 用框架的 `Statistics`、`Cheats` 和 `Journal` 挂点接入。模组统计由 `DeadwoodReblooms/Statistics.twee` 统一排列，组件留在各自的业务目录。
 - 新机会由地点、人物和事件引出。接单、约见或开工后，日志才记期限、阻碍和下一步。结清后在统计保留回执与累计结果。
-- 统计有相关记录时才显示。持仓等次要明细可收在原版折叠栏里，画面和音频模块以设置入口为主。
+- 统计按启用模块显示事实与进度，零值也可查看。持仓等明细沿用原版折叠栏，画面和音频模块以设置入口为主。
 - 作弊优先调可验证的数值和库存。支付、授勋、任务结案以及人物出场继续走所属玩法的结算。点击回调再次检查当前模块与目标记录。
 
-`LifeSimulation` 装配校园、健身、医疗和赌场等业务。健身房的入场、训练及陪练资格由 `Gym` 管理。健身计划与医院疗程共用 `BodyGrowth` 的进度和体型结算。Twee 的入口与子场景归入各自目录，入口使用 `Main.twee`。
+校园任职、课题、游泳课和泳池派对归 `LifeSimulation/School`。健身房的入场、训练及陪练由 `Gym` 管理。健身计划与医院疗程共用 `BodyGrowth` 的进度与结算。Twee 的入口与子场景按业务同目录维护。
 
 ## 金融目录
 

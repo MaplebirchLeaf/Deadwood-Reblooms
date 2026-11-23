@@ -259,7 +259,7 @@ export default class PropertyBanquet {
       case 'Avery':
         return ((V.averydateattended === 1 || (V.dateCount?.Avery ?? 0) > 0) && window.isLoveInterest('Avery')) || (business && company.avery.state.talk_day >= 0);
       case 'Remy':
-        return !!V.remySeen?.includes('riding_school') && V.Orchard?.remy?.romance === true;
+        return !!V.remySeen?.includes('riding_school') && V.Countryside?.remy?.romance === true;
       case 'Harper':
         return !!V.harperSeen?.includes('party') && (business || company.ascension.active);
       case 'Leighton':
@@ -276,8 +276,8 @@ export default class PropertyBanquet {
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
     if (name === 'Remy')
       return (
-        !V.Orchard?.remy?.ended &&
-        V.Orchard?.remy?.romance === true &&
+        !V.Countryside?.remy?.ended &&
+        V.Countryside?.remy?.romance === true &&
         !(V.pregnancies ?? []).some(
           (record: { carrier: string; deliveredDate: number | null; waterBreaking?: boolean }) => record.carrier === 'Remy' && record.deliveredDate === null && record.waterBreaking
         )
@@ -326,7 +326,7 @@ export default class PropertyBanquet {
         if (Time.weekDay === 7) return Time.hour >= 18;
         return Time.hour >= 21;
       case 'Remy':
-        return npc.love >= 40 && !this.core.get('Orchard')?.remy.inLabour;
+        return npc.love >= 40 && !this.core.get('Countryside')?.remy.inLabour;
       default:
         return this.state.formal && (leaving || (Time.hour >= 18 && Time.hour <= 20));
     }

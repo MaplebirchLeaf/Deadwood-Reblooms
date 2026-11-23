@@ -540,7 +540,7 @@ export default class Industry {
         if (contract?.site === state.site && contract.id === order.id && contract.due < 0) invoice.pay_day = contract.pay_day;
         continue;
       }
-      if (order.customer === 'RDS' && !(this.finance.core.get('Robin')?.shop.spend(order.total / 100) ?? false)) {
+      if (order.customer === 'RDS' && !(this.finance.core.get('Romance')?.robin.shop.spend(order.total / 100) ?? false)) {
         invoice.pay_day = current + 7;
         order.outcome = 'late';
         this.report(state, { day: current, event: 'overdue', amount: order.total, customer: order.customer });
@@ -664,7 +664,7 @@ export default class Industry {
         symbol !== order.customer &&
         (state.paid?.[symbol] ?? 0) >= 3 &&
         this.finance.market.catalog.some(item => item.symbol === symbol) &&
-        (symbol !== 'RDS' || this.finance.core.get('Robin')?.state.shop) &&
+        (symbol !== 'RDS' || this.finance.core.get('Romance')?.robin.state.shop) &&
         (symbol !== 'AVY' || V.avery_fate === 'ascended') &&
         (symbol !== 'OBC' || !(V.chef_state >= 7 && V.chef_state < 9 && Number(V.chef_rework) <= 30))
     );
@@ -712,7 +712,9 @@ export default class Industry {
     state.offers = terms.products.flatMap(product => {
       const customers = product.customers.filter(
         symbol =>
-          this.finance.market.catalog.some(item => item.symbol === symbol) && (symbol !== 'RDS' || this.finance.core.get('Robin')?.state.shop) && (symbol !== 'AVY' || V.avery_fate === 'ascended')
+          this.finance.market.catalog.some(item => item.symbol === symbol) &&
+          (symbol !== 'RDS' || this.finance.core.get('Romance')?.robin.state.shop) &&
+          (symbol !== 'AVY' || V.avery_fate === 'ascended')
       );
       if (!customers.length || Random.current.roll(1, 100) > product.seasons[Math.max(0, index)]) return [];
       const customer = customers[Random.current.roll(0, customers.length - 1)];

@@ -68,7 +68,7 @@ export default class Commute {
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Alex') return V.farm_stage >= 2;
     if (!window.isLoveInterest(name)) return false;
-    return name !== 'Robin' || (!V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted');
+    return name !== 'Robin' || (!V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted');
   }
 
   public distance(plan: Ride): number {

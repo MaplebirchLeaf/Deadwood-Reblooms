@@ -1,0 +1,25 @@
+:: Deadwood Reblooms Medicine Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-medicine-cheats'>>
+  <<if !maplebirch.get('Resolve') or !$Resolve?.medicine>><<exit>><</if>>
+  <div class='settingsGrid'>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Tablets' '药片'>></span><br>
+      <<for $_medicine_cheat range maplebirch.get('Resolve').medicine.offers>>
+        <<numberStepper `lanSwitch($_medicine_cheat.name)` `maplebirch.get('Resolve').medicine.owned($_medicine_cheat.id)` {
+          min:0, max:Math.max(1000, maplebirch.get('Resolve').medicine.owned($_medicine_cheat.id)), step:1,
+          activeButtons:['single', 'double', 'triple'], percentage:false, values:[$_medicine_cheat.id],
+          callback:(value, arr) => {
+            const medicine = maplebirch.get('Resolve')?.medicine;
+            if (!medicine || !V.Resolve?.medicine || !medicine.offers.some(item => item.id === arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
+            /* 仅在调整库存时建立原有服药记录，不触发服药、耐受或依赖。 */
+            const use = V.Resolve.medicine.uses[arr[0]] ??= {
+              owned:0, last:-1, day:-1, count:0, streak:0, dependence:0, until:0, rebound:0, settled_day:Time.days
+            };
+            use.owned = value;
+          }
+        }>>
+      <</for>>
+    </div>
+  </div>
+<</widget>>

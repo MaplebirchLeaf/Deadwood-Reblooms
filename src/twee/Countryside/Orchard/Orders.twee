@@ -1,0 +1,153 @@
+:: Deadwood Reblooms Orchard Order Widgets [widget]
+<<widget 'deadwood-reblooms-orchard-order-note'>>
+  <<set _delivery_order to _args[0], _delivery_shop to _args[1] is 'shop'>>
+  <<set _delivery_shortage to Math.max(0, _delivery_order.amount - maplebirch.get('Countryside').orchard.orderFruit(_delivery_order))>>
+  <<if _delivery_shop>><<lanSwitch "Robin's drinks shop: " '罗宾饮品店：'>>
+  <<else>><<lanSwitch "Alex's farm: " '艾利克斯的农场：'>><</if>>
+  <<foodstufficon _delivery_order.type>><<= setup.foodstuff[_delivery_order.type]?.singular ?? _delivery_order.type>> × <<= _delivery_order.amount>>
+  · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `_delivery_order.price * _delivery_order.amount`>>
+  · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-journal-date _delivery_order.deadline>></span><br>
+  <<if _delivery_shop and (!maplebirch.get('Romance')?.robin or !$Romance?.robin?.shop)>>
+    <span class='blue'><<lanSwitch 'Robin’s shop is unavailable. Fruit set aside for this order is held until it expires.' '罗宾的饮品店暂时无法交货。这单的水果会预留到截止。'>></span>
+  <<elseif _delivery_shortage gt 0>>
+    <span class='blue'><<lanSwitch 'Fruit still needed: ' '还缺水果：'>><<= _delivery_shortage>></span>
+  <<elseif _delivery_shop and !maplebirch.get('Romance').robin.shop.canSpend(_delivery_order.price * _delivery_order.amount / 100)>>
+    <span class='blue'><<lanSwitch 'The fruit is ready, but the shop is short of money for this order.' '水果已经备齐，店里的钱还不够付这笔货款。'>></span>
+  <<elseif _delivery_shop>>
+    <<lanSwitch 'The fruit is ready. Take it to Robin at the shop.' '水果已经备齐，等罗宾在店时送过去。'>>
+  <<else>>
+    <<lanSwitch 'The fruit is ready. Take it to Alex while Alex is doing the farm paperwork.' '水果已经备齐，等艾利克斯在农场处理账目时送过去。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-shop-entry'>>
+  <<if maplebirch.get('Countryside')?.orchard.canSupplyRobin>>
+    <br><<icon 'orchard/contract.png'>><<lanLink ['Talk about fruit orders', '聊聊水果订单'] 'Deadwood Reblooms Orchard Robin Order'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orchard Robin Order
+<<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
+<<deadwood-reblooms-dynamicblock 'deadwood-orchard-robin-order'>>
+<<set _orchard to maplebirch.get('Countryside')?.orchard>>
+<<if _orchard and _orchard.canSupplyRobin>>
+  <<npc Robin>><<person1>>
+  <<if !$Countryside.orchard.order>>
+    <<language>>
+      <<option 'EN'>>
+      Robin looks up from the sink. "You grow fruit, right? Could I buy some for the shop?" <<He>> dries <<his>> hands. "Just a small box to start with."
+      <<option 'CN'>>
+      罗宾从水槽旁抬起头。“你种了水果，对吧？店里想跟你买一点。”<<He>>擦干手。“先来一小箱就好。”
+    <</language>>
+  <<elseif _orchard.orderStatus is 'fulfilled'>>
+    <<language>>
+      <<option 'EN'>>
+        <<if Time.season is 'winter'>>
+          Robin flips through the order book. "Those were good. A smaller box would do this time, I think."
+        <<elseif $Countryside.orchard.orders_completed gte 3>>
+          Robin finds your name in the order book. "Same as last time?" <<He>> looks up. "If you're short, I can ask the usual supplier."
+        <<else>>
+          Robin puts the order book down. "The customers liked your fruit. Could you bring a bit more this time?"
+        <</if>>
+      <<option 'CN'>>
+        <<if Time.season is 'winter'>>
+          罗宾翻了翻进货簿。“上次的水果挺好。这回一小箱就够了吧。”
+        <<elseif $Countryside.orchard.orders_completed gte 3>>
+          罗宾在进货簿上找到了你的名字。“还照上次那样？”<<He>>抬头看你。“要是不够，我就找平时送货的人订。”
+        <<else>>
+          罗宾放下进货簿。“客人挺喜欢你送来的水果。这回能多带一点吗？”
+        <</if>>
+    <</language>>
+  <<elseif _orchard.orderStatus is 'cancelled'>>
+    <<language>>
+      <<option 'EN'>>
+        Robin crosses out the order. "Thanks for telling me. I'll ask the usual supplier."
+        <<if $Countryside.orchard.orders_completed gte 3>>"Let me know when you've got more, all right?"<</if>>
+      <<option 'CN'>>
+        罗宾划掉这笔订单。“谢谢你特意来说一声。我找平时送货的人订吧。”
+        <<if $Countryside.orchard.orders_completed gte 3>>“等你有多的水果，再来告诉我，好吗？”<</if>>
+    <</language>>
+  <<elseif _orchard.orderStatus is 'late'>>
+    <<language>>
+      <<option 'EN'>>
+      Robin pulls the old note from beside the till. "I waited, then ordered from the supplier. Come and tell me next time, all right?" Robin folds it away.
+      <<option 'CN'>>
+      罗宾从收银机旁抽出旧便条。“我等了一阵，后来还是找供货商订了。下次过来说一声，好吗？”罗宾把纸折了起来。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+      Robin checks the note by the till. "Did you bring the fruit? I've got a box ready in the back."
+      <<option 'CN'>>
+      罗宾看了一眼收银机旁的便条。“水果带来了吗？我在后屋备了个箱子。”
+    <</language>>
+  <</if>><br><br>
+  <<if $Countryside.orchard.order and _orchard.orderStatus is 'pending'>>
+    <<set _order_payment to $Countryside.orchard.order.amount * $Countryside.orchard.order.price>>
+    <<foodstufficon $Countryside.orchard.order.type>><<= $Countryside.orchard.order.amount>> — <<printmoney _order_payment>><br>
+    <<lanSwitch 'Days left: ' '剩余天数：'>><<= Math.max(0, $Countryside.orchard.order.deadline - Time.days)>><br>
+    <<set _order_fruit to _orchard.orderFruit($Countryside.orchard.order)>>
+    <<if _order_fruit gte $Countryside.orchard.order.amount>>
+      <<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
+        <<if maplebirch.get('Countryside').orchard.supplyRobin()>>
+          <<pass 10>>
+          <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<goto 'Deadwood Reblooms Orchard Robin Supplied'>><</if>>
+        <<else>>
+          <<replace '#deadwood-orchard-supply-note'>><span class='blue'><<lanSwitch 'You can’t deliver yet. Check the fruit and the shop funds.' '这批水果还交不了。看看水果和店里的钱够不够。'>></span><br><</replace>>
+        <</if>>
+      <</lanLink>><br>
+      <span id='deadwood-orchard-supply-note'></span>
+    <<else>>
+      <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _order_fruit>> / <<= $Countryside.orchard.order.amount>></span><br>
+    <</if>>
+    <<refuseicon>><<lanLink ['Tell Robin you can\'t deliver', '告诉罗宾这次交不了货']>>
+      <<if maplebirch.get('Countryside').orchard.canSupplyRobin and $Countryside.orchard.order and maplebirch.get('Countryside').orchard.orderStatus is 'pending'>>
+        <<set $Countryside.orchard.order.status to 'cancelled'>><<run updateMoment()>>
+      <</if>>
+      <<run Dynamic.render('deadwood-orchard-robin-order')>>
+    <</lanLink>><br>
+  <<elseif _orchard.canOrder>>
+    <<if Time.season is 'winter'>>
+      <<language>>
+        <<option 'EN'>>
+          Robin glances at the pot. "It's mostly hot chocolate at the moment, so I don't need as much fruit."
+        <<option 'CN'>>
+          罗宾看了眼锅子。“最近客人都爱喝热巧克力，水果用不着那么多。”
+      <</language>><br>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        Robin smooths a curled corner of the order slip. "Could you spare <<= _orchard.orderQuantity>> over the next three days? Lemons or oranges, whichever you have. I'd feel better with some in the back before we get busy."
+      <<option 'CN'>>
+        罗宾把订单纸卷起的一角按平。“这三天能匀我<<= _orchard.orderQuantity>>个吗？柠檬或橘子都行。我想趁还没忙起来，先在后屋备一点。”
+    <</language>><br>
+
+    <<set _order_labels to { lemon: ['Agree to supply lemons', '答应送来柠檬'], orange: ['Agree to supply oranges', '答应送来橘子'] }>>
+    <<for _order_type, _order_label range _order_labels>><<capture _order_type>>
+      <<foodstufficon _order_type>><<lanLink _order_label>>
+        <<if maplebirch.get('Countryside').orchard.requestOrder(_order_type)>><<run updateMoment()>><</if>>
+        <<run Dynamic.render('deadwood-orchard-robin-order')>>
+      <</lanLink>><br>
+    <</capture>><</for>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'Come back another time to talk about the fruit.' '改天再来谈水果的事吧。'>>
+<</if>>
+<</deadwood-reblooms-dynamicblock>>
+<br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Orchard Robin Supplied
+<<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>>
+<<if $Countryside?.orchard?.order?.status is 'fulfilled' and $Countryside.orchard.last_supply_day is Time.days>>
+  <<npc Robin>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+    You carry the fruit into the back room. Robin counts it, then hands you the money. Robin picks one up and smiles at the smell. "Thanks. I might make myself a glass when things quieten down."
+    <<option 'CN'>>
+    你把水果搬进后屋。罗宾数完水果，把钱递给你，又拿起一个闻了闻，笑了。“谢谢。等店里闲下来，我也想给自己做一杯。”
+  <</language>><<glove 'Robin'>>
+  <br><br><<lanSwitch 'Your next drinks restock will cost <<printmoney 500>> less.' '下次给饮品店进货少花 <<printmoney 500>>。'>>
+<<else>>
+  <<lanSwitch 'The delivery will have to wait.' '这批水果得晚点再交。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the shop', '返回饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

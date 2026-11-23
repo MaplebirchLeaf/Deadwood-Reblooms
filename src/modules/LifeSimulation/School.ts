@@ -19,6 +19,7 @@ export interface SchoolState {
   attendance_day: number;
   // 住宅与西里斯庄园共用每日一次的课后辅导机会。
   study_session_day: number;
+  swimming: { coached_day: number; requested_day: number };
   council: {
     work_day: number;
     work: 'records' | 'mediate' | 'enforce' | 'delegate' | null;
@@ -69,6 +70,7 @@ export const DEFAULT_SCHOOL_STATE: SchoolState = {
   attendance_exempt: false,
   attendance_day: -1,
   study_session_day: -1,
+  swimming: { coached_day: -1, requested_day: -1 },
   council: { work_day: -1, work: null, rest_day: -1, study_day: -1, private_day: -1, private_with: null },
   leighton_approval_day: -1,
   bailey_signed: false,
@@ -210,7 +212,7 @@ class School {
   }
 
   public get canSignAttendanceExemption(): boolean {
-    return !(this.state.attendance_exempt || this.state.bailey_signed || this.state.leighton_approval_day < 0 || (!V.RobinExpansion?.bailey_defeated && V.baileypaychain < 3));
+    return !(this.state.attendance_exempt || this.state.bailey_signed || this.state.leighton_approval_day < 0 || (!V.Romance?.robin?.bailey_defeated && V.baileypaychain < 3));
   }
 
   public get canGrantAttendanceExemption(): boolean {
@@ -225,17 +227,17 @@ class School {
       C.npc.Robin.state === 'active' &&
       !V.robinmissing &&
       V.robin?.timer?.hurt === 0 &&
-      V.RobinExpansion?.asylum?.status !== 'admitted'
+      V.Romance?.robin?.asylum?.status !== 'admitted'
     );
   }
 
   public get canSupplyDrinks(): boolean {
     return (
       this.state.role !== 'student' &&
-      V.RobinExpansion?.shop === true &&
-      V.RobinExpansion.shop_stock > 0 &&
-      V.RobinExpansion.school_drinks_day !== Time.days &&
-      !!maplebirch.get('Robin')?.shop.partnership.state.agreed &&
+      V.Romance?.robin?.shop === true &&
+      V.Romance.robin.shop_stock > 0 &&
+      V.Romance.robin.school_drinks_day !== Time.days &&
+      !!maplebirch.get('Romance')?.robin.shop.partnership.state.agreed &&
       !V.statFreeze &&
       !V.replayScene &&
       !V.frozenValues
@@ -243,9 +245,9 @@ class School {
   }
 
   public organiseSchoolDrinks(): boolean {
-    if (!this.canSupplyDrinks || !maplebirch.get('Robin')?.shop.partnership.receive(2000)) return false;
-    V.RobinExpansion.shop_stock -= 1;
-    V.RobinExpansion.school_drinks_day = Time.days;
+    if (!this.canSupplyDrinks || !maplebirch.get('Romance')?.robin.shop.partnership.receive(2000)) return false;
+    V.Romance.robin.shop_stock -= 1;
+    V.Romance.robin.school_drinks_day = Time.days;
     this.adjustStanding(3, 1);
     return true;
   }
@@ -498,7 +500,7 @@ class School {
     const npc = C.npc?.[student];
     if (npc?.init !== 1 || ['prison', 'pillory', 'dungeon'].includes(npc.state)) return false;
     // 人物出勤由原版日程决定，与侧栏立绘开关无关。
-    if (student === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted' && window.getRobinLocation() === 'school';
+    if (student === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted' && window.getRobinLocation() === 'school';
     if (student === 'Sydney' && (V.daily.sydney?.punish === 1 || (V.sydney_location_override && V.replayScene))) return false;
     switch (student) {
       case 'Kylar':

@@ -1,7 +1,7 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function Robin(maplebirch: MaplebirchCore): void {
-  const robin = maplebirch.get('Robin');
+  const robin = maplebirch.get('Romance')?.robin;
   if (!robin) return;
   const income = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(robin), 'income')!.get!.bind(robin);
   const sync = (Reflect.get(robin, 'sync') as () => void).bind(robin);
@@ -27,7 +27,7 @@ export default function Robin(maplebirch: MaplebirchCore): void {
     sync: {
       configurable: true,
       value: () => {
-        if (!V.RobinExpansion || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return sync();
+        if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return sync();
         const state = robin.state;
         const stand = window.ensureRobinStand();
         if (stand.fellBehind === 1 && state.self_rent) {
@@ -43,7 +43,7 @@ export default function Robin(maplebirch: MaplebirchCore): void {
     settleWeek: {
       configurable: true,
       value: (nativeWeekPassed: () => void) => {
-        if (!V.RobinExpansion || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return nativeWeekPassed();
+        if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return nativeWeekPassed();
         (Reflect.get(robin, 'sync') as () => void)();
         const state = robin.state;
         state.week++;

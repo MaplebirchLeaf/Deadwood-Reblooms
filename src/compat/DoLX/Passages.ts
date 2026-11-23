@@ -11,7 +11,7 @@ export default function Passages(maplebirch: MaplebirchCore): void {
       if (!rule.srcmatchgroup?.source.includes('isAveryPayingBailey')) return rule;
       return {
         src: payment,
-        to: '<<if (!_avery_pay or maplebirch.get("Finance")?.company.avery.state.mansion_guest) and !$RobinExpansion.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree>>',
+        to: '<<if (!_avery_pay or maplebirch.get("Finance")?.company.avery.state.mansion_guest) and !$Romance.robin.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree>>',
         expected: 1
       };
     });

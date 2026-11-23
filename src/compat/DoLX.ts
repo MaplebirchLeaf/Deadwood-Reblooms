@@ -53,5 +53,5 @@ function configure(core: MaplebirchCore): void {
     const rules = widgetPassage[title];
     if (rules) widgetPassage[title] = rules.filter(rule => rule.srcmatch?.source !== npc_size_patch.srcmatch.source || !rule.to?.startsWith('$1<<case 5>><<deadwood-reblooms-npc-size-five-'));
   }
-  if (core.get('LifeSimulation')) Hands(core, data.passageDataItems.map.get('Widgets Wardrobe')?.content);
+  if (core.get('Equipment')) Hands(core, data.passageDataItems.map.get('Widgets Wardrobe')?.content);
 }

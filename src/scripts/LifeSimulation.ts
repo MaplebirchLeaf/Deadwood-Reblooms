@@ -1,19 +1,11 @@
-// ./src/scripts/LifeSimulation.ts
-
-import AcademicHonours from './LifeSimulation/AcademicHonours';
-import HistoryProject from './LifeSimulation/HistoryProject';
+import AcademicHonours from './LifeSimulation/School/AcademicHonours';
+import HistoryProject from './LifeSimulation/School/HistoryProject';
 import Gym from './LifeSimulation/Gym';
 import School from './LifeSimulation/School';
-import SchoolNPCs from './LifeSimulation/SchoolNPCs';
-import Weapons from './LifeSimulation/Weapons';
-import Medicine from './LifeSimulation/Medicine';
-import Kitchen from './LifeSimulation/Kitchen';
+import SchoolNPCs from './LifeSimulation/School/NPCs';
 import Casino from './LifeSimulation/Casino';
-import PoolParty from './LifeSimulation/PoolParty';
-import Hands from './LifeSimulation/Hands';
+import PoolParty from './LifeSimulation/School/PoolParty';
 import PartnerMedicine from './LifeSimulation/PartnerMedicine';
-import LakeMason from './LifeSimulation/LakeMason';
-import Eden from './LifeSimulation/Eden';
 
 export default function LifeSimulation(maplebirch: typeof window.maplebirch): void {
   AcademicHonours(maplebirch);
@@ -21,17 +13,14 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Gym(maplebirch);
   School(maplebirch);
   SchoolNPCs(maplebirch);
-  Weapons(maplebirch);
-  Medicine(maplebirch);
-  Kitchen(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-school-statistics', 'deadwood-reblooms-body-growth-statistics', 'deadwood-reblooms-casino-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-school-cheats', 'deadwood-reblooms-medicine-cheats', 'deadwood-reblooms-body-growth-cheats');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-school-cheats', 'deadwood-reblooms-body-growth-cheats');
   Casino(maplebirch);
   PoolParty(maplebirch);
-  Hands(maplebirch);
   PartnerMedicine(maplebirch);
-  LakeMason(maplebirch);
-  Eden(maplebirch);
-  maplebirch.tool.addTo('Footer', 'deadwood-reblooms-carry');
   maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-body-growth-clinic-link'], passage: 'Hospital Foyer' });
+  maplebirch.tool.inject({
+    locationPassage: {
+      'Hospital Foyer': [{ src: '<<pillicon>>', applybefore: '<<deadwood-reblooms-virginity-restoration-link>>\n\t\t', expected: 1 }]
+    }
+  });
 }

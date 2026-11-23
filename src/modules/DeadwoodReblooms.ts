@@ -24,30 +24,36 @@ import Hint_NPCSidebarPortrait_CN from '@/assets/hint/CN/NPCSidebarPortrait.md';
 import Hint_NPCSidebarPortrait_EN from '@/assets/hint/EN/NPCSidebarPortrait.md';
 import Hint_Finance_CN from '@/assets/hint/CN/Finance.md';
 import Hint_Finance_EN from '@/assets/hint/EN/Finance.md';
-import Hint_FinanceBanking_CN from '@/assets/hint/CN/FinanceBanking.md';
-import Hint_FinanceBanking_EN from '@/assets/hint/EN/FinanceBanking.md';
-import Hint_FinanceBusiness_CN from '@/assets/hint/CN/FinanceBusiness.md';
-import Hint_FinanceBusiness_EN from '@/assets/hint/EN/FinanceBusiness.md';
-import Hint_FinanceHomes_CN from '@/assets/hint/CN/FinanceHomes.md';
-import Hint_FinanceHomes_EN from '@/assets/hint/EN/FinanceHomes.md';
+import Hint_FinanceBanking_CN from '@/assets/hint/CN/Finance/Banking.md';
+import Hint_FinanceBanking_EN from '@/assets/hint/EN/Finance/Banking.md';
+import Hint_FinanceBusiness_CN from '@/assets/hint/CN/Finance/Business.md';
+import Hint_FinanceBusiness_EN from '@/assets/hint/EN/Finance/Business.md';
+import Hint_FinanceInsurance_CN from '@/assets/hint/CN/Finance/Insurance.md';
+import Hint_FinanceInsurance_EN from '@/assets/hint/EN/Finance/Insurance.md';
+import Hint_FinanceHomes_CN from '@/assets/hint/CN/Finance/Homes.md';
+import Hint_FinanceHomes_EN from '@/assets/hint/EN/Finance/Homes.md';
 import Hint_StreetLife_CN from '@/assets/hint/CN/StreetLife.md';
 import Hint_StreetLife_EN from '@/assets/hint/EN/StreetLife.md';
 import Hint_Breakthroughs_CN from '@/assets/hint/CN/Breakthroughs.md';
 import Hint_Breakthroughs_EN from '@/assets/hint/EN/Breakthroughs.md';
-import Hint_Sydney_CN from '@/assets/hint/CN/Sydney.md';
-import Hint_Sydney_EN from '@/assets/hint/EN/Sydney.md';
-import Hint_Robin_CN from '@/assets/hint/CN/Robin.md';
-import Hint_Robin_EN from '@/assets/hint/EN/Robin.md';
-import Hint_Whitney_CN from '@/assets/hint/CN/Whitney.md';
-import Hint_Whitney_EN from '@/assets/hint/EN/Whitney.md';
-import Hint_Kylar_CN from '@/assets/hint/CN/Kylar.md';
-import Hint_Kylar_EN from '@/assets/hint/EN/Kylar.md';
+import Hint_Romance_CN from '@/assets/hint/CN/Romance.md';
+import Hint_Romance_EN from '@/assets/hint/EN/Romance.md';
+import Hint_Sydney_CN from '@/assets/hint/CN/Romance/Sydney.md';
+import Hint_Sydney_EN from '@/assets/hint/EN/Romance/Sydney.md';
+import Hint_Robin_CN from '@/assets/hint/CN/Romance/Robin.md';
+import Hint_Robin_EN from '@/assets/hint/EN/Romance/Robin.md';
+import Hint_Whitney_CN from '@/assets/hint/CN/Romance/Whitney.md';
+import Hint_Whitney_EN from '@/assets/hint/EN/Romance/Whitney.md';
+import Hint_Kylar_CN from '@/assets/hint/CN/Romance/Kylar.md';
+import Hint_Kylar_EN from '@/assets/hint/EN/Romance/Kylar.md';
 import Hint_LifeSimulation_CN from '@/assets/hint/CN/LifeSimulation.md';
 import Hint_LifeSimulation_EN from '@/assets/hint/EN/LifeSimulation.md';
+import Hint_Equipment_CN from '@/assets/hint/CN/Equipment.md';
+import Hint_Equipment_EN from '@/assets/hint/EN/Equipment.md';
 import Hint_DynamicMusic_CN from '@/assets/hint/CN/DynamicMusic.md';
 import Hint_DynamicMusic_EN from '@/assets/hint/EN/DynamicMusic.md';
-import Hint_Orchard_CN from '@/assets/hint/CN/Orchard.md';
-import Hint_Orchard_EN from '@/assets/hint/EN/Orchard.md';
+import Hint_Countryside_CN from '@/assets/hint/CN/Countryside.md';
+import Hint_Countryside_EN from '@/assets/hint/EN/Countryside.md';
 import Hint_BirdTower_CN from '@/assets/hint/CN/BirdTower.md';
 import Hint_BirdTower_EN from '@/assets/hint/EN/BirdTower.md';
 import Hint_Transport_CN from '@/assets/hint/CN/Transport.md';
@@ -72,17 +78,20 @@ const guideSections = {
   NPCTransformations:                { EN: Hint_NPCTransformations_EN               , CN: Hint_NPCTransformations_CN               , title: { EN: 'NPC transformations'         , CN: 'NPC 转化' } },
   NPCSidebarPortrait:                { EN: Hint_NPCSidebarPortrait_EN               , CN: Hint_NPCSidebarPortrait_CN               , title: { EN: 'Sidebar portraits'           , CN: 'NPC 侧边栏立绘' } },
   Finance:                           { EN: Hint_Finance_EN                          , CN: Hint_Finance_CN                          , title: { EN: 'Finance'                     , CN: '金融' } },
-  FinanceBanking:                    { EN: Hint_FinanceBanking_EN                   , CN: Hint_FinanceBanking_CN                   , title: { EN: 'Banking and investing'       , CN: '银行与投资' }, module: undefined },
-  FinanceBusiness:                   { EN: Hint_FinanceBusiness_EN                  , CN: Hint_FinanceBusiness_CN                  , title: { EN: 'Business and governance'    , CN: '企业与治理' }, module: undefined },
-  FinanceHomes:                      { EN: Hint_FinanceHomes_EN                     , CN: Hint_FinanceHomes_CN                     , title: { EN: 'Homes and living'            , CN: '住宅与生活' }, module: undefined },
+  FinanceBanking:                    { EN: Hint_FinanceBanking_EN                   , CN: Hint_FinanceBanking_CN                   , title: { EN: 'Banking and investing'       , CN: '银行与投资' }, subchapter: true },
+  FinanceBusiness:                   { EN: Hint_FinanceBusiness_EN                  , CN: Hint_FinanceBusiness_CN                  , title: { EN: 'Business and governance'    , CN: '企业与治理' }, subchapter: true },
+  FinanceInsurance:                 { EN: Hint_FinanceInsurance_EN                , CN: Hint_FinanceInsurance_CN                , title: { EN: 'Insurance'                   , CN: '保险服务' }, subchapter: true },
+  FinanceHomes:                      { EN: Hint_FinanceHomes_EN                     , CN: Hint_FinanceHomes_CN                     , title: { EN: 'Homes and living'            , CN: '住宅与生活' }, subchapter: true },
   StreetLife:                        { EN: Hint_StreetLife_EN                       , CN: Hint_StreetLife_CN                       , title: { EN: 'Street Life'                 , CN: '街头生活' } },
   Breakthroughs:                     { EN: Hint_Breakthroughs_EN                    , CN: Hint_Breakthroughs_CN                    , title: { EN: 'Attribute breakthroughs'     , CN: '属性突破' } },
-  Sydney:                            { EN: Hint_Sydney_EN                           , CN: Hint_Sydney_CN                           , title: { EN: 'Sydney'                      , CN: '悉尼拓展' } },
-  Robin:                             { EN: Hint_Robin_EN                            , CN: Hint_Robin_CN                            , title: { EN: 'Robin'                       , CN: '罗宾拓展' } },
-  Whitney:                           { EN: Hint_Whitney_EN                          , CN: Hint_Whitney_CN                          , title: { EN: 'Whitney'                     , CN: '惠特尼拓展' } },
-  Kylar:                             { EN: Hint_Kylar_EN                            , CN: Hint_Kylar_CN                            , title: { EN: 'Kylar'                       , CN: '凯拉尔拓展' } },
+  Romance:                           { EN: Hint_Romance_EN                          , CN: Hint_Romance_CN                          , title: { EN: 'Romance'                     , CN: '恋人拓展' } },
+  Sydney:                            { EN: Hint_Sydney_EN                           , CN: Hint_Sydney_CN                           , title: { EN: 'Sydney'                      , CN: '悉尼' }, subchapter: true },
+  Robin:                             { EN: Hint_Robin_EN                            , CN: Hint_Robin_CN                            , title: { EN: 'Robin'                       , CN: '罗宾' }, subchapter: true },
+  Whitney:                           { EN: Hint_Whitney_EN                          , CN: Hint_Whitney_CN                          , title: { EN: 'Whitney'                     , CN: '惠特尼' }, subchapter: true },
+  Kylar:                             { EN: Hint_Kylar_EN                            , CN: Hint_Kylar_CN                            , title: { EN: 'Kylar'                       , CN: '凯拉尔' }, subchapter: true },
   LifeSimulation:                    { EN: Hint_LifeSimulation_EN                   , CN: Hint_LifeSimulation_CN                   , title: { EN: 'Life Simulation'             , CN: '模拟人生' } },
-  Orchard:                           { EN: Hint_Orchard_EN                          , CN: Hint_Orchard_CN                          , title: { EN: 'Orchards and winemaking'      , CN: '果园与酿造' } },
+  Equipment:                         { EN: Hint_Equipment_EN                        , CN: Hint_Equipment_CN                        , title: { EN: 'Carry and equipment'         , CN: '携带与装备' } },
+  Countryside:                       { EN: Hint_Countryside_EN                      , CN: Hint_Countryside_CN                      , title: { EN: 'Countryside'                 , CN: '田园纪事' } },
   BirdTower:                         { EN: Hint_BirdTower_EN                        , CN: Hint_BirdTower_CN                        , title: { EN: 'Bird Tower'                  , CN: '高塔扩展' } },
   Transport:                         { EN: Hint_Transport_EN                        , CN: Hint_Transport_CN                        , title: { EN: 'Transport'                   , CN: '交通' } },
   DynamicMusic:                      { EN: Hint_DynamicMusic_EN                     , CN: Hint_DynamicMusic_CN                     , title: { EN: 'Dynamic Music'               , CN: '动态音乐' } },
@@ -91,11 +100,11 @@ const guideSections = {
 
 const guideGroups = [
   { title: ['Getting started', '初次游玩'], sections: ['DeadwoodReblooms'] },
-  { title: ['People and relationships', '人物与关系'], sections: ['Sydney', 'Robin', 'Whitney', 'Kylar', 'MoreLoveInterestsAndNPCAvatars'] },
+  { title: ['People and relationships', '人物与关系'], sections: ['Romance', 'Sydney', 'Robin', 'Whitney', 'Kylar', 'MoreLoveInterestsAndNPCAvatars'] },
   { title: ['Everyday life', '城镇日常'], sections: ['LifeSimulation', 'Transport', 'StreetLife'] },
-  { title: ['Business and property', '经营与置业'], sections: ['Finance', 'FinanceBanking', 'FinanceBusiness', 'FinanceHomes', 'Orchard'] },
-  { title: ['Game mechanics', '游戏机制'], sections: ['Resolve', 'Breakthroughs', 'CelestialAnomalies', 'NPCTransformations', 'LongerCombat'] },
-  { title: ['Exploration and stories', '探索与剧情'], sections: ['MoreTransformations', 'BirdTower'] },
+  { title: ['Business and property', '经营与置业'], sections: ['Finance', 'FinanceBanking', 'FinanceBusiness', 'FinanceInsurance', 'FinanceHomes'] },
+  { title: ['Game mechanics', '游戏机制'], sections: ['Resolve', 'Equipment', 'Breakthroughs', 'CelestialAnomalies', 'NPCTransformations', 'LongerCombat'] },
+  { title: ['Exploration and stories', '探索与剧情'], sections: ['Countryside', 'MoreTransformations', 'BirdTower'] },
   { title: ['Visuals and audio', '画面与音频'], sections: ['NPCSidebarPortrait', 'DynamicMusic'] },
   { title: ['Tools', '工具'], sections: ['UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection'] },
   { title: ['Appendix', '附录'], sections: ['Credits'] }
@@ -105,7 +114,7 @@ const guideGroups = [
 const overlappingMods = {
   LongerCombat: ['LongerCombat'],
   MoreLoveInterestsAndNPCAvatars: ['More Love Interests Mod', 'NPC Avatars Mod'],
-  Robin: ['DomRobin'],
+  Romance: ['DomRobin'],
   LifeSimulation: ['DoLSims'],
   BirdTower: ['BabyHawk']
 } as const;
@@ -209,7 +218,8 @@ class DeadwoodReblooms extends Module {
         return group.sections.map(name => {
           const section = guideSections[name];
           const title = lanSwitch(section.title.EN, section.title.CN);
-          return { id: name, title, category, content: lanSwitch(section.EN, section.CN), module: 'module' in section ? section.module : name === 'Credits' ? undefined : name };
+          const subchapter = 'subchapter' in section;
+          return { id: name, title, category, content: lanSwitch(section.EN, section.CN), subchapter, module: subchapter || name === 'Credits' ? undefined : name };
         });
       })
     );
@@ -227,7 +237,7 @@ class DeadwoodReblooms extends Module {
   }
 
   public open(): void {
-    this.core.SugarCube.Wikifier.wikifyEval("<<maplebirchReplace 'DeadwoodRebloomsHint' 'title'>>");
+    this.core.SugarCube.Wikifier.wikifyEval("<<maplebirchReplace 'deadwood-reblooms-hint' 'title'>>");
   }
 
   public bindHint(): void {

@@ -1,0 +1,73 @@
+import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
+import type { MacroContext } from 'twine-sugarcube';
+
+export default function NPCTransformations(maplebirch: MaplebirchCore): void {
+  maplebirch.tool.inject({
+    widgetPassage: {
+      // 只在悉尼本人的完整收尾结算，不叠加公共高潮或场景刷新入口。
+      'Widgets Ejaculation-SYDNEY': [{ src: '<</widget>>', applybefore: '\t<<if _args[0] isnot "short">><<deadwood-reblooms-sydney-angelic>><</if>>\n', expected: 1 }],
+      'Widgets Temple': [
+        {
+          // 共同行为在点击并完成祈祷后才结算，保留原版事件与时间优先级。
+          src: '<<pass 60>><<set $phase to 2>>',
+          applybefore: '<<set $_steadfast to _sydneyPray and $location is "temple", $_source to $passage, $_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>',
+          expected: 1
+        },
+        {
+          src: '<<pass 60>><<set $phase to 2>>',
+          applyafter: '<<if $_steadfast and $passage is $_source and Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) is $_day>><<deadwood-reblooms-sydney-steadfast>><</if>>',
+          expected: 1
+        },
+        { src: '<<lawareness>><<lstress>><<larousal>>', applyafter: '<<if _sydneyPray>><<deadwood-reblooms-sydney-steadfast "hint">><</if>>', expected: 1 }
+      ]
+    }
+  });
+
+  for (const name of ['takeNPCVirginity', 'combatInseminate', 'npcPregnancyRoll'] as const) {
+    maplebirch.tool.macro.wrap(name, function (this: MacroContext, next) {
+      if (name === 'takeNPCVirginity') {
+        const npcName = typeof this.args[0] === 'string' ? this.args[0] : V.NPCList[this.args[0]]?.fullDescription;
+        if (npcName !== 'Sydney') return next();
+        const vow = C.npc.Sydney?.virginity.temple === true;
+        const result = next();
+        // 原版先判断誓约对象、梦境与身体部位，形态迁移只读取它结算后的悉尼本人状态。
+        maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sydney-fall ${vow}>>`);
+        return result;
+      }
+      if (V.consensual !== 1) return next();
+      const npc = name === 'combatInseminate' ? V.NPCList[this.args[0]] : undefined;
+      const applies =
+        name === 'combatInseminate'
+          ? npc?.fullDescription === 'Sydney' && ['vagina', 'vaginadouble', 'anus', 'anusdouble'].includes(npc.penis)
+          : this.args[0] === 'Sydney' && this.args[2] === 'pc' && (this.args[5] ?? 'deep') === 'deep';
+      if (!applies || !maplebirch.get('NPCTransformations') || !V.settings.transformDivineEnabled || V.statFreeze || V.replayScene || C.npc.Sydney?.init !== 1 || C.npc.Sydney.state !== 'active')
+        return next();
+      const demon = maplebirch.npc.Transformation.get('Sydney', 'demon');
+      if (demon.level < 6 || demon.build < 90) return next();
+      // 原版 0.5.13.8 的受孕宏直接从第十个参数读取强制判定。
+      if (name === 'npcPregnancyRoll') {
+        const argumentCount = this.args.length;
+        const forced = this.args[9];
+        this.args[9] = true;
+        try {
+          return next();
+        } finally {
+          if (argumentCount > 9) this.args[9] = forced;
+          this.args.length = argumentCount;
+        }
+      }
+      // 玩家方沿用原版动作标记，防护和受孕资格仍由原处理器判断。
+      const overrides = { vaginaaction: 'forceImpregnation', anusaction: 'forceImpregnation' };
+      const previous = Object.keys(overrides).map(key => [key, Object.getOwnPropertyDescriptor(V, key)] as const);
+      try {
+        Object.assign(V, overrides);
+        return next();
+      } finally {
+        for (const [key, descriptor] of previous) {
+          if (descriptor) Object.defineProperty(V, key, descriptor);
+          else delete V[key];
+        }
+      }
+    });
+  }
+}

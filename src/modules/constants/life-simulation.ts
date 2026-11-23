@@ -1,6 +1,5 @@
 // ./src/modules/constants/life-simulation.ts
 
-import type { MedicineState } from '../LifeSimulation/Medicine';
 import type { PartnerMedicineState } from '../LifeSimulation/PartnerMedicine';
 import type { SchoolState } from '../LifeSimulation/School';
 import { DEFAULT_SCHOOL_STATE } from '../LifeSimulation/School';
@@ -110,7 +109,6 @@ export interface LifeSimulationState {
   casino: CasinoState;
   /** 历史课题的进度与证据结果。 */
   history_project: HistoryProjectState;
-  medicine: MedicineState;
   partner_medicine: PartnerMedicineState;
   /** 校园生活的全部状态。 */
   school: SchoolState;
@@ -124,7 +122,6 @@ export interface LifeSimulationState {
 export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
   body_growth: DEFAULT_BODY_GROWTH,
   casino: DEFAULT_CASINO_STATE,
-  medicine: { uses: {}, notices: [], review: { day: -1, shared: false, pending: false } },
   partner_medicine: { doses: {} },
   history_project: {
     status: 'none',

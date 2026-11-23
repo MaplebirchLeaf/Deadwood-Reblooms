@@ -11,6 +11,7 @@ export default function OrphanEvents(maplebirch: typeof window.maplebirch): void
       !V.Breakthroughs.orphan_events.mirror_done &&
       V.Breakthroughs.orphan_events.mirror_day !== Math.floor(Time.days) &&
       V.settings.tentaclesEnabled &&
+      !window.playerChastity() &&
       V.daily.mirrorTentacles !== 1 &&
       V.nextPassageCheck !== 'Mirror' &&
       maplebirch.SugarCube.State.peek(1)?.title === 'Bedroom',

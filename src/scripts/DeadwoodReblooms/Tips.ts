@@ -62,7 +62,7 @@ export default function Tips(core: typeof maplebirch): void {
       ['Once the goods are delivered, collect your pay at the pub.', '货送到了，别忘了回酒馆领钱。']
     );
 
-  if (core.get('Robin'))
+  if (core.get('Romance')?.robin)
     add(
       'general',
       ['Robin may have ideas for the stall. Try talking in Robin’s room after a day at the beach or park.', '摆摊回来后，可以去罗宾的房间聊聊。罗宾也许想到了改进的办法。'],
@@ -71,17 +71,17 @@ export default function Tips(core: typeof maplebirch): void {
       ['A substitute can keep Robin’s shop open while Robin is elsewhere.', '罗宾有别的安排时，可以请人照看店铺。']
     );
 
-  if (core.get('Sydney'))
+  if (core.get('Romance')?.sydney)
     add(
       'general',
       ['Sydney may have time to discuss your science project over lunch.', '吃午饭时，也许能和悉尼聊聊科学课题。'],
       ['Sydney still has duties at the temple, even when you share a home.', '即使住在一起，悉尼也还有神殿的工作要做。']
     );
 
-  if (core.get('Kylar')) add('general', ['Kylar may watch your other housemates closely.', '凯拉尔可能会格外留意你的其他同住者。']);
-  if (core.get('Whitney')) add('general', ['Whitney sometimes lingers near the docks. A quiet moment may be a chance to talk.', '惠特尼有时会在码头逗留。周围安静下来，也许是说话的机会。']);
+  if (core.get('Romance')?.kylar) add('general', ['Kylar may watch your other housemates closely.', '凯拉尔可能会格外留意你的其他同住者。']);
+  if (core.get('Romance')?.whitney) add('general', ['Whitney sometimes lingers near the docks. A quiet moment may be a chance to talk.', '惠特尼有时会在码头逗留。周围安静下来，也许是说话的机会。']);
 
-  if (core.get('Orchard'))
+  if (core.get('Countryside')?.orchard)
     add(
       'general',
       ['Rain waters the orchard. Dry weather leaves more work for you or your hired help.', '下雨能替果园浇水。天气干燥时，就得由你或雇工多照看。'],

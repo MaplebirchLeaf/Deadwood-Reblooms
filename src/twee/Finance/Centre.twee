@@ -3,7 +3,7 @@
 <!-- 到期日显示提醒，历史记录和开放日期传入 date，只显示日期。 -->
 <<widget 'deadwood-reblooms-finance-date'>>
   <<set $_date to Time.startDate.addDays(_args[0]), $_days_left to Math.ceil(_args[0] - Time.days)>>
-  <span @class="_args[1] is 'date' or $_days_left gt 0 ? 'gold' : $_days_left is 0 ? 'pink' : 'red'"><<= lanSwitch(`${$_date.day} ${$_date.monthName} ${$_date.year}`, `${$_date.year}年${$_date.month}月${$_date.day}日`)>></span>
+  <span @class="_args[1] is 'date' or $_days_left gt 0 ? 'gold' : $_days_left is 0 ? 'pink' : 'red'"><<deadwood-reblooms-date $_date 'year'>></span>
   <<if _args[1] isnot 'date'>>
     <<if $_days_left gt 0>>
       <<lanSwitch ' (in ' '(还有 '>> <<= $_days_left>> <<lanSwitch ' days)' '天)'>>
@@ -325,7 +325,7 @@
       <<icon 'finance/repayment.png'>><<lanLink ['Deal with the debt', '处理欠款'] 'Deadwood Reblooms Financial Debt'>><</lanLink>><br>
     <<else>><<lanSwitch 'Visit the financial centre to settle the debt.' '到金融中心办理清偿。'>><br><</if>>
   <</if>>
-  <<if $Finance.brokerage.margin.positions.length>>
+  <<if !_args[0] and $Finance.brokerage.margin.positions.length>>
     <<lanSwitch 'Margin positions: ' '杠杆持仓：'>><<= $Finance.brokerage.margin.positions.length>> ·
     <<set $_margin_equity to maplebirch.get('Finance').margin.equityTotal>>
     <<lanSwitch 'Current equity: ' '当前权益：'>><<deadwood-reblooms-finance-money $_margin_equity>><br>

@@ -1,6 +1,7 @@
 // ./src/scripts/DeadwoodReblooms.ts
 
 import Cheats from './DeadwoodReblooms/Cheats';
+import Debug from './DeadwoodReblooms/Debug';
 import Tips from './DeadwoodReblooms/Tips';
 import Traits from './DeadwoodReblooms/Traits';
 import Science from './DeadwoodReblooms/Science';
@@ -12,6 +13,7 @@ export default function (maplebirch: MaplebirchCore) {
   'use strict';
 
   Cheats(maplebirch);
+  Debug(maplebirch);
   Tips(maplebirch);
   Traits(maplebirch);
   Science(maplebirch);
@@ -62,6 +64,7 @@ export default function (maplebirch: MaplebirchCore) {
   });
 
   maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');
   maplebirch.char.use(
     'post',
     options => {

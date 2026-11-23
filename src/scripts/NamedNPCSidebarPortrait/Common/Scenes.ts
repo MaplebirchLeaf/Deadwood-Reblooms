@@ -28,9 +28,9 @@ export default function scene(core: MaplebirchCore, name: string): string | unde
 
   if (name === 'Robin') {
     const privateScene = title.startsWith('Deadwood Reblooms Robin Private ');
-    if (title === 'Deadwood Reblooms Robin Swim Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'swim')) return 'school_swim';
-    if (title === 'Deadwood Reblooms Robin Meteor Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'meteor')) return outside;
-    if (title === 'Deadwood Reblooms Robin Fishing Date' || (privateScene && V.RobinExpansion?.intimacy_site === 'fishing')) return 'beach';
+    if (title === 'Deadwood Reblooms Robin Swim Date' || (privateScene && V.Romance?.robin?.intimacy_site === 'swim')) return 'school_swim';
+    if (title === 'Deadwood Reblooms Robin Meteor Date' || (privateScene && V.Romance?.robin?.intimacy_site === 'meteor')) return outside;
+    if (title === 'Deadwood Reblooms Robin Fishing Date' || (privateScene && V.Romance?.robin?.intimacy_site === 'fishing')) return 'beach';
   }
 
   if (title.startsWith('Deadwood Reblooms Transport ')) {

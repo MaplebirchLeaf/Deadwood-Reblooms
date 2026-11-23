@@ -78,6 +78,7 @@ class CelestialAnomalies extends Module {
   }
 
   public preInit(): void {
+    super.preInit();
     this.solarEclipse.preInit();
     this.meteorShower.preInit();
     // 跳转前的日历只保留当时的未来时段，向过去跳转时需从保存的种子重算。
@@ -105,7 +106,6 @@ class CelestialAnomalies extends Module {
       $('#weatherIcon').replaceWith(this.core.SugarCube.Wikifier.wikifyEval('<<weatherIcon>>'));
     });
     this.core.var.options.define('CelestialAnomalies', CelestialAnomalies.options);
-    super.preInit();
     this.solarEclipse.apply();
     this.meteorShower.apply();
   }

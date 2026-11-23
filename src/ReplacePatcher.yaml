@@ -80,19 +80,19 @@
   from: 'function passRentTick() {'
   after: |
 
-    if ((maplebirch.get('Robin') && V.RobinExpansion?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree) return;
+    if ((maplebirch.get('Romance')?.robin && V.Romance?.robin?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree) return;
 
 - comment: '两人的房租已买断或贝利被逼退时，罗宾周结算不再扣房租，收入照常发放。'
   fileName: 'time.js'
   from: 'V.robinpaid === 1'
-  after: " || (maplebirch.get('Robin') && V.RobinExpansion?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.robinFree"
+  after: " || (maplebirch.get('Romance')?.robin && V.Romance?.robin?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.robinFree"
 
 - comment: '罗宾收入与储备金先于原版房租结算，weekPassed 未导出，直接在原版调用点传入回调。'
   fileName: 'time.js'
   from: 'if (prevDate.weekDay === 7 && currentDate.weekDay === 1) weekPassed();'
   to: |
     if (prevDate.weekDay === 7 && currentDate.weekDay === 1) {
-      const robin = maplebirch.get('Robin');
+      const robin = maplebirch.get('Romance')?.robin;
       if (robin) robin.settleWeek(weekPassed);
       else weekPassed();
     }
@@ -101,7 +101,7 @@
   fileName: 'ingame.js'
   from: 'return T.robin_location;'
   before: |
-    T.robin_location = maplebirch.get('Robin')?.resolveLocation(T.robin_location)
+    T.robin_location = maplebirch.get('Romance')?.robin.resolveLocation(T.robin_location)
       ?? maplebirch.get('Finance')?.realEstate.outings.location('Robin', T.robin_location)
       ?? T.robin_location;
 
@@ -118,7 +118,7 @@
     }
     window.sydneySchedule = sydneySchedule;
   before: |
-    if (maplebirch.get('Sydney')) maplebirch.get('Sydney').schedule();
+    if (maplebirch.get('Romance')?.sydney) maplebirch.get('Romance').sydney.schedule();
       else T.sydney_location = maplebirch.get('Finance')?.realEstate.outings.location('Sydney', T.sydney_location) ?? T.sydney_location;
 
 - comment: '原版格威岚状态更新后同步狐化，复用刚算出的部位状态，不额外调用 statusCheck 或监听整页渲染。'
@@ -309,9 +309,9 @@
 - comment: '悉尼在花园实际工作时维护花园，清洁度封顶一百。'
   fileName: 'time.js'
   from: 'V.temple_garden >= 1) V.temple_garden'
-  before: "maplebirch.get('Sydney')?.canMaintain ?? "
+  before: "maplebirch.get('Romance')?.sydney.canMaintain ?? "
 
 - comment: '悉尼在宿舍实际工作时维护宿舍，保留原版日程与每日衰减。'
   fileName: 'time.js'
   from: "else if (V.sydney_templeWork === \"quarters\") {\n\t\t\t\t\tif ("
-  after: "maplebirch.get('Sydney')?.canMaintain ?? "
+  after: "maplebirch.get('Romance')?.sydney.canMaintain ?? "

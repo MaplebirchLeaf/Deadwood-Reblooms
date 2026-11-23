@@ -1,6 +1,6 @@
 import type RealEstate from './RealEstate';
 import type { StaffRole } from './Staff';
-import type { WineRecipe } from '../../Orchard/Winery';
+import type { WineRecipe } from '../../Countryside/Orchard/Winery';
 
 type Activity = 'meal' | 'tea' | 'wash' | 'tidy' | 'music' | 'film' | 'wine' | 'rehearse';
 
@@ -246,13 +246,13 @@ export default class PropertyLife {
     if (!this.ready(action, minutes[action], partner)) return false;
     if (['meal', 'tea', 'wine'].includes(action)) {
       const food = item ? setup.foodstuff[item] : undefined;
-      const winery = action === 'wine' ? this.core.get('Orchard')?.winery : undefined;
+      const winery = action === 'wine' ? this.core.get('Countryside')?.orchard.winery : undefined;
       const recipe = winery?.terms.recipes.find(recipe => recipe.id === item);
       if (recipe) {
         if (!winery!.take(recipe.id as WineRecipe)) return false;
       } else {
         if (!food || (V.foodstuff[item!]?.amount ?? 0) < (action === 'wine' ? 1 : 2)) return false;
-        const ghostbrew = action === 'wine' && item === 'ghostbrew' && !!this.core.get('LifeSimulation');
+        const ghostbrew = action === 'wine' && item === 'ghostbrew' && !!this.core.get('Countryside');
         if ((food.food?.tags?.includes('tainted') && !ghostbrew) || (action === 'tea' && food.food?.tags?.includes('alcohol'))) return false;
         if (action === 'wine' ? !['red_wine', 'white_wine'].includes(item!) && !ghostbrew : food.category !== 'dish' || (food.food?.tags?.includes('drink') ?? false) !== (action === 'tea')) {
           return false;

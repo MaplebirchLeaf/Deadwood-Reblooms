@@ -14,7 +14,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
   if (!maplebirch.get('StreetLife')) return;
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-street-statistics', 'deadwood-reblooms-street-ammunition-statistics');
   maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-street-cheats');
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
@@ -297,7 +296,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
           // 与副手功能重复时只禁用手持和试拿，仍允许购买送入衣柜。
           src: '<<shopBuyItemStatus _wardrobeSlots>>',
           applyafter:
-            '\n<<if $shopName is "deadwoodStreet" and _realSlot is "handheld" and !(maplebirch.get("LifeSimulation")?.hands.prepare(_temp_choice, "handheld") ?? true)>><<set _wearingBlocked to true>><</if>>',
+            '\n<<if $shopName is "deadwoodStreet" and _realSlot is "handheld" and !(maplebirch.get("Equipment")?.hands.prepare(_temp_choice, "handheld") ?? true)>><<set _wearingBlocked to true>><</if>>',
           expected: 1
         }
       ]

@@ -58,10 +58,10 @@ export default class PropertyOutings {
   public valid(name: string, property: string): boolean {
     const npc = C.npc[name];
     if (V.replayScene || V.statFreeze || npc?.init !== 1 || !['active', 'rescued'].includes(npc.state) || this.estate.residenceOf(name)?.id !== property) return false;
-    if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted';
+    if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted';
     if (name === 'Sydney') {
       const festival = (Time.month === 10 && Time.monthDay === 31) || (Time.month === 12 && Time.monthDay === 25);
-      return V.daily.sydney.punish !== 1 && !festival && !this.core.get('Sydney')?.estateVisitTonight;
+      return V.daily.sydney.punish !== 1 && !festival && !this.core.get('Romance')?.sydney.estateVisitTonight;
     }
     return ['Whitney', 'Kylar'].includes(name);
   }
@@ -87,7 +87,7 @@ export default class PropertyOutings {
   public hour(name: string, day: number): number | null {
     const date = new DateTime(this.at(day, 18));
     const weekDay = date.weekDay;
-    if (name === 'Robin' && this.core.get('Robin') && V.RobinExpansion?.shop) return 21;
+    if (name === 'Robin' && this.core.get('Romance')?.robin && V.Romance?.robin?.shop) return 21;
     if (name !== 'Sydney') return 18;
     if ((date.month === 10 && date.day === 31) || (date.month === 12 && date.day === 25)) return null;
     if ((weekDay === 7 && V.adultshopopeningsydney) || (weekDay === 1 && V.sydney.rank === 'initiate')) return null;

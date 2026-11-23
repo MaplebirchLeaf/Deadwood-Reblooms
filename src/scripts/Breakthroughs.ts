@@ -16,7 +16,6 @@ import Willpower from './Breakthroughs/Willpower';
 
 export default function (maplebirch: typeof window.maplebirch) {
   'use strict';
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-breakthrough-statistics');
   maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-breakthrough-cheat-panel');
 
   const { macro } = maplebirch.tool;

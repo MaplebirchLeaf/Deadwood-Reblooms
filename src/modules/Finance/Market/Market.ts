@@ -29,7 +29,7 @@ export default class Market {
     const securities = (finance.securities ??= this.loadCatalog());
     return securities.filter(item => {
       if (item.symbol === 'ALF') return Number(V.farm_stage) >= 7;
-      if (item.symbol === 'RDS') return !!this.finance.core.get('Robin')?.state?.shop || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
+      if (item.symbol === 'RDS') return !!this.finance.core.get('Romance')?.robin.state?.shop || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
       if (item.symbol === 'CSN') return !!this.finance.core.get('LifeSimulation')?.casino || (V.Finance?.market?.prices?.CSN ?? 0) > 0;
       if (item.symbol === 'HSG') return !!this.finance.core.get('Transport') || (V.Finance?.market?.prices?.[item.symbol] ?? 0) > 0;
       return true;
@@ -94,12 +94,12 @@ export default class Market {
     );
     this.orders.advance(day);
     if (day === this.day) {
-      const robin = this.finance.core.get('Robin')?.state;
+      const robin = this.finance.core.get('Romance')?.robin.state;
       Securities.applyEvents(
         this.state.market,
         this.catalog,
         robin?.shop,
-        robin?.shop ? { upgrades: robin.lemonade + robin.chocolate, staff: robin.shop_staff, orders: this.finance.core.get('Orchard')?.state.orders_completed ?? 0 } : undefined,
+        robin?.shop ? { upgrades: robin.lemonade + robin.chocolate, staff: robin.shop_staff, orders: this.finance.core.get('Countryside')?.orchard.state.orders_completed ?? 0 } : undefined,
         content
       );
     }

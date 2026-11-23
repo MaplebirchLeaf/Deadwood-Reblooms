@@ -51,19 +51,19 @@
 <<widget 'deadwood-reblooms-history-companion'>><<silently>>
   <<set $_start to Time.hour * 60 + Time.minute>>
   <<set $_end to $_start + _args[0]>>
-  <<set $_robin to maplebirch.get('Robin')>>
+  <<set $_robin to maplebirch.get('Romance')?.robin>>
   <<set $_temple to maplebirch.get('RobinTemple')>>
   <<set $_place to getRobinLocation()>>
-  <<set _history_assistant_ready to $LifeSimulation.history_project.assistant and C.npc.Robin.init is 1 and C.npc.Robin.state is 'active' and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80 and $RobinExpansion?.asylum?.status isnot 'admitted' and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
+  <<set _history_assistant_ready to $LifeSimulation.history_project.assistant and C.npc.Robin.init is 1 and C.npc.Robin.state is 'active' and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80 and $Romance?.robin?.asylum?.status isnot 'admitted' and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
   <<if _args[1] is 'school'>>
     <<set _history_assistant_ready to _history_assistant_ready and $_place is 'school' and [[480, 540], [720, 780], [900, 960]].some(([start, end]) => $_start gte start and $_end lte end)>>
   <<else>>
     <<set _history_assistant_ready to _history_assistant_ready and (_args[1] is 'home' ? $_place is 'orphanage' : ['orphanage', 'deadwood_home'].includes($_place)) and $_start gte 420 and $_end lte 1260>>
     <<if Time.schoolDay and $_start lt 960 and $_end gt 480>><<set _history_assistant_ready to false>><</if>>
-    <<if $_robin and $RobinExpansion?.tutor and Time.schoolDay and $_robin.tutoring.lessonDays.includes(Time.weekDay) and $_start lt 1110 and $_end gt 1050>><<set _history_assistant_ready to false>><</if>>
+    <<if $_robin and $Romance?.robin?.tutor and Time.schoolDay and $_robin.tutoring.lessonDays.includes(Time.weekDay) and $_start lt 1110 and $_end gt 1050>><<set _history_assistant_ready to false>><</if>>
     <<set $_shop_start to !Time.schoolDay and !Time.isWeekEnd() ? 540 : 1110>>
-    <<if $_robin and $RobinExpansion?.shop and $_end gt $_shop_start>><<set _history_assistant_ready to false>><</if>>
-    <<set $_rain_stall to $_robin and (Time.season is 'winter' ? $RobinExpansion?.chocolate gte 1 : $RobinExpansion?.lemonade gte 1)>>
+    <<if $_robin and $Romance?.robin?.shop and $_end gt $_shop_start>><<set _history_assistant_ready to false>><</if>>
+    <<set $_rain_stall to $_robin and (Time.season is 'winter' ? $Romance?.robin?.chocolate gte 1 : $Romance?.robin?.lemonade gte 1)>>
     <<if Time.isWeekEnd() and $_start lt 1020 and $_end gt 540 and (Weather.precipitation isnot 'rain' or $_rain_stall)>><<set _history_assistant_ready to false>><</if>>
     <<set $_watering to $robin.autoWater and C.npc.Robin.trauma lt 50 and Weather.precipitation isnot 'rain' and (Weather.precipitation isnot 'snow' or $alex_greenhouse gte 3) and orphanagePlotsPlanted()>>
     <<if $_start lt ($_watering ? 1050 : 1020) and $_end gt 990 and (!$daily.robin.bath or ($_watering and !orphanagePlotsWatered()))>><<set _history_assistant_ready to false>><</if>>

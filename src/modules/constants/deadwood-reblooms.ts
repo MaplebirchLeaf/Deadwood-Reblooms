@@ -17,7 +17,6 @@ export interface DeadwoodRebloomsState {
       sneak: boolean;
       shopping: '' | 'basket' | 'biscuits';
     };
-    swimming: { coached: boolean; requested: boolean };
   };
   /** 本模组的玩法随机序列，随存档与历史节点保存。 */
   rand: RandomState;
@@ -34,8 +33,7 @@ export const defaults: DeadwoodRebloomsState = {
   daily: {
     whale: {},
     pregnancy: {},
-    shrine: { flirt: false, bath_intrusion: '', wish: false, sneak: false, shopping: '' },
-    swimming: { coached: false, requested: false }
+    shrine: { flirt: false, bath_intrusion: '', wish: false, sneak: false, shopping: '' }
   },
   rand: {
     /** 尚未播种，首次取用随机数时才生成种子。 */

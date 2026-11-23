@@ -20,7 +20,7 @@ export default function Hands(core: MaplebirchCore, wardrobe?: string): void {
     'School Passout Gang Rape'
   ];
   const isHandheld = (rule: (typeof widgetPassage)[string][number]) =>
-    [rule.to, rule.applybefore, rule.applyafter].some(text => text?.includes('maplebirch.get("LifeSimulation").hands') || text?.includes('_deadwood_bookbag')) ||
+    [rule.to, rule.applybefore, rule.applyafter].some(text => text?.includes('maplebirch.get("Equipment").hands') || text?.includes('_deadwood_bookbag')) ||
     (rule.srcmatch?.source === '\\$?worn\\.handheld\\.type\\.includes\\("bookbag"\\)' && rule.to === '$worn.handheld.type.includes("bookbag")');
   for (const title of passages) {
     for (const group of [widgetPassage, locationPassage]) {
@@ -30,6 +30,6 @@ export default function Hands(core: MaplebirchCore, wardrobe?: string): void {
   // DoLX 的额外损耗应作用于实际挡雨的手持物。
   widgetPassage['Ambient Weather And Seasonal Event Widgets'] = [
     ...(widgetPassage['Ambient Weather And Seasonal Event Widgets'] ?? []).filter(rule => !isHandheld(rule)),
-    { srcmatch: /\$worn\.handheld\.integrity/g, to: '(maplebirch.get("LifeSimulation").hands.item("rainproof") ?? $worn.handheld).integrity', expected: 3 }
+    { srcmatch: /\$worn\.handheld\.integrity/g, to: '(maplebirch.get("Equipment").hands.item("rainproof") ?? $worn.handheld).integrity', expected: 3 }
   ];
 }

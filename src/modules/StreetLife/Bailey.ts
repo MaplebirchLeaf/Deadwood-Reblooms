@@ -45,7 +45,7 @@ export default class Bailey {
   }
 
   public get defeated(): boolean {
-    return V.RobinExpansion?.bailey_defeated === true;
+    return V.Romance?.robin?.bailey_defeated === true;
   }
 
   public get free(): boolean {

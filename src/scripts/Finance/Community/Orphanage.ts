@@ -24,7 +24,7 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  if (!maplebirch.get('Robin')) {
+  if (!maplebirch.get('Romance')?.robin) {
     maplebirch.tool.inject({
       widgetPassage: {
         'Widgets Journal': [{ src: '<<if !_avery_pay', applyafter: ' and !maplebirch.get("Finance").orphanage.pcFree', expected: 1 }]

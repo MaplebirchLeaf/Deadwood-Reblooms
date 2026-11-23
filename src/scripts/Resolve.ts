@@ -1,6 +1,6 @@
-import Meals from './Resolve/Meals';
+import Medicine from './Resolve/Medicine';
+import Nutrition from './Resolve/Nutrition';
 
-/** 遭遇与噩梦沿用原版结算，完整休息与药柜复用原有入口。 */
 export default function Resolve(maplebirch: typeof window.maplebirch): void {
   const resolve = maplebirch.get('Resolve');
   const { macro } = maplebirch.tool;
@@ -29,15 +29,15 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
     }
   }
   if (!resolve) return;
-  Meals(maplebirch);
+  Medicine(maplebirch);
   maplebirch.tool.addTo('DegreesBox', 'deadwood-reblooms-psyche-attribute');
   maplebirch.tool.addTo('DegreesBonusDisplay', 'deadwood-reblooms-psyche-willpower');
   maplebirch.tool.addTo('SubjectBoxBonusDisplay', 'deadwood-reblooms-psyche-subjects');
   maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-psyche-skills');
-  maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-psyche-status', 'deadwood-reblooms-resolve-needs-status');
-  maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-psyche-mobile-status', 'deadwood-reblooms-resolve-needs-mobile');
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-psyche-statistics');
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-psyche-cheats-content');
+  maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-psyche-status');
+  maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-psyche-mobile-status');
+  Nutrition(maplebirch);
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-psyche-cheats-content', 'deadwood-reblooms-medicine-cheats');
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-psyche-journal');
   maplebirch.once(':storyready', () => {
     for (const pill of setup.pills) {
@@ -65,9 +65,9 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
     widgetPassage: {
       Widgets: [
         {
-          // 在四科与分支版本完成原有学习修正后，只缩放正收益一次。
+          // 在原版学习修正之后应用理智和药效，只结算一次正收益。
           src: '<<set V[$_subject + "_exam"] to Math.clamp(',
-          applybefore: '<<if $_gain gt 0>><<set $_gain *= maplebirch.get("Resolve")?.learning ?? 1>><</if>>',
+          applybefore: '<<if $_gain gt 0>><<set _resolve to maplebirch.get("Resolve")>><<set $_gain *= _resolve.learning * _resolve.medicine.focus>><</if>>',
           expected: 1
         }
       ],

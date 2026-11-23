@@ -1,0 +1,61 @@
+:: Deadwood Reblooms Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-tab'>>
+  <<if setup.debugMenu?.eventList?.Deadwood?.length>>
+    <li><input id='debugDeadwoodButton' type='button' aria-controls='debugDeadwood' @value='lanSwitch("Deadwood Reblooms", "枯木逢春")' @class='"bg-color-debug-unselected " + ($debugMenu[1] === "debugDeadwood" ? "bg-color-debug-selected" : "")' onclick='overlayMenu("debugDeadwood", "debug")'></li>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-panel'>>
+  <<if setup.debugMenu?.eventList?.Deadwood?.length>>
+    <div id='debugDeadwood' @class='"overlayItem" + ($debugMenu[1] === "debugDeadwood" ? "" : " hidden")'>
+      <div id='debugEventsDeadwood'><<debugGenerateDivs 'Deadwood'>></div>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-overlay'>>
+  <<if !$debug>><<exit>><</if>>
+  <<if $debugMenu?.[0]>><<run window.overlayShowHide('debugOverlay')>><</if>>
+  <<run closeOverlay()>>
+  <<if _args[0] is 'statistics'>>
+    <<overlayReplace 'statistics'>>
+    <!-- 原版页签在 jQuery 就绪队列里收集按钮。 -->
+    <<run $(() => document.querySelector('#overlayTabs button[data-translation-key="mods statistics"]')?.click())>>
+  <<else>>
+    <<overlayReplace 'journal'>>
+    <<switch _args[0]>>
+      <<case 'journal'>>
+        <<run document.querySelectorAll('#customOverlayContent details').forEach(group => { group.open = true; })>>
+      <<case 'products'>>
+        <<set _debug_products to document.getElementById('journalInv')?.closest('details')>>
+        <<if _debug_products>>
+          <<set _debug_products.open to true>><<run _debug_products.scrollIntoView({ block: 'start' })>>
+        <<else>>
+          <<prepend '#customOverlayContent'>><span class='blue'><<lanSwitch 'There are no products in your inventory.' '当前库存没有产品。'>></span><hr><</prepend>>
+        <</if>>
+      <<case 'journal-index'>>
+        <<prepend '#customOverlayContent'>>
+          <h1 class='header gold bold'><<lanSwitch 'Mod journal entries' '模组日志条目'>></h1>
+          <ul class='journal'>
+            <<for _debug_journal range maplebirch.tool.zone.data.Journal>>
+              <<if typeof _debug_journal is 'string' and _debug_journal.startsWith('deadwood-reblooms-')>>
+                <li><code><<= _debug_journal>></code></li>
+              <</if>>
+            <</for>>
+          </ul><hr>
+        <</prepend>>
+    <</switch>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-travel'>>
+  <!-- 原版收藏可随存档保留，跳转前检查对应模块和段落。 -->
+  <<if !$debug or !maplebirch.get(_args[0]) or !Story.has(_args[1])>><<exit>><</if>>
+  <<if $combat>><<endcombat>><<else>><<endevent>><</if>>
+  <<if _args[1] is 'Deadwood Reblooms Raven Shrine' and $MoreTransformations?.shrine?.stage gte 3>>
+    <<set $location to 'forest_raven_shrine'>>
+  <</if>>
+  <<if $debugMenu?.[0]>><<run window.overlayShowHide('debugOverlay')>><</if>>
+  <<goto _args[1]>>
+<</widget>>

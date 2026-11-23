@@ -237,7 +237,7 @@ export default class Laboratory {
     const talk = this.trade.talks[person];
     const present =
       person === 'remy'
-        ? this.finance.core.get('Orchard')?.remy.available && passage === 'Deadwood Reblooms Remy Laboratory'
+        ? this.finance.core.get('Countryside')?.remy.available && passage === 'Deadwood Reblooms Remy Laboratory'
         : person === 'harper'
           ? V.location === 'hospital' && passage === 'Deadwood Reblooms Harper Laboratory' && !!V.harperSeen?.includes('hospital') && C.npc.Harper?.state === 'active'
           : V.location === 'adult_shop' && passage === (person === 'sirris' ? 'Deadwood Reblooms Sirris Laboratory' : 'Deadwood Reblooms Sydney Laboratory');

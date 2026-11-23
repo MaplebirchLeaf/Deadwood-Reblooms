@@ -38,7 +38,7 @@ export default class CompanyEvents {
       model: V.photo_known >= 2 && V.nikiSeen?.includes('photo') ? Number(V.fame?.model) || 0 : 0,
       orphanage_buyout: Number(V.Finance?.orphanage?.pc_bought_out === true || V.Finance?.orphanage?.robin_bought_out === true),
       orphanage_supplies: Number(maplebirch.get('Finance')?.donations.aid.ready('orphanage') ?? false),
-      orphanage_dispute: Number(V.RobinExpansion?.bailey_defeated === true),
+      orphanage_dispute: Number(V.Romance?.robin?.bailey_defeated === true),
       bank_incident: Number(publicBankIncident),
       bank_reopened: Number(publicBankIncident && street.heist.bank_closed_until >= 0 && Math.floor(Time.days) >= street.heist.bank_closed_until),
       heist_account_disclosure: Number(street?.heist?.campaign?.aftermath.leads.includes('public_record') === true),

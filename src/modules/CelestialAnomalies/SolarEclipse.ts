@@ -57,17 +57,8 @@ class SolarEclipse {
 
   public apply = apply;
 
-  private get state(): SolarEclipseState {
-    const state = ((V.CelestialAnomalies ??= {}).solar_eclipse ??= {
-      seed: 0,
-      stored: []
-    });
-    // 模块默认值会先填入 seed: 0。仅首次读取当前存档时掷种子，读档沿用已保存的值。
-    if (state.seed === 0) {
-      state.seed = this.seed() || 1;
-      state.stored = [];
-    }
-    return state;
+  private get state(): SolarEclipseState | undefined {
+    return V.CelestialAnomalies?.solar_eclipse;
   }
 
   private get enabled(): boolean {
@@ -87,7 +78,7 @@ class SolarEclipse {
   }
 
   public get stored(): SolarEclipseStored[] {
-    return this.state.stored;
+    return this.state?.stored ?? [];
   }
 
   private seed(): number {
@@ -95,19 +86,19 @@ class SolarEclipse {
     return (d.year * 10000 + d.month * 100 + d.day + Random.current.unit() * 0xffffffff) >>> 0;
   }
 
-  private hash(date: DateTime, salt: number): number {
-    return (this.state.seed + date.year * salt + date.month * 131 + date.day * 17) >>> 0;
+  private hash(seed: number, date: DateTime, salt: number): number {
+    return (seed + date.year * salt + date.month * 131 + date.day * 17) >>> 0;
   }
 
-  private build(date: DateTime): SolarEclipseStored | null {
+  private build(seed: number, date: DateTime): SolarEclipseStored | null {
     // 先要求接近新月，再用存档种子决定当天是否形成日蚀，同一日期的结果必须稳定。
     const phase = date.moonPhaseFraction;
     const threshold = SolarEclipse.config.threshold;
     if (phase > threshold && phase < 1 - threshold) return null;
-    if (this.hash(date, 997) % SolarEclipse.config.trigger) return null;
-    const hash = this.hash(date, 421);
+    if (this.hash(seed, date, 997) % SolarEclipse.config.trigger) return null;
+    const hash = this.hash(seed, date, 421);
     const start = (7 + (hash % 2)) * 3600 + (hash % 60) * 60;
-    const durationHours = 9 + (this.hash(date, 733) % 3);
+    const durationHours = 9 + (this.hash(seed, date, 733) % 3);
     return {
       year: date.year,
       month: date.month,
@@ -118,17 +109,18 @@ class SolarEclipse {
     };
   }
 
-  private today(date: DateTime) {
+  private today(seed: number, date: DateTime) {
     const key = `${date.year}-${date.month}-${date.day}`;
     if (this.cache.date === key) return this.cache.eclipse;
     this.cache.date = key;
-    this.cache.eclipse = this.build(date.midnight);
+    this.cache.eclipse = this.build(seed, date.midnight);
     return this.cache.eclipse;
   }
 
   private current(date = new DateTime(Time.date)) {
-    if (!this.enabled) return null;
-    const eclipse = this.today(date);
+    const seed = this.state?.seed;
+    if (!this.enabled || !seed) return null;
+    const eclipse = this.today(seed, date);
     if (!eclipse) return null;
     const seconds = date.hour * 3600 + date.minute * 60 + date.second;
     if (seconds < eclipse.start || seconds > eclipse.end) return null;
@@ -145,8 +137,13 @@ class SolarEclipse {
   }
 
   public refresh(rewind = false): void {
-    const now = new DateTime(Time.date);
     const state = this.state;
+    if (!state) return;
+    if (!state.seed) {
+      state.seed = this.seed() || 1;
+      state.stored = [];
+    }
+    const now = new DateTime(Time.date);
     const count = SolarEclipse.config.futureCount;
     if (rewind) state.stored = [];
     const sort = (a: SolarEclipseStored, b: SolarEclipseStored) => a.year - b.year || a.month - b.month || a.day - b.day;
@@ -159,7 +156,7 @@ class SolarEclipse {
       .slice(0, count);
     const known = new Set(state.stored.map(e => `${e.year}-${e.month}-${e.day}`));
     for (let d = now.midnight, i = 0; state.stored.length < count && i < SolarEclipse.config.searchDays; d = new DateTime(d).addDays(1), i++) {
-      const eclipse = this.build(d);
+      const eclipse = this.build(state.seed, d);
       if (!eclipse || d.timeStamp + eclipse.end < now.timeStamp) continue;
       const key = `${eclipse.year}-${eclipse.month}-${eclipse.day}`;
       if (!known.has(key)) {

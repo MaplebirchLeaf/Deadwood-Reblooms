@@ -26,7 +26,7 @@ export default class Companions {
     return trip.passengers.filter(name => {
       const npc = C.npc[name];
       if (!transport.state.passengers.includes(name) || !window.isLoveInterest(name) || npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
-      if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted';
+      if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted';
       if (name === 'Sydney') return V.daily.sydney.punish !== 1;
       return ['Whitney', 'Kylar'].includes(name);
     });

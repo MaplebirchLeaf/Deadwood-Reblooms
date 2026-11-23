@@ -6,6 +6,7 @@ interface GuideSection {
   content: string;
   module?: string;
   category?: string;
+  subchapter?: boolean;
 }
 
 class GuideView {
@@ -22,10 +23,10 @@ class GuideView {
         return;
       }
       const target = event.target as HTMLElement;
-      const link = target.closest<HTMLAnchorElement>('a[data-guide-target]');
+      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!link) return;
-      const section = document.getElementById(link.dataset.guideTarget || '');
-      if (!section) return;
+      const section = document.getElementById(link.hash.slice(1));
+      if (!section || !this.content.contains(section)) return;
       event.preventDefault();
       section.focus({ preventScroll: true });
       section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
@@ -162,6 +163,7 @@ export default class Guide {
     const target = (section: GuideSection): string => escape(section.id);
     const groups = new Map<string, GuideSection[]>();
     for (const section of entries) {
+      if (section.subchapter) continue;
       const category = section.category ?? '';
       const group = groups.get(category) ?? [];
       group.push(section);
@@ -174,7 +176,7 @@ export default class Guide {
           const checkbox = section.module
             ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(lanSwitch('Enable ' + section.title, '启用' + section.title))}' disabled>`
             : '';
-          return `<li><a href='#${target(section)}' data-guide-target='${target(section)}'>${escape(section.title)}</a>${checkbox}</li>`;
+          return `<li><a href='#${target(section)}'>${escape(section.title)}</a>${checkbox}</li>`;
         });
         return `<section class='deadwood-guide-group'>${heading}<ul>${items.join('')}</ul></section>`;
       })

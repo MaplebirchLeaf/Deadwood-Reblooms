@@ -1,6 +1,6 @@
 import definitions from '../assets/achievements.json';
 
-type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Orchard' | 'Robin' | 'StreetLife' | 'Sydney' | 'Breakthroughs' | 'Whitney';
+type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs';
 
 export default function Achievements(core: typeof maplebirch, module: AchievementModule): void {
   core.tool.onInit(() => {

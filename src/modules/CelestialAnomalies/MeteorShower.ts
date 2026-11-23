@@ -70,17 +70,8 @@ class MeteorShower {
 
   public apply = apply;
 
-  private get state(): MeteorShowerState {
-    const state = ((V.CelestialAnomalies ??= {}).meteor_shower ??= {
-      seed: 0,
-      stored: []
-    });
-    // 种子属于当前 V，首次生成后固定，不能在重新载入同一存档时重掷。
-    if (state.seed === 0) {
-      state.seed = this.seed() || 1;
-      state.stored = [];
-    }
-    return state;
+  private get state(): MeteorShowerState | undefined {
+    return V.CelestialAnomalies?.meteor_shower;
   }
 
   private get enabled(): boolean {
@@ -100,7 +91,7 @@ class MeteorShower {
   }
 
   public get stored(): MeteorShowerStored[] {
-    return this.state.stored;
+    return this.state?.stored ?? [];
   }
 
   private seed(): number {
@@ -117,15 +108,12 @@ class MeteorShower {
     };
   }
 
-  private build(date: DateTime): MeteorShowerStored | null {
-    return predict(this.state.seed, this.date(date));
-  }
-
   private current(date = new DateTime(Time.date)) {
-    if (!this.enabled) return null;
+    const seed = this.state?.seed;
+    if (!this.enabled || !seed) return null;
 
     const previous = new DateTime(date.midnight).addDays(-1);
-    const event = [this.build(previous), this.build(date.midnight)].find(item => item && date.timeStamp >= item.start && date.timeStamp <= item.end);
+    const event = [predict(seed, this.date(previous)), predict(seed, this.date(date.midnight))].find(item => item && date.timeStamp >= item.start && date.timeStamp <= item.end);
     if (!event) return null;
 
     return {
@@ -135,12 +123,17 @@ class MeteorShower {
   }
 
   public refresh(rewind = false): void {
-    const now = new DateTime(Time.date);
     const state = this.state;
+    if (!state) return;
+    if (!state.seed) {
+      state.seed = this.seed() || 1;
+      state.stored = [];
+    }
+    const now = new DateTime(Time.date);
     const count = MeteorShower.config.futureCount;
     if (rewind) state.stored = [];
     // 跳到凌晨时，仍在持续的流星雨可能是昨晚开始的。
-    const overnight = this.build(new DateTime(now.midnight).addDays(-1));
+    const overnight = predict(state.seed, this.date(new DateTime(now.midnight).addDays(-1)));
     if (overnight && overnight.end >= now.timeStamp && !state.stored.some(event => event.start === overnight.start)) state.stored.push(overnight);
     state.stored = state.stored
       .filter(event => event.end >= now.timeStamp)
@@ -149,7 +142,7 @@ class MeteorShower {
 
     const known = new Set(state.stored.map(event => event.start));
     for (let date = now.midnight, searched = 0; state.stored.length < count && searched < MeteorShower.config.searchDays; date = new DateTime(date).addDays(1), searched++) {
-      const event = this.build(date);
+      const event = predict(state.seed, this.date(date));
       if (!event || event.end < now.timeStamp || known.has(event.start)) continue;
       known.add(event.start);
       state.stored.push(event);

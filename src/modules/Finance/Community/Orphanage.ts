@@ -41,21 +41,21 @@ export default class Orphanage {
 
   private get weeklyRent(): number {
     const debt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
-    const combined = V.robinpaid === 1 && !V.RobinExpansion?.self_rent;
+    const combined = V.robinpaid === 1 && !V.Romance?.robin?.self_rent;
     return Math.max(0, V.rentMoney - debt) / (combined ? 2 : 1);
   }
 
   public get prices(): { pc: number; robin: number } {
     return {
       pc: Math.max(terms.minimum_buyout, Math.ceil(this.weeklyRent * terms.rent_weeks)),
-      robin: Math.max(terms.minimum_buyout, Math.ceil((this.finance.core.get('Robin') ? this.weeklyRent : 40000) * terms.rent_weeks))
+      robin: Math.max(terms.minimum_buyout, Math.ceil((this.finance.core.get('Romance')?.robin ? this.weeklyRent : 40000) * terms.rent_weeks))
     };
   }
 
   public get offers(): { id: Buyout; price: number; arrears: number; total: number; payable: boolean }[] {
     const quote = this.state.offer ?? this.prices;
     const pcDebt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
-    const robinDebt = Math.max(0, V.robindebt) * (this.finance.core.get('Robin') ? this.weeklyRent : 40000);
+    const robinDebt = Math.max(0, V.robindebt) * (this.finance.core.get('Romance')?.robin ? this.weeklyRent : 40000);
     const bank = this.finance.state.bank;
     const funds = V.money + (bank.opened && bank.debit_card ? bank.balance : 0);
     return (['pc', 'robin', 'both'] as const)
@@ -64,7 +64,7 @@ export default class Orphanage {
         const price = id === 'both' ? quote.pc + quote.robin : quote[id];
         const arrears = id === 'pc' ? pcDebt : id === 'robin' ? robinDebt : pcDebt + robinDebt;
         const total = price + arrears;
-        const consent = id === 'pc' || (this.state.agreed && C.npc.Robin.init === 1 && !V.robinmissing && V.RobinExpansion?.asylum.status !== 'admitted');
+        const consent = id === 'pc' || (this.state.agreed && C.npc.Robin.init === 1 && !V.robinmissing && V.Romance?.robin?.asylum.status !== 'admitted');
         return {
           id,
           price,
@@ -76,11 +76,11 @@ export default class Orphanage {
   }
 
   public get canNegotiate(): boolean {
-    return !this.boughtOut && !V.RobinExpansion?.bailey_defeated && Time.hour >= 7 && Time.hour < 10 && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.combat && !V.possessed;
+    return !this.boughtOut && !V.Romance?.robin?.bailey_defeated && Time.hour >= 7 && Time.hour < 10 && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.combat && !V.possessed;
   }
 
   public get canManageAdoption(): boolean {
-    if (V.replayScene || V.statFreeze || V.combat || V.possessed || Time.hour < 7 || Time.hour >= 10 || V.RobinExpansion?.bailey_defeated) {
+    if (V.replayScene || V.statFreeze || V.combat || V.possessed || Time.hour < 7 || Time.hour >= 10 || V.Romance?.robin?.bailey_defeated) {
       return false;
     }
     if (this.state.avery_adoption_refused) return true;
@@ -97,7 +97,7 @@ export default class Orphanage {
       C.npc.Robin.init === 1 &&
       !V.robinmissing &&
       V.robin.timer.hurt === 0 &&
-      V.RobinExpansion?.asylum.status !== 'admitted' &&
+      V.Romance?.robin?.asylum.status !== 'admitted' &&
       window.getRobinLocation() === 'orphanage' &&
       !V.replayScene &&
       !V.statFreeze

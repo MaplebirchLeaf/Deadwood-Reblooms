@@ -8,7 +8,6 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
   DarkfeatherShrine(maplebirch);
   ColdmoonHarbour(maplebirch);
   CoinCave(maplebirch);
-  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-transformation-statistics');
 
   maplebirch.tool.onInit(() => {
     maplebirch.tool.patch.traits.add({

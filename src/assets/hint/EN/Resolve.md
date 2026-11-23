@@ -48,4 +48,12 @@ With **Revelation: The Book of Return**, shared work, choir practice, temple fie
 
 ## Food and drink
 
-Satiety and hydration fall as time passes. What you eat or drink at school, at the Ocean Breeze Café or over a meal shared at home determines what you regain. Takeaway milkshakes count when you drink them. The journal's Products section shows your ingredients and prepared food. The island, the Great Hawk's tower and the livestock area use their own rules.
+Satiety and hydration fall as time passes. School lunches, meals at the Ocean Breeze Café, takeaway milkshakes and meals at home count when you eat or drink them. Pick a prepared dish, edible fruit or drink under Products in your journal to see its effects and have one serving. Salty food and wine make you thirsty, and wine increases the game's existing alcohol stat. How much a meal helps depends on how hungry you are. Fruit set aside for orders stays reserved. The island, the Great Hawk's tower and the livestock area use the base game's rules.
+
+## Hospital pharmacy
+
+The pharmacy adds calming, sleep, stimulant, focus and soothing pills. Buy them and use them manually from the medicine cabinet. Packaging and medical traits show their effects and intervals.
+
+Calming pills relieve stress but add fatigue; sleep pills help sleep recovery; stimulants temporarily suppress fatigue; focus pills improve actual learning; soothing pills temporarily ease trauma burden. Temporarily suppressed burdens can return when effects end.
+
+Focus pills increase learning gains by 15%, shown on the characteristics page. Early repeat doses or use over several days can build dependence, without stacking effects. Harper may ask about recent use: disclose or conceal it, but consultation does not immediately clear dependence. Some medicines can also ease dread or fascination for a while.

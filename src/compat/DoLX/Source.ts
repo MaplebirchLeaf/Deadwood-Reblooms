@@ -24,21 +24,21 @@ export default function Source(maplebirch: MaplebirchCore): void {
     'time.js': [
       [
         /if \(V\.robinpaid === 1\) \{\n\t\t\tV\.robinPayout = 0;/,
-        "if (V.robinpaid === 1 || (maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted'))) {\n\t\t\tV.robinPayout = 0;"
+        "if (V.robinpaid === 1 || (maplebirch.get('Romance')?.robin && (V.Romance?.robin?.bailey_defeated || V.Romance?.robin?.asylum?.status === 'admitted'))) {\n\t\t\tV.robinPayout = 0;"
       ],
       [
         /if \(ensureRobinStand\(\)\.selfSufficient === 1\) \{/,
-        "if (ensureRobinStand().selfSufficient === 1 && !(maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted'))) {"
+        "if (ensureRobinStand().selfSufficient === 1 && !(maplebirch.get('Romance')?.robin && (V.Romance?.robin?.bailey_defeated || V.Romance?.robin?.asylum?.status === 'admitted'))) {"
       ],
-      [/V\.robinmoney <= 0 && V\.robindebt >= 0/, "(maplebirch.get('Robin') ? V.robinmoney < 0 : V.robinmoney <= 0) && V.robindebt >= 0"],
+      [/V\.robinmoney <= 0 && V\.robindebt >= 0/, "(maplebirch.get('Romance')?.robin ? V.robinmoney < 0 : V.robinmoney <= 0) && V.robindebt >= 0"],
       [
         /if \(V\.robinpaid !== 1 && V\.robindebt >= V\.robindebtlimit/,
-        "if (!(maplebirch.get('Robin') && (V.RobinExpansion?.bailey_defeated || V.RobinExpansion?.asylum?.status === 'admitted')) && V.robinpaid !== 1 && V.robindebt >= V.robindebtlimit"
+        "if (!(maplebirch.get('Romance')?.robin && (V.Romance?.robin?.bailey_defeated || V.Romance?.robin?.asylum?.status === 'admitted')) && V.robinpaid !== 1 && V.robindebt >= V.robindebtlimit"
       ],
-      [/V\.robinmoney \+= robinStandWeeklyTick\(\);/, "if (!(maplebirch.get('Robin') && V.RobinExpansion?.asylum?.status === 'admitted')) V.robinmoney += robinStandWeeklyTick();"],
+      [/V\.robinmoney \+= robinStandWeeklyTick\(\);/, "if (!(maplebirch.get('Romance')?.robin && V.Romance?.robin?.asylum?.status === 'admitted')) V.robinmoney += robinStandWeeklyTick();"],
       [
         /const rentPaused = inRentPausedBadEnd\(\);/,
-        "const rentPaused = inRentPausedBadEnd() || (maplebirch.get('Robin') && V.RobinExpansion?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree;"
+        "const rentPaused = inRentPausedBadEnd() || (maplebirch.get('Romance')?.robin && V.Romance?.robin?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree;"
       ],
       [/if \(V\.sydney_templeWork === "garden"\) \{/, 'if (V.sydney_templeWork === "garden" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],
       [/else if \(V\.sydney_templeWork === "quarters"\) \{/, 'else if (V.sydney_templeWork === "quarters" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],

@@ -3,7 +3,7 @@
 <<if !_shrine or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine'>>
   <<deadwood-reblooms-raven-shrine-return>><<exit>>
 <</if>>
-<<set _shrine_garden_orchard to maplebirch.get('Orchard')>>
+<<set _shrine_garden_orchard to maplebirch.get('Countryside')?.orchard>>
 <<set _shrine_garden_person to _shrine_safe and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.state is 'active' and _shrine_tsukihan_location is 'raven_shrine_garden'>>
 <<set _shrine_garden_guide to _shrine_garden_person or _shrine_person and C.npc.Tsukihan?.init is 1>>
 <<if !_shrine_garden_person and _shrine_travel and $npc?.includes('Tsukihan')>><<endnpc 'Tsukihan'>><</if>>
@@ -42,17 +42,17 @@
 <</if>>
 <<if _shrine_garden_orchard>>
   <<if _shrine_garden_orchard.available('shrine')>>
-    <<set $Orchard.site to 'shrine'>>
+    <<set $Countryside.orchard.site to 'shrine'>>
     <<deadwood-reblooms-orchard-map>><br>
     <<if _shrine_safe and _shrine_garden_orchard.canWork>>
-      <<for _tree_index, _tree range $Orchard.shrine>>
+      <<for _tree_index, _tree range $Countryside.orchard.shrine>>
         <<if _shrine_garden_orchard.ripe(_tree)>>
           <<capture _tree_index>>
             <<set _tree_name to _shrine_garden_orchard.species[_tree.species].name>>
             <<foodstufficon _tree.fruit[0].type>><<lanLink ['Pick the ripe fruit from the ' + _tree_name[0].toLowerCase() + ' tree (0:10)', '采下' + _tree_name[1] + '树上的成熟果实 (0:10)'] 'Deadwood Reblooms Raven Shrine Garden'>>
               <<deadwood-reblooms-raven-shrine-context>>
               <<if _shrine_safe and $location is 'forest_raven_shrine' and $passage is 'Deadwood Reblooms Raven Shrine Garden'>>
-                <<set _harvest_minutes to maplebirch.get('Orchard')?.act('shrine', _tree_index, 'harvest')>>
+                <<set _harvest_minutes to maplebirch.get('Countryside')?.orchard.act('shrine', _tree_index, 'harvest')>>
                 <<if _harvest_minutes>><<tiredness 1>><<tending 1>><<pass _harvest_minutes>><</if>>
               <</if>>
             <</lanLink>><<gtiredness>><<gtending>><br>
@@ -60,7 +60,7 @@
         <</if>>
       <</for>>
     <</if>>
-    <<if !$Orchard.shrine.some(tree => tree?.fruit.length)>>
+    <<if !$Countryside.orchard.shrine.some(tree => tree?.fruit.length)>>
       <span class='blue'><<lanSwitch 'There is no ripe fruit to pick yet. Watered mature trees set a new crop every seven days.' '枝头还没有成熟的果子。有水的成树每七个生长日结出一批果实。'>></span><br>
     <</if>>
     <<icon 'orchard/sales.png'>><<lanLink ['Fruit inventory and sales', '水果库存与销售'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
@@ -68,16 +68,16 @@
     <<lanSwitch '"I can keep them watered, but another pair of hands would help. When the fruit is ripe, you can pick some too." Tsukihan points out the basket beneath the eaves.' '“浇水我顾得过来，不过有人搭把手就更好了。果子熟了，你也可以来摘。”月羽指了指檐下的竹篮。'>><br><br>
     <<icon 'temple/garden-tools.png'>><<lanLink ['Help check the trees with Tsukihan (0:10)', '陪月羽检查果树 (0:10)'] 'Deadwood Reblooms Raven Shrine Garden'>>
       <<deadwood-reblooms-raven-shrine-context>>
-      <<if _shrine_safe and (_shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden') and $location is 'forest_raven_shrine' and maplebirch.get('Orchard').ready('shrine')>>
+      <<if _shrine_safe and (_shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden') and $location is 'forest_raven_shrine' and maplebirch.get('Countryside').orchard.ready('shrine')>>
         <<pass 10>><<deadwood-reblooms-raven-shrine-context>>
         <<if _shrine_safe and (_shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden') and $passage is 'Deadwood Reblooms Raven Shrine Garden' and $location is 'forest_raven_shrine'>>
-          <<if maplebirch.get('Orchard').unlock('shrine')>><<set $Orchard.site to 'shrine'>><<tending 1>><</if>>
+          <<if maplebirch.get('Countryside').orchard.unlock('shrine')>><<set $Countryside.orchard.site to 'shrine'>><<tending 1>><</if>>
         <</if>>
       <</if>>
     <</lanLink>><<gtending>><br>
-  <<elseif $Orchard.unlocked.shrine and C.npc.Tsukihan?.love lt 10>>
+  <<elseif $Countryside.orchard.unlocked.shrine and C.npc.Tsukihan?.love lt 10>>
     <span class='blue'><<lanSwitch 'The trees are still being tended. You will need to make things up with Tsukihan before helping here or picking more fruit.' '果树照常有人打理。先与月羽缓和关系，再来帮忙、采收吧。'>></span><br>
-  <<elseif !$Orchard.unlocked.shrine and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.love gte 10>>
+  <<elseif !$Countryside.orchard.unlocked.shrine and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.love gte 10>>
     <span class='blue'><<lanSwitch 'You can ask Tsukihan about helping with the trees while they are in the courtyard or garden.' '月羽在庭院或果树边时，可以问问一起照料果树的事。'>></span><br>
   <</if>>
 <</if>>

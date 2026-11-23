@@ -13,14 +13,6 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);
-  maplebirch.tool.addTo(
-    'Statistics',
-    'deadwood-reblooms-finance-statistics',
-    'deadwood-reblooms-finance-records',
-    'deadwood-reblooms-company-statistics',
-    'deadwood-reblooms-factory-statistics',
-    'deadwood-reblooms-insurance-statistics'
-  );
   maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-finance-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',

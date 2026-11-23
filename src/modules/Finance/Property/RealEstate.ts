@@ -263,12 +263,12 @@ class RealEstate {
         case 'Sydney': {
           // 原版 sydneySchedule 的 home 不总是夜间：受罚和假日白天也会返回 home。
           // 同住只接管正常睡眠时段，节庆留宿与已约好的庄园探访优先。
-          const expansion = this.core.get('Sydney') ? V.SydneyExpansion : undefined;
+          const expansion = this.core.get('Romance')?.sydney ? V.Romance?.sydney : undefined;
           const halloweenNight = (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
           const halloweenVisit =
             expansion?.halloween_year === Time.year || (expansion?.robin_halloween_year === Time.year && expansion?.whitney_halloween_year === Time.year && V.halloween_kylar_proposed === 1);
           const christmasNight = (Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6);
-          const estateVisit = this.core.get('Sydney')?.estateVisitActive;
+          const estateVisit = this.core.get('Romance')?.sydney.estateVisitActive;
           return (
             C.npc.Sydney?.init === 1 &&
             !['prison', 'dungeon'].includes(C.npc.Sydney.state) &&
@@ -296,7 +296,7 @@ class RealEstate {
     const kitchen =
       Time.hour >= 5 && Time.hour < 7
         ? home.filter(profile => {
-            if (profile.id === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.RobinExpansion?.asylum?.status !== 'admitted';
+            if (profile.id === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted';
             return profile.id === 'Whitney' || profile.id === 'Sydney';
           })
         : [];
@@ -838,7 +838,7 @@ class RealEstate {
         if (management.auction_day !== null && day >= management.auction_day) this.sellByAuction(property.id, 'voluntary', 0, day);
       }
       // 各业务按同一历史日期入账，再支付当天到期的债务。
-      this.core.get('Orchard')?.advance(day);
+      this.core.get('Countryside')?.orchard.advance(day);
       // 已催收的公司货款先结清，才能承担对应工厂当天的工资。
       this.finance.company.advance(day);
       this.finance.industry.advance(day);

@@ -1,5 +1,14 @@
 :: Deadwood Reblooms Widgets [widget]
 
+<<widget 'deadwood-reblooms-date'>>
+  <<set _display_date to _args[0]>>
+  <<if _args[1] is 'year'>>
+    <<= lanSwitch(`${_display_date.day} ${_display_date.monthName} ${_display_date.year}`, `${_display_date.year}年${_display_date.month}月${_display_date.day}日`)>>
+  <<else>>
+    <<= lanSwitch(getFormattedDate(_display_date), `${_display_date.month}月${_display_date.day}日`)>>
+  <</if>>
+<</widget>>
+
 <!-- 原版排队场景依赖大厅生成的两人，只补齐返回时缺失的遭遇槽。 -->
 <<widget 'deadwood-reblooms-town-hall-visitors'>>
   <<if !$NPCList[0]?.pronoun>><<generate1>><</if>>
@@ -80,49 +89,30 @@
   </details><hr>
 <</widget>>
 
-<!-- 模组提示 -->
-<<widget 'DeadwoodRebloomsHint'>>
-  <<if !$DeadwoodReblooms.active_tab>>
-    <<set $DeadwoodReblooms.active_tab to 'Hint'>>
+<<widget 'deadwood-reblooms-hint'>>
+  <<if $DeadwoodReblooms.active_tab is 'Content'>>
+    <<= setup.maplebirch.content.play>>
+  <<else>>
+    <<deadwood-reblooms-hint-content>>
   <</if>>
-  <<switch $DeadwoodReblooms.active_tab>>
-    <<case 'Hint'>>
-      <<deadwood-reblooms-hint-content>>
-    <<case 'Content'>>
-      <<= setup.maplebirch.content.play>>
-    <<default>>
-      <<deadwood-reblooms-hint-content>>
-  <</switch>>
 <</widget>>
 
-<!-- 侧边栏提示标题：根据当前页签切换标题与关闭按钮。 -->
-<<widget 'titleDeadwoodRebloomsHint'>>
-  <<if !$DeadwoodReblooms.active_tab>>
-    <<set $DeadwoodReblooms.active_tab to 'Hint'>>
-  <</if>>
-  <<switch $DeadwoodReblooms.active_tab>>
-    <<case 'Hint'>>
-      <<setupTabs 0>>
-    <<case 'Content'>>
-      <<setupTabs 1>>
-    <<default>>
-      <<setupTabs 0>>
-  <</switch>>
+<<widget 'title-deadwood-reblooms-hint'>>
+  <<setupTabs `$DeadwoodReblooms.active_tab is 'Content' ? 1 : 0`>>
   <div id='overlayTabs' class='tab'>
     <<closeButtonMobile>>
     <<lanButton 'mods introduction' 'title'>>
       <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Hint'>>
-      <<replace #customOverlayContent>><<DeadwoodRebloomsHint>><</replace>>
+      <<replace #customOverlayContent>><<deadwood-reblooms-hint>><</replace>>
     <</lanButton>>
     <<lanButton 'mods contents' 'title'>>
       <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Content'>>
-      <<replace #customOverlayContent>><<DeadwoodRebloomsHint>><</replace>>
+      <<replace #customOverlayContent>><<deadwood-reblooms-hint>><</replace>>
     <</lanButton>>
   </div>
   <<closeButton>>
 <</widget>>
 
-<!-- 侧边栏提示内容：提供提示搜索与清空操作。 -->
 <<widget 'deadwood-reblooms-hint-content'>>
   <span id='deadwood-guide-search' class='searchButtons' style='display:flex'>
     <<textbox '_deadwood_reblooms_hint_textbox' ''>>

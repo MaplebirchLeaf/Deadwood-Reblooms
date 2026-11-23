@@ -63,21 +63,23 @@
 
 <!-- 瑞沃安装阁楼厨房后，每日送来的米可在此烹成白米饭。 -->
 <<widget 'deadwood-reblooms-loft-rice'>>
-  <<if $loftIngredients.rice gt 0>>
-    <<foodstufficon 'rice'>><<lanLink ['Cook and eat a bowl of rice (0:10)', '煮食一碗白米饭 (0:10)'] 'Orphanage Loft Kitchen'>>
-      <<set $loftIngredients.rice -= 1>>
-      <<pass 10>>
-      <<transform 'whale' 1>>
-    <</lanLink>><<transform-hint 'whale' 'lblue'>><br>
-    <<if $loftIngredients.rice gte 3>>
-      <<foodstufficon 'rice'>><<lanLink ['Cook and eat three bowls of rice (0:30)', '煮食三碗白米饭 (0:30)'] 'Orphanage Loft Kitchen'>>
-        <<set $loftIngredients.rice -= 3>>
-        <<pass 30>>
-        <<transform 'whale' 3>>
-      <</lanLink>><<transform-hint 'whale' 'lblue'>><br>
+  <<for _rice_count range [1, 3]>>
+    <<if $loftIngredients.rice gte _rice_count>>
+      <<capture _rice_count>>
+        <<set _rice_label to _rice_count is 1 ? ['Cook and eat a bowl of rice (0:10)', '煮食一碗白米饭 (0:10)'] : ['Cook and eat three bowls of rice (0:30)', '煮食三碗白米饭 (0:30)']>>
+        <<foodstufficon 'rice'>><<lanLink _rice_label 'Orphanage Loft Kitchen'>>
+          <<if $loftIngredients.rice gte _rice_count>>
+            <<set $loftIngredients.rice -= _rice_count>>
+            <<pass `_rice_count * 10`>>
+            <<if !$nextPassage and !$nextPassageCheck>>
+              <<transform 'whale' _rice_count>>
+              <<run maplebirch.get('Resolve')?.nutrition.restore('rice', _rice_count)>>
+            <</if>>
+          <</if>>
+        <</lanLink>><<transform-hint 'whale' 'lblue'>><br>
+      <</capture>>
     <</if>>
-    <br>
-  <</if>>
+  <</for>>
 <</widget>>
 
 <!-- 仅包住味觉带来的收益或描述，费用、药效、任务与陪伴收益留在调用处。 -->

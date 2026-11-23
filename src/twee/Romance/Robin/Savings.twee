@@ -1,0 +1,46 @@
+:: Deadwood Reblooms Robin Savings Widgets [widget]
+<<widget 'deadwood-reblooms-robin-savings-check'>>
+  <<set _robin_savings to maplebirch.get('Romance')?.robin.available and C.npc.Robin.state is 'active'
+    and $location is 'home' and ['Robin\'s Room Entrance', 'Deadwood Reblooms Robin Savings'].includes($passage)
+    and !maplebirch.get('Finance')?.realEstate.residenceOf('Robin')
+    and !['orphanage', 'bath'].includes(getRobinLocation())
+    and !pcAreArmsBound('both') and $stress lt $stressmax
+    and !$combat and !$possessed and !$replayScene and !$statFreeze
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !isPregnancyEnding()>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-savings-link'>>
+  <<deadwood-reblooms-robin-savings-check>>
+  <<if _robin_savings and $money gte 2000>>
+    <<icon 'robin/savings-note.png'>><<lanLink ['Quietly leave Robin some money', '悄悄给罗宾留些钱'] 'Deadwood Reblooms Robin Savings'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Savings
+<<set $outside to 0>><<effects>><<deadwood-reblooms-robin-savings-check>>
+<<if $phase is 'robin-savings'>>
+  <<unset $phase>>
+  <<lanSwitch 'You fold the notes inside a blank sheet and slide it beneath Robin\'s door. There is no name on the paper.' '你把纸钞夹进一张空白纸里，折好，从罗宾的门缝下推了进去。纸上没有留名字。'>><br><br>
+<<elseif _robin_savings>>
+  <<if getRobinLocation() is 'sleep'>>
+    <<lanSwitch 'Robin\'s door is shut. You hear nothing from inside and leave the handle alone.' '罗宾的房门关着，里面没有动静。你没有去碰门把手。'>><br><br>
+  <<else>>
+    <<lanSwitch 'Robin is out. There is room beneath the door for a folded sheet of paper.' '罗宾出门了。门下留着一道缝，刚好能塞进折好的纸。'>><br><br>
+  <</if>>
+  <<set _robin_savings_turn to State.turns>>
+  <<for _robin_amount range [20, 50, 100]>>
+    <<if $money gte _robin_amount * 100>>
+      <<capture _robin_amount _robin_savings_turn>>
+        <<icon 'robin/savings-note.png'>><<lanLink ['Leave £' + _robin_amount, '留下£' + _robin_amount] 'Deadwood Reblooms Robin Savings'>>
+          <<deadwood-reblooms-robin-savings-check>>
+          <<if _robin_savings and State.turns is _robin_savings_turn and [20, 50, 100].includes(_robin_amount) and $money gte _robin_amount * 100>>
+            <<money `-_robin_amount * 100`>><<set $Romance.robin.reserve += _robin_amount, $phase to 'robin-savings'>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+<<else>>
+  <<lanSwitch 'You put the money away. This can wait.' '你把钱收了起来。晚些再说吧。'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to Robin’s door', '回到罗宾门前'] "Robin's Room Entrance">><</lanLink>><br>

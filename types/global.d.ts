@@ -2,6 +2,9 @@ import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack
 import type { FinanceState } from '../src/modules/Finance';
 import type { Security } from '../src/modules/Finance/Market/Securities';
 import type { BirdTowerState } from '../src/modules/constants/bird-tower';
+import type { CountrysideState } from '../src/modules/constants/countryside';
+import type { ResolveState } from '../src/modules/constants/resolve';
+import type { RomanceState } from '../src/modules/constants/romance';
 import type { TransportState } from '../src/modules/Transport';
 
 declare module 'twine-sugarcube' {
@@ -18,6 +21,9 @@ declare module 'twine-sugarcube/userdata' {
   interface SugarCubeStoryVariables {
     /** 鹰塔模块的存档字段。 */
     BirdTower: BirdTowerState;
+    Countryside: CountrysideState;
+    Resolve: ResolveState;
+    Romance: RomanceState;
     Finance: FinanceState;
     Transport: TransportState;
     /** DoLX 原生咖啡馆工作记录，仅兼容层读取。 */
@@ -99,6 +105,8 @@ declare global {
   }
 
   function wearingCondom(who: number | 'player'): boolean;
+  function playerIsPregnant(): boolean;
+  function playerAwareTheyArePregnant(): boolean;
   function currentSkillValue(skill: string, disableModifiers: number): number;
   function playerHasStrapon(): boolean;
   const Renderer: { CanvasModels: { main: any }; [key: string]: any };

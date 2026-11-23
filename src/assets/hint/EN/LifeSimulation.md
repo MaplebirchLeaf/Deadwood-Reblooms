@@ -51,37 +51,15 @@ You can follow one plan at a time. Overall body size grows one tier at a time, u
 
 With cheats enabled, use **Mods cheats → Body growth programme** to adjust the number of completed days. Finish the final day as usual.
 
-### Held items and medicine gifts
-
-Choose a second compatible item in the wardrobe's **Handheld** category and use **Swap hands** to switch your items. An umbrella still keeps you dry in the off hand. Items of the same kind or with the same function cannot be equipped together. Bindings and curses can prevent swapping. The wardrobe also lets you check or put away the item in your off hand.
+### Offering medicine to a partner
 
 Prepare original breast, penis or bottom growth/reduction pills and speak normally to a present, selected love interest to offer medicine. Common entries include Robin's room, Kylar's manor, Whitney's flat, Sydney's temple, Alex's cottage, Avery's home, Remy's riding school and time with residents in your home.
 
 Each person accepts one of your doses daily. Growth and shrinking doses for the same body part cancel each other. Seven doses left in one direction change its size by one tier. Doses stop at the size limit and pause during pregnancy.
 
-### Hospital pharmacy
-
-The pharmacy adds calming, sleep, stimulant, focus and soothing pills. Buy them and use them manually from the medicine cabinet. Packaging and medical traits show their effects and intervals.
-
-Calming pills relieve stress but add fatigue; sleep pills help sleep recovery; stimulants temporarily suppress fatigue; focus pills improve actual learning; soothing pills temporarily ease trauma burden. Temporarily suppressed burdens can return when effects end.
-
-Focus pills increase learning gains by 15%, shown on the characteristics page. Early repeat doses or use over several days can build dependence, without stacking effects. Harper may ask about recent use: disclose or conceal it, but consultation does not immediately clear dependence. See [Resolve](#deadwood-guide-Resolve) for effects on dread and fascination.
-
 ### Hospital services
 
 **Virginity restoration** is offered in the hospital foyer for eligible anatomy, at <span class="gold">£1,000</span> and about one hour per procedure. Body state and chastity equipment restrict eligibility.
-
-### Ghostbrew
-
-Pick **ghostshrooms** in Kylar's manor grounds once a day, taking one hour. Bring one to Gwylan while they are at the shop to learn the recipe: one **ghostshroom, white wine and strange flower**. Prepare it in a native kitchen that allows these ingredients. Each bottle takes one hour.
-
-Bring a bottle to a purchased home and select it from the wine menu in the sitting room, kitchen or wine cellar. Drinking takes twenty minutes. Each bottle adds **60 base alcohol** and **120 hallucinogen points**. Your tolerance affects how drunk you become, and the effects fade over time. A resident can keep you company.
-
-### Temple weapons
-
-Borrow a whip or baton through the original temple process. In a suitable forced tentacle encounter, use a free hand to select a tentacle, vine, root, shoot or tendril and strike. Proficiency improves the effect, and selecting the weapon with both hands still strikes only once.
-
-Select a tentacle target in mixed encounters too. Other weapons are covered in [Street Life](#deadwood-guide-StreetLife).
 
 ### Casino and chips
 

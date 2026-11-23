@@ -127,7 +127,7 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
       {
         id: `coldmoon-weapon-${hand}`,
         actionType: hand === 'left' ? 'leftaction' : 'rightaction',
-        cond: () => ready(hand) && !!maplebirch.get('LifeSimulation')?.weapons.weapon,
+        cond: () => ready(hand) && !!maplebirch.get('Equipment')?.templeWeapons.weapon,
         display: () => (V.temple_weapon === 'whip' ? lanSwitch('Strike with whip', '挥鞭') : lanSwitch('Strike with baton', '挥棍')),
         value: () => 'deadwoodHarbourWeapon',
         color: 'def',
