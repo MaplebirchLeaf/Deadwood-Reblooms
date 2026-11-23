@@ -1,0 +1,206 @@
+:: Deadwood Reblooms Debug Milestones Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-history'>>
+  <<set _debug_project to $LifeSimulation?.history_project>>
+  <<if !maplebirch.get('LifeSimulation') or !_debug_project or ['done', 'won'].includes(_debug_project.status)>>
+    <<deadwood-reblooms-debug-blocked>><<exit>>
+  <</if>>
+  <<set _debug_project.status to 'ongoing', _debug_project.deadline to Math.max(_debug_project.deadline, Time.days + 5)>>
+  <<if _debug_project.source is 'none'>><<set _debug_project.source to 'paintingward'>><</if>>
+  <<if _args[0] isnot 'history-archive'>>
+    <<set _debug_project.archive to 30, _debug_project.museum to 30>>
+  <</if>>
+  <<switch _args[0]>>
+    <<case 'history-archive'>><<set _debug_target to 'Deadwood Reblooms History Project Archive'>>
+    <<case 'history-lake'>><<set _debug_target to 'Deadwood Reblooms History Project Lake Preparation'>>
+    <<case 'history-draft'>><<set _debug_target to 'Deadwood Reblooms History Project Draft'>>
+    <<case 'history-exhibition'>>
+      <<set _debug_project.draft to 25, _debug_target to 'Deadwood Reblooms History Project Exhibition'>>
+      <<silently>><<initnpc 'Winter'>><</silently>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-orchard'>>
+  <<set _debug_sample to _args[0], _debug_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<if !_debug_orchard or _debug_orchard.farmInterrupted or $farm_assault>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if Time.hour lt 9 or Time.hour gte 15>><<deadwood-reblooms-debug-workday>><</if>>
+  <<if !_debug_orchard.canWork>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<silently>>
+    <<initnpc 'Alex'>>
+    <<if !$farm>><<farm_init>><<fields_init>><</if>>
+  <</silently>>
+  <<set $farm_stage to Math.max($farm_stage ?? 0, 12), $farm_attack_timer to $farm_attack_timer ?? 5>>
+  <<silently>><<farm_work_update>><</silently>>
+  <<set $farm_work.alex to 'admin'>>
+  <<if !_debug_orchard.available('farm')>><<run _debug_orchard.unlock('farm')>><</if>>
+  <<set _debug_orchard.state.site to 'farm'>>
+  <<switch _debug_sample>>
+    <<case 'orchard-harvest'>>
+      <<set _debug_tree to _debug_orchard.state.farm.find(tree => tree?.species === 'apple')>>
+      <<if !_debug_tree>>
+        <<set _debug_plot to _debug_orchard.state.farm.findIndex((tree, index) => !tree && _debug_orchard.cleared('farm', index))>>
+        <<if _debug_plot lt 0>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+        <<set _debug_tree to { species: 'apple', growth: 0, moisture: 0, fertiliser: 0, harvests: 0, fruiting: 0, fruit: [] }>>
+        <<set _debug_orchard.state.farm[_debug_plot] to _debug_tree>>
+      <</if>>
+      <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species.apple.matureDays)>>
+      <<if !_debug_tree.fruit.length>><<run _debug_tree.fruit.push({ type: 'apple', amount: 6 })>><</if>>
+      <<set $eventskip to 1, _debug_target to 'Deadwood Reblooms Orchard'>>
+    <<case 'orchard-contract' 'orchard-shortage'>>
+      <<set _debug_amount to _debug_orchard.contractQuantities[0], _debug_quote to _debug_orchard.contractQuote('apple', _debug_amount)>>
+      <<if !_debug_quote or _debug_orchard.state.farm_contract?.status is 'pending'
+          or (_debug_sample is 'orchard-shortage' and $foodstuff.apple.amount gte _debug_amount)>>
+        <<deadwood-reblooms-debug-blocked>><<exit>>
+      <</if>>
+      <<set $money to Math.max($money, _debug_quote.bond), _debug_bond to -_debug_quote.bond>>
+      <<silently>><<money _debug_bond 'orchard'>><</silently>>
+      <<set _debug_orchard.state.farm_contract to { type: 'apple', amount: _debug_amount, deadline: Time.days + 5,
+        price: _debug_quote.price, bond: _debug_quote.bond, status: 'pending' }, _debug_orchard.state.contract_day to Time.days>>
+      <<if _debug_sample is 'orchard-contract'>>
+        <<set _debug_reserve to _debug_orchard.state.reserve.apple ?? 0, _debug_robin_order to _debug_orchard.state.order>>
+        <<if _debug_robin_order?.type is 'apple' and _debug_robin_order.status is 'pending' and _debug_robin_order.deadline gte Time.days>>
+          <<set _debug_reserve += _debug_robin_order.amount>>
+        <</if>>
+        <<set $foodstuff.apple.amount to Math.max($foodstuff.apple.amount ?? 0, _debug_amount + _debug_reserve)>>
+      <</if>>
+      <<set _debug_target to 'Deadwood Reblooms Orchard Farm Contract'>>
+    <<case 'orchard-wine'>>
+      <<set _debug_winery to _debug_orchard.winery>>
+      <<set _debug_winery.state.installed to true>>
+      <<if !_debug_winery.state.batches.length>>
+        <<run _debug_winery.state.batches.push({ id: _debug_winery.state.next_id++, recipe: _debug_winery.terms.recipes[0].id,
+          ready_at: Time.date.timeStamp, bottles: _debug_winery.terms.bottlesPerBatch })>>
+      <</if>>
+      <<set _debug_target to 'Deadwood Reblooms Orchard Winery'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-finance'>>
+  <<set _debug_finance to maplebirch.get('Finance')>>
+  <<if !_debug_finance or !$Finance>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if !_debug_finance.insurance.open>><<deadwood-reblooms-debug-workday>><</if>>
+  <<set $id to Math.max($id ?? 0, 1), _debug_day to Math.floor(Time.days)>>
+  <<switch _args[0]>>
+    <<case 'bank-payment'>>
+      <<if maplebirch.get('StreetLife')?.heist.bankClosed>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<set $Finance.bank.opened to true, $Finance.bank.credit_card to true, $Finance.bank.balance to Math.max(50000, $Finance.bank.balance)>>
+      <<if !$Finance.bank.credit_debt>>
+        <<set $Finance.bank.credit_debt to 6500, $Finance.bank.credit_due_day to _debug_day + 1>>
+      <</if>>
+      <<set _debug_target to 'Deadwood Reblooms Financial Centre Bank Credit'>>
+    <<case 'securities-order'>>
+      <<set $Finance.brokerage.opened to true, $money to Math.max(50000, $money)>>
+      <<set _debug_target to 'Deadwood Reblooms Financial Centre Securities Orders'>>
+    <<case 'factory-payroll'>>
+      <<set _debug_factory to _debug_finance.industry.state>>
+      <<if _debug_factory.issue>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<if !_debug_factory.owned>>
+        <<set _debug_factory.owned to 'old', _debug_factory.ready_day to _debug_day, _debug_factory.last_day to _debug_day, _debug_factory.workers to 3>>
+      <</if>>
+      <<if !_debug_factory.wage_arrears>><<set _debug_factory.wage_arrears to _debug_finance.industry.terms.wage * 3>><</if>>
+      <<set _debug_factory.cash to Math.max(50000, _debug_factory.cash), _debug_target to 'Deadwood Reblooms Factory Trouble'>>
+    <<case 'rental-leak'>>
+      <<set _debug_estate to _debug_finance.realEstate, _debug_insurance to _debug_finance.insurance>>
+      <<set _debug_house to _debug_estate.managementFor('cliff'), _debug_policy to _debug_insurance.terms.products.rental>>
+      <<if _debug_house.rental_issue or $Finance.real_estate.residents.cliff?.length>>
+        <<deadwood-reblooms-debug-blocked>><<exit>>
+      <</if>>
+      <<set $Finance.real_estate.owned.cliff to true, _debug_house.rented to true, $Finance.real_estate.tenant_property to 'cliff'>>
+      <<set $Finance.bank.opened to true, $Finance.bank.debit_card to true, $Finance.bank.balance to Math.max(50000, $Finance.bank.balance)>>
+      <<if !$Finance.insurance.policies['rental:cliff']>>
+        <<set $Finance.insurance.policies['rental:cliff'] to [{
+          start_day: _debug_day, end_day: _debug_day + _debug_insurance.terms.term_days, premium: _debug_insurance.premium('rental', 'cliff'),
+          excess: _debug_policy.excess, percent: _debug_policy.percent, limit: _debug_policy.limit, paid: 0, last_claim_day: null
+        }]>>
+      <</if>>
+      <<set _debug_loss to _debug_estate.rentalRepairCost('cliff')>>
+      <<set _debug_house.rental_issue to { type: 'leak', day: _debug_day, rent: _debug_estate.weeklyRent('cliff'),
+        cover: _debug_insurance.record('rental', 'cliff', _debug_loss, _debug_day) }>>
+      <<set _debug_target to 'Deadwood Reblooms Property Tenant'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-transport'>>
+  <<set _debug_transport to maplebirch.get('Transport')>>
+  <<if !_debug_transport or !$Transport or $Transport.trip or $Transport.commute or $Transport.school.exam or _debug_transport.taxi.active>>
+    <<deadwood-reblooms-debug-blocked>><<exit>>
+  <</if>>
+  <<set $id to Math.max($id ?? 0, 1)>>
+  <<if _args[0] is 'road-test'>>
+    <<if $Transport.school.motor_vehicle.licensed or $Transport.school.attempt>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<deadwood-reblooms-debug-workday>>
+    <<set _debug_school to _debug_transport.school, $Transport.school.category to 'motor_vehicle'>>
+    <<if !_debug_school.practicalWeather>><<run Weather.set('clear', true, 3600)>><</if>>
+    <<set $Transport.school.provisional.issued to true, _debug_school.record.theory to true>>
+    <<set _debug_school.record.practice to Math.max(_debug_school.record.practice, _debug_school.requirements.practice),
+      $Transport.driving to Math.max($Transport.driving, _debug_school.requirements.driving), $money to Math.max($money, _debug_school.terms.test_fee)>>
+    <<set _debug_target to 'Deadwood Reblooms Transport School'>>
+  <<else>>
+    <<set _debug_bike to $Transport.vehicles.find(vehicle => vehicle.model === 'trail_motorcycle' && vehicle.point === 'moor:0')>>
+    <<if !_debug_bike>>
+      <<set _debug_bike to { id: $Transport.next_id++, model: 'trail_motorcycle', point: 'moor:0', garage: null,
+        condition: 100, fuel: 8, upkeep_day: Math.floor(Time.days) }>>
+      <<run $Transport.vehicles.push(_debug_bike)>>
+    <</if>>
+    <<set $Transport.school.motorcycle.licensed to true, $Transport.selected to _debug_bike.id, $Transport.origin to 'moor:0', $Transport.return_passage to 'Moor'>>
+    <<set $moor to 0, $location to 'moor', $outside to 1>>
+    <<run Weather.set('clear', true, 3600)>>
+    <<set _debug_target to 'Deadwood Reblooms Transport Menu'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-romance'>>
+  <<if !maplebirch.get('Romance') or !$Romance>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if _args[0] is 'robin-shop'>>
+    <<if $robinmissing or $robin.timer.hurt or $Romance.robin.asylum.status is 'admitted'>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 19, 0)>>
+    <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
+    <<run Time.timeTravel(_debug_date)>>
+    <<silently>><<initnpc 'Robin'>><</silently>>
+    <<set $Romance.robin.shop to true, $Romance.robin.shop_stock to 0>>
+    <<set _debug_partnership to maplebirch.get('Romance').robin.shop.partnership.state>>
+    <<set _debug_partnership.agreed to true, _debug_partnership.treasury to Math.max(10000, _debug_partnership.treasury)>>
+    <<set _debug_target to 'Deadwood Reblooms Robin Shop'>>
+  <<else>>
+    <<silently>><<initnpc 'Sydney'>><<initnpc 'Sirris'>><</silently>>
+    <<if !maplebirch.get('Romance').sydney.available>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 21, 30)>>
+    <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
+    <<if _args[0] is 'sydney-late'>><<set _debug_date to new DateTime(_debug_date.timeStamp + 3 * 3600)>><</if>>
+    <<run Time.timeTravel(_debug_date)>>
+    <<set $Romance.sydney.estate.invited to true, $Romance.sydney.estate.visit_day to Time.days>>
+    <<set _debug_target to 'Deadwood Reblooms Sirris Estate Gate'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-exploration'>>
+  <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<switch _args[0]>>
+    <<case 'coin-cave'>>
+      <<set $MoreTransformations.treasure.found to true, _debug_target to 'Deadwood Reblooms Coin Cave'>>
+    <<case 'shrine-path'>>
+      <<if Weather.bloodMoon or $MoreTransformations.shrine.stage gte 3>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<set $MoreTransformations.shrine.stage to 2, $forest to 25, $location to 'forest', $eventskip to 1>>
+      <<set _debug_target to 'Forest'>>
+    <<case 'ghost-ship'>>
+      <<set _debug_hold to $MoreTransformations.harbour.captivity>>
+      <<if !_debug_hold.active>>
+        <<set _debug_hold.active to true, _debug_hold.origin to 'ship', _debug_hold.started to Time.date.timeStamp,
+          _debug_hold.watched to true, _debug_hold.supplies to 3>>
+      <</if>>
+      <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 23, 0)>>
+      <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
+      <<run Time.timeTravel(_debug_date)>>
+      <<set $swimmingskill to Math.max($swimmingskill ?? 0, 300)>>
+      <<set _debug_target to 'Deadwood Reblooms Ghost Ship Hold'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-sky'>>
+  <<set _debug_kind to _args[0]>>
+  <<set _debug_window to maplebirch.get('CelestialAnomalies')?.calendar.find(event => event.kind === _debug_kind)>>
+  <<if !_debug_window>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<run Time.timeTravel(new DateTime(Math.max(Time.date.timeStamp, Math.floor((_debug_window.start + _debug_window.end) / 2))))>>
+  <<run Weather.set('clear', true, 3600)>>
+  <<set _debug_target to 'Lake Shore'>>
+<</widget>>

@@ -8,6 +8,7 @@
 
 <<widget 'deadwood-reblooms-debug-panel'>>
   <<if setup.debugMenu?.eventList?.Deadwood?.length>>
+    <div id='deadwood-reblooms-debug-notice' role='status' class='blue'></div>
     <div id='debugDeadwood' @class='"overlayItem" + ($debugMenu[1] === "debugDeadwood" ? "" : " hidden")'>
       <div id='debugEventsDeadwood'><<debugGenerateDivs 'Deadwood'>></div>
     </div>
@@ -22,31 +23,107 @@
     <<overlayReplace 'statistics'>>
     <!-- 原版页签在 jQuery 就绪队列里收集按钮。 -->
     <<run $(() => document.querySelector('#overlayTabs button[data-translation-key="mods statistics"]')?.click())>>
-  <<else>>
+  <<elseif _args[0] is 'journal-preview'>>
+    <<maplebirchReplace 'deadwood-reblooms-journal-preview' 'title'>>
+  <<elseif _args[0] is 'products'>>
     <<overlayReplace 'journal'>>
-    <<switch _args[0]>>
-      <<case 'journal'>>
-        <<run document.querySelectorAll('#customOverlayContent details').forEach(group => { group.open = true; })>>
-      <<case 'products'>>
-        <<set _debug_products to document.getElementById('journalInv')?.closest('details')>>
-        <<if _debug_products>>
-          <<set _debug_products.open to true>><<run _debug_products.scrollIntoView({ block: 'start' })>>
-        <<else>>
-          <<prepend '#customOverlayContent'>><span class='blue'><<lanSwitch 'There are no products in your inventory.' '当前库存没有产品。'>></span><hr><</prepend>>
-        <</if>>
-      <<case 'journal-index'>>
-        <<prepend '#customOverlayContent'>>
-          <h1 class='header gold bold'><<lanSwitch 'Mod journal entries' '模组日志条目'>></h1>
-          <ul class='journal'>
-            <<for _debug_journal range maplebirch.tool.zone.data.Journal>>
-              <<if typeof _debug_journal is 'string' and _debug_journal.startsWith('deadwood-reblooms-')>>
-                <li><code><<= _debug_journal>></code></li>
-              <</if>>
-            <</for>>
-          </ul><hr>
-        <</prepend>>
-    <</switch>>
+    <<set _debug_products to document.getElementById('journalInv')?.closest('details')>>
+    <<if _debug_products>>
+      <<set _debug_products.open to true>><<run _debug_products.scrollIntoView({ block: 'start' })>>
+    <<else>>
+      <<prepend '#customOverlayContent'>><span class='blue'><<lanSwitch 'There are no products in your inventory.' '当前库存没有产品。'>></span><hr><</prepend>>
+    <</if>>
   <</if>>
+<</widget>>
+
+<<widget 'title-deadwood-reblooms-journal-preview'>><<titleJournal>><</widget>>
+
+<<widget 'deadwood-reblooms-journal-preview'>>
+  <div class='blue'><<lanSwitch 'Sample progress (read-only)' '示例进度（仅供预览）'>></div>
+  <<deadwood-reblooms-debug-journal>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-sample'>>
+  <<if !$debug>><<exit>><</if>>
+  <<if $combat or $statFreeze or $frozenValues or $replayScene or $possessed or $nextPassage or $nextPassageCheck>>
+    <<deadwood-reblooms-debug-blocked>><<exit>>
+  <</if>>
+  <<set _debug_target to $passage>>
+  <<switch _args[0]>>
+    <<case 'food'>>
+      <<if !maplebirch.get('Resolve') or !$foodstuff>><<exit>><</if>>
+      <<for _debug_food range ['apple', 'apple_crumble', 'orange_juice']>>
+        <<tending_give _debug_food 2>>
+      <</for>>
+    <<case 'equipment'>>
+      <<if !maplebirch.get('Equipment') or !$wardrobe>><<exit>><</if>>
+      <<for _debug_slot, _debug_item range { handheld: 'backpack', handheld_left: 'umbrella', face: 'gasmask' }>>
+        <<set _debug_item_index to setup.clothes[_debug_slot]?.findIndex(item => item.variable === _debug_item)>>
+        <<if _debug_item_index gte 0 and $wardrobe[_debug_slot] and !$wardrobe[_debug_slot].some(item => item.variable === _debug_item)>>
+          <<sendToWardrobeFromDefault 'wardrobe' _debug_slot _debug_item_index>>
+        <</if>>
+      <</for>>
+      <<set _debug_target to 'Wardrobe'>>
+    <<case 'dread' 'fascination'>>
+      <<if !maplebirch.get('Resolve')?.active>><<exit>><</if>>
+      <<set $Resolve.mood to _args[0] is 'dread' ? 900 : -900>>
+    <<case 'hungry'>>
+      <<if !maplebirch.get('Resolve')?.nutrition.active>><<exit>><</if>>
+      <<set $Resolve.nutrition.satiety to 3600, $Resolve.nutrition.hydration to 1800>>
+    <<case 'fishing'>>
+      <<if !maplebirch.get('Resolve')?.active>><<exit>><</if>>
+      <<generalWear 'handheld' 'fishing rod'>>
+      <<set $Resolve.mood to 850>>
+      <<tending_give 'bait_worm' 2>>
+      <<set _debug_target to 'Lake Shore'>>
+    <<case 'workday'>>
+      <<deadwood-reblooms-debug-workday>>
+    <<case 'handover' 'deadline'>>
+      <<set _debug_jobs to maplebirch.get('StreetLife')?.jobs>>
+      <<if !_debug_jobs>><<exit>><</if>>
+      <<if !_debug_jobs.available or _debug_jobs.state.active>>
+        <<deadwood-reblooms-debug-blocked>><<exit>>
+      <</if>>
+      <<set _debug_order to _debug_jobs.terms.jobs.find(job => job.id === 'medical')>>
+      <<set _debug_due to Time.date.timeStamp + (_args[0] is 'deadline' ? 5 * 60 : _debug_order.deadline_hours * 3600)>>
+      <<set _debug_jobs.state.site to _debug_order.target, _debug_jobs.state.active to {
+        id: _debug_order.id, stage: 'carrying', due: _debug_due, vehicle: null, searches: 0,
+        issue: 'none', handled: '', fee: _debug_order.fee, late: false
+      }>>
+      <<set _debug_target to 'Deadwood Reblooms Street Cargo'>>
+    <<case 'history-archive' 'history-lake' 'history-draft' 'history-exhibition'>>
+      <<deadwood-reblooms-debug-history _args[0]>>
+    <<case 'orchard-harvest' 'orchard-contract' 'orchard-shortage' 'orchard-wine'>>
+      <<deadwood-reblooms-debug-orchard _args[0]>>
+    <<case 'bank-payment' 'securities-order' 'factory-payroll' 'rental-leak'>>
+      <<deadwood-reblooms-debug-finance _args[0]>>
+    <<case 'road-test' 'moor-bike'>>
+      <<deadwood-reblooms-debug-transport _args[0]>>
+    <<case 'robin-shop' 'sydney-visit' 'sydney-late'>>
+      <<deadwood-reblooms-debug-romance _args[0]>>
+    <<case 'coin-cave' 'shrine-path' 'ghost-ship'>>
+      <<deadwood-reblooms-debug-exploration _args[0]>>
+    <<case 'eclipse' 'meteor'>>
+      <<deadwood-reblooms-debug-sky _args[0]>>
+    <<default>><<exit>>
+  <</switch>>
+  <<if !_debug_target>><<exit>><</if>>
+  <<replace '#deadwood-reblooms-debug-notice'>><</replace>>
+  <<if $debugMenu?.[0]>><<run window.overlayShowHide('debugOverlay')>><</if>>
+  <<goto _debug_target>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-blocked'>>
+  <<set _debug_target to null>>
+  <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'Finish the current event or delivery first.' '先结束当前事件或交付。'>><</replace>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-workday'>>
+  <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 10, 0)>>
+  <<for _debug_date.weekDay is 1 or _debug_date.weekDay is 7 or _debug_date.timeStamp lt Time.date.timeStamp>>
+    <<set _debug_date to _debug_date.addDays(1)>>
+  <</for>>
+  <<run Time.timeTravel(_debug_date)>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-debug-travel'>>

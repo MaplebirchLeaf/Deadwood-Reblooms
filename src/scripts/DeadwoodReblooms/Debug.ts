@@ -1,31 +1,55 @@
 type DebugLink = { link: [string, string]; widgets: string[] };
 type DebugMenu = { eventList: { Deadwood?: DebugLink[] }; cacheDebugDiv: { debugOverlay?: string } };
-type Destination = readonly [passage: string, english: string, chinese: string];
+type Destination = readonly [passage: string, english: string, chinese: string, vanilla?: true];
 
 const destinations = {
   Finance: [
     ['Financial Centre', 'Financial Centre', '金融中心'],
     ['Financial Centre Bank', 'Banking', '银行业务'],
+    ['Financial Centre ATM', 'Cash machine', '自动柜员机'],
     ['Financial Centre Securities', 'Securities', '证券交易'],
     ['Insurance Office', 'Insurance', '保险业务'],
-    ['Property Office', 'Estate Agency', '房产业务']
+    ['Property Office', 'Estate Agency', '房产业务'],
+    ['Factory', 'Factory yard', '厂房院落'],
+    ['Office Lobby', 'Office building', '办公大楼', true],
+    ['Donations', 'Donations desk', '募捐处']
   ],
   StreetLife: [
     ['Street Jobs', 'Landry’s Jobs', '兰德里委托'],
     ['Street Bounties', 'Bounty Board', '悬赏告示板'],
-    ['Street Weapon Shop', 'Equipment Seller', '装备卖家']
+    ['Street Weapon Shop', 'Equipment Seller', '装备卖家'],
+    ['Smuggler Pub', 'Smugglers’ pub', '走私者酒馆', true],
+    ['Farm Road 1', 'Farm road', '农场公路', true]
   ],
   Transport: [
     ['Transport Motors', 'Harvest Motors', '丰收街车行'],
     ['Transport School', 'Driving School', '驾校'],
-    ['Transport Taxi', 'Taxi Desk', '出租车柜台']
+    ['Transport Taxi', 'Taxi Desk', '出租车柜台'],
+    ['Transport Repair', 'Vehicle workshop', '载具维修处']
   ],
   LifeSimulation: [
     ['Life Simulation Gym', 'Gym', '健身房'],
-    ['Body Growth Clinic', 'Body Clinic', '体型门诊']
+    ['Body Growth Clinic', 'Body Clinic', '体型门诊'],
+    ['Life Simulation Casino', 'Gambling room', '赌馆'],
+    ['School Council', 'Student council room', '学生会室'],
+    ['School Library', 'School library', '学校图书馆', true]
   ],
-  Countryside: [['Orchard', 'Orchard', '果园']],
-  Romance: [['Robin Shop', 'Cliff Street Drinks Shop', '峭壁街饮品店']],
+  Countryside: [
+    ['Orchard', 'Orchard', '果园'],
+    ['Orchard Winery', 'Orchard winery', '果园酿酒间'],
+    ['Farm Projects', 'Farm projects', '农场工程'],
+    ['Farm Partnership', 'Farm accounts', '农场合伙账目'],
+    ['Remy Estate', 'Remy’s estate', '雷米庄园']
+  ],
+  Romance: [
+    ['Robin Shop', 'Cliff Street Drinks Shop', '峭壁街饮品店'],
+    ['Sirris Estate Gate', 'Sirris’s house', '西里斯家']
+  ],
+  Resolve: [
+    ['Ocean Breeze', 'Ocean Breeze', '海风咖啡馆', true],
+    ['Canteen', 'School canteen', '学校食堂', true]
+  ],
+  CelestialAnomalies: [['Lake Shore', 'Lake shore', '湖岸', true]],
   MoreTransformations: [
     ['Coldmoon Harbour', 'Coldmoon Harbour', '寒月港湾'],
     ['Raven Shrine', 'Darkfeather Shrine', '黯羽神社']
@@ -34,14 +58,60 @@ const destinations = {
 
 const title = ['Deadwood Reblooms', '枯木逢春'] as const;
 const tab = 'debugDeadwood';
-const checks = [
-  ['journal', 'Expand the journal', '展开当前日志'],
-  ['journal-index', 'Inspect mod journal entries', '查看模组日志条目'],
+const views = [
+  ['journal-preview', 'Preview the full journal', '预览完整日志'],
   ['products', 'Show journal products', '查看日志产品'],
   ['statistics', 'Show mod statistics', '查看模组统计']
 ] as const;
 
+type Sample = readonly [id: string, english: string, chinese: string, module?: keyof typeof destinations | 'Equipment'];
+const samples: readonly Sample[] = [
+  ['food', 'Give food samples', '添加食物样品', 'Resolve'],
+  ['equipment', 'Give equipment samples', '添加装备样品', 'Equipment'],
+  ['dread', 'Test dread', '测试恐惧', 'Resolve'],
+  ['fascination', 'Test fascination', '测试入迷', 'Resolve'],
+  ['hungry', 'Test hunger and thirst', '测试饥饿与口渴', 'Resolve'],
+  ['fishing', 'Test fishing bait and dread', '测试鱼饵与恐惧栏', 'Resolve'],
+  ['workday', 'Go to a weekday morning', '跳到工作日上午'],
+  ['handover', 'Test a cargo handover', '测试货物交接', 'StreetLife'],
+  ['deadline', 'Test a handover near its deadline', '测试临到期交接', 'StreetLife'],
+  ['history-archive', 'History exhibition: archives', '历史展览·查档', 'LifeSimulation'],
+  ['history-lake', 'History exhibition: lake survey', '历史展览·湖岸勘察', 'LifeSimulation'],
+  ['history-draft', 'History exhibition: draft', '历史展览·拟稿', 'LifeSimulation'],
+  ['history-exhibition', 'History exhibition: presentation', '历史展览·开展', 'LifeSimulation'],
+  ['orchard-harvest', 'Orchard: fruit ready to pick', '果园·果树成熟', 'Countryside'],
+  ['orchard-contract', 'Orchard: order ready to deliver', '果园·订单交付', 'Countryside'],
+  ['orchard-shortage', 'Orchard: fruit shortfall', '果园·订单缺货', 'Countryside'],
+  ['orchard-wine', 'Orchard: wine ready to bottle', '果园·果酒装瓶', 'Countryside'],
+  ['bank-payment', 'Bank: repayments due', '银行·还款账单', 'Finance'],
+  ['securities-order', 'Securities: place a limit order', '证券·限价委托', 'Finance'],
+  ['factory-payroll', 'Factory: wages overdue', '工厂·欠薪', 'Finance'],
+  ['rental-leak', 'Insurance: rental leak claim', '保险·漏水理赔', 'Finance'],
+  ['road-test', 'Driving school: road test', '驾校·汽车路考', 'Transport'],
+  ['moor-bike', 'Transport: off-road motorcycle', '交通·越野摩托', 'Transport'],
+  ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],
+  ['sydney-visit', "Sydney's visit: before midnight", '悉尼家访·午夜前', 'Romance'],
+  ['sydney-late', "Sydney's visit: after midnight", '悉尼家访·午夜后', 'Romance'],
+  ['coin-cave', 'Island: discovered coin cavern', '海岛·藏金石窟', 'MoreTransformations'],
+  ['shrine-path', 'Shrine: follow the letter', '神社·参道回信', 'MoreTransformations'],
+  ['ghost-ship', 'Ghost ship: lower hold', '鬼船·底舱脱逃', 'MoreTransformations'],
+  ['eclipse', 'Observe the next eclipse', '观测下一次日蚀', 'CelestialAnomalies'],
+  ['meteor', 'Observe the next meteor shower', '观测下一次流星雨', 'CelestialAnomalies']
+];
+
 export default function Debug(core: typeof maplebirch): void {
+  core.tool.macro.defineS('deadwood-reblooms-debug-journal', () => {
+    if (!V.debug) return;
+    const { State, Wikifier } = core.SugarCube;
+    // 日志从 NPCName 读取人物。侧栏的派生服装属性在克隆时会刷新真实衣着。
+    const variables = { ...V, maplebirch: { ...V.maplebirch, npc: {} } };
+    const preview = core.host.sugarcube.save({ state: { history: [{ title: State.passage, variables }] } });
+    const journal = preview.use(variables, () => Wikifier.wikifyEval('<<deadwood-reblooms-debug-journal-state>><<journal>>'));
+    for (const entry of journal.querySelectorAll('details')) entry.open = true;
+    for (const action of journal.querySelectorAll<HTMLElement>('a, button, input, select, textarea, [onclick]')) action.inert = true;
+    return journal;
+  });
+
   core.tool.inject({
     widgetPassage: {
       'Widgets Debug': [
@@ -57,16 +127,18 @@ export default function Debug(core: typeof maplebirch): void {
     const toggle = debug.toggleClassDebug;
     if (!menu?.eventList || typeof toggle !== 'function') return;
 
-    const links: { entry: DebugLink; name: readonly [string, string] }[] = checks.map(([view, english, chinese]) => ({
-      entry: { link: ['', ''], widgets: [`<<deadwood-reblooms-debug-overlay "${view}">>`] },
-      name: [english, chinese]
-    }));
+    const links: { entry: DebugLink; name: [string, string] }[] = [];
+    const add = (english: string, chinese: string, widget: string) => links.push({ entry: { link: ['', ''], widgets: [widget] }, name: [english, chinese] });
+    for (const [view, english, chinese] of views) add(english, chinese, `<<deadwood-reblooms-debug-overlay "${view}">>`);
+    for (const [id, english, chinese, module] of samples) {
+      if (!module || core.get(module)) add(english, chinese, `<<deadwood-reblooms-debug-sample "${id}">>`);
+    }
     for (const module of Object.keys(destinations) as (keyof typeof destinations)[]) {
       if (!core.get(module)) continue;
-      for (const [passage, english, chinese] of destinations[module]) {
-        const target = `${title[0]} ${passage}`;
+      for (const [passage, english, chinese, vanilla] of destinations[module]) {
+        const target = vanilla ? passage : `${title[0]} ${passage}`;
         if (!core.SugarCube.Story.has(target)) continue;
-        links.push({ entry: { link: ['', ''], widgets: [`<<deadwood-reblooms-debug-travel "${module}" "${target}">>`] }, name: [english, chinese] });
+        add(english, chinese, `<<deadwood-reblooms-debug-travel "${module}" "${target}">>`);
       }
     }
     menu.eventList.Deadwood = links.map(link => link.entry);
