@@ -2,21 +2,84 @@
 
 <<widget 'deadwood-reblooms-carry'>>
   <<if !$worn?.handheld or ['Start', 'Start2', 'Orphanage Intro'].includes(passage()) or $combat or $replayScene or $eventforced or $nextPassage>><<exit>><</if>>
-  <aside class='deadwood-reblooms-carry no-numberify' @aria-label='lanSwitch("Carry", "携带")'>
+  <<set _carry to maplebirch.get('Equipment')?.carry>>
+  <<if !_carry>><<exit>><</if>>
+  <<if _carry.restore()>><<exposure>><<calculateallure>><</if>>
+  <aside id='deadwood-reblooms-carry' class='deadwood-reblooms-carry no-numberify' @aria-label='lanSwitch("Carry", "携带")'>
     <div class='deadwood-reblooms-pockets' role='list' @aria-label='lanSwitch("Pockets", "口袋")'>
-      <<for _carry_slot to 0; _carry_slot lt 3; _carry_slot++>>
-        <span class='deadwood-reblooms-carry-slot' role='listitem' @title='lanSwitch("Empty pocket slot", "空口袋格")'></span>
+      <<for _carry_slot to 0; _carry_slot lt _carry.count('pocket'); _carry_slot++>>
+        <<deadwood-reblooms-carry-slot 'pocket' _carry_slot>>
       <</for>>
     </div>
-    <<if maplebirch.get('Equipment')?.hands.item('bookbag')>>
+    <<set _carry_bag to _carry.bag>>
+    <<if _carry_bag>>
+      <<set _carry_bag_name to clothingData('handheld', _carry_bag, 'name_cap') ?? _carry_bag.name>>
+      <<set _carry_label to lanSwitch(_carry_bag_name, clothingData('handheld', _carry_bag, 'cn_name_cap') ?? _carry_bag_name)>>
       <details class='deadwood-reblooms-backpack'>
-        <summary class='deadwood-reblooms-carry-slot' @aria-label='lanSwitch("Backpack", "背包")' @title='lanSwitch("Backpack", "背包")'><img class='icon-denim' src='img/misc/icon/clothes/backpack.png' width='24' height='24' alt=''></summary>
+        <summary class='deadwood-reblooms-carry-slot' @aria-label='_carry_label' @title='_carry_label'>
+          <<if $options.images is 1>><span class='icon-container'><<clothingicon _carry_bag 'handheld'>></span><<else>><<lanSwitch 'Bag' '包'>><</if>>
+        </summary>
         <div class='deadwood-reblooms-backpack-slots' role='list' @aria-label='lanSwitch("Backpack slots", "背包物品格")'>
-          <<for _carry_slot to 0; _carry_slot lt 4; _carry_slot++>>
-            <span class='deadwood-reblooms-carry-slot' role='listitem' @title='lanSwitch("Empty backpack slot", "空背包格")'></span>
+          <<for _carry_slot to 0; _carry_slot lt _carry.count('bag'); _carry_slot++>>
+            <<deadwood-reblooms-carry-slot 'bag' _carry_slot>>
           <</for>>
         </div>
       </details>
     <</if>>
+    <div id='deadwood-reblooms-carry-choices' class='deadwood-reblooms-carry-choices'></div>
   </aside>
+<</widget>>
+
+<<widget 'deadwood-reblooms-carry-slot'>>
+  <<set _carry_group to _args[0], _carry_index to _args[1]>>
+  <<set _carry_item to _carry.item(_carry_group, _carry_index), _carry_ready to _carry.targets(_carry_group, _carry_index).length gt 0>>
+  <<if _carry_item>>
+    <<set _carry_item_name to clothingData('handheld', _carry_item, 'name_cap') ?? _carry_item.name>>
+    <<set _carry_item_name to lanSwitch(_carry_item_name, clothingData('handheld', _carry_item, 'cn_name_cap') ?? _carry_item_name)>>
+  <<else>>
+    <<set _carry_item_name to _carry_group is 'pocket' ? lanSwitch('Empty pocket slot', '空口袋格') : lanSwitch('Empty backpack slot', '空背包格')>>
+  <</if>>
+  <div role='listitem'>
+    <button type='button' class='deadwood-reblooms-carry-slot' @data-carry='_carry_group' @data-carry-slot='_carry_index'
+      @aria-disabled='_carry_ready ? "false" : "true"' @aria-label='_carry_item_name' @title='_carry_item_name'>
+      <<if _carry_item and $options.images is 1>>
+        <span class='icon-container'><<clothingicon _carry_item 'handheld'>></span>
+      <<elseif _carry_item>>
+        <span class='deadwood-reblooms-carry-name'><<= _carry_item_name>></span>
+      <<elseif _carry_ready>>+<</if>>
+    </button>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-carry-pick'>>
+  <<set _carry to maplebirch.get('Equipment')?.carry>>
+  <<if !_carry>><<exit>><</if>>
+  <<set _carry_group to _args[0], _carry_index to _args[1], _carry_targets to _carry.targets(_carry_group, _carry_index)>>
+  <<set _carry_hand to _args[2] ?? (_carry_targets.length is 1 ? _carry_targets[0] : null)>>
+  <<set _carry_had_rod to $worn.handheld.type.includes('fishing_rod')>>
+  <<if _carry_hand and _carry.exchange(_carry_group, _carry_index, _carry_hand)>>
+    <<if document.getElementById('wardrobewear')>>
+      <<updatewardrobe undefined 'wear_handheld'>>
+    <<else>>
+      <<updatesidebarimg>><<updatesidebardescription>><<exposure>><<updateallure>><<updatewarmthscale>>
+      <<deadwood-reblooms-carry-refresh>>
+    <</if>>
+    <<if _carry_had_rod isnot $worn.handheld.type.includes('fishing_rod')>><<run UIBar.update()>><</if>>
+  <<elseif !_carry_hand and _carry_targets.length gt 1>>
+    <<replace '#deadwood-reblooms-carry-choices'>>
+      <<for _carry_target range _carry_targets>>
+        <<set _carry_held to $worn[_carry_target]>>
+        <button type='button' @data-carry='_carry_group' @data-carry-slot='_carry_index' @data-carry-hand='_carry_target'>
+          <<= _carry_target is 'handheld' ? lanSwitch('Main hand', '主手') : lanSwitch('Off hand', '副手')>>
+          <<if _carry_held.name isnot 'naked'>>
+            <<set _carry_held_name to clothingData('handheld', _carry_held, 'name_cap') ?? _carry_held.name>>
+            · <<= lanSwitch(_carry_held_name, clothingData('handheld', _carry_held, 'cn_name_cap') ?? _carry_held_name)>>
+          <</if>>
+        </button>
+      <</for>>
+      <<lanLink ['Cancel', '取消']>><<replace '#deadwood-reblooms-carry-choices'>><</replace>><</lanLink>>
+    <</replace>>
+  <<else>>
+    <<replace '#deadwood-reblooms-carry-choices'>><</replace>>
+  <</if>>
 <</widget>>

@@ -35,7 +35,7 @@ Resolve(maplebirch);
 if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('Romance')) Romance(maplebirch);
 if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);
-if (maplebirch.get('Equipment')) Equipment(maplebirch);
+Equipment(maplebirch);
 if (maplebirch.get('Countryside')) Countryside(maplebirch);
 // 果酒离开酿酒间后归随身库存，停用田园纪事时仍需保留物品定义。
 WineProducts(maplebirch);

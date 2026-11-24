@@ -1,6 +1,7 @@
 import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack';
 import type { FinanceState } from '../src/modules/Finance';
 import type { Security } from '../src/modules/Finance/Market/Securities';
+import type { EquipmentState } from '../src/modules/Equipment/Carry';
 import type { BirdTowerState } from '../src/modules/constants/bird-tower';
 import type { CountrysideState } from '../src/modules/constants/countryside';
 import type { ResolveState } from '../src/modules/constants/resolve';
@@ -25,6 +26,7 @@ declare module 'twine-sugarcube/userdata' {
     Resolve: ResolveState;
     Romance: RomanceState;
     Finance: FinanceState;
+    Equipment?: EquipmentState;
     Transport: TransportState;
     /** DoLX 原生咖啡馆工作记录，仅兼容层读取。 */
     robinCafe?: { weekShifts: number; rainDays: number; lastWage: number };
@@ -78,6 +80,7 @@ declare global {
     saveAs(blob: Blob, filename: string): void;
     breakableSoftBinding(): boolean;
     pcAreArmsBound(arm?: 'any' | 'both'): boolean;
+    resetClothingState(slot: string): void;
     isPregnancyEnding(): boolean | null;
     playerChastity(slots?: string | readonly string[], inAllSlots?: boolean): boolean;
     playerPenisSize(): number;

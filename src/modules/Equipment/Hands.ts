@@ -1,3 +1,5 @@
+export type HandSlot = 'handheld' | 'handheld_left';
+
 /** 第二个手持槽复用原版衣物对象、衣柜、暂存与脱衣流程。 */
 export default class Hands {
   private readonly views = new WeakSet<string[]>();
@@ -60,10 +62,14 @@ export default class Hands {
     this.views.add(types);
   }
 
+  public get canMove(): boolean {
+    return !V.combat && !V.replayScene && !V.statFreeze && !window.pcAreArmsBound('any');
+  }
+
   public get canSwap(): boolean {
     const item = V.worn?.handheld;
     const other = V.worn?.handheld_left;
-    return !!item && (item.name !== 'naked' || other?.name !== 'naked') && !item.cursed && !!other && !other.cursed && !V.combat && !V.replayScene && !V.statFreeze && !window.pcAreArmsBound('any');
+    return !!item && !!other && (item.name !== 'naked' || other.name !== 'naked') && !item.cursed && !other.cursed && this.canMove;
   }
 
   private compatible(item: Record<string, any>, other: Record<string, any>): boolean {
@@ -85,12 +91,18 @@ export default class Hands {
     return true;
   }
 
+  public hold(slot: HandSlot, item: { index: number; slot: HandSlot; holdPosition?: string }): void {
+    item.slot = slot;
+    item.holdPosition = slot === 'handheld' ? setup.clothes.handheld[item.index]?.holdPosition : undefined;
+    V.worn[slot] = item;
+  }
+
   /** 转移的是同一件物品，不从目录生成副本。 */
   public swap(): boolean {
     if (!this.canSwap) return false;
     const right = V.worn.handheld;
-    V.worn.handheld = Object.assign(V.worn.handheld_left, { slot: 'handheld', holdPosition: setup.clothes.handheld[V.worn.handheld_left.index].holdPosition });
-    V.worn.handheld_left = Object.assign(right, { slot: 'handheld_left', holdPosition: undefined });
+    this.hold('handheld', V.worn.handheld_left);
+    this.hold('handheld_left', right);
     this.refresh();
     return true;
   }

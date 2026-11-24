@@ -1,6 +1,8 @@
 ### Pockets and backpack
 
-The three pocket slots on the right are a layout preview. Hold a bookbag in either hand and tap its icon to open the four-slot backpack preview.
+Tap an empty pocket slot on the right to put away a held item. Tap an occupied slot to take that item in hand. If the hand is full, the item you were holding goes into the selected slot. Choose a hand when both are available.
+
+Tap the icon for the bag you're holding to open its four slots. You use the other hand to take or swap items. The contents follow the bag into the wardrobe or the repair crate and are lost with it if it is destroyed or discarded. An automatically purchased replacement starts empty. Swaps keep each item's colours and condition. Bags, two-handed items, outfit pieces and temporary props use the usual clothing controls. Take out the rod before you reach a fishing spot.
 
 ### Held items
 
