@@ -40,7 +40,25 @@
 
 <<widget 'deadwood-reblooms-journal-preview'>>
   <div class='blue'><<lanSwitch 'Sample progress (read-only)' '示例进度（仅供预览）'>></div>
-  <<deadwood-reblooms-debug-journal>>
+  <div id='deadwood-reblooms-journal-preview'><<deadwood-reblooms-journal-preview-page 'ongoing'>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-journal-preview-page'>>
+  <p>
+    <<for _preview_key, _preview_label range { ongoing: ['In progress', '进行中'], preparation: ['Preparation', '申请与筹备'], followup: ['Follow-ups', '后续与异常'] }>>
+      <<if _preview_key isnot 'ongoing'>> | <</if>>
+      <<if _preview_key is _args[0]>>
+        <b aria-current='true'><<lanSwitch _preview_label>></b>
+      <<else>>
+        <<capture _preview_key>>
+          <<lanLink _preview_label>>
+            <<replace '#deadwood-reblooms-journal-preview'>><<deadwood-reblooms-journal-preview-page _preview_key>><</replace>>
+          <</lanLink>>
+        <</capture>>
+      <</if>>
+    <</for>>
+  </p>
+  <<deadwood-reblooms-debug-journal _args[0]>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-debug-sample'>>
@@ -67,9 +85,16 @@
     <<case 'dread' 'fascination'>>
       <<if !maplebirch.get('Resolve')?.active>><<exit>><</if>>
       <<set $Resolve.mood to _args[0] is 'dread' ? 900 : -900>>
-    <<case 'hungry'>>
-      <<if !maplebirch.get('Resolve')?.nutrition.active>><<exit>><</if>>
+    <<case 'hungry' 'nutrition-overlap'>>
+      <<if !maplebirch.get('Resolve')?.nutrition.availableHere>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
       <<set $Resolve.nutrition.satiety to 3600, $Resolve.nutrition.hydration to 1800>>
+      <<set $Resolve.nutrition.low_time to { satiety: 0, hydration: 0 }>>
+      <<if _args[0] is 'nutrition-overlap'>>
+        <<set $Resolve.nutrition.low_time to { satiety: 4 * 3600, hydration: 2 * 3600 }>>
+        <<for _debug_food range ['bread', 'orange_juice']>>
+          <<if $foodstuff[_debug_food]?.amount lt 1>><<tending_give _debug_food 1>><</if>>
+        <</for>>
+      <</if>>
     <<case 'fishing'>>
       <<if !maplebirch.get('Resolve')?.active>><<exit>><</if>>
       <<generalWear 'handheld' 'fishing rod'>>
@@ -93,11 +118,11 @@
       <<set _debug_target to 'Deadwood Reblooms Street Cargo'>>
     <<case 'history-archive' 'history-lake' 'history-draft' 'history-exhibition'>>
       <<deadwood-reblooms-debug-history _args[0]>>
-    <<case 'orchard-harvest' 'orchard-contract' 'orchard-shortage' 'orchard-wine'>>
+    <<case 'orchard-harvest' 'orchard-quince' 'orchard-quince-kitchen' 'orchard-contract' 'orchard-shortage' 'orchard-wine'>>
       <<deadwood-reblooms-debug-orchard _args[0]>>
     <<case 'bank-payment' 'securities-order' 'factory-payroll' 'rental-leak'>>
       <<deadwood-reblooms-debug-finance _args[0]>>
-    <<case 'road-test' 'moor-bike'>>
+    <<case 'road-test' 'moor-bike' 'motor-renewal'>>
       <<deadwood-reblooms-debug-transport _args[0]>>
     <<case 'robin-shop' 'sydney-visit' 'sydney-late'>>
       <<deadwood-reblooms-debug-romance _args[0]>>

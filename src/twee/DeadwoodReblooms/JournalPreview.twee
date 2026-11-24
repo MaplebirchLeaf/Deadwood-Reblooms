@@ -2,11 +2,20 @@
 
 <<widget 'deadwood-reblooms-debug-journal-state'>><<silently>>
   <<set _preview_day to Math.floor(Time.days), _preview_time to Time.date.timeStamp>>
+  <<set _preview_followup to _args[0] is 'followup', _preview_preparation to _args[0] is 'preparation'>>
   <<set $statFreeze to false, $replayScene to false>>
-  <<for _preview_food range ['apple', 'bread', 'orange_juice', 'apple_crumble']>>
+  <<for _preview_food range ['apple', 'bread', 'orange_juice', 'apple_crumble', 'deadwood_reblooms_cider', 'pike', 'bait_worm']>>
     <<if $foodstuff?.[_preview_food]>><<set $foodstuff[_preview_food].amount to 4>><</if>>
   <</for>>
   <<if $foodstuff?.apple_crumble>><<set $foodstuff.apple_crumble.knows_recipe to true>><</if>>
+  <<if $museumAntiques?.antiques>>
+    <<set $museumintro to 1>>
+    <<for _preview_antique range ['antiquecursedcoin', 'antiquegoldpriestess']>>
+      <<if Object.hasOwn($museumAntiques.antiques, _preview_antique)>>
+        <<set $museumAntiques.antiques[_preview_antique] to _preview_followup ? 'museum' : 'found'>>
+      <</if>>
+    <</for>>
+  <</if>>
 
   <<for _preview_npc range $NPCName>>
     <<if ['Adrian', 'Robin', 'Sydney', 'Kylar'].includes(_preview_npc.nam)>>
@@ -14,34 +23,74 @@
     <</if>>
   <</for>>
   <<if maplebirch.get('Romance') and $Romance>>
-    <<set $Romance.robin.shop to true, $Romance.robin.shop_stock to 0, $Romance.robin.pc_loan to 24>>
-    <<set $Romance.robin.asylum.status to 'admitted', $Romance.robin.asylum.met to true, $Romance.robin.asylum.plan to 2>>
+    <<set _preview_robin_shop to maplebirch.get('Romance').robin.shop.partnership.state>>
+    <<set $Romance.robin.shop to !_preview_preparation, $Romance.robin.shop_stock to 0, $Romance.robin.pc_loan to 24>>
+    <<set _preview_robin_shop.agreed to true, _preview_robin_shop.next_settlement to _preview_day + 3>>
+    <<set $Romance.robin.asylum.status to _preview_preparation ? 'none' : 'admitted',
+      $Romance.robin.asylum.met to !_preview_preparation, $Romance.robin.asylum.plan to _preview_followup ? 2 : 1>>
+    <<if _preview_preparation>>
+      <<set $Romance.robin.shop_stage to 'planning', $robinmissing to 0, $robin.timer.hurt to 0>>
+      <<set $robinlocationoverride to { location: 'townhall', during: [Time.hour] }>>
+    <</if>>
+    <<set $asylumkeycard to 0>>
     <<set $Romance.sydney.estate.invited to true, $Romance.sydney.estate.visited to false,
-      $Romance.sydney.dorm_invited to true, $Romance.sydney.dorm_visited to false>>
+      $Romance.sydney.estate.visit_day to _preview_followup ? Time.days : -1, $Romance.sydney.estate.visit_met_day to -1,
+      $Romance.sydney.dorm_invited to true, $Romance.sydney.dorm_visited to false, $daily.sydney.punish to 0>>
   <</if>>
 
   <<if maplebirch.get('Finance') and $Finance>>
     <<set $Finance.bank.opened to true, $Finance.bank.loan_debt to 37500, $Finance.bank.loan_next_payment_day to _preview_day + 3,
       $Finance.bank.credit_debt to 6800, $Finance.bank.credit_due_day to _preview_day + 5>>
-    <<set $Finance.adrian.career to 4, $Finance.adrian.career_ready_day to _preview_day + 7>>
+    <<set $Finance.adrian.career to _preview_followup ? 1 : 4, $Finance.adrian.career_ready_day to _preview_day + 7,
+      $Finance.adrian.business_days to 4>>
+    <<set $Finance.collection.amount to _preview_followup ? 12000 : 0, $Finance.collection.due_day to _preview_day + 5,
+      $Finance.bank.loan_missed_payments to _preview_followup ? 1 : 0>>
     <<set $Finance.company.name to lanSwitch('Riverside Supply', '河畔商行'), $Finance.company.office to true,
       $Finance.company.rent_day to _preview_day + 7, $Finance.company.rent_arrears to 2500>>
-    <<set $Finance.company.ascension.ascended to false, $Finance.company.ascension.prepared_day to _preview_day, $avery_fate to undefined>>
-    <<set $Finance.company.avery.date_state to 'scheduled', $Finance.company.avery.date_day to _preview_day + 2,
+    <<set $Finance.company.contract to { site: 0, id: 1, advance: 2000, due: 4000, pay_day: _preview_day + 3, stage: _preview_followup ? 'disputed' : 'payment' }>>
+    <<set $Finance.company.ascension.ascended to _preview_followup, $Finance.company.ascension.jordan_told to false,
+      $Finance.company.ascension.prepared_day to _preview_day, $avery_fate to _preview_followup ? 'ascended' : undefined>>
+    <<set $Finance.company.avery.date_state to _preview_followup ? 'cancelled' : 'scheduled', $Finance.company.avery.date_day to _preview_day + 2,
       $Finance.company.avery.papers_read to true, $Finance.company.avery.dream_seen to false>>
-    <<set $Finance.donations.total.school to 20000, $Finance.donations.total.hospital to 10000>>
+    <<for _preview_project range ['school', 'hospital', 'orphanage', 'temple']>>
+      <<set $Finance.donations.total[_preview_project] to 20000>>
+    <</for>>
     <<set _preview_factory to $Finance.industry.factories[0]>>
     <<set _preview_factory.owned to 'new', _preview_factory.ready_day to _preview_day + 2, _preview_factory.cash to 120000,
-      _preview_factory.workers to 3, _preview_factory.wage_arrears to 1200>>
+      _preview_factory.workers to 3, _preview_factory.wage_arrears to 1200, _preview_factory.unpaid_days to 3,
+      _preview_factory.morale to _preview_followup ? 12 : 65>>
+    <<set _preview_rail_workshop to $Finance.industry.factories[1]>>
+    <<set _preview_rail_workshop.owned to 'old', _preview_rail_workshop.ready_day to _preview_day,
+      _preview_rail_workshop.cash to 260000, _preview_rail_workshop.workers to 7, _preview_rail_workshop.morale to 78>>
+    <<if _preview_followup>>
+      <<set _preview_school_fund to maplebirch.get('Finance').donations.school.state>>
+      <<set $Finance.donations.total.school to 1500000, $Finance.donations.named.school to 600000,
+        _preview_school_fund.terms to 'access', _preview_school_fund.ordered_at to _preview_time - 4 * 86400,
+        _preview_school_fund.replacement_at to null, _preview_school_fund.signed_at to null>>
+      <<set _preview_factory.laboratory.installed to true, _preview_factory.laboratory.invoices to [{ total: 3200 }]>>
+      <<set $Finance.company.suite.signed to true, $Finance.company.suite.arrears to 10800>>
+      <<set $Finance.real_estate.mortgage to { property_id: 'cliff', outstanding: 950000, arrears: 30000, weekly_payment: 30000,
+        weekly_rate: 0.0025, next_payment_day: _preview_day + 7, maturity_day: _preview_day + 30, stage: 'notice', bailey_pending: true }>>
+    <</if>>
     <<set $Finance.real_estate.owned.cliff to true, $Finance.real_estate.residents.cliff to ['Kylar']>>
-    <<set $Finance.real_estate.outings.plan to { name: 'Kylar', property: 'cliff', activity: 'walk', stage: 'booked',
+    <<set $Finance.real_estate.owned.domus to true>>
+    <<set _preview_rental to maplebirch.get('Finance').realEstate.managementFor('domus')>>
+    <<set _preview_rental.rented to !_preview_followup, _preview_rental.condition to 76,
+      _preview_rental.auction_day to _preview_followup ? _preview_day + 3 : null>>
+    <<set $Finance.real_estate.outings.plan to { name: 'Kylar', property: 'cliff', activity: 'walk', stage: _preview_followup ? 'postponed' : 'booked',
       day: _preview_day + 1, hour: 15, at: Time.date.midnight.addDays(1).timeStamp + 15 * 3600 }>>
+    <<set $Finance.real_estate.banquet.property to 'cliff', $Finance.real_estate.banquet.stage to 'plan'>>
   <</if>>
 
   <<if maplebirch.get('LifeSimulation') and $LifeSimulation>>
-    <<set $LifeSimulation.history_project.status to 'ongoing', $LifeSimulation.history_project.deadline to _preview_day + 5,
-      $LifeSimulation.history_project.archive to 1, $LifeSimulation.history_project.museum to 1, $LifeSimulation.history_project.draft to 0>>
-    <<set $LifeSimulation.school.attendance_exempt to false, $LifeSimulation.school.leighton_approval_day to _preview_day>>
+    <<set $LifeSimulation.history_project.status to 'ongoing',
+      $LifeSimulation.history_project.deadline to _preview_followup ? _preview_day - 1 : _preview_day + 5,
+      $LifeSimulation.history_project.archive to 1, $LifeSimulation.history_project.museum to 1,
+      $LifeSimulation.history_project.draft to _preview_followup ? 1 : 0, $LifeSimulation.history_project.ruin to _preview_followup ? 1 : 0>>
+    <<set $LifeSimulation.school.attendance_exempt to false, $LifeSimulation.school.leighton_approval_day to _preview_day,
+      $LifeSimulation.school.bailey_signed to _preview_followup, $LifeSimulation.school.role to 'president',
+      $LifeSimulation.school.dress.proposal to _preview_followup ? null : 'free',
+      $LifeSimulation.school.dress.trial_until to _preview_followup ? _preview_day + 4 : 0>>
     <<set $loveInterest.primary to 'Sydney', $loveInterest.secondary to 'Kylar', $LifeSimulation.pool_party.companions to ['Sydney', 'Kylar']>>
   <</if>>
 
@@ -52,13 +101,22 @@
     <<set _preview_orchard.farm_contract to { type: 'apple', amount: 20, price: 135, bond: 540, deadline: _preview_day + 5, status: 'pending' }>>
     <<set _preview_orchard.partnership.agreed to true, _preview_orchard.partnership.treasury to 25000>>
     <<set _preview_wine to maplebirch.get('Countryside').orchard.winery.terms.recipes[0]>>
-    <<set _preview_orchard.winery.batches to [{ recipe: _preview_wine.id, ready_at: _preview_time + 20 * 3600, bottles: 6 }]>>
+    <<set _preview_orchard.winery.batches to [{ recipe: _preview_wine.id, ready_at: _preview_time + (_preview_followup ? 0 : 20 * 3600), bottles: 6 }]>>
   <</if>>
 
   <<if maplebirch.get('StreetLife') and $StreetLife>>
     <<set $StreetLife.jobs.active to { id: 'medical', stage: 'carrying', due: _preview_time + 4 * 3600, vehicle: null, issue: 'none' }>>
     <<set $StreetLife.bailey.finished to true, $StreetLife.bailey.discussed to false, $StreetLife.bailey.resolution to 'paid'>>
-    <<set $StreetLife.heist.stage to 'idle', $StreetLife.heist.appointment to true, $StreetLife.heist.campaign to null>>
+    <<set $StreetLife.heist.stage to _preview_preparation or _preview_followup ? 'prep' : 'idle',
+      $StreetLife.heist.appointment to !_preview_preparation and !_preview_followup, $StreetLife.heist.campaign to null>>
+    <<if _preview_preparation or _preview_followup>>
+      <<deadwood-reblooms-heist-campaign-init>>
+      <<set $StreetLife.heist.campaign.dock.stage to 5, $StreetLife.heist.campaign.reception.stage to 1>>
+    <</if>>
+    <<if _preview_followup>>
+      <<set $StreetLife.heist.stage to 'closed', $StreetLife.heist.entered to true, $StreetLife.heist.outcome to 'success',
+        $StreetLife.heist.campaign.aftermath.stage to 1>>
+    <</if>>
     <<set $StreetLife.stories.landry.stage to 2>>
     <<set $StreetLife.bounties.hunter to { stage: 'escaped' }>>
     <<set _preview_race_group to maplebirch.get('StreetLife').races.terms.groups[0]>>
@@ -66,18 +124,30 @@
   <</if>>
 
   <<if maplebirch.get('Transport') and $Transport>>
-    <<set $Transport.vehicles to [{ id: 1, model: 'scooter', point: 'harvest', garage: null, condition: 85, fuel: 2.5 }]>>
+    <<set _preview_garage to maplebirch.get('Finance') ? 'cliff' : null>>
+    <<set $Transport.vehicles to [
+      { id: 1, model: 'scooter', point: 'cliff', garage: _preview_garage, condition: 85, fuel: 6.5 },
+      { id: 2, model: 'trail_motorcycle', point: 'harvest', garage: null, condition: 62, fuel: 1.5, arrears: 1200, stolen: _preview_followup }
+    ]>>
+    <<if maplebirch.get('Finance') and $Finance>>
+      <<set $Finance.insurance.motor[1] to { liability: [{ start_day: _preview_day, end_day: _preview_day + 7, paid: 0 }], damage: [], losses: [] }>>
+    <</if>>
     <<set _preview_pickup to Math.floor((_preview_time - Time.startDate.timeStamp) / 60) + Time.startDate.hour * 60 + Time.startDate.minute + 30>>
     <<set $Transport.taxi.shift to { mode: 'fleet', earned: 2400 },
-      $Transport.taxi.job to { id: 1, phase: 'pickup', from: 'high', to: 'cliff', pickup_by: _preview_pickup }>>
-    <<set $Transport.school.provisional.issued to false, $Transport.school.provisional.applied_day to _preview_day>>
+      $Transport.taxi.job to { id: 1, phase: _preview_followup ? 'riding' : 'pickup', from: 'high', to: 'cliff', pickup_by: _preview_pickup }>>
+    <<set $Transport.school.provisional.issued to false, $Transport.school.provisional.applied_day to _preview_day,
+      $Transport.school.penalty_until to _preview_followup ? _preview_day + 3 : -1, $Transport.school.exam to null,
+      $Transport.school.category to 'motorcycle', $Transport.school.motorcycle.licensed to false>>
   <</if>>
 
   <<if maplebirch.get('MoreTransformations') and $MoreTransformations>>
-    <<set $MoreTransformations.treasure.found to true, $MoreTransformations.treasure.bound to true, $MoreTransformations.treasure.coins to 6>>
-    <<set $MoreTransformations.harbour.zephyr.stage to 3, $MoreTransformations.harbour.raid.stage to 'resolved'>>
-    <<set $MoreTransformations.harbour.captivity.active to true, $MoreTransformations.harbour.captivity.watched to true>>
-    <<set $MoreTransformations.shrine.stage to 3, $MoreTransformations.shrine.promise to _preview_day + 2>>
+    <<set $MoreTransformations.treasure.found to true, $MoreTransformations.treasure.bound to true, $MoreTransformations.treasure.coins to 6,
+      $MoreTransformations.treasure.inscription to _preview_followup, $MoreTransformations.treasure.museum_coins to _preview_followup ? 2 : 0>>
+    <<set $MoreTransformations.harbour.zephyr.stage to _preview_followup ? 3 : 2, $MoreTransformations.harbour.raid.stage to 'resolved'>>
+    <<set $MoreTransformations.harbour.captivity.active to true, $MoreTransformations.harbour.captivity.watched to true,
+      $MoreTransformations.harbour.captivity.supplies to _preview_followup ? 3 : 1>>
+    <<set $MoreTransformations.shrine.stage to 3, $MoreTransformations.shrine.promise to _preview_day + 2,
+      $MoreTransformations.shrine.wish.ready to _preview_followup, $MoreTransformations.shrine.wish.returned to false>>
   <</if>>
-  <<if maplebirch.get('Resolve') and $Resolve>><<set $Resolve.mood to 850>><</if>>
+  <<if maplebirch.get('Resolve') and $Resolve>><<set $Resolve.mood to _preview_followup ? -850 : 850>><</if>>
 <</silently>><</widget>>

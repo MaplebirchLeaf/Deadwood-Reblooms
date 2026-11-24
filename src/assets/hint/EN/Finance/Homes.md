@@ -1,12 +1,12 @@
 ### What to do next
 
-| Goal                            | Where to go                                                                                                                                                             |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Buy a home                      | Go to **High Street → Financial Centre → Estate agency** and choose a property and payment option.                                                                      |
-| Furnish your new home           | Enter from the property's street. At the furniture-shop entrance, choose **Shop for furniture for your homes**, then pick a property.                                   |
-| Invite someone to live with you | Select them as a love interest and prepare a suitable bed and a free resident place. Meet them at one of the locations below and choose **Talk about living together**. |
-| Spend time at home              | Look for residents in the sitting room. To share a meal or a drink, prepare two portions of food or an alcohol-free drink first, then choose company in the kitchen.    |
-| Check bills or manage a home    | Open **Journal → Finances** for repayments and due dates. Handle lettings, ending a tenancy, repairs and auctions at the estate agency.                                 |
+| Goal                            | Where to go                                                                                                                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buy a home                      | Go to **High Street → Financial Centre → Estate agency** and choose a property and payment option.                                                                                  |
+| Furnish your new home           | Enter from the property's street. At the furniture-shop entrance, choose **Shop for furniture for your homes**, then pick a property.                                               |
+| Invite someone to live with you | Select them as a love interest and prepare a suitable bed and a free resident place. Meet them at one of the locations below and choose **Talk about living together**.             |
+| Spend time at home              | Look for residents in the sitting room. To share a meal or a drink, prepare two portions of food or an alcohol-free drink first, then choose company in the kitchen.                |
+| Check bills or manage a home    | Open **Journal → Homes and properties** for each property's status, upkeep and payment dates. Arrange lettings, end tenancies and handle repairs and auctions at the estate agency. |
 
 ### Purchase and weekly costs
 
@@ -53,7 +53,7 @@ Voluntary auctions do not pay immediately. They settle after seven days at 75% o
 - **Weather:** the cliffside pool closes in rain and snow, and needs heating in winter. The manor's indoor pool is usable all year.
 - **Company:** Robin, Whitney, Kylar and Sydney react differently. Affection increases once per person, room type and day.
 
-Read mortgage balances, rates, payment dates and bank notices in **Journal → Finances**. The property desk retains early repayment and arrears services. Each shed or garage has separate bicycle, motorcycle and motor-vehicle capacities.
+Read mortgage balances, rates, payment dates and bank notices in **Journal → Homes and properties**. Make early payments or clear arrears at the property desk. Each shed or garage has separate spaces for bicycles, motorcycles and motor vehicles. The journal shows how many vehicles are parked at each property.
 
 ### Household staff and daily benefits
 
@@ -159,7 +159,7 @@ The vanilla invitation also requires progress through Avery's or Landry's artefa
 
 ### A drink at home
 
-Open a bottle in the sitting room, lounge, kitchen or cellar. Choose red or white wine, your bottled orchard wine, or ghostbrew from your stock with Countryside enabled. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
+Open a bottle in the sitting room, lounge, kitchen or cellar. Red wine, white wine and orchard wine you brought home use one bottle from Products. If you have none of that orchard wine with you, you can open a bottle from the orchard stock. With Countryside enabled you can also open ghostbrew from your stock. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
 
 ### Rehearsing at home
 

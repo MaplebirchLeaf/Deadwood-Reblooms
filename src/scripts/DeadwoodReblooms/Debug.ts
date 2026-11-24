@@ -71,6 +71,7 @@ const samples: readonly Sample[] = [
   ['dread', 'Test dread', '测试恐惧', 'Resolve'],
   ['fascination', 'Test fascination', '测试入迷', 'Resolve'],
   ['hungry', 'Test hunger and thirst', '测试饥饿与口渴', 'Resolve'],
+  ['nutrition-overlap', 'Test fatigue from hunger and thirst', '测试饥渴叠加疲劳', 'Resolve'],
   ['fishing', 'Test fishing bait and dread', '测试鱼饵与恐惧栏', 'Resolve'],
   ['workday', 'Go to a weekday morning', '跳到工作日上午'],
   ['handover', 'Test a cargo handover', '测试货物交接', 'StreetLife'],
@@ -80,6 +81,8 @@ const samples: readonly Sample[] = [
   ['history-draft', 'History exhibition: draft', '历史展览·拟稿', 'LifeSimulation'],
   ['history-exhibition', 'History exhibition: presentation', '历史展览·开展', 'LifeSimulation'],
   ['orchard-harvest', 'Orchard: fruit ready to pick', '果园·果树成熟', 'Countryside'],
+  ['orchard-quince', 'Orchard: quince harvest', '果园·榅桲采收', 'Countryside'],
+  ['orchard-quince-kitchen', 'Kitchen: quince jam and reserved fruit', '厨房·榅桲果酱与订单', 'Countryside'],
   ['orchard-contract', 'Orchard: order ready to deliver', '果园·订单交付', 'Countryside'],
   ['orchard-shortage', 'Orchard: fruit shortfall', '果园·订单缺货', 'Countryside'],
   ['orchard-wine', 'Orchard: wine ready to bottle', '果园·果酒装瓶', 'Countryside'],
@@ -87,6 +90,7 @@ const samples: readonly Sample[] = [
   ['securities-order', 'Securities: place a limit order', '证券·限价委托', 'Finance'],
   ['factory-payroll', 'Factory: wages overdue', '工厂·欠薪', 'Finance'],
   ['rental-leak', 'Insurance: rental leak claim', '保险·漏水理赔', 'Finance'],
+  ['motor-renewal', 'Insurance: renew a vehicle policy', '保险·车险续保', 'Transport'],
   ['road-test', 'Driving school: road test', '驾校·汽车路考', 'Transport'],
   ['moor-bike', 'Transport: off-road motorcycle', '交通·越野摩托', 'Transport'],
   ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],
@@ -100,10 +104,10 @@ const samples: readonly Sample[] = [
 ];
 
 export default function Debug(core: typeof maplebirch): void {
-  core.tool.macro.defineS('deadwood-reblooms-debug-journal', () => {
+  core.tool.macro.defineS('deadwood-reblooms-debug-journal', (sample?: string) => {
     if (!V.debug) return;
     const { State, Wikifier } = core.SugarCube;
-    // 日志从 NPCName 读取人物。侧栏的派生服装属性在克隆时会刷新真实衣着。
+    // 预览通过 NPCName 读取人物，跳过会刷新真实衣着的侧栏派生属性。
     const variables = { ...V, maplebirch: { ...V.maplebirch, npc: {} } };
     const preview = core.host.sugarcube.save({ state: { history: [{ title: State.passage, variables }] } });
     const temporary = State.temporary;
@@ -111,9 +115,10 @@ export default function Debug(core: typeof maplebirch): void {
     let journal: DocumentFragment;
     try {
       for (const key of Object.keys(temporary)) delete temporary[key];
-      journal = preview.use(variables, () => Wikifier.wikifyEval('<<deadwood-reblooms-debug-journal-state>><<journal>>'));
+      const view = sample === 'followup' || sample === 'preparation' ? sample : 'ongoing';
+      journal = preview.use(variables, () => Wikifier.wikifyEval(`<<deadwood-reblooms-debug-journal-state "${view}">><<journal>>`));
     } finally {
-      // 还原当前段落用来处理后续点击的临时变量。
+      // 恢复原段落的临时变量，保留关闭预览后的点击上下文。
       for (const key of Object.keys(temporary)) delete temporary[key];
       Object.assign(temporary, previous);
     }
@@ -141,6 +146,7 @@ export default function Debug(core: typeof maplebirch): void {
     const add = (english: string, chinese: string, widget: string) => links.push({ entry: { link: ['', ''], widgets: [widget] }, name: [english, chinese] });
     for (const [view, english, chinese] of views) add(english, chinese, `<<deadwood-reblooms-debug-overlay "${view}">>`);
     for (const [id, english, chinese, module] of samples) {
+      if (id === 'motor-renewal' && !core.get('Finance')) continue;
       if (!module || core.get(module)) add(english, chinese, `<<deadwood-reblooms-debug-sample "${id}">>`);
     }
     for (const module of Object.keys(destinations) as (keyof typeof destinations)[]) {

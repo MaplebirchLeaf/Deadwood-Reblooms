@@ -35,35 +35,42 @@
   <<if !_debug_orchard.available('farm')>><<run _debug_orchard.unlock('farm')>><</if>>
   <<set _debug_orchard.state.site to 'farm'>>
   <<switch _debug_sample>>
-    <<case 'orchard-harvest'>>
-      <<set _debug_tree to _debug_orchard.state.farm.find(tree => tree?.species === 'apple')>>
+    <<case 'orchard-harvest' 'orchard-quince'>>
+      <<set _debug_species to _debug_sample is 'orchard-quince' ? 'quince' : 'apple'>>
+      <<set _debug_tree to _debug_orchard.state.farm.find(tree => tree?.species === _debug_species)>>
       <<if !_debug_tree>>
         <<set _debug_plot to _debug_orchard.state.farm.findIndex((tree, index) => !tree && _debug_orchard.cleared('farm', index))>>
         <<if _debug_plot lt 0>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-        <<set _debug_tree to { species: 'apple', growth: 0, moisture: 0, fertiliser: 0, harvests: 0, fruiting: 0, fruit: [] }>>
+        <<set _debug_tree to { species: _debug_species, growth: 0, moisture: 0, fertiliser: 0, harvests: 0, fruiting: 0, fruit: [] }>>
         <<set _debug_orchard.state.farm[_debug_plot] to _debug_tree>>
       <</if>>
-      <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species.apple.matureDays)>>
-      <<if !_debug_tree.fruit.length>><<run _debug_tree.fruit.push({ type: 'apple', amount: 6 })>><</if>>
+      <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species[_debug_species].matureDays)>>
+      <<if !_debug_tree.fruit.length>><<run _debug_tree.fruit.push({ type: _debug_species, amount: 6 })>><</if>>
       <<set $eventskip to 1, _debug_target to 'Deadwood Reblooms Orchard'>>
-    <<case 'orchard-contract' 'orchard-shortage'>>
-      <<set _debug_amount to _debug_orchard.contractQuantities[0], _debug_quote to _debug_orchard.contractQuote('apple', _debug_amount)>>
+    <<case 'orchard-contract' 'orchard-shortage' 'orchard-quince-kitchen'>>
+      <<set _debug_kitchen to _debug_sample is 'orchard-quince-kitchen', _debug_fruit to _debug_kitchen ? 'quince' : 'apple'>>
+      <<set _debug_amount to _debug_orchard.contractQuantities[0], _debug_quote to _debug_orchard.contractQuote(_debug_fruit, _debug_amount)>>
       <<if !_debug_quote or _debug_orchard.state.farm_contract?.status is 'pending'
           or (_debug_sample is 'orchard-shortage' and $foodstuff.apple.amount gte _debug_amount)>>
         <<deadwood-reblooms-debug-blocked>><<exit>>
       <</if>>
       <<set $money to Math.max($money, _debug_quote.bond), _debug_bond to -_debug_quote.bond>>
       <<silently>><<money _debug_bond 'orchard'>><</silently>>
-      <<set _debug_orchard.state.farm_contract to { type: 'apple', amount: _debug_amount, deadline: Time.days + 5,
+      <<set _debug_orchard.state.farm_contract to { type: _debug_fruit, amount: _debug_amount, deadline: Time.days + 5,
         price: _debug_quote.price, bond: _debug_quote.bond, status: 'pending' }, _debug_orchard.state.contract_day to Time.days>>
-      <<if _debug_sample is 'orchard-contract'>>
-        <<set _debug_reserve to _debug_orchard.state.reserve.apple ?? 0, _debug_robin_order to _debug_orchard.state.order>>
-        <<if _debug_robin_order?.type is 'apple' and _debug_robin_order.status is 'pending' and _debug_robin_order.deadline gte Time.days>>
+      <<if _debug_sample isnot 'orchard-shortage'>>
+        <<set _debug_reserve to _debug_orchard.state.reserve[_debug_fruit] ?? 0, _debug_robin_order to _debug_orchard.state.order>>
+        <<if _debug_robin_order?.type is _debug_fruit and _debug_robin_order.status is 'pending' and _debug_robin_order.deadline gte Time.days>>
           <<set _debug_reserve += _debug_robin_order.amount>>
         <</if>>
-        <<set $foodstuff.apple.amount to Math.max($foodstuff.apple.amount ?? 0, _debug_amount + _debug_reserve)>>
+        <<set $foodstuff[_debug_fruit].amount to Math.max($foodstuff[_debug_fruit].amount, _debug_amount + _debug_reserve + (_debug_kitchen ? 1 : 0))>>
       <</if>>
       <<set _debug_target to 'Deadwood Reblooms Orchard Farm Contract'>>
+      <<if _debug_kitchen>>
+        <<silently>><<learn_recipe 'quince_jam'>><</silently>>
+        <<set $foodstuff.sugar.amount to Math.max($foodstuff.sugar.amount, 1), $foodstuff.honey.amount to Math.max($foodstuff.honey.amount, 1)>>
+        <<set $lastRecipeViewed to 'quince_jam', _debug_target to 'Farm Kitchen'>>
+      <</if>>
     <<case 'orchard-wine'>>
       <<set _debug_winery to _debug_orchard.winery>>
       <<set _debug_winery.state.installed to true>>
@@ -135,8 +142,30 @@
     <<set _debug_school.record.practice to Math.max(_debug_school.record.practice, _debug_school.requirements.practice),
       $Transport.driving to Math.max($Transport.driving, _debug_school.requirements.driving), $money to Math.max($money, _debug_school.terms.test_fee)>>
     <<set _debug_target to 'Deadwood Reblooms Transport School'>>
+  <<elseif _args[0] is 'motor-renewal'>>
+    <<set _debug_insurance to maplebirch.get('Finance')?.insurance>>
+    <<set _debug_scooter to $Transport.vehicles.find(vehicle => vehicle.model === 'scooter')>>
+    <<if !_debug_insurance or (_debug_scooter and (_debug_scooter.stolen or $Finance.insurance.motor[_debug_scooter.id]))>>
+      <<deadwood-reblooms-debug-blocked>><<exit>>
+    <</if>>
+    <<if !_debug_insurance.open>><<deadwood-reblooms-debug-workday>><</if>>
+    <<set _debug_day to Math.floor(Time.days)>>
+    <<if !_debug_scooter>>
+      <<set _debug_scooter to { id: $Transport.next_id++, model: 'scooter', point: 'harvest', garage: null,
+        condition: 85, fuel: 4, upkeep_day: _debug_day }>>
+      <<run $Transport.vehicles.push(_debug_scooter)>>
+    <</if>>
+    <<set $Finance.insurance.motor[_debug_scooter.id] to {
+      liability: [{ start_day: _debug_day + 1 - _debug_insurance.terms.term_days, end_day: _debug_day + 1, paid: 0 }],
+      damage: [], losses: []
+    }>>
+    <<set $money to Math.max($money, _debug_insurance.motor.premium(_debug_scooter, 'liability')), $Finance.insurance.motor_vehicle to null, $Finance.last_result to null>>
+    <<set _debug_target to 'Deadwood Reblooms Motor Insurance'>>
   <<else>>
-    <<set _debug_bike to $Transport.vehicles.find(vehicle => vehicle.model === 'trail_motorcycle' && vehicle.point === 'moor:0')>>
+    <<set _debug_bike to $Transport.vehicles.find(vehicle => vehicle.model === 'trail_motorcycle')>>
+    <<if _debug_bike and (_debug_bike.point isnot 'moor:0' or _debug_bike.garage or _debug_bike.stolen)>>
+      <<deadwood-reblooms-debug-blocked>><<exit>>
+    <</if>>
     <<if !_debug_bike>>
       <<set _debug_bike to { id: $Transport.next_id++, model: 'trail_motorcycle', point: 'moor:0', garage: null,
         condition: 100, fuel: 8, upkeep_day: Math.floor(Time.days) }>>
