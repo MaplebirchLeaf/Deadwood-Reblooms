@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/NPCDoublePenetration.ts
-
 type PenetratorOwner = 'player' | 'partner';
 
 interface OrderedPenetrators {

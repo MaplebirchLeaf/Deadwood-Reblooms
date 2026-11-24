@@ -1,5 +1,3 @@
-// ./src/modules/MoreLoveInterestsAndNPCAvatars.ts
-
 import Random from './DeadwoodReblooms/Random';
 import NPCAvatars, { type AvatarOverlay, type AvatarProfile, type NPCData } from './MoreLoveInterestsAndNPCAvatars/Avatars';
 

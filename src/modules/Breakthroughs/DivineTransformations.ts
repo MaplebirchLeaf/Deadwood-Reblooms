@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/DivineTransformations.ts
-
 import type { BreakthroughsState } from '../constants/breakthroughs';
 
 export type DivineEncounter = 'Default' | 'Struggle' | 'Tentacle';

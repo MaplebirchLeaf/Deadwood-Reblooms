@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Fuel.ts
-
 import terms from '../../assets/transport/fuel.json';
 import type Transport from '../Transport';
 import type { Property } from '../Finance/Property/Catalog';

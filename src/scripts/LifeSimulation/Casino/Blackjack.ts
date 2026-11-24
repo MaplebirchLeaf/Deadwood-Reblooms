@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/Blackjack.ts
-
 import BlackjackView from './BlackjackView';
 
 export default function Blackjack(maplebirch: typeof window.maplebirch): void {

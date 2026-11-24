@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Companions.ts
-
 import type Transport from '../Transport';
 
 export default class Companions {

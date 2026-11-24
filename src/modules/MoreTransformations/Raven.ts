@@ -1,5 +1,3 @@
-// ./src/modules/MoreTransformations/Raven.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import message from '@/assets/transformations/raven.yaml';
 import Transformation, { type TransformationOption } from './Transformation';

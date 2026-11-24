@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Bailey.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import Clothing from '../../../assets/npc-sidebar-portrait/clothing.json';
 import inject from './Inject';

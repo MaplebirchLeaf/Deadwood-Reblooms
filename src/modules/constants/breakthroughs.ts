@@ -1,5 +1,3 @@
-// ./src/modules/constants/breakthroughs.ts
-
 import type { NPCDoublePenetrationData } from '../Breakthroughs/NPCDoublePenetration';
 
 /** 六项可突破属性。锁与特质表都以此为准。 */

@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/PokerView.ts
-
 import { cardImage, cardReady } from './PlayingCards';
 import type Holdem from '../../../modules/LifeSimulation/Casino/Holdem';
 import type ThreeCard from '../../../modules/LifeSimulation/Casino/ThreeCard';

@@ -1,5 +1,3 @@
-// ./src/modules/Countryside/Orchard/Winery.ts
-
 import terms from '../../../assets/orchard/winery.json';
 import type Orchard from '../Orchard';
 

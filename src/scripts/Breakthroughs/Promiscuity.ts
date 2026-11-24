@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Promiscuity.ts
-
 import HandGrip from '../../modules/Breakthroughs/HandGrip';
 
 export default function (maplebirch: typeof window.maplebirch) {

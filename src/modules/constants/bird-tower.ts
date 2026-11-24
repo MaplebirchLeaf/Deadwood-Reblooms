@@ -1,5 +1,3 @@
-// ./src/modules/constants/bird-tower.ts
-
 export type BirdTowerStage = 'Hatchling' | 'Nestling' | 'Fledgling' | 'Subadult' | 'Immature' | 'ERROR';
 
 /** 离巢后随机分配的性格，参考原版狐狸的性格特质。 */

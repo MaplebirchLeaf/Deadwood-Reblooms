@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Beauty.ts
-
 import type Breakthroughs from '../Breakthroughs';
 
 class Beauty {

@@ -1,5 +1,3 @@
-// ./src/modules/MoreLoveInterestsAndNPCAvatars/Profiles.ts
-
 import config from './Profiles.json';
 import type { AvatarLayers, AvatarProfile, NPCData } from './Avatars';
 

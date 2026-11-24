@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Physique.ts
-
 export default function (maplebirch: typeof window.maplebirch) {
   const text = (key: string) => maplebirch.t(`deadwood-reblooms:Breakthroughs:physique:${key}`);
 

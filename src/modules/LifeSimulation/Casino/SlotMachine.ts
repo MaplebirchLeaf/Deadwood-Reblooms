@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/SlotMachine.ts
-
 import Random from '../../DeadwoodReblooms/Random';
 export const slotSymbols = [
   { image: 'cherry', name: ['Cherries', '樱桃'], payout: 20 },

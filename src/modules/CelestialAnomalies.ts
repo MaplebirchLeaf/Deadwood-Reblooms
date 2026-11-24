@@ -1,5 +1,3 @@
-// ./src/modules/CelestialAnomalies.ts
-
 import Module from './Module';
 import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';

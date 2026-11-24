@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Harper.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import scene from './Common/Scenes';
 

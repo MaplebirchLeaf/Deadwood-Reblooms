@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/PartnerMedicine.ts
-
 type Partner = string;
 type Part = 'breast' | 'penis' | 'bottom';
 type Direction = 'growth' | 'reduction';

@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/IvoryWraith.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import { cycle, wraith, present } from '../IvoryWraith';
 import inject from './Inject';

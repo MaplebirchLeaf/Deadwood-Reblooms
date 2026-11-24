@@ -1,5 +1,3 @@
-// ./src/scripts/DarkfeatherShrine.ts
-
 import Tsukihan from './DarkfeatherShrine/Tsukihan';
 
 export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch): void {

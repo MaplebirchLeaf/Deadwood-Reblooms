@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/HandGrip.ts
-
 export type GripHand = 'left' | 'right';
 
 class HandGrip {

@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/IvoryWraith.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 const name = 'Ivory Wraith';

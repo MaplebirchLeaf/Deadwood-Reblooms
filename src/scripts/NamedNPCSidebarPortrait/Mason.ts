@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Mason.ts
-
 import Random from '../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import { poolNudity } from './Common/Scenes';

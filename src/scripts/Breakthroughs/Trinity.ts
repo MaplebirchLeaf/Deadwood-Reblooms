@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Trinity.ts
-
 export default function (maplebirch: typeof window.maplebirch) {
   const transformation = maplebirch.char.transformation as typeof maplebirch.char.transformation & TrinityTransformation;
   const active = () => maplebirch.get('Breakthroughs')?.divineTransformations.trinity === true && V.settings.transformDivineEnabled;

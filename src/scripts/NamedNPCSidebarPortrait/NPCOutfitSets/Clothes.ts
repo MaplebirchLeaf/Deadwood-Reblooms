@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Clothes.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import inject from './Inject';
 

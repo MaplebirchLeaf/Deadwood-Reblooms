@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Catalog.ts
-
 import models from '../../assets/transport/vehicles.json';
 import routes from '../../assets/transport/routes.json';
 

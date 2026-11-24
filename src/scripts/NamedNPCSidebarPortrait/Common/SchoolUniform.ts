@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Common/SchoolUniform.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../../modules/NPCSidebarPortrait';
 import { preferColours } from './Preference';

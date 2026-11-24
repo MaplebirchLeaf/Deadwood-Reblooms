@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Repairs.ts
-
 import terms from '../../assets/transport/repairs.json';
 import type Transport from '../Transport';
 

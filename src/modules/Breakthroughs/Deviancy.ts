@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Deviancy.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import type Breakthroughs from '../Breakthroughs';
 

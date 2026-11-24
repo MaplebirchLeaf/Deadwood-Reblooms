@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Promiscuity.ts
-
 import type Breakthroughs from '../Breakthroughs';
 
 type PenisDestination = 'vagina' | 'anus';

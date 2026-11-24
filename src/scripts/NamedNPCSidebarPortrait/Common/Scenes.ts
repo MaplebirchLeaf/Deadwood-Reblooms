@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Common/Scenes.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 const casual: Record<string, string> = { Robin: 'orphanage', Kylar: 'park', Whitney: 'home', Sydney: 'temple', Avery: 'business', Harper: 'doctor' };

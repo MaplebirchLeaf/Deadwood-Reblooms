@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/index.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import Alex from './Alex';
 import Avery from './Avery';

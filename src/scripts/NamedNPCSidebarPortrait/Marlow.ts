@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Marlow.ts
-
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function MarlowPortrait(core: typeof maplebirch): void {

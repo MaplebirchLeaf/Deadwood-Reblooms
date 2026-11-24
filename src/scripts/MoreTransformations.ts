@@ -1,5 +1,3 @@
-// ./src/scripts/MoreTransformations.ts
-
 import DarkfeatherShrine from './DarkfeatherShrine';
 import ColdmoonHarbour from './ColdmoonHarbour';
 import CoinCave from './CoinCave';

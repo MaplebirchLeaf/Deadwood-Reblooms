@@ -1,5 +1,3 @@
-// ./src/scripts/DeadwoodReblooms.ts
-
 import Cheats from './DeadwoodReblooms/Cheats';
 import Debug from './DeadwoodReblooms/Debug';
 import Tips from './DeadwoodReblooms/Tips';

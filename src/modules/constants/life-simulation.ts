@@ -1,5 +1,3 @@
-// ./src/modules/constants/life-simulation.ts
-
 import type { PartnerMedicineState } from '../LifeSimulation/PartnerMedicine';
 import type { SchoolState } from '../LifeSimulation/School';
 import { DEFAULT_SCHOOL_STATE } from '../LifeSimulation/School';

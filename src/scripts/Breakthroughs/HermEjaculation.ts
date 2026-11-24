@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/HermEjaculation.ts
-
 const NPCS = ['ALEX', 'EDEN', 'GWYLAN', 'KYLAR', 'LEIGHTON', 'ROBIN', 'SYDNEY'] as const;
 const branch = /([ \t]*)<<(if|elseif)(\s+\$NPCList\[_nn\]\.vagina\s+isnot\s+["']none["']\s+and\s+\$NPCList\[_nn\]\.penis\s+is\s+["']none["']>>)/;
 

@@ -1,5 +1,3 @@
-// ./src/modules/CelestialAnomalies/MeteorShower.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import apply from './MeteorShowerLayer';
 

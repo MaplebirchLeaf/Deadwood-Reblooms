@@ -1,5 +1,3 @@
-// ./src/modules/constants/celestial-anomalies.ts
-
 // 模块 CelestialAnomalies 的存档结构，对应 V.CelestialAnomalies。
 export interface CelestialAnomaliesState {
   /** 日食的排期状态。 */

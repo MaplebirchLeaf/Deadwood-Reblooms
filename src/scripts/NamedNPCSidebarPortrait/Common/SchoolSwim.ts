@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Common/SchoolSwim.ts
-
 import Random from '../../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 

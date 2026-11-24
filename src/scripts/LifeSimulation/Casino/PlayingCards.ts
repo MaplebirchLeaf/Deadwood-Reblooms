@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/PlayingCards.ts
-
 import type { PlayingCard } from '../../../modules/LifeSimulation/Casino/Blackjack';
 
 const suits: Record<string, string> = { Hearts: '红心', Diamonds: '方块', Spades: '黑桃', Clubs: '梅花' };

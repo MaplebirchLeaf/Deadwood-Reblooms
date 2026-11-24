@@ -1,5 +1,3 @@
-// ./src/modules/MoreTransformations/Whale.ts
-
 import message from '@/assets/transformations/whale.yaml';
 import Transformation, { TransformationOption } from './Transformation';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';

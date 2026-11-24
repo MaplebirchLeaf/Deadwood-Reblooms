@@ -1,5 +1,3 @@
-// ./src/modules/LongerCombat.ts
-
 import Random from './DeadwoodReblooms/Random';
 type FluidPart = Parameters<typeof maplebirch.npc.fluids.add>[1];
 type FluidType = NonNullable<Parameters<typeof maplebirch.npc.fluids.add>[3]>;

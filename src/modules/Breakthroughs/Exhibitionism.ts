@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Exhibitionism.ts
-
 import type Breakthroughs from '../Breakthroughs';
 
 class Exhibitionism {

@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Common/Trainers.ts
-
 import Random from '../../../modules/DeadwoodReblooms/Random';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../../modules/NPCSidebarPortrait';

@@ -1,5 +1,3 @@
-// ./src/scripts/Countryside/Orchard/View.ts
-
 import type Orchard from '../../../modules/Countryside/Orchard';
 import type { OrchardSite, OrchardTool, OrchardReceipt } from '../../../modules/constants/countryside';
 import {

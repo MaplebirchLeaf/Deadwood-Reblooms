@@ -1,5 +1,3 @@
-// ./src/modules/constants/deadwood-reblooms.ts
-
 /** 本模组随机数发生器的存档状态，直接取自 maplebirch 的 rand 工具，避免手写重复结构。 */
 type RandomState = ReturnType<typeof maplebirch.tool.rand.create>['state'];
 

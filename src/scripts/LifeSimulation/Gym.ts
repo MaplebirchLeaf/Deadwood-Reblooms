@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Gym.ts
-
 export default function Gym(maplebirch: typeof window.maplebirch): void {
   const open = () => Time.hour >= 6 && Time.hour < 22;
   // 地点图由侧栏天气渲染器叠加。32×32 的灯光层相对 32×38 底图按底部对齐。

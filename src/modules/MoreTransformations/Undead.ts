@@ -1,5 +1,3 @@
-// ./src/modules/MoreTransformations/Undead.ts
-
 import Transformation from './Transformation';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 

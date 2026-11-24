@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/PartnerMedicine.ts
-
 export default function PartnerMedicine(maplebirch: typeof window.maplebirch): void {
   // 跟随原版自由交谈分支，原地展开，并明确指定正在交谈的恋人。
   maplebirch.tool.inject({

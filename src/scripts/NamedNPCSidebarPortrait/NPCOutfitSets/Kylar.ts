@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Kylar.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import { schoolUniformKeys } from '../Common/SchoolUniform';
 import inject from './Inject';

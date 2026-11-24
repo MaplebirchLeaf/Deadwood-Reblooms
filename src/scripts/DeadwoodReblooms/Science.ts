@@ -1,5 +1,3 @@
-// ./src/scripts/DeadwoodReblooms/Science.ts
-
 export default function (maplebirch: typeof window.maplebirch): void {
   // 退场对白紧邻回课堂并恢复衣物的链接。
   const returnDialogue = /<<person1>>(?:(?!<br><br>)[\s\S])*?(?=<br><br>\s*<<link [^\r\n]*\|Science Lesson\]\]>>\s*<<clotheson>>)/g;

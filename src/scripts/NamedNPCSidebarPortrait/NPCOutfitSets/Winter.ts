@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Winter.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import { register } from './Clothes';
 

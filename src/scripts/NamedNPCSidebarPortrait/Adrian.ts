@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Adrian.ts
-
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function AdrianPortrait(core: typeof maplebirch): void {

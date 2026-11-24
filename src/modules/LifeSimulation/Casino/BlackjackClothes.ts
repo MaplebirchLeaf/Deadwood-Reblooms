@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/BlackjackClothes.ts
-
 import type { WardrobeItem } from '../../NPCSidebarPortrait';
 
 export type BlackjackSeat = 'player' | 'dealer' | 'partner';

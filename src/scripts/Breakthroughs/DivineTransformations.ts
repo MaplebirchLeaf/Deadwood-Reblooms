@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/DivineTransformations.ts
-
 import type { DivineEncounter } from '../../modules/Breakthroughs/DivineTransformations';
 
 export default function (maplebirch: typeof window.maplebirch) {

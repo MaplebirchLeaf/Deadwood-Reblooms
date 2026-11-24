@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Taxi.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import terms from '../../assets/transport/taxi.json';
 import type Transport from '../Transport';

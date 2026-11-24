@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Deviancy.ts
-
 export default function (maplebirch: typeof window.maplebirch) {
   const transformation = maplebirch.char.transformation as typeof maplebirch.char.transformation & { readonly coexistConditions: Array<() => boolean> };
   transformation.coexistConditions.push(() => V.Breakthroughs?.traits.deviancy === true);

@@ -1,5 +1,3 @@
-// ./src/scripts/Finance.ts
-
 import Adrian from './Finance/Adrian';
 import RealEstate from './Finance/Property/RealEstate';
 import Orphanage from './Finance/Community/Orphanage';

@@ -1,5 +1,3 @@
-// ./src/modules/CelestialAnomalies/MeteorShowerLayer.ts
-
 import Random from '../DeadwoodReblooms/Random';
 function meteorEffect(rate: number) {
   return {

@@ -1,5 +1,3 @@
-// ./src/scripts/NPCSidebarPortrait.ts
-
 import type SidebarPortrait from '../modules/NPCSidebarPortrait';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import AlexSidebar from './NamedNPCSidebarPortrait/Alex';

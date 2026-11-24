@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Tsukihan.ts
-
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function TsukihanPortrait(maplebirch: typeof window.maplebirch): void {

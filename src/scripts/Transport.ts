@@ -1,5 +1,3 @@
-// ./src/scripts/Transport.ts
-
 import Catalog from '../modules/Transport/Catalog';
 
 export default function Transport(maplebirch: typeof window.maplebirch): void {

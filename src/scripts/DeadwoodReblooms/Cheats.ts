@@ -1,5 +1,3 @@
-// ./src/scripts/DeadwoodReblooms/Cheats.ts
-
 export default function Cheats(core: typeof maplebirch): void {
   // 关闭属性突破后，旧存档仍可能保留尺寸 7。控件必须能显示现有值。
   core.tool.inject({

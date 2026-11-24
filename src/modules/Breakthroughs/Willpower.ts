@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Willpower.ts
-
 import type Breakthroughs from '../Breakthroughs';
 
 class Willpower {

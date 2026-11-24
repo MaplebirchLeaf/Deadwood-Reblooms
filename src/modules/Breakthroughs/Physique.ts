@@ -1,5 +1,3 @@
-// ./src/modules/Breakthroughs/Physique.ts
-
 import type Breakthroughs from '../Breakthroughs';
 
 class Physique {

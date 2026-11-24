@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Jordan.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import inject from './Inject';
 import { addSet, sync } from './Clothes';

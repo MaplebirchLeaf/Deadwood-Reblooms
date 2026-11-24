@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Grant.ts
-
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function GrantPortrait(maplebirch: typeof window.maplebirch): void {

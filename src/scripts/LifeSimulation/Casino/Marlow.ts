@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/Marlow.ts
-
 import MarlowPortrait from '../../NamedNPCSidebarPortrait/Marlow';
 
 export default function Marlow(maplebirch: typeof window.maplebirch): void {

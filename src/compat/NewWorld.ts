@@ -1,5 +1,3 @@
-// ./src/compat/NewWorld.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function NewWorld(core: MaplebirchCore): void {

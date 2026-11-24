@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Common/Preference.ts
-
 type PaletteNPC = 'Kylar' | 'Robin' | 'Whitney' | 'Sydney';
 
 // prettier-ignore

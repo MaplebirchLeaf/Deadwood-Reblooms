@@ -1,5 +1,3 @@
-// ./src/modules/Finance/Partnership.ts
-
 /** 私人合伙账使用便士。双方各占一半，借款和追加周转金不改变股比。 */
 export interface PartnershipState {
   agreed: boolean;

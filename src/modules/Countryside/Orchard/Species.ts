@@ -1,5 +1,3 @@
-// ./src/modules/Countryside/Orchard/Species.ts
-
 import data from '../../../assets/orchard/trees.json';
 import rules from '../../../assets/orchard/rules.json';
 

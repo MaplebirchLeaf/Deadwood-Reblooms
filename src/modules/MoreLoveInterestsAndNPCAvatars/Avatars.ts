@@ -1,5 +1,3 @@
-// ./src/modules/MoreLoveInterestsAndNPCAvatars/Avatars.ts
-
 import avatarProfiles from './Profiles';
 
 export interface NPCData {

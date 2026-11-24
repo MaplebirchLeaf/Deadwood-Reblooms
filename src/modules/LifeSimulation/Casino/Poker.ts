@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/Poker.ts
-
 import type { PlayingCard } from './Blackjack';
 
 export type HandRank = number[];

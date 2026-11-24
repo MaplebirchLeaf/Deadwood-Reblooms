@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Commute.ts
-
 import type Transport from '../Transport';
 import Catalog, { type Vehicle } from './Catalog';
 

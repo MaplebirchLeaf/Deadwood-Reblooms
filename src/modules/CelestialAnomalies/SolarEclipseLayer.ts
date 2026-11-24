@@ -1,5 +1,3 @@
-// ./src/modules/CelestialAnomalies/SolarEclipseLayer.ts
-
 type SkyColors = {
   colorMin: { close: string; far: string };
   colorMed: { close: string; far: string };

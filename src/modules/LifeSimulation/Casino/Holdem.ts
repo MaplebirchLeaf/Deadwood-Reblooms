@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/Holdem.ts
-
 import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type HoldemOptions } from '../../constants/casino';
 import type { PlayingCard } from './Blackjack';

@@ -1,5 +1,3 @@
-// ./src/modules/UnLockCheatAndCombatStatusDisplay.ts
-
 class UnlockCheatAndCombatStatusDisplay {
   public constructor(readonly core: typeof maplebirch) {}
 

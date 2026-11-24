@@ -1,5 +1,3 @@
-// ./src/modules/CelestialAnomalies/SolarEclipse.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import apply from './SolarEclipseLayer';
 

@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Exhibitionism.ts
-
 export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.onInit(() => {
     // 原版地图移动直接调用 mapMove，不会执行 link_table 中的链接效果。

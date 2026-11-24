@@ -1,5 +1,3 @@
-// ./src/scripts/DarkfeatherShrine/Tsukihan.ts
-
 import TsukihanPortrait from '../NamedNPCSidebarPortrait/Tsukihan';
 
 export default function Tsukihan(maplebirch: typeof window.maplebirch): void {

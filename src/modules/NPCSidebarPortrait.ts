@@ -1,5 +1,3 @@
-// ./src/modules/NPCSidebarPortrait.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 type Wardrobe = MaplebirchCore['npc']['Clothes']['wardrobe'];

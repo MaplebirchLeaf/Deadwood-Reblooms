@@ -1,5 +1,3 @@
-// ./src/scripts/Finance/Adrian.ts
-
 import AdrianPortrait from '../NamedNPCSidebarPortrait/Adrian';
 
 export default function Adrian(maplebirch: typeof window.maplebirch): void {

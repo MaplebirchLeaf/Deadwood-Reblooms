@@ -1,5 +1,3 @@
-// ./src/scripts/BirdTower.ts
-
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.patch.traits.add({

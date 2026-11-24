@@ -1,5 +1,3 @@
-// ./src/scripts/CelestialAnomalies.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 type WeatherType = 'clear' | 'lightClouds' | 'heavyClouds' | 'lightPrecipitation' | 'heavyPrecipitation' | 'storm' | 'thunderstorm';

@@ -1,5 +1,3 @@
-// ./src/modules/Guide.ts
-
 interface GuideSection {
   id: string;
   title: string;

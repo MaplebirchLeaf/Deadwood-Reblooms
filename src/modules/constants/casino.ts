@@ -1,5 +1,3 @@
-// ./src/modules/constants/casino.ts
-
 /** 金额统一使用便士，配置只决定档位，不写入正在进行的牌局。 */
 export interface BlackjackOptions {
   bets: readonly number[];

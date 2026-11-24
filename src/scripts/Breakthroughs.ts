@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs.ts
-
 import Beauty from './Breakthroughs/Beauty';
 import Deviancy from './Breakthroughs/Deviancy';
 import DivineTransformations from './Breakthroughs/DivineTransformations';

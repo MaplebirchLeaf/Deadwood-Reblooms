@@ -1,5 +1,3 @@
-// ./src/scripts/MoreLoveInterestsAndNPCAvatars.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function (maplebirch: MaplebirchCore) {

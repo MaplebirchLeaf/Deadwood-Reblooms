@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/HandGrip.ts
-
 import HandGrip, { type GripHand } from '../../modules/Breakthroughs/HandGrip';
 
 export default function (maplebirch: typeof window.maplebirch) {

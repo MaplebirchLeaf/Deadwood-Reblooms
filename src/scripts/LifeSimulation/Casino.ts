@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino.ts
-
 import SlotMachine from './Casino/SlotMachine';
 import Blackjack from './Casino/Blackjack';
 import { holdemView, threeCardView } from './Casino/PokerView';

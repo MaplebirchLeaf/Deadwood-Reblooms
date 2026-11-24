@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Rowan.ts
-
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function RowanPortrait(core: typeof maplebirch): void {

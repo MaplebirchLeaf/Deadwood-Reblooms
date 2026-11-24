@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Quinn.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import type NPCSidebarPortrait from '../../modules/NPCSidebarPortrait';
 import Clothing from '../../assets/npc-sidebar-portrait/clothing.json';

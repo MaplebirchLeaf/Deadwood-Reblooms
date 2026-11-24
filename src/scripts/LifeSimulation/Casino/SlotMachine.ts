@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/SlotMachine.ts
-
 import { slotSymbols } from '../../../modules/LifeSimulation/Casino/SlotMachine';
 
 export default function SlotMachine(maplebirch: typeof window.maplebirch): void {

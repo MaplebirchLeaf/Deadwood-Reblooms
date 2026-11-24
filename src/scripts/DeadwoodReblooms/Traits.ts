@@ -1,5 +1,3 @@
-// ./src/scripts/DeadwoodReblooms/Traits.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function Traits(core: MaplebirchCore): void {

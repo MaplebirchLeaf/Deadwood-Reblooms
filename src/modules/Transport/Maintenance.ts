@@ -1,5 +1,3 @@
-// ./src/modules/Transport/Maintenance.ts
-
 import type Transport from '../Transport';
 
 export default class Maintenance {

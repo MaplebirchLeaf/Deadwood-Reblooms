@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/NPCOutfitSets/Robin.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import Clothing from '../../../assets/npc-sidebar-portrait/clothing.json';
 import { schoolUniformKeys } from '../Common/SchoolUniform';

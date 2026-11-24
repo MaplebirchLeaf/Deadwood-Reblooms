@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/School.ts
-
 export default function School(maplebirch: typeof window.maplebirch): void {
   // 包装原版校服判断，保留原函数与其他模组继续串联包装的空间。
   maplebirch.tool.onInit(() => {

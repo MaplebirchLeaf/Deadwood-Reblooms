@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/School.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import schoolData from '../../assets/life-simulation/school.json';
 

@@ -1,5 +1,3 @@
-// ./src/modules/IncantationCheatCollection.ts
-
 interface CheatItem {
   name: string;
   code: string;

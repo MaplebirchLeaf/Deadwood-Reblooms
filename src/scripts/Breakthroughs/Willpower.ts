@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/Willpower.ts
-
 export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-willpower-unlock', passage: 'Lake Ruin Prison' });
 

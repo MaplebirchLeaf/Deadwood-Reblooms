@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/Blackjack.ts
-
 import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type BlackjackOptions, type CardTrickState } from '../../constants/casino';
 import BlackjackClothes, { type BlackjackClothesState, type BlackjackSeat } from './BlackjackClothes';

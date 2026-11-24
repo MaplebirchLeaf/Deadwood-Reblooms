@@ -1,5 +1,3 @@
-// ./src/modules/LifeSimulation/Casino/ThreeCard.ts
-
 import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type ThreeCardOptions } from '../../constants/casino';
 import type { PlayingCard } from './Blackjack';

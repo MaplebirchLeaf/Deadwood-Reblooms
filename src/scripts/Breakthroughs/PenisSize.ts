@@ -1,5 +1,3 @@
-// ./src/scripts/Breakthroughs/PenisSize.ts
-
 export const npc_size_patch = {
   srcmatch: /(<<switch \$NPCList\[(\$mouthtarget|_n|_nn)\]\.penissize>>\s*)(?=<<case (?:3 )?4>>)/
 };

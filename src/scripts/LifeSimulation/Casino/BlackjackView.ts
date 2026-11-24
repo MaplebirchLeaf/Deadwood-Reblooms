@@ -1,5 +1,3 @@
-// ./src/scripts/LifeSimulation/Casino/BlackjackView.ts
-
 import { cardImage, cardReady } from './PlayingCards';
 import type Blackjack from '../../../modules/LifeSimulation/Casino/Blackjack';
 import { blackjackPassage, blackjackScore, type PlayingCard } from '../../../modules/LifeSimulation/Casino/Blackjack';

@@ -1,5 +1,3 @@
-// ./src/modules/Countryside/Orchard/Staff.ts
-
 import Random from '../../DeadwoodReblooms/Random';
 import terms from '../../../assets/orchard/staff.json';
 import type Orchard from '../Orchard';

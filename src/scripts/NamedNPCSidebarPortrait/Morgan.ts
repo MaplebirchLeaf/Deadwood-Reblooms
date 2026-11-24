@@ -1,5 +1,3 @@
-// ./src/scripts/NamedNPCSidebarPortrait/Morgan.ts
-
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function (maplebirch: MaplebirchCore): void {

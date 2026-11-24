@@ -1,5 +1,3 @@
-// ./src/scripts/DeadwoodReblooms/Tips.ts
-
 type Tip = readonly [english: string, chinese: string];
 
 export default function Tips(core: typeof maplebirch): void {

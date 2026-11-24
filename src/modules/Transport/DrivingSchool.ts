@@ -1,5 +1,3 @@
-// ./src/modules/Transport/DrivingSchool.ts
-
 import Random from '../DeadwoodReblooms/Random';
 import type Transport from '../Transport';
 

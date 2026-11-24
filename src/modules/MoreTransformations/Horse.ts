@@ -1,5 +1,3 @@
-// ./src/modules/MoreTransformations/Horse.ts
-
 import message from '@/assets/transformations/horse.yaml';
 import Transformation, { TransformationOption } from './Transformation';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
