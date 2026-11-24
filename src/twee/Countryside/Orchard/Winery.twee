@@ -101,7 +101,6 @@
 <<set _winery to maplebirch.get('Countryside')?.orchard.winery>>
 <<if _winery?.available>>
   <<set $Countryside.orchard.site to 'farm'>><<set $outside to 0>><<set $location to 'alex_farm'>><<farm_work_update>><<effects>>
-  <h3><<icon 'orchard/winery.png'>><<lanSwitch 'Orchard winery' '果园酿酒间'>></h3>
   <<if maplebirch.get('Countryside').orchard.farmInterrupted or $farm_assault>>
     <<lanSwitch 'The trouble on the farm has stopped work here. Leave the bottles where they are for now.' '农场的乱子让这里停了工。先把酒瓶留在原处。'>><br>
   <<else>>
@@ -215,6 +214,11 @@
         <<for _recipe range _winery.terms.recipes>>
           <<if _winery.state.stock[_recipe.id] gt 0 or _winery.state.reserve[_recipe.id] gt 0>><<capture _recipe>>
             <br><<icon _recipe.icon>><b><<= lanSwitch(_recipe.name[0], _recipe.name[1])>></b> × <<= _winery.state.stock[_recipe.id]>><br>
+            <<if _winery.canOperate and _winery.state.stock[_recipe.id] gt 0>>
+              <<lanLink ['Take one bottle', '带走一瓶']>>
+                <<if maplebirch.get('Countryside')?.orchard.winery.pack(_recipe.id)>><<deadwood-reblooms-orchard-winery-refresh 'panel'>><</if>>
+              <</lanLink>><br>
+            <</if>>
             <<lanSwitch 'Wholesale price per bottle: ' '每瓶批发价：'>><span class='gold'><<printmoney _recipe.wholesale>></span><br>
             <<set _wine_keep[_recipe.id] to _winery.state.reserve[_recipe.id]>>
             <<set _wine_keep_variable to '_wine_keep.' + _recipe.id>>

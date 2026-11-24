@@ -57,7 +57,7 @@ The worker tends trees at 08:00 daily, watering by default. You can also authori
 
 ### Fruit sales and orders
 
-Open **Fruit inventory and sales** from the orchard and set how much you want to keep. Set orders get first claim on the rest. Any fruit left over can go to the farm, your market regular, the delivery worker or the winery. Fruit picked in the wild counts too. If two orders need the same fruit and you come up short, fill whichever is due first. If both are due on the same day, fill Robin's first.
+Open **Fruit stock** from the orchard and set how much you want to keep. Set orders get first claim on the rest. Any fruit left over can go to the farm, your market regular, the delivery worker or the winery. Fruit picked in the wild counts too. If two orders need the same fruit and you come up short, fill whichever is due first. If both are due on the same day, fill Robin's first.
 
 | Channel               | How it works                                                                                                                                                                                                                      |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +99,7 @@ The equipment works daily at **09:00**, bottling mature wine before refilling em
 
 Automatic deliveries need Robin at the shop to receive the stock: six bottles per trip, at most twelve a day, with <span class="gold">£5</span> freight taken directly from each trip's payment. The shop needs enough joint working funds to pay for the bottles, and the cabinet holds twenty-four. Manual deliveries have their usual rules and do not share the automatic twelve-bottle limit. Changes after 09:00 start the next day; switching work off is immediate. A farm attack pauses that day's production. The journal and statistics show equipment, recipe, work and reasons for pauses.
 
-You can also open your bottled wine at home. See [Homes and living](#deadwood-reblooms-guide-FinanceHomes).
+Choose **Take one bottle** in the winery to move a bottle from the crate to **Products** in your journal. With Resolve enabled, select it there to drink it. You can also open wine from the crate at home. See [Homes and living](#deadwood-reblooms-guide-FinanceHomes).
 
 ### Later automation and transport
 

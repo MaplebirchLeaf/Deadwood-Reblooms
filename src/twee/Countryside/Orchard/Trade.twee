@@ -27,7 +27,6 @@
   <<lanSwitch 'There is trouble in the fields. The deliveries will have to wait.' '田地出了事，交货得先放一放。'>><br>
   <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>><<exit>>
 <</if>>
-<h3><<lanSwitch 'Fruit inventory and sales' '水果库存与销售'>></h3>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-orchard-trade-ledger'>>
 <<set _orchard to maplebirch.get('Countryside')?.orchard>>
 <<if $Countryside.orchard.site is 'farm'>>
@@ -49,8 +48,11 @@
     <<lanSwitch 'The farm isn\'t taking deliveries right now.' '农场现在不收货，晚点再来吧。'>><br>
   <</if>>
 <</if>>
-<<set _orchard_keep to {}>>
-<<for _fruit range _orchard.stock>>
+<<set _orchard_keep to {}, _orchard_stock to _orchard.stock>>
+<<if !_orchard_stock.length>>
+  <<lanSwitch 'There is no fruit in stock.' '果箱里没有存货。'>><br>
+<</if>>
+<<for _fruit range _orchard_stock>>
   <<capture _fruit>>
     <br><<foodstufficon _fruit.type>><b><<= _fruit.type is 'blood_lemon' ? lanSwitch('Blood lemon', '血柠') : lanSwitch(_orchard.species[_fruit.type].name[0], _orchard.species[_fruit.type].name[1])>></b> × <<= _fruit.amount>><br>
     <<if _fruit.promised gt 0>>
@@ -96,13 +98,7 @@
     <</if>>
   <</capture>>
 <</for>>
-<br><h3><<lanSwitch 'Orchard accounts' '果园账目'>></h3>
-<<lanSwitch 'Fruit sales income: ' '水果销售收入：'>><<printmoney $Countryside.orchard.sales_income>><br>
-<<lanSwitch 'Worker wages: ' '雇工工资：'>><<printmoney $Countryside.orchard.worker_expenses>><br>
-<<lanSwitch 'Transport costs: ' '运输支出：'>><<printmoney $Countryside.orchard.haul_expenses>><br>
-<<lanSwitch 'Seed costs: ' '买种子的花费：'>><<printmoney $Countryside.orchard.seed_expenses>><br>
-
-<br>
+<<if $Countryside.orchard.sales.length>><br><</if>>
 <<for _sale range $Countryside.orchard.sales.slice().reverse()>>
   <<lanSwitch 'Day ' '第 '>><<= _sale.day>><<lanSwitch ': ' ' 天：'>>
   <<if _sale.source is 'shop'>>

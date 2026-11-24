@@ -338,6 +338,16 @@ export default class Winery {
     return true;
   }
 
+  public pack(recipe: WineRecipe): boolean {
+    if (!this.canOperate) return false;
+    const data = terms.recipes.find(item => item.id === recipe);
+    const product = data && V.foodstuff?.[data.product];
+    if (!product || !Number.isSafeInteger(product.amount + 1) || product.amount < 0 || !this.take(recipe)) return false;
+    product.amount++;
+    product.marketStall ??= false;
+    return true;
+  }
+
   private get shopSales(): { recipe: WineRecipe; amount: number }[] {
     if (!V.Romance?.robin?.shop || V.Romance.robin.asylum.status === 'admitted' || !this.state.shop_enabled || this.state.shop_settled_week === V.Romance.robin.week) return [];
     const sales: { recipe: WineRecipe; amount: number }[] = [];
