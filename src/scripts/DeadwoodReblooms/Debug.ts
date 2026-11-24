@@ -106,7 +106,17 @@ export default function Debug(core: typeof maplebirch): void {
     // 日志从 NPCName 读取人物。侧栏的派生服装属性在克隆时会刷新真实衣着。
     const variables = { ...V, maplebirch: { ...V.maplebirch, npc: {} } };
     const preview = core.host.sugarcube.save({ state: { history: [{ title: State.passage, variables }] } });
-    const journal = preview.use(variables, () => Wikifier.wikifyEval('<<deadwood-reblooms-debug-journal-state>><<journal>>'));
+    const temporary = State.temporary;
+    const previous = { ...temporary };
+    let journal: DocumentFragment;
+    try {
+      for (const key of Object.keys(temporary)) delete temporary[key];
+      journal = preview.use(variables, () => Wikifier.wikifyEval('<<deadwood-reblooms-debug-journal-state>><<journal>>'));
+    } finally {
+      // 还原当前段落用来处理后续点击的临时变量。
+      for (const key of Object.keys(temporary)) delete temporary[key];
+      Object.assign(temporary, previous);
+    }
     for (const entry of journal.querySelectorAll('details')) entry.open = true;
     for (const action of journal.querySelectorAll<HTMLElement>('a, button, input, select, textarea, [onclick]')) action.inert = true;
     return journal;
