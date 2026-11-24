@@ -19,7 +19,7 @@ export default function Remy(maplebirch: typeof window.maplebirch): void {
     widgetPassage: {
       'Widgets Named Npcs': [
         {
-          srcmatchgroup: /(<<case Remy>>)(\s*(?:Remy|雷米|<<NPC_CN_NAME _npc>>)\s*<<if \$livestock.intro isnot undefined>>[\s\S]*?)(?=<<case Wren>>)/g,
+          srcmatch: /(<<case Remy>>)([^<]*(?:<<NPC_CN_NAME _npc>>\s*)?<<if \$livestock\.intro isnot undefined>>[\s\S]*?)(?=<<case Wren>>)/,
           to: "$1<<if maplebirch.get('Countryside')?.remy.hasBond>><<= maplebirch.auto('Remy')>><<Remyrelationshiptext>><<else>>$2<</if>>\n\t\t",
           expected: 1
         }

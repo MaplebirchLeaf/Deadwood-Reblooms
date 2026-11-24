@@ -1,6 +1,9 @@
 // ./src/scripts/DeadwoodReblooms/Science.ts
 
 export default function (maplebirch: typeof window.maplebirch): void {
+  // 退场对白紧邻回课堂并恢复衣物的链接。
+  const returnDialogue = /<<person1>>(?:(?!<br><br>)[\s\S])*?(?=<br><br>\s*<<link [^\r\n]*\|Science Lesson\]\]>>\s*<<clotheson>>)/g;
+
   // 只在原版首次条件之前加裸体差分，其余衣着状态仍走原版课堂流程。
   maplebirch.tool.inject({
     locationPassage: {
@@ -19,7 +22,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
           expected: 5
         },
         {
-          srcmatch: /<<person1>>(?:(?!<br><br>)[\s\S])*?(?:Don't forget your clothes|别忘了你的衣服)(?:(?!<br><br>)[\s\S])*?(?=<br><br>)/g,
+          srcmatch: returnDialogue,
           to: '<<if $passage is "Deadwood Reblooms Science Demonstration">><<deadwood-reblooms-science-return>><<else>>$&<</if>>',
           expected: 3
         },
@@ -36,7 +39,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
       ],
       'Science Undress Desk': [
         {
-          srcmatch: /<<person1>>(?:(?!<br><br>)[\s\S])*?(?:Don't forget your clothes|别忘了你的衣服)(?:(?!<br><br>)[\s\S])*?(?=<br><br>)/g,
+          srcmatch: returnDialogue,
           to: '<<if $passage is "Deadwood Reblooms Science Desk">><<deadwood-reblooms-science-return>><<else>>$&<</if>>',
           expected: 1
         }

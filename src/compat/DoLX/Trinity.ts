@@ -34,7 +34,7 @@ export default function Trinity(maplebirch: MaplebirchCore): void {
           expected: 1
         },
         {
-          srcmatch: /<<if _demonFullCheck>>(?=\s*<span class="small-description">Demon colour:)/,
+          srcmatch: /<<if _demonFullCheck>>(?=\s*<span class="small-description">)/,
           to: '<<if _demonFullCheck and (!_deadwood_divine_form or _deadwood_divine_form is "demon")>>',
           expected: 1
         },

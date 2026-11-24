@@ -84,15 +84,15 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       ],
       'School Vending Machine Widget': [
         {
-          srcmatch:
-            /<<link \[\[(?:Run for the school halls|Go to your history lesson \(0:01\)|Follow Kylar to the courtyard \(0:03\)|Go to the library \(0:02\)|Stay in the canteen)\|[^\]\n]+\]\]>>(?=<<endevent>>)/g,
+          // 走廊出口还出现在课堂事件里，用午餐分支的 eventskip 区分。
+          srcmatch: /\|(?:History Classroom|School Rear Courtyard|School Library|Canteen)\]\]>>(?=<<endevent>>)|\|Hallways\]\]>>(?=<<endevent>><<set \$eventskip to 1>>)/g,
           applyafter: '<<if _deadwood_school_meal>><<deadwood-reblooms-nutrition-lunch>><</if>>',
           expected: 5
         }
       ],
       'Cafe Exhibitionism Legs Part Widgets': [
         {
-          src: '<<widget "CafeExhibitionismLegsPartNormalTerminate">>\n\t<<link [[Next|Ocean Breeze]]>>',
+          src: '|Ocean Breeze]]>>',
           applyafter: '<<deadwood-reblooms-nutrition-cafe-meal $phase>>',
           expected: 1
         }
@@ -102,7 +102,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       Canteen: [
         {
           // 有独立用餐耗时的同伴午餐仍沿用原版选择，普通午餐等原版事件结果。
-          srcmatch: /\|Canteen (?:Lunch (?:Robin(?: CD 1)?|Kylar|Sydney)|Robin Whitney)\]\]>>[^\n]*?<<pass (?:10|15|20)>>[^\n]*?<<set \$daily\.school\.lunchEaten to 1>>/g,
+          srcmatch: /<<set \$daily\.school\.lunchEaten to 1>>(?=<<npcincr (?:Robin|Kylar|Sydney) love 1>>)/g,
           applyafter: '<<deadwood-reblooms-nutrition-lunch>>',
           expected: 6
         },
@@ -121,11 +121,11 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       'Canteen Lunch Unpopular Student': [{ src: '<<canteenlunchoptions>>', applybefore: '<<set _deadwood_school_meal to $phase isnot 1>>', expected: 1 }],
       Beach: [{ srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
       Park: [{ srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
-      'Cafe Coffee Finish': [{ src: '<<link [[Next|Ocean Breeze]]>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
-      'Cafe Eat': [{ src: '<<link [[Next|Ocean Breeze]]>>', applyafter: '<<if ["fruit salad", "gingerbread"].includes($phase)>><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
+      'Cafe Coffee Finish': [{ src: '|Ocean Breeze]]>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
+      'Cafe Eat': [{ src: '|Ocean Breeze]]>>', applyafter: '<<if ["fruit salad", "gingerbread"].includes($phase)>><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
       'Cafe Pancakes': [
         {
-          srcmatch: /<<link \[\[(?:Ignore the pervert and finish your food|Finish your food)\|Ocean Breeze\]\]>>/g,
+          srcmatch: /\|Ocean Breeze\]\]>>/g,
           applyafter: '<<deadwood-reblooms-nutrition-cafe-meal $phase>>',
           expected: 4
         }

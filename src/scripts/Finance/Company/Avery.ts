@@ -71,13 +71,8 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       ],
       'Avery Valentines 11': [
         {
-          src: '<<else>> /* Dislike it */',
-          applyafter: '\n\t\t<<if maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<else>>',
-          expected: 1
-        },
-        {
-          srcmatch: /\t<<\/if>>(?=\n\n\t<<link \[\[[^\n]*\|Avery Valentines 11\]\]>><<set \$avery_valentines.talk to "bailey">>)/,
-          applybefore: '\t\t<</if>>\n',
+          srcmatch: /(<<case "mansion2">>[\s\S]*?<<elseif \$phase is 2>>[\s\S]*?<<else>>)([\s\S]*?)(?=<<\/if>>\s+<<link [^\n]*\|Avery Valentines 11\]\]>>)/,
+          to: '$1<<if maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<else>>$2<</if>>',
           expected: 1
         }
       ],

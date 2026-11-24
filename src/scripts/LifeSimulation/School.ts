@@ -262,7 +262,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       "Bailey's Office": [
         // 贝利只有 7–9 点在办公室，入口仍受原版 _options 限制，避免打断惩罚场景。
         {
-          src: '<<baileyRentReclaimOption>> /* Bailey Confiscation System */',
+          src: '<<baileyRentReclaimOption>>',
           applybefore: '<<deadwood-reblooms-life-simulation-attendance-link>>\n',
           expected: 1
         }

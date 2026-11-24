@@ -115,14 +115,9 @@ export default function (maplebirch: typeof window.maplebirch) {
           expected: 1
         },
         {
-          srcmatch: /(?:Your left hand is being held\.|你的左手被握住了。)/,
-          to: '<<if maplebirch.get("Breakthroughs").handGrip.target("left") isnot undefined>><<deadwood-reblooms-hand-grip-status "left">><<else>>$&<</if>>',
-          expected: 1
-        },
-        {
-          srcmatch: /(?:Your right hand is being held\.|你的右手被握住了。)/,
-          to: '<<if maplebirch.get("Breakthroughs").handGrip.target("right") isnot undefined>><<deadwood-reblooms-hand-grip-status "right">><<else>>$&<</if>>',
-          expected: 1
+          srcmatch: /(<<set _(left|right)Options to "handheld">>\s*<span[^>]*>)([\s\S]*?)(?=<\/span>)/g,
+          to: '$1<<if maplebirch.get("Breakthroughs").handGrip.target("$2") isnot undefined>><<deadwood-reblooms-hand-grip-status "$2">><<else>>$3<</if>>',
+          expected: 2
         }
       ]
     }

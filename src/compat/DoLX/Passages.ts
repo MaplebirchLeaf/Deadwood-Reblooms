@@ -138,8 +138,8 @@ export default function Passages(maplebirch: MaplebirchCore): void {
       rule => ![rule.applybefore, rule.applyafter].some(text => text?.includes('$DeadwoodReblooms.wardrobe_search'))
     );
     zone.widgetPassage['Widgets Wardrobe'].push({
-      src: '<label>Search: <<textbox "_wardrobeSearch" _wardrobeSearch>></label>',
-      to: '<label><<lanSwitch "Search: " "搜索：">><<textbox "_wardrobeSearch" _wardrobeSearch>></label>',
+      srcmatch: /<label>[^<\r\n]*(?=<<textbox "_wardrobeSearch" _wardrobeSearch>>)/,
+      to: '<label><<lanSwitch "Search: " "搜索：">>',
       expected: 1
     });
   } else {
