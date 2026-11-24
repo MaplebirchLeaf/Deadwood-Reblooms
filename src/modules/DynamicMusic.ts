@@ -1,4 +1,3 @@
-// ./src/modules/DynamicMusic.ts
 import Effects from './DynamicMusic/Effects';
 import { parseDMConfig, type DynamicMusicConfig, type DynamicMusicTrack, type MusicState } from './DynamicMusic/Config';
 export { parseDMConfig } from './DynamicMusic/Config';

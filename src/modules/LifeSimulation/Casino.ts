@@ -134,8 +134,7 @@ class Casino {
   }
 
   public get night(): number {
-    // 夜次仍从开局起算，保留禁入、贿赂与当晚统计的索引尺度。
-    // 旧版午夜误写的上一夜值无法与历史记录可靠区分，不猜测重写。
+    // 夜次以凌晨四点为界，跨午夜的营业时段共用入场限制和当晚统计。
     const day = TimeConstants.secondsPerDay;
     const closing = 4 * TimeConstants.secondsPerHour;
     return Math.floor((Time.date.timeStamp - closing) / day) - Math.floor((Time.startDate.timeStamp - closing) / day);

@@ -140,6 +140,7 @@ export interface RobinState {
   stall_taste_day: number;
   /** 上次店铺试吃的游戏日。 */
   shop_taste_day: number;
+  shop_purchase_turn: number;
   /** 上次促销活动的游戏日。 */
   sale_event_day: number;
   /** 上次校园饮品事件的游戏日。 */
@@ -263,6 +264,7 @@ export const DEFAULT_ROBIN_STATE: RobinState = {
   shop_day: -1,
   stall_taste_day: -1,
   shop_taste_day: -1,
+  shop_purchase_turn: -1,
   sale_event_day: -1,
   school_drinks_day: -1,
   school_wake_day: -1,

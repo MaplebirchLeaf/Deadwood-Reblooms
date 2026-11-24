@@ -19,7 +19,7 @@
 <<widget 'deadwood-reblooms-pregnancy-links'>>
   <<set _pregnancy_name to _args[0]>>
   <<set _pregnancy_prefix to _args[1]>>
-  <<if _args[2] and maplebirch.get(_pregnancy_name) and !$statFreeze and !$replayScene>>
+  <<if _args[2] and maplebirch.get('Romance') and !$statFreeze and !$replayScene>>
     <<deadwood-reblooms-pregnancy-state _pregnancy_name>>
     <<set _pregnancy_birth_passage to _pregnancy_prefix + ' Birth'>>
     <<set _pregnancy_reveal_passage to _pregnancy_prefix + ' Pregnancy'>>
@@ -45,11 +45,12 @@
 <<widget 'deadwood-reblooms-pregnancy-context'>>
   <<set _pregnancy_name to _args[0]>>
   <<deadwood-reblooms-pregnancy-state _pregnancy_name>>
-  <<set _pregnancy_context to !!_pregnancy_record and !!maplebirch.get(_pregnancy_name) and !$statFreeze and !$replayScene and $deadwood_pregnancy?.npc is _pregnancy_name
+  <<set _pregnancy_romance to maplebirch.get('Romance')>>
+  <<set _pregnancy_context to !!_pregnancy_record and !!_pregnancy_romance and !$statFreeze and !$replayScene and $deadwood_pregnancy?.npc is _pregnancy_name
     and _pregnancy_record?.pregnancyId is $deadwood_pregnancy?.id
     and ['active', 'rescued'].includes(C.npc[_pregnancy_name].state)
-    and (_pregnancy_name isnot 'Robin' or maplebirch.get('Romance').robin.available)
-    and (_pregnancy_name isnot 'Sydney' or maplebirch.get('Romance').sydney.available)>>
+    and (_pregnancy_name isnot 'Robin' or _pregnancy_romance.robin.available)
+    and (_pregnancy_name isnot 'Sydney' or _pregnancy_romance.sydney.available)>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pregnancy-return'>>
@@ -76,16 +77,16 @@
   <<if knowsDonor(_pregnancy_record.pregnancyId, 'pc') and _pregnancy_record.donor is 'pc'>>
     <span class='pink'><<language>>
       <<option 'EN'>>
-        You already know that you are the other parent.
+        You know the child is yours, too.
       <<option 'CN'>>
-        你已经知道，自己就是孩子的另一位亲生父母。
+        你已经知道，这也是你的孩子。
     <</language>></span><br><br>
   <<elseif couldBeDonor(_pregnancy_record, 'pc')>>
     <<language>>
       <<option 'EN'>>
-        You could be the other parent. You do not know for certain yet.
+        The child could be yours. You still don't know for sure.
       <<option 'CN'>>
-        孩子的另一位亲生父母可能是你，但你还不能确定。
+        这也可能是你的孩子。你还不确定。
     <</language>><br><br>
   <</if>>
 <</widget>>
