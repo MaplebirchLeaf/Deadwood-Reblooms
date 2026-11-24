@@ -6,7 +6,7 @@ export type OrchardFruit = OrchardSpecies | 'blood_lemon';
 
 interface OrchardSpeciesData {
   name: string[];
-  seedSource: 'pick' | 'garden' | 'shop';
+  seedSource: 'pick' | 'garden' | 'shop' | 'alex';
   seedPrice?: number;
   yieldMultiplier: number;
   saplingDays: number;

@@ -16,6 +16,7 @@ import Equipment from './Equipment';
 import Romance from './Romance';
 import Countryside from './Countryside';
 import WineProducts from './Countryside/Orchard/WineProducts';
+import Quince from './Countryside/Orchard/Quince';
 import BirdTower from './BirdTower';
 import Transport from './Transport';
 import StreetLife from './StreetLife';
@@ -37,7 +38,8 @@ if (maplebirch.get('Romance')) Romance(maplebirch);
 if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);
 Equipment(maplebirch);
 if (maplebirch.get('Countryside')) Countryside(maplebirch);
-// 果酒离开酿酒间后归随身库存，停用田园纪事时仍需保留物品定义。
+// 离开果园的食品归原版随身库存，停用田园纪事也保留目录。
+Quince(maplebirch);
 WineProducts(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
 // 武器类型说明随服装目录加载。

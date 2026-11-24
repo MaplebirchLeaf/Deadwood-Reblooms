@@ -1,3 +1,4 @@
+import wineryTerms from '../../../assets/orchard/winery.json';
 import type RealEstate from './RealEstate';
 import type { StaffRole } from './Staff';
 import type { WineRecipe } from '../../Countryside/Orchard/Winery';
@@ -49,6 +50,13 @@ export interface PropertyLifeState {
 
 const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);
 const minutes: Record<Activity, number> = { meal: 20, tea: 15, wash: 10, tidy: 20, music: 20, film: 45, wine: 20, rehearse: 120 };
+
+const wines: { key: string; name: readonly string[]; drunk: number; recipe?: WineRecipe }[] = [
+  { key: 'red_wine', name: ['Red wine', '红葡萄酒'], drunk: 60 },
+  { key: 'white_wine', name: ['White wine', '白葡萄酒'], drunk: 60 },
+  { key: 'ghostbrew', name: ['Ghostbrew (hallucinogenic)', '幽灵菇酒 (致幻)'], drunk: 60 },
+  ...wineryTerms.recipes.map(({ product, id, name, nutrition }) => ({ key: product, recipe: id as WineRecipe, name, drunk: nutrition.drunk }))
+];
 
 /** 保存居家活动与当天机会，原版食物、技能与时间由点击回调结算。 */
 export default class PropertyLife {
@@ -203,6 +211,19 @@ export default class PropertyLife {
     return this.state.scene;
   }
 
+  public wine(key: string | null) {
+    return wines.find(wine => wine.key === key || wine.recipe === key);
+  }
+
+  public get wineOptions() {
+    const winery = this.core.get('Countryside')?.orchard.winery;
+    return wines.filter(({ key, recipe }) => {
+      const food = setup.foodstuff[key];
+      if (!food || (key === 'ghostbrew' ? !winery : food.food?.tags?.includes('tainted'))) return false;
+      return (V.foodstuff[key]?.amount ?? 0) >= 1 || !!(recipe && winery?.state.installed && winery.state.stock[recipe] >= 1);
+    });
+  }
+
   public ready(action: Activity, duration = minutes[action], partner = V.Finance?.real_estate.room_companion ?? null): boolean {
     if (!this.available || window.pcAreArmsBound('both')) return false;
     const passage = this.core.passage.title;
@@ -244,20 +265,17 @@ export default class PropertyLife {
     // 同一个开酒链接在页面跳转前不能再次消费，返回房间时由酒菜单结束旧场景。
     if (action === 'wine' && this.scene?.action === 'wine') return false;
     if (!this.ready(action, minutes[action], partner)) return false;
-    if (['meal', 'tea', 'wine'].includes(action)) {
-      const food = item ? setup.foodstuff[item] : undefined;
-      const winery = action === 'wine' ? this.core.get('Countryside')?.orchard.winery : undefined;
-      const recipe = winery?.terms.recipes.find(recipe => recipe.id === item);
-      if (recipe) {
-        if (!winery!.take(recipe.id as WineRecipe)) return false;
-      } else {
-        if (!food || (V.foodstuff[item!]?.amount ?? 0) < (action === 'wine' ? 1 : 2)) return false;
-        const ghostbrew = action === 'wine' && item === 'ghostbrew' && !!this.core.get('Countryside');
-        if ((food.food?.tags?.includes('tainted') && !ghostbrew) || (action === 'tea' && food.food?.tags?.includes('alcohol'))) return false;
-        if (action === 'wine' ? !['red_wine', 'white_wine'].includes(item!) && !ghostbrew : food.category !== 'dish' || (food.food?.tags?.includes('drink') ?? false) !== (action === 'tea')) {
-          return false;
-        }
-      }
+    if (action === 'wine') {
+      const wine = this.wineOptions.find(option => option.key === item);
+      if (!wine) return false;
+      const bottle = V.foodstuff[wine.key];
+      if (bottle?.amount >= 1) bottle.amount--;
+      else if (!wine.recipe || !this.core.get('Countryside')?.orchard.winery.take(wine.recipe)) return false;
+    } else if (action === 'meal' || action === 'tea') {
+      const food = item && setup.foodstuff[item];
+      if (!food || food.category !== 'dish' || (V.foodstuff[item!]?.amount ?? 0) < 2) return false;
+      const tags = food.food?.tags;
+      if (tags?.includes('tainted') || !!tags?.includes('drink') !== (action === 'tea') || (action === 'tea' && tags?.includes('alcohol'))) return false;
     }
     const property = this.estate.current!;
     const key = `${partner ?? 'pc'}:${action}`;

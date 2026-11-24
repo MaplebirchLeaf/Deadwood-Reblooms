@@ -1,7 +1,10 @@
 import OrchardView from './Orchard/View';
+import Kitchen from './Orchard/Kitchen';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
+  Kitchen(maplebirch);
+  const stallStock = (key: string) => `maplebirch.get('Countryside').orchard.unpromisedFruit(${key})`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },
@@ -74,6 +77,32 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
       ]
     },
     widgetPassage: {
+      'Widgets Market': [
+        { src: '<<set $foodstuff_inventory to []>>', applyafter: '<<unset $stall_expensive>>', expected: 1 },
+        {
+          src: '<<if $foodstuff[_foodstuffKeys[_t]].amount gte 1>>',
+          applybefore: `<<set _orchard_stall_stock to ${stallStock('_foodstuffKeys[_t]')}>>`,
+          expected: 1
+        },
+        { srcmatch: /\$foodstuff\[_foodstuffKeys\[_t\]\]\.amount/g, to: '_orchard_stall_stock', expected: 5 },
+        {
+          srcmatch: /<<if \$stall_amount gte \$foodstuff\[\$stall_foodstuff\]\.amount>>\s*<<set \$stall_amount to clone\(\$foodstuff\[\$stall_foodstuff\]\.amount\)>>\s*<<\/if>>/,
+          to: `<<set $stall_amount to Math.min($stall_amount, ${stallStock('$stall_foodstuff')})>>`,
+          expected: 1
+        },
+        {
+          src: '<<widget "stall_sell">>',
+          applyafter: `<<set $stall_amount to Math.min($stall_amount, ${stallStock('$stall_foodstuff')})>><<if !($stall_amount gt 0)>><<exit>><</if>>`,
+          expected: 1
+        },
+        {
+          src: '<<printmoney `$_setupItem.shop.sell_price * $foodstuff[_args[0]].amount`>>',
+          to: `<<set _orchard_stall_available to ${stallStock('_args[0]')}>>
+            <<printmoney \`$_setupItem.shop.sell_price * _orchard_stall_available\`>>
+            <<if _orchard_stall_available lt $foodstuff[_args[0]].amount>> | <<lanSwitch 'Available to sell: ' '可出售：'>><<print _orchard_stall_available>><</if>>`,
+          expected: 1
+        }
+      ],
       'Farm Widgets': [
         // 只扩展返回条件，保留原版 widget、农田返回链接和事件清理。
         {

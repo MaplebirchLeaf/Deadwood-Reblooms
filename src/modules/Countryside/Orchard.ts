@@ -256,10 +256,31 @@ export default class Orchard {
     return this.fruitBalance(type, day).spare;
   }
 
-  /** 自留水果可以食用，已承诺的交货数量继续预留。 */
+  /** 吃喝和烹饪都可用自留库存，优先留出尚待交付的份额。 */
   public unpromisedFruit(type: string): number {
+    if (!V.Countryside?.orchard) return V.foodstuff?.[type]?.amount ?? 0;
     const { amount, promised } = this.fruitBalance(type, Time.days);
     return Math.max(0, amount - promised);
+  }
+
+  public cookingStock(ingredient: string): number {
+    if (!T.ingredientsSupplied?.includes(ingredient)) return this.unpromisedFruit(ingredient);
+    return V.bus === 'loft_kitchen' ? (V.loftIngredients?.[ingredient] ?? 0) : Infinity;
+  }
+
+  /** 原版选择替代食材。同一食材被多个位置选中时合并核对库存。 */
+  public cookingPlan(recipe: string, batches: number): string[] | null {
+    const ingredients = setup.foodstuff[recipe]?.recipe?.ingredients as string[] | undefined;
+    if (!ingredients || !Number.isSafeInteger(batches) || batches < 1) return null;
+    const select = (window as typeof window & { ingredientUsed: (ingredient: string, recipe: string) => string }).ingredientUsed;
+    const used = ingredients.map(ingredient => select(ingredient, recipe));
+    const required = new Map<string, number>();
+    for (const ingredient of used) {
+      const count = (required.get(ingredient) ?? 0) + batches;
+      if (!(count <= this.cookingStock(ingredient))) return null;
+      required.set(ingredient, count);
+    }
+    return used;
   }
 
   /** 同品种缺货时先保留较早到期的订单，同日优先罗宾的小批供货。 */
@@ -502,10 +523,11 @@ export default class Orchard {
     return this.state.known.filter(key => !!setup.foodstuff[key]);
   }
 
-  /** 采摘发现种源，神殿花园的酸橙另有入口。只在未知种源上掷骰。 */
-  public discover(type: string, source: 'pick' | 'garden'): boolean {
+  /** 采摘发现种源，花园与艾利克斯有各自的入口。只给野外采摘掷骰。 */
+  public discover(type: string, source: 'pick' | 'garden' | 'alex'): boolean {
     const key = type as OrchardSpecies;
     if (!species[key] || species[key].seedSource !== source || this.state.known.includes(key)) return false;
+    if (source === 'alex' && (this.core.passage.title !== 'Deadwood Reblooms Orchard Alex' || !this.canTalkAlex)) return false;
     if (source === 'pick' && Random.current.roll(1, 100) + window.currentSkillValue('tending') / 10 < 95) return false;
     return this.learn(key);
   }
@@ -544,7 +566,7 @@ export default class Orchard {
     return !!tree?.fruit.length;
   }
 
-  /** 沿用旧果园的树龄、技能、树种和土壤产量，接入当前原版的收成倍率字段。 */
+  /** 果园与原版种植共用收成倍率设置。 */
   public yield(tree: OrchardTree, quality: number, season = Time.season): number {
     const tier = harvestTiers.filter(tier => tree.harvests >= tier.harvests).at(-1)!;
     const upper = Math.floor(window.currentSkillValue('tending') / tier.skillDivisor + tier.upperBase);

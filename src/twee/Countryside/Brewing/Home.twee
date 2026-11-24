@@ -1,0 +1,37 @@
+:: Deadwood Reblooms Home Brewing Widgets [widget]
+
+<<widget 'deadwood-reblooms-ghostbrew-home-ready'>>
+  <<deadwood-reblooms-brewing-safe>>
+  <<set _ghostbrew_home_ready to _brew_safe and $passage is 'Bedroom' and $location is 'home'
+    and $foodstuff.ghostbrew?.amount gte 1 and $stress lt $stressmax and !pcAreArmsBound('both')
+    and !$worn.face.type.includes('gag') and ($drunk ?? 0) lt 240 and ($drugged ?? 0) lte 0 and ($hallucinogen ?? 0) lte 0
+    and !(playerIsPregnant() and playerAwareTheyArePregnant())>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ghostbrew-home-link'>>
+  <<deadwood-reblooms-ghostbrew-home-ready>>
+  <<if _ghostbrew_home_ready>>
+    <<foodstufficon 'ghostbrew'>><<lanLink ['Sit and open the ghostbrew (0:20)', '坐下喝幽灵菇酒 (0:20)']>>
+      <<deadwood-reblooms-ghostbrew-home-ready>>
+      <<if _ghostbrew_home_ready>>
+        <<tending_give 'ghostbrew' -1>><<drunk 60>><<hallucinogen 120>><<pass 20>>
+        <<if $passage is 'Bedroom' and $location is 'home' and !$nextPassage and !$nextPassageCheck>>
+          <<goto 'Deadwood Reblooms Ghostbrew at Home'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<gdrunk>><<ghallucinogens>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Ghostbrew at Home
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The wine leaves your tongue cold. After a while, the seam in the floorboards starts to drift. You draw your feet in and remember what Gwylan said about finding a chair first.
+  <<option 'CN'>>
+    酒咽下去，舌尖还是凉的。过了一会儿，地板的接缝像是在往远处滑。你把脚收了回来，想起格威岚说过，喝之前得找把椅子。
+<</language>><br><br>
+<<lanLink ['Put the bottle away', '收起酒瓶'] 'Bedroom'>><</lanLink>>

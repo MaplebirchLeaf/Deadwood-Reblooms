@@ -5,21 +5,9 @@
   <<if ['Home', 'Lounge', 'Kitchen', 'Wine Cellar'].some(room => $passage === 'Deadwood Reblooms Property ' + room)>>
     <<set _wine_life to maplebirch.get('Finance').realEstate.life>>
     <<if _wine_life.scene?.action is 'wine'>><<set $Finance.real_estate.life.scene to null>><</if>>
-    <<set _home_winery to maplebirch.get('Countryside')?.orchard.winery>>
     <<set _home_wine_options to {}>>
-    <<for _wine range ['red_wine', 'white_wine']>>
-      <<if setup.foodstuff[_wine] and ($foodstuff[_wine]?.amount ?? 0) gte 1>>
-        <<set _wine_name to _wine is 'red_wine' ? ['Red wine', '红葡萄酒'] : ['White wine', '白葡萄酒']>>
-        <<set _home_wine_options[lanSwitch(_wine_name[0], _wine_name[1])] to _wine>>
-      <</if>>
-    <</for>>
-    <<if maplebirch.get('Countryside') and setup.foodstuff.ghostbrew and ($foodstuff.ghostbrew?.amount ?? 0) gte 1>>
-      <<set _home_wine_options[lanSwitch('Ghostbrew (hallucinogenic)', '幽灵菇酒 (致幻)')] to 'ghostbrew'>>
-    <</if>>
-    <<for _wine range _home_winery?.terms.recipes ?? []>>
-      <<if _home_winery.state.installed and (_home_winery.state.stock[_wine.id] ?? 0) gte 1>>
-        <<set _home_wine_options[lanSwitch(_wine.name[0], _wine.name[1])] to _wine.id>>
-      <</if>>
+    <<for _wine range _wine_life.wineOptions>>
+      <<set _home_wine_options[lanSwitch(_wine.name[0], _wine.name[1])] to _wine.key>>
     <</for>>
     <<if playerIsPregnant() and playerAwareTheyArePregnant()>>
       <span class='blue'><<lanSwitch 'You cannot bring yourself to drink while you know you are with child.' '知道自己怀孕后，你无法劝服自己喝酒。'>></span><br>

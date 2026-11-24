@@ -240,10 +240,11 @@ export default class OrchardView {
     label.append(quality, document.createTextNode(lanSwitch('):', '）：')));
     this.detail.append(label, document.createElement('br'));
     if (tree) {
+      const data = species[tree.species];
       const stage = this.orchard.stage(tree);
       const status = document.createElement('span');
       status.className = ['blue', 'lblue', 'teal'][stage];
-      status.textContent = `${lanSwitch(species[tree.species].name[0], species[tree.species].name[1])} · ${stages[stage]}`;
+      status.textContent = `${lanSwitch(data.name[0], data.name[1])} · ${stages[stage]}`;
       this.detail.append(status);
       const water = document.createElement('div');
       water.className = tree.moisture > 0 ? 'green' : 'purple';
@@ -254,13 +255,18 @@ export default class OrchardView {
       this.detail.append(water);
       if (stage < 2) {
         const progress = document.createElement('progress');
-        progress.max = species[tree.species].matureDays;
+        progress.max = data.matureDays;
         progress.value = tree.growth;
         progress.setAttribute('aria-label', lanSwitch('Growth towards maturity', '幼树生长进度'));
         this.detail.append(progress);
       } else {
         const tier = harvestTiers.filter(tier => tree.harvests >= tier.harvests).length - 1;
         status.append(document.createTextNode(` · ${lanSwitch(['Small tree', 'Medium tree', 'Large tree'][tier], ['小果树', '中等果树', '大果树'][tier])}`));
+        if (!data.fruitSeasons.includes(Time.season)) {
+          const season = document.createElement('div');
+          season.textContent = lanSwitch('The tree still bears fruit, but the harvest is smaller this season.', '这个季节也会结果，只是收成少些。');
+          this.detail.append(season);
+        }
         const totals: Partial<Record<OrchardFruit, number>> = {};
         for (const crop of tree.fruit) totals[crop.type] = (totals[crop.type] ?? 0) + crop.amount;
         const fruit = document.createElement('div');

@@ -11,7 +11,22 @@
     艾利克斯走出来，耳后还夹着一支铅笔。“都还好吧？”<<He>>先看了一圈果树，才回头看你。“噢，你是想找人陪陪。这样打断我倒挺好。”
   <</language>><br><br>
   <div id='deadwood-reblooms-orchard-alex'>
-    <<if _orchard_alex.remy.farmConflict and ($Countryside.remy.visits gt 0 or $Countryside.remy.dates gt 0 or $Countryside.remy.romance)>>
+    <<if !_orchard_alex.state.known.includes('quince')>>
+      <<foodstufficon 'quince'>><<linkreplace `lanSwitch('Ask Alex for quince seeds', '向艾利克斯要榅桲种子')`>>
+        <<farm_work_update>>
+        <<if C.npc.Alex.state is 'active' and !$nextPassage and !$nextPassageCheck and !$eventforced and _orchard_alex.discover('quince', 'alex')>>
+          <<silently>><<tending_give 'quince' 1>><<learn_recipe 'quince_jam'>><</silently>>
+          <<language>>
+            <<option 'EN'>>
+              Alex hands you a paper packet of seeds and sets a yellow quince beside it. “Here. Try making jam with this one. I wrote down how on the back.”
+            <<option 'CN'>>
+              艾利克斯递给你一小包种子，又从篮里拿出一个金黄的榅桲。“这个先拿去熬果酱吧。怎么做我写在纸包背面了。”
+          <</language>>
+          <<run updateMoment()>>
+        <</if>>
+      <</linkreplace>><br>
+    <</if>>
+    <<if maplebirch.get('Countryside')?.remy.farmConflict and ($Countryside.remy.visits gt 0 or $Countryside.remy.dates gt 0 or $Countryside.remy.romance)>>
       <<lanLink ['Tell Alex about seeing Remy (0:10)', '坦白与雷米的来往 (0:10)']>>
         <<farm_work_update>>
         <<if C.npc.Alex.state is 'active' and !$nextPassage and !$nextPassageCheck and !$eventforced and maplebirch.get('Countryside')?.orchard.canTalkAlex>>

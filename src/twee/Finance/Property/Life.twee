@@ -96,8 +96,7 @@
       <<case 'film'>>
         <<set $_life_duration to 45>>
       <<case 'wine'>>
-        <<if ['red_wine', 'white_wine', 'ghostbrew'].includes($_life_scene.item)>><<tending_give $_life_scene.item -1>><</if>>
-        <<drunk 60>>
+        <<drunk `$_life_estate.life.wine($_life_scene.item).drunk`>>
         <<deadwood-reblooms-nutrition-meal-portion $_life_scene.item>>
         <<if $_life_scene.item is 'ghostbrew'>><<hallucinogen 120>><</if>>
     <</switch>>
@@ -415,7 +414,7 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Life Finish'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<set _life_wine_recipe to maplebirch.get('Countryside')?.orchard.winery.terms.recipes.find(recipe => recipe.id === _life_scene.item)>>
+<<set _life_wine to _life_scene.action is 'wine' ? _estate.life.wine(_life_scene.item) : null>>
 <<if _life_scene.action is 'wine' and _life_scene.followup>>
   <<deadwood-reblooms-home-wine-aftermath>>
 <<else>>
@@ -436,11 +435,11 @@
       <<case 'tidy'>>You gather the cups, clear the table and shake the folds from the blanket. <<if currentSkillValue('housekeeping') gte 500>>You work from one side of the room to the other, leaving nothing to move twice.<<else>>You have to clear a place before putting the next pile away.<</if>><<if _life_scene.quality gte 2>> The housekeeper takes the cleared cups through to the kitchen while you finish the last pile.<</if>> The room feels easier to move through when you finish.
       <<case 'music'>>You find something to listen to and settle into the seat. <<if ['rain', 'snow'].includes(Weather.precipitation)>>The weather taps against the windows beneath the tune.<<else>>The tune fills the pauses between the sounds of the house.<</if>> <span class='teal'>You have a little less on your mind.</span>
       <<case 'film'>>The lights dim and the film fills the screen. <<if _life_scene.item is 'comedy'>>A misplaced suitcase starts an argument which follows the characters from one room to the next. By the time the owner arrives, nobody will admit who opened it.<<elseif _life_scene.item is 'erotic'>>Two figures embrace in the warm, low light on screen, whispering softly as clothes are cast aside. The hushed sighs and murmurs echo gently off the padded walls, casting warm amber shadows across the darkened room. Your pulse picks up as the intimate scene unfolds until the tape ends with a fading glow.<<else>>A visitor arrives at a house which ought to be empty. You follow the clues until a familiar detail finally gives the ending away.<</if>> <<if $drunk gte 20>>The warmth of the wine lingers in your veins, softening the edges of the dark room and making every breath beside you feel intoxicatingly close.<</if>> <<if _estate.current.id is 'cliff'>>Beyond the curtains, the sea keeps moving.<<else>>The town remains beyond the soundproofed window.<</if>> You let the story carry you through to the credits.
-      <<case 'wine'>>You open <<if _life_wine_recipe>><<print _life_wine_recipe.name[0]>><<else>><<recipe_name _life_scene.item>><</if>> and pour a little into the glass.
+      <<case 'wine'>>You open <<if _life_wine?.recipe>><<print _life_wine.name[0]>><<else>><<recipe_name _life_scene.item>><</if>> and pour a little into the glass.
         <<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>The cellar is cool enough that the bottle feels cold against your fingers.
         <<elseif _life_scene.origin is 'Deadwood Reblooms Property Kitchen'>>You make room on the kitchen table and move the cups away from the edge.
         <<else>>The chairs are close enough that you do not have to raise your voice. <<if ['rain', 'snow'].includes(Weather.precipitation)>>The weather taps against the window.<<else>>The quiet sounds of the house carry through the room.<</if>><</if>>
-        <<if _life_wine_recipe>>The fruit you used has changed since it went into the barrel. You taste it slowly, noticing the familiar flavour beneath the sharper one.
+        <<if _life_wine?.recipe>>You taste it slowly. There’s still a hint of the fruit beneath the sharper flavour.
         <<elseif _life_scene.item is 'ghostbrew'>>Your tongue stays cold after you swallow. The grain of the table seems to flow beneath your glass. You blink, but it keeps moving.<</if>>
     <</switch>>
   <<option 'CN'>>
@@ -459,11 +458,11 @@
       <<case 'tidy'>>你收起杯子，擦干桌子，抖开毯子上的折痕。<<if currentSkillValue('housekeeping') gte 500>>你从房间一边收拾到另一边，不用把同一叠东西搬两遍。<<else>>你得先清出一块地方，才能放好下一叠东西。<</if>><<if _life_scene.quality gte 2>>你整理最后一叠东西时，保洁员将收好的杯子端去了厨房。<</if>>收拾完后，走动也方便多了。
       <<case 'music'>>你选好音乐，在座位里坐稳。<<if ['rain', 'snow'].includes(Weather.precipitation)>>窗外的雨雪伴着旋律轻敲玻璃。<<else>>曲调填满了屋里声响之间的空隙。<</if>><span class='teal'>心里的杂念少了些。</span>
       <<case 'film'>>灯光暗下来，影片铺满屏幕。<<if _life_scene.item is 'comedy'>>一只放错地方的箱子，让片中人从这间房吵到那间房。等箱子的主人找过来，谁也不肯承认是自己打开的。<<elseif _life_scene.item is 'erotic'>>屏幕在柔和昏暗的暖光中亮起，两道身影在榻间低语拥缠，衣衫渐褪。细碎温存的呢喃在隔音软垫墙板间轻轻回荡，屏幕的微光在幽暗中投下朦胧的剪影。随着亲昵画面渐深，你的脉搏不由自主地加快，直到片尾微弱的光晕渐渐隐去。<<else>>访客走进一幢本该空着的房子。你跟着线索往下看，终于从熟悉的细节里猜中了结局。<</if>><<if $drunk gte 20>>先前的酒意在温暖幽暗的放映室中缓缓发散开来，微醺的晕眩让周遭的一切变得朦胧，身旁伴侣的每一次轻微触碰与呼吸都显得格外灼人。<</if>><<if _estate.current.id is 'cliff'>>窗帘之外，海水仍在流动。<<else>>小镇留在隔音窗外。<</if>>你一直看到片尾字幕。
-      <<case 'wine'>>你打开<<if _life_wine_recipe>><<print _life_wine_recipe.name[1]>><<else>><<recipe_name _life_scene.item>><</if>>，在杯中倒了些。
+      <<case 'wine'>>你打开<<if _life_wine?.recipe>><<print _life_wine.name[1]>><<else>><<recipe_name _life_scene.item>><</if>>，在杯中倒了些。
         <<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>酒窖里很凉，指尖碰着瓶壁，也觉出一丝冷意。
         <<elseif _life_scene.origin is 'Deadwood Reblooms Property Kitchen'>>你在厨房桌上清出地方，把杯子挪到离桌沿远些的地方。
         <<else>>椅子靠得近，说话不用提高声音。<<if ['rain', 'snow'].includes(Weather.precipitation)>>窗外的雨雪轻敲玻璃。<<else>>屋里静静传来些细小的声响。<</if>><</if>>
-        <<if _life_wine_recipe>>拿来酿酒的水果，进桶后已经变了味道。你慢慢品尝，略带酸涩的酒味底下，仍能尝出熟悉的果香。
+        <<if _life_wine?.recipe>>你慢慢抿了一口。酒味有些酸涩，细尝还有一点果香。
         <<elseif _life_scene.item is 'ghostbrew'>>咽下酒后，凉意仍留在舌头上。杯底下的桌纹似乎缓缓流动。你眨了眨眼，它们却还在动。<</if>>
     <</switch>>
 <</language>><<if _life_scene.action is 'wine' and _life_scene.item is 'ghostbrew'>><<ghallucinogens>><</if>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>

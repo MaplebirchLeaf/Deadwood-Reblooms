@@ -20,6 +20,8 @@ About half the temple harvest is yours; the kitchen receives the rest and grants
 
 Original picking can reveal apple, pear, peach, plum, orange and lemon seeds. Lime seeds come from collecting limes in the temple garden; cherry seeds cost <span class="gold">£1,000</span> at the supermarket. **Unlock each seed source once; later planting does not consume more seeds.**
 
+Once the farm orchard is open, invite Alex out when there's time to talk. Ask for quince seeds and Alex will give you a recipe and a quince to try it with. One quince and a spoonful of sugar make two jars in a kitchen where you can bring your own ingredients. Honey works in place of sugar. Sell the fruit or the jam at the market stall.
+
 Select a species and drag a tool onto a plot; on mobile, tap the tool and then the plot. Plant in cleared empty plots, and tap a plot to check water, fertiliser, soil and growth.
 
 - **Water**: restore seven days of moisture when dry. Rain replenishes it, and irrigating all nine original farm fields also supplies the farm orchard automatically. Tsukihan tends the two shrine plots while active; that care stops during an absence.
@@ -33,13 +35,13 @@ Fertiliser shares the original field supply. Risk stealing it while searching do
 
 Most trees mature after 28 watered growth days, cherries after 26 and limes after 31. Mature trees produce a batch every seven watered days and retain at most three batches. Production pauses when full; harvesting frees space.
 
-| Tree          | Productive seasons     |
-| ------------- | ---------------------- |
-| Apple, pear   | Autumn                 |
-| Peach, orange | Summer                 |
-| Plum          | Summer, autumn         |
-| Cherry        | Spring                 |
-| Lemon, lime   | Spring, summer, autumn |
+| Tree                | Peak seasons           |
+| ------------------- | ---------------------- |
+| Apple, pear, quince | Autumn                 |
+| Peach, orange       | Summer                 |
+| Plum                | Summer, autumn         |
+| Cherry              | Spring                 |
+| Lemon, lime         | Spring, summer, autumn |
 
 Other seasons, including winter, yield half the productive-season amount. Plant care, soil and age also matter; three and nine successful harvests respectively reach higher yield stages.
 
@@ -61,7 +63,7 @@ Open **Fruit stock** from the orchard and set how much you want to keep. Set ord
 
 | Channel               | How it works                                                                                                                                                                                                                      |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Original market       | Choose which fruit to display; ordinary market sales are not limited by delivery reserves                                                                                                                                         |
+| Original market       | Choose which fruit to display. Fruit promised to an order is set aside. You can still sell fruit you had kept for yourself.                                                                                                       |
 | Farm purchases        | Deliver while Alex can arrange shipments, at 70% of the original sale price, up to 100 fruit total per day; 30 minutes per delivery                                                                                               |
 | Robin's drinks shop   | Discuss lemon or orange orders after opening, with Robin present. Price is 70% of the original; the trial needs 10 fruit and repeats 20, with winter repeats halved. Deliver within three days, with one new order per seven days |
 | Alex's standing order | Choose 50, 100 or 200 fruit at 85% of the original sale price and pay a 20% deposit. Deliver the entire order within a week for payment and deposit return; lateness loses the deposit and trust                                  |
@@ -71,6 +73,8 @@ You can deliver to Robin once the fruit is ready and there's enough money in the
 Complete **three Robin drinks-shop orders and three Alex standing orders** to earn **Seasoned Supplier**. Ordinary bulk fruit deliveries then take twenty minutes.
 
 Once you accept an order, **Fruit deliveries** in the journal shows the deadline and how many more fruit you need. Check it for where to deliver once you have enough.
+
+The kitchen counts only fruit available after orders. You can still cook with fruit you set aside for yourself.
 
 The market regular buys five fruit at the usual price once a day, from what's on display and left over after reserves and orders. The ledger records farm, shop and regular-customer sales.
 
@@ -138,9 +142,13 @@ Remy's relationship expansion draws on the original Remy Love Mod made available
 
 ### Ghostbrew
 
-Pick **ghostshrooms** in Kylar's manor grounds once a day, taking one hour. Bring one to Gwylan while they are at the shop to learn the recipe: one **ghostshroom, white wine and strange flower**. Prepare it in a native kitchen that allows these ingredients. Each bottle takes one hour.
+Look for **ghostshrooms** in the woods behind Kylar's manor. You can forage once a day, and it takes an hour. Bring a mushroom to Gwylan at the shop to learn the recipe. Use one **ghostshroom, white wine and strange flower** in a kitchen that allows those ingredients. Brewing takes an hour. You can bring a bottle back to see what Gwylan thinks.
 
-Bring a bottle to a purchased home and select it from the wine menu in the sitting room, kitchen or wine cellar. Drinking takes twenty minutes. Each bottle adds **60 base alcohol** and **120 hallucinogen points**. Your tolerance affects how drunk you become, and the effects fade over time. A resident can keep you company.
+Bring a bottle back to your bedroom to sit and drink it. In a purchased home, you can also open it in the sitting room, kitchen or wine cellar, with a resident to keep you company. Drinking takes twenty minutes. Each bottle adds **60 base alcohol** and **120 hallucinogen points**. Your tolerance affects how drunk you become, and the effects fade over time.
+
+### Wolfbrew
+
+Deliver the three wolfshrooms Gwylan asks for. Bring another mushroom back to the shop and ask about brewing to learn the recipe. Use one **wolfshroom, red wine and strange flower** in a kitchen that allows those ingredients. Brewing takes an hour. A blood lemon can stand in for the strange flower in either brew.
 
 ### Woods and lakeside
 
