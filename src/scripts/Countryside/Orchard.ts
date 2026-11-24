@@ -2,7 +2,6 @@ import OrchardView from './Orchard/View';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-orchard-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },

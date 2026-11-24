@@ -12,7 +12,6 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-finance-cheats');
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-finance-paper-street', passage: ['High Street', 'Danube Street'] },

@@ -17,8 +17,9 @@
         <span><<lanSwitch 'Total dividends' '股票累计分红'>></span><span><<deadwood-reblooms-finance-money _finance_brokerage.dividends>></span>
         <span><<lanSwitch 'Settled margin trades' '保证金累计平仓'>></span><span><<= _finance_brokerage.margin.closed ?? 0>></span>
         <span><<lanSwitch 'Margin profit / loss after fees' '保证金扣费后盈亏'>></span><span><<deadwood-reblooms-finance-money `_finance_brokerage.margin.realised ?? 0`>></span>
+        <span><<lanSwitch 'Open margin positions' '未平仓的保证金合约'>></span><span><<= _finance_brokerage.margin.positions.length>></span>
+        <span><<lanSwitch 'Margin equity' '保证金持仓权益'>></span><span><<deadwood-reblooms-finance-money `maplebirch.get('Finance').margin.equityTotal`>></span>
       </div>
-      <<deadwood-reblooms-finance-risk-summary>>
     <<else>>
       <<lanSwitch 'Securities account: not opened' '证券账户：未开立'>><br>
     <</if>>
@@ -144,6 +145,9 @@
       <span><<lanSwitch 'Bank balance' '银行余额'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.balance>></span>
       <span><<lanSwitch 'Borrowing limit' '贷款额度'>></span><span><<deadwood-reblooms-finance-money _finance_statement_limits.loan>></span>
       <span><<lanSwitch 'Outstanding loan balance' '贷款未偿余额'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.loan_debt `_finance_statement_bank.loan_debt > 0 ? 'red' : 'gold'`>></span>
+      <<if $Finance.collection.amount gt 0>>
+        <span><<lanSwitch 'Collection debt' '待追偿欠款'>></span><span><<deadwood-reblooms-finance-money $Finance.collection.amount 'red'>></span>
+      <</if>>
     </div>
   <</deadwood-reblooms-card>>
   <<if _finance_statement_bank.credit_card>>
@@ -152,38 +156,19 @@
         <span><<lanSwitch 'Credit limit' '信用额度'>></span><span><<deadwood-reblooms-finance-money _finance_statement_limits.credit>></span>
         <span><<lanSwitch 'Available credit' '可用额度'>></span><span><<deadwood-reblooms-finance-money `Math.max(0, _finance_statement_limits.credit - _finance_statement_bank.credit_debt)`>></span>
         <span><<lanSwitch 'Credit balance' '信用卡欠款'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.credit_debt `_finance_statement_bank.credit_debt > 0 ? 'red' : 'gold'`>></span>
+        <span><<lanSwitch 'Missed payments' '未足额还款次数'>></span><span @class="_finance_statement_bank.credit_missed_payments > 0 ? 'red' : 'teal'"><<= _finance_statement_bank.credit_missed_payments>></span>
       </div>
-      <<if _finance_statement_bank.credit_debt gt 0>>
-        <<set _finance_statement_minimum to maplebirch.get('Finance').creditMinimumPayment>>
-        <ul class='journal'>
-          <li><<lanSwitch 'Next minimum payment: ' '下次最低还款：'>><<deadwood-reblooms-finance-money _finance_statement_minimum>> · <<deadwood-reblooms-finance-date _finance_statement_bank.credit_due_day>></li>
-          <<if _finance_statement_bank.credit_missed_payments gt 0>>
-            <li class='red'><<lanSwitch 'The card is suspended until the balance is repaid in full.' '信用卡已停用，须先还清欠款。'>></li>
-          <<elseif _finance_statement_bank.balance lt _finance_statement_minimum>>
-            <li class='red'><<lanSwitch 'Bank funds are insufficient for the next payment.' '银行余额不足以支付下次还款。'>></li>
-          <</if>>
-        </ul>
-      <</if>>
     <</deadwood-reblooms-card>>
   <</if>>
   <<if _finance_statement_bank.loan_debt gt 0>>
     <<deadwood-reblooms-card 'Personal loan' '个人贷款'>>
-      <<set $_loan_rate to _finance_statement_bank.loan_rate * (_finance_statement_bank.loan_next_payment_day gt _finance_statement_bank.loan_due_day ? maplebirch.get('Finance').terms.loanOverdueMultiplier : 1)>>
-      <<set $_loan_due to _finance_statement_bank.loan_debt + Math.ceil(_finance_statement_bank.loan_debt * $_loan_rate * Math.max(0, _finance_statement_bank.loan_next_payment_day - _finance_statement_bank.loan_interest_last_day) / 7)>>
-      <<if _finance_statement_bank.loan_next_payment_day lt _finance_statement_bank.loan_due_day>><<set $_loan_due to Math.min($_loan_due, _finance_statement_bank.loan_payment)>><</if>>
       <div class='dr-finance-summary'>
         <span><<lanSwitch 'Loan term' '贷款期限'>></span><span><<= _finance_statement_bank.loan_term>> <<lanSwitch 'days' '天'>></span>
         <span><<lanSwitch 'Weekly interest' '周利率'>></span><span class='gold'><<= (_finance_statement_bank.loan_rate * (Time.days gt _finance_statement_bank.loan_due_day ? 200 : 100)).toFixed(2)>>%</span>
         <span><<lanSwitch 'Weekly payment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.loan_payment>></span>
-        <span><<lanSwitch 'Next payment' '下次还款'>></span><span><<deadwood-reblooms-finance-money $_loan_due>> · <<deadwood-reblooms-finance-date _finance_statement_bank.loan_next_payment_day>></span>
-        <span><<lanSwitch 'Final payment' '贷款到期'>></span><span><<deadwood-reblooms-finance-date _finance_statement_bank.loan_due_day>></span>
+        <span><<lanSwitch 'Maturity' '贷款到期日'>></span><span><<deadwood-reblooms-finance-date _finance_statement_bank.loan_due_day 'date'>></span>
         <span><<lanSwitch 'Missed payments' '未足额还款次数'>></span><span @class="_finance_statement_bank.loan_missed_payments > 0 ? 'red' : 'teal'"><<= _finance_statement_bank.loan_missed_payments>></span>
       </div>
-      <<if _finance_statement_bank.loan_missed_payments gt 0 or _finance_statement_bank.loan_due_day lt Time.days>>
-        <span class='red'><<lanSwitch 'Overdue. Visit the bank counter to repay.' '已逾期，请到银行柜台还款。'>></span>
-      <<elseif _finance_statement_bank.balance lt $_loan_due>>
-        <span class='red'><<lanSwitch 'Bank funds are insufficient for the next payment.' '银行余额不足以支付下次还款。'>></span>
-      <</if>>
     <</deadwood-reblooms-card>>
   <</if>>
 <</widget>>

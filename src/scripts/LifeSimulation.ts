@@ -13,7 +13,6 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Gym(maplebirch);
   School(maplebirch);
   SchoolNPCs(maplebirch);
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-school-cheats', 'deadwood-reblooms-body-growth-cheats');
   Casino(maplebirch);
   PoolParty(maplebirch);
   PartnerMedicine(maplebirch);

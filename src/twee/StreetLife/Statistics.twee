@@ -3,103 +3,95 @@
 <<widget 'deadwood-reblooms-street-statistics'>>
   <<if maplebirch.get('StreetLife') and $StreetLife>>
     <<set _deadwood_jobs to $StreetLife.jobs, _deadwood_bounties to $StreetLife.bounties, _deadwood_heist to $StreetLife.heist, _deadwood_races to $StreetLife.races>>
-    <<if _deadwood_jobs?.completed or _deadwood_jobs?.losses or _deadwood_bounties?.completed or _deadwood_bounties?.leads or _deadwood_bounties?.arrested or _deadwood_races?.started or (_deadwood_heist?.stage is 'closed' and _deadwood_heist.settled) or $smuggler_pub_known is 1 or _deadwood_jobs?.report or _deadwood_bounties?.last or _deadwood_races?.last>>
-      <<foldout false "_deadwood_street_foldout">>
-        <span class='gold'><<lanSwitch 'Street work and cases' '街头差事与案件'>></span>
-        <<if $smuggler_pub_known is 1>><span class='green'>✓ <<lanSwitch 'Found the smugglers’ pub' '已找到走私者酒馆'>></span><br><</if>>
-        <<deadwood-reblooms-street-story-statistics>>
-        <<deadwood-reblooms-heist-campaign-statistics>>
-        <<if _deadwood_races?.started>>
-          <<lanSwitch 'Road races entered / finished / won: ' '公路赛报名／完赛／冠军：'>><<= _deadwood_races.started>> / <<= _deadwood_races.completed>> / <<= _deadwood_races.wins>><br>
-          <<lanSwitch 'Race entry fees paid: ' '赛事报名累计支出：'>><span class='gold'><<= formatMoney(_deadwood_races.fees)>></span><br>
-          <<lanSwitch 'Race prizes collected: ' '赛事奖金累计实收：'>><span class='gold'><<= formatMoney(_deadwood_races.earned)>></span><br>
+    <<foldout false "_deadwood_street_foldout">>
+      <span class='gold'><<lanSwitch 'Street work and cases' '街头差事与案件'>></span>
+      <<if $smuggler_pub_known is 1>><span class='green'>✓ <<lanSwitch 'Found the smugglers’ pub' '已找到走私者酒馆'>></span><br><</if>>
+      <<deadwood-reblooms-street-story-statistics>>
+      <<deadwood-reblooms-heist-campaign-statistics>>
+      <<lanSwitch 'Road races entered / finished / won: ' '公路赛报名／完赛／冠军：'>><<= _deadwood_races.started>> / <<= _deadwood_races.completed>> / <<= _deadwood_races.wins>><br>
+      <<lanSwitch 'Race entry fees paid: ' '赛事报名累计支出：'>><span class='gold'><<= formatMoney(_deadwood_races.fees)>></span><br>
+      <<lanSwitch 'Race prizes collected: ' '赛事奖金累计实收：'>><span class='gold'><<= formatMoney(_deadwood_races.earned)>></span><br>
+      <<lanSwitch 'Street jobs paid: ' '已领款的街头委托：'>><<= _deadwood_jobs.completed ?? 0>><br>
+      <<lanSwitch 'Your job earnings: ' '委托个人实收：'>><span class='gold'><<= formatMoney(_deadwood_jobs.earned ?? 0)>></span><br>
+      <<lanSwitch 'Cargo losses reported: ' '已结案的货物丢失：'>><span class='red'><<= _deadwood_jobs.losses ?? 0>></span><br>
+      <<set _deadwood_crew_work to Object.values($per_npc ?? {}).filter(npc => npc.heist?.businessCompleted gt 0)>>
+      <<if _deadwood_crew_work.length>>
+        <<lanSwitch 'Colleague deliveries paid: ' '已结算的合作人委托：'>><<= _deadwood_crew_work.reduce((sum, npc) => sum + npc.heist.businessCompleted, 0)>><br>
+        <<lanSwitch 'Colleagues\' shares paid: ' '合作人累计实领：'>><span class='gold'><<= formatMoney(_deadwood_crew_work.reduce((sum, npc) => sum + (npc.heist.businessEarned ?? 0), 0))>></span><br>
+      <</if>>
+      <<deadwood-reblooms-progress-check `maplebirch.get('StreetLife').bounties.bountyHunter` `["Obtain Bounty Hunter", "取得赏金猎人特质"]`>>
+      <<lanSwitch 'Verified leads paid: ' '已领款的核实线索：'>><<= _deadwood_bounties.leads ?? 0>><br>
+      <<lanSwitch 'Verified bounties paid: ' '已领款的核验悬赏：'>><<= _deadwood_bounties.completed ?? 0>><br>
+      <<lanSwitch 'Bounty and lead fees collected: ' '悬赏及线索累计实收：'>><span class='gold'><<= formatMoney(_deadwood_bounties.earned ?? 0)>></span><br>
+      <<lanSwitch 'Bounty types paid: ' '已领款的悬赏类型：'>><<= maplebirch.get('StreetLife').bounties.terms.cases.length - maplebirch.get('StreetLife').bounties.remainingTypes.length>> / <<= maplebirch.get('StreetLife').bounties.terms.cases.length>><br>
+      <<lanSwitch 'Arrests by bounty hunters: ' '被赏金猎人移交拘捕次数：'>><span class='red'><<= _deadwood_bounties.arrested ?? 0>></span><br>
+      <<if _deadwood_heist?.stage is 'closed' and _deadwood_heist.settled>>
+        <<lanSwitch 'Bank operation outcome: ' '已结案的银行行动结果：'>>
+        <<switch _deadwood_heist.outcome>>
+          <<case 'success'>><span class='green'><<lanSwitch 'Successful robbery' '豪劫成功'>></span>
+          <<case 'reported'>><span class='green'><<lanSwitch 'Evidence submitted to police' '已向警方提交线索'>></span>
+          <<case 'sting'>><span class='green'><<lanSwitch 'Police handover' '已完成警方交接'>></span>
+          <<case 'withdrawn'>><<lanSwitch 'Withdrawn' '主动撤退'>>
+          <<case 'arrested'>><span class='red'><<lanSwitch 'Arrested' '被捕'>></span>
+          <<default>><span class='red'><<lanSwitch 'Failed' '行动失败'>></span>
+        <</switch>><br>
+        <<if !_deadwood_heist.campaign>>
+          <<lanSwitch 'Recorded heist preparation expenses: ' '已记录的豪劫筹备支出：'>><span class='gold'><<= formatMoney(_deadwood_heist.spent)>></span><br>
         <</if>>
-        <<if _deadwood_jobs?.completed or _deadwood_jobs?.losses or _deadwood_jobs?.report>>
-          <<lanSwitch 'Street jobs paid: ' '已领款的街头委托：'>><<= _deadwood_jobs.completed ?? 0>><br>
-          <<lanSwitch 'Your job earnings: ' '委托个人实收：'>><span class='gold'><<= formatMoney(_deadwood_jobs.earned ?? 0)>></span><br>
-          <<lanSwitch 'Cargo losses reported: ' '已结案的货物丢失：'>><span class='red'><<= _deadwood_jobs.losses ?? 0>></span><br>
-          <<set _deadwood_crew_work to Object.values($per_npc ?? {}).filter(npc => npc.heist?.businessCompleted gt 0)>>
-          <<if _deadwood_crew_work.length>>
-            <<lanSwitch 'Colleague deliveries paid: ' '已结算的合作人委托：'>><<= _deadwood_crew_work.reduce((sum, npc) => sum + npc.heist.businessCompleted, 0)>><br>
-            <<lanSwitch 'Colleagues\' shares paid: ' '合作人累计实领：'>><span class='gold'><<= formatMoney(_deadwood_crew_work.reduce((sum, npc) => sum + (npc.heist.businessEarned ?? 0), 0))>></span><br>
-          <</if>>
+        <<if !_deadwood_heist.campaign and _deadwood_heist.outcome is 'success' and _deadwood_heist.shares>>
+          <<lanSwitch 'Bank operation share collected: ' '本次银行行动分账实收：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100))>></span><br>
+          <<lanSwitch 'Share less recorded preparation expenses: ' '分账扣除已记录筹备支出后：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100) - _deadwood_heist.spent)>></span><br>
+          <span class='small-description'><i><<lanSwitch 'Preparation expenses include recorded supplies, recruitment fees and Mickey\'s review. Fuel and vehicle repairs are separate.' '筹备支出包含已记录的用品、招募定金与米奇复核费用。燃油和修车开销另计。'>></i></span><br>
         <</if>>
-        <<if _deadwood_bounties?.completed or _deadwood_bounties?.leads or _deadwood_bounties?.arrested or _deadwood_bounties?.last>>
-          <<deadwood-reblooms-progress-check `maplebirch.get('StreetLife').bounties.bountyHunter` `["Obtain Bounty Hunter", "取得赏金猎人特质"]`>>
-          <<lanSwitch 'Verified leads paid: ' '已领款的核实线索：'>><<= _deadwood_bounties.leads ?? 0>><br>
-          <<lanSwitch 'Verified bounties paid: ' '已领款的核验悬赏：'>><<= _deadwood_bounties.completed ?? 0>><br>
-          <<lanSwitch 'Bounty and lead fees collected: ' '悬赏及线索累计实收：'>><span class='gold'><<= formatMoney(_deadwood_bounties.earned ?? 0)>></span><br>
-          <<lanSwitch 'Bounty types paid: ' '已领款的悬赏类型：'>><<= maplebirch.get('StreetLife').bounties.terms.cases.length - maplebirch.get('StreetLife').bounties.remainingTypes.length>> / <<= maplebirch.get('StreetLife').bounties.terms.cases.length>><br>
-          <<lanSwitch 'Arrests by bounty hunters: ' '被赏金猎人移交拘捕次数：'>><span class='red'><<= _deadwood_bounties.arrested ?? 0>></span><br>
-        <</if>>
-        <<if _deadwood_heist?.stage is 'closed' and _deadwood_heist.settled>>
-          <<lanSwitch 'Bank operation outcome: ' '已结案的银行行动结果：'>>
-          <<switch _deadwood_heist.outcome>>
-            <<case 'success'>><span class='green'><<lanSwitch 'Successful robbery' '豪劫成功'>></span>
-            <<case 'reported'>><span class='green'><<lanSwitch 'Evidence submitted to police' '已向警方提交线索'>></span>
-            <<case 'sting'>><span class='green'><<lanSwitch 'Police handover' '已完成警方交接'>></span>
-            <<case 'withdrawn'>><<lanSwitch 'Withdrawn' '主动撤退'>>
-            <<case 'arrested'>><span class='red'><<lanSwitch 'Arrested' '被捕'>></span>
-            <<default>><span class='red'><<lanSwitch 'Failed' '行动失败'>></span>
-          <</switch>><br>
-          <<if !_deadwood_heist.campaign>>
-            <<lanSwitch 'Recorded heist preparation expenses: ' '已记录的豪劫筹备支出：'>><span class='gold'><<= formatMoney(_deadwood_heist.spent)>></span><br>
-          <</if>>
-          <<if !_deadwood_heist.campaign and _deadwood_heist.outcome is 'success' and _deadwood_heist.shares>>
-            <<lanSwitch 'Bank operation share collected: ' '本次银行行动分账实收：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100))>></span><br>
-            <<lanSwitch 'Share less recorded preparation expenses: ' '分账扣除已记录筹备支出后：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100) - _deadwood_heist.spent)>></span><br>
-            <span class='small-description'><i><<lanSwitch 'Preparation expenses include recorded supplies, recruitment fees and Mickey\'s review. Fuel and vehicle repairs are separate.' '筹备支出包含已记录的用品、招募定金与米奇复核费用。燃油和修车开销另计。'>></i></span><br>
-          <</if>>
-        <</if>>
-        <<if $StreetLife.jobs.report or _deadwood_bounties?.last or _deadwood_races?.last>>
-          <br><span class='gold'><<lanSwitch 'Latest settled receipts' '最近结清的回执'>></span><br>
-          <<if $StreetLife.jobs.report>>
-            <<set _street_report to $StreetLife.jobs.report>>
-            <ul class='journal'><li>
-              <<if _street_report.outcome is 'paid'>>
-                <<lanSwitch 'Last fee collected: ' '上次领取报酬：'>><<printmoney _street_report.fee>>
-                <<if _street_report.late>><span class='blue'><<lanSwitch ' (late delivery)' '（迟到交货）'>></span><</if>>
-                <<if _street_report.crew>>
-                  <br><<= _street_report.crew.name>> · <<lanSwitch 'Colleague\'s payment: ' '合作人实领：'>><<printmoney _street_report.crew.fee>>
-                <</if>>
-              <<elseif _street_report.outcome is 'lost'>>
-                <span class='red'><<lanSwitch 'You reported a lost shipment. Your street reputation suffered.' '你报告了货物丢失，街头口碑受到影响。'>></span>
-              <<else>>
-                <<lanSwitch 'You returned or declined the last job. No fee was paid.' '上一份委托已退回或取消，没有领取报酬。'>>
+      <</if>>
+      <<if $StreetLife.jobs.report or _deadwood_bounties?.last or _deadwood_races?.last>>
+        <br><span class='gold'><<lanSwitch 'Latest settled receipts' '最近结清的回执'>></span><br>
+        <<if $StreetLife.jobs.report>>
+          <<set _street_report to $StreetLife.jobs.report>>
+          <ul class='journal'><li>
+            <<if _street_report.outcome is 'paid'>>
+              <<lanSwitch 'Last fee collected: ' '上次领取报酬：'>><<printmoney _street_report.fee>>
+              <<if _street_report.late>><span class='blue'><<lanSwitch ' (late delivery)' '（迟到交货）'>></span><</if>>
+              <<if _street_report.crew>>
+                <br><<= _street_report.crew.name>> · <<lanSwitch 'Colleague\'s payment: ' '合作人实领：'>><<printmoney _street_report.crew.fee>>
               <</if>>
-            </li></ul>
-          <</if>>
-          <<if _deadwood_bounties.last>>
-            <ul class='journal'><li>
-              <<switch _deadwood_bounties.last.outcome>>
-                <<case 'paid'>>
-                  <<lanSwitch 'Last reward collected: ' '上次领取赏金：'>><<printmoney _deadwood_bounties.last.fee>>
-                <<case 'lead'>>
-                  <<lanSwitch 'Last verified lead fee: ' '上次核实线索报酬：'>><<printmoney _deadwood_bounties.last.fee>>
-                  · <<lanSwitch 'Police are handling the pursuit; this was not a completed capture.' '警方接手后续追缉，本次不计抓捕完成。'>>
-                <<case 'released'>>
-                  <<lanSwitch 'You released the target. The case closed without a reward.' '你放走了目标，这份委托已结束，没有赏金。'>>
-                <<case 'interrupted'>>
-                  <<lanSwitch 'Your arrest interrupted the last assignment. No reward was paid.' '你被拘捕，上一份追查委托随之中断，没有领取赏金。'>>
-                <<default>>
-                  <<lanSwitch 'Your last assignment closed without a reward.' '上一份追查委托已结束，没有领取赏金。'>>
-              <</switch>>
-            </li></ul>
-          <</if>>
-          <<if _deadwood_races?.last>>
-            <<set _street_race_receipt to _deadwood_races.last>>
-            <<if _street_race_receipt.outcome is 'finished'>>
-              <<lanSwitch 'Last finishing position: ' '上次完赛名次：'>><span class='teal'><<= _street_race_receipt.place>></span><br>
+            <<elseif _street_report.outcome is 'lost'>>
+              <span class='red'><<lanSwitch 'You reported a lost shipment. Your street reputation suffered.' '你报告了货物丢失，街头口碑受到影响。'>></span>
             <<else>>
-              <<lanSwitch 'The last race ended without a finish.' '上一场比赛未能完赛。'>><br>
+              <<lanSwitch 'You returned or declined the last job. No fee was paid.' '上一份委托已退回或取消，没有领取报酬。'>>
             <</if>>
-            <<lanSwitch 'Prize collected: ' '奖金实收：'>><<printmoney _street_race_receipt.payout>><br>
-            <<lanSwitch 'Fuel used: ' '消耗燃油：'>><span class='teal'><<= _street_race_receipt.fuel.toFixed(2)>> L</span> · <<lanSwitch 'Condition lost: ' '车况下降：'>><span class='red'><<= _street_race_receipt.wear.toFixed(1)>></span> <<lanSwitch 'percentage points' '个百分点'>><br>
-          <</if>>
+          </li></ul>
         <</if>>
-        <br>
-      <</foldout>>
-    <</if>>
+        <<if _deadwood_bounties.last>>
+          <ul class='journal'><li>
+            <<switch _deadwood_bounties.last.outcome>>
+              <<case 'paid'>>
+                <<lanSwitch 'Last reward collected: ' '上次领取赏金：'>><<printmoney _deadwood_bounties.last.fee>>
+              <<case 'lead'>>
+                <<lanSwitch 'Last verified lead fee: ' '上次核实线索报酬：'>><<printmoney _deadwood_bounties.last.fee>>
+                · <<lanSwitch 'Police are handling the pursuit; this was not a completed capture.' '警方接手后续追缉，本次不计抓捕完成。'>>
+              <<case 'released'>>
+                <<lanSwitch 'You released the target. The case closed without a reward.' '你放走了目标，这份委托已结束，没有赏金。'>>
+              <<case 'interrupted'>>
+                <<lanSwitch 'Your arrest interrupted the last assignment. No reward was paid.' '你被拘捕，上一份追查委托随之中断，没有领取赏金。'>>
+              <<default>>
+                <<lanSwitch 'Your last assignment closed without a reward.' '上一份追查委托已结束，没有领取赏金。'>>
+            <</switch>>
+          </li></ul>
+        <</if>>
+        <<if _deadwood_races?.last>>
+          <<set _street_race_receipt to _deadwood_races.last>>
+          <<if _street_race_receipt.outcome is 'finished'>>
+            <<lanSwitch 'Last finishing position: ' '上次完赛名次：'>><span class='teal'><<= _street_race_receipt.place>></span><br>
+          <<else>>
+            <<lanSwitch 'The last race ended without a finish.' '上一场比赛未能完赛。'>><br>
+          <</if>>
+          <<lanSwitch 'Prize collected: ' '奖金实收：'>><<printmoney _street_race_receipt.payout>><br>
+          <<lanSwitch 'Fuel used: ' '消耗燃油：'>><span class='teal'><<= _street_race_receipt.fuel.toFixed(2)>> L</span> · <<lanSwitch 'Condition lost: ' '车况下降：'>><span class='red'><<= _street_race_receipt.wear.toFixed(1)>></span> <<lanSwitch 'percentage points' '个百分点'>><br>
+        <</if>>
+      <</if>>
+      <br>
+    <</foldout>>
   <</if>>
 <</widget>>
 

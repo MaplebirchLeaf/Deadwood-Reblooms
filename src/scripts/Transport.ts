@@ -3,7 +3,6 @@
 import Catalog from '../modules/Transport/Catalog';
 
 export default function Transport(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-transport-cheats');
   maplebirch.tool.addTo('BeforeLinkZone', {
     widget: "dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'",
     passage: [...Catalog.routes, ...Catalog.roads]

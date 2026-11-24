@@ -40,6 +40,7 @@ if (maplebirch.get('Transport')) Transport(maplebirch);
 // 武器类型说明随服装目录加载。
 StreetLife(maplebirch);
 maplebirch.tool.addTo('Journal', 'deadwood-reblooms-journal');
+maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-mod-cheats');
 
 // 底版适配在模组补丁登记完成后应用。
 DoLP(maplebirch);

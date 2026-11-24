@@ -37,7 +37,6 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-psyche-status');
   maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-psyche-mobile-status');
   Nutrition(maplebirch);
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-psyche-cheats-content', 'deadwood-reblooms-medicine-cheats');
   maplebirch.once(':storyready', () => {
     for (const pill of setup.pills) {
       if (!['harper', 'asylum'].includes(pill.type)) continue;

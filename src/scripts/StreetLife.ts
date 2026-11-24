@@ -14,7 +14,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
   if (!maplebirch.get('StreetLife')) return;
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-street-cheats');
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
     if (mask && !mask.shop.includes('deadwoodStreet')) mask.shop.push('deadwoodStreet');
