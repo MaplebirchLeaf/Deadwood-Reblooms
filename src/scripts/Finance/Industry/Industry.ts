@@ -32,7 +32,6 @@ export default function Industry(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-industry-journal');
   maplebirch.tool.addTo('BeforeLinkZone', {
     widget: 'deadwood-reblooms-laboratory-contact',
     passage: ['Riding School', 'Hospital Foyer']

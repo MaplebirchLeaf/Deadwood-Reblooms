@@ -9,7 +9,6 @@ import Company from './Finance/Company/Company';
 import Insurance from './Finance/Insurance';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-journal');
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);

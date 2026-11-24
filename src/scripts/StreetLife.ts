@@ -185,13 +185,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('Reputation', 'deadwood-reblooms-street-reputation');
   maplebirch.tool.addTo('WeaponBox', 'deadwood-reblooms-street-firearm-effectiveness');
   maplebirch.tool.addTo(
-    'Journal',
-    'deadwood-reblooms-street-job-journal',
-    'deadwood-reblooms-street-story-journal',
-    'deadwood-reblooms-street-bounty-journal',
-    'deadwood-reblooms-street-race-journal'
-  );
-  maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-street-shop-link', passage: 'Smuggler Pub' },
     { widget: 'deadwood-reblooms-street-mickey-link', passage: 'Pub Landry' },

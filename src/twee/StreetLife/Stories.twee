@@ -161,7 +161,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-story-result'>>
-  <<set $_story_result_work to maplebirch.get('StreetLife')?.stories, _story_result_id to _args[0], _story_result_record to $_story_result_work?.state[_args[0]]>>
+  <<set _story_result_work to maplebirch.get('StreetLife')?.stories, _story_result_id to _args[0], _story_result_record to _story_result_work?.state[_args[0]]>>
   <<if !_story_result_record>><<exit>><</if>>
   <<if _story_result_record.paused>>
     <span class='blue'><<lanSwitch 'The arrangement is on hold. Agree on a new crew at the pub to continue.' '约定暂缓了。回酒馆重新约好人手，再接着办吧。'>></span><br><<exit>>
@@ -171,15 +171,15 @@
   <<elseif _story_result_record.stage gt 0 and _story_result_record.stage lt 4>>
     <<if _story_result_record.result is 'setback'>><span class='orange'><<lanSwitch 'The attempt did not go as planned. You will have to make do with what you learned.' '尝试没有按预想进行，只能带着眼下查明的情况继续。'>></span><br><</if>>
     <<lanSwitch 'Next, head to: ' '接下来前往：'>>
-    <<for _story_next_index, _story_next range $_story_result_work.terms.chains[_story_result_id].stages[_story_result_record.stage]>>
-      <<if _story_next_index gt 0>> / <</if>><<lanSwitch $_story_result_work.terms.sites[_story_next.site].name[0] $_story_result_work.terms.sites[_story_next.site].name[1]>>
+    <<for _story_next_index, _story_next range _story_result_work.terms.chains[_story_result_id].stages[_story_result_record.stage]>>
+      <<if _story_next_index gt 0>> / <</if>><<lanSwitch _story_result_work.terms.sites[_story_next.site].name[0] _story_result_work.terms.sites[_story_next.site].name[1]>>
     <</for>>.<br>
     <span class='small-description'><i><<lanSwitch 'The two hires have kept the arrangement. To change the crew, put the arrangement on hold at the pub first.' '两名雇员已经按约行动。想调整人手，可以先回酒馆暂缓约定。'>></i></span><br>
   <<elseif _story_result_record.stage is 4>>
-    <<set $_story_result_outcome to $_story_result_work.terms.chains[_story_result_id].outcomes[_story_result_record.outcome]>>
-    <span class='green'><<lanSwitch $_story_result_outcome.name[0] $_story_result_outcome.name[1]>></span><br>
-    <<lanSwitch $_story_result_outcome.text[0] $_story_result_outcome.text[1]>>
-    <<if _story_result_id is 'landry' and $_story_result_outcome.favour gt 0>><<glove 'Landry'>><<elseif _story_result_id is 'wren' and $_story_result_outcome.favour gt 0>><<glove 'Wren'>><<elseif _story_result_id is 'mickey' and _story_result_record.choice is 'police'>><<glove 'Grant'>><</if>><br>
+    <<set _story_result_outcome to _story_result_work.terms.chains[_story_result_id].outcomes[_story_result_record.outcome]>>
+    <span class='green'><<lanSwitch _story_result_outcome.name[0] _story_result_outcome.name[1]>></span><br>
+    <<lanSwitch _story_result_outcome.text[0] _story_result_outcome.text[1]>>
+    <<if _story_result_id is 'landry' and _story_result_outcome.favour gt 0>><<glove 'Landry'>><<elseif _story_result_id is 'wren' and _story_result_outcome.favour gt 0>><<glove 'Wren'>><<elseif _story_result_id is 'mickey' and _story_result_record.choice is 'police'>><<glove 'Grant'>><</if>><br>
     <<lanSwitch 'Your payment / expenses: ' '你的报酬／支出：'>><span class='gold'><<printmoney _story_result_record.paid>></span> / <span class='gold'><<printmoney _story_result_record.spent>></span><br>
   <</if>>
 <</widget>>
@@ -228,22 +228,22 @@
 <<widget 'deadwood-reblooms-street-story-journal'>>
   <<set _story_journal_work to maplebirch.get('StreetLife')?.stories>>
   <<if !_story_journal_work or !Object.values(_story_journal_work.state).some(record => record.stage > 0 && record.stage < 4)>><<exit>><</if>>
-  <<deadwood-reblooms-card 'The crew’s arrangements' '同伙与手头的差事'>>
+  <ul class='journal'>
     <<for _story_journal_id range ['landry', 'wren', 'mickey']>>
-      <<set $_story_journal_record to _story_journal_work.state[_story_journal_id]>>
-      <<if $_story_journal_record.stage gt 0 and $_story_journal_record.stage lt 4>>
-        <div class='gold'><<lanSwitch _story_journal_work.terms.chains[_story_journal_id].name[0] _story_journal_work.terms.chains[_story_journal_id].name[1]>></div>
-        <ul class='journal'><li>
+      <<set _story_journal_record to _story_journal_work.state[_story_journal_id]>>
+      <<if _story_journal_record.stage gt 0 and _story_journal_record.stage lt 4>>
+        <li><b><<lanSwitch _story_journal_work.terms.chains[_story_journal_id].name[0] _story_journal_work.terms.chains[_story_journal_id].name[1]>></b><br>
           <<deadwood-reblooms-street-story-result _story_journal_id>>
-          <<lanSwitch 'Agreed participants: ' '约好的人手：'>><<= $_story_journal_record.crew.map(key => $per_npc[key]?.name ?? lanSwitch('absent', '缺席')).join(lanSwitch(' and ', '、'))>>
-        </li></ul>
+          <<if _story_journal_record.crew.length>>
+            <<lanSwitch 'Agreed participants: ' '约好的人手：'>><<= _story_journal_record.crew.map(key => $per_npc[key]?.name ?? lanSwitch('absent', '缺席')).join(lanSwitch(' and ', '、'))>>
+          <</if>>
+        </li>
       <</if>>
     <</for>>
     <<if maplebirch.get('StreetLife').heist.state.introduced>>
-      <div class='gold'><<lanSwitch 'Current crew' '眼下的人手'>></div>
-      <<deadwood-reblooms-street-crew-summary>>
+      <li><b><<lanSwitch 'Current crew' '眼下的人手'>></b><br><<deadwood-reblooms-street-crew-summary>></li>
     <</if>>
-  <</deadwood-reblooms-card>><hr>
+  </ul>
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-story-statistics'>>

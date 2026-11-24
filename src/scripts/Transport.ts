@@ -72,7 +72,6 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
   );
   maplebirch.tool.addTo('Header', { widget: 'deadwood-reblooms-transport-header', match: /^Deadwood Reblooms Transport (?:Menu|Travel|Taxi (?:Dispatch|Pickup))$/ });
   maplebirch.tool.addTo('SkillsBox', 'deadwood-reblooms-transport-skill');
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-transport-journal', 'deadwood-reblooms-driving-school-journal');
 
   // 路考资格是赛事、悬赏、劫案、出租车与出游的共同前置，单独列出一条特质。
   maplebirch.tool.patch.traits.add({

@@ -46,6 +46,4 @@ export default function PoolParty(maplebirch: typeof window.maplebirch): void {
       Temple: [{ src: '<<templeicon "pray">>', applybefore: '<<deadwood-reblooms-pool-party-invite>>', expected: 1 }]
     }
   });
-
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-pool-party-journal');
 }

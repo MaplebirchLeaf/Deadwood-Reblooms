@@ -11,7 +11,6 @@ export default function CompanyAscension(maplebirch: typeof window.maplebirch): 
     { widget: [-1, 'deadwood-reblooms-ascension-audience-link'], passage: 'Office Lobby' },
     { widget: [-1, 'deadwood-reblooms-ascension-jordan-link'], passage: 'Temple Jordan' }
   );
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-ascension-journal');
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:finance:trait:ascended:name'),

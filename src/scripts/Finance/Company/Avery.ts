@@ -100,5 +100,4 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
     { widget: 'deadwood-reblooms-avery-ceremony-link', passage: 'Skyscraper Party 11' },
     { widget: 'deadwood-reblooms-avery-dinner-link', passage: ['Avery Date Order', 'Avery Date Cheap', 'Avery Date Expensive'] }
   );
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-avery-journal');
 }

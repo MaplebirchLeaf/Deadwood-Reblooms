@@ -7,7 +7,6 @@ export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch):
 
   maplebirch.tool.onInit('deadwood-reblooms-raven-clothes-init');
   maplebirch.tool.addTo('State', 'deadwood-reblooms-raven-clothes-state');
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-raven-shrine-journal');
   maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-raven-shrine-skill');
   maplebirch.tool.patch.traits.add(
     {

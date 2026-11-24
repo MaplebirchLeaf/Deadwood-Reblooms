@@ -26,7 +26,6 @@ export default function School(maplebirch: typeof window.maplebirch): void {
     }
   });
 
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-life-simulation-school-journal');
   // 只在储物柜取衣。校门和公告栏只提示衣物去向。
   maplebirch.tool.addTo('BeforeLinkZone', {
     widget: 'deadwood-reblooms-life-simulation-school-clothes-link',

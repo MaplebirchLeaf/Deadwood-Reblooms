@@ -297,16 +297,16 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-condition'>>
-  <<set $_condition_vehicle to _args[0]>>
-  <span @class="$_condition_vehicle.condition >= 50 ? 'green' : $_condition_vehicle.condition >= 25 ? 'blue' : 'red'"><<print Math.max($_condition_vehicle.condition > 0 ? 1 : 0, Math.round($_condition_vehicle.condition))>>%<<if $_condition_vehicle.condition lte 0>> <<lanSwitch '(broken)' '（故障）'>><</if>></span>
+  <<set _condition_vehicle to _args[0]>>
+  <span @class="_condition_vehicle.condition >= 50 ? 'green' : _condition_vehicle.condition >= 25 ? 'blue' : 'red'"><<print Math.max(_condition_vehicle.condition > 0 ? 1 : 0, Math.round(_condition_vehicle.condition))>>%<<if _condition_vehicle.condition lte 0>> <<lanSwitch '(broken)' '（故障）'>><</if>></span>
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-vehicle-status'>>
-  <<set $_status_model to _args[0], _status_vehicle to _args[1]>>
-  <<set $_status_home to maplebirch.get('Finance')?.realEstate.properties.find(property => property.id === _status_vehicle.garage)>>
-  <span><<lanSwitch 'Parked at' '停放地点'>></span><span><<if _status_vehicle.stolen>><span class='red'><<lanSwitch 'Stolen' '失窃'>></span><<else>><<print $_status_home ? lanSwitch($_status_home.name.EN, $_status_home.name.CN) : maplebirch.get('Transport').catalog.name(_status_vehicle.point)>><<if _status_vehicle.garage>> <i><<lanSwitch '(garage)' '（车库）'>></i><</if>><</if>></span>
+  <<set _status_model to _args[0], _status_vehicle to _args[1]>>
+  <<set _status_home to maplebirch.get('Finance')?.realEstate.properties.find(property => property.id === _status_vehicle.garage)>>
+  <span><<lanSwitch 'Parked at' '停放地点'>></span><span><<if _status_vehicle.stolen>><span class='red'><<lanSwitch 'Stolen' '失窃'>></span><<else>><<print _status_home ? lanSwitch(_status_home.name.EN, _status_home.name.CN) : maplebirch.get('Transport').catalog.name(_status_vehicle.point)>><<if _status_vehicle.garage>> <i><<lanSwitch '(garage)' '（车库）'>></i><</if>><</if>></span>
   <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _status_vehicle>></span>
-  <<if $_status_model.tank gt 0>><span><<lanSwitch 'Fuel' '油量'>></span><span @class="_status_vehicle.fuel >= $_status_model.tank / 4 ? 'blue' : 'red'"><<print _status_vehicle.fuel.toFixed(1)>> / <<print $_status_model.tank>> L</span><</if>>
+  <<if _status_model.tank gt 0>><span><<lanSwitch 'Fuel' '油量'>></span><span @class="_status_vehicle.fuel >= _status_model.tank / 4 ? 'blue' : 'red'"><<print _status_vehicle.fuel.toFixed(1)>> / <<print _status_model.tank>> L</span><</if>>
   <<if _status_vehicle.arrears gt 0>><span><<lanSwitch 'Unpaid upkeep' '保养欠费'>></span><span class='red'><<= formatMoney(_status_vehicle.arrears)>></span><</if>>
 <</widget>>
 

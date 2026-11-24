@@ -16,7 +16,6 @@ export default function CoinCave(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-coin-journal');
 
   // 使用框架的 NPC 转化存档，渲染时覆盖肤色，解除后自然回到当次模型的原配色。
   maplebirch.npc.Transformation.add('Zephyr', 'undead', {

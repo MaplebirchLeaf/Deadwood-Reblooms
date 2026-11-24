@@ -9,13 +9,6 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
     { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' }
   );
-  maplebirch.tool.addTo(
-    'Journal',
-    'deadwood-reblooms-orchard-staff-journal',
-    'deadwood-reblooms-orchard-orders-journal',
-    'deadwood-reblooms-orchard-winery-journal',
-    'deadwood-reblooms-farm-partnership-journal'
-  );
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:orchard:trait:supplier:name'),
