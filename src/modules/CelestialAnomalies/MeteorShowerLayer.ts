@@ -1,9 +1,10 @@
 import Random from '../DeadwoodReblooms/Random';
-function meteorEffect(rate: number) {
+
+function meteorEffect(rate: number, motion: MediaQueryList) {
   return {
     effect: 'meteorShower',
     drawCondition(this: any): boolean {
-      return Weather.meteorShower && this.renderInstance.orbitals.sun.factor < 0.2 && !this.renderInstance.sidebarSkyDisabled;
+      return !motion.matches && Weather.meteorShower && this.renderInstance.orbitals.sun.factor < 0.2 && !this.renderInstance.sidebarSkyDisabled;
     },
     params: { rate },
     bindings: {
@@ -18,8 +19,6 @@ function meteorEffect(rate: number) {
 }
 
 export default function applyMeteorShowerLayer(): void {
-  const weather = maplebirch.dynamic.Weather;
-
   maplebirch.once(':modifyWeather', () => {
     Weather.Renderer.Effects.add({
       name: 'meteorShower',
@@ -36,6 +35,7 @@ export default function applyMeteorShowerLayer(): void {
         this.stop = (): void => {
           this.emitter?.destroy();
           this.emitter = null;
+          this.parentLayer.animationGroup.stop();
         };
 
         this.start = (): void => {
@@ -43,44 +43,40 @@ export default function applyMeteorShowerLayer(): void {
 
           const width = this.canvas.element.width;
           const height = this.canvas.element.height;
-          const scale = Math.clamp(Math.sqrt(width / 256), 1, 2);
+          const scale = Math.clamp(Math.sqrt(width / 32), 1, 5);
           this.emitter = new Weather.Renderer.ParticleEmitter(this.canvas.ctx, {
             origin: { x: 0, y: 0 },
-            maxParticles: Math.clamp(Math.ceil(this.rate * 4), 8, 32),
+            maxParticles: Math.ceil(this.rate * 2),
             spawnRate: this.rate * this.strength * this.visibility,
             animationGroup: this.parentLayer.animationGroup,
             initialSettings: {
               shape: 'line',
-              size: { w: 24 * scale, h: 1 },
               color: '#e7edff',
               alpha: 1,
-              lifetime: 2,
+              lifetime: 1,
               fade: true,
-              fadeStart: 0.35,
-              fadeTime: 0.65,
-              shrinkDuration: 0.5
+              fadeStart: 0.24,
+              fadeTime: 0.5,
+              shrinkDuration: 0.25
             },
             generator: () => {
-              const speed = 90 + Random.current.visual() * 60;
-              const angle = 0.42 + Random.current.visual() * 0.18;
+              const speed = (42 + Random.current.visual() * 26) * scale;
+              const angle = 0.42 + Random.current.visual() * 0.12;
               return {
-                position: { x: Random.current.visual() * width * 0.95, y: Random.current.visual() * height * 0.5 },
+                position: { x: Random.current.visual() * width * 0.82 - 7 * scale, y: Random.current.visual() * height * 0.42 },
                 velocity: {
                   x: Math.cos(angle) * speed,
                   y: Math.sin(angle) * speed
                 },
                 size: {
-                  w: (24 + Random.current.visual() * 24) * scale,
-                  h: Random.current.visual() < 0.2 ? 2 : 1
+                  w: (6 + Random.current.visual() * 6) * scale,
+                  h: Random.current.visual() < 0.2 ? Math.min(2, scale) : 1
                 },
                 color: Random.current.visual() < 0.25 ? '#b9d8ff' : '#f4f1df',
-                lifetime: 1.4 + Random.current.visual() * 0.8,
-                fadeStart: 0.35 + Random.current.visual() * 0.25
+                fadeStart: 0.16 + Random.current.visual() * 0.18
               };
             }
           });
-
-          for (let step = 0; step < 12; step++) this.emitter.update(0.1);
         };
 
         this.start();
@@ -88,6 +84,7 @@ export default function applyMeteorShowerLayer(): void {
 
       onEnable(this: any): void {
         this.start();
+        this.parentLayer.animationGroup.start();
       },
 
       onDisable(this: any): void {
@@ -95,13 +92,31 @@ export default function applyMeteorShowerLayer(): void {
       },
 
       draw(this: any): void {
-        this.canvas.clear();
         if (this.emitter) this.emitter.spawnRate = this.rate * this.strength * this.visibility;
         this.emitter?.draw();
       }
     });
-  });
 
-  weather.addLayer('starField', { animation: { updateRate: 50 }, effects: [meteorEffect(3.5)] }, 'concat');
-  weather.addLayer('bannerStarField', { animation: { updateRate: 50 }, effects: [meteorEffect(9)] }, 'concat');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    for (const [name, rate] of [
+      ['deadwood-reblooms-meteors', 3.5],
+      ['deadwood-reblooms-banner-meteors', 9]
+    ] as const) {
+      const { effect, params, bindings, drawCondition } = meteorEffect(rate, motion);
+      const layer = new Weather.Renderer.Layer(name, undefined, 1.1, { updateRate: 50 });
+      layer.addEffect(effect, params, bindings, drawCondition, 'source-over');
+      const group = layer.animationGroup;
+      const start = group.start.bind(group);
+      const reset = group.reset.bind(group);
+      // 原版天气更新会重新检查效果。流星出现后才启动动画，重建天空时释放发射器。
+      group.start = () => {
+        if (layer.effects[0]?.emitter && group.animationFrameId === null) start();
+      };
+      group.reset = () => {
+        layer.effects[0]?.stop?.();
+        reset();
+      };
+      Weather.Renderer.Layers.layers.set(name, layer);
+    }
+  });
 }
