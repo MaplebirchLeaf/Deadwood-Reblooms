@@ -6,9 +6,22 @@
 
 <<widget 'deadwood-reblooms-transport-shop-link'>>
   <<set _shop to _args[0], _minutes to _args[1], _destination to _args[2]>>
+  <<icon `'transport/' + (_shop is 'school' ? 'driving-school' : _shop) + '.png'`>>
+  <<if !maplebirch.get('Transport').shop.opens(_shop, _minutes)>>
+    <span class='blue'><<switch _shop>>
+      <<case 'school'>>
+        <<if Time.weekDay is 1>><<lanSwitch 'The driving school is quiet on Sundays.' '今天是星期日，驾校没有开课。'>>
+        <<elseif maplebirch.get('Transport').shop.opens('school')>><<lanSwitch 'An instructor is putting the cones away. The driving school is about to close.' '教练正收起场地上的锥筒，驾校快关门了。'>>
+        <<else>><<lanSwitch 'The driving school doors are locked.' '驾校的玻璃门锁着。'>><</if>>
+      <<case 'bicycle'>><<lanSwitch 'The bicycle shop has pulled down its shutter.' '自行车店的卷帘门拉下来了。'>>
+      <<default>>
+        <<if maplebirch.get('Transport').shop.opens('motors')>><<lanSwitch 'A mechanic is pulling the gates shut for the evening.' '修理工正把铁门拉上，车行要收工了。'>>
+        <<else>><<lanSwitch 'A chain hangs across the motor dealer’s gate.' '车行的铁门上挂着链条。'>><</if>>
+    <</switch>></span><br><<exit>>
+  <</if>>
   <<capture _shop _minutes _destination>>
-    <<icon `'transport/' + (_shop is 'school' ? 'driving-school' : _shop) + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:place:' + _shop) + ' (0:' + String(_minutes).padStart(2, '0') + ')'`>>
-      <<if maplebirch.get('Transport').open()>>
+    <<lanLink `maplebirch.t('deadwood-reblooms:transport:place:' + _shop) + ' (0:' + String(_minutes).padStart(2, '0') + ')'`>>
+      <<if maplebirch.get('Transport').shop.opens(_shop, _minutes) and maplebirch.get('Transport').open()>>
         <<set $Transport.shop to _shop>>
         <<if _shop is 'school'>>
           <<set $Transport.school.result to null>>
@@ -52,7 +65,7 @@
       <<set _available_model to _transport.catalog.models.find(model => model.id === _available_vehicle.model)>>
       <<set _vehicle_source to $passage>>
       <<capture _available_vehicle _vehicle_source>>
-        <<icon `'transport/' + _available_model.id + '.png'`>><<lanLink `maplebirch.t(_available_model.name)`>>
+        <<icon `'transport/' + _available_model.id + '.png'`>><<lanLink `_transport.label(_available_vehicle)`>>
           <<if maplebirch.get('Transport').open(_available_vehicle.id)>>
             <<if $passage is _vehicle_source>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
           <</if>>
@@ -304,17 +317,29 @@
 <<widget 'deadwood-reblooms-transport-vehicle-status'>>
   <<set _status_model to _args[0], _status_vehicle to _args[1]>>
   <<set _status_home to maplebirch.get('Finance')?.realEstate.properties.find(property => property.id === _status_vehicle.garage)>>
-  <span><<lanSwitch 'Parked at' '停放地点'>></span><span><<if _status_vehicle.stolen>><span class='red'><<lanSwitch 'Stolen' '失窃'>></span><<else>><<print _status_home ? lanSwitch(_status_home.name.EN, _status_home.name.CN) : maplebirch.get('Transport').catalog.name(_status_vehicle.point)>><<if _status_vehicle.garage>> <i><<lanSwitch '(garage)' '（车库）'>></i><</if>><</if>></span>
+  <<if _status_vehicle.stolen>>
+    <span><<lanSwitch 'Status' '状态'>></span><span class='red'><<lanSwitch 'Stolen' '失窃'>></span>
+  <<else>>
+    <span><<if _status_vehicle.garage>><<lanSwitch 'Garage' '车库'>><<else>><<lanSwitch 'Parked at' '停放地点'>><</if>></span>
+    <span><<print _status_home ? lanSwitch(_status_home.name.EN, _status_home.name.CN) : maplebirch.get('Transport').catalog.name(_status_vehicle.point)>></span>
+  <</if>>
   <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _status_vehicle>></span>
   <<if _status_model.tank gt 0>><span><<lanSwitch 'Fuel' '油量'>></span><span @class="_status_vehicle.fuel >= _status_model.tank / 4 ? 'blue' : 'red'"><<print _status_vehicle.fuel.toFixed(1)>> / <<print _status_model.tank>> L</span><</if>>
   <<if _status_vehicle.arrears gt 0>><span><<lanSwitch 'Unpaid upkeep' '保养欠费'>></span><span class='red'><<= formatMoney(_status_vehicle.arrears)>></span><</if>>
+  <<set _status_motor to maplebirch.get('Finance')?.insurance.motor>>
+  <<if _status_motor?.required(_status_vehicle)>>
+    <span><<lanSwitch 'Third-party cover' '第三者责任险'>></span>
+    <<if _status_motor.covered(_status_vehicle)>><span class='green'><<lanSwitch 'Active' '有效'>></span>
+    <<else>><span class='red'><<lanSwitch 'No active cover' '无有效保单'>></span><</if>>
+  <</if>>
 <</widget>>
 
 
 
 <<widget 'deadwood-reblooms-transport-vehicle-card' 'container'>>
   <<set _card_model to _args[0], _card_vehicle to _args[1] ?? null, _card_actions to _contents>>
-  <<deadwood-reblooms-card `maplebirch.t(_card_model.name)` `maplebirch.t(_card_model.name)`>>
+  <<set _card_title to _card_vehicle ? maplebirch.get('Transport').label(_card_vehicle) : maplebirch.t(_card_model.name)>>
+  <<deadwood-reblooms-card _card_title _card_title>>
     <div class='deadwood-reblooms-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
     <div class='dr-finance-summary'>
       <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>

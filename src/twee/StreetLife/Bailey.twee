@@ -425,16 +425,18 @@
   <</if>>
 <<elseif _bailey_work.state.invitation is 'paid'>>
   <<set _bailey_receipt to _bailey_work.jobs.state.report>>
+  <<set _bailey_fee to _bailey_receipt?.id is 'bailey_delivery' and _bailey_receipt.outcome is 'paid'
+    and Number.isSafeInteger(_bailey_receipt.fee) and _bailey_receipt.fee gte 0 ? _bailey_receipt.fee : null>>
   <<language>>
     <<option 'EN'>>
-      <<if _bailey_receipt?.id is 'bailey_delivery' and _bailey_receipt.outcome is 'paid'>>
-        Bailey counts out <<printmoney _bailey_receipt.fee>> and puts it beside your hand. "There." <<He>> files the receipt and returns to the figures on the page in front of <<him>>.
+      <<if _bailey_fee isnot null>>
+        Bailey counts out <<printmoney _bailey_fee>> and puts it beside your hand. "There." <<He>> files the receipt and returns to the figures on the page in front of <<him>>.
       <<else>>
         "That delivery's paid for." Bailey turns back to the figures in <<his>> ledger.
       <</if>>
     <<option 'CN'>>
-      <<if _bailey_receipt?.id is 'bailey_delivery' and _bailey_receipt.outcome is 'paid'>>
-        贝利数出<<printmoney _bailey_receipt.fee>>，放在你手边。“拿着。”<<He>>收起凭据，低头继续看自己的账目。
+      <<if _bailey_fee isnot null>>
+        贝利数出<<printmoney _bailey_fee>>，放在你手边。“拿着。”<<He>>收起凭据，低头继续看自己的账目。
       <<else>>
         “那趟货的钱已经结了。”贝利继续看手里的账本。
       <</if>>

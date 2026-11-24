@@ -20,6 +20,13 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   });
   maplebirch.tool.inject({
     locationPassage: {
+      'Shopping Centre Sneak': [
+        {
+          src: '<<crimeUp 20 "trespassing">><</link>><<crime "trespassing">>',
+          to: '<<crimeUp 20 "trespassing">><<if !$replayScene and !$nextPassageCheck and $skulduggery lt 200>><<skulduggeryuseinline 200>><</if>><</link>><<crime "trespassing">><<if $skulduggery lt 200>><<gskulduggery>><</if>>',
+          expected: 1
+        }
+      ],
       'Bird Tower Search': [
         {
           srcmatch: /(^[ \t]*<<if \$bird\.clean lte 5>>[ \t]*\r?\n[ \t]*)([^\r\n]+<<stress 6>>[ \t]*<<gstress>>)/m,

@@ -1,3 +1,23 @@
+:: Deadwood Reblooms Financial Debt Widgets [widget]
+
+<<widget 'deadwood-reblooms-collection-payment'>>
+  <<set _collection_result to _args[0], _collection_payment to maplebirch.get('Finance').collection.payment>>
+  <<if _collection_payment>>
+    <<set _collection_reserve to _collection_payment.reserved>>
+    <<lanSwitch 'From the bank: ' '从银行扣款：'>><<printmoney _collection_payment.bank>> · <<lanSwitch 'Cash: ' '现金：'>><<printmoney _collection_payment.cash>><br>
+    <<if _collection_reserve gt 0>>
+      <span class='red'><<lanSwitch 'Includes set-aside funds: ' '其中动用预留款：'>><<printmoney _collection_reserve>></span><br>
+    <</if>>
+    <<capture _collection_reserve>>
+      <<icon 'finance/repayment.png'>><<lanLink `_collection_reserve ? ['Use the reserve and pay', '动用预留款缴清'] : ['Pay the debt', '缴清欠款']` _collection_result>>
+        <<set $Finance.last_result to maplebirch.get('Finance').collection.repay(_collection_reserve) ? 'ok' : 'rejected'>>
+      <</lanLink>><br>
+    <</capture>>
+  <<else>>
+    <span class='red'><<lanSwitch 'Your bank balance and cash cannot cover the debt.' '存款加上现金也不够还清这笔欠款。'>></span><br>
+  <</if>>
+<</widget>>
+
 :: Deadwood Reblooms Financial Debt
 <<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
 <<if $Finance.collection.amount lte 0>>
@@ -16,8 +36,7 @@
   <span class='red'><<lanSwitch 'The payment deadline has passed.' '缴款期限已过。'>></span><br>
 <</if>>
 <br>
-<<icon 'finance/repayment.png'>><<lanLink ['Pay from bank funds and cash', '用银行存款与现金缴清'] 'Deadwood Reblooms Financial Debt Result'>><<set $Finance.last_result to maplebirch.get('Finance').collection.repay() ? 'ok' : 'rejected'>><</lanLink>><br>
-<<lanSwitch 'Bank funds / cash: ' '银行存款／现金：'>><<deadwood-reblooms-finance-money $Finance.bank.balance>> / <<deadwood-reblooms-finance-money $money>><br>
+<<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Result'>>
 <<if !$Finance.collection.extended>>
   <<set _risk_extension_fee to maplebirch.get('Finance').collection.extensionFee>>
   <<lanSwitch 'Seven-day extension fee: ' '延期七天的费用：'>><<deadwood-reblooms-finance-money _risk_extension_fee>><br>
@@ -25,7 +44,7 @@
     <<icon 'finance/rent-extension.png'>><<lanLink ['Pay the extension fee from your bank account', '从银行账户支付延期费用'] 'Deadwood Reblooms Financial Debt Result'>>
       <<set $Finance.last_result to maplebirch.get('Finance').collection.extend() ? 'collection-extended' : 'collection-extension-rejected'>>
     <</lanLink>><br>
-  <<else>><span class='red'><<lanSwitch 'Your bank balance cannot cover the extension fee.' '银行存款不足以支付延期费用。'>></span><br><</if>>
+  <<else>><span class='red'><<lanSwitch 'You do not have enough unreserved bank funds for the fee.' '可用存款不足以支付延期费用。'>></span><br><</if>>
 <<else>><span class='blue'><<lanSwitch 'The one extension has already been used.' '这笔欠款已经延期过一次。'>></span><br><</if>><br>
 <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
 
@@ -37,7 +56,7 @@
   <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>>
 <<elseif $Finance.last_result is 'collection-extension-rejected'>>
   <span class='red'><<lanSwitch 'The current deadline still applies.' '欠款仍须在原定期限内缴清。'>></span>
-<<else>><span class='red'><<lanSwitch 'You cannot cover the outstanding sum.' '你的钱不够缴清这笔欠款。'>></span><</if>><br><br>
+<<else>><span class='red'><<lanSwitch 'The debt is still outstanding. Check your funds and try again.' '欠款尚未缴清。请核对余额后再试。'>></span><</if>><br><br>
 <<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Debt'>><</lanLink>>
 
 :: Deadwood Reblooms Financial Debt Encounter
@@ -76,7 +95,7 @@
     ”<<He>>挡住你的路。“钱。现在给。”
 <</language>><br><br>
 <<lanSwitch 'Debt: ' '欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
-<<lanLink ['Pay', '付款'] 'Deadwood Reblooms Financial Debt Encounter Paid'>><<set $Finance.last_result to maplebirch.get('Finance').collection.repay() ? 'ok' : 'rejected'>><</lanLink>><br>
+<<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Encounter Paid'>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>
 <<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
 

@@ -8,6 +8,7 @@
 
 <<widget 'deadwood-reblooms-home-outing-departure'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
+  <<run _outings?.checkMeeting()>>
   <<if _outings?.due and _outings.canLeave(_outings.plan.property) and maplebirch.get('Transport').nearby.some(car => maplebirch.get('Transport').catalog.models.some(model => model.id === car.model and model.kind === 'motor_vehicle' and model.seats > 0))>>
     <<npc _outings.plan.name>><<person1>>
     <<language>>
@@ -43,6 +44,8 @@
       <</if>>
     <</for>>
     <span id='deadwood-reblooms-outing-departure-message'></span><br>
+  <<elseif _outings?.plan?.stage is 'postponed' and _outings.live and _outings.canLeave(_outings.plan.property)>>
+    <<deadwood-reblooms-outing-postponed>>
   <</if>>
 <</widget>>
 
@@ -87,6 +90,7 @@
   <<getouticon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><<exit>>
 <</if>>
 <<run _estate.enter()>><<effects>>
+<<run _outings.checkMeeting()>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-home-outing-plan'>>
 <<set _outings to maplebirch.get('Finance').realEstate.outings>>
 <<if _outings.live>>
@@ -101,15 +105,19 @@
       <<if maplebirch.get('Finance').realEstate.outings.cancel()>><<pass 2>><<if $passage is _outing_source>><<run Dynamic.render('deadwood-reblooms-home-outing-plan')>><</if>><</if>>
     <</lanLink>><br><br>
   <</if>>
-  <<if _outings.plan.stage is 'booked'>>
-    <<language>>
-      <<option 'EN'>>
-        You’ll meet at home. Leave the car in the garage or out front.
-        <<if _outings.plan.name is 'Sydney'>>Sydney is free before evening prayers. You’ll need to be back before nine.<</if>>
-      <<option 'CN'>>
-        你们约好在家碰面。到时候把车停在门口或车库里。
-        <<if _outings.plan.name is 'Sydney'>>悉尼晚祷前有空。你们得在九点前回来。<</if>>
-    <</language>><br><br>
+  <<if ['booked', 'postponed'].includes(_outings.plan.stage)>>
+    <<if _outings.plan.stage is 'postponed'>>
+      <<deadwood-reblooms-outing-postponed>><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You’ll meet at home. Leave the car in the garage or out front.
+          <<if _outings.plan.name is 'Sydney'>>Sydney is free before evening prayers. You’ll need to be back before nine.<</if>>
+        <<option 'CN'>>
+          你们约好在家碰面。到时候把车停在门口或车库里。
+          <<if _outings.plan.name is 'Sydney'>>悉尼晚祷前有空。你们得在九点前回来。<</if>>
+      <</language>><br><br>
+    <</if>>
     <<if _outings.canReschedule>>
       <<socialiseicon>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br><br>
     <</if>>
@@ -203,12 +211,14 @@
 <</if>>
 <<set $outside to _plan.activity is 'walk' ? 1 : 0>><<set $location to {meal: 'cafe', shopping: 'shopping_centre', walk: 'town'}[_plan.activity]>><<effects>><<npc _plan.name>><<person1>>
 <<set _outing_cost to {meal: 1400, shopping: 1200, walk: 0}[_plan.activity]>>
-<<set _outing_quote to maplebirch.get('Finance').purchasePrice(_outing_cost, 'transport')>>
+<<set _outing_expense to _plan.activity is 'meal' ? 'cafe' : 'shopping'>>
+<<set _outing_quote to maplebirch.get('Finance').purchasePrice(_outing_cost, _outing_expense)>>
+<<set _outing_chat to _plan.activity is 'meal' and _outings.cafeService is 'chat'>>
 <<language>>
   <<option 'EN'>>
     <<switch _plan.activity>>
       <<case 'meal'>>
-        You find a table at the Ocean Breeze Cafe, away from the busiest aisle. You look over the drinks and snacks together.
+        You find a table at the Ocean Breeze Cafe, away from the busiest aisle.<<if !_outing_chat>> You look over the menu together.<</if>>
       <<case 'shopping'>>
         <<if Time.hour gte 20>>Shoppers drift towards the exits. A shop assistant begins tidying the shelves, leaving the aisle clear.<<else>>You step aside to let a group of shoppers pass, then look through the shelves together.<</if>>
       <<case 'walk'>>
@@ -220,7 +230,7 @@
         <<if C.npc.Robin.trauma gte 40>>
           <<if _plan.activity is 'meal'>>Robin takes the chair beside you, away from the aisle. "This is a good spot."<<else>>Robin stays close to you. "Could we take it slowly?" You let <<him>> choose when to stop.<</if>>
         <<else>>
-          <<if _plan.activity is 'meal'>>Robin leans over the menu. "Want to share something?" <<He>> points out a snack, then looks to you for an answer.<<else>>Robin points out something <<he>> noticed earlier in the week. "I kept thinking you'd like to see it." <<He>> looks pleased to have remembered.<</if>>
+          <<if _outing_chat>>Robin sits beside you. "You were telling me about your day. What happened after that?"<<elseif _plan.activity is 'meal'>>Robin leans over the menu. "Want to share something?" <<He>> points out a snack, then looks to you for an answer.<<else>>Robin points out something <<he>> noticed earlier in the week. "I kept thinking you'd like to see it." <<He>> looks pleased to have remembered.<</if>>
         <</if>>
       <<case 'Whitney'>>
         Whitney nudges your elbow. "You picked the place. Impress me." <<if C.npc.Whitney.dom gte 10>><<He>> looks over your choice, then gives a short nod as if granting approval.<<else>><<He>> turns aside before you can catch the smile.<</if>>
@@ -233,7 +243,7 @@
   <<option 'CN'>>
     <<switch _plan.activity>>
       <<case 'meal'>>
-        你们在海风咖啡馆找了张靠里的桌子，坐下来看菜单。
+        你们在海风咖啡馆找了张靠里的桌子坐下。<<if !_outing_chat>>你们一起翻开菜单。<</if>>
       <<case 'shopping'>>
         <<if Time.hour gte 20>>购物的人渐渐朝出口走去。店员开始整理货架，过道空了下来。<<else>>你们让开一群经过的购物者，再一起看看货架上的东西。<</if>>
       <<case 'walk'>>
@@ -245,7 +255,7 @@
         <<if C.npc.Robin.trauma gte 40>>
           <<if _plan.activity is 'meal'>>罗宾挨着你坐下，望了一眼过道。“这儿挺好的。”<<else>>罗宾留在你身旁。“我们能慢慢来吗？”你说，想停的时候告诉你一声就好。<</if>>
         <<else>>
-          <<if _plan.activity is 'meal'>>罗宾把菜单往你这边挪了挪，指着一道点心问：“要不要一起尝尝这个？”<<else>>罗宾指给你看这周偶然发现的东西，笑了笑。“我看到的时候就想，你应该会喜欢。”<</if>>
+          <<if _outing_chat>>罗宾在你旁边坐下。“你刚刚说到今天的事。后来呢？”<<elseif _plan.activity is 'meal'>>罗宾把菜单往你这边挪了挪，指着一道点心问：“要不要一起尝尝这个？”<<else>>罗宾指给你看这周偶然发现的东西，笑了笑。“我看到的时候就想，你应该会喜欢。”<</if>>
         <</if>>
       <<case 'Whitney'>>
         惠特尼碰了碰你的胳膊肘。“地方是你挑的。让我看看你的本事。”<<if C.npc.Whitney.dom gte 10>>惠特尼打量一番，略一点头，算是满意。<<else>>你刚瞥见一点笑意，惠特尼就把脸转开了。<</if>>
@@ -258,23 +268,26 @@
 <</language>><br><br>
 <<if _plan.activity is 'walk' and Weather.precipitation isnot 'none'>>
   <span class='blue'><<lanSwitch 'The weather has turned.' '天气变了。'>></span><br>
-<<elseif (_plan.activity is 'meal' and !Time.openingHours(20)) or (_plan.activity is 'shopping' and Time.hour * 60 + Time.minute + 20 gt 21 * 60)>>
+<<elseif _plan.activity is 'meal' and $exposed gte 1>>
+  <span class='blue'><<lanSwitch 'You need to cover up before the staff will serve you.' '得先穿戴整齐，店员才会招待你。'>></span><br>
+<<elseif (_plan.activity is 'meal' and !_outings.cafeService) or (_plan.activity is 'shopping' and Time.hour * 60 + Time.minute + 20 gt 21 * 60)>>
   <span class='blue'><<lanSwitch 'There is no longer time to finish before closing. You will have to come back another evening.' '打烊之前已经来不及了，得换个晚上再来了。'>></span><br>
 <<elseif !_outings.canStay>>
   <span class='blue'><<lanSwitch 'Sydney checks the time. You will need to leave now to get back before evening prayers.' '悉尼看了看时间。现在得回去了，才能赶上晚祷。'>></span><br>
-<<elseif maplebirch.get('Finance').canPay(_outing_cost, 'transport')>>
-  <<if _plan.activity is 'shopping'>><<icon 'property/bookmark.png'>><<else>><<deadwood-reblooms-outing-icon _plan.activity>><</if>><<lanLink `lanSwitch({meal: 'Order two coffees and two fruit salads', shopping: 'Choose a bookmark together', walk: "Walk at your lover's pace"}[_plan.activity], {meal: '点两杯咖啡与两份水果沙拉', shopping: '一起挑一张书签', walk: '陪恋人慢慢走一段'}[_plan.activity]) + ' (0:20)'`>>
+<<elseif _outing_chat or maplebirch.get('Finance').canPay(_outing_cost, _outing_expense)>>
+  <<if _outing_chat>><<socialiseicon>><<elseif _plan.activity is 'shopping'>><<icon 'property/bookmark.png'>><<else>><<deadwood-reblooms-outing-icon _plan.activity>><</if>>
+  <<lanLink `_outing_chat ? ['Stay and talk (0:20)', '坐下聊一会儿 (0:20)'] : lanSwitch({meal: 'Order two coffees and two fruit salads', shopping: 'Choose a bookmark together', walk: "Walk at your lover's pace"}[_plan.activity], {meal: '点两杯咖啡与两份水果沙拉', shopping: '一起挑一张书签', walk: '陪恋人慢慢走一段'}[_plan.activity]) + ' (0:20)'`>>
     <<set _outing_source to $passage>>
-    <<if maplebirch.get('Finance').canPay(_outing_cost, 'transport') and maplebirch.get('Finance').realEstate.outings.back(true)>>
-      <<if _outing_cost gt 0>><<money `-_outing_cost` 'transport'>><</if>>
-      <<if _plan.activity is 'walk'>><<athletics 1>><<elseif _plan.activity is 'meal'>><<set $daily.cafeEaten to 1>><<tiredness -4>><</if>>
+    <<if (_outing_chat or maplebirch.get('Finance').canPay(_outing_cost, _outing_expense)) and maplebirch.get('Finance').realEstate.outings.back(true, _outing_chat)>>
+      <<if !_outing_chat and _outing_cost gt 0>><<money `-_outing_cost` _outing_expense>><</if>>
+      <<if _plan.activity is 'walk'>><<athletics 1>><<elseif _plan.activity is 'meal' and !_outing_chat>><<set $daily.cafeEaten to 1>><<tiredness -4>><</if>>
       <<npcincr _plan.name love 2>><<stress -2>><<pass 20>>
       <<if $passage is _outing_source>>
-        <<if _plan.activity is 'meal' and !$nextPassage and !$nextPassageCheck>><<deadwood-reblooms-nutrition-meal-portion 'coffee' 'fruit salad'>><</if>>
+        <<if _plan.activity is 'meal' and !_outing_chat and !$nextPassage and !$nextPassageCheck>><<deadwood-reblooms-nutrition-meal-portion 'coffee' 'fruit salad'>><</if>>
         <<goto 'Deadwood Reblooms Transport Menu'>>
       <</if>>
     <</if>>
-  <</lanLink>><<glove>><<lstress>><<if _outing_quote gt 0>> · <<printmoney _outing_quote>><</if>><br>
+  <</lanLink>><<glove>><<lstress>><<if !_outing_chat and _outing_quote gt 0>> · <<printmoney _outing_quote>><</if>><br>
 <<else>>
   <span class='red'><<lanSwitch 'You cannot cover this bill.' '你现在付不起这笔账单。'>></span> <<printmoney _outing_quote>><br>
 <</if>>

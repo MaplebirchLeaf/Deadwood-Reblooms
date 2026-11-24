@@ -31,7 +31,19 @@
   <<if _finance_heist?.inAction and _finance_heist.state.campaign?.bank_step gte 6 and _finance_heist.available>>
     <<icon 'street/heist-plan.png'>><<lanLink ['Get away from the bank', '撤离银行'] 'Deadwood Reblooms Street Heist'>><<endevent>><</lanLink>><br>
   <</if>>
-  <<icon 'finance/financial-centre.png'>><<lanLink ['Financial centre (0:02)', '金融中心 (0:02)'] 'Deadwood Reblooms Financial Centre'>><<pass 2>><</lanLink>>
+  <<set _finance_minute to Time.hour * 60 + Time.minute>>
+  <<set _finance_counters_open to !Time.isWeekEnd() and _finance_minute + 2 gte 9 * 60 and _finance_minute + 2 lt 17 * 60>>
+  <<icon 'finance/financial-centre.png'>>
+  <<if !_finance_counters_open>>
+    <span class='blue'><<if Time.isWeekEnd() or _finance_minute lt 9 * 60>>
+      <<lanSwitch 'The blinds are still down at the financial centre.' '金融中心的柜台还拉着百叶帘。'>>
+    <<elseif _finance_minute lt 17 * 60>>
+      <<lanSwitch 'The last customers are leaving the financial centre.' '金融中心最后几位客人正往外走。'>>
+    <<else>>
+      <<lanSwitch 'The counters are closed. The ATM by the doors is still lit.' '金融中心的柜台已经收工，门边的取款机还亮着。'>>
+    <</if>></span><br>
+  <</if>>
+  <<lanLink `_finance_counters_open ? ['Financial centre (0:02)', '金融中心 (0:02)'] : ['Financial centre lobby (0:02)', '金融中心大厅 (0:02)']` 'Deadwood Reblooms Financial Centre'>><<pass 2>><</lanLink>>
   <br>
 <</widget>>
 

@@ -37,6 +37,8 @@ Net balance deducts credit, personal loan, mortgage and collection debts. Eligib
 
 Use **Reserve for bills** at the bank to set money aside for loans, credit cards and mortgages due in the next seven accounting days. The page shows what is due and how much you can spend now. Release the reserve if you need that money.
 
+Paying a collection debt uses available bank funds first, then cash. If you still need to draw on the reserve, the payment option shows the amount and asks you to confirm. Extension fees come from available bank funds.
+
 Before borrowing, enter an amount and term and choose **Calculate repayments** to see the first payment date, weekly instalment, final payment and total. The estimate uses the current rate and assumes every instalment is paid on time. Recalculate after changing either input. The journal's next payment amount includes the remaining days of a final partial week.
 
 Banking days roll over at the time the game began. When several days pass, each day’s payments settle in order.

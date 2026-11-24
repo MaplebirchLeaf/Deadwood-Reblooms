@@ -110,7 +110,7 @@ class Transport extends Module {
     this.core.on(':passagestart', () => {
       const title = this.core.passage.title;
       this.commute.enterPassage();
-      // 原版正文末尾会清空 eventskip，在入口保留普通探索菜单的判定。
+      // 读取正文清空 eventskip 前的值，用于判断此处能否显示车辆路线。
       this.trail_menu =
         V.eventskip >= 1 &&
         !V.nextPassageCheck &&
@@ -118,7 +118,7 @@ class Transport extends Module {
       if (V.replayScene || V.statFreeze || V.frozenValues) return;
       this.events.enterPassage();
       const trip = this.state.trip;
-      // 普通随车可在停车的街道继续下一程，进入别的场景或离开车辆所在街道便结束同行。
+      // 普通同行只延续到停车处的下一程。约会、通勤和出租车各自结算。
       if (
         trip &&
         !trip.commute &&
@@ -209,6 +209,11 @@ class Transport extends Module {
 
   public get model(): VehicleModel | null {
     return Catalog.models.find(model => model.id === this.vehicle?.model) ?? null;
+  }
+
+  public label(vehicle: Vehicle): string {
+    const model = Catalog.models.find(model => model.id === vehicle.model);
+    return model ? this.core.t(model.name) : vehicle.model;
   }
 
   public get garage(): { id: string; capacity: number; used: number } | null {

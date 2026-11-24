@@ -27,6 +27,13 @@ export default class Shop {
     }
   }
 
+  public opens(outlet: TransportState['shop'], travel = 0): boolean {
+    if (outlet === 'petrol') return true;
+    const minutes = Time.hour * 60 + Time.minute + travel;
+    if (outlet === 'school') return Time.weekDay !== 1 && minutes >= 9 * 60 && minutes < 17 * 60;
+    return minutes >= 8 * 60 && minutes < 18 * 60;
+  }
+
   public get open(): boolean {
     return (
       this.state.shop !== null &&
@@ -40,7 +47,7 @@ export default class Shop {
         'Deadwood Reblooms Transport Sell',
         'Deadwood Reblooms Transport Petrol'
       ].includes(this.transport.core.passage.title) &&
-      (this.state.shop === 'petrol' || (Time.hour >= 8 && Time.hour < 18))
+      this.opens(this.state.shop)
     );
   }
 

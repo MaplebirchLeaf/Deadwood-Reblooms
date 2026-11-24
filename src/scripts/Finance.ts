@@ -240,7 +240,7 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Ocean Breeze': [
-        // 咖啡馆的固定价格判断统一检查现金、借记卡和信用卡。DoLP 多售一款甜点。
+        // DoLP 多售一款甜点，此处允许两份菜单有不同的匹配数。
         {
           srcmatchgroup: /\$money gte (200|300|500|600|700|1000|5000)\b/g,
           to: 'maplebirch.get("Finance").canPay($1, "cafe")'
@@ -469,7 +469,7 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Widgets Clothing': [
-        // 替换旧版服装购买组件的现金判断，兼容仍调用该组件的原版服装商店。
+        // 这个服装组件有独立的购买门槛。实际扣款仍交给原版购买流程。
         {
           src: '<<elseif $money gte $_cost>>',
           to: '<<elseif maplebirch.get("Finance").canPay($_cost, "clothes")>>',
@@ -485,13 +485,12 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Widgets Furniture': [
-        // 批量替换两处标准家具价格判断，让普通家具与升级家具都能使用银行卡付款。
         {
           srcmatchgroup: /\$money gte \$_cost/g,
           to: 'maplebirch.get("Finance").canPay($_cost, "furniture")',
           expected: 2
         },
-        // 替换自定义家具的独立价格判断，其动态定价不能由上一条标准价格规则覆盖。
+        // 自定义家具使用单独的动态报价。
         {
           src: '<<if $money gte $_customCost>>',
           to: '<<if maplebirch.get("Finance").canPay($_customCost, "furniture")>>',

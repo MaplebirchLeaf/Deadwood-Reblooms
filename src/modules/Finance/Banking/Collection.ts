@@ -50,15 +50,22 @@ export default class Collection {
     if (recovery) recovery.repaid = false;
   }
 
-  public repay(): boolean {
-    const debt = this.state;
-    if (debt.amount <= 0) return false;
-    const fromBank = Math.min(this.finance.state.bank.balance, debt.amount);
-    const cash = debt.amount - fromBank;
-    if (V.money < cash) return false;
-    this.finance.state.bank.balance -= fromBank;
+  public get payment(): { bank: number; cash: number; reserved: number } | null {
+    const { amount } = this.state;
+    if (amount <= 0) return null;
+    const free = Math.min(this.finance.availableBank, amount);
+    const cash = Math.min(Math.max(0, Math.floor(V.money)), amount - free);
+    const bank = amount - cash;
+    return bank <= this.finance.state.bank.balance ? { bank, cash, reserved: bank - free } : null;
+  }
+
+  public repay(maxReserved = 0): boolean {
+    const payment = this.payment;
+    if (!payment || payment.reserved > maxReserved) return false;
+    const { bank, cash } = payment;
+    this.finance.state.bank.balance -= bank;
     if (cash > 0) this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-cash} 'deadwoodDebt'>>`);
-    debt.amount = 0;
+    this.state.amount = 0;
     const recovery = this.finance.state.brokerage.margin.recovery;
     if (recovery) recovery.repaid = true;
     return true;
@@ -70,7 +77,7 @@ export default class Collection {
 
   public get canExtend(): boolean {
     const debt = this.state;
-    return debt.amount > 0 && !debt.extended && this.finance.state.bank.balance >= this.extensionFee;
+    return debt.amount > 0 && !debt.extended && this.finance.availableBank >= this.extensionFee;
   }
 
   public extend(): boolean {

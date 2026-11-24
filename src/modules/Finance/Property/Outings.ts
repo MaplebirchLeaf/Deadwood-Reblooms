@@ -2,6 +2,8 @@ import type RealEstate from './RealEstate';
 import Catalog from '../../Transport/Catalog';
 
 export type OutingActivity = 'meal' | 'shopping' | 'walk';
+const meetingWindow = 1800;
+const rebookingWindow = 7 * 86400;
 export interface OutingMemory {
   name: string;
   property: string;
@@ -10,6 +12,7 @@ export interface OutingMemory {
   short: boolean;
   wet: boolean;
   seen: boolean;
+  cafe_chat?: true;
 }
 export interface PropertyOutingState {
   plan: {
@@ -19,14 +22,15 @@ export interface PropertyOutingState {
     hour: number;
     at: number;
     activity: OutingActivity;
-    stage: 'offered' | 'booked' | 'out' | 'visit' | 'return' | 'done' | 'cancelled' | 'missed';
+    stage: 'offered' | 'booked' | 'postponed' | 'out' | 'visit' | 'return' | 'done' | 'cancelled' | 'missed';
     vehicle: number | null;
     enjoyed: boolean;
     intimate?: boolean;
     source?: 'partner';
     offered_at?: number;
-    moved?: number;
+    rescheduled_for_conflict?: boolean;
     wet?: boolean;
+    cafe_chat?: true;
   } | null;
   visits: Record<string, { property: string; until: number; at: string }>;
   note: { name: string; property: string; day: number; kind: 'ride' | 'outing' | 'temple'; short: boolean; done: boolean } | null;
@@ -67,7 +71,7 @@ export default class PropertyOutings {
   }
 
   public get live(): boolean {
-    return !!this.plan && ['offered', 'booked', 'out', 'visit', 'return'].includes(this.plan.stage) && this.valid(this.plan.name, this.plan.property);
+    return !!this.plan && ['offered', 'booked', 'postponed', 'out', 'visit', 'return'].includes(this.plan.stage) && this.valid(this.plan.name, this.plan.property);
   }
 
   public get travelling(): boolean {
@@ -88,6 +92,8 @@ export default class PropertyOutings {
     const date = new DateTime(this.at(day, 18));
     const weekDay = date.weekDay;
     if (name === 'Robin' && this.core.get('Romance')?.robin && V.Romance?.robin?.shop) return 21;
+    // 原版在午夜扣减演出倒计时，罗宾和悉尼在演出当晚 17:00–21:00 有安排。
+    if (['Robin', 'Sydney'].includes(name) && V.englishPlay === 'ongoing' && V.englishPlayDays === day - this.day(Time.date.timeStamp)) return null;
     if (name !== 'Sydney') return 18;
     if ((date.month === 10 && date.day === 31) || (date.month === 12 && date.day === 25)) return null;
     if ((weekDay === 7 && V.adultshopopeningsydney) || (weekDay === 1 && V.sydney.rank === 'initiate')) return null;
@@ -128,6 +134,12 @@ export default class PropertyOutings {
 
   public get cafeOpen(): boolean {
     return V.chef_state !== 8 && !(V.chef_state === 7 && V.chef_rework <= 30);
+  }
+
+  public get cafeService(): 'order' | 'chat' | null {
+    // 同行点餐与海风咖啡馆的原版菜单共用当天的点单名额。
+    if (!this.cafeOpen || !(V.exposed < 1) || !Time.openingHours() || !Time.openingHours(20)) return null;
+    return V.daily.cafeEaten === 1 ? 'chat' : 'order';
   }
 
   public get offer(): PropertyOutingState['plan'] {
@@ -195,7 +207,8 @@ export default class PropertyOutings {
 
   public get canReschedule(): boolean {
     const plan = this.plan;
-    return !!plan && plan.stage === 'booked' && Time.date.timeStamp < plan.at + 1800 && !this.estate.banquet.active && this.present(plan.name, plan.property);
+    if (!plan || !['booked', 'postponed'].includes(plan.stage) || this.estate.banquet.active) return false;
+    return Time.date.timeStamp < plan.at + (plan.stage === 'postponed' ? rebookingWindow : meetingWindow) && this.present(plan.name, plan.property);
   }
 
   public get alternatives(): OutingActivity[] {
@@ -209,7 +222,8 @@ export default class PropertyOutings {
     const hour = today ? plan.hour : this.hour(plan.name, day);
     if ((!today && (day === plan.day || !this.days.includes(day))) || hour === null || (activity === 'meal' && hour >= 20) || (activity === 'shopping' && hour >= 21)) return false;
     if (today && !this.alternatives.includes(activity)) return false;
-    plan.moved ??= plan.at;
+    if (plan.stage === 'postponed') plan.rescheduled_for_conflict = true;
+    plan.stage = 'booked';
     if (!today) {
       plan.day = day;
       plan.hour = hour;
@@ -285,7 +299,7 @@ export default class PropertyOutings {
   }
 
   public cancel(): boolean {
-    if (!this.plan || !['offered', 'booked'].includes(this.plan.stage)) return false;
+    if (!this.plan || !['offered', 'booked', 'postponed'].includes(this.plan.stage)) return false;
     this.plan.stage = 'cancelled';
     return true;
   }
@@ -302,11 +316,20 @@ export default class PropertyOutings {
   }
 
   public get waiting(): boolean {
-    return this.live && this.plan!.stage === 'booked' && Time.date.timeStamp >= this.plan!.at && Time.date.timeStamp < this.plan!.at + 1800;
+    return this.live && this.plan!.stage === 'booked' && Time.date.timeStamp >= this.plan!.at && Time.date.timeStamp < this.plan!.at + meetingWindow;
   }
 
   public get due(): boolean {
     return this.waiting && this.home(this.plan!.name, this.plan!.property) === true;
+  }
+
+  /** 到住处赴约时才核对在场情况，遇上临时日程可在对方回来后改约一次。 */
+  public checkMeeting(): void {
+    const plan = this.plan;
+    if (!plan || !this.waiting || plan.rescheduled_for_conflict || !this.core.get('Transport') || V.combat || V.possessed || V.eventforced || V.frozenValues || V.nextPassage || V.nextPassageCheck)
+      return;
+    const atHome = ['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Outing Plan'].includes(V.passage) && this.estate.current?.id === plan.property;
+    if ((atHome || this.canLeave(plan.property)) && !this.due) plan.stage = 'postponed';
   }
 
   public canLeave(id: string): boolean {
@@ -382,7 +405,16 @@ export default class PropertyOutings {
         if (transport.state.trip) transport.state.trip.passengers = transport.state.trip.passengers.filter(name => name !== plan.name);
       }
       this.receive(plan.name, plan.property, 'outing');
-      this.state.memories[plan.name] = { name: plan.name, property: plan.property, activity: plan.activity, at: Time.date.timeStamp, short: !plan.enjoyed, wet: !!plan.wet, seen: false };
+      this.state.memories[plan.name] = {
+        name: plan.name,
+        property: plan.property,
+        activity: plan.activity,
+        at: Time.date.timeStamp,
+        short: !plan.enjoyed,
+        wet: !!plan.wet,
+        seen: false,
+        ...(plan.cafe_chat ? { cafe_chat: true } : {})
+      };
     }
   }
 
@@ -402,7 +434,7 @@ export default class PropertyOutings {
     return this.canStay && !V.combat && !V.nextPassageCheck && !plan!.intimate && window.isLoveInterest(plan!.name) && (plan!.name !== 'Robin' || C.npc.Robin.trauma < 50);
   }
 
-  public back(enjoyed = false): boolean {
+  public back(enjoyed = false, cafeChat = false): boolean {
     const transport = this.core.get('Transport');
     if (
       !this.travelling ||
@@ -415,10 +447,11 @@ export default class PropertyOutings {
       transport.vehicle.stolen
     )
       return false;
-    if (enjoyed && (!this.canStay || (this.plan!.activity === 'meal' && !this.cafeOpen))) return false;
+    if (enjoyed && (!this.canStay || (this.plan!.activity === 'meal' && this.cafeService !== (cafeChat ? 'chat' : 'order')))) return false;
     if (this.plan!.stage === 'out' && !transport.state.trip?.settled) return false;
     this.plan!.stage = 'return';
     this.plan!.enjoyed = enjoyed;
+    if (enjoyed && cafeChat) this.plan!.cafe_chat = true;
     this.plan!.wet = !enjoyed && this.plan!.activity === 'walk' && Weather.precipitation !== 'none';
     transport.state.trip = null;
     transport.state.return_passage = Catalog.passage(transport.vehicle.point);
@@ -516,7 +549,7 @@ export default class PropertyOutings {
     for (const [name, visit] of Object.entries(this.state.visits)) if (visit.until <= Time.date.timeStamp || !this.valid(name, visit.property)) delete this.state.visits[name];
     for (const [name, memory] of Object.entries(this.state.memories)) if (Time.date.timeStamp - memory.at >= 259200 || !this.valid(name, memory.property)) delete this.state.memories[name];
     const plan = this.plan;
-    if (!plan || !['offered', 'booked', 'out', 'visit', 'return'].includes(plan.stage)) return;
+    if (!plan || !['offered', 'booked', 'postponed', 'out', 'visit', 'return'].includes(plan.stage)) return;
     if (plan.stage === 'offered' && Time.date.timeStamp >= Math.min(plan.at, (plan.offered_at ?? 0) + 86400)) {
       plan.stage = 'cancelled';
       return;
@@ -524,7 +557,7 @@ export default class PropertyOutings {
     if (!this.valid(plan.name, plan.property)) {
       this.abandon();
       plan.stage = 'cancelled';
-    } else if (plan.stage !== 'offered' && Time.date.timeStamp >= plan.at + (plan.stage === 'booked' ? 1800 : 21600)) {
+    } else if (plan.stage !== 'offered' && Time.date.timeStamp >= plan.at + (plan.stage === 'postponed' ? rebookingWindow : plan.stage === 'booked' ? meetingWindow : 21600)) {
       this.abandon();
       plan.stage = 'missed';
     }

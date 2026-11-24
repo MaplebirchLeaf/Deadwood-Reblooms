@@ -2,15 +2,24 @@
 
 <<widget 'deadwood-reblooms-home-outing-life-links'>>
   <<set _outings to maplebirch.get('Finance')?.realEstate.outings>>
-  <<if _outings?.canReschedule>>
+  <<run _outings?.checkMeeting()>>
+  <<if _outings?.plan?.stage is 'postponed' and _outings.live and _outings.plan.property is maplebirch.get('Finance').realEstate.current?.id>>
+    <<if _outings.canReschedule>>
+      <<icon 'furniture/calendar.png'>><<lanLink ['Pick another evening', '另约一天'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
+    <<else>><<deadwood-reblooms-outing-postponed>><</if>>
+  <<elseif _outings?.canReschedule>>
     <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
   <<elseif _outings and !_outings.note and !_outings.waiting and !_outings.travelling and !maplebirch.get('Finance').realEstate.banquet.active>>
     <<if _outings.memory>>
-      <<icon 'property/weekend-outing.png'>><<lanLink ['Talk about your last outing', '聊聊上次出门'] 'Deadwood Reblooms Property Outing Recall'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Talk about your last outing', '聊聊上次出门'] 'Deadwood Reblooms Property Outing Recall'>><</lanLink>><br>
     <<elseif _outings.offer>>
       <<icon 'property/weekend-outing.png'>><<lanLink `lanSwitch('Hear ', '听听') + maplebirch.auto(_outings.offer.name) + lanSwitch("'s suggestion for the weekend", '的周末安排')` 'Deadwood Reblooms Property Outing Invitation'>><</lanLink>><br>
     <</if>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-outing-postponed'>>
+  <span class='blue'><<lanSwitch 'You couldn’t meet at the time you agreed on. You can pick another evening when you are both home.' '你们没能在约好的时间碰面。等两个人都在家，再另约一天。'>></span><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-outing-weather-link'>>
@@ -92,7 +101,9 @@
   <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<npc _plan.name>><<person1>>
-<<if _outings.weather>>
+<<if _plan.stage is 'postponed'>>
+  <<lanSwitch 'You take out the note with the old time on it and look for an evening you both have free.' '你拿出写着上次时间的纸条，和对方商量哪天晚上有空。'>><br><br>
+<<elseif _outings.weather>>
   <<language>>
     <<option 'EN'>>
       <<if ['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(previous())>>You step back inside together. <</if>><<if Weather.precipitation is 'snow'>>Snow has begun to settle outside.<<else>>Rain taps against the window.<</if>> You had planned to walk along the seafront together.
@@ -165,7 +176,7 @@
   <<set _outing_source to $passage>>
   <<if maplebirch.get('Finance').realEstate.outings.cancel()>><<pass 2>><<if $passage is _outing_source>><<goto 'Deadwood Reblooms Property Home'>><</if>><</if>>
 <</lanLink>><br><br>
-<<getouticon>><<lanLink ['Keep the original plan', '还是按原计划'] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<<getouticon>><<lanLink `_plan.stage is 'postponed' ? ['Talk later', '晚点再商量'] : ['Keep the original plan', '还是按原计划']` 'Deadwood Reblooms Property Home'>><</lanLink>>
 
 :: Deadwood Reblooms Property Outing Recall
 <<set _estate to maplebirch.get('Finance').realEstate>><<set _memory to _estate.outings.memory>>
@@ -181,7 +192,7 @@
       You bring up <<if _yesterday>>yesterday's trip<<else>>your last outing<</if>>. <<if _memory.wet and _memory.activity is 'walk'>>The weather sent you back before you could finish your walk.<<else>>You came home sooner than you had planned.<</if>>
     <<else>>
       <<switch _memory.activity>>
-        <<case 'meal'>>You bring up the coffee and fruit salad you shared at the Ocean Breeze Cafe <<if _yesterday>>yesterday<<else>>on your last outing<</if>>.
+        <<case 'meal'>><<if _memory.cafe_chat>>You mention the time you spent talking at the Ocean Breeze Cafe.<<else>>You bring up the coffee and fruit salad you shared at the Ocean Breeze Cafe <<if _yesterday>>yesterday<<else>>on your last outing<</if>>.<</if>>
         <<case 'shopping'>>You mention the bookmark you chose together at the shopping centre <<if _yesterday>>yesterday<<else>>on your last outing<</if>>.
         <<case 'walk'>>You bring up <<if _yesterday>>yesterday's<<else>>your last<</if>> walk along the seafront.
       <</switch>>
@@ -203,7 +214,7 @@
       你提起<<if _yesterday>>昨天<<else>>上次<</if>>一起出门的事。<<if _memory.wet and _memory.activity is 'walk'>>天气变了，你们没走完就回了家。<<else>>你们比原先打算的更早回家了。<</if>>
     <<else>>
       <<switch _memory.activity>>
-        <<case 'meal'>>你提起<<if _yesterday>>昨天<<else>>上次<</if>>在海风咖啡馆一起吃的水果沙拉，还有那两杯咖啡。
+        <<case 'meal'>><<if _memory.cafe_chat>>你提起上次在海风咖啡馆坐下来聊天的事。<<else>>你提起<<if _yesterday>>昨天<<else>>上次<</if>>在海风咖啡馆一起吃的水果沙拉，还有那两杯咖啡。<</if>>
         <<case 'shopping'>>你提起<<if _yesterday>>昨天<<else>>上次<</if>>在购物中心一起挑的书签。
         <<case 'walk'>>你提起<<if _yesterday>>昨天<<else>>上次<</if>>沿海滨散步的事。
       <</switch>>
