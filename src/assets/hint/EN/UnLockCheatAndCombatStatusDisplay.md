@@ -6,7 +6,9 @@ Use Cheat Collection to save and repeatedly execute your own commands.
 
 ### Mod values
 
-Switch to **Mods cheats** to adjust sanity, dread or fascination, bank savings, factory working capital and supplies for enabled modules.
+Select **Mods cheats** to adjust sanity and mood, tablets, bank savings, factory working capital, bottled fruit wine, school and street reputation, ammunition and transport values in enabled modules. Some controls appear once you have opened an account, installed brewing equipment or begun a course of treatment.
+
+You can adjust practical driving preparation here. You still sit the test to earn a licence. Open **Mods statistics** under **Statistics** to see current progress and settled records.
 
 **Attribute breakthroughs** unlocks each of the six attribute caps separately. Adjust values in the player cheats; the corresponding trait is earned upon reaching the new cap.
 

@@ -34,6 +34,8 @@ Return the original blood moon or snake-woman painting to the museum and complet
 
 Research and answers determine the score. English 300 allows wording checks; A\* History unlocks earliest-source research. **Evidence Matters** also needs the lake find's recorded position and claims limited to the evidence in writing and presentation. Robin can help when available, or you can finish alone.
 
+After your first visit to the museum, any antiques you have found appear under **Museum Items** in your journal.
+
 ### Gym and body growth
 
 Enter **Cliff Street → Gym**, open 06:00–22:00. Dress appropriately and buy entry at reception: <span class="gold">£20</span> single ticket, <span class="gold">£100</span> week, <span class="gold">£350</span> month or <span class="gold">£2,000</span> lifetime membership.

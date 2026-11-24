@@ -1,6 +1,6 @@
 ### Pockets and backpack
 
-The slots on the right are pockets. With a backpack equipped, tap its icon to view its slots.
+The three pocket slots on the right are a layout preview. Hold a bookbag in either hand and tap its icon to open the four-slot backpack preview.
 
 ### Held items
 
