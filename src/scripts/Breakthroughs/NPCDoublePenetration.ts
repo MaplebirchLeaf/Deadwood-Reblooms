@@ -372,7 +372,7 @@ export default function (maplebirch: typeof window.maplebirch) {
           to: '<<if !maplebirch.get("Breakthroughs").NPCDoublePenetration.isPartner(_nn)>><<combatInseminate _nn>><</if>>',
           expected: 1
         },
-        // 保留旧版完整条件链或新版统一分发宏，双插同伴使用独立目标，普通 NPC 原文不变。
+        // 两种原版写法分别使用条件链与分发宏。普通 NPC 继续执行匹配到的原文。
         {
           srcmatch: /^([ \t]*)<<if !!namedNpcEjaculation\(_nn, _args\[0\]\)>>[\s\S]*?^\1<<\/if>>|<<npcEjaculation _nn _args\[0\]>>/m,
           to: '<<if maplebirch.get("Breakthroughs").NPCDoublePenetration.isPartner(_nn)>><<deadwood-reblooms-npc-double-ejaculation>><<else>>$&<</if>>',

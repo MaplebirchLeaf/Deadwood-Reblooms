@@ -1,7 +1,9 @@
 :: Deadwood Reblooms Nutrition Widgets [widget]
 
 <<widget 'deadwood-reblooms-nutrition-text'>>
-  <<if _args[0] is 'satiety'>>
+  <<if maplebirch.get('Resolve')?.nutrition.tiring(_args[0])>>
+    <<lanSwitch `_args[0] is 'satiety' ? 'Hunger is adding to your fatigue.' : 'Thirst is adding to your fatigue.'` `_args[0] is 'satiety' ? '空腹太久，你很容易累。' : '渴得没力气，你很容易累。'`>>
+  <<elseif _args[0] is 'satiety'>>
     <<if _args[1] lte 15>><<lanSwitch 'You are hungry.' '你饿了。'>>
     <<elseif _args[1] lte 40>><<lanSwitch 'You are peckish.' '你有点饿。'>>
     <<else>><<lanSwitch 'You are satisfied.' '你不觉得饿。'>><</if>>
@@ -119,6 +121,9 @@
     <<else>>
       <<lanSwitch 'Satiety' '饱腹'>> · <<= Math.floor(_nutrition.percent.satiety)>>%<br>
       <<lanSwitch 'Hydration' '饮水'>> · <<= Math.floor(_nutrition.percent.hydration)>>%
+      <<for _need range ['satiety', 'hydration']>>
+        <<if _nutrition.tiring(_need)>><br><span class='red'><<deadwood-reblooms-nutrition-text _need 0>></span><</if>>
+      <</for>>
     <</if>>
   <</foldout>>
 <</widget>>

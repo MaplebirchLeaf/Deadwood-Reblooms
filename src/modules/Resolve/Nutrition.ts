@@ -16,9 +16,16 @@ interface FoodProfile extends FoodEffects {
 }
 
 export type Serving = FoodEffects & { key: string };
+type Need = keyof typeof capacity;
 
 const foodProfiles: Record<string, FoodProfile> = foods;
 const nativeEffects = ['stress', 'tiredness', 'drunk', 'pain'] as const;
+
+const hour = 3600;
+const shortage = {
+  satiety: { limit: capacity.satiety * 0.15, grace: 4 * hour, fatigue: 20 },
+  hydration: { limit: capacity.hydration * 0.15, grace: 2 * hour, fatigue: 30 }
+};
 
 export default class Nutrition {
   public constructor(private readonly core: typeof maplebirch) {}
@@ -41,11 +48,13 @@ export default class Nutrition {
     );
   }
 
+  private get tracking(): boolean {
+    return this.availableHere && !V.statFreeze && !V.replayScene;
+  }
+
   public get canEat(): boolean {
     return (
-      this.availableHere &&
-      !V.statFreeze &&
-      !V.replayScene &&
+      this.tracking &&
       !V.combat &&
       !V.dancing &&
       !V.possessed &&
@@ -62,18 +71,39 @@ export default class Nutrition {
     return { satiety: (100 * this.state.satiety) / capacity.satiety, hydration: (100 * this.state.hydration) / capacity.hydration };
   }
 
-  private change(satiety: number, hydration: number): void {
-    const state = this.state;
-    state.satiety = Math.clamp(state.satiety + satiety, 0, capacity.satiety);
-    state.hydration = Math.clamp(state.hydration + hydration, 0, capacity.hydration);
+  public tiring(need: Need): boolean {
+    return this.tracking && this.state[need] < shortage[need].limit && (this.state.low_time?.[need] ?? 0) >= shortage[need].grace;
   }
 
   private nourish(satiety: number, hydration: number): void {
-    this.change((capacity.satiety * satiety) / 100, (capacity.hydration * hydration) / 100);
+    const state = this.state;
+    state.satiety = Math.clamp(state.satiety + (capacity.satiety * satiety) / 100, 0, capacity.satiety);
+    state.hydration = Math.clamp(state.hydration + (capacity.hydration * hydration) / 100, 0, capacity.hydration);
+    if (state.low_time) {
+      if (state.satiety >= shortage.satiety.limit) state.low_time.satiety = 0;
+      if (state.hydration >= shortage.hydration.limit) state.low_time.hydration = 0;
+    }
+  }
+
+  private drain(need: Need, seconds: number): number {
+    const state = this.state;
+    const low = (state.low_time ??= { satiety: 0, hydration: 0 });
+    const { limit, grace } = shortage[need];
+    const previous = state[need];
+    const alreadyLow = previous >= limit ? 0 : low[need];
+    const newlyLow = Math.max(0, seconds - Math.max(0, previous - limit));
+    state[need] = Math.clamp(previous - seconds, 0, capacity[need]);
+    low[need] = Math.min(grace, alreadyLow + newlyLow);
+    return Math.max(0, newlyLow - (grace - alreadyLow));
   }
 
   public advance(seconds: number): void {
-    if (seconds > 0 && this.availableHere && !V.statFreeze && !V.replayScene) this.change(-seconds, -seconds);
+    if (!Number.isFinite(seconds) || seconds <= 0 || !this.tracking) return;
+    const hunger = this.drain('satiety', seconds);
+    const thirst = this.drain('hydration', seconds);
+    const fatigue = (hunger * shortage.satiety.fatigue + thirst * shortage.hydration.fatigue) / hour;
+    // 原版疲劳溢出会变成压力和创伤，只把额外负担加到上限为止。
+    if (fatigue > 0 && Number.isFinite(V.tiredness) && V.tiredness < C.tiredness.max) V.tiredness = Math.min(C.tiredness.max, V.tiredness + fatigue);
   }
 
   public init(): void {
@@ -90,7 +120,7 @@ export default class Nutrition {
 
   /** 场景已有饮食动作和人物收益时，只补同一份食物的饱腹与饮水。 */
   public restore(key: string, count = 1): void {
-    if (!this.availableHere || V.statFreeze || V.replayScene) return;
+    if (!this.tracking) return;
     const profile = this.profile(key.replaceAll(' ', '_'));
     if (profile) this.nourish(profile.satiety * count, profile.hydration * count);
   }
@@ -160,6 +190,6 @@ export default class Nutrition {
     const servings = V.Resolve?.nutrition?.servings;
     if (!servings) return;
     delete this.state.servings;
-    if (this.availableHere && !V.statFreeze && !V.replayScene) for (const serving of servings) this.consumePortion(serving);
+    if (this.tracking) for (const serving of servings) this.consumePortion(serving);
   }
 }

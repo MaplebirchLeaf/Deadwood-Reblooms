@@ -1,7 +1,7 @@
 import Random from './DeadwoodReblooms/Random';
 type FluidPart = Parameters<typeof maplebirch.npc.fluids.add>[1];
 type FluidType = NonNullable<Parameters<typeof maplebirch.npc.fluids.add>[3]>;
-type DialogueHistory = Record<string, { line: string; namedLine: string }>;
+type DialogueHistory = Record<string, string>;
 
 class LongerCombat {
   static readonly TEXT_KEY = 'deadwood-reblooms:LongerCombat';
@@ -86,21 +86,19 @@ class LongerCombat {
     V.enemytrust = trust;
   }
 
-  private npcHis(pronouns: { his: string }): string {
-    const suffix = lanSwitch('', '的');
-    return suffix && !pronouns.his.endsWith(suffix) ? pronouns.his + suffix : pronouns.his;
-  }
-
-  private npcState(npc: { [x: string]: any }): string {
-    let Text = '';
+  private npcState(npc: { [x: string]: any }, possessive: string): string {
+    const lines: string[] = [];
     for (const part of LongerCombat.STATE_PARTS) {
       const state = npc[part];
       if (!state) continue;
       const key = `${LongerCombat.NPC_KEY}:${part}:${state}`;
       const line = maplebirch.t(key);
-      if (line && line !== `[${key}]`) Text += line;
+      if (line && line !== `[${key}]`) lines.push(line);
     }
-    return Text;
+    if (!lines.length) return '';
+    const english = possessive.charAt(0).toUpperCase() + possessive.slice(1);
+    const chinese = possessive.endsWith('的') ? possessive : possessive + '的';
+    return lanSwitch(lines.map(line => english + line).join(' '), chinese + lines.join(''));
   }
 
   private get stage(): 'early' | 'middle' | 'late' {
@@ -111,17 +109,21 @@ class LongerCombat {
     return round <= early ? 'early' : round <= middle ? 'middle' : 'late';
   }
 
-  private npcLine(prefix: string, previous?: string): string {
-    // 台词键以连续数字结尾，遇到缺号即停止，同一 NPC 上一句尽量不重复。
+  private npcLine(prefix: string, previous?: string, spoken: readonly string[] = []): string {
+    // 本段排除整句重复，有备选时优先避开相同开头和该池上一句。
     const lines: string[] = [];
     for (let i = 0; this.core.services.translator.has(`${prefix}:${i}`); i++) {
       const key = `${prefix}:${i}`;
       const line = maplebirch.t(key);
-      if (line && line !== `[${key}]`) lines.push(line);
+      if (line && line !== `[${key}]` && !spoken.includes(line)) lines.push(line);
     }
     if (lines.length === 0) return '';
-    const choices = lines.filter(line => line !== previous);
-    return this.core.utils.either(choices.length ? choices : lines) ?? lines[0];
+    const opening = (line: string) => line.split(/[.!?。！？…]/, 1)[0].trim();
+    const openings = spoken.map(opening);
+    const distinct = openings.length ? lines.filter(line => !openings.includes(opening(line))) : lines;
+    const candidates = distinct.length ? distinct : lines;
+    const choices = candidates.filter(line => line !== previous);
+    return this.core.utils.either(choices.length ? choices : candidates) ?? candidates[0];
   }
 
   private npcPairs(npc: { [x: string]: any }): string[] {
@@ -132,19 +134,13 @@ class LongerCombat {
     for (const field of ['penis', 'vagina'] as const) {
       const state = typeof npc[field] === 'string' ? npc[field] : '';
       if (!state) continue;
-      // 入口、试探与外部摩擦仍由原版描述，不从身体结构推测已经发生的动作。
+      // 只读取已经发生的动作。入口和试探仍由原版描述。
       if (state === 'otheranus') add('anus:penis');
       else if (['anus', 'anusdouble'].includes(state)) add('penis:anus');
       else if (state === 'penis') add(field === 'penis' ? 'penis:penis' : 'vagina:penis');
       else if (['vagina', 'vaginadouble'].includes(state)) add(field === 'penis' ? 'penis:vagina' : 'vagina:vagina');
     }
     return pairs.slice(0, 2);
-  }
-
-  private static pairOrgan(pair: string, npc: { [x: string]: any }): 'penis' | 'vagina' {
-    const organ = pair.split(':')[0];
-    if (organ === 'penis' || organ === 'vagina') return organ;
-    return npc.penis !== undefined && npc.penis !== 'none' ? 'penis' : 'vagina';
   }
 
   private npcAgain(npc: { [x: string]: any; pronouns?: { his: string; he: string } }, index: number): string {
@@ -159,29 +155,31 @@ class LongerCombat {
     const group = npc.adult === 1 ? 'adult' : 'collegestudent';
     const stage = this.stage;
     const history = this.lastLines.get(index);
-    const lines: DialogueHistory = history?.name === name ? { ...history.lines } : {};
-    const state = this.npcState(npc);
-    const description = state ? this.npcHis(npc.pronouns) + state : '';
+    const lines: DialogueHistory = history?.name === name ? history.lines : {};
+    const description = this.npcState(npc, npc.pronouns.his);
     if (Number(V.underwater) > 0 || V.combat_silenced) return description;
     const character = name === 'Sydney' ? `Sydney:${(C.npc?.Sydney?.corruption ?? 0) >= 10 ? 'corrupt' : 'pure'}` : name;
     const space = lanSwitch(' ', '');
-    const speech: string[] = [];
+    const speech = new Map<string, string>();
     for (const pair of this.npcPairs(npc)) {
-      const previous = lines[pair];
-      const line = this.npcLine(`${LongerCombat.NPC_KEY}:${pair}:${type}:${group}:${stage}`, previous?.line);
-      if (!line) continue;
-      const organ = LongerCombat.pairOrgan(pair, npc);
-      const prefix = `${LongerCombat.NPC_KEY}:named:${character}:${organ}:${type}:${stage}`;
-      const namedLine = this.npcLine(prefix, previous?.namedLine);
-      lines[pair] = { line, namedLine: namedLine || previous?.namedLine || '' };
-      // 角色台词独立成句，缺失时才回退通用台词，避免同一句中口吻与意愿相互矛盾。
-      speech.push('"' + (namedLine || line) + '"');
+      const [organ, target] = pair.split(':');
+      const named = `${LongerCombat.NPC_KEY}:named:${character}:${organ}:${type}`;
+      const generic = `${LongerCombat.NPC_KEY}:${pair}:${type}:${group}`;
+      // 专属台词对应插入与阴道受方动作。共用槽位和外侧接触按实际动作取词。
+      const pool = organ !== 'anus' && organ !== target && this.core.services.translator.has(`${named}:${stage}:0`) ? named : generic;
+      if (speech.has(pool)) continue;
+      // 候选随阶段切换，上句记录沿用同一台词池。
+      const line = this.npcLine(`${pool}:${stage}`, lines[pool], [...speech.values()]);
+      if (line) speech.set(pool, line);
     }
-    if (speech.length === 0) return description;
-    this.lastLines.set(index, { name, lines });
-    if (speech.length === 1) return description + speech[0] + space + npc.pronouns.he + space + maplebirch.t(`${LongerCombat.NPC_KEY}:says`).trim();
+    const [first, second] = speech.values();
+    if (!first) return description;
+    this.lastLines.set(index, { name, lines: { ...lines, ...Object.fromEntries(speech) } });
+    const lead = description ? description + space : '';
+    const speaker = space + npc.pronouns.he + space;
+    if (!second) return `${lead}"${first}"${speaker}${maplebirch.t(`${LongerCombat.NPC_KEY}:says`).trim()}`;
     const pause = this.npcLine(`${LongerCombat.NPC_KEY}:pause`);
-    return description + speech[0] + space + npc.pronouns.he + space + pause + space + speech[1];
+    return `${lead}"${first}"${speaker}${pause}${space}"${second}"`;
   }
 
   public ejaculation(sWikifier: (Text: string) => void, short = false): void {
@@ -194,11 +192,10 @@ class LongerCombat {
       if (!npc || npc.active !== 'active' || npc.stance === 'defeated') return;
       const Text = this.npcAgain(npc, i);
       if (!Text) return;
-      if (continued) {
+      if (continued || V.enemyno > 1) {
         const name = lanSwitch(npc.fullDescription, npc.fullDescription_CN) || npc.fullDescription || npc.pronouns?.he || '';
-        // 先输出完整的 NPC 段落，再转向下一位，命名角色显示姓名，避免多人代词混淆。
-        const transition = this.npcLine(`${LongerCombat.NPC_KEY}:transition`).replace('{name}', () => name);
-        sWikifier(lanSwitch(' ', '') + transition);
+        const intro = continued ? this.npcLine(`${LongerCombat.NPC_KEY}:transition`).replace('{name}', () => name) : name + lanSwitch(': ', '：');
+        sWikifier(lanSwitch(' ', '') + intro);
       }
       sWikifier(Text);
       continued = true;

@@ -4,6 +4,7 @@ import type { Serving } from '../Resolve/Nutrition';
 export interface NutritionState {
   satiety: number;
   hydration: number;
+  low_time?: { satiety: number; hydration: number };
   lunch_day: number;
   cafe_day: number;
   servings?: Serving[];

@@ -7,7 +7,11 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
 
   const numberFormat = { roundingMode: 'trunc', notation: 'compact' } as const;
   const amount = new Intl.NumberFormat('en-gb', numberFormat);
-  // 原版日志阻止点击冒泡到遮罩，从捕获阶段接住产品格的点击。
+  const takeaway = [
+    { srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 },
+    { srcmatch: /\|Balloon Consume\]\]>>[^\n]*?<<set \$popcorn -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "balloon_popcorn">>', expected: 1 }
+  ];
+  // 原版日志会停止点击冒泡。捕获阶段仍能接到产品格的点击。
   document.addEventListener('click', selectProduct, true);
 
   function selectProduct(event: MouseEvent): void {
@@ -24,7 +28,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     grid.closest('details')?.querySelector('.deadwood-reblooms-nutrition-product-details')?.remove();
     if (previous === tile) return;
 
-    // 详情贴在所选格的整行下面，避免拆开这一排图标。
+    // 找到同一行的最后一格再插入详情，保留原来的图标行。
     let last: HTMLElement = tile;
     const rowTop = tile.offsetTop;
     while (last.nextElementSibling instanceof HTMLElement && last.nextElementSibling.offsetTop === rowTop) last = last.nextElementSibling;
@@ -119,8 +123,16 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       'Canteen Lunch Sandwich': [{ srcmatch: /<<canteenlunchoptions>>/g, applybefore: '<<set _deadwood_school_meal to true>>', expected: 2 }],
       'Canteen Lunch Invite': [{ src: '<<canteenlunchoptions>>', applybefore: '<<set _deadwood_school_meal to ($phase isnot 0 or $rng lt 51)>>', expected: 1 }],
       'Canteen Lunch Unpopular Student': [{ src: '<<canteenlunchoptions>>', applybefore: '<<set _deadwood_school_meal to $phase isnot 1>>', expected: 1 }],
-      Beach: [{ srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
-      Park: [{ srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
+      Beach: [...takeaway],
+      Park: [...takeaway],
+      'Balloon Purchase': [
+        { src: '<<trauma -3>><<pass 15>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "balloon_popcorn">>', expected: 1 },
+        {
+          src: '<<stress -9>><<pass 15>>',
+          applyafter: `<<deadwood-reblooms-nutrition-meal-portion \`$phase is 'hot cocoa' ? 'hot_cocoa' : $phase is 'hot cider' ? 'balloon_hot_cider' : 'lemonade'\`>>`,
+          expected: 1
+        }
+      ],
       'Cafe Coffee Finish': [{ src: '|Ocean Breeze]]>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
       'Cafe Eat': [{ src: '|Ocean Breeze]]>>', applyafter: '<<if ["fruit salad", "gingerbread"].includes($phase)>><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
       'Cafe Pancakes': [

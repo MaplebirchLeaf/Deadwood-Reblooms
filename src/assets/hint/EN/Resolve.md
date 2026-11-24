@@ -48,7 +48,9 @@ With **Revelation: The Book of Return**, shared work, choir practice, temple fie
 
 ## Food and drink
 
-Satiety and hydration fall as time passes. School lunches, meals at the Ocean Breeze Café, takeaway milkshakes and meals at home count when you eat or drink them. Pick a prepared dish, edible fruit or drink under Products in your journal to see its effects and have one serving. Salty food and wine make you thirsty, and wine increases the game's existing alcohol stat. How much a meal helps depends on how hungry you are. Fruit set aside for orders stays reserved. The island, the Great Hawk's tower and the livestock area use the base game's rules.
+Satiety and hydration fall as time passes. School lunches, the Ocean Breeze Café, the beach stall, milkshakes, Robin's drinks shop and meals at home count when you eat or drink. Pick a prepared dish, edible fruit or drink under Products in your journal to see its effects and have one serving. Salty food and wine make you thirsty, and wine increases the game's existing alcohol stat. Eating from the journal leaves fruit set aside for orders. The island, the Great Hawk's tower and the livestock area use the base game's rules.
+
+After four in-game hours below 15% satiety, fatigue rises by an extra 1% per hour. After two hours below 15% hydration, it rises by an extra 1.5% per hour. The two rates add together. Bringing either value back to 15% ends its extra fatigue gain. Sleep helps you recover.
 
 ## Hospital pharmacy
 
