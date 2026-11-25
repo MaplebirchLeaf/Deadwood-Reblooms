@@ -13,6 +13,24 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   };
   maplebirch.tool.onInit(weaponTrait);
   maplebirch.on(':language', weaponTrait);
+  const wearsHood = (options: CanvasModelOptionsData) => {
+    const face = options.worn.face;
+    return options.show_clothes && face.alpha > 0 && (face.setup.variable === 'street_balaclava' || face.setup.variable === 'street_three_hole_mask');
+  };
+  maplebirch.char.use('pre', options => {
+    if (wearsHood(options)) options.show_hair = false;
+  });
+  // 面罩盖住头脸，塞进领口的布边由角色实际穿着的上衣遮挡。
+  maplebirch.char.use({
+    'deadwood-reblooms-mask-neck': {
+      animation: 'idle',
+      showfn: wearsHood,
+      srcfn: options => `img/clothes/face/${options.worn.face.setup.variable}/neck.png`,
+      zfn: () => maplebirch.char.ZIndices.under_upper - 1,
+      alphafn: options => options.worn.face.alpha,
+      filters: ['worn_face']
+    }
+  });
   if (!maplebirch.get('StreetLife')) return;
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
