@@ -478,6 +478,12 @@
           <<if _hunter_work.act('hunter-run')>><<pass 10>><<athletics 2>><<tiredness 6>><</if>>
         <</lanLink>><<difficulty _hunter_work.hunterChances.run>><br>
       <</if>>
+      <<set _hunter_smoke_chance to _hunter_work.hunterSmokeChance>>
+      <<if _hunter_smoke_chance gt 0>>
+        <<icon 'street/smoke-bomb.png'>><<lanLink ['Throw a smoke bomb and run (0:10)', '扔烟雾弹逃跑 (0:10)'] 'Deadwood Reblooms Street Hunter'>>
+          <<if _hunter_work.act('hunter-smoke')>><<pass 10>><<athletics 2>><<tiredness 6>><</if>>
+        <</lanLink>><<difficulty _hunter_smoke_chance>><<note `$StreetLife.smoke_bombs` 'blue'>><br>
+      <</if>>
       <<if !pcAreArmsBound('both')>>
         <<skinicon 'manacles'>><<lanLink ['Fight the hunter', '反抗猎人']>>
           <<if _hunter_work.act('hunter-resist')>><<goto 'Deadwood Reblooms Street Fight'>><</if>>
@@ -488,9 +494,17 @@
   <<case 'fight'>>
     <<language>>
       <<option 'EN'>>
-        The hunter blocks your attempt to get away. A hand reaches for your wrist. You plant your feet as the gap closes.
+        <<if _hunter_case.outcome is 'smoke'>>
+          The hunter vanishes behind the smoke. You start to run, but they step out in front of you and reach for your wrist.
+        <<else>>
+          The hunter blocks your attempt to get away. A hand reaches for your wrist. You plant your feet as the gap closes.
+        <</if>>
       <<option 'CN'>>
-        猎人挡住了你脱身的路线，一只手伸向你的手腕。对方逼近，你稳住了脚步。
+        <<if _hunter_case.outcome is 'smoke'>>
+          烟一冒起来，你便看不见猎人了。你拔腿就跑，对方却从烟里走出来，拦在前头，伸手来抓你的手腕。
+        <<else>>
+          猎人挡住了你脱身的路线，一只手伸向你的手腕。对方逼近，你稳住了脚步。
+        <</if>>
     <</language>><br><br>
     <<lanLink ['Defend yourself', '保护自己'] 'Deadwood Reblooms Street Fight'>><</lanLink>><br>
   <<case 'escaped'>>
@@ -502,6 +516,8 @@
           The hunter studies the notice again. The moment of hesitation gives you room to pass. You keep walking until the voice behind you is lost in the traffic.
         <<elseif _hunter_case.outcome is 'fight'>>
           You knock the reaching hand aside and slip past. A shout follows you, but the hunter has to force a way through the people you have already passed.
+        <<elseif _hunter_case.outcome is 'smoke'>>
+          The hunter coughs, and you hear footsteps come to a stop. By the time the smoke thins, you've already turned the corner.
         <<else>>
           You turn a corner without slowing down. When you look back from the next crossing, the hunter is no longer in sight.
         <</if>>
@@ -512,6 +528,8 @@
           猎人又看了一遍告示。片刻迟疑给了你擦身而过的空隙，你继续向前，直到身后的声音淹没在车流里。
         <<elseif _hunter_case.outcome is 'fight'>>
           你拨开伸来的手，从旁边脱身。身后传来一声叫喊，可猎人还得挤过那些你已经走过的人。
+        <<elseif _hunter_case.outcome is 'smoke'>>
+          身后响起咳嗽声，追来的脚步停了。烟散开时，你早已拐过街角。
         <<else>>
           你没有减速，迅速转过一个街角。到下一个路口回头看时，身后已经看不见猎人的踪影。
         <</if>>

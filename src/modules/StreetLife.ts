@@ -30,7 +30,8 @@ export default class StreetLife extends Module {
       smuggler_pub: SmugglerPub.defaults,
       races: Races.defaults,
       stories: Stories.defaults,
-      ammo: { handgun: 0, shotgun: 0, rifle: 0 }
+      ammo: { handgun: 0, shotgun: 0, rifle: 0 },
+      smoke_bombs: 0
     });
   }
 

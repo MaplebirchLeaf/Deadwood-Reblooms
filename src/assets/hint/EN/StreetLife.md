@@ -44,6 +44,8 @@ The mask catalogue carries the knitted balaclava, three-hole mask and the game's
 
 The weapon shop also sells pepper spray charges for £2500 each. Each restores one use. You cannot buy a charge while the canister is full.
 
+Smoke bombs cost £35 each and are carried like pepper spray, up to three at a time. When a bounty hunter confronts you, you can throw one if you can move either arm. The attempt uses up one bomb and adds 20 percentage points to your chance of getting away, up to 95%. If the hunter catches up, the fight starts as usual.
+
 Weapon actions appear under the hand holding the weapon when a person attacks you. That arm must be free and an active opponent must be selected. The stun device can free the other arm from the same attacker’s grip.
 
 | Firearm        | Rounds per action | Ammunition         |

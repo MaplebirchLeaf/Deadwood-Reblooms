@@ -2,8 +2,18 @@ import ammunition from '../../assets/street/ammunition.json';
 
 export default class Weapons {
   public readonly ammunition = ammunition;
+  public readonly smoke = { cost: 3500, limit: 3 };
 
   public constructor(private readonly core: typeof maplebirch) {}
+
+  public get canBuySmoke(): boolean {
+    return (
+      this.core.passage.title === 'Deadwood Reblooms Street Weapon Shop' &&
+      this.core.get('StreetLife')?.available === true &&
+      V.StreetLife.smoke_bombs < this.smoke.limit &&
+      (this.core.get('Finance')?.canPay(this.smoke.cost, 'clothes') ?? V.money >= this.smoke.cost)
+    );
+  }
 
   public held(hand: 'left' | 'right') {
     if (hand !== 'right' && (hand !== 'left' || !this.core.get('Equipment'))) return undefined;

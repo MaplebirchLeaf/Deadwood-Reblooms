@@ -28,7 +28,7 @@ interface Hunter {
   source: string;
   point: string;
   rolls: Record<'talk' | 'run', number>;
-  outcome: '' | 'talk' | 'fight' | 'run' | 'surrender' | 'avoid';
+  outcome: '' | 'talk' | 'fight' | 'run' | 'smoke' | 'surrender' | 'avoid';
   combatStarted: boolean;
   amount: number;
   offence: number;
@@ -70,6 +70,7 @@ type Action =
   | 'hunter-avoid'
   | 'hunter-talk'
   | 'hunter-run'
+  | 'hunter-smoke'
   | 'hunter-resist'
   | 'hunter-surrender'
   | 'leave'
@@ -285,6 +286,21 @@ export default class Bounties {
     return { talk: chance.talk > 0 && window.crimeSumCurrent() < terms.wanted_evidence ? 100 : Math.min(60, chance.talk), run: chance.run };
   }
 
+  public get hunterSmokeChance(): number {
+    const hunter = this.state.hunter;
+    if (
+      !this.available ||
+      this.street.core.passage.title !== 'Deadwood Reblooms Street Hunter' ||
+      hunter?.stage !== 'confrontation' ||
+      !V.per_npc[hunter.key] ||
+      !(V.StreetLife.smoke_bombs > 0) ||
+      window.pcAreArmsBound('both')
+    )
+      return 0;
+    const run = this.hunterChances.run;
+    return run > 0 && run < 95 ? Math.min(95, run + terms.hunter.smoke_bonus) : 0;
+  }
+
   public get walkMinutes(): number {
     return ((this.point ? Catalog.distance(this.point, 'barb') : null) ?? 30) + 5;
   }
@@ -364,7 +380,7 @@ export default class Bounties {
       return true;
     }
     if (!this.available) return false;
-    if (['face', 'hunter-avoid', 'hunter-talk', 'hunter-run', 'hunter-resist', 'hunter-surrender', 'leave', 'arrest'].includes(action)) {
+    if (['face', 'hunter-avoid', 'hunter-talk', 'hunter-run', 'hunter-smoke', 'hunter-resist', 'hunter-surrender', 'leave', 'arrest'].includes(action)) {
       const hunter = state.hunter;
       if (!hunter || (title !== 'Deadwood Reblooms Street Hunter' && title !== hunter.source && !(action === 'arrest' && title === 'Deadwood Reblooms Street Hunter Handover'))) return false;
       if (action === 'face' || action === 'hunter-avoid') {
@@ -403,9 +419,12 @@ export default class Bounties {
       } else {
         if (hunter.stage !== 'confrontation') return false;
         const kind = action === 'hunter-talk' ? 'talk' : 'run';
-        if (this.hunterChances[kind] <= 0) return false;
-        hunter.outcome = kind;
-        hunter.stage = hunter.rolls[kind] <= this.hunterChances[kind] ? 'escaped' : 'fight';
+        const smoke = action === 'hunter-smoke';
+        const chance = smoke ? this.hunterSmokeChance : this.hunterChances[kind];
+        if (chance <= 0) return false;
+        if (smoke) V.StreetLife.smoke_bombs--;
+        hunter.outcome = smoke ? 'smoke' : kind;
+        hunter.stage = hunter.rolls[kind] <= chance ? 'escaped' : 'fight';
       }
       return true;
     }

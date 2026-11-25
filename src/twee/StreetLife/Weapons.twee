@@ -25,6 +25,19 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-street-supplies'>>
+  <<deadwood-reblooms-street-ammunition>><br>
+  <<deadwood-reblooms-street-spray>><br>
+  <<deadwood-reblooms-street-smoke>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-supplies-update'>>
+  <<updatesidebarmoney>>
+  <!-- 补给在当前段落结算，沿用原版服装店保存当次交易的方式。 -->
+  <<run updateMoment()>>
+  <<replace '#deadwood-reblooms-street-supplies'>><<deadwood-reblooms-street-supplies>><</replace>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-street-ammunition'>>
   <span class='gold bold'><<lanSwitch 'Ammunition' '弹药'>></span><br>
   <<for _street_ammo_id, _street_ammo range maplebirch.get('StreetLife').weapons.ammunition>>
@@ -33,7 +46,7 @@
       <<if maplebirch.get('Finance')?.canPay(_street_ammo.cost, 'clothes') ?? _street_ammo.cost lte $money>>
         <<lanLink ['Buy ' + _street_ammo.count + ' rounds', '购买 ' + _street_ammo.count + ' 发']>>
           <<if maplebirch.get('StreetLife').available and (maplebirch.get('Finance')?.canPay(_street_ammo.cost, 'clothes') ?? _street_ammo.cost lte $money)>>
-            <<money `-_street_ammo.cost` 'clothes'>><<set $StreetLife.ammo[_street_ammo_id] += _street_ammo.count>><<updatesidebarmoney>><<updateclothingshop>>
+            <<money `-_street_ammo.cost` 'clothes'>><<set $StreetLife.ammo[_street_ammo_id] += _street_ammo.count>><<deadwood-reblooms-street-supplies-update>>
           <</if>>
         <</lanLink>>
       <<else>>
@@ -41,6 +54,22 @@
       <</if>> · <<printmoney _street_ammo.cost>><br>
     <</capture>>
   <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-smoke'>>
+  <<set _street_weapons to maplebirch.get('StreetLife').weapons, _street_smoke to _street_weapons.smoke>>
+  <<icon 'street/smoke-bomb.png'>>
+  <<if _street_weapons.canBuySmoke>>
+    <<lanLink ['Buy a smoke bomb', '购买烟雾弹']>>
+      <<set _street_weapons to maplebirch.get('StreetLife')?.weapons>>
+      <<if _street_weapons?.canBuySmoke>>
+        <<money `-_street_weapons.smoke.cost` 'clothes'>><<set $StreetLife.smoke_bombs++>><<deadwood-reblooms-street-supplies-update>>
+      <</if>>
+    <</lanLink>>
+  <<else>>
+    <span class='grey'><<lanSwitch 'Buy a smoke bomb' '购买烟雾弹'>></span>
+  <</if>> · <<printmoney _street_smoke.cost>>
+  <<note `$StreetLife.smoke_bombs + ' / ' + _street_smoke.limit` 'blue'>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-weapon'>>
