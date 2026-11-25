@@ -1,12 +1,11 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-const name = 'Ivory Wraith';
 const slots = ['over_upper', 'over_lower', 'upper', 'lower', 'under_upper', 'under_lower', 'over_head', 'head', 'face', 'neck', 'hands', 'handheld', 'legs', 'feet', 'genitals'] as const;
 const upper = ['over_upper', 'upper', 'under_upper'] as const;
 const lower = ['over_lower', 'lower', 'under_lower', 'legs'] as const;
 
 export function wraith(): Record<string, any> | undefined {
-  return V.NPCList?.find((npc: any) => npc?.fullDescription === name);
+  return V.NPCList?.find((npc: any) => npc?.fullDescription === 'Ivory Wraith');
 }
 
 function exposed(state: unknown): boolean {
@@ -21,7 +20,7 @@ export function cycle(maplebirch: MaplebirchCore): boolean {
 
 export function present(maplebirch: MaplebirchCore): boolean {
   // 原版名单决定人物，附身和教会分裂中的 PC 演绎没有第二具怨灵身体。
-  return !!V.npc?.includes(name) && !V.possessed && !/^Schism(?: |$)/.test(maplebirch.passage.title);
+  return !!V.npc?.includes('Ivory Wraith') && !V.possessed && !/^Schism(?: |$)/.test(maplebirch.passage.title);
 }
 
 export default function (maplebirch: MaplebirchCore): void {
@@ -33,7 +32,7 @@ export default function (maplebirch: MaplebirchCore): void {
     maplebirch.char.use(
       'pre',
       options => {
-        for (const npc of [options.maplebirch?.nnpc, options.maplebirch?.previous]) if (npc?.name === name && !present(maplebirch)) npc.model = false;
+        for (const npc of [options.maplebirch?.nnpc, options.maplebirch?.previous]) if (npc?.name === 'Ivory Wraith' && !present(maplebirch)) npc.model = false;
       },
       'main'
     );
@@ -47,8 +46,8 @@ export default function (maplebirch: MaplebirchCore): void {
     );
 
     function data(npcName: string): void {
-      if (npcName !== name) return;
-      const npc = V.NPCName?.find((npc: any) => npc?.nam === name);
+      if (npcName !== 'Ivory Wraith') return;
+      const npc = V.NPCName?.find((npc: any) => npc?.nam === npcName);
       if (!npc) return;
       npc.hair_side_type = 'ruffled';
       npc.hair_fringe_type = 'sideswept braid';
@@ -56,10 +55,10 @@ export default function (maplebirch: MaplebirchCore): void {
       npc.hair_fringe_length = 200;
     }
 
-    wardrobe.wear(name, '*', 'ivory_robe');
+    wardrobe.wear('Ivory Wraith', '*', 'ivory_robe');
     // Nightmare Wraith 2 的远处身影明确穿暗褐色长袍，3 延续同一身影。
-    wardrobe.wear(name, '*', 'ivory_habit', () => ['Nightmare Wraith 2', 'Nightmare Wraith 3'].includes(maplebirch.passage.title));
-    wardrobe.modify(name, clothes => {
+    wardrobe.wear('Ivory Wraith', '*', 'ivory_habit', () => ['Nightmare Wraith 2', 'Nightmare Wraith 3'].includes(maplebirch.passage.title));
+    wardrobe.modify('Ivory Wraith', clothes => {
       // 历史身影不读取现代战斗衣物及项链失窃记录。
       if (['Nightmare Wraith 2', 'Nightmare Wraith 3'].includes(maplebirch.passage.title)) {
         if (maplebirch.passage.title === 'Nightmare Wraith 3') wardrobe.strip(clothes, 'neck');
@@ -69,7 +68,7 @@ export default function (maplebirch: MaplebirchCore): void {
       if (cycle(maplebirch)) return;
 
       const npc = wraith();
-      if (npc && V.npc?.includes(name)) {
+      if (npc && V.npc?.includes('Ivory Wraith')) {
         // 当前对象中有真实衣物资源的槽位，覆盖主袍的对应槽位及破损。
         for (const slot of slots) {
           const worn = npc.clothes?.[slot];

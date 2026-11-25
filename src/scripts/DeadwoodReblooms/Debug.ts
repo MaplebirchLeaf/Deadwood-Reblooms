@@ -68,6 +68,7 @@ type Sample = readonly [id: string, english: string, chinese: string, module?: k
 const samples: readonly Sample[] = [
   ['food', 'Give food samples', '添加食物样品', 'Resolve'],
   ['equipment', 'Give equipment samples', '添加装备样品', 'Equipment'],
+  ['pirate-outfit', "Try on the captain's outfit", '试穿船长套装', 'Equipment'],
   ['dread', 'Test dread', '测试恐惧', 'Resolve'],
   ['fascination', 'Test fascination', '测试入迷', 'Resolve'],
   ['hungry', 'Test hunger and thirst', '测试饥饿与口渴', 'Resolve'],

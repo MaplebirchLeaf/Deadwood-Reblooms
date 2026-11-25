@@ -13,11 +13,21 @@
     get hint() { return lanSwitch('perform in the English play, or watch Robin perform', '参加英语剧，或观看罗宾的演出'); },
     shop: ['forest'], feat: false, icon: 'clothes/christmas-tree-costume.png'
   }>>
+  <<set setup.specialClothesSets.pirate_captain to {
+    get text() { return lanSwitch("captain's outfit", '船长套装'); },
+    requirements: () => V.pirate_rank >= 1,
+    get hint() { return lanSwitch("sail as a mate aboard Zephyr's ship", '成为泽菲尔船上的正式船员'); },
+    shop: ['forest'], feat: false, icon: 'clothes/captain-jacket.png'
+  }>>
   <<for _forest_outfit_entry range [
     { name: 'forest tunic', sets: ['forest_tunic'] },
     { name: 'forest skirt', sets: ['forest_tunic'] },
     { name: 'christmas tree costume', sets: ['christmas_tree'] },
-    { name: 'christmas tree costume skirt', sets: ['christmas_tree'] }
+    { name: 'christmas tree costume skirt', sets: ['christmas_tree'] },
+    { name: "captain's jacket", sets: ['pirate_captain'] },
+    { name: 'sailcloth trousers', sets: ['pirate_captain'] },
+    { name: 'pirate tricorn', sets: ['pirate_captain'] },
+    { name: 'pirate cuff boots', sets: ['pirate_captain'] }
   ]>>
     <<if !setup.specialClothes.some(item => item.name === _forest_outfit_entry.name)>>
       <<run setup.specialClothes.push(_forest_outfit_entry)>>
@@ -28,7 +38,10 @@
 <<widget 'deadwood-reblooms-forest-outfits-state'>>
   <!-- 向旧存档补入原版解锁记录，不覆盖已解锁、成就解锁或作弊解锁的等级。 -->
   <<if Array.isArray($specialClothes)>>
-    <<for _forest_outfit_name range ['forest tunic', 'forest skirt', 'christmas tree costume', 'christmas tree costume skirt']>>
+    <<for _forest_outfit_name range [
+      'forest tunic', 'forest skirt', 'christmas tree costume', 'christmas tree costume skirt',
+      "captain's jacket", 'sailcloth trousers', 'pirate tricorn', 'pirate cuff boots'
+    ]>>
       <<if !$specialClothes.some(item => item.name === _forest_outfit_name)>>
         <<run $specialClothes.push({ name: _forest_outfit_name, unlocked: 0 })>>
       <</if>>
@@ -63,6 +76,24 @@
       “想试试？”<<He>>抚平绿布上的一道褶皱。“系好腰带，在林子里走动就不碍事了。拿不准合不合身，可以让我看看。”
     <</if>>
 <</language>><br><br>
+<<gwylanOptions>>
+
+:: Gwylan Talk Clothes Pirate Captain
+<<effects>><<run statusCheck('Gwylan')>>
+<<if !$gwylanTalked.includes('pirate_captain')>>
+  <<set $daily.gwylan.clothesTalk to ($daily.gwylan.clothesTalk ?? 0) + 1>>
+  <<run $gwylanTalked.push('pirate_captain')>>
+  <<language>>
+    <<option 'EN'>>
+      You tell Gwylan about sailing with Zephyr. <<He>> turns back the coat's cuff.<br><br>
+      "I thought I recognised that cut." <<He>> smiles. "Does being a mate get you out of scrubbing the deck?"<br><br>
+      "The deck doesn't scrub itself," you say.
+    <<option 'CN'>>
+      你跟格威岚说起在泽菲尔船上当水手的事。<<He>>翻起外套的袖口。<br><br>
+      “难怪这衣服看着眼熟。”<<He>>笑着问，“当上正式船员，就不用刷甲板了？”<br><br>
+      “甲板又不会自己变干净。”你说。
+  <</language>><br><br>
+<</if>>
 <<gwylanOptions>>
 
 :: Gwylan Talk Clothes Christmas Tree

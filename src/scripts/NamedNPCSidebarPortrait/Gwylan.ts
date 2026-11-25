@@ -66,11 +66,11 @@ export default function (maplebirch: MaplebirchCore, colours: DailyCache): void 
 
     // 森林商店常服与 PC 共用专属长衫、长裙，配饰仍独立穿戴。
     const tunicLocations = ['shop', 'garden', 'forest'];
-    wardrobe.wear('Gwylan', tunicLocations, 'gwylan_tunic');
+    wardrobe.wear('Gwylan', tunicLocations, 'forest_tunic');
 
     // 镇上日常服装：温和天气按日选择，炎热与冬季使用固定套装
     const townLocations = ['walking_to_cafe', 'cafe', 'cliff', 'pub', 'sulking', 'town'];
-    const townOutfits = ['gwylan_tunic', 'turtleneck_slacks', 'flowy_layered'] as const;
+    const townOutfits = ['forest_tunic', 'turtleneck_slacks', 'flowy_layered'] as const;
     for (const key of townOutfits) {
       wardrobe.wear('Gwylan', townLocations, key, () => {
         if (Time.season === 'winter' || Weather.temperature > 24) return false;
@@ -78,7 +78,7 @@ export default function (maplebirch: MaplebirchCore, colours: DailyCache): void 
         return colours.outfit.get('town') === key;
       });
     }
-    wardrobe.wear('Gwylan', townLocations, 'gwylan_tunic', () => Time.season !== 'winter' && Weather.temperature > 24);
+    wardrobe.wear('Gwylan', townLocations, 'forest_tunic', () => Time.season !== 'winter' && Weather.temperature > 24);
     wardrobe.wear('Gwylan', townLocations, 'jacket_trousers', () => Time.season === 'winter');
 
     // 特殊剧情服装：复古正装、仪式长袍（暂用驱魔师套素材）与裸体状态。

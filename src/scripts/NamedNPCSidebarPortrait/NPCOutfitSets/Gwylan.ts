@@ -2,7 +2,7 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import inject from './Inject';
 import { addSet, sync } from './Clothes';
 
-const wardrobeKeys = ['gwylan_tunic', 'turtleneck_slacks', 'jacket_trousers', 'pyjama', 'flowy_layered', 'vintage_pantsuit_formal', 'vintage_skirtsuit_formal', 'witch', 'brown_fox'] as const;
+const wardrobeKeys = ['forest_tunic', 'turtleneck_slacks', 'jacket_trousers', 'pyjama', 'flowy_layered', 'vintage_pantsuit_formal', 'vintage_skirtsuit_formal', 'witch', 'brown_fox'] as const;
 
 export default function (maplebirch: MaplebirchCore): void {
   maplebirch.tool.onInit(() => {

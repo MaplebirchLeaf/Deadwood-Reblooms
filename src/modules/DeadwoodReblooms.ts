@@ -268,8 +268,8 @@ class DeadwoodReblooms extends Module {
     });
     this.core.tool.onInit(() => setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").wiki>>'));
     this.core.once(':storyready', () => {
-      // 保留各分支的原生总列表，衣物插件追加的上下装只补入一次。
-      for (const item of [...setup.clothes.upper, ...setup.clothes.lower]) if (!setup.clothes.all.includes(item)) setup.clothes.all.push(item);
+      // 衣物插件晚于原版总目录加载。副手复用主手物品，只收录原件。
+      for (const slot of ['head', 'face', 'neck', 'upper', 'lower', 'handheld', 'feet']) setup.clothes.all.pushUnique(...setup.clothes[slot]);
     });
     this.core.var.options.define(DeadwoodReblooms.options);
     super.preInit();
