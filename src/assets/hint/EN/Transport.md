@@ -26,6 +26,8 @@ Bicycles start at **<span class="gold">£1,500</span>**. Buy them in the <span c
 
 The dealership opens **08:00–18:00**. The driving school opens **09:00–17:00, Monday to Saturday**. Purchased motorcycles and cars are parked on Harvest Street. With DoLP, bicycles use its existing depot, durability and parking system.
 
+With Finance enabled, cars and motorcycles need third-party cover for public roads. If it expires, walk to where you parked and renew it from the vehicle menu. See [Insurance](#deadwood-reblooms-guide-FinanceInsurance) for cover and repair claims.
+
 ## Learning to drive
 
 Take your ID to the driving school and apply for a <span class="teal">provisional licence</span>. Collect it the next day. Cars and motorcycles have separate qualifications, with theory and practical driving taught separately. You can take further revision sessions and driving lessons while the school is open. Practice improves driving proficiency.

@@ -1,6 +1,6 @@
-Enter the Financial Centre from High Street.
+The Financial Centre is on High Street. Banking, securities and insurance are open on weekdays from 09:00 to 17:00.
 
-- [Banking and investing](#deadwood-reblooms-guide-FinanceBanking). Accounts, cards, securities and a first share purchase.
+- [Banking and investing](#deadwood-reblooms-guide-FinanceBanking). Deposit cash, get a card or buy your first shares.
 - [Business and governance](#deadwood-reblooms-guide-FinanceBusiness). Factories, orders and shareholder meetings.
-- [Insurance](#deadwood-reblooms-guide-FinanceInsurance). Getting cover, renewing and claiming.
+- [Insurance](#deadwood-reblooms-guide-FinanceInsurance). Check when cover starts, when it ends and how to claim.
 - [Homes and living](#deadwood-reblooms-guide-FinanceHomes). Buying, furnishing, renting and inviting someone to live with you.

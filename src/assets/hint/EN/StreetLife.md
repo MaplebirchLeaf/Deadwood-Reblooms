@@ -1,6 +1,6 @@
 ## Where to start
 
-Enable **Street Life** and reload. For jobs, see Landry at the Harvest Street pub. For bounties, meet Detective Grant at the police station.
+Enable **Street Life** and reload. For errands or deliveries, see Landry at the Harvest Street pub. To help with a case, meet Detective Grant at the police station.
 
 | Goal                              | Entrance                                                    | What you need                                                                               |
 | --------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ After agreeing to work with Grant, the board offers cases according to trust and
 
 After handover, collect payment at the police station between 08:00 and 18:00. Follow the medical handover instructions for a gunshot casualty. Your criminal record may prevent taking or being paid for a case; police work does not erase it.
 
-After confirming the target's identity, you can give the verified lead to Grant at the bounty desk. Allow ten minutes before he goes off duty or the lead expires. The police take over the pursuit, pay **20%** of the base reward and close the assignment. Statistics records this as a lead fee.
+Once you've confirmed the target's identity, you can take the lead to Grant at the bounty desk. Leave ten minutes before he goes off duty or the lead expires. The police take over and close the assignment. You'll receive **20%** of the base reward, recorded as a lead fee in Mod statistics.
 
 **Bounty Hunter** requires at least one actual payment from each of the current twelve case types. The board lists the types you still need. Mod statistics shows how many have paid out. The final qualifying case pays its base reward; subsequent payments gain **15%** while you remain in cooperation with Grant. Your first verified and paid handover also earns **In the Net**.
 

@@ -1,15 +1,15 @@
 ### Buying your first shares
 
-Money left in the bank earns weekly interest. Buying shares is a separate activity. You use your securities account to buy a share in a company. What you get back depends on the price when you sell and the trading fees.
+You have three separate balances. You carry cash, keep savings at the bank and buy shares with funds in your securities account. Savings earn weekly interest. Once you own shares, you can hold them for dividends or check the price when they're available to sell.
 
-1. Go to **High Street → Financial Centre → Banking**, open an account and deposit some cash.
-2. In the same building, go to **Securities trading → Securities account** and choose **Open a securities account**. Enter an amount under **Transfer funds** and choose **To securities**. The money moves from the bank to your securities account. The cash in your pocket stays the same.
-3. Return to the **Trading** page. Under **Place an order**, choose a company, enter the number of shares and select **Buy**. The quoted price is for one share. A fee is added to the purchase.
-4. Wait until the next trading day. Shares bought on Friday can be sold from Monday. Select the same company, enter how many shares to sell and select **Sell**. The proceeds go to your securities account. Use **To bank** on the account page to move spendable money back.
+1. Go to **High Street → Financial Centre → Banking → Debit card and account**, open an account and deposit some cash.
+2. At the same centre, go to **Securities trading → Securities account** and open an account. Enter an amount under **Transfer funds** and choose **To securities**.
+3. Open **Trading**, choose a company, enter how many shares you want and select **Buy**. The quoted price is per share. You also pay a trading fee.
+4. You can sell from the next trading day. Shares bought on Friday are available to sell when trading opens on Monday. The proceeds go to your securities account. Choose **To bank** on the account page to move them back.
 
 **Example.** Buying 10 shares at £2 each costs £21 including the fee. Selling all 10 later at £2.50 each puts £24 in your securities account after the selling fee. Your profit is £3. If the price falls, you can lose money. Even selling at the original price costs you both fees. Some shares also pay a weekly dividend into the securities account while you hold them.
 
-The desk opens weekdays from 09:00 to 17:00. Ordinary trading is enough for your first purchase. Margin, futures and limit orders are covered below.
+Check what you hold and what you can sell under **Mod statistics → Banking and securities**. Both desks are open on weekdays from 09:00 to 17:00.
 
 ### Opening and using bank services
 
@@ -35,7 +35,7 @@ Net balance deducts credit, personal loan, mortgage and collection debts. Eligib
 
 **Furniture payment problems**: check the selected home, issued cards, completed reload, sufficient deposits or available credit, and overdue restrictions. A large bank balance does not mean a debit card was issued. A credit limit is not an equal personal-loan entitlement.
 
-Use **Reserve for bills** at the bank to set money aside for loans, credit cards and mortgages due in the next seven accounting days. The page shows what is due and how much you can spend now. Release the reserve if you need that money.
+Use **Reserve for bills** to set aside money for loan, credit card and mortgage payments due in the next seven accounting days. Check the available balance before withdrawing cash, moving money to securities or paying by debit card. You can release the reserve at the bank if you need it.
 
 Paying a collection debt uses available bank funds first, then cash. If you still need to draw on the reserve, the payment option shows the amount and asks you to confirm. Extension fees come from available bank funds.
 
@@ -160,4 +160,4 @@ The work conversation shows the standard rate, current rate and discount eligibi
 - A workshop's **1st, 5th and 10th** on-time supply orders for each listed customer each give that customer's quote **+1%**. Its first actual refusal to pay for a delivered order gives **−2%**.
 - The **25th and 100th** paid taxi trips each give Harvest Street Motors (HSG) **+1%**, reflecting fuel and servicing demand.
 
-Event effects combine with ordinary market movements; favourable news does not guarantee a positive daily return. **Weekend news waits for the next trading day.** The securities desk and **Journal → Finances → Accounts and holdings** show the latest three notices and whether their effects are already priced in.
+News and ordinary market movements affect the price together. Weekend news waits for the next trading day. See the latest stories at the securities desk or reread your last issue of Financial Daily under **Mod statistics → Financial records**.

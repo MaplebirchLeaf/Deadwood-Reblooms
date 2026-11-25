@@ -159,7 +159,7 @@ The vanilla invitation also requires progress through Avery's or Landry's artefa
 
 ### A drink at home
 
-Open a bottle in the sitting room, lounge, kitchen or cellar. Red wine, white wine and orchard wine you brought home use one bottle from Products. If you have none of that orchard wine with you, you can open a bottle from the orchard stock. With Countryside enabled you can also open ghostbrew from your stock. Drink on your own or choose a resident lover who is free to join you. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
+Open a bottle in the sitting room, lounge, kitchen or cellar. Red wine, white wine and orchard wine you brought home use one bottle from Products. If you have none of that orchard wine with you, you can open a bottle from the orchard stock. With Countryside enabled you can also open ghostbrew or wolfbrew from Products. A resident lover who's free can join you. They'll have water if you open either mushroom wine. Each bottle takes 20 minutes. If you know you are pregnant or are too drunk to keep sipping, choose an alcohol-free drink.
 
 ### Rehearsing at home
 

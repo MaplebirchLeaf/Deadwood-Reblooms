@@ -48,7 +48,9 @@ With **Revelation: The Book of Return**, shared work, choir practice, temple fie
 
 ## Food and drink
 
-Satiety and hydration fall as time passes. School lunches, the Ocean Breeze Café, the beach stall, milkshakes, Robin's drinks shop and meals at home count when you eat or drink. Pick a prepared dish, edible fruit or drink under Products in your journal to see its effects and have one serving. Salty food and wine make you thirsty, and wine increases the game's existing alcohol stat. Eating from the journal leaves fruit set aside for orders. The island, the Great Hawk's tower and the livestock area use the base game's rules.
+Satiety and hydration fall as time passes. School lunches, the Ocean Breeze Café, Robin's drinks shop and meals at home can replenish them. To eat or drink something you already have, tap its slot under Products in your journal, check its effects and take a serving. Salty food and wine make you thirsty. Fruit set aside for orders stays reserved. Take ghostbrew and wolfbrew [home](#deadwood-reblooms-guide-Countryside) to drink them.
+
+The island, the Great Hawk's tower and the livestock area still use their own hunger and thirst rules.
 
 After four in-game hours below 15% satiety, fatigue rises by an extra 1% per hour. After two hours below 15% hydration, it rises by an extra 1.5% per hour. The two rates add together. Bringing either value back to 15% ends its extra fatigue gain. Sleep helps you recover.
 

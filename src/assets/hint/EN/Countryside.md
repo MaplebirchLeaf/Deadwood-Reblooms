@@ -1,8 +1,8 @@
-The orchard is part of Countryside and covers growing, harvesting, winemaking, deliveries and farm workers.
+You can plant fruit trees in three places. Choose one near somewhere you visit often. Use Fruit stock to set aside what you want for the kitchen, winemaking or deliveries.
 
 ### Unlock an orchard
 
-With Orchard enabled, complete the land preparation event by day, suitably dressed, with at least one arm unbound and stress below its maximum:
+Enable **Countryside** and clear the land by day. Dress appropriately, keep at least one arm free and make sure your stress is below its maximum.
 
 | Place                     | First requirement                                                                    | Initial and maximum plots                    |
 | ------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
@@ -149,6 +149,8 @@ Bring a bottle back to your bedroom to sit and drink it. In a purchased home, yo
 ### Wolfbrew
 
 Deliver the three wolfshrooms Gwylan asks for. Bring another mushroom back to the shop and ask about brewing to learn the recipe. Use one **wolfshroom, red wine and strange flower** in a kitchen that allows those ingredients. Brewing takes an hour. A blood lemon can stand in for the strange flower in either brew.
+
+You can drink it at home in the same places as ghostbrew. One bottle takes twenty minutes, adds **60 base alcohol** and **120 base drugged points**, and briefly eases tiredness.
 
 ### Woods and lakeside
 
