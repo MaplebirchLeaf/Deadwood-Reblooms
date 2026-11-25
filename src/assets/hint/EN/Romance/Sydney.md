@@ -1,6 +1,6 @@
 ### Transfer to science class
 
-Reach 10 affection with Sydney and share lunch in the school canteen, then ask about transferring classes. Sirris may also mention it during science. Finish any bodywriting or other interruption before talking. Sydney joins your class from the day after confirmation.
+Reach 10 affection with Sydney to ask about transferring classes at lunch. Ask in the canteen while Sydney is there, or catch up in the library afterwards. Sirris may mention it during science. Sydney joins you for your next science lesson after you confirm.
 
 Compare notes or chat during the ordinary 09:00 science lesson. Sydney sometimes oversleeps; you can wake Sydney at the temple and head to school together. Exams, Leighton's inspections and emergencies take priority.
 
@@ -39,4 +39,5 @@ The study offers reading and after-school explanations. Prefects and student cou
 
 - After progressing the original chastity belt story, ask whether Sydney wants to wear it again. Pure, conflicted and corrupt states give different answers.
 - Reveal Sydney's confessor identity and select Sydney as a love interest to spend quiet time across the confessional, or continue your own confession. Further invitations still depend on both people's state.
-- Halloween and Christmas interactions follow the corresponding original festivals. The four-person Halloween feat requires completing Robin, Whitney, Kylar and Sydney's visits in the same year.
+- Spend Halloween with Robin, Whitney and Kylar in that order, then visit Sydney at the temple. Stay to pray or talk to complete Too Many Stops Tonight. Going to the quarters still requires the temple trials and a relationship with Sydney.
+- The Christmas visit follows the original Christmas events.

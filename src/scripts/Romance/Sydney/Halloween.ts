@@ -1,11 +1,23 @@
 export default function (maplebirch: typeof window.maplebirch) {
-  // 只在当前剧情的收尾页提供下一站入口，错过后不另设补看入口。
+  // 万圣夜的来访只插入神殿常规菜单。原版事件先判断，礼拜和试炼照常进入各自分支。
+  maplebirch.tool.inject({
+    locationPassage: {
+      Temple: [
+        {
+          src: '<<if _sydney_location is "late" and Time.schoolDay>>',
+          to: '<<if maplebirch.get("Romance")?.sydney.canVisitHalloween>>\n\t\t\t<<deadwood-reblooms-sydney-halloween-link>>\n\t\t<<elseif _sydney_location is "late" and Time.schoolDay>>',
+          expected: 1
+        }
+      ]
+    }
+  });
+
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-halloween-robin-guide', passage: ['Robin Trick Hug', 'Robin Trick Talk', 'Robin Trick Kiss Finish'] },
     { widget: 'deadwood-reblooms-halloween-kylar-guide', passage: ['Whitney Trick 7', 'Whitney Trick Sex Finish'] },
     {
-      widget: 'deadwood-reblooms-halloween-sydney-guide',
+      widget: 'deadwood-reblooms-halloween-kylar-visit',
       passage: [
         'Kylar Halloween Town',
         'Kylar Halloween Sex Finish',
@@ -17,6 +29,6 @@ export default function (maplebirch: typeof window.maplebirch) {
         'Kylar Halloween Skulduggery Pull'
       ]
     },
-    { widget: 'deadwood-reblooms-halloween-sydney-accompany-guide', passage: 'Kylar Halloween Accompany' }
+    { widget: 'deadwood-reblooms-halloween-kylar-accompany', passage: 'Kylar Halloween Accompany' }
   );
 }

@@ -1,0 +1,686 @@
+:: Deadwood Reblooms Sydney Halloween Widgets [widget]
+
+<!-- 罗宾路线的三种收尾共用同一段引导，原版选择与结算保持不变。 -->
+<<widget 'deadwood-reblooms-halloween-robin-guide'>>
+  <<deadwood-reblooms-halloween-visit 'robin_halloween_year'>>
+  <<set $_whitney_halloween_time to Time.month is 10 and Time.monthDay is 31 and (Time.hour lt 23 or (Time.hour is 23 and Time.minute lte 54))>>
+  <<if $_whitney_halloween_time and $halloween is 1 and $halloween_whitney_proposed isnot 1 and $halloween_kylar_whitney isnot 1 and $Romance.sydney.whitney_halloween_year isnot Time.year and C.npc.Whitney.init is 1 and C.npc.Whitney.state isnot 'dungeon' and !$possessed and !$replayScene and !$statFreeze>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        After <span class="teal">19:00</span>, Whitney and his gang will be trick-or-treating on <span class="teal">Domus Street</span>.
+      <<option 'CN'>>
+        惠特尼和同伙会在<span class="teal">19:00后</span>到<span class="teal">宅邸街</span>讨糖。
+    <</language>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-halloween-kylar-guide'>>
+  <!-- 入口仅接在惠特尼路线收尾，拒绝同行不记为完成拜访。 -->
+  <<if $Romance.sydney.robin_halloween_year is Time.year>><<deadwood-reblooms-halloween-visit 'whitney_halloween_year'>><</if>>
+  <<set _kylar_halloween_time to (Time.month is 10 and Time.monthDay is 31) or (Time.month is 11 and Time.monthDay is 1 and (Time.hour lt 5 or (Time.hour is 5 and Time.minute lte 54)))>>
+  <<if _kylar_halloween_time and $Romance.sydney.robin_halloween_year is Time.year and $Romance.sydney.whitney_halloween_year is Time.year and ($halloween_kylar is 1 or C.npc.Kylar.love gte 60) and $halloween_kylar_proposed isnot 1 and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !$possessed and !$replayScene and !$statFreeze>>
+    <br><br>
+    <<if Time.month is 10 and Time.hour lt 21>>
+      <<language>>
+        <<option 'EN'>>
+          Kylar may be at the <span class="teal">park after 21:00</span>. There is still time to wait before going on.
+        <<option 'CN'>>
+          凯拉尔或许会在<span class="teal">21:00后</span>去<span class="teal">公园</span>。现在还来得及等一会儿。
+      <</language>>
+      <br><br>
+      <<parkicon>><<lanLink ['Wait until 21:00 and go to the park', '等至21:00再去公园'] 'Park'>><<set _festival_wait to Time.month is 10 and Time.monthDay is 31 ? Math.max(5, 21 * 60 - (Time.hour * 60 + Time.minute)) : 5>><<pass _festival_wait>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          The path ahead leads to the <span class="teal">park</span>. Kylar may still be there.
+        <<option 'CN'>>
+          前面就是<span class="teal">公园</span>。凯拉尔或许还在那里。
+      <</language>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-halloween-visit'>>
+  <<if !$replayScene and !$statFreeze and ((Time.month is 10 and Time.monthDay is 31) or (Time.month is 11 and Time.monthDay is 1 and Time.hour lt 7))>>
+    <<set $Romance.sydney[_args[0]] to Time.year>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-halloween-kylar-visit'>>
+  <<if $Romance.sydney.robin_halloween_year is Time.year and $Romance.sydney.whitney_halloween_year is Time.year and $halloween_kylar_proposed is 1>>
+    <<deadwood-reblooms-halloween-visit 'kylar_halloween_year'>>
+    <<if maplebirch.get('Romance').sydney.canVisitHalloween and (Time.month is 10 or Time.hour lt 6 or Time.minute lt 50)>>
+      <br><br>
+      <<lanSwitch 'The streets are still loud. You could stop at the temple on the way back and see if Sydney is still up.' '街上还闹着。回去的路上可以到神殿看看，悉尼或许还没歇下。'>>
+      <br><br>
+      <<templeicon 'pew'>><<lanLink ['Go to the temple (0:10)', '去神殿 (0:10)'] 'Temple'>><<pass 10>><<endevent>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 这里只记录已经结束的同行分支。惠特尼同意同行时，原版还有后续。 -->
+<<widget 'deadwood-reblooms-halloween-kylar-accompany'>>
+  <<if C.npc.Whitney.love lt 21 and $whitneyromance isnot 1>>
+    <<deadwood-reblooms-halloween-kylar-visit>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-halloween-link'>>
+  <<lanSwitch 'At the back of the hall, Sydney is still sitting with a prayer book open. <<nnpc_He "Sydney">> looks up at your footsteps.' '大厅后排，悉尼面前的祷书还摊着。听见你的脚步声，悉尼抬起头。'>><br>
+  <<templeicon 'pew'>><<lanLink ['Join Sydney', '去悉尼身边'] 'Deadwood Reblooms Sydney Halloween'>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-halloween-scene'>>
+  <<set $outside to 0, $location to 'temple'>><<sydneySchedule>><<temple_effects>><<effects>>
+  <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+<</widget>>
+
+<!-- 在选择留下时记下最后一站，跨过清晨或读档都不会重复发放。 -->
+<<widget 'deadwood-reblooms-sydney-halloween-settle'>>
+  <<if maplebirch.get('Romance').sydney.canVisitHalloween>>
+    <<deadwood-reblooms-halloween-visit 'halloween_year'>>
+    <<npcincr Sydney love 1>><<stress -2>>
+    <<earnFeat 'Four Halloween Visits'>>
+    <<set _halloween_minutes to _args[0]>><<pass _halloween_minutes>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-halloween-rest'>>
+  <<if _festival_night>>
+    <<if _dorm_access>>
+      <<icon 'temple/sydney-quarters.png'>><<lanLink ['Go to the quarters with Sydney (0:01)', '跟悉尼去宿舍 (0:01)'] 'Deadwood Reblooms Sydney Dorm'>><<set $Romance.sydney.dorm_invited to true, $Romance.sydney.halloween_rest_year to Time.year>><<pass 1>><</lanLink>><br>
+    <</if>>
+    <<templeicon 'pew'>><<lanLink ['Stay with Sydney until morning', '陪悉尼坐到天亮'] 'Deadwood Reblooms Sydney Halloween Morning'>><<pass _minutes_until_sirris>><</lanLink>><br>
+  <<elseif _sirris_morning>>
+    <<getouticon>><<lanLink ['Go to see Sirris with Sydney', '和悉尼去见西里斯'] 'Deadwood Reblooms Sydney Halloween Morning'>><</lanLink>><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Say goodnight', '道别'] 'Temple'>><<endevent>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-halloween-afterwards'>>
+  <br><br>
+  <<if _festival_night and _minutes_until_sirris gt 5 and $sydneyromance is 1>>
+    <<templeicon 'pew'>><<lanLink ['Sit together in the back pew (0:05)', '到最后一排坐坐 (0:05)'] 'Deadwood Reblooms Sydney Halloween Quiet'>><<pass 5>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-sydney-halloween-rest>>
+<</widget>>
+
+:: Deadwood Reblooms Sydney Halloween
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<if !maplebirch.get('Romance')?.sydney.canVisitHalloween>>
+  <<getouticon>><<lanLink ['Back to the hall', '回大厅'] 'Temple'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The door shuts on the noise from town. Sydney moves the prayer book from the seat beside <<him>>.
+    <<if Weather.bloodMoon>>
+      Red moonlight still reaches the threshold. It doesn't reach the pew.
+    <</if>>
+    <br><br>
+    "I thought you might be done with people for the night," <<he>> says. "How did it go? Did you see Kylar?"
+    <<if $exposed gte 1>>
+      <br><br>
+      <<if _sydneyStatus.includes('corrupt')>>
+        Sydney's eyes drop over your exposed skin, a slow smile curving <<his>> mouth. "No wonder you saved the temple for last. Were you trying to give half the town a show first?"
+      <<else>>
+        Sydney breaks off as <<he>> notices how little you're wearing, flushing deep red. <<He>> quickly tugs <<his>> spare robe from the bench beside <<him>> and drapes it over your shoulders. "You'll catch a chill out there like that..."
+      <</if>>
+    <<else>>
+      <<set _costume to getHalloweenCostume()>>
+      <<switch _costume>>
+        <<case "nun" "monk" "initiate" "confessor" "exorcist" "sparring">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            Sydney looks your temple attire up and down, biting back a grin. "Keeping in character tonight? Careful—someone might think you're actually pious."
+          <<else>>
+            Sydney blinks at your outfit, then smiles warmly. "It suits you. Almost looks like you came straight from evening duties."
+          <</if>>
+        <<case "succubus" "maid" "nurse" "gift wrap" "belly dancer">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            Sydney's gaze lingers on your costume with open appreciation. "If you were trying to test my vows tonight, you're doing a very good job."
+          <<else>>
+            Sydney's ears go bright red the moment <<he>> takes in your outfit. <<He>> quickly looks back down at <<his>> book. "I—it's certainly a bold costume for Halloween."
+          <</if>>
+        <<case "bride" "groom">>
+          <br><br>
+          <<if $sydneyromance is 1>>
+            Sydney goes quiet for a beat, fingers tightening on the prayer book. "You're making it very hard to keep my mind on the service dressed like that."
+          <<else>>
+            Sydney smiles at the sight of your outfit. "You're dressed up properly tonight."
+          <</if>>
+        <<case "vampire" "witch" "gothic">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            "Very atmospheric," Sydney murmurs, eyeing your outfit. "Come over here and let me see if you bite."
+          <<else>>
+            "That's a great costume," Sydney says softly. "Almost spooky enough for the temple after dark."
+          <</if>>
+      <</switch>>
+    <</if>>
+    <<if $sydneyromance is 1>>
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        <<He>> keeps a finger on the page. "I started listening for your footsteps halfway through the prayer. I may have to start again."
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        <<He>> closes the book around a finger. "You kept me till last. Come here and tell me that was on purpose."
+      <<else>>
+        "I saved you a seat. I was about to ask myself how long a person can sit here pretending they aren't waiting."
+      <</if>>
+    <</if>>
+  <<option 'CN'>>
+    门一关，街上的喧闹就隔在了外面。悉尼把身旁座位上的祷书拿开。
+    <<if Weather.bloodMoon>>
+      红色的月光还留在门槛上，照不到长椅这边。
+    <</if>>
+    <br><br>
+    “我还以为你今晚见够了人呢。”悉尼说，“玩得怎么样？见到凯拉尔了吗？”
+    <<if $exposed gte 1>>
+      <br><br>
+      <<if _sydneyStatus.includes('corrupt')>>
+        悉尼的视线落在你敞露的皮肤上，唇角慢慢弯了起来。“难怪把神殿留到最后。你是故意先去让半个镇子看个够？”
+      <<else>>
+        悉尼看清你身上的穿着时顿时愣住，耳尖一下子红透了。<<He>>连忙抓起长椅旁备用的修道袍披到你肩上。“穿成这样在外面跑，会着凉的……”
+      <</if>>
+    <<else>>
+      <<set _costume to getHalloweenCostume()>>
+      <<switch _costume>>
+        <<case "nun" "monk" "initiate" "confessor" "exorcist" "sparring">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            悉尼上下打量着你这身神殿装束，忍着笑意。“今晚倒是很入戏嘛。小心点，别人还真当你在守清规呢。”
+          <<else>>
+            悉尼眨了眨眼，随即温和地笑起来。“很衬你，看着倒像是刚值完晚班过来一样。”
+          <</if>>
+        <<case "succubus" "maid" "nurse" "gift wrap" "belly dancer">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            悉尼的目光在你这身装扮上停了许久，毫不掩饰眼里的兴味。“要是你想在今晚考验我的戒律，那你可真算成功了。”
+          <<else>>
+            悉尼刚看清你的打扮，耳朵便烧得通红。<<He>>慌忙把视线垂回书页上。“这……万圣节穿这身出门，未免也太大胆了些。”
+          <</if>>
+        <<case "bride" "groom">>
+          <br><br>
+          <<if $sydneyromance is 1>>
+            悉尼安静了一拍，压在祷书上的手指收紧了些。“你穿成这样站在这里，教我怎么专心做礼拜。”
+          <<else>>
+            悉尼看着你的打扮笑了起来。“你今晚穿得真正式。”
+          <</if>>
+        <<case "vampire" "witch" "gothic">>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            “很有气氛嘛。”悉尼低声说着，眼神落在你身上，“过来，让我看看你咬不咬人。”
+          <<else>>
+            “这身装扮真不错。”悉尼轻声说，“天黑之后待在神殿里，倒真有几分诡秘的味道。”
+          <</if>>
+      <</switch>>
+    <</if>>
+    <<if $sydneyromance is 1>>
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        悉尼用手指压着书页。“祷文读到一半，我就开始听是不是你的脚步声。可能得从头念了。”
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        悉尼合上书，手指还夹在里面。“你把我留到了最后。过来，告诉我你是故意的。”
+      <<else>>
+        “给你留了个座。我正想呢，一个人坐在这儿，能装多久没在等谁？”
+      <</if>>
+    <</if>>
+<</language>>
+<br><br>
+<<templeicon 'pray'>><<lanLink ['Stay for the prayer (0:15)', '留下陪悉尼祈祷 (0:15)'] 'Deadwood Reblooms Sydney Halloween Lanterns'>><<deadwood-reblooms-sydney-halloween-settle 15>><</lanLink>><<glove>><<lstress>><br>
+<<socialiseicon>><<lanLink ['Tell Sydney about your night (0:10)', '和悉尼说说今晚的事 (0:10)'] 'Deadwood Reblooms Sydney Halloween Sweets'>><<deadwood-reblooms-sydney-halloween-settle 10>><</lanLink>><<glove>><<lstress>><br>
+<<getouticon>><<lanLink ['Say goodnight', '道别'] 'Temple'>><<endevent>><</lanLink>><br>
+
+:: Deadwood Reblooms Sydney Halloween Lanterns
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<language>>
+  <<option 'EN'>>
+    <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>>
+      You open the prayer book between you. At the end of each line, Sydney gives you just enough time to catch up.
+    <<else>>
+      You sit beside <<him>>. Sydney reads quietly, and the words and the distant sound of footsteps are all there is for a while.
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      "I ask for the people still out there to get home safely." Sydney looks up from the book. <<if $sydneyromance is 1>>"I can cross one name off that list now."<</if>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      "I don't know if it does anyone out there any good," Sydney says, closing the book. <<if $sydneyromance is 1>>"It did get you to sit this close to me, though."<</if>>
+    <<else>>
+      "I think that's enough for tonight," Sydney says. <<He>> sits back against the pew. "You can stay a little longer if you want."
+    <</if>>
+  <<option 'CN'>>
+    <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>>
+      你们把祷书摊在中间。每念完一行，悉尼都稍稍停一下，正好等你跟上。
+    <<else>>
+      你在悉尼身边坐下。悉尼念得很轻。有那么一会儿，你只听得见祷告声和远处的脚步。
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      “我在求还没回去的人平安到家。”悉尼抬起眼。<<if $sydneyromance is 1>>“现在有一个人可以划掉了。”<</if>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      “也不知道外头那些人能不能沾上点光。”悉尼合上祷书。<<if $sydneyromance is 1>>“倒是让你坐得离我这么近。”<</if>>
+    <<else>>
+      “今晚就念到这儿吧。”悉尼往椅背上一靠。“你想多坐一会儿也行。”
+    <</if>>
+<</language>>
+<<deadwood-reblooms-sydney-halloween-afterwards>>
+
+:: Deadwood Reblooms Sydney Halloween Sweets
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<language>>
+  <<option 'EN'>>
+    You start with Robin. By the time you get to Whitney, Sydney has stopped pretending to read. At Kylar's name, <<he>> leans closer.
+    <br><br>
+    "Was Kylar all right?" <<He>> waits for your answer, then glances towards the door. "I'm glad you came back."
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      "You must be tired." <<if $sydneyromance is 1>>Sydney shifts along the bench. "I'd still like a little of your time, if you have any left."<</if>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      Sydney slips the bookmark back between the pages. "That sounds like quite a night." <<if $sydneyromance is 1>>"Though you haven't told me why you came looking for me last."<</if>>
+    <<else>>
+      "I only heard the people passing the doors," Sydney says. "I think I like your version of the night better."
+    <</if>>
+  <<option 'CN'>>
+    你从罗宾说起。听到惠特尼那段时，悉尼已经不装作在读书了。等你提到凯拉尔，悉尼往你这边凑了凑。
+    <br><br>
+    “凯拉尔还好吗？”悉尼等你回答，才朝门口看了一眼。“你能回来就好。”
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      “你一定累了。”<<if $sydneyromance is 1>>悉尼往旁边挪了挪。“要是还有一点时间，我想留给我们俩。”<</if>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      悉尼把书签夹回去。“你今晚过得可真热闹。”<<if $sydneyromance is 1>>“不过你还没说，怎么最后一个来找我？”<</if>>
+    <<else>>
+      “我只听见有人从门外经过。”悉尼说，“还是听你讲的万圣夜有意思。”
+    <</if>>
+<</language>>
+<<deadwood-reblooms-sydney-halloween-afterwards>>
+
+:: Deadwood Reblooms Sydney Halloween Quiet
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<if $sydneyromance isnot 1 or !_festival_night>>
+  <<deadwood-reblooms-sydney-halloween-rest>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    In the back pew, you can no longer see the doors. Sydney turns towards you when you sit.
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      "I don't think anyone can see us here," <<he>> whispers, then blushes. "I meant that we could talk. I did mean that. At first."
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      "It's Halloween. You could at least try to scare me." You whisper <<his>> name. Sydney's smile slips for a moment. "That's cheating."
+    <<else>>
+      Sydney tries to tell you something in a whisper. You have to lean so close to hear it that <<he>> forgets what it was. You both laugh, and <<he>> stays where <<he>> is.
+    <</if>>
+  <<option 'CN'>>
+    从最后一排已经看不见大门了。你一坐下，悉尼便转过身来。
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      “坐在这里，应该没人看得见我们。”悉尼小声说完，脸就红了。“我说的是可以聊聊天。真的。……起先是这么想的。”
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      “万圣节呢。你至少该试着吓吓我。”你贴近了些，轻声叫着悉尼的名字。悉尼的笑容顿了一下。“你这算作弊。”
+    <<else>>
+      悉尼凑过来小声说话。等你凑近，悉尼却忘了要说什么。你们都笑了，谁也没再坐回去。
+    <</if>>
+<</language>>
+<br><br>
+<<loveicon>><<lanLink ['Take Sydney’s hand (0:05)', '握住悉尼的手 (0:05)'] 'Deadwood Reblooms Sydney Halloween Hand'>><<pass 5>><<npcincr Sydney love 1>><</lanLink>><<glove>><br>
+<<socialiseicon 'ask'>><<lanLink ['Ask for a Halloween treat (0:05)', '向悉尼讨一颗万圣节的“糖” (0:05)'] 'Deadwood Reblooms Sydney Halloween Treat'>><<pass 5>><<npcincr Sydney love 1>><</lanLink>><<glove>><<gslust>><br>
+<<if hasSexStat('promiscuity', 1)>>
+  <<loveicon 'kiss'>><<lanLink ['Kiss Sydney (0:05)', '吻悉尼 (0:05)'] 'Deadwood Reblooms Sydney Halloween Kiss'>><<pass 5>><<npcincr Sydney love 1>><</lanLink>><<promiscuous1>><<glove>><<kissvirginitywarning>><<NPCvirginitywarning 'Sydney' 'kiss'>><br>
+<</if>>
+<<if hasSexStat('promiscuity', 2)>>
+  <<templeicon 'pew'>><<lanLink ['Pull Sydney closer in the dark', '在昏暗的长椅间将悉尼拉近'] 'Deadwood Reblooms Sydney Halloween Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuous2>><br>
+<</if>>
+<<deadwood-reblooms-sydney-halloween-rest>>
+
+:: Deadwood Reblooms Sydney Halloween Hand
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<takeHandholdingVirginity 'Sydney' 'romantic' null true>>
+<<language>>
+  <<option 'EN'>>
+    Sydney turns <<his>> hand over to take yours. Footsteps pass the end of the pew. <<He>> looks straight ahead, and <<his>> fingers tighten around yours.
+    <br><br>
+    "I think they've gone," <<he>> says at last. Neither of you lets go.
+  <<option 'CN'>>
+    悉尼翻过手掌，扣住你的手。有人从长椅尽头走过，悉尼一本正经地望着前面，手上却握得更紧了。
+    <br><br>
+    “我想人已经走了。”过了好一会儿，悉尼才开口。你们都没松手。
+<</language>>
+<br><br>
+<<deadwood-reblooms-sydney-halloween-rest>>
+
+:: Deadwood Reblooms Sydney Halloween Kiss
+<<if $combat is 1>><<clotheson>><<endcombat>><</if>>
+<<set $sexstart to 0>>
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<language>>
+  <<option 'EN'>>
+    You lean in slowly. Sydney meets you halfway. It's over before either of you remembers what you were saying.
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      "Should I be sorry about that?" <<He>> considers it for a moment, then smiles. "I'm not."
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      "There. Now you've got a story from the temple, too." Sydney doesn't get up. "Keep this one for me, though."
+    <<else>>
+      "So that was what I was trying to say." Sydney rests <<his>> forehead against yours for another moment.
+    <</if>>
+  <<option 'CN'>>
+    你慢慢靠近。悉尼也迎了上来。分开时，你们谁也没想起来方才在说什么。
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      “我是不是该为这件事说声抱歉？”悉尼想了一会儿，自己笑了。“可我一点也不后悔。”
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      “好了，你在神殿也有一桩事可以讲了。”悉尼没有起身。“不过这一桩，留给我一个人吧。”
+    <<else>>
+      “原来这就是我刚才想说的。”悉尼用额头轻轻抵着你，又待了一会儿。
+    <</if>>
+<</language>>
+<br><br>
+<<takeKissVirginityNamed 'Sydney' true>>
+<<if _festival_night and hasSexStat('promiscuity', 2)>>
+  <<templeicon 'pew'>><<lanLink ['Pull Sydney closer in the dark', '借着夜色继续贴近悉尼'] 'Deadwood Reblooms Sydney Halloween Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuous2>><br>
+<</if>>
+<<lanLink ['Go back together', '一起回去'] 'Deadwood Reblooms Sydney Halloween Kiss Finish'>><</lanLink>><br>
+
+:: Deadwood Reblooms Sydney Halloween Treat
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<npcincr Sydney lust 2>>
+<<language>>
+  <<option 'EN'>>
+    You lean close to Sydney's ear and ask if <<he>> has a Halloween treat saved for you.
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      Sydney blinks, then pats <<his>> pocket in earnest before pulling out a single wrapped sweet that has grown warm in <<his>> palm. Before <<he>> can finish unwrapping it, you catch <<his>> wrist and take the sweet straight from <<his>> fingertips with your lips. Sydney draws a sharp, flustered breath, <<his>> whole face going crimson. "Y-you could have just waited for me to hand it to you..."
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      Sydney doesn't reach into <<his>> pocket. Instead, <<he>> slips a sweet between <<his>> own lips in the dim candlelight and tilts <<his>> head toward you. "Trick or treat," <<he>> murmurs around it. When you lean in to claim it, <<he>> catches the back of your neck and deepens the kiss until the sugar melts between your tongues.
+      <<takeKissVirginityNamed 'Sydney' true>>
+    <<else>>
+      Sydney laughs softly and produces a sweet from inside <<his>> prayer book. <<He>> unwraps it carefully and holds it to your lips, letting <<his>> thumb brush over your lower lip as you take it. "Happy Halloween."
+    <</if>>
+  <<option 'CN'>>
+    你凑到悉尼耳边，轻声问<<him>>有没有给你留一份万圣节的“糖”。
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      悉尼愣了一下，随即认真地翻了翻口袋，摸出一颗被掌心捂得有些微温的糖果。<<He>>刚把糖纸剥开一半，你便捉住<<his>>的手腕，直接俯身从<<his>>指尖把糖含进了嘴里。悉尼倒吸了一口乱了拍的凉气，整张脸瞬间涨得通红。“你……明明可以等我递给你的……”
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      悉尼压根没往口袋里摸，只是借着摇曳的烛光，把一颗糖含进自己唇间，朝你微微偏过头。“不给糖，就捣蛋？”<<he>>含糊地笑着低语。你刚凑上去想夺走那颗糖，悉尼便反手扣住你的后颈，将这个吻一路加深，直到甜味在彼此唇舌间彻底化开。
+      <<takeKissVirginityNamed 'Sydney' true>>
+    <<else>>
+      悉尼轻笑一声，从祷书夹层里摸出一颗糖。<<He>>仔细剥开糖纸送到你唇边，在你含住糖果时，拇指似有若无地擦过你的下唇。“万圣节快乐。”
+    <</if>>
+<</language>>
+<br><br>
+<<if _festival_night and hasSexStat('promiscuity', 2)>>
+  <<templeicon 'pew'>><<lanLink ['Pull Sydney closer in the dark', '趁着糖意贴近悉尼'] 'Deadwood Reblooms Sydney Halloween Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuous2>><br>
+<</if>>
+<<deadwood-reblooms-sydney-halloween-rest>>
+
+:: Deadwood Reblooms Sydney Halloween Sex
+<<set $outside to 0>><<set $location to 'temple'>>
+<<if $sexstart is 1>>
+  <<clearnpc>><<npc Sydney>>
+<</if>>
+<<person1>><<run statusCheck('Sydney')>>
+<<set $corruptionEvent to 1>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>>
+  <<set $daily.sydney.sex = ($daily.sydney.sex || 0) + 1>><<set $sydney.sexTotal += 1>>
+  <<promiscuity2>><<consensual>><<set $consensual to 1>><<neutral 1>><<maninit>>
+  <<set $enemytrust += 500>><<set $enemyarousalmax to 600>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<set $enemyarousalmax += 100>>
+  <<elseif _sydneyStatus.includes('pure')>>
+    <<set $enemyarousalmax -= 100>>
+  <</if>>
+  <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
+    <<set $enemyarousalmax -= 100>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      Only a few guttering candles keep the back of the hall from total darkness. You draw Sydney down onto the cushioned pew, where the high wooden backs hide you both from the doors.
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        Sydney's fingers tremble against your collar. "S-someone could still walk past," <<he>> breathes, glancing toward the heavy doors—yet <<he>> doesn't pull away as your hands slip beneath <<his>> robe.
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        Sydney guides your knee between <<his>> thighs and bites <<his>> lip to swallow a quiet laugh. "Right here in the pews on Halloween night? Try not to make me cry out."
+      <<else>>
+        Sydney glances once toward the entrance, then leans into you, letting the folds of <<his>> robe fall loose around <<his>> waist. "Just keep quiet if anyone passes outside."
+      <</if>>
+    <<option 'CN'>>
+      大殿后方只剩几支将熄的蜡烛勉强透出微光。你把悉尼拉进最后一排带软垫的长椅里，高高的木质椅背恰好将你们从大门的视线中彻底遮住。
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        悉尼抓在你领口的手指微微发抖。“随、随时可能有人路过门口的……”<<he>>屏着呼吸望向沉重的殿门，可当你的手顺着修道袍下摆探进去时，<<he>>却没有半点躲闪。
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        悉尼顺势把你的膝盖夹进两腿之间，咬住嘴唇忍住一声轻笑。“万圣夜就在长椅上？那你可别让我叫出声来。”
+      <<else>>
+        悉尼朝门口看了一眼，随后顺从地靠进你怀里，任由修道袍的衣襟在腰间散开。“外面要是有人经过，记得小声点。”
+      <</if>>
+  <</language>>
+  <<if _sydneyChastity and $sydneyChastityKnown>>
+    <br><br><span class='teal'>
+      <<lanSwitch "Your fingers brush the cold metal edge of Sydney's chastity belt beneath the robe. Sydney shivers and guides your hand toward where <<he>> can feel you." '你的指尖在修道袍下碰到了贞操带冰凉的金属边缘。悉尼轻颤了一下，引导着你的手避开锁扣，贴上更敏感的地方。'>>
+    </span>
+  <<elseif _sydneyChastity>>
+    <br><br><span class='lewd'>
+      <<lanSwitch "Your hand meets something hard and locked beneath Sydney's robe. Sydney catches <<his>> breath, flushed and tense." '隔着内衬，你的手碰到了悉尼腰间一道坚硬冰凉的锁扣。悉尼屏住呼吸，整个人绷紧而发烫。'>>
+    </span>
+  <</if>>
+  <br><br>
+<</if>>
+<<set $enemyanger to -10>>
+<<temple_effects>><<effects>><<effectsman>>
+<<man>><<stateman>>
+<br><br>
+<<actionsman>>
+<<if _combatend>>
+  <span id="next"><<lanLink ["Next","继续"] 'Deadwood Reblooms Sydney Halloween Sex Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id="next"><<lanLink ["Next","继续"] 'Deadwood Reblooms Sydney Halloween Sex'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Sydney Halloween Sex Finish
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<run statusCheck('Sydney')>>
+<<if maplebirch.combat.climax>>
+  <<ejaculation>>
+  <<if _sydneyChastity and $sydneyChastityKnown>>
+    <<sydneyChastityMessage>><<npcincr Sydney lust 3>><<ggslust>>
+  <<else>>
+    <<npcincr Sydney lust -20>><<lllslust>>
+  <</if>>
+  <<npcincr Sydney purity -2>><<lspurity>><<npcincr Sydney love 1>><<glove>>
+  <<sydneyFinish>>
+  <<language>>
+    <<option 'EN'>>
+      Drunken voices drift briefly past the street outside, making you both freeze against the pew until they fade down the block. You help Sydney straighten <<his>> crumpled robe in the dim glow.
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        Sydney picks up the prayer book that slipped to the cushion, <<his>> ears still burning. "We... we shouldn't stay out here any longer. What if someone comes in?"
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        Sydney catches <<his>> breath against your neck, smiling lazily. "That's one way to spend a quiet Halloween night. Come back to the quarters with me?"
+      <<else>>
+        Sydney rests <<his>> forehead against your shoulder for a moment, smoothing <<his>> hair back. "I think my heart is still racing."
+      <</if>>
+    <<option 'CN'>>
+      门外街上传来一阵醉醺醺的喧哗，你们立刻屏住呼吸紧贴在长椅里，直到声音渐渐远去。微弱的烛光下，你帮悉尼把揉皱的修道袍理齐。
+      <br><br>
+      <<if _sydneyStatus.includes('pure')>>
+        悉尼把滑落到坐垫旁的祷书捡起来，耳根依旧烧得发红。“我、我们别再待在大厅里了……万一待会儿有人进来怎么办？”
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        悉尼贴在你颈窝里平复着呼吸，唇角带着散漫的笑意。“这可真是安静又难忘的万圣夜。要跟我一起回宿舍继续吗？”
+      <<else>>
+        悉尼把额头抵在你肩上歇了片刻，抬手理了理散乱的头发。“我的心跳到现在都还没慢下来。”
+      <</if>>
+  <</language>>
+<<elseif $enemyhealth lte 0>>
+  <<npcincr Sydney love -1>><<llove>>
+  <<lanSwitch 'Sydney pulls back and hurriedly straightens <<his>> robe. "Let’s stop here."' '悉尼向后退开，匆忙把修道袍整理好。“先到这里吧。”'>>
+<<else>>
+  <<npcincr Sydney lust 5>><<npcincr Sydney purity 2>><<ggslust>><<gspurity>>
+  <<lanSwitch 'You pause and help Sydney sit back up. <<He>> stays close beside you in the quiet pew, still catching <<his>> breath.' '你停了下来，扶着悉尼坐直。<<He>>依旧靠在你身旁，在安静的长椅里轻轻平复着呼吸。'>>
+<</if>>
+<br><br>
+<<clotheson>><<endcombat>><<npc Sydney>><<person1>>
+<<deadwood-reblooms-sydney-halloween-rest>>
+
+:: Deadwood Reblooms Sydney Halloween Kiss Finish
+<<if $combat is 1>><<clotheson>><<endcombat>><</if>>
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<lanSwitch 'Sydney holds the prayer book against <<his>> chest as you walk back. <<He>> keeps turning it the right way up, and then turning it over again.' '走回去时，悉尼把祷书抱在胸前。书才转正，走两步又翻了个面。'>>
+<br><br>
+<<deadwood-reblooms-sydney-halloween-rest>>
+
+:: Deadwood Reblooms Sydney Dorm Halloween
+<<deadwood-reblooms-sydney-halloween-scene>>
+<<set $Romance.sydney.halloween_talk_year to Time.year>>
+<<language>>
+  <<option 'EN'>>
+    Sydney slips the prayer book under the bunk. Someone in the next bed turns over. You lower your voices.
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      "I used to wish Halloween would hurry up and be over." Sydney folds <<his>> robe, smoothing the same crease twice. "I'd like the rest of this one to go a bit more slowly."
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      "I heard you coming up the stairs," Sydney whispers. "For half a second I thought it was Jordan. My heart's still going. It got worse when I saw it was you."
+    <<else>>
+      "Do you think we'll get another night like this?" Sydney asks, then smiles. "Actually, we could just sit together again. I don't know why I made that sound so difficult."
+    <</if>>
+  <<option 'CN'>>
+    悉尼把祷书塞到床下。隔壁床有人翻了个身，你们便放轻了声音。
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      “以前我总盼着万圣节赶紧过去。”悉尼叠起修道袍，在同一道折痕上抚了两次。“剩下这一点时间，我倒想让它慢一点。”
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      “我听见你上楼了。”悉尼低声说，“有那么一瞬间，我还以为是乔丹。心到现在还跳得厉害。看清是你之后，跳得更快了。”
+    <<else>>
+      “以后还会有这么一晚吗？”悉尼问完又笑了。“其实再约着坐一会儿就行了。我明明可以直接问你的。”
+    <</if>>
+<</language>>
+<br><br>
+<<if _share_sydney_bed>>
+  <<deadwood-reblooms-sydney-dorm-bed-links>>
+  <br>
+<</if>>
+<<lanLink ['Continue', '继续'] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>>
+
+:: Deadwood Reblooms Sydney Halloween Morning
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<npc Sydney 1>><<person1>><<npc Sirris 2>><<person2>><<run statusCheck('Sydney')>>
+<<set $Romance.sydney.sirris_halloween_visit_year to Time.year>>
+<<set _temple_member to ['initiate', 'monk', 'priest'].includes($temple_rank)>>
+<<language>>
+  <<option 'EN'>>
+    A car pulls up outside the temple. Sirris climbs the steps while Sydney folds away the blanket.
+    <br><br>
+    <<if Time.schoolDay>>
+      "There's school today," Sirris says. "Sydney needs to get ready before the first lesson. I can take you both there."
+    <<else>>
+      Sirris has brought breakfast for Sydney. "I thought you'd be busy here again today," Sirris says. Sydney nods; the temple's morning work is already waiting.
+    <</if>>
+    <br><br>
+    <<if $sydneySeen?.includes('parent')>>
+      <<if _temple_member>>
+        "Thank you for helping here last night."
+      <<else>>
+        "You stayed too?"
+      <</if>>
+    <<else>>
+      Sydney introduces you. Sirris looks from the prayer book to the two of you
+      <<if Time.schoolDay>>
+        , then offers you a ride as well
+      <</if>>
+      .
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      Sydney steps close to you. "I wasn't alone," <<nnpc_he "Sydney">> tells Sirris, with a smile meant for you.
+    <<elseif _sydneyStatus.includes('pure')>>
+      Sydney closes the prayer book. "They helped me last night," <<nnpc_he "Sydney">> says, looking pleased that you stayed.
+    <<else>>
+      Sydney picks up <<nnpc_his "Sydney">> books. "The night went quickly with some company," <<nnpc_he "Sydney">> says.
+    <</if>>
+  <<option 'CN'>>
+    一辆车停在神殿门外。悉尼收起毯子时，西里斯走上台阶。
+    <br><br>
+    <<if Time.schoolDay>>
+      “今天还要上课。”西里斯说，“悉尼得赶在第一节课前准备好。我可以送你们一起过去。”
+    <<else>>
+      西里斯给悉尼带来了早餐。“我想你今天还得在这里忙。”西里斯说。悉尼点点头，神殿里还有晨间的活要做。
+    <</if>>
+    <br><br>
+    <<if $sydneySeen?.includes('parent')>>
+      <<if _temple_member>>
+        “昨晚辛苦你在这里帮忙了。”
+      <<else>>
+        “你也留在这里了？”
+      <</if>>
+    <<else>>
+      悉尼向西里斯介绍了你。西里斯看了看祷书，又看了看你们
+      <<if Time.schoolDay>>
+        ，提出也送你一程
+      <</if>>
+      。
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      悉尼靠到你身边。“昨晚有人陪我。”悉尼对西里斯说，笑意却是留给你的。
+    <<elseif _sydneyStatus.includes('pure')>>
+      悉尼把祷书合上。“昨晚有伴，没那么难熬。”悉尼说完，朝你笑了笑。
+    <<else>>
+      悉尼抱起书。“有人陪着，时间过得快多了。”
+    <</if>>
+<</language>>
+<br><br>
+<<if Time.schoolDay>>
+  <<schoolicon>><<lanLink ["Accept Sirris's ride to school (0:15)", '乘西里斯的车去学校 (0:15)'] 'Deadwood Reblooms Sydney Halloween Ride'>><<pass 15>><</lanLink>><br>
+  <br>
+  <<getouticon>><<lanLink ['See Sydney off with Sirris', '目送悉尼和西里斯去学校'] 'Temple'>><<endevent>><</lanLink>>
+<<else>>
+  <<templeicon 'altar'>><<lanLink ['Help Sydney with the morning duties (0:10)', '和悉尼准备晨间事务 (0:10)'] 'Deadwood Reblooms Sydney Dorm Morning Work'>><<pass 10>><<npcincr Sydney love 1>><</lanLink>><<glove>><br>
+  <br>
+  <<getouticon>><<lanLink ['See Sirris off', '送别西里斯'] 'Temple'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Sydney Dorm Morning Work
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<npc Sydney>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Sirris leaves the breakfast with Sydney and heads back to the car. You stack the prayer books while Sydney straightens the pews. By the time the first visitors arrive, the temple is ready for them.
+    <br><br>
+    "Thanks for staying," Sydney says, saving a piece of breakfast for you.
+  <<option 'CN'>>
+    西里斯把早餐交给悉尼，回到了车上。你把祷书收到一块，悉尼把长椅摆齐。第一批访客到来时，神殿已经收拾妥当。
+    <br><br>
+    “谢谢你留下来。”悉尼说，把早餐分了一份给你。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Temple'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sydney Halloween Ride
+<<set $outside to 1>><<set $location to 'school'>><<effects>>
+<<npc Sydney 1>><<person1>><<npc Sirris 2>><<person2>>
+<<language>>
+  <<option 'EN'>>
+    Sirris drives through the quiet streets. Sydney dozes in the passenger seat until the school comes into view. Sirris glances over at <<nnpc_him "Sydney">> before pulling up.
+    <br><br>
+    "Don't forget your books," Sirris reminds Sydney. You step out together by the school gate.
+    <br><br>
+    <<if $sydneyromance is 1>>
+      Sydney takes your hand and gives it a sleepy squeeze before you part.
+    <<else>>
+      Sydney gives you a drowsy wave.
+    <</if>>
+  <<option 'CN'>>
+    西里斯开车穿过清晨安静的街道。悉尼在副驾驶座上打起盹，直到学校映入眼帘才睁开眼。西里斯朝副驾驶座瞥了一眼，靠边停下。
+    <br><br>
+    “别忘了带书。”西里斯提醒悉尼。你们一起在学校门口下车。
+    <br><br>
+    <<if $sydneyromance is 1>>
+      分开前，悉尼握住你的手，困倦地捏了捏。
+    <<else>>
+      悉尼困倦地向你挥了挥手。
+    <</if>>
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'School Front Courtyard'>><<endevent>><</lanLink>>

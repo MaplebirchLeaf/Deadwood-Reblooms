@@ -1,0 +1,115 @@
+:: Deadwood Reblooms Sydney Christmas Widgets [widget]
+<<widget 'deadwood-reblooms-sydney-christmas-link'>>
+  <<silently>>
+    <<set _show_christmas_link to $christmas is 1 and Time.month is 12 and Time.monthDay is 25 and Time.hour gte 8 and Time.hour lt 22 and _sydney_available and $Romance.sydney.christmas_year isnot Time.year>>
+  <</silently>>
+  <<if _show_christmas_link>>
+    <<gifticon 'christmas'>><<lanLink ['Spend Christmas with Sydney', '和悉尼一起过圣诞节'] 'Deadwood Reblooms Sydney Christmas'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Sydney Christmas
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+<<set _temple_member to ['initiate', 'monk', 'priest'].includes($temple_rank)>>
+<<language>>
+  <<option 'EN'>>
+    Parcels and ribbons cover one of the temple pews. Sydney sits beside them, writing names on small cards so every gift reaches the right person.
+    <br><br>
+    <<if _temple_member>>
+      You recognise several names from temple duties and begin sorting the gifts by delivery route.
+    <<else>>
+      Sydney clears a place for you and explains where the gifts are going.
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      <<He>> hides a card as you approach. "You weren't supposed to see yours yet." <<He>> pats the empty place beside <<him>>. "Come help me."
+    <<elseif _sydneyStatus.includes('pure')>>
+      "Merry Christmas," Sydney says. "Some people can't come to the service, so I thought we'd take their gifts to them."
+    <<else>>
+      "Merry Christmas." Sydney holds up a tangled ribbon. "Would you help me with these? I keep tying them too tightly."
+    <</if>>
+  <<option 'CN'>>
+    神殿的一张长椅上摆满包裹和缎带。悉尼坐在旁边，在小卡片上写名字，好把礼物送到每个人手中。
+    <br><br>
+    <<if _temple_member>>
+      你从神殿的差事里认得其中几个人名，便按送礼的路线分好包裹。
+    <<else>>
+      悉尼给你腾出位置，解释这些礼物要送往何处。
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      见你走近，<<he>>赶紧藏起一张卡片。“你还不能看到自己的那份。”<<He>>拍了拍身边的空位。“来帮我吧。”
+    <<elseif _sydneyStatus.includes('pure')>>
+      “圣诞快乐。”悉尼说，“有些人没法来参加礼拜，所以我想把礼物送到他们那里。”
+    <<else>>
+      “圣诞快乐。”悉尼举起一段打结的缎带。“能帮帮我吗？我总是系得太紧。”
+    <</if>>
+<</language>>
+<br><br>
+<<gifticon 'christmas'>><<lanLink ['Help Sydney prepare the gifts (0:20)', '帮悉尼准备礼物 (0:20)'] 'Deadwood Reblooms Sydney Christmas Gifts'>><<set $Romance.sydney.christmas_year to Time.year>><<pass 20>><<npcincr Sydney love 1>><</lanLink>><<glove>><br>
+<br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sydney Christmas Gifts
+<<set $outside to 0>><<set $location to 'temple'>>
+<<if _sydney_available is undefined>>
+  <<sydneySchedule>>
+<</if>>
+<<temple_effects>><<effects>>
+<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+<<language>>
+  <<option 'EN'>>
+    You hold the parcels while Sydney ties the ribbons. When you finish, <<he>> slips a small wrapped sweet into your hand.
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      <<if $sydneyromance is 1>>
+        "That's your reward for helping," <<he>> says, leaning close.
+        <<if _dorm_access>>
+          "The <span class="lewd">real gift</span> can wait until we're alone."
+        <<else>>
+          "I saved the last one to share with you."
+        <</if>>
+      <<else>>
+        "That's your reward for helping," <<he>> says with a grin. "Don't tell Jordan I stole it from the pile."
+      <</if>>
+    <<elseif _sydneyStatus.includes('pure')>>
+      "I saved this for you," <<he>> says, blushing. "Thank you for spending Christmas with me."
+    <<else>>
+      "I saved one for you," <<he>> says. "It would feel strange to give everyone else a gift and forget you."
+    <</if>>
+  <<option 'CN'>>
+    你扶住包裹，悉尼给它们系上缎带。收拾完后，<<he>>把一颗包好的糖塞进你手里。
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      <<if $sydneyromance is 1>>
+        “这是帮忙的报酬。”<<he>>靠近你说，
+        <<if _dorm_access>>
+          “<span class="lewd">真正的礼物</span>，等只剩我们两个人时再给你。”
+        <<else>>
+          “最后一颗，我特意留着和你一起吃。”
+        <</if>>
+      <<else>>
+        “这是帮忙的报酬。”<<he>>笑着说，“别告诉约旦是我从那堆里拿的。”
+      <</if>>
+    <<elseif _sydneyStatus.includes('pure')>>
+      “这颗是留给你的。”<<he>>红着脸说，“谢谢你陪我过圣诞。”
+    <<else>>
+      “我给你留了一颗。”<<he>>说，“给所有人准备礼物，却把你忘了，那就太奇怪了。”
+    <</if>>
+<</language>>
+<<stress -2>><<lstress>>
+<br><br>
+<!-- 圣诞送礼不会解锁宿舍，只有双方晋升后才出现邀请。 -->
+<<if _dorm_access and Time.hour gte 21>>
+  <<language>>
+    <<option 'EN'>>
+      Sydney gathers the cards and takes the remaining parcels upstairs. "Come and see where I keep the books," <<he>> says, making space for you to follow.
+    <<option 'CN'>>
+      悉尼收好卡片，抱着剩下的包裹上楼。“来看看我把书放在哪里。”<<he>>侧过身，给你让出路。
+  <</language>>
+  <br><br>
+  <<icon 'temple/sydney-quarters.png'>><<lanLink ['Go to the quarters with Sydney (0:01)', '跟悉尼去宿舍 (0:01)'] 'Deadwood Reblooms Sydney Dorm'>><<set $Romance.sydney.dorm_invited to true>><<set $Romance.sydney.christmas_rest_year to Time.year>><<pass 1>><</lanLink>><br>
+  <br>
+<</if>>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><<endevent>><</lanLink>>

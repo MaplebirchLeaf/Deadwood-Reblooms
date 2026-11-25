@@ -1,16 +1,11 @@
 :: Deadwood Reblooms Sydney Science Widgets [widget]
 
-<!-- 沿用原版好感门槛。正常午餐结束后也能提起，不必先抽到随机台词。 -->
+<!-- 午休时跟随原版日程，在食堂或图书馆找到悉尼。 -->
 <<widget 'deadwood-reblooms-sydney-science-transfer-link'>>
-  <<if maplebirch.get('Romance').sydney.available and $sydneyScience isnot 1 and C.npc.Sydney.love gte 10
-    and !$combat and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>>
-    <<if !$Romance.sydney.science_hint>>
-      <<set $Romance.sydney.science_hint to true>>
-      <br><<lanSwitch 'As you finish eating, Sydney gathers a few science exercises from beneath the lunch tray. "I asked about moving to your class. I think my <<nnpc_mum "Sirris">> has found a place for me."' '吃完饭，悉尼从餐盘下收起几张科学课习题。“我问过能不能换到你那班。我的<<nnpc_mum "Sirris">>好像已经找出一个空位了。”'>><br><br>
-    <</if>>
-    <<scienceicon>><<lanLink ['Ask about the class transfer', '询问换班的事'] 'Deadwood Reblooms Sydney Science Transfer'>>
-      <<if maplebirch.get('Romance').sydney.available and C.npc.Sydney.love gte 10 and !$combat and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>>
-        <<set $sydneyScience to 1>>
+  <<if $schoolstate is 'lunch' and maplebirch.get('Romance')?.sydney.canTransfer>>
+    <<scienceicon>><<lanLink ['Ask Sydney about the class transfer', '问悉尼换班的事'] 'Deadwood Reblooms Sydney Science Transfer'>>
+      <<if Time.schoolDay and Time.hour is 12 and maplebirch.get('Romance')?.sydney.canTransfer>>
+        <<set $sydneyScience to 1, $Romance.sydney.science_hint to true>>
       <</if>>
     <</lanLink>><br>
   <</if>>
@@ -19,13 +14,13 @@
 <!-- 科学课提示需先与 Sydney 熟识，随后首次同桌再按纯洁度播放介绍。 -->
 <<widget 'deadwood-reblooms-sydney-science-intro'>>
   <<sydneySchedule>>
-  <<if maplebirch.get('Romance').sydney.available and C.npc.Sydney.love gte 10 and !$Romance.sydney.science_hint and $sydneyScience isnot 1 and Time.weekDay isnot 6>>
+  <<if maplebirch.get('Romance').sydney.canTransfer and !$Romance.sydney.science_hint and Time.weekDay isnot 6>>
     <<set $Romance.sydney.science_hint to true>>
     <<lanSwitch 'Sirris sets aside a science book with Sydney\'s name inside the cover. When you look at it, Sirris says, "Sydney asked about joining this class. There may be room for one more student."' '西里斯把一本封面内写着悉尼名字的科学课本放到一旁。见你望过去，西里斯说：“悉尼问过换班的事。这间教室或许还能坐下一个人。”'>>
-    <br><span class='blue'><i><<lanSwitch 'You could ask Sydney about it at lunch.' '午餐时，你可以问问悉尼。'>></i></span><br><br>
+    <br><span class='blue'><i><<lanSwitch 'You could ask Sydney about it over lunch, or catch up at the library afterwards.' '可以趁午休问问悉尼。要是在食堂没碰上，就去图书馆找。'>></i></span><br><br>
   <</if>>
-  <<if maplebirch.get('Romance').sydney.available and $sydneyScience is 1 and _sydney_location is 'science' and !$sydneySeen.includes('science')>>
-    <<run $sydneySeen.pushUnique('science')>>
+  <<if maplebirch.get('Romance').sydney.available and $sydneyScience is 1 and _sydney_location is 'science' and !$sydneySeen?.includes('science')>>
+    <<run ($sydneySeen ??= []).pushUnique('science')>>
     <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
     <<language>>
       <<option 'EN'>>
@@ -349,15 +344,15 @@
 <</widget>>
 
 :: Deadwood Reblooms Sydney Science Transfer
+<<set _transfer_return to previous() is 'School Library' ? 'School Library' : 'Canteen'>>
 <<if $sydneyScience isnot 1 or !maplebirch.get('Romance').sydney.available>>
   <<lanSwitch 'You cannot talk to Sydney about the transfer now.' '现在没法和悉尼谈换班的事。'>><br><br>
-  <<getouticon>><<lanLink ['Return to the canteen', '返回食堂'] 'Canteen'>><</lanLink>><br><<exit>>
+  <<getouticon>><<lanLink ['Go back', '返回'] _transfer_return>><</lanLink>><br><<exit>>
 <</if>>
 <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
 <<language>>
   <<option 'EN'>>
-    "<span class='green'>It was approved</span>," Sydney says, brightening. "My <<nnpc_mum 'Sirris'>> arranged the transfer. Starting tomorrow, I'll be in your
-    science class."
+    "<span class='green'>It was approved</span>," Sydney says, brightening. "My <<nnpc_mum 'Sirris'>> arranged the transfer. We can sit together next time you have science."
     <br><br>
     <<if _sydneyStatus.includes('corrupt')>>
       <<He>> taps <<his>> pen against your hand. "<span class='lewd'>Maybe we can arrange a few practical experiments of our own.</span>"
@@ -367,7 +362,7 @@
       <<He>> gathers <<his>> books into a neater stack. "It will be nice having someone I know there."
     <</if>>
   <<option 'CN'>>
-    “<span class='green'>已经批准了。</span>”悉尼的神情明亮起来。“我的<<nnpc_mum 'Sirris'>>帮忙安排了换班。从明天开始，我就会和你一起上科学课。”
+    “<span class='green'>已经批下来了。</span>”悉尼眼睛一亮。“是我<<nnpc_mum 'Sirris'>>帮忙安排的。下回上科学课，我们就能坐一起了。”
     <br><br>
     <<if _sydneyStatus.includes('corrupt')>>
       <<He>>用笔轻轻敲了敲你的手。“<span class='lewd'>也许我们还能安排几项自己的实践实验。</span>”
@@ -380,9 +375,7 @@
 <br><br>
 <<endevent>>
 <<historyicon>><<lanLink ['Go to your history lesson (0:01)', '去上历史课 (0:01)'] 'History Classroom' >><<set $justEntered to true>><<pass 1>><</lanLink>><br>
-<<schoolicon 'library'>><<lanLink ['Follow Sydney to the library (0:02)', '跟悉尼去图书馆 (0:02)'] 'School Library'>><<pass 2>><</lanLink>><br>
-<<foodicon 'eat'>><<lanLink ['Stay in the canteen', '留在食堂'] 'Canteen'>><</lanLink>>
-<br>
+<<getouticon>><<lanLink ['Go back', '返回'] _transfer_return>><</lanLink>><br>
 
 :: Deadwood Reblooms Sydney Science Late Wake
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>

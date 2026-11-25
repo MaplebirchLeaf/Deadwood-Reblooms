@@ -3,12 +3,14 @@ export interface SydneyState {
   confession_intrusion: number;
   /*
    * 年份与日期标记阻止节庆和日常对话重复触发，dorm_scene 只记录神殿宿舍当前入口。
-   * 一律用 -1 表示"尚未发生"，避免与第 0 天混淆。
+   * 年份初始为 0，天数初始为 -1。
    */
   /** 罗宾万圣节剧情已推进到的年份。 */
   robin_halloween_year: number;
   /** 惠特尼万圣节剧情已推进到的年份。 */
   whitney_halloween_year: number;
+  /** 与凯拉尔度过万圣夜的年份。 */
+  kylar_halloween_year: number;
   /** 悉尼万圣节剧情已推进到的年份。 */
   halloween_year: number;
   /** 圣诞节剧情已推进到的年份。 */
@@ -97,6 +99,7 @@ export const DEFAULT_SYDNEY_STATE: SydneyState = {
   confession_intrusion: 0,
   robin_halloween_year: 0,
   whitney_halloween_year: 0,
+  kylar_halloween_year: 0,
   halloween_year: 0,
   christmas_year: 0,
   halloween_rest_year: 0,

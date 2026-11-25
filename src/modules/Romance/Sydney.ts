@@ -6,9 +6,35 @@ class Sydney {
     return C.npc.Sydney.init === 1 && C.npc.Sydney.state === 'active' && V.daily.sydney?.punish !== 1;
   }
 
+  public get canTransfer(): boolean {
+    return this.available && V.sydneyScience !== 1 && C.npc.Sydney.love >= 10 && !V.combat && !V.possessed && !V.replayScene && !V.statFreeze;
+  }
+
+  private get halloweenNight(): boolean {
+    return (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
+  }
+
+  public get canVisitHalloween(): boolean {
+    const state = V.Romance?.sydney;
+    return (
+      this.halloweenNight &&
+      this.available &&
+      !!state &&
+      state.robin_halloween_year === Time.year &&
+      state.whitney_halloween_year === Time.year &&
+      state.kylar_halloween_year === Time.year &&
+      state.halloween_year !== Time.year &&
+      !V.combat &&
+      !V.possessed &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      (T.sydney_location !== 'temple' || V.sydney_templeWork !== 'anguish')
+    );
+  }
+
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
   public get canMaintain(): boolean {
-    if (!this.available || C.npc.Sydney.state !== 'active' || V.replayScene || V.statFreeze || T.sydney_work_together || V.RobinTemple?.punish?.joint) return false;
+    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together || V.RobinTemple?.punish?.joint) return false;
     const value = V.sydney_templeWork === 'garden' ? V.temple_garden : V.sydney_templeWork === 'quarters' ? V.temple_quarters : undefined;
     return Number.isFinite(value) && value < 100;
   }
@@ -32,10 +58,9 @@ class Sydney {
     const state = V.Romance?.sydney;
     if (!state) return;
     const active = this.available;
-    const halloweenNight = (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
-    const festivalNight = active && halloweenNight && state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year;
-    const sirrisMorning =
-      active && state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
+    const halloweenVisited = state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year;
+    const festivalNight = active && halloweenVisited && this.halloweenNight;
+    const sirrisMorning = active && halloweenVisited && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
     const christmasRest = state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6));
 
     if (active && !V.replayScene) {

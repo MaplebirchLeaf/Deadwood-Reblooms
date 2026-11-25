@@ -5,30 +5,22 @@ export default function (maplebirch: typeof window.maplebirch) {
     { widget: 'deadwood-reblooms-sydney-science-anatomy', passage: ['Science Event3', 'Science Undress', 'Science Refusal', 'Science Undress Desk'] }
   );
 
-  // 接入科学课事件池、首次同桌剧情和悉尼保护分支。
   maplebirch.tool.inject({
     locationPassage: {
-      // 普通午餐及插曲都在饭后离开选项前接入，不在涂写邀请或打斗中插入换班。
-      ...Object.fromEntries(
-        [
-          'Canteen Lunch Sydney',
-          'Sydney Canteen Bodywriting Stop',
-          'Sydney Canteen Bodywriting Allow',
-          'Sydney Kylar Bodywriting Encourage',
-          'Sydney Kylar Bodywriting Refuse',
-          'Sydney Kylar Bodywriting Ignore',
-          'Sydney Canteen Encourage',
-          'Sydney Canteen Intervene',
-          'Sydney Canteen Fight Finish',
-          'Sydney Canteen Break'
-        ].map((title, index) => [
-          title,
-          [
-            { srcmatch: /<<historyicon>>/g, applybefore: '<<deadwood-reblooms-sydney-science-transfer-link>>\n', expected: index === 0 ? 6 : 1 },
-            ...(index === 0 ? [{ src: '<<if $sydneyScience is 1>>', applybefore: '<<if $sydneyScience isnot 1>><<set $Romance.sydney.science_hint to true>><</if>>', expected: 1 }] : [])
-          ]
-        ])
-      ),
+      Canteen: [
+        {
+          srcmatch: /<<foodicon ["']eat["']>><<link \[\[[^|\]\r\n]+\|Canteen Lunch Sydney\]\]>>/,
+          applybefore: '<<deadwood-reblooms-sydney-science-transfer-link>>\n',
+          expected: 1
+        }
+      ],
+      'School Library': [
+        {
+          src: '<<projectoptions>>',
+          applybefore: '<<if _sydney_location is "library" and $exposed lte 0>><<deadwood-reblooms-sydney-science-transfer-link>><</if>>\n',
+          expected: 1
+        }
+      ],
       'Science Lesson': [
         // 在原版标记当天科学课出席后追加首次同桌剧情，避免未实际上课时触发。
         {
