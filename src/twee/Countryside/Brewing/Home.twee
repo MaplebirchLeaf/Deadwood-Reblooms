@@ -1,25 +1,42 @@
 :: Deadwood Reblooms Home Brewing Widgets [widget]
 
-<<widget 'deadwood-reblooms-ghostbrew-home-ready'>>
+<<widget 'deadwood-reblooms-brewing-effects'>>
+  <<if _args[0] is 'ghostbrew'>>
+    <<hallucinogen 120>>
+  <<elseif _args[0] is 'wolfbrew'>>
+    <<tiredness -3>><<drugs 120>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-brewing-home-ready'>>
   <<deadwood-reblooms-brewing-safe>>
-  <<set _ghostbrew_home_ready to _brew_safe and $passage is 'Bedroom' and $location is 'home'
-    and $foodstuff.ghostbrew?.amount gte 1 and $stress lt $stressmax and !pcAreArmsBound('both')
+  <<set _brew_home_ready to _brew_safe and $passage is 'Bedroom' and $location is 'home'
+    and $stress lt $stressmax and !pcAreArmsBound('both')
     and !$worn.face.type.includes('gag') and ($drunk ?? 0) lt 240 and ($drugged ?? 0) lte 0 and ($hallucinogen ?? 0) lte 0
     and !(playerIsPregnant() and playerAwareTheyArePregnant())>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-ghostbrew-home-link'>>
-  <<deadwood-reblooms-ghostbrew-home-ready>>
-  <<if _ghostbrew_home_ready>>
-    <<foodstufficon 'ghostbrew'>><<lanLink ['Sit and open the ghostbrew (0:20)', '坐下喝幽灵菇酒 (0:20)']>>
-      <<deadwood-reblooms-ghostbrew-home-ready>>
-      <<if _ghostbrew_home_ready>>
-        <<tending_give 'ghostbrew' -1>><<drunk 60>><<hallucinogen 120>><<pass 20>>
-        <<if $passage is 'Bedroom' and $location is 'home' and !$nextPassage and !$nextPassageCheck>>
-          <<goto 'Deadwood Reblooms Ghostbrew at Home'>>
-        <</if>>
+<<widget 'deadwood-reblooms-brewing-home-links'>>
+  <<deadwood-reblooms-brewing-home-ready>>
+  <<if _brew_home_ready>>
+    <<for _home_brew range [
+      {key: 'ghostbrew', label: ['Sit and open the ghostbrew (0:20)', '坐下喝幽灵菇酒 (0:20)'], passage: 'Deadwood Reblooms Ghostbrew at Home'},
+      {key: 'wolfbrew', label: ['Sit and open the wolfbrew (0:20)', '坐下喝狼菇酒 (0:20)'], passage: 'Deadwood Reblooms Wolfbrew at Home'}
+    ]>>
+      <<if $foodstuff[_home_brew.key]?.amount gte 1>>
+        <<capture _home_brew>>
+          <<foodstufficon _home_brew.key>><<lanLink _home_brew.label>>
+            <<deadwood-reblooms-brewing-home-ready>>
+            <<if _brew_home_ready and $foodstuff[_home_brew.key]?.amount gte 1>>
+              <<tending_give _home_brew.key -1>><<drunk 60>><<deadwood-reblooms-brewing-effects _home_brew.key>><<pass 20>>
+              <<if $passage is 'Bedroom' and $location is 'home' and !$nextPassage and !$nextPassageCheck>>
+                <<goto _home_brew.passage>>
+              <</if>>
+            <</if>>
+          <</lanLink>>
+        <</capture>><<gdrunk>><<if _home_brew.key is 'ghostbrew'>><<ghallucinogens>><<else>><<ggdrugged>><<ltiredness>><</if>><br>
       <</if>>
-    <</lanLink>><<gdrunk>><<ghallucinogens>><br>
+    <</for>>
   <</if>>
 <</widget>>
 
@@ -33,5 +50,18 @@
     The pale wine leaves your tongue strangely cold, carrying a faint taste of damp moss and night air. After a minute, the sounds from the street outside turn muffled, as though heard through thick glass, and the seams in the floorboards begin to drift like slow water. You draw your feet up onto the chair and smile—finally understanding why Gwylan warned you to sit down before pulling the cork.
   <<option 'CN'>>
     浅色的酒液咽下去，舌尖却留着一股奇异的凉意，还带着点湿苔和夜风的气息。过了片刻，窗外街上的声响忽然闷了下去，像隔着一层厚玻璃；脚下的木地板接缝也开始像水波一样缓缓往远处滑。你把脚收上椅子，这才明白过来，为什么格威岚千叮万嘱，开瓶前得先找好地方坐下。
+<</language>><br><br>
+<<lanLink ['Put the bottle away', '收起酒瓶'] 'Bedroom'>><</lanLink>>
+
+:: Deadwood Reblooms Wolfbrew at Home
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The wine smells sweet. A moment after you swallow, warmth prickles down your arms. You set the glass down. You don't feel quite so sleepy anymore.
+  <<option 'CN'>>
+    酒闻起来有股甜味。咽下去没多久，两条胳膊就热得发麻。你把杯子放回桌上，倒是没刚才那么困了。
 <</language>><br><br>
 <<lanLink ['Put the bottle away', '收起酒瓶'] 'Bedroom'>><</lanLink>>

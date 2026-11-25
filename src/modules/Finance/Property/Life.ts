@@ -51,10 +51,11 @@ export interface PropertyLifeState {
 const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);
 const minutes: Record<Activity, number> = { meal: 20, tea: 15, wash: 10, tidy: 20, music: 20, film: 45, wine: 20, rehearse: 120 };
 
-const wines: { key: string; name: readonly string[]; drunk: number; recipe?: WineRecipe }[] = [
+const wines: { key: string; name: readonly string[]; drunk: number; recipe?: WineRecipe; mushroom?: true }[] = [
   { key: 'red_wine', name: ['Red wine', '红葡萄酒'], drunk: 60 },
   { key: 'white_wine', name: ['White wine', '白葡萄酒'], drunk: 60 },
-  { key: 'ghostbrew', name: ['Ghostbrew (hallucinogenic)', '幽灵菇酒 (致幻)'], drunk: 60 },
+  { key: 'ghostbrew', name: ['Ghostbrew', '幽灵菇酒'], drunk: 60, mushroom: true },
+  { key: 'wolfbrew', name: ['Wolfbrew', '狼菇酒'], drunk: 60, mushroom: true },
   ...wineryTerms.recipes.map(({ product, id, name, nutrition }) => ({ key: product, recipe: id as WineRecipe, name, drunk: nutrition.drunk }))
 ];
 
@@ -216,10 +217,11 @@ export default class PropertyLife {
   }
 
   public get wineOptions() {
-    const winery = this.core.get('Countryside')?.orchard.winery;
-    return wines.filter(({ key, recipe }) => {
+    const countryside = this.core.get('Countryside');
+    const winery = countryside?.orchard.winery;
+    return wines.filter(({ key, recipe, mushroom }) => {
       const food = setup.foodstuff[key];
-      if (!food || (key === 'ghostbrew' ? !winery : food.food?.tags?.includes('tainted'))) return false;
+      if (!food || (mushroom ? !countryside : food.food?.tags?.includes('tainted'))) return false;
       return (V.foodstuff[key]?.amount ?? 0) >= 1 || !!(recipe && winery?.state.installed && winery.state.stock[recipe] >= 1);
     });
   }

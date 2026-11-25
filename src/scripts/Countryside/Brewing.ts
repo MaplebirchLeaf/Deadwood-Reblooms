@@ -1,5 +1,5 @@
 export default function Brewing(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-ghostbrew-home-link', passage: 'Bedroom' });
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-brewing-home-links', passage: 'Bedroom' });
   maplebirch.tool.inject({
     widgetPassage: {
       'Gwylan Widgets': [{ src: '<<gwylanOptionsService>>', applyafter: '\n\t\t\t<<deadwood-reblooms-brewing-options>>', expected: 1 }],

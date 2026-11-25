@@ -32,13 +32,6 @@
   <</if>><br>
 <</widget>>
 
-<<widget 'deadwood-reblooms-casino-exchange'>>
-  <<set $_exchange to {amount: Number(_args[0]), method: _args[1]}>>
-  <<if maplebirch.get('LifeSimulation').casino.exchange($_exchange.amount, $_exchange.method)>>
-    <<money `-$_exchange.amount` 'deadwoodCasino' `{recordOnly: $_exchange.method === 'bank'}`>>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-casino-cashout'>>
   <<set $_cash_out_method to _args[0] || 'cash'>>
   <<set $_cash_out_amount to maplebirch.get('LifeSimulation').casino.cashOut($_cash_out_method)>>
@@ -52,7 +45,7 @@
   <<deadwood-reblooms-casino-balance>>
   <<lanSwitch 'Cash: ' '现金：'>><span class='gold'>£<<print Number(($money / 100).toFixed(2))>></span>
     <<if $_casino.bankAvailable>>
-      · <<lanSwitch 'Bank: ' '银行存款：'>><<printmoney $Finance.bank.balance>>
+      · <<lanSwitch 'Available in bank: ' '银行可用余额：'>><<printmoney `maplebirch.get('Finance').availableBank`>>
     <</if>>
   <br><br>
   <<set $_methods to {}>>
@@ -66,8 +59,9 @@
   <<if $_casino.available>>
     <label><<lanSwitch 'Amount: ' '兑换金额：'>><<listbox '_cashier.amount' autoselect>><<optionsfrom _cashier.amounts>><</listbox>></label><br><br>
     <<icon 'casino/exchange.png'>><<lanLink ['Exchange for chips', '兑换筹码']>>
-      <<if maplebirch.get('LifeSimulation').casino.canExchange(_cashier.amount, _cashier.method)>>
-        <<deadwood-reblooms-casino-exchange _cashier.amount _cashier.method>>
+      <<set _exchange_amount to Number(_cashier.amount), _exchange_method to _cashier.method>>
+      <<if maplebirch.get('LifeSimulation').casino.exchange(_exchange_amount, _exchange_method)>>
+        <<money `-_exchange_amount` 'deadwoodCasino' `{recordOnly: _exchange_method === 'bank'}`>>
         <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
         <<replace '#deadwood-reblooms-casino-cashier-result'>><span class='green'><<lanSwitch 'The cashier hands you the chips.' '柜台后的人把筹码递给你。'>></span><</replace>>
       <<else>>

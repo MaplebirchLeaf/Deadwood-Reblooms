@@ -331,16 +331,12 @@ class Casino {
     return !!bank?.opened && bank.debit_card;
   }
 
-  public canExchange(amount: number, method: 'cash' | 'bank' = 'cash'): boolean {
-    if (!this.available || !this.options.exchanges.includes(amount) || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(this.chips + amount)) return false;
-    if (method === 'cash') return V.money >= amount;
-    return method === 'bank' && this.bankAvailable && V.Finance.bank.balance >= amount;
-  }
-
   /** 现金仍由 money 宏扣除，借记卡复用金融模块的便士接口。 */
   public exchange(amount: number, method: 'cash' | 'bank' = 'cash'): boolean {
-    if (!this.canExchange(amount, method)) return false;
-    if (method === 'bank' && this.finance!.payFromBankPennies(amount) !== 'ok') return false;
+    if (!this.available || !this.options.exchanges.includes(amount) || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(this.chips + amount)) return false;
+    if (method === 'bank') {
+      if (this.finance?.payFromBankPennies(amount) !== 'ok') return false;
+    } else if (method !== 'cash' || V.money < amount) return false;
     if (!this.adjustChips(amount)) return false;
     this.state.statistics.exchanged += amount;
     if (method === 'bank') this.bankTransfer(amount, false);

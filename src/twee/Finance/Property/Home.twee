@@ -31,11 +31,16 @@
   <</if>>
   <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
   <<deadwood-reblooms-home-staff-presence>>
-  <<deadwood-reblooms-home-return-link>>
+  <<set _home_estate to maplebirch.get('Finance').realEstate>>
+  <<if _home_estate.outings.note>>
+    <<icon 'couch.png'>><<lanLink ['Talk for a moment', '到家聊两句'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
+  <</if>>
   <<deadwood-reblooms-home-outing-life-links>>
   <<deadwood-reblooms-home-daily-link>>
-  <<deadwood-reblooms-home-repair-link>>
-  <<set _home_estate to maplebirch.get('Finance').realEstate>>
+  <<deadwood-reblooms-home-repair-check>>
+  <<if _home_repair_safe and _home_repair_condition lt 90>>
+    <<icon 'property/repair.png'>><<lanLink ['Inspect the worn fittings', '检查磨损的门窗'] 'Deadwood Reblooms Property Small Repair'>><</lanLink>><br>
+  <</if>>
   <<for _resident range _home_estate.household.common>>
     <<capture _resident _property _home_estate>>
       <<npc _resident.id>><<person1>>
@@ -126,11 +131,15 @@
     <<socialiseicon>><<lanLink ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)'] 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br><br>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>
-  <<deadwood-reblooms-home-outing-link>>
-  <<if !maplebirch.get('Finance').realEstate.facilities.some(room => room.id === 'lounge' and room.inline and room.floor === 1 and room.access === 'sitting')>>
+  <<if maplebirch.get('Transport') and _home_estate.household.home.length>>
+    <<icon 'property/weekend-outing.png'>><<lanLink ['Arrange a weekend outing', '约好周末一起出门'] 'Deadwood Reblooms Property Outing Plan'>><</lanLink>><br>
+  <</if>>
+  <<if !_home_estate.facilities.some(room => room.id === 'lounge' and room.inline and room.floor === 1 and room.access === 'sitting')>>
     <<deadwood-reblooms-home-life-menu 'sitting'>>
   <</if>>
-  <<deadwood-reblooms-property-staff-entry>>
+  <<if _home_estate.staff.book and !_home_estate.facilities.some(room => room.id === 'staff_room')>>
+    <<icon 'property/household-staff.png'>><<lanLink ['Household staff (0:01)', '安排住宅雇员 (0:01)'] 'Deadwood Reblooms Property Staff Quarters'>><<pass 1>><</lanLink>><br>
+  <</if>>
   <<deadwood-reblooms-banquet-link>>
   <<deadwood-reblooms-blackjack-home-entry 'Deadwood Reblooms Property Home'>>
   <<deadwood-reblooms-property-floor-rooms 1>>

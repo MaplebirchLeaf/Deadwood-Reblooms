@@ -96,9 +96,10 @@
       <<case 'film'>>
         <<set $_life_duration to 45>>
       <<case 'wine'>>
-        <<drunk `$_life_estate.life.wine($_life_scene.item).drunk`>>
+        <<set _wine to $_life_estate.life.wine($_life_scene.item)>>
+        <<drunk _wine.drunk>>
         <<deadwood-reblooms-nutrition-meal-portion $_life_scene.item>>
-        <<if $_life_scene.item is 'ghostbrew'>><<hallucinogen 120>><</if>>
+        <<if _wine.mushroom>><<deadwood-reblooms-brewing-effects $_life_scene.item>><</if>>
     <</switch>>
     <<pass $_life_duration>>
     <<if $_life_estate.life.scene isnot $_life_scene or $_life_estate.current?.id isnot $_life_scene.property_id
@@ -167,10 +168,10 @@
   <<if !_life_scene?.partner>><<exit>><</if>>
   <<npc _life_scene.partner>><<person1>>
   <!-- 特殊酒只给 PC 结算，陪伴者复用已有的饮水反应。 -->
-  <<if _life_scene.action is 'wine' and (_life_scene.item is 'ghostbrew' or knowsAboutPregnancy(_life_scene.partner, 'pc'))>>
+  <<if _life_scene.action is 'wine' and (_life_wine?.mushroom or knowsAboutPregnancy(_life_scene.partner, 'pc'))>>
     <<language>>
       <<option 'EN'>>
-        <<if _life_scene.item is 'ghostbrew'>>You explain which mushrooms went into the wine and keep the bottle on your side of the table.<</if>>
+        <<if _life_wine?.mushroom>>You explain which mushrooms went into the wine and keep the bottle on your side of the table.<</if>>
         You leave a glass of water beside yours.
         <<switch _life_scene.partner>>
           <<case 'Robin'>>Robin takes the water, holding the glass in both hands. "I'll keep you company." <<He>> smiles when you sit down.
@@ -179,7 +180,7 @@
           <<case 'Sydney'>>"Water will do for me." Sydney sets the bottle within your reach and keeps the second chair. <<if _life_wine_recipe>>"You can still tell me how you made it."<</if>>
         <</switch>>
       <<option 'CN'>>
-        <<if _life_scene.item is 'ghostbrew'>>你说起酿酒用的蘑菇，把瓶子留在自己这边。<</if>>
+        <<if _life_wine?.mushroom>>你说起酿酒用的蘑菇，把瓶子留在自己这边。<</if>>
         你在自己的酒杯旁放了一杯水。
         <<switch _life_scene.partner>>
           <<case 'Robin'>>罗宾选了水，两手捧着杯子。“我陪你就好。”你坐下时，<<he>>朝你笑了笑。
@@ -440,7 +441,8 @@
         <<elseif _life_scene.origin is 'Deadwood Reblooms Property Kitchen'>>You make room on the kitchen table and move the cups away from the edge.
         <<else>>The chairs are close enough that you do not have to raise your voice. <<if ['rain', 'snow'].includes(Weather.precipitation)>>The weather taps against the window.<<else>>The quiet sounds of the house carry through the room.<</if>><</if>>
         <<if _life_wine?.recipe>>You taste it slowly. There’s still a hint of the fruit beneath the sharper flavour.
-        <<elseif _life_scene.item is 'ghostbrew'>>Your tongue stays cold after you swallow. The grain of the table seems to flow beneath your glass. You blink, but it keeps moving.<</if>>
+        <<elseif _life_scene.item is 'ghostbrew'>>Your tongue stays cold after you swallow. The grain of the table seems to flow beneath your glass. You blink, but it keeps moving.
+        <<elseif _life_scene.item is 'wolfbrew'>>The first sip is sweet. Soon your arms feel warm and you find yourself sitting a little straighter.<</if>>
     <</switch>>
   <<option 'CN'>>
     <<switch _life_scene.action>>
@@ -463,9 +465,10 @@
         <<elseif _life_scene.origin is 'Deadwood Reblooms Property Kitchen'>>你在厨房桌上清出地方，把杯子挪到离桌沿远些的地方。
         <<else>>椅子靠得近，说话不用提高声音。<<if ['rain', 'snow'].includes(Weather.precipitation)>>窗外的雨雪轻敲玻璃。<<else>>屋里静静传来些细小的声响。<</if>><</if>>
         <<if _life_wine?.recipe>>你慢慢抿了一口。酒味有些酸涩，细尝还有一点果香。
-        <<elseif _life_scene.item is 'ghostbrew'>>咽下酒后，凉意仍留在舌头上。杯底下的桌纹似乎缓缓流动。你眨了眨眼，它们却还在动。<</if>>
+        <<elseif _life_scene.item is 'ghostbrew'>>咽下酒后，凉意仍留在舌头上。杯底下的桌纹似乎缓缓流动。你眨了眨眼，它们却还在动。
+        <<elseif _life_scene.item is 'wolfbrew'>>第一口尝着是甜的。过了一会儿，胳膊慢慢热起来，你不知不觉坐直了些。<</if>>
     <</switch>>
-<</language>><<if _life_scene.action is 'wine' and _life_scene.item is 'ghostbrew'>><<ghallucinogens>><</if>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>
+<</language>><<if _life_wine?.key is 'ghostbrew'>><<ghallucinogens>><<elseif _life_wine?.key is 'wolfbrew'>><<ggdrugged>><<ltiredness>><</if>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>
 <<if _life_scene.partner and _life_scene.action isnot 'wash'>>
   <<deadwood-reblooms-home-life-reaction>>
   <<if _life_scene.first and !_life_scene.followup>>
