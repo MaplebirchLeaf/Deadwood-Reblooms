@@ -31,7 +31,7 @@ Reach maximum exhibitionism and complete these two challenges:
 - **School nude swimming:** ask to swim naked, then complete the recorded backstroke stage once the counter reaches **five**. Undressing at the pool alone does not count.
 - **Exposed crossings:** earn the native **A Lewd Adventure** feat. Within the same day, cross Connudatus Street, cross High Street into the park, and cross the flyover to the industrial district — the last of the three is the bridge.
 
-After earning the seventh-level exhibitionism trait, you can walk around town at a degree of exposure you are already comfortable with. Exposure can still affect fame and attract encounters.
+**Exposure Addiction** opens adjacent streets under **Public walk** during the day. Allow others to see you in your underwear or nude in **Attitudes**, as appropriate for what you're wearing. Exposure can still affect fame and attract encounters.
 
 ### Deviancy
 

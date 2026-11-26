@@ -24,7 +24,7 @@ export interface KylarState {
   /** 上次在后院草坪与凯拉尔亲近的游戏日。 */
   yard_intimacy: number;
   /** 上次查看素描本时的回应。 */
-  sketch_response: '' | 'wait' | 'praise' | 'leave';
+  sketch_response: '' | 'wait' | 'praise' | 'draw' | 'leave';
 }
 
 export const DEFAULT_KYLAR_STATE: KylarState = {

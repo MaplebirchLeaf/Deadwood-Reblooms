@@ -344,8 +344,8 @@ export default function School(maplebirch: typeof window.maplebirch): void {
           expected: 1
         },
         {
-          // 两个柜台入口的条件在暴露判断后结束，不匹配礼顿的后续条件。
-          srcmatchgroup: /\$exposed lte 0(?=>>)/g,
+          // 只改原版柜台的初见与熟人分支，换班链接另有自己的条件。
+          srcmatchgroup: /(?<=\$sydneySeen\.includes\(["']library["']\)\) and |<<elseif _sydney_location is ["']library["'] and )\$exposed lte 0(?=>>)/g,
           to: '($exposed lte 0 or maplebirch.get("LifeSimulation").school.allowsNudity)',
           expected: 2
         },

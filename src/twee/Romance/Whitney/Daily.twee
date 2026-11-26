@@ -77,18 +77,26 @@
       见你盯着播放器看，<<he>>一把扯下耳机，把线绕在指节上。“干嘛，你也想听？”
   <</language>><br><br>
   <<socialiseicon>><<lanLink ['Ask Whitney what song this is', '问惠特尼这是什么歌'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-ask'>><</lanLink>><br>
-  <<loveicon>><<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>>
+  <<loveicon>><<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>><br>
+  <<if isLoveInterest('Whitney')>>
+    <<icon 'whitney/music-player.png'>><<lanLink ['Can I pick the next one?', '下一首我来挑？'] 'Deadwood Reblooms Whitney Music Answer'>>
+      <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-pick'>><</if>>
+    <</lanLink>>
+  <</if>>
 <</if>>
 <br><br><<getouticon>><<lanLink ['End the conversation', '结束交谈'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Music Answer
+<<set _whitney_music_choice to ['whitney-music-ask', 'whitney-music-wait', 'whitney-music-pick'].includes($phase) ? $phase : null>>
+<<if _whitney_music_choice>><<unset $phase>><</if>>
 <<set $outside to 0>><<set $location to 'flats'>><<effects>>
-<<if !['whitney-music-ask', 'whitney-music-wait'].includes($phase)
-  or $whitneyromance isnot 1 or !['active', 'rescued'].includes(C.npc.Whitney.state)>>
+<<if !_whitney_music_choice or $whitneyromance isnot 1 or !['active', 'rescued'].includes(C.npc.Whitney.state)
+  or ($_whitney_music_choice is 'whitney-music-pick' and (!isLoveInterest('Whitney') or $Romance.whitney.music_day isnot Time.days
+    or $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $frozenValues))>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<npc Whitney>><<person1>>
-  <<if $phase is 'whitney-music-wait'>>
+  <<if _whitney_music_choice is 'whitney-music-wait'>>
     <<language>>
       <<option 'EN'>>
         You sit down beside Whitney without reaching for the wire. As the next track kicks in, <<he>> shoves the warm earbud into your palm and clicks the volume up until the bass rattles. "Just this one," <<he>> says, watching your face. "Well? Can you take it or not?"
@@ -96,6 +104,19 @@
         你在惠特尼身旁坐下，没有伸手去抢耳机。下一首歌的前奏刚响起来，<<he>>就把还带着体温的耳塞塞进你掌心，顺手把音量推到震耳的地步。“就听这首。”<<he>>盯着你的脸。“怎么着，扛得住吗？”
     <</language>>
     <<npcincr Whitney love 1>><<glove>><<stress -1>><<lstress>>
+  <<elseif _whitney_music_choice is 'whitney-music-pick'>>
+    <<language>>
+      <<option 'EN'>>
+        "You get one. If it's shit, I'm skipping it." Whitney keeps the player in <<his>> hand while you tell <<him>> what to put on.
+        <br><br>
+        Whitney puts <<his>> thumb on the button halfway through the intro. The drums come in. <<He>> leaves it alone.
+        <<if C.npc.Whitney.love gte 25>>"What was the band's name?" <<he>> asks when it ends. "Just the name. I didn't say put it on again."<<else>>"My turn." <<He>> takes back the earbud.<</if>>
+      <<option 'CN'>>
+        “就一首。难听我就切。”惠特尼拿着播放器，等你报歌名。
+        <br><br>
+        前奏还没完，惠特尼的拇指就搭上了切歌键。鼓一响，<<he>>又把手挪开了。
+        <<if C.npc.Whitney.love gte 25>>“那乐队叫什么来着？”歌放完，<<he>>才问。“说名字就行，没让你再放一遍。”<<else>>“轮到我了。”<<He>>把耳机拿回去。<</if>>
+    <</language>>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -114,7 +135,6 @@
         <</if>>
     <</language>>
   <</if>>
-  <<unset $phase>>
 <</if>>
 <br><br><<getouticon>><<lanLink ['Return to the room', '返回房间'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 

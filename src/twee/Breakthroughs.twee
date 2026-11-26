@@ -175,6 +175,10 @@
         <<add_link `'<br>' + lanSwitch('Public walk', '公开裸行') + '<br>'`>><<hideDisplay>>
         <<for _target range _walk_targets>>
           <<run maplebirch.SugarCube.Wikifier.wikifyEval('<<' + _route_widgets[_target] + '>>')>>
+          <!-- 特质新增的白天出口有独立文字选项，避免被原版地图隐藏。 -->
+          <<if $map.hideLinks is true and $options.mapMovement is true>>
+            <<set $map.hideLinksCheck[$link_table.length - 1] to false>>
+          <</if>>
         <</for>>
       <</if>>
     <</if>>
@@ -191,17 +195,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-public-home-exit'>>
-  <<set _deadwood_public_fully_naked to ['over_upper', 'upper', 'under_upper', 'over_lower', 'lower', 'under_lower'].every(slot => $worn[slot].name === 'naked')>>
-  <<if _deadwood_public_fully_naked>>
-    <<lanSwitch 'Domus Street is busy beyond the door. One step outside, and everyone passing by will see your naked body.' '门外就是人来人往的宅邸街。只要跨出这道门，过路人就会把你赤裸的身体看个清楚。'>>
-    <<set _deadwood_public_exit_label to ['Walk out with nothing on and let the whole street see you (0:01)', '故意一丝不挂地走上街，任所有人看个清楚 (0:01)']>>
-  <<else>>
-    <<lanSwitch 'People are passing just outside. What you are wearing cannot hide your exposed body from their eyes.' '门外不时有人经过。身上的衣物遮不住暴露的身体。只要走出去，就得迎上那些目光。'>>
-    <<set _deadwood_public_exit_label to ['Walk onto the street exposed and let passers-by stare (0:01)', '带着暴露的身体走上街，任路人打量 (0:01)']>>
-  <</if>>
-  <br><br>
-  <<dooricon 'orphanage'>><<lanLink _deadwood_public_exit_label 'Domus Street'>><<pass 1>><<exhibitionism6>><<fameexhibitionism 5>><</lanLink>>
-  <br>
+  <<dooricon 'orphanage'>><<lanLink ['Leave orphanage (0:01)', '离开孤儿院 (0:01)'] 'Domus Street'>>
+    <<pass 1>><<exhibitionism6>><<fameexhibitionism 5>>
+  <</lanLink>><br>
 <</widget>>
 
 <!-- 日常挣脱入口：体能足够时允许玩家挣断可破坏的束缚。 -->

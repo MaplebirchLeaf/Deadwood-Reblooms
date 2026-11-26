@@ -12,7 +12,7 @@ Once invited, use the wardrobe, mirror and bed, including sleepwear and sleep du
 | Kitchen  | Make tea once a day, including by yourself when Kylar is absent                                                                          |
 | Garden   | After the overnight invitation, find Kylar between 08:00 and before 09:00 when there is no school commitment; help or respond to worries |
 | Bathroom | You may meet Kylar between 18:00 and before 23:00; bathe or answer through the door                                                      |
-| Park     | Once the original relationship allows Kylar to draw you openly, ask about the drawing once daily; wait, praise it or stop asking         |
+| Park     | Once Kylar draws you openly, ask about the sketch once daily. With Kylar chosen as a love interest, you can ask to draw Kylar in return  |
 
 Choices bring different dialogue, affection and stress changes. Notes and helping require usable arms, and the garden also requires suitable clothing. A school role changes some conversations.
 

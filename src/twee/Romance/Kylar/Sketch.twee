@@ -46,6 +46,8 @@
         <<He>> tilts the book just enough for you to see. "I did the path again. The bit you liked." <<His>> thumb covers the edge of a drawing of your face.
       <<elseif $Romance.kylar.sketch_response is 'wait'>>
         <<He>> catches you looking, but leaves the book open this time. "You can look. Just— don't turn the page."
+      <<elseif $Romance.kylar.sketch_response is 'draw'>>
+        Kylar lifts a pencil from between the pages. "You can have another go if you want."
       <<elseif $Romance.kylar.sketch_response is 'leave'>>
         Kylar keeps shading the trees behind your figure. <<if _kylarStatus.includes('Rage')>><<He>> snaps <<his>> head up the moment you shift your feet. "You're staying?"<<else>><<He>> looks up when you ask about the picture. "You want to see it this time?"<</if>> You nod, and <<he>> turns the book towards you.
       <<else>>
@@ -65,6 +67,8 @@
         <<He>>把本子转过一点，刚好让你看见。“我又画了那条小路。你上次说喜欢的地方。”<<His>>拇指按住了画里你的半张脸。
       <<elseif $Romance.kylar.sketch_response is 'wait'>>
         <<He>>发现你在看，这次却没合上本子。“可以看。就是、就是别翻页。”
+      <<elseif $Romance.kylar.sketch_response is 'draw'>>
+        凯拉尔抽出夹在本子里的笔。“你要还想画，笔在这儿。”
       <<elseif $Romance.kylar.sketch_response is 'leave'>>
         凯拉尔还在给画里你身后的树上阴影。<<if _kylarStatus.includes('Rage')>>你刚挪了挪脚，<<he>>就猛地抬起头。“你会留下吧？”<<else>>听见你问起画，<<he>>才抬起头。“这次想看吗？”<</if>>你点点头，<<he>>才把本子转向你。
       <<else>>
@@ -78,6 +82,11 @@
   <<loveicon>><<lanLink ["Praise Kylar's drawing of the path", '称赞凯拉尔画的小路'] 'Deadwood Reblooms Kylar Sketch Answer'>>
     <<if $passage is 'Deadwood Reblooms Kylar Sketch' and $phase is 'kylar-sketch-open'>><<set $phase to 'kylar-sketch-praise'>><</if>>
   <</lanLink>><br>
+  <<if isLoveInterest('Kylar') and !pcAreArmsBound('both')>>
+    <<icon 'kylar/sketchbook.png'>><<lanLink ['Ask if you can draw Kylar', '问凯拉尔愿不愿意让你画'] 'Deadwood Reblooms Kylar Sketch Answer'>>
+      <<if $passage is 'Deadwood Reblooms Kylar Sketch' and $phase is 'kylar-sketch-open'>><<set $phase to 'kylar-sketch-draw'>><</if>>
+    <</lanLink>><br>
+  <</if>>
   <<socialiseicon>><<lanLink ['Do not press further', '不再追问'] 'Deadwood Reblooms Kylar Sketch Answer'>>
     <<if $passage is 'Deadwood Reblooms Kylar Sketch' and $phase is 'kylar-sketch-open'>><<set $phase to 'kylar-sketch-leave'>><</if>>
   <</lanLink>>
@@ -85,11 +94,11 @@
 <br><br><<getouticon>><<lanLink ['Return to the park', '返回公园'] 'Park'>><</lanLink>>
 
 :: Deadwood Reblooms Kylar Sketch Answer
-<<set $_sketch_choice to ['kylar-sketch-wait', 'kylar-sketch-praise', 'kylar-sketch-leave'].includes($phase) ? $phase : null>>
+<<set $_sketch_choice to ['kylar-sketch-wait', 'kylar-sketch-praise', 'kylar-sketch-draw', 'kylar-sketch-leave'].includes($phase) ? $phase : null>>
 <<if $_sketch_choice>><<unset $phase>><</if>>
 <<set $outside to 1>><<set $location to 'park'>><<effects>>
 <<deadwood-reblooms-kylar-sketch-ready 'answer'>>
-<<if !$_sketch_choice or !_kylar_sketch_ready>>
+<<if !$_sketch_choice or !_kylar_sketch_ready or ($_sketch_choice is 'kylar-sketch-draw' and (!isLoveInterest('Kylar') or pcAreArmsBound('both')))>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
   <<npc Kylar>><<person1>>
@@ -101,6 +110,28 @@
     <<lanSwitch 'You tell Kylar the winding path looks just like the one beneath your feet. <<He>> looks from the page to the path, then quickly adds another line. "You noticed, <<kylar_pet_name>>," <<he>> says softly.' '你说纸上弯曲的小路和脚下这条一模一样。凯拉尔在画纸与小路之间看了看，飞快地补上一笔。“你注意到了，<<kylar_pet_name>>。”<<he>>轻声说。'>>
     <<npcincr Kylar love 1>><<glove>>
     <<set $Romance.kylar.sketch_response to 'praise'>>
+  <<elseif $_sketch_choice is 'kylar-sketch-draw'>>
+    <<language>>
+      <<option 'EN'>>
+        "My turn. Can I draw you?" Kylar looks down at the sketchbook.
+        <<if _kylarStatus.includes('Rage')>>
+          "Just my hand, all right?" <<He>> holds it out. "Shut the book if somebody comes over."
+        <<else>>
+          "Don't make my nose too pointy." Kylar leans over just as you start. "I haven't got to your nose yet," you say.
+        <</if>>
+        <br><br>
+        Kylar leaves the page open after you hand the book back.
+      <<option 'CN'>>
+        “换我画你行吗？”凯拉尔低头看着素描本。
+        <<if _kylarStatus.includes('Rage')>>
+          “只画手，行吗？”<<He>>把手伸过来。“有人过来，你就把本子合上。”
+        <<else>>
+          “鼻子别画那么尖。”你刚落笔，凯拉尔就凑了过来。“我还没画到鼻子呢。”你说。
+        <</if>>
+        <br><br>
+        你把本子还回去。凯拉尔没合上，低头看你刚画的那页。
+    <</language>>
+    <<set $Romance.kylar.sketch_response to 'draw'>>
   <<else>>
     <<lanSwitch 'You leave the sketchbook closed and change the subject. Kylar loosens <<his>> grip on the cover.' '你没有要求看画，转而聊起别的事。凯拉尔按着封面的手渐渐放松了。'>>
     <<set $Romance.kylar.sketch_response to 'leave'>>

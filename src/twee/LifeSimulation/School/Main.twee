@@ -18,7 +18,7 @@
 <<widget 'deadwood-reblooms-life-simulation-school-feedback'>>
   <<set $_changes to $LifeSimulation.school.feedback>>
   <<if $_changes>>
-    <<set _names to [lanSwitch('Student standing', '学生声望'), lanSwitch('Staff trust', '教职工信任'), lanSwitch('School corruption', '校内堕落')]>>
+    <<set _names to [lanSwitch('Student standing', '学生声望'), lanSwitch('Staff trust', '教职工信任'), lanSwitch('School corruption', '校内腐化')]>>
     <<for _index, _change range $_changes>>
       <<if _change isnot 0>>
         <span @class="(_change > 0) === (_index !== 2) ? 'green' : 'red'"><<print _names[_index]>> <<print _change > 0 ? '+' + _change : _change>></span><br>
@@ -203,7 +203,7 @@
   <</if>>
 <</widget>>
 
-<!-- 声望沿用原版等级色，堕落为零不显示警告色。 -->
+<!-- 声望沿用原版等级色，校内腐化为零不显示警告色。 -->
 <<widget 'deadwood-reblooms-life-simulation-school-standing'>>
     <<if _args[1]>>
       <<set _colour to _args[0] gt 0 ? 'purple' : 'green'>>
@@ -233,8 +233,8 @@
     <<set $_town_corruption to $world_corruption_soft is undefined ? 0 : $world_corruption_soft>>
     <ul class='journal'>
       <<if $_slack is 0>>
-        <li><<lanSwitch 'School corruption: ' '校内堕落：'>><span @class="_school.corruption gte $_corruption_need ? 'green' : 'red'"><<print _school.corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
-        <li><<lanSwitch 'Town corruption: ' '城镇堕落：'>><span @class="$_town_corruption gte $_corruption_need ? 'green' : 'red'"><<print $_town_corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
+        <li><<lanSwitch 'School corruption: ' '校内腐化：'>><span @class="_school.corruption gte $_corruption_need ? 'green' : 'red'"><<print _school.corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
+        <li><<lanSwitch 'Town corruption: ' '城镇腐化：'>><span @class="$_town_corruption gte $_corruption_need ? 'green' : 'red'"><<print $_town_corruption>></span><span class='gold'><<print ' / ' + $_corruption_need>></span></li>
         <li><<lanSwitch 'Affection with Leighton: ' '礼顿好感：'>><span @class="C.npc.Leighton.love gte $_love_need ? 'green' : 'red'"><<print C.npc.Leighton.love>></span><span class='gold'><<print ' / ' + $_love_need>></span></li>
       <</if>>
       <li><<lanSwitch 'Staff trust: ' '教职工信任：'>><span @class="_school.staff_support gte $_staff_need ? 'green' : 'red'"><<print _school.staff_support>></span><span class='gold'><<print ' / ' + $_staff_need>></span></li>
@@ -243,7 +243,7 @@
     <<if $_slack gt 0>>
       <i><<lanSwitch 'Both student support and staff trust must qualify. Each threshold is ten below the proposal\'s base requirement.' '学生支持与教职工信任都要达标，门槛各比提案的基础要求低十点。'>></i>
     <<else>>
-      <i><<lanSwitch 'School and town corruption must both meet the requirement. Then choose one route: staff trust and Leighton\'s affection, a student petition, or leverage against Leighton.' '校内与城镇堕落都要达标。之后只需走通一条路线：教职工信任加礼顿好感、学生联署，或掌握礼顿的把柄。'>></i><br>
+      <i><<lanSwitch 'School and town corruption must both meet the requirement. Then choose one route: staff trust and Leighton\'s affection, a student petition, or leverage against Leighton.' '校内腐化和城镇腐化都要达标。之后可以争取教职工信任和礼顿好感、发起学生联署，或拿把柄施压。'>></i><br>
       <<if $_town_corruption lt $_corruption_need>>
         <span class='red'><<lanSwitch 'The town is not yet ready for this policy.' '镇上还无法接受这样的校规。'>></span><br>
       <</if>>
@@ -265,7 +265,7 @@
       <<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.staff_support>>
       <<if _args[0]>><<lanSwitch ' (at least ' '（至少 '>> <span class='gold'><<= _args[0]>></span><<lanSwitch ')' '）'>><</if>>
     </li>
-    <li><<lanSwitch 'School corruption: ' '校内堕落：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.corruption true>></li>
+    <li><<lanSwitch 'School corruption: ' '校内腐化：'>><<deadwood-reblooms-life-simulation-school-standing $LifeSimulation.school.corruption true>></li>
   </ul>
 <</widget>>
 
@@ -689,7 +689,7 @@
         Robin looks from your badge to the register in your hand.
       <<option 'CN'>>
         罗宾领着一名低年级学生赶来。那孩子的鞋带散了，罗宾停下替孩子系好，
-        才把说明耽搁原因的条子递给你。罗宾的目光在你的徽章和记录簿之间来回。
+        才把说明耽搁原因的条子递给你。罗宾的目光在你的徽章和记录簿之间来回游移。
     <</language>>
     <br><br><<icon 'school/duty.png'>><<lanLink ["Record Robin's delay", '记下罗宾耽搁的原因'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'enforce'>><</lanLink>><br>
     <<socialiseicon>><<lanLink ['Speak to Robin privately', '私下与罗宾谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br>
@@ -761,7 +761,7 @@
       <<elseif C.npc.Robin.love gte 40>>
         <<lanSwitch 'When you lower the register, Robin relaxes and smiles at you, though <<he>> still waits for the child to be let inside.' '你放低记录簿，罗宾才松了口气，朝你笑了笑，但仍等着你放那孩子进去。'>>
       <<else>>
-        <<lanSwitch 'Robin waits for your decision, ready to take the child straight to class.' '罗宾等你作出决定，准备带那孩子直接去教室。'>>
+        <<lanSwitch 'Robin waits for your decision, ready to take the child straight to class.' '罗宾等你拿主意，准备带那孩子直接去教室。'>>
       <</if>><br><br>
       <<socialiseicon>><<lanLink ['Hear Robin out and let them in', '听罗宾说明并放行'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'mediate'>><</lanLink>><br>
       <<crimeicon>><<lanLink ['Threaten to report both', '威胁把两人都记迟到'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'pressure'>><</lanLink>><br>
@@ -797,7 +797,7 @@
       <<if C.npc.Kylar.rage gte 60>>
         <<lanSwitch 'Kylar grips the book harder. "Are you going to write down my name too?"' '凯拉尔把书抱得更紧：“连我的名字也要记上吗？”'>>
       <<elseif C.npc.Kylar.love gte 30>>
-        <<lanSwitch 'Kylar edges closer to you. "They took it from me," Kylar whispers, turning the ruined cover away from the queue.' '凯拉尔朝你靠近了一点，避开队伍举起被涂坏的书封，小声说：“他们抢走了我的书。”'>>
+        <<lanSwitch 'Kylar edges closer to you. "They took it from me," Kylar whispers, turning the ruined cover away from the queue.' '凯拉尔朝你靠近了一点，背过身挡住那被涂坏的书封，小声说：“他们抢走了我的书。”'>>
       <<else>>
         <<lanSwitch 'Kylar looks down at the book before admitting that someone snatched it on the way to school.' '凯拉尔低头看着书，好一会儿才承认有人在上学路上抢走了它。'>>
       <</if>><br><br>
@@ -864,7 +864,7 @@
         <<option 'EN'>>
           You ask Kylar if <<he>> wants to be alone and intimate with you, somewhere no one will bother you. Kylar goes still, then glances at the gate, at the students, at you. "<span class='teal'>You—</span>" <<he>> starts, and has to try again. "<span class='teal'>Yes. Yes, I do.</span>" <<He>> follows you away from the side gate, closer than <<he>> needs to be.
         <<option 'CN'>>
-          你问凯拉尔愿不愿意避开人群，与你亲密一会儿。凯拉尔僵了一下，看看校门、看看学生、又看看你。“<span class='teal'>你——</span>”<<he>>开了个头，又不得不重新说一遍。“<span class='teal'>好。好，我想。</span>”<<He>>跟着你离开侧门，靠得比需要的还近。
+          你问凯拉尔愿不愿意避开人群，与你亲密一会儿。凯拉尔僵了一下，看看校门、看看学生、又看看你。“<span class='teal'>你——</span>”<<he>>开了个头，又不得不重新说一遍。“<span class='teal'>好。好，我想。</span>”<<He>>跟着你离开侧门，跟得近得出奇。
       <</language>>
     <<case 'Whitney'>>
       <<language>>
@@ -1007,7 +1007,7 @@
           <<option 'EN'>>
             Sydney retrieves the temple papers and takes a steadying breath. "We should return before anyone notices how long we were gone."
           <<option 'CN'>>
-            悉尼拿回神殿文件，深吸了一口气：“我们该回去了，免得有人发现离开得太久。”
+            悉尼拿回神殿文件，深吸了一口气：“我们该回去了，免得被人发现离开太久。”
         <</language>>
       <<case 'Kylar'>>
         <<language>>

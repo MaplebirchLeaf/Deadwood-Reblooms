@@ -18,6 +18,8 @@ First establish the original romance with Sydney. Both the PC and Sydney must be
 
 Thereafter, enter the bunk from the temple quarters to read, talk, use the wardrobe or rest. Intimate options require selecting Sydney in Attitudes and visiting outside punishments, trials and duties.
 
+After reading and talking about the day, you can ask “Want me to stay?” if Sydney is a love interest. The answer changes with Sydney's purity or corruption.
+
 Entering the bunk takes no extra time. You can keep your clothes, undress, or choose sleepwear before lying down. Clothes left by the bunk stay there until you choose to put them on again.
 
 ### Visit Sirris at home
