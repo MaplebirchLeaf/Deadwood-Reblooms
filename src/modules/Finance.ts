@@ -1,3 +1,4 @@
+import { wrap } from '../compat/Framework';
 import Module from './Module';
 import Achievements from './Achievements';
 import RealEstate, { type RealEstateState } from './Finance/Property/RealEstate';
@@ -700,7 +701,7 @@ class Finance extends Module {
   private moneyMacro(): void {
     const charge = (amount: unknown, source: unknown) => this.charge(amount, source);
     const refresh = () => this.refresh();
-    this.core.tool.macro.wrap('money', function (next) {
+    wrap(this.core, 'money', function (next) {
       const [amountArg, sourceArg, optional] = this.args;
       if (!(typeof sourceArg === 'string' || sourceArg instanceof String || sourceArg === undefined) || !(optional === undefined || (typeof optional === 'object' && optional !== null))) return next();
       const amount = Number(amountArg);

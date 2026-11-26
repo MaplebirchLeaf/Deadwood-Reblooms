@@ -1,3 +1,4 @@
+import { wrap } from '../compat/Framework';
 import Cheats from './DeadwoodReblooms/Cheats';
 import Debug from './DeadwoodReblooms/Debug';
 import Tips from './DeadwoodReblooms/Tips';
@@ -16,7 +17,8 @@ export default function (maplebirch: MaplebirchCore) {
   Traits(maplebirch);
   Science(maplebirch);
 
-  maplebirch.tool.macro.wrap(
+  wrap(
+    maplebirch,
     'rng',
     function (next) {
       if (this.args.at(-1) !== 'deadwood') return next();
@@ -81,7 +83,7 @@ export default function (maplebirch: MaplebirchCore) {
         ? "<input type='button' class='saveMenuButton DeadwoodRebloomsHintMobile' onclick='maplebirch.get(\"DeadwoodReblooms\").open()'>"
         : '',
     () => {
-      if (!V.options.maplebirch.mobile_history || !maplebirch.host.sugarcube.require().Config.history.controls) return '';
+      if (!V.options.maplebirch.mobile_history || !maplebirch.SugarCube.Config.history.controls) return '';
       const backward = document.getElementById('history-backward') as HTMLButtonElement | null;
       if (!backward) return '';
       return `<button id="deadwood-reblooms-mobile-history" type="button" class="stat deadwood-reblooms-mobile-history"

@@ -4,7 +4,7 @@ import { pubCardPassages } from '../../modules/StreetLife/SmugglerCards';
 
 export default function SmugglerPub(maplebirch: typeof window.maplebirch): void {
   for (const game of ['blackjack', 'holdem'] as const) {
-    maplebirch.tool.macro.defineS(`deadwood-reblooms-pub-${game}-table`, () => {
+    maplebirch.tool.defineS(`deadwood-reblooms-pub-${game}-table`, () => {
       if (!V.StreetLife?.smuggler_pub?.cards) return;
       const cards = maplebirch.get('StreetLife')?.smugglerPub.cards;
       if (!cards) return;

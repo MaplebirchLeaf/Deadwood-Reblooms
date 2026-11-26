@@ -24,7 +24,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       }
     });
   }
-  maplebirch.tool.macro.defineS('deadwood-reblooms-private-cards-table', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-private-cards-table', () => {
     const game = maplebirch.get('Finance')?.company.avery.cards;
     if (game) return holdemView(maplebirch, game, true);
   });

@@ -1,3 +1,4 @@
+import { wrap } from '../compat/Framework';
 import Hands from './Equipment/Hands';
 import TempleWeapons from './Equipment/TempleWeapons';
 
@@ -13,8 +14,8 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
   Hands(maplebirch);
   TempleWeapons(maplebirch);
   maplebirch.tool.addTo('Footer', 'deadwood-reblooms-carry');
-  maplebirch.tool.macro.defineS('deadwood-reblooms-carry-refresh', refresh);
-  maplebirch.tool.macro.wrap('updatewardrobe', function (next) {
+  maplebirch.tool.defineS('deadwood-reblooms-carry-refresh', refresh);
+  wrap(maplebirch, 'updatewardrobe', function (next) {
     const result = next();
     refresh();
     return result;

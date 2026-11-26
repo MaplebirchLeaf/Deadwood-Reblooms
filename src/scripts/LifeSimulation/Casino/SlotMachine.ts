@@ -7,7 +7,7 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     }
   });
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-slot-machine', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-slot-machine', () => {
     const slots = maplebirch.get('LifeSimulation')?.casino.slots;
     if (!slots) return;
     const currentPassage = maplebirch.passage.title;

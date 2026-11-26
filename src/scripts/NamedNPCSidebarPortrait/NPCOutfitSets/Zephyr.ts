@@ -1,7 +1,9 @@
+import { wrap } from '../../../compat/Framework';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function (maplebirch: MaplebirchCore): void {
-  maplebirch.tool.macro.wrap(
+  wrap(
+    maplebirch,
     'npcClothesType',
     function (next) {
       const [npc, type] = this.args;

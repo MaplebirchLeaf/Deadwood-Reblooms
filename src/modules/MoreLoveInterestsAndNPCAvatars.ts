@@ -12,12 +12,12 @@ class MoreLoveInterests {
   ) {}
 
   public preInit(): void {
-    this.core.tool.macro.defineS('moreLoveInterest', () => {
+    this.core.tool.defineS('moreLoveInterest', () => {
       this.sync();
       this.partners = V.loveInterestList.slice();
       return this.panel;
     });
-    this.core.tool.macro.defineS('moreLoveInterestMessage', () => this.message);
+    this.core.tool.defineS('moreLoveInterestMessage', () => this.message);
     this.core.dynamic.regStateEvent('gate', 'MoreLoveInterest', {
       output: 'moreLoveInterestMessage',
       action: () => {
@@ -224,8 +224,8 @@ class MoreLoveInterestsAndNPCAvatars {
   }
 
   public preInit(): void {
-    this.core.tool.macro.defineS('relationshipicon', (name: string) => this.avatars.avatar(name));
-    this.core.tool.macro.defineS('mimicicon', () => this.avatars.mimic());
+    this.core.tool.defineS('relationshipicon', (name: string) => this.avatars.avatar(name));
+    this.core.tool.defineS('mimicicon', () => this.avatars.mimic());
     this.loveInterests.preInit();
   }
 

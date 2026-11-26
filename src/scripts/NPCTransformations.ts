@@ -1,11 +1,21 @@
+import { wrap } from '../compat/Framework';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
-import type { MacroContext } from 'twine-sugarcube';
 
 export default function NPCTransformations(maplebirch: MaplebirchCore): void {
+  // 只接悉尼本人的完整结算。
+  wrap(
+    maplebirch,
+    'ejaculation-sydney',
+    function (next) {
+      const result = next();
+      if (this.args[0] !== 'short') new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-sydney-angelic>>');
+      return result;
+    },
+    'storyinit'
+  );
+
   maplebirch.tool.inject({
     widgetPassage: {
-      // 只在悉尼本人的完整收尾结算，不叠加公共高潮或场景刷新入口。
-      'Widgets Ejaculation-SYDNEY': [{ src: '<</widget>>', applybefore: '\t<<if _args[0] isnot "short">><<deadwood-reblooms-sydney-angelic>><</if>>\n', expected: 1 }],
       'Widgets Temple': [
         {
           // 共同行为在点击并完成祈祷后才结算，保留原版事件与时间优先级。
@@ -23,17 +33,19 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
     }
   });
 
-  for (const name of ['takeNPCVirginity', 'combatInseminate', 'npcPregnancyRoll'] as const) {
-    maplebirch.tool.macro.wrap(name, function (this: MacroContext, next) {
-      if (name === 'takeNPCVirginity') {
-        const npcName = typeof this.args[0] === 'string' ? this.args[0] : V.NPCList[this.args[0]]?.fullDescription;
-        if (npcName !== 'Sydney') return next();
-        const vow = C.npc.Sydney?.virginity.temple === true;
-        const result = next();
-        // 原版先判断誓约对象、梦境与身体部位，形态迁移只读取它结算后的悉尼本人状态。
-        maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sydney-fall ${vow}>>`);
-        return result;
-      }
+  wrap(maplebirch, 'takeNPCVirginity', function (next) {
+    const [target] = this.args;
+    const name = typeof target === 'string' ? target : V.NPCList[target]?.fullDescription;
+    if (name !== 'Sydney') return next();
+    const vow = C.npc.Sydney?.virginity.temple === true;
+    const result = next();
+    // 形态迁移读取原版结算后的誓约状态。
+    maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sydney-fall ${vow}>>`);
+    return result;
+  });
+
+  for (const name of ['combatInseminate', 'npcPregnancyRoll'] as const) {
+    wrap(maplebirch, name, function (next) {
       if (V.consensual !== 1) return next();
       const npc = name === 'combatInseminate' ? V.NPCList[this.args[0]] : undefined;
       const applies =

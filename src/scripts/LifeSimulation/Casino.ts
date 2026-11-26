@@ -43,22 +43,22 @@ export default function Casino(maplebirch: typeof window.maplebirch): void {
     { overwrite: true }
   );
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-holdem-table', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-holdem-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.holdem;
     if (game) return holdemView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-casino-watch-table', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-casino-watch-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.watch;
     if (game) return holdemView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-three-card-table', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-three-card-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.threeCard;
     if (game) return threeCardView(maplebirch, game);
   });
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-sic-bo-stage', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-sic-bo-stage', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.sicBo;
     if (game) return sicBoView(game);
   });

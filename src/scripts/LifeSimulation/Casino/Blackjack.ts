@@ -7,7 +7,7 @@ export default function Blackjack(maplebirch: typeof window.maplebirch): void {
     }
   });
 
-  maplebirch.tool.macro.defineS('deadwood-reblooms-blackjack-table', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-blackjack-table', () => {
     const game = maplebirch.get('LifeSimulation')?.casino.blackjack;
     if (!game) return;
     return new BlackjackView(maplebirch, game).root;

@@ -1,3 +1,4 @@
+import { wrap } from '../../compat/Framework';
 export default function (maplebirch: typeof window.maplebirch): void {
   // 饮品店使用独立地点，开店前查看空铺时仍显示原版街景。
   maplebirch.tool.patch.location.configure(
@@ -83,7 +84,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   // 谈妥反抗后在收租时并肩迎敌，首次胁迫罗宾的原版剧情仍优先。
   for (const name of ['rentdue', 'rentduerobin']) {
-    maplebirch.tool.macro.wrap(
+    wrap(
+      maplebirch,
       name,
       function (next) {
         if (!maplebirch.get('Romance')?.robin.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14 || V.rentThug?.anger >= 4)))

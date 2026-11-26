@@ -1,3 +1,4 @@
+import { wrap } from '../compat/Framework';
 import Random from './DeadwoodReblooms/Random';
 type FluidPart = Parameters<typeof maplebirch.npc.fluids.add>[1];
 type FluidType = NonNullable<Parameters<typeof maplebirch.npc.fluids.add>[3]>;
@@ -382,12 +383,7 @@ class LongerCombat {
       },
       'Longer Combat'
     );
-    const main = this.main.bind(this);
-
-    this.core.tool.macro.define('LongerCombat', function (this: any) {
-      const fragment = main();
-      this.output.append(fragment);
-    });
+    this.core.tool.defineS('LongerCombat', () => this.main());
 
     this.core.dynamic.regStateEvent('gate', 'LongerCombat', {
       output: 'LongerCombat',
@@ -405,23 +401,21 @@ class LongerCombat {
       }
     });
 
-    const tidyEjaculation = this.tidyEjaculation.bind(this);
-    const reset = (action: () => void): void => {
-      action();
-      this.reset();
-    };
-    for (const [name, action] of [
-      ['combatinit', reset],
-      ['endcombat', reset],
-      ['endevent', reset],
-      ['orgasm', this.orgasm.bind(this)],
-      ['ejaculation', this.npcOrgasm.bind(this)]
-    ] as const) {
-      this.core.tool.macro.wrap(name, function (next) {
-        action(next);
-        if (name === 'ejaculation') tidyEjaculation(this.output);
+    for (const name of ['combatinit', 'endcombat', 'endevent']) {
+      wrap(this.core, name, next => {
+        const result = next();
+        this.reset();
+        return result;
       });
     }
+    wrap(this.core, 'orgasm', next => this.orgasm(next));
+    const npcOrgasm = (next: () => void, output: ParentNode) => {
+      this.npcOrgasm(next);
+      this.tidyEjaculation(output);
+    };
+    wrap(this.core, 'ejaculation', function (next) {
+      npcOrgasm(next, this.output);
+    });
   }
 }
 

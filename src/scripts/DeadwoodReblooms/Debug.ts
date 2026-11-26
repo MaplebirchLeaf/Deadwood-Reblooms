@@ -105,7 +105,7 @@ const samples: readonly Sample[] = [
 ];
 
 export default function Debug(core: typeof maplebirch): void {
-  core.tool.macro.defineS('deadwood-reblooms-debug-journal', (sample?: string) => {
+  core.tool.defineS('deadwood-reblooms-debug-journal', (sample?: string) => {
     if (!V.debug) return;
     const { State, Wikifier } = core.SugarCube;
     // 预览通过 NPCName 读取人物，跳过会刷新真实衣着的侧栏派生属性。

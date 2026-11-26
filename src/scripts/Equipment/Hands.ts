@@ -1,15 +1,11 @@
+import { wrap } from '../../compat/Framework';
 export default function Hands(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.inject({
     widgetPassage: {
       'Widgets variablesStatic': [{ src: '<<set setup.wardrobeSkip to', applybefore: '<<run maplebirch.get("Equipment").hands.setup()>>\n', expected: 1 }],
       'Widgets Clothing': [
         // 损坏主手物品时，只检查该物品，副手鱼竿仍在，不应清除它的鱼饵。
-        { src: '<<if $worn.handheld.type.includes("fishing_rod")>>', to: '<<if Array.prototype.includes.call($worn.handheld.type, "fishing_rod")>>', expected: 1 },
-        {
-          srcmatch: /<<widget "ruined">>(?:(?!<<\/widget>>)[\s\S])*?<<handheldruined>>/,
-          applyafter: '\n\t<<generalRuined "handheld_left">>',
-          expected: 1
-        }
+        { src: '<<if $worn.handheld.type.includes("fishing_rod")>>', to: '<<if Array.prototype.includes.call($worn.handheld.type, "fishing_rod")>>', expected: 1 }
       ],
       'Widgets Wardrobe': [
         // 使用一个衣柜标签，两个内部槽仍交给原版存取，避免改写暂存记录。
@@ -116,29 +112,30 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     action: () => maplebirch.get('Equipment')?.hands.refresh()
   });
 
-  // 保留原版宏的上下文，装备前检查，变更后才刷新功能标签。
+  const isHand = (slot: unknown) => slot === 'handheld' || slot === 'handheld_left';
+  // 装备前检查另一只手，变更后刷新原版判断所需的功能标签。
   for (const name of ['generalWear', 'equipClothesItemFromDefault', 'generalWearFromWardrobe', 'generalOn', 'generalStoreon']) {
-    maplebirch.tool.macro.wrap(name, function (next) {
+    wrap(maplebirch, name, function (next) {
       const hands = maplebirch.get('Equipment')?.hands;
-      let slot = this.args[0];
+      const slot = this.args[name === 'generalStoreon' ? 1 : 0];
+      if (!hands || !isHand(slot)) return next();
       let item: Record<string, any> | undefined;
       if (name === 'generalWear' || name === 'equipClothesItemFromDefault') {
         item = typeof this.args[1] === 'string' ? setup.clothes[slot]?.find((held: any) => held.name === this.args[1]) : setup.clothes[slot]?.[this.args[1]];
       } else if (name === 'generalWearFromWardrobe') item = (window as typeof window & { selectWardrobe(): Record<string, any> }).selectWardrobe()[slot]?.[this.args[1]];
       else if (name === 'generalOn') item = V.carried[slot];
       else {
-        slot = this.args[1];
         const option = this.args[2];
         if (!['wardrobe', 'delete', 'return', 'check'].includes(option) && !V.wardrobes[option] && T.equipSkip?.[slot] !== true) {
           item = V.store[slot]?.find((held: any) => held.location === this.args[0]);
         }
       }
-      if (item && hands && !hands.prepare(item, slot)) {
+      if (item && !hands.prepare(item, slot)) {
         new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-hands-conflict>>');
         return;
       }
       const result = next();
-      if (['handheld', 'handheld_left'].includes(slot)) hands?.refresh();
+      hands.refresh();
       return result;
     });
   }
@@ -147,66 +144,68 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     ['generalStrip', 0],
     ['generalUndress', 1]
   ] as const) {
-    maplebirch.tool.macro.wrap(name, function (next) {
+    wrap(maplebirch, name, function (next) {
       const result = next();
-      if (['handheld', 'handheld_left'].includes(this.args[slotArg])) maplebirch.get('Equipment')?.hands.refresh();
+      if (isHand(this.args[slotArg])) maplebirch.get('Equipment')?.hands.refresh();
       return result;
     });
   }
 
-  maplebirch.tool.macro.wrap('generalRuined', function (next) {
+  wrap(maplebirch, 'generalRuined', function (next) {
     const slot = this.args[0];
-    const rod = ['handheld', 'handheld_left'].includes(slot) && Array.prototype.includes.call(V.worn[slot]?.type ?? [], 'fishing_rod');
+    const rod = isHand(slot) && Array.prototype.includes.call(V.worn[slot]?.type ?? [], 'fishing_rod');
     const result = next();
     if (rod && V.worn[slot]?.name === 'naked') delete V.fishing.currentBait;
     return result;
   });
 
-  // 快捷宏扩展两个槽，刷新由它们调用的通用宏负责，storeon 无需再次包装。
-  for (const name of ['handheldstrip', 'handheldundress', 'handheldon', 'storeonhandheld']) {
-    maplebirch.tool.macro.wrap(name, function (next) {
+  // 只有全身衣物损坏才顺带销毁副手，单独销毁主手的原版入口仍处理主手。
+  wrap(
+    maplebirch,
+    'ruined',
+    function (next) {
       const result = next();
-      if (!maplebirch.get('Equipment')) return result;
-      const args = this.args.map((value: unknown) => JSON.stringify(value) ?? 'undefined');
-      let code: string;
-      switch (name) {
-        case 'handheldstrip':
-          code = '<<generalStrip "handheld_left">>';
-          break;
-        case 'handheldon':
-          code = '<<generalOn "handheld_left">>';
-          break;
-        case 'handheldundress':
-          code = `<<generalUndress ${args[0]} "handheld_left">>`;
-          break;
-        default:
-          code = `<<generalStoreon ${args[0]} "handheld_left" ${args[1] ?? 'undefined'}>>`;
-      }
-      new maplebirch.SugarCube.Wikifier(this.output, code);
+      if (maplebirch.get('Equipment')) new maplebirch.SugarCube.Wikifier(this.output, '<<generalRuined "handheld_left">>');
+      return result;
+    },
+    'storyinit'
+  );
+
+  const argument = (value: unknown) => JSON.stringify(value) ?? 'undefined';
+  // 快捷宏负责两只手，通用宏负责实际存取和刷新。
+  for (const [name, widget] of [
+    ['handheldstrip', () => '<<generalStrip "handheld_left">>'],
+    ['handheldon', () => '<<generalOn "handheld_left">>'],
+    ['handheldundress', ([place]: unknown[]) => `<<generalUndress ${argument(place)} "handheld_left">>`],
+    ['storeonhandheld', ([place, option]: unknown[]) => `<<generalStoreon ${argument(place)} "handheld_left" ${argument(option)}>>`]
+  ] as const) {
+    wrap(maplebirch, name, function (next) {
+      const result = next();
+      if (maplebirch.get('Equipment')) new maplebirch.SugarCube.Wikifier(this.output, widget(this.args));
       return result;
     });
   }
 
   for (const name of ['wardrobeList', 'oldWardrobeList']) {
-    maplebirch.tool.macro.wrap(name, function (next) {
+    wrap(maplebirch, name, function (next) {
       const result = next();
       if (this.args[0] === 'handheld' && maplebirch.get('Equipment')) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-hands-stock>>');
       return result;
     });
   }
-  maplebirch.tool.macro.wrap('wardrobewear', function (next) {
+  wrap(maplebirch, 'wardrobewear', function (next) {
     const result = next();
     V.wear_handheld_left = 'none';
     maplebirch.get('Equipment')?.hands.refresh();
     return result;
   });
 
-  maplebirch.tool.macro.wrap('tryOnReset', function (next) {
+  wrap(maplebirch, 'tryOnReset', function (next) {
     const result = next();
     maplebirch.get('Equipment')?.hands.snapshot();
     return result;
   });
-  maplebirch.tool.macro.wrap('buyTryOnClothes', function (next) {
+  wrap(maplebirch, 'buyTryOnClothes', function (next) {
     maplebirch.get('Equipment')?.hands.snapshot();
     return next();
   });
