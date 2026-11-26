@@ -4,16 +4,19 @@
   <<set _motor_kind to _args[0], _motor_vehicle to _args[1]>>
   <<set _motor_policy to maplebirch.get('Finance').insurance.motor>>
   <<capture _motor_kind _motor_vehicle>>
-    <<if _motor_kind is 'liability'>>
-      <span class='gold'><<lanSwitch 'Third-party cover' '第三者责任险'>></span><br>
-    <<else>>
-      <span class='gold'><<lanSwitch 'Own damage cover' '车辆损失险'>></span><br>
-    <</if>>
+    <span class='gold'>
+      <<switch _motor_kind>>
+        <<case 'liability'>><<lanSwitch 'Third-party cover' '交强险'>>
+        <<case 'damage'>><<lanSwitch 'Own damage cover' '车损险'>>
+        <<case 'roadside'>><<lanSwitch 'Roadside cover' '道路救援'>>
+      <</switch>>
+    </span><br>
     <<lanSwitch 'Premium: ' '保费：'>><<printmoney `_motor_policy.premium(_motor_vehicle, _motor_kind)`>><br>
-    <<if _motor_kind is 'damage'>>
-      <<lanSwitch 'Excess per accident: ' '每起事故免赔额：'>><<printmoney `_motor_policy.excess(_motor_vehicle)`>>
-      | <<lanSwitch 'Pays above excess: ' '免赔额以上赔付：'>><<= _motor_policy.config.damage.percent>>%
-      | <<lanSwitch 'Limit per term: ' '每期赔付上限：'>><<printmoney _motor_policy.config.damage.limit>><br>
+    <<if _motor_kind isnot 'liability'>>
+      <<set _motor_terms to _motor_policy.config[_motor_kind]>>
+      <<lanSwitch 'Excess: ' '免赔额：'>><<printmoney `_motor_kind === 'damage' ? _motor_policy.excess(_motor_vehicle) : _motor_terms.excess`>>
+      | <<lanSwitch 'Pays above excess: ' '免赔额以上赔付：'>><<= _motor_terms.percent>>%
+      | <<lanSwitch 'Limit per term: ' '每期赔付上限：'>><<printmoney _motor_terms.limit>><br>
     <</if>>
     <<set _motor_periods to _motor_policy.periods(_motor_vehicle, _motor_kind)>>
     <<if !_motor_periods.length>><span class='blue'><<lanSwitch 'No policy.' '未投保。'>></span><br><</if>>
@@ -23,7 +26,8 @@
       <<elseif _motor_period.end_day lte Time.days>>
         <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-reblooms-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
       <<else>>
-        <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _motor_period.end_day>><br>
+        <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _motor_period.end_day>>
+        <<if _motor_kind is 'roadside' and _motor_period.paid gt 0>> | <<lanSwitch 'Rescue used' '本期救援已用'>><</if>><br>
       <</if>>
     <</for>>
     <<if (_motor_policy.atTransport or maplebirch.get('Finance').insurance.open) and _motor_policy.available(_motor_vehicle, _motor_kind)>>
@@ -49,10 +53,10 @@
 <<language>>
   <<option 'EN'>>
     A car or motorcycle needs third-party cover before it can go on public roads. It pays the other party for losses the policy covers.
-    Own damage cover helps with repairs after a collision on a private trip while sober. The garage takes the payout off your bill.
+    Own damage cover helps with collision repairs. Roadside cover pays towards one tyre repair per term. Both apply to private trips while sober.
   <<option 'CN'>>
-    汽车和摩托车上路前得买第三者责任险。发生事故时，保险会按条款赔偿对方。
-    车辆损失险分担你自己的碰撞维修费，只保清醒驾驶的私人行程。修理厂会从账单中扣除赔款。
+    汽车和摩托车上公路前得买交强险，发生承保事故时由保险赔偿对方。
+    车损险分担碰撞维修费，道路救援每期分担一次路边补胎费。两项都适用于清醒驾驶的私人行程。
 <</language>><br><br>
 <<language>>
   <<option 'EN'>>
@@ -67,8 +71,9 @@
   <<if !_motor.atTransport or _motor_vehicle.id is $Finance.insurance.motor_vehicle>>
     <<set _motor_name to maplebirch.get('Transport').label(_motor_vehicle)>>
     <<deadwood-reblooms-card _motor_name _motor_name>>
-      <<deadwood-reblooms-motor-policy 'liability' _motor_vehicle>><br>
-      <<deadwood-reblooms-motor-policy 'damage' _motor_vehicle>>
+      <<for _motor_kind range _motor.covers>>
+        <<deadwood-reblooms-motor-policy _motor_kind _motor_vehicle>>
+      <</for>>
     <</deadwood-reblooms-card>>
   <</if>>
 <</for>>

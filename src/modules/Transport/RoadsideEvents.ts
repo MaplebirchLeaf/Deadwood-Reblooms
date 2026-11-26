@@ -1,5 +1,4 @@
 import Random from '../DeadwoodReblooms/Random';
-import type { InsuranceCover } from '../Finance/Insurance/Insurance';
 import type Transport from '../Transport';
 import type { Vehicle } from './Catalog';
 
@@ -18,7 +17,7 @@ export interface RoadsideEvent {
   handover?: boolean;
   /** 本次路障战中实际协助过的乘客，供结束清理后的叙述使用。 */
   support?: string[];
-  rescue?: { subject: string; cover: InsuranceCover; paid?: number };
+  rescue?: { start_day: number; paid?: number };
   liability?: number;
   outcome?:
     | 'wait'
@@ -191,7 +190,6 @@ export default class RoadsideEvents {
       trip.taxi ||
       trip.commute ||
       transport.taxi.active ||
-      transport.model?.kind !== 'motor_vehicle' ||
       !vehicle ||
       vehicle.id <= 0 ||
       vehicle.id !== trip.vehicle ||
@@ -200,10 +198,8 @@ export default class RoadsideEvents {
     )
       return;
     if (this.contractUse(vehicle)) return;
-    const passengers = trip.passengers.filter(name => transport.state.passengers.includes(name));
-    const insurance = transport.core.get('Finance')?.insurance;
-    const rescue = insurance?.recordRoadside(passengers, this.punctureCost);
-    if (rescue) event.rescue = rescue;
+    const start = transport.core.get('Finance')?.insurance.motor.roadsideStart(vehicle);
+    if (start !== undefined) event.rescue = { start_day: start };
   }
 
   public get punctureCost(): number {
@@ -211,9 +207,13 @@ export default class RoadsideEvents {
   }
 
   public get puncturePrice(): number {
-    const rescue = this.transport.state.trip?.event?.rescue;
-    const benefit = rescue ? this.transport.core.get('Finance')?.insurance.benefit('roadside', rescue.subject, rescue.cover) : 0;
-    return this.punctureCost - (benefit ?? 0);
+    const { vehicle, state, core } = this.transport;
+    const trip = state.trip;
+    const rescue = trip?.event?.rescue;
+    const cost = this.punctureCost;
+    if (!rescue || !vehicle || vehicle.id !== trip?.vehicle) return cost;
+    const benefit = core.get('Finance')?.insurance.motor.roadsideBenefit(vehicle, rescue.start_day, cost);
+    return cost - (benefit ?? 0);
   }
 
   private contractUse(vehicle: Vehicle): boolean {
@@ -313,7 +313,7 @@ export default class RoadsideEvents {
         if (collision) transport.core.get('Countryside')?.orchard.freight.damage(vehicle.id, before - vehicle.condition, sober && !trip.taxi);
         const motor = transport.core.get('Finance')?.insurance.motor;
         if (motor && !trip.taxi && motor.required(vehicle)) {
-          if (trip.cover_day !== undefined && event.kind === 'traffic' && transport.model!.kind === 'motor_vehicle' && motor.liability(vehicle, 8500, trip.cover_day)) {
+          if (trip.cover_day !== undefined && event.kind === 'traffic' && motor.liability(vehicle, 8500, trip.cover_day)) {
             event.liability = 8500;
           }
           if (collision && sober && !this.contractUse(vehicle)) {
@@ -362,7 +362,7 @@ export default class RoadsideEvents {
         return false;
       }
       if (event.rescue && price < this.punctureCost) {
-        event.rescue.paid = transport.core.get('Finance')?.insurance.claim('roadside', event.rescue.subject, event.rescue.cover);
+        event.rescue.paid = transport.core.get('Finance')?.insurance.motor.claimRoadside(vehicle, event.rescue.start_day, this.punctureCost);
       }
       event.outcome = 'collected';
       minutes = 30;

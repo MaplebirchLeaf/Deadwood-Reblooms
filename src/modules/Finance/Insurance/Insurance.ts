@@ -74,37 +74,6 @@ export default class Insurance {
     return product === 'cargo' ? subject !== 'farm' : product === 'machine' || product === 'injury' || product === 'credit';
   }
 
-  public get roadsidePartners(): string[] {
-    return this.finance.realEstate.residentProfiles.map(profile => profile.id).filter(name => this.periods('roadside', name).length || this.roadsideEligible(name));
-  }
-
-  private roadsidePartner(name: string): boolean {
-    const npc = C.npc[name];
-    if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
-    return (name === 'Sydney' && V.templePromised === 'Sydney') || (!!this.finance.realEstate.residenceOf(name) && window.isLoveInterest(name));
-  }
-
-  private roadsideEligible(name: string): boolean {
-    const transport = this.finance.core.get('Transport');
-    // 目前可发生道路事故的伴侣同行均从同住住处安排；学校与神殿接送沿用原版动线。
-    if (!transport?.state.school.motor_vehicle.licensed || !this.roadsidePartner(name) || !this.finance.realEstate.residenceOf(name)) return false;
-    return transport.state.vehicles.some(
-      vehicle =>
-        !vehicle.stolen &&
-        vehicle.condition >= 40 &&
-        (vehicle.arrears ?? 0) === 0 &&
-        transport.catalog.models.some(model => model.id === vehicle.model && model.kind === 'motor_vehicle' && model.seats > 0)
-    );
-  }
-
-  public recordRoadside(names: readonly string[], full: number): { subject: string; cover: InsuranceCover } | undefined {
-    for (const subject of names) {
-      if (!this.roadsidePartner(subject)) continue;
-      const cover = this.record('roadside', subject, full, this.today);
-      if (cover && this.benefit('roadside', subject, cover) > 0) return { subject, cover };
-    }
-  }
-
   public plan(product: InsuranceProduct, subject: string) {
     return product === 'cargo' && subject === 'farm' ? terms.products.cargo.farm : terms.products[product];
   }
@@ -118,7 +87,6 @@ export default class Insurance {
     const latest = this.periods(product, subject).at(-1);
     if (latest && (this.today < latest.start_day || this.today < latest.end_day - terms.renewal_days)) return 'covered';
     const renewing = latest !== undefined && this.today < latest.end_day;
-    if (product === 'roadside') return this.roadsideEligible(subject) ? 'ok' : 'unavailable';
     if (product === 'cargo' && subject === 'farm') {
       const orchard = this.finance.core.get('Countryside')?.orchard;
       if (!this.finance.core.get('Transport') || !V.Countryside?.orchard || !orchard?.available('farm')) return 'unavailable';
@@ -234,7 +202,7 @@ export default class Insurance {
     if (!policy || day >= policy.end_day + terms.report_days) return;
     if (product === 'credit') {
       if (cover.invoice === undefined || policy.claimed_invoices?.includes(cover.invoice)) return;
-    } else if (policy.last_claim_day !== null && (product === 'medical' || product === 'roadside' || policy.last_claim_day >= cover.day)) return;
+    } else if (policy.last_claim_day !== null && (product === 'medical' || policy.last_claim_day >= cover.day)) return;
     return { policy, cover, amount: Math.max(0, Math.min(cover.amount, policy.limit - policy.paid)) };
   }
 }
