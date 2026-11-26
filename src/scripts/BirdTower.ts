@@ -1,3 +1,4 @@
+import { wrap } from '../compat/Framework';
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.patch.traits.add({
@@ -66,7 +67,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
       'Bird Tower Build': [
         {
           src: '<<towerBuildOption nest>>',
-          applyafter: '<<if $BirdTower.nest.hinted>><<towerBuildOption otherNest>><</if>>',
+          applyafter: '<<if $BirdTower.nest.hinted>><<towerBuildOption otherNest>><</if>><<deadwood-reblooms-birdtower-windbreak-build>>',
           expected: 1
         },
         {
@@ -92,7 +93,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
       'Bird Tower': [
         {
           src: '<<if $bird.clean gte 100>>',
-          applybefore: '<<deadwood-reblooms-birdtower-nest-link>>',
+          applybefore: '<<deadwood-reblooms-birdtower-nest-link>><<deadwood-reblooms-birdtower-windbreak-link>>',
           expected: 1
         },
         {
@@ -163,7 +164,8 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
   });
 
   // 鹰崽使用扩展活动，其它孩子仍由原版宏处理。
-  maplebirch.tool.macro.wrap(
+  wrap(
+    maplebirch,
     'updateChildActivity',
     function (next) {
       const childId = this.args[0];

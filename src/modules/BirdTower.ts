@@ -1,5 +1,6 @@
 import Random from './DeadwoodReblooms/Random';
 import Achievements from './Achievements';
+import Windbreak from './BirdTower/Windbreak';
 import Module from './Module';
 import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, DEFAULT_BIRD_TOWER_STATE, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
 
@@ -32,6 +33,7 @@ interface HawkChild {
 
 /** 鹰崽成长、性格、喂食与随行狩猎的全部逻辑。 */
 class BirdTower extends Module {
+  public readonly windbreak = new Windbreak(this);
   public returned: { id: number; loot: string }[] = [];
 
   public constructor(core: typeof maplebirch) {
@@ -151,7 +153,16 @@ class BirdTower extends Module {
 
   /** 只列出巢里还没吃够当天份额的小鹰。 */
   public get hungry(): HawkChild[] {
-    return this.at('tower').filter(child => this.needsFood(child));
+    return this.at('tower').filter(child => child.development.activity !== 'hunting' && this.needsFood(child));
+  }
+
+  private mealCost(children: HawkChild[]): number {
+    return !children.length ? 0 : children.some(child => getChildDays(child.childId) >= 35) ? children.length : 1;
+  }
+
+  public get canFeedAll(): boolean {
+    const cost = this.mealCost(this.hungry);
+    return cost > 0 && V.bird.materials.lurkers >= cost;
   }
 
   /** 普通喂食、逐只喂食和分食共用库存检查与成长记录。 */
@@ -162,7 +173,7 @@ class BirdTower extends Module {
     const receipt: BirdTowerState['feeding'] = { ids: [], spent: 0, remaining: stock, waiting: hungry.map(child => child.childId) };
     this.state.feeding = receipt;
     if (!children.length || !(stock > 0)) return [];
-    const cost = typeof target === 'number' || !children.some(child => getChildDays(child.childId) >= 35) ? 1 : children.length;
+    const cost = typeof target === 'number' ? 1 : this.mealCost(children);
     if (target !== 'share' && stock < cost) return [];
     const spent = target === 'share' ? Math.min(stock, cost) : cost;
     const portion = spent / cost;

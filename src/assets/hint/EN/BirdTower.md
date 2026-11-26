@@ -29,6 +29,10 @@ Guide your chicks through their first flight and first hunt to gain **Falconer**
 
 When the tower offers a new nest, build and improve it through the upgrade menu. You can keep visiting the children there.
 
+Return in the rain while the Great Hawk and the hatched chicks are by the nest to spot a place for a windbreak. Cover the holes in the roof first, then use two wood and one fabric under **Improve the tower** to build it. You can feed the chicks there or sit with them for ten minutes once a day.
+
+At the windbreak, you can leave one meal to the Great Hawk. When you return, they serve a meal from the nest's stock if they are home and able to care for the chicks. They'll wait if there isn't enough food, and only serve one meal this way per day.
+
 See **Statistics → Mod statistics → Bird Tower** for hatched chicks, first flight, first hunt and the new nest.
 
 ### Feats

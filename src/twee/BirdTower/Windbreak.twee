@@ -1,0 +1,83 @@
+:: Deadwood Reblooms BirdTower Windbreak Widgets [widget]
+
+<<widget 'deadwood-reblooms-birdtower-windbreak-link'>>
+  <<set _windbreak to maplebirch.get('BirdTower')?.windbreak>>
+  <<if _windbreak?.notice()>>
+    <<language>>
+      <<option 'EN'>>
+        Rain blows in through a gap in the stone. A chick presses close to the wall. The Great Hawk shuffles across to block the draught, then taps the ledge. There’s room to put something there that will hold.
+      <<option 'CN'>>
+        雨从石缝里吹进来。一只小鹰紧挨着墙根，羽毛都被吹乱了。巨鹰挪过去，用翅膀挡住风，又低头啄了啄旁边的石沿。那儿够宽，可以搭个结实的挡风处。
+    <</language>><br><br>
+  <</if>>
+  <<if _windbreak?.available>>
+    <<if _windbreak.feedOnReturn()>>
+      <<lanSwitch 'The Great Hawk shares out the meat under the windbreak. The chicks are already eating by the time you reach the nest.' '巨鹰在挡风栖台下分好了潜伏者肉。你走到巢边时，小鹰已经吃上了。'>><br><br>
+    <</if>>
+    <<babyhawkicon 'children'>><<lanLink ['Go to the windbreak', '去挡风栖台'] 'Deadwood Reblooms BirdTower Windbreak'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-windbreak-build'>>
+  <<if $BirdTower.nest.windbreak is 'planned'>>
+    <<set _windbreak to maplebirch.get('BirdTower').windbreak>>
+    <div>
+      <span class='teal'><<lanSwitch 'Windbreak by the nest' '巢边的挡风栖台'>></span><br>
+      <<if $bird.upgrades.shelter lt 1>>
+        <<lanSwitch 'Cover the holes in the roof first.' '先把塔顶漏雨的地方遮住。'>><br>
+      <</if>>
+      <<birdicon 'wood'>><<lanSwitch 'Wood' '木材'>> <<= $bird.materials.wood>> / <<= _windbreak.materials.wood>>
+      <<birdicon 'fabric'>><<lanSwitch 'Fabric' '布料'>> <<= $bird.materials.fabric>> / <<= _windbreak.materials.fabric>><br>
+      <<if _windbreak.canBuild>>
+        <<choreicon 'fix'>><<lanLink ['Build a windbreak (0:30)', '搭起挡风栖台 (0:30)']>>
+          <<if _windbreak.canBuild>>
+            <<bird_pass 30>>
+            <<if _windbreak.build()>><<goto 'Deadwood Reblooms BirdTower Windbreak'>><</if>>
+          <</if>>
+        <</lanLink>><br>
+      <</if>>
+    </div>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms BirdTower Windbreak
+<<set $location to 'tower'>><<setTowerTemp>><<effects>>
+<<set _windbreak to maplebirch.get('BirdTower')?.windbreak>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if _windbreak?.available>>
+  <<if _windbreak.raining>>
+    <<lanSwitch 'Rain taps on the stretched cloth. Below it, the ledge is dry and the chicks can spread out again.' '雨点敲着绷紧的布。底下的石台还是干的，小鹰终于不用挤成一团了。'>>
+  <<else>>
+    <<lanSwitch 'A strip of canvas shades the ledge by the nest. The chicks hop up and down along it.' '一块布给巢边的石台遮了荫。小鹰沿着台子蹦上蹦下。'>>
+  <</if>><br><br>
+  <<if _windbreak.canFeed>>
+    <<birdicon 'lurkers'>><<lanLink ['Feed the chicks', '喂小鹰']>>
+      <<if _windbreak.feed()>><<goto 'Deadwood Reblooms BirdTower Hunt End Food'>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if $BirdTower.daily.windbreak_care>>
+    <<lanSwitch 'A chick dozes against your leg. Its claws slacken on the edge of the ledge.' '一只小鹰挨着你的腿打瞌睡，攥住石台边缘的爪子慢慢松了下来。'>><br>
+  <<else>>
+    <<lanLink ['Sit with the chicks (0:10)', '陪小鹰待一会儿 (0:10)']>>
+      <<if _windbreak.available and !$BirdTower.daily.windbreak_care>>
+        <<bird_pass 10>>
+        <<if _windbreak.available and !$BirdTower.daily.windbreak_care>>
+          <<set $BirdTower.daily.windbreak_care to true>><<stress -3>><<goto 'Deadwood Reblooms BirdTower Windbreak'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<lanSwitch 'If the Great Hawk is home when you return, they can feed the chicks one meal a day from the nest’s stock.' '回塔时若巨鹰在家，可以让巨鹰每天从巢里存下的猎物中喂小鹰一餐。'>><br>
+  <<set _auto_feed to $BirdTower.nest.auto_feed>>
+  <<capture _auto_feed>>
+    <<lanLink `_auto_feed ? ['Feed them yourself', '改回自己喂'] : ['Leave one meal to the Great Hawk', '让巨鹰负责一餐']`>>
+      <<if _windbreak.available and $BirdTower.nest.auto_feed is _auto_feed>>
+        <<set $BirdTower.nest.auto_feed to !_auto_feed>><<goto 'Deadwood Reblooms BirdTower Windbreak'>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+  <br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the tower', '回塔里'] 'Bird Tower'>><</lanLink>>

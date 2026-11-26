@@ -44,6 +44,8 @@ export interface BirdTowerState {
   nest: {
     /** 是否已经提示过可以建造新巢。 */
     hinted: boolean;
+    windbreak: 'unseen' | 'planned' | 'built';
+    auto_feed: boolean;
   };
   /** 孤儿小鹰的金戒指支线。 */
   ring: {
@@ -61,6 +63,8 @@ export interface BirdTowerState {
     /** 独自狩猎时小鹰请求同行是否已触发。 */
     hunt_ask: boolean;
     sex_help: boolean;
+    windbreak_fed: boolean;
+    windbreak_care: boolean;
   };
   /** 最近一次玩家主动喂食的回执，结果页只读取，不再次消费库存。 */
   feeding: {
@@ -98,7 +102,9 @@ export const DEFAULT_BIRD_TOWER_STATE: BirdTowerState = {
     milk: false
   },
   nest: {
-    hinted: false
+    hinted: false,
+    windbreak: 'unseen',
+    auto_feed: false
   },
   ring: {
     kept: 0,
@@ -108,7 +114,9 @@ export const DEFAULT_BIRD_TOWER_STATE: BirdTowerState = {
     at_tower: false,
     moor_event: false,
     hunt_ask: false,
-    sex_help: false
+    sex_help: false,
+    windbreak_fed: false,
+    windbreak_care: false
   },
   feeding: {
     ids: [],
