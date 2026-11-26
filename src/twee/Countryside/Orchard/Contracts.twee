@@ -9,7 +9,19 @@
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><<exit>>
 <</if>>
 <<npc Alex>><<person1>>
-<<if $Countryside.orchard.farm_contract?.status is 'pending'>>
+<<set _freight to _contract_orchard.freight, _contract_day to $Countryside.orchard.contract_day>>
+<<if _freight.cargo>>
+  <<if Time.days gt _freight.contract.deadline>>
+    <span class='blue'><<lanSwitch 'The order has expired. You can still take the sound fruit back from the vehicle.' '订单过期了。还完好的水果可以到车旁取回来。'>></span>
+  <<else>>
+    <<lanSwitch 'The crates are on your vehicle. Take them to the docks for the receiver to sign.' '货已经装车。开到码头，让收货人在单子上签字。'>>
+  <</if>><br><br>
+  <<capture _contract_day>>
+    <<lanLink ['Write off the load', '放弃这批货']>>
+      <<if maplebirch.get('Countryside')?.orchard.freight.abandon(_contract_day)>><<goto 'Deadwood Reblooms Orchard Farm Contract'>><</if>>
+    <</lanLink>>
+  <</capture>><br>
+<<elseif $Countryside.orchard.farm_contract?.status is 'pending'>>
   <<language>>
     <<option 'EN'>>
       <<if $Countryside.orchard.contracts_completed gte 3>>
@@ -36,6 +48,22 @@
         <<pass _contract_minutes>>
       <</if>>
     <</lanLink>><br>
+    <<if _freight.vehicles.length>>
+      <br><<lanSwitch 'Deliver it yourself for an extra tenth on the fruit they accept.' '自己送到码头，签收的水果多给一成货款。'>><br>
+      <<for _cargo_vehicle range _freight.vehicles>>
+        <<capture _cargo_vehicle _contract_day>>
+          <<icon 'cargo-stack.png'>><<lanLink ['Load your ' + maplebirch.get('Transport').label(_cargo_vehicle) + ' (0:10)', '装上' + maplebirch.get('Transport').label(_cargo_vehicle) + ' (0:10)']>>
+            <<set _freight to maplebirch.get('Countryside')?.orchard.freight>>
+            <<if _freight?.canLoad(_contract_day, _cargo_vehicle.id)>>
+              <<pass 10>>
+              <<if _freight.load(_contract_day, _cargo_vehicle.id)>><<goto 'Deadwood Reblooms Orchard Farm Contract'>><</if>>
+            <</if>>
+          <</lanLink>><br>
+        <</capture>>
+      <</for>>
+    <<elseif maplebirch.get('Transport')>>
+      <span class='blue'><<lanSwitch 'To deliver it yourself, park a vehicle with enough load space at the farmland.' '想自己送货，先把能装下这批水果的车停在农田。'>></span><br>
+    <</if>>
   <<else>>
     <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _contract_fruit_available>> / <<= $Countryside.orchard.farm_contract.amount>></span><br>
   <</if>>
@@ -138,7 +166,7 @@
           <<if $Countryside.orchard.contracts_completed is 1>>
             艾利克斯拍了拍最上面的箱子。“都齐了。辛苦你跑这一趟。”
           <<elseif $Countryside.orchard.contracts_completed gte 3>>
-            “齐了。你这一趟，我就少操一份心了。”
+            “齐了。有你送货，我就少操一份心。”
           <<else>>
             “齐了。这车货也能按时发了。谢了。”
           <</if>>

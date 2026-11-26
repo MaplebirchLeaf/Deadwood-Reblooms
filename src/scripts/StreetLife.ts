@@ -38,6 +38,14 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   });
   maplebirch.tool.inject({
     locationPassage: {
+      "Head's Office": [
+        {
+          // 对话只加在已获准面见礼顿的两个普通分支。
+          srcmatch: /<<if \$headdrive is 1 and \$headnodetention isnot 1/g,
+          applybefore: '<<deadwood-reblooms-street-leighton-link>>\n\t\t\t',
+          expected: 2
+        }
+      ],
       'Shopping Centre Sneak': [
         {
           src: '<<crimeUp 20 "trespassing">><</link>><<crime "trespassing">>',
@@ -79,7 +87,11 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   );
   Detective(maplebirch);
   SmugglerPub(maplebirch);
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-detective-link', passage: 'Police Station' });
+  maplebirch.tool.addTo(
+    'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-street-detective-link', passage: 'Police Station' },
+    { widget: 'deadwood-reblooms-missing-freight-link', passage: ['Docks', 'Mer Street', 'Police Station'] }
+  );
   maplebirch.tool.addTo('ReputationModify', 'deadwood-reblooms-street-police-reputation');
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
   // 强制转场只收束本案敌人，原版逮捕、昏倒和救援仍先执行。

@@ -1,3 +1,4 @@
+import { wrap } from '../../compat/Framework';
 import OrchardView from './Orchard/View';
 import Kitchen from './Orchard/Kitchen';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
@@ -9,7 +10,8 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },
     { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
-    { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' }
+    { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' },
+    { widget: 'deadwood-reblooms-orchard-freight-links', passage: ['Docks', 'Deadwood Reblooms Transport Menu'] }
   );
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
@@ -116,7 +118,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
 
   // 保留原版宏的参数、输出和逻辑，只在采摘成功或花园取得酸橙后检查种源。
   for (const name of ['tending_pick', 'wearProp'] as const) {
-    maplebirch.tool.macro.wrap(name, function (next) {
+    wrap(maplebirch, name, function (next) {
       const type = this.args[0];
       const before = V.foodstuff[type]?.amount ?? 0;
       const result = next();
@@ -135,7 +137,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   }
 
   // 由框架安排宏的安装时机，并把返回的地图节点插入输出。
-  maplebirch.tool.macro.defineS('deadwood-reblooms-orchard-map', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-orchard-map', () => {
     const orchard = maplebirch.get('Countryside')?.orchard;
     if (!orchard) return;
     const site = orchard.state.site;

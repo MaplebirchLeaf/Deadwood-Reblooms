@@ -1,0 +1,78 @@
+:: Deadwood Reblooms Farm Sluice Widgets [widget]
+
+<<widget 'deadwood-reblooms-farm-sluice-link'>>
+  <<if maplebirch.get('Countryside')?.sluiceOpen>>
+    <<set _sluice_clock to Time.date.timeStamp>>
+    <<capture _sluice_clock>>
+      <<icon 'farm-sluice.png'>><<lanLink ['Head to the old sluice (0:02)', '去旧闸口 (0:02)']>>
+        <<if maplebirch.get('Countryside')?.sluiceOpen and $passage is 'Farmland' and Time.date.timeStamp is _sluice_clock>>
+          <<pass 2>><<goto 'Deadwood Reblooms Farm Sluice'>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Farm Sluice
+<<set $location to 'farm', $outside to 1>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><<run resetFishingCatchState()>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if $bus isnot 'fishingDeadwoodSluice'>>
+  <<run resetFishingCatchState()>>
+  <<set $bus to 'fishingDeadwoodSluice'>>
+<</if>>
+<<set _sluice to maplebirch.get('Countryside')>>
+<<if $fishingHookedFish>>
+  <<set _sluice_fish to $fishingHookedFish.type, _sluice_name to setup.foodstuff[_sluice_fish].name>>
+  <<wearProp `'caught-' + _sluice_fish`>>
+  <<lanSwitch 'Your float dips under. You lift the fish out over the bank.' '浮漂猛地一沉。你提起竿，把鱼甩到岸上。'>><br>
+  <<foodstufficon _sluice_fish>><<= _sluice_name>> · <<= $fishingHookedFish.size>> cm<br><br>
+  <<capture _sluice_fish>>
+    <<lanLink ['Keep the fish', '收好鱼']>>
+      <<if $passage is 'Deadwood Reblooms Farm Sluice' and $fishingHookedFish?.type is _sluice_fish>>
+        <<tending_give _sluice_fish 1>><<run resetFishingCatchState()>><<goto 'Deadwood Reblooms Farm Sluice'>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+  <<lanLink ['Put it back', '把鱼放回去']>>
+    <<if $passage is 'Deadwood Reblooms Farm Sluice' and $fishingHookedFish>><<run resetFishingCatchState()>><<goto 'Deadwood Reblooms Farm Sluice'>><</if>>
+  <</lanLink>><br>
+<<elseif _sluice?.sluiceOpen>>
+  <<run V.fishing.locationsFound.pushUnique($bus)>>
+  <<lanSwitch 'Water slips under the old gate and curls back between the reeds. You can see small shadows holding just out of the current.' '水从老闸门底下淌过，在芦苇间打了个转。水流旁停着几道小小的鱼影。'>><br><br>
+  <<if canStartFishing()>>
+    <<wearActiveFishingRodProp>>
+    <<run rollFishPopulation($bus)>><<set _fishingEditBaitEnabled to true>>
+    <<set _sluice_clock to Time.date.timeStamp>>
+    <<capture _sluice_clock>>
+      <<lanLink ['Wait for a bite (0:05)', '等鱼上钩 (0:05)']>>
+        <<if $passage is 'Deadwood Reblooms Farm Sluice' and !$fishingHookedFish and _sluice.sluiceOpen and canStartFishing() and Time.date.timeStamp is _sluice_clock>>
+          <<pass 5>>
+          <<if _sluice.sluiceOpen and canStartFishing()>>
+            <<set $fishing.waitsSinceLastCatch++>>
+            <<if weightedRandom(['bite', fishingCatchEventWeight($bus, 4)], ['wait', 10]) is 'bite'>>
+              <<set $fishingHookedFish to rollFish($bus)>>
+              <<run onBaitLoss()>>
+              <<run updateFishRecord($fishingHookedFish.type, $fishingHookedFish.size, $bus)>>
+            <</if>>
+          <</if>>
+          <<goto 'Deadwood Reblooms Farm Sluice'>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+    <<if $options.fishingBaitSelection is 'dropdown'>>
+      <<baitMobileDropdown>><br>
+    <<elseif $options.images isnot 1>>
+      <<lanLink ['Change bait', '换鱼饵']>><<run openBaitOverlay()>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'The bend would be a fine place to cast a line.' '这一弯水正适合下竿。'>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'You turn back from the gate. You can try the water when the fields are quiet and it is light again.' '你在闸门前折了回来。等天亮、田里安静了，再来试试这段水。'>><br>
+<</if>>
+<br>
+<<getouticon>><<lanLink ['Back to the fields', '回农田'] 'Farmland'>>
+  <<run resetFishingCatchState()>><<set $eventskip to 1>>
+<</lanLink>>

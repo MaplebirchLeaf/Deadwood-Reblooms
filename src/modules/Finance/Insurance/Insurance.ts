@@ -70,6 +70,10 @@ export default class Insurance {
     return V.Finance.industry.factories.find(site => String(site.site) === subject);
   }
 
+  private usesFactory(product: InsuranceProduct, subject: string): boolean {
+    return product === 'cargo' ? subject !== 'farm' : product === 'machine' || product === 'injury' || product === 'credit';
+  }
+
   public get roadsidePartners(): string[] {
     return this.finance.realEstate.residentProfiles.map(profile => profile.id).filter(name => this.periods('roadside', name).length || this.roadsideEligible(name));
   }
@@ -101,8 +105,12 @@ export default class Insurance {
     }
   }
 
+  public plan(product: InsuranceProduct, subject: string) {
+    return product === 'cargo' && subject === 'farm' ? terms.products.cargo.farm : terms.products[product];
+  }
+
   public premium(product: InsuranceProduct, subject: string): number {
-    const config = terms.products[product];
+    const config = this.plan(product, subject);
     return config.premium || Math.ceil((this.finance.realEstate.rentalRepairCost(subject) * config.premium_rate) / 100);
   }
 
@@ -111,6 +119,11 @@ export default class Insurance {
     if (latest && (this.today < latest.start_day || this.today < latest.end_day - terms.renewal_days)) return 'covered';
     const renewing = latest !== undefined && this.today < latest.end_day;
     if (product === 'roadside') return this.roadsideEligible(subject) ? 'ok' : 'unavailable';
+    if (product === 'cargo' && subject === 'farm') {
+      const orchard = this.finance.core.get('Countryside')?.orchard;
+      if (!this.finance.core.get('Transport') || !V.Countryside?.orchard || !orchard?.available('farm')) return 'unavailable';
+      return !renewing && orchard.freight.cargo?.damaged ? 'known-risk' : 'ok';
+    }
     if (product === 'medical') {
       if (subject !== 'player') return 'unavailable';
       return !renewing && this.finance.medical.hasCondition ? 'known-risk' : 'ok';
@@ -136,7 +149,7 @@ export default class Insurance {
     const status = this.status(product, subject);
     if (status !== 'ok') return status;
     const premium = this.premium(product, subject);
-    if (product !== 'rental' && product !== 'medical' && product !== 'roadside') {
+    if (this.usesFactory(product, subject)) {
       const factory = this.factory(subject);
       if (!factory?.owned) return 'unavailable';
       if (factory.cash < premium) return 'insufficient-factory';
@@ -149,7 +162,7 @@ export default class Insurance {
     const periods = this.periods(product, subject);
     const latest = periods.at(-1);
     const start_day = latest && this.today < latest.end_day ? latest.end_day : this.today + terms.waiting_days;
-    const { excess, percent, limit } = terms.products[product];
+    const { excess, percent, limit } = this.plan(product, subject);
     this.state.policies[`${product}:${subject}`] = [
       ...periods,
       {
@@ -170,7 +183,7 @@ export default class Insurance {
     const periods = this.periods(product, subject);
     const policy = periods.at(-1);
     if (!this.atDesk || !policy || this.today >= policy.start_day) return false;
-    if (product !== 'rental' && product !== 'medical' && product !== 'roadside') {
+    if (this.usesFactory(product, subject)) {
       const factory = this.factory(subject);
       if (!factory?.owned) return false;
       factory.cash += policy.premium;

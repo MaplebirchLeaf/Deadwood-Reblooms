@@ -26,23 +26,23 @@
 <<widget 'deadwood-reblooms-insurance-offer'>>
   <<set _insurance_product to _args[0], _insurance_subject to _args[1]>>
   <<set _insurance to maplebirch.get('Finance').insurance>>
-  <<set _insurance_config to _insurance.terms.products[_insurance_product]>>
+  <<set _insurance_config to _insurance.plan(_insurance_product, _insurance_subject)>>
   <<capture _insurance_product _insurance_subject>>
     <<switch _insurance_product>>
       <<case 'rental'>>
-        <<lanSwitch 'Rental leak cover' '出租房漏水险'>>
+        <<lanSwitch 'Rental property cover' '出租房险'>>
       <<case 'machine'>>
-        <<lanSwitch 'Machinery breakdown cover' '设备故障险'>>
+        <<lanSwitch 'Machinery cover' '设备险'>>
       <<case 'injury'>>
-        <<lanSwitch 'Workplace injury cover' '工伤补偿险'>>
+        <<lanSwitch 'Workplace injury cover' '工伤险'>>
       <<case 'cargo'>>
-        <<lanSwitch 'Factory cargo cover' '工厂货损险'>>
+        <<lanSwitch 'Cargo cover' '货运险'>>
       <<case 'credit'>>
         <<lanSwitch 'Trade credit cover' '商业信用险'>>
       <<case 'medical'>>
-        <<lanSwitch 'Private treatment cover' '自费治疗险'>>
+        <<lanSwitch 'Medical cover' '医疗险'>>
       <<case 'roadside'>>
-        <<lanSwitch 'Companion roadside cover' '伴侣同行救援险'>>
+        <<lanSwitch 'Roadside cover' '道路救援险'>>
     <</switch>><br>
     <<switch _insurance_product>>
       <<case 'rental'>>
@@ -52,7 +52,7 @@
       <<case 'injury'>>
         <<lanSwitch 'Pays towards treatment and lost wages if a worker is injured during normal production.' '工人在正常生产中受伤时，保险会分担治疗费和误工费。'>>
       <<case 'cargo'>>
-        <<lanSwitch 'Pays towards replacements for goods damaged while filling a lawful factory order during normal production.' '正常生产中，合法订单的货物受损时，保险会分担补货费。'>>
+        <<lanSwitch 'Pays towards actual losses when goods on a lawful order are damaged.' '合法订单的货物受损时，按实际货损赔付。'>>
       <<case 'credit'>>
         <<language>>
           <<option 'EN'>>
@@ -122,11 +122,11 @@
 <</if>>
 <<language>>
   <<option 'EN'>>
-    New personal, rental and factory cover starts in <<= _insurance_finance.insurance.terms.waiting_days>> accounting days and lasts <<= _insurance_finance.insurance.terms.term_days>> days.
+    New policies at this desk start in <<= _insurance_finance.insurance.terms.waiting_days>> accounting days and last <<= _insurance_finance.insurance.terms.term_days>> days.
     Renew in the last <<= _insurance_finance.insurance.terms.renewal_days>> days. Cancel before cover starts for a full refund.
     You have <<= _insurance_finance.insurance.terms.report_days>> days after expiry to settle accident claims. Cover on a property or factory ends when you sell it.
   <<option 'CN'>>
-    个人、出租房和工厂的新保单在 <<= _insurance_finance.insurance.terms.waiting_days>> 个记账日后生效，每期 <<= _insurance_finance.insurance.terms.term_days>> 天。
+    新保单在 <<= _insurance_finance.insurance.terms.waiting_days>> 个记账日后生效，每期 <<= _insurance_finance.insurance.terms.term_days>> 天。
     到期前 <<= _insurance_finance.insurance.terms.renewal_days>> 天可续保。生效前取消会全额退还保费。
     到期后 <<= _insurance_finance.insurance.terms.report_days>> 天内可以结算事故理赔。卖掉房屋或工厂时，对应的保单也会终止。
 <</language>><br><br>
@@ -136,6 +136,11 @@
       <br><<deadwood-reblooms-insurance-offer 'roadside' _insurance_name>>
     <</for>>
   <</deadwood-reblooms-card>>
+  <<if _insurance_finance.insurance.status('cargo', 'farm') isnot 'unavailable' or _insurance_finance.insurance.periods('cargo', 'farm').length>>
+    <<deadwood-reblooms-card "Alex's farm" '艾利克斯的农场'>>
+      <<deadwood-reblooms-insurance-offer 'cargo' 'farm'>>
+    <</deadwood-reblooms-card>>
+  <</if>>
   <<for _insurance_property range _insurance_finance.realEstate.properties>>
     <<if !_insurance_property.tenure and _insurance_finance.realEstate.owns(_insurance_property.id)>>
       <<if _insurance_finance.realEstate.managementFor(_insurance_property.id).rented or _insurance_finance.insurance.periods('rental', _insurance_property.id).length>>
@@ -166,6 +171,6 @@
 :: Deadwood Reblooms Insurance Receipt
 <<set $outside to 0, $location to 'financial_centre'>><<effects>>
 <<if $Finance.last_result>><<deadwood-reblooms-insurance-result $Finance.last_result>><br><br><</if>>
-<<getouticon>><<lanLink ['Back to insurance', '回保险窗口'] 'Deadwood Reblooms Insurance Office'>>
+<<getouticon>><<lanLink ['Back to insurance', '返回保险窗口'] 'Deadwood Reblooms Insurance Office'>>
   <<set $Finance.last_result to null>>
 <</lanLink>>

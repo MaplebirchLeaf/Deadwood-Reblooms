@@ -190,11 +190,13 @@ export default class Jobs {
 
   public get vehicles() {
     const transport = this.street.core.get('Transport');
+    const freight = this.street.core.get('Countryside')?.orchard.freight.cargo;
     return (
       transport?.state.vehicles.filter(item => {
         const model = transport.catalog.models.find(model => model.id === item.model);
         return (
           !!this.contract &&
+          freight?.vehicle !== item.id &&
           item.point === this.point &&
           item.garage === null &&
           !item.stolen &&

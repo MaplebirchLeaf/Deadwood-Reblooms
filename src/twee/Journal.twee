@@ -88,6 +88,10 @@
       <<deadwood-reblooms-street-job-journal>>
       <<deadwood-reblooms-street-story-journal>>
       <<deadwood-reblooms-street-bounty-journal>>
+      <<deadwood-reblooms-missing-freight-journal>>
+      <<if $StreetLife.bounties.leighton_report is 'recorded'>>
+        <ul class='journal'><li><<lanSwitch 'Grant gave you a number for the school complaint. You can bring it up with Leighton in the headteacher’s office.' '格兰特给了你举报登记的编号。如果想问礼顿，可以去校长办公室。'>></li></ul>
+      <</if>>
       <<deadwood-reblooms-street-race-journal>>
     <</if>>
     <<if maplebirch.get('Transport') and $Transport>>
@@ -895,11 +899,20 @@
   <<if !_journal_orchard or !$Countryside?.orchard>><<exit>><</if>>
   <<set _journal_shop_order to _journal_orchard.orderStatus is 'pending'>>
   <<set _journal_farm_order to $Countryside.orchard.farm_contract?.status is 'pending' and Time.days lte $Countryside.orchard.farm_contract.deadline>>
-  <<if _journal_shop_order or _journal_farm_order>>
+  <<set _journal_freight to _journal_orchard.freight.cargo>>
+  <<if _journal_shop_order or _journal_farm_order or _journal_freight>>
     <<if _journal_shop_order>>
       <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.order 'shop'>></li>
     <</if>>
-    <<if _journal_farm_order>>
+    <<if _journal_freight>>
+      <<if _journal_farm_order>>
+        <li><<lanSwitch 'Alex’s fruit is loaded. Park on Mer Street and get it signed for at the docks, 08:00–17:00.' '艾利克斯的水果已装车。把车停在梅尔街，八点到十七点去码头签收。'>>
+          <<if _journal_freight.damaged gt 0>> · <<lanSwitch 'Damaged fruit: ' '已损坏：'>><<= _journal_freight.damaged>><</if>>
+        </li>
+      <<else>>
+        <li><<lanSwitch 'The fruit order has expired. Unload the sound fruit from the vehicle or tell Alex to write it off.' '水果订单已过期。到车旁卸下完好的水果，或回去告诉艾利克斯放弃这批货。'>></li>
+      <</if>>
+    <<elseif _journal_farm_order>>
       <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.farm_contract 'farm'>></li>
     <</if>>
   <</if>>

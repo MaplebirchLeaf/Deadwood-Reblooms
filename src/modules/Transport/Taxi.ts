@@ -115,10 +115,12 @@ export default class Taxi {
   }
 
   public get cars(): Vehicle[] {
+    const freight = this.transport.core.get('Countryside')?.orchard.freight.cargo;
     return this.transport.state.vehicles.filter(vehicle => {
       const model = this.transport.catalog.models.find(model => model.id === vehicle.model);
       return (
         !!model &&
+        freight?.vehicle !== vehicle.id &&
         !vehicle.stolen &&
         this.suitable(model) &&
         vehicle.point === this.transport.point &&

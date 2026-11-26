@@ -28,6 +28,8 @@ The dealership opens **08:00–18:00**. The driving school opens **09:00–17:00
 
 With Finance enabled, cars and motorcycles need third-party cover for public roads. If it expires, walk to where you parked and renew it from the vehicle menu. See [Insurance](#deadwood-reblooms-guide-FinanceInsurance) for cover and repair claims.
 
+You can load standing orders from [Countryside](#deadwood-reblooms-guide-Countryside) at the farmland and deliver them to the docks. Unload the fruit or get it signed for before using that vehicle for a taxi shift, loading a street job or selling it.
+
 ## Learning to drive
 
 Take your ID to the driving school and apply for a <span class="teal">provisional licence</span>. Collect it the next day. Cars and motorcycles have separate qualifications, with theory and practical driving taught separately. You can take further revision sessions and driving lessons while the school is open. Practice improves driving proficiency.

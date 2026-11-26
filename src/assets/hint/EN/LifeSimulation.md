@@ -8,13 +8,15 @@ An attendance exemption prevents truancy records. Prefects and presidents can ha
 
 Duty choices affect standing and relationships. Check progress at the corridor noticeboard and journal; vanilla teacher and student evaluations remain in the Social panel.
 
+You can learn to make **onion oatcakes** in the housekeeping exam. One batch makes four and takes 25 minutes. The orphanage kitchen stocks the ingredients during the day. Once cooked, they can also be eaten from Products in the journal.
+
+Housekeeping also teaches **braised tench**. Bring one tench from [the moor or the old sluice](#deadwood-reblooms-guide-Countryside), onion and oil to the farmhouse or to the housekeeping kitchen outside class. It takes 30 minutes to make two portions.
+
 ### Council room and dress policies
 
 Enter from the corridor at 07:00–17:00 on school days. Ordinary students can organise affairs for 15 minutes daily; officeholders can rest, study and handle appeals. Presidents may delegate duty before 09:00, using the day's affairs opportunity without adding a personal patrol.
 
-As student council president, propose policies in order through the headteacher: uniform, free dress, revealing dress, optional nudity, nude day and mandatory nudity. Both school and town corruption must qualify. Then choose one route: staff trust plus Leighton's affection, a student petition, or leverage against Leighton. The board lists the requirements. Pressure still requires both corruption conditions.
-
-Town requirements use vanilla soft corruption, adjusted weekly by hard corruption and by some events. School support cannot replace it.
+As student council president, propose uniform, free dress, revealing dress, optional nudity, nude day and mandatory nudity in order through the headteacher. Both school and town corruption must meet the thresholds. Town corruption uses the base game's soft corruption value. From there you can win the staff's and Leighton's support, start a student petition or use leverage against Leighton. Check the noticeboard for any requirements you still need to meet.
 
 A passed proposal starts a seven-day trial before office review. Failure rolls it back with a three-day cooldown. Nude day's compulsory requirement applies only during Friday school hours. Policies formally retained can be selected again.
 

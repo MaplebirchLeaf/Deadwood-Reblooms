@@ -1,0 +1,80 @@
+:: Deadwood Reblooms Leighton Report Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-leighton-check'>>
+  <<set _leighton_street to maplebirch.get('StreetLife'), _leighton_report to $StreetLife?.bounties?.leighton_report, _leighton_next to null>>
+  <<if $headpolice isnot 1 or !_leighton_street?.available or _leighton_street.bounties.busy or _leighton_street.heist.busy>><<exit>><</if>>
+  <<if $passage is 'Deadwood Reblooms Street Detective' and !_leighton_report and !_leighton_street.bounties.wanted
+    and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station'
+    and Time.betweenHours(8, 17, _args[0])>>
+    <<set _leighton_next to 'recorded', _leighton_label to ['Ask Grant about your report (0:10)', '问格兰特举报的进展 (0:10)']>>
+  <<elseif $passage is "Head's Office" and _leighton_report is 'recorded' and Time.schoolDay and Time.betweenHours(7, 16, _args[0])
+    and $schoolstate isnot 'early' and $schoolstate isnot 'late' and $pillory.tenant.special.name isnot 'Leighton' and C.npc.Leighton.state is 'active'>>
+    <<set _leighton_next to 'answered', _leighton_label to ['Bring up the report with Leighton (0:10)', '和礼顿谈那份举报 (0:10)']>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-leighton-link'>>
+  <<deadwood-reblooms-street-leighton-check 10>>
+  <<if _leighton_next>>
+    <<set _leighton_origin to $passage, _leighton_step to _leighton_next>>
+    <<capture _leighton_origin _leighton_step>>
+      <<icon 'street/detective-notebook.png'>><<lanLink _leighton_label>>
+        <<deadwood-reblooms-street-leighton-check 10>>
+        <<if $passage is _leighton_origin and _leighton_next is _leighton_step>>
+          <<pass 10>>
+          <<deadwood-reblooms-street-leighton-check 0>>
+          <<if $passage is _leighton_origin and _leighton_next is _leighton_step>>
+            <<set $StreetLife.bounties.leighton_report to _leighton_step>>
+            <<goto 'Deadwood Reblooms Street Leighton Report'>>
+          <</if>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Leighton Report
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _leighton_return to 'Police Station'>>
+<<switch $StreetLife?.bounties?.leighton_report>>
+  <<case 'recorded'>>
+    <<endevent>><<npc Grant>><<person1>>
+    <<language>>
+      <<option 'EN'>>
+        “Did they give you a number when you handed it in?” Grant asks.
+        <br><br>
+        “They said they’d add it to the pile.”
+        <br><br>
+        Grant runs a finger down the page for that date. Your name isn’t there. “Tell me when you came in and who was on the desk. I can put that down.” <<He>> tears a strip from a sheet of scrap paper, writes a number on it and pushes it across. “Keep that. If you have to ask again, start with the number.”
+      <<option 'CN'>>
+        “你交上来的时候，前台给你编号了吗？”格兰特问。
+        <br><br>
+        “说是放那一摞就行。”
+        <br><br>
+        格兰特顺着你说的日子往下找，那一页没有你的名字。“你哪天来的？当时谁在前台？这两样我能记下来。”<<He>>撕下一条纸，写了个号码推给你。“拿好。下次再来问，先报这个号。”
+    <</language>>
+  <<case 'answered'>>
+    <<set _leighton_return to 'Hallways'>><<endevent>><<npc Leighton>><<person1>>
+    <<language>>
+      <<option 'EN'>>
+        You say the station has given you a number for the report. Leighton leaves the slip where you put it.
+        <br><br>
+        “If they want to ask me anything, they can write to the school.”
+        <br><br>
+        “I’m asking you now.”
+        <br><br>
+        Leighton pulls the attendance book closer. “Then you know where to find me. And I know where you’re meant to be.” <<He>> rests a finger on today’s date. “Take your paper and go to class.”
+      <<option 'CN'>>
+        你说警局已经给那份举报编了号。礼顿看着你把纸条放下，没伸手接。
+        <br><br>
+        “他们有什么想问的，可以写信给学校。”
+        <br><br>
+        “我现在就在问您。”
+        <br><br>
+        礼顿把点名册拉近了些。“你知道在哪儿找我。我也知道你这会儿该在哪儿。”<<He>>的手指按在今天那一栏上。“把纸条拿走。去上课。”
+    <</language>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] _leighton_return>><<endevent>><</lanLink>>

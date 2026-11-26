@@ -13,9 +13,11 @@ import Breakthroughs from './Breakthroughs';
 import Resolve from './Resolve';
 import Finance from './Finance';
 import LifeSimulation from './LifeSimulation';
+import Recipes from './LifeSimulation/School/Recipes';
 import Equipment from './Equipment';
 import Romance from './Romance';
 import Countryside from './Countryside';
+import Fishing from './Countryside/Fishing';
 import Quince from './Countryside/Orchard/Quince';
 import WineProducts from './Countryside/Orchard/WineProducts';
 import BirdTower from './BirdTower';
@@ -42,6 +44,8 @@ if (maplebirch.get('Countryside')) Countryside(maplebirch);
 // 离开果园的食品归原版随身库存，停用田园纪事也保留目录。
 Quince(maplebirch);
 WineProducts(maplebirch);
+Fishing(maplebirch);
+Recipes(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
 // 武器类型说明随服装目录加载。
 StreetLife(maplebirch);

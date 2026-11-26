@@ -1,0 +1,65 @@
+:: Deadwood Reblooms Orchard Freight Widgets [widget]
+
+<<widget 'deadwood-reblooms-orchard-freight-links'>>
+  <<set _freight to maplebirch.get('Countryside')?.orchard.freight>>
+  <<if !_freight?.contract>><<exit>><</if>>
+  <<if $passage is 'Docks'>>
+    <<if _freight.canSign(10)>>
+      <<icon 'cargo-stack.png'>><<lanLink ['Hand over Alex’s fruit', '交艾利克斯的水果'] 'Deadwood Reblooms Orchard Freight'>><</lanLink>><br>
+    <<elseif _freight.contract.freight?.receipt>>
+      <<icon 'orchard/dispatch.png'>><<lanLink ['Check the signed receipt', '查看签收单'] 'Deadwood Reblooms Orchard Freight'>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<set _freight_day to $Countryside.orchard.contract_day>>
+    <<if _freight.canUnload(_freight_day)>>
+      <<capture _freight_day>>
+        <<icon 'cargo-stack.png'>><<lanLink ['Unload the fruit (0:05)', '卸下水果 (0:05)']>>
+          <<set _freight to maplebirch.get('Countryside')?.orchard.freight>>
+          <<if _freight?.canUnload(_freight_day)>>
+            <<pass 5>>
+            <<if _freight.unload(_freight_day)>><<goto 'Deadwood Reblooms Transport Menu'>><</if>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orchard Freight
+<<set $location to 'docks', $outside to 1>><<effects>>
+<<set _freight to maplebirch.get('Countryside')?.orchard.freight, _load to _freight?.contract>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if _load?.freight?.receipt>>
+  <<set _receipt to _load.freight.receipt>>
+  <<language>>
+    <<option 'EN'>>
+      The receiver signs the slip and tears off your copy. <<if _load.freight.damaged>>“I’ve marked what came in bruised. Keep this with your paperwork.”<<else>>“All here. Tell Alex I’ll take the same again next week.”<</if>>
+    <<option 'CN'>>
+      收货人在单子上签了字，把副联撕下来递给你。<<if _load.freight.damaged>>“磕坏多少，我都记上了。单子你留好。”<<else>>“都齐了。跟艾利克斯说，下周我还收这些。”<</if>>
+  <</language>><br><br>
+  <<foodstufficon _load.type>><<lanSwitch 'Accepted: ' '实收：'>><<= _load.amount - _load.freight.damaged>> / <<= _load.amount>><br>
+  <<lanSwitch 'Payment: ' '货款：'>><<printmoney _receipt.payment>> · <<lanSwitch 'Deposit returned: ' '退回押金：'>><<printmoney _receipt.refund>><br>
+  <<if _receipt.payout gt 0>><<lanSwitch 'Insurance paid: ' '保险赔付：'>><<printmoney _receipt.payout>><br><</if>>
+<<elseif _freight?.canSign(10)>>
+  <<lanSwitch 'The receiver puts down a pencil and reaches for the first crate. “Let’s see what made it.”' '收货人搁下铅笔，伸手去搬第一箱。“来，看看送到了多少。”'>><br><br>
+  <<set _freight_day to $Countryside.orchard.contract_day>>
+  <<capture _freight_day>>
+    <<icon 'orchard/dispatch.png'>><<lanLink ['Get the load signed for (0:10)', '办理签收 (0:10)']>>
+      <<set _freight to maplebirch.get('Countryside')?.orchard.freight>>
+      <<if _freight?.canSign(10) and $Countryside.orchard.contract_day is _freight_day>>
+        <<pass 10>>
+        <<if _freight.sign(_freight_day)>>
+          <<if $StreetLife?.bounties and !$StreetLife.bounties.missing_freight and _freight.contract.freight.receipt.payment gt 0>>
+            <<set $StreetLife.bounties.missing_freight to 'available'>>
+          <</if>>
+          <<goto 'Deadwood Reblooms Orchard Freight'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+<<else>>
+  <<lanSwitch 'The receiving desk is open from 08:00 to 17:00. Bring the vehicle with the fruit to Mer Street before the order is due.' '收货处八点到十七点开门。交货期限前，把载着水果的车开到梅尔街。'>><br>
+<</if>><br>
+<<getouticon>><<lanLink ['Back to the docks', '回码头'] 'Docks'>><</lanLink>>

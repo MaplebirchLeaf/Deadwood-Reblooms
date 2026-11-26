@@ -57,6 +57,21 @@ interface OrchardSale {
   income: number;
 }
 
+export interface OrchardContract {
+  type: OrchardFruit;
+  amount: number;
+  price: number;
+  bond: number;
+  deadline: number;
+  status: 'pending' | 'fulfilled' | 'failed';
+  freight?: {
+    vehicle: number;
+    damaged: number;
+    insured_losses: Record<number, number>;
+    receipt?: { payment: number; refund: number; payout: number };
+  };
+}
+
 export interface OrchardState {
   partnership: PartnershipState;
   projects: { queue: { id: string; level: number }[]; paused: boolean; day: number };
@@ -70,7 +85,7 @@ export interface OrchardState {
   order_day: number;
   orders_completed: number;
   last_supply_day: number;
-  farm_contract: { type: OrchardFruit; amount: number; price: number; bond: number; deadline: number; status: 'pending' | 'fulfilled' | 'failed' } | null;
+  farm_contract: OrchardContract | null;
   contract_day: number;
   contracts_completed: number;
   contract_result: boolean;

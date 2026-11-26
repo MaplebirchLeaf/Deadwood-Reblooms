@@ -82,6 +82,7 @@ declare global {
     pcAreArmsBound(arm?: 'any' | 'both'): boolean;
     resetClothingState(slot: string): void;
     isPregnancyEnding(): boolean | null;
+    fishingLocationDisplayName(location: string): string;
     playerChastity(slots?: string | readonly string[], inAllSlots?: boolean): boolean;
     playerPenisSize(): number;
     npcHasStrapon(index?: number): boolean;

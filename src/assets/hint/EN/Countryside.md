@@ -76,6 +76,10 @@ Once you accept an order, **Fruit deliveries** in the journal shows the deadline
 
 The kitchen counts only fruit available after orders. You can still cook with fruit you set aside for yourself.
 
+With [Transport](#deadwood-reblooms-guide-Transport) enabled, you can deliver Alex's standing order yourself. Park a vehicle with room at the farmland, then load the fruit from the order screen. Every five fruit take up one unit of load space. Drive to Mer Street and walk to the docks to have the load signed for from 08:00 to 17:00. You get ten percent extra on the fruit accepted and a matching share of your deposit back. A signed receipt can settle covered collision damage under [orchard freight cover](#deadwood-reblooms-guide-FinanceInsurance).
+
+If you miss the delivery, you can unload the sound fruit by the vehicle or ask Alex to write off the load.
+
 The market regular buys five fruit at the usual price once a day, from what's on display and left over after reserves and orders. The ledger records farm, shop and regular-customer sales.
 
 ### Orchard winemaking and bottled sales
@@ -110,6 +114,12 @@ Choose **Take one bottle** in the winery to move a bottle from the crate to **Pr
 With Finance enabled and a debit card, authorise bank wage renewal and hire a carrier for morning deliveries. Both require your approval. Insufficient funds pause them, without backdated wages for missed work.
 
 Transport pays 70% of the sale price within the shared 100-fruit daily limit, charging <span class="gold">£5</span> per trip and depositing net takings into the bank. It sends fruit beyond reserves and pending orders; deliver blood lemons yourself. A farm attack pauses that day's tending, picking and transport. Work resumes with the next shift, and the worker leaves after seven unpaid days. Dismissing the orchard worker cancels renewal and transport arrangements.
+
+### The old sluice
+
+Once irrigation reaches all nine farm fields, you can walk to the old sluice from Farmland in daylight. Leave it until the storm or farm attack passes. Bring a rod to fish. Bait and catch records work as usual.
+
+Tench bite on the moor and at the sluice. They are more common in spring and summer and favour worms. Take one to Alex's kitchen to make [braised tench](#deadwood-reblooms-guide-LifeSimulation) with onion and oil after learning the recipe in housekeeping.
 
 ### Remy: begin at the riding school
 

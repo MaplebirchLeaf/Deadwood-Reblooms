@@ -220,7 +220,8 @@ export default class RoadsideEvents {
     const street = this.transport.core.get('StreetLife');
     const cargo = street?.jobs.state.active;
     const escort = street?.bounties.state.active;
-    return (cargo?.vehicle === vehicle.id && ['carrying', 'return'].includes(cargo.stage)) || (escort?.stage === 'escort' && escort.vehicle === vehicle.id);
+    const freight = this.transport.core.get('Countryside')?.orchard.freight.cargo;
+    return freight?.vehicle === vehicle.id || (cargo?.vehicle === vehicle.id && ['carrying', 'return'].includes(cargo.stage)) || (escort?.stage === 'escort' && escort.vehicle === vehicle.id);
   }
 
   public can(action: RoadAction): boolean {
@@ -307,12 +308,15 @@ export default class RoadsideEvents {
         event.outcome = 'scraped';
         const before = vehicle.condition;
         vehicle.condition = Math.max(0, vehicle.condition - 3);
+        const collision = ['traffic', 'skid', 'load'].includes(event.kind);
+        const sober = !(event.drunk ?? 0) && V.drunk <= 0;
+        if (collision) transport.core.get('Countryside')?.orchard.freight.damage(vehicle.id, before - vehicle.condition, sober && !trip.taxi);
         const motor = transport.core.get('Finance')?.insurance.motor;
         if (motor && !trip.taxi && motor.required(vehicle)) {
           if (trip.cover_day !== undefined && event.kind === 'traffic' && transport.model!.kind === 'motor_vehicle' && motor.liability(vehicle, 8500, trip.cover_day)) {
             event.liability = 8500;
           }
-          if (['traffic', 'skid', 'load'].includes(event.kind) && !(event.drunk ?? 0) && V.drunk <= 0 && !this.contractUse(vehicle)) {
+          if (collision && sober && !this.contractUse(vehicle)) {
             motor.recordDamage(vehicle, before - vehicle.condition);
           }
         }

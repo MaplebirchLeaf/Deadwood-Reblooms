@@ -18,6 +18,25 @@ export default class Countryside extends Module {
     this.remy.preInit();
     this.orchard.preInit();
   }
+
+  public get sluiceOpen(): boolean {
+    return (
+      V.farm_stage >= 12 &&
+      V.farm?.irrigation >= 9 &&
+      !this.orchard.farmInterrupted &&
+      !V.combat &&
+      !V.possessed &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.frozenValues &&
+      !V.eventforced &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !window.isPregnancyEnding() &&
+      Weather.dayState !== 'night' &&
+      !['storm', 'thunderstorm'].includes(Weather.name)
+    );
+  }
 }
 
 declare module '@scml-dol-maplebirch/types' {

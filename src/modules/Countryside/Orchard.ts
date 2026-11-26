@@ -2,6 +2,7 @@ import Random from '../DeadwoodReblooms/Random';
 import type Robin from '../Romance/Robin';
 import Staff from './Orchard/Staff';
 import Winery from './Orchard/Winery';
+import Freight from './Orchard/Freight';
 import trade from '../../assets/orchard/trade.json';
 import projects from '../../assets/orchard/projects.json';
 import Partnership from '../Finance/Partnership';
@@ -29,6 +30,7 @@ import {
   type OrchardWorkerReport,
   type OrchardReceipt,
   type OrchardState,
+  type OrchardContract,
   type FruitOrder
 } from '../constants/countryside';
 
@@ -43,6 +45,7 @@ export default class Orchard {
   public readonly deliveryFee = trade.haulFee;
   public readonly staff = new Staff(this);
   public readonly winery = new Winery(this);
+  public readonly freight = new Freight(this);
   /** 只用于下一次界面的操作回执，不参与存档或生长结算。 */
   public notice?: OrchardReceipt;
   public constructor(readonly core: typeof maplebirch) {
@@ -170,7 +173,7 @@ export default class Orchard {
   }
 
   public get canContract(): boolean {
-    return this.canDeliver && this.state.farm_contract?.status !== 'pending' && (this.state.contract_day < 0 || Time.days - this.state.contract_day >= trade.orderInterval);
+    return this.canDeliver && !this.freight.cargo && this.state.farm_contract?.status !== 'pending' && (this.state.contract_day < 0 || Time.days - this.state.contract_day >= trade.orderInterval);
   }
 
   public contractQuote(type: OrchardFruit, amount: number): { price: number; bond: number } | null {
@@ -193,16 +196,22 @@ export default class Orchard {
 
   public fulfillContract(): boolean {
     const contract = this.state.farm_contract;
-    if (!this.canDeliver || !contract || contract.status !== 'pending' || Time.days > contract.deadline) return false;
+    if (!this.canDeliver || !contract || contract.freight || contract.status !== 'pending' || Time.days > contract.deadline) return false;
     if (this.orderFruit(contract) < contract.amount) return false;
     V.foodstuff[contract.type].amount -= contract.amount;
-    contract.status = 'fulfilled';
-    this.state.contracts_completed++;
-    this.core.get('Finance')?.recognition.award('business', 'orchard-contract', 3);
-    this.recordSale(contract.type, contract.amount, contract.price * contract.amount, 'farm');
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money ${contract.bond} 'orchard'>>`);
-    this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 2>>');
+    this.settleContract(contract, contract.amount, contract.price * contract.amount, contract.bond);
     return true;
+  }
+
+  public settleContract(contract: OrchardContract, amount: number, payment: number, refund: number, payout = 0): void {
+    contract.status = 'fulfilled';
+    if (amount > 0) this.recordSale(contract.type, amount, payment, 'farm');
+    if (refund + payout > 0) this.core.SugarCube.Wikifier.wikifyEval(`<<money ${refund + payout} 'orchard'>>`);
+    if (amount === contract.amount) {
+      this.state.contracts_completed++;
+      this.core.get('Finance')?.recognition.award('business', 'orchard-contract', 3);
+      this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 2>>');
+    }
   }
 
   public get canMeetRegular(): boolean {
@@ -240,7 +249,7 @@ export default class Orchard {
 
   private pendingOrders(type: string, day: number): FruitOrder[] {
     const { order, order_day, farm_contract, contract_day } = this.state;
-    return [order_day <= day ? order : null, contract_day <= day ? farm_contract : null].filter(
+    return [order_day <= day ? order : null, contract_day <= day && !farm_contract?.freight ? farm_contract : null].filter(
       (candidate): candidate is FruitOrder => candidate?.status === 'pending' && candidate.type === type && day <= candidate.deadline
     );
   }

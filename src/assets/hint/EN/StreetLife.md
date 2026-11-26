@@ -116,6 +116,10 @@ After handover, collect payment at the police station between 08:00 and 18:00. F
 
 Once you've confirmed the target's identity, you can take the lead to Grant at the bounty desk. Leave ten minutes before he goes off duty or the lead expires. The police take over and close the assignment. You'll receive **20%** of the base reward, recorded as a lead fee in Mod statistics.
 
+Once you're working with Grant and have delivered a [farm fruit order](#deadwood-reblooms-guide-Countryside) yourself, return to the docks between 08:00 and 17:00 to look into a missing crate. Compare the slips and ask the loading hand on Mer Street. Then you can speak to Landry at the Harvest Street pub or take the slips to Grant.
+
+If you've already reported Leighton to the police, ask Grant about it while on duty. Once you have a reference number, you can raise the report with Leighton in the headteacher's office on a school day.
+
 **Bounty Hunter** requires at least one actual payment from each of the current twelve case types. The board lists the types you still need. Mod statistics shows how many have paid out. The final qualifying case pays its base reward; subsequent payments gain **15%** while you remain in cooperation with Grant. Your first verified and paid handover also earns **In the Net**.
 
 You may take Landry's work and hunt wanted targets, but Landry and Grant are not allies. With a serious criminal record, other bounty hunters may pursue you in town. Before being spotted, you can try to slip away using skulduggery. If caught, you can still negotiate, run or resist. Evading the hunter leaves your evidence intact, but this street pursuit will not trigger again that day.
