@@ -108,16 +108,25 @@ export default class Bounties {
   }
 
   public get bountyHunter(): boolean {
-    return this.state.cooperating && terms.cases.every(item => this.state.completed_types?.includes(item.id));
+    return this.state.cooperating && this.remainingTypes.length === 0;
+  }
+
+  public get cases(): Case[] {
+    return terms.cases.filter(item => this.enabled(item));
+  }
+
+  private enabled(item: Case): boolean {
+    const { core } = this.street;
+    return (item.requires !== 'casino' || !!core.get('LifeSimulation')) && (item.requires !== 'finance' || !!core.get('Finance'));
   }
 
   public get remainingTypes(): Case[] {
-    return terms.cases.filter(item => !this.state.completed_types?.includes(item.id));
+    return this.cases.filter(item => !this.state.completed_types?.includes(item.id));
   }
 
   public get payout(): number {
     const fee = this.state.active?.fee ?? this.contract?.fee ?? 0;
-    return fee + (this.bountyHunter ? Math.floor((fee * 15) / 100) : 0);
+    return fee + (this.bountyHunter && !this.siteDisabled ? Math.floor((fee * 15) / 100) : 0);
   }
 
   public get leadFee(): number {
@@ -199,6 +208,21 @@ export default class Bounties {
     return terms.cases.find(item => item.id === this.state.active?.id);
   }
 
+  public get siteDisabled(): boolean {
+    const contract = this.contract;
+    return !!contract && !this.enabled(contract);
+  }
+
+  public get exitPassage(): string {
+    const site = terms.sites[this.state.site];
+    return this.siteDisabled && this.state.active?.site === this.state.site && site.point ? Catalog.passage(site.point) : site.passage;
+  }
+
+  public get checking(): boolean {
+    const job = this.state.active;
+    return job?.stage === 'search' || (job?.stage === 'identified' && !job.outcome);
+  }
+
   public get target() {
     return this.state.active ? V.per_npc[this.state.active.key] : null;
   }
@@ -209,19 +233,25 @@ export default class Bounties {
 
   public get offers(): Case[] {
     if (!this.state.cooperating || this.wanted || this.state.active || this.street.heist.busy || this.street.stories.busy) return [];
-    const order = this.state.board.length ? this.state.board : terms.cases.map(item => item.id);
-    return order
-      .map(id => terms.cases.find(item => item.id === id)!)
-      .filter(
-        item =>
-          (this.state.cooldowns[item.id] ?? -1) <= Math.floor(Time.days) &&
-          this.trust >= item.required_trust &&
-          (item.requires !== 'casino' || !!this.street.core.get('LifeSimulation')) &&
-          (item.requires !== 'finance' || !!this.street.core.get('Finance')) &&
-          (item.site !== 'cafe' || this.street.jobs.cafeOpen) &&
-          (item.requires !== 'underground' || V.smuggler_pub_known === 1)
-      )
-      .slice(0, 4);
+    const open = new Map(this.cases.filter(item => !this.hold(item)).map(item => [item.id, item]));
+    const order = new Set([...this.state.board, ...open.keys()]);
+    const offers = Array.from(order, id => open.get(id)).filter(item => item !== undefined);
+    const paid = this.state.completed_types ?? [];
+    return offers.sort((a, b) => Number(paid.includes(a.id)) - Number(paid.includes(b.id))).slice(0, 4);
+  }
+
+  public hold(item: Case): 'trust' | 'underground' | 'cafe' | 'cooldown' | undefined {
+    if (this.trust < item.required_trust) return 'trust';
+    if (item.requires === 'underground' && V.smuggler_pub_known !== 1) return 'underground';
+    if (item.site === 'cafe' && !this.open('cafe')) return 'cafe';
+    if ((this.state.cooldowns[item.id] ?? -1) > Math.floor(Time.days)) return 'cooldown';
+  }
+
+  public open(site: Site): boolean {
+    if (site === 'casino') return this.street.core.get('LifeSimulation')?.casino.open === true;
+    if (site === 'cafe') return this.street.jobs.cafeOpen;
+    if (site === 'docks') return Time.dayState !== 'night';
+    return true;
   }
 
   public get point(): string | null {
@@ -377,8 +407,11 @@ export default class Bounties {
         (fight as Hunter).outcome = 'fight';
         (fight as Hunter).stage = escaped ? 'escaped' : 'caught';
       } else {
-        (fight as Bounty).stage = won ? 'escort' : 'failed';
-        if (!won) (fight as Bounty).vehicle = null;
+        const job = fight as Bounty;
+        const vehicle = this.vehicle;
+        job.stage = won ? 'escort' : 'failed';
+        // 追车时选中的车仍停在这附近，才会用来押送。
+        if (!won || !vehicle || vehicle.stolen || vehicle.garage !== null || vehicle.point !== terms.sites[job.site].point) job.vehicle = null;
       }
       return true;
     }
@@ -467,7 +500,7 @@ export default class Bounties {
       if (!this.canReportLead) return false;
       const end = Time.date.timeStamp + terms.lead_minutes * 60;
       wiki(`<<pass ${terms.lead_minutes}>>`);
-      if (state.active !== job || Time.date.timeStamp < end || !this.leadOpen) return false;
+      if (this.state.active !== job || Time.date.timeStamp < end || !this.leadOpen) return false;
       const fee = this.leadFee;
       state.last = { id: job.id, outcome: 'lead', fee };
       state.active = null;
@@ -508,7 +541,8 @@ export default class Bounties {
       return true;
     }
     if (!V.per_npc[job.key] || this.expired) return false;
-    if (job.site === 'cafe' && ['search', 'identified'].includes(job.stage) && !this.street.jobs.cafeOpen) return false;
+    if (this.siteDisabled && job.stage !== 'escort') return false;
+    if (this.checking && !this.open(job.site)) return false;
     if (action === 'unload' && title === 'Deadwood Reblooms Street Bounties') {
       if (job.stage !== 'escort' || job.vehicle === null || !this.here) return false;
       job.vehicle = null;
@@ -518,24 +552,26 @@ export default class Bounties {
       if (!['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) || job.stage !== 'escort' || !this.here || !this.wounded || !this.point || job.vehicle !== null)
         return false;
       // 伤者由医护和警员接走，PC 留在原地，不借用原版针对 PC 的 ambulance。
+      const end = Time.date.timeStamp + 30 * 60;
       wiki('<<pass 30>>');
-      if (state.active !== job || title !== this.street.core.passage.title || !this.available || !this.here) return false;
+      if (this.state.active !== job || title !== this.street.core.passage.title || job.stage !== 'escort' || Time.date.timeStamp < end || !this.available || !this.here) return false;
       job.stage = 'settlement';
     } else if (action === 'handover') {
-      if (!['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) || this.point !== 'barb' || job.stage !== 'escort' || !this.here || this.wounded) return false;
+      if (!['Deadwood Reblooms Street Bounties', 'Deadwood Reblooms Street Bounty'].includes(title) || this.point !== 'barb' || job.stage !== 'escort' || job.vehicle !== null || this.wounded)
+        return false;
       job.stage = 'settlement';
-      job.vehicle = null;
     } else if (title !== 'Deadwood Reblooms Street Bounty' || !this.here) return false;
     else if (action === 'investigate') {
-      if (job.stage !== 'search' || this.state.site !== job.site || (job.site === 'docks' && Time.dayState === 'night')) return false;
+      if (job.stage !== 'search' || this.state.site !== job.site || value !== job.searches) return false;
       if (++job.searches >= 2 || window.currentSkillValue('skulduggery') >= 400) job.stage = 'identified';
     } else if (action === 'fight') {
       if (job.stage !== 'identified' || window.pcAreArmsBound('both')) return false;
-      job.outcome = 'fight';
+      job.outcome ||= 'fight';
+      if (job.vehicle !== null && !this.vehicles.some(item => item.id === job.vehicle)) job.vehicle = null;
       job.stage = 'fight';
     } else if (action === 'talk' || action === 'run' || action === 'drive') {
       const chance = this.chances[action];
-      if ((action === 'talk' ? job.stage !== 'identified' : job.stage !== 'pursuit') || chance <= 0) return false;
+      if ((action === 'talk' ? job.stage !== 'identified' || !!job.outcome : job.stage !== 'pursuit') || chance <= 0) return false;
       if (action === 'drive') {
         const vehicle = this.drivers.find(item => item.id === value);
         if (!vehicle) return false;
@@ -547,7 +583,7 @@ export default class Bounties {
       }
       job.outcome = action;
       if (job.rolls[action] <= chance) {
-        job.stage = action === 'talk' ? 'escort' : 'fight';
+        job.stage = action === 'talk' ? 'escort' : 'identified';
         job.vehicle = action === 'drive' ? Number(value) : null;
       } else job.stage = action === 'talk' ? 'pursuit' : 'failed';
     } else if (action === 'load' || action === 'unload') {

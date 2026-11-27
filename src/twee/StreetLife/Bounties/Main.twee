@@ -3,9 +3,9 @@
 <!-- 原版地点只提供入口，认人、交接和领款各在自有页面核验一次。 -->
 <<widget 'deadwood-reblooms-street-bounty-link'>>
   <<set _bounty_work to maplebirch.get('StreetLife')?.bounties, _bounty_site to _args[0]>>
-  <<if _bounty_work?.available and _bounty_work.state.active and _bounty_work.terms.sites[_bounty_site] and !(_bounty_site is 'docks' and Time.dayState is 'night') and !(_bounty_site is 'cafe' and !maplebirch.get('StreetLife').jobs.cafeOpen)>>
+  <<if _bounty_work?.available and _bounty_work.state.active and _bounty_work.terms.sites[_bounty_site] and (!_bounty_work.checking or _bounty_work.open(_bounty_site))>>
     <<set _bounty_case to _bounty_work.state.active>>
-    <<if (_bounty_case.site is _bounty_site and ['search', 'identified', 'pursuit', 'fight'].includes(_bounty_case.stage)) or (_bounty_case.stage is 'escort' and _bounty_work.here)>>
+    <<if (_bounty_case.site is _bounty_site and !_bounty_work.expired and ['search', 'identified', 'pursuit', 'fight'].includes(_bounty_case.stage)) or (_bounty_case.stage is 'escort' and _bounty_work.here)>>
       <<capture _bounty_site>>
         <<icon `_bounty_work.contract?.icon ?? 'street/case-board.png'`>><<lanLink ['Follow up your case (0:01)', '处理手上的案件 (0:01)'] 'Deadwood Reblooms Street Bounty'>>
           <<set $StreetLife.bounties.site to _bounty_site>><<endevent>><<pass 1>>
@@ -69,11 +69,25 @@
 <<widget 'deadwood-reblooms-street-bounty-type-progress'>>
   <<set _bounty_work to maplebirch.get('StreetLife').bounties, _bounty_remaining_types to _bounty_work.remainingTypes>>
   <ul class='journal'>
-    <li><<icon 'street/bounty-record.png'>><<lanSwitch 'Reward types collected: ' '已领款的悬赏类型：'>><span class='teal'><<= _bounty_work.terms.cases.length - _bounty_remaining_types.length>> / <<= _bounty_work.terms.cases.length>></span></li>
+    <li><<icon 'street/bounty-record.png'>><<lanSwitch 'Reward types collected: ' '已领款的悬赏类型：'>><span class='teal'><<= _bounty_work.cases.length - _bounty_remaining_types.length>> / <<= _bounty_work.cases.length>></span></li>
     <<if _bounty_remaining_types.length>>
-      <li><<lanSwitch 'Still to complete and collect: ' '尚需完成并领款：'>><<= _bounty_remaining_types.map(item => lanSwitch(item.name[0], item.name[1])).join(lanSwitch(', ', '、'))>></li>
+      <<if !_bounty_work.state.active and !_bounty_work.wanted and _bounty_work.available and Time.hour gte 8 and Time.hour lt 18>>
+        <<for _bounty_type range _bounty_remaining_types>>
+          <<set _bounty_hold to _bounty_work.hold(_bounty_type)>>
+          <<if _bounty_hold>>
+            <li><<= lanSwitch(_bounty_type.name[0], _bounty_type.name[1])>> · <span class='blue'>
+              <<switch _bounty_hold>>
+                <<case 'trust'>><<lanSwitch 'Grant wants to see more results first.' '格兰特想等你再办成几件案子。'>>
+                <<case 'underground'>><<lanSwitch 'You don\'t know how to reach the place on the notice yet.' '你还不知道怎么去告示上的地方。'>>
+                <<case 'cafe'>><<lanSwitch 'The café is still closed.' '咖啡馆还没恢复营业。'>>
+                <<case 'cooldown'>><<lanSwitch 'Waiting for another sighting.' '还在等新的目击消息。'>>
+              <</switch>>
+            </span></li>
+          <</if>>
+        <</for>>
+      <</if>>
     <<else>>
-      <li class='green'><<lanSwitch 'Every type has been completed and paid. While you cooperate with Grant, future rewards include a 15% bounty hunter bonus.' '所有类型都已完成并领款。与格兰特保持合作时，后续赏金包含赏金猎人的15%奖金。'>></li>
+      <li class='green'><<lanSwitch 'You have collected a reward for each available type. While you work with Grant, future bounties pay an extra 15%.' '现有悬赏每类都已领过赏金。继续和格兰特合作，后续赏金加15%。'>></li>
     <</if>>
   </ul>
 <</widget>>
@@ -135,7 +149,7 @@
         警员把你的询问表放在另一份档案上。“先处理你自己的记录。”这件事没解决之前，柜台不会向你发放赏金。
     <</language>><br><br>
   <</if>>
-  <<deadwood-reblooms-street-bounty-type-progress>>
+  <<if _bounty_work.state.cooperating or _bounty_work.state.completed gt 0>><<deadwood-reblooms-street-bounty-type-progress>><</if>>
   <<if !_bounty_work.state.cooperating>>
     <<lanSwitch 'Speak to Grant before taking a notice from the board.' '先与格兰特谈好合作，再接取告示板上的差事。'>><br>
   <<elseif _bounty_work.available>>
@@ -186,23 +200,29 @@
       <<if _bounty_work.bountyHunter>>
         <span class='blue'><<lanSwitch 'Your bounty hunter qualification adds 15% to these base rewards while you continue cooperating with Grant.' '与格兰特保持合作时，赏金猎人资格会让下列基础赏金增加15%。'>></span><br><br>
       <</if>>
-      <<for _bounty_offer range _bounty_work.offers>>
+      <<set _bounty_offers to _bounty_work.offers>>
+      <<if _bounty_offers.length>>
+        <<lanSwitch 'Follow the lead within ' '接案后请在'>><<= _bounty_work.terms.deadline_hours>><<lanSwitch ' hours of taking the case.' '小时内核实线索。'>><br><br>
+      <</if>>
+      <<for _bounty_offer range _bounty_offers>>
         <<capture _bounty_offer>>
           <<deadwood-reblooms-card _bounty_offer.name[0] _bounty_offer.name[1]>>
             <<icon _bounty_offer.icon>><<= lanSwitch(_bounty_offer.brief[0], _bounty_offer.brief[1])>><br><br>
             <<set _bounty_site_name to _bounty_work.terms.sites[_bounty_offer.site].name>>
             <<lanSwitch 'Last sighting: ' '最近出现地点：'>><span class='teal'><<= lanSwitch(_bounty_site_name[0], _bounty_site_name[1])>></span><br>
             <<lanSwitch 'Base reward: ' '基础赏金：'>><<printmoney _bounty_offer.fee>><br>
-            <<lanSwitch 'Risk: ' '风险：'>><span class='purple'><<= lanSwitch(_bounty_offer.risk[0], _bounty_offer.risk[1])>></span><br><br>
-            <span class='blue'><<lanSwitch 'The lead is valid for ' '接案后线索有效期为'>><<= _bounty_work.terms.deadline_hours>><<lanSwitch ' hours after acceptance.' '小时。'>></span><br>
+            <<lanSwitch 'Risk: ' '风险：'>><span class='purple'><<= lanSwitch(_bounty_offer.risk[0], _bounty_offer.risk[1])>></span><br>
+            <<if _bounty_offer.site is 'casino'>>
+              <span class='blue'><<lanSwitch 'The cashier is on the landing from 18:00 to 04:00.' '18:00 到 04:00 可以在楼梯平台上找筹码柜员。'>></span><br>
+            <</if>><br>
             <<icon _bounty_offer.icon>><<lanLink ['Take this case (0:05)', '接下这份案件 (0:05)'] 'Deadwood Reblooms Street Bounties'>>
               <<if _bounty_work.act('accept', _bounty_offer.id)>><<pass 5>><</if>>
             <</lanLink>><br>
           <</deadwood-reblooms-card>>
         <</capture>>
       <</for>>
-      <<if !_bounty_work.offers.length>>
-        <<lanSwitch 'There are no new assignments for you just now. Check the board another day.' '眼下没有新的委托可接，改天可以再来看告示板。'>><br>
+      <<if !_bounty_offers.length>>
+        <<lanSwitch 'There are no assignments for you just now.' '眼下没有可接的委托。'>><br>
       <</if>>
     <<elseif !_bounty_work.wanted>>
       <span class='blue'><<lanSwitch 'New assignments are issued between 8 am and 6 pm. The notices remain on the board overnight.' '新委托在8点至18点之间受理，夜间告示仍留在板上。'>></span><br>
@@ -221,10 +241,19 @@
   <<getouticon>><<lanLink ['Return to the station', '返回警局'] 'Deadwood Reblooms Street Bounties'>><<endevent>><</lanLink>><br>
   <<exit>>
 <</if>>
-<<set _bounty_place to _bounty_work.terms.sites[_bounty_work.state.site]>>
-<<if _bounty_work.state.site is 'cafe' and ['search', 'identified'].includes(_bounty_case.stage) and !maplebirch.get('StreetLife').jobs.cafeOpen>>
-  <<lanSwitch 'The cafe has not reopened. Its doors are shut.' '咖啡馆还未重新营业，店门紧闭。'>><br><br>
-  <<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>><<exit>>
+<<set _bounty_place to _bounty_work.terms.sites[_bounty_work.state.site], _bounty_exit to _bounty_work.exitPassage>>
+<<if _bounty_work.siteDisabled and !['escort', 'settlement'].includes(_bounty_case.stage)>>
+  <<lanSwitch 'This lead is on hold. You can go back to the station to update Grant.' '这条线索暂时查不下去了。可以回警局向格兰特交代目前的进展。'>><br><br>
+  <<getouticon>><<lanLink ['Return to the street', '返回街上'] _bounty_exit>><<endevent>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<if _bounty_work.checking and !_bounty_work.open(_bounty_case.site)>>
+  <<switch _bounty_case.site>>
+    <<case 'casino'>><<lanSwitch 'The cashier has gone home. The sign on the stairs reads 18:00–04:00.' '筹码柜员已经下班。楼梯口的牌子写着 18:00–04:00。'>>
+    <<case 'cafe'>><<lanSwitch 'The café has not reopened. Its doors are shut.' '咖啡馆还没恢复营业，店门紧闭。'>>
+    <<case 'docks'>><<lanSwitch 'The last shift has gone home. Come back when the docks are open.' '最后一班工人已经下工了。等码头开放再来。'>>
+  <</switch>><br><br>
+  <<getouticon>><<lanLink ['Return to the area', '返回附近'] _bounty_exit>><<endevent>><</lanLink>><<exit>>
 <</if>>
 <<set $location to _bounty_place.location>><<set $outside to _bounty_place.outside>>
 <<if _bounty_place.point and (_bounty_case.stage is 'pursuit' or ['run', 'drive'].includes(_bounty_case.outcome))>><<set $location to 'town', $outside to 1>><</if>>
@@ -233,9 +262,13 @@
 <<if _bounty_case.stage is 'search'>>
   <<deadwood-reblooms-street-bounty-search>>
   <<if _bounty_work.available and !_bounty_work.expired>>
-    <<icon 'investigate.png'>><<lanLink ['Check the description and ask around (0:15)', '核对特征并打听线索 (0:15)'] 'Deadwood Reblooms Street Bounty'>>
-      <<if _bounty_work.act('investigate')>><<pass 15>><</if>>
-    <</lanLink>><br>
+    <<set _bounty_search_step to _bounty_case.searches, _bounty_check to _bounty_contract.check ?? ['Check the description and ask around', '核对特征并打听线索']>>
+    <<if _bounty_search_step gt 0 and _bounty_contract.follow_up>><<set _bounty_check to _bounty_contract.follow_up.check>><</if>>
+    <<capture _bounty_search_step>>
+      <<icon 'investigate.png'>><<lanLink [_bounty_check[0] + ' (0:15)', _bounty_check[1] + ' (0:15)'] 'Deadwood Reblooms Street Bounty'>>
+        <<if _bounty_work.act('investigate', _bounty_search_step)>><<pass 15>><</if>>
+      <</lanLink>><br>
+    <</capture>>
   <</if>>
 <<elseif ['identified', 'pursuit', 'escort'].includes(_bounty_case.stage)>>
   <<if _bounty_work.here and _bounty_work.target>>
@@ -243,9 +276,18 @@
     <<person1>>
     <<switch _bounty_case.stage>>
       <<case 'identified'>>
-        <<deadwood-reblooms-street-bounty-identification>>
+        <<if ['run', 'drive'].includes(_bounty_case.outcome)>>
+          <<language>>
+            <<option 'EN'>>
+              You've caught up with <<print $NPCList[0].name>>. They stop when they see you, still looking for a way past. You can close the distance or take the sighting back to Grant.
+            <<option 'CN'>>
+              你追上了<<print $NPCList[0].name>>。对方一见你就停下脚步，眼睛却还在找出路。你可以上前，也可以先回去把对方的去向告诉格兰特。
+          <</language>><br><br>
+        <<else>>
+          <<deadwood-reblooms-street-bounty-identification>>
+        <</if>>
         <<if _bounty_work.available and !_bounty_work.expired>>
-          <<if _bounty_work.chances.talk gt 0>>
+          <<if !_bounty_case.outcome and _bounty_work.chances.talk gt 0>>
             <<socialiseicon 'ask'>><<lanLink ['Ask the target to come quietly (0:10)', '劝目标主动配合 (0:10)'] 'Deadwood Reblooms Street Bounty'>>
               <<if _bounty_work.act('talk')>><<pass 10>><</if>>
             <</lanLink>><<difficulty _bounty_work.chances.talk>><br>
@@ -273,7 +315,7 @@
         <</language>><br><br>
         <<if _bounty_work.available and !_bounty_work.expired>>
           <<if _bounty_work.chances.run gt 0>>
-            <<runicon>><<lanLink ['Pursue on foot (0:10)', '步行追赶 (0:10)'] 'Deadwood Reblooms Street Bounty'>>
+            <<runicon>><<lanLink ['Run after them (0:10)', '跑着追 (0:10)'] 'Deadwood Reblooms Street Bounty'>>
               <<if _bounty_work.act('run')>><<pass 10>><<athletics 2>><<tiredness 6>><</if>>
             <</lanLink>><<difficulty _bounty_work.chances.run>><br>
           <</if>>
@@ -311,17 +353,21 @@
   <</language>><br><br>
 <</if>>
 <<if _bounty_work.available and ['search', 'identified', 'pursuit', 'fight', 'failed'].includes(_bounty_case.stage)>>
-  <<refuseicon>><<lanLink ['Withdraw from this assignment (0:05)', '放弃这份追查委托 (0:05)'] _bounty_place.passage>>
+  <<refuseicon>><<lanLink ['Withdraw from this assignment (0:05)', '放弃这份追查委托 (0:05)'] _bounty_exit>>
     <<if _bounty_work.act('abandon')>><<endevent>><<pass 5>><</if>>
   <</lanLink>><br>
 <</if>><br>
-<<getouticon>><<lanLink ['Return to the area', '返回附近'] _bounty_place.passage>><<endevent>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the area', '返回附近'] _bounty_exit>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Street Bounty Narrative [widget]
 
 <<widget 'deadwood-reblooms-street-bounty-search'>>
-  <<= lanSwitch(_bounty_contract.search[0], _bounty_contract.search[1])>>
-  <<if _bounty_case.searches gt 0>>
+  <<if _bounty_case.searches gt 0 and _bounty_contract.follow_up>>
+    <<= lanSwitch(_bounty_contract.follow_up.text[0], _bounty_contract.follow_up.text[1])>>
+  <<else>>
+    <<= lanSwitch(_bounty_contract.search[0], _bounty_contract.search[1])>>
+  <</if>>
+  <<if _bounty_case.searches gt 0 and !_bounty_contract.follow_up>>
     <<language>>
       <<option 'EN'>>
         The accounts begin to agree. You check the time and the remaining details against the notice.
@@ -348,7 +394,7 @@
         <<print $NPCList[0].name>> has stopped fighting. Blood darkens the clothes around the gunshot wound. You stay nearby, keeping the weapon away from them. They look towards the street, then down at the blood again.
       <<elseif _bounty_case.outcome is 'talk'>>
         "Fine. I'll explain it there." <<print $NPCList[0].name>> comes with you, watching the road rather than meeting your eyes.
-      <<elseif _bounty_case.outcome is 'drive'>>
+      <<elseif _bounty_case.outcome is 'drive' and _bounty_case.vehicle isnot null>>
         After the fight, you guide <<print $NPCList[0].name>> into the passenger seat of the car you used to intercept them. You keep the keys in your hand.
       <<elseif _bounty_case.outcome is 'run'>>
         The chase and struggle leave both of you breathing hard. You keep hold of <<print $NPCList[0].name>>. "We're going to the station."
@@ -360,7 +406,7 @@
         <<print $NPCList[0].name>>已经停止反抗，枪伤周围的衣服被血浸得发暗。你留在旁边，确保武器不在对方伸手可及的地方。对方望了眼街道，又低头看向衣服上的血迹。
       <<elseif _bounty_case.outcome is 'talk'>>
         “行。到那边再说清楚。”<<print $NPCList[0].name>>跟着你，望向道路，没有与你对视。
-      <<elseif _bounty_case.outcome is 'drive'>>
+      <<elseif _bounty_case.outcome is 'drive' and _bounty_case.vehicle isnot null>>
         战斗结束后，你让<<print $NPCList[0].name>>坐进刚才用来拦截对方的汽车，车钥匙仍握在自己手里。
       <<elseif _bounty_case.outcome is 'run'>>
         追逐与挣扎让两人都喘得厉害。你没有松开<<print $NPCList[0].name>>。“去警局。”
@@ -403,7 +449,7 @@
         <span class='blue'><<lanSwitch 'Return to the surface before escorting the target along the town streets.' '先沿原路回到地面，再沿镇上的街道押送目标。'>></span><br>
       <</if>>
     <</if>>
-    <<refuseicon>><<lanLink ['Let the target go and give up the reward (0:05)', '放走目标并放弃赏金 (0:05)'] _bounty_place.passage>>
+    <<refuseicon>><<lanLink ['Let the target go and give up the reward (0:05)', '放走目标并放弃赏金 (0:05)'] _bounty_exit>>
       <<if _bounty_work.act('release')>><<endevent>><<pass 5>><</if>>
     <</lanLink>><br>
   <</if>>
