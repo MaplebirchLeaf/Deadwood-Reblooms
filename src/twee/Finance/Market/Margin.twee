@@ -40,7 +40,7 @@
   <div class='deadwood-reblooms-card-grid'>
     <<deadwood-reblooms-card 'Stock financing and short sales' '股票融资与融券'>>
       <<set $_margin to maplebirch.get('Finance').margin>>
-      <div class='dr-finance-form dr-finance-fields'>
+      <div class='deadwood-reblooms-finance-form deadwood-reblooms-finance-fields'>
         <label><span><<lanSwitch 'Security' '证券'>></span><<listbox '_margin_symbol' autoselect>><<optionsfrom _margin_options>><</listbox>></label>
         <label><span><<lanSwitch 'Shares' '股数'>></span><<numberbox '_margin_shares' 10>></label>
         <label><span><<lanSwitch 'Direction' '方向'>></span><<listbox '_stock_side' autoselect>><<option `lanSwitch('Buy with financing', '融资买入')` 1>><<option `lanSwitch('Sell borrowed shares', '融券卖出')` -1>><</listbox>></label>
@@ -52,7 +52,7 @@
         <<option 'CN'>>
           使用<span class='gold'>50 倍杠杆</span>时，股价变动 1%，盈亏就相当于初始保证金的一半，还没扣利息和手续费。<span class='red'>借得越多，融资利息也越多。</span>
       <</language>><br>
-      <div class='dr-finance-actions'>
+      <div class='deadwood-reblooms-finance-actions'>
         <<lanLink ['Check the quote', '核对报价']>>
           <!-- 点击时卡片 widget 已退出，报价须传过随后的嵌套宏调用。 -->
           <<set _risk_margin_quote to maplebirch.get('Finance').margin.orderQuote('stock', _margin_symbol, Number(_stock_side), Number(_margin_shares), Number(_stock_leverage))>>
@@ -67,7 +67,7 @@
     <<deadwood-reblooms-card 'Futures' '期货'>>
       <<set $_margin to maplebirch.get('Finance').margin>>
       <<set _future_symbol to _margin_symbol>>
-      <div class='dr-finance-form dr-finance-fields'>
+      <div class='deadwood-reblooms-finance-form deadwood-reblooms-finance-fields'>
         <label><span><<lanSwitch 'Underlying' '标的'>></span><<listbox '_future_symbol' autoselect>><<optionsfrom _margin_options>><</listbox>></label>
         <label><span><<lanSwitch 'Units' '数量'>></span><<numberbox '_margin_lots' 100>></label>
         <label><span><<lanSwitch 'Leverage' '杠杆'>></span><<listbox '_futures_leverage' autoselect>><<optionsfrom $_margin.terms.futuresLeverage>><</listbox>></label>
@@ -78,7 +78,7 @@
         <<option 'CN'>>
           每个单位对应所选公司的一股。柜员把手指停在<span class='gold'>200 倍</span>那一栏。“价格变动 1%，就是两倍的初始保证金。<span class='red'>方向看反了，遇上跳空，平仓后你还可能欠钱。</span>”开仓和平仓的手续费都按全部成交金额计算。
       <</language>><br>
-      <div class='dr-finance-actions'>
+      <div class='deadwood-reblooms-finance-actions'>
         <<lanLink ['Check the quote', '核对报价']>>
           <<set _risk_margin_quote to maplebirch.get('Finance').margin.orderQuote('futures', _future_symbol, 1, Number(_margin_lots), Number(_futures_leverage))>>
           <<replace '#deadwood-reblooms-futures-quote'>><<deadwood-reblooms-finance-margin-quote _risk_margin_quote>><</replace>>
@@ -112,12 +112,12 @@
     <<set _closing_positions to {}>>
     <<for $_position range $_margin.positions>><<set _closing_positions[$_position.id + ': ' + $_position.symbol] to $_position.id>><</for>>
     <<set _closing_id to $_margin.positions[0].id>>
-    <div class='dr-finance-form dr-finance-fields'>
+    <div class='deadwood-reblooms-finance-form deadwood-reblooms-finance-fields'>
       <label><span><<lanSwitch 'Position' '持仓'>></span><<listbox '_closing_id' autoselect>><<optionsfrom _closing_positions>><</listbox>></label>
       <label><span><<lanSwitch 'Loss trigger (0–90%)' '止损比例（0～90%）'>></span><<numberbox '_closing_loss' 50>></label>
       <label><span><<lanSwitch 'Profit trigger (0–1000%)' '止盈比例（0～1000%）'>></span><<numberbox '_closing_profit' 100>></label>
     </div>
-    <div class='dr-finance-actions'>
+    <div class='deadwood-reblooms-finance-actions'>
       <<lanLink ['Submit order', '提交委托'] 'Deadwood Reblooms Financial Centre Margin Result'>>
         <<set $Finance.last_result to maplebirch.get('Finance').margin.limits(Number(_closing_id), Number(_closing_loss), Number(_closing_profit)) ? 'limits' : 'rejected'>>
       <</lanLink>>
@@ -129,11 +129,11 @@
   <<if $_margin.positions.length>>
     <<for $_position range $_margin.positions>>
       <<capture $_position>>
-        <div class='dr-finance-record'>
+        <div class='deadwood-reblooms-finance-record'>
           <strong class='gold'><<= $_position.symbol>></strong> ·
           <<lanSwitch `$_position.kind === 'stock' ? ($_position.side === -1 ? 'Borrowed shares sold short' : 'Financed shares') : 'Futures'` `$_position.kind === 'stock' ? ($_position.side === -1 ? '融券卖出' : '融资股票') : '期货'`>> ·
           <<lanSwitch `$_position.side === 1 ? 'Long' : 'Short'` `$_position.side === 1 ? '多头' : '空头'`>>
-          <div class='dr-finance-summary'>
+          <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Leverage / quantity' '杠杆／数量'>></span><span><<= $_position.leverage>>× / <<= $_position.units>></span>
             <span><<lanSwitch 'Entry / current price' '开仓价／现价'>></span><span><<deadwood-reblooms-finance-money $_position.entry>> / <<deadwood-reblooms-finance-money `$_margin.quote($_position.symbol)`>></span>
             <span><<lanSwitch 'Margin / equity' '保证金／权益'>></span><span><<deadwood-reblooms-finance-money $_position.margin>> / <<deadwood-reblooms-finance-money `$_margin.equity($_position)`>></span>
@@ -148,7 +148,7 @@
               <span><<lanSwitch 'Expiry' '到期'>></span><span><<deadwood-reblooms-finance-date $_position.expires>></span>
             <</if>>
           </div>
-          <div class='dr-finance-actions'>
+          <div class='deadwood-reblooms-finance-actions'>
             <<if $_margin.closablePositions.includes($_position)>>
               <<lanLink ['Close position', '平仓'] 'Deadwood Reblooms Financial Centre Margin Result'>>
                 <<set $Finance.last_result to maplebirch.get('Finance').margin.close($_position.id) ? 'closed' : 'rejected'>>

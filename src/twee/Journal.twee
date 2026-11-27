@@ -192,9 +192,9 @@
     <<elseif $Finance.company.office and !$Finance.company.contract>>
       <li>
         <<if $Finance.company.completed gte maplebirch.get('Finance').company.terms.partnerContracts>>
-          <<lanSwitch 'You have settled enough supply orders to discuss closer cooperation. Return to your office to arrange a meeting with Avery.' '已结清足够的供货订单，可以商议进一步合作。回自己的办公室，安排与艾弗里会面。'>>
+          <<lanSwitch 'You’ve settled enough supply orders to talk about closer cooperation. Head back to your office to set up a meeting with Avery.' '货款已经结清得差不多了，可以找艾弗里谈更深一步的合作。回办公室约见面就行。'>>
         <<else>>
-          <<lanSwitch 'Supply orders can be arranged through your office. Further cooperation requires three settled company orders.' '可从自己的办公室安排供货订单。结清三笔公司供货后，再商议进一步合作。'>>
+          <<lanSwitch 'Supply orders can be arranged from your office. Settle three company orders first before pushing for deeper cooperation.' '可以在办公室接供货订单；先结清三笔公司的单子，再谈进一步合作。'>>
         <</if>>
       </li>
     <</if>>
@@ -209,7 +209,7 @@
 <<widget 'deadwood-reblooms-ascension-journal'>>
   <<deadwood-reblooms-ascension-header>>
   <<if _ascension_state.ascended and !_ascension_state.jordan_told>>
-    <li><<lanSwitch 'You could ask Jordan about what happened to you, if you wish to disclose it.' '如果愿意说出这件事，可以向约旦询问自身的变化。'>></li>
+    <li><<lanSwitch 'If you’re willing to talk about it, you could ask Jordan what happened to you.' '如果信得过约旦，不妨把你身上的变化告诉对方。'>></li>
   <<elseif !_ascension_state.ascended and _ascension_state.prepared_day gte 0 and !$avery_fate>>
     <li>
       <<language>>
@@ -241,7 +241,7 @@
       <</language>>
     </li>
   <<elseif _avery_notes.date_state is 'cancelled' and _avery_notes.date_day gte Math.floor(Time.days)>>
-    <li><<lanSwitch 'The invitation through the office could not be confirmed. Any existing arrangement with Avery still takes precedence.' '接待处约下的这次邀约没有得到确认。你与艾弗里原有的安排仍然优先。'>></li>
+    <li><<lanSwitch 'The booking made through the office wasn’t confirmed, so your previous arrangement with Avery still stands.' '接待处帮你约的这趟没能定下来，还是照你和艾弗里原来的安排走。'>></li>
   <</if>>
   <<if !$avery_fate and !_avery_notes.dream_seen and (_avery_notes.papers_read or _avery_notes.site_visited)>>
     <<if _avery_notes.decision is 'leave'>>
@@ -314,7 +314,7 @@
       <<if _factory_state.owned>>
         <<set _factory_name to '<<icon "' + _factory_site.icon + '">> ' + maplebirch.t(_factory_site.name)>>
         <<deadwood-reblooms-card _factory_name _factory_name>>
-          <div class='dr-finance-summary'>
+          <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Working funds' '周转金'>></span><span><<deadwood-reblooms-finance-money _factory_state.cash>></span>
             <span><<lanSwitch 'Daily payroll and bills' '每日工资与费用'>></span><span><<deadwood-reblooms-finance-money _factory_daily_costs[_factory_site.id]>></span>
             <span><<lanSwitch 'Workers' '工人'>></span><span class='teal'><<= _factory_state.workers>></span>
@@ -451,7 +451,7 @@
     <<deadwood-reblooms-card 'Adrian’s application' '阿德里安的竞聘'>>
       <<switch _journal_adrian.career>>
         <<case 1 2>>
-          <div class='dr-finance-summary'>
+          <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Required net deposits' '所需净存款'>></span><span><<deadwood-reblooms-finance-money `_journal_adrian.career === 1 ? 500000 : 2500000`>></span>
             <span><<lanSwitch 'Consecutive qualifying days' '连续合格日结'>></span><span class='blue'><<= _journal_adrian.business_days>> / <<= _journal_adrian.career is 1 ? 7 : 14>></span>
           </div>
@@ -460,7 +460,7 @@
           <<lanSwitch 'Your account qualifies. Authorise Adrian to include it in the application during counter hours.' '账户记录已经达标。柜台办公时，可以授权阿德里安把这份记录放进竞聘材料。'>>
           <<lanSwitch ' Keep your debit card, stay up to date on repayments and keep at least ' '确认时要有借记卡、还款没有逾期，净存款至少'>><<deadwood-reblooms-finance-money 2500000>><<lanSwitch ' in net deposits.' '。'>>
         <<case 4>>
-          <div class='dr-finance-summary'>
+          <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Earliest result' '最早询问日'>></span><span><<deadwood-reblooms-finance-date _journal_adrian.career_ready_day 'date'>></span>
           </div>
           <div class='deadwood-reblooms-journal-card-note'>
@@ -482,7 +482,7 @@
         <<if _journal_finance.realEstate.owns(_finance_property.id)>>
           <<set _finance_property_state to _journal_finance.realEstate.managementFor(_finance_property.id)>>
           <<set _finance_property_upkeep to _journal_finance.realEstate.maintenanceCost(_finance_property.id)>>
-          <div class='dr-finance-summary'>
+          <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Status' '状态'>></span>
             <<if _journal_finance.realEstate.isFrozen(_finance_property.id)>><span class='red'><<lanSwitch 'Frozen' '已冻结'>></span>
             <<elseif _finance_property_state.rented>><span class='teal'><<lanSwitch 'Let to tenants' '已出租'>></span>
@@ -804,7 +804,7 @@
   <<set _journal_transport to maplebirch.get('Transport'), _journal_taxi to _journal_transport?.taxi>>
   <<if _journal_taxi?.active>>
     <<deadwood-reblooms-card 'Taxi work' '出租车工作'>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'This shift' '本班车辆'>></span><span><<lanSwitch `_journal_taxi.state.shift.mode is 'fleet' ? 'Company car' : 'Own car'` `_journal_taxi.state.shift.mode is 'fleet' ? '车行营运车' : '自备汽车'`>></span>
         <<if _journal_taxi.state.shift.mode is 'fleet'>>
           <span><<lanSwitch 'Awaiting collection' '待结算收入'>></span><span><<deadwood-reblooms-transport-money _journal_taxi.state.shift.earned>></span>
@@ -999,7 +999,7 @@
   <<if $Finance.donations.total.school gt 0>>
     <<set _school_fund to maplebirch.get('Finance').donations.school>>
     <<deadwood-reblooms-card 'School funding' '学校资助'>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'Total donated' '累计捐款'>></span><span><<deadwood-reblooms-finance-money $Finance.donations.total.school>></span>
         <span><<lanSwitch 'Named contributions' '实名资助'>></span><span><<deadwood-reblooms-finance-money $Finance.donations.named.school>></span>
       </div>
@@ -1045,7 +1045,7 @@
   <<for _aid_project range maplebirch.get('Finance').donations.projects.filter(project => project.id !== 'school' && project.donated > 0)>>
     <<set _aid_state to _aid.state(_aid_project.id)>>
     <<deadwood-reblooms-card `maplebirch.t(_aid_project.name)` `maplebirch.t(_aid_project.name)`>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'Total donated' '累计捐款'>></span><span><<deadwood-reblooms-finance-money _aid_project.donated>></span>
         <span><<lanSwitch 'Named contributions' '实名资助'>></span><span><<deadwood-reblooms-finance-money `$Finance.donations.named[_aid_project.id]`>></span>
       </div>
@@ -1104,7 +1104,7 @@
   <<if !_record_model>><<exit>><</if>>
   <<set _record_title to '<<icon "transport/' + _record_model.id + '.png">> ' + _record_transport.label(_record_vehicle)>>
   <<deadwood-reblooms-card _record_title _record_title>>
-    <div class='dr-finance-summary'><<deadwood-reblooms-transport-vehicle-status _record_model _record_vehicle>></div>
+    <div class='deadwood-reblooms-finance-summary'><<deadwood-reblooms-transport-vehicle-status _record_model _record_vehicle>></div>
   <</deadwood-reblooms-card>>
 <</widget>>
 

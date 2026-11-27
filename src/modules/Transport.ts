@@ -162,7 +162,7 @@ class Transport extends Module {
     const links = new this.core.tool.link('passage-content', '.macro-link', this.core.tool.log);
     if (!links.detect()) return false;
     if (this.core.passage.title === 'Shopping Centre') {
-      return Time.dayState !== 'night' && Time.hour !== 21 && links.links.some(link => ['Supermarket', 'Hairdressers', 'Furniture Shop'].includes(link.getAttribute('data-passage') ?? ''));
+      return Time.dayState !== 'night' && links.links.some(link => ['Supermarket', 'Hairdressers', 'Furniture Shop'].includes(link.getAttribute('data-passage') ?? ''));
     }
     if (['Forest', 'Moor'].includes(this.core.passage.title)) {
       if (!this.trail_menu) return false;

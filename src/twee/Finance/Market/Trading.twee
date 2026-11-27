@@ -31,8 +31,8 @@
     <<else>>
       <<deadwood-reblooms-card 'Transfer funds' '资金划转'>>
         <<deadwood-reblooms-finance-quick-transfers 'brokerage'>>
-        <div class='dr-finance-form'><label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_finance_transfer_amount' _finance_transfer_amount>></label></div>
-        <div class='dr-finance-actions'>
+        <div class='deadwood-reblooms-finance-form'><label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_finance_transfer_amount' _finance_transfer_amount>></label></div>
+        <div class='deadwood-reblooms-finance-actions'>
           <<lanLink ['To securities', '转入证券账户']>>
             <<set _finance_result to maplebirch.get("Finance").transferToBrokerage(_finance_transfer_amount)>>
             <<run maplebirch.get('Finance').refresh()>>
@@ -90,44 +90,40 @@
       <<if $chef_state gte 7 or ['ascended', 'saved', 'fallen', 'kicked'].includes($avery_fate)>>
         <br>
       <</if>>
-      <<deadwood-reblooms-card 'Market quotes' '股票行情'>>
-        <<set _share_supply to maplebirch.get('Finance').market.supply>>
-        <div class='dr-finance-scroll'>
-          <table class='dr-finance-quotes' @aria-label='lanSwitch("Market quotes", "股票行情")'>
-            <tr>
-              <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
-              <th scope='col'><<lanSwitch 'Security' '证券'>></th>
-              <th scope='col'><<lanSwitch 'Price' '价格'>></th>
-              <th scope='col'><<lanSwitch 'Daily change' '日涨跌'>></th>
-              <th scope='col'><<lanSwitch 'Available / issued' '可买／总股数'>></th>
-              <th scope='col'><<lanSwitch 'Long position %' '多头占比'>></th>
-            </tr>
-            <<for _finance_selected_security range maplebirch.get("Finance").market.catalog.filter(item => !['ALF', 'RDS'].includes(item.symbol) || ($Finance.brokerage.holdings[item.symbol] || 0) > 0 || $Finance.brokerage.margin.positions.some(position => position.symbol === item.symbol))>>
-              <<set _finance_governance_symbol to _finance_selected_security.symbol>>
-              <<set _finance_price to $Finance.market.prices[_finance_governance_symbol]>>
-              <<set _finance_previous_price to $Finance.market.previous_prices[_finance_governance_symbol]>>
-              <<set _finance_change to _finance_price - _finance_previous_price>>
-              <<set _finance_change_percent to _finance_previous_price gt 0 ? (_finance_change / _finance_previous_price) * 100 : 0>>
-              <tr>
-                <td><<= _finance_governance_symbol>></td>
-                <td><<print maplebirch.t(_finance_selected_security.name)>><<if ['ALF', 'RDS'].includes(_finance_governance_symbol)>> <span class='blue'>(<<lanSwitch 'legacy position' '旧持仓'>>)</span><</if>></td>
-                <td><<deadwood-reblooms-finance-money _finance_price>></td>
-                <td>
-                  <<if _finance_change gt 0>>
-                    <span class='red'>+<<= _finance_change_percent.toFixed(2)>>%</span>
-                  <<elseif _finance_change lt 0>>
-                    <span class='green'><<= _finance_change_percent.toFixed(2)>>%</span>
-                  <<else>>
-                    <span class='blue'>0.00%</span>
-                  <</if>>
-                </td>
-                <td><<= _share_supply[_finance_governance_symbol].available.toLocaleString('en-GB')>> / <<= _share_supply[_finance_governance_symbol].total.toLocaleString('en-GB')>></td>
-                <td><span class='teal'><<= (_share_supply[_finance_governance_symbol].held / _share_supply[_finance_governance_symbol].total * 100).toFixed(2)>>%</span></td>
-              </tr>
-            <</for>>
-          </table>
-        </div>
-        <<lanSwitch 'Avery voting share: ' '艾弗里公司表决权比例：'>><span class='teal'><<= (maplebirch.get('Finance').company.share * 100).toFixed(2)>>%</span>
+      <<set _share_supply to maplebirch.get('Finance').market.supply>>
+      <<deadwood-reblooms-card 'Market quotes' '股票行情' 'table'>>
+        <tr>
+          <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
+          <th scope='col'><<lanSwitch 'Security' '证券'>></th>
+          <th scope='col'><<lanSwitch 'Price' '价格'>></th>
+          <th scope='col'><<lanSwitch 'Daily change' '日涨跌'>></th>
+          <th scope='col'><<lanSwitch 'Available / issued' '可买／总股数'>></th>
+          <th scope='col'><<lanSwitch 'Long position %' '多头占比'>></th>
+        </tr>
+        <<for _finance_selected_security range maplebirch.get("Finance").market.catalog.filter(item => !['ALF', 'RDS'].includes(item.symbol) || ($Finance.brokerage.holdings[item.symbol] || 0) > 0 || $Finance.brokerage.margin.positions.some(position => position.symbol === item.symbol))>>
+          <<set _finance_governance_symbol to _finance_selected_security.symbol>>
+          <<set _finance_price to $Finance.market.prices[_finance_governance_symbol]>>
+          <<set _finance_previous_price to $Finance.market.previous_prices[_finance_governance_symbol]>>
+          <<set _finance_change to _finance_price - _finance_previous_price>>
+          <<set _finance_change_percent to _finance_previous_price gt 0 ? (_finance_change / _finance_previous_price) * 100 : 0>>
+          <tr>
+            <td><<= _finance_governance_symbol>></td>
+            <td><<print maplebirch.t(_finance_selected_security.name)>><<if ['ALF', 'RDS'].includes(_finance_governance_symbol)>> <span class='blue'>(<<lanSwitch 'legacy position' '旧持仓'>>)</span><</if>></td>
+            <td><<deadwood-reblooms-finance-money _finance_price>></td>
+            <td>
+              <<if _finance_change gt 0>>
+                <span class='red'>+<<= _finance_change_percent.toFixed(2)>>%</span>
+              <<elseif _finance_change lt 0>>
+                <span class='green'><<= _finance_change_percent.toFixed(2)>>%</span>
+              <<else>>
+                <span class='blue'>0.00%</span>
+              <</if>>
+            </td>
+            <td><<= _share_supply[_finance_governance_symbol].available.toLocaleString('en-GB')>> / <<= _share_supply[_finance_governance_symbol].total.toLocaleString('en-GB')>></td>
+            <td><span class='teal'><<= (_share_supply[_finance_governance_symbol].held / _share_supply[_finance_governance_symbol].total * 100).toFixed(2)>>%</span></td>
+          </tr>
+        <</for>>
+        <tfoot><tr><td colspan='6'><<lanSwitch 'Avery voting share: ' '艾弗里公司表决权比例：'>><span class='teal'><<= (maplebirch.get('Finance').company.share * 100).toFixed(2)>>%</span></td></tr></tfoot>
       <</deadwood-reblooms-card>>
 
       <<language>>
@@ -149,7 +145,7 @@
         <<set _finance_security_options[_finance_security_label] to _finance_selected_security.symbol>>
       <</for>>
       <<deadwood-reblooms-card 'Place an order' '委托交易'>>
-        <div class='dr-finance-form'>
+        <div class='deadwood-reblooms-finance-form'>
           <div onchange="Dynamic.render('deadwood-reblooms-finance-order-holding')">
           <label><<lanSwitch 'Security' '证券'>>：
             <<listbox '_finance_symbol' autoselect>>
@@ -159,7 +155,7 @@
           </div>
           <<dynamic 'deadwood-reblooms-finance-order-holding' 'deadwood-reblooms-finance-order-holding'>>
           <label><<lanSwitch 'Shares' '股数'>>：<<textbox '_finance_shares' _finance_shares>></label>
-          <div class='dr-finance-actions'>
+          <div class='deadwood-reblooms-finance-actions'>
             <<lanLink '−100'>><<deadwood-reblooms-finance-share-adjust -100>><</lanLink>>
             <<lanLink '−10'>><<deadwood-reblooms-finance-share-adjust -10>><</lanLink>>
             <<lanLink '−1'>><<deadwood-reblooms-finance-share-adjust -1>><</lanLink>>
@@ -168,7 +164,7 @@
             <<lanLink '+100'>><<deadwood-reblooms-finance-share-adjust 100>><</lanLink>>
           </div>
         </div>
-        <div class='dr-finance-actions'>
+        <div class='deadwood-reblooms-finance-actions'>
           <<if !['ALF', 'RDS'].includes(_finance_symbol)>>
           <<lanLink ["Buy", "买入"]>>
             <<set _finance_result to maplebirch.get("Finance").market.buy(_finance_symbol, _finance_shares)>>

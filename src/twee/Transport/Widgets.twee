@@ -6,14 +6,15 @@
 
 <<widget 'deadwood-reblooms-transport-shop-link'>>
   <<set _shop to _args[0], _minutes to _args[1], _destination to _args[2]>>
+  <<set _shop_open to maplebirch.get('Transport').shop.opens(_shop, _minutes)>>
+  <<if !_shop_open and _shop is 'bicycle'>><<exit>><</if>>
   <<icon `'transport/' + (_shop is 'school' ? 'driving-school' : _shop) + '.png'`>>
-  <<if !maplebirch.get('Transport').shop.opens(_shop, _minutes)>>
+  <<if !_shop_open>>
     <span class='blue'><<switch _shop>>
       <<case 'school'>>
         <<if Time.weekDay is 1>><<lanSwitch 'The driving school is quiet on Sundays.' '今天是星期日，驾校没有开课。'>>
         <<elseif maplebirch.get('Transport').shop.opens('school')>><<lanSwitch 'An instructor is putting the cones away. The driving school is about to close.' '教练正收起场地上的锥筒，驾校快关门了。'>>
         <<else>><<lanSwitch 'The driving school doors are locked.' '驾校的玻璃门锁着。'>><</if>>
-      <<case 'bicycle'>><<lanSwitch 'The bicycle shop has pulled down its shutter.' '自行车店的卷帘门拉下来了。'>>
       <<default>>
         <<if maplebirch.get('Transport').shop.opens('motors')>><<lanSwitch 'A mechanic is pulling the gates shut for the evening.' '修理工正把铁门拉上，车行要收工了。'>>
         <<else>><<lanSwitch 'A chain hangs across the motor dealer’s gate.' '车行的铁门上挂着链条。'>><</if>>
@@ -40,7 +41,7 @@
   <<set _transport to maplebirch.get('Transport')>>
   <<set $_places_position to $passage is 'Harvest Street' and document.querySelector('#passage-content .macro-link[data-passage="Brothel Escort Job Ride"]') ? 1 : 0>>
   <<if _transport.canApproach and (_args[0] ?? 0) is $_places_position>>
-    <<if $passage is 'Shopping Centre' and !_transport.external_bicycle and Time.dayState isnot 'night' and Time.hour isnot 21>>
+    <<if $passage is 'Shopping Centre' and !_transport.external_bicycle>>
       <<deadwood-reblooms-transport-shop-link 'bicycle' 1 'Deadwood Reblooms Transport Dealer'>>
     <<elseif $passage is 'Harvest Street'>>
       <<deadwood-reblooms-transport-shop-link 'motors' 2 'Deadwood Reblooms Transport Motors'>>
@@ -341,13 +342,13 @@
   <<set _card_title to _card_vehicle ? maplebirch.get('Transport').label(_card_vehicle) : maplebirch.t(_card_model.name)>>
   <<deadwood-reblooms-card _card_title _card_title>>
     <div class='deadwood-reblooms-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
-    <div class='dr-finance-summary'>
+    <div class='deadwood-reblooms-finance-summary'>
       <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
       <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-reblooms-transport-money _card_model.weekly_upkeep>></span>
       <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
+      <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').journeyMinutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
+      <span><<lanSwitch 'Terrain' '通行地形'>></span><span class='deadwood-reblooms-transport-terrain'><<for _card_terrain range _card_model.terrain>><span><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>></span><<if _card_terrain isnot _card_model.terrain.at(-1)>><<lanSwitch ', ' '、'>><</if>><</for>></span>
       <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').journeyWear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
-      <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set $_card_minutes to maplebirch.get('Transport').journeyMinutes(_card_model, 160)>><<print Math.floor($_card_minutes / 60)>>:<<print String($_card_minutes % 60).padStart(2, '0')>></span>
-      <span><<lanSwitch 'Terrain' '通行地形'>></span><span><<for _card_terrain range _card_model.terrain>><<if _card_terrain isnot _card_model.terrain[0]>><<lanSwitch ', ' '、'>><</if>><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>><</for>></span>
       <<if _card_model.kind isnot 'bicycle'>>
         <span><<lanSwitch 'Passengers' '载客'>></span><span><<print _card_model.seats>> <<lanSwitch 'people' '人'>></span>
         <span><<lanSwitch 'Fuel tank' '油箱'>></span><span class='blue'><<print _card_model.tank>> L</span>
@@ -364,31 +365,31 @@
 
 <<widget 'deadwood-reblooms-transport-repair-shop'>>
   <<set _repair_kind to _args[0], _repair_notice to _args[1], _repair_block to _args[2], _repairs to maplebirch.get('Transport').repairs>>
-  <<deadwood-reblooms-card `_repair_kind is 'bicycle' ? 'Bicycle repair kit' : 'Vehicle repair kit'` `_repair_kind is 'bicycle' ? '自行车维修包' : '随车维修工具'`>>
-    <<icon `'transport/' + _repair_kind + '-repair-kit.png'`>><<language>>
-      <<option 'EN'>>
-        <<if _repair_kind is 'bicycle'>>A tyre pump, patches and small tools fit inside a pouch that straps beneath the saddle.<<else>>A tool roll, spare fuses and sealing tape fit beneath a seat.<</if>>
-        The kit includes three sets of supplies. Each repair uses one. Housekeeping skill improves the repairs, up to 60% condition.
-      <<option 'CN'>>
-        <<if _repair_kind is 'bicycle'>>打气筒、补胎片和小工具装在一个能绑在坐垫下的小包里。<<else>>卷起来的工具袋、备用保险丝和密封胶带可以收在座椅下。<</if>>
-        工具附带三份耗材，每次维修用去一份。家务技能提高修复效果，车况最多修到 60%。
-    <</language>><br>
-    <<if $Transport.repair_tools[_repair_kind]>>
-      <<lanSwitch 'Supplies remaining: ' '剩余耗材：'>><span class='teal'><<print $Transport.repair_parts[_repair_kind]>> / <<print _repairs.terms.parts_capacity>></span><br>
+  <<set _owned to $Transport.repair_tools[_repair_kind], _price to _repairs.price(_repair_kind), _can_pay to maplebirch.get('Transport').canPay(_price)>>
+  <<set _kit to _repair_kind is 'bicycle' ? ['Bicycle repair kit', '自行车维修包'] : ['Vehicle repair kit', '随车维修工具']>>
+  <div class='deadwood-reblooms-transport-supplies'>
+    <<icon `'transport/' + _repair_kind + (_owned and _price ? '-repair-parts.png' : '-repair-kit.png')`>>
+    <<if _price gt 0 and _can_pay>>
+      <<set _action to _repair_kind is 'bicycle' ? ['Restock bicycle supplies', '补充自行车耗材'] : ['Restock vehicle supplies', '补充随车耗材']>>
+      <<capture _repair_kind _repair_notice _repair_block>>
+        <<lanLink `_owned ? _action : ['Buy a ' + _kit[0].toLowerCase(), '购买' + _kit[1]]`>>
+          <<if maplebirch.get('Transport').repairs.buy(_repair_kind)>>
+            <<updatesidebarmoney>><<run Dynamic.render(_repair_notice, _repair_block)>><<run updateMoment()>>
+          <</if>>
+        <</lanLink>>
+      <</capture>>
+    <<else>><<lanSwitch _kit[0] _kit[1]>><</if>>
+    <<if _price gt 0>> | <<deadwood-reblooms-transport-money _price>><</if>>
+    <<if _owned>>
+      | <<lanSwitch 'Supplies' '剩余耗材'>> <span class='teal'><<= $Transport.repair_parts[_repair_kind]>>/<<= _repairs.terms.parts_capacity>></span>
+    <<else>>
+      <br><<language>>
+        <<option 'EN'>>Enough supplies for <<= _repairs.terms.parts_capacity>> repairs. Better housekeeping gets more out of each repair, up to <<= _repairs.terms.condition_limit>>% condition.
+        <<option 'CN'>>耗材够修 <<= _repairs.terms.parts_capacity>> 次。家务越熟练，修得越好，车况最多能修到 <<= _repairs.terms.condition_limit>>%。
+      <</language>>
     <</if>>
-    <<if !$Transport.repair_tools[_repair_kind] or $Transport.repair_parts[_repair_kind] lt _repairs.terms.parts_capacity>>
-      <<deadwood-reblooms-transport-money `_repairs.price(_repair_kind)`>> —
-      <<if maplebirch.get('Transport').canPay(_repairs.price(_repair_kind))>>
-        <<capture _repair_kind _repair_notice _repair_block>>
-          <<icon `'transport/' + _repair_kind + ($Transport.repair_tools[_repair_kind] ? '-repair-parts.png' : '-repair-kit.png')`>><<lanLink `$Transport.repair_tools[_repair_kind] ? ['Restock supplies', '补充耗材'] : ['Buy', '购买']`>>
-            <<if maplebirch.get('Transport').repairs.buy(_repair_kind)>>
-              <<updatesidebarmoney>><<run Dynamic.render(_repair_notice, _repair_block)>>
-            <</if>>
-          <</lanLink>>
-        <</capture>>
-      <<else>><span class='purple'><<lanSwitch 'You cannot afford it.' '你买不起。'>></span><</if>>
-    <</if>>
-  <</deadwood-reblooms-card>>
+    <<if _price gt 0 and !_can_pay>> <span class='purple'><<lanSwitch 'You cannot afford it.' '你买不起。'>></span><</if>>
+  </div>
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-ride-options'>>

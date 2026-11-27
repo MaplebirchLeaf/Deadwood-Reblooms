@@ -12,7 +12,7 @@
     <</if>>
     <<if _finance_brokerage.opened>>
       <<deadwood-reblooms-finance-holdings>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'Realised profit / loss' '普通股票已实现盈亏'>></span><span><<deadwood-reblooms-finance-money _finance_brokerage.realised>></span>
         <span><<lanSwitch 'Total dividends' '股票累计分红'>></span><span><<deadwood-reblooms-finance-money _finance_brokerage.dividends>></span>
         <span><<lanSwitch 'Settled margin trades' '保证金累计平仓'>></span><span><<= _finance_brokerage.margin.closed ?? 0>></span>
@@ -31,7 +31,7 @@
   <<set _finance_owned_total to Object.values($Finance.real_estate.owned).filter(Boolean).length>>
   <<foldout false '_deadwood_properties_foldout'>>
     <span class='gold'><<lanSwitch 'Property and rent' '房产与房租'>></span>
-    <div class='dr-finance-summary'>
+    <div class='deadwood-reblooms-finance-summary'>
       <span><<lanSwitch 'Properties owned' '持有房产'>></span><span><<= _finance_owned_total>></span>
       <span><<lanSwitch 'Cohabitants' '同住者'>></span><span><<= Object.values($Finance.real_estate.residents).flat().length>></span>
       <span><<lanSwitch 'Your rent' '你的房租'>></span><span><<if $Finance.orphanage.pc_bought_out>><<lanSwitch 'Bought out' '已买断'>><<else>><<lanSwitch 'Ongoing' '仍需缴纳'>><</if>></span>
@@ -44,25 +44,21 @@
 <<widget 'deadwood-reblooms-finance-closing-records'>>
   <<set _closing_history to $Finance.brokerage.margin.history>>
   <<if !_closing_history.length>><<exit>><</if>>
-  <<deadwood-reblooms-card 'Closing records' '平仓记录'>>
-    <div class='dr-finance-scroll'>
-      <table class='dr-finance-quotes'>
-        <thead><tr>
-          <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
-          <th scope='col'><<lanSwitch 'Reason' '平仓原因'>></th>
-          <th scope='col'><<lanSwitch 'Profit / loss' '盈亏'>></th>
-        </tr></thead>
-        <tbody>
-          <<for _trade range _closing_history.slice(-10).reverse()>>
-            <tr>
-              <td><<= _trade.symbol>><<if _trade.side>><br><span class='blue'><<lanSwitch `_trade.side === 1 ? 'Long' : 'Short'` `_trade.side === 1 ? '多头' : '空头'`>></span><</if>></td>
-              <td><<lanSwitch `_trade.reason === 'liquidated' ? 'Forced liquidation' : _trade.reason === 'expired' ? 'Expired' : _trade.reason === 'stopped' ? 'Stop-loss' : _trade.reason === 'target' ? 'Take-profit' : 'Closed'` `_trade.reason === 'liquidated' ? '强制平仓' : _trade.reason === 'expired' ? '到期交割' : _trade.reason === 'stopped' ? '止损' : _trade.reason === 'target' ? '止盈' : '主动平仓'`>></td>
-              <td><<deadwood-reblooms-finance-money _trade.profit `_trade.profit >= 0 ? 'green' : 'red'`>></td>
-            </tr>
-          <</for>>
-        </tbody>
-      </table>
-    </div>
+  <<deadwood-reblooms-card 'Closing records' '平仓记录' 'table'>>
+    <thead><tr>
+      <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
+      <th scope='col'><<lanSwitch 'Reason' '平仓原因'>></th>
+      <th scope='col'><<lanSwitch 'Profit / loss' '盈亏'>></th>
+    </tr></thead>
+    <tbody>
+      <<for _trade range _closing_history.slice(-10).reverse()>>
+        <tr>
+          <td><<= _trade.symbol>><<if _trade.side>><br><span class='blue'><<lanSwitch `_trade.side === 1 ? 'Long' : 'Short'` `_trade.side === 1 ? '多头' : '空头'`>></span><</if>></td>
+          <td><<lanSwitch `_trade.reason === 'liquidated' ? 'Forced liquidation' : _trade.reason === 'expired' ? 'Expired' : _trade.reason === 'stopped' ? 'Stop-loss' : _trade.reason === 'target' ? 'Take-profit' : 'Closed'` `_trade.reason === 'liquidated' ? '强制平仓' : _trade.reason === 'expired' ? '到期交割' : _trade.reason === 'stopped' ? '止损' : _trade.reason === 'target' ? '止盈' : '主动平仓'`>></td>
+          <td><<deadwood-reblooms-finance-money _trade.profit `_trade.profit >= 0 ? 'green' : 'red'`>></td>
+        </tr>
+      <</for>>
+    </tbody>
   <</deadwood-reblooms-card>>
 <</widget>>
 
@@ -71,7 +67,7 @@
   <<set _account_rent to 0, _account_cost to 0>>
   <<deadwood-reblooms-card 'Property accounts' '房产总账'>>
     <span class='blue'><<lanSwitch 'Estimated weekly rent / expenses' '预计每周租金／支出'>></span>
-    <div class='dr-finance-summary'>
+    <div class='deadwood-reblooms-finance-summary'>
       <<for _account_property range _estate.properties>>
         <<if _estate.owns(_account_property.id)>>
           <<set _account_management to _estate.managementFor(_account_property.id)>>
@@ -141,7 +137,7 @@
   <<if !_finance_statement_bank.opened>><<exit>><</if>>
   <<set _finance_statement_limits to maplebirch.get('Finance').accountLimits>>
   <<deadwood-reblooms-card 'Bank account' '银行账户'>>
-    <div class='dr-finance-summary'>
+    <div class='deadwood-reblooms-finance-summary'>
       <span><<lanSwitch 'Bank balance' '银行余额'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.balance>></span>
       <span><<lanSwitch 'Borrowing limit' '贷款额度'>></span><span><<deadwood-reblooms-finance-money _finance_statement_limits.loan>></span>
       <span><<lanSwitch 'Outstanding loan balance' '贷款未偿余额'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.loan_debt `_finance_statement_bank.loan_debt > 0 ? 'red' : 'gold'`>></span>
@@ -152,7 +148,7 @@
   <</deadwood-reblooms-card>>
   <<if _finance_statement_bank.credit_card>>
     <<deadwood-reblooms-card 'Credit card' '信用卡'>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'Credit limit' '信用额度'>></span><span><<deadwood-reblooms-finance-money _finance_statement_limits.credit>></span>
         <span><<lanSwitch 'Available credit' '可用额度'>></span><span><<deadwood-reblooms-finance-money `Math.max(0, _finance_statement_limits.credit - _finance_statement_bank.credit_debt)`>></span>
         <span><<lanSwitch 'Credit balance' '信用卡欠款'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.credit_debt `_finance_statement_bank.credit_debt > 0 ? 'red' : 'gold'`>></span>
@@ -162,7 +158,7 @@
   <</if>>
   <<if _finance_statement_bank.loan_debt gt 0>>
     <<deadwood-reblooms-card 'Personal loan' '个人贷款'>>
-      <div class='dr-finance-summary'>
+      <div class='deadwood-reblooms-finance-summary'>
         <span><<lanSwitch 'Loan term' '贷款期限'>></span><span><<= _finance_statement_bank.loan_term>> <<lanSwitch 'days' '天'>></span>
         <span><<lanSwitch 'Weekly interest' '周利率'>></span><span class='gold'><<= (_finance_statement_bank.loan_rate * (Time.days gt _finance_statement_bank.loan_due_day ? 200 : 100)).toFixed(2)>>%</span>
         <span><<lanSwitch 'Weekly payment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _finance_statement_bank.loan_payment>></span>
@@ -174,37 +170,33 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-finance-holdings'>>
-  <<deadwood-reblooms-card 'Holdings' '持仓'>>
-    <<lanSwitch 'Securities funds: ' '证券资金：'>><<deadwood-reblooms-finance-money $Finance.brokerage.cash>><br>
-    <<set _finance_sellable to maplebirch.get('Finance').market.sellable>>
-    <div class='dr-finance-scroll'>
-      <table class='dr-finance-quotes' @aria-label='lanSwitch("Holdings", "持仓")'>
+  <<set _finance_sellable to maplebirch.get('Finance').market.sellable>>
+  <<deadwood-reblooms-card 'Holdings' '持仓' 'table'>>
+    <tr>
+      <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
+      <th scope='col'><<lanSwitch 'Held / sellable' '股数／可卖'>></th>
+      <th scope='col'><<lanSwitch 'Market value' '市值'>></th>
+      <th scope='col'><<lanSwitch 'Cost / profit' '成本／盈亏'>></th>
+    </tr>
+    <<set _finance_has_holdings to false>>
+    <<for _finance_security range maplebirch.get("Finance").market.catalog>>
+      <<set _finance_board_symbol to _finance_security.symbol>>
+      <<set _finance_owned to $Finance.brokerage.holdings[_finance_board_symbol]>>
+      <<if _finance_owned gt 0>>
+        <<set _finance_has_holdings to true>>
+        <<set _finance_holding_value to _finance_owned * $Finance.market.prices[_finance_board_symbol]>>
         <tr>
-          <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
-          <th scope='col'><<lanSwitch 'Held / sellable' '股数／可卖'>></th>
-          <th scope='col'><<lanSwitch 'Market value' '市值'>></th>
-          <th scope='col'><<lanSwitch 'Cost / profit' '成本／盈亏'>></th>
+          <td><<= _finance_board_symbol>></td>
+          <td><<= _finance_owned>> / <<= _finance_sellable[_finance_board_symbol]>></td>
+          <td><<deadwood-reblooms-finance-money _finance_holding_value>></td>
+          <td><<deadwood-reblooms-finance-money $Finance.brokerage.costs[_finance_board_symbol]>> / <<deadwood-reblooms-finance-money `_finance_holding_value - $Finance.brokerage.costs[_finance_board_symbol]` `_finance_holding_value >= $Finance.brokerage.costs[_finance_board_symbol] ? 'green' : 'red'`>></td>
         </tr>
-        <<set _finance_has_holdings to false>>
-        <<for _finance_security range maplebirch.get("Finance").market.catalog>>
-          <<set _finance_board_symbol to _finance_security.symbol>>
-          <<set _finance_owned to $Finance.brokerage.holdings[_finance_board_symbol]>>
-          <<if _finance_owned gt 0>>
-            <<set _finance_has_holdings to true>>
-            <<set _finance_holding_value to _finance_owned * $Finance.market.prices[_finance_board_symbol]>>
-            <tr>
-              <td><<= _finance_board_symbol>></td>
-              <td><<= _finance_owned>> / <<= _finance_sellable[_finance_board_symbol]>></td>
-              <td><<deadwood-reblooms-finance-money _finance_holding_value>></td>
-              <td><<deadwood-reblooms-finance-money $Finance.brokerage.costs[_finance_board_symbol]>> / <<deadwood-reblooms-finance-money `_finance_holding_value - $Finance.brokerage.costs[_finance_board_symbol]` `_finance_holding_value >= $Finance.brokerage.costs[_finance_board_symbol] ? 'green' : 'red'`>></td>
-            </tr>
-          <</if>>
-        <</for>>
-        <<if !_finance_has_holdings>>
-          <tr><td colspan='4' class='blue'><<lanSwitch 'No securities held.' '暂无持仓。'>></td></tr>
-        <</if>>
-      </table>
-    </div>
+      <</if>>
+    <</for>>
+    <<if !_finance_has_holdings>>
+      <tr><td colspan='4' class='blue'><<lanSwitch 'No securities held.' '暂无持仓。'>></td></tr>
+    <</if>>
+    <tfoot><tr><td colspan='4'><<lanSwitch 'Securities funds: ' '证券资金：'>><<deadwood-reblooms-finance-money $Finance.brokerage.cash>></td></tr></tfoot>
   <</deadwood-reblooms-card>>
 <</widget>>
 
@@ -221,7 +213,7 @@
   <</if>>
   <<deadwood-reblooms-card 'Business accounts' '经营总账'>>
     <<set $_operations_refunds to _operations_factories.reduce((sum, factory) => sum + factory.invoices.reduce((total, invoice) => total + Math.max(0, -invoice.order.total), 0), 0)>>
-    <div class='dr-finance-summary'>
+    <div class='deadwood-reblooms-finance-summary'>
       <span><<lanSwitch 'Factory working funds' '工厂周转金'>></span><span><<deadwood-reblooms-finance-money `_operations_factories.reduce((sum, factory) => sum + factory.cash, 0)`>></span>
       <span><<lanSwitch 'Outstanding customer payments' '待收客户货款'>></span><span><<deadwood-reblooms-finance-money _operations_receivables>></span>
       <<if $_operations_refunds gt 0>>

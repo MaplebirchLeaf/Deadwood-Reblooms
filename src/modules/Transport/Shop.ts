@@ -2,6 +2,10 @@ import Catalog, { type Vehicle, type VehicleModel } from './Catalog';
 import type { default as Transport, TransportState } from '../Transport';
 
 export default class Shop {
+  public static centreOpen(minutes = 0): boolean {
+    return Time.dayState !== 'night' && new DateTime(Time.date.timeStamp + minutes * 60).dayState !== 'night';
+  }
+
   public constructor(private readonly transport: Transport) {}
 
   private get state(): TransportState {
@@ -29,6 +33,7 @@ export default class Shop {
 
   public opens(outlet: TransportState['shop'], travel = 0): boolean {
     if (outlet === 'petrol') return true;
+    if (outlet === 'bicycle') return Shop.centreOpen(travel);
     const minutes = Time.hour * 60 + Time.minute + travel;
     if (outlet === 'school') return Time.weekDay !== 1 && minutes >= 9 * 60 && minutes < 17 * 60;
     return minutes >= 8 * 60 && minutes < 18 * 60;
