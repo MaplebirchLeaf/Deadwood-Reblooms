@@ -2,42 +2,43 @@ Enable **Attribute breakthroughs** and reload.
 
 ## Six attribute breakthroughs
 
-Reach the normal attribute ceiling and complete its challenges to break through. Then keep training to the new ceiling to earn the trait. **Statistics → Mod statistics → Attribute breakthroughs** shows current values, ceilings and the number of requirements met. The requirements are listed below. Some challenges only need completing once; others, such as makeup and ear slimes, depend on your condition at the time.
+Reach an attribute's normal ceiling and complete its challenges to break through, then train to the new ceiling to earn the trait. **Statistics → Mod statistics → Attribute breakthroughs** tracks current values, ceilings and met requirements. Some challenges need completing once; others (makeup, ear slimes) depend on your state at breakthrough.
 
-Willpower, physique and beauty rise to **125%** of their normal ceilings; exhibitionism, deviancy and promiscuity rise to **150%**. Reaching all six new ceilings also earns Master of All.
-
-Once you have earned an attribute’s new-cap feat, you can spend **60 VrelCoins** on its **Feat Booster** when starting a new game. You begin with that trait and the higher cap. The attribute grows from its starting value, with the trait’s own minimum still applying.
+- **New ceilings**: Willpower, physique and beauty rise to **125%**; exhibitionism, deviancy and promiscuity rise to **150%**. Reaching all six new ceilings earns Master of All.
+- **Feat Booster**: After earning a new-cap feat, spend **60 VrelCoins** in **Feat Booster** on a new game to start with that trait and higher cap (the attribute still grows from its base value; the trait's minimum applies).
 
 ### Willpower
 
-Reach maximum willpower, keep a slime in each ear, finish Schism and complete the full temple vigil.
+Reach max willpower, keep a slime in each ear, finish Schism and complete the full temple vigil.
 
-In **the Ivory Wraith’s underwater prison in the lake ruins**, search for a way out, examine the cages, keep searching, then swim down the stairs. With every other requirement met, return to the prison’s main page and choose **Dive towards the rune again**.
+In **the Ivory Wraith’s underwater prison in the lake ruins**: search for a way out → examine the cages → keep searching → swim down the stairs. With all other requirements met, return to the prison's main page and choose **Dive towards the rune again**.
 
 ### Physique
 
-Reach maximum physique, escape a flats break-in encounter, experience the farm assault at stage **12** or later and a relevant farm confrontation, then escape the pound.
+Reach max physique and complete:
 
-Use **200 skulduggery** to pick the lock of a room in the block of flats. Escape using physique, smash through the obstacle or win the resulting fight to complete this challenge. **Escape the pound** means escaping the animal pound.
+- **Flats break-in**: Pick a locked room in the flats (**200 skulduggery**), then escape via physique, smash the obstacle or win the fight.
+- **Farm**: Experience the farm assault at stage **12** or later and a relevant farm confrontation.
+- **Escape the pound**: Escape from the animal pound.
 
 ### Beauty
 
-Reach maximum beauty, once attain **7,000 base allure outdoors outside a blood moon**, and currently have at least **1,000 modelling fame**. Remove all makeup, coloured contacts and face masks before breaking through.
+Reach max beauty, hit **7,000 base allure outdoors outside a blood moon** at least once, and hold at least **1,000 modelling fame**. Remove all makeup, coloured contacts and face masks before breaking through.
 
 ### Exhibitionism
 
-Reach maximum exhibitionism and complete these two challenges:
+Reach max exhibitionism and complete both:
 
-- **School nude swimming:** ask to swim naked, then complete the recorded backstroke stage once the counter reaches **five**. Undressing at the pool alone does not count.
-- **Exposed crossings:** earn the native **A Lewd Adventure** feat. Within the same day, cross Connudatus Street, cross High Street into the park, and cross the flyover to the industrial district — the last of the three is the bridge.
+- **School nude swimming**: Ask to swim naked and complete the recorded backstroke stage once the counter reaches **five** (undressing at the pool alone doesn't count).
+- **Exposed crossings**: Earn the native **A Lewd Adventure** feat (same day: cross Connudatus Street, High Street into the park, and the flyover to the industrial district — the bridge is last).
 
-**Exposure Addiction** opens adjacent streets under **Public walk** during the day. Allow others to see you in your underwear or nude in **Attitudes**, as appropriate for what you're wearing. Exposure can still affect fame and attract encounters.
+**Exposure Addiction** unlocks adjacent streets under **Public walk** by day. Allow underwear or nudity in **Attitudes** for options to appear; exposure still affects fame and attracts encounters.
 
 ### Deviancy
 
-Reach maximum deviancy and obtain **Wildsong** through Gwylan’s ritual.
+Reach max deviancy and earn **Wildsong** from Gwylan’s ritual.
 
-The seventh-level deviancy trait, Beyond Taboo, lets you cultivate several animal transformations together without their growth points naturally decaying. Develop each form through its own activities and thresholds. Choose which parts to show in the mirror.
+The stage-seven trait, Beyond Taboo, lets you cultivate multiple animal forms without growth decay; advance each via its own activities and choose visible parts at a mirror.
 
 ### Promiscuity
 
@@ -45,47 +46,40 @@ Promiscuity, exhibitionism and deviancy must all reach their **normal ceilings**
 
 ## Effects of completed divine forms
 
-| Form         | Effects                                                                                                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Angel        | 10% more effective physique. Use Forgiveness once per combat to clear trauma gained during that combat.                                                     |
-| Fallen angel | 10% more effective willpower, Iron Will and Disparage. With a usable mouth, use Expunge once per encounter against beasts, foreign creatures and tentacles. |
-| Demon        | 10% more beauty. Milk and semen do not run out during combat.                                                                                               |
+| Form         | Effects                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Angel        | 10% more effective physique; Forgiveness once per combat clears trauma gained in that combat.                                                   |
+| Fallen angel | 10% more effective willpower, Iron Will and Disparage; with a usable mouth, Expunge once per encounter vs beasts, foreign creatures, tentacles. |
+| Demon        | 10% more beauty; milk and semen do not run out in combat.                                                                                       |
 
 ## Taste for Cruelty
 
-**Unlock**: Enable **Attribute breakthroughs** and earn **Sadomasochist** in the **current save** by reaching the highest sadism and masochism levels together. Saves that already earned the feat receive <span class="def">Taste for Cruelty</span> immediately.
-
-**Effects**: <span class="def">Your sadism and masochism stop fading naturally each day</span>. In Attitudes, leave “Reflecting on the pain you have given and received” unchecked to retain them, or check it to resume natural decay.
+- **Unlock**: Enable **Attribute breakthroughs** and earn **Sadomasochist** in the **current save** (max sadism and masochism together); saves with the feat get <span class="def">Taste for Cruelty</span> immediately.
+- **Effects**: <span class="def">Your sadism and masochism stop fading naturally each day</span>. In Attitudes, check “Reflecting on the pain you have given and received” to resume decay, or uncheck to retain them.
 
 ## Iron Will
 
-Once your fallen angel form reaches its stable stage, Iron Will prevents willpower decay. The attitude “Being overwhelmed by pleasure” is checked by default and caps arousal accumulated during everyday activities at **1 below the orgasm threshold**, preventing an unexpected climax. Uncheck it to allow the normal threshold without losing willpower protection. Masturbation, combat and Gwylan’s ritual always retain the native threshold.
+At the fallen angel's stable stage, Iron Will stops willpower decay. The default-checked attitude “Being overwhelmed by pleasure” caps everyday arousal at **1 below the orgasm threshold**. Uncheck it for the normal threshold without losing willpower protection. Masturbation, combat and Gwylan’s ritual always use the native threshold.
 
 ## Trinity
 
-**Prerequisites**: Enable **Attribute breakthroughs** and divine transformations in the game settings. Pray in the temple's prayer room and encounter each of the three vanilla presences: warmth, stone and empty darkness. Both embracing a presence and snapping out of it count as experiencing that contact. Your fallen angel form must have **settled into its stable stage**, and you must wear a **dark pendant** when praying.
-
-**Where and when**: Once all three contacts have been recorded, wear a dark pendant during a solar eclipse and use the native **Sneak inside** option at the prayer-room entrance, then pray. This entrance requires the vanilla history level and costs grace. Each prayer has a **10%** chance of a new encounter. The eclipse must still be active when that prayer finishes.
-
-**Choices**: Choose **Embrace** to take a vanilla willpower check. Higher willpower makes it easier to remain conscious, and the option displays the difficulty. Success still causes pain, stress and trauma, increases awareness and grants **Trinity**. Failure brings a stronger shock and reduces control. You can try again during a later eclipse. **Snap out of it** lets you leave, gaining a little stress, awareness and willpower.
-
-**Trait**: Trinity lets angel, fallen angel and demon forms coexist, prevents their development points from naturally decaying and removes the fallen angel’s daily purity loss. Each day, maximum purity grants angel points and zero purity grants demon points.
-
-**Appearance**: Choose each developed form separately at a mirror.
+- **Prerequisites**: Enable **Attribute breakthroughs** and divine transformations in settings; fallen angel at **stable stage**; wear a **dark pendant** when praying; encounter all three vanilla presences in the temple prayer room (warmth, stone, empty darkness — embracing or snapping out both count).
+- **Trigger**: With all three recorded, wear a dark pendant during a solar eclipse, use native **Sneak inside** at the prayer-room entrance (needs vanilla history level and costs grace) and pray. **10%** chance per prayer; the eclipse must still be active when praying finishes.
+- **Choices**: **Embrace** runs a vanilla willpower check (difficulty shown; higher willpower helps). Success inflicts pain, stress and trauma, adds awareness and grants **Trinity**. Failure deals a heavier shock and lowers control (retry next eclipse). **Snap out of it** exits with minor stress, awareness and willpower.
+- **Trait & appearance**: Lets angel, fallen angel and demon coexist, stops growth decay and removes fallen angel daily purity loss. Daily max purity grants angel points; zero purity grants demon points. Set each form at a mirror.
 
 ## Eerie mirrors: entry and return
 
-1. Complete the deviancy breakthrough and reach its new maximum to gain the stage-seven trait.
-2. First touch a mirror you want to use. Mirrors at the orphanage, owned homes, farm, tower, temple and some character homes are available. Get permission before entering a character’s home.
-3. At game time **03:00 until before 04:00**, with tentacles enabled and either hallucinations stage two or the day's mirror-tentacle condition, check for crossing the eerie mirror.
-4. Watch for mirror hints, exits and dangers on the tentacle plains. Mirror locations change each time you enter.
-5. Returning through a different mirror from the entry origin awards **Beyond the Mirror**. When mirrors share nearby coordinates, the actual exit selected matters.
-6. Leaving through the entry mirror on the plains or collapsing there **returns you to the mirror you entered through**. Collapsing in labour follows the vanilla mirror-entry route to the hospital.
+1. Complete the deviancy breakthrough and reach its new max for the stage-seven trait.
+2. Touch a target mirror first (orphanage, owned homes, farm, tower, temple, or permitted character homes).
+3. Between **03:00 and 04:00** in-game, with tentacles enabled and stage two hallucinations or the day's mirror-tentacle condition, check the mirror to cross.
+4. Watch mirror hints, exits and dangers on the tentacle plains (mirror locations change each entry).
+5. Returning via a different mirror awards **Beyond the Mirror** (where coordinates overlap, the actual exit chosen counts).
+6. Leaving via the entry mirror or collapsing **returns you to the entry mirror** (collapsing in labour follows the vanilla hospital route).
 
-The orphanage mirror occasionally offers **Touch the strange reflection**. Read the warning about lasting consequences before touching it, or walk away.
+The orphanage mirror occasionally offers **Touch the strange reflection** — read the lasting-consequence warning before touching, or walk away.
 
 ## Gargantuan size and multiplayer actions
 
-The PC gains **size 7: Gargantuan**, through existing body-size settings and growth routes. The sidebar has the matching appearance, and NPC size settings also gain a corresponding option.
-
-After the promiscuity breakthrough, try extra actions in encounters with suitable participants, available body parts and positions. Reaching the new ceiling grants its trait.
+- **Size 7: Gargantuan**: Reached via existing size settings and growth routes; adds sidebar appearance and an NPC size option.
+- **Multiplayer actions**: After the promiscuity breakthrough, try extra actions with suitable participants, body parts and positions; reaching the new ceiling grants its trait.

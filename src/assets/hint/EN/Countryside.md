@@ -1,8 +1,8 @@
-You can plant fruit trees in three places. Choose one near somewhere you visit often. Use Fruit stock to set aside what you want for the kitchen, winemaking or deliveries.
+You can plant fruit trees in three places; pick one near somewhere you visit often. Use **Fruit stock** to reserve fruit for the kitchen, winemaking or deliveries.
 
 ### Unlock an orchard
 
-Enable **Countryside** and clear the land by day. Dress appropriately, keep at least one arm free and make sure your stress is below its maximum.
+Enable **Countryside** and clear land by day while properly dressed, with at least one arm free and stress below max.
 
 | Place                     | First requirement                                                                    | Initial and maximum plots                    |
 | ------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
@@ -10,30 +10,25 @@ Enable **Countryside** and clear the land by day. Dress appropriately, keep at l
 | Alex's farm               | Clear all nine original fields and ask while Alex handles cottage administration     | 3 initially, 12 maximum                      |
 | Behind Darkfeather Shrine | Meet Tsukihan, reach 10 affection and ask about the trees in the courtyard or garden | 2 fixed plots; a mature apple and plum tree  |
 
-Initial preparation at the temple or farm takes an hour. Later, **Continue clearing** works in 40-minute sessions; each new temple plot needs 80 minutes total, and a farm plot 120. Progress can be completed over several visits. The shrine ground is already prepared: check the trees with Tsukihan for 10 minutes to begin.
-
-The farm's **Find Alex to talk about fruit trees** link appears in the **fields** and **farm upgrades menu**. After clearing all nine fields, visit by day while Alex is handling administration. The temple and shrine orchards are not prerequisites, and opening the orchard is not a project under **Arrange further construction**. Deal with any farm attack first.
-
-About half the temple harvest is yours; the kitchen receives the rest and grants grace. Farm and shrine harvests belong to you. Temple access still needs the relevant rank, while farm attacks must be handled first. Shrine work requires Tsukihan to remain active and affection to stay at 10 or above.
+- **Clearing time**: initial prep at the temple or farm takes 1 hour; **Continue clearing** works in 40-minute sessions (80 minutes total per new temple plot, 120 per farm plot, across visits). Shrine ground is ready after a 10-minute check with Tsukihan.
+- **Farm entry**: use **Find Alex to talk about fruit trees** in **fields** or the **farm upgrades menu** by day while Alex handles administration. Temple and shrine orchards have no prerequisites and are not under **Arrange further construction**.
+- **Harvest share & limits**: about half the temple harvest is yours (the rest goes to the kitchen for grace) and requires monk/priest rank. Farm and shrine harvests are all yours. Deal with any farm attack first; shrine work requires Tsukihan to be active and affection ≥ 10.
 
 ### Find seeds, plant and care
 
-Original picking can reveal apple, pear, peach, plum, orange and lemon seeds. Lime seeds come from collecting limes in the temple garden; cherry seeds cost <span class="gold">£1,000</span> at the supermarket. **Unlock each seed source once; later planting does not consume more seeds.**
+- **Seeds**: original picking yields apple, pear, peach, plum, orange and lemon seeds; lime seeds come from collecting in the temple garden; cherry seeds cost <span class="gold">£1,000</span> at the supermarket. **Unlock each once; later planting consumes no seeds.**
+- **Quince & jam**: once the farm orchard opens, invite Alex out when free to receive quince seeds, a jam recipe and one quince. In a bring-your-own-ingredients kitchen, 1 quince + 1 sugar (or honey) makes 2 jars; both fruit and jam sell at the market stall.
+- **Planting**: select a species and drag a tool onto a cleared empty plot (mobile: tap tool then plot). Tap a plot to check water, fertiliser, soil and growth.
+- **Water**: restores 7 days of moisture when dry. Rain replenishes it, and irrigating all nine original fields auto-waters the farm orchard. Tsukihan tends the shrine plots while active.
+- **Young trees**: 1 bag of fertiliser lasts 30 days and doubles growth while watered; dry trees stop growing.
+- **Mature trees**: C-grade plant care improves soil for better yield; this normally expires with fertiliser unless you have Green Thumb.
+- **Harvest & removal**: harvesting collects all ripe fruit on that tree. Removing a tree requires confirmation and loses its fruit, keeping the cleared plot.
 
-Once the farm orchard is open, invite Alex out when there's time to talk. Ask for quince seeds and Alex will give you a recipe and a quince to try it with. One quince and a spoonful of sugar make two jars in a kitchen where you can bring your own ingredients. Honey works in place of sugar. Sell the fruit or the jam at the market stall.
-
-Select a species and drag a tool onto a plot; on mobile, tap the tool and then the plot. Plant in cleared empty plots, and tap a plot to check water, fertiliser, soil and growth.
-
-- **Water**: restore seven days of moisture when dry. Rain replenishes it, and irrigating all nine original farm fields also supplies the farm orchard automatically. Tsukihan tends the two shrine plots while active; that care stops during an absence.
-- **Young trees**: one bag of fertiliser lasts 30 days and doubles growth while watered. Dry trees stop growing; fertiliser cannot replace water.
-- **Mature trees**: C-grade plant care allows soil improvement for better yield. It normally expires with the fertiliser, while Green Thumb retains the improvement permanently.
-- **Harvest**: collect all ripe fruit on that tree. Removing a tree requires confirmation and loses its fruit, while cleared land remains available.
-
-Fertiliser shares the original field supply. Risk stealing it while searching dock cargo at night once you can identify it, or buy an occasional <span class="gold">£1,000</span> bag from the special market's gardening stall.
+Fertiliser shares the original field supply: risk stealing it from dock cargo at night once identifiable, or buy occasional <span class="gold">£1,000</span> bags at the special market's gardening stall.
 
 ### Maturity, seasons and blood lemons
 
-Most trees mature after 28 watered growth days, cherries after 26 and limes after 31. Mature trees produce a batch every seven watered days and retain at most three batches. Production pauses when full; harvesting frees space.
+Most trees mature in 28 watered growth days (cherry 26, lime 31). Mature trees produce 1 batch every 7 watered days, holding up to 3 batches before pausing until harvested.
 
 | Tree                | Peak seasons           |
 | ------------------- | ---------------------- |
@@ -43,50 +38,34 @@ Most trees mature after 28 watered growth days, cherries after 26 and limes afte
 | Cherry              | Spring                 |
 | Lemon, lime         | Spring, summer, autumn |
 
-Other seasons, including winter, yield half the productive-season amount. Plant care, soil and age also matter; three and nine successful harvests respectively reach higher yield stages.
-
-New fruit produced by a lemon tree during a blood moon becomes **blood lemons**. Existing lemons remain unchanged, and blood lemons remain after dawn. Harvest a full three-batch tree in advance to make room.
+Off-seasons (including winter) yield half; plant care, soil and age also affect yield, with higher stages at 3 and 9 harvests. New fruit produced by a lemon tree during a blood moon becomes **blood lemons** (existing lemons stay normal, blood lemons stay after dawn; harvest full 3-batch trees beforehand).
 
 ### Alex and orchard help
 
-Once the orchard is open, tour it, rest or share an apple while Alex handles administration by day. After you begin running the farm together, when Alex is doing paperwork or relaxing, you can also spend 15 minutes together from the cottage or resting place; this shares the orchard's once-daily time together. You can separately ask for clearing, watering or harvesting help once daily to shorten the work.
-
-If you have a prepared dish, take five minutes to go upstairs with Alex and offer the food; the usual daily food-gift limit and favourites apply. At 60 affection, while Alex is resting and it is not raining, you can agree to go for a walk, followed by a ride together, once daily. Work, attacks on the farm or urgent matters can keep Alex occupied until another time.
-
-After opening the farm orchard, spend 30 minutes seeking a worker at the pub. Wages are <span class="gold">£250</span> weekly, with seven days paid on hiring and up to fourteen days prepaid. Unpaid work pauses; dismissing the worker does not refund wages.
-
-The worker tends trees at 08:00 daily, watering by default. You can also authorise harvesting and use of existing fertiliser. Ask about the work from 08:00 until noon. Work pauses during attacks.
+- **Time with Alex**: once open, tour, rest or share an apple while Alex handles daytime administration. After running the farm together, also spend 15 minutes together from the cottage or resting place during paperwork or rest (shares the once-daily orchard limit). Separately ask for clearing, watering or harvesting help once daily.
+- **Food & outings**: take 5 minutes upstairs to gift a prepared dish (normal daily limit and favourites apply). At 60 affection, while resting with no rain, go for a walk and ride once daily unless Alex is busy, under attack or handling urgent matters.
+- **Orchard worker**: once the farm orchard opens, spend 30 minutes hiring at the pub for <span class="gold">£250</span>/week (7 days paid on hire, up to 14 prepaid; unpaid work pauses, dismissing does not refund). Tends daily at 08:00 (waters by default; optional harvesting and existing fertiliser). Ask about work 08:00–noon; pauses during attacks.
 
 ### Fruit sales and orders
 
-Open **Fruit stock** from the orchard and set how much you want to keep. Set orders get first claim on the rest. Any fruit left over can go to the farm, your market regular, the delivery worker or the winery. Fruit picked in the wild counts too. If two orders need the same fruit and you come up short, fill whichever is due first. If both are due on the same day, fill Robin's first.
+Set personal reserves in **Fruit stock**. Accepted orders claim the rest first; surplus goes to market, farm, regular customer, delivery worker or winery (wild-picked fruit counts). On a same-fruit shortage, fill the earliest deadline first (same day → Robin first).
 
-| Channel               | How it works                                                                                                                                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Original market       | Choose which fruit to display. Fruit promised to an order is set aside. You can still sell fruit you had kept for yourself.                                                                                                       |
-| Farm purchases        | Deliver while Alex can arrange shipments, at 70% of the original sale price, up to 100 fruit total per day; 30 minutes per delivery                                                                                               |
-| Robin's drinks shop   | Discuss lemon or orange orders after opening, with Robin present. Price is 70% of the original; the trial needs 10 fruit and repeats 20, with winter repeats halved. Deliver within three days, with one new order per seven days |
-| Alex's standing order | Choose 50, 100 or 200 fruit at 85% of the original sale price and pay a 20% deposit. Deliver the entire order within a week for payment and deposit return; lateness loses the deposit and trust                                  |
+| Channel               | How it works                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Original market       | Choose fruit to display; order amounts are reserved, while personal reserves can still be sold                                                    |
+| Farm purchases        | Deliver while Alex arranges shipments at 70% original price, up to 100 fruit/day total, 30 minutes per delivery                                   |
+| Robin's drinks shop   | Agree on lemon/orange orders when open and Robin is present at 70% price; trial 10, repeats 20 (halved in winter), 3-day deadline, 1 order/7 days |
+| Alex's standing order | Choose 50, 100 or 200 fruit at 85% price with 20% deposit; deliver all within a week for pay & deposit return, or lose deposit and trust          |
 
-You can deliver to Robin once the fruit is ready and there's enough money in the shop. Your next drinks restock costs <span class="gold">£5</span> less, with one discount per restock. If you cancel or miss a delivery, you can take the next order seven days after accepting the last one. Harvest your own lemons or oranges and fill an order for the same fruit to earn **From Branch to Counter**.
-
-Complete **three Robin drinks-shop orders and three Alex standing orders** to earn **Seasoned Supplier**. Ordinary bulk fruit deliveries then take twenty minutes.
-
-Once you accept an order, **Fruit deliveries** in the journal shows the deadline and how many more fruit you need. Check it for where to deliver once you have enough.
-
-The kitchen counts only fruit available after orders. You can still cook with fruit you set aside for yourself.
-
-With [Transport](#deadwood-reblooms-guide-Transport) enabled, you can deliver Alex's standing order yourself. Park a vehicle with room at the farmland, then load the fruit from the order screen. Every five fruit take up one unit of load space. Drive to Mer Street and walk to the docks to have the load signed for from 08:00 to 17:00. You get ten percent extra on the fruit accepted and a matching share of your deposit back. A signed receipt can settle covered collision damage under [orchard freight cover](#deadwood-reblooms-guide-FinanceInsurance).
-
-If you miss the delivery, you can unload the sound fruit by the vehicle or ask Alex to write off the load.
-
-The market regular buys five fruit at the usual price once a day, from what's on display and left over after reserves and orders. The ledger records farm, shop and regular-customer sales.
+- **Robin's orders**: deliver when fruit is ready and the shop has funds; next drinks restock costs <span class="gold">£5</span> less (1/restock). Cancelling or missing still waits 7 days from acceptance. Harvest your own lemons/oranges and fill a matching order for **From Branch to Counter**.
+- **Seasoned Supplier**: complete **3 Robin drinks-shop orders and 3 Alex standing orders** to cut ordinary bulk deliveries to 20 minutes.
+- **Journal & cooking**: **Fruit deliveries** tracks deadlines and remaining amounts; the kitchen excludes reserved order fruit while keeping personal reserves cookable.
+- **Self-delivery**: with [Transport](#deadwood-reblooms-guide-Transport), park a vehicle with room at Farmland and load at the order screen (5 fruit per cargo space). Drive to Mer Street and walk to the docks to sign 08:00–17:00 for 10% extra pay on accepted fruit and proportional deposit return; a signed receipt settles collision damage under [orchard freight cover](#deadwood-reblooms-guide-FinanceInsurance). If late, unload sound fruit by the vehicle or ask Alex to write off the load.
+- **Market regular**: buys 5 displayed surplus fruit daily at normal price; farm, shop and regular sales are logged in the ledger.
 
 ### Orchard winemaking and bottled sales
 
-Once the farm orchard is open, enter the **Orchard winery** from its menu. Equipment costs <span class="gold">£200</span> and holds three barrels at a time.
-
-Each barrel uses **20 matching fruit**, costs <span class="gold">£5</span> to prepare and takes 30 minutes of work. Once fermented, bottle it into **8 bottles** for <span class="gold">£4</span> in glass and 15 minutes of work. Fruit reserves and unexpired delivery commitments stay in stock; matching fruit gathered elsewhere can also be used.
+Open **Orchard winery** from the farm orchard menu and buy equipment for <span class="gold">£200</span> (3 barrels). Each barrel uses **20 matching fruit**, <span class="gold">£5</span> and 30 minutes; bottle fermented wine into **8 bottles** for <span class="gold">£4</span> and 15 minutes (reserves and unexpired orders stay protected; wild fruit works).
 
 | Wine        | Fermentation | Farm wholesale per bottle       | Robin's shelf price             |
 | ----------- | ------------ | ------------------------------- | ------------------------------- |
@@ -95,73 +74,48 @@ Each barrel uses **20 matching fruit**, costs <span class="gold">£5</span> to p
 | Plum wine   | 5 days       | <span class="gold">£6</span>    | <span class="gold">£9</span>    |
 | Cherry wine | 5 days       | <span class="gold">£7</span>    | <span class="gold">£10</span>   |
 
-You can prepare and bottle indoors at night; farm attacks pause work. Wholesale handovers require daytime and Alex handling administration, with a limit of 24 bottles per day and 15 minutes per handover. Set bottle reserves for each wine: personal use may take reserved bottles, while sales and deliveries only use the surplus. The journal shows fermentation and batches ready to bottle.
-
-With Robin present in the open drinks shop, discuss adding a shelf for sealed fruit-wine bottles for <span class="gold">£75</span>. Supply six bottles in 15 minutes at the wholesale price. The shop pays from its joint working funds. The shelf holds 24 bottles and sells at most 12 per week. Sales use the bottles on the shelf and enter the shop’s joint working funds. The PC is paid on delivery. Wine accounts list equipment, processing, glass and actual sales income separately.
-
-Bottle **80 bottles** and either sell **80 bottles wholesale** or supply **24 bottles** to Robin's drinks shop to earn **Cellar Hand**. Bottling a batch by hand then takes ten minutes.
-
-After earning Cellar Hand, spend <span class="gold">£600</span> on a powered press and bottling bench, with one hour to fit them. Choose **automatic bottling**, **one recipe for new batches** and **regular deliveries to Robin** separately. Leave the instructions to start, or turn off any part of the work.
-
-The equipment works daily at **09:00**, bottling mature wine before refilling empty vessels with your chosen recipe, up to three at a time. Each batch uses twenty fruit, <span class="gold">£5</span> of processing supplies and <span class="gold">£4</span> of bottles, with the fermentation times listed above. Production and deliveries use stock beyond reserves and unexpired orders. Shortages of money, spare fruit or barrel space pause work until the next shift. The worker's 08:00 harvest is available for that day's production.
-
-Automatic deliveries need Robin at the shop to receive the stock: six bottles per trip, at most twelve a day, with <span class="gold">£5</span> freight taken directly from each trip's payment. The shop needs enough joint working funds to pay for the bottles, and the cabinet holds twenty-four. Manual deliveries have their usual rules and do not share the automatic twelve-bottle limit. Changes after 09:00 start the next day; switching work off is immediate. A farm attack pauses that day's production. The journal and statistics show equipment, recipe, work and reasons for pauses.
-
-Choose **Take one bottle** in the winery to move a bottle from the crate to **Products** in your journal. With Resolve enabled, select it there to drink it. You can also open wine from the crate at home. See [Homes and living](#deadwood-reblooms-guide-FinanceHomes).
+- **Manual sales & reserves**: indoor prep/bottling works at night (pauses on attack). Wholesale needs daytime and Alex doing admin (max 24 bottles/day, 15 minutes/handover). Set per-wine reserves (personal use can take reserves; sales use surplus); the journal tracks batches.
+- **Robin's wine shelf**: add for <span class="gold">£75</span> when open with Robin present. Supply 6 bottles in 15 minutes at wholesale price (paid from shop joint working funds); shelf holds 24 bottles and sells up to 12/week (sales go to joint funds). Wine accounts track equipment, processing, glass and sales separately.
+- **Cellar Hand**: bottle **80 bottles** and either sell **80 wholesale** or supply **24 to Robin** to cut manual bottling to 10 minutes/batch.
+- **Powered equipment**: after Cellar Hand, buy a powered press and bottling bench for <span class="gold">£600</span> (1 hour to fit). Toggle **automatic bottling**, **one recipe for new batches** and **regular deliveries to Robin**. Runs daily at **09:00**, bottling mature wine then refilling empty barrels (up to 3; 20 fruit, <span class="gold">£5</span> supplies, <span class="gold">£4</span> glass) from surplus; pauses if short on money, fruit or space. The worker's 08:00 harvest is available that day.
+- **Auto-delivery rules**: requires Robin present; 6 bottles/trip, max 12/day, <span class="gold">£5</span> freight deducted per trip (shelf holds 24, shop needs joint funds; manual deliveries don't share the 12-bottle limit). Changes after 09:00 take effect next day; turning off is immediate, and farm attacks pause that day's production. Journal and stats record status and pause reasons.
+- **Drinking**: **Take one bottle** moves a bottle to **Products** in the journal (drinkable with Resolve). Also open from the crate at home: see [Homes and living](#deadwood-reblooms-guide-FinanceHomes).
 
 ### Later automation and transport
 
-With Finance enabled and a debit card, authorise bank wage renewal and hire a carrier for morning deliveries. Both require your approval. Insufficient funds pause them, without backdated wages for missed work.
-
-Transport pays 70% of the sale price within the shared 100-fruit daily limit, charging <span class="gold">£5</span> per trip and depositing net takings into the bank. It sends fruit beyond reserves and pending orders; deliver blood lemons yourself. A farm attack pauses that day's tending, picking and transport. Work resumes with the next shift, and the worker leaves after seven unpaid days. Dismissing the orchard worker cancels renewal and transport arrangements.
+With Finance and a debit card, authorise **bank wage renewal** and a **morning delivery carrier** (both opt-in). Insufficient funds pause them without backpay; the worker leaves after 7 unpaid days, and dismissing the worker cancels renewal and transport. Transport pays 70% within the shared 100-fruit daily limit, deducting <span class="gold">£5</span>/trip and banking net takings (surplus only; deliver blood lemons yourself). Farm attacks pause that day's tending, picking and transport until the next shift.
 
 ### The old sluice
 
-Once irrigation reaches all nine farm fields, you can walk to the old sluice from Farmland in daylight. Leave it until the storm or farm attack passes. Bring a rod to fish. Bait and catch records work as usual.
-
-Tench bite on the moor and at the sluice. They are more common in spring and summer and favour worms. Take one to Alex's kitchen to make [braised tench](#deadwood-reblooms-guide-LifeSimulation) with onion and oil after learning the recipe in housekeeping.
+Once all nine fields are irrigated, walk from Farmland in daylight (avoid storms and attacks). Bring a rod for normal fishing; tench bite here and on the moor (common in spring/summer, favour worms) and can be cooked in Alex's kitchen as [braised tench](#deadwood-reblooms-guide-LifeSimulation) with onion and oil.
 
 ### Remy: begin at the riding school
 
-With Orchard enabled, choose **Approach Remy** at the riding school during the day. Avoid closing time, combat and emergencies.
+With Orchard enabled, choose **Approach Remy** at the riding school by day (avoid closing, combat and emergencies). After 3 ordinary conversations, Remy joins Important People on Social; agree to date before selecting as a love interest.
 
-After three ordinary conversations, Remy appears among the important relationships on the Social page. Agree to start dating before choosing Remy as a love interest.
+1. **Ordinary conversation**: 10 minutes once daily on teaching/care (confronting farm conflict, the mask or captivity does not count).
+2. **Daily gift**: one stocked dish or surplus fruit daily; scones are a favourite.
+3. **Time alone**: after 3 conversations and 20 affection, arrive early for 45 minutes once daily (tea indoors, or fence walk outside winter without rain/snow).
+4. **Dating**: after ≥5 conversations, 2 dates and 30 affection, discuss dating explicitly; agreement lets you select Remy on Attitudes.
 
-1. Have an ordinary conversation once daily for 10 minutes. Teaching and care topics build familiarity; confronting farm conflict, the mask or captivity is separate and does not count towards relationship conversations.
-2. Give one stocked dish or fruit daily. Scones are a favourite. For fruit, choose from what's left over after reserves and orders.
-3. After three conversations and 20 affection, arrive early to suggest 45 minutes alone, once daily. Tea is indoors. Outside winter, you can also walk by the fence when there is no rain or snow.
-4. After at least five conversations, two dates and 30 affection, discuss dating explicitly. Agreement makes Remy eligible; select Remy on the Attitudes page afterwards.
-
-Once familiar, spend 15 minutes daily resting, checking tack or reviewing lessons. Once dating and after two dates, you can have a pasture picnic outside winter when there is no rain or snow. Ending the relationship requires confirmation and removes the selected love interest; ordinary conversation and food gifts remain possible.
+Once familiar, spend 15 minutes daily resting, checking tack or reviewing lessons. While dating after 2 dates, have a pasture picnic outside winter without rain/snow. Breakups need confirmation (removes love interest; ordinary chat and food gifts continue).
 
 ### Visiting Remy's house
 
-After beginning an ordinary relationship, visit the estate at night once the riding school has closed and ask the guard to announce you. Leave at least 20 minutes to finish before eleven. The gate remains closed to you after a refusal or while security is on alert. Remy also cannot receive visitors while away at your banquet or when either of you is going into labour.
-
-Keep Remy company in the drawing room, discuss work in the study, or ask Remy to leave Alex alone once you know about the farm conflict. These choices share the riding school's once-daily activity, add 1 affection, and drawing-room company also relieves stress.
+After starting an ordinary relationship, visit at night after the riding school closes and ask the guard to announce you, finishing before 23:00 (leave ≥20 minutes). Blocked after a refusal, during security alert, while at your banquet or when either is in labour. Keep company in the drawing room (also relieves stress), talk work in the study, or ask Remy to leave Alex alone after learning of the farm conflict; shares the riding school's once-daily activity and adds 1 affection.
 
 ### Captivity route and farm conflict
 
-Call Remy back after a captive visit to ask questions or end a relationship.
+- Call Remy back after a captive visit to ask questions or end a relationship. Ask Remy to stay 5 more minutes once daily (+20 attachment, +1 affection, +2 obedience); at 50 attachment, 60 original obedience and 25 affection, choosing to stay grants **Stockholm Syndrome: Remy** and love-interest eligibility.
+- Tell Alex about your contact with Remy in the farm orchard; Alex responds and trust may change.
+- Remy's relationship expansion draws on the original Remy Love Mod made available by 查查查茶子.
 
-You may ask Remy to remain for five more minutes once daily, adding 20 attachment, 1 affection and 2 obedience. At 50 attachment, 60 original obedience and 25 affection, explicitly choosing to stay can grant **Stockholm Syndrome: Remy** and love-interest eligibility.
+### Ghostbrew and Wolfbrew
 
-Tell Alex about your contact with Remy in the farm orchard. Alex will respond, and trust may change.
-
-Remy's relationship expansion draws on the original Remy Love Mod made available by 查查查茶子.
-
-### Ghostbrew
-
-Look for **ghostshrooms** in the woods behind Kylar's manor. You can forage once a day, and it takes an hour. Bring a mushroom to Gwylan at the shop to learn the recipe. Use one **ghostshroom, white wine and strange flower** in a kitchen that allows those ingredients. Brewing takes an hour. You can bring a bottle back to see what Gwylan thinks.
-
-Bring a bottle back to your bedroom to sit and drink it. In a purchased home, you can also open it in the sitting room, kitchen or wine cellar, with a resident to keep you company. Drinking takes twenty minutes. Each bottle adds **60 base alcohol** and **120 hallucinogen points**. Your tolerance affects how drunk you become, and the effects fade over time.
-
-### Wolfbrew
-
-Deliver the three wolfshrooms Gwylan asks for. Bring another mushroom back to the shop and ask about brewing to learn the recipe. Use one **wolfshroom, red wine and strange flower** in a kitchen that allows those ingredients. Brewing takes an hour. A blood lemon can stand in for the strange flower in either brew.
-
-You can drink it at home in the same places as ghostbrew. One bottle takes twenty minutes, adds **60 base alcohol** and **120 base drugged points**, and briefly eases tiredness.
+- **Ghostbrew**: forage **ghostshrooms** behind Kylar's manor (1/day, 1 hour), show Gwylan at the shop for the recipe, then brew 1 hour in an allowed kitchen with **1 ghostshroom, white wine and strange flower** (bring a bottle back for Gwylan's reaction). Drinking takes 20 minutes and adds **60 base alcohol** and **120 hallucinogen points**.
+- **Wolfbrew**: deliver Gwylan's 3 wolfshrooms, bring 1 more to learn the recipe, then brew 1 hour with **1 wolfshroom, red wine and strange flower** (a blood lemon can replace strange flower in either brew). Drinking takes 20 minutes, adds **60 base alcohol** and **120 base drugged points**, and briefly eases tiredness.
+- **Where to drink**: drink in your bedroom, or in a purchased home's sitting room, kitchen or wine cellar (with resident company). Tolerance affects drunkenness and effects fade over time.
 
 ### Woods and lakeside
 
-You can practise shooting near Eden’s cabin. When Mason is at the lake, you can swim together or rest on the shore.
+Practise shooting near Eden's cabin; when Mason is at the lake, swim together or rest on the shore.

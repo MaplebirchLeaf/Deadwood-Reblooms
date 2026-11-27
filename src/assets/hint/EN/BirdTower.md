@@ -1,6 +1,6 @@
 ### Start at the hawk tower
 
-Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Tower Expansion adds growth events, personalities, feeding and hunting together. Visit the tower or perch to see the next growth event.
+Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Tower Expansion adds growth events, personalities, feeding and joint hunts; visit the tower or perch to trigger the next growth event.
 
 | Age          | Stage                                               |
 | ------------ | --------------------------------------------------- |
@@ -12,28 +12,19 @@ Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Towe
 
 ### Care for your chicks
 
-- Check their daily activities and hunger when viewing your children, then feed them lurkers brought back to the tower.
-- While they remain nestlings, one lurker feeds all the children. After fledging, each chick needs two meals a day. Feed a particular chick or divide the food evenly, then return with more if needed.
-- Regular feeding maintains growth; extra meals can help increase their size. Once they hunt independently, they no longer need daily feeding from you.
-- Moulting, first flight and first hunt follow their age. If the weather or the Great Hawk's situation prevents an event, return another day.
+- Check daily activities and hunger when viewing your children, then feed them lurkers brought to the tower.
+- While nestlings, 1 lurker feeds all chicks; after fledging, each needs 2 meals a day (feed one or divide evenly, and return with more if short).
+- Regular feeding maintains growth; extra meals help increase size. Independent hunters no longer need daily feeding.
+- Moulting, first flight and first hunt follow age; return another day if weather or the Great Hawk's state delays an event.
 
 ### Personality and hunting
 
-At 65 days, chicks gain a personality: **clumsy** chicks favour rubbish, **sympathetic** chicks favour other exploration, **clever** chicks favour valuables, and **dominant** chicks favour lurkers. Personality also changes daily dialogue and hunting reactions.
+- **Personality** (at 65 days): **clumsy** (rubbish), **sympathetic** (general exploration), **clever** (valuables), **dominant** (lurkers); also changes dialogue and hunting reactions.
+- **Hunting**: chicks venture onto the moor alone (solo hunts progress only while you are at the tower, moor or castle). Meet them deep on the moor, or let a child join your solo hunt—watch for events and divide loot on return.
+- **Falconer**: gained after guiding chicks through first flight and first hunt; grants +1 loot capacity when a chick joins you.
+- **New nest & windbreak**: build and upgrade the new nest from the upgrade menu when offered. Return in the rain with the Great Hawk and hatched chicks at the nest to spot the windbreak; patch the roof holes first, then build it under **Improve the tower** with 2 wood and 1 fabric. Feed chicks there, sit with them 10 minutes daily, or leave 1 meal with the Great Hawk to serve once a day from nest stock when home and able.
 
-Once they can hunt, chicks venture onto the moor alone. You may meet them deep in the moor, or have a child ask to join you when you hunt alone. Watch for events on the journey and divide the loot when you return.
-
-Solo hunts progress while you are at the tower, on the moor or in the castle. You can spend the wait on several short activities.
-
-Guide your chicks through their first flight and first hunt to gain **Falconer**. When a chick joins your hunt, you can carry one extra piece of loot.
-
-When the tower offers a new nest, build and improve it through the upgrade menu. You can keep visiting the children there.
-
-Return in the rain while the Great Hawk and the hatched chicks are by the nest to spot a place for a windbreak. Cover the holes in the roof first, then use two wood and one fabric under **Improve the tower** to build it. You can feed the chicks there or sit with them for ten minutes once a day.
-
-At the windbreak, you can leave one meal to the Great Hawk. When you return, they serve a meal from the nest's stock if they are home and able to care for the chicks. They'll wait if there isn't enough food, and only serve one meal this way per day.
-
-See **Statistics → Mod statistics → Bird Tower** for hatched chicks, first flight, first hunt and the new nest.
+Check **Statistics → Mod statistics → Bird Tower** for hatched chicks, first flight, first hunt and the new nest.
 
 ### Feats
 

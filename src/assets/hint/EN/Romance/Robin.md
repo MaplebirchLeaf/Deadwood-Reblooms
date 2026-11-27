@@ -1,30 +1,20 @@
 ### Start with the two stalls
 
-Ask Robin about the equipment at the beach lemonade stall or winter hot chocolate stall in the park. Once you have seen the business problem, discuss improvements in **Orphanage → Robin's room**. After each upgrade, ask about the equipment at that stall again to discover the next plan.
-
-The first upgrade at each stall needs **20 affection**, and the second **40**. Robin will put purchases off at **80 trauma** or higher. Friendship is enough to work on the business together.
-
-The first upgrade at each stall costs <span class="gold">£600</span> and the second <span class="gold">£400</span>; fully upgrading both costs <span class="gold">£2,000</span>. Lend PC cash or let Robin pay from funds remaining after rent. PC contributions become a loan owed by Robin.
-
-Upgrades add products and shelter from rain, with tasting and work options. Helping takes 45 minutes once daily and requires Robin to be present and available. Business income goes into reserves for rent and improvements; Robin’s gifts to the PC come from personal cash. The ledger records loans owed to the PC separately, and spending still leaves enough for the next rent.
-
-While Robin still lives at the orphanage, quietly leave **£20, £50 or £100** beneath the bedroom door while Robin is out or asleep. The gift goes into Robin's reserves.
+- **Progression**: Ask about equipment at the beach lemonade stall or winter park hot chocolate stall, see the business problem, then discuss improvements in **Orphanage → Robin's room**. Ask at that stall again after each upgrade to unlock the next plan.
+- **Thresholds and costs**: First upgrade needs **20 affection** (<span class="gold">£600</span>); second needs **40** (<span class="gold">£400</span>); fully upgrading both costs <span class="gold">£2,000</span>. At **80 trauma** or higher, Robin pauses purchases until comforted. Friendship is enough.
+- **Funding and work**: Pay with PC cash (recorded as a loan) or let Robin pay from funds left after rent. Upgrades add products, rain shelter, tasting and 45-minute daily work (requires Robin present and available). Income enters reserves for rent and improvements; Robin’s gifts to the PC use personal cash, and the ledger tracks PC loans separately while keeping the next rent.
+- **Quiet help**: While Robin lives at the orphanage, slip **£20, £50 or £100** under the door while Robin is out or asleep (added to reserves).
 
 ### Tutoring
 
-After upgrading at least one stall, look for a tutoring notice in the orphanage hall after school and discuss it in Robin's room. Robin needs **45 confidence** to begin teaching.
-
-The trial and later visits are on **Danube Street**. During term, accompany Robin on Tuesdays and Thursdays at 17:30–18:30; Fridays are added after six lessons. Arriving late means helping for the remaining lesson time, still finishing at 18:30. The link shows the actual duration. Completing a lesson gives the PC <span class="gold">£7.50</span> and adds <span class="gold">£8</span> to Robin's business reserves. Robin can also teach alone. Visiting and leaving without teaching does not count.
+- **Unlock**: After upgrading at least one stall, check the orphanage hall notice after school and discuss it in Robin's room; needs **45 confidence** to begin.
+- **Schedule and pay**: Held on **Danube Street** on term Tuesdays and Thursdays at **17:30–18:30** (Fridays added after **6** lessons). Late arrival covers remaining time until 18:30 (the link shows actual duration); leaving immediately does not count. Completing a lesson gives the PC <span class="gold">£7.50</span> and Robin's reserves <span class="gold">£8</span>; Robin can also teach alone.
 
 ### Setting up and opening the drinks shop
 
-Upgrade both stalls to level two, **check the ledger with Robin**, then discuss a proper shop in the room. The journal notes where to meet once you have made an appointment.
-
-Planning the shop together for the first time needs **60 affection**.
-
-Before handling paperwork together, arrange a same-day meeting while **Robin is free at home on a day without school**. On weekends, ask **07:00–09:00 before the stall opens**, then make your own way to the town hall or vacant Cliff Street shop. Existing commitments take priority. With enough confidence and a free hour before closing, Robin can still apply, inspect the premises or collect the permit alone.
-
-Town hall applications and permit collection are available **09:00–17:00**. Choose **Wait in line** after entering to reach the counter. The queue takes 20 minutes and the application takes another 20, so arrive before closing. The permit becomes available the day after inspection.
+- **Unlock**: Upgrade both stalls to level 2, **check the ledger with Robin**, then discuss the shop in the room (needs **60 affection** to plan together). The journal records the agreed meeting place.
+- **Scheduling and solo steps**: Arrange a same-day meeting on a **non-school day when Robin is free at home** (weekends: ask **07:00–09:00** before the stall opens), then go to the town hall or vacant Cliff Street shop; existing commitments take priority. With enough confidence and a free hour before closing, Robin can apply, inspect or collect the permit alone.
+- **Town hall hours**: **09:00–17:00** for applications and permits. Choose **Wait in line** (20 min queue + 20 min application); permits are collected the day after inspection.
 
 | Order | Action                                                     | Cost                             |
 | ----- | ---------------------------------------------------------- | -------------------------------- |
@@ -34,26 +24,23 @@ Town hall applications and permit collection are available **09:00–17:00**. Ch
 | 4     | Collect the permit after the inspection day                | No additional fee                |
 | 5     | Fit out and stock the shop, then open                      | <span class="gold">£4,000</span> |
 
-Opening costs <span class="gold">£7,400</span>, separate from stall upgrades. With an account, debit card and enough deposits, lend Robin <span class="gold">£2,000</span> from PC savings once during preparations; it remains part of the loan.
-
-Discuss loans and repayments in person in Robin's room or at the shop. You can still read the ledger while Robin is away. Notes beside the accounts also show how the tutoring is going.
-
-Enter through **Cliff Street → Robin's drinks shop**, open 09:00–21:00. Opening earns **Honeyhole Ice City**. Robin usually works **18:30–21:00** each day, starting at **09:00 on weekdays during school holidays**. Weekend daytime stalls remain at the beach or park, and bathing, watering the garden, temple duties and existing arrangements still take priority. Staff cover Robin's absence. Spending time and tasting with Robin requires Robin to be at the shop.
+- **Costs and loans**: Opening costs <span class="gold">£7,400</span> (excluding stall upgrades). With an account, debit card and enough deposits, lend <span class="gold">£2,000</span> from PC savings once during preparations (counts as a loan). Discuss loans and repayments in person in Robin's room or the shop; the ledger and tutoring progress remain viewable when Robin is away.
+- **Opening hours**: Enter via **Cliff Street → Robin's drinks shop** (**09:00–21:00**), earning **Honeyhole Ice City**. Robin usually works **18:30–21:00** daily (**09:00+** on holiday weekdays), while weekend stalls, bathing, watering, temple duties and appointments continue; staff cover absences, and spending time or tasting requires Robin present.
 
 ### Running the shop
 
-You and Robin own 50% each. Counter receipts and weekly trading surplus enter the joint working funds, which pay for stock, equipment and staff. Personal tutoring and allowances remain separate. Every seven days, cash left after outstanding advances and the working reserve is shared equally. The reserve starts at £1,000 and can be adjusted in the ledger. Additional advances do not change ownership; check and repay them through the shop ledger.
+You and Robin own **50%** each. Counter receipts and weekly surplus enter joint working funds (for stock, equipment and staff; tutoring and allowances stay separate). Every 7 days, cash left after unpaid advances and the working reserve (starts at £1,000, adjustable in the ledger) is split equally; extra advances do not change ownership and are managed in the ledger.
 
-- **Shop work**: once daily, leaving a full hour before Robin's bath, garden watering or closing time. Uses one crate of new-product ingredients. The PC gets <span class="gold">£10</span> and the shop’s working funds gain <span class="gold">£20</span>. Replace three exhausted crates for <span class="gold">£30</span>, reduced to <span class="gold">£25</span> with enough maths skill. Restocking takes half an hour with Robin or an experienced employee on duty, paid from the shop’s working funds.
-- **Employees**: two positions shared by outside staff and orphanage companions. Each costs <span class="gold">£350</span> to train and <span class="gold">£350</span> per week. Applicants and the rota persist and can be checked in the ledger.
-- **Orphanage companions**: discuss hiring after 16:00 on school days. Help Robin train an inexperienced companion on duty for half an hour once daily. Experience improves sales, and wages are already included in the weekly accounts.
-- **Flowers and popcorn**: pay <span class="gold">£100</span> for a flower counter or <span class="gold">£150</span> for a popcorn machine after opening. Flowers need restocking, and popcorn retains the original carrying limit.
-- **Balloons**: first advance cooperation or competition with the beach stall, then establish shop wholesaling. Compete once daily; three wins can lead to reconciliation.
-- **Fruit deliveries**: once an orchard is open, discuss lemon or orange orders with Robin. See Orchard.
+- **Shop work**: once daily, leaving a full hour before Robin's bath, watering or closing; uses 1 crate for <span class="gold">£10</span> (PC) and <span class="gold">£20</span> (working funds). Restock 3 empty crates for <span class="gold">£30</span> (<span class="gold">£25</span> with enough maths) in 30 min with Robin or experienced staff, paid from working funds.
+- **Employees**: 2 positions shared by outside staff and orphanage companions (<span class="gold">£350</span> training + <span class="gold">£350</span>/week each); applicants and the rota persist in the ledger.
+- **Orphanage companions**: discuss hiring after 16:00 on school days; train an inexperienced on-duty companion for 30 min once daily. Experience boosts sales, and wages are in the weekly accounts.
+- **Flowers and popcorn**: add a <span class="gold">£100</span> flower counter (needs restocking) or <span class="gold">£150</span> popcorn machine (keeps original carrying limit).
+- **Balloons**: progress beach stall cooperation or competition (compete once daily; 3 wins lead to reconciliation), then set up shop wholesaling.
+- **Fruit deliveries**: once an orchard is open, discuss lemon or orange orders with Robin (see Orchard).
 
 ### Rent and standing together
 
-With both stalls upgraded, sufficient income, confidence and manageable trauma let Robin clear old debts and pay their own rent. Later, discuss paying both rents. Actual payment is selected when Bailey collects, and Robin must retain money for their own next rent.
+With both stalls maxed, sufficient income, confidence and manageable trauma allow Robin to clear old debts and pay independent rent, then shared rent later (selected at Bailey's collection while retaining Robin's next rent).
 
 | Goal             | Main preparation                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -61,21 +48,17 @@ With both stalls upgraded, sufficient income, confidence and manageable trauma l
 | Shared rent      | At least <span class="gold">£5,000</span> weekly income, rising with larger rent bills; 80 confidence, 60 affection and no more than 30 trauma                           |
 | Joint resistance | Already paying independent rent, at least <span class="gold">£4,000</span> weekly income, 85 confidence and no more than 30 trauma; agree on the plan in the room        |
 
-After agreeing to resist together, fight Bailey alongside Robin at the next rent collection. After two victories, contact the other orphans; after three, build solidarity. Four victories and the original consecutive-defeat progress lead to the final confrontation through the hall and journal. Defeat can worsen Robin's trauma.
-
-If Bailey leaves the orphanage, obtain the school form's guardian signature at the Barb Street flat instead.
+- **Resisting Bailey**: After agreeing to resist together, fight Bailey alongside Robin at the next collection. Two wins contact the orphans; three build solidarity; four wins plus the original consecutive-defeat progress lead to the final confrontation via the hall and journal (defeat can worsen trauma). If Bailey leaves, get the school form's guardian signature at the Barb Street flat.
 
 ### Asylum and two rescue exits
 
-Severe trauma lasting several days brings a warning before possible admission. Care and relief can interrupt deterioration. The related businesses pause during confinement.
+Prolonged severe trauma triggers a warning before possible admission; care can interrupt deterioration, and related businesses pause during confinement.
 
-- **Inside plan**: the PC must also be admitted. Find Robin during the original free periods. Quiet company and exercising together share one daily visit; exercise improves Athletics. Plan on two separate dates, obtain Harper's keycard and attempt escape during the asylum’s overnight rest period, avoiding 22:00. Failure loses the card and returns the plan to preparation.
-- **Tentacle plains**: obtain Vanilla Enhancement's highest deviancy trait and search for Robin in the tentacle plains once daily. PC admission is unnecessary. Escort Robin across the plains to the forest exit; returning to the asylum door may lead to capture. Encounters remain dangerous, and maximum stress causes failure.
-
-A successful rescue starts recovery. Robin needs trauma to fall below the severe range before ordinary life resumes.
+- **Inside plan**: Requires the PC to be admitted too; visit during original free periods (quiet company and Athletics exercise share 1 daily visit). Plan on 2 separate days, obtain Harper's keycard and escape during overnight rest (avoid 22:00); failure loses the card and resets to preparation.
+- **Tentacle plains**: Requires Vanilla Enhancement's highest deviancy trait; search once daily (no PC admission needed) and escort Robin to the forest exit (returning to the asylum door risks capture; max stress fails).
+- **Recovery**: After rescue, trauma must fall below the severe range before ordinary life resumes.
 
 ### Time together and school links
 
-A beach fishing date needs Robin present, a suitable relationship, usable rod and suitable weather, once daily between 09:00 and before 16:00. A level-one lemonade stall can add a <span class="gold">£30</span> grill; share a fish to learn its recipe before selling within the daily limit.
-
-Suggest stargazing after 20:00 during a meteor shower without rain. Swimming, shop companionship and wake-up reminders follow their own schedules and relationship conditions. Prefects and student council presidents can order council drinks from Robin's shop once daily for <span class="gold">£20</span> paid from the bank, improving student reputation and staff trust.
+- **Fishing and grill**: Beach fishing dates need Robin present, a suitable relationship, usable rod and suitable weather, once daily **09:00–16:00**. A level-1 lemonade stall can add a <span class="gold">£30</span> grill (share a fish to learn the recipe and sell within the daily limit).
+- **Daily and school links**: Suggest stargazing after **20:00** on a dry meteor-shower night; swimming, shop companionship and wake-up reminders follow schedules and relationships. Prefects and student council presidents can order council drinks once daily for <span class="gold">£20</span> (bank), improving student reputation and staff trust.

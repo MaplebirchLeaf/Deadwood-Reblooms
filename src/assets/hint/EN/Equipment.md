@@ -1,15 +1,12 @@
 ### Pockets and backpack
 
-Tap an empty pocket slot on the right to put away a held item. Tap an occupied slot to take that item in hand. If the hand is full, the item you were holding goes into the selected slot. Choose a hand when both are available.
-
-Tap the icon for the bag you're holding to open its four slots. You use the other hand to take or swap items. The contents follow the bag into the wardrobe or the repair crate and are lost with it if it is destroyed or discarded. An automatically purchased replacement starts empty. Swaps keep each item's colours and condition. Bags, two-handed items, outfit pieces and temporary props use the usual clothing controls. Take out the rod before you reach a fishing spot.
+- **Pocket slots**: tap an empty right-side slot to stow a held item, or an occupied slot to take it (swapping if holding something; choose main or off hand when both are free).
+- **Backpack**: tap the held bag's icon to open its 4 slots and use your other hand to take or swap items. Contents follow the bag into the wardrobe or repair crate and are lost if destroyed or discarded (auto-replacements start empty). Swaps keep colours and condition; bags, two-handed items, outfit pieces and temporary props use vanilla controls. Take out your rod before reaching a fishing spot.
 
 ### Held items
 
-Choose a second item under **Handheld** in the wardrobe. Use **Swap hands** to switch them, or put the off-hand item away. An umbrella still keeps you dry in the off hand. Two items cannot be held together if they match, share a function or one needs both hands. Bindings and curses can prevent swapping.
+Pick a second item under **Handheld** in the wardrobe, then use **Swap hands** or stow the off-hand item (umbrellas still keep you dry in the off hand). Identical, same-function or two-handed items cannot be paired; bindings and curses can block swapping.
 
 ### Temple weapons
 
-Borrow a whip or baton through the original temple process. In a suitable forced tentacle encounter, use a free hand to select a tentacle, vine, root, shoot or tendril and strike. Proficiency improves the effect, and selecting the weapon with both hands still strikes only once.
-
-Select a tentacle target in mixed encounters too. Other weapons are covered in [Street Life](#deadwood-reblooms-guide-StreetLife).
+Borrow a whip or baton through the original temple process. In suitable forced tentacle encounters (and mixed encounters), use a free hand to select a tentacle, vine, root, shoot or tendril and strike. Proficiency improves the effect, and selecting with both hands still strikes only once. Other weapons are covered in [Street Life](#deadwood-reblooms-guide-StreetLife).

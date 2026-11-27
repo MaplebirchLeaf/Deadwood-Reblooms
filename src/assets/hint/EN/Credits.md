@@ -6,7 +6,7 @@ Thanks to the following creators for their work and help:
 - 零环零幻想: [Dom Robin](https://github.com/ZeroRing233/Degrees-of-Lewdity-RobinMod), which informed Robin’s expansion.
 - 丧心: [DoLSims](https://github.com/MissedHeart/Degrees-of-Lewdity-DolSims), which informed the school gameplay.
 - 元夕: provided the horse transformation sprites.
-- 查查查茶子: original author of Remy Love Mod. The work informs Remy’s relationships and captivity dialogue in the Orchard module.
+- 查查查茶子: original author of the Remy Love Mod, whose work informs Remy’s relationships and captivity dialogue in the Orchard module.
 
 Dynamic music uses instrumental pieces and field recordings released as CC0 by their creators. See the [audio source record](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/blob/main/audio-pack/audio/CREDITS.md) for every piece, creator, original source and edit.
 

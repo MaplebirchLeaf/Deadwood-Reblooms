@@ -1,6 +1,6 @@
 ## Sanity and state of mind
 
-**Sanity** affects your ability to think clearly. It ranges from −500 to 1000 and starts at 1000. **Dread and fascination** share one state slot, each reaching up to 1000. They counteract each other. At zero, you are calm.
+**Sanity** governs clear thinking, ranging from −500 to 1000 (starts at 1000). **Dread and fascination** share one meter (0–1000 each), counteracting to 0 (calm).
 
 ## Sanity and learning
 
@@ -15,49 +15,30 @@
 | 600 to below 900   | Clear-headed | 110%           |
 | 900 and above      | Focused      | 120%           |
 
-The learning multiplier applies to progress in science, maths, English and history earned in class, through reading and similar activities. Sanity also affects checks using these four subjects. The eight judgement multipliers are 80%, 85%, 90%, 95%, 100%, 102.5%, 105% and 110%. Full sanity reduces dread and fascination gained by 25%, while minimum sanity increases them by 25%.
-
-Sanity is spent on supernatural experiences involving wraiths, undead ships and curses. Ordinary nightmares leave dread. Completing investigations, breaking curses and dealing with raids can restore sanity and settle your thoughts.
+The learning multiplier applies to science, maths, English and history from class and reading; check multipliers for these four subjects are 80%, 85%, 90%, 95%, 100%, 102.5%, 105% and 110%. Full sanity cuts dread/fascination gain by 25%; minimum sanity raises it by 25%. Supernatural encounters with wraiths, undead ships and curses drain sanity, while nightmares leave dread; resolving investigations, curses or raids restores both.
 
 ## Dread and fascination
 
-Either state begins to weaken your resolve above 200. At 1000, willpower checks use 75% of their usual value.
+Above 200, either state weakens resolve (at 1000, willpower checks use 75% of normal value).
 
-- **Dread** increases stress gained by up to 25% and reduces positive control recovery by up to 25%, but also makes you more alert. It adds up to 25 percentage points to your chance of noticing tripwires in the cavern and lowers the difficulty of running for the steps at Coldmoon Harbour by up to 25%. At 400 dread, while you remain in control, you can hear movements you would otherwise miss, noticing forest hunters sooner and giving yourself more room to leave. Headphones in DoLX still block your hearing. When someone is stalking you, effective Athletics for running and Skulduggery for hiding increase by up to a third. The usual difficulty hints reflect this. Chasing someone gets no bonus, and high heels and parasites can still prevent your escape.
-- **Fascination** reduces time spent on deep reading in the cavern and studying temple ward patterns or monstrance records by up to 25%. At 400 fascination, you can also spend 200 points during a cavern investigation to follow words or shapes in your mind and uncover a deep-reading clue. With 500 effective history, this choice is available at 200 fascination. These clues reveal a dry route or a gesture the guard recognises. Fascination also leaves you sleeping lightly. Each full hour of sleep restores up to about 15 less fatigue; clothing, temperature and DoLX bed modifiers affect the actual difference.
-
-Staying to hear the pirate out at the harbour, or approaching the other ship during a raid, costs 30 sanity and builds 200 fascination before sanity and transformation modifiers. This can counter dread or be saved for an investigation.
-
-During the final performance in the asylum mirror room, passing the original willpower check to recognise your surroundings restores 20 sanity and builds 150 dread as you leave the illusion. Continuing to dance costs 30 sanity and builds 200 fascination. This settles once per playthrough; the original awareness and trauma changes still apply.
-
-At 400 dread or fascination, some locations offer **Stop and steady your breathing** or **Take a moment to collect yourself**. Either takes five minutes, settles 200 points and eases a little stress. You can use it again after thirty minutes.
-
-Sleep, company and calming medication bring your thoughts towards calm. Hospital calming tablets settle 200 points, halved at higher tolerance; another dose during the same effect does not stack. Dr Harper's prescription settles 100 points, the asylum's prescription 200 and DoLX anti-anxiety tablets 150. Watch for their side effects as well.
+- **Dread**: raises stress gain by up to 25% and slows positive control recovery by up to 25%, while sharpening alertness — up to +25 percentage points to spot cavern tripwires and −25% difficulty running for Coldmoon Harbour steps. At ≥400 dread with control, hear forest hunters sooner (DoLX headphones still block hearing), gaining up to +1/3 effective Athletics to flee and Skulduggery to hide when stalked (difficulty hints update; chasing gets no bonus, high heels and parasites still hinder escape).
+- **Fascination**: cuts cavern deep reading and temple ward/monstrance study time by up to 25%. At ≥400 fascination (or 200 with 500 effective history), spend 200 points in cavern investigations for a deep-reading clue (dry route or guard gesture). Lightens sleep, restoring up to ~15 less fatigue per full hour (modified by clothes, temp and DoLX beds).
+- **Special events**: hearing the harbour pirate out or approaching the other ship during a raid costs 30 sanity and adds 200 fascination (before modifiers). Once per playthrough in the asylum mirror room's final performance: passing willpower restores 20 sanity and adds 150 dread; keeping dancing costs 30 sanity and adds 200 fascination (vanilla awareness/trauma still apply).
+- **Calming down**: at ≥400 dread or fascination, some locations offer **Stop and steady your breathing** or **Take a moment to collect yourself** (5 minutes, −200 points, eases a little stress; 30-minute cooldown). Sleep, company and meds also calm: hospital calming tablets 200 (halved at high tolerance, non-stacking), Dr Harper's 100, asylum 200, DoLX anti-anxiety 150 (watch side effects).
 
 ## Recovery and transformations
 
-Routine activities share a **daily sanity recovery allowance of 30 points**, raised to **60 points** by Ascended. Each full hour of sleep restores 5 sanity and settles 80 points. Six hours usually use the normal daily allowance. Settling your thoughts still works after the allowance is spent. Nightmares can frighten you.
-
-An hour of prayer restores 10 sanity and settles 100 points. Shrine prayers, giving thanks and time with familiar people also help. Sanity restored by resolving supernatural events is counted separately.
-
-After completing Gwylan's insight hypnosis, returning to the shop settles 300 dread or fascination, stopping at calm. The session retains its original duration, cooldown and hypnotic side effects.
-
-Trinity reduces sanity loss and new dread or fascination by 25%; Ascended reduces them by 50%. Only the stronger effect applies. Opposing experiences first counteract your current state. Resistance applies to what builds up after crossing calm.
-
-With **Revelation: The Book of Return**, shared work, choir practice, temple fieldwork, returning the Ivory Wraith's relic and Lost Lamb dreams also affect sanity or your state of mind. Routine activities share the recovery allowance above.
+- **Daily cap**: routine activities share a **30-point daily sanity recovery cap** (**60** with Ascended). Each full hour of sleep restores 5 sanity and settles 80 points (6 hours fills the normal cap; settling continues, nightmares add dread).
+- **Prayer & hypnosis**: an hour of prayer restores 10 sanity and settles 100 points; shrine prayers, thanks and familiar company also help (supernatural resolutions count separately). Gwylan's insight hypnosis settles 300 points on return to the shop (to 0; original duration, cooldown and side effects apply).
+- **Transformation resistance**: Trinity cuts sanity loss and new dread/fascination by 25%, Ascended by 50% (stronger only; opposing states cancel toward 0 before resistance applies).
+- **The Book of Return**: with **Revelation: The Book of Return**, shared work, choir, temple fieldwork, returning the Ivory Wraith's relic and Lost Lamb dreams also affect sanity/state of mind (routine activities share the cap above).
 
 ## Food and drink
 
-Satiety and hydration fall as time passes. School lunches, the Ocean Breeze Café, Robin's drinks shop and meals at home can replenish them. To eat or drink something you already have, tap its slot under Products in your journal, check its effects and take a serving. Salty food and wine make you thirsty. Fruit set aside for orders stays reserved. Take ghostbrew and wolfbrew [home](#deadwood-reblooms-guide-Countryside) to drink them.
+Satiety and hydration drop over time; replenish at school lunches, Ocean Breeze Café, Robin's drinks shop, home meals or via Products in your journal (salty food/wine cause thirst, order fruit stays reserved, take ghostbrew/wolfbrew [home](#deadwood-reblooms-guide-Countryside) to drink). Island, hawk tower and livestock keep vanilla rules.
 
-The island, the Great Hawk's tower and the livestock area still use their own hunger and thirst rules.
-
-After four in-game hours below 15% satiety, fatigue rises by an extra 1% per hour. After two hours below 15% hydration, it rises by an extra 1.5% per hour. The two rates add together. Bringing either value back to 15% ends its extra fatigue gain. Sleep helps you recover.
+- **Deficit penalties**: below 15% satiety for 4 hours adds +1% fatigue/hour; below 15% hydration for 2 hours adds +1.5% fatigue/hour (stackable). Raising either back to ≥15% stops the extra gain; sleep recovers existing fatigue.
 
 ## Hospital pharmacy
 
-The pharmacy adds calming, sleep, stimulant, focus and soothing pills. Buy them and use them manually from the medicine cabinet. Packaging and medical traits show their effects and intervals.
-
-Calming pills relieve stress but add fatigue; sleep pills help sleep recovery; stimulants temporarily suppress fatigue; focus pills improve actual learning; soothing pills temporarily ease trauma burden. Temporarily suppressed burdens can return when effects end.
-
-Focus pills increase learning gains by 15%, shown on the characteristics page. Early repeat doses or use over several days can build dependence, without stacking effects. Harper may ask about recent use: disclose or conceal it, but consultation does not immediately clear dependence. Some medicines can also ease dread or fascination for a while.
+Adds calming (eases stress, adds fatigue), sleep (aids sleep recovery), stimulant (temporarily suppresses fatigue), focus (+15% learning gains, shown on characteristics) and soothing (temporarily eases trauma) pills. Buy and use from the medicine cabinet (packaging and medical traits show intervals/effects; suppressed burdens may return). Early/repeated use builds dependence without stacking; Harper may ask about recent use (disclose or conceal; consultation won't immediately clear dependence), and some pills briefly ease dread/fascination.

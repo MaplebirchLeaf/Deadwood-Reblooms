@@ -2,109 +2,85 @@
 
 ## Animal transformations
 
-Horse, whale and raven each have six stages. Check progress on the characteristics page and choose appearances at a mirror. Identities and abilities appear under **Traits → Transformation Traits**.
+Horse, whale and raven each have 6 stages. Check progress under characteristics, pick appearances at a mirror, and view abilities under **Traits → Transformation Traits**.
 
-| Transformation | Starting and growing                                                                                                                                                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Horse          | Remy's riding lessons cost £25. Eat the grove fruit when its random event appears for 5 points and a drug effect. After transformation starts, catching and grooming a runaway farm horse gives 1 point; moor riding offers more chances. |
-| Whale          | Float for 10 minutes in the rock pool beyond the beach for 1 point. White rice in the loft can also start transformation. Once you have points, swimming and diving add more, even at maximum Swimming.                                   |
-| Raven          | Find the flock in daylight or dusk for 5 points on first contact. Afterwards, feed one portion of berries or apple daily for 2 points. Calling gives 1 point daily; once plumage forms, preening also gives 1.                            |
-
-**Finding ravens**: the forest search is at depth 10–14 above the old churchyard option, with a 75% success rate. The churchyard in daylight and park bench at 07:00–10:00 or 16:00–19:00 guarantee a flock. The first search takes 15 minutes and shares one daily attempt across locations; later searches take 5. Feeding takes 5 minutes, calling and preening 10 each, once daily per activity. Random forest flocks still appear; following takes 15 minutes and leads deeper. You cannot stop at night, during a blood moon or hunt, or near fainting. The park bench also offers a 15-minute rest with possible vanilla park encounters.
-
-Each water activity has a separate daily limit of 2 whale points: floating gives 1 per 10 minutes, swimming practice gives 1 each time, and diving 1 per accumulated minute of completed underwater actions. Waiting does not count. River installs the loft kitchen for £10,000 and 3 hours, with at least three portions of rice supplied daily. One bowl takes 10 minutes for 1 point; three take 30 minutes for 3.
-
-| Transformation | Abilities by stage                                                                                                                                                                                       |
+| Transformation | Starting and growing                                                                                                                                                                                     |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Horse          | Stage 2 **Hooves**: kick defiance ×3. Stage 3 **Sweat Blood**: temperature changes away from normal are halved. Ears form at 4; a tail and slower tiredness growth at 6.                                 |
-| Whale          | Stage 2 **Deep Diver**: oxygen use −75%. Stage 3 **Finned Limbs**: effective Swimming +10%. Ear fins form at 4; a tail at 6 halves underwater action time, to a minimum of 1 second.                     |
-| Raven          | Stage 2 **Sharp Eyes**: effective Skulduggery +5%, without stacking with the same animal trait. Stage 4 **Dark Plumage**: new pain from blows −15%. Wings form at 6, with encounter speech effects +25%. |
+| Horse          | Remy's riding lessons (£25); eat grove fruit in its random event for 5 points (drug effect applies). Once started, catching/grooming a runaway farm horse gives 1 point; moor riding also offers growth. |
+| Whale          | Float 10 minutes in the far beach rock pool for 1 point; loft white rice also starts it. Once started, swimming and diving add points (even at max Swimming).                                            |
+| Raven          | Find the flock by day or dusk for 5 points on first contact. Then feed berries/apple daily for 2 points (5 min), mimic calls for 1 (10 min), and preen once plumage forms for 1 (10 min).                |
 
-**Wear** preservation accessories to prevent decay and suppression by other animal transformations. The shopping centre's upper floor sells the mane ribbon and golden carrot pendant for horse, and the pearl shell hair clip for whale. Deliver the ravens’ letter to Gwylan to unlock the £45 raven feather necklace in the forest shop. To preserve horse and whale together, use horse neckwear and whale headwear. Once both parts form, horse/demon tails and raven/divine wings have mixed mirror appearances. Falling below an ability's required stage suspends it.
+- **Finding ravens**: forest depth 10–14 above the old churchyard (75% chance), or guaranteed at the churchyard by day and park bench at 07:00–10:00 or 16:00–19:00. First search takes 15 minutes (1 daily attempt across locations); later searches take 5. Random forest flocks take 15 minutes to follow deeper; you cannot stop at night, during a blood moon/hunt or near fainting. The park bench also offers a 15-minute rest (possible vanilla encounters).
+- **Whale caps**: each water activity caps at 2 points/day — 1 per 10 minutes floating, 1 per swimming practice, and 1 per cumulative minute of completed diving actions (waiting excluded). River installs the loft kitchen for £10,000 (3 hours), needing ≥3 rice daily; 1 bowl takes 10 minutes (1 point), 3 bowls take 30 minutes (3 points).
 
-- **Ominous Prophecy**: full raven transformation and fallen angel **Disparage**. Use Disparage twice per encounter, with doubled control recovery and trauma relief, plus 15% relief of current pain each time.
-- **Foxfire**: full angel and fox transformations. Successful Banish deals one quarter of the primary target's actual damage to another living tentacle, without another charge.
+| Transformation | Abilities by stage                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Horse          | Stage 2 **Hooves**: kick defiance ×3. Stage 3 **Sweat Blood**: off-normal temp changes halved. Ears at 4; tail + slower tiredness growth at 6.               |
+| Whale          | Stage 2 **Deep Diver**: oxygen use −75%. Stage 3 **Finned Limbs**: effective Swimming +10%. Ear fins at 4; tail at 6 halves underwater action time (min 1s). |
+| Raven          | Stage 2 **Sharp Eyes**: effective Skulduggery +5% (no same-trait stacking). Stage 4 **Dark Plumage**: blow pain −15%. Wings at 6 (+25% encounter speech).    |
+
+**Wear preservation accessories** to stop decay and suppression: upper shopping centre sells horse's mane ribbon and golden carrot pendant, and whale's pearl shell hair clip; delivering the ravens' letter to Gwylan unlocks the £45 raven feather necklace in the forest shop. For horse + whale, use horse neckwear and whale headwear. Paired horse/demon tails and raven/divine wings gain combined mirror options. Abilities pause if you drop below their stage.
+
+- **Ominous Prophecy** (full raven + fallen angel **Disparage**): use Disparage twice per encounter with doubled control recovery and trauma relief, plus 15% relief of current pain each time.
+- **Foxfire** (full angel + full fox): successful Banish deals 1/4 of primary damage to another living tentacle without using another charge.
 
 ## Darkfeather Shrine
 
-Feed ravens on **three different days**, then collect their letter while the flock remains; a missed letter can be collected next time. Take it to Gwylan for a reply and directions. You can also accept a raven feather necklace, sent to your wardrobe. The shrine path appears at forest depth 20–40. Each journey takes 15 minutes and returns to the same depth; hunts and blood moons close it.
-
-On your first visit you meet Tsukihan, a 19-year-old shrine priest, maiden or attendant according to the character settings. The journal tracks letters, directions and current tasks; mod statistics record offerings and days helped, while the relationship page shows personal stats.
+Feed ravens on **3 different days**, collect their letter while the flock stays (missed letters wait for next time), and bring it to Gwylan for a reply, directions and a raven feather necklace sent to your wardrobe. The shrine path opens at forest depth 20–40 (15 minutes each way, returns to same depth; closed on hunts/blood moons). You meet 19-year-old Tsukihan (priest, maiden or attendant per settings); journal, mod stats and relationship page track letters, offerings and personal stats.
 
 ### Daily life with Tsukihan
 
-Visiting hours are 09:00–12:00, 13:00–16:00 and 17:00–18:00. Tsukihan shops at 10:00–12:00 on Tuesdays, eats at 12:00–13:00 and tends the fruit trees at 16:00–17:00. At the shopping centre, help with the basket or choose biscuits: 5 minutes and +1 affection, once per trip. Indulging the biscuit choice adds 1 wilfulness.
+Visiting hours: 09:00–12:00, 13:00–16:00, 17:00–18:00. Tsukihan shops Tuesdays 10:00–12:00 (help with basket/biscuits: 5 minutes, +1 affection once/trip; indulging biscuit choice +1 wilfulness), eats 12:00–13:00, and tends trees 16:00–17:00.
 
-| Activity        | Requirements and benefits                                                                                                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chat            | 10 minutes, −2 stress, +1 affection.                                                                                                                              |
-| Tend the shrine | 15 minutes, −2 stress. Hands-on help needs both arms free, improves housekeeping, gives +2 affection and counts a day helped; keeping company gives +1 affection. |
-| Share tea       | 10 affection, 15 minutes, −5 stress, −3 tiredness, +2 affection.                                                                                                  |
-| Walk together   | 20 affection, 20 minutes, −4 stress, −1 trauma, +3 affection.                                                                                                     |
-| Ask for a kiss  | 20 affection and chosen as a love interest, 5 minutes; a kiss or hug gives −3 stress and +1 affection.                                                            |
+| Activity        | Requirements and benefits                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Chat            | 10 minutes, −2 stress, +1 affection                                                                                                |
+| Tend the shrine | 15 minutes, −2 stress; hands-on (both arms free) raises housekeeping, +2 affection, counts as day helped; company +1 affection     |
+| Share tea       | 10 affection, 15 minutes, −5 stress, −3 tiredness, +2 affection                                                                    |
+| Walk together   | 20 affection, 20 minutes, −4 stress, −1 trauma, +3 affection                                                                       |
+| Ask for a kiss  | 20 affection & chosen lover, 5 minutes; kiss or hug gives −3 stress, +1 affection (1/day shared; stepping back costs no affection) |
 
-Each activity is available once daily, resetting at 07:00. Leave time to finish before Tsukihan's next commitment. Kisses share one daily opportunity; stepping back does not cost affection. Food and flowers share a separate daily gift, resetting at midnight. Gifts take 5 minutes: ordinary gifts give +1 affection. Shortbread gives +3 at any time, and Valentine's chocolates give +3 on Valentine's Day. Promised strawberries are handed over separately.
-
-**Wilfulness** starts at 10 and ranges from 0 to 100. Below 30, Tsukihan is reserved; at 30–69, they voice their preferences; at 70 or above, they ask for more company or insist on a favourite treat. Teasing them with the paper raven adds 1; keeping conversation formally about shrine business removes 2.
-
-At 10 affection, See what Tsukihan wants alternates between company and strawberries. Stay for 5 minutes or give one portion for +2 affection and +2 wilfulness. Declining costs no affection and removes 2 wilfulness. Promising strawberries adds 1 wilfulness, with delivery due **before 18:00 the next day**, allowing 5 minutes to hand them over. On-time delivery gives +2 affection, late delivery +1, both with −1 wilfulness. Cancelling early costs no affection; apologising late costs 1, both with −2 wilfulness.
-
-At 100 affection, confession appears under the requests menu. Accept, think it over or remain friends. Acceptance can add Tsukihan as a lover when a slot is free. Lovers at 20 affection can flirt for 5 minutes, +1 affection, −2 stress and +3 lust once daily. At 50 affection, ask for time alone on the veranda: 10 minutes, −4 stress and +2 affection once daily. You can be close or simply talk, then decide how far to continue.
+- **Resets & gifts**: activities reset at 07:00 (finish before Tsukihan's next commitment). Food/flowers share a midnight-reset gift (5 minutes: ordinary +1, shortbread and Valentine's chocolates +3; promised strawberries separate).
+- **Wilfulness** (starts 10, 0–100): <30 reserved, 30–69 voices preferences, ≥70 asks for company or favourite treats. Paper raven tease +1; formal shrine talk −2.
+- **Requests** (10 affection): alternates between company and strawberries — stay 5 minutes or give 1 portion (+2 affection, +2 wilfulness; decline −2 wilfulness, no affection loss). Promising strawberries adds 1 wilfulness, due **before 18:00 next day** with 5 minutes to deliver (on-time +2 affection, late +1, both −1 wilfulness; cancel early 0, apologise late −1, both −2 wilfulness).
+- **Romance**: confess under requests at 100 affection (add as lover if a slot is free). Lovers at 20 affection can flirt (5 minutes, +1 affection, −2 stress, +3 lust, 1/day); at 50 affection, ask for veranda time alone (10 minutes, −4 stress, +2 affection, 1/day; be close or just talk).
 
 ### Prayer, wishes and fruit trees
 
-The courtyard and pond remain open at night. Prayer takes 15 minutes for −6 stress and −1 trauma; pond rest takes 10 minutes for −3 stress and −6 tiredness, each once daily. You can offer £5 when praying, sharing the free prayer's daily use. Total offerings improve later visits:
+The courtyard and pond stay open at night. Prayer (15 minutes: −6 stress, −1 trauma) and pond rest (10 minutes: −3 stress, −6 tiredness) are once daily each; £5 offerings share the free prayer limit.
 
-| Total offerings | Improvements and extra benefits                                  |
-| --------------- | ---------------------------------------------------------------- |
-| £25             | New cushions: prayer relieves another 3 stress.                  |
-| £50             | Pond stools and shelter: pond rest relieves another 3 tiredness. |
-| £100            | Roof repairs and another lamp: prayer relieves 3 tiredness.      |
+| Total offerings | Improvements and extra benefits                                 |
+| --------------- | --------------------------------------------------------------- |
+| £25             | New cushions: prayer relieves another 3 stress                  |
+| £50             | Pond stools and shelter: pond rest relieves another 3 tiredness |
+| £100            | Roof repairs and another lamp: prayer relieves 3 tiredness      |
 
-Rinsing at the basin takes 2 minutes and cleans your hands only. Write one wish plaque daily for £1 and 5 minutes, relieving 2 stress. A safe-return wish needs a later day's safe return along the forest path; a study wish needs a completed vanilla lesson without sleeping through it, even at maximum grades; a harvest wish needs ripe fruit picked from shrine trees. Give thanks afterwards for 5 minutes and −3 stress, once per wish. Sharing a wish with a present Tsukihan gives +1 affection and later conversation. Writing on **7 different days** grants **Cherished Wish**: daily prayer relieves an extra 1 trauma. The days need not be consecutive.
-
-The apple and plum trees behind the house use the orchard system. At 10 affection, check them for 10 minutes with Tsukihan in the courtyard or garden to start planting, watering, fertilising and harvesting. The first crop needs seven watered days. Use the direct picking link, or select Pick and tap a tree in the orchard. Tsukihan tends them daily unless absent. **3 actual harvests** grant **Springglow**, effective Tending +7%. Harvests count, not individual fruit, and replanting preserves progress. See [Orchards and winemaking](#deadwood-reblooms-guide-Countryside) for cultivation and [Resolve](#deadwood-reblooms-guide-Resolve) for mental recovery.
+- **Basin & wish plaques**: basin rinses hands only (2 minutes). Write 1 plaque/day (£1, 5 minutes, −2 stress): safe-return (return safely along forest path a later day), study (complete a vanilla lesson awake, even at max grades), or harvest (pick ripe shrine fruit). Give thanks for 5 minutes and −3 stress (once/wish); telling a present Tsukihan adds +1 affection. Writing on **7 different days** (non-consecutive OK) grants **Cherished Wish** (daily prayer relieves 1 extra trauma).
+- **Fruit trees**: at 10 affection, check for 10 minutes with Tsukihan to start tending; first crop needs 7 watered days (Tsukihan tends daily unless absent). **3 actual harvests** (by harvest count, kept on replanting) grant **Springglow** (+7% effective Tending). See [Orchards and winemaking](#deadwood-reblooms-guide-Countryside) and [Resolve](#deadwood-reblooms-guide-Resolve).
 
 ### Tsukihan's house
 
-Follow the courtyard path and knock at 07:00–09:00, 12:00–13:00 or 18:00–22:00, taking 1 minute. At 30 affection as a chosen lover, you receive an invitation. While still lovers at 30 affection, you may rest when Tsukihan is out. Entering and leaving each take 1 minute. When Tsukihan is awake and free, talk or read together for 10 minutes; they share one daily benefit of −4 stress and +1 affection.
-
-There is one broad futon, shared when Tsukihan is home at night; daytime rest is alone. Bathing is normally 20:00–20:30, or 18:00 after work in the rain, followed by dry clothes. Pyjamas are worn at 22:00–07:00. A 20-minute bath cleans the body and gives −4 stress and −3 tiredness. When occupied, wait or open the door. Lovers may stay to wash together, or become closer at 30 lust if the daily intimate opportunity remains. Intruding without permission to stay costs 2 affection and adds 2 wilfulness; non-lovers can apologise to restore 1 affection, once daily.
-
-Without an invitation, try sneaking in while Tsukihan is away, asleep or bathing: 5 minutes, once daily, Skulduggery difficulty 500 during sleep or 300 otherwise. Tsukihan asks you to leave on waking or returning.
+- **Visiting & rest**: knock at 07:00–09:00, 12:00–13:00 or 18:00–22:00 (1 minute). At 30 affection as a chosen lover, you're invited in and can rest while Tsukihan is out (1 minute in/out). When awake and free, talk or read for 10 minutes (shared 1/day: −4 stress, +1 affection).
+- **Futon & bath**: broad futon shared at night, alone by day. Bath at 20:00–20:30 (18:00 after rain work, then dry clothes); pyjamas 22:00–07:00. Bathing takes 20 minutes (cleans, −4 stress, −3 tiredness). When occupied, wait or open: lovers can wash together (or get closer at 30 lust if daily intimate slot unused); intruding costs 2 affection and +2 wilfulness (non-lovers can apologise for +1 affection once/day).
+- **Sneaking in**: without invitation, try 1/day (5 minutes) while away, asleep (Skulduggery 500) or bathing (300); asked to leave on waking or return.
 
 ## Coldmoon Harbour and ghost ships
 
-A five-minute alley walk from Mer Street leads to the harbour. Explore, swim or dive among the wreckage for trading trinkets and the original Copper Compass or Rusted Cutlass. Repeat antiques add value without another museum collection entry.
+A 5-minute alley walk from Mer Street reaches the harbour. Explore, swim or dive among wreckage for trading trinkets, Copper Compass or Rusted Cutlass (repeat antiques add value without another museum entry).
 
-From 21:00 until 06:00 on blood moon nights, a ship arrives with the fog. Exploration may bring one to three plundering spirits, or a voice beneath the water. Leave, evade with Skulduggery or Athletics, or fight; failed evasion also leads to an encounter. Ordinary attacks, angelic Banish and borrowed temple batons or whips can hurt the dead, with Banish consuming its usual charges. A lucid pirate can trade £10 for one trinket, once. The fog and dead leave at dawn; objects and clues remain.
-
-**Zephyr's cargo**: after seeing the ship and meeting Zephyr, ask about the harbour aboard ship or at the smuggler's pub. Recover a chest for £80, or £120 as a mate. Haggle when accepting at Skulduggery 400, reduced to 300 for a mate, for another £40 on success. Search underwater during the blood moon for a one-in-three chance each time. Delivery gives the fee and +2 interest; mates also gain +2 pirate respect. Crew scenes then appear by day.
-
-**Undead boarders** may attack aboard Zephyr's ship at night, more often under a blood moon, with at least three days between raids. Blood moon enemies are stronger, with a warning before fighting.
-
-- Fight with equipped weapons, Banish or borrowed temple weapons.
-- Cut ropes with Skulduggery and Physique, or rescue a sailor with Swimming and Physique. Success adds respect and interest; crewmates help on failure.
-- Take cover below deck and leave the crew to fight. Daylight drives the dead away.
-
-Afterwards, leave or spend 5 minutes asking Zephyr about the ship or resting by the hatch. Each activity is available once, and you can do both; rest relieves 4 stress and 3 tiredness. The conversation offers the harbour job.
-
-**Ghost-ship captivity**: losing to a boarder at sea or to multiple spirits at Coldmoon Harbour leads to the hold. Watch the route, keep rope and timber, and practise swimming, rowing or lockpicking. Escape at night yourself or use cargo and a signal to draw Zephyr close; no prior meeting is required. Loosen ordinary ropes against the boards. Your clothes and belongings stay with you, sleep restores fatigue and rent pauses while captive. Both exits return to the harbour.
+- **Blood moon ship** (21:00–06:00): encounter 1–3 plundering spirits or a submerged voice; leave, evade (Skulduggery/Athletics) or fight (failed evasion fights). Ordinary attacks, Banish (uses charges) and borrowed temple batons/whips hurt the dead; a lucid pirate trades £10 for 1 trinket once. Fog and dead leave at dawn; items and clues stay.
+- **Zephyr's cargo**: after seeing the ship and meeting Zephyr, ask about the harbour aboard ship or at the smuggler's pub (£80, or £120 as mate; haggle at Skulduggery 400 / 300 as mate for +£40). Search underwater during blood moons (1/3 chance each time). Delivery gives pay and +2 interest; mates also get +2 pirate respect and daytime crew scenes.
+- **Undead boarders**: may attack aboard Zephyr's ship at night (more on blood moons, ≥3 days apart; blood moon foes stronger, warned beforehand). Fight with equipped weapons, Banish or temple weapons; cut ropes (Skulduggery + Physique) or rescue a sailor (Swimming + Physique) for respect/interest (crew helps on failure); or hide below deck until dawn. Afterwards, leave or spend 5 minutes asking Zephyr about the ship and resting by the hatch (−4 stress, −3 tiredness; both available, talk unlocks harbour job).
+- **Ghost-ship captivity**: defeat at sea or by multiple spirits at the harbour puts you in the hold. Watch the route, gather rope/timber, practise swimming/rowing/lockpicking, and escape at night or signal Zephyr (no prior meeting needed). Ordinary ropes loosen on boards; clothes/items stay, sleep restores fatigue, rent pauses, and both exits return to the harbour.
 
 ## Island gold and the undead curse
 
-After discovering the island shore, keep exploring to find an old cavern. Light a torch at the entrance brazier. Movement and investigation consume light; darkness hides hazards. Trail marks help you retreat. Swimming, Athletics and Skulduggery offer routes, with slower paths requiring no skill. Finding the chest opens a shortcut back.
+Keep exploring past the island shore to find an old cavern. Light a torch at the entrance brazier (movement/investigation burns light; darkness hides hazards); trail marks aid retreat, with Swimming, Athletics, Skulduggery or slow skill-free routes, and a shortcut once you find the chest. Taking gold inflicts the **undead curse**:
 
-Taking gold curses you with undeath:
+- Pain and temperature immunity; positive arousal gains −75%.
+- −2 sanity and +1 stress per hour (awake or asleep).
+- Sleep fatigue recovery ×0.5, plus hourly nightmare stress (existing nightmares count once).
+- Defiance damage −50%, including borrowed melee weapons (spray and direct tentacle health removal unaffected).
+- Mod drinks/tea lose taste comfort (company still helps); clear moonlight reveals bones by the sea or on deck.
 
-- Pain and temperature immunity, with positive arousal gains reduced by 75%.
-- Each hour costs 2 sanity and adds 1 stress, whether awake or asleep.
-- Sleep fatigue recovery ×0.5, with nightmare stress each hour. An existing nightmare only counts once.
-- Defiance damage −50%, including borrowed melee weapons. Spray and effects that directly remove tentacle health are unaffected.
-- Robin's drinks, shrine tea and similar mod scenes lose the comfort of taste, while company still helps. Clear moonlight reveals your bones beside the sea or on deck.
-
-The notebook, carvings and Winter all offer clues. To lift the curse, put **every original coin back in the chest**. Collect any you gave away or lent to the museum. You can take coins again afterwards. Winter pays you the first time they study the coins. The museum can keep a cast on display.
-
-Tell Zephyr about the cavern to arrange the original voyage of about a week, then take a boat ashore together. Back aboard, choose the return journey. Sharing gold before learning the warning curses the captain too, and coins may be given to helpful sailors. Recall every share, using evidence, crew standing, your relationship or compensation in negotiation.
-
-The journal records where the coins went and what you have learned about returning them. Mod statistics keeps your exploration and return records.
+Notebook, carvings and Winter give clues (Winter pays on first study; museum keeps a cast). Return **every original coin to the chest** (including gifted or museum-lent ones) to lift the curse; you can take coins again afterwards. Tell Zephyr about the cavern for a ~1-week voyage ashore; sharing gold before learning the warning curses the captain and sailors too (recall shares via evidence, crew standing, relationship or compensation). Journal and mod stats track coin locations, return methods and exploration records.

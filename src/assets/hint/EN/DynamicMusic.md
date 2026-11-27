@@ -1,11 +1,11 @@
 ### Start listening
 
-Use matching main mod and audio pack versions.
+Use matching main mod and audio pack versions:
 
 1. Load the separate **Deadwood Reblooms Audio Pack** and enable the Dynamic Music module.
-2. Tick **Enable Dynamic Music** under **Mod Settings → Dynamic Music**. The page shows whether the pack is loaded.
-3. Choose **Music**, **Ambience** and **Sound Effects** separately. Default volumes are **50% / 25% / 35%**.
-4. Click the game page to allow browser audio, then play normally.
+2. Tick **Enable Dynamic Music** under **Mod Settings → Dynamic Music** (shows pack load status).
+3. Choose **Music**, **Ambience** and **Sound Effects** separately (default volumes **50% / 25% / 35%**).
+4. Click the game page to allow browser audio.
 
 ### Music, ambience and effects
 
@@ -16,25 +16,17 @@ Use matching main mod and audio pack versions.
 | Weather ambience | Outdoor rain and snow, storms and muffled indoor rain             | Can accompany place ambience          |
 | Sound effects    | Impacts, gunfire and clothing changes                             | Brief feedback after an actual change |
 
-Waves and rain can coexist on a rainy coast. Dry weather brings wind across the moor and ruined castle. Storm drains have flowing water, while old sewers have quieter dripping. Moving indoors stops outdoor rain, snow and birds.
-
-The orphanage bedroom and bathroom, and the main temple quarters, have muffled rain and occasional distant thunder during storms. Ambience plays continuously and fades between scenes.
-
-Heists, pursuits and dangerous encounters take priority with tense music.
-
-Clothing changes, impacts and gunfire can trigger short effects through mouse or number-key actions.
+- **Ambience blending**: Rainy coasts blend waves and rain; dry weather brings wind on the moor/ruined castle, flowing water in storm drains and quieter dripping in old sewers. Indoors stops outdoor rain, snow and birds; orphanage bedroom/bathroom and temple quarters play muffled rain and distant storm thunder, fading smoothly between scenes.
+- **Scores and SFX**: Heists, pursuits and dangerous encounters prioritise tense music; clothing changes, impacts and gunfire trigger short effects via mouse or number-key actions.
 
 ### Volume and music player
 
-**Music volume** controls the score. **Ambience volume** controls both place and weather loops. **Effects volume** controls short action sounds. **Master Volume** and mute in the music player affect all these sounds.
+**Music volume** controls scores, **Ambience volume** controls place/weather loops, and **Effects volume** controls short sounds; player **Master Volume** and mute affect all of them.
 
-- Lower ambience and effects to hear the score more clearly.
-- Switch off Music to keep rain and waves.
-- Switching off Dynamic Music stops this module's sounds.
-- **Audio Pack** lists music only. Scenes and actions select ambience and effects automatically.
-- **Imported Audio** plays your own local files. **Clear Imported Audio** deletes the imported library without deleting the bundled pack.
-- Scene changes may replace manually selected music. To keep your own music playing, switch off Music while leaving Ambience and Sound Effects enabled.
+- Lower ambience/effects to hear music clearly, switch off **Music** to keep rain and waves, or switch off Dynamic Music to stop all module audio.
+- **Audio Pack** lists music only (ambience and effects are automatic); **Imported Audio** plays local files, and **Clear Imported Audio** removes only imported tracks.
+- Scene changes may replace manual tracks; to keep your own music playing, turn off Music while leaving Ambience and Sound Effects on.
 
 ### If there is no sound
 
-Check the matching pack, module, layer switches, individual volumes, master volume, page mute and browser playback permission. Some scenes are intentionally quiet.
+Check matching pack/module/layer switches, individual and master volumes, page mute and browser audio permission (some scenes are intentionally quiet).

@@ -1,12 +1,11 @@
 # Getting started
 
-This version targets **DoL 0.5.13.8** and requires **Maplebirch Framework 5.6.1 or later**, plus the other dependencies listed by the loader. For older game versions, install the matching mod release.
-
-Choose modules in the guide contents, save the game and reload. Disabling a parent disables its dependants. Enabling a child enables the modules it needs. Module choices are saved in this browser. Character progress and assets are stored in your save.
+- **Version and dependencies**: Targets **DoL 0.5.13.8** and requires **Maplebirch Framework 5.6.1 or later**, plus loader-listed dependencies (use matching mod releases for older game versions).
+- **Modules**: Toggle modules in the guide contents, save and reload (disabling a parent disables dependants; enabling a child enables required dependencies). Module toggles save in this browser; character progress and assets save in your save file.
 
 ## Where to look
 
-| Entrance                    | Use                                                               |
+| Where to look               | What it's for                                                     |
 | --------------------------- | ----------------------------------------------------------------- |
 | Sidebar → Mod guide         | Find features and requirements, search chapters or toggle modules |
 | Settings → Mod settings     | Adjust interface, rent, music and encounter options               |
@@ -17,16 +16,14 @@ Choose modules in the guide contents, save the game and reload. Disabling a pare
 ## Common settings
 
 - **Sidebar buttons**: choose desktop, mobile or hidden.
-- **Custom bodywriting**: enable it, then use the vanilla mirror to set text and colours.
+- **Custom bodywriting**: enable, then set text and colours at the vanilla mirror.
 - **Mobile status bars and undo**: check attributes or return to the previous passage from the collapsed sidebar.
 - **Bailey rent accumulation**: unpaid weekly rent carries over to later bills.
-- **Hide ear slimes**: hides their appearance without removing the parasites or their effects.
-- **Wardrobe search**: enter a clothing name in the current language and confirm. Clear the field and confirm again to restore the list.
+- **Hide ear slimes**: hides their appearance without removing parasites or effects.
+- **Wardrobe search**: enter a clothing name in the current language and confirm; clear and confirm again to restore.
+- **Cheat panel limits**: changes apply immediately; bank edits count as cheat income, orchard stock cannot drop below reserved amounts, and fuel/condition cannot be edited mid-journey.
 
-Cheat-panel number changes apply immediately. Bank adjustments count as cheat income. Orchard stock cannot fall below reserved quantities, and fuel and vehicle condition cannot be changed during a journey.
+## Missing options and bug reports
 
-## Missing options
-
-Check that the module is enabled and the game has been reloaded. Then check the location, NPC schedule, story progress, affection or skills, funds, time and weather, and daily limits. Each chapter lists its requirements.
-
-When reporting an error, include the game, framework and mod versions, the location, what happened before and after clicking, and the full error text.
+- **Checklist**: confirm the module is enabled and reloaded, then check location, NPC schedule, story progress, affection/skills, funds, time/weather and daily limits.
+- **Reporting errors**: include game, framework and mod versions, location, what happened before/after clicking, and the full error text.
