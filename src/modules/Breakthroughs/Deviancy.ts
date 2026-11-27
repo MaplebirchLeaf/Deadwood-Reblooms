@@ -70,7 +70,7 @@ class Deviancy {
       action: () => this.discover(mirrors[this.breakthroughs.core.host.sugarcube.passage.title])
     });
 
-    // 原版镜子入口没有模组来源，清除其它离开方式留下的记录。
+    // 原版镜子入口没有模组来源，清除其他离开方式留下的记录。
     this.breakthroughs.core.dynamic.regStateEvent('gate', 'deviancy-mirror-native-entry', {
       extra: { passage: ['Eerie Mirror Tentacle Plains'] },
       cond: () => V.Breakthroughs != null,

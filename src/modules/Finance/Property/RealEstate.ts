@@ -886,7 +886,7 @@ class RealEstate {
     management.rented = false;
     management.managed = false;
     management.management_report = undefined;
-    // 产权转移不免除旧租约欠款，清掉其它管理状态后仍由原租客结清。
+    // 产权转移不免除旧租约欠款，清掉其他管理状态后仍由原租客结清。
     if (management.rental_issue?.type !== 'arrears') {
       management.rental_issue = null;
       delete V.per_npc?.[this.tenantKey(id)];

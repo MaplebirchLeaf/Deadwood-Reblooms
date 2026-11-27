@@ -35,7 +35,7 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
 
     // 基层内衣
     wardrobe.base('Whitney', (clothes, context) => {
-      // 万圣节破布下面明确没有其它衣物。
+      // 万圣节破布下面明确没有其他衣物。
       if (context.key === 'naked' || context.location === 'halloween') return;
       const is_male = C.npc?.Whitney?.pronoun === 'm';
       const slots = context.location === 'topless' ? (['under_lower'] as const) : (['under_upper', 'under_lower'] as const);

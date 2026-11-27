@@ -34,7 +34,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
     },
     widgetPassage: {
       Widgets: [
-        // 共用反抗结算在最终多人分流前缩放一次，不依赖其它模组追加的目标参数。
+        // 共用反抗结算在最终多人分流前缩放一次，不依赖其他模组追加的目标参数。
         {
           srcmatch: /(<<widget "defiance">>(?:(?!<<\/widget>>)[\s\S])*?)(?=<<if \$enemyno gte 2>>)/,
           applyafter: '<<if maplebirch.get("MoreTransformations")?.Undead.active>><<set _thedamage *= 0.5>><</if>>',
@@ -53,7 +53,7 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
           to: '<<if ($nightmares gte 1 and $controlled is 0) or (maplebirch.get("MoreTransformations")?.Undead.active and !$statFreeze and !$replayScene and !$frozenValues)>>',
           expected: 1
         },
-        // 原版逐项扣除疲劳，合计本小时恢复后乘 0.5，时间推进与其它睡眠结算不变。
+        // 原版逐项扣除疲劳，合计本小时恢复后乘 0.5，时间推进与其他睡眠结算不变。
         {
           srcmatch: /(<<set \$tiredness -= 200>>[\s\S]*?<<set \$tiredness -= \$_bonusFatigueLoss>>)/,
           to: '<<set $_undead_sleep_start to $tiredness>>$1<<if maplebirch.get("MoreTransformations")?.Undead.active>><<set $tiredness to $_undead_sleep_start - ($_undead_sleep_start - $tiredness) * 0.5>><</if>>',

@@ -236,7 +236,7 @@ export default function (
     // 换装前的地下室剧情沿用日常服，破损由衣柜逻辑处理。
     if (title.startsWith('Kylar Basement')) return 'basement';
 
-    // 浴室其它过渡段落不指定新套装。
+    // 浴室其他过渡段落不指定新套装。
     if (title.startsWith('Kylar Bath')) return '';
 
     // 非活动状态

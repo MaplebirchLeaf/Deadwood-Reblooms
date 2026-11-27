@@ -383,7 +383,7 @@ export default function (
     if ((V.halloween === 1 && Time.monthDay === 31 && Time.hour >= 16 && Time.hour <= 18) || (title.includes('Robin Forest Costume') && !title.includes('Intro'))) return 'halloween';
 
     // 周末外出
-    // 冬天去公园，其它季节去海滩
+    // 冬天去公园，其他季节去海滩
     if (Time.isWeekEnd() && Time.hour >= 9 && Time.hour <= 16 && Weather.precipitation !== 'rain' && C.npc.Robin.trauma < 80) return Time.season === 'winter' ? 'park' : 'beach';
 
     // 英语剧

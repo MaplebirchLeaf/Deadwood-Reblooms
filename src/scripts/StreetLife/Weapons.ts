@@ -17,7 +17,7 @@ export default function Weapons(maplebirch: typeof window.maplebirch): void {
         if (!firearm) return '';
         const rounds = V.StreetLife.ammo[firearm.ammo];
         const shots = Math.min(firearm.shots, rounds);
-        return lanSwitch(`${rounds} rounds remaining · Fires ${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · 本次耗弹 ${shots} 发`);
+        return lanSwitch(`${rounds} ${rounds === 1 ? 'round' : 'rounds'} remaining · Fires ${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · 本次耗弹 ${shots} 发`);
       },
       effect: `<<deadwood-reblooms-street-weapon '${hand}'>>`
     });

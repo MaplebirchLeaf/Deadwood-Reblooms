@@ -233,7 +233,7 @@ export default class Heist {
     return this.state.preparations.includes('rehearsal') && (this.state.preparation_choices.rehearsal?.quality ?? 0) >= terms.crewLeader.quality && this.crewReady;
   }
 
-  /** 原版体能上限随体型变化，其它技能使用原版有效值，统一成 0～1000 参与判定。 */
+  /** 原版体能上限随体型变化，其他技能使用原版有效值，统一成 0～1000 参与判定。 */
   public get skills() {
     return {
       english: Math.clamp(window.currentSkillValue('english'), 0, 1000),

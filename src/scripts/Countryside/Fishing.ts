@@ -27,7 +27,7 @@ export default function Fishing(maplebirch: typeof window.maplebirch): void {
       prop_folder: 'food',
       shop: { sell_price: 250 },
       recipe: { recipe_name: dish, difficulty: 1, cook_minutes: 30, servings: 2, ingredients: ['tench', 'onion', 'vegetable_oil'] },
-      food: { tags: [], nutrition: { satiety: 34, hydration: 5, portable: true } }
+      food: { tags: [], handheld_gift: true, nutrition: { satiety: 34, hydration: 5, portable: true } }
     });
   };
   products();

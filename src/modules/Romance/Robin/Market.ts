@@ -1,9 +1,20 @@
 import Shared from './Shared';
 
 export default class RobinMarket extends Shared {
-  /** 今天是否还能摆摊。 */
+  public get interrupted(): boolean {
+    const balloon = V.balloonStand?.robin;
+    return (balloon?.status === 'helped' || balloon?.status === 'sabotaged') && balloon.talked === false && V.robin.timer.customer === 0;
+  }
+
+  /** 原版的气球摊对话优先，轮到自由行动后才能招呼客人。 */
+  public get stall(): 'beach' | 'park' | undefined {
+    if (this.state.market_day === Time.days || !this.robinAvailable || C.npc.Robin.trauma >= 80 || this.interrupted) return;
+    const location = window.getRobinLocation();
+    if (location === 'park' || (location === 'beach' && V.balloonStand?.robin?.status !== 'closed')) return location;
+  }
+
   public get canWork(): boolean {
-    return this.state.market_day !== Time.days && this.robinAvailable && C.npc.Robin.trauma < 80 && ['beach', 'park'].includes(window.getRobinLocation() || '');
+    return this.stall !== undefined;
   }
 
   /** 摆摊一次，按当季摊位等级结算销量。 */

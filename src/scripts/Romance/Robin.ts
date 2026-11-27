@@ -224,6 +224,14 @@ export default function (maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Robin Options': [
+        // 账本等页面会清理当前 NPC，回房后先选中罗宾再渲染代词。
+        {
+          src: '<<effects>>',
+          applyafter: '\n<<if $NPCList[0].fullDescription isnot "Robin">><<npc Robin>><</if>><<person1>>',
+          expected: 1
+        }
+      ],
       "Robin's Room Entrance": [
         {
           src: '<<elseif $robinmissing isnot 0>>',

@@ -163,7 +163,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
     }
   });
 
-  // 鹰崽使用扩展活动，其它孩子仍由原版宏处理。
+  // 鹰崽使用扩展活动，其他孩子仍由原版宏处理。
   wrap(
     maplebirch,
     'updateChildActivity',

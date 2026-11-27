@@ -316,7 +316,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       ],
       'Clothing Shop v2 Widgets': [
         {
-          // 酒馆夜间仍营业，其它商店的闭店偷窃分支维持原样。
+          // 酒馆夜间仍营业，其他商店的闭店偷窃分支维持原样。
           src: '$shopName isnot "forest"',
           applyafter: ' and $shopName isnot "deadwoodStreet"',
           expected: 1

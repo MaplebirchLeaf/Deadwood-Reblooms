@@ -89,7 +89,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
     expected: 1
   };
 
-  // 只匹配开场躲藏叙述的首个 lewdness 宏，遇到其它宏即停止，不触及随机事件分支。
+  // 只匹配开场躲藏叙述的首个 lewdness 宏，遇到其他宏即停止，不触及随机事件分支。
   const campusHidingDress = {
     srcmatchgroup: /\$exposed gte 1(?=>>(?:(?!<<)[\s\S])*<<lewdness>>)/,
     applyafter: ' and !maplebirch.get("LifeSimulation").school.allowsNudity',

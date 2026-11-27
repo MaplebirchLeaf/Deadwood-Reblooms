@@ -177,7 +177,7 @@ export default class OrchardView {
     const opened = clearing.filter(minutes => minutes === 0).length;
     const ready = trees.filter(tree => this.orchard.ripe(tree)).length;
     const dry = trees.filter(tree => tree.moisture === 0).length;
-    this.summary.replaceChildren(document.createTextNode(lanSwitch(`There are ${opened} cleared plots here.`, `这里有 ${opened} 块开垦好的土地。`)));
+    this.summary.replaceChildren(document.createTextNode(lanSwitch(`There ${opened === 1 ? 'is 1 cleared plot' : `are ${opened} cleared plots`} here.`, `这里有 ${opened} 块开垦好的土地。`)));
     const status = document.createElement('span');
     if (dry) {
       status.className = 'purple';
@@ -250,7 +250,7 @@ export default class OrchardView {
       water.className = tree.moisture > 0 ? 'green' : 'purple';
       water.textContent =
         tree.moisture > 0
-          ? lanSwitch(`The soil has water for ${tree.moisture} more days.`, `土壤水分还能维持 ${tree.moisture} 天。`)
+          ? lanSwitch(`The soil has water for ${tree.moisture} more ${tree.moisture === 1 ? 'day' : 'days'}.`, `土壤水分还能维持 ${tree.moisture} 天。`)
           : lanSwitch('The soil is dry. Growth and fruiting have paused.', '土壤干燥，生长与结果已经暂停。');
       this.detail.append(water);
       if (stage < 2) {
@@ -285,7 +285,7 @@ export default class OrchardView {
         } else {
           const wait = document.createElement('div');
           const days = fruitingDays - (tree.fruiting ?? 0);
-          wait.textContent = lanSwitch(`The next crop needs ${days} more days with enough water.`, `水分充足时，再过 ${days} 天就能结出下一批果实。`);
+          wait.textContent = lanSwitch(`The next crop needs ${days} more ${days === 1 ? 'day' : 'days'} with enough water.`, `水分充足时，再过 ${days} 天就能结出下一批果实。`);
           this.detail.append(wait);
         }
       }
@@ -294,7 +294,7 @@ export default class OrchardView {
         fertilised.className = 'green';
         fertilised.textContent =
           tree.fertiliser > 0
-            ? lanSwitch(`Fertiliser remains effective for ${tree.fertiliser} days.`, `肥效还能维持 ${tree.fertiliser} 天。`)
+            ? lanSwitch(`Fertiliser remains effective for ${tree.fertiliser} ${tree.fertiliser === 1 ? 'day' : 'days'}.`, `肥效还能维持 ${tree.fertiliser} 天。`)
             : lanSwitch('Green Thumb has permanently improved the soil.', '园艺大师已永久改良土壤。');
         this.detail.append(fertilised);
       }
@@ -370,7 +370,7 @@ export default class OrchardView {
       const hint = document.createElement('div');
       hint.textContent = lanSwitch(
         'Look for seeds while gathering fruit. Temple garden work can reveal lime seeds, and the supermarket sells cherry seeds.',
-        '采摘水果时可以发现种子。神殿花园工作可发现酸橙种子，超市另售樱桃种子。'
+        '采摘水果时有机会发现种子。在神殿花园干活可以找到酸橙种子，超市也有樱桃种子出售。'
       );
       this.supplies.append(hint);
     }
@@ -472,7 +472,7 @@ export default class OrchardView {
       fertiliser: ['You work the fertiliser into the soil.', '你把肥料拌入土里。'],
       harvest: receipt.donated
         ? ['You leave a share of the fruit for the kitchen and put yours away.', '你给厨房留下一份水果，把自己的收成收好。']
-        : ['You pick the ripe fruit and put them away.', '你采下成熟的水果，把它们收好。'],
+        : ['You pick the ripe fruit and put it away.', '你采下成熟的水果，把它们收好。'],
       shovel:
         receipt.clearing === undefined
           ? ['You remove the tree and fill the hole.', '你移除果树，把坑填平。']

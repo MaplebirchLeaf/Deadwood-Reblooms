@@ -27,7 +27,7 @@ export default function Medicine(maplebirch: typeof window.maplebirch): void {
             ? lanSwitch('You have become accustomed to these tablets. Some effects have weakened, and going without leaves you uneasy.', '你已经习惯了这些药片，部分药效有所减弱，停用后会感到不安。')
             : lanSwitch(
                 'You find it difficult to go without these tablets. Some effects have weakened, and the dependence takes longer to subside.',
-                '你很难不依靠这些药片，部分药效有所减弱，依赖需要更长时间才能消退。'
+                '你已经很难离开这些药片，部分药效有所减弱，依赖也需要更长时间才能消退。'
               );
         }
       }

@@ -97,7 +97,7 @@ const samples: readonly Sample[] = [
   ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],
   ['sydney-visit', "Sydney's visit: before midnight", '悉尼家访·午夜前', 'Romance'],
   ['sydney-late', "Sydney's visit: after midnight", '悉尼家访·午夜后', 'Romance'],
-  ['coin-cave', 'Island: discovered coin cavern', '海岛·藏金石窟', 'MoreTransformations'],
+  ['coin-cave', 'Island: coin cavern discovered', '海岛·藏金石窟', 'MoreTransformations'],
   ['shrine-path', 'Shrine: follow the letter', '神社·参道回信', 'MoreTransformations'],
   ['ghost-ship', 'Ghost ship: lower hold', '鬼船·底舱脱逃', 'MoreTransformations'],
   ['eclipse', 'Observe the next eclipse', '观测下一次日蚀', 'CelestialAnomalies'],

@@ -121,7 +121,7 @@ class BirdTower extends Module {
     return this.all.filter(child => childIsBorn(child) && child.development.location === location);
   }
 
-  /** 当前同行的已孵化鹰崽，统一排除缺失记录与其它物种。 */
+  /** 当前同行的已孵化鹰崽，统一排除缺失记录与其他物种。 */
   public get party(): HawkChild[] {
     return this.hunt.ids.map(id => V.childRecords[id] as HawkChild | undefined).filter((child): child is HawkChild => child?.species === 'hawk' && childIsBorn(child));
   }

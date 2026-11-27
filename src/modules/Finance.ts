@@ -728,7 +728,8 @@ class Finance extends Module {
 
   public refresh(): void {
     this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarmoney>>');
-    if (document.getElementById('dr-finance-caption')) this.core.SugarCube.Wikifier.wikifyEval('<<replace "#dr-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
+    if (document.getElementById('deadwood-reblooms-finance-caption'))
+      this.core.SugarCube.Wikifier.wikifyEval('<<replace "#deadwood-reblooms-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
   }
 
   private static ensureState(securities: readonly Security[]): FinanceState {

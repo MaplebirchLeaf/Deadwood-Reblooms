@@ -1,7 +1,5 @@
-import PropertySuite from './Suite';
-
 export default function RealEstate(maplebirch: typeof window.maplebirch): void {
-  PropertySuite(maplebirch);
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-company-suite-link'], passage: 'Office Lobby' });
   const realEstate = maplebirch.get('Finance')!.realEstate;
   for (const property of realEstate.properties) {
     if (property.location) continue;

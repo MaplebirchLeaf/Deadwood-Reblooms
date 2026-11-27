@@ -20,7 +20,7 @@ export default function Recipes(maplebirch: typeof window.maplebirch): void {
         servings: 4,
         ingredients: ['oats', 'flour', 'onion', 'vegetable_oil', 'bottle_of_milk']
       },
-      food: { tags: ['vegetarian'], nutrition: { satiety: 24, hydration: -2, portable: true } }
+      food: { tags: ['vegetarian'], handheld_gift: true, nutrition: { satiety: 24, hydration: -2, portable: true } }
     });
   };
   add();

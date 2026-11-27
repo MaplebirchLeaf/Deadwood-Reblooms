@@ -2,10 +2,10 @@ import DoLP from '../compat/DoLP';
 import DoLX from '../compat/DoLX';
 import NewWorld from '../compat/NewWorld';
 import AveryRent from '../compat/AveryRent';
+import { wrap } from '../compat/Framework';
 import DeadwoodReblooms from './DeadwoodReblooms';
 import MoreLoveInterestsAndNPCAvatars from './MoreLoveInterestsAndNPCAvatars';
 import CelestialAnomalies from './CelestialAnomalies';
-import DynamicMusic from './DynamicMusic';
 import MoreTransformations from './MoreTransformations';
 import NPCTransformations from './NPCTransformations';
 import NPCSidebarPortrait from './NPCSidebarPortrait';
@@ -28,7 +28,7 @@ if (maplebirch.get('DeadwoodReblooms')) DeadwoodReblooms(maplebirch);
 if (maplebirch.get('MoreLoveInterestsAndNPCAvatars')) MoreLoveInterestsAndNPCAvatars(maplebirch);
 if (maplebirch.get('LongerCombat')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-longer-combat-options');
 if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
-if (maplebirch.get('DynamicMusic')) DynamicMusic(maplebirch);
+if (maplebirch.get('DynamicMusic')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-dynamic-music-options');
 if (maplebirch.get('MoreTransformations')) MoreTransformations(maplebirch);
 if (maplebirch.get('NPCTransformations')) NPCTransformations(maplebirch);
 if (maplebirch.get('NPCSidebarPortrait')) NPCSidebarPortrait(maplebirch);
@@ -46,6 +46,16 @@ Quince(maplebirch);
 WineProducts(maplebirch);
 Fishing(maplebirch);
 Recipes(maplebirch);
+// 原版送礼把菜名传给 wearProp，模组的手持图按食物 ID 命名。
+wrap(maplebirch, 'wearProp', function (next) {
+  const gift = V.gift;
+  if (typeof gift === 'string' && (gift === 'onion_oatcake' || gift === 'braised_tench' || gift.startsWith('deadwood_reblooms_'))) {
+    const item = setup.foodstuff[gift];
+    const suffix = item?.food?.handheld_gift ? ' gift' : '';
+    if (item && this.args[0] === T.gift && T.gift === item.name + suffix) this.args[0] = gift + suffix;
+  }
+  return next();
+});
 if (maplebirch.get('Transport')) Transport(maplebirch);
 // 武器类型说明随服装目录加载。
 StreetLife(maplebirch);

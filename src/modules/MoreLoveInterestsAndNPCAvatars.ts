@@ -59,7 +59,7 @@ class MoreLoveInterests {
 
   public Init(): void {
     const original = window.isLoveInterest;
-    // 游戏按原生槽位判断，扩展列表也参与判断，并保留各版本的其它判定。
+    // 游戏按原生槽位判断，扩展列表也参与判断，并保留各版本的其他判定。
     window.isLoveInterest = (name: string) => V.loveInterestList?.includes(name) || original(name);
   }
 
@@ -102,8 +102,8 @@ class MoreLoveInterests {
       const warning = document.createElement('div');
       warning.className = 'red';
       warning.textContent = lanSwitch(
-        'Changing your partners goes against your instincts to mate for life. It will take a toll on your mental state.',
-        '更换伴侣违背了你终身相伴的誓言，这会对你的精神造成损伤。'
+        'Changing partners goes against your instinct to mate for life. It will take a toll on your mental state.',
+        '更换伴侣违背了你终身相伴的本能，这会损伤你的精神状态。'
       );
       panel.append(warning);
     }
