@@ -107,6 +107,7 @@ export interface PoolPartyState {
 
 // 模块 LifeSimulation 的存档结构，对应 V.LifeSimulation。
 export interface LifeSimulationState {
+  lake_watch_night: number;
   body_growth: BodyGrowthState;
   casino: CasinoState;
   /** 历史课题的进度与证据结果。 */
@@ -122,6 +123,7 @@ export interface LifeSimulationState {
 
 // 项目进度和证据结果都写入 V.LifeSimulation，重新读档后直接恢复当前阶段。
 export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
+  lake_watch_night: -1,
   body_growth: DEFAULT_BODY_GROWTH,
   casino: DEFAULT_CASINO_STATE,
   partner_medicine: { doses: {} },

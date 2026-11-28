@@ -24,10 +24,6 @@ export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.inject({
     locationPassage: {
       'School Library': [{ src: '<<projectoptions>>', applybefore: '<<deadwood-reblooms-history-project-library-option>>\n\t\t', expected: 1 }],
-      'Lake Shore': [
-        // 正常活动分支才有返回路线，继承原版昏厥、追逐与遭遇的排除条件。
-        { src: '<<lakereturnjourney>>', applybefore: '<<deadwood-reblooms-history-project-lake-option>>\n\t', expected: 1 }
-      ],
       'Lake Mason': [{ src: '<<if $mason_count lte 1>>', applybefore: "<<deadwood-reblooms-history-lake-sketch 'Mason'>>\n", expected: 1 }],
       Museum: [
         // 普通交谈菜单才提供调查，首次见面、藏品事件与博物馆遇袭不被打断。

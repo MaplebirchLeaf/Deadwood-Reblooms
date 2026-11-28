@@ -1,0 +1,42 @@
+:: Deadwood Reblooms Forest Lake Manor Path
+<<if !$nextPassage and !$nextPassageCheck and !$combat and !$foresthunt>>
+  <<icon 'property/home-lakeside.png'>><<lanLink ['Follow the shore to Forest Lake Manor (0:03)', '沿湖岸去森林湖庄园 (0:03)']>>
+    <<if $passage is 'Lake Shore' and !$nextPassage and !$nextPassageCheck>>
+      <<pass 3>><<if $passage is 'Lake Shore' and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Forest Lake Manor'>><</if>>
+    <</if>>
+  <</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Forest Lake Manor
+<<location 'deadwood_forest_lake_manor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
+<<lanSwitch 'The iron gate is chained shut. A plate on it reads “Forest Lake Manor”. Through the firs you can just see the red roof. The jetty is on this side of the gate.' '铁门上缠着链条，门牌上写着“森林湖庄园”。冷杉后面露出一角红屋顶。木栈桥就在门外。'>><br><br>
+<<if Weather.isFrozen('lake')>>
+  <<lanSwitch 'Ice has caught around the posts. A dry reed sticks out at an angle, its tip shaking in the wind.' '薄冰围住了桥桩。一根斜插在冰里的枯苇还露着梢，被风吹得直颤。'>>
+<<else>>
+  <<lanSwitch 'A loose board dips under your foot. Water laps at the step below.' '脚底那块木板往下一沉。湖水一下一下地拍着底下的台阶。'>>
+<</if>><br><br>
+<<set _lake_night to Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay)>>
+<<if Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
+  <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:02)', '去栈桥尽头听一会儿 (0:02)']>>
+    <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night and !$nextPassage and !$nextPassageCheck>>
+      <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 2>>
+      <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and !$nextPassage and !$nextPassageCheck>>
+        <<set _wraithEvent to false>>
+        <<if !$possessed and !$wraithSkip and $wraith?.seen gte 1 and ['active', 'haunt', 'despair'].includes($wraith.state)>><<rngWraith 1 'night'>><</if>>
+        <<if _wraithEvent>><<trauma `$wraith.state is 'active' ? 3 : 6`>><</if>>
+        <<goto `_wraithEvent ? 'Deadwood Reblooms Forest Lake Manor Reflection' : 'Deadwood Reblooms Forest Lake Manor Jetty'`>>
+      <</if>>
+    <</if>>
+  <</lanLink>><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lakeshore (0:03)', '沿原路回湖岸 (0:03)'] 'Lake Shore'>><<pass 3>><<location 'lake'>><</lanLink>>
+
+:: Deadwood Reblooms Forest Lake Manor Jetty
+<<location 'deadwood_forest_lake_manor'>><<effects>>
+<<if Weather.isFrozen('lake')>>
+  <<lanSwitch 'There’s a crack like a branch snapping. It travels a long way out across the ice. The reeds at your feet hardly stir.' '咔的一声，像树枝折了。声音贴着冰面传了很远，脚边的芦苇却几乎没动。'>>
+<<else>>
+  <<lanSwitch 'Something taps against a post. A sodden branch turns in the water, knocks once more, then slips under the boards.' '桥桩轻轻响了一下。一截泡透的树枝在水里打了个转，又碰了一下，便漂进了木板底下。'>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Step back onto the bank', '回到岸上'] 'Deadwood Reblooms Forest Lake Manor'>><</lanLink>>

@@ -85,3 +85,7 @@ Exchange cash or an opened account's debit funds at the cashier (<span class="go
 After hearing about the school pool party and before entering, invite Robin, Whitney, Kylar and Sydney separately (10 minutes each; depends on relationships, state and commitments; pure Sydney refuses).
 
 Bring all four and actually enter to earn **Poolside Rendezvous** (group invites require everyone's consent, and intense Kylar jealousy can end the party).
+
+### Forest Lake Manor
+
+A path along the forest lake leads to Forest Lake Manor. After dark, you can spend a moment listening at the end of its jetty.
