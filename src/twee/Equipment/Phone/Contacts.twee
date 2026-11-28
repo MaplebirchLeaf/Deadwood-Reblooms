@@ -14,7 +14,7 @@
     <<for _contact range _phone.numbers>>
       <button type='button' class='deadwood-reblooms-phone-row' data-phone-open='contact' @data-phone-contact='_contact'>
         <<deadwood-reblooms-phone-avatar _contact>><strong><<= _phone.contacts.name(_contact)>></strong>
-        <<if _phone.state.calls?.[_contact]?.status is 'missed'>><small><<lanSwitch 'Missed call' '未接来电'>></small><</if>>
+        <<if _phone.calls.record(_contact)?.status is 'missed'>><small><<lanSwitch 'Missed call' '未接来电'>></small><</if>>
       </button>
     <</for>>
   <<else>>
@@ -53,7 +53,7 @@
 
 <<widget 'deadwood-reblooms-phone-app-call'>>
   <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0], _entry to _phone.contacts.get(_contact)>>
-  <<set _call to _phone.state.calls?.[_contact], _on_record to _args[1] and _call?.key is _args[1]>>
+  <<set _call to _phone.calls.record(_contact), _on_record to _args[1] and _call?.key is _args[1]>>
   <<set _answer to _on_record ? null : _entry.reply()>>
   <h2><<= _phone.contacts.name(_contact)>></h2>
   <<if _on_record or _answer>>

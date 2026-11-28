@@ -14,9 +14,14 @@ export interface PhoneCall extends CallOffer {
 export default class Calls {
   public constructor(private readonly phone: Phone) {}
 
+  public record(contact: string): PhoneCall | undefined {
+    const call = this.phone.state?.calls?.[contact];
+    return call && call.at <= Time.date.timeStamp ? call : undefined;
+  }
+
   /** 拨通才清掉未接记录。仍待处理的事和签收单沿用那通来电的对白。 */
   public dial(contact: string): string | undefined {
-    const call = this.phone.state?.calls?.[contact];
+    const call = this.record(contact);
     if (!call || !this.phone.ready || !this.phone.has(contact)) return;
     if (call.status === 'ringing') return this.respond(contact, call.key, 'answered') ? call.key : undefined;
     const entry = this.phone.contacts.get(contact);
@@ -61,7 +66,7 @@ export default class Calls {
     if (!state?.owned || V.replayScene || V.statFreeze || V.frozenValues) return false;
     let changed = false;
     for (const [contact, call] of Object.entries(state.calls ?? {})) {
-      if (call.status !== 'ringing') continue;
+      if (call.status !== 'ringing' || call.at > Time.date.timeStamp) continue;
       if (this.live(contact, call)) return changed;
       call.status = 'missed';
       // 原版读档会重演段落。只结束入口里同一通响铃，防止把段落内新来的电话写回过去。
@@ -81,7 +86,7 @@ export default class Calls {
   }
 
   public respond(contact: string, key: string, status: 'answered' | 'declined'): boolean {
-    const call = this.phone.state?.calls?.[contact];
+    const call = this.record(contact);
     if (!this.phone.ready || !call || call.status !== 'ringing' || call.key !== key) return false;
     const offer = this.live(contact, call);
     if (!offer) return false;
