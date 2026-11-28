@@ -23,6 +23,8 @@ Presidents propose policies in order through the headteacher: uniform → free d
 
 ### History exhibition
 
+Ask Winter for a work number when you take on the project or hand it in. If you text about sources, Winter may ring after school the day Mason delivers the sketch. Look at it in the museum, then ask Mason at the lake which step the water was measured from. You can also text if you have Mason’s number. Take the answer back to Winter before the exhibition to write the label together.
+
 Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's offer. You get 25 days; follow the journal:
 
 1. Research library archives (1 hour).
@@ -34,6 +36,8 @@ Return the original blood moon or snake-woman painting to the museum and finish 
 Research and answers decide the score: English 300 allows wording checks; A\* History unlocks earliest-source research. **Evidence Matters** also requires recording the lake find's position and not overstating evidence. Robin can help when free, or go solo. After your first museum visit, found antiques appear under **Museum Items** in the journal.
 
 ### Gym and body growth
+
+Swap numbers with Doren at the gym to ask if there’s time for another set or if you should call it a day.
 
 Enter **Cliff Street → Gym**, open 06:00–22:00. Dress appropriately and buy entry at reception: <span class="gold">£20</span> single, <span class="gold">£100</span> week, <span class="gold">£350</span> month or <span class="gold">£2,000</span> lifetime.
 

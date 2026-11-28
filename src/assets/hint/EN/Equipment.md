@@ -3,6 +3,14 @@
 - **Pocket slots**: tap an empty right-side slot to stow a held item, or an occupied slot to take it (swapping if holding something; choose main or off hand when both are free).
 - **Backpack**: tap the held bag's icon to open its 4 slots and use your other hand to take or swap items. Contents follow the bag into the wardrobe or repair crate and are lost if destroyed or discarded (auto-replacements start empty). Swaps keep colours and condition; bags, two-handed items, outfit pieces and temporary props use vanilla controls. Take out your rod before reaching a fishing spot.
 
+### Phone
+
+The phone shop upstairs in the shopping centre charges £500 cash. Tap the phone in the carry bar to open it, then tap it again to put it away. Under Theme you can choose a PNG, JPG or WebP wallpaper. Your browser remembers it.
+
+A new phone has no numbers saved. Swap numbers in person to call or text. When someone rings, the phone icon lights up. Tap it to answer or decline. Missed calls appear under that contact’s **Last incoming call**.
+
+Someone who’s busy can text back later. Shared experiences and plans open up new things to ask about. You can pick up some conversations in person within three days. Remembering a small detail can bring a new acquaintance closer. Once you know each other well, small talk alone won’t raise affection.
+
 ### Held items
 
 Pick a second item under **Handheld** in the wardrobe, then use **Swap hands** or stow the off-hand item (umbrellas still keep you dry in the off hand). Identical, same-function or two-handed items cannot be paired; bindings and curses can block swapping.

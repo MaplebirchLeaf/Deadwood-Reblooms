@@ -1,5 +1,9 @@
 You can plant fruit trees in three places; pick one near somewhere you visit often. Use **Fruit stock** to reserve fruit for the kitchen, winemaking or deliveries.
 
+Swap numbers with Alex at the orchard, after the kiss at the farm, or while cuddling at the desk as partners. If Alex says “I’ve just sat down” when you call, head to the cottage during that break. There’s a spot for you under the tree.
+
+Remy exchanges numbers by the riding school rail and Mason while resting by the lake. You can ask Mason whether the lake has frozen. When a farm order is due, Alex may ring to tell you where to take the fruit.
+
 ### Unlock an orchard
 
 Enable **Countryside** and clear land by day while properly dressed, with at least one arm free and stress below max.
@@ -61,6 +65,7 @@ Set personal reserves in **Fruit stock**. Accepted orders claim the rest first; 
 - **Seasoned Supplier**: complete **3 Robin drinks-shop orders and 3 Alex standing orders** to cut ordinary bulk deliveries to 20 minutes.
 - **Journal & cooking**: **Fruit deliveries** tracks deadlines and remaining amounts; the kitchen excludes reserved order fruit while keeping personal reserves cookable.
 - **Self-delivery**: with [Transport](#deadwood-reblooms-guide-Transport), park a vehicle with room at Farmland and load at the order screen (5 fruit per cargo space). Drive to Mer Street and walk to the docks to sign 08:00–17:00 for 10% extra pay on accepted fruit and proportional deposit return; a signed receipt settles collision damage under [orchard freight cover](#deadwood-reblooms-guide-FinanceInsurance). If late, unload sound fruit by the vehicle or ask Alex to write off the load.
+- Take the signed slip back to Alex or, if you’ve swapped numbers, listen out for a call. Alex tells you how much fruit the docks accepted, how much was damaged and any insurance payout on that load. If you miss the call, ring back or ask by text.
 - **Market regular**: buys 5 displayed surplus fruit daily at normal price; farm, shop and regular sales are logged in the ledger.
 
 ### Orchard winemaking and bottled sales
@@ -118,4 +123,4 @@ After starting an ordinary relationship, visit at night after the riding school 
 
 ### Woods and lakeside
 
-Practise shooting near Eden's cabin; when Mason is at the lake, swim together or rest on the shore.
+Practise shooting near Eden's cabin. At the lake, swimming laps with Mason improves your swimming and helps you get to know each other early on. You can also rest together on the shore.

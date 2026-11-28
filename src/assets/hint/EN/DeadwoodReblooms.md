@@ -12,6 +12,7 @@
 | Journal                     | Check current jobs, bills, vehicle locations and story leads      |
 | Statistics → Mod statistics | Review milestones, earnings and cumulative records                |
 | Original cheat panel        | Adjust funds, vehicles, ammunition and stock for enabled modules  |
+| DEBUG → Deadwood Reblooms   | Set up events and items or open a read-only journal preview       |
 
 ## Common settings
 
@@ -21,7 +22,7 @@
 - **Bailey rent accumulation**: unpaid weekly rent carries over to later bills.
 - **Hide ear slimes**: hides their appearance without removing parasites or effects.
 - **Wardrobe search**: enter a clothing name in the current language and confirm; clear and confirm again to restore.
-- **Cheat panel limits**: changes apply immediately; bank edits count as cheat income, orchard stock cannot drop below reserved amounts, and fuel/condition cannot be edited mid-journey.
+- **Test saves**. The phone gift, fermenting barrel and unfinished float in the Deadwood Reblooms DEBUG tab set up scenes in your current game. Make a separate save to try them. The full journal preview opens read-only samples.
 
 ## Missing options and bug reports
 

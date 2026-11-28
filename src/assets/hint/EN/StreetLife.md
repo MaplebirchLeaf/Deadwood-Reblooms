@@ -14,11 +14,13 @@ Enable **Street Life** and reload. For errands or deliveries, see Landry at the 
 
 Check the **journal** for active jobs, cargo locations and next steps; **Mod statistics** tracks payments, cargo losses, closed operations and ammunition.
 
+Ask Grant for a number while you’re helping at the station, Mickey in the back room of the pub, Landry at the pub table, or Wren at the smugglers’ pub at dusk on weekends. You can text to check which papers to bring or whether Wren will be there tonight. Give someone the signed slip in the missing-crate case and they may ring the following day. You can still ask in person if you miss them. Mickey may also ring after the café inquiry if you asked for help with the note.
+
 ## Farm-road races
 
 Visit the first road section outside Harvest Street at night to ask, watch or race your own car (novice and open classes; ordinary cars allowed; snow cancels racing, rain lowers grip; clear any road encounter first).
 
-- **Requirements**: Choose **Road out of town** in your car's menu and drive to the start (cars on Harvest Street or in a garage cannot enter remotely); finish passenger/delivery jobs first. Need at least **45%** condition and enough fuel for the course. Driving skill, car performance and road decisions all matter.
+- **Requirements**: Choose **Road out of town** in your car's menu and drive to the start. Bring a car licence, at least **45%** condition and enough fuel. If Finance is enabled, the car needs valid motor liability cover. Finish passenger trips and deliveries first. You can race once you have a signed receipt.
 - **Fees & timing**: Novice entry <span class="gold">£25</span> (prizes <span class="gold">£90 / £35 / £10</span>); open class requires **300** driving exp, <span class="gold">£100</span> entry (prizes <span class="gold">£300 / £150 / £50</span>). Entry takes 2 minutes; an uninterrupted run takes 21 minutes.
 - **Rules & tracking**: At each section, drive steadily, build speed or push harder (traffic, bends and rain affect odds). One entry per class per night (withdrawals count; new night begins at 04:00, not midnight). Fees, fuel and wear are real costs with no refund/return on withdrawal; being identified adds native crime record (police cooperation does not waive it). Check **journal** for the active race and **mod statistics** for results and earnings.
 - **Seasoned Driver**: Reach 600 driving exp and finish 10 races for **10%** less baseline car condition loss on ordinary trips and road races (extra wear/accidents unchanged; no bicycles/motorcycles; journal shows progress).
@@ -45,6 +47,8 @@ Uses clothing-shop purchase and equipment controls. Handheld catalogue includes 
 ## Landry's jobs
 
 Up to three legal jobs and one illegal job daily; check pickup, delivery, pay and due time first.
+
+After finishing a road race, ask Landry about **Spares for the drivers**. Load your car in the industrial alleyways and drive to the first lay-by out of town. When the meet goes ahead, Nell takes deliveries from **20:00 to 04:00**. Leave ten minutes for handover, then take her receipt to the pub for <span class="gold">£95</span>.
 
 1. Collect the goods (resolve shortages, wrong labels or fee cuts on the spot).
 2. Carry them or load a nearby vehicle with enough space, then drive that vehicle to delivery.

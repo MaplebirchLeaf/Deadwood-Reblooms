@@ -6,7 +6,7 @@ Visit **Insurance** at the Financial Centre on weekdays, 09:00–17:00. Personal
 - Renew in the last 7 days; the next term starts when the old one ends.
 - Claims use the incident date (or invoice date for trade credit). Settle claims from an active period within 7 days after expiry.
 
-Insurance uses accounting days (rolling over at the game's start time). **Mod statistics → Insurance** shows active policy count and next expiry; check each policy for exact dates.
+Each insurance day turns over at your game's starting time. In the phone’s **Accounts** app, **Your policies** lists who or what is covered, when a term ends and when a renewal starts. Both the phone and the insurance desk list motor policies by vehicle and parking location. After a roadside repair, you can check how much the insurer paid on that policy until seven days after the term ends.
 
 ### What each policy pays towards
 
@@ -23,6 +23,6 @@ Pay in cash at your vehicle or the Financial Centre. New policies start immediat
 
 - **Third-party cover**: required on public roads; pays the other party after a covered crash.
 - **Own damage cover**: deducts collision repair payouts on sober private trips at the garage.
-- **Roadside cover**: pays towards one roadside tyre repair per vehicle per term on sober private trips (including solo) if condition is at least 40%.
+- **Roadside cover** pays towards one tyre repair per vehicle per term on sober private trips with at least 40% vehicle condition. After a puncture, open **Accounts → Your policies** and call from that vehicle’s cover, or flag down help at the roadside. The cash price is the same. If the term ends after the puncture, you can still use it during the seven-day reporting window.
 
 See [Transport](#deadwood-reblooms-guide-Transport) for journeys, parking and maintenance.

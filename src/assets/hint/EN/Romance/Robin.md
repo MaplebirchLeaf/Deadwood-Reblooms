@@ -49,6 +49,7 @@ With both stalls maxed, sufficient income, confidence and manageable trauma allo
 | Joint resistance | Already paying independent rent, at least <span class="gold">£4,000</span> weekly income, 85 confidence and no more than 30 trauma; agree on the plan in the room        |
 
 - **Resisting Bailey**: After agreeing to resist together, fight Bailey alongside Robin at the next collection. Two wins contact the orphans; three build solidarity; four wins plus the original consecutive-defeat progress lead to the final confrontation via the hall and journal (defeat can worsen trauma). If Bailey leaves, get the school form's guardian signature at the Barb Street flat.
+- If one person has hold of both your arms and you can speak, you can call Robin over. Robin’s confidence, health and trauma affect the chance of getting free, as does your own physique.
 
 ### Asylum and two rescue exits
 
