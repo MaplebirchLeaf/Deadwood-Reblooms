@@ -1,0 +1,74 @@
+:: Deadwood Reblooms Phone Screen Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-slot'>>
+  <<set _slot_phone to maplebirch.get('Equipment').phone, _caller to _slot_phone.calls.ringing>>
+  <<set _phone_label to _caller ? lanSwitch('Call from ' + _caller, _slot_phone.contacts.name(_caller) + '来电') : lanSwitch('Phone', '手机')>>
+  <details class='deadwood-reblooms-handset' name='deadwood-reblooms-carry-panel'>
+    <summary id='deadwood-reblooms-phone-button' class='deadwood-reblooms-carry-slot'
+      @aria-disabled='_carry.ready ? "false" : "true"' @data-ringing='_caller ? "true" : "false"' @aria-label='_phone_label' @title='_phone_label'>
+      <<icon 'equipment/phone.png'>>
+    </summary>
+  </details>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-screen'>>
+  <section class='deadwood-reblooms-phone-screen no-numberify' @aria-label='lanSwitch("Phone", "手机")' data-screen='home'>
+    <div class='deadwood-reblooms-phone-display'>
+      <header class='deadwood-reblooms-phone-bar'>
+        <button type='button' data-phone-back hidden @aria-label='lanSwitch("Back", "返回")'>‹</button>
+        <div class='deadwood-reblooms-phone-title'></div>
+      </header>
+      <div class='deadwood-reblooms-phone-page' tabindex='-1' role='region'></div>
+    </div>
+  </section>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-home'>>
+  <<set _phone to maplebirch.get('Equipment').phone>>
+  <<set _unread to _phone.sms.unread, _last_text to _unread.at(-1), _caller to _phone.calls.ringing>>
+  <div class='deadwood-reblooms-phone-home'>
+    <div class='deadwood-reblooms-phone-clock'>
+      <time><<ampm>></time>
+      <span><<= lanSwitch(Time.date.day + ' ' + Time.date.monthName + ' · ' + Time.date.weekDayName, Time.date.month + '月' + Time.date.day + '日 · 周' + ['日', '一', '二', '三', '四', '五', '六'][Time.date.weekDay - 1])>></span>
+    </div>
+    <<if _caller>>
+      <button type='button' class='deadwood-reblooms-phone-notice' data-phone-open='incoming' @data-phone-contact='_caller'>
+        <span class='deadwood-reblooms-phone-notice-head'><strong><<= _phone.contacts.name(_caller)>></strong><small><<lanSwitch 'Incoming call' '来电'>></small></span>
+      </button>
+    <<elseif _last_text>>
+      <<set _received to new DateTime(_last_text.replied_at ?? _last_text.sent_at)>>
+      <button type='button' class='deadwood-reblooms-phone-notice' data-phone-open='messages' data-phone-detail='thread' @data-phone-contact='_phone.sms.owner(_last_text)'>
+        <span class='deadwood-reblooms-phone-notice-head'>
+          <strong><<= _phone.contacts.name(_phone.sms.owner(_last_text))>></strong>
+          <small><<if _received.dayDifference(Time.date) is 0>><<ampm _received.hour _received.minute>><<else>><<deadwood-reblooms-date _received>><</if>></small>
+        </span>
+        <span class='deadwood-reblooms-phone-notice-body'><<= _phone.contacts.line(_phone.sms.owner(_last_text), _last_text.topic, _last_text.reply)>></span>
+      </button>
+    <</if>>
+    <nav class='deadwood-reblooms-phone-apps' @aria-label='lanSwitch("Apps", "应用")'>
+      <div class='deadwood-reblooms-phone-grid'>
+        <<for _app range _phone.apps.list>>
+          <button type='button' @data-phone-open='_app[0]'>
+            <span class='deadwood-reblooms-phone-tile'>
+              <span aria-hidden='true'><<icon _app[1].icon>></span>
+              <<if _app[0] is 'messages' and _last_text>><small role='img' @aria-label='lanSwitch(_unread.length + " unread", _unread.length + " 条未读")'><<= _unread.length>></small><</if>>
+            </span>
+            <span class='deadwood-reblooms-phone-app-label'><<= lanSwitch(_app[1].label[0], _app[1].label[1])>></span>
+          </button>
+        <</for>>
+      </div>
+    </nav>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-theme'>>
+  <h2><<lanSwitch 'Theme' '主题'>></h2>
+  <div class='deadwood-reblooms-phone-theme-panel'>
+    <label class='deadwood-reblooms-phone-upload'>
+      <span class='deadwood-reblooms-phone-tile' aria-hidden='true'><<icon 'equipment/phone-theme.png'>></span>
+      <span><<lanSwitch 'Choose wallpaper' '选择壁纸'>></span><input type='file' data-phone-wallpaper accept='image/png,image/jpeg,image/webp'>
+    </label>
+    <button type='button' data-phone-clear hidden><<lanSwitch 'Remove wallpaper' '清除壁纸'>></button>
+    <p role='status' data-phone-feedback></p>
+  </div>
+<</widget>>

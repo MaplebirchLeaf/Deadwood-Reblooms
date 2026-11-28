@@ -1,0 +1,125 @@
+:: Deadwood Reblooms Phone Contact Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-avatar'>>
+  <<if maplebirch.get('MoreLoveInterestsAndNPCAvatars')>>
+    <<set _avatar to maplebirch.get('Equipment')?.phone.contacts.get(_args[0])?.avatar>>
+    <span class='deadwood-reblooms-phone-avatar' aria-hidden='true'><<if _avatar>><<icon _avatar>><<else>><<relationshipicon _args[0]>><</if>></span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-contacts'>>
+  <<set _phone to maplebirch.get('Equipment').phone>>
+  <h2><<lanSwitch 'Contacts' '联系人'>></h2>
+  <<if _phone.numbers.length>>
+    <<for _contact range _phone.numbers>>
+      <button type='button' class='deadwood-reblooms-phone-row' data-phone-open='contact' @data-phone-contact='_contact'>
+        <<deadwood-reblooms-phone-avatar _contact>><strong><<= _phone.contacts.name(_contact)>></strong>
+        <<if _phone.state.calls?.[_contact]?.status is 'missed'>><small><<lanSwitch 'Missed call' '未接来电'>></small><</if>>
+      </button>
+    <</for>>
+  <<else>>
+    <p class='deadwood-reblooms-phone-empty'><<lanSwitch 'No numbers saved.' '还没存号码。'>></p>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-contact'>>
+  <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0], _name to _phone.contacts.name(_contact)>>
+  <h2><<= _name>></h2>
+  <<deadwood-reblooms-phone-avatar _contact>>
+  <div class='deadwood-reblooms-phone-list'>
+    <button type='button' data-phone-open='call'><<= lanSwitch('Call ' + _name, '打给' + _name)>></button>
+    <button type='button' data-phone-open='thread'><<lanSwitch 'Send a text' '发短信'>></button>
+    <<if _phone.state.calls?.[_contact]>>
+      <button type='button' data-phone-open='incoming'><<lanSwitch 'Last incoming call' '最近来电'>></button>
+    <</if>>
+  </div>
+  <<set _meeting to _phone.sms.arrangement(_contact)>>
+  <<set _last_text to _phone.sms.bubbles(_contact).filter(bubble => !bubble.outgoing).at(-1)>>
+  <<if _meeting>>
+    <p><<= _phone.contacts.line(_contact, 'arrangement', _meeting)>></p>
+  <<elseif _last_text>>
+    <<set _received to new DateTime(_last_text.at)>>
+    <p class='deadwood-reblooms-phone-last-text'><<lanSwitch 'Last text received' '上次来信'>><br><time><<deadwood-reblooms-date _received>> · <<ampm _received.hour _received.minute>></time></p>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-incoming'>>
+  <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0], _call to _phone.state.calls?.[_contact]>>
+  <h2><<= _phone.contacts.name(_contact)>></h2>
+  <<if !_call>><<exit>><</if>>
+  <<set _when to new DateTime(_call.at)>>
+  <p class='deadwood-reblooms-phone-last-text'><time><<deadwood-reblooms-date _when>> · <<ampm _when.hour _when.minute>></time></p>
+  <<if _call.status is 'ringing' and _phone.calls.ringing is _contact>>
+    <p><<lanSwitch 'Incoming call' '来电'>></p>
+    <div class='deadwood-reblooms-phone-list'>
+      <button type='button' data-phone-call='answered' @data-phone-key='_call.key'><<lanSwitch 'Answer' '接听'>></button>
+      <button type='button' data-phone-call='declined' @data-phone-key='_call.key'><<lanSwitch 'Decline' '挂断'>></button>
+    </div>
+  <<elseif _call.status is 'answered'>>
+    <p><<= _phone.contacts.line(_contact, 'incoming', _call.line)>></p>
+  <<else>>
+    <p><<= _call.status is 'declined' ? lanSwitch('Call declined.', '已挂断。') : lanSwitch('Missed call.', '未接来电。')>></p>
+    <div class='deadwood-reblooms-phone-list'><button type='button' data-phone-open='call' @data-phone-key='_call.key'><<lanSwitch 'Call back' '回拨'>></button></div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-call'>>
+  <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0], _entry to _phone.contacts.get(_contact), _answer to _entry.reply()>>
+  <h2><<= _phone.contacts.name(_contact)>></h2>
+  <<deadwood-reblooms-phone-avatar _contact>>
+  <<if _answer>>
+    <<set _last_call to _phone.state.calls?.[_contact]>>
+    <<if _args[1] and _last_call?.key is _args[1] and typeof _last_call.line is 'object'>>
+      <p id='deadwood-reblooms-phone-reply' role='status'><<= _phone.contacts.line(_contact, 'incoming', _last_call.line)>></p>
+    <<elseif _entry.call>>
+      <<include _entry.call>>
+    <<else>>
+      <p id='deadwood-reblooms-phone-reply' role='status'><<= _phone.contacts.line(_contact, 'greeting')>></p>
+      <div class='deadwood-reblooms-phone-list'>
+        <<for _option range _phone.contacts.callQuestions(_contact)>>
+          <<capture _contact _option>>
+            <<button `_phone.contacts.line(_contact, _option.topic)`>>
+              <<replace '#deadwood-reblooms-phone-reply'>><<= maplebirch.get('Equipment').phone.calls.ask(_contact, _option.topic, _option.reply)>><</replace>>
+            <</button>>
+          <</capture>>
+        <</for>>
+      </div>
+    <</if>>
+    <button type='button' class='deadwood-reblooms-phone-hangup' data-phone-back><<lanSwitch 'Hang up' '挂断'>></button>
+  <<else>>
+    <p role='status'><<lanSwitch 'It rings for a while. No answer.' '响了好一阵，没人接。'>></p>
+    <div class='deadwood-reblooms-phone-list'>
+      <button type='button' data-phone-back><<lanSwitch 'Hang up' '挂断'>></button>
+      <button type='button' data-phone-open='thread' data-phone-replace><<lanSwitch 'Send a text' '发短信'>></button>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-exchange'>>
+  <<set _recipient to _args[0], _phone to maplebirch.get('Equipment')?.phone>>
+  <<deadwood-reblooms-phone-meeting _recipient>>
+  <<if _phone?.canConnect(_recipient, false) or _phone?.canConnect(_recipient, true)>>
+    <<set _id to 'deadwood-reblooms-phone-exchange-' + _recipient, _name to _phone.contacts.name(_recipient)>>
+    <span @id='_id'>
+      <<for _gift range [false, true]>>
+        <<if _phone.canConnect(_recipient, _gift)>>
+          <<set _label to _gift ? lanSwitch('Give ' + _recipient + ' the spare phone', '把备用手机送给' + _name) : (_phone.contacts.line(_recipient, 'ask_number') || lanSwitch('Swap numbers', '交换号码'))>>
+          <<icon 'equipment/phone.png'>><<capture _id _recipient _gift>><<link _label>>
+            <<if maplebirch.get('Equipment')?.phone.connect(_recipient, _gift)>>
+              <<replace `'#' + _id`>>
+                <<= maplebirch.get('Equipment').phone.contacts.line(_recipient, _gift ? 'gift' : 'exchange')>><br>
+              <</replace>>
+            <</if>>
+          <</link>><</capture>><br>
+        <</if>>
+      <</for>>
+    </span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-meeting'>>
+  <<set _recipient to _args[0], _sms to maplebirch.get('Equipment')?.phone.sms>>
+  <<if _sms?.memory(_recipient)>>
+    <<capture _recipient>><<socialiseicon>><<linkreplace `lanSwitch('Talk about the text', '聊聊上次的短信')`>><<= maplebirch.get('Equipment')?.phone.sms.discuss(_recipient)>><</linkreplace>><</capture>><br>
+  <</if>>
+<</widget>>

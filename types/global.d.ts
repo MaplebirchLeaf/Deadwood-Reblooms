@@ -1,7 +1,7 @@
 import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack';
 import type { FinanceState } from '../src/modules/Finance';
 import type { Security } from '../src/modules/Finance/Market/Securities';
-import type { EquipmentState } from '../src/modules/Equipment/Carry';
+import type { EquipmentState } from '../src/modules/Equipment';
 import type { BirdTowerState } from '../src/modules/constants/bird-tower';
 import type { CountrysideState } from '../src/modules/constants/countryside';
 import type { ResolveState } from '../src/modules/constants/resolve';

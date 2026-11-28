@@ -1,0 +1,67 @@
+:: Deadwood Reblooms Phone Message Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-app-messages'>>
+  <h2><<lanSwitch 'Messages' '短信'>></h2>
+  <<set _phone to maplebirch.get('Equipment').phone, _inbox to _phone.sms.inbox>>
+  <<if _inbox.length>>
+    <<for _last_text range _inbox>>
+      <<set _contact to _phone.sms.owner(_last_text)>>
+      <<set _latest to new DateTime(_phone.sms.time(_last_text))>>
+      <<set _preview to _last_text.answer ?? _last_text.topic>>
+      <button type='button' class='deadwood-reblooms-phone-row' data-phone-open='thread' @data-phone-contact='_contact'>
+        <<deadwood-reblooms-phone-avatar _contact>>
+        <span class='deadwood-reblooms-phone-summary'>
+          <span class='deadwood-reblooms-phone-sender'>
+            <strong><<= _phone.contacts.name(_contact)>></strong>
+            <<if _phone.sms.thread(_contact).some(message => message.unread)>><span class='deadwood-reblooms-phone-unread' role='img' @aria-label='lanSwitch("Unread", "未读")'></span><</if>>
+            <time><<if _latest.dayDifference(Time.date) is 0>><<ampm _latest.hour _latest.minute>><<else>><<= lanSwitch(_latest.day + ' ' + _latest.monthName.slice(0, 3), _latest.month + '月' + _latest.day + '日')>><</if>></time>
+          </span>
+          <small><<if _last_text.answer or (!_last_text.reply and _phone.sms.outgoing(_last_text))>><<lanSwitch 'You: ' '你：'>><</if>><<= _phone.contacts.line(_contact, _preview, _last_text.reply)>></small>
+        </span>
+      </button>
+    <</for>>
+  <<else>>
+    <p class='deadwood-reblooms-phone-empty'><<lanSwitch 'No messages yet.' '还没有短信。'>></p>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-thread'>>
+  <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0]>><<run _phone.sms.read(_contact)>>
+  <h2><<= _phone.contacts.name(_contact)>></h2>
+  <div class='deadwood-reblooms-phone-thread' role='log' @aria-label='_phone.contacts.name(_contact)'>
+    <<set _last_minute to -1>>
+    <<for _bubble range _phone.sms.bubbles(_contact)>>
+      <<deadwood-reblooms-phone-bubble _bubble.at _bubble.outgoing _bubble.topic _bubble.reply>>
+      <<if _bubble.pending>><small><<lanSwitch 'Sent' '已发送'>></small><</if>>
+    <</for>>
+  </div>
+  <<set _answers to _phone.sms.answers(_contact), _questions to _phone.sms.questions(_contact)>>
+  <<if _answers.length or _questions.length>>
+    <div class='deadwood-reblooms-phone-replies'>
+      <<for _answer range _answers>>
+        <button type='button' @data-phone-answer='_answer' @data-phone-sent='_phone.sms.thread(_contact).at(-1).sent_at'><<= _phone.contacts.line(_contact, _answer, _phone.sms.thread(_contact).at(-1)?.reply)>></button>
+      <</for>>
+      <<for _question range _questions>>
+        <button type='button' @data-phone-question='_question'><<= _phone.contacts.line(_contact, _question)>></button>
+      <</for>>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-bubble'>>
+  <<if Math.floor(_args[0] / 60) isnot _last_minute>>
+    <<set _last_minute to Math.floor(_args[0] / 60), _stamp to new DateTime(_args[0])>>
+    <time><<deadwood-reblooms-date _stamp>> · <<ampm _stamp.hour _stamp.minute>></time>
+  <</if>>
+  <<if _args[1]>>
+    <div role='group' @aria-label='lanSwitch("You", "你")' data-out><<= _phone.contacts.line(_contact, _args[2], _args[3])>></div>
+  <<else>>
+    <div role='group' @aria-label='_phone.contacts.name(_contact)'>
+      <<= _phone.contacts.line(_contact, _args[2], _args[3])>>
+      <<set _recording to _phone.contacts.get(_contact)?.recording>>
+      <<if _recording?.topic is _args[2]>>
+        <br><<capture _recording>><<link `lanSwitch('Play recording', '播放录音')`>><<run maplebirch.audio.effects.play('deadwood-reblooms', _recording.file, { channel: 'phone' })>><</link>><</capture>>
+      <</if>>
+    </div>
+  <</if>>
+<</widget>>

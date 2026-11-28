@@ -1,0 +1,43 @@
+:: Deadwood Reblooms Phone Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-store'>>
+  <<set _phone_shop to maplebirch.get('Equipment').phone.shopOpen(1) ? 'Deadwood Reblooms Phone Shop' : 'EmptyStore'>>
+  <<icon 'equipment/phone-shop.png'>><<lanLink ['Phone shop (0:01)', '手机店 (0:01)'] _phone_shop>>
+    <<if _phone_shop is 'EmptyStore'>><<set $shopFloor to 'top'>><</if>><<pass 1>>
+  <</lanLink>>
+<</widget>>
+
+:: Deadwood Reblooms Phone Shop
+<<set $outside to 0, $location to 'shopping_centre'>><<effects>>
+<<set _phone to maplebirch.get('Equipment')?.phone, _phone_stock to _phone?.stock>>
+<<if !_phone?.shopOpen(5)>>
+  <<lanSwitch 'The shop assistant is putting the display phones away.' '店员正把样机一部部收回柜台。'>>
+<<elseif $exposed gt 0>>
+  <<lanSwitch 'The assistant points you back to the door. “Come back with some clothes on.”' '店员指了指门口。“穿好衣服再来吧。”'>>
+<<else>>
+  <<lanSwitch 'A row of phones sits on little stands. A coiled cord stops you lifting one more than a few inches.' '几部手机支在柜台上。你拿起一部，还没凑近看，底下的弹簧线就绷紧了。'>>
+  <<if _phone_stock>>
+    <br><br><<icon 'equipment/phone.png'>><<if _phone_stock is 'money'>>
+      <<lanSwitch 'The price on the stand is ' '支架上的价签写着'>><<printmoney _phone.price>><<lanSwitch '.' '。'>>
+    <<else>>
+      <<capture _phone_stock>>
+        <<lanLink `_phone_stock is 'own' ? ['Buy a phone (0:05)', '买部手机 (0:05)'] : ['Buy a spare phone (0:05)', '再买一部手机 (0:05)']`>>
+          <<if maplebirch.get('Equipment')?.phone.buy(_phone_stock)>>
+            <<pass 5>>
+            <<if $passage is 'Deadwood Reblooms Phone Shop' and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Phone Bought'>><</if>>
+          <</if>>
+        <</lanLink>> | <<printmoney _phone.price>>
+      <</capture>>
+    <</if>>
+  <</if>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Shopping Centre Top'>><</lanLink>>
+
+:: Deadwood Reblooms Phone Bought
+<<effects>>
+<<if maplebirch.get('Equipment')?.phone.spare>>
+  <<lanSwitch 'The shop assistant takes a sealed box from behind the counter and slips it into a paper bag.' '店员从柜台后面取出一个没拆封的手机盒，装进纸袋递给你。'>><br><br>
+<<elseif maplebirch.get('Equipment')?.phone.owned>>
+  <<lanSwitch 'You peel the film off the screen and hold down the power button. The shop assistant waits until it lights up, then hands you the box and cable.' '你揭掉屏幕上的保护膜，按住电源键。店员见屏幕亮了，才把盒子和充电线递给你。'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Leave the shop', '离开手机店'] 'Shopping Centre Top'>><</lanLink>>

@@ -16,7 +16,7 @@ interface CarriedItem {
   deadwood_reblooms_contents?: Slots;
 }
 
-export interface EquipmentState {
+export interface CarryState {
   pockets: Slots;
   carry_moves?: { turn: number; moves: { compartment: Compartment; index: number; hand: HandSlot }[] };
 }
@@ -32,6 +32,20 @@ export default class Carry {
 
   public get bag(): CarriedItem | undefined {
     return this.held.item('bookbag');
+  }
+
+  public get ready(): boolean {
+    return (
+      !!V.Equipment &&
+      this.held.canMove &&
+      !V.possessed &&
+      !V.eventforced &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      V.location !== 'prison' &&
+      V.location !== 'asylum' &&
+      !Object.values(V.tryOn?.tryingOn ?? {}).some(Boolean)
+    );
   }
 
   public count(compartment: Compartment): number {
@@ -59,9 +73,7 @@ export default class Carry {
   }
 
   public targets(compartment: Compartment, index: number): HandSlot[] {
-    if (!V.Equipment || !Number.isInteger(index) || index < 0 || index >= this.count(compartment)) return [];
-    if (!this.held.canMove || V.possessed || V.eventforced || V.nextPassage || V.nextPassageCheck || Object.values(V.tryOn?.tryingOn ?? {}).some(Boolean)) return [];
-    if (V.location === 'prison' || V.location === 'asylum') return [];
+    if (!this.ready || !Number.isInteger(index) || index < 0 || index >= this.count(compartment)) return [];
     if (compartment === 'bag' && !this.bag) return [];
 
     // 原版在进入钓点时生成下竿链接，鱼竿留到离开钓点再换。
@@ -81,7 +93,7 @@ export default class Carry {
     if (!entry || !this.move(compartment, index, hand)) return false;
 
     // 读档从段落入口重演。入口快照只保存换物记录，正文仍按原版顺序结算。
-    const equipment = (entry.Equipment ??= { pockets: [] }) as EquipmentState;
+    const equipment = (entry.Equipment ??= { pockets: [] }) as CarryState;
     if (equipment.carry_moves?.turn !== State.turns) equipment.carry_moves = { turn: State.turns, moves: [] };
     equipment.carry_moves.moves.push({ compartment, index, hand });
     return true;

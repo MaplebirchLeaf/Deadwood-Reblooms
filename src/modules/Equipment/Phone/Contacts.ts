@@ -1,0 +1,92 @@
+import type { Message } from './Messages';
+import type { CallOffer } from './Calls';
+
+type Script = { lines: Record<string, string[]>; replies: Record<string, Record<string, string[]>> };
+/** 对话引用单据时，只随这条记录保存当时的数字，读档或切换语言仍能对上。 */
+export type PhoneReply = string | { line: string; values: Record<string, number> };
+
+interface Contact {
+  name: string;
+  questions: readonly string[];
+  known?: Record<string, () => boolean>;
+  avatar?: string;
+  reaction?(id: string, change: number): boolean;
+  call?: string;
+  incoming?(): CallOffer | undefined;
+  exchange?: 'gift' | 'either';
+  present(): boolean;
+  reply(topic?: string): PhoneReply | undefined;
+  /** 玩家在通话中实际问起时执行，可换成当面能接上的答复。 */
+  spoken?(topic: string, reply: PhoneReply): PhoneReply | undefined;
+  read?(message: Message): void;
+  actions?: Record<string, { available(): boolean; send(): string }>;
+  invitation?: { next?(last: Message): string | undefined; open(message: Message): boolean; answer?(message: Message, coming: boolean): boolean };
+  recording?: { topic: string; file: string };
+}
+
+const shared: Record<string, string[]> = {
+  got_it: ['Yep, got you saved.', '是我，存好了。'],
+  coming: ['I’ll be there.', '一会儿到。'],
+  busy: ['Can’t today.', '今天不行。']
+};
+
+export default class Contacts {
+  private readonly entries = new Map<string, Contact & { script: Script }>();
+
+  public constructor(private readonly core: typeof maplebirch) {}
+
+  /** 各玩法在自身启用时提供号码、见面条件和对白。存档只记玩家取得的号码。 */
+  public add<K extends string>(scripts: Record<K, Script>, definitions: Record<NoInfer<K>, Contact>): void {
+    for (const id of Object.keys(scripts) as K[]) {
+      this.entries.set(id, { ...definitions[id], script: scripts[id] });
+    }
+  }
+
+  public get ids(): string[] {
+    return [...this.entries.keys()];
+  }
+
+  public get(id: string) {
+    return this.entries.get(id);
+  }
+
+  public questions(id: string): readonly string[] {
+    const entry = this.get(id);
+    return entry?.questions.filter(topic => entry.known?.[topic]?.() ?? true) ?? [];
+  }
+
+  /** 电话只谈已知话题；需要确认或结算的操作走各自的入口。 */
+  public callQuestions(id: string) {
+    const entry = this.get(id)!;
+    const options: { topic: string; reply: PhoneReply }[] = [];
+    for (const topic of this.questions(id)) {
+      if (topic === 'chat' || entry.actions?.[topic]) continue;
+      const reply = entry.reply(topic);
+      if (reply && this.line(id, topic, reply)) options.push({ topic, reply });
+    }
+    if (!options.length) {
+      const reply = this.chat(id);
+      if (reply) options.push({ topic: 'chat', reply });
+    }
+    return options;
+  }
+
+  public name(id: string): string {
+    return lanSwitch(id, this.get(id)?.name ?? id);
+  }
+
+  public line(id: string, topic: string, reply?: PhoneReply | null): string {
+    const script = this.get(id)?.script;
+    if (reply && typeof reply === 'object') {
+      const line = script?.lines[reply.line];
+      return line ? lanSwitch(line[0], line[1]).replace(/\{(\w+)\}/g, (match, key: string) => (Object.hasOwn(reply.values, key) ? String(reply.values[key]) : match)) : '';
+    }
+    const text = reply ? script?.replies[topic]?.[reply] : (script?.lines[topic] ?? shared[topic]);
+    return text ? lanSwitch(text[0], text[1]) : '';
+  }
+
+  public chat(id: string, previous?: PhoneReply | null): string | undefined {
+    const keys = Object.keys(this.get(id)?.script.replies.chat ?? {});
+    return this.core.get('DeadwoodReblooms')!.random.pick(keys.filter(key => key !== previous)) ?? keys[0];
+  }
+}

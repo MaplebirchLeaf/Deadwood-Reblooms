@@ -1,6 +1,7 @@
 import { wrap } from '../compat/Framework';
 import Hands from './Equipment/Hands';
 import TempleWeapons from './Equipment/TempleWeapons';
+import Phone from './Equipment/Phone';
 
 export default function Equipment(maplebirch: typeof window.maplebirch): void {
   // 维修会重建衣物对象。包内物品须跟随维修结果，包括停用装备模块时。
@@ -13,6 +14,7 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
 
   Hands(maplebirch);
   TempleWeapons(maplebirch);
+  Phone(maplebirch);
   maplebirch.tool.addTo('Footer', 'deadwood-reblooms-carry');
   maplebirch.tool.defineS('deadwood-reblooms-carry-refresh', refresh);
   wrap(maplebirch, 'updatewardrobe', function (next) {
@@ -37,8 +39,10 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
     if (!carry) return;
 
     const content = wikifier('deadwood-reblooms-carry');
-    const bag = content.querySelector('details');
-    if (bag && carry.querySelector('details')?.open) bag.open = true;
+    const bag = content.querySelector<HTMLDetailsElement>('.deadwood-reblooms-backpack');
+    if (bag && carry.querySelector('.deadwood-reblooms-backpack[open]')) bag.open = true;
+    const phone = carry.querySelector('.deadwood-reblooms-handset[open]');
+    if (phone && maplebirch.get('Equipment')?.phone.ready) content.querySelector('.deadwood-reblooms-handset')?.replaceWith(phone);
     carry.replaceWith(content);
   }
 }

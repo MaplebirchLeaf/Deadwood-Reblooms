@@ -1,0 +1,75 @@
+import type Phone from './index';
+import type { PhoneReply } from './Contacts';
+
+export interface CallOffer {
+  key: string;
+  line: PhoneReply;
+}
+
+export interface PhoneCall extends CallOffer {
+  at: number;
+  status: 'ringing' | 'answered' | 'declined' | 'missed';
+}
+
+export default class Calls {
+  public constructor(private readonly phone: Phone) {}
+
+  public ask(contact: string, topic: string, offered: PhoneReply): string {
+    const contacts = this.phone.contacts;
+    const entry = contacts.get(contact);
+    if (entry && this.phone.ready && this.phone.has(contact) && contacts.questions(contact).includes(topic)) {
+      const reply = topic === 'chat' ? entry.reply() && offered : entry.reply(topic);
+      if (reply) return contacts.line(contact, topic, entry.spoken?.(topic, reply) ?? reply);
+    }
+    return lanSwitch('The line goes quiet.', '电话那头没了声音。');
+  }
+
+  private offer(contact: string): CallOffer | undefined {
+    return this.phone.contacts.get(contact)?.incoming?.();
+  }
+
+  private live(contact: string, call: PhoneCall): CallOffer | undefined {
+    const elapsed = Time.date.timeStamp - call.at;
+    if (elapsed < 0 || elapsed >= 15 * 60 || !this.phone.has(contact)) return;
+    const offer = this.offer(contact);
+    if (offer?.key === call.key) return offer;
+  }
+
+  public get ringing(): string | undefined {
+    if (!this.phone.ready) return;
+    return Object.entries(this.phone.state?.calls ?? {}).find(([name, call]) => call.status === 'ringing' && this.live(name, call))?.[0];
+  }
+
+  /** 每人只留最近一次来电。同一笔订单或同一次约定不会重新拨号。 */
+  public receive(): boolean {
+    const state = this.phone.state;
+    if (!state?.owned || V.replayScene || V.statFreeze || V.frozenValues) return false;
+    let changed = false;
+    for (const [contact, call] of Object.entries(state.calls ?? {})) {
+      if (call.status !== 'ringing') continue;
+      if (this.live(contact, call)) return false;
+      call.status = 'missed';
+      changed = true;
+    }
+    if (this.phone.ready) {
+      for (const contact of this.phone.numbers) {
+        const offer = this.offer(contact);
+        if (!offer || state.calls?.[contact]?.key === offer.key) continue;
+        (state.calls ??= {})[contact] = { ...offer, at: Time.date.timeStamp, status: 'ringing' };
+        return true;
+      }
+    }
+    return changed;
+  }
+
+  public respond(contact: string, key: string, status: 'answered' | 'declined'): boolean {
+    const call = this.phone.state?.calls?.[contact];
+    if (!this.phone.ready || !call || call.status !== 'ringing' || call.key !== key) return false;
+    const offer = this.live(contact, call);
+    if (!offer) return false;
+    call.line = offer.line;
+    call.status = status;
+    this.phone.remember();
+    return true;
+  }
+}

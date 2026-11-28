@@ -1,0 +1,116 @@
+import type Carry from '../Carry';
+import type { EquipmentState } from '../../Equipment';
+import Shop from '../../Transport/Shop';
+import Apps from './Apps';
+import Calls, { type PhoneCall } from './Calls';
+import Contacts from './Contacts';
+import Messages, { type Message } from './Messages';
+
+export interface PhoneState {
+  owned: boolean;
+  spare: boolean;
+  contacts: string[];
+  messages: Message[];
+  calls?: Record<string, PhoneCall>;
+  alex_break?: { day: number; shift: number; greeted?: true };
+  gifts?: string[];
+  invited_after_shift?: number;
+}
+
+type Purchase = 'own' | 'spare';
+
+export default class Phone {
+  public static readonly defaults: PhoneState = { owned: false, spare: false, contacts: [], messages: [] };
+  public readonly price = 50000;
+  public readonly shopOpen = Shop.centreOpen;
+  public readonly apps = new Apps();
+  public readonly calls = new Calls(this);
+  public readonly contacts: Contacts;
+  public readonly sms: Messages;
+
+  public constructor(
+    readonly core: typeof maplebirch,
+    private readonly carry: Carry
+  ) {
+    this.contacts = new Contacts(core);
+    this.sms = new Messages(this);
+  }
+
+  public get state(): PhoneState | undefined {
+    return V.Equipment?.phone;
+  }
+
+  public get owned(): boolean {
+    return this.state?.owned === true;
+  }
+
+  public get spare(): boolean {
+    return this.state?.spare === true;
+  }
+
+  public get ready(): boolean {
+    return this.owned && !V.frozenValues && this.carry.ready;
+  }
+
+  public get numbers(): string[] {
+    return this.state?.contacts.filter(contact => this.contacts.get(contact)) ?? [];
+  }
+
+  public has(name: string): boolean {
+    return !!this.contacts.get(name) && !!this.state?.contacts.includes(name);
+  }
+
+  public get stock(): Purchase | 'money' | undefined {
+    if (!this.state || !this.carry.ready || V.passage !== 'Deadwood Reblooms Phone Shop' || V.exposed > 0 || !this.shopOpen(5)) return;
+    if (this.owned && !this.canStockSpare) return;
+    if (V.money < this.price) return 'money';
+    return this.owned ? 'spare' : 'own';
+  }
+
+  public get canStockSpare(): boolean {
+    return this.owned && !this.spare && this.contacts.ids.some(contact => this.wantsGift(contact));
+  }
+
+  public buy(kind: Purchase): boolean {
+    const state = this.state;
+    if (!state || this.stock !== kind) return false;
+    const cash = V.money;
+    this.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.price} 'shopping' {cashOnly: true}>>`);
+    if (V.money !== cash - this.price) return false;
+    if (kind === 'own') state.owned = true;
+    else state.spare = true;
+    return true;
+  }
+
+  private wantsGift(contact: string): boolean {
+    const method = this.contacts.get(contact)?.exchange;
+    return method === 'gift' ? !this.has(contact) : method === 'either' && !this.state?.gifts?.includes(contact);
+  }
+
+  public canConnect(contact: string, gift = this.contacts.get(contact)?.exchange === 'gift'): boolean {
+    if (!this.ready || !this.contacts.get(contact)?.present()) return false;
+    return gift ? this.spare && this.wantsGift(contact) : this.contacts.get(contact)?.exchange !== 'gift' && !this.has(contact);
+  }
+
+  public connect(contact: string, gift = this.contacts.get(contact)?.exchange === 'gift'): boolean {
+    const state = this.state;
+    if (!state || !this.canConnect(contact, gift)) return false;
+    if (gift) {
+      state.spare = false;
+      if (this.contacts.get(contact)?.exchange === 'either') (state.gifts ??= []).push(contact);
+    }
+    if (!this.has(contact)) {
+      state.contacts.push(contact);
+      this.sms.add(contact, { topic: 'number', sent_at: Time.date.timeStamp, unread: true });
+    }
+    this.remember();
+    return true;
+  }
+
+  /** 玩家在段落内操作手机，存档的段落入口需保留收发、已读和交换过的号码。 */
+  public remember(): void {
+    const entry = (this.core.SugarCube.State.current?.variables.Equipment as EquipmentState | undefined)?.phone;
+    const state = this.state;
+    if (entry && state) Object.assign(entry, clone(state));
+  }
+}
