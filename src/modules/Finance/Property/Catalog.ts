@@ -19,6 +19,7 @@ export interface Property {
   price: number;
   weekly_rent_percent: number;
   resident_capacity: number;
+  guest_rooms?: number;
   bed_id: string;
   wardrobe_id: string;
   name: LocalizedText;
@@ -103,6 +104,7 @@ export default class PropertyCatalog {
         property.floors.length === 0 ||
         property.floors.some(floor => !localized(floor?.name) || !localized(floor?.description)) ||
         !property.rooms ||
+        (property.guest_rooms !== undefined && (!property.rooms.guest || !Number.isSafeInteger(property.guest_rooms) || property.guest_rooms < 1)) ||
         !Array.isArray(property.extensions) ||
         new Set(property.extensions.map(extension => extension.id)).size !== property.extensions.length ||
         property.extensions.some(
@@ -158,7 +160,7 @@ export default class PropertyCatalog {
       ids.add(property.id);
       return property as Property;
     });
-    if (properties.some(property => property.resident_capacity > (property.rooms.guest === undefined ? 1 : 2))) throw new Error('Resident capacity exceeds the configured bedrooms.');
+    if (properties.some(property => property.resident_capacity > 1 + (property.rooms.guest ? (property.guest_rooms ?? 1) : 0))) throw new Error('Resident capacity exceeds the configured bedrooms.');
     return properties;
   }
 

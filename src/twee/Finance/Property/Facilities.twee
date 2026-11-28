@@ -3,6 +3,10 @@
 <<widget 'deadwood-reblooms-home-reception-room'>>
   <<set $_reception_property to maplebirch.get('Finance').realEstate.current>>
   <<if !$_reception_property>><<exit>><</if>>
+  <<if $_reception_property.id is 'lakeside'>>
+    <<set _dining_room to $_reception_property.extensions.find(room => room.id === 'reception')>>
+    <<= lanSwitch(_dining_room.description.EN, _dining_room.description.CN)>><<exit>>
+  <</if>>
   <<capture $_reception_property>><<language>>
     <<option 'EN'>>
       <<if $_reception_property.id is 'danube'>>Tall windows face the garden, with enough space between the table and the wall for someone to pass behind a seated guest. A sideboard holds spare glasses and folded linen. When you leave the doors open, you can hear the wind moving through the branches.
@@ -39,12 +43,14 @@
   <<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>>
 <</if>>
 <<run _estate.enter('wine_cellar')>><<effects>>
+<<if _estate.current.id is 'sluice'>><<= lanSwitch(_facility.description.EN, _facility.description.CN)>>
+<<else>>
 <<language>>
   <<option 'EN'>>
     The steps take you into a cooler room beneath the house. A low lamp catches the bottle labels without warming the racks. Beyond the shelves, two chairs stand at a small table. The noises upstairs reach you as a faint rumble.
   <<option 'CN'>>
     沿台阶下去，屋子底下比楼上凉些。低灯照着瓶身标签，不会让酒架发热。架子后面摆着一张小桌和两把椅子，楼上的声响传到这里，只剩隐约的低鸣。
-<</language>><br><br>
+<</language>><</if>><br><br>
 <<deadwood-reblooms-home-company>>
 <<deadwood-reblooms-home-wine-menu>>
 <br><<deadwood-reblooms-home-exit 'wine_cellar'>>

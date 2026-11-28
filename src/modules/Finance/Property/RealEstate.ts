@@ -10,6 +10,7 @@ import PropertyLife, { type PropertyLifeState } from './Life';
 import PropertyStaff, { type PropertyStaffState, type StaffRole } from './Staff';
 import PropertyBanquet, { type PropertyBanquetState } from './Banquet';
 import PropertyOutings, { type PropertyOutingState } from './Outings';
+import RuralHousehold, { type HouseholdMeal } from './RuralHousehold';
 import PropertyFurniture, { type FurnitureKind, type FurnitureState } from './Furniture';
 
 type PropertyId = string;
@@ -57,6 +58,7 @@ interface PropertyManagement extends FurnitureState {
   upgrades: string[];
   rest_day: number;
   affection_days: Record<string, number>;
+  meal?: HouseholdMeal;
   condition: number;
   renovation: number;
   rented: boolean;
@@ -111,6 +113,7 @@ class RealEstate {
   };
   private loadedProperties?: Property[];
   private loadedResidents?: ResidentProfile[];
+  public readonly rural: RuralHousehold;
   public readonly mortgage: Mortgage;
   public readonly life: PropertyLife;
   public readonly furniture: PropertyFurniture;
@@ -124,6 +127,7 @@ class RealEstate {
     private readonly core: typeof maplebirch,
     private readonly finance: Finance
   ) {
+    this.rural = new RuralHousehold(this, core);
     this.mortgage = new Mortgage(finance, (id, debt, day) => this.sellByAuction(id, 'foreclosure', debt, day));
     this.life = new PropertyLife(this, core);
     this.furniture = new PropertyFurniture(this, finance, core);
@@ -169,7 +173,7 @@ class RealEstate {
     });
   }
 
-  private get state(): RealEstateState {
+  public get state(): RealEstateState {
     return V.Finance.real_estate as RealEstateState;
   }
 
@@ -228,22 +232,34 @@ class RealEstate {
   // 同住只关心是否为当前恋人，不用判断角色是否还能被选为恋人。
   private pruneResidents(): void {
     for (const id of Object.keys(this.state.residents)) {
-      const residents = this.residentsAt(id).map(profile => profile.id);
+      const residents = this.members(id);
       if (residents.length !== this.state.residents[id].length) this.managementFor(id).sharing = [];
       this.state.residents[id] = residents;
     }
   }
 
-  public residentsAt(id: PropertyId): ResidentProfile[] {
+  public members(id: PropertyId): string[] {
     if (!this.owns(id) || this.state.management[id]?.rented) return [];
-    return (this.state.residents[id] ?? []).flatMap(name => {
+    const names = this.state.residents[id] ?? [];
+    if (this.rural.home(id)) return names.filter(name => this.rural.people[name]?.home === id && this.rural.bonded(name));
+    return names.filter(name => this.residentProfiles.some(profile => profile.id === name) && window.isLoveInterest(name));
+  }
+
+  /** 户外歇脚处不占卧室名额。 */
+  public occupants(id: PropertyId): string[] {
+    const names = this.members(id);
+    return this.rural.home(id) ? names.filter(name => !this.rural.people[name].rest) : names;
+  }
+
+  public residentsAt(id: PropertyId): ResidentProfile[] {
+    return this.occupants(id).flatMap(name => {
       const profile = this.residentProfiles.find(item => item.id === name);
-      return profile && window.isLoveInterest(name) ? [profile] : [];
+      return profile ? [profile] : [];
     });
   }
 
   public residenceOf(name: string): Property | undefined {
-    return this.properties.find(property => !this.isFrozen(property.id) && this.residentsAt(property.id).some(resident => resident.id === name));
+    return this.properties.find(property => !this.isFrozen(property.id) && this.members(property.id).includes(name));
   }
 
   public residentsHome(id: PropertyId): ResidentProfile[] {
@@ -354,7 +370,7 @@ class RealEstate {
   public inviteResident(name: string, id: PropertyId): boolean {
     this.pruneResidents();
     const property = this.properties.find(item => item.id === id);
-    if (!property || !this.canInviteTo(id)) return false;
+    if (!property || this.rural.home(id) || !this.canInviteTo(id)) return false;
     const profile = this.residentProfiles.find(item => item.id === name);
     if (!profile || !window.isLoveInterest(name)) return false;
     const residents = (this.state.residents[id] ??= []);
@@ -635,10 +651,11 @@ class RealEstate {
   }
 
   public rentOut(id: PropertyId): boolean {
-    if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.isFrozen(id) || this.residentsAt(id).length > 0) return false;
+    if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.isFrozen(id) || this.occupants(id).length > 0) return false;
     const management = this.managementFor(id);
     if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < this.mortgage.terms.rental.minimum_condition) return false;
     management.rented = true;
+    if (this.rural.home(id)) this.state.residents[id] = [];
     this.staff.clear(id);
     this.life.clear(id);
     this.outings.clear(id);
@@ -748,7 +765,7 @@ class RealEstate {
   }
 
   public listAuction(id: PropertyId): boolean {
-    if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.residentsAt(id).length > 0 || this.mortgage.current?.property_id === id) return false;
+    if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null) return false;
     management.auction_day = RealEstate.today + this.mortgage.terms.voluntary_auction_days;
@@ -896,11 +913,12 @@ class RealEstate {
     const wardrobe = (V.wardrobes as Record<string, Record<string, unknown>> | undefined)?.[`deadwood_${id}`];
     if (wardrobe) wardrobe.unlocked = false;
     let alternative: Property | undefined;
-    if (displaced.length > 0) {
+    if (displaced.length > 0 && !this.rural.home(id)) {
       // 被强制拍卖后，恋人只搬到另一处有足够床位的未出租房屋。
       alternative = this.properties.find(
         item =>
           this.owns(item.id) &&
+          !this.rural.home(item.id) &&
           !this.managementFor(item.id).rented &&
           !this.isFrozen(item.id) &&
           this.managementFor(item.id).auction_day === null &&

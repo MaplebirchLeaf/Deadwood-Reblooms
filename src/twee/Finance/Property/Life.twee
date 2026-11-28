@@ -25,13 +25,12 @@
       <</if>>
     <</for>>
     <<deadwood-reblooms-home-company>>
-    <<set _home_dishes to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.includes('tainted') && ($foodstuff[key]?.amount ?? 0) >= 2)>>
-    <<set _home_drinks to Object.keys(setup.foodstuff).filter(key => setup.foodstuff[key].category === 'dish' && setup.foodstuff[key].food?.tags?.includes('drink') && !setup.foodstuff[key].food?.tags?.some(tag => ['tainted', 'alcohol'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
+    <<set _home_dishes to _home_life.dishes(2), _home_drinks to _home_life.dishes(2, true)>>
     <<if _home_life.ready('meal') and _home_dishes.length>>
       <<deadwood-reblooms-home-meal-invitation>>
       <<set _home_meal_options to {}>>
       <<for _food range _home_dishes>>
-        <<set _home_meal_options[setup.foodstuff[_food].name] to _food>>
+        <<set _home_meal_options[_home_life.dishName(_food)] to _food>>
       <</for>>
       <label><<lanSwitch 'Meal: ' '餐点：'>><<listbox '_home_meal' autoselect>><<optionsfrom _home_meal_options>><</listbox>></label><br>
       <<icon 'property/shared-meal.png'>><<lanLink ['Share a homemade meal (0:20)', '一起吃做好的餐点 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
@@ -46,7 +45,7 @@
     <<if _home_life.ready('tea') and _home_drinks.length>>
       <<set _home_drink_options to {}>>
       <<for _food range _home_drinks>>
-        <<set _home_drink_options[setup.foodstuff[_food].name] to _food>>
+        <<set _home_drink_options[_home_life.dishName(_food)] to _food>>
       <</for>>
       <label><<lanSwitch 'Drink: ' '饮品：'>><<listbox '_home_drink' autoselect>><<optionsfrom _home_drink_options>><</listbox>></label><br>
       <<icon 'property/shared-drinks.png'>><<lanLink ['Sit together over a drink (0:15)', '喝点东西，坐一会儿 (0:15)'] 'Deadwood Reblooms Property Life Finish'>>

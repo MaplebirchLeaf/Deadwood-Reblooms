@@ -212,6 +212,21 @@ export default class PropertyLife {
     return this.state.scene;
   }
 
+  public dishes(portions: number, drink = false): string[] {
+    return Object.keys(setup.foodstuff).filter(key => this.hasPortions(key, portions, drink));
+  }
+
+  public dishName(key: string): string {
+    const food = setup.foodstuff[key];
+    return this.core.get('Resolve')?.nutrition.name(key) ?? lanSwitch(food.name, food.singular);
+  }
+
+  private hasPortions(key: string, portions: number, drink: boolean): boolean {
+    const food = setup.foodstuff[key];
+    const tags = food?.food?.tags ?? [];
+    return food?.category === 'dish' && (V.foodstuff[key]?.amount ?? 0) >= portions && !tags.includes('tainted') && tags.includes('drink') === drink && !(drink && tags.includes('alcohol'));
+  }
+
   public wine(key: string | null) {
     return wines.find(wine => wine.key === key || wine.recipe === key);
   }
@@ -273,12 +288,7 @@ export default class PropertyLife {
       const bottle = V.foodstuff[wine.key];
       if (bottle?.amount >= 1) bottle.amount--;
       else if (!wine.recipe || !this.core.get('Countryside')?.orchard.winery.take(wine.recipe)) return false;
-    } else if (action === 'meal' || action === 'tea') {
-      const food = item && setup.foodstuff[item];
-      if (!food || food.category !== 'dish' || (V.foodstuff[item!]?.amount ?? 0) < 2) return false;
-      const tags = food.food?.tags;
-      if (tags?.includes('tainted') || !!tags?.includes('drink') !== (action === 'tea') || (action === 'tea' && tags?.includes('alcohol'))) return false;
-    }
+    } else if ((action === 'meal' || action === 'tea') && (!item || !this.hasPortions(item, 2, action === 'tea'))) return false;
     const property = this.estate.current!;
     const key = `${partner ?? 'pc'}:${action}`;
     const first = this.state.days[key] !== Time.days;

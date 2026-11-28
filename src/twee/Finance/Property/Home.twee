@@ -20,7 +20,7 @@
   <<= lanSwitch(_property.floors[0].description.EN, _property.floors[0].description.CN)>><br><br>
   <<if Weather.precipitation is 'rain'>>
     <<lanSwitch 'With the door shut behind you, the rain is a softer sound against the windows.' '关上身后的门，雨声隔在窗外，轻了许多。'>><br><br>
-  <<elseif Time.dayState is 'night'>>
+  <<elseif Time.dayState is 'night' and !maplebirch.get('Finance').realEstate.rural.home(_property.id)>>
     <<lanSwitch 'Beyond the windows, the street has grown dark. Inside, you can hear the small sounds of the house.' '窗外的街道已经暗了下来，屋里细小的声响反而清楚起来。'>><br><br>
   <</if>>
   <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).renovation gt 0>>
@@ -32,6 +32,7 @@
   <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
   <<deadwood-reblooms-home-staff-presence>>
   <<set _home_estate to maplebirch.get('Finance').realEstate>>
+  <<if _home_estate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
   <<if _home_estate.outings.note>>
     <<icon 'couch.png'>><<lanLink ['Talk for a moment', '到家聊两句'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
   <</if>>
@@ -147,7 +148,7 @@
     <<stairsicon 'up'>><<lanLink ["Go up (0:01)", "上楼 (0:01)"] 'Deadwood Reblooms Property Landing'>><<run maplebirch.get("Finance").realEstate.setFloor(2)>><<pass 1>><</lanLink>><br>
   <</if>>
   <br>
-  <<deadwood-reblooms-property-street-icon _property.id>><<lanLink ['Leave', '离开'] _property.street>><<pass 2>><</lanLink>>
+  <<deadwood-reblooms-property-street-icon _property.id>><<lanLink ['Leave', '离开'] `_property.id === 'lakeside' && maplebirch.get('LifeSimulation') ? 'Deadwood Reblooms Forest Lake Manor' : _property.street`>><<pass 2>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Property Invite Robin

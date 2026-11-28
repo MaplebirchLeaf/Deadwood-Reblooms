@@ -38,20 +38,14 @@
     <<case 'cliff'>><<clifficon>>
     <<case 'danube'>><<danubeicon>>
     <<case 'penthouse'>><<elkicon>>
+    <<case 'sluice'>><<icon 'property/sluice-wheel.png'>>
+    <<case 'lakeside'>><<icon 'property/lakeside-jetty.png'>>
   <</switch>>
 <</widget>>
 
 <!-- 住宅入口与房源列表使用专用建筑图标，离开时仍使用街道图标。 -->
 <<widget 'deadwood-reblooms-property-icon'>>
-  <<switch _args[0]>>
-    <<case 'domus'>><<icon 'property/home-domus.png'>>
-    <<case 'barb'>><<icon 'property/home-barb.png'>>
-    <<case 'high'>><<icon 'property/home-high.png'>>
-    <<case 'cliff'>><<icon 'property/home-cliff.png'>>
-    <<case 'danube'>><<icon 'property/home-danube.png'>>
-    <<case 'penthouse'>><<icon 'property/home-penthouse.png'>>
-    <<default>><<homeicon>>
-  <</switch>>
+  <<if maplebirch.get('Finance').realEstate.properties.some(home => home.id === _args[0])>><<icon `'property/home-' + _args[0] + '.png'`>><<else>><<homeicon>><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-outdoor-icon'>>
@@ -60,11 +54,13 @@
     <<case 'barb'>><<icon 'property/barb-balcony.png'>>
     <<case 'high'>><<icon 'property/high-roof-terrace.png'>>
     <<case 'cliff'>><<icon 'property/cliff-sea-balcony.png'>>
+    <<case 'sluice'>><<icon 'property/sluice-wheel.png'>>
+    <<case 'lakeside'>><<icon 'property/lakeside-jetty.png'>>
   <</switch>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-street'>>
-  <<set _property to maplebirch.get("Finance").realEstate.properties.find(item => item.street === $passage)>>
+  <<set _property to maplebirch.get("Finance").realEstate.properties.find(item => _args[0] ? item.id === _args[0] : item.street === $passage)>>
   <<if _property
     and maplebirch.get("Finance").realEstate.owns(_property.id)
     and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented
@@ -110,7 +106,7 @@
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
   <<if window.isLoveInterest($_invite_name)
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
-    and _invite_estate.properties.some(property => _invite_estate.canInviteTo(property.id) || _invite_estate.residentsAt(property.id).some(resident => resident.id === $_invite_name))
+    and _invite_estate.properties.some(property => (!_invite_estate.rural.home(property.id) && _invite_estate.canInviteTo(property.id)) || _invite_estate.residentsAt(property.id).some(resident => resident.id === $_invite_name))
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
     and ($passage isnot 'Maths Lesson' or ($schoolstate is 'second' and $whitneymaths is 'seat'
       and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
@@ -347,7 +343,7 @@
     <</if>>
     <<for $_invite_property range maplebirch.get("Finance").realEstate.properties>>
       <<capture $_invite_property $_invite_name $_in_lesson>>
-        <<if maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id)
+        <<if !maplebirch.get('Finance').realEstate.rural.home($_invite_property.id) and maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id)
           and $_current_home?.id isnot $_invite_property.id>>
           <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
           <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).length>>
@@ -415,7 +411,7 @@
     <<kitchenicon 'stove'>><<lanLink [_room_property.interior.kitchen_label.EN, _room_property.interior.kitchen_label.CN] 'Deadwood Reblooms Property Kitchen'>><<pass 1>><</lanLink>><br>
   <</if>>
   <<if _room_property.rooms.guest is _args[0]>>
-    <<icon 'property/guest-bedroom.png'>><<lanLink ['Guest bedroom (0:01)', '客房 (0:01)'] 'Deadwood Reblooms Property Guest Bedroom'>><<pass 1>><</lanLink>><br>
+    <<icon 'property/guest-bedroom.png'>><<lanLink `[_room_property.guest_rooms > 1 ? 'Guest rooms (0:01)' : 'Guest bedroom (0:01)', '客房 (0:01)']` 'Deadwood Reblooms Property Guest Bedroom'>><<pass 1>><</lanLink>><br>
   <</if>>
   <<if _room_property.rooms.outdoor is _args[0] and _room_property.outdoor_access is _room_access>>
     <<deadwood-reblooms-property-outdoor-icon _room_property.id>>

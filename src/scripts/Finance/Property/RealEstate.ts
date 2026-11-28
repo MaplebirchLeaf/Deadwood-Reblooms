@@ -48,6 +48,27 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     // 原版的普通地点列表都在各街道事件分支内。把入口放在该列表的首个固定图标前，
     // 自然继承过桥、遭遇战和其他特殊事件的排除条件。五个锚点在英中原版各出现一次。
     locationPassage: {
+      Farmland: [{ src: '<<farmicon "meadow">>', applybefore: '<<deadwood-reblooms-property-street>>', expected: 1 }],
+      'Lake Shore': [{ src: '<<lakereturnjourney>>', applybefore: '<<if !maplebirch.get("LifeSimulation")>><<deadwood-reblooms-property-street>><</if>>', expected: 1 }],
+      'Farm Cottage': [
+        {
+          src: '<<elseif Time.hour gte 21 or Time.hour lte 4>>',
+          applybefore:
+            '<<elseif maplebirch.get("Finance").realEstate.rural.present("Alex")>><<lanSwitch "Alex’s boots are gone. The cottage is quiet." "艾利克斯的靴子不在门边，楼上也静悄悄的。">><br><br>',
+          expected: 1
+        }
+      ],
+      'Farm Alex Bedroom': [
+        {
+          src: '<<elseif Time.dayState is "night" and $alex_bed is undefined>>',
+          applybefore:
+            '<<elseif maplebirch.get("Finance").realEstate.rural.present("Alex")>><<lanSwitch "The bed is empty. Alex is down by the sluice tonight." "床上空着。艾利克斯今晚住在水闸那边。">><br><br><<main_hall_icon>><<lanLink ["Go downstairs (0:01)", "下楼 (0:01)"] "Farm Cottage">><<pass 1>><</lanLink>><<exit>>',
+          expected: 1
+        }
+      ],
+      'Cabin Eden Actions': [{ src: '<<edenFluidsCheck>>', applyafter: "<<deadwood-reblooms-rural-invite 'Eden'>>", expected: 1 }],
+      'Bird Tower Perch': [{ srcmatch: /<<bird_perch_options>>(?=\s*<<else>>)/, applybefore: "<<deadwood-reblooms-rural-invite 'Great Hawk'>>", expected: 1 }],
+      'Wolf Relax': [{ src: '<<if canGiftFood("Black Wolf")>>', applybefore: "<<deadwood-reblooms-rural-invite 'Black Wolf'>>", expected: 1 }],
       'Domus Street': [{ src: '<<homeicon>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t\t', expected: 1 }],
       'Barb Street': [{ src: '<<if Time.openingHours(1)>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t', expected: 1 }],
       'High Street': [{ src: '<<if Time.dayState is "night" and Time.hour isnot 21>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t', expected: 1 }],
@@ -88,6 +109,8 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       ]
     },
     widgetPassage: {
+      'Farm Widgets': [{ src: '<<widget "farm_cottage_options">>', applyafter: "<<deadwood-reblooms-rural-invite 'Alex'>>", expected: 1 }],
+      'Gwylan Widgets': [{ src: '<<gwylanOptionsService>>', applybefore: "<<deadwood-reblooms-rural-invite 'Gwylan'>>", expected: 1 }],
       'Widgets Kylar': [{ src: '<<if _lewdIdea>>', applybefore: '<<deadwood-reblooms-property-invitation-menu>>\n\t\t', expected: 1 }],
       'Widgets Whitney': [{ src: '<<if !_noOptions>>', applyafter: '\n\t\t\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],
       'Widgets Sydney': [{ src: '<<widget "sydneyOptionsTalk">>', applyafter: '\n\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],

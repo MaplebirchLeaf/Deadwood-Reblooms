@@ -49,6 +49,7 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
 
   maplebirch.npc.addSchedule('Tsukihan', schedule => {
     schedule.at(0, 'raven_shrine_house');
+    schedule.when(date => (date.hour >= 21 || date.hour < 7) && maplebirch.get('Finance')?.realEstate.rural.present('Tsukihan') === true, 'deadwood_home_lakeside');
     schedule.when(date => {
       const shrine = V.MoreTransformations?.shrine;
       if (!shrine || date.minute >= 30) return false;

@@ -19,6 +19,12 @@ Outright buys use bank deposits; mortgages need a **20% deposit**, **2% fee**, a
 | High Street loft            | <span class="gold">£250,000</span> | Two levels, upstairs bedroom and desk, small roof planter. Starts with a double bed                           |
 | Cliff Street sea-view house | <span class="gold">£400,000</span> | Two floors, upstairs sea-view nook and balcony. Salt wind makes planting unsuitable                           |
 | Danube Street manor         | <span class="gold">£600,000</span> | Three floors, guest bedroom, conservatory, walled garden, and upper balcony. Two co-resident places           |
+| Sluice Manor                |                           £650,000 | Two bedrooms and a yard by the water, reached from the farmland.                                              |
+| Forest Lake Manor           |                           £750,000 | A main bedroom, two guest rooms and a covered porch above the public jetty.                                   |
+
+Sluice Manor has room for two other residents. Offer a key to Alex during a break at the cottage or to Remy between riding lessons once you are partners. They refuse to share the address. At the tower perch you can show the Great Hawk the roof by the sluice.
+
+Forest Lake Manor has room for three other residents. Invite Eden at the cabin, Gwylan at the forest shop, or Tsukihan at home. To give keys to both Eden and Gwylan, wait until they have come to your rescue together three times in the forest. Eden visits at midday and Gwylan after closing. At the wolf cave you can let the Black Wolf sniff the scarf from your porch. Neither the wolf nor the hawk takes up a bed. You can end each arrangement separately in the sitting room.
 
 Mortgages and property-backed loans offer **7, 30, 60 or 90 days** (default 30) at **0.20%, 0.25%, 0.30% and 0.35%** weekly (one property loan at a time, fixed at signing; switching terms updates quotes). Maintenance applies weekly to every owned home, even vacant ones.
 
@@ -29,6 +35,8 @@ Mortgages and property-backed loans offer **7, 30, 60 or 90 days** (default 30) 
 | High Street loft           | <span class="gold">£262.50</span> | 1                        |
 | Cliff Street sea-view home | <span class="gold">£420</span>    | 1                        |
 | Danube Street manor        | <span class="gold">£630</span>    | 2                        |
+| Sluice Manor               | <span class="gold">£682.50</span> | 2                        |
+| Forest Lake Manor          | <span class="gold">£787.50</span> | 3                        |
 
 - **Maintenance & renovations:** upkeep is **0.105% of price weekly**. While rented or unpaid in full, condition drops 1/week (leaks cause extra loss); renting requires condition ≥50. Restoring 1 condition costs 0.05% of price; 3 renovations cost 5%, 10%, 15% of price (+20% base rent per level; actual rent also depends on condition).
 - **Voluntary auctions:** settle after 7 days at **75%** of current appraisal. Overdue notices, freezes and forced auctions have separate stages (frozen homes lock entry; **check arrears before the street entrance disappears**).
@@ -44,6 +52,10 @@ Mortgages and property-backed loans offer **7, 30, 60 or 90 days** (default 30) 
 | High Street loft       | Upper reading alcove and bedroom desk               | Partitioned loft study                                                   |
 | Cliff Street house     | Sea-view alcove and bedroom desk                    | Sea-view study, open-air cliffside pool, heating and a single-car garage |
 | Danube Street manor    | Conservatory lounge, attic study and two-car garage | Enclosed garden-wing pool                                                |
+| Sluice Manor           | Two vegetable beds and a cart shed with parking     | Orchard cellar, £12,000 plus £5 weekly upkeep                            |
+| Forest Lake Manor      | Lakeside library for reading and schoolwork         | Glass dining room off the porch, £22,000 plus £12 weekly upkeep          |
+
+Once the glass dining room is built, you can eat with the residents who are home. Prepare one dish in the kitchen and keep a portion for everyone, including yourself. Eden can stop for lunch while out hunting. It counts as the same lunch you could make at the cabin. Tsukihan and Gwylan come home on their own evening schedules. When both are in, the three of you share the table. Midnight still counts as the same supper.
 
 - **Rest:** 15 minutes reduces fatigue (first rest per house/day also reduces stress); invite an awake resident lover in a common room.
 - **Study:** 15 minutes per subject (native skill calculation; reading cuts stress). **Mod statistics → Financial records → Property accounts** lists expected rent, upkeep, management fees and mortgage instalments.

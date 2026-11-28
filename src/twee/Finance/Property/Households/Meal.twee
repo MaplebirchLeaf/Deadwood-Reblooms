@@ -1,0 +1,84 @@
+:: Deadwood Reblooms Lakeside Table
+<<set _estate to maplebirch.get('Finance').realEstate, _table to _estate.rural.table>>
+<<if _table>>
+  <<set _places to _table.diners.length + 1>>
+  <<if _table.diners.includes('Eden')>>
+    <<if _estate.members('lakeside').includes('Gwylan') and !$gwylanSeen?.includes('eden_frenemies')>>
+      <<lanSwitch 'Eden spots Gwylan’s sewing basket on the chair. “Just us?” You nod. Eden takes the chair opposite.' '瞧见椅子上格威岚的针线篮，伊甸在门口停了停。“就咱俩？”你点头，伊甸拉开了对面的椅子。'>>
+    <<else>>
+      <<lanSwitch 'Eden hangs a coat by the door and washes up. “You eating too?”' '伊甸把外套挂在门边，洗了手。“你也吃？”'>>
+    <</if>>
+  <<elseif _table.diners.length gt 1>>
+    <<lanSwitch 'Tsukihan brings the water jug over. Gwylan moves a chair across to make room for all three of you.' '月羽把水壶提过来，格威岚也挪过一把椅子。你们三个刚好坐一桌。'>>
+  <<elseif _table.diners.includes('Tsukihan')>>
+    <<lanSwitch 'Tsukihan slips a bookmark between the pages and looks up as you come in.' '听见你进来，月羽往书里夹了张书签，抬起头。'>>
+  <<else>>
+    <<lanSwitch 'Gwylan puts the sewing basket on the floor and pats the seat beside it.' '格威岚把针线篮放到地上，拍了拍身边腾出来的座位。'>>
+  <</if>>
+  <<if _table.afterLunch and _table.diners.includes('Gwylan') and _estate.members('lakeside').includes('Eden')>><br>
+    <<if $gwylanSeen?.includes('eden_frenemies')>>
+      <<lanSwitch 'Gwylan lifts a cup from the sill and holds it to the light. “Spotless. Don’t tell Eden I checked, dear.”' '格威岚从窗台拿了只杯子，对着灯照了照。“洗得真干净。亲爱的，可别告诉伊甸我还特地看了一眼。”'>>
+    <<else>>
+      <<lanSwitch 'Gwylan glances at the two cups drying on the sill. “Has the hunter gone, dear?” You nod.' '格威岚看了眼窗台上倒扣着的两只杯子。“猎人走了吧，亲爱的？”你点点头。'>>
+    <</if>>
+  <</if>><br>
+  <<if _table.dishes.length>>
+    <<set _lake_dish to _table.dishes[0]>>
+    <label><<lanSwitch 'Dish: ' '菜品：'>><<listbox '_lake_dish' autoselect>><<optionsfrom Object.fromEntries(_table.dishes.map(key => [_estate.life.dishName(key) + ' × ' + $foodstuff[key].amount, key]))>><</listbox>></label><br>
+    <<capture _table _estate>>
+      <<icon 'property/shared-meal.png'>><<lanLink `_table.diners.includes('Eden') ? ['Sit down to lunch (0:20)', '一起吃午饭 (0:20)'] : ['Sit down to supper (0:20)', '一起吃夜宵 (0:20)']`>>
+        <<set _meal to _estate.rural.serve(_lake_dish, _table)>>
+        <<if _meal>>
+          <<tending_give _meal.dish `-(_meal.diners.length + 1)`>><<deadwood-reblooms-nutrition-meal-portion _meal.dish>>
+          <<for _diner range _meal.diners>>
+            <<if _diner is 'Tsukihan'>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+            <<elseif _diner is 'Gwylan'>><<npcincr Gwylan dom 1>>
+            <<else>><<npcincr _diner love 1>><</if>>
+          <</for>>
+          <<pass 20>>
+          <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Lakeside Meal'>><<else>><<goto $passage>><</if>>
+        <<elseif $passage is 'Deadwood Reblooms Property Reception Room'>>
+          <<goto $passage>>
+        <</if>>
+      <</lanLink>> | <<= lanSwitch(_places + ' portions', _places + ' 份')>><br>
+    <</capture>>
+  <<else>>
+    <<= lanSwitch('You’ll need ' + _places + ' portions of the same dish.', '算上你，得备齐 ' + _places + ' 份同样的菜。')>><br>
+  <</if>><br>
+<</if>>
+
+:: Deadwood Reblooms Lakeside Meal
+<<set _estate to maplebirch.get('Finance').realEstate, _meal to _estate.state.management.lakeside?.meal>>
+<<if _estate.current?.id is 'lakeside' and _meal>>
+  <<lanSwitch 'You bring the ' '你把'>><<= _estate.life.dishName(_meal.dish)>><<lanSwitch ' to the table and take your seat.' '端上桌，也拉开椅子坐下。'>><br><br>
+  <<if _meal.diners.includes('Eden')>>
+    <<language>>
+      <<option 'EN'>>Eden eats the first few mouthfuls in silence, then hooks a boot around the leg of your chair and draws it a little closer. “I’ve been on my feet since first light. Take your time.” When you’ve finished, Eden rinses both cups and leaves them upside down on the sill.
+      <<option 'CN'>>伊甸埋头吃了几口，用靴尖勾住你的椅腿，把你往身边拉近了点。“我从天亮一直站到现在。慢慢吃，我等你。”等你搁下餐具，伊甸把两只杯子涮了涮，倒扣在窗台上。
+    <</language>>
+  <<elseif _meal.diners.includesAll('Tsukihan', 'Gwylan')>>
+    <<language>>
+      <<option 'EN'>>
+        <<if setup.foodstuff[_meal.dish].food?.tags?.includes('sweet')>>
+          “You even eat this with a fork?” Tsukihan asks.<br><br>
+          “I’d like to be able to thread a needle afterwards, dear.” Gwylan glances down at Tsukihan’s sticky fingers. Tsukihan laughs and passes the napkins round.
+        <<else>>
+          Tsukihan reaches for the water jug. Gwylan catches a loose cuff just short of the plate. “Hold still, dear. One more turn ought to do it.”<br><br>
+          “This one too, please.” Tsukihan holds out the other wrist. With both sleeves rolled up, Tsukihan fills Gwylan’s glass first, then passes the jug to you.
+        <</if>>
+      <<option 'CN'>>
+        <<if setup.foodstuff[_meal.dish].food?.tags?.includes('sweet')>>
+          “吃这个也用叉子？”月羽问。<br><br>
+          “亲爱的，我一会儿还得穿针呢。”格威岚瞥了一眼月羽黏糊糊的指尖。月羽也笑了，拿过餐巾，给每个人分了一张。
+        <<else>>
+          月羽伸手去拿水壶，袖口差点扫进盘子里。格威岚一把托住。“先别动，亲爱的。再挽一道就好。”<br><br>
+          “这边也帮我一下。”月羽把另一只手递过去。两边袖子都挽好了，月羽先给格威岚倒了一杯水，才把壶递给你。
+        <</if>>
+    <</language>>
+  <<elseif _meal.diners.includes('Tsukihan')>>
+    <<lanSwitch 'Halfway through the meal, Tsukihan notices the bookmark has slipped out onto the floor. You pick it up. “Keep it a little longer,” Tsukihan says, putting the book aside. “I want to hear the rest of what you were saying.”' '吃到一半，书签从桌沿滑了下去。你捡起来，要递还给月羽。“先替我拿一会儿吧。”月羽把书推到一边。“你刚才说到哪儿了？”'>>
+  <<elseif _meal.diners.includes('Gwylan')>>
+    <<lanSwitch 'Gwylan moves a glass to the far side of the plate. “There. Now I won’t keep picking up yours, dear.” A little later you reach for the wrong one yourself. Gwylan laughs and lets you have the first sip.' '格威岚把杯子换到盘子另一侧。“这下我就不会老拿错你的杯子了，亲爱的。”过了一会儿，伸手拿错杯子的倒是你。格威岚笑着松开手，让你先喝。'>>
+  <</if>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the dining room', '回餐室'] 'Deadwood Reblooms Property Reception Room'>><</lanLink>>
