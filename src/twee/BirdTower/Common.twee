@@ -38,53 +38,47 @@
 <</widget>>
 
 <<widget "babyhawkicon">>
+  <<if !$options.images>><<exit>><</if>>
   <<switch _args[0]>>
     <<case "children">>
-      <<set _children_icon_ids to maplebirch.get('BirdTower').at('otherNest').map(child => child.childId)>>
-      <<if !_children_icon_ids.length>>
+      <<set _nest_children to maplebirch.get('BirdTower').at('otherNest')>>
+      <<if !_nest_children.length>>
         <<icon "bird-tower/tower.png">>
-      <<elseif _children_icon_ids.length gte 2>>
-        <<set $_child1 to _children_icon_ids[0]>>
-        <<set $_child2 to _children_icon_ids[1]>>
-        <<if $childRecords[$_child1].features.monster is $childRecords[$_child2].features.monster>>
-          <<if $childRecords[$_child1].features.monster is "monster">>
-            <<set _child_icon_filter_1 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour)>>
-            <<set _child_icon_filter_2 = "filter: " + setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour)>>
-            <<set $_base_icon to "bird-tower/child-harpies.png">>
-            <<set $_skin_icon_1 to "bird-tower/child-harpies-skin1.png">>
-            <<set $_skin_icon_2 to "bird-tower/child-harpies-skin2.png">>
+      <<elseif _nest_children.length gte 2>>
+        <<set _first_nest_child to _nest_children[0].features>>
+        <<set _second_nest_child to _nest_children[1].features>>
+        <<if _first_nest_child.monster is _second_nest_child.monster>>
+          <<if _first_nest_child.monster is "monster">>
+            <<set _child_icon_filter_1 = "filter: " + setup.colours.getSkinCSSFilter(_first_nest_child.skinColour)>>
+            <<set _child_icon_filter_2 = "filter: " + setup.colours.getSkinCSSFilter(_second_nest_child.skinColour)>>
             <span class="icon-container">
-              <<icon $_base_icon>>
+              <<icon "bird-tower/child-harpies.png">>
               <span @style="_child_icon_filter_1">
-                <<icon $_skin_icon_2>>
+                <<icon "bird-tower/child-harpies-skin2.png">>
               </span>
               <span @style="_child_icon_filter_2">
-                <<icon $_skin_icon_1>>
+                <<icon "bird-tower/child-harpies-skin1.png">>
               </span>
             </span>
           <<else>>
             <<icon "bird-tower/child-hawks.png">>
           <</if>>
         <<else>>
-          <<set _child_icon_filter = "filter: " + ($childRecords[$_child1].features.monster is "monster" ? setup.colours.getSkinCSSFilter($childRecords[$_child1].features.skinColour) : setup.colours.getSkinCSSFilter($childRecords[$_child2].features.skinColour))>>
-          <<set $_base_icon to "bird-tower/child-birds.png">>
-          <<set $_skin_icon to "bird-tower/child-birds-skin.png">>
+          <<set _child_icon_filter = "filter: " + (_first_nest_child.monster is "monster" ? setup.colours.getSkinCSSFilter(_first_nest_child.skinColour) : setup.colours.getSkinCSSFilter(_second_nest_child.skinColour))>>
           <span class="icon-container">
-            <<icon $_base_icon>>
+            <<icon "bird-tower/child-birds.png">>
             <span @style="_child_icon_filter">
-              <<icon $_skin_icon>>
+              <<icon "bird-tower/child-birds-skin.png">>
             </span>
           </span>
         <</if>>
       <<else>>
-        <<if $childRecords[_children_icon_ids[0]].features.monster is "monster">>
-          <<set _child_icon_filter = "filter: " + setup.colours.getSkinCSSFilter($childRecords[_children_icon_ids[0]].features.skinColour)>>
-          <<set $_base_icon to "bird-tower/child-harpy.png">>
-          <<set $_skin_icon to "bird-tower/child-harpy-skin.png">>
+        <<if _nest_children[0].features.monster is "monster">>
+          <<set _child_icon_filter = "filter: " + setup.colours.getSkinCSSFilter(_nest_children[0].features.skinColour)>>
           <span class="icon-container">
-            <<icon $_base_icon>>
+            <<icon "bird-tower/child-harpy.png">>
             <span @style="_child_icon_filter">
-              <<icon $_skin_icon>>
+              <<icon "bird-tower/child-harpy-skin.png">>
             </span>
           </span>
         <<else>>
@@ -93,15 +87,12 @@
       <</if>>
     <<case "Gold Ring">>
       <<if ($BirdTower.ring.hint or $BirdTower.ring.kept) is 1>>
-        /* 非特殊戒指 */
         <<icon "antiques/antique-gold-ring.png">>
       <<else>>
-        <<set _colour = setup.colours.eyes_map[$childRecords[$orphanHawkChildId].features.eyeColour].variable>>
-        <<set $_base_icon to "bird-tower/gold-ring.png">>
-        <<set $_gem_icon to "bird-tower/gold-ring-gem.png">>
-        <<icon $_base_icon infront>>
-        <span @class="'eye-' + _colour.replace(/ /g, '-')">
-          <span class="colour-eye" style="color:#6E4E11;"><<icon $_gem_icon>></span>
+        <<set _eye_colour to $childRecords[$orphanHawkChildId]?.features?.eyeColour>>
+        <span class="icon-container">
+          <<icon "bird-tower/gold-ring.png">>
+          <span @class="'eye-' + ((_eye_colour is 'pc' ? $eyeselect : _eye_colour) || 'hazel').replace(/ /g, '-')"><<icon "bird-tower/gold-ring-gem.png">></span>
         </span>
       <</if>>
     <<default>>

@@ -11,7 +11,7 @@
       and ['robin-rent-fight', 'robin-reckoning-fight'].includes($phase) and $NPCList[0]?.fullDescription is 'Bailey'
       and !$nextPassage and !$nextPassageCheck and !$possessed and $finish isnot 1
       and !($alarm is 1 and $rescue gte 1) and !($orgasmdown gte 1 or $dissociation gte 2 or ($pain gte 100 and $willpowerpain is 0))
-      and $mouthuse is 0 and $underwater lte 0 and !$combat_silenced
+      and $mouthuse is 0 and $underwater lte 0 and !$combat_silenced and !$worn.face.type.includes('gag')
       and !($neckuse is 'hand' and $oxygen lt $oxygenmax and $settings.asphyxiaLevel gte 2)
       and !$abomination and !$gloryhole and $position isnot 'wall' and $robinRentEvent isnot 1
       and maplebirch.get('Romance')?.robin.available and C.npc.Robin.state is 'active' and C.npc.Robin.dom gte 40 and C.npc.Robin.trauma lt 50
@@ -33,7 +33,8 @@
   <<set _deadwood_robin_helped to true, _sound to 1>>
   <!-- 帮忙挣脱替代本回合的自动掩护，不另外结算伤害或属性成长。 -->
   <<set _deadwood_robin_help_chance to Math.clamp(30 + C.npc.Robin.dom / 3 - C.npc.Robin.trauma / 2, 20, 60) * _deadwood_robin_help_member.health / _deadwood_robin_help_member.healthmax>>
-  <<lanSwitch 'You call to Robin. Robin pushes in beside you and pulls at the hand holding your arms.' '你叫了罗宾一声。罗宾挤到你身旁，试着扳开抓着你双臂的手。'>>
+  <<set _deadwood_robin_help_chance += 10 * Math.clamp(currentSkillValue('physique') / 32000, 0, 1)>>
+  <<lanSwitch 'You call for Robin. “I’m here!” Robin pulls at the hand holding your arms as you try to twist free.' '你喊了声罗宾。“我在！”罗宾挤过来帮你掰那只手。你趁势往外抽胳膊。'>>
   <<if maplebirch.get('DeadwoodReblooms').rng lte _deadwood_robin_help_chance>>
     <<set $leftarm to 0, $rightarm to 0>>
     <<if $NPCList[_deadwood_robin_help_target].lefthand is 'arms'>><<set $NPCList[_deadwood_robin_help_target].lefthand to 0>><</if>>
@@ -59,7 +60,7 @@
       <<if !maplebirch.get('Romance')?.robin.available or _args[0].npc.dom lt 40 or _args[0].npc.trauma gte 50>>
         <<companions-leave _args[0].npc>>
       <<elseif $rng gte 60>>
-        <<lanSwitch '"Watch out!" Robin catches your sleeve and pulls you clear of a reaching hand.' '“小心！”罗宾拽住你的衣袖，拉着你避开伸来的手。'>><br>
+        <<lanSwitch '"Watch out!" Robin gives you a tug. A hand closes on thin air.' '“小心！”罗宾拉了你一把，伸来的手抓了个空。'>><br>
       <<else>>
         <<lanSwitch 'Robin knocks a reaching hand aside. "You can do it," <<nnpc_he "Robin">> says, keeping close to you.' '罗宾拍开一只伸来的手。“你能行的。”<<nnpc_He "Robin">>说着，紧挨在你身旁。'>><br>
       <</if>>

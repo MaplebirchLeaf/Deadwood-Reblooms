@@ -1539,14 +1539,16 @@
   <<lanLink ["Make a flower crown for your child (0:25)", "为你的孩子做一顶花环 (0:25)"] "Deadwood Reblooms BirdTower Hunt Flowers Relax">>
     <<set $phase to 2>>
     <<bird_pass 25>>
-  <</lanLink>><<tendingdifficulty 1 300>>
+    <<set $tendingSuccess to _chick_crown_success>>
+  <</lanLink>><<tendingdifficulty 1 300>><<set _chick_crown_success to $tendingSuccess>>
   <br>
 <</if>>
 <<if $worn.head.name isnot "flower crown">>
   <<lanLink ["Make a flower crown for yourself (0:25)", "为你自己做一顶花环 (0:25)"] "Deadwood Reblooms BirdTower Hunt Flowers Relax">>
     <<set $phase to 3>>
     <<bird_pass 25>>
-  <</lanLink>><<tendingdifficulty 1 200>>
+    <<set $tendingSuccess to _own_crown_success>>
+  <</lanLink>><<tendingdifficulty 1 200>><<set _own_crown_success to $tendingSuccess>>
   <br>
 <</if>>
 <<lanLink ["Leave", "离开"] "Deadwood Reblooms BirdTower Hunt Flowers Leave">><</lanLink>>
@@ -2033,6 +2035,8 @@
 
 :: Deadwood Reblooms BirdTower Hunt Pond Dive
 <<effects>>
+<<noClothingCheck>>
+<<if !_nude>><<set $phase to 1>><<strip>><</if>>
 <<language>>
   <<option 'EN'>>
     You and <<babyhawks>> land at the pond.
@@ -2047,39 +2051,32 @@
   <<option 'EN'>>
     <<childname $BirdTower.hunt.ids[_rng]>> taps the water's surface with a talon and shivers. They circle the pond, seeming reluctant to get their feathers wet.
     <br><br>
-    Getting both things might be a challenge, but it is not impossible.
+    The larger object is closer to shore. To get both, you'd have to stay under longer.
   <<option 'CN'>>
     <<childname $BirdTower.hunt.ids[_rng]>>用爪子点了点水面，颤抖了一下。<<babyhawksthem>>围着池塘转圈，看起来不是很想打湿自己的羽毛。
     <br><br>
-    要把两个东西都弄到手也许会是个挑战，但并不是不可能的。
+    大的那件离岸近些。想把两件都捞上来，就得在水下多待一会儿。
 <</language>>
+<<if $phase is 1>>
+  <br><<lanSwitch 'There’s a dry spot under the bushes for your clothes.' '岸边的灌木底下有块干地，正好搁衣服。'>>
+<</if>>
 <br>
-<<lanLink ["Take the large shiny object", "拿那个大的闪光物体"] "Deadwood Reblooms BirdTower Hunt Pond Dive 2">>
-  <<set $phase to 1>>
-<</lanLink>><<swimmingdifficulty 400 700>>
+<<lanLink ["Dive for the larger one", "潜下去捞那件大的"] "Deadwood Reblooms BirdTower Hunt Pond Dive 2">>
+  <<set $phase to 1, $swimmingSuccess to _near_dive_success>>
+<</lanLink>><<swimmingdifficulty 400 700>><<set _near_dive_success to $swimmingSuccess>>
 <br>
-<<lanLink ["Try to get both objects", "试着把两个物体都拿到手"] "Deadwood Reblooms BirdTower Hunt Pond Dive 2">>
-  <<set $phase to 2>>
-<</lanLink>><<swimmingdifficulty 600 900>>
+<<lanLink ["Try for both", "试着把两件都捞上来"] "Deadwood Reblooms BirdTower Hunt Pond Dive 2">>
+  <<set $phase to 2, $swimmingSuccess to _deep_dive_success>>
+<</lanLink>><<swimmingdifficulty 600 900>><<set _deep_dive_success to $swimmingSuccess>>
+<br>
+<<lanLink ["Leave the pond", "离开水潭"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+  <<if $phase is 1>><<clotheson>><</if>>
+<</lanLink>>
 <br>
 
 :: Deadwood Reblooms BirdTower Hunt Pond Dive 2
 <<effects>>
-<<unset $swimmingSuccess>>
-<<noClothingCheck>>
-<<strip>>
-<<if _nude is false>>
-  <<language>>
-    <<option 'EN'>>
-      You take off your clothes and hide them in a nearby bush.
-    <<option 'CN'>>
-      你脱掉衣服，将它们藏在附近的一丛灌木里。
-  <</language>>
-<</if>>
 <<if $phase is 1>>
-  <<silently>>
-    <<swimmingdifficulty 400 700>>
-  <</silently>>
   <<language>>
     <<option 'EN'>>
       You slip into the pond and swim to just above the glimmer.
@@ -2227,9 +2224,6 @@
     <<deadwood-reblooms-birdtower-hunt-return>>
   <</if>>
 <<else>>
-  <<silently>>
-    <<swimmingdifficulty 600 900>>
-  <</silently>>
   <<language>>
     <<option 'EN'>>
       You slip into the pond and swim to just above the glimmer. You take a deep breath and dive. In the dim water, it is hard to tell which way to go.

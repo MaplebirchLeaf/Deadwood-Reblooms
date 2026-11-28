@@ -48,7 +48,7 @@ export default class Nutrition {
     );
   }
 
-  private get tracking(): boolean {
+  public get tracking(): boolean {
     return this.availableHere && !V.statFreeze && !V.replayScene;
   }
 
@@ -75,14 +75,21 @@ export default class Nutrition {
     return this.tracking && this.state[need] < shortage[need].limit && (this.state.low_time?.[need] ?? 0) >= shortage[need].grace;
   }
 
-  private nourish(satiety: number, hydration: number): void {
+  private setLevel(need: Need, value: number): void {
     const state = this.state;
-    state.satiety = Math.clamp(state.satiety + (capacity.satiety * satiety) / 100, 0, capacity.satiety);
-    state.hydration = Math.clamp(state.hydration + (capacity.hydration * hydration) / 100, 0, capacity.hydration);
-    if (state.low_time) {
-      if (state.satiety >= shortage.satiety.limit) state.low_time.satiety = 0;
-      if (state.hydration >= shortage.hydration.limit) state.low_time.hydration = 0;
-    }
+    state[need] = Math.clamp(value, 0, capacity[need]);
+    if (state.low_time && state[need] >= shortage[need].limit) state.low_time[need] = 0;
+  }
+
+  public setPercent(need: Need, percent: number): void {
+    if (!this.tracking || !Object.hasOwn(capacity, need) || !Number.isFinite(percent)) return;
+    this.setLevel(need, (capacity[need] * percent) / 100);
+    this.core.SugarCube.UIBar.update();
+  }
+
+  private nourish(satiety: number, hydration: number): void {
+    this.setLevel('satiety', this.state.satiety + (capacity.satiety * satiety) / 100);
+    this.setLevel('hydration', this.state.hydration + (capacity.hydration * hydration) / 100);
   }
 
   private drain(need: Need, seconds: number): number {
@@ -145,7 +152,7 @@ export default class Nutrition {
     const drink = !!profile.drink || item.prop_folder === 'drink' || !!item.food?.tags?.includes('drink');
     const percent = this.percent;
     // 疲劳和压力恢复只计算实际吃下或喝下的部分，避免在已经饱足时靠连点清空状态。
-    const needs = profile.satiety > 0 ? 'satiety' : 'hydration';
+    const needs = (drink && profile.hydration > 0) || profile.satiety <= 0 ? 'hydration' : 'satiety';
     const recovery = profile[needs] > 0 ? Math.clamp((100 - percent[needs]) / profile[needs], 0, 1) : 0;
     const effects: FoodEffects = { satiety: profile.satiety, hydration: profile.hydration };
     for (const stat of nativeEffects) {
