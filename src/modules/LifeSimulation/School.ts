@@ -229,6 +229,29 @@ class School {
     );
   }
 
+  public get lakeSketch() {
+    const project = V.LifeSimulation.history_project;
+    if (project.status === 'ongoing' && project.lake_notes_at && Time.days < project.deadline && !V.replayScene && !V.statFreeze && !V.frozenValues) {
+      return project.lake_sketch ?? 'delivered';
+    }
+  }
+
+  /** 两位老师在上课日的午休交接。睡过中午或一次跨过周末也按同一时刻结算。 */
+  public deliverLakeNotes(from: DateTime): void {
+    const project = V.LifeSimulation?.history_project;
+    if (project?.status !== 'ongoing' || project.lake_notes_at || V.replayScene || V.statFreeze || V.frozenValues) return;
+    if ([C.npc.Mason, C.npc.Winter].some(npc => npc.state && npc.state !== 'active')) return;
+    const lunch = new DateTime(from.year, from.month, from.day, 12);
+    if (lunch.timeStamp <= from.timeStamp) lunch.addDays(1);
+    const until = Math.min(Time.date.timeStamp, Time.startDate.addDays(project.deadline).timeStamp);
+    for (; lunch.timeStamp <= until; lunch.addDays(1)) {
+      if (Time.isSchoolDay(lunch)) {
+        project.lake_notes_at = lunch.timeStamp;
+        return;
+      }
+    }
+  }
+
   public get canSupplyDrinks(): boolean {
     return (
       this.state.role !== 'student' &&

@@ -31,7 +31,8 @@ export default class StreetLife extends Module {
       races: Races.defaults,
       stories: Stories.defaults,
       ammo: { handgun: 0, shotgun: 0, rifle: 0 },
-      smoke_bombs: 0
+      smoke_bombs: 0,
+      alley_instinct: 0
     });
   }
 
@@ -45,6 +46,10 @@ export default class StreetLife extends Module {
 
   public get reputation(): number {
     return Math.clamp(V.StreetLife.reputation + Math.min(100, (Number(V.pub_task_stat) || 0) * 5), 0, 100);
+  }
+
+  public get alleyInstinct(): boolean {
+    return (V.StreetLife?.alley_instinct ?? 0) >= 3;
   }
 
   public set reputation(value: number) {

@@ -15,6 +15,16 @@
       <<if maplebirch.get('Romance')>>
         <<deadwood-reblooms-sydney-journal>>
         <<deadwood-reblooms-robin-asylum-journal>>
+        <<set _date_texts to maplebirch.get('Equipment')?.phone.sms>>
+        <<if Time.hour lt 16 and $Romance.robin.swim_day isnot Time.days and _date_texts?.dateToday('Robin', 'swim')>>
+          <li><<lanSwitch 'You promised to meet Robin at the lemonade stand for a swim before four.' '你和罗宾约好四点前在柠檬水摊碰头，一起游泳。'>></li>
+        <</if>>
+        <<if Time.hour lt 22 and $Romance.kylar.game_day isnot Time.days and _date_texts?.dateToday('Kylar', 'game_night')>>
+          <li><<lanSwitch 'Kylar is expecting you for a game. Meet in the manor bedroom between six and ten tonight.' '今晚六点到十点，凯拉尔在庄园卧室等你一起打游戏。'>></li>
+        <</if>>
+        <<if _date_texts?.arrangement('Whitney') is 'riff'>>
+          <li><<lanSwitch 'You told Whitney you’d come round on ' '你和惠特尼约好了，'>><<deadwood-reblooms-date `new DateTime(maplebirch.get('Romance').whitney.recording.sent_at).addDays(1)`>><<lanSwitch ' to hear that guitar part. Knock at the flat on Barb Street between six and eight in the morning.' '早上六点到八点，去倒钩街的公寓听那段吉他。'>></li>
+        <</if>>
       <</if>>
       <<if maplebirch.get('LifeSimulation')>>
         <<deadwood-reblooms-life-simulation-school-journal>>
@@ -873,16 +883,16 @@
 <<widget 'deadwood-reblooms-sydney-journal'>>
   <<set _journal_sydney to maplebirch.get('Romance')?.sydney, _journal_estate to $Romance?.sydney?.estate>>
   <<if !_journal_sydney or C.npc.Sydney.init isnot 1 or !_journal_estate>><<exit>><</if>>
-  <<set _visit_pending to _journal_sydney.available and _journal_sydney.estateVisitTonight and (Time.hour gte 7 or _journal_sydney.estateVisitActive)
+  <<set _visit_pending to _journal_sydney.available and (_journal_estate.visit_day gt Time.days or (_journal_sydney.estateVisitTonight and Time.hour isnot 6))
     and _journal_estate.visit_met_day isnot _journal_estate.visit_day>>
   <<set _estate_invitation to _journal_estate.invited and !_journal_estate.visited>>
   <<set _dorm_invitation to $Romance.sydney.dorm_invited and !$Romance.sydney.dorm_visited>>
   <<if _visit_pending or _estate_invitation or _dorm_invitation>>
     <<if _visit_pending>>
-      <<if Time.hour lt 21 and !_journal_sydney.estateVisitActive>>
-        <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine tonight." '你和悉尼约好今晚九点后在多瑙河街的西里斯家见面。'>></li>
+      <<if _journal_sydney.visitChange.rescheduled>>
+        <li><<lanSwitch 'You agreed to see Sydney on ' '你和悉尼改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_day)`>><<lanSwitch ', after nine in the evening at Sirris’s house on Danube Street.' '晚上九点以后，在多瑙河街的西里斯家见面。'>></li>
       <<else>>
-        <li><<lanSwitch "Sydney is expecting you at Sirris's house on Danube Street." '悉尼正在多瑙河街的西里斯家等你。'>></li>
+        <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine in the evening." '你和悉尼约好晚上九点后在多瑙河街的西里斯家见面。'>></li>
       <</if>>
     <<elseif _estate_invitation>>
       <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>

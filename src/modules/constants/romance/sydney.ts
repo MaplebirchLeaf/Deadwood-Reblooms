@@ -69,6 +69,8 @@ export interface SydneyState {
     visit_day: number;
     /** 悉尼在约定时段接待过玩家的游戏日。 */
     visit_met_day: number;
+    /** 原约和短信里提议的游戏日。只有回信才会改动 visit_day。 */
+    visit_change?: { from: number; to: number; sirris_told?: true; status?: 'accepted' | 'declined' | 'closed' };
     /** 上次家人对话的标识。 */
     family_talk: string;
     /** 上次凯拉尔相关对话的标识。 */

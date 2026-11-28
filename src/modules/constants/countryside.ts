@@ -68,7 +68,7 @@ export interface OrchardContract {
     vehicle: number;
     damaged: number;
     insured_losses: Record<number, number>;
-    receipt?: { payment: number; refund: number; payout: number };
+    receipt?: { signed_at: number; payment: number; refund: number; payout: number; shown?: true };
   };
 }
 

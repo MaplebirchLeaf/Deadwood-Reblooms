@@ -1,9 +1,11 @@
+import Phone from './Countryside/Phone';
 import Brewing from './Countryside/Brewing';
 import LakeMason from './Countryside/LakeMason';
 import Orchard from './Countryside/Orchard';
 import Remy from './Countryside/Remy';
 
 export default function Countryside(maplebirch: typeof window.maplebirch): void {
+  Phone(maplebirch);
   Remy(maplebirch);
   Orchard(maplebirch);
   Brewing(maplebirch);

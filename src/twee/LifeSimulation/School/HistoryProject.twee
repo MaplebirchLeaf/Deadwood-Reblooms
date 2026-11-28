@@ -97,11 +97,25 @@
 <!-- 博物馆入口：处理画作考证与展览入口。草稿完成后随时可以开展，不必等到期限。 -->
 <<widget 'deadwood-reblooms-history-project-museum-options'>>
   <<if $LifeSimulation.history_project.status is 'ongoing'>>
+    <<deadwood-reblooms-history-lake-sketch 'Winter'>>
     <<if Time.days lt $LifeSimulation.history_project.deadline and $LifeSimulation.history_project.archive gt 0 and $LifeSimulation.history_project.museum is 0 >>
       <<museumicon>><<lanLink ['Examine the returned painting (1:00)', '考证交还的画作 (1:00)'] 'Deadwood Reblooms History Project Museum' >><<deadwood-reblooms-history-companion 60 'away'>><<set $LifeSimulation.history_project.companion to _history_assistant_ready>><<pass 60>><</lanLink>><br>
     <<elseif $LifeSimulation.history_project.draft gt 0 or Time.days gte $LifeSimulation.history_project.deadline>>
       <<icon 'history-project/exhibition.png'>><<lanLink ['Present the exhibition (2:00)', '举办展览 (2:00)'] 'Deadwood Reblooms History Project Exhibition' >><<pass 2 hours>><</lanLink>><br>
     <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-history-lake-sketch'>>
+  <<set _lake_sketch to maplebirch.get('LifeSimulation').school.lakeSketch>>
+  <<if _args[0] is 'Winter'>>
+    <<if _lake_sketch is 'delivered'>>
+      <<icon 'history-project/compare-sources.png'>><<lanLink ["Look at Mason's sketch", '看看梅森的草图'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'seen'>><</lanLink>><br>
+    <<elseif _lake_sketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>>
+      <<museumicon>><<lanLink ['Show Winter the two dates', '指给温特看那两个日期'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'labelled'>><<historyskill 1 'no_star'>><</lanLink>><<ghistory>><br>
+    <</if>>
+  <<elseif _lake_sketch is 'seen' and C.npc.Mason.state is 'active'>>
+    <<socialiseicon>><<lanLink ['Ask which step Mason measured from', '问梅森是从哪级台阶量的'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'explained'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -282,6 +296,7 @@
     <</if>>
 <</language>>
 <br><br>
+<<deadwood-reblooms-phone-exchange 'Winter'>>
 <<lanLink ['Continue the lesson', '继续上课'] 'History Lesson'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms History Project Kylar Check
@@ -512,6 +527,9 @@
     Your project permit gives you access to a study table in the museum store.
     The returned painting rests beneath a conservation lamp beside its frame,
     old catalogue cards and a folder of condition reports.
+    <<if $LifeSimulation.history_project.lake_notes_at>>
+      Mason's sketch lies on the next table. <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>The label you wrote with Winter gives a date for each line.<<else>>A slip of card marked “shoreline” holds one corner flat.<</if>>
+    <</if>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       The red paint deepens when the lamp dims,
       then becomes pale and watery beneath direct light. The canvas is unsigned.
@@ -529,6 +547,9 @@
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>罗宾带着笔记，在博物馆门口与你碰面。<br><br><</if>>
     项目许可让你得以使用博物馆库房里的研究桌。
     交还的画作被放在修复灯下，旁边摆着原画框、旧目录卡和一册状况记录。
+    <<if $LifeSimulation.history_project.lake_notes_at>>
+      隔壁桌上摊着梅森的草图。<<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>你和温特一起写的展签上，两条水线各有一个日期。<<else>>一张写着“岸线”的卡片压住了纸角。<</if>>
+    <</if>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       灯光变暗时，红色颜料随之浓郁。
       直射光下，它又变得苍白而水润。画布上没有署名。
@@ -550,6 +571,27 @@
 <<icon 'history-project/museum-catalogue.png'>><<lanLink ['Trust the catalogue card', '相信目录卡'] 'Deadwood Reblooms History Project Museum Finish' >><<set $phase to 1>><</lanLink>><br>
 <<if hasSexStat('exhibitionism', 2)>>
   <<icon 'history-project/display-costume.png'>><<lanLink ['Try on the display costume', '试穿展览服装'] 'Deadwood Reblooms History Project Museum Finish' >><<set $phase to 2>><</lanLink>><<exhibitionist2>><br>
+<</if>>
+
+:: Deadwood Reblooms History Project Lake Sketch
+<<effects>>
+<<switch $LifeSimulation?.history_project.lake_sketch>>
+  <<case 'seen'>>
+    <<lanSwitch 'A flight of stone steps runs down the page. A pencil line crosses the third step. A second line, dated a week later, crosses the fourth. Both dates fall on a Tuesday.' '梅森沿着纸边画了一排石阶。第一道铅笔线横过第三级，第二道横过第四级。旁边的日期差了一周，都是星期二。'>>
+    <<if currentSkillValue('history') gte 400>>
+      <<lanSwitch 'You turn the sheet over. The back is blank. You have dates for the water levels, but nothing to date the steps themselves.' '你翻过纸，背面是空的。这两个日期能给水位作证。石阶是什么时候修的，图上可没说。'>>
+    <</if>>
+  <<case 'explained'>>
+    <<npc Mason>><<person1>>
+    <<lanSwitch '“From the top,” Mason says. “There’s a chip in that first step. I put my towel there every Tuesday. The second week I had to reach down a step further to rinse my goggles.”' '“从上往下数。”梅森说，“头一级缺了个角。我每周二都把毛巾放在那儿。第二回洗泳镜，我得再往下够一级才碰得到水。”'>>
+  <<case 'labelled'>>
+    <<npc Winter>><<person1>>
+    <<lanSwitch 'Winter listens, then pushes the pencil across the table. “Third step from the top. Fourth step from the top. Put the dates beside them, would you? I’ll find a pin.” When you leave, the card is hanging beside the sketch.' '温特听完，把铅笔推到你面前。“从上数第三级、第四级。劳驾，把日期写在旁边。我去找颗图钉。”你走的时候，那张卡片已经钉在了草图旁边。'>>
+<</switch>><br><br>
+<<if $location is 'lake'>>
+  <<swimicon>><<lanLink ['Back to the lake', '回到湖中'] 'Lake Depths'>><<endevent>><</lanLink>>
+<<else>>
+  <<museumicon>><<lanLink ['Back to the museum', '回到博物馆'] 'Museum'>><<endevent>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms History Project Museum Finish
@@ -743,6 +785,7 @@
   <<set $antiquemoney += 4000>>
   <<museumAntiqueStatus 'antiquegoldpriestess' 'found'>>
 <</if>>
+<<wearProp 'antique golden priestess'>>
 <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
   <<npc Robin>><<person1>>
 <</if>>
@@ -786,8 +829,8 @@
 <br><br>
 <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
   <<loveicon>><<lanLink ['Follow Robin', '跟随罗宾'] 'Deadwood Reblooms History Project Lake Robin' >><</lanLink>><<glove 'Robin'>><br>
-  <<if $robinromance is 1>>
-    <<getinicon>><<lanLink ['Enter the air pocket with Robin', '与罗宾进入气穴'] 'Deadwood Reblooms History Project Lake Robin Hallucination' >><</lanLink>><<promiscuous2>><<kissvirginitywarning>><<NPCvirginitywarning 'Robin' 'kiss'>><br>
+  <<if $robinromance is 1 and hasSexStat('promiscuity', 2)>>
+    <<getinicon>><<lanLink ['Kiss Robin in the air pocket', '在气穴里吻罗宾'] 'Deadwood Reblooms History Project Lake Robin Hallucination'>><</lanLink>><<promiscuous2>><<kissvirginitywarning>><<NPCvirginitywarning 'Robin' 'kiss'>><br>
   <</if>>
 <<else>>
   <<swimicon 'up'>><<lanLink ['Follow the knots upward', '沿绳结上浮'] 'Deadwood Reblooms History Project Lake Solo' >><<willpower 1>><</lanLink>><<gwillpower>><br>
@@ -833,10 +876,8 @@
       <<He>> stares past your shoulder, then touches your cheek.
       "There are two of you," <<he>> says with a breathless laugh. "This one feels real."
       <span class="lewd">Your skin burns beneath <<his>> fingers. <<His>> pupils are as wide as yours.</span>
-    <<if $awareness gte 200>>
-      The spores carry a hallucinogen and something powerfully arousing.
-      <span class="red">Both of you breathed them in.</span>
-    <</if>>
+    <<if currentSkillValue('science') gte 400>>There's purple dust on the inside of both masks. That would explain why you're both seeing things.<</if>>
+    <<if $awareness gte 200>>You recognise the flush in your cheeks. It started before Robin touched you.<</if>>
     <br><br>
     <<if C.npc.Robin.dom gte 70>>
       Robin catches both your hands and holds them still.
@@ -863,10 +904,8 @@
       <<He>>越过你的肩膀望了一眼，随后触碰你的脸颊。
       “我看见了两个你。”<<he>>气息凌乱地笑道，“这个摸起来是真的。”
       <span class="lewd"><<His>>指尖下，你的皮肤滚烫。<<His>>瞳孔也像你一样扩散开来。</span>
-    <<if $awareness gte 200>>
-      孢子中既有致幻成分，也有某种强烈的催情成分。
-      <span class="red">你们两人都吸进去了。</span>
-    <</if>>
+    <<if currentSkillValue('science') gte 400>>两只面镜内侧都有紫色的粉末。难怪你们俩眼前都出了重影。<</if>>
+    <<if $awareness gte 200>>你熟悉脸颊发烫的感觉。罗宾碰你之前，你就已经脸红了。<</if>>
     <br><br>
     <<if C.npc.Robin.dom gte 70>>
       罗宾握住你的双手，让它们暂时安定下来。
@@ -886,7 +925,9 @@
       导向绳仍缠在你们的手腕上，是这间不断变形的石室中最后一条坚实的线。</span>
 <</language>>
 <br><br>
-<<loveicon>><<lanLink ['Pull Robin closer', '把罗宾拉得更近'] 'Deadwood Reblooms History Project Lake Robin Sex' >><<set $sexstart to 1>><<npcincr Robin love 1>><</lanLink>><<promiscuous3>><<glove 'Robin'>><br>
+<<if $robinromance is 1 and hasSexStat('promiscuity', 3)>>
+  <<loveicon>><<lanLink ['Be intimate with Robin', '与罗宾亲热'] 'Deadwood Reblooms History Project Lake Robin Sex'>><<set $sexstart to 1>><<npcincr Robin love 1>><</lanLink>><<promiscuous3>><<glove 'Robin'>><br>
+<</if>>
 <<swimicon 'up'>><<lanLink ['Follow the guide rope', '沿导向绳离开'] 'Deadwood Reblooms History Project Lake Robin' >><</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Robin Sex
@@ -1325,7 +1366,8 @@
       “博物馆的目录不会同意。”
     <</if>>
 <</language>>
-<br><br><<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><</lanLink>><br>
+<br><br><<museumicon>><<deadwood-reblooms-phone-exchange 'Winter'>>
+<<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><</lanLink>><br>
 
 :: Museum Golden Priestess Statuette
 <<effects>><<museumClearHint 'antiquegoldpriestess'>><<npc Winter>><<person1>>

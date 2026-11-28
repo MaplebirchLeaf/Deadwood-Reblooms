@@ -12,10 +12,9 @@
   <<if C.npc.Robin.init is 1 and !$robinmissing and $robin.timer.hurt is 0 and $Romance.robin.asylum.status isnot 'admitted' and getRobinLocation() is 'beach' and Time.hour gte 9 and Time.hour lt 16 and Weather.precipitation is 'none' and $exposed is 0 and C.npc.Robin.love gte 20 and $Romance.robin.fish_date_day isnot Time.days and canStartFishing()>>
     <<fishingRodIcon>><<lanLink ['Go fishing with Robin (0:10)', '和罗宾一起钓鱼 (0:10)'] 'Deadwood Reblooms Robin Fishing Date'>><</lanLink>><br>
   <</if>>
-  <<if maplebirch.get('Romance').robin.available and C.npc.Robin.trauma lt 80 and getRobinLocation() is 'beach'
-    and Time.hour gte 9 and Time.hour lte 16 and Weather.precipitation isnot 'rain'
-    and C.npc.Robin.love gte 20 and $Romance.robin.swim_day isnot Time.days>>
-    <<swimicon>><<lanLink ['Swim with Robin (1:00)', '和罗宾一起游泳 (1:00)'] 'Deadwood Reblooms Robin Swim Date'>><</lanLink>><br>
+  <<if maplebirch.get('Romance').robin.canSwim>>
+    <<set _swim_date to Time.hour lt 16 and isLoveInterest('Robin') and maplebirch.get('Equipment')?.phone.sms.dateToday('Robin', 'swim')>>
+    <<swimicon>><<lanLink `_swim_date ? ['Meet Robin for your swim (1:00)', '赴约，和罗宾去游泳 (1:00)'] : ['Swim with Robin (1:00)', '和罗宾一起游泳 (1:00)']` 'Deadwood Reblooms Robin Swim Date'>><</lanLink>><br>
   <</if>>
   <<if maplebirch.get('Romance').robin.available and ['orphanage', 'beach'].includes(getRobinLocation())
     and Weather.meteorShower and Time.hour gte 20 and $Romance.robin.meteor_day isnot Time.days
@@ -61,18 +60,26 @@
 
 :: Deadwood Reblooms Robin Swim Date
 <<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Romance').robin.available and C.npc.Robin.trauma lt 80 and $Romance.robin.swim_day isnot Time.days
-  and getRobinLocation() is 'beach' and Time.hour gte 9 and Time.hour lte 16
-  and Weather.precipitation isnot 'rain' and C.npc.Robin.love gte 20>>
+<<if maplebirch.get('Romance').robin.canSwim>>
   <<set $Romance.robin.swim_day to Time.days>>
-  <<lanSwitch 'Robin leaves the stall with another orphan for an hour and meets you down by the surf. The cool water knocks the breath out of you at first, until you start racing from one bobbing marker to the next. When a swell catches you both, Robin surfaces laughing, wet hair plastered to their forehead, and reaches for your hand. On the way back, Robin checks the till carefully and pays the other orphan for the shift.' '罗宾请另一位孤儿照看一小时摊位，随后到浪边与你会合。微凉的海水刚漫过脚踝时还让人打了个激灵，很快你们就比着从这只浮标游向下一只。一个大浪同时把你们卷了进去，罗宾笑着浮出水面，湿漉漉的头发贴在额前，朝你伸出手。回来时，罗宾仔细核对了钱箱，付给那位孤儿这段时间的工钱。'>>
-  <<if $Romance.robin.balloon is 'cooperate'>>
-    <br><br><<lanSwitch 'The balloon seller keeps an eye on the shared sign while you are away. Robin thanks them before taking the cart back.' '你们离开时，气球摊主也帮忙看着共同招牌。回来后，罗宾先道了谢，才重新接手推车。'>>
-  <<elseif $Romance.robin.shop>>
-    <br><br><<lanSwitch 'Robin makes a note to put the temporary staff\'s paid hour on the shop rota. The business can keep running while you take a break.' '罗宾记下临时店员的这一小时，准备写进店铺的付薪班表。你们休息时，生意也仍有人照看。'>>
+  <<if Time.hour lt 16 and isLoveInterest('Robin') and maplebirch.get('Equipment')?.phone.sms.dateToday('Robin', 'swim')>>
+    <<lanSwitch 'Robin pulls two towels out from under the counter. “That one’s yours. Hang on, I got lemon juice on it. Here, take mine.”' '罗宾从柜台底下抽出两条毛巾。“那条给你。哎，沾上柠檬汁了。你用我这条吧。”'>><br><br>
   <</if>>
-  <<pass 60>><<stress -9>><<npcincr Robin trauma -2>><<npcincr Robin love 2>><<lstress>><<lrtrauma>><<glove>>
-  <<if $passage is 'Deadwood Reblooms Robin Swim Date' and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50 and getRobinLocation() is 'beach'>>
+  <<set _buoys to currentSkillValue('swimmingskill') gte 300>>
+  <<lanSwitch 'Robin counts a few coins into another orphan’s hand to mind the stall for an hour.' '罗宾数了几个硬币给另一个孤儿，请对方看一小时摊。'>>
+  <<if $Romance.robin.balloon is 'cooperate'>>
+    <<lanSwitch 'The balloon seller pulls the sign round so the prices are still visible.' '气球摊主顺手挪了挪共用的牌子，好让客人看得见价钱。'>>
+  <<elseif $Romance.robin.shop>>
+    <<lanSwitch 'Robin pencils the orphan’s name onto the rota and tucks it under the till.' '罗宾把代班人的名字添到班表上，压在钱匣底下。'>>
+  <</if>>
+  <br><br><<lanSwitch 'Robin kicks off a shoe, hops on one foot to get the other one off, and follows you in.' '罗宾踢掉一只鞋，单脚蹦了两下才脱掉另一只，跟着你下了水。'>>
+  <<if _buoys>>
+    <<lanSwitch 'You reach the first buoy a stroke ahead. “Best of three!” Robin calls, already halfway to the next one.' '你抢先一个身位摸到浮标。“三局两胜！”罗宾喊完，已经朝下一只游出去好几米。'>>
+  <<else>>
+    <<lanSwitch 'You put your feet down when a wave catches you. Robin wades back. “Try blowing bubbles. Look.” You practise side by side where you can still feel sand under your toes.' '一个浪过来，你赶紧踩住沙底。罗宾蹚回来。“往水里吹气，你看。”你们并排练了一会儿，脚尖一伸就能站稳。'>>
+  <</if>>
+  <<physique 1>><<swimmingskilluse>><<pass 60>><<stress -9>><<npcincr Robin trauma -2>><<npcincr Robin love 2>><<lstress>><<lrtrauma>><<glove>>
+  <<if _buoys and $passage is 'Deadwood Reblooms Robin Swim Date' and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50 and getRobinLocation() is 'beach'>>
     <br><br>
     <!-- 游完泳后游过最后一个浮标，礁石挡住栈道的视线。复用摊位那套亲密链路。 -->
     <<loveicon>>

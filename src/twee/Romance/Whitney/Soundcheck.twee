@@ -1,0 +1,55 @@
+:: Deadwood Reblooms Whitney Soundcheck Widgets [widget]
+
+<<widget 'deadwood-reblooms-whitney-riff'>>
+  <<if $location is 'flats' and $Romance?.whitney and !$Romance.whitney.riff and !$combat and !$statFreeze and !$frozenValues and !$replayScene>>
+    <<set $Romance.whitney.riff to 'heard'>>
+    <br><br>
+    <<if _args[0] is 'earphones'>><<lanSwitch 'Whitney pulls the guitar out of the wardrobe and plays the bit you just heard. ' '惠特尼从衣柜里拿出吉他，照着你刚听的那段弹起来。'>><</if>>
+    <<lanSwitch 'Three notes ring out. The fourth buzzes against a fret. Whitney has another go. Same buzz. “Oh, for fuck’s sake.”' '前三个音弹得挺响，第四下却只嗡了一声。惠特尼又弹了一遍，还是卡在那儿。“操。”'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-whitney-soundcheck'>>
+  <<if $Romance?.whitney?.riff isnot 'heard' or $NPCList?.[0]?.fullDescription isnot 'Whitney' or $combat or $eventforced or $nextPassage or $nextPassageCheck or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+  <<set _riff_time to maplebirch.get('Romance').whitney.soundcheck>>
+  <<if !_riff_time>><<exit>><</if>>
+  <<set _riff_message to maplebirch.get('Romance').whitney.recording>>
+  <<if _riff_time is 'due' and $passage is 'Whitney Home Knock' and _riff_message.answer isnot 'busy'>>
+    <<icon 'whitney/music-player.png'>><<lanLink ['Hear the rest on the stairs (0:05)', '在楼梯口听完那段 (0:05)'] 'Deadwood Reblooms Whitney Soundcheck'>><</lanLink>><br>
+  <<elseif _riff_message.answer is 'busy' or _riff_time is 'over'>>
+    <<set $Romance.whitney.riff to 'met'>>
+    <<if _riff_message.answer is 'busy'>>
+      <<lanSwitch '“Prefer me with a volume button, do you?” Whitney taps your pocket. “Play it loud, at least.”' '“听录音还能给我调小声，是吧？”惠特尼拍拍你的衣兜。“好歹给我开大点。”'>>
+    <<elseif _riff_message.answer is 'coming'>>
+      <<lanSwitch '“So you do know the way.” Whitney gives you a look. “Played it for my neighbour instead. Can’t keep a bloody beat.”' '“原来你认得路啊。”惠特尼瞥了你一眼。“最后弹给楼上听了。敲个地板都敲不准拍子。”'>>
+    <<else>>
+      <<lanSwitch '“Ever play that clip I sent you?” Whitney taps four beats against your shoulder. “Listen to the last one.”' '“发你的那段听了没？”惠特尼在你肩上敲了四下。“听听最后那个音。”'>>
+    <</if>><br><br>
+  <<elseif _riff_message.answer is 'coming' and !_riff_message.discussed>>
+    <<set _riff_message.discussed to true>>
+    <<lanSwitch '“My door, yeah? The lot upstairs hear enough through the floor.”' '“可别敲到楼上去。他们隔着地板都听够了。”'>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Whitney Soundcheck
+<<set $outside to 0>><<set $location to 'flats'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+<<set _riff_host to maplebirch.get('Romance')?.whitney>>
+<<if _riff_host?.soundcheck is 'due' and $NPCList?.[0]?.fullDescription is 'Whitney' and _riff_host.recording.answer isnot 'busy'>>
+  <<set _riff_promised to _riff_host.recording.answer is 'coming'>>
+  <<run _riff_host.reunite()>>
+  <<set $Romance.whitney.riff to 'met'>><<pass 5>><<npcincr Whitney love 1>><<glove>>
+  <<language>>
+    <<option 'EN'>>
+      Whitney grabs the guitar from just inside the door and sits two steps above you. <<if _riff_promised>>“In one go, yeah? Count ’em.”<<else>>“Too hard to text back?” Whitney pats the step with one boot. “Sit down, then.”<</if>>
+      <br><br>
+      The fourth note rings clear this time. Before it dies away, someone upstairs thumps the floor twice. Whitney stamps back in time. “There you go. Got a drummer and everything.”
+    <<option 'CN'>>
+      惠特尼从门后拎出吉他，在比你高两级的台阶上坐下。<<if _riff_promised>>“要一口气弹完，是吧？数着。”<<else>>“回个短信能累着你？”惠特尼用靴尖点点台阶。“坐啊。”<</if>>
+      <br><br>
+      第四个音干干净净地响了起来。余音还没散，楼上就咚咚跺了两脚。惠特尼用鞋跟照着节奏跺回去。“听见没？连鼓手都齐了。”
+  <</language>><br><br>
+<<else>>
+  <<deadwood-reblooms-whitney-soundcheck>>
+<</if>>
+<<getouticon>><<lanLink ['Back to Barb Street (0:02)', '回倒钩街 (0:02)'] 'Barb Street'>><<endevent>><<pass 2>><</lanLink>>

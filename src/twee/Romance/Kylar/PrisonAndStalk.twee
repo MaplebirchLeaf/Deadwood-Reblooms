@@ -1,0 +1,226 @@
+:: Deadwood Reblooms Kylar Prison And Stalk Widgets [widget]
+<!-- 感知判定：诡术、兽类/鸟类敏锐感官或高警觉，决定主角能否察觉或堵住试图溜走的凯拉尔。 -->
+<<widget 'deadwood-reblooms-kylar-stalk-perception'>><<silently>>
+  <<set _kylar_stalk_noticed to ''>>
+  <<if maplebirch.get('StreetLife')?.alleyInstinct is true>>
+    <<set _kylar_stalk_noticed to 'instinct'>>
+  <<elseif ($transformationParts?.traits?.sharpEyes and $transformationParts.traits.sharpEyes isnot 'disabled'
+      and ($fox gte 2 or $cat gte 2 or $harpy gte 2))
+    or $fox gte 4 or $wolfgirl gte 4>>
+    <<set _kylar_stalk_noticed to 'tf'>>
+  <<elseif currentSkillValue('skulduggery') gte 300>>
+    <<set _kylar_stalk_noticed to 'skulduggery'>>
+  <<elseif $awareness gte 200>>
+    <<set _kylar_stalk_noticed to 'awareness'>>
+  <</if>>
+<</silently>><</widget>>
+
+<!-- 监狱线联动：凯拉尔入狱且与主角同在牢区时，可在探视/共处界面坐下来陪他一会儿。 -->
+<<widget 'deadwood-reblooms-kylar-prison-link'>>
+  <<if $Romance?.kylar and C.npc.Kylar.state is 'prison' and $prison?.kylar?.state is 'withPc'
+    and $Romance.kylar.prison_day isnot Time.days
+    and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<socialiseicon>><<lanLink ['Sit with Kylar for a moment (0:15)', '陪凯拉尔坐一会儿 (0:15)'] 'Deadwood Reblooms Kylar Prison'>><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+<!-- 街头凝视事件联动：只有具备敏锐感官、高诡术或高警觉时，才不会被公交车挡住视线而跟丢凯拉尔。 -->
+<<widget 'deadwood-reblooms-kylar-watch-link'>>
+  <<deadwood-reblooms-kylar-stalk-perception>>
+  <<if $Romance?.kylar and C.npc.Kylar.state is 'active' and _kylar_stalk_noticed
+    and $Romance.kylar.stalk_day isnot Time.days and $exposed lte 0
+    and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _kylar_stalk_noticed is 'tf'>>
+          <span class="blue">Your sharp senses catch the faint dart of Kylar's shadow slipping into a side alley just as the bus clears.</span>
+        <<elseif _kylar_stalk_noticed is 'skulduggery'>>
+          <span class="blue">Reading the blind spot behind the bus, you spot the exact alley Kylar ducked into.</span>
+        <<else>>
+          <span class="blue">Catching the reflection in a shop window across the road, you see Kylar slip into a side alley.</span>
+        <</if>>
+      <<option 'CN'>>
+        <<if _kylar_stalk_noticed is 'tf'>>
+          <span class="blue">你敏锐的感官在公交车驶过的瞬间，捕捉到了凯拉尔闪进侧巷的微弱动静。</span>
+        <<elseif _kylar_stalk_noticed is 'skulduggery'>>
+          <span class="blue">你凭借街头经验看穿了公交车后的视线盲区，一眼锁定了凯拉尔钻进的小巷。</span>
+        <<else>>
+          <span class="blue">你留意到街对面橱窗玻璃里的反光，恰好看见凯拉尔闪进了旁边的窄巷。</span>
+        <</if>>
+    <</language>>
+    <br>
+    <<socialiseicon>><<lanLink ['Cut Kylar off in the alley (0:10)', '去巷口堵住凯拉尔 (0:10)'] 'Deadwood Reblooms Kylar Stalk'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 跟踪狂线联动：仅在当面僵持且凯拉尔未直接跑开（恋人或斯德哥尔摩线，且非高嫉妒/高色欲分支）时接续。 -->
+<<widget 'deadwood-reblooms-kylar-stalk-link'>>
+  <<if $Romance?.kylar and C.npc.Kylar.state is 'active'
+    and $stalk_end is 'confront' and C.npc.Kylar.rage lt 50 and C.npc.Kylar.lust lt 60
+    and (isLoveInterest('Kylar') or $kylar.stockholm)
+    and $Romance.kylar.stalk_day isnot Time.days and $exposed lte 0
+    and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<socialiseicon>><<lanLink ['Hold Kylar back for a word (0:10)', '拦住凯拉尔说几句话 (0:10)'] 'Deadwood Reblooms Kylar Stalk'>><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Kylar Prison
+<<set $outside to 0>><<set $location to 'prison'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !$Romance?.kylar or C.npc.Kylar.state isnot 'prison' or $prison?.kylar?.state isnot 'withPc' or $Romance.kylar.prison_day is Time.days>>
+  <<lanSwitch 'Kylar is not in a state to sit with you right now.' '凯拉尔这会儿没法安静地陪你坐着。'>><br><br>
+  <<getouticon>><<lanLink ['Back', '返回'] 'Prison Kylar'>><</lanLink>><<exit>>
+<</if>>
+<<pass 15>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $passage isnot 'Deadwood Reblooms Kylar Prison'>><<exit>><</if>>
+<<set $Romance.kylar.prison_day to Time.days>>
+<<run statusCheck('Kylar')>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You sit down beside Kylar on the bench. <<He>> shifts closer at once, though <<his>> eyes flick toward the doorway every few seconds to make sure no one else is listening. <<His>> prison jumpsuit hangs loose at the collar, and <<his>> thumb is smudged grey from a stub of pencil <<he>> quickly tucks back into <<his>> pocket.
+    <br><br>
+    "I—I've been keeping track of where the guards don't look," <<he>> mutters, staring at the floor between your shoes.
+    <<if _kylarStatus.includes('Rage')>>
+      "And who keeps staring at you in the canteen. Th-they better not try anything."
+    <<else>>
+      "People here aren't clever about where they stash things. If you need somewhere quiet, I know a few spots."
+    <</if>>
+  <<option 'CN'>>
+    你在长凳上挨着凯拉尔坐下。<<He>>立刻往你这边挪近了些，眼神却每隔几秒就往门口瞟一眼，生怕有别人凑过来听。宽大的囚服领口松松垮垮地挂在肩上，<<his>>的拇指上沾了一点铅笔灰，见你看过来便飞快把半截铅笔塞回口袋。
+    <br><br>
+    “我、我记下了狱警看不见的几个死角。”<<he>>盯着你们鞋尖之间的地面小声嘟囔，
+    <<if _kylarStatus.includes('Rage')>>
+      “还有食堂里那几个老盯着你看的人。他、他们最好别乱来。”
+    <<else>>
+      “这儿的人藏东西一点也不高明。要是你想找个没人打扰的地方，我知道几个角落。”
+    <</if>>
+<</language>>
+<br><br>
+<<lanLink ['Let Kylar hold your hand for a minute', '让凯拉尔握一会儿你的手'] 'Deadwood Reblooms Kylar Prison Hand'>>
+  <<npcincr Kylar love 1>><<stress -3>>
+<</lanLink>><<glove>><<lstress>><br>
+<<lanLink ['Ask what Kylar was noting down', '问凯拉尔刚才在纸上记什么'] 'Deadwood Reblooms Kylar Prison Notes'>>
+  <<npcincr Kylar love 1>><<npcincr Kylar rage -2>>
+<</lanLink>><<glove>><<lksuspicion>>
+
+:: Deadwood Reblooms Kylar Prison Hand
+<<set $outside to 0>><<set $location to 'prison'>><<effects>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You rest your hand on the bench between you. Kylar hesitates, then curls <<his>> cold fingers awkwardly around yours, keeping <<his>> head down so <<his>> hair hides <<his>> face.
+    <br><br>
+    "J-just for a second," <<he>> mumbles, <<his>> grip tightening slightly before <<he>> forces <<himself>> to let go. "So my hands stop shaking."
+  <<option 'CN'>>
+    你把手平放在两人之间的长凳上。凯拉尔僵了一瞬，随后才笨拙地用冰凉的手指扣住你的手，低着头让碎发遮住半张脸。
+    <br><br>
+    “就、就一会儿。”<<he>>小声含糊地说，指节微微收紧了一下，又强迫自己松开，“这样手就不会一直抖了。”
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Prison Kylar'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Prison Notes
+<<set $outside to 0>><<set $location to 'prison'>><<effects>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Kylar pulls the crumpled scrap back out, <<his>> thumb covering half of a hurried sketch of your face beside a rough diagram of the yard wall and guard blind spots.
+    <br><br>
+    "I-it's nothing," <<he>> stammers, folding it up again. "Just... if anyone bothers you out in the yard, tell me which corner. I'll handle it."
+  <<option 'CN'>>
+    凯拉尔把那张揉皱的废纸又摸了出来，拇指按住半边仓促画下的你的侧脸——旁边密密麻麻标着放风场围墙和狱警视线的盲区。
+    <br><br>
+    “没、没什么。”<<he>>结结巴巴地又把纸折好，“就是……要是有人在放风场找你麻烦，告诉我是在哪个角落。剩下的我来处理。”
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Prison Kylar'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Stalk
+<<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !$Romance?.kylar or C.npc.Kylar.state isnot 'active' or $Romance.kylar.stalk_day is Time.days>>
+  <<lanSwitch 'Kylar has already slipped out of sight.' '凯拉尔已经不见踪影了。'>><br><br>
+  <<destinationeventend>><<exit>>
+<</if>>
+<<pass 10>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $passage isnot 'Deadwood Reblooms Kylar Stalk'>><<exit>><</if>>
+<<set $Romance.kylar.stalk_day to Time.days>>
+<<if $StreetLife?.alley_instinct isnot undefined>><<set $StreetLife.alley_instinct += 1>><</if>>
+<<deadwood-reblooms-kylar-stalk-perception>>
+<<run statusCheck('Kylar')>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    <<if isLoveInterest('Kylar') or $kylar.stockholm>>
+      Kylar stops short when you block <<his>> path, fidgeting with <<his>> sleeve as <<his>> eyes dart past you down the street. "You didn't have to come after me," <<he>> mumbles, <<his>> voice tight. "I-I was just making sure nobody followed you down this way."
+      <<if _kylarStatus.includes('Rage')>>
+        <<His>> jaw tightens. "W-were you meeting someone?"
+      <</if>>
+    <<else>>
+      Kylar freezes mid-step as you cut off <<his>> exit, clutching <<his>> sleeves with both hands, <<his>> face burning red.
+      <<if _kylar_stalk_noticed is 'tf'>>
+        "H-how did you even hear me?!" <<he>> gasps, <<his>> eyes darting nervously over you.
+      <<elseif _kylar_stalk_noticed is 'skulduggery'>>
+        "H-how did you know I went this way?!" <<he>> stammers, backing a step toward the alley wall.
+      <<else>>
+        "I-I wasn't—I just turned onto this street by accident, okay?" <<he>> stammers, backing a step toward the wall.
+      <</if>>
+      "You don't have to look at me like that..."
+    <</if>>
+  <<option 'CN'>>
+    <<if isLoveInterest('Kylar') or $kylar.stockholm>>
+      被你拦住去路时，凯拉尔猛地刹住脚步，手指不安地扯着袖口，视线却越过你的肩膀往街那头扫。“你不用专门追过来的……”<<he>>声音发紧地小声说，“我、我只是想确认这条路上没人跟着你。”
+      <<if _kylarStatus.includes('Rage')>>
+        <<His>>的下颌绷紧了些。“你、你刚才是不是去见什么人了？”
+      <</if>>
+    <<else>>
+      被你抢先一步堵在巷口，凯拉尔整个人都僵住了，双手死死攥着袖口，脸涨得通红。
+      <<if _kylar_stalk_noticed is 'tf'>>
+        “你、你怎么连这都能察觉到？！”<<he>>倒抽一口气，眼神慌乱地上下打量着你，
+      <<elseif _kylar_stalk_noticed is 'skulduggery'>>
+        “你、你怎么知道我往这边拐了？！”<<he>>结结巴巴地往墙根退了一步，
+      <<else>>
+        “我、我没有——我只是刚好拐进这条街的，行不行？”<<he>>结结巴巴地往墙根退了一步，
+      <</if>>
+      “你别那样看着我……”
+    <</if>>
+<</language>>
+<br><br>
+<<if _kylar_stalk_noticed is 'skulduggery'>>
+  <<skulduggery 1>>
+<</if>>
+<<lanLink ['Tell Kylar to walk beside you instead of skulking behind', '让凯拉尔走在你旁边，别躲在后面'] 'Deadwood Reblooms Kylar Stalk Walk'>>
+  <<npcincr Kylar love 1>><<npcincr Kylar rage -2>>
+<</lanLink>><<glove>><<lksuspicion>><br>
+<<lanLink ['Tell Kylar to stop following you', '让凯拉尔别再跟着你'] 'Deadwood Reblooms Kylar Stalk Warn'>>
+  <<npcincr Kylar rage 2>><<npcincr Kylar dom -1>>
+<</lanLink>><<gksuspicion>><<ldom>>
+
+:: Deadwood Reblooms Kylar Stalk Walk
+<<effects>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Kylar blinks, swallowing hard, then hesitantly steps out from the wall and falls in half a pace behind your shoulder, still glancing suspiciously at every passer-by. "O-okay," <<he>> mutters. "Just... don't walk so fast I lose you."
+  <<option 'CN'>>
+    凯拉尔眨了眨眼，用力咽了下口水，才迟疑地从墙边走出来，落到你肩后半步的位置，眼神仍警惕地打量着每一个擦肩而过的路人。“好、好吧。”<<he>>嘟囔道，“就是……别走太快，别把我甩丢了。”
+<</language>>
+<br><br>
+<<endevent>>
+<<destinationeventend>>
+
+:: Deadwood Reblooms Kylar Stalk Warn
+<<effects>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Kylar flinches, biting <<his>> lip and nodding too fast as <<he>> backs toward the alley. "I-I heard you. I'll go," <<he>> says quickly, <<his>> eyes still clinging to your face. "Just... be careful on the main road, alright?"
+  <<option 'CN'>>
+    凯拉尔缩了缩脖子，咬住嘴唇飞快地点头，一边往巷口退。“我、我知道了，我这就走。”<<he>>语速飞快地说，眼睛却还黏在你脸上，“就是……大路上人杂，你自己小心点，好吗？”
+<</language>>
+<br><br>
+<<endevent>>
+<<destinationeventend>>

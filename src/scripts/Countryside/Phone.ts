@@ -1,0 +1,140 @@
+import Relationships from '../../modules/DeadwoodReblooms/Relationships';
+import { wrap } from '../../compat/Framework';
+import type { OrchardContract } from '../../modules/constants/countryside';
+import scripts from '../../assets/countryside/phone.json';
+
+export default function Phone(core: typeof maplebirch): void {
+  const phone = core.get('Equipment')?.phone;
+  const farm = core.get('Countryside');
+  if (!phone || !farm) return;
+  const partner = () => window.isPossibleLoveInterest('Alex') && window.isLoveInterest('Alex');
+  const farmMeetings = ['Farm Love Kiss', 'Farm Phone Cuddle'];
+  core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Alex'", passage: farmMeetings });
+
+  // 连续休息时，行动段数与休息段数同步增长。中间做过农活，差值就会改变。
+  const breakShift = () => V.farm_work.time - V.farm_work.alex_relax;
+  const sameBreak = () => phone.state?.alex_break?.day === Time.days && phone.state.alex_break.shift === breakShift();
+  wrap(
+    core,
+    'farm_cottage_options',
+    function (next) {
+      const seat = phone.state?.alex_break;
+      if (
+        V.passage === 'Farm Cottage' &&
+        seat &&
+        !seat.greeted &&
+        Time.hour < 21 &&
+        V.farm_work?.alex === 'relax' &&
+        sameBreak() &&
+        phone.ready &&
+        phone.has('Alex') &&
+        partner() &&
+        C.npc.Alex.state === 'active' &&
+        !farm.orchard.farmInterrupted
+      ) {
+        seat.greeted = true;
+        phone.remember();
+        new core.SugarCube.Wikifier(this.output, phone.contacts.line('Alex', 'seat') + '<br><br>');
+      }
+      return next();
+    },
+    'storyinit'
+  );
+
+  function dockReport(order: OrchardContract) {
+    const load = order.freight;
+    if (!load?.receipt) return;
+    if (!load.receipt.shown && Time.date.timeStamp < load.receipt.signed_at + 15 * 60) return 'waiting';
+    const accepted = order.amount - load.damaged;
+    const result = load.damaged === 0 ? 'full' : accepted === 0 ? 'lost' : 'bruised';
+    return { line: 'dock_' + result + (load.receipt.payout > 0 ? '_paid' : ''), values: { accepted, damaged: load.damaged, payout: load.receipt.payout } };
+  }
+  function currentWork(): string | undefined {
+    const work = V.farm_work;
+    if (!work) return;
+    // 离开农场后原版按需结算农活。只读取当前时段，接电话不会替农场推进生产。
+    core.SugarCube.Wikifier.wikifyEval('<<farm_work_time>>');
+    if (work.time === T.farm_work_time) return work.alex;
+  }
+  function alexCanRing(): boolean {
+    const work = currentWork();
+    return !work || work === 'admin' || work === 'relax';
+  }
+  phone.contacts.add(scripts, {
+    Alex: {
+      name: '艾利克斯',
+      reaction: Relationships.conversation,
+      questions: ['cart', 'company', 'chat'],
+      known: { cart: () => !!farm.orchard.state.farm_contract || farm.orchard.state.contracts_completed > 0, company: partner },
+      spoken: (topic, reply) => {
+        if (topic !== 'company' || reply !== 'break' || !phone.state || ['Farm Cottage', 'Farm Rest', 'Deadwood Reblooms Alex Break'].includes(V.passage)) return;
+        if (sameBreak()) return phone.state.alex_break?.greeted ? undefined : 'come_over';
+        const shift = breakShift();
+        if (!Number.isFinite(shift)) return;
+        phone.state.alex_break = { day: Time.days, shift };
+        phone.remember();
+        return 'come_over';
+      },
+      present: () =>
+        C.npc.Alex.state === 'active' &&
+        ((V.passage === 'Deadwood Reblooms Orchard Alex' && farm.orchard.canTalkAlex) ||
+          (farmMeetings.includes(V.passage) && partner() && !farm.orchard.farmInterrupted && V.NPCList[0]?.fullDescription === 'Alex')),
+      incoming: () => {
+        const { orchard } = farm;
+        const order = orchard.state.farm_contract;
+        if (!order || Time.hour < 9 || Time.hour >= 16 || C.npc.Alex.state !== 'active' || orchard.farmInterrupted || !orchard.available('farm')) return;
+        if (V.location === 'alex_farm') return;
+        const receipt = order.freight?.receipt;
+        if (receipt) {
+          if (receipt.shown || Time.date.timeStamp >= receipt.signed_at + 86400) return;
+          const line = dockReport(order);
+          if (line && line !== 'waiting' && alexCanRing()) return { key: 'receipt-' + orchard.state.contract_day, line };
+          return;
+        }
+        if (order.status !== 'pending' || order.deadline !== Time.days || (order.freight && V.location === 'docks') || !alexCanRing()) return;
+        return { key: 'cart-' + orchard.state.contract_day, line: order.freight ? 'docks' : 'cart' };
+      },
+      reply: topic => {
+        if (C.npc.Alex.state !== 'active' || farm.orchard.farmInterrupted || Time.hour < 7 || Time.hour >= 20) return;
+        if (topic === 'company') {
+          if (!partner()) return 'not_today';
+          const work = currentWork();
+          if (work === 'admin' && C.npc.Alex.love >= 80) return 'desk';
+          return work === 'relax' ? 'break' : 'later';
+        }
+        const order = farm.orchard.state.farm_contract;
+        if (order?.freight?.receipt) return dockReport(order);
+        if (order?.status !== 'pending') return 'none';
+        if (order.freight) return 'loaded';
+        return 'booked';
+      }
+    },
+    Remy: {
+      name: '雷米',
+      questions: ['school', 'chat'],
+      present: () => V.passage === 'Deadwood Reblooms Remy Talk' && farm.remy.available && farm.remy.canTalk,
+      reply: () => {
+        if (C.npc.Remy.state !== 'active' || !V.remySeen?.includes('riding_school') || farm.remy.inLabour || Time.hour < 8 || Time.hour >= 20) return;
+        return Time.dayState === 'night' || Time.hour === V.closinghour ? 'closed' : 'yard';
+      }
+    },
+    Mason: {
+      name: '梅森',
+      questions: ['lake', 'waterlines', 'chat'],
+      known: { waterlines: () => core.get('LifeSimulation')?.school.lakeSketch === 'seen' },
+      present: () => V.passage === 'Deadwood Reblooms Lake Mason Sunbathe' && V.NPCList[0]?.fullDescription === 'Mason' && C.npc.Mason.state === 'active',
+      reply: topic => {
+        if (C.npc.Mason.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 21) return;
+        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.lakeSketch ? 'steps' : 'filed';
+        return Weather.isFrozen('lake') ? 'ice' : 'shore';
+      },
+      read: message => {
+        if (message.topic !== 'waterlines' || message.reply !== 'steps' || core.get('LifeSimulation')?.school.lakeSketch !== 'seen') return;
+        V.LifeSimulation.history_project.lake_sketch = 'explained';
+        // 手机短信在当前段落内读完，和已读标记一起写回该段落的存档快照。
+        const saved = (core.SugarCube.State.current?.variables.LifeSimulation as typeof V.LifeSimulation | undefined)?.history_project;
+        if (saved?.lake_sketch === 'seen') saved.lake_sketch = 'explained';
+      }
+    }
+  });
+}

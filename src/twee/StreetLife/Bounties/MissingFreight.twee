@@ -12,40 +12,50 @@
         <<set _missing_next to 'receipts', _missing_label to ['Compare the delivery slips (0:10)', '核对两张送货单 (0:10)']>>
       <<elseif _missing_stage is 'deal' and _missing_docks_open>>
         <<set _missing_next to 'returned', _missing_label to ['See if the crate came back (0:10)', '看看箱子送回来了没 (0:10)']>>
+      <<elseif _missing_stage is 'returned' and _missing_docks_open and _missing_bounties.freightContact is 'Landry' and !_missing_bounties.landryWillHelp>>
+        <<set _missing_next to 'confirmed', _missing_label to ['Ask at bay two (0:05)', '去二号口问问 (0:05)']>>
       <</if>>
     <<case 'Mer Street'>>
       <<if _missing_stage is 'receipts' and _missing_docks_open>>
         <<set _missing_next to 'witness', _missing_label to ['Ask the loading hand (0:10)', '问问搬货的工人 (0:10)']>>
       <</if>>
     <<case 'Pub Landry'>>
+      <<if !_missing_bounties.landryWillHelp>><<exit>><</if>>
       <<if ['witness', 'offer'].includes(_missing_stage)>>
         <<set _missing_next to 'offer', _missing_label to ['Ask Landry about the missing crate (0:10)', '找兰德里问那箱货 (0:10)']>>
+      <<elseif _missing_stage is 'returned' and _missing_bounties.freightContact is 'Landry'>>
+        <<set _missing_next to 'confirmed', _missing_label to ['Ask who brought the crate back (0:05)', '问问是谁把箱子送回来的 (0:05)']>>
       <</if>>
     <<case 'Police Station'>>
       <<if ['witness', 'offer'].includes(_missing_stage) and _missing_bounties.state.cooperating and !_missing_bounties.wanted
         and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station'
         and Time.betweenHours(8, 17, _args[0])>>
         <<set _missing_next to 'reported', _missing_label to ['Show Grant the receipts (0:10)', '把单据交给格兰特 (0:10)']>>
+      <<elseif _missing_bounties.freightContact is 'Grant' and _missing_street.stories.policeAvailable and Time.betweenHours(8, 17, _args[0])>>
+        <<set _missing_next to 'filed', _missing_label to ['Ask about the signature (0:05)', '问问那个签名 (0:05)']>>
       <</if>>
   <</switch>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-missing-freight-link'>>
-  <<deadwood-reblooms-missing-freight-check 10>>
+  <<set _missing_minutes to ['reported', 'returned'].includes($StreetLife?.bounties?.missing_freight) ? 5 : 10>>
+  <<deadwood-reblooms-missing-freight-check _missing_minutes>>
   <<if _missing_next>>
     <<set _missing_origin to $passage, _missing_step to _missing_next, _missing_at to Time.date.timeStamp>>
     <<if _missing_step is 'receipts'>>
       <<lanSwitch 'The receiver recognises you and pulls a slip from another delivery. “Could you look at this? Someone signed for a crate I never saw.”' '收货人认出你，从另一笔订单里抽出一张单子。“能帮我看看吗？单子上有人签了字，可这箱货我压根没见过。”'>><br>
     <</if>>
-    <<capture _missing_origin _missing_step _missing_at>>
+    <<capture _missing_origin _missing_step _missing_at _missing_minutes>>
       <<icon 'orchard/dispatch.png'>><<lanLink _missing_label>>
-        <<deadwood-reblooms-missing-freight-check 10>>
+        <<deadwood-reblooms-missing-freight-check _missing_minutes>>
         <<if $passage is _missing_origin and _missing_next is _missing_step and Time.date.timeStamp is _missing_at>>
-          <<pass 10>>
+          <<pass _missing_minutes>>
           <<deadwood-reblooms-missing-freight-check 0>>
           <<if $passage is _missing_origin and _missing_next is _missing_step>>
             <<set $StreetLife.bounties.missing_freight to _missing_step>>
-            <<if _missing_step is 'reported'>><<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + 1, 0, 100)>><</if>>
+            <<if _missing_step is 'reported'>>
+              <<set $StreetLife.bounties.freight_slip_day to Time.days, C.npc.Grant.love to Math.clamp(C.npc.Grant.love + 1, 0, 100)>>
+            <</if>>
             <<goto 'Deadwood Reblooms Street Missing Freight'>>
           <</if>>
         <</if>>
@@ -60,6 +70,8 @@
     <<case 'witness'>><ul class='journal'><li><<lanSwitch 'The loading hand sent you to Landry at the Harvest Street pub. You can also take the slips to Grant at the station.' '工人让你去丰收街的酒馆找兰德里。也可以把单据带去警察局交给格兰特。'>></li></ul>
     <<case 'offer'>><ul class='journal'><li><<lanSwitch 'Landry wants the signed slip in exchange for getting the crate back. You still have it.' '兰德里答应还货，条件是拿走签过字的那一联。单子还在你手里。'>></li></ul>
     <<case 'deal'>><ul class='journal'><li><<lanSwitch 'You left the signed slip with Landry. Go to the docks to check that the crate made it back.' '签收联已经交给兰德里。去码头看看货送回来了没。'>></li></ul>
+    <<case 'reported'>><ul class='journal'><li><<lanSwitch 'Grant kept the signed slip. Next time you see him at the station, ask what he made of the signature.' '签收联留在格兰特那里了。下次到警局，可以问问他查到了什么。'>></li></ul>
+    <<case 'returned'>><ul class='journal'><li><<if maplebirch.get('StreetLife').bounties.landryWillHelp>><<lanSwitch 'The crate turned up at bay two. Landry still has the signed slip.' '箱子在二号口找到了。签收联还在兰德里手上。'>><<else>><<lanSwitch 'The crate turned up at bay two. The receiver there might remember the driver.' '箱子在二号口找到了。那里的收货员也许还记得司机。'>><</if>></li></ul>
   <</switch>>
 <</widget>>
 
@@ -86,7 +98,7 @@
         工人把单据朝亮处转了转。“换班前，那箱又装回车上了。司机说有人来找，就让他去问兰德里。”工人把单据还给你。“丰收街那家酒馆。问店里的人就知道他坐哪儿。”你记下工人当时站的位置，以及那辆车开走的时间。
     <</language>>
   <<case 'offer'>>
-    <<set _missing_return to 'Pub Landry'>><<endevent>><<npc Landry>><<person1>>
+    <<set _missing_return to 'Pub Landry', _missing_street to maplebirch.get('StreetLife')>><<endevent>><<npc Landry>><<person1>>
     <<language>>
       <<option 'EN'>>
         Landry looks at the number for a while. “I can have it brought back. What’ve you got there, the dispatch slip?”
@@ -101,12 +113,12 @@
         <br><br>
         “那张给我。”兰德里伸出手。“另一张你留着。出去以后，你可以到码头亲眼看看。”
     <</language>><br><br>
-    <<if maplebirch.get('StreetLife')?.available>>
+    <<if _missing_street?.available and _missing_street.bounties.landryWillHelp>>
       <<icon 'orchard/dispatch.png'>><<lanLink ['Give Landry the signed slip (0:05)', '把签收联给兰德里 (0:05)']>>
-        <<if $passage is 'Deadwood Reblooms Street Missing Freight' and $StreetLife.bounties.missing_freight is 'offer' and maplebirch.get('StreetLife')?.available>>
+        <<if $passage is 'Deadwood Reblooms Street Missing Freight' and $StreetLife.bounties.missing_freight is 'offer' and _missing_street.available and _missing_street.bounties.landryWillHelp>>
           <<pass 5>>
-          <<if $passage is 'Deadwood Reblooms Street Missing Freight' and $StreetLife.bounties.missing_freight is 'offer' and maplebirch.get('StreetLife')?.available>>
-            <<set $StreetLife.bounties.missing_freight to 'deal'>>
+          <<if $passage is 'Deadwood Reblooms Street Missing Freight' and $StreetLife.bounties.missing_freight is 'offer' and _missing_street.available and _missing_street.bounties.landryWillHelp>>
+            <<set $StreetLife.bounties.missing_freight to 'deal', $StreetLife.bounties.freight_slip_day to Time.days>>
             <<goto 'Deadwood Reblooms Street Missing Freight'>>
           <</if>>
         <</if>>
@@ -134,6 +146,16 @@
         <br><br>
         “那一班压根没车进五号口。”格兰特放下听筒，把签收联和你在梅尔街记的笔记夹在一起。“箱子就算找回来了，这个签名我也得查。”
     <</language>><<glove 'Grant'>>
+  <<case 'filed'>>
+    <<set _missing_return to 'Police Station'>><<endevent>><<npc Grant>><<person1>>
+    <<lanSwitch 'Grant lays two slips side by side. “The clerk showed me how she signs a delivery. Look at the tail on that G.” On your slip it trails the other way. “She took in a crate at bay two. She’ll put her name to that one. I’m keeping this one open.”' '格兰特把两张单据并排放好。“收货员当着我的面签了一次。你看这个 G，最后一笔往哪儿拐？”你交来的那张上，笔尖拐向了另一边。“二号口那箱是她收的，她认。这一张，我还得留着查。”'>>
+  <<case 'confirmed'>>
+    <<if $location is 'docks'>>
+      <<lanSwitch 'The woman at bay two looks up from her tally. “Same driver brought it back. Made him wait while I counted.” She taps the signature at the bottom. “This one’s mine. Haven’t seen the other slip.”' '二号口的收货员从账本上抬起头。“还是那个司机送回来的。我让他等着，数清了才放他走。”她点点底下的签名。“这张是我签的。你说的另一张，我没见过。”'>>
+    <<else>>
+      <<set _missing_return to 'Pub Landry'>><<endevent>><<npc Landry>><<person1>>
+      <<lanSwitch '“Same driver took it back. The woman at bay two made him wait while she counted every piece.” Landry smiles into a glass. “Can’t blame her.” You ask for the name on the slip. The glass goes down. “I said I’d get the crate back.”' '“还是原来那个司机送回去的。二号口那女的一件一件数，让他在旁边等。”兰德里抿了口酒。“换我也要数。”你又问起签收联上的名字。杯底碰了碰桌面。“我答应你的是把货找回来。”'>>
+    <</if>>
 <</switch>><br><br>
 <<getouticon>><<lanLink `_missing_stage === 'offer' ? ['Keep the slips for now', '先把单子收好'] : ['Leave', '离开']` _missing_return>>
   <<endevent>>

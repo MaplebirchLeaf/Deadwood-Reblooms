@@ -14,7 +14,7 @@
   <<deadwood-reblooms-street-story-entry _args[0]>>
   <<deadwood-reblooms-street-bounty-link _args[0]>>
   <<set _street_jobs to maplebirch.get('StreetLife')?.jobs>>
-  <<if _street_jobs?.available and _street_jobs.state.active and _street_jobs.contract>>
+  <<if _street_jobs?.available and _street_jobs.state.active and _street_jobs.contract and !_street_jobs.suspended>>
     <<set _street_contract to _street_jobs.contract, _cargo_job to _street_jobs.state.active>>
     <<set _cargo_endpoint to [_street_contract.source, _street_contract.target].includes(_args[0])>>
     <<if (_cargo_job.stage is 'pickup' and _args[0] is _street_contract.source and _street_jobs.receiving)
@@ -30,7 +30,7 @@
 
 <<widget 'deadwood-reblooms-street-unload'>>
   <<set _street_jobs to maplebirch.get('StreetLife')?.jobs>>
-  <<if _street_jobs?.available and _street_jobs.state.active and _street_jobs.state.active.vehicle isnot null and _street_jobs.cargoHere and maplebirch.get('Transport')?.canApproach>>
+  <<if _street_jobs?.available and _street_jobs.canUnload and maplebirch.get('Transport')?.canApproach>>
     <<icon 'street/cargo-unload.png'>><<lanLink ['Unload the goods (0:05)', '卸货 (0:05)'] $passage>>
       <<if _street_jobs.act('unload')>><<pass 5>><<tiredness 2>><</if>>
     <</lanLink>><br>
@@ -55,6 +55,8 @@
       <<if _street_job.stage is 'settlement'>>
         <li class='green'><<if _street_job.id is 'bailey_delivery'>><<lanSwitch 'Delivered. Take the receipt to Bailey during visiting hours.' '送到了。趁贝利能见客时把签收单带去。'>><<else>><<lanSwitch 'Delivered. Collect your pay from Landry at the Harvest Street pub.' '送到了。回丰收街酒馆找兰德里领钱。'>><</if>></li>
         <li><<lanSwitch 'Payment due to you: ' '待领报酬：'>><<printmoney _street_job.fee>></li>
+      <<elseif _street_jobs.suspended>>
+        <li class='blue'><<lanSwitch 'You can finish this delivery with Transport enabled, or call it off with Landry.' '启用载具模块后可以继续送货，也可以找兰德里取消。'>></li>
       <<else>>
         <<if _street_contract.target is 'cafe' and !_street_jobs.cafeOpen and _street_job.stage isnot 'return'>>
           <li class='blue'>
@@ -85,13 +87,21 @@
         <<elseif _street_jobs.lost>>
           <li class='red'><<if _street_job.id is 'bailey_delivery'>><<lanSwitch 'The vehicle with the goods is missing. Find it or tell Bailey what happened.' '载货的车不见了。找回车，或去告诉贝利。'>><<else>><<lanSwitch 'The vehicle with the goods is missing. Find it or tell Landry what happened.' '载货的车不见了。找回车，或去告诉兰德里。'>><</if>></li>
         <<elseif _street_job.vehicle isnot null>>
-          <li><<lanSwitch 'The goods are in this vehicle. Bring it to the destination or unload where it’s parked.' '货在这辆车里。把车开到交货地点，或去停车的街上卸货。'>></li>
+          <<if _street_contract.requires is 'race' and _street_job.stage is 'carrying'>>
+            <li><<lanSwitch 'Keep the box in the boot until Nell signs for it.' '签收前，先把箱子留在后备厢里。'>></li>
+          <<else>>
+            <li><<lanSwitch 'The goods are in this vehicle. Bring it to the destination or unload where it’s parked.' '货在这辆车里。把车开到交货地点，或去停车的街上卸货。'>></li>
+          <</if>>
           <<if maplebirch.get('Transport')>>
             <<set _street_vehicle to _street_jobs.vehicle, _street_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _street_vehicle.model)>>
             <li><<lanSwitch 'Cargo vehicle: ' '载货车辆：'>><span class='teal'><<= maplebirch.t(_street_model.name)>></span> · <<= maplebirch.get('Transport').catalog.name(_street_vehicle.point)>></li>
           <</if>>
         <<else>>
-          <li><<lanSwitch 'You are carrying the goods.' '你正随身携带货物。'>></li>
+          <<if _street_contract.requires is 'race' and _street_job.stage is 'carrying' and !_street_jobs.expired>>
+            <li><<lanSwitch 'Load the spares into a car at the loading doors before you set off.' '出发前，在装货门边把备件装上汽车。'>></li>
+          <<else>>
+            <li><<lanSwitch 'You are carrying the goods.' '你正随身携带货物。'>></li>
+          <</if>>
         <</if>>
         <<if _street_job.handled>>
           <li>
@@ -116,7 +126,7 @@
 <<if !_street_jobs>><<lanSwitch 'No work is available.' '暂时没有差事。'>><br><<else>>
   <<if _street_jobs.available and _street_jobs.state.day isnot Math.floor(Time.days)>>
     <<set _street_jobs.state.day to Math.floor(Time.days)>>
-    <<set _street_jobs.state.board to maplebirch.get('DeadwoodReblooms').random.shuffle(_street_jobs.terms.jobs.filter(item => item.requires !== 'bailey').map(item => item.id))>>
+    <<set _street_jobs.state.board to maplebirch.get('DeadwoodReblooms').random.shuffle(_street_jobs.terms.jobs.filter(item => !['bailey', 'race'].includes(item.requires)).map(item => item.id))>>
   <</if>>
   <<language>>
     <<option 'EN'>>
@@ -137,7 +147,7 @@
         <<elseif _street_report.outcome is 'returned'>>
           Landry checks the sender's note. "They've got the goods back. I'll tell the buyer to make other arrangements." <<He>> puts the note away. "There’s no pay for this one."
         <<else>>
-          Landry puts the uncollected order aside. "All right. I'll find someone else. Tell me sooner next time. No fee for this one."
+          Landry puts the order aside. "All right. I'll find someone else. Tell me sooner next time. No fee for this one."
         <</if>>
       <<option 'CN'>>
         <<if _street_report.outcome is 'paid'>>
@@ -147,7 +157,7 @@
         <<elseif _street_report.outcome is 'returned'>>
           兰德里核对发货人的退货单。“东西收回去了，我会让买家另作安排。”<<He>>把单子收好。“这单没有报酬。”
         <<else>>
-          兰德里把还没取的订单搁到一边。“行，我再找个人。下次早点告诉我。这份就没报酬了。”
+          兰德里把订单搁到一边。“行，我再找个人。下次早点告诉我。这份就没报酬了。”
         <</if>>
     <</language>>
     <<if _street_report.outcome is 'paid' and _street_report.crew>>
@@ -165,7 +175,7 @@
         <<icon 'street/job-payment.png'>><<lanLink ['Collect your pay (0:05)', '领取报酬 (0:05)'] 'Deadwood Reblooms Street Jobs'>>
           <<if _street_jobs.act('pay')>><<pass 5>><</if>>
         <</lanLink>><br>
-      <<elseif _street_jobs.state.active.stage is 'pickup' or (_street_jobs.state.active.stage is 'return' and _street_jobs.contract.return_to is 'pub' and _street_jobs.cargoHere) or _street_jobs.lost>>
+      <<elseif _street_jobs.state.active.stage is 'pickup' or (_street_jobs.state.active.stage is 'return' and _street_jobs.contract.return_to is 'pub' and _street_jobs.cargoHere) or _street_jobs.lost or _street_jobs.suspended>>
         <<refuseicon>><<lanLink ['Tell Landry you can’t finish (0:05)', '找兰德里取消 (0:05)'] 'Deadwood Reblooms Street Jobs'>>
           <<if _street_jobs.act('cancel')>><<pass 5>><</if>>
         <</lanLink>><br>
@@ -222,7 +232,7 @@
   <<deadwood-reblooms-street-job-status>>
   <<deadwood-reblooms-street-job-environment>>
   <<if _street_job.stage is 'settlement' and $StreetLife.jobs.site is _street_contract.target>><<deadwood-reblooms-street-job-receipt>><</if>>
-  <<if _street_jobs.available and _street_jobs.cargoHere>>
+  <<if _street_jobs.available and !_street_jobs.suspended and _street_jobs.cargoHere>>
     <<if _street_job.stage is 'pickup' and $StreetLife.jobs.site is _street_contract.source and !_street_jobs.expired and _street_jobs.receiving
         and (_street_contract.target isnot 'cafe' or _street_jobs.cafeOpen)>>
       <<if _street_job.id is 'bailey_cargo'>>
@@ -238,7 +248,13 @@
       <</if>>
     <<elseif _street_job.stage is 'carrying' and $StreetLife.jobs.site is _street_contract.target and !_street_jobs.expired>>
       <<if !_street_jobs.receiving>>
-        <span class='blue'><<lanSwitch 'They can’t take the goods right now. Come back during opening hours.' '现在收不了货，等营业时再来。'>></span><br>
+        <span class='blue'>
+          <<if _street_contract.requires is 'race'>>
+            <<lanSwitch 'Nell takes deliveries from 8 pm to 4 am, when the meet is on.' '赛会照常举办时，内尔会在晚上八点到凌晨四点收货。'>>
+          <<else>>
+            <<lanSwitch 'They can’t take the goods right now. Come back during opening hours.' '现在收不了货，等营业时再来。'>>
+          <</if>>
+        </span><br>
       <<else>>
         <<deadwood-reblooms-street-job-handover>>
         <<deadwood-reblooms-street-job-resolution>>
@@ -250,6 +266,8 @@
               <span class='blue'><<lanSwitch 'They close before you can finish the handover.' '快关门了，来不及交货。'>></span><br>
             <<case 'expired'>>
               <span class='red'><<lanSwitch 'The deadline will pass before you can finish the handover.' '交接还没办完就会超过期限。'>></span><br>
+            <<case 'vehicle'>>
+              <span class='blue'><<lanSwitch 'Bring the car you loaded at the industrial doors.' '得把在工业区装好货的汽车开来。'>></span><br>
             <<default>>
               <<lanSwitch 'Pay for this delivery: ' '现在交货可得：'>><<printmoney _street_jobs.handoverFee>><br>
               <<if _street_job.issue is 'recognised'>>
@@ -267,9 +285,11 @@
     <</if>>
     <<if ['carrying', 'return'].includes(_street_job.stage)>>
       <<if _street_job.vehicle isnot null>>
-        <<icon 'street/cargo-unload.png'>><<lanLink ['Unload the goods (0:05)', '卸货 (0:05)'] 'Deadwood Reblooms Street Cargo'>>
-          <<if _street_jobs.act('unload')>><<pass 5>><<tiredness 2>><</if>>
-        <</lanLink>><br>
+        <<if _street_jobs.canUnload>>
+          <<icon 'street/cargo-unload.png'>><<lanLink ['Unload the goods (0:05)', '卸货 (0:05)'] 'Deadwood Reblooms Street Cargo'>>
+            <<if _street_jobs.act('unload')>><<pass 5>><<tiredness 2>><</if>>
+          <</lanLink>><br>
+        <</if>>
       <<else>>
         <<for _street_vehicle range _street_jobs.vehicles>>
           <<capture _street_vehicle>>

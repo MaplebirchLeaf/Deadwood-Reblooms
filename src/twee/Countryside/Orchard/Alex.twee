@@ -6,11 +6,35 @@
   <<npc Alex>><<person1>>
   <<language>>
     <<option 'EN'>>
-    Alex comes out with a pencil still tucked behind <<his>> ear. "Everything all right?" <<He>> looks over the trees, then back at you. "Ah. You wanted company. That's a better sort of interruption."
+    Alex comes out with a pencil tucked behind <<his>> ear and takes a seat on the step. "Everything all right?" <<He>> shuffles over to make room for you.
     <<option 'CN'>>
-    艾利克斯走出来，耳后还夹着一支铅笔。“都还好吧？”<<He>>先看了一圈果树，才回头看你。“噢，你是想找人陪陪。这样打断我倒挺好。”
+    艾利克斯耳后夹着支铅笔，出来坐在台阶上。“怎么啦？”<<He>>往旁边挪了挪，给你让出个位置。
   <</language>><br><br>
+  <<deadwood-reblooms-phone-exchange 'Alex'>>
   <div id='deadwood-reblooms-orchard-alex'>
+    <<set _orchard_receipt to _orchard_alex.freight.contract?.freight?.receipt>>
+    <<if _orchard_receipt and !_orchard_receipt.shown>>
+      <<set _signed_at to _orchard_receipt.signed_at>>
+      <<capture _signed_at>>
+        <<icon 'orchard/dispatch.png'>><<linkreplace `lanSwitch('Show Alex the signed slip', '给艾利克斯看签收单')`>>
+          <<set _order to _orchard_alex.freight.contract>>
+          <<if _orchard_alex.canTalkAlex and C.npc.Alex.state is 'active' and !$nextPassage and !$nextPassageCheck and !$eventforced and _order?.freight?.receipt?.signed_at is _signed_at and !_order.freight.receipt.shown>>
+            <<set _order.freight.receipt.shown to true>>
+            <<language>>
+              <<option 'EN'>>
+                <<if _order.freight.damaged is _order.amount>>"None at all?" Alex lets out a long breath and pencils in a zero. "I'll speak to the buyer."
+                <<elseif _order.freight.damaged>>Alex runs a finger down the slip. "<<= _order.amount - _order.freight.damaged>>, then." <<He>> copies the figure beside the buyer's name.
+                <<else>>"That's the lot." Alex ticks off the last crate in <<his>> book.<</if>> <<He>> folds the slip along its crease and hands it back.
+              <<option 'CN'>>
+                <<if _order.freight.damaged is _order.amount>>“一颗都没收？”艾利克斯长长地出了口气，在账本上写了个零。“买家那边我去说。”
+                <<elseif _order.freight.damaged>>艾利克斯用手指顺着单子往下找。“收了 <<= _order.amount - _order.freight.damaged>> 个，是吧。”<<He>>把数目抄在买家名字旁边。
+                <<else>>“齐了。”艾利克斯在账本上最后一筐旁边打了个勾。<</if>><<He>>顺着折痕把单子折好，还给你。
+            <</language>>
+            <<run updateMoment()>>
+          <</if>>
+        <</linkreplace>><br>
+      <</capture>>
+    <</if>>
     <<if !_orchard_alex.state.known.includes('quince')>>
       <<foodstufficon 'quince'>><<linkreplace `lanSwitch('Ask Alex for quince seeds', '向艾利克斯要榅桲种子')`>>
         <<farm_work_update>>

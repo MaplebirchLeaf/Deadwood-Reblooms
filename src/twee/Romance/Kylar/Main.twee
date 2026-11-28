@@ -2,12 +2,13 @@
 
 <!-- 原版首次借宿会被凯拉尔的父母带走。只有经历过该事件，才出现常规留宿入口。 -->
 <<widget 'deadwood-reblooms-kylar-bedroom-links'>>
-  <<set $_kylar_expansion to maplebirch.get('Romance')?.kylar>>
-  <<if $_kylar_expansion and $kylar_sleep_abduction is 1 and $Romance?.kylar>>
-    <<set _kylar_at_manor to $_kylar_expansion.atManor>>
+  <<set _kylar_expansion to maplebirch.get('Romance')?.kylar>>
+  <<if _kylar_expansion and $kylar_sleep_abduction is 1 and $Romance?.kylar>>
+    <<set _kylar_at_manor to _kylar_expansion.atManor>>
     <<if !$Romance.kylar.stay_invited and isLoveInterest('Kylar') and _kylar_at_manor>>
       <<socialiseicon 'ask'>><<lanLink ['Ask Kylar if you can stay again', '问凯拉尔以后能否留宿'] 'Deadwood Reblooms Kylar Stay Invitation'>><</lanLink>><br><br>
     <<elseif $Romance.kylar.stay_invited>>
+      <<deadwood-reblooms-phone-exchange 'Kylar'>>
       <<language>>
         <<option 'EN'>>
           A space beside Kylar's bed has been cleared for your things. Kylar left a folded blanket there.
@@ -18,7 +19,7 @@
         <span class='red'><<lanSwitch "You leave Kylar's bed as it is." '你没有动凯拉尔的床铺。'>></span><br>
       <<elseif !($earSlime.event and $earSlime.noSleep)>>
         <<bedicon 'kylar'>><<lanLink ['Strip and get in bed', '脱衣上床'] 'Deadwood Reblooms Kylar Bed'>><<undressSleep 'kylar manor bed'>><</lanLink>><br>
-        <<run $_kylar_expansion.openWardrobe()>>
+        <<run _kylar_expansion.openWardrobe()>>
         <<set $storeLocation to 'kylar manor bed'>>
         <<wardrobeSelection true>>
         <<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
@@ -38,7 +39,8 @@
       <<wardrobeicon>><<lanLink ['Your clothes', '你的衣物'] 'Deadwood Reblooms Kylar Wardrobe'>><</lanLink>><br>
       <<mirroricon>><<lanLink ['Mirror', '镜子'] 'Deadwood Reblooms Kylar Mirror'>><<preMirror>><</lanLink>><br>
       <<if _kylar_at_manor and isLoveInterest('Kylar') and !pcAreArmsBound('both') and $Romance.kylar.game_day isnot Time.days>>
-        <<icon 'robin-controller.png'>><<lanLink ['Play a game with Kylar (0:20)', '和凯拉尔玩游戏 (0:20)'] 'Deadwood Reblooms Kylar Game'>><</lanLink>><br>
+        <<set _game_date to Time.hour gte 18 and Time.hour lt 22 and maplebirch.get('Equipment')?.phone.sms.dateToday('Kylar', 'game_night')>>
+        <<icon 'robin-controller.png'>><<lanLink `_game_date ? ['Take the controller Kylar saved for you (0:20)', '接过凯拉尔留给你的手柄 (0:20)'] : ['Play a game with Kylar (0:20)', '和凯拉尔玩游戏 (0:20)']` 'Deadwood Reblooms Kylar Game'>><</lanLink>><br>
       <</if>>
       <<if _kylar_at_manor and isLoveInterest('Kylar') and $Romance.kylar.notes_day isnot Time.days>>
         <<schoolicon 'library'>><<lanLink ["Sort through Kylar's notes (0:20)", '陪凯拉尔整理笔记 (0:20)'] 'Deadwood Reblooms Kylar Notes'>><</lanLink>><br>

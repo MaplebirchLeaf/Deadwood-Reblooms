@@ -30,6 +30,7 @@
 
 <!-- 接在原版敲门页面的开门对白之后，不重复倒钩街的公寓入口。 -->
 <<widget 'deadwood-reblooms-whitney-flats-link'>>
+  <<if ['dawn', 'day'].includes(Time.dayState)>><<deadwood-reblooms-whitney-soundcheck>><</if>>
   <<if $whitneyromance is 1 and ['active', 'rescued'].includes(C.npc.Whitney.state)
     and C.npc.Whitney.love gte 20
     and (Time.dayState is 'dawn' or (Time.dayState is 'day' and Weather.precipitation is 'none' and !Time.schoolDay and ![3, 6, 7].includes(Time.weekDay)))
@@ -76,6 +77,7 @@
       惠特尼靠着床架歪坐着，耳朵里塞着一只耳机，脚尖在地板上敲出急促的节拍。松动的耳塞里漏出微弱的吉他声。
       见你盯着播放器看，<<he>>一把扯下耳机，把线绕在指节上。“干嘛，你也想听？”
   <</language>><br><br>
+  <<deadwood-reblooms-phone-exchange 'Whitney'>>
   <<socialiseicon>><<lanLink ['Ask Whitney what song this is', '问惠特尼这是什么歌'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-ask'>><</lanLink>><br>
   <<loveicon>><<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>><br>
   <<if isLoveInterest('Whitney')>>
@@ -135,6 +137,7 @@
         <</if>>
     <</language>>
   <</if>>
+  <<deadwood-reblooms-whitney-riff 'earphones'>>
 <</if>>
 <br><br><<getouticon>><<lanLink ['Return to the room', '返回房间'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 
@@ -213,6 +216,7 @@
         “哟，我们的裁判来了。”惠特尼咧嘴笑了。“还欠我一分呢。”
       <</if>>
   <</language>><br><br>
+  <<deadwood-reblooms-whitney-soundcheck>>
   <<socialiseicon>><<lanLink ['Ask how things are going', '问问近况'] 'Deadwood Reblooms Whitney Aftercare Answer'>>
     <<if $passage is 'Deadwood Reblooms Whitney Aftercare' and $phase is 'whitney-aftercare-open'>><<set $phase to 'whitney-aftercare-space'>><</if>>
   <</lanLink>><br>
@@ -297,6 +301,7 @@
   <<else>>
   <<set $Romance.whitney.pier_day to Time.days>>
   <<npc Whitney>><<person1>>
+  <<deadwood-reblooms-whitney-soundcheck>>
   <<language>>
     <<option 'EN'>>
       <<if Weather.precipitation is 'rain'>>
@@ -392,6 +397,7 @@
   <<pass 5>>
   <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'flats' or $passage isnot 'Deadwood Reblooms Whitney Flats' or !['active', 'rescued'].includes(C.npc.Whitney.state)>><<exit>><</if>>
   <<set $Romance.whitney.flats_day to Time.days>>
+  <<run maplebirch.get('Romance').whitney.reunite()>>
   <<npc Whitney>><<person1>>
   <<if $Romance.whitney.rescued>>
     <<language>>

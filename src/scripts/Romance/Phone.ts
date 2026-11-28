@@ -1,0 +1,123 @@
+import Relationships from '../../modules/DeadwoodReblooms/Relationships';
+import scripts from '../../assets/romance/phone.json';
+
+export default function Phone(core: typeof maplebirch): void {
+  const phone = core.get('Equipment')?.phone;
+  const romance = core.get('Romance');
+  if (!phone || !romance) return;
+  const { robin, sydney, whitney, kylar } = romance;
+  phone.contacts.add(scripts, {
+    Robin: {
+      name: '罗宾',
+      reaction: Relationships.conversation,
+      call: 'Deadwood Reblooms Robin Phone Call',
+      exchange: 'gift',
+      questions: ['swim', 'cancel_date', 'where', 'check_in', 'chat'],
+      present: () => robin.available && ['Robin Options', "Robin's Room Entrance"].includes(V.passage) && window.getRobinLocation() === 'orphanage',
+      reply: () => {
+        if (!robin.available) return;
+        const place = window.getRobinLocation();
+        if (place && ['orphanage', 'beach', 'park', 'shop'].includes(place)) return place;
+      },
+      actions: {
+        swim: {
+          available: () =>
+            robin.canSwim && Time.hour < 16 && window.isLoveInterest('Robin') && V.robinlemonadeintro === 1 && !V.withRobin && V.passage !== "Robin's Lemonade" && !phone.sms.arrangement('Robin'),
+          send: () => 'yes'
+        },
+        cancel_date: { available: () => Time.hour < 16 && robin.state.swim_day !== Time.days && phone.sms.dateToday('Robin', 'swim'), send: () => 'ok' }
+      },
+      invitation: {
+        next: last => {
+          const state = phone.state!;
+          if (last.unread || Time.hour < 9 || Time.hour >= 15 || V.withRobin || state.invited_after_shift === robin.state.market_day || phone.sms.dateToday('Robin', 'swim')) return;
+          const stall = robin.market.stall;
+          if (!stall || V.location === stall || (stall === 'beach' ? V.robinlemonadeintro : V.robinchocolateintro) !== 1) return;
+          state.invited_after_shift = robin.state.market_day;
+          return stall;
+        },
+        open: message => (message.topic === 'beach' || message.topic === 'park') && new DateTime(message.sent_at).dayDifference(Time.date) === 0 && robin.market.stall === message.topic
+      }
+    },
+    Sydney: {
+      name: '悉尼',
+      reaction: Relationships.conversation,
+      exchange: 'gift',
+      questions: ['visit', 'invite', 'chat'],
+      known: { visit: () => V.Romance.sydney.estate.visit_day > Time.days || (sydney.estateVisitTonight && Time.hour !== 6 && V.Romance.sydney.estate.visit_met_day !== Time.days) },
+      present: () => V.passage === 'Deadwood Reblooms Sirris Estate Hall' && sydney.available && V.sydneyromance === 1 && V.Romance.sydney.estate.invited && T.sydney_at_estate === true,
+      incoming: () => {
+        const estate = V.Romance.sydney.estate;
+        if (Time.hour !== 21 || !estate.invited || !sydney.estateVisitActive || estate.visit_met_day === Time.days || V.location === 'sirris_estate' || !sydney.available || V.sydneyromance !== 1)
+          return;
+        const presence = sydney.estatePresence;
+        if (presence.sydney) return { key: 'visit-' + estate.visit_day, line: presence.sirris ? 'papers' : 'gate' };
+      },
+      reply: () => {
+        if (!sydney.available || V.sydneyromance !== 1 || Time.schoolTime || Time.hour < 7 || Time.hour >= 22) return;
+        if (V.Romance.sydney.estate.visit_day > Time.days) return 'moved';
+        if (sydney.visitChange.held) return 'chores';
+        if (!sydney.estateVisitTonight) return 'later';
+        if (V.Romance.sydney.estate.visit_met_day === Time.days) return 'visited';
+        if (!sydney.estateVisitActive) return 'tonight';
+        return sydney.estatePresence.sydney ? 'home' : 'away';
+      },
+      actions: {
+        invite: {
+          available: () =>
+            Time.hour >= 17 && Time.hour < 21 && V.sydneyromance === 1 && window.isLoveInterest('Sydney') && V.Romance.sydney.estate.invited && sydney.available && sydney.visitChange.free,
+          send: () => (sydney.arrangeVisit('phone') ? 'tonight' : 'busy')
+        }
+      },
+      invitation: { open: message => sydney.visitChange.open(message), answer: (message, coming) => sydney.visitChange.answer(message, coming) }
+    },
+    Whitney: {
+      name: '惠特尼',
+      reaction: Relationships.conversation,
+      exchange: 'either',
+      questions: ['track', 'chat'],
+      known: { track: () => V.Romance.whitney.music_day >= 0 },
+      present: () => V.passage === 'Deadwood Reblooms Whitney Music' && whitney.available && V.Romance.whitney.music_day === Time.days && V.NPCList[0]?.fullDescription === 'Whitney',
+      reply: () => (whitney.available && !Time.schoolTime && Time.hour >= 9 && Time.hour < 23 ? 'guitar' : undefined),
+      recording: { topic: 'riff', file: 'recordings/whitney/riff.mp3' },
+      invitation: {
+        next: () => {
+          if (V.Romance.whitney.riff !== 'heard' || Time.hour < 16 || Time.hour >= 22 || !whitney.available || (V.whitney_home_stage ?? 0) < 3 || V.frozenValues) return;
+          if (V.location !== 'flats' && !V.NPCList?.some((npc: { fullDescription?: string }) => npc?.fullDescription === 'Whitney') && !whitney.recording) return 'riff';
+        },
+        open: message => {
+          if (message.topic !== 'riff') return false;
+          const when = whitney.soundcheck;
+          return when === 'waiting' || when === 'due';
+        }
+      }
+    },
+    Kylar: {
+      name: '凯拉尔',
+      reaction: Relationships.conversation,
+      exchange: 'either',
+      questions: ['game_night', 'cancel_date', 'save', 'chat'],
+      known: { save: () => V.Romance.kylar.game_day >= 0 || phone.sms.dateToday('Kylar', 'game_night') },
+      present: () => V.passage === 'Manor Kylar Room' && Time.hour >= 18 && kylar.atManor && !!V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar'),
+      actions: {
+        game_night: { available: () => kylar.gameTonight && !Time.schoolTime && Time.hour >= 15 && Time.hour < 20 && V.passage !== 'Manor Kylar Room', send: () => 'yes' },
+        cancel_date: { available: () => Time.hour < 22 && V.Romance.kylar.game_day !== Time.days && phone.sms.dateToday('Kylar', 'game_night'), send: () => 'ok' }
+      },
+      reply: () => {
+        if (C.npc.Kylar.state !== 'active' || !window.isLoveInterest('Kylar') || Time.schoolTime || Time.hour < 8 || Time.hour >= 23) return;
+        if (V.Romance.kylar.game_day < 0) return 'spare_pad';
+        return C.npc.Kylar.rage >= 50 ? 'exclusive' : 'saved';
+      }
+    },
+    Sirris: {
+      name: '西里斯',
+      questions: ['home', 'chat'],
+      present: () => V.passage === 'Deadwood Reblooms Sirris Estate Hall' && V.Romance.sydney.estate.invited && T.sirris_at_estate === true && C.npc.Sirris.state === 'active',
+      reply: () => {
+        if (C.npc.Sirris.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 23) return;
+        return sydney.estatePresence.sirris ? 'in' : 'out';
+      }
+    }
+  });
+  core.tool.inject({ widgetPassage: { 'Widgets Robin': [{ src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-phone-gift>>\n\t\t', expected: 1 }] } });
+}

@@ -10,6 +10,10 @@ class Kylar {
     return this.available && (Time.hour >= 18 || window.getKylarLocation().area === 'manor_bedroom');
   }
 
+  public get gameTonight(): boolean {
+    return this.available && V.kylar_sleep_abduction === 1 && V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar') && V.Romance.kylar.game_day !== Time.days;
+  }
+
   public get canGarden(): boolean {
     return this.available && V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar') && !Time.schoolTime && Time.hour >= 8 && Time.hour < 9;
   }

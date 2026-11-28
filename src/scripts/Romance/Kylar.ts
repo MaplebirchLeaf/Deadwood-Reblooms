@@ -7,7 +7,9 @@ export default function Kylar(maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-kylar-bathroom-link', passage: 'Manor Hall' },
     { widget: 'deadwood-reblooms-kylar-yard-link', passage: 'Manor Garden' },
     { widget: 'deadwood-reblooms-kylar-sketch-link', passage: 'Kylar Park' },
-    { widget: 'deadwood-reblooms-kylar-pregnancy-link', passage: 'Manor Kylar Room' }
+    { widget: 'deadwood-reblooms-kylar-pregnancy-link', passage: 'Manor Kylar Room' },
+    { widget: 'deadwood-reblooms-kylar-prison-link', passage: 'Prison Kylar' },
+    { widget: 'deadwood-reblooms-kylar-stalk-link', passage: 'Street Kylar Stalk Finish' }
   );
 
   maplebirch.tool.inject({
@@ -21,6 +23,13 @@ export default function Kylar(maplebirch: typeof window.maplebirch): void {
       ]
     },
     widgetPassage: {
+      'Widgets Street': [
+        {
+          srcmatch: /<<widget "kylarWatchStaring">>[\s\S]*?(?=<<destinationeventend>>)/,
+          applyafter: '<<deadwood-reblooms-kylar-watch-link>>\n\t',
+          expected: 1
+        }
+      ],
       'Widgets Wardrobe': [
         {
           src: '<<case "Farm Wardrobe">>',

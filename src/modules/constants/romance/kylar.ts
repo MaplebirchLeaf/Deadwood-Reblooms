@@ -25,6 +25,10 @@ export interface KylarState {
   yard_intimacy: number;
   /** 上次查看素描本时的回应。 */
   sketch_response: '' | 'wait' | 'praise' | 'draw' | 'leave';
+  /** 上次在监狱探望或陪伴凯拉尔的游戏日，-1 表示尚未发生。 */
+  prison_day: number;
+  /** 上次在街头跟踪事件后叫住凯拉尔的游戏日，-1 表示尚未发生。 */
+  stalk_day: number;
 }
 
 export const DEFAULT_KYLAR_STATE: KylarState = {
@@ -40,5 +44,7 @@ export const DEFAULT_KYLAR_STATE: KylarState = {
   yard_day: -1,
   yard_intimacy: -1,
   sketch_day: -1,
-  sketch_response: ''
+  sketch_response: '',
+  prison_day: -1,
+  stalk_day: -1
 };

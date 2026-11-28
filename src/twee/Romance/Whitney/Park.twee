@@ -1,0 +1,132 @@
+:: Deadwood Reblooms Whitney Park Widgets [widget]
+<!-- 公园喷泉联动：白天惠特尼在公园时，按是否确立恋爱关系分别提供霸凌挑衅或喷泉消磨时光的日常互动。 -->
+<<widget 'deadwood-reblooms-whitney-park-link'>>
+  <<if $Romance?.whitney and $location is 'park' and Time.dayState is 'day'
+    and ['active', 'rescued'].includes(C.npc.Whitney.state)
+    and $Romance.whitney.park_day isnot Time.days and $exposed lte 0>>
+    <<if $whitneyromance is 1>>
+      <<socialiseicon>><<lanLink ['Mess around by the fountain (0:15)', '在喷泉边陪惠特尼消磨时间 (0:15)'] 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
+    <<else>>
+      <<socialiseicon>><<lanLink ['Approach Whitney by the fountain (0:15)', '走到喷泉边的惠特尼跟前 (0:15)'] 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Whitney Park
+<<set $outside to 1>><<set $location to 'park'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !$Romance?.whitney or $location isnot 'park' or Time.dayState isnot 'day' or !['active', 'rescued'].includes(C.npc.Whitney.state) or $Romance.whitney.park_day is Time.days>>
+  <<lanSwitch 'Whitney has already moved on from the fountain.' '惠特尼已经离开喷泉边了。'>><br><br>
+  <<endevent>><<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>><<exit>>
+<</if>>
+<<pass 15>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $passage isnot 'Deadwood Reblooms Whitney Park'>><<exit>><</if>>
+<<set $Romance.whitney.park_day to Time.days>>
+<<run maplebirch.get('Romance').whitney.reunite()>>
+<<set _whitney_sheltering to Weather.precipitation isnot 'none' or Weather.isSnow>>
+<<npc Whitney>><<person1>>
+<<if $whitneyromance is 1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _whitney_sheltering>>
+        Whitney spots you crossing the wet path and flicks <<his>> ash out from under the shelter of the trees. Before you can say a word, <<he>> hooks an arm around your shoulders and pulls you against the trunk beside <<him>>, glaring at a passing pedestrian until they hurry away.
+      <<else>>
+        Whitney spots you crossing the stone paving and flicks <<his>> ash into the fountain basin. Before you can say a word, <<he>> hooks an arm around your shoulders and drags you down onto the damp stone rim beside <<him>>, glaring at a passing pedestrian until they hurry away.
+      <</if>>
+      <br><br>
+      "Took you long enough," <<he>> mutters, thumbing your collarbone like <<he>> owns the place. "This whole park's boring when I don't have you around to mess with."
+    <<option 'CN'>>
+      <<if _whitney_sheltering>>
+        惠特尼一眼就看见你踩着湿漉漉的小路走过来，随手把烟灰弹到树荫外。你还没来得及开口，<<he>>已经伸手勾住你的肩膀，把你拉到树干旁挨着站好，顺便瞪跑了一个多看两眼的路人。
+      <<else>>
+        惠特尼一眼就看见你踩着石板路走过来，随手把烟灰弹进喷泉池里。你还没来得及开口，<<he>>已经伸手勾住你的肩膀，把你拉到湿凉的石沿上挨着坐下，顺便瞪跑了一个多看两眼的路人。
+      <</if>>
+      <br><br>
+      “磨磨蹭蹭的。”<<he>>嘟囔着，拇指理所当然地摩挲着你的锁骨，“没你在旁边让我折腾，这破公园无聊死了。”
+  <</language>>
+  <br><br>
+  <<lanLink ["Lean against Whitney's shoulder", '靠在惠特尼肩上'] 'Deadwood Reblooms Whitney Park Lean'>>
+    <<npcincr Whitney love 1>><<stress -4>>
+  <</lanLink>><<glove>><<lstress>><br>
+  <<lanLink ['Tease Whitney about hogging the whole spot', '调侃惠特尼把这儿全占了'] 'Deadwood Reblooms Whitney Park Tease'>>
+    <<npcincr Whitney love 1>><<npcincr Whitney lust 1>>
+  <</lanLink>><<glove>><<glust>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _whitney_sheltering>>
+        Whitney is leaning against a tree near the fountain with a bored scowl, keeping out of the weather. The moment you step within reach, <<he>> pushes off the trunk and blocks your path, looking you up and down with a smirk.
+      <<else>>
+        Whitney is lounging against the stone rim of the fountain, tossing pebbles into the water with a bored scowl. The moment you step within reach, <<he>> pushes off the stone and blocks your path, looking you up and down with a smirk.
+      <</if>>
+      <br><br>
+      "Well, look who wandered into my territory," <<he>> drawls, stepping close enough that your shoes nearly touch. "Didn't say you could walk past without paying a toll, slut."
+    <<option 'CN'>>
+      <<if _whitney_sheltering>>
+        惠特尼正百无聊赖地靠在喷泉旁的树下躲避天气，皱着眉往外张望。你刚走近几步，<<he>>便直起身挡住去路，嘴角挂着坏笑把你从头到脚打量了一遍。
+      <<else>>
+        惠特尼正百无聊赖地靠在喷泉石沿上，往水池里丢石子。你刚走近几步，<<he>>便直起身挡住去路，嘴角挂着坏笑把你从头到脚打量了一遍。
+      <</if>>
+      <br><br>
+      “哟，看看是谁自己撞进我的地盘了。”<<he>>拖长了调子逼近一步，鞋尖几乎顶到你的鞋，“我可没准你白白从这儿走过去，贱货。”
+  <</language>>
+  <br><br>
+  <<lanLink ['Shove back and talk back', '顶回去'] 'Deadwood Reblooms Whitney Park Pushback'>>
+    <<npcincr Whitney dom -1>><<npcincr Whitney love 1>><<stress -2>>
+  <</lanLink>><<ldom>><<glove>><<lstress>><br>
+  <<lanLink ['Keep your head down and endure it', '低头忍过去'] 'Deadwood Reblooms Whitney Park Yield'>>
+    <<npcincr Whitney dom 1>><<npcincr Whitney lust 1>><<stress 3>>
+  <</lanLink>><<gdom>><<glust>><<gstress>>
+<</if>>
+
+:: Deadwood Reblooms Whitney Park Lean
+<<set $outside to 1>><<set $location to 'park'>><<effects>>
+<<npc Whitney>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You let your weight settle against Whitney's shoulder. <<He>> scoffs—"Needy, aren't you?"—but shifts <<his>> arm so it sits more comfortably around your waist, keeping you pressed right against <<his>> side while the fountain splashes behind you.
+  <<option 'CN'>>
+    你干脆把重心靠向惠特尼的肩头。<<He>>嗤了一声——“真黏人。”——可胳膊却顺势往你腰间挪了挪，让你靠得更稳，水花在你们身后淅淅沥沥地响着。
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Park Tease
+<<set $outside to 1>><<set $location to 'park'>><<effects>>
+<<npc Whitney>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Whitney grins and pinches your chin, tilting your face up until your eyes meet. "Everything in this park is mine," <<he>> says, <<his>> voice dropping to a low rumble against your ear. "And that goes double for you."
+  <<option 'CN'>>
+    惠特尼咧嘴一笑，伸手捏住你的下巴抬起来，逼着你和<<he>>对视。“这座公园里什么都是老子的。”<<he>>贴近你耳边压低声音，“你更是。”
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Park Pushback
+<<set $outside to 1>><<set $location to 'park'>><<effects>>
+<<npc Whitney>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You shove <<his>> shoulder back and tell <<him>> to find someone else to bother. Whitney's eyes flash; <<he>> grabs your collar for half a second, then lets go with a rough bark of laughter. "Got some teeth after all, huh? Don't get cocky."
+  <<option 'CN'>>
+    你一把推开<<he>>的肩膀，顶了句叫<<he>>别没事找事。惠特尼眼神一沉，抓着你的衣领扯了半秒，随后却嗤笑着松开了手。“倒还真有点脾气？别太得意了。”
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Park Yield
+<<set $outside to 1>><<set $location to 'park'>><<effects>>
+<<npc Whitney>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You keep your eyes on the paving stones and wait <<him>> out. Whitney flicks your forehead with a smug grin, clearly pleased that you know your place. "Good. Now get lost before I change my mind."
+  <<option 'CN'>>
+    你盯着脚下的石板，一声不吭地等<<he>>消气。惠特尼得意地弹了一下你的额头，显然很受用你的顺从。“算你识相。趁我还没改主意，赶紧滚吧。”
+<</language>>
+<br><br>
+<<endevent>>
+<<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>>

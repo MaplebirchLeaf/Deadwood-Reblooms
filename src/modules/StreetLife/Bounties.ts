@@ -35,7 +35,8 @@ interface Hunter {
 }
 interface BountiesState {
   cooperating: boolean;
-  missing_freight?: 'available' | 'receipts' | 'witness' | 'offer' | 'deal' | 'returned' | 'reported';
+  missing_freight?: 'available' | 'receipts' | 'witness' | 'offer' | 'deal' | 'returned' | 'reported' | 'filed' | 'confirmed';
+  freight_slip_day?: number;
   leighton_report?: 'recorded' | 'answered';
   active: Bounty | null;
   site: Site;
@@ -101,6 +102,18 @@ export default class Bounties {
 
   public get state(): BountiesState {
     return V.StreetLife.bounties;
+  }
+
+  /** 签收联留在谁手里，下一班查到的消息就从谁那里来。 */
+  public get landryWillHelp(): boolean {
+    return C.npc.Landry?.init === 1 && C.npc.Landry.state === 'active' && !this.street.heist.state.betrayed;
+  }
+
+  public get freightContact(): 'Grant' | 'Landry' | undefined {
+    const { missing_freight, freight_slip_day } = this.state;
+    if (freight_slip_day !== undefined && Time.days <= freight_slip_day) return;
+    if (missing_freight === 'reported') return 'Grant';
+    if (missing_freight === 'deal' || missing_freight === 'returned') return 'Landry';
   }
 
   public get trust(): number {
@@ -304,7 +317,7 @@ export default class Bounties {
     // 猎人的判定独立于 PC 正在承办的案件，技能、装备及身体状态仍共用。
     const item = this.state.hunter ? terms.hunter : this.contract;
     const stress = Math.clamp(V.stress / V.stressmax, 0, 1) * 15;
-    const fatigue = Math.clamp(V.tiredness / 2000, 0, 1) * 20;
+    const fatigue = Math.clamp(V.tiredness / C.tiredness.max, 0, 1) * 20;
     return {
       talk: V.worn.face.type.includes('gag') ? 0 : Math.round(Math.clamp((item?.talk ?? 15) + window.currentSkillValue('english') * 0.04 + this.trust * 0.1 - stress, 5, 95)),
       run: V.worn.feet.type.includes('shackle') ? 0 : Math.round(Math.clamp((item?.run ?? 20) + window.currentSkillValue('athletics') * 0.05 - fatigue - (Weather.isSnow ? 15 : 0), 5, 95)),

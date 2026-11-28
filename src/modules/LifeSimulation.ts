@@ -28,6 +28,11 @@ class LifeSimulation extends Module {
     this.pool_party.preInit();
     this.bodyGrowth.preInit();
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-locker', { exact: true, action: () => this.school.checkLocker() });
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-lake-notes', {
+      action: ({ prev }) => {
+        if (prev) this.school.deliverLakeNotes(prev);
+      }
+    });
     this.gym.preInit();
   }
 }

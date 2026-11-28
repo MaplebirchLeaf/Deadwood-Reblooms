@@ -84,8 +84,11 @@ export default class Jobs {
 
   public get offers(): Contract[] {
     if (this.state.active) return [];
-    const candidates = this.state.board
-      .map(id => terms.jobs.find(item => item.id === id)!)
+    const race = terms.jobs.find(item => item.requires === 'race');
+    const board = race ? [race.id, ...this.state.board] : this.state.board;
+    const candidates = [...new Set(board)]
+      .map(id => terms.jobs.find(item => item.id === id))
+      .filter(item => item !== undefined)
       .filter(
         item =>
           (this.state.cooldowns[item.id] ?? -1) <= Math.floor(Time.days) &&
@@ -93,11 +96,21 @@ export default class Jobs {
           (item.requires !== 'casino' || (!!this.street.core.get('LifeSimulation') && V.id > 0)) &&
           (item.requires !== 'finance' || !!this.street.core.get('Finance')) &&
           (item.requires !== 'underground' || V.smuggler_pub_known === 1) &&
+          (item.requires !== 'race' || this.raceWork) &&
           (item.target !== 'cafe' || this.cafeOpen) &&
           item.requires !== 'bailey'
       );
-    // 当前条件过滤之后取三项合法、一项非法，当天随机顺序由委托页面保存。
+    // 车队的订货占一个合法委托名额，其余沿用当天的看板顺序。
     return [...candidates.filter(item => !item.illegal).slice(0, 3), ...candidates.filter(item => item.illegal).slice(0, 1)];
+  }
+
+  private get raceWork(): boolean {
+    const transport = this.street.core.get('Transport');
+    return !!transport?.state.school.motor_vehicle.licensed && this.street.races.state.completed > 0 && !Weather.isSnow;
+  }
+
+  public get suspended(): boolean {
+    return this.contract?.requires === 'race' && !this.street.core.get('Transport');
   }
 
   /** 原班雇员介绍的普通订单独立展示，不改变日常看板的三合法一非法。 */
@@ -124,6 +137,8 @@ export default class Jobs {
   private receivesAfter(minutes: number): boolean {
     const date = minutes ? new DateTime(Time.date.timeStamp + minutes * 60) : Time.date;
     switch (this.place) {
+      case 'farmroad':
+        return !Weather.isSnow && this.street.races.openAt(date.hour);
       case 'casino':
         return !!this.street.core.get('LifeSimulation')?.casino.openAt(date.hour) && V.id > 0;
       case 'cafe':
@@ -146,9 +161,14 @@ export default class Jobs {
     return this.expiredAt(Time.date.timeStamp);
   }
 
-  public get handoverBlock(): 'closed' | 'expired' | null {
+  private get needsCar(): boolean {
+    return this.contract?.requires === 'race' && this.state.active?.vehicle == null;
+  }
+
+  public get handoverBlock(): 'closed' | 'expired' | 'vehicle' | null {
     if (this.expiredAt(this.handoverEnd)) return 'expired';
-    return this.receivesAfter(handoverMinutes) ? null : 'closed';
+    if (!this.receivesAfter(handoverMinutes)) return 'closed';
+    return this.needsCar ? 'vehicle' : null;
   }
 
   public get handoverFee(): number {
@@ -188,24 +208,30 @@ export default class Jobs {
     return !!job && (job.vehicle === null || (!!this.vehicle && !this.vehicle.stolen && this.vehicle.garage === null && this.vehicle.point === this.point));
   }
 
+  public get canUnload(): boolean {
+    const job = this.state.active;
+    return !!job && job.vehicle !== null && this.cargoHere && (job.stage === 'return' || (job.stage === 'carrying' && (this.contract?.requires !== 'race' || this.place === this.contract.source)));
+  }
+
   public get vehicles() {
     const transport = this.street.core.get('Transport');
+    const contract = this.contract;
+    if (!transport || !contract) return [];
+    if (contract.requires === 'race' && (this.place !== contract.source || !transport.state.school.motor_vehicle.licensed)) return [];
     const freight = this.street.core.get('Countryside')?.orchard.freight.cargo;
-    return (
-      transport?.state.vehicles.filter(item => {
-        const model = transport.catalog.models.find(model => model.id === item.model);
-        return (
-          !!this.contract &&
-          freight?.vehicle !== item.id &&
-          item.point === this.point &&
-          item.garage === null &&
-          !item.stolen &&
-          item.condition > 0 &&
-          (model?.cargo ?? 0) >= this.contract.cargo &&
-          transport.taxi.state.shift?.vehicle !== item.id
-        );
-      }) ?? []
-    );
+    return transport.state.vehicles.filter(item => {
+      const model = transport.catalog.models.find(model => model.id === item.model);
+      return (
+        freight?.vehicle !== item.id &&
+        item.point === this.point &&
+        item.garage === null &&
+        !item.stolen &&
+        item.condition > 0 &&
+        (model?.cargo ?? 0) >= contract.cargo &&
+        (contract.requires !== 'race' || model?.kind === 'motor_vehicle') &&
+        transport.taxi.state.shift?.vehicle !== item.id
+      );
+    });
   }
 
   /** 页面仅展示，接货、交货、归还和付款都在点击时验证当前批次及地点。 */
@@ -305,6 +331,7 @@ export default class Jobs {
       title !== 'Deadwood Reblooms Street Cargo' ||
       this.place !== contract.source ||
       job.stage !== 'pickup' ||
+      this.suspended ||
       this.expired ||
       !this.receiving ||
       (contract.target === 'cafe' && !this.cafeOpen) ||
@@ -329,7 +356,7 @@ export default class Jobs {
       if (job.vehicle !== null || !this.vehicles.some(item => item.id === value)) return false;
       job.vehicle = Number(value);
     } else {
-      if (job.vehicle === null || !this.cargoHere) return false;
+      if (!this.canUnload) return false;
       job.vehicle = null;
     }
     return true;
@@ -341,6 +368,8 @@ export default class Jobs {
       this.place === contract.target &&
       job.stage === 'carrying' &&
       this.cargoHere &&
+      !this.suspended &&
+      !this.needsCar &&
       !this.expired &&
       !['queue', 'label', 'seized', 'hassle'].includes(job.issue) &&
       this.receiving
@@ -413,12 +442,12 @@ export default class Jobs {
   private cancel(state: JobsState, title: string, job: Job, contract: Contract, bailey: boolean): boolean {
     const lost = this.lost;
     const beforePickup = job.stage === 'pickup';
-    const settleAtOffice = beforePickup || lost;
+    const settleAtOffice = beforePickup || lost || this.suspended;
     const returnSite = settleAtOffice ? 'pub' : contract.return_to;
     const canCloseHere = bailey && settleAtOffice ? title === 'Deadwood Reblooms Street Bailey Delivery' : this.place === returnSite;
     if (!canCloseHere || (job.stage === 'return' && !lost && !this.receiving)) return false;
-    if (job.stage === 'settlement' || (!lost && !beforePickup && (job.stage !== 'return' || !this.cargoHere))) return false;
-    const outcome = lost ? 'lost' : beforePickup ? 'cancelled' : 'returned';
+    if (job.stage === 'settlement' || (!settleAtOffice && (job.stage !== 'return' || !this.cargoHere))) return false;
+    const outcome = lost ? 'lost' : settleAtOffice ? 'cancelled' : 'returned';
     state.report = { id: job.id, outcome, fee: 0, late: false };
     state.active = null;
     if (outcome === 'lost') {

@@ -1,4 +1,8 @@
+import VisitChange from './Sydney/VisitChange';
+
 class Sydney {
+  public readonly visitChange = new VisitChange(this);
+
   public constructor(readonly core: typeof maplebirch) {}
 
   /** 可正常互动，不代表当前在神殿，位置仍由原版日程判断。 */
@@ -50,7 +54,16 @@ class Sydney {
   }
 
   public get estateVisitActive(): boolean {
-    return this.estateVisitTonight && (Time.hour >= 21 || Time.hour < 6);
+    return this.estateVisitTonight && !this.visitChange.held && (Time.hour >= 21 || Time.hour < 6);
+  }
+
+  public arrangeVisit(via: 'temple' | 'phone' = 'temple'): boolean {
+    this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-sirris-estate-evening-check '${via}'>>`);
+    if (!T.can_arrange_sirris_visit) return false;
+    V.Romance.sydney.estate.visit_day = Time.days;
+    if (V.Romance.sydney.estate.visit_change?.status === 'closed') delete V.Romance.sydney.estate.visit_change;
+    if (via === 'phone') this.visitChange.remember();
+    return true;
   }
 
   /** 原版地点和事务先结算，节庆、留宿及接送共用一个入口。 */
@@ -95,7 +108,7 @@ class Sydney {
     const property = housing?.residenceOf('Sydney');
     return {
       sydney: T.sydney_location === 'home' && this.available && !V.replayScene && (!property || !housing!.residentsHome(property.id).some(resident => resident.id === 'Sydney')),
-      sirris: Time.hour >= 21 || Time.hour < 7 || (Time.weekDay === 1 && !Time.schoolDay)
+      sirris: (!C.npc.Sirris.state || C.npc.Sirris.state === 'active') && (Time.hour >= 21 || Time.hour < 7 || (Time.weekDay === 1 && !Time.schoolDay))
     };
   }
 

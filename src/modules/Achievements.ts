@@ -100,5 +100,14 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       award('street-life-first-bounty-feat', 'Deadwood First Bounty', () => (V.StreetLife?.bounties?.completed ?? 0) >= 1);
       break;
     }
+    case 'Romance': {
+      award(
+        'romance-kylar-shadows-feat',
+        'Deadwood Kylar Out of Shadows',
+        () => V.Romance?.kylar != null && V.Romance.kylar.stalk_day >= 0 && (V.Romance.kylar.stay_invited || V.Romance.kylar.prison_day >= 0)
+      );
+      award('romance-whitney-even-feat', 'Deadwood Whitney Even Now', () => V.Romance?.whitney?.reunited === true);
+      break;
+    }
   }
 }

@@ -250,7 +250,7 @@ export default class Heist {
   /** 意志只缓解压力，不抹去伤痛、疲劳或醉药状态。 */
   public get conditionPenalty(): number {
     return (
-      Math.clamp(V.tiredness / 2000, 0, 1) * 15 +
+      Math.clamp(V.tiredness / C.tiredness.max, 0, 1) * 15 +
       Math.clamp(V.stress / V.stressmax, 0, 1) * 10 * (1 - this.skills.willpower / 2000) +
       Math.clamp(V.pain / 200, 0, 1) * 12 +
       Math.clamp(V.drunk / V.drunkmax, 0, 1) * 12 +

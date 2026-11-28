@@ -64,6 +64,21 @@ class Robin implements RobinFacade {
     return C.npc.Robin?.init === 1 && !V.robinmissing && V.robin.timer.hurt === 0 && this.state.asylum.status !== 'admitted';
   }
 
+  public get canSwim(): boolean {
+    return (
+      this.available &&
+      this.state.swim_day !== Time.days &&
+      V.balloonStand?.robin?.status !== 'closed' &&
+      !this.market.interrupted &&
+      Time.hour >= 9 &&
+      Time.hour <= 16 &&
+      C.npc.Robin.love >= 20 &&
+      C.npc.Robin.trauma < 80 &&
+      Weather.precipitation !== 'rain' &&
+      window.getRobinLocation() === 'beach'
+    );
+  }
+
   /** 营业中的冒险互动按性欲和主动程度判断，普通约会不使用这个门槛。 */
   public get canTease(): boolean {
     return this.available && window.isLoveInterest('Robin') && C.npc.Robin.trauma < 50 && C.npc.Robin.lust >= 60 && C.npc.Robin.dom >= 70;

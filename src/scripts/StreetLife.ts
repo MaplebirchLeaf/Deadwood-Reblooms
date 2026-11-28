@@ -1,3 +1,4 @@
+import Phone from './StreetLife/Phone';
 import Detective from './StreetLife/Detective';
 import SmugglerPub from './StreetLife/SmugglerPub';
 import Weapons from './StreetLife/Weapons';
@@ -32,6 +33,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
     }
   });
   if (!maplebirch.get('StreetLife')) return;
+  Phone(maplebirch);
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
     if (mask && !mask.shop.includes('deadwoodStreet')) mask.shop.push('deadwoodStreet');
@@ -83,6 +85,17 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       colour: 'green',
       has: () => maplebirch.get('StreetLife')?.heist.crewLeader === true,
       text: () => maplebirch.t('deadwood-reblooms:street:trait:crew_leader:text')
+    },
+    {
+      title: 'Special Traits',
+      name: () => lanSwitch('Alleyway Instinct', '暗巷耳目'),
+      colour: 'green',
+      has: () => maplebirch.get('StreetLife')?.alleyInstinct === true,
+      text: () =>
+        lanSwitch(
+          'Your eyes and ears catch blind spots and half-whispered warnings in alleys, pubs, and street corners before trouble closes in.',
+          '你的眼耳习惯了捕捉窄巷、酒馆和街角里的视线盲区与压低了嗓音的风声，总能赶在麻烦贴身前先一步察觉。'
+        )
     }
   );
   Detective(maplebirch);
@@ -90,7 +103,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-street-detective-link', passage: 'Police Station' },
-    { widget: 'deadwood-reblooms-missing-freight-link', passage: ['Docks', 'Mer Street', 'Police Station'] }
+    { widget: 'deadwood-reblooms-missing-freight-link', passage: ['Docks', 'Police Station'] }
   );
   maplebirch.tool.addTo('ReputationModify', 'deadwood-reblooms-street-police-reputation');
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-bailey-link', passage: ["Bailey's Office", 'Flats'] });
@@ -233,7 +246,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         {
           // 普通公路菜单的进城选项前，避开昏倒、来车逼近与搭便车事件。
           src: '<<entertownicon>>',
-          applybefore: '<<deadwood-reblooms-street-race-link>>\n\t',
+          applybefore: "<<deadwood-reblooms-street-cargo-link 'farmroad'>>\n\t<<deadwood-reblooms-street-race-link>>\n\t",
           expected: 1
         }
       ],
@@ -261,6 +274,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Mer Street': [{ src: '<<docksicon>>', applybefore: '<<deadwood-reblooms-missing-freight-link>>\n', expected: 1 }],
       Bedroom: [{ src: '<<deskText "noicon">>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],
       'Police Station': [{ src: '<<barbicon>>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],
       "Briar's Office": [{ src: '<<if isPubfameTaskAccepted("briar")>>', applybefore: '<<deadwood-reblooms-heist-aftermath-entry>>\n', expected: 1 }],

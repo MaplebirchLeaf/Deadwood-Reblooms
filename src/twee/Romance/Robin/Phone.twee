@@ -1,0 +1,59 @@
+:: Deadwood Reblooms Robin Phone Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-gift'>>
+  <<deadwood-reblooms-phone-meeting 'Robin'>>
+  <<if maplebirch.get('Equipment')?.phone.canConnect('Robin')>>
+    <<icon 'equipment/phone.png'>><<lanLink ['Give Robin the spare phone (0:02)', '把另一部手机送给罗宾 (0:02)']>>
+      <<set _phone_source to $passage>>
+      <<if maplebirch.get('Equipment')?.phone.connect('Robin')>>
+        <<pass 2>>
+        <<if $passage is _phone_source and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Phone Robin Gift'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Phone Call
+<<set _game to _answer is 'orphanage' and $robinconsoleintro is 1 and $robinconsole is 1>>
+<p id='deadwood-reblooms-phone-reply' role='status'>
+  <<switch _answer>>
+    <<case 'orphanage'>><<lanSwitch '“Hello? Oh, it’s you. Hi.”' '“喂？啊，是你呀。”'>>
+    <<case 'beach'>><<lanSwitch 'The wind whistles down the line. “Hang on. Can you hear me now?”' '风声呼呼地灌进话筒。“等一下……现在听得清吗？”'>>
+    <<case 'park'>><<lanSwitch '“Hello? Hang on, let me set that down.” You hear a mug clink. “Hi!”' '“喂？等我放一下。”杯子轻轻一磕。“好啦，你说。”'>>
+    <<case 'shop'>><<lanSwitch '“Here’s your change. Thanks!” A drawer clicks shut. “Sorry. Hi.”' '“找您的钱，谢谢。”抽屉咔哒一声合上了。“喂？刚腾出手来。”'>>
+  <</switch>>
+</p>
+<<capture _answer _game>>
+  <div class='deadwood-reblooms-phone-list'>
+    <<lanButton ['Where are you?', '你在哪儿？']>>
+      <<replace '#deadwood-reblooms-phone-reply'>><<= maplebirch.get('Equipment').phone.contacts.line('Robin', 'where', _answer)>><</replace>>
+    <</lanButton>>
+    <<lanButton `_answer is 'orphanage' ? (_game ? ['Talk games', '聊聊游戏'] : ['How are you?', '还好吗？']) : ['Busy today?', '今天忙吗？']`>>
+      <<replace '#deadwood-reblooms-phone-reply'>>
+        <<switch _answer>>
+          <<case 'orphanage'>>
+            <<if _game>>
+              <<lanSwitch '“I keep missing this jump. Hang on, I’ll try once more.” A few buttons click. “Oh! Did you hear that? I made it!”' '“有个地方我老跳不过去。你等我再试一次。”电话那头响了几下按键声。“哎！你听见没？我过去了！”'>>
+            <<else>>
+              <<lanSwitch '“I’m all right. It’s nice to hear your voice. How’s your day been?”' '“我还好啊。听见你的声音挺开心的。你今天怎么样？”'>>
+            <</if>>
+          <<case 'beach'>>
+            <<if C.npc.Robin.dom gte 50>>
+              <<lanSwitch '“Hang on.” Robin calls out two prices without missing a beat. “Right, where were we? I can talk and pour.”' '“等我一下。”罗宾一口气报了两个价。“好啦，刚说到哪儿了？你说你的，我倒我的。”'>>
+            <<else>>
+              <<lanSwitch '“A bit. Someone’s waiting and I’ve lost count of the change. Mind if we talk later?”' '“有点忙。有人等着呢，我一分心就数岔了。等会儿再聊好吗？”'>>
+            <</if>>
+          <<case 'park'>><<lanSwitch '“People keep their hands round the mugs long after they’ve finished. Can’t blame them. I do it too.”' '“客人喝光了还捧着杯子舍不得放。也难怪，换我也想多暖一会儿。”'>>
+          <<case 'shop'>><<lanSwitch '“I just served someone who used to come to my stall. Same order. I remembered before they even asked.”' '“刚来了一位以前常光顾我摊子的客人。还是老样子，人还没开口我就记起来了。”'>>
+        <</switch>>
+      <</replace>>
+    <</lanButton>>
+  </div>
+<</capture>>
+
+:: Deadwood Reblooms Phone Robin Gift
+<<effects>>
+<<if maplebirch.get('Equipment')?.phone.has('Robin')>>
+  <<lanSwitch '“For me?” Robin peels up one corner of the film, then smooths it back down. You give Robin your number. A moment later your phone buzzes. Robin glances up. “Did it come through?”' '“给我的？”罗宾揭起保护膜一角，又舍不得似的把它抚平。你把号码念了一遍。没过一会儿，你的手机震了。罗宾抬头看你。“收到了吗？”'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to Robin’s room', '返回罗宾的房间'] "Robin's Room Entrance">><</lanLink>>

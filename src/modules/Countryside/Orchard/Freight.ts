@@ -91,7 +91,7 @@ export default class Freight {
       const cover = insurance?.record('cargo', 'farm', quantity * contract.price, Number(incident));
       payout += insurance?.claim('cargo', 'farm', cover) ?? 0;
     }
-    cargo.receipt = { payment, refund, payout };
+    cargo.receipt = { signed_at: Time.date.timeStamp, payment, refund, payout };
     this.orchard.settleContract(contract, delivered, payment, refund, payout);
     return true;
   }

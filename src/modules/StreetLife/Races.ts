@@ -5,7 +5,7 @@ import type StreetLife from '../StreetLife';
 
 type Group = (typeof terms.groups)[number];
 type Style = (typeof terms.styles)[number]['id'];
-type Reason = 'closed' | 'snow' | 'busy' | 'unfit' | 'vehicle' | 'license' | 'condition' | 'fuel' | null;
+type Reason = 'closed' | 'snow' | 'busy' | 'unfit' | 'vehicle' | 'license' | 'cover' | 'condition' | 'fuel' | null;
 interface Session {
   group: string;
   vehicle: number;
@@ -65,7 +65,11 @@ export default class Races {
   }
 
   public get nightOpen(): boolean {
-    return Time.hour >= 20 || Time.hour < 4;
+    return this.openAt(Time.hour);
+  }
+
+  public openAt(hour: number): boolean {
+    return hour >= 20 || hour < 4;
   }
 
   public get available(): boolean {
@@ -110,6 +114,7 @@ export default class Races {
     if (!this.available || !this.nightOpen) return 'closed';
     if (Weather.isSnow) return 'snow';
     const transport = this.transport!;
+    const job = this.street.jobs.state.active;
     if (
       this.state.session ||
       transport.taxi.active ||
@@ -119,13 +124,14 @@ export default class Races {
       this.street.heist.busy ||
       this.street.bounties.busy ||
       this.street.bounties.state.active ||
-      this.street.jobs.state.active ||
+      (job && job.stage !== 'settlement') ||
       this.street.bailey.state.fight
     )
       return 'busy';
     if (!this.fit) return 'unfit';
     if (!this.vehicle || !this.model || !this.nearby.includes(this.vehicle) || (this.vehicle.arrears ?? 0) > 0) return 'vehicle';
     if (!transport.state.school.motor_vehicle.licensed) return 'license';
+    if (!transport.hasRoadCover(this.vehicle)) return 'cover';
     if (this.vehicle.condition < terms.minimum_condition) return 'condition';
     return this.vehicle.fuel < this.fuelRequired ? 'fuel' : null;
   }

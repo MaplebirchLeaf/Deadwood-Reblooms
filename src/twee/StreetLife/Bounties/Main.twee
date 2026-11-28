@@ -23,7 +23,7 @@
     <ul class='journal'>
       <li><<lanSwitch 'Reward after verification: ' '核验后的赏金：'>><<printmoney _bounty_work.payout>></li>
       <<if _bounty_work.bountyHunter>>
-        <li class='blue'><<lanSwitch 'Includes a 15% bounty hunter bonus. Keep cooperating with Grant when collecting it.' '已含赏金猎人的15%奖金。领取时仍需与格兰特保持合作。'>></li>
+        <li class='blue'><<lanSwitch 'Includes a 15% bounty hunter bonus. Keep cooperating with Grant when collecting it.' '已含 15% 赏金猎人加成（领赏时仍需与格兰特保持合作）。'>></li>
       <</if>>
       <<if _bounty_case.stage is 'settlement'>>
         <li class='green'><<lanSwitch 'The target has been handed over. Collect your reward at the station.' '目标已经移交，请到警局领取赏金。'>></li>
@@ -127,11 +127,11 @@
         <<if _bounty_report.outcome is 'paid'>>
           上一份案件的收据归在你的名字下，你已经领到了<<printmoney _bounty_report.fee>>。警员转向余下的告示。
         <<elseif _bounty_report.outcome is 'lead'>>
-          格兰特核对报告后，接手了后续追缉。你提供的可靠线索获得了<<printmoney _bounty_report.fee>>，收据记的是协查，不算完成抓捕。
+          格兰特核对过你的报告，接手了后续追缉。线索核实无误，你拿到了 <<printmoney _bounty_report.fee>>；收据记的是协查，不算完成抓捕。
         <<elseif _bounty_report.outcome is 'released'>>
           “你把人放了？”警员记下你的说法。“那告示还得贴着。这个决定，你得跟格兰特解释。”
         <<elseif _bounty_report.outcome is 'interrupted'>>
-          你没办完的委托已经重新放回告示板，档案里对这次中断只记了一段简短的说明。
+          你没办完的那单已经重新挂回告示板，档案里只记了几句中断经过。
         <<else>>
           上一份委托已经结束，没有赏金。警员记下你找到的消息，把告示放回其他待办案件之间。
         <</if>>
@@ -161,7 +161,7 @@
             <<if _bounty_work.act('pay')>><<pass 5>><</if>>
           <</lanLink>><br>
         <<elseif !_bounty_work.wanted>>
-          <span class='blue'><<lanSwitch 'The payment desk opens at 8 am and closes at 6 pm.' '领款窗口每天8点开放，18点关闭。'>></span><br>
+          <span class='blue'><<lanSwitch 'The payment desk opens at 8 am and closes at 6 pm.' '领款窗口每天 8 点开门，18 点关门。'>></span><br>
         <</if>>
       <<elseif _bounty_case.stage is 'escort'>>
         <<if _bounty_work.lost or !_bounty_work.target>>
@@ -190,7 +190,7 @@
           <<icon 'street/witness-statement.png'>><<lanLink ['Give Grant the verified lead (0:10)', '把核实的线索交给格兰特 (0:10)'] 'Deadwood Reblooms Street Bounties'>>
             <<run _bounty_work.act('report-lead')>>
           <</lanLink>> · <<printmoney _bounty_work.leadFee>><br>
-          <span class='blue'><<lanSwitch 'The police take over this case. The fee is 20% of its base reward; it does not count as a completed capture or receive a bounty hunter bonus.' '后续追缉交给警方，获得基础赏金的20%。不计抓捕完成，也不加赏金猎人奖金。'>></span><br>
+          <span class='blue'><<lanSwitch 'The police take over this case. The fee is 20% of its base reward; it does not count as a completed capture or receive a bounty hunter bonus.' '后续追缉交给警方，你能拿到基础赏金的 20%，不过这不算完成抓捕，也不享赏金猎人加成。'>></span><br>
         <</if>>
         <<refuseicon>><<lanLink ['Report that you cannot finish this case (0:05)', '回报这次无法完成案件 (0:05)'] 'Deadwood Reblooms Street Bounties'>>
           <<if _bounty_work.act('abandon')>><<pass 5>><</if>>
@@ -198,7 +198,7 @@
       <</if>>
     <<elseif !_bounty_work.wanted and Time.hour gte 8 and Time.hour lt 18>>
       <<if _bounty_work.bountyHunter>>
-        <span class='blue'><<lanSwitch 'Your bounty hunter qualification adds 15% to these base rewards while you continue cooperating with Grant.' '与格兰特保持合作时，赏金猎人资格会让下列基础赏金增加15%。'>></span><br><br>
+        <span class='blue'><<lanSwitch 'Your bounty hunter qualification adds 15% to these base rewards while you continue cooperating with Grant.' '只要继续和格兰特合作，赏金猎人资格会让下列基础赏金增加 15%。'>></span><br><br>
       <</if>>
       <<set _bounty_offers to _bounty_work.offers>>
       <<if _bounty_offers.length>>
@@ -477,13 +477,14 @@
         <<option 'CN'>>
           前方有人拿着一张折起的告示，逐个打量过路的人。你认出纸上印着自己的脸。对方还没注意到你，再往前走几步就是一条岔路。
       <</language>><br><br>
-      <<set $skulduggerydifficulty to _hunter_work.terms.hunter.avoid_difficulty>>
+      <<set _hunter_avoid_bonus to (maplebirch.get('StreetLife')?.alleyInstinct is true or ($transformationParts?.traits?.sharpEyes and $transformationParts.traits.sharpEyes isnot 'disabled' and ($fox gte 2 or $cat gte 2 or $harpy gte 2)) or $fox gte 4 or $wolfgirl gte 4 or $awareness gte 200) ? 100 : 0>>
+      <<set $skulduggerydifficulty to Math.max(100, _hunter_work.terms.hunter.avoid_difficulty - _hunter_avoid_bonus)>>
       <<sneakicon>><<lanLink ['Slip away before you are spotted (0:01)', '悄悄绕开 (0:01)']>>
         <<if _hunter_case.stage is 'approach' and _hunter_work.available>>
-          <<set $skulduggerydifficulty to _hunter_work.terms.hunter.avoid_difficulty>><<skulduggerycheck 'silent'>>
-          <<if _hunter_work.act('hunter-avoid', $skulduggerysuccess)>><<skulduggeryuse>><<pass 1>><<goto 'Deadwood Reblooms Street Hunter'>><</if>>
+          <<set $skulduggerydifficulty to Math.max(100, _hunter_work.terms.hunter.avoid_difficulty - _hunter_avoid_bonus)>><<skulduggerycheck 'silent'>>
+          <<if _hunter_work.act('hunter-avoid', $skulduggerysuccess)>><<if $skulduggerysuccess is 1 and $StreetLife?.alley_instinct isnot undefined>><<set $StreetLife.alley_instinct += 1>><</if>><<skulduggeryuse>><<pass 1>><<goto 'Deadwood Reblooms Street Hunter'>><</if>>
         <</if>>
-      <</lanLink>><<skulduggerydifficulty>><br>
+      <</lanLink>><<skulduggerydifficulty>><<if _hunter_avoid_bonus gt 0>> <span class='blue'><<lanSwitch '(Keen senses help you spot the blind spot)' '（敏锐感官帮你提前看清了死角）'>></span><</if>><br>
       <<icon 'investigate.png'>><<lanLink ['Face the hunter', '面对赏金猎人']>><<if _hunter_work.act('face')>><<goto 'Deadwood Reblooms Street Hunter'>><</if>><</lanLink>><br>
     <</replace>>
   <</if>>
@@ -525,7 +526,7 @@
         <</lanLink>><<difficulty _hunter_work.hunterChances.run>><br>
       <</if>>
       <<set _hunter_smoke_chance to _hunter_work.hunterSmokeChance>>
-      <<if _hunter_smoke_chance gt 0>>
+      <<if _hunter_smoke_chance gt 0 and !pcAreArmsBound('both')>>
         <<icon 'street/smoke-bomb.png'>><<lanLink ['Throw a smoke bomb and run (0:10)', '扔烟雾弹逃跑 (0:10)'] 'Deadwood Reblooms Street Hunter'>>
           <<if _hunter_work.act('hunter-smoke')>><<pass 10>><<athletics 2>><<tiredness 6>><</if>>
         <</lanLink>><<difficulty _hunter_smoke_chance>><<note `$StreetLife.smoke_bombs` 'blue'>><br>

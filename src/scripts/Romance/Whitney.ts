@@ -15,6 +15,15 @@ export default function (maplebirch: typeof window.maplebirch): void {
       'School Front Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-whitney-aftercare-link>>\n\t\t\t', expected: 1 }]
     },
     widgetPassage: {
+      'Widgets Whitney': [
+        { src: '<<widget "whitneyOptions">>', applyafter: '\n\t<<deadwood-reblooms-whitney-soundcheck>>', expected: 1 },
+        { src: '<<if $daily.whitney.ask is undefined', applybefore: '<<deadwood-reblooms-whitney-park-link>>\n\t\t\t', expected: 1 },
+        {
+          srcmatch: /<<addinlineevent "whitney_hang_5">>[\s\S]*?(?=<<if\b|<<\/addinlineevent>>)/,
+          applyafter: '<<deadwood-reblooms-whitney-riff>>\n\t\t',
+          expected: 1
+        }
+      ],
       'Widgets Underground': [
         // 原版只看恋爱标记。惠特尼仍被关着时，PC 独自逃脱不应触发她在学校迎接 PC。
         {

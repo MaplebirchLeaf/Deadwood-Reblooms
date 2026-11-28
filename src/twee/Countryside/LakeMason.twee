@@ -1,7 +1,10 @@
 :: Deadwood Reblooms Lake Mason Widgets [widget]
 
 <<widget 'deadwood-reblooms-lake-mason-options'>>
-  <<swimicon>><<lanLink `["Swim laps together with Mason (0:30)", "和梅森一起游泳 (0:30)"]` "Deadwood Reblooms Lake Mason Swim Together">><</lanLink>><<gswimming>><<glove>><br>
+  <<swimicon>><<lanLink ['Swim a few laps with Mason (0:30)', '和梅森游几趟 (0:30)'] 'Deadwood Reblooms Lake Mason Swim Together'>>
+    <<if C.npc.Mason.love lt 50>><<npcincr Mason love 1>><</if>>
+    <<swimmingskilluse>><<physique 3>><<stress -8>><<pass 30>>
+  <</lanLink>><<gswimming>><<if C.npc.Mason.love lt 50>><<glove>><</if>><br>
   <<if C.npc.Mason.lust gte 10 or C.npc.Mason.love gte 15>>
     <<loveicon 'hug'>><<lanLink `["Dive and embrace Mason underwater", "潜入水中拥抱梅森"]` "Deadwood Reblooms Lake Mason Underwater Touch">><</lanLink>><<promiscuous1>><<glove>><<glust 'Mason'>><<garousal>><br>
   <</if>>
@@ -27,27 +30,25 @@
 <<effects>>
 <<npc Mason>><<person1>>
 <<set $outside to 1>><<set $location to 'lake'>>
-<<pass 30>>
 <<language>>
   <<option 'EN'>>
     You ask Mason if you can join <<him>> for a few laps.
     <br><br>
     Mason pauses, then nods. "A-all right. Try to keep to my pace, but stop if you need a rest."
     <br><br>
-    You swim beside Mason. <<His>> strokes are steady, leaving a trail of bubbles through the water.
+    <<if currentSkillValue('swimmingskill') gte 400>>At the turn you draw level. Mason gives you a quick grin, takes a breath and pushes off with you.<<else>>By the time you reach the turn, Mason is treading water. “Here. Take a breath first.” <<He>> waits until you nod before setting off again.<</if>>
     <br><br>
-    After a few laps, Mason slows down and treads water. "How are you doing?" Mason asks. "We can stop here for a bit."
+    On the last lap, Mason points you towards a flat rock where you can both get out.
   <<option 'CN'>>
     你问梅森，能不能和<<him>>一起游几趟。
     <br><br>
     梅森顿了顿，点点头。“好、好吧。试着跟上我的速度，累了就停下来。”
     <br><br>
-    你游在梅森身旁。<<His>>划水的动作很稳，身后留下一串气泡。
+    <<if currentSkillValue('swimmingskill') gte 400>>折返时你正好追到梅森身边。梅森冲你一笑，换口气，和你一齐蹬了出去。<<else>>你游到折返点时，梅森已经在踩水了。“来，先喘口气。”直到你点头，<<he>>才跟你一起往回游。<</if>>
     <br><br>
-    游过几趟后，梅森放慢速度，停下来踩水。“还好吗？”梅森问，“可以在这里歇一会儿。”
+    最后一趟游回来，梅森指了指岸边一块平坦的石头，示意你从那儿上岸。
 <</language>><br><br>
 <<deadwood-reblooms-whale-reaction 'mason'>>
-<<swimmingskilluse 10>><<physique 3>><<npcincr Mason love 2>><<npcincr Mason lust 1>><<glust 'Mason'>><<stress -8>><<lstress>><br><br>
 <<lanLink `["Next", "继续"]` "Lake Depths">><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Lake Mason Underwater Touch
@@ -62,7 +63,7 @@
   <<option 'EN'>>
     You take a deep breath and dive beneath the surface.
     <br><br>
-    Rain dimples the water above you. You swim up behind Mason and put your arms around <<him>>.
+    <<if Weather.precipitation is 'rain'>>Rain dimples the water above you. <<elseif Weather.precipitation is 'snow'>>Snowflakes melt silently on the surface above you. <<else>>Sunlight filters in shifting ribbons through the water above you. <</if>>You swim up behind Mason and put your arms around <<him>>.
     <br><br>
     Mason startles and catches your hands. <<He>> turns to see who it is, then kicks towards the surface with you.
     <br><br>
@@ -70,7 +71,7 @@
   <<option 'CN'>>
     你深吸一口气，潜入水下。
     <br><br>
-    头顶的水面被雨点打出层层涟漪。你游到梅森身后，伸手抱住<<him>>。
+    <<if Weather.precipitation is 'rain'>>头顶的水面被雨点打出层层涟漪。<<elseif Weather.precipitation is 'snow'>>雪花悄无声息地落在头顶的水面上融化。<<else>>头顶的阳光透过水面洒下晃动的光带。<</if>>你游到梅森身后，伸手抱住<<him>>。
     <br><br>
     梅森吓了一跳，抓住你的手。<<He>>回头看清是你，才和你一同向水面游去。
     <br><br>
@@ -89,17 +90,25 @@
   <<option 'EN'>>
     You and Mason climb onto a flat rock jutting into the lake.
     <br><br>
-    You settle down beside each other. Rain falls through the branches above the rock, pattering against the lake.
+    You settle down beside each other. <<if Weather.precipitation is 'rain'>>Rain falls through the branches above the rock, pattering against the lake.<<elseif Weather.precipitation is 'snow'>>Snow drifts through the branches above the rock, melting into the lake.<<else>>Warm sunlight filters through the branches above the rock, glinting off the lake.<</if>>
     <br><br>
     <<if $mason_count gte 2>>Mason asks whether you have found the path to the waterfall yet. <<He>> points along the bank, then looks away when <<he>> catches you watching <<him>>.<<else>>Mason sits with <<his>> knees drawn up, glancing towards the water. "I-I should get back to my laps soon."<</if>>
   <<option 'CN'>>
     你和梅森爬上湖边一块伸入水中的平坦岩石。
     <br><br>
-    你们挨着坐下。雨水从岩石上方的枝叶间落下，在湖面上淅沥作响。
+    你们挨着坐下。<<if Weather.precipitation is 'rain'>>雨水从岩石上方的枝叶间落下，在湖面上淅沥作响。<<elseif Weather.precipitation is 'snow'>>雪花从岩石上方的枝叶间飘落，在湖面上悄然化开。<<else>>温暖的阳光穿过岩石上方的枝叶洒下来，在湖面上闪着碎光。<</if>>
     <br><br>
     <<if $mason_count gte 2>>梅森问你有没有找到通往瀑布的小路。<<He>>沿着湖岸指了指，发觉你在看<<him>>，又移开了目光。<<else>>梅森抱膝坐着，不时望向湖面。“我、我一会儿还得接着游。”<</if>>
 <</language>><br><br>
 
+<<if maplebirch.get('LifeSimulation') and $LifeSimulation?.history_project.status is 'ongoing' and C.npc.Winter.state is 'active'>>
+  <<if $LifeSimulation.history_project.lake_notes_at>>
+    <<lanSwitch 'Mason pulls a towel off the chipped step and folds it over one arm. “Dry today. Last week I had to wring it out.”' '梅森从缺了角的台阶上拿起毛巾，搭在臂弯。“今天倒是干的。上回我还拧了半天呢。”'>>
+  <<else>>
+    <<lanSwitch 'Mason marks the waterline on a sketch of the steps, then writes the date beside it. An envelope addressed to Winter is tucked under the towel.' '梅森在草图的石阶旁标出水线，又低头添上日期。毛巾下压着个信封，上面写着温特的名字。'>>
+  <</if>><br><br>
+<</if>>
+<<deadwood-reblooms-phone-exchange 'Mason'>>
 <<if C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 10>>
   <<lanLink `['Massage Mason\'s shoulders', '帮梅森按摩肩膀']` 'Deadwood Reblooms Lake Mason Sunbathe Massage'>><</lanLink>><<glove>><<glust 'Mason'>><<lstress>><br>
   <<towelicon>><<lanLink `['Ask Mason to gently towel-dry your back', '请梅森用毛巾为你擦拭后背']` 'Deadwood Reblooms Lake Mason Sunbathe Towel'>><</lanLink>><<glove>><<lstress>><br>
@@ -408,11 +417,11 @@
     <<option 'EN'>>
       Hidden securely behind the thunderous curtain of the waterfall, Mason lifts you onto a smooth rock ledge beneath the water.
       <br><br>
-      Mason glances towards the path, then back at you. "N-no one else comes here this late. Usually." <<He>> does not sound quite sure of the last part.
+      Mason glances towards the path, then back at you. <<if ['dusk', 'night'].includes(Time.dayState)>>"N-no one else comes here this late. Usually."<<else>>"N-no one else usually comes back here."<</if>> <<He>> does not sound quite sure of the last part.
     <<option 'CN'>>
       在奔腾水幕的安全庇护下，梅森在水下将你轻轻托抱上一处平滑的石阶。
       <br><br>
-      梅森朝小路看了一眼，又望向你。“这、这么晚，通常不会有别人来。”说到最后，<<he>>也有些拿不准。
+      梅森朝小路看了一眼，又望向你。<<if ['dusk', 'night'].includes(Time.dayState)>>“这、这么晚，通常不会有别人来。”<<else>>“平、平时一般不会有别人走到这后面来。”<</if>>说到最后，<<he>>也有些拿不准。
   <</language>>
 <</if>>
 <<set $enemyanger to 0>>

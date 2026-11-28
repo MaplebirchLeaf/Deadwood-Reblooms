@@ -44,9 +44,11 @@ export default function (maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-sirris-estate-evening-link', passage: 'Temple Quarters' }
   );
 
-  // 多瑙河街的固定地点列表位于街道事件分支内。复用其首个图标作锚点，
-  // 因而危险事件、昏厥和特殊剧情占据页面时不会冒出庄园入口。
   maplebirch.tool.inject({
+    widgetPassage: {
+      'Widgets Temple': [{ src: '<<addinlineevent "mess">>', applyafter: '\n\t\t\t<<run maplebirch.get("Romance")?.sydney.visitChange.chores()>>', expected: 1 }],
+      'Widgets Sydney': [{ src: '<<widget "sydneyOptionsTalk">>', applyafter: '\n\t<<deadwood-reblooms-sydney-visit-followup>>', expected: 1 }]
+    },
     locationPassage: {
       'Danube Street': [
         {

@@ -5,11 +5,14 @@
   or !maplebirch.get('Romance').kylar.atManor or pcAreArmsBound('both') or $Romance.kylar.game_day is Time.days>>
   <<lanSwitch 'You can play together another time.' '这会儿玩不了。'>>
 <<else>>
-  <<set _kylar_played_before to $Romance.kylar.game_day gte 0>>
+  <<set _kylar_played_before to $Romance.kylar.game_day gte 0, _game_date to Time.hour gte 18 and Time.hour lt 22 and maplebirch.get('Equipment')?.phone.sms.dateToday('Kylar', 'game_night')>>
   <<pass 20>>
   <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $sublocation isnot 'kylarmanor' or $passage isnot 'Deadwood Reblooms Kylar Game' or C.npc.Kylar.state isnot 'active'>><<exit>><</if>>
   <<set $Romance.kylar.game_day to Time.days>>
   <<npc Kylar>><<person1>>
+  <<if _game_date>>
+    <<lanSwitch 'The second chair is already pulled up. “Too close?” Kylar asks. You sit down. Your knees touch. The chair stays where it is.' '第二把椅子已经挪过来了。“会不会太近了？”凯拉尔问。你坐下时，膝盖轻轻碰了一下。谁也没去挪椅子。'>><br><br>
+  <</if>>
   <<language>>
     <<option 'EN'>>
       <<if _kylar_played_before>>
@@ -171,7 +174,7 @@
   <<socialiseicon>><<lanLink ['Ask what Kylar had in mind', '问问凯拉尔的打算'] 'Deadwood Reblooms Kylar Yard Ask'>><<set $phase to 'kylar-yard-ask'>><</lanLink>><br>
   <<if isLoveInterest('Kylar')>>
     <<choreicon 'trim'>><<lanLink ['Help trim the hedge', '帮忙修剪树篱'] 'Deadwood Reblooms Kylar Yard Help'>><<set $phase to 'kylar-yard-help'>><</lanLink>><br>
-    <<if C.npc.Kylar.love gte 40 and $Romance.kylar.yard_intimacy isnot Time.days>>
+    <<if C.npc.Kylar.love gte 40 and $Romance.kylar.yard_intimacy isnot Time.days and hasSexStat('promiscuity', 2)>>
       <<loveicon>><<lanLink ['Pull Kylar down into the grass with you', '把凯拉尔按倒在草坪上'] 'Deadwood Reblooms Kylar Yard Intimacy'>><</lanLink>><<promiscuous2>><br>
     <</if>>
   <</if>>
@@ -199,10 +202,12 @@
       <br><br>
       <span class='lewd'>草地是湿的，你们谁都不管。<<He>>把你的胯按下来贴住自己，咬着牙往上蹭，眼睛一直盯着你的脸，等着看你什么时候受不住。“你、你出来是为了这个。”<<he>>说，“不是为了树篱。”<<He>>一只手探进你的衣服里，另一只手始终没有松开你。</span>
   <</language>><br><br>
-  <<loveicon 'kiss'>><<lanLink ["Continue in Kylar's room (0:01)", '回凯拉尔的房间继续 (0:01)'] 'Manor Kylar Sex'>>
-    <<pass 1>><<set $outside to 0>><<location 'kylarmanor'>>
-    <<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
-  <</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning 'Kylar' 'kiss'>><br>
+  <<if hasSexStat('promiscuity', 3)>>
+    <<loveicon 'kiss'>><<lanLink ["Continue in Kylar's room (0:01)", '回凯拉尔的房间继续 (0:01)'] 'Manor Kylar Sex'>>
+      <<pass 1>><<set $outside to 0>><<location 'kylarmanor'>>
+      <<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
+    <</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning 'Kylar' 'kiss'>><br>
+  <</if>>
   <<getinicon>><<lanLink ['Go back inside', '回到屋内'] 'Manor Hall'>><</lanLink>>
 <</if>>
 
@@ -231,7 +236,7 @@
 <<else>>
   <<npc Kylar>><<person1>>
   <<lanSwitch 'You ask why Kylar keeps glancing toward the path. <<He>> catches hold of your wrist before <<he>> answers, and does not let go straight away. "I thought someone else might come looking for you." You stay beside <<him>>. <<He>> loosens <<his>> grip, one finger at a time, but still glances toward the path.' '你问凯拉尔为什么一直朝小路张望。<<He>>先攥住你的手腕才开口，没有立刻松开。“我以为会有别人来找你。”你留在<<him>>身旁。<<He>>一根手指一根手指地松开，偶尔仍往小路看一眼。'>>
-  <<npcincr Kylar rage -2>><<npcincr Kylar love 1>><<glove>>
+  <<npcincr Kylar rage -2>><<npcincr Kylar love 1>><<lksuspicion>><<glove>>
   <<unset $phase>>
 <</if>>
 <br><br><<getinicon>><<lanLink ['Go back inside', '返回屋内'] 'Manor Hall'>><</lanLink>>
