@@ -236,6 +236,16 @@ class School {
     }
   }
 
+  public learnLakeSketch(stage: 'mentioned' | 'explained'): boolean {
+    if (this.lakeSketch !== (stage === 'mentioned' ? 'delivered' : 'seen')) return false;
+    const project = V.LifeSimulation.history_project;
+    project.lake_sketch = stage;
+    // 午休之前的段落重演时，草图和短信都要等到午休才出现。
+    const saved = (maplebirch.SugarCube.State.current?.variables.LifeSimulation as typeof V.LifeSimulation | undefined)?.history_project;
+    if (saved && saved.lake_notes_at === project.lake_notes_at) saved.lake_sketch = stage;
+    return true;
+  }
+
   /** 两位老师在上课日的午休交接。睡过中午或一次跨过周末也按同一时刻结算。 */
   public deliverLakeNotes(from: DateTime): void {
     const project = V.LifeSimulation?.history_project;
@@ -247,6 +257,10 @@ class School {
     for (; lunch.timeStamp <= until; lunch.addDays(1)) {
       if (Time.isSchoolDay(lunch)) {
         project.lake_notes_at = lunch.timeStamp;
+        const phone = maplebirch.get('Equipment')?.phone;
+        if (Time.days < project.deadline && phone?.owned && phone.has('Mason')) {
+          phone.sms.add('Mason', { topic: 'shore_sketch', sent_at: lunch.timeStamp, unread: true });
+        }
         return;
       }
     }

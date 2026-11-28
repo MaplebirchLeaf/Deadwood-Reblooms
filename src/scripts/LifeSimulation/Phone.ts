@@ -1,5 +1,5 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/life-simulation/phone.json';
+import scripts from '../../assets/life-simulation/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
@@ -26,7 +26,7 @@ export default function Phone(core: typeof maplebirch): void {
       incoming: () => {
         const project = V.LifeSimulation.history_project;
         const delivered = project.lake_notes_at;
-        if (project.status !== 'ongoing' || !delivered || project.draft || C.npc.Winter.state !== 'active' || Time.hour < 15 || Time.hour >= 18) return;
+        if (!delivered || life.school.lakeSketch !== 'delivered' || project.draft || C.npc.Winter.state !== 'active' || Time.hour < 15 || Time.hour >= 18) return;
         if (new DateTime(delivered).dayDifference(Time.date) !== 0 || ['school', 'museum'].includes(V.location)) return;
         if (phone.sms.thread('Winter').some(message => message.topic === 'notes' && message.reply === 'sources' && message.sent_at < delivered))
           return { key: 'exhibition-' + delivered, line: 'label' };
@@ -34,7 +34,9 @@ export default function Phone(core: typeof maplebirch): void {
       reply: () => {
         if (C.npc.Winter.state !== 'active' || Time.schoolTime || Time.hour < 9 || Time.hour >= 19) return;
         const project = V.LifeSimulation.history_project;
-        return project.status !== 'ongoing' ? 'filed' : project.draft > 0 ? 'draft' : project.lake_notes_at ? 'waterline' : 'sources';
+        if (project.status !== 'ongoing') return 'filed';
+        if (project.draft > 0) return 'draft';
+        return project.lake_sketch ?? (project.lake_notes_at ? 'waterline' : 'sources');
       }
     }
   });

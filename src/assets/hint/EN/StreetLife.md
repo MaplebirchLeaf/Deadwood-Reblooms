@@ -14,7 +14,7 @@ Enable **Street Life** and reload. For errands or deliveries, see Landry at the 
 
 Check the **journal** for active jobs, cargo locations and next steps; **Mod statistics** tracks payments, cargo losses, closed operations and ammunition.
 
-Ask Grant for a number while you’re helping at the station, Mickey in the back room of the pub, Landry at the pub table, or Wren at the smugglers’ pub at dusk on weekends. You can text to check which papers to bring or whether Wren will be there tonight. Give someone the signed slip in the missing-crate case and they may ring the following day. You can still ask in person if you miss them. Mickey may also ring after the café inquiry if you asked for help with the note.
+Ask Grant for a number while you’re helping at the station, Mickey in the back room of the pub, Landry at the pub table, or Wren at the smugglers’ pub at dusk on weekends. You can text to check which papers to bring or whether Wren will be there tonight. Give someone the signed slip in the missing-crate case and they may ring the following day. If you miss Grant’s call, ring back during the shift or stop by the station to see the signature. Mickey may also ring after the café inquiry if you asked for help with the note.
 
 ## Farm-road races
 

@@ -7,6 +7,7 @@ export interface Message {
   contact?: string;
   sent_at: number;
   topic: string;
+  by_call?: true;
   reply?: PhoneReply | null;
   replied_at?: number;
   unread?: true;
@@ -16,6 +17,8 @@ export interface Message {
 }
 
 export default class Messages {
+  public onIncoming?: (contact: string) => void;
+
   public constructor(private readonly phone: Phone) {}
 
   public owner(message: Message): string {
@@ -30,8 +33,12 @@ export default class Messages {
     return this.phone.contacts.get(this.owner(message))?.questions.includes(message.topic) ?? false;
   }
 
-  public thread(contact: string): Message[] {
+  private history(contact: string): Message[] {
     return this.phone.state?.messages.filter(message => this.owner(message) === contact) ?? [];
+  }
+
+  public thread(contact: string): Message[] {
+    return this.history(contact).filter(message => !message.by_call);
   }
 
   /** 按实际收发时间排列，迟来的回信可能在另一条邀约之后。 */
@@ -46,21 +53,28 @@ export default class Messages {
     return bubbles.sort((a, b) => a.at - b.at);
   }
 
-  /** 每人保留十二次往来，收到的录音留在线程里供重听和赴约。 */
+  /** 保留录音和仍有效的约定，后来的闲聊不能挤掉赴约凭据。 */
   public add(contact: string, message: Message): void {
     const messages = this.phone.state!.messages;
-    const previous = this.thread(contact);
+    const previous = this.history(contact);
     if (previous.length >= 12) {
-      const recording = this.phone.contacts.get(contact)?.recording?.topic;
-      const oldest = previous.find(entry => entry.topic !== recording);
+      const entry = this.phone.contacts.get(contact);
+      const oldest = previous.find(
+        text =>
+          text.topic !== entry?.recording?.topic &&
+          !(entry?.actions?.[text.topic] && new DateTime(text.sent_at).dayDifference(Time.date) === 0) &&
+          !(text.answer === 'coming' && this.invited(contact, text))
+      );
       if (oldest) messages.splice(messages.indexOf(oldest), 1);
     }
     messages.push({ ...message, contact });
+    if (message.unread) this.onIncoming?.(contact);
   }
 
   public get inbox(): Message[] {
     const recent = new Map<string, Message>();
     for (const message of this.phone.state?.messages ?? []) {
+      if (message.by_call) continue;
       const contact = this.owner(message);
       const last = recent.get(contact);
       if (this.phone.has(contact) && (!last || this.time(message) >= this.time(last))) recent.set(contact, message);
@@ -87,30 +101,35 @@ export default class Messages {
   }
 
   public arrangement(contact: string): string | undefined {
-    const latest = this.thread(contact)
-      .filter(message => message.topic !== 'number' && !this.outgoing(message))
-      .at(-1);
-    if (latest?.answer === 'coming' && this.invited(contact, latest)) return latest.topic;
+    if (!this.phone.has(contact)) return;
+    return (
+      this.phone.contacts.get(contact)?.plan?.() ??
+      this.thread(contact)
+        .reverse()
+        .find(message => message.answer === 'coming' && this.time(message) <= Time.date.timeStamp && this.invited(contact, message))?.topic
+    );
   }
 
   public dateToday(contact: string, topic: string): boolean {
     if (!this.phone.has(contact)) return false;
-    const plan = this.thread(contact)
+    const plan = this.history(contact)
       .reverse()
-      .find(message => message.topic === topic || message.topic === 'cancel_date');
+      .find(message => message.sent_at <= Time.date.timeStamp && (message.topic === topic || message.topic === 'cancel_date'));
     return plan?.topic === topic && plan.reply === 'yes' && new DateTime(plan.sent_at).dayDifference(Time.date) === 0;
   }
 
-  public questions(contact: string): readonly string[] {
+  public questions(contact: string, byCall = false): readonly string[] {
     if (!this.phone.ready || !this.phone.has(contact)) return [];
     const thread = this.thread(contact);
     const latest = thread.at(-1);
     if (latest && !latest.answer && this.invited(contact, latest)) return [];
-    if (thread.some(message => this.outgoing(message) && !message.reply)) return [];
-    const today = thread.filter(message => this.outgoing(message) && new DateTime(message.sent_at).dayDifference(Time.date) === 0);
+    if (!byCall && thread.some(message => this.outgoing(message) && !message.reply)) return [];
+    const today = this.history(contact).filter(message => this.outgoing(message) && new DateTime(message.sent_at).dayDifference(Time.date) === 0);
     const entry = this.phone.contacts.get(contact)!;
+    if (byCall && (!entry.actions || !entry.reply())) return [];
     return this.phone.contacts.questions(contact).filter(topic => {
       const action = entry.actions?.[topic];
+      if (byCall && !action) return false;
       if (action && !action.available()) return false;
       if (action || topic === 'chat') return !today.some(message => message.topic === topic);
       return !today.some(message => message.topic !== 'chat' && !entry.actions?.[message.topic]);
@@ -141,20 +160,31 @@ export default class Messages {
   }
 
   public send(contact: string, choice: string): boolean {
-    const topic = this.questions(contact).find(option => option === choice);
-    if (!topic) return false;
+    return !!this.request(contact, choice, false);
+  }
+
+  public arrange(contact: string, choice: string): string | undefined {
+    const message = this.request(contact, choice, true);
+    if (message) return this.phone.contacts.line(contact, choice, message.reply);
+  }
+
+  private request(contact: string, choice: string, byCall: boolean): Message | undefined {
+    const topic = this.questions(contact, byCall).find(option => option === choice);
+    if (!topic) return;
     const action = this.phone.contacts.get(contact)?.actions?.[topic];
     const reply = action ? action.send() : this.reply(contact, topic);
-    const message = { topic, sent_at: Time.date.timeStamp, reply: reply ?? null };
+    const message: Message = { topic, sent_at: Time.date.timeStamp, reply: reply ?? null };
+    if (byCall) message.by_call = true;
     this.add(contact, message);
-    if (reply) this.phone.contacts.get(contact)?.read?.(message);
+    if (reply && !byCall) this.phone.contacts.get(contact)?.read?.(message);
     this.phone.remember();
-    return true;
+    return message;
   }
 
   public receive(): void {
     if (!this.phone.owned || V.replayScene || V.statFreeze || V.frozenValues) return;
     const now = Time.date.timeStamp;
+    let delivered = false;
     for (const contact of this.phone.numbers) {
       const thread = this.thread(contact);
       const last = thread.at(-1);
@@ -162,12 +192,18 @@ export default class Messages {
       const pending = thread.find(message => this.outgoing(message) && !message.reply);
       if (pending) {
         const reply = this.reply(contact, pending.topic);
-        if (reply) Object.assign(pending, { reply, replied_at: now, unread: true });
+        if (!reply) continue;
+        Object.assign(pending, { reply, replied_at: now, unread: true });
+        this.onIncoming?.(contact);
+        delivered = true;
       } else if (this.phone.ready) {
         const topic = this.phone.contacts.get(contact)?.invitation?.next?.(last);
-        if (topic) this.add(contact, { topic, sent_at: now, unread: true });
+        if (!topic) continue;
+        this.add(contact, { topic, sent_at: now, unread: true });
+        delivered = true;
       }
     }
+    if (delivered) this.phone.remember();
   }
 
   private reply(contact: string, topic: string): PhoneReply | undefined {

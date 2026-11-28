@@ -23,7 +23,7 @@ Presidents propose policies in order through the headteacher: uniform → free d
 
 ### History exhibition
 
-Ask Winter for a work number when you take on the project or hand it in. If you text about sources, Winter may ring after school the day Mason delivers the sketch. Look at it in the museum, then ask Mason at the lake which step the water was measured from. You can also text if you have Mason’s number. Take the answer back to Winter before the exhibition to write the label together.
+Ask Winter for a work number when you take on the project or hand it in. If you’ve swapped numbers with Mason, you’ll get a text when the sketch arrives. You can also find it among the loose papers at the museum. Look it over, then ask Mason about it at the lake or by phone. Give Winter the sketch after school, before the exhibition, to include Mason’s water levels on the label. You can examine the painting first.
 
 Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's offer. You get 25 days; follow the journal:
 

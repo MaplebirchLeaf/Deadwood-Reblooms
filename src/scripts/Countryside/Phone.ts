@@ -1,7 +1,7 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
 import { wrap } from '../../compat/Framework';
 import type { OrchardContract } from '../../modules/constants/countryside';
-import scripts from '../../assets/countryside/phone.json';
+import scripts from '../../assets/countryside/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
@@ -60,6 +60,11 @@ export default function Phone(core: typeof maplebirch): void {
     const work = currentWork();
     return !work || work === 'admin' || work === 'relax';
   }
+  function learnSketch(stage: 'mentioned' | 'explained'): void {
+    if (core.get('LifeSimulation')?.school.learnLakeSketch(stage)) {
+      document.getElementById('deadwood-reblooms-museum-sketch')?.replaceChildren(core.SugarCube.Wikifier.wikifyEval("<<deadwood-reblooms-history-lake-sketch 'Winter'>>"));
+    }
+  }
   phone.contacts.add(scripts, {
     Alex: {
       name: '艾利克斯',
@@ -94,6 +99,7 @@ export default function Phone(core: typeof maplebirch): void {
         if (order.status !== 'pending' || order.deadline !== Time.days || (order.freight && V.location === 'docks') || !alexCanRing()) return;
         return { key: 'cart-' + orchard.state.contract_day, line: order.freight ? 'docks' : 'cart' };
       },
+      callback: key => key.startsWith('receipt-'),
       reply: topic => {
         if (C.npc.Alex.state !== 'active' || farm.orchard.farmInterrupted || Time.hour < 7 || Time.hour >= 20) return;
         if (topic === 'company') {
@@ -121,19 +127,21 @@ export default function Phone(core: typeof maplebirch): void {
     Mason: {
       name: '梅森',
       questions: ['lake', 'waterlines', 'chat'],
+      scheduled: ['shore_sketch'],
       known: { waterlines: () => core.get('LifeSimulation')?.school.lakeSketch === 'seen' },
       present: () => V.passage === 'Deadwood Reblooms Lake Mason Sunbathe' && V.NPCList[0]?.fullDescription === 'Mason' && C.npc.Mason.state === 'active',
       reply: topic => {
         if (C.npc.Mason.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 21) return;
-        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.lakeSketch ? 'steps' : 'filed';
+        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.lakeSketch === 'seen' ? 'steps' : 'filed';
         return Weather.isFrozen('lake') ? 'ice' : 'shore';
       },
       read: message => {
-        if (message.topic !== 'waterlines' || message.reply !== 'steps' || core.get('LifeSimulation')?.school.lakeSketch !== 'seen') return;
-        V.LifeSimulation.history_project.lake_sketch = 'explained';
-        // 手机短信在当前段落内读完，和已读标记一起写回该段落的存档快照。
-        const saved = (core.SugarCube.State.current?.variables.LifeSimulation as typeof V.LifeSimulation | undefined)?.history_project;
-        if (saved?.lake_sketch === 'seen') saved.lake_sketch = 'explained';
+        if (message.topic === 'shore_sketch' && message.sent_at === V.LifeSimulation?.history_project.lake_notes_at) learnSketch('mentioned');
+        if (message.topic === 'waterlines' && message.reply === 'steps') learnSketch('explained');
+      },
+      spoken: (topic, reply) => {
+        if (topic === 'waterlines' && reply === 'steps') learnSketch('explained');
+        return reply;
       }
     }
   });

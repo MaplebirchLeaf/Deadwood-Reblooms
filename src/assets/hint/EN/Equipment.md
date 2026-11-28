@@ -7,7 +7,9 @@
 
 The phone shop upstairs in the shopping centre charges £500 cash. Tap the phone in the carry bar to open it, then tap it again to put it away. Under Theme you can choose a PNG, JPG or WebP wallpaper. Your browser remembers it.
 
-A new phone has no numbers saved. Swap numbers in person to call or text. When someone rings, the phone icon lights up. Tap it to answer or decline. Missed calls appear under that contact’s **Last incoming call**.
+A new phone has no numbers saved. Swap numbers in person to call or text. The phone icon lights up when someone rings. You can answer or decline. Tap **Hang up** when you’re done talking. If you miss a call, open the contact to ring back.
+
+If you're reading older texts, tap “View new messages” or scroll to the bottom to catch up. Texts from anyone else stay unread in your inbox until you open their conversation.
 
 Someone who’s busy can text back later. Shared experiences and plans open up new things to ask about. You can pick up some conversations in person within three days. Remembering a small detail can bring a new acquaintance closer. Once you know each other well, small talk alone won’t raise affection.
 

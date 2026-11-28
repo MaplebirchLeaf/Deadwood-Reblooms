@@ -34,7 +34,7 @@ export default class VisitChange {
   public chores(): void {
     const phone = this.sydney.core.get('Equipment')?.phone;
     const estate = this.estate;
-    if (!phone?.owned || !phone.has('Sydney') || !estate.invited || !this.sydney.available || !this.sydney.estateVisitTonight || estate.visit_met_day === Time.days) return;
+    if (!phone?.owned || !phone.has('Sydney') || !estate.invited || !this.sydney.available || !this.sydney.estateVisitTonight || Time.hour === 6 || estate.visit_met_day === Time.days) return;
     if (
       T.sydney_location !== 'temple' ||
       V.sydney_templeWork !== 'quarters' ||
@@ -45,7 +45,7 @@ export default class VisitChange {
       V.frozenValues
     )
       return;
-    const vigil = Time.tomorrow.weekDay === 1 && V.sydney.rank === 'initiate';
+    const vigil = Time.startDate.addDays(estate.visit_day + 1).weekDay === 1 && V.sydney.rank === 'initiate';
     estate.visit_change = { from: Time.days, to: Time.days + (vigil ? 2 : 1) };
     phone.sms.add('Sydney', { topic: vigil ? 'visit_monday' : 'visit_tomorrow', sent_at: Time.date.timeStamp, unread: true });
     this.remember();
@@ -63,7 +63,8 @@ export default class VisitChange {
       !V.frozenValues &&
       this.sydney.available &&
       (message.topic === 'visit_tomorrow' || message.topic === 'visit_monday') &&
-      Time.startDate.addDays(change.from).dayDifference(new DateTime(message.sent_at)) === 0
+      message.sent_at >= Time.startDate.addDays(change.from).timeStamp &&
+      message.sent_at <= Time.date.timeStamp
     );
   }
 

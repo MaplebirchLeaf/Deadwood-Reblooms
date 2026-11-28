@@ -28,11 +28,11 @@
       <</if>>
     <br><br>
     “博物馆要给这幅画办个展览。”<<he>>说道，
-      “随它一起送来的东西乱七八糟。经手过它的人，每人都写了一版故事。”
+      “随画送来的档案乱七八糟。经手过它的人，每人都写了一版故事。”
     <br><br>
     <<He>>把一张空白的藏品卡放在照片旁。
       “先从目录查起。弄清楚谁记过什么，什么时候记的。
-      能指出来的才写下来。其余那些，标成传闻。”
+      能找得到出处的才写下来。其余那些，标成传闻。”
   <</language>>
   <br><br>
   <<historyicon>><<lanLink ['Take the project', '接下项目'] 'Deadwood Reblooms History Project Begin'>>
@@ -97,7 +97,7 @@
 <!-- 博物馆入口：处理画作考证与展览入口。草稿完成后随时可以开展，不必等到期限。 -->
 <<widget 'deadwood-reblooms-history-project-museum-options'>>
   <<if $LifeSimulation.history_project.status is 'ongoing'>>
-    <<deadwood-reblooms-history-lake-sketch 'Winter'>>
+    <span id='deadwood-reblooms-museum-sketch'><<deadwood-reblooms-history-lake-sketch 'Winter'>></span>
     <<if Time.days lt $LifeSimulation.history_project.deadline and $LifeSimulation.history_project.archive gt 0 and $LifeSimulation.history_project.museum is 0 >>
       <<museumicon>><<lanLink ['Examine the returned painting (1:00)', '考证交还的画作 (1:00)'] 'Deadwood Reblooms History Project Museum' >><<deadwood-reblooms-history-companion 60 'away'>><<set $LifeSimulation.history_project.companion to _history_assistant_ready>><<pass 60>><</lanLink>><br>
     <<elseif $LifeSimulation.history_project.draft gt 0 or Time.days gte $LifeSimulation.history_project.deadline>>
@@ -109,13 +109,20 @@
 <<widget 'deadwood-reblooms-history-lake-sketch'>>
   <<set _lake_sketch to maplebirch.get('LifeSimulation').school.lakeSketch>>
   <<if _args[0] is 'Winter'>>
-    <<if _lake_sketch is 'delivered'>>
-      <<icon 'history-project/compare-sources.png'>><<lanLink ["Look at Mason's sketch", '看看梅森的草图'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'seen'>><</lanLink>><br>
+    <<if _lake_sketch is 'delivered' or _lake_sketch is 'mentioned'>>
+      <<set _sketch_link to _lake_sketch is 'mentioned' ? ["Look at Mason's sketch", '看看梅森的草图'] : ['Look through the loose papers', '翻看桌上的散页']>>
+      <<icon 'history-project/compare-sources.png'>><<lanLink _sketch_link 'Deadwood Reblooms History Project Lake Sketch'>>
+        <<if ['delivered', 'mentioned'].includes(maplebirch.get('LifeSimulation').school.lakeSketch)>><<set $LifeSimulation.history_project.lake_sketch to 'seen'>><</if>>
+      <</lanLink>><br>
     <<elseif _lake_sketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>>
-      <<museumicon>><<lanLink ['Show Winter the two dates', '指给温特看那两个日期'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'labelled'>><<historyskill 1 'no_star'>><</lanLink>><<ghistory>><br>
+      <<museumicon>><<lanLink ['Give Winter the sketch', '把草图交给温特'] 'Deadwood Reblooms History Project Lake Sketch'>>
+        <<if $passage is 'Museum' and maplebirch.get('LifeSimulation').school.lakeSketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>><<set $LifeSimulation.history_project.lake_sketch to 'labelled'>><<historyskill 1 'no_star'>><</if>>
+      <</lanLink>><<ghistory>><br>
     <</if>>
   <<elseif _lake_sketch is 'seen' and C.npc.Mason.state is 'active'>>
-    <<socialiseicon>><<lanLink ['Ask which step Mason measured from', '问梅森是从哪级台阶量的'] 'Deadwood Reblooms History Project Lake Sketch'>><<set $LifeSimulation.history_project.lake_sketch to 'explained'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Ask which step Mason measured from', '问梅森是从哪级台阶量的'] 'Deadwood Reblooms History Project Lake Sketch'>>
+      <<if maplebirch.get('LifeSimulation').school.lakeSketch is 'seen'>><<set $LifeSimulation.history_project.lake_sketch to 'explained'>><</if>>
+    <</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -174,17 +181,17 @@
           你停下脚步后，凯拉尔才抱着一张折起的纸，小心地重新探出身来。
           <<if $LifeSimulation.history_project.kylar is 'help'>>
             “我就知道你会注意到我。”<<he>>红着脸说道。
-              <<He>>递给你一张铅笔拓片，据说取自神殿后方一块古老的地基石。
-              “你最近一直在看古老文字，所以我也去看了。我觉得你可能会需要我。”
+              <<He>>递给你一张铅笔拓片，说是从神殿后方一块古老基石上拓下来的。
+              “你最近一直在查古老文字，所以我也去看了。我觉得你可能会需要我。”
             <br><br>
-            环形文字与项目笔记里抄录的字形相似。
-              这算得上一条线索，只是凯拉尔所说的来源仍需核实。
+            那圈字形和你项目笔记里抄录的很像。
+              这算是一条线索，只是凯拉尔说的出处还得核实。
           <<else>>
             “罗宾把这些弄丢了。”<<he>>说道，把你的项目文件夹塞回你怀里，
               “我替你排好了顺序。重要的东西不能交给<<nnpc_him 'Robin'>>。”
             <br><br>
             这些副本整齐得有些过头。
-              几枚路线箭头被深色铅笔重新画过，页码也不再是你的笔迹。
+              几处路线箭头被深色铅笔重新画过，页码也不再是你的笔迹。
           <</if>>
       <</language>>
       <br><br>
@@ -237,7 +244,7 @@
           <<elseif $rng lte 66>>
             <<His>>手穿过幻觉中层叠的手指，准确地握住了你。
           <<else>>
-            “还在这里。”罗宾说道，借不断变形的石壁让你们保持清醒。
+            “还在这里。”罗宾说道，顶着不断变形的石壁稳住你们。
           <</if>>
         <<elseif C.npc.Robin.trauma gte 10>>
           <<if $rng lte 33>>
@@ -245,7 +252,7 @@
           <<elseif $rng lte 66>>
             <<He>>反复低声念着你的名字，把你与水中的人影区分开来。
           <<else>>
-            废墟在眼中化作囚笼，直到罗宾把额头贴上你的额头。
+            废墟在眼前化作囚笼，直到罗宾把额头贴上你的。
           <</if>>
         <<else>>
           <<if $rng lte 33>>
@@ -288,11 +295,11 @@
         “你来判断那些东西意味着什么，我可以帮你把资料整理好。”
       <br><br>
       <<npc Winter>><<person1>>
-      温特严厉地看了罗宾一眼。“搬纸可以交给罗宾。藏品卡是你的事。”
+      温特严厉地看了罗宾一眼。“拿纸的事可以交给罗宾。藏品卡归你。”
     <<else>>
       <<npc Winter>><<person1>>
       你接过藏品卡，把它夹在照片后面。温特注视着你的动作。“很好。”<<he>>说道，
-        “先去图书馆。从最旧的那张卡看起，再往后排。”
+        “先去图书馆。从最旧的那张卡看起，再顺着往后看。”
     <</if>>
 <</language>>
 <br><br>
@@ -323,19 +330,19 @@
     <</if>>
   <<option 'CN'>>
     <<if $LifeSimulation.history_project.kylar is 'help'>>
-      你将凯拉尔的拓片与博物馆目录里的文字转录逐一比对。
-        字形确实相似，但在来源得到核实前，
-        你仍把这条发现标为未经核实的旁证。
+      你把凯拉尔的拓片和博物馆目录里抄录的文字比对了一遍。
+        字形确实很像，但在弄清出处之前，
+        你还是把它标为未经核实的对照材料。
         凯拉尔看着你把拓片收进文件夹，笑得仿佛<<he>>也受邀加入了项目。
       <br><br>
       “我还能找到更多。”<<he>>说道，“<span class='red'>你去过的每个地方，我都知道。</span>”
     <<else>>
       编好页码的记录暴露出两张被替换的纸。
-        其中一张把湖边路线移离旧测绘图标出的方向，
-        另一张则抹去了罗宾的姓名缩写。你把原件重新放回去。
+        其中一张把通往湖边的路线改偏了旧测绘图标出的方向，
+        另一张则涂掉了罗宾名字的缩写。你把原件放了回去。
       <br><br>
       “罗宾弄错了。”凯拉尔坚持道。
-        你拒绝使用修改后的纸张，<<his>>表情顿时阴沉下来。
+        见你不肯收下改过的纸，<<his>>脸色顿时沉了下来。
         “<span class='red'>我是在帮忙。</span>”<<He>>抢回那些副本，消失在人群里。
     <</if>>
 <</language>>
@@ -374,14 +381,14 @@
         “你不需要罗宾。”<<he>>低声说道，
         “随时都可以找我。哪怕你看不见我。”
       <br><br>
-      抄下的文字或许能帮你辨认宗教标记，只是来源仍需核实。
+      拓下来的文字或许能帮你辨认宗教标记，只是出处还得核实。
     <<else>>
       你用凯拉尔整理得更整齐的副本替换了文件夹。
         <<He>>先把它抱在胸前片刻，才终于交给你。
         “现在里面只剩下你需要的东西了。”<<he>>说道，
         同时越过你望向街道，寻找罗宾的身影。
       <br><br>
-      你没有发现，其中一枚路线箭头被画反了。
+      你没有发现，其中一处路线箭头被画反了。
     <</if>>
 <</language>>
 <<npcincr Kylar love 1>><<glove 'Kylar'>>
@@ -416,15 +423,15 @@
     <</if>>
   <<option 'CN'>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
-      你把战时通告、旧报纸剪页
-      和后世关于红月画作的记载摊在图书馆桌上。
-      彼此独立的记录可以证实夜间空袭、城镇受损，以及疏散行动的延误。
-      声称画作预言了后来红月的文字，却直到很晚才第一次出现。
+      你把战时通告、旧剪报
+      和后来关于红月画作的记载摊在图书馆桌上。
+      几份互不相干的记录都能证实那场夜间空袭、镇上的损毁，以及疏散的延误；
+      至于画作预言了后来红月的说法，则是很久以后才第一次出现的。
     <<else>>
       你把旧目录条目、画框题名的译文副本，
       以及数种蛇女故事摊在图书馆桌上。
       目录一致认为画作已有数百年历史。
-      至于遭受迫害的智者、狱卒与神殿的敌意，各版故事除此之外几乎没有共识。
+      各版故事里，除了受迫害的智者、狱卒和神殿的敌意之外，几乎没多少共同之处。
     <</if>>
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
       <br><br>
@@ -480,31 +487,31 @@
     <</if>>
   <<option 'CN'>>
     <<if $phase is 0>>
-      你把看似庞杂的资料还原成少数几份彼此独立的记载。
+      你把看似庞杂的资料理出几份彼此独立的记载。
       <<if $LifeSimulation.history_project.source is 'paintingward'>>
-        空袭及其后果属于有记录的历史。
-        所谓预言与后来红月造成的影响，则属于画作逐渐形成的名声。
+        空袭及其后果确有史料可查；
+        至于所谓预言与后来红月的影响，则是画作日后传出的名声。
       <<else>>
-        目录可以证实画作的年代与题名。
-        不断变化的故事记录的是后人的理解，而非事件原貌。
+        目录足以证实画作的年代与题名；
+        不断翻新的故事记下的只是后人的理解，而非当年实情。
       <</if>>
       <br><br>
-      <span class="green">庞杂的资料只剩下三份，彼此并非转抄。</span>
+      <span class="green">庞杂的资料缩减到了三份，彼此并非转抄。</span>
     <<elseif $phase is 3>>
-      你划出不同版本中改过的措辞。一份记载中的定论，在另一份里只是传闻。
-      你把两种说法都留下，各自标明出处。疑点还在，不过现在能看出它们从何而来。
+      你划出不同版本里改过的措辞。一份记载里的定论，在另一份里只是传闻。
+      你把两种说法都留了下来，各自标明出处。疑点还在，不过现在能看出它们从何而来。
       <br><br>
       <span class="teal">笔记分清了记载说过的事，也留下了尚无答案的问题。</span>
     <<elseif $phase is 1>>
       你抄下博物馆目录的概要。
-      内容足够使用，其中几句笃定的判断却没写明是谁说的。
+      内容足够交差，只是几句笃定的判断没写明出自谁口。
       <br><br>
-      <span class="teal">你手上有了一份能用的东西。</span>
+      <span class="teal">你手上有了一份能用的底稿。</span>
     <<else>>
-      你抹平彼此矛盾的部分，把不同版本拼成了一段颇具说服力的叙述。
-      文章读起来很顺畅，大概是因为措辞都出自你手。
+      你抹平彼此矛盾的地方，把几个版本拼成了一段颇有说服力的叙述。
+      读起来很顺畅，多半是因为措辞都出自你手。
       <br><br>
-      <span class="teal">稿子很干净，良心是另一回事。</span>
+      <span class="teal">稿子很干净，至于良心，那是另一回事。</span>
     <</if>>
 <</language>>
 <<if $phase is 2 and _history_archive_new>>
@@ -527,8 +534,10 @@
     Your project permit gives you access to a study table in the museum store.
     The returned painting rests beneath a conservation lamp beside its frame,
     old catalogue cards and a folder of condition reports.
-    <<if $LifeSimulation.history_project.lake_notes_at>>
-      Mason's sketch lies on the next table. <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>The label you wrote with Winter gives a date for each line.<<else>>A slip of card marked “shoreline” holds one corner flat.<</if>>
+    <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+      The label you wrote with Winter is pinned beside Mason’s sketch, with a date for each waterline.
+    <<elseif $LifeSimulation.history_project.lake_sketch>>
+      You recognise Mason’s sketch by the thumbprint in the corner.
     <</if>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       The red paint deepens when the lamp dims,
@@ -547,15 +556,17 @@
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>罗宾带着笔记，在博物馆门口与你碰面。<br><br><</if>>
     项目许可让你得以使用博物馆库房里的研究桌。
     交还的画作被放在修复灯下，旁边摆着原画框、旧目录卡和一册状况记录。
-    <<if $LifeSimulation.history_project.lake_notes_at>>
-      隔壁桌上摊着梅森的草图。<<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>你和温特一起写的展签上，两条水线各有一个日期。<<else>>一张写着“岸线”的卡片压住了纸角。<</if>>
+    <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+      梅森的草图旁钉着你和温特写的展签，两道水线各标了日期。
+    <<elseif $LifeSimulation.history_project.lake_sketch>>
+      你一眼认出了梅森的草图。纸角上还留着那个手印。
     <</if>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
-      灯光变暗时，红色颜料随之浓郁。
-      直射光下，它又变得苍白而水润。画布上没有署名。
+      灯光调暗时，红色颜料显得越发浓郁；
+      直射光下，它又变得苍白而淡薄。画布上没有署名。
     <<else>>
-      雕花画框背面仍保留着题名的原文。
-      火烧、水浸，以及一道残留银屑的割痕共同留在画布上。
+      雕花画框背面仍留着题名的译文。
+      火烧、水浸，以及一道留有银屑的割痕横在画布上。
     <</if>>
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
       <br><br>
@@ -577,16 +588,20 @@
 <<effects>>
 <<switch $LifeSimulation?.history_project.lake_sketch>>
   <<case 'seen'>>
-    <<lanSwitch 'A flight of stone steps runs down the page. A pencil line crosses the third step. A second line, dated a week later, crosses the fourth. Both dates fall on a Tuesday.' '梅森沿着纸边画了一排石阶。第一道铅笔线横过第三级，第二道横过第四级。旁边的日期差了一周，都是星期二。'>>
+    <<lanSwitch 'Mason’s name is pencilled under a flight of stone steps. There’s a thumbprint in the corner. One line crosses the third step, another the fourth. The dates beside them are a week apart, both Tuesdays.' '纸上画了一排石阶，下方是梅森的签名，纸角留着个手印。一道铅笔线横过第三级，另一道横过第四级。旁边的日期差了一周，都是星期二。'>>
     <<if currentSkillValue('history') gte 400>>
       <<lanSwitch 'You turn the sheet over. The back is blank. You have dates for the water levels, but nothing to date the steps themselves.' '你翻过纸，背面是空的。这两个日期能给水位作证。石阶是什么时候修的，图上可没说。'>>
     <</if>>
   <<case 'explained'>>
-    <<npc Mason>><<person1>>
-    <<lanSwitch '“From the top,” Mason says. “There’s a chip in that first step. I put my towel there every Tuesday. The second week I had to reach down a step further to rinse my goggles.”' '“从上往下数。”梅森说，“头一级缺了个角。我每周二都把毛巾放在那儿。第二回洗泳镜，我得再往下够一级才碰得到水。”'>>
+    <<if $location is 'lake'>>
+      <<npc Mason>><<person1>>
+      <<lanSwitch '“From the top,” Mason says. “There’s a chip in that first step. I put my towel there every Tuesday. The second week I had to reach down a step further to rinse my goggles.”' '“从上往下数。”梅森说，“头一级缺了个角。我每周二都把毛巾放在那儿。第二回洗泳镜，我得再往下够一级才碰得到水。”'>>
+    <<else>>
+      <<lanSwitch 'You find the chipped step at the top of the sketch. The marks make sense now.' '你在草图顶端找到了那级缺了角的台阶。这下你看懂那两道记号了。'>>
+    <</if>>
   <<case 'labelled'>>
     <<npc Winter>><<person1>>
-    <<lanSwitch 'Winter listens, then pushes the pencil across the table. “Third step from the top. Fourth step from the top. Put the dates beside them, would you? I’ll find a pin.” When you leave, the card is hanging beside the sketch.' '温特听完，把铅笔推到你面前。“从上数第三级、第四级。劳驾，把日期写在旁边。我去找颗图钉。”你走的时候，那张卡片已经钉在了草图旁边。'>>
+    <<lanSwitch 'You hand Winter the sketch and show where Mason counted from. “Third step from the top. Then the fourth.” Winter passes you a pencil. “Put the dates beside them, would you? I’ll find a pin.” By the time you leave, the card is hanging beside the sketch.' '你把草图递给温特，指了指梅森量水位的起点。“从上数第三级。后来是第四级。”温特递给你一支铅笔。“劳驾，把日期写在旁边。我去找颗图钉。”你走的时候，展签已经钉在了草图旁边。'>>
 <</switch>><br><br>
 <<if $location is 'lake'>>
   <<swimicon>><<lanLink ['Back to the lake', '回到湖中'] 'Lake Depths'>><<endevent>><</lanLink>>
@@ -635,34 +650,34 @@
   <<option 'CN'>>
     <<if $phase is 0>>
       <<if $LifeSimulation.history_project.source is 'paintingward'>>
-        库藏画框与画布完全吻合，
+        库藏画框与画布严丝合缝，
         颜料随光线变化的现象也确实存在。
-        两者都不能说明画家是谁，更无法证明任何预言。
+        但两者都指不出画家是谁，更证明不了任何预言。
       <<else>>
-        画框题名与实物磨损能够支持画作的年代判断。
-        割痕里的银屑只是损伤，不能证明任何一个故事版本。
+        画框题名与实物磨损都能印证画作的年代。
+        割痕里的银屑只是损伤，算不上任何一版故事的证据。
       <</if>>
       <br><br>
       <span class="green">画框、画布与损伤彼此吻合。那些故事不吻合。</span>
     <<elseif $phase is 1>>
-      你抄下内容最详细的目录卡。
-      笃定的语气掩盖了一个事实：其中不少说法都是画作入藏后才添上的。
+      你抄下最详细的那张目录卡。
+      笃定的语气遮住了另一件事：上面不少说法都是画作入藏后才添上去的。
       <br><br>
       <span class="teal">实物记录能用，只是有几条毫无根据。</span>
     <<else>>
-      拟用于展览的复原服装尚未完工，只靠别针和细带固定。
-      你脱去外衣，随后钻了进去。
+      展方拟定的复原服装还没完工，只靠别针和细带勉强固定。
+      你脱下外衣，钻了进去。
       <br><br>
       <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
         罗宾把折叠屏风围在你身边，对照画中人物检查每一片松散的布料。
         馆员的脚步声接近时，<<he>>扔下笔记，匆忙合拢屏风，
         结果<span class="lewd">把<<himself>>也关在了里面</span>。“还得再改改。”<<he>>满脸通红地低声说道。
       <<else>>
-        你借修复玻璃的倒影，把松散垂下的布料与画中人物逐一比较。
-        若有人走进库房，看到的内容会比未来展览原本打算呈现的清楚得多。
+        你借修复玻璃的反光，把松散垂下的布料与画中人物逐一对照。
+        要是此刻有人走进库房，看到的会比未来展览打算呈现的清楚得多。
       <</if>>
       <br><br>
-      这次试穿只证明，服装的大部分细节都来自馆员的解释，而不是画面本身。
+      这番试穿只说明，这身衣服的大部分细节都出于馆员的臆测，而非画面本身。
       <span class="teal">你的演示令人难忘，对画作来历却帮助不大。</span>
     <</if>>
 <</language>>
@@ -677,9 +692,9 @@
       A pencilled note refers only to an old survey of the forest lake.
       The lead has no clear connection to your painting, but it may be worth following.
   <<option 'CN'>>
-    一张放错位置的藏品草图从文件夹背面滑落。
-      图上画着一尊失踪的金制女祭司像，铅笔批注却只提到一次早年的森林湖勘察。
-      这条线索与画作没有明确关系，但或许值得顺路查一查。
+    一张放错地方的藏品草图从文件夹背面滑了出来。
+      图上画着一尊失踪的金制女祭司像，铅笔批注只提到一次早年的森林湖勘察。
+      这条线索和画作没多少明确关联，不过或许值得顺路查一查。
 <</language>>
 <br><br><<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<set $LifeSimulation.history_project.companion to false>><</lanLink>><br>
 
@@ -714,8 +729,8 @@
         “我不太会游泳，”<<person1>><<he>>承认道，
         同时把<<his>>绳索扣在你的绳索旁，“但我不会让你独自下去。”
     <<else>>
-      你把岸边的固定钉砸进两块岩石之间，又用全身重量拉扯几次。
-        绳索纹丝不动。从现在起，每一项记录都只能由你自己完成。
+      你把岸边的固定钉砸进两块岩石之间，又用全身重量猛拉了几下。
+        绳索纹丝不动。从现在起，每一个记号都只能由你自己来做。
     <</if>>
 <</language>>
 <br><br>
@@ -754,14 +769,14 @@
   <<option 'CN'>>
     你沿着导向绳下潜。人工凿刻的石块逐渐从淤泥中显现。
     墙面上反复出现风化的六臂人像，一道封死的门扉打断了它们，
-    门边还环绕着你无法辨认的符文。
-    紫色地衣在石缝间发光，仿佛皮肤下的血管。
+    门边还环绕着你看不懂的符文。
+    紫色地衣在石缝间幽幽发光，像皮下的血管。
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
       罗宾一只手紧抓导向绳，另一只手握住你的手腕。
         每次水流把<<him>>冲得偏转，<<he>>都会先看向你，再继续前进。
       <<if $LifeSimulation.history_project.kylar is 'sabotage' and $LifeSimulation.history_project.kylar_street and !$LifeSimulation.history_project.kylar_prepared >>
-        到达第一处标记时，罗宾发现文件夹里的路线箭头指向了错误方向。
-          <<He>>对照<<his>>编好页码的副本修正路线，绕路却耗费了时间，
+        到达第一处标记时，罗宾发现文件夹里的路线箭头指反了方向。
+          <<He>>对照<<his>>编好页码的副本修正路线，可这一绕路还是耽误了时间，
           还搅起淤泥，遮住了入口。
     <</if>>
     <<else>>
@@ -810,19 +825,19 @@
   <<option 'CN'>>
     石片松动了。你从下面取出一尊手掌大小的金像。
     身着长袍的女祭司跪在底座上，空着的双手向前托起。
-    底座周围的几个字母，重复了神殿记录与博物馆目录里的字形。
+    底座周围的几个字母，和神殿记录与博物馆目录里的字形如出一辙。
     <span class="gold">你寻回了金制女祭司像。</span>
     <br><br>
-    一团紫色孢子从空腔里绽开，钻过面镜边缘。
-    断墙向两侧延伸，化作一间巨大的石室。
-    囚笼沿墙排列，里面的镣铐反射着紫光。
-    一道苍白的身影隔着栏杆注视着你，导向绳也化作了锁在脚踝上的金制镣铐。
+    一团紫色孢子从空腔里散开，钻过面镜边缘。
+    断墙向两侧延展，化作一间巨大的石室。
+    囚笼沿墙排列，里面的镣铐泛着微光。
+    一道苍白的身影隔着栏杆注视着你，导向绳也化作了锁在脚踝上的金链。
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
       你后退时，罗宾一把接住了你。苍白身影不断逼近，
         只有<<person1>><<his>>惊恐的面孔仍然真实。
         <<He>>把你的手按在导向绳的绳结上，试图让你数清它们。
     <<else>>
-      你拉动安全绳。连续几个心跳间，绳子另一端都像是某个狱卒在向后拖拽。
+      你拉动安全绳。有好几下心跳的工夫，绳子另一端都像是有个狱卒在往回拽。
     <</if>>
 <</language>>
 <<hallucinogen 120>><<gghallucinogens>>
@@ -902,7 +917,7 @@
     <br><br>
     罗宾在你眼中分裂成三道摇晃的人影。
       <<He>>越过你的肩膀望了一眼，随后触碰你的脸颊。
-      “我看见了两个你。”<<he>>气息凌乱地笑道，“这个摸起来是真的。”
+      “我看见了两个你。”<<he>>喘着气笑道，“这个摸起来是真的。”
       <span class="lewd"><<His>>指尖下，你的皮肤滚烫。<<His>>瞳孔也像你一样扩散开来。</span>
     <<if currentSkillValue('science') gte 400>>两只面镜内侧都有紫色的粉末。难怪你们俩眼前都出了重影。<</if>>
     <<if $awareness gte 200>>你熟悉脸颊发烫的感觉。罗宾碰你之前，你就已经脸红了。<</if>>
@@ -912,8 +927,8 @@
       “我们应该离开。”<<he>>说道，却丝毫没有靠近水面的意思。
       <<He>>仔细观察你的表情。“如果你想让我停下，就告诉我。”
     <<else>>
-      “你是真的，对吧？”罗宾问道。你把<<his>>手掌按在自己的心口。
-      <<He>>呼出一口气，将额头贴上你的额头。“那就别消失。”
+      “你是真的，对吧？”罗宾问道。你把<<his>>手掌按在自己心口。
+      <<He>>吐出一口气，把额头抵上你的。“那就别消失。”
     <</if>>
     <<if C.npc.Robin.trauma gte 10>>
       一座囚笼在罗宾的视野边缘合拢。
@@ -921,7 +936,7 @@
     <</if>>
     <br><br>
     <span class="lewd">你们吻在一起。闭上双眼后，整座废弃石室都绽放出紫色光芒。
-      罗宾贴在你身上的手还在抖，而你的每一次触碰都在回应<<his>>颤抖。
+      罗宾按在你身上的手还在发抖，而你每一下触碰都在回握着<<him>>。
       导向绳仍缠在你们的手腕上，是这间不断变形的石室中最后一条坚实的线。</span>
 <</language>>
 <br><br>
@@ -1016,7 +1031,7 @@
       你扶<<him>>坐稳时，重叠的数道人影才逐渐合为一体。
     <<elseif maplebirch.combat.climax>>
       罗宾浑身颤抖，紧紧依偎着你。
-      幻觉中十几道凌乱的心跳，重新收束为<<his>>皮肤下急促的一次次搏动。
+      幻觉里十几道杂乱的心跳，重新聚回<<his>>皮肤下那一声声急促的搏动。
     <<else>>
       你们一同停下，手脚仍亲密地纠缠在一起。
       每当你眨眼，紫色星光便会从罗宾涨红的脸上飘过。
@@ -1027,7 +1042,7 @@
         罗宾捧住你的脸，等待你的视线重新聚焦在<<him>>身上。
         “还想让我留在这里吗？”<<he>>问道。你点点头，<<he>>便吻了吻你的额头。
       <<else>>
-        罗宾观察着你的表情。“刚才是我们自己的想法，对吧？不全是孢子的作用？”
+        罗宾观察着你的表情。“刚才那是我们自己想的，对吧？不只是因为孢子？”
         你握紧<<his>>手，<<he>>则露出羞涩而安心的笑容。
       <</if>>
       <<if C.npc.Robin.trauma gte 10>>
@@ -1102,14 +1117,14 @@
     又将湿透的记录板摊在树下。
     <br><br>
     <<if $LifeSimulation.history_project.recovery is 'recorded' and !_history_kylar_compromised >>你的位置草图、测量数据
-      和回收记录仍然清晰可辨。
+      和回收记录都还清晰可辨。
       <br><br>
-      <span class="green">你在痕迹消失前，及时记下了女祭司像原本的位置。</span>
+      <span class="green">女祭司像原本躺在哪里，你在痕迹消失前及时记了下来。</span>
     <<elseif _history_kylar_compromised>>
       罗宾修正了被篡改的路线，
-      绕路却在记录前搅乱了入口处的淤泥。
+      可这一绕路还是在记录前搅乱了入口处的淤泥。
       <br><br>
-      <span class="teal">女祭司像本身确为真品，部分出土环境却已经丢失。</span>
+      <span class="teal">女祭司像确是真品，只是部分出土环境已经丢失。</span>
     <<else>>
       女祭司像完好无损，但被搅动的淤泥使原本位置难以证实。
       <br><br>
@@ -1163,12 +1178,12 @@
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       你把空袭记录、早期目录卡
       和颜料观察笔记铺满地板。
-      城镇遭受轰炸一事有充分记录，画作变幻的颜色也肉眼可见。
-      两者都不能证明，无名画家曾预言后来出现的红月。
+      城镇遭轰炸一事有据可查，画作变幻的色泽也肉眼可见。
+      但这两样都证明不了，那位无名画家曾预言过后来出现的红月。
     <<else>>
       你把旧目录卡、画框题名译文和画作状况记录铺满地板。
-      实物确有数百年历史，附着其上的故事却在每次讲述中变化。
-      你找到的东西中，没有一样能把某个版本变成亲历记录。
+      实物确实已有数百年历史，附在上面的故事却每讲一次就变一茬。
+      你找到的证据里，没有哪一样能把其中某个版本变成亲历者的证词。
     <</if>>
     <br><br>
     <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
@@ -1176,13 +1191,13 @@
         “这张写目录上原本怎么写的，”<<he>>说道，把一张卡递给你，
         “那张写大家后来一直在说什么。它们不该看起来完全一样。”
     <<else>>
-      卡片和画框、损伤并排摊开后，你能一眼看出哪几行到你的笔记为止，
-        哪几行已经是别人添上去的版本。
+      卡片和画框、损伤并排摊开后，你能一眼分清哪些是你的笔记，
+        哪些已经是别人编出来的版本。
     <</if>>
     <<if $LifeSimulation.history_project.ruin gt 0>>
       <br><br>
-      森林湖草图和女祭司像的回收记录被你放进另一只文件夹。
-      它们可以组成醒目的实地调查侧栏，却无法填补画作历史中缺失的一章。
+      森林湖草图和女祭司像的回收记录被你收进另一只文件夹。
+      它们能做成醒目的实地调查侧栏，却补不上画作历史里空缺的那一章。
     <</if>>
 <</language>>
 <br><br>
@@ -1215,17 +1230,17 @@
   <<option 'CN'>>
     <<if $phase is 0>>
       <<if $LifeSimulation.history_project.source is 'paintingward'>>
-        前几块展板复原有记录的空袭，
-        以及画作辗转回到博物馆的经历。最后一块则把异常颜料与后来附会的预言分开。
+        前几块展板还原了有据可查的空袭，
+        以及画作辗转回到博物馆的经过。最后一块则把异常颜料和后来附会上去的预言撇清。
       <<else>>
-        前几块展板说明画作的年代、题名与损伤，
-        最后一块则追踪彼此冲突的故事如何逐渐汇聚到同一幅画上。
+        前几块展板交代了画作的年代、题名与损伤，
+        最后一块则梳理出彼此冲突的故事如何一点点聚到同一幅画上。
       <</if>>
       <br><br>
       <span class="green">你的展览已经准备完成。</span>
     <<else>>
-      你用最富戏剧性的版本填平了所有空缺。
-      整场展览显得十分流畅，前提是没人追问哪些标签来自记录，
+      你用最抓人眼球的版本填平了所有空缺。
+      整场展览看着流畅极了——只要没人追问哪些展签出自档案，
       哪些只是你最中意的故事。
       <br><br>
       <span class="teal">你的展览已经准备完成。</span>
@@ -1254,12 +1269,16 @@
       A smaller case to one side contains the golden priestess statuette and your field note.
       The note admits that the statuette's original position was disturbed before you could fix it.
     <</if>>
+    <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+      <br><br>
+      Mason’s sketch hangs beside the card you wrote. You’ve put a date against each waterline. On the first Tuesday the water reached the third step from the top. A week later it reached the fourth.
+    <</if>>
     <br><br>
     Winter waits until the room quiets. A visitor leans in to hear.
     "One question," <<he>> says.
     "Which of these labels would you defend, and which would you take down?"
   <<option 'CN'>>
-    你的展览占据了博物馆的一整面墙。
+    你的展区占了博物馆一整面墙。
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       红月画作悬在展板上方，
       下方的时间线依次列出空袭、画作回归藏品，以及后来附着其上的种种说法。
@@ -1270,15 +1289,19 @@
     <<if $LifeSimulation.history_project.ruin gte 2>>
       侧边另有一只较小的展柜，放着金制女祭司像、
       位置草图，以及明确标注为实地记录的说明。
-      草图上还留着你就地画下的、她原本躺着的位置。
+      草图上还标着她被发现时原本躺着的位置。
     <<elseif $LifeSimulation.history_project.ruin gt 0>>
       侧边另有一只较小的展柜，放着金制女祭司像和你的实地记录。
       记录里说明，你还没来得及固定位置，那片淤泥就已经被搅动了。
     <</if>>
+    <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+      <br><br>
+      梅森的草图旁钉着你写的展签，两道水线各标了日期。头一个星期二，水还到从上往下数的第三级台阶。隔了一周，就只到第四级了。
+    <</if>>
     <br><br>
-    温特等房间安静下来。一名参观者凑近了些。
+    温特等屋里安静下来。一位参观者凑近了些。
     “最后一个问题。”<<he>>说道，
-    “这些标签里，哪几块你愿意替它辩护，哪几块你会亲手摘下来？”
+    “这些展签里，哪几块你敢替它作保，哪几块你得亲手摘下来？”
 <</language>>
 <br><br>
 <<set _history_correct_answer to $LifeSimulation.history_project.source is 'paintingward' ? ['The painting came first. Its meaning came later.', '画在先，解释在后'] : ['The painting is old. The story came later.', '画很早，故事是后来的']>>
@@ -1338,13 +1361,13 @@
     <</if>>
   <<option 'CN'>>
     <<if $LifeSimulation.history_project.status is 'won'>>
-      “完全正确。”温特说道，
+      “一点不错。”温特说道，
         <<if $LifeSimulation.history_project.source is 'paintingward'>>
           “空袭记在镇子的档案里，颜料就在画布上。
-          剩下的部分，是后人希望这幅画意味着什么。”
+          剩下的部分，不过是后人一厢情愿想让它代表的意思。”
         <<else>>
           “旧画框、旧画布、一桩旧怨。
-          全部就这些。其余的，是别人的笔迹。”
+          全部就这些。其余的，都是别人的笔迹。”
         <</if>>
       <br><br>
       <<He>>转向参观者。
@@ -1352,20 +1375,23 @@
       接下来的问题全都抛向你，而非温特。<span class="green">你不必查看笔记，便一一答了上来。</span>
     <<elseif _history_score gte 75>>
       温特审视展板片刻，随后点了点头。
-      “<span class="green">还行。</span>这两块是猜的。参观者会揪出来。”
+      “<span class="green">还算像样。</span>这两块是猜的。参观者迟早会揪出来。”
       <br><br>
       参观者仍留在原地，继续查看你的复原图。
     <<elseif _history_score gte 50>>
       “这是个<span class="teal">好故事</span>。”温特说道，
-      “下次记得先把它和目录卡分开，再挂到墙上。”
+      “下次记得先把它和目录卡分开，再挂上墙。”
       <br><br>
       <<He>>让你的展览继续开放了一下午。
     <<else>>
       参观者逐渐离开，温特则亲手修正了几张标签。
-      “<span class="red">这里一半是你自己编的</span>。”<<he>>低声说道，
-      “博物馆的目录不会同意。”
+      “<span class="red">这里头一半是你自己编的</span>。”<<he>>压低声音说道，
+      “博物馆的目录可不会买账。”
     <</if>>
 <</language>>
+<<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+  <br><br><<lanSwitch 'Winter taps the two dates on your card. “I had ‘shoreline’ there. With yours I can see the water dropped a whole step in a week.”' '温特点了点你写的两个日期。“我原来就写了‘岸线’两个字。看你这张，才知道一个星期水就退了一级台阶。”'>>
+<</if>>
 <br><br><<museumicon>><<deadwood-reblooms-phone-exchange 'Winter'>>
 <<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><</lanLink>><br>
 
@@ -1383,9 +1409,9 @@
     温特隔着玻璃，仔细观察女祭司像跪伏的长袍与底座周围的文字。
     “正在奉上供物的女祭司。”<<he>>说道，“不是士兵。”
     <br><br>
-    “黄金是最没意思的部分。你是在哪儿找到它的，这才是关键。
-    和森林里那座礼拜场所一样的字形，同一座神殿。年头很久，本来也不属于我们。
-    它还是不会告诉你，那地方为什么会沉下去。”
+    “黄金是最没意思的部分。你是在哪儿找到它的，这才是要紧事。
+    和森林里那座圣所一样的字形，同一座神殿。年头很老了，本来也不属于我们。
+    不过，它还是不会告诉你那地方为什么会沉下去。”
 <</language>>
 <br><br>
 <<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>><br>

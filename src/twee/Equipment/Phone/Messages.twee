@@ -35,17 +35,21 @@
       <<if _bubble.pending>><small><<lanSwitch 'Sent' '已发送'>></small><</if>>
     <</for>>
   </div>
+  <<deadwood-reblooms-phone-replies _contact>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-replies'>>
+  <<set _phone to maplebirch.get('Equipment').phone, _contact to _args[0], _last_text to _phone.sms.thread(_contact).at(-1)>>
   <<set _answers to _phone.sms.answers(_contact), _questions to _phone.sms.questions(_contact)>>
-  <<if _answers.length or _questions.length>>
-    <div class='deadwood-reblooms-phone-replies'>
-      <<for _answer range _answers>>
-        <button type='button' @data-phone-answer='_answer' @data-phone-sent='_phone.sms.thread(_contact).at(-1).sent_at'><<= _phone.contacts.line(_contact, _answer, _phone.sms.thread(_contact).at(-1)?.reply)>></button>
-      <</for>>
-      <<for _question range _questions>>
-        <button type='button' @data-phone-question='_question'><<= _phone.contacts.line(_contact, _question)>></button>
-      <</for>>
-    </div>
-  <</if>>
+  <div class='deadwood-reblooms-phone-replies' @data-phone-replies='_contact'>
+    <button type='button' data-phone-latest hidden><<lanSwitch 'View new messages' '查看新短信'>> ↓</button>
+    <<for _answer range _answers>>
+      <button type='button' @data-phone-answer='_answer' @data-phone-sent='_last_text.sent_at'><<= _phone.contacts.line(_contact, _answer, _last_text.reply)>></button>
+    <</for>>
+    <<for _question range _questions>>
+      <button type='button' @data-phone-question='_question'><<= _phone.contacts.line(_contact, _question)>></button>
+    <</for>>
+  </div>
 <</widget>>
 
 <<widget 'deadwood-reblooms-phone-bubble'>>

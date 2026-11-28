@@ -1,4 +1,4 @@
-import scripts from '../../assets/finance/phone.json';
+import scripts from '../../assets/finance/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;

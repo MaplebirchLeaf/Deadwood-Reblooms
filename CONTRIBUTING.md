@@ -31,9 +31,10 @@ bun run package:zip
 - 单一段落里的短条件和链接就地写。共用逻辑、独立重绘和框架挂点适合保留 widget。删除前同时查 Twee 引用、脚本拼接和框架挂载。
 - 状态由所属模块维护。各入口共用前置条件，执行时再核对。奖励、扣款和进度都从对应的结算入口写入。已发布存档的结构转换集中在 `src/migrations/`。[存档迁移](src/migrations/README.md)
 - 手机外壳、导航和短信记录归 `Equipment/Phone`。在玩法自己的 `src/scripts/<模块>/Phone.ts` 用 `phone.contacts.add(对白, 联系人)` 接入人物，用 `phone.apps.add(id, { label, icon, visible, pages })` 接入应用。主页和子页各用一个 `deadwood-reblooms-phone-app-<页面名>` widget。[金融应用入口](src/scripts/Finance/Phone.ts) · [账户页面](src/twee/Finance/Phone.twee)
-- 联系人的双语对白归 `src/assets/<玩法>/phone.json`。专属通话可用 `call` 指向本模块的 Twee 段落。日程、约定和业务结算调用该玩法已有入口。存档记联系人、话题和回复的稳定 ID，切换语言时再取对应文本。[悉尼赴约与罗宾来信](src/scripts/Romance/Phone.ts)
+- 静态数据按使用它的玩法归档。金融的房源、行情、公益和工业各有目录。田园纪事的果园配置在 `src/assets/countryside/orchard/`。双语对白和需要逐项编辑的房源用 YAML，费率、阈值、配方用量等数值表用 JSON。
+- 联系人的双语对白归 `src/assets/<玩法>/phone.yaml`。专属通话可用 `call` 指向本模块的 Twee 段落。日程、约定和业务结算调用该玩法已有入口。存档记联系人、话题和回复的稳定 ID，切换语言时再取对应文本。[悉尼赴约与罗宾来信](src/scripts/Romance/Phone.ts)
 - 日志在事情触发后记录约定、线索和下一步。统计展示已启用玩法的进度和累计结果，作弊只调整枯木逢春自己的状态和资源。用框架挂点接入相应页面，模块开关也要覆盖这些入口。
-- 玩法文本、界面和指南同步中英文。原版已有的名称和图标优先复用。新增对白对照原版对应场景的语气，指南跟随实际入口与触发条件。新增章节时在所属分组登记一次，目录和正文共用此顺序。新增素材保留来源、许可和署名。[中英文指南](src/assets/hint/) · [章节目录](src/modules/DeadwoodReblooms/Guide/Chapters.ts) · [音频素材记录](audio-pack/audio/CREDITS.md)
+- 玩法文本、界面和指南同步中英文。原版已有的物品沿用游戏名称和图标。新增地点和物件单独绘制，以相邻地点核对原生像素大小、轮廓和明暗。新增对白对照原版对应场景的语气，指南跟随实际入口与触发条件。新增章节时在所属分组登记一次，目录和正文共用此顺序。新增素材保留来源、许可和署名。[中英文指南](src/assets/hint/) · [章节目录](src/modules/DeadwoodReblooms/Guide/Chapters.ts) · [音频素材记录](audio-pack/audio/CREDITS.md)
 - 文件按玩法和职责组织。TypeScript 类用 `PascalCase`，方法和成员用 `camelCase`，自有存档内部字段和 Twee 临时变量用 `snake_case`。新增自有段落以 `Deadwood Reblooms` 开头，自有宏和 CSS 类以 `deadwood-reblooms-` 开头。注释说明行为的原因和原版约束。
 
 ## 验证

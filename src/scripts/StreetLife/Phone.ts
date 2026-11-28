@@ -1,12 +1,13 @@
-import scripts from '../../assets/street/phone.json';
+import scripts from '../../assets/street-life/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
   const street = core.get('StreetLife');
   if (!phone || !street) return;
   const wrenAtPub = () => (Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk';
-  const freightCall = (contact: 'Grant' | 'Landry') =>
-    street.bounties.state.freight_slip_day === Time.days - 1 && street.bounties.freightContact === contact && !street.bounties.busy && !street.heist.busy;
+  const nextShift = () => street.bounties.state.freight_slip_day === Time.days - 1;
+  const freightContact = () => (!street.bounties.busy && !street.heist.busy ? street.bounties.freightContact : undefined);
+  const grantHasSlip = () => freightContact() === 'Grant' && street.stories.policeAvailable;
   const mickeyAround = () => !!V.per_npc?.hacker && V.mickeyPub >= 2 && ['ready', 'accepted', 'done'].includes(V.pubfame?.status);
   phone.contacts.add(scripts, {
     Grant: {
@@ -14,13 +15,14 @@ export default function Phone(core: typeof maplebirch): void {
       questions: ['case', 'chat'],
       present: () => V.passage === 'Deadwood Reblooms Street Detective' && street.stories.policeAvailable && street.bounties.state.cooperating,
       incoming: () => {
-        if (freightCall('Grant') && street.stories.policeAvailable && V.location !== 'police_station') return { key: 'freight-slip', line: 'signature' };
+        if (nextShift() && grantHasSlip() && V.location !== 'police_station') return { key: 'freight-slip', line: 'signature' };
       },
-      reply: () => {
+      callback: key => key === 'freight-slip' && grantHasSlip(),
+      reply: topic => {
         if (!street.bounties.state.cooperating || C.npc.Grant?.state !== 'active' || core.npc.Schedule.get('Grant').location !== 'police_station') return;
         if (street.bounties.wanted) return 'reception';
         const file = street.bounties.state.active;
-        if (!file || street.bounties.expired) return 'notices';
+        if (!file || street.bounties.expired) return topic === 'case' && grantHasSlip() ? 'slip' : 'notices';
         switch (file.stage) {
           case 'identified':
             return 'witness';
@@ -67,7 +69,7 @@ export default function Phone(core: typeof maplebirch): void {
       known: { paper: () => street.stories.state.landry.stage > 0 },
       present: () => V.passage === 'Pub Landry' && V.location === 'pub' && street.available && C.npc.Landry.state === 'active' && V.NPCList[0]?.fullDescription === 'Landry',
       incoming: () => {
-        if (freightCall('Landry') && street.bounties.landryWillHelp && street.heist.meetingAvailable && V.location !== 'pub')
+        if (nextShift() && freightContact() === 'Landry' && street.bounties.landryWillHelp && street.heist.meetingAvailable && V.location !== 'pub')
           return { key: 'freight-slip', line: street.bounties.state.missing_freight === 'returned' ? 'counted' : 'bay_two' };
       },
       reply: () => {

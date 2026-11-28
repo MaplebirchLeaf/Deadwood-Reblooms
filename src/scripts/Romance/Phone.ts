@@ -1,5 +1,5 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/romance/phone.json';
+import scripts from '../../assets/romance/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
@@ -13,6 +13,7 @@ export default function Phone(core: typeof maplebirch): void {
       call: 'Deadwood Reblooms Robin Phone Call',
       exchange: 'gift',
       questions: ['swim', 'cancel_date', 'where', 'check_in', 'chat'],
+      plan: () => (Time.hour < 16 && robin.available && robin.state.swim_day !== Time.days && phone.sms.dateToday('Robin', 'swim') ? 'swim' : undefined),
       present: () => robin.available && ['Robin Options', "Robin's Room Entrance"].includes(V.passage) && window.getRobinLocation() === 'orphanage',
       reply: () => {
         if (!robin.available) return;
@@ -44,6 +45,10 @@ export default function Phone(core: typeof maplebirch): void {
       reaction: Relationships.conversation,
       exchange: 'gift',
       questions: ['visit', 'invite', 'chat'],
+      plan: () => {
+        const estate = V.Romance.sydney.estate;
+        if (estate.invited && sydney.available && estate.visit_day >= Time.days && estate.visit_met_day !== estate.visit_day && (estate.visit_day > Time.days || Time.hour !== 6)) return 'visit';
+      },
       known: { visit: () => V.Romance.sydney.estate.visit_day > Time.days || (sydney.estateVisitTonight && Time.hour !== 6 && V.Romance.sydney.estate.visit_met_day !== Time.days) },
       present: () => V.passage === 'Deadwood Reblooms Sirris Estate Hall' && sydney.available && V.sydneyromance === 1 && V.Romance.sydney.estate.invited && T.sydney_at_estate === true,
       incoming: () => {
@@ -97,6 +102,7 @@ export default function Phone(core: typeof maplebirch): void {
       reaction: Relationships.conversation,
       exchange: 'either',
       questions: ['game_night', 'cancel_date', 'save', 'chat'],
+      plan: () => (Time.hour < 22 && kylar.gameTonight && phone.sms.dateToday('Kylar', 'game_night') ? 'game_night' : undefined),
       known: { save: () => V.Romance.kylar.game_day >= 0 || phone.sms.dateToday('Kylar', 'game_night') },
       present: () => V.passage === 'Manor Kylar Room' && Time.hour >= 18 && kylar.atManor && !!V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar'),
       actions: {

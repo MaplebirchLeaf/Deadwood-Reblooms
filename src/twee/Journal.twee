@@ -16,10 +16,10 @@
         <<deadwood-reblooms-sydney-journal>>
         <<deadwood-reblooms-robin-asylum-journal>>
         <<set _date_texts to maplebirch.get('Equipment')?.phone.sms>>
-        <<if Time.hour lt 16 and $Romance.robin.swim_day isnot Time.days and _date_texts?.dateToday('Robin', 'swim')>>
+        <<if _date_texts?.arrangement('Robin') is 'swim'>>
           <li><<lanSwitch 'You promised to meet Robin at the lemonade stand for a swim before four.' '你和罗宾约好四点前在柠檬水摊碰头，一起游泳。'>></li>
         <</if>>
-        <<if Time.hour lt 22 and $Romance.kylar.game_day isnot Time.days and _date_texts?.dateToday('Kylar', 'game_night')>>
+        <<if _date_texts?.arrangement('Kylar') is 'game_night'>>
           <li><<lanSwitch 'Kylar is expecting you for a game. Meet in the manor bedroom between six and ten tonight.' '今晚六点到十点，凯拉尔在庄园卧室等你一起打游戏。'>></li>
         <</if>>
         <<if _date_texts?.arrangement('Whitney') is 'riff'>>
@@ -152,7 +152,7 @@
           <<option 'EN'>>
             Your business is registered. You can rent an office in the office-building lobby.
           <<option 'CN'>>
-            企业已登记。可到办公大楼大厅租用办公室。
+            公司已经注册好了。可以去办公大楼大厅租一间办公室。
         <</language>>
       <</if>>
     </li>
@@ -188,7 +188,7 @@
             <<option 'EN'>>
               Your joint operating agreement is active. New orders pay a larger advance, and changes to the supply terms require your signature.
             <<option 'CN'>>
-              共同经营协议生效中。新订单提高预付款，供货条件的变更需要你的签字。
+              共同经营协议生效中。新订单会提高预付款，供货条件有变动也得经过你签字。
           <</language>>
         <<else>>
           <<language>>
@@ -227,8 +227,8 @@
           Avery agreed to pass your request to Harper. From the following day, if your business position still carries weight, you can raise it before entering the lift at the blood-moon gathering.
           The outcome remains uncertain.
         <<option 'CN'>>
-          艾弗里答应把你的要求交给哈珀。从次日起，如果你在生意上仍有足够分量，可以在血月聚会乘电梯之前提出条件。
-          最后的结果仍然无法保证。
+          艾弗里答应把你的要求交给哈珀。从明天起，只要你在生意上还有足够分量，就可以在血月聚会进电梯前把条件提出来。
+          最后能不能成还不好说。
       <</language>>
     </li>
   <</if>>
@@ -269,18 +269,18 @@
           <<option 'EN'>>
             Avery agreed to have Harper explain your role before you go upstairs. Meet Avery at the mansion on the blood moon.
           <<option 'CN'>>
-            艾弗里答应，上楼前让哈珀向你解释职责。血月期间，到宅邸找艾弗里。
+            艾弗里答应在上楼前让哈珀向你说明职责。血月那天，去宅邸找艾弗里。
         <</language>>
       </li>
     <<else>>
       <<if !_avery_notes.papers_read>>
-        <li><<lanSwitch 'The construction and opening files can be reviewed through the shareholder reception desk.' '可从股东接待处查阅施工与开幕安排。'>></li>
+        <li><<lanSwitch 'The construction and opening files can be reviewed through the shareholder reception desk.' '可以去股东接待处看看施工和开幕的安排。'>></li>
       <</if>>
       <<if !_avery_notes.site_visited>>
-        <li><<lanSwitch 'The site on Elk Street may tell you more about the arrangements.' '麋鹿街的施工现场或许能让你进一步了解安排。'>></li>
+        <li><<lanSwitch 'The site on Elk Street may tell you more about the arrangements.' '去麋鹿街的工地看看，或许能摸清更多情况。'>></li>
       <</if>>
       <<if _avery_notes.papers_read and _avery_notes.site_visited>>
-        <li><<lanSwitch 'Once construction reaches the finishing stage, ask Avery about the private gathering through the reception desk.' '施工进入收尾阶段后，可从接待处约艾弗里，问清私人聚会的安排。'>></li>
+        <li><<lanSwitch 'Once construction reaches the finishing stage, ask Avery about the private gathering through the reception desk.' '等施工快收尾了，去接待处约艾弗里，问清楚私人聚会的安排。'>></li>
       <</if>>
     <</if>>
   <</if>>
@@ -584,6 +584,16 @@
   <<else>>
     <<lanSwitch 'Take what you have to Winter at the museum.' '把手头的资料带去博物馆，交给温特。'>>
   <</if>>
+  <<if _history_days gt 0>>
+    <<switch _history.lake_sketch>>
+      <<case 'mentioned'>>
+        <br><<lanSwitch 'Mason left a sketch for you beside the painting.' '梅森给你留了张草图，就放在画旁边。'>>
+      <<case 'seen'>>
+        <br><<lanSwitch 'You still have a question for Mason about the sketch.' '草图上有一处你没看明白，得问问梅森。'>>
+      <<case 'explained'>>
+        <br><<lanSwitch 'Mason explained the sketch. You can take it to Winter after school.' '梅森说清楚了草图上的记号。放学后可以把图交给温特。'>>
+    <</switch>>
+  <</if>>
   <<if _history.ruin gt 0>>
     <br><<icon 'history-project/field-notes.png'>>
     <<lanSwitch 'You have notes from your survey of the forest lake.' '你已经记下了森林湖的勘察结果。'>>
@@ -694,7 +704,7 @@
               <<option 'EN'>>
                 The receiving factory lacks delivery funds above its reserve.
               <<option 'CN'>>
-                收货工厂除储备金外，没有足够的运费。
+                收货工厂留完储备金后，剩下的钱不够付运费。
             <</language>>
           </span>
         <</if>>
@@ -748,7 +758,7 @@
     <<deadwood-reblooms-street-job-status>>
     <<deadwood-reblooms-street-bailey-journal>>
     <<if $StreetLife.heist.appointment and $StreetLife.heist.stage is 'idle'>>
-      <ul class='journal'><li><<lanSwitch 'Landry has arranged a meeting about the bank job. Meet the crew at the smugglers\' pub, 09:00–18:00.' '兰德里约好了商议银行豪劫的会面。去走私者酒馆与同伙碰面，09:00–18:00。'>></li></ul>
+      <ul class='journal'><li><<lanSwitch 'Landry has arranged a meeting about the bank job. Meet the crew at the smugglers\' pub, 09:00–18:00.' '兰德里约了人商量银行那一票。09:00–18:00 去走私者酒馆和同伙碰头。'>></li></ul>
     <</if>>
     <<if $StreetLife.heist.campaign>>
       <<deadwood-reblooms-heist-campaign-journal>>
@@ -793,7 +803,7 @@
       <ul class='journal'><li @class='_journal_bounty_state.hunter.stage === "escaped" ? "green" : "red"'>
         <<switch _journal_bounty_state.hunter.stage>>
           <<case 'approach'>><<lanSwitch 'A bounty hunter has stopped you in the street.' '赏金猎人在街上拦住了你。'>>
-          <<case 'confrontation'>><<lanSwitch 'The hunter is confronting you over the notice.' '猎人正在依照告示拦截你。'>>
+          <<case 'confrontation'>><<lanSwitch 'The hunter is confronting you over the notice.' '猎人正拿着悬赏令挡住你的去路。'>>
           <<case 'fight'>><<lanSwitch 'You are fighting the hunter.' '你正在与猎人战斗。'>>
           <<case 'caught'>><<lanSwitch 'The hunter has caught you and is arranging a police handover.' '你已被猎人抓住，对方正在安排移交警方。'>>
           <<case 'escaped'>><<lanSwitch 'You have escaped this hunter.' '你已摆脱这名猎人。'>>
@@ -964,7 +974,7 @@
           <<case 'collect'>>
             <<lanSwitch 'Collect your provisional licence from ' '临时驾照可于'>><<deadwood-reblooms-journal-date _journal_school.provisional.ready_day>><<lanSwitch ' at the school.' '起到前台领取。'>>
           <<case 'cbt'>>
-            <<lanSwitch 'Book basic training. Allow six hours and arrive by 11:00 on a day with suitable weather.' '下一步预约基础培训。需六小时，在天气合适的日子于11:00前到校。'>>
+            <<lanSwitch 'Book basic training. Allow six hours and arrive by 11:00 on a day with suitable weather.' '下一步是预约基础培训。需要六个小时，挑个好天气在 11:00 前去驾校。'>>
           <<case 'study'>>
             <<lanSwitch 'You can revise for the theory test or sit it when ready.' '可以继续复习理论，准备好后参加理论考试。'>>
           <<case 'theory'>>
@@ -1026,7 +1036,7 @@
         <</if>>
         <<if _school_fund.eligible>>
           <<if _school_fund.state.terms is null>>
-            <br><<lanSwitch "Take your receipt to Leighton's office during the school day to discuss the project." '上学日可携收据到礼顿办公室商量项目安排。'>>
+            <br><<lanSwitch "Take your receipt to Leighton's office during the school day to discuss the project." '上学日带着收据去礼顿办公室，可以商量资助项目的安排。'>>
           <<elseif _school_fund.state.signed_at is null>>
             <<if _school_fund.ready>>
               <br><<lanSwitch 'Review the delivery and sign the receipt at the school office.' '到校长办公室核对交付，并签收物资。'>>
@@ -1036,10 +1046,10 @@
               <br><<lanSwitch 'Equipment use: school days, 15:00–16:44; one short session each day.' '器材使用：上学日 15:00–16:44，每天一次短时练习。'>>
             <</if>>
             <<if !_school_fund.state.favour_used and $headnodetention isnot 1>>
-              <br><<lanSwitch 'Leighton will review one minor detention with you.' '你还可向礼顿申请一次轻微留堂复核。'>>
+              <br><<lanSwitch 'Leighton will review one minor detention with you.' '礼顿可以帮你复核一次轻微留堂。'>>
             <</if>>
-            <<if _school_fund.state.followed>><br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '经营相应生产线的工厂可能收到日常用品询价。'>><</if>>
-            <br><<lanSwitch 'Benefactor appointment: one 20-minute meeting each school week, arranged from the corridors.' '资助者接见：上学日每周一次，20 分钟，可从走廊安排。'>>
+            <<if _school_fund.state.followed>><br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '有对应生产线的工厂可能会收到日常用品的询价。'>><</if>>
+            <br><<lanSwitch 'Benefactor appointment: one 20-minute meeting each school week, arranged from the corridors.' '资助者面谈：每上学周一次，20 分钟，可从走廊预约。'>>
             <<if !_school_fund.state.followed>>
               <br><<lanSwitch 'Check back with Leighton on a later school day about the supplies.' '之后的上学日，可向礼顿询问用品投入使用的情况。'>>
             <</if>>
@@ -1085,17 +1095,17 @@
               <</if>>
           <</switch>>
         <<elseif _aid_state.signed_at isnot null and _aid.eligible(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
-          <br><<lanSwitch 'Ask the recipient to put your benefactor arrangements in writing.' '可找负责人确认资助者待遇，并写入约定。'>>
+          <br><<lanSwitch 'Ask the recipient to put your benefactor arrangements in writing.' '请受助方把资助者待遇写进书面约定里。'>>
         <</if>>
         <<if _aid_state.followed and _aid.eligible(_aid_project.id)>>
-          <br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '经营相应生产线的工厂可能收到日常用品询价。'>>
+          <br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '有对应生产线的工厂可能会收到日常用品的询价。'>>
         <</if>>
         <<if _aid.eligible(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
           <<if _aid_state.terms is null>>
             <br><<switch _aid_project.id>>
               <<case 'temple'>><<lanSwitch 'Discuss the relief supplies with Jordan during the day.' '白天可找约旦商量救济物资。'>>
               <<case 'hospital'>><<lanSwitch 'Ask at the hospital reception on weekdays, 09:00–17:00.' '工作日 09:00–17:00，可到医院前台询问项目接待。'>>
-              <<case 'orphanage'>><<lanSwitch "Take the receipt to Bailey's office, 07:00–10:00." '07:00–10:00，可携收据到贝利办公室。'>>
+              <<case 'orphanage'>><<lanSwitch "Take the receipt to Bailey's office, 07:00–10:00." '07:00–10:00，带收据去贝利办公室。'>>
             <</switch>>
           <<elseif _aid_state.signed_at is null and _aid.ready(_aid_project.id)>>
             <br><<lanSwitch 'Review the delivery and complete the receipt with the recipient.' '可找受助方核对交付，并完成签收。'>>

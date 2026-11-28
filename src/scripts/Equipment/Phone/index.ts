@@ -7,7 +7,10 @@ export default function Phone(maplebirch: typeof window.maplebirch): void {
   maplebirch.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-phone', {
     action: ({ passed }) => {
       phone.sms.receive();
-      if (passed && phone.calls.receive()) view.refreshCall();
+      if (passed) {
+        view.refreshInvitation();
+        if (phone.calls.receive()) view.refreshCall();
+      }
     }
   });
   maplebirch.tool.inject({

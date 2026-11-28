@@ -43,8 +43,8 @@ export interface HistoryProjectState {
   museum: number;
   /** 梅森在学校把湖岸草图交给温特的时间。 */
   lake_notes_at?: number;
-  /** 玩家看过草图、问过梅森、与温特写好展签。 */
-  lake_sketch?: 'seen' | 'explained' | 'labelled';
+  /** 玩家读过梅森的留言、看过草图、确认过量法，最后把草图交给温特展出。 */
+  lake_sketch?: 'mentioned' | 'seen' | 'explained' | 'labelled';
   /** 女祭司像的回收方式，recorded 表示先记录位置，rushed 表示直接取出。 */
   recovery: 'none' | 'recorded' | 'rushed';
   /** 实地记录质量：0 未勘察，1 记录不完整，2 出土环境完整。 */

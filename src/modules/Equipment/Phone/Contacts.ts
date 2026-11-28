@@ -1,18 +1,23 @@
 import type { Message } from './Messages';
 import type { CallOffer } from './Calls';
 
-type Script = { lines: Record<string, string[]>; replies: Record<string, Record<string, string[]>> };
+type Line = { EN: string; CN: string };
+type Script = { lines: Record<string, Line>; replies: Record<string, Record<string, Line>> };
 /** 对话引用单据时，只随这条记录保存当时的数字，读档或切换语言仍能对上。 */
 export type PhoneReply = string | { line: string; values: Record<string, number> };
 
 interface Contact {
   name: string;
   questions: readonly string[];
+  /** 这些来信由游戏时钟触发，读档重演到发送时刻才进入收件箱。 */
+  scheduled?: readonly string[];
   known?: Record<string, () => boolean>;
   avatar?: string;
   reaction?(id: string, change: number): boolean;
   call?: string;
   incoming?(): CallOffer | undefined;
+  plan?(): string | undefined;
+  callback?(key: string): boolean;
   exchange?: 'gift' | 'either';
   present(): boolean;
   reply(topic?: string): PhoneReply | undefined;
@@ -24,10 +29,10 @@ interface Contact {
   recording?: { topic: string; file: string };
 }
 
-const shared: Record<string, string[]> = {
-  got_it: ['Yep, got you saved.', '是我，存好了。'],
-  coming: ['I’ll be there.', '一会儿到。'],
-  busy: ['Can’t today.', '今天不行。']
+const shared: Record<string, Line> = {
+  got_it: { EN: 'Yep, got you saved.', CN: '是我，存好了。' },
+  coming: { EN: 'I’ll be there.', CN: '一会儿到。' },
+  busy: { EN: 'Can’t today.', CN: '今天不行。' }
 };
 
 export default class Contacts {
@@ -36,9 +41,12 @@ export default class Contacts {
   public constructor(private readonly core: typeof maplebirch) {}
 
   /** 各玩法在自身启用时提供号码、见面条件和对白。存档只记玩家取得的号码。 */
-  public add<K extends string>(scripts: Record<K, Script>, definitions: Record<NoInfer<K>, Contact>): void {
-    for (const id of Object.keys(scripts) as K[]) {
-      this.entries.set(id, { ...definitions[id], script: scripts[id] });
+  public add(source: string, definitions: Record<string, Contact>): void {
+    const scripts = this.core.yaml.load(source) as Record<string, Script>;
+    for (const [id, contact] of Object.entries(definitions)) {
+      const script = scripts[id];
+      if (!script) throw new Error(`Missing phone dialogue for ${id}`);
+      this.entries.set(id, { ...contact, script });
     }
   }
 
@@ -79,10 +87,10 @@ export default class Contacts {
     const script = this.get(id)?.script;
     if (reply && typeof reply === 'object') {
       const line = script?.lines[reply.line];
-      return line ? lanSwitch(line[0], line[1]).replace(/\{(\w+)\}/g, (match, key: string) => (Object.hasOwn(reply.values, key) ? String(reply.values[key]) : match)) : '';
+      return line ? lanSwitch(line.EN, line.CN).replace(/\{(\w+)\}/g, (match, key: string) => (Object.hasOwn(reply.values, key) ? String(reply.values[key]) : match)) : '';
     }
     const text = reply ? script?.replies[topic]?.[reply] : (script?.lines[topic] ?? shared[topic]);
-    return text ? lanSwitch(text[0], text[1]) : '';
+    return text ? lanSwitch(text.EN, text.CN) : '';
   }
 
   public chat(id: string, previous?: PhoneReply | null): string | undefined {

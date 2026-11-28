@@ -40,6 +40,10 @@ export default class Phone {
     return V.Equipment?.phone;
   }
 
+  public get passageEntry(): PhoneState | undefined {
+    return (this.core.SugarCube.State.current?.variables.Equipment as EquipmentState | undefined)?.phone;
+  }
+
   public get owned(): boolean {
     return this.state?.owned === true;
   }
@@ -109,8 +113,14 @@ export default class Phone {
 
   /** 玩家在段落内操作手机，存档的段落入口需保留收发、已读和交换过的号码。 */
   public remember(): void {
-    const entry = (this.core.SugarCube.State.current?.variables.Equipment as EquipmentState | undefined)?.phone;
+    const entry = this.passageEntry;
     const state = this.state;
-    if (entry && state) Object.assign(entry, clone(state));
+    const variables = this.core.SugarCube.State.current?.variables;
+    if (!entry || !state || !variables) return;
+    Object.assign(entry, clone(state));
+    const at = Number(variables.startDate) + Number(variables.timeStamp);
+    if (at < Time.date.timeStamp) {
+      entry.messages = entry.messages.filter(message => message.sent_at <= at || !this.contacts.get(this.sms.owner(message))?.scheduled?.includes(message.topic));
+    }
   }
 }
