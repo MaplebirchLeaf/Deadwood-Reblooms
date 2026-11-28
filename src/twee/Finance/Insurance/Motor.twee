@@ -4,13 +4,7 @@
   <<set _motor_kind to _args[0], _motor_vehicle to _args[1]>>
   <<set _motor_policy to maplebirch.get('Finance').insurance.motor>>
   <<capture _motor_kind _motor_vehicle>>
-    <span class='gold'>
-      <<switch _motor_kind>>
-        <<case 'liability'>><<lanSwitch 'Third-party cover' '交强险'>>
-        <<case 'damage'>><<lanSwitch 'Own damage cover' '车损险'>>
-        <<case 'roadside'>><<lanSwitch 'Roadside cover' '道路救援'>>
-      <</switch>>
-    </span><br>
+    <span class='gold'><<deadwood-reblooms-insurance-name _motor_kind>></span><br>
     <<lanSwitch 'Premium: ' '保费：'>><<printmoney `_motor_policy.premium(_motor_vehicle, _motor_kind)`>><br>
     <<if _motor_kind isnot 'liability'>>
       <<set _motor_terms to _motor_policy.config[_motor_kind]>>
@@ -22,13 +16,13 @@
     <<if !_motor_periods.length>><span class='blue'><<lanSwitch 'No policy.' '未投保。'>></span><br><</if>>
     <<for _motor_period range _motor_periods>>
       <<if _motor_period.start_day gt Time.days>>
-        <<lanSwitch 'Renewal starts: ' '续保生效：'>><<deadwood-reblooms-insurance-date _motor_period.start_day>><br>
+        <<lanSwitch 'Renewal starts: ' '续保生效：'>><<deadwood-reblooms-insurance-date _motor_period.start_day>>
       <<elseif _motor_period.end_day lte Time.days>>
-        <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-reblooms-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>><br>
+        <<lanSwitch 'Expired. Settle before: ' '已到期。理赔截止：'>><<deadwood-reblooms-insurance-date `_motor_period.end_day + maplebirch.get('Finance').insurance.terms.report_days`>>
       <<else>>
         <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _motor_period.end_day>>
-        <<if _motor_kind is 'roadside' and _motor_period.paid gt 0>> | <<lanSwitch 'Rescue used' '本期救援已用'>><</if>><br>
       <</if>>
+      <<if _motor_kind is 'roadside' and _motor_period.paid gt 0>> | <<lanSwitch 'Paid out this term: ' '本期已抵扣 '>><<printmoney _motor_period.paid>><</if>><br>
     <</for>>
     <<if (_motor_policy.atTransport or maplebirch.get('Finance').insurance.open) and _motor_policy.available(_motor_vehicle, _motor_kind)>>
       <<lanLink `_motor_periods.at(-1)?.end_day > Time.days ? ['Renew cover', '续保'] : ['Take out cover', '投保']` 'Deadwood Reblooms Motor Insurance'>>
@@ -69,7 +63,7 @@
 <</if>>
 <<for _motor_vehicle range _motor.vehicles>>
   <<if !_motor.atTransport or _motor_vehicle.id is $Finance.insurance.motor_vehicle>>
-    <<set _motor_name to maplebirch.get('Transport').label(_motor_vehicle)>>
+    <<set _motor_name to maplebirch.get('Transport').label(_motor_vehicle, true)>>
     <<deadwood-reblooms-card _motor_name _motor_name>>
       <<for _motor_kind range _motor.covers>>
         <<deadwood-reblooms-motor-policy _motor_kind _motor_vehicle>>

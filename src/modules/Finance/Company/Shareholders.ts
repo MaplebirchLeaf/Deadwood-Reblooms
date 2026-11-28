@@ -63,16 +63,11 @@ export default class Shareholders {
   }
 
   public get available(): boolean {
-    return (
-      this.company.available &&
-      this.company.open &&
-      this.company.finance.state.brokerage.opened &&
-      this.company.finance.state.collection.amount === 0 &&
-      C.npc.Avery?.state === 'active' &&
-      !V.avery_injury &&
-      V.avery_mansion?.schedule !== 'away' &&
-      !['fallen', 'kicked'].includes(V.avery_fate)
-    );
+    return this.inOffice && this.company.available && this.company.finance.state.brokerage.opened && this.company.finance.state.collection.amount === 0;
+  }
+
+  public get inOffice(): boolean {
+    return this.company.open && C.npc.Avery?.state === 'active' && !V.avery_injury && V.avery_mansion?.schedule !== 'away' && !['fallen', 'kicked'].includes(V.avery_fate);
   }
 
   public get canMeet(): boolean {

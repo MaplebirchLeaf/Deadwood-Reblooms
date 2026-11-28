@@ -17,6 +17,12 @@ interface Policy {
   claimed_invoices?: number[];
 }
 
+interface PolicyEntry {
+  kind: InsuranceProduct | keyof typeof terms.motor;
+  subject: string;
+  period: Pick<Policy, 'start_day' | 'end_day' | 'paid'>;
+}
+
 export interface InsuranceCover {
   policy: string;
   start_day: number;
@@ -56,6 +62,56 @@ export default class Insurance {
 
   private get state(): InsuranceState {
     return V.Finance.insurance;
+  }
+
+  /** 报案期内保留待救援或已抵扣的旧保单，方便在续保后核对。 */
+  public get summary() {
+    const entries: PolicyEntry[] = [];
+    const today = this.today;
+    const transport = this.finance.core.get('Transport');
+    const puncture = transport?.events.puncturePolicy;
+    const add = (kind: PolicyEntry['kind'], subject: string, periods: readonly PolicyEntry['period'][]) => {
+      for (const period of periods) {
+        if (today < period.end_day || period === puncture || (kind === 'roadside' && period.paid > 0)) entries.push({ kind, subject, period });
+      }
+    };
+    for (const [key, periods] of Object.entries(this.state.policies)) {
+      const [kind, subject] = key.split(':');
+      if (!Object.hasOwn(terms.products, kind)) continue;
+      let name: string;
+      if (kind === 'medical') name = lanSwitch('You', '本人');
+      else if (kind === 'cargo' && subject === 'farm') name = lanSwitch('Alex’s farm', '艾利克斯的农场');
+      else if (kind === 'rental') {
+        const property = this.finance.realEstate.properties.find(home => home.id === subject);
+        if (!property) continue;
+        name = lanSwitch(property.name.EN, property.name.CN);
+      } else {
+        const site = this.finance.industry.terms.sites.find(site => String(site.id) === subject);
+        if (!site) continue;
+        name = this.finance.core.t(site.name);
+      }
+      add(kind as InsuranceProduct, name, periods);
+    }
+    if (transport) {
+      for (const vehicle of this.motor.vehicles) {
+        if (!this.state.motor[vehicle.id]) continue;
+        const subject = transport.label(vehicle, true);
+        for (const kind of this.motor.covers) add(kind, subject, this.motor.periods(vehicle, kind));
+      }
+    }
+    const nextDate = ({ period }: PolicyEntry) => (period.start_day > today ? period.start_day : period.end_day);
+    entries.sort((a, b) => Number(a.period.end_day <= today) - Number(b.period.end_day <= today) || nextDate(a) - nextDate(b));
+    const active = entries.filter(({ period }) => period.start_day <= today && today < period.end_day);
+    const upcoming = entries.filter(({ period }) => period.start_day > today);
+    const incident = puncture && entries.find(entry => entry.period === puncture);
+    return {
+      policies: incident ? [incident, ...entries.filter(entry => entry !== incident)] : entries,
+      puncture,
+      active: active.length,
+      upcoming: upcoming.length,
+      nextExpiry: active[0]?.period.end_day,
+      nextStart: upcoming[0]?.period.start_day
+    };
   }
 
   private stored(product: InsuranceProduct, subject: string): readonly Policy[] {

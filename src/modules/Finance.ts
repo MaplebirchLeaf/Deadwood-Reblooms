@@ -14,6 +14,7 @@ import Recognition, { type RecognitionState } from './Finance/Community/Recognit
 import Company, { type CompanyState } from './Finance/Company/Company';
 import Collection, { type CollectionState } from './Finance/Banking/Collection';
 import Funding, { type BusinessProject } from './Finance/Banking/Funding';
+import Online from './Finance/Banking/Online';
 import Insurance, { type InsuranceState } from './Finance/Insurance/Insurance';
 import Medical from './Finance/Insurance/Medical';
 import bankingTerms from '../assets/finance/banking.json';
@@ -112,6 +113,7 @@ interface MarketState {
 }
 
 export interface FinanceState {
+  account_receipt?: { bank: Partial<BankState>; brokerage: Partial<BrokerageState>; cash?: number; market_seed?: number };
   real_estate: RealEstateState;
   adrian: {
     service_location: string;
@@ -266,6 +268,7 @@ class Finance extends Module {
   public readonly company = new Company(this);
   public readonly collection = new Collection(this);
   public readonly funding = new Funding(this);
+  public readonly online = new Online(this);
   public readonly insurance = new Insurance(this);
   public readonly medical = new Medical(this);
   public loanDiscount: () => number = () => 0;
@@ -362,6 +365,7 @@ class Finance extends Module {
       output: 'deadwood-reblooms-finance-orphanage-adoption-refused-gate'
     });
     this.market.preInit();
+    this.core.on(':passageend', () => this.online.restore());
     this.moneyMacro();
     // 行情在时间事件里刷新。银行周账务由房地产逐日推进，保持批量跳日时的真实顺序。
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-finance-market', {
@@ -726,7 +730,8 @@ class Finance extends Module {
     });
   }
 
-  public refresh(): void {
+  public refresh(source: 'counter' | 'phone' | 'load' = 'counter'): void {
+    this.online.sync(source);
     this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarmoney>>');
     if (document.getElementById('deadwood-reblooms-finance-caption'))
       this.core.SugarCube.Wikifier.wikifyEval('<<replace "#deadwood-reblooms-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
@@ -938,6 +943,7 @@ class Finance extends Module {
       if (source === 'bank') return 'insufficient-bank';
       return 'insufficient-brokerage';
     }
+    if (!Number.isSafeInteger(balances[target] + value)) return 'invalid-amount';
     if (source === 'cash') V.money = balances.cash - value;
     else if (source === 'bank') finance.bank.balance -= value;
     else finance.brokerage.cash -= value;

@@ -1,0 +1,132 @@
+:: Deadwood Reblooms Finance Phone Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-app-accounts'>>
+  <h2><<lanSwitch 'Accounts' '账户'>></h2>
+  <<set _finance to maplebirch.get('Finance')>>
+  <<if !_finance or !$Finance>><<exit>><</if>>
+  <div class='deadwood-reblooms-phone-accounts'>
+    <<if $Finance.bank.opened and $Finance.brokerage.opened>>
+      <button type='button' data-phone-open='transfer'><<lanSwitch 'Transfer between accounts' '账户间转账'>></button>
+    <</if>>
+    <<if $Finance.bank.opened>>
+      <<set _available to _finance.availableBank, _reserved to $Finance.bank.balance - _available>>
+      <section>
+        <h3><<lanSwitch 'Bank' '银行'>></h3>
+        <dl>
+          <div><dt><<lanSwitch 'Available balance' '可用余额'>></dt><dd><<printmoney _available>></dd></div>
+          <<if _reserved gt 0>>
+            <div><dt><<lanSwitch 'Set aside for bills' '账款预留'>></dt><dd><<printmoney _reserved>></dd></div>
+            <div><dt><<lanSwitch 'Total balance' '存款总额'>></dt><dd><<printmoney $Finance.bank.balance>></dd></div>
+          <</if>>
+        </dl>
+      </section>
+    <</if>>
+    <<if $Finance.brokerage.opened>>
+      <<set _brokerage to $Finance.brokerage, _orders to _brokerage.orders.active, _sellable to _finance.market.sellable>>
+      <section>
+        <h3><<lanSwitch 'Securities' '证券'>></h3>
+        <dl>
+          <div><dt><<lanSwitch 'Available cash' '可用资金'>></dt><dd><<printmoney _brokerage.cash>></dd></div>
+          <<if _orders.length>>
+            <div><dt><<lanSwitch 'Open orders' '待成交委托'>></dt><dd><<= _orders.length>></dd></div>
+            <<set _reserved to _orders.reduce((sum, order) => sum + order.reserve, 0)>>
+            <<if _reserved gt 0>><div><dt><<lanSwitch 'Held for buy orders' '买单预留'>></dt><dd><<printmoney _reserved>></dd></div><</if>>
+          <</if>>
+        </dl>
+        <<if _orders.length>>
+          <details>
+            <summary><<lanSwitch 'Order details' '委托明细'>></summary>
+            <<for _order range _orders>>
+              <div><<= _order.side is 'buy' ? lanSwitch('Buy', '买入') : lanSwitch('Sell', '卖出')>> <<= _order.symbol>> × <<= _order.shares>> · <<printmoney _order.limit>><<lanSwitch ' per share' '／股'>></div>
+            <</for>>
+          </details>
+        <</if>>
+        <<for _security range _finance.market.catalog>>
+          <<set _shares to _brokerage.holdings[_security.symbol]>>
+          <<if _shares gt 0>>
+            <div class='deadwood-reblooms-phone-holding'>
+              <strong><<= maplebirch.t(_security.name)>></strong>
+              <span><<= _shares.toLocaleString('en-GB')>><<= lanSwitch(_shares === 1 ? ' share' : ' shares', ' 股')>> · <<printmoney $Finance.market.prices[_security.symbol]>><<lanSwitch ' per share' '／股'>></span>
+              <<if _sellable[_security.symbol] lt _shares>><small><<lanSwitch 'Available to sell: ' '可卖：'>><<= _sellable[_security.symbol].toLocaleString('en-GB')>><<lanSwitch '' ' 股'>></small><</if>>
+            </div>
+          <</if>>
+        <</for>>
+      </section>
+    <</if>>
+    <<set _policies to _finance.insurance.summary>>
+    <<if _policies.policies.length>>
+      <section>
+        <h3><<lanSwitch 'Your policies' '我的保单'>></h3>
+        <dl>
+          <<if _policies.active>>
+            <div><dt><<lanSwitch 'Active policies' '生效保单'>></dt><dd><<= _policies.active>></dd></div>
+            <div><dt><<lanSwitch 'Next expiry' '最近到期'>></dt><dd><<deadwood-reblooms-insurance-date _policies.nextExpiry>></dd></div>
+          <</if>>
+          <<if _policies.upcoming>>
+            <div><dt><<lanSwitch 'Upcoming policies' '待生效保单'>></dt><dd><<= _policies.upcoming>></dd></div>
+            <div><dt><<lanSwitch 'Next start' '最近生效'>></dt><dd><<deadwood-reblooms-insurance-date _policies.nextStart>></dd></div>
+          <</if>>
+        </dl>
+        <<for _policy range _policies.policies>>
+          <div class='deadwood-reblooms-phone-holding'>
+            <strong><<deadwood-reblooms-insurance-name _policy.kind>> · <<= _policy.subject>></strong>
+            <<if _policy.period.start_day gt Time.days>>
+              <span><<lanSwitch 'Starts: ' '生效：'>><<deadwood-reblooms-insurance-date _policy.period.start_day>></span>
+            <<elseif _policy.period.end_day lte Time.days>>
+              <span><<lanSwitch 'Expired: ' '已到期：'>><<deadwood-reblooms-insurance-date _policy.period.end_day>></span>
+            <<else>>
+              <span><<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _policy.period.end_day>></span>
+            <</if>>
+            <<if _policy.kind is 'roadside' and _policy.period.paid gt 0>><small><<lanSwitch 'Paid out this term: ' '本期已抵扣 '>><<printmoney _policy.period.paid>></small><</if>>
+            <<if _policy.period is _policies.puncture>>
+              <<set _rescue_events to maplebirch.get('Transport').events, _rescue_trip to $Transport.trip, _rescue_event to _rescue_trip.event, _rescue_quote to _rescue_events.puncturePrice>>
+              <small><<lanSwitch 'Cash due for this puncture: ' '本次补胎自付：'>><<printmoney _rescue_quote>></small>
+              <<if _rescue_events.can('wait')>>
+                <<capture _rescue_trip _rescue_event _rescue_quote>>
+                  <<button `lanSwitch('Call roadside assistance (0:30)', '呼叫道路救援 (0:30)')`>>
+                    <<run document.querySelector('details.deadwood-reblooms-handset[open]')?.removeAttribute('open')>>
+                    <<if maplebirch.get('Equipment')?.phone.ready>>
+                      <<deadwood-reblooms-transport-road-resolve 'wait' _rescue_trip _rescue_event _rescue_quote>>
+                    <</if>>
+                  <</button>>
+                <</capture>>
+              <<else>>
+                <small><<lanSwitch 'Not enough cash.' '随身现金不足。'>></small>
+              <</if>>
+            <</if>>
+          </div>
+        <</for>>
+      </section>
+    <<elseif !$Finance.bank.opened and !$Finance.brokerage.opened>>
+      <p><<lanSwitch 'No current policies.' '目前没有生效的保单。'>></p>
+    <</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-transfer'>>
+  <h2><<lanSwitch 'Transfer' '账户间转账'>></h2>
+  <<if !$Finance?.bank.opened or !$Finance.brokerage.opened>><<exit>><</if>>
+  <<set _available_bank to maplebirch.get('Finance').availableBank>>
+  <div class='deadwood-reblooms-phone-accounts'>
+    <form class='deadwood-reblooms-phone-transfer'>
+      <dl>
+        <div><dt><<lanSwitch 'Available at the bank' '银行可用'>></dt><dd><<printmoney _available_bank>></dd></div>
+        <div><dt><<lanSwitch 'Available in securities' '证券可用'>></dt><dd><<printmoney $Finance.brokerage.cash>></dd></div>
+      </dl>
+      <label><<lanSwitch 'Transfer to' '转入'>>
+        <select name='to'>
+          <option value='brokerage'><<lanSwitch 'Securities account' '证券账户'>></option>
+          <option value='bank'><<lanSwitch 'Bank account' '银行账户'>></option>
+        </select>
+      </label>
+      <label><<lanSwitch 'Amount (£)' '金额（英镑）'>><input name='amount' type='number' inputmode='decimal' required min='0.01' step='0.01'></label>
+      <button type='submit'><<lanSwitch 'Confirm transfer' '确认转账'>></button>
+      <div role='status'></div>
+    </form>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-transfer-receipt'>>
+  <p role='status'><<printmoney _args[1]>> <<if _args[0] is 'bank'>><<lanSwitch 'has arrived in your bank account.' '已转入银行账户。'>><<else>><<lanSwitch 'has arrived in your securities account.' '已转入证券账户。'>><</if>></p>
+  <button type='button' data-phone-open='transfer' data-phone-replace><<lanSwitch 'Make another transfer' '再转一笔'>></button>
+<</widget>>

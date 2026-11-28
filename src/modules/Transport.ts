@@ -211,9 +211,16 @@ class Transport extends Module {
     return Catalog.models.find(model => model.id === this.vehicle?.model) ?? null;
   }
 
-  public label(vehicle: Vehicle): string {
+  public label(vehicle: Vehicle, withLocation = false): string {
     const model = Catalog.models.find(model => model.id === vehicle.model);
-    return model ? this.core.t(model.name) : vehicle.model;
+    const name = model ? this.core.t(model.name) : vehicle.model;
+    return withLocation ? name + ' · ' + this.location(vehicle) : name;
+  }
+
+  public location(vehicle: Vehicle): string {
+    if (vehicle.stolen) return lanSwitch('reported stolen', '已报失');
+    const home = vehicle.garage && this.core.get('Finance')?.realEstate.properties.find(property => property.id === vehicle.garage);
+    return home ? lanSwitch(home.name.EN, home.name.CN) : Catalog.name(vehicle.point);
   }
 
   public get garage(): { id: string; capacity: number; used: number } | null {

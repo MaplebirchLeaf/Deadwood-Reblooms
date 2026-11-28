@@ -3,22 +3,13 @@
 <<widget 'deadwood-reblooms-insurance-statistics'>>
   <<set _insurance_stats to maplebirch.get('Finance')?.insurance>>
   <<if !_insurance_stats or !$Finance?.insurance>><<exit>><</if>>
-  <<set _insurance_today to Math.floor(Time.days)>>
-  <<set _insurance_periods to Object.entries($Finance.insurance.policies)
-    .filter(([key]) => Object.hasOwn(_insurance_stats.terms.products, key.split(':')[0]))
-    .flatMap(([, periods]) => periods)>>
-  <<for _insurance_vehicle range _insurance_stats.motor.vehicles>>
-    <<set _insurance_periods to _insurance_periods.concat(_insurance_stats.motor.covers.flatMap(kind => _insurance_stats.motor.periods(_insurance_vehicle, kind)))>>
-  <</for>>
-  <<set _insurance_active to _insurance_periods.filter(term => term.start_day <= _insurance_today && _insurance_today < term.end_day)>>
-  <<set _insurance_upcoming to _insurance_periods.filter(term => term.start_day > _insurance_today).length>>
+  <<set _policies to _insurance_stats.summary>>
   <<foldout false '_deadwood_insurance_foldout'>>
     <span class='gold'><<lanSwitch 'Insurance' '保险'>></span>
-    <<lanSwitch 'Active policies: ' '生效保单：'>><<= _insurance_active.length>><br>
-    <<if _insurance_active.length>>
-      <<set _insurance_next to _insurance_active.reduce((day, term) => Math.min(day, term.end_day), Infinity)>>
-      <<lanSwitch 'Next expiry: ' '最近到期：'>><<deadwood-reblooms-insurance-date _insurance_next>><br>
+    <<lanSwitch 'Active policies: ' '生效保单：'>><<= _policies.active>><br>
+    <<if _policies.active>>
+      <<lanSwitch 'Next expiry: ' '最近到期：'>><<deadwood-reblooms-insurance-date _policies.nextExpiry>><br>
     <</if>>
-    <<lanSwitch 'Policies yet to start: ' '尚未生效：'>><<= _insurance_upcoming>><br>
+    <<lanSwitch 'Policies yet to start: ' '尚未生效：'>><<= _policies.upcoming>><br>
   <</foldout>>
 <</widget>>

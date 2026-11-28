@@ -122,7 +122,7 @@ export default class Motor {
     if (period?.paid === 0) return period.start_day;
   }
 
-  private roadsidePayout(vehicle: Vehicle, startDay: number, cost: number) {
+  public roadsidePayout(vehicle: Vehicle, startDay: number, cost: number) {
     const { excess, percent, limit } = this.config.roadside;
     if (!this.required(vehicle) || !Number.isSafeInteger(cost) || cost <= excess) return;
     const period = this.periods(vehicle, 'roadside').find(policy => policy.start_day === startDay);

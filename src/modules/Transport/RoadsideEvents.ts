@@ -139,7 +139,7 @@ export default class RoadsideEvents {
   public get escapeChance(): number {
     const transport = this.transport;
     const skill = transport.model?.kind === 'bicycle' ? window.currentSkillValue('athletics') : transport.state.driving;
-    const fatigue = Math.clamp((V.tiredness ?? 0) / 2000, 0, 1);
+    const fatigue = Math.clamp(V.tiredness / C.tiredness.max, 0, 1);
     const stress = Math.clamp(V.stress / V.stressmax, 0, 1);
     const nimble = transport.model?.kind !== 'motor_vehicle' ? 8 : (transport.model?.cargo ?? 0) >= 100 ? -10 : 0;
     const drunk = transport.model?.kind === 'bicycle' ? 0 : Math.min(35, (transport.state.trip?.event?.drunk ?? 0) / 12);
@@ -206,6 +206,14 @@ export default class RoadsideEvents {
     return this.transport.model?.kind === 'bicycle' ? 2000 : 5000;
   }
 
+  /** 现场仍可抵扣的那一期保单。续保后也按出险时记录的车辆和起保日查找。 */
+  public get puncturePolicy() {
+    const event = this.transport.state.trip?.event;
+    const vehicle = this.transport.vehicle;
+    if (event?.kind !== 'puncture' || !event.rescue || !vehicle || !this.atHazard) return;
+    return this.transport.core.get('Finance')?.insurance.motor.roadsidePayout(vehicle, event.rescue.start_day, this.punctureCost)?.period;
+  }
+
   public get puncturePrice(): number {
     const { vehicle, state, core } = this.transport;
     const trip = state.trip;
@@ -236,7 +244,8 @@ export default class RoadsideEvents {
       return action === 'escape' || action === 'fight' || (action === 'surrender' && !!event.checked);
     }
     if (kind === 'skid') return action === 'wait' || action === 'escape';
-    if (kind === 'molestation') return action === 'fight' || action === 'warn' || (action === 'eject' && window.currentSkillValue('physique') >= (V.physiquesize * 4) / 7);
+    if (kind === 'molestation')
+      return action === 'fight' || (action === 'warn' && !V.worn.face.type.includes('gag')) || (action === 'eject' && window.currentSkillValue('physique') >= (V.physiquesize * 4) / 7);
     if (action === 'walk') return true;
     if (kind === 'puncture') {
       const repair = this.transport.model!.kind === 'bicycle' ? 'bicycle' : 'motor';

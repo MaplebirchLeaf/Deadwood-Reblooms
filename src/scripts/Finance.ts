@@ -1,3 +1,4 @@
+import Phone from './Finance/Phone';
 import Adrian from './Finance/Adrian';
 import RealEstate from './Finance/Property/RealEstate';
 import Orphanage from './Finance/Community/Orphanage';
@@ -7,6 +8,7 @@ import Company from './Finance/Company/Company';
 import Insurance from './Finance/Insurance';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
+  Phone(maplebirch);
   Industry(maplebirch);
   Company(maplebirch);
   Insurance(maplebirch);

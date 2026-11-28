@@ -98,7 +98,7 @@
     <<deadwood-reblooms-transport-road-action 'wait'>>
     <<deadwood-reblooms-transport-road-action 'escape'>>
   <<elseif $_hazard.kind is 'molestation'>>
-    <<deadwood-reblooms-transport-road-action 'warn'>>
+    <<if _road_events.can('warn')>><<deadwood-reblooms-transport-road-action 'warn'>><</if>>
     <<if _road_events.can('eject')>><<deadwood-reblooms-transport-road-action 'eject'>><</if>>
     <<deadwood-reblooms-transport-road-action 'fight'>>
   <<elseif $_hazard.kind is 'puncture'>>
@@ -127,7 +127,8 @@
 
 <<widget 'deadwood-reblooms-transport-road-action'>>
   <<set _road_events to maplebirch.get('Transport').events, _road_action to _args[0], _road_trip to $Transport.trip, _road_event to $Transport.trip.event, _road_kind to $Transport.trip.event.kind, _road_bike to maplebirch.get('Transport').model.kind is 'bicycle'>>
-  <<capture _road_action _road_trip _road_event>>
+  <<set _road_quote to _road_kind is 'puncture' and _road_action is 'wait' ? _road_events.puncturePrice : undefined>>
+  <<capture _road_action _road_trip _road_event _road_quote>>
     <<switch _road_action>>
       <<case 'check'>>
         <<policeicon>><<set _road_label to ['Cooperate with the check (0:03)', '配合检查 (0:03)']>>
@@ -171,18 +172,7 @@
         <<getouticon>><<set _road_label to ['Leave the vehicle and continue on foot', '留下载具，改为步行']>>
     <</switch>>
     <<lanLink `_road_label`>>
-      <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and $Transport.trip.event is _road_event>>
-        <<set _road_resolved to maplebirch.get('Transport').events.resolve(_road_action)>>
-        <<deadwood-reblooms-transport-next '#deadwood-reblooms-transport-travel'>>
-        <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and $Transport.trip.event is _road_event and $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_resolved or _road_event.resolved)>>
-          <<if maplebirch.get('Transport').events.combatPending>>
-            <<goto 'Deadwood Reblooms Transport Road Fight'>>
-          <<else>>
-            <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-travel')>>
-          <</if>>
-        <</if>>
-        <<if $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
-      <</if>>
+      <<deadwood-reblooms-transport-road-resolve _road_action _road_trip _road_event _road_quote>>
     <</lanLink>>
     <<switch _road_action>>
       <<case 'escape'>>
@@ -202,13 +192,31 @@
       <<case 'eject'>> | <span class='teal'><<lanSwitch 'Physique' '体能'>></span> | <span class='red'><<lanSwitch 'Cancel the booking' '取消订单'>></span>
       <<case 'wait'>>
         <<if _road_kind is 'puncture'>>
-          — <<deadwood-reblooms-transport-money _road_events.puncturePrice>>
-          <<if _road_events.puncturePrice lt _road_events.punctureCost>>
+          — <<deadwood-reblooms-transport-money _road_quote>>
+          <<if _road_quote lt _road_events.punctureCost>>
             | <span class='teal'><<lanSwitch 'Roadside cover' '道路救援抵扣'>></span>
           <</if>>
         <</if>>
     <</switch>><br>
   <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-road-resolve'>>
+  <<set _road_events to maplebirch.get('Transport')?.events, _road_trip to _args[1], _road_event to _args[2]>>
+  <<if !_road_events or $Transport.trip isnot _road_trip or _road_trip?.event isnot _road_event or _road_event.resolved>><<exit>><</if>>
+  <<if _args[3] isnot undefined and _road_events.atHazard and _args[3] isnot _road_events.puncturePrice>>
+    <<run Dynamic.render('deadwood-reblooms-transport-travel')>><<exit>>
+  <</if>>
+  <<set _road_resolved to _road_events.resolve(_args[0])>>
+  <<deadwood-reblooms-transport-next '#deadwood-reblooms-transport-travel'>>
+  <<if maplebirch.get('Transport') and $Transport.trip is _road_trip and _road_trip.event is _road_event and $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and (_road_resolved or _road_event.resolved)>>
+    <<if _road_events.combatPending>>
+      <<goto 'Deadwood Reblooms Transport Road Fight'>>
+    <<else>>
+      <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-travel')>>
+    <</if>>
+  <</if>>
+  <<if $passage is 'Deadwood Reblooms Transport Travel' and !$statFreeze and !$replayScene and !$frozenValues>><<run updateMoment()>><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-hazard-result'>>
@@ -258,7 +266,7 @@
             <span class='red'>Your vehicle has been stolen.</span> The workshop may be able to trace it through its local contacts.
           <<case 'fixed'>>You find the hole, prepare a patch and work it into place. You test the tyre before packing away the tools.
           <<case 'fixed_together'>>You lay out your tools and prepare the patch. With someone keeping the wheel steady and passing you what you need, you can work without getting up after every step. You check that the tyre holds before packing away your remaining supplies.
-          <<case 'collected'>>A passing driver stops to help. After a call to the workshop, someone arrives with tyre repair equipment. You pay once the tyre holds its pressure.
+          <<case 'collected'>>The repair van pulls up behind you. Once the patch is on and the tyre holds air, the mechanic hands you the bill. You pay in cash.
           <<case 'limped'>>You crawl along, stopping whenever the wheel starts to wobble. Every bump travels through the damaged tyre and into the rim.
           <<case 'walk'>>You leave the vehicle off the road and note the nearest landmark. You will have to come back for it, or arrange collection at the workshop.
         <</switch>>
@@ -306,7 +314,7 @@
             <span class='red'>载具被抢走了。</span>修车厂或许能通过当地的门路帮你找回来。
           <<case 'fixed'>>你找到破口，处理好补片，把它压实。确认轮胎撑得住后，你才收起工具。
           <<case 'fixed_together'>>你摊开自带的工具，处理好补片。有人帮忙扶稳车轮、递来需要的东西，你不用做一步就站起来拿一次。确认轮胎不再漏气后，你收好剩下的耗材。
-          <<case 'collected'>>一名过路司机停下帮忙。联系修车厂后，有人带着修补轮胎的工具赶来。确认轮胎不再漏气，你付了钱。
+          <<case 'collected'>>修车厂的面包车停在你身后。师傅补好轮胎，确认不再漏气，把账单递过来。你付了现金。
           <<case 'limped'>>你缓慢挪动，车轮开始摇晃就停一下。每次颠簸都透过坏轮胎，撞在轮圈上。
           <<case 'walk'>>你把载具留在路外，记下附近的地标。之后得回来取，或者去修车厂请人运回。<</switch>>
         <<if $Transport.trip.taxi and $Transport.trip.interrupted>>调度记下你的位置，取消了订单。<<if maplebirch.get('Transport').taxi.fleet?.stolen>>对方让你先顾好自己，丢失的营运车由车行处理。<</if>><</if>>
