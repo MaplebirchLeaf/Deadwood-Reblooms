@@ -49,13 +49,14 @@
     <<case 'Subadult_fly'>>
       <<set $childActivityEvent.roll to maplebirch.get('DeadwoodReblooms').random.roll(1,4), $_activity_child.development.activity to 'rest'>>
     <<case 'Subadult_preen'>>
-      <<set $childActivityEvent.preenHarpy to $harpy gte 6 and $transformationParts.bird.wings isnot 'hidden'>>
+      <<set $childActivityEvent.preenHarpy to $harpy gte 6 and isTransformationPartEnabled('bird', 'wings')>>
+      <<set $childActivityEvent.preen_raven to !!maplebirch.get('MoreTransformations') and (isTransformationPartEnabled('raven', 'wings') or isTransformationPartEnabled('raven', 'plumage'))>>
       <<if $childActivityEvent.preenHarpy>>
         <<set $childActivityEvent.feather to $daily.birdSelfPreen is undefined>>
         <<if $childActivityEvent.feather>>
           <<set $daily.birdSelfPreen to 1, $bird.materials.feathers += 1>>
         <</if>>
-      <<else>>
+      <<elseif !$childActivityEvent.preen_raven>>
         <<set $childActivityEvent.hair to $_activity_child.development.stage is 'Immature' ? 'all down' : either('ruffled', 'bedhead')>>
         <<set $hairtype to $childActivityEvent.hair>>
       <</if>>

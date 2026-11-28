@@ -3,30 +3,39 @@
 <<lanSwitch 'Wind moves through the low grass between the hillocks. You look up, searching the open sky.' '风掠过丘间的矮草。你抬起头，在开阔的天空里寻找。'>><br><br>
 <<if $pain gte 95>>
   <<set $phase to 1>>
+<<elseif $stress gte ($stressmax / 5) * 3>>
+  <<set $phase to 2>>
+<<elseif $trauma gte ($traumamax / 5) * 3>>
+  <<set $phase to 3>>
+<<elseif $tiredness gte (C.tiredness.max / 5) * 3>>
+  <<set $phase to 4>>
+<<else>>
+  <<set $phase to 0>>
+<</if>>
+<<if $harpy lt 6 and maplebirch.get('MoreTransformations')?.Raven.omen>>
+  <<lanSwitch 'A low croak carries across the moor. For a moment the sky goes quiet. Then you hear a familiar chirp answer.' '一声低哑的鸦鸣传过荒原。天上静了一瞬，接着传来一声熟悉的啾鸣。'>>
+<<elseif $phase is 1>>
   <<language>>
     <<option 'EN'>>
       You try to screech at the sky, but all that comes out is a pained little chirp.
     <<option 'CN'>>
       你试图向空中尖啸，但发出的只是一声痛苦的唧唧叫声。
   <</language>>
-<<elseif $stress gte ($stressmax / 5) * 3>>
-  <<set $phase to 2>>
+<<elseif $phase is 2>>
   <<language>>
     <<option 'EN'>>
       You screech at the sky. It sounds sharper than usual.
     <<option 'CN'>>
       你对着天空啸叫。它比平时更加尖锐。
   <</language>>
-<<elseif $trauma gte ($traumamax / 5) * 3>>
-  <<set $phase to 3>>
+<<elseif $phase is 3>>
   <<language>>
     <<option 'EN'>>
       You call out to your children. Your voice sounds a little hollow.
     <<option 'CN'>>
       你呼唤着你的孩子。声音有些空洞。
   <</language>>
-<<elseif $tiredness gte (C.tiredness.max / 5) * 3>>
-  <<set $phase to 4>>
+<<elseif $phase is 4>>
   <<language>>
     <<option 'EN'>>
       You let out a tired screech into the air.
@@ -34,7 +43,6 @@
       你向空中发出一声疲惫的尖啸。
   <</language>>
 <<else>>
-  <<set $phase to 0>>
   <<language>>
     <<option 'EN'>>
       You screech at the sky.
@@ -162,7 +170,7 @@
 <<lanLink ['Go home together', '跟你一起回家'] 'Deadwood Reblooms BirdTower Moor Home'>><</lanLink>>
 <br>
 <<lanLink ['Just hold each other (0:05)', '只是拥抱 (0:05)'] 'Deadwood Reblooms BirdTower Moor Hug'>>
-  <<transform bird 1>>
+  <<if $harpy gte 6>><<transform bird 1>><</if>>
   <<pass 5>>
   <<stress -6>><<trauma -6>>
 <</lanLink>><<ltrauma>><<lstress>>

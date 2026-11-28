@@ -1,11 +1,13 @@
 import DarkfeatherShrine from './DarkfeatherShrine';
 import ColdmoonHarbour from './ColdmoonHarbour';
 import CoinCave from './CoinCave';
+import Reactions from './MoreTransformations/Reactions';
 
 export default function MoreTransformations(maplebirch: typeof window.maplebirch): void {
   DarkfeatherShrine(maplebirch);
   ColdmoonHarbour(maplebirch);
   CoinCave(maplebirch);
+  Reactions(maplebirch);
 
   maplebirch.tool.onInit(() => {
     maplebirch.tool.patch.traits.add({

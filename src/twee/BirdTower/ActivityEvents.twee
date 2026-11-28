@@ -5,13 +5,15 @@
 <<effects>>
 <<childSelect $childActivityEvent.childid>>
 <<childAge $childActivityEvent.childid>>
+<<set _bird_feathers to (maplebirch.get('MoreTransformations') and (isTransformationPartEnabled('raven', 'wings') or isTransformationPartEnabled('raven', 'plumage')))
+  or ($harpy gte 6 and (isTransformationPartEnabled('bird', 'wings') or isTransformationPartEnabled('bird', 'plumage')))>>
 <<switch $childActivityEvent.event>>
   <<case "Hawk_weather_cold">>
     <<set _multi to ($childActivityEvent.ids?.length ?? 1) gt 1>>
     <<language>>
       <<option 'EN'>>
         You pick <<childname>> up and try to warm <<childhim>> with
-        <<if $harpy gte 6 and ($transformationParts.bird.wings isnot "hidden" or $transformationParts.bird.plumage isnot "hidden")>>
+        <<if _bird_feathers>>
           your feathers
         <<else>>
           your arms
@@ -24,7 +26,7 @@
         <</if>>
       <<option 'CN'>>
         你抱起<<childname>>，试图用
-        <<if $harpy gte 6 and ($transformationParts.bird.wings isnot "hidden" or $transformationParts.bird.plumage isnot "hidden")>>
+        <<if _bird_feathers>>
           你的羽毛
         <<else>>
           你的怀抱
@@ -557,7 +559,7 @@
         <<else>>
           giving a light peck to
         <</if>>
-        <<if $harpy gte 6 and ($transformationParts.bird.wings isnot "hidden" or $transformationParts.bird.plumage isnot "hidden")>>
+        <<if _bird_feathers>>
           your feathers
         <<else>>
           your hair
@@ -573,7 +575,7 @@
         <<else>>
           用喙轻轻啄了啄
         <</if>>
-        <<if $harpy gte 6 and ($transformationParts.bird.wings isnot "hidden" or $transformationParts.bird.plumage isnot "hidden")>>
+        <<if _bird_feathers>>
           你的羽毛
         <<else>>
           你的头发
@@ -910,6 +912,9 @@
             在<<childhis>>的梳理下，你的一根羽毛松了。<span class="teal">你拿掉了它。</span>
         <</language>>
       <</if>>
+    <<elseif $childActivityEvent.preen_raven>>
+      <<lanSwitch 'your feathers. A quiet chirp tells you <<childhe>> is pleased with the result.' '你的羽毛。梳完后，<<childhe>>轻轻叫了一声，似乎很满意自己的手艺。'>>
+      <<lstress>>
     <<else>>
       <<language>>
         <<option 'EN'>>

@@ -11,13 +11,14 @@
 <</if>>
 <<switch _shrine.action>>
   <<case 'prayer' 'donate'>>
+    <<set _raven_wings to isTransformationPartEnabled('raven', 'wings'), _raven_plumage to isTransformationPartEnabled('raven', 'plumage')>>
     <<language>>
       <<option 'EN'>>
         <<if _shrine.action is 'donate'>>You slip a few coins into the offering box before sitting down.<<else>>You sit beside the offering box, smoothing a corner of the cushion.<</if>>
         Someone has tied a small wooden wish plaque to the railing. Its writing has faded beyond reading.
         <br><br>
         You keep your own wish to yourself. <<if Weather.isFrozen('lake')>>A breeze stirs the bare branches beyond the gate.<<else>>Water knocks softly against the basin.<</if>> For a while, you just listen.
-        <<if $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>The weight at your back settles as you lower your shoulders.<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>Your feathers shift when a breeze reaches the veranda.<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>You find room for your tail beside the cushion.<</if>>
+        <<if _raven_wings>>You tuck your wings in so the tips don't scrape the railing.<<elseif _raven_plumage>>The breeze lifts the dark feathers along your arms.<<elseif $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>The weight at your back settles as you lower your shoulders.<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>Your feathers shift when a breeze reaches the veranda.<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>You find room for your tail beside the cushion.<</if>>
         <br><br>
         You stay a little longer, then stand when you are ready.
       <<option 'CN'>>
@@ -25,7 +26,7 @@
         栏杆上系着一块小小的绘马，字迹已经褪得认不清了。
         <br><br>
         你把自己的心愿留在心里。<<if Weather.isFrozen('lake')>>门外光秃的枝条被风吹得轻轻晃动。<<else>>水轻轻碰着石盆。<</if>>有一阵子，你只听着周围的声音。
-        <<if $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>你松下肩膀，背后的重量也渐渐安稳。<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>微风吹到廊下，你的羽毛轻轻动了动。<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>你在坐垫旁给尾巴留出了位置。<</if>>
+        <<if _raven_wings>>你收拢羽翼，免得羽尖擦着栏杆。<<elseif _raven_plumage>>风掀起你手臂上的几根黑羽。<<elseif $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>你松下肩膀，背后的重量也渐渐安稳。<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>微风吹到廊下，你的羽毛轻轻动了动。<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>你在坐垫旁给尾巴留出了位置。<</if>>
         <br><br>
         你又坐了一会儿，等心绪平静下来才起身。
     <</language>><<lstress>><<ltrauma>>
@@ -40,6 +41,11 @@
     <</if>>
     <<if _shrine.action is 'donate' and _shrine_person and C.npc.Tsukihan.init is 1>>
       <<npc Tsukihan>><<person1>><br><br>
+      <<if _raven_wings>>
+        <<lanSwitch 'Tsukihan catches your wingtip just before it brushes the offering box. “The other side of the post is wider. Go on, try it.”' '你的羽尖差点扫过奉纳箱，月羽伸手挡了一下。“柱子另一边宽些。去试试吧。”'>><br><br>
+      <<elseif _raven_plumage>>
+        <<lanSwitch 'Tsukihan watches a black feather settle back against your arm. “The birds get that same sheen in the sun. I used to think it was the light playing tricks.”' '月羽看着一根黑羽贴回你的手臂。“那些鸟在太阳底下也是这么亮。我以前还以为是自己看花了眼。”'>><br><br>
+      <</if>>
       <<if _shrine.donations gte 10000>>
         <<lanSwitch 'Tsukihan follows your glance towards the new tiles. "No more moving the cushions every time it rains. Thank you." <<He>> pauses. "You can sit here without finding me another leak to fix."' '月羽顺着你的目光看向新瓦。“以后下雨，不用再搬来搬去救坐垫了。谢谢。”<<He>>停了停，“来坐就好，不必每次都替我找个漏处补上。”'>>
       <<elseif _shrine.donations gte 5000>>
