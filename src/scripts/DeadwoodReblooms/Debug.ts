@@ -64,10 +64,11 @@ const views = [
   ['statistics', 'Show mod statistics', '查看模组统计']
 ] as const;
 
-type Sample = readonly [id: string, english: string, chinese: string, module?: keyof typeof destinations | 'Equipment'];
+type Sample = readonly [id: string, english: string, chinese: string, ...modules: (keyof typeof destinations | 'Equipment')[]];
 const samples: readonly Sample[] = [
   ['food', 'Give food samples', '添加食物样品', 'Resolve'],
   ['equipment', 'Give equipment samples', '添加装备样品', 'Equipment'],
+  ['phone-gift', 'Phone: give Robin a handset', '手机·当面送给罗宾', 'Equipment', 'Romance'],
   ['pirate-outfit', "Try on the captain's outfit", '试穿船长套装', 'Equipment'],
   ['dread', 'Test dread', '测试恐惧', 'Resolve'],
   ['fascination', 'Test fascination', '测试入迷', 'Resolve'],
@@ -87,11 +88,12 @@ const samples: readonly Sample[] = [
   ['orchard-contract', 'Orchard: order ready to deliver', '果园·订单交付', 'Countryside'],
   ['orchard-shortage', 'Orchard: fruit shortfall', '果园·订单缺货', 'Countryside'],
   ['orchard-wine', 'Orchard: wine ready to bottle', '果园·果酒装瓶', 'Countryside'],
+  ['orchard-fermenting', 'Winery: a batch still fermenting', '酿酒间·发酵中的果酒', 'Countryside'],
   ['bank-payment', 'Bank: repayments due', '银行·还款账单', 'Finance'],
   ['securities-order', 'Securities: place a limit order', '证券·限价委托', 'Finance'],
   ['factory-payroll', 'Factory: wages overdue', '工厂·欠薪', 'Finance'],
   ['rental-leak', 'Insurance: rental leak claim', '保险·漏水理赔', 'Finance'],
-  ['motor-renewal', 'Insurance: renew a vehicle policy', '保险·车险续保', 'Transport'],
+  ['motor-renewal', 'Insurance: renew a vehicle policy', '保险·车险续保', 'Transport', 'Finance'],
   ['road-test', 'Driving school: road test', '驾校·汽车路考', 'Transport'],
   ['moor-bike', 'Transport: off-road motorcycle', '交通·越野摩托', 'Transport'],
   ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],
@@ -100,6 +102,7 @@ const samples: readonly Sample[] = [
   ['coin-cave', 'Island: coin cavern discovered', '海岛·藏金石窟', 'MoreTransformations'],
   ['shrine-path', 'Shrine: follow the letter', '神社·参道回信', 'MoreTransformations'],
   ['ghost-ship', 'Ghost ship: lower hold', '鬼船·底舱脱逃', 'MoreTransformations'],
+  ['ghost-ship-supplies', 'Ghost ship: an unfinished float', '鬼船·还缺一份浮具材料', 'MoreTransformations'],
   ['eclipse', 'Observe the next eclipse', '观测下一次日蚀', 'CelestialAnomalies'],
   ['meteor', 'Observe the next meteor shower', '观测下一次流星雨', 'CelestialAnomalies']
 ];
@@ -146,9 +149,8 @@ export default function Debug(core: typeof maplebirch): void {
     const links: { entry: DebugLink; name: [string, string] }[] = [];
     const add = (english: string, chinese: string, widget: string) => links.push({ entry: { link: ['', ''], widgets: [widget] }, name: [english, chinese] });
     for (const [view, english, chinese] of views) add(english, chinese, `<<deadwood-reblooms-debug-overlay "${view}">>`);
-    for (const [id, english, chinese, module] of samples) {
-      if (id === 'motor-renewal' && !core.get('Finance')) continue;
-      if (!module || core.get(module)) add(english, chinese, `<<deadwood-reblooms-debug-sample "${id}">>`);
+    for (const [id, english, chinese, ...modules] of samples) {
+      if (modules.every(module => core.get(module))) add(english, chinese, `<<deadwood-reblooms-debug-sample "${id}">>`);
     }
     for (const module of Object.keys(destinations) as (keyof typeof destinations)[]) {
       if (!core.get(module)) continue;

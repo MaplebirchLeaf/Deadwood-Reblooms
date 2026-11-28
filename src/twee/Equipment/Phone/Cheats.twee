@@ -1,0 +1,26 @@
+:: Deadwood Reblooms Phone Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-cheats'>>
+  <<set _cheat_phone to maplebirch.get('Equipment')?.phone>>
+  <<if !_cheat_phone?.state>><<exit>><</if>>
+  <span class='gold'><<lanSwitch 'Phone' '手机'>></span><br>
+  <<if !_cheat_phone.owned>>
+    <<lanLink ['Get a phone', '领取手机']>>
+      <<set _cheat_phone to maplebirch.get('Equipment')?.phone>>
+      <<if _cheat_phone?.state and !_cheat_phone.owned>>
+        <<set _cheat_phone.state.owned to true>><<run _cheat_phone.remember()>><<deadwood-reblooms-carry-refresh>>
+      <</if>>
+      <<replace '#deadwood-reblooms-phone-cheats'>><<deadwood-reblooms-phone-cheats>><</replace>>
+    <</lanLink>>
+  <<elseif _cheat_phone.canStockSpare>>
+    <<lanLink ['Get a spare phone to give away', '领取一部可送人的手机']>>
+      <<set _cheat_phone to maplebirch.get('Equipment')?.phone>>
+      <<if _cheat_phone?.canStockSpare>><<set _cheat_phone.state.spare to true>><<run _cheat_phone.remember()>><</if>>
+      <<replace '#deadwood-reblooms-phone-cheats'>><<deadwood-reblooms-phone-cheats>><</replace>>
+    <</lanLink>>
+  <<elseif _cheat_phone.spare>>
+    <<lanSwitch 'You have a spare phone to give away.' '你有一部可以送人的手机。'>>
+  <<else>>
+    <<lanSwitch 'You have a phone.' '你已经有手机了。'>>
+  <</if>>
+<</widget>>

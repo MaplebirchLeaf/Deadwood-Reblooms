@@ -2,22 +2,31 @@
 
 <<widget 'deadwood-reblooms-psyche-cheats-content'>>
   <<if !maplebirch.get('Resolve') or !$Resolve>><<exit>><</if>>
-  <div class='settingsGrid'>
-    <div class='settingsToggleItemWide'>
-      <span class='gold'><<lanSwitch 'Resolve' '意志坚定'>></span><br>
-      <<numberStepper `lanSwitch('Sanity', '理智')` $Resolve.sanity {
-        activeButtons:['single', 'double', 'minMax'], step:10, min:-500, max:1000, percentage:false,
-        callback:value => {
-          if (maplebirch.get('Resolve') && V.Resolve && Number.isFinite(value)) V.Resolve.sanity = Math.clamp(value, -500, 1000);
-        }
-      }>>
-      <<numberStepper `lanSwitch('Dread / Fascination', '恐惧 / 入迷')` $Resolve.mood {
-        activeButtons:['single', 'double', 'minMax'], step:10, min:-1000, max:1000, percentage:false, reverse:true,
-        callback:value => {
-          if (maplebirch.get('Resolve') && V.Resolve && Number.isFinite(value)) V.Resolve.mood = Math.clamp(value, -1000, 1000);
-        }
-      }>>
-      <<note `lanSwitch('Positive values indicate dread, negative values fascination. Zero is calm.', '正数表示恐惧，负数表示入迷，0为平静。')`>>
-    </div>
+  <div class='settingsToggleItemWide'>
+    <span class='gold'><<lanSwitch 'Resolve' '意志坚定'>></span><br>
+    <<numberStepper `lanSwitch('Sanity', '理智')` $Resolve.sanity {
+      activeButtons:['single', 'double', 'minMax'], step:10, min:-500, max:1000, percentage:false,
+      callback:value => {
+        if (maplebirch.get('Resolve') && V.Resolve && Number.isFinite(value)) V.Resolve.sanity = Math.clamp(value, -500, 1000);
+      }
+    }>>
+    <<numberStepper `lanSwitch('Dread / Fascination', '恐惧 / 入迷')` $Resolve.mood {
+      activeButtons:['single', 'double', 'minMax'], step:10, min:-1000, max:1000, percentage:false, reverse:true,
+      callback:value => {
+        if (maplebirch.get('Resolve') && V.Resolve && Number.isFinite(value)) V.Resolve.mood = Math.clamp(value, -1000, 1000);
+      }
+    }>>
+    <<note `lanSwitch('Positive values indicate dread, negative values fascination. Zero is calm.', '正数表示恐惧，负数表示入迷，0为平静。')`>>
   </div>
+  <<set _cheat_meals to maplebirch.get('Resolve').nutrition>>
+  <<if _cheat_meals.tracking>>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Food and drink' '饮食'>></span><br>
+      <<for _cheat_need, _cheat_label range { satiety: ['Satiety', '饱腹'], hydration: ['Hydration', '饮水'] }>>
+        <<numberStepper `lanSwitch(_cheat_label)` `Math.round(_cheat_meals.percent[_cheat_need])` {
+          min:0, max:100, step:5, values:[_cheat_need], callback:(value, [need]) => maplebirch.get('Resolve')?.nutrition.setPercent(need, value)
+        }>>
+      <</for>>
+    </div>
+  <</if>>
 <</widget>>

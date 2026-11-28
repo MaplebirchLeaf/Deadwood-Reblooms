@@ -4,19 +4,17 @@
   <<set _growth_plan to maplebirch.get('LifeSimulation')?.bodyGrowth>>
   <<if !$LifeSimulation?.body_growth or !_growth_plan?.active or !_growth_plan.remaining>><<exit>><</if>>
   <<set _growth_mode to _growth_plan.state.mode>>
-  <div class='settingsGrid'>
-    <div class='settingsToggleItemWide'>
-      <span class='gold'><<lanSwitch 'Body growth programme' '体型成长计划'>></span><br>
-      <<numberStepper `_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` _growth_plan.state.progress {
-        min:0, max:_growth_plan.state.progress + _growth_plan.remaining - 1, step:1, percentage:false,
-        values:[_growth_mode, _growth_plan.state.base],
-        callback:(value, plan) => {
-          const growth = maplebirch.get('LifeSimulation')?.bodyGrowth;
-          if (!growth?.active || growth.state.mode !== plan[0] || growth.state.base !== plan[1] || V.bodysize !== plan[1]) return;
-          if (Number.isSafeInteger(value) && value >= 0 && value < growth.state.progress + growth.remaining) growth.state.progress = value;
-        }
-      }>>
-      <span class='blue'><<lanSwitch 'The final day still needs training or time in treatment.' '最后一天仍须完成训练或等到疗程结算。'>></span><br>
-    </div>
+  <div class='settingsToggleItemWide'>
+    <span class='gold'><<lanSwitch 'Body growth programme' '体型成长计划'>></span><br>
+    <<numberStepper `_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` _growth_plan.state.progress {
+      min:0, max:_growth_plan.state.progress + _growth_plan.remaining - 1, step:1, percentage:false,
+      values:[_growth_mode, _growth_plan.state.base],
+      callback:(value, plan) => {
+        const growth = maplebirch.get('LifeSimulation')?.bodyGrowth;
+        if (!growth?.active || growth.state.mode !== plan[0] || growth.state.base !== plan[1] || V.bodysize !== plan[1]) return;
+        if (Number.isSafeInteger(value) && value >= 0 && value < growth.state.progress + growth.remaining) growth.state.progress = value;
+      }
+    }>>
+    <span class='blue'><<lanSwitch 'The final day still needs training or time in treatment.' '最后一天仍须完成训练或等到疗程结算。'>></span><br>
   </div>
 <</widget>>

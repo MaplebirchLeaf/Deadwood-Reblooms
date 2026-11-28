@@ -63,8 +63,12 @@
 
 <<widget 'deadwood-reblooms-debug-sample'>>
   <<if !$debug>><<exit>><</if>>
-  <<if $combat or $statFreeze or $frozenValues or $replayScene or $possessed or $nextPassage or $nextPassageCheck>>
+  <<if $combat or $statFreeze or $frozenValues or $replayScene or $possessed or $eventforced or $nextPassage or $nextPassageCheck>>
     <<deadwood-reblooms-debug-blocked>><<exit>>
+  <</if>>
+  <<set _debug_transport to maplebirch.get('Transport')?.state>>
+  <<if _debug_transport?.trip or _debug_transport?.school?.exam or (_debug_transport?.commute?.boarded and !_debug_transport.commute.arrived)>>
+    <<deadwood-reblooms-debug-blocked 'Finish the current journey or driving test first.' '先结束这段行程或路考。'>><<exit>>
   <</if>>
   <<set _debug_target to $passage>>
   <<switch _args[0]>>
@@ -127,15 +131,15 @@
       <<set _debug_target to 'Deadwood Reblooms Street Cargo'>>
     <<case 'history-archive' 'history-lake' 'history-draft' 'history-exhibition'>>
       <<deadwood-reblooms-debug-history _args[0]>>
-    <<case 'orchard-harvest' 'orchard-quince' 'orchard-quince-kitchen' 'orchard-contract' 'orchard-shortage' 'orchard-wine'>>
+    <<case 'orchard-harvest' 'orchard-quince' 'orchard-quince-kitchen' 'orchard-contract' 'orchard-shortage' 'orchard-wine' 'orchard-fermenting'>>
       <<deadwood-reblooms-debug-orchard _args[0]>>
     <<case 'bank-payment' 'securities-order' 'factory-payroll' 'rental-leak'>>
       <<deadwood-reblooms-debug-finance _args[0]>>
     <<case 'road-test' 'moor-bike' 'motor-renewal'>>
       <<deadwood-reblooms-debug-transport _args[0]>>
-    <<case 'robin-shop' 'sydney-visit' 'sydney-late'>>
+    <<case 'robin-shop' 'phone-gift' 'sydney-visit' 'sydney-late'>>
       <<deadwood-reblooms-debug-romance _args[0]>>
-    <<case 'coin-cave' 'shrine-path' 'ghost-ship'>>
+    <<case 'coin-cave' 'shrine-path' 'ghost-ship' 'ghost-ship-supplies'>>
       <<deadwood-reblooms-debug-exploration _args[0]>>
     <<case 'eclipse' 'meteor'>>
       <<deadwood-reblooms-debug-sky _args[0]>>
@@ -149,7 +153,9 @@
 
 <<widget 'deadwood-reblooms-debug-blocked'>>
   <<set _debug_target to null>>
-  <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'Finish the current event or delivery first.' '先结束当前事件或交付。'>><</replace>>
+  <<replace '#deadwood-reblooms-debug-notice'>>
+    <<if _args.length>><<lanSwitch _args[0] _args[1]>><<else>><<lanSwitch 'Finish the current event or delivery first.' '先结束当前事件或交付。'>><</if>>
+  <</replace>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-debug-workday'>>

@@ -1,0 +1,26 @@
+:: Deadwood Reblooms Exploration Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-exploration-cheats'>>
+  <<if !maplebirch.get('MoreTransformations') or $combat or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+  <<if $passage is 'Deadwood Reblooms Coin Cave' and $MoreTransformations?.treasure.found>>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Coin cavern' '藏金石窟'>></span><br>
+      <<numberStepper `lanSwitch('Torchlight', '火把亮度')` $MoreTransformations.treasure.torch {
+        min:0, max:100, step:5, callback:value => {
+          if (maplebirch.get('MoreTransformations') && V.passage === 'Deadwood Reblooms Coin Cave' && V.MoreTransformations?.treasure.found) V.MoreTransformations.treasure.torch = value;
+        }
+      }>>
+    </div>
+  <<elseif $passage is 'Deadwood Reblooms Ghost Ship Hold' and $MoreTransformations?.harbour.captivity.active>>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Ghost ship hold' '鬼船底舱'>></span><br>
+      <<numberStepper `lanSwitch('Materials for the float', '浮具材料')` $MoreTransformations.harbour.captivity.supplies {
+        min:0, max:3, step:1, activeButtons:['single'], percentage:false, values:[$MoreTransformations.harbour.captivity.started],
+        callback:(value, [started]) => {
+          const hold = V.MoreTransformations?.harbour.captivity;
+          if (maplebirch.get('MoreTransformations') && V.passage === 'Deadwood Reblooms Ghost Ship Hold' && hold?.active && hold.started === started) hold.supplies = value;
+        }
+      }>>
+    </div>
+  <</if>>
+<</widget>>

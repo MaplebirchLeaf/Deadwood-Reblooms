@@ -3,20 +3,35 @@
 <<widget 'deadwood-reblooms-orchard-cheats'>>
   <<set _cheat_winery to maplebirch.get('Countryside')?.orchard.winery>>
   <<if !_cheat_winery or !$Countryside?.orchard?.winery?.installed>><<exit>><</if>>
-  <div class='settingsGrid'>
-    <div class='settingsToggleItemWide'>
-      <span class='gold'><<lanSwitch 'Bottled fruit wine' '瓶装果酒'>></span><br>
-      <<for _cheat_wine range _cheat_winery.terms.recipes>>
-        <<numberStepper `lanSwitch(_cheat_wine.name[0], _cheat_wine.name[1])` $Countryside.orchard.winery.stock[_cheat_wine.id] {
-          min:0, max:Math.max(10000, $Countryside.orchard.winery.stock[_cheat_wine.id]), step:1,
-          activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_wine.id],
-          callback:(value, arr) => {
-            const winery = V.Countryside?.orchard?.winery;
-            if (!winery?.installed || !Object.hasOwn(winery.stock, arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
-            winery.stock[arr[0]] = value;
-          }
-        }>>
-      <</for>>
-    </div>
+  <div class='settingsToggleItemWide'>
+    <span class='gold'><<lanSwitch 'Orchard winery' '果园酿酒间'>></span><br>
+    <<for _cheat_batch range _cheat_winery.state.batches>>
+      <<if _cheat_batch.ready_at lte Time.date.timeStamp>><<continue>><</if>>
+      <<set _cheat_recipe to _cheat_winery.terms.recipes.find(recipe => recipe.id === _cheat_batch.recipe)>>
+      <<set _cheat_batch_id to _cheat_batch.id>>
+      <<capture _cheat_batch_id>>
+        <<= lanSwitch(_cheat_recipe.name)>> × <<= _cheat_batch.bottles>> · <<= Math.ceil((_cheat_batch.ready_at - Time.date.timeStamp) / 3600)>><<lanSwitch 'h left' ' 小时后成熟'>> ·
+        <<linkreplace `lanSwitch('Finish fermenting this batch', '让这桶酒发酵完成')`>>
+          <<set _cheat_winery to maplebirch.get('Countryside')?.orchard.winery>>
+          <<set _cheat_barrel to _cheat_winery?.state.installed and _cheat_winery.state.batches.find(batch => batch.id === _cheat_batch_id)>>
+          <<if _cheat_barrel>>
+            <<set _cheat_barrel.ready_at to Math.min(_cheat_barrel.ready_at, Time.date.timeStamp)>>
+            <<lanSwitch 'Ready to bottle' '可以装瓶'>>
+            <<if document.getElementById('deadwood-reblooms-orchard-winery')>><<run Dynamic.render('deadwood-reblooms-orchard-winery')>><</if>>
+          <</if>>
+        <</linkreplace>><br>
+      <</capture>>
+    <</for>>
+    <<for _cheat_wine range _cheat_winery.terms.recipes>>
+      <<numberStepper `lanSwitch(_cheat_wine.name[0], _cheat_wine.name[1])` $Countryside.orchard.winery.stock[_cheat_wine.id] {
+        min:0, max:Math.max(10000, $Countryside.orchard.winery.stock[_cheat_wine.id]), step:1,
+        activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_wine.id],
+        callback:(value, arr) => {
+          const winery = V.Countryside?.orchard?.winery;
+          if (!winery?.installed || !Object.hasOwn(winery.stock, arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
+          winery.stock[arr[0]] = value;
+        }
+      }>>
+    <</for>>
   </div>
 <</widget>>

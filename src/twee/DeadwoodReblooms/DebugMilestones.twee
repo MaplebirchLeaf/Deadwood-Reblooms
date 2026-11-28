@@ -23,17 +23,19 @@
 <<widget 'deadwood-reblooms-debug-orchard'>>
   <<set _debug_sample to _args[0], _debug_orchard to maplebirch.get('Countryside')?.orchard>>
   <<if !_debug_orchard or _debug_orchard.farmInterrupted or $farm_assault>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-  <<if Time.hour lt 9 or Time.hour gte 15>><<deadwood-reblooms-debug-workday>><</if>>
-  <<if !_debug_orchard.canWork>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-  <<silently>>
-    <<initnpc 'Alex'>>
-    <<if !$farm>><<farm_init>><<fields_init>><</if>>
-  <</silently>>
-  <<set $farm_stage to Math.max($farm_stage ?? 0, 12), $farm_attack_timer to $farm_attack_timer ?? 5>>
-  <<silently>><<farm_work_update>><</silently>>
-  <<set $farm_work.alex to 'admin'>>
-  <<if !_debug_orchard.available('farm')>><<run _debug_orchard.unlock('farm')>><</if>>
-  <<set _debug_orchard.state.site to 'farm'>>
+  <<set _debug_wine to ['orchard-wine', 'orchard-fermenting'].includes(_debug_sample)>>
+  <<if !_debug_wine or !_debug_orchard.available('farm')>>
+    <<if Time.hour lt 9 or Time.hour gte 15>><<deadwood-reblooms-debug-workday>><</if>>
+    <<if !_debug_orchard.canWork>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<silently>>
+      <<initnpc 'Alex'>>
+      <<if !$farm>><<farm_init>><<fields_init>><</if>>
+    <</silently>>
+    <<set $farm_stage to Math.max($farm_stage ?? 0, 12), $farm_attack_timer to $farm_attack_timer ?? 5>>
+    <<silently>><<farm_work_update>><</silently>><<set $farm_work.alex to 'admin'>>
+    <<if !_debug_orchard.available('farm') and !_debug_orchard.unlock('farm')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<set _debug_orchard.state.site to 'farm'>>
+  <</if>>
   <<switch _debug_sample>>
     <<case 'orchard-harvest' 'orchard-quince'>>
       <<set _debug_species to _debug_sample is 'orchard-quince' ? 'quince' : 'apple'>>
@@ -71,13 +73,19 @@
         <<set $foodstuff.sugar.amount to Math.max($foodstuff.sugar.amount, 1), $foodstuff.honey.amount to Math.max($foodstuff.honey.amount, 1)>>
         <<set $lastRecipeViewed to 'quince_jam', _debug_target to 'Farm Kitchen'>>
       <</if>>
-    <<case 'orchard-wine'>>
-      <<set _debug_winery to _debug_orchard.winery>>
-      <<set _debug_winery.state.installed to true>>
-      <<if !_debug_winery.state.batches.length>>
-        <<run _debug_winery.state.batches.push({ id: _debug_winery.state.next_id++, recipe: _debug_winery.terms.recipes[0].id,
-          ready_at: Time.date.timeStamp, bottles: _debug_winery.terms.bottlesPerBatch })>>
+    <<case 'orchard-wine' 'orchard-fermenting'>>
+      <<set _debug_winery to _debug_orchard.winery, _debug_ripe to _debug_sample is 'orchard-wine'>>
+      <<set _debug_batch to _debug_winery.state.batches.find(batch => (batch.ready_at <= Time.date.timeStamp) === _debug_ripe)>>
+      <<if !_debug_batch>>
+        <<if _debug_winery.state.batches.length gte _debug_winery.terms.barrelCapacity>>
+          <<deadwood-reblooms-debug-blocked 'All the barrels are in use. Free one first.' '发酵桶全满了，先腾出一桶。'>><<exit>>
+        <</if>>
+        <<set _debug_recipe to _debug_winery.terms.recipes[0]>>
+        <<set _debug_batch to { id: _debug_winery.state.next_id++, recipe: _debug_recipe.id,
+          ready_at: Time.date.timeStamp + (_debug_ripe ? 0 : _debug_recipe.days * 86400), bottles: _debug_winery.terms.bottlesPerBatch }>>
+        <<run _debug_winery.state.batches.push(_debug_batch)>>
       <</if>>
+      <<set _debug_winery.state.installed to true, $money to Math.max($money, _debug_batch.bottles * _debug_winery.terms.bottleCost)>>
       <<set _debug_target to 'Deadwood Reblooms Orchard Winery'>>
   <</switch>>
 <</widget>>
@@ -180,7 +188,17 @@
 
 <<widget 'deadwood-reblooms-debug-romance'>>
   <<if !maplebirch.get('Romance') or !$Romance>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-  <<if _args[0] is 'robin-shop'>>
+  <<if _args[0] is 'phone-gift'>>
+    <<set _debug_phone to maplebirch.get('Equipment')?.phone>>
+    <<if !_debug_phone?.state or !_debug_phone.contacts.get('Robin')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<if _debug_phone.has('Robin')>><<deadwood-reblooms-debug-blocked 'You already have Robin’s number.' '你已经有罗宾的号码了。'>><<exit>><</if>>
+    <<if !maplebirch.get('Romance').robin.available or getRobinLocation() isnot 'orphanage'>>
+      <<deadwood-reblooms-debug-blocked 'Try after meeting Robin, while Robin is at the orphanage.' '先认识罗宾，等罗宾在孤儿院时再试。'>><<exit>>
+    <</if>>
+    <<set _debug_phone.state.owned to true, _debug_phone.state.spare to true>>
+    <<silently>><<npc 'Robin'>><<person1>><</silently>>
+    <<set _debug_target to 'Robin Options'>>
+  <<elseif _args[0] is 'robin-shop'>>
     <<if $robinmissing or $robin.timer.hurt or $Romance.robin.asylum.status is 'admitted'>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
     <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 19, 0)>>
     <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
@@ -211,16 +229,21 @@
       <<if Weather.bloodMoon or $MoreTransformations.shrine.stage gte 3>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
       <<set $MoreTransformations.shrine.stage to 2, $forest to 25, $location to 'forest', $eventskip to 1>>
       <<set _debug_target to 'Forest'>>
-    <<case 'ghost-ship'>>
+    <<case 'ghost-ship' 'ghost-ship-supplies'>>
       <<set _debug_hold to $MoreTransformations.harbour.captivity>>
+      <<if _args[0] is 'ghost-ship-supplies' and _debug_hold.active>>
+        <<deadwood-reblooms-debug-blocked 'Finish the current escape first.' '你还在船上，先结束这次脱逃。'>><<exit>>
+      <</if>>
       <<if !_debug_hold.active>>
         <<set _debug_hold.active to true, _debug_hold.origin to 'ship', _debug_hold.started to Time.date.timeStamp,
-          _debug_hold.watched to true, _debug_hold.supplies to 3>>
+          _debug_hold.watched to true, _debug_hold.supplies to _args[0] is 'ghost-ship' ? 3 : 2, _debug_hold.action to '', _debug_hold.scene to ''>>
       <</if>>
-      <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 23, 0)>>
-      <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
-      <<run Time.timeTravel(_debug_date)>>
-      <<set $swimmingskill to Math.max($swimmingskill ?? 0, 300)>>
+      <<if _args[0] is 'ghost-ship'>>
+        <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 23, 0)>>
+        <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
+        <<run Time.timeTravel(_debug_date)>>
+        <<set $swimmingskill to Math.max($swimmingskill ?? 0, 300)>>
+      <</if>>
       <<set _debug_target to 'Deadwood Reblooms Ghost Ship Hold'>>
   <</switch>>
 <</widget>>
