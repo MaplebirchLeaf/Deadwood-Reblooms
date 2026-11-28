@@ -35,13 +35,28 @@ export default class CompanySuite {
   }
 
   public get canInvite(): boolean {
-    return this.occupied && this.state.notice_day === null && this.company.shareholders.available && (V.dateCount?.Avery ?? 0) > 0 && this.state.visit_day !== Math.floor(Time.days);
+    return (
+      this.company.finance.realEstate.current?.id === 'penthouse' &&
+      this.state.notice_day === null &&
+      this.company.shareholders.available &&
+      !this.company.avery.state.business_only &&
+      !['sleep', 'party_prepare', 'party', 'date'].includes(V.avery_mansion?.schedule) &&
+      (V.dateCount?.Avery ?? 0) > 0 &&
+      this.state.visit_day !== Time.days
+    );
   }
 
   public invite(): boolean {
     if (!this.canInvite) return false;
     this.state.visit_day = Math.floor(Time.days);
     this.state.visit_topic = null;
+    return true;
+  }
+
+  public finishVisit(topic: NonNullable<CompanySuiteState['visit_topic']>): boolean {
+    if (V.passage !== 'Deadwood Reblooms Company Suite Visit' || this.company.finance.realEstate.current?.id !== 'penthouse' || this.state.visit_day !== Time.days || this.state.visit_topic !== null)
+      return false;
+    this.state.visit_topic = topic;
     return true;
   }
 

@@ -192,7 +192,7 @@
 
 :: Deadwood Reblooms Company Suite Visit
 <<set _suite to maplebirch.get('Finance').company.suite>>
-<<if !_suite.occupied or _suite.state.visit_day isnot Math.floor(Time.days)>>
+<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or _suite.state.visit_day isnot Time.days or _suite.state.visit_topic>>
   <<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
 <<run maplebirch.get('Finance').realEstate.enter()>><<effects>><<npc Avery>><<person1>>
@@ -217,20 +217,20 @@
     <</if>>
 <</language>><br><br>
 <<icon 'property/shared-drinks.png'>><<lanLink ['Offer a drink and a seat (0:10)', '倒杯饮料，请艾弗里坐下 (0:10)'] 'Deadwood Reblooms Company Suite Visit End'>>
-  <<set $Finance.company.suite.visit_topic to 'personal'>><<npcincr Avery love 1>><<pass 10>>
+  <<if maplebirch.get('Finance').company.suite.finishVisit('personal')>><<npcincr Avery love 1>><<pass 10>><</if>>
 <</lanLink>><<glove>><br>
 <<socialiseicon 'ask'>><<lanLink ['Arrange visits in advance (0:05)', '要求来访前先商量 (0:05)'] 'Deadwood Reblooms Company Suite Visit End'>>
-  <<set $Finance.company.suite.visit_topic to 'boundary'>><<def 1>>
-  <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<npcincr Avery rage 1>><</if>>
-  <<pass 5>>
+  <<if maplebirch.get('Finance').company.suite.finishVisit('boundary')>>
+    <<def 1>><<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<npcincr Avery rage 1>><</if>><<pass 5>>
+  <</if>>
 <</lanLink>><br>
 <<getouticon>><<lanLink ['See Avery out (0:05)', '送艾弗里离开 (0:05)'] 'Deadwood Reblooms Company Suite Visit End'>>
-  <<set $Finance.company.suite.visit_topic to 'work'>><<pass 5>>
+  <<if maplebirch.get('Finance').company.suite.finishVisit('work')>><<pass 5>><</if>>
 <</lanLink>>
 
 :: Deadwood Reblooms Company Suite Visit End
 <<set _suite to maplebirch.get('Finance').company.suite>>
-<<if !_suite.occupied or _suite.state.visit_day isnot Math.floor(Time.days) or !_suite.state.visit_topic>>
+<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or _suite.state.visit_day isnot Time.days or !_suite.state.visit_topic>>
   <<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
 <<run maplebirch.get('Finance').realEstate.enter()>><<effects>><<npc Avery>><<person1>>
@@ -240,8 +240,6 @@
       Avery takes the armchair you offer. For a while, neither of you mentions the company.
       <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
         <<He>> turns the glass in <<his>> hand. "How long did you want me to stay?" The glass is still half full when <<he>> sets it down.
-      <<elseif $Finance.company.avery.business_only>>
-        "You wanted a quiet drink," <<he>> says. "I'd better let you get back to your evening."
       <<elseif C.npc.Avery.lust gte 60>>
         Avery watches you over the rim of the glass. "There's more space here than we need." <<He>> leaves the chair beside <<him>> free. You keep talking from your own chair.
       <<elseif $averyromance and C.npc.Avery.love gte 60>>
@@ -267,8 +265,6 @@
       艾弗里坐上你让出的扶手椅。有一阵子，你们谁也没有提公司。
       <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
         <<He>>转动手里的杯子。“想让我待多久？”放下时，杯子里还剩一半。
-      <<elseif $Finance.company.avery.business_only>>
-        “你想安静喝一杯。”<<he>>说。“那我就不占着你的晚上了。”
       <<elseif C.npc.Avery.lust gte 60>>
         艾弗里隔着杯沿看你。“这里倒挺宽敞。”<<he>>把身旁的座位留着，你仍坐在自己的椅子上，接着聊了下去。
       <<elseif $averyromance and C.npc.Avery.love gte 60>>
