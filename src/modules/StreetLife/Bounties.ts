@@ -1,5 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
-import terms from '../../assets/street/bounties.json';
+import terms from '../../assets/street-life/bounties.json';
 import Catalog from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
 import type { Vehicle } from '../Transport/Catalog';

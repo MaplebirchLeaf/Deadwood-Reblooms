@@ -1,4 +1,4 @@
-import terms from '../../../assets/finance/trading.json';
+import terms from '../../../assets/finance/market/trading.json';
 import type Finance from '../../Finance';
 
 export interface CollectionState {

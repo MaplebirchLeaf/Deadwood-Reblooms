@@ -1,4 +1,4 @@
-import terms from '../../../assets/orchard/winery.json';
+import terms from '../../../assets/countryside/orchard/winery.json';
 
 export default function WineProducts(maplebirch: typeof window.maplebirch): void {
   const foodstuff = maplebirch.tool.patch.foodstuff;

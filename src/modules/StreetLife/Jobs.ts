@@ -1,5 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
-import terms from '../../assets/street/jobs.json';
+import terms from '../../assets/street-life/jobs.json';
 import type StreetLife from '../StreetLife';
 import type { TransportState } from '../Transport';
 

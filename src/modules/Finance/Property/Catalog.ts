@@ -1,5 +1,5 @@
-import propertiesSource from '@/assets/finance/properties.yaml';
-import residentsSource from '@/assets/finance/residents.yaml';
+import propertiesSource from '@/assets/finance/property/properties.yaml';
+import residentsSource from '@/assets/finance/property/residents.yaml';
 
 type PropertyId = string;
 type LocalizedText = { EN: string; CN: string };

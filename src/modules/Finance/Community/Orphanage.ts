@@ -1,4 +1,4 @@
-import terms from '../../../assets/finance/orphanage.json';
+import terms from '../../../assets/finance/community/orphanage.json';
 import type Finance from '../../Finance';
 
 type Buyout = 'pc' | 'robin' | 'both';

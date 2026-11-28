@@ -1,6 +1,6 @@
 import Random from '../../DeadwoodReblooms/Random';
 import type { FinanceState } from '../../Finance';
-import terms from '../../../assets/finance/market.json';
+import terms from '../../../assets/finance/market/rules.json';
 import CompanyEvents from './CompanyEvents';
 
 export interface Security {

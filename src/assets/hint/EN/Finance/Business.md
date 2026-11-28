@@ -89,7 +89,7 @@ A successful real-stone ceremony changes you with Avery, granting fourth-seat ti
 
 Afterward, arrange weekday lobby talks (1/day, 15 minutes; Avery in person, Harper/Remy by phone). Selling shares never removes the title/trait (though rent, wages, supply, penthouse and voting rules still apply). You can also tell Jordan about the tower or discuss the scar with Gwylan.
 
-### Skyscraper penthouse
+### Elk Street penthouse
 
 After Avery's **ascension ending**, directors or controlling shareholders can sign for **company accommodation** at **Elk Street skyscraper lobby → Ask about the suite** (weekdays **09:00–17:00**, 10 minutes; 24/7 residents' lift). Includes kitchen, lounge, indoor pool, main/guest bedrooms, bathroom, study, two rooftop planters, underground parking, furniture and space for 2 resident lovers; invite Avery up once daily if dated and available.
 

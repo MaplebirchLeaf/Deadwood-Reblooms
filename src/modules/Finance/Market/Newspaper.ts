@@ -1,4 +1,4 @@
-import terms from '../../../assets/finance/newspaper.json';
+import terms from '../../../assets/finance/market/newspaper.json';
 import type Finance from '../../Finance';
 import type { FinanceState } from '../../Finance';
 

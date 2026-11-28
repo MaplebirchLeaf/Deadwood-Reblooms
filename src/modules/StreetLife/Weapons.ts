@@ -1,4 +1,4 @@
-import ammunition from '../../assets/street/ammunition.json';
+import ammunition from '../../assets/street-life/ammunition.json';
 
 export default class Weapons {
   public readonly ammunition = ammunition;

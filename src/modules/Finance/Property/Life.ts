@@ -1,4 +1,4 @@
-import wineryTerms from '../../../assets/orchard/winery.json';
+import wineryTerms from '../../../assets/countryside/orchard/winery.json';
 import type RealEstate from './RealEstate';
 import type { StaffRole } from './Staff';
 import type { WineRecipe } from '../../Countryside/Orchard/Winery';

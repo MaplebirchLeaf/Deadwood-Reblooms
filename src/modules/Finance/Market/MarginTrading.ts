@@ -1,4 +1,4 @@
-import terms from '../../../assets/finance/trading.json';
+import terms from '../../../assets/finance/market/trading.json';
 import Securities from './Securities';
 import type Finance from '../../Finance';
 

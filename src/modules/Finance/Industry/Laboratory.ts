@@ -1,5 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
-import terms from '../../../assets/finance/laboratory.json';
+import terms from '../../../assets/finance/industry/laboratory.json';
 import type Finance from '../../Finance';
 import type Industry from './Industry';
 import type { FactoryState } from './Industry';

@@ -1,5 +1,5 @@
 import Module from './Module';
-import stages from '../assets/resolve.json';
+import stages from '../assets/resolve/stages.json';
 import Medicine from './Resolve/Medicine';
 import Nutrition from './Resolve/Nutrition';
 import { defaults } from './constants/resolve';

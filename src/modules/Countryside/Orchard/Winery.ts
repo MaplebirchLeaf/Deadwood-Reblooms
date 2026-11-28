@@ -1,4 +1,4 @@
-import terms from '../../../assets/orchard/winery.json';
+import terms from '../../../assets/countryside/orchard/winery.json';
 import type Orchard from '../Orchard';
 
 export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine';

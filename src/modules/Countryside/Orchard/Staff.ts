@@ -1,5 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
-import terms from '../../../assets/orchard/staff.json';
+import terms from '../../../assets/countryside/orchard/staff.json';
 import type Orchard from '../Orchard';
 
 export interface OrchardStaffState {

@@ -3,8 +3,8 @@ import type Robin from '../Romance/Robin';
 import Staff from './Orchard/Staff';
 import Winery from './Orchard/Winery';
 import Freight from './Orchard/Freight';
-import trade from '../../assets/orchard/trade.json';
-import projects from '../../assets/orchard/projects.json';
+import trade from '../../assets/countryside/orchard/trade.json';
+import projects from '../../assets/countryside/orchard/projects.json';
 import Partnership from '../Finance/Partnership';
 import {
   species,

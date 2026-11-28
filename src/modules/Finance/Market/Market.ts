@@ -1,5 +1,5 @@
-import securitiesSource from '@/assets/finance/securities.yaml';
-import terms from '../../../assets/finance/trading.json';
+import securitiesSource from '@/assets/finance/market/securities.yaml';
+import terms from '../../../assets/finance/market/trading.json';
 import CompanyEvents from './CompanyEvents';
 import Orders, { type LimitOrder } from './Orders';
 import Securities, { type Security } from './Securities';

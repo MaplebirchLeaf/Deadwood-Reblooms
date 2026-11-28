@@ -1,4 +1,4 @@
-import terms from '../../assets/street/stories.json';
+import terms from '../../assets/street-life/stories.json';
 import type StreetLife from '../StreetLife';
 
 export type StreetStory = 'landry' | 'wren' | 'mickey';

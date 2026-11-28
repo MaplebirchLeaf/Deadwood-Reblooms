@@ -1,5 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
-import terms from '../../assets/street/races.json';
+import terms from '../../assets/street-life/races.json';
 import Catalog, { type Vehicle, type VehicleModel } from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
 

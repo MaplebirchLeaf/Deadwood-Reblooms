@@ -1,6 +1,6 @@
 import Random from '../../DeadwoodReblooms/Random';
-import terms from '../../../assets/finance/industry.json';
-import laboratoryTerms from '../../../assets/finance/laboratory.json';
+import terms from '../../../assets/finance/industry/rules.json';
+import laboratoryTerms from '../../../assets/finance/industry/laboratory.json';
 import Securities from '../Market/Securities';
 import Laboratory, { type LaboratoryState, type DistributionState } from './Laboratory';
 import type Finance from '../../Finance';

@@ -1,4 +1,4 @@
-import projects from '../../../assets/finance/donations.json';
+import projects from '../../../assets/finance/community/donations.json';
 import type Finance from '../../Finance';
 import DonationAid, { type AidFund, type AidState } from './Aid';
 import SchoolDonations, { type SchoolDonationState } from './School';

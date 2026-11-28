@@ -15,7 +15,7 @@ Outright buys use bank deposits; mortgages need a **20% deposit**, **2% fee**, a
 | Home                        |                              Price | Layout and use                                                                                                |
 | --------------------------- | ---------------------------------: | ------------------------------------------------------------------------------------------------------------- |
 | Domus Street cottage        |  <span class="gold">£80,000</span> | One floor, compact sitting room and kitchen corner, one narrow garden planting bed. No co-resident capacity   |
-| Barb Street flat            | <span class="gold">£150,000</span> | One floor over the dry canal. A tiny balcony has no planting bed. Upgrade to a double bed for one co-resident |
+| Barb Street canal flat      | <span class="gold">£150,000</span> | One floor over the dry canal. A tiny balcony has no planting bed. Upgrade to a double bed for one co-resident |
 | High Street loft            | <span class="gold">£250,000</span> | Two levels, upstairs bedroom and desk, small roof planter. Starts with a double bed                           |
 | Cliff Street sea-view house | <span class="gold">£400,000</span> | Two floors, upstairs sea-view nook and balcony. Salt wind makes planting unsuitable                           |
 | Danube Street manor         | <span class="gold">£600,000</span> | Three floors, guest bedroom, conservatory, walled garden, and upper balcony. Two co-resident places           |
@@ -25,7 +25,7 @@ Mortgages and property-backed loans offer **7, 30, 60 or 90 days** (default 30) 
 | Property                   | Weekly maintenance                | Residents besides the PC |
 | -------------------------- | --------------------------------- | ------------------------ |
 | Domus Street cottage       | <span class="gold">£84</span>     | 0                        |
-| Barb Street flat           | <span class="gold">£157.50</span> | 1, with a suitable bed   |
+| Barb Street canal flat     | <span class="gold">£157.50</span> | 1, with a suitable bed   |
 | High Street loft           | <span class="gold">£262.50</span> | 1                        |
 | Cliff Street sea-view home | <span class="gold">£420</span>    | 1                        |
 | Danube Street manor        | <span class="gold">£630</span>    | 2                        |
@@ -37,13 +37,13 @@ Mortgages and property-backed loans offer **7, 30, 60 or 90 days** (default 30) 
 
 **Home improvements** at the property desk lists existing fittings and buildable work using your sidebar merchant payment method (includes fixed fittings; rented, frozen or auction-listed homes cannot be altered; added upkeep joins the weekly bill).
 
-| Property             | Existing fittings                                   | Available work                                                           |
-| -------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Domus Street cottage | Window seat                                         | Foldaway study corner and a bicycle-only garden shed                     |
-| Barb Street flat     | Canal-facing sitting room and bedroom desk          | Soundproof study corner                                                  |
-| High Street loft     | Upper reading alcove and bedroom desk               | Partitioned loft study                                                   |
-| Cliff Street house   | Sea-view alcove and bedroom desk                    | Sea-view study, open-air cliffside pool, heating and a single-car garage |
-| Danube Street manor  | Conservatory lounge, attic study and two-car garage | Enclosed garden-wing pool                                                |
+| Property               | Existing fittings                                   | Available work                                                           |
+| ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Domus Street cottage   | Window seat                                         | Foldaway study corner and a bicycle-only garden shed                     |
+| Barb Street canal flat | Canal-facing sitting room and bedroom desk          | Soundproof study corner                                                  |
+| High Street loft       | Upper reading alcove and bedroom desk               | Partitioned loft study                                                   |
+| Cliff Street house     | Sea-view alcove and bedroom desk                    | Sea-view study, open-air cliffside pool, heating and a single-car garage |
+| Danube Street manor    | Conservatory lounge, attic study and two-car garage | Enclosed garden-wing pool                                                |
 
 - **Rest:** 15 minutes reduces fatigue (first rest per house/day also reduces stress); invite an awake resident lover in a common room.
 - **Study:** 15 minutes per subject (native skill calculation; reading cuts stress). **Mod statistics → Financial records → Property accounts** lists expected rent, upkeep, management fees and mortgage instalments.

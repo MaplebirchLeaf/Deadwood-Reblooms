@@ -1,5 +1,5 @@
-import events from '../../../assets/finance/company-events.json';
-import terms from '../../../assets/finance/market.json';
+import events from '../../../assets/finance/market/company-events.json';
+import terms from '../../../assets/finance/market/rules.json';
 import type { Security } from './Securities';
 import type { FinanceState } from '../../Finance';
 

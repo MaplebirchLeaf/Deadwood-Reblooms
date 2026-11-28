@@ -1,5 +1,5 @@
-import data from '../../../assets/orchard/trees.json';
-import rules from '../../../assets/orchard/rules.json';
+import data from '../../../assets/countryside/orchard/trees.json';
+import rules from '../../../assets/countryside/orchard/rules.json';
 
 export type OrchardSpecies = keyof typeof data;
 export type OrchardFruit = OrchardSpecies | 'blood_lemon';

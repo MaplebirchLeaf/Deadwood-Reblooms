@@ -1,4 +1,4 @@
-import terms from '../../assets/street/heist.json';
+import terms from '../../assets/street-life/heist.json';
 import Catalog from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
 
