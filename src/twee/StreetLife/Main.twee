@@ -104,13 +104,13 @@
 <<widget 'deadwood-reblooms-street-shop-link'>>
   <<if maplebirch.get('StreetLife').available and !($temple_spear_mission gte 1 and !$smuggler_pub_zephyr) and !(C.npc.Wren.love gte 40 and !$smuggler_pub_wren)>>
     <<deadwood-reblooms-street-cargo-link 'smuggler'>>
-    <<icon 'street/weapon-case.png'>><<lanLink ["Look over the weapon seller's stock (0:01)", '看看武器卖家的货 (0:01)'] 'Deadwood Reblooms Street Weapon Shop'>><<pass 1>><</lanLink>><br>
+    <<icon 'street/weapon-case.png'>><<lanLink ["Look over the weapon seller's stock (0:01)", '看看武器卖家的货 (0:01)'] 'Deadwood Reblooms Street Weapon Shop'>><<set $tryOn.autoReset to true>><<pass 1>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Street Weapon Shop
 <div id='clothingShop-div' class='main-shop-div'>
-  <<deadwood-reblooms-street-shop-main>>
+  <<deadwoodStreetShop-main>>
 </div>
 
 :: Deadwood Reblooms Street Shop Widgets [widget]
@@ -118,15 +118,11 @@
   <<lanSwitch 'Dust rises as you search. Your mask keeps the worst of it out.' '翻找时扬起一片尘土。面具挡住了不少灰尘。'>> <<stress 3>><<gstress>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-street-shop-main'>>
+<!-- 原版目录返回时按 $shopName + 'Shop-main' 查找柜台。 -->
+<<widget 'deadwoodStreetShop-main'>>
   <<set $location to 'underground'>><<set $outside to 0>><<effects>>
-  <<if $tryOn.autoReset isnot false>>
+  <<if $tryOn.autoReset isnot false or $shopName isnot 'deadwoodStreet'>>
     <<tryOnReset>>
-    <!-- 原版试穿快照不含模组副手槽，结账遍历所有服装槽前补齐空记录。 -->
-    <<if $worn.handheld_left>>
-      <<set $tryOn.ownedStored.handheld_left to clone($worn.handheld_left)>>
-      <<set $tryOn.tryingOn.handheld_left to null>>
-    <</if>>
   <</if>>
   <<if !maplebirch.get('StreetLife').available>>
     <<clothingReset>><<set $tryOn.autoReset to true>>
@@ -154,7 +150,9 @@
     <</lanLink>><br>
     <<if maplebirch.get('Finance')?.canPay($tryOn.value, 'clothes') ?? $tryOn.value lte $money>>
       <<highicon>><<lanLink ['Buy and keep equipped', '购买并装备']>>
-        <<buyTryOnClothes 'wear'>><<updatesidebarmoney>><<updateclothingshop>>
+        <<buyTryOnClothes 'wear'>>
+        <<for _street_slot range ['handheld', 'face']>><<deadwood-reblooms-street-shop-worn _street_slot $tryOn.tryingOn[_street_slot]>><</for>>
+        <<updatesidebarmoney>><<updateclothingshop>>
       <</lanLink>><br>
       <<sendItemsToDropdown>>
       <<wardrobeicon>><<lanLink ['Buy and store in wardrobe', '购买并送入衣柜']>>
@@ -166,6 +164,13 @@
   <<getouticon>><<lanLink ['Return to the pub (0:01)', '返回酒馆 (0:01)'] 'Smuggler Pub'>>
     <<clothingReset>><<set $tryOn.autoReset to true>><<shopClothingFilterReset>><<pass 1>>
   <</lanLink>><br>
+<</widget>>
+
+<!-- 更衣室会拿回暂放的旧物。确认穿上新买的装备时，把同槽旧物送进衣柜。 -->
+<<widget 'deadwood-reblooms-street-shop-worn'>>
+  <<if _args[1] and $worn[_args[0]].variable is _args[1].variable and $carried[_args[0]].name isnot 'naked'>>
+    <<carriedSend 'wardrobe' _args[0]>>
+  <</if>>
 <</widget>>
 
 <!-- 弹药留在武器店主柜台，原版目录自行布局返回按钮与分类页。money 宏沿用侧栏支付方式。 -->

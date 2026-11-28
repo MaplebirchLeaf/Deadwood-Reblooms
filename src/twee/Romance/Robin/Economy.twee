@@ -250,8 +250,8 @@
 <</widget>>
 
 <!-- 原版 updateclothingshop 按 $shopName + 'Shop-main' 调用商店主菜单。 -->
-<<widget 'deadwood-reblooms-robin-shop-main'>>
-  <<if $tryOn.autoReset isnot false>>
+<<widget 'deadwoodRobinShop-main'>>
+  <<if $tryOn.autoReset isnot false or $shopName isnot 'deadwoodRobin'>>
     <<tryOnReset>>
   <</if>>
   <<unset $tempDisable>>
@@ -1221,7 +1221,7 @@
 <</if>>
 <br><span class='gold'><<lanSwitch 'Balloons' '气球'>></span><br>
 <<if $Romance.robin.shop_balloons and Time.dayState isnot 'night'>>
-  <<gifticon 'balloons'>><<lanLink ['Balloons and toys', '气球和玩具'] 'Deadwood Reblooms Robin Shop Balloon Shelf'>><</lanLink>><br>
+  <<gifticon 'balloons'>><<lanLink ['Balloons and toys', '气球和玩具'] 'Deadwood Reblooms Robin Shop Balloon Shelf'>><<set $tryOn.autoReset to true>><</lanLink>><br>
 <<elseif $Romance.robin.shop_balloons>>
   <span class='blue'><<lanSwitch 'The balloon display closes at dusk. The drink counter remains open.' '天黑后就不能选气球了。还可以买喝的。'>></span><br>
 <<elseif ['cooperate', 'resolved'].includes($Romance.robin.balloon)>>
@@ -1331,12 +1331,12 @@
 <<if $Romance.robin.shop and $Romance.robin.shop_balloons and Time.hour gte 9 and Time.hour lt 21 and Time.dayState isnot 'night'>>
   <<run setup.clothes.handheld.filter(item => item.shop.includes('stall')).forEach(item => item.shop.pushUnique('deadwoodRobin'))>>
   <<lanSwitch 'The balloon seller supplies this shelf. Robin leaves the original tags on the balloons and small handheld toys so you can choose their colours.' '这些气球由海滩摊主供货。罗宾保留了气球与手持玩具的原标签，方便你挑选颜色。'>>
-  <div id='clothingShop-div' class='main-shop-div'><<deadwood-reblooms-robin-shop-main>></div>
+  <div id='clothingShop-div' class='main-shop-div'><<deadwoodRobinShop-main>></div>
 <<else>>
   <<lanSwitch 'The balloon shelf is unavailable.' '现在无法挑选气球。'>>
 <</if>>
 <br><br>
-<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><<if $tryOn.autoReset is false>><<clothingReset>><</if>><<shopClothingFilterReset>><<set $tryOn.autoReset to true>><</lanLink>>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><<if $shopName is 'deadwoodRobin' and $tryOn.autoReset is false>><<clothingReset>><</if>><<shopClothingFilterReset>><<set $tryOn.autoReset to true>><</lanLink>>
 
 :: Deadwood Reblooms Robin Shop Staff
 <<set $outside to 0>><<set $location to 'deadwood_robin_shop'>><<effects>><<npc Robin>><<person1>>
