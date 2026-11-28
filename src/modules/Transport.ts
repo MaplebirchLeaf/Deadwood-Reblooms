@@ -9,6 +9,7 @@ import Maintenance from './Transport/Maintenance';
 import Companions from './Transport/Companions';
 import Commute, { type AveryReply, type Ride } from './Transport/Commute';
 import RoadsideEvents, { type RoadsideEvent } from './Transport/RoadsideEvents';
+import Sea, { type SeaState } from './Transport/Sea';
 import Taxi, { type TaxiLeg, type TaxiState } from './Transport/Taxi';
 
 interface Journey {
@@ -54,6 +55,7 @@ export interface TransportState {
   avery_reply: AveryReply | null;
   event_day: number;
   taxi: TaxiState;
+  sea: SeaState;
   school: typeof DrivingSchool.defaults;
   trip: Journey | null;
   notice: 'bought' | 'repaired' | 'fuelled' | 'parked' | 'taken' | 'sold' | 'recovered' | 'retrieved' | 'delivered' | 'refilled' | 'tools' | 'parts' | 'patched' | null;
@@ -78,6 +80,7 @@ class Transport extends Module {
     avery_reply: null,
     event_day: -1,
     taxi: clone(Taxi.defaults),
+    sea: { berth: null, voyage: null },
     school: clone(DrivingSchool.defaults),
     trip: null,
     notice: null
@@ -93,6 +96,7 @@ class Transport extends Module {
   public readonly commute = new Commute(this);
   public readonly events = new RoadsideEvents(this);
   public readonly taxi = new Taxi(this);
+  public readonly sea = new Sea(this);
   public external_bicycle = false;
   private trail_menu = false;
 
@@ -116,6 +120,7 @@ class Transport extends Module {
         !V.nextPassageCheck &&
         (title === 'Forest' ? ![1, 3].includes(V.town_projects.road) && (V.foresthunt ?? 0) < 10 : title === 'Moor' && (V.moor_hunt ?? 0) < 10 && V.moormove !== 'horse');
       if (V.replayScene || V.statFreeze || V.frozenValues) return;
+      this.sea.enter(title);
       this.events.enterPassage();
       const trip = this.state.trip;
       // 普通同行只延续到停车处的下一程。约会、通勤和出租车各自结算。

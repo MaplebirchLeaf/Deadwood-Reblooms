@@ -9,6 +9,10 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
       .concat('Forest', 'Moor')
   });
   maplebirch.tool.inject({
+    locationPassage: {
+      'Mer Pier': [{ src: '<<mericon>>', applybefore: '<<include "Deadwood Reblooms Passenger Landing">>', expected: 1 }],
+      Beach: [{ src: '<<cliff>>', applybefore: '<<include "Deadwood Reblooms Passenger Landing">>', expected: 1 }]
+    },
     widgetPassage: {
       Widgets: [
         {
