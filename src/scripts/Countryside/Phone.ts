@@ -10,6 +10,16 @@ export default function Phone(core: typeof maplebirch): void {
   const partner = () => window.isPossibleLoveInterest('Alex') && window.isLoveInterest('Alex');
   const farmMeetings = ['Farm Love Kiss', 'Farm Phone Cuddle'];
   core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Alex'", passage: farmMeetings });
+  core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Gwylan'", passage: 'Gwylan Talk Shop' });
+  core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Eden'", passage: 'Eden Cabin' });
+  core.tool.addTo(
+    'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-phone-flirt-alex', passage: [...farmMeetings, 'Deadwood Reblooms Orchard Alex'] },
+    { widget: 'deadwood-reblooms-phone-flirt-remy', passage: 'Deadwood Reblooms Remy Talk' },
+    { widget: 'deadwood-reblooms-phone-flirt-mason', passage: 'Deadwood Reblooms Lake Mason Sunbathe' },
+    { widget: 'deadwood-reblooms-phone-flirt-gwylan', passage: 'Gwylan Talk Shop' },
+    { widget: 'deadwood-reblooms-phone-flirt-eden', passage: 'Eden Cabin' }
+  );
 
   // 连续休息时，行动段数与休息段数同步增长。中间做过农活，差值就会改变。
   const breakShift = () => V.farm_work.time - V.farm_work.alex_relax;
@@ -69,8 +79,8 @@ export default function Phone(core: typeof maplebirch): void {
     Alex: {
       name: '艾利克斯',
       reaction: Relationships.conversation,
-      questions: ['cart', 'company', 'chat'],
-      known: { cart: () => !!farm.orchard.state.farm_contract || farm.orchard.state.contracts_completed > 0, company: partner },
+      questions: ['cart', 'company', 'flirt', 'chat'],
+      known: { cart: () => !!farm.orchard.state.farm_contract || farm.orchard.state.contracts_completed > 0, company: partner, flirt: () => partner() && C.npc.Alex.lust >= 20 },
       spoken: (topic, reply) => {
         if (topic !== 'company' || reply !== 'break' || !phone.state || ['Farm Cottage', 'Farm Rest', 'Deadwood Reblooms Alex Break'].includes(V.passage)) return;
         if (sameBreak()) return phone.state.alex_break?.greeted ? undefined : 'come_over';
@@ -102,6 +112,11 @@ export default function Phone(core: typeof maplebirch): void {
       callback: key => key.startsWith('receipt-'),
       reply: topic => {
         if (C.npc.Alex.state !== 'active' || farm.orchard.farmInterrupted || Time.hour < 7 || Time.hour >= 20) return;
+        if (topic === 'flirt') {
+          if (!partner()) return;
+          if (Time.hour >= 18) return 'evening';
+          return C.npc.Alex.lust >= 45 ? 'sweat' : 'hayloft';
+        }
         if (topic === 'company') {
           if (!partner()) return 'not_today';
           const work = currentWork();
@@ -117,21 +132,29 @@ export default function Phone(core: typeof maplebirch): void {
     },
     Remy: {
       name: '雷米',
-      questions: ['school', 'chat'],
+      reaction: Relationships.conversation,
+      questions: ['school', 'flirt', 'chat'],
+      known: { flirt: () => !!V.Countryside?.remy?.romance || (C.npc.Remy.love >= 20 && C.npc.Remy.lust >= 20) },
       present: () => V.passage === 'Deadwood Reblooms Remy Talk' && farm.remy.available && farm.remy.canTalk,
-      reply: () => {
+      reply: topic => {
         if (C.npc.Remy.state !== 'active' || !V.remySeen?.includes('riding_school') || farm.remy.inLabour || Time.hour < 8 || Time.hour >= 20) return;
+        if (topic === 'flirt') return Time.hour >= 18 ? 'barn' : 'riding';
         return Time.dayState === 'night' || Time.hour === V.closinghour ? 'closed' : 'yard';
       }
     },
     Mason: {
       name: '梅森',
-      questions: ['lake', 'waterlines', 'chat'],
+      reaction: Relationships.conversation,
+      questions: ['lake', 'waterlines', 'flirt', 'chat'],
       scheduled: ['shore_sketch'],
-      known: { waterlines: () => core.get('LifeSimulation')?.school.lakeSketch === 'seen' },
+      known: {
+        waterlines: () => core.get('LifeSimulation')?.school.lakeSketch === 'seen',
+        flirt: () => C.npc.Mason.love >= 20 || C.npc.Mason.lust >= 20
+      },
       present: () => V.passage === 'Deadwood Reblooms Lake Mason Sunbathe' && V.NPCList[0]?.fullDescription === 'Mason' && C.npc.Mason.state === 'active',
       reply: topic => {
         if (C.npc.Mason.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 21) return;
+        if (topic === 'flirt') return C.npc.Mason.lust >= 35 ? 'waterfall' : 'cove';
         if (topic === 'waterlines') return core.get('LifeSimulation')?.school.lakeSketch === 'seen' ? 'steps' : 'filed';
         return Weather.isFrozen('lake') ? 'ice' : 'shore';
       },
@@ -142,6 +165,33 @@ export default function Phone(core: typeof maplebirch): void {
       spoken: (topic, reply) => {
         if (topic === 'waterlines' && reply === 'steps') learnSketch('explained');
         return reply;
+      }
+    },
+    Gwylan: {
+      name: '格威岚',
+      reaction: Relationships.conversation,
+      exchange: 'gift',
+      questions: ['shop', 'flirt', 'chat'],
+      known: { flirt: () => C.npc.Gwylan.love >= 20 || C.npc.Gwylan.lust >= 20 },
+      present: () => V.passage === 'Gwylan Talk Shop' && C.npc.Gwylan.state === 'active' && V.NPCList[0]?.fullDescription === 'Gwylan',
+      reply: topic => {
+        if (C.npc.Gwylan.state !== 'active') return;
+        if (topic === 'flirt') return Time.dayState === 'night' || Time.hour >= 20 ? 'after_hours' : 'shelf';
+        return Time.hour >= 7 && Time.hour < 21 ? 'open' : 'closed';
+      }
+    },
+    Eden: {
+      name: '伊甸',
+      reaction: Relationships.conversation,
+      exchange: 'gift',
+      questions: ['cabin', 'flirt', 'chat'],
+      known: { flirt: () => V.syndromeeden === 1 && C.npc.Eden.lust >= 20 },
+      present: () =>
+        V.passage === 'Eden Cabin' && C.npc.Eden.state === 'active' && (V.syndromeeden === 1 || C.npc.Eden.love >= 20) && !(Time.hour >= 11 && Time.hour <= 14 && V.daily?.eden?.hunting === 1),
+      reply: topic => {
+        if (C.npc.Eden.state !== 'active') return;
+        if (topic === 'flirt') return Time.hour >= 20 || Time.hour < 6 ? 'fire' : 'hunt';
+        return Time.hour >= 11 && Time.hour <= 14 && V.daily?.eden?.hunting === 1 ? 'hunting' : 'here';
       }
     }
   });

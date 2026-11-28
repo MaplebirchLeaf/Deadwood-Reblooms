@@ -1,3 +1,4 @@
+import Relationships from '../../modules/DeadwoodReblooms/Relationships';
 import scripts from '../../assets/finance/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
@@ -18,6 +19,7 @@ export default function Phone(core: typeof maplebirch): void {
     return V.avery_mansion ? 'garage' : 'street';
   }
   core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Avery'", passage: 'Avery Date 2' });
+  core.tool.addTo('BeforeLinkZone', { widget: "deadwood-reblooms-phone-exchange 'Harper'", passage: 'Deadwood Reblooms Harper Laboratory' });
   phone.apps.add('accounts', {
     label: ['Accounts', '账户'],
     icon: 'finance/phone-accounts.png',
@@ -52,13 +54,19 @@ export default function Phone(core: typeof maplebirch): void {
     },
     Avery: {
       name: '艾弗里',
-      questions: ['date', 'evening', 'papers', 'chat'],
-      known: { date: () => !!datePlan(), evening: hasDated, papers: businessContact },
+      reaction: Relationships.conversation,
+      questions: ['date', 'evening', 'papers', 'flirt', 'chat'],
+      known: { date: () => !!datePlan(), evening: hasDated, papers: businessContact, flirt: () => hasDated() && C.npc.Avery.lust >= 20 },
       present: () =>
         V.NPCList[0]?.fullDescription === 'Avery' &&
         ((V.passage === 'Deadwood Reblooms Company Avery' && avery.available) || (V.passage === 'Avery Date 2' && V.averydateattended === 1 && hasDated())),
       reply: topic => {
         if (!inTown() || V.avery_mansion?.schedule === 'sleep' || Time.hour < 8 || Time.hour >= 22) return;
+        if (topic === 'flirt') {
+          if (!hasDated()) return;
+          if (datePlan()) return 'dress';
+          return C.npc.Avery.lust >= 45 ? 'control' : 'silk';
+        }
         if (topic === 'date') return datePlan() ?? 'no_plan';
         if (topic === 'evening') return hasDated() ? (V.avery_cards_intro ? 'cards' : 'soup') : 'office';
         if (!topic || topic === 'chat') {
@@ -69,6 +77,18 @@ export default function Phone(core: typeof maplebirch): void {
         if (!businessContact() || !shareholders.inOffice) return;
         if ((!shareholders.director && !shareholders.controller) || finance.state.collection.amount > 0) return 'reception';
         return shareholders.state.project ? 'project' : 'office';
+      }
+    },
+    Harper: {
+      name: '哈珀',
+      reaction: Relationships.conversation,
+      questions: ['clinic', 'tease', 'chat'],
+      known: { tease: () => !!V.harperSeen?.includes('hospital') },
+      present: () => V.passage === 'Deadwood Reblooms Harper Laboratory' && C.npc.Harper.state === 'active' && V.NPCList[0]?.fullDescription === 'Harper',
+      reply: topic => {
+        if (C.npc.Harper.state !== 'active' || Time.hour < 8 || Time.hour >= 22) return;
+        if (topic === 'tease') return V.harperSeen?.includes('party') ? 'party' : 'coffee';
+        return Time.hour >= 9 && Time.hour < 18 ? 'office' : 'off_duty';
       }
     }
   });

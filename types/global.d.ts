@@ -52,6 +52,7 @@ declare global {
   const Links: { enabled: boolean };
 
   interface Window {
+    edenFreedomStatus(): -1 | 0 | 1 | 2;
     Transformations: { readonly defaults: { readonly demon: { readonly colour: { h: number; s: number; l: number } } } };
     crimeSumCurrent(): number;
     settingValueNameFromValue?: (name: string, value: unknown) => unknown;

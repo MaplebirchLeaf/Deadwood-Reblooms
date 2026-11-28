@@ -53,15 +53,22 @@ export default class Phone {
   }
 
   public get ready(): boolean {
-    return this.owned && !V.frozenValues && this.carry.ready;
+    return this.owned && this.carry.ready;
   }
 
   public get numbers(): string[] {
-    return this.state?.contacts.filter(contact => this.contacts.get(contact)) ?? [];
+    return this.state?.contacts.filter(contact => this.has(contact)) ?? [];
+  }
+
+  private introduction(contact: string): Message | undefined {
+    return this.state?.messages.find(message => message.topic === 'number' && this.sms.owner(message) === contact);
   }
 
   public has(name: string): boolean {
-    return !!this.contacts.get(name) && !!this.state?.contacts.includes(name);
+    const state = this.state;
+    if (!state?.contacts.includes(name) || !this.contacts.get(name)) return false;
+    const introduction = this.introduction(name);
+    return !introduction || introduction.sent_at <= Time.date.timeStamp;
   }
 
   public get stock(): Purchase | 'money' | undefined {
@@ -104,7 +111,9 @@ export default class Phone {
       if (this.contacts.get(contact)?.exchange === 'either') (state.gifts ??= []).push(contact);
     }
     if (!this.has(contact)) {
-      state.contacts.push(contact);
+      const introduction = this.introduction(contact);
+      if (introduction) state.messages.splice(state.messages.indexOf(introduction), 1);
+      state.contacts.pushUnique(contact);
       this.sms.add(contact, { topic: 'number', sent_at: Time.date.timeStamp, unread: true });
     }
     this.remember();

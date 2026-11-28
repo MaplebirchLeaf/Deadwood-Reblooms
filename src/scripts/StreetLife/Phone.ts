@@ -1,3 +1,4 @@
+import Relationships from '../../modules/DeadwoodReblooms/Relationships';
 import scripts from '../../assets/street-life/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
@@ -81,6 +82,7 @@ export default function Phone(core: typeof maplebirch): void {
     },
     Wren: {
       name: '伦恩',
+      reaction: Relationships.conversation,
       questions: ['pub', 'chat'],
       present: () =>
         V.location === 'underground' &&

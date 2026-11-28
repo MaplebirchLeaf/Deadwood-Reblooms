@@ -34,13 +34,18 @@ export default class Carry {
     return this.held.item('bookbag');
   }
 
+  public get visible(): boolean {
+    const title = this.core.passage?.title;
+    if (!title || !V.worn?.handheld || V.combat || V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || V.nextPassage) return false;
+    return !['Start', 'Start2', 'Orphanage Intro'].includes(title) && !/^English Play (?:Prep|Act .+|Curtain Call(?: Early)?)$/.test(title);
+  }
+
   public get ready(): boolean {
     return (
       !!V.Equipment &&
+      this.visible &&
       this.held.canMove &&
       !V.possessed &&
-      !V.eventforced &&
-      !V.nextPassage &&
       !V.nextPassageCheck &&
       V.location !== 'prison' &&
       V.location !== 'asylum' &&
