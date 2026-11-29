@@ -1,0 +1,77 @@
+:: Deadwood Reblooms Finance Journal Widgets [widget]
+
+<!-- 到期还款与正在进行的财务事务 -->
+<<widget 'deadwood-reblooms-finance-journal'>>
+  <<set _journal_finance to maplebirch.get('Finance')>>
+  <<set _finance_offer to $Finance.orphanage.offer isnot null and !_journal_finance.orphanage.boughtOut>>
+  <<if $Finance.collection.amount gt 0>>
+    <li>
+      <span class='red'><<lanSwitch 'Outstanding recovery debt: ' '待追偿欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>></span>
+      · <<deadwood-reblooms-finance-date $Finance.collection.due_day>>
+      <<lanSwitch 'Visit the financial centre to settle the debt.' '到金融中心结清。'>>
+    </li>
+  <</if>>
+  <<if $Finance.bank.loan_debt gt 0>>
+    <li><<lanSwitch 'Next loan payment due ' '下次贷款还款日：'>><<deadwood-reblooms-finance-date $Finance.bank.loan_next_payment_day>></li>
+  <</if>>
+  <<if $Finance.bank.credit_debt gt 0>>
+    <li><<lanSwitch 'Next minimum credit-card payment: ' '下次信用卡最低还款：'>><<deadwood-reblooms-finance-money _journal_finance.creditMinimumPayment>> · <<deadwood-reblooms-finance-date $Finance.bank.credit_due_day>></li>
+  <</if>>
+  <<if $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0>>
+    <li class='red'><<lanSwitch 'You have overdue repayments at the bank.' '你在银行有逾期款项。'>></li>
+    <<if $Finance.adrian.career is 5>>
+      <li class='red'><<lanSwitch 'The loan discount is suspended until you clear the overdue debt.' '结清逾期欠款后，才可恢复贷款优惠。'>></li>
+    <</if>>
+  <</if>>
+  <<if _finance_offer>>
+    <li>
+      <<language>>
+        <<option 'EN'>>
+          Bailey has quoted separate buyouts for your rent and Robin's.
+        <<option 'CN'>>
+          贝利已经分别给你和罗宾的房租买断开了价。
+      <</language>>
+      <<if !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
+        <<language>>
+          <<option 'EN'>>
+            To pay for Robin, talk to <<nnpc_him 'Robin'>> in <<nnpc_his 'Robin'>> room first. You can settle your own contract separately.
+          <<option 'CN'>>
+            要结清罗宾那份，先回房间和<<nnpc_him 'Robin'>>谈谈。你自己的那份可以单独办理。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Bring the money to Bailey's office between 7:00 and 9:50.
+          <<option 'CN'>>
+            准备好钱，在早上 7:00 至 9:50 之间去贝利的办公室。
+        <</language>>
+      <</if>>
+    </li>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-journal'>>
+  <<set _journal_adrian to $Finance.adrian>>
+  <<if C.npc.Adrian?.init is 1 and _journal_adrian.career gt 0 and _journal_adrian.career lt 5>>
+    <<deadwood-reblooms-card 'Adrian’s application' '阿德里安的竞聘'>>
+      <<switch _journal_adrian.career>>
+        <<case 1 2>>
+          <div class='deadwood-reblooms-finance-summary'>
+            <span><<lanSwitch 'Required net deposits' '所需净存款'>></span><span><<deadwood-reblooms-finance-money `_journal_adrian.career === 1 ? 500000 : 2500000`>></span>
+            <span><<lanSwitch 'Consecutive qualifying days' '连续合格日结'>></span><span class='blue'><<= _journal_adrian.business_days>> / <<= _journal_adrian.career is 1 ? 7 : 14>></span>
+          </div>
+          <div class='deadwood-reblooms-journal-card-note'><<lanSwitch 'The count starts again if deposits fall short or a payment is overdue.' '净存款不足或还款逾期时，天数重新计算。'>></div>
+        <<case 3>>
+          <<lanSwitch 'Your account qualifies. Authorise Adrian to include it in the application during counter hours.' '账户记录已经达标。柜台办公时，可以授权阿德里安把这份记录放进竞聘材料。'>>
+          <<lanSwitch ' Keep your debit card, stay up to date on repayments and keep at least ' '确认时要有借记卡、还款没有逾期，净存款至少'>><<deadwood-reblooms-finance-money 2500000>><<lanSwitch ' in net deposits.' '。'>>
+        <<case 4>>
+          <div class='deadwood-reblooms-finance-summary'>
+            <span><<lanSwitch 'Earliest result' '最早询问日'>></span><span><<deadwood-reblooms-finance-date _journal_adrian.career_ready_day 'date'>></span>
+          </div>
+          <div class='deadwood-reblooms-journal-card-note'>
+            <<lanSwitch 'Ask at the counter after the review. Keep your debit card, stay up to date on repayments and keep at least ' '审核期满后，到柜台问结果。期间要保有借记卡、按时还款，并维持至少'>><<deadwood-reblooms-finance-money 2500000>><<lanSwitch ' in net deposits or the review starts again.' '的净存款，否则审核要重新算。'>>
+          </div>
+      <</switch>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>

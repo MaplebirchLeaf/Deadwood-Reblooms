@@ -1,0 +1,149 @@
+:: Deadwood Reblooms Finance Company Journal Widgets [widget]
+
+<!-- 企业经营 -->
+<<widget 'deadwood-reblooms-company-journal'>>
+  <<if $Finance.company.name>>
+    <li>
+      <b><<= $Finance.company.name>></b> ·
+      <<if $Finance.company.office>>
+        <<lanSwitch 'Office rent: ' '办公室周租：'>><<deadwood-reblooms-finance-money `maplebirch.get('Finance').company.terms.weeklyRent`>>
+        · <<deadwood-reblooms-finance-date $Finance.company.rent_day>>
+        <<if $Finance.company.rent_arrears gt 0>>
+          · <span class='red'><<lanSwitch 'Overdue rent: ' '欠租：'>></span><<deadwood-reblooms-finance-money $Finance.company.rent_arrears 'red'>>
+        <</if>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Your business is registered. You can rent an office in the office-building lobby.
+          <<option 'CN'>>
+            公司已经注册好了。可以去办公大楼大厅租一间办公室。
+        <</language>>
+      <</if>>
+    </li>
+    <<if $Finance.company.contract>>
+      <li>
+        <<switch $Finance.company.contract.stage>>
+          <<case 'production'>>
+            <<language>>
+              <<option 'EN'>>
+                The factory is making the company's shelving order. Arrange delivery at the yard when it is ready.
+              <<option 'CN'>>
+                工厂正在生产公司的金属货架订单。完工后到厂房院落安排发货。
+            <</language>>
+          <<case 'disputed'>>
+            <span class='red'>
+              <<language>>
+                <<option 'EN'>>
+                  The company's payment is overdue. Take the invoice to the accounts desk through your office.
+                <<option 'CN'>>
+                  公司的货款已逾期。可从自己的办公室带账单去财务处催收。
+              <</language>>
+            </span>
+          <<default>>
+            <<lanSwitch `$Finance.company.contract.due < 0 ? 'Advance to return: ' : 'Outstanding invoice: '` `$Finance.company.contract.due < 0 ? '应退预付款：' : '待收货款：'`>><<deadwood-reblooms-finance-money `Math.abs($Finance.company.contract.due)` `$Finance.company.contract.due < 0 ? 'red' : 'gold'`>>
+            · <<deadwood-reblooms-finance-date $Finance.company.contract.pay_day>>
+        <</switch>>
+      </li>
+    <</if>>
+    <<if $Finance.company.agreement>>
+      <li @class='maplebirch.get("Finance").company.partner ? "green" : "red"'>
+        <<if maplebirch.get('Finance').company.partner>>
+          <<language>>
+            <<option 'EN'>>
+              Your joint operating agreement is active. New orders pay a larger advance, and changes to the supply terms require your signature.
+            <<option 'CN'>>
+              共同经营协议生效中。新订单会提高预付款，供货条件有变动也得经过你签字。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              The agreement is suspended. Check your office rent and debt notices. Signed orders retain their original terms.
+            <<option 'CN'>>
+              协议已暂停。请留意办公室租金与追偿欠款。已签订单仍按原条款履行。
+          <</language>>
+        <</if>>
+      </li>
+    <<elseif $Finance.company.office and !$Finance.company.contract>>
+      <li>
+        <<if $Finance.company.completed gte maplebirch.get('Finance').company.terms.partnerContracts>>
+          <<lanSwitch 'You’ve settled enough supply orders to talk about closer cooperation. Head back to your office to set up a meeting with Avery.' '货款已经结清得差不多了，可以找艾弗里谈更深一步的合作。回办公室约见面就行。'>>
+        <<else>>
+          <<lanSwitch 'Supply orders can be arranged from your office. Settle three company orders first before pushing for deeper cooperation.' '可以在办公室接供货订单；先结清三笔公司的单子，再谈进一步合作。'>>
+        <</if>>
+      </li>
+    <</if>>
+    <<if maplebirch.get('Finance').company.staff.arrears gt 0>>
+      <li class='red'><<lanSwitch 'Unpaid staff wages: ' '职员欠薪：'>><<printmoney `maplebirch.get('Finance').company.staff.arrears`>> · <<lanSwitch 'Unpaid staff have suspended their services. Settle wages at your office.' '欠薪职员已暂停工作，请到办公室结清工资。'>></li>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 升华仪式 -->
+<<widget 'deadwood-reblooms-ascension-journal'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension_state.ascended and !_ascension_state.jordan_told>>
+    <li><<lanSwitch 'If you’re willing to talk about it, you could ask Jordan what happened to you.' '如果信得过约旦，不妨把你身上的变化告诉对方。'>></li>
+  <<elseif !_ascension_state.ascended and _ascension_state.prepared_day gte 0 and !$avery_fate>>
+    <li>
+      <<language>>
+        <<option 'EN'>>
+          Avery agreed to pass your request to Harper. From the following day, if your business position still carries weight, you can raise it before entering the lift at the blood-moon gathering.
+          The outcome remains uncertain.
+        <<option 'CN'>>
+          艾弗里答应把你的要求交给哈珀。从明天起，只要你在生意上还有足够分量，就可以在血月聚会进电梯前把条件提出来。
+          最后能不能成还不好说。
+      <</language>>
+    </li>
+  <</if>>
+<</widget>>
+
+<!-- 艾弗里邀约与私人聚会 -->
+<<widget 'deadwood-reblooms-avery-journal'>>
+  <<set _avery_notes to $Finance.company.avery>>
+  <<if _avery_notes.date_state is 'scheduled' and _avery_notes.date_day gte Math.floor(Time.days)>>
+    <li>
+      <<lanSwitch 'You accepted Avery’s invitation for ' '你接受了艾弗里的邀约，日期是'>><<deadwood-reblooms-finance-date _avery_notes.date_day>><<lanSwitch '. ' '。'>>
+      <<language>>
+        <<option 'EN'>>
+          Meet Avery between <<ampm 20 00>> and <<ampm 21 00>>,
+          <<if $avery_mansion>>in the mansion garage<<else>>on Domus Street<</if>>. Wear something formal.
+        <<option 'CN'>>
+          请在<<ampm 20 00>>到<<ampm 21 00>>之间，
+          <<if $avery_mansion>>到宅邸的车库<<else>>到宅邸街<</if>>见艾弗里。穿正式些。
+      <</language>>
+    </li>
+  <<elseif _avery_notes.date_state is 'cancelled' and _avery_notes.date_day gte Math.floor(Time.days)>>
+    <li><<lanSwitch 'The booking made through the office wasn’t confirmed, so your previous arrangement with Avery still stands.' '接待处帮你约的这趟没能定下来，还是照你和艾弗里原来的安排走。'>></li>
+  <</if>>
+  <<if !$avery_fate and !_avery_notes.dream_seen and (_avery_notes.papers_read or _avery_notes.site_visited)>>
+    <<if _avery_notes.decision is 'leave'>>
+      <li>
+        <<language>>
+          <<option 'EN'>>
+            You left before going upstairs. Avery said you would discuss it later. The ceremony has not taken place.
+          <<option 'CN'>>
+            你在上楼前离开了。艾弗里说，这件事以后再谈。仪式还没有举行。
+        <</language>>
+      </li>
+    <<elseif _avery_notes.invited>>
+      <li>
+        <<language>>
+          <<option 'EN'>>
+            Avery agreed to have Harper explain your role before you go upstairs. Meet Avery at the mansion on the blood moon.
+          <<option 'CN'>>
+            艾弗里答应在上楼前让哈珀向你说明职责。血月那天，去宅邸找艾弗里。
+        <</language>>
+      </li>
+    <<else>>
+      <<if !_avery_notes.papers_read>>
+        <li><<lanSwitch 'The construction and opening files can be reviewed through the shareholder reception desk.' '可以去股东接待处看看施工和开幕的安排。'>></li>
+      <</if>>
+      <<if !_avery_notes.site_visited>>
+        <li><<lanSwitch 'The site on Elk Street may tell you more about the arrangements.' '去麋鹿街的工地看看，或许能摸清更多情况。'>></li>
+      <</if>>
+      <<if _avery_notes.papers_read and _avery_notes.site_visited>>
+        <li><<lanSwitch 'Once construction reaches the finishing stage, ask Avery about the private gathering through the reception desk.' '等施工快收尾了，去接待处约艾弗里，问清楚私人聚会的安排。'>></li>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>

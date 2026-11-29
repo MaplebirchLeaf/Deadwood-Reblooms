@@ -1,0 +1,96 @@
+:: Deadwood Reblooms Countryside Orchard Journal Widgets [widget]
+
+<!-- 农场雇工 -->
+<<widget 'deadwood-reblooms-orchard-staff-journal'>>
+  <<set _crew to maplebirch.get('Countryside').orchard.staff>>
+  <<if _crew.npc or _crew.state.destination isnot null or $Countryside.orchard.worker.hired or $Countryside.orchard.worker.quit_day gte 0>>
+    <<if $Countryside.orchard.worker.hired>>
+      <li><<lanSwitch 'Orchard worker paid until: ' '果园雇工薪资已付至：'>><span class='blue'><<deadwood-reblooms-date `new DateTime($Countryside.orchard.worker.paid_until)`>></span><<if $Countryside.orchard.worker.paid_until lte Time.date.timeStamp>> · <span class='red'><<lanSwitch 'Work is suspended until wages are renewed.' '续薪后才能恢复工作。'>></span><</if>></li>
+    <</if>>
+    <<set _orchard_journal_report to maplebirch.get('Countryside').orchard.workerReport>>
+    <<if _orchard_journal_report?.interrupted>>
+      <li class='blue'><<lanSwitch 'The last orchard shift was interrupted by trouble at the farm. Wages and contract renewal still apply; watering, harvesting and deliveries were paused.' '上次果园班次因农场遇袭中断。工资与续薪照常处理，浇水、收获与送货暂停。'>></li>
+    <</if>>
+    <<if _crew.npc>>
+      <li><<deadwood-reblooms-orchard-staff-report>></li>
+    <</if>>
+    <<if _crew.employed and _crew.state.status isnot 'missing'>>
+      <li>
+        <<lanSwitch 'Trapper paid until: ' '捕捉工薪资已付至：'>>
+        <span class='gold'><<deadwood-reblooms-journal-date _crew.state.paid_until>></span>
+      </li>
+    <</if>>
+    <<if _crew.state.destination isnot null>>
+      <li>
+        <<language>>
+          <<option 'EN'>>
+            Farm-to-factory deliveries are authorised. Bottles delivered: <span class='teal'><<= _crew.state.delivered>></span>. Your carried bottles stay with you.
+          <<option 'CN'>>
+            已委托把农场原液送往工厂。累计送出<span class='teal'><<= _crew.state.delivered>></span>瓶。随身携带的瓶子仍由你保留。
+        <</language>>
+        <<if maplebirch.get('Countryside').orchard.carrier?.laboratory_report is 'unpaid'>>
+          <span class='red'>
+            <<language>>
+              <<option 'EN'>>
+                The receiving factory lacks delivery funds above its reserve.
+              <<option 'CN'>>
+                收货工厂留完储备金后，剩下的钱不够付运费。
+            <</language>>
+          </span>
+        <</if>>
+      </li>
+    <</if>>
+    <<if $Countryside.orchard.worker.quit_day gte 0>>
+      <li class='red'>
+        <<language>>
+          <<option 'EN'>>
+            <<print $Countryside.orchard.worker.quit_name>> left the orchard job after a week without renewed wages.
+          <<option 'CN'>>
+            果园一周没有续薪，<<print $Countryside.orchard.worker.quit_name>>已经辞职。
+        <</language>>
+      </li>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 果园：交货合同单列，履约、取消或失效后退出提醒。 -->
+<<widget 'deadwood-reblooms-orchard-orders-journal'>>
+  <<set _journal_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<if !_journal_orchard or !$Countryside?.orchard>><<exit>><</if>>
+  <<set _journal_shop_order to _journal_orchard.orderStatus is 'pending'>>
+  <<set _journal_farm_order to $Countryside.orchard.farm_contract?.status is 'pending' and Time.days lte $Countryside.orchard.farm_contract.deadline>>
+  <<set _journal_freight to _journal_orchard.freight.cargo>>
+  <<if _journal_shop_order or _journal_farm_order or _journal_freight>>
+    <<if _journal_shop_order>>
+      <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.order 'shop'>></li>
+    <</if>>
+    <<if _journal_freight>>
+      <<if _journal_farm_order>>
+        <li><<lanSwitch 'Alex’s fruit is loaded. Park on Mer Street and get it signed for at the docks, 08:00–17:00.' '艾利克斯的水果已装车。把车停在梅尔街，八点到十七点去码头签收。'>>
+          <<if _journal_freight.damaged gt 0>> · <<lanSwitch 'Damaged fruit: ' '已损坏：'>><<= _journal_freight.damaged>><</if>>
+        </li>
+      <<else>>
+        <li><<lanSwitch 'The fruit order has expired. Unload the sound fruit from the vehicle or tell Alex to write it off.' '水果订单已过期。到车旁卸下完好的水果，或回去告诉艾利克斯放弃这批货。'>></li>
+      <</if>>
+    <<elseif _journal_farm_order>>
+      <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.farm_contract 'farm'>></li>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 投料后才记下酿造中的批次。 -->
+<<widget 'deadwood-reblooms-orchard-winery-journal'>>
+  <<set _journal_winery to maplebirch.get('Countryside')?.orchard.winery>>
+  <<if _journal_winery?.state.batches.length>>
+    <<for _journal_batch range _journal_winery.state.batches>>
+      <<set _journal_wine to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_batch.recipe)>>
+      <li><<lanSwitch _journal_wine.name[0] _journal_wine.name[1]>> · <<= _journal_batch.bottles>> <<lanSwitch 'bottles' '瓶'>> ·
+        <<if _journal_batch.ready_at lte Time.date.timeStamp>>
+          <span class='green'><<lanSwitch 'Ready to bottle at the winery.' '可到酿酒间装瓶。'>></span>
+        <<else>>
+          <span class='blue'><<lanSwitch 'Fermenting, about ' '发酵中，约剩'>><<= Math.ceil((_journal_batch.ready_at - Time.date.timeStamp) / 3600)>><<lanSwitch ' hours remaining.' '小时。'>></span>
+        <</if>>
+      </li>
+    <</for>>
+  <</if>>
+<</widget>>

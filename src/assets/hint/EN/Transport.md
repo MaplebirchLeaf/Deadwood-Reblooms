@@ -90,3 +90,5 @@ A private luxury liner costs £2,400,000 at Mer Pier. Once aboard, visit your ca
 On the outer bay run you can stay at the bow. Halfway out, a sailing ship sometimes draws alongside. By daylight you can call across the rail. At night, look for the watchkeeper’s lantern.
 
 The private liner has a galley for the recipes you know, a ballroom where you can practise dancing, and an observation deck. Bring your own ingredients. Cooking or dancing underway uses the time left before docking. A clear sky gives you a view of an eclipse or meteor shower while it is happening.
+
+The Owned vehicles section of the journal shows where you left the launch. While your private liner is sailing, it also shows the route and when you are due back at Mer Pier.

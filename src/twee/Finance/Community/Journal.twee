@@ -1,0 +1,111 @@
+:: Deadwood Reblooms Finance Community Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-finance-school-donation-journal'>>
+  <<if $Finance.donations.total.school gt 0>>
+    <<set _school_fund to maplebirch.get('Finance').donations.school>>
+    <<deadwood-reblooms-card 'School funding' '学校资助'>>
+      <div class='deadwood-reblooms-finance-summary'>
+        <span><<lanSwitch 'Total donated' '累计捐款'>></span><span><<deadwood-reblooms-finance-money $Finance.donations.total.school>></span>
+        <span><<lanSwitch 'Named contributions' '实名资助'>></span><span><<deadwood-reblooms-finance-money $Finance.donations.named.school>></span>
+      </div>
+      <div class='deadwood-reblooms-journal-card-note'>
+        <<deadwood-reblooms-donation-rewards 'school'>>
+        <<if !_school_fund.funded>>
+          <<lanSwitch 'Laboratory equipment and teaching supplies are awaiting full funding.' '实验器材与教学用品仍在募资。'>>
+        <<elseif !_school_fund.ready>>
+          <<if _school_fund.state.replacement_at isnot null>><<lanSwitch 'The supplier is replacing the microscope fittings.' '供应商正在更换显微镜配件。'>><<else>><<lanSwitch 'The school has placed the supply order.' '学校已订购器材与教学用品。'>><</if>>
+          <<set _school_delivery to new DateTime(_school_fund.due)>>
+          <br><<lanSwitch 'Expected delivery: ' '预计送达：'>><span class='blue'><<deadwood-reblooms-date _school_delivery>> <<ampm _school_delivery.hour _school_delivery.minute>></span>
+        <<else>>
+          <span class='green'><<lanSwitch 'The equipment and teaching supplies have arrived.' '器材与教学用品已送达。'>></span>
+        <</if>>
+        <<if _school_fund.eligible>>
+          <<if _school_fund.state.terms is null>>
+            <br><<lanSwitch "Take your receipt to Leighton's office during the school day to discuss the project." '上学日带着收据去礼顿办公室，可以商量资助项目的安排。'>>
+          <<elseif _school_fund.state.signed_at is null>>
+            <<if _school_fund.ready>>
+              <br><<lanSwitch 'Review the delivery and sign the receipt at the school office.' '到校长办公室核对交付，并签收物资。'>>
+            <</if>>
+          <<else>>
+            <<if _school_fund.state.terms is 'access'>>
+              <br><<lanSwitch 'Equipment use: school days, 15:00–16:44; one short session each day.' '器材使用：上学日 15:00–16:44，每天一次短时练习。'>>
+            <</if>>
+            <<if !_school_fund.state.favour_used and $headnodetention isnot 1>>
+              <br><<lanSwitch 'Leighton will review one minor detention with you.' '礼顿可以帮你复核一次轻微留堂。'>>
+            <</if>>
+            <<if _school_fund.state.followed>><br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '有对应生产线的工厂可能会收到日常用品的询价。'>><</if>>
+            <br><<lanSwitch 'Benefactor appointment: one 20-minute meeting each school week, arranged from the corridors.' '资助者面谈：每上学周一次，20 分钟，可从走廊预约。'>>
+            <<if !_school_fund.state.followed>>
+              <br><<lanSwitch 'Check back with Leighton on a later school day about the supplies.' '之后的上学日，可向礼顿询问用品投入使用的情况。'>>
+            <</if>>
+          <</if>>
+        <</if>>
+      </div>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-finance-aid-journal'>>
+  <<set _aid to maplebirch.get('Finance').donations.aid>>
+  <<for _aid_project range maplebirch.get('Finance').donations.projects.filter(project => project.id !== 'school' && project.donated > 0)>>
+    <<set _aid_state to _aid.state(_aid_project.id)>>
+    <<deadwood-reblooms-card `maplebirch.t(_aid_project.name)` `maplebirch.t(_aid_project.name)`>>
+      <div class='deadwood-reblooms-finance-summary'>
+        <span><<lanSwitch 'Total donated' '累计捐款'>></span><span><<deadwood-reblooms-finance-money _aid_project.donated>></span>
+        <span><<lanSwitch 'Named contributions' '实名资助'>></span><span><<deadwood-reblooms-finance-money `$Finance.donations.named[_aid_project.id]`>></span>
+      </div>
+      <div class='deadwood-reblooms-journal-card-note'>
+        <<print maplebirch.t(_aid_project.project)>><br>
+        <<deadwood-reblooms-donation-rewards _aid_project.id>>
+        <<if !_aid_project.funded>>
+          <<lanSwitch 'Funding target: ' '募资目标：'>><<deadwood-reblooms-finance-money _aid_project.goal>>
+        <<elseif !_aid.ready(_aid_project.id)>>
+          <<if _aid_state.replacement_at isnot null>><<lanSwitch 'The supplier is replacing the unsuitable items.' '供应商正在更换不合用的物资。'>><<else>><<lanSwitch 'The supply order has been placed.' '物资已订购。'>><</if>>
+          <<set _aid_delivery to new DateTime(_aid.due(_aid_project.id))>>
+          <br><<lanSwitch 'Expected delivery: ' '预计送达：'>><span class='blue'><<deadwood-reblooms-date _aid_delivery>> <<ampm _aid_delivery.hour _aid_delivery.minute>></span>
+        <<else>>
+          <span class='green'><<lanSwitch 'The supplies have arrived.' '物资已送达。'>></span>
+        <</if>>
+        <<if _aid.has(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
+          <br><<switch _aid_project.id>>
+            <<case 'temple'>>
+              <<lanSwitch 'Quiet room: once daily, 30 minutes. Private prayer and relief priorities: once weekly, 20 minutes.' '安静房间：每天一次，30 分钟。私人祈祷与救济安排：每周一次，20 分钟。'>>
+              <<if _aid_state.privacy>><br><span class='blue'><<lanSwitch 'Jordan reluctantly tolerates unclothed use of the private residential areas. Keep covered when you speak to ' '约旦勉强容忍你在私人居住区域裸身活动。与'>><<nnpc_him 'Jordan'>><<lanSwitch '.' '交谈时，记得穿好衣服。'>></span><</if>>
+            <<case 'hospital'>>
+              <<lanSwitch 'Private parasite treatment: 25% off. Routine consultation: once weekly, 20 minutes.' '私密寄生虫治疗：费用减免 25%。常规健康咨询：每周一次，20 分钟。'>>
+            <<case 'orphanage'>>
+              <<if !$Romance?.robin?.bailey_defeated>>
+                <<lanSwitch 'Private business appointment: once weekly, 07:00–10:00, arranged from the hall.' '私人事务接待：每周一次，07:00–10:00，可从大厅安排。'>>
+                <<if !_aid_state.rent_used and !maplebirch.get('Finance').orphanage.pcFree>><br><<lanSwitch 'One seven-day rent extension remains; ask before the payment is overdue.' '还可申请一次七天租金延期，需在付款到期前提出。'>><</if>>
+              <</if>>
+          <</switch>>
+        <<elseif _aid_state.signed_at isnot null and _aid.eligible(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
+          <br><<lanSwitch 'Ask the recipient to put your benefactor arrangements in writing.' '请受助方把资助者待遇写进书面约定里。'>>
+        <</if>>
+        <<if _aid_state.followed and _aid.eligible(_aid_project.id)>>
+          <br><<lanSwitch 'A factory with a suitable production line may receive enquiries for routine supplies.' '有对应生产线的工厂可能会收到日常用品的询价。'>>
+        <</if>>
+        <<if _aid.eligible(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
+          <<if _aid_state.terms is null>>
+            <br><<switch _aid_project.id>>
+              <<case 'temple'>><<lanSwitch 'Discuss the relief supplies with Jordan during the day.' '白天可找约旦商量救济物资。'>>
+              <<case 'hospital'>><<lanSwitch 'Ask at the hospital reception on weekdays, 09:00–17:00.' '工作日 09:00–17:00，可到医院前台询问项目接待。'>>
+              <<case 'orphanage'>><<lanSwitch "Take the receipt to Bailey's office, 07:00–10:00." '07:00–10:00，带收据去贝利办公室。'>>
+            <</switch>>
+          <<elseif _aid_state.signed_at is null and _aid.ready(_aid_project.id)>>
+            <br><<lanSwitch 'Review the delivery and complete the receipt with the recipient.' '可找受助方核对交付，并完成签收。'>>
+          <<elseif _aid_state.signed_at isnot null and !_aid_state.followed>>
+            <br><<lanSwitch 'Return on a later day to hear how the supplies are being used.' '之后可回来了解物资投入使用的情况。'>>
+          <</if>>
+        <</if>>
+      </div>
+    <</deadwood-reblooms-card>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-donation-rewards'>>
+  <<set _donation_reward to maplebirch.get('Finance').donations.state.rewards[_args[0]]>>
+  <<if _donation_reward.named or _donation_reward.signed or _donation_reward.followed>>
+    <<lanSwitch 'Fame awarded: good ' '已获名声：善名 '>><span class='green'><<= _donation_reward.named + (_donation_reward.signed ? 25 : 0)>></span> / <<lanSwitch 'social ' '社交 '>><span class='teal'><<= _donation_reward.followed ? 10 : 0>></span><br>
+  <</if>>
+<</widget>>

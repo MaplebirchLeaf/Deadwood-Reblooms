@@ -1,0 +1,124 @@
+:: Deadwood Reblooms Finance Property Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-property-journal'>>
+  <<set _journal_finance to maplebirch.get('Finance'), _finance_mortgage to _journal_finance.realEstate.mortgage.current>>
+  <<set _finance_suite_note to $Finance.company.suite.signed and ($Finance.company.suite.arrears gt 0 or Object.values($wardrobes.deadwood_penthouse ?? {}).some(items => Array.isArray(items) and items.length gt 0))>>
+  <<for _finance_property range _journal_finance.realEstate.properties>>
+    <<if _journal_finance.realEstate.owns(_finance_property.id) or (_finance_property.tenure is 'company' and _finance_suite_note)>>
+      <<set _property_icon to '<<deadwood-reblooms-property-icon "' + _finance_property.id + '">> '>>
+      <<deadwood-reblooms-card `_property_icon + _finance_property.name.EN` `_property_icon + _finance_property.name.CN`>>
+        <<if _finance_property.tenure is 'company'>><ul class='journal'><<deadwood-reblooms-property-suite-record>></ul><</if>>
+        <<if _journal_finance.realEstate.owns(_finance_property.id)>>
+          <<set _finance_property_state to _journal_finance.realEstate.managementFor(_finance_property.id)>>
+          <<set _finance_property_upkeep to _journal_finance.realEstate.maintenanceCost(_finance_property.id)>>
+          <div class='deadwood-reblooms-finance-summary'>
+            <span><<lanSwitch 'Status' '状态'>></span>
+            <<if _journal_finance.realEstate.isFrozen(_finance_property.id)>><span class='red'><<lanSwitch 'Frozen' '已冻结'>></span>
+            <<elseif _finance_property_state.rented>><span class='teal'><<lanSwitch 'Let to tenants' '已出租'>></span>
+            <<elseif _finance_property_state.auction_day isnot null>><span class='blue'><<lanSwitch 'Up for auction' '拍卖中'>></span>
+            <<elseif _finance_property.tenure is 'company'>><span class='green'><<lanSwitch 'Lease active' '租约有效'>></span>
+            <<else>><span class='green'><<lanSwitch 'Available to stay' '可入住'>></span><</if>>
+            <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _finance_property_state.condition>> / 100</span>
+            <<if _finance_property_state.rented>>
+              <span><<lanSwitch 'Weekly rent' '每周租金'>></span><span><<deadwood-reblooms-finance-money `_journal_finance.realEstate.weeklyRent(_finance_property.id)`>></span>
+            <<elseif _finance_property_state.auction_day isnot null>>
+              <span><<lanSwitch 'Auction closes' '拍卖截止'>></span><span><<deadwood-reblooms-finance-date _finance_property_state.auction_day 'date'>></span>
+            <</if>>
+            <span><<lanSwitch 'Weekly upkeep' '每周维护费'>></span><span><<deadwood-reblooms-finance-money _finance_property_upkeep>></span>
+            <span><<lanSwitch 'Next settlement' '下次结算'>></span><span><<deadwood-reblooms-finance-date `_finance_property.tenure === 'company' ? $Finance.company.suite.next_upkeep_day : _finance_property_state.next_settlement_day` 'date'>></span>
+            <<set _property_garage_vehicles to maplebirch.get('Transport')?.state.vehicles.filter(vehicle => !vehicle.stolen && vehicle.garage === _finance_property.id).length ?? 0>>
+            <<if _property_garage_vehicles gt 0>><span><<lanSwitch 'Vehicles in garage' '车库内载具'>></span><span><<= _property_garage_vehicles>></span><</if>>
+          </div>
+          <<if _journal_finance.realEstate.staff.weekly(_finance_property.id) gt 0>>
+            <div class='deadwood-reblooms-journal-card-note'>
+              <<lanSwitch 'Household weekly wages: ' '住宅雇员周薪：'>><<printmoney `_journal_finance.realEstate.staff.weekly(_finance_property.id)`>>
+              <<for _journal_role range _journal_finance.realEstate.staff.roles>>
+                <<set _journal_contract to _finance_property_state.staff?.contracts[_journal_role]>>
+                <<if _journal_contract?.employed>>
+                  <<set _journal_person to $per_npc['deadwood_home_' + _finance_property.id + '_' + _journal_role]>>
+                  <br><<icon `_journal_finance.realEstate.staff.terms[_journal_role].icon`>><<= lanSwitch(_journal_finance.realEstate.staff.terms[_journal_role].name.EN, _journal_finance.realEstate.staff.terms[_journal_role].name.CN)>><<if _journal_person?.name_known is 1>> · <<print _journal_person.name>><</if>> · <<lanSwitch 'Renewal: ' '下次续付：'>><<deadwood-reblooms-finance-date _journal_contract.paid_until>>
+                  <<if _journal_contract.paid_until lte Time.days>><span class='red'> | <<lanSwitch 'Work suspended' '工作暂停'>></span><</if>>
+                <</if>>
+              <</for>>
+            </div>
+          <</if>>
+          <<if _finance_property_state.lease_end_day isnot null>>
+            <div class='deadwood-reblooms-journal-card-note'><span class='blue'><<lanSwitch 'Tenant moves out: ' '退租日：'>><<deadwood-reblooms-finance-date _finance_property_state.lease_end_day>></span></div>
+          <</if>>
+          <<if _finance_mortgage?.property_id is _finance_property.id>>
+            <div class='deadwood-reblooms-journal-card-note'>
+              <<lanSwitch 'Mortgage balance: ' '房贷余额：'>><<deadwood-reblooms-finance-money _finance_mortgage.outstanding>>
+              · <<lanSwitch 'Weekly interest: ' '周利率：'>><span class='gold'><<= (_finance_mortgage.weekly_rate * 100).toFixed(2)>>%</span>
+              <br><<lanSwitch 'Next instalment: ' '下次应还：'>><<deadwood-reblooms-finance-money _finance_mortgage.weekly_payment>>
+              · <<deadwood-reblooms-finance-date _finance_mortgage.next_payment_day>>
+              <br><<lanSwitch 'Final payment: ' '贷款到期：'>><<deadwood-reblooms-finance-date _finance_mortgage.maturity_day>>
+              <<if _finance_mortgage.arrears gt 0>>
+                <br><span class='red'><<lanSwitch 'Overdue: ' '逾期款：'>></span><<deadwood-reblooms-finance-money _finance_mortgage.arrears 'red'>>
+              <</if>>
+              <<if _finance_mortgage.stage is 'notice'>>
+                <br><span class='red'><<lanSwitch 'The bank has issued a payment notice.' '银行已发出催缴通知。'>></span>
+                <<if _finance_mortgage.bailey_pending>><<lanSwitch ' Bailey is waiting outside the financial centre.' ' 贝利正在金融中心门外等你。'>><</if>>
+              <<elseif _finance_mortgage.stage is 'frozen'>>
+                <br><span class='red'><<lanSwitch 'The property is frozen. Foreclosure auction: ' '房产已冻结，强制拍卖日期：'>></span><<deadwood-reblooms-finance-date `_finance_mortgage.frozen_day + _journal_finance.realEstate.mortgage.terms.auction_after_freeze_days`>>
+              <</if>>
+            </div>
+          <</if>>
+        <</if>>
+      <</deadwood-reblooms-card>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<!-- 摩天大楼套房 -->
+<<widget 'deadwood-reblooms-property-suite-record'>>
+  <<set _suite to maplebirch.get('Finance').company.suite>>
+  <<if _suite.state.signed>>
+    <<if _suite.occupied>>
+      <li><<language>>
+        <<option 'EN'>>
+          You hold an accommodation agreement for a private suite in the skyscraper on <span class='teal'>Elk Street</span>.
+          The residents' lift is in the lobby.
+        <<option 'CN'>>
+          你签有<span class='teal'>麋鹿街摩天大楼</span>私人套房的住宿协议，住户电梯在大厅里。
+      <</language>></li>
+      <<if _suite.state.notice_day isnot null>>
+        <li class='red'>
+          <<lanSwitch 'Vacate by ' '搬离期限：'>>
+          <<deadwood-reblooms-finance-date `_suite.state.notice_day + 7`>>
+        </li>
+      <</if>>
+    <<else>>
+      <li><<lanSwitch 'Your agreement no longer grants access to the suite. Any stored clothes can be collected through the lobby desk.' '套房的住宿权限已撤销。留存的衣物可通过大厅接待处领取。'>></li>
+    <</if>>
+    <<if _suite.state.arrears gt 0>>
+      <li class='red'><<lanSwitch 'Unpaid upkeep: ' '未付维护费：'>><<printmoney _suite.state.arrears>></li>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-household-journal'>>
+  <<set _journal_estate to maplebirch.get('Finance').realEstate, _journal_outings to _journal_estate.outings>>
+  <<set _journal_outing to _journal_outings.plan>>
+  <<if _journal_outings.live>>
+    <<set _outing_property to _journal_estate.properties.find(property => property.id === _journal_outing.property)>>
+    <<set _outing_date to new DateTime(_journal_outing.at)>>
+    <li>
+      <<print maplebirch.auto(_journal_outing.name)>> · <<deadwood-reblooms-outing-activity _journal_outing.activity>><br>
+      <<if _journal_outing.stage is 'postponed'>>
+        <<lanSwitch 'You couldn’t meet. Pick another evening when you are both home.' '你们没能碰面。等两个人都在家，再另约一天。'>>
+      <<else>>
+        <span class='blue'><<deadwood-reblooms-date _outing_date>> <<ampm _outing_date.hour _outing_date.minute>></span>
+        <<if _journal_outing.stage is 'offered'>> · <<lanSwitch 'Invitation to discuss at home.' '回家商量邀约。'>>
+        <<elseif _journal_outing.stage is 'booked'>> · <<lanSwitch 'Meet at ' '碰面地点：'>><<lanSwitch _outing_property.name.EN _outing_property.name.CN>>
+        <<elseif _journal_outing.stage is 'return'>> · <<lanSwitch 'On the way home.' '准备一起回家。'>>
+        <<else>> · <<lanSwitch 'Out together.' '正在一起外出。'>><</if>>
+        <<if _journal_outing.name is 'Sydney'>> <span class='purple'>| <<lanSwitch 'Return before 21:00.' '21:00 前回来。'>></span><</if>>
+      <</if>>
+    </li>
+  <</if>>
+  <<set _journal_banquet to $Finance.real_estate.banquet>>
+  <<set _banquet_property to _journal_estate.properties.find(property => property.id === _journal_banquet?.property)>>
+  <<if _banquet_property and ['plan', 'prepared', 'reception', 'dinner', 'farewell'].includes(_journal_banquet.stage) and _journal_estate.owns(_banquet_property.id)>>
+    <li><<lanSwitch 'Private dinner' '私人宴会'>> · <<lanSwitch _banquet_property.name.EN _banquet_property.name.CN>></li>
+  <</if>>
+<</widget>>

@@ -1,0 +1,78 @@
+:: Deadwood Reblooms Romance Journal Widgets [widget]
+
+<!-- 已谈妥的合伙事务和试课附在原版租金日志之后。 -->
+<<widget 'deadwood-reblooms-robin-journal'>>
+  <<set _journal_robin to maplebirch.get('Romance')?.robin>>
+  <<if !_journal_robin?.available>><<exit>><</if>>
+  <<if $Romance.robin.tutor and !$Romance.robin.tutor_lessons and Time.schoolTerm>>
+    <li><<lanSwitch 'Robin has a trial lesson on Danube Street after school. You can join on Tuesday or Thursday, 17:30–18:30.' '罗宾约好了放学后去多瑙河街试课。周二或周四17:30–18:30，你可以过去帮忙。'>></li>
+  <</if>>
+  <<set _shop_override to $robinlocationoverride>>
+  <<if _journal_robin.shop.meetingDayReady
+    and _shop_override?.location is _journal_robin.shop.meetingVenue and _shop_override.during.some(hour => hour >= Time.hour)>>
+    <li>
+      <<if _shop_override.location is 'townhall'>>
+        <<lanSwitch 'You agreed to meet Robin at Cliff Street town hall today. Leave time at the counter before it closes at 17:00.' '你和罗宾约好今天在峭壁街市政厅碰面。17:00关门，记得留够办事的时间。'>>
+      <<else>>
+        <<lanSwitch 'You agreed to meet Robin at the shop on Cliff Street today.' '你和罗宾约好今天在峭壁街的铺子碰面。'>>
+      <</if>>
+    </li>
+  <</if>>
+  <<if $Romance.robin.pc_loan gt 0 and !$Romance.robin.shop>>
+    <li><<lanSwitch 'Robin still owes you ' '罗宾还欠你'>><<printmoney `$Romance.robin.pc_loan * 100`>><<lanSwitch '. You can talk it over with the ledger.' '。可以一起核对账本。'>></li>
+  <</if>>
+<</widget>>
+
+<!-- 罗宾：正式店铺账目与尚未解决的收容事件。开店筹备仍在原版时效备忘中。 -->
+<<widget 'deadwood-reblooms-robin-shop-journal'>>
+  <<set _journal_robin to maplebirch.get('Romance')?.robin>>
+  <<if !_journal_robin or C.npc.Robin.init isnot 1 or !$Romance?.robin?.shop>><<exit>><</if>>
+  <<set _shop_terms to _journal_robin.shop.partnership.state>>
+  <<if !$Romance.robin.pc_loan and $Romance.robin.shop_stock gt 0 and (!_shop_terms.agreed or _shop_terms.next_settlement lt 0)>><<exit>><</if>>
+  <<if $Romance.robin.shop_stock is 0>>
+    <li class='blue'><<lanSwitch 'Robin’s drinks shop has run out of ingredients for shared shifts. Talk to Robin about restocking.' '罗宾的饮品店缺原料了。下次一起看店前，可以跟罗宾商量补货。'>></li>
+  <</if>>
+  <<if $Romance.robin.pc_loan gt 0>>
+    <li><<lanSwitch 'Robin still owes you ' '罗宾还欠你'>><<printmoney `$Romance.robin.pc_loan * 100`>><<lanSwitch '.' '。'>></li>
+  <</if>>
+  <<if _shop_terms.agreed and _shop_terms.next_settlement gte 0>>
+    <li><<lanSwitch 'Next settlement for Robin’s shop: ' '罗宾饮品店下次结算：'>><<deadwood-reblooms-journal-date _shop_terms.next_settlement>></li>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-asylum-journal'>>
+  <<set _journal_asylum to $Romance?.robin?.asylum>>
+  <<if !maplebirch.get('Romance')?.robin or !_journal_asylum?.met or _journal_asylum.status isnot 'admitted' or _journal_asylum.plan lt 1>><<exit>><</if>>
+  <li>
+    <<if _journal_asylum.plan lt 2>>
+      <<lanSwitch 'Robin is watching the staff change shifts. Ask what Robin saw the next time you visit the ward.' '罗宾在留意工作人员换班。下次去病区时，可以问问罗宾看到了什么。'>>
+    <<else>>
+      <<lanSwitch 'You and Robin agreed to slip out after lights out.' '你和罗宾约好熄灯后溜出去。'>>
+      <<if $asylumkeycard isnot 1>><<lanSwitch " You still need Harper's keycard." ' 还缺哈珀的门禁卡。'>><</if>>
+    <</if>>
+  </li>
+<</widget>>
+
+<!-- 赴约后保留今晚的日程，只结束提醒。 -->
+<<widget 'deadwood-reblooms-sydney-journal'>>
+  <<set _journal_sydney to maplebirch.get('Romance')?.sydney, _journal_estate to $Romance?.sydney?.estate>>
+  <<if !_journal_sydney or C.npc.Sydney.init isnot 1 or !_journal_estate>><<exit>><</if>>
+  <<set _visit_pending to _journal_sydney.available and (_journal_estate.visit_day gt Time.days or (_journal_sydney.estateVisitTonight and Time.hour isnot 6))
+    and _journal_estate.visit_met_day isnot _journal_estate.visit_day>>
+  <<set _estate_invitation to _journal_estate.invited and !_journal_estate.visited>>
+  <<set _dorm_invitation to $Romance.sydney.dorm_invited and !$Romance.sydney.dorm_visited>>
+  <<if _visit_pending or _estate_invitation or _dorm_invitation>>
+    <<if _visit_pending>>
+      <<if _journal_sydney.visitChange.rescheduled>>
+        <li><<lanSwitch 'You agreed to see Sydney on ' '你和悉尼改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_day)`>><<lanSwitch ', after nine in the evening at Sirris’s house on Danube Street.' '晚上九点以后，在多瑙河街的西里斯家见面。'>></li>
+      <<else>>
+        <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine in the evening." '你和悉尼约好晚上九点后在多瑙河街的西里斯家见面。'>></li>
+      <</if>>
+    <<elseif _estate_invitation>>
+      <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>
+    <</if>>
+    <<if _dorm_invitation>>
+      <li><<lanSwitch 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>></li>
+    <</if>>
+  <</if>>
+<</widget>>

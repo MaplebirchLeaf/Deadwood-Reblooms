@@ -1,0 +1,90 @@
+:: Deadwood Reblooms Finance Industry Journal Widgets [widget]
+
+<!-- 工厂 -->
+<<widget 'deadwood-reblooms-industry-journal'>>
+  <<if $Finance and maplebirch.get('Finance').industry.owned.length>>
+    <<set _factory_daily_costs to maplebirch.get('Finance').industry.dailyCosts>>
+    <<for _factory_site range maplebirch.get('Finance').industry.terms.sites>>
+      <<set _factory_state to $Finance.industry.factories[_factory_site.id]>>
+      <<if _factory_state.owned>>
+        <<set _factory_name to '<<icon "' + _factory_site.icon + '">> ' + maplebirch.t(_factory_site.name)>>
+        <<deadwood-reblooms-card _factory_name _factory_name>>
+          <div class='deadwood-reblooms-finance-summary'>
+            <span><<lanSwitch 'Working funds' '周转金'>></span><span><<deadwood-reblooms-finance-money _factory_state.cash>></span>
+            <span><<lanSwitch 'Daily payroll and bills' '每日工资与费用'>></span><span><<deadwood-reblooms-finance-money _factory_daily_costs[_factory_site.id]>></span>
+            <span><<lanSwitch 'Workers' '工人'>></span><span class='teal'><<= _factory_state.workers>></span>
+            <span><<lanSwitch 'Crew morale' '工人士气'>></span><span @class="_factory_state.morale < 20 ? 'red' : 'teal'"><<= _factory_state.morale>> / 100</span>
+          </div>
+          <ul class='journal deadwood-reblooms-journal-card-note'>
+            <<if Time.days lt _factory_state.ready_day>>
+              <li><<lanSwitch "Building work finishes on " "工程预计完成于">><<deadwood-reblooms-finance-date _factory_state.ready_day>></li>
+            <</if>>
+            <<if _factory_state.wage_arrears gt 0 or _factory_state.overhead_arrears gt 0>>
+              <li><span class='red'><<lanSwitch "Unpaid wages and bills: " "欠薪与未付费用：">><<deadwood-reblooms-finance-money `_factory_state.wage_arrears + _factory_state.overhead_arrears`>></span></li>
+            <</if>>
+            <<if _factory_state.unpaid_days gt 0 and (_factory_state.workers gt 0 or _factory_state.manager or _factory_state.laboratory.technician)>>
+              <li class='red'><<lanSwitch 'Days without cleared wages: ' '欠薪已持续：'>><<= _factory_state.unpaid_days>><<lanSwitch ' / 14. The crew will resign if the arrears remain unpaid.' '／14 天。若仍未结清，工人将会离职。'>></li>
+            <</if>>
+            <<if _factory_state.issue>>
+              <li><span class='red'><<lanSwitch "There is something waiting for your decision at the yard." "院子里有件事等你拿主意。">></span></li>
+            <</if>>
+            <<if _factory_state.morale lt 20>>
+              <li><span class='red'><<lanSwitch "The exhausted crew have stopped work." "工人疲惫不堪，已经停工。">></span></li>
+            <</if>>
+            <<if _factory_state.order>>
+              <li><<lanSwitch "Current order: " "当前订单：">><<= _factory_state.order.progress>> / <<= _factory_state.order.batches>> · <<deadwood-reblooms-finance-date _factory_state.order.deadline>></li>
+            <</if>>
+            <<if _factory_state.laboratory.installed>>
+              <li>
+                <<language>>
+                  <<option 'EN'>>
+                    Processing room: <span class='teal'><<= _factory_state.laboratory.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) ? batch.units : 0), 0)>></span> packs on the shelf; <span class='red'><<= _factory_state.laboratory.spoiled>></span> lost to expiry.
+                  <<option 'CN'>>
+                    加工间：<span class='teal'><<= _factory_state.laboratory.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) ? batch.units : 0), 0)>></span>包在库，<span class='red'><<= _factory_state.laboratory.spoiled>></span>包已过期。
+                <</language>>
+              </li>
+              <<if $Finance.industry.distribution.harper_site is _factory_state.site>>
+                <li><<deadwood-reblooms-laboratory-harper-status _factory_state>></li>
+              <</if>>
+              <<if _factory_state.laboratory.job>>
+                <li>
+                  <<language>>
+                    <<option 'EN'>>
+                      Processing is underway.
+                    <<option 'CN'>>
+                      加工正在进行。
+                  <</language>>
+                </li>
+              <</if>>
+              <<if _factory_state.laboratory.invoices.length>>
+                <li>
+                  <<language>>
+                    <<option 'EN'>>
+                      Processing invoices outstanding:
+                    <<option 'CN'>>
+                      加工业务待收款：
+                  <</language>>
+                  <<deadwood-reblooms-finance-money `_factory_state.laboratory.invoices.reduce((sum, invoice) => sum + invoice.total, 0)`>>
+                </li>
+              <</if>>
+            <</if>>
+            <<if _factory_state.invoices.length>>
+              <<set _factory_receivables to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, invoice.order.total), 0), _factory_refunds to _factory_state.invoices.reduce((sum, invoice) => sum + Math.max(0, -invoice.order.total), 0)>>
+              <<if _factory_receivables gt 0>><li><<lanSwitch 'Unpaid invoices: ' '待收货款：'>><<deadwood-reblooms-finance-money _factory_receivables>></li><</if>>
+              <<if _factory_refunds gt 0>><li class='red'><<lanSwitch 'Advances to return: ' '应退预付款：'>><<deadwood-reblooms-finance-money _factory_refunds 'red'>></li><</if>>
+            <</if>>
+            <<if _factory_state.automatic or _factory_state.laboratory.automatic>>
+              <<if !_factory_state.manager>>
+                <li class='red'><<lanSwitch 'Automatic production is waiting for a shift manager.' '自动生产正在等待值班经理。'>></li>
+              <<elseif _factory_state.workers lt 2>>
+                <li class='red'><<lanSwitch 'Automatic production is suspended with fewer than two workers.' '工人不足两名，自动生产暂停。'>></li>
+              <<elseif _factory_state.laboratory.automatic and !_factory_state.laboratory.technician>>
+                <li class='red'><<lanSwitch 'Processing is waiting for a technician.' '加工间正在等待技术员。'>></li>
+              <</if>>
+            <</if>>
+          </ul>
+        <</deadwood-reblooms-card>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>

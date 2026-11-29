@@ -1,0 +1,120 @@
+:: Deadwood Reblooms Transport Journal Widgets [widget]
+
+<!-- 交通：领证与补考日期不依赖玩家是否已经买车。 -->
+<<widget 'deadwood-reblooms-driving-school-journal'>>
+  <<if !maplebirch.get('Transport') or !$Transport?.school>><<exit>><</if>>
+  <<set _journal_driving to maplebirch.get('Transport').school, _journal_school to $Transport.school>>
+  <<if (!_journal_school.provisional.issued and _journal_school.provisional.applied_day lt 0)
+      or _journal_driving.record.licensed>><<exit>><</if>>
+  <ul class='journal'>
+    <li><<lanSwitch 'The driving school on Elk Street is open 09:00–17:00, except Sundays.' '驾校在麋鹿街，09:00–17:00 开门，周日休息。'>></li>
+    <<if _journal_school.penalty_until gt Time.days>>
+      <li class='red'><<lanSwitch 'The school will accept you again from ' '驾校暂停受理，恢复日期：'>><<deadwood-reblooms-journal-date _journal_school.penalty_until>></li>
+    <<elseif _journal_school.exam>>
+      <li><<lanSwitch 'Your road test is underway. Continue with the examiner at the driving school.' '路考尚未结束，回驾校继续听考官的指示。'>></li>
+    <<else>>
+      <li>
+        <<lanSwitch `_journal_school.category === 'motorcycle' ? 'Motorcycle course: ' : 'Car course: '` `_journal_school.category === 'motorcycle' ? '摩托车课程：' : '汽车课程：'`>>
+        <<switch _journal_driving.nextStep>>
+          <<case 'collect'>>
+            <<lanSwitch 'Collect your provisional licence from ' '临时驾照可于'>><<deadwood-reblooms-journal-date _journal_school.provisional.ready_day>><<lanSwitch ' at the school.' '起到前台领取。'>>
+          <<case 'cbt'>>
+            <<lanSwitch 'Book basic training. Allow six hours and arrive by 11:00 on a day with suitable weather.' '下一步是预约基础培训。需要六个小时，挑个好天气在 11:00 前去驾校。'>>
+          <<case 'study'>>
+            <<lanSwitch 'You can revise for the theory test or sit it when ready.' '可以继续复习理论，准备好后参加理论考试。'>>
+          <<case 'theory'>>
+            <<lanSwitch 'Take the theory test at the front desk.' '到前台申请参加理论考试。'>>
+          <<case 'lesson'>>
+            <<if _journal_driving.record.practice lt _journal_driving.requirements.practice>>
+              <<lanSwitch 'Take another lesson for this licence. The school provides the vehicle.' '继续上这类驾照的实操课。驾校提供练习车辆。'>>
+            <<else>>
+              <<lanSwitch 'You have enough practice for this licence. Build your driving skill with another lesson or by driving a vehicle you can already use.' '这类驾照的实操练习够了。再上一课，或驾驶已有资格使用的车辆，提高驾驶熟练度。'>>
+            <</if>>
+          <<case 'module_1'>>
+            <<lanSwitch 'Your training is sufficient for the motorcycle manoeuvring test.' '练习已经达标，可以申请摩托车场地考试。'>>
+          <<case 'test'>>
+            <<lanSwitch 'Your training is sufficient for the road test. Leave fifty minutes before closing.' '练习已经达标，可以申请路考，关门前需留足五十分钟。'>>
+        <</switch>>
+      </li>
+      <<if !_journal_driving.record.theory and _journal_driving.record.theory_retest_day gt Time.days>>
+        <li><<lanSwitch 'Theory retest available from: ' '理论最早补考日期：'>><<deadwood-reblooms-journal-date _journal_driving.record.theory_retest_day>></li>
+      <</if>>
+      <<if _journal_driving.record.retest_day gt Time.days>>
+        <li><<lanSwitch 'Practical retest available from: ' '实操最早补考日期：'>><<deadwood-reblooms-journal-date _journal_driving.record.retest_day>></li>
+      <</if>>
+      <<if _journal_school.test_day is Time.days>>
+        <li><<lanSwitch 'You have taken an exam today. Another can be booked from tomorrow.' '今天已经参加过考试，明天起才能再约一场。'>></li>
+      <</if>>
+    <</if>>
+  </ul>
+<</widget>>
+
+<!-- 出租车工作 -->
+<<widget 'deadwood-reblooms-taxi-journal'>>
+  <<set _journal_transport to maplebirch.get('Transport'), _journal_taxi to _journal_transport?.taxi>>
+  <<if _journal_taxi?.active>>
+    <<deadwood-reblooms-card 'Taxi work' '出租车工作'>>
+      <div class='deadwood-reblooms-finance-summary'>
+        <span><<lanSwitch 'This shift' '本班车辆'>></span><span><<lanSwitch `_journal_taxi.state.shift.mode is 'fleet' ? 'Company car' : 'Own car'` `_journal_taxi.state.shift.mode is 'fleet' ? '车行营运车' : '自备汽车'`>></span>
+        <<if _journal_taxi.state.shift.mode is 'fleet'>>
+          <span><<lanSwitch 'Awaiting collection' '待结算收入'>></span><span><<deadwood-reblooms-transport-money _journal_taxi.state.shift.earned>></span>
+        <</if>>
+      </div>
+      <<set _journal_job to _journal_taxi.state.job>>
+      <<if _journal_job>>
+        <div class='deadwood-reblooms-journal-card-note'>
+          <<if _journal_taxi.bookingBlocked>>
+            <<lanSwitch 'Contact dispatch before taking another booking.' '接下一单之前，先联系调度。'>>
+          <<else>>
+            <<switch _journal_job.phase>>
+              <<case 'pickup' 'boarding'>>
+                <<lanSwitch 'Pick up your passenger at ' '到'>><<= _journal_transport.catalog.name(_journal_job.from)>><<lanSwitch '.' '接乘客。'>>
+              <<case 'riding'>>
+                <<lanSwitch 'Drop off your passenger at ' '送乘客去'>><<= _journal_transport.catalog.name(_journal_job.to)>><<lanSwitch '.' '。'>>
+              <<case 'payment'>>
+                <<lanSwitch 'You have arrived. Collect the fare from your passenger.' '已经到了。向乘客收取车费。'>>
+            <</switch>>
+          <</if>>
+        </div>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>
+
+<!-- 载具 -->
+<<widget 'deadwood-reblooms-transport-journal'>>
+  <<for _owned range $Transport.vehicles>>
+    <<deadwood-reblooms-transport-vehicle-record _owned>>
+  <</for>>
+  <<set _journal_sea to $Transport.sea>>
+  <<if _journal_sea?.berth>>
+    <<deadwood-reblooms-card 'Cabin launch' '带舱小艇'>>
+      <<icon 'transport/cabin-launch.png'>>
+      <<if _journal_sea.voyage?.vessel is 'cabin-launch' and !_journal_sea.voyage.deck>>
+        <<if _journal_sea.voyage.to is 'Beach'>><<lanSwitch 'On the way to the beach.' '正驶向海滩。'>><<else>><<lanSwitch 'On the way to Mer Pier.' '正驶向梅尔码头。'>><</if>>
+      <<elseif _journal_sea.berth is 'Beach'>><<lanSwitch 'Moored at the beach landing.' '泊在海滩栈桥。'>>
+      <<else>><<lanSwitch 'Moored at Mer Pier.' '泊在梅尔码头。'>><</if>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+  <<if _journal_sea?.liner>>
+    <<deadwood-reblooms-card 'Luxury liner' '豪华邮轮'>>
+      <<icon 'transport/private-liner.png'>>
+      <<if _journal_sea.liner is 'Mer Pier'>><<lanSwitch 'Moored at Mer Pier.' '泊在梅尔码头。'>>
+      <<else>>
+        <<if _journal_sea.liner.course is 'bay'>><<lanSwitch 'Out in the bay.' '正在外湾航行。'>><<else>><<lanSwitch 'Rounding the headland.' '正在绕行岬角。'>><</if>><br>
+        <<set _journal_arrival to new DateTime(_journal_sea.liner.due)>>
+        <<lanSwitch 'Due back at Mer Pier ' '预计回到梅尔码头 '>>· <<deadwood-reblooms-date _journal_arrival>> <<ampm _journal_arrival.hour _journal_arrival.minute>>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-vehicle-record'>>
+  <<set _record_transport to maplebirch.get('Transport'), _record_vehicle to _args[0]>>
+  <<set _record_model to _record_transport.catalog.models.find(model => model.id === _record_vehicle.model)>>
+  <<if !_record_model>><<exit>><</if>>
+  <<set _record_title to '<<icon "transport/' + _record_model.id + '.png">> ' + _record_transport.label(_record_vehicle)>>
+  <<deadwood-reblooms-card _record_title _record_title>>
+    <div class='deadwood-reblooms-finance-summary'><<deadwood-reblooms-transport-vehicle-status _record_model _record_vehicle>></div>
+  <</deadwood-reblooms-card>>
+<</widget>>
