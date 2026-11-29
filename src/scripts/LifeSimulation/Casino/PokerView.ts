@@ -67,8 +67,9 @@ class TableView {
       else this.root.inert = false;
       return;
     }
+    const inSalon = this.mode === 'holdem' && this.core.passage.title === 'Deadwood Reblooms Casino Salon';
     this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-casino-table-action '${this.mode}' '${action}' ${amount}>>`);
-    const passage = this.mode === 'holdem' ? holdemPassage : threeCardPassage;
+    const passage = inSalon ? 'Deadwood Reblooms Casino Salon' : this.mode === 'holdem' ? holdemPassage : threeCardPassage;
     if (this.core.passage.title === passage) {
       if (action === 'seats' || (this.mode === 'holdem' && action === 'join') || (this.mode === 'three' && ['ante', 'look'].includes(action))) {
         this.core.SugarCube.Wikifier.wikifyEval(`<<run Dynamic.render('${this.mode === 'holdem' ? 'deadwood-reblooms-holdem-panel' : 'deadwood-reblooms-three-card-panel'}')>>`);

@@ -1,0 +1,81 @@
+:: Deadwood Reblooms Liner Deck
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea and !$nextPassage and !$nextPassageCheck>>
+  <<if _sea.cruise?.course is 'headland'>>
+    <<lanSwitch 'White water curls off the bow. As the ship rounds the headland, the cliffs hide the last row of town windows.' '船头推开两道白浪。绕过岬角，镇上最后一排窗户也叫峭壁挡住了。'>>
+  <<elseif _sea.cruise>>
+    <<if _sea.minutesToBay gt 0>>
+      <<lanSwitch 'The mate points out a buoy off the western cliffs. The liner will pass it on the way into the outer bay.' '大副指给你看镇西峭壁外的一座浮标。邮轮要从旁边经过，往外湾去。'>>
+    <<elseif _sea.sailInSight>>
+      <<if Time.dayState is 'night'>>
+        <<lanSwitch 'A lantern swings low over the water. A moment later you hear a sail flap on that side of the ship.' '水面上晃过一盏提灯。过了一会儿，那一侧传来船帆扑动的声音。'>>
+      <<else>>
+        <<lanSwitch 'A tall mast draws level with the rail. Someone on the other deck lifts a telescope.' '一根高桅杆渐渐追了上来。对面的甲板上，有人举起了望远镜。'>>
+      <</if>>
+    <<else>>
+      <<lanSwitch 'The town is just a smudge on the horizon. Spray beads on the brass rail.' '朝岸上望去，小镇只剩天边一点影子。黄铜栏杆上沾满了细小的水珠。'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'A deckhand hangs a line of freshly washed signal flags along the rail. Beyond them, people on Mer Pier look small enough to pick up.' '水手把洗好的信号旗一面面搭上栏杆。越过旗子望下去，梅尔码头上的行人小得像能用手拈起来。'>>
+  <</if>><br><br>
+  <<if _sea.minutesToBay gt 0>>
+    <<set _minutes to _sea.minutesToBay>>
+    <<icon 'transport/private-liner.png'>><<lanLink `lanSwitch('Watch from the bow', '在船头看海') + ' (' + Math.floor(_minutes / 60) + ':' + String(_minutes % 60).padStart(2, '0') + ')'`>>
+      <<if _sea.minutesToBay gt 0>><<pass `_sea.minutesToBay`>><</if>>
+      <<goto 'Deadwood Reblooms Liner Deck'>>
+    <</lanLink>><br>
+  <<elseif _sea.sailInSight>>
+    <<investigateicon>><<lanLink ['Go to the rail (0:05)', '到船舷边看看 (0:05)']>>
+      <<if _sea.sailInSight>>
+        <<set _sea.cruise.zephyr to Time.dayState is 'night' ? 'night' : 'day'>>
+        <<pass 5>><<goto 'Deadwood Reblooms Liner Passing Ship'>>
+      <<elseif _sea.cruise?.zephyr is 'sail'>>
+        <<goto 'Deadwood Reblooms Liner Deck'>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<icon 'transport/liner-bridge.png'>><<lanLink ['Go up to the bridge', '上驾驶台'] 'Deadwood Reblooms Liner Bridge'>><</lanLink>><br>
+  <<bedroomicon>><<lanLink ['Go to your cabin', '去你的客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>><br>
+  <<if !_sea.cruise>><br><<getouticon>><<lanLink ['Walk down the gangway', '沿舷梯上岸'] 'Deadwood Reblooms Mer Landing'>><</lanLink>><</if>>
+<</if>>
+
+:: Deadwood Reblooms Liner Bridge
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea and !$nextPassage and !$nextPassageCheck>>
+  <<if _sea.cruise>>
+    <<lanSwitch 'The mate marks your position on the chart, then turns it round so you can see the way back to the pier.' '大副在海图上点出船位，把图转过来给你看。那条铅笔线一直通回梅尔码头。'>><br><br>
+    <<icon 'transport/liner-bridge.png'>><<lanLink ['Stay until the ship docks', '等船靠岸']>><<if _sea.dock()>><<goto 'Deadwood Reblooms Liner Deck'>><</if>><</lanLink>><br><br>
+  <<elseif !_sea.calm>>
+    <<lanSwitch 'The mate has put away the charts. “Listen to those mooring lines. We’re staying here till this blows over.”' '大副已经把海图收起来了。“您听缆绳这动静。等这阵风过去再走吧。”'>><br><br>
+  <<else>>
+    <<lanSwitch 'The mate spreads the chart across the table. “Round the headland? Or shall we take her out into the bay?”' '大副把海图在桌上铺开。“绕岬角走一圈？还是开远些，去外湾？”'>><br><br>
+    <<for _course range Object.keys(_sea.courses)>>
+      <<capture _course>>
+        <<set _route_label to _course is 'headland' ? ['Round the headland (0:45)', '绕岬角 (0:45)'] : ['Cruise the outer bay (2:00)', '去外湾 (2:00)']>>
+        <<icon 'transport/liner-bridge.png'>>
+        <<if _sea.open and _sea.canPay(_sea.courses[_course].cost)>>
+          <<lanLink _route_label>><<if _sea.castOff(_course)>><<goto 'Deadwood Reblooms Liner Deck'>><</if>><</lanLink>>
+        <<else>><<= lanSwitch(_route_label[0], _route_label[1])>><</if>> | <<printmoney _sea.courses[_course].cost>><br>
+      <</capture>>
+    <</for>><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Cabin
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea and !$nextPassage and !$nextPassageCheck>>
+  <<lanSwitch 'The berth runs the length of the window. Someone has tucked a folded blanket under the brass reading lamp.' '舷窗下是一张长卧铺。有人把毯子叠好，放在黄铜阅读灯下面。'>><br><br>
+  <<bedroomicon>><<lanLink ['Rest by the window (0:15)', '靠着舷窗歇会儿 (0:15)'] 'Deadwood Reblooms Liner Cabin'>><<pass 15>><<tiredness -5>><</lanLink>><<ltiredness>><br><br>
+  <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner On Board
+<<set _sea to maplebirch.get('Transport')?.sea>>
+<<if !_sea?.state.liner>>
+  <<unset _sea>>
+  <<getouticon>><<lanLink ['Back to Mer Pier', '回梅尔码头'] 'Mer Pier'>><</lanLink>>
+<<else>>
+  <<location `['Deadwood Reblooms Liner Bridge', 'Deadwood Reblooms Liner Cabin'].includes($passage) ? 'deadwood_liner_interior' : 'deadwood_private_liner'`>><<effects>>
+  <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><</if>>
+<</if>>

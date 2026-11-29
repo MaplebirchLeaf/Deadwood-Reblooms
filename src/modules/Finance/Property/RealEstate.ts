@@ -179,7 +179,7 @@ class RealEstate {
 
   public get current(): Property | undefined {
     const property = this.properties.find(item => item.id === this.state.visiting);
-    return property && this.owns(property.id) && !this.state.management[property.id]?.rented && !this.isFrozen(property.id) ? property : undefined;
+    return property && this.canVisit(property.id) ? property : undefined;
   }
 
   public get currentFloor(): number {
@@ -574,8 +574,12 @@ class RealEstate {
     return (this.state.management[id] ??= RealEstate.newManagement());
   }
 
+  public canVisit(id: PropertyId): boolean {
+    return this.owns(id) && !this.state.management[id]?.rented && !this.isFrozen(id);
+  }
+
   public visit(id: PropertyId): boolean {
-    if (!this.properties.some(property => property.id === id) || !this.owns(id) || this.managementFor(id).rented || this.isFrozen(id)) return false;
+    if (!this.properties.some(property => property.id === id) || !this.canVisit(id)) return false;
     if (this.state.visiting !== id) this.state.meeting_resident = null;
     this.state.visiting = id;
     this.state.floor = 1;

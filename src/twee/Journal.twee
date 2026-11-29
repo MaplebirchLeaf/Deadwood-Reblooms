@@ -750,6 +750,28 @@
 <!-- 街头委托只记录已经接下的差事或约定。 -->
 
 <<widget 'deadwood-reblooms-street-job-journal'>>
+  <<if $StreetLife.heist.casino is 'agreed' and maplebirch.get('LifeSimulation')>>
+    <ul class='journal'><li><<lanSwitch 'Landry asked you to meet someone after ten at night, in the lounge above the bar on Connudatus Street.' '你答应兰德里晚上十点后去见个人。康努达塔斯街酒吧楼上的休息区。'>></li></ul>
+  <<elseif $StreetLife.heist.casino is 'carrying'>>
+    <ul class='journal'><li><<lanSwitch 'You have the red case. Landry owes you £600 for it at the pub on Harvest Street.' '红盒子在你手里。把它带到丰收街酒吧，找兰德里拿说好的六百镑。'>></li></ul>
+  <<elseif maplebirch.get('LifeSimulation') and $StreetLife.heist.gold_finale and $StreetLife.heist.gold_finale.stage isnot 'closed'>>
+    <ul class='journal'><li>
+      <<if $StreetLife.heist.gold_finale.stage is 'claims' and $StreetLife.heist.gold_finale.slips.length is 2>>
+        <<lanSwitch 'You have the floor crew’s receipt and the dealer’s signed queen. Take them to Marlow at the last table after ten.' '楼面的票根和老荷官签过名的 Q 都在你手里了。晚上十点后带去压轴桌，找马洛。'>>
+      <<elseif $StreetLife.heist.gold_finale.stage is 'claims'>>
+        <<lanSwitch 'You took the floor crew’s ticket. The cashier took their entry and the old dealer saw the hand. Marlow will hear you at the last table after ten.' '你收下了楼面那几个人的票。钱是柜台收的，牌是老荷官看的。晚上十点后可以去压轴桌找马洛。'>>
+      <<elseif $StreetLife.heist.gold_finale.stage is 'purse'>>
+        <<lanSwitch 'The floor crew are waiting for their shares at the last table upstairs on Connudatus Street.' '楼面那几个人还在康努达塔斯街楼上的压轴桌等着分钱。'>>
+      <</if>>
+    </li></ul>
+  <</if>>
+  <<if maplebirch.get('LifeSimulation') and ['invited', 'ready', 'away'].includes($StreetLife.heist.house_job?.stage)>>
+    <ul class='journal'><li><<switch $StreetLife.heist.house_job.stage>>
+      <<case 'invited'>><<lanSwitch 'Landry wants the cash from the high-limit room. You still need to talk it over with Wren at the smugglers’ pub.' '兰德里想要大额厅那笔现钞。你还得去走私者酒馆，问问伦恩的意思。'>>
+      <<case 'ready'>><<lanSwitch 'Wren said to look upstairs at the gambling room on Tuesday or Thursday after ten, on a night when Wren is playing.' '伦恩说，周二或周四晚上十点后，要是在赌馆楼上看见了，就过去碰头。'>>
+      <<case 'away'>><<lanSwitch 'You got out with the house money. Landry is expecting you at the pub on Harvest Street.' '赌馆的钱已经带出来了。兰德里在丰收街酒吧等你。'>>
+    <</switch>></li></ul>
+  <</if>>
   <<if $StreetLife.jobs.active or $StreetLife.bailey.finished and !$StreetLife.bailey.discussed
       or $StreetLife.heist.appointment and $StreetLife.heist.stage is 'idle'
       or !['idle', 'closed'].includes($StreetLife.heist.stage)

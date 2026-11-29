@@ -1,0 +1,110 @@
+:: Deadwood Reblooms Gold Draw
+<<effects>><<set _gold to maplebirch.get('StreetLife')?.heist.gold>>
+<<if _gold?.open>>
+  <<if !_gold.finale>>
+    <<if $StreetLife.heist.casino is 'returned'>>
+      <<lanSwitch 'The green jacket belongs to one of the servers. “You gave it back. I nearly dropped the bloody thing on my foot getting it to you.” A laugh, a little late. “Fair enough. I never said why I wanted it.”' '绿夹克是个端酒的。“你还真把它还回去了。我把那玩意儿递给你时，差点砸着自己的脚。”服务员干笑了一声。“也怪我，没跟你说我要它干什么。”'>>
+    <<else>>
+      <<lanSwitch 'The server has taken the green jacket off. “Ever try pouring drinks in that thing? I keep catching the cuffs.” You get a look at the bare shelf. “You got the box out. Good. Now for the bit I care about.”' '服务员脱了绿夹克，把湿漉漉的袖口摊给你看。“穿这身端酒，每杯都得蘸一下。”奖桌后面的架子空了。“盒子是出去了。可我那份还在这儿呢。”'>>
+    <</if>><br><br>
+    <<language>>
+      <<option 'EN'>>Six people on the floor chipped in for a seat at the last table. Their hand won. Only then did the house decide staff couldn’t enter. “Those six bits of gold were meant to be ours. They're putting up cash in their place tonight.” The server smooths out a torn ticket. “Three thousand quid. I'd like to see them walk that back in front of a full room.”<br><br>
+      “Take the ticket to Marlow. If I ask again I’ll lose my job. Get them to pay up and you can have my share.”
+      <<option 'CN'>>楼面上六个人凑钱买了压轴局的一个位子。牌都赢了，赌馆才说店员不能上桌。“那六枚金筹，本该是我们的。今晚换成了现钱。”服务员把一张撕破的票摊平。“三千镑。我倒想看看，当着这一屋子人的面，他们还赖不赖得掉。”<br><br>
+      “你拿着票去找马洛吧。我再去嚷嚷，恐怕连活儿都没了。真要得回来，我那份归你。”
+    <</language>><br><br>
+    <<icon 'casino/draw-ticket.png'>><<lanLink ['Take up their claim', '替他们讨这笔钱'] $passage>><<run _gold.takeTicket()>><</lanLink>><br><br>
+  <<elseif _gold.finale.stage is 'claims'>>
+    <<lanSwitch 'The server turns the ticket over. There’s a name on one side and a thumbprint in ink on the other. “The till took our entry. The old dealer called our hand. Ask either of them.”' '服务员翻过那张票。正面签着名字，背面有个墨水指印。“柜台收的钱，那手牌是老荷官报的。你问谁都行。”'>><br><br>
+    <<if !_gold.finale.slips.includes('cashier')>>
+      <<icon 'casino/cashier.png'>><<lanLink ['Go to the cashier', '去柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><<if !_gold.late>><br><</if>>
+    <</if>>
+    <<if _gold.late and !_gold.finale.slips.includes('dealer')>>
+      <<icon 'casino/dealer.png'>><<lanLink ['Find the old dealer', '去找老荷官'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+  <<if _gold.finale and _gold.finale.stage isnot 'closed' and _gold.late>>
+    <<icon 'casino/prize-purse.png'>><<lanLink ['Go to the last table', '去压轴桌'] 'Deadwood Reblooms Gold Final Table'>><</lanLink>><br><br>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
+
+:: Deadwood Reblooms Gold Cashier
+<<effects>><<set _finale to maplebirch.get('StreetLife')?.heist.gold.finale>>
+<<if _finale?.stage is 'claims' and _finale.slips.includes('cashier')>>
+  <<language>>
+    <<option 'EN'>>The cashier pulls a spike full of old tickets off the shelf. Halfway down is a grubby slip with six sets of initials. “All stood here counting their change. Took forever. I remember.” The cashier writes ‘Paid in full’ across the stub and hands it to you.
+    <<option 'CN'>>收银员从架子上拿下一根穿票据的铁钎，抽出中间那张脏兮兮的票根。上面有六个人的签字。“全挤在我这儿数零钱，数了半天。我记得。”收银员在票根上写了句“已付清”，递给你。
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the floor crew', '回去找楼面那几个人'] 'Deadwood Reblooms Gold Draw'>><</lanLink>>
+
+:: Deadwood Reblooms Gold Dealer
+<<effects>><<set _finale to maplebirch.get('StreetLife')?.heist.gold.finale>>
+<<if _finale?.stage is 'claims' and _finale.slips.includes('dealer')>>
+  <<language>>
+    <<option 'EN'>>The old dealer sets down the pack. “Pair of queens. Lad turned them over himself. I'd pushed him the pot before some sod at the bar piped up to say he worked here.” A queen lands on the felt in front of you. The dealer signs the white margin. “Give Marlow that. If there's an argument, I'm three chairs away.”
+    <<option 'CN'>>老荷官放下牌。“一对 Q。那小子亲手翻的。钱我都推过去了，吧台那边才有个混账嚷嚷，说他是店里的人。”一张 Q 落在你面前的台呢上。老荷官沿着白边签了名。“拿给马洛。要是有人不认，我就在这儿，隔三把椅子。”
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
+
+:: Deadwood Reblooms Gold Final Table
+<<effects>><<set _gold to maplebirch.get('StreetLife')?.heist.gold, _finale to _gold?.finale>>
+<<if _gold?.open and _finale and _gold.late>>
+  <<if $options.images is 1 and _finale.stage isnot 'closed'>><img src='img/misc/casino/final-table.png' alt=''><br><</if>>
+  <<switch _finale.stage>>
+    <<case 'claims'>>
+      <<if _finale.slips.length is 2>>
+        <<lanSwitch 'Marlow lays the signed queen beside the receipt. A regular turns both over so the people behind can see. “They paid, they won. What’s left to argue?” Somebody starts clearing glasses to make room for the money.' '马洛把签过名的 Q 放在票根旁。一位熟客把两样东西举起来，让后面的人也能看清。“钱交了，牌也赢了。还有什么好说的？”已经有人在收酒杯，给桌上腾地方放钱。'>><br>
+        <<icon 'casino/prize-purse.png'>><<lanLink ['Claim the £3,000 pot', '拿回三千镑彩池'] $passage>><<run _gold.collect()>><</lanLink>><br><br>
+      <<elseif _finale.slips.length>>
+        <<if _finale.slips.includes('cashier')>>
+          <<lanSwitch '“They paid to play,” Marlow concedes, reading the stub. “Doesn’t say who won.”' '“钱是交了。”马洛看过票根，点点头。“可上头没写谁赢。”'>>
+        <<else>>
+          <<lanSwitch '“So the hand won.” Marlow turns the signed queen over. “Show me whose stake it was.”' '“这手牌是赢了。”马洛把签过名的 Q 翻过来。“押的钱是谁的？有凭据吗？”'>>
+        <</if>>
+        <<lanSwitch ' Marlow puts £600 on the table to settle it here. The server looks at you and waits.' ' 马洛在桌上放了六百镑，想就这么把事了了。服务员看着你，等你拿主意。'>><br>
+        <<icon 'casino/prize-purse.png'>><<lanLink ['Accept the £600 settlement', '收下六百镑和解'] $passage>><<run _gold.collect()>><</lanLink>><br><br>
+      <<else>>
+        <<lanSwitch 'Marlow looks at the torn ticket. “Got anything with it?” The server glances towards the till and then the dealer.' '马洛看看那张破票。“还有别的吗？”服务员朝柜台看了一眼，又转头去找老荷官。'>><br><br>
+      <</if>>
+    <<case 'purse'>>
+      <<lanSwitch 'Marlow counts out ' '马洛数出 '>><<printmoney _finale.amount>><<lanSwitch ' and puts the envelope in your hand. Five people come round the table. The server in the green jacket steps back to let them through.' '，塞进信封交给你。五个人从桌边围过来。穿绿夹克的服务员往后退了一步，让他们过去。'>><br><br>
+      <<icon 'casino/prize-purse.png'>><<lanLink ['Take your sixth', '只拿自己那份'] $passage>>
+        <<set _amount to _gold.split('share')>><<if _amount isnot null>><<money `_amount / 6` 'pub'>><</if>>
+      <</lanLink>> | <<printmoney `_finale.amount / 6`>><br>
+      <<socialiseicon>><<lanLink ['Give the six of them the envelope', '把信封留给他们六个'] $passage>><<run _gold.split('staff')>><</lanLink>><br>
+      <<icon 'casino/prize-purse.png'>><<lanLink ['Walk off with the lot', '独吞整笔钱'] $passage>>
+        <<set _amount to _gold.split('kept')>><<if _amount isnot null>><<money _amount 'pub'>><<crimeUp `_amount is _gold.pot ? 3000 : 1500` 'thievery'>><</if>>
+      <</lanLink>><br><br>
+    <<case 'closed'>>
+      <<switch _finale.outcome>>
+        <<case 'share'>>
+          <<lanSwitch 'Five little piles and one for you. The youngest server folds a note into a shoe before anyone can ask for a round. The green jacket comes off the rail. “Come on then. I’m due a break.”' '五摞给他们，一摞归你。年纪最轻的那个赶在别人喊请客之前，折起一张钞票藏进鞋里。服务员从栏杆上拿回绿夹克。“走吧，轮到我歇会儿了。”'>>
+        <<case 'staff'>>
+          <<lanSwitch 'The server starts to protest. An older woman takes the envelope and counts out six even piles, including one for the green jacket. “Take a night off for once,” she says. That does it.' '服务员刚想推辞，一位上了年纪的女人已经接过信封，把钱平分成六摞，往绿夹克上也搁了一摞。“就给自己放一晚上假吧。”这下没人再推了。'>>
+        <<case 'kept'>>
+          <<lanSwitch 'The server holds out a hand. You walk past it. One of the five says your name aloud. A few people at the bar turn to get a good look at you.' '服务员把手伸过来，你径直走过去。身后有人大声喊了你的名字，吧台那边好几个人都回过头来看你。'>>
+        <<case 'repaid'>>
+          <<lanSwitch 'The money is back with the crew. Marlow is dealing again.' '钱已经回到那几个人手里。马洛又在发牌了。'>>
+      <</switch>><br><br>
+  <</switch>>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
+
+:: Deadwood Reblooms Gold Crew
+<<effects>><<set _gold to maplebirch.get('StreetLife')?.heist.gold, _finale to _gold?.finale>>
+<<if _gold?.open and _finale?.stage is 'closed'>>
+  <<if _finale.outcome is 'kept'>>
+    <<lanSwitch '“They don’t want a drink off you. Five shares. Count them out here and I’ll see they get them.” The server sets the tray between you. ' '“他们不想喝你请的酒。五个人，五份钱。在这儿数清楚，我拿给他们。”服务员把托盘放在你们中间。'>><<printmoney _finale.owed>><br><br>
+    <<if $money gte _finale.owed>>
+      <<icon 'casino/prize-purse.png'>><<lanLink ['Put their shares on the tray', '把他们的份额放进托盘'] $passage>>
+        <<set _owed to _gold.repay()>><<if _owed isnot null>><<money `-_owed` 'pub'>><</if>>
+      <</lanLink>><br><br>
+    <</if>>
+  <<elseif _finale.outcome is 'repaid'>>
+    <<lanSwitch 'Five people count their money. One gives you a nod. The other four are already pulling their chairs back to the table.' '五个人各自数过钱。一个朝你点了点头，其余四个已经把椅子搬回桌边去了。'>><br><br>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>

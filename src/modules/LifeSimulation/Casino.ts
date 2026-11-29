@@ -207,7 +207,16 @@ class Casino {
   }
 
   public get wrenPresent(): boolean {
-    return this.available && this.state.wren_visit && [3, 5].includes(Time.weekDay) && Time.hour >= 22 && C.npc.Wren?.init === 1 && C.npc.Wren.state === 'active' && !V.wrenHeist;
+    return (
+      this.available &&
+      this.state.wren_visit &&
+      [3, 5].includes(Time.weekDay) &&
+      Time.hour >= 22 &&
+      C.npc.Wren?.init === 1 &&
+      C.npc.Wren.state === 'active' &&
+      !V.wrenHeist &&
+      !this.core.get('StreetLife')?.heist.wrenAway
+    );
   }
 
   public get landryPresent(): boolean {

@@ -25,7 +25,8 @@ const destinations = {
     ['Transport Motors', 'Harvest Motors', '丰收街车行'],
     ['Transport School', 'Driving School', '驾校'],
     ['Transport Taxi', 'Taxi Desk', '出租车柜台'],
-    ['Transport Repair', 'Vehicle workshop', '载具维修处']
+    ['Transport Repair', 'Vehicle workshop', '载具维修处'],
+    ['Mer Landing', 'Mer Pier passenger landing', '梅尔码头客船泊位']
   ],
   LifeSimulation: [
     ['Life Simulation Gym', 'Gym', '健身房'],

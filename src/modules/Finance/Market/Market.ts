@@ -41,7 +41,37 @@ export default class Market {
   }
 
   public get sellable(): Record<string, number> {
-    return Object.fromEntries(Object.keys(this.state.brokerage.holdings).map(symbol => [symbol, Math.max(0, this.settled(symbol) - this.orders.reserved(symbol))]));
+    return Object.fromEntries(Object.keys(this.state.brokerage.holdings).map(symbol => [symbol, Math.max(0, this.settled(symbol) - this.reserved(symbol))]));
+  }
+
+  private reserved(symbol: string): number {
+    const pledge = this.state.bank.loan_pledge;
+    return this.orders.reserved(symbol) + (pledge?.symbol === symbol ? pledge.shares : 0);
+  }
+
+  public pledgeLimit(symbol: string, shares: number): number {
+    if (!Number.isSafeInteger(shares) || shares <= 0 || ['ALF', 'RDS'].includes(symbol) || this.canSell(symbol, shares) !== 'ok') return 0;
+    const value = this.state.market.prices[symbol] * shares;
+    return Number.isSafeInteger(value) ? Math.max(0, Math.floor((value - this.fee(value)) / 2)) : 0;
+  }
+
+  public realisePledge(debt: number, day: number): number {
+    const { bank, market, brokerage } = this.state;
+    const pledge = bank.loan_pledge;
+    if (!pledge) return 0;
+    const price =
+      market.history
+        .slice()
+        .reverse()
+        .find(quote => quote.day <= day)?.prices[pledge.symbol] ?? market.prices[pledge.symbol];
+    if (!(price > 0)) return 0;
+    const gross = Math.max(debt + terms.minimumFee, Math.ceil(debt / (1 - terms.feeRate)));
+    const shares = Math.min(pledge.shares, Math.ceil(gross / price));
+    const cash = brokerage.cash;
+    if (this.sellAt(pledge.symbol, shares, price, day, shares) !== 'ok') return 0;
+    const paid = Math.min(debt, brokerage.cash - cash);
+    brokerage.cash -= paid;
+    return paid;
   }
 
   public settled(symbol: string, day = this.day): number {
@@ -146,7 +176,7 @@ export default class Market {
     if (shares > (this.state.brokerage.holdings[symbol] ?? 0)) return 'insufficient-shares';
     const settled = this.settled(symbol, day);
     if (shares > settled) return 'unsettled-shares';
-    if (shares > settled - this.orders.reserved(symbol) + release) return 'reserved-shares';
+    if (shares > settled - this.reserved(symbol) + release) return 'reserved-shares';
     return 'ok';
   }
 

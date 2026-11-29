@@ -20,7 +20,10 @@ class Deviancy {
   }
 
   public discovered(mirror: MirrorId | 'property', propertyId?: string): boolean {
-    return V.Breakthroughs.traits.deviancy && (mirror === 'property' ? Boolean(propertyId && this.mirrors.property[propertyId]) : this.mirrors[mirror] === true);
+    return (
+      V.Breakthroughs.traits.deviancy &&
+      (mirror === 'property' ? Boolean(propertyId && this.mirrors.property[propertyId] && this.breakthroughs.core.get('Finance')?.realEstate.canVisit(propertyId)) : this.mirrors[mirror] === true)
+    );
   }
 
   public enter(): void {
@@ -76,6 +79,7 @@ class Deviancy {
       cond: () => V.Breakthroughs != null,
       action: () => {
         V.Breakthroughs.deviancy.mirror = '';
+        V.Breakthroughs.deviancy.mirror_property = null;
       }
     });
 

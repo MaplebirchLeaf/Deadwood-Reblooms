@@ -1,0 +1,44 @@
+:: Deadwood Reblooms Liner Passing Ship
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if !_sea or $nextPassage or $nextPassageCheck>><<exit>><</if>>
+<<set _cruise to _sea.cruise>>
+<<switch _cruise?.zephyr>>
+  <<case 'day'>>
+    <<lanSwitch 'The sailing ship draws close enough for you to hear the engine under its deck. You raise a hand. The telescope swings from the polished brass rail to your face.' '帆船贴近了。帆底下竟然还有引擎声。你抬手打了个招呼，对面的望远镜这才从锃亮的黄铜栏杆转向你的脸。'>><br><br>
+    <<if _sea.state.zephyr_meeting is 'owner'>>
+      <<lanSwitch '"There ye are!" Zephyr calls. "I remember this ship. Still waiting on that drink, mind!"' '“又是你！”泽菲尔喊道。“这条船我可记得。我那杯酒还没喝上呢！”'>>
+    <<elseif $pirate_rank gte 1>>
+      <<lanSwitch '"Well, if it isn’t me missing deckhand!" Zephyr shouts. "Do they pay ye better over there? Don’t answer that in front of me crew!"' '“我说怎么少了个干活的！”泽菲尔喊道。“那边给的钱多些？算了，别当着我这帮水手的面说！”'>>
+    <<elseif $pirate_intro is 1 or $pirate_rank is 0>>
+      <<lanSwitch '"There’s me minnow!" Zephyr lowers the glass. "Whose deck have ye washed up on this time?"' '“瞧瞧，这不是我们的小鱼吗！”泽菲尔放下望远镜。“这回又漂到谁的船上去了？”'>>
+    <<elseif $smuggler_pub_zephyr is 1>>
+      <<lanSwitch '"The one from the pub!" Zephyr leans over the rail. "Found yourself a berth, then? What did they charge ye?"' '“咱俩在酒馆见过！”泽菲尔探出船舷。“这就搭上船啦？人家收了你多少？”'>>
+    <<elseif $spear_vessel is 'Zephyr'>>
+      <<lanSwitch '"Hah! I know that face." Zephyr peers over the glass. "Brought me anything else worth a look?"' '“哈！这张脸我认得。”泽菲尔从望远镜上头瞧着你。“这回又带了什么好东西？”'>>
+    <<elseif _sea.state.zephyr_meeting is 'hailed'>>
+      <<lanSwitch '"Kept it shiny, I see!" The captain points at the brass rail. "I could use ye on me deck!"' '“嚯，还这么亮！”船长指指你跟前的黄铜栏杆。“我船上正缺你这样的好手！”'>>
+    <<else>>
+      <<lanSwitch '"You there!" The captain lowers the glass. Long black braids hang over one shoulder. "Does the owner make ye polish all that brass?"' '“喂，说你呢！”对面的船长放下望远镜，长长的黑辫搭在一边肩头。“这么多黄铜，你们船东让你一个人擦啊？”'>>
+    <</if>><br><br>
+    <<if _sea.state.zephyr_meeting isnot 'owner'>>
+      <<socialiseicon>><<lanLink ['Say the ship is yours', '告诉船长这船是你的']>>
+        <<if _sea.cruise?.zephyr is 'day'>>
+          <<set _sea.state.zephyr_meeting to 'owner', _sea.cruise.zephyr to 'told'>>
+          <<goto 'Deadwood Reblooms Liner Passing Ship'>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</if>>
+  <<case 'night'>>
+    <<lanSwitch 'A sailor lifts a lantern. "Mind the wash!" From a lit cabin comes a second voice. "Aye, too late for that. Look at me bloody drink!" The sailor turns away. You can still hear the snort.' '对面值更的水手举起提灯。“当心你们船尾的浪！”亮着灯的船舱里又传出一声：“现在才说！瞧瞧，我这杯酒还剩多少！”水手背过身去，你还是听到了那声笑。'>>
+    <<if _sea.state.zephyr_meeting is 'owner' or $pirate_intro is 1 or def $pirate_rank or $smuggler_pub_zephyr is 1 or $spear_vessel is 'Zephyr'>>
+      <<lanSwitch ' You’d know Zephyr’s voice anywhere.' '是泽菲尔。隔着水，你也听得出这个嗓门。'>>
+    <<elseif _sea.state.zephyr_meeting is 'hailed'>>
+      <<lanSwitch ' You remember that voice from across the rail.' '就是上回隔着栏杆喊你的那个嗓门。'>>
+    <</if>><br><br>
+  <<case 'told'>>
+    <<lanSwitch 'You tap your chest. "Mine." The telescope dips. "Yours, eh? Then ye can afford to stand me a drink!" A call of "Captain Zephyr!" comes from the helm. The captain gives you a last wave as the two ships draw apart.' '你指指自己。“我的。”望远镜往下一沉。“你的？那你可请得起我喝一杯！”掌舵的水手喊了声“泽菲尔船长！”两条船渐渐错开，船长回头朝你挥了挥手。'>><br><br>
+<</switch>>
+<<getouticon>><<lanLink ['Step away from the rail', '离开船舷'] 'Deadwood Reblooms Liner Deck'>>
+  <<if _sea.cruise?.zephyr is 'day' and !_sea.state.zephyr_meeting>><<set _sea.state.zephyr_meeting to 'hailed'>><</if>>
+  <<if _sea.cruise and ['day', 'night', 'told'].includes(_sea.cruise.zephyr)>><<unset _sea.cruise.zephyr>><</if>>
+<</lanLink>>

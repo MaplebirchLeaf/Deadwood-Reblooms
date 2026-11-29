@@ -258,6 +258,8 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Smuggler Pub Wren Approach': [{ src: '<<smuggler_pub_wren>>', applybefore: '<<include "Deadwood Reblooms Wren Gold Counters">>', expected: 1 }],
+      'Smuggler Pub Wren Intro Drink': [{ src: '<<if (Time.weekDay is 1', applybefore: '<<include "Deadwood Reblooms Wren Gold Counters">>', expected: 1 }],
       'Ocean Breeze': [
         {
           // 普通咖啡馆菜单的离店选项前，避开 Sam 剧情及昏倒，营业状态由货物入口重验。

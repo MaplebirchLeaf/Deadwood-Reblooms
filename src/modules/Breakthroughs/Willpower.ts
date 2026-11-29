@@ -23,7 +23,7 @@ class Willpower {
   }
 
   public get unlock(): boolean {
-    return !V.Breakthroughs.lock.willpower && this.requirements.every(Boolean);
+    return !V.Breakthroughs.lock.willpower && V.wraithPrison?.state === 'present' && this.requirements.every(Boolean);
   }
 
   public get max(): boolean {

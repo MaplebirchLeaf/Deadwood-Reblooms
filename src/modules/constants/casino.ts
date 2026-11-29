@@ -34,9 +34,11 @@ export interface CasinoOptions {
   holdem: HoldemOptions;
 }
 
+export const salonBuyIns = [25000000, 100000000, 500000000];
+
 export const DEFAULT_CASINO_OPTIONS: CasinoOptions = {
   denominations: [1000000, 500000, 100000, 10000, 2500, 500, 100, 50, 10, 1],
-  exchanges: [500, 5000, 50000, 250000, 500000, 1000000, 5000000, 10000000],
+  exchanges: [500, 5000, 50000, 250000, 500000, 1000000, 5000000, 10000000, ...salonBuyIns],
   blackjack: { bets: [1000, 5000, 25000, 50000, 100000, 500000, 1000000] },
   threeCard: { antes: [1000, 5000, 10000, 100000, 500000], seats: [3, 6, 9] },
   holdem: { buyIns: [50000, 250000, 500000, 2500000, 10000000], seats: [6, 9], bigBlindDivisor: 50 }

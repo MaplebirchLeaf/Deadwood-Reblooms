@@ -1,0 +1,87 @@
+:: Deadwood Reblooms Street Casino Job
+<<effects>><<set _heist to maplebirch.get('StreetLife')?.heist>>
+<<if _heist?.casinoContact>>
+  <<switch _heist.state.casino>>
+    <<case 'idle'>>
+      <<language>>
+        <<option 'EN'>>Landry draws a circle the size of a saucer on the wet table. “Seen the gold counters upstairs on Connudatus Street? Six in a red case. Real gold.” A person in a green jacket gets up from the next table. Landry waits for the door to close. “That’s who you’re meeting. Come to the lounge after ten. You bring the case back here, six hundred’s yours.”
+        <<option 'CN'>>兰德里蘸着桌上的酒水，画了个碟子大的圈。“康努达塔斯街楼上那盒金筹，你见过没？红盒子，六枚。真金。”邻桌一个穿绿夹克的人起身出了门。兰德里等门关上才接着说：“到时候就找那个人。晚上十点以后，在休息区。盒子拿回来，六百镑归你。”
+      <</language>><br><br>
+      <<socialiseicon>><<lanLink ['Agree to meet at the table', '答应去牌桌碰头'] $passage>>
+        <<if _heist.casinoContact and _heist.state.casino is 'idle'>><<set _heist.state.casino to 'agreed'>><</if>>
+      <</lanLink>><br>
+    <<case 'agreed'>>
+      <<lanSwitch '“After ten. Upstairs, by the lounge.” Landry drinks what’s left in the glass.' '“十点以后。楼上，休息区。”兰德里仰头喝干了杯底的酒。'>><br><br>
+      <<socialiseicon>><<lanLink ['Tell Landry you’re out', '告诉兰德里你不去了'] 'Pub Landry'>>
+        <<if _heist.state.casino is 'agreed'>><<set _heist.state.casino to 'idle'>><</if>><<set $phase to 1>>
+      <</lanLink>><br>
+    <<case 'carrying'>>
+      <<lanSwitch 'Landry makes room on the table. “All six?” The envelope beside the glass is thick.' '兰德里把桌面腾出一块来。“六枚都在？”杯子旁边搁着个厚信封。'>><br><br>
+      <<icon 'pound.png'>><<lanLink ['Hand over the case', '把盒子交给兰德里'] $passage>>
+        <<if _heist.casinoContact and _heist.state.casino is 'carrying'>>
+          <<set _heist.state.casino to 'paid'>><<money 60000 'pub'>>
+        <</if>>
+      <</lanLink>><br>
+  <</switch>>
+<<elseif _heist?.state.casino is 'paid' and $location is 'pub'>>
+  <<lanSwitch 'The six counters clink into the lid as Landry counts them. The envelope holds the promised £600.' '兰德里把六枚金筹一一拨进盒盖，叮当作响。信封里是说好的六百镑。'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the bar', '回吧台'] 'Pub'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Wren Gold Counters
+<<if maplebirch.get('StreetLife') and $StreetLife.heist.casino_witness and !$replayScene and !$statFreeze and !$frozenValues>>
+  <<set $StreetLife.heist.casino_witness to false>>
+  <<if $StreetLife.heist.casino is 'returned'>>
+    <<lanSwitch '“I thought you’d make Marlow sweat a little. All that gold in your hands, and you just handed the box back.” Wren raises a glass to you. “Fancy sitting on my side of the table next time?”' '“我还等着看马洛着急呢。金子都到你手里了，你倒好，把盒子往人家手里一搁。”伦恩举杯冲你一笑。“下回打牌，坐我这边怎么样？”'>>
+  <<else>>
+    <<lanSwitch '“Nice catch the other night,” Wren says. “I caught a glass. You caught a box of gold and walked off with it. Next time we swap seats, eh?” Wren drinks to that.' '“那晚你手挺快啊。”伦恩晃晃杯子。“我接住一只酒杯，你接住一盒金子，捧着就走了。下回咱俩换个位置？”说完自己先喝了一口。'>>
+  <</if>><br><br>
+<</if>>
+
+<<set _wren_house to maplebirch.get('StreetLife')?.heist.house.talk()>>
+<<if _wren_house is 'helped'>>
+  <<lanSwitch 'Wren stretches one leg out under the table. “Knee’s all right. Thought you’d gone when that case hit the ground.” Wren pushes the fuller of the two glasses towards you.' '伦恩在桌子底下伸了伸腿。“膝盖没事。听见箱子落地，我还当你走了呢。”桌上两杯酒，伦恩把更满的那杯推给你。'>><br><br>
+<<elseif _wren_house is 'alone'>>
+  <<lanSwitch 'Wren takes the chair nearest the door. “Here will do. Saved yourself a trip up those stairs, didn’t you?” Wren makes room for your glass. “Sit down. Your round.”' '伦恩挑了离门最近的椅子。“这儿就行。上回少爬一趟楼梯，倒是省了你的腿。”伦恩挪开杯子给你腾地方。“坐吧。这轮你请。”'>><br><br>
+<</if>>
+<<if $passage is 'Smuggler Pub Wren Approach' and maplebirch.get('StreetLife')?.heist.house.withWren>>
+  <<socialiseicon 'ask'>><<lanLink ['Tell Wren what Landry offered', '跟伦恩谈谈兰德里的提议'] 'Deadwood Reblooms House Partners'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Casino Prize Case
+<<effects>><<set _heist to maplebirch.get('StreetLife')?.heist, _casino to maplebirch.get('LifeSimulation')?.casino>>
+<<if _heist?.state.casino is 'agreed' and _heist.casinoJob and _heist.gold.late>>
+  <<lanSwitch 'You stand on tiptoe behind the last row of chairs.' '你站在最后一排椅子后面，踮起脚往里看。'>><br><br>
+  <<language>>
+    <<option 'EN'>>The prize table tips with a crack. The person in the green jacket stumbles against you, clutching a red case. For a second the lid hangs open. Six gold counters sit in the velvet. “Here!” The weight lands in your hands.<br><br>
+    “That belongs to the house.” Marlow stands on the other side of the table, one hand out. The music downstairs goes right on playing.
+    <<option 'CN'>>咔嚓一声，奖桌歪倒了。穿绿夹克的人撞到你身上，怀里搂着个红盒子。盒盖颠开了一瞬，绒布上嵌着六枚金筹。“接着！”你手里猛地一沉。<br><br>
+    “这是店里的东西。”隔着倒下的桌子，马洛朝你伸出手。楼下的乐队还在唱。
+  <</language>><br><br>
+  <<if _casino.wrenPresent>>
+    <<lanSwitch 'Across the table, Wren catches a glass before it hits the floor. Wren’s eyes follow Marlow’s outstretched hand.' '桌子那头，伦恩一把接住差点摔碎的酒杯，目光落在马洛伸出的手上。'>><br><br>
+  <</if>>
+  <<icon 'casino/red-case.png'>><<lanLink ['Take the case and leave', '带着盒子离开'] $passage>>
+    <<if _heist.gold.takeCase(true)>>
+      <<set _casino.state.banned_night to _casino.night>>
+      <<crimeUp 1500 'thievery'>><<run _casino.leave()>>
+    <</if>>
+  <</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Give the case to Marlow', '把盒子递给马洛'] $passage>>
+    <<if _heist.gold.takeCase(false)>>
+      <<if C.npc.Marlow.love lt 30>><<set C.npc.Marlow.love to Math.min(30, C.npc.Marlow.love + 2)>><</if>>
+    <</if>>
+  <</lanLink>><br>
+<<elseif _heist?.state.casino is 'carrying'>>
+  <<lanSwitch 'You reach the foot of the stairs with the case held against your ribs. From the landing Marlow calls after you. “Don’t come back tonight.”' '你把盒子夹在肋下，一口气冲到楼梯底。身后传来马洛的声音：“今晚别再让我看见你。”'>><br><br>
+  <<connudatusicon>><<lanLink ['Step out onto Connudatus Street', '走上康努达塔斯街'] 'Connudatus Street'>><<endevent>><</lanLink>><br>
+<<else>>
+  <<if _heist?.state.casino is 'returned'>>
+    <<lanSwitch 'Marlow counts to six under one breath. “All here. Thanks.” By the time you look round, the green jacket is gone.' '马洛嘴唇微动，一口气数到六。“都在。谢了。”你回头再找，那件绿夹克早没影了。'>><br><br>
+  <</if>>
+  <<if _casino>>
+    <<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
+  <<else>>
+    <<connudatusicon>><<lanLink ['Back to Connudatus Street', '回康努达塔斯街'] 'Connudatus Street'>><</lanLink>>
+  <</if>>
+<</if>>

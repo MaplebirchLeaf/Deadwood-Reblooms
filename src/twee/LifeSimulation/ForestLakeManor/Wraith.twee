@@ -1,16 +1,16 @@
 :: Deadwood Reblooms Forest Lake Manor Reflection
 <<location 'deadwood_forest_lake_manor'>><<effects>>
 <<if Weather.isFrozen('lake')>>
-  <<lanSwitch 'Something pale moves under the ice. You take your hand off the rail. The hand below stays where it is.' '冰底下有个发白的影子。你松开栏杆，底下那只手却没动。'>>
+  <<lanSwitch 'You lift your hand from the rail. Under the ice, a pale hand still grips it. A face turns up towards you.' '你松开栏杆。冰底下，一只苍白的手还紧紧攥着它。一张脸慢慢仰了起来。'>>
 <<else>>
   <<lanSwitch 'The ripples die away between the posts. There’s a face beside yours in the water. You look over your shoulder. The boards are empty.' '桥桩间的水纹散开了。水里有张脸挨着你的倒影。你回头看了一眼，身后的木板上空无一人。'>>
 <</if>>
 <<if $wraith.seen gte 3>>
-  <<lanSwitch ' You recognise the pale face that’s been following you.' '你认出来了。一路跟着你的就是这张苍白的脸。'>>
-<<else>>
+  <<lanSwitch ' You know that face. It’s the wraith.' '你认得这张脸。又是那个怨灵。'>>
+<<elseif $wraith.seen gte 1>>
   <<lanSwitch ' Something about that face is familiar.' '这张脸，你好像在哪儿见过。'>>
 <</if>>
-<<if $wraith.state is 'active' and !$necklaceThief and ($museumAntiques?.antiques?.antiqueivorynecklace ?? 'notFound') is 'notFound'>>
+<<if $wraith.state is 'active' and !$necklaceThief and $museumAntiques.antiques.antiqueivorynecklace is 'notFound'>>
   <<lanSwitch ' Its hand closes over something at its throat. Blue stones glint between its fingers.' '一只手拢住了颈间的东西，几颗蓝宝石在指缝里闪了一下。'>>
 <<else>>
   <<lanSwitch ' Its fingers feel along its bare throat. Then it reaches up towards you.' '那只手在空荡荡的颈间摸了摸，转而朝你伸来。'>>
@@ -29,6 +29,16 @@
   <span class='wraith'><<lanSwitch '“Thief. Give it back.”' '“小偷。还给我。”'>></span>
 <<elseif $necklaceThief is 'diver' or $wraith.state is 'despair'>>
   <span class='wraith'><<lanSwitch '“My necklace. Have you seen it?”' '“我的项链……你看见它了吗？”'>></span>
+<<elseif $wraith.offspring is 'alive'>>
+  <span class='wraith'><<lanSwitch '“Keep them safe.”' '“看好孩子。”'>></span>
+<<elseif $wraith.seen gte 3 and C.npc['Ivory Wraith'].love gte 5>>
+  <<if C.npc['Ivory Wraith'].lust gte 10>>
+    <span class='wraith'><<lanSwitch '“Look at us.”' '“看看我们。”'>></span>
+    <<lanSwitch ' In the water, both mouths move.' '水里的两张嘴同时动了。'>>
+  <<else>>
+    <span class='wraith'><<lanSwitch '“Stay.”' '“留下。”'>></span>
+    <<lanSwitch ' You try to lift your hand from the rail. For a moment your fingers won’t open.' '你想松开栏杆，手指却怎么也掰不开。'>>
+  <</if>>
 <<else>>
   <span class='wraith'><<lanSwitch '“Kneel.”' '“跪下。”'>></span>
 <</if>>

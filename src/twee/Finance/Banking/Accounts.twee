@@ -218,6 +218,7 @@
     <<lanSwitch '30-day personal loan' '30 天个人贷款'>>：<<= (maplebirch.get("Finance").loanProducts[2].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>>
     <<deadwood-reblooms-card 'Borrowing and repayment' '借款与还款'>>
       <<if $Finance.bank.loan_debt gt 0>>
+        <<if $Finance.bank.loan_pledge>><<lanSwitch 'Pledged shares: ' '质押股份：'>><<= $Finance.bank.loan_pledge.symbol>> × <<= $Finance.bank.loan_pledge.shares>><br><</if>>
         <<lanSwitch 'Payoff today: ' '今日结清金额：'>><<deadwood-reblooms-finance-money `maplebirch.get('Finance').loanPayoff`>><br>
         <span class='blue'><<lanSwitch 'Repay the existing loan before taking out another.' '须结清现有贷款后才能再次借款。'>></span><br>
       <<else>>
@@ -247,12 +248,14 @@
       <</lanLink>>
       <<lanLink ["Repay loan", "偿还贷款"]>>
         <<set _finance_result to maplebirch.get("Finance").repayLoan(_finance_loan_amount)>>
+        <<if _finance_result is 'ok'>><<run updateMoment()>><</if>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
       <</lanLink>>
       <<lanLink ['Repay loan in full', '还清贷款']>>
         <<set _finance_result to maplebirch.get("Finance").repayLoan(maplebirch.get("Finance").loanPayoff / 100)>>
+        <<if _finance_result is 'ok'>><<run updateMoment()>><</if>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -404,6 +407,9 @@
   <<icon 'finance/bank-counter.png'>><<lanLink ['Return to banking', '返回银行'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
 <<elseif Time.weekDay gte 2 && Time.weekDay lte 6 && Time.hour gte 9 && Time.hour lt 17>>
   <strong><<lanSwitch 'Personal loan' '个人贷款'>></strong><br>
+  <<if $Finance.brokerage.opened and !$Finance.bank.loan_debt>>
+    <<icon 'finance/securities-account.png'>><<lanLink ['Borrow against shares', '用持股借款'] 'Deadwood Reblooms Financial Centre Share Loan'>><</lanLink>><br>
+  <</if>>
   <<deadwood-reblooms-adrian-greeting>>
   <div id='deadwood-reblooms-finance-result' role='status' aria-live='polite'></div>
   <div id='deadwood-reblooms-finance-bank-loan-panel'><<deadwood-reblooms-finance-bank-loan-panel>></div>
@@ -440,7 +446,7 @@
     贝利放下笔。“行。”<<he>>把表格推过来。“签这儿。房租先从账户里扣，差多少你拿现金补。”
 <</language>>
 <br><br>
-<<lanLink ['Authorise bank payments', '授权银行扣款'] 'Deadwood Reblooms Bailey Bank Account Authorised'>><</lanLink>><br>
+<<lanLink ['Authorise bank payments', '授权银行扣款'] 'Deadwood Reblooms Bailey Bank Account Authorised'>><</lanLink>><br><br>
 <<lanLink ['Leave without signing', '先不签字'] 'Orphanage'>><</lanLink>><br>
 
 :: Deadwood Reblooms Bailey Bank Account Authorised

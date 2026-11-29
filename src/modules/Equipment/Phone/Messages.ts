@@ -156,7 +156,7 @@ export default class Messages {
   }
 
   public flirtReady(contact: string): boolean {
-    if (!this.phone.has(contact) || !(contact === 'Mason' ? this.phone.contacts.questions(contact).includes('flirt') : window.isLoveInterest(contact))) return false;
+    if (!this.phone.has(contact) || !(['Mason', 'Remy', 'Gwylan'].includes(contact) ? this.phone.contacts.questions(contact).includes('flirt') : window.isLoveInterest(contact))) return false;
     const latest = this.thread(contact)
       .filter(message => message.topic === 'flirt' && message.reply)
       .at(-1);
@@ -264,7 +264,7 @@ export default class Messages {
     if (!this.phone.ready || !this.phone.has(contact) || !this.phone.contacts.get(contact)?.present()) return;
     const last = this.thread(contact)
       .reverse()
-      .find(message => message.topic === 'chat' && !!message.answer && !!message.reply && !!this.phone.contacts.line(contact, 'meet_' + message.answer, message.reply));
+      .find(message => ['chat', 'flirt', 'tease'].includes(message.topic) && !!message.answer && !!message.reply && !!this.phone.contacts.line(contact, 'meet_' + message.answer, message.reply));
     if (!last || last.discussed || last.answered_at === undefined || last.answered_at > Time.date.timeStamp) return;
     if (new DateTime(last.answered_at).dayDifference(Time.date) <= 3) return last;
   }

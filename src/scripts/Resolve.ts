@@ -76,7 +76,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
           applyafter: '<<deadwood-reblooms-psyche-sleep>>',
           expected: 1
         },
-        { src: '<<set $wraith.nightmare to 2>>', applyafter: '<<dread 200>><<sanity -30>>', expected: 1 }
+        { src: '<<set _wraithinterrupt to 1>>', applyafter: '<<dread 200>><<sanity -30>>', expected: 1 }
       ],
       'Widgets Temple': [
         {

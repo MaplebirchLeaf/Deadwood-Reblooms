@@ -1,9 +1,18 @@
 import type Transport from '../Transport';
+import Random from '../DeadwoodReblooms/Random';
 
 type Port = 'Mer Pier' | 'Beach';
 type Vessel = 'coastal-ferry' | 'cabin-launch' | 'ocean-liner';
+const courses = {
+  headland: { cost: 18000, minutes: 45 },
+  bay: { cost: 42000, minutes: 120 }
+} as const;
+type Course = keyof typeof courses;
+
 export interface SeaState {
   berth: Port | null;
+  liner?: 'Mer Pier' | { course: Course; due: number; zephyr?: 'sail' | 'day' | 'night' | 'told' };
+  zephyr_meeting?: 'hailed' | 'owner';
   voyage: { vessel: Vessel; from: Port; to: Port; deck?: 'rail' | 'saloon' } | null;
 }
 
@@ -16,6 +25,8 @@ const sailings = {
 export default class Sea {
   public readonly sailings = sailings;
   public readonly price = 1800000;
+  public readonly linerPrice = 240000000;
+  public readonly courses = courses;
 
   constructor(private readonly transport: Transport) {}
 
@@ -44,15 +55,19 @@ export default class Sea {
     return vessel === 'coastal-ferry' && Time.hour >= 7 && Time.hour < 21;
   }
 
+  public canPay(pennies: number): boolean {
+    return this.transport.core.get('Finance')?.canPay(pennies, 'transport') ?? V.money >= pennies;
+  }
+
   private pay(pennies: number): boolean {
-    if (V.money < pennies) return false;
+    if (!this.canPay(pennies)) return false;
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${pennies} 'transport'>>`);
     return true;
   }
 
-  public buy(): boolean {
-    if (this.port !== 'Mer Pier' || !this.open || this.state.berth || this.state.voyage || !this.pay(this.price)) return false;
-    this.state.berth = 'Mer Pier';
+  public buy(boat: 'berth' | 'liner' = 'berth'): boolean {
+    if (this.port !== 'Mer Pier' || !this.open || this.state.voyage || this.state[boat] || !this.pay(boat === 'liner' ? this.linerPrice : this.price)) return false;
+    this.state[boat] = 'Mer Pier';
     return true;
   }
 
@@ -80,8 +95,50 @@ export default class Sea {
     return voyage.to;
   }
 
-  /** 强制剧情带离海面时保留小艇最后靠泊处，并释放未完成的船程。 */
+  public get cruise() {
+    const liner = this.state.liner;
+    return liner && typeof liner === 'object' ? liner : undefined;
+  }
+
+  /** 到外湾航程中点还剩几分钟，驶过后为负。 */
+  public get minutesToBay(): number | undefined {
+    const cruise = this.cruise;
+    if (cruise?.course !== 'bay' || this.interrupted) return;
+    return Math.ceil((cruise.due - Time.date.timeStamp) / TimeConstants.secondsPerMinute) - courses.bay.minutes / 2;
+  }
+
+  public get sailInSight(): boolean {
+    const minutes = this.minutesToBay;
+    return this.cruise?.zephyr === 'sail' && this.calm && minutes !== undefined && minutes <= 0 && minutes > -15;
+  }
+
+  private get interrupted(): boolean {
+    return !!(V.nextPassage || V.nextPassageCheck || V.eventforced || V.replayScene || V.statFreeze || V.frozenValues);
+  }
+
+  public castOff(course: Course): boolean {
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Liner Bridge' || this.state.liner !== 'Mer Pier' || !this.open || !this.calm || !Object.hasOwn(courses, course)) return false;
+    const { cost, minutes } = courses[course];
+    if (!this.pay(cost)) return false;
+    this.state.liner = { course, due: Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute };
+    if (course === 'bay' && !V.pirate_journey && Random.current.roll(1, 3) === 1) this.state.liner.zephyr = 'sail';
+    return true;
+  }
+
+  /** 船员按预计时间靠港，途中在客舱度过的时间也计入航程。 */
+  public dock(): boolean {
+    const cruise = this.cruise;
+    if (!cruise || this.transport.core.passage.title !== 'Deadwood Reblooms Liner Bridge' || this.interrupted) return false;
+    const minutes = Math.max(0, Math.ceil((cruise.due - Time.date.timeStamp) / TimeConstants.secondsPerMinute));
+    this.state.liner = 'Mer Pier';
+    if (minutes) this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
+    return true;
+  }
+
   public enter(passage: string): void {
-    if (V.Transport?.sea?.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing'].includes(passage)) this.state.voyage = null;
+    const sea = V.Transport?.sea;
+    if (!sea) return;
+    if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing'].includes(passage)) sea.voyage = null;
+    if (sea.liner && typeof sea.liner === 'object' && Time.date.timeStamp >= sea.liner.due) sea.liner = 'Mer Pier';
   }
 }

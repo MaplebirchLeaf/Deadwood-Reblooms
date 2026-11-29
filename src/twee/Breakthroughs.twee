@@ -34,7 +34,7 @@
   <<elseif _mirror_return is 'kylar'>>
     <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Kylar'>><</lanLink>>
   <<elseif _mirror_return and _mirror_return.startsWith('property:')>>
-    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Property'>><</lanLink>>
+    <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Deviancy Mirror Property'>><<set $Breakthroughs.deviancy.mirror_property to null>><</lanLink>>
   <<else>>
     <<lanLink ['Continue', '继续'] 'Bedroom'>><<set $location to 'home'>><<set $outside to 0>><</lanLink>>
   <</if>>
@@ -46,7 +46,7 @@
   <<if _args[0] and $Breakthroughs.deviancy.mirror and $Breakthroughs.deviancy.mirror isnot _args[0]>>
     <<earnFeat 'Beyond the Mirror'>>
   <</if>>
-  <<set $Breakthroughs.deviancy.mirror to ''>>
+  <<set $Breakthroughs.deviancy.mirror to '', $Breakthroughs.deviancy.mirror_property to null>>
 <</widget>>
 
 <!-- 属性达到第七级上限后，显示本轮实际获得的特质，属性突破提示仍由各自场景负责。 -->
@@ -259,10 +259,11 @@
       <<mirroricon 'blood'>><<lanLink ['Step through the eerie mirror', '穿过诡异镜面']>>
         <<if !$_mirror_used and $passage is $_mirror_source and maplebirch.get('Breakthroughs')?.deviancy.mirrorOpen
             and maplebirch.get('Breakthroughs').deviancy.discovered($_mirror, $_mirror_property)
-            and ($_mirror isnot 'property' or (maplebirch.get('Finance')?.realEstate.current?.id is $_mirror_property and maplebirch.get('Finance').realEstate.owns($_mirror_property)))
+            and ($_mirror isnot 'property' or maplebirch.get('Finance')?.realEstate.current?.id is $_mirror_property)
             and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
           <<set $_mirror_used to true, $Breakthroughs.deviancy.mirror to $_mirror is 'property' ? 'property:' + $_mirror_property : $_mirror>>
-          <<if $_mirror is 'property'>><<set $Breakthroughs.deviancy.mirror_property to $_mirror_property>><</if>>
+          <<set $Breakthroughs.deviancy.mirror_property to null>>
+          <<unset $mirrorMenu $bodywritingSet>><<postMirror>>
           <<run maplebirch.get('Breakthroughs').deviancy.enter()>>
           <<goto 'Deadwood Reblooms Deviancy Mirror Enter'>>
         <</if>>
@@ -292,9 +293,7 @@
   <</if>>
   <<for _property range (maplebirch.get("Finance")?.realEstate.properties ?? [])>>
     <<set $_coordinates to _mirror_locations['property:' + _property.id]>>
-    <<if $_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)
-      and maplebirch.get("Finance").realEstate.owns(_property.id)
-      and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+    <<if $_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)>>
       <<run $_mirror_targets.push({
         north: $_coordinates.north,
         east: $_coordinates.east,
@@ -360,11 +359,9 @@
     <<for _property range (maplebirch.get("Finance")?.realEstate.properties ?? [])>>
       <<capture _property>>
         <<set _mirror_coordinates to _mirror_locations['property:' + _property.id]>>
-        <<if _mirror_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)
-          and maplebirch.get("Finance").realEstate.owns(_property.id)
-          and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+        <<if _mirror_coordinates and maplebirch.get("Breakthroughs").deviancy.discovered('property', _property.id)>>
           <<if $tentnorth is _mirror_coordinates.north and $tenteast is _mirror_coordinates.east>>
-            <<mirroricon 'blood'>><<lanLink [_property.mirror_label.EN, _property.mirror_label.CN] 'Deadwood Reblooms Deviancy Mirror Property'>>
+            <<icon `'property/' + _property.id + '-mirror.png'`>><<lanLink [_property.mirror_label.EN, _property.mirror_label.CN] 'Deadwood Reblooms Deviancy Mirror Property'>>
               <<set $Breakthroughs.deviancy.mirror_property to _property.id>>
             <</lanLink>>
             <br>
@@ -410,8 +407,9 @@
 
 <!-- 意志突破入口：条件满足时允许再次潜向符文。 -->
 <<widget 'deadwood-reblooms-willpower-unlock'>>
-  <<if maplebirch.get("Breakthroughs").willpower.unlock>>
-    <<swimicon 'down'>><<lanLink ["Dive towards the rune again", "再次潜向符文"] "Deadwood Reblooms Willpower Unlock 1">><<wraith_pass 2>><</lanLink>>
+  <<set $_rune_choice to document.querySelector('#passage-content a:is([data-passage="Lake Ruin Lichen Eat"], [data-passage^="Lake Ruin Prison "][data-passage$=" Resist"])')>>
+  <<if $_rune_choice and maplebirch.get("Breakthroughs").willpower.unlock>>
+    <<swimicon 'down'>><<lanLink ["Dive towards the rune again", "再次潜向符文"] "Deadwood Reblooms Willpower Unlock 1">><<endevent>><<wraith_pass 2>><</lanLink>>
     <br>
   <</if>>
 <</widget>>

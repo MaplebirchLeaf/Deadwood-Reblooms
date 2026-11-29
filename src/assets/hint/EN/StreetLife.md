@@ -100,9 +100,17 @@ Work with Grant to take cases from the station board. It rotates daily, giving e
 - **Bailey**: Jobs, confiscations and threats connect with factories and rent (original office or flats); negotiation uses English, economic standing or independence (street standing alone does not clear old debt).
 - **Mickey**: After Landry's introduction, ask at the Harvest Street pub about deliveries, crew or reputation; once bank prep is ready, pay Mickey **09:00–18:00** to check one part of the plan.
 
+## The gold counter heist
+
+Once you’ve met Marlow and earned Landry’s trust, speak to Landry at the Harvest Street pub. Meet the green jacket in the casino lounge after 10 pm. Taking the red case leaves evidence of theft and gets you barred for the night. Landry pays **£600** on delivery. You can also hand the case back to Marlow. If Wren saw what you did, it may come up over a drink at the smugglers’ pub.
+
+After the red case has gone to Marlow or Landry, return to Landry if you know Wren from the smugglers’ pub. The house keeps **£1,200,000** in notes for the high-limit room. Landry will take the money. Ask Wren in person at the pub at dusk on a weekend. Once Wren agrees, look for your partner upstairs on a Tuesday or Thursday after ten, on a night when Wren is playing there. You can call it off, warn Marlow, or rob the house. Taking one or both cases affects the crime and your share. Landry pays a third of what you actually bring back.
+
+The server in the green jacket has a separate claim. Meet the floor crew in the lounge on a later casino night, get the stub from the cashier, or speak to the old dealer in the lounge after ten. One witness can secure a **£600** settlement. Both together can recover the full **£3,000**. The six shares belong to the crew.
+
 ## The bank heist
 
-Target: **financial centre bank**. Requires all three arrangements settled, Finance enabled, **70** street standing, Landry and Wren met (Wren ≥ **20** affection; Landry ≥ **60** affection, **25** original blackbox tasks, or <span class="gold">£8,000</span> fencing earnings; confirmed betrayal blocks). Arrange a private meeting, then continue at the smuggler's pub (**09:00–18:00**):
+Target: **financial centre bank**. Requires the three smaller arrangements settled, Finance enabled, **70** street standing, Landry and Wren met (Wren ≥ **20** affection; Landry ≥ **60** affection, **25** original blackbox tasks, or <span class="gold">£8,000</span> fencing earnings; confirmed betrayal blocks). Arrange a private meeting, then continue at the smuggler's pub (**09:00–18:00**):
 
 1. Plan with Landry and Wren → opens **harbour pay chest** and **civic reception** (visit scenes, report actual outcome at the pub).
 2. Choose quiet or forceful approach, check bank info, prep supplies and rehearse (English, maths, science, housekeeping, skulduggery and condition affect quality; a working packaging factory helps supplies).

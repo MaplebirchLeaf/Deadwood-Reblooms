@@ -7,29 +7,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-casino-balance'>>
-  <<icon 'casino/chips.png'>><<language>>
-    <<option 'EN'>>
-      Chips: <span class='gold'>£<<print Number((maplebirch.get('LifeSimulation').casino.chips / 100).toFixed(2))>></span>.
-    <<option 'CN'>>
-      你有价值 <span class='gold'>£<<print Number((maplebirch.get('LifeSimulation').casino.chips / 100).toFixed(2))>></span> 的筹码。
-  <</language>><br>
-  <<set $_chip_stacks to maplebirch.get('LifeSimulation').casino.chipStacks>>
-  <<for $_index, $_stack range $_chip_stacks>>
-    <<if $_index gt 0>>
-      ·
-    <</if>>
-    <span class='gold'>£<<= Number(($_stack.value / 100).toFixed(2))>></span> × <<= $_stack.count>>
-  <</for>><br>
-  <<if maplebirch.get('LifeSimulation').casino.chips gte 1000000>>
-    <<language>>
-      <<option 'EN'>>
-        The cashier pushes the smaller piles aside and counts out the high-value chips.
-        <<if maplebirch.get('LifeSimulation').casino.open>>A dealer looks up from the nearest table.<<else>>The cashier pulls the counter lamp closer to finish the count.<</if>>
-      <<option 'CN'>>
-        柜员把零散的筹码推到一旁，点出几枚大额筹码。
-        <<if maplebirch.get('LifeSimulation').casino.open>>最近那张桌子的荷官抬头看了你一眼。<<else>>柜员把台灯拉近，继续清点。<</if>>
-    <</language>><br>
-  <</if>><br>
+  <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney `maplebirch.get('LifeSimulation').casino.chips`>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-casino-cashout'>>
@@ -43,7 +21,12 @@
 <<widget 'deadwood-reblooms-casino-cashier'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<deadwood-reblooms-casino-balance>>
-  <<lanSwitch 'Cash: ' '现金：'>><span class='gold'>£<<print Number(($money / 100).toFixed(2))>></span>
+  <<if $_casino.chips gt 0>>
+    <<for $_index, $_stack range $_casino.chipStacks>>
+      <<if $_index gt 0>> · <</if>><<printmoney $_stack.value>> × <<= $_stack.count>>
+    <</for>><br>
+  <</if>>
+  <<lanSwitch 'Cash: ' '现金：'>><<printmoney $money>>
     <<if $_casino.bankAvailable>>
       · <<lanSwitch 'Available in bank: ' '银行可用余额：'>><<printmoney `maplebirch.get('Finance').availableBank`>>
     <</if>>
@@ -62,6 +45,7 @@
       <<set _exchange_amount to Number(_cashier.amount), _exchange_method to _cashier.method>>
       <<if maplebirch.get('LifeSimulation').casino.exchange(_exchange_amount, _exchange_method)>>
         <<money `-_exchange_amount` 'deadwoodCasino' `{recordOnly: _exchange_method === 'bank'}`>>
+        <<run updateMoment()>>
         <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
         <<replace '#deadwood-reblooms-casino-cashier-result'>><span class='green'><<lanSwitch 'The cashier hands you the chips.' '柜台后的人把筹码递给你。'>></span><</replace>>
       <<else>>
@@ -88,7 +72,7 @@
   <</if>>
   <<if $_casino.chips gt 0 or $_casino.holdem.state.joined>>
     <<icon 'pound.png'>><<lanLink ['Redeem all chips', '兑回全部筹码']>>
-      <<deadwood-reblooms-casino-cashout _cashier.method>>
+      <<deadwood-reblooms-casino-cashout _cashier.method>><<run updateMoment()>>
       <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
       <<replace '#deadwood-reblooms-casino-cashier-result'>><span class='green'><<lanSwitch `_cashier.method === 'bank' ? 'Your chips have been returned to your bank account.' : 'The cashier counts your cash into your hand.'` `_cashier.method === 'bank' ? '筹码已兑回你的银行账户。' : '柜台后的人把兑回的现金点到你手里。'`>></span><</replace>>
     <</lanLink>><br>
@@ -145,6 +129,7 @@
     <<if $_turn.chips isnot 0>>
       <<run maplebirch.get('LifeSimulation').casino.adjustChips($_turn.chips)>>
     <</if>>
+    <<if $_turn.mode is 'holdem' and $_turn.action is 'join'>><<run updateMoment()>><</if>>
     <<if $_turn.minutes gt 0>>
       <<pass $_turn.minutes>>
     <</if>>
@@ -257,6 +242,7 @@
   <<deadwood-reblooms-casino-atmosphere>>
   <<deadwood-reblooms-casino-balance>>
   <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
+  <<icon 'casino/plaque.png'>><<lanLink ['High-limit room', '大额厅'] 'Deadwood Reblooms Casino Salon'>><</lanLink>><br>
   <<icon 'casino/poker-chips.png'>><<lanLink ["Texas hold'em", '德州扑克'] 'Deadwood Reblooms Life Simulation Holdem'>><</lanLink>><<note `lanSwitch('6/9 seats', '6/9人桌')` 'blue'>><br>
   <<icon 'casino/three-card-poker.png'>><<lanLink ['Zha Jin Hua', '炸金花'] 'Deadwood Reblooms Life Simulation Three Card'>><</lanLink>><<note `lanSwitch('3/6/9 seats', '3/6/9人桌')` 'blue'>><br>
   <<icon 'casino/blackjack.png'>><<lanLink ['Blackjack table', '二十一点牌桌'] 'Deadwood Reblooms Life Simulation Blackjack'>>
@@ -289,7 +275,7 @@
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
 <<set _cashier to {amount: maplebirch.get('LifeSimulation').casino.options.exchanges[0], method: 'cash', amounts: {}}>>
 <<for _amount range maplebirch.get('LifeSimulation').casino.options.exchanges>>
-  <<set _cashier.amounts['£' + Number((_amount / 100).toFixed(2))] to _amount>>
+  <<set _cashier.amounts[formatMoney(_amount)] to _amount>>
 <</for>>
 <<language>>
   <<option 'EN'>>
@@ -299,10 +285,20 @@
 <</language>><br><br>
 <div id='deadwood-reblooms-casino-cashier'><<deadwood-reblooms-casino-cashier>></div>
 <div id='deadwood-reblooms-casino-cashier-result' role='status'></div><br>
+<<if maplebirch.get('Finance') and (Object.values($Finance.real_estate.owned).includes(true) or Object.values($Finance.brokerage.holdings).some(count => count > 0))>>
+  <<linkreplace `lanSwitch('Ask about putting up an asset', '问能不能用资产换筹码')`>><<lanSwitch '“Deeds and shares? Take the paperwork to the financial centre. I can take a debit card here.”' '“房契、股票？带上凭证去金融中心办。我这儿能刷借记卡。”'>><</linkreplace>><br>
+<</if>>
+<<set _gold to maplebirch.get('StreetLife')?.heist.gold>>
+<<if _gold?.open and _gold.finale?.stage is 'claims' and !_gold.finale.slips.includes('cashier')>>
+  <<icon 'casino/draw-ticket.png'>><<lanLink ['Ask for the floor’s receipt', '问楼面那张收据'] 'Deadwood Reblooms Gold Cashier'>><<run _gold.sign('cashier')>><</lanLink>><br>
+<</if>>
 <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Life Simulation Casino'>><</lanLink>><br>
 
 :: Deadwood Reblooms Life Simulation Holdem
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
+<<if maplebirch.get('LifeSimulation').casino.holdem.highLimit>>
+  <<icon 'casino/plaque.png'>><<lanLink ['Back to your seat in the high-limit room', '回大额厅的座位'] 'Deadwood Reblooms Casino Salon'>><</lanLink>><br>
+<<else>>
 <<language>>
   <<option 'EN'>>
     Marlow stacks the chips beside the deck. "Two cards each, five in the middle. You play with the chips you have in front of you. No buying more until the hand is over." The dealer button lies next to the cards.
@@ -318,7 +314,8 @@
     这局没法接着打了。剩下的筹码可以拿去柜台换钱。
 <</language>></span><br><br><</if>>
 <</deadwood-reblooms-dynamicblock>>
-<<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Holdem Rules'>><</lanLink>><br>
+<<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Holdem Rules'>><</lanLink>><br><br>
+<</if>>
 <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Life Simulation Casino'>><</lanLink>><br>
 
 :: Deadwood Reblooms Life Simulation Three Card
@@ -338,7 +335,7 @@
     这局没法接着打了。现在离席，已经押下的筹码就拿不回来了。
 <</language>></span><br><br><</if>>
 <</deadwood-reblooms-dynamicblock>>
-<<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Three Card Rules'>><</lanLink>><br>
+<<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Three Card Rules'>><</lanLink>><br><br>
 <<getouticon>><<lanLink ['Leave the table', '离开牌桌'] 'Deadwood Reblooms Life Simulation Casino'>><<run maplebirch.get('LifeSimulation').casino.adjustChips(maplebirch.get('LifeSimulation').casino.threeCard.leave())>><</lanLink>><br>
 
 :: Deadwood Reblooms Casino Holdem Rules
@@ -358,7 +355,7 @@
     <b>牌型大小</b><br>“从自己的两张底牌与五张公共牌中选最强五张。由大到小：同花顺、四条、葫芦、同花、顺子、三条、两对、一对、高牌。A2345 是最小顺子，花色不分大小。最强手牌相同则平分各自有资格争夺的底池，分不尽的便士从庄位左侧起顺时针分配。”<br><br>
     <b>结算与离席</b><br>“赌馆从有人争夺的底池抽取 5%，每局最多三个大盲。未被跟注而退回的钱不抽水。一局中途离席视为弃牌，剩余筹码会退回给你。到柜台可兑回现金，也可转回银行账户。”
 <</language>><br><br>
-<<getouticon>><<lanLink ['Return to the table', '返回牌桌'] 'Deadwood Reblooms Life Simulation Holdem'>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the table', '返回牌桌'] `$passage === 'Deadwood Reblooms Casino Salon Rules' ? 'Deadwood Reblooms Casino Salon' : 'Deadwood Reblooms Life Simulation Holdem'`>><</lanLink>><br>
 
 :: Deadwood Reblooms Casino Three Card Rules
 <<language>>

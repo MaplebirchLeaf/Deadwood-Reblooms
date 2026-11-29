@@ -44,6 +44,8 @@ export type FinanceResult =
   | 'share-limit'
   | 'market-closed';
 
+type SharePledge = { symbol: string; shares: number };
+
 type AccountTier = 'current' | 'preferred' | 'premier';
 type PaymentMethod = 'cash' | 'debit' | 'credit';
 
@@ -74,6 +76,7 @@ interface BankState {
   loan_interest_last_day: number;
   loan_missed_payments: number;
   loan_project: BusinessProject | null;
+  loan_pledge: SharePledge | null;
   factory_funding: Partial<Record<number, { amount: number; spent: number }>>;
 }
 
@@ -221,6 +224,7 @@ const DEFAULT_FINANCE_STATE: FinanceState = {
     loan_interest_last_day: -1,
     loan_missed_payments: 0,
     loan_project: null,
+    loan_pledge: null,
     factory_funding: {}
   },
   brokerage: {
@@ -568,14 +572,35 @@ class Finance extends Module {
     return this.openLoan(amount, 30, { project, site });
   }
 
-  private openLoan(amount: unknown, term: unknown, funding?: { project: BusinessProject; site?: number }): FinanceResult {
+  public takeShareLoan(symbol: string, count: unknown, amount: unknown): FinanceResult {
+    if (!this.state.brokerage.opened) return 'brokerage-required';
+    if (
+      V.passage !== 'Deadwood Reblooms Financial Centre Share Loan' ||
+      V.replayScene ||
+      V.statFreeze ||
+      V.frozenValues ||
+      V.possessed ||
+      this.core.get('StreetLife')?.heist.bankClosed ||
+      Time.weekDay < 2 ||
+      Time.weekDay > 6 ||
+      Time.hour < 9 ||
+      Time.hour >= 17
+    )
+      return 'market-closed';
+    this.market.advance(Finance.currentDay);
+    const shares = Number(count);
+    if (!this.market.pledgeLimit(symbol, shares)) return 'insufficient-shares';
+    return this.openLoan(amount, 30, undefined, { symbol, shares });
+  }
+
+  private openLoan(amount: unknown, term: unknown, funding?: { project: BusinessProject; site?: number }, pledge?: SharePledge): FinanceResult {
     const bank = this.state.bank;
     if (!bank.opened) return 'bank-required';
     if (bank.credit_missed_payments > 0 || this.state.collection.amount > 0) return 'credit-overdue';
     if (bank.loan_debt > 0) return 'loan-outstanding';
     const value = Finance.toPennies(amount);
     if (value == null) return 'invalid-amount';
-    if (value > this.accountLimits.loan) return 'loan-limit';
+    if (value > (pledge ? this.market.pledgeLimit(pledge.symbol, pledge.shares) : this.accountLimits.loan)) return 'loan-limit';
     const days = Number(term);
     const product = this.loanProducts.find(option => option.days === days);
     if (!product) return 'invalid-term';
@@ -595,6 +620,7 @@ class Finance extends Module {
     bank.loan_interest_last_day = Finance.currentDay;
     bank.loan_missed_payments = 0;
     bank.loan_project = funding?.project ?? null;
+    bank.loan_pledge = pledge ?? null;
     return 'ok';
   }
 
@@ -829,6 +855,7 @@ class Finance extends Module {
 
   private static clearLoan(bank: BankState): void {
     bank.loan_project = null;
+    bank.loan_pledge = null;
     bank.loan_debt = 0;
     bank.loan_payment = 0;
     bank.loan_rate = 0;
@@ -894,7 +921,8 @@ class Finance extends Module {
         bank.loan_missed_payments++;
         // 两期不足额后转交追偿，原贷款清账，避免继续重复计息和扣款。
         if (bank.loan_missed_payments >= 2) {
-          this.collection.add(bank.loan_debt, 'bank', day);
+          const remaining = bank.loan_debt - this.market.realisePledge(bank.loan_debt, day);
+          if (remaining > 0) this.collection.add(remaining, 'bank', day);
           Finance.clearLoan(bank);
           break;
         }

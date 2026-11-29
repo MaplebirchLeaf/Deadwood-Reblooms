@@ -64,13 +64,14 @@ Upstairs on Connudatus Street, open 18:00–04:00 (one continuous night; midnigh
 
 Exchange cash or an opened account's debit funds at the cashier (<span class="gold">£1</span> = <span class="gold">£1</span> chips, up to <span class="gold">£100,000</span> per exchange). Games share one chip balance; Hold'em buy-ins return on leaving the table. **Leaving does not cash out** — redeem at the cashier for cash or bank deposit (available even after closing).
 
-| Game             | Main rules                                                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blackjack        | Hit or stand by total; dealer stands on 17, with a separate natural-blackjack reward                                                                             |
-| Texas Hold'em    | Six- or nine-seat tables, <span class="gold">£500</span>–<span class="gold">£100,000</span> buy-ins, all-ins and side pots, with rake shown                      |
-| Three-card poker | Three-, six- or nine-seat tables; play blind, look or compare, with mixed 235 beating trips                                                                      |
-| Sic Bo           | Three dice: small/big, odd/even, single faces, totals or triples (triples lose small/big and odd/even); click same amount on square to withdraw, settled on roll |
-| Slots            | <span class="gold">£5</span> a spin, settled by machine symbols                                                                                                  |
+| Game             | Main rules                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Blackjack        | Hit or stand by total; dealer stands on 17, with a separate natural-blackjack reward                                                                                     |
+| Texas Hold'em    | Six- or nine-seat tables, <span class="gold">£500</span>–<span class="gold">£100,000</span> buy-ins, all-ins and side pots, with rake shown                              |
+| Three-card poker | Three-, six- or nine-seat tables; play blind, look or compare, with mixed 235 beating trips                                                                              |
+| High-limit room  | Hold’em, with the same blinds, pots and cashier as the main room. Buy in for **£250,000, £1,000,000 or £5,000,000**. Cash out of your current seat before moving tables. |
+| Sic Bo           | Three dice: small/big, odd/even, single faces, totals or triples (triples lose small/big and odd/even); click same amount on square to withdraw, settled on roll         |
+| Slots            | <span class="gold">£5</span> a spin, settled by machine symbols                                                                                                          |
 
 - **Dealer shifts**: Rest, watch or talk in the lounge. Train with Marlow for one hour to take shifts: <span class="gold">£30</span> base pay plus <span class="gold">£10</span> per correctly handled dispute. No new shifts after 03:00 (a full hour begun earlier pays normally; interrupted shifts pay nothing). Finish your own game first, keep hands and mouth free, avoid high tiredness, and note that high wariness or a bribed seat return that night blocks dealer work.
 - **Bans and mastery**: Cheating can lose that night's seating; ask Marlow privately with trust or work performance (cash only, once nightly; does not restore dealer work). Training plus ten handled disputes grants **Practised Dealer**, cutting shift tiredness from 4 to 3.
@@ -88,4 +89,4 @@ Bring all four and actually enter to earn **Poolside Rendezvous** (group invites
 
 ### Forest Lake Manor
 
-A path along the forest lake leads to Forest Lake Manor. After dark, you can spend a moment listening at the end of its jetty.
+A path along the forest lake leads to the manor. The jetty is outside the gate. You can listen there once a night.

@@ -30,10 +30,11 @@
 <<lanLink ["Continue","继续"] 'Bedroom'>><</lanLink>>
 
 :: Deadwood Reblooms Deviancy Mirror Property
-<<if $Breakthroughs.deviancy.mirror_property and maplebirch.get("Finance") and maplebirch.get("Finance").realEstate.visit($Breakthroughs.deviancy.mirror_property)>>
-  <<run maplebirch.get("Finance").realEstate.enter()>>
-  <<set _deviancy_mirror_exit to 'property:' + $Breakthroughs.deviancy.mirror_property>>
-  <<deadwood-reblooms-mirror-exit _deviancy_mirror_exit>>
+<<set _estate to maplebirch.get('Finance')?.realEstate, _chosen to $Breakthroughs.deviancy.mirror_property>>
+<<set _address to _chosen ?? $Breakthroughs.deviancy.mirror?.replace(/^property:/, '')>>
+<<if _address and _estate?.visit(_address)>>
+  <<run _estate.enter('bedroom')>>
+  <<deadwood-reblooms-mirror-exit `'property:' + _address`>>
   <<language>>
     <<option 'EN'>>
       You push through the glass and find <span class="green">your own bedroom</span> on the other side. The air smells of the house again.
@@ -42,6 +43,10 @@
   <</language>>
   <br><br>
   <<lanLink ["Continue","继续"] 'Deadwood Reblooms Property Bedroom'>><</lanLink>>
+<<elseif _chosen>>
+  <<set $Breakthroughs.deviancy.mirror_property to null>>
+  <<lanSwitch 'Your fingers meet cold glass. There is no room on the other side.' '指尖碰上了冰凉的玻璃。镜子那头已经看不见房间了。'>><br><br>
+  <<lanLink ['Step back', '退开'] 'Tentacle Plains'>><</lanLink>>
 <<else>>
   <<set $location to 'home'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit>>
   <<lanLink ["Continue","继续"] 'Bedroom'>><</lanLink>>
@@ -142,7 +147,7 @@
     <</language>>
     <br><br>
     <<if _naked_arrival and (Time.hour gte 22 or Time.hour lt 6)>>
-      <<loveicon>><<lanLink ['Join Sydney under the blanket', '钻进悉尼的被窝'] 'Deadwood Reblooms Sirris Estate Mirror Night Visit'>><</lanLink>><br>
+      <<loveicon>><<lanLink ['Join Sydney under the blanket', '钻进悉尼的被窝'] 'Deadwood Reblooms Sirris Estate Mirror Night Visit'>><</lanLink>><br><br>
     <</if>>
     <<getouticon>><<lanLink ["Stay in Sydney's room", '留在悉尼的房间'] 'Deadwood Reblooms Sirris Estate Sydney Room'>><</lanLink>>
   <</if>>

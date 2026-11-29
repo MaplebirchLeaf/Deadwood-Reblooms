@@ -84,3 +84,7 @@ Register at the <span class="blue">taxi desk in the Harvest Street dealership</s
 - **Signing off**: Refuse before pickup or notify dispatch to cancel. Completed fares add slight fatigue/stress and raise business fame up to 5 times daily; the journal tracks pickups, drop-offs and company pay. Own-car drivers sign off at the final street; company cars return to Harvest Street (or request recovery: **20 minutes**, up to **<span class="gold">£30</span>** from shift pay). Finish or cancel the active booking first.
 
 From the passenger landings at Mer Pier and the beach, the £6 ferry takes 25 minutes and runs from 07:00 to 21:00. At Mer Pier you can buy a cabin launch for £18,000. Each crossing costs £2.50 in fuel and takes 15 minutes. The launch stays where you tie up. The evening cruise boards at Mer Pier from 16:00 to 19:00, costs £120 and returns to the same pier after 1 hour 40 minutes. Sailings stop in storms.
+
+A private luxury liner costs £2,400,000 at Mer Pier. Once aboard, visit your cabin or choose a route on the bridge. A trip round the headland takes 45 minutes and costs £180. A run out into the bay takes two hours and costs £420. Time spent in the cabin counts towards the trip. The liner returns to Mer Pier and you can still board while it is moored in bad weather.
+
+On the outer bay run you can stay at the bow. Halfway out, a sailing ship sometimes draws alongside. By daylight you can call across the rail. At night, look for the watchkeeper’s lantern.

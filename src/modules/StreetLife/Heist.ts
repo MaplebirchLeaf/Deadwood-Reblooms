@@ -1,4 +1,6 @@
 import terms from '../../assets/street-life/heist.json';
+import HouseJob, { type HouseStage } from './Heist/HouseJob';
+import GoldClaim, { type GoldFinale } from './Heist/GoldClaim';
 import Catalog from '../Transport/Catalog';
 import type StreetLife from '../StreetLife';
 
@@ -40,6 +42,11 @@ interface HeistCampaign {
   fight: { keys: string[]; combat_started: boolean; return_passage: string; result: '' | 'won' | 'lost'; location: string; outside: number; tier: number; wren_support: boolean } | null;
 }
 interface HeistState {
+  casino: 'idle' | 'agreed' | 'carrying' | 'returned' | 'paid';
+  casino_night: number;
+  casino_witness: boolean;
+  gold_finale: GoldFinale | null;
+  house_job: HouseStage | null;
   stage: 'idle' | 'prep' | 'entry' | 'challenge' | 'vault' | 'escape' | 'settlement' | 'closed';
   appointment: boolean;
   approach: '' | 'quiet' | 'loud';
@@ -81,6 +88,11 @@ interface HeistState {
 /** 单次银行豪劫，筹备、人员与判定存档，关系仍使用原版 NPC 数据。 */
 export default class Heist {
   public static readonly defaults: HeistState = {
+    casino: 'idle',
+    casino_night: -1,
+    casino_witness: false,
+    gold_finale: null,
+    house_job: null,
     stage: 'idle',
     appointment: false,
     approach: '',
@@ -119,6 +131,8 @@ export default class Heist {
     feedback: null
   };
   public readonly terms = terms;
+  public readonly gold = new GoldClaim(this);
+  public readonly house = new HouseJob(this);
   public readonly catalog = Catalog;
   public constructor(private readonly street: StreetLife) {}
 
@@ -165,6 +179,28 @@ export default class Heist {
 
   public get available(): boolean {
     return this.street.available && !this.street.jobs.state.active && !this.street.bounties.state.active && !this.street.bounties.busy && !window.pcAreArmsBound('both');
+  }
+
+  public get casinoJob(): boolean {
+    return this.available && !this.busy && !this.street.stories.busy;
+  }
+
+  public get atLandry(): boolean {
+    return this.street.available && V.location === 'pub' && C.npc.Landry?.init === 1 && C.npc.Landry.state === 'active' && this.state.campaign?.aftermath.landry !== 'held';
+  }
+
+  public get wrenAway(): boolean {
+    const campaign = this.state.campaign;
+    if (!campaign) return false;
+    if (campaign.aftermath.wren === 'held') return true;
+    return campaign.aftermath.stage < 6 && campaign.team.separated.includes('Wren') && !campaign.team.rejoined.includes('Wren') && !['safe', 'rescued'].includes(campaign.aftermath.wren);
+  }
+
+  public get casinoContact(): boolean {
+    if (!this.atLandry) return false;
+    if (this.state.casino === 'carrying') return true;
+    if (!this.casinoJob || !this.street.core.get('LifeSimulation')) return false;
+    return this.state.casino === 'agreed' || (this.state.casino === 'idle' && C.npc.Marlow?.init === 1 && !this.state.betrayed && this.contacts.landryTier >= 1);
   }
 
   public get crew() {

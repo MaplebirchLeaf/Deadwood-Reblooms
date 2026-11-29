@@ -1,6 +1,7 @@
 :: Deadwood Reblooms Casino Lounge
-<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
-<<if maplebirch.get('LifeSimulation').casino.available>>
+<<set _casino to maplebirch.get('LifeSimulation')?.casino>>
+<<if _casino>><<run _casino.enter()>><</if>><<effects>>
+<<if _casino?.available>>
   <<language>>
     <<option 'EN'>>
       A few upholstered chairs sit away from the card tables. The lamps here are dimmer. You can hear glasses clinking over the music from downstairs. A server passes with a tray, smiling at a familiar customer before moving on.<br><br>
@@ -9,6 +10,30 @@
       几把软椅摆在远离牌桌的地方。这里的灯光更暗些。在楼下传来的音乐声中，不时能听见酒杯轻碰的声音。服务员端着托盘经过，朝一位熟客笑了笑，随后继续往前走。<br><br>
       帘子旁，两位客人挨着坐在一起，一边喝酒一边说笑。旁边有人盯着牌桌，手里来回转着一枚筹码。工作人员把挡路的椅子挪开。
   <</language>><br><br>
+  <<set _gold to maplebirch.get('StreetLife')?.heist.gold>>
+  <<if _gold?.open>>
+    <<if !_gold.finale>>
+      <<lanSwitch 'The green jacket hangs over a chair. Its owner has kept the next seat free for you.' '那件绿夹克搭在椅背上。衣服的主人用脚给你勾来一把空椅子。'>><br>
+      <<icon 'casino/draw-ticket.png'>><<lanLink ['Pull up a chair', '坐过去'] 'Deadwood Reblooms Gold Draw'>><</lanLink>><br>
+    <<elseif _gold.finale.stage isnot 'closed'>>
+      <<icon 'casino/draw-ticket.png'>><<lanLink ['Go back to the floor crew', '回去找楼面那几个人'] 'Deadwood Reblooms Gold Draw'>><</lanLink>><br>
+    <<else>>
+      <<switch _gold.finale.outcome>>
+        <<case 'kept'>><<lanSwitch 'The server picks up the empty glass beside you and passes your chair without a word.' '服务员收走隔壁的空杯，从你椅子旁径直走了过去。'>><br>
+          <<socialiseicon>><<lanLink ['Speak to the server', '叫住服务员'] 'Deadwood Reblooms Gold Crew'>><</lanLink>>
+        <<case 'repaid'>><<lanSwitch 'The server takes your empty glass with a nod. This time your change comes back on the saucer.' '服务员朝你点点头，收走空杯子。这回找零照样放回了你面前的碟子里。'>>
+        <<default>><<lanSwitch 'At the end of the bar the floor crew keep a chair free. The server nudges it towards you.' '吧台尽头那几个人中间还空着一把椅子。服务员用脚把椅子往你这边推了推。'>>
+      <</switch>><br>
+    <</if>>
+  <</if>>
+  <<if _gold?.late>>
+    <<if $StreetLife.heist.casino is 'agreed' and maplebirch.get('StreetLife').heist.casinoJob>>
+      <<lanSwitch 'Someone in a green jacket beckons to you from beside the prize table.' '奖桌旁，穿绿夹克的人冲你招了招手。'>><br>
+      <<icon 'casino/red-case.png'>><<lanLink ['See what’s happening at the prize table', '去奖桌看看'] 'Deadwood Reblooms Casino Prize Case'>><</lanLink>><br>
+    <<elseif _gold.open and _gold.finale?.stage is 'claims' and !_gold.finale.slips.includes('dealer')>>
+      <<icon 'casino/draw-ticket.png'>><<lanLink ['Ask the dealer about the last hand', '问荷官那一手牌'] 'Deadwood Reblooms Gold Dealer'>><<run _gold.sign('dealer')>><</lanLink>><br>
+    <</if>>
+  <</if>>
   <<icon 'casino/lounge.png'>><<lanLink ['Sit down for a while (0:15)', '坐下来歇一会儿 (0:15)']>>
     <<stress -4>><<tiredness -2>><<pass 15>>
     <<if $passage is 'Deadwood Reblooms Casino Lounge'>>
@@ -16,12 +41,12 @@
     <</if>>
   <</lanLink>><<lstress>><<ltiredness>><br>
   <<icon 'casino/watch-hand.png'>>
-  <<if maplebirch.get('LifeSimulation').casino.watch.active>>
+  <<if _casino.watch.active>>
     <<lanLink ['Continue watching the hand', '继续看刚才的牌局'] 'Deadwood Reblooms Casino Lounge Watch'>><</lanLink>>
   <<else>>
     <<lanLink ['Watch a hand (0:10)', '在旁边看一局 (0:10)']>>
-      <<run maplebirch.get('LifeSimulation').casino.watch.join(maplebirch.get('LifeSimulation').casino.watch.buyIns[0])>>
-      <<run maplebirch.get('LifeSimulation').casino.watch.deal()>>
+      <<run _casino.watch.join(_casino.watch.buyIns[0])>>
+      <<run _casino.watch.deal()>>
       <<pass 10>>
       <<if $passage is 'Deadwood Reblooms Casino Lounge'>>
         <<goto 'Deadwood Reblooms Casino Lounge Watch'>>
@@ -29,7 +54,7 @@
     <</lanLink>>
   <</if>><br>
   <<socialiseicon>><<lanLink ['Talk to a server', '与服务员交谈'] 'Deadwood Reblooms Casino Lounge Talk'>><</lanLink>><br><br>
-<<else>>
+<<elseif _casino>>
   <span class='blue'><<language>>
     <<option 'EN'>>
       The lounge is being cleared. The way back to the room remains open.
@@ -37,7 +62,11 @@
       工作人员正在清理休息区。回大厅的路仍然畅通。
   <</language>></span><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Life Simulation Casino'>><</lanLink>><br>
+<<if _casino>>
+  <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Life Simulation Casino'>><</lanLink>>
+<<else>>
+  <<connudatusicon>><<lanLink ['Back to Connudatus Street', '回康努达塔斯街'] 'Connudatus Street'>><</lanLink>>
+<</if>>
 
 :: Deadwood Reblooms Casino Lounge Rest
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
@@ -116,7 +145,7 @@
       The server is busy clearing glasses and asks you to head back to the room.
     <<option 'CN'>>
       服务员正忙着收杯子，示意你先回大厅。
-  <</language>><br>
+  <</language>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Leave the server to work', '让对方继续工作'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
 

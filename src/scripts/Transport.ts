@@ -24,6 +24,22 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
     }
   });
   maplebirch.tool.patch.location.configure('deadwood_transport_bicycle', { customMapping: () => 'shopping_centre' });
+  maplebirch.tool.onInit(() => {
+    for (const ship of ['coastal-ferry', 'cabin-launch', 'ocean-liner', 'private-liner']) {
+      const id = 'deadwood_' + ship.replace('-', '_');
+      setup.addlocation(id).parent('sea').location().outside().build();
+      maplebirch.tool.patch.location.configure(id, {
+        folder: 'transport-' + ship,
+        customMapping: () => id,
+        base: {
+          day: { condition: () => !Weather.lightsOn, image: 'base.png' },
+          night: { condition: () => Weather.lightsOn, image: 'base-night.png' }
+        }
+      });
+    }
+    setup.addlocation('deadwood_liner_interior').parent('deadwood_private_liner').inside().build();
+    maplebirch.tool.patch.location.apply();
+  });
   const shopOpen = () => Time.hour >= 8 && Time.hour < 18;
   const openingHours = {
     motors: shopOpen,

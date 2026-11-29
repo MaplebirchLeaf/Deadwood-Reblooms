@@ -10,8 +10,15 @@
 :: Deadwood Reblooms Forest Lake Manor
 <<location 'deadwood_forest_lake_manor'>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
+<<if $wraith?.state and !$possessed and !$wraithSkip and Time.isBloodMoon()>>
+  <<if $wraith.hunt gte 10 and ($foresthunt gte 10 or npcCanHunt('Ivory Wraith'))>>
+    <<lanSwitch 'Pale fingers curl over the edge of the jetty. The boards groan under your feet.' '几根苍白的手指扣住了栈桥边缘。你脚下的木板吱呀一响。'>><br><br>
+    <<getouticon>><<lanLink ['Scramble back to the shore', '赶紧退回湖岸'] 'Lake Shore'>><</lanLink>><<exit>>
+  <</if>>
+  <span class='red'><<lanSwitch 'Red moonlight catches on the posts. A ringing starts in your ears.' '桥桩上浮着一层暗红的月光。你耳朵里嗡嗡作响。'>></span><br><br>
+<</if>>
 <<set _lake_estate to maplebirch.get('Finance')?.realEstate>>
-<<if _lake_estate?.owns('lakeside') and !_lake_estate.isFrozen('lakeside') and !_lake_estate.state.management.lakeside?.rented>>
+<<if _lake_estate?.canVisit('lakeside')>>
   <<lanSwitch 'Your key fits the iron gate. The jetty is just outside it.' '你的钥匙能打开这扇铁门。木栈桥就在门外。'>><br><br>
   <<deadwood-reblooms-property-street 'lakeside'>>
 <<else>>
@@ -29,12 +36,12 @@
       <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 2>>
       <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and !$nextPassage and !$nextPassageCheck>>
         <<set _wraithEvent to false>>
-        <<if !$possessed and !$wraithSkip and $wraith?.seen gte 1 and ['active', 'haunt', 'despair'].includes($wraith.state)>><<rngWraith 1 'night'>><</if>>
+        <<if !$possessed and !$wraithSkip>><<rngWraith 1 'night'>><</if>>
         <<if _wraithEvent>><<trauma `$wraith.state is 'active' ? 3 : 6`>><</if>>
         <<goto `_wraithEvent ? 'Deadwood Reblooms Forest Lake Manor Reflection' : 'Deadwood Reblooms Forest Lake Manor Jetty'`>>
       <</if>>
     <</if>>
-  <</lanLink>><br>
+  <</lanLink>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Back to the lakeshore (0:03)', '沿原路回湖岸 (0:03)'] 'Lake Shore'>><<pass 3>><<location 'lake'>><</lanLink>>
 

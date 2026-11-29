@@ -11,7 +11,7 @@ Reach an attribute's normal ceiling and complete its challenges to break through
 
 Reach max willpower, keep a slime in each ear, finish Schism and complete the full temple vigil.
 
-In **the Ivory Wraith’s underwater prison in the lake ruins**: search for a way out → examine the cages → keep searching → swim down the stairs. With all other requirements met, return to the prison's main page and choose **Dive towards the rune again**.
+In **the Ivory Wraith’s underwater prison**, search for a way out, examine the cages, keep searching and swim down the stairs. Once the wraith is back, choose **Dive towards the rune again**. Hold on and defeat it to break through. If you lose, it needs an hour to recover before you can try again.
 
 ### Physique
 
@@ -75,7 +75,7 @@ At the fallen angel's stable stage, Iron Will stops willpower decay. The default
 3. Between **03:00 and 04:00** in-game, with tentacles enabled and stage two hallucinations or the day's mirror-tentacle condition, check the mirror to cross.
 4. Watch mirror hints, exits and dangers on the tentacle plains (mirror locations change each entry).
 5. Returning via a different mirror awards **Beyond the Mirror** (where coordinates overlap, the actual exit chosen counts).
-6. Leaving via the entry mirror or collapsing **returns you to the entry mirror** (collapsing in labour follows the vanilla hospital route).
+6. Leaving via the entry mirror or collapsing **returns you to the entry mirror** (collapsing in labour follows the vanilla hospital route). Rented, repossessed or sold homes have no usable exit. If you pass out after losing access to your starting mirror, you wake at the orphanage.
 
 The orphanage mirror occasionally offers **Touch the strange reflection** — read the lasting-consequence warning before touching, or walk away.
 

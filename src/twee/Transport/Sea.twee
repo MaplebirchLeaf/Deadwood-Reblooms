@@ -17,7 +17,7 @@
 <<set _sea to maplebirch.get('Transport').sea>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if !_sea.calm>>
-  <<lanSwitch 'The gangway is up. The boats are staying in until the squall passes.' '跳板已经收起来了。得等这阵风浪过去才会开船。'>><br>
+  <<lanSwitch 'Waves are breaking over the end of the landing. Sailings are off until the squall passes.' '浪已经漫过了栈桥尽头。得等这阵风浪过去才会开船。'>><br>
 <<else>>
   <<if Time.hour lt 7 or Time.hour gte 21>>
     <<lanSwitch 'The ferry timetable reads 07:00–21:00.' '渡船时刻表上写着早七点开航，晚九点收班。'>><br>
@@ -27,7 +27,7 @@
       <<capture _sea _vessel>>
         <<set _boat_label to _vessel is 'ocean-liner' ? ['Evening cruise (1:40)', '乘游轮沿岸兜风 (1:40)'] : _vessel is 'cabin-launch' ? (_sea.port is 'Mer Pier' ? ['Take your launch to the beach (0:15)', '开小艇去海滩 (0:15)'] : ['Take your launch to Mer Pier (0:15)', '开小艇去梅尔码头 (0:15)']) : (_sea.port is 'Mer Pier' ? ['Ferry to the beach (0:25)', '乘渡船去海滩 (0:25)'] : ['Ferry to Mer Pier (0:25)', '乘渡船去梅尔码头 (0:25)'])>>
         <<icon `'transport/' + _vessel + '.png'`>>
-        <<if $money gte _sea.sailings[_vessel].fare>>
+        <<if _sea.canPay(_sea.sailings[_vessel].fare)>>
           <<lanLink _boat_label>><<if _sea.board(_vessel)>><<goto 'Deadwood Reblooms Sea Crossing'>><</if>><</lanLink>>
         <<else>><<= lanSwitch(_boat_label[0], _boat_label[1])>><</if>> | <<printmoney _sea.sailings[_vessel].fare>><br>
       <</capture>>
@@ -36,17 +36,29 @@
 <</if>>
 <<if _sea.port is 'Mer Pier' and !_sea.state.berth>>
   <<icon 'transport/cabin-launch.png'>>
-  <<if $money gte _sea.price and _sea.open>>
+  <<if _sea.canPay(_sea.price) and _sea.open>>
     <<lanLink ['Buy the cabin launch', '买下带舱小艇']>><<if _sea.buy()>><<goto 'Deadwood Reblooms Mer Landing'>><</if>><</lanLink>>
   <<else>><<lanSwitch 'Cabin launch for sale' '带舱小艇出售'>><</if>> | <<printmoney _sea.price>><br>
 <<elseif _sea.state.berth and _sea.state.berth isnot _sea.port>>
   <<lanSwitch 'Your launch is moored at ' '你的小艇停在'>><<= _sea.state.berth is 'Beach' ? lanSwitch('the beach.', '海滩。') : lanSwitch('Mer Pier.', '梅尔码头。')>><br>
 <</if>>
+<<if _sea.port is 'Mer Pier'>>
+  <<icon 'transport/private-liner.png'>>
+  <<if _sea.state.liner is 'Mer Pier'>>
+    <<lanLink ['Board your liner', '登上你的邮轮'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+  <<elseif _sea.cruise>>
+    <<lanSwitch 'Your liner is still out in the bay.' '你的邮轮还在海湾里。'>>
+  <<elseif _sea.canPay(_sea.linerPrice) and _sea.open>>
+    <<lanLink ['Buy the luxury liner', '买下豪华邮轮']>><<if _sea.buy('liner')>><<goto 'Deadwood Reblooms Liner Deck'>><</if>><</lanLink>> | <<printmoney _sea.linerPrice>>
+  <<else>>
+    <<lanSwitch 'Luxury liner for sale' '豪华邮轮待售'>> | <<printmoney _sea.linerPrice>>
+  <</if>><br>
+<</if>>
 <br><<getouticon>><<lanLink ['Back ashore', '回岸上'] _sea.port>><</lanLink>>
 
 :: Deadwood Reblooms Sea Crossing
-<<location 'sea'>><<effects>>
 <<set _sea to maplebirch.get('Transport').sea, _voyage to _sea.state.voyage>>
+<<location `_voyage ? 'deadwood_' + _voyage.vessel.replace('-', '_') : 'sea'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if !_voyage>>
   <<getouticon>><<lanLink ['Back to Mer Pier', '回梅尔码头'] 'Mer Pier'>><</lanLink>>
@@ -67,8 +79,8 @@
 <</if>>
 
 :: Deadwood Reblooms Sea Landing
-<<location 'sea'>><<effects>>
 <<set _sea to maplebirch.get('Transport').sea, _voyage to _sea.state.voyage>>
+<<location `_voyage ? 'deadwood_' + _voyage.vessel.replace('-', '_') : 'sea'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if _voyage?.deck>>
   <<if _voyage.deck is 'saloon'>>

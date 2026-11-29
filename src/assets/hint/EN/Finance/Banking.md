@@ -39,6 +39,8 @@ Net balance deducts credit, personal loan, mortgage and collection debts; eligib
 - **Loan calculator:** enter amount and term and click **Calculate repayments** for first payment date, weekly instalment, final payment and total (uses current rate and on-time payments; journal's next payment includes final partial-week days).
 - **Banking days:** roll over at the time the game began; multi-day skips settle each day's payments in order.
 
+At the loan desk, you can pledge settled ordinary shares for a thirty-day loan. Shares on an open sell order cannot be pledged. The bank offers up to half their sale value after fees. Dividends and votes remain yours until the shares are sold. Repayment releases them. After two missed instalments the bank sells only as many as needed, credits surplus sale proceeds to the brokerage account, and sends any shortfall to collections.
+
 ### Shares, financing and futures
 
 Long positions profit on rises; short positions profit on falls. Financing and futures require margin, with gains/losses on the full position value. Pick security, quantity and leverage, then click **Check the quote** for margin, fees and funds needed.

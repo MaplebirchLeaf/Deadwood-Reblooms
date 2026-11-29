@@ -1,5 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
-import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type HoldemOptions } from '../../constants/casino';
+import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, salonBuyIns, type CardTrickState, type HoldemOptions } from '../../constants/casino';
 import type { PlayingCard } from './Blackjack';
 import { holdemRank, settlePots, type PokerPot } from './Poker';
 
@@ -86,7 +86,12 @@ class Holdem {
   }
 
   public get buyIns(): readonly number[] {
+    if (['Deadwood Reblooms Casino Salon', 'Deadwood Reblooms Casino Salon Rules'].includes(V.passage) && this === this.core.get('LifeSimulation')?.casino.holdem) return salonBuyIns;
     return this.options.buyIns;
+  }
+
+  public get highLimit(): boolean {
+    return this.state.joined && salonBuyIns.includes(this.state.buy_in);
   }
 
   public get funds(): number {
