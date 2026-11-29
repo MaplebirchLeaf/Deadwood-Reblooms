@@ -1,3 +1,4 @@
+import { isDarkSkin } from '../../modules/MoreLoveInterestsAndNPCAvatars/Avatars';
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function AdrianPortrait(core: typeof maplebirch): void {
@@ -13,7 +14,7 @@ export default function AdrianPortrait(core: typeof maplebirch): void {
     core.get('MoreLoveInterestsAndNPCAvatars')?.add('Adrian', {
       folder: 'adrian',
       states: { default: 'default' },
-      stateResolver: npc => (npc.skincolour === 'black' ? 'dark' : 'default')
+      stateResolver: npc => (isDarkSkin(npc) ? 'dark' : 'default')
     });
   });
   register(core, 'Adrian', ['business_suit_male', 'business_suit_female']);

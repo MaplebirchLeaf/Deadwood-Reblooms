@@ -1,3 +1,4 @@
+import { isDarkSkin } from '../../modules/MoreLoveInterestsAndNPCAvatars/Avatars';
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function RowanPortrait(core: typeof maplebirch): void {
@@ -8,7 +9,7 @@ export default function RowanPortrait(core: typeof maplebirch): void {
     core.get('MoreLoveInterestsAndNPCAvatars')?.add('Rowan', {
       folder: 'rowan',
       states: { default: 'default' },
-      stateResolver: npc => (npc.skincolour === 'black' ? 'dark' : 'default')
+      stateResolver: npc => (isDarkSkin(npc) ? 'dark' : 'default')
     });
   });
   register(core, 'Rowan', ['wilds_flannel'], { type: 'worker', gender: 'n' });

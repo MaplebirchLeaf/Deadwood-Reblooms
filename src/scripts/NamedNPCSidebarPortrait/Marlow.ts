@@ -1,3 +1,4 @@
+import { isDarkSkin } from '../../modules/MoreLoveInterestsAndNPCAvatars/Avatars';
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function MarlowPortrait(core: typeof maplebirch): void {
@@ -11,7 +12,7 @@ export default function MarlowPortrait(core: typeof maplebirch): void {
       stateResolver: npc => {
         const casino = core.get('LifeSimulation')?.casino;
         const working = casino?.state.work_scenario != null;
-        return `${npc.skincolour === 'black' ? 'dark-' : ''}${working ? 'working' : 'default'}`;
+        return `${isDarkSkin(npc) ? 'dark-' : ''}${working ? 'working' : 'default'}`;
       }
     });
   });

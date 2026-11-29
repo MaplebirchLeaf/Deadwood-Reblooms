@@ -27,4 +27,4 @@ Select candidates under **Character → Attitudes → Who do you consider a love
 
 ### Social portraits
 
-Social cards show portraits that change with the character’s mood and outfit. NPC Sidebar Portrait controls the larger portraits in scenes.
+Social cards and phone contacts share the same portraits. Expressions and outfits change with the character’s circumstances, and a darker skin tone follows their appearance settings. NPC Sidebar Portrait controls the larger portraits in scenes.

@@ -12,11 +12,18 @@ export interface NPCData {
   corruption?: number;
   state?: string;
   hairColour?: string;
-  skincolour?: string;
+  skincolour?: number;
+  skinType?: string;
   clothes?: {
     upper?: { name?: string };
     lower?: { name?: string };
   };
+}
+
+/** 原版数值肤色从 70 起属于深色。 */
+export function isDarkSkin(npc: NPCData): boolean {
+  const tone = npc.skincolour;
+  return npc.skinType !== 'ghost' && typeof tone === 'number' && tone >= 70 && tone <= 100;
 }
 
 interface AvatarStates {
@@ -44,6 +51,8 @@ export interface AvatarProfile {
   readonly folder?: string;
   readonly prefix?: string;
   readonly gendered?: boolean;
+  readonly skin?: boolean;
+  readonly skinExcluded?: readonly string[];
   readonly states?: Partial<AvatarStates>;
   readonly layers?: (npc: NPCData) => AvatarLayers;
   readonly mimic?: (npc: NPCData, state: 'iwr' | 'iwb') => AvatarLayers;
@@ -78,7 +87,9 @@ class NPCAvatars {
     const profile = this.profile(npc.nam);
     if (!profile) return undefined;
     const layers = this.layers(npc, profile);
-    return this.buildLayers(layers, this.overlays.get(name)?.(npc, layers.base));
+    const file = layers.base.slice(layers.base.lastIndexOf('/') + 1);
+    const useSkin = profile.skin && isDarkSkin(npc) && !profile.skinExcluded?.includes(file.replace(/(?:-[mf])?\.png$/, ''));
+    return this.render(layers, this.overlays.get(name)?.(npc, layers.base), useSkin ? npc : undefined);
   }
 
   public add(name: string, profile: AvatarProfile): void {
@@ -154,7 +165,7 @@ class NPCAvatars {
     const customMimic = profile.mimic?.(npc, wraithState);
     if (customMimic) {
       fragment.append(
-        this.buildLayers({
+        this.render({
           base: this.asset(customMimic.base),
           infront: customMimic.infront ? this.asset(customMimic.infront) : undefined,
           fallback: customMimic.fallback ? this.asset(customMimic.fallback) : undefined,
@@ -167,26 +178,34 @@ class NPCAvatars {
     const folder = profile.mimicFolder;
     if (!folder) return undefined;
     const path = `${this.options.basePath ?? NPCAvatars.avatarBasePath}/${folder}/${wraithState}-${npc.pronoun === 'm' ? 'm' : 'f'}.png`;
-    fragment.append(this.buildLayers({ base: path }));
+    fragment.append(this.render({ base: path }));
     return fragment;
   }
 
-  private buildLayers({ base, infront, fallback, infrontFallback }: AvatarLayers, overlay?: AvatarOverlay): HTMLElement {
-    if (overlay?.replace) return this.createImage(overlay.src, 'icon', base);
-    const baseImg = this.createImage(base, 'icon', fallback);
-    if (!infront && !overlay) return baseImg;
+  private render({ base, infront, fallback, infrontFallback }: AvatarLayers, overlay?: AvatarOverlay, npc?: NPCData): HTMLElement {
+    if (overlay?.replace) return this.image(overlay.src, 'icon', base);
+    const baseImg = this.image(base, 'icon', fallback);
+    const root = this.options.basePath ?? NPCAvatars.avatarBasePath;
+    const skin = !!npc && base.startsWith(`${root}/`);
+    if (!infront && !overlay && !skin) return baseImg;
     const container = document.createElement('span');
     container.className = 'icon-container';
     container.append(baseImg);
+    if (skin) {
+      const skinPath = (path: string): string => path.replace(`${root}/`, `${root}-skin/`);
+      const skinImg = this.image(skinPath(base), 'icon infront', fallback?.startsWith(`${root}/`) ? skinPath(fallback) : undefined);
+      skinImg.style.filter = setup.colours.getSkinToneCSSFilter(npc);
+      container.append(skinImg);
+    }
     if (infront) {
-      const foreground = this.createImage(infront, 'icon infront', infrontFallback);
+      const foreground = this.image(infront, 'icon infront', infrontFallback);
       container.append(foreground);
     }
-    if (overlay) container.append(this.createImage(overlay.src, 'icon infront'));
+    if (overlay) container.append(this.image(overlay.src, 'icon infront'));
     return container;
   }
 
-  private createImage(path: string, className = 'icon', fallback?: string): HTMLImageElement {
+  private image(path: string, className = 'icon', fallback?: string): HTMLImageElement {
     const img = new Image();
     img.className = className;
     img.alt = '';

@@ -1,3 +1,4 @@
+import { isDarkSkin } from '../../modules/MoreLoveInterestsAndNPCAvatars/Avatars';
 import { register } from './NPCOutfitSets/Clothes';
 
 export default function GrantPortrait(maplebirch: typeof window.maplebirch): void {
@@ -10,7 +11,7 @@ export default function GrantPortrait(maplebirch: typeof window.maplebirch): voi
     maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.add('Grant', {
       folder: 'grant',
       states: { default: 'default' },
-      stateResolver: npc => (npc.skincolour === 'black' ? 'dark' : 'default')
+      stateResolver: npc => (isDarkSkin(npc) ? 'dark' : 'default')
     });
   });
   register(maplebirch, 'Grant', ['business_suit_male', 'business_suit_female']);

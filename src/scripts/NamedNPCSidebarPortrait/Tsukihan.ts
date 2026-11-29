@@ -23,6 +23,7 @@ export default function TsukihanPortrait(maplebirch: typeof window.maplebirch): 
 
     maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.add('Tsukihan', {
       folder: 'tsukihan',
+      skin: true,
       states: { default: 'default' },
       stateResolver: () => 'default'
     });
