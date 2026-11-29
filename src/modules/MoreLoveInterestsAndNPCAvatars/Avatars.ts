@@ -20,12 +20,6 @@ export interface NPCData {
   };
 }
 
-/** 原版数值肤色从 70 起属于深色。 */
-export function isDarkSkin(npc: NPCData): boolean {
-  const tone = npc.skincolour;
-  return npc.skinType !== 'ghost' && typeof tone === 'number' && tone >= 70 && tone <= 100;
-}
-
 interface AvatarStates {
   default: string;
   loved?: string;
@@ -51,7 +45,7 @@ export interface AvatarProfile {
   readonly folder?: string;
   readonly prefix?: string;
   readonly gendered?: boolean;
-  readonly skin?: boolean;
+  readonly skin?: boolean | Readonly<Record<string, string>>;
   readonly skinExcluded?: readonly string[];
   readonly states?: Partial<AvatarStates>;
   readonly layers?: (npc: NPCData) => AvatarLayers;
@@ -88,7 +82,7 @@ class NPCAvatars {
     if (!profile) return undefined;
     const layers = this.layers(npc, profile);
     const file = layers.base.slice(layers.base.lastIndexOf('/') + 1);
-    const useSkin = profile.skin && isDarkSkin(npc) && !profile.skinExcluded?.includes(file.replace(/(?:-[mf])?\.png$/, ''));
+    const useSkin = profile.skin === true && this.dark(npc) && !profile.skinExcluded?.includes(file.replace(/(?:-[mf])?\.png$/, ''));
     return this.render(layers, this.overlays.get(name)?.(npc, layers.base), useSkin ? npc : undefined);
   }
 
@@ -118,10 +112,16 @@ class NPCAvatars {
       };
     }
 
+    const state = this.state(npc, profile) ?? 'default';
+    const variant = typeof profile.skin === 'object' && this.dark(npc) ? profile.skin[state] : undefined;
     return {
-      base: this.path(npc, profile, this.state(npc, profile)),
+      base: this.path(npc, profile, variant ?? state),
       fallback: this.path(npc, profile, profile.states?.default)
     };
+  }
+
+  private dark(npc: NPCData): boolean {
+    return npc.skinType !== 'ghost' && typeof npc.skincolour === 'number' && npc.skincolour >= 70 && npc.skincolour <= 100;
   }
 
   private state(npc: NPCData, profile: AvatarProfile): string | undefined {
