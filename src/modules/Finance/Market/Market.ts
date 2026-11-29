@@ -98,7 +98,7 @@ export default class Market {
       if (
         V.replayScene ||
         V.statFreeze ||
-        !/^(?:Cliff Street$|Ocean Breeze$|Chef |Photo|Farm |Deadwood Reblooms Robin Bailey Reckoning Finish$|Deadwood Reblooms Street (?:Cargo|Bount|Heist)|Deadwood Reblooms Transport Taxi|Deadwood Reblooms (?:Robin|Orchard|Orphanage|Financial Centre|Factory|Company))/.test(
+        !/^(?:Cliff Street$|Ocean Breeze$|Chef |Photo|Farm |Deadwood Reblooms (?:House Floor$|Street (?:Cargo|Bount|Heist)|Transport Taxi|Robin|Orchard|Orphanage|Financial Centre|Factory|Company))/.test(
           passage.title
         )
       )

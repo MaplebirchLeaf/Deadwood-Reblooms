@@ -28,6 +28,7 @@ export default class CompanyEvents {
   private static get signals(): Record<string, number> {
     const cafe = Math.max(0, Number(V.chef_state) || 0);
     const street = V.StreetLife;
+    const house = street?.heist?.house_job;
     const publicBankIncident = street?.heist?.entered === true && (!street.heist.campaign || street.heist.raised_alarm || street.heist.campaign.bank_step >= 6);
     const factories = V.Finance?.industry?.factories ?? [];
     return {
@@ -44,6 +45,7 @@ export default class CompanyEvents {
       heist_account_disclosure: Number(street?.heist?.campaign?.aftermath.leads.includes('public_record') === true),
       heist_dock_incident: Number(street?.heist?.campaign?.dock.alarm === true && street.heist.campaign.dock.stage >= 3),
       cargo_arrest: Number(street?.bounties?.completed_types?.includes('cargo_raid') ?? false),
+      casino_cash_loss: Number(house?.stage === 'away' || house?.stage === 'paid'),
       casino_arrest: Number(street?.bounties?.completed_types?.includes('chips') ?? false),
       cafe_arrest: Number(street?.bounties?.completed_types?.includes('intimidation') ?? false),
       taxi: V.Transport?.taxi?.completed ?? 0,

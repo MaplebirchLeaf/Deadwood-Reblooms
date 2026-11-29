@@ -3,6 +3,7 @@ import Random from '../DeadwoodReblooms/Random';
 
 type Port = 'Mer Pier' | 'Beach';
 type Vessel = 'coastal-ferry' | 'cabin-launch' | 'ocean-liner';
+type Deck = 'rail' | 'saloon' | 'dance';
 const courses = {
   headland: { cost: 18000, minutes: 45 },
   bay: { cost: 42000, minutes: 120 }
@@ -13,7 +14,7 @@ export interface SeaState {
   berth: Port | null;
   liner?: 'Mer Pier' | { course: Course; due: number; zephyr?: 'sail' | 'day' | 'night' | 'told' };
   zephyr_meeting?: 'hailed' | 'owner';
-  voyage: { vessel: Vessel; from: Port; to: Port; deck?: 'rail' | 'saloon' } | null;
+  voyage: { vessel: Vessel; from: Port; to: Port; deck?: Deck } | null;
 }
 
 const sailings = {
@@ -41,7 +42,7 @@ export default class Sea {
   }
 
   public get open(): boolean {
-    return this.transport.ready && !V.nextPassage && !V.nextPassageCheck && !V.eventforced && !V.frozenValues;
+    return this.transport.ready && !this.interrupted;
   }
 
   public get calm(): boolean {
@@ -79,18 +80,26 @@ export default class Sea {
     return true;
   }
 
-  public sail(deck: 'rail' | 'saloon' = 'rail'): boolean {
+  public get canDance(): boolean {
     const voyage = this.state.voyage;
-    if (!voyage || voyage.deck || (deck !== 'rail' && (deck !== 'saloon' || voyage.vessel !== 'ocean-liner')) || this.transport.core.passage.title !== 'Deadwood Reblooms Sea Crossing') return false;
+    return this.open && voyage?.vessel === 'ocean-liner' && !voyage.deck && V.tiredness < C.tiredness.max;
+  }
+
+  public sail(deck: Deck = 'rail'): boolean {
+    const voyage = this.state.voyage;
+    if (!voyage || voyage.deck || this.interrupted || this.transport.core.passage.title !== 'Deadwood Reblooms Sea Crossing') return false;
+    const available = deck === 'rail' || (deck === 'saloon' && voyage.vessel === 'ocean-liner') || (deck === 'dance' && this.canDance);
+    if (!available) return false;
     voyage.deck = deck;
     if (voyage.vessel === 'cabin-launch') this.state.berth = voyage.to;
+    if (deck === 'dance') this.transport.core.SugarCube.Wikifier.wikifyEval('<<danceskill 1>><<tiredness 6>>');
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${sailings[voyage.vessel].minutes}>>`);
     return true;
   }
 
   public land(): Port | undefined {
     const voyage = this.state.voyage;
-    if (!voyage?.deck || this.transport.core.passage.title !== 'Deadwood Reblooms Sea Landing') return;
+    if (!voyage?.deck || this.interrupted || this.transport.core.passage.title !== 'Deadwood Reblooms Sea Landing') return;
     this.state.voyage = null;
     return voyage.to;
   }
