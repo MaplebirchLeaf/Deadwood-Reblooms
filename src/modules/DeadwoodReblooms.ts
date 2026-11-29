@@ -1,6 +1,7 @@
 import { defaults } from './constants/deadwood-reblooms';
 import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
+import V2 from '../migrations/V2';
 import Guide from './DeadwoodReblooms/Guide';
 import BaileyRent from './DeadwoodReblooms/BaileyRent';
 
@@ -77,6 +78,7 @@ class DeadwoodReblooms extends Module {
     } catch (error) {
       this.log('Failed to initialise Deadwood module settings', 'ERROR', error);
     }
+    V2.init(this.core);
     this.baileyRent.preInit();
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {
       exact: true,

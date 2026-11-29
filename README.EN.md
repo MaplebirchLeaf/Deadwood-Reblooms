@@ -46,6 +46,8 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 3. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies required by that release, then load the mod through ModLoader.
 4. Choose the modules you want in the framework's module manager, then save and reload.
 
+When upgrading from 2.x to 3.x, make a separate save at a vanilla location such as the bedroom. Your mod progress carries over when you load it.
+
 When certain original mods with overlapping features are detected, Deadwood Reblooms disables its corresponding module. The package's dependency declarations and loader messages provide the full requirements.
 
 ### Release files and image packs
