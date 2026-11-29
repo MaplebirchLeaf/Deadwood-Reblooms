@@ -1,4 +1,5 @@
 import Partnership, { type PartnershipState } from '../../Finance/Partnership';
+import { DEFAULT_ROBIN_TEMPLE_STATE, type RobinTempleState } from './robin/temple';
 
 /** 气球摊位的走向，resolved 表示该支线已经收束。 */
 export type BalloonRoute = 'none' | 'cooperate' | 'compete' | 'resolved';
@@ -10,6 +11,7 @@ export type DoctorStage = 0 | 1 | 2;
 export type ShopStage = 'none' | 'planning' | 'applied' | 'site' | 'inspected' | 'permitted';
 
 export interface RobinState {
+  temple: RobinTempleState;
   /** 柠檬水摊位的改造等级。 */
   lemonade: number;
   /** 巧克力摊位的改造等级。 */
@@ -201,6 +203,7 @@ export interface RobinState {
 }
 
 export const DEFAULT_ROBIN_STATE: RobinState = {
+  temple: DEFAULT_ROBIN_TEMPLE_STATE,
   lemonade: 0,
   chocolate: 0,
   tutor: false,

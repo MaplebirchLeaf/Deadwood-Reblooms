@@ -1,0 +1,929 @@
+:: Deadwood Reblooms Robin Temple Worship Widgets [widget]
+<!-- 接应预约保留关系判定，但不能使失踪或被囚的同伴到场。 -->
+<<widget 'deadwood-reblooms-robin-temple-hospital-check'>>
+  <<set _robinHospitalAlone to C.npc.Robin.init isnot 1 or C.npc.Robin.state isnot 'active' or $robinmissing
+    or $Romance.robin.asylum.status is 'admitted'>>
+  <<if $Romance.robin.temple.hospital_support and (C.npc.Sydney.init isnot 1 or C.npc.Sydney.state isnot 'active'
+    or C.npc.Sirris.init isnot 1 or C.npc.Sirris.state isnot 'active')>>
+    <<set $Romance.robin.temple.hospital_support to false>>
+  <</if>>
+  <<if _robinHospitalAlone>>
+    <<lanSwitch 'Robin is no longer here to accompany you.' '罗宾已经不在这里陪你了。'>><br><br>
+    <<getouticon>><<lanLink ['Continue alone', '独自继续'] `['waiting', 'rescue', 'vanilla'].includes($Romance.robin.temple.hospital_stage) ? 'Hospital Bed Examination' : 'Hospital front'`>>
+      <<set $Romance.robin.temple.hospital_stage to ''>><<set $Romance.robin.temple.hospital_support to false>>
+      <<npc Harper 1>><<person1>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-hospital-followup'>>
+  <<if $stress lt $stressmax and $exposed lte 0
+    and !$robinmissing and $robin.timer.hurt is 0
+    and $Romance.robin.asylum.status isnot 'admitted'>>
+    <<switch $Romance.robin.temple.hospital_stage>>
+      <<case 'waiting'>>
+        <<socialiseicon 'ask'>><<lanLink ['Continue your hospital visit with Robin', '回到罗宾陪同的就诊'] 'Deadwood Reblooms Robin Temple Hospital Arrival'>><</lanLink>><br>
+      <<case 'discharged' 'therapy'>>
+        <<getouticon>><<lanLink ['Complete the discharge paperwork with Robin', '与罗宾完成出院手续'] 'Deadwood Reblooms Robin Temple Hospital Home'>><</lanLink>><br>
+      <<case 'rescue'>>
+        <<socialiseicon 'ask'>><<lanLink ['Continue leaving the hospital with Robin', '继续与罗宾离开医院'] 'Deadwood Reblooms Robin Temple Hospital Rescue'>><</lanLink>><br>
+      <<case 'vanilla'>>
+        <<socialiseicon 'ask'>><<lanLink ['Continue the hospital examination', '继续医院检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br>
+    <</switch>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-hall-link'>>
+  <<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13
+    and maplebirch.get('Romance')?.robin.temple?.member and maplebirch.get('Romance').robin.temple.available
+    and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and getRobinLocation() is 'temple'
+    and $exposed lte 0 and $stress lt $stressmax and !$combat and !$possessed
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze>>
+    <br><span class='teal'>
+    <<if Time.hour is 11>>
+      <<lanSwitch 'Robin carries prayer books into the hall, helping prepare the Sunday service.' '罗宾正把祈祷书送到大厅，帮忙为周日弥撒做准备。'>>
+    <<else>>
+      <<lanSwitch 'The service has begun. Robin helps late arrivals find seats near the back of the hall.' '弥撒已经开始。罗宾在大厅后方，帮晚到的信众找座位。'>>
+    <</if>>
+    </span><br>
+  <<elseif _temple_menu is 'pray' and maplebirch.get('Romance')?.robin.temple?.canPray>>
+    <br>
+    <<language>>
+      <<option 'EN'>>
+        Robin sits on a pew with a closed schoolbook on <<nnpc_his 'Robin'>> lap. <<if maplebirch.get('Romance').robin.temple.faith gte 20>><<nnpc_He 'Robin'>> bows <<nnpc_his 'Robin'>> head in prayer.<<elseif maplebirch.get('Romance').robin.temple.faith lte -20>><<nnpc_He 'Robin'>> watches the worshippers pass without joining their prayers.<<else>><<nnpc_He 'Robin'>> listens as the worshippers recite a prayer.<</if>>
+      <<option 'CN'>>
+        罗宾坐在长椅上，膝头放着合起的课本。<<if maplebirch.get('Romance').robin.temple.faith gte 20>><<nnpc_He 'Robin'>>正低着头祈祷。<<elseif maplebirch.get('Romance').robin.temple.faith lte -20>><<nnpc_He 'Robin'>>望着来往的信众，没有跟着念祷文。<<else>><<nnpc_He 'Robin'>>听着信众念诵祷文。<</if>>
+    <</language>>
+    <br>
+    <<templeicon 'pew'>><<lanLink ['Approach Robin', '走近罗宾'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 同场快照跟随存档，结果页重绘不把罗宾的出席算成PC完成共同职务。 -->
+<<widget 'deadwood-reblooms-robin-temple-mass-record'>>
+  <<if maplebirch.get('Romance')?.robin.temple and !$replayScene and !$statFreeze>>
+    <<set $_massReady to $location is 'temple' and Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13
+      and $exposed lte 0 and $stress lt $stressmax and !$combat and !$possessed
+      and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+    <<set $Romance.robin.temple.mass to {
+      day: Time.days,
+      robin: $_massReady and maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available
+        and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and getRobinLocation() is 'temple',
+      sydney: $_massReady and ((_args[0] is 'vanilla' and ($sydneySeen is undefined or !$sydneySeen?.includes('mass')))
+        or (C.npc.Sydney.init is 1 and !['prison', 'dungeon'].includes(C.npc.Sydney.state)
+          and $daily.sydney?.punish isnot 1 and _sydney_location is 'temple')),
+      replied: $Romance.robin.temple.mass.day is Time.days and $Romance.robin.temple.mass.replied
+    }>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-mass-reply'>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Romance.robin.temple.mass.sydney>>
+        You return their smiles. Sydney closes the prayer book, and Robin passes the last one to the attendant. You exchange quiet goodbyes as the congregation leaves.
+      <<else>>
+        You return Robin's smile. <<nnpc_He 'Robin'>> closes the prayer book and gives you a small wave before taking it back to the attendant.
+      <</if>>
+    <<option 'CN'>>
+      <<if $Romance.robin.temple.mass.sydney>>
+        你朝两人笑了笑。悉尼合上祈祷书，罗宾把最后一本交给侍从。信众陆续离去，你们轻声道了别。
+      <<else>>
+        你朝罗宾笑了笑。<<nnpc_He 'Robin'>>合好祈祷书，向你轻轻挥手，随后把书送回侍从手里。
+      <</if>>
+  <</language>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-mass-presence'>>
+  <<if maplebirch.get('Romance')?.robin.temple?.member and maplebirch.get('Romance').robin.temple.available
+    and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish
+    and $Romance.robin.temple.mass.day is Time.days and $Romance.robin.temple.mass.robin and $location is 'temple'
+    and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze>>
+    <<if _args[0] is 'opening'>>
+      <<lanSwitch 'Robin finishes handing out the prayer books, then takes a place beside the other worshippers as the opening hymn begins.' '罗宾分完祈祷书，走到其他信众身旁，在开场赞美诗中低下头。'>>
+    <<elseif $Romance.robin.temple.mass.replied>>
+      <<deadwood-reblooms-robin-temple-mass-reply>>
+      <<glove 'Robin'>>
+      <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'>><<glove 'Sydney'>><</if>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Robin gathers the prayer books as the service ends. <<nnpc_He 'Robin'>> catches your eye and smiles.<<if $Romance.robin.temple.mass.sydney>> Sydney notices too, looking from Robin to you before returning the smile.<</if>>
+        <<option 'CN'>>
+          弥撒结束，罗宾开始收拾祈祷书。<<nnpc_He 'Robin'>>看见你，朝你笑了笑。<<if $Romance.robin.temple.mass.sydney>>悉尼也注意到了，看看罗宾，又看看你，跟着露出微笑。<</if>>
+      <</language>>
+      <br>
+      <<socialiseicon>><<linkreplace `lanSwitch($Romance.robin.temple.mass.sydney ? 'Smile back at both of them' : 'Smile back at Robin', $Romance.robin.temple.mass.sydney ? '朝两人微笑回应' : '朝罗宾微笑回应')`>>
+        <<if maplebirch.get('Romance')?.robin.temple?.member and maplebirch.get('Romance').robin.temple.available
+          and !$Romance.robin.temple.punish and $Romance.robin.temple.mass.day is Time.days and !$Romance.robin.temple.mass.replied
+          and C.npc.Robin.state is 'active' and $Romance.robin.temple.mass.robin
+          and $location is 'temple' and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze>>
+          <<set $Romance.robin.temple.mass.replied to true>>
+          <<deadwood-reblooms-robin-temple-mass-reply>>
+          <<npcincr Robin love 1>>
+          <!-- 原版弥撒已由 sydneyMass 结算，唱诗路线不调用它，只补本次主动回应。 -->
+          <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'
+            and $Temple?.choir.serviceDay is Time.days and $Temple?.choir.shift?.done>>
+            <<npcincr Sydney love 1>>
+          <</if>>
+        <</if>>
+      <</linkreplace>><<glove 'Robin'>>
+      <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'>><<glove 'Sydney'>><</if>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Temple Prayer
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.temple.canPray>>
+  <<run maplebirch.get('Romance').robin.temple.reviewFaith()>>
+  <<if $Romance.robin.temple.prayer_event_day isnot Time.days>>
+    <!-- 每天只抽取并保存一次偶遇事件，重访长椅不会重新抽取。 -->
+    <<set $Romance.robin.temple.prayer_event_day to Time.days>>
+    <<set $Romance.robin.temple.prayer_event to random(1, 4)>>
+    <<set $Romance.robin.temple.prayer_event_done to false>>
+    <<set $Romance.robin.temple.prayer_event_resolved to false>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      Robin sits at the end of a bench with a closed schoolbook on <<his>> lap. <<He>> moves it aside when you sit down.
+    <<option 'CN'>>
+      罗宾坐在长椅尽头，膝上放着合起的课本。你坐下时，<<he>>把书挪到一旁。
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-secret-day-robin-echo>>
+  <<if $Romance.robin.temple.faith_transition isnot ''>>
+    <<socialiseicon 'ask'>><<lanLink ['Listen to Robin talk about their recent thoughts', '听罗宾说说最近的想法'] 'Deadwood Reblooms Robin Temple Faith Transition'>><</lanLink>><br><br>
+  <</if>>
+  <<if !$Romance.robin.temple.prayer_event_done and $Romance.robin.temple.prayer_event lte 4>>
+    <<switch $Romance.robin.temple.prayer_event>>
+      <<case 1>><<language>>
+          <<option 'EN'>>
+            A visitor stands by the donation shelves, trying to read a note without disturbing the prayer.
+          <<option 'CN'>>
+            一名访客站在奉献架旁，正想看清便条上的字，又怕打扰别人祈祷。
+        <</language>>
+      <<case 2>><<language>>
+          <<option 'EN'>>
+            A new initiate lingers in the aisle with a torn work list.
+          <<option 'CN'>>
+            一名新来的见习教徒拿着撕破的工作表，在过道里迟迟不走。
+        <</language>>
+      <<case 3>><<language>>
+          <<option 'EN'>>
+            A tired visitor sits down at the far end of the bench and puts <<his>> head in <<his>> hands.
+          <<option 'CN'>>
+            一名疲惫的访客坐在长椅另一头，双手抱住了头。
+        <</language>>
+      <<case 4>><<language>>
+          <<option 'EN'>>
+            The side-room door closes. Robin catches the uneasy look on your face.
+          <<option 'CN'>>
+            侧室的门合上了。罗宾注意到你脸上的不安。
+        <</language>>
+    <</switch>>
+    <br><br>
+    <<socialiseicon 'ask'>><<lanLink ['See what happened with Robin', '和罗宾看看发生了什么'] 'Deadwood Reblooms Robin Temple Prayer Event'>><</lanLink>><br><br>
+  <</if>>
+  <<if $Romance.robin.temple.prayer_day isnot Time.days>>
+    <<language>>
+      <<option 'EN'>>
+        The last visitors are leaving. For once, you have enough quiet to hear your own thoughts.
+      <<option 'CN'>>
+        最后几名访客正要离开。难得安静下来，你终于听得见自己的念头。
+    <</language>>
+    <br><br>
+    <<deadwood-reblooms-robin-temple-prayer-time 60>>
+    <<if _robinPrayerTime>>
+      <<templeicon 'pray'>><<lanLink ['Pray for those in need (1:00)', '为需要帮助的人祈祷 (1:00)'] 'Deadwood Reblooms Robin Temple Prayer Others'>><</lanLink>><<ggrace>><<ggconviction 'Robin'>><<lstress>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-prayer-time 30>>
+    <<if _robinPrayerTime>>
+      <<socialiseicon>><<lanLink ['Talk to Robin about your doubts (0:30)', '和罗宾谈谈心里的疑虑 (0:30)'] 'Deadwood Reblooms Robin Temple Prayer Doubt'>><</lanLink>><<glove>><<lstress>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-prayer-time 60>>
+    <<if _robinPrayerTime>>
+      <<crimeicon 'mark'>><<lanLink ['Observe the people in the temple (1:00)', '留意神殿里的人群 (1:00)'] 'Deadwood Reblooms Robin Temple Prayer Observe'>><</lanLink>><<gawareness>><<gstress>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-prayer-time 60>>
+    <<if _robinPrayerTime and $daily.templePray isnot 1 and ['penis_small', 'penis_big', 'breasts_small', 'breasts_big', 'pregnancy'].some(insecurityExists)>>
+      <<socialiseicon 'ask'>><<lanLink ['Talk about people mocking your body (1:00)', '谈谈别人对你身体的嘲笑 (1:00)'] 'Deadwood Reblooms Robin Temple Prayer Insecurity'>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        You have already prayed together today. Robin rests <<his>> hand near yours, leaving the silence undisturbed.
+      <<option 'CN'>>
+        今天你们已经一起祈祷过。罗宾把手放在你手边，没有打破这份安静。
+    <</language>>
+    <br><br>
+  <</if>>
+  <<deadwood-reblooms-robin-temple-prayer-time 30>>
+  <<if _robinPrayerTime and $stress gte $stressmax * 0.8 and $stress lt $stressmax
+    and $Romance.robin.temple.rest_day isnot Time.days>>
+    <<loveicon 'hug'>><<lanLink ['Tell Robin you need to rest (0:30)', '告诉罗宾你快撑不住了 (0:30)'] 'Deadwood Reblooms Robin Temple Rest'>><</lanLink>><<glove>><<lstress>><br>
+  <</if>>
+  <<if C.npc.Robin.trauma lt 40 and canGiftFood('Robin')>>
+    <<skinicon 'give'>><<lanLink ['Give Robin something to eat', '给罗宾带来的食物'] 'Deadwood Reblooms Robin Temple Gifts List'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-robin-temple-prayer-time 30>>
+  <<if _robinPrayerTime and $Romance.robin.temple.walk_day isnot Time.days>>
+    <<walkicon>><<lanLink ['Ask Robin to take a walk', '问罗宾要不要一起走走'] 'Deadwood Reblooms Robin Temple Walk'>><</lanLink>><br>
+  <</if>>
+  <<if $temple_spear_mission is 1 and !$spear_vessel and !$Romance.robin.temple.spear_seen and $robinromance is 1>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the spear mission', '问罗宾取矛任务的事'] 'Deadwood Reblooms Robin Temple Spear'>><</lanLink>><br>
+  <</if>>
+  <<if $temple_spear_mission gte 2 and $Romance.robin.temple.spear_seen and !$Romance.robin.temple.spear_return_seen>>
+    <<socialiseicon 'ask'>><<lanLink ['Tell Robin how the spear journey went', '把取矛的经过告诉罗宾'] 'Deadwood Reblooms Robin Temple Spear Return'>><</lanLink>><br>
+  <</if>>
+  <<if $Romance.robin.temple.donation_day isnot Time.days>>
+    <<skinicon 'give'>><<lanLink ['Make a donation with Robin', '和罗宾一起为神殿捐赠'] 'Deadwood Reblooms Robin Temple Donation'>><</lanLink>><br>
+  <</if>>
+  <<if $Romance.robin.temple.transformation_day isnot Time.days>>
+    <<set $Romance.robin.temple.transformation_count to 0>>
+  <</if>>
+  <<deadwood-reblooms-robin-temple-prayer-time 10>>
+  <<if _robinPrayerTime and $Romance.robin.temple.transformation_count lt 3 and C.npc.Robin.love gte 10>>
+    <<set _robinForms to maplebirch.get('Romance').robin.temple.forms>>
+    <<if _robinForms.includes('fox')>>
+      <<tficon 'fox'>><<lanLink ['Let Robin rest on your tail (0:10)', '让罗宾靠在你的尾巴上 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'fox'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('wolf')>>
+      <<tficon 'wolf'>><<lanLink ['Nudge Robin (0:10)', '用头轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'wolf'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('cat')>>
+      <<tficon 'cat'>><<lanLink ['Sit close to Robin (0:10)', '挨着罗宾坐下 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cat'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('bird')>>
+      <<birdicon 'sing'>><<lanLink ['Sing for Robin (0:10)', '为罗宾唱歌 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'bird'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('cow')>>
+      <<tficon 'cow'>><<lanLink ['Touch Robin with your horn (0:10)', '用角轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cow'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('horse')>>
+      <<= maplebirch.get('MoreTransformations').Horse.transformation.icon>><<lanLink ['Let Robin brush your tail (0:10)', '让罗宾梳理你的尾巴 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'horse'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('whale')>>
+      <<iconUi 'whale.png'>><<lanLink ['Show Robin your fins (0:10)', '让罗宾看看你的耳鳍 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'whale'>><</lanLink>><br>
+    <</if>>
+    <<if _robinForms.includes('raven')>>
+      <<iconUi 'raven.png'>><<lanLink ['Let Robin tidy your wing feathers (0:10)', '让罗宾帮你理顺羽毛 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'raven'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+  <br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>Robin has other duties now.
+    <<option 'CN'>>罗宾现在有别的事务。
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Prayer Others
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 60>>
+<<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days>>
+  <<set $Romance.robin.temple.prayer_day to Time.days>><<pass 60>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<if C.npc.Robin.trauma gte 40>>
+      <<language>>
+        <<option 'EN'>>
+          You pray for the people who will need help tomorrow. Robin listens, then quietly adds the names of the children at the orphanage. <<He>> does not say more, and you leave <<him>> time.
+        <<option 'CN'>>
+          你为明天需要帮助的人祈祷。罗宾听着，随后轻声添上孤儿院孩子们的名字。<<He>>没有再说什么，你也没有催促。
+      <</language>>
+    <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
+      <<language>>
+        <<option 'EN'>>
+          You pray for the people who will need help tomorrow, and for a future where things might be better. Robin keeps <<his>> hands together. "I still want that," <<he>> says. "Even when I don't know what I'm doing here." You stay beside <<him>> rather than answering for <<him>>.
+        <<option 'CN'>>
+          你为明天需要帮助的人祈祷，也盼着日子能变好。罗宾双手相扣。“我还是希望能这样，”<<he>>说，“哪怕有时候，我不知道自己为什么留在这里。”你陪在<<him>>身旁，没有替<<him>>作答。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You pray for the people who will come through the temple doors tomorrow. Robin mentions the children at the orphanage under <<his>> breath.
+        <<option 'CN'>>
+          你为明天会走进神殿的人祈祷。罗宾低声念起孤儿院孩子们的名字。
+      <</language>>
+    <</if>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        When the hour has passed, <<he>> says there are supplies to carry before the doors close. You both rise from the bench.
+      <<option 'CN'>>
+        一个小时过去，<<he>>说关门前还有物资要搬。你们一起从长椅上站起来。
+    <</language>>
+    <<set maplebirch.get('Romance').robin.temple.faith += 3>><<ggconviction 'Robin'>>
+    <<grace 2>><<stress -4>><<ggrace>><<lstress>>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already prayed together today.
+    <<option 'CN'>>
+      今天你们已经一起祈祷过。
+  <</language>>
+<</if>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Prayer Doubt
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days>>
+  <<set $Romance.robin.temple.prayer_day to Time.days>><<pass 30>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<if C.npc.Robin.trauma gte 40>>
+      <<language>>
+        <<option 'EN'>>
+          You tell Robin what has been troubling you. <<He>> listens with <<his>> hands tucked into <<his>> sleeves. "I don't know what to say," <<he>> admits. "But I can stay."
+        <<option 'CN'>>
+          你把心里的烦恼告诉罗宾。<<He>>把手藏在袖口里，安静地听着。“我不知道该说什么，”<<he>>承认，“不过我可以陪着你。”
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You tell Robin what has been troubling you. <<He>> listens, then admits that <<he>> has wondered about some of the same things. You try to put your questions into words together.
+        <<option 'CN'>>
+          你把心里的烦恼告诉罗宾。<<He>>听完，承认自己也想过其中一些问题。你们一起试着把疑问说清楚。
+      <</language>>
+    <</if>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        "We can ask Jordan too," <<he>> says, "if we need to." The two of you stay until the hall begins to empty.
+      <<option 'CN'>>
+        “如果需要，也能去问约旦。”<<he>>说。你们一直坐到大厅里的人渐渐散去。
+    <</language>>
+    <<npcincr Robin love 1>><<stress -5>><<glove>><<lstress>>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already talked today.
+    <<option 'CN'>>
+      今天你们已经谈过了。
+  <</language>>
+<</if>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Rest
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if _robinPrayerTime and $Romance.robin.temple.rest_day isnot Time.days
+  and $stress gte $stressmax * 0.8 and $stress lt $stressmax>>
+  <<set $Romance.robin.temple.rest_day to Time.days>><<pass 30>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<language>>
+      <<option 'EN'>>
+        You tell Robin the hall feels too crowded. Before you can say more, the sound of the prayers fades. Robin catches your arm and helps you to an empty bunk in the quarters.
+      <<option 'CN'>>
+        你告诉罗宾，大厅里的人声让你喘不过气。还没等你说完，祈祷声就渐渐远了。罗宾扶住你的手臂，带你到宿舍里一张空床旁坐下。
+    <</language>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        Robin brings water and stays nearby while you rest. <<if C.npc.Robin.trauma gte 40>><<He>> takes a while to answer when you thank <<him>>. "Are you feeling any better?" <<He>> glances at the door, then back at you.<<elseif C.npc.Robin.dom gte 60>>"I thought you were going to fall," <<he>> says. "Tell me sooner next time. The work can wait."<<else>>"I thought you were going to fall," <<he>> says quietly. "I can stay a little. If you want."<</if>>
+      <<option 'CN'>>
+        罗宾端来水，守在旁边等你缓过来。<<if C.npc.Robin.trauma gte 40>>你向<<him>>道谢，过了一会儿，<<he>>才应声。“好些了吗？”<<He>>望了一眼门口，又转回头看你。<<elseif C.npc.Robin.dom gte 60>>“我以为你要倒下了，”<<he>>说，“下次早点告诉我。那些活可以等等。”<<else>>“我以为你要倒下了，”<<he>>小声说，“我可以再陪你一会儿。要是你愿意的话。”<</if>>
+    <</language>>
+
+    <<run $robinSeen.pushUnique('templeRescue')>>
+    <<stress -12>><<npcincr Robin love 1>><<lstress>><<glove>>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin has already helped you rest today, or you no longer need to leave the hall.
+    <<option 'CN'>>
+      罗宾今天已经陪你休息过，或是你已经不必离开大厅缓一缓。
+  <</language>><br><br>
+<</if>>
+<<if $Romance.robin.temple.rest_day is Time.days and $Romance.robin.temple.hospital_day isnot Time.days
+  and $Romance.robin.temple.hospital_stage is ''>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask Robin to accompany you to the hospital (0:30)', '请罗宾陪你去医院检查 (0:30)'] 'Deadwood Reblooms Robin Temple Hospital Arrival'>><</lanLink>><br>
+<</if>>
+<<if maplebirch.get('Romance').robin.temple.bunk>>
+  <<icon 'temple/robin-temple-bed.png'>><<lanLink ['Sit beside Robin’s bunk a while longer', '在罗宾床边再坐一会儿'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Prayer Quiet
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You decide to keep it to yourself. Robin looks concerned, but does not press you. <<He>> stays beside you.
+  <<option 'CN'>>
+    你决定暂时不说。罗宾有些担心，却没有追问。<<He>>留在你身旁。
+<</language>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Prayer Observe
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 60>>
+<<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days>>
+  <<set $Romance.robin.temple.prayer_day to Time.days>><<pass 60>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <!-- 沿用原版 prayoptions 的观察结算，按纯洁决定意识与压力变化。 -->
+    <<if $purity gte 1000>>
+      <<stress 5>><<awareness 2>>
+    <<elseif $purity gte (1000 / 7) * 6>>
+      <<stress 5>><<awareness 1>>
+    <<elseif $purity gte (1000 / 7) * 5>>
+      <<stress 6>><<awareness 1>>
+    <<elseif $purity gte (1000 / 7) * 4>>
+      <<stress 7>><<awareness 1>>
+    <<elseif $purity gte (1000 / 7) * 3>>
+      <<stress 8>><<awareness 1>>
+    <<elseif $purity gte (1000 / 7) * 2>>
+      <<stress 10>><<awareness 1>>
+    <<else>>
+      <<stress 12>><<awareness 1>>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        You open one eye and watch the hall. Visitors kneel along the benches while attendants move quietly between the side rooms, passing messages. Robin notices you counting the people who come and go.
+      <<option 'CN'>>
+        你睁开一只眼，打量大厅。访客跪在长椅旁，侍从轻手轻脚地往返侧室，相互传递消息。罗宾注意到你在数进进出出的人。
+    <</language>>
+    <<gawareness>><<gstress>>
+    <br><br>
+    <<if $awareness gte 400>>
+      <<language>>
+        <<option 'EN'>>
+          Your gaze rises to the shadowed ceiling. For an instant, the darkness above seems to open into an abyss. Fear runs through you, and you cannot keep looking.
+        <<option 'CN'>>
+          你的视线移向阴影笼罩的天花板。一瞬间，上方的黑暗仿佛裂成深渊。恐惧传遍全身，你无法再看下去。
+      <</language>>
+      <<trauma 6>><<stress 6>><<gtrauma>><<gstress>><br><br>
+    <</if>>
+    <<if C.npc.Robin.trauma gte 40>>
+      <<language>>
+        <<option 'EN'>>
+          Robin follows your glance, then looks down at <<his>> hands. You stop watching the doors and sit quietly beside <<him>>.
+        <<option 'CN'>>
+          罗宾顺着你的目光看过去，又低头看着自己的手。你不再盯着那些门，安静地陪<<him>>坐着。
+      <</language>>
+    <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
+      <<language>>
+        <<option 'EN'>>
+          Robin has been watching the side-room doors too. "What are they doing in there?" <<he>> whispers. Neither of you has an answer. You agree that guessing will not help, and leave the question for Jordan.
+        <<option 'CN'>>
+          罗宾也在看侧室的门。“他们在里面做什么？”<<he>>低声问。你们谁也答不上来。胡乱猜测没有用，你们决定把问题留给约旦。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Robin takes a deep breath. "I don't know," <<he>> says when you ask about the rooms. "We could ask Jordan." <<He>> waits while you gather your thoughts.
+        <<option 'CN'>>
+          罗宾深吸了一口气。你问起那些房间，<<he>>说：“我不知道。可以问问约旦。”<<He>>等着你整理思绪。
+      <</language>>
+    <</if>>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already spent time together in prayer today.
+    <<option 'CN'>>
+      今天你们已经一起祈祷过了。
+  <</language>>
+<</if>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Faith Transition
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.temple.faith_transition isnot ''
+  and $Romance.robin.temple.faith_transition is (maplebirch.get('Romance').robin.temple.faith gte 20 ? 'belief' : maplebirch.get('Romance').robin.temple.faith lte -20 ? 'doubt' : '')
+  and maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available and getRobinLocation() is 'temple'
+  and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80>>
+  <<if C.npc.Robin.trauma gte 40>>
+    <<if $Romance.robin.temple.faith_transition is 'belief'>>
+      <<language>>
+        <<option 'EN'>>
+          Robin keeps looking down at the prayer book. "Praying still helps," <<he>> says quietly. <<He>> hesitates before looking at you. "Could we sit here a little longer?"
+        <<option 'CN'>>
+          罗宾一直低头看着祈祷书。“祈祷还是有用的，”<<he>>小声说。过了一会儿，<<he>>才抬眼看你。“我们能再坐一会儿吗？”
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Robin rubs the edge of a page between <<his>> fingers. "I thought coming here would make things better," <<he>> says. "Did I do something wrong?" You wait beside <<him>> while <<he>> tries to find the rest of the words.
+        <<option 'CN'>>
+          罗宾用手指揉着书页边缘。“我以为来这里会好一点，”<<he>>说，“是不是我哪里做得不对？”你陪在<<him>>身边，等<<he>>慢慢把话说完。
+      <</language>>
+    <</if>>
+  <<elseif $Romance.robin.temple.faith_transition is 'belief'>>
+    <<language>>
+      <<option 'EN'>>
+        Robin rests <<his>> hands on the closed prayer book. "I kept thinking about why I came here," <<he>> says. "At first it was because you asked. But now... I think there's someone listening when I pray." <<He>> looks toward the hall. "I'd like to keep coming. Even when you can't come with me."
+      <<option 'CN'>>
+        罗宾把双手放在合起的祈祷书上。“我一直在想，自己为什么来这里，”<<he>>说，“起初是因为你邀请我。可现在……我觉得祈祷的时候，有谁在听。”<<He>>望向大厅。“我还想来。就算你有事不能陪我。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Robin looks toward the side-room doors. "I don't understand everything that happens here," <<he>> says. "Some of it worries me." <<He>> pauses. "I still want to help people. I just don't want to pretend I'm sure about the rest."
+      <<option 'CN'>>
+        罗宾看向侧室的门。“这里有些事，我还是不明白，”<<he>>说，“有些让我担心。”<<He>>停了停。“我还是想帮人。只是其他那些事，我不想装作自己毫无疑问。”
+    <</language>>
+  <</if>>
+  <br><br>
+  <<if C.npc.Robin.trauma gte 40>>
+    <<language>>
+      <<option 'EN'>>
+        Robin falls quiet, still rubbing the edge of the page. You sit beside <<him>> until <<he>> closes the book.
+      <<option 'CN'>>
+        罗宾安静下来，手指仍揉着书页边缘。你坐在<<him>>身旁，直到<<he>>合上书。
+    <</language>>
+  <<elseif C.npc.Robin.dom lte 50>>
+    <<language>>
+      <<option 'EN'>>
+        "I'm glad I told you," Robin says quietly. <<He>> watches your face for a moment, then moves the book aside to make more room for you.
+      <<option 'CN'>>
+        “能告诉你，我很高兴。”罗宾小声说。<<He>>看了看你的表情，把书往旁边挪了挪，给你多腾出些地方。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        "What about you?" Robin asks, turning towards you. <<He>> listens until you finish before opening the prayer book again.
+      <<option 'CN'>>
+        “你呢？”罗宾转过身来问你。<<He>>等你说完，才重新翻开祈祷书。
+    <</language>>
+  <</if>>
+  <<set $Romance.robin.temple.faith_transition to ''>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin has nothing more to say about it just now.
+    <<option 'CN'>>
+      罗宾现在不想再谈这件事。
+  <</language>>
+<</if>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Hospital Arrival
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.temple.rest_day is Time.days and $Romance.robin.temple.hospital_day isnot Time.days
+  and $Romance.robin.temple.hospital_stage is ''>>
+  <<set $Romance.robin.temple.hospital_day to Time.days>>
+  <<set $Romance.robin.temple.hospital_stage to 'waiting'>>
+  <<set $Romance.robin.temple.hospital_support to C.npc.Sydney.init is 1 and C.npc.Sydney.state is 'active'
+    and $daily.sydney?.punish isnot 1 and C.npc.Sirris.init is 1 and C.npc.Sirris.state is 'active'
+    and ($sydneyromance is 1 or C.npc.Sydney.love gte 40)>>
+  <<pass 30>>
+<</if>>
+<<if $Romance.robin.temple.hospital_stage is 'waiting'>>
+  <<language>>
+    <<option 'EN'>>
+      Robin accompanies you to the hospital and tells the nurse how you became unsteady in the temple. <<He>> stays beside the bed while you answer the rest yourself. Doctor Harper arrives with a clipboard and asks to examine you.
+    <<option 'CN'>>
+      罗宾陪你来到医院，告诉护士你在神殿里站不稳的经过。剩下的问题由你自己回答，<<he>>守在床边。哈珀医生拿着写字板走来，提出为你检查。
+  <</language>>
+  <br><br>
+  <<if $Romance.robin.temple.hospital_support>>
+    <<language>>
+      <<option 'EN'>>
+        Robin helps you contact Sydney. Sydney agrees to ask Sirris for a lift and meet you at the hospital.
+      <<option 'CN'>>
+        罗宾帮你联系悉尼。悉尼答应请西里斯开车，来医院接你。
+    <</language>><br><br>
+  <</if>>
+  <<socialiseicon 'ask'>><<lanLink ['Accept the examination', '接受检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Leave the decision for now', '暂时不作决定'] 'Hospital front'>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      This visit has already been settled, or there is no visit arranged.
+    <<option 'CN'>>
+      这次就诊已经处理过，或是你尚未安排这次就诊。
+  <</language>><br><br>
+  <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Hospital Bed
+<<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<<set $outside to 0>><<set $location to "hospital">><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You awaken in a bed at the civic hospital. You see Robin on the same bed, asleep. You're still holding each other.
+    "About time." It's a nurse. "The doctor tried to separate you two, but even unconscious you wouldn't let go." The nurse points to Robin. "Eventually <<nnpc_he "Robin">> stirred and asked us not to take you away. Then <<nnpc_he "Robin">> held on tighter and fell asleep again. Once we'd checked you both, we let you rest together."
+    The nurse explains that you have suffered a severe stress response, but you are both otherwise physically healthy. The nurse asks you to wait a moment, then leaves to fetch the doctor.
+    <br><br>
+  <<option 'CN'>>
+    你在医院的床上醒来。罗宾就在你的身旁，你们还紧紧相拥着。
+    “终于醒了。”一个护士说。“医生试图分开你们两个，但即使在昏迷时，你们也不肯松手。”护士指着罗宾。“后来<<nnpc_he "Robin">>迷迷糊糊地醒了一下，求我们别把你带走，抱得更紧了，随后又睡了过去。确认你们都没有大碍后，我们就让你们一起休息了。”
+    护士解释说，你们遭受了严重的应激反应，不过其他方面并无大碍。护士让你们稍等片刻，自己去叫医生来。
+    <br><br>
+<</language>>
+<<endevent>><<npc "Harper" 1>><<npc "Robin" 2>>
+<<set _robinHarperSeen to $harperSeen.includes("hospital")>>
+<<language>>
+  <<option 'EN'>>    You don't have to wait long.
+    <<if !_robinHarperSeen>>
+      A <<person1>><<personsimple>> wearing a white medical coat and carrying a clipboard enters.
+      <br><br>
+      <<if $harperSeen.includes("livestock")>>
+        It's the doctor from the farm. The one who experimented on you. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face. <<He>> takes a seat by your bedside.
+      <<elseif $harperSeen.includes("party")>>
+        It's the doctor from Avery's party. The one with the pink powder. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile. <<He>> takes a seat by your bedside.
+      <<else>>
+        <<He>> smiles at you. "Hello, I'm Doctor Harper." <<He>> takes a seat by your bedside and pulls <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25.
+      <</if>>
+    <<else>>
+      Doctor Harper enters, carrying <<person1>><<his>> usual clipboard. <<He>> assures you that there is no immediate concern, but <<he>> would like to examine you further.
+    <</if>>
+    <br><br>
+  <<option 'CN'>>    你不用等很久。
+    <<if !_robinHarperSeen>>
+      一个穿着白大褂、拿着写字板的<<person1>><<personsimple>>走了进来。
+      <br><br>
+      <<if $harperSeen.includes("livestock")>>
+        是农场那个医生。那个在你身上做实验的人。<<He>>朝你微笑。“你好，我是哈珀医生。”<<he>>说。<<his>>脸上看不出任何认出你的表情。<<He>>在你的床边坐下。
+      <<elseif $harperSeen.includes("party")>>
+        是艾弗里宴会上的那个医生。那个带着粉色粉末的人。<<He>>对你笑了笑。“你好，我是哈珀医生。”<<He>>露出一脸无辜的笑容，拿着一个写字板在你的床边坐下。
+      <<else>>
+        <<He>>对你微微一笑。“你好，我是哈珀医生。”<<He>>在你床边坐下，将<<his>>金色的刘海从眼前拨开。<<He>>看起来比一般医生年轻许多，应该不超过25岁。
+      <</if>>
+    <<else>>
+      哈珀医生拿着<<person1>><<his>>惯用的写字板走了进来。<<He>>向你保证目前没有紧急情况，但<<he>>想对你做进一步检查。
+    <</if>>
+    <br><br>
+<</language>>
+<<run $harperSeen.pushUnique("hospital")>>
+<<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>>
+<br>
+
+:: Deadwood Reblooms Robin Temple Hospital Examination
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.temple.hospital_stage is 'waiting'>>
+  <<set $hospitalintro to 1>>
+  <<run $harperSeen.pushUnique('hospital')>>
+  <<language>>
+    <<option 'EN'>>
+      Harper asks about home, school and how you have been feeling. Robin listens from the chair beside you. <<He>> leaves the questions for you to answer, but asks the doctor to explain what will happen next.
+    <<option 'CN'>>
+      哈珀问起你的家庭、学校和近来的状态。罗宾坐在旁边听着，把回答的机会留给你，却也请医生说清接下来要做什么。
+  <</language>>
+  <br><br>
+  <<if $trauma lte $traumamax * 0.2>>
+    <<set $Romance.robin.temple.hospital_stage to 'discharged'>>
+    <<wash>>
+  <<elseif $trauma lt $traumamax * 0.9>>
+    <<set $Romance.robin.temple.hospital_stage to 'therapy'>>
+    <<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+    <<wash>>
+  <<elseif $Romance.robin.temple.hospital_support>>
+    <<set $Romance.robin.temple.hospital_stage to 'rescue'>>
+    <<language>>
+      <<option 'EN'>>
+        Harper calls a nurse over. Robin asks you whether you want to leave, but your answer will not come. When the nurse tries to separate you, Robin holds on to you. A cloth is pressed to your face. The room blurs, and the voices in the corridor grow distant.
+      <<option 'CN'>>
+        哈珀叫来护士。罗宾问你要不要离开，你却说不出话。护士试着将你们分开，罗宾却紧紧拉住你。一块布贴上你的脸，房间渐渐模糊，走廊里的声音也远了。
+    <</language>><br><br>
+  <<else>>
+    <!-- 没有悉尼与西里斯的接应条件时，沿用原版高创伤就医后果。 -->
+    <<set $Romance.robin.temple.hospital_stage to 'vanilla'>>
+    <<language>>
+      <<option 'EN'>>
+        Harper calls a nurse over. Robin asks what the doctor intends to do. The nurse asks <<him>> to wait outside while the examination continues.
+      <<option 'CN'>>
+        哈珀叫来护士。罗宾问医生打算做什么，护士请<<him>>先到外面等候，让检查继续。
+    <</language>><br><br>
+  <</if>>
+<</if>>
+<<if ['discharged', 'therapy'].includes($Romance.robin.temple.hospital_stage)>>
+  <<if $Romance.robin.temple.hospital_stage is 'therapy'>>
+    <<language>>
+      <<option 'EN'>>
+        <span class='gold'>Harper asks you to return on Fridays for therapy.</span> Robin waits while you check the arrangements, then helps you gather your things.
+      <<option 'CN'>>
+        <span class='gold'>哈珀请你星期五回来接受治疗。</span>罗宾等你确认安排，随后帮你收好东西。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Harper says you may leave, but should take care if this happens again. Robin helps you gather your things.
+      <<option 'CN'>>
+        哈珀说你可以离开，下次再出现这种情况要多加小心。罗宾帮你收好东西。
+    <</language>>
+  <</if>><br><br>
+  <<getouticon>><<lanLink ['Leave the hospital with Robin (0:10)', '和罗宾离开医院 (0:10)'] 'Deadwood Reblooms Robin Temple Hospital Home'>><<pass 10>><</lanLink>><br>
+<<elseif $Romance.robin.temple.hospital_stage is 'rescue'>>
+  <<getouticon>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Robin Temple Hospital Rescue'>><</lanLink>><br>
+<<elseif $Romance.robin.temple.hospital_stage is 'vanilla'>>
+  <<socialiseicon 'ask'>><<lanLink ['Continue', '继续'] 'Hospital Bed Examination'>><<set $Romance.robin.temple.hospital_stage to ''>><<npc Harper 1>><<person1>><</lanLink>><br>
+<<elseif $Romance.robin.temple.hospital_stage isnot ''>>
+  <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Hospital Rescue
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<<if $Romance.robin.temple.hospital_stage is 'rescue' and $Romance.robin.temple.hospital_support>>
+  <<pass 60>>
+  <<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.temple.hospital_stage is 'rescue' and !$Romance.robin.temple.hospital_support>>
+  <<set $Romance.robin.temple.hospital_stage to 'vanilla'>>
+<</if>>
+<<if $Romance.robin.temple.hospital_stage is 'rescue' and $Romance.robin.temple.hospital_support>>
+  <<set $Romance.robin.temple.hospital_stage to 'discharged'>>
+  <<language>>
+    <<option 'EN'>>
+      You become aware of Robin beside you, then Sydney's voice. Sirris has brought the car round. They have dealt with the hospital staff while Robin stayed with you. "We're leaving together," Robin says, checking that you can stand before helping you to the door.
+    <<option 'CN'>>
+      你先察觉到罗宾在身旁，随后听见悉尼的声音。西里斯已经把车开到门口。他们与医院的人交涉时，罗宾一直陪着你。“我们一起走。”罗宾说，确认你站得稳，才扶你来到门边。
+  <</language>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      Sydney warns you to be careful around Harper. Robin listens, then asks Sirris to take you home.
+    <<option 'CN'>>
+      悉尼提醒你小心哈珀。罗宾听完，请西里斯送你回家。
+  <</language>>
+  <br><br>
+<</if>>
+<<if $Romance.robin.temple.hospital_stage is 'discharged'>>
+  <<getouticon>><<lanLink ['Leave together', '一起离开'] 'Deadwood Reblooms Robin Temple Hospital Home'>><</lanLink>><br>
+<<elseif $Romance.robin.temple.hospital_stage is 'vanilla'>>
+  <<socialiseicon 'ask'>><<lanLink ['Continue the examination', '继续检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Hospital Home
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if ['discharged', 'therapy'].includes($Romance.robin.temple.hospital_stage)>>
+  <<if $Romance.robin.temple.hospital_support>>
+    <<run $sydneySeen.pushUnique('ride')>>
+    <<language>>
+      <<option 'EN'>>
+        Sirris waits while everyone fastens their seat belts. You give directions to where you and Robin live now. Sydney sits beside you; Robin checks once more that you have everything before the car sets off.
+      <<option 'CN'>>
+        西里斯等大家系好安全带。你说清自己和罗宾现在住在哪里。悉尼坐在你旁边，汽车出发前，罗宾又确认了一遍，你有没有落下东西。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Robin walks out with you. "Tell me if you need to stop," <<he>> says. You take the journey home slowly.
+      <<option 'CN'>>
+        罗宾陪你走出医院。“想歇一歇就告诉我。”<<he>>说。回家的路上，你们走得很慢。
+    <</language>>
+  <</if>>
+  <<set $Romance.robin.temple.hospital_stage to ''>>
+  <br><br>
+  <<deadwood-reblooms-robin-temple-return-home 10>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Prayer Insecurity
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 60>>
+<<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days and $daily.templePray isnot 1
+  and ['penis_small', 'penis_big', 'breasts_small', 'breasts_big', 'pregnancy'].some(insecurityExists)>>
+  <<language>>
+    <<option 'EN'>>
+      Robin waits while you decide what you want to tell <<him>>. You do not have to explain everything.
+    <<option 'CN'>>
+      罗宾等着你决定想说什么。你不必把所有事都解释清楚。
+  <</language>><br><br>
+  <<if insecurityExists('penis_small')>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk about being mocked for having a small penis', '说起被嘲笑尺寸太小的困扰'] 'Deadwood Reblooms Robin Temple Prayer Acceptance'>><<set $phase to 4>><</lanLink>><br>
+  <</if>>
+  <<if insecurityExists('penis_big')>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk about being mocked for having a large penis', '说起被嘲笑尺寸太大的困扰'] 'Deadwood Reblooms Robin Temple Prayer Acceptance'>><<set $phase to 6>><</lanLink>><br>
+  <</if>>
+  <<if insecurityExists('breasts_small')>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk about comments on your small breasts', '说起别人对你胸部偏小的评价'] 'Deadwood Reblooms Robin Temple Prayer Acceptance'>><<set $phase to 7>><</lanLink>><br>
+  <</if>>
+  <<if insecurityExists('breasts_big')>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk about comments on your large breasts', '说起别人对你胸部偏大的评价'] 'Deadwood Reblooms Robin Temple Prayer Acceptance'>><<set $phase to 9>><</lanLink>><br>
+  <</if>>
+  <<if insecurityExists('pregnancy')>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk about worries about your pregnant appearance', '说起对孕期外形的困扰'] 'Deadwood Reblooms Robin Temple Prayer Acceptance'>><<set $phase to 10>><</lanLink>><br>
+  <</if>>
+  <<refuseicon>><<lanLink ['Keep it to yourself for now', '暂时不说'] 'Deadwood Reblooms Robin Temple Prayer Quiet'>><</lanLink>><br>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already talked or prayed about this today.
+    <<option 'CN'>>
+      今天你已经谈过或为这件事祈祷过了。
+  <</language>><br><br>
+<</if>>
+<<templeicon 'pew'>><<lanLink ['Leave it unsaid and return to the bench', '先不说，回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Prayer Acceptance
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<set _robinConcern to ({4: 'penis_small', 6: 'penis_big', 7: 'breasts_small', 9: 'breasts_big', 10: 'pregnancy'})[$phase]>>
+<<deadwood-reblooms-robin-temple-prayer-time 60>>
+<<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days and $daily.templePray isnot 1
+  and _robinConcern and insecurityExists(_robinConcern)>>
+  <<set $Romance.robin.temple.prayer_day to Time.days>><<set $daily.templePray to 1>>
+  <<pass 60>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <!-- 沿用原版身体接纳祈祷的纯洁分档，并且只在这一次结算，正文分支不再重复加。 -->
+    <<set _robinPrayerBand to Math.max(1, Math.min(7, Math.floor($purity * 7 / 1000)))>>
+    <<set _robinAcceptanceGain to 6 + _robinPrayerBand * 2>>
+    <<set _robinPrayerStress to [12, 12, 10, 8, 7, 6, 5, 5][_robinPrayerBand]>>
+    <<acceptance _robinConcern _robinAcceptanceGain>><<stress _robinPrayerStress>>
+    <<language>>
+      <<option 'EN'>>
+        You spend an hour in prayer before telling Robin how the remarks have stayed with you. Saying them aloud is difficult. <<He>> listens without repeating them back as though they were true.
+      <<option 'CN'>>
+        你祈祷了一个小时，才向罗宾说起那些评价怎样一直留在心里。把它们说出口并不容易。<<He>>认真听着，没有把那些话当成事实再说一遍。
+    <</language>><br><br>
+    <<if _robinConcern is 'pregnancy'>>
+      <<if getActivePregnancies('pc').some(pregnancy => pregnancy.donor is 'Robin')>>
+        <<language>>
+          <<option 'EN'>>
+            "It's our child," Robin says, then pauses. "I don't want you to feel you have to handle everyone else's remarks alone. Tell me what would help."
+          <<option 'CN'>>
+            “那是我们的孩子，”罗宾说，又停了停，“我不想让你一个人应付那些闲话。告诉我，怎样能帮到你。”
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            "You shouldn't have to explain yourself to everyone," Robin says. "I can listen, if you want." <<He>> leaves you to decide how much to say.
+          <<option 'CN'>>
+            “你不必向每个人解释自己，”罗宾说，“想说的话，我可以听着。”<<He>>让你自己决定要说多少。
+        <</language>>
+      <</if>>
+    <<else>>
+      <<if C.npc.Robin.trauma gte 40 or C.npc.Robin.dom lte 50>>
+        <<language>>
+          <<option 'EN'>>
+            "I don't always know what to say when people are cruel," Robin admits. "But I don't think they get to decide what you're worth." <<He>> waits beside you while you collect your thoughts.
+          <<option 'CN'>>
+            “别人说难听的话时，我也不总知道该怎么回答，”罗宾承认，“不过，我觉得他们没有资格决定你值不值得被喜欢。”<<He>>陪在你身旁，等你理清思绪。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            "Those remarks don't tell me who you are," Robin says. "I've seen how you treat people. That matters to me." <<He>> asks whether you would rather talk or just sit together.
+          <<option 'CN'>>
+            “那些评价说明不了你是怎样的人，”罗宾说，“我见过你怎样对待别人。那才是我在意的。”<<He>>问你，是想再说说，还是只一起坐一会儿。
+        <</language>>
+      <</if>>
+    <</if>>
+    <br><br><<gacceptance>><<gstress>>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      This conversation has already ended, or the concern no longer applies.
+    <<option 'CN'>>
+      这次谈话已经结束，或是你已不再有这方面的困扰。
+  <</language>>
+<</if>>
+<br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>

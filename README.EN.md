@@ -32,6 +32,7 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 | Area                           | Main Content                                                                                                                  |
 | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
 | Relationships and Shared Life  | Further scenes with Sydney, Robin, Kylar, and Whitney; dorms, estates, shops, and living together                             |
+| Temple                         | Choir practice, Sunday mass, temple duties, the records room, field investigations, and the Ivory Wraith’s necklace           |
 | School and Daily Life          | Attendance passes, prefect and student president routes, school reputation, the gym, and casino card tables                   |
 | Orchards and Bird Tower        | Clearing land, caring for trees, hiring workers, Alex and Remy relationship scenes, and raising and hunting with a hawk chick |
 | Finance and Business           | Banking, securities, loans, companies, factories, shareholder roles, property, furniture, and rentals                         |
@@ -47,6 +48,8 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 4. Choose the modules you want in the framework's module manager, then save and reload.
 
 When upgrading from 2.x to 3.x, make a separate save at a vanilla location such as the bedroom. Your mod progress carries over when you load it.
+
+_Revelation: The Book of Return_ is now part of the main mod. **Romance** includes Robin’s temple route and Kylar’s **Lost Lamb**; **Temple** contains the other routes and can be enabled independently. Do not load the standalone mod alongside this build. Standalone story progress is not imported.
 
 When certain original mods with overlapping features are detected, Deadwood Reblooms disables its corresponding module. The package's dependency declarations and loader messages provide the full requirements.
 
@@ -97,6 +100,7 @@ When reporting a problem, include the game, framework, and mod versions, steps t
 - 丧心 for [DoLSims](https://github.com/MissedHeart/Degrees-of-Lewdity-DolSims).
 - 鲤鱼旗🎏 for [BabyHawk](https://github.com/koooooiCarp/DOL-BabyHawk-Mod), with text polish by 行歌.
 - 查查查茶子 for Remy Love Mod, which informs Remy's relationship scenes and captivity dialogue in the Orchard module.
+- The original stories and assets from [Revelation: The Book of Return](https://github.com/MaplebirchLeaf/Revelation-The-Book-of-Return), including Robin’s temple route rebuilt from the author’s earlier Maplebirch mod.
 - 元夕 for horse transformation sprites, and [DoL Xchange](https://gitgud.io/Akoz/dol-xchange/-/tree/697a8ad7b08bd2370acc401e788a8f5090215e00/img/sex/xray) for size 6 X-ray sprites.
 - Audio creators including Kresiek The Furry, Augmentality (Brandon Morris), AdoTheLimey, primbal, Breviceps, Joth, TinyWorlds, isaiah658, SketchMan3, and rubberduck. Full credits for the current music and field recordings are in the [audio source record](audio-pack/audio/CREDITS.md).
 - Everyone who shared ideas, testing feedback, and other help.
@@ -105,6 +109,5 @@ When reporting a problem, include the game, framework, and mod versions, steps t
 
 - [Degrees of Lewdity](https://gitgud.io/Vrelnir/degrees-of-lewdity)
 - [Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)
-- [Revelation: The Book of Return](https://github.com/MaplebirchLeaf/Revelation-The-Book-of-Return)
 - [Chinese localization](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization)
 - [ModLoader documentation](https://modloader.pages.dev/)

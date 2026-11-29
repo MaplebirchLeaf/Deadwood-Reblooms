@@ -65,6 +65,8 @@ export default function (maplebirch: MaplebirchCore) {
 
   maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
   maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');
+  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-journal');
+  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-mod-cheats');
   maplebirch.char.use(
     'post',
     options => {
@@ -129,12 +131,12 @@ export default function (maplebirch: MaplebirchCore) {
       'Town Hall Wait': [{ src: '<<effects>>', applyafter: '<<deadwood-reblooms-town-hall-visitors>>', expected: 1 }]
     },
     widgetPassage: {
-      // 停用副手模块后保留存档中的副手物品，等待重新启用。原版不能读取已停用的衣物目录。
-      'Widgets Clothing': [
+      'Widgets Journal': [
         {
-          src: 'Object.keys($carried).forEach(slot => {',
-          to: 'Object.keys($carried).filter(slot => slot !== "handheld_left" || setup.clothes[slot]?.[0]).forEach(slot => {',
-          expected: 1
+          // 原版租金的两个提示共用各模块的免租结果，不要求同时启用人物与金融。
+          srcmatchgroup: /(?<=<<if )isRentDue\(\) or isBaileyLookingForPlayer\(\)(?=>>)|(?<=<<elseif )isAveryPayingBailey\(\) isnot 2(?=>>)/g,
+          to: '($&) and !(maplebirch.get("Romance") and $Romance?.robin?.bailey_defeated) and !maplebirch.get("Finance")?.orphanage.pcFree',
+          expected: 2
         }
       ],
       // 原版市场只列出有交易资料的食材，跳过料理等不可交易物品。

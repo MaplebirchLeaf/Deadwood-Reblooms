@@ -373,6 +373,7 @@ export default class Heist {
       const model = Catalog.models.find(model => model.id === item.model);
       return (
         model?.kind === 'motor_vehicle' &&
+        !transport.vehicleInUse(item.id) &&
         model.seats >= this.crew.length + 1 &&
         item.point === 'high' &&
         item.garage === null &&

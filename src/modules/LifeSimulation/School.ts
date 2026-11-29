@@ -1,5 +1,6 @@
 import Random from '../DeadwoodReblooms/Random';
 import schoolData from '../../assets/life-simulation/school.json';
+import type { HistoryProjectState } from '../constants/life-simulation';
 
 type SchoolRole = 'student' | 'prefect' | 'president';
 
@@ -219,14 +220,44 @@ class School {
 
   /** 同次调查沿用出发时的同行记录，仍排除失踪、受伤与收容。 */
   public get historyAssistantAvailable(): boolean {
+    return this.historyAssistantAvailableAt(V);
+  }
+
+  private historyAssistantAvailableAt(saved: typeof V): boolean {
+    const robin = saved === V ? C.npc.Robin : saved.NPCName?.[saved.NPCNameList?.indexOf('Robin') ?? -1];
     return (
-      !!V.LifeSimulation.history_project.companion &&
-      C.npc.Robin?.init === 1 &&
-      C.npc.Robin.state === 'active' &&
-      !V.robinmissing &&
-      V.robin?.timer?.hurt === 0 &&
-      V.Romance?.robin?.asylum?.status !== 'admitted'
+      Boolean(saved.LifeSimulation?.history_project?.companion) &&
+      robin?.init === 1 &&
+      robin.state === 'active' &&
+      !saved.robinmissing &&
+      saved.robin?.timer?.hurt === 0 &&
+      saved.Romance?.robin?.asylum?.status !== 'admitted'
     );
+  }
+
+  private historyLakeRouteAt(saved: typeof V): NonNullable<HistoryProjectState['lake_route']> {
+    if (!this.historyAssistantAvailableAt(saved)) return 'solo';
+    const project = saved.LifeSimulation.history_project;
+    return project.kylar === 'sabotage' && project.kylar_street && !project.kylar_prepared ? 'detour' : 'robin';
+  }
+
+  public recordHistoryLakeDescent(): NonNullable<HistoryProjectState['lake_route']> {
+    const project = V.LifeSimulation.history_project;
+    delete project.lake_returned_with_robin;
+    return (project.lake_route = this.historyLakeRouteAt(V));
+  }
+
+  public get historyLakeRoute(): HistoryProjectState['lake_route'] {
+    const route = V.LifeSimulation.history_project.lake_route;
+    if (route) return route;
+    // 旧版潜水中的存档只在能找到当时的下潜段落时恢复路线，不能从上岸时的状态倒推。
+    const { State } = maplebirch.SugarCube;
+    for (let index = State.activeIndex - 1; index >= 0; index--) {
+      const { title, variables } = State.history[index];
+      if (!title.startsWith('Deadwood Reblooms History Project Lake ')) break;
+      if (title === 'Deadwood Reblooms History Project Lake Descent') return this.historyLakeRouteAt(variables as typeof V);
+    }
+    return undefined;
   }
 
   public get lakeSketch() {

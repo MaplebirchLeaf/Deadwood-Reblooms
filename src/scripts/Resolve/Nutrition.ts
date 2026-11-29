@@ -1,7 +1,6 @@
 export default function Nutrition(maplebirch: typeof window.maplebirch): void {
   const meals = maplebirch.get('Resolve')!.nutrition;
   maplebirch.tool.onInit(() => meals.init());
-  maplebirch.on(':passagerender', () => meals.replayInventory());
   maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-nutrition-status');
   maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-nutrition-mobile');
 

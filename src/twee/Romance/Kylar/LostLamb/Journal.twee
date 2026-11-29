@@ -1,0 +1,75 @@
+:: Deadwood Reblooms Kylar Lost Lamb Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-lost-lamb-journal'>>
+  <<language>>
+    <<option 'EN'>>
+      It is <<= getFormattedDate(Time.date)>>, <<ampm Time.hour Time.minute>>. <i>You cannot place the year. These dates belong to the dream.</i>
+    <<option 'CN'>>
+      梦中是 <<= getFormattedDate(Time.date)>>，<<ampm Time.hour Time.minute>>。<i>你无法确定年份，这些日期属于梦境。</i>
+  <</language>>
+  <<deadwood-reblooms-card 'The manor' '庄园'>>
+    <ul class='journal'>
+      <li>
+      <<language>>
+        <<option 'EN'>>
+          You are Kylar here. Day <span class='gold'><<= maplebirch.get('Romance')?.kylar.lostLamb.day>></span> in the dream.
+        <<option 'CN'>>
+          在这里，你是凯拉尔。梦中的第 <span class='gold'><<= maplebirch.get('Romance')?.kylar.lostLamb.day>></span> 天。
+      <</language>>
+      </li>
+      <<if maplebirch.get('Romance')?.kylar.lostLamb.note>>
+        <li><<print lanSwitch(...maplebirch.get('Romance')?.kylar.lostLamb.note)>></li>
+      <</if>>
+      <<if !$settings.blindStatsEnabled>>
+        <li><<lanSwitch 'Doubt: ' '疑心：'>><span class='lblue'><<= $Romance.kylar.lost_lamb.doubt>>/100</span></li>
+        <li><<lanSwitch 'Unease: ' '不安：'>><span class='red'><<= $Romance.kylar.lost_lamb.fear>>/100</span></li>
+        <li><<lanSwitch 'Attention drawn: ' '引起的注意：'>><span class='gold'><<= $Romance.kylar.lost_lamb.notice>>/100</span></li>
+      <</if>>
+      <li>
+      <<language>>
+        <<option 'EN'>>
+          You may wake at any time. Rest at the manor to return to where you stopped.
+        <<option 'CN'>>
+          随时可以醒来，再到庄园休息便能从中断处继续。
+      <</language>>
+      </li>
+    </ul>
+  <</deadwood-reblooms-card>>
+  <hr>
+<</widget>>
+
+<<widget 'deadwood-reblooms-lost-lamb-record'>>
+  <<if $statFreeze or $replayScene>><<exit>><</if>>
+  <<set _lamb_journal to maplebirch.get('Romance').kylar.lostLamb, _lamb_progress to _lamb_journal.state>>
+  <<set _lamb_bishop_known to $kylar_manor_secret gte 3 and Boolean($per_npc?.bishop)>>
+  <<set _lamb_talk_pending to !_lamb_progress.talk and !maplebirch.get('Finance')?.realEstate.residenceOf('Kylar')>>
+  <<set _lamb_remaining to _lamb_talk_pending or C.npc.Sydney.init is 1 and !_lamb_progress.sydneyTalk
+    or C.npc.Gwylan.init is 1 and !_lamb_progress.gwylanTalk or _lamb_bishop_known and !_lamb_progress.bishopTalk>>
+  <<if (_lamb_progress.scene or _lamb_progress.endings.length)
+      and (_lamb_journal.paused or !_lamb_journal.reward or _lamb_remaining)>>
+    <<deadwood-reblooms-card 'Kylar\'s manor' '凯拉尔的庄园'>>
+      <ul class='journal'>
+        <<if _lamb_journal.paused>>
+          <li><<lanSwitch 'The dream was interrupted. Rest in Kylar\'s room to continue.' '那个梦还没有结束。到凯拉尔的房间休息，可以从中断的地方继续。'>></li>
+        <<elseif _lamb_journal.reward>>
+          <<if _lamb_talk_pending>>
+            <li><<lanSwitch 'The dream has ended. If it is still on your mind, visit the manor in the evening and speak to Kylar in private.' '那个梦已经结束。若还惦记，傍晚可以回庄园，私下找凯拉尔谈谈。'>></li>
+          <</if>>
+          <<if C.npc.Sydney.init is 1 and !_lamb_progress.sydneyTalk>>
+            <li><<lanSwitch 'You remember Sydney\'s knock in the dream. You could ask about it when Sydney is free at the library, shop or temple pews.' '你还记得梦里悉尼敲门的暗号。悉尼在图书馆、商店或神殿长椅有空时，可以问一问。'>></li>
+          <</if>>
+          <<if C.npc.Gwylan.init is 1 and !_lamb_progress.gwylanTalk>>
+            <li><<lanSwitch 'Gwylan knows the woods around the manor. You could ask about the house during a visit to the forest shop.' '格威岚熟悉庄园附近的树林。到森林商店时，也可以问问那所宅邸。'>></li>
+          <</if>>
+          <<if _lamb_bishop_known and !_lamb_progress.bishopTalk>>
+            <li><<lanSwitch 'The bishop has spoken of the manor before. You could ask about it again when you next meet in the temple.' '主教曾谈过庄园的事。下次在神殿见面时，可以再问一问。'>></li>
+          <</if>>
+        <<elseif _lamb_journal.mainReady and !_lamb_progress.endings.includes('main')>>
+          <li><<lanSwitch 'You remember the same voice in both dreams. Rest in Kylar\'s room to listen for it again.' '两场梦里都出现过那道声音。到凯拉尔的房间休息，可以再听一听。'>></li>
+        <<else>>
+          <li><<lanSwitch 'There are still parts of the dream you cannot piece together. Resting in Kylar\'s room may bring back another fragment.' '梦里的事还没有拼凑完整。在凯拉尔的房间休息，或许能想起别的片段。'>></li>
+        <</if>>
+      </ul>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>

@@ -23,7 +23,7 @@ Own at most one of each model; sell an owned model at the showroom when parked t
 | Driving school     | Elk Street, 2 minutes on foot     | Lessons, theory and practical tests (**09:00–17:00, Monday–Saturday**) |
 | Petrol station     | Harvest Street, 3 minutes on foot | Refuelling, petrol cans and fuel delivery (open all day)               |
 
-Bought motorcycles and cars park on Harvest Street; with DoLP, bicycles use its depot, durability and parking. With Finance enabled, cars and motorcycles need third-party cover for public roads (renew from the vehicle menu where parked; see [Insurance](#deadwood-reblooms-guide-FinanceInsurance)). [Countryside](#deadwood-reblooms-guide-Countryside) standing orders load at the farmland and deliver to the docks; unload or get signed off before taxi work, street jobs or selling.
+Bought motorcycles and cars park on Harvest Street; with DoLP, bicycles use its depot, durability and parking. With Finance enabled, cars and motorcycles need third-party cover for public roads (renew from the vehicle menu where parked; see [Insurance](#deadwood-reblooms-guide-FinanceInsurance)). [Countryside](#deadwood-reblooms-guide-Countryside) standing orders load at the farmland and deliver to the docks. End a taxi shift or unload or hand over any cargo or escort before assigning that vehicle to another job, repairing it at a shop, or selling it.
 
 ## Learning to drive
 

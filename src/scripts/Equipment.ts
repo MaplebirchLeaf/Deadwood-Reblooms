@@ -4,8 +4,17 @@ import TempleWeapons from './Equipment/TempleWeapons';
 import Phone from './Equipment/Phone';
 
 export default function Equipment(maplebirch: typeof window.maplebirch): void {
-  // 维修会重建衣物对象。包内物品须跟随维修结果，包括停用装备模块时。
+  // 装备停用后，原版仍会处理已保存的随身衣物和背包。
   maplebirch.tool.inject({
+    widgetPassage: {
+      'Widgets Clothing': [
+        {
+          src: 'Object.keys($carried).forEach(slot => {',
+          applyafter: '\n\t\tif (slot === "handheld_left" && !setup.clothes[slot]?.[0]) return;',
+          expected: 1
+        }
+      ]
+    },
     locationPassage: {
       'Wardrobe Repair Crate Result': [{ src: '"inherited_attributes",', applyafter: '\n\t"deadwood_reblooms_contents",', expected: 1 }]
     }

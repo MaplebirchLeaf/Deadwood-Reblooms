@@ -240,8 +240,7 @@ export default class Orchard {
   }
 
   private recordSale(type: OrchardFruit, amount: number, income: number, source: 'farm' | 'shop' | 'market' | 'haul', day = Time.days): void {
-    if (source === 'haul') this.core.get('Finance')!.creditBankPennies(income);
-    else this.core.SugarCube.Wikifier.wikifyEval(`<<money ${income} '${source}'>>`);
+    if (source !== 'haul') this.core.SugarCube.Wikifier.wikifyEval(`<<money ${income} '${source}'>>`);
     this.state.sales_income += income;
     this.state.sales.push({ day, source, type, amount, income });
     if (this.state.sales.length > trade.ledgerEntries) this.state.sales.shift();
@@ -732,8 +731,8 @@ export default class Orchard {
           remaining -= amount;
           return amount > 0 ? [{ ...item, amount }] : [];
         });
-      const income = cargo.reduce((total, item) => total + item.amount * item.price, 0);
-      if (income > trade.haulFee) {
+      const net = cargo.reduce((total, item) => total + item.amount * item.price, 0) - trade.haulFee;
+      if (net > 0) {
         if (this.state.sold_day !== gameDay) {
           this.state.sold_day = gameDay;
           this.state.sold_today = 0;
@@ -743,10 +742,11 @@ export default class Orchard {
           this.state.sold_today += item.amount;
           this.recordSale(item.type, item.amount, item.price * item.amount, 'haul', gameDay);
         }
-        finance.payFromBankPennies(trade.haulFee);
+        // 运费从本批货款中结清，不另扣银行账单的预留款。
+        finance.creditBankPennies(net);
         this.state.haul_expenses = (this.state.haul_expenses ?? 0) + trade.haulFee;
         report.delivered = cargo.reduce((total, item) => total + item.amount, 0);
-        report.income = income - trade.haulFee;
+        report.income = net;
         this.carrier.orchard_deliveries = (this.carrier.orchard_deliveries ?? 0) + 1;
       }
       this.carrier.orchard_delivery = { day, amount: report.delivered ?? 0, income: report.income ?? 0 };

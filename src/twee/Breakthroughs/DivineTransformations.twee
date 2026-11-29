@@ -2,12 +2,12 @@
 
 <<widget 'deadwood-reblooms-divine-expunge'>>
   <<set $_divine_encounter to _args[0]>>
-  <<if maplebirch.get('TempleDuties')>>
-    <<temple-exorcism-expunge-start $_divine_encounter>>
-  <</if>>
-  <<if maplebirch.get("Breakthroughs").divineTransformations.expunge($_divine_encounter)>>
-    <<if maplebirch.get('TempleDuties')>>
-      <<temple-exorcism-expunge-end>>
+  <<set _expungeResult to maplebirch.get("Breakthroughs").divineTransformations.expunge($_divine_encounter)>>
+  <<if _expungeResult>>
+    <<if Array.isArray(_expungeResult)>>
+      <<for _expungeDamage range _expungeResult>>
+        <<tentacle_record 'banish' _expungeDamage undefined 'settled'>>
+      <</for>>
     <</if>>
     <<switch $_divine_encounter>>
       <<case 'Default'>>

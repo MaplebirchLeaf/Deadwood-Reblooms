@@ -32,6 +32,7 @@
 | 方向           | 主要内容                                                             |
 | :------------- | :------------------------------------------------------------------- |
 | 人物与共同生活 | 悉尼、罗宾、凯拉尔与惠特尼的后续互动，宿舍、庄园、店铺与同住生活     |
+| 神殿           | 唱诗、弥撒、神殿轮值、资料室、外出调查与象牙怨灵的项链剧情           |
 | 校园与日常     | 免听凭证、风纪委员与学生会长路线，校园评价、健身房和赌馆牌桌         |
 | 果园与高塔     | 果树开垦、照料与雇工，艾利克斯和雷米的关系拓展，鹰崽成长与随行狩猎   |
 | 金融与经营     | 银行、证券、贷款、企业与工厂，股东身份、房产、家具与出租             |
@@ -47,6 +48,8 @@
 4. 在框架模块管理中选择要启用的内容，保存游戏并重载。
 
 从 2.x 升到 3.x 时，先回卧室等原版地点另存一份。新版读档时会自动迁入模组进度。
+
+《默示录：归途之书》的内容已并入本体。**恋人拓展（Romance）**包含「罗宾与神殿」和凯拉尔的「迷途羔羊」；其余路线归**神殿（Temple）**，可独立启用。无需安装独立版，也不要同时加载两份内容；独立版的剧情进度不导入。
 
 检测到部分功能重叠的原模组时，枯木逢春会停用自身对应模块。完整依赖以安装包的声明和加载器提示为准。
 
@@ -98,6 +101,7 @@
 - 丧心的[模拟人生](https://github.com/MissedHeart/Degrees-of-Lewdity-DolSims)。
 - 鲤鱼旗🎏的[鹰宝宝模组](https://github.com/koooooiCarp/DOL-BabyHawk-Mod)，以及行歌的润色。
 - 查查查茶子的雷米恋爱模组，为果园模块的雷米关系与囚禁差分提供参考。
+- [《默示录：归途之书》](https://github.com/MaplebirchLeaf/Revelation-The-Book-of-Return)的原有剧情与素材，罗宾神殿路线重制自作者旧版 Maplebirch 模组。
 - 元夕提供的马转化贴图，以及 [DoL Xchange](https://gitgud.io/Akoz/dol-xchange/-/tree/697a8ad7b08bd2370acc401e788a8f5090215e00/img/sex/xray) 提供的第 6 档 X 光贴图。
 - Kresiek The Furry、Augmentality（Brandon Morris）、AdoTheLimey、primbal、Breviceps、Joth、TinyWorlds、isaiah658、SketchMan3、rubberduck 等音频创作者。当前曲目与录音的完整署名见[音频素材记录](audio-pack/audio/CREDITS.md)。
 - 所有提供建议、测试反馈和帮助的朋友。
@@ -106,6 +110,5 @@
 
 - [Degrees of Lewdity](https://gitgud.io/Vrelnir/degrees-of-lewdity)
 - [秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)
-- [默示录：归途之书](https://github.com/MaplebirchLeaf/Revelation-The-Book-of-Return)
 - [原版汉化](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization)
 - [ModLoader 文档](https://modloader.pages.dev/)

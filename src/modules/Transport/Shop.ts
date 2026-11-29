@@ -80,9 +80,8 @@ export default class Shop {
   }
 
   public get vehicleBusy(): boolean {
-    const { transport } = this;
-    const id = transport.vehicle?.id;
-    return id !== undefined && (transport.taxi.state.shift?.vehicle === id || transport.core.get('Countryside')?.orchard.freight.cargo?.vehicle === id);
+    const id = this.transport.vehicle?.id;
+    return id !== undefined && this.transport.vehicleInUse(id);
   }
 
   public get offer(): VehicleModel | null {
@@ -168,8 +167,9 @@ export default class Shop {
       return true;
     }
     if (!this.vehicleHere) return false;
+    if ((action === 'repair' || action === 'sell') && this.vehicleBusy) return false;
     if (action === 'sell') {
-      if ((vehicle.arrears ?? 0) > 0 || this.vehicleBusy) return false;
+      if ((vehicle.arrears ?? 0) > 0) return false;
       transport.core.SugarCube.Wikifier.wikifyEval(`<<money ${Math.floor((model.price * vehicle.condition) / 200)}>>`);
       transport.core.get('Finance')?.insurance.motor.close(vehicle);
       this.state.vehicles = this.state.vehicles.filter(item => item.id !== vehicle.id);

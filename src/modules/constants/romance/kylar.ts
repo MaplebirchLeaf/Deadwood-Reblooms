@@ -1,3 +1,5 @@
+import { DEFAULT_LOST_LAMB_STATE, type LostLambState } from './kylar/lost-lamb';
+
 export interface KylarState {
   /** 是否已接受庄园留宿邀请。 */
   stay_invited: boolean;
@@ -29,6 +31,7 @@ export interface KylarState {
   prison_day: number;
   /** 上次在街头跟踪事件后叫住凯拉尔的游戏日，-1 表示尚未发生。 */
   stalk_day: number;
+  lost_lamb: LostLambState;
 }
 
 export const DEFAULT_KYLAR_STATE: KylarState = {
@@ -46,5 +49,6 @@ export const DEFAULT_KYLAR_STATE: KylarState = {
   sketch_day: -1,
   sketch_response: '',
   prison_day: -1,
-  stalk_day: -1
+  stalk_day: -1,
+  lost_lamb: DEFAULT_LOST_LAMB_STATE
 };

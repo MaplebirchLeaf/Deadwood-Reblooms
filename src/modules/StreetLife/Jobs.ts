@@ -218,18 +218,16 @@ export default class Jobs {
     const contract = this.contract;
     if (!transport || !contract) return [];
     if (contract.requires === 'race' && (this.place !== contract.source || !transport.state.school.motor_vehicle.licensed)) return [];
-    const freight = this.street.core.get('Countryside')?.orchard.freight.cargo;
     return transport.state.vehicles.filter(item => {
       const model = transport.catalog.models.find(model => model.id === item.model);
       return (
-        freight?.vehicle !== item.id &&
+        !transport.vehicleInUse(item.id) &&
         item.point === this.point &&
         item.garage === null &&
         !item.stolen &&
         item.condition > 0 &&
         (model?.cargo ?? 0) >= contract.cargo &&
-        (contract.requires !== 'race' || model?.kind === 'motor_vehicle') &&
-        transport.taxi.state.shift?.vehicle !== item.id
+        (contract.requires !== 'race' || model?.kind === 'motor_vehicle')
       );
     });
   }

@@ -1,0 +1,590 @@
+:: Deadwood Reblooms Temple Ritual Widgets [widget]
+<<widget 'deadwood-reblooms-temple-ritual-lake-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if _dutySafe and $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field'
+      and !$foresthunt and Time.hour gte 9 and Time.hour lt 17 and Time.dayState is 'day'>>
+    <<foresticon>>
+    <<deadwood-reblooms-temple-duty-action `[$Temple.duties.case.clues.includes('den-lead') ? 'Follow the route towards the cult’s hideout (0:10)' : 'Follow the path on the worker’s sketch (0:10)', $Temple.duties.case.clues.includes('den-lead') ? '沿线索前往林中巢穴 (0:10)' : '沿工人画出的小径入林 (0:10)']` 10 `$Temple.duties.case.clues.includes('den-lead') ? 'Deadwood Reblooms Temple Cult Den Approach' : 'Deadwood Reblooms Temple Ritual Site'`>>
+      <<deadwood-reblooms-temple-field-depart>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-place'>>
+  <<set $outside to 1>><<set $location to 'forest'>><<effects>><<deadwood-reblooms-temple-duty-check>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-company'>>
+  <<for _field_name range ['Robin', 'Sydney']>>
+    <<deadwood-reblooms-temple-field-companion-check _field_name 5>>
+    <<if _field_companion and !$Temple.duties.case.clues.includes('worked:' + _field_name)>>
+      <<capture _field_name>>
+        <<socialiseicon>>
+        <<deadwood-reblooms-temple-duty-action `[_field_name is 'Robin' ? 'Mark the way back with Robin (0:05)' : 'Listen to the prayer with Sydney (0:05)', _field_name is 'Robin' ? '与罗宾标出归路 (0:05)' : '与悉尼听清祷文 (0:05)']` 5 undefined `_field_name`>>
+          <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field'
+              and !$Temple.duties.case.clues.includes('interrupt') and !$Temple.duties.case.clues.includes('worked:' + _field_name)>>
+            <<run $Temple.duties.case.clues.pushUnique('worked:' + _field_name, _field_name is 'Robin' ? 'route' : 'marks')>>
+            <<set $Temple.duties.note to 'ritual-' + _field_name>>
+          <</if>>
+        <</deadwood-reblooms-temple-duty-action>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-assist-check'>>
+  <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-den-priority>>
+  <<deadwood-reblooms-temple-field-companion-check _args[0] `_args[1] ?? 3`>>
+  <<set _ritual_assist_ready to !_denForced and _dutySafe and _field_companion
+    and $location is 'forest' and !$foresthunt
+    and $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field'>>
+  <<if _args[0] is 'Robin'>>
+    <<set _ritual_assist_ready to _ritual_assist_ready
+      and $Temple.duties.case.clues.includesAll('route', 'worked:Robin')
+      and !$Temple.duties.case.clues.includes('rescued')
+      and $Temple.duties.case.clues.includesAny('cultist-defeated', 'cultist-spent', 'cultist-retreated')>>
+  <<else>>
+    <<set _ritual_assist_ready to _ritual_assist_ready
+      and $Temple.duties.case.clues.includesAll('marks', 'worked:Sydney')
+      and !$Temple.duties.case.clues.includesAny('interrupt', 'ward')
+      and ['glasses', 'playerbought', 'contacts'].includes($sydney.glasses)
+      and !pcAreArmsBound('both') and currentSkillValue('physique') gte 3000>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-assist'>>
+  <<set _ritual_assist_name to _args[0]>>
+  <<deadwood-reblooms-temple-ritual-assist-check _ritual_assist_name>>
+  <<if !_ritual_assist_ready>><<exit>><</if>>
+  <<set _ritual_assist_case to $Temple.duties.case, _ritual_assist_source to $passage, _ritual_assist_day to Math.floor(Time.days)>>
+  <<capture _ritual_assist_name _ritual_assist_case _ritual_assist_source _ritual_assist_day>>
+    <<lanLink `[_ritual_assist_name is 'Robin' ? 'Keep watch for Robin (0:03)' : 'Loosen the stone Sydney points out (0:03)', _ritual_assist_name is 'Robin' ? '替罗宾望风 (0:03)' : '松动悉尼指出的碎石 (0:03)']`>>
+      <!-- 先复核本场与分工，再耗时；陈旧链接不能替换调查或重复记功。 -->
+      <<deadwood-reblooms-temple-ritual-assist-check _ritual_assist_name>>
+      <<if _ritual_assist_ready and $Temple.duties.case is _ritual_assist_case
+          and $passage is _ritual_assist_source and maplebirch.passage.title is _ritual_assist_source
+          and Math.floor(Time.days) is _ritual_assist_day>>
+        <<set _ritual_assist_started to Time.date.timeStamp, _ritual_assist_target to _ritual_assist_source>>
+        <<pass 3>>
+        <<deadwood-reblooms-temple-ritual-assist-check _ritual_assist_name 0>>
+        <<if _ritual_assist_ready and $Temple.duties.case is _ritual_assist_case
+            and $passage is _ritual_assist_source and Math.floor(Time.days) is _ritual_assist_day
+            and Time.date.timeStamp gte _ritual_assist_started + 180>>
+          <<if _ritual_assist_name is 'Robin'>>
+            <<deadwood-reblooms-temple-ritual-free 'Robin'>>
+            <<if $Temple.duties.case.clues.includes('rescued')>>
+              <<run $Temple.duties.case.clues.pushUnique('rescued:Robin', 'deed:Robin:rescue')>>
+              <<set _ritual_assist_target to 'Deadwood Reblooms Temple Ritual Break'>>
+            <</if>>
+          <<else>>
+            <<run $Temple.duties.case.clues.pushUnique('ward', 'ward:Sydney')>>
+            <<set $Temple.duties.note to 'ritual-ward-Sydney'>>
+            <<historyskill 1>>
+            <<set $Temple.duties.feedback to _ritual_assist_source>>
+          <</if>>
+        <</if>>
+        <<deadwood-reblooms-passage-after-action _ritual_assist_source _ritual_assist_target>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Ritual Combat Widgets [widget]
+<<widget 'deadwood-reblooms-temple-ritual-fight-start'>>
+  <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-den-priority>>
+  <<if !_denForced and _dutySafe and $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field' and !$combat and $Temple.duties.case.clues.includes('route')>>
+    <<if !$Temple.duties.case.clues.includes('confronted')>>
+      <<stress `currentSkillValue('willpower') gte 500 ? 2 : 4`>>
+      <<if maplebirch.get('Resolve')>>
+        <<set $_ritualSteady to currentSkillValue('willpower') gte 500>>
+        <<dread `$_ritualSteady ? 75 : 150`>><<sanity `$_ritualSteady ? -10 : -20`>>
+      <</if>>
+    <</if>>
+    <<run $Temple.duties.case.clues.pushUnique('confronted')>>
+    <<deadwood-reblooms-temple-field-combat-roster>>
+    <<endevent>>
+    <<generateCultist 1>>
+    <<if !$Temple.duties.case.clues.includes('marks') and !$Temple.duties.case.clues.includes('help')>><<generateCultist 2>><</if>>
+    <<neutral 1>><<maninit>>
+    <<set $enemytrust -= 100, $enemyanger += 200>>
+    <<npcidlegenitals>>
+    <<set $Temple.duties.case.stage to 'combat'>>
+    <<for _fieldCombatName range _fieldCombatParty>><<companions-add `C.npc[_fieldCombatName]` 'deadwood-reblooms-temple-field-support'>><</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-free'>>
+  <<set _ritual_helper to false>>
+  <<if _args[0] is 'Robin'>>
+    <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
+    <<set _ritual_helper to _field_companion and $Temple.duties.case.clues.includesAll('route', 'worked:Robin')>>
+  <</if>>
+  <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field' and !$Temple.duties.case.clues.includes('rescued')
+      and (!pcAreArmsBound('both') or $Temple.duties.case.clues.includes('help') or _ritual_helper)>>
+    <<if !$Temple.duties.case.clues.includes('confronted')>>
+      <<stress `currentSkillValue('willpower') gte 500 ? 2 : 4`>>
+      <<if maplebirch.get('Resolve')>>
+        <<set $_ritualSteady to currentSkillValue('willpower') gte 500>>
+        <<dread `$_ritualSteady ? 75 : 150`>><<sanity `$_ritualSteady ? -10 : -20`>>
+      <</if>>
+    <</if>>
+    <<if pcAreArmsBound('both') and $Temple.duties.case.clues.includes('help') and !_ritual_helper>>
+      <<run $Temple.duties.case.clues.pushUnique('rescued:monk')>>
+    <</if>>
+    <<tiredness `_ritual_helper or $Temple.duties.case.prepared or currentSkillValue('physique') gte 5000 ? 1 : 4`>>
+    <<run $Temple.duties.case.clues.pushUnique('interrupt', 'rescued')>>
+    <<if $Temple.duties.case.clues.includesAll('ward', 'ward:Sydney')>>
+      <<run $Temple.duties.case.clues.pushUnique('deed:Sydney:ward')>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Ritual Challenge
+<<if $Temple.duties.case?.stage is 'combat' and $combat is 1>>
+  <<include 'Deadwood Reblooms Temple Ritual Fight'>>
+<<else>>
+  <<deadwood-reblooms-temple-ritual-place>>
+  <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.clues.includes('cultist-retreated')>>
+    <<lanSwitch 'You hold your ground as the nearest figure reaches for you. Their hand stops short. You look from them to the person on the stone. “Let them go.” After a moment, they step back.' '最近的黑袍人伸手时，你站在原地，没有退开。那只手停住了。你看看对方，又看向石台上的人。“放开对方。”片刻后，黑袍人退开一步。'>><br><br>
+    <<lanLink ['Go to the bound person', '走向被绑住的人'] 'Deadwood Reblooms Temple Ritual Rescue'>><</lanLink>><br>
+  <<else>>
+    <<deadwood-reblooms-temple-case-return>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Temple Ritual Fight
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denTickBlocked>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Ritual Fight'>><</lanLink>><<exit>><</if>>
+<<if $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'combat' or $combat isnot 1 or $enemytype isnot 'man'>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<lanSwitch 'A black-robed adult blocks your way to the stone and lunges for you. <<if $enemyno gte 2>>Another moves in from the side.<</if>> The captive is still bound. You need to get past the people in front of you.' '一名身穿黑袍的成年人挡在通向石台的路上，伸手扑向你。<<if $enemyno gte 2>>另一人从侧面围了过来。<</if>>受困者仍被绑着。你得先摆脱眼前的人。'>><br><br>
+<<effects>><<effectsman>><<man>><<stateman>><<actionsman>>
+<!-- 原版临时结束标记不跨页，只保存实际胜败。人类战不等于已经救人。 -->
+<<deadwood-reblooms-temple-den-priority>>
+<<if !_denForced>>
+<<if maplebirch.combat.climax>>
+  <<run $Temple.duties.case.clues.pushUnique('cultist-spent')>>
+<<elseif $enemyhealth lte 0>>
+  <<run $Temple.duties.case.clues.pushUnique('cultist-defeated')>>
+<<elseif _combatend or $stress gte $stressmax or ($pain gte 100 and $willpowerpain is 0 and !$possessed)>>
+  <<set $Temple.duties.case.result to 'withdrawn'>>
+<</if>>
+<</if>>
+<span id='next'>
+<<lanLink ['Next', '继续'] `!_denForced and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.result is 'withdrawn') ? 'Deadwood Reblooms Temple Ritual Fight End' : 'Deadwood Reblooms Temple Ritual Fight'`>><</lanLink>>
+</span><<nexttext>>
+
+:: Deadwood Reblooms Temple Ritual Fight End
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Ritual Fight'>><</lanLink>><<exit>><</if>>
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'combat' and $combat is 1 and $enemytype is 'man'
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze
+    and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.result is 'withdrawn')>>
+  <<if $Temple.duties.case.result is 'withdrawn'>>
+    <<set $Temple.duties.case.stage to 'report'>>
+  <<else>>
+    <<if $Temple.duties.case.clues.includes('cultist-spent')>><<ejaculation>><</if>>
+    <<set $Temple.duties.case.stage to 'field'>>
+  <</if>>
+  <<clotheson>><<endcombat>>
+<</if>>
+<<if $combat>>
+  <<lanLink ['Continue the encounter', '继续应对'] 'Deadwood Reblooms Temple Ritual Fight'>><</lanLink>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.id isnot 'ritual'
+    or !['field', 'report'].includes($Temple.duties.case.stage)>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.result is 'withdrawn'>>
+  <<include 'Deadwood Reblooms Temple Ritual Withdrawal'>>
+<<else>>
+  <<if !($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent'))>>
+    <<deadwood-reblooms-temple-case-return>><<exit>>
+  <</if>>
+  <<deadwood-reblooms-temple-ritual-place>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Temple.duties.case?.clues.includes('cultist-defeated')>>The person in front of you falls back against the stone, then scrambles away. The others stop chanting. None comes forward when you move towards the captive.<<else>>Their grip slackens. You slip past while they lean against the stone, too distracted to stop you. The chanting has faltered.<</if>>
+    <<option 'CN'>>
+      <<if $Temple.duties.case?.clues.includes('cultist-defeated')>>眼前的人跌到石边，随即挣扎着退开。其余人停下祷声。你走向受困者时，没有人再上来。<<else>>对方的手松开了。你趁机从身旁挤过，对方倚在石上，无暇再阻拦。祷声已经乱了。<</if>>
+  <</language>><br><br>
+  <<lanLink ['Reach the captive', '接近受困者'] 'Deadwood Reblooms Temple Ritual Rescue'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Temple Ritual Rescue
+<<deadwood-reblooms-temple-ritual-place>>
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field' and $Temple.duties.case.clues.includes('rescued')>>
+  <<include 'Deadwood Reblooms Temple Ritual Break Body'>><<exit>>
+<</if>>
+<<if !_dutySafe or $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'field'
+    or !($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.clues.includes('cultist-retreated'))>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<lanSwitch 'The captive follows your hands with their eyes. Their wrists are pulled tight above their head. “Can you move?” you ask. They nod, but do not try until you reach the knots.' '受困者的目光随着你的手移动，双腕仍紧绑在头顶。“还能动吗？”你问。对方点了点头，却等你伸手去解绳结时，才试着挪动身子。'>><br><br>
+<<if $Temple.duties.case.clues.includes('help')>>
+  <<lanSwitch 'The monk waits at the edge of the hollow with a blanket. The whip is still beneath the habit.' '修士带着毯子等在低地边缘，长鞭仍收在袍下。'>><br><br>
+<</if>>
+<<set _ritual_rescue_time to $Temple.duties.case.prepared or $Temple.duties.case.clues.includes('loosened') or currentSkillValue('physique') gte 5000 ? 1 : 3>>
+<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-ritual-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<deadwood-reblooms-temple-ritual-assist 'Robin'>>
+<<if !pcAreArmsBound('both') or $Temple.duties.case.clues.includes('help')>>
+  <<deadwood-reblooms-temple-duty-action `['Undo the bonds and help them off the stone (0:0' + _ritual_rescue_time + ')', '解开束缚，扶对方离开石台 (0:0' + _ritual_rescue_time + ')']` `_ritual_rescue_time` 'Deadwood Reblooms Temple Ritual Break'>>
+    <<deadwood-reblooms-temple-ritual-free>>
+  <</deadwood-reblooms-temple-duty-action>><br><br>
+<<else>>
+  <span class='red'><<lanSwitch 'Your own hands are still bound. You cannot undo the knots yourself.' '你的双手仍被绑着，没法独自解开这些绳结。'>></span><br><br>
+<</if>>
+<<getouticon>>
+<<deadwood-reblooms-temple-duty-action `['Withdraw and call for help (0:03)', '撤离，回去求援 (0:03)']` 3 'Deadwood Reblooms Temple Ritual Withdrawal'>>
+  <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'withdrawn'>>
+<</deadwood-reblooms-temple-duty-action>><br>
+
+:: Deadwood Reblooms Temple Ritual Site
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.clues.includes('den-lead')>><<include 'Deadwood Reblooms Temple Cult Den Approach'>><<exit>><</if>>
+<<deadwood-reblooms-temple-ritual-place>>
+<<if !_dutySafe or $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'field'>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<if !$Temple.duties.case.clues.includes('rescued')
+    and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.clues.includes('cultist-retreated'))>>
+  <<include 'Deadwood Reblooms Temple Ritual Rescue'>><<exit>>
+<</if>>
+<span class='gold bold'><<deadwood-reblooms-temple-case-title 'ritual'>></span><br><br>
+<<lanSwitch 'The worker who came to Jordan waits where the shore is still visible. You agree on a call for help before approaching the hollow.' '来找约旦求助的工人留在还能望见湖岸的位置。靠近低地前，你们先约好了求援的呼喊。'>><br><br>
+
+<<if $Temple.duties.case.clues.includes('help')>>
+  <<lanSwitch 'The older monk stays beside you, watching the hollow. A hand rests on the whip beneath their habit.' '资深修士留在你身旁，注视着低地，一只手握着袍下的长鞭。'>><br><br>
+<</if>>
+<<if !$Temple.duties.case.clues.includes('interrupt')>>
+  <<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-ritual-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<language>>
+    <<option 'EN'>>
+      The path ends at a hollow between the trees. Robed figures stand around a flat stone. Someone lies on it, wrists tied above their head. When they lift their face, you recognise the features the worker described. This is the missing friend. They are awake and trying not to move.
+      <br><br>
+      A familiar prayer carries through the trees. At the end of each line, the figures turn towards a crack in the stone. The person on it turns away.
+      <<if $Temple.duties.case.clues.includes('marks')>>You recognise the beginning of a prayer, but the words that follow are unfamiliar. The figures pause. Something scrapes beneath the stone.<</if>>
+      <<if $Temple.duties.case.clues.includes('loosened')>><br><br>The knots are loose now. The captive has seen you. You point towards the trees and wait for them to nod.<</if>>
+      <<if $auriga_scar gt 0>><br><br>Your scar aches. The sound is familiar enough to make you stop breathing for a moment. You swallow and look for the way back.<</if>>
+    <<option 'CN'>>
+      小径尽头是树木间的一片低地。身穿长袍的人围着一块平石，有个人躺在上面，双手被绑在头顶。对方抬起脸，长相与工人描述的一样。正是那个失联的朋友。对方醒着，正竭力不动。
+      <br><br>
+      熟悉的祷文穿过树林。每念完一句，那些人便转向石头上的裂缝。躺在石上的人却把脸别了过去。
+      <<if $Temple.duties.case.clues.includes('marks')>>你认出了开头的祷文，接下来的词句却很陌生。人影们停了下来，石下随即传出刮擦声。<</if>>
+      <<if $Temple.duties.case.clues.includes('loosened')>><br><br>绳结已经松了。受困者看见了你。你指向树林，等对方点了头，才缩回去。<</if>>
+      <<if $auriga_scar gt 0>><br><br>你的疤痕隐隐作痛。那声音熟悉得让你一时忘了呼吸。你咽了咽口水，寻找回去的路。<</if>>
+  <</language>><br><br>
+  <<deadwood-reblooms-temple-ritual-company>>
+  <<deadwood-reblooms-temple-ritual-assist 'Sydney'>>
+  <<if !$Temple.duties.case.clues.includes('marks')>>
+    <<deadwood-reblooms-temple-duty-action `['Watch from behind the trees (0:05)', '躲在树后观察 (0:05)']` 5>>
+      <<if !$Temple.duties.case.clues.includes('marks')>>
+        <<run $Temple.duties.case.clues.pushUnique('marks')>>
+        <<set $Temple.duties.note to 'ritual-marks'>>
+        <<historyskill 1>>
+        <<if maplebirch.get('Resolve')>>
+          <<set _ritualSteady to currentSkillValue('willpower') gte 500>>
+          <<dread `_ritualSteady ? 40 : 80`>><<sanity `_ritualSteady ? -5 : -10`>>
+        <</if>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('route')>>
+    <<set _ritual_route_time to currentSkillValue('athletics') gte 300 ? 3 : 5>>
+    <<deadwood-reblooms-temple-duty-action `['Find a clear route to the shore (0:0' + _ritual_route_time + ')', '找出通向湖岸的退路 (0:0' + _ritual_route_time + ')']` `_ritual_route_time`>>
+      <<run $Temple.duties.case.clues.pushUnique('route')>>
+      <<set $Temple.duties.note to 'ritual-route'>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('ward') and $Temple.duties.case.clues.includes('marks')
+      and (currentSkillValue('history') gte 300 or $Temple.duties.case.advised or $Temple.duties.archive.topics.includes('ward-notes'))>>
+    <<deadwood-reblooms-temple-duty-action `['Compare the markings with the old pattern (0:03)', '用旧图样比对石上的线条 (0:03)']` 3>>
+      <<run $Temple.duties.case.clues.pushUnique('ward')>>
+      <<set $Temple.duties.note to 'ritual-ward'>>
+      <<historyskill 1>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('smother') and $Temple.duties.case.prepared and currentSkillValue('science') gte 300>>
+    <<deadwood-reblooms-temple-duty-action `['Prepare damp earth to smother the burner (0:03)', '备好湿土，准备闷熄香炉 (0:03)']` 3>>
+      <<run $Temple.duties.case.clues.pushUnique('smother')>>
+      <<set $Temple.duties.note to 'ritual-smother'>>
+      <<scienceskill 1>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('loosened')>>
+    <<if currentSkillValue('skulduggery') gte 400 and $Temple.duties.case.clues.includesAll('marks', 'route')>>
+      <<deadwood-reblooms-temple-duty-action `['Slip behind the stone and loosen the knots (0:05)', '潜到石后，松开绳结 (0:05)']` 5>>
+        <<run $Temple.duties.case.clues.pushUnique('loosened')>>
+        <<set $Temple.duties.note to 'ritual-rescued'>>
+      <</deadwood-reblooms-temple-duty-action>><br>
+    <<else>>
+      <span class='lblue'><<lanSwitch 'You would need to study their movements, find a way out and be good at skulduggery to reach the captive unnoticed.' '想不惊动他们，得先看清走动的规律，找好退路，还要有不错的诡术。'>></span><br>
+    <</if>>
+  <</if>>
+  <<if $Temple.duties.case.clues.includes('loosened')>>
+    <<deadwood-reblooms-temple-duty-action `['Use the gap to bring the captive off the stone (0:02)', '趁他们转身，将受困者带离石台 (0:02)']` 2 'Deadwood Reblooms Temple Ritual Break'>>
+      <<deadwood-reblooms-temple-ritual-free>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if $Temple.duties.case.clues.includes('route')>>
+  <<deadwood-reblooms-temple-duty-action `['Step forward and stop them (0:01)', '上前阻止他们 (0:01)']` 1 'Deadwood Reblooms Temple Ritual Fight'>>
+    <<deadwood-reblooms-temple-ritual-fight-start>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+  <<deadwood-reblooms-temple-duty-action `['Order them to stand aside (0:01)', '喝令他们让开 (0:01)']` 1 'Deadwood Reblooms Temple Ritual Challenge'>>
+    <<if currentSkillValue('physique') gte 10000 and currentSkillValue('willpower') gte 500>>
+      <<run $Temple.duties.case.clues.pushUnique('confronted', 'cultist-retreated')>>
+    <<else>>
+      <<deadwood-reblooms-temple-ritual-fight-start>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+  <<else>><span class='lblue'><<lanSwitch 'Mark an escape route before confronting them.' '先标好退路，再决定是否上前阻止。'>></span><br><</if>>
+<<else>>
+  <<include 'Deadwood Reblooms Temple Ritual Break Body'>>
+<</if>>
+<br>
+<<getouticon>>
+<<set _ritual_withdraw_time to currentSkillValue('athletics') gte 300 or $Temple.duties.archive.topics.includes('fieldwork') ? 3 : 5>>
+<<deadwood-reblooms-temple-duty-action `['Withdraw and ask Jordan for help (0:0' + _ritual_withdraw_time + ')', '撤离，回去向约旦求援 (0:0' + _ritual_withdraw_time + ')']` `_ritual_withdraw_time` 'Deadwood Reblooms Temple Ritual Withdrawal'>>
+  <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'withdrawn'>>
+<</deadwood-reblooms-temple-duty-action>><br>
+
+:: Deadwood Reblooms Temple Ritual Note Widgets [widget]
+<<widget 'deadwood-reblooms-temple-ritual-note'>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'ritual-Robin'>>
+          Robin knots the rope around a tree.
+          <<if C.npc.Robin.trauma gte 40>> <<nnpc_He 'Robin'>> tests it twice. "We'll come back this way, won't we?" You walk the short route with <<nnpc_him 'Robin'>> before returning to the hollow.<<elseif C.npc.Robin.dom gte 60>>"I'll stay here," <<nnpc_he 'Robin'>> says, pulling the loose end taut. "If you need it, I'll be ready."<<else>>"At least we won't lose each other," <<nnpc_he 'Robin'>> whispers. You follow the rope back to the hollow together.<</if>>
+        <<case 'ritual-Sydney'>>
+          Sydney mouths the next line, then goes still. "That's not how it ends."
+          <<run statusCheck('Sydney')>>
+          <<if _sydneyStatus.includes('pure')>>"That's a prayer for protection." <<nnpc_He 'Sydney'>> looks at the person on the stone. "What do they think they're doing?" You touch <<nnpc_his 'Sydney'>> sleeve before <<nnpc_he 'Sydney'>> can rise. You watch for a gap together.<<elseif _sydneyStatus.includes('corrupt')>>"Jordan would have something to say about this." There is no amusement in <<nnpc_his 'Sydney'>> voice. <<nnpc_He 'Sydney'>> catches your sleeve as you lean forward. "Wait. They're turning."<<else>><<nnpc_He 'Sydney'>> leans closer. "They've changed it. Listen." You wait together for the figures to turn again.<</if>>
+        <<case 'ritual-marks'>>
+          You wait for the figures to turn. A gap opens behind the stone at the end of every prayer. The captive looks towards it, then towards the trees where you are hiding. You raise a finger to your lips.
+        <<case 'ritual-route'>>
+          You clear fallen branches from a narrow track. It reaches the shore without crossing the hollow. You place a pale stick at the fork, pointing towards the water, and run the borrowed rope back to the worker waiting there.
+        <<case 'ritual-ward'>>
+          You recognise part of a pattern you have seen in the records. Here, the line has been drawn across a crack in the stone. You note the loose edge beside it. You could kick it over without reaching across the slab.
+        <<case 'ritual-ward-Sydney'>>
+          Sydney points to the loose stone where two lines meet. You work a branch under its edge while <<nnpc_he 'Sydney'>> watches the figures beyond the slab. It shifts, then catches. You leave the branch in place, ready to kick it across when the captive is clear.
+          <<run statusCheck('Sydney')>>
+          <<if _sydneyStatus.includes('pure')>>"Not yet," Sydney whispers. "Get them off first."<<elseif _sydneyStatus.includes('corrupt')>>"That should spoil their work." <<nnpc_He 'Sydney'>> glances at the person on the stone. "When they're clear."<<else>>"There," Sydney whispers. "We can move it without reaching over them."<</if>>
+        <<case 'ritual-smother'>>
+          You gather wet earth in one of the borrowed gloves. It should smother the embers without throwing ash into your face. You keep it ready beside the lamp.
+        <<case 'ritual-rescued'>>
+          You move when the robed figures turn. The knots are tight, but you work a finger under one and ease it loose. The captive looks at you without a word. You point towards the trees, then draw back before the figures turn again.
+      <</switch>>
+    <<option 'CN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'ritual-Robin'>>
+          罗宾把绳索系在树上。
+          <<if C.npc.Robin.trauma gte 40>><<nnpc_He 'Robin'>>试了两次绳结。“我们会从这里回来，对吧？”你陪<<nnpc_him 'Robin'>>走过那段短路，才返回低地。<<elseif C.npc.Robin.dom gte 60>>“我留在这里。”<<nnpc_He 'Robin'>>拉紧绳索末端。“需要的时候，我会接住。”<<else>>“这样，至少不会走散。”<<nnpc_he 'Robin'>>低声说。你们沿绳索一起返回低地。<</if>>
+        <<case 'ritual-Sydney'>>
+          悉尼无声地念着下一句，忽然停住了。“结尾不是这样的。”
+          <<run statusCheck('Sydney')>>
+          <<if _sydneyStatus.includes('pure')>>“这是祈求庇佑的祷文。”<<nnpc_He 'Sydney'>>看向石台上的人。“他们到底想做什么？”你碰了碰<<nnpc_his 'Sydney'>>袖口，拦住正要起身的<<nnpc_him 'Sydney'>>。你们一起等候人影间的空隙。<<elseif _sydneyStatus.includes('corrupt')>>“约旦要是看见了，肯定有话要说。”<<nnpc_His 'Sydney'>>语气里没有笑意。你正要探出身，<<nnpc_he 'Sydney'>>拉住你的袖子。“等一下。他们要转过来了。”<<else>><<nnpc_He 'Sydney'>>靠近了些。“他们把它改了。你听。”你们一起等那些人再次转身。<</if>>
+        <<case 'ritual-marks'>>
+          你等那些人转身。每段祷文结束，石头后方都会留出空隙。受困者望向那里，又望向你藏身的树林。你把一根手指竖在唇前。
+        <<case 'ritual-route'>>
+          你清开窄路上的枯枝。它不用穿过低地，便能通向湖岸。你在岔口放下一根颜色发白的树枝，指向水边，将借来的绳索一直拉到等候的工人手边。
+        <<case 'ritual-ward'>>
+          其中一部分图样，你在记录中见过。这里的线条却横过了石上的裂缝。旁边有一块翘起的碎石，不用探过石台，就能踢过去。你记下它的位置。
+        <<case 'ritual-ward-Sydney'>>
+          悉尼指向两道线条相接处的一块松石。你把树枝插进石块下面，<<nnpc_he 'Sydney'>>留意着石台另一边的人影。石块动了动，随后卡住。你留下树枝，等人离开石台，就能把它踢过去。
+          <<run statusCheck('Sydney')>>
+          <<if _sydneyStatus.includes('pure')>>“先别动，”悉尼低声说，“先把人带下来。”<<elseif _sydneyStatus.includes('corrupt')>>“这下，他们可白忙了。”<<nnpc_He 'Sydney'>>看向石台上的人。“等人下来再动。”<<else>>“就是这里，”悉尼低声说，“不用从对方身上探过去。”<</if>>
+        <<case 'ritual-smother'>>
+          你把湿土兜进借来的手套里。这样应该能压住余火，不至于扬自己一脸热灰。你把它留在灯旁。
+        <<case 'ritual-rescued'>>
+          你趁长袍人转身时挪了过去。绳结很紧，你仍挤进一根手指，一点点松开。受困者一声不响地望着你。你指向树林，趁那些人还没转回来，退回树后。
+      <</switch>>
+  <</language>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Ritual Note
+<<deadwood-reblooms-temple-ritual-place>>
+<<if !_dutySafe or $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'field'>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<deadwood-reblooms-temple-ritual-note>>
+<br><br>
+<<lanLink ['Look towards the hollow', '查看低地'] 'Deadwood Reblooms Temple Ritual Site'>><</lanLink>><br>
+
+:: Deadwood Reblooms Temple Ritual Break
+<<deadwood-reblooms-temple-ritual-place>>
+<<if !_dutySafe or $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'field' or !$Temple.duties.case.clues.includes('interrupt')>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The burner falls. Embers scatter across the broken line around the stone. Someone shouts at you; another voice screams from much closer to the ground. The robed figures break apart. One reaches for you, then stumbles backwards as the stone shifts beneath their feet.
+    <br><br>
+    <<if $Temple.duties.case.clues.includes('smother')>>You smother the burner with damp earth. The smoke stops streaming towards the crack.<<else>>Hot ash rolls across the grass.<</if>>
+    <<if $Temple.duties.case.clues.includes('ward')>>You kick the loose stone across the markings. Something beneath it draws back.<</if>>
+    <<if $Temple.duties.case.clues.includes('rescued:Robin')>>
+      Robin works the last knot loose and helps the captive towards the trees along the route you marked. You watch the hollow behind them. <<if C.npc.Robin.trauma gte 40>>"This way," <<nnpc_he 'Robin'>> whispers, checking that you are following.<<elseif C.npc.Robin.dom gte 60>>"Lean on me. One step at a time." Robin looks back at you. "Watch the path."<<else>>"It's not far," <<nnpc_he 'Robin'>> says. "We're right here."<</if>> They stop by the first tree; the shore is still further down the path.
+    <<elseif $Temple.duties.case.clues.includes('rescued:monk')>>
+      The monk works the knots loose while you steady the captive against your shoulder. Together, you guide them away from the slab.
+    <<else>>You pull the captive away from the slab, loosening the last of the rope. They clutch your arm, shaking too hard to speak. You turn towards the shore.<</if>> The figures disappear between the trees.
+  <<option 'CN'>>
+    香炉倒了，火星落在石头周围断开的线上。有人冲你喊叫，紧接着，贴近地面的位置传来一声尖叫。长袍人四散开来。其中一个伸手抓你，脚下的石头却动了，逼得对方踉跄后退。
+    <br><br>
+    <<if $Temple.duties.case.clues.includes('smother')>>你用湿土闷住香炉，烟不再朝裂缝里流。<<else>>滚烫的炉灰落在草上。<</if>>
+    <<if $Temple.duties.case.clues.includes('ward')>>你把那块松石踢过线条，下面有什么东西缩了回去。<</if>>
+    <<if $Temple.duties.case.clues.includes('rescued:Robin')>>
+      罗宾松开最后一个绳结，扶着受困者沿标好的退路挪向树林。你留意着身后的低地。<<if C.npc.Robin.trauma gte 40>>“这边。”<<nnpc_he 'Robin'>>低声说，又回头看看你有没有跟上。<<elseif C.npc.Robin.dom gte 60>>“扶着我。慢慢来。”罗宾回头望向你。“看着小径。”<<else>>“不远了。”<<nnpc_he 'Robin'>>说，“我们就在这里。”<</if>>他们在最近的树旁停下，离湖岸还有一段路。
+    <<elseif $Temple.duties.case.clues.includes('rescued:monk')>>
+      你让受困者靠着自己的肩膀，修士趁机解开绳结。你们一起将对方扶离石台。
+    <<else>>你松开最后一截绳索，把受困者从石台边拉开。对方抓着你的胳膊，抖得说不出话。你转向湖岸。<</if>>长袍人消失在树林间。
+<</language>><br><br>
+<<include 'Deadwood Reblooms Temple Ritual Break Body'>>
+
+:: Deadwood Reblooms Temple Ritual Break Body
+<<if $settings.tentaclesEnabled>>
+  <<if $Temple.duties.case.clues.includes('evacuated')>>
+    <<lanSwitch 'The person you rescued is being cared for. You return to the edge of the hollow. Purple coils still reach across the path; you cannot let anyone come this way.' '获救者已经有人照料。你回到低地边缘。紫色的触手仍横在小径上，不能再让人从这里经过。'>>
+  <<else>>
+    <<lanSwitch 'A purple coil slides between you and the path. More follow from the crack. The freed captive cannot run yet. You need to keep the way open.' '一截紫色的触手滑到你与小径之间。更多触手从裂缝里挤出来。获救者还跑不动，你得守住出去的路。'>>
+  <</if>><br><br>
+  <<if $Temple.duties.case.clues.includes('help')>>
+    <<if $Temple.duties.case.clues.includes('evacuated')>>
+      <<lanSwitch 'The monk draws a whip and moves beside the stone. “Keep the path clear. I’ll take this side.”' '修士抽出长鞭，站到石头旁。“守住小径。这一边交给我。”'>>
+    <<else>>
+      <<lanSwitch 'The monk draws a whip and moves beside the stone. “Stay on this side. We will get them through.”' '修士抽出长鞭，站到石头旁。“留在这一侧。我们把人接过去。”'>>
+    <</if>><br><br>
+  <</if>>
+  <<if $Temple.duties.case.clues.includesAll('route', 'ward') and ($Temple.duties.archive.topics.includes('ward-notes')
+      or ($Temple.duties.case.clues.includes('smother') and $Temple.duties.field_training_day gte 0 and currentSkillValue('willpower') gte 500))>>
+    <<templeicon 'altar'>>
+    <<deadwood-reblooms-temple-duty-action `['Close the breach from the path (0:10)', '从小径封住裂口 (0:10)']` 10 'Deadwood Reblooms Temple Ritual End'>>
+      <<run $Temple.duties.case.clues.pushUnique('lake-ward-bound', 'lakeside-secured', 'den-lead', 'evacuated')>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<templeicon 'altar'>>
+  <<deadwood-reblooms-temple-duty-action `['Keep the path clear (0:01)', '守住撤离的小径 (0:01)']` 1 'Deadwood Reblooms Temple Combat'>>
+    <<if $settings.tentaclesEnabled>>
+      <<set $Temple.duties.case.stage to 'combat', $combat to 1, $enemytype to 'tentacles'>>
+      <<molested>><<controlloss>>
+      <<set _ritual_count to Math.max(2, 8 - ($Temple.duties.case.prepared ? 2 : 0)
+        - ($Temple.duties.case.clues.includes('route') ? 1 : 0)
+        - ($Temple.duties.case.clues.includes('marks') ? 1 : 0)
+        - ($Temple.duties.case.clues.includes('loosened') ? 1 : 0)
+        - ($Temple.duties.case.clues.includes('ward') ? 1 : 0)
+        - ($Temple.duties.case.clues.includes('help') ? 1 : 0))>>
+      <!-- 保留准备减少数量，原生 tentaclestart 继续应用难度倍率。 -->
+      <<tentaclestart _ritual_count `$Temple.duties.case.clues.includes('smother') ? 18 : 24`>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<<else>>
+  <<if $Temple.duties.case.clues.includes('evacuated')>>
+    <<lanSwitch 'You check the cooling ashes, then clear fallen branches from the way to the shore. Nobody remains in the hollow.' '你查看冷下来的炉灰，又清开通向湖岸小径上的断枝。低地里已经没有人了。'>>
+  <<else>>
+    <<lanSwitch 'The stone tilts, throwing hot ash over the grass. You guide the freed captive around it, keeping between them and the people fleeing through the trees.' '石头歪斜，热灰撒在草上。你领着获救者绕开，挡在对方与奔逃的人影之间。'>>
+  <</if>><br><br>
+  <<deadwood-reblooms-temple-duty-action `[$Temple.duties.case.clues.includes('evacuated') ? 'Finish checking the path (0:05)' : 'Smother the embers and lead the captive away (0:05)', $Temple.duties.case.clues.includes('evacuated') ? '完成小径检查 (0:05)' : '踩灭余火，带获救者离开 (0:05)']` 5 'Deadwood Reblooms Temple Ritual End'>>
+    <<run $Temple.duties.case.clues.pushUnique('lakeside-secured', 'den-lead', 'evacuated')>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+
+:: Deadwood Reblooms Temple Ritual Combat End
+<<if $Temple.duties.case?.clues.includes('den-interrupted')>><<include 'Deadwood Reblooms Temple Cult Den Tentacles End'>><<exit>><</if>>
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Combat'>><</lanLink>><<exit>>
+<</if>>
+<<deadwood-reblooms-temple-tentacle-outcome>>
+<<if $Temple.duties.case?.stage is 'combat' and $combat is 1 and $enemytype is 'tentacles' and _templeTentacleOutcome isnot 'active'>>
+  <<if _templeTentacleOutcome is 'resolved' and !$possessed>>
+    <<run $Temple.duties.case.clues.pushUnique('lakeside-secured', 'den-lead')>>
+    <<set $Temple.duties.case.stage to 'field', $Temple.duties.case.result to ''>>
+  <<else>>
+    <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'withdrawn'>>
+  <</if>>
+  <<clotheson>><<endcombat>>
+<</if>>
+<<if $combat>>
+  <<lanLink ['Continue fighting', '继续战斗'] 'Deadwood Reblooms Temple Combat'>><</lanLink>><<exit>>
+<</if>>
+<<include 'Deadwood Reblooms Temple Ritual End'>>
+
+:: Deadwood Reblooms Temple Ritual End
+<<deadwood-reblooms-temple-ritual-place>>
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.id is 'ritual' and ($Temple.duties.case.stage is 'report' or ($Temple.duties.case.stage is 'field' and $Temple.duties.case.clues.includes('lakeside-secured')))>>
+  <<if $Temple.duties.case.clues.includes('rescued') and !$Temple.duties.case.clues.includes('evacuated')>>
+    <<run $Temple.duties.case.clues.pushUnique('evacuated')>>
+  <</if>>
+  <<if $Temple.duties.case.clues.includes('lakeside-secured')>>
+    <<if $Temple.duties.case.clues.includes('lake-ward-bound')>>
+      <<lanSwitch 'From the path, you set the loose stone back across the break and finish the ward. The crack goes dark. You hear the rescued person let out a long breath.' '你沿小径把松动的石头推回裂口上，补全护符。紫光慢慢熄了。获救者长长地出了一口气。'>><br><br>
+    <</if>>
+    <<language>><<option 'EN'>>
+      You bring the rescued person to the people waiting at the shore. The worker wraps a blanket around their friend’s shoulders. They catch your sleeve before you leave. "There are others. They kept us in an old lime kiln, further in. I saw the cart tracks when they brought me here." They show you a fork missing from the worker's sketch. You mark it without promising to go alone.<br><br>
+      The hollow is quiet for now. You can follow the trail from the shore or report back to Jordan and ask for help.
+    <<option 'CN'>>
+      你把获救的人交给岸边等候的工人。对方用毯子裹住朋友的肩膀。你要走时，对方拉住了你的袖子。“还有别人。他们把我们关在更里面的一座旧石灰窑。我被带来时，看见了车辙。”对方指出工人草图上没有的一处分岔。你将它记下，没有答应独自进去。<br><br>
+      低地暂时安静下来。你可以从湖岸沿线索继续找，也可以先回去向约旦求援。
+    <</language>>
+  <<else>>
+    <<language>><<option 'EN'>>
+      The worker waiting at the shore hears your call and pulls on the rope you laid along the path. You follow it back, keeping the freed person ahead of you. Hands reach from the trees to steady you both. You have brought someone out, but have not made the hollow safe. You must tell Jordan that.
+    <<option 'CN'>>
+      留在岸边的工人听见呼喊，收紧了你沿小径布下的绳索。你顺着绳子后退，让获救者走在前面。有人从树间伸手，扶住了你们。人已经带出来，低地却还没有安全。这一点，必须向约旦说清。
+    <</language>>
+  <</if>><br><br>
+<</if>>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Ritual Withdrawal
+<<deadwood-reblooms-temple-ritual-place>>
+<<if $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.result isnot 'withdrawn'>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    <<if $Temple.duties.case?.clues.includes('evacuated')>>You leave the hollow along the path you marked. The person you rescued is safe, but the place still needs checking.<<elseif $Temple.duties.case?.clues.includes('rescued')>>You bring the captive back along the path and call to the people on the shore for help. You have not checked what remains in the hollow. Jordan will need to hear that.<<elseif $Temple.duties.case?.clues.some(clue => ['cultist-defeated', 'cultist-spent', 'cultist-retreated'].includes(clue))>>You back away from the stone and retreat between the trees. The robed figures keep their distance. The captive is still bound. You mark the path so you can bring help back.<<elseif $Temple.duties.case?.clues.includes('confronted')>>The worker hears your call and pulls on the line leading out of the hollow. You struggle back along it; they catch you at the trees and work the remaining knots loose. The person on the stone is still bound. You have to bring more help back.<<else>>You slip away before the figures notice you. Within sight of the shore, you mark the path on the worker's sketch. You need more help before you can get the captive out.<</if>>
+  <<option 'CN'>>
+    <<if $Temple.duties.case?.clues.includes('evacuated')>>你沿标记的小径离开低地。获救者已经安全，现场仍需检查。<<elseif $Temple.duties.case?.clues.includes('rescued')>>你沿小径把获救者带回去，朝岸边的人出声求助。低地里剩下什么，你还没能确认。这件事也得告诉约旦。<<elseif $Temple.duties.case?.clues.some(clue => ['cultist-defeated', 'cultist-spent', 'cultist-retreated'].includes(clue))>>你离开石台边，朝树林退去。那些长袍人没有追上来。受困者仍被绑着。你记下小径的位置，准备带人回来接应。<<elseif $Temple.duties.case?.clues.includes('confronted')>>工人听见呼喊，收紧了通出低地的绳索。你沿绳子挣扎着退回去，对方在树间接住你，解开仍缠着的绳结。石台上的人还被绑着，得再带人回来帮忙。<<else>>你趁那些人没有察觉，悄悄离开。能看见湖岸后，你在工人的草图上标出了小径。想把人救出来，你需要更多帮助。<</if>>
+<</language>><br><br>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Ritual Debrief Widgets [widget]
+<<widget 'deadwood-reblooms-temple-ritual-debrief'>>
+  <<if $Temple.duties.note.includes('followup')>>
+    <<lanSwitch 'Jordan sets the witness’s account beside the holding list. "Did they agree to leave this with us?" <<nnpc_He 'Jordan'>> checks your answer, then asks whether they reached the shore safely. "Thank you. We will keep their words as they gave them."' '约旦把证人的陈述放在拘禁名册旁。“对方同意把这份留下吗？”<<nnpc_He 'Jordan'>>听清你的回答，再问证人是否平安到了湖岸。“谢谢。对方怎么讲的，我们就怎么记。”'>><br><br>
+  <<else>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan asks the people who have come to give their account to sit near the fire. "Let someone look at your hands first," <<nnpc_he 'Jordan'>> says. "The rest can wait a little." <<nnpc_He 'Jordan'>> makes sure an attendant stays with them before opening your notes.
+      <br><br>
+      Jordan compares the holding list with your sketch of the kiln. <<nnpc_He 'Jordan'>> asks which rooms you checked and whether anyone is missing. Then <<nnpc_he 'Jordan'>> calls two members over to arrange care and keep people away from the damaged floor.
+      <br><br>
+      "Do not make a habit of putting yourself in their hands," Jordan says, turning back to you. "But thank you for bringing these people back. We will listen to what they want to tell us." <<nnpc_He 'Jordan'>> rests a hand on your shoulder. "Please stay a while. We can talk when you've rested."
+    <<option 'CN'>>
+      约旦先请来说明经过的人到炉火旁坐下。“先让人看看你的手。其他的，稍后再讲也可以。”确认侍从留在他们身边后，约旦才打开你的笔记。
+      <br><br>
+      约旦拿拘禁名册对照石灰窑的草图，问清你查过哪些屋子，还有没有人失踪。随后叫来两名侍从，安排照护，也让人守住那片破损的地板。
+      <br><br>
+      “别以为，每次都能从他们手里脱身。”约旦转回身。“不过，谢谢你把人带回来。他们愿意说的，我们会仔细听。”约旦说着，把手放在你肩上。“先留下来歇歇。别的事，晚些再说。”
+  <</language>><br><br>
+  <</if>>
+  <<for _field_name range ['Robin', 'Sydney']>>
+    <<if $Temple.duties.note.includes('-' + _field_name)>>
+      <<deadwood-reblooms-temple-field-guest-check _field_name 0>>
+      <<if !_field_guest_present>>
+        <<lanSwitch `['Jordan will hear ' + maplebirch.auto(_field_name) + '’s own account when they return.', '约旦会等' + maplebirch.auto(_field_name) + '回来，再听对方亲口讲述。']`>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _field_name is 'Robin'>>Robin asks whether someone will stay with the witness. "I'll ask them," Jordan says. Robin waits by the doorway while the attendant goes over.<<else>>Sydney points out the repeated marks in the records brought back. <<run statusCheck('Sydney')>><<if _sydneyStatus.includes('pure')>>"They used our prayer for that." <<nnpc_His 'Sydney'>> lips press together. "I don't understand." Jordan bows <<nnpc_his 'Jordan'>> head a moment. "You've done a good thing today, child. Rest a while."<<else>>"They knew which words would make someone follow them," Sydney says. Jordan nods. "We will have to listen when they tell us."<</if>><</if>>
+          <<option 'CN'>>
+            <<if _field_name is 'Robin'>>罗宾问起有没有人陪着证人。“我会问问对方。”约旦说。罗宾留在门边，等侍从走过去。<<else>>悉尼指着带回的记录，说明反复出现的那几个标记。<<run statusCheck('Sydney')>><<if _sydneyStatus.includes('pure')>>“他们拿我们的祷文做那样的事。”悉尼紧紧抿起嘴。“我不明白。”约旦低头片刻。“你今天做了一件善事，孩子。先歇歇吧。”<<else>>“他们知道说些什么，能让人跟着走。”悉尼说。约旦点头。“所以对方开口时，我们得仔细听。”<</if>><</if>>
+        <</language>>
+      <</if>><br><br>
+    <</if>>
+  <</for>>
+<</widget>>

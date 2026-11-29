@@ -1,0 +1,239 @@
+:: Deadwood Reblooms Robin Temple Walk
+<<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>Robin has other duties now.
+    <<option 'CN'>>罗宾现在有别的事务。
+  <</language>><br><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<<elseif $Romance.robin.temple.walk_day is Time.days>>
+  <<language>>
+    <<option 'EN'>>
+      Robin has already walked with you today. <<He>> still has work to finish before going home.
+    <<option 'CN'>>
+      今天罗宾已经陪你走过一趟。回家前，<<he>>还有活要做。
+  <</language>>
+  <br><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin comes down the temple steps beside you, folding <<his>> work list into a pocket. The air outside feels cooler after the hall.
+    <<option 'CN'>>
+      罗宾与你一起走下神殿台阶，把工作表折好塞进口袋。离开大厅，迎面吹来的风显得凉了些。
+  <</language>>
+  <br><br>
+  <<if Weather.precipitation is 'rain'>>
+    <<language>>
+      <<option 'EN'>>
+        Rain has darkened the stones. Robin pulls up <<his>> hood and keeps to the sheltered side of the street with you.
+      <<option 'CN'>>
+        雨水把石阶染深了。罗宾拉起兜帽，与你沿着街道有遮挡的一侧走。
+    <</language>>
+  <<elseif Weather.isSnow>>
+    <<language>>
+      <<option 'EN'>>
+        Snow catches in Robin's hair. <<He>> shakes it free and offers you the warmer side of the path.
+      <<option 'CN'>>
+        雪落在罗宾的头发上。<<He>>摇掉雪花，把背风的一侧让给你。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<if Time.hour lt 18>>Voices drift out of the open shops. Someone is sweeping a doorway further down the street.<<else>>The last shops are closing. You can hear someone sweeping a doorway further down the street.<</if>>
+      <<option 'CN'>>
+        <<if Time.hour lt 18>>开着门的店铺里传来人声。街道那头，有人正清扫门前。<<else>>最后几家店正要关门。街道那头传来有人清扫门前的声音。<</if>>
+    <</language>>
+  <</if>>
+  <br><br>
+  <<socialiseicon 'ask'>><<lanLink ['Ask how Robin feels at the temple (0:30)', '问罗宾在神殿过得怎样 (0:30)'] 'Deadwood Reblooms Robin Temple Walk Faith'>><</lanLink>><<gdom>><<gconviction 'Robin'>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about the children at the orphanage (0:30)', '问起孤儿院的孩子 (0:30)'] 'Deadwood Reblooms Robin Temple Walk Home'>><</lanLink>><<glove>><<lstress>><br>
+  <<if $robinromance is 1>>
+    <<loveicon>><<lanLink ["Take Robin's hand (0:30)", '牵住罗宾的手 (0:30)'] 'Deadwood Reblooms Robin Temple Walk Hand'>><</lanLink>><<handholdingvirginitywarning>><<NPCvirginitywarning 'Robin' 'handholding'>><br>
+  <</if>>
+  <<if $Romance.robin.temple.work_day is Time.days>>
+    <<foresticon>><<lanLink ['Go to the forest with Robin (0:30)', '和罗宾去森林 (0:30)'] 'Robin Forest'>><<set $Romance.robin.temple.walk_day to Time.days>><<set $daily.robin.walk to 1>><<pass 30>><</lanLink>><<glove>><br>
+    <<if C.npc.Robin.love gte 20 and $money gte 1500 and !$daily.robin.cinema and Time.hour lt 19>>
+      <<socialiseicon 'cinema'>><<lanLink ['Go to the cinema with Robin (£15 0:15)', '和罗宾去电影院 (£15 0:15)'] 'Robin Walk Cinema'>><<set $Romance.robin.temple.walk_day to Time.days>><<pass 15>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <span class='blue'>Robin still has a shift to finish before a longer outing.</span>
+      <<option 'CN'>>
+        <span class='blue'>罗宾还有一班工作没做完，现在只能在附近走走。</span>
+    <</language>><br>
+  <</if>>
+  <br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Walk Faith
+<<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if _robinPrayerTime and $Romance.robin.temple.walk_day isnot Time.days>>
+  <<set $Romance.robin.temple.walk_day to Time.days>><<pass 30>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
+      <<if C.npc.Robin.trauma gte 40>>
+        <<language>>
+          <<option 'EN'>>
+            "Praying helps," Robin says quietly. "Some days it's hard to talk to people. I can still put the blankets away."
+          <<option 'CN'>>
+            “祈祷还是有用的，”罗宾低声说，“有时很难和别人说话。不过，我还是能把毯子收好。”
+        <</language>>
+      <<elseif C.npc.Robin.dom lte 50>>
+        <<language>>
+          <<option 'EN'>>
+            "I used to come here because you were here," Robin says. "But now I want to pray too. Even when you're busy." <<He>> looks at you, then gives a small smile.
+          <<option 'CN'>>
+            “以前我来这里，是因为你也在，”罗宾说，“不过，现在我也想来祈祷。就算你忙，也没关系。”<<He>>看向你，露出一个小小的笑容。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            "I used to come here because you were here," Robin says. "Now I want to keep praying here, even when you're busy. I can help the ones who are newer than me too." <<He>> smiles. "I know how they feel."
+          <<option 'CN'>>
+            “以前我来这里，是因为你也在，”罗宾说，“现在就算你忙，我也想继续来祈祷。比我晚来的，我也能帮上一点。”<<He>>笑了笑，“我知道他们是什么心情。”
+        <</language>>
+      <</if>>
+    <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
+      <<language>>
+        <<option 'EN'>>
+          "I like helping," Robin says, looking back toward the temple. "But sometimes I say the prayers and wonder if I mean them. Did you ever feel like that?"
+        <<option 'CN'>>
+          “我喜欢帮忙，”罗宾说，回头望了望神殿，“可有时念完祷词，我都不知道自己是不是真的相信。你也有过这种感觉吗？”
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          "I like the work," Robin says. "I don't understand everything the others believe yet. I'm trying to." <<He>> looks at you. "You don't have to have it all figured out either."
+        <<option 'CN'>>
+          “我喜欢这里的工作，”罗宾说，“这里的人相信的事，我还没有全懂，但我在慢慢学。”<<He>>看向你，“你也用不着什么都想明白。”
+      <</language>>
+    <</if>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<He>> asks what brought you to the temple in the first place. You tell <<him>> as much as you want to, and <<he>> listens until the street turns toward home.
+      <<option 'CN'>>
+        <<He>>问你最初为何来到神殿。你挑愿意说的告诉<<him>>，<<he>>一直听到街道拐向家的方向。
+    <</language>>
+    <<set maplebirch.get('Romance').robin.temple.faith += 2>><<gconviction 'Robin'>>
+    <<npcincr Robin dom 1>><<gdom>><br><br>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already finished your walk together today.
+    <<option 'CN'>>
+      今天你们已经一起散步过了。
+  <</language>><br><br>
+<</if>>
+<<deadwood-reblooms-robin-temple-work-check>>
+<<if _robinWork>>
+  <<deadwood-reblooms-robin-temple-return-home 15>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Walk Home
+<<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if _robinPrayerTime and $Romance.robin.temple.walk_day isnot Time.days>>
+  <<set $Romance.robin.temple.walk_day to Time.days>><<pass 30>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<if maplebirch.get('Romance')?.robin and $Romance?.robin?.shop>>
+      <<language>>
+        <<option 'EN'>>
+          Robin tells you which child has learned to tie their own shoes, and which one keeps asking to help at the shop. "Helping mostly means asking for a drink," <<he>> adds with a smile.
+        <<option 'CN'>>
+          罗宾告诉你，哪个孩子学会了自己系鞋带，哪个孩子总想去店里帮忙。“说是帮忙，其实多半是来讨饮料的。”<<he>>笑着补了一句。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Robin tells you which child has learned to tie their own shoes, and which one keeps asking when the lemonade stall will open again.
+        <<option 'CN'>>
+          罗宾告诉你，哪个孩子学会了自己系鞋带，哪个孩子一直追问柠檬水摊什么时候再开。
+      <</language>>
+    <</if>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        "I thought joining the temple meant choosing between them and this place," <<he>> says. "I'm glad I asked."
+      <<option 'CN'>>
+        “我起初以为加入神殿，就得在他们和这里之间选一个，”<<he>>说，“幸好我问清楚了。”
+    <</language>>
+    <<npcincr Robin love 1>><<stress -2>><<glove>><<lstress>><br><br>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already finished your walk together today.
+    <<option 'CN'>>
+      今天你们已经一起散步过了。
+  <</language>><br><br>
+<</if>>
+<<deadwood-reblooms-robin-temple-work-check>>
+<<if _robinWork>>
+  <<deadwood-reblooms-robin-temple-return-home 15>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Walk Hand
+<<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-prayer-time 30>>
+<<if _robinPrayerTime and $Romance.robin.temple.walk_day isnot Time.days>>
+  <<set $Romance.robin.temple.walk_day to Time.days>><<pass 30>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork>>
+    <<takeHandholdingVirginity 'Robin' 'romantic'>>
+    <<language>>
+      <<option 'EN'>>
+        You take Robin's hand. <<He>> looks down at your fingers, then gives them a small squeeze. You walk past the <<if Time.hour lt 18>>open<<else>>shuttered<</if>> shops without hurrying.
+      <<option 'CN'>>
+        你牵住罗宾的手。<<He>>低头看了一眼交握的手指，轻轻握紧。你们不急不慢地走过<<if Time.hour lt 18>>开着门的<<else>>已经打烊的<</if>>店铺。
+    <</language>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        At the turn toward home, Robin hesitates just long enough to ask whether you will walk together again tomorrow.
+      <<option 'CN'>>
+        到了回家的路口，罗宾迟疑片刻，问你明天还会不会陪<<him>>一起走。
+    <</language>>
+    <<npcincr Robin love 2>><<glove>><br><br>
+  <</if>>
+<<elseif !_robinPrayerTime>>
+  <<language>>
+    <<option 'EN'>>There is not enough time before Robin's next duty.
+    <<option 'CN'>>罗宾接下来还有事务，眼下没有足够的时间。
+  <</language>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You have already finished your walk together today.
+    <<option 'CN'>>
+      今天你们已经一起散步过了。
+  <</language>><br><br>
+<</if>>
+<<deadwood-reblooms-robin-temple-work-check>>
+<<if _robinWork>>
+  <<deadwood-reblooms-robin-temple-return-home 15>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><br>
+<</if>>

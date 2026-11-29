@@ -14,6 +14,7 @@ import DynamicMusic from './DynamicMusic';
 import LifeSimulation from './LifeSimulation';
 import Equipment from './Equipment';
 import Romance from './Romance';
+import Temple from './Temple';
 import Countryside from './Countryside';
 import BirdTower from './BirdTower';
 import Transport from './Transport';
@@ -33,6 +34,7 @@ maplebirch.define('Breakthroughs', new Breakthroughs(maplebirch), ['DeadwoodRebl
 maplebirch.define('Resolve', new Resolve(maplebirch), ['DeadwoodReblooms', 'var']);
 maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'char']);
 maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);
+maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);
 maplebirch.define('LifeSimulation', new LifeSimulation(maplebirch), ['DeadwoodReblooms', 'var', 'combat']);
 maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'combat']);
 maplebirch.define('Countryside', new Countryside(maplebirch), ['DeadwoodReblooms', 'var', 'npc']);

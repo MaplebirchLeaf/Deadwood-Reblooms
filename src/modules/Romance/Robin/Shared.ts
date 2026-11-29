@@ -2,6 +2,7 @@ import type Finance from '../../Finance';
 import type { RobinState } from '../../constants/romance/robin';
 import type RobinShop from './Shop';
 import type RobinFlowers from './Flowers';
+import type RobinTemple from './Temple';
 
 export interface RobinFacade {
   /** 罗宾是否可正常互动。 */
@@ -10,6 +11,7 @@ export interface RobinFacade {
   readonly funds: number;
   /** 当前存档的罗宾拓展状态。 */
   readonly state: RobinState;
+  readonly temple: RobinTemple;
   /** 周收入，单位英镑。 */
   readonly income: number;
   /** 房租子系统。canSpend 需要它来保护下周房租。 */

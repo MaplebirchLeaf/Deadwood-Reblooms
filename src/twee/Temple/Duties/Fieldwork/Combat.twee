@@ -1,0 +1,74 @@
+:: Deadwood Reblooms Temple Duties Combat Widgets [widget]
+
+<!-- 原版普通触手动作不设置结束标记。调用方另行保留强制事件优先级与实际撤离过程。 -->
+<<widget 'deadwood-reblooms-temple-tentacle-outcome'>>
+  <<silently>>
+    <<set _templeTentacleOutcome to 'active'>>
+    <<if $combat is 1 and $enemytype is 'tentacles' and $tentacles?.max gt 0>>
+      <<if $stress gte $stressmax or $possessed or ($pain gte 100 and $willpowerpain is 0) or _combatend>>
+        <<set _templeTentacleOutcome to 'withdrawn'>>
+      <<elseif $tentacles.active lte $tentacles.max / 2>>
+        <<set _templeTentacleOutcome to 'resolved'>>
+      <</if>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-exorcism-damage'>>
+  <<silently>>
+    <<set _exorcismDamage to _args[2] is 'passive' ? _args[1] : (maplebirch.get('Temple')?.duties.exorcismDamage(_args[0], _args[1]) ?? _args[1])>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-exorcism-defiance'>>
+  <<silently>>
+    <<if $enemyno lt 2 and ['man', 'beast', 'plant'].includes($enemytype)>>
+      <<set _exorcismFoe to $NPCList.find(npc => npc.active is 'active' and npc.stance isnot 'defeated') ?? $NPCList[0]>>
+      <<deadwood-reblooms-temple-exorcism-damage _exorcismFoe _thedamage _args[0]>>
+      <<set _thedamage to _exorcismDamage>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<!-- 分摊伤害逐个判定，原版随后继续处理击倒与溢出伤害。 -->
+<<widget 'deadwood-reblooms-temple-exorcism-npcs'>>
+  <<silently>>
+    <<set _exorcismHits to []>>
+    <<set $_exorcismBase to _thedamage>>
+    <<if _args[0] isnot undefined>>
+      <<deadwood-reblooms-temple-exorcism-damage $NPCList[_args[0]] $_exorcismBase _args[1]>>
+      <<set _exorcismHits[_args[0]] to _exorcismDamage>>
+      <<set _thedamage to _exorcismDamage>>
+    <<else>>
+      <<for _exorcismIndex to 0; _exorcismIndex lt $enemynomax; _exorcismIndex++>>
+        <<if $NPCList[_exorcismIndex].active is 'active' and $NPCList[_exorcismIndex].stance isnot 'defeated' and (!$fightTargets or $fightTargets.includes(_exorcismIndex))>>
+          <<set $_exorcismShare to $_exorcismBase / ($fightTargets ? $fightTargets.length : $enemyno)>>
+          <<deadwood-reblooms-temple-exorcism-damage $NPCList[_exorcismIndex] $_exorcismShare _args[1]>>
+          <<set _exorcismHits[_exorcismIndex] to _exorcismDamage>>
+          <<set _thedamage += _exorcismDamage - $_exorcismShare>>
+        <</if>>
+      <</for>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<!-- 原伤害已从触手扣除，只追加增幅，记录与实际扣血使用同一数值。 -->
+<<widget 'deadwood-reblooms-temple-exorcism-tentacle'>>
+  <<silently>>
+    <<set $_exorcismOrgan to _args[0]>>
+    <<set $_exorcismPower to _args[1]>>
+    <<deadwood-reblooms-temple-exorcism-damage $_exorcismOrgan $_exorcismPower>>
+    <<if _exorcismDamage gt $_exorcismPower>>
+      <<set $_exorcismOrgan.tentaclehealth -= _exorcismDamage - $_exorcismPower>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-exorcism-record'>>
+  <<silently>>
+    <<set _exorcismDamage to _args[1]>>
+    <<if ['damage', 'banish'].includes(_args[0]) and !['passive', 'settled', 'derived'].includes(_args[3])>>
+      <<deadwood-reblooms-temple-exorcism-tentacle _args[2] _args[1]>>
+    <</if>>
+  <</silently>>
+<</widget>>

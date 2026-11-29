@@ -1,0 +1,410 @@
+:: Deadwood Reblooms Ivory Aftercare Widgets [widget]
+<<widget 'deadwood-reblooms-wraith-return-dream-check'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<set _ivoryDreamReady to _ivorySafe and _ivoryReturned
+    and $Temple.necklace.aftercare is 'dream' and !Time.isBloodMoon()
+    and !$wraith?.hunt and !$foresthunt and !$controlled
+    and !['dead', 'sold'].includes($wraith?.offspring) and !($wraithAngerCooldown gt 0)
+    and $location is 'home' and ['Bed', 'Deadwood Reblooms Ivory Dream Start'].includes($passage)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-rest-link'>>
+  <<deadwood-reblooms-wraith-return-dream-check>>
+  <<if _ivoryDreamReady>>
+    <<bedicon>>
+    <<lanLink ['Close your eyes and rest for an hour (1:00)', '闭上眼睛，休息一小时 (1:00)']>>
+      <<deadwood-reblooms-wraith-return-dream-check>>
+      <<if _ivoryDreamReady>>
+        <<set $sleephour to 1>><<set $nightmareExit to 'Bed'>>
+        <<goto 'Deadwood Reblooms Ivory Dream Start'>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-dream-wake'>>
+  <<if $activeNightmare is 'deadwood-reblooms-ivory-return' and !$replayScene>>
+    <!-- 原版恢复现实，仅把本场选择带回，不保留梦里的地点、物品或属性。 -->
+    <<set $_ivoryProgress to clone($Temple.necklace)>>
+    <<set $_ivoryProgress.aftercare to _args[0] is 'abort' ? 'dream' : 'talk'>>
+    <<nightmareEnd>>
+    <<set $Temple.necklace to $_ivoryProgress>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-dream-cleanup'>>
+  <<if $activeNightmare is 'deadwood-reblooms-ivory-return'
+      and (!maplebirch.get('Temple') or !$passage.startsWith('Deadwood Reblooms Ivory Dream '))>>
+    <<deadwood-reblooms-wraith-return-dream-wake 'abort'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-talk-check'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<set $_ivoryEstate to maplebirch.get('Finance')?.realEstate>>
+  <<set _ivoryTalkHome to $location is 'deadwood_home' and Boolean($_ivoryEstate?.current)
+    and ['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'].includes($passage)
+    and ($passage is 'Deadwood Reblooms Property Home' ? $_ivoryEstate.household.common : $_ivoryEstate.household.bedroom)
+      .some(resident => resident.id === _args[0])
+    and $_ivoryEstate.life.free(_args[0], _args[1] ?? 15)>>
+  <<set _ivoryTalkReady to _ivorySafe and _ivoryReturned
+    and ['talk', 'shore'].includes($Temple.necklace.aftercare)
+    and !$Temple.necklace.confidants.includes(_args[0]) and C.npc[_args[0]]?.init is 1>>
+  <<if _ivoryTalkReady>>
+    <<switch _args[0]>>
+      <<case 'Robin'>>
+        <<set _ivoryTalkReady to (_ivoryTalkHome or $location is 'home' and getRobinLocation() is 'orphanage')
+          and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80>>
+      <<case 'Sydney'>>
+        <<if !_ivoryTalkHome and $passage is 'Temple Sydney'>><<sydneySchedule>><</if>>
+        <<set _ivoryTalkReady to _ivoryTalkHome or ($passage is 'Temple Sydney' and _sydney_location is 'temple'
+          and $sydney_templeWork is 'pray')>>
+      <<case 'Gwylan'>>
+        <<set _ivoryTalkReady to $location is 'forest_shop' and gwylanSchedule() is 'shop'>>
+      <<default>><<set _ivoryTalkReady to false>>
+    <</switch>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-home-link'>>
+  <<set $_ivoryEstate to maplebirch.get('Finance')?.realEstate>>
+  <<if $_ivoryEstate?.current and $location is 'deadwood_home'
+      and Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
+        .some(link => $passage === 'Deadwood Reblooms Property Home' ? link.dataset.passage === $_ivoryEstate.current.street
+          : ['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Landing'].includes(link.dataset.passage))>>
+    <<deadwood-reblooms-wraith-return-talk-link 'Robin'>>
+    <<deadwood-reblooms-wraith-return-talk-link 'Sydney'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-talk-link'>>
+  <<deadwood-reblooms-wraith-return-talk-check _args[0]>>
+  <<if _ivoryTalkReady>>
+    <<set _ivoryConfidant to _args[0]>>
+    <<set _ivoryTalkMinutes to _ivoryConfidant is 'Gwylan' ? 10 : 15>>
+    <<capture _ivoryConfidant _ivoryTalkMinutes>>
+      <span @id="'ivory-return-talk-' + _ivoryConfidant">
+        <<socialiseicon 'ask'>>
+        <<lanLink `['Talk about the dream by the lake (0:' + _ivoryTalkMinutes + ')', '谈谈湖边的梦 (0:' + _ivoryTalkMinutes + ')']`>>
+          <<deadwood-reblooms-wraith-return-talk-check _ivoryConfidant>>
+          <<if _ivoryTalkReady>>
+            <<set _ivoryTalkSource to $passage>>
+            <<set $_ivoryHome to _ivoryTalkHome ? maplebirch.get('Finance').realEstate.current.id : null>>
+            <<pass _ivoryTalkMinutes>>
+            <<deadwood-reblooms-wraith-return-talk-check _ivoryConfidant 0>>
+            <<if _ivoryTalkReady and $passage is _ivoryTalkSource
+                and (!$_ivoryHome or maplebirch.get('Finance')?.realEstate.current?.id is $_ivoryHome)>>
+              <<set $Temple.necklace.confidants.pushUnique(_ivoryConfidant)>>
+              <<set $Temple.necklace.aftercare to 'shore'>>
+              <<replace `'#ivory-return-talk-' + _ivoryConfidant`>>
+                <<deadwood-reblooms-wraith-return-support _ivoryConfidant `_ivoryTalkHome`>>
+              <</replace>>
+            <<elseif $passage is _ivoryTalkSource>>
+              <<replace `'#ivory-return-talk-' + _ivoryConfidant`>>
+                <<if $nextPassageCheck or $nextPassage>>
+                  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || _ivoryTalkSource`>><</lanLink>>
+                <<else>>
+                  <<lanSwitch 'There is no longer time to finish the conversation. You can bring it up another time.' '已经没有时间继续这段交谈了。可以下次再提。'>>
+                <</if>>
+              <</replace>>
+            <</if>>
+          <</if>>
+        <</lanLink>>
+      </span><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-journal'>>
+  <<if !$wraith?.init or C.npc['Ivory Wraith']?.init isnot 1>>
+    <li><<lanSwitch 'The necklace is back on its plinth. You have not yet met its owner in the lake.' '项链已经放回基座。你还没有见过湖中的主人。'>></li>
+  <<elseif $wraith.state isnot 'active'>>
+    <li><<lanSwitch 'The necklace is back. The pale figure has not returned to the shore.' '项链已经归还，那道苍白的身影暂时还未回到岸边。'>></li>
+  <<elseif ['dead', 'sold'].includes($wraith?.offspring) or $wraithAngerCooldown gt 0>>
+    <li><<lanSwitch 'The necklace is back, but there are other grievances between you. Waiting at the shore will not settle them.' '项链已经归还，但你们之间还有其他旧怨。在岸边等待，并不能解决这些事。'>></li>
+  <<elseif Time.isBloodMoon() and $Temple.necklace.aftercare isnot 'complete'>>
+    <li><<lanSwitch 'The blood moon has risen. Returning the necklace did not make tonight safe. Wait until it has passed before seeking another quiet meeting.' '血月已经升起。归还项链并不能保你今晚平安。等血月过去，再找机会平静地见它。'>></li>
+  <<elseif ['none', 'shore'].includes($Temple.necklace.aftercare) and Math.floor(Time.days) lt $Temple.wraithVisitDay + 3>>
+    <li><<lanSwitch 'Give the shore a few quiet days. You can return from ' '让湖边安静几天，最早可在'>><span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays($Temple.wraithVisitDay + 3))>></span><<lanSwitch ', away from the blood moon and any pursuit.' '再去，避开血月与追猎。'>></li>
+  <<else>>
+    <<switch $Temple.necklace.aftercare>>
+      <<case 'dream'>>
+        <li><<lanSwitch 'You keep remembering the figure at the water\'s edge. You could try resting in your own bed at the orphanage.' '你总想起站在水边的身影。可以回孤儿院，在自己的床上试着休息。'>></li>
+      <<case 'talk'>>
+        <li><<lanSwitch 'The dream has stayed with you. You could speak to someone you know, or decide for yourself whether to return to the shore.' '那个梦仍留在你脑海里。可以找熟悉的人说说，也可以自己想一想，再决定是否回湖边。'>></li>
+      <<case 'shore'>>
+        <li><<lanSwitch 'If you want to see the figure again, return to the lake shore after a few days. Avoid the blood moon.' '想再看看那道身影的话，隔几天可以回到湖畔。记得避开血月。'>></li>
+      <<case 'complete'>>
+        <li><<lanSwitch 'You met the pale figure at the shore again. For that night, it let you leave.' '你已在湖岸再次见过那道苍白的身影。至少那一晚，它让你离开了。'>></li>
+      <<default>>
+        <li><<lanSwitch 'You returned the necklace. After a few days, you could sit at the lake shore and see whether anything has changed. Avoid the blood moon.' '你已归还项链。隔几天，可以到湖畔坐一会儿，看看是否有什么变化。记得避开血月。'>></li>
+    <</switch>>
+    <<if $Temple.necklace.aftercare is 'talk'>>
+      <<if C.npc.Robin.init is 1>>
+        <li><<lanSwitch 'Robin may be free to listen in the orphanage room.' '罗宾在孤儿院房间有空时，可以谈谈这件事。'>></li>
+      <</if>>
+      <<if C.npc.Sydney.init is 1>>
+        <li><<lanSwitch 'You could speak to Sydney while resting at the temple pews.' '悉尼在神殿长椅上祈祷时，也可以和对方谈谈。'>></li>
+      <</if>>
+      <<if C.npc.Gwylan?.init is 1>>
+        <li><<lanSwitch 'Gwylan may listen during a normal visit to the forest shop.' '也可以在森林商店正常营业时，向格威岚提起。'>></li>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-support'>>
+  <<language>>
+    <<option 'EN'>>
+      You describe the necklace, the figure on the shore, and the dream. <<if $innocencestate is 1>>You cannot understand why returning it did not put everything right.<<else>>You stop before trying to explain what it all meant.<</if>>
+    <<option 'CN'>>
+      你说起项链、站在岸边的身影，还有那个梦。<<if $innocencestate is 1>>你想不明白，明明已经还回去了，为什么事情还没结束。<<else>>说完这些，你停了下来，没有替那身影解释什么。<</if>>
+  <</language>>
+  <br><br>
+  <<switch _args[0]>>
+    <<case 'Robin'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Robin.trauma gte 40>>
+            Robin rubs <<nnpc_his 'Robin'>> hands together. "I-I don't know what that was," <<nnpc_he 'Robin'>> says. "Could you stay here a little longer? Just until you feel better."
+          <<elseif C.npc.Robin.dom gte 50>>
+            Robin puts <<nnpc_his 'Robin'>> things aside. "You don't have to go back just because it was in a dream," <<nnpc_he 'Robin'>> says. "Sit down. You've barely caught your breath."
+          <<else>>
+            "Was it very frightening?" Robin asks. <<nnpc_He 'Robin'>> moves over to make room for you. "You can stay a while, if you want. I don't mind."
+          <</if>>
+          <br><br>
+          <<if $robinromance is 1>>Robin slips <<nnpc_his 'Robin'>> hand into yours. You sit together until your fingers feel warm again.<<else>>You sit beside Robin. The familiar room makes the stone doorway seem a little further away.<</if>>
+          <br><br>
+          Robin cannot tell you what waits at the lake. For now, <<nnpc_he 'Robin'>> stays beside you.
+        <<option 'CN'>>
+          <<if C.npc.Robin.trauma gte 40>>
+            罗宾搓了搓双手。“我、我不知道那是什么，”<<nnpc_he 'Robin'>>说，“你能再待一会儿吗？等好些了再走。”
+          <<elseif C.npc.Robin.dom gte 50>>
+            罗宾放下手里的东西。“梦见了，也不一定就得回去，”<<nnpc_he 'Robin'>>说，“先坐下。你还没缓过来呢。”
+          <<else>>
+            “很吓人吗？”罗宾问。<<nnpc_He 'Robin'>>往旁边挪了挪，给你让出地方。“想待一会儿也可以。我不介意。”
+          <</if>>
+          <br><br>
+          <<if $robinromance is 1>>罗宾握住你的手。你们坐在一起，直到手指重新暖和起来。<<else>>你在罗宾身边坐下。看着熟悉的房间，梦里的石门仿佛远了些。<</if>>
+          <br><br>
+          罗宾不知道湖里有什么在等你。至少现在，<<nnpc_he 'Robin'>>还坐在你身边。
+      <</language>>
+      <<npcincr Robin love 1>><<glove 'Robin'>>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _args[1]>>Sydney sits beside you and listens.<<else>>Sydney listens, keeping a finger between the pages of <<nnpc_his 'Sydney'>> prayer book.<</if>>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            "Well, I'm glad you gave it back," <<nnpc_he 'Sydney'>> says. "But don't go jumping into the lake because something in a dream looked at you. It can wait."
+          <<elseif _sydneyStatus.includes('pure')>>
+            "Returning it was the right thing to do," <<nnpc_he 'Sydney'>> says. "I could pray with you. But I can't promise that would keep it away. I don't know what it is."
+          <<elseif _args[1]>>
+            Sydney looks down at <<nnpc_his 'Sydney'>> hands. "I don't know what that was," <<nnpc_he 'Sydney'>> says. "But you don't have to go back tonight. Stay here for a bit."
+          <<else>>
+            Sydney looks down at the place held between the pages. "I keep trying to find a prayer for everything," <<nnpc_he 'Sydney'>> says. "I don't know one for this. But you don't have to go back tonight. We can sit here."
+          <</if>>
+          <br><br>
+          <<if $sydneyromance is 1>>Sydney rests <<nnpc_his 'Sydney'>> hand over yours. "I'm glad you told me."<<else>><<if !_args[1]>>Sydney closes the book.<</if>> "Would you like to sit here for a bit?"<</if>>
+          <br><br>
+          <<if _args[1]>>You sit together, listening to the small sounds of the house.<<else>>You stay on the pew together. Nobody asks you to close your eyes.<</if>>
+        <<option 'CN'>>
+          <<if _args[1]>>悉尼在你身边坐下，听你说起那个梦。<<else>>悉尼听着，手指还夹在祈祷书的书页间。<</if>>
+          <br><br>
+          <<if _sydneyStatus.includes('corrupt')>>
+            “好吧，至少你把东西还回去了，”<<nnpc_he 'Sydney'>>说，“不过，别因为梦里的东西看了你一眼，就又往湖里跳。让它等着。”
+          <<elseif _sydneyStatus.includes('pure')>>
+            “还回去是对的，”<<nnpc_he 'Sydney'>>说，“我可以陪你祈祷。不过，我不能保证这样就能让它远离你。我不知道那究竟是什么。”
+          <<elseif _args[1]>>
+            悉尼低头看看自己的双手。“我也不知道那是什么，”<<nnpc_he 'Sydney'>>说，“不过，你今晚不必回去。在这里待会儿吧。”
+          <<else>>
+            悉尼低头看看手指夹住的那一页。“我总想给什么事都找一段祷文，”<<nnpc_he 'Sydney'>>说，“这次，我也不知道该念哪段。不过，你今晚不必回去。我们可以在这里坐会儿。”
+          <</if>>
+          <br><br>
+          <<if $sydneyromance is 1>>悉尼把手覆在你的手上。“谢谢你愿意告诉我。”<<else>><<if !_args[1]>>悉尼合上书。<</if>>“想在这里坐一会儿吗？”<</if>>
+          <br><br>
+          <<if _args[1]>>你们坐在一起，听着屋里细小的声响。<<else>>你们一起留在长椅上。没有人要求你闭上眼睛。<</if>>
+      <</language>>
+      <<npcincr Sydney love 1>><<glove 'Sydney'>>
+    <<case 'Gwylan'>>
+      <<language>>
+        <<option 'EN'>>
+          Gwylan sets a cup in front of you. "That sounds like a dream," <<nnpc_he 'Gwylan'>> says. "Whether it was only a dream, I couldn't tell you."
+          <br><br>
+          "I don't know what it wanted," you say.
+          <br><br>
+          "I wouldn't pretend I knew either." Gwylan lets that hang for a moment. "You returned something. That doesn't oblige it to explain itself. Or you to go back."
+          <<if $gwylanSeen?.includes('bloodmoon')>><br><br>"You remember what I said about the blood moon? That still stands."<</if>>
+          <br><br>
+          You hold the warm cup between your hands. Gwylan leaves you time to finish it.
+        <<option 'CN'>>
+          格威岚在你面前放了只杯子。“听起来像个梦，”<<nnpc_he 'Gwylan'>>说，“至于是不是只有梦，我可说不准。”
+          <br><br>
+          “我不知道它想做什么，”你说。
+          <br><br>
+          “我也不能装作自己知道。”格威岚等了一会儿，“你还了东西，它也不一定就得向你解释。你也没有非回去不可。”
+          <<if $gwylanSeen?.includes('bloodmoon')>><br><br>“还记得我说过血月的事吗？那些话仍然算数。”<</if>>
+          <br><br>
+          你用双手捧住温热的杯子。格威岚没有催你喝完。
+      <</language>>
+  <</switch>>
+  <<if $controlled is 0 and ($nightmares gte 1 or $sleeptrouble is 1 and !$hypnosis_traits.slumber or $anxiety gte 1)>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<if $nightmares gte 1>>The thought of another dream still makes you reluctant to sleep. For now, you can keep your eyes open and listen to the person beside you.
+        <<elseif $sleeptrouble is 1 and !$hypnosis_traits.slumber>>You do not feel ready to sleep. You stay seated a little longer, without trying to force it.
+        <<else>>You still listen for footsteps when the conversation pauses. Hearing a familiar voice again makes it a little easier to stay where you are.<</if>>
+      <<option 'CN'>>
+        <<if $nightmares gte 1>>想到还可能做梦，你仍不太愿意睡下。至少现在，你可以睁着眼睛，听身旁的人说话。
+        <<elseif $sleeptrouble is 1 and !$hypnosis_traits.slumber>>你还不想躺下睡觉。你没有勉强自己，只是又坐了一会儿。
+        <<else>>交谈停顿时，你仍会留意附近的脚步声。熟悉的声音再次响起，你才又坐稳了些。<</if>>
+    <</language>>
+  <</if>>
+  <<stress -3>><<lstress>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-return-reunion'>>
+  <!-- 本场静坐完整结束后才调用，结局与一次性宽慰一并登记。 -->
+  <<set $Temple.necklace.aftercare to 'complete'>>
+  <<earnFeat 'Deadwood Reblooms Ivory Return'>>
+  <<language>>
+    <<option 'EN'>>
+      You sit where you sat before. A pale shape appears at the edge of the water. It looks down at your hands.
+      <br><br>
+      <<if $Temple.necklace.dreamChoice is 'approach'>>You remember the hand reaching towards you from the doorway. This time, you keep your hands in your lap.<<elseif $Temple.necklace.dreamChoice is 'call'>>You could repeat what you said in the dream. Instead, you let your empty hands rest where it can see them.<<elseif $Temple.necklace.dreamChoice is 'wake'>>You remember how badly you wanted to wake up. Here, you can stand and walk away. You stay seated a little longer.<<else>>You stay still, as you did in the dream. There is dry earth beneath you, and a path at your back.<</if>>
+      <br><br>
+      <<if $Temple.necklace.retaken gt 0>>Its fingers tighten. You remember taking the necklace again. Neither of you has forgotten.<<else>>Its hand rises towards its throat, then falls to its side. You wait. It does not reach for you.<</if>>
+      <br><br>
+      <<if $Temple.necklace.confidants.length>>
+        <<if $Temple.necklace.confidants.includes('Robin')>>You remember sitting beside Robin in the familiar room. <</if>>
+        <<if $Temple.necklace.confidants.includes('Sydney')>>You remember Sydney sitting beside you, listening to your dream. <</if>>
+        <<if $Temple.necklace.confidants.includes('Gwylan')>>You remember the warmth of Gwylan's cup, and the time <<nnpc_he 'Gwylan'>> gave you to finish it. <</if>>
+      <<else>>You feel the ground under your palms, and listen to the water against the shore. <</if>>You do not move closer.
+      <br><br>
+      When you next look up, the shore is empty. You stand and move further from the water. Nothing follows. You cannot know what another night will bring, but for now, you can leave.
+    <<option 'CN'>>
+      你在上次坐过的地方坐下。水边出现一道苍白的身影。它低头看着你的双手。
+      <br><br>
+      <<if $Temple.necklace.dreamChoice is 'approach'>>你想起门边那只朝你伸来的手。这次，你把双手留在膝上。<<elseif $Temple.necklace.dreamChoice is 'call'>>你可以再说一遍梦里的话。你没有开口，只把空着的双手放在它能看见的地方。<<elseif $Temple.necklace.dreamChoice is 'wake'>>你记得当时有多想醒来。现在，你随时可以站起来离开。你又坐了一会儿。<<else>>你像梦里那样留在原地。身下是干燥的泥土，身后还有一条小路。<</if>>
+      <br><br>
+      <<if $Temple.necklace.retaken gt 0>>它收紧手指。你想起自己曾把项链再次拿走。你们谁也没有忘记。<<else>>它抬手碰了碰喉间，又把手放回身侧。你等着，它没有朝你伸手。<</if>>
+      <br><br>
+      <<if $Temple.necklace.confidants.length>>
+        <<if $Temple.necklace.confidants.includes('Robin')>>你想起和罗宾一起坐在那间熟悉的房间里。<</if>>
+        <<if $Temple.necklace.confidants.includes('Sydney')>>你想起悉尼坐在身旁，听你说起那个梦。<</if>>
+        <<if $Temple.necklace.confidants.includes('Gwylan')>>你想起格威岚递来的那只温热的杯子，以及<<nnpc_he 'Gwylan'>>留给你慢慢喝完的时间。<</if>>
+      <<else>>你用手掌感受身下的泥土，听着湖水拍打岸边。<</if>>你没有靠近。
+      <br><br>
+      再抬起头时，岸边已经空了。你站起来，往离水更远的地方退了几步。没有什么跟上来。你不知道下次入夜会怎样。不过现在，你可以离开。
+  <</language>>
+  <<stress -6>><<llstress>>
+<</widget>>
+
+:: Deadwood Reblooms Ivory Dream Start
+<<if $activeNightmare isnot 'deadwood-reblooms-ivory-return'>>
+  <<deadwood-reblooms-wraith-return-dream-check>>
+  <<if !_ivoryDreamReady>>
+    <<getouticon>><<lanLink ['Return to bed', '回到床上'] 'Bed'>><</lanLink>><br>
+    <<exit>>
+  <</if>>
+  <<if !Number.isFinite($sleephour) or $sleephour is 0>><<set $sleephour to 1>><</if>>
+  <<set $nightmareExit to 'Bed'>>
+  <<nightmareStart 'deadwood-reblooms-ivory-return'>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You close your eyes. At first, you can still feel the sheets beneath your fingers. Then your hand slips against cold stone.
+    <br><br>
+    You stand in the room beneath the lake. The necklace lies on its plinth. You look down at your hands. They are empty.
+    <br><br>
+    <span @class="'wraith ' + basicHypnoCss()">Something moves beyond the doorway. The pale figure stands there, one hand at its throat. You cannot see its eyes.</span>
+  <<option 'CN'>>
+    你闭上眼睛。起初，指间还能摸到床单。随后，手掌滑过冰冷的石面。
+    <br><br>
+    你站在湖底的石室里。项链放在基座上。你低头看看自己的双手，手里什么也没有。
+    <br><br>
+    <span @class="'wraith ' + basicHypnoCss()">门外有什么动了一下。那道苍白的身影站在那里，一只手按在喉间。你看不清它的眼睛。</span>
+<</language>>
+<br><br>
+<<if $wraithPrison?.vision>>
+  <<lanSwitch 'You remember sharing its pain at the loss of the necklace. Seeing the hand at its throat brings that feeling back.' '你曾在它的记忆里感受过失去项链的痛苦。那只按在喉间的手，让你又想起了当时的感觉。'>><br><br>
+<</if>>
+<<investigateicon>><<lanLink ['Stay by the door and watch', '留在门边，观察'] 'Deadwood Reblooms Ivory Dream Answer'>><<set $Temple.necklace.dreamChoice to 'watch'>><</lanLink>><br>
+<<walkicon>><<lanLink ['Approach the plinth', '走近基座'] 'Deadwood Reblooms Ivory Dream Answer'>><<set $Temple.necklace.dreamChoice to 'approach'>><</lanLink>><br>
+<<socialiseicon 'ask'>><<lanLink ['Tell it you returned the necklace', '告诉它，你已经归还项链'] 'Deadwood Reblooms Ivory Dream Answer'>><<set $Temple.necklace.dreamChoice to 'call'>><</lanLink>><br>
+<<getouticon>><<lanLink ['Try to wake up', '试着醒过来'] 'Deadwood Reblooms Ivory Dream Wake'>><<set $Temple.necklace.dreamChoice to 'wake'>><</lanLink>><br>
+
+:: Deadwood Reblooms Ivory Dream Answer
+<<if $activeNightmare isnot 'deadwood-reblooms-ivory-return'>>
+  <<getouticon>><<lanLink ['Return to bed', '回到床上'] 'Bed'>><</lanLink>><br><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    <<switch $Temple.necklace.dreamChoice>>
+      <<case 'approach'>>
+        You step towards the necklace. The figure's hand leaves its throat. Long fingers reach towards you, but the figure stays beyond the doorway. You stop. It does not move again.
+        <br><br>
+        You spread your empty hands and take a step back. The necklace stays on the stone.
+      <<case 'call'>>
+        "I put it back," you say. Your voice sounds muffled, as though you spoke through water.
+        <br><br>
+        The figure turns its head. Its mouth moves. <span @class="'wraith ' + basicHypnoCss()">You cannot hear a reply. You do not know whether it heard you either.</span>
+      <<default>>
+        You stay where you are. The figure looks towards the necklace, then back at you. You wait for it to come closer. It does not.
+        <br><br>
+        Water trickles down the wall behind you. You look over your shoulder. There is no way to tell how long you have been standing here.
+    <</switch>>
+    <br><br>
+    <span @class="'lblue ' + basicHypnoCss()">A blue glimmer catches on the chain.</span> You blink, trying to keep the room in sight, but the stone beneath your hand has softened into cloth.
+  <<option 'CN'>>
+    <<switch $Temple.necklace.dreamChoice>>
+      <<case 'approach'>>
+        你向项链迈了一步。那身影放下按在喉间的手。它朝你伸出细长的手指，却始终留在门外。你停下，它也没有再动。
+        <br><br>
+        你摊开空着的双手，退后一步。项链仍放在石面上。
+      <<case 'call'>>
+        “我把它放回去了，”你说。声音闷闷的，像是隔着一层水。
+        <br><br>
+        那身影转过头。它的嘴唇动了动，<span @class="'wraith ' + basicHypnoCss()">你听不见回答。你也不知道，它是否听见了你的话。</span>
+      <<default>>
+        你留在原地。那身影看看项链，又看看你。你等着它走近，它却没有动。
+        <br><br>
+        水沿着身后的石墙往下流。你回头望去，不知道自己已经站了多久。
+    <</switch>>
+    <br><br>
+    <span @class="'lblue ' + basicHypnoCss()">链子上闪过一点蓝光。</span>你眨着眼，想再看清这间屋子，手掌下的石面却变成了柔软的布料。
+<</language>>
+<br><br>
+<<getouticon>><<lanLink ['Open your eyes', '睁开眼睛'] 'Deadwood Reblooms Ivory Dream Wake'>><</lanLink>><br>
+
+:: Deadwood Reblooms Ivory Dream Wake
+<<deadwood-reblooms-wraith-return-dream-wake>>
+<<effects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Dream Wake'>><<exit>><</if>>
+<<if $nextPassageCheck or $nextPassage>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Bed'`>><</lanLink>><br><<exit>>
+<</if>>
+<<if !maplebirch.get('Temple') or !['talk', 'shore', 'complete'].includes($Temple?.necklace?.aftercare)>>
+  <<getouticon>><<lanLink ['Return to bed', '回到床上'] 'Bed'>><</lanLink>><br><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You open your eyes and draw a sharp breath. Your hand is tangled in the sheet. There is no stone, and no water.
+    <br><br>
+    <<if $Temple.necklace.dreamChoice is 'wake'>>You do not remember getting out of that room. You are glad you did.<<else>>You can still see the necklace on the plinth when you close your eyes. You cannot tell whether the figure was remembering you, or you were remembering it.<</if>>
+    <br><br>
+    You could tell someone about the dream. You could also keep it to yourself.
+  <<option 'CN'>>
+    你睁开眼，猛地吸了一口气。手指还缠着床单。没有石头，也没有水。
+    <br><br>
+    <<if $Temple.necklace.dreamChoice is 'wake'>>你不记得自己是怎么离开那间屋子的。能醒来就好。<<else>>闭上眼时，你仍能看见基座上的项链。你不知道，是那身影还记得你，还是你一直记着它。<</if>>
+    <br><br>
+    你可以找人说说这个梦，也可以把它留在心里。
+<</language>>
+<br><br>
+<<getouticon>><<lanLink ['Get up; perhaps talk about it later', '先起床，之后找人谈谈'] 'Bedroom'>><<unset $nightmareExit>><</lanLink>><br>
+<<if $Temple.necklace.aftercare is 'talk'>>
+  <<investigateicon>><<lanLink ['Keep it to yourself', '暂时不告诉别人'] 'Bedroom'>><<set $Temple.necklace.aftercare to 'shore'>><<unset $nightmareExit>><</lanLink>><br>
+<</if>>

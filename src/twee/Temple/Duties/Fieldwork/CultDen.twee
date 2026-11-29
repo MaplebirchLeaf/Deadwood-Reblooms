@@ -1,0 +1,525 @@
+:: Deadwood Reblooms Temple Cult Den Widgets [widget]
+<<widget 'deadwood-reblooms-temple-den-priority'>>
+  <<set _denTickBlocked to Boolean($nextPassage or $nextPassageCheck or $eventforced or $replayScene or $statFreeze or $frozenValues or isPregnancyEnding())>>
+  <<set _denForced to _denTickBlocked or Boolean($possessed)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-place'>>
+  <<deadwood-reblooms-temple-ritual-place>><<deadwood-reblooms-temple-den-priority>>
+  <<set _denReady to !_denForced and _dutySafe and !$foresthunt
+    and $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'field'
+    and $Temple.duties.case.clues.includes('den-lead')>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-deed'>>
+  <<deadwood-reblooms-temple-field-companion-check _args[0] 0>>
+  <<if _field_companion and $Temple.duties.case?.id is 'ritual'>>
+    <<run $Temple.duties.case.clues.pushUnique('deed:' + _args[0] + ':' + _args[1])>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-note'>>
+  <<switch $Temple.duties.note>>
+    <<case 'den-guards'>><<lanSwitch 'One guard takes the bait. You hear their steps recede towards the track.' '一名看守听见动静，脚步声沿车道远了。'>>
+    <<case 'den-pattern'>><<lanSwitch 'You sketch the shape of the crack and the marks around the basin. You can compare them once inside.' '你记下裂缝的形状和盆边的记号。进去后就能对照。'>>
+    <<case 'den-supplies'>><<lanSwitch 'You wrap the damp earth in a spare cloth and leave the cover where you can reach it.' '你把湿土包进一块备用布里，把盖子放在伸手就够得着的地方。'>>
+    <<case 'den-evidence'>><<lanSwitch 'The names and dates are still legible. The papers go into the dry part of your kit.' '姓名和日期还看得清。你把这些纸收进装备里干燥的那一侧。'>>
+    <<case 'den-contained'>><<lanSwitch 'The embers hiss out. The braced slab holds when you take your hands away.' '余火嘶嘶熄灭。你松开双手，撑好的石板没有再动。'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-crowbar'>>
+  <<set _den_crowbar to null>>
+  <!-- 使用原版衣物取值，兼容存档裁剪；只认当前可动手中完好的撬棍。 -->
+  <<for _den_slot, _den_hand range { handheld: 'right', handheld_left: 'left' }>>
+    <<if $worn[_den_slot] and $worn[_den_slot].integrity gt 0
+        and (_den_hand is 'right' ? $rightarm : $leftarm) is 0
+        and clothingData('handheld', $worn[_den_slot], 'variable') is 'street_crowbar'>>
+      <<set _den_crowbar to $worn[_den_slot]>><<break>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-pry'>>
+  <<deadwood-reblooms-temple-den-crowbar>>
+  <<if !_den_crowbar>><<exit>><</if>>
+  <<set _den_pry_tool to _den_crowbar, _den_pry_case to $Temple.duties.case, _den_pry_day to Math.floor(Time.days)>>
+  <<capture _den_pry_tool _den_pry_case _den_pry_day>>
+    <<lanLink ['Free the rear door with your crowbar (0:03)', '用撬棍松开后门 (0:03)']>>
+      <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-den-priority>><<deadwood-reblooms-temple-den-crowbar>>
+      <<if !_denForced and _dutySafe and !$foresthunt and $location is 'forest'
+          and $passage is 'Deadwood Reblooms Temple Cult Den Exterior' and Math.floor(Time.days) is _den_pry_day
+          and $Temple.duties.case is _den_pry_case and _den_pry_case?.id is 'ritual' and _den_pry_case.stage is 'field'
+          and _den_pry_case.clues.includesAll('den-lead', 'den-found', 'den-scout') and !_den_pry_case.clues.includes('den-exit')
+          and _den_crowbar is _den_pry_tool>>
+        <<set _den_pry_started to Time.date.timeStamp>><<pass 3>>
+        <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-den-priority>><<deadwood-reblooms-temple-den-crowbar>>
+        <<if !_denForced and _dutySafe and !$foresthunt and $location is 'forest'
+            and $passage is 'Deadwood Reblooms Temple Cult Den Exterior' and Math.floor(Time.days) is _den_pry_day
+            and $Temple.duties.case is _den_pry_case and _den_pry_case?.id is 'ritual' and _den_pry_case.stage is 'field'
+            and _den_pry_case.clues.includesAll('den-lead', 'den-found', 'den-scout') and !_den_pry_case.clues.includes('den-exit')
+            and _den_crowbar is _den_pry_tool and Time.date.timeStamp gte _den_pry_started + 180>>
+          <<run _den_pry_case.clues.pushUnique('den-exit', 'den-door-crowbar')>>
+          <<tiredness 1>>
+        <</if>>
+        <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Cult Den Exterior'>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-fight-start'>>
+  <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-den-priority>>
+  <<if !_denForced and _dutySafe and $Temple.duties.case?.id is 'ritual'
+      and $Temple.duties.case.stage is 'field' and !$combat
+      and $Temple.duties.case.clues.includesAll('den-scout', 'den-exit')
+      and !$Temple.duties.case.clues.includes('den-humans-cleared')>>
+    <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => !['den-human-won', 'den-human-spent', 'den-retreat'].includes(clue))>>
+    <<set $Temple.duties.case.result to ''>>
+    <<deadwood-reblooms-temple-field-combat-roster>>
+    <<endevent>>
+    <<generateCultist 1>><<generateCultist 2>>
+    <<if !$Temple.duties.case.clues.includes('den-guards')>><<generateCultist 3>><</if>>
+    <!-- 敌人表只保存交战的邪教徒。生成后提高生命，保留原生难度倍率，再由 maninit 汇总血池。 -->
+    <<for _denEnemy to 0; _denEnemy lt $enemyno; _denEnemy++>>
+      <<set $NPCList[_denEnemy].healthmax to Math.ceil($NPCList[_denEnemy].healthmax * (_denEnemy is 0 ? 1.75 : 1.5))>>
+      <<set $NPCList[_denEnemy].health to $NPCList[_denEnemy].healthmax>>
+    <</for>>
+    <<neutral 1>><<maninit>><<npcidlegenitals>>
+    <<set $enemytrust to -100, $enemyanger to 200>>
+    <<set $Temple.duties.case.stage to 'combat'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-human-combat')>>
+    <<for _fieldCombatName range _fieldCombatParty>><<companions-add `C.npc[_fieldCombatName]` 'deadwood-reblooms-temple-field-support'>><</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-retreat-link'>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<set _denRetreatReady to !_denForced and $combat is 1 and $Temple.duties.case?.id is 'ritual'
+    and $Temple.duties.case.clues.includes('den-exit') and !pcAreArmsBound('both')
+    and (currentSkillValue('athletics') gte 300 or currentSkillValue('skulduggery') gte 400 or currentSkillValue('physique') gte 6000)>>
+  <<if _denRetreatReady>>
+    <<set _denRetreatMinutes to currentSkillValue('athletics') gte 500 ? 1 : 3>>
+    <div style='padding-bottom: 5rem'>
+      <<capture _denRetreatMinutes>>
+        <<getouticon>><<lanLink `['Break away towards the rear door (0:0' + _denRetreatMinutes + ')', '摆脱纠缠，退向后门 (0:0' + _denRetreatMinutes + ')']` 'Deadwood Reblooms Temple Cult Den Extraction'>>
+          <<deadwood-reblooms-temple-den-priority>>
+          <<if !_denForced and $combat is 1 and $Temple.duties.case?.id is 'ritual'
+              and $Temple.duties.case.clues.includes('den-exit') and !pcAreArmsBound('both')
+              and (currentSkillValue('athletics') gte 300 or currentSkillValue('skulduggery') gte 400 or currentSkillValue('physique') gte 6000)>>
+            <<pass _denRetreatMinutes>><<deadwood-reblooms-temple-den-priority>>
+            <<if !_denForced and $combat is 1>>
+              <<run $Temple.duties.case.clues.pushUnique('den-retreat')>>
+              <<set $Temple.duties.case.result to 'withdrawn'>>
+            <</if>>
+          <</if>>
+        <</lanLink>>
+      <</capture>>
+    </div>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Cult Den Approach
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'combat'>>
+  <<include `$enemytype is 'man' ? 'Deadwood Reblooms Temple Cult Den Fight' : 'Deadwood Reblooms Temple Cult Den Tentacles'`>><<exit>>
+<</if>>
+<<deadwood-reblooms-temple-den-place>>
+<<if !_denReady>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-followup')>><<include 'Deadwood Reblooms Temple Cult Den Followup'>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-found')>><<include 'Deadwood Reblooms Temple Cult Den Exterior'>><<exit>><</if>>
+<<language>><<option 'EN'>>
+  The person rescued by the lake described a cart track beyond the fork. You find wheel marks beneath the fallen leaves. The porter from the warehouse has brought rope and a handcart. They wait within calling distance of the shore. "I'll stay out of their way. If you need to come back, call."
+  <br><br>You have a direction, not a clear view of what waits inside. You can still return to Jordan.
+<<option 'CN'>>
+  湖边获救的人说，岔口之后有一条车道。你拨开落叶，找到车轮压过的痕迹。仓库的搬运工带来了绳索与手推车，留在呼喊能传到湖岸的地方。“我不往他们面前去。你要回来，就喊一声。”
+  <br><br>你知道了方向，还看不清里面有什么。可以先回湖岸，等准备好再来，也可以中止调查，去找约旦求援。
+<</language>><br><br>
+<<set _denTrackTime to currentSkillValue('athletics') gte 300 or currentSkillValue('skulduggery') gte 300 ? 10 : 20>>
+<<deadwood-reblooms-temple-duty-action `['Follow the wheel marks', '沿车辙查找']` `_denTrackTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
+  <<run $Temple.duties.case.clues.pushUnique('den-found')>>
+<</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denTrackTime>>)<br><br>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den Exterior
+<<deadwood-reblooms-temple-den-place>>
+<<if !_denReady or !$Temple.duties.case.clues.includes('den-found')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-followup')>><<include 'Deadwood Reblooms Temple Cult Den Followup'>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-humans-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Inner'>><<exit>><</if>>
+<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-den-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<language>><<option 'EN'>>
+  An old lime kiln stands between the trees. The lower doorway has been boarded over; voices come from behind it. Through a gap you see someone held against a barred partition. Another answers from further inside. A black-robed figure raises a prayer book beside a smoking basin. Two others watch the doors.
+  <br><br>These people are being kept here. The person holding the book speaks over them whenever they try to call out. Purple light moves along a crack beneath the basin.
+<<option 'CN'>>
+  树木间立着一座废弃的石灰窑。下层门口钉了木板，里面仍传出人声。透过缝隙，你看见有人被押在带栅栏的隔间旁。更深处还有人应声。身穿黑袍的领祷者站在冒烟的盆边，举起祷书，另外两人守着门。
+  <br><br>这里的人被关着，想出声时，拿祷书的人便提高声音，盖过他们。盆底的裂缝里，有紫光缓慢游动。
+<</language>><br><br>
+<<if !$Temple.duties.case.clues.includes('den-scout')>>
+  <<set _denScoutTime to currentSkillValue('skulduggery') gte 400 ? 5 : 10>>
+  <<deadwood-reblooms-temple-duty-action `['Watch the doors and count the guards', '观察门口并确认看守人数']` `_denScoutTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-scout')>>
+  <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + String(_denScoutTime).padStart(2, '0')>>)<br>
+<<else>>
+  <span class='lblue'><<lanSwitch 'You have counted the leader and two guards. A low rear door opens onto the cart track.' '你确认了领祷者与两名看守的位置。后方还有一扇低门，通向车道。'>></span><br>
+<</if>>
+<<if $Temple.duties.case.clues.includes('den-scout') and !$Temple.duties.case.clues.includes('den-exit')>>
+  <<deadwood-reblooms-temple-den-pry>>
+  <<set _denExitTime to $Temple.duties.case.prepared or currentSkillValue('physique') gte 5000 ? 5 : 15>>
+  <<deadwood-reblooms-temple-duty-action `['Free the rear door and arrange the withdrawal rope', '松开后门，布好接应的绳索']` `_denExitTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-exit')>>
+  <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + String(_denExitTime).padStart(2, '0')>>)<br>
+<<elseif $Temple.duties.case.clues.includes('den-exit')>>
+  <<if $Temple.duties.case.clues.includes('den-door-crowbar')>>
+    <<lanSwitch 'The bent nails lie beside the threshold. You have worked the swollen frame loose with your crowbar, leaving the door itself in place.' '拔弯的钉子落在门槛边。你用撬棍扳松了受潮的门框，门板仍留在原处。'>><br>
+  <</if>>
+  <<lanSwitch 'The rear door swings freely. The porter holds the line beyond the wall; its other end is secured around your waist. You have agreed to call and pull twice if you cannot get back unaided.' '后门已经能推开。搬运工在墙外握着绳索，另一端系在你的腰间。你们约好：若不能自己退回来，就喊一声，拉两下绳。'>><br>
+<</if>>
+<<if $Temple.duties.case.clues.includes('den-scout') and !$Temple.duties.case.clues.includes('den-guards')
+    and (currentSkillValue('skulduggery') gte 400 or currentSkillValue('english') gte 400)>>
+  <<deadwood-reblooms-temple-duty-action `['Use the overheard call to draw one guard towards the track (0:05)', '利用听到的口令，把一名看守引向车道 (0:05)']` 5>>
+    <<run $Temple.duties.case.clues.pushUnique('den-guards')>>
+    <<set $Temple.duties.note to 'den-guards'>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+<<if !$Temple.duties.case.clues.includes('den-pattern')>>
+  <<set _denPatternTime to currentSkillValue('history') gte 300 or $Temple.duties.archive.topics.includes('ward-notes') ? 5 : 10>>
+  <<deadwood-reblooms-temple-duty-action `['Sketch the basin and the lines beneath it', '画下烟盆与下方的线条']` `_denPatternTime`>>
+    <<run $Temple.duties.case.clues.pushUnique('den-pattern')>>
+    <<set $Temple.duties.note to 'den-pattern'>>
+    <<historyskill 1>>
+  <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + String(_denPatternTime).padStart(2, '0')>>)<br>
+<</if>>
+<<if !$Temple.duties.case.clues.includes('den-supplies') and $Temple.duties.case.prepared and currentSkillValue('science') gte 300>>
+  <<deadwood-reblooms-temple-duty-action `['Pack wet earth and a cover for the basin (0:05)', '备好湿土与盖住烟盆的器具 (0:05)']` 5>>
+    <<run $Temple.duties.case.clues.pushUnique('den-supplies')>>
+    <<set $Temple.duties.note to 'den-supplies'>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+<<if $Temple.duties.case.clues.includesAll('den-scout', 'den-exit')>>
+  <br><<lanSwitch 'The chanting grows louder. You can enter through the rear door. The porter and anyone accompanying you will keep the withdrawal path open for the people inside.' '祷声越来越响。你可以从后门进去。搬运工与同行的人留在撤离路线上，准备接应从屋里出来的人。'>><br><br>
+  <<if $Temple.duties.case.clues.includes('den-guards') and currentSkillValue('skulduggery') gte 500>>
+    <<deadwood-reblooms-temple-duty-action `['Slip inside while the guards are apart (0:10)', '趁看守分开时溜进去 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Inner'>>
+      <<run $Temple.duties.case.clues.pushUnique('den-humans-cleared', 'den-evaded')>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<deadwood-reblooms-temple-duty-action `['Go in and stop the people holding them (0:01)', '进去，阻止拘禁他们的人 (0:01)']` 1 'Deadwood Reblooms Temple Cult Den Fight'>>
+    <<deadwood-reblooms-temple-den-fight-start>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<<else>>
+  <span class='lblue'><<lanSwitch 'Count the guards and open a way back before entering.' '进去之前，先确认看守，打通退路。'>></span><br>
+<</if>><br>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den Fight
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denTickBlocked>>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Cult Den Fight'>><</lanLink>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'combat' or !$combat or $enemytype isnot 'man'>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<lanSwitch 'The leader lowers the book. <<if $enemyno gte 3>>Both guards close in.<<else>>The remaining guard steps across the doorway.<</if>> They reach for you before you can get to the barred partition. The withdrawal rope lies behind your heel.' '领祷者放下书。<<if $enemyno gte 3>>两名看守一起逼近。<<else>>留下的看守横身挡住了门口。<</if>>你还没到栅栏边，他们便伸手抓来。撤离绳索就在你的脚后。'>><br><br>
+<<effects>><<effectsman>><<man>><<stateman>><<actionsman>>
+<<deadwood-reblooms-temple-den-priority>>
+<<if !_denForced>>
+  <<if maplebirch.combat.climax>>
+    <<run $Temple.duties.case.clues.pushUnique('den-human-spent')>>
+  <<elseif $enemyhealth lte 0>>
+    <<run $Temple.duties.case.clues.pushUnique('den-human-won')>>
+  <<elseif _combatend or $stress gte $stressmax or ($pain gte 100 and $willpowerpain is 0 and !$possessed)>>
+    <<run $Temple.duties.case.clues.pushUnique('den-retreat')>>
+    <<set $Temple.duties.case.result to 'withdrawn'>>
+  <</if>>
+<</if>>
+<<set _denFightEnded to !_denForced and $Temple.duties.case.clues.some(clue => ['den-human-won', 'den-human-spent', 'den-retreat'].includes(clue))>>
+<<if !_denFightEnded>><<deadwood-reblooms-temple-den-retreat-link>><</if>>
+<span id='next'><<lanLink ['Next', '继续'] `_denFightEnded ? 'Deadwood Reblooms Temple Cult Den Fight End' : 'Deadwood Reblooms Temple Cult Den Fight'`>><</lanLink>></span><<nexttext>>
+
+:: Deadwood Reblooms Temple Cult Den Fight End
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Cult Den Fight'>><</lanLink>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'combat' and $combat is 1 and $enemytype is 'man'
+    and $Temple.duties.case.clues.some(clue => ['den-human-won', 'den-human-spent', 'den-retreat'].includes(clue))>>
+  <<if $Temple.duties.case.clues.includes('den-retreat')>>
+    <<include 'Deadwood Reblooms Temple Cult Den Extraction'>><<exit>>
+  <<else>>
+    <<if $Temple.duties.case.clues.includes('den-human-spent')>><<ejaculation>><</if>>
+    <<run $Temple.duties.case.clues.pushUnique('den-humans-cleared')>>
+    <<set $Temple.duties.case.stage to 'field', $Temple.duties.case.result to ''>>
+    <<clotheson>><<endcombat>>
+  <</if>>
+<</if>>
+<<if $combat>><<lanLink ['Continue the encounter', '继续应对'] 'Deadwood Reblooms Temple Cult Den Fight'>><</lanLink>><<exit>><</if>>
+<<if $Temple.duties.case?.clues.includes('den-humans-cleared')>>
+  <<lanSwitch 'The hands holding you fall away. You keep the rear door at your back as the robed adults give ground. The porter calls that the way out is still open. The basin continues to smoke behind them.' '抓住你的手松开了。你背靠后门，逼近的人一步步退开。搬运工从外面喊，退路还通着。里面的烟盆却仍在冒烟。'>><br><br>
+  <<lanLink ['Go to the barred partition', '走向关人的隔间'] 'Deadwood Reblooms Temple Cult Den Inner'>><</lanLink>><br>
+<<else>><<deadwood-reblooms-temple-case-return>><</if>>
+
+:: Deadwood Reblooms Temple Cult Den Inner
+<<deadwood-reblooms-temple-den-place>>
+<<if !_denReady or !$Temple.duties.case.clues.includes('den-humans-cleared')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-tentacles-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Release'>><<exit>><</if>>
+<<if $Temple.duties.case.clues.includes('den-evaded')>>
+  <<lanSwitch 'You wait until the leader goes to the door to look for the missing guard, then ease the rear door open behind them. The porter holds it as you slip in.' '你等领祷者走到门边寻找缺席的看守，才在他们背后轻轻推开后门。搬运工扶住门板，你侧身溜了进去。'>><br><br>
+<</if>>
+<<language>><<option 'EN'>>
+  The people behind the partition are adults. They shield their faces when the basin flares. One points at the hook holding the barred door shut. The chant has stopped, but something beneath the floor keeps answering it. <<if $settings.tentaclesEnabled>>A purple coil reaches through the crack towards the nearest ankle.<<else>>Smoke gathers in the crack beneath the basin.<</if>>
+  <br><br>The rear door remains open. The porter keeps the line taut outside. You need to stop the basin before you can work at the bars.
+<<option 'CN'>>
+  隔间里关着的都是成年人。烟盆忽然亮起时，他们抬手护住脸。其中一人指向扣住栅门的铁钩。祷声已经停了，地板下面却仍有什么东西在回应。<<if $settings.tentaclesEnabled>>一截紫色的触手从裂缝里伸出，探向最近的一只脚踝。<<else>>烟气聚在盆下的裂缝里。<</if>>
+  <br><br>后门仍然敞着，搬运工在外面收紧绳索。得先让烟盆停下来，才能靠近栅门。
+<</language>><br><br>
+<<if !$Temple.duties.case.clues.includes('den-node')>>
+  <<deadwood-reblooms-temple-field-companion-check 'Sydney' 5>>
+  <<if _field_companion>>
+    <<deadwood-reblooms-temple-duty-action `['Keep watch while Sydney breaks the line beneath the basin (0:05)', '留意四周，让悉尼破坏烟盆下的线条 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Inner' 'Sydney'>>
+      <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>>
+      <<if _field_companion>>
+        <<run $Temple.duties.case.clues.pushUnique('den-node')>>
+        <<deadwood-reblooms-temple-den-deed 'Sydney' 'ward'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<if $Temple.duties.case.clues.includes('den-pattern') or currentSkillValue('history') gte 300>>
+    <<deadwood-reblooms-temple-duty-action `['Use the sketch to pry the marked stone out of line (0:05)', '对照草图，撬开刻着线条的石块 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Inner'>>
+      <<run $Temple.duties.case.clues.pushUnique('den-node')>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<<else>>
+  <<language>><<option 'EN'>>
+    The marked stone lies on its side. The line around the basin is broken. <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>><<if _field_companion and $Temple.duties.case.clues.includes('deed:Sydney:ward')>><<run statusCheck('Sydney')>><<if _sydneyStatus.includes('pure')>>Sydney sets the tongs down with shaking hands. "They used a prayer for this."<<else>>Sydney pushes the stone further from the crack with the tongs. "That part won't join up again."<</if>><</if>> The movement beneath the basin has slowed.
+  <<option 'CN'>>
+    刻着线条的石块翻在一旁，烟盆周围的图样断开了。<<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>><<if _field_companion and $Temple.duties.case.clues.includes('deed:Sydney:ward')>><<run statusCheck('Sydney')>><<if _sydneyStatus.includes('pure')>>悉尼放下铁钳，手仍在发抖。“他们把祷文用来做这种事。”<<else>>悉尼用铁钳把石块推得离裂缝更远。“至少，这一段接不回去了。”<</if>><</if>>烟盆下面的动静慢了一些。
+  <</language>><br><br>
+<</if>>
+<<deadwood-reblooms-temple-duty-action `[$Temple.duties.case.clues.includes('den-supplies') ? 'Cover the basin and pull it away from the crack (0:03)' : 'Tip the basin onto the bare stone and block its mouth (0:05)', $Temple.duties.case.clues.includes('den-supplies') ? '闷住烟盆，将它拖离裂缝 (0:03)' : '把烟盆推倒在空石地上，堵住盆口 (0:05)']` `$Temple.duties.case.clues.includes('den-supplies') ? 3 : 5` 'Deadwood Reblooms Temple Cult Den Tentacles'>>
+  <<run $Temple.duties.case.clues.pushUnique('den-interrupted')>>
+  <<if $settings.tentaclesEnabled>>
+    <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => clue isnot 'den-retreat')>>
+    <<set $Temple.duties.case.result to ''>>
+    <<endevent>><<set $enemytype to 'tentacles', $combat to 1>><<molested>><<controlloss>>
+    <<set _denCount to Math.max(3, 10 - ($Temple.duties.case.prepared ? 2 : 0)
+      - ($Temple.duties.case.clues.includes('den-node') ? 2 : 0)
+      - ($Temple.duties.case.clues.includes('den-pattern') ? 1 : 0)
+      - ($Temple.duties.case.clues.includes('den-supplies') ? 1 : 0)
+      - ($Temple.duties.case.clues.includes('help') ? 1 : 0))>>
+    <!-- 保留准备减少数量，原生 tentaclestart 继续应用难度倍率。 -->
+    <<tentaclestart _denCount `$Temple.duties.case.clues.includes('den-supplies') ? 20 : 26`>>
+    <<set $Temple.duties.case.stage to 'combat'>>
+  <</if>>
+<</deadwood-reblooms-temple-duty-action>><br><br>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den Tentacles
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denTickBlocked>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Cult Den Tentacles'>><</lanLink>><<exit>><</if>>
+<<if $Temple.duties.case?.id isnot 'ritual' or !$Temple.duties.case.clues.includes('den-interrupted')>>
+  <<deadwood-reblooms-temple-case-return>><<exit>>
+<</if>>
+<<if !$combat and $Temple.duties.case.stage is 'field'>>
+  <<if !$settings.tentaclesEnabled and !$Temple.duties.case.clues.includes('den-tentacles-cleared')>>
+    <<deadwood-reblooms-temple-den-place>>
+    <<lanSwitch 'The smoke thins. You and the porter lever a fallen slab across the drain, then wedge it in place. The rear passage can now be used to reach the barred door.' '烟渐渐散开。你与搬运工用木梁撬动倒下的石板，挡住排水沟，再将它撑稳。现在可以沿后方通道靠近栅门。'>><br><br>
+    <<deadwood-reblooms-temple-duty-action `['Brace the slab and open the way to the captives (0:10)', '撑稳石板，打通接近受困者的路 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release'>>
+      <<if !$settings.tentaclesEnabled>><<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <<elseif $Temple.duties.case.clues.includes('den-tentacles-cleared')>>
+    <<include 'Deadwood Reblooms Temple Cult Den Release'>>
+  <<else>>
+    <<lanLink ['Return to the basin', '回到烟盆旁'] 'Deadwood Reblooms Temple Cult Den Inner'>><</lanLink>>
+  <</if>>
+  <<exit>>
+<</if>>
+<<if $Temple.duties.case.stage isnot 'combat' or $enemytype isnot 'tentacles' or !$combat>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<lanSwitch 'Purple coils spread over the broken line. You keep your feet between them and the rear passage. The people behind the bars draw back from the floor.' '紫色的触手越过断开的线条。你站在它们与后方通道之间，栅栏里的人纷纷退开，避开地板。'>><br><br>
+<<statetentacles>><<effects>><<effectstentacles>><<tentacles>><<actionstentacles>>
+<<deadwood-reblooms-temple-den-priority>><<deadwood-reblooms-temple-tentacle-outcome>>
+<<if !_denForced and _templeTentacleOutcome is 'withdrawn'>>
+  <<run $Temple.duties.case.clues.pushUnique('den-retreat')>>
+  <<set $Temple.duties.case.result to 'withdrawn'>>
+<</if>>
+<<if _templeTentacleOutcome is 'active'>><<deadwood-reblooms-temple-den-retreat-link>><</if>>
+<span id='next'><<lanLink ['Next', '继续'] `_denForced or _templeTentacleOutcome is 'active' ? 'Deadwood Reblooms Temple Cult Den Tentacles' : 'Deadwood Reblooms Temple Cult Den Tentacles End'`>><</lanLink>></span><<nexttext>>
+
+:: Deadwood Reblooms Temple Cult Den Tentacles End
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Temple Cult Den Tentacles'>><</lanLink>><<exit>><</if>>
+<<deadwood-reblooms-temple-tentacle-outcome>>
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'combat' and $combat is 1
+    and $enemytype is 'tentacles' and _templeTentacleOutcome isnot 'active'>>
+  <<if _templeTentacleOutcome is 'withdrawn'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-retreat')>>
+    <<set $Temple.duties.case.result to 'withdrawn'>>
+    <<include 'Deadwood Reblooms Temple Cult Den Extraction'>><<exit>>
+  <<else>>
+    <<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>>
+    <<set $Temple.duties.case.stage to 'field', $Temple.duties.case.result to ''>>
+    <<clotheson>><<endcombat>>
+  <</if>>
+<</if>>
+<<if $combat>><<lanLink ['Continue fighting', '继续战斗'] 'Deadwood Reblooms Temple Cult Den Tentacles'>><</lanLink>><<exit>><</if>>
+<<include 'Deadwood Reblooms Temple Cult Den Release'>>
+
+:: Deadwood Reblooms Temple Cult Den Extraction
+<<deadwood-reblooms-temple-den-priority>>
+<<if _denForced>>
+  <<lanLink ['Continue', '继续'] `$enemytype is 'man' ? 'Deadwood Reblooms Temple Cult Den Fight' : 'Deadwood Reblooms Temple Cult Den Tentacles'`>><</lanLink>><<exit>>
+<</if>>
+<<if $Temple.duties.case?.id isnot 'ritual' or !$Temple.duties.case.clues.includesAll('den-exit', 'den-retreat')>>
+  <<if $combat>><<lanLink ['Continue the encounter', '继续应对'] `$enemytype is 'man' ? 'Deadwood Reblooms Temple Cult Den Fight' : 'Deadwood Reblooms Temple Cult Den Tentacles'`>><</lanLink>><<else>><<deadwood-reblooms-temple-case-return>><</if>><<exit>>
+<</if>>
+<<if $combat>>
+  <<language>><<option 'EN'>>
+    <<if pcAreArmsBound('both')>>The line jerks as you fall. The porter, watching the rear doorway, sees you go down.<<else>>You get one hand to the line and pull twice. The porter sees you drop below the rear doorway.<</if>> They haul on the rope secured around your waist. You scrape over the low threshold. They drag the loosened door across the opening and drop the beam into its brackets. It shudders against the wood.<br><br>
+    Your hands are checked and the loose ropes untied on this side of the door. The porter has to support you on the way back. You have not cleared the kiln. Anyone still behind the partition remains there; you must bring help back.
+  <<option 'CN'>>
+    <<if pcAreArmsBound('both')>>你倒下时，绳索猛地一动。守着后门的搬运工看见了。<<else>>你摸到绳索，用力拉了两下。搬运工看见你倒在后门下方。<</if>>对方抓紧系在你腰间的绳子往外拖。你擦着低矮的门槛退了出去。搬运工将事先松开的门板拖回来，把木梁压进两边的托架。门板在梁下震动。<br><br>
+    到了门的这一侧，对方查看你的手，解开仍缠着的绳索。回去时，你得扶着搬运工才能走稳。石灰窑没有清理完，仍在隔间里的人也没有获救。必须带人回来帮忙。
+  <</language>><br><br>
+  <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'withdrawn'>>
+  <!-- 接应者只解开普通战斗绳缚，衣物束缚与脚镣保持原状。 -->
+  <<if !$worn.upper.type.includes('binding')>>
+    <<if $leftarm is 'bound'>><<set $leftarm to 0, $leftboundcarry to 0>><</if>>
+    <<if $rightarm is 'bound'>><<set $rightarm to 0, $rightboundcarry to 0>><</if>>
+  <</if>>
+  <<if !$worn.feet.type.includes('shackle')>>
+    <<if $leftleg is 'bound'>><<set $leftleg to 0>><</if>>
+    <<if $rightleg is 'bound'>><<set $rightleg to 0>><</if>>
+    <<if $feetuse is 'bound'>><<set $feetuse to 0>><</if>>
+  <</if>>
+  <<if $head is 'bound'>><<set $head to 0>><</if>>
+  <<clotheson>><<endcombat>>
+<</if>>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den Release
+<<deadwood-reblooms-temple-den-place>>
+<<if !_denReady or !$Temple.duties.case.clues.includes('den-tentacles-cleared')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-den-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<lanSwitch '<<if $settings.tentaclesEnabled>>The coils withdraw beneath the broken floor.<<else>>The slab is braced across the drain.<</if>> You can reach the barred partition from the rear passage without crossing the drain. The porter keeps the door open.' '<<if $settings.tentaclesEnabled>>触手缩回破损的地板下面。<<else>>石板已经撑稳，挡住了排水沟。<</if>>沿后方通道走，不用跨过排水沟，就能靠近栅栏。搬运工仍撑着后门，等里面的人出来。'>><br><br>
+<<if !$Temple.duties.case.clues.includes('den-people-freed')>>
+  <<set _denFreeTime to $Temple.duties.case.prepared or currentSkillValue('skulduggery') gte 300 or currentSkillValue('physique') gte 5000 ? 5 : 10>>
+  <<if !pcAreArmsBound('both')>>
+    <<deadwood-reblooms-temple-duty-action `['Lift the bar and release the captives', '抬开门闩，解开受困者的束缚']` `_denFreeTime` 'Deadwood Reblooms Temple Cult Den Release'>>
+      <<if !pcAreArmsBound('both')>><<run $Temple.duties.case.clues.pushUnique('den-people-freed')>><</if>>
+    <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + String(_denFreeTime).padStart(2, '0')>>)<br>
+  <</if>>
+  <<deadwood-reblooms-temple-field-companion-check 'Robin' 10>>
+  <<if _field_companion>>
+    <<deadwood-reblooms-temple-duty-action `['Hold the door while Robin brings the captives out (0:10)', '撑住门，让罗宾接出受困者 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release' 'Robin'>>
+      <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
+      <<if _field_companion>>
+        <<run $Temple.duties.case.clues.pushUnique('den-people-freed', 'den-evacuated')>>
+        <<deadwood-reblooms-temple-den-deed 'Robin' 'rescue'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<<elseif !$Temple.duties.case.clues.includes('den-evacuated')>>
+  <<lanSwitch 'The barred door is open. The people you freed shelter by the rear wall; one cannot put weight on a foot. They still need help down the track.' '栅门已经打开。脱困的人贴着后墙躲避，其中一人不敢让脚落地。还得有人扶着他们沿车道走出去。'>><br><br>
+  <<set _denCarryTime to $Temple.duties.case.prepared or currentSkillValue('physique') gte 5000 ? 10 : 20>>
+  <<deadwood-reblooms-temple-duty-action `['Help the porter bring everyone to the shore', '帮搬运工将所有人带到湖岸']` `_denCarryTime` 'Deadwood Reblooms Temple Cult Den Release'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-evacuated')>>
+  <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denCarryTime>>)<br>
+  <<deadwood-reblooms-temple-field-companion-check 'Robin' 10>>
+  <<if _field_companion>>
+    <<deadwood-reblooms-temple-duty-action `['Help Robin escort them down the track (0:10)', '与罗宾扶着他们沿车道撤离 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release' 'Robin'>>
+      <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
+      <<if _field_companion>><<run $Temple.duties.case.clues.pushUnique('den-evacuated')>><<deadwood-reblooms-temple-den-deed 'Robin' 'rescue'>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'Everyone from the partition is at the shore. The worker has gone to fetch more help. You have not yet heard where everyone was brought from. Nobody remains behind the bars.' '隔间里的人已经全部到了湖岸，工人去叫更多人来帮忙。这些人分别是从哪里被带来的，你还没有问清。栅栏后面没有留下任何人。'>><br><br>
+  <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
+  <<if _field_companion and $Temple.duties.case.clues.includes('deed:Robin:rescue')>>
+    <<language>><<option 'EN'>>
+      Robin returns along the track. <<if C.npc.Robin.trauma gte 40>><<nnpc_He 'Robin'>> checks the doorway before coming closer. "They're out. They're all out."<<elseif C.npc.Robin.dom gte 60>>"They need blankets," <<nnpc_he 'Robin'>> says. "I've told the porter. Don't stay in there alone."<<else>>"One of them kept asking whether we'd leave them," <<nnpc_he 'Robin'>> says. <<nnpc_He 'Robin'>> holds the empty rope a little longer.<</if>>
+    <<option 'CN'>>
+      罗宾沿车道回来。<<if C.npc.Robin.trauma gte 40>><<nnpc_He 'Robin'>>先看看门口，才靠近。“出来了。都出来了。”<<elseif C.npc.Robin.dom gte 60>>“他们需要毯子，”<<nnpc_he 'Robin'>>说，“我告诉搬运工了。别一个人留在里面。”<<else>>“有个人一直问，我们会不会把对方留下。”罗宾说，仍握着已经空下来的绳子。<</if>>
+    <</language>><br><br>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('den-evidence')>>
+    <<deadwood-reblooms-temple-duty-action `['Take the holding list and the marked prayer book (0:05)', '取走拘禁名册与做过标记的祷书 (0:05)']` 5>>
+      <<run $Temple.duties.case.clues.pushUnique('den-evidence')>>
+      <<set $Temple.duties.note to 'den-evidence'>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+    <<deadwood-reblooms-temple-field-companion-check 'Sydney' 5>>
+    <<if _field_companion>>
+      <<deadwood-reblooms-temple-duty-action `['Keep the passage clear while Sydney collects the original records (0:05)', '留意通道，让悉尼收好原始记录 (0:05)']` 5 undefined 'Sydney'>>
+        <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>>
+        <<if _field_companion>>
+          <<run $Temple.duties.case.clues.pushUnique('den-evidence')>><<deadwood-reblooms-temple-den-deed 'Sydney' 'evidence'>>
+          <<set $Temple.duties.note to 'den-evidence'>>
+        <</if>>
+      <</deadwood-reblooms-temple-duty-action>><br>
+    <</if>>
+  <</if>>
+  <<if !$Temple.duties.case.clues.includes('den-contained')>>
+    <<set _denSealTime to $Temple.duties.case.clues.includes('den-supplies') or currentSkillValue('science') gte 350 ? 10 : 20>>
+    <<deadwood-reblooms-temple-duty-action `['Douse the basin and brace the broken floor from outside', '浇熄烟盆，从外侧封住破损地板']` `_denSealTime`>>
+      <<run $Temple.duties.case.clues.pushUnique('den-contained')>>
+      <<set $Temple.duties.note to 'den-contained'>>
+    <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denSealTime>>)<br>
+  <</if>>
+  <<if $Temple.duties.case.clues.includesAll('den-evidence', 'den-contained')>>
+    <<deadwood-reblooms-temple-duty-action `['Check the empty rooms and take your account back (0:05)', '清点空屋，带着经过回去汇报 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den End'>>
+      <<if $Temple.duties.case.clues.includesAll('den-people-freed', 'den-evacuated', 'den-evidence', 'den-contained')>>
+        <<run $Temple.duties.case.clues.pushUnique('den-cleared')>>
+        <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'resolved'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<</if>><br>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den End
+<<deadwood-reblooms-temple-ritual-place>>
+<<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.clues.includes('den-cleared')>>
+  <<if $Temple.duties.case.clues.includes('den-followup')>>
+    <<lanSwitch 'The witness has reached the shore and their account is with you. The kiln remains empty. You can tell Jordan what was identified and who helped.' '证人已经到了湖岸，陈述由你收好。石灰窑仍然空着。可以向约旦说明辨认出了什么，以及谁实际帮过忙。'>><br><br>
+  <<else>>
+    <<lanSwitch 'The rooms behind the partition are empty. The basin is cold, its line broken, and the rear passage is closed against the drain. The records are with you. You leave with the porter and the people who want to speak to Jordan.' '隔间后的屋子已经空了。烟盆冷了下来，周围的线条已经破坏，后方通道也与排水沟隔开。记录在你手里。你和搬运工、愿意向约旦说明经过的人一起离开。'>><br><br>
+  <</if>>
+<</if>>
+<<deadwood-reblooms-temple-case-return>>
+
+:: Deadwood Reblooms Temple Cult Den Followup
+<<deadwood-reblooms-temple-den-place>>
+<<if !_denReady or !$Temple.duties.case.clues.includesAll('den-cleared', 'den-followup')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
+<<language>><<option 'EN'>>
+  The kiln remains empty. One of the people rescued from the kiln has agreed to return with you to identify a page copied from the holding book. They stop at the fork and ask whether someone can walk beside them. They have brought their own notes and will decide how much to tell you.
+  <br><br>The porter waits at the shore. You can help the witness reach them and take their account back to the temple.
+<<option 'CN'>>
+  石灰窑仍然空着。一名从窑里获救的人答应回来，辨认拘禁名册中抄出的一页。走到岔口，对方停了下来，问能不能有人陪着走。对方带着自己写下的便条，愿意说多少，由对方自己决定。
+  <br><br>搬运工在湖岸等候。可以先陪证人回到那里，再将对方的陈述带回神殿。
+<</language>><br><br>
+<<if !$Temple.duties.case.clues.includes('den-followup-escort')>>
+  <<deadwood-reblooms-temple-field-companion-check 'Robin' 10>>
+  <<if _field_companion>>
+    <<deadwood-reblooms-temple-duty-action `['Walk beside Robin as Robin escorts the witness to the shore (0:10)', '陪罗宾一起，将证人护送到湖岸 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Followup' 'Robin'>>
+      <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
+      <<if _field_companion>><<run $Temple.duties.case.clues.pushUnique('den-followup-escort')>><<deadwood-reblooms-temple-den-deed 'Robin' 'rescue'>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<deadwood-reblooms-temple-duty-action `['Accompany the witness to the porter (0:15)', '陪证人走到搬运工等候的地方 (0:15)']` 15 'Deadwood Reblooms Temple Cult Den Followup'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-followup-escort')>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+<<if !$Temple.duties.case.clues.includes('den-followup-evidence')>>
+  <<deadwood-reblooms-temple-field-companion-check 'Sydney' 10>>
+  <<if _field_companion>>
+    <<deadwood-reblooms-temple-duty-action `['Help Sydney identify the entry with the witness and take their signed account (0:10)', '与悉尼请证人辨认条目，收下署名陈述 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Followup' 'Sydney'>>
+      <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>>
+      <<if _field_companion>><<run $Temple.duties.case.clues.pushUnique('den-followup-evidence')>><<deadwood-reblooms-temple-den-deed 'Sydney' 'evidence'>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+  <<deadwood-reblooms-temple-duty-action `['Ask the witness what may be recorded (0:15)', '问清证人同意留下哪些记录 (0:15)']` 15 'Deadwood Reblooms Temple Cult Den Followup'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-followup-evidence')>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+<<if $Temple.duties.case.clues.includesAll('den-followup-escort', 'den-followup-evidence')>>
+  <<deadwood-reblooms-temple-duty-action `['Bring the follow-up account to Jordan (0:05)', '带复查经过回去向约旦说明 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den End'>>
+    <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'resolved'>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>><br>
+<<deadwood-reblooms-temple-case-return>>

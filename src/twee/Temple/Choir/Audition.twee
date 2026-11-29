@@ -1,0 +1,112 @@
+:: Deadwood Reblooms Temple Choir Widgets [widget]
+<<widget "deadwood-reblooms-temple-choir-hall-link">>
+  <<if _temple_menu is 'pray' and maplebirch.get('Temple')?.choir?.member>>
+    <<if !$Temple.choir.joined and $daily.jordanMissing isnot 1 and !['night', 'dusk'].includes(Time.dayState)>>
+      <<icon 'temple/hymnbook.png'>><<lanLink ['Ask about the choir (0:10)', '询问唱诗班 (0:10)'] 'Deadwood Reblooms Temple Choir Audition'>><<pass 10>><</lanLink>><br>
+    <<elseif maplebirch.get('Temple')?.choir.practice>>
+      <<icon 'temple/hymnbook.png'>><<lanLink ['Choose a choir exercise', '选择唱诗练习'] 'Deadwood Reblooms Temple Choir Practice'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-mass-link">>
+  <<if _temple_menu is 'mass' and maplebirch.get('Temple')?.choir?.service>>
+    <<icon 'temple/choir.png'>><<lanLink ['Sing with the choir (1:00)', '随唱诗班参与弥撒 (1:00)'] 'Deadwood Reblooms Temple Choir Mass'>>
+      <<if maplebirch.get('Temple')?.choir?.begin()>>
+        <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-record 'choir'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-skill-bonus">>
+  <<if !maplebirch.get('Temple')?.choir>><<exit>><</if>>
+  <<silently>>
+    <<set _singingConfig = { name : "Singing", cn_name : "歌唱", displayType : "grade", currentValue : $Temple.choir.singing, modifier : maplebirch.get('Temple')?.choir.modifier, modTypes : { good : [], bad : [] }, states : _detailedSkillGrades }>>
+    <<if $harpy gte 3>>
+      <<set _singingConfig.modTypes.good.pushUnique(lanSwitch('Harpy', '哈比'))>>
+    <</if>>
+    <<if $tiredness gte (C.tiredness.max / 2)>>
+      <<set _singingConfig.modTypes.bad.pushUnique(lanSwitch('tiredness', '疲劳'))>>
+    <</if>>
+    <<if $drunk gt 0>>
+      <<set _singingConfig.modTypes.bad.pushUnique(lanSwitch('alcohol', '醉酒'))>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-skill-box">>
+  <<characteristic-box _singingConfig>>
+<</widget>>
+
+<<widget "deadwood-reblooms-singing-skill">>
+  <<if _args[0] and $statFreeze isnot true>>
+    <<set $Temple.choir.singing += _args[0]>>
+    <<set $Temple.choir.singing to Math.clamp($Temple.choir.singing, 0, 1000)>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Choir Audition
+<<set $outside to 0>><<set $location to "temple">><<temple_effects>><<effects>>
+<<if !maplebirch.get('Temple')?.choir?.member>>
+  <<language>>
+    <<option 'EN'>>
+      The choir is for members of the temple. Jordan will not discuss it with you yet.
+    <<option 'CN'>>
+      唱诗班只接纳神殿成员。约旦现在还不会与你谈这件事。
+  <</language>>
+  <br><br>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<<elseif $Temple.choir.joined>>
+  <<language>>
+    <<option 'EN'>>
+      You have already joined the choir. Your journal records the practice and service times.
+    <<option 'CN'>>
+      你已经加入唱诗班。练习与唱诗的时间安排记在日志里。
+  <</language>><br><br>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<<elseif $daily.jordanMissing is 1 or ['night', 'dusk'].includes(Time.dayState)>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan is not in the hall. You can ask about the choir when <<nnpc_he 'Jordan'>> returns.
+    <<option 'CN'>>
+      约旦不在大厅。等<<nnpc_he 'Jordan'>>回来，再问问唱诗班的事。
+  <</language>><br><br>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<<else>>
+  <<npc Jordan>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan listens without interrupting while you repeat a short line from the prayer book. <<He>> raises one hand when your voice fades.
+    <<option 'CN'>>
+      你照着祈祷书唱出一小段句子，约旦没有打断。等你的声音落下后，<<he>>才抬起一只手。
+  <</language>>
+  <br><br>
+  <<if maplebirch.get('Temple')?.choir.singing gte 300>>
+    <<language>>
+      <<option 'EN'>>
+        "You remember the melody well," <<he>> says. "Help the others during practice too. Be punctual for Sunday service."
+      <<option 'CN'>>
+        “旋律记得不错，”<<he>>说，“练习时也帮帮其他人。周日弥撒要准时来。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        "You lose the pitch when you run out of breath," <<he>> says, not unkindly. "Practice will help. Follow the others until you know the melody."
+      <<option 'CN'>>
+        “换气时音容易跑掉，”<<he>>说，语气并不严厉，“多练习就好了。先跟着大家唱，把旋律记熟。”
+    <</language>>
+  <</if>>
+  <<set $Temple.choir.joined to true>>
+  <<deadwood-reblooms-singing-skill 20>><<grace 1>><<deadwood-reblooms-singing-gain>><<ggrace>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      Jordan shows you where the prayer books are kept. "You may practice here during the day. Join us in the choir on Sundays between eleven and one, if you are able—the opening hymn, the response, and the final hymn. Those who serve the whole service receive a little more in their monthly allowance."<br><br>
+      Practice takes thirty minutes. A full service takes one hour and adds <span class='gold'>£70–£250</span> to your monthly temple allowance. The money is collected after your monthly examination. Your journal records the schedule.
+    <<option 'CN'>>
+      约旦指给你看祈祷书放在哪里。“白天都可以来这里练习。周日十一点到一点之间来唱诗班吧——开场赞美诗、答唱和结束赞美诗。全程侍奉完，神殿也会在每月的津贴里多添上一份。”<br><br>
+      练习耗时三十分钟。完整唱诗耗时一小时，为月度神殿津贴增加 <span class='gold'>£70–£250</span>。加款在月度检查后领取。时间安排已记入日志。
+  <</language>><br><br>
+  <<templeicon "altar">><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><<endevent>><</lanLink>><br>
+<</if>>

@@ -1,0 +1,295 @@
+:: Deadwood Reblooms Temple Archive
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_dutySafe or !$Temple.duties.enrolled>>
+  <<getouticon>>
+  <<lanLink ['Return to the hall', '返回大厅'] 'Temple'>>
+  <</lanLink>>
+  <br>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-temple-duty-feedback>>
+  <<switch $Temple.duties.note>>
+    <<case 'sorted'>><<deadwood-reblooms-temple-duty-task-note>>
+    <<case 'bishop-checked'>><<deadwood-reblooms-temple-confessor-note>>
+    <<case 'archive-reading'>><<deadwood-reblooms-temple-archive-note>>
+  <</switch>>
+<</deadwood-reblooms-temple-duty-feedback>>
+<span class='gold bold'><<lanSwitch 'The old records room' '旧资料室'>></span><br><br>
+<<language>>
+  <<option 'EN'>>
+    Old paper smells sour beneath the stone vault.
+    <<if _roofReady>>
+      The patched gutter carries the rain away from the wall.
+    <<elseif $Temple.duties.archive.roof gte 0>>
+      The roofers have covered the leak; their ladders are stacked by the door.
+    <<else>>
+      A basin stands under a dark stain. Someone has shifted the books away from the wall.
+    <</if>>
+    <<if _shelvesReady>>
+      Numbered sleeves stand on new, dry shelves.
+    <<elseif $Temple.duties.archive.shelves gte 0>>
+      The new shelves are waiting to be fitted.
+    <<else>>
+      You lift the volumes one at a time from their crowded boxes.
+    <</if>>
+  <<option 'CN'>>
+    石拱下的旧纸散发着酸味。
+    <<if _roofReady>>
+      修好的排水槽把雨水引离了墙。
+    <<elseif $Temple.duties.archive.roof gte 0>>
+      屋顶工人盖住漏水处，梯子堆在门边。
+    <<else>>
+      深色水渍下放着一只盆。有人把书搬离了墙。
+    <</if>>
+    <<if _shelvesReady>>
+      编号封套已经放上干燥的新书架。
+    <<elseif $Temple.duties.archive.shelves gte 0>>
+      新书架还在等待安装。
+    <<else>>
+      你得从拥挤的箱子里一本本取出书。
+    <</if>>
+<</language>>
+<br><br>
+<<set _archiveTopics to ['buildings', 'deliveries', 'fieldwork']>>
+<<if _roofReady and _shelvesReady and $Temple.duties.archive.sorted gte 3
+    and _duty_senior>>
+  <<run _archiveTopics.push('ward-notes')>>
+<</if>>
+<<if ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>>
+  <<run _archiveTopics.push('monstrance')>>
+<</if>>
+<<for _archive_topic range _archiveTopics>>
+  <<capture _archive_topic>>
+    <<switch _archive_topic>>
+      <<case 'buildings'>>
+        <<set _archive_name to ['Read the plans for the lower storeroom', '查阅下层储藏室的建筑图纸']>>
+      <<case 'deliveries'>>
+        <<set _archive_name to ['Read the old crate delivery records', '查阅旧货箱交接记录']>>
+      <<case 'fieldwork'>>
+        <<set _archive_name to ['Read the fieldwork and withdrawal notes', '查阅外勤与撤离记录']>>
+      <<case 'ward-notes'>>
+        <<set _archive_name to ['Copy the recovered ward patterns', '抄录修复后的护符图样']>>
+      <<case 'monstrance'>>
+        <<set _archive_name to ['Read the old drawing and description of the monstrance', '查阅圣体匣的旧图与描述']>>
+    <</switch>>
+    <<set _archiveMinutes to Math.ceil(_studyMinutes * (['ward-notes', 'monstrance'].includes(_archive_topic) ? (maplebirch.get('Resolve')?.research ?? 1) : 1))>>
+    <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', fieldwork:'temple/field-kit.png', 'ward-notes':'temple/ward-stone.png', monstrance:'temple/duties-book.png'})[_archive_topic]`>>
+    <<deadwood-reblooms-temple-duty-action `_archive_name` `_archiveMinutes`>>
+      <<set $Temple.duties.topic to _archive_topic, $Temple.duties.note to 'archive-reading'>>
+      <<if !$Temple.duties.archive.topics.includes(_archive_topic)>>
+        <<run $Temple.duties.archive.topics.push(_archive_topic)>>
+        <<historyskill 2>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>>
+    (<<print '0:' + _archiveMinutes>>)<<if _archiveMinutes lt _studyMinutes>><<note `lanSwitch('You study the old patterns intently.', '你看着旧图样，不觉入了神。')`>><</if>><br>
+  <</capture>>
+<</for>>
+<<if $Temple.duties.archive.sorted lt 3 and $Temple.duties.archive.sort_day isnot Math.floor(Time.days)>>
+  <<icon 'temple/folio-care.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Dry and sort the loose folios (0:30)', '晾干并整理散页 (0:30)']` 30>>
+    <<if $Temple.duties.archive.sort_day isnot Math.floor(Time.days) and $Temple.duties.archive.sorted lt 3>>
+      <<set $Temple.duties.archive.sort_day to Math.floor(Time.days)>>
+      <<set $Temple.duties.archive.sorted += 1>>
+      <<set $Temple.duties.note to 'sorted'>>
+      <<historyskill 2>>
+      <<housekeeping 1>>
+      <<grace 1>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <<ghistory>>
+  <<ggrace>><br>
+<</if>>
+<<if _dutyOffice>>
+  <<icon 'temple/roof-repair.png'>>
+  <<lanLink ['Discuss repairs and the estimates', '商谈修缮和报价'] 'Deadwood Reblooms Temple Restoration'>>
+  <</lanLink>>
+  <br>
+<</if>>
+<<if $Temple.duties.bishop is 'accepted' and !$Temple.duties.bishop_checked
+    and $Temple.duties.archive.topics.includes('deliveries')
+    and $Temple.duties.rewards.includes('crate')>>
+  <<icon 'temple/delivery-records.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Compare your crate report with the old receipts (0:20)', '比对货箱调查报告与旧收据 (0:20)']` 20>>
+    <<if !$Temple.duties.bishop_checked>>
+      <<set $Temple.duties.bishop_checked to true>>
+      <<set $Temple.duties.note to 'bishop-checked'>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+<</if>>
+<<if $Temple.duties.case?.stage is 'field' and $Temple.duties.case.id is 'echo'>>
+  <<icon 'temple/records-room.png'>>
+  <<lanLink ['Go to the assigned storeroom', '前往委托中的储藏室'] 'Deadwood Reblooms Temple Field'>>
+  <</lanLink>>
+  <br>
+<<elseif $Temple.duties.case?.stage is 'field' and $Temple.duties.case.id is 'roots'>>
+  <span class='lblue'><<lanSwitch 'Meet the monk at the old storehouse by the docks when you are ready to leave.' '准备好出发后，到码头旁的旧仓房与修士会合。'>></span><br>
+<</if>>
+<br>
+<<deadwood-reblooms-temple-duty-back>>
+
+:: Deadwood Reblooms Temple Archive Note Widgets [widget]
+<<widget 'deadwood-reblooms-temple-archive-note'>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $Temple.duties.topic>>
+        <<case 'buildings'>>
+          The plans show a drain running behind the lower storeroom wall, with a shutter above it. An old note says that knocking once travelled down this pipe and frightened the initiates. The next clerk was told to check the shutter and drain before arranging another blessing.
+          <<if $Temple.duties.case?.id is 'echo'>>
+            <<if $Temple.duties.case.clues.includesAll('pipe', 'shutter')>>Your notes mark both the pipe and the loose shutter on the plan, with an account of how the sound changed with the wind.
+            <<elseif $Temple.duties.case.clues.includes('pipe')>>You find the pipe you checked on the plan. The shutter above it is still missing from your own notes.
+            <<elseif $Temple.duties.case.clues.includes('shutter')>>You mark the shutter you checked beside its outline. You have not yet traced the drain beneath it.
+            <<else>>You find the assigned storeroom on the plan and note where to look for the drain and shutter.<</if>>
+          <<elseif $Temple.duties.rewards.includes('echo')>>You put your own inspection beside it. The fastening and the drain are marked on the same plan, with the account of the knocking filed beside it.<</if>>
+          <<if $Temple.duties.rewards.includes('roots')>>Your sketch of the route past the roots is filed behind the plan. The narrowest passage is easier to find on your newer drawing.<</if>>
+        <<case 'deliveries'>>
+          The old delivery book lists each crate's sender, weight and collector. Several damaged crates were returned without anyone checking their contents. A note warns that a seal can be copied: the mark alone does not prove that a crate still holds its original shipment.
+          <<if $Temple.duties.case?.id is 'crate'>>
+            <<if $Temple.duties.case.clues.includes('marks')>>You lay the seals and shipment numbers you copied beside the old entries. They give you something to compare, but no name for whoever handled the returned crate.
+            <<else>>You copy the column headings onto a spare sheet. The seals and shipment numbers on the returned crate still need checking at the docks.<</if>>
+          <<elseif $Temple.duties.rewards.includes('crate')>>Your dock report is kept with the newer cargo list. You compare the workers' handover with the old collector's column; they are different entries, not a missing signature you can fill in.<</if>>
+          <<if $Temple.duties.bishop is 'reported'>>The comparison you gave the bishop has a separate reference number. Your copy still marks the collector's signature as absent. No later name has been added to it.<</if>>
+        <<case 'fieldwork'>>
+          The field notes put the same instruction before every rite: count everyone, leave a clear exit, and summon help when you cannot keep both. A scratched-out page records what happened when an initiate sealed a door too soon. You fold the exit sketch into your notes, ready to follow it when you need to leave in a hurry.
+          <<if Object.values($Temple.duties.reports).some(report => report.honest && report.result === 'withdrawn')>>One of your own reports is filed among the withdrawals. The places you could not reach are left blank, ready for another visit rather than another clerk's guess.<<elseif $Temple.duties.rewards.length gt 0>>Your completed reports are filed after the older ones. Each still begins with the way in and the route back out.<</if>>
+          <<if $Temple.duties.case?.stage is 'field'>>
+            <<if $Temple.duties.case.clues.includes('route') or $Temple.duties.case.clues.includes('den-exit')>>You lay your sketch of the way out beside the instructions and check each turn back to the entrance.
+            <<else>>You leave space for a sketch of the way out beside the current assignment. The old notes cannot tell you whether that route is still clear.<</if>>
+          <</if>>
+        <<case 'ward-notes'>>
+          With the leaves dry and numbered, the strokes finally meet across the fold. You copy the pattern without filling the missing space. Beside it, an older hand has written: "Keep the gap turned towards the light." You tuck the sheet beside your lamp strap. It will help you set the light and hold the threshold on your next visit.
+          <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>You compare the marks from the roots with the copy. Where the lines differ, you leave both versions visible.
+          <<elseif $Temple.duties.rewards.includes('roots')>>The mark you copied near the roots is attached to the sleeve. You can compare the two without drawing either from memory.<</if>>
+        <<case 'monstrance'>>
+          The old drawing shows sacramental bread at the centre of a metal sun. The ornament at the top is intact. The inventory lists silver and bronze, but says nothing about Kylar's parents. <<if $Temple.duties.manor is 'complete'>>
+            Your delivered description has been filed beside the drawing. The lines Kylar permitted you to copy are marked on a separate sheet. The crossed-out details remain absent from both copies.
+          <<elseif $Temple.duties.manor is 'copied'>>
+            You place the description Kylar permitted beside the old outline. The damaged parts do not line up exactly. You leave the difference visible instead of completing the shape for <<nnpc_him 'Kylar'>>.
+          <<else>>
+            You copy the whole outline so that you can compare it with the damaged monstrance at the manor.
+          <</if>>
+      <</switch>>
+      <<if $Temple.duties.archive.sorted gte 3>>
+        The dried folios have made the page numbers legible again. You can cross-check the references without guessing which leaf has gone missing.
+      <</if>>
+    <<option 'CN'>>
+      <<switch $Temple.duties.topic>>
+        <<case 'buildings'>>
+          图纸上，下层储藏室的墙后有一根排水管，上方是一扇百叶窗。页边的旧记录提到，敲击声曾沿管道传进来，吓坏了见习教徒。下一班因此被叮嘱：安排祝祷之前，先检查窗扇和排水管。
+          <<if $Temple.duties.case?.id is 'echo'>>
+            <<if $Temple.duties.case.clues.includesAll('pipe', 'shutter')>>你在图上标出排水管和松动的窗扇，又记下风起风停时声响的变化。
+            <<elseif $Temple.duties.case.clues.includes('pipe')>>你在图上找到检查过的排水管。上方的窗扇，还没有记进自己的笔记。
+            <<elseif $Temple.duties.case.clues.includes('shutter')>>你在窗扇的轮廓旁标上检查记录。下方的排水管，还得去看看。
+            <<else>>你在图上找到委托中的储藏室，记下排水管和窗扇的位置，准备过去查看。<</if>>
+          <<elseif $Temple.duties.rewards.includes('echo')>>你将自己的检查记录放在旁边。扣件和排水管都标在同一张图上，敲击声的记录就夹在图纸旁。<</if>>
+          <<if $Temple.duties.rewards.includes('roots')>>你画过的根须间通路收在图纸后面。最狭窄的那段，在新图上更好找了。<</if>>
+        <<case 'deliveries'>>
+          旧交货簿逐项记着货箱的寄件人、重量和提货者。有几只破损货箱被退回时，没有人核对里面还剩什么。页边另有一句提醒：封印可以照样仿制，不能只看标记，就认定箱里的货物没有换过。
+          <<if $Temple.duties.case?.id is 'crate'>>
+            <<if $Temple.duties.case.clues.includes('marks')>>你把抄下的封印与运单批号放在旧记录旁。眼下有了可供比对的东西，却仍不知道退回的货箱经过谁的手。
+            <<else>>你在空白纸上抄下各栏的名称。退回货箱上的封印和运单批号，还得去码头核对。<</if>>
+          <<elseif $Temple.duties.rewards.includes('crate')>>你的码头报告与新货单收在一起。你拿工人的交接记录对照旧簿上的提货人一栏，两份不是同一笔，不能拿来补上缺失的签名。<</if>>
+          <<if $Temple.duties.bishop is 'reported'>>交给主教的比对副本另有编号。你留下的那份仍注明提货者缺了签字，后来也没有添上名字。<</if>>
+        <<case 'fieldwork'>>
+          每次仪式前，外勤记录都写着同一句话：数清所有人，留出出口。无法兼顾时，就求援。一页被划掉的记录，留下了见习教徒过早封门的后果。你把出口草图折进笔记，需要赶紧离开时，可以照着走。
+          <<if Object.values($Temple.duties.reports).some(report => report.honest && report.result === 'withdrawn')>>撤离记录中也有你的一份。没走到的位置仍空着，留待再次查验，没有让别人的猜测填上。<<elseif $Temple.duties.rewards.length gt 0>>你办完的报告排在旧记录后面。每一份开头，仍先记着入口与退路。<</if>>
+          <<if $Temple.duties.case?.stage is 'field'>>
+            <<if $Temple.duties.case.clues.includes('route') or $Temple.duties.case.clues.includes('den-exit')>>你把画过的退路放在说明旁，逐一核对返回入口时的转弯。
+            <<else>>你在眼下的委托旁留出空白，准备记下退路。旧记录可说不准，如今那里是否还能通行。<</if>>
+          <</if>>
+        <<case 'ward-notes'>>
+          纸页晾干、编好号后，跨过折痕的笔画终于接上了。你照着抄下图样，没有补上空缺。旁边一行旧笔迹写着：“让缺口朝向光。”你把纸夹在灯带旁。下次进去，它能帮你安置灯火，也能在撑住门槛时派上用场。
+          <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>你把根须旁抄来的标记与图样对照。线条不一样的地方，你把两种样子都留了下来。
+          <<elseif $Temple.duties.rewards.includes('roots')>>你在根须附近抄下的标记就附在封套上。两张可以直接比对，不必凭记忆重画。<</if>>
+        <<case 'monstrance'>>
+          旧图上的圣体匣像一轮金属太阳，中央放着圣餐面包，顶端的装饰还是完好的。清单列着银和青铜，没有提到凯拉尔的父母。<<if $Temple.duties.manor is 'complete'>>
+            交付过的描述已经归在图旁。凯拉尔允许你抄下的线条另记一页，两份副本都没有补上<<nnpc_he 'Kylar'>>划去的细节。
+          <<elseif $Temple.duties.manor is 'copied'>>
+            你把凯拉尔允许留下的描述放在旧图旁。残损的部分不能完全对上。你保留了差别，没有替<<nnpc_him 'Kylar'>>把形状补齐。
+          <<else>>
+            你抄下完整的轮廓，留着与庄园里残损的圣体匣比对。
+          <</if>>
+      <</switch>>
+      <<if $Temple.duties.archive.sorted gte 3>>
+        晾干的散页重新显出页码。你可以核对引用，不必再猜缺了哪一张。
+      <</if>>
+  <</language>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Archive Note
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_dutySafe>>
+  <<deadwood-reblooms-temple-duty-back>>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-temple-archive-note>>
+
+<br><br>
+<<icon 'temple/records-room.png'>>
+<<lanLink ['Return to the records room', '返回资料室'] 'Deadwood Reblooms Temple Archive'>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms Temple Restoration
+<<deadwood-reblooms-temple-duty-place>>
+<<npc Jordan>>
+<<person1>>
+<<if !_dutyOffice or !$Temple.duties.enrolled>>
+  <<deadwood-reblooms-temple-duty-back>>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<language>>
+  <<option 'EN'>>
+    Jordan spreads the estimates beside the damaged books. "The kitchen fund is for food and blankets, child. If you want to pay for these repairs, we will keep a separate account." <<He>> points out the leaking gutter and the space for the new shelves.
+  <<option 'CN'>>
+    约旦把报价单铺在受损的书旁。“孩子，厨房的经费要留着买食物和毯子。你愿意出钱修缮的话，这笔款项会另外记账。”<<He>>指给你看漏水的排水槽，以及安放新书架的位置。
+<</language>>
+<br><br>
+<<language>>
+  <<option 'EN'>>
+    Once both jobs are finished, finding and reading a volume will take twenty minutes instead of thirty. Three sessions drying and sorting the folios save another five minutes. The recovered ward patterns can help you close the lakeside breach from the path. The roof takes two days and the shelves take one.
+  <<option 'CN'>>
+    两项修缮完工后，查阅时间从三十分钟缩到二十分钟。再花三次时间整理散页，还能省五分钟。修复的护符图样可以用来从小径封住湖边裂口。屋顶两天后修好，书架次日装好。
+<</language>>
+<br><br>
+<<for _repair range ['roof', 'shelves']>>
+  <<set _repairCost to _repair is 'roof' ? 180000 : 70000>>
+  <<set _repairName to _repair is 'roof' ? ['Roof and drainage', '屋顶与排水'] : ['Shelves and dry storage', '书架与防潮储存']>>
+  <<capture _repair _repairCost _repairName>>
+    <<deadwood-reblooms-card _repairName[0] _repairName[1]>>
+      <span class='gold'><<printmoney _repairCost>></span><br>
+      <<if $Temple.duties.archive[_repair] lt 0>>
+        <<icon `_repair is 'roof' ? 'temple/roof-repair.png' : 'temple/dry-shelves.png'`>>
+        <<deadwood-reblooms-temple-duty-action `['Pay for the repairs (0:05)', '支付修缮款 (0:05)']` 5>>
+          <<if $Temple.duties.archive[_repair] lt 0>>
+            <<set _repairPaid to false>>
+            <<set $_repairCash to Math.min($money, _repairCost)>>
+            <<if $_repairCash is _repairCost or maplebirch.get('Finance')?.payFromBankPennies(_repairCost - $_repairCash) is 'ok'>>
+              <<set $money -= $_repairCash>>
+              <<money `-_repairCost` 'templeRestoration' `{ recordOnly: true }`>>
+              <<set _repairPaid to true>>
+            <</if>>
+            <<if _repairPaid>>
+              <<set $Temple.duties.archive[_repair] to Math.floor(Time.days) + (_repair is 'roof' ? 2 : 1)>>
+              <<set $Temple.duties.note to 'funded'>>
+              <<famegood 10 null true>>
+            <<else>>
+              <<set $Temple.duties.note to 'unpaid'>>
+            <</if>>
+          <</if>>
+        <</deadwood-reblooms-temple-duty-action>>
+        <br>
+      <<elseif $Temple.duties.archive[_repair] gte 0 and Time.days gte $Temple.duties.archive[_repair]>>
+        <span class='green'><<lanSwitch 'Completed.' '已竣工。'>></span><br>
+      <<else>>
+        <span class='teal'><<lanSwitch 'Work underway. Completion: ' '施工中，竣工日期：'>>
+        <<print getFormattedDate(new DateTime(Time.startDate).addDays($Temple.duties.archive[_repair]))>></span><br>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</capture>>
+<</for>>
+<<icon 'temple/records-room.png'>>
+<<lanLink ['Return to the records room', '返回资料室'] 'Deadwood Reblooms Temple Archive'>>
+<</lanLink>>
+<br>

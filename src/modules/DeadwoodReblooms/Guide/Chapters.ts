@@ -38,10 +38,20 @@ import SydneyCN from '@/assets/hint/CN/Romance/Sydney.md';
 import SydneyEN from '@/assets/hint/EN/Romance/Sydney.md';
 import RobinCN from '@/assets/hint/CN/Romance/Robin.md';
 import RobinEN from '@/assets/hint/EN/Romance/Robin.md';
+import RobinTempleCN from '@/assets/hint/CN/Romance/RobinTemple.md';
+import RobinTempleEN from '@/assets/hint/EN/Romance/RobinTemple.md';
 import WhitneyCN from '@/assets/hint/CN/Romance/Whitney.md';
 import WhitneyEN from '@/assets/hint/EN/Romance/Whitney.md';
 import KylarCN from '@/assets/hint/CN/Romance/Kylar.md';
 import KylarEN from '@/assets/hint/EN/Romance/Kylar.md';
+import LostLambCN from '@/assets/hint/CN/Romance/LostLamb.md';
+import LostLambEN from '@/assets/hint/EN/Romance/LostLamb.md';
+import TempleDutiesCN from '@/assets/hint/CN/Temple/Duties.md';
+import TempleDutiesEN from '@/assets/hint/EN/Temple/Duties.md';
+import TempleChoirCN from '@/assets/hint/CN/Temple/Choir.md';
+import TempleChoirEN from '@/assets/hint/EN/Temple/Choir.md';
+import TempleWraithCN from '@/assets/hint/CN/Temple/Wraith.md';
+import TempleWraithEN from '@/assets/hint/EN/Temple/Wraith.md';
 import LifeSimulationCN from '@/assets/hint/CN/LifeSimulation.md';
 import LifeSimulationEN from '@/assets/hint/EN/LifeSimulation.md';
 import EquipmentCN from '@/assets/hint/CN/Equipment.md';
@@ -75,8 +85,10 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
       { id: 'Romance', title: ['Romance', '恋人拓展'], content: [RomanceEN, RomanceCN] },
       { id: 'Sydney', title: ['Sydney', '悉尼'], content: [SydneyEN, SydneyCN], subchapter: true },
       { id: 'Robin', title: ['Robin', '罗宾'], content: [RobinEN, RobinCN], subchapter: true },
+      { id: 'RobinTemple', title: ['Robin and the temple', '罗宾与神殿'], content: [RobinTempleEN, RobinTempleCN], subchapter: true },
       { id: 'Whitney', title: ['Whitney', '惠特尼'], content: [WhitneyEN, WhitneyCN], subchapter: true },
       { id: 'Kylar', title: ['Kylar', '凯拉尔'], content: [KylarEN, KylarCN], subchapter: true },
+      { id: 'LostLamb', title: ['Lost Lamb', '迷途羔羊'], content: [LostLambEN, LostLambCN], subchapter: true },
       { id: 'MoreLoveInterestsAndNPCAvatars', title: ['Love interests and portraits', '更多恋人与社交栏头像'], content: [MoreLoveInterestsAndNPCAvatarsEN, MoreLoveInterestsAndNPCAvatarsCN] }
     ]
   },
@@ -84,6 +96,9 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
     title: ['Everyday life', '城镇日常'],
     chapters: [
       { id: 'LifeSimulation', title: ['Life Simulation', '模拟人生'], content: [LifeSimulationEN, LifeSimulationCN] },
+      { id: 'Temple', title: ['Temple', '神殿'], content: [TempleDutiesEN, TempleDutiesCN] },
+      { id: 'TempleChoir', title: ['Temple choir', '神殿唱诗班'], content: [TempleChoirEN, TempleChoirCN], subchapter: true },
+      { id: 'TempleWraith', title: ['The Ivory Wraith', '象牙怨灵'], content: [TempleWraithEN, TempleWraithCN], subchapter: true },
       { id: 'Transport', title: ['Transport', '交通'], content: [TransportEN, TransportCN] },
       { id: 'StreetLife', title: ['Street Life', '街头生活'], content: [StreetLifeEN, StreetLifeCN] }
     ]
@@ -137,7 +152,16 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
   }
 ];
 
-export default function chapters() {
+export interface GuideSection {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  subchapter?: true;
+  module?: string;
+}
+
+export default function chapters(): GuideSection[] {
   return groups.flatMap(group => {
     const category = lanSwitch(...group.title);
     return group.chapters.map(chapter => ({

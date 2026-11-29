@@ -42,7 +42,7 @@ class Breakthroughs extends Module {
     Achievements(this.core, 'Breakthroughs');
     this.beauty.preInit();
     this.deviancy.preInit();
-    this.divineTransformations.preInit(this.core);
+    this.divineTransformations.preInit(this.core, this.beauty);
     this.exhibitionism.preInit();
     this.physique.preInit();
     this.promiscuity.preInit();

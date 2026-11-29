@@ -1,5 +1,11 @@
+import LostLamb from './Kylar/LostLamb';
+
 class Kylar {
-  public constructor(readonly core: typeof maplebirch) {}
+  public readonly lostLamb: LostLamb;
+
+  public constructor(readonly core: typeof maplebirch) {
+    this.lostLamb = new LostLamb(core);
+  }
 
   private get available(): boolean {
     return C.npc.Kylar.state === 'active' && !this.core.get('Finance')?.realEstate.residenceOf('Kylar');

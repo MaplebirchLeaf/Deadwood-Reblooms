@@ -21,17 +21,26 @@ The learning multiplier applies to science, maths, English and history from clas
 
 Above 200, either state weakens resolve (at 1000, willpower checks use 75% of normal value).
 
-- **Dread**: raises stress gain by up to 25% and slows positive control recovery by up to 25%, while sharpening alertness — up to +25 percentage points to spot cavern tripwires and −25% difficulty running for Coldmoon Harbour steps. At ≥400 dread with control, hear forest hunters sooner (DoLX headphones still block hearing), gaining up to +1/3 effective Athletics to flee and Skulduggery to hide when stalked (difficulty hints update; chasing gets no bonus, high heels and parasites still hinder escape).
-- **Fascination**: cuts cavern deep reading and temple ward/monstrance study time by up to 25%. At ≥400 fascination (or 200 with 500 effective history), spend 200 points in cavern investigations for a deep-reading clue (dry route or guard gesture). Lightens sleep, restoring up to ~15 less fatigue per full hour (modified by clothes, temp and DoLX beds).
-- **Special events**: hearing the harbour pirate out or approaching the other ship during a raid costs 30 sanity and adds 200 fascination (before modifiers). Once per playthrough in the asylum mirror room's final performance: passing willpower restores 20 sanity and adds 150 dread; keeping dancing costs 30 sanity and adds 200 fascination (vanilla awareness/trauma still apply).
-- **Calming down**: at ≥400 dread or fascination, some locations offer **Stop and steady your breathing** or **Take a moment to collect yourself** (5 minutes, −200 points, eases a little stress; 30-minute cooldown). Sleep, company and meds also calm: hospital calming tablets 200 (halved at high tolerance, non-stacking), Dr Harper's 100, asylum 200, DoLX anti-anxiety 150 (watch side effects).
+- **Dread**:
+  - Raises stress gain by up to **25%** and slows positive control recovery by up to **25%**, while sharpening alertness: up to **+25 percentage points** to spot cavern tripwires and **−25%** difficulty running for Coldmoon Harbour steps.
+  - At **≥400** dread with control remaining, you hear forest hunters sooner (DoLX headphones still block hearing), gaining up to **+1/3** effective Athletics to flee and Skulduggery to hide when stalked (difficulty hints update; chasing gets no bonus, and high heels or parasites still hinder escape).
+- **Fascination**:
+  - Cuts cavern deep reading and temple ward/monstrance study time by up to **25%**.
+  - At **≥400** fascination (or **200** with 500 effective history), spend **200** points in cavern investigations for a deep-reading clue (dry route or guard gesture).
+  - Makes sleep lighter, restoring up to **~15** less fatigue per full hour (affected by clothes, temperature, and DoLX beds).
+- **Special events**:
+  - Hearing the harbour pirate out or approaching the other ship during a raid costs **30** sanity and adds **200** fascination (before modifiers).
+  - Once per playthrough in the asylum mirror room's final performance: passing willpower restores **20** sanity and adds **150** dread; keeping dancing costs **30** sanity and adds **200** fascination (vanilla awareness and trauma still apply).
+- **Calming down**:
+  - At **≥400** dread or fascination, some locations offer **Stop and steady your breathing** or **Take a moment to collect yourself** (5 minutes, −200 points, eases a little stress; 30-minute cooldown).
+  - Sleep, company, and meds also calm you: hospital calming tablets **200** (halved at high tolerance, non-stacking), Dr Harper's **100**, asylum **200**, and DoLX anti-anxiety **150** (watch side effects).
 
 ## Recovery and transformations
 
 - **Daily cap**: routine activities share a **30-point daily sanity recovery cap** (**60** with Ascended). Each full hour of sleep restores 5 sanity and settles 80 points (6 hours fills the normal cap; settling continues, nightmares add dread).
 - **Prayer & hypnosis**: an hour of prayer restores 10 sanity and settles 100 points; shrine prayers, thanks and familiar company also help (supernatural resolutions count separately). Gwylan's insight hypnosis settles 300 points on return to the shop (to 0; original duration, cooldown and side effects apply).
 - **Transformation resistance**: Trinity cuts sanity loss and new dread/fascination by 25%, Ascended by 50% (stronger only; opposing states cancel toward 0 before resistance applies).
-- **The Book of Return**: with **Revelation: The Book of Return**, shared work, choir, temple fieldwork, returning the Ivory Wraith's relic and Lost Lamb dreams also affect sanity/state of mind (routine activities share the cap above).
+- **Romance and Temple:** shared work with Robin, Lost Lamb dreams, choir, temple fieldwork, and returning the Ivory Wraith's relic also affect sanity or state of mind. Routine recovery still shares the daily cap above.
 
 ## Food and drink
 

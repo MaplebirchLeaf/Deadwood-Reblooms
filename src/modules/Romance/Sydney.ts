@@ -38,7 +38,7 @@ class Sydney {
 
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
   public get canMaintain(): boolean {
-    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together || V.RobinTemple?.punish?.joint) return false;
+    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together || V.Romance?.robin?.temple?.punish?.joint) return false;
     const value = V.sydney_templeWork === 'garden' ? V.temple_garden : V.sydney_templeWork === 'quarters' ? V.temple_quarters : undefined;
     return Number.isFinite(value) && value < 100;
   }

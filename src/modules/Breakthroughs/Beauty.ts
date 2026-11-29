@@ -31,12 +31,36 @@ class Beauty {
   }
 
   public get max(): boolean {
-    return V.Breakthroughs.lock.beauty && V.beauty >= this.breakthroughs.ceiling('beauty');
+    return V.Breakthroughs.lock.beauty && V.beauty >= this.ceiling;
+  }
+
+  private get baseFloor(): number {
+    if (V.Breakthroughs?.traits.incorrigible) return this.breakthroughs.ceiling('beauty');
+    return V.Breakthroughs?.traits.beauty ? this.breakthroughs.normalCeiling('beauty') : 0;
+  }
+
+  private get baseCeiling(): number {
+    return V.Breakthroughs?.lock.beauty ? this.breakthroughs.ceiling('beauty') : this.breakthroughs.normalCeiling('beauty');
   }
 
   public get floor(): number {
-    if (V.Breakthroughs.traits.incorrigible) return this.breakthroughs.divineTransformations.beautyCeiling(this.breakthroughs.ceiling('beauty'));
-    return V.Breakthroughs.traits.beauty ? this.breakthroughs.divineTransformations.beautyCeiling(this.breakthroughs.normalCeiling('beauty')) : 0;
+    return this.breakthroughs.divineTransformations.beautyCeiling(this.baseFloor);
+  }
+
+  public get ceiling(): number {
+    return this.breakthroughs.divineTransformations.beautyCeiling(this.baseCeiling);
+  }
+
+  /** 原版增减落在基础值，当前形态的加成随本次结算替换。 */
+  public change(amount = 0): boolean {
+    const state = V.Breakthroughs?.divine_transformations;
+    const current = Number(V.beauty);
+    if (!state || !Number.isFinite(current)) return false;
+    const base = Math.clamp(current - (Number(state.beauty_bonus) || 0) + amount, this.baseFloor, this.baseCeiling);
+    const total = this.breakthroughs.divineTransformations.beautyCeiling(base);
+    V.beauty = total;
+    state.beauty_bonus = Math.round(total - base);
+    return true;
   }
 
   public preInit(): void {

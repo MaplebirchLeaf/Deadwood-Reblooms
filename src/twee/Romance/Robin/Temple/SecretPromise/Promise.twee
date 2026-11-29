@@ -1,0 +1,443 @@
+:: Deadwood Reblooms Robin Temple Promise Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-promise-ready'>>
+  <<set _robinPromiseReady to $Romance.robin.temple.stage is 'approved' and $robinromance is 1
+    and !$Romance.robin.temple.punish
+    and $templePromised is ''>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-promise-trait-name'>>
+  <<if _args[0]>><<lanSwitch 'Broken Promise: ' '破碎的承诺：'>><<else>><<lanSwitch 'Rite of Promise: ' '承诺仪式：'>><</if>>
+  <<if $Romance.robin.temple.templePromised is 'Robin' and $templePromised is 'Sydney'>>
+    <span class='tentacle'><<lanSwitch 'As Two, As One' '两者如一'>></span>
+  <<elseif $Romance.robin.temple.templePromised is 'Robin'>>
+    <<= maplebirch.auto('Robin')>>
+  <<else>>
+    <<= maplebirch.auto($templePromised)>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-promise-blocked'>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan will not authorise a second promise while your existing promise stands.
+    <<option 'CN'>>
+      你已经立下过共同誓约，约旦不会再为你主持第二份承诺仪式。
+  <</language>><br><br>
+<</widget>>
+
+:: Deadwood Reblooms Robin Temple Promise Rite
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<npc Robin 1>><<npc Jordan 2>><<person2>>
+<<if $Romance.robin.temple.stage is 'approved' and $Romance.robin.temple.evaluation_day gte 0>>
+  <<npcincr Robin lust 1>>
+  <<effects>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan leads you back into the other room, where Robin waits. <<person1>><<He>> excitedly hops up from <<his>> seat. "So? Did we...?"
+      <br><br>
+      "Yes. Congratulations, my children, you've passed. Your union will be permitted, with the full support of myself and every other member of the order. The bishop will be informed at once, and your rings are already being prepared." <<gglove "Jordan">>
+      <br><br>
+      Robin barrels into you, hugging you with enough force to nearly knock you over. You hear a few gentle sobs, and find your own eyes watering. <<llltrauma>>
+      <br><br>
+    <<option 'CN'>>
+      约旦将你带到罗宾等候的房间。<<person1>><<He>>一见到你，便兴奋地从座位上跳了起来。“怎么样？我们……？”
+      <br><br>
+      “是的，我的孩子们，我在此向你们二位表示祝贺，你们通过了。在神殿所有兄弟姐妹的见证下，你们的结合将会得到主的认可。主教将会立刻知晓，你们的戒指也已经在准备了。”<<gglove "Jordan">>
+      <br><br>
+      罗宾飞扑而来，用尽全身力气抱住你，几乎要把你推倒。你听见几声轻微的抽泣，你的眼眶也湿润了。<<llltrauma>>
+      <br><br>
+  <</language>>
+  <<set $Romance.robin.temple.evaluation_day to -1>>
+  <<set $Romance.robin.temple.stage to 'approved'>>
+  <<npcincr "Jordan" love 5>>
+  <<trauma -24>>
+<</if>>
+<<deadwood-reblooms-robin-temple-promise-ready>>
+<<if _robinPromiseReady>>
+
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Altar'>><</lanLink>><br>
+<<else>>
+  <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Promise Altar
+<!-- 原版 passage：Sydney Temple Pure Pass / Sydney Temple Pure Ritual。仪式流程照原版。三人立誓时补上悉尼的参与。 -->
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<deadwood-reblooms-robin-temple-promise-ready>>
+<<if _robinPromiseReady>>
+  <<endevent>><<npc Robin 1>><<npc Jordan 2>><<person2>>
+  <<set _promiseGenitals to clone($worn.genitals), _promiseChastity to { any: playerChastity(), penis: playerChastity('penis'), vagina: playerChastity('vagina'), anus: playerChastity('anus') }, _promiseParasites to { vaginal: $vaginalchastityparasite, penile: $penilechastityparasite, anal: $analchastityparasite }>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan smiles. "While we wait for your rings, I'll ready the two of you for the ritual. Please undress fully." Robin shows some hesitation, but follows your lead.
+      <br><br>
+      <<if _promiseChastity.any and _promiseGenitals.origin is "temple">>
+        <<He>> produces a sinister bladed instrument from <<his>> robes and kneels in front of you. Seconds later, the belt lies ruined on the floor and your <<genitals 1>>
+        <<if $player.penisExist and $player.vaginaExist>>
+          are
+        <<else>>
+          is
+        <</if>>
+        once again exposed and vulnerable. <<He>> stands up, and approaches Robin.
+        <br><br>
+        <<if _promiseParasites.vaginal isnot 0>>
+          <span class="pink">With the chastity belt gone, the _promiseParasites.vaginal fall out of your vagina.</span>
+          <br>
+        <</if>>
+        <<if _promiseParasites.penile isnot 0>>
+          <span class="pink">With the chastity belt gone, the _promiseParasites.penile fall off of your penis.</span>
+          <br>
+        <</if>>
+        <<if _promiseParasites.anal isnot 0>>
+          <span class="pink">With the chastity belt gone, the _promiseParasites.anal fall out of your anus.</span>
+          <br>
+        <</if>>
+      <<else>>
+        With your chastity belt already removed, <<He>> moves right to Robin.
+      <</if>>
+      <br><br>
+    <<option 'CN'>>
+      约旦笑了笑。“在等待戒指期间，我会为你们准备好仪式。现在请脱掉所有衣物。”罗宾有些迟疑，但跟在你后头脱了衣服。
+      <br><br>
+      <<if _promiseChastity.any and _promiseGenitals.origin is "temple">>
+        <<He>>从斗篷里拿出一个不祥的片状物体，然后跪在了你的面前。瞬间，你的贞操带哐当落地，<<genitals 1>>
+        <<if $player.penisExist and $player.vaginaExist>>
+          被
+        <<else>>
+          被
+        <</if>>
+        再次脆弱地暴露在了空气中。<<He>>站起身来，随后走向了罗宾。
+        <br><br>
+        <<if _promiseParasites.vaginal isnot 0>>
+          <span class="pink">随着贞操带的解除，<<= maplebirch.auto(_promiseParasites.vaginal)>>从你的阴道中脱落。</span>
+          <br>
+        <</if>>
+        <<if _promiseParasites.penile isnot 0>>
+          <span class="pink">随着贞操带的解除，<<= maplebirch.auto(_promiseParasites.penile)>>从你的阴茎上脱落下来。</span>
+          <br>
+        <</if>>
+        <<if _promiseParasites.anal isnot 0>>
+          <span class="pink">随着贞操带的解除，<<= maplebirch.auto(_promiseParasites.anal)>>从你的肛门掉了出来。</span>
+          <br>
+        <</if>>
+      <<else>>
+        你的贞操带已经被拆掉，于是<<he>>走向了罗宾。
+      <</if>>
+      <br><br>
+  <</language>>
+  <<if playerChastity() and $worn.genitals.origin is "temple">>
+    <<set $worn.genitals.type.push("broken")>>
+    <<genitalsruined>>
+    <<if $vaginalchastityparasite isnot 0>>
+      <<set $vaginalchastityparasite to 0>>
+    <</if>>
+    <<if $penilechastityparasite isnot 0>>
+      <<set $penilechastityparasite to 0>>
+    <</if>>
+    <<if $analchastityparasite isnot 0>>
+      <<set $analchastityparasite to 0>>
+    <</if>>
+    <<if playerChastity("anus")>>
+      <<set $worn.genitals.anal_shield to 0>>
+    <</if>>
+  <</if>>
+  <<undress "ritual">>
+
+  <<person1>>
+  <<if $Romance.robin.temple.clasp_equipped and C.npc.Robin.chastity.anus is 'anal shield'
+    and C.npc.Robin.chastity.vagina is 'chastity belt' and C.npc.Robin.chastity.penis is 'chastity belt'>>
+    <<language>>
+      <<option 'EN'>>
+        Jordan kneels in front of <<person1>><<him>>, and seconds later, Robin's belt lies on the floor. <<He>> gasps, the sensation of being unrestricted taking <<him>> by surprise. <span class="lewd">You can see some signs of arousal already.</span> <<garousal>>
+        <br><br>
+      <<option 'CN'>>
+        约旦跪在了<<person1>><<him>>面前，瞬间罗宾的贞操带便掉在了地上。<<He>>吸了口气，被解放的触感令<<him>>吃了一惊。<span class="lewd">你能看出罗宾下体已经有些兴奋的迹象。</span><<garousal>>
+        <br><br>
+
+    <</language>>
+    <<arousal 50>>
+    <<set C.npc.Robin.chastity.anus to ''>><<set C.npc.Robin.chastity.vagina to ''>><<set C.npc.Robin.chastity.penis to ''>>
+    <<set $Romance.robin.temple.clasp_equipped to false>>
+  <</if>>
+  <<person2>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan produces a bell from <<person2>><<his>> robes and rings it four times. Robin quickly attempts to hide <<person1>><<his>> exposure with <<his>> hands. A moment later, four <<person2>><<monks>> enter the room. Two of them bear clear jars full of grey powder, and the other two bring in various cushions, blankets, and candles. They begin to place them on the table, and the candles are lit. All other lights in the room seem to become dimmer.
+      <br><br>
+      "Please lie on the altar," Jordan says, placing a hand on your shoulder. You comply, lying on your back, the blankets protecting you from the cold material underneath. The <<monks>> begin softly speaking, but you can't make out their words. "<<nnpc_Brother "Robin">> Robin. Please join the one you love on the altar. Take <<pher>> hands in yours, face to face." Robin hesitates, but complies.
+      <br><br>
+      <<person1>><<He>> climbs on top of you, taking your hands in <<his>> own. <<His>> face is becoming more red by the second as you both maintain eye contact, trying to ignore your mutual exposure.
+    <<option 'CN'>>
+      约旦从斗篷里拿出一枚铃铛摇响了四次，罗宾见了迅速用手遮住<<person1>><<his>>赤裸的身体。过了一会儿，四名<<person2>><<monks>>走进房间。其中二人手持一瓶装满灰色粉末的干净玻璃罐，另外两人则拿着各色的软垫，毯子和烛台。众人把东西都放在桌子上，随后点燃了烛台。房间里的其它灯瞬间显得昏暗起来。
+      <br><br>
+      "请躺在圣坛上。"约旦说着，把手搭在你的肩上。你照做躺下，身下柔软的毯子隔开了冰冷的台面。<<monks>>开始温柔低吟，但你听不清说些了什么。"罗宾<<nnpc_Brother "Robin">>，请和你的挚爱一起躺到圣坛上，握住你们的双手，面向对方。"罗宾迟疑了一瞬，但还是照做了。
+      <br><br>
+      <<person1>><<He>>压在你身上，握住你的手。当你们注视着对方时，<<his>>的脸又烧了起来，试着忽视你们彼此赤裸的身体。
+  <</language>>
+  <<takeHandholdingVirginity "Robin" `($robinromance is 1?"romantic":"consensual")`>>
+  <<language>>
+    <<option 'EN'>>
+      <br><br>
+      Jordan moves to touch something under the altar, and sets of ivory restraints emerge, binding your hands with Robin's. "As those wish to be bound, so do we bind them."
+      <br>
+      The <<person2>><<monks>> repeat Jordan's words. "So do we bind them."
+      <br>
+      "Here they lie, as two, as one."
+      <br>
+      "As two, as one."
+      <br>
+      "May this pardon, this promise, this vow hold fast, forever, as one."
+      <br>
+      "Forever, as one."
+      <br><br>
+      One of the <<person2>><<monks>> picks up one of the candles, holding it over Robin. "Should your love be pure, you will feel no pain." You both find your breathing becoming more laboured, and a heat begins to rise in you as Robin's bare body is pressed against yours. <<garousal>>
+      <br><br>
+      You see the candle above Robin melt at a faster rate. A drop of wax hits <<person1>><<his>> bare back. <<He>> flinches, but soon looks relieved. More wax begins to drip down, until it begins to drip from Robin onto you. It's very hot, <span class="gold">yet you feel no pain.</span>
+      <br><br>
+    <<option 'CN'>>
+      <br><br>
+      约旦在圣坛下触动了某个机关，只见一对象牙束手出现在眼前，你和罗宾的手随即被绑在了一起。“希望彼此缔结的爱人，我们就会如此将他们绑在一起。”
+      <br>
+      <<person2>><<monks>>重复着约旦的话：“我们就会如此将他们绑在一起。”
+      <br>
+      "躺在此处的，如两者，如一体。"
+      <br>
+      "如两者，如一体。"
+      <br>
+      "愿此种宽恕、此种承诺、此种誓约，恪守不渝。永远，如一。"
+      <br>
+      "永远，如一。"
+      <br><br>
+      一名<<person2>><<monks>>端起烛台，举到罗宾的上方，"如果你们的爱是纯净的，那将不会有痛楚。"听罢，你们的呼吸变得沉重了起来。当罗宾赤身裸体地压在你身上时，你的体内卷起了热浪。<<garousal>>
+      <br><br>
+      罗宾上方的蜡烛飞速地融化着。一滴蜡落下，烫在<<person1>><<his>>光滑的脊背上。<<He>>微微一缩，但很快便放松下来。更多的蜡随之滴落，顺着罗宾的腰肢流到了你的身上。蜡滴很烫，<span class="gold">但你一点也不疼。</span>
+      <br><br>
+
+  <</language>>
+  <<arousal 100>>
+  <<loveicon 'hug'>><<lanLink ['Forever, as one', '永远，如一'] 'Deadwood Reblooms Robin Temple Promise End'>><<set $Romance.robin.temple.stage to 'promised'>><<set $Romance.robin.temple.templePromised to 'Robin'>><<set $Romance.robin.temple.chastity_timer to 30>><<set $player.virginity.temple to true>><<set $virginityProtected to true>><<world_corruption 'hard' -1>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      The ceremony cannot continue. You need to speak to Jordan and Robin again.
+    <<option 'CN'>>
+      仪式现在无法继续。你需要再与约旦和罗宾谈谈。
+  <</language>>
+  <<clotheson>><<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Promise End
+<!-- 原版 passage：Sydney Temple Pure Ritual 2 / Sydney Temple Pure Sex / Sydney Temple Pure Sex Finish。流程与结算照原版。罗宾的性爱台词按其人设重写（原版爱语为 "I love you."，不是悉尼的 "I really, really love you."）。 -->
+
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<if $Romance.robin.temple.stage is 'promised' and $Romance.robin.temple.templePromised is 'Robin'>>
+  <<endevent>><<npc Robin 1>><<npc Jordan 2>><<person2>>
+
+  <<language>>
+    <<option 'EN'>>
+      As the wax continues to pour down, it quickly slides off of you and onto the altar. One of the <<person2>><<monks>> begins to collect it in an empty jar. "Release." The restraints retract, freeing you. The <<monks>> help you up, putting you in a sitting position on the edge of the altar.
+      <br><br>
+      "The ritual is done," Jordan says, "but there's just one final step. We must prepare you for your new chastity exams." A <<monk>> approaches you with a jar of grey powder. <<He>> opens it, begins to rub it on your <<genitals>>. You turn away, and see Robin getting the same treatment from another <<monk>>. After a moment, they scrape the powder away into the jar of melted wax. It begins to sparkle.
+      <br><br>
+      "This powder will be used in your exams from now on," Jordan explains as another <<monk>> hands <<him>> a small box. <<He>> opens it, revealing two silver rings. <<He>> gingerly places one on your ring finger, and the other on Robin's.
+      <br><br>
+      "You are bound. Congratulations again." You notice a pair of <<monks>> folding your clothes, before placing them on the altar. "We will give you two some... privacy, and clean up when you're done. The cushions and blankets will be burned to remove any impurities from this site. What you do now, the order will be blinded to." Jordan gives you both a gentle smile, and begins to leave with the other <<monks>>. "I hope you both find happiness in this decision."
+      <br><br>
+      You're left alone with Robin, hearing the doors lock. <<person1>>"S...so this is it?" Robin looks to you, still attempting to keep <<person1>><<his>> eyes off your body.
+      <br><br>
+      <<if $speech_attitude is "meek">>
+        "I... I think so. Are you ready?" you ask quietly.
+      <<elseif $speech_attitude is "bratty">>
+        "About time. Ready?" you ask.
+      <<else>>
+        "I think so. Are you ready?" you ask.
+      <</if>>
+      <br>
+      Robin smiles at you. "I'm ready." <<He>> wraps <<his>> arms around you and kisses you. You both fall back onto the cushioned altar.
+    <<option 'CN'>>
+      蜡烛融化流淌，顺着你的身子滴在了圣坛上。一名<<person2>><<monks>>拿出一个空罐子，收集起蜡液。"松开吧。"束手收起，将你们的手解放。<<monks>>帮你俩直起身，让你们坐在了圣坛的边上。
+      <br><br>
+      "仪式结束了，"约旦朝你们点了点头，"但还有最后一个步骤。我们必须为你们准备全新的贞洁测试。" 一个手拿盛有灰色粉末玻璃罐的<<monk>>向你们走来。<<He>>将罐子打开，把粉末涂抹到你的<<genitals>>上。你扭头，只见罗宾也正被做同样的事。不久，<<monk>>们把粉末刮进滚烫的蜡滴罐里，一瞬间粉液相触，火花闪现。
+      <br><br>
+      "从现在起，这些粉末将会用在你们的贞操测试中。"约旦一边解释，一边接过另一个<<monk>>递过来的小盒子。<<He>>打开盒盖，两枚银戒正躺在中央。<<He>>温柔地将戒指分别戴在你和罗宾的手指上。
+      <br><br>
+      "你们正式结为伴侣了，再次向你们二位表示祝贺。"你注意到一对<<monk>>整理好你们的衣服，放在一旁的圣坛上。"我们会给你二人一些……私密空间，在你们完事后再来清扫干净。这些软垫和毯子都将会被烧毁，以去除任何留在此处的不洁之物。你们在这里做的任何事情都不会被其他同修知道。"约旦朝你们温和一笑，和其他<<monks>>一起离开了。"希望你们通过这个决定找到彼此的幸福。"
+      <br><br>
+      门咔哒上锁，你和罗宾被留在了屋内。"所……所以，我们现在是可以……? "罗宾看着你，依旧有意避免瞟到你赤裸的身体。<<person1>>
+      <br><br>
+      <<if $speech_attitude is "meek">>
+        "我……我想是的。你准备好了吗？"你悄声问道。
+      <<elseif $speech_attitude is "bratty">>
+        "是时候了，你准备好了吗？"你问道。
+      <<else>>
+        "我可以，你准备好了吗？"你问道。
+      <</if>>
+      <br>
+      罗宾绽开笑容。"我准备好了。"<<He>>将你拥进怀里，亲吻着你的身体。你们双双躺倒在软垫铺好的圣坛上。
+
+  <</language>>
+  <<takeKissVirginity "Robin" `($robinromance is 1?"loveInterest":"romantic")`>>
+  <<language>>
+    <<option 'EN'>>
+      <br><br>
+      You've gained the <span class="blue">Rite of Promise: Robin</span> trait.
+      <br><br>
+    <<option 'CN'>>
+      <br><br>
+      你获得了<span class="blue">承诺仪式：罗宾</span>特质。
+      <br><br>
+
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      The ceremony cannot continue. You need to speak to Jordan and Robin again.
+    <<option 'CN'>>
+      仪式现在无法继续。你需要再与约旦和罗宾谈谈。
+  <</language>>
+<</if>>
+<br><br>
+<<if $Romance.robin.temple.templePromised is 'Robin'>>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Sex'>><<endevent>><<npc Robin>><<person1>><<set $sexstart to 1>><</lanLink>><br>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the temple quarters', '返回神殿宿舍'] 'Temple Quarters'>><<clotheson>><<endevent>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Promise Sex
+<<run statusCheck('Robin')>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>><<set $Romance.robin.temple.intimacy_active to true>>
+  <<set $Romance.robin.temple.intimacy_day to Time.days>><<set $Romance.robin.temple.intimacy_count += 1>>
+  <<npc Robin>><<person1>>
+  <<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<maninit>><<npcexpose>>
+  <<set $enemytrust += 500>><<set $enemyarousalmax to 600>>
+  <<language>>
+    <<option 'EN'>>
+      You get <<him>> down onto the cushions and <<his>> robe comes open under your hands before you have decided anything. <<He>> is already hard against your hip, already wet where your thigh presses between <<his>>, and <<he>> makes a small, mortified sound when <<he>> notices you can tell.
+      <br><br>
+      <span class="lewd">The wax on the altar is still warm. <<He>> keeps one hand knotted in the blanket and the other on your shoulder, gripping harder each time you move, and when you finally slide into <<him>> <<his>> whole body arches off the cushion and <<he>> bites down on <<his>> own lip to keep quiet — because the monks are right outside the door, and both of you know it.</span>
+    <<option 'CN'>>
+      你把<<him>>放倒在软垫上，还没决定要做什么，<<his>>袍子就在你手底下散开了。<<He>>早就硬着，抵在你胯上。你的大腿挤进<<his>>两腿之间时那里已经湿了，<<he>>发现你察觉到了，喉咙里漏出一声难堪的轻响。
+      <br><br>
+      <span class="lewd">圣坛上的蜡还烫着。<<He>>一只手死死攥着毯子，另一只手扣在你肩上，你每动一下<<he>>就攥紧一分。你真正进入<<him>>的那一刻，<<his>>整个身子从软垫上弓了起来，<<he>>咬住自己的嘴唇不让自己出声——修道士们就在门外，这一点你们都很清楚。</span>
+  <</language>>
+<</if>>
+<<if $Romance.robin.temple.intimacy_active>>
+  <<set $enemyanger to -10>>
+  <<effects>><<effectsman>><<man>><<stateman>>
+  <br><br>
+  <<actionsman>>
+  <<if _combatend>>
+    <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Sex Finish'>><</lanLink>></span><<nexttext>>
+  <<else>>
+    <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Sex'>><</lanLink>></span><<nexttext>>
+  <</if>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the temple', '返回神殿'] 'Temple'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Promise Sex Finish
+<<effects>>
+<<if $Romance.robin.temple.intimacy_active>>
+<!-- 原版 passage：Sydney Temple Pure Sex Finish。分支、着装恢复与返回顺序照原版，台词全部按罗宾的人设重写。 -->
+  <<if maplebirch.combat.climax>>
+    <<ejaculation>>
+    <<language>>
+      <<option 'EN'>>
+        Robin collapses onto you, still twitching every time <<he>> breathes out, and you can feel <<him>> clenching around you in slow aftershocks. "That... that was..." <<He>> never finishes the sentence. You lie on the altar with <<him>> for a while, sticky and not caring, until <<his>> breathing comes back down.
+        <br><br>
+        "I love you," <<he>> says at last, into your shoulder, and then goes quiet like <<he>> is checking whether <<he>> meant it. <<He>> kisses your cheek. "Next time, can we... not have an audience outside the door?"
+        <br>
+        Robin reluctantly separates from you. <<tearful>> you help <<him>> stand from the altar.
+        <br><br>
+      <<option 'CN'>>
+        罗宾整个人瘫在你身上，每呼出一口气都还在轻轻打颤。<span class="lewd">余韵退得很慢，你能感觉到<<him>>一下一下地绞着你。</span>“这……这是……”<<he>>始终没把这句话说完。你陪<<him>>在圣坛上又躺了一阵，身上黏着，谁也没去管，直到<<his>>呼吸慢慢平下来。
+        <br><br>
+        “我爱你。”<<he>>终于埋在你肩上说，说完又安静了一会儿，像是在确认自己是不是真的说出口了。<<He>>吻了吻你的脸颊。“下次……能不能别让门外站着一群人？”
+        <br>
+        罗宾不情愿地从你身上离开。<<tearful>>你帮<<him>>从圣坛上站了起来。
+        <br><br>
+    <</language>>
+  <<elseif $enemyhealth lte 0>>
+    <<language>>
+      <<option 'EN'>>
+        <<if $enemyarousal gte ($enemyarousalmax / 5) * 2>>
+          Robin lets out a pained moan, and quickly covers <<his>> mouth to stifle it. <<He>> looks down in shame. "I... I think that's enough for me..."
+        <<else>>
+          "W-wait! Please, that..." Robin clings to you. "Th-that really hurt. I mean, I... I still kind of liked it, but..." <<His>> face flushes, and <<he>> looks away. "C...can we finish this another time?"
+        <</if>>
+      <<option 'CN'>>
+        <<if $enemyarousal gte ($enemyarousalmax / 5) * 2>>
+          罗宾漏出一丝痛苦的呻吟，然后迅速用手捂住了自己的嘴巴。<<He>>羞愧地埋下了头，“我……我到这里就好……”
+        <<else>>
+          “等，等一下！求你，那个……”罗宾紧紧抱着你，“那、那真的有点痛……我的意思是，我还是很喜欢的，但……”<<his>>脸红了，看向一边，“能……能不能下次再做完？”
+        <</if>>
+    <</language>>
+    <<npcincr Robin lust 5>><<gglust 'Robin'>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        Robin stays folded against you for a while, <<his>> thighs still trembling, and pushes <<his>> hair out of <<his>> eyes with a hand that is not quite steady. "It's not that I didn't..." <<he>> starts, then stops, going red. "I liked it. That's the problem. Ask me again tomorrow and I'll say yes."
+        <br><br>
+        <<He>> takes your hand and puts it on <<his>> chest so you can feel how fast <<his>> heart is still going, then lets go and reaches for <<his>> robes. <<tearful>> you help <<him>> stand from the altar.
+      <<option 'CN'>>
+        罗宾在你怀里蜷了一阵，两条腿还在抖。<<he>>抬手把额前的头发拨开，那只手都不太稳。“不是说我不……”<<he>>开了个头就停住，脸红得更厉害。“我喜欢。问题就出在这儿。明天再问我，我会答应的。”
+        <br><br>
+        <<He>>把你的手按在<<his>>胸口上，让你感觉那里的心跳还没缓下来，然后才放开你去够袍子。<<tearful>>你帮<<him>>从圣坛上站了起来。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<if $enemyarousal gte ($enemyarousalmax / 5) * 2>>
+          "S...stop? But I..." <<he>> stammers off while still clinging on to you. "O-okay..."
+        <<else>>
+          Robin looks at you nervously. "Did I... did I do something wrong?"
+        <</if>>
+      <<option 'CN'>>
+        <<if $enemyarousal gte ($enemyarousalmax / 5) * 2>>
+          “不……不做了？可是我……”<<he>>仍紧紧拥着你，话说到一半就断了，“好，好吧……”
+        <<else>>
+          罗宾紧张地看着你。“我……我做错什么了吗？”
+        <</if>>
+    <</language>>
+    <<npcincr Robin lust 5>><<set maplebirch.get('Romance').robin.temple.faith += 2>><<gglust 'Robin'>><<gconviction 'Robin'>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        Robin lets you settle <<him>> back down and waits, hands still open on the blanket, until <<he>> is sure you are not going to start again. "It's fine," <<he>> says, too quickly. "I meant it — whenever you want, and stop whenever you want. That's the whole point."
+        <br><br>
+        <<He>> says it like a vow, which is roughly what it is. <<He>> tucks <<himself>> back into <<his>> robes and kisses you once, carefully, before <<he>> stands. <<tearful>> you help <<him>> stand from the altar.
+      <<option 'CN'>>
+        罗宾让你把<<him>>放回去，双手还摊在毯子上，一直等到确认你不会再继续。“没关系的。”<<he>>说得太快了。“我是当真的——你想要的时候就要，想停的时候就停，这才是我发誓的意思。”
+        <br><br>
+        <<He>>说这话的口气像在立誓，事实上差不多就是。<<He>>把自己收进袍子里，站起来之前先小心地吻了你一下。<<tearful>>你帮<<him>>从圣坛上站了起来。
+    <</language>>
+  <</if>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      You retrieve your neatly folded clothing, and Robin does the same. "It still doesn't feel real," <<he>> says quietly. "That we can just... be together." <<He>> places <<his>> head on your shoulder.
+    <<option 'CN'>>
+      你拿回整齐叠放的衣物穿好，罗宾也照做着。“还是觉得不太真实，”<<he>>轻声说道，“我们竟然真的可以……就这样在一起。”<<He>>把额头轻轻抵在你的肩头。
+  <</language>>
+  <<storeon 'ritual'>><<clotheson>><<endcombat>>
+  <<set $Romance.robin.temple.intimacy_active to false>>
+  <<npc Robin>><<person1>>
+<</if>>
+<<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Return'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Promise Return
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You exit the room, hand-in-hand with Robin. Jordan sees you and smiles again.
+    <br><br>
+    You take a seat with Robin on a pew, and simply hold each other.
+  <<option 'CN'>>
+    你和罗宾手牵手走出房间。约旦见了，又朝你们微笑起来。
+    <br><br>
+    你和罗宾在长椅上落座，只是相拥着。
+<</language>>
+<<pass 15>>
+<br><br>
+<<templeicon 'quarters'>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>

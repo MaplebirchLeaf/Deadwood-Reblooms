@@ -1,0 +1,435 @@
+:: Deadwood Reblooms Temple Duties Widgets [widget]
+<<widget 'deadwood-reblooms-temple-duty-check'>>
+  <<if !maplebirch.get('Temple')?.duties or !$Temple.duties>>
+    <<set _duty_senior to false, _field_outing_expired to false, _duty_bishop to false>>
+    <<set _dutySafe to false>>
+    <<set _dutyAccess to false>>
+    <<set _dutyOffice to false>>
+    <<set _dutyToday to false>>
+    <<set _dutyReport to false>>
+    <<exit>>
+  <</if>>
+  <<silently>>
+    <!-- 宿舍之后变脏也保留已登记的轮值与调查。 -->
+    <<set _dutyAccess to $Temple.duties.quarters_ready or $Temple.duties.enrolled
+      or $Temple.duties.duties gt 0 or $Temple.duties.case or Object.keys($Temple.duties.reports).length>>
+    <<set _duty_senior to ['monk', 'priest'].includes($temple_rank)>>
+    <<set _dutySafe to ($temple_rank is 'initiate' or _duty_senior)
+      and _dutyAccess
+      and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
+      and !$replayScene and !$statFreeze and !$frozenValues and $exposed lte 0
+      and $stress lt $stressmax and !isPregnancyEnding()>>
+    <<set _dutyOffice to _dutySafe and C.npc.Jordan.init is 1
+      and $daily.jordanMissing isnot 1 and Time.hour gte 9 and Time.hour lt 18
+      and !['night', 'dusk'].includes(Time.dayState)
+      and !(Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13)>>
+    <<set _dutyToday to _dutyOffice and $Temple.duties.enrolled
+      and $Temple.duties.duty_day isnot Math.floor(Time.days)>>
+    <<set _dutyReport to _dutyOffice and $Temple.duties.case
+      and ($Temple.duties.case.stage is 'report'
+      or ($Temple.duties.case.stage is 'combat' and !$combat))>>
+    <<set _field_outing_expired to ['crate', 'ritual'].includes($Temple.duties.case?.id) and $Temple.duties.case.stage is 'field'
+      and $Temple.duties.case.clues.includes('departed')
+      and !$Temple.duties.case.clues.includes('party-day:' + Math.floor(Time.days))>>
+    <<set _dutyNext to ''>>
+    <<for _caseId range ['echo', 'roots', 'crate', 'ritual']>>
+      <<if !_dutyNext and !$Temple.duties.rewards.includes(_caseId)>>
+        <<set _dutyNext to _caseId>>
+      <</if>>
+    <</for>>
+    <<if $Temple.duties.duties is 0 and !Object.keys($Temple.duties.reports).length and !$Temple.duties.rewards.length>>
+      <<set _dutyNext to ''>>
+    <</if>>
+    <<set _roofReady to $Temple.duties.archive.roof gte 0 and Time.days gte $Temple.duties.archive.roof>>
+    <<set _shelvesReady to $Temple.duties.archive.shelves gte 0 and Time.days gte $Temple.duties.archive.shelves>>
+    <<set _studyMinutes to (_roofReady and _shelvesReady ? 20 : 30) - ($Temple.duties.archive.sorted gte 3 ? 5 : 0)>>
+    <!-- 首次如实完成后保留资历，后续回访的退出与失败不撤销。 -->
+    <<set _dutyTrained to $Temple.duties.rewards.includes('roots')>>
+    <<set _dutyFieldwork to $Temple.duties.rewards.includes('crate')>>
+    <<set _duty_bishop to _dutySafe and _duty_senior and $Temple.duties.enrolled and Boolean($per_npc?.bishop)
+      and ($temple_confessor_intro or ['accepted', 'reported'].includes($Temple.duties.bishop) or $Temple.duties.manor isnot 'none')>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-action' 'container'>>
+  <<set $_dutyBody to _contents>>
+  <<set $_dutyMinutes to _args[1]>>
+  <<set $_dutyTarget to _args[2]>>
+  <<set $_dutyPartners to Array.isArray(_args[3]) ? clone(_args[3]) : (_args[3] ? [_args[3]] : [])>>
+  <<set $_dutyUsed to false>>
+  <<set $_dutySource to $passage, $_dutyLocation to $location>>
+  <<capture $_dutyBody $_dutyMinutes $_dutyTarget $_dutyPartners $_dutyUsed $_dutySource $_dutyLocation>>
+    <<lanLink _args[0]>>
+      <<deadwood-reblooms-temple-duty-check>>
+      <<set $_dutyGuests to true>>
+      <<for _guest range $_dutyPartners>>
+        <<deadwood-reblooms-temple-field-guest-check _guest $_dutyMinutes>>
+        <<if !_field_guest_free>>
+          <<set $_dutyGuests to false>>
+        <</if>>
+      <</for>>
+      <<if !$_dutyUsed and _dutySafe and $_dutyGuests
+          and $passage is $_dutySource and maplebirch.passage.title is $_dutySource and $location is $_dutyLocation>>
+        <<set $_dutyUsed to true>>
+        <<set $_dutyStarted to Time.date.timeStamp>>
+        <<pass $_dutyMinutes>>
+        <<deadwood-reblooms-temple-duty-check>>
+        <<for _guest range $_dutyPartners>>
+          <<deadwood-reblooms-temple-field-guest-check _guest 0>>
+          <<if !_field_guest_free>>
+            <<set $_dutyGuests to false>>
+          <</if>>
+        <</for>>
+        <<if $passage is $_dutySource and $location is $_dutyLocation
+            and Time.date.timeStamp gte $_dutyStarted + $_dutyMinutes * 60
+            and !$nextPassageCheck and _dutySafe and $_dutyGuests>>
+          <<print $_dutyBody>>
+          <<if $_dutyTarget is undefined>><<set $Temple.duties.feedback to $_dutySource>><</if>>
+          <<deadwood-reblooms-passage-after-action $_dutySource $_dutyTarget>>
+        <<else>>
+          <<deadwood-reblooms-passage-after-action $_dutySource>>
+        <</if>>
+      <</if>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-feedback' 'container'>>
+  <<if $Temple?.duties?.feedback is $passage>>
+    <<unset $Temple.duties.feedback>>
+    <<print _contents>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-finish'>>
+  <<set _shift_complete to $Temple.duties.enrolled and $Temple.duties.duty_day isnot Math.floor(Time.days)>>
+  <<if _shift_complete>>
+    <<set $Temple.duties.duty_day to Math.floor(Time.days), $Temple.duties.note to _args[0]>>
+    <<set $Temple.duties.duties += 1>>
+    <<grace _args[1]>><<money _args[2] 'templeDuty'>><<famegood 2 null true>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if _temple_menu is 'pray' and _dutyOffice>>
+    <<icon 'temple/duties-book.png'>>
+    <<lanLink ['Check the temple duties book', '查看神殿职务簿'] 'Deadwood Reblooms Temple Office'>>
+    <</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-quarters'>>
+  <!-- 记录与转告放在实际宿舍入口，避免日志等共享检查提前消耗这次契机。 -->
+  <<if maplebirch.get('Temple')?.duties and $Temple.duties and !$Temple.duties.quarters_ready
+      and ['initiate', 'monk', 'priest'].includes($temple_rank) and $temple_quarters gte 50
+      and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
+      and !$replayScene and !$statFreeze and !$frozenValues and $exposed lte 0
+      and $stress lt $stressmax and !isPregnancyEnding()>>
+    <<set $Temple.duties.quarters_ready to true>>
+    <<if !$Temple.duties.enrolled>>
+      <<lanSwitch 'An attendant looks over the clean bunks and nods. "Thank you. Jordan could use another pair of hands with the daily duties. Ask in the hall if you want to help."' '一名侍从看了看整理干净的床铺，点点头。“辛苦了。约旦那边的日常职务也缺人手。你要是愿意帮忙，可以去大厅问问。”'>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-place'>>
+  <<set $outside to 0>>
+  <<set $location to 'temple'>>
+  <<sydneySchedule>>
+  <<temple_effects>>
+  <<effects>>
+  <<deadwood-reblooms-temple-duty-check>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-back'>>
+  <<getouticon>>
+  <<lanLink ['Return to the duties desk', '返回职务桌'] 'Deadwood Reblooms Temple Office'>>
+  <</lanLink>>
+  <br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-hall-back'>>
+  <<getouticon>>
+  <<lanLink ['Return to the hall', '返回大厅'] 'Temple'>>
+  <</lanLink>>
+  <br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-book-body'>>
+  <<if !$Temple.duties.enrolled>>
+    <<socialiseicon 'ask'>>
+    <<deadwood-reblooms-temple-duty-action `['Ask Jordan for duties (0:10)', '向约旦申请职务 (0:10)']` 10 'Deadwood Reblooms Temple Task Done'>>
+      <<if !$Temple.duties.enrolled>>
+        <<set $Temple.duties.enrolled to true>>
+        <<set $Temple.duties.note to 'joined'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>>
+    <br>
+  <<else>>
+    <<if $temple_rank is 'initiate' and $grace gte 100>>
+      <<templeicon 'trial'>><<lanLink ['Ask Jordan about the vigil', '向约旦询问守夜试炼'] 'Temple Vigil Inquire'>><<endevent>><</lanLink>><br>
+    <</if>>
+    <<if _dutyToday and Time.hour * 60 + Time.minute lte 17 * 60>>
+      <<icon 'temple/duties-book.png'>>
+      <<lanLink ['Choose today\'s shift', '选择今日值班职务'] 'Deadwood Reblooms Temple Shift'>>
+      <</lanLink>>
+      <br>
+    <</if>>
+    <<icon 'temple/records-room.png'>>
+    <<lanLink ['Visit the old records room', '去旧资料室'] 'Deadwood Reblooms Temple Archive'>>
+    <</lanLink>>
+    <br>
+    <<if _dutyReport>>
+      <<socialiseicon 'ask'>>
+      <<lanLink ['Report to Jordan', '向约旦汇报'] 'Deadwood Reblooms Temple Report'>>
+      <</lanLink>>
+      <<if $Temple.duties.case?.id>>
+        — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>>
+      <</if>>
+      <br>
+    <<elseif $Temple.duties.case?.stage is 'field'>>
+      <<icon 'temple/duties-book.png'>>
+      <<lanLink ['Review assignment', '查看委托说明'] 'Deadwood Reblooms Temple Case Brief'>>
+      <</lanLink>>
+      <<if $Temple.duties.case?.id>>
+        — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>>
+      <</if>>
+      <br>
+    <<elseif !$Temple.duties.case and _dutyNext and !$Temple.duties.reports[_dutyNext]>>
+      <<socialiseicon 'ask'>>
+      <<lanLink ['Ask what needs investigating', '询问需要调查的事情'] 'Deadwood Reblooms Temple Case Brief'>>
+      <</lanLink>>
+      — <<deadwood-reblooms-temple-case-title _dutyNext>>
+      <br>
+    <</if>>
+    <<for _retryId range ['echo', 'roots', 'crate', 'ritual']>>
+      <<deadwood-reblooms-temple-case-availability _retryId true>>
+      <<if _case_available>>
+        <<capture _retryId>>
+          <<socialiseicon>>
+          <<deadwood-reblooms-temple-duty-action `_case_witness_followup ? ['Follow up with the witness (0:05)', '回访证人 (0:05)'] : ['Retry the assignment (0:05)', '重新接取委托 (0:05)']` 5 'Deadwood Reblooms Temple Case Accepted'>>
+            <<deadwood-reblooms-temple-case-take _retryId true>>
+          <</deadwood-reblooms-temple-duty-action>>
+          — <<deadwood-reblooms-temple-case-title _retryId>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-duty-rest-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if _dutySafe and $Temple.duties.enrolled and $location is 'temple'
+      and $Temple.duties.rest_day isnot Math.floor(Time.days)
+      and ($pain gt 0 or $tiredness gt 0 or $stress gt 0)>>
+    <<bedicon>>
+    <<deadwood-reblooms-temple-duty-action `['Warm up and have your cuts dressed (0:30)', '暖一暖身子，包扎伤口 (0:30)']` 30 'Deadwood Reblooms Temple Rest'>>
+      <<if $Temple.duties.rest_day isnot Math.floor(Time.days)>>
+        <<set $Temple.duties.rest_day to Math.floor(Time.days)>>
+        <<set $Temple.duties.note to 'rested'>>
+        <<pain -8>>
+        <<tiredness -12>>
+        <<stress -6>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>>
+    <<lpain>>
+    <<ltiredness>>
+    <<lstress>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-case-title'>>
+  <<switch _args[0]>>
+    <<case 'echo'>>
+      <<lanSwitch 'Knocking after lights-out' '熄灯后的敲击'>>
+    <<case 'roots'>>
+      <<lanSwitch 'Roots beneath the records' '卷宗下的根须'>>
+    <<case 'crate'>>
+      <<lanSwitch 'The returned donation crate' '退回的捐赠箱'>>
+    <<case 'ritual'>>
+      <<lanSwitch 'Chanting beyond the shore' '湖岸外的祷声'>>
+  <</switch>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Office
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_dutyOffice>>
+  <<if !_dutyAccess>>
+    <<lanSwitch 'The duties book is closed to you for now. There is still work to finish in the quarters upstairs.' '你暂时还不能接下这里的职务。楼上的宿舍还有活没干完。'>>
+  <<else>>
+    <<lanSwitch 'The duties book is closed. The next clerk will take over during the day, outside Sunday mass.' '职务簿合上了。下一班侍从会在白天、周日弥撒以外的时段接待。'>>
+  <</if>><br><br>
+  <<deadwood-reblooms-temple-duty-hall-back>>
+  <<exit>>
+<</if>>
+<<npc Jordan>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    A ring of keys rests on the duties book. Jordan looks up from a note left by the last shift. "Ah, my child. If you have a moment, would you see what still needs doing?" The <<nnpc_title 'Jordan'>> turns the book towards you.
+  <<option 'CN'>>
+    职务簿上搁着一串钥匙。约旦正看上一班留下的便条，见你来了，便抬起头。“啊，孩子。你若有空，能帮我看看还有哪些活没做完吗？”说着便把簿子转向你。
+<</language>>
+<br><br>
+<<deadwood-reblooms-card 'Duties book' '职务簿'>>
+  <<deadwood-reblooms-temple-duty-book-body>>
+<</deadwood-reblooms-card>>
+<br>
+<<deadwood-reblooms-temple-duty-rest-link>>
+<<deadwood-reblooms-temple-duty-hall-back>>
+
+:: Deadwood Reblooms Temple Shift
+<<deadwood-reblooms-temple-duty-place>>
+<<npc Jordan>>
+<<person1>>
+<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>
+<<if !_dutyToday or Time.hour * 60 + Time.minute gt 17 * 60>>
+  <<deadwood-reblooms-temple-duty-back>>
+  <<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The clerk has marked the jobs that still need doing. Someone has set a tray of smoky lamps beside the open book. Jordan shifts the tray so you can read the list. "Take one, child. Leave a note for whoever comes after you."
+  <<option 'CN'>>
+    侍从在簿上圈出了还没做完的活。打开的簿子旁，摆着一托盘玻璃熏黑的灯。约旦挪开托盘，让你看清清单。“选一件吧，孩子。记得给下一班留句话。”
+<</language>>
+<br><br>
+<<icon 'temple/delivery-records.png'>>
+<<deadwood-reblooms-temple-duty-action `['Count the bowls and trace the receipt (0:45)', '清点碗并核对收据 (0:45)']` 45>>
+  <<deadwood-reblooms-temple-duty-finish 'accounts' 2 2500>>
+  <<if _shift_complete>>
+    <<mathsskill 2>>
+  <</if>>
+<</deadwood-reblooms-temple-duty-action>>
+<<gmaths>>
+<<gggrace>><br>
+<<socialiseicon>>
+<<deadwood-reblooms-temple-duty-action `['Air the blankets and leave a handover (1:00)', '晾开毯子，留下交接记录 (1:00)']` 60>>
+  <<deadwood-reblooms-temple-duty-finish 'blankets' 2 3000>>
+  <<if _shift_complete>>
+    <<housekeeping 2>>
+    <<tiredness 3>>
+  <</if>>
+<</deadwood-reblooms-temple-duty-action>>
+<<ghousekeeping>>
+<<gggrace>>
+<<gtiredness>><br><br>
+<<templeicon 'altar'>>
+<<deadwood-reblooms-temple-duty-action `['Clean and refill the vigil lamps (0:35)', '清理并添满守夜用灯 (0:35)']` 35>>
+  <<deadwood-reblooms-temple-duty-finish 'lamps' 3 1800>>
+  <<if _shift_complete>><<housekeeping 1>><</if>>
+<</deadwood-reblooms-temple-duty-action>><<ghousekeeping>><<ggggrace>><br><br>
+<<deadwood-reblooms-temple-duty-back>>
+
+:: Deadwood Reblooms Temple Task Done Widgets [widget]
+<<widget 'deadwood-reblooms-temple-duty-task-note'>>
+  <<set _dutyAid to maplebirch.get('Finance')?.donations?.state.aid?.temple>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'joined'>>
+          Jordan adds your name to the duties book. "Come when you're free. Keep school and your other commitments in order." <<He>> gives you the key to the old records room. "Take a handover with the attendant first. They'll show you what needs doing."
+        <<case 'accounts'>>
+          <<if _dutyAid?.signed_at != null>>
+            The signed relief receipt is clipped to the kitchen list. You keep the food and blanket entries separate from the kitchenware count, then check the bowls still wrapped beside the door. The delivery is complete; some of it has not been shelved.
+          <<elseif $Temple.duties.duties gte 6>>
+            You check the kitchen doorway before starting the count. The missing bowls are still wrapped there. You enter the delivered and stored amounts in separate columns so the next shift can find them.
+          <<else>>
+            The missing bowls are still wrapped beside the kitchen door. You count them twice before correcting the receipt. The clerk shows you where the handover is kept.
+          <</if>>
+          Jordan initials your handover; your payment is placed beside it.
+        <<case 'blankets'>>
+          <<if Weather.precipitation is 'rain'>>
+            Rain keeps you from using the outside line. You spread the blankets over the empty bunks and leave space between them. The next clerk checks your note before setting aside the dry bundles for visitors.
+          <<else>>
+            You carry the damp blankets to the line, then mark the shelf so they will not be mixed with the dry bundles. By the time the next clerk arrives, the outer folds are already drying.
+          <</if>>
+          Jordan leaves your payment with the completed list.
+      <<case 'lamps'>>
+        Soot comes away in strips. You trim the wicks and set a lamp aside when its base rocks on the table. Jordan strikes a match and watches the nearest wick catch. "That will see someone through a long night, child." The payment is tucked into the handover book.
+        <<case 'sorted'>>
+          <<switch $Temple.duties.archive.sorted>>
+            <<case 1>>You separate the first damp leaves with a thin knife. Their edges stay caught together until you ease them onto dry sheets. The page numbers are faint, but legible.
+            <<case 2>>This batch contains plans and folded delivery slips. You lay them flat and match the torn edges without filling any gaps in the writing.
+            <<default>>The last leaves are dry enough to handle. You number their sleeves and return the references to the bound volumes. A clerk finds the right page without having to empty the box.
+          <</switch>>
+          <<if $Temple.duties.rewards.includes('crate')>>You leave a slip marking the receipts you checked in the crate investigation.<</if>>
+        <<case 'funded'>>
+          Your payment and its purpose are written on the receipt. Jordan files the contractor's copy separately from the kitchen accounts. The work has been arranged; the completion date is recorded with the estimate.
+        <<case 'unpaid'>>
+          The payment could not be completed. The clerk leaves the agreement unsigned.
+      <</switch>>
+    <<option 'CN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'joined'>>
+          约旦把你的名字添进职务簿。“有空时来。学校和其他事情，也要安排妥当。”<<He>>交给你旧资料室的钥匙。“先跟侍从接一班活吧。让对方告诉你，要做些什么。”
+        <<case 'accounts'>>
+          <<if _dutyAid?.signed_at != null>>
+            签过字的救济收据夹在厨房清单上。你把食物、毯子与餐具的数量分栏核对，再清点仍包在门边的碗。东西已经送齐，只是有一部分还没入架。
+          <<elseif $Temple.duties.duties gte 6>>
+            开始清点前，你先去看了厨房门边。少的碗果然还包在那里。你把送到的数量与入库的数量分栏写下，方便下一班查找。
+          <<else>>
+            少的碗还包在厨房门边。你数了两遍，才更正收据。侍从给你指出交接簿放在哪里。
+          <</if>>
+          约旦在交接记录上签字，把报酬放在旁边。
+        <<case 'blankets'>>
+          <<if Weather.precipitation is 'rain'>>
+            外面还在下雨，没法用晾衣绳。你把毯子铺在空床上，彼此留出空隙。下一班先看过便条，再把干燥的捆包留给访客。
+          <<else>>
+            你把湿毯子搬到晾衣绳上，在货架做了标记，免得与干毯子混在一起。下一班来时，外面的几层已经开始干了。
+          <</if>>
+          约旦把报酬留在完成的清单旁。
+      <<case 'lamps'>>
+        黑灰一片片擦了下来。你剪齐灯芯，又挑出一盏底座不稳的灯。约旦划了根火柴，看着最近的灯芯燃起来。“有人要靠它熬过一整夜呢，孩子。”报酬夹在交接簿里。
+        <<case 'sorted'>>
+          <<switch $Temple.duties.archive.sorted>>
+            <<case 1>>你用薄刀一点点分开第一批湿纸，把粘连的边缘托到干纸上。页码很淡，还能辨认。
+            <<case 2>>这一批夹着图纸和折起的交货单。你将它们铺平，对好撕裂的边缘，留下字迹缺失的地方。
+            <<default>>最后一批纸页已经干到可以拿取。你给封套编号，把索引归回装订好的书里。侍从不用倒空整只箱子，便找到了要查的那页。
+          <</switch>>
+          <<if $Temple.duties.rewards.includes('crate')>>你留下一张纸条，标出货箱调查中核对过的收据。<</if>>
+        <<case 'funded'>>
+          收据上写着你支付的款项和用途。约旦把承包商的副本与厨房账簿分开放好。施工已经安排，完工日期也记在报价单上。
+        <<case 'unpaid'>>
+          付款未能完成。侍从把协议留着，没有签字。
+      <</switch>>
+  <</language>>
+  <<if ['accounts', 'blankets', 'lamps'].includes($Temple.duties.note) and $Temple.duties.duties is 1 and !$Temple.duties.reports.echo>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        As you hand over the book, the attendant points to a note in the margin. "The night shift keeps hearing knocking downstairs. Could you have a look?" Jordan puts the note aside for you. "Rest first. Come back to the desk when you're ready."
+      <<option 'CN'>>
+        交回簿子时，侍从指给你看页边的便条。“夜班总听见楼下有敲击声。你能去看看吗？”约旦把便条留在一旁。“先歇一歇。准备好了，再到桌边来。”
+    <</language>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Task Done
+<<deadwood-reblooms-temple-duty-place>>
+<<deadwood-reblooms-temple-duty-task-note>>
+
+<br><br>
+<<deadwood-reblooms-temple-duty-back>>
+
+:: Deadwood Reblooms Temple Rest
+<<deadwood-reblooms-temple-duty-place>>
+<<if $Temple.duties.rest_day is Math.floor(Time.days) and $Temple.duties.note is 'rested'>>
+  <<npc Jordan>>
+  <<person1>>
+  <<language>>
+    <<option 'EN'>>
+      A clerk places a cup beside the fire. You put your things down slowly, then hold still while an older priest checks your hands. Jordan waits until your fingers have stopped shaking. "The doors can wait half an hour, child." Warm water loosens the ache in your fingers. You drink before taking the cup back.
+    <<option 'CN'>>
+      侍从在炉边放下一杯水。你慢慢放下手里的东西，让年长的司祭看看双手。约旦等到你的手指不再发抖，才开口：“那些门能等半小时，孩子。”热水让指间的酸痛松开了一些。你喝完，把杯子交回去。
+  <</language>>
+  <<lpain>>
+  <<ltiredness>>
+  <<lstress>>
+<<else>>
+  <<lanSwitch 'The clerk has cleared the place beside the fire. Ask about resting when you next return.' '侍从已经收拾好炉边的位置。下次回来时，可以再问休息的事。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-temple-duty-back>>

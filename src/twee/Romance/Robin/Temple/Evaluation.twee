@@ -1,0 +1,777 @@
+:: Deadwood Reblooms Robin Temple Evaluation
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin 1>><<npc Jordan 2>><<person1>>
+<<if $templePromised isnot ''>>
+  <<deadwood-reblooms-robin-temple-promise-blocked>>
+  <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>
+<<elseif $Romance.robin.temple.stage isnot 'member' or $robinromance isnot 1 or $Romance.robin.temple.punish
+  or $temple_rank is undefined or $temple_rank is 'prospective'
+  or maplebirch.get('Romance').robin.temple.faith lt -20 or Time.dayState is 'night' or Time.dayState is 'dusk'
+  or ($Romance.robin.temple.evaluation_day gte 0 and Time.days lt $Romance.robin.temple.evaluation_day + 30)>>
+  <<language>>
+    <<option 'EN'>>
+      The evaluation must wait until Jordan is available, you are both full members, and the waiting period has ended.
+    <<option 'CN'>>
+      评估需要等约旦到场、你们都成为正式成员，并且等待期结束后才能开始。
+  <</language>>
+  <br><br>
+  <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if !$robinSeen.includes("evaluation")>>
+        You tell Robin you're ready. <<He>> takes a deep breath, and the pair of you approach Jordan.
+        <br><br>
+        <<nnpc_He "Jordan">> turns to greet you as you near. "Welcome back," <<nnpc_he "Jordan">> says. Robin's grip on your hand tightens.
+        <br><br>
+        "W-we have something to ask," Robin stammers. You give <<him>> a reassuring look, and <<his>> hesitation eases. "We... I mean, we love each other. So we wanted to ask about... about the First Vow. Whether we could..." Robin trails off and looks down, <<his>> face heating up. Jordan smiles.
+        <br><br>
+        "I understand. You know the rules, Robin. A union of two of our members will be permitted if, and only if, the love between the two is deemed to be absolutely pure of heart, and they undergo a rite of promise or marriage. Now, you're both still in school, yes? I'd personally advise against marriage at this time."
+        <br><br>
+        You can feel Robin's pulse through <<his>> hand. "Y-yes. We agree." <<He>> steps forward, and motions for you to do the same. "We'd like to be evaluated for the rite of promise."
+      <<else>>
+        You tell Robin you're ready. The two of you approach Jordan again. "Welcome back," <<nnpc_he "Jordan">> says. "I take it you're here to be evaluated again?" You both nod.
+      <</if>>
+      <br><br>
+      Jordan gives you both a solemn smile. "Please come with me. You're both up to date on your chastity exams, so we can skip that step. For now." <<nnpc_He "Jordan">> begins to lead you out of the main hall and into a small room.
+    <<option 'CN'>>
+      <<if !$robinSeen.includes("evaluation")>>
+        你告诉罗宾你准备好了。<<He>>听罢深吸一口气，和你一起走向约旦。
+        <br><br>
+        约旦见你们走来，向你们打招呼。“欢迎回来。”罗宾紧紧握住了你的手。
+        <br><br>
+        “我、我们有件事想问问，”罗宾断断续续地说着。你给了<<him>>一个安抚的目光，<<his>>迟疑缓和了些。“我们……我是说，我们爱着彼此。所以想问问……关于第一誓约的事。能不能……”罗宾说不下去，埋下了头，脸唰的一下变红了。约旦笑了。
+        <br><br>
+        “我明白了。你也知道规矩，罗宾。两个人的结合，要神殿认定你们之间的爱纯洁无瑕，还要走过结为伴侣或成婚的仪式，才能得到许可。你们俩都还在上学，对吧？我个人建议不要在这个时候结婚。”
+        <br><br>
+        你能感受到罗宾手掌下跳动的脉搏。“是、是的，我们想好了，”<<He>>拉着你一起向前一步，“我们想进行承诺仪式的评估程序。”
+      <<else>>
+        你告诉罗宾你准备好了，于是你们再次走向约旦。“欢迎回来，”<<nnpc_he "Jordan">>说，“我想你们是来进行评估的吧？”你们点点头。
+      <</if>>
+      <br><br>
+      约旦对你们露出庄严的微笑。“请随我来。你们两个近期的贞洁检查都没有落下，这一步暂时可以略过。”<<nnpc_He "Jordan">>领着你们离开大厅，走进一间小房间。
+  <</language>>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Evaluation Records'>><<pass 5>><<set $Romance.robin.temple.evaluation_day to Time.days>><</lanLink>>
+  <br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Records
+<<npc "Jordan" 2>><<generate3>>
+<<set _evaluationSeen to $robinSeen.includes("evaluation")>>
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    <<person2>>
+    "The evaluation will focus on the aspects of your bond with each other, as well as your individual contributions to the order," Jordan explains as <<person2>><<he>> shuts the door behind you. <<He>> motions for you and Robin to take seats at an ornate table as <<he>> produces a small notebook from <<his>> robes.
+    <<if _evaluationSeen>>
+      "You've already answered these questions, but since this is a fresh evaluation, I must repeat them."
+    <</if>>
+    <br><br>
+    <<if $Romance.robin.temple.grace gte 90>>
+      Jordan asks about your devotion to the temple. <span class='green'>Robin's answers please Jordan.</span> <<He>> turns to ask you the same questions.
+    <<elseif $Romance.robin.temple.grace gte 75>>
+      Jordan asks about your devotion to the temple. <span class='teal'>Jordan approves of Robin's contribution.</span> <<He>> turns to ask you the same questions.
+    <<elseif $Romance.robin.temple.grace gte 60>>
+      Jordan asks about your devotion to the temple. <span class='lblue'>Jordan acknowledges Robin's contribution.</span> <<He>> turns to ask you the same questions.
+    <<else>>
+      Jordan asks about your devotion to the temple. <span class='red'>Jordan questions Robin's contribution.</span> <<He>> turns to ask you the same questions.
+    <</if>>
+    <br>
+    <br>
+    <<if $grace gte 90>>
+      "Your devotion is remarkable, as has been proven in the past. <span class="green">You're a credit to our faith, and every one of us could learn from you.</span> I have faith that you will pass this evaluation already, but we must continue on."
+    <<elseif $grace gte 50>>
+      "<span class="teal">You've been an upstanding member of our faith.</span> I trust your words."
+    <<elseif $grace gte 1>>
+      "<span class="lblue">You've been a satisfactory member of our faith.</span> I trust your dedication, but you must strive for improvement still."
+    <<else>>
+      <span class="red">"I question your true devotion,"</span> <<he>> says. "We know you can do better."
+    <</if>>
+    <br><br>
+    <<if $worn.head.name.includes("rose wedding") or $worn.upper.name.includes("rose wedding")>>
+      <<He>> runs <<his>> thumb against the roses on your clothes. "While not necessarily appropriate for this Rite, I can appreciate that you're wearing your heart on your sleeve with this wedding attire."
+      <br><br>
+      Robin blushes and looks away. "I... I'd like to see that again. Some day."
+      <br><br>
+    <</if>>
+    Jordan produces a small bell from <<his>> robes, and rings it four times. <<person3>>An older <<monk>> enters the room, and nods to Jordan. "Please stand," the <<monk>> says.
+    <<He>> examines Robin very closely, although <<person1>><<he>> shows no discomfort.<<person3>>
+    <br>
+    The <<monk>> asks Robin about <<nnpc_his 'Robin'>> prayers, listening to <<nnpc_his 'Robin'>> answer before speaking again.
+    <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
+      "<span class="green">Your faith is strong,</span> <<nnpc_brother "Robin">> Robin. Hold fast to it," the <<monk>> says with a smile.
+    <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
+      "<span class="blue">You still have doubts,</span> <<nnpc_brother "Robin">> Robin. Do not hide them. Bring them to us, and we will pray with you."
+    <<else>>
+      "<span class="blue">You still have much to learn,</span> <<nnpc_brother "Robin">> Robin. Keep praying. Ask when there is something you do not understand."
+    <</if>>
+    <br><br>
+    The <<monk>> approaches you.
+  <<option 'CN'>>
+    <<person2>>
+    “评估会考察你们彼此间的羁绊，以及各自对修会的奉献。”约旦一边解释，一边随手带上身后的门。<<person2>><<He>>示意你和罗宾在一张雕花长桌前入座，自己从长袍中取出一本小册子。
+    <<if _evaluationSeen>>
+      “虽然你们之前已经回答过这些问题，但既然这是全新的评估，我仍须按例重问一遍。”
+    <</if>>
+    <br><br>
+    <<if $Romance.robin.temple.grace gte 90>>
+      约旦开始询问你们对神殿的奉献。<span class='green'>罗宾的回答让约旦十分满意。</span><<He>>转向你，问了相同的问题。
+    <<elseif $Romance.robin.temple.grace gte 75>>
+      约旦开始询问你们对神殿的奉献。<span class='teal'>约旦认可罗宾的贡献。</span><<He>>转向你，问了相同的问题。
+    <<elseif $Romance.robin.temple.grace gte 60>>
+      约旦开始询问你们对神殿的奉献。<span class='lblue'>约旦承认罗宾的贡献。</span><<He>>转向你，问了相同的问题。
+    <<else>>
+      约旦开始询问你们对神殿的奉献。<span class='red'>约旦对罗宾的奉献心存质疑。</span><<He>>转向你，问了相同的问题。
+    <</if>>
+    <br>
+    <<if $grace gte 90>>
+      “你过往的虔敬有目共睹，这点毫无疑问。<span class="green">你是信徒中的楷模，每个人都该向你学习。</span>我相信你定能通过这次评估，但规矩依旧得遵守。”
+    <<elseif $grace gte 50>>
+      “<span class="teal">你一直是我们信仰中令人敬重的信徒，</span>我相信你的话。”
+    <<elseif $grace gte 1>>
+      “<span class="lblue">你一直是我们信仰里恪尽职守的信徒。</span>我认可你的奉献，但你仍当精进修行。”
+    <<else>>
+      <span class="red">“我对你是否真心奉献心存疑虑，”</span><<he>>说道，“我们都清楚你本可以做得更好。”
+    <</if>>
+    <br><br>
+    <<if $worn.head.name.includes("rose wedding") or $worn.upper.name.includes("rose wedding")>>
+      <<He>>用拇指轻轻摩挲着你衣物上的玫瑰花纹，“虽然这身婚纱在这场仪式上并不合规矩，但我能明白，你这是把满腔心意都毫无保留地穿在了身上。”
+      <br><br>
+      罗宾红了脸，把视线移向一旁。“我……我真想某天能再看你穿一次。”
+      <br><br>
+    <</if>>
+    约旦从长袍中取出一枚小铃铛，摇了四下。<<person3>>一个年长的<<monk>>推门而入，向约旦颔首。“请起立。”<<monk>>说道。
+    <<He>>仔细打量着罗宾，而<<person1>><<he>>神色坦然，未显丝毫不适。<<person3>>
+    <br>
+    <<monk>>问起罗宾平日的祈祷，听完<<nnpc_his 'Robin'>>的回答才再次开口。
+    <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
+      “<span class="green">你的信仰很坚定，</span><<nnpc_brother "Robin">>罗宾。愿你始终坚守。”<<monk>>微笑着说。
+    <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
+      “<span class="blue">你心里还有疑虑，</span><<nnpc_brother "Robin">>罗宾。不必隐瞒。说出来，我们会陪你祈祷。”
+    <<else>>
+      “<span class="blue">你要学的还有很多，</span><<nnpc_brother "Robin">>罗宾。继续祈祷，有不明白的就来问。”
+    <</if>>
+    <br><br>
+    修士转而朝你走来。
+<</language>>
+<<set $Romance.robin.temple.evaluation_marks to 0>>
+<<run $robinSeen.pushUnique("evaluation")>>
+<<if $Romance.robin.temple.grace gte 90>>
+  <<set $Romance.robin.temple.evaluation_marks += 10>>
+<<elseif $Romance.robin.temple.grace gte 75>>
+  <<set $Romance.robin.temple.evaluation_marks += 5>>
+<<elseif $Romance.robin.temple.grace gte 60>>
+  <<set $Romance.robin.temple.evaluation_marks += 2>>
+<<else>>
+  <<set $Romance.robin.temple.evaluation_marks -= 5>>
+<</if>>
+<<if $grace gte 90>>
+  <<set $Romance.robin.temple.evaluation_marks += 20>>
+<<elseif $grace gte 50>>
+  <<set $Romance.robin.temple.evaluation_marks += 10>>
+<<elseif $grace gte 1>>
+  <<set $Romance.robin.temple.evaluation_marks += 5>>
+<</if>>
+<<if $worn.head.name.includes("rose wedding") or $worn.upper.name.includes("rose wedding")>>
+  <<set $Romance.robin.temple.evaluation_marks += 5>>
+<</if>>
+<<if maplebirch.get('Romance').robin.temple.faith gte 20>><<set $Romance.robin.temple.evaluation_marks += 10>><</if>>
+<br><br>
+<<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Evaluation Belief'>><<set $Romance.robin.temple.evaluation_phase to 0>><</lanLink>>
+<br>
+
+:: Deadwood Reblooms Robin Temple Evaluation Belief
+<!-- 0 等待信念评分。1/2/3 保留原等候对话，11/12 保存本轮偷听结果。 -->
+<<effects>>
+<<capture $index $pronoun>>
+<<language>>
+  <<option 'EN'>>
+    <<He>> begins to look you over.
+    <<if $angel gte 6>>
+      <<His>> eyes slowly widen, and after a moment, <<he>> steps back and regards you with awe. "<span class="gold">This one is... radiant.</span> A true beacon of purity." <<He>> turns to Jordan. "I have faith that this one will take the vow seriously."
+    <<elseif $fallenangel gte 2 or $demon gte 6>>
+      <<He>> slowly frowns. "<span class="red">This one is... dirty.</span> Tragic."
+      <<if $fallenangel gte 2 and $forgiveintro is 1>>
+        <br><br>
+        Jordan smiles faintly. "<<pShe>> has already confessed to me <<pher>> soil, and seeks to improve <<pherself>>. If anything, <span class="green"><<pher>> willingness to admit <<pher>> sin and desire to improve <<pherself>> is something to admire</span>."
+      <</if>>
+    <<elseif $purity gte 999>>
+      <<His>> face brightens up as <<he>> examines you head to toe. <span class="green">"Your dedication to purity is impressive."</span>
+    <<elseif $purity gte 900>>
+      <<He>> smiles as <<he>> examines you head to toe. <span class="lblue">"Your dedication to purity is commendable."</span>
+    <<elseif $purity gte 500>>
+      <<His>> expression remains stern as <<he>> examines you head to toe. "<span class="purple">Your dedication to purity is... sub-par.</span> You should strive to improve yourself."
+    <<else>>
+      <<He>> frowns as <<he>> regards you. <span class="red">"A pity. Your purity has faded."</span> <<He>> turns to Jordan. "This one should be made to atone before any such rite is permitted, but the decision is not mine."
+    <</if>>
+    <br><br>
+    Jordan nods to the <<monk>>, who bows and leaves the room. "The next section of the examination will require you two to be separated. Please come with me." Jordan leads you into a separate, adjacent room with an identical ornate table. "Please wait here while I administer Robin's part of the exam."
+  <<option 'CN'>>
+    <<he>>仔细地把你打量了一番。
+    <<if $angel gte 6>>
+      <<His>>眼睛缓缓睁大，片刻后不由自主地后退半步，敬畏地注视着你。“<span class="gold">这孩子……圣光萦绕。</span>简直就是纯洁的灯塔。”<<He>>转向约旦，“我相信这孩子必会郑重对待这份誓约。”
+    <<elseif $fallenangel gte 2 or $demon gte 6>>
+      <<His>>眉头缓缓拧紧。“<span class="red">这孩子……污秽不堪。</span>真是可悲。”
+      <<if $fallenangel gte 2 and $forgiveintro is 1>>
+        <br><br>
+        约旦微微一笑。“<<pShe>>已向我忏悔过过失，且一直在努力向善。硬要说的话，<span class="green"><<pher>>直面己罪、渴望向善的诚心实属难能可贵</span>。”
+      <</if>>
+    <<elseif $purity gte 999>>
+      <<He>>从头到脚打量了你一番，脸上浮现出宽慰的微笑。<span class="green">“你对纯洁的坚守着实令人钦佩。”</span>
+    <<elseif $purity gte 900>>
+      <<He>>从头到脚打量了你一番，对你赞许地微微一笑。<span class="lblue">“你对纯洁的坚守值得称道。”</span>
+    <<elseif $purity gte 500>>
+      <<He>>从头到脚打量了你一番，神情始终严肃。“<span class="purple">你对纯洁的坚守……还远远不够。</span>你该好好反省反省自己。”
+    <<else>>
+      <<He>>皱着眉头审视着你。<span class="red">“真可惜。你的纯洁已经褪色了。”</span><<He>>转向约旦，“在准许参加这种仪式之前，这孩子应该先去赎罪。不过，这事由您来定夺。”
+    <</if>>
+    <br><br>
+    约旦向<<monk>>微微颔首，对方行了一礼退下。“接下来的考查需要你们两个人分开进行，请随我来。”约旦领着你来到隔壁的房间，里面摆着一张同样样式的雕花木桌。“请在此稍候，我先为罗宾进行测试。”
+<</language>>
+<</capture>>
+<br><br>
+<<endevent>><<npc "Robin" 1>><<person1>><<npc "Jordan" 2>><<person2>>
+<<set _evaluationBeliefMarks to $angel gte 6 ? 20 : ($fallenangel gte 2 or $demon gte 6) ? ($fallenangel gte 2 and $forgiveintro is 1 ? 5 : -10) : $purity gte 999 ? 15 : $purity gte 900 ? 10 : $purity gte 500 ? 0 : -5>>
+<<set _evaluationState to $Romance.robin.temple, _evaluationUsed to false>>
+<<capture _evaluationState _evaluationUsed _evaluationBeliefMarks>>
+  <<lanLink ['Wait (0:15)', '等待 (0:15)'] 'Deadwood Reblooms Robin Temple Evaluation Questions'>>
+    <<if !_evaluationUsed and $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Belief'
+        and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+      <<set _evaluationUsed to true, _evaluationPending to $Romance.robin.temple.evaluation_phase is 0>>
+      <<pass 15>>
+      <<if $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Belief'
+          and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+        <<if _evaluationPending>><<set $Romance.robin.temple.evaluation_marks += _evaluationBeliefMarks>><</if>>
+        <<set $Romance.robin.temple.evaluation_phase to 1>>
+      <</if>>
+    <</if>>
+  <</lanLink>><br>
+  <<set $skulduggerydifficulty to 700>>
+  <<sneakicon>><<lanLink ['Eavesdrop on Jordan and Robin', '偷听约旦与罗宾的谈话'] 'Deadwood Reblooms Robin Temple Evaluation Eavesdrop'>>
+    <<if !_evaluationUsed and $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Belief'
+        and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+      <<set _evaluationUsed to true>>
+      <<if $Romance.robin.temple.evaluation_phase is 0>><<set $Romance.robin.temple.evaluation_marks += _evaluationBeliefMarks>><</if>>
+      <<set $skulduggerydifficulty to 700>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
+      <<set $Romance.robin.temple.evaluation_phase to $skulduggerysuccess is 1 ? 11 : 12>>
+    <</if>>
+  <</lanLink>><<skulduggerydifficulty>><br>
+<</capture>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Questions
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    <<if $Romance.robin.temple.evaluation_phase is 1>>
+      You sit and wait for Jordan to return. You spend the time looking at the various ornate patterns carved into the table.
+    <<elseif $Romance.robin.temple.evaluation_phase is 2>>
+      You sit and wait for Jordan to return, helpless to do much else. You spend the time looking at the various ornate patterns carved into the table, wondering what other tricks may be hidden within.
+    <<else>>
+      You hear Jordan approach the door, and you quickly return to your seat.
+    <</if>>
+    <br><br>
+    Jordan enters the room, still smiling. "Apologies for the wait. Please answer me honestly, no matter the question," <<person2>><<he>> says as <<he>> sits opposite to you. <<He>> flips <<his>> notebook to a fresh page.
+    <br><br>
+    "Where did you and Robin grow up together?"
+  <<option 'CN'>>
+    <<if $Romance.robin.temple.evaluation_phase is 1>>
+      你独自坐着等待约旦回来，目光漫无目的地掠过桌上雕琢精细的花纹。
+    <<elseif $Romance.robin.temple.evaluation_phase is 2>>
+      你独自坐着等待约旦回来，无事可做，只得端详着桌面上繁复的雕花纹路，暗自揣摩其中是否还暗藏着什么玄机。
+    <<else>>
+      你听见约旦走近门口的脚步声，连忙快步跑回座位坐好。
+    <</if>>
+    <br><br>
+    约旦推门步入房间，脸上依旧带着平静的微笑。“久等了。接下来不论我问什么，请务必如实相告。”<<person2>><<he>>在你对面落座，翻开手中的小册子。
+    <br><br>
+    “你和罗宾是在哪里一起长大的？”
+<</language>>
+<br><br>
+
+<<lanLink ['At the orphanage', '在孤儿院'] 'Deadwood Reblooms Robin Temple Evaluation Answer'>><<set $Romance.robin.temple.evaluation_answer to 'orphanage', $Romance.robin.temple.evaluation_phase to 4>><</lanLink>><br>
+<<lanLink ['At school', '在学校'] 'Deadwood Reblooms Robin Temple Evaluation Answer'>><<set $Romance.robin.temple.evaluation_answer to 'school', $Romance.robin.temple.evaluation_phase to 4>><</lanLink>><br>
+<<lanLink ["Say you don't remember", '说你不记得了'] 'Deadwood Reblooms Robin Temple Evaluation Answer'>><<set $Romance.robin.temple.evaluation_answer to 'forgot', $Romance.robin.temple.evaluation_phase to 4>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Evaluation Answer
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    <<if $Romance.robin.temple.evaluation_answer is "orphanage">>
+      Jordan nods, writing in <<his>> notebook. "Your memory serves well."
+    <<elseif $Romance.robin.temple.evaluation_answer is "forgot">>
+      Jordan pauses and frowns. "That seems important to remember."
+    <<else>>
+      Jordan pauses and frowns. "Robin told me something different."
+    <</if>>
+    <br><br>
+    <<He>> reaches for your hand, producing a ring sizer from <<his>> robes. "I need your ring size in the event you pass." You allow <<him>> to measure your ring finger as <<he>> continues.
+    <br><br>
+    "Do you understand the requirements and implications of the vow of promise?" You shake your head. "It's a sacred bond between two members of our order that show pure love between one another. It allows them to be exempt from their chastity vows, but only with each other. We will know if either of you is unfaithful."
+    <<He>> finds your ring size. "This bond does not protect your purity, hence the strict requirements. Such a privilege is reserved for marriage in our faith. Your chastity exams will be taken simultaneously, when possible. Should either one of you fail your chastity exam after your new vow, <span class="red">you will both be punished as one.</span>"
+    <br><br>
+    Jordan's face has become serious. "Tell me, my child. Are you certain it is not lust, but love that drives you to take this vow?"
+  <<option 'CN'>>
+    <<if $Romance.robin.temple.evaluation_answer is "orphanage">>
+      约旦微微颔首，在册子上记下一笔。“记得很清楚。”
+    <<elseif $Romance.robin.temple.evaluation_answer is "forgot">>
+      约旦笔尖微顿，轻轻皱眉。“这理应记在心上。”
+    <<else>>
+      约旦笔尖微顿，轻轻皱起眉头。“罗宾跟我说的可不是这个。”
+    <</if>>
+    <br><br>
+    <<He>>伸手拉过你的手，从长袍中取出一副指围规。“要是你们通过了，我需要知道你的戒指尺寸。”你任由<<him>>测过你的无名指，听着<<he>>继续说下去。
+    <br><br>
+    “你明白承诺誓言的要求与意义吗？”你摇了摇头。“这是修会两名信徒之间神圣的羁绊，证明彼此满怀纯洁的爱意。它允许你们免除贞洁誓言的约束，但仅限于你们彼此之间。倘若你们中有人不忠，修会自会知晓。”
+    <<He>>测好了你的尺寸。“这种羁绊无法保护你们免受玷污，所以要求才这么严格——在我们的信仰中，那份神圣庇佑仅赐予正式婚姻。日后只要条件允许，你们的贞洁检查都会同时进行。一旦立誓之后有任何一方没能通过检查，<span class="red">你们将被视作一体，共同受罚。</span>”
+    <br><br>
+    约旦的神情变得严肃起来。“告诉我，我的孩子。你确定驱使你立下此誓的是爱意，而非肉欲吗？”
+<</language>>
+<br><br>
+<!-- 4 为尚未结算的回答，5/6 等待最后承诺。最后的7/8仅供结果页显示。 -->
+<<set _evaluationState to $Romance.robin.temple, _evaluationUsed to false, _evaluationAnswer to $Romance.robin.temple.evaluation_answer>>
+<<capture _evaluationState _evaluationUsed _evaluationAnswer>>
+  <<for _evaluationAnswerPhase, _evaluationAnswerLabel range { 5: ['Yes', '是的'], 6: ['No', '不是'] }>>
+    <<capture _evaluationAnswerPhase _evaluationAnswerLabel>>
+      <<lanLink `_evaluationAnswerLabel` 'Deadwood Reblooms Robin Temple Evaluation Contact'>>
+        <<if !_evaluationUsed and $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Answer'
+            and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+          <<set _evaluationUsed to true>>
+          <<if $Romance.robin.temple.evaluation_phase is 4>>
+            <<set $Romance.robin.temple.evaluation_marks += _evaluationAnswer is 'orphanage' ? 10 : _evaluationAnswer is 'forgot' ? -5 : 0>>
+          <</if>>
+          <<set $Romance.robin.temple.evaluation_phase to Number(_evaluationAnswerPhase)>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
+<</capture>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Result
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    Jordan steps away from the table.
+  <<option 'CN'>>
+    约旦从桌旁站起身。
+<</language>>
+<<if $Romance.robin.temple.evaluation_phase is 7 or $Romance.robin.temple.evaluation_phase is 1>>
+  <<language>>
+    <<option 'EN'>>
+      "Very well. Until the rite is complete, neither of you is released from your current vows."
+    <<option 'CN'>>
+      “很好。在仪式彻底礼成之前，你们二人仍须严守现有的贞洁誓约。”
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      "Then you still have doubts. You may ask for more time, but I must take those doubts into account."
+    <<option 'CN'>>
+      “那么，你心底还有疑虑。你可以要求更多时间考虑，但我必须把这份犹豫考量在内。”
+  <</language>>
+<</if>>
+<br><br>
+<<if $Romance.robin.temple.evaluation_marks gte 60>>
+  <<language>>
+    <<option 'EN'>>
+      "Your devotion is clear. Congratulations. <span class="green">You've both passed</span>. You may still ask for more time before taking the rite."
+    <<option 'CN'>>
+      “你们的虔诚有目共睹。恭喜，<span class="green">你们两个都通过了</span>。在正式举行仪式前，你们要是还想再考虑考虑，随时可以开口。”
+  <</language>>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Rite'>><<set $Romance.robin.temple.stage to 'approved'>><</lanLink>>
+  <br>
+  <<lanLink ['Ask for more time', '再考虑一段时间'] 'Deadwood Reblooms Robin Temple Corner'>><<set $Romance.robin.temple.stage to 'approved'>><</lanLink>><br>
+<<elseif $Romance.robin.temple.evaluation_marks gte 40>>
+  <<language>>
+    <<option 'EN'>>
+      "You are devoted. That much is plain. However, I still question your true motivations. I will administer an off-schedule chastity exam, and should you still be found pure, you will pass this evaluation. Otherwise... <span class="blue">you will be purified, and allowed to take this test again in one month's time.</span>"
+    <<option 'CN'>>
+      “你很虔诚，大家都看在眼里。然而，我依然对你真正的动机存有疑虑。我需要当场为你做一次例外的贞洁检查。若你依然纯洁，便算你通过评估。否则……<span class="blue">你必须接受净化，一个月后才能再次申请。</span>”
+  <</language>>
+  <br><br>
+  <<lanLink ['Allow examination', '允许检验'] 'Deadwood Reblooms Robin Temple Evaluation Examination'>><</lanLink>>
+  <br>
+  <<lanLink ['Refuse examination', '拒绝检验'] 'Deadwood Reblooms Robin Temple Evaluation Refuse'>><</lanLink>>
+  <br>
+  <<lanLink ['Say you are impure', '坦白你不纯洁了'] 'Deadwood Reblooms Robin Temple Evaluation Admit'>><</lanLink>>
+  <br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      "I am sorry, but <span class="red">you've failed this evaluation.</span> I cannot in good faith allow your union in your current state. <span class="blue">However, you will be allowed to take this test again in one month's time.</span>"
+    <<option 'CN'>>
+      “很遗憾，<span class="red">你没能通过这次评估。</span>按你现在的状况，我无法心安理得地准许你们结合。<span class="blue">不过，一个月后你仍有资格再次申请。</span>”
+  <</language>>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Evaluation Fail'>><</lanLink>>
+  <br>
+<</if>>
+<!-- 结果页保留本轮分数，下一次真正开始评估时由 Records 重算。 -->
+
+:: Deadwood Reblooms Robin Temple Evaluation Fail
+<<set $outside to 0, $location to "temple", $Romance.robin.temple.stage to "member">>
+<<npc Robin 1>><<npc Jordan 2>><<temple_effects>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    Jordan leads you back into the other room, where Robin waits. <<person1>><<He>> looks excited, but <<his>> expression quickly falters when <<he>> sees the look on your face.
+    <br><br>
+    "I'm sorry. I'll leave you two alone for as long as you need." Jordan begins to exit. "Should you need to talk, you know where to find me."
+    <br><br>
+    Robin takes you by the hand. "Don't... don't worry about me," <<he>> says, though <<his>> voice isn't steady. "We can try again. However long it takes." <<His>> eyes begin to water. You pull <<him>> into a tight hug, and stay there for what feels like hours.
+    <<tearful>> you exit back into the temple with <<him>>.
+  <<option 'CN'>>
+    约旦领着你回到隔壁房间。罗宾正满怀期待地等在那里，可当<<person1>><<he>>看清你脸上的神情时，眼里的神采一下子暗了下去。
+    <br><br>
+    “很抱歉。如果你们想单独待一会儿，可以留在这里。”约旦转身准备离开，“要是想找我聊聊，你们知道去哪儿找我。”
+    <br><br>
+    罗宾拉住你的手。“别……别难过，”<<he>>小声说着，声音微微发颤，“我们还可以再试。花多久都没关系。”<<His>>眼眶红了。你将<<him>>紧紧搂在怀里，静静相拥了很久。
+    <<tearful>>你和<<him>>走出房间，一同回到了神殿大厅。
+<</language>>
+<br><br>
+<<endevent>><<npc "Robin">><<person1>>
+<<templeicon 'quarters'>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Evaluation Refuse
+<<effects>>
+<<capture $index $pronoun>>
+<<language>>
+  <<option 'EN'>>
+    "Then I must assume the worst," Jordan says, looking at <<his>> feet. "I'm sorry. You will be purified. I will summon the specialists. Please cooperate with them." <<He>> produces a small bell from <<his>> robes, and rings. "Robin will not be punished, or informed of this, for your sake."
+  <<option 'CN'>>
+    “那我只能假设最坏的情况了，”约旦说着，一直低头看着自己的脚尖，“很遗憾，你必须被净化。我会召集专门人员，请配合他们的工作。”<<He>>从长袍里拿出一个小铃铛，轻轻摇了摇。“为了你，罗宾不会受到惩罚，也不会知道这件事。”
+<</language>>
+<</capture>>
+<br><br>
+<<endevent>>
+<<lanLink ['Next', '继续'] 'Temple Arcade Intro'>><</lanLink>>
+<br>
+
+:: Deadwood Reblooms Robin Temple Evaluation Admit
+<<effects>>
+<<capture $index $pronoun>>
+<<language>>
+  <<option 'EN'>>
+    <<if $speech_attitude is "meek">>
+      "I-it was taken from me," you say. "I'm sorry."
+    <<elseif $speech_attitude is "bratty">>
+      "No need," you say. "I failed your dumb task."
+    <<else>>
+      "I'm sorry," you say. "But I didn't remain chaste."
+    <</if>>
+    <br><br>
+    "Thank you for your honesty," Jordan says, looking at <<his>> feet. "You must be purified. I will summon the specialists. Please cooperate with them." <<He>> produces a small bell from <<his>> robes, and rings. "Robin will not be punished, or informed of this, for your sake."
+  <<option 'CN'>>
+    <<if $speech_attitude is "meek">>
+      “它……它被人强行夺走了，”你低声说，“对不起。”
+    <<elseif $speech_attitude is "bratty">>
+      “不必了，”你说，“我没通过你那无聊的任务。”
+    <<else>>
+      “抱歉，”你说，“我没能守住贞洁。”
+    <</if>>
+    <br><br>
+    “谢谢你的坦诚，”约旦说着，一直低头看着自己的脚尖，“你必须被净化。我会召集专门人员，请配合他们的工作。”<<He>>从长袍里拿出一个小铃铛，轻轻摇了摇。“为了你，罗宾不会受到惩罚，也不会知道这件事。”
+<</language>>
+<</capture>>
+<br><br>
+<<endevent>>
+<<lanLink ['Next', '继续'] 'Temple Arcade Intro'>><</lanLink>>
+<br>
+
+:: Deadwood Reblooms Robin Temple Evaluation Contact
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    <<if $Romance.robin.temple.evaluation_phase is 5 or $Romance.robin.temple.evaluation_phase is 1>>
+      Jordan nods. "I trust your words."
+    <<else>>
+      Jordan nods. "I appreciate your honesty."
+    <</if>>
+    <<He>> stands up.
+    <br><br>
+    "One final question. Are you willing to keep your current vows until the rite is complete?"
+  <<option 'CN'>>
+    <<if $Romance.robin.temple.evaluation_phase is 5 or $Romance.robin.temple.evaluation_phase is 1>>
+      约旦微微颔首。“我相信你的话。”
+    <<else>>
+      约旦微微颔首。“我赞赏你的诚实。”
+    <</if>>
+    <<He>>站起身来。
+    <br><br>
+    “最后一个问题。在仪式彻底完成之前，你愿意继续恪守现有的誓约吗？”
+<</language>>
+<br><br>
+<<set _evaluationState to $Romance.robin.temple, _evaluationUsed to false>>
+<<capture _evaluationState _evaluationUsed>>
+  <<for _evaluationFinalPhase, _evaluationFinalLabel range { 7: ['Yes', '愿意'], 8: ["I'm not sure", '还没想好'] }>>
+    <<capture _evaluationFinalPhase _evaluationFinalLabel>>
+      <<lanLink `_evaluationFinalLabel` 'Deadwood Reblooms Robin Temple Evaluation Result'>>
+        <<if !_evaluationUsed and $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Contact'
+            and [1, 2, 5, 6].includes($Romance.robin.temple.evaluation_phase)
+            and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+          <<set _evaluationUsed to true, $Romance.robin.temple.evaluation_phase to Number(_evaluationFinalPhase)>>
+          <<set $Romance.robin.temple.evaluation_marks += $Romance.robin.temple.evaluation_phase is 7 ? 10 : -10>>
+          <<if $Romance.robin.temple.evaluation_phase is 7>><<stress 12>><</if>>
+        <</if>>
+      <</lanLink>><<if Number(_evaluationFinalPhase) is 7>><<ggstress>><</if>><br>
+    <</capture>>
+  <</for>>
+<</capture>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Eavesdrop
+<<effects>>
+<<if $Romance.robin.temple.evaluation_phase is 11>>
+  <<language>>
+    <<option 'EN'>>
+      You press your ear to the door. Jordan asks where you grew up together. "At the orphanage," Robin answers.
+    <<option 'CN'>>
+      你把耳朵紧贴在门扇上。约旦询问你们是在哪里一起长大的。“在孤儿院，”罗宾轻声答道。
+  <</language>>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Evaluation Eavesdrop Followup'>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You were not quiet enough. Jordan opens the door and looks at you. "Please be patient. I'll return shortly."
+    <<option 'CN'>>
+      你的动静不够轻。约旦拉开门，平静地看着你。“请耐心稍候，我很快就回来。”
+  <</language>>
+  <br><br>
+  <<set _evaluationState to $Romance.robin.temple>>
+  <<capture _evaluationState>>
+    <<lanLink ['Next (0:15)', '继续 (0:15)'] 'Deadwood Reblooms Robin Temple Evaluation Questions'>>
+      <<if $Romance.robin.temple is _evaluationState and $Romance.robin.temple.evaluation_phase is 12
+          and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+        <<pass 15>>
+        <<if $Romance.robin.temple.evaluation_phase is 12 and $Romance.robin.temple is _evaluationState and $passage is 'Deadwood Reblooms Robin Temple Evaluation Eavesdrop'
+            and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
+          <<set $Romance.robin.temple.evaluation_marks -= 10, $Romance.robin.temple.evaluation_phase to 2>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Examination
+<<effects>><<npc Jordan 2>><<person2>>
+<<unset $templetest>>
+<<set _evaluationGenitals to clone($worn.genitals), _evaluationChastity to { any: playerChastity(), penis: playerChastity('penis'), vagina: playerChastity('vagina'), anus: playerChastity('anus') }, _evaluationParasites to { vaginal: $vaginalchastityparasite, penile: $penilechastityparasite, anal: $analchastityparasite }>>
+<<capture $index $pronoun>>
+<<language>>
+  <<option 'EN'>>
+    Jordan gives you a solemn nod. "Please undress."
+    You remove your clothing, wishing it wasn't quite so cold in here. Jordan rubs white powder between <<his>> hands, then kneels in front of you.
+    <<if _evaluationChastity.any and _evaluationGenitals.origin is "temple">>
+      <<He>> holds a strange rod against your _evaluationGenitals.name, and the device clatters to the floor.
+    <</if>>
+    <<if $player.penisExist>>
+      <<if _evaluationChastity.penis and _evaluationGenitals.origin isnot "temple">>
+        <<He>> holds your _evaluationGenitals.name between both forefingers, gently manipulating it while <<he>> inspects it. You try to distract yourself, but soon feel your <<penis>> attempt to harden under <<his>> scrutiny.
+      <<else>>
+        <<He>> holds your penis between both forefingers and stares at it, gently manipulating the length. You try to distract yourself, but soon feel it hardening under <<his>> scrutiny.
+      <</if>>
+    <</if>>
+    <<if $player.vaginaExist>>
+      <<if _evaluationChastity.vagina and _evaluationGenitals.origin isnot "temple">>
+        <<He>> places <<his>> thumbs against the side of your _evaluationGenitals.name and attempts to inspect your pussy.
+        <br>
+      <<else>>
+        <<He>> places <<his>> thumbs against your pussy and gently opens your
+        <<if setup.bodyliquid.combined("vagina") gte 2>>
+          <<if setup.bodyliquid.combined("vagina") gte 6>>
+            lips. Cum bursts out, spraying across Jordan's face and running in streams down both <<his>> arms.
+            <<He>> falls back in shock, hurriedly wiping cum from <<his>> eyes and mouth.
+            <br>
+            <<He>> looks at you.
+          <<elseif setup.bodyliquid.combined("vagina") gte 4>>
+            lips. A thick stream of lewd fluids gushes out. Some runs down Jordan's arm and disappears up <<his>> sleeve.
+            <<He>> jumps back with a yelp, shaking <<his>> arms in alarm.
+            <br>
+          <<else>>
+            lips. Cum runs out in a thin stream down your legs. Jordan withdraws <<his>> hands in surprise.
+            <br>
+          <</if>>
+          "That's a bad sign," <<he>> mutters.
+          <br><br>
+        <<else>>
+          lips, giving <<him>> a clear view inside.
+          <br>
+        <</if>>
+      <</if>>
+      You don't want to admit it, but your body responds lewdly to being examined like this.
+    <</if>>
+    <br><br>
+    The fondling continues for a few minutes. Finally, <<he>> finishes <<his>> work. <<He>> stands back and looks at you.
+    <<if $player.virginity.penile is true and $player.virginity.vaginal is true or $player.virginity.temple is true>>
+      "Congratulations. You are unblemished, and may it stay that way. This evaluation is complete, and you've passed."
+      <<if _evaluationChastity.any and _evaluationGenitals.origin is "temple">>
+        <<He>> doesn't return your chastity belt. "The next part will require this to be removed anyways."
+        <<if _evaluationParasites.vaginal isnot 0>>
+          <span class="pink">With the chastity belt gone, the _evaluationParasites.vaginal fall out of your vagina.</span>
+          <br>
+        <</if>>
+        <<if _evaluationParasites.penile isnot 0>>
+          <span class="pink">With the chastity belt gone, the _evaluationParasites.penile fall off of your penis.</span>
+          <br>
+        <</if>>
+        <<if _evaluationParasites.anal isnot 0>>
+          <span class="pink">With the chastity belt gone, the _evaluationParasites.anal fall out of your anus.</span>
+          <br>
+        <</if>>
+      <</if>>
+      <br><br>
+      <<He>> turns away to let you dress.
+      <br><br>
+    <<else>>
+      "I'm sorry, but you are spoilt." <<His>> voice shakes slightly, you're not sure if you imagined it. "You must be purified. I will summon the specialists. Please cooperate with them." <<He>> produces a small bell from <<his>> robes, and rings. "Robin will not be punished, or informed of this, for your sake."
+      <br><br>
+    <</if>>
+  <<option 'CN'>>
+    约旦向你郑重点头。“请脱去衣物。”
+    你脱下衣服，祈祷这里不要太冷。约旦在<<his>>双手之间搓开白色粉末，然后在你面前跪下。
+    <<if _evaluationChastity.any and _evaluationGenitals.origin is "temple">>
+      <<He>>拿着一根奇怪的杆状物抵住你的<<print _evaluationGenitals.cn_name_cap ?? maplebirch.auto(_evaluationGenitals.name)>>，装置随即应声咔嗒落地。
+    <</if>>
+    <<if $player.penisExist>>
+      <<if _evaluationChastity.penis and _evaluationGenitals.origin isnot "temple">>
+        <<He>>用双手的食指夹住你的<<print _evaluationGenitals.cn_name_cap ?? maplebirch.auto(_evaluationGenitals.name)>>，一边检查一边轻轻摆弄。你试图分散注意力，但还是在<<his>>的审视下坚挺了起来。
+      <<else>>
+        <<He>>用双手的食指夹住你的阴茎，一边注视一边轻轻摆弄。你试图分散注意力，但还是在<<his>>的审视下坚挺了起来。
+      <</if>>
+    <</if>>
+    <<if $player.vaginaExist>>
+      <<if _evaluationChastity.vagina and _evaluationGenitals.origin isnot "temple">>
+        <<He>>将双手的拇指放在你的<<print _evaluationGenitals.cn_name_cap ?? maplebirch.auto(_evaluationGenitals.name)>>边缘，试图检查你的阴部。
+        <br>
+      <<else>>
+        <<He>>用双手的拇指轻触着你的阴部，温柔地分开了你的
+        <<if setup.bodyliquid.combined("vagina") gte 2>>
+          <<if setup.bodyliquid.combined("vagina") gte 6>>
+            阴唇。精液喷了出来，溅在约旦的脸上，顺着<<his>>的双臂流淌。
+            <<He>>惊讶地向后退去，慌忙擦拭着眼睛和嘴巴上的精液。
+            <br>
+            <<He>>看向你。
+          <<elseif setup.bodyliquid.combined("vagina") gte 4>>
+            阴唇。一股体液涌了出来，流到了约旦手上，浸进了<<his>>的袖子里。
+            <<He>>吓得惊叫着往后跳，慌忙甩着手臂。
+            <br>
+          <<else>>
+            阴唇。精液顺着你的腿流了下来。约旦惊讶地收回了双手。
+            <br>
+          <</if>>
+          “这可不妙……”<<he>>咕哝道。
+          <br><br>
+        <<else>>
+          阴唇，让<<him>>能看清里面。
+          <br>
+        <</if>>
+      <</if>>
+      你不想承认，但身体在这样的检查下起了淫乱的反应。
+    <</if>>
+    <br><br>
+    检查持续了几分钟。最后，<<he>>完成了工作。<<He>>退后一步看着你。
+    <<if $player.virginity.penile is true and $player.virginity.vaginal is true or $player.virginity.temple is true>>
+      “恭喜。你毫无瑕疵，愿你永远保持纯洁。评估结束了，你通过了。”
+      <<if _evaluationChastity.any and _evaluationGenitals.origin is "temple">>
+        <<He>>并未将贞操带还给你。“接下来的仪式横竖也需将其取下。”
+        <<if _evaluationParasites.vaginal isnot 0>>
+          <span class="pink">随着贞操带解除，<<= maplebirch.auto(_evaluationParasites.vaginal)>>从你的阴道中脱落。</span>
+          <br>
+        <</if>>
+        <<if _evaluationParasites.penile isnot 0>>
+          <span class="pink">随着贞操带解除，<<= maplebirch.auto(_evaluationParasites.penile)>>从你的阴茎上脱落下来。</span>
+          <br>
+        <</if>>
+        <<if _evaluationParasites.anal isnot 0>>
+          <span class="pink">随着贞操带解除，<<= maplebirch.auto(_evaluationParasites.anal)>>从你的肛门掉了出来。</span>
+          <br>
+        <</if>>
+      <</if>>
+      <br><br>
+      <<He>>转过身去，让你穿好衣服。
+      <br><br>
+    <<else>>
+      “很遗憾，你已经被玷污了。”<<His>>的声音微微颤抖，你不确定是不是自己的错觉。“你必须被净化。我会召集专门人员。请配合他们的工作。”<<He>>从长袍里拿出一个小铃铛，轻轻摇了摇。“为了你，罗宾不会受到惩罚，也不会知道这件事。”
+      <br><br>
+    <</if>>
+<</language>>
+<</capture>>
+<<arousal 1000 "genitals">>
+<<if $player.virginity.penile is true and $player.virginity.vaginal is true or $player.virginity.temple is true>>
+  <<if playerChastity() and $worn.genitals.origin is "temple">>
+    <<set $phase2 to 1>>
+    <<set $worn.genitals.type.push("broken")>>
+    <<genitalsruined>>
+    <<if $vaginalchastityparasite isnot 0>>
+      <<set $vaginalchastityparasite to 0>>
+    <</if>>
+    <<if $penilechastityparasite isnot 0>>
+      <<set $penilechastityparasite to 0>>
+    <</if>>
+    <<if $analchastityparasite isnot 0>>
+      <<set $analchastityparasite to 0>>
+    <</if>>
+    <<if playerChastity("anus")>>
+      <<set $worn.genitals.anal_shield to 0>>
+    <</if>>
+  <</if>>
+<<else>>
+  <<set $templetest to "failed">><<endevent>>
+<</if>>
+<br><br>
+<<if $templetest is 'failed'>>
+  <<lanLink ['Next', '继续'] 'Temple Arcade Intro'>><</lanLink>><br>
+<<else>>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Promise Rite'>><<set $Romance.robin.temple.stage to 'approved'>><</lanLink>><br>
+  <<lanLink ['Ask for more time', '再考虑一段时间'] 'Deadwood Reblooms Robin Temple Corner'>><<set $Romance.robin.temple.stage to 'approved'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Evaluation Eavesdrop Followup
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    "You understand the requirements and restrictions of the vow of promise?"
+    <br>
+    "Yes."
+    <br>
+    "Would you be willing to submit to an off-schedule chastity exam to prove your devotion and purity?"
+    <br>
+    "Of course."
+    <br>
+    "Excellent." Another pause.
+    You hear something drop on the other side of the door, which startles you. You prepare to rush back to your seat, until you hear Jordan speak again.
+    <br><br>
+    "Will you keep your current vows until the rite is complete?" There's a pause.
+    <br>
+    <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
+      "Y-yes. I want to do this properly. We can wait."
+    <<else>>
+      "Y-yes. If it means we can be together, I... I'll wait."
+    <</if>>
+    <br>
+    "Thank you for being honest. I trust your word. Your section of this evaluation is complete."
+  <<option 'CN'>>
+    “你明白承诺誓言的要求与戒律吗？”
+    <br>
+    “明白。”
+    <br>
+    “那么，为了证明你的虔诚与纯洁，你愿意接受一次破例的贞洁检查吗？”
+    <br>
+    “当然愿意。”
+    <br>
+    “很好。”又是一阵停顿。
+    门另一头突然传来东西落地的轻响，惊得你心头一跳。你正准备退回座位，便听见约旦的声音再度响起。
+    <br><br>
+    “在仪式彻底完成之前，你愿意继续坚守现有的誓言吗？”一阵短暂的沉默。
+    <br>
+    <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
+      “会、会的。我想堂堂正正地走完仪式。我们等得起。”
+    <<else>>
+      “会、会的。只要能让我们在一起，我……多久我都等。”
+    <</if>>
+    <br>
+    “谢谢你的坦诚，我相信你的承诺。你这部分的考查已经完成了。”
+<</language>>
+<br><br>
+<<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Evaluation Questions'>><<pass 15>><<set $Romance.robin.temple.evaluation_phase to 3>><</lanLink>>
+<br>

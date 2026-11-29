@@ -1,0 +1,222 @@
+:: Deadwood Reblooms Temple Duties Monstrance Widgets [widget]
+<<widget 'deadwood-reblooms-temple-kylar-check'>>
+  <<set _temple_kylar_ready to _dutySafe and _duty_senior and $Temple.duties.archive.topics.includes('monstrance')
+    and $location is 'kylar_manor' and C.npc.Kylar.init is 1 and ['active', 'rescued'].includes(C.npc.Kylar.state)
+    and C.npc.Kylar.rage lt 30 and !$stalk and !$controlled and !maplebirch.get('Finance')?.realEstate.residenceOf('Kylar')
+    and Time.hour gte 18 and Time.hour * 60 + Time.minute + (_args[0] ?? 0) lt 23 * 60>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-manor-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<deadwood-reblooms-temple-kylar-check `$Temple?.duties?.manor is 'accepted' ? 10 : 0`>>
+  <<if _temple_kylar_ready and ['accepted', 'complete'].includes($Temple.duties.manor)
+      and Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
+        .some(link => link.dataset.passage === 'Kylar Chat')>>
+    <<if $Temple.duties.manor is 'complete'>>
+      <<language>>
+        <<option 'EN'>>
+          Kylar notices the corner of your notebook. "You only gave them what we wrote?" You confirm it. <<nnpc_He 'Kylar'>> glances at the copy beside <<nnpc_his 'Kylar'>> keyboard. "Good. Don't let them add anything."
+        <<option 'CN'>>
+          凯拉尔看见你笔记本的一角。“你只给了他们我们写的那些，对吧？”你点头。<<nnpc_He 'Kylar'>>瞥向键盘旁的副本。“那就好。别让他们添别的。”
+      <</language>><br><br>
+    <<else>>
+      <<socialiseicon 'ask'>>
+      <<lanLink ['Discuss the monstrance', '打听圣体匣'] 'Deadwood Reblooms Temple Kylar'>>
+      <</lanLink>>
+      <br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-manor-check'>>
+  <<set _temple_manor_ready to _duty_bishop and ['dusk', 'night'].includes(Time.dayState)
+    and ($Temple.duties.manor isnot 'none' or ($temple_confessor_intro and $kylar_manor_secret is 3 and $Temple.duties.rewards.includes('crate')))>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-manor-offer'>>
+  <<deadwood-reblooms-temple-manor-check>>
+  <<if !_temple_manor_ready>><<exit>><</if>>
+  <<if $Temple.duties.manor is 'none'>>
+    <br>
+    <<socialiseicon 'ask'>>
+    <<lanLink ['Ask the bishop about the monstrance', '向主教打听圣体匣'] 'Deadwood Reblooms Temple Monstrance'>><<endevent>><</lanLink>>
+    <br>
+  <<elseif $Temple.duties.manor is 'copied' and $Temple.duties.archive.topics.includes('monstrance')>>
+    <br>
+    <<socialiseicon 'ask'>>
+    <<deadwood-reblooms-temple-duty-action `['Submit the description Kylar agreed to share and collect £60 (0:05)', '交出凯拉尔同意提供的描述，领取 £60 报酬 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance End'>>
+      <<deadwood-reblooms-temple-manor-check>>
+      <<if _temple_manor_ready and $Temple.duties.manor is 'copied'>>
+        <<set $Temple.duties.manor to 'complete'>>
+        <<historyskill 2>>
+        <<money 6000 'templeDuty'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>>
+    <br>
+  <<elseif $Temple.duties.manor is 'accepted'>>
+    <br>
+    <<refuseicon>>
+    <<deadwood-reblooms-temple-duty-action `['End this private investigation (0:01)', '结束这项私下调查 (0:01)']` 1 'Deadwood Reblooms Temple Monstrance Answer'>>
+      <<deadwood-reblooms-temple-manor-check>>
+      <<if _temple_manor_ready and $Temple.duties.manor is 'accepted'>><<set $Temple.duties.manor to 'declined'>><</if>>
+    <</deadwood-reblooms-temple-duty-action>>
+    <br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Monstrance
+<<deadwood-reblooms-temple-duty-place>>
+<<deadwood-reblooms-temple-manor-check>>
+<<if !_temple_manor_ready or $Temple.duties.manor isnot 'none'>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<endevent>>
+<<loadNPC 0 'bishop'>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    The <<bishop>> leaves the lamp unlit. "Do you remember that house, child? And the silver they kept upstairs?"
+    You recall the hacked metal at the top of the monstrance, and Kylar asking why <<nnpc_his 'Kylar'>> parents had shown it to you. You sketch what you can remember.
+    "There's a drawing in the old records room. From before anyone took a blade to it." <<He>> turns the index towards you, keeping one finger on the page. "Ask the child what they saw. The rest is for us. Bring the copy here, where Jordan won't see it. There's sixty pounds for your trouble."
+  <<option 'CN'>>
+    门后没有点灯。“还记得那所宅邸吗，孩子？还有他们放在楼上的银器？”
+    你想起圣体匣顶端被砍坏的金属，以及凯拉尔问父母为什么让你们看见它。你凭着记忆，画下大致的模样。
+    “旧资料室里有张图，是那东西被刀砍坏之前画的。”一根手指按住书页，将索引转向你。“问问那孩子当时看见了什么，剩下的交给我们。副本带到这里，别让约旦看见。报酬是六十镑。”
+<</language>>
+<br><br>
+<<socialiseicon>>
+<<deadwood-reblooms-temple-duty-action `['Accept, on condition that Kylar agrees to share (0:05)', '答应调查，但只记录凯拉尔同意提供的内容 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
+  <<deadwood-reblooms-temple-manor-check>>
+  <<if _temple_manor_ready and $Temple.duties.manor is 'none'>><<set $Temple.duties.manor to 'accepted'>><</if>>
+<</deadwood-reblooms-temple-duty-action>>
+<br>
+<<refuseicon>>
+<<deadwood-reblooms-temple-duty-action `['Decline to investigate Kylar for the temple (0:05)', '拒绝为神殿调查凯拉尔 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
+  <<deadwood-reblooms-temple-manor-check>>
+  <<if _temple_manor_ready and $Temple.duties.manor is 'none'>><<set $Temple.duties.manor to 'declined'>><</if>>
+<</deadwood-reblooms-temple-duty-action>>
+<br>
+<br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Monstrance Answer
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or !['accepted', 'declined'].includes($Temple?.duties?.manor)>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<endevent>>
+<<loadNPC 0 'bishop'>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    <<if $Temple.duties.manor is 'accepted'>>
+      The <<bishop>> tears the reference from the paper. "Show Kylar the drawing, if you must. Anything <<nnpc_he 'Kylar'>> crosses out stays out. We understand seals, child."
+    <<else>>
+      The <<bishop>> folds the reference until the writing disappears. "Very well. What was said here stays here."
+    <</if>>
+  <<option 'CN'>>
+    <<if $Temple.duties.manor is 'accepted'>>
+      门后的人撕下写着索引的那一角。“必要的话，把图拿给凯拉尔看。划掉的东西就别写进记录了。孩子，我们懂得守密。”
+    <<else>>
+      门后的人把便条一折，盖住上面的字。“也好。在这里说的话，就留在这里。”
+    <</if>>
+<</language>>
+<br><br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Kylar
+<<set $outside to 0>>
+<<location 'kylarmanor'>>
+<<effects>>
+<<deadwood-reblooms-temple-duty-check>>
+<<deadwood-reblooms-temple-kylar-check 10>>
+<<if !_temple_kylar_ready or $Temple.duties.manor isnot 'accepted'>>
+  <<getouticon>>
+  <<lanLink ['Return to the bedroom', '返回卧室'] 'Manor Kylar Room'>>
+  <</lanLink>>
+  <br>
+  <<exit>>
+<</if>>
+<<npc Kylar>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    Kylar watches you close the notebook. "Is it about that thing upstairs?" <<he>> asks. "I told you, I didn't know it was there." <<His>> hand tightens on the desk. "Who have you been talking to?"
+    You open the sketch beside Kylar's keyboard and point to the broken metal at the top.
+    <<if maplebirch.get('Romance')?.kylar.lostLamb.reward>>
+      For a moment you remember the voice from your dream. Kylar notices your hesitation and leans closer.
+    <</if>>
+  <<option 'CN'>>
+    凯拉尔看着你合上笔记。“是楼上那个东西吗？”<<he>>问，“我说过，我以前不知道它在那里。”<<His>>手在桌沿收紧。“你和谁谈过？”
+    你在凯拉尔的键盘旁打开草图，指向顶端残损的金属。
+    <<if maplebirch.get('Romance')?.kylar.lostLamb.reward>>
+      你短暂想起梦中的声音。凯拉尔发现你迟疑了一下，往前靠近。
+    <</if>>
+<</language>>
+<br><br>
+<<socialiseicon>>
+<<deadwood-reblooms-temple-duty-action `['Explain who asked, and let Kylar choose what can be written down (0:10)', '说明是谁询问，让凯拉尔决定哪些可以记下 (0:10)']` 10 'Deadwood Reblooms Temple Kylar Answer'>>
+  <<deadwood-reblooms-temple-kylar-check>>
+  <<if _temple_kylar_ready and $Temple.duties.manor is 'accepted'>>
+    <<set $Temple.duties.manor to 'copied'>>
+    <<npcincr Kylar love 1>>
+  <</if>>
+<</deadwood-reblooms-temple-duty-action>><<glove 'Kylar'>>
+<br>
+<<refuseicon>>
+<<deadwood-reblooms-temple-duty-action `['Put the notebook away and end the investigation (0:05)', '收起笔记，结束这项调查 (0:05)']` 5 'Deadwood Reblooms Temple Kylar Answer'>>
+  <<deadwood-reblooms-temple-kylar-check>>
+  <<if _temple_kylar_ready and $Temple.duties.manor is 'accepted'>><<set $Temple.duties.manor to 'declined'>><</if>>
+<</deadwood-reblooms-temple-duty-action>>
+<br>
+
+:: Deadwood Reblooms Temple Kylar Answer
+<<set $outside to 0>>
+<<location 'kylarmanor'>>
+<<effects>>
+<<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-kylar-check>>
+<<if _temple_kylar_ready and ['copied', 'declined'].includes($Temple.duties.manor)>>
+  <<npc Kylar>>
+  <<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Temple.duties.manor is 'copied'>>
+        "Just the shape," Kylar says at last. "Nothing about my parents. Nothing about... me." You let <<him>> cross out a line, then read the description back to make sure it says only what <<he>> agreed to share. <<He>> keeps a copy. "Don't let them come here without telling me."
+      <<else>>
+        Kylar watches you put the notebook away. "You can still come here, can't you? I don't want them coming here to ask me." You promise to leave it there. <<He>> turns the chair back towards you.
+      <</if>>
+    <<option 'CN'>>
+      <<if $Temple.duties.manor is 'copied'>>
+        “只写形状。”凯拉尔终于说，“别写我的父母。别写……我。”你让<<him>>划掉一行，再把描述读给<<him>>听，确认只留下<<he>>同意交出的内容。<<He>>留下一份副本。“别让他们不告诉我就来这里。”
+      <<else>>
+        凯拉尔看着你收起笔记。“你还是能来这里的，对吧？我不想让他们到家里来问我。”你答应就查到这里。<<He>>把椅子转回你这边。
+      <</if>>
+  <</language>>
+  <br><br>
+<</if>>
+<<getouticon>>
+<<lanLink ['Return to the bedroom', '返回卧室'] 'Manor Kylar Room'>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms Temple Monstrance End
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or $Temple.duties.manor isnot 'complete'>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<endevent>>
+<<loadNPC 0 'bishop'>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    The <<bishop>> reads your description beside the old drawing. "Nothing about the blade?" <<he>> asks. You tell <<him>> that Kylar agreed to describe the silver and nothing else. "Very well. Leave us the drawing, too."
+    <<He>> sets the money down and shuts the ledger before you can glimpse the next entry.
+  <<option 'CN'>>
+    门后的人把你的记录和旧图并排放好。“没提那把刀？”你说明，凯拉尔只答应描述那件银器。“好吧。图也给我们留下。”
+    报酬被推到你面前。你还没看清下一条记录，账簿已经合上了。
+<</language>>
+<br><br>
+<<deadwood-reblooms-temple-confessor-back>>

@@ -25,11 +25,14 @@ bun run package:zip
 | 文本和资源     | `src/assets/` 放玩法配置和指南，`public/translations/` 放界面词条。`public/` 同时存放图片和服装资源，`audio-pack/` 是独立的音频包。 |
 | 构建和分发     | `rspack.config.ts` 定义脚本构建入口，`scripts/` 生成加载清单和各测试包。                                                            |
 
+神殿内容按负责玩法归档：人物剧情在 `Romance/Robin/Temple`、`Romance/Kylar/LostLamb`；唱诗、职务和怨灵在 `Temple/Choir`、`Temple/Duties`、`Temple/Wraith`。移动 Twee 文件不改段落名；打包时会拒绝重复段落或重复 widget。
+
 ## 修改约定
 
 - 先找原版已有的地点、日程、物品和事件，再选框架的挂点接入。对白和场景条件写在对应的 Twee。确需改原版源码时，用跨语言稳定的结构定位，只改必要范围并核对命中次数。
 - 单一段落里的短条件和链接就地写。共用逻辑、独立重绘和框架挂点适合保留 widget。删除前同时查 Twee 引用、脚本拼接和框架挂载。
 - 状态由所属模块维护。各入口共用前置条件，执行时再核对。奖励、扣款和进度都从对应的结算入口写入。已发布存档的结构转换集中在 `src/migrations/`。[存档迁移](src/migrations/README.md)
+- 入口和结算使用同一个占用判断。例如交通读取已存档的载货、押送和班次，不因任务模块暂时停用而把原车交给新差事。
 - 手机外壳、导航和短信记录归 `Equipment/Phone`。在玩法自己的 `src/scripts/<模块>/Phone.ts` 用 `phone.contacts.add(对白, 联系人)` 接入人物，用 `phone.apps.add(id, { label, icon, visible, pages })` 接入应用。主页和子页各用一个 `deadwood-reblooms-phone-app-<页面名>` widget。[金融应用入口](src/scripts/Finance/Phone.ts) · [账户页面](src/twee/Finance/Phone.twee)
 - 静态数据按使用它的玩法归档。金融的房源、行情、公益和工业各有目录。田园纪事的果园配置在 `src/assets/countryside/orchard/`。双语对白和需要逐项编辑的房源用 YAML，费率、阈值、配方用量等数值表用 JSON。
 - 联系人的双语对白归 `src/assets/<玩法>/phone.yaml`。专属通话可用 `call` 指向本模块的 Twee 段落。日程、约定和业务结算调用该玩法已有入口。存档记联系人、话题和回复的稳定 ID，切换语言时再取对应文本。[悉尼赴约与罗宾来信](src/scripts/Romance/Phone.ts)

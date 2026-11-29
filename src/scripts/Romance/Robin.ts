@@ -1,5 +1,7 @@
 import { wrap } from '../../compat/Framework';
+import RobinTemple from './Robin/Temple';
 export default function (maplebirch: typeof window.maplebirch): void {
+  RobinTemple(maplebirch);
   // 饮品店使用独立地点，开店前查看空铺时仍显示原版街景。
   maplebirch.tool.patch.location.configure(
     'deadwood_robin_shop',
@@ -118,12 +120,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
             <</if>>
             `,
           expected: 1
-        },
-        // 逼退贝利后不再显示原版欠租说明，其余日志结构照常保留。
-        {
-          srcmatchgroup: /(?<=<<if )isRentDue\(\) or isBaileyLookingForPlayer\(\)(?=>>)|(?<=<<elseif )isAveryPayingBailey\(\) isnot 2(?=>>)/g,
-          to: '($&) and !$Romance.robin.bailey_defeated and !maplebirch.get("Finance")?.orphanage.pcFree',
-          expected: 2
         }
       ],
       'Widgets Rent': [

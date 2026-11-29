@@ -8,6 +8,7 @@ import RobinMarket from './Robin/Market';
 import RobinNight from './Robin/Night';
 import RobinRent from './Robin/Rent';
 import RobinShop from './Robin/Shop';
+import RobinTemple from './Robin/Temple';
 import RobinTutoring from './Robin/Tutoring';
 
 class Robin implements RobinFacade {
@@ -20,6 +21,7 @@ class Robin implements RobinFacade {
   public readonly market: RobinMarket;
   public readonly night: RobinNight;
   public readonly asylum: RobinAsylum;
+  public readonly temple: RobinTemple;
 
   public constructor(readonly core: typeof maplebirch) {
     this.rent = new RobinRent(core, this);
@@ -31,6 +33,7 @@ class Robin implements RobinFacade {
     this.market = new RobinMarket(core, this);
     this.night = new RobinNight(core, this);
     this.asylum = new RobinAsylum(core, this);
+    this.temple = new RobinTemple(core, this);
   }
 
   /** 当前存档的罗宾拓展状态。 */
@@ -48,9 +51,8 @@ class Robin implements RobinFacade {
     const state = this.state;
     if (state.asylum.status === 'admitted') return 0;
     const stall = state.shop ? 0 : Time.season === 'winter' ? state.chocolate : state.lemonade;
-    const temple = this.core.get('RobinTemple') ? V.RobinTemple : undefined;
-    const grace = Number(temple?.grace);
-    const allowance = temple && ['member', 'approved', 'promised'].includes(temple.stage) && Number.isFinite(grace) ? Math.clamp(grace, 0, 100) * 10 : 0;
+    const grace = Number(state.temple.grace);
+    const allowance = this.temple.member && Number.isFinite(grace) ? Math.clamp(grace, 0, 100) * 10 : 0;
     return (V.robin.stayup >= 1 ? 250 : 300) + (V.robin.moneyModifier || 0) + stall * 1200 + this.tutoring.income + allowance + this.balloon.income;
   }
 
@@ -185,7 +187,9 @@ class Robin implements RobinFacade {
   public resolveLocation(location: string | undefined): string | undefined {
     if (V.Romance?.robin?.asylum?.status === 'admitted') return 'asylum';
     if (V.robinlocationoverride?.during?.includes(Time.hour)) return location;
-    if (V.Romance?.robin && this.available) {
+    if (this.temple.templeTime) {
+      location = 'temple';
+    } else if (V.Romance?.robin && this.available) {
       if (
         location === 'orphanage' &&
         Weather.precipitation === 'rain' &&
@@ -273,6 +277,7 @@ class Robin implements RobinFacade {
       },
       exact: true
     });
+    this.temple.preInit();
   }
 }
 

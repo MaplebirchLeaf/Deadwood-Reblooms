@@ -20,7 +20,7 @@ export interface BreakthroughsState {
   traits: Record<BreakthroughsTrait, boolean>;
   /** 神圣转化加成与祈祷室的异常接触。 */
   divine_transformations: {
-    /** 转化赋予的额外美貌上限加成，参与 normalCeiling 计算。 */
+    /** 已计入原版美貌数值的形态加成，下一次结算先扣回。 */
     beauty_bonus: number;
     /** 本场遭遇是否已使用过“清除”。 */
     expunge_used: boolean;

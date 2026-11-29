@@ -19,8 +19,8 @@ Outright buys use bank deposits; mortgages need a **20% deposit**, **2% fee**, a
 | High Street loft            | <span class="gold">£250,000</span> | Two levels, upstairs bedroom and desk, small roof planter. Starts with a double bed                           |
 | Cliff Street sea-view house | <span class="gold">£400,000</span> | Two floors, upstairs sea-view nook and balcony. Salt wind makes planting unsuitable                           |
 | Danube Street manor         | <span class="gold">£600,000</span> | Three floors, guest bedroom, conservatory, walled garden, and upper balcony. Two co-resident places           |
-| Sluice Manor                |                           £650,000 | Two bedrooms and a yard by the water, reached from the farmland.                                              |
-| Forest Lake Manor           |                           £750,000 | A main bedroom, two guest rooms and a covered porch above the public jetty.                                   |
+| Sluice Manor                | <span class="gold">£650,000</span> | Two bedrooms and a yard by the water, reached from the farmland                                               |
+| Forest Lake Manor           | <span class="gold">£750,000</span> | A main bedroom, two guest rooms and a covered porch above the public jetty                                    |
 
 Sluice Manor has room for two other residents. Offer a key to Alex during a break at the cottage or to Remy between riding lessons once you are partners. They refuse to share the address. At the tower perch you can show the Great Hawk the roof by the sluice.
 

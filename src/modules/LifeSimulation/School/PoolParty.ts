@@ -219,7 +219,7 @@ class PoolParty {
 
   // 双誓约只读取归途之书，不另存关系状态。
   public get dualPromise(): boolean {
-    return Boolean(this.core.get('RobinTemple') && V.RobinTemple?.dual_promise);
+    return this.core.get('Romance')?.robin.temple.state.dual_promise === true;
   }
 
   public get vowReady(): boolean {

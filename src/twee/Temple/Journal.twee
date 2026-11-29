@@ -1,0 +1,183 @@
+:: Deadwood Reblooms Temple Journal Widgets [widget]
+
+<!-- 神殿唱诗班 -->
+<<widget 'deadwood-reblooms-temple-choir-journal'>>
+  <<if $Temple.choir.joined and (!$Temple.choir.lead or $Temple.choir.bonus gt 0 or maplebirch.get('Temple')?.choir.active)>>
+    <<deadwood-reblooms-card 'Temple choir' '神殿唱诗班'>>
+      <ul class='journal'>
+        <li><<lanSwitch 'Practice: 09:00–18:00, once a day, except during Sunday mass (0:30). Service: Sunday, 11:00–13:00 (1:00).' '练习：每天 09:00–18:00 一次，周日弥撒期间暂停（0:30）。唱诗：周日 11:00–13:00（1:00）。'>></li>
+        <<if $Temple.choir.bonus gt 0>>
+          <li><<lanSwitch 'Uncollected choir earnings: ' '尚未领取的唱诗加款：'>><span class='gold'><<printmoney $Temple.choir.bonus>></span><<lanSwitch '. Collect them after passing a monthly examination when the temple allowance is paid.' '。月度检查通过且神殿津贴获发时领取。'>></li>
+        <</if>>
+        <li>
+        <<if $Temple.choir.lead>>
+          <<lanSwitch 'Jordan has allowed you to lead the responses.' '约旦已允许你领唱答唱。'>>
+        <<else>>
+          <<lanSwitch 'Regular practice, completed services and good singing help you qualify to lead the responses.' '坚持练习、完整参加唱诗并提高歌唱表现，可以争取领唱答唱的资格。'>>
+        <</if>>
+        </li>
+      </ul>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>
+
+<!-- 神殿职务、旧资料室与当前委托 -->
+<<widget 'deadwood-reblooms-temple-duties-journal'>>
+  <<if maplebirch.get('Temple')?.duties and $Temple.duties.quarters_ready and !$Temple.duties.enrolled>>
+    <<deadwood-reblooms-card 'Helping at the temple' '神殿的帮手'>>
+      <ul class='journal'><li><<lanSwitch 'The attendant mentioned Jordan needs help. Ask at the duties book in the hall, 09:00–18:00 before dusk, outside Sunday mass.' '侍从提过约旦需要帮手。09:00–18:00、天色未暗时，可以去大厅职务簿旁询问，避开周日弥撒。'>></li></ul>
+    <</deadwood-reblooms-card>><hr>
+  <</if>>
+  <<if maplebirch.get('Temple')?.duties and $Temple.duties.enrolled>>
+    <<deadwood-reblooms-temple-duty-check>>
+    <<deadwood-reblooms-card 'Rota and records room' '轮值与资料室'>>
+      <ul class='journal'>
+        <li><<lanSwitch 'Duties desk: 09:00–18:00, outside Sunday mass. One paid shift daily; leave enough time to finish.' '职务桌：09:00–18:00，周日弥撒期间暂停。每天可完成一班有薪职务，接班前须留足时间。'>></li>
+        <<if $Temple.duties.duty_day is Math.floor(Time.days)>>
+          <li><<lanSwitch 'Today\'s shift is complete.' '今日已完成值班。'>></li>
+        <</if>>
+        <<if !$Temple.duties.case>>
+          <<if $Temple.duties.duties is 0 and !Object.keys($Temple.duties.reports).length>>
+            <li><<lanSwitch 'Take your first handover through the duties book. The attendant will show you the work.' '先在职务簿接下一班工作，跟侍从完成首次交接。'>></li>
+          <<elseif _dutyNext>>
+            <li>
+              <<if $Temple.duties.reports[_dutyNext]>>
+                <<lanSwitch 'The last assignment is unfinished. Ask Jordan to investigate again: ' '上次委托尚未办妥，可以向约旦重新接取：'>>
+              <<else>>
+                <<lanSwitch 'Ask Jordan about the next assignment: ' '可以向约旦询问下一件委托：'>>
+              <</if>>
+              <<deadwood-reblooms-temple-case-title _dutyNext>>
+            </li>
+          <</if>>
+        <</if>>
+        <<if $Temple.duties.archive.sorted gt 0 and $Temple.duties.archive.sorted lt 3>>
+          <li><<lanSwitch 'The loose folios are not all restored. Continue drying and sorting them in the old records room.' '散页尚未全部修复，可以去旧资料室继续晾干、整理。'>></li>
+        <</if>>
+        <<for _journalRepair range ['roof', 'shelves']>>
+          <<if $Temple.duties.archive[_journalRepair] gte 0 and Time.days lt $Temple.duties.archive[_journalRepair]>>
+            <li>
+            <<lanSwitch `_journalRepair is 'roof' ? 'Roof and drainage: ' : 'Shelves: '` `_journalRepair is 'roof' ? '屋顶与排水：' : '书架：'`>>
+            <<lanSwitch 'work underway; completion ' '施工中，竣工日期：'>>
+            <span class='gold'><<print getFormattedDate(new DateTime(Time.startDate).addDays($Temple.duties.archive[_journalRepair]))>></span>
+            </li>
+          <</if>>
+        <</for>>
+      </ul>
+    <</deadwood-reblooms-card>>
+    <<if $Temple.duties.case>>
+      <<set _caseHeading to $Temple.duties.case.id is 'echo' ? ['Knocking after lights-out', '熄灯后的敲击'] : $Temple.duties.case.id is 'roots' ? ['Roots beneath the records', '卷宗下的根须'] : $Temple.duties.case.id is 'ritual' ? ['Chanting beyond the shore', '湖岸外的祷声'] : ['The returned donation crate', '退回的捐赠箱']>>
+      <<deadwood-reblooms-card _caseHeading[0] _caseHeading[1]>>
+        <ul class='journal'>
+          <<if $Temple.duties.case.stage is 'report' or $Temple.duties.case.stage is 'combat' and !$combat>>
+            <li><<lanSwitch 'Return to Jordan\'s duties desk during the day to give your report.' '白天回约旦的职务桌，汇报调查结果。'>></li>
+          <<elseif $Temple.duties.case.stage is 'combat'>>
+            <li class='red'><<lanSwitch 'An encounter is underway. Finish it or leave safely before filing a report.' '遭遇正在进行。结束或安全撤离后，才能提交报告。'>></li>
+            <<if $Temple.duties.case.id is 'ritual'>>
+              <<if $Temple.duties.case.clues.includes('den-found')>>
+                <li><<lanSwitch 'An encounter is underway inside the gathering place. Deal with the attackers or use the prepared retreat before returning to the investigation.' '据点内的遭遇仍在进行。应对眼前的袭击，或沿准备好的退路撤离后，再继续调查。'>></li>
+              <<elseif $enemytype is 'man'>>
+                <li><<lanSwitch 'The cultists are blocking your way to the stone. The captive has not been freed.' '邪教徒挡在通向石台的路上，受困者尚未获救。'>></li>
+              <<elseif $Temple.duties.case.clues.includes('evacuated')>>
+                <li><<lanSwitch 'The person you rescued is being cared for. Clear the remaining danger from the path to the shore.' '获救者已经有人照料。处理小径上剩余的危险，让通往湖岸的道路恢复安全。'>></li>
+              <<else>>
+                <li><<lanSwitch 'The ritual has been interrupted. Keep the way out clear while bringing the captive to safety.' '仪式已被打断。护住退路，将受困者带到安全处。'>></li>
+              <</if>>
+            <</if>>
+          <<else>>
+            <<if $Temple.duties.case.id is 'roots'>>
+              <li><<lanSwitch 'Meet the monk at the old storehouse by the docks. Mark a way back before dealing with the moving roots.' '到码头旁的旧仓房与修士会合。处理会动的根须前，先留好退路。'>></li>
+            <<elseif $Temple.duties.case.id is 'crate'>>
+              <li><<lanSwitch 'Go to the docks warehouse. Bring the worker out and repel the purple tentacles; prepared companions can help.' '前往码头仓库，接出受困工人并击退紫色触手。已完成见习的同伴可以帮忙。'>></li>
+              <<if _field_outing_expired>>
+                <li><<lanSwitch 'The day you set out has passed. You can arrange another outing in the assignment instructions. The notes you made are still with you.' '已过了出勤当天。可以在委托说明中另约时间，已记下的线索仍在。'>></li>
+              <<elseif !$Temple.duties.case.clues.includes('departed')>>
+                <li><<lanSwitch 'Before going to the site, invite any companions through the assignment instructions. Leave time for their other duties.' '前往现场前，可以在委托说明中邀请同伴，并为各自的其他职务留足时间。'>></li>
+              <</if>>
+            <<elseif $Temple.duties.case.id is 'ritual'>>
+              <<if $Temple.duties.case.clues.includes('den-followup')>>
+                <li><<lanSwitch 'The old gathering place is empty. Arrange companions at the duties book, then return by Lake Shore to help with the remaining witness accounts and records.' '旧据点已经空了。先在职务簿安排同行者，再经湖岸回去，协助整理证词与记录。'>></li>
+              <<elseif $Temple.duties.case.clues.includes('den-cleared')>>
+                <li><<lanSwitch 'The gathering place has been cleared. Take your account and the recovered records back to Jordan.' '据点已经清理完毕。带上调查记录，回去向约旦说明经过。'>></li>
+              <<elseif $Temple.duties.case.clues.includes('den-lead')>>
+                <<if !$Temple.duties.case.clues.includes('den-found')>>
+                  <li><<lanSwitch 'The lakeside gathering was not their only meeting place. Follow the new lead from Lake Shore in daylight, with time to return.' '湖边并非他们唯一的聚集处。白天从湖岸循新线索查找，给返程留足时间。'>></li>
+                <<elseif !$Temple.duties.case.clues.includes('den-humans-cleared')>>
+                  <li><<lanSwitch 'Study the gathering place and open a way back before approaching the people guarding it. Prepared companions can take on their own tasks.' '接近守卫前，先侦察据点，留好退路。准备妥当的同伴可以各自承担现场的工作。'>></li>
+                <<elseif !$Temple.duties.case.clues.includes('den-evacuated')>>
+                  <li><<lanSwitch 'The guards have fallen back. Bring the people held inside to safety and interrupt the ritual. Check who can help with each task.' '守卫已经退开。接出里面受困的人，打断仪式，看看各项工作能由谁来协助。'>></li>
+                <<else>>
+                  <li><<lanSwitch 'The rescued people are clear. Check the ritual site, take the records and deal with the remaining danger before reporting.' '获救的人已经撤离。汇报前，检查仪式现场，取走记录，处理剩余的危险。'>></li>
+                <</if>>
+              <<else>>
+              <<if $Temple.duties.case.clues.includes('help') and !$Temple.duties.case.clues.includes('departed')>>
+                <li><<lanSwitch 'Jordan has arranged help. Meet the older monk at Lake Shore before returning to the hollow.' '约旦已经安排接应。返回低地前，先到湖岸与资深修士会合。'>></li>
+              <</if>>
+              <<if !$Temple.duties.case.clues.includes('rescued') and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.clues.includes('cultist-retreated'))>>
+                <li><<lanSwitch 'The way to the stone is clear. Free the captive, then escort them towards the shore.' '通向石台的阻拦已经解除。解开受困者的束缚，再护送对方向湖岸撤离。'>></li>
+              <<elseif $Temple.duties.case.clues.includesAll('interrupt', 'evacuated')>>
+                <li><<lanSwitch 'The person you rescued is being cared for. Return through Lake Shore to check the clearing and deal with the remaining danger.' '获救者已经有人照料。从湖岸返回低地，复查现场并处理剩余的危险。'>></li>
+                <<if !$Temple.duties.case.clues.includes('departed')>>
+                  <li><<lanSwitch 'Return in daylight between 09:00 and 16:00. You can arrange companions again through the assignment instructions before leaving.' '在 09:00 后、16:00 前的白天再去。出发前，可以在委托说明中重新安排同伴。'>></li>
+                <</if>>
+              <<elseif !$Temple.duties.case.clues.includes('departed')>>
+                <li><<lanSwitch 'Visit Lake Shore in daylight between 09:00 and 16:00 and follow the chanting into the woods.' '在 09:00 后、16:00 前的白天前往湖岸，循着祷声进入树林。'>></li>
+                <li><<lanSwitch 'Before leaving, you can invite prepared companions through the assignment instructions.' '出发前，可以在委托说明中邀请已完成见习的同伴。'>></li>
+              <<elseif !$Temple.duties.case.clues.includes('interrupt')>>
+                <<if $Temple.duties.case.clues.includes('marks') and !$Temple.duties.case.clues.includes('help')>>
+                  <li><<lanSwitch 'You have seen enough to report. You can withdraw and ask Jordan to send help before intervening.' '你已看清现场。可以先撤离，向约旦说明所见，请求接应后再行动。'>></li>
+                <</if>>
+                <<if $Temple.duties.case.clues.includes('loosened')>>
+                  <li><<lanSwitch 'The knots are loose. Use the opening to lead the captive away, or confront the cultists directly.' '绳结已经松开。可以趁机带开受困者，也可以正面阻止邪教徒。'>></li>
+                <<else>>
+                  <li><<lanSwitch 'Observe the gathering and mark a retreat before interrupting the ritual. You may be able to slip in and loosen the knots first.' '先观察聚集的人群，标记退路，再打断仪式。也许可以先潜入松开绳结。'>></li>
+                <</if>>
+              <<elseif $settings.tentaclesEnabled>>
+                <li><<lanSwitch 'The captive is free. Repel the purple tentacles and escort them out of the woods.' '受困者已获自由。击退紫色触手，护送对方离开树林。'>></li>
+              <<else>>
+                <li><<lanSwitch 'The captive is free. Escort them along the marked retreat and out of the woods.' '受困者已获自由。沿着标记的退路，护送对方离开树林。'>></li>
+              <</if>>
+              <</if>>
+            <<else>>
+              <li><<lanSwitch 'Inspect the assigned storeroom through the duties desk or old records room.' '从职务桌或旧资料室前往委托中的储藏室。'>></li>
+            <</if>>
+            <<if !$Temple.duties.case.prepared and ($Temple.duties.case.id isnot 'ritual' or !$Temple.duties.case.clues.includes('departed'))>>
+              <li><<lanSwitch 'Before setting out, ask Jordan for a lamp, rope and gloves at the duties desk.' '出发前，可以到职务桌向约旦借灯、绳索与手套。'>></li>
+            <</if>>
+          <</if>>
+        </ul>
+      <</deadwood-reblooms-card>>
+    <</if>>
+    <<if $Temple.duties.bishop is 'accepted'>>
+      <<deadwood-reblooms-card 'The sealed comparison' '密封的比对记录'>>
+        <ul class='journal'>
+          <<if $Temple.duties.bishop_checked>>
+            <li><<lanSwitch 'Bring the sealed copy to the side door off the cloister after dusk.' '黄昏后把封好的副本带到回廊侧门。'>></li>
+          <<elseif !$Temple.duties.archive.topics.includes('deliveries')>>
+            <li><<lanSwitch 'Read the old crate handover records in the records room.' '到旧资料室查阅旧货箱交接记录。'>></li>
+          <<elseif !$Temple.duties.rewards.includes('crate')>>
+            <li><<lanSwitch 'Finish the returned-crate investigation and give Jordan a truthful report before making the private comparison.' '先完成退回货箱的调查，向约旦如实汇报，再做私下的比对。'>></li>
+          <<else>>
+            <li><<lanSwitch 'Your report and the old receipts are ready to compare. Return to the old records room to make the separate copy.' '调查报告与旧收据都已备好。回旧资料室比对，抄出单独的副本。'>></li>
+          <</if>>
+        </ul>
+      <</deadwood-reblooms-card>>
+    <</if>>
+    <<if ['accepted', 'copied'].includes($Temple.duties.manor)>>
+      <<deadwood-reblooms-card 'The manor’s monstrance' '庄园中的圣体匣'>>
+        <ul class='journal'>
+          <<if !$Temple.duties.archive.topics.includes('monstrance')>>
+            <li><<lanSwitch 'Read the indexed description in the old records room.' '到旧资料室查阅索引中的描述。'>></li>
+          <<elseif $Temple.duties.manor is 'accepted'>>
+            <<if maplebirch.get('Finance')?.realEstate.residenceOf('Kylar')>>
+              <li><<lanSwitch 'Kylar no longer lives at the manor. You can return to the side door after dusk to end the investigation.' '凯拉尔已不住在庄园。若想结束调查，黄昏后可以回回廊侧门。'>></li>
+            <<else>>
+              <li><<lanSwitch 'Speak to Kylar at the manor in the evening. Leave ten minutes before 23:00.' '傍晚去庄园找凯拉尔，询问圣体匣。请在 23:00 前留足十分钟。'>></li>
+            <</if>>
+          <<else>>
+            <li><<lanSwitch 'Take Kylar\'s description to the side door after dusk to collect the promised payment.' '黄昏后把凯拉尔同意提供的描述带到回廊侧门，领取约好的报酬。'>></li>
+          <</if>>
+        </ul>
+      <</deadwood-reblooms-card>>
+    <</if>>
+  <</if>>
+<</widget>>

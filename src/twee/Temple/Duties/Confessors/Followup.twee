@@ -1,0 +1,132 @@
+:: Deadwood Reblooms Temple Confessor Widgets [widget]
+<<widget 'deadwood-reblooms-temple-confessor-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if _duty_bishop>>
+    <<templeicon 'confession'>><<lanLink ['Go to the side door', '走到侧门'] 'Deadwood Reblooms Temple Side Door'>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-confessor-back'>>
+  <<getouticon>><<lanLink ['Return to the side door', '返回侧门'] 'Deadwood Reblooms Temple Side Door'>><<endevent>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Temple Side Door
+<<deadwood-reblooms-temple-duty-place>>
+<<if _duty_bishop>>
+  <<lanSwitch 'Beyond the confessional, a narrow corridor ends at an unmarked door. The sounds from the hall die away here.' '告解室后面有条窄廊，尽头是一扇没有标记的门。走到这里，大厅里的声音便听不见了。'>><br><br>
+  <<if $Temple.duties.bishop is 'accepted' or ($temple_confessor_intro and !['reported', 'refused'].includes($Temple.duties.bishop))>>
+    <<socialiseicon 'ask'>><<lanLink ['Check the sealed note', '查看密封便条'] 'Deadwood Reblooms Temple Sealed Note'>><</lanLink>><br>
+  <</if>>
+  <<if ['dusk', 'night'].includes(Time.dayState)>>
+    <<deadwood-reblooms-temple-manor-offer>>
+  <<elseif $Temple.duties.manor is 'copied' or ($temple_confessor_intro and $kylar_manor_secret is 3 and $Temple.duties.rewards.includes('crate') and $Temple.duties.manor is 'none')>>
+    <<lanSwitch 'A slip under the latch reads, “After dusk.”' '门闩下压着一张纸条，上面只写了两个字：“黄昏。”'>><br>
+  <</if>><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the cloister', '返回回廊'] 'Temple Cloister'>><<endevent>><</lanLink>><br>
+
+:: Deadwood Reblooms Temple Sealed Note
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or (!$temple_confessor_intro and $Temple.duties.bishop isnot 'accepted')
+    or ['refused', 'reported'].includes($Temple.duties.bishop)>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<if $Temple.duties.bishop isnot 'accepted'>>
+  <<language>>
+    <<option 'EN'>>
+      A folded note is tucked behind the latch. The seal yields under your thumb.
+      <br><br>
+      "Find the mark from the crate in the relief ledger. Jordan may read your report, child. Copy the entry onto a separate sheet. Leave your answer here."
+    <<option 'CN'>>
+      门闩后夹着一张折起的便条。你用拇指拨开蜡封。
+      <br><br>
+      “去救济账簿里找货箱上的记号。孩子，报告照常交给约旦。账簿里查到的东西，另抄一份。把回信留在这里。”
+  <</language>>
+  <br><br>
+  <<socialiseicon>>
+  <<deadwood-reblooms-temple-duty-action `['Accept the bishop’s private request (0:05)', '答应替主教私下核对记录 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
+    <<set $Temple.duties.bishop to 'accepted'>>
+    <<set $Temple.duties.note to 'bishop-accepted'>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+  <<refuseicon>>
+  <<deadwood-reblooms-temple-duty-action `['Decline the private request (0:05)', '拒绝这份私下委托 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
+    <<set $Temple.duties.bishop to 'refused'>>
+    <<set $Temple.duties.note to 'bishop-refused'>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+<<elseif !$Temple.duties.bishop_checked>>
+  <span class='lblue'><<lanSwitch 'Read the old delivery records, resolve the returned-crate investigation and give Jordan a truthful report. Then compare the two in the old records room and make the separate copy.' '先查阅旧交货记录，完成货箱调查并向约旦如实汇报，再到旧资料室比对两份记录，抄出要交给主教的副本。'>></span><br>
+  <<icon 'temple/records-room.png'>>
+  <<lanLink ['Go to the records room', '前往资料室'] 'Deadwood Reblooms Temple Archive'>>
+  <</lanLink>>
+  <br>
+<<elseif ['dusk', 'night'].includes(Time.dayState)>>
+  <<lanSwitch 'A single lamp burns on the other side of the door.' '门缝里透出一盏灯的光。'>><br><br>
+  <<socialiseicon 'ask'>>
+  <<deadwood-reblooms-temple-duty-action `['Hand over the copy (0:05)', '交出副本 (0:05)']` 5 'Deadwood Reblooms Temple Bishop'>>
+    <<if _duty_bishop and $Temple.duties.bishop is 'accepted' and $Temple.duties.bishop_checked and ['dusk', 'night'].includes(Time.dayState)>>
+      <<set $Temple.duties.bishop to 'reported'>>
+      <<historyskill 3>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+<<else>>
+  <<lanSwitch 'The copy is sealed. The note asks you to come after dusk.' '副本已封好。便条上写着，等天暗下来再来。'>><br>
+<</if>>
+<br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Sealed Answer Widgets [widget]
+<<widget 'deadwood-reblooms-temple-confessor-note'>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'bishop-accepted'>>
+          You tuck your answer behind the latch. When the copy is ready, bring it to the side door after dusk.
+        <<case 'bishop-refused'>>
+          You write that you will keep to your duties for Jordan, and slide your reply behind the latch.
+        <<case 'bishop-checked'>>
+          The old ledger gives the crate's weight and collection date. The line for the collector's signature is blank. You copy the mark, note the missing signature, and seal the page.
+      <</switch>>
+    <<option 'CN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'bishop-accepted'>>
+          你把回信夹回门闩后。抄好副本后，可以在黄昏后带到侧门。
+        <<case 'bishop-refused'>>
+          你写明只接约旦交办的职务，把回信塞回门闩后。
+        <<case 'bishop-checked'>>
+          旧账簿记着货箱的重量和提货日期，提货人一栏却没有签字。你抄下记号，注明缺了签字，把副本封好。
+      <</switch>>
+  <</language>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Sealed Answer
+<<deadwood-reblooms-temple-duty-place>>
+<<deadwood-reblooms-temple-confessor-note>>
+
+<br><br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Bishop
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or $Temple.duties.bishop isnot 'reported'>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<endevent>>
+<<loadNPC 0 'bishop'>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    The <<bishop>> takes your copy through the half-open door. You hear the wax crack. "They remembered the date. They remembered the weight. And here, where the name should be..." <<He>> runs a finger down the page.
+    "Jordan can see to the storeroom. We'll find who brought the crate. Leave that to us, child." <<He>> slips the page into <<his>> robe. The lamp goes out.
+  <<option 'CN'>>
+    一只手从门缝里伸出来，接过副本。你听见蜡封裂开。“记了日期，也记了重量。到了该写名字的地方……”一根手指沿着空白的那一栏划了下去。
+    “储藏室交给约旦。谁把箱子送来的，我们会查。孩子，这件事交给我们。”纸被收进袍里，灯也灭了。
+<</language>>
+<br><br>
+<<deadwood-reblooms-temple-manor-offer>>
+<br>
+<<deadwood-reblooms-temple-confessor-back>>

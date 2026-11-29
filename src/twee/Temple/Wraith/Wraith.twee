@@ -1,0 +1,460 @@
+:: Deadwood Reblooms Wraith Widgets [widget]
+<<widget 'deadwood-reblooms-ivory-necklace-stock'>>
+  <<silently>>
+    <<if maplebirch.get('Temple')>>
+      <<set $_necklace to setup.clothes.neck.find(item => item.name is 'ivory necklace')>>
+      <<run $_necklace.shop.pushUnique('forest')>>
+      <<if !setup.specialClothes.some(item => item.name is 'ivory necklace')>>
+        <!-- 归还后解锁服装组，展示对话沿用原版好感与每日次数。商品副本不当作遗物。 -->
+        <<run setup.specialClothes.push({
+          name: 'ivory necklace',
+          sets: ['ivory_necklace']
+        })>>
+        <<set setup.specialClothesSets.ivory_necklace to {
+          get text() { return lanSwitch('ivory necklace', '象牙项链'); },
+          requirements: () => Boolean(V.Temple?.necklace?.returnedOnce),
+          get hint() { return lanSwitch('return the ivory necklace', '归还象牙项链'); },
+          shop: ['forest'], feat: false, icon: 'clothes/ivory-necklace.png'
+        }>>
+      <</if>>
+    <</if>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ivory-necklace-check'>>
+  <<silently>>
+    <!-- 原版古董状态决定实物去向；模组只记录是否曾经归还。 -->
+    <<set _ivoryReturned to Boolean($Temple?.necklace?.returnedOnce)
+      and $museumAntiques?.antiques?.antiqueivorynecklace is 'notFound'>>
+    <<set _ivorySafe to Boolean(maplebirch.get('Temple')) and Boolean($Temple?.necklace)
+      and !$combat and !$possessed and !$replayScene and !$statFreeze
+      and !$activeNightmare and !$frozenValues
+      and !$nextPassage and !$nextPassageCheck and !$eventforced
+      and $stress lt $stressmax and !isPregnancyEnding()>>
+    <<set _ivoryReady to _ivorySafe and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'
+      and $location is 'lake_ruin' and !Time.isBloodMoon()
+      and $oxygen gt 0 and !pcAreArmsBound('both')
+      and ['Lake Ruin Plinth', 'Deadwood Reblooms Ivory Necklace Return'].includes($passage)>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ivory-necklace-link'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<if _ivorySafe and _ivoryReturned and _leave>>
+    <span class='red'><<lanSwitch 'The necklace is still on the plinth. Taking it again will bring back the wraith\'s full obsession.' '项链仍在基座上。再次拿走它，会重新招来怨灵满额的痴迷。'>></span><br>
+  <<elseif _ivoryReady and _leave>>
+    <<icon 'clothes/ivory-necklace.png'>>
+    <<lanLink ['Examine the plinth with the ivory necklace in hand', '拿着象牙项链，查看基座'] 'Deadwood Reblooms Ivory Necklace Return'>><</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-necklace-retake'>>
+  <<if $Temple?.necklace?.returnedOnce and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'
+      and !$replayScene and !$statFreeze>>
+    <<set $Temple.necklace.retaken to ($Temple.necklace.retaken ?? 0) + 1>>
+    <!-- 不替未登场的怨灵初始化。已登场时重算原版盗取状态，痴迷20由原版取物页结算。 -->
+    <<if C.npc['Ivory Wraith']?.init is 1>><<checkWraith>><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-visit-check'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<set _wraithVisitAngry to ['dead', 'sold'].includes($wraith?.offspring) or $wraithAngerCooldown gt 0>>
+  <<set _wraithVisitHere to _ivorySafe and _ivoryReturned
+    and $location is 'lake' and $outside is 1 and $bus is 'lakeshore'
+    and ['Lake Shore', 'Deadwood Reblooms Wraith Shore'].includes($passage)
+    and $wraith?.state is 'active' and $wraith.init and C.npc['Ivory Wraith']?.init is 1
+    and !Time.isBloodMoon() and !$wraith.hunt and !$foresthunt
+    and !(Time.hour gte 15 and $halloween is 1 and Time.monthDay is 31 and $halloween_lake is 1)
+    and !($town_projects.diving is 1 or $town_projects.diving is 3)>>
+  <<set _wraithVisitReady to _wraithVisitHere and !_wraithVisitAngry
+    and (C.npc['Ivory Wraith'].lust gte 1 or $Temple.necklace.aftercare isnot 'complete')
+    and Math.floor(Time.days) gte ($Temple.wraithVisitDay ?? -1) + 3>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wraith-visit-link'>>
+  <<deadwood-reblooms-wraith-visit-check>>
+  <<if _wraithVisitHere and _wraithVisitAngry>>
+    <span class='red'><<lanSwitch 'The necklace is back where it belongs, but you remember what happened to the pale creatures. There is more between you than the theft.' '项链已经归还，但你仍记得那些苍白生灵的遭遇。你与怨灵之间，尚有其他旧账。'>></span><br>
+  <<elseif _wraithVisitReady>>
+    <<lakeicon>>
+    <<lanLink ['Sit by the lake and wait', '在湖边坐下，等一会儿'] 'Deadwood Reblooms Wraith Shore'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ivory-necklace-gwylan-link'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<if _ivorySafe and $location is 'forest_shop' and _gwylanLocation is 'shop'
+      and C.npc.Gwylan.init is 1 and ($necklaceThief is 'player' or $Temple.necklace.reclaimed)
+      and ((!_ivoryReturned and !$Temple.necklace.advised)
+      or (_ivoryReturned and !$Temple.necklace.followedUp))>>
+    <<socialiseicon 'ask'>>
+    <<lanLink `[_ivoryReturned ? 'Tell Gwylan you returned the necklace (0:10)' : 'Ask Gwylan about returning the ivory necklace (0:10)', _ivoryReturned ? '告诉格威岚你归还了项链 (0:10)' : '询问格威岚能否归还象牙项链 (0:10)']`>>
+      <<deadwood-reblooms-ivory-necklace-check>>
+      <<if _ivorySafe and $location is 'forest_shop' and _gwylanLocation is 'shop'>>
+        <<set _ivoryFollowup to _ivoryReturned>>
+        <<if (!_ivoryFollowup and !$Temple.necklace.advised) or (_ivoryFollowup and !$Temple.necklace.followedUp)>>
+          <<set _ivorySource to $passage>>
+          <<pass 10>>
+          <<deadwood-reblooms-ivory-necklace-check>>
+          <<if _ivorySafe and $passage is _ivorySource and $location is 'forest_shop' and gwylanSchedule() is 'shop'>>
+            <<if _ivoryFollowup>><<set $Temple.necklace.followedUp to true>><<else>><<set $Temple.necklace.advised to true>><</if>>
+            <<goto 'Deadwood Reblooms Ivory Necklace Gwylan'>>
+          <<elseif $passage is _ivorySource and !$nextPassage and !$nextPassageCheck and $location is 'forest_shop'>>
+            <<goto 'Forest Shop'>>
+          <</if>>
+        <</if>>
+      <</if>>
+    <</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ivory-necklace-quinn-empty'>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _args[0]>> looks at the empty reinforced case beside the desk.<<else>>The reinforced case beside the desk is empty.<</if>> A camera in the corner slowly sweeps back and forth across the room.
+    <<option 'CN'>>
+      <<if _args[0]>>看了看桌旁空着的加固展示盒。<<else>>桌旁的加固展示盒空着。<</if>>角落里的摄像头缓缓转动，来回扫视着房间。
+  <</language>>
+  <br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ivory-necklace-journal'>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<if maplebirch.get('Temple') and $Temple?.necklace
+      and !$statFreeze and !$replayScene
+      and (_ivoryReturned ? ($Temple.necklace.advised and !$Temple.necklace.followedUp)
+          or ($Temple.necklace.aftercare isnot 'complete' and !['dead', 'sold'].includes($wraith?.offspring))
+        : ($Temple.necklace.known and ['talk', 'museum'].includes($museumAntiques?.antiques?.antiqueivorynecklace))
+          or (($necklaceThief is 'player' or $Temple.necklace.reclaimed) and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'))>>
+    <<deadwood-reblooms-card 'The ivory necklace' '象牙项链'>>
+      <ul class='journal'>
+          <<if _ivoryReturned>>
+            <<deadwood-reblooms-wraith-return-journal>>
+            <<if $Temple.necklace.advised and !$Temple.necklace.followedUp>>
+              <li><<lanSwitch 'You can tell Gwylan at the forest shop that you returned the necklace.' '下次去森林商店时，可以告诉格威岚，你已经归还了项链。'>></li>
+            <</if>>
+          <<elseif ['talk', 'museum'].includes($museumAntiques?.antiques?.antiqueivorynecklace)>>
+            <li><<lanSwitch 'The necklace was taken to the mayor\'s office. You could watch the waiting room during the day.' '项链被送到了市长办公室。你可以白天去候见室观察一下。'>></li>
+            <<if $Temple.necklace.prepared>>
+              <li><<lanSwitch 'You have watched the visitors and the stairway. You could try to pass the front desk while the receptionist is occupied.' '你已经留意过访客和楼梯。可以趁前台忙碌时，试着混过去。'>></li>
+            <</if>>
+          <<else>>
+            <<if $Temple.necklace.advised>>
+              <li><<lanSwitch 'Gwylan suggested returning the necklace to its original plinth, away from the red moon. Take it back to the plinth beneath the lake if you decide to follow that advice.' '格威岚建议避开红月，把项链送回原来的基座。若决定照做，就带着它回湖底的基座。'>></li>
+            <<else>>
+              <li><<lanSwitch 'You still have the necklace taken from beneath the lake. If you decide to return it, you can take it back to the plinth.' '你仍拿着从湖底取走的项链。想归还的话，可以带回原来的基座。'>></li>
+              <<if C.npc.Gwylan?.init is 1>>
+                <li><<lanSwitch 'You could ask Gwylan about the necklace at the forest shop.' '也可以去森林商店，问问格威岚项链的事。'>></li>
+              <</if>>
+            <</if>>
+            <<if $Temple.necklace.retaken gt 0>>
+              <li class='red'><<lanSwitch 'You took the necklace again after returning it. The pale figure has not forgotten.' '你把已经归还的项链又拿走了。那苍白的身影没有忘记。'>></li>
+            <</if>>
+          <</if>>
+      </ul>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Ivory Necklace Return
+<<set $outside to 0>><<set $location to 'lake_ruin'>><<underwater>><<effects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Necklace Return'>><<exit>><</if>>
+<<lakeeffects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Necklace Return'>><<exit>><</if>>
+<<if $nextPassageCheck or $nextPassage>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Ruin Deep'`>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-ivory-necklace-check>>
+<<if !_ivoryReady>>
+  <<lanSwitch 'You cannot set the necklace down here now. It would be best to leave.' '你现在无法在这里放下项链，最好先离开。'>>
+  <br><br>
+  <<swimicon 'back'>><<lanLink ['Leave', '离开'] 'Lake Ruin Deep'>><<set $phase to 0>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You hold the necklace above the bare plinth. The blue gemstones catch what little light reaches the room. The chain shifts between your fingers, heavy despite the water.
+    <br><br>
+    <<if $Temple.necklace.reclaimed>>This is the plinth the necklace was taken from. You could leave it here.<<else>>It was here when you found it. You could put it back.<</if>> You curl your fingers around it once, then loosen your grip.
+    <br><br>
+    <span class='gold'><<if $Temple.necklace.reclaimed>>Giving it back means leaving the recovered necklace here.<<else>>Giving it back means giving up the necklace and the £2,000 the museum would pay for it.<</if>></span>
+  <<option 'CN'>>
+    你将项链托在空着的基座上方。房间里仅有的一点光落进蓝色宝石中。链子从指间滑动，即使浸在水里，仍有些沉。
+    <br><br>
+    <<if $Temple.necklace.reclaimed>>这里就是项链原本所在的基座。现在，你可以把它留在这里。<<else>>你就是在这里找到它的。现在，你可以把它放回去。<</if>>你收紧手指握了一下，又慢慢松开。
+    <br><br>
+    <span class='gold'><<if $Temple.necklace.reclaimed>>归还后，取回的项链会留在这里。<<else>>归还后，你会失去项链，也放弃博物馆愿意为它支付的 £2,000。<</if>></span>
+<</language>>
+<br><br>
+<<if $Temple.necklace.returnedOnce>>
+  <span class='lblue'><<lanSwitch 'You have put it back before. Without other grievances, doing so again only eases the wraith\'s obsession by one point. Grievances over its offspring remain.' '你已经放回过一次。若没有其他怨恨，这次再放回只会使怨灵的痴迷稍缓 1 点，对苍白后代的怨恨仍然保留。'>></span><br><br>
+<</if>>
+<<icon 'clothes/ivory-necklace.png'>>
+<<lanLink ['Set the necklace on the plinth', '将项链放在基座上']>>
+  <<deadwood-reblooms-ivory-necklace-check>>
+  <<if _ivoryReady>>
+    <<set _ivorySource to $passage>>
+    <<set _ivoryFirstReturn to !$Temple.necklace.returnedOnce>>
+    <!-- 先交还实物、扣除待售账目，再走原版水下行动，时间钩子重入也不会重复结算。 -->
+    <<museumAntiqueStatus 'antiqueivorynecklace' 'notFound'>>
+    <<set $Temple.necklace.returnedOnce to true>>
+    <<if _ivoryFirstReturn>><<if maplebirch.get('Resolve')>><<sanity 75>><<psyche-rest 0 250>><</if>><</if>>
+    <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
+    <<if !$Temple.necklace.reclaimed>><<set $antiquemoney -= 2000>><</if>>
+    <<if ['haunt', 'despair'].includes($wraith?.state)>><<set $wraith.state to 'active'>><</if>>
+    <<if C.npc['Ivory Wraith']?.init is 1
+        and !['dead', 'sold'].includes($wraith?.offspring) and !($wraithAngerCooldown gt 0)>>
+      <<set C.npc['Ivory Wraith'].lust to Math.max(0, C.npc['Ivory Wraith'].lust - (_ivoryFirstReturn ? 10 : 1))>>
+    <</if>>
+    <<wateraction>>
+    <<if $passage is _ivorySource and !$combat>>
+      <<goto 'Deadwood Reblooms Ivory Necklace Returned'>>
+    <</if>>
+  <</if>>
+<</lanLink>><<loxygen>><br>
+<<swimicon 'back'>><<lanLink ['Keep the necklace and leave', '收好项链，离开'] 'Lake Ruin Deep'>><<set $phase to 0>><</lanLink>><br>
+
+:: Deadwood Reblooms Ivory Necklace Returned
+<<set $outside to 0>><<set $location to 'lake_ruin'>><<underwater>><<effects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Necklace Returned'>><<exit>><</if>>
+<<lakeeffects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Necklace Returned'>><<exit>><</if>>
+<<if $nextPassageCheck or $nextPassage>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Ruin Deep'`>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-ivory-necklace-check>>
+<<if !_ivoryReturned>>
+  <<swimicon 'back'>><<lanLink ['Leave', '离开'] 'Lake Ruin Deep'>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The necklace settles on the stone. You take your hands away.
+    <br><br>
+    <<if $wraithIntro>>
+      <span @class="'wraith ' + basicHypnoCss()">You turn towards the doorway. A pale hand rests against the frame. Beyond it, the figure watches the necklace. It does not enter.</span>
+      <br><br>
+      When you blink, the figure is gone.
+    <<else>>
+      Water stirs beyond the doorway. You watch the darkness for a moment, but see nothing.
+    <</if>>
+    The necklace remains on the stone, its blue gemstones barely visible in the dark.
+    <br><br>
+    You look down at your empty hands. <<if $Temple.necklace.retaken gt 0>>You have done this before. You leave the necklace where it is, and turn towards the doorway.<<else>>Your fingertips are cold, but the tight feeling at the back of your head eases a little. You turn towards the doorway before your breath runs out.<</if>>
+  <<option 'CN'>>
+    项链落在石面上。你把双手移开。
+    <br><br>
+    <<if $wraithIntro>>
+      <span @class="'wraith ' + basicHypnoCss()">你转向门口。一只苍白的手按在门框上。那道身影留在门外，紧盯着项链，没有进来。</span>
+      <br><br>
+      你眨了一下眼，那身影已经不见了。
+    <<else>>
+      门外的水流动了动。你望着那片黑暗，什么也没有看见。
+    <</if>>
+    项链仍留在石面上，蓝色宝石在黑暗中隐约可见。
+    <br><br>
+    你低头看着空空的双手。<<if $Temple.necklace.retaken gt 0>>同样的事，你已经做过一次了。你把项链留在原处，转向门口。<<else>>指尖还有些发冷，脑后那股紧绷的感觉却松了一些。你在憋不住气之前转向门口。<</if>>
+<</language>>
+<br><br>
+<<if ['dead', 'sold'].includes($wraith?.offspring) or $wraithAngerCooldown gt 0>>
+  <<language>>
+    <<option 'EN'>>
+      Its stare stays with you after it vanishes. Your stomach tightens. You remember the pale creatures, and know that the necklace cannot answer for what happened to them.
+    <<option 'CN'>>
+      那双紧盯着你的眼睛，仍清晰地留在记忆里。你胃里一紧，想起了那些苍白的生灵。它们的遭遇，不能用一条项链来交代。
+  <</language>>
+  <br><br>
+<</if>>
+<<if maplebirch.get('Temple') and !$replayScene and !$statFreeze and !$frozenValues>>
+  <<specialClothesUnlock 'item' 'ivory necklace'>>
+<</if>>
+<<swimicon 'back'>><<lanLink ['Leave', '离开'] 'Lake Ruin Deep'>><<set $phase to 0>><</lanLink>><br>
+
+:: Deadwood Reblooms Ivory Necklace Gwylan
+<<set $outside to 0>><<set $location to 'forest_shop'>><<effects>>
+<<if $passage isnot 'Deadwood Reblooms Ivory Necklace Gwylan'>><<exit>><</if>>
+<<if $nextPassageCheck or $nextPassage>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Forest Shop'`>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<npc Gwylan>><<person1>>
+<<if !maplebirch.get('Temple') or !$Temple?.necklace>>
+  <<getouticon>><<lanLink ['Return to the shop', '返回商店'] 'Forest Shop'>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-ivory-necklace-check>>
+<<if _ivoryReturned>>
+  <<language>>
+    <<option 'EN'>>
+      Gwylan listens without interrupting. As you describe returning the necklace, <<he>> stops turning the ring on <<his>> finger.
+      <br><br>
+      "Then leave it there," <<he>> says. "Don't go looking for thanks. If that was what it wanted from you, you've given it back."
+      <br><br>
+      You ask whether it will leave you alone now. Gwylan looks at you for a moment. "I didn't say that." <<He>> lets go of the ring. "Go home. Eat something. You look cold."
+    <<option 'CN'>>
+      格威岚没有打断你。听你说起归还项链的经过，<<he>>停下了转动指上戒指的动作。
+      <br><br>
+      “那就把它留在那里，”<<he>>说，“别再回去讨一句感谢。如果它向你要的就是这个，你已经还了。”
+      <br><br>
+      你问那身影现在会不会放过你。格威岚看了你一会儿。“我可没这么说。”<<He>>松开戒指。“回去吧。吃点东西。你看起来冷得很。”
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      "You want to give it back?" Gwylan rests <<his>> hands on the counter. "Then start where it was taken from. Put it down, and be ready to leave."
+      <br><br>
+      "Away from the red moon," <<he>> adds. "And don't bargain with it. You aren't buying a promise."
+      <br><br>
+      <<if $museumAntiques?.antiques?.antiqueivorynecklace is 'found'>>
+        You feel the weight of the necklace among your belongings. It is still your choice whether to take it back beneath the lake.
+      <<else>>
+        You tell <<him>> the necklace is no longer in your possession. Gwylan sighs. "I haven't got the one from the lake." <<He>> takes <<his>> hands off the counter. "You can't put it back if you haven't got it."
+      <</if>>
+    <<option 'CN'>>
+      “你想把它还回去？”格威岚将双手搭在柜台上。“先回到它被拿走的地方。放下它，也做好离开的准备。”
+      <br><br>
+      “避开红月，”<<he>>又说，“别拿它谈条件。还一样东西，换不来一个承诺。”
+      <br><br>
+      <<if $museumAntiques?.antiques?.antiqueivorynecklace is 'found'>>
+        你感觉到随身物品里那条项链的分量。要不要带它回到湖底，仍由你决定。
+      <<else>>
+        你告诉<<him>>，项链已经不在你手里。格威岚叹了口气。“湖底那一条不在我这里。”<<He>>将双手从柜台上移开。“东西不在手里，还怎么放回去？”
+      <</if>>
+  <</language>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Return to the shop', '返回商店'] 'Forest Shop'>><</lanLink>><br>
+
+:: Deadwood Reblooms Gwylan Talk Clothes Ivory Necklace
+<<effects>><<run statusCheck('Gwylan')>>
+<<if !$gwylanTalked.includes('ivory_necklace')>>
+  <<set $daily.gwylan.clothesTalk++>><<run $gwylanTalked.pushUnique('ivory_necklace')>>
+<</if>>
+<<language>>
+  <<option 'CN'>>
+    你给格威岚看店里的象牙项链。<<He>>的目光在蓝色宝石上停了一会儿，却没有伸手。<br><br>
+    <<switch $speech_attitude>>
+      <<case 'meek'>>“这个……和湖底那条一样吗？”你问。
+      <<case 'bratty'>>“你不会把湖里那条拿来卖吧？”你问。
+      <<default>>“这里怎么也有一条？”你问。“湖底那条项链。”
+    <</switch>><br><br>
+    “这是仿制品。”格威岚瞥了眼门口。“你从湖里拿走的东西，可不能用这个来还。”<br><br>
+    <<if $gwylanRescue?.seen?.includesAny('Wraith', 'WraithFight')>>
+      你想起格威岚替你驱逐怨灵时的情形。“祂好像很讨厌你。”<br><br>
+      “祂也不怎么讨人喜欢。”<<He>>的笑意淡了些。“上次能帮到你，不代表每次都能。别为了试探祂，又把自己送回去。”
+    <<else>>
+      “你认识祂？”你问。<br><br>
+      格威岚用手指轻敲柜台。“我们在同一片森林里待了很久。就说到这里吧。名字有力量，不值得为了卖条项链，让祂听得更多。”
+    <</if>><br><br>
+    <<He>>重新看向你。“还要看看别的吗？”
+  <<option 'EN'>>
+    You show Gwylan the shop's ivory necklace. <<His>> eyes linger on the blue gemstones, but <<he>> doesn't reach for it.<br><br>
+    <<switch $speech_attitude>>
+      <<case 'meek'>>"Is this... the same as the one beneath the lake?" you ask.
+      <<case 'bratty'>>"You're not selling the one from the lake, are you?" you ask.
+      <<default>>"Why is there one here too?" you ask. "The necklace from the lake."
+    <</switch>><br><br>
+    "It's a replica." Gwylan glances towards the door. "This won't replace anything you took from the lake."<br><br>
+    <<if $gwylanRescue?.seen?.includesAny('Wraith', 'WraithFight')>>
+      You remember Gwylan driving the wraith away from you. "It seemed to hate you."<br><br>
+      "It's hardly pleasant company." <<His>> smile fades a little. "Helping you last time doesn't mean I can do it every time. Don't go back just to test it."
+    <<else>>
+      "Do you know it?" you ask.<br><br>
+      Gwylan taps the counter with a finger. "We've shared this forest a long time. Let's leave it there. Names have power, and selling a necklace isn't worth letting it hear any more."
+    <</if>><br><br>
+    <<He>> looks back at you. "Was there anything else you wanted to see?"
+<</language>><br><br>
+<<gwylanOptions>>
+
+:: Deadwood Reblooms Wraith Shore
+<<set $outside to 1>><<set $location to 'lake'>><<set $bus to 'lakeshore'>><<effects>>
+<<if $passage isnot 'Deadwood Reblooms Wraith Shore'>><<exit>><</if>>
+<<lakeeffects>>
+<<if $passage isnot 'Deadwood Reblooms Wraith Shore'>><<exit>><</if>>
+<<if $nextPassageCheck or $nextPassage>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Shore'`>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-wraith-visit-check>>
+<<if !_wraithVisitReady>>
+  <<lanSwitch 'You cannot find a quiet moment here now.' '现在还不是在这里静坐的时候。'>><br><br>
+  <<getouticon>><<lanLink ['Return to the shore', '回到湖岸'] 'Lake Shore'>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<div id='revelation-wraith-visit'>
+  <<language>>
+    <<option 'EN'>>
+      You find a dry place to sit, well back from the water. You remember leaving the necklace on the plinth. Nothing tells you whether the figure remembers you any differently.
+      <br><br>
+      You could stay a while, without going into the lake or calling anything closer.
+    <<option 'CN'>>
+      你找了块干燥的地方坐下，与水边隔着一段距离。你想起自己将项链留在基座上。你不知道，那身影如今会怎样看待你。
+      <br><br>
+      你可以在这里待一会儿。不下水，也不招呼什么东西靠近。
+  <</language>>
+  <<if $Temple.necklace.aftercare is 'talk'>>
+    <br><br><<lanSwitch 'You have not told anyone about the dream. You could think it over here yourself, without waiting for someone else to explain it.' '你还没有向别人提起那个梦。你也可以在这里自己想一想，不必等别人给你解释。'>>
+  <</if>>
+  <br><br>
+  <<lakeicon>>
+  <<lanLink `[$Temple.necklace.aftercare is 'talk' ? 'Think it over by yourself (0:15)' : 'Stay quietly for a quarter-hour (0:15)', $Temple.necklace.aftercare is 'talk' ? '自己想一想 (0:15)' : '安静地坐上一刻钟 (0:15)']`>>
+    <<deadwood-reblooms-wraith-visit-check>>
+    <<if _wraithVisitReady>>
+      <<set _wraithVisitSource to $passage>>
+      <<pass 15>>
+      <<if $passage is _wraithVisitSource>>
+        <<lakeeffects>>
+        <<if $passage isnot _wraithVisitSource>><<exit>><</if>>
+        <<deadwood-reblooms-wraith-visit-check>>
+        <<replace '#revelation-wraith-visit'>>
+          <<if _wraithVisitReady>>
+            <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
+            <<if $Temple.necklace.aftercare is 'talk'>><<set $Temple.necklace.aftercare to 'shore'>><</if>>
+            <<if $Temple.necklace.aftercare is 'shore'>>
+              <<deadwood-reblooms-wraith-return-reunion>>
+            <<else>>
+              <<language>>
+                <<option 'EN'>>
+                  <<if C.npc['Ivory Wraith'].lust gte 10>>
+                    <span @class="'wraith ' + basicHypnoCss()">A pale shape stands near the water. You did not see it arrive. Its hands are clenched, and its eyes stay on you.</span> You keep your hands on your knees. After a while, its fingers loosen.
+                  <<else>>
+                    <span @class="'wraith ' + basicHypnoCss()">Something pale moves at the edge of your vision. You turn your head. The figure stands by the water, its pale clothes briefly catching the light.</span> It looks from your empty hands to your face, and stays where it is.
+                  <</if>>
+                  <br><br>
+                  <<if $wraithPrison?.vision>>You remember the loss you felt in its dream. You leave that memory unspoken. <</if>>Neither of you comes any closer. When you look up again, the figure has gone. You let out the breath you were holding, and stand.
+                <<option 'CN'>>
+                  <<if C.npc['Ivory Wraith'].lust gte 10>>
+                    <span @class="'wraith ' + basicHypnoCss()">一道苍白的身影站在水边。你没有看见它过来。它紧攥着双手，双眼始终盯着你。</span>你把手留在膝上。过了一会儿，那几根手指松开了些。
+                  <<else>>
+                    <span @class="'wraith ' + basicHypnoCss()">眼角有什么苍白的东西动了一下。你转过头，那身影站在水边，苍白的衣袍映过一点微光。</span>它看看你空着的双手，又看看你的脸，仍留在原地。
+                  <</if>>
+                  <br><br>
+                  <<if $wraithPrison?.vision>>你想起曾在它的梦里感到的失落，没有将这段记忆说出口。<</if>>你们谁也没有靠近。再次抬头时，那身影已经不见了。你松开一直憋着的那口气，站起身来。
+              <</language>>
+              <<if !$Temple.necklace.aftercare or $Temple.necklace.aftercare is 'none'>>
+                <<set $Temple.necklace.aftercare to 'dream'>>
+                <br><br><<lanSwitch 'When you stand up, you keep remembering its hands. You wonder whether you will sleep any better in your own bed.' '起身后，你仍想起那双手。不知道回自己的床上睡一觉，会不会好些。'>>
+              <</if>>
+            <</if>>
+            <<if C.npc['Ivory Wraith'].lust gt 0>><<lobsession 1>><</if>>
+            <<run UIBar.update()>>
+          <<else>>
+            <<lanSwitch 'You are interrupted before the quarter-hour is over. Whatever you thought you saw by the water is gone.' '还没坐满一刻钟，就有别的事打断了你。水边那道仿佛出现过的影子，已经不见了。'>>
+          <</if>>
+          <br><br>
+          <<if $nextPassageCheck or $nextPassage>>
+            <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Shore'`>><</lanLink>><br>
+          <<else>>
+            <<getouticon>><<lanLink ['Return to the shore', '回到湖岸'] 'Lake Shore'>><</lanLink>><br>
+          <</if>>
+        <</replace>>
+      <</if>>
+    <</if>>
+  <</lanLink>><br>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Lake Shore'>><</lanLink>><br>
+</div>

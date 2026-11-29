@@ -293,6 +293,28 @@ class BirdTower extends Module {
     return id !== undefined && this.party.some(child => child.childId === id);
   }
 
+  /** 选择戒指去向时结算一次，也处理只有选择、尚未记入战利品的旧存档。 */
+  public settleOrphanRing(choice: 'antique' | 1 | 2): void {
+    const { ring, seen } = this.state;
+    const hunt = V.bird?.hunts;
+    if (!seen.orphan_nest || !this.hasOrphan || !hunt?.loot || ring.taken || ring.hint === 2 || V.replayScene || V.statFreeze || V.frozenValues) return;
+
+    if (choice === 'antique') {
+      if (ring.kept || V.museumAntiques?.antiques?.antiquegoldring !== 'notFound') return;
+      this.core.SugarCube.Wikifier.wikifyEval('<<museumAntiqueStatus "antiquegoldring" "found">>');
+      V.antiquemoney += 3000;
+      ring.taken = true;
+      ring.hint = 2;
+    } else {
+      if (ring.gifted || ring.hint === 1 || (ring.kept && (ring.kept !== choice || this.core.passage.title !== 'Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy'))) return;
+      ring.kept = choice;
+      ring.gifted = true;
+      ring.hint = 1;
+    }
+    hunt.weight += 0.2;
+    hunt.lootAmount += 1;
+  }
+
   /** 鹰塔与新巢中的鹰崽总数，用于判断“只剩孤儿一只”之外的差分。 */
   public get count(): number {
     return this.all.filter(child => childIsBorn(child) && ['tower', 'otherNest'].includes(child.development.location ?? '')).length;

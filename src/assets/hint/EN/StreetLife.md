@@ -110,13 +110,18 @@ The server in the green jacket has a separate claim. Meet the floor crew in the 
 
 ## The bank heist
 
-Target: **financial centre bank**. Requires the three smaller arrangements settled, Finance enabled, **70** street standing, Landry and Wren met (Wren ≥ **20** affection; Landry ≥ **60** affection, **25** original blackbox tasks, or <span class="gold">£8,000</span> fencing earnings; confirmed betrayal blocks). Arrange a private meeting, then continue at the smuggler's pub (**09:00–18:00**):
+Target: **financial centre bank**. You need the three smaller arrangements settled, Finance enabled, **70** street standing, and both Landry and Wren met:
 
-1. Plan with Landry and Wren → opens **harbour pay chest** and **civic reception** (visit scenes, report actual outcome at the pub).
-2. Choose quiet or forceful approach, check bank info, prep supplies and rehearse (English, maths, science, housekeeping, skulduggery and condition affect quality; a working packaging factory helps supplies).
-3. Confirm scout, carrier, roles and shares (advances and shares are separate; withdrawing does not refund).
-4. Once both jobs are settled and supplies/crew are ready, start at the High Street bank (**09:00–17:00, Monday–Friday**; once started, continues past closing). Handle hall questioning, enter the vault and get gold out (conflicts trigger combat; stress, fatigue, pain, alcohol and drugs hurt).
-5. Escape with gold → resolve missing crew and sale → sell on the agreed day → split proceeds (estimate, sale proceeds, collected share and recorded expenses are separate).
+- **Wren**: ≥ **20** affection.
+- **Landry**: ≥ **60** affection, **25** original blackbox tasks, or <span class="gold">£8,000</span> in fencing earnings (confirmed betrayal blocks the heist).
+
+Arrange a private meeting first, then head to the smuggler's pub (**09:00–18:00**):
+
+1. **Plan with Landry and Wren**: opens **harbour pay chest** and **civic reception** (visit each scene and report the actual outcome back at the pub).
+2. **Choose approach and prep**: pick the quiet or forceful route, check bank info, prepare supplies, and rehearse (English, maths, science, housekeeping, skulduggery, and your condition affect quality; a working packaging factory helps with supplies).
+3. **Confirm crew and shares**: lock in your scout, carrier, roles, and shares (advances and shares are separate; withdrawing does not refund payments).
+4. **Hit the High Street bank**: once both cases are settled and supplies/crew are ready, start **Monday–Friday, 09:00–17:00** (once started, it continues past closing). Handle hall questioning, enter the vault, and move the gold (conflicts trigger combat; stress, fatigue, pain, alcohol, and drugs hurt performance).
+5. **Escape, rescue, and split**: get out with the gold, resolve missing crew, sell on the agreed day, and split the proceeds (estimate, sale proceeds, collected share, and recorded expenses are tracked separately).
 
 ### The two preceding cases
 
@@ -132,8 +137,16 @@ Enter with **more than two opening hours** left (withdrawal can pass closing). R
 
 ### The bank and its gold
 
-- **Costs & feat**: Ordinary supplies <span class="gold">£1,500</span> (<span class="gold">£750</span> with own working packaging factory), rehearsal <span class="gold">£300</span>; hire two of three candidates (advances <span class="gold">£300 / £900 / £1,800</span> + agreed share); Mickey review <span class="gold">£600</span>. **Crew Leader**: hire an available scout and carrier and reach rehearsal quality **8+** for **+10%** skill contribution to scouting, carrying and escape (injuries reduce it; missing/detained hires lose the bonus).
-- **Inside & escape**: Work through hall, inner passage, vault guards, gold and regrouping. Warning the clerk or clearing customers protects bystanders but drops stealth entry; the dock loading route gives an alt entrance. Adrian’s presence, familiarity and face covering affect recognition and relations. Setbacks allow talking, resisting, abandoning the haul or police. More gold makes escape harder; at regrouping, check injured/missing (search, use dressings, or leave gold to help walk; left-behind hires stop contributing). Past the exit, find cover or shake pursuit, then leave on foot (free to move) or by prepared car (actually on High Street, enough fuel/seats, fit licensed driver). Careful departure drops part of the haul and takes longer; failed escape loses the haul, risks injury/detention, and keeps expenses and criminal evidence.
+- **Costs & feat**:
+  - **Prep costs**: ordinary supplies <span class="gold">£1,500</span> (<span class="gold">£750</span> with your own working packaging factory), rehearsal <span class="gold">£300</span>, Mickey's plan review <span class="gold">£600</span>.
+  - **Crew hire**: hire 2 of 3 candidates (advances <span class="gold">£300 / £900 / £1,800</span> + agreed share).
+  - **Crew Leader**: hire an available scout and carrier and reach rehearsal quality **8+** for **+10%** skill contribution to scouting, carrying, and escape (injuries reduce it; missing or detained hires lose the bonus).
+- **Inside & escape**:
+  - **Flow**: work through the hall, inner passage, vault guards, gold, and regrouping.
+  - **Routes & recognition**: warning the clerk or clearing customers protects bystanders but drops stealth entry; the dock loading route gives an alternative entrance. Adrian’s presence, familiarity, and face covering affect recognition and relations.
+  - **Setbacks & gold weight**: setbacks allow talking, resisting, abandoning the haul, or calling police. More gold makes escape harder.
+  - **Regrouping**: check on injured or missing crew—search for stragglers, use dressings, or leave some gold to help them walk (left-behind hires stop contributing to escape).
+  - **Exit & departure**: past the exit, find cover or shake pursuit, then leave on foot (if free to move) or by prepared car (must actually be on High Street, with enough fuel/seats and a fit licensed driver). Careful departure drops part of the haul and takes longer; failed escape loses the haul, risks injury/detention, and keeps expenses and criminal evidence intact.
 
 ### Missing contacts, rescue and the sale
 
@@ -149,12 +162,31 @@ Look for an anonymous note at the smugglers’ pub, follow journal leads to loca
 | Rescue after locating the contacts  | Docks, 06:00–22:00                                                                                  |
 | Gold sale and the final split       | Smugglers’ pub, 09:00–18:00                                                                         |
 
-- **Inquiries**: Quinn offers a public filing or numbered private copy (public affects Bailey's deposit return; bring cancelled guarantee to Bailey to close). Grant checks verifiable details (does not clear your offences). Hospital reception gives records and dressings; on native appointment days, Harper offers paid consultation or an injury statement.
-- **Sale & default**: Hand over bars from the agreed release day (normally day 2 after escape) after resolving contacts; book a buyer at the pub and attend **09:00–18:00** (missing lowers the offer; can switch buyers before handover). At inspection, science checks weights/metal, maths checks accounts/paperwork, and English gives one negotiation (failure can lower the offer; confirmed quotes stay fixed). Landry's buyer pays **30%** deposit + balance two days later; the other dealer pays less in full at handover. On default, enforce papers, negotiate most of the balance, sell the unpaid claim or fight attendants (losing leaves debt unresolved without recreating gold; paperwork, assigning or abandoning closes it; only actual receipts split; giving up shared proceeds hurts Landry/Wren trust; abandoning before handover isn't a sale; all receipts go to the shared account, collect your share once from Landry).
-- **Journal & statistics**: Tracks appointments, inspection, handover, waiting, missed meetings and default; statistics separate recovered/sold bars, estimate, fixed offer, deposit, shared receipts, collected share and recorded expenses (including earlier cases and investigation/rescue; earlier shares were paid separately).
+- **Inquiries**:
+  - **Quinn**: offers a public filing or a numbered private copy (public affects Bailey's deposit return; bring the cancelled guarantee to Bailey to close).
+  - **Grant**: checks verifiable details (does not clear your offences).
+  - **Hospital**: reception gives records and dressings; on native appointment days, Harper offers paid consultation or an injury statement.
+- **Sale & default**:
+  - **Booking & attendance**: hand over bars from the agreed release day (normally day 2 after escape) after resolving contacts; book a buyer at the pub and attend **09:00–18:00** (missing lowers the offer; you can switch buyers before handover).
+  - **Inspection & negotiation**: science checks weights/metal, maths checks accounts/paperwork, and English gives one negotiation (failure can lower the offer; confirmed quotes stay fixed).
+  - **Buyers**: Landry's buyer pays **30%** deposit + the balance two days later; the other dealer pays less in full at handover.
+  - **Handling default**: enforce papers, negotiate most of the balance, sell the unpaid claim, or fight attendants (losing leaves the debt unresolved without recreating gold; paperwork, assigning, or abandoning closes it).
+  - **Splitting proceeds**: only actual receipts are split (giving up shared proceeds hurts Landry/Wren trust; abandoning before handover isn't a sale). All receipts go to the shared account—collect your share once from Landry.
+- **Journal & statistics**:
+  - **Journal**: tracks appointments, inspection, handover, waiting, missed meetings, and default.
+  - **Statistics**: separate recovered/sold bars, estimate, fixed offer, deposit, shared receipts, collected share, and recorded expenses (including earlier cases and investigation/rescue; earlier shares were paid separately).
 
 ### Published evidence and prices
 
-- **Market notices**: Public dock theft/confrontation records one **−2%** Mer Street Shipping notice; the bank incident and reopening affect High Street Shopping Centre. Publishing entrusted account or warehouse guarantee numbers adds security news and discounts gold further (private inquiries, sealed copies and ordinary rescues don't move all shares; civic reception has no issuer). Paid bounties and legal supplies also bring notices; each event logs once. See **Finance and business → Banking and investing** for trading rules.
-- **Cooperation & feat**: Contact Grant during prep to report or assist (**not immunity**; own cases still risk detention/block police pay; last-minute reports leave own offences intact; conflicting demands cannot both complete). Bank counters close for two days (accounts/loans stay); native police consequences stay. **Quiet as a Mouse** requires escaping and completing the split without raising the alarm or being identified (entering unnoticed alone isn't enough).
-- **Prep times & follow-up orders**: Bank counter 20 min, supplies 20–30 min, rehearsal 30 min, introductions 15 min, negotiation/hiring 5 min each (must finish before closing; interrupted work logs actual time without charging or awarding skills). After a successful split, free and fit original crew introduce one daily order each at the pub (cancelling uses the slot): scout warehouse supplies <span class="gold">£120</span> base, carrier harbour delivery <span class="gold">£160</span> base. Colleague skill adds **0–20%** to the quote (saved on accept), split **25%** them / **75%** you (late/disputed cuts both); deliver and get receipt, collect from Landry on Harvest Street; gives **10** base XP (scaled by growth rate) to the assigned role up to **1000**.
+- **Market notices**:
+  - Public dock theft or confrontation records one **−2%** Mer Street Shipping notice; the bank incident and reopening affect High Street Shopping Centre.
+  - Publishing entrusted account or warehouse guarantee numbers adds security news and discounts gold further (private inquiries, sealed copies, and ordinary rescues don't move all shares; civic reception has no issuer).
+  - Paid bounties and legal supplies also bring notices; each event logs once. See **Finance and business → Banking and investing** for trading rules.
+- **Cooperation & feat**:
+  - Contact Grant during prep to report or assist (**not immunity**; own cases still risk detention or block police pay, last-minute reports leave your own offences intact, and conflicting demands cannot both complete).
+  - Bank counters close for two days (accounts and loans stay); native police consequences remain.
+  - **Quiet as a Mouse**: requires escaping and completing the split without raising the alarm or being identified (entering unnoticed alone isn't enough).
+- **Prep times & follow-up orders**:
+  - **Prep times**: bank counter 20 min, supplies 20–30 min, rehearsal 30 min, introductions 15 min, negotiation/hiring 5 min each (must finish before closing; interrupted work logs actual time without charging or awarding skills).
+  - **Follow-up orders**: after a successful split, free and fit original crew introduce one daily order each at the pub (cancelling uses the slot): scout warehouse supplies <span class="gold">£120</span> base, carrier harbour delivery <span class="gold">£160</span> base.
+  - Colleague skill adds **0–20%** to the quote (saved on accept), split **25%** them / **75%** you (late or disputed cuts both). Deliver and get a receipt, then collect from Landry on Harvest Street; gives **10** base XP (scaled by growth rate) to the assigned role up to **1000**.

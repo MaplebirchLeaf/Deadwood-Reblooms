@@ -1,0 +1,275 @@
+:: Deadwood Reblooms Temple Fieldwork Widgets [widget]
+<<widget 'deadwood-reblooms-temple-field-guest-check'>>
+  <<silently>>
+    <<set _field_guest_name to _args[0], _field_guest_minutes to _args[1] ?? 0>>
+    <<set _field_guest_place to '', _field_guest_present to false, _field_guest_free to false, _field_guest_departed to false>>
+    <<if !Number.isFinite(_field_guest_minutes) or _field_guest_minutes lt 0>><<exit>><</if>>
+    <<set _field_guest_end to new DateTime(Time.date).addMinutes(_field_guest_minutes)>>
+    <<if Time.hour lt 7 or _field_guest_end.dayDifference(Time.date) isnot 0
+        or _field_guest_end.hour gte 18 or ['night', 'dusk'].includes(_field_guest_end.dayState)
+        or (Time.weekDay is 1 and Time.hour lt 13 and _field_guest_end.hour gte 11)
+        or ($englishPlay is 'ongoing' and $englishPlayDays is 0 and _field_guest_end.hour gte 17)>><<exit>><</if>>
+    <<set _field_guest_departed to $Temple.duties.case?.clues.includesAll('party:' + _field_guest_name, 'party-day:' + Math.floor(Time.days))>>
+    <<if _field_guest_name is 'Robin'>>
+      <<set _field_robin to maplebirch.get('Romance')?.robin.temple>>
+      <<if !_field_robin?.available or _field_robin.rank isnot 'monk' or _field_robin.examinationDue or $Romance?.robin?.temple?.punish
+          or C.npc.Robin.virginity.temple isnot true or _field_robin.faith lt 20 or C.npc.Robin.trauma gte 60>><<exit>><</if>>
+      <<set _field_guest_place to getRobinLocation()>>
+      <<set _field_guest_present to _field_guest_place is 'temple'>>
+      <<if Time.schoolDay and Time.hour lt 16 and _field_guest_end.hour gte 8>><<exit>><</if>>
+      <<if !['temple', 'orphanage', 'park', 'beach'].includes(_field_guest_place)
+          and !(_field_guest_departed and ['bath', 'garden'].includes(_field_guest_place))>><<exit>><</if>>
+    <<elseif _field_guest_name is 'Sydney'>>
+      <<if C.npc.Sydney.init isnot 1 or C.npc.Sydney.state isnot 'active' or $sydney?.rank isnot 'monk'
+          or $daily.sydney.punish is 1 or C.npc.Sydney.virginity.temple isnot true
+          or maplebirch.get('Romance')?.robin.temple.state.punish?.joint>><<exit>><</if>>
+      <<sydneySchedule>>
+      <<set _field_guest_place to _sydney_location>>
+      <<set _field_guest_present to _field_guest_place is 'temple' and !['mass', 'anguish', 'sleep'].includes($sydney_templeWork)>>
+      <<if !(_field_guest_present or ['library', 'home'].includes(_field_guest_place))>><<exit>><</if>>
+      <<if Time.schoolDay and _field_guest_place is 'library' and Time.hour lt 16 and _field_guest_end.hour gte 9>><<exit>><</if>>
+      <<if _field_guest_end.hour gte 16 and $adultshophelped isnot 1
+          and (Time.weekDay is 6 or ($sydneySeen and $adultshopunlocked
+          and (Time.weekDay is 4 and C.npc.Sydney.corruption gt 10 or Time.weekDay is 5 and C.npc.Sydney.corruption gt 20)))>><<exit>><</if>>
+    <<else>><<exit>><</if>>
+    <<set _field_guest_outing to maplebirch.get('Finance')?.realEstate.outings>>
+    <<set _field_guest_commute to maplebirch.get('Transport')?.state.commute>>
+    <<if _field_guest_outing?.live and _field_guest_outing.plan?.name is _field_guest_name
+        and (_field_guest_outing.travelling or _field_guest_outing.plan.stage is 'booked'
+          and _field_guest_outing.plan.at lte _field_guest_end.timeStamp)
+        or _field_guest_commute?.npc is _field_guest_name and _field_guest_commute.boarded and !_field_guest_commute.arrived>><<exit>><</if>>
+    <<set _field_guest_free to true>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-expire'>>
+  <<if _dutySafe and _field_outing_expired>>
+    <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => clue isnot 'departed' and !clue.startsWith('party-day:') and !clue.startsWith('party:'))>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-depart'>>
+  <<if !_dutySafe or !['crate', 'ritual'].includes($Temple.duties.case?.id) or $Temple.duties.case.stage isnot 'field'>><<exit>><</if>>
+  <<deadwood-reblooms-temple-field-expire>>
+  <<if !$Temple.duties.case.clues.includes('departed')>>
+    <<for _field_name range ['Robin', 'Sydney']>>
+      <<if $Temple.duties.case.clues.includes('party:' + _field_name)>>
+        <<deadwood-reblooms-temple-field-guest-check _field_name 30>>
+        <<if !_field_guest_free>><<run $Temple.duties.case.clues.delete('party:' + _field_name)>><</if>>
+      <</if>>
+    <</for>>
+    <<run $Temple.duties.case.clues.pushUnique('departed', 'party-day:' + Math.floor(Time.days))>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-invite'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<set _field_case to $Temple?.duties?.case, _field_name to _args[0], _field_meeting to _args[1], _field_source to $passage>>
+  <<if !_dutySafe or !['crate', 'ritual'].includes(_field_case?.id) or _field_case.stage isnot 'field'
+      or (_field_case.clues.includes('departed') and !_field_outing_expired)>><<exit>><</if>>
+  <<deadwood-reblooms-temple-field-guest-check _field_name `_field_meeting ? 0 : 30`>>
+  <<if _field_meeting and _field_guest_place isnot _field_meeting>><<exit>><</if>>
+  <<set _field_invited to !_field_outing_expired and _field_case.clues.includes('party:' + _field_name)>>
+  <<if !_field_invited and !_field_guest_free>><<exit>><</if>>
+  <<capture _field_case _field_name _field_meeting _field_source _field_invited>>
+    <<socialiseicon>>
+    <<lanLink `[_field_invited ? 'Cancel invitation: ' + maplebirch.auto(_field_name) : 'Invite ' + maplebirch.auto(_field_name) + ' on the assignment', _field_invited ? '取消对' + maplebirch.auto(_field_name) + '的邀请' : '邀请' + maplebirch.auto(_field_name) + '一起出勤']`>>
+      <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-field-guest-check _field_name `_field_meeting ? 0 : 30`>>
+      <<if _dutySafe and $Temple.duties.case is _field_case and _field_case.stage is 'field'
+          and $passage is _field_source and maplebirch.passage.title is _field_source
+          and (!_field_case.clues.includes('departed') or _field_outing_expired)
+          and (!_field_meeting or _field_guest_place is _field_meeting)>>
+        <<deadwood-reblooms-temple-field-expire>>
+        <<if _field_invited>>
+          <<run _field_case.clues.delete('party:' + _field_name)>>
+        <<elseif _field_guest_free>>
+          <<run _field_case.clues.pushUnique('party:' + _field_name)>>
+        <</if>>
+      <</if>>
+      <<deadwood-reblooms-passage-after-action _field_source>>
+    <</lanLink>>
+  <</capture>>
+  <<if _field_invited>> <span class='teal'><<lanSwitch ' · Invited' ' · 已邀请'>></span><</if>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-roster'>>
+  <<lanSwitch `$Temple.duties.case.id is 'ritual' ? ['You can go alone or ask someone to meet you at the shore.', '你可以独自前往，也可以请人到湖岸会合。'] : ['You can go alone or ask someone to meet you at the docks.', '你可以独自前往，也可以请人到码头会合。']`>><br>
+  <<deadwood-reblooms-temple-field-invite 'Robin'>>
+  <<deadwood-reblooms-temple-field-invite 'Sydney'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-quarters'>>
+  <<if maplebirch.get('Romance')?.robin.temple?.templeWork is 'quarters'>>
+    <<deadwood-reblooms-temple-field-invite 'Robin' 'temple'>>
+  <</if>>
+  <<sydneySchedule>>
+  <<if $sydney_templeWork is 'quarters'>>
+    <<deadwood-reblooms-temple-field-invite 'Sydney' 'temple'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-companion-check'>>
+  <<deadwood-reblooms-temple-field-guest-check _args[0] `_args[1] ?? 0`>>
+  <<set _field_companion to _dutySafe and _field_guest_free and _field_guest_departed
+    and ['crate', 'ritual'].includes($Temple.duties.case?.id)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-company'>>
+  <<if $Temple.duties.case.id is 'echo'>><<exit>><</if>>
+  <br><br>
+  <<if $Temple.duties.case.id is 'roots'>>
+    <<language>>
+      <<option 'EN'>>
+        The monk catches your sleeve before you step onto the wet stone. "Here. Keep your weight on this side." A root unfolds from the wall, feeling towards the light. The monk draws a whip. "I'll keep the ones by the stairs off you. When you strike, leave yourself room to pull back."
+      <<option 'CN'>>
+        你正要踏上湿石头，修士拉住了你的袖子。“这里。重心放在这一边。”一截根须从墙上舒展开，探向灯光。修士抽出长鞭。“台阶旁的交给我。出手时，给自己留些收回来的地方。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        The porter looks past you towards the door, then back at the water. "They sent you this time?" There is no monk beside you to answer. A purple tentacle presses against the underside of a board. The nail rises with a quiet scrape.
+        <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>The red light through the warehouse windows does not reach the water. Behind the wall, something knocks back when the porter calls.<</if>>
+        <<if $auriga_scar gt 0>>The Elk's mark prickles. You keep your eyes on the boards.<</if>>
+        <<if $feats?.currentSave?.Schism != null>>You remember purple mist, and something pulling itself through it. This time there is room behind you to move. You glance back at the open door.<</if>>
+        <<if $hcEndings?.length>>The scrape of wood brings back the sound of chains in the painting's cell. Then the worker calls again. You turn towards the voice.<</if>>
+      <<option 'CN'>>
+        搬运工越过你看向门口，又回头看看积水。“这次是你来？”身旁没有修士替你回答。木板下面，一团紫色的触手顶了上来。钉子随着轻轻的刮擦声，抬高了一点。
+        <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>窗外的红光照不到水里。搬运工朝里面喊了一声，墙后随即响起敲击。<</if>>
+        <<if $auriga_scar gt 0>>麋鹿留下的印记隐隐刺痛。你仍盯着那些木板。<</if>>
+        <<if $feats?.currentSave?.Schism != null>>你想起紫色的雾，还有从雾里挤进来的东西。这一次，身后仍有能退开的地方。你回头看了一眼敞开的门。<</if>>
+        <<if $hcEndings?.length>>木头的刮擦声，让你想起画中牢房里的铁链。工人又喊了一声。你转向声音传来的地方。<</if>>
+    <</language>>
+    <<for _field_name range ['Robin', 'Sydney']>>
+      <<deadwood-reblooms-temple-field-companion-check _field_name 0>>
+      <<if _field_companion>>
+        <br><br>
+        <<language>>
+          <<option 'EN'>>
+            <<if _field_name is 'Robin'>>
+              <<if C.npc.Robin.trauma gte 40>>Robin stays close, watching the water beneath the boards. "I'll hold this end. Don't go too far, okay?"<<elseif C.npc.Robin.dom gte 60>>Robin pulls the rope taut and plants <<nnpc_his 'Robin'>> feet. "I've got this side. Shout if you need me."<<else>>Robin takes the other end of the rope and looks across at you. "Together?"<</if>>
+            <<else>>
+              <<run statusCheck('Sydney')>>
+              <<if _sydneyStatus.includes('pure')>>Sydney mouths the end of a prayer. "Can you hear me? Keep talking. We'll come to you." <<nnpc_He 'Sydney'>> waits for an answer, one hand tight on the rope.<<elseif _sydneyStatus.includes('corrupt')>>Sydney catches your sleeve as a board shifts. "See how that one moves? Here, take my hand." <<nnpc_He 'Sydney'>> tests the next board with a foot.<<else>>Sydney looks from the crate to the gap in the boards. "I heard someone. There." <<nnpc_He 'Sydney'>> draws closer so you can hear <<nnpc_him 'Sydney'>> over the water.<</if>>
+              <<if isLoveInterest('Sydney')>>"Stay close, all right?" <<nnpc_he 'Sydney'>> adds quietly.<</if>>
+            <</if>>
+          <<option 'CN'>>
+            <<if _field_name is 'Robin'>>
+              <<if C.npc.Robin.trauma gte 40>>罗宾紧挨着你，望着木板下面的积水。“这一头我拿着。别走太远，好吗？”<<elseif C.npc.Robin.dom gte 60>>罗宾把绳索拉紧，站稳双脚。“这边有我。需要帮忙就喊。”<<else>>罗宾拿起绳索的另一头，朝你望过来。“一起？”<</if>>
+            <<else>>
+              <<run statusCheck('Sydney')>>
+              <<if _sydneyStatus.includes('pure')>>悉尼无声地念完祷文。“听得见吗？再说句话，我们这就过去。”说完便攥紧绳子，等那头回话。<<elseif _sydneyStatus.includes('corrupt')>>木板一晃，悉尼拉住你的袖子。“看见那块板怎么晃了吗？来，拉住我的手。”悉尼先用脚试了试旁边那块。<<else>>悉尼听见木板间传来的声音，凑近了你。“我听见了。在那边。”<</if>>
+              <<if isLoveInterest('Sydney')>>“跟紧我，好吗？”悉尼轻声补了一句。<</if>>
+            <</if>>
+        <</language>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-companion-actions'>>
+  <<if $Temple.duties.case?.id isnot 'crate'>><<exit>><</if>>
+  <<set _field_case to $Temple.duties.case>>
+  <<for _field_name range ['Robin', 'Sydney']>>
+    <<deadwood-reblooms-temple-field-companion-check _field_name 10>>
+    <<set _field_work_clue to _field_name is 'Robin' ? 'rescued' : 'marks'>>
+    <<if _field_companion and !_field_case.clues.includes(_field_work_clue)>>
+      <<capture _field_name _field_case _field_work_clue>>
+        <<socialiseicon>>
+        <<deadwood-reblooms-temple-duty-action `[_field_name is 'Robin' ? 'Help Robin secure the rope and bring the worker out (0:10)' : 'Compare the marks with Sydney (0:10)', _field_name is 'Robin' ? '帮罗宾固定绳索并一起接出受困工人 (0:10)' : '与悉尼比对标记 (0:10)']` 10 'Deadwood Reblooms Temple Field Assistance' `_field_name`>>
+          <<deadwood-reblooms-temple-field-companion-check _field_name 0>>
+          <<if _field_companion and $Temple.duties.case is _field_case and _field_case.stage is 'field'
+              and !_field_case.clues.includes(_field_work_clue)>>
+            <<run _field_case.clues.pushUnique('worked:' + _field_name, _field_work_clue)>>
+            <<if _field_name is 'Robin'>><<run _field_case.clues.pushUnique('route')>><</if>>
+            <<set $Temple.duties.speaker to _field_name>>
+          <</if>>
+        <</deadwood-reblooms-temple-duty-action>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-file'>>
+  <<set _field_report_case to $Temple.duties.case>>
+  <<if !_args[0] or _field_report_case.result isnot 'resolved' or !['roots', 'crate', 'ritual'].includes(_field_report_case.id)>><<exit>><</if>>
+  <<set $Temple.duties.note to 'field-' + _field_report_case.id>>
+  <<if _field_report_case.id is 'roots'>><<exit>><</if>>
+  <<if $Temple.duties.field_training_day lt 0>>
+    <<set $Temple.duties.field_training_day to Math.floor(Time.days)>>
+    <<if maplebirch.get('Resolve')>><<sanity 60>><<psyche-rest 0 200>><</if>>
+  <</if>>
+  <<for _field_name range ['Robin', 'Sydney']>>
+    <<if (_field_report_case.id is 'crate' and _field_report_case.clues.includes('worked:' + _field_name))
+        or _field_report_case.clues.some(clue => clue.startsWith('deed:' + _field_name + ':'))>>
+      <<set $Temple.duties.note += '-' + _field_name>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-debrief'>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Temple.duties.note is 'field-roots'>>
+        The monk lays the damp books on Jordan's desk. "We have them. The doorway is clear." Jordan looks up from the torn cover. "And you? Were either of you hurt?" <<nnpc_He 'Jordan'>> waits for your answers before asking about the roots. "Thank you, both of you." The monk spreads the books beside the fire.
+      <<else>>
+        Jordan listens to your account without interrupting. At the mention of the worker, <<nnpc_he 'Jordan'>> asks where they are now. "Outside the warehouse, with the porter," you answer. <<nnpc_He 'Jordan'>> lets out a breath and reaches for the receipt. "Good. The supplies can wait." <<nnpc_He 'Jordan'>> glances from your clothes to your hands. "Sit by the fire a while. I'll have someone bring them here."
+      <</if>>
+      <<if $temple_burden gte 1>><br><br>The burden you took from the statue is still with you. You rest your hands on the desk a moment before reaching for the book. Jordan waits. "There are others here who can help. You needn't carry everything yourself."<</if>>
+    <<option 'CN'>>
+      <<if $Temple.duties.note is 'field-roots'>>
+        修士把湿漉漉的账簿放在约旦桌上。“拿回来了。门口也清出来了。”约旦从破损的封面上抬起头。“你们呢？有没有受伤？”等你们回答，才问起根须的事。“辛苦你们了。”修士将账簿摊到炉火旁。
+      <<else>>
+        约旦听你讲完，才问那个受困工人如今在哪里。“在仓库外，搬运工陪着。”你回答。约旦松了口气，伸手拿过收据。“那就好。物资还可以再等。”目光从你的衣服落到手上。“先去炉边坐一会儿。我让人去接他们。”
+      <</if>>
+      <<if $temple_burden gte 1>><br><br>从雕像那里接过的负担，仍压在你身上。你把手放在桌上，歇了一会儿，才伸手去拿簿子。约旦耐心地等着。“这里还有能帮忙的人。不必什么都自己担着。”<</if>>
+  <</language>>
+  <<for _field_name range ['Robin', 'Sydney']>>
+    <<if $Temple.duties.note.includes('-' + _field_name)>>
+      <br><br>
+      <<deadwood-reblooms-temple-field-guest-check _field_name 0>>
+      <<if !_field_guest_present>>
+        <<lanSwitch `['You describe what ' + maplebirch.auto(_field_name) + ' did. Jordan leaves a space to hear their own account when they return.', '你说明了' + maplebirch.auto(_field_name) + '做过的事。约旦留下一处空白，等对方回来后，亲口说说经过。']`>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _field_name is 'Robin'>>
+              Robin describes pulling the worker over the boards with you. <<if C.npc.Robin.trauma gte 40>>"I don't want to see that water again," <<nnpc_he 'Robin'>> says, keeping <<nnpc_his 'Robin'>> hands in <<nnpc_his 'Robin'>> lap.<<elseif C.npc.Robin.dom gte 60>>"We got them out. They can stay here, can't they?"<<else>>"They could barely stand. I didn't know whether we could pull them up."<</if>> "They can rest here," Jordan says. "So can you."
+            <<else>>
+              <<run statusCheck('Sydney')>>
+              Sydney unfolds the copied marks. <<if _sydneyStatus.includes('pure')>>"<<nnpc_Brother 'Jordan'>> Jordan? These weren't on the receipt. I thought you should see them."<<elseif _sydneyStatus.includes('corrupt')>>"Someone went to some trouble over this box. I'd like to know why."<<else>>"I copied them before the paper got any wetter. Can you read them?"<</if>> Jordan takes the page. "I'll look. Thank you, Sydney."
+            <</if>>
+          <<option 'CN'>>
+            <<if _field_name is 'Robin'>>
+              罗宾讲起与你一起将工人拉过木板的事。<<if C.npc.Robin.trauma gte 40>>“我不想再看见那些水了。”<<nnpc_he 'Robin'>>说，双手仍放在膝上。<<elseif C.npc.Robin.dom gte 60>>“人接出来了。能让对方留在这里，对吧？”<<else>>“对方几乎站不住。我还担心，我们会拉不动。”<</if>>约旦说：“可以在这里歇歇。你也一样。”
+            <<else>>
+              <<run statusCheck('Sydney')>>
+              悉尼展开抄下的标记。<<if _sydneyStatus.includes('pure')>>“约旦，能请您看看吗？收据上没有这些。”<<elseif _sydneyStatus.includes('corrupt')>>“有人在这只箱子上费了不少工夫。我倒想知道为什么。”<<else>>“纸还没湿透时抄下来的。您看得懂吗？”<</if>>约旦接过纸。“我看看。谢谢你，悉尼。”
+            <</if>>
+        <</language>>
+      <</if>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Field Assistance
+<<set $outside to 1>><<set $location to 'docks'>><<effects>><<deadwood-reblooms-temple-duty-check>>
+<<if _dutySafe and $Temple.duties.case?.stage is 'field'
+    and $Temple.duties.case.clues.includes('worked:' + $Temple.duties.speaker)>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Temple.duties.speaker is 'Robin'>>
+        <<if C.npc.Robin.trauma gte 40>>Robin checks where you are standing before setting <<nnpc_his 'Robin'>> feet beside yours.<<elseif C.npc.Robin.dom gte 60>>Robin braces a foot against the dry beam and takes up the slack. "Ready?"<<else>>You and Robin brace your feet against the dry beam. "Now?" <<nnpc_he 'Robin'>> asks.<</if>> The rope tightens between you. Together you pull the worker onto the boards, and Robin helps the porter lead them outside. Something catches the loose end of the rope as you draw it back. You cut that length away.
+      <<else>>
+        Sydney holds your copy beside the mark on the crate. The last stroke has been scratched through. You check the delivery note together while the porter holds the boards in place. Under the floor, a purple coil slides against the wood. Sydney moves the papers clear. "We have what we need from here."
+      <</if>>
+    <<option 'CN'>>
+      <<if $Temple.duties.speaker is 'Robin'>>
+        <<if C.npc.Robin.trauma gte 40>>罗宾看看你站的位置，才在你身旁站稳。<<elseif C.npc.Robin.dom gte 60>>罗宾将一只脚抵住干燥的横梁，收紧绳索。“准备好了吗？”<<else>>你和罗宾将脚抵住干燥的横梁。“现在？”<<nnpc_he 'Robin'>>问。<</if>>绳索在你们手中绷紧。你们一起将工人拉上木板，罗宾帮搬运工把人扶到外面。收回绳索时，松垂的末端被什么抓住了。你割掉了那一截。
+      <<else>>
+        悉尼把你抄下的图样放在货箱标记旁。最后一道笔画被划断了。搬运工撑稳木板，你们一起核对运单。地板下面，紫色的触手贴着木头滑过。悉尼把纸挪开。“这里需要记的，已经记下了。”
+      <</if>>
+  <</language>><br><br>
+  <<lanLink ['Continue the assignment', '继续处理委托'] 'Deadwood Reblooms Temple Field'>><</lanLink>><br>
+<<else>>
+  <<deadwood-reblooms-temple-case-return>>
+<</if>>

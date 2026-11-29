@@ -27,6 +27,55 @@ const shortage = {
   hydration: { limit: capacity.hydration * 0.15, grace: 2 * hour, fatigue: 30 }
 };
 
+function setLevel(state: NutritionState, need: Need, value: number): void {
+  state[need] = Math.clamp(value, 0, capacity[need]);
+  if (state.low_time && state[need] >= shortage[need].limit) state.low_time[need] = 0;
+}
+
+function nourish(state: NutritionState, satiety: number, hydration: number): void {
+  setLevel(state, 'satiety', state.satiety + (capacity.satiety * satiety) / 100);
+  setLevel(state, 'hydration', state.hydration + (capacity.hydration * hydration) / 100);
+}
+
+function consumePortion(core: typeof maplebirch, state: NutritionState, serving: Serving): boolean {
+  const item = V.foodstuff?.[serving.key];
+  if (!item || !(item.amount >= 1)) return false;
+  item.amount--;
+  nourish(state, serving.satiety, serving.hydration);
+  let changes = '';
+  for (const stat of nativeEffects) {
+    const value = serving[stat];
+    if (value) changes += `<<${stat} ${value}>>`;
+  }
+  if (changes) core.SugarCube.Wikifier.wikifyEval(changes);
+  return true;
+}
+
+export function registerInventoryReplay(core: typeof maplebirch): void {
+  let activation: typeof core.SugarCube.State.active | undefined;
+  let pending: Serving[] | undefined;
+  $(document).on(':historyupdate.deadwood-reblooms-nutrition', () => {
+    // 入口快照留作重演，但活动副本不能把记录复制进下一段，即使正文提前跳转。
+    const state = V.Resolve?.nutrition;
+    pending = state?.servings;
+    activation = undefined;
+    if (!state || !pending) return;
+    delete state.servings;
+    activation = core.SugarCube.State.active;
+  });
+  core.on(':passagerender', () => {
+    if (!pending) return;
+    const portions = pending;
+    const moment = activation;
+    pending = undefined;
+    activation = undefined;
+    const state = V.Resolve?.nutrition;
+    // 正文先还原库存。停用模块只禁止新操作，不撤销已经吃下的份量。
+    if (!state || moment !== core.SugarCube.State.active) return;
+    for (const serving of portions) consumePortion(core, state, serving);
+  });
+}
+
 export default class Nutrition {
   public constructor(private readonly core: typeof maplebirch) {}
 
@@ -75,21 +124,10 @@ export default class Nutrition {
     return this.tracking && this.state[need] < shortage[need].limit && (this.state.low_time?.[need] ?? 0) >= shortage[need].grace;
   }
 
-  private setLevel(need: Need, value: number): void {
-    const state = this.state;
-    state[need] = Math.clamp(value, 0, capacity[need]);
-    if (state.low_time && state[need] >= shortage[need].limit) state.low_time[need] = 0;
-  }
-
   public setPercent(need: Need, percent: number): void {
     if (!this.tracking || !Object.hasOwn(capacity, need) || !Number.isFinite(percent)) return;
-    this.setLevel(need, (capacity[need] * percent) / 100);
+    setLevel(this.state, need, (capacity[need] * percent) / 100);
     this.core.SugarCube.UIBar.update();
-  }
-
-  private nourish(satiety: number, hydration: number): void {
-    this.setLevel('satiety', this.state.satiety + (capacity.satiety * satiety) / 100);
-    this.setLevel('hydration', this.state.hydration + (capacity.hydration * hydration) / 100);
   }
 
   private drain(need: Need, seconds: number): number {
@@ -129,7 +167,7 @@ export default class Nutrition {
   public restore(key: string, count = 1): void {
     if (!this.tracking) return;
     const profile = this.profile(key.replaceAll(' ', '_'));
-    if (profile) this.nourish(profile.satiety * count, profile.hydration * count);
+    if (profile) nourish(this.state, profile.satiety * count, profile.hydration * count);
   }
 
   public name(key: string): string {
@@ -168,35 +206,17 @@ export default class Nutrition {
     return this.core.get('Countryside')?.orchard.unpromisedFruit(key) ?? V.foodstuff[key]?.amount ?? 0;
   }
 
-  private consumePortion({ key, satiety, hydration, ...effects }: Serving): void {
-    if (!(this.available(key) >= 1)) return;
-    V.foodstuff[key].amount--;
-    this.nourish(satiety, hydration);
-    const changes = nativeEffects
-      .filter(stat => effects[stat])
-      .map(stat => `<<${stat} ${effects[stat]}>>`)
-      .join('');
-    if (changes) this.core.SugarCube.Wikifier.wikifyEval(changes);
-  }
-
   public consume(key: string): boolean {
     if (!this.canEat || !(this.available(key) >= 1)) return false;
     const portion = this.portion(key);
     if (!portion || portion.blocked) return false;
     const { State } = this.core.SugarCube;
-    const entry = State.history[State.activeIndex]?.variables.Resolve as ResolveState | undefined;
+    const entry = State.current?.variables.Resolve as ResolveState | undefined;
     if (!entry?.nutrition) return false;
-    // 每次按下链接各记一份。恢复顺序决定了状态上限和醉酒溢出怎样结算。
     const serving = { key, ...portion.effects };
+    if (!consumePortion(this.core, this.state, serving)) return false;
+    // 只记入当前入口。按点击顺序重演，保留状态上限和醉酒溢出的结算。
     (entry.nutrition.servings ??= []).push(serving);
-    this.consumePortion(serving);
     return true;
-  }
-
-  public replayInventory(): void {
-    const servings = V.Resolve?.nutrition?.servings;
-    if (!servings) return;
-    delete this.state.servings;
-    if (this.tracking) for (const serving of servings) this.consumePortion(serving);
   }
 }

@@ -190,7 +190,7 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
       const all = ['over_head', 'over_upper', 'over_lower', 'upper', 'lower', 'under_upper', 'under_lower', 'head', 'face', 'neck', 'hands', 'legs', 'feet', 'handheld'];
       const naked =
         context.key === 'naked' ||
-        ['RobinTemple Promise Altar', 'RobinTemple Promise End'].includes(title) ||
+        ['Deadwood Reblooms Robin Temple Promise Altar', 'Deadwood Reblooms Robin Temple Promise End'].includes(title) ||
         title.startsWith('Deadwood Reblooms Sydney Temple Bath') ||
         title.startsWith('Deadwood Reblooms Sirris Estate Sydney Bath') ||
         title.startsWith('Deadwood Reblooms Sydney Bath') ||
@@ -291,9 +291,9 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
     if (title.startsWith('Sydney Temple Pure')) return 'promise';
 
     // 归途之书的共同誓约沿用原版仪式衣装，仪式结束后才恢复神殿便服。
-    if (maplebirch.get('RobinTemple') && V.templePromised === 'Sydney') {
-      if (title === 'RobinTemple Promise Rite') return 'promise';
-      if (['RobinTemple Promise Altar', 'RobinTemple Promise End'].includes(title)) return 'naked';
+    if (maplebirch.get('Romance')?.robin.temple && V.templePromised === 'Sydney') {
+      if (title === 'Deadwood Reblooms Robin Temple Promise Rite') return 'promise';
+      if (['Deadwood Reblooms Robin Temple Promise Altar', 'Deadwood Reblooms Robin Temple Promise End'].includes(title)) return 'naked';
     }
 
     if (title.startsWith('Deadwood Reblooms Sydney Temple Bath') || title.startsWith('Deadwood Reblooms Sirris Estate Sydney Bath') || title.startsWith('Deadwood Reblooms Sydney Bath'))

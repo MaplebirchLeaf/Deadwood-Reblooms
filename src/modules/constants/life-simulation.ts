@@ -45,6 +45,10 @@ export interface HistoryProjectState {
   lake_notes_at?: number;
   /** 玩家读过梅森的留言、看过草图、确认过量法，最后把草图交给温特展出。 */
   lake_sketch?: 'mentioned' | 'seen' | 'explained' | 'labelled';
+  /** 实际下潜的路线；只有罗宾同行并绕路才会搅乱入口。旧存档没有这项记录。 */
+  lake_route?: 'solo' | 'robin' | 'detour';
+  /** 上浮时罗宾是否仍在同行，读档时不重新按日程判断。 */
+  lake_returned_with_robin?: boolean;
   /** 女祭司像的回收方式，recorded 表示先记录位置，rushed 表示直接取出。 */
   recovery: 'none' | 'recorded' | 'rushed';
   /** 实地记录质量：0 未勘察，1 记录不完整，2 出土环境完整。 */

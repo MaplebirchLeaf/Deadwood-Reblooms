@@ -299,10 +299,9 @@ export default class Bounties {
   public get vehicles(): Vehicle[] {
     const transport = this.street.core.get('Transport');
     if (!transport || transport.taxi.active || transport.state.commute || this.street.core.get('Finance')?.realEstate.outings.travelling || transport.state.passengers.length) return [];
-    const freight = this.street.core.get('Countryside')?.orchard.freight.cargo;
     return transport.state.vehicles.filter(item => {
       const model = Catalog.models.find(model => model.id === item.model);
-      return freight?.vehicle !== item.id && item.point === this.point && !item.stolen && item.garage === null && item.condition > 0 && model?.kind === 'motor_vehicle' && model.seats >= 1;
+      return !transport.vehicleInUse(item.id) && item.point === this.point && !item.stolen && item.garage === null && item.condition > 0 && model?.kind === 'motor_vehicle' && model.seats >= 1;
     });
   }
 

@@ -6,6 +6,7 @@ import type { BirdTowerState } from '../src/modules/constants/bird-tower';
 import type { CountrysideState } from '../src/modules/constants/countryside';
 import type { ResolveState } from '../src/modules/constants/resolve';
 import type { RomanceState } from '../src/modules/constants/romance';
+import type { TempleState } from '../src/modules/constants/temple';
 import type { TransportState } from '../src/modules/Transport';
 
 declare module 'twine-sugarcube' {
@@ -25,6 +26,7 @@ declare module 'twine-sugarcube/userdata' {
     Countryside: CountrysideState;
     Resolve: ResolveState;
     Romance: RomanceState;
+    Temple: TempleState;
     Finance: FinanceState;
     Equipment?: EquipmentState;
     Transport: TransportState;

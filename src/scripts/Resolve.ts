@@ -1,3 +1,4 @@
+import { registerInventoryReplay } from '../modules/Resolve/Nutrition';
 import Medicine from './Resolve/Medicine';
 import Nutrition from './Resolve/Nutrition';
 
@@ -28,6 +29,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
       );
     }
   }
+  registerInventoryReplay(maplebirch);
   if (!resolve) return;
   Medicine(maplebirch);
   maplebirch.tool.addTo('DegreesBox', 'deadwood-reblooms-psyche-attribute');
@@ -90,7 +92,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
         {
           // 现实状态恢复后只结算一次余悸，普通噩梦不扣超自然理智。
           src: '<<unset $activeNightmare>>',
-          applyafter: '<<dread `maplebirch.get("LostLamb")?.reward ? 90 : 120`>>',
+          applyafter: '<<dread `maplebirch.get("Romance")?.kylar.lostLamb.reward ? 90 : 120`>>',
           expected: 1
         }
       ]

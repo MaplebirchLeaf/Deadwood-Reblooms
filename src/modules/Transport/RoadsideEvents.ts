@@ -1,6 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
 import type Transport from '../Transport';
-import type { Vehicle } from './Catalog';
 
 export interface RoadsideEvent {
   kind: 'breakdown' | 'bags' | 'roadblock' | 'traffic' | 'puncture' | 'load' | 'molestation' | 'police' | 'skid';
@@ -197,7 +196,7 @@ export default class RoadsideEvents {
       (vehicle.arrears ?? 0) > 0
     )
       return;
-    if (this.contractUse(vehicle)) return;
+    if (transport.vehicleInUse(vehicle.id)) return;
     const start = transport.core.get('Finance')?.insurance.motor.roadsideStart(vehicle);
     if (start !== undefined) event.rescue = { start_day: start };
   }
@@ -222,14 +221,6 @@ export default class RoadsideEvents {
     if (!rescue || !vehicle || vehicle.id !== trip?.vehicle) return cost;
     const benefit = core.get('Finance')?.insurance.motor.roadsideBenefit(vehicle, rescue.start_day, cost);
     return cost - (benefit ?? 0);
-  }
-
-  private contractUse(vehicle: Vehicle): boolean {
-    const street = this.transport.core.get('StreetLife');
-    const cargo = street?.jobs.state.active;
-    const escort = street?.bounties.state.active;
-    const freight = this.transport.core.get('Countryside')?.orchard.freight.cargo;
-    return freight?.vehicle === vehicle.id || (cargo?.vehicle === vehicle.id && ['carrying', 'return'].includes(cargo.stage)) || (escort?.stage === 'escort' && escort.vehicle === vehicle.id);
   }
 
   public can(action: RoadAction): boolean {
@@ -325,7 +316,7 @@ export default class RoadsideEvents {
           if (trip.cover_day !== undefined && event.kind === 'traffic' && motor.liability(vehicle, 8500, trip.cover_day)) {
             event.liability = 8500;
           }
-          if (collision && sober && !this.contractUse(vehicle)) {
+          if (collision && sober && !transport.vehicleInUse(vehicle.id)) {
             motor.recordDamage(vehicle, before - vehicle.condition);
           }
         }

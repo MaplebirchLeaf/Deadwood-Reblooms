@@ -48,6 +48,14 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     // 原版的普通地点列表都在各街道事件分支内。把入口放在该列表的首个固定图标前，
     // 自然继承过桥、遭遇战和其他特殊事件的排除条件。五个锚点在英中原版各出现一次。
     locationPassage: {
+      'Manor Kylar Room': [
+        {
+          // 共用原版的三个在场判断：录像机描述、卧室互动、播放录像的选项。
+          srcmatch: /<<if _kylar\.state isnot "prison"(?= and |>>)/g,
+          applyafter: ' and !maplebirch.get("Finance")?.realEstate.residenceOf("Kylar")',
+          expected: 3
+        }
+      ],
       Farmland: [{ src: '<<farmicon "meadow">>', applybefore: '<<deadwood-reblooms-property-street>>', expected: 1 }],
       'Lake Shore': [{ src: '<<lakereturnjourney>>', applybefore: '<<if !maplebirch.get("LifeSimulation")>><<deadwood-reblooms-property-street>><</if>>', expected: 1 }],
       'Farm Cottage': [

@@ -34,7 +34,6 @@ export default class Freight {
     const transport = this.transport;
     const contract = this.contract;
     if (!transport || !this.ready || !this.orchard.canDeliver || contract?.status !== 'pending' || contract.freight || Time.days > contract.deadline) return [];
-    const street = this.orchard.core.get('StreetLife');
     return transport.state.vehicles.filter(
       vehicle =>
         vehicle.point === 'farmland' &&
@@ -42,9 +41,7 @@ export default class Freight {
         !vehicle.stolen &&
         vehicle.condition > 0 &&
         vehicle.fuel > 0 &&
-        transport.taxi.state.shift?.vehicle !== vehicle.id &&
-        street?.jobs.state.active?.vehicle !== vehicle.id &&
-        street?.bounties.state.active?.vehicle !== vehicle.id &&
+        !transport.vehicleInUse(vehicle.id) &&
         transport.catalog.models.some(model => model.id === vehicle.model && model.kind !== 'bicycle' && model.cargo >= this.space && transport.state.school[model.kind].licensed)
     );
   }

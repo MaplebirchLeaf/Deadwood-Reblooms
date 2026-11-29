@@ -97,7 +97,14 @@
       else weekPassed();
     }
 
-- comment: '罗宾日程共用返回入口，统一处理留院、店铺、家教、雨天摊位和明确约好的出行。'
+- comment: '在原版每小时的神殿维护循环中结算罗宾实际负责的工作。'
+  fileName: 'time.js'
+  from: 'if (V.wolfpatrolsent >= 1) V.wolfpatrolsent++;'
+  after: |
+
+    maplebirch.get('Romance')?.robin.temple.maintain();
+
+- comment: '罗宾日程共用返回入口，统一处理留院、神殿、店铺、家教、雨天摊位和明确约好的出行。'
   fileName: 'ingame.js'
   from: 'return T.robin_location;'
   before: |
@@ -160,22 +167,17 @@
   from: 'V.willpower = Math.clamp(V.willpower + amount * 2, 0, V.willpowermax'
   to: "V.willpower = Math.clamp(V.willpower + amount * 2, maplebirch.get('Breakthroughs')?.minimum('willpower') ?? 0, (maplebirch.get('Breakthroughs') && V.Breakthroughs?.lock?.willpower ? Math.floor(V.willpowermax * 1.25) : V.willpowermax)"
 
-- comment: '容貌突破后允许原版美容增益继续填充扩展后的六级上限。'
+- comment: '原版美容先变更基础进度，再计算转化加成，避免每日增益截掉加成。'
   fileName: 'stat-changes.js'
-  from: 'V.beautymax;'
-  before: "maplebirch.get('Breakthroughs') && V.Breakthroughs?.lock?.beauty ? Math.floor(V.beautymax * 1.25) : "
+  from: 'maxValue = V.beautymax;'
+  to: |-
+    if (maplebirch.get('Breakthroughs')?.beauty.change(amount)) return;
+    maxValue = V.beautymax;
 
-- comment: '六项属性全满后，原版美容变化不能令容貌从突破后的峰值降低。'
-  fileName: 'stat-changes.js'
-  from: 'V[type] = Math.clamp(V[type] + amount, 0, maxValue);'
-  to: |
-    V[type] = Math.clamp(V[type] + amount, type === 'beauty' ? (maplebirch.get('Breakthroughs')?.minimum('beauty') ?? 0) : 0, maxValue);
-
-- comment: '六项属性全满后，创伤溢出不能令容貌从突破后的峰值降低。'
+- comment: '原版创伤溢出与美容共用容貌结算，保留已取得的特质保底。'
   fileName: 'stat-changes.js'
   from: 'V.beauty -= overflow * 0.2;'
-  to: |
-    V.beauty = Math.max(maplebirch.get('Breakthroughs')?.minimum('beauty') ?? 0, V.beauty - overflow * 0.2);
+  to: "if (!maplebirch.get('Breakthroughs')?.beauty.change(-overflow * 0.2)) V.beauty -= overflow * 0.2;"
 
 - comment: '六项属性全满后，每日衰减不能令暴露癖从突破后的峰值降低。'
   fileName: 'time.js'

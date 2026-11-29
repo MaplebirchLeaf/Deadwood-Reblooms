@@ -1,4 +1,5 @@
 import type { BreakthroughsState } from '../constants/breakthroughs';
+import type Beauty from './Beauty';
 
 export type DivineEncounter = 'Default' | 'Struggle' | 'Tentacle';
 
@@ -62,7 +63,7 @@ class DivineTransformations {
   }
 
   public beautyCeiling(value: number): number {
-    return this.demon ? Math.floor(value * DivineTransformations.ATTRIBUTE_MULTIPLIER) : value;
+    return this.demon ? value + Math.floor(value * DivineTransformations.ATTRIBUTE_BONUS) : value;
   }
 
   public fluidChange(value: number): number {
@@ -89,14 +90,6 @@ class DivineTransformations {
   public update(): void {
     const state = this.state;
     if (!state) return;
-    const previous = Number(state.beauty_bonus) || 0;
-    const base = Math.max(0, Number(V.beauty) - previous);
-    const next = this.demon ? Math.floor(base * DivineTransformations.ATTRIBUTE_BONUS) : 0;
-    if (previous !== next) {
-      V.beauty = base + next;
-      state.beauty_bonus = next;
-    }
-
     if (this.demon && V.combat === 1) {
       if (V.player?.penisExist) V.semen_amount = Number(V.semen_volume) || 0;
       if (Number(V.lactating) >= 1) V.milk_amount = Number(V.milk_volume) || 0;
@@ -114,34 +107,57 @@ class DivineTransformations {
   }
 
   // “清除”承袭原版堕天使以体内空洞抹除异物的表现，每场遭遇只能发动一次。
-  public expunge(encounter: DivineEncounter): boolean {
+  public expunge(encounter: DivineEncounter): boolean | number[] {
     const state = this.state;
     if (!state || !this.canExpunge(encounter)) return false;
+    const duties = maplebirch.get('Temple')?.duties;
+    let tentacleHits: number[] | undefined;
 
     if (encounter === 'Default') {
-      V.enemyhealth = Math.max(0, Number(V.enemyhealth) - this.damage(5, 0.05, V.enemyhealthmax));
+      const health = Number(V.enemyhealth);
+      const remaining = Math.max(0, health - this.damage(5, 0.05, V.enemyhealthmax));
+      const damage = health - remaining;
+      const target =
+        duties?.trained && (V.enemytype === 'beast' || V.enemytype === 'plant')
+          ? (V.NPCList.find((npc: { active?: string; stance?: string }) => npc.active === 'active' && npc.stance !== 'defeated') ?? V.NPCList[0])
+          : undefined;
+      V.enemyhealth = Math.max(0, remaining - ((duties?.exorcismDamage(target, damage) ?? damage) - damage));
     } else if (encounter === 'Struggle') {
       for (const enemy of this.struggleEnemies) {
-        if (Number(enemy.health) > 0 && Number(enemy.satisfied) < 1) enemy.health = Math.max(0, Number(enemy.health) - this.damage(1, 0.05, enemy.health));
+        const health = Number(enemy.health);
+        if (health > 0 && Number(enemy.satisfied) < 1) {
+          const remaining = Math.max(0, health - this.damage(1, 0.05, health));
+          const damage = health - remaining;
+          enemy.health = Math.max(0, remaining - ((duties?.exorcismDamage(enemy, damage) ?? damage) - damage));
+        }
       }
     } else {
       for (const tentacle of this.tentacles) {
-        if (Number(tentacle.tentaclehealth) > 0 && tentacle.shaft !== 'finished') {
-          tentacle.tentaclehealth = Math.max(0, Number(tentacle.tentaclehealth) - this.damage(5, 0.05, tentacle.tentaclehealthstart));
+        const health = Number(tentacle.tentaclehealth);
+        if (health > 0 && tentacle.shaft !== 'finished') {
+          const remaining = Math.max(0, health - this.damage(5, 0.05, tentacle.tentaclehealthstart));
+          const damage = health - remaining;
+          const bonus = (duties?.exorcismDamage(tentacle, damage) ?? damage) - damage;
+          tentacle.tentaclehealth = Math.max(0, remaining - bonus);
+          // 只为驱邪命中记账，仍交给原版 widget 汇总清除后的实际扣血。
+          if (bonus > 0) (tentacleHits ??= []).push(health - tentacle.tentaclehealth);
         }
       }
     }
 
     state.expunge_used = true;
-    return true;
+    return tentacleHits ?? true;
   }
 
-  public preInit(core: typeof maplebirch): void {
+  public preInit(core: typeof maplebirch, beauty: Beauty): void {
     // 先同步转化数值与战斗体液，再让可能输出文本的状态事件接管页面。
     core.dynamic.regStateEvent('gate', 'divine-transformations', {
       priority: 100,
       cond: () => V.Breakthroughs != null,
-      action: () => this.update()
+      action: () => {
+        beauty.change();
+        this.update();
+      }
     });
   }
 }

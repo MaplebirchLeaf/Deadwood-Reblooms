@@ -13,15 +13,6 @@ export default function Kylar(maplebirch: typeof window.maplebirch): void {
   );
 
   maplebirch.tool.inject({
-    locationPassage: {
-      'Manor Kylar Room': [
-        {
-          srcmatch: /<<if _kylar.state isnot "prison"(?=>>)/,
-          applyafter: " and (!maplebirch.get('Finance') or !maplebirch.get(\"Finance\").realEstate.residenceOf('Kylar'))",
-          expected: 1
-        }
-      ]
-    },
     widgetPassage: {
       'Widgets Street': [
         {

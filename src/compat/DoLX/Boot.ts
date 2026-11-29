@@ -12,8 +12,7 @@ export default function Boot(maplebirch: MaplebirchCore): void {
     const replaced = new Set([
       'function passRentTick() {',
       'V.willpower = Math.clamp(V.willpower + amount * 2, 0, V.willpowermax',
-      'V.beautymax;',
-      'V[type] = Math.clamp(V[type] + amount, 0, maxValue);',
+      'maxValue = V.beautymax;',
       'V.beauty -= overflow * 0.2;',
       'if (V.farm_stage >= 6) V.physique = V.physique - V.physique / 3000;',
       'else V.physique = V.physique - V.physique / 2500;',

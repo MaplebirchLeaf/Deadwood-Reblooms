@@ -52,7 +52,7 @@
   <<set $_start to Time.hour * 60 + Time.minute>>
   <<set $_end to $_start + _args[0]>>
   <<set $_robin to maplebirch.get('Romance')?.robin>>
-  <<set $_temple to maplebirch.get('RobinTemple')>>
+  <<set $_temple to $_robin?.temple>>
   <<set $_place to getRobinLocation()>>
   <<set _history_assistant_ready to $LifeSimulation.history_project.assistant and C.npc.Robin.init is 1 and C.npc.Robin.state is 'active' and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80 and $Romance?.robin?.asylum?.status isnot 'admitted' and !$statFreeze and !$replayScene and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
   <<if _args[1] is 'school'>>
@@ -70,7 +70,7 @@
     <<if $englishPlay is 'ongoing' and $englishPlayDays is 0 and $_end gt 1020>><<set _history_assistant_ready to false>><</if>>
     <<if $halloween is 1 and Time.monthDay is 31 and $_start lt 1140 and $_end gt 960>><<set _history_assistant_ready to false>><</if>>
     <<if $_temple?.member>>
-      <<if (!Time.schoolDay and !Time.isWeekEnd() and $_start lt 960 and $_end gt 540) or (Time.weekDay is 1 and $_start lt 780 and $_end gt 660) or (Time.weekDay is 1 and $RobinTemple.vigil_result isnot 'passed' and $_end gt 1200)>><<set _history_assistant_ready to false>><</if>>
+      <<if (!Time.schoolDay and !Time.isWeekEnd() and $_start lt 960 and $_end gt 540) or (Time.weekDay is 1 and $_start lt 780 and $_end gt 660) or (Time.weekDay is 1 and $_temple.state.vigil_result isnot 'passed' and $_end gt 1200)>><<set _history_assistant_ready to false>><</if>>
     <</if>>
   <</if>>
   <<if maplebirch.get('Finance') and !maplebirch.get('Finance').realEstate.life.free('Robin', _args[0])>><<set _history_assistant_ready to false>><</if>>
@@ -146,7 +146,7 @@
       <<if _history_assistant_ready>>
         <<icon 'history-project/field-notes.png'>><<lanLink ['Survey the ruin with Robin (2:00)', '与罗宾勘察湖底废墟 (2:00)'] 'Deadwood Reblooms History Project Lake Preparation'>><<deadwood-reblooms-history-companion 120 'away'>><<set $LifeSimulation.history_project.companion to _history_assistant_ready>><<pass 2 hours>><</lanLink>><br>
       <<else>>
-        <<icon 'history-project/field-notes.png'>><<lanLink ['Survey the lake ruin (2:00)', '勘察湖底废墟 (2:00)'] 'Deadwood Reblooms History Project Lake Preparation'>><<deadwood-reblooms-history-companion 120 'away'>><<set $LifeSimulation.history_project.companion to _history_assistant_ready>><<pass 2 hours>><</lanLink>><br>
+        <<icon 'history-project/field-notes.png'>><<lanLink ['Survey the lake ruin (2:00)', '勘察湖底废墟 (2:00)'] 'Deadwood Reblooms History Project Lake Preparation'>><<set $LifeSimulation.history_project.companion to false>><<pass 2 hours>><</lanLink>><br>
       <</if>>
     <</if>>
   <</if>>
@@ -738,7 +738,8 @@
 
 :: Deadwood Reblooms History Project Lake Descent
 <<set $outside to 0>><<set $location to 'lake_ruin'>><<underwater>><<effects>><<lakeeffects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<set _history_robin_dived to maplebirch.get('LifeSimulation').school.recordHistoryLakeDescent() isnot 'solo'>>
+<<if _history_robin_dived>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
@@ -748,10 +749,10 @@
     Weathered figures with six arms repeat along the walls,
     interrupted by a sealed doorway ringed with unfamiliar runes.
     Purple lichen glows between the stones like veins beneath skin.
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_dived>>
       Robin keeps one hand locked around the rope and the other around your wrist.
         Each time the current turns <<him>> sideways, <<he>> looks to you before continuing.
-      <<if $LifeSimulation.history_project.kylar is 'sabotage' and $LifeSimulation.history_project.kylar_street and !$LifeSimulation.history_project.kylar_prepared >>
+      <<if $LifeSimulation.history_project.lake_route is 'detour'>>
         At the first marker, Robin notices that the route arrow in your folder points the wrong way.
           <<He>> corrects it against <<his>> numbered copy,
           but the detour costs time and stirs silt across the entrance.
@@ -771,14 +772,14 @@
     墙面上反复出现风化的六臂人像，一道封死的门扉打断了它们，
     门边还环绕着你看不懂的符文。
     紫色地衣在石缝间幽幽发光，像皮下的血管。
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_dived>>
       罗宾一只手紧抓导向绳，另一只手握住你的手腕。
         每次水流把<<him>>冲得偏转，<<he>>都会先看向你，再继续前进。
-      <<if $LifeSimulation.history_project.kylar is 'sabotage' and $LifeSimulation.history_project.kylar_street and !$LifeSimulation.history_project.kylar_prepared >>
+      <<if $LifeSimulation.history_project.lake_route is 'detour'>>
         到达第一处标记时，罗宾发现文件夹里的路线箭头指反了方向。
           <<He>>对照<<his>>编好页码的副本修正路线，可这一绕路还是耽误了时间，
           还搅起淤泥，遮住了入口。
-    <</if>>
+      <</if>>
     <<else>>
       导向绳固定在入口处。
         水波令一切扭曲不定，只有间距一致的绳结仍维持着笔直的方向。
@@ -801,7 +802,10 @@
   <<museumAntiqueStatus 'antiquegoldpriestess' 'found'>>
 <</if>>
 <<wearProp 'antique golden priestess'>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<set _history_lake_school to maplebirch.get('LifeSimulation').school>>
+<<set $LifeSimulation.history_project.lake_route to _history_lake_school.historyLakeRoute>>
+<<set _history_robin_at_find to ['robin', 'detour'].includes($LifeSimulation.history_project.lake_route) and _history_lake_school.historyAssistantAvailable>>
+<<if _history_robin_at_find>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
@@ -815,7 +819,7 @@
     The broken wall stretches into a vast stone chamber.
     Cages line its edges. Shackles gleam inside them.
     A pale figure watches from beyond the bars while your tether becomes a golden chain around your ankles.
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_at_find>>
       Robin catches you as you recoil.
         <<person1>><<His>> frightened face stays real while the pale figure draws closer.
         <<He>> presses your hand to the knots in the guide rope, trying to make you count them.
@@ -832,7 +836,7 @@
     断墙向两侧延展，化作一间巨大的石室。
     囚笼沿墙排列，里面的镣铐泛着微光。
     一道苍白的身影隔着栏杆注视着你，导向绳也化作了锁在脚踝上的金链。
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_at_find>>
       你后退时，罗宾一把接住了你。苍白身影不断逼近，
         只有<<person1>><<his>>惊恐的面孔仍然真实。
         <<He>>把你的手按在导向绳的绳结上，试图让你数清它们。
@@ -842,7 +846,7 @@
 <</language>>
 <<hallucinogen 120>><<gghallucinogens>>
 <br><br>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if _history_robin_at_find>>
   <<loveicon>><<lanLink ['Follow Robin', '跟随罗宾'] 'Deadwood Reblooms History Project Lake Robin' >><</lanLink>><<glove 'Robin'>><br>
   <<if $robinromance is 1 and hasSexStat('promiscuity', 2)>>
     <<getinicon>><<lanLink ['Kiss Robin in the air pocket', '在气穴里吻罗宾'] 'Deadwood Reblooms History Project Lake Robin Hallucination'>><</lanLink>><<promiscuous2>><<kissvirginitywarning>><<NPCvirginitywarning 'Robin' 'kiss'>><br>
@@ -876,7 +880,9 @@
 <</language>>
 <<npcincr Robin love 2>><<gglove 'Robin'>><<stress -12>><<llstress>>
 <br><br>
-<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return' >><</lanLink>><br>
+<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return'>>
+  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Robin Hallucination
 <<set $outside to 0>><<set $location to 'lake_ruin'>><<effects>><<lakeeffects>><<npc Robin>><<person1>>
@@ -1062,7 +1068,9 @@
 <br><br>
 <<endcombat>>
 <<clotheson>>
-<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return' >><</lanLink>><br>
+<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return'>>
+  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Solo
 <<set $outside to 0>><<set $location to 'lake_ruin'>><<underwater>><<effects>><<lakeeffects>>
@@ -1078,26 +1086,31 @@
 <</language>>
 <<stress 6>><<gstress>>
 <br><br>
-<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return' >><</lanLink>><br>
+<<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return'>>
+  <<set $LifeSimulation.history_project.lake_returned_with_robin to false>>
+<</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Return
 <<set $outside to 1>><<set $location to 'lake'>><<effects>><<lakeeffects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<!-- 旧版上岸存档没有上浮记录，只参考实际走过的段落，不按当前日程补出罗宾。 -->
+<<set _history_robin_returned to $LifeSimulation.history_project.lake_returned_with_robin
+  ?? ['Deadwood Reblooms History Project Lake Robin', 'Deadwood Reblooms History Project Lake Robin Sex Finish'].includes(previous())>>
+<<if _history_robin_returned>>
   <<npc Robin>><<person1>>
 <</if>>
-<<set _history_kylar_compromised to $LifeSimulation.history_project.kylar is 'sabotage' and $LifeSimulation.history_project.kylar_street and !$LifeSimulation.history_project.kylar_prepared >>
-<<set $LifeSimulation.history_project.ruin to $LifeSimulation.history_project.recovery is 'recorded' and !_history_kylar_compromised ? 2 : 1 >>
+<<set _history_lake_detour to maplebirch.get('LifeSimulation').school.historyLakeRoute is 'detour'>>
+<<set $LifeSimulation.history_project.ruin to $LifeSimulation.history_project.recovery is 'recorded' and !_history_lake_detour ? 2 : 1>>
 <<language>>
   <<option 'EN'>>
     Back on the shore, you seal the golden statuette inside its padded pouch
     and lay the wet slates out beneath the trees.
     <br><br>
-    <<if $LifeSimulation.history_project.recovery is 'recorded' and !_history_kylar_compromised>>
+    <<if $LifeSimulation.history_project.ruin is 2>>
       Your position sketch,
       measurements and recovery notes remain legible.
       <br><br>
       <span class="green">You know where the statuette was lying, and you wrote it down in time.</span>
-    <<elseif _history_kylar_compromised>>
+    <<elseif _history_lake_detour>>
       Robin corrected the altered route,
       but the detour disturbed the entrance before you could record it.
       <br><br>
@@ -1107,7 +1120,7 @@
       <br><br>
       <span class="teal">The recovery record remains incomplete.</span>
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_returned>>
       <br><br>
       Robin copies the fading measurements onto dry paper while you redraw the chamber.
         When <<person1>><<his>> hand begins to shake, <<he>> presses it against yours until both are steady.
@@ -1116,11 +1129,11 @@
     回到湖岸后，你把金制女祭司像封进内衬软垫的回收袋，
     又将湿透的记录板摊在树下。
     <br><br>
-    <<if $LifeSimulation.history_project.recovery is 'recorded' and !_history_kylar_compromised >>你的位置草图、测量数据
+    <<if $LifeSimulation.history_project.ruin is 2>>你的位置草图、测量数据
       和回收记录都还清晰可辨。
       <br><br>
       <span class="green">女祭司像原本躺在哪里，你在痕迹消失前及时记了下来。</span>
-    <<elseif _history_kylar_compromised>>
+    <<elseif _history_lake_detour>>
       罗宾修正了被篡改的路线，
       可这一绕路还是在记录前搅乱了入口处的淤泥。
       <br><br>
@@ -1130,7 +1143,7 @@
       <br><br>
       <span class="teal">这份回收记录仍不完整。</span>
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if _history_robin_returned>>
       <br><br>
       你重画石室时，罗宾趁测量数据消退前，把它们誊写到干纸上。
         <<person1>><<his>>手指开始发抖时，<<he>>把手压在你的手上，直到两人都稳定下来。

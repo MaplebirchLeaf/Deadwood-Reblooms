@@ -123,7 +123,8 @@ async function scan(dir: string, { base = '', prefix = '', excludes = [] }: Scan
   return out;
 }
 
-function validateTweeWidgets(files: Map<string, Buffer>): void {
+function validateTwee(files: Map<string, Buffer>): void {
+  const passages = new Map<string, string>();
   const widgets = new Map<string, string>();
   const errors: string[] = [];
 
@@ -133,10 +134,14 @@ function validateTweeWidgets(files: Map<string, Buffer>): void {
     let widgetPassage = false;
 
     lines.forEach((line, index) => {
-      const header = line.match(/^::\s*(.*?)(?:\s+\[([^\]]*)\])?\s*$/);
+      const header = line.match(/^::[ \t]+(.+?)(?:[ \t]+\[([^\]]*)\])?(?:[ \t]+\{.*\})?[ \t]*$/);
       if (header) {
-        passage = header[1];
+        passage = header[1].trim();
         widgetPassage = (header[2] ?? '').split(/\s+/).includes('widget');
+        const location = `${filePath}:${index + 1}`;
+        const previous = passages.get(passage);
+        if (previous) errors.push(`${location}: duplicate passage "${passage}"; first defined at ${previous}`);
+        else passages.set(passage, location);
       }
 
       for (const match of line.matchAll(/<<widget\s+(['"])([^'"]+)\1/g)) {
@@ -150,7 +155,7 @@ function validateTweeWidgets(files: Map<string, Buffer>): void {
     });
   }
 
-  if (errors.length) throw new Error(`Invalid Twee widget registration:\n${errors.join('\n')}`);
+  if (errors.length) throw new Error(`Invalid Twee registration:\n${errors.join('\n')}`);
 }
 
 function upsertPlugin(plugins: ScmlPlugin[], match: (plugin: ScmlPlugin) => boolean, next: ScmlPlugin | null, toFront = false): void {
@@ -497,7 +502,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
     readFile(path.join(rootDir, 'src', 'TweeReplacer.yaml'), 'utf8'),
     readFile(path.join(rootDir, 'src', 'ReplacePatcher.yaml'), 'utf8')
   ]);
-  validateTweeWidgets(sourceTweeFiles);
+  validateTwee(sourceTweeFiles);
 
   for (const filePath of ['dist/module.js', 'dist/script.js']) {
     if (!distFiles.has(filePath)) throw new Error(`Required build output is missing: ${filePath}`);

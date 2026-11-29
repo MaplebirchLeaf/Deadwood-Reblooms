@@ -24,6 +24,10 @@ export default class Romance extends Module {
     this.whitney.preInit();
     this.kylar.preInit();
   }
+
+  public loadInit(): void {
+    this.kylar.lostLamb.loadInit();
+  }
 }
 
 declare module '@scml-dol-maplebirch/types' {

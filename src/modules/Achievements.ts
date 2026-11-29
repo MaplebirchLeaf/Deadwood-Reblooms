@@ -1,6 +1,6 @@
 import definitions from '../assets/achievements.json';
 
-type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs';
+type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple';
 
 export default function Achievements(core: typeof maplebirch, module: AchievementModule): void {
   core.tool.onInit(() => {
@@ -107,6 +107,10 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
         () => V.Romance?.kylar != null && V.Romance.kylar.stalk_day >= 0 && (V.Romance.kylar.stay_invited || V.Romance.kylar.prison_day >= 0)
       );
       award('romance-whitney-even-feat', 'Deadwood Whitney Even Now', () => V.Romance?.whitney?.reunited === true);
+      break;
+    }
+    case 'Temple': {
+      award('deadwood-reblooms-temple-choir-lead-feat', 'Deadwood Reblooms Choir Lead', () => !V.replayScene && !!V.feats?.currentSave && V.Temple?.choir.lead === true);
       break;
     }
   }

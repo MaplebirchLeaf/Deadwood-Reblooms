@@ -1,0 +1,45 @@
+interface ExorcismTarget {
+  health?: number;
+  tentaclehealth?: number;
+  type?: string;
+  fullDesc?: string;
+  per?: string;
+  fullDescription?: string;
+}
+
+const tentacleTypes = ['tentacle', 'vine', 'root', 'shoot', 'tendril'];
+const nonhumanSpecies = ['bull', 'centaur', 'harpy', 'plant'];
+const undead = ['deadwood_harbour_ghost', 'deadwood_ship_undead', 'deadwood_coin_guard'];
+
+export default class Duties {
+  public get trained(): boolean {
+    return (V.Temple?.duties.field_training_day ?? -1) >= 0;
+  }
+
+  public exorcismDamage(target: ExorcismTarget | null | undefined, damage: number): number {
+    if (!(damage > 0) || !target || !this.trained || V.combat !== 1 || V.possessed || V.statFreeze || V.frozenValues || V.replayScene) return damage;
+    // 依据实际目标而非战斗类别，排除机器触手与伪装成人形的普通人。
+    if (typeof target.tentaclehealth === 'number') {
+      return tentacleTypes.includes(target.type ?? '') && !target.fullDesc?.includes('metal') ? damage * 1.2 : damage;
+    }
+    if (V.enemytype === 'struggle') {
+      const enemies = V.struggle?.enemy;
+      if (enemies) {
+        for (const key in enemies) {
+          if (Object.prototype.hasOwnProperty.call(enemies, key) && enemies[key as keyof typeof enemies] === target) return damage * 1.2;
+        }
+      }
+    } else if (V.enemytype === 'man' || V.enemytype === 'beast' || V.enemytype === 'plant') {
+      const species = String(target.type ?? '').replace(/(boy|girl)$/, '');
+      if (
+        V.BeastList?.includes(species) ||
+        nonhumanSpecies.includes(species) ||
+        undead.includes(target.per ?? '') ||
+        target.fullDescription === 'Ivory Wraith' ||
+        (V.abomination === 1 && target === V.NPCList[0])
+      )
+        return damage * 1.2;
+    }
+    return damage;
+  }
+}

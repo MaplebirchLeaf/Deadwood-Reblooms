@@ -1,0 +1,488 @@
+:: Deadwood Reblooms Robin Temple Examination Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-examination-success'>>
+  <<if !$Romance.robin.temple.monthly_checked>>
+    <<unset $templetest>>
+    <<set $Romance.robin.temple.monthly_checked to true>>
+    <<set _robinAllowanceBase to $grace * 4000>>
+    <<set _robinAllowance to maplebirch.get('Temple')?.choir?.due(_robinAllowanceBase) ?? _robinAllowanceBase>>
+    <<language>>
+      <<option 'EN'>>
+        <<if $grace gte 90>>
+
+          Without looking, <<nnpc_he 'Jordan'>> places an envelope on the shelf beside you. "Your monthly allowance. Your behaviour has been remarkable. <span class="green">You're a credit to our faith, and every one of us could learn from you.</span> Thank you."
+          <br><br>
+          You open the envelope. There's <span class="gold"><<printmoney _robinAllowance>></span> inside.
+
+        <<elseif $grace gte 50>>
+
+          Without looking, <<nnpc_he 'Jordan'>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="teal">You've been an upstanding member of our faith,</span> and deserve every penny."
+          <br><br>
+          You open the envelope. There's <span class="gold"><<printmoney _robinAllowance>></span> inside.
+
+        <<elseif $grace gte 1>>
+
+          Without looking, <<nnpc_he 'Jordan'>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="lblue">You've been an upstanding member of our faith.</span> There is room for improvement, but such is true of us all. We should strive to be better each day."
+          <br><br>
+          You open the envelope. There's <span class="gold"><<printmoney _robinAllowance>></span> inside.
+
+        <<else>>
+          <span class="red">"Though pure, your behaviour hasn't been appropriate for a member of our faith,"</span> <<nnpc_he 'Jordan'>> says. "We know you can do better. As such, we've decided to withhold your allowance this month. I hope I can pay you next time."
+        <</if>>
+      <<option 'CN'>>
+        <<if $grace gte 90>>
+
+          约旦没有抬眼，只把信封搁在你身旁的架子上。“这是你的月度津贴。你的表现非常出色。<span class="green">你为教团做了榜样，我们都该向你学习。</span>谢谢。”
+          <br><br>
+          你打开信封，里面有<span class="gold"><<printmoney _robinAllowance>></span>。
+
+        <<elseif $grace gte 50>>
+
+          约旦没有抬眼，只把信封搁在你身旁的架子上。“这是你的月度津贴。<span class="teal">你一直恪守教团的规矩，</span>这些钱都是你应得的。”
+          <br><br>
+          你打开信封，里面有<span class="gold"><<printmoney _robinAllowance>></span>。
+
+        <<elseif $grace gte 1>>
+
+          约旦没有抬眼，只把信封搁在你身旁的架子上。“这是你的月度津贴。<span class="lblue">你一直尽着教团成员的本分。</span>你还能做得更好。我们每个人都是如此，每天都该比昨天好一点。”
+          <br><br>
+          你打开信封，里面有<span class="gold"><<printmoney _robinAllowance>></span>。
+
+        <<else>>
+          <span class="red">“你的贞洁无损，但你的所作所为有失信徒的本分。”</span>约旦说，“我知道你能做得更好，这个月的津贴就先不发了。希望下次能交到你手上。”
+        <</if>>
+    <</language>>
+    <<if $grace gte 90>>
+      <<wearProp 'cash four'>><<npcincr Jordan love 2>><<glove>>
+    <<elseif $grace gte 50>>
+      <<wearProp 'cash three'>>
+    <<elseif $grace gte 1>>
+      <<wearProp 'cash two'>>
+    <</if>>
+    <<if $grace gt 0>>
+      <<set _robinAllowancePaid to maplebirch.get('Temple')?.choir?.settle(_robinAllowanceBase) ?? _robinAllowanceBase>>
+      <<money _robinAllowancePaid>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-purification-summons'>>
+  <<set $templetest to 'failed'>>
+  <<set $Romance.robin.temple.monthly_checked to true>>
+  <<run maplebirch.get('Romance').robin.temple.startPunishment(_args[0])>>
+  <<npc Jordan>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      "You must be purified, as one. I'll summon the specialists. Please cooperate with them." Jordan produces a small bell from <<his>> robes and rings it.
+    <<option 'CN'>>
+      “作为一体，你们必须被净化。我会召集专人来，请一定要配合。”约旦从斗篷里拿出一个小铃铛，摇了摇。
+  <</language>>
+  <br><br>
+  <<if _args[0]>>
+    <<language>>
+      <<option 'EN'>>
+        Robin and Sydney quickly cling to your arms.
+      <<option 'CN'>>
+        悉尼和罗宾飞速地用手挽住了你的两条胳膊。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Robin quickly clings to your arm.
+      <<option 'CN'>>
+        罗宾飞速地用手挽住了你的胳膊。
+    <</language>>
+  <</if>>
+  <br><br>
+  <<deadwood-reblooms-robin-temple-punishment-exit>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-examination-prepare'>>
+<!-- 原版 passage：Sydney Temple Test。机制、宏顺序与分流照原版。罗宾的台词按其人设重写，不逐字照搬悉尼。 -->
+
+  <<npc Jordan 1>><<npc Robin 2>><<person1>>
+  <<if _args[0]>><<npc Sydney 3>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan gives you a solemn nod. "Please come with me."
+      <<if getRobinLocation() is 'temple'>>
+        You<<if _args[0]>>, Robin and Sydney<</if>><<if !_args[0]>> and Robin<</if>> follow.
+      <</if>>
+      <br><br>
+      <<He>> leads you out of the main hall and into a small room. "There's a ritual to this, nothing complicated. It differs from the usual examination. I'll prepare while you undress."
+      <<if getRobinLocation() isnot 'temple'>>
+        The door opens behind you, giving you a start. A <<monk>> enters with Robin in tow. <<nnpc_He "Robin">> yawns, before smiling and waving at you.
+      <</if>>
+      <br><br>
+      <<person1>>
+      <<if _args[0]>>You three remove your clothing, wishing it wasn't quite so cold in here.<<else>>You both remove your clothing, wishing it wasn't quite so cold in here.<</if>> Jordan rubs grey powder between <<person1>><<his>> hands, then kneels in front of you.
+      <<if playerChastity() and $worn.genitals.origin is "temple">>
+        <<He>> holds a strange rod against your $worn.genitals.name, and the device clatters to the floor.
+      <</if>>
+      <<if $player.penisExist>>
+        <<if playerChastity("penis") and $worn.genitals.origin isnot "temple">>
+          <<He>> holds your $worn.genitals.name between both forefingers, gently manipulating it. <<He>> scatters grey powder over it as <<he>> inspects it. You try to distract yourself, but soon feel your <<penis>> attempt to harden under <<his>> scrutiny.
+        <<else>>
+          <<He>> holds your penis between both forefingers, and stares at it intently, gently manipulating the length and rubbing the grey powder along it. You try to distract yourself, but you soon feel it hardening under <<his>> scrutiny.
+        <</if>>
+      <</if>>
+      <<if $player.vaginaExist>>
+        <<if playerChastity("vagina") and $worn.genitals.origin isnot "temple">>
+          <<He>> places <<his>> thumbs against the side of your $worn.genitals.name and attempts to inspect your pussy. With some difficulty, <<he>> attempts to rub the grey powder over it.
+          <br>
+        <<else>>
+          <<He>> places <<his>> thumbs against your pussy and gently opens your
+          <<if setup.bodyliquid.combined("vagina") gte 2>>
+            <<if setup.bodyliquid.combined("vagina") gte 6>>
+              lips. Cum bursts out, spraying across Jordan's face and running in streams down both <<his>> arms.
+              <<He>> falls back in shock, hurriedly wiping cum from <<his>> eyes and mouth.
+              <br>
+              <<He>> looks at you.
+            <<elseif setup.bodyliquid.combined("vagina") gte 4>>
+              lips. A thick stream of lewd fluids gushes out. Some runs down Jordan's arm and quickly disappears up <<his>> sleeve.
+              <<He>> jumps back with a yelp, shaking <<his>> arms in alarm.
+              <br>
+            <<else>>
+              lips. Cum runs out in a thin stream down your legs. Jordan withdraws <<his>> hands in surprise.
+              <br>
+            <</if>>
+            "That's a bad sign," <<he>> mutters.
+            <br><br>
+            <<if _args[0] and $daily.sydney.cum>>
+              Sydney looks away and blushes. "That... that was my fault..."
+            <<else>>
+              Robin's eyes widen.
+            <</if>>
+          <<else>>
+            lips, giving <<him>> a clear view inside. <<He>> rubs the grey powder around the entrance.
+            <br>
+          <</if>>
+        <</if>>
+        You don't want to admit it, but your body responds lewdly to being examined like this.
+      <</if>>
+      <br><br>
+      The fondling continues for a few minutes. At last, <<he>> finishes <<his>> work, scraping the grey powder into a small jar. <<He>> then approaches Robin.
+      <br><br>
+    <<option 'CN'>>
+      约旦向你郑重点头。“请随我来。”
+      <<if getRobinLocation() is 'temple'>>
+        你<<if _args[0]>>、罗宾和悉尼<</if>><<if !_args[0]>>和罗宾<</if>>跟了上去。
+      <</if>>
+      <br><br>
+      <<He>>带你离开主厅，来到一个小房间。“还有个仪式，和平常有些不一样，但没什么复杂的。我来准备，你先脱衣服吧。”
+      <<if getRobinLocation() isnot 'temple'>>
+        门在你身后打开，吓了你一跳。一名<<monk>>带着罗宾走了进来。<<nnpc_He "Robin">>打了个哈欠，微笑着朝你挥了挥手。
+      <</if>>
+      <br><br>
+      <<person2>>
+      <<if _args[0]>>你们三人脱掉衣服，都希望不会很冷。<<else>>你俩脱掉衣服，都希望不会很冷。<</if>>约旦在两手间擦拭上白色粉末，然后跪在了你们的面前。<<person1>>
+      <<if playerChastity() and $worn.genitals.origin is "temple">>
+        <<He>>拿着一根奇怪的杆状物抵住你的<<print $worn.genitals.cn_name_cap ?? maplebirch.auto($worn.genitals.name)>>，装置随即咔嗒落地。
+      <</if>>
+      <<if $player.penisExist>>
+        <<if playerChastity("penis") and $worn.genitals.origin isnot "temple">>
+          <<He>>用双手的食指夹住你的<<print $worn.genitals.cn_name_cap ?? maplebirch.auto($worn.genitals.name)>>，轻轻地摆弄着。<<He>>一边检查着它，一边在上面涂抹灰色粉末。你试图分散注意力，但很快就感觉到你的<<penis>>在<<his>>审视下变得更硬了。
+        <<else>>
+          约旦用两根食指夹住你的阴茎，温柔地在上面套弄着。灰白色的粉末被均匀地涂抹在了你的阴茎上，用以细致地检查包皮的状况。你试图分散自己的注意力，但阴茎还是在<<his>>抚摸下慢慢挺立。
+        <</if>>
+      <</if>>
+      <<if $player.vaginaExist>>
+        <<if playerChastity("vagina") and $worn.genitals.origin isnot "temple">>
+          <<He>>用<<his>>双手的拇指放在你的<<print $worn.genitals.cn_name_cap ?? maplebirch.auto($worn.genitals.name)>>边上，试图检查你的阴部。<<he>>艰难地将灰白色的粉末涂抹在上面。
+          <br>
+        <<else>>
+          随后<<He>>用<<his>>双手的拇指轻触着你的阴部，温柔地打开了你的
+          <<if setup.bodyliquid.combined("vagina") gte 2>>
+            <<if setup.bodyliquid.combined("vagina") gte 6>>
+              阴唇。淫液喷涌而出，溅了约旦一脸，沿着<<his>>双手流下。
+              <<He>>震惊地跌坐在地，慌忙擦掉了眼中和嘴里的液体。
+              <br>
+              <<He>>看向你。
+            <<elseif setup.bodyliquid.combined("vagina") gte 4>>
+              阴唇。一股淫液涌出，滴在了约旦的手上，很快浸没到<<his>>袖子里。
+              <<He>>惊叫地向后跳去，惊恐地甩着双手。
+              <br>
+            <<else>>
+              阴唇。淫液如细流淌下你的双腿，约旦吃惊地抽出双手。
+              <br>
+            <</if>>
+            “那可不是一个好兆头。”<<he>>喃喃道。
+            <br><br>
+            <<if _args[0] and $daily.sydney.cum>>
+              悉尼把脸别向一边，满脸通红。“那……那是我的错……”
+            <<else>>
+              罗宾的双眼瞪大了。
+            <</if>>
+          <<else>>
+            阴唇，以便能清晰查看里面的景象。<<He>>在入口处涂抹上了灰色的粉末。
+            <br>
+          <</if>>
+        <</if>>
+        你不愿承认，但你的身体确实在淫荡地回应着这个检验。
+      <</if>>
+      <br><br>
+      抚弄持续了几分钟。最后，<<he>>完成了手里的活儿，把灰粉刮进一个小罐子里，然后走向罗宾。
+      <br><br>
+
+  <</language>>
+  <<arousal 1000 "genitals">>
+  <<if _args[0]>>
+    <<language>>
+      <<option 'EN'>>
+        Sydney waits beside Robin for the same examination.
+      <<option 'CN'>>
+        悉尼站在罗宾身旁，等着接受同一场检查。
+    <</language>>
+  <</if>>
+  <<socialiseicon 'ask'>><<lanLink ['Look away', '移开视线'] `_args[0] ? 'Deadwood Reblooms Robin Temple Joint Examination Result' : 'Deadwood Reblooms Robin Temple Monthly Examination Result'`>><<set $phase to 1>><<set maplebirch.get('Romance').robin.temple.faith += 2>><</lanLink>><<gconviction 'Robin'>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Watch', '看着'] `_args[0] ? 'Deadwood Reblooms Robin Temple Joint Examination Result' : 'Deadwood Reblooms Robin Temple Monthly Examination Result'`>><<set $phase to 2>><<npcincr Robin lust 1>><<set maplebirch.get('Romance').robin.temple.faith -= 2>><</lanLink>><<glust 'Robin'>><<lconviction 'Robin'>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-examination-partners'>>
+<!-- 原版 passage：Sydney Temple Test 2。联合检查的机制照原版。三人同场时补上悉尼的反应。 -->
+
+  <<npc Jordan 1>><<npc Robin 2>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        You look away as Jordan repeats the examination on Robin, only daring to look when it's finished.
+      <<else>>
+        You watch as Jordan rubs more grey powder on <<his>> hands.
+        <<if C.npc.Robin.gender is "m">>
+          <<if $player.penisExist>>
+            <<He>> gives Robin the same treatment, <<if C.npc.Robin.lust gte 50>>and Robin looks away as <<person2>><<he>> gradually hardens<<else>>but <<person2>><<he>> stays noticeably flaccid<</if>>.
+          <<else>>
+            <<He>> holds Robin's penis between both forefingers, and stares at it intently, gently manipulating the length and rubbing the grey powder along it. <<if C.npc.Robin.lust gte 50>>Robin looks away as <<person2>><<he>> hardens<<else>><<person2>><<He>> stays flaccid<</if>>.
+          <</if>>
+        <<else>>
+          <<if $player.vaginaExist>>
+            <<He>> gives Robin the same treatment.
+          <<else>>
+            <<He>> places <<his>> thumbs against Robin's pussy and opens <<person2>><<his>> lips.
+          <</if>>
+
+          <<person1>> <<He>> rubs the grey powder around the entrance.
+          <<if C.npc.Robin.lust gte 50>>
+            You can tell Robin's body is responding lewdly, despite <<person2>><<his>> attempts to conceal it.
+          <<else>>
+            Robin remains calm and placid.
+          <</if>>
+        <</if>>
+      <</if>>
+      <br><br>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        约旦给罗宾做重复的检验时，你别过了头，等到完成时才敢转回来。
+      <<else>>
+        你看着约旦在手上涂抹了更多的粉末。
+        <<if C.npc.Robin.gender is "m">>
+          <<if $player.penisExist>>
+            约旦给罗宾做着同样的工作，<<if C.npc.Robin.lust gte 50>>在手指的抚弄下，<<person2>><<his>>阴茎缓缓立起，罗宾把脸别向了一旁<<else>>但罗宾的阴茎丝毫没有反应<</if>>。
+          <<else>>
+            <<He>>用两根食指夹住罗宾的阴茎，温柔地在上面套弄着。灰白色的粉末被均匀地涂抹在了柱身上，用以细致地检查里面包皮的状况。<<if C.npc.Robin.lust gte 50>>只见阴茎缓缓立起，罗宾把脸别向了一旁<<else>>但罗宾的阴茎丝毫没有反应<</if>>。<<person2>>
+          <</if>>
+        <<else>>
+          <<if $player.vaginaExist>>
+            <<He>>给罗宾做着同样的工作。
+          <<else>>
+            <<He>>用拇指轻触罗宾的阴部，温柔地打开了<<person2>><<his>>阴唇。
+          <</if>>
+
+          <<person1>><<He>>在入口处涂抹上了灰色的粉末。
+          <<if C.npc.Robin.lust gte 50>>
+            你可以看出罗宾的身体在淫荡地回应着检验，尽管<<person2>><<his>>试图掩盖这件事。
+          <<else>>
+            罗宾保持冷静，私处也没有丝毫反应。
+          <</if>>
+        <</if>>
+      <</if>>
+      <br><br>
+  <</language>>
+  <<if _args[0]>>
+    <<npc Sydney 3>><<person1>><<run statusCheck('Sydney')>>
+    <<language>>
+      <<option 'EN'>>
+        <<if $phase is 1>>
+          You look away as Jordan repeats the examination on Sydney, only daring to look when it's finished.
+        <<else>>
+          You watch as Jordan rubs more grey powder on <<his>> hands.
+          <<if C.npc.Sydney.gender is "m">>
+            <<if $player.penisExist>>
+              <<He>> gives Sydney the same treatment, <<if _sydneyStatus.includes("Lust")>>and Sydney looks away as <<person3>><<he>> gradually hardens<<else>>but <<person3>><<he>> stays noticeably flaccid<</if>>.
+            <<else>>
+              <<He>> holds Sydney's penis between both forefingers, and stares at it intently, gently manipulating the length and rubbing the grey powder along it. <<if _sydneyStatus.includes("Lust")>>Sydney looks away as <<person3>><<he>> hardens<<else>><<person3>><<He>> stays flaccid<</if>>.
+            <</if>>
+          <<else>>
+            <<if $player.vaginaExist>>
+              <<He>> gives Sydney the same treatment.
+            <<else>>
+              <<He>> places <<his>> thumbs against Sydney's pussy and opens <<person3>><<his>> lips.
+            <</if>>
+            <<if $daily.sydney.sydneyCum>>
+              Cum runs out in a thin stream down <<person3>><<his>> legs. Jordan withdraws <<person1>><<his>> hands in surprise.
+              <br>
+              "That's a bad sign," <<person1>><<he>> mutters. Sydney covers <<person3>><<his>> rapidly reddening face, and you feel a swell of pride knowing you're responsible for it.
+              <br><br>
+            <</if>>
+            <<person1>> <<He>> rubs the grey powder around the entrance.
+            <<if _sydneyStatus.includes("Lust")>>
+              You can tell Sydney's body is responding lewdly, despite <<person3>><<his>> attempts to conceal it.
+            <<else>>
+              Sydney remains calm and placid.
+            <</if>>
+          <</if>>
+        <</if>>
+        <br><br>
+      <<option 'CN'>>
+        <<if $phase is 1>>
+          约旦给悉尼做重复的检验时，你别过了头，等到完成时才敢转回来。
+        <<else>>
+          你看着约旦在手上涂抹了更多的粉末。
+          <<if C.npc.Sydney.gender is "m">>
+            <<if $player.penisExist>>
+              约旦给悉尼做着同样的工作，<<if _sydneyStatus.includes("Lust")>>在手指的抚弄下，<<person3>><<his>>阴茎缓缓立起，悉尼把脸别向了一旁<<else>>但悉尼的阴茎丝毫没有反应<</if>>。
+            <<else>>
+              <<He>>用两根食指夹住悉尼的阴茎，温柔地在上面套弄着。灰白色的粉末被均匀地涂抹在了柱身上，用以细致地检查里面包皮的状况。<<if _sydneyStatus.includes("Lust")>>只见阴茎缓缓立起，悉尼把脸别向了一旁<<else>>但悉尼的阴茎丝毫没有反应<</if>>。<<person3>>
+            <</if>>
+          <<else>>
+            <<if $player.vaginaExist>>
+              <<He>>给悉尼做着同样的工作。
+            <<else>>
+              <<He>>用拇指轻触悉尼的阴部，温柔地打开了<<person3>><<his>>阴唇。
+            <</if>>
+            <<if $daily.sydney.sydneyCum>>
+              淫液如细流淌下<<person3>><<his>>双腿，约旦吃惊地抽出双手。<<person1>>
+              <br>
+              “那可不是个好的迹象。”<<person1>><<he>>喃喃道。悉尼迅速捂住<<person3>><<his>>绯红的脸颊。深知这是你的功劳，你感到十分得意。
+              <br><br>
+            <</if>>
+            <<person1>><<He>>在入口处涂抹上了灰色的粉末。
+            <<if _sydneyStatus.includes("Lust")>>
+              你可以看出悉尼的身体在淫荡地回应着检验，尽管<<person3>><<his>>试图掩盖这件事。
+            <<else>>
+              悉尼保持冷静，私处也没有丝毫反应。
+            <</if>>
+          <</if>>
+        <</if>>
+        <br><br>
+    <</language>>
+  <</if>>
+  <<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan scrapes away the grey powder into the same jar. You and Robin<<if _args[0]>> and Sydney<</if>> watch with anticipation.
+    <<option 'CN'>>
+      约旦把灰粉刮进同一个罐子。你和罗宾<<if _args[0]>>、悉尼<</if>>满怀期待地看着。
+  <</language>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Temple Monthly Examination
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+<<if $Romance.robin.temple.monthly_checked>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<<else>>
+  <<deadwood-reblooms-robin-temple-examination-prepare false>>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Monthly Examination Result
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+<<if $Romance.robin.temple.monthly_checked>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<<else>>
+  <<deadwood-reblooms-robin-temple-examination-partners false>>
+  <<if (C.npc.Robin.virginity.vaginal and C.npc.Robin.virginity.penile
+    and $player.virginity.penile is true and $player.virginity.vaginal is true)
+    or ($player.virginity.temple is true and C.npc.Robin.virginity.temple is true)>>
+    <<language>>
+      <<option 'EN'>>
+        <span class="gold">It begins to intensely sparkle.</span> Jordan smiles.
+        "You have been faithful to one another, and may it stay that way."
+        <<if playerChastity() and $worn.genitals.origin is "temple">>
+          With one anxious motion, <<he>> returns your $worn.genitals.name to its place, guarding your crotch.
+        <</if>>
+        <br><br>
+        <<person1>><<He>> turns away to let you both dress.
+      <<option 'CN'>>
+        <span class="gold">粉末闪起了激烈的火花，</span>约旦微笑了起来。
+        “你们对彼此忠诚，希望继续保持。”
+        <<if playerChastity() and $worn.genitals.origin is "temple">>
+          <<he>>飞快地将<<print $worn.genitals.cn_name_cap ?? maplebirch.auto($worn.genitals.name)>>装了回去，护住你的裆部。
+        <</if>>
+        <br><br>
+        <<person1>><<He>>转过身，让你们将衣物穿好。
+
+    <</language>>
+    <<deadwood-reblooms-robin-temple-examination-success>>
+    <<language>>
+      <<option 'EN'>>Robin hugs you. "I love you." <<lstress>>
+      <<option 'CN'>>罗宾抱住你。“我爱你。”<<lstress>>
+
+    <</language>>
+    <<stress -6>>
+    <br><br>
+    <<clotheson>>
+    <<lanLink ['Next', '继续'] 'Temple'>><<endevent>><</lanLink>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <span class='red'>It remains inert.</span> Jordan frowns.
+        "I'm sorry, but one of you is spoilt." <<person1>><<His>> voice shakes slightly, you're not sure if you imagined it.
+      <<option 'CN'>>
+        <span class='red'>粉末毫无反应。</span>约旦皱起了眉头。“抱歉，你们中有人已经不再纯洁了。”<<person1>><<His>>声音有些颤抖，你不确定自己是否听错了。
+    <</language>>
+    <br><br>
+    <<deadwood-reblooms-robin-temple-purification-summons false>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Monthly Refuse
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+<<if !$Romance.robin.temple.monthly_checked and $Romance.robin.temple.templePromised is 'Robin'>>
+  <<language>>
+    <<option 'EN'>>
+      "Then I must assume the worst," Jordan says, looking at <<his>> feet.
+    <<option 'CN'>>
+      “那我只能设想最坏的情况了，”约旦看着<<his>>脚尖说道。
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-robin-temple-purification-summons false>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Monthly Admit
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+<<if !$Romance.robin.temple.monthly_checked and $Romance.robin.temple.templePromised is 'Robin'>>
+  <<if $speech_attitude is 'meek'>>
+    <<language>>
+      <<option 'EN'>>
+        "I, I haven't kept it," you say. "I'm sorry. I'm so sorry..."
+      <<option 'CN'>>
+        “我，我的誓约……我没能守住，”你说，“对不起，真的很对不起……”
+    <</language>>
+  <<elseif $speech_attitude is 'bratty'>>
+    <<language>>
+      <<option 'EN'>>
+        "No need," you say. "I haven't been faithful."
+      <<option 'CN'>>
+        “没必要测了，”你说，“我没能保持忠诚。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        "I'm sorry," you say. "I haven't been faithful."
+      <<option 'CN'>>
+        “抱歉，”你说，“我没能保持忠诚。”
+    <</language>>
+  <</if>><br><br>
+  <<language>>
+    <<option 'EN'>>
+      "Thank you for your honesty," Jordan says, looking at <<his>> feet.
+    <<option 'CN'>>
+      “谢谢你的坦诚，”约旦说着，一直盯着自己的脚尖。
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-robin-temple-purification-summons false>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
+<</if>>

@@ -24,10 +24,10 @@ export default function (maplebirch: typeof window.maplebirch) {
         }
       ],
       'Widgets Clamp': [
-        // 替换全局美貌钳制公式，同时应用特质保底值与突破后的 125% 上限。
+        // 原版全局钳制使用同一基础上限与形态加成。
         {
-          srcmatch: /<<set \$beauty = Math\.clamp\(\$beauty, 0, \$beautymax( \* \$AMCTraits\.beauty)?\)>>/,
-          to: '<<set $beauty = Math.clamp($beauty, maplebirch.get("Breakthroughs").beauty.floor, maplebirch.get("Breakthroughs").divineTransformations.beautyCeiling($Breakthroughs.lock.beauty ? maplebirch.get("Breakthroughs").ceiling("beauty") : $beautymax$1))>>',
+          srcmatch: /<<set \$beauty = Math\.clamp\(\$beauty, 0, \$beautymax(?: \* \$AMCTraits\.beauty)?\)>>/,
+          to: '<<set $beauty = Math.clamp($beauty, maplebirch.get("Breakthroughs").beauty.floor, maplebirch.get("Breakthroughs").beauty.ceiling)>>',
           expected: 1
         }
       ]

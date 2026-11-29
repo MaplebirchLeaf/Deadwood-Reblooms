@@ -60,7 +60,7 @@ export default function (maplebirch: MaplebirchCore): void {
         if (npcName !== 'Robin') return;
         const npc = C.npc?.Robin;
         if (!npc) return;
-        const temple = Boolean(maplebirch.get('RobinTemple'));
+        const temple = Boolean(maplebirch.get('Romance')?.robin.temple);
         npc.outfits = ['naked', ...outfitNames.filter(name => temple || !templeKeys.some(key => name === `robin_${key}`))];
         wardrobe.worn('Robin');
         inject(npcName, npcno, npc.clothes, npc);

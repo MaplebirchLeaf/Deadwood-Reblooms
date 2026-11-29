@@ -212,6 +212,19 @@ class Transport extends Module {
     return this.state.vehicles.find(vehicle => vehicle.id === this.state.selected) ?? null;
   }
 
+  /** 未交接的任务仍占用原车，即使任务模块当前停用。 */
+  public vehicleInUse(id: number): boolean {
+    const cargo = V.StreetLife?.jobs?.active;
+    const escort = V.StreetLife?.bounties?.active;
+    const freight = V.Countryside?.orchard?.farm_contract?.freight;
+    return (
+      V.Transport?.taxi?.shift?.vehicle === id ||
+      (cargo?.vehicle === id && (cargo.stage === 'carrying' || cargo.stage === 'return')) ||
+      (escort?.vehicle === id && escort.stage === 'escort') ||
+      (freight?.vehicle === id && !freight.receipt)
+    );
+  }
+
   public get model(): VehicleModel | null {
     return Catalog.models.find(model => model.id === this.vehicle?.model) ?? null;
   }

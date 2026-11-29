@@ -1,5 +1,7 @@
 :: Deadwood Reblooms Sea Crossing
-<<set _sea to maplebirch.get('Transport').sea, _voyage to _sea.state.voyage>>
+<<set _sea to maplebirch.get('Transport')?.sea>>
+<<if !_sea>><<include 'Deadwood Reblooms Sea Crossing Exit'>><<exit>><</if>>
+<<set _voyage to _sea.state.voyage>>
 <<location `_voyage ? 'deadwood_' + _voyage.vessel.replace('-', '_') : 'sea'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if !_voyage>>
@@ -24,7 +26,9 @@
 <</if>>
 
 :: Deadwood Reblooms Sea Landing
-<<set _sea to maplebirch.get('Transport').sea, _voyage to _sea.state.voyage>>
+<<set _sea to maplebirch.get('Transport')?.sea>>
+<<if !_sea>><<include 'Deadwood Reblooms Sea Crossing Exit'>><<exit>><</if>>
+<<set _voyage to _sea.state.voyage>>
 <<location `_voyage ? 'deadwood_' + _voyage.vessel.replace('-', '_') : 'sea'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if _voyage?.deck>>
@@ -43,3 +47,10 @@
 <<else>>
   <<getouticon>><<lanLink ['Back to Mer Pier', '回梅尔码头'] 'Mer Pier'>><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Sea Crossing Exit
+<<set _voyage to $Transport?.sea?.voyage>>
+<<set _port to (_voyage?.deck ? _voyage.to : _voyage?.from) ?? 'Mer Pier'>>
+<<getouticon>><<lanLink ['Step ashore', '上岸'] _port>>
+  <<if $Transport?.sea?.voyage>><<set $Transport.sea.voyage to null>><</if>>
+<</lanLink>>

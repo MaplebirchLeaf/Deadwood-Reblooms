@@ -1,6 +1,20 @@
 import { wrap } from '../compat/Framework';
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
+  // 已交给博物馆的戒指在鹰塔停用后也不能再从原版地点领取。
+  maplebirch.tool.inject({
+    locationPassage: {
+      'Moor Passage Swim': [
+        {
+          src: '<<if $swimmingSuccess>>',
+          to: '<<if $swimmingSuccess and $museumAntiques?.antiques?.antiquegoldring isnot "notFound">><<lanSwitch "You swim through the current and crawl onto a sandy bank. The glimmer is only a reflection from the glowing shore." "你穿过水流，爬上沙岸。那点微光只是对岸发光植物的倒影。">><br><br><<lanLink ["Next", "继续"] "Moor Passage Walk">><</lanLink>><br><<elseif $swimmingSuccess>>',
+          expected: 1
+        }
+      ]
+    }
+  });
+  if (!maplebirch.get('BirdTower')) return;
+
   maplebirch.tool.patch.traits.add({
     title: 'Special Traits',
     name: () => maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:name'),

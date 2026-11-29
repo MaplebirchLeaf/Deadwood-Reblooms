@@ -141,15 +141,17 @@
     你意识到了什么，再次抬头呼唤你的孩子，随后开始挖掘这块地面。没一会儿，土里就露出一点亮光。
 <</language>>
 <br>
-<<icon "antiques/antique-gold-ring.png">>
+<<set _orphan_antique_available to $museumAntiques?.antiques?.antiquegoldring is "notFound">>
+<<if _orphan_antique_available>>
+  <<lanSwitch '<span class="gold">A ring with a dark inset emerges from the soil, its band still caked with mud.</span>' '<span class="gold">一枚嵌着深色饰物的戒指露了出来，指环上还裹着一层泥。</span>'>>
+<<else>>
+  <<lanSwitch 'You brush away the soil and find a little ring of worn brass with a bead of dark glass. Nothing a curator would look twice at, but someone once thought it worth hiding.' '你拂去泥土，发现一枚磨旧的小黄铜戒指，上面嵌着一颗深色玻璃珠。馆长大概不会多看一眼，可曾经有人觉得它值得藏起来。'>>
+<</if>>
+<br>
 <<language>>
   <<option 'EN'>>
-    <span class="gold">A ring made of gold, set with a black gem, surrounded by carvings that look like grapes.</span>
-    <br>
     <<childname>> lands beside you, excitedly
   <<option 'CN'>>
-    <span class="gold">一枚黄金制成的戒指，上面镶嵌着一颗黑色宝石，周围雕着葡萄似的花纹。</span>
-    <br>
     <<childname>>落在你的身边，激动地
 <</language>>
 <<= $cmonster ? lanSwitch("smiling through tears","破涕为笑") : lanSwitch("chirping","唧唧鸣叫")>>
@@ -175,10 +177,14 @@
     <<childname>>扑进你的怀里，颤鸣着轻蹭你。<<childHe>>看起来心满意足。
 <</language>>
 <br><br>
-<<lanLink ["Take the ring", "收下戒指"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique">><</lanLink>>
-<br>
+<<if _orphan_antique_available and !$BirdTower.ring.kept>>
+  <<lanLink ["Take the ring", "收下戒指"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique">>
+    <<run maplebirch.get('BirdTower').settleOrphanRing('antique')>>
+  <</lanLink>>
+  <br>
+<</if>>
 <<lanLink ["Leave the ring with your child", "把戒指留给你的孩子"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy">>
-  <<set $BirdTower.ring.kept to 1>>
+  <<run maplebirch.get('BirdTower').settleOrphanRing(1)>>
 <</lanLink>>
 <br>
 
@@ -227,11 +233,11 @@
 <<print _colourname>>
 <<language>>
   <<option 'EN'>>
-    gem, surrounded by carvings that look like grapes.</span>
+    gem, with a pair of folded wings engraved on the band.</span>
     <br>
     <<childname>> lands beside you, excitedly
   <<option 'CN'>>
-    宝石，周围雕着葡萄似的花纹。</span>
+    宝石，指环上刻着一对收拢的翅膀。</span>
     <br>
     <<childname>>落在你的身边，激动地
 <</language>>
@@ -256,47 +262,55 @@
 <</language>>
 <br><br>
 <<lanLink ["Leave the ring with your child", "把戒指留给你的孩子"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy">>
-  <<set $BirdTower.ring.kept to 2>>
+  <<run maplebirch.get('BirdTower').settleOrphanRing(2)>>
 <</lanLink>>
 <br>
 
 :: Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique
 <<effects>>
-<<set $antiquemoney += 3000>>
-<<museumAntiqueStatus "antiquegoldring" "found">>
-<<language>>
-  <<option 'EN'>>
-    You take the ring. The museum curator will be interested in it.
-    <br><br>
-    <<babyhawks>> watch you put the ring away, then happily leave with you.
-  <<option 'CN'>>
-    你收下了这枚戒指。博物馆馆长会对它感兴趣的。
-    <br><br>
-    <<babyhawks>>看着你放好这枚戒指，高兴地跟着你一起离开。
-<</language>>
-<br><br>
-<<set $bird.hunts.weight += 0.2>>
-<<set $bird.hunts.lootAmount += 1>>
-<<set $BirdTower.ring.hint to 2>>
+<<if $BirdTower.ring.taken or $BirdTower.ring.hint is 2>>
+  <<language>>
+    <<option 'EN'>>
+      You wipe the mud away. The black gemstone is framed by tiny bunches of grapes carved into the gold. The museum curator will be interested in this.
+      <br><br>
+      <<babyhawks>> watch you put the ring away, then happily leave with you.
+    <<option 'CN'>>
+      你擦去泥土，黑色宝石周围露出金面上雕刻的一小串串葡萄。博物馆馆长会对它感兴趣的。
+      <br><br>
+      <<babyhawks>>看着你放好这枚戒指，高兴地跟着你一起离开。
+  <</language>>
+  <br><br>
+<<elseif !$BirdTower.ring.kept and $museumAntiques?.antiques?.antiquegoldring is "notFound" and maplebirch.get('BirdTower').hasOrphan>>
+  <!-- 旧存档可能停在收下戒指的段落，尚未结算。 -->
+  <<lanLink ["Take the ring", "收下戒指"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique">>
+    <<run maplebirch.get('BirdTower').settleOrphanRing('antique')>>
+  <</lanLink>>
+  <br><br>
+<</if>>
 <<deadwood-reblooms-birdtower-hunt-return>>
 
 :: Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy
 <<effects>>
-<<language>>
-  <<option 'EN'>>
-    You hand the ring to <<childname>>. <<childHe>>
-  <<option 'CN'>>
-    你把这枚戒指递给<<childname>>。<<childHe>>从你手里
-<</language>>
-<<= $cmonster ? lanSwitch("takes","接过") : lanSwitch("picks it up in their beak","叼过")>>
-<<language>>
-  <<option 'EN'>>
-    the ring, and chirps happily at you.
-  <<option 'CN'>>
-    戒指，对你高兴地叽喳叫。
-<</language>>
-<br><br>
-<<set $bird.hunts.weight += 0.2>>
-<<set $bird.hunts.lootAmount += 1>>
-<<set $BirdTower.ring.hint to 1>>
+<<if $BirdTower.ring.kept>>
+  <<if $BirdTower.ring.kept is 1 or $BirdTower.ring.kept is 2>>
+    <<run maplebirch.get('BirdTower')?.settleOrphanRing($BirdTower.ring.kept)>>
+  <</if>>
+  <<if $BirdTower.ring.kept is 1>>
+    <<lanSwitch 'You rub the little brass band clean until the dark glass catches the light.' '你擦干净小小的黄铜指环，深色的玻璃珠在光下亮了起来。'>><br><br>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      You hand the ring to <<childname>>. <<childHe>>
+    <<option 'CN'>>
+      你把这枚戒指递给<<childname>>。<<childHe>>从你手里
+  <</language>>
+  <<= $cmonster ? lanSwitch("takes","接过") : lanSwitch("picks it up in their beak","叼过")>>
+  <<language>>
+    <<option 'EN'>>
+      the ring, and chirps happily at you.
+    <<option 'CN'>>
+      戒指，对你高兴地叽喳叫。
+  <</language>>
+  <br><br>
+<</if>>
 <<deadwood-reblooms-birdtower-hunt-return>>

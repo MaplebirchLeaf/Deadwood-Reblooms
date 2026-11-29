@@ -4,7 +4,7 @@ Enable **Attribute breakthroughs** and reload.
 
 Reach an attribute's normal ceiling and complete its challenges to break through, then train to the new ceiling to earn the trait. **Statistics → Mod statistics → Attribute breakthroughs** tracks current values, ceilings and met requirements. Some challenges need completing once; others (makeup, ear slimes) depend on your state at breakthrough.
 
-- **New ceilings**: Willpower, physique and beauty rise to **125%**; exhibitionism, deviancy and promiscuity rise to **150%**. Reaching all six new ceilings earns Master of All.
+- **New ceilings**: The base ceilings for willpower, physique and beauty rise to **125%**; exhibitionism, deviancy and promiscuity rise to **150%**. Full Demon form raises both effective beauty and its target for the maxed trait. Reaching all six new ceilings earns Master of All.
 - **Feat Booster**: After earning a new-cap feat, spend **60 VrelCoins** in **Feat Booster** on a new game to start with that trait and higher cap (the attribute still grows from its base value; the trait's minimum applies).
 
 ### Willpower

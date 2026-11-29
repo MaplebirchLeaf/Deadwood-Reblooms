@@ -55,7 +55,7 @@ export default function (
 
       // 神殿贞操器具和剧情里的实际穿戴状态一致。
       const chastity = C.npc?.Robin?.chastity;
-      if (maplebirch.get('RobinTemple') && (chastity?.penis === 'chastity belt' || chastity?.vagina === 'chastity belt')) wardrobe.put(clothes, 'chastity_belt');
+      if (maplebirch.get('Romance')?.robin.temple && (chastity?.penis === 'chastity belt' || chastity?.vagina === 'chastity belt')) wardrobe.put(clothes, 'chastity_belt');
     });
 
     // 学校制服
@@ -250,13 +250,18 @@ export default function (
     wardrobe.wear('Robin', 'formal', 'gothic_rose_gown', () => C.npc?.Robin?.pronoun !== 'm');
 
     // 归途之书的神殿值班与留宿，未启用神殿路线时不改变原版衣装。
-    const temple = () => Boolean(maplebirch.get('RobinTemple'));
+    const temple = () => Boolean(maplebirch.get('Romance')?.robin.temple);
     wardrobe.wear('Robin', 'temple', 'initiate_robes', () => temple() && C.npc?.Robin?.pronoun === 'm');
     wardrobe.wear('Robin', 'temple', 'novice_nun_habit', () => temple() && C.npc?.Robin?.pronoun !== 'm');
-    wardrobe.wear('Robin', 'temple', 'monk_habit', () => temple() && V.RobinTemple?.vigil_result === 'passed' && C.npc?.Robin?.pronoun === 'm');
-    wardrobe.wear('Robin', 'temple', 'nun_habit', () => temple() && V.RobinTemple?.vigil_result === 'passed' && C.npc?.Robin?.pronoun !== 'm');
-    wardrobe.wear('Robin', 'temple', 'pyjama', () => temple() && (Time.hour >= 21 || Time.hour < 7) && /^RobinTemple (?:Bunk|Bed|Sleep|Night Wake)(?: |$)/.test(maplebirch.passage.title));
-    wardrobe.wear('Robin', 'temple', 'naked', () => temple() && ['RobinTemple Promise Altar', 'RobinTemple Promise End'].includes(maplebirch.passage.title));
+    wardrobe.wear('Robin', 'temple', 'monk_habit', () => temple() && V.Romance?.robin?.temple?.vigil_result === 'passed' && C.npc?.Robin?.pronoun === 'm');
+    wardrobe.wear('Robin', 'temple', 'nun_habit', () => temple() && V.Romance?.robin?.temple?.vigil_result === 'passed' && C.npc?.Robin?.pronoun !== 'm');
+    wardrobe.wear(
+      'Robin',
+      'temple',
+      'pyjama',
+      () => temple() && (Time.hour >= 21 || Time.hour < 7) && /^Deadwood Reblooms Robin Temple (?:Bunk|Bed|Sleep|Night Wake)(?: |$)/.test(maplebirch.passage.title)
+    );
+    wardrobe.wear('Robin', 'temple', 'naked', () => temple() && ['Deadwood Reblooms Robin Temple Promise Altar', 'Deadwood Reblooms Robin Temple Promise End'].includes(maplebirch.passage.title));
     wardrobe.modify('Robin', (clothes, context) => {
       if (context.location !== 'temple' || !temple()) return;
       // 神殿服装使用自身头饰，避免把便服花环叠在兜帽上。
@@ -310,7 +315,7 @@ export default function (
     if (arranged !== undefined) return arranged;
 
     // 仅接管神殿内的当前剧情，邀请和回家页面沿用原版地点。
-    if (maplebirch.get('RobinTemple') && V.location === 'temple' && title.startsWith('RobinTemple ')) return 'temple';
+    if (maplebirch.get('Romance')?.robin.temple && V.location === 'temple' && title.startsWith('Deadwood Reblooms Robin Temple ')) return 'temple';
 
     // 迷雾营救：Rescue 2 中途从垃圾堆找到破衣，后续返程继续穿着。
     if (['Robin Mist Rescue 2', 'Robin Mist Walk', 'Robin Mist Abandon'].includes(title)) return 'mist';
@@ -352,6 +357,8 @@ export default function (
 
     // 圣诞礼物服装
     if (V.christmas === 1 && Time.monthDay === 25 && V.christmas_gift_robin_given === true && Time.dayState !== 'night') return 'christmas';
+
+    if (maplebirch.get('Romance') && window.getRobinLocation() === 'temple') return 'temple';
 
     // 夜间休息时间
     if (Time.hour < 7 || Time.hour > 20) return 'sleep';

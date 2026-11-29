@@ -24,13 +24,6 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  if (!maplebirch.get('Romance')?.robin) {
-    maplebirch.tool.inject({
-      widgetPassage: {
-        'Widgets Journal': [{ src: '<<if !_avery_pay', applyafter: ' and !maplebirch.get("Finance").orphanage.pcFree', expected: 1 }]
-      }
-    });
-  }
 
   // 赎身与打倒贝利是同一结局的两条路，各自记一条特质。
   maplebirch.tool.patch.traits.add({

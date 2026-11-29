@@ -30,7 +30,8 @@ Feed ravens on **3 different days**, collect their letter while the flock stays 
 
 ### Daily life with Tsukihan
 
-Visiting hours: 09:00–12:00, 13:00–16:00, 17:00–18:00. Tsukihan shops Tuesdays 10:00–12:00 (help with basket/biscuits: 5 minutes, +1 affection once/trip; indulging biscuit choice +1 wilfulness), eats 12:00–13:00, and tends trees 16:00–17:00.
+- **Daily schedule**: visiting hours are **09:00–12:00**, **13:00–16:00**, and **17:00–18:00**; lunch is **12:00–13:00**, and tending the fruit trees is **16:00–17:00**.
+- **Tuesday shopping**: on Tuesdays **10:00–12:00**, Tsukihan visits the shopping centre (you can help carry the basket or pick biscuits once per trip for 5 minutes and +1 affection; indulging the biscuit choice also adds +1 wilfulness).
 
 | Activity        | Requirements and benefits                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -70,7 +71,9 @@ A 5-minute alley walk from Mer Street reaches the harbour. Explore, swim or dive
 
 - **Blood moon ship** (21:00–06:00): encounter 1–3 plundering spirits or a submerged voice; leave, evade (Skulduggery/Athletics) or fight (failed evasion fights). Ordinary attacks, Banish (uses charges) and borrowed temple batons/whips hurt the dead; a lucid pirate trades £10 for 1 trinket once. Fog and dead leave at dawn; items and clues stay.
 - **Zephyr's cargo**: after seeing the ship and meeting Zephyr, ask about the harbour aboard ship or at the smuggler's pub (£80, or £120 as mate; haggle at Skulduggery 400 / 300 as mate for +£40). Search underwater during blood moons (1/3 chance each time). Delivery gives pay and +2 interest; mates also get +2 pirate respect and daytime crew scenes.
-- **Undead boarders**: may attack aboard Zephyr's ship at night (more on blood moons, ≥3 days apart; blood moon foes stronger, warned beforehand). Fight with equipped weapons, Banish or temple weapons; cut ropes (Skulduggery + Physique) or rescue a sailor (Swimming + Physique) for respect/interest (crew helps on failure); or hide below deck until dawn. Afterwards, leave or spend 5 minutes asking Zephyr about the ship and resting by the hatch (−4 stress, −3 tiredness; both available, talk unlocks harbour job).
+- **Undead boarders**: may appear in the deck's event pool when you go onto Zephyr's deck at night (more likely on blood moons, at least 3 days apart; blood moon foes are stronger and warned beforehand).
+  - **During the raid**: fight with equipped weapons, Banish, or temple weapons; cut boarding ropes (Skulduggery + Physique) or rescue a sailor (Swimming + Physique) for respect and interest (crew helps if you fail); or hide below deck until dawn.
+  - **Afterwards**: leave, ask Zephyr about the strange ship (unlocks the harbour job), or rest by the hatch (−4 stress, −3 tiredness). Asking and resting take **5 minutes each**; you can do both.
 - **Ghost-ship captivity**: defeat at sea or by multiple spirits at the harbour puts you in the hold. Watch the route, gather rope/timber, practise swimming/rowing/lockpicking, and escape at night or signal Zephyr (no prior meeting needed). Ordinary ropes loosen on boards; clothes/items stay, sleep restores fatigue, rent pauses, and both exits return to the harbour.
 
 ## Island gold and the undead curse

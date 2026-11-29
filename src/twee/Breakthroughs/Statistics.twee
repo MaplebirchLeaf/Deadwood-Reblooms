@@ -23,7 +23,9 @@
       <<lanSwitch 'Requirements met: ' '已满足突破条件：'>><<= $_requirements.filter(Boolean).length>> / <<= $_requirements.length>>
     <</if>>
     <<if $Breakthroughs.traits[$_attribute.id]>> · <span class='green'><<lanSwitch 'Trait obtained' '已获得特质'>></span><</if>><br>
-    <<lanSwitch 'Current / normal ceiling / new ceiling: ' '当前值／原版上限／突破上限：'>><<= V[$_attribute.id]>> / <<= $_progress_module.normalCeiling($_attribute.id)>> / <<= $_progress_module.ceiling($_attribute.id)>><br>
+    <<set _breakthrough_cap to $_progress_module.ceiling($_attribute.id)>>
+    <<if $_attribute.id is 'beauty'>><<set _breakthrough_cap to $_progress_module.divineTransformations.beautyCeiling(_breakthrough_cap)>><</if>>
+    <<lanSwitch 'Current / normal ceiling / new ceiling: ' '当前值／原版上限／突破上限：'>><<= V[$_attribute.id]>> / <<= $_progress_module.normalCeiling($_attribute.id)>> / <<= _breakthrough_cap>><br>
     <<foldout false `'_deadwood_breakthrough_' + $_attribute.id`>>
       <span class='gold'><<lanSwitch 'Requirements' '突破条件'>></span>
       <<for $_index, $_step range $_attribute.steps>>

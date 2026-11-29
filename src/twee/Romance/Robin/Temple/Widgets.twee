@@ -1,0 +1,202 @@
+:: Deadwood Reblooms Robin Temple Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-talk-place'>>
+  <<if $Romance.robin.temple.talk_home and maplebirch.get('Romance').robin.temple.residence?.id is $Romance.robin.temple.talk_home>>
+    <<run maplebirch.get('Finance').realEstate.visit($Romance.robin.temple.talk_home)>>
+    <<run maplebirch.get('Finance').realEstate.enter()>>
+  <<else>>
+    <<set $location to 'home'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-talk-exit' 'container'>>
+  <<set _talkContents to _contents>>
+  <<set _talkHome to $Romance.robin.temple.talk_home and maplebirch.get('Romance').robin.temple.residence?.id is $Romance.robin.temple.talk_home ? $Romance.robin.temple.talk_home : null>>
+  <<capture _talkContents _talkHome>>
+    <<if _args[1] is 'hug'>><<loveicon 'hug'>><<else>><<getouticon>><</if>>
+    <<lanLink _args[0] 'Robin Options'>>
+      <<print _talkContents>>
+      <<set $Romance.robin.temple.talk_home to null>>
+      <<if $nextPassage or $nextPassageCheck>><<exit>><</if>>
+      <<if _talkHome and maplebirch.get('Finance')?.realEstate.visit(_talkHome)>>
+        <<set $nextPassage to 'Deadwood Reblooms Property Home'>>
+      <</if>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-home-link'>>
+  <<if maplebirch.get('Romance').robin.temple.canTalk
+      and Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
+        .some(link => link.dataset.passage === maplebirch.get('Finance').realEstate.current?.street)>>
+    <<deadwood-reblooms-robin-temple-room-link 'home'>>
+    <<deadwood-reblooms-secret-promise-talk 'Robin'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-return-home'>>
+  <<set _robinResidence to maplebirch.get('Romance').robin.temple.residence>>
+  <<set _returnMinutes to _args[0]>>
+  <<capture _robinResidence _returnMinutes>>
+    <<getouticon>><<lanLink `_robinResidence ? ['Go back to your shared home with Robin', '陪罗宾回你们的住处'] : ['Take Robin back to the orphanage', '送罗宾回孤儿院']` 'Orphanage'>>
+      <<set _robinReturnSource to $passage>>
+      <<run maplebirch.get('Romance').robin.temple.visit(0)>>
+      <<pass _returnMinutes>>
+      <<if $passage is _robinReturnSource and !$nextPassage and !$nextPassageCheck>>
+        <<set $Romance.robin.temple.talk_home to null>>
+        <<if _robinResidence and maplebirch.get('Finance')?.realEstate.visit(_robinResidence.id)>>
+          <<run maplebirch.get('Finance').realEstate.outings.receive('Robin', _robinResidence.id, 'temple')>>
+          <<set $nextPassage to 'Deadwood Reblooms Property Home'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-room-note'>>
+  <<language>>
+    <<option 'EN'>>
+      You go to Robin's room. A note on the door says <<nnpc_he 'Robin'>> is at the temple.
+    <<option 'CN'>>
+      你来到罗宾的房间。门上的字条写着，<<nnpc_he 'Robin'>>去了神殿。
+  <</language>>
+  <br><br>
+  <<main_hall_icon>><<lanLink ['Return to the main hall', '返回孤儿院大厅'] 'Orphanage'>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-room-link'>>
+  <<if maplebirch.get('Romance').robin.temple.canTalk>>
+    <<set _robinTalkHome to _args[0] is 'home' ? maplebirch.get('Romance').robin.temple.residence?.id : null>>
+    <<capture _robinTalkHome>>
+      <<if $Romance.robin.temple.stage is 'none' and C.npc.Robin.love gte 100>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the temple', '和罗宾谈谈神殿'] 'Deadwood Reblooms Robin Temple Invitation'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
+      <<elseif $Romance.robin.temple.stage is 'invited'>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the purity trial', '问罗宾纯洁试炼的事'] 'Deadwood Reblooms Robin Temple Schedule'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
+      <<elseif maplebirch.get('Romance').robin.temple.assessmentReady
+        and maplebirch.get('Romance').robin.temple.canMeetJordan
+        and (Time.hour lt 17 or Time.minute lt 40)>>
+        <<templeicon 'altar'>><<lanLink ["Accompany Robin to the purity trial (0:20)", '陪罗宾参加纯洁试炼 (0:20)'] 'Temple Quarters'>>
+          <<run maplebirch.get('Romance').robin.temple.visit(20)>>
+          <<pass 20>>
+        <</lanLink>><br>
+      <<elseif $Romance.robin.temple.stage is 'scheduled'
+        and Time.days lt $Romance.robin.temple.exam_day
+        and $Romance.robin.temple.prepared_day isnot Time.days
+        and Time.hour gte 17
+        and (Time.hour lt 19 or Time.hour is 19 and Time.minute lte 15)
+        and maplebirch.get('Romance').robin.temple.free(45)>>
+        <<templeicon 'altar'>><<lanLink ['Go to the temple and prepare for the trial with Robin (0:45)', '陪罗宾去神殿准备试炼 (0:45)'] 'Deadwood Reblooms Robin Temple Prepare'>>
+          <<run maplebirch.get('Romance').robin.temple.visit(45)>>
+          <<pass 45>>
+        <</lanLink>><br>
+      <<elseif $Romance.robin.temple.stage is 'failed' and Time.days gte $Romance.robin.temple.exam_day + 7>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Robin about retrying the trial', '商量重试纯洁试炼'] 'Deadwood Reblooms Robin Temple Retry'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
+      <<elseif maplebirch.get('Romance').robin.temple.member
+        and maplebirch.get('Romance').robin.temple.free(15)
+        and ((Time.hour gte 17 and (Time.hour lt 19 or Time.hour is 19 and Time.minute lt 45))
+        or (!Time.schoolDay and !Time.isWeekEnd() and Time.hour gte 9
+        and (Time.hour lt 15 or Time.hour is 15 and Time.minute lt 45)))>>
+        <<templeicon 'altar'>><<lanLink ['Go to the temple with Robin (0:15)', '和罗宾一起去神殿 (0:15)'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(15)>><<pass 15>><</lanLink>><br>
+      <</if>>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-links'>>
+  <<if $exposed lte 0 and $stress lt $stressmax and C.npc.Robin.init is 1
+    and !$robinmissing and getRobinLocation() isnot 'asylum'>>
+    <<if $Romance.robin.temple.stage is 'scheduled'>>
+      <<if maplebirch.get('Romance').robin.temple.assessmentReady>>
+        <<templeicon 'altar'>><<lanLink ["Attend Robin's purity trial", '陪罗宾参加纯洁试炼'] 'Deadwood Reblooms Robin Temple Assessment'>><</lanLink>><br>
+      <</if>>
+    <<elseif maplebirch.get('Romance').robin.temple.member>>
+      <<if maplebirch.get('Romance').robin.temple.bunk>>
+        <<icon 'temple/robin-quarters.png'>>
+        <<lanLink ["Robin's bunk", '罗宾的床铺'] 'Deadwood Reblooms Robin Temple Bunk'>>
+        <</lanLink>><br>
+      <<else>>
+        <<templeicon 'quarters'>><<lanLink ["Robin's place in the quarters", '罗宾在宿舍的位置'] 'Deadwood Reblooms Robin Temple Corner'>><</lanLink>><br>
+      <</if>>
+      <<if $Romance.robin.temple.punish>>
+        <<templeicon 'altar'>><<lanLink ['Continue the purification', '继续净化'] `$Romance.robin.temple.punish.started ? 'Deadwood Reblooms Robin Temple Penance Trial' : 'Deadwood Reblooms Robin Temple Penance'`>><</lanLink>><br>
+      <</if>>
+      <<if $Romance.robin.temple.vigil_attempt_day gte 0
+        and !$Romance.robin.temple.vigil_followup
+        and Time.days gte $Romance.robin.temple.vigil_attempt_day
+        and $Romance.robin.temple.vigil_result isnot ''
+        and getRobinLocation() is 'temple'
+        and !($Romance.robin.temple.vigil_result isnot 'passed'
+        and (Time.weekDay is 1 and Time.hour gte 20 or Time.weekDay is 2 and Time.hour lt 7))>>
+        <<socialiseicon 'ask'>><<lanLink ['Talk to Robin about the vigil', '和罗宾谈谈守夜试炼'] 'Deadwood Reblooms Robin Temple Vigil After'>><</lanLink>><br>
+      <</if>>
+    <</if>>
+    <br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-work-check'>>
+  <<set _robinWork to maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available
+    and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish
+    and $location is 'temple' and getRobinLocation() is 'temple'
+    and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and !$replayScene and !$statFreeze and !isPregnancyEnding()
+    and $exposed lte 0 and $stress lt $stressmax>>
+  <<if _robinWork and _args[0]>>
+    <<set _robinWork to maplebirch.get('Romance').robin.temple.templeWork is _args[0]>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-prayer-time'>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<set _robinPrayerTime to _robinWork and maplebirch.get('Romance').robin.temple.canPray
+    and maplebirch.get('Romance').robin.temple.free(_args[0])>>
+  <<if _robinPrayerTime>>
+    <<set $_robinEnd to new DateTime(Time.date).addMinutes(_args[0])>>
+    <<set _robinPrayerTime to $_robinEnd.hour lt 20
+      and (($robinlocationoverride?.location is 'temple' and $robinlocationoverride.during.includes($_robinEnd.hour))
+      or (!Time.schoolDay and !Time.isWeekEnd() and $_robinEnd.hour lt 16))>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-examination'>>
+  <<if !maplebirch.get('Romance')?.robin.temple?.examinationDue>><<exit>><</if>>
+  <<if $Romance.robin.temple.punish>>
+    <<templeicon 'altar'>><<lanLink ['Continue the purification', '继续净化'] `$Romance.robin.temple.punish.started ? 'Deadwood Reblooms Robin Temple Penance Trial' : 'Deadwood Reblooms Robin Temple Penance'`>><</lanLink>><br>
+  <<else>>
+    <<set $Romance.robin.temple.monthly_checked to false>>
+    <<set $Romance.robin.temple.chastity_timer to 30>>
+    <<set $temple_chastity_timer to 30>>
+    <<if $Romance.robin.temple.dual_promise or $templePromised is 'Sydney'>>
+      <<deadwood-reblooms-robin-temple-joint-examination>>
+    <<else>>
+      <<deadwood-reblooms-robin-temple-monthly-examination>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-joint-examination'>>
+  <<npc Jordan>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan meets you at the altar. "Sydney and Robin have both made promises with you. I'll hear from all three of you today," <<he>> says.
+    <<option 'CN'>>
+      约旦在祭坛前等着你。“悉尼和罗宾都与你立过誓。今天我要听你们三个人亲口回答。”<<he>>说。
+  <</language>>
+  <br><br>
+  <<templeicon 'altar'>><<lanLink ['Be examined with Robin and Sydney', '请罗宾与悉尼一同接受检查'] 'Deadwood Reblooms Robin Temple Joint Examination'>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Refuse the examination', '拒绝检查'] 'Deadwood Reblooms Robin Temple Joint Refuse'>><<npcincr Robin love -5>><<npcincr Sydney love -5>><</lanLink>><<lllove 'Robin'>><<lllove 'Sydney'>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Explain first', '先向约旦说明情况'] 'Deadwood Reblooms Robin Temple Joint Admit'>><<npcincr Robin love -10>><<npcincr Sydney love -10>><</lanLink>><<llllove 'Robin'>><<llllove 'Sydney'>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-monthly-examination'>>
+  <<npc Jordan>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Jordan stops you near the altar. "It is time to examine the vow you and Robin made together. I have sent for <<nnpc_him 'Robin'>>."
+    <<option 'CN'>>
+      约旦在祭坛旁叫住你。“该检查你和罗宾共同立下的誓言了。我已经派人去请<<nnpc_him 'Robin'>>。”
+  <</language>>
+  <br><br>
+  <<templeicon 'altar'>><<lanLink ['Attend the examination with Robin', '和罗宾一起接受检查'] 'Deadwood Reblooms Robin Temple Monthly Examination'>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Refuse the examination', '拒绝检查'] 'Deadwood Reblooms Robin Temple Monthly Refuse'>><<npcincr Robin love -5>><</lanLink>><<lllove 'Robin'>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Tell Jordan first', '先向约旦坦白'] 'Deadwood Reblooms Robin Temple Monthly Admit'>><<npcincr Robin love -10>><</lanLink>><<llllove 'Robin'>><br>
+<</widget>>

@@ -35,10 +35,10 @@ export default function Cheats(core: typeof maplebirch): void {
   core.tool.inject({
     widgetPassage: {
       Cheats: [
-        // 将作弊面板的美貌滑条上限改为动态上限，未锁定突破时仍使用原版 $beautymax。
+        // 原版滑条与实际美貌结算共用上限。
         {
-          srcmatch: /\$beauty "beauty" \{max: (10000)( \* \$AMCTraits\.beauty)?(, percentage: false)?\}/,
-          to: '$beauty "beauty" {max: maplebirch.get("Breakthroughs").divineTransformations.beautyCeiling($Breakthroughs.lock.beauty ? maplebirch.get("Breakthroughs").ceiling("beauty") : $1$2)$3}',
+          srcmatch: /\$beauty "beauty" \{max: 10000(?: \* \$AMCTraits\.beauty)?(, percentage: false)?\}/,
+          to: '$beauty "beauty" {max: maplebirch.get("Breakthroughs").beauty.ceiling$1}',
           expected: 1
         },
         // 将作弊面板的异种癖滑条上限按突破倍率计算，保留原版反向显示。
