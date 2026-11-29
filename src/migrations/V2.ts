@@ -55,7 +55,7 @@ export default class V2 {
       // 刷新从上一场会话恢复时不会触发读档事件；活动变量是历史节点的独立副本。
       $(document).one(':historyupdate.deadwood-reblooms-migration', () => {
         for (const moment of core.SugarCube.State.history) archive.variables(moment.variables);
-        archive.variables(core.SugarCube.State.variables);
+        archive.variables(V);
       });
     });
   }
