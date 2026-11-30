@@ -1,6 +1,6 @@
 ### Underground brothel rescue
 
-- **Process**: When both PC and Whitney are confined in the underground brothel, listen at the cell door and wait for a guard to open it. Backstage, undo the fastening or push the guard away using skulduggery or physique (Robin can distract a guard if also confined).
+- **Process**: When both you and Whitney are confined in the underground brothel, listen at the cell door and wait for a guard to open it. Backstage, undo the fastening or push the guard away using skulduggery or physique (Robin can distract a guard if also confined).
 - **Outcome**: Failure adds stress, pain and trauma; prepare the relevant skills and **escape with Whitney** to earn **Thanks Won't Come Out**.
 
 ### Reunion after escape

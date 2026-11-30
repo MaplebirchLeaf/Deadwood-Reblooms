@@ -13,7 +13,7 @@
 
 **Deadwood Reblooms** is a **_Degrees of Lewdity_** content mod built on the **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)**. It expands character relationships, school life, finance and business, transport, and street activities, alongside transformations, encounters, and interface features.
 
-Supports English and Chinese, with modules you can enable individually. The in-game guide covers activities and unlock conditions.
+It supports both English and Chinese, and lets you enable or disable modules individually. You can check the in-game guide anytime for activities and unlock conditions.
 
 ---
 
@@ -42,16 +42,16 @@ Supports English and Chinese, with modules you can enable individually. The in-g
 
 ## Installation and Dependencies
 
-1. Use a DoL build with **SugarCube 2 ModLoader**. The mod follows updates to the base game. The current development version targets **DoL 0.5.13.8**.
+1. Make sure you are running a DoL build with **SugarCube 2 ModLoader**. The mod tracks updates to the base game, and the current development version targets **DoL 0.5.13.8**.
 2. Choose the mod release that matches your game version on the [Releases page](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases) and download `deadwood-reblooms-*.modpack`.
-3. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies required by that release, then load the mod through ModLoader.
-4. Choose the modules you want in the framework's module manager, then save and reload.
+3. Install **[Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and any other dependencies required by that release, then load the mod through ModLoader.
+4. Select the modules you want in the framework's module manager, then save and reload.
 
-When upgrading from 2.x to 3.x, make a separate save at a vanilla location such as the bedroom. Your mod progress carries over when you load it.
+When upgrading from 2.x to 3.x, make a separate save at a vanilla location (such as the bedroom) first—your mod progress will carry over automatically when you load it.
 
-_Revelation: The Book of Return_ is now part of the main mod. **Romance** includes Robin’s temple route and Kylar’s **Lost Lamb**; **Temple** contains the other routes and can be enabled independently. Do not load the standalone mod alongside this build. Standalone story progress is not imported.
+_Revelation: The Book of Return_ is now integrated into the main mod. **Romance** includes Robin’s temple route and Kylar’s **Lost Lamb**, while **Temple** covers the remaining routes and can be enabled on its own. Please do not load the standalone mod alongside this build (standalone story progress is not imported).
 
-When certain original mods with overlapping features are detected, Deadwood Reblooms disables its corresponding module. The package's dependency declarations and loader messages provide the full requirements.
+If overlapping original mods are detected, Deadwood Reblooms automatically disables its corresponding modules. Check the package's dependency declarations and loader prompts for the full list of requirements.
 
 ### Release files and image packs
 
@@ -62,7 +62,7 @@ When certain original mods with overlapping features are detected, Deadwood Rebl
 | `deadwood-reblooms-fem-goose-*.modpack`                   | Optional Fem Goose Compilation image support |
 | `deadwood-reblooms-mysterious-*.modpack`                  | Optional Mysterious image support            |
 
-For Fem Goose, load Fem Goose Compilation and the matching Deadwood compatibility pack from the same Deadwood release. In Beauty Selector, enable the three groups and order them from top to bottom as `Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`. New street equipment uses Deadwood's Fem Goose layers. Original items such as the gas mask use the upstream pack's layers.
+If you use Fem Goose, load both Fem Goose Compilation and the matching compatibility pack from the same Deadwood release. In Beauty Selector, enable all three groups and order them from top to bottom as `Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`. Newly added street gear uses Deadwood's Fem Goose layers, while vanilla items such as the gas mask continue to use the upstream pack's layers.
 
 ## Game Guide and Settings
 
@@ -74,7 +74,7 @@ For Fem Goose, load Fem Goose Compilation and the matching Deadwood compatibilit
 | Statistics → Mod Statistics        | View progress and cumulative results                                                             |
 | Vanilla Cheats → Deadwood Reblooms | Adjust resources and stats for enabled features                                                  |
 
-Choose the desktop or mobile position for the guide button in mod settings. Character scenes depend on relationships, locations, and schedules.
+You can choose a desktop or mobile placement for the guide button in Mod Settings. Character scenes unlock based on relationships, locations, and schedules.
 
 ## Optional Audio Pack
 
@@ -88,7 +88,7 @@ The audio pack is optional. See the [audio source record](audio-pack/audio/CREDI
 - [Issues and suggestions](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/issues)
 - [Releases and update history](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)
 
-When reporting a problem, include the game, framework, and mod versions, steps to reproduce, and relevant screenshots or error logs.
+When reporting a bug, please include your game, framework, and mod versions, steps to reproduce, and any relevant screenshots or error logs.
 
 ## Acknowledgements
 

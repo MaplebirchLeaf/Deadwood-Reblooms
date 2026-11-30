@@ -18,12 +18,11 @@ Enter from the corridor at 07:00–17:00 on school days. Ordinary students can o
 Presidents propose policies in order through the headteacher: uniform → free dress → revealing dress → optional nudity → nude day → mandatory nudity. Both school and town corruption (vanilla soft corruption) must meet thresholds; win staff/Leighton support, start a petition or use leverage (check the noticeboard for missing requirements).
 
 - **Trials and effect**: Passed proposals run a seven-day trial before office review; failure rolls back with a three-day cooldown. Nude day's compulsory rule applies only during Friday school hours. Retained policies can be re-selected.
-- **Dress and lockers**: Attend lessons dressed to policy (restraints, lateness and times follow vanilla); when undressing is required, change or decline. Retrieve stored clothes at lockers (courtyards or noticeboard); leaving school, 17:00 or policy changes do not auto-return them. After one hour on a school day, there is a daily 1% theft check (at most one item, outfits together; the locker logs losses, and remaining clothes keep colour and integrity). You can re-dress during compulsory policies, but must comply for class.
+- **Class dress**: Attend lessons dressed to policy (restraints, lateness and times follow vanilla); when undressing is required, change or decline. You can re-dress during compulsory policies, but must comply for class.
+- **Lockers & theft**: Retrieve stored clothes at lockers (courtyards or noticeboard); leaving school, 17:00 or policy changes do not auto-return them. After one hour on a school day, there is a daily 1% theft check (at most one item, outfits together; the locker logs losses, and remaining clothes keep colour and integrity).
 - **Perks**: Prefects and presidents can order council drinks at Robin's shop and prepare after-school materials at a home desk or Sirris's study (private invitations still depend on willingness).
 
 ### History exhibition
-
-Ask Winter for a work number when you take on the project or hand it in. If you’ve swapped numbers with Mason, you’ll get a text when the sketch arrives. You can also find it among the loose papers at the museum. Look it over, then ask Mason about it at the lake or by phone. Give Winter the sketch after school, before the exhibition, to include Mason’s water levels on the label. You can examine the painting first.
 
 Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's offer. You get 25 days; follow the journal:
 
@@ -33,13 +32,12 @@ Return the original blood moon or snake-woman painting to the museum and finish 
 4. Prepare the exhibition at home (1 hour).
 5. Present at the museum (2 hours).
 
-Research and answers decide the score: English 300 allows wording checks; A\* History unlocks earliest-source research. **Evidence Matters** also requires recording the lake find's position and not overstating evidence. Robin can help when free, or go solo. After your first museum visit, found antiques appear under **Museum Items** in the journal.
+- **Scoring & feat**: Research and answers decide the score (English 300 allows wording checks; A\* History unlocks earliest-source research). **Evidence Matters** also requires recording the lake find's position and not overstating evidence. Robin can help when free, or go solo. After your first museum visit, found antiques appear under **Museum Items** in the journal.
+- **Sketch & water levels**: Ask Winter for a work number when you take on the project or hand it in. If you've swapped numbers with Mason, you'll get a text when the sketch arrives (or find it among the loose papers at the museum). Look it over, then ask Mason about it at the lake or by phone, and give Winter the sketch after school before the exhibition to include Mason's water levels on the label (you can examine the painting first).
 
 ### Gym and body growth
 
-Swap numbers with Doren at the gym to ask if there’s time for another set or if you should call it a day.
-
-Enter **Cliff Street → Gym**, open 06:00–22:00. Dress appropriately and buy entry at reception: <span class="gold">£20</span> single, <span class="gold">£100</span> week, <span class="gold">£350</span> month or <span class="gold">£2,000</span> lifetime.
+Enter **Cliff Street → Gym**, open 06:00–22:00. Dress appropriately and buy entry at reception: <span class="gold">£20</span> single, <span class="gold">£100</span> week, <span class="gold">£350</span> month or <span class="gold">£2,000</span> lifetime. Swap numbers with Doren at the gym to ask if there's time for another set or if you should call it a day.
 
 - **Daily training**: Up to three sessions daily (weights, running, stretching, coastal jogging), awarded after a full session. Rain or frost closes the coastal deck while indoors stays open. Changing-room clothes can still be retrieved during opening hours after entry expires.
 - **Coach plan**: Ask once daily for a recommended session and extra benefit (still counts towards the three sessions); fatigue or pain makes the coach favour stretching.
@@ -69,7 +67,7 @@ Exchange cash or an opened account's debit funds at the cashier (<span class="go
 | Blackjack        | Hit or stand by total; dealer stands on 17, with a separate natural-blackjack reward                                                                                     |
 | Texas Hold'em    | Six- or nine-seat tables, <span class="gold">£500</span>–<span class="gold">£100,000</span> buy-ins, all-ins and side pots, with rake shown                              |
 | Three-card poker | Three-, six- or nine-seat tables; play blind, look or compare, with mixed 235 beating trips                                                                              |
-| High-limit room  | Hold’em, with the same blinds, pots and cashier as the main room. Buy in for **£250,000, £1,000,000 or £5,000,000**. Cash out of your current seat before moving tables. |
+| High-limit room  | Hold'em, with the same blinds, pots and cashier as the main room. Buy in for **£250,000, £1,000,000 or £5,000,000**. Cash out of your current seat before moving tables. |
 | Sic Bo           | Three dice: small/big, odd/even, single faces, totals or triples (triples lose small/big and odd/even); click same amount on square to withdraw, settled on roll         |
 | Slots            | <span class="gold">£5</span> a spin, settled by machine symbols                                                                                                          |
 
@@ -78,7 +76,11 @@ Exchange cash or an opened account's debit funds at the cashier (<span class="go
 
 ### Feats and games at home
 
-- **Table feats**: **On a Roll** requires five consecutive table profits (draws/losses break; Slots and Sic Bo excluded) — claim a one-time larger pepper spray at the cashier. **A Good Night** needs <span class="gold">£10,000</span> net profit in a night; **Steady Hands** needs ten correctly handled shifts. **Giant Killer** requires beating trips with a non-suited 2-3-5 in three-card poker at comparison or showdown and collecting winnings (folds don't count).
+- **Table feats**:
+  - **On a Roll**: five consecutive table profits (draws/losses break; Slots and Sic Bo excluded) — claim a one-time larger pepper spray at the cashier.
+  - **A Good Night**: <span class="gold">£10,000</span> net profit in a night.
+  - **Steady Hands**: ten correctly handled shifts.
+  - **Giant Killer**: beat trips with a non-suited 2-3-5 in three-card poker at comparison or showdown and collect winnings (folds don't count).
 - **Home blackjack**: Invite resident love interests in the lounge or bedroom for ordinary or clothing stakes (outer layers first, one item per round, re-dress on leaving; **Strip only, nothing more** keeps further intimacy separate).
 
 ### Pool party

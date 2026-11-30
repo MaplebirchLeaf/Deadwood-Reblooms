@@ -38,8 +38,7 @@ Net balance deducts credit, personal loan, mortgage and collection debts; eligib
 - **Paying collection debt:** uses available bank funds first, then cash; if short, the screen shows the reserve amount needed and asks to confirm. Extension fees use available bank funds only.
 - **Loan calculator:** enter amount and term and click **Calculate repayments** for first payment date, weekly instalment, final payment and total (uses current rate and on-time payments; journal's next payment includes final partial-week days).
 - **Banking days:** roll over at the time the game began; multi-day skips settle each day's payments in order.
-
-At the loan desk, you can pledge settled ordinary shares for a thirty-day loan. Shares on an open sell order cannot be pledged. The bank offers up to half their sale value after fees. Dividends and votes remain yours until the shares are sold. Repayment releases them. After two missed instalments the bank sells only as many as needed, credits surplus sale proceeds to the brokerage account, and sends any shortfall to collections.
+- **Share-pledged loans:** at the loan desk, pledge settled ordinary shares (shares on an open sell order cannot be pledged) for a 30-day loan up to half their sale value after fees. Dividends and votes stay yours until sold, and repayment releases them; after two missed instalments, the bank sells only as many as needed, credits any surplus to your brokerage account, and sends any shortfall to collections.
 
 ### Shares, financing and futures
 
@@ -58,7 +57,9 @@ Long positions profit on rises; short positions profit on falls. Financing and f
 | Borrowed shares sold short | Choose the sell direction                                      | Sale proceeds remain locked; fees follow current share value and dividends are compensated; fourteen-day expiry |
 | Futures                    | Choose a company security, then open long or short             | Cash settlement after fourteen days; earlier closes allowed from the next trading day                           |
 
-- **Equity & liquidation:** equity = margin + unrealised P/L − accrued charges. <span class="red">Positions forcibly close when equity falls to a quarter of deposited margin or below</span> (e.g., <span class="gold">£100</span> margin liquidates at <span class="gold">£25</span>). Opening and closing fees apply; gaps beyond margin drain idle brokerage cash, then bank deposits, then become collection debt. Top up margin on the positions page; see **Mod statistics → Financial records** for close reasons and P/L.
+- **Equity & liquidation:**
+  - Equity = margin + unrealised P/L − accrued charges. <span class="red">Positions forcibly close when equity falls to a quarter of deposited margin or below</span> (e.g., <span class="gold">£100</span> margin liquidates at <span class="gold">£25</span>).
+  - Opening and closing fees apply; gaps beyond margin drain idle brokerage cash, then bank deposits, then become collection debt. Top up margin on the positions page; see **Mod statistics → Financial records** for close reasons and P/L.
 - **Leverage:** financed shares offer **2×, 3×, 5×, 10×, 20× or 50×**; futures offer **5×, 10×, 20×, 50×, 100× or 200×** (using listed company securities). Fees apply to full traded value; financing interest accrues on borrowed funds. At 200×, a 1% move equals twice initial margin.
 - **Volatility:** most days bring small moves, with occasional 5%–9% gaps and rare 12%–18% moves either way (business news and story events compound). <span class="red">A sharp fall can consume all your margin and leave a debt.</span>
 - **Stop-loss & take-profit:** set on the positions page as a % of submitted margin (0 cancels; topping up leaves triggers unchanged). Stops, liquidation and expiry follow the next-day rule; charges accrue on weekends and closed-day expiries wait for the next trading day. Forced liquidation takes priority; <span class="red">losses can grow while a position is locked</span>, and gaps settle at actual price.
@@ -74,8 +75,12 @@ Long positions profit on rises; short positions profit on falls. Financing and f
 - **Cafe timing:** <span class="blue">The cafe keeps trading for a week after announcing its expansion; construction closure is a separate report. Maximum suspicion alone does not mean police discovery—an actual investigation on Cliff Street causes the larger fall.</span> Disclosing ingredients at reopening also moves the quote.
 - **Niki's Photo Studio (NPS):** tradable with **0.04%** weekly distribution. After starting modelling, first reaching 100, 400 and 1,000 modelling fame each moves its quote once; cafe adverts also boost NPS.
 - **Trading-day reports:** companies get positive or negative reports on orders, customers, costs, equipment and delays (view at the securities desk or in a read Financial Daily). Routine reports pause while the cafe is closed for construction or Robin's shop is shut.
-- **Baseline moves & dividends:** ordinary quotes include **0.02%–0.08%** daily expected growth with **0.5%–2%** two-way moves; routine reports move quotes **1%–4%** (larger shocks and story events settle as they occur). Weekly distributions on market value: **0.14%** Mer Shipping, **0.10%** Elk Industries and shopping centre, **0.08%** Avery's company (subject to shareholder resolution), **0.03%–0.07%** others. Orphanage donated supplies trigger their favourable report once on delivery.
-- **Other listings:** **RDS: Robin's Drinks Shop** is a 50/50 private partnership (old positions sell/close only); furniture and tailor shops are part of High Street Shopping Centre. **CSN: Connudatus Street Casino** unlocks with Life Simulation alongside **SCB: Strip Club** and **HSF: Harvest Street Pub**; casino and club have high volatility and 0.03% weekly distributions (chips and brokerage cash stay separate).
+- **Baseline moves & dividends:**
+  - **Daily moves:** ordinary quotes include **0.02%–0.08%** daily expected growth with **0.5%–2%** two-way moves; routine reports move quotes **1%–4%** (larger shocks and story events settle as they occur).
+  - **Weekly distributions (on market value):** **0.14%** Mer Shipping, **0.10%** Elk Industries and shopping centre, **0.08%** Avery's company (subject to shareholder resolution), **0.03%–0.07%** others. Orphanage donated supplies trigger their favourable report once on delivery.
+- **Other listings:**
+  - **RDS (Robin's Drinks Shop):** 50/50 private partnership (old positions sell/close only); furniture and tailor shops are part of High Street Shopping Centre.
+  - **CSN / SCB / HSF:** **CSN: Connudatus Street Casino** unlocks with Life Simulation alongside **SCB: Strip Club** and **HSF: Harvest Street Pub**; casino and club have high volatility and 0.03% weekly distributions (chips and brokerage cash stay separate).
 
 ### Financial Daily
 
@@ -92,7 +97,15 @@ Prints closing prices, moves and local business news from the latest completed t
 
 ### Adrian and the management application
 
-Adrian works weekdays 09:00–17:00: estate desk 11:00–12:00, hall-entrance lunch 12:00–13:00, insurance desk 14:00–15:00, securities desk 15:00–16:00, bank counter otherwise (other staff handle normal business on weekends/after hours).
+Adrian works weekdays **09:00–17:00** (other staff handle normal business on weekends and after hours):
+
+| Time        | Location            |
+| ----------- | ------------------- |
+| 11:00–12:00 | Estate desk         |
+| 12:00–13:00 | Hall-entrance lunch |
+| 14:00–15:00 | Insurance desk      |
+| 15:00–16:00 | Securities desk     |
+| Other times | Bank counter        |
 
 - **Daily interaction:** with Finance enabled, meet Adrian at a counter or lunchtime hall entrance. Chat once a day and pick one reply (statements, house plans, forms, work; sit if unwell, or buy tea for <span class="gold">£2</span> at lunch—resting and tea reduce stress, all build familiarity). Visits on different days and listening improve the relationship; topics adapt to overdue bills, distress, first home, new account and desk. Social page calls this **Familiarity**.
 - **Promotion path** (requires an open account and visits on at least 3 different days; based on business, not familiarity):

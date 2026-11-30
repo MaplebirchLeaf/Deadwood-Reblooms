@@ -29,4 +29,4 @@ Use matching main mod and audio pack versions:
 
 ### If there is no sound
 
-Check matching pack/module/layer switches, individual and master volumes, page mute and browser audio permission (some scenes are intentionally quiet).
+Check that your audio pack version matches, the module and layer toggles are on, individual and master volumes are turned up, the tab is not muted, and browser audio is allowed (some scenes are intentionally quiet).

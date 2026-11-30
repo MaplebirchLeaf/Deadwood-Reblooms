@@ -10,7 +10,7 @@
 
 ### Temple bunk
 
-- **Unlock**: Establish the original romance, with both PC and Sydney as monks, nuns or priests. While Sydney does chores in the quarters and your stress is below max, ask to sit by the bunk for the first invitation.
+- **Unlock**: Establish the original romance, with both you and Sydney as monks, nuns or priests. While Sydney does chores in the quarters and your stress is below max, ask to sit by the bunk for the first invitation.
 - **Use**: Enter from the temple quarters (no extra time) to read, talk, use the wardrobe or rest. Intimate options require Sydney selected in Attitudes and no active punishments, trials or duties. After reading and talking about the day, love interests can ask “Want me to stay?” (varies by purity or corruption). Keep clothes, undress or choose sleepwear; removed clothes stay by the bunk.
 
 ### Visit Sirris at home

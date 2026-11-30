@@ -13,7 +13,7 @@
 
 **枯木逢春**是基于 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)** 的 **_Degrees of Lewdity_** 内容模组，扩展人物关系、校园生活、金融经营、交通与街头玩法，并提供转化、遭遇战和界面功能。
 
-支持中文与英文，各部分可按需启用。详细玩法与解锁条件见游戏内指南。
+支持中文与英文，各模块可按需自由启用。详细玩法与解锁条件可以在游戏内的指南中查看。
 
 ---
 
@@ -44,14 +44,14 @@
 
 1. 使用带有 **SugarCube 2 ModLoader** 的 DoL。模组随原版更新，当前开发版本对应 **DoL 0.5.13.8**。
 2. 在[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)选择与游戏版本对应的模组发行版，下载 `deadwood-reblooms-*.modpack`。
-3. 按所选发行版的要求安装 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)**和其他依赖，再通过 ModLoader 加载模组。
+3. 按所选发行版的要求安装 **[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** 与其他依赖，再通过 ModLoader 加载模组。
 4. 在框架模块管理中选择要启用的内容，保存游戏并重载。
 
-从 2.x 升到 3.x 时，先回卧室等原版地点另存一份。新版读档时会自动迁入模组进度。
+从 2.x 升级到 3.x 时，建议先回到卧室等原版地点另存一份存档；新版读档时会自动迁入原有的模组进度。
 
-《默示录：归途之书》的内容已并入本体。**恋人拓展（Romance）**包含「罗宾与神殿」和凯拉尔的「迷途羔羊」；其余路线归**神殿（Temple）**，可独立启用。无需安装独立版，也不要同时加载两份内容；独立版的剧情进度不导入。
+《默示录：归途之书》的内容已并入本体。**恋人拓展（Romance）**包含「罗宾与神殿」和凯拉尔的「迷途羔羊」；其余路线归**神殿（Temple）**，可独立启用。无需再安装独立版，也请避免同时加载两份内容（独立版的剧情进度不会导入）。
 
-检测到部分功能重叠的原模组时，枯木逢春会停用自身对应模块。完整依赖以安装包的声明和加载器提示为准。
+如果检测到功能重叠的第三方原模组，枯木逢春会自动停用自身的对应模块。完整依赖列表以安装包的声明及加载器提示为准。
 
 ### 发布文件与图包
 
@@ -62,7 +62,7 @@
 | `deadwood-reblooms-fem-goose-*.modpack`            | 可选 Fem Goose Compilation 图片适配 |
 | `deadwood-reblooms-mysterious-*.modpack`           | 可选 Mysterious 图片适配            |
 
-使用 Fem Goose 时，加载 Fem Goose Compilation 和同一发行版的枯木适配包。在美化选择器启用这三组，并从上到下排列为 `Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`。新增街头装备使用枯木的 Fem Goose 图层，原版防毒面具等物品使用原图包的图层。
+如需搭配 Fem Goose 图包使用，请同时加载 Fem Goose Compilation 与同一发行版中的枯木适配包，并在美化选择器中启用以下三组，按从上到下的顺序排列为：`Deadwood-Reblooms-Fem-Goose-Compilation` → `Fem Goose ImagePack` → `Deadwood-Reblooms-Images`。新增的街头装备会使用枯木的 Fem Goose 图层，防毒面具等原版物品则沿用原图包的图层。
 
 ## 游戏指南与设置
 
@@ -74,7 +74,7 @@
 | 统计 → 模组统计         | 查看各玩法的进度与累计成果                           |
 | 原版作弊面板 → 枯木逢春 | 调整已启用玩法的资源与属性                           |
 
-模组提示入口可在设置中选择桌面端或移动端位置。人物剧情需满足相应的关系、地点与日程条件。
+可以在模组设置中选择将提示入口放在桌面端或移动端位置；触发人物剧情前，需要满足相应的关系、地点与日程条件。
 
 ## 可选音频包
 
@@ -89,7 +89,7 @@
 - [问题反馈与建议](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/issues)
 - [版本发布与更新记录](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)
 
-反馈问题时，请附游戏、框架和模组版本、复现步骤，以及相关截图或报错日志。
+反馈问题时，请附上游戏、框架与模组的版本号、复现步骤，以及相关截图或报错日志，方便更快定位问题。
 
 ## 致谢
 

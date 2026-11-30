@@ -9,10 +9,10 @@ Use **Mod Settings → Longer Combat**:
 | Continuation chance  | 50%; adjustable from 5%–100%     | Chance that an eligible ending continues             |
 | Unlimited encounters | Off                              | Ignores both the count limit and continuation chance |
 
-Turn off Unlimited encounters to stop at the chosen limit. The count includes the final encounter, though a run with a three-encounter limit can still end earlier by chance.
+Turn off **Unlimited encounters** if you want combat to stop at your chosen limit. The maximum count includes the final encounter, though a 3-encounter limit can still end earlier by chance.
 
 ### Which encounters continue
 
-Encounters using ordinary human or beast climax endings may continue with the same participants. Story aftermath occurs after the final encounter.
+Encounters ending in an ordinary human or beast climax may continue with the same participants, saving the story aftermath for the final encounter.
 
 Victories, escapes, train encounters and special story endings finish as usual.
