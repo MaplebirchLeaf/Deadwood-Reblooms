@@ -40,8 +40,8 @@ export default function Source(maplebirch: MaplebirchCore): void {
         /const rentPaused = inRentPausedBadEnd\(\);/,
         "const rentPaused = inRentPausedBadEnd() || (maplebirch.get('Romance')?.robin && V.Romance?.robin?.bailey_defeated) || maplebirch.get('Finance')?.orphanage.pcFree;"
       ],
-      [/if \(V\.sydney_templeWork === "garden"\) \{/, 'if (V.sydney_templeWork === "garden" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],
-      [/else if \(V\.sydney_templeWork === "quarters"\) \{/, 'else if (V.sydney_templeWork === "quarters" && (maplebirch.get(\'Sydney\')?.canMaintain ?? true)) {'],
+      [/if \(V\.sydney_templeWork === "garden"\) \{/, `if (V.sydney_templeWork === "garden" && (maplebirch.get('Romance')?.sydney.canMaintain ?? true)) {`],
+      [/else if \(V\.sydney_templeWork === "quarters"\) \{/, `else if (V.sydney_templeWork === "quarters" && (maplebirch.get('Romance')?.sydney.canMaintain ?? true)) {`],
       [
         /V\.xchange\.baseStats\.physique -= decay;/,
         `V.xchange.baseStats.physique = (${floor('physique')}) > 0 ? Math.max(${baseFloor}, V.xchange.baseStats.physique - decay) : V.xchange.baseStats.physique - decay;`
