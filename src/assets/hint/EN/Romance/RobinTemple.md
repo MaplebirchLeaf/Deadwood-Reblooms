@@ -11,7 +11,7 @@ You must be an initiate, monk or nun, suitably dressed and below maximum stress.
 3. On or after the booked date, attend in the temple quarters or accompany Robin from home. Assessment is available **06:00–08:00 on school days, 06:00–18:00 without school**, while Jordan is present. You may return another day if you miss the time.
 4. Intact first virginity passes directly. Otherwise, a fire trial follows. Confidence and preparation improve the chance of passing. After failure, comfort Robin. Discuss another attempt after **seven days**, then book two days ahead again.
 
-Joining opens temple conversations and the changing area. Passing the Trial of Anguish makes Robin a monk/nun and opens a personal bunk.
+Once Robin joins, you can talk at the long table in the shared quarters and use the changing area. Passing the Trial of Anguish makes Robin a monk or nun and earns Robin a bunk in the quarters.
 
 ### Finding Robin
 

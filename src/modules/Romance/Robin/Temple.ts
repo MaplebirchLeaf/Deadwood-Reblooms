@@ -54,7 +54,7 @@ class RobinTemple {
       // 前景只更换神殿衣装，底图继续使用头像模块的关系表情。
       avatars?.overlay('Robin', npc => {
         if (!this.member || window.getRobinLocation() !== 'temple') return;
-        return { src: `img/misc/icon/social/robin/temple_${npc.pronoun === 'm' ? 'm' : 'f'}.png` };
+        return { hideAccessory: true, src: `img/misc/icon/social/robin/temple_${npc.pronoun === 'm' ? 'm' : 'f'}.png` };
       });
     });
     const daily = () => this.core.get('Romance')?.robin.temple === this && !V.statFreeze && !V.frozenValues && !V.replayScene;

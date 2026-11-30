@@ -7,7 +7,6 @@ export default function TempleDuties(core: typeof maplebirch): void {
 
   tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-temple-duty-link', passage: 'Temple' },
     { widget: 'deadwood-reblooms-temple-duty-quarters', passage: 'Temple Quarters' },
     { widget: 'deadwood-reblooms-temple-case-docks-link', passage: 'Docks' },
     // widget 要求原版 Chat 菜单，礼物和离场分支不接入。
@@ -18,8 +17,18 @@ export default function TempleDuties(core: typeof maplebirch): void {
     locationPassage: {
       'Lake Shore': [{ src: '<<foresticon>>', applybefore: '<<deadwood-reblooms-temple-ritual-lake-link>>', expected: 1 }],
       'Temple Cloister': [{ src: '<<templeicon "scriptorium">>', applybefore: '<<deadwood-reblooms-temple-confessor-link>>\n', expected: 1 }],
-      'Temple Confess Approach': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-confessor-link>>\n', expected: 1 }],
-      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-field-quarters>>\n', expected: 1 }],
+      'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-link>>', expected: 1 }],
+      'Soup Kitchen': [
+        { src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-duty-shift "accounts">>', expected: 1 },
+        // 最后一班可在打烊时点完碗，先显示交接结果再走原版逐客分支。
+        {
+          src: '<<elseif Time.hour gte 21>>',
+          applyafter: '<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>',
+          expected: 1
+        }
+      ],
+      'Temple Scriptorium': [{ src: '<<temple_scriptorium_leave_options>>', applybefore: '<<deadwood-reblooms-temple-archive-reading "scriptorium">>', expected: 1 }],
+      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-shift "blankets">><<deadwood-reblooms-temple-field-quarters>>\n', expected: 1 }],
       'School Library': [{ src: '<<projectoptions>>', applybefore: '<<if $sydneySeen?.includes("library")>><<deadwood-reblooms-temple-field-invite "Sydney" "library">><</if>>\n', expected: 1 }],
       "Robin's Room Entrance": [
         {

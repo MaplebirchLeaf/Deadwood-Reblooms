@@ -21,7 +21,7 @@ export interface TempleChoirState {
     tips: number;
     done: boolean;
   } | null;
-  shift: { round: number; score: number; result: string; bonus: number; done: boolean } | null;
+  shift: { mass: string; round: number; score: number; result: string; bonus: number; done: boolean } | null;
 }
 
 export const DEFAULT_TEMPLE_CHOIR_STATE: TempleChoirState = {

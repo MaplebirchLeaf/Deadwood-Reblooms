@@ -1,30 +1,35 @@
 :: Deadwood Reblooms Temple Donation Widgets [widget]
 
 <<widget 'deadwood-reblooms-temple-donation-exit'>>
-  <<getouticon>><<lanLink ['Step away', '走开'] 'Temple'>><<endevent>><</lanLink>><br>
+  <<set _temple_exit to ['Deadwood Reblooms Temple Donation Inspection', 'Deadwood Reblooms Temple Donation Receipt'].includes($passage) ? 'Soup Kitchen' : 'Temple'>>
+  <<getouticon>><<lanLink ['Step away', '走开'] _temple_exit>><<endevent>><</lanLink>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-donation-progress'>><<silently>>
   <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
-  <<set _temple_show to _temple_aid.canAudit('temple') or _temple_aid.canInspect('temple') or _temple_aid.canSign('temple')>>
+  <<set _temple_delivery to ['Soup Kitchen', 'Deadwood Reblooms Temple Donation Inspection', 'Deadwood Reblooms Temple Donation Receipt'].includes($passage)>>
+  <<set _temple_show to _temple_delivery ? (_temple_aid.canInspect('temple') or _temple_aid.canSign('temple')) : _temple_aid.canAudit('temple')>>
 <</silently>><<if _temple_show>>
-  <<if _temple_aid.canAudit('temple')>>
+  <<if !_temple_delivery and _temple_aid.canAudit('temple')>>
     <<icon 'school/procurement-audit.png'>><<lanLink ['Review the relief purchases', '核对救济物资的采购账目'] 'Deadwood Reblooms Temple Donation Accounts'>><</lanLink>><br>
   <</if>>
-  <<if _temple_aid.canInspect('temple')>>
-    <<icon 'temple/relief-supplies.png'>><<lanLink ['Check the delivered supplies with Jordan', '和约旦一起点验物资'] 'Deadwood Reblooms Temple Donation Inspection'>><</lanLink>><br>
+  <<if _temple_delivery and _temple_aid.canInspect('temple')>>
+    <<icon 'temple/relief-supplies.png'>><<lanLink ['Check the supplies with River', '和瑞沃点验物资'] 'Deadwood Reblooms Temple Donation Inspection'>><<endevent>><</lanLink>><br>
   <</if>>
-  <<if _temple_aid.canSign('temple')>>
-    <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the delivery record', '签署交付记录'] 'Deadwood Reblooms Temple Donation Receipt'>><</lanLink>><br>
+  <<if _temple_delivery and _temple_aid.canSign('temple')>>
+    <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the delivery record', '签署交付记录'] 'Deadwood Reblooms Temple Donation Receipt'>><<endevent>><</lanLink>><br>
   <</if>>
 <</if>><</widget>>
 
 <<widget 'deadwood-reblooms-temple-donation-links'>><<silently>>
   <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
-  <<set _temple_show to $passage is 'Temple Jordan' and _temple_aid.available('temple') and (_temple_aid.canMeet('temple') or _temple_aid.canAudit('temple') or _temple_aid.canInspect('temple') or _temple_aid.canSign('temple') or _temple_aid.canFollow('temple') or _temple_aid.canGrant('temple') or _temple_aid.has('temple'))>>
+  <<set _temple_show to $passage is 'Temple Jordan' and _temple_aid.available('temple') and (_temple_aid.canMeet('temple') or _temple_aid.canAudit('temple') or (_temple_aid.state('temple').terms and !$soup_kitchen_known) or _temple_aid.canFollow('temple') or _temple_aid.canGrant('temple') or _temple_aid.has('temple'))>>
 <</silently>><<if _temple_show>>
   <<if _temple_aid.canMeet('temple')>>
-    <<socialiseicon 'ask'>><<lanLink ['Discuss the relief fund with Jordan', '和约旦商谈救济资助'] 'Deadwood Reblooms Temple Donation Meeting'>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Discuss the relief fund with Jordan', '和约旦商谈救济资助'] 'Deadwood Reblooms Temple Donation Meeting'>><<endevent>><</lanLink>><br>
+  <</if>>
+  <<if _temple_aid.state('temple').terms and !$soup_kitchen_known>>
+    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask where to meet the delivery', '问在哪里收货')`>><<deadwood-reblooms-temple-donation-address>><</linkreplace>><br>
   <</if>>
   <<deadwood-reblooms-temple-donation-progress>>
   <<if _temple_aid.canFollow('temple')>>
@@ -32,6 +37,10 @@
   <</if>>
   <<deadwood-reblooms-temple-donation-benefits>>
 <</if>><</widget>>
+
+<<widget 'deadwood-reblooms-temple-donation-address'>>
+  <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building next door on Wolf Street," Jordan says. "River takes deliveries there between six and nine in the evening."' '“狼街隔壁那栋灰楼，”约旦说，“晚上六点到九点，找瑞沃收货。”'>>
+<</widget>>
 
 <<widget 'deadwood-reblooms-temple-donation-supplies'>><<silently>>
   <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
@@ -49,9 +58,9 @@
   <<else>>
     <<language>>
       <<option 'EN'>>
-        A list beside the side door records the relief fund's deliveries: food for the soup kitchen and blankets for distribution. Folded blankets fill the shelves beyond the doorway. <<if maplebirch.get('Finance').donations.state.named.temple gt 0>>Your name appears among the contributors.<<else>>A line at the bottom thanks the anonymous contributors.<</if>>
+        A notice by the hall door directs deliveries of food and blankets to the relief handover at the soup kitchen next door. <<if maplebirch.get('Finance').donations.state.named.temple gt 0>>Your name appears among the contributors.<<else>>A line at the bottom thanks the anonymous contributors.<</if>>
       <<option 'CN'>>
-        侧门旁的清单记着救济基金的交货情况：送往施粥处的食物，以及待分发的毯子。门后的货架上，毯子叠放得整整齐齐。<<if maplebirch.get('Finance').donations.state.named.temple gt 0>>你的名字列在资助者之中。<<else>>清单末尾写着对匿名资助者的感谢。<</if>>
+        大厅门旁贴着告示，请送货的人把食物和毯子交给隔壁施粥处的物资交接处。<<if maplebirch.get('Finance').donations.state.named.temple gt 0>>你的名字列在资助者之中。<<else>>清单末尾写着对匿名资助者的感谢。<</if>>
     <</language>><br>
   <</if>>
   <<deadwood-reblooms-temple-donation-benefits>>
@@ -129,6 +138,7 @@
                 <<option 'CN'>>
                   约旦把你的要求写在表格上。“发票和交货单会放在一起。到货后，你可以对照物资检查。”<<He>>将纸张在桌面上抚平。“哪里对不上，就告诉我。”
               <</language>><br><br>
+              <<deadwood-reblooms-temple-donation-address>><br><br>
               <span class='gold'><<lanSwitch 'Agreed: procurement records and delivery notes.' '已谈妥：提供采购记录与交货单。'>></span><br><br>
               <<deadwood-reblooms-temple-donation-progress>>
               <<deadwood-reblooms-temple-donation-exit>>
@@ -144,10 +154,11 @@
             <<replace '#deadwood-reblooms-temple-meeting'>>
               <<language>>
                 <<option 'EN'>>
-                  You ask for the food to be set aside for the kitchen before the blankets are sorted for distribution. Jordan adds the arrangement to the delivery sheet. "Then River can check the food before the evening service. Come and count the supplies with me once they're here."
+                  You ask for the food to be set aside for the kitchen before the blankets are sorted for distribution. Jordan adds the arrangement to the delivery sheet. "Then River can check the food before the evening service. Check the delivery with River when it arrives."
                 <<option 'CN'>>
-                  你提议先分出送往施粥处的食物，再整理待分发的毯子。约旦把安排添到交货单上。“这样，瑞沃就能在晚间开饭前检查食物。等东西到了，你来和我一起点数。”
+                  你提议先分出送往施粥处的食物，再整理待分发的毯子。约旦把安排添到交货单上。“这样，瑞沃就能在晚间开饭前检查食物。等东西到了，你去找瑞沃一起点数。”
               <</language>><br><br>
+              <<deadwood-reblooms-temple-donation-address>><br><br>
               <span class='gold'><<lanSwitch 'Agreed: check and separate the supplies before distribution.' '已谈妥：分发前点验物资，并按去向分装。'>></span><br><br>
               <<deadwood-reblooms-temple-donation-progress>>
               <<deadwood-reblooms-temple-donation-exit>>
@@ -217,17 +228,17 @@
 <</if>>
 
 :: Deadwood Reblooms Temple Donation Inspection
-<<set $outside to 0>><<location 'temple'>><<temple_effects>><<effects>>
+<<set $outside to 0>><<location 'temple'>><<effects>>
 <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
 <<if _temple_aid.canInspect('temple')>>
-  <<npc Jordan>><<person1>>
+  <<npc River>><<person1>>
   <div id='deadwood-reblooms-temple-inspection'>
     <<language>>
       <<option 'EN'>>
-        Jordan leads you to a shelf beside the side door. Sacks of rice stand beneath boxes of tinned vegetables, with bundles of blankets piled separately. <<He>> holds the delivery note while you check the labels. The supplier has entered the blankets by the bundle; the order lists individual blankets.
+        River leads you to the shelves at the relief handover. Sacks of rice stand beneath boxes of tinned vegetables, with bundles of blankets piled separately. <<He>> holds the delivery note while you check the labels. The supplier has entered the blankets by the bundle; the order lists individual blankets.
         <<if currentSkillValue('housekeeping') gte 400>>You turn a sack to check its seam and set the intact food packages together.<</if>>
       <<option 'CN'>>
-        约旦带你来到侧门旁的货架。米袋上放着蔬菜罐头箱，成捆的毯子另堆一边。<<He>>拿着交货单，你检查标签。供应商按捆填写毯子的数量，订单上列的却是条数。
+        瑞沃带你来到物资交接处的货架前。米袋上放着蔬菜罐头箱，成捆的毯子另堆一边。<<He>>拿着交货单，你检查标签。供应商按捆填写毯子的数量，订单上列的却是条数。
         <<if currentSkillValue('housekeeping') gte 400>>你转过一只米袋检查缝口，将包装完好的食物摆在一起。<</if>>
     <</language>><br><br>
     <<if currentSkillValue('maths') gte 400>>
@@ -239,9 +250,9 @@
             <<replace '#deadwood-reblooms-temple-inspection'>>
               <<language>>
                 <<option 'EN'>>
-                  You open the bundles and count their contents against the order. Several blankets are missing. Jordan checks your total, then writes the shortage on the delivery note. "They'll send the rest. We'll keep these apart until the order is complete."
+                  You open the bundles and count their contents against the order. Several blankets are missing. River checks your total, then writes the shortage on the delivery note. "They'll send the rest. We'll keep these apart until the order is complete."
                 <<option 'CN'>>
-                  你拆开捆包，对照订单逐条点数，发现少了几条。约旦核对你的总数，在交货单上记下缺货。“他们会把余下的送来。订单补齐前，这些先另放一边。”
+                  你拆开捆包，对照订单逐条点数，发现少了几条。瑞沃核对你的总数，在交货单上记下缺货。“他们会把余下的送来。订单补齐前，这些先另放一边。”
               <</language>><br><br>
               <span class='blue'><<lanSwitch 'The missing blankets are due the following day.' '缺少的毯子预计次日补送。'>></span><br><br>
               <<deadwood-reblooms-temple-donation-progress>>
@@ -257,7 +268,7 @@
         <<pass 15>>
         <<if $passage is _temple_source>>
           <<replace '#deadwood-reblooms-temple-inspection'>>
-            <<lanSwitch 'You check the food packages and look over the blankets, accepting the delivery as listed. Jordan records the inspection. You can now sign the delivery record before distribution is arranged.' '你检查食物的包装，又翻看了毯子，按现有交货单确认验收。约旦记下结果，请你在交付记录上签字后再安排分发。'>><br><br>
+            <<lanSwitch 'You count the food parcels and blankets. Everything on the list is here. River ticks the last box.' '你数过食物包和毯子，单上列的都齐了。瑞沃在最后一栏打了个勾。'>><br><br>
             <<deadwood-reblooms-temple-donation-progress>>
             <<deadwood-reblooms-temple-donation-exit>>
           <</replace>><<run updateMoment()>>
@@ -267,21 +278,21 @@
     <<deadwood-reblooms-temple-donation-exit>>
   </div>
 <<else>>
-  <<lanSwitch 'Jordan cannot inspect the relief supplies with you now.' '约旦现在无法和你一起点验救济物资。'>><br><br>
+  <<lanSwitch 'River cannot inspect the relief supplies with you now.' '瑞沃现在无法和你一起点验救济物资。'>><br><br>
   <<deadwood-reblooms-temple-donation-exit>>
 <</if>>
 
 :: Deadwood Reblooms Temple Donation Receipt
-<<set $outside to 0>><<location 'temple'>><<temple_effects>><<effects>>
+<<set $outside to 0>><<location 'temple'>><<effects>>
 <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
 <<if _temple_aid.canSign('temple')>>
-  <<npc Jordan>><<person1>>
+  <<npc River>><<person1>>
   <div id='deadwood-reblooms-temple-receipt'>
     <<language>>
       <<option 'EN'>>
-        Jordan places the delivery record before you. Food for the soup kitchen is listed separately from the blankets. <<if _temple_aid.state('temple').equipment is 'replaced'>>The additional blankets have arrived, and their quantity is written beneath the original entry.<</if>> "Once we sign, we can arrange distribution," <<he>> says, offering you a pen.
+        River places the delivery record before you. Food for the soup kitchen is listed separately from the blankets. <<if _temple_aid.state('temple').equipment is 'replaced'>>The additional blankets have arrived, and their quantity is written beneath the original entry.<</if>> "Once we sign, we can arrange distribution," <<he>> says, offering you a pen.
       <<option 'CN'>>
-        约旦将交付记录放到你面前。送往施粥处的食物和毯子分开列着。<<if _temple_aid.state('temple').equipment is 'replaced'>>补送的毯子已经到了，数量写在原有记录下方。<</if>>“签好以后，就可以安排分发了。”<<he>>说，将笔递给你。
+        瑞沃将交付记录放到你面前。送往施粥处的食物和毯子分开列着。<<if _temple_aid.state('temple').equipment is 'replaced'>>补送的毯子已经到了，数量写在原有记录下方。<</if>>“签好以后，就可以安排分发了。”<<he>>说，将笔递给你。
     <</language>><br><br>
     <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the relief delivery record (0:05)', '签署救济物资交付记录 (0:05)']>>
       <<set _temple_source to $passage>>
@@ -289,15 +300,7 @@
         <<pass 5>>
         <<if $passage is _temple_source>>
           <<replace '#deadwood-reblooms-temple-receipt'>>
-            <<set $soup_kitchen_known to 1>>
-            <<language>>
-              <<option 'EN'>>
-                You sign beside the quantities you checked. Jordan adds <<his>> signature, then passes the kitchen's copy to a waiting <<monk>>. "The grey building next door, on Wolf Street," <<he>> tells you. "River serves there between six and nine in the evening. You can see the food being used, or offer a hand."
-                <<if maplebirch.get('Finance').company.ascension.state.jordan_told>><br><br><<He>> glances briefly at your chest, then back at your face. "Take care of yourself as well, my child."<</if>>
-              <<option 'CN'>>
-                你在核对过的数量旁签名。约旦也签好，将施粥处那份递给等候的<<monk>>。“就在狼街，隔壁的灰色楼房。”<<he>>告诉你。“瑞沃晚上六点到九点在那里开饭。你可以去看看食物怎么用的，也可以搭把手。”
-                <<if maplebirch.get('Finance').company.ascension.state.jordan_told>><br><br><<He>>短暂看向你的胸口，又望回你的脸。“也照看好你自己，我的孩子。”<</if>>
-            <</language>><br><br>
+            <<lanSwitch 'You sign next to the quantities. River tears off the kitchen’s copy and slips it into the ledger.' '你在数量旁签了名。瑞沃撕下施粥处那一联，收进账簿。'>><br><br>
             <span class='green'><<lanSwitch 'The relief supplies have been signed in.' '救济物资已完成签收。'>></span><br><br>
             <<deadwood-reblooms-temple-donation-benefits>>
             <<deadwood-reblooms-temple-donation-exit>>

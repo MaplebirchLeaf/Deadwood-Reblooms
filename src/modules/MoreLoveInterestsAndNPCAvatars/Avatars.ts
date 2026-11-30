@@ -39,6 +39,7 @@ export interface AvatarLayers {
 export interface AvatarOverlay {
   readonly src: string;
   readonly replace?: boolean;
+  readonly hideAccessory?: boolean;
 }
 
 export interface AvatarProfile {
@@ -50,6 +51,7 @@ export interface AvatarProfile {
   readonly states?: Partial<AvatarStates>;
   readonly layers?: (npc: NPCData) => AvatarLayers;
   readonly mimic?: (npc: NPCData, state: 'iwr' | 'iwb') => AvatarLayers;
+  readonly accessory?: (state: string) => string | undefined;
   readonly stateResolver?: (npc: NPCData) => string;
   readonly mimicFolder?: string;
 }
@@ -114,8 +116,10 @@ class NPCAvatars {
 
     const state = this.state(npc, profile) ?? 'default';
     const variant = typeof profile.skin === 'object' && this.dark(npc) ? profile.skin[state] : undefined;
+    const accessory = profile.accessory?.(state);
     return {
       base: this.path(npc, profile, variant ?? state),
+      infront: accessory ? this.asset(accessory) : undefined,
       fallback: this.path(npc, profile, profile.states?.default)
     };
   }
@@ -197,7 +201,7 @@ class NPCAvatars {
       skinImg.style.filter = setup.colours.getSkinToneCSSFilter(npc);
       container.append(skinImg);
     }
-    if (infront) {
+    if (infront && !overlay?.hideAccessory) {
       const foreground = this.image(infront, 'icon infront', infrontFallback);
       container.append(foreground);
     }

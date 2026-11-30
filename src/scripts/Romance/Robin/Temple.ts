@@ -76,7 +76,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
         // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过13点也不丢失本场叙事。
         {
           srcmatchgroup: /\|Temple Mass(?: Angel| Fallen Angel| Demon)?\]\]>>/g,
-          applyafter: "<<deadwood-reblooms-robin-temple-mass-record 'vanilla'>>",
+          applyafter: '<<deadwood-reblooms-robin-temple-mass-record>>',
           expected: 4
         },
         // 两人的描述与各自入口相邻，罗宾留在普通大厅的人物区，不依赖链接数量定位。

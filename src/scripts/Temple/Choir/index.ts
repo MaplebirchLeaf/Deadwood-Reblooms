@@ -13,7 +13,6 @@ export default function TempleChoir(core: typeof maplebirch): void {
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-temple-choir-hall-link', passage: 'Temple' },
-    { widget: 'deadwood-reblooms-temple-choir-mass-link', passage: 'Temple' },
     { widget: 'deadwood-reblooms-temple-choir-mass-familiarity', passage: 'Temple Mass' },
     { widget: 'deadwood-reblooms-temple-choir-field-practice', passage: 'Bird Tower Sing' },
     { widget: 'deadwood-reblooms-temple-choir-pub-entry', passage: 'Pub Music' }
@@ -44,6 +43,20 @@ export default function TempleChoir(core: typeof maplebirch): void {
       ]
     },
     locationPassage: {
+      Temple: [
+        {
+          // 跟随原版实际选中的弥撒段落，入场后形态变化也不换场。
+          srcmatchgroup: /(\|(Temple Mass(?: Angel| Fallen Angel| Demon)?)\]\]>>[^\n]*?<<\/link>>[^\n]*?\s*<br>)/g,
+          to: '$1<<deadwood-reblooms-temple-choir-mass-link "$2">>',
+          expected: 4
+        }
+      ],
+      ...Object.fromEntries(
+        ['Temple Mass', 'Temple Mass Angel', 'Temple Mass Fallen Angel', 'Temple Mass Demon'].map(passage => [
+          passage,
+          [{ src: '<<endevent>>', applybefore: '<<deadwood-reblooms-temple-choir-ledger>>', expected: 1 }]
+        ])
+      ),
       'Pub Music': [
         {
           srcmatchgroup: /(\|Pub Music Sing\]\]>>)([\s\S]*?<<\/link>>)/g,

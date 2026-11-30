@@ -16,6 +16,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Soup Kitchen': [{ src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-donation-progress>>', expected: 1 }],
       'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-donation-links>>', expected: 1 }]
     }
   });

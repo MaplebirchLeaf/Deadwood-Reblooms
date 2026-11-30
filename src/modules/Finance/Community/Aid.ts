@@ -72,14 +72,14 @@ export default class DonationAid {
     return this.funded(fund) && due !== null && Time.date.timeStamp >= due;
   }
 
-  public available(fund: AidFund): boolean {
+  public available(fund: AidFund, kitchen = false): boolean {
     const project = projects[fund];
-    const npc = C.npc[project.npc];
+    const npc = C.npc[kitchen ? 'River' : project.npc];
     if (
       !npc ||
       (npc.init === 1 && npc.state !== 'active') ||
-      Time.hour < project.opens ||
-      Time.hour >= project.closes ||
+      Time.hour < (kitchen ? 18 : project.opens) ||
+      Time.hour >= (kitchen ? 21 : project.closes) ||
       V.exposed > 0 ||
       V.stress >= V.stressmax ||
       V.combat ||
@@ -90,13 +90,14 @@ export default class DonationAid {
       window.isPregnancyEnding()
     )
       return false;
+    if (kitchen) return V.soup_kitchen_known === 1 && !V.nextPassage && !V.eventforced && !V.frozenValues;
     if (fund === 'temple') return Time.dayState !== 'night' && !V.daily.jordanMissing && !(Time.weekDay === 1 && [11, 12].includes(Time.hour) && V.daily.massAttended !== 1);
     if (fund === 'hospital') return !Time.isWeekEnd() && V.trauma < V.traumamax * 0.9;
     return !V.Romance?.robin?.bailey_defeated;
   }
 
-  private free(fund: AidFund, minutes: number): boolean {
-    return this.available(fund) && Time.hour * 60 + Time.minute + minutes <= projects[fund].closes * 60;
+  private free(fund: AidFund, minutes: number, kitchen = false): boolean {
+    return this.available(fund, kitchen) && Time.hour * 60 + Time.minute + minutes <= (kitchen ? 21 : projects[fund].closes) * 60;
   }
 
   private scene(fund: AidFund, name: string): boolean {
@@ -126,7 +127,7 @@ export default class DonationAid {
 
   public canInspect(fund: AidFund): boolean {
     const state = this.state(fund);
-    return this.eligible(fund) && state.terms !== null && state.equipment === null && this.ready(fund) && this.free(fund, 15);
+    return this.eligible(fund) && state.terms !== null && state.equipment === null && this.ready(fund) && this.free(fund, 15, fund === 'temple');
   }
 
   public inspect(fund: AidFund, choice: 'accept' | 'replace'): boolean {
@@ -147,7 +148,7 @@ export default class DonationAid {
       state.equipment !== null &&
       state.signed_at === null &&
       this.ready(fund) &&
-      this.free(fund, 5)
+      this.free(fund, 5, fund === 'temple')
     );
   }
 

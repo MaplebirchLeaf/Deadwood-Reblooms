@@ -34,7 +34,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-hall-link'>>
-  <<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13
+  <<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13 and $daily.massAttended isnot 1
     and maplebirch.get('Romance')?.robin.temple?.member and maplebirch.get('Romance').robin.temple.available
     and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and getRobinLocation() is 'temple'
     and $exposed lte 0 and $stress lt $stressmax and !$combat and !$possessed
@@ -62,16 +62,15 @@
 <!-- 同场快照跟随存档，结果页重绘不把罗宾的出席算成PC完成共同职务。 -->
 <<widget 'deadwood-reblooms-robin-temple-mass-record'>>
   <<if maplebirch.get('Romance')?.robin.temple and !$replayScene and !$statFreeze>>
-    <<set $_massReady to $location is 'temple' and Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13
+    <<set _mass_ready to $location is 'temple' and Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13
       and $exposed lte 0 and $stress lt $stressmax and !$combat and !$possessed
       and !$nextPassage and !$nextPassageCheck and !$eventforced>>
     <<set $Romance.robin.temple.mass to {
       day: Time.days,
-      robin: $_massReady and maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available
+      robin: _mass_ready and maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available
         and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and getRobinLocation() is 'temple',
-      sydney: $_massReady and ((_args[0] is 'vanilla' and ($sydneySeen is undefined or !$sydneySeen?.includes('mass')))
-        or (C.npc.Sydney.init is 1 and !['prison', 'dungeon'].includes(C.npc.Sydney.state)
-          and $daily.sydney?.punish isnot 1 and _sydney_location is 'temple')),
+      sydney: _mass_ready and $sydneySeen?.includes('mass') and C.npc.Sydney.init is 1
+        and !['prison', 'dungeon'].includes(C.npc.Sydney.state) and $daily.sydney?.punish isnot 1 and _sydney_location is 'temple',
       replied: $Romance.robin.temple.mass.day is Time.days and $Romance.robin.temple.mass.replied
     }>>
   <</if>>
@@ -99,12 +98,12 @@
     and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish
     and $Romance.robin.temple.mass.day is Time.days and $Romance.robin.temple.mass.robin and $location is 'temple'
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze>>
+    <<if _args[0] isnot 'opening' and _sydney_location isnot 'temple'>><<set $Romance.robin.temple.mass.sydney to false>><</if>>
     <<if _args[0] is 'opening'>>
       <<lanSwitch 'Robin finishes handing out the prayer books, then takes a place beside the other worshippers as the opening hymn begins.' '罗宾分完祈祷书，走到其他信众身旁，在开场赞美诗中低下头。'>>
     <<elseif $Romance.robin.temple.mass.replied>>
       <<deadwood-reblooms-robin-temple-mass-reply>>
       <<glove 'Robin'>>
-      <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'>><<glove 'Sydney'>><</if>>
     <<else>>
       <<language>>
         <<option 'EN'>>
@@ -121,14 +120,8 @@
           <<set $Romance.robin.temple.mass.replied to true>>
           <<deadwood-reblooms-robin-temple-mass-reply>>
           <<npcincr Robin love 1>>
-          <!-- 原版弥撒已由 sydneyMass 结算，唱诗路线不调用它，只补本次主动回应。 -->
-          <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'
-            and $Temple?.choir.serviceDay is Time.days and $Temple?.choir.shift?.done>>
-            <<npcincr Sydney love 1>>
-          <</if>>
         <</if>>
       <</linkreplace>><<glove 'Robin'>>
-      <<if $Romance.robin.temple.mass.sydney and $passage is 'Deadwood Reblooms Temple Choir Mass'>><<glove 'Sydney'>><</if>>
     <</if>>
     <br><br>
   <</if>>
@@ -425,7 +418,7 @@
   <<socialiseicon 'ask'>><<lanLink ['Ask Robin to accompany you to the hospital (0:30)', '请罗宾陪你去医院检查 (0:30)'] 'Deadwood Reblooms Robin Temple Hospital Arrival'>><</lanLink>><br>
 <</if>>
 <<if maplebirch.get('Romance').robin.temple.bunk>>
-  <<icon 'temple/robin-temple-bed.png'>><<lanLink ['Sit beside Robin’s bunk a while longer', '在罗宾床边再坐一会儿'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
+  <<bedicon>><<lanLink ['Sit beside Robin’s bunk a while longer', '在罗宾床边再坐一会儿'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
 <</if>>
 <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
 

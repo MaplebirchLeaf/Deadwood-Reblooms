@@ -50,40 +50,7 @@
     <</if>>
 <</language>>
 <br><br>
-<<set _archiveTopics to ['buildings', 'deliveries', 'fieldwork']>>
-<<if _roofReady and _shelvesReady and $Temple.duties.archive.sorted gte 3
-    and _duty_senior>>
-  <<run _archiveTopics.push('ward-notes')>>
-<</if>>
-<<if ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>>
-  <<run _archiveTopics.push('monstrance')>>
-<</if>>
-<<for _archive_topic range _archiveTopics>>
-  <<capture _archive_topic>>
-    <<switch _archive_topic>>
-      <<case 'buildings'>>
-        <<set _archive_name to ['Read the plans for the lower storeroom', '查阅下层储藏室的建筑图纸']>>
-      <<case 'deliveries'>>
-        <<set _archive_name to ['Read the old crate delivery records', '查阅旧货箱交接记录']>>
-      <<case 'fieldwork'>>
-        <<set _archive_name to ['Read the fieldwork and withdrawal notes', '查阅外勤与撤离记录']>>
-      <<case 'ward-notes'>>
-        <<set _archive_name to ['Copy the recovered ward patterns', '抄录修复后的护符图样']>>
-      <<case 'monstrance'>>
-        <<set _archive_name to ['Read the old drawing and description of the monstrance', '查阅圣体匣的旧图与描述']>>
-    <</switch>>
-    <<set _archiveMinutes to Math.ceil(_studyMinutes * (['ward-notes', 'monstrance'].includes(_archive_topic) ? (maplebirch.get('Resolve')?.research ?? 1) : 1))>>
-    <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', fieldwork:'temple/field-kit.png', 'ward-notes':'temple/ward-stone.png', monstrance:'temple/duties-book.png'})[_archive_topic]`>>
-    <<deadwood-reblooms-temple-duty-action `_archive_name` `_archiveMinutes`>>
-      <<set $Temple.duties.topic to _archive_topic, $Temple.duties.note to 'archive-reading'>>
-      <<if !$Temple.duties.archive.topics.includes(_archive_topic)>>
-        <<run $Temple.duties.archive.topics.push(_archive_topic)>>
-        <<historyskill 2>>
-      <</if>>
-    <</deadwood-reblooms-temple-duty-action>>
-    (<<print '0:' + _archiveMinutes>>)<<if _archiveMinutes lt _studyMinutes>><<note `lanSwitch('You study the old patterns intently.', '你看着旧图样，不觉入了神。')`>><</if>><br>
-  <</capture>>
-<</for>>
+<<deadwood-reblooms-temple-archive-reading>>
 <<if $Temple.duties.archive.sorted lt 3 and $Temple.duties.archive.sort_day isnot Math.floor(Time.days)>>
   <<icon 'temple/folio-care.png'>>
   <<deadwood-reblooms-temple-duty-action `['Dry and sort the loose folios (0:30)', '晾干并整理散页 (0:30)']` 30>>
@@ -129,6 +96,47 @@
 <<deadwood-reblooms-temple-duty-back>>
 
 :: Deadwood Reblooms Temple Archive Note Widgets [widget]
+<<widget 'deadwood-reblooms-temple-archive-reading'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if !_dutySafe or !$Temple.duties.enrolled>><<exit>><</if>>
+  <<if _args[0] is 'scriptorium'>>
+    <<if !_duty_senior or !($temple_cloister_progress gte 1)>><<exit>><</if>>
+    <<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-archive-note>><</deadwood-reblooms-temple-duty-feedback>>
+    <<set _archiveTopics to []>>
+    <<if _roofReady and _shelvesReady and $Temple.duties.archive.sorted gte 3>><<run _archiveTopics.push('ward-notes')>><</if>>
+    <<if ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>><<run _archiveTopics.push('monstrance')>><</if>>
+  <<else>>
+    <<set _archiveTopics to ['buildings', 'deliveries', 'fieldwork']>>
+  <</if>>
+  <<for _archive_topic range _archiveTopics>>
+    <<capture _archive_topic>>
+      <<switch _archive_topic>>
+        <<case 'buildings'>>
+          <<set _archive_name to ['Read the plans for the lower storeroom', '查阅下层储藏室的建筑图纸']>>
+        <<case 'deliveries'>>
+          <<set _archive_name to ['Read the old crate delivery records', '查阅旧货箱交接记录']>>
+        <<case 'fieldwork'>>
+          <<set _archive_name to ['Read the fieldwork and withdrawal notes', '查阅外勤与撤离记录']>>
+        <<case 'ward-notes'>>
+          <<set _archive_name to ['Copy the recovered ward patterns', '抄录修复后的护符图样']>>
+        <<case 'monstrance'>>
+          <<set _archive_name to ['Read the old drawing and description of the monstrance', '查阅圣体匣的旧图与描述']>>
+      <</switch>>
+      <<set _archiveMinutes to Math.ceil(_studyMinutes * (['ward-notes', 'monstrance'].includes(_archive_topic) ? (maplebirch.get('Resolve')?.research ?? 1) : 1))>>
+      <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', fieldwork:'temple/field-kit.png', 'ward-notes':'temple/ward-stone.png', monstrance:'temple/monstrance-sketch.png'})[_archive_topic]`>>
+      <<deadwood-reblooms-temple-duty-action `_archive_name` `_archiveMinutes`>>
+        <<if $passage is 'Temple Scriptorium' and !(_duty_senior and $temple_cloister_progress gte 1 and $Temple.duties.enrolled)>><<exit>><</if>>
+        <<set $Temple.duties.topic to _archive_topic, $Temple.duties.note to 'archive-reading'>>
+        <<if !$Temple.duties.archive.topics.includes(_archive_topic)>>
+          <<run $Temple.duties.archive.topics.push(_archive_topic)>>
+          <<historyskill 2>>
+        <</if>>
+      <</deadwood-reblooms-temple-duty-action>>
+      (<<print '0:' + _archiveMinutes>>)<<if _archiveMinutes lt _studyMinutes>><<note `lanSwitch('You study the old patterns intently.', '你看着旧图样，不觉入了神。')`>><</if>><br>
+    <</capture>>
+  <</for>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-temple-archive-note'>>
   <<language>>
     <<option 'EN'>>
@@ -161,7 +169,7 @@
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>You compare the marks from the roots with the copy. Where the lines differ, you leave both versions visible.
           <<elseif $Temple.duties.rewards.includes('roots')>>The mark you copied near the roots is attached to the sleeve. You can compare the two without drawing either from memory.<</if>>
         <<case 'monstrance'>>
-          The old drawing shows sacramental bread at the centre of a metal sun. The ornament at the top is intact. The inventory lists silver and bronze, but says nothing about Kylar's parents. <<if $Temple.duties.manor is 'complete'>>
+          Silver and bronze spikes circle an empty ring. Two bronze tendrils climb from its foot. The top spike on the drawing is still whole. The inventory says nothing about Kylar's parents. <<if $Temple.duties.manor is 'complete'>>
             Your delivered description has been filed beside the drawing. The lines Kylar permitted you to copy are marked on a separate sheet. The crossed-out details remain absent from both copies.
           <<elseif $Temple.duties.manor is 'copied'>>
             You place the description Kylar permitted beside the old outline. The damaged parts do not line up exactly. You leave the difference visible instead of completing the shape for <<nnpc_him 'Kylar'>>.
@@ -202,7 +210,7 @@
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>你把根须旁抄来的标记与图样对照。线条不一样的地方，你把两种样子都留了下来。
           <<elseif $Temple.duties.rewards.includes('roots')>>你在根须附近抄下的标记就附在封套上。两张可以直接比对，不必凭记忆重画。<</if>>
         <<case 'monstrance'>>
-          旧图上的圣体匣像一轮金属太阳，中央放着圣餐面包，顶端的装饰还是完好的。清单列着银和青铜，没有提到凯拉尔的父母。<<if $Temple.duties.manor is 'complete'>>
+          旧图正中是个空环，周围排着银刺和青铜刺，两股铜蔓从底座往上攀。图上最顶端的尖刺还是完整的。清单里没有凯拉尔父母的名字。<<if $Temple.duties.manor is 'complete'>>
             交付过的描述已经归在图旁。凯拉尔允许你抄下的线条另记一页，两份副本都没有补上<<nnpc_he 'Kylar'>>划去的细节。
           <<elseif $Temple.duties.manor is 'copied'>>
             你把凯拉尔允许留下的描述放在旧图旁。残损的部分不能完全对上。你保留了差别，没有替<<nnpc_him 'Kylar'>>把形状补齐。
@@ -215,20 +223,6 @@
       <</if>>
   <</language>>
 <</widget>>
-
-:: Deadwood Reblooms Temple Archive Note
-<<deadwood-reblooms-temple-duty-place>>
-<<if !_dutySafe>>
-  <<deadwood-reblooms-temple-duty-back>>
-  <<exit>>
-<</if>>
-<<deadwood-reblooms-temple-archive-note>>
-
-<br><br>
-<<icon 'temple/records-room.png'>>
-<<lanLink ['Return to the records room', '返回资料室'] 'Deadwood Reblooms Temple Archive'>>
-<</lanLink>>
-<br>
 
 :: Deadwood Reblooms Temple Restoration
 <<deadwood-reblooms-temple-duty-place>>

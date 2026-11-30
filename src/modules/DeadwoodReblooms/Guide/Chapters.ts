@@ -46,12 +46,8 @@ import KylarCN from '@/assets/hint/CN/Romance/Kylar.md';
 import KylarEN from '@/assets/hint/EN/Romance/Kylar.md';
 import LostLambCN from '@/assets/hint/CN/Romance/LostLamb.md';
 import LostLambEN from '@/assets/hint/EN/Romance/LostLamb.md';
-import TempleDutiesCN from '@/assets/hint/CN/Temple/Duties.md';
-import TempleDutiesEN from '@/assets/hint/EN/Temple/Duties.md';
-import TempleChoirCN from '@/assets/hint/CN/Temple/Choir.md';
-import TempleChoirEN from '@/assets/hint/EN/Temple/Choir.md';
-import TempleWraithCN from '@/assets/hint/CN/Temple/Wraith.md';
-import TempleWraithEN from '@/assets/hint/EN/Temple/Wraith.md';
+import TempleCN from '@/assets/hint/CN/Temple.md';
+import TempleEN from '@/assets/hint/EN/Temple.md';
 import LifeSimulationCN from '@/assets/hint/CN/LifeSimulation.md';
 import LifeSimulationEN from '@/assets/hint/EN/LifeSimulation.md';
 import EquipmentCN from '@/assets/hint/CN/Equipment.md';
@@ -96,9 +92,7 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
     title: ['Everyday life', '城镇日常'],
     chapters: [
       { id: 'LifeSimulation', title: ['Life Simulation', '模拟人生'], content: [LifeSimulationEN, LifeSimulationCN] },
-      { id: 'Temple', title: ['Temple', '神殿'], content: [TempleDutiesEN, TempleDutiesCN] },
-      { id: 'TempleChoir', title: ['Temple choir', '神殿唱诗班'], content: [TempleChoirEN, TempleChoirCN], subchapter: true },
-      { id: 'TempleWraith', title: ['The Ivory Wraith', '象牙怨灵'], content: [TempleWraithEN, TempleWraithCN], subchapter: true },
+      { id: 'Temple', title: ['Temple', '神殿'], content: [TempleEN, TempleCN] },
       { id: 'Transport', title: ['Transport', '交通'], content: [TransportEN, TransportCN] },
       { id: 'StreetLife', title: ['Street Life', '街头生活'], content: [StreetLifeEN, StreetLifeCN] }
     ]

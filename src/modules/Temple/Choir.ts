@@ -44,11 +44,11 @@ class Choir {
     );
   }
 
-  public begin(): boolean {
-    if (!this.service || V.location !== 'temple' || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck || V.replayScene || V.statFreeze) return false;
+  public begin(mass: string): boolean {
+    if (!this.service || V.passage !== 'Temple' || V.location !== 'temple' || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck || V.replayScene || V.statFreeze) return false;
     V.Temple.choir.serviceDay = Time.days;
     V.daily.massAttended = 1;
-    V.Temple.choir.shift = { round: 0, score: 0, result: '', bonus: 0, done: false };
+    V.Temple.choir.shift = { mass, round: 0, score: 0, result: '', bonus: 0, done: false };
     return true;
   }
 

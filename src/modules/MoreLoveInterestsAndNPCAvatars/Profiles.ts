@@ -51,7 +51,7 @@ function sydneyLayers(npc: NPCData, expression = sydneyState(npc)): AvatarLayers
 }
 
 // 仅保留需要读取剧情状态的专属判断，图片配置在 JSON 中。
-const rules: Record<string, Pick<AvatarProfile, 'stateResolver' | 'layers' | 'mimic'>> = {
+const rules: Record<string, Pick<AvatarProfile, 'stateResolver' | 'layers' | 'mimic' | 'accessory'>> = {
   Avery: {
     stateResolver: npc => {
       if (npc.state === 'dismissed') return V.avery_fate === 'fallen' || V.avery_fate === 'kicked' ? 'fallen' : 'dismissed';
@@ -104,6 +104,7 @@ const rules: Record<string, Pick<AvatarProfile, 'stateResolver' | 'layers' | 'mi
     }
   },
   Robin: {
+    accessory: state => (['friend', 'protective', 'love', 'cherishes'].includes(state) ? 'img/misc/icon/social/robin/flowers.png' : undefined),
     stateResolver: npc => {
       const hurt = Number(V.robin?.timer?.hurt ?? 0);
       if (hurt >= 2) return 'betrayed';

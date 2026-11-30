@@ -53,9 +53,21 @@
           <<set _choir_breath to _choir_round is 0 and $Temple.choir.exercise is 'breath'
             and $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay lte 2>>
           <<if maplebirch.get('Temple')?.choir.sing(_choir_style, _choir_round)>>
+            <<set _choir_finished to _choir_shift.round is 3 and maplebirch.get('Temple').choir.finish()>>
             <<tiredness `_choir_breath ? 1 : 2`>>
             <<if _choir_shift.result is 'lost'>><<stress 3>><<else>><<stress -1>><</if>>
-            <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Choir Mass'>>
+            <<if _choir_finished>>
+              <<switch _choir_shift.mass>>
+                <<case 'Temple Mass Fallen Angel'>><<purity 70>><<trauma 6>><<stress 6>><<pain 6>>
+                <<case 'Temple Mass Demon'>><<purity 10>><<trauma 6>><<stress 6>><<pain 6>>
+                <<case 'Temple Mass Angel'>><<purity 10>><<trauma -18>><<stress -18>>
+                <<default>><<purity 10>>
+              <</switch>>
+              <<if $Temple.choir.lead>><<earnFeat 'Deadwood Reblooms Choir Lead'>><</if>>
+              <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Choir Mass' _choir_shift.mass>>
+            <<else>>
+              <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Choir Mass'>>
+            <</if>>
           <</if>>
         <<else>>
           <<if $nextPassage>><<endevent>><</if>>
@@ -66,16 +78,15 @@
   <</capture>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-temple-choir-mass-effects'>>
-  <!-- 仅在 finish 成功时结算完整弥撒效果，沿用原版优先级，重绘不重发。 -->
-  <<if $angel gte 6>>
-    <<purity 10>><<trauma -18>><<stress -18>><<gpurity>><<lltrauma>><<llstress>>
-  <<elseif $fallenangel gte 2>>
-    <<purity 70>><<trauma 6>><<stress 6>><<pain 6>><<gggpurity>><<gtrauma>><<gstress>><<gpain>>
-  <<elseif $demon gte 6>>
-    <<purity 10>><<trauma 6>><<stress 6>><<pain 6>><<gpurity>><<gtrauma>><<gstress>><<gpain>>
-  <<else>>
-    <<purity 10>><<gpurity>>
+<<widget 'deadwood-reblooms-temple-choir-ledger'>>
+  <<if $Temple?.choir.serviceDay is Time.days and $Temple.choir.shift?.done and $Temple.choir.shift.mass is $passage>>
+    <<language>>
+      <<option 'EN'>>
+        As the congregation leaves, Jordan turns the allowance book towards you. Your name is there beside today's hymns. <<if $Temple.choir.shift.score gte 5>>"They came in together on that last line. Did you hear it, child?"<<else>>"Listen for the singer beside you next time, child. They'll give you your note."<</if>>
+      <<option 'CN'>>
+        信众陆续起身。约旦把津贴簿转向你，今天的曲目旁写着你的名字。<<if $Temple.choir.shift.score gte 5>>“听见了吗，孩子？最后那句，你们是一起开口的。”<<else>>“孩子，下回听听身边那一位。跟着那声起头就好。”<</if>>
+    <</language>>
+    <br><<lanSwitch 'Choir allowance: ' '本次唱诗津贴：'>><span class='gold'><<printmoney $Temple.choir.shift.bonus>></span><br><br>
   <</if>>
 <</widget>>
 
@@ -223,7 +234,7 @@
 <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Temple Choir Mass
-<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
 <<if maplebirch.get('Temple')?.choir?.active and $Temple.choir.shift.round lt 3>>
   <<if $Temple.choir.shift.round gt 0>>
     <<switch $Temple.choir.shift.result>>
@@ -239,15 +250,10 @@
     <<case 0>>
       <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-presence 'opening'>><</if>>
       <<language>><<option 'EN'>>The congregation settles into the pews. Jordan closes the doors and signals the opening hymn. Its first long phrase leaves little room to breathe. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>><<option 'CN'>>信众在长椅上坐定。约旦关好门，示意开始唱开场赞美诗。开头的一句很长，换气的空隙不多。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>><</language>>
-      <<if $angel gte 6>>
-        <br><br><<language>><<option 'EN'>>Jordan reads holy scripture. <<His>> melodic voice calms you. You feel serene.<<option 'CN'>>约旦开始读圣典。<<His>>悠扬的声音使你平静。你感到很宁静。<</language>>
-      <<elseif $fallenangel gte 2 or $demon gte 6>>
-        <br><br><<language>><<option 'EN'>>Jordan reads holy scripture. <<His>> words are violent and accusing.<<option 'CN'>>约旦开始读圣典。<<His>>话语仿佛充满暴力和指责。<</language>>
-      <</if>>
     <<case 1>>
-      <<language>><<option 'EN'>>Jordan finishes the reading and turns towards the choir. The response begins softly, with a higher phrase halfway through. You have a moment to take your breath.<<option 'CN'>>约旦读完经文，转向唱诗班。答唱轻声起头，中段的音会抬高一些。你还有片刻可以换气。<</language>>
+      <<language>><<option 'EN'>>Jordan raises a hand for the response. The response begins softly, with a higher phrase halfway through. You have a moment to take your breath.<<option 'CN'>>约旦朝唱诗班抬起手，示意大家答唱。答唱轻声起头，中段的音会抬高一些。你还有片刻可以换气。<</language>>
     <<case 2>>
-      <<language>><<option 'EN'>>A child rustles the prayer book as the final hymn begins. The congregation joins in. You must listen carefully to keep the choir together beneath their uneven voices.<<option 'CN'>>结束赞美诗开始时，一个孩子把祈祷书翻得沙沙响。信众也加入歌唱。你得仔细听，在参差的声音下稳住唱诗班的节奏。<</language>>
+      <<language>><<option 'EN'>>A child turns a page too soon as you begin the last verse. The congregation joins in. You must listen carefully to keep the choir together beneath their uneven voices.<<option 'CN'>>你们正要唱最后一节，一个孩子已经翻过了页。信众也加入歌唱。你得仔细听，在参差的声音下稳住唱诗班的节奏。<</language>>
   <</switch>><br><br>
   <<language>>
     <<option 'EN'>>
@@ -289,97 +295,6 @@
     <</lanLink>><br>
   <</capture>>
   <<language>><<option 'EN'>><span class='red'>Leaving before the final hymn earns no allowance bonus for this service. You cannot restart today's service.</span><<option 'CN'>><span class='red'>未唱完结束赞美诗就离开，本次不增加津贴，今天也不能重新参加唱诗。</span><</language>>
-<<elseif maplebirch.get('Temple')?.choir and $Temple.choir.serviceDay is Time.days
-    and $Temple.choir.shift?.round is 3 and (maplebirch.get('Temple')?.choir.active or $Temple.choir.shift.done)>>
-  <!-- 只结算一次，正文、领唱许可与同伴回应在重绘后仍可查看。 -->
-  <<set _choirWasLead to $Temple.choir.lead>>
-  <<set _choirFinished to maplebirch.get('Temple')?.choir.finish()>>
-  <<if _choirFinished>>
-    <<if $Temple.choir.lead>><<earnFeat 'Deadwood Reblooms Choir Lead'>><</if>>
-    <<grace 2>>
-    <<if $Temple.choir.shift.score gte 5>><<npcincr Jordan love 1>><</if>>
-  <</if>>
-  <<language>>
-    <<option 'EN'>>
-      <<if $Temple.choir.shift.result is 'clear'>>
-        The final chord settles cleanly.
-      <<elseif $Temple.choir.shift.result is 'unsteady'>>
-        Your last note falters, but the choir carries it to the end.
-      <<else>>
-        You lose the final line and close your book as the others finish.
-      <</if>>
-      Jordan dismisses the congregation, then calls you over.
-    <<option 'CN'>>
-      <<if $Temple.choir.shift.result is 'clear'>>
-        最后一个和弦稳稳落下。
-      <<elseif $Temple.choir.shift.result is 'unsteady'>>
-        你的尾音有些摇晃，唱诗班陪着你把它唱完。
-      <<else>>
-        你没能跟住最后一句，等其他人唱完才合上书。
-      <</if>>
-      约旦送走信众，随后示意你过来。
-  <</language>><<if _choirFinished>><<deadwood-reblooms-temple-choir-mass-effects>><</if>><<gtiredness>><<if $Temple.choir.shift.result is 'lost'>><<gstress>><<else>><<lstress>><</if>><<deadwood-reblooms-singing-gain>><br><br>
-  <<if $Temple.choir.shift.score gte 5>>
-    <<language>>
-      <<option 'EN'>>
-        <<if $Temple.choir.services is 1>>
-          "Did you hear them come in after you? Keep listening for that, my child," Jordan says. <<nnpc_He 'Jordan'>> shows you your attendance and the amount you've earned in the allowance ledger.
-        <<else>>
-          Jordan turns to the page with your name. "Thank you, child." <<He>> adds today's date beneath the earlier entries.
-        <</if>>
-      <<option 'CN'>>
-        <<if $Temple.choir.services is 1>>
-          “听见他们接在你后面唱了吗？孩子，下次也这样听。”约旦把津贴账册翻给你看，出勤旁边写着你应领的那一份。
-        <<else>>
-          约旦翻到记着你名字的一页。“辛苦了，孩子。”<<He>>在先前的记录下面添上今天的日期。
-        <</if>>
-    <</language>><<glove>>
-  <<else>>
-    <<language>>
-      <<option 'EN'>>
-        <<if $Temple.choir.services is 1>>
-          "Follow the quieter line until you're sure of the entrance," Jordan says. "You finished the service, child." <<He>> shows you the attendance entry and records your choir earnings beside it.
-        <<else>>
-          Jordan glances at the book closed in your hands. "Rest your voice, child." <<He>> enters today's service beside your name.
-        <</if>>
-      <<option 'CN'>>
-        <<if $Temple.choir.services is 1>>
-          “先跟着较轻的声部唱，等起句有把握了再说。”约旦说，“孩子，你唱完了弥撒。”<<He>>指给你看出勤记录，在旁边记下唱诗加款。
-        <<else>>
-          约旦看了看你手中合上的祈祷书。“先歇歇嗓子，孩子。”<<He>>在你的名字旁记下今天的出勤。
-        <</if>>
-    <</language>>
-  <</if>><br><br>
-  <<language>>
-    <<option 'EN'>>
-      This service adds <span class='gold'><<printmoney $Temple.choir.shift.bonus>></span> to your temple allowance. <span class='teal'>Collect it after a successful monthly examination. Unpaid choir earnings remain on the ledger.</span>
-    <<option 'CN'>>
-      本次唱诗为神殿津贴增加 <span class='gold'><<printmoney $Temple.choir.shift.bonus>></span>。<span class='teal'>月度检查通过后领取，未领的唱诗加款会留在账册上。</span>
-  <</language>><<ggrace>>
-  <<if $Temple.choir.lead>>
-    <br><br>
-    <<language>>
-      <<option 'EN'>>
-        <<if !_choirWasLead>>
-          <span class='green'>"You may lead a response,"</span> Jordan adds. "Watch for my signal. The others will answer you."
-        <<elseif $Temple.choir.shift.score gte 5>>
-          "They were listening for you," Jordan says. "Leave them enough breath to answer." <<He>> hands you the opening hymn to put away with the others.
-        <<else>>
-          "Even when you lead, you need to listen," Jordan says. "Take the opening more slowly next time."
-        <</if>>
-      <<option 'CN'>>
-        <<if !_choirWasLead>>
-          约旦又补了一句，<span class='green'>“你可以领唱答唱。”</span>“看我的示意，其他人会接你的声音。”
-        <<elseif $Temple.choir.shift.score gte 5>>
-          “他们都在听你的起音，”约旦说，“也要给他们留出答唱的气息。”<<He>>把开场赞美诗递给你，让你和其他书一起收好。
-        <<else>>
-          “领唱时也得听其他人的声音，”约旦说，“下次起头，再慢一些。”
-        <</if>>
-    <</language>>
-  <</if>>
-  <br><br>
-  <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-presence>><</if>>
-  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><<endevent>><</lanLink>><br>
 <<else>>
   <<if $worn.face.type.includes('gag')>>
     <<lanSwitch 'You cannot sing with your mouth covered.' '嘴被堵着，你没法开口唱歌。'>><br><br>

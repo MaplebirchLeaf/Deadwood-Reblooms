@@ -7,17 +7,10 @@ export default function Temple(core: typeof maplebirch): void {
   const temple = core.get('Temple');
   const romance = core.get('Romance');
   if (temple || romance) {
-    // 只在原版祈祷或弥撒菜单开放时插入神殿入口。
+    // 只在原版祈祷菜单开放时插入神殿入口。
     core.tool.inject({
       locationPassage: {
-        Temple: [
-          { src: '<<templeicon "pray">>', applybefore: "<<set _temple_menu to 'pray'>>", expected: 1 },
-          {
-            src: '<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and $daily.massAttended isnot 1 and $exposed lte 0 and C.npc.Jordan.init is 1>>',
-            applyafter: "<<set _temple_menu to 'mass'>>",
-            expected: 1
-          }
-        ]
+        Temple: [{ src: '<<templeicon "pray">>', applybefore: "<<set _temple_menu to 'pray'>>", expected: 1 }]
       },
       widgetPassage: {
         // 只添加候选项，睡眠与强制事件仍由原版结算。
