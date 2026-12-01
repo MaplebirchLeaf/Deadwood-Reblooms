@@ -19,7 +19,7 @@ export default class PropertyStaff {
   ) {}
 
   public get selected(): StaffRole {
-    return V.Finance.real_estate.staff_role ?? 'housekeeper';
+    return V.Finance.real_estate.staff_role;
   }
 
   public get book(): boolean {

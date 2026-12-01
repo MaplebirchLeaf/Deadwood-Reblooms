@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 import Cheats from './DeadwoodReblooms/Cheats';
 import Debug from './DeadwoodReblooms/Debug';
 import Tips from './DeadwoodReblooms/Tips';
@@ -17,8 +16,7 @@ export default function (maplebirch: MaplebirchCore) {
   Traits(maplebirch);
   Science(maplebirch);
 
-  wrap(
-    maplebirch,
+  maplebirch.tool.wrap(
     'rng',
     function (next) {
       if (this.args.at(-1) !== 'deadwood') return next();

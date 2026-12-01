@@ -78,7 +78,8 @@ class DeadwoodReblooms extends Module {
     } catch (error) {
       this.log('Failed to initialise Deadwood module settings', 'ERROR', error);
     }
-    V2.init(this.core);
+    const archive = new V2(this.fields, name => this.core.SugarCube.Story.has(name));
+    Module.restore(this.core, variables => archive.variables(variables));
     this.baileyRent.preInit();
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {
       exact: true,

@@ -35,7 +35,7 @@ export default class Fuel {
 
   public quote(id: string, new_can: boolean): { litres: number; price: number } | null {
     if (!this.garages.some(property => property.id === id)) return null;
-    const store = this.transport.state.fuel_stores?.[id] ?? { cans: 0, litres: 0 };
+    const store = this.transport.state.fuel_stores[id] ?? { cans: 0, litres: 0 };
     if (new_can && store.cans >= terms.garage_cans) return null;
     const litres = new_can ? terms.can_capacity : Math.round((store.cans * terms.can_capacity - store.litres) * 100) / 100;
     if (litres <= 0) return null;
@@ -47,7 +47,7 @@ export default class Fuel {
     const order = this.quote(id, new_can);
     if (!order || !this.transport.canPay(order.price)) return false;
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${order.price} 'transport'>>`);
-    const store = ((this.transport.state.fuel_stores ??= {})[id] ??= { cans: 0, litres: 0 });
+    const store = (this.transport.state.fuel_stores[id] ??= { cans: 0, litres: 0 });
     if (new_can) store.cans++;
     store.litres = Math.round((store.litres + order.litres) * 100) / 100;
     this.transport.state.notice = 'delivered';

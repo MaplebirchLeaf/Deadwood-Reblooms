@@ -1,4 +1,3 @@
-import { wrap } from '../../compat/Framework';
 import wine from '../../assets/countryside/orchard/winery.json';
 
 /** 原版厨房、库存和手持礼物共用目录，停用某项玩法也能用完已有食物。 */
@@ -11,7 +10,7 @@ export default class Food {
     });
 
     // 原版送礼把菜名传给 wearProp，模组的手持图按食物 ID 命名。
-    wrap(core, 'wearProp', function (next) {
+    core.tool.wrap('wearProp', function (next) {
       const gift = V.gift;
       if (typeof gift === 'string' && (gift === 'onion_oatcake' || gift === 'braised_tench' || gift.startsWith('deadwood_reblooms_'))) {
         const item = setup.foodstuff[gift];
@@ -54,6 +53,32 @@ export default class Food {
         ingredient_alternatives: { normal: { sugar: ['honey'] } }
       },
       food: { tags: [], nutrition: { satiety: 8, hydration: -1, portable: true } }
+    });
+
+    const apricot = chinese ? '杏子' : 'apricot';
+    const juice = chinese ? '杏汁' : 'apricot juice';
+    foodstuff.add('deadwood_reblooms_apricot', {
+      name: apricot,
+      singular: apricot,
+      plural: chinese ? apricot : 'apricots',
+      icon: 'apricot.png',
+      category: 'fruit',
+      kitchen_item_type_icon: 'recipe-fruit.png',
+      prop_folder: 'tending',
+      shop: { sell_price: 75 },
+      food: { tags: [], nutrition: { satiety: 8, hydration: 11, portable: true } }
+    });
+    foodstuff.add('deadwood_reblooms_apricot_juice', {
+      name: juice,
+      singular: chinese ? juice : 'glass of apricot juice',
+      plural: chinese ? juice : 'glasses of apricot juice',
+      icon: 'apricot-juice.png',
+      category: 'dish',
+      kitchen_item_type_icon: 'recipe-food.png',
+      prop_folder: 'drink',
+      shop: { sell_price: 150 },
+      recipe: { recipe_name: juice, difficulty: 1, cook_minutes: 15, servings: 1, ingredients: ['deadwood_reblooms_apricot', 'sugar'] },
+      food: { tags: ['drink'], nutrition: { satiety: 5, hydration: 34, portable: true } }
     });
 
     for (const recipe of wine.recipes) {

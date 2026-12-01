@@ -65,8 +65,7 @@ export default class Phone {
   }
 
   public has(name: string): boolean {
-    const state = this.state;
-    if (!state?.contacts.includes(name) || !this.contacts.get(name)) return false;
+    if (!this.state?.contacts.includes(name) || !this.contacts.get(name)) return false;
     const introduction = this.introduction(name);
     return !introduction || introduction.sent_at <= Time.date.timeStamp;
   }

@@ -26,7 +26,7 @@ export default function Phone(core: typeof maplebirch): void {
       incoming: () => {
         const project = V.LifeSimulation.history_project;
         const delivered = project.lake_notes_at;
-        if (!delivered || life.school.lakeSketch !== 'delivered' || project.draft || C.npc.Winter.state !== 'active' || Time.hour < 15 || Time.hour >= 18) return;
+        if (!delivered || life.school.exhibition.sketch !== 'delivered' || project.draft || C.npc.Winter.state !== 'active' || Time.hour < 15 || Time.hour >= 18) return;
         if (new DateTime(delivered).dayDifference(Time.date) !== 0 || ['school', 'museum'].includes(V.location)) return;
         if (phone.sms.thread('Winter').some(message => message.topic === 'notes' && message.reply === 'sources' && message.sent_at < delivered))
           return { key: 'exhibition-' + delivered, line: 'label' };

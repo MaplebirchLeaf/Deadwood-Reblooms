@@ -24,6 +24,53 @@ export default class RobinRent extends Shared {
     return Math.max(0, Number(V.robindebt) || 0) * this.due;
   }
 
+  public get firstFightDue(): boolean {
+    return V.robinpaid === 1 && V.bus === 'home' && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14 || V.rentThug?.anger >= 4);
+  }
+
+  public get shortfall(): number {
+    const bank = this.finance?.state?.bank;
+    return Math.max(0, V.rentMoney + (V.babyRent || 0) - V.money - (bank?.bailey_knows_account ? bank.balance : 0));
+  }
+
+  public get aid(): 'pay' | 'short' | 'hesitates' | undefined {
+    if (
+      !V.Romance?.robin ||
+      !this.robinAvailable ||
+      C.npc.Robin.state !== 'active' ||
+      this.state.bailey_defeated ||
+      this.finance?.orphanage.pcFree ||
+      (V.bus !== 'home' && V.phase2 !== 'thug') ||
+      this.firstFightDue ||
+      V.combat ||
+      V.possessed ||
+      V.replayScene ||
+      V.statFreeze ||
+      V.frozenValues ||
+      V.nextPassage ||
+      V.nextPassageCheck ||
+      window.isPregnancyEnding() ||
+      // DoLX 以通胀、押金和 HBSC 计算当场应付额。
+      'inflation' in setup
+    )
+      return;
+    // 早就约好反抗的催租场景已有独立选项。
+    if (V.phase2 !== 'thug' && this.canFight) return;
+    const shortfall = this.shortfall;
+    if (shortfall <= 0) return;
+    const location = window.getRobinLocation();
+    if (location !== 'orphanage' && (location !== 'sleep' || this.finance?.realEstate.residenceOf('Robin'))) return;
+    const { love, dom, trauma } = C.npc.Robin;
+    if (!this.state.both_rent && love < (window.isLoveInterest('Robin') ? 40 : 60)) return;
+    if (trauma >= 40 || (!this.state.both_rent && dom < 30)) return 'hesitates';
+    return this.canSpend(shortfall / 100) ? 'pay' : 'short';
+  }
+
+  /** 金额和租金阶段须与出价时一致，实际扣租交回原版。 */
+  public coverShortfall(amount: number, stage: number): boolean {
+    return V.rentStage === stage && this.shortfall === amount && this.aid === 'pay' && this.spend(amount / 100);
+  }
+
   public get canAcceptSelfRent(): boolean {
     return (
       this.robinAvailable &&

@@ -1,6 +1,6 @@
 ### School
 
-Attendance exemptions clear truancy records; prefects and presidents handle school affairs (you can hold both).
+An attendance pass stops absences from adding to your truancy record. Classroom rules for arriving late still apply, including any excuse for that lesson from the school nurse. You can hold the pass and serve as both prefect and president.
 
 - **Attendance exemption**: Reach A\* in all four subjects and overall, then apply to Leighton on a school day (needs 10 affection with Leighton or prior blackmail). Get Bailey's signature (orphanage 07:00–09:00, usually three consecutive paid rent weeks; Barb Street flat if Bailey left) and return the form to the headteacher's office.
 - **Prefect**: Reach **ideal student** (teachers) and at least **cool** (students) in the Social panel, plus 10 Leighton affection or prior blackmail, then apply in the headteacher's office. Patrol the front courtyard at 07:00–09:00 on school days (once daily); detention becomes optional after appointment.

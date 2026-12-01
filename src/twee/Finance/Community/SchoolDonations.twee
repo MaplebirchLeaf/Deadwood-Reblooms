@@ -78,18 +78,20 @@
 
 <<widget 'deadwood-reblooms-school-donation-school'>><<silently>>
   <<set _school_donation to maplebirch.get('Finance').donations.school>>
-  <<set _school_links to new maplebirch.tool.link()>><<run _school_links.detect()>>
-  <<set _school_practice to _school_donation.canPractice and Time.hour * 60 + Time.minute + 16 lte 17 * 60>>
-  <<set _school_show to !$combat and !$possessed and !$nextPassageCheck and !$replayScene and !$statFreeze and _school_links.links.some(link => link.getAttribute('data-passage') === 'Hallways') and ((_school_donation.funded and _school_donation.ready) or _school_practice)>>
+  <<set _school_show to !$combat and !$possessed and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues and _school_donation.ready>>
 <</silently>><<if _school_show>>
-    <<if _school_donation.funded and _school_donation.ready>>
-      <<language>>
-        <<option 'EN'>>
-          A notice beside the library desk lists new laboratory equipment and teaching supplies. <<if maplebirch.get('Finance').donations.state.named.school gt 0>>Your name appears among the donors.<<else>>A line at the bottom thanks the anonymous contributors.<</if>> Through the open storeroom door, you can see boxes of exercise books and neatly packed slides.
-        <<option 'CN'>>
-          图书馆柜台旁的告示列出了新购置的实验器材和教学用品。<<if maplebirch.get('Finance').donations.state.named.school gt 0>>你的名字也列在资助者之中。<<else>>告示末尾还有一句对匿名捐赠者的感谢。<</if>>透过储物间敞开的门，你看见一箱箱练习本和整齐包装的载玻片。
-      <</language>><br>
-    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        A notice beside the library desk lists new laboratory equipment and teaching supplies. <<if maplebirch.get('Finance').donations.state.named.school gt 0>>Your name appears among the donors.<<else>>A line at the bottom thanks the anonymous contributors.<</if>> Through the open storeroom door, you can see boxes of exercise books and neatly packed slides.
+      <<option 'CN'>>
+        图书馆柜台旁的告示列出了新购置的实验器材和教学用品。<<if maplebirch.get('Finance').donations.state.named.school gt 0>>你的名字也列在资助者之中。<<else>>告示末尾还有一句对匿名捐赠者的感谢。<</if>>透过储物间敞开的门，你看见一箱箱练习本和整齐包装的载玻片。
+    <</language>><br>
+    <<switch _school_donation.state.classroom>>
+      <<case 'lab'>>
+        <<if !_school_donation.state.classroom_note>><<lanSwitch 'Someone has pinned up a scrap from a science exercise book. Please focus the lens before you call Sirris over.' '有人从科学练习本上撕了张纸钉在告示板上：请先对好焦，再叫西里斯老师。'>><br><</if>>
+      <<case 'photo'>><<lanSwitch 'Your photograph is pinned over the delivery list. One corner has curled up. A classmate lifts it to see how many microscopes the school actually bought.' '你的照片钉在采购清单上，卷起了一角。一个同学掀起照片，想看看学校到底买了几台显微镜。'>><br>
+    <</switch>>
+    <<deadwood-reblooms-school-donation-slide>>
     <<deadwood-reblooms-school-donation-practice-link>>
 <</if>><</widget>>
 
@@ -337,11 +339,11 @@
           <<replace '#deadwood-reblooms-school-followup'>>
             <<language>>
               <<option 'EN'>>
-                "The classes can work in smaller groups now. Fewer students waiting for a turn at the equipment." Leighton shows you a short note from the science department. Extra exercise books have reached the classrooms, too.
+                "We've always offered practical science," Leighton says. "Rather more pupils get to do the practical part now." In the science teacher's note, one line is underlined. This time everyone drew what they saw down the microscope.
                 <<if maplebirch.get('Finance').donations.school.state.accounts is 'corrected' or maplebirch.get('Finance').donations.school.state.equipment is 'replaced'>><br><br>"The changes you requested have been dealt with." <<He>> puts the note away rather precisely. "I trust that meets your expectations."<<else>><br><br>"It has been well received." <<He>> closes the file with a smile. "A project worth continuing, I think."<</if>>
                 <<if $headblackmailed is 1>><br><br>"This arrangement is working," <<he>> adds. "I suggest we keep our dealings on this footing."<<else>><br><br>"If you hear of anyone else interested in supporting the school, do send them to me."<</if>>
               <<option 'CN'>>
-                “现在能分成更小的组做实验了。等着轮到自己用器材的学生也少了。”礼顿给你看科学教研组的一张简报。新增的练习本也已经分到教室。
+                “我们一直开实验课。”礼顿说，“现在能动手的学生多了些。”科学老师的便条上有一行画了线。这回，每个人画的都是自己在显微镜里看到的东西。
                 <<if maplebirch.get('Finance').donations.school.state.accounts is 'corrected' or maplebirch.get('Finance').donations.school.state.equipment is 'replaced'>><br><br>“你要求修改的地方已经处理好了。”<<He>>把简报收得格外整齐。“想必达到了你的要求。”<<else>><br><br>“反响不错。”<<He>>笑着合上档案夹。“我想，这是个值得继续做的项目。”<</if>>
                 <<if $headblackmailed is 1>><br><br>“这样的安排行得通。”<<He>>又说。“我建议，以后的往来也按这个方式来。”<<else>><br><br>“如果你听说还有人愿意支持学校，请让他们来找我。”<</if>>
             <</language>><br><br>

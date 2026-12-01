@@ -145,7 +145,7 @@
   <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or _shrine.scene isnot _shrine_scene or _shrine.step isnot _shrine_previous>><<exit>><</if>>
   <<set $_shrine_pages to { intro: 'Deadwood Reblooms Raven Shrine Intro', work: 'Deadwood Reblooms Raven Shrine Work', tea: 'Deadwood Reblooms Raven Shrine Tea', walk: 'Deadwood Reblooms Raven Shrine Walk', talk: 'Deadwood Reblooms Raven Shrine Talk', kiss: 'Deadwood Reblooms Raven Shrine Together', feelings: 'Deadwood Reblooms Raven Shrine Feelings' }>>
   <<if $passage isnot $_shrine_pages[_shrine_scene] and !(_shrine_scene is 'intro' and $passage is 'Deadwood Reblooms Raven Shrine')>><<exit>><</if>>
-  <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'formal'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
+  <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'formal', 'lap'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
   <<if _shrine_scene is 'tea' and ['learn', 'joke', 'watch'].includes(_shrine_previous)>>
     <<if !['keep', 'return_paper'].includes($_shrine_reply)>><<exit>><</if>>
   <<elseif _shrine_previous isnot '' or !$_shrine_replies[_shrine_scene]?.includes($_shrine_reply)>><<exit>>
@@ -153,6 +153,7 @@
   <<if _shrine_scene is 'work' and $_shrine_reply isnot 'company' and pcAreArmsBound('any')>><<exit>><</if>>
   <<if _shrine_scene is 'intro' and $_shrine_reply isnot 'quiet' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
   <<if $_shrine_reply is 'hand' and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
+  <<if _shrine_scene is 'talk' and $_shrine_reply is 'lap' and (_shrine.topic isnot 'personal' or !isLoveInterest('Tsukihan') or !hasSexStat('exhibitionism', 2))>><<exit>><</if>>
   <<if _shrine_scene is 'kiss' and ['kiss', 'hug'].includes($_shrine_reply) and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
   <<if _shrine_scene is 'kiss' and $_shrine_reply is 'kiss' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
   <<if _shrine_scene is 'feelings' and (C.npc.Tsukihan.love lt 100 or $daily.no_sing or $worn.face.type.includes('gag') or $_shrine_reply is 'friend' and isLoveInterest('Tsukihan'))>><<exit>><</if>>
@@ -160,6 +161,8 @@
   <!-- 任性衡量是否惯着小脾气。亲密互动的好感与欲望单独结算。 -->
   <<if _shrine_scene is 'talk' and $_shrine_reply is 'formal'>>
     <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom - 2, 0, 100)>>
+  <<elseif _shrine_scene is 'talk' and $_shrine_reply is 'lap'>>
+    <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100), C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) + 3, 0, 100)>>
   <<elseif _shrine_scene is 'tea' and $_shrine_reply is 'joke'>>
     <<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 1, 0, 100)>>
   <</if>>

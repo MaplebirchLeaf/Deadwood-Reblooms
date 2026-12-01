@@ -79,14 +79,18 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       'Wolf Relax': [{ src: '<<if canGiftFood("Black Wolf")>>', applybefore: "<<deadwood-reblooms-rural-invite 'Black Wolf'>>", expected: 1 }],
       'Domus Street': [{ src: '<<homeicon>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t\t', expected: 1 }],
       'Barb Street': [{ src: '<<if Time.openingHours(1)>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t', expected: 1 }],
-      'High Street': [{ src: '<<if Time.dayState is "night" and Time.hour isnot 21>>', applybefore: '<<deadwood-reblooms-property-street>>\n\t\t', expected: 1 }],
+      'High Street': [
+        { src: '<<if Time.dayState is "night" and Time.hour isnot 21>>', applybefore: '<<deadwood-reblooms-property-street>><<deadwood-reblooms-venue-return-car "high">>\n\t\t', expected: 1 }
+      ],
+      'Shopping Centre': [{ src: '<<if $edenshopping is 0', applybefore: '<<deadwood-reblooms-shopping-browse>>\n\t\t\t', expected: 1 }],
       'Cliff Street': [
         {
           src: '<<if $scienceproject is "ongoing" and $scienceprojectdays is 0 and Time.dayState is "day" and $exposed lte 0>>',
-          applybefore: '<<deadwood-reblooms-property-street>>\n\t\t',
+          applybefore: '<<deadwood-reblooms-property-street>><<deadwood-reblooms-venue-return-car "cliff">>\n\t\t',
           expected: 1
         }
       ],
+      'Ocean Breeze': [{ src: '<<if Time.openingHours() and $exposed lt 1 and $daily.cafeEaten', applybefore: '<<deadwood-reblooms-cafe-seated>>\n', expected: 1 }],
       'Danube Street': [
         // DoLP 的精品店复用同一条件。只在温泉图标前插入住宅入口。
         {

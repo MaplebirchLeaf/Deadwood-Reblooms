@@ -1,4 +1,3 @@
-import { wrap } from '../../compat/Framework';
 import OrchardView from './Orchard/View';
 import Kitchen from './Orchard/Kitchen';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
@@ -118,7 +117,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
 
   // 保留原版宏的参数、输出和逻辑，只在采摘成功或花园取得酸橙后检查种源。
   for (const name of ['tending_pick', 'wearProp'] as const) {
-    wrap(maplebirch, name, function (next) {
+    maplebirch.tool.wrap(name, function (next) {
       const type = this.args[0];
       const before = V.foodstuff[type]?.amount ?? 0;
       const result = next();

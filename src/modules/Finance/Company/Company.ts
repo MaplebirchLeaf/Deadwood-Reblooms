@@ -320,7 +320,7 @@ export default class Company {
       !['fallen', 'kicked'].includes(V.avery_fate)
     ) {
       if (avery.rage > 0) this.finance.core.SugarCube.Wikifier.wikifyEval('<<npcincr Avery rage -1>>');
-      const lastDomDay = shareholders.state.last_dom_day ?? -1;
+      const lastDomDay = shareholders.state.last_dom_day;
       const domChange = Math.min(1, Math.max(0, avery.dom - (controller ? 25 : 50)));
       // 董事与控股共用七天限额，身份升级或暂时失效都不重置，已有低值不会反抬。
       if (domChange > 0 && (lastDomDay < 0 || day >= lastDomDay + 7)) {

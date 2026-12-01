@@ -1,6 +1,6 @@
 # Getting started
 
-- **Version and dependencies**: Targets **DoL 0.5.13.8** and requires **Maplebirch Framework 5.6.1 or later**, plus loader-listed dependencies (use matching mod releases for older game versions).
+- **Version and dependencies**: Targets **DoL 0.5.13.8** and requires **Maplebirch Framework 5.6.4 or later**, plus loader-listed dependencies (use matching mod releases for older game versions).
 - **Modules**: Toggle modules in the guide contents, save and reload (disabling a parent disables dependants; enabling a child enables required dependencies). Module toggles save in this browser; character progress and assets save in your save file.
 
 ## Where to look

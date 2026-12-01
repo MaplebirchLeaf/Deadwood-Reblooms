@@ -47,6 +47,23 @@
 <<if $passage is 'Smuggler Pub Wren Approach' and maplebirch.get('StreetLife')?.heist.house.withWren>>
   <<socialiseicon 'ask'>><<lanLink ['Tell Wren what Landry offered', '跟伦恩谈谈兰德里的提议'] 'Deadwood Reblooms House Partners'>><</lanLink>><br>
 <</if>>
+<div id='deadwood-reblooms-wren-flirt'></div>
+<<if hasSexStat('promiscuity', 2) and !$daily.deadwoodWrenFlirt>>
+  <<loveicon>><<lanLink ['Lean in close and flirt with Wren', '凑近伦恩调几句情']>>
+    <<if !$daily.deadwoodWrenFlirt>>
+      <<set $daily.deadwoodWrenFlirt to 1>>
+      <<replace '#deadwood-reblooms-wren-flirt'>>
+        <<promiscuity2>><<arousal 350>><<npcincr Wren lust 2>>
+        <<language>>
+          <<option 'EN'>>
+            You lean across the corner of the table until your shoulder brushes Wren’s, letting your fingers trace the rim of <<nnpc_his 'Wren'>> glass. Wren’s gaze drops to your mouth for a beat before curving into an easy grin. “Careful,” Wren murmurs. “Keep looking at me like that and I’ll forget what we’re supposed to be talking about.”
+          <<option 'CN'>>
+            你歪身凑近桌角，肩膀轻轻蹭过伦恩的胳膊，指尖沿着<<nnpc_his 'Wren'>>酒杯边缘慢慢打转。伦恩的视线在你唇边停了一拍，随即扬起一抹懒散的笑。“小心点，”伦恩压低声音，“再这么看我，我可就忘了正事要谈什么了。”
+        <</language>><<garousal>><br><br>
+      <</replace>>
+    <</if>>
+  <</lanLink>><<promiscuous2>><br>
+<</if>>
 
 :: Deadwood Reblooms Casino Prize Case
 <<effects>><<set _heist to maplebirch.get('StreetLife')?.heist, _casino to maplebirch.get('LifeSimulation')?.casino>>
@@ -67,6 +84,14 @@
       <<crimeUp 1500 'thievery'>><<run _casino.leave()>>
     <</if>>
   <</lanLink>><br>
+  <<if _casino.wrenPresent and hasSexStat('promiscuity', 2)>>
+    <<loveicon>><<lanLink ['Flirt with Wren to draw eyes away and slip out with the case', '冲伦恩抛个媚眼引开视线，趁机带走盒子'] $passage>>
+      <<if _heist.gold.takeCase(true)>>
+        <<set _casino.state.banned_night to _casino.night>>
+        <<crimeUp 1500 'thievery'>><<promiscuity2>><<arousal 350>><<npcincr Wren lust 2>><<run _casino.leave()>>
+      <</if>>
+    <</lanLink>><<promiscuous2>><br>
+  <</if>>
   <<socialiseicon>><<lanLink ['Give the case to Marlow', '把盒子递给马洛'] $passage>>
     <<if _heist.gold.takeCase(false)>>
       <<if C.npc.Marlow.love lt 30>><<set C.npc.Marlow.love to Math.min(30, C.npc.Marlow.love + 2)>><</if>>

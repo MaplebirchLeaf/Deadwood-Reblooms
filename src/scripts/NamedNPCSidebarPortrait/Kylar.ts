@@ -88,11 +88,11 @@ export default function (
       ];
       for (const group of groups) {
         const slots = group.slots.filter(slot => slot !== 'lower' || clothes.upper?.name !== 'oversized hoodie');
-        const items = slots.map(slot => ({ slot, item: clothes[slot as keyof typeof clothes] })).filter(entry => entry.item?.index !== undefined);
+        const items = slots
+          .map(slot => ({ slot, item: clothes[slot as keyof typeof clothes] }))
+          .filter((entry): entry is { slot: (typeof slots)[number]; item: NonNullable<(typeof clothes)[keyof typeof clothes]> & { index: number } } => entry.item?.index !== undefined);
         if (items.length !== slots.length) continue;
-        const optionSets = items.map(({ slot, item }) =>
-          item?.index === undefined ? undefined : (setup.clothes[slot as keyof typeof setup.clothes]?.[item.index]?.colour_options as string[] | undefined)
-        );
+        const optionSets = items.map(({ slot, item }) => setup.clothes[slot as keyof typeof setup.clothes]?.[item.index]?.colour_options as string[] | undefined);
         if (optionSets.some(options => !Array.isArray(options) || !options.length)) continue;
         const options = optionSets[0]!.filter(colour => optionSets.every(set => set!.includes(colour)));
         if (!options.length) continue;
@@ -125,9 +125,9 @@ export default function (
           ['upper', clothes.upper],
           ['lower', clothes.lower]
         ] as const
-      ).filter((entry): entry is ['upper' | 'lower', NonNullable<(typeof clothes)['upper']>] => entry[1]?.index !== undefined);
+      ).filter((entry): entry is ['upper' | 'lower', NonNullable<(typeof clothes)['upper']> & { index: number }] => entry[1]?.index !== undefined);
       if (items.length !== 2) return;
-      const optionSets = items.map(([slot, item]) => (item.index === undefined ? undefined : (setup.clothes[slot]?.[item.index]?.colour_options as string[] | undefined)));
+      const optionSets = items.map(([slot, item]) => setup.clothes[slot]?.[item.index]?.colour_options as string[] | undefined);
       if (optionSets.some(options => !Array.isArray(options) || !options.length)) return;
       const options = optionSets[0]!.filter(colour => optionSets.every(set => set!.includes(colour)));
       if (!options.length) return;

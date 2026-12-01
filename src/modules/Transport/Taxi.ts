@@ -73,7 +73,7 @@ export default class Taxi {
   public constructor(private readonly transport: Transport) {}
 
   public get state(): TaxiState {
-    return (this.transport.state.taxi ??= clone(Taxi.defaults));
+    return this.transport.state.taxi;
   }
 
   private get now(): number {

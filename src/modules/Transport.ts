@@ -140,7 +140,7 @@ class Transport extends Module {
   }
 
   public get state(): TransportState {
-    return (V.Transport ??= clone(Transport.defaults));
+    return V.Transport;
   }
 
   public get ready(): boolean {
@@ -397,7 +397,7 @@ class Transport extends Module {
     const outings = this.core.get('Finance')?.realEstate.outings;
     const escort = this.core.get('StreetLife')?.bounties.state.active;
     if (escort?.stage === 'escort' && escort.vehicle === this.vehicle?.id && (taxi || commute || outings?.travelling || this.state.passengers.length)) return false;
-    if (outings?.travelling && (destination !== outings.target || outings.plan?.stage === 'visit' || this.vehicle?.id !== outings.plan?.vehicle)) return false;
+    if (outings?.travelling && (destination !== outings.target || outings.plan?.stage === 'visit' || vehicle.id !== outings.plan?.vehicle || this.vehicleInUse(vehicle.id))) return false;
     const passengers = this.state.passengers.filter(name => this.companions.available.includes(name)).slice(0, this.model!.seats);
     if (commute && !passengers.includes(commute.npc)) return false;
     this.state.passengers = passengers;

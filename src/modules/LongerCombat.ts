@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 import Random from './DeadwoodReblooms/Random';
 type FluidPart = Parameters<typeof maplebirch.npc.fluids.add>[1];
 type FluidType = NonNullable<Parameters<typeof maplebirch.npc.fluids.add>[3]>;
@@ -402,18 +401,18 @@ class LongerCombat {
     });
 
     for (const name of ['combatinit', 'endcombat', 'endevent']) {
-      wrap(this.core, name, next => {
+      this.core.tool.wrap(name, next => {
         const result = next();
         this.reset();
         return result;
       });
     }
-    wrap(this.core, 'orgasm', next => this.orgasm(next));
+    this.core.tool.wrap('orgasm', next => this.orgasm(next));
     const npcOrgasm = (next: () => void, output: ParentNode) => {
       this.npcOrgasm(next);
       this.tidyEjaculation(output);
     };
-    wrap(this.core, 'ejaculation', function (next) {
+    this.core.tool.wrap('ejaculation', function (next) {
       npcOrgasm(next, this.output);
     });
   }

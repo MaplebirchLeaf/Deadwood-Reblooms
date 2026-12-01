@@ -50,8 +50,7 @@
         <<if maplebirch.get('Temple')?.choir?.active and $passage is 'Deadwood Reblooms Temple Choir Mass'
             and $Temple.choir.shift is _choir_shift and _choir_shift.round is _choir_round and Time.days is _choir_day
             and Time.date.timeStamp gte _choir_started + 1200 and (_choir_style isnot 'lead' or $Temple.choir.lead)>>
-          <<set _choir_breath to _choir_round is 0 and $Temple.choir.exercise is 'breath'
-            and $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay lte 2>>
+          <<set _choir_breath to _choir_round is 0 and $Temple.choir.exercise is 'breath' and maplebirch.get('Temple').choir.prepared>>
           <<if maplebirch.get('Temple')?.choir.sing(_choir_style, _choir_round)>>
             <<set _choir_finished to _choir_shift.round is 3 and maplebirch.get('Temple').choir.finish()>>
             <<tiredness `_choir_breath ? 1 : 2`>>
@@ -139,11 +138,11 @@
       <</if>>
   <</language>>
   <<note `lanSwitch('Practice from the last two days helps during mass.', '近两日的练习有助于弥撒唱诗。')` 'teal'>><br><br>
-  <<icon 'temple/hymnbook.png'>>
+  <<icon 'temple/steady-melody.png'>>
   <<deadwood-reblooms-temple-choir-practice-action `['Practise breathing (0:30)', '练习换气 (0:30)']` 'breath'>>
     <<deadwood-reblooms-singing-skill 12>><<tiredness 1>><<stress -3>>
   <</deadwood-reblooms-temple-choir-practice-action>><<gtiredness>><<lstress>><<deadwood-reblooms-singing-gain>> | <span class='lblue'><<lanSwitch 'Less tiring opening hymn' '开场赞美诗更省力'>></span><br>
-  <<icon 'temple/hymnbook.png'>>
+  <<icon 'temple/melody-flourish.png'>>
   <<deadwood-reblooms-temple-choir-practice-action `['Match the pitch (0:30)', '练习音准 (0:30)']` 'pitch'>>
     <<deadwood-reblooms-singing-skill 18>><<tiredness 2>>
   <</deadwood-reblooms-temple-choir-practice-action>><<gtiredness>><<deadwood-reblooms-singing-gain>> | <span class='lblue'><<lanSwitch 'Helps the higher response part' '有助于答唱的高声部'>></span><br>
@@ -262,25 +261,19 @@
     <<option 'CN'>>
       <<if $Temple.choir.services is 0 and $Temple.choir.shift.round is 0>>跟着大家的旋律唱比较容易。若有把握，也可以试试和声。<br><br><</if>>
       当前表现：<span class='gold'><<= $Temple.choir.shift.score>></span> 分。
-  <</language>>
-  <<if $Temple.choir.shift.round is 0>>
-    <<note `lanSwitch('Recent practice helps. Tiredness and alcohol hinder your singing.', '近期练习有帮助，疲劳和醉酒会妨碍发挥。')` 'teal'>>
-  <</if>>
-  <<if $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay gte 0 and Time.days - $Temple.choir.practiceDay lte 2>>
+  <</language>><br>
+  <<if maplebirch.get('Temple').choir.prepared>>
     <<if $Temple.choir.exercise is 'breath' and $Temple.choir.shift.round is 0>>
-      <<note `lanSwitch('Remembering the breathing points will make this long hymn less tiring.', '记着练过的换气处，这段长赞美诗会唱得更省力。')` 'teal'>>
+      <span class='teal'><<lanSwitch 'You remember where to breathe. The long hymn should be less tiring.' '你记得在哪儿换气。这段唱起来会省力些。'>></span><br>
     <<elseif $Temple.choir.exercise is 'pitch' and $Temple.choir.shift.round is 1>>
-      <<note `lanSwitch('The higher phrase is familiar from practice. It will help if you try the harmony or lead.', '高声部的乐句已经练过，尝试和声或领唱时更有把握。')` 'teal'>>
+      <span class='teal'><<lanSwitch 'You practised the higher phrase. You could try harmony or lead.' '高的那一句你练过，可以试试和声或领唱。'>></span><br>
     <<elseif $Temple.choir.exercise is 'choir' and $Temple.choir.shift.round gt 0
         and ($Temple.choir.shift.round is 2 or ['unsteady', 'lost'].includes($Temple.choir.shift.result))>>
-      <<note `lanSwitch('You remember the other parts. Following or harmonising will help you stay with them.', '你记得其他声部的起落。跟唱或和声时，更容易和大家唱在一起。')` 'teal'>>
+      <span class='teal'><<lanSwitch 'You remember the other parts. Following or harmonising should be easier.' '你记得别的声部怎么唱，跟唱或和声都更容易合上。'>></span><br>
     <</if>>
-  <</if>>
-  <<if $Temple.choir.services is 0 and $Temple.choir.shift.round is 0>>
-    <<note `lanSwitch('Clear verse: 2 points, or 3 when leading. Unsteady verse: 1 point.', '稳稳唱完得 2 分，领唱得 3 分，勉强跟上得 1 分。')` 'teal'>>
-  <</if>><br><br>
-  <<icon 'temple/choir.png'>><<deadwood-reblooms-temple-choir-round 'follow' `['Follow the melody (0:20)', '跟着大家的旋律唱 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
-  <<icon 'temple/choir.png'>><<deadwood-reblooms-temple-choir-round 'harmony' `['Try a harmony part (0:20)', '尝试和声 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
+  <</if>><br>
+  <<icon 'temple/steady-melody.png'>><<deadwood-reblooms-temple-choir-round 'follow' `['Follow the melody (0:20)', '跟着大家的旋律唱 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
+  <<icon 'temple/melody-flourish.png'>><<deadwood-reblooms-temple-choir-round 'harmony' `['Try a harmony part (0:20)', '尝试和声 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
   <<if $Temple.choir.lead>>
     <<icon 'temple/choir.png'>><<deadwood-reblooms-temple-choir-round 'lead' `['Lead the verse (0:20)', '领唱这一节 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
   <</if>>
@@ -294,7 +287,7 @@
       <</if>>
     <</lanLink>><br>
   <</capture>>
-  <<language>><<option 'EN'>><span class='red'>Leaving before the final hymn earns no allowance bonus for this service. You cannot restart today's service.</span><<option 'CN'>><span class='red'>未唱完结束赞美诗就离开，本次不增加津贴，今天也不能重新参加唱诗。</span><</language>>
+  <span class='red'><<lanSwitch 'Leaving early forfeits this bonus and ends your singing for today.' '提前离开就领不到本场津贴，今天也不能重唱。'>></span>
 <<else>>
   <<if $worn.face.type.includes('gag')>>
     <<lanSwitch 'You cannot sing with your mouth covered.' '嘴被堵着，你没法开口唱歌。'>><br><br>

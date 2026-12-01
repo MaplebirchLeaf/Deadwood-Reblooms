@@ -30,7 +30,7 @@ class LifeSimulation extends Module {
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-locker', { exact: true, action: () => this.school.checkLocker() });
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-lake-notes', {
       action: ({ prev }) => {
-        if (prev) this.school.deliverLakeNotes(prev);
+        if (prev) this.school.exhibition.deliverNotes(prev);
       }
     });
     this.gym.preInit();

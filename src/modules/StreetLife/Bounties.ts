@@ -134,7 +134,7 @@ export default class Bounties {
   }
 
   public get remainingTypes(): Case[] {
-    return this.cases.filter(item => !this.state.completed_types?.includes(item.id));
+    return this.cases.filter(item => !this.state.completed_types.includes(item.id));
   }
 
   public get payout(): number {
@@ -249,7 +249,7 @@ export default class Bounties {
     const open = new Map(this.cases.filter(item => !this.hold(item)).map(item => [item.id, item]));
     const order = new Set([...this.state.board, ...open.keys()]);
     const offers = Array.from(order, id => open.get(id)).filter(item => item !== undefined);
-    const paid = this.state.completed_types ?? [];
+    const paid = this.state.completed_types;
     return offers.sort((a, b) => Number(paid.includes(a.id)) - Number(paid.includes(b.id))).slice(0, 4);
   }
 
@@ -516,7 +516,7 @@ export default class Bounties {
       const fee = this.leadFee;
       state.last = { id: job.id, outcome: 'lead', fee };
       state.active = null;
-      state.leads = (state.leads ?? 0) + 1;
+      state.leads++;
       state.earned += fee;
       C.npc.Grant.love = Math.clamp(this.trust + 1, 0, 100);
       // 清除本次演员与委托后才付款，同一线索重绘或重复点击不再领取。
@@ -535,8 +535,7 @@ export default class Bounties {
       if (V.per_npc[job.key]) wiki(`<<endevent>><<clearNPC '${job.key}'>>`);
       wiki(`<<money ${fee} 'police'>>`);
       // 先按付款前资格结算，完成最后一种委托的这单不提前获得奖金。
-      const completed_types = (state.completed_types ??= []);
-      if (!completed_types.includes(job.id)) completed_types.push(job.id);
+      if (!state.completed_types.includes(job.id)) state.completed_types.push(job.id);
       return true;
     }
     if (action === 'abandon' || action === 'release') {

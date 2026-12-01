@@ -46,24 +46,11 @@ export default class V2 {
     private readonly hasPassage: (name: string) => boolean
   ) {}
 
-  public static init(core: typeof maplebirch): void {
-    const archive = new V2(core.tool.migration.create().utils, name => core.SugarCube.Story.has(name));
-    core.on(':onLoad', save => {
-      for (const moment of save.saveObj.state.history) archive.variables(moment.variables);
-    });
-    core.once(':sugarcube', () => {
-      // 刷新从上一场会话恢复时不会触发读档事件；活动变量是历史节点的独立副本。
-      $(document).one(':historyupdate.deadwood-reblooms-migration', () => {
-        for (const moment of core.SugarCube.State.history) archive.variables(moment.variables);
-        archive.variables(V);
-      });
-    });
-  }
-
-  public variables(v: Data): void {
+  public variables(v: Data): boolean {
     const old = this.legacy(v);
     if (old) this.upgrade(v);
     if (this.record(v.frozenValues) && (old || this.legacy(v.frozenValues))) this.upgrade(v.frozenValues);
+    return old;
   }
 
   private legacy(v: Data): boolean {

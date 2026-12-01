@@ -13,6 +13,8 @@ export interface SchoolDonationState {
   favour_used: boolean;
   practice_day: number;
   meeting_week: number;
+  classroom?: 'lab' | 'photo';
+  classroom_note?: 'joint' | 'sydney';
 }
 
 /** 学校使用原募捐账目，这里只保存谈妥的条件与一次采购的验收。 */

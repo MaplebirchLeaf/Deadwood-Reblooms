@@ -15,7 +15,7 @@
     <<case 'Sydney'>>
       <<set _locket_formal to $sydneyromance is 1>>
     <<case 'Kylar'>>
-      <<set _locket_formal to C.npc.Kylar.love gte 50 and $syndromekylar isnot 1>>
+      <<set _locket_formal to C.npc.Kylar.love gte 50>>
     <<case 'Remy'>>
       <<set _locket_available to _locket_available and !!maplebirch.get('Countryside')?.remy.available and !maplebirch.get('Countryside')?.remy.inLabour>>
       <<set _locket_formal to !!$Countryside?.remy.romance and !$Countryside.remy.syndrome and !$Countryside.remy.ended>>
@@ -34,17 +34,19 @@
     <<default>><<set _locket_formal to _locket_selected and isPossibleLoveInterest(_locket_name)>>
   <</switch>>
   <<set _locket_familiar to _locket_entry?.familiar ?? false>>
+  <<set _locket_pending to _locket_available and _locket_entry?.last_day is Time.days
+    and _locket_entry.photo is _locket_photo and !_locket_entry.choice>>
+  <<set _locket_affection to _locket_selected and _locket_formal and _locket_photo is _locket_name>>
+  <<set _locket_reassure to _locket_selected and _locket_photo isnot _locket_name>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-locket-link'>>
   <<deadwood-reblooms-locket-context _args[0]>>
   <<if !_locket_available>><<exit>><</if>>
   <div @id="_locket_id">
-    <<if _locket_entry?.last_day is Time.days>>
-      <<if !_locket_entry.choice and _locket_entry.photo is _locket_photo>>
-        <<deadwood-reblooms-locket-conversation _locket_name>>
-      <</if>>
-    <<else>>
+    <<if _locket_pending>>
+      <<deadwood-reblooms-locket-conversation _locket_name>>
+    <<elseif _locket_entry?.last_day isnot Time.days>>
       <<capture _locket_name>>
         <<icon 'locket.png'>><<lanLink ['Show your love locket', '展示同心吊坠']>>
           <<deadwood-reblooms-locket-context _locket_name>>
@@ -63,12 +65,12 @@
 
 <<widget 'deadwood-reblooms-locket-conversation'>>
   <<deadwood-reblooms-locket-context _args[0]>>
-  <<if !_locket_available or !_locket_entry or _locket_entry.photo isnot _locket_photo or _locket_entry.choice>><<exit>><</if>>
+  <<if !_locket_pending>><<exit>><</if>>
   <<deadwood-reblooms-locket-text 'intro'>>
   <br><br>
-  <<if _locket_photo is _locket_name and _locket_selected and _locket_formal>>
+  <<if _locket_affection>>
     <<deadwood-reblooms-locket-choice 'affection' `['Say you like keeping the photo close', '说你喜欢把这张照片带在身边']`>>
-  <<elseif _locket_selected and _locket_photo isnot _locket_name>>
+  <<elseif _locket_reassure>>
     <<deadwood-reblooms-locket-choice 'reassure' `['Say you came to spend time together', '说你今天是来陪对方的']`>>
   <</if>>
   <<deadwood-reblooms-locket-choice 'explain' `_locket_photo ? ['Talk about what the photo means to you', '说说这张照片对你的意义'] : ['Explain that you also like it as jewellery', '说你也喜欢把它当作饰品']`>>
@@ -80,10 +82,8 @@
   <<capture _locket_name, _locket_action>>
     <<lanLink `_args[1]`>>
       <<deadwood-reblooms-locket-context _locket_name>>
-      <<if _locket_available and _locket_entry?.last_day is Time.days and !_locket_entry.choice
-        and _locket_entry.photo is _locket_photo
-        and (_locket_action isnot 'affection' or (_locket_selected and _locket_formal and _locket_photo is _locket_name))
-        and (_locket_action isnot 'reassure' or (_locket_selected and _locket_photo isnot _locket_name))>>
+      <<if _locket_pending and (_locket_action isnot 'affection' or _locket_affection)
+        and (_locket_action isnot 'reassure' or _locket_reassure)>>
         <!-- 先锁定回应，正文、语言切换和存读档均不再发放收益。 -->
         <<set _locket_entry.choice to _locket_action>>
         <<if _locket_action is 'affection'>>

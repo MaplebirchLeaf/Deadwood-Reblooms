@@ -131,6 +131,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'School Infirmary': [{ src: '<<set $phase to 1>>', applybefore: '<<deadwood-reblooms-school-nurse-harper>>\n\t\t\t', expected: 1 }],
       'Science Classroom': [{ ...classroomDress }, { ...classroomChoice }],
       'Maths Classroom': [{ ...classroomDress }, { ...classroomChoice }],
       'Housekeeping Classroom': [{ ...classroomDress }, { ...classroomChoice }],

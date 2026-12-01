@@ -1,0 +1,90 @@
+:: Deadwood Reblooms Shopping Outing Widgets [widget]
+
+<<widget 'deadwood-reblooms-shopping-browse'>>
+  <<set _shop_outing to maplebirch.get('Finance')?.realEstate.outings>>
+  <<set _shop_first_visit to !_shop_outing?.plan?.shopping?.browsed>>
+  <<if _shop_outing?.shopping.browse()>>
+    <<if _shop_first_visit>>
+      <<switch _shop_outing.plan.name>>
+        <<case 'Robin'>><<lanSwitch 'Robin slows by the shop windows. “Can we look around first? I never know what I want until I see it.”' '罗宾在橱窗前慢下脚步。“能先逛逛吗？我每次都要看到东西，才知道自己想买什么。”'>>
+        <<case 'Whitney'>><<lanSwitch 'Whitney nods towards the shops. “Where to? No point standing in everyone’s way.”' '惠特尼朝店铺那头一扬下巴。“先去哪儿？别杵在这儿挡路。”'>>
+        <<case 'Kylar'>><<lanSwitch 'Kylar catches up and walks at your shoulder. “Pick anywhere you like. I just wanted to come with you.”' '凯拉尔追上来，挨着你的肩走。“你想去哪儿都行。我就是想陪你来。”'>>
+        <<case 'Sydney'>><<lanSwitch 'Sydney glances at the price tags in the window and smiles. “It’s nice to have time to look properly for once.”' '悉尼瞥了眼橱窗里的价签，笑了。“难得有空慢慢看看。”'>>
+      <</switch>><br><br>
+    <</if>>
+    <<deadwood-reblooms-outing-private-link>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-shopping-home'>>
+  <<set _shop_name to _args[0], _shop_visit to _args[1], _shop_purchase to _shop_visit.purchase>>
+  <<set _shop_stars to _shop_purchase?.kind is 'furniture' and _shop_purchase.category is 'wallpaper' and _shop_purchase.item is 'starry'>>
+  <<if _shop_purchase>>
+    <<switch _shop_purchase.kind>>
+      <<case 'food'>>
+        <<set _shop_food to setup.foodstuff[_shop_purchase.item]>>
+        <<language>>
+          <<option 'EN'>>
+            You put the groceries down. <<if _shop_food>>The <<recipe_name _shop_purchase.item>> can go in the kitchen in a minute.<</if>>
+          <<option 'CN'>>
+            你先把从超市买的东西放下。<<if _shop_food>>
+              <<set _shop_food_name to maplebirch.auto(_shop_food.recipe?.recipe_name || _shop_food.name)>>
+              <<if /[\u3400-\u9fff]/.test(_shop_food_name)>>买回来的<<print _shop_food_name>>，等会儿再收进厨房。<</if>>
+            <</if>>
+        <</language>>
+      <<case 'clothes'>>
+        <<set _shop_clothes to _shop_purchase.item ? maplebirch.auto(_shop_purchase.item) : ''>>
+        <<language>>
+          <<option 'EN'>>
+            The clothes shop comes up again as you take off your shoes. <<if _shop_clothes>>You’re already thinking what to wear with the <<print _shop_clothes>>.<</if>>
+          <<option 'CN'>>
+            你脱鞋时，又聊起在服装店挑的衣服。<<if /[\u3400-\u9fff]/.test(_shop_clothes)>>你已经在想，<<print _shop_clothes>>要搭什么才好。<</if>>
+        <</language>>
+      <<case 'furniture'>>
+        <<if _shop_stars>>
+          <<lanSwitch 'You put the order slip for the starry wallpaper on the table. The sample had more stars than you could count.' '你把星空壁纸的订单放到桌上。样纸上的星星多得数不清。'>>
+        <<elseif _shop_purchase.category is 'wallpaper' or _shop_purchase.category is 'poster'>>
+          <<lanSwitch 'You talk over where the new paper would look best.' '你们聊起刚订下的那张纸，商量贴在哪面墙上好看。'>>
+        <<else>>
+          <<lanSwitch 'You take another look at the slip from the furniture shop and talk about where the new piece would fit.' '你们又看了眼家具店的订单，聊了聊新添的那件东西放哪儿合适。'>>
+        <</if>>
+      <<case 'toy'>>
+        <<switch _shop_purchase.category>>
+          <<case 'teddy bears'>><<lanSwitch 'The teddy bear ends up propped beside the shopping bag.' '泰迪熊靠在购物袋边，歪歪斜斜地坐着。'>>
+          <<case 'toy cars'>><<lanSwitch 'You roll the little car along the table before putting it away.' '你让玩具车沿着桌面跑了一趟，才把它收起来。'>>
+          <<default>><<lanSwitch 'You look at the toy again before putting it away.' '你们又看了眼买回来的玩具，才把它收好。'>>
+        <</switch>>
+      <<case 'pet'>>
+        <<if _shop_purchase.item is 'treats'>><<lanSwitch 'The bag of pet treats rustles as you set it down.' '你放下装着宠物零食的袋子，袋子沙沙作响。'>>
+        <<elseif _shop_purchase.item is 'notebook'>><<lanSwitch 'You open the notebook from the pet shop. The first page is still blank.' '你翻开在宠物店买的笔记本，第一页还是空的。'>>
+        <<else>><<lanSwitch 'You pause by the door to talk about what you bought at the pet shop.' '你们在门边又聊了几句刚才在宠物店买的东西。'>><</if>>
+      <<case 'cosmetics'>><<lanSwitch 'You wonder aloud how the new cosmetics will look in the light at home.' '你想知道新买的化妆品在屋里的光线下是什么样子。'>>
+      <<case 'hair'>><<lanSwitch 'You mention the trip to the hairdressers as you hang up your coat.' '挂外套时，你们又聊起刚才那趟理发店。'>>
+      <<case 'tailor'>><<lanSwitch 'You talk about what the tailor said while you were there.' '你们聊起裁缝刚才说的话。'>>
+      <<case 'tattoo'>><<lanSwitch 'At the door, the conversation turns back to the tattoo parlour.' '你们在门边又说起了纹身店的事。'>>
+      <<case 'parcel'>>
+        <<switch _shop_purchase.item>>
+          <<case 'wrapping'>><<lanSwitch 'You lean the rolls of wrapping paper against the wall. One starts to slide, and you catch it with your foot.' '你把几卷包装纸靠在墙边。一卷往下滑，你赶紧用脚挡住。'>>
+          <<case 'presents'>><<lanSwitch 'You set the bags from the clothes shop down. You’ll work out whose present is whose when you unpack them.' '你把装礼物的几只袋子放下。谁拿哪件，等拆开再慢慢分。'>>
+          <<case 'gift'>><<lanSwitch 'You leave the gift in its bag for now. You can wrap it when you have a minute to yourself.' '你暂时没把礼物拿出来，想等独处时再包。'>>
+          <<default>><<lanSwitch 'You talk about when you’ll take the things you picked up over to where they’re needed.' '你们聊了几句，商量什么时候把采购的东西送过去。'>>
+        <</switch>>
+    <</switch>>
+  <<elseif _shop_visit.closed>>
+    <<if _shop_visit.browsed>><<lanSwitch 'You stayed until the shops closed. The last of the shop lights is still on your mind as you come inside.' '你们逛到店铺打烊。进门时，你还想着最后熄掉的那盏灯。'>>
+    <<else>><<lanSwitch 'The shops were shut by the time you got there. You hang up your coat and leave the keys by the door.' '到的时候店都关了。你挂起外套，把车钥匙放在门边。'>><</if>>
+  <<else>>
+    <<lanSwitch 'You come home empty-handed. There’s nothing to put away, so you stand by the door a little longer.' '你们空着手回来。没什么要收拾，便在门边又站了片刻。'>>
+  <</if>>
+  <br><br>
+  <<switch _shop_name>>
+    <<case 'Robin'>><<lanSwitch 'Robin takes off a shoe and pauses. “I liked going out with you. Want to sit down for a bit?”' '罗宾才脱下一只鞋，便停了下来。“今天和你一起出去，我挺开心的。再坐会儿吗？”'>>
+    <<case 'Whitney'>><<lanSwitch 'Whitney nudges the door shut. “What are you standing out here for? Come on.”' '惠特尼用脚把门带上。“还在这儿站着干嘛？进来啊。”'>>
+    <<case 'Kylar'>><<lanSwitch 'Kylar waits beside you. “I liked the way back. Can we stay here a little longer?”' '凯拉尔留在你身边。“我挺喜欢回来的那段路。我们能再待一会儿吗？”'>>
+    <<case 'Sydney'>><<lanSwitch 'Sydney checks the time, then smiles at you. “I’m glad we found a little time for ourselves.”' '悉尼看了眼时间，才朝你笑了笑。“能找出一点自己的时间，真好。”'>>
+  <</switch>>
+  <<if _shop_stars and Time.dayState is 'night' and Weather.precipitation is 'none' and !Weather.isOvercast and maplebirch.get('CelestialAnomalies')?.MeteorShowerActive>>
+    <br><br>
+    <<lanSwitch 'A streak of light crosses the window. You set the slip down and watch it fall together. Neither of you says a word about wishes.' '一道亮光划过窗外。你们搁下订单，看着那道光落下去。谁也没提许愿。'>>
+  <</if>>
+<</widget>>

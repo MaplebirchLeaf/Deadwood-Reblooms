@@ -5,7 +5,7 @@
 | Buy a home                      | Go to **High Street → Financial Centre → Estate agency** and choose a property and payment option.                                                       |
 | Furnish your new home           | Enter from the property's street; at the furniture-shop entrance choose **Shop for furniture for your homes**, then pick a property.                     |
 | Invite someone to live with you | Select them as a love interest with a suitable bed and free place, then meet at a location below and choose **Talk about living together**.              |
-| Spend time at home              | Find residents in the sitting room; for shared meals or drinks, prepare two portions or an alcohol-free drink first, then choose company in the kitchen. |
+| Spend time at home              | Choose **Spend time together** in the room where your partner is. For a shared meal or drink, prepare two portions and choose company in the kitchen.    |
 | Check bills or manage a home    | Check **Journal → Homes and properties** for status, upkeep and due dates; handle lettings, ending tenancies, repairs and auctions at the estate agency. |
 
 ### Purchase and weekly costs
@@ -102,6 +102,10 @@ Residents still attend school, work, temple duties and story events. Check the s
 - Robin and Kylar refuse to live with Whitney; Kylar refuses extra residents when jealousy is high.
 - Kylar and Sydney refuse shared housing by default: with vanilla Stockholm Syndrome: Kylar, jealousy <60, both as lovers and a guest room, discuss rooms and routine with each (both must agree; re-discuss after moving).
 
+If Robin lives with you on Cliff Street, arrange a weekend walk to the Ocean Breeze Cafe while you're both home. For a planned drive there, park on Cliff Street and go in through the cafe entrance. Order from the menu as usual or just sit together. On your way out, the car you arrived in is still on Cliff Street. If you miss the walk with Robin, talk it over when Robin is home again. After either outing, you can stay and talk once you get back.
+
+For a shopping outing, park on High Street and use the shops in the shopping centre as usual. You can look around or buy something from the shops. Meet at the car on High Street when you're ready to go home.
+
 ### Time together as three
 
 While both residents are home, choose **Invite both lovers to talk (0:20)** in the sitting room, then invite them to stay close.
@@ -118,7 +122,8 @@ While both residents are home, choose **Invite both lovers to talk (0:20)** in t
 ### Rent buyouts and the donations desk
 
 - **Rent buyouts:** visit Bailey's office **07:00–10:00** and choose **Discuss ending your rent payments** (start payment **before 09:50**). Buy out yours, Robin's (Robin must read/sign first) or both. Costs ≥**<span class="gold">£250,000</span>** or **260 weeks** of current base rent if higher, plus unpaid rent (uses cash first, then debit-card bank funds). <span class="green">Ends rent for the covered person while keeping their room and keys</span> (buying one ends combined rent). **MSO: Domus Street Orphanage** is also listed at the securities desk.
-- **Donations desk:** beside town-hall front desk, weekdays **08:00–18:00**; donate via cash/debit card (named or anonymous). Named gifts earn **5 kindness per <span class="gold">£1,000</span>** up to the target, **+25 kindness** on delivery sign-off, and **+10 social fame** at follow-up, unlocking perks:
+- **Donations desk:** beside the town hall front desk on weekdays **08:00–18:00**. Pay with cash or a debit card. Both named and anonymous gifts count towards the funding target. Once the temple's food arrives, you can help serve it at the soup kitchen **18:00–21:00**.
+- Give **£5,000** in your name to one fund to discuss purchases. Named gifts earn **5 kindness per <span class="gold">£1,000</span>** up to the target, **+25 kindness** on delivery sign-off, and **+10 social fame** at follow-up. Each institution has its own donor arrangements:
   - **School:** 1 minor detention review, after-school equipment access, 1 weekly donor audience.
   - **Temple:** 1 quiet-room rest/day, 1 weekly Jordan audience, relief priority input (exhibitionist members may request residential nudity permission).
   - **Hospital:** **25% off** private parasite treatment, 1 weekly health consultation.

@@ -107,6 +107,8 @@
     <<if ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>><<run _archiveTopics.push('monstrance')>><</if>>
   <<else>>
     <<set _archiveTopics to ['buildings', 'deliveries', 'fieldwork']>>
+    <<set _relief_shift to maplebirch.get('Finance')?.donations.state.aid.temple>>
+    <<if _relief_shift?.service_day lt Math.floor(Time.days)>><<run _archiveTopics.push('relief')>><</if>>
   <</if>>
   <<for _archive_topic range _archiveTopics>>
     <<capture _archive_topic>>
@@ -117,13 +119,15 @@
           <<set _archive_name to ['Read the old crate delivery records', '查阅旧货箱交接记录']>>
         <<case 'fieldwork'>>
           <<set _archive_name to ['Read the fieldwork and withdrawal notes', '查阅外勤与撤离记录']>>
+        <<case 'relief'>>
+          <<set _archive_name to ['Look up the old kitchen register', '翻看旧施粥簿']>>
         <<case 'ward-notes'>>
           <<set _archive_name to ['Copy the recovered ward patterns', '抄录修复后的护符图样']>>
         <<case 'monstrance'>>
           <<set _archive_name to ['Read the old drawing and description of the monstrance', '查阅圣体匣的旧图与描述']>>
       <</switch>>
       <<set _archiveMinutes to Math.ceil(_studyMinutes * (['ward-notes', 'monstrance'].includes(_archive_topic) ? (maplebirch.get('Resolve')?.research ?? 1) : 1))>>
-      <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', fieldwork:'temple/field-kit.png', 'ward-notes':'temple/ward-stone.png', monstrance:'temple/monstrance-sketch.png'})[_archive_topic]`>>
+      <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', fieldwork:'temple/field-kit.png', relief:'temple/delivery-records.png', 'ward-notes':'temple/ward-stone.png', monstrance:'temple/monstrance-sketch.png'})[_archive_topic]`>>
       <<deadwood-reblooms-temple-duty-action `_archive_name` `_archiveMinutes`>>
         <<if $passage is 'Temple Scriptorium' and !(_duty_senior and $temple_cloister_progress gte 1 and $Temple.duties.enrolled)>><<exit>><</if>>
         <<set $Temple.duties.topic to _archive_topic, $Temple.duties.note to 'archive-reading'>>
@@ -138,6 +142,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-archive-note'>>
+  <<set _relief_service to maplebirch.get('Finance')?.donations.state.aid.temple.service>>
   <<language>>
     <<option 'EN'>>
       <<switch $Temple.duties.topic>>
@@ -164,6 +169,10 @@
             <<if $Temple.duties.case.clues.includes('route') or $Temple.duties.case.clues.includes('den-exit')>>You lay your sketch of the way out beside the instructions and check each turn back to the entrance.
             <<else>>You leave space for a sketch of the way out beside the current assignment. The old notes cannot tell you whether that route is still clear.<</if>>
           <</if>>
+        <<case 'relief'>>
+          In the old kitchen register, the column headed <i>Souls received</i> has a sum at the bottom. On the back, in another hand, are the hours the laundry lets out.
+          <<if _relief_service is 'tables'>>River has tucked a note between the pages. The chair by the hatch was used again last night. Someone has tightened the loose leg.
+          <<elseif _relief_service is 'steps'>>A slip from the night porter is tucked into the fold. "Laundry, after nine. Bowl returned." He has drawn a line through the space for a name.<</if>>
         <<case 'ward-notes'>>
           With the leaves dry and numbered, the strokes finally meet across the fold. You copy the pattern without filling the missing space. Beside it, an older hand has written: "Keep the gap turned towards the light." You tuck the sheet beside your lamp strap. It will help you set the light and hold the threshold on your next visit.
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>You compare the marks from the roots with the copy. Where the lines differ, you leave both versions visible.
@@ -205,6 +214,10 @@
             <<if $Temple.duties.case.clues.includes('route') or $Temple.duties.case.clues.includes('den-exit')>>你把画过的退路放在说明旁，逐一核对返回入口时的转弯。
             <<else>>你在眼下的委托旁留出空白，准备记下退路。旧记录可说不准，如今那里是否还能通行。<</if>>
           <</if>>
+        <<case 'relief'>>
+          旧施粥簿有一栏写着「接济灵魂」，页底合计了人数。翻过来，是另一笔字写的洗衣房下工时辰。
+          <<if _relief_service is 'tables'>>瑞沃在两页之间夹了张纸。昨晚又有人坐了窗口那把椅子。松动的椅腿也有人拧紧了。
+          <<elseif _relief_service is 'steps'>>夹页里有夜班门房的便条。「洗衣房，九点过后。碗已归还。」该写姓名的地方，被他划了一道杠。<</if>>
         <<case 'ward-notes'>>
           纸页晾干、编好号后，跨过折痕的笔画终于接上了。你照着抄下图样，没有补上空缺。旁边一行旧笔迹写着：“让缺口朝向光。”你把纸夹在灯带旁。下次进去，它能帮你安置灯火，也能在撑住门槛时派上用场。
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>你把根须旁抄来的标记与图样对照。线条不一样的地方，你把两种样子都留了下来。

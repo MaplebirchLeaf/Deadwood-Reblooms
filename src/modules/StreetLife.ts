@@ -40,7 +40,7 @@ export default class StreetLife extends Module {
     super.preInit();
     Achievements(this.core, 'StreetLife');
     this.core.on(':passagestart', () => {
-      if (V.StreetLife?.races) this.races.enterPassage();
+      this.races.enterPassage();
     });
   }
 
@@ -49,7 +49,7 @@ export default class StreetLife extends Module {
   }
 
   public get alleyInstinct(): boolean {
-    return (V.StreetLife?.alley_instinct ?? 0) >= 3;
+    return V.StreetLife.alley_instinct >= 3;
   }
 
   public set reputation(value: number) {

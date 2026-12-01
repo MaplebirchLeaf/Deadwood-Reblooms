@@ -43,7 +43,7 @@ export default class BaileyRent {
   private update(confiscatedValue?: number): void {
     if (!Number.isFinite(V.rentMoney) || (confiscatedValue !== undefined && !Number.isFinite(confiscatedValue))) return;
     const state = V.DeadwoodReblooms;
-    const debt = Number.isFinite(state.bailey_rent_debt) ? Math.max(0, Math.floor(state.bailey_rent_debt)) : 0;
+    const debt = Math.max(0, Math.floor(state.bailey_rent_debt));
     const baseRent = Math.max(0, Math.floor(V.rentMoney) - debt);
     if (confiscatedValue === undefined) {
       const childRent = Number.isFinite(V.babyRent) ? Math.max(0, Math.floor(V.babyRent)) : 0;

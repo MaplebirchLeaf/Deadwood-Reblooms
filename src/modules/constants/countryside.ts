@@ -84,6 +84,8 @@ export interface OrchardState {
   order: { type: 'lemon' | 'orange'; amount: number; price: number; deadline: number; status: 'pending' | 'fulfilled' | 'cancelled' | 'late' } | null;
   order_day: number;
   orders_completed: number;
+  apricot_servings: number;
+  apricot_credit: 'ask' | 'ready' | 'farm' | 'shop' | null;
   last_supply_day: number;
   farm_contract: OrchardContract | null;
   contract_day: number;
@@ -142,6 +144,8 @@ const orchard: OrchardState = {
   order: null,
   order_day: -1,
   orders_completed: 0,
+  apricot_servings: 0,
+  apricot_credit: null,
   last_supply_day: -1,
   farm_contract: null,
   contract_day: -1,

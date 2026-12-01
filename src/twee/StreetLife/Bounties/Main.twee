@@ -536,6 +536,9 @@
           <<if _hunter_work.act('hunter-resist')>><<goto 'Deadwood Reblooms Street Fight'>><</if>>
         <</lanLink>><br>
       <</if>>
+      <<if hasSexStat('promiscuity', 2) and !pcAreArmsBound('both')>>
+        <<loveicon>><<lanLink ['Offer to settle it in the side alley (0:10)', '提出去旁边暗巷里私了 (0:10)'] 'Deadwood Reblooms Street Hunter Alley'>><</lanLink>><<promiscuous2>><br>
+      <</if>>
       <<skinicon 'manacles'>><<lanLink ['Go to the station quietly', '主动配合前往警局'] 'Deadwood Reblooms Street Hunter Handover'>><<run _hunter_work.act('hunter-surrender')>><</lanLink>><br>
     <</if>>
   <<case 'fight'>>
@@ -592,6 +595,30 @@
     <</language>><br><br>
     <<skinicon 'manacles'>><<lanLink ['Be taken to the station', '被带往警局'] 'Deadwood Reblooms Street Hunter Handover'>><</lanLink>><br>
 <</switch>>
+
+:: Deadwood Reblooms Street Hunter Alley
+<<set $location to 'town'>><<set $outside to 1>><<effects>>
+<<set _hunter_work to maplebirch.get('StreetLife')?.bounties, _hunter_case to _hunter_work?.state.hunter>>
+<<if _hunter_case?.stage is 'confrontation'>>
+  <<if $per_npc[_hunter_case.key] and $NPCList[0]?.per isnot _hunter_case.key>><<endevent>><<loadNPC 0 _hunter_case.key>><</if>>
+  <<person1>>
+  <<set _hunter_source to _hunter_case.source>>
+  <<pass 10>><<promiscuity2>><<arousal 450>>
+  <<language>>
+    <<option 'EN'>>
+      You step closer and tilt your head towards the narrow alley beside the shopfront. "It's a long walk to the station. Surely we can settle this somewhere quieter."<br><br>
+      The hunter eyes the street, then follows you out of sight behind the brick wall. Ten minutes later, <<he>> tucks the crumpled bounty notice back into <<his>> coat, breathing a little unevenly. "Stay out of my sight for the rest of the day."
+    <<option 'CN'>>
+      你往前靠了一步，朝铺子旁的窄巷偏了偏头。“去警局路还长呢，找个清静地方私了不好吗？”<br><br>
+      猎人扫了眼街面，跟着你拐进砖墙后的阴影里。十分钟后，<<he>>呼吸还有些发沉，把揉皱的赏金告示塞回外套口袋。“今天别再让我撞见你。”
+  <</language>><<garousal>><br><br>
+  <<set _hunter_case.stage to 'escaped'>>
+  <<run _hunter_work.act('leave')>><<endevent>>
+  <<getouticon>><<lanLink ['Return to the street', '返回街道'] _hunter_source>><</lanLink>><br>
+<<else>>
+  <<lanSwitch 'The alley is empty.' '巷子里空无一人。'>><br><br>
+  <<getouticon>><<lanLink ['Return to the street', '返回街道'] 'Barb Street'>><<endevent>><</lanLink>><br>
+<</if>>
 
 :: Deadwood Reblooms Street Hunter Handover
 <<set $location to 'police_station'>><<set $outside to 0>><<effects>>

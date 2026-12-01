@@ -3,11 +3,11 @@ import { holdemView } from '../LifeSimulation/Casino/PokerView';
 import { pubCardPassages } from '../../modules/StreetLife/SmugglerCards';
 
 export default function SmugglerPub(maplebirch: typeof window.maplebirch): void {
+  const smugglerPub = maplebirch.get('StreetLife')!.smugglerPub;
   for (const game of ['blackjack', 'holdem'] as const) {
     maplebirch.tool.defineS(`deadwood-reblooms-pub-${game}-table`, () => {
       if (!V.StreetLife?.smuggler_pub?.cards) return;
-      const cards = maplebirch.get('StreetLife')?.smugglerPub.cards;
-      if (!cards) return;
+      const cards = smugglerPub.cards;
       const revision = cards.state.revision;
       const action = (name: string, amount: number): boolean => {
         const accepted = cards.action(game, name, amount, revision);
@@ -23,8 +23,8 @@ export default function SmugglerPub(maplebirch: typeof window.maplebirch): void 
   }
   maplebirch.on(':passagestart', passage => {
     if (!V.StreetLife?.smuggler_pub?.cards) return;
-    const cards = maplebirch.get('StreetLife')?.smugglerPub.cards;
-    if (cards?.state.mode && passage.title !== pubCardPassages[cards.state.mode]) cards.close();
+    const cards = smugglerPub.cards;
+    if (cards.state.mode && passage.title !== pubCardPassages[cards.state.mode]) cards.close();
   });
   maplebirch.tool.patch.location.configure(
     'deadwood_smuggler_pub',
@@ -42,7 +42,7 @@ export default function SmugglerPub(maplebirch: typeof window.maplebirch): void 
   );
   // 只改变画面映射，保留地下地点标识、出口及通用洞穴图的注册。
   maplebirch.tool.patch.location.configure('underground', {
-    customMapping: () => (maplebirch.get('StreetLife')?.smugglerPub.picture ? 'deadwood_smuggler_pub' : 'underground')
+    customMapping: () => (smugglerPub.picture ? 'deadwood_smuggler_pub' : 'underground')
   });
   maplebirch.tool.inject({
     locationPassage: {

@@ -107,21 +107,21 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-history-lake-sketch'>>
-  <<set _lake_sketch to maplebirch.get('LifeSimulation').school.lakeSketch>>
+  <<set _lake_sketch to maplebirch.get('LifeSimulation').school.exhibition.sketch>>
   <<if _args[0] is 'Winter'>>
     <<if _lake_sketch is 'delivered' or _lake_sketch is 'mentioned'>>
       <<set _sketch_link to _lake_sketch is 'mentioned' ? ["Look at Mason's sketch", '看看梅森的草图'] : ['Look through the loose papers', '翻看桌上的散页']>>
       <<icon 'history-project/compare-sources.png'>><<lanLink _sketch_link 'Deadwood Reblooms History Project Lake Sketch'>>
-        <<if ['delivered', 'mentioned'].includes(maplebirch.get('LifeSimulation').school.lakeSketch)>><<set $LifeSimulation.history_project.lake_sketch to 'seen'>><</if>>
+        <<if ['delivered', 'mentioned'].includes(maplebirch.get('LifeSimulation').school.exhibition.sketch)>><<set $LifeSimulation.history_project.lake_sketch to 'seen'>><</if>>
       <</lanLink>><br>
     <<elseif _lake_sketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>>
       <<museumicon>><<lanLink ['Give Winter the sketch', '把草图交给温特'] 'Deadwood Reblooms History Project Lake Sketch'>>
-        <<if $passage is 'Museum' and maplebirch.get('LifeSimulation').school.lakeSketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>><<set $LifeSimulation.history_project.lake_sketch to 'labelled'>><<historyskill 1 'no_star'>><</if>>
+        <<if $passage is 'Museum' and maplebirch.get('LifeSimulation').school.exhibition.sketch is 'explained' and C.npc.Winter.state is 'active' and !Time.schoolTime>><<set $LifeSimulation.history_project.lake_sketch to 'labelled'>><<historyskill 1 'no_star'>><</if>>
       <</lanLink>><<ghistory>><br>
     <</if>>
   <<elseif _lake_sketch is 'seen' and C.npc.Mason.state is 'active'>>
     <<socialiseicon>><<lanLink ['Ask which step Mason measured from', '问梅森是从哪级台阶量的'] 'Deadwood Reblooms History Project Lake Sketch'>>
-      <<if maplebirch.get('LifeSimulation').school.lakeSketch is 'seen'>><<set $LifeSimulation.history_project.lake_sketch to 'explained'>><</if>>
+      <<if maplebirch.get('LifeSimulation').school.exhibition.sketch is 'seen'>><<set $LifeSimulation.history_project.lake_sketch to 'explained'>><</if>>
     <</lanLink>><br>
   <</if>>
 <</widget>>
@@ -399,7 +399,7 @@
 
 :: Deadwood Reblooms History Project Archive
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
@@ -415,7 +415,7 @@
       The catalogues agree that the painting is centuries old.
       The stories agree on little beyond a persecuted wise woman, a gaoler and the temple's hostility.
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       <br><br>
       Robin sorts the accounts by date and copies each citation onto a separate slip.
         "These three all repeat the same book," <<he>> says.
@@ -425,7 +425,7 @@
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
       你把战时通告、旧剪报
       和后来关于红月画作的记载摊在图书馆桌上。
-      几份互不相干的记录都能证实那场夜间空袭、镇上的损毁，以及疏散的延误；
+      几份互不相干的记录都能证实那场夜间空袭、镇上的损毁，以及疏散的延误。
       至于画作预言了后来红月的说法，则是很久以后才第一次出现的。
     <<else>>
       你把旧目录条目、画框题名的译文副本，
@@ -433,7 +433,7 @@
       目录一致认为画作已有数百年历史。
       各版故事里，除了受迫害的智者、狱卒和神殿的敌意之外，几乎没多少共同之处。
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       <br><br>
       罗宾按年代整理记载，又把每条引文分别抄到纸条上。
         “这三份其实都在转述同一本书，”<<he>>说道，
@@ -489,10 +489,10 @@
     <<if $phase is 0>>
       你把看似庞杂的资料理出几份彼此独立的记载。
       <<if $LifeSimulation.history_project.source is 'paintingward'>>
-        空袭及其后果确有史料可查；
+        空袭及其后果确有史料可查，
         至于所谓预言与后来红月的影响，则是画作日后传出的名声。
       <<else>>
-        目录足以证实画作的年代与题名；
+        目录足以证实画作的年代与题名，
         不断翻新的故事记下的只是后人的理解，而非当年实情。
       <</if>>
       <br><br>
@@ -525,12 +525,12 @@
 
 :: Deadwood Reblooms History Project Museum
 <<set $outside to 0>><<set $location to 'museum'>><<effects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>Robin meets you at the museum entrance with <<his>> notes.<br><br><</if>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>Robin meets you at the museum entrance with <<his>> notes.<br><br><</if>>
     Your project permit gives you access to a study table in the museum store.
     The returned painting rests beneath a conservation lamp beside its frame,
     old catalogue cards and a folder of condition reports.
@@ -546,14 +546,14 @@
       The translated title remains on the back of the carved frame.
       Burns, water damage and a silver-lined cut scar the canvas.
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       <br><br>
       Robin arranges the cards by date, careful not to lean across the painting.
         "This description was copied from a later one," <<he>> says.
         "They changed a few words, but not the mistake."
     <</if>>
   <<option 'CN'>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>罗宾带着笔记，在博物馆门口与你碰面。<br><br><</if>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>罗宾带着笔记，在博物馆门口与你碰面。<br><br><</if>>
     项目许可让你得以使用博物馆库房里的研究桌。
     交还的画作被放在修复灯下，旁边摆着原画框、旧目录卡和一册状况记录。
     <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
@@ -562,13 +562,13 @@
       你一眼认出了梅森的草图。纸角上还留着那个手印。
     <</if>>
     <<if $LifeSimulation.history_project.source is 'paintingward'>>
-      灯光调暗时，红色颜料显得越发浓郁；
+      灯光调暗时，红色颜料显得越发浓郁，
       直射光下，它又变得苍白而淡薄。画布上没有署名。
     <<else>>
       雕花画框背面仍留着题名的译文。
       火烧、水浸，以及一道留有银屑的割痕横在画布上。
     <</if>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       <br><br>
       罗宾按日期排好卡片，小心地避开画作。
         “这段说明抄自更晚的一份。”<<he>>说道，
@@ -611,7 +611,7 @@
 
 :: Deadwood Reblooms History Project Museum Finish
 <<set $LifeSimulation.history_project.museum to $phase is 0 ? 30 : 18>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
@@ -635,7 +635,7 @@
       The proposed costume is an unfinished reconstruction held together with pins and narrow ties.
       You remove your outer clothes before stepping into it.
       <br><br>
-      <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+      <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
         Robin holds a folding screen around you and compares each loose panel with the painted figure.
         When a curator approaches, <<he>> abandons the notes and presses the screen closed,
         <span class="lewd">trapping <<himself>> inside with you</span>. "It still needs work," <<he>> whispers, bright red.
@@ -668,7 +668,7 @@
       展方拟定的复原服装还没完工，只靠别针和细带勉强固定。
       你脱下外衣，钻了进去。
       <br><br>
-      <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+      <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
         罗宾把折叠屏风围在你身边，对照画中人物检查每一片松散的布料。
         馆员的脚步声接近时，<<he>>扔下笔记，匆忙合拢屏风，
         结果<span class="lewd">把<<himself>>也关在了里面</span>。“还得再改改。”<<he>>满脸通红地低声说道。
@@ -700,17 +700,17 @@
 
 :: Deadwood Reblooms History Project Lake Preparation
 <<set $outside to 1>><<set $location to 'lake'>><<effects>><<lakeeffects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>Robin joins you at the shore, carrying the project notes.<br><br><</if>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>Robin joins you at the shore, carrying the project notes.<br><br><</if>>
     At the lake shore, you spread your copied bearings across a dry rock.
     You mark the planned route on a slate, knot the guide rope at measured intervals
     and fasten a padded recovery pouch to your diving suit.
     <br><br>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       Robin copies the route onto a second slate while you test both tethers.
         "I'm not a great swimmer," <<person1>><<he>> admits,
         fastening <<his>> line beside yours, "but I'm not letting you go down there alone."
@@ -719,12 +719,12 @@
         The rope holds. From here on, every mark will have to be made by you.
     <</if>>
   <<option 'CN'>>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>罗宾带着项目笔记，与你在岸边会合。<br><br><</if>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>罗宾带着项目笔记，与你在岸边会合。<br><br><</if>>
     你在湖岸找了块干燥的岩石，将抄录的方位数据摊在上面。
     你把预定路线画在记录板上，按固定间距给导向绳打结，
     又将内衬软垫的回收袋系在潜水服外。
     <br><br>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       你测试两根安全绳时，罗宾把路线誊写到第二块记录板上。
         “我不太会游泳，”<<person1>><<he>>承认道，
         同时把<<his>>绳索扣在你的绳索旁，“但我不会让你独自下去。”
@@ -738,7 +738,7 @@
 
 :: Deadwood Reblooms History Project Lake Descent
 <<set $outside to 0>><<set $location to 'lake_ruin'>><<underwater>><<effects>><<lakeeffects>>
-<<set _history_robin_dived to maplebirch.get('LifeSimulation').school.recordHistoryLakeDescent() isnot 'solo'>>
+<<set _history_robin_dived to maplebirch.get('LifeSimulation').school.exhibition.descend() isnot 'solo'>>
 <<if _history_robin_dived>>
   <<npc Robin>><<person1>>
 <</if>>
@@ -802,9 +802,9 @@
   <<museumAntiqueStatus 'antiquegoldpriestess' 'found'>>
 <</if>>
 <<wearProp 'antique golden priestess'>>
-<<set _history_lake_school to maplebirch.get('LifeSimulation').school>>
-<<set $LifeSimulation.history_project.lake_route to _history_lake_school.historyLakeRoute>>
-<<set _history_robin_at_find to ['robin', 'detour'].includes($LifeSimulation.history_project.lake_route) and _history_lake_school.historyAssistantAvailable>>
+<<set _history_exhibition to maplebirch.get('LifeSimulation').school.exhibition>>
+<<set $LifeSimulation.history_project.lake_route to _history_exhibition.route>>
+<<set _history_robin_at_find to ['robin', 'detour'].includes($LifeSimulation.history_project.lake_route) and _history_exhibition.withRobin()>>
 <<if _history_robin_at_find>>
   <<npc Robin>><<person1>>
 <</if>>
@@ -881,7 +881,7 @@
 <<npcincr Robin love 2>><<gglove 'Robin'>><<stress -12>><<llstress>>
 <br><br>
 <<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return'>>
-  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
 <</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Robin Hallucination
@@ -1069,7 +1069,7 @@
 <<endcombat>>
 <<clotheson>>
 <<swimicon 'up'>><<lanLink ['Return to the lake shore', '返回湖岸'] 'Deadwood Reblooms History Project Lake Return'>>
-  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+  <<set $LifeSimulation.history_project.lake_returned_with_robin to maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
 <</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Solo
@@ -1098,7 +1098,7 @@
 <<if _history_robin_returned>>
   <<npc Robin>><<person1>>
 <</if>>
-<<set _history_lake_detour to maplebirch.get('LifeSimulation').school.historyLakeRoute is 'detour'>>
+<<set _history_lake_detour to maplebirch.get('LifeSimulation').school.exhibition.route is 'detour'>>
 <<set $LifeSimulation.history_project.ruin to $LifeSimulation.history_project.recovery is 'recorded' and !_history_lake_detour ? 2 : 1>>
 <<language>>
   <<option 'EN'>>
@@ -1157,7 +1157,7 @@
 
 :: Deadwood Reblooms History Project Draft
 <<set $outside to 0>><<set $location to 'home'>><<effects>>
-<<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+<<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
 <<language>>
@@ -1174,7 +1174,7 @@
       Nothing you found turns one of those versions into an eyewitness account.
     <</if>>
     <br><br>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       Robin trims labels and pins them beside the cards.
         "This one says what the catalogue wrote," <<he>> says, passing you a card.
         "This one says what people kept saying. They shouldn't look the same."
@@ -1199,7 +1199,7 @@
       你找到的证据里，没有哪一样能把其中某个版本变成亲历者的证词。
     <</if>>
     <br><br>
-    <<if maplebirch.get('LifeSimulation').school.historyAssistantAvailable>>
+    <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
       罗宾裁好标签，把它们钉在卡片旁。
         “这张写目录上原本怎么写的，”<<he>>说道，把一张卡递给你，
         “那张写大家后来一直在说什么。它们不该看起来完全一样。”
@@ -1253,7 +1253,7 @@
       <span class="green">你的展览已经准备完成。</span>
     <<else>>
       你用最抓人眼球的版本填平了所有空缺。
-      整场展览看着流畅极了——只要没人追问哪些展签出自档案，
+      整场展览看着流畅极了，只要没人追问哪些展签出自档案，
       哪些只是你最中意的故事。
       <br><br>
       <span class="teal">你的展览已经准备完成。</span>

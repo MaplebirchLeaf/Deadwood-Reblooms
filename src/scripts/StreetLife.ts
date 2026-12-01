@@ -32,7 +32,8 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       filters: ['worn_face']
     }
   });
-  if (!maplebirch.get('StreetLife')) return;
+  const street = maplebirch.get('StreetLife');
+  if (!street) return;
   Phone(maplebirch);
   maplebirch.tool.onInit(() => {
     const mask = setup.clothes.face.find((item: { variable: string }) => item.variable === 'gasmask');
@@ -69,28 +70,28 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       title: 'Special Traits',
       name: () => maplebirch.t('deadwood-reblooms:street:trait:bounty_hunter:name'),
       colour: 'green',
-      has: () => maplebirch.get('StreetLife')?.bounties.bountyHunter === true,
+      has: () => street.bounties.bountyHunter === true,
       text: () => maplebirch.t('deadwood-reblooms:street:trait:bounty_hunter:text')
     },
     {
       title: 'Special Traits',
       name: () => maplebirch.t('deadwood-reblooms:street:trait:seasoned_driver:name'),
       colour: 'green',
-      has: () => maplebirch.get('StreetLife')?.races.seasonedDriver === true,
+      has: () => street.races.seasonedDriver === true,
       text: () => maplebirch.t('deadwood-reblooms:street:trait:seasoned_driver:text')
     },
     {
       title: 'Special Traits',
       name: () => maplebirch.t('deadwood-reblooms:street:trait:crew_leader:name'),
       colour: 'green',
-      has: () => maplebirch.get('StreetLife')?.heist.crewLeader === true,
+      has: () => street.heist.crewLeader === true,
       text: () => maplebirch.t('deadwood-reblooms:street:trait:crew_leader:text')
     },
     {
       title: 'Special Traits',
       name: () => lanSwitch('Alleyway Instinct', '暗巷耳目'),
       colour: 'green',
-      has: () => maplebirch.get('StreetLife')?.alleyInstinct === true,
+      has: () => street.alleyInstinct === true,
       text: () =>
         lanSwitch(
           'Your eyes and ears catch blind spots and half-whispered warnings in alleys, pubs, and street corners before trouble closes in.',
@@ -111,10 +112,9 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-heist-campaign-interrupted', {
     cond: () => {
       if (V.replayScene || V.statFreeze || V.frozenValues) return false;
-      const heist = maplebirch.get('StreetLife')?.heist;
+      const heist = street.heist;
       const campaign = V.StreetLife?.heist?.campaign;
       return (
-        !!heist &&
         !!campaign &&
         ((!!campaign.fight?.combat_started && !V.combat) ||
           (campaign.bank_step === 8 && heist.state.stage === 'settlement' && campaign.gold.bars > 0 && maplebirch.passage.title !== 'Deadwood Reblooms Street Heist') ||
@@ -122,7 +122,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       );
     },
     action: () => {
-      const heist = maplebirch.get('StreetLife')!.heist;
+      const heist = street.heist;
       const campaign = heist.state.campaign!;
       if (campaign.fight?.combat_started) {
         const fight = campaign.fight;
@@ -164,8 +164,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-street-fight-interrupted', {
     cond: () => {
       if (V.replayScene || V.statFreeze || V.frozenValues) return false;
-      const street = maplebirch.get('StreetLife');
-      if (!street || !V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return false;
+      if (!V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return false;
       const work = street.bounties;
       const heist = street.heist;
       return (
@@ -175,8 +174,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       );
     },
     action: () => {
-      const street = maplebirch.get('StreetLife');
-      if (!street || !V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return;
+      if (!V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return;
       const work = street.bounties;
       const heist = street.heist.state;
       // 原版逮捕或强制转场可能离开自有页面，在这里收束未结束的行动，保留原版判刑。
@@ -219,8 +217,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
     extra: { match: / Street$/ },
     // 原文及普通街道菜单已完成，才能拦路，强制事件没有当页 Bus 链接。
     cond: () => {
-      const street = maplebirch.get('StreetLife');
-      if (!street || !V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return false;
+      if (!V.StreetLife?.bounties || !V.StreetLife.heist || !V.StreetLife.bailey) return false;
       const bounty = street.bounties;
       return (
         bounty.available &&
@@ -229,7 +226,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
         (bounty.state.hunter ? bounty.state.hunter.stage === 'approach' && bounty.state.hunter.source === maplebirch.passage.title : bounty.state.hunter_day !== Math.floor(Time.days))
       );
     },
-    action: () => maplebirch.get('StreetLife')?.bounties.checkHunter(),
+    action: () => street.bounties.checkHunter(),
     output: 'deadwood-reblooms-street-hunter-entry'
   });
   maplebirch.tool.addTo('Reputation', 'deadwood-reblooms-street-reputation');

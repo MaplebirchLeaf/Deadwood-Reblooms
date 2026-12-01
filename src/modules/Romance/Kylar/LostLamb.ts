@@ -52,7 +52,7 @@ export default class LostLamb {
   }
 
   public get active(): boolean {
-    return Boolean(V.Romance?.kylar?.lost_lamb?.active && this.scene);
+    return Boolean(this.state.active && this.scene);
   }
 
   public get scene() {
@@ -66,7 +66,6 @@ export default class LostLamb {
   }
 
   public get reward(): boolean {
-    if (!V.Romance?.kylar?.lost_lamb) return false;
     return this.mainReady && this.state.endings.includes('main') && !this.state.active && !V.statFreeze && !V.replayScene;
   }
 

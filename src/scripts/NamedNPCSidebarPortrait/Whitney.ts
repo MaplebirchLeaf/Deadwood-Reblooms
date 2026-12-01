@@ -190,11 +190,11 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
       if (!rules) return;
       for (const rule of rules) {
         const slots = rule.slots.filter(slot => slot !== 'lower' || clothes.upper?.name !== 'oversized hoodie');
-        const items = slots.map(slot => ({ slot, item: clothes[slot as keyof typeof clothes] })).filter(entry => entry.item?.index !== undefined);
+        const items = slots
+          .map(slot => ({ slot, item: clothes[slot as keyof typeof clothes] }))
+          .filter((entry): entry is { slot: (typeof slots)[number]; item: NonNullable<(typeof clothes)[keyof typeof clothes]> & { index: number } } => entry.item?.index !== undefined);
         if (items.length !== slots.length) continue;
-        const optionSets = items.map(({ slot, item }) =>
-          item?.index === undefined ? undefined : (setup.clothes[slot as keyof typeof setup.clothes]?.[item.index]?.colour_options as string[] | undefined)
-        );
+        const optionSets = items.map(({ slot, item }) => setup.clothes[slot as keyof typeof setup.clothes]?.[item.index]?.colour_options as string[] | undefined);
         if (optionSets.some(options => !Array.isArray(options) || !options.length)) continue;
         const options = optionSets[0]!.filter(colour => optionSets.every(set => set!.includes(colour)));
         if (!options.length) continue;
@@ -204,7 +204,7 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
           colour = sidebar.randomColour(options, preferColours('Whitney', rule.weights(), C.npc?.Whitney?.pronoun !== 'm'));
           colours.clothes.set(cacheKey, colour);
         }
-        for (const { item } of items) if (item) item.colour = colour;
+        for (const { item } of items) item.colour = colour;
       }
     });
     trainers(maplebirch, 'Whitney', colours.outfit);

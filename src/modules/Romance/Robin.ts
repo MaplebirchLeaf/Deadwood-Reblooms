@@ -126,7 +126,7 @@ class Robin implements RobinFacade {
   }
 
   private sync(): void {
-    if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return;
+    if (C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return;
     const state = this.state;
     if (state.week < 0) state.week = Math.floor(Time.days / 7);
 
@@ -185,11 +185,11 @@ class Robin implements RobinFacade {
 
   /** 原版函数内部和导出的查询共用扩展日程，剧情临时位置优先。 */
   public resolveLocation(location: string | undefined): string | undefined {
-    if (V.Romance?.robin?.asylum?.status === 'admitted') return 'asylum';
+    if (this.state.asylum.status === 'admitted') return 'asylum';
     if (V.robinlocationoverride?.during?.includes(Time.hour)) return location;
     if (this.temple.templeTime) {
       location = 'temple';
-    } else if (V.Romance?.robin && this.available) {
+    } else if (this.available) {
       if (
         location === 'orphanage' &&
         Weather.precipitation === 'rain' &&
@@ -199,13 +199,13 @@ class Robin implements RobinFacade {
         C.npc.Robin.init === 1 &&
         !V.robinmissing &&
         C.npc.Robin.trauma < 80 &&
-        (Time.season === 'winter' ? (V.Romance?.robin?.chocolate ?? 0) >= 1 : (V.Romance?.robin?.lemonade ?? 0) >= 1)
+        (Time.season === 'winter' ? this.state.chocolate >= 1 : this.state.lemonade >= 1)
       ) {
         location = Time.season === 'winter' ? 'park' : 'beach';
-      } else if (V.Romance?.robin?.tutor && location === 'orphanage' && this.tutoring.lessonInProgress && V.robin.timer.hurt === 0 && C.npc.Robin.trauma < 80) {
+      } else if (this.state.tutor && location === 'orphanage' && this.tutoring.lessonInProgress && V.robin.timer.hurt === 0 && C.npc.Robin.trauma < 80) {
         location = 'tutor';
       } else if (
-        V.Romance?.robin?.shop &&
+        this.state.shop &&
         location === 'orphanage' &&
         ((!Time.schoolDay && !Time.isWeekEnd() && Time.hour >= 9) || Time.hour > 18 || (Time.hour === 18 && Time.minute >= 30)) &&
         Time.hour < 21 &&
@@ -219,7 +219,7 @@ class Robin implements RobinFacade {
   }
 
   public settleWeek(vanillaWeekPassed: () => void): void {
-    if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) {
+    if (C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) {
       vanillaWeekPassed();
       return;
     }
@@ -273,7 +273,7 @@ class Robin implements RobinFacade {
       action: () => {
         this.sync();
         // 恋人能够正常互动时，按当前关系阶段给予每日陪伴收益。
-        if (V.Romance?.robin && this.available && window.isLoveInterest('Robin') && this.state.self_rent) window.statChange.stress(this.state.both_rent || this.state.bailey_defeated ? -250 : -100, 1);
+        if (this.available && window.isLoveInterest('Robin') && this.state.self_rent) window.statChange.stress(this.state.both_rent || this.state.bailey_defeated ? -250 : -100, 1);
       },
       exact: true
     });

@@ -45,10 +45,15 @@ export interface PropertyLifeState {
     role: StaffRole | null;
     choice: 'join' | 'help' | 'read' | 'leave' | null;
   } | null;
-  recollections: Partial<Record<'Robin' | 'Sydney', { property_id: string; day: number; choice: 'join' | 'leave' }>>;
+  recollections: { Robin?: { property_id: string; day: number; choice: 'join' | 'leave' } };
 }
 
 const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);
+const companyRooms: Partial<Record<string, 'common' | 'bedroom' | 'guest'>> = {
+  'Deadwood Reblooms Property Home': 'common',
+  'Deadwood Reblooms Property Bedroom': 'bedroom',
+  'Deadwood Reblooms Property Guest Bedroom': 'guest'
+};
 const minutes: Record<Activity, number> = { meal: 20, tea: 15, wash: 10, tidy: 20, music: 20, film: 45, wine: 20, rehearse: 120 };
 
 const wines: { key: string; name: readonly string[]; drunk: number; recipe?: WineRecipe; mushroom?: true }[] = [
@@ -199,13 +204,8 @@ export default class PropertyLife {
   }
 
   public canSit(name: string, property: string): boolean {
-    return (
-      this.available &&
-      this.core.passage.title === 'Deadwood Reblooms Property Home' &&
-      this.estate.current?.id === property &&
-      this.estate.household.common.some(profile => profile.id === name) &&
-      this.free(name, 20)
-    );
+    const room = companyRooms[this.core.passage.title];
+    return this.available && !!room && this.estate.current?.id === property && this.estate.household[room].some(profile => profile.id === name) && this.free(name, 20);
   }
 
   public get scene(): PropertyLifeState['scene'] {
@@ -241,7 +241,7 @@ export default class PropertyLife {
     });
   }
 
-  public ready(action: Activity, duration = minutes[action], partner = V.Finance?.real_estate.room_companion ?? null): boolean {
+  public ready(action: Activity, duration = minutes[action], partner = V.Finance.real_estate.room_companion): boolean {
     if (!this.available || window.pcAreArmsBound('both')) return false;
     const passage = this.core.passage.title;
     if (action === 'rehearse' ? passage !== 'Deadwood Reblooms Property Desk' : !rooms.includes(passage)) return false;
@@ -278,7 +278,7 @@ export default class PropertyLife {
     return ['meal', 'tea', 'tidy', 'music'].includes(action);
   }
 
-  public begin(action: Activity, item: string | null = null, partner = V.Finance?.real_estate.room_companion ?? null): boolean {
+  public begin(action: Activity, item: string | null = null, partner = V.Finance.real_estate.room_companion): boolean {
     // 同一个开酒链接在页面跳转前不能再次消费，返回房间时由酒菜单结束旧场景。
     if (action === 'wine' && this.scene?.action === 'wine') return false;
     if (!this.ready(action, minutes[action], partner)) return false;

@@ -145,8 +145,7 @@ export default class Sea {
   }
 
   public enter(passage: string): void {
-    const sea = V.Transport?.sea;
-    if (!sea) return;
+    const sea = this.state;
     if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing'].includes(passage)) sea.voyage = null;
     if (sea.liner && typeof sea.liner === 'object' && Time.date.timeStamp >= sea.liner.due) sea.liner = 'Mer Pier';
   }

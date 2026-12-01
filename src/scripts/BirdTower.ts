@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 /** 原版段落只注入短 widget 调用，玩法逻辑由高塔模块处理。 */
 export default function BirdTowerScript(maplebirch: typeof window.maplebirch): void {
   // 已交给博物馆的戒指在鹰塔停用后也不能再从原版地点领取。
@@ -178,8 +177,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
   });
 
   // 鹰崽使用扩展活动，其他孩子仍由原版宏处理。
-  wrap(
-    maplebirch,
+  maplebirch.tool.wrap(
     'updateChildActivity',
     function (next) {
       const childId = this.args[0];

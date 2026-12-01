@@ -327,7 +327,12 @@
 - comment: '免听许可逐日豁免新增旷课，保留实际出勤收益与原版成绩变化，跨多日也分别结算。'
   fileName: 'time.js'
   from: 'dailySchoolEffects();'
-  to: "maplebirch.get('LifeSimulation') ? maplebirch.get('LifeSimulation').school.attendance(dailySchoolEffects) : dailySchoolEffects();"
+  to: "maplebirch.get('LifeSimulation') ? maplebirch.get('LifeSimulation').school.attendance.settle(dailySchoolEffects) : dailySchoolEffects();"
+
+- comment: '免听时，原版日结不因当天缺课减半违规度衰减。'
+  fileName: 'time.js'
+  from: 'if (V.lessonmissedtext) delinquencyDecay'
+  to: 'if (V.lessonmissedtext && !(maplebirch.get("LifeSimulation") && V.LifeSimulation?.school?.attendance_exempt)) delinquencyDecay'
 
 # 悉尼沿用原版逐小时劳动。从零开始也有效，PC 同行已结算本人劳动时不重复加算。
 - comment: '悉尼在花园实际工作时维护花园，清洁度封顶一百。'

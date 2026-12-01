@@ -31,7 +31,7 @@ class MoreTransformations extends Module {
         event: '',
         fighting: false,
         captivity: { active: false, origin: '', started: 0, supplies: 0, watched: false, action: '', scene: '' },
-        zephyr: { stage: 0, fee: 0, origin: '' },
+        zephyr: { stage: 0, fee: 0, origin: '', memorial: '' },
         raid: { day: -7, stage: '', outcome: '', approach: '', talked: false, rested: false, needs_effects: false, victories: 0, rescues: 0, encounters: 0 }
       },
       treasure: {
@@ -91,7 +91,7 @@ class MoreTransformations extends Module {
         memory: '',
         action: '',
         donations: 0,
-        wish: { count: 0, kind: '', day: -1, ready: false, returned: false, shared: false },
+        wish: { count: 0, kind: '', day: -1, ready: false, returned: false, shared: false, pledge: '' },
         harvests: 0
       }
     });

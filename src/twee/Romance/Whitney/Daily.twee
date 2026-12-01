@@ -84,16 +84,22 @@
     <<icon 'whitney/music-player.png'>><<lanLink ['Can I pick the next one?', '下一首我来挑？'] 'Deadwood Reblooms Whitney Music Answer'>>
       <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-pick'>><</if>>
     <</lanLink>>
+    <<if hasSexStat('promiscuity', 2)>>
+      <br><<loveicon>><<lanLink ["Climb into Whitney's lap while the track plays", '趁着歌还在放，坐到惠特尼腿上'] 'Deadwood Reblooms Whitney Music Answer'>>
+        <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-lap'>><</if>>
+      <</lanLink>><<promiscuous2>>
+    <</if>>
   <</if>>
 <</if>>
 <br><br><<getouticon>><<lanLink ['End the conversation', '结束交谈'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Music Answer
-<<set _whitney_music_choice to ['whitney-music-ask', 'whitney-music-wait', 'whitney-music-pick'].includes($phase) ? $phase : null>>
+<<set _whitney_music_choice to ['whitney-music-ask', 'whitney-music-wait', 'whitney-music-pick', 'whitney-music-lap'].includes($phase) ? $phase : null>>
 <<if _whitney_music_choice>><<unset $phase>><</if>>
 <<set $outside to 0>><<set $location to 'flats'>><<effects>>
 <<if !_whitney_music_choice or $whitneyromance isnot 1 or !['active', 'rescued'].includes(C.npc.Whitney.state)
-  or ($_whitney_music_choice is 'whitney-music-pick' and (!isLoveInterest('Whitney') or $Romance.whitney.music_day isnot Time.days
+  or (['whitney-music-pick', 'whitney-music-lap'].includes($_whitney_music_choice) and (!isLoveInterest('Whitney') or $Romance.whitney.music_day isnot Time.days
+    or ($_whitney_music_choice is 'whitney-music-lap' and !hasSexStat('promiscuity', 2))
     or $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $frozenValues))>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
@@ -119,6 +125,18 @@
         前奏还没完，惠特尼的拇指就搭上了切歌键。鼓一响，<<he>>又把手挪开了。
         <<if C.npc.Whitney.love gte 25>>“那乐队叫什么来着？”歌放完，<<he>>才问。“说名字就行，没让你再放一遍。”<<else>>“轮到我了。”<<He>>把耳机拿回去。<</if>>
     <</language>>
+  <<elseif _whitney_music_choice is 'whitney-music-lap'>>
+    <<language>>
+      <<option 'EN'>>
+        You step across and settle yourself straight onto Whitney's lap while the music keeps thumping through the loose earbud. Whitney huffs a sharp breath as <<his>> hands immediately catch your hips, pulling you down flush against <<him>>.
+        <br><br>
+        "Took you long enough," <<he>> mutters, sliding <<his>> palms under your shirt to trace the curve of your waist while the bass vibrates between you. <<He>> watches your face through half-lidded eyes, waiting to see how close you'll press.
+      <<option 'CN'>>
+        耳机里还放着歌，你干脆跨步坐到惠特尼腿上。惠特尼呼吸一沉，双手立刻扣住你的胯，把你严严实实地往下按进怀里。
+        <br><br>
+        “磨蹭这么久。”<<he>>低声说着，掌心顺着衣摆滑进去，贴着你的腰线摩挲，耳机里的鼓点还在两人之间隐隐震着。<<He>>半眯着眼盯住你的脸，看你还敢往<<him>>身上贴多近。
+    <</language>>
+    <<promiscuity2>><<npcincr Whitney lust 4>><<arousal 400>><<glust>><<garousal>>
   <<else>>
     <<language>>
       <<option 'EN'>>

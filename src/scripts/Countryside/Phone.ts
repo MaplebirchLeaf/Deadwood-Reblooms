@@ -1,5 +1,4 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import { wrap } from '../../compat/Framework';
 import type { OrchardContract } from '../../modules/constants/countryside';
 import scripts from '../../assets/countryside/phone.yaml';
 
@@ -24,8 +23,7 @@ export default function Phone(core: typeof maplebirch): void {
   // 连续休息时，行动段数与休息段数同步增长。中间做过农活，差值就会改变。
   const breakShift = () => V.farm_work.time - V.farm_work.alex_relax;
   const sameBreak = () => phone.state?.alex_break?.day === Time.days && phone.state.alex_break.shift === breakShift();
-  wrap(
-    core,
+  core.tool.wrap(
     'farm_cottage_options',
     function (next) {
       const seat = phone.state?.alex_break;
@@ -71,7 +69,7 @@ export default function Phone(core: typeof maplebirch): void {
     return !work || work === 'admin' || work === 'relax';
   }
   function learnSketch(stage: 'mentioned' | 'explained'): void {
-    if (core.get('LifeSimulation')?.school.learnLakeSketch(stage)) {
+    if (core.get('LifeSimulation')?.school.exhibition.discuss(stage)) {
       document.getElementById('deadwood-reblooms-museum-sketch')?.replaceChildren(core.SugarCube.Wikifier.wikifyEval("<<deadwood-reblooms-history-lake-sketch 'Winter'>>"));
     }
   }
@@ -148,14 +146,14 @@ export default function Phone(core: typeof maplebirch): void {
       questions: ['lake', 'waterlines', 'flirt', 'chat'],
       scheduled: ['shore_sketch'],
       known: {
-        waterlines: () => core.get('LifeSimulation')?.school.lakeSketch === 'seen',
+        waterlines: () => core.get('LifeSimulation')?.school.exhibition.sketch === 'seen',
         flirt: () => C.npc.Mason.love >= 20 || C.npc.Mason.lust >= 20
       },
       present: () => V.passage === 'Deadwood Reblooms Lake Mason Sunbathe' && V.NPCList[0]?.fullDescription === 'Mason' && C.npc.Mason.state === 'active',
       reply: topic => {
         if (C.npc.Mason.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 21) return;
         if (topic === 'flirt') return C.npc.Mason.lust >= 35 ? 'waterfall' : 'cove';
-        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.lakeSketch === 'seen' ? 'steps' : 'filed';
+        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.exhibition.sketch === 'seen' ? 'steps' : 'filed';
         return Weather.isFrozen('lake') ? 'ice' : 'shore';
       },
       read: message => {

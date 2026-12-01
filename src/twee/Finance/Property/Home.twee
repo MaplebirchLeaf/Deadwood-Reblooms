@@ -16,7 +16,10 @@
   <<if $nextPassage>>
     <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
-  <<run maplebirch.get("Finance").realEstate.life.arrive()>>
+  <<set _home_estate to maplebirch.get('Finance').realEstate>>
+  <<set _home_outing_return to _home_estate.outings.venueHome()>>
+  <<if _home_outing_return>><<npcincr _home_outing_return 'love' 1>><</if>>
+  <<run _home_estate.life.arrive()>>
   <<= lanSwitch(_property.floors[0].description.EN, _property.floors[0].description.CN)>><br><br>
   <<if Weather.precipitation is 'rain'>>
     <<lanSwitch 'With the door shut behind you, the rain is a softer sound against the windows.' '关上身后的门，雨声隔在窗外，轻了许多。'>><br><br>
@@ -31,7 +34,6 @@
   <</if>>
   <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
   <<deadwood-reblooms-home-staff-presence>>
-  <<set _home_estate to maplebirch.get('Finance').realEstate>>
   <<if _home_estate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
   <<if _home_estate.outings.note>>
     <<icon 'couch.png'>><<lanLink ['Talk for a moment', '到家聊两句'] 'Deadwood Reblooms Property Return'>><</lanLink>><br>
@@ -115,16 +117,7 @@
             <</language>>
           <</if>><br><br>
       <</switch>>
-      <<if _home_estate.life.canSit(_resident.id, _property.id)>>
-        <<lanLink ['Spend time together (0:20)', '一起待一会儿 (0:20)'] 'Deadwood Reblooms Property Evening Together'>>
-          <<if _home_estate.life.canSit(_resident.id, _property.id) and _home_estate.meetResident(_resident.id, _property.id)>>
-            <<pass 20>>
-            <<if $nextPassageCheck>><<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>><</if>>
-          <<else>>
-            <<set $nextPassage to 'Deadwood Reblooms Property Home'>>
-          <</if>>
-        <</lanLink>><br><br>
-      <</if>>
+      <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
     <</capture>>
   <</for>>
   <<set _home_pair to maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':')>>
@@ -133,7 +126,7 @@
     <<socialiseicon>><<lanLink ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)'] 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br><br>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>
-  <<if maplebirch.get('Transport') and _home_estate.household.home.length>>
+  <<if _home_estate.outings.canPlan>>
     <<icon 'property/weekend-outing.png'>><<lanLink ['Arrange a weekend outing', '约好周末一起出门'] 'Deadwood Reblooms Property Outing Plan'>><</lanLink>><br>
   <</if>>
   <<if !_home_estate.facilities.some(room => room.id === 'lounge' and room.inline and room.floor === 1 and room.access === 'sitting')>>
@@ -230,23 +223,23 @@
           <<option 'EN'>>
             Robin's hand <span class='red'>trembles around the cup</span>. You sit beside <<him>> until <<he>> puts it down and begins telling you about the orphanage.
           <<option 'CN'>>
-            罗宾捧着杯子的手<span class='red'>微微发抖</span>。你在<<him>>身旁坐了一会儿，直到<<he>>放下杯子，说起孤儿院的事。
+            罗宾捧着杯子的手<span class='red'>微微发抖</span>。你在旁边坐了一会儿，罗宾才放下杯子，说起孤儿院的事。
         <</language>>
       <<else>>
         <<language>>
           <<option 'EN'>>
-            Robin lists tomorrow's chores. When you offer to take the earliest one, <<he>> laughs and <span class='teal'>rests <<his>> head on your shoulder</span>.
+            Robin takes another cup off the shelf. "I was hoping you'd have a minute. Tea's still hot."
           <<option 'CN'>>
-            罗宾数着明天要做的杂事。你主动揽下最早的一项，<<he>>笑着<span class='teal'>把头靠在你肩上</span>。
+            罗宾从架子上又拿了只杯子。“正等你有空呢。茶还热着。”
         <</language>>
       <</if>>
       <<if maplebirch.get('Romance')?.robin and $Romance.robin.shop and C.npc.Robin.trauma lt 20>>
         <br><br>
         <<language>>
           <<option 'EN'>>
-            Robin sets a paper bag from the shop on the table. "I saved the last one for you." <<He>> waits while you try it, watching your face more closely than the food.
+            Robin sets a paper bag from the shop on the table. "That's the last one. I put it aside before anyone could buy it." As soon as you've had a taste, Robin asks, "Any good?"
           <<option 'CN'>>
-            罗宾把从店里带回的纸袋放在桌上。“最后一份给你留着。”<<He>>等你尝了一口，看你的脸比看食物还仔细。
+            罗宾把店里的纸袋放到桌上。“就剩这一份了。我先给你留着了，没卖。”你刚咬一口，罗宾就问好不好吃。
         <</language>>
       <</if>><br><br>
     <<case 'Whitney'>>
@@ -255,14 +248,14 @@
           <<option 'EN'>>
             Whitney makes fun of your furniture. "You could do better." <<He>> pulls you into the chair anyway, <span class='lewd'>keeping an arm around your waist</span>.
           <<option 'CN'>>
-            惠特尼拿你的家具打趣。“你还能挑得更好点。”<<He>>却把你拉进椅子里，<span class='lewd'>胳膊搭在你的腰上</span>。
+            惠特尼拿你的家具打趣。“你还能挑得更好点。”说完又把你拉进椅子里，<span class='lewd'>胳膊搭在你的腰上</span>。
         <</language>>
       <<else>>
         <<language>>
           <<option 'EN'>>
             Whitney complains about school while you sit together, keeping half a cushion between you. <<He>> does not look at you while <<he>> talks, and does not leave either.
           <<option 'CN'>>
-            惠特尼挨着你抱怨学校的事，中间却隔着半个坐垫。<<he>>说话时不看你，但也没有走开。
+            惠特尼隔着半个坐垫，跟你抱怨学校的事。说话时一直没看你，也没走开。
         <</language>>
       <</if>>
       <<if maplebirch.get('Romance')?.whitney and $Romance.whitney.rescued>>
@@ -271,23 +264,23 @@
           <<option 'EN'>>
             A noise outside makes Whitney look toward the door. <<He>> sees that you have noticed, then <span class='teal'>pulls you closer</span> without a word.
           <<option 'CN'>>
-            门外有些动静，惠特尼转头看去。<<He>>发觉你注意到了，便一言不发地<span class='teal'>把你拉近</span>。
+            门外有些动静，惠特尼转头看去。发觉你在看，便一言不发地<span class='teal'>把你拉近</span>。
         <</language>>
       <</if>><br><br>
     <<case 'Kylar'>>
       <<if C.npc.Kylar.love gte 60>>
         <<language>>
           <<option 'EN'>>
-            Kylar shows you the spare key. "I kept it safe." When you say <<he>> can keep it, <<he>> <span class='teal'>presses it against <<his>> chest</span>.
+            Kylar pulls the chair closer to yours. "I heard someone in the hall earlier. I nearly called out." <<He>> <span class='teal'>takes your hand</span>. "Good thing I waited until I knew it was you."
           <<option 'CN'>>
-            凯拉尔把备用钥匙拿给你看。“我保管得好好的。”你说<<he>>可以留着，<<he>>便<span class='teal'>把钥匙贴在胸前</span>。
+            凯拉尔把椅子朝你拉近了些。“刚才听见楼道里有人，差点喊了你的名字。”凯拉尔<span class='teal'>握住你的手</span>。“还好我等到看清是你才开口。”
         <</language>>
       <<else>>
         <<language>>
           <<option 'EN'>>
             "I can stay, can't I?" Kylar asks, holding your sleeve. You tell <<him>> yes. <<He>> <span class='green'>smiles and lets go</span>.
           <<option 'CN'>>
-            “我能留下来，对吧？”凯拉尔攥着你的衣袖问。你答应了，<<he>>才<span class='green'>松开手笑起来</span>。
+            “我能留下来，对吧？”凯拉尔攥着你的衣袖问。你答应了，凯拉尔才<span class='green'>松开手笑起来</span>。
         <</language>>
       <</if>>
       <<if maplebirch.get('Romance')?.kylar and $Romance.kylar.stay_invited>>
@@ -296,7 +289,7 @@
           <<option 'EN'>>
             Kylar lays <<his>> manor key beside the key to this house. <<He>> picks up the second one before you can say anything and <span class='teal'>holds it tightly</span>.
           <<option 'CN'>>
-            凯拉尔把庄园的钥匙放在这间房的钥匙旁。你还没开口，<<he>>便拿起这把钥匙，<span class='teal'>紧紧攥在手里</span>。
+            凯拉尔把庄园的钥匙放在这间房的钥匙旁。你还没开口，凯拉尔又拿起这把钥匙，<span class='teal'>紧紧攥在手里</span>。
         <</language>>
       <</if>><br><br>
     <<case 'Sydney'>>
@@ -306,14 +299,14 @@
           <<option 'EN'>>
             Sydney tells you about an errand at the temple, then leans close. "<span class='lewd'>I've been thinking about you all day.</span>" <<His>> fingers brush your wrist.
           <<option 'CN'>>
-            悉尼说起神殿里的差事，又靠近你。“<span class='lewd'>我一整天都在想你。</span>”<<His>>手指轻轻擦过你的手腕。
+            悉尼说起神殿里的差事，又靠近你。“<span class='lewd'>我一整天都在想你。</span>”指尖轻轻擦过你的手腕。
         <</language>>
       <<else>>
         <<language>>
           <<option 'EN'>>
-            Sydney tells you about someone <<he>> helped at the temple. You tell <<him>> about your day. <<He>> listens, <span class='teal'>still holding your hand</span>.
+            Sydney listens to you talk about your day. When you stop, <<he>> <span class='teal'>keeps hold of your hand</span>. "What happened after that?"
           <<option 'CN'>>
-            悉尼说起今天在神殿帮过的人。你也讲了自己的一天，<<he>><span class='teal'>一直握着你的手听</span>。
+            悉尼听你说起今天的事。你停下来时，悉尼还<span class='teal'>握着你的手</span>。“后来呢？”
         <</language>>
       <</if>>
       <<if maplebirch.get('Romance')?.sydney and $Romance.sydney.estate.visited>>
@@ -322,7 +315,7 @@
           <<option 'EN'>>
             Sydney unfolds a recipe <<nnpc_Mum 'Sirris'>> wrote out at the estate. "We could make this here," <<he>> says, looking toward the kitchen.
           <<option 'CN'>>
-            悉尼摊开一张从庄园带来的食谱，上面是<<nnpc_Mum 'Sirris'>>的字迹。“我们可以在这里试试。”<<he>>望向厨房。
+            悉尼摊开一张从庄园带来的食谱，上面是<<nnpc_Mum 'Sirris'>>的字迹。“我们可以在这里试试。”悉尼望向厨房。
         <</language>>
       <</if>><br><br>
   <</switch>>

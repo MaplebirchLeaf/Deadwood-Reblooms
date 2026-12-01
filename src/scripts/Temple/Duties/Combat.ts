@@ -3,7 +3,7 @@ export default function Combat(core: typeof maplebirch): void {
     title: 'General Traits',
     name: () => lanSwitch('Exorcism', '驱邪之术'),
     colour: 'gold',
-    has: () => Boolean(core.get('Temple')?.duties.trained),
+    has: () => core.get('Temple')!.duties.trained,
     text: () =>
       lanSwitch(
         'You have learnt to drive back the creatures that slip through the cracks. Your active attacks and banishment deal 20% more damage to nonhuman creatures.',

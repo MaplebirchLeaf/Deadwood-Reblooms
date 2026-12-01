@@ -6,7 +6,7 @@ class HandGrip {
   }
 
   private state(): { left: number | null; right: number | null } {
-    return (V.Breakthroughs.hand_grip ??= { left: null, right: null });
+    return V.Breakthroughs.hand_grip;
   }
 
   private npc(index: number) {

@@ -282,7 +282,7 @@ class IncantationCheatCollection {
     const file: File | undefined = input.files?.[0];
     input.value = '';
     if (!file || !file.name.toLowerCase().endsWith('.cheat')) return false;
-    let importedItems: CheatItem[] = [];
+    const importedItems: CheatItem[] = [];
     try {
       const text: string = await file.text();
       const codec = window.LZString;
@@ -314,6 +314,10 @@ class IncantationCheatCollection {
     } catch (err) {
       console.error(err);
       this.showStatus(false, 'Invalid import file', '导入文件格式错误');
+      return false;
+    }
+    if (!importedItems.length) {
+      this.showStatus(false, 'No commands to import', '文件里没有可导入的命令');
       return false;
     }
     try {

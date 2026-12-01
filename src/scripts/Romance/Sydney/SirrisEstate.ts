@@ -46,7 +46,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.inject({
     widgetPassage: {
-      'Widgets Temple': [{ src: '<<addinlineevent "mess">>', applyafter: '\n\t\t\t<<run maplebirch.get("Romance")?.sydney.visitChange.chores()>>', expected: 1 }],
+      'Widgets Temple': [{ src: '<<addinlineevent "mess">>', applyafter: '\n\t\t\t<<run maplebirch.get("Romance").sydney.visitChange.chores()>>', expected: 1 }],
       'Widgets Sydney': [{ src: '<<widget "sydneyOptionsTalk">>', applyafter: '\n\t<<deadwood-reblooms-sydney-visit-followup>>', expected: 1 }]
     },
     locationPassage: {

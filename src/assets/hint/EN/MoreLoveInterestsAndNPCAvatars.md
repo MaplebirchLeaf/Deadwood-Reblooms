@@ -23,7 +23,7 @@ Select candidates under **Character → Attitudes → Who do you consider a love
 - **Show locket**: Wear the locket to show its photo in ordinary chats with Robin, Whitney, Kylar, Sydney, Avery, Alex, Gwylan, Remy or Tsukihan (**1** time per person daily, no extra time; unavailable in combat, forced encounters or overwhelming stress).
 - **Photo reactions**: Vary for their photo, someone else's, or empty; explain or close the locket. Swap photos at a mirror (viewing alone reflects stress, trauma, tiredness and person updates).
 - **Tsukihan**: Show on the veranda, during waking house visits, tending trees or shopping in town (shared daily limit; unavailable while asleep, bathing or sneaking in uninvited).
-- **Bonus**: When close enough, selected as a love interest and carrying their photo, saying you like keeping it grants **+1 affection** and **-2 stress** (Remy requires a freely agreed relationship, not captivity/Stockholm; reassuring Kylar slightly lowers jealousy).
+- If you are close enough, have chosen them as a love interest, and carry their photo, saying you like keeping it grants **+1 love** and **−2 stress**. Kylar needs **50 love**, and this response remains available after the Stockholm storyline. Both this response and reassurance slightly lower Kylar's jealousy. Remy requires an agreed relationship outside captivity and Stockholm.
 
 ### Social portraits
 

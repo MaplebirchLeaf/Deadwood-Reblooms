@@ -8,7 +8,7 @@ class Willpower {
   private static readonly PAIN_SHIELD_LIMIT = Willpower.PAIN_LIMIT / 2;
 
   private get state() {
-    return V.Breakthroughs?.willpower?.pain_shield;
+    return V.Breakthroughs.willpower.pain_shield;
   }
 
   public get requirements(): boolean[] {
@@ -27,7 +27,7 @@ class Willpower {
   }
 
   public get max(): boolean {
-    return V.Breakthroughs?.lock?.willpower && V.willpower >= this.breakthroughs.ceiling('willpower');
+    return V.Breakthroughs.lock.willpower && V.willpower >= this.breakthroughs.ceiling('willpower');
   }
 
   public earSlime(value: number): number {
@@ -37,7 +37,6 @@ class Willpower {
   // 疼痛达到原版上限时，额外承受相当于上限 50% 的溢出伤害，真实疼痛仍由原版维护。
   public absorbPain(value: number): number {
     const shield = this.state;
-    if (!shield) return value;
     if (!V.Breakthroughs.traits.willpower || V.combat !== 1 || V.gamemode === 'soft') {
       this.reset();
       return value;
@@ -64,7 +63,6 @@ class Willpower {
 
   public checkPain(value: number): boolean {
     const shield = this.state;
-    if (!shield) return true;
     if (!V.Breakthroughs.traits.willpower || V.combat !== 1) {
       this.reset();
       return true;
@@ -84,7 +82,6 @@ class Willpower {
 
   public reset(): void {
     const shield = this.state;
-    if (!shield) return;
     shield.remaining = 0;
     shield.ready = true;
   }

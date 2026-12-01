@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 import Module from './Module';
 import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';
@@ -89,7 +88,7 @@ class CelestialAnomalies extends Module {
       }
     });
     // 保留原版宏处理普通天气，仅天象活动期间换图，并复用原版 skybox 提示。
-    wrap(this.core, 'weatherIcon', function (next) {
+    this.core.tool.wrap('weatherIcon', function (next) {
       if (!Weather.solarEclipse && !Weather.meteorShower) return next();
       const weatherState = typeof Weather.current.iconType === 'function' ? Weather.current.iconType() : (Weather.current.iconType ?? 'clear');
       const anomaly = Weather.solarEclipse ? 'solar-eclipse' : 'meteor-shower';

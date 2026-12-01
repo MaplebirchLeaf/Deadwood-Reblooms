@@ -7,7 +7,7 @@ export default function TempleChoir(core: typeof maplebirch): void {
   tool.addTo('SkillsBox', 'deadwood-reblooms-temple-choir-skill-box');
   core.on(':passagestart', () => {
     const performance = V.Temple?.choir?.performance;
-    if (!core.get('Temple')?.choir || !performance || performance.done || V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (!core.get('Temple')!.choir || !performance || performance.done || V.replayScene || V.statFreeze || V.frozenValues) return;
     if (performance.source !== core.passage.title) performance.done = true;
   });
   tool.addTo(

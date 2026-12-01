@@ -14,31 +14,29 @@ class Choir {
     return ['initiate', 'monk', 'priest'].includes(V.temple_rank) && V.exposed <= 0 && C.npc.Jordan.init === 1;
   }
 
+  private get canSing(): boolean {
+    return this.member && V.Temple.choir.joined && !V.frozenValues && !V.worn.face.type.includes('gag');
+  }
+
+  public get prepared(): boolean {
+    const day = V.Temple.choir.practiceDay;
+    const age = Time.days - day;
+    return day >= 0 && age >= 0 && age <= 2;
+  }
+
   public get practice(): boolean {
-    return (
-      this.member &&
-      V.Temple.choir.joined &&
-      V.Temple.choir.practiceDay !== Time.days &&
-      Time.hour >= 9 &&
-      Time.hour < 18 &&
-      !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13) &&
-      !V.frozenValues &&
-      !V.worn.face.type.includes('gag')
-    );
+    return this.canSing && V.Temple.choir.practiceDay !== Time.days && Time.hour >= 9 && Time.hour < 18 && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
   }
 
   public get service(): boolean {
     return (
-      this.member &&
-      V.Temple.choir.joined &&
+      this.canSing &&
       V.Temple.choir.serviceDay !== Time.days &&
       V.daily.massAttended !== 1 &&
       Time.weekDay === 1 &&
       Time.hour >= 11 &&
       Time.hour < 13 &&
       !V.eventforced &&
-      !V.frozenValues &&
-      !V.worn.face.type.includes('gag') &&
       V.stress < V.stressmax &&
       !window.isPregnancyEnding()
     );
@@ -54,8 +52,7 @@ class Choir {
 
   public get active(): boolean {
     return (
-      this.member &&
-      V.Temple.choir.joined &&
+      this.canSing &&
       V.location === 'temple' &&
       V.Temple.choir.serviceDay === Time.days &&
       !V.combat &&
@@ -65,8 +62,6 @@ class Choir {
       !V.eventforced &&
       !V.replayScene &&
       !V.statFreeze &&
-      !V.frozenValues &&
-      !V.worn.face.type.includes('gag') &&
       V.stress < V.stressmax &&
       !window.isPregnancyEnding() &&
       Boolean(V.Temple.choir.shift && !V.Temple.choir.shift.done)
@@ -79,8 +74,7 @@ class Choir {
     const shift = state.shift;
     if (!this.active || !shift || shift.round !== round || shift.round >= 3 || !['follow', 'harmony', 'lead'].includes(style) || (style === 'lead' && !state.lead)) return false;
     const threshold = style === 'lead' ? 700 : style === 'harmony' ? 400 : 100;
-    const practice_age = Time.days - state.practiceDay;
-    const prepared = state.practiceDay >= 0 && practice_age >= 0 && practice_age <= 2;
+    const prepared = this.prepared;
     let value = this.singing + (prepared ? 100 : 0);
     // 音准用于答唱的高句；合唱用于收尾或失误后跟回声部，不叠加两份加成。
     if (
@@ -93,7 +87,7 @@ class Choir {
     shift.result = value >= threshold ? 'clear' : value >= threshold - 200 ? 'unsteady' : 'lost';
     shift.score += shift.result === 'clear' ? (style === 'lead' ? 3 : 2) : shift.result === 'unsteady' ? 1 : 0;
     shift.round++;
-    if (!V.statFreeze) state.singing = Math.min(1000, state.singing + (style === 'follow' ? 6 : 10));
+    state.singing = Math.min(1000, state.singing + (style === 'follow' ? 6 : 10));
     return true;
   }
 

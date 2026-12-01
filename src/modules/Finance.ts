@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 import Module from './Module';
 import Achievements from './Achievements';
 import RealEstate, { type RealEstateState } from './Finance/Property/RealEstate';
@@ -731,14 +730,20 @@ class Finance extends Module {
   private moneyMacro(): void {
     const charge = (amount: unknown, source: unknown) => this.charge(amount, source);
     const refresh = () => this.refresh();
-    wrap(this.core, 'money', function (next) {
+    const paid = (source: unknown) => this.realEstate.outings.shopping.paid(typeof source === 'string' || source instanceof String ? String(source) : '');
+    this.core.tool.wrap('money', function (next) {
       const [amountArg, sourceArg, optional] = this.args;
       if (!(typeof sourceArg === 'string' || sourceArg instanceof String || sourceArg === undefined) || !(optional === undefined || (typeof optional === 'object' && optional !== null))) return next();
       const amount = Number(amountArg);
       const recordOnly = typeof optional === 'object' && optional !== null && 'recordOnly' in optional && optional.recordOnly;
       const cashOnly = typeof optional === 'object' && optional !== null && 'cashOnly' in optional && optional.cashOnly;
       const charged = !recordOnly && !cashOnly && amount < 0 ? charge(-amount, sourceArg) : 0;
-      if (!charged) return next();
+      if (!charged) {
+        const cash = V.money;
+        const result = next();
+        if (!recordOnly && amount < 0 && V.money < cash) paid(sourceArg);
+        return result;
+      }
       const argumentCount = this.args.length;
       const originalAmount = this.args[0];
       this.args[0] = -charged;
@@ -751,6 +756,7 @@ class Finance extends Module {
         if (argumentCount > 2) this.args[2] = optional;
         this.args.length = argumentCount;
       }
+      paid(sourceArg);
       refresh();
       return result;
     });

@@ -26,6 +26,7 @@ Enable **Countryside** and clear land by day while properly dressed, with at lea
 
 - **Seeds**: original picking yields apple, pear, peach, plum, orange and lemon seeds; lime seeds come from collecting in the temple garden; cherry seeds cost <span class="gold">£1,000</span> at the supermarket. **Unlock each once; later planting consumes no seeds.**
 - **Quince & jam**: once the farm orchard opens, invite Alex out when free to receive quince seeds, a jam recipe and one quince. In a bring-your-own-ingredients kitchen, 1 quince + 1 sugar (or honey) makes 2 jars; both fruit and jam sell at the market stall.
+- **Apricots & juice**: after your first farm orchard harvest, talk to Alex to learn how to grow apricots and make juice. Use one apricot and one sugar in a kitchen. If Robin runs the drinks shop, you can set aside three apricots for a small batch there.
 - **Planting**: select a species and drag a tool onto a cleared empty plot (mobile: tap tool then plot). Tap a plot to check water, fertiliser, soil and growth.
 - **Water**: restores 7 days of moisture when dry. Rain replenishes it, and irrigating all nine original fields auto-waters the farm orchard. Tsukihan tends the shrine plots while active.
 - **Young trees**: 1 bag of fertiliser lasts 30 days and doubles growth while watered; dry trees stop growing, and fertiliser does not replace watering.

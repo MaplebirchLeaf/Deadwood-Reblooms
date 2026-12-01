@@ -1,10 +1,8 @@
-import { wrap } from '../compat/Framework';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function NPCTransformations(maplebirch: MaplebirchCore): void {
   // 只接悉尼本人的完整结算。
-  wrap(
-    maplebirch,
+  maplebirch.tool.wrap(
     'ejaculation-sydney',
     function (next) {
       const result = next();
@@ -33,7 +31,7 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
     }
   });
 
-  wrap(maplebirch, 'takeNPCVirginity', function (next) {
+  maplebirch.tool.wrap('takeNPCVirginity', function (next) {
     const [target] = this.args;
     const name = typeof target === 'string' ? target : V.NPCList[target]?.fullDescription;
     if (name !== 'Sydney') return next();
@@ -45,7 +43,7 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
   });
 
   for (const name of ['combatInseminate', 'npcPregnancyRoll'] as const) {
-    wrap(maplebirch, name, function (next) {
+    maplebirch.tool.wrap(name, function (next) {
       if (V.consensual !== 1) return next();
       const npc = name === 'combatInseminate' ? V.NPCList[this.args[0]] : undefined;
       const applies =

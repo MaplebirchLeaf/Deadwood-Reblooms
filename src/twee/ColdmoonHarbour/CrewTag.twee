@@ -1,0 +1,86 @@
+:: Deadwood Reblooms Coldmoon Harbour Crew Tag Widgets [widget]
+<<widget 'deadwood-reblooms-harbour-crew-tag'>>
+  <<set _harbour_claim to $MoreTransformations?.harbour?.zephyr>>
+  <<if !maplebirch.get('MoreTransformations') or _harbour_claim?.memorial isnot 'spoken' or $museumAntiques.antiques.antiquebrasscrewtag isnot 'notFound'
+    or Time.hour lt 7 or Time.hour gte 21 or $combat or $possessed or $nextPassage or $nextPassageCheck or $eventforced or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+  <<if _harbour_claim.claim_day is Math.floor(Time.days)>>
+    <<lanSwitch 'The pier keeper has left your slip for the next shift.' '码头管理员把你的纸条留给下一班了。'>><br>
+    <<exit>>
+  <</if>>
+  <div id='deadwood-reblooms-harbour-claim'>
+    <<if _harbour_claim.claim_day isnot undefined>>
+      <<lanSwitch 'The pier keeper lifts an envelope from the drawer. Your slip is pinned to the front. Someone has pencilled in <i>ask about the initials</i>.' '码头管理员从抽屉里拿出一个信封。你的纸条别在正面，上头有人用铅笔添了一句：<i>问问那两个字母</i>。'>><br>
+      <<icon 'antiques/antique-brass-crew-tag.png'>><<lanLink ['Give Elin’s initials', '报上艾琳姓名的首字母']>>
+        <<deadwood-reblooms-harbour-claim-tag>>
+      <</lanLink>><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          The pier keeper keeps the old salvage books beneath the window. In the one marked <i>Coldmoon</i>, each barrel has a number. The crew list is a loose sheet, rubbed almost white along the fold.
+          <br><br>
+          You give Elin Shaw’s name. The keeper pulls a slip from under the cord that holds the book shut. "The crew’s things went in a separate drawer. Got a minute to look? If you’re in a hurry, I’ll take the name."
+        <<option 'CN'>>
+          窗台底下放着几册旧的打捞簿。标着「寒月」的那册里，每只木桶都有编号。船员名单是另外夹进去的，折痕已经磨得发白。
+          <br><br>
+          你报上艾琳·肖的名字。管理员从绑着册子的细绳下面抽出张单子。“船员随身的东西另搁了个抽屉。你有空，咱们就翻翻看。赶时间的话，把名字留下也行。”
+      <</language>><br>
+      <<if Time.hour * 60 + Time.minute lte 20 * 60 + 50>>
+        <<investigateicon>><<lanLink ['Check the old register (0:10)', '核对旧名册 (0:10)']>>
+          <<if _harbour_claim.claim_day is undefined and $museumAntiques.antiques.antiquebrasscrewtag is 'notFound'>>
+            <<pass 10>><<deadwood-reblooms-harbour-claim-tag>>
+          <</if>>
+        <</lanLink>><br>
+      <</if>>
+      <<assignmenticon>><<lanLink ['Leave Elin’s name for the next shift', '把艾琳的名字留给下一班']>>
+        <<if _harbour_claim.claim_day is undefined and $museumAntiques.antiques.antiquebrasscrewtag is 'notFound'>>
+          <<set _harbour_claim.claim_day to Math.floor(Time.days)>>
+          <<replace '#deadwood-reblooms-harbour-claim'>><<lanSwitch 'The keeper slips your note under the red cord. "Come back tomorrow. I’ll leave it out for whoever opens up."' '管理员把纸条塞到红绳下。“明天再来吧。我把册子摆这儿，开门的人一眼就能看见。”'>><br><br><</replace>>
+          <<run updateMoment()>>
+        <</if>>
+      <</lanLink>><br>
+    <</if>>
+  </div><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-harbour-claim-tag'>>
+  <<if $passage isnot 'Mer Pier' or $nextPassage or $nextPassageCheck or $museumAntiques.antiques.antiquebrasscrewtag isnot 'notFound'>><<exit>><</if>>
+  <<museumAntiqueStatus 'antiquebrasscrewtag' 'found'>>
+  <<replace '#deadwood-reblooms-harbour-claim'>>
+    <<language>>
+      <<option 'EN'>>
+        The keeper unfolds a piece of sailcloth. A brass name tag lies inside, with E. S. scratched into it and a piece of red thread still caught in the hole. "This came in with some clothes from the wreck. There’s a number for it in the book. No name."
+        <br><br>
+        You write Elin’s name beside the tag’s number. The keeper reads it back to you, then slides the tag through the window. <<icon 'antiques/antique-brass-crew-tag.png'>>
+      <<option 'CN'>>
+        管理员解开一块帆布。里面是一枚刻着 E. S. 的铜名牌，穿绳的孔里还挂着一截红线。“和几件衣服一块儿捞上来的。册子上给它编了个号，没写名字。”
+        <br><br>
+        你在铜牌的编号旁写下艾琳的名字。管理员照着念了一遍，把铜牌从窗口推给你。<<icon 'antiques/antique-brass-crew-tag.png'>>
+    <</language>><br><br>
+  <</replace>>
+  <<run updateMoment()>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-harbour-museum-tag'>>
+  <<if maplebirch.get('MoreTransformations') and $museumAntiques.antiques.antiquebrasscrewtag is 'found' and !$replayScene and !$statFreeze and !$frozenValues>>
+    <<icon 'antiques/antique-brass-crew-tag.png'>><<lanLink ['Leave the crew tag with Winter', '把船员名牌交给温特'] 'Museum Old Crew Tag'>>
+      <<if $museumAntiques.antiques.antiquebrasscrewtag is 'found'>>
+        <<museumAntiqueStatus 'antiquebrasscrewtag' 'talk'>><<museumAntiqueStatus 'antiquebrasscrewtag' 'museum'>><<npcincr Winter love 1>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Museum Old Crew Tag
+<<set $outside to 0, $location to 'museum'>><<effects>>
+<<npc Winter>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Winter studies the initials under a lens. "A work tag. You’d hang it on a board when you came on watch. This hole’s been worn right through. It saw plenty of use."
+    <br><br>
+    "What was the vessel called?" You only know where it went down. Winter leaves that line blank. You give <<him>> the owner’s name instead. Beside <i>Crew</i>, <<he>> writes <i>Elin Shaw</i>.
+  <<option 'CN'>>
+    温特用放大镜看了看那两个字母。“值班用的。上岗时，把自己的牌子挂到板上。你瞧，穿绳的孔都磨豁了。用了不少年吧。”
+    <br><br>
+    “船叫什么名字？”你只知道它沉在了哪儿。温特把卡片上那一栏空着。你报上失主的名字，<<he>>在「船员」后面写下「艾琳·肖」。
+<</language>><br><br>
+<<museumicon>><<lanLink ['Return to the museum', '回博物馆大厅'] 'Museum'>><<endevent>><</lanLink>><br>

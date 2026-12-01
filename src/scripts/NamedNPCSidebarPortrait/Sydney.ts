@@ -153,9 +153,9 @@ export default function (maplebirch: MaplebirchCore, colours: { school: Map<stri
           ['under_upper', clothes.under_upper],
           ['under_lower', clothes.under_lower]
         ] as const
-      ).filter((entry): entry is ['under_upper' | 'under_lower', NonNullable<(typeof clothes)['under_upper']>] => Boolean(entry[1]?.index));
+      ).filter((entry): entry is ['under_upper' | 'under_lower', NonNullable<(typeof clothes)['under_upper']> & { index: number }] => Boolean(entry[1]?.index));
       const optionSets = items
-        .map(([slot, item]) => (item.index === undefined ? undefined : (setup.clothes[slot]?.[item.index]?.colour_options as string[] | undefined)))
+        .map(([slot, item]) => setup.clothes[slot]?.[item.index]?.colour_options as string[] | undefined)
         .filter((options): options is string[] => Array.isArray(options) && options.length > 0);
       if (!optionSets.length || optionSets.length !== items.length) return;
       const options = optionSets[0].filter(colour => optionSets.every(set => set.includes(colour)));

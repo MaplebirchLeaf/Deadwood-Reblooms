@@ -25,6 +25,38 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-robin-rent-aid'>>
+  <<set _rent to maplebirch.get('Romance')?.robin.rent, _aid to _rent?.aid>>
+  <<set _robin_rent_offered to _aid is 'pay'>>
+  <<switch _aid>>
+    <<case 'pay'>>
+      <<set _offer to { gap: _rent.shortfall, stage: $rentStage, seduce: _args[0], used: false }>>
+      <div id='deadwood-reblooms-robin-rent-offer'>
+        <<lanSwitch 'Robin stops in the doorway. "How much are you short?" Bailey holds out a hand. "If you have it, give it here."' '罗宾走到门口。“你还差多少？”贝利伸出手。“有钱就拿过来。”'>><br><br>
+        <<capture _offer _rent>>
+          <<icon 'street/cash-bundle.png'>><<lanLink ['Let Robin cover the difference', '让罗宾补上差额']>>
+            <<if _offer.used>><<exit>><</if>>
+            <<set _offer.used to true>>
+            <<if _rent.coverShortfall(_offer.gap, _offer.stage)>>
+              <<money _offer.gap 'robin'>><<set $phase to 0>><<goto 'Rent Pay'>>
+            <<else>>
+              <<replace '#deadwood-reblooms-robin-rent-offer'>><<rentnopay _offer.seduce true>><</replace>>
+            <</if>>
+          <</lanLink>> · <<printmoney _offer.gap>><br>
+          <<lanLink ['Tell Robin to keep the money', '让罗宾把钱留着']>>
+            <<if _offer.used>><<exit>><</if>>
+            <<set _offer.used to true>>
+            <<replace '#deadwood-reblooms-robin-rent-offer'>><<rentnopay _offer.seduce true>><</replace>>
+          <</lanLink>><br>
+        <</capture>>
+      </div>
+    <<case 'short'>>
+      <<lanSwitch 'Robin stops by the door. "I counted mine again. I don\'t have enough either."' '罗宾在门口停下。“我又数了一遍。我的也不够。”'>><br><br>
+    <<case 'hesitates'>>
+      <<lanSwitch 'Robin calls your name from the doorway. Bailey turns to look, and Robin falls quiet.' '罗宾在门口喊了你一声。贝利一回头，罗宾就没了声音。'>><br><br>
+  <</switch>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-rebellion-hall-link'>>
   <<if maplebirch.get('Finance')?.orphanage.boughtOut>><<exit>><</if>>
   <<if !maplebirch.get('Romance').robin.available or getRobinLocation() isnot 'orphanage'>><<exit>><</if>>
@@ -39,12 +71,12 @@
 
 :: Deadwood Reblooms Robin Self Rent
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<lanSwitch 'Robin closes the ledger and looks straight at you. The outstanding debt at the current rent rate, next week\'s rent and the money for ingredients sit in separate columns.' '罗宾合上账本，直视着你。按当前租金额结清的旧欠、下周要付的房租、购买原料的钱，分别列在不同栏里。'>>
+<<lanSwitch 'Robin turns the ledger so you can see it. "Look here. I can pay what I owe and still open the stall next week."' '罗宾把账本转过来。“你看。我能把欠的钱还了，下周也照样能出摊。”'>>
 <br><span class='blue'>
   <<lanSwitch 'Robin\'s current rent:' '罗宾当前的房租：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.due>></span><br>
   <<lanSwitch 'Outstanding balance:' '旧欠：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.debt>></span>
 </span>
-<br><br><span class='blue'><<lanSwitch '"I have enough steady work now. I want to pay my own share before Bailey can use it against either of us," Robin says. You stay beside Robin while the figures are checked.' '“我现在有稳定的收入了。我要先付清自己的那份，别再让贝利拿它威胁我们。”罗宾说。你陪着罗宾把账核了一遍。'>></span>
+<br><br><<lanSwitch '"I want to tell Bailey myself," Robin says. "Could you come with me when I do?"' '“我想自己跟贝利说。”罗宾低头又看了眼账本。“到时候，你能陪我去吗？”'>>
 <br><br>
 <<if maplebirch.get('Romance').robin.rent.canAcceptSelfRent>>
   <<socialiseicon 'ask'>>
@@ -58,7 +90,7 @@
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
 <<if maplebirch.get('Romance').robin.rent.acceptSelfRent()>>
   <<earnFeat 'Deadwood Robin Independent'>>
-  <span class='green'><<lanSwitch 'Robin settles the outstanding balance. From now on, Robin\'s own rent follows Bailey\'s rising rent stage. If you are still Robin\'s protector, the bill is split into your equal shares; Robin pays their own share from earnings or reserve.' '罗宾付清了积欠的房租。此后罗宾自己的租金额也随贝利的房租阶段上涨。如果你仍是罗宾的保护人，翻倍账单会拆成你们各自的一份。罗宾从收入或储备金中支付自己的份额。'>></span>
+  <span class='green'><<lanSwitch 'Robin crosses out the debt. "Next time Bailey asks for my share, send Bailey to me."' '罗宾划掉了欠款。“下次贝利来收我那份，你让贝利来找我。”'>></span>
   <<npcincr Robin dom 5>><<gdom>>
 <<else>>
   <<lanSwitch 'Robin does not have enough stability for this promise yet.' '罗宾目前还无法稳妥地作出这个承诺。'>>
@@ -67,8 +99,7 @@
 
 :: Deadwood Reblooms Robin Both Rent
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<lanSwitch 'Robin notices you counting rent money and sits beside you. The ledger shows income, your rent and a reserve for a bad week.' '罗宾看见你在数房租，便在你身旁坐下。账本上清楚地列着收入、你的房租，以及应付生意差的一周的储备金。'>>
-<br><br><span class='blue'><<lanSwitch '"I could cover yours too, when you need it." Robin lowers <<his>> eyes. "Could we talk it over each week?"' '“你需要的时候，我也可以帮你付那份。”罗宾垂下目光。“不过，每周还是先商量好，可以吗？”'>></span>
+<<lanSwitch 'Robin sits down beside you as you count the money. "I did the sums. I could pay yours too if you have a bad week. Just ask me first, all right?"' '你在数零钱，罗宾拉了把椅子坐下。“我算过了。哪周你实在凑不齐，我也能帮你交。到时候先跟我说一声，行吗？”'>>
 <br><br>
 <<if maplebirch.get('Romance').robin.rent.promiseBothRent()>>
   <<earnFeat 'Deadwood Robin Together'>>

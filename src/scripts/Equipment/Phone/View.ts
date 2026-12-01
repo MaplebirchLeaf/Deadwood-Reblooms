@@ -28,7 +28,7 @@ export default class PhoneView {
         if (!(phone instanceof HTMLDetailsElement) || !phone.matches(handset)) return;
         if (!phone.open) {
           phone.querySelector('section')?.remove();
-        } else if (this.core.get('Equipment')?.phone.ready) {
+        } else if (this.core.get('Equipment')!.phone.ready) {
           this.open(phone);
         } else {
           phone.open = false;

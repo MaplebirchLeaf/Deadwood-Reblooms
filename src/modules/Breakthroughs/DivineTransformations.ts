@@ -18,8 +18,8 @@ class DivineTransformations {
   private static readonly ATTRIBUTE_MULTIPLIER = 1.1;
   private static readonly ATTRIBUTE_BONUS = 0.1;
 
-  private get state(): BreakthroughsState['divine_transformations'] | undefined {
-    return V.Breakthroughs?.divine_transformations;
+  private get state(): BreakthroughsState['divine_transformations'] {
+    return V.Breakthroughs.divine_transformations;
   }
 
   public get angel(): boolean {
@@ -39,11 +39,11 @@ class DivineTransformations {
   }
 
   public get trinity(): boolean {
-    return this.state?.trinity === true;
+    return this.state.trinity === true;
   }
 
   public get canContact(): boolean {
-    const contacts = this.state?.prayer;
+    const contacts = this.state.prayer;
     return (
       !this.trinity &&
       this.fallenAngel &&
@@ -88,19 +88,17 @@ class DivineTransformations {
   }
 
   public update(): void {
-    const state = this.state;
-    if (!state) return;
     if (this.demon && V.combat === 1) {
       if (V.player?.penisExist) V.semen_amount = Number(V.semen_volume) || 0;
       if (Number(V.lactating) >= 1) V.milk_amount = Number(V.milk_volume) || 0;
     }
     const limit = this.arousalLimit;
     if (limit < V.arousalmax) V.arousal = Math.min(V.arousal, limit);
-    if (V.combat !== 1) state.expunge_used = false;
+    if (V.combat !== 1) this.state.expunge_used = false;
   }
 
   public canExpunge(encounter: DivineEncounter): boolean {
-    if (!this.fallenAngel || V.combat !== 1 || this.state?.expunge_used || V.mouthuse || V.possessed || V.nextPassage || V.nextPassageCheck) return false;
+    if (!this.fallenAngel || V.combat !== 1 || this.state.expunge_used || V.mouthuse || V.possessed || V.nextPassage || V.nextPassageCheck) return false;
     if (encounter === 'Default') return V.enemytype !== 'man' && Number(V.enemyhealth) > 0;
     if (encounter === 'Struggle') return this.struggleEnemies.some(enemy => Number(enemy.health) > 0 && Number(enemy.satisfied) < 1);
     return this.tentacles.some(tentacle => Number(tentacle.tentaclehealth) > 0 && tentacle.shaft !== 'finished');
@@ -108,8 +106,7 @@ class DivineTransformations {
 
   // “清除”承袭原版堕天使以体内空洞抹除异物的表现，每场遭遇只能发动一次。
   public expunge(encounter: DivineEncounter): boolean | number[] {
-    const state = this.state;
-    if (!state || !this.canExpunge(encounter)) return false;
+    if (!this.canExpunge(encounter)) return false;
     const duties = maplebirch.get('Temple')?.duties;
     let tentacleHits: number[] | undefined;
 
@@ -145,7 +142,7 @@ class DivineTransformations {
       }
     }
 
-    state.expunge_used = true;
+    this.state.expunge_used = true;
     return tentacleHits ?? true;
   }
 

@@ -73,6 +73,8 @@ export default function ColdmoonHarbour(maplebirch: typeof window.maplebirch): v
     },
     locationPassage: {
       'Mer Street': [{ src: '<<merpiericon>>', applybefore: '<<deadwood-reblooms-harbour-link>>\n\t\t', expected: 1 }],
+      'Mer Pier': [{ src: '<<mericon>>', applybefore: '<<deadwood-reblooms-harbour-crew-tag>>\n', expected: 1 }],
+      Museum: [{ src: '<<museumtalk>>', applyafter: '\n\t<<deadwood-reblooms-harbour-museum-tag>>', expected: 1 }],
       'Pirate Zephyr': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-harbour-zephyr-link>>\n', expected: 1 }],
       'Smuggler Pub Zephyr': [{ srcmatch: /<<link \[\[[^\]]+\|Smuggler Pub\]\]>>/, applybefore: '<<deadwood-reblooms-harbour-zephyr-link>>\n', expected: 1 }],
       'Pirate Return 2': [{ src: '$spear_vessel is "zephyr"', to: '$spear_vessel is "Zephyr"', expected: 1 }]

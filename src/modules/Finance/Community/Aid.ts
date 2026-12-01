@@ -2,6 +2,7 @@ import type Donations from './Donations';
 
 export type AidFund = 'temple' | 'hospital' | 'orphanage';
 type Terms = 'accounts' | 'delivery';
+type ReliefService = 'tables' | 'steps';
 
 export interface AidState {
   terms: Terms | null;
@@ -18,6 +19,8 @@ export interface AidState {
   visit_week: number;
   rent_used: boolean;
   priority: 'food' | 'blankets' | null;
+  service?: ReliefService;
+  service_day?: number;
 }
 
 const blank: AidState = {
@@ -41,6 +44,7 @@ const projects = {
   hospital: { name: 'Hospital', npc: 'Harper', days: 3, opens: 9, closes: 17, skill: 'science' },
   orphanage: { name: 'Orphanage', npc: 'Bailey', days: 2, opens: 7, closes: 10, skill: 'housekeeping' }
 } as const;
+const serviceMinutes = { tables: 20, steps: 5 } as const;
 
 /** 三处公共采购沿用募捐账目，人物交涉与物资描写由各自 Twee 处理。 */
 export default class DonationAid {
@@ -104,6 +108,11 @@ export default class DonationAid {
     return V.passage === `Deadwood Reblooms ${projects[fund].name} Donation ${name}`;
   }
 
+  private deliveryScene(fund: AidFund, step: 'Accounts' | 'Inspection' | 'Receipt'): boolean {
+    if (fund === 'hospital') return ['Accounts', 'Inspection', 'Receipt'].some(name => this.scene(fund, name));
+    return this.scene(fund, step);
+  }
+
   public canMeet(fund: AidFund): boolean {
     return this.eligible(fund) && this.state(fund).terms === null && this.free(fund, 10);
   }
@@ -120,18 +129,19 @@ export default class DonationAid {
   }
 
   public audit(fund: AidFund, correct: boolean): boolean {
-    if (!this.scene(fund, 'Accounts') || !this.canAudit(fund) || typeof correct !== 'boolean' || (correct && window.currentSkillValue('maths') < 400)) return false;
+    if (!this.deliveryScene(fund, 'Accounts') || !this.canAudit(fund) || typeof correct !== 'boolean' || (correct && window.currentSkillValue('maths') < 400)) return false;
     this.state(fund).accounts = correct ? 'corrected' : 'read';
     return true;
   }
 
   public canInspect(fund: AidFund): boolean {
     const state = this.state(fund);
+    if (fund === 'hospital' && state.terms === 'accounts' && state.accounts === null) return false;
     return this.eligible(fund) && state.terms !== null && state.equipment === null && this.ready(fund) && this.free(fund, 15, fund === 'temple');
   }
 
   public inspect(fund: AidFund, choice: 'accept' | 'replace'): boolean {
-    if (!this.scene(fund, 'Inspection') || !this.canInspect(fund) || !['accept', 'replace'].includes(choice) || (choice === 'replace' && window.currentSkillValue(projects[fund].skill) < 400))
+    if (!this.deliveryScene(fund, 'Inspection') || !this.canInspect(fund) || !['accept', 'replace'].includes(choice) || (choice === 'replace' && window.currentSkillValue(projects[fund].skill) < 400))
       return false;
     const state = this.state(fund);
     state.equipment = choice === 'replace' ? 'replaced' : 'accepted';
@@ -153,19 +163,60 @@ export default class DonationAid {
   }
 
   public sign(fund: AidFund): boolean {
-    if (!this.scene(fund, 'Receipt') || !this.canSign(fund)) return false;
+    if (!this.deliveryScene(fund, 'Receipt') || !this.canSign(fund)) return false;
     this.state(fund).signed_at = Time.date.timeStamp;
     this.donations.reward(fund, 'signed');
     return true;
   }
 
+  public get foodArrived(): boolean {
+    const { ordered_at } = this.state('temple');
+    return ordered_at !== null && Time.date.timeStamp >= ordered_at + projects.temple.days * 86400;
+  }
+
+  public shift(place: ReliefService): number {
+    const minutes = serviceMinutes[place];
+    return !this.state('temple').service && this.foodArrived && this.free('temple', minutes, true) ? minutes : 0;
+  }
+
+  public serve(place: ReliefService): number {
+    const minutes = this.shift(place);
+    if (!minutes || !this.scene('temple', 'Service')) return 0;
+    const state = this.state('temple');
+    state.service = place;
+    state.service_day = Math.floor(Time.days);
+    return minutes;
+  }
+
+  public get harperRevisit(): boolean {
+    return (
+      V.passage === "Doctor Harper's Office" &&
+      Time.weekDay === 6 &&
+      V.daily.harperVisit === 1 &&
+      V.harper_appointments.enabled &&
+      V.harper_appointments.hypnosis_intro &&
+      !V.combat &&
+      !V.possessed &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.frozenValues
+    );
+  }
+
   public canFollow(fund: AidFund): boolean {
     const state = this.state(fund);
-    return state.signed_at !== null && state.signed_at < new DateTime(Time.year, Time.month, Time.monthDay).timeStamp && !state.followed && this.free(fund, 5);
+    return (
+      state.signed_at !== null &&
+      state.signed_at < new DateTime(Time.year, Time.month, Time.monthDay).timeStamp &&
+      !state.followed &&
+      ((fund === 'hospital' && this.harperRevisit) || this.free(fund, 5))
+    );
   }
 
   public follow(fund: AidFund): boolean {
-    if (!this.scene(fund, 'Followup') || !this.canFollow(fund)) return false;
+    if (!(this.scene(fund, 'Followup') || (fund === 'hospital' && this.harperRevisit)) || !this.canFollow(fund)) return false;
     this.state(fund).followed = true;
     this.donations.reward(fund, 'followed');
     return true;

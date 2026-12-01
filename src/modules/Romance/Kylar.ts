@@ -25,7 +25,7 @@ class Kylar {
   }
 
   public get canMeetInBath(): boolean {
-    const state = V.Romance?.kylar;
+    const state = V.Romance.kylar;
     return this.atManor && state.stay_invited && state.bath_day === Time.days && state.bath_encounter && Time.hour >= 18 && Time.hour < 23;
   }
 

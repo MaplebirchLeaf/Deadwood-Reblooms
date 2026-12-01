@@ -1,4 +1,3 @@
-import { wrap } from '../../compat/Framework';
 import RobinTemple from './Robin/Temple';
 export default function (maplebirch: typeof window.maplebirch): void {
   RobinTemple(maplebirch);
@@ -37,14 +36,14 @@ export default function (maplebirch: typeof window.maplebirch): void {
       title: 'NPC Traits',
       name: () => maplebirch.t('deadwood-reblooms:robin:trait:solidarity:name'),
       colour: 'green',
-      has: () => Boolean(V.Romance?.robin?.self_rent && !V.Romance.robin.both_rent && !V.Romance.robin.bailey_defeated),
+      has: () => !!(V.Romance?.robin?.self_rent && !V.Romance.robin.both_rent && !V.Romance.robin.bailey_defeated),
       text: () => maplebirch.t('deadwood-reblooms:robin:trait:solidarity:text')
     },
     {
       title: 'NPC Traits',
       name: () => maplebirch.t('deadwood-reblooms:robin:trait:protected:name'),
       colour: 'teal',
-      has: () => Boolean(V.Romance?.robin?.both_rent && !V.Romance.robin.bailey_defeated),
+      has: () => !!(V.Romance?.robin?.both_rent && !V.Romance.robin.bailey_defeated),
       text: () => maplebirch.t('deadwood-reblooms:robin:trait:protected:text')
     },
     {
@@ -86,12 +85,11 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   // 谈妥反抗后在收租时并肩迎敌，首次胁迫罗宾的原版剧情仍优先。
   for (const name of ['rentdue', 'rentduerobin']) {
-    wrap(
-      maplebirch,
+    maplebirch.tool.wrap(
       name,
       function (next) {
-        if (!maplebirch.get('Romance')?.robin.rent.canFight || (V.robinpaid === 1 && !V.robinfirstrentfight && (V.baileydefeatedchain >= 3 || V.rentTime <= -14 || V.rentThug?.anger >= 4)))
-          return next();
+        const rent = maplebirch.get('Romance')?.robin.rent;
+        if (!rent?.canFight || rent.firstFightDue) return next();
         if (name === 'rentduerobin') {
           new maplebirch.SugarCube.Wikifier(this.output, '<<rentdue 0>>');
           return;
@@ -103,6 +101,17 @@ export default function (maplebirch: typeof window.maplebirch): void {
       'storyinit'
     );
   }
+
+  // 接受补款前只展示出价。婉拒后再交由原版处理欠租。
+  maplebirch.tool.wrap(
+    'rentnopay',
+    function (next) {
+      if (this.args[1] || V.passage === 'Rent Refuse' || V.inRobinsRoom) return next();
+      new maplebirch.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-robin-rent-aid ${Boolean(this.args[0])}>>`);
+      if (!T.robin_rent_offered) return next();
+    },
+    'storyinit'
+  );
 
   maplebirch.tool.inject({
     widgetPassage: {
@@ -150,6 +159,20 @@ export default function (maplebirch: typeof window.maplebirch): void {
       ]
     },
     locationPassage: {
+      'Rent Fight': [
+        {
+          src: '<<maninit>>',
+          applybefore: `<<set _robin_rent_warning to $phase2 is 'thug' and maplebirch.get('Romance')?.robin.rent.aid is 'short' and C.npc.Robin.dom gte 60>>
+    <<if _robin_rent_warning>><<lanSwitch '"Behind you!" Robin calls from the doorway.' '“后面！”罗宾在门口喊了一声。'>><br><br><</if>>
+    `,
+          expected: 1
+        },
+        {
+          src: "<<if (currentSkillValue('danceskill') + random(0,750)) gte 1100>>",
+          to: "<<if (currentSkillValue('danceskill') + random(0,750)) gte (_robin_rent_warning ? 850 : 1100)>>",
+          expected: 1
+        }
+      ],
       // 只跟随普通地点菜单，街道事件和孤儿院强制剧情不会经过这些锚点。
       'Cliff Street': [{ src: '<<beachicon>>', applybefore: '<<deadwood-reblooms-robin-shop-link>>\n\t\t', expected: 1 }],
       'Danube Street': [

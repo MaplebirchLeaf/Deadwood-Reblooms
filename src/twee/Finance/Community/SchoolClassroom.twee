@@ -1,0 +1,99 @@
+:: Deadwood Reblooms School Classroom Widgets [widget]
+<<widget 'deadwood-reblooms-school-donation-classroom'>>
+  <<set _lab_donation to maplebirch.get('Finance').donations.school>>
+  <<if !_lab_donation.ready or _lab_donation.state.classroom or $replayScene or $statFreeze or $frozenValues or $nextPassageCheck>><<exit>><</if>>
+  <div id='deadwood-reblooms-science-bench'>
+    <<language>>
+      <<option 'EN'>>
+        The new microscope still has a card tied round its base. <i>Hold here for photograph.</i> Sirris unties the string. "If anyone wants to see what's in the pond water, now would be a good time. The office wants it back before the bell."
+      <<option 'CN'>>
+        新显微镜的底座上还系着一张卡片。<i>拍照时请握此处。</i>西里斯解开细绳。“想看看池水里有什么，现在正好。办公室说下课前得把它送回去。”
+    <</language>><br>
+    <<scienceicon>><<lanLink ['Share the microscope', '让大家轮流看']>>
+      <<if !_lab_donation.state.classroom>>
+        <<set _lab_donation.state.classroom to 'lab'>><<scienceskill 2>>
+        <<replace '#deadwood-reblooms-science-bench'>><<lanSwitch 'You draw up another stool. The first student to look says the whole pond is moving. Sirris leans in. "That would be your hand. Rest it here. Now try again."' '你拉来一张凳子。第一个凑过去的同学说，整个池塘都在动。西里斯俯下身。“在动的是你的手。搁这儿，再看看。”'>><<gscience>><br><br><</replace>>
+        <<run updateMoment()>>
+      <</if>>
+    <</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Pose for the school notice', '给学校告示拍张照']>>
+      <<if !_lab_donation.state.classroom>>
+        <<set _lab_donation.state.classroom to 'photo'>><<famesocial 1>>
+        <<replace '#deadwood-reblooms-science-bench'>><<lanSwitch 'You put your hands where the card says. The office assistant takes two photographs and leaves with the microscope. Sirris picks up the slide you were about to use. "Well. At least we know which end of it goes in the picture."' '你把双手放在卡片指定的位置。办公室的助手拍了两张，就把显微镜带走了。西里斯捡起刚要用的玻片。“好吧。至少现在知道它哪一面上相了。”'>><br><br><</replace>>
+        <<run updateMoment()>>
+      <</if>>
+    <</lanLink>><br><br>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-donation-slide'>>
+  <<set _slide_school to maplebirch.get('Finance').donations.school.state>>
+  <<if !_slide_school.classroom>><<exit>><</if>>
+  <<if _slide_school.classroom_note>>
+    <<lanSwitch 'A small card beside the school notice shows what was in the drop of pond water.' '学校告示旁多了张小卡片，上面画着那滴池水里的东西。'>>
+    <<if _slide_school.classroom_note is 'joint'>><<lanSwitch ' Your name is written beside Sydney’s.' '你的名字写在悉尼旁边。'>><<else>><<lanSwitch ' Sydney has signed it.' '悉尼在底下署了名。'>><</if>><br>
+    <<exit>>
+  <</if>>
+  <<if !$sydneySeen?.includes('library') or C.npc.Sydney.state isnot 'active' or $exposed gt 0 or $nextPassage or $frozenValues>><<exit>><</if>>
+  <<sydneySchedule>>
+  <<if _sydney_location isnot 'library'>><<exit>><</if>>
+  <div id='deadwood-reblooms-school-slide'>
+    <<run statusCheck('Sydney')>>
+    <<language>>
+      <<option 'EN'>>
+        Sydney smooths a drawing on the rental desk. "Sirris left the slide out. I think this one keeps trying to turn round. I can’t get that part right."
+        <<if _sydneyStatus.includes('corrupt')>> "Mind you, it’s the only thing on the noticeboard with enough sense to get out of the picture."
+        <<else>> "Sirris said I could leave it beside the notice. I’d like to get it right first."<</if>>
+        <<if isLoveInterest('Sydney')>>Sydney keeps a finger on the curling corner until you put yours there too.<</if>>
+      <<option 'CN'>>
+        悉尼在租借柜台上抚平一张画。“西里斯还没收玻片。我觉得这只一直想掉头，可那一段我怎么都画不对。”
+        <<if _sydneyStatus.includes('corrupt')>>“不过告示板上就它够聪明，知道要从画里溜走。”
+        <<else>>“西里斯说可以贴在告示旁边。我想先把它画对。”<</if>>
+        <<if isLoveInterest('Sydney')>>悉尼用一根手指压着卷起来的纸角，等你的手指也按了上来。<</if>>
+    <</language>><br>
+    <<scienceicon>><<lanLink ['Help Sydney finish the drawing (0:05)', '陪悉尼把画补完 (0:05)']>>
+      <<if !_slide_school.classroom_note>>
+        <<pass 5>><<sydneySchedule>>
+        <<if $passage is 'School Library' and _sydney_location is 'library' and !$nextPassage and !$nextPassageCheck>>
+          <<set _slide_school.classroom_note to 'joint'>><<npcincr Sydney love 1>>
+          <<deadwood-reblooms-school-donation-slide-result>>
+        <<elseif $passage is 'School Library' and !$nextPassage and !$nextPassageCheck>>
+          <<replace '#deadwood-reblooms-school-slide'>><<lanSwitch 'Sydney folds the drawing away. “I’ve got to go. I’ll leave it here for next time.”' '悉尼把画折起来收好。“我得走了。画先留在这儿，下次再接着弄。”'>><br><</replace>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+    <<assignmenticon>><<lanLink ['Encourage Sydney to sign it', '鼓励悉尼自己署名']>>
+      <<if !_slide_school.classroom_note>>
+        <<set _slide_school.classroom_note to 'sydney'>>
+        <<deadwood-reblooms-school-donation-slide-result>>
+      <</if>>
+    <</lanLink>><br>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-donation-slide-result'>>
+  <<set _slide_joint to $Finance.donations.school.classroom_note is 'joint'>>
+  <<set _slide_kylar to getKylarLocation()>>
+  <<set _slide_kylar_here to C.npc.Sydney.love gte 75 and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and _slide_kylar.area is 'library' and ['library', 'stalking'].includes(_slide_kylar.state)>>
+  <<replace '#deadwood-reblooms-school-slide'>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _slide_joint>>You put an arrow where the little thing turns. Sydney writes both your names underneath. "There. Now they know who to ask if it turns out we’ve drawn it backwards."
+        <<else>>"I drew it," Sydney says. "I suppose I can own up to it." Sydney signs in the space below the arrow.<</if>>
+        <<if _slide_kylar_here>>
+          <br><br>
+          <<if _slide_joint>>A chair scrapes. Kylar is looking at the names. "Did you have to put them so close?" Sydney holds the paper flat. "I left room for the drawing. If you want to look at it, you can come over."
+          <<else>>Kylar leans across the next desk. "Can I… can I see where it turns?" Sydney swings the paper round so all three of you can see.<</if>>
+        <</if>>
+      <<option 'CN'>>
+        <<if _slide_joint>>你在小东西掉头的地方画了个箭头。悉尼在下面写上你们俩的名字。“好啦。万一画反了，他们就知道该找谁问了。”
+        <<else>>“既然是我画的，”悉尼说，“认下来也没什么。”悉尼在箭头下面签了名。<</if>>
+        <<if _slide_kylar_here>>
+          <br><br>
+          <<if _slide_joint>>椅子擦过地面。凯拉尔盯着两个名字。“非得写得那么近吗？”悉尼按住纸。“地方得留给画。你想看的话，可以过来。”
+          <<else>>凯拉尔从隔壁桌探过身来。“我……我能看看它在哪儿掉头吗？”悉尼把纸转过来，让你们三个都能看清。<</if>>
+        <</if>>
+    <</language>><br><br>
+  <</replace>>
+  <<run updateMoment()>>
+<</widget>>

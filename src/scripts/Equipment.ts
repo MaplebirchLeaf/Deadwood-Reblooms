@@ -1,4 +1,3 @@
-import { wrap } from '../compat/Framework';
 import Hands from './Equipment/Hands';
 import TempleWeapons from './Equipment/TempleWeapons';
 import Phone from './Equipment/Phone';
@@ -26,7 +25,7 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
   Phone(maplebirch);
   maplebirch.tool.addTo('Footer', 'deadwood-reblooms-carry');
   maplebirch.tool.defineS('deadwood-reblooms-carry-refresh', refresh);
-  wrap(maplebirch, 'updatewardrobe', function (next) {
+  maplebirch.tool.wrap('updatewardrobe', function (next) {
     const result = next();
     refresh();
     return result;
@@ -51,7 +50,7 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
     const bag = content.querySelector<HTMLDetailsElement>('.deadwood-reblooms-backpack');
     if (bag && carry.querySelector('.deadwood-reblooms-backpack[open]')) bag.open = true;
     const phone = carry.querySelector('.deadwood-reblooms-handset[open]');
-    if (phone && maplebirch.get('Equipment')?.phone.ready) content.querySelector('.deadwood-reblooms-handset')?.replaceWith(phone);
+    if (phone && maplebirch.get('Equipment')!.phone.ready) content.querySelector('.deadwood-reblooms-handset')?.replaceWith(phone);
     carry.replaceWith(content);
   }
 }

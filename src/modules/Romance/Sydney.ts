@@ -19,11 +19,10 @@ class Sydney {
   }
 
   public get canVisitHalloween(): boolean {
-    const state = V.Romance?.sydney;
+    const state = V.Romance.sydney;
     return (
       this.halloweenNight &&
       this.available &&
-      !!state &&
       state.robin_halloween_year === Time.year &&
       state.whitney_halloween_year === Time.year &&
       state.kylar_halloween_year === Time.year &&
@@ -49,8 +48,8 @@ class Sydney {
 
   public get estateVisitTonight(): boolean {
     // 原版在早上七点切换游戏日，午夜前后的约定使用同一个 Time.days。
-    const day = V.Romance?.sydney?.estate.visit_day;
-    return day !== undefined && day >= 0 && day === Time.days;
+    const day = V.Romance.sydney.estate.visit_day;
+    return day >= 0 && day === Time.days;
   }
 
   public get estateVisitActive(): boolean {
@@ -68,8 +67,7 @@ class Sydney {
 
   /** 原版地点和事务先结算，节庆、留宿及接送共用一个入口。 */
   public schedule(): void {
-    const state = V.Romance?.sydney;
-    if (!state) return;
+    const state = V.Romance.sydney;
     const active = this.available;
     const halloweenVisited = state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year;
     const festivalNight = active && halloweenVisited && this.halloweenNight;

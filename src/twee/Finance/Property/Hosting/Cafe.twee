@@ -1,0 +1,46 @@
+:: Deadwood Reblooms Cafe Outing Widgets [widget]
+
+<<widget 'deadwood-reblooms-cafe-walk-departure'>>
+  <<set _cafe_outing to maplebirch.get('Finance')?.realEstate.outings>>
+  <<if _cafe_outing?.canWalk>>
+    <<lanSwitch 'Robin is waiting by the door. “It should be a bit quieter by now. Ready?”' '罗宾在门边等你。“这会儿店里应该清静点了。走吗？”'>><br>
+    <<deadwood-reblooms-outing-icon 'meal'>><<lanLink ['Walk to the cafe with Robin (0:02)', '和罗宾走去咖啡馆 (0:02)']>>
+      <<if maplebirch.get('Finance').realEstate.outings.beginWalk()>>
+        <<pass 2>><<if $passage is 'Deadwood Reblooms Property Home'>><<goto 'Cliff Street'>><</if>>
+      <</if>>
+    <</lanLink>><br><br>
+  <<elseif _cafe_outing?.cafeWalk and _cafe_outing.due and !_cafe_outing.cafeOpen>>
+    <<lanSwitch '“The cafe’s still shut,” Robin says. “Shall we make it another day?”' '“咖啡馆还没开门呢。”罗宾说，“要不改天再去？”'>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cafe-seated'>>
+  <<set _cafe_outing to maplebirch.get('Finance')?.realEstate.outings>>
+  <<if _cafe_outing?.seatCafe()>>
+    <<set _cafe_name to _cafe_outing.plan.name>>
+    <<if !_cafe_outing.plan.enjoyed>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch _cafe_name>>
+            <<case 'Robin'>>Robin leaves the chair opposite for you. “I always hurry past this window. You can see right down to the water from here.”
+            <<case 'Whitney'>>Whitney rubs a clear patch in the steamed-up window. “Good. Somewhere we can hear each other. Quit hovering and sit down.”
+            <<case 'Kylar'>>Kylar pulls the other chair a little closer. “From here we can watch the sea. Nobody will bother us if we stay right here.”
+            <<case 'Sydney'>>Sydney slips a hand out from under a sleeve and rests it beside yours on the table. “Can we sit by the window? I’d like to see the water while there’s still light.”
+          <</switch>>
+        <<option 'CN'>>
+          <<switch _cafe_name>>
+            <<case 'Robin'>>罗宾把对面的椅子留给你。“我每回经过这扇窗都走得急。原来坐这儿能一直看到海边。”
+            <<case 'Whitney'>>惠特尼抹开窗上的一块雾。“挺好，这儿说话听得见。别站着了，坐啊。”
+            <<case 'Kylar'>>凯拉尔把另一把椅子拉近了些。“从这儿能看见海。我们就坐这儿，没人会来打扰。”
+            <<case 'Sydney'>>悉尼从袖子里伸出手，放在你手边。“坐窗边好吗？我想趁天还亮着看看海。”
+          <</switch>>
+      <</language>><br>
+      <<socialiseicon>><<lanLink `lanSwitch('Sit with ' + _cafe_name + ' a little before leaving (0:05)', '和' + maplebirch.auto(_cafe_name) + '坐一会儿再走 (0:05)')`>>
+        <<if maplebirch.get('Finance').realEstate.outings.chatCafe()>>
+          <<pass 5>><<if $passage is 'Ocean Breeze'>><<goto 'Cliff Street'>><</if>>
+        <</if>>
+      <</lanLink>><br>
+      <<deadwood-reblooms-outing-private-link>><br>
+    <</if>>
+  <</if>>
+<</widget>>

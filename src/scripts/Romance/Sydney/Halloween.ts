@@ -5,7 +5,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       Temple: [
         {
           src: '<<if _sydney_location is "late" and Time.schoolDay>>',
-          to: '<<if maplebirch.get("Romance")?.sydney.canVisitHalloween>>\n\t\t\t<<deadwood-reblooms-sydney-halloween-link>>\n\t\t<<elseif _sydney_location is "late" and Time.schoolDay>>',
+          to: '<<if maplebirch.get("Romance").sydney.canVisitHalloween>>\n\t\t\t<<deadwood-reblooms-sydney-halloween-link>>\n\t\t<<elseif _sydney_location is "late" and Time.schoolDay>>',
           expected: 1
         }
       ]

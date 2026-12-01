@@ -72,7 +72,11 @@
   <<elseif _harbour_night and $_harbour_roll lte 3>>
     <<set _harbour.event to ['hostile', 'chase', 'lucid'][$_harbour_roll - 1], _harbour.scene to ''>>
   <<elseif _harbour_night and $_harbour_roll is 4>>
-    <<set _harbour.event to 'voice', _harbour.scene to ''>>
+    <<if _harbour.zephyr.memorial is 'spoken'>>
+      <<set _harbour.event to '', _harbour.scene to 'memorial_quiet'>>
+    <<else>>
+      <<set _harbour.event to 'voice', _harbour.scene to ''>>
+    <</if>>
   <<elseif $_harbour_roll is 5>>
     <<set _harbour.event to ''>>
     <<if _args[0] is 'dive' and maplebirch.get('DeadwoodReblooms').random.roll(1, 5) is 1>>
@@ -98,10 +102,23 @@
     <<case 'cargo' 'cargo_voice'>>
       <<language>>
         <<option 'EN'>>
-          A rope brushes your wrist. You follow it beneath the wreck and find a small chest half-buried in silt. Red cord is tied around the lid, just as Zephyr described. You pull away the weed and drag the chest towards the steps.
+          You find the chest half buried beneath the wreck. The red cord is still tight. As you pull the chest free, there are two knocks from the planks beside you. You wait for a third. None comes.
         <<option 'CN'>>
-          一根绳子擦过你的手腕。你顺着它探进沉船底下，摸到一只半埋在淤泥里的小箱子。箱盖上扎着红绳，和泽菲尔说的一样。你扯开海草，抓着绳子将箱子拖向石阶。
+          箱子半埋在沉船底下，红绳还系得牢牢的。你把箱子抽出淤泥，旁边的船板响了两下。你等着第三下，却再没听到动静。
       <</language>>
+    <<case 'memorial'>>
+      <<language>>
+        <<option 'EN'>>
+          At the bottom step you call, “Elin Shaw.” Two knocks answer beneath your feet. A hand rises through the gap in the boards and rests there, open. “Here,” someone says.
+          <br><br>
+          A little boat noses out of the fog. You lose sight of the hand while you look for a rope to catch. By the time the boat turns, there are two figures in it. The one at the stern lifts a hand. When you look down again, the gap in the planks is just wide enough for the water to show through.
+        <<option 'CN'>>
+          你站在最下面那级石阶上，喊了一声：“艾琳·肖。”脚下回应了两声轻叩。一只手从木板缝里伸出来，摊开放在那里。有人答了一声：“到。”
+          <br><br>
+          一艘小船从雾里探出来。你低头找有没有抛来的缆绳，再抬眼时，掉过头的小船上已经有了两个人。船尾那人抬了抬手。你再往脚下看，木板缝里只透出一点水光。
+      <</language>>
+    <<case 'memorial_quiet'>>
+      <<lanSwitch 'Once, you would have heard two knocks here. You wait through a wave. There is only the creak of the mooring chain.' '从前，这里总会响起两下轻叩。你等了一阵，浪过去了，只剩系船链在响。'>>
     <<case 'dawn'>>
       <<language>>
         <<option 'EN'>>
@@ -238,5 +255,8 @@
         <<case 3>><<lanSwitch 'You recovered Zephyr’s cargo. Take the chest to Zephyr aboard ship or at the smugglers’ pub to collect payment.' '泽菲尔要的货箱已经捞上来了。去船上或走私者酒馆交货，就能领报酬。'>>
       <</switch>>
     </li>
+  <</if>>
+  <<if maplebirch.get('MoreTransformations') and _harbour_job?.memorial is 'copied'>>
+    <li><<lanSwitch 'You copied Elin Shaw’s name. Zephyr spoke of calling the watch from the bottom step of the old quay when the red fog comes in.' '你抄下了艾琳·肖的名字。泽菲尔说起过，红雾漫上来时，可以在旧码头最下面的石阶点名。'>></li>
   <</if>>
 <</widget>>

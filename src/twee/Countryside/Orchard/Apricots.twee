@@ -1,0 +1,137 @@
+:: Deadwood Reblooms Orchard Apricot Widgets [widget]
+<<widget 'deadwood-reblooms-orchard-apricot-seeds'>>
+  <<if !$Countryside.orchard.known.includes('deadwood_reblooms_apricot') and $Countryside.orchard.farm.some(tree => tree?.harvests gt 0)>>
+    <<foodstufficon 'deadwood_reblooms_apricot'>><<linkreplace `lanSwitch('Ask about the apricots', '问问那几颗杏子')`>>
+      <<farm_work_update>>
+      <<if C.npc.Alex.state is 'active' and !$nextPassage and !$nextPassageCheck and !$eventforced and maplebirch.get('Countryside').orchard.discover('deadwood_reblooms_apricot', 'alex')>>
+        <<silently>><<tending_give 'deadwood_reblooms_apricot' 3>><<learn_recipe 'deadwood_reblooms_apricot_juice'>><</silently>>
+        <<language>>
+          <<option 'EN'>>
+            Alex tips three small apricots into your hands. They have dull patches where the wind rubbed them against the branches. "Buyer said they wouldn't look right in the window. I said I'd spare him the trouble."
+            <br><br>
+            <<He>> gives you a twist of paper with some stones in it. On the outside is a recipe with a sticky thumbprint. "Try them boiled with sugar, if you can stand to wait. I usually eat one first and make the same face every year."
+          <<option 'CN'>>
+            艾利克斯从木箱里拣出三颗小杏子，搁在你手心里。果皮上有几块发暗的印子，是起风时蹭着树枝磨出来的。“买家说摆进橱窗不好看。我说行，这几颗就不劳你摆了。”
+            <br><br>
+            <<He>>递给你一小包果核。包纸上写了个方子，还印着个黏糊糊的指印。“有耐心就加糖煮。我年年都忍不住先吃一颗，年年酸得龇牙。”
+        <</language>><br><br>
+        <<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-apricot-handover'>>
+  <<set _apricot_orchard to maplebirch.get('Countryside').orchard>>
+  <<if !_apricot_orchard.canShareApricots>><<exit>><</if>>
+  <div id='deadwood-reblooms-apricot-handover'>
+    <<if !$Countryside.orchard.apricot_credit>>
+      <<lanSwitch 'Robin turns one of your apricots over. "Does that mark go all the way in?" You show Robin where the skin has rubbed. "Oh, good. No one looks at the skin once it’s in a glass."' '罗宾把一颗杏子翻过来。“这道印子伤到里头了吗？”你指给罗宾看，只有皮蹭破了一点。“那就好。做成果汁，谁还看得见果皮。”'>>
+    <<else>>
+      <<lanSwitch 'Robin holds up the empty pitcher. "Another batch? I washed it out this morning."' '罗宾举起空壶。“再做一壶？我早上刚洗过。”'>>
+    <</if>><br>
+    <<if _apricot_orchard.apricotShortage gt 0>>
+      <span class='red'><<lanSwitch 'You would still need ' '匀出这三颗后，还差 '>> <<print _apricot_orchard.apricotShortage>><<lanSwitch ' for Alex’s order after this.' ' 颗才能交齐艾利克斯的订单。'>></span><br>
+    <</if>>
+    <<foodstufficon 'deadwood_reblooms_apricot'>><<lanLink ['Give Robin three apricots (0:05)', '分三颗杏子给罗宾 (0:05)']>>
+      <<set _apricot_first_batch to !$Countryside.orchard.apricot_credit>>
+      <<if maplebirch.get('Countryside').orchard.shareApricots()>>
+        <<pass 5>>
+        <<if $passage is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck>>
+          <<replace '#deadwood-reblooms-apricot-handover'>>
+            <<if _apricot_first_batch>>
+              <<lanSwitch 'Robin writes <i>Apricot juice</i> on a card and props it by the till. "Would Alex mind if I put the farm’s name underneath? Could you ask next time you’re out there?"' '罗宾在卡片上写了「杏汁」两个字，支在收银机旁。“下面再写上农场的名字，艾利克斯会介意吗？你下回去的时候，帮我问一声好不好？”'>>
+            <<else>>
+              <<lanSwitch 'Robin sets the fruit beside the pitcher and turns the little card to face the customers again.' '罗宾把杏子搁在壶边，又把那张小牌子朝客人转了过来。'>>
+            <</if>><br><br>
+          <</replace>>
+          <<run updateMoment()>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+    <<if _apricot_orchard.apricotShortage gt 0>>
+      <<refuseicon>><<lanLink ['Keep the apricots for Alex’s order', '把杏子留给艾利克斯的订单']>>
+        <<replace '#deadwood-reblooms-apricot-handover'>>
+          <<lanSwitch 'Robin puts the fruit back in your bag. "Oh, Alex is expecting those? Keep them. I’ll put the pitcher away."' '罗宾把果子放回你的包里。“哦，艾利克斯等着收呢？那你留着吧。我先把壶收起来。”'>><br><br>
+        <</replace>>
+      <</lanLink>><br>
+    <</if>><br>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-apricot-alex'>>
+  <<if $Countryside.orchard.apricot_credit is 'ask'>>
+    <div id='deadwood-reblooms-apricot-alex'>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Alex what to put on Robin’s menu', '问艾利克斯菜单上该写什么']>>
+      <<farm_work_update>>
+      <<if $Countryside.orchard.apricot_credit is 'ask' and maplebirch.get('Countryside').orchard.canTalkAlex and C.npc.Alex.state is 'active' and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+        <<set $Countryside.orchard.apricot_credit to 'ready'>>
+        <<replace '#deadwood-reblooms-apricot-alex'>>
+          <<language>>
+            <<option 'EN'>>
+              "Robin wants my name on it?" Alex looks down at the tally in <<his>> lap. "Put the farm down, if you like. And tell Robin it’s the same fruit the buyer picked through. No need to write ‘special’ on it for my sake."
+              <<if isLoveInterest('Alex')>> Alex slips the tally under one knee. "Next time there’s a spare glass, you could bring it here. I’d like to see what you two did with them."<</if>>
+            <<option 'CN'>>
+              “罗宾想写我的名字？”艾利克斯低头看了看搁在膝上的单子。“愿意就写农场吧。也跟罗宾说一声，就是买家挑剩的那批。用不着为了我，特意写个什么‘精选’。”
+              <<if isLoveInterest('Alex')>>艾利克斯把单子压到膝下。“下次要是多出一杯，给我也带来尝尝吧。我想知道你们俩把它做成了什么样。”<</if>>
+          <</language>><br><br>
+        <</replace>>
+        <<run updateMoment()>>
+      <</if>>
+    <</lanLink>><br>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-apricot-label'>>
+  <<if $Countryside.orchard.apricot_credit isnot 'ready'>><<exit>><</if>>
+  <div id='deadwood-reblooms-apricot-label'>
+    <<language>>
+      <<option 'EN'>>
+        You tell Robin what Alex said. <<if C.npc.Robin.trauma gte 50>>Robin sets the chalk down. "Could you write it today? My hand won’t keep still."
+        <<elseif C.npc.Robin.dom gte 40>>Robin turns the little board towards you. "The farm goes here. I made room for it. Shall we try?"
+        <<else>>Robin runs a thumb along the edge of the board. "Will you write the first word? I can do the rest if I see how big to make it."<</if>>
+      <<option 'CN'>>
+        你把艾利克斯的话转告给罗宾。<<if C.npc.Robin.trauma gte 50>>罗宾放下粉笔。“今天能帮我写吗？我的手有点抖。”
+        <<elseif C.npc.Robin.dom gte 40>>罗宾把小黑板转过来给你看。“农场的名字写这儿，地方留好了。试试？”
+        <<else>>罗宾用拇指摸了摸板沿。“第一个字能请你来写吗？知道该写多大，我就能接着写了。”<</if>>
+    <</language>><br>
+    <<for _apricot_credit, _apricot_label range { farm: ['Put the farm on the menu (0:05)', '在菜单上写下农场的名字 (0:05)'], shop: ['Keep the menu as it is', '菜单照旧'] }>>
+      <<capture _apricot_credit>>
+        <<assignmenticon>><<lanLink _apricot_label>>
+          <<if $Countryside.orchard.apricot_credit is 'ready' and maplebirch.get('Countryside').orchard.canSupplyRobin and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+            <<set $Countryside.orchard.apricot_credit to _apricot_credit>>
+            <<if _apricot_credit is 'farm'>><<npcincr Robin love 1>><<pass 5>><</if>>
+            <<if $passage is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck>>
+              <<replace '#deadwood-reblooms-apricot-label'>>
+                <<if _apricot_credit is 'farm'>>
+                  <<lanSwitch 'You hold the board steady. Robin reads the two lines back and wipes a little chalk off your sleeve.' '你扶稳小黑板。罗宾把两行字念了一遍，伸手替你掸掉袖口的一点粉笔灰。'>>
+                  <<if isLoveInterest('Robin')>><<lanSwitch ' Robin’s hand stays there a moment longer.' '罗宾的手又在那儿停了一会儿。'>><</if>><<glove 'Robin'>>
+                <<else>>
+                  <<lanSwitch 'Robin puts the chalk back. "All right. If anyone asks where the fruit’s from, I’ll tell them."' '罗宾把粉笔放回去。“好吧。要是有人问果子是哪儿来的，我会告诉他们。”'>>
+                <</if>><br><br>
+              <</replace>>
+              <<run updateMoment()>>
+            <</if>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</for>><br>
+  </div>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop Apricot Juice
+<<set $outside to 0, $location to 'deadwood_robin_shop'>><<effects>>
+<<if $Romance.robin.shop_purchase_turn is State.turns or (maplebirch.get('Countryside') and $Countryside.orchard.apricot_servings gt 0)>>
+  <<deadwood-reblooms-robin-shop-serve 300 'deadwood_reblooms_apricot_juice'>>
+    <<set $Countryside.orchard.apricot_servings -= 1>>
+    <<wearProp 'deadwood_reblooms_apricot_juice'>>
+    <<lanSwitch 'A little pulp has settled at the bottom of the glass. The first sip is sweet. The next one makes your cheeks draw in.' '杯底沉着一点果肉。头一口挺甜，再喝一口，酸得你腮帮子都缩了起来。'>>
+    <<if $Countryside.orchard.apricot_credit is 'farm'>>
+      <<lanSwitch ' Under the price, in slightly bigger letters, the board says <i>From Alex’s farm</i>.' '价钱底下，还用稍大一点的字写着：<i>艾利克斯农场</i>。'>>
+    <</if>>
+  <</deadwood-reblooms-robin-shop-serve>>
+<<else>>
+  <<lanSwitch 'The pitcher is empty. The card is lying face down beside the till.' '壶已经空了。小牌子倒扣在收银机旁。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Back to the counter', '回柜台'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

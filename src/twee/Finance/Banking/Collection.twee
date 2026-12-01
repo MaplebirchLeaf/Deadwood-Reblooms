@@ -96,8 +96,28 @@
 <</language>><br><br>
 <<lanSwitch 'Debt: ' '欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Encounter Paid'>>
+<<if hasSexStat('promiscuity', 3)>>
+  <<lanLink ['Offer to pay for a day’s grace another way', '提议用另一种方式换取宽限一天'] 'Deadwood Reblooms Financial Debt Grace'>><</lanLink>><<promiscuous3>><br>
+<</if>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>
 <<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
+
+:: Deadwood Reblooms Financial Debt Grace
+<<effects>><<npc Bailey>><<person1>>
+<<if $Finance.collection.amount gt 0 and hasSexStat('promiscuity', 3)>>
+  <<run maplebirch.get('Finance').collection.evade()>>
+  <<set $Finance.collection.due_day to Math.max($Finance.collection.due_day, Math.floor(Time.days) + 1)>>
+  <<pass 15>>
+  <<language>>
+    <<option 'EN'>>
+      Bailey eyes you for a second, then jerks <<his>> chin toward the narrow gap beside the van. Rough hands pin your shoulders against the cold metal while <<he>> takes what <<he>> wants without a word of patience. When <<he>> finally steps back and straightens <<his>> coat, <<he>> taps the folded notice. "You get until tomorrow. Don't waste it."
+    <<option 'CN'>>
+      贝利上下打量了你一眼，朝货车旁的窄巷偏了偏头。粗糙的手把你的肩膀按在冰凉的车厢壁上，<<he>>半点耐心也没留，直接讨走了自己要的东西。等<<he>>终于退开身，理了理外套，又用指节敲了敲折好的催缴单。“宽限你到明天。别指望还有下次。”
+  <</language>><<promiscuity3>><<pain 4>><<arousal 400>><<gpain>><<ggarousal>>
+<<else>>
+  <<lanSwitch 'Bailey steps aside without another word.' '贝利没再多说，转身让开了路。'>>
+<</if>><br><br>
+<<lanLink ['Continue', '继续'] 'High Street'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Financial Debt Encounter Paid
 <<effects>><<npc Bailey>><<person1>>

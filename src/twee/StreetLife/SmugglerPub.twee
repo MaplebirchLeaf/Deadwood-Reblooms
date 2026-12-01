@@ -124,6 +124,29 @@
   <</switch>><br><br>
 <</widget>>
 
+:: Deadwood Reblooms Smuggler Pub Flirt
+<<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
+  <<lanSwitch 'You need to reach the smugglers\' pub first.' '你得先到走私者酒馆。'>><br><br>
+  <<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>>
+<</if>>
+<<set $outside to 0>><<unset $bus>><<effects>>
+<<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
+<<if !_pub?.available or $daily.deadwoodSmugglerFlirt>>
+  <<lanSwitch 'The rowdy smuggler has already wandered off to another table.' '那个闹哄哄的走私客已经晃去别的桌了。'>><br><br>
+  <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>><<exit>>
+<</if>>
+<<set $daily.deadwoodSmugglerFlirt to 1>>
+<<set _smuggler_tip to random(800, 1500)>>
+<<pass 10>><<promiscuity2>><<arousal 350>><<money _smuggler_tip>>
+<<if $StreetLife?.alley_instinct isnot undefined>><<set $StreetLife.alley_instinct += 1>><</if>>
+<<language>>
+  <<option 'EN'>>
+    You slide onto the bench beside a loud, red-faced smuggler and let your knee press against theirs under the table. At first they only grin into their mug, but when your hand lingers a little higher on their thigh, their voice drops to a hoarse murmur. They slip <span class='gold'><<printmoney _smuggler_tip>></span> into your palm for the company, and let slip a couple of side-gate patrol times before their mates call them back to the cards.
+  <<option 'CN'>>
+    你顺势坐到一名满脸通红、正大声吹嘘的走私客身旁，在桌下用膝盖轻轻蹭了蹭对方。起初对方只是冲着酒杯咧嘴笑，等你的手顺着大腿往上多停了片刻，那人的声音立刻哑了下来。对方往你掌心塞了<span class='gold'><<printmoney _smuggler_tip>></span>当赏钱，还顺嘴漏出两条侧门换哨的准点，直到牌友催着回去才罢休。
+<</language>><<garousal>><br><br>
+<<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>>
+
 :: Deadwood Reblooms Smuggler Pub
 <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
 <<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
@@ -260,6 +283,9 @@
     <</capture>>
   <</for>>
 <</if>><br>
+<<if hasSexStat('promiscuity', 2) and $awareness gte 100 and !$daily.deadwoodSmugglerFlirt and !$worn.face.type.includes('gag') and !pcAreArmsBound('both')>>
+  <<loveicon>><<lanLink ['Flirt with a rowdy smuggler for tips (0:10)', '凑近闹腾的走私客套近乎挣点小费 (0:10)'] 'Deadwood Reblooms Smuggler Pub Flirt'>><</lanLink>><<promiscuous2>><br><br>
+<</if>>
 <<language>>
   <<option 'EN'>>
     At two small tables beyond the partition, a regular deals blackjack and a few customers play hold'em. Coins and notes sit beside the cards; they count each bet aloud before moving it into the middle.

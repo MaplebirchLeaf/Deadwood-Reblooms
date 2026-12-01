@@ -331,7 +331,7 @@ class RobinTemple {
     if (state.faith_transition && state.faith_transition !== band) state.faith_transition = '';
     if (band === state.faith_band || state.faith_review_day === day) return;
     state.faith_review_day = day;
-    if (Math.random() >= 0.35) return;
+    if (this.core.get('DeadwoodReblooms')!.rng > 35) return;
     state.faith_band = band;
     state.faith_transition = band;
   }
@@ -350,7 +350,7 @@ class RobinTemple {
       return true;
     }
     const threshold = robin.dom >= 100 ? 35 : robin.dom >= 90 ? 55 : robin.dom >= 80 ? 75 : 95;
-    state.assessment_passed = Math.floor(Math.random() * 100) + 1 + state.assessment_bonus >= threshold;
+    state.assessment_passed = this.core.get('DeadwoodReblooms')!.rng + state.assessment_bonus >= threshold;
     return true;
   }
 

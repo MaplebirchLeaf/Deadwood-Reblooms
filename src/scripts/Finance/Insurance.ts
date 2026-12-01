@@ -1,8 +1,6 @@
-import { wrap } from '../../compat/Framework';
 export default function Insurance(maplebirch: typeof window.maplebirch): void {
   for (const name of ['parasite', 'removeparasite']) {
-    wrap(
-      maplebirch,
+    maplebirch.tool.wrap(
       name,
       function (next) {
         const medical = maplebirch.get('Finance')?.medical;

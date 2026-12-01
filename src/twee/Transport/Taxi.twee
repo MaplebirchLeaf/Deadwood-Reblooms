@@ -253,6 +253,12 @@
     <<elseif _job.event is 'anxious'>><<deadwood-reblooms-taxi-board 'calm' 'Take the bends slowly' '放慢转弯速度'>> | <i><<lanSwitch 'Two extra minutes' '行程增加两分钟'>></i><br>
     <<elseif _job.event is 'talk'>><<deadwood-reblooms-taxi-board 'chat' 'Chat while waiting at the lights' '等红灯时聊几句'>><br>
     <</if>>
+    <<if (_job.event is 'drunk' or _job.kind is 'pub') and hasSexStat('promiscuity', 2)>>
+      <<loveicon>><<lanLink ['Pull into a quiet lay-by for a quick favour (0:10)', '先拐去僻静路边捞点外快 (0:10)'] 'Deadwood Reblooms Transport Taxi Detour'>><</lanLink>><<promiscuous2>><br>
+    <</if>>
+    <<if (_job.event is 'talk' or _job.kind is 'appointment') and hasSexStat('exhibitionism', 2)>>
+      <<loveicon>><<lanLink ['Tease the passenger in the rearview mirror (0:05)', '借着后视镜撩拨一下乘客 (0:05)'] 'Deadwood Reblooms Transport Taxi Tease'>><</lanLink>><<exhibitionist2>><br>
+    <</if>>
     <br><<deadwood-reblooms-taxi-cancel>>
   <</if>>
 <<elseif _job.phase is 'riding'>>
@@ -264,6 +270,56 @@
   <<icon 'transport/fare-meter.png'>><<lanLink ['Collect the fare', '结算车费'] 'Deadwood Reblooms Transport Travel'>><</lanLink>><br>
 <</if>>
 <</deadwood-reblooms-dynamicblock>>
+
+:: Deadwood Reblooms Transport Taxi Detour
+<<effects>>
+<<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi, _job to _taxi.state.job>>
+<<if !_taxi.waiting or !_job or !_transport.canDepart>>
+  <<lanSwitch 'The booking is no longer waiting at the kerb.' '这单已经不在路边等候了。'>><br><br>
+  <<getouticon>><<lanLink ['Back to pickup', '返回接单'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><<exit>>
+<</if>>
+<<run _taxi.passengerNPC()>>
+<<pass 10>><<promiscuity2>><<arousal 400>>
+<<language>>
+  <<option 'EN'>>
+    Instead of heading straight out onto the main road, you turn into a dark lay-by two streets over and cut the engine. With the meter paused and the streetlamp behind the trees, the tipsy passenger happily lets you climb over the centre console to earn a little extra. By the time you smooth your clothes and slip back behind the wheel, they are already promising a generous tip.
+  <<option 'CN'>>
+    你没有直接驶上大路，而是拐进两条街外一个昏暗的路边停车位熄了火。计价器停着，路灯也被树影挡住，微醺的乘客乐得由着你跨过中控台，赚这笔外快。等你理好衣服坐回驾驶座时，对方已经满口答应多给一笔丰厚的小费。
+<</language>><<garousal>><br><br>
+<<icon `'transport/' + _transport.model.id + '.png'`>><<lanLink ['Continue the journey', '继续驶向目的地']>>
+  <<run _taxi.board('ordinary')>>
+  <<if $Transport.taxi.job?.phase is 'riding'>>
+    <<set $Transport.taxi.job.tip += 500>>
+    <<if _transport.startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+  <<else>>
+    <<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
+  <</if>>
+<</lanLink>>
+
+:: Deadwood Reblooms Transport Taxi Tease
+<<effects>>
+<<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi, _job to _taxi.state.job>>
+<<if !_taxi.waiting or !_job or !_transport.canDepart>>
+  <<lanSwitch 'The booking is no longer waiting at the kerb.' '这单已经不在路边等候了。'>><br><br>
+  <<getouticon>><<lanLink ['Back to pickup', '返回接单'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><<exit>>
+<</if>>
+<<run _taxi.passengerNPC()>>
+<<pass 5>><<exhibitionism2>><<arousal 350>>
+<<language>>
+  <<option 'EN'>>
+    Before putting the car in gear, you tilt the rearview mirror just enough to catch the passenger’s eye, then shift in your seat so your collar slips and your thighs part under the dashboard light. You hold their gaze in the mirror until you hear them swallow, then calmly click your seatbelt shut. They clear their throat and reach for their wallet early.
+  <<option 'CN'>>
+    挂挡之前，你把车内后视镜往下压了一点，刚好对上后座乘客的目光，随后借着仪表盘的光挪了挪身子，让领口滑开一点，双腿也微微敞开。你迎着镜子里的视线一直看到对方咽了咽口水，才慢条斯理地扣好安全带。后座传来一声轻咳，对方提前摸出了钱包。
+<</language>><<garousal>><br><br>
+<<icon `'transport/' + _transport.model.id + '.png'`>><<lanLink ['Set off', '出发']>>
+  <<run _taxi.board('ordinary')>>
+  <<if $Transport.taxi.job?.phase is 'riding'>>
+    <<set $Transport.taxi.job.tip += 400>>
+    <<if _transport.startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+  <<else>>
+    <<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
+  <</if>>
+<</lanLink>>
 
 :: Deadwood Reblooms Transport Taxi Widgets [widget]
 

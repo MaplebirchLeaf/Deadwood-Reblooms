@@ -16,15 +16,24 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
+      'Science Lesson': [
+        {
+          srcmatch: /<<scienceicon>>(?=<<link \[\[[^\]\n]+\|Science Lesson Focus\]\]>>)/,
+          applybefore: '<<deadwood-reblooms-school-donation-classroom>>',
+          expected: 1
+        }
+      ],
+      'School Library': [{ src: '<<kylarLibrary>>', applyafter: '\n\t\t<<deadwood-reblooms-school-donation-school>>', expected: 1 }],
+      "Doctor Harper's Office": [
+        {
+          srcmatch: /<<cleareventpool>>(?=\s*<<if \$harper_appointments\.last isnot ["']hypnosis["']>>)/,
+          applybefore: '<<deadwood-reblooms-harper-revisit>>',
+          expected: 1
+        }
+      ],
       'Soup Kitchen': [{ src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-donation-progress>>', expected: 1 }],
       'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-donation-links>>', expected: 1 }]
     }
-  });
-  // 已渲染的正常图书馆场景追加项目成果，原版昏厥、对峙等导航仍有优先权。
-  maplebirch.dynamic.regStateEvent('append', ':deadwood-reblooms-school-donation-supplies', {
-    extra: { passage: ['School Library'] },
-    cond: () => !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && !V.nextPassageCheck && maplebirch.get('Finance')?.donations.school.ready === true,
-    output: 'deadwood-reblooms-school-donation-school'
   });
   for (const [fund, passage, output] of [
     ['temple', ['Temple', 'Soup Kitchen'], 'deadwood-reblooms-temple-donation-supplies'],
@@ -33,7 +42,11 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
   ] as const) {
     maplebirch.dynamic.regStateEvent('append', `:deadwood-reblooms-${fund}-donation-supplies`, {
       extra: { passage: [...passage] },
-      cond: () => !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && !V.nextPassageCheck && maplebirch.get('Finance')?.donations.aid.ready(fund) === true,
+      cond: () => {
+        if (V.replayScene || V.statFreeze || V.combat || V.possessed || V.nextPassageCheck) return false;
+        const aid = maplebirch.get('Finance')?.donations.aid;
+        return (fund === 'temple' && V.passage === 'Soup Kitchen' ? aid?.foodArrived : aid?.ready(fund)) === true;
+      },
       output
     });
   }

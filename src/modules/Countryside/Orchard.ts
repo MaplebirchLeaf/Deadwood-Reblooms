@@ -35,6 +35,8 @@ import {
 } from '../constants/countryside';
 
 const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
+const apricot = 'deadwood_reblooms_apricot';
+const apricotBatch = 3;
 
 export default class Orchard {
   public readonly projects = projects;
@@ -166,6 +168,26 @@ export default class Orchard {
 
   public get freshSupplySales(): number {
     return this.state.last_supply_day >= 0 && Time.days - this.state.last_supply_day <= trade.orderInterval ? trade.freshSupplyWeeklySales : 0;
+  }
+
+  public get canShareApricots(): boolean {
+    if (this.core.passage.title !== 'Deadwood Reblooms Orchard Robin Order' || !this.canSupplyRobin || this.state.apricot_servings > 0) return false;
+    const { amount, reserve } = this.fruitBalance(apricot, Time.days);
+    return amount - reserve >= apricotBatch;
+  }
+
+  public get apricotShortage(): number {
+    const contract = this.state.farm_contract;
+    if (!contract || !this.pendingOrders(apricot, Time.days).includes(contract)) return 0;
+    return Math.max(0, contract.amount - this.orderFruit(contract) + apricotBatch);
+  }
+
+  public shareApricots(): boolean {
+    if (!this.canShareApricots || V.nextPassage || V.nextPassageCheck || V.eventforced) return false;
+    V.foodstuff[apricot].amount -= apricotBatch;
+    this.state.apricot_servings = apricotBatch;
+    this.state.apricot_credit ??= 'ask';
+    return true;
   }
 
   public get contractFruit(): OrchardFruit[] {

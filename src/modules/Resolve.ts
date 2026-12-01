@@ -13,7 +13,17 @@ export default class Resolve extends Module {
   }
 
   public override preInit(): void {
-    super.preInit();
+    const init = () => {
+      if (!this.core.host.modLoader.lodash.isPlainObject(V.Resolve)) {
+        V.Resolve = clone(defaults);
+        return;
+      }
+      this.fill();
+      if (!Number.isFinite(this.state.sanity)) this.state.sanity = defaults.sanity;
+      if (!Number.isFinite(this.state.mood)) this.state.mood = defaults.mood;
+    };
+    this.core.on(':variable', init);
+    this.core.on(':passagestart', init);
     this.medicine.preInit();
     this.core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-nutrition', { action: ({ sec = 0 }) => this.nutrition.advance(sec) });
   }
@@ -23,7 +33,7 @@ export default class Resolve extends Module {
   }
 
   public get active(): boolean {
-    return Boolean(this.core.get('Resolve') === this && this.state && Number.isFinite(this.state.sanity) && Number.isFinite(this.state.mood));
+    return this.core.get('Resolve') === this;
   }
 
   public get free(): boolean {

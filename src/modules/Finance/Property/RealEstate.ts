@@ -183,7 +183,7 @@ class RealEstate {
   }
 
   public get currentFloor(): number {
-    return this.state.floor ?? 1;
+    return this.state.floor;
   }
 
   public floorOf(room: PropertyRoom): number | undefined {
@@ -465,7 +465,7 @@ class RealEstate {
   }
 
   public get intimacyPlace(): IntimacyPlace {
-    return this.state.intimacy_place ?? 'bedroom';
+    return this.state.intimacy_place;
   }
 
   /** 只有露天泳池会把场景判为室外，浴室与卧室始终在室内。 */
