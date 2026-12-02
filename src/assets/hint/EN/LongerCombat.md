@@ -1,10 +1,6 @@
-# Longer Combat
+Under **Mod Settings → Longer Combat**, adjust how much time passes per combat turn, the chance of another round after an ordinary climax, and the maximum number of encounters in a row.
 
-## Getting started
-
-Under **Mod Settings → Longer Combat**, you can set how much time passes per combat turn, the chance of another round after an ordinary climax, and the maximum number of encounters in a row.
-
-## Combat pacing and encounter length
+**Combat pacing and encounter length**
 
 | Option               | Default and range            | Purpose                                              |
 | -------------------- | ---------------------------- | ---------------------------------------------------- |
@@ -13,10 +9,10 @@ Under **Mod Settings → Longer Combat**, you can set how much time passes per c
 | Continuation chance  | 50% (adjustable 5%–100%)     | Probability that an eligible climax continues        |
 | Unlimited encounters | Off                          | Ignores both the encounter cap and continuation rate |
 
-- **Fixed limits**: Keep **Unlimited encounters** off to respect **Maximum encounters**. The cap includes the final round, and an encounter chain can still end earlier if the continuation roll misses.
-- **Turn pacing**: Lowering **Time per turn** slows down the in-game clock during long fights, while raising it makes extended encounters pass more hours.
+- **Fixed limits**: Keep **Unlimited encounters** off to respect **Maximum encounters** (the cap includes the final round, though a chain can still end earlier if a roll misses).
+- **Turn pacing**: Lowering **Time per turn** slows the in-game clock during long fights, while raising it makes extended encounters pass more hours.
 
-## Eligible encounters and NPC reactions
+**Eligible encounters and NPC reactions**
 
 - **What continues**: Ordinary human or beast climaxes can roll into another round with the same participants, holding the story aftermath until the final round finishes.
 - **What ends normally**: Victories, escapes, train encounters, alarmed or rescued situations, and encounters with special story endings finish immediately as usual.

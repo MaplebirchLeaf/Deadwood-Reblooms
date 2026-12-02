@@ -1,8 +1,9 @@
-### Buying and upkeep
+Covers town and rural homes, inviting residents, shared meals for all 7 town residents and rural estates, cohabitation conflicts, staff, rent buyouts, and donations.
 
-- **Purchase and loans**: visit **High Street → Financial Centre → Estate agency** to buy outright from bank savings or take a **7, 30, 60 or 90-day** mortgage (**20% deposit**, **2% fee** and a small reserve).
-- **Furnishing and management**: enter from the property's street to furnish via the furniture shop.
-- **Bills and risks**: check bills, loans and garage counts in **Journal → Homes and properties**, and handle lettings, repairs, property loans, property managers and auctions at the counter. Frozen homes lock entry, and forced-auction shortfalls remain your debt.
+**Buying and upkeep**
+
+- **Purchase & loans**: Visit **High Street → Financial Centre → Estate agency** to buy outright from bank savings or take a **7, 30, 60, or 90-day** mortgage (**20% deposit**, **2% fee**). Enter from the property's street to furnish via the furniture shop.
+- **Management & risks**: Check bills, loans, and garage counts in **Journal → Homes and properties**, and handle lettings, repairs, mortgages, managers, and auctions at the counter. Frozen homes lock entry, and forced-auction shortfalls remain your debt.
 
 | Property                    |                              Price | Weekly upkeep                     | Residents | Fittings and upgrades                                  |
 | --------------------------- | ---------------------------------: | --------------------------------- | --------- | ------------------------------------------------------ |
@@ -14,38 +15,35 @@
 | Sluice Manor                | <span class="gold">£650,000</span> | <span class="gold">£682.50</span> | 2         | Two vegetable beds, cart shed and orchard cellar       |
 | Forest Lake Manor           | <span class="gold">£750,000</span> | <span class="gold">£787.50</span> | 3         | Lakeside library and glass dining room off the porch   |
 
-### Inviting residents
+**Inviting residents (town and rural homes)**
 
 Once someone is a love interest and you have a free bed, invite them in person:
 
-- **Town residents**:
+- **Seven town residents**:
   - **Robin**: orphanage room or history class.
   - **Whitney**: vanilla flat.
-  - **Kylar**: library, courtyard, park or English class.
-  - **Sydney**: temple, library counter or science/English class.
+  - **Kylar**: library, courtyard, park, or English class.
+  - **Sydney**: temple, library counter, or science/English class.
   - **Mason**: by the waterfall pond at dusk.
   - **Wren**: at the smugglers' pub on weekend evenings.
-  - **Avery**: restaurant date or company (accepts High, Cliff, Danube or penthouse).
-- **Sluice Manor**: invite Alex during a cottage break or Remy between riding lessons as partners (they refuse to live together). Show the roof to the Great Hawk from the tower perch without using a bed.
-- **Forest Lake Manor**: invite Eden at the cabin (midday visits), Gwylan at the forest shop (after closing) or Tsukihan at home. Inviting both Eden and Gwylan requires them rescuing you together three times in the forest. Let the Black Wolf sniff the porch scarf at the wolf cave without using a bed, and end arrangements separately in the sitting room.
+  - **Avery**: restaurant date or company (accepts High, Cliff, Danube, or penthouse).
+- **Sluice Manor**: Invite **Alex** during a cottage break or **Remy** between riding lessons as partners (they refuse to live together). Show the roof to the **Great Hawk** from the tower perch without using a bed.
+- **Forest Lake Manor**: Invite **Eden** at the cabin (midday), **Gwylan** at the forest shop (after closing), or **Tsukihan** at home (keeping both Eden and Gwylan requires three joint rescues in the forest). Let the **Black Wolf** sniff the porch scarf at the wolf cave without using a bed, and end arrangements separately in the sitting room.
 
-### Life at home and shared meals
+**Life at home and shared meals**
 
-- **Everyday time**: choose **Spend time together** in your partner's room, rest to cut stress, study, rehearse the school play or open a bottle of wine.
-- **Shared meals**: prepare two portions or alcohol-free drinks to share in the kitchen. With Forest Lake Manor's glass dining room built, cook one dish with a portion for everyone to dine with Eden, Gwylan or Tsukihan.
-- **Pools and gliding**: swim with one or two lovers in owned pools, or glide down from high town homes via **Look outside**.
-- **Weekend outings**: plan weekend outings with Robin, Whitney, Kylar or Sydney (text to cancel before setting off once you have numbers), including walks or drives to Ocean Breeze Cafe from Cliff Street or shopping on High Street.
+- **Shared meals (all 7 town residents)**: Prepare two portions or alcohol-free drinks in the kitchen to eat or drink together, supported for **all seven town residents** (Robin, Whitney, Kylar, Sydney, Mason, Wren, and Avery).
+- **Shared meals (Forest Lake Manor)**: With the glass dining room built, cook one dish with a portion for everyone to dine with Eden, Gwylan, or Tsukihan.
+- **Daily life, pools & outings**: Choose **Spend time together** in your partner's room to rest, study, rehearse, or share wine, swim with one or two lovers in owned pools, or glide down from high town homes via **Look outside**. Plan weekend outings with Robin, Whitney, Kylar, or Sydney (text to cancel once you have numbers).
 
-### Cohabitation conflicts and three-ways
+**Cohabitation conflicts and three-ways**
 
-- Residents keep their school, work and story schedules. Talk to them again to move them between homes.
-- Robin and Kylar refuse to live with Whitney, and Kylar blocks new residents when jealousy is high.
-- Kylar and Sydney refuse shared housing by default. With vanilla Stockholm Syndrome: Kylar, jealousy below 60, both as lovers and a guest room, negotiate rooms and routines with each.
-- When two lovers are home, invite both to talk in the sitting room and stay close. If Robin and Sydney both agree, you can take both to the bedroom.
+- **Moving & conflicts**: Residents keep their school and work schedules; talk again to move them between homes. Robin and Kylar refuse to live with Whitney, and Kylar blocks new residents when jealousy is high.
+- **Kylar & Sydney**: They refuse shared housing by default. With vanilla Stockholm Syndrome: Kylar, jealousy below 60, both as lovers, and a guest room, negotiate rooms and routines with each.
+- **Three-ways**: When two lovers are home, invite both to talk in the sitting room and stay close; if Robin and Sydney both agree, take both to the bedroom.
 
-### Staff, rent buyouts and donations
+**Staff, rent buyouts, adoption and donations**
 
-- **Household staff**: with a staff room, hire a Cook (better shared meals and tea), Steward (private dinners) or Night guard (evening duty stress relief), plus a visiting Housekeeper, paid weekly from your bank.
-- **Rent buyouts and adoption**: visit Bailey's office **07:00–10:00** to buy out your rent or Robin's for at least <span class="gold">£250,000</span> (or 260 weeks' base rent), keeping your room rent-free. Discuss Avery's adoption **07:00–09:55** (buying out your own rent also blocks forced adoption).
-- **Donations desk**: donate at Town Hall on weekdays **08:00–18:00** to the school, temple (opens **18:00–21:00** soup kitchen shifts), hospital or orphanage for kindness, donor perks and institutional factory orders after <span class="gold">£5,000</span> named gifts.
-- **Property feats**: buy a home for **Own Keys**, furnish bed/wardrobe/table/chair/decor (plus desk if space allows) for **Feels Like Home**, finish a home companionship chat for **Leave a Light On**, and glide onto another street for **Ride the Wind**.
+- **Household staff**: With a staff room, hire a Cook (better shared meals and tea), Steward (private dinners), or Night guard (evening stress relief), plus a visiting Housekeeper, paid weekly from your bank.
+- **Rent buyouts & adoption**: Visit Bailey's office **07:00–10:00** to buy out your rent or Robin's for at least <span class="gold">£250,000</span> (or 260 weeks' base rent), keeping your room rent-free. Discuss Avery's adoption **07:00–09:55** (buying out your own rent also blocks forced adoption).
+- **Donations & feats**: Donate at Town Hall weekdays **08:00–18:00** to the school, temple (opens **18:00–21:00** soup kitchen shifts), hospital, or orphanage, unlocking institutional factory orders after <span class="gold">£5,000</span> named gifts. Earn **Own Keys** (buy a home), **Feels Like Home** (furnish a home), **Leave a Light On** (companionship chat), and **Ride the Wind** (glide onto another street).

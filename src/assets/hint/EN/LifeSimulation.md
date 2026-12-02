@@ -1,38 +1,30 @@
-### School and student council
+Covers school and the student council, the history exhibition, gym and body growth, medicine and hospital services, casino games, and the pool party.
 
-An attendance pass stops absences from adding to your truancy record, though classroom lateness rules and nurse excuses still apply. You can hold the pass alongside both prefect and president roles.
+**School and student council**
 
-- **Attendance exemption**: Reach A\* in all four subjects and overall, apply to Leighton on a school day (needs 10 affection or prior blackmail), get Bailey's signature (orphanage 07:00–09:00 after steady rent, or Barb Street flat if Bailey left), and return the form to the headteacher's office.
-- **Prefect**: With **ideal student** (teachers), at least **cool** (students), and 10 Leighton affection or prior blackmail, apply at the headteacher's office. Patrol the front courtyard 07:00–09:00 on school days (detention becomes optional afterwards).
-- **President**: Personally complete five morning patrols on different school days and reach 25 in both student reputation and staff trust, then apply to Leighton.
-- **Housekeeping recipes**: Pass the housekeeping exam to bake **onion oatcakes** (4 portions in 25 minutes, edible from **Products** in the journal). After learning the dish in class, bring a tench from [the moor or the old sluice](#deadwood-reblooms-guide-Countryside), onion, and oil to the farmhouse or out-of-hours classroom to make 2 portions of **braised tench** in 30 minutes.
-- **Council room**: Enter from the corridor 07:00–17:00 on school days. All students can organise affairs for 15 minutes daily, while officeholders can rest, study, and handle appeals (presidents can delegate patrol before 09:00). Officeholders can also order council drinks at Robin's shop and prep materials at a home desk or Sirris's study.
-- **Dress policies**: Presidents propose policies in order through the headteacher: uniform → free dress → revealing dress → optional nudity → nude day → mandatory nudity (check the noticeboard for corruption, trust, and support needs). Passed rules run a 7-day trial before review, while failures roll back with a 3-day cooldown. Attend class dressed to policy and retrieve stored clothes from lockers (1% daily theft check after 1 hour).
+- **Attendance exemption**: Reach A\* in all four subjects and overall, apply to Leighton on a school day (10 affection or prior blackmail), get Bailey's signature (after steady rent), and return the form. Holds alongside prefect and president roles without adding truancy.
+- **Prefect & president**: With **ideal student** (teachers), **cool+** (students), and 10 Leighton affection (or blackmail), become a prefect and patrol the courtyard **07:00–09:00** on school days (detention becomes optional). Personally complete 5 patrols on different days with **25** student reputation and staff trust to become president.
+- **Council room & dress policies**: Enter from the corridor **07:00–17:00** on school days (officeholders can rest, study, and handle appeals; presidents can delegate patrol before 09:00). Presidents propose dress rules in order from uniform up to mandatory nudity (7-day trial; failures roll back).
+- **Housekeeping recipes**: Pass the housekeeping exam to bake **onion oatcakes** (eat from **Products** in the journal). After learning the dish in class, bring a tench from [the moor or the old sluice](#deadwood-reblooms-guide-Countryside), onion, and oil to make **braised tench**.
 
-### History exhibition
+**History exhibition**
 
-Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's 25-day project. Follow the journal through library archives (1h), museum comparison (1h), an optional ice-free lake ruins survey (depart 06:00–16:00, 2h), writing at home (1h), and presenting at the museum (2h).
+- **Starting & steps**: Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's 25-day project. Follow the journal through library archives, museum comparison, an optional ice-free lake survey (depart 06:00–16:00), writing at home, and presenting.
+- **Scoring & links**: English 300 and A\* History boost research and scoring, and recording the lake find's position honestly earns **Evidence Matters**. Robin can help when free, and exchanging numbers with Winter and Mason (or checking museum papers) lets you include Mason's water levels on the label.
 
-English 300 and A\* History help research and scoring. Recording the lake find's position without overstating evidence earns **Evidence Matters**, and Robin can help when free. Ask Winter for a work number, swap numbers with Mason, or check loose museum papers so you can hand Winter the sketch before opening to include Mason's water levels on the label.
+**Gym and body growth**
 
-### Gym and body growth
+- **The gym**: **Cliff Street → Gym** opens **06:00–22:00**, selling single (<span class="gold">£20</span>), weekly (<span class="gold">£100</span>), monthly (<span class="gold">£350</span>), and lifetime (<span class="gold">£2,000</span>) passes. Take up to 3 sessions daily (plus 1 coach recommendation), and swap numbers with Doren to ask about extra sets.
+- **Body growth programmes**: Pick one plan at a time to grow one tier (track days in **Statistics → Mod statistics**). The **training plan** requires strength or running sessions on 30 different dates (running with Doren counts; stretching does not). **Hospital treatment** costs <span class="gold">£5,000</span> in the foyer for two weeks (no refund if stopped early).
 
-**Cliff Street → Gym** opens 06:00–22:00. Dress properly and buy entry at reception: <span class="gold">£20</span> single, <span class="gold">£100</span> week, <span class="gold">£350</span> month, or <span class="gold">£2,000</span> lifetime. Take up to 3 sessions daily (weights, running, stretching, coastal jogging; rain or frost closes the deck), plus 1 daily coach recommendation for extra benefit. Swap numbers with Doren at the gym to ask whether you have time for another set.
+**Medicine, hospital and Forest Lake Manor**
 
-Choose one body growth plan at a time to grow one tier (track remaining days under **Statistics → Mod statistics**, or adjust completed days via **Mods cheats → Body growth programme**):
+- **Partner medicine**: Carry original breast, penis, or bottom growth/reduction pills and speak to a love interest in person once daily; a net 7 doses shifts size by one tier (pauses at limits or pregnancy).
+- **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to **Forest Lake Manor** to listen at the jetty outside the gate once a night.
 
-- **Training plan**: Finish strength or running sessions on 30 different dates (stretching excluded, running with Doren counts).
-- **Hospital treatment**: Pay <span class="gold">£5,000</span> in the hospital foyer for two weeks of treatment (no refund if stopped early).
+**Casino and home games**
 
-### Medicine, hospital and Forest Lake Manor
-
-- **Offering medicine to a partner**: Carry original breast, penis, or bottom growth/reduction pills and speak to a love interest in person once daily. Opposing doses on the same part cancel out, while a net 7 doses shifts size by one tier (pauses at limits or during pregnancy).
-- **Virginity restoration**: Offered in the hospital foyer for <span class="gold">£1,000</span> and about 1 hour per procedure, subject to body state and chastity gear.
-- **Forest Lake Manor**: Follow the lake shore to reach the manor. You can listen at the jetty outside the gate once a night.
-
-### Casino and home games
-
-Open upstairs on Connudatus Street from 18:00 to 04:00 (one continuous night; midnight does not reset bans or records). Requires Briar's formal ID, appropriate dress, and stress below max. Exchange cash or debit funds at the cashier (<span class="gold">£1</span> = <span class="gold">£1</span> chips, up to <span class="gold">£100,000</span> per exchange). Leaving does not cash out automatically, so redeem chips at the cashier.
+Open upstairs on Connudatus Street **18:00–04:00** (requires Briar's formal ID, proper dress, and stress below max). Exchange cash or debit funds 1:1 at the cashier, and redeem chips before leaving.
 
 | Game             | Main rules                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -43,13 +35,9 @@ Open upstairs on Connudatus Street from 18:00 to 04:00 (one continuous night; mi
 | Sic Bo           | Three dice on small/big, odd/even, faces, totals, or triples (triples beat small/big and odd/even); re-click to withdraw |
 | Slots            | <span class="gold">£5</span> per spin, settled by machine symbols                                                        |
 
-- **Dealer shifts**: Train with Marlow for 1 hour in the lounge to work shifts (none after 03:00) for <span class="gold">£30</span> base pay plus <span class="gold">£10</span> per handled dispute. Training plus 10 disputes grants **Practised Dealer**, lowering shift tiredness from 4 to 3.
-- **Bans**: If barred for cheating, ask Marlow privately for one cash-only return per night (does not restore dealer work).
-- **Table feats**: Win 5 consecutive table profits for **On a Roll** (claim a larger pepper spray at the cashier), net <span class="gold">£10,000</span> in one night for **A Good Night**, handle 10 shifts for **Steady Hands**, and beat trips with unsuited 2-3-5 at comparison/showdown for **Giant Killer**.
-- **Home blackjack**: At owned homes, invite resident partners in the lounge or bedroom for ordinary or clothing stakes.
+- **Dealer shifts & bans**: Train with Marlow for 1 hour in the lounge to work shifts (none after 03:00) for <span class="gold">£30</span> base pay plus <span class="gold">£10</span> per dispute (10 disputes earn **Practised Dealer**). If barred for cheating, ask Marlow privately for one cash-only return per night.
+- **Feats & home games**: Earn **On a Roll** (5 consecutive profits; claim larger pepper spray), **A Good Night** (<span class="gold">£10,000</span> net in one night), **Steady Hands** (10 shifts), and **Giant Killer** (beat trips with unsuited 2-3-5). Invite resident partners at owned homes for blackjack.
 
-### Pool party
+**Pool party**
 
-After hearing about the school pool party and before entering, invite Robin, Whitney, Kylar, and Sydney separately (10 minutes each, subject to relationships, state, and schedules; pure Sydney refuses).
-
-Entering with all four earns **Poolside Rendezvous** (group invites need everyone's consent, and intense Kylar jealousy can end the party).
+- **Invites & feat**: After hearing about the school pool party and before entering, invite Robin, Whitney, Kylar, and Sydney separately (pure Sydney refuses). Entering with all four earns **Poolside Rendezvous**, though intense Kylar jealousy can end the party.

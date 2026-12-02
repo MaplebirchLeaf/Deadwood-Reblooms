@@ -1,8 +1,6 @@
-# Celestial Anomalies
+Enable **Solar Eclipse** and **Meteor Shower** separately under **Mod Settings → Celestial Anomalies**, and check **Mod statistics → Sky calendar** for the nearest event and end times.
 
-## Enabling and tracking
-
-Enable **Solar Eclipse** and **Meteor Shower** separately under **Mod Settings → Celestial Anomalies**. **Mod statistics → Sky calendar** shows the nearest event of each kind, including when an event already underway will end.
+**Timing and visual effects**
 
 | Event         | Timing window                                                                    | Visual and UI effects                                                                  |
 | ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -12,8 +10,8 @@ Enable **Solar Eclipse** and **Meteor Shower** separately under **Mod Settings �
 - Anomalies overlay the sky without overriding rain or cloud cover, so check the forecast before heading out to stargaze.
 - If you travel back in time, the sky calendar recalculates windows from your save seed.
 
-## Linked events and music
+**Linked events and music**
 
-- **Stargazing with Robin (Romance)**: With Robin Expansion enabled, you can suggest stargazing in Robin's room or at the beach on a dry meteor-shower night when Robin is present, free and close enough for a date.
-- **Trinity (Attribute Breakthroughs)**: With Attribute Breakthroughs and divine transformations enabled, an active solar eclipse is required when praying in the temple prayer room to trigger the Trinity event. See [Attribute Breakthroughs](#deadwood-reblooms-guide-Breakthroughs).
+- **Stargazing with Robin (Romance)**: With Robin Expansion enabled, suggest stargazing in Robin's room or at the beach on a dry meteor-shower night when Robin is present, free and close enough for a date.
+- **Trinity (Attribute Breakthroughs)**: With Attribute Breakthroughs and divine transformations enabled, an active solar eclipse is required when praying in the temple prayer room to trigger Trinity (see [Attribute Breakthroughs](#deadwood-reblooms-guide-Breakthroughs)).
 - **Event music**: Enable **Dynamic Music** and load the separate audio pack to hear dedicated tracks during these events.

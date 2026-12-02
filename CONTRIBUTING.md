@@ -58,6 +58,7 @@ bun run package:zip
 
 - 静态数据按所属玩法归档：例如金融的房源、行情、公益和工业各有独立目录，田园纪事的果园配置位于 `src/assets/countryside/orchard/`。
 - 需要逐项编辑的双语对白和房源信息使用 YAML；费率、阈值、配方用量等纯数值表使用 JSON。
+- 配置对象逐字段换行，简短的数字或词条列表可以保留在一行。
 - 玩法文本、界面词条与指南需保持中英文同步。新增对白尽量贴合原版对应场景的语气，原版已有物品沿用游戏原有的名称与图标。
 
 ### 日志、统计、指南与素材
@@ -77,7 +78,7 @@ bun run package:zip
 
 ### 自动检查
 
-提交前先运行 `bun run check`，完成 TypeScript、Oxlint 与 Oxfmt 校验。
+提交前先运行 `bun run check`，检查 TypeScript、Oxlint、Oxfmt 和 `src/assets/state/` 的默认存档模板。模板校验沿用 `src/modules/StateTemplates.ts` 的类型，报错会标出文件和字段。可选字段按需填写，派生字段在载入时组装。
 
 ### 实机测试
 
