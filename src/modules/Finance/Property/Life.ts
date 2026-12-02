@@ -45,7 +45,7 @@ export interface PropertyLifeState {
     role: StaffRole | null;
     choice: 'join' | 'help' | 'read' | 'leave' | null;
   } | null;
-  recollections: { Robin?: { property_id: string; day: number; choice: 'join' | 'leave' } };
+  recollections: Partial<Record<string, { property_id: string; day: number; choice: 'join' | 'leave' }>>;
 }
 
 const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);

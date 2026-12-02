@@ -4,7 +4,7 @@ export default function Vows(core: typeof maplebirch): void {
       'Widgets Text': [
         {
           srcmatchgroup: /\$templePromised isnot _args\[0\]/g,
-          applyafter: ' and !($Romance?.robin?.temple?.templePromised is "Robin" and _args[0] is "Robin")',
+          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and _args[0] is "Robin")',
           expected: 2
         }
       ],
@@ -13,7 +13,7 @@ export default function Vows(core: typeof maplebirch): void {
         {
           srcmatchgroup: /\$templePromised isnot \$_taker/g,
           applyafter:
-            ' and !($Romance?.robin?.temple?.templePromised is "Robin" and $_taker is "Robin")' +
+            ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $_taker is "Robin")' +
             ' and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes($_taker))' +
             ' and !(($Romance?.robin?.temple?.dual_promise or maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows) and Array.isArray(_args[0]) and _args[0].length is 2' +
             ' and ["Robin", "Sydney"].includes($_npc?.fullDescription) and ["Robin", "Sydney"].includes($_npc2?.fullDescription)' +
@@ -23,13 +23,13 @@ export default function Vows(core: typeof maplebirch): void {
         {
           src: '$templePromised isnot _args[0]',
           applyafter:
-            ' and !($Romance?.robin?.temple?.templePromised is "Robin" and _args[0] is "Robin") and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes(_args[0]))',
+            ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and _args[0] is "Robin") and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes(_args[0]))',
           expected: 1
         },
         {
           src: '$templePromised isnot $_npc.fullDescription',
           applyafter:
-            ' and !($Romance?.robin?.temple?.templePromised is "Robin" and $_npc.fullDescription is "Robin") and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes($_npc.fullDescription))',
+            ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $_npc.fullDescription is "Robin") and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes($_npc.fullDescription))',
           expected: 1
         }
       ]

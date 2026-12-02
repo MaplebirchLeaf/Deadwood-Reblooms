@@ -20,47 +20,153 @@
 <!-- 只在接受或明确拒绝后记下事实，暂时离开不作承诺，也不算拒绝。 -->
 <<widget 'deadwood-reblooms-home-meal-memory'>>
   <<set _moment_estate to maplebirch.get('Finance').realEstate>>
-  <<if _moment_estate.current>>
-    <<set $Finance.real_estate.life.recollections.Robin to { property_id: _moment_estate.current.id, day: Time.days, choice: _args[0] }>>
+  <<set _meal_companion to $Finance.real_estate.room_companion>>
+  <<if _moment_estate.current and ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion)>>
+    <<set $Finance.real_estate.life.recollections[_meal_companion] to { property_id: _moment_estate.current.id, day: Time.days, choice: _args[0] }>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-meal-invitation'>>
   <<set _meal_estate to maplebirch.get('Finance').realEstate>>
-  <<if $Finance.real_estate.room_companion isnot 'Robin' or !_meal_estate.life.ready('meal')>><<exit>><</if>>
-  <<set _meal_memory to $Finance.real_estate.life.recollections.Robin>>
+  <<set _meal_companion to $Finance.real_estate.room_companion>>
+  <<if !['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion) or !_meal_estate.life.ready('meal')>><<exit>><</if>>
+  <<set _meal_memory to $Finance.real_estate.life.recollections[_meal_companion]>>
   <<if _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'join'>><<exit>><</if>>
+  <<set _meal_returned to _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'leave'>>
+  <<if _meal_companion is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
   <<language>>
     <<option 'EN'>>
-      <<if _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'leave'>>
-        Robin glances up from the table. "You can sit down if you've finished. I haven't put everything away yet."
-      <<elseif C.npc.Robin.trauma gte 40>>
-        Robin follows you to the table, then stops behind a chair. "Are you eating here?" <<nnpc_He 'Robin'>> looks at the other place. "I could stay."
-      <<elseif C.npc.Robin.trauma gte 20>>
-        Robin sets a fork down beside the second plate. A noise in the hall makes <<nnpc_him 'Robin'>> pause. "Will you eat with me?"
-      <<elseif C.npc.Robin.dom gte 40>>
-        Robin brings the cutlery over. "I'll do these. Can you bring the food?" <<nnpc_He 'Robin'>> pulls out a chair, then waits to see whether you are joining <<nnpc_him 'Robin'>>.
-      <<else>>
-        Robin counts out two forks, then looks at you. "Do you want to eat together?" <<nnpc_He 'Robin'>> smiles. "I can set the table."
-      <</if>>
+      <<switch _meal_companion>>
+        <<case 'Robin'>>
+          <<if _meal_returned>>
+            Robin glances up from the table. "You can sit down if you've finished. I haven't put everything away yet."
+          <<elseif C.npc.Robin.trauma gte 40>>
+            Robin follows you to the table, then stops behind a chair. "Are you eating here?" <<nnpc_He 'Robin'>> looks at the other place. "I could stay."
+          <<elseif C.npc.Robin.trauma gte 20>>
+            Robin sets a fork down beside the second plate. A noise in the hall makes <<nnpc_him 'Robin'>> pause. "Will you eat with me?"
+          <<elseif C.npc.Robin.dom gte 40>>
+            Robin brings the cutlery over. "I'll do these. Can you bring the food?" <<nnpc_He 'Robin'>> pulls out a chair, then waits to see whether you are joining <<nnpc_him 'Robin'>>.
+          <<else>>
+            Robin counts out two forks, then looks at you. "Do you want to eat together?" <<nnpc_He 'Robin'>> smiles. "I can set the table."
+          <</if>>
+        <<case 'Whitney'>>
+          <<if _meal_returned>>
+            Whitney leans back in <<nnpc_his 'Whitney'>> chair and clicks <<nnpc_his 'Whitney'>> tongue. "Took you long enough. Sit down before I eat yours too."
+          <<elseif C.npc.Whitney.dom gte 60>>
+            Whitney drops two forks onto the table with a clatter and hooks a foot around the spare chair, dragging it out for you. "Sit. I'm not eating by myself like an idiot."
+          <<else>>
+            Whitney leans against the counter, eyeing the plates. "You're making enough for two, right? Come on, sit down before it goes cold."
+          <</if>>
+        <<case 'Kylar'>>
+          <<if _meal_returned>>
+            Kylar looks up quickly from the table, clutching <<nnpc_his 'Kylar'>> sleeve. "Y-you came back. The chair is still right here for you."
+          <<elseif C.npc.Kylar.rage gte 50>>
+            Kylar stands beside the second chair, <<nnpc_his 'Kylar'>> eyes fixed on you. "You're eating here with me, aren't you? You don't need to go anywhere else."
+          <<else>>
+            Kylar quietly sets two glasses on the table, keeping them close together. "I... I can help carry the plates, if you want to eat together."
+          <</if>>
+        <<case 'Sydney'>>
+          <<if _meal_returned>>
+            Sydney marks <<nnpc_his 'Sydney'>> page and smiles. "Back already? I kept the other seat clear just in case."
+          <<elseif _sydneyStatus.includes('corrupt')>>
+            Sydney leans <<nnpc_his 'Sydney'>> chin in one hand, watching you from across the table. "Are you going to make me wait, or are we sharing a meal?"
+          <<else>>
+            Sydney straightens the napkins neatly beside both plates. "Everything smells wonderful. Would you like to say grace and eat together?"
+          <</if>>
+        <<case 'Mason'>>
+          <<if _meal_returned>>
+            Mason looks up from the sink and dries <<nnpc_his 'Mason'>> hands on a towel. "Finished what you needed? There's still plenty of time to sit and eat."
+          <<elseif C.npc.Mason.love gte 40>>
+            Mason steps over to help clear a spot on the table, <<nnpc_his 'Mason'>> ears slightly pink. "I'll grab the water. Come sit with me when you're ready."
+          <<else>>
+            Mason sets two bowls near the edge of the counter. "Looks like there's enough for both of us. Want to sit down and eat?"
+          <</if>>
+        <<case 'Wren'>>
+          <<if _meal_returned>>
+            Wren glances up over the rim of <<nnpc_his 'Wren'>> glass with a faint smirk. "Changed your mind? Good. The other chair was starting to look lonely."
+          <<elseif C.npc.Wren.love gte 50>>
+            Wren taps two fingers against the table, gesturing to the seat beside <<nnpc_him 'Wren'>>. "Come on, take a break. Let's eat together before the evening gets away from us."
+          <<else>>
+            Wren inspects the two places on the table and raises an eyebrow. "Two portions, two chairs. Seems a waste not to share."
+          <</if>>
+        <<case 'Avery'>>
+          <<if _meal_returned>>
+            Avery folds <<nnpc_his 'Avery'>> hands beside the table setting. "You've returned. Please, take your seat while the food is still warm."
+          <<elseif C.npc.Avery.love gte 50>>
+            Avery pulls out the chair beside <<nnpc_his 'Avery'>> own with practiced grace. "Come sit with me. I'd much rather share dinner than eat in silence."
+          <<else>>
+            Avery adjusts the cutlery beside both plates to an exact line. "Dinner looks ready. Shall we sit down together?"
+          <</if>>
+      <</switch>>
     <<option 'CN'>>
-      <<if _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'leave'>>
-        罗宾从桌边抬起头。“忙完了就过来坐吧。东西还没全收起来。”
-      <<elseif C.npc.Robin.trauma gte 40>>
-        罗宾跟到桌边，停在椅背后。“你在这里吃吗？”<<nnpc_he 'Robin'>>看了看另一个位置。“我可以留下。”
-      <<elseif C.npc.Robin.trauma gte 20>>
-        罗宾把叉子放在第二只盘子旁。走廊里传来的响动让<<nnpc_him 'Robin'>>停了一下。“你会陪我吃吗？”
-      <<elseif C.npc.Robin.dom gte 40>>
-        罗宾拿来餐具。“这些我来摆，你端吃的好吗？”<<nnpc_he 'Robin'>>拉开椅子，等着看你是否也要坐下。
-      <<else>>
-        罗宾数出两把叉子，又看向你。“一起吃吗？”<<nnpc_he 'Robin'>>笑了笑。“我来摆桌子。”
-      <</if>>
+      <<switch _meal_companion>>
+        <<case 'Robin'>>
+          <<if _meal_returned>>
+            罗宾从桌边抬起头。“忙完了就过来坐吧。东西还没全收起来。”
+          <<elseif C.npc.Robin.trauma gte 40>>
+            罗宾跟到桌边，停在椅背后。“你在这里吃吗？”<<nnpc_he 'Robin'>>看了看另一个位置。“我可以留下。”
+          <<elseif C.npc.Robin.trauma gte 20>>
+            罗宾把叉子放在第二只盘子旁。走廊里传来的响动让<<nnpc_him 'Robin'>>停了一下。“你会陪我吃吗？”
+          <<elseif C.npc.Robin.dom gte 40>>
+            罗宾拿来餐具。“这些我来摆，你端吃的好吗？”<<nnpc_he 'Robin'>>拉开椅子，等着看你是否也要坐下。
+          <<else>>
+            罗宾数出两把叉子，又看向你。“一起吃吗？”<<nnpc_he 'Robin'>>笑了笑。“我来摆桌子。”
+          <</if>>
+        <<case 'Whitney'>>
+          <<if _meal_returned>>
+            惠特尼靠在椅背上啧了一声。“磨蹭够了吧。快坐下，再不吃我连你的那份也吃了。”
+          <<elseif C.npc.Whitney.dom gte 60>>
+            惠特尼啪地把两把叉子丢在桌上，用脚勾出旁边的椅子。“坐下。我可不想像个傻子一样一个人吃。”
+          <<else>>
+            惠特尼靠在料理台边瞥了眼餐盘。“做的是两份吧？赶紧坐下，别等凉了。”
+          <</if>>
+        <<case 'Kylar'>>
+          <<if _meal_returned>>
+            凯拉尔连忙从桌边抬起头，手指攥着袖口。“你、你回来了。椅子我还给你留在这里。”
+          <<elseif C.npc.Kylar.rage gte 50>>
+            凯拉尔站在第二把椅子旁，目光紧盯着你。“你会留在这里陪我吃的，对吧？没必要再去别的地方。”
+          <<else>>
+            凯拉尔安静地把两只水杯并排放在桌上。“我……我可以帮忙端盘子，要是你想一起吃的话。”
+          <</if>>
+        <<case 'Sydney'>>
+          <<if _meal_returned>>
+            悉尼夹好书签，朝你笑了笑。“忙完了吗？我一直把旁边的位子给你空着呢。”
+          <<elseif _sydneyStatus.includes('corrupt')>>
+            悉尼单手托着下巴，隔着桌子望向你。“还要让我继续等吗，还是一起吃顿饭？”
+          <<else>>
+            悉尼把两只盘子旁的餐巾整整齐齐叠好。“闻起来真香。要不要一起坐下来吃？”
+          <</if>>
+        <<case 'Mason'>>
+          <<if _meal_returned>>
+            梅森从水池边抬起头，拿毛巾擦干手。“事情忙完了？现在坐下来吃也还来得及。”
+          <<elseif C.npc.Mason.love gte 40>>
+            梅森走过来帮忙清出一块桌面，耳根微微泛红。“我去倒水。你准备好了就过来坐。”
+          <<else>>
+            梅森把两只碗放到台边。“看着够我们两个人吃。要不要坐下来一起吃？”
+          <</if>>
+        <<case 'Wren'>>
+          <<if _meal_returned>>
+            伦恩隔着杯沿抬眼看你，嘴角带着一丝笑意。“改主意了？正好，对面那把椅子都快显得冷清了。”
+          <<elseif C.npc.Wren.love gte 50>>
+            伦恩用指尖轻叩两下桌面，示意你坐到身边来。“歇会儿吧。趁夜色还没深，一起吃顿饭。”
+          <<else>>
+            伦恩扫了眼桌上的两副餐具，挑了挑眉。“两份餐点，两把椅子。不一起吃倒显得浪费了。”
+          <</switch>>
+        <<case 'Avery'>>
+          <<if _meal_returned>>
+            艾弗里将双手交叠放在餐桌旁。“回来了。请坐吧，趁热吃才好。”
+          <<elseif C.npc.Avery.love gte 50>>
+            艾弗里从容地拉开身旁的椅子。“过来坐吧。比起一个人安静用餐，我更想和你一起吃。”
+          <<else>>
+            艾弗里把两只盘子旁的餐具摆得一丝不苟。“晚饭差不多好了。我们一起入座吧？”
+          <</if>>
+      <</switch>>
   <</language>><br><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-meal-decline'>>
   <<set _meal_estate to maplebirch.get('Finance').realEstate>>
-  <<if $Finance.real_estate.room_companion is 'Robin' and _meal_estate.life.ready('meal')
+  <<if ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes($Finance.real_estate.room_companion) and _meal_estate.life.ready('meal')
       and Object.keys(setup.foodstuff).some(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.some(tag => ['drink', 'tainted'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
     <<deadwood-reblooms-home-meal-memory 'leave'>>
   <</if>>

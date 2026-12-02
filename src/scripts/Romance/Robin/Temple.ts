@@ -2,6 +2,8 @@ import Vows from './Temple/Vows';
 export default function RobinTemple(core: typeof maplebirch): void {
   Vows(core);
   const { tool } = core;
+  // 罗宾的反应在末段前，两条路线都在此收束到同一个原版出口。
+  const vigilLastParagraph = /^[^\r\n]+(?=\r?\n<br><br>\s*<<link \[\[[^|\]\r\n]+\|Temple Vigil 14\]\]>>)/m;
 
   core.once(':sugarcube', () => {
     const { macro } = tool;
@@ -22,13 +24,13 @@ export default function RobinTemple(core: typeof maplebirch): void {
       replace: broken ? /^(?:Broken Promise:|破碎的承诺：)/ : /^(?:Rite of Promise:|承诺仪式：)/,
       name: () => {
         const prefix = broken ? lanSwitch('Broken Promise: ', '破碎的承诺：') : lanSwitch('Rite of Promise: ', '承诺仪式：');
-        if (V.Romance?.robin?.temple?.templePromised === 'Robin') {
+        if (V.Romance?.robin?.temple?.temple_promised === 'Robin') {
           return prefix + (V.templePromised === 'Sydney' ? `<span class='tentacle'>${lanSwitch('As Two, As One', '两者如一')}</span>` : core.auto('Robin'));
         }
         return prefix + core.auto(V.templePromised);
       },
       colour: broken ? 'red' : 'blue',
-      has: () => Boolean(V.templePromised || V.Romance?.robin?.temple?.templePromised === 'Robin') && (broken ? V.player.virginity.temple !== true : V.player.virginity.temple === true),
+      has: () => Boolean(V.templePromised || V.Romance?.robin?.temple?.temple_promised === 'Robin') && (broken ? V.player.virginity.temple !== true : V.player.virginity.temple === true),
       text: () =>
         V.Romance?.robin?.temple?.dual_promise
           ? broken
@@ -110,7 +112,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
         // 神殿不主持第二份誓约，亵渎仪式独立结算。
         {
           src: '<<if !_sydneyStatus.includes("pure")>>',
-          to: '<<if $Romance?.robin?.temple?.templePromised is "Robin">><<deadwood-reblooms-robin-temple-promise-blocked>><<sydneyOptions>><<elseif !_sydneyStatus.includes("pure")>>',
+          to: '<<if $Romance?.robin?.temple?.temple_promised is "Robin">><<deadwood-reblooms-robin-temple-promise-blocked>><<sydneyOptions>><<elseif !_sydneyStatus.includes("pure")>>',
           expected: 1
         }
       ],
@@ -179,15 +181,10 @@ export default function RobinTemple(core: typeof maplebirch): void {
         }
       ],
       'Temple Vigil 12': [
+        // 罗宾若已被抬走，后面的搀扶仍只写原版的悉尼。
         {
-          src: '<<set $fire to 2>>',
-          applyafter: '<<deadwood-reblooms-robin-temple-vigil-fire-result>>',
-          expected: 1
-        },
-        // 罗宾与悉尼同时牵手时，原版的「你和悉尼互相搀扶」应包含罗宾。
-        {
-          srcmatch: /You and Sydney carry each other forwards\.|你和悉尼互相搀扶着前进。/,
-          to: '<<deadwood-reblooms-robin-temple-vigil-carry>>',
+          src: '<<if $phase is 2>>',
+          to: '<<deadwood-reblooms-robin-temple-vigil-fire-result>><<if $phase is 2 and $Romance?.robin?.temple?.vigil_with_robin>><<deadwood-reblooms-robin-temple-vigil-carry>><br><br><<elseif $phase is 2>>',
           expected: 1
         }
       ],
@@ -204,8 +201,8 @@ export default function RobinTemple(core: typeof maplebirch): void {
           expected: 2
         }
       ],
-      'Temple Vigil Focus': [{ srcmatch: /Then the flame vanishes\.|然后，火焰消逝/, applybefore: '<<deadwood-reblooms-robin-temple-vigil-focus>>', expected: 1 }],
-      'Temple Vigil Yield': [{ srcmatch: /Then the flame vanishes\.|然后，火焰消逝/, applybefore: '<<deadwood-reblooms-robin-temple-vigil-yield>>', expected: 1 }],
+      'Temple Vigil Focus': [{ srcmatch: vigilLastParagraph, applybefore: '<<deadwood-reblooms-robin-temple-vigil-focus>>', expected: 1 }],
+      'Temple Vigil Yield': [{ srcmatch: vigilLastParagraph, applybefore: '<<deadwood-reblooms-robin-temple-vigil-yield>>', expected: 1 }],
       'Temple Confess': [
         // 在怨灵清空事件池之前添加罗宾告解事件。
         {
@@ -283,18 +280,18 @@ export default function RobinTemple(core: typeof maplebirch): void {
         // 原版变身判定也要识别独立誓约，避免和罗宾相处时误判为违誓。
         {
           src: '$templePromised isnot $NPCList[$vaginatarget].fullDescription',
-          applyafter: ' and !($Romance?.robin?.temple?.templePromised is "Robin" and $NPCList[$vaginatarget].fullDescription is "Robin")',
+          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$vaginatarget].fullDescription is "Robin")',
           expected: 1
         },
         {
           src: '$templePromised isnot $NPCList[$penistarget].fullDescription',
-          applyafter: ' and !($Romance?.robin?.temple?.templePromised is "Robin" and $NPCList[$penistarget].fullDescription is "Robin")',
+          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$penistarget].fullDescription is "Robin")',
           expected: 1
         },
         // 只扩展原版伴侣条件，继续使用原版的结果提示。
         {
           src: '$templePromised is _args[0]',
-          applyafter: ' or ($Romance?.robin?.temple?.templePromised is "Robin" and _args[0] is "Robin")',
+          applyafter: ' or ($Romance?.robin?.temple?.temple_promised is "Robin" and _args[0] is "Robin")',
           expected: 1
         }
       ]

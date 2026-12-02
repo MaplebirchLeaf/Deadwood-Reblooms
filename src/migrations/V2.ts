@@ -36,7 +36,7 @@ const passageFields = [
   'Romance.robin.meteor_return',
   'Resolve.episode.passage',
   'LifeSimulation.pool_party.return_passage',
-  'Countryside.remy.pregnancy.origin'
+  'Romance.remy.pregnancy.origin'
 ];
 
 /** 在框架填入当前模块默认值之前转换导入的历史。当前游戏和新档均不借作中转。 */
@@ -50,16 +50,11 @@ export default class V2 {
     const old = this.legacy(v);
     if (old) this.upgrade(v);
     const frozen = this.record(v.frozenValues) ? v.frozenValues : undefined;
-    if (frozen && (old || this.legacy(frozen))) this.upgrade(frozen);
-    let moved = false;
-    for (const state of [v, frozen]) {
-      if (!state) continue;
-      if (Robin.bird(state)) moved = true;
-      if (!this.record(state.Countryside?.remy)) continue;
-      this.move(state, 'Countryside.remy', 'Romance.remy');
-      moved = true;
+    if (frozen && (old || this.legacy(frozen))) {
+      this.upgrade(frozen);
+      return true;
     }
-    return old || moved;
+    return old;
   }
 
   private legacy(v: Data): boolean {
@@ -90,7 +85,7 @@ export default class V2 {
     }
 
     this.move(v, 'LifeSimulation.medicine', 'Resolve.medicine');
-    this.move(v, 'Orchard.remy', 'Countryside.remy');
+    this.move(v, 'Orchard.remy', 'Romance.remy');
     for (const key of breakthroughs) this.move(v, 'VanillaPlus.' + key, 'Breakthroughs.' + key);
     for (const key of [...Object.keys(roots), ...shared]) {
       if (this.oldVersion(v[key]?.version) || v[key]?.version === '0.0.0') delete v[key].version;
@@ -98,6 +93,8 @@ export default class V2 {
     for (const [from, to] of Object.entries(roots)) this.move(v, from, to);
     delete v.VanillaPlus;
 
+    const eclipses = v.CelestialAnomalies?.solar_eclipse?.stored;
+    if (Array.isArray(eclipses)) for (const eclipse of eclipses) if (this.record(eclipse)) delete eclipse.durationHours;
     for (const use of Object.values(v.Resolve?.medicine?.uses ?? {})) if (this.record(use)) this.move(use, 'settledDay', 'settled_day');
     for (const [key, npc] of Object.entries(v.per_npc ?? {})) {
       if (key.startsWith('deadwood_street_heist_') && this.record(npc)) this.move(npc, 'heist.businessDay', 'heist.business_day');
@@ -115,6 +112,7 @@ export default class V2 {
     for (const path of [
       'DeadwoodReblooms.daily.swimming',
       'Transport.helmet',
+      'StreetLife.races.last.exitPassage',
       'BirdTower.seen.cooked_fish',
       'BirdTower.scene.feeding_id',
       'Romance.robin.rent_separated',

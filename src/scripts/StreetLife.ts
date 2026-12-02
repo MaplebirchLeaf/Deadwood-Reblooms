@@ -168,7 +168,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       const work = street.bounties;
       const heist = street.heist;
       return (
-        (!!work.fight?.combatStarted && !V.combat) ||
+        (!!work.fight?.combat_started && !V.combat) ||
         (maplebirch.passage.title === 'Police Cell' &&
           ((!!work.state.active && work.state.active.stage !== 'settlement') || (!heist.state.campaign && (heist.inAction || (heist.state.stage === 'settlement' && heist.state.loot > 0)))))
       );
@@ -196,7 +196,7 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       }
       const fight = work.fight!;
       if (!fight) return;
-      fight.combatStarted = false;
+      fight.combat_started = false;
       if (work.fightingCargo) {
         if (V.NPCList[0]?.per === fight.key) maplebirch.SugarCube.Wikifier.wikifyEval('<<endevent>>');
         if (V.per_npc[fight.key]) maplebirch.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${fight.key}'>>`);

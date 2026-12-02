@@ -36,10 +36,10 @@
     <</switch>>
     <<set _performanceCurrent to _performance and _performance.venue is _performanceVenue
       and _performance.source is $passage
-      and (_performanceVenue is 'banquet' ? _performance.banquetDay is _choirHost?.state.last_day : (_performance.day ?? $Temple.choir.performanceDay) is Time.days)>>
+      and (_performanceVenue is 'banquet' ? _performance.banquet_day is _choirHost?.state.last_day : (_performance.day ?? $Temple.choir.performance_day) is Time.days)>>
     <<set _performanceActive to _performanceSafe and _performanceCurrent and !_performance.done>>
     <<set _performanceReady to _performanceSafe and !_performanceActive
-      and (_performanceVenue is 'banquet' ? !_performanceCurrent : $Temple.choir.performanceDay isnot Time.days
+      and (_performanceVenue is 'banquet' ? !_performanceCurrent : $Temple.choir.performance_day isnot Time.days
         or (_performance?.done and _performance.round is 0 and _performance.venue isnot 'banquet'))>>
   <</silently>>
 <</widget>>
@@ -70,7 +70,7 @@
       <<deadwood-reblooms-temple-choir-performance-check _performanceVenue>>
       <<if _performanceReady>>
         <<set $Temple.choir.performance to {venue: _performanceVenue, source: $passage, day: Time.days,
-          banquetDay: _performanceVenue is 'banquet' ? _choirHost.state.last_day : -1,
+          banquet_day: _performanceVenue is 'banquet' ? _choirHost.state.last_day : -1,
           round: 0, score: 0, attention: _performanceVenue is 'pub' ? 35 : _performanceVenue is 'park' ? 20 : 40,
           last: '', tips: 0, done: false}>>
         <<run Dynamic.render('temple-choir-performance')>>
@@ -174,7 +174,7 @@
         <<if _performanceActive and $passage is $_songSource and _performance is $_songSession and _performance.round is $_songRound
             and Time.date.timeStamp gte $_songStarted + 600>>
           <<set _performance.round += 1>>
-          <<if _performance.round is 1 and _performance.venue isnot 'banquet'>><<set $Temple.choir.performanceDay to Time.days>><</if>>
+          <<if _performance.round is 1 and _performance.venue isnot 'banquet'>><<set $Temple.choir.performance_day to Time.days>><</if>>
           <<set _songValue to maplebirch.get('Temple')?.choir.singing
             + currentSkillValue('english') * ($_songStyle is 'chorus' ? 0.3 : 0.1)
             + _performance.attention * 2 + random(-80, 80)>>

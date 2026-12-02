@@ -17,14 +17,14 @@ export interface LostLambState {
   endings: LostLambEnding[];
   date: number;
   talk: LostLambTalk | '';
-  talkVow: 'offered' | 'refused' | 'sealed' | 'broken' | '';
+  talk_vow: 'offered' | 'refused' | 'sealed' | 'broken' | '';
   known: { bishop: boolean; gwylan: boolean; auriga: boolean };
   auriga_heard: boolean;
-  sydneyTalk?: boolean;
-  gwylanTalk?: boolean;
-  bishopTalk?: boolean;
-  sydneyReturn?: string;
-  bishopReturn?: string;
+  sydney_talk?: boolean;
+  gwylan_talk?: boolean;
+  bishop_talk?: boolean;
+  sydney_return?: string;
+  bishop_return?: string;
 }
 
 // 跨梦保留的约定。重走同一条路线时，只留下这次选择的结果。
@@ -48,12 +48,12 @@ export const DEFAULT_LOST_LAMB_STATE: LostLambState = {
   endings: [],
   date: 0,
   talk: '',
-  talkVow: '',
+  talk_vow: '',
   known: { bishop: false, gwylan: false, auriga: false },
   auriga_heard: false,
-  sydneyTalk: false,
-  gwylanTalk: false,
-  bishopTalk: false
+  sydney_talk: false,
+  gwylan_talk: false,
+  bishop_talk: false
 };
 
 // 首次共有的下午很短。结束一条路线后，直接回到门口选择另一种梦。

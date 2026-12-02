@@ -14,16 +14,4 @@ export default function Remy(maplebirch: typeof window.maplebirch): void {
     has: () => Boolean(maplebirch.get('Romance')?.remy.state.syndrome),
     text: () => `<span class='red'>${maplebirch.t('deadwood-reblooms:remy:trait:stockholm:text')}</span>`
   });
-
-  maplebirch.tool.inject({
-    widgetPassage: {
-      'Widgets Named Npcs': [
-        {
-          srcmatch: /(<<case Remy>>)([^<]*(?:<<NPC_CN_NAME _npc>>\s*)?<<if \$livestock\.intro isnot undefined>>[\s\S]*?)(?=<<case Wren>>)/,
-          to: "$1<<if maplebirch.get('Romance')?.remy.hasBond>><<= maplebirch.auto('Remy')>><<Remyrelationshiptext>><<else>>$2<</if>>\n\t\t",
-          expected: 1
-        }
-      ]
-    }
-  });
 }

@@ -10,7 +10,6 @@ export interface DateProgress {
   pending?: 'story' | 'ask';
   paused?: true;
   followup?: true;
-  trust?: number;
   garden_day?: number;
   pool_day?: number;
   lake_day?: number;
@@ -24,13 +23,14 @@ export default abstract class Courtship {
   protected constructor(
     protected readonly core: typeof maplebirch,
     public readonly name: Partner,
-    private readonly love: readonly [first: number, close: number, ask: number]
+    private readonly love: readonly [first: number, close: number, ask: number],
+    public readonly minTrust?: number
   ) {
     this.id = name.toLowerCase() as Lowercase<Partner>;
   }
 
-  public preInit(): void {
-    this.core.npc.add({ nam: this.name }, { loveInterest: true, romance: [() => this.state?.together === true] });
+  public preInit(config: Parameters<typeof maplebirch.npc.add>[1] = {}): void {
+    this.core.npc.add({ nam: this.name }, { ...config, loveInterest: true, romance: [() => this.state?.together === true] });
   }
 
   public get state(): DateProgress | undefined {
@@ -48,12 +48,16 @@ export default abstract class Courtship {
     if (!this.ready || !this.here) return;
     const state = this.state;
     if (state?.day === Time.days) return;
-    const love = C.npc[this.name].love;
+    const { love, trust } = C.npc[this.name];
     if (!state) return love >= this.love[0] ? 'first' : undefined;
     if (state.together || state.stage === 'together') return state.story ? 'together' : 'story';
-    if (state.paused) return love >= this.love[1] ? 'friends' : undefined;
-    if (!state.stage || state.stage === 'pursued') return love >= this.love[1] ? 'close' : undefined;
-    if (love >= this.love[2]) return state.story ? 'ask' : 'story';
+    if (love < this.love[1]) return;
+    const trusted = this.minTrust === undefined || trust >= this.minTrust;
+    if (state.paused) return trusted ? 'friends' : 'close';
+    if (state.stage !== 'close') return 'close';
+    if (love >= this.love[2] && !state.story) return 'story';
+    if (!trusted) return 'close';
+    if (love >= this.love[2]) return 'ask';
   }
 
   public meet(visit: Visit): boolean {
@@ -78,8 +82,8 @@ export default abstract class Courtship {
 
   public decide(yes: boolean): boolean {
     const state = this.state;
-    if (!this.ready || V.passage !== `Deadwood Reblooms ${this.name} Date Ask` || !state || state.together || state.paused || state.day !== Time.days) return false;
-    if (state.story && state.pending !== 'ask') return false;
+    if (!this.ready || V.passage !== `Deadwood Reblooms ${this.name} Date Ask` || state?.pending !== 'ask' || state.day !== Time.days) return false;
+    if (yes && this.minTrust !== undefined && C.npc[this.name].trust < this.minTrust) return false;
     delete state.pending;
     if (yes) {
       state.together = true;
@@ -90,7 +94,10 @@ export default abstract class Courtship {
   }
 
   public get canResume(): boolean {
-    return this.ready && this.state?.paused === true && this.state.day === Time.days && C.npc[this.name].love >= this.love[2];
+    const state = this.state;
+    if (!this.ready || !state?.paused || state.day !== Time.days) return false;
+    const { love, trust } = C.npc[this.name];
+    return love >= this.love[2] && (this.minTrust === undefined || trust >= this.minTrust);
   }
 
   public resume(): boolean {

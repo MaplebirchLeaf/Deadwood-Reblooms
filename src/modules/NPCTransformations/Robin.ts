@@ -72,7 +72,17 @@ export default class Robin {
   }
 
   private get available(): boolean {
-    return this.enabled && V.robinromance === 1 && this.well && this.live && !V.combat && !V.possessed && !V.nextPassage && !V.nextPassageCheck && (this.bird?.visit_day ?? -1) < this.day;
+    return (
+      this.enabled &&
+      (V.robinromance === 1 || C.npc.Robin.love >= 50) &&
+      this.well &&
+      this.live &&
+      !V.combat &&
+      !V.possessed &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      (this.bird?.visit_day ?? -1) < this.day
+    );
   }
 
   private get inRoom(): boolean {
@@ -81,7 +91,15 @@ export default class Robin {
 
   private advance(): void {
     const bird = this.bird;
-    if (bird?.seen == null || bird.build >= levels[5] || !this.enabled || !this.live || !this.well) return;
+    if (!this.core.get('NPCTransformations') || !this.live || !bird) return;
+    if (!V.settings.transformAnimalEnabled) {
+      if (bird.build > 0) {
+        this.core.npc.Transformation.build('Robin', 'bird', -1);
+        if (typeof bird.seen === 'number' && this.level < bird.seen) bird.seen = this.level;
+      }
+      return;
+    }
+    if (bird.seen == null || bird.build >= levels[5] || !this.well) return;
     this.core.npc.Transformation.build('Robin', 'bird', 1);
   }
 
@@ -119,7 +137,7 @@ export default class Robin {
     if (place === 'room') {
       if (!this.inRoom) return;
     } else if (place === 'garden') {
-      if (title !== garden || V.phase !== 1 || V.skulduggerysuccess !== 1 || V.harpy >= 6) return;
+      if (title !== garden || V.phase !== 1 || V.skulduggerysuccess !== 1) return;
     } else if (title !== song || V.harpy < 6) return;
 
     if (this.bird?.seen == null) {

@@ -156,7 +156,7 @@ export default class Messages {
   }
 
   public flirtReady(contact: string): boolean {
-    if (!this.phone.has(contact) || !(['Mason', 'Remy', 'Gwylan'].includes(contact) ? this.phone.contacts.questions(contact).includes('flirt') : window.isLoveInterest(contact))) return false;
+    if (!this.phone.has(contact) || !(['Mason', 'Remy', 'Gwylan', 'Wren'].includes(contact) ? this.phone.contacts.questions(contact).includes('flirt') : window.isLoveInterest(contact))) return false;
     const latest = this.thread(contact)
       .filter(message => message.topic === 'flirt' && message.reply)
       .at(-1);

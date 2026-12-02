@@ -15,6 +15,7 @@
       Remy: ['Step into the tack room with Remy', '顺着短信里的约定跟雷米进马具房'],
       Mason: ['Pull Mason into the reeds over your text', '顺着短信里的话把梅森拉进芦苇丛'],
       Gwylan: ['Follow Gwylan behind the counter', '顺着短信里的暗号跟格威岚去柜台后面'],
+      Wren: ['Slip into the back room with Wren', '顺着短信里的话跟伦恩进后屋'],
       Eden: ['Step up to Eden by the hearth', '顺着短信里的话走近炉边的伊甸']
     }[_flirt_npc]>>
     <<if _flirt_label>>
@@ -34,6 +35,7 @@
 <<widget 'deadwood-reblooms-phone-flirt-remy'>><<deadwood-reblooms-phone-flirt-sex-link 'Remy' 'Deadwood Reblooms Remy Talk'>><</widget>>
 <<widget 'deadwood-reblooms-phone-flirt-mason'>><<deadwood-reblooms-phone-flirt-sex-link 'Mason' `$passage is 'Deadwood Reblooms Lake Mason Sunbathe' ? 'Lake Depths' : $passage`>><</widget>>
 <<widget 'deadwood-reblooms-phone-flirt-gwylan'>><<deadwood-reblooms-phone-flirt-sex-link 'Gwylan' 'Gwylan Talk Shop'>><</widget>>
+<<widget 'deadwood-reblooms-phone-flirt-wren'>><<deadwood-reblooms-phone-flirt-sex-link 'Wren' `$passage is 'Deadwood Reblooms Wren Date Story End' ? 'Deadwood Reblooms Wren Date Story End' : 'Smuggler Pub Wren'`>><</widget>>
 <<widget 'deadwood-reblooms-phone-flirt-eden'>><<deadwood-reblooms-phone-flirt-sex-link 'Eden' 'Eden Cabin'>><</widget>>
 
 :: Deadwood Reblooms Phone Flirt Sex
@@ -48,6 +50,9 @@
   <<set $sexstart to 0>>
   <<clearnpc>><<npc _npc>><<person1>>
   <<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<set _flirt_chastity to $worn.genitals.type.includes('chastity')>>
+  <<set _flirt_herm to $player.penisExist and $player.vaginaExist>>
+  <<set _flirt_virgin to $player.virginity.penile is true or $player.virginity.vaginal is true or $player.virginity.anal is true>>
   <<if $exposed lt 2>><<strip>><</if>>
   <<maninit>><<set $enemytrust += 500>>
   <<set $enemyarousalmax to 600>>
@@ -56,75 +61,278 @@
     <<case 'Kylar'>>
       <<language>>
         <<option 'EN'>>
-          Kylar clicks the lock shut behind you with trembling fingers and presses <<his>> forehead against your shoulder. <span class='lewd'>"You actually came," <<he>> breathes, hands already sliding under your clothes as if checking every inch is still <<his>>.</span>
+          <<if C.npc.Kylar.rage gte 50>>
+            Kylar slams the bolt shut with white knuckles and traps you against the door, <<his>> breathing ragged. <span class='lewd'>"You finally answered," <<he>> hisses, hands shaking as they tear at your collar. "Tell me nobody else saw that message."</span>
+          <<elseif C.npc.Kylar.lust gte 50>>
+            Kylar clicks the lock shut with trembling fingers and presses <<his>> forehead hot against your shoulder. <span class='lewd'>"I've been waiting all afternoon," <<he>> breathes, <<his>> hands already sliding over your bare skin as if checking every inch still belongs to <<him>>.</span>
+          <<else>>
+            Kylar turns the key quietly and catches your sleeve before you can step back. <span class='lewd'>"You actually came," <<he>> whispers, flushed and breathless as <<he>> pulls you closer.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br><<His>> fingers catch against the cold metal of your $worn.genitals.name. Kylar freezes for half a beat, then lets out a sharp, frustrated breath. "It won't come off," <<he>> mutters, pressing <<his>> palm hard over the locked plate anyway.
+          <</if>>
         <<option 'CN'>>
-          凯拉尔手指发抖地反手拧上门锁，额头抵住你的肩窝。<span class='lewd'>“你真来了……”<<he>>呼吸发紧，手已经急切地钻进你衣服里，像是要亲手确认每一寸都还只归<<him>>管。</span>
+          <<if C.npc.Kylar.rage gte 50>>
+            凯拉尔指节泛白地甩上门栓，把你死死抵在门板上，呼吸又急又重。<span class='lewd'>“你总算来了……”<<he>>沙哑地说着，发抖的手直接扯开你的领口，“告诉我，那条短信没有别人看见。”</span>
+          <<elseif C.npc.Kylar.lust gte 50>>
+            凯拉尔手指发抖地反手拧上门锁，滚烫的额头抵住你的肩窝。<span class='lewd'>“我等了一整个下午……”<<he>>呼吸发紧，手掌已经贴上你露出的皮肤，像是要亲手确认每一寸都还只归<<him>>管。</span>
+          <<else>>
+            凯拉尔轻轻拧上锁，没等你退开就攥住了你的袖口。<span class='lewd'>“你真的来了……”<<he>>红着脸低声喘气，把你往怀里带近。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br><<His>>指尖碰到冰凉的$worn.genitals.cn_name.name，凯拉尔顿了半拍，随即不甘心地喘了口粗气。“解不开……”<<he>>低声嘟囔，掌心却仍隔着锁扣重重按了上去。
+          <</if>>
       <</language>>
     <<case 'Robin'>>
       <<language>>
         <<option 'EN'>>
-          Robin shuts the door softly and catches your hand before you can step back. <span class='lewd'>"I couldn't stop thinking about your message," <<he>> whispers, flushed all the way to <<his>> ears as <<he>> pulls you onto the bed.</span>
+          <<if C.npc.Robin.dom gte 60>>
+            Robin shuts the door with a quiet click and guides you straight onto the bed, <<his>> eyes bright and steady. <span class='lewd'>"You started this over text," <<he>> murmurs, leaning over you with a warm, teasing smile. "Don't go shy on me now."</span>
+          <<elseif C.npc.Robin.lust gte 50>>
+            Robin shuts the door softly and catches your hand before you can step back. <span class='lewd'>"I couldn't stop thinking about your message," <<he>> whispers, flushed all the way to <<his>> ears as <<he>> pulls you down beside <<him>>.</span>
+          <<else>>
+            Robin checks the hallway once, then closes the door and leans against it for a heartbeat. <span class='lewd'>"I'm glad you're here," <<he>> says softly, stepping close with shy, eager hands.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Robin blinks when <<his>> fingers brush your $worn.genitals.name and immediately softens <<his>> touch. "Oh, I'll be careful around that," <<he>> murmurs, kissing your cheek so you don't feel awkward.
+          <</if>>
         <<option 'CN'>>
-          罗宾轻轻带上门，没等你往后退就攥住了你的手。<span class='lewd'>“看完你那条短信我就一直在想……”<<he>>红透了耳根，小声说着就把你拉倒在床上。</span>
+          <<if C.npc.Robin.dom gte 60>>
+            罗宾轻响一声关上门，直接把你带到床边，眼神明亮又笃定。<span class='lewd'>“短信里是你先招我的，”<<he>>俯下身来，嘴角带着温和又坏气的笑，“现在可不许害羞。”</span>
+          <<elseif C.npc.Robin.lust gte 50>>
+            罗宾轻轻带上门，没等你往后退就攥住了你的手。<span class='lewd'>“看完你那条短信我就一直在想……”<<he>>红透了耳根，小声说着就把你拉倒在床上。</span>
+          <<else>>
+            罗宾朝走廊外看了一眼才合上门，靠在门板上喘匀了气。<span class='lewd'>“你能来真好，”<<he>>轻声说着，伸手抱住你，指尖还有些羞怯地发紧。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>指尖碰到你的$worn.genitals.cn_name.name时，罗宾眨了眨眼，立刻把动作放轻。“啊，我会小心避开这里的，”<<he>>贴着你的脸颊轻吻了一下，生怕你觉得局促。
+          <</if>>
       <</language>>
     <<case 'Sydney'>>
       <<language>>
         <<option 'EN'>>
           <<if C.npc.Sydney.corruption gte 40>>
-            Sydney bolts the door and backs you straight against the wood, <span class='lewd'>hands already tugging your clothes loose. "No prayers to interrupt us now."</span>
+            Sydney bolts the door and backs you straight against the wood, <span class='lewd'>eyes dark and eager. "No prayers to interrupt us now, and I'm done waiting."</span>
+          <<elseif C.npc.Sydney.love gte 50>>
+            Sydney glances down the quiet hall, then pulls you inside and shuts the door gently. <span class='lewd'>"Keep quiet, okay?" <<he>> whispers, <<his>> hands warm and steady against your waist as <<he>> leans in.</span>
           <<else>>
-            Sydney glances down the quiet hall, then pulls you inside and shuts the door. <span class='lewd'>"Keep quiet, okay?" <<he>> whispers, though <<his>> hands are already shaking against your waist.</span>
+            Sydney shuts the door and lets out a shaky breath, cheeks bright red. <span class='lewd'>"We really shouldn't," <<he>> murmurs, though <<he>> makes no move to let you go.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Sydney's hand pauses over your $worn.genitals.name. <<if C.npc.Sydney.corruption gte 40>><<He>> lets out a low, amused breath. "Locked tight? Then we'll just have to get creative."<<else>>"Oh," <<he>> breathes softly, tracing the edge without forcing it. "I won't push past it."<</if>>
           <</if>>
         <<option 'CN'>>
           <<if C.npc.Sydney.corruption gte 40>>
-            悉尼插上门栓，直接把你按在门板上，<span class='lewd'>手指利落地扯松你的衣襟。“这会儿可没有晚祷来打断我们了。”</span>
+            悉尼插上门栓，直接把你按在门板上，<span class='lewd'>眼底又暗又烫。“这会儿可没有晚祷来打断我们了，我也等够久了。”</span>
+          <<elseif C.npc.Sydney.love gte 50>>
+            悉尼朝安静的走廊外看了一眼，才把你拉进门里轻轻合上。<span class='lewd'>“小声点，好吗？”<<he>>贴着你耳边轻声说，搭在你腰间的手温热又安稳。</span>
           <<else>>
-            悉尼朝安静的走廊外看了一眼，才把你拉进门里合上。<span class='lewd'>“小声点，好吗？”<<he>>贴着你耳边轻声说，搭在你腰间的手却一直在发抖。</span>
+            悉尼关上门轻轻吁了口气，脸颊红得发烫。<span class='lewd'>“我们其实不该这样的……”<<he>>小声念叨着，手却一点没打算松开。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>悉尼的手在你的$worn.genitals.cn_name.name上停了一瞬。<<if C.npc.Sydney.corruption gte 40>><<He>>低笑了一声。“锁得这么严实？那我们就换个法子。”<<else>>“啊……”<<he>>轻声应了一句，指尖沿着边缘摸了摸，没有硬来，“我不勉强这里。”<</if>>
           <</if>>
       <</language>>
     <<case 'Whitney'>>
       <<language>>
         <<option 'EN'>>
-          Whitney grabs you by the belt and shoves you back against the nearest wall with a smirk. <span class='lewd'>"Thought you'd only talk big over text," <<he>> growls, pinning your wrists above your head.</span>
+          <<if C.npc.Whitney.dom gte 40 and C.npc.Whitney.lust gte 50>>
+            Whitney grabs you by the hip and shoves you back against the nearest wall with a wicked smirk. <span class='lewd'>"Thought you'd only talk big over text," <<he>> growls, pinning your wrists above your head.</span>
+          <<elseif C.npc.Whitney.love gte 45>>
+            Whitney huffs a rough laugh and hooks an arm around your waist, pulling you flush against <<him>>. <span class='lewd'>"Took you long enough," <<he>> mutters against your neck, <<his>> grip tight enough to leave no doubt.</span>
+          <<else>>
+            Whitney looks you up and down and clicks <<his>> tongue. <span class='lewd'>"You're the one who texted," <<he>> says, crowding you back until there's nowhere to step.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <<if $worn.genitals.origin is 'Whitney'>>
+              <br><br>Whitney's thumb raps against the lock on your $worn.genitals.name with a smug grin. "Still locked up like a good toy. Don't expect me to take it off just because you begged."
+            <<else>>
+              <br><br>Whitney scowls when <<his>> hand hits your $worn.genitals.name, then smirks anyway. "Tch. Locked up? Fine, we'll work around it."
+            <</if>>
+          <</if>>
         <<option 'CN'>>
-          惠特尼咧嘴一笑，一把扯住你的裤腰把你按在最近的墙上。<span class='lewd'>“还以为你只敢在短信里嘴硬呢。”<<he>>低笑着把你的手腕死死按过头顶。</span>
+          <<if C.npc.Whitney.dom gte 40 and C.npc.Whitney.lust gte 50>>
+            惠特尼咧嘴一笑，一把扣住你的胯把你按在最近的墙上。<span class='lewd'>“还以为你只敢在短信里嘴硬呢。”<<he>>低笑着把你的手腕死死按过头顶。</span>
+          <<elseif C.npc.Whitney.love gte 45>>
+            惠特尼嗤笑一声，伸臂揽住你的腰把你狠狠按进怀里。<span class='lewd'>“磨蹭这么久。”<<he>>贴着你的颈窝低声抱怨，手上的力道半点没留余地。</span>
+          <<else>>
+            惠特尼上下打量了你一眼，啧了一声。<span class='lewd'>“短信可是你先发的。”<<he>>逼近一步，把你堵得退无可退。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <<if $worn.genitals.origin is 'Whitney'>>
+              <br><br>惠特尼拇指敲了敲你身上的$worn.genitals.cn_name.name，笑得得意又恶劣。“还乖乖锁着呢。别指望你求两句我就给你解开。”
+            <<else>>
+              <br><br>手摸到你身上的$worn.genitals.cn_name.name时，惠特尼皱了下眉，随即又坏笑起来。“啧，还上着锁？行啊，有的是别的法子折腾你。”
+            <</if>>
+          <</if>>
       <</language>>
     <<case 'Alex'>>
       <<language>>
         <<option 'EN'>>
-          Alex shuts the barn door behind you and leans in, warm and smelling of sun and hay. <span class='lewd'>"Kept me waiting long enough," <<he>> murmurs, sliding broad hands down to your hips.</span>
+          <<if C.npc.Alex.lust gte 45>>
+            Alex shuts the barn door behind you and leans in, warm and smelling of sun and hay. <span class='lewd'>"Kept me waiting long enough," <<he>> murmurs, sliding broad hands down to your hips.</span>
+          <<elseif C.npc.Alex.love gte 50>>
+            Alex latches the door and grins softly, pulling you against <<his>> chest. <span class='lewd'>"Thought I'd never get you alone today," <<he>> whispers, kissing the side of your neck.</span>
+          <<else>>
+            Alex wipes <<his>> hands on <<his>> jeans and steps close, a crooked grin tugging at <<his>> mouth. <span class='lewd'>"You sure know how to distract a person," <<he>> says.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Alex's palm bumps into your $worn.genitals.name and <<he>> lets out a low whistle. "Well, that's solidly bolted," <<he>> mutters with a rueful grin. "Guess I'll have to keep my hands busy elsewhere."
+          <</if>>
         <<option 'CN'>>
-          艾利克斯反手掩上谷仓门，浑身带着阳光和干草的气息贴近过来。<span class='lewd'>“让我等够久的了。”<<he>>低笑着，宽大的手掌顺着你的腰滑到胯间。</span>
+          <<if C.npc.Alex.lust gte 45>>
+            艾利克斯反手掩上谷仓门，浑身带着阳光和干草的气息贴近过来。<span class='lewd'>“让我等够久的了。”<<he>>低笑着，宽大的手掌顺着你的腰滑到胯间。</span>
+          <<elseif C.npc.Alex.love gte 50>>
+            艾利克斯扣上门栓，低笑着把你揽进怀里。<span class='lewd'>“还以为今天抓不到你单独待会儿了。”<<he>>贴着你的颈侧轻吻，声音又沉又暖。</span>
+          <<else>>
+            艾利克斯在牛仔裤上擦了擦手，走近时嘴角一挑。<span class='lewd'>“你还真会挑时候让人分心。”<<he>>说着便压了上来。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>艾利克斯掌心碰到你的$worn.genitals.cn_name.name，忍不住低吹了声口哨。“好家伙，锁得挺结实啊。”<<he>>无奈地笑笑，“那我只能先照顾别的地方了。”
+          <</if>>
       <</language>>
     <<case 'Remy'>>
       <<language>>
         <<option 'EN'>>
-          Remy turns the latch on the tack room door and catches your chin in a gloved hand. <span class='lewd'>"You asked for my attention," <<he>> says evenly, pressing you back over the bench. "Hold still."</span>
+          <<if C.npc.Remy.dom gte 40>>
+            Remy turns the latch on the tack room door and catches your chin in a gloved hand. <span class='lewd'>"You asked for my attention," <<he>> says evenly, pressing you back over the bench. "Hold still."</span>
+          <<else>>
+            Remy bolts the tack room door and steps close, <<his>> gaze unhurried as it travels over you. <span class='lewd'>"Punctual," <<he>> remarks quietly, resting a steady hand at the small of your back.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Remy's gloved fingers brush the lock of your $worn.genitals.name and <<his>> eyebrow lifts slightly. "Secured, I see. We will work within those limits."
+          <</if>>
         <<option 'CN'>>
-          雷米落上马具房门闩，戴着皮手套的手指抬起你的下巴。<span class='lewd'>“是你自己凑上来的。”<<he>>声线平稳，却顺势把你按倒在长凳上，“别乱动。”</span>
+          <<if C.npc.Remy.dom gte 40>>
+            雷米落上马具房门闩，戴着皮手套的手指抬起你的下巴。<span class='lewd'>“是你自己凑上来的。”<<he>>声线平稳，却顺势把你按倒在长凳上，“别乱动。”</span>
+          <<else>>
+            雷米扣上马具房的门，从容地走近，目光慢条斯理地落在你身上。<span class='lewd'>“很准时。”<<he>>低声说，稳稳把手掌贴上你的后腰。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>戴着手套的指尖擦过你身上的$worn.genitals.cn_name.name，雷米微微挑了下眉。“原来还上着锁。那就按规矩在能碰的地方来。”
+          <</if>>
       <</language>>
     <<case 'Mason'>>
       <<language>>
         <<option 'EN'>>
-          Mason tugs you behind the tall reeds, <<his>> damp chest pressed hot against yours. <span class='lewd'>"N-nobody can see us here," <<he>> breathes, kissing down your neck.</span>
+          <<if C.npc.Mason.love gte 45>>
+            Mason tugs you gently behind the tall reeds, <<his>> damp chest warm against yours as <<he>> steadies you by the waist. <span class='lewd'>"Nobody can see us here," <<he>> whispers, leaning down to kiss you with quiet, earnest warmth.</span>
+          <<elseif C.npc.Mason.lust gte 35>>
+            Mason pulls you behind the tall reeds, <<his>> breath catching hot against your neck. <span class='lewd'>"N-nobody's on the path," <<he>> stammers, <<his>> hands trembling slightly as they slide over your hips.</span>
+          <<else>>
+            Mason glances back toward the path once, then steps close behind the reeds, ears bright red. <span class='lewd'>"I-if you're sure," <<he>> murmurs, holding you carefully against <<him>>.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>When Mason's fingers brush your $worn.genitals.name, <<he>> freezes and turns even redder. "O-oh, I didn't realise you had that on," <<he>> whispers hurriedly. "I won't force it, I promise."
+          <</if>>
         <<option 'CN'>>
-          梅森把你拉进高高的芦苇丛后，湿漉漉的胸膛贴得滚烫。<span class='lewd'>“这、这里没人看得见……”<<he>>喘着气，嘴唇沿着你的脖颈吻下来。</span>
+          <<if C.npc.Mason.love gte 45>>
+            梅森轻轻把你拉进高高的芦苇丛后，湿润温热的胸膛贴上来，双手稳稳扶住你的腰。<span class='lewd'>“这里没人看得见，”<<he>>低声说着，俯身温柔又认真地吻了下来。</span>
+          <<elseif C.npc.Mason.lust gte 35>>
+            梅森把你拉进高高的芦苇丛后，滚烫的呼吸直接喷在你颈侧。<span class='lewd'>“小、小路上没人……”<<he>>喘着气结巴，发抖的手顺着你的腰往下滑。</span>
+          <<else>>
+            梅森回头确认了一眼里外，才红着耳根躲进芦苇丛后面贴近你。<span class='lewd'>“你、你要是确定……”<<he>>小声说着，小心翼翼地把你揽进怀里。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>指尖碰到你的$worn.genitals.cn_name.name时，梅森整个人僵住，脸瞬间涨得更红。“啊、对不起，我不知道你还戴着这个，”<<he>>连忙放轻力道，“我不会硬碰那里的。”
+          <</if>>
       <</language>>
     <<case 'Gwylan'>>
       <<language>>
         <<option 'EN'>>
-          Gwylan flips the front latch and pulls you behind the curtain into the cluttered back room. <span class='lewd'>"Want to see what I keep off the shelf?" <<he>> grins, pushing you onto a pile of soft quilts.</span>
+          <<if C.npc.Gwylan.lust gte 35>>
+            Gwylan flips the front latch and pulls you behind the curtain into the cluttered back room. <span class='lewd'>"Want to see what I keep off the shelf?" <<he>> grins, pushing you onto a pile of soft quilts.</span>
+          <<else>>
+            Gwylan draws the curtain shut and smiles warmly as <<he>> catches your hands. <span class='lewd'>"Quiet back here, isn't it?" <<he>> murmurs, drawing you down onto the quilts beside <<him>>.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Gwylan tilts <<his>> head at the sight of your $worn.genitals.name and chuckles softly. "Now that's a stubborn little lock. Good thing I never run out of patience."
+          <</if>>
         <<option 'CN'>>
-          格威岚顺手扣上前门闩，掀开帘子把你拉进堆满杂物的里屋。<span class='lewd'>“真想看看我不摆上货架的东西？”<<he>>笑着把你推倒在软绵绵的被褥堆上。</span>
+          <<if C.npc.Gwylan.lust gte 35>>
+            格威岚顺手扣上前门闩，掀开帘子把你拉进堆满杂物的里屋。<span class='lewd'>“真想看看我不摆上货架的东西？”<<he>>笑着把你推倒在软绵绵的被褥堆上。</span>
+          <<else>>
+            格威岚拉拢门帘，笑着握住你的手。<span class='lewd'>“这后面可安静多了，不是吗？”<<he>>低声说着，把你带进软绵绵的被褥里。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>看见你身上的$worn.genitals.cn_name.name，格威岚偏头轻笑了一声。“锁得还挺牢。好在我在里屋别的不多，耐心倒是很足。”
+          <</if>>
+      <</language>>
+    <<case 'Wren'>>
+      <<set _wren_trust to C.npc.Wren.trust>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Wren.dom gte 40>>
+            Wren slides the bolt across the backroom door and pins you lightly against the stacked crates with a slow smirk. <span class='lewd'>"You called my bluff over text," <<he>> purrs, sliding a warm hand up your ribs. "Now let's see how you play when I set the stakes."</span>
+          <<elseif _wren_trust gte 70 or C.npc.Wren.love gte 45>>
+            Wren shuts the backroom door and drops <<his>> usual guard at once, pulling you flush against <<him>>. <span class='lewd'>"Been thinking about that message all evening," <<he>> murmurs against your mouth, fingers tangling in your hair.</span>
+          <<elseif C.npc.Wren.lust gte 40>>
+            Wren hooks a finger into your belt and tugs you behind the curtain before anyone at the bar looks round. <span class='lewd'>"Right on time," <<he>> breathes, <<his>> hands already sliding beneath your shirt.</span>
+          <<else>>
+            Wren closes the backroom door and leans back against it, watching you with a crooked smile. <span class='lewd'>"You made the first move," <<he>> says softly, stepping in to catch your waist. "Don't stop now."</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Wren's knuckles tap lightly against your $worn.genitals.name and <<he>> lets out a low, amused breath. "Locked out of the main prize? Fair enough. I've still got plenty of ways to make you squirm."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Wren.dom gte 40>>
+            伦恩反手插上后屋门闩，把你轻轻抵在叠起的货箱上，嘴角一扬。<span class='lewd'>“短信里不是挺敢叫板的吗？”<<he>>低笑着，温热的手掌顺着你的肋骨往上摸，“现在换我来定筹码了。”</span>
+          <<elseif _wren_trust gte 70 or C.npc.Wren.love gte 45>>
+            伦恩关上后屋门，瞬间卸下在外头那副算计的架势，把你紧紧按进怀里。<span class='lewd'>“你那条短信我惦记一晚上了，”<<he>>贴着你的唇低声喃喃，手指穿进你发间。</span>
+          <<elseif C.npc.Wren.lust gte 40>>
+            伦恩指尖勾住你的裤腰，趁吧台那头还没人回头，一把把你拉进帘后。<span class='lewd'>“来得倒是准时。”<<he>>呼吸微热，手已经顺着衣摆探了进去。</span>
+          <<else>>
+            伦恩合上后屋门，斜靠着门板冲你勾唇一笑。<span class='lewd'>“先出牌的可是你，”<<he>>迈步过来扣住你的腰，“可别半途收手。”</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>伦恩指节轻敲了下你身上的$worn.genitals.cn_name.name，低低笑了一声。“最要紧的那张底牌锁着呢？行吧，我有的是别的手段让你求饶。”
+          <</if>>
       <</language>>
     <<default>>
       <<language>>
         <<option 'EN'>>
-          Eden kicks the cabin door shut and pulls you straight toward the warm hearth rug. <span class='lewd'>"Should've come back sooner," <<he>> mutters, stripping your clothes off without waiting.</span>
+          <<if C.npc.Eden.dom gte 40>>
+            Eden kicks the cabin door shut and pulls you straight toward the warm hearth rug. <span class='lewd'>"Should've come back sooner," <<he>> mutters, pinning you down without waiting.</span>
+          <<elseif C.npc.Eden.love gte 45>>
+            Eden latches the cabin door and wraps a heavy arm around you, pulling you down onto the hearth rug. <span class='lewd'>"Stay right here," <<he>> growls softly, burying <<his>> face against your neck.</span>
+          <<else>>
+            Eden shuts the door and drags you close to the fire. <span class='lewd'>"You asked for this," <<he>> mutters, hands rough and warm on your skin.</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>Eden's hand hits the metal of your $worn.genitals.name and <<he>> lets out a low grunt. "Locked up," <<he>> mutters, clearly irritated, though <<his>> hands shift to work around it.
+          <</if>>
         <<option 'CN'>>
-          伊甸一脚踢上木屋门，直接把你拽到暖烘烘的炉边地毯上。<span class='lewd'>“早该回来了。”<<he>>低声嘟囔着，不等你开口就动手剥掉你的衣服。</span>
+          <<if C.npc.Eden.dom gte 40>>
+            伊甸一脚踢上木屋门，直接把你拽到暖烘烘的炉边地毯上。<span class='lewd'>“早该回来了。”<<he>>低声嘟囔着，不等你开口就把人按住。</span>
+          <<elseif C.npc.Eden.love gte 45>>
+            伊甸插上门闩，粗壮的手臂一把揽住你，把人带倒在火炉边的地毯上。<span class='lewd'>“老实待在这儿，”<<he>>低声哑着嗓子，把脸埋进你颈窝。</span>
+          <<else>>
+            伊甸关上门，把你拽到火炉边贴近。<span class='lewd'>“是你自己找来的，”<<he>>低声说着，粗糙却温热的手掌贴上你的皮肤。</span>
+          <</if>>
+          <<if _flirt_chastity>>
+            <br><br>手碰到你身上的$worn.genitals.cn_name.name时，伊甸低哼了一声，眉头紧皱。“还锁着，”<<he>>有些烦躁地嘟囔了一句，手却转而贴到别处继续动作。
+          <</if>>
       <</language>>
   <</switch>>
+  <<if _flirt_herm or _flirt_virgin>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<if _flirt_herm>>
+          <<His>> gaze flicks down over your body, lingering for a beat as <<he>> takes in both parts of your anatomy. <<if _flirt_chastity>>Even behind the belt, <<he>> seems fascinated by the shape of you.<<else>>"Didn't expect all of this," <<he>> murmurs, <<his>> touch turning a shade more curious as <<he>> explores.<</if>>
+        <</if>>
+        <<if _flirt_virgin and !_flirt_chastity>>
+          <<if _flirt_herm>> <</if>>Noticing how tense you still are, <<he>> slows for half a heartbeat. "First time? Tell me if it's too much," <<he>> breathes against your skin.
+        <</if>>
+      <<option 'CN'>>
+        <<if _flirt_herm>>
+          <<His>>视线顺着你的身子往下落，在看清你兼有两性特征的身体时顿了一拍。<<if _flirt_chastity>>就算隔着护具，<<he>>也明显对你的轮廓生出了几分兴味。<<else>>“真是意想不到……”<<he>>低声喃喃，指尖带着更浓的好奇贴了上来。<</if>>
+        <</if>>
+        <<if _flirt_virgin and !_flirt_chastity>>
+          <<if _flirt_herm>><</if>>察觉到你身子还绷着，<<he>>放慢了半拍。“还是头一回？受不住就说一声。”<<he>>贴着你的皮肤低声道。
+        <</if>>
+    <</language>>
+  <</if>>
   <br><br>
   <<promiscuity2>>
   <br><br>
@@ -146,31 +354,137 @@
   <<npc _npc>><<person1>>
   <<switch _npc>>
     <<case 'Kylar'>>
-      <<lanSwitch 'Kylar stays curled against you for a moment, catching <<his>> breath with <<his>> fingers still tangled in your shirt. "Don’t text anyone else like that… okay?"' '凯拉尔靠在你身侧喘了会儿气，手指还死死攥着你的衣角。“别对别人发那种短信……好吗？”'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Kylar.rage gte 50>>
+            Kylar keeps <<his>> arms locked around you long after you both catch your breath. "You're mine," <<he>> whispers against your collarbone. "Don't text anyone else like that."
+          <<else>>
+            Kylar stays curled against you for a moment, catching <<his>> breath with <<his>> fingers still tangled in your shirt. "Don't text anyone else like that, okay?"
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Kylar.rage gte 50>>
+            两人喘匀气后，凯拉尔仍死死抱着你不肯松手。“你是我的，”<<he>>贴着你的锁骨低声说，“别对别人发那种短信。”
+          <<else>>
+            凯拉尔靠在你身侧喘了会儿气，手指还死死攥着你的衣角。“别对别人发那种短信……好吗？”
+          <</if>>
+      <</language>>
       <<npcincr Kylar love 2>><<npcincr Kylar lust 1>><<npcincr Kylar rage -2>><<gglove>><<glust>><<lksuspicion>>
     <<case 'Robin'>>
-      <<lanSwitch 'Robin rests <<his>> forehead against yours, smiling shyly while catching <<his>> breath. "Next time just tell me before I get too flustered to finish work."' '罗宾额头抵着你的额头，一边喘气一边害羞地笑。“下次早点说嘛，害我刚才差点连活都干不完。”'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Robin.dom gte 60>>
+            Robin rests <<his>> forehead against yours with a warm, satisfied smile. "Next time, tell me sooner so I can lock the door properly."
+          <<else>>
+            Robin rests <<his>> forehead against yours, smiling shyly while catching <<his>> breath. "Next time just tell me before I get too flustered to finish work."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Robin.dom gte 60>>
+            罗宾额头抵着你的额头，带着心满意足的笑意。“下回早点说，我好提前把门反锁严实。”
+          <<else>>
+            罗宾额头抵着你的额头，一边喘气一边害羞地笑。“下次早点说嘛，害我刚才差点连活都干不完。”
+          <</if>>
+      <</language>>
       <<npcincr Robin love 2>><<npcincr Robin lust 1>><<gglove>><<glust>>
     <<case 'Sydney'>>
-      <<lanSwitch 'Sydney helps straighten your clothes with lingering fingers, <<his>> cheeks still flushed. "I’ll see you again soon."' '悉尼指尖恋恋不舍地替你理好衣领，脸颊还泛着潮红。“很快再见。”'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Sydney.corruption gte 40>>
+            Sydney smooths <<his>> hair back with a wicked little smile, kissing your jaw once more. "Text me again whenever you feel like sinning."
+          <<else>>
+            Sydney helps straighten your clothes with lingering fingers, <<his>> cheeks still flushed. "I'll see you again soon."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Sydney.corruption gte 40>>
+            悉尼把头发往后拢了拢，带着一点坏笑又吻了下你的下颌。“下次想犯戒的时候，随时发短信给我。”
+          <<else>>
+            悉尼指尖恋恋不舍地替你理好衣领，脸颊还泛着潮红。“很快再见。”
+          <</if>>
+      <</language>>
       <<npcincr Sydney love 2>><<npcincr Sydney lust 1>><<gglove>><<glust>>
     <<case 'Whitney'>>
-      <<lanSwitch 'Whitney smirks, giving your hip a rough pat as <<he>> steps back. "Remember whose hands you belong under, slut."' '惠特尼嗤笑着退开半步，重重拍了下你的胯。“记住了，你在谁手底下喘成这样，骚货。”'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Whitney.love gte 45>>
+            Whitney huffs, giving your hip a rough pat before tugging your collar straight for you. "Remember whose hands you belong under, slut."
+          <<else>>
+            Whitney smirks, giving your hip a rough pat as <<he>> steps back. "Remember whose hands you belong under, slut."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Whitney.love gte 45>>
+            惠特尼嗤笑一声，重重拍了下你的胯，顺手替你扯正衣领。“记住了，你在谁手底下喘成这样，骚货。”
+          <<else>>
+            惠特尼嗤笑着退开半步，重重拍了下你的胯。“记住了，你在谁手底下喘成这样，骚货。”
+          <</if>>
+      <</language>>
       <<npcincr Whitney love 2>><<npcincr Whitney lust 1>><<gglove>><<glust>>
     <<case 'Alex'>>
-      <<lanSwitch 'Alex brushes straw from your hair with a lazy grin. "Worth putting the tools down for."' '艾利克斯懒洋洋地笑着，伸手替你拂掉发梢沾上的干草。“这趟放下活计，值了。”'>>
+      <<language>>
+        <<option 'EN'>>
+          Alex brushes straw from your hair with a lazy grin. <<if C.npc.Alex.love gte 50>>"Worth putting the tools down for, and then some."<<else>>"Worth putting the tools down for."<</if>>
+        <<option 'CN'>>
+          艾利克斯懒洋洋地笑着，伸手替你拂掉发梢沾上的干草。<<if C.npc.Alex.love gte 50>>“这趟放下活计，太值了。”<<else>>“这趟放下活计，值了。”<</if>>
+      <</language>>
       <<npcincr Alex love 2>><<npcincr Alex lust 1>><<gglove>><<glust>>
     <<case 'Remy'>>
-      <<lanSwitch 'Remy smooths <<his>> gloves back on without a word out of place, though <<his>> eyes linger on your flushed face. "Now get yourself sorted."' '雷米慢条斯理地戴回手套，目光却在你泛红的脸上多停了一瞬。“收拾好了就回去吧。”'>>
+      <<language>>
+        <<option 'EN'>>
+          Remy smooths <<his>> gloves back on without a word out of place, though <<his>> eyes linger on your flushed face. "Now get yourself sorted."
+        <<option 'CN'>>
+          雷米慢条斯理地戴回手套，目光却在你泛红的脸上多停了一瞬。“收拾好了就回去吧。”
+      <</language>>
       <<npcincr Remy love 2>><<npcincr Remy lust 1>><<gglove>><<glust>>
     <<case 'Mason'>>
-      <<lanSwitch 'Mason pulls a towel around <<his>> shoulders, still pink to the ears. "W-we should head back before someone notices we’re missing."' '梅森抓起毛巾搭在肩上，耳根红得发烫。“我、我们该回去了，别让人发现不见了。”'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Mason.love gte 45>>
+            Mason drapes a towel warmly around your shoulders first, kissing your temple before pulling <<his>> own on. "We should head back before anyone wonders where we went."
+          <<else>>
+            Mason pulls a towel around <<his>> shoulders, still pink to the ears. "W-we should head back before someone notices we're missing."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Mason.love gte 45>>
+            梅森先拿毛巾温柔地披在你肩上，吻了吻你的鬓角才给自己裹上。“我们得回去了，别让人发现不见了。”
+          <<else>>
+            梅森抓起毛巾搭在肩上，耳根红得发烫。“我、我们该回去了，别让人发现不见了。”
+          <</if>>
+      <</language>>
       <<npcincr Mason love 2>><<npcincr Mason lust 1>><<gglove>><<glust>>
     <<case 'Gwylan'>>
-      <<lanSwitch 'Gwylan tucks a stray lock behind your ear and winks. "Come knock whenever you want another private viewing."' '格威岚把一缕碎发拨到你耳后，冲你眨眨眼。“下回想私下看货，随时来敲门。”'>>
+      <<language>>
+        <<option 'EN'>>
+          Gwylan tucks a stray lock behind your ear and winks. "Come knock whenever you want another private viewing."
+        <<option 'CN'>>
+          格威岚把一缕碎发拨到你耳后，冲你眨眨眼。“下回想私下看货，随时来敲门。”
+      <</language>>
       <<npcincr Gwylan love 2>><<npcincr Gwylan lust 1>><<gglove>><<glust>>
+    <<case 'Wren'>>
+      <<set _wren_trust to C.npc.Wren.trust>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Wren.dom gte 40>>
+            Wren straightens <<his>> cuffs and tilts your chin up for one last slow kiss. "Next time you send a message like that, don't expect to walk straight back to the bar."
+          <<elseif _wren_trust gte 70 or C.npc.Wren.love gte 45>>
+            Wren rests <<his>> forehead against yours for a quiet beat, thumb brushing your cheek before <<he>> reaches for the bolt. "Come on. Before someone starts looking for us."
+          <<else>>
+            Wren buttons <<his>> jacket back up with an easy smirk. "Best hand I've played all week. Give me a minute before you head back out."
+          <</if>>
+        <<option 'CN'>>
+          <<if C.npc.Wren.dom gte 40>>
+            伦恩理好袖口，抬起你的下巴又慢悠悠地吻了一下。“下回再发这种短信，可别指望能安稳走回吧台。”
+          <<elseif _wren_trust gte 70 or C.npc.Wren.love gte 45>>
+            伦恩额头抵着你安静歇了半拍，拇指擦过你的脸颊才去拉门栓。“走吧，再不出去外头该找人了。”
+          <<else>>
+            伦恩重新扣好外套，嘴角噙着抹笑。“这周打得最痛快的一局。等我半分钟你再出去。”
+          <</if>>
+      <</language>>
+      <<npcincr Wren love 2>><<npcincr Wren lust 1>><<run maplebirch.get('Romance')?.wren.changeTrust(2)>><<gglove>><<glust>>
     <<default>>
-      <<lanSwitch 'Eden drapes a blanket over your shoulders and pulls you close to the fire. "Stay warm."' '伊甸扯过一条毯子披在你肩上，把你往火炉边揽了揽。“别着凉了。”'>>
+      <<language>>
+        <<option 'EN'>>
+          Eden drapes a blanket over your shoulders and pulls you close to the fire. "Stay warm."
+        <<option 'CN'>>
+          伊甸扯过一条毯子披在你肩上，把你往火炉边揽了揽。“别着凉了。”
+      <</language>>
       <<npcincr Eden love 2>><<npcincr Eden lust 1>><<gglove>><<glust>>
   <</switch>>
   <<endevent>>

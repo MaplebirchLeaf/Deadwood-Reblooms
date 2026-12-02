@@ -7,7 +7,7 @@ class RobinTemple {
   private readonly dailyHurt = new WeakMap<DateTime, number>();
 
   public get publicPromise(): string {
-    return this.state.dual_promise ? this.secret.state.first : this.state.templePromised || V.templePromised;
+    return this.state.dual_promise ? this.secret.state.first : this.state.temple_promised || V.templePromised;
   }
 
   public constructor(
@@ -135,7 +135,7 @@ class RobinTemple {
 
   /** 未承诺且保有初次贞洁时，拆除沿用原版神殿的 £80 捐赠。 */
   public get claspFee(): number {
-    return this.state.templePromised !== 'Robin' && C.npc.Robin.virginity.vaginal === true && C.npc.Robin.virginity.penile === true ? 8000 : 0;
+    return this.state.temple_promised !== 'Robin' && C.npc.Robin.virginity.vaginal === true && C.npc.Robin.virginity.penile === true ? 8000 : 0;
   }
 
   /** 沿用旧模组的白天办理流程，约旦缺席或弥撒期间等待。 */
@@ -369,20 +369,20 @@ class RobinTemple {
   /** 沿用原版规则：拒绝、坦白和检查失败均立即进入共同净化。 */
   public startPunishment(joint = false): void {
     const state = this.state;
-    if (state.punish || state.templePromised !== 'Robin' || (joint && V.templePromised !== 'Sydney')) return;
+    if (state.punish || state.temple_promised !== 'Robin' || (joint && V.templePromised !== 'Sydney')) return;
     const partner = () => ({ pain: 2, arousal: 0, hold: 0, belt: 0, hit: 0, plead: 0, touch: 0 });
     state.punish = {
       joint,
       started: false,
-      robinTrauma: 0,
-      robinComfort: 0,
+      robin_trauma: 0,
+      robin_comfort: 0,
       timer: 16,
       repeats: 0,
       phase: 1,
       action: '',
       result: 'active',
       cause: '',
-      causeTarget: '',
+      cause_target: '',
       choice: 'close',
       target: 'Robin',
       partners: joint ? { Robin: partner(), Sydney: partner() } : { Robin: partner() }
@@ -420,7 +420,7 @@ class RobinTemple {
       if (target) {
         p.result = 'rest';
         p.cause = painTarget ? 'partnerPain' : 'partnerArousal';
-        p.causeTarget = target;
+        p.cause_target = target;
         p.repeats++;
       } else {
         // 按本轮参与者抽取动作，三人净化时包含悉尼。
@@ -444,7 +444,7 @@ class RobinTemple {
     if (choice === 'touch' && partners.some(npc => npc.touch > 0 && !hasSexStat('promiscuity', npc.touch + 1))) return false;
     p.choice = choice;
     p.target = target;
-    if (names.includes('Robin') && (choice === 'hold' || choice === 'hit')) p.robinComfort = Math.min(6, (p.robinComfort ?? 0) + 1);
+    if (names.includes('Robin') && (choice === 'hold' || choice === 'hit')) p.robin_comfort = Math.min(6, (p.robin_comfort ?? 0) + 1);
     for (const npc of partners) {
       if (choice !== 'close') npc[choice]++;
       if (choice === 'hold') npc.pain--;
@@ -468,7 +468,7 @@ class RobinTemple {
           npc.pain += 2;
           npc.arousal--;
         }
-        if (defenders.some(([name]) => name === 'Robin')) p.robinTrauma = Math.min(20, (p.robinTrauma ?? 16) + 1);
+        if (defenders.some(([name]) => name === 'Robin')) p.robin_trauma = Math.min(20, (p.robin_trauma ?? 16) + 1);
         return defenders.map(([name]) => name).join(',');
       }
       return 'Player';
@@ -483,7 +483,7 @@ class RobinTemple {
       if (npc) {
         npc.pain += 2;
         npc.arousal--;
-        if (p.action === 'Robin') p.robinTrauma = Math.min(20, (p.robinTrauma ?? 16) + 1);
+        if (p.action === 'Robin') p.robin_trauma = Math.min(20, (p.robin_trauma ?? 16) + 1);
       }
       return p.action;
     }
@@ -503,7 +503,7 @@ class RobinTemple {
     p.timer = 14;
     p.result = p.repeats >= 10 ? 'passed' : 'active';
     p.cause = p.result === 'passed' ? 'passed' : '';
-    p.causeTarget = '';
+    p.cause_target = '';
   }
 
   /** 正常结束和送医均只结算一次创伤，未完成的净化保留存档进度。 */
@@ -512,8 +512,8 @@ class RobinTemple {
     const p: RobinTemplePunishment | null = state.punish;
     if (!p || (p.result !== 'passed' && p.result !== 'hospital')) return false;
     // 支持沿用原版安慰的恢复倍率，净增交给 npcincr 限幅，避免先到顶再减而反降。
-    const trauma = Math.clamp(p.robinTrauma ?? (p.started ? 16 : 0), 0, 20);
-    const comfort = -Math.round(-Math.clamp(p.robinComfort ?? 0, 0, 6) * (V.robinTraumaMultiplier || 1));
+    const trauma = Math.clamp(p.robin_trauma ?? (p.started ? 16 : 0), 0, 20);
+    const comfort = -Math.round(-Math.clamp(p.robin_comfort ?? 0, 0, 6) * (V.robinTraumaMultiplier || 1));
     if (trauma > 0) {
       this.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Robin trauma ${Math.max(0, trauma - comfort)}>>`);
       C.npc.Robin.comforted = 0;

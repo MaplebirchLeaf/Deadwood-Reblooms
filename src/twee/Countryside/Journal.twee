@@ -1,0 +1,54 @@
+:: Deadwood Reblooms Countryside Other Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-countryside-other-journal'>>
+  <<set _countryside_mod to maplebirch.get('Countryside')>>
+  <<if !_countryside_mod>><<exit>><</if>>
+  <<set _apiary to _countryside_mod.apiary, _apiary_state to _apiary?.state>>
+  <<if _apiary_state>>
+    <<if _apiary_state.hives.length is 0>>
+      <li><<lanSwitch 'The farm apiary corner is ready. You can set up the first hive when you have £15.' '农场养蜂角落已经留好。凑够 £15 就能搭起第一只蜂箱。'>></li>
+    <<else>>
+      <<for _hive_idx, _hive range _apiary_state.hives>>
+        <<set _hive_stage to _apiary.stage(_hive), _hive_days to _apiary.days(_hive)>>
+        <li>
+          <<lanSwitch 'Apiary hive ' '养蜂箱 #'>><<= _hive_idx + 1>><<lanSwitch ': ' '：'>>
+          <<switch _hive_stage>>
+            <<case 'dormant'>>
+              <<lanSwitch 'dormant until spring.' '秋冬休眠中，等开春回暖再恢复。'>>
+            <<case 'settling'>>
+              <span class='blue'><<lanSwitch 'colony settling in (' '蜂群安家适应中（约 '>><<= _hive_days>><<lanSwitch ' warm days left).' ' 个暖日）。'>></span>
+            <<case 'filling'>>
+              <span class='blue'><<lanSwitch 'building honey (' '正在蓄蜜（约 '>><<= _hive_days>><<lanSwitch ' warm days left).' ' 个暖日）。'>></span>
+            <<case 'ripe'>>
+              <span class='green'><<lanSwitch 'honey is ripe and ready to harvest.' '蜜已酿熟，晴朗无冻时可以割蜜。'>></span>
+          <</switch>>
+        </li>
+      <</for>>
+      <<if !_apiary_state.flowers>>
+        <li><<lanSwitch 'Clearing the wildflower patch by the hives would speed up honey and allow splitting a second box.' '把蜂箱旁的花草地清出来，能加快酿蜜，以后也能分出第二箱。'>></li>
+      <</if>>
+    <</if>>
+    <<if ($foodstuff?.honey?.amount ?? 0) gt 0>>
+      <li><<lanSwitch 'Honey jars in stock: ' '手头备有的蜂蜜：'>><<= $foodstuff.honey.amount>></li>
+    <</if>>
+  <</if>>
+  <<set _knows_ghost to !!$foodstuff?.ghostbrew?.knows_recipe, _knows_wolf to !!$foodstuff?.wolfbrew?.knows_recipe>>
+  <<set _ghost_bottles to $foodstuff?.ghostbrew?.amount ?? 0, _wolf_bottles to $foodstuff?.wolfbrew?.amount ?? 0>>
+  <<if _knows_ghost or _knows_wolf or _ghost_bottles gt 0 or _wolf_bottles gt 0>>
+    <li>
+      <<lanSwitch 'Home brewing: ' '居家酿酒：'>>
+      <<if _knows_ghost>><<lanSwitch 'ghostbrew recipe known' '已学会幽灵菇酒'>><<if _ghost_bottles gt 0>> (<<= _ghost_bottles>>)<</if>><</if>>
+      <<if _knows_ghost and _knows_wolf>> · <</if>>
+      <<if _knows_wolf>><<lanSwitch 'wolfbrew recipe known' '已学会狼菇酒'>><<if _wolf_bottles gt 0>> (<<= _wolf_bottles>>)<</if>><</if>>
+    </li>
+  <</if>>
+  <<if $farm_stage gte 12 and ($farm?.irrigation ?? 0) gte 9>>
+    <li>
+      <<if $fishing?.locationsFound?.includes('fishingDeadwoodSluice')>>
+        <<lanSwitch 'You can fish at the old farm sluice during calm daytime hours.' '白天天气平稳时，可以去农田旧闸口钓鱼。'>>
+      <<else>>
+        <<lanSwitch 'With irrigation rebuilt, the old sluice at the farmland is open to explore during the day.' '农田灌溉修好后，白天可以去旧闸口那边看看。'>>
+      <</if>>
+    </li>
+  <</if>>
+<</widget>>

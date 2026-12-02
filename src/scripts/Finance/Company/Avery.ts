@@ -9,21 +9,6 @@ function dateReturn(expected: number) {
 }
 
 export default function CompanyAvery(maplebirch: typeof window.maplebirch): void {
-  const journal = maplebirch.services.addonPlugin.SC2DataManager.getSC2DataInfoAfterPatch().passageDataItems.map.get('Widgets Journal');
-  if (journal?.content.includes('/* Is Avery paying for the PC? */')) {
-    // 未使用新版房租函数的原版分支，在日志自己的代付判断中排除来宾身份。
-    maplebirch.tool.inject({
-      widgetPassage: {
-        'Widgets Journal': [
-          {
-            srcmatch: /\$avery_mansion(?=>>\/\* Is Avery paying for the PC\? \*\/)/,
-            applyafter: ' and !maplebirch.get("Finance")?.company.avery.state.mansion_guest',
-            expected: 1
-          }
-        ]
-      }
-    });
-  }
   maplebirch.tool.defineS('deadwood-reblooms-private-cards-table', () => {
     const game = maplebirch.get('Finance')?.company.avery.cards;
     if (game) return holdemView(maplebirch, game, true);
@@ -71,8 +56,8 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
       ],
       'Avery Valentines 11': [
         {
-          srcmatch: /(<<case "mansion2">>[\s\S]*?<<elseif \$phase is 2>>[\s\S]*?<<else>>)([\s\S]*?)(?=<<\/if>>\s+<<link [^\n]*\|Avery Valentines 11\]\]>>)/,
-          to: '$1<<if maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<else>>$2<</if>>',
+          srcmatch: /(<<case "mansion2">>\s*)<<if \$phase is 1>>/,
+          to: '$1<<if $phase isnot 1 and $phase isnot 2 and maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<elseif $phase is 1>>',
           expected: 1
         }
       ],

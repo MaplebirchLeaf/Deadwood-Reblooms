@@ -13,7 +13,17 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   // 梦境恢复不依赖模块开关，其他挂点只在启用时安装。
   LostLamb(maplebirch);
   SharedDream(maplebirch);
-  if (!maplebirch.get('Romance')) return;
+  const romance = maplebirch.get('Romance');
+  if (!romance) return;
+  maplebirch.tool.wrap(
+    'relationshiptext',
+    function (next) {
+      const name = T.npc;
+      if (!((name === 'Wren' && romance.wren.state) || (name === 'Mason' && romance.mason.state) || (name === 'Remy' && romance.remy.hasBond))) return next();
+      new maplebirch.SugarCube.Wikifier(this.output, `<<= maplebirch.auto(_npc)>><<${name}relationshiptext>>`);
+    },
+    'storyinit'
+  );
   Phone(maplebirch);
   Sydney(maplebirch);
   Robin(maplebirch);

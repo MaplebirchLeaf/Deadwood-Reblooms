@@ -65,6 +65,7 @@ declare global {
     statChange: { stress(amount: number, multiplierOverride?: number): void };
     isLoveInterest(name: string): boolean;
     isPossibleLoveInterest(name: string): boolean;
+    getSpecialSets(filter: (set: { shop: string[] }) => boolean): string[];
     getRobinLocation(): string | undefined;
     // DoLX 原生摊位结算接口，仅在检测到该分支后调用。
     ensureRobinStand(): { selfSufficient: number; fellBehind: number; owed: number; missedWeeks: number; lastIncome: number };

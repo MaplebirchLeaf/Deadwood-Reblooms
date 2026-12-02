@@ -1,6 +1,9 @@
 class Choir {
   public get modifier(): number {
     let value = V.harpy >= 3 ? 120 : 100;
+    if (V.angel >= 4) value = Math.floor((value * 115) / 100);
+    if (V.fallenangel >= 2) value = Math.floor(value * 0.9);
+    if (V.demon >= 4) value = Math.floor(value * 0.9);
     if (V.tiredness >= C.tiredness.max / 2) value = Math.floor(value * 0.9);
     if (V.drunk > 0) value = Math.floor(value * 0.9);
     return value;
@@ -19,19 +22,19 @@ class Choir {
   }
 
   public get prepared(): boolean {
-    const day = V.Temple.choir.practiceDay;
+    const day = V.Temple.choir.practice_day;
     const age = Time.days - day;
     return day >= 0 && age >= 0 && age <= 2;
   }
 
   public get practice(): boolean {
-    return this.canSing && V.Temple.choir.practiceDay !== Time.days && Time.hour >= 9 && Time.hour < 18 && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
+    return this.canSing && V.Temple.choir.practice_day !== Time.days && Time.hour >= 9 && Time.hour < 18 && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
   }
 
   public get service(): boolean {
     return (
       this.canSing &&
-      V.Temple.choir.serviceDay !== Time.days &&
+      V.Temple.choir.service_day !== Time.days &&
       V.daily.massAttended !== 1 &&
       Time.weekDay === 1 &&
       Time.hour >= 11 &&
@@ -44,7 +47,7 @@ class Choir {
 
   public begin(mass: string): boolean {
     if (!this.service || V.passage !== 'Temple' || V.location !== 'temple' || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck || V.replayScene || V.statFreeze) return false;
-    V.Temple.choir.serviceDay = Time.days;
+    V.Temple.choir.service_day = Time.days;
     V.daily.massAttended = 1;
     V.Temple.choir.shift = { mass, round: 0, score: 0, result: '', bonus: 0, done: false };
     return true;
@@ -54,7 +57,7 @@ class Choir {
     return (
       this.canSing &&
       V.location === 'temple' &&
-      V.Temple.choir.serviceDay === Time.days &&
+      V.Temple.choir.service_day === Time.days &&
       !V.combat &&
       !V.possessed &&
       !V.nextPassage &&
@@ -85,15 +88,15 @@ class Choir {
       value += 100;
     value += random(-100, 100);
     shift.result = value >= threshold ? 'clear' : value >= threshold - 200 ? 'unsteady' : 'lost';
-    shift.robinEffect = '';
+    shift.robin_effect = '';
     if (maplebirch.get('Romance')?.robin?.temple?.choirMassActive) {
-      if (shift.result === 'unsteady' && !shift.robinSteadied) {
+      if (shift.result === 'unsteady' && !shift.robin_steadied) {
         shift.result = 'clear';
-        shift.robinSteadied = true;
-        shift.robinEffect = 'steady';
+        shift.robin_steadied = true;
+        shift.robin_effect = 'steady';
       } else if (shift.result === 'clear' && (style === 'harmony' || style === 'lead')) {
         shift.score += 1;
-        shift.robinEffect = 'duet';
+        shift.robin_effect = 'duet';
       }
     }
     shift.score += shift.result === 'clear' ? (style === 'lead' ? 3 : 2) : shift.result === 'unsteady' ? 1 : 0;

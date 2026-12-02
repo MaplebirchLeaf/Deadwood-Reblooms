@@ -4,6 +4,7 @@ import Tips from './DeadwoodReblooms/Tips';
 import Traits from './DeadwoodReblooms/Traits';
 import Science from './DeadwoodReblooms/Science';
 import Random from '../modules/DeadwoodReblooms/Random';
+import Relationships from '../modules/DeadwoodReblooms/Relationships';
 import antiquesData from '../assets/antiques.json';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
@@ -15,6 +16,7 @@ export default function (maplebirch: MaplebirchCore) {
   Tips(maplebirch);
   Traits(maplebirch);
   Science(maplebirch);
+  Relationships.init(maplebirch);
 
   maplebirch.tool.wrap(
     'rng',

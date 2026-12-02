@@ -6,7 +6,7 @@ import type StreetLife from '../StreetLife';
 
 export interface HeistFight {
   key: string;
-  combatStarted: boolean;
+  combat_started: boolean;
   resume: 'vault' | 'escape';
 }
 

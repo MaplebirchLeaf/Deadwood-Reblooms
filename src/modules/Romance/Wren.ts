@@ -2,7 +2,23 @@ import Courtship from './Courtship';
 
 export default class Wren extends Courtship {
   public constructor(core: typeof maplebirch) {
-    super(core, 'Wren', [15, 30, 45]);
+    super(core, 'Wren', [15, 30, 45], 60);
+  }
+
+  public override preInit(): void {
+    super.preInit({ important: () => C.npc.Wren?.trust > 0 || this.state?.together === true });
+    this.core.npc.addStats({
+      trust: {
+        position: 1,
+        name: () => lanSwitch('Trust', '信任') + (V.settings.blindStatsEnabled ? '' : ' · ' + T.npcData.trust),
+        value: () => T.npcData.trust,
+        minValue: -100,
+        maxValue: 300,
+        activeIcon: 'img/misc/icon/wren/trust.png',
+        color: 'gold',
+        requirements: () => T.npcData.nam === 'Wren' && !(V.wraith.revealed && V.wraith.mimic === 'Wren')
+      }
+    });
   }
 
   private get onJob(): boolean {
@@ -62,11 +78,8 @@ export default class Wren extends Courtship {
     return true;
   }
 
-  public get trust(): number {
-    return this.state?.trust ?? 50;
-  }
-
   public changeTrust(delta: number): void {
-    if (this.state) this.state.trust = Math.clamp(this.trust + delta, 0, 100);
+    const wren = C.npc.Wren;
+    if (wren?.init === 1) wren.trust = Math.clamp(wren.trust + delta, -100, 300);
   }
 }

@@ -105,14 +105,9 @@ export default function Wraith(core: typeof maplebirch): void {
       'Town Hall Computer 2': [
         { src: '<<effects>>', applyafter: '<<deadwood-reblooms-ivory-necklace-learn "quinn">>', expected: 1 },
         {
-          // 原版这一段总是假定展示盒里有项链，这里只包裹该段，不改电脑任务。
-          src: '<<if $necklaceThief is "player">>',
-          applybefore: '<<if !["talk", "museum"].includes($museumAntiques?.antiques?.antiqueivorynecklace)>><<deadwood-reblooms-ivory-necklace-quinn-empty>><<else>>',
-          expected: 1
-        },
-        {
-          srcmatchgroup: /(<<\/if>>\s*[^<]*<br><br>)/,
-          applyafter: '<</if>>',
+          // 展示盒段落一次替换，避免汉化排版变化时只插入条件开头。
+          srcmatch: /<<if \$necklaceThief is ["']player["']>>(?:(?!<<\/?if\b)[\s\S])*<<\/if>>\s*[^\r\n]*\s*<br\s*\/?>\s*<br\s*\/?>/,
+          to: '<<if !["talk", "museum"].includes($museumAntiques?.antiques?.antiqueivorynecklace)>><<deadwood-reblooms-ivory-necklace-quinn-empty>><<else>>$&<</if>>',
           expected: 1
         }
       ]

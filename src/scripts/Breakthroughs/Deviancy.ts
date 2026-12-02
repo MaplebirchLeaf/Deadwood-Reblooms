@@ -19,7 +19,7 @@ export default function (maplebirch: typeof window.maplebirch) {
         { src: '<<mirror>>', applybefore: '<<deadwood-reblooms-deviancy-mirror-enter-link "farm">>\n', expected: 1 }
       ],
       'Bird Tower Mirror': [
-        // 在原版 mirror 宏前插入鸟塔镜面进入链接，不替换鸟塔自身的镜子内容。
+        // 在原版 mirror 宏前插入鹰塔镜面进入链接，不替换鹰塔自身的镜子内容。
         { src: '<<mirror>>', applybefore: '<<deadwood-reblooms-deviancy-mirror-enter-link "tower">>\n', expected: 1 }
       ],
       'Temple Mirror': [

@@ -1,17 +1,29 @@
 :: Deadwood Reblooms Temple Duties Monstrance Widgets [widget]
 <<widget 'deadwood-reblooms-temple-kylar-check'>>
-  <<set _temple_kylar_ready to _dutySafe and _duty_senior and $Temple.duties.archive.topics.includes('monstrance')
-    and $location is 'kylar_manor' and C.npc.Kylar.init is 1 and ['active', 'rescued'].includes(C.npc.Kylar.state)
-    and C.npc.Kylar.rage lt 30 and !$stalk and !$controlled and !maplebirch.get('Finance')?.realEstate.residenceOf('Kylar')
+  <<set $_templeEstate to maplebirch.get('Finance')?.realEstate>>
+  <<set _temple_kylar_lives_home to Boolean($_templeEstate?.residenceOf('Kylar'))>>
+  <<set _temple_kylar_in_talk to ['Deadwood Reblooms Temple Kylar', 'Deadwood Reblooms Temple Kylar Answer'].includes($passage)>>
+  <<set _temple_kylar_at_home to _temple_kylar_lives_home and $location is 'deadwood_home' and Boolean($_templeEstate?.current)
+    and (_temple_kylar_in_talk
+      or (['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'].includes($passage)
+        and ($passage is 'Deadwood Reblooms Property Home' ? $_templeEstate.household.common : $_templeEstate.household.bedroom)
+          .some(resident => resident.id === 'Kylar')))
+    and $_templeEstate.life.free('Kylar', _args[0] ?? 0)>>
+  <<set _temple_kylar_at_manor to !_temple_kylar_lives_home and $location is 'kylar_manor'
     and Time.hour gte 18 and Time.hour * 60 + Time.minute + (_args[0] ?? 0) lt 23 * 60>>
+  <<set _temple_kylar_ready to _dutySafe and _duty_senior and $Temple.duties.archive.topics.includes('monstrance')
+    and C.npc.Kylar.init is 1 and ['active', 'rescued'].includes(C.npc.Kylar.state)
+    and C.npc.Kylar.rage lt 30 and !$stalk and !$controlled
+    and (_temple_kylar_at_home or _temple_kylar_at_manor)>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-manor-link'>>
   <<deadwood-reblooms-temple-duty-check>>
   <<deadwood-reblooms-temple-kylar-check `$Temple?.duties?.manor is 'accepted' ? 10 : 0`>>
   <<if _temple_kylar_ready and ['accepted', 'complete'].includes($Temple.duties.manor)
-      and Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
-        .some(link => link.dataset.passage === 'Kylar Chat')>>
+      and (_temple_kylar_at_home
+        or Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
+          .some(link => link.dataset.passage === 'Kylar Chat'))>>
     <<if $Temple.duties.manor is 'complete'>>
       <<language>>
         <<option 'EN'>>
@@ -128,13 +140,23 @@
 
 :: Deadwood Reblooms Temple Kylar
 <<set $outside to 0>>
-<<location 'kylarmanor'>>
+<<set _temple_kylar_from_home to $location is 'deadwood_home'>>
+<<if _temple_kylar_from_home>>
+  <<set $_templeEstate to maplebirch.get('Finance')?.realEstate>>
+  <<set _temple_kylar_return to $_templeEstate?.current
+    ? (['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'].includes(previous()) ? previous() : 'Deadwood Reblooms Property Home')
+    : 'High Street'>>
+  <<set $location to 'deadwood_home'>><<home_effects>>
+<<else>>
+  <<set _temple_kylar_return to 'Manor Kylar Room'>>
+  <<location 'kylarmanor'>>
+<</if>>
 <<effects>>
 <<deadwood-reblooms-temple-duty-check>>
 <<deadwood-reblooms-temple-kylar-check 10>>
 <<if !_temple_kylar_ready or $Temple.duties.manor isnot 'accepted'>>
   <<getouticon>>
-  <<lanLink ['Return to the bedroom', '返回卧室'] 'Manor Kylar Room'>>
+  <<lanLink `_temple_kylar_from_home ? ['Return', '返回'] : ['Return to the bedroom', '返回卧室']` _temple_kylar_return>>
   <</lanLink>>
   <br>
   <<exit>>
@@ -174,7 +196,17 @@
 
 :: Deadwood Reblooms Temple Kylar Answer
 <<set $outside to 0>>
-<<location 'kylarmanor'>>
+<<set _temple_kylar_from_home to $location is 'deadwood_home'>>
+<<if _temple_kylar_from_home>>
+  <<set $_templeEstate to maplebirch.get('Finance')?.realEstate>>
+  <<set _temple_kylar_return to $_templeEstate?.current
+    ? ($_templeEstate.household.bedroom.some(resident => resident.id === 'Kylar') ? 'Deadwood Reblooms Property Bedroom' : 'Deadwood Reblooms Property Home')
+    : 'High Street'>>
+  <<set $location to 'deadwood_home'>><<home_effects>>
+<<else>>
+  <<set _temple_kylar_return to 'Manor Kylar Room'>>
+  <<location 'kylarmanor'>>
+<</if>>
 <<effects>>
 <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-kylar-check>>
 <<if _temple_kylar_ready and ['copied', 'declined'].includes($Temple.duties.manor)>>
@@ -197,7 +229,7 @@
   <br><br>
 <</if>>
 <<getouticon>>
-<<lanLink ['Return to the bedroom', '返回卧室'] 'Manor Kylar Room'>>
+<<lanLink `_temple_kylar_from_home ? ['Return', '返回'] : ['Return to the bedroom', '返回卧室']` _temple_kylar_return>>
 <</lanLink>>
 <br>
 

@@ -9,8 +9,8 @@ export default function TempleDuties(core: typeof maplebirch): void {
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-temple-duty-quarters', passage: 'Temple Quarters' },
     { widget: 'deadwood-reblooms-temple-case-docks-link', passage: 'Docks' },
-    // widget 要求原版 Chat 菜单，礼物和离场分支不接入。
-    { widget: 'deadwood-reblooms-temple-manor-link', passage: 'Manor Kylar' }
+    // widget 要求原版 Chat 菜单或宅邸内有空闲的凯拉尔，礼物和离场分支不接入。
+    { widget: 'deadwood-reblooms-temple-manor-link', passage: ['Manor Kylar', 'Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'] }
   );
 
   tool.inject({

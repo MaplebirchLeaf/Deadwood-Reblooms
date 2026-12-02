@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Mason Location Widgets [widget]
 <<widget 'deadwood-reblooms-mason-garden-link'>>
-  <<if maplebirch.get('Romance')?.mason.canGarden and $exposed lte 0>>
+  <<if maplebirch.get('Romance')?.mason.available('garden')>>
     <<socialiseicon>><<lanLink ['Meet Mason by the garden pond (0:20)', '在庭院水池边陪梅森坐坐 (0:20)']>>
-      <<if maplebirch.get('Romance')?.mason.markVisit('garden')>>
+      <<if maplebirch.get('Romance')?.mason.visit('garden')>>
         <<pass 20>>
         <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Garden'>><</if>>
       <</if>>
@@ -11,9 +11,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-mason-pool-link'>>
-  <<if maplebirch.get('Romance')?.mason.canPool and $exposed lte 0>>
+  <<if maplebirch.get('Romance')?.mason.available('pool')>>
     <<towelicon>><<lanLink ['Help Mason gather the pool towels (0:15)', '帮梅森收拾泳池边的毛巾 (0:15)']>>
-      <<if maplebirch.get('Romance')?.mason.markVisit('pool')>>
+      <<if maplebirch.get('Romance')?.mason.visit('pool')>>
         <<pass 15>>
         <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Pool'>><</if>>
       <</if>>
@@ -22,9 +22,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-mason-lake-link'>>
-  <<if maplebirch.get('Romance')?.mason.canLake and $exposed lte 0>>
+  <<if maplebirch.get('Romance')?.mason.available('lake')>>
     <<swimicon>><<lanLink ['Swim with Mason by the waterfall (0:20)', '去瀑布下和梅森游一会儿 (0:20)']>>
-      <<if maplebirch.get('Romance')?.mason.markVisit('lake')>>
+      <<if maplebirch.get('Romance')?.mason.visit('lake')>>
         <<pass 20>>
         <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Lake'>><</if>>
       <</if>>
@@ -82,13 +82,29 @@
     <<promiscuity2>><<takeKissVirginity 'Mason' 'loveInterest'>>
     <<language>>
       <<option 'EN'>>
-        You glance back toward the quiet orphanage windows, then lean in and brush your lips against Mason's. Mason freezes for a heartbeat before catching your hand, <<his>> ears burning in the twilight.
+        You glance back toward the quiet orphanage windows, then
+        <<if $speech_attitude is 'meek'>>
+          shyly brush your lips against Mason's.
+        <<elseif $speech_attitude is 'bratty'>>
+          pull <<him>> down by the collar and steal a kiss before <<he>> can blink.
+        <<else>>
+          lean in and brush your lips against Mason's.
+        <</if>>
+        Mason freezes for a heartbeat before catching your hand, <<his>> ears burning in the twilight.
         <br><br>
-        "You're going to get us caught one of these evenings," <<he>> whispers, though <<he>> doesn't step back at all.
+        "You're going to get us caught one of these evenings," <<he>> whispers, though <<he>> doesn't step back at all. Instead <<he>> steadies your shoulders and smooths <<his>> thumb over your knuckles before letting you go.
       <<option 'CN'>>
-        你回头看了一眼安静的孤儿院窗影，凑近轻轻吻上梅森的唇。梅森怔了一瞬，随即反手握住你的手，耳根在暮色里烧得通红。
+        你回头看了一眼安静的孤儿院窗影，
+        <<if $speech_attitude is 'meek'>>
+          小心地凑近，轻轻吻上梅森的唇。
+        <<elseif $speech_attitude is 'bratty'>>
+          干脆扯住<<his>>领口把人拉低，在<<he>>反应过来前偷亲了一口。
+        <<else>>
+          凑近轻轻吻上梅森的唇。
+        <</if>>
+        梅森怔了一瞬，随即反手握住你的手，耳根在暮色里烧得通红。
         <br><br>
-        “再这样下去，早晚要被人看见的，”<<he>>压低声音这样说，人却半步也没往后退。
+        “再这样下去，早晚要被人看见的，”<<he>>压低声音这样说，人却半步也没往后退，反倒扶稳你的肩，用拇指轻轻摩挲过你的指背才松开。
     <</language>>
 <</switch>><br><br>
 <<getouticon>><<lanLink ['Continue', '继续'] 'Garden'>><<unset $phase>><<endevent>><</lanLink>>
@@ -149,9 +165,31 @@
     <<promiscuity2>><<takeKissVirginity 'Mason' 'loveInterest'>>
     <<language>>
       <<option 'EN'>>
-        Once the last towel is stacked behind the rack, you tug Mason by the collar and kiss <<him>>. <<if C.npc.Mason.love gte 45>>Mason doesn't hesitate or pull back at all, sliding <<his>> hand into yours as <<he>> answers your kiss with quiet, steady warmth.<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>"W-we're still at school," Mason stammers against your lips, face scarlet, yet <<his>> hands grip your waist and <<he>> leans right into the kiss anyway.<<else>>Mason makes a muffled sound against your mouth, one hand bracing against the locker wall as <<he>> kisses you back, breathless and flustered.<</if>>
+        Once the last towel is stacked behind the rack, you
+        <<if $speech_attitude is 'meek'>>
+          step close and tug gently at Mason's sleeve until <<he>> bends down to kiss you.
+        <<elseif $speech_attitude is 'bratty'>>
+          tug Mason by the collar and kiss <<him>> squarely before <<he>> can stammer an excuse.
+        <<else>>
+          tug Mason by the collar and kiss <<him>>.
+        <</if>>
+        <<if C.npc.Mason.love gte 45>>Mason doesn't hesitate or pull back at all, sliding <<his>> hand into yours as <<he>> answers your kiss with quiet, steady warmth.<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>"W-we're still at school," Mason stammers against your lips, face scarlet, yet <<his>> hands grip your waist and <<he>> leans right into the kiss anyway.<<else>>Mason makes a muffled sound against your mouth, one hand bracing against the locker wall as <<he>> kisses you back, breathless and flustered.<</if>>
+        <<if $worn.upper.type.includes('swim')>>
+          <br><br>When you finally part, Mason notices your damp swimwear and hastily hands you the driest towel from the top of the pile so you won't catch a chill.
+        <</if>>
       <<option 'CN'>>
-        把最后一条毛巾放进架子后，你拉住梅森的衣领凑近亲了上去。<<if C.npc.Mason.love gte 45>>梅森没有丝毫犹豫或退缩，反手扣住你的手指，安稳又温柔地迎合着你的吻。<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>“这、这里还是学校……”梅森满脸通红地在唇缝间小声结巴，双手却紧紧扶住你的腰，顺从地迎了上来。<<else>>梅森在唇齿间溢出一声轻响，一手扶住身后的储物柜壁，慌乱又认真地回吻着你。<</if>>
+        把最后一条毛巾放进架子后，你
+        <<if $speech_attitude is 'meek'>>
+          凑近一步，轻轻扯了扯梅森的袖口，等<<he>>俯下身来亲你。
+        <<elseif $speech_attitude is 'bratty'>>
+          直接拽住梅森的衣领，不等<<he>>结巴着找借口就亲了上去。
+        <<else>>
+          拉住梅森的衣领凑近亲了上去。
+        <</if>>
+        <<if C.npc.Mason.love gte 45>>梅森没有丝毫犹豫或退缩，反手扣住你的手指，安稳又温柔地迎合着你的吻。<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>“这、这里还是学校……”梅森满脸通红地在唇缝间小声结巴，双手却紧紧扶住你的腰，顺从地迎了上来。<<else>>梅森在唇齿间溢出一声轻响，一手扶住身后的储物柜壁，慌乱又认真地回吻着你。<</if>>
+        <<if $worn.upper.type.includes('swim')>>
+          <br><br>好不容易分开时，梅森看见你还穿着微湿的泳衣，连忙从架顶抽了一条最干爽的毛巾披到你肩上，生怕你着凉。
+        <</if>>
     <</language>>
 <</switch>><br><br>
 <<getouticon>><<lanLink ['Continue', '继续'] 'School Pool'>><<unset $phase>><<endevent>><</lanLink>>
@@ -209,8 +247,20 @@
     <<language>>
       <<option 'EN'>>
         <<water>><<waterbr 2>> You swim into the veil of spray with Mason and wrap your arms around <<his>> neck. Water beads on <<his>> eyelashes as <<he>> steadies you by the waist, leaning in to kiss you slowly while the roar of the waterfall hides everything else.
+        <<if $worn.genitals.type.includes('chastity')>>
+          <br><br><<His>> hand brushes the cold edge of your $worn.genitals.name under the water and pauses at once, <<his>> thumb tracing your hipbone instead so you stay comfortable.
+        <<elseif $player.penisExist and $player.vaginaExist>>
+          <br><br>When <<his>> knee slides between yours in the current, <<he>> catches <<his>> breath at the feel of you, holding you steadier against the rocks.
+        <</if>>
+        <br><br>Afterwards Mason swims you gently back to the shallows and stays beside you on the rocks until your breathing slows.
       <<option 'CN'>>
         <<water>><<waterbr 2>> 你拉着梅森游进瀑布散开的水雾里，抬手环住<<his>>脖颈。水珠挂在<<his>>睫毛上，<<he>>稳稳扶住你的腰，在瀑布轰鸣的掩护下俯身慢慢吻住你。
+        <<if $worn.genitals.type.includes('chastity')>>
+          <br><br>水下，<<his>>指尖擦过冰凉的$worn.genitals.cn_name.name便立刻停住，转而轻按住你的胯骨，生怕弄疼你。
+        <<elseif $player.penisExist and $player.vaginaExist>>
+          <br><br>水流间，<<his>>膝盖擦过你腿间时顿了一瞬，似乎没想到你的身体如此特别，随即只是把你往岩石边护得更稳。
+        <</if>>
+        <br><br>分开后，梅森小心护着你游回浅水区，陪你在石头上坐到气息平复下来。
     <</language>>
 <</switch>><br><br>
 <<getouticon>><<lanLink ['Continue', '继续'] 'Lake Waterfall'>><<unset $phase>><<endevent>><</lanLink>>

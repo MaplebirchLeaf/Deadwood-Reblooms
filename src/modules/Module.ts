@@ -1,5 +1,4 @@
 abstract class Module {
-  private static fields?: ReturnType<typeof maplebirch.tool.migration.create>['utils'];
   public log!: (message: string, level?: string, ...objects: unknown[]) => void;
 
   protected constructor(
@@ -7,10 +6,6 @@ abstract class Module {
     private readonly key: string,
     private readonly defaults: Record<string, any>
   ) {}
-
-  protected get fields() {
-    return (Module.fields ??= this.core.tool.migration.create().utils);
-  }
 
   public static restore(core: typeof maplebirch, migrate: (variables: Record<string, any>) => boolean): void {
     const modules = Object.keys(core.services.modules.dependencyGraph)
@@ -40,7 +35,7 @@ abstract class Module {
 
   protected fill(variables: Record<string, any> = V): void {
     const state = (variables[this.key] ??= {});
-    this.fields.fill(state, this.defaults);
+    this.core.utils.fill(state, this.defaults);
   }
 }
 

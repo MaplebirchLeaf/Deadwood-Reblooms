@@ -40,16 +40,6 @@ class SolarEclipse {
         get(): boolean {
           return maplebirch.get('CelestialAnomalies')?.MeteorShowerActive ?? false;
         }
-      },
-
-      skyState: {
-        configurable: true,
-        get(this: any): string {
-          if (Weather.solarEclipse) return 'solarEclipse';
-          if (Weather.meteorShower) return 'meteorShower';
-          if (Weather.bloodMoon) return 'bloodMoon';
-          return this.dayState;
-        }
       }
     });
   }

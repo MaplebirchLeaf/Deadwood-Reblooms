@@ -20,7 +20,7 @@ interface Bounty {
   rolls: Record<Attempt, number>;
   vehicle: number | null;
   outcome: '' | Attempt | 'fight';
-  combatStarted: boolean;
+  combat_started: boolean;
 }
 interface Hunter {
   stage: 'approach' | 'confrontation' | 'fight' | 'escaped' | 'caught';
@@ -29,7 +29,7 @@ interface Hunter {
   point: string;
   rolls: Record<'talk' | 'run', number>;
   outcome: '' | 'talk' | 'fight' | 'run' | 'smoke' | 'surrender' | 'avoid';
-  combatStarted: boolean;
+  combat_started: boolean;
   amount: number;
   offence: number;
 }
@@ -205,7 +205,7 @@ export default class Bounties {
   }
 
   public get inCombat(): boolean {
-    return !!this.fight?.combatStarted && V.combat === 1 && V.enemytype === 'man' && V.NPCList[0]?.per === this.fight.key;
+    return !!this.fight?.combat_started && V.combat === 1 && V.enemytype === 'man' && V.NPCList[0]?.per === this.fight.key;
   }
 
   public get combatComplete(): boolean {
@@ -364,7 +364,7 @@ export default class Bounties {
       point: this.point,
       rolls: { talk: Random.current.roll(1, 100), run: Random.current.roll(1, 100) },
       outcome: '',
-      combatStarted: false,
+      combat_started: false,
       amount: Math.round(offence / 5) * 100,
       offence
     };
@@ -397,7 +397,7 @@ export default class Bounties {
       const escaped = won || (!(V.pain >= 100 && V.willpowerpain === 0) && (this.street.core.combat.climax || (V.alarm === 1 && V.rescue >= 1) || V.finish === 1));
       if (this.street.core.combat.climax) wiki('<<ejaculation "short">>');
       wiki(`<<saveNPC 0 '${fight.key}'>><<clotheson>><<endcombat>>`);
-      fight.combatStarted = false;
+      fight.combat_started = false;
       if (heist) {
         const state = this.street.heist.state;
         state.stage = won ? (fight as HeistFight).resume : 'settlement';
@@ -499,7 +499,7 @@ export default class Bounties {
         rolls: { talk: Random.current.roll(1, 100), run: Random.current.roll(1, 100), drive: Random.current.roll(1, 100) },
         vehicle: null,
         outcome: '',
-        combatStarted: false
+        combat_started: false
       };
       state.cooldowns[offer.id] = Math.floor(Time.days) + terms.cooldown_days;
       state.last = null;

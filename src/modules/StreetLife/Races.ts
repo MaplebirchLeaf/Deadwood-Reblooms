@@ -17,14 +17,13 @@ interface Session {
   wear: number;
   noticed: boolean;
   incident: 'clear' | 'traffic' | 'slide' | 'crash';
-  lastGain: number;
-  lastWear: number;
+  last_gain: number;
+  last_wear: number;
 }
 interface Report extends Session {
   outcome: 'finished' | 'withdrawn' | 'crashed' | 'interrupted';
   place: number;
   payout: number;
-  exitPassage: string;
 }
 interface RacesState {
   origin: string | null;
@@ -225,8 +224,8 @@ export default class Races {
       wear: 0,
       noticed: false,
       incident: 'clear',
-      lastGain: 0,
-      lastWear: 0
+      last_gain: 0,
+      last_wear: 0
     };
     try {
       this.street.core.SugarCube.Wikifier.wikifyEval(`<<money -${group.fee}>><<pass ${terms.entry_minutes}>>`);
@@ -273,7 +272,7 @@ export default class Races {
     const crash = slip && Random.current.roll(1, 100) <= (style.id === 'risk' ? 12 : 4);
     const traffic = !slip && Random.current.roll(1, 100) <= 12;
     const performance = (terms.performance as Record<string, number>)[model.id] ?? 0;
-    session.lastGain =
+    session.last_gain =
       40 +
       driving / 50 +
       performance +
@@ -284,17 +283,17 @@ export default class Races {
       (100 - vehicle.condition) / 8 -
       (traffic ? 3 : 0) -
       (slip ? Random.current.roll(18, 30) : 0);
-    session.scores.pc += session.lastGain;
+    session.scores.pc += session.last_gain;
     for (const rival of terms.rivals) session.scores[rival.id] += rival.pace + this.group!.pace + Random.current.roll(-rival.spread, rival.spread) - (rain ? 2 : 0);
     const fuel = Math.min(vehicle.fuel, Math.ceil(stage.distance * model.fuel_use * style.fuel * 100) / 100);
-    session.lastWear = Math.min(
+    session.last_wear = Math.min(
       vehicle.condition,
       style.wear + this.transport!.journeyWear(model, stage.minutes) + (slip ? Random.current.roll(1, 3) / 10 : 0) + (crash ? Random.current.roll(5, 10) : 0)
     );
     vehicle.fuel = Math.max(0, Math.round((vehicle.fuel - fuel) * 100) / 100);
-    vehicle.condition = Math.max(0, Math.round((vehicle.condition - session.lastWear) * 1000) / 1000);
+    vehicle.condition = Math.max(0, Math.round((vehicle.condition - session.last_wear) * 1000) / 1000);
     session.fuel = Math.round((session.fuel + fuel) * 100) / 100;
-    session.wear = Math.round((session.wear + session.lastWear) * 1000) / 1000;
+    session.wear = Math.round((session.wear + session.last_wear) * 1000) / 1000;
     session.incident = crash ? 'crash' : slip ? 'slide' : traffic ? 'traffic' : 'clear';
     session.minutes += stage.minutes;
     session.step++;
@@ -342,7 +341,7 @@ export default class Races {
     if (!session || !group) return;
     const place = this.standings.find(item => item.id === 'pc')!.place;
     const payout = outcome === 'finished' ? (group.prizes[place - 1] ?? 0) : 0;
-    this.state.last = { ...session, outcome, place, payout, exitPassage: Catalog.passage(session.point) };
+    this.state.last = { ...session, outcome, place, payout };
     this.state.session = null;
     if (outcome !== 'finished') return;
     this.state.completed++;

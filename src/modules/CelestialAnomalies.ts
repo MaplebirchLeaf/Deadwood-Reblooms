@@ -87,22 +87,6 @@ class CelestialAnomalies extends Module {
         this.meteorShower.refresh(rewind);
       }
     });
-    // 保留原版宏处理普通天气，仅天象活动期间换图，并复用原版 skybox 提示。
-    this.core.tool.wrap('weatherIcon', function (next) {
-      if (!Weather.solarEclipse && !Weather.meteorShower) return next();
-      const weatherState = typeof Weather.current.iconType === 'function' ? Weather.current.iconType() : (Weather.current.iconType ?? 'clear');
-      const anomaly = Weather.solarEclipse ? 'solar-eclipse' : 'meteor-shower';
-      const path = `img/ui/weather/${anomaly}-${weatherState}.png`;
-      const iconDiv = $('<div />', { id: 'weatherIcon' });
-      const iconImg = $('<img />');
-      iconImg.attr('src', path);
-      Weather.Tooltips.skybox(iconImg);
-      iconDiv.append(iconImg);
-      iconDiv.appendTo(this.output);
-    });
-    this.core.once(':storyready', () => {
-      $('#weatherIcon').replaceWith(this.core.SugarCube.Wikifier.wikifyEval('<<weatherIcon>>'));
-    });
     this.core.var.options.define('CelestialAnomalies', CelestialAnomalies.options);
     this.solarEclipse.apply();
     this.meteorShower.apply();

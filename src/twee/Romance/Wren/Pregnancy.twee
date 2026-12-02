@@ -1,0 +1,114 @@
+:: Deadwood Reblooms Wren Pregnancy Widgets [widget]
+<<widget 'deadwood-reblooms-wren-pregnancy-link'>>
+  <<set _pregnancy_present to (['active', 'rescued'].includes(C.npc.Wren.state) and !maplebirch.get('StreetLife')?.heist.wrenAway)>>
+  <<deadwood-reblooms-pregnancy-links 'Wren' 'Deadwood Reblooms Wren' _pregnancy_present>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wren-pregnancy-after'>>
+  <<set _wren_trust to C.npc.Wren.trust>>
+  <<if $deadwood_pregnancy.choice is 'hospital_rest'>>
+    <<language>>
+      <<option 'EN'>>
+        Wren eyes the chair beside the bed and mutters that you don't need to stand guard. Even so, <<he>> doesn't tell you to leave, and when <<he>> finally closes <<his>> eyes, <<his>> hand stays resting near yours on the blanket.
+      <<option 'CN'>>
+        伦恩瞥了眼床边的椅子，低声嘟囔着不用你在这儿站岗。嘴上这么说，<<he>>倒也没赶你走，最后闭上眼时，手还搭在毯子上离你不远的地方。
+    <</language>><br><br>
+  <<elseif $deadwood_pregnancy.choice is 'hospital_plan'>>
+    <<language>>
+      <<option 'EN'>>
+        You ask the nurse about the next arrangements while Wren listens with sharp, quiet focus. Once the door shuts, <<he>> tucks the visiting card neatly into <<his>> coat pocket. "Good. At least somebody here gives straight answers."
+      <<option 'CN'>>
+        你向护士询问接下来的安排，伦恩在旁边安静而专注地听着。等门关上，<<he>>把探望卡利落地收进外套口袋。“行，总算有个人把话说清楚了。”
+    <</language>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Wren leans back against the hospital pillows, looking wryly at the sterile room. "Not my usual haunt," <<he>> murmurs, though <<his>> gaze softens when it lands on you. <<if _wren_trust gte 70>>"Glad it was you in the chair, though."<<else>>"Thanks for sticking around."<</if>>
+      <<option 'CN'>>
+        伦恩靠在医院的枕头上，带着几分自嘲打量着白惨惨的病房。“倒不是我常待的地方，”<<he>>低声说着，视线落回你身上时却柔和下来。<<if _wren_trust gte 70>>“不过，坐在这把椅子上的是你，挺好的。”<<else>>“谢了，没半路走掉。”<</if>>
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Wren Pregnancy
+<<deadwood-reblooms-pregnancy-context 'Wren'>>
+<<if !_pregnancy_context or (!_pregnancy_reveal and !_pregnancy_birth)>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Wren'>>
+<<elseif _pregnancy_birth>>
+  <<include 'Deadwood Reblooms Wren Birth'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
+  <<setKnowsAboutPregnancy 'Wren' 'pc' _pregnancy_record.pregnancyId>>
+  <<if !_pregnancy_aware>>
+    <<language>>
+      <<option 'EN'>>
+        You ask Wren quietly whether <<he>> has noticed the signs of pregnancy. Wren goes still for a beat, the practiced smirk slipping off <<his>> face as <<he>> counts back. "Huh." <<He>> lets out a slow breath and looks straight at you. "All right. Let's lay the cards on the table."
+      <<option 'CN'>>
+        你压低声音问伦恩，有没有留意到怀孕的迹象。伦恩怔了一瞬，脸上一贯挂着的笑意淡了下去，像是飞快在心里算了算日子。“呵。”<<he>>缓缓吐出一口气，直视着你。“行吧。那我们就把牌摊开来说。”
+    <</language>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Wren sets <<his>> glass aside and taps <<his>> fingers once on the table. "Before you hear it from anyone else," <<he>> says evenly, meeting your eyes. "I'm <span class="pink">pregnant</span>. Figured you'd want the straight version from me."
+      <<option 'CN'>>
+        伦恩把杯子挪到一旁，指尖在桌面上轻敲了一下。“趁你还没从别人嘴里听见风声，”<<he>>迎上你的视线，语气平稳，“我<span class="pink">怀孕</span>了。我想着，还是由我亲口告诉你比较像话。”
+    <</language>><br><br>
+  <</if>>
+  <<deadwood-reblooms-pregnancy-parentage>>
+  <<deadwood-reblooms-pregnancy-answer-links 'Deadwood Reblooms Wren Pregnancy Care'>>
+<</if>>
+
+:: Deadwood Reblooms Wren Pregnancy Care
+<<deadwood-reblooms-pregnancy-context 'Wren'>>
+<<if !_pregnancy_context or !_pregnancy_known>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Wren'>>
+<<elseif _pregnancy_birth>>
+  <<include 'Deadwood Reblooms Wren Birth'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
+  <<if _pregnancy_record.deliveredDate isnot null>>
+    <<language>>
+      <<option 'EN'>>
+        Wren checks <<his>> pocket watch and flips a coin between <<his>> knuckles. "The nursery's quieter than the docks, I'll give it that. Next time you're heading over, let me know."
+      <<option 'CN'>>
+        伦恩看了眼怀表，把一枚硬币在指节间翻了个面。“育儿室比码头那边清静多了，这点我承认。下回你要过去看，叫我一声。”
+    <</language>><br><br>
+  <<elseif $deadwood_pregnancy.choice is 'comfort'>>
+    <<language>>
+      <<option 'EN'>>
+        You sit beside Wren without pressing <<him>> for a plan. After a quiet minute, <<he>> lets <<his>> shoulder drop against yours. "Not bad, having someone who doesn't ask for anything in return."
+      <<option 'CN'>>
+        你在伦恩身旁坐下，没有急着追问后续打算。安静了片刻，<<he>>把肩膀放松地靠了过来。“有个不图回报陪着的人，倒也不赖。”
+    <</language>><br><br>
+  <<elseif $deadwood_pregnancy.choice is 'practical'>>
+    <<language>>
+      <<option 'EN'>>
+        Wren already has routes, spares, and an emergency bag accounted for. You check the last few details together without <<him>> making a joke out of it.
+      <<option 'CN'>>
+        伦恩早就把路线、备用衣物和急用包盘算得清清楚楚。你们一起把最后几处细节对完，这回<<he>>难得一句玩笑也没开。
+    <</language>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Wren looks up from <<his>> ledger with a wry half-smile when you step in. "Checking up on me? Pull up a chair, then."
+      <<option 'CN'>>
+        见你进来，伦恩从账本后抬起头，嘴角勾起一抹笑。“来查岗的？那就拉把椅子坐吧。”
+    <</language>><br><br>
+  <</if>>
+  <<deadwood-reblooms-pregnancy-care-links 'Deadwood Reblooms Wren Pregnancy Care'>>
+<</if>>
+
+:: Deadwood Reblooms Wren Birth
+<<deadwood-reblooms-pregnancy-context 'Wren'>>
+<<if !_pregnancy_context or !_pregnancy_birth>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Wren'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Wren braces a hand against the edge of the table, <<his>> jaw tight as <<he>> catches <<his>> breath. "Well. Looks like the timetable just moved up." <<He>> looks at you, steady beneath the strain. "Get a cab or an ambulance. You're coming with me."
+    <<option 'CN'>>
+      伦恩单手撑住桌沿，咬着牙把呼吸稳住。“行吧。看来日程提前了。”<<He>>抬头看向你，强忍着不适依然眼神笃定。“叫辆车或者救护车。你跟我一起去。”
+  <</language>><br><br>
+  <<deadwood-reblooms-pregnancy-hospital-link>>
+<</if>>

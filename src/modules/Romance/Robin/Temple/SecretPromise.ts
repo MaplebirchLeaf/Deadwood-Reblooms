@@ -58,7 +58,7 @@ export default class SecretPromise {
   }
 
   public get eligible(): boolean {
-    const first = V.templePromised === 'Sydney' && !this.temple.state.templePromised ? 'Sydney' : !V.templePromised && this.temple.state.templePromised === 'Robin' ? 'Robin' : '';
+    const first = V.templePromised === 'Sydney' && !this.temple.state.temple_promised ? 'Sydney' : !V.templePromised && this.temple.state.temple_promised === 'Robin' ? 'Robin' : '';
     return Boolean(
       first &&
       (!this.state.first || this.state.first === first) &&
@@ -137,7 +137,7 @@ export default class SecretPromise {
       C.npc.Sydney.virginity.temple === true &&
       V.NPCList.some((npc: { fullDescription: string; virginity: { temple: boolean | string } }) => npc.fullDescription === 'Robin' && npc.virginity.temple === true) &&
       V.NPCList.some((npc: { fullDescription: string; virginity: { temple: boolean | string } }) => npc.fullDescription === 'Sydney' && npc.virginity.temple === true) &&
-      ((s.first === 'Robin' && this.temple.state.templePromised === 'Robin' && !V.templePromised) || (s.first === 'Sydney' && V.templePromised === 'Sydney' && !this.temple.state.templePromised))
+      ((s.first === 'Robin' && this.temple.state.temple_promised === 'Robin' && !V.templePromised) || (s.first === 'Sydney' && V.templePromised === 'Sydney' && !this.temple.state.temple_promised))
     );
   }
 
@@ -269,7 +269,7 @@ export default class SecretPromise {
     )
       return false;
     this.temple.state.dual_promise = true;
-    this.temple.state.templePromised = 'Robin';
+    this.temple.state.temple_promised = 'Robin';
     this.temple.state.stage = 'promised';
     V.templePromised = 'Sydney';
     this.state.stage = 'complete';

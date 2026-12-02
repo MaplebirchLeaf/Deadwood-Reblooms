@@ -76,9 +76,24 @@
   <<set $_shrine_topic to _args[1]>>
   <<if _shrine_choice is 'talk'>>
     <<if $_shrine_topic is undefined>>
-      <<set $_shrine_topics to C.npc.Tsukihan.love gte 10 ? ['shrine', 'birds', 'town', 'personal'] : ['shrine', 'birds', 'town']>>
-      <<set $_shrine_topic to $_shrine_topics[(Math.floor(Time.days) + _shrine.helped + _shrine.walks) % $_shrine_topics.length]>>
-    <<elseif !['shrine', 'birds', 'town', 'personal'].includes($_shrine_topic)>><<exit>><</if>>
+      <<set $_shrine_has_tf to isTransformationPartEnabled('raven', 'wings') or isTransformationPartEnabled('raven', 'plumage')
+        or $harpy gte 3 or isTransformationPartEnabled('bird', 'wings') or isTransformationPartEnabled('bird', 'plumage')
+        or $angel gte 4 or isPartEnabled($transformationParts?.angel?.wings ?? 'disabled') or isPartEnabled($transformationParts?.angel?.halo ?? 'disabled')
+        or $fallenangel gte 2 or isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')
+        or $demon gte 4 or isPartEnabled($transformationParts?.demon?.horns ?? 'disabled') or isPartEnabled($transformationParts?.demon?.tail ?? 'disabled') or isPartEnabled($transformationParts?.demon?.wings ?? 'disabled')
+        or $wolfgirl gte 4 or isTransformationPartEnabled('wolf', 'ears') or isTransformationPartEnabled('wolf', 'tail')
+        or $cat gte 4 or isTransformationPartEnabled('cat', 'ears') or isTransformationPartEnabled('cat', 'tail')
+        or $fox gte 4 or isTransformationPartEnabled('fox', 'ears') or isTransformationPartEnabled('fox', 'tail')>>
+      <<set $_shrine_topics to ['shrine', 'birds', 'town', 'seasons', 'folklore']>>
+      <<if C.npc.Tsukihan.love gte 10>><<run $_shrine_topics.push('personal')>><</if>>
+      <<if $_shrine_has_tf>><<run $_shrine_topics.push('feathers')>><</if>>
+      <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 30>><<run $_shrine_topics.push('together')>><</if>>
+      <<set $_shrine_index to (Math.floor(Time.days) + _shrine.helped + _shrine.walks) % $_shrine_topics.length>>
+      <<if $_shrine_topics[$_shrine_index] is _shrine.topic and $_shrine_topics.length gt 1>>
+        <<set $_shrine_index to ($_shrine_index + 1) % $_shrine_topics.length>>
+      <</if>>
+      <<set $_shrine_topic to $_shrine_topics[$_shrine_index]>>
+    <<elseif !['shrine', 'birds', 'town', 'personal', 'seasons', 'folklore', 'feathers', 'together'].includes($_shrine_topic)>><<exit>><</if>>
   <</if>>
   <<set _shrine_source to $passage>>
   <<pass $_shrine_duration>>
@@ -259,8 +274,10 @@
 <<widget 'Tsukihanrelationshiptext'>>
   <<if C.npc.Tsukihan.pronoun is 'm'>>
     <<lanSwitch 'serves as the shrine priest and ' '在神社担任神官，'>>
-  <<else>>
+  <<elseif C.npc.Tsukihan.pronoun is 'f'>>
     <<lanSwitch 'serves as the shrine maiden and ' '在神社担任巫女，'>>
+  <<else>>
+    <<lanSwitch 'serves as the shrine attendant and ' '在神社担任神使，'>>
   <</if>>
   <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 20>>
     <<if C.npc.Tsukihan.dom gte 70>>
@@ -315,5 +332,351 @@
         <</switch>>
       </li>
     <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-tsukihan-appearance-note'>>
+  <<set _shrine_ctx to _args[0] ?? 'talk'>>
+  <<set _shrine_tf_kind to ''>>
+  <<if isTransformationPartEnabled('raven', 'wings') or isTransformationPartEnabled('raven', 'plumage')>>
+    <<set _shrine_tf_kind to 'raven'>>
+  <<elseif $harpy gte 3 or isTransformationPartEnabled('bird', 'wings') or isTransformationPartEnabled('bird', 'plumage')>>
+    <<set _shrine_tf_kind to 'bird'>>
+  <<elseif $fallenangel gte 2 or isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>
+    <<set _shrine_tf_kind to 'fallenangel'>>
+  <<elseif $angel gte 4 or isPartEnabled($transformationParts?.angel?.wings ?? 'disabled') or isPartEnabled($transformationParts?.angel?.halo ?? 'disabled')>>
+    <<set _shrine_tf_kind to 'angel'>>
+  <<elseif $demon gte 4 or isPartEnabled($transformationParts?.demon?.horns ?? 'disabled') or isPartEnabled($transformationParts?.demon?.tail ?? 'disabled') or isPartEnabled($transformationParts?.demon?.wings ?? 'disabled')>>
+    <<set _shrine_tf_kind to 'demon'>>
+  <<elseif $wolfgirl gte 4 or isTransformationPartEnabled('wolf', 'ears') or isTransformationPartEnabled('wolf', 'tail')>>
+    <<set _shrine_tf_kind to 'wolf'>>
+  <<elseif $cat gte 4 or isTransformationPartEnabled('cat', 'ears') or isTransformationPartEnabled('cat', 'tail')>>
+    <<set _shrine_tf_kind to 'cat'>>
+  <<elseif $fox gte 4 or isTransformationPartEnabled('fox', 'ears') or isTransformationPartEnabled('fox', 'tail')>>
+    <<set _shrine_tf_kind to 'fox'>>
+  <</if>>
+  <<set _shrine_cloth_kind to ''>>
+  <<if _shrine_ctx isnot 'sex' and _shrine_ctx isnot 'bed'>>
+    <<if $exposed gte 2>>
+      <<set _shrine_cloth_kind to 'naked'>>
+    <<elseif $exposed is 1>>
+      <<set _shrine_cloth_kind to 'undressed'>>
+    <<elseif isCrossdressing()>>
+      <<set _shrine_cloth_kind to 'crossdress'>>
+    <</if>>
+  <<elseif isCrossdressing()>>
+    <<set _shrine_cloth_kind to 'crossdress'>>
+  <</if>>
+  <<if _shrine_tf_kind>>
+    <<language>>
+      <<option 'EN'>>
+        <<switch _shrine_tf_kind>>
+          <<case 'raven'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's fingers brush the dark feathers along your shoulder, <<his>> red eyes lingering on the sheen. "The birds outside aren't the only ones who belong here anymore."
+            <<elseif _shrine_ctx is 'bed'>>
+              Tsukihan shifts the quilt gently so it doesn't press against your black feathers. "Leave your wings comfortable. I don't mind sharing the space."
+            <<elseif _shrine_ctx is 'close'>>
+              Behind the screen, Tsukihan reaches out to smooth a ruffled raven feather at your collar. "They catch the light just like the ones in the cedars."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan glances at the dark plumage at your shoulders and moves the lamp slightly away from the cushion. "Mind the flame with those feathers."
+            <<elseif _shrine_ctx is 'activities'>>
+              A few ravens hop closer along the railing, eyeing your dark feathers with curiosity before Tsukihan taps the board. "Don't crowd <<him>>."
+            <<else>>
+              Tsukihan's gaze rests on the dark sheen of your raven feathers for a moment. "The flock is unusually quiet whenever you sit like that. They seem to count you as one of their own."
+            <</if>>
+          <<case 'bird'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's hand slides carefully beneath your wing, feeling the warmth of the quills. "You're shaking. Let me hold you steady."
+            <<elseif _shrine_ctx is 'bed'>>
+              Tsukihan props an extra corner of the quilt around your shoulders, leaving room for your wings to rest without cramping.
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan tucks a stray feather back into place along your arm. "You look ready to take off at any moment, yet you stayed here with me."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan glances at your wingspan in the narrow room and clears a cup from the edge of the table. "Better give you a little extra room to turn."
+            <<elseif _shrine_ctx is 'activities'>>
+              A breeze lifts your plumage as you work. Tsukihan catches a stray feather drifting across the tray and sets it aside with a quiet smile.
+            <<else>>
+              "Your feathers are catching the mountain wind," Tsukihan observes, tilting <<his>> head. "The ravens usually keep their distance from other birds, yet they don't seem to mind you."
+            <</if>>
+          <<case 'fallenangel'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan traces the dark, battered edge of your wing before kissing your collarbone. "You don't have to carry that weight alone tonight."
+            <<elseif _shrine_ctx is 'bed'>>
+              Tsukihan's fingers linger near the dark feathers behind your shoulder until the tension eases out of them. "Rest here. Nobody is judging you inside this room."
+            <<elseif _shrine_ctx is 'close'>>
+              In the quiet behind the screen, Tsukihan rests <<his>> hand lightly against your darkened wing. "Even a weathered feather still keeps the rain off."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan notices the heavy set of your dark wings and slides the softer cushion toward you. "Take the wall side. It's easier on your back."
+            <<elseif _shrine_ctx is 'activities'>>
+              Tsukihan watches your dark wings shift as you move around the veranda, quietly stepping back whenever you need space.
+            <<else>>
+              Tsukihan looks at your darkened wings without flinching. "A shrine doesn't ask what you lost before you climbed the steps," <<he>> says evenly. "Only whether you need a quiet place to sit."
+            <</if>>
+          <<case 'angel'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's breath catches as pale light catches your feathers in the dim room. "Looking at you like this makes me feel like I'm borrowing something sacred."
+            <<elseif _shrine_ctx is 'bed'>>
+              A faint warmth radiates from your pale wings under the quilt. Tsukihan tucks <<his>> chin near your shoulder. "You're warm tonight."
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan blinks at the soft gleam of your halo in the shaded corner. "It's strange. Usually the temple's light feels distant, but here it just feels quiet."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan shields <<his>> eyes for half a second in mock complaint as you duck under the lintel. "You're bright enough to save me lamp oil."
+            <<elseif _shrine_ctx is 'activities'>>
+              Even the ravens on the eaves tilt their heads at the pale sheen of your wings. Tsukihan only nods toward the cushion. "Try not to blind the birds."
+            <<else>>
+              Tsukihan gazes at your pale wings and halo for a beat, red eyes calm. "This is only a small cedar shrine, not a cathedral. Still, you're welcome here."
+            <</if>>
+          <<case 'demon'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's fingers curl lightly around the base of your horn, <<his>> thumb brushing your temple. "Don't look at me like that unless you mean it."
+            <<elseif _shrine_ctx is 'bed'>>
+              Your tail curls against Tsukihan's ankle under the quilt. <<He>> doesn't pull away, only murmuring, "Keep your tail still, or neither of us will sleep."
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan glances at your horns and the tip of your tail behind the screen. "The talismans at the gate didn't even flutter when you walked in. I suppose they know you better than to fuss."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan eyes your tail sweeping near the tea tray and shifts the cup inward. "Watch the porcelain with that."
+            <<elseif _shrine_ctx is 'activities'>>
+              Your tail flicks behind you as you move. Tsukihan watches a raven eye it suspiciously from the rail. "Keep it out of beak reach, or it'll try to tug."
+            <<else>>
+              Tsukihan's eyes trace your horns without a trace of fear. "People in town tell stories about things with horns climbing the hill," <<he>> remarks dryly. "None of them mention you coming up just for tea."
+            <</if>>
+          <<case 'wolf'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's hand slips through your hair to rub gently behind your wolf ears, drawing a low shiver from you.
+            <<elseif _shrine_ctx is 'bed'>>
+              Tsukihan lets your wolf tail drape across <<his>> lap under the quilt, <<his>> fingers combing idly through the fur.
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan watches your wolf ears twitch at a sound in the cedars. "Sharp ears. Tell me if anyone comes up the steps."
+            <<elseif _shrine_ctx is 'home'>>
+              Your wolf ears perk at the clink of the kettle, and Tsukihan smiles faintly. "You hear the water boiling before I do."
+            <<elseif _shrine_ctx is 'activities'>>
+              Tsukihan keeps a wary eye on the ravens when your wolf tail brushes the boards. "The birds are bold, but not bold enough to test those teeth."
+            <<else>>
+              Tsukihan notices your wolf ears flicking toward the trees. "The forest sounds different when you can hear every twig snap, doesn't it?"
+            <</if>>
+          <<case 'cat'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's palm smooths down your back until your cat tail curls around <<his>> wrist. "So responsive," <<he>> whispers against your ear.
+            <<elseif _shrine_ctx is 'bed'>>
+              Tsukihan strokes gently behind your cat ears until your shoulders sink into the pillow. "You always curl up like you're chasing the warmest spot."
+            <<elseif _shrine_ctx is 'close'>>
+              Your cat tail swishes softly against Tsukihan's knee behind the screen. <<He>> catches the tip lightly before letting it go.
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan sets the warm cup down and watches your cat ears swivel toward the hearth. "If you curl up on the sunny cushion, I won't move you."
+            <<elseif _shrine_ctx is 'activities'>>
+              One of the ravens scolds from high on the eaves while your cat tail swishes lazily. Tsukihan chuckles softly. "They're only loud because they're safely out of reach."
+            <<else>>
+              Tsukihan's gaze follows the slow curl of your cat tail. "No wonder the sparrows kept clear of the courtyard today."
+            <</if>>
+          <<case 'fox'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan buries <<his>> fingers in the thick fur of your fox tail, pulling you closer as <<his>> breath warms your neck.
+            <<elseif _shrine_ctx is 'bed'>>
+              Your fox tail fills the space between you under the quilt, warm and soft. Tsukihan tucks <<his>> cold fingers into the fur without asking.
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan's hand drifts over your fox tail behind the screen. "Soft enough to put a person to sleep," <<he>> murmurs.
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan eyes your fox ears and shifts the biscuit tin a little farther back. "I know better than to leave sweets unguarded around a fox."
+            <<elseif _shrine_ctx is 'activities'>>
+              A raven eyes your fox tail from the railing with cautious interest. Tsukihan waves it off. "Leave <<him>> be. That's not nesting material."
+            <<else>>
+              "Foxes used to have their own little stone markers deeper in the woods," Tsukihan says, glancing at your ears. "You look right at home under the cedars."
+            <</if>>
+        <</switch>>
+      <<option 'CN'>>
+        <<switch _shrine_tf_kind>>
+          <<case 'raven'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的指尖拂过你肩头的黑羽，红眸在羽色幽光上停了半瞬。“外面那些鸟，如今也不是唯一属于这里的东西了。”
+            <<elseif _shrine_ctx is 'bed'>>
+              月羽轻轻挪开被角，免得压到你背上的黑羽。“翅膀放舒服些。地方够我们两个人躺。”
+            <<elseif _shrine_ctx is 'close'>>
+              在屏风后头，月羽伸手替你理顺领边一撮微乱的鸦羽。“这光泽，跟雪松林里那群一模一样。”
+            <<elseif _shrine_ctx is 'home'>>
+              月羽瞥见你肩头的黑羽，顺手把灯盏往桌角挪远了些。“当心羽毛别蹭着火苗。”
+            <<elseif _shrine_ctx is 'activities'>>
+              几只渡鸦沿着栏杆蹦近了些，歪着头打量你的黑羽。月羽轻敲木板把它们赶开些。“别围得太近。”
+            <<else>>
+              月羽的目光在你漆黑的鸦羽上停了一会儿。“你这样坐着的时候，那群鸟倒格外安静。它们大概已经把你当成同类了。”
+            <</if>>
+          <<case 'bird'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的手小心地探到你的羽翼之下，触到羽根传来的温热。“在发抖呢。靠着我稳一稳。”
+            <<elseif _shrine_ctx is 'bed'>>
+              月羽把多余的被角垫在你的肩侧，给背后的羽翼留出舒展的空当。
+            <<elseif _shrine_ctx is 'close'>>
+              月羽替你把一根翘起的飞羽按回原位。“看着随时都能振翅飞走，结果还是留在这里陪我。”
+            <<elseif _shrine_ctx is 'home'>>
+              月羽看了看窄屋里你展开的翼幅，把桌边的杯子收进里面。“给你多留点转身的地方。”
+            <<elseif _shrine_ctx is 'activities'>>
+              山风拂过，掀起你臂上的羽毛。月羽接住一片飘到浅盘上的落羽，轻轻放到一旁，眼底带了点笑意。
+            <<else>>
+              “风把你的羽毛吹乱了，”月羽微微歪头，“林里的渡鸦平时总爱防着别的鸟，对你倒一点也不见外。”
+            <</if>>
+          <<case 'fallenangel'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的指腹顺着你暗沉微损的羽缘轻抚过去，随即吻上你的锁骨。“今晚不用一个人扛着这份沉重。”
+            <<elseif _shrine_ctx is 'bed'>>
+              月羽的手指在你肩后暗色的羽毛旁停留了许久，直到你紧绷的肩线松弛下来。“睡吧。这间屋里没有人会审视你。”
+            <<elseif _shrine_ctx is 'close'>>
+              在屏风后安静的角落里，月羽把手轻轻贴在你暗沉的羽翼上。“就算淋过雨的羽毛，也一样能替人挡风。”
+            <<elseif _shrine_ctx is 'home'>>
+              月羽留意到你背后黑翼的沉重，把厚软些的坐垫推过来。“靠墙这边坐吧，背能省点力。”
+            <<elseif _shrine_ctx is 'activities'>>
+              你在廊下走动时，月羽静静看着你微沉的黑翼，总在你转身前先让出半步空隙。
+            <<else>>
+              月羽平视着你背后的黑翼，神色没有丝毫避讳。“神社不会问你上台阶前失去过什么，”<<he>>平静地说，“只管你需不需要找个地方歇会儿。”
+            <</if>>
+          <<case 'angel'>>
+            <<if _shrine_ctx is 'sex'>>
+              微光在昏暗的屋里掠过你洁白的羽翼，月羽呼吸一滞。“这样看着你，倒像是我偷偷借走了什么神圣的东西。”
+            <<elseif _shrine_ctx is 'bed'>>
+              被褥下，你浅色的羽翼散出淡淡的暖意。月羽把下巴抵在你的肩窝旁。“今晚你身上真暖和。”
+            <<elseif _shrine_ctx is 'close'>>
+              月羽望着阴影里你头顶微亮的光环，轻眨了下眼。“真奇怪。镇上神殿的光总让人觉得遥远，在你身上却只觉得安静。”
+            <<elseif _shrine_ctx is 'home'>>
+              见你低头跨过门楣，月羽故意抬手遮了下眼。“这么亮堂，倒省了我半盏灯油。”
+            <<elseif _shrine_ctx is 'activities'>>
+              连檐上的渡鸦都被你洁白的羽光引得歪起了头。月羽只朝坐垫点点头。“别把鸟晃花眼了。”
+            <<else>>
+              月羽看着你洁白的羽翼与光环，红眸仍旧沉静。“这里只是座小雪松神社，比不得镇上的大殿。不过，随时欢迎你来。”
+            <</if>>
+          <<case 'demon'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的手指轻轻绕上你的角根，拇指擦过你的鬓角。“若不是真心的，可别这样看着我。”
+            <<elseif _shrine_ctx is 'bed'>>
+              你的尾巴在被褥下缠上月羽的脚踝。<<He>>没有抽开，只低声叮嘱：“尾巴安分些，不然今夜谁也别想睡。”
+            <<elseif _shrine_ctx is 'close'>>
+              屏风后，月羽瞥了眼你的角和微晃的尾尖。“你进门的时候，门前的符纸动都没动一下。看来它们也认得你，懒得大惊小怪。”
+            <<elseif _shrine_ctx is 'home'>>
+              月羽看见你的尾巴扫过茶盘边沿，顺手把茶杯往里挪了挪。“小心些，别扫翻了瓷器。”
+            <<elseif _shrine_ctx is 'activities'>>
+              你忙活时尾巴在身后轻摆。月羽看着栏杆上一只渡鸦戒备地盯着它，忍不住道：“收好些，别让它以为能啄着玩。”
+            <<else>>
+              月羽的目光坦然地落在你的双角上。“镇上的人总编些长角妖怪上山的故事，”<<he>>语气平淡地调侃道，“倒没听谁提过，人家上山只是为了喝茶。”
+            <</if>>
+          <<case 'wolf'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的手指穿过你的发丝，轻轻揉按你狼耳后的软毛，惹得你脊背微微一颤。
+            <<elseif _shrine_ctx is 'bed'>>
+              被褥底下，月羽任由你毛茸茸的狼尾搭在<<his>>腿上，手指有一搭没一搭地顺着毛。
+            <<elseif _shrine_ctx is 'close'>>
+              见你的狼耳因林间一声细响而轻轻一抖，月羽低声道：“耳朵真灵。山道上若有人上来，记得告诉我。”
+            <<elseif _shrine_ctx is 'home'>>
+              茶壶刚响，你的狼耳就动了动，月羽唇角微弯。“水还没开透，你倒比我先听见。”
+            <<elseif _shrine_ctx is 'activities'>>
+              你的狼尾扫过木板时，月羽瞥了眼栏杆上的渡鸦。“这群鸟胆子再大，也不敢去招惹那副牙口。”
+            <<else>>
+              月羽看着你朝林子方向轻颤的狼耳。“连树枝折断的细响都听得一清二楚，这片林子在耳里一定很不一样吧？”
+            <</if>>
+          <<case 'cat'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的掌心顺着你的背脊滑下，直到你的猫尾乖乖缠上<<his>>的手腕。“这么敏锐。”<<he>>贴在你耳边轻声呢喃。
+            <<elseif _shrine_ctx is 'bed'>>
+              月羽轻柔地搔着你猫耳后的软毛，直到你的肩头彻底陷进枕头里。“总是这么会找最暖和的地方蜷着。”
+            <<elseif _shrine_ctx is 'close'>>
+              屏风后，你的猫尾轻轻扫过月羽的膝头。<<He>>伸手轻捏了一下尾尖，才又松开。
+            <<elseif _shrine_ctx is 'home'>>
+              月羽放下温热的茶杯，看着你朝炉火转动的猫耳。“想蜷到晒着太阳的坐垫上就去吧，我不赶你。”
+            <<elseif _shrine_ctx is 'activities'>>
+              高处檐上一只渡鸦冲着你轻晃的猫尾叫了两声。月羽低笑了一声。“它们也就仗着站得高，才敢这么吵。”
+            <<else>>
+              月羽的视线追着你慢悠悠晃动的猫尾。“怪不得今天院子里的麻雀全躲得远远的。”
+            <</if>>
+          <<case 'fox'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的手指埋进你蓬松的狐尾里，把你往怀里带近了些，呼吸热热地落在颈侧。
+            <<elseif _shrine_ctx is 'bed'>>
+              你的狐尾在被褥下铺开，又暖又软。月羽没客气，直接把冰凉的指尖藏进了你的尾毛里。
+            <<elseif _shrine_ctx is 'close'>>
+              屏风后，月羽的手掌轻轻顺过你的狐尾。“软得简直能让人直接睡过去。”<<he>>低声道。
+            <<elseif _shrine_ctx is 'home'>>
+              月羽瞥了眼你的狐耳，把饼干铁盒往里推远了些。“对付狐狸，点心可不能放在随手够得着的地方。”
+            <<elseif _shrine_ctx is 'activities'>>
+              栏杆上的渡鸦正用审视的眼光打量你的狐尾。月羽摆手赶开它。“别打主意，那可不是给你垫窝的。”
+            <<else>>
+              “林子更深处从前也有几座狐狸小石龛，”月羽看了看你的狐耳，“你站在雪松底下，倒显得十分合衬。”
+            <</if>>
+        <</switch>>
+    <</language>><br><br>
+  <</if>>
+  <<if _shrine_cloth_kind>>
+    <<language>>
+      <<option 'EN'>>
+        <<switch _shrine_cloth_kind>>
+          <<case 'naked'>>
+            <<if _shrine_ctx is 'home'>>
+              Tsukihan pauses at the sight of your bare skin, then reaches for a spare folded robe from the shelf without a word. "Put this over your shoulders. The mountain draught gets right into the floorboards."
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan's red eyes widen a fraction behind the screen, <<his>> ears reddening as <<he>> pulls the edge of <<his>> own outer coat toward you. "You came all the way up like this? At least stay behind the screen until you warm up."
+            <<elseif _shrine_ctx is 'activities'>>
+              Tsukihan drops the cloth onto the board and turns slightly aside, a faint flush rising on <<his>> neck. "You shouldn't be sweeping the steps without clothes on. Wait here, I'll fetch something dry from the house."
+            <<else>>
+              Tsukihan's composure slips for a beat as <<he>> realizes you aren't wearing a stitch. <<He>> quickly drapes a clean cloth across your lap. "The forest path isn't that deserted. Don't catch a chill."
+            <</if>>
+          <<case 'undressed'>>
+            <<if _shrine_ctx is 'home'>>
+              Tsukihan glances at how little you're wearing and nudges the kettle closer to the brazier. "Did you lose your coat on the way up? Sit closer to the warmth."
+            <<elseif _shrine_ctx is 'close'>>
+              Tsukihan looks away for a moment behind the screen, <<his>> fingertips fidgeting with the cushion seam. "You're hardly dressed. Keep close if you're cold."
+            <<elseif _shrine_ctx is 'activities'>>
+              Tsukihan notices your state of undress and hands you the lighter tray instead of sending you near the gate. "Stay under the eaves. No need to let the wind catch you."
+            <<else>>
+              Tsukihan blinks at your sparse clothing, then quietly moves <<his>> seat to block the draught from the gate. "You must be freezing in just that."
+            <</if>>
+          <<case 'crossdress'>>
+            <<if _shrine_ctx is 'sex'>>
+              Tsukihan's fingers linger on the hem of your outfit before loosening it. "That style suits you more than you probably think," <<he>> murmurs.
+            <<elseif _shrine_ctx is 'bed'>>
+              As you slip out of your clothes beside the futon, Tsukihan's gaze softens. "You looked quite good in that today, by the way."
+            <<elseif _shrine_ctx is 'home'>>
+              Tsukihan looks you over once as you step inside, <<his>> expression thoughtful rather than surprised. "It suits you. You wear it as if you meant to."
+            <<elseif _shrine_ctx is 'close'>>
+              Behind the screen, Tsukihan smooths a fold of your sleeve with a faint smile. "I like seeing you wear whatever makes you comfortable."
+            <<elseif _shrine_ctx is 'activities'>>
+              Tsukihan catches you adjusting your hem while you work and nods approvingly. "Mind the edges on the dusty boards. It's too neat to spoil."
+            <<else>>
+              Tsukihan's gaze rests briefly on the cut of your clothes, a quiet smile touching <<his>> mouth. "A different look today. It suits you."
+            <</if>>
+        <</switch>>
+      <<option 'CN'>>
+        <<switch _shrine_cloth_kind>>
+          <<case 'naked'>>
+            <<if _shrine_ctx is 'home'>>
+              月羽看见你赤裸的模样，动作顿了顿，随即一声不吭地从架上取下一件备用的外衣。“披上。山风透进地板缝里，凉得很。”
+            <<elseif _shrine_ctx is 'close'>>
+              屏风后，月羽的红眸微微睁大，耳尖也跟着泛红，把自己的外袍扯过来遮在你肩上。“你就这样一路走上来的？先待在屏风后头暖一暖。”
+            <<elseif _shrine_ctx is 'activities'>>
+              月羽把手里的布搁在木板上，略微偏开视线，颈侧泛起一点薄红。“光着身子怎么能干活。在这儿等着，我去屋里拿件干衣服。”
+            <<else>>
+              月羽看清你身上寸缕未着，向来沉稳的神色顿了半拍，连忙抽过一块干净的布盖在你膝上。“林间小路也没荒凉到那份上。别着凉了。”
+            <</if>>
+          <<case 'undressed'>>
+            <<if _shrine_ctx is 'home'>>
+              月羽瞥了眼你单薄得近乎失礼的衣着，把炭盆往这边推近了些。“半路丢了外衣么？坐到暖和些的地方来。”
+            <<elseif _shrine_ctx is 'close'>>
+              在屏风后，月羽移开视线停了一瞬，指尖轻轻摩挲着坐垫边。“穿得这么少。要是冷，就靠过来些。”
+            <<elseif _shrine_ctx is 'activities'>>
+              月羽留意到你衣不蔽体，便把轻便些的浅盘递给你，没让你往门口走。“就在檐下待着，别让风吹着了。”
+            <<else>>
+              月羽看着你身上寥寥几件衣物，轻轻眨了眨眼，随即挪了挪身子替你挡住门口吹来的风。“只穿这点，一定冷坏了吧。”
+            <</if>>
+          <<case 'crossdress'>>
+            <<if _shrine_ctx is 'sex'>>
+              月羽的指尖在你的衣摆上流连片刻，才缓缓替你解开。“这身打扮，比你自己以为的还要衬你。”<<he>>低声道。
+            <<elseif _shrine_ctx is 'bed'>>
+              你在褥子旁褪下衣物时，月羽的目光柔和下来。“说起来，你今天穿那身，很好看。”
+            <<elseif _shrine_ctx is 'home'>>
+              你进门时，月羽上下打量了你一眼，神色里没有惊讶，只有几分认真。“很合身。穿着很自然。”
+            <<elseif _shrine_ctx is 'close'>>
+              在屏风后，月羽带着浅笑替你抚平袖口的褶皱。“你穿自己自在的衣服，我看着也高兴。”
+            <<elseif _shrine_ctx is 'activities'>>
+              见你干活时顺手理了理衣摆，月羽赞许地点点头。“小心木板上的灰，别把这么齐整的衣服蹭脏了。”
+            <<else>>
+              月羽的目光在你衣裳的剪裁上停了停，唇角扬起一点淡笑。“今天换了身打扮。很衬你。”
+            <</if>>
+        <</switch>>
+    <</language>><br><br>
   <</if>>
 <</widget>>

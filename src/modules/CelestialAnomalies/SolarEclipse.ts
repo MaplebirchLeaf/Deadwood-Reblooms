@@ -13,7 +13,6 @@ export interface SolarEclipseStored {
   day: number;
   start: number;
   end: number;
-  durationHours: number;
 }
 
 interface SolarEclipseState {
@@ -102,8 +101,7 @@ class SolarEclipse {
       month: date.month,
       day: date.day,
       start,
-      end: start + durationHours * 3600,
-      durationHours
+      end: start + durationHours * 3600
     };
   }
 

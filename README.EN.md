@@ -47,7 +47,7 @@ It supports both English and Chinese, and lets you enable or disable modules ind
 3. For 3.0.0, install **[Maplebirch Framework 5.6.4 or later](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies listed by ModLoader, then load the mod through ModLoader.
 4. Select the modules you want in the framework's module manager, then save and reload.
 
-When upgrading from 2.x to 3.x, make a separate save at a vanilla location (such as the bedroom) first—your mod progress will carry over automatically when you load it.
+Before upgrading from 2.x, make a separate save somewhere in the base game, such as your bedroom. If you load a save in a renamed scene, use the game's safe return to leave it.
 
 _Revelation: The Book of Return_ is now integrated into the main mod. **Romance** includes Robin’s temple route and Kylar’s **Lost Lamb**, while **Temple** covers the remaining routes and can be enabled on its own. Please do not load the standalone mod alongside this build (standalone story progress is not imported).
 

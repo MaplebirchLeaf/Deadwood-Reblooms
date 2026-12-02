@@ -1,0 +1,24 @@
+:: Deadwood Reblooms Equipment Statistics Widgets [widget]
+
+<<widget 'deadwood-reblooms-equipment-statistics'>>
+  <<set _equip_mod to maplebirch.get('Equipment')>>
+  <<if !_equip_mod or !$Equipment>><<exit>><</if>>
+  <<set _phone to $Equipment.phone, _weapon to _equip_mod.templeWeapons.weapon>>
+  <<foldout false '_deadwood_equipment_foldout'>>
+    <span class='gold'><<lanSwitch 'Equipment & phone' '随身物品与手机'>></span>
+    <<lanSwitch 'Phone: ' '手机：'>>
+    <<if _phone?.owned>>
+      <span class='green'><<lanSwitch 'Owned' '已持有'>></span><<if _phone.spare>> (<<lanSwitch 'spare kept' '另备有备用机'>>)<</if>><br>
+      <<lanSwitch 'Contacts saved: ' '已存联系人：'>><<= _phone.contacts?.length ?? 0>><br>
+      <<lanSwitch 'Messages logged: ' '短信记录：'>><<= _phone.messages?.length ?? 0>><br>
+    <<else>>
+      <<lanSwitch 'Not owned' '尚未购买'>><br>
+    <</if>>
+    <<lanSwitch 'Pocket slots used: ' '口袋已占格数：'>><<= $Equipment.pockets?.length ?? 0>><br>
+    <<if _weapon>>
+      <<lanSwitch 'Temple weapon: ' '神殿武器：'>>
+      <<if _weapon is 'whip'>><<lanSwitch 'Whip' '长鞭'>><<else>><<lanSwitch 'Baton' '短棍'>><</if>>
+      <<if !$settings.blindStatsEnabled>> · <<lanSwitch 'Proficiency: ' '熟练度：'>><<= Math.round($prof[_weapon] ?? 0)>> / 1000<</if>><br>
+    <</if>>
+  <</foldout>>
+<</widget>>

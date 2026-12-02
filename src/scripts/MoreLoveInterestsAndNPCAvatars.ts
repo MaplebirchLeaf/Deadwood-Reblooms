@@ -46,6 +46,14 @@ export default function (maplebirch: MaplebirchCore) {
           expected: 1
         }
       ],
+      'Widgets Clothing': [
+        // 扩展吊坠合照的恋人判定，使第 4 位及以后的恋人也能触发被动减压。
+        {
+          src: '[$loveInterest.primary, $loveInterest.secondary, $loveInterest.tertiary].includes($worn.neck.photo)',
+          to: 'isLoveInterest($worn.neck.photo)',
+          expected: 1
+        }
+      ],
       'Widgets Attitudes': [
         // 保留原版自动分配条件和关系提示，只把已分配的恋人同步进扩展名单。
         {

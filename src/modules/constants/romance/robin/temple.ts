@@ -3,8 +3,8 @@ export interface RobinTemplePunishment {
   joint: boolean;
   started: boolean;
   /** 净化经历与支持跨休息保存，只在结束时结算持续创伤。 */
-  robinTrauma: number;
-  robinComfort: number;
+  robin_trauma: number;
+  robin_comfort: number;
   timer: number;
   repeats: number;
   phase: number;
@@ -13,7 +13,7 @@ export interface RobinTemplePunishment {
   /** 记录本轮失败原因，供原版同款文本分流。 */
   cause: '' | 'pain' | 'arousal' | 'partnerPain' | 'partnerArousal' | 'hospital' | 'passed';
   /** 由哪一位同伴触发同伴类失败，供三名参与者时的文本选用。 */
-  causeTarget: 'Robin' | 'Sydney' | '';
+  cause_target: 'Robin' | 'Sydney' | '';
   choice: 'hold' | 'belt' | 'hit' | 'plead' | 'touch' | 'close';
   target: 'Robin' | 'Sydney' | 'both';
   partners: Partial<Record<'Robin' | 'Sydney', { pain: number; arousal: number; hold: number; belt: number; hit: number; plead: number; touch: number }>>;
@@ -63,7 +63,7 @@ export interface SecretPromiseState {
 
 export interface RobinTempleState {
   stage: 'none' | 'invited' | 'scheduled' | 'failed' | 'member' | 'approved' | 'promised';
-  templePromised: '' | 'Robin';
+  temple_promised: '' | 'Robin';
   chastity_timer: number;
   monthly_checked: boolean;
   exam_day: number;
@@ -133,7 +133,7 @@ export interface RobinTempleState {
 
 export const DEFAULT_ROBIN_TEMPLE_STATE: RobinTempleState = {
   stage: 'none',
-  templePromised: '',
+  temple_promised: '',
   chastity_timer: 30,
   monthly_checked: true,
   exam_day: -1,

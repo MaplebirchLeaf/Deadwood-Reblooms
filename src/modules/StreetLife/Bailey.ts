@@ -2,7 +2,7 @@ import type StreetLife from '../StreetLife';
 
 export interface CargoFight {
   key: string;
-  combatStarted: boolean;
+  combat_started: boolean;
 }
 interface BaileyState {
   resolution: '' | 'negotiated' | 'paid' | 'fight' | 'reported' | 'withdrawn' | 'failed';

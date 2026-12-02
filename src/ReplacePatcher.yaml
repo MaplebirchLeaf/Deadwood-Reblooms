@@ -3,6 +3,18 @@
   from: 'badEndsThatPauseRent: ['
   after: '"Ghost Ship", '
 
+- comment: '天象结束后，天空描述继续由原版决定。'
+  fileName: '01-weather.js'
+  from: 'get skyState() {'
+  after: |
+    if (Weather.solarEclipse) return "solarEclipse";
+    if (Weather.meteorShower) return "meteorShower";
+
+- comment: '只换天气图标的时段前缀，晴雨、提示和侧栏刷新沿用原版。'
+  fileName: '03-macros.js'
+  from: '${dayState}-'
+  to: '${Weather.solarEclipse ? "solar-eclipse" : Weather.meteorShower ? "meteor-shower" : dayState}-'
+
 - comment: '第二手持槽的模型默认数据，沿用原版衣物预处理，不保存模型引用。'
   fileName: 'canvasmodel-main.js'
   from: 'handheld: {'
@@ -103,6 +115,11 @@
   after: |
 
     maplebirch.get('Romance')?.robin.temple.maintain();
+
+- comment: '在原版 NPC 日结后累积恋人性欲，长时间休息也逐日计算。'
+  fileName: 'time.js'
+  from: 'dailyNPCEffects();'
+  after: "\n\tmaplebirch.get('Romance')?.desire.daily();"
 
 - comment: '罗宾日程共用返回入口，统一处理留院、神殿、店铺、家教、雨天摊位和明确约好的出行。'
   fileName: 'ingame.js'

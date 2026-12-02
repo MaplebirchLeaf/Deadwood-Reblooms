@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Street Fight
 <<set _bounty_combat to maplebirch.get('StreetLife')?.bounties, _bounty_fight to _bounty_combat?.fight>>
-<<if !_bounty_fight or !$per_npc[_bounty_fight.key] or (_bounty_fight is _bounty_combat.state.active and !_bounty_fight.combatStarted and _bounty_combat.siteDisabled)>>
+<<if !_bounty_fight or !$per_npc[_bounty_fight.key] or (_bounty_fight is _bounty_combat.state.active and !_bounty_fight.combat_started and _bounty_combat.siteDisabled)>>
   <<lanSwitch 'There is no current confrontation to continue.' '当前没有待继续的冲突。'>><br><br>
   <<getouticon>><<lanLink ['Return to the case board', '返回案件告示板'] 'Deadwood Reblooms Street Bounties'>><</lanLink>><br>
   <<exit>>
@@ -19,13 +19,13 @@
 <</if>>
 
 <!-- 身份来自本案保存的成人 NPC，只在首次进入初始化，重绘与读档不重置生命。 -->
-<<if !_bounty_fight.combatStarted and _bounty_combat.available and !$nextPassage>>
+<<if !_bounty_fight.combat_started and _bounty_combat.available and !$nextPassage>>
   <<set _bounty_fight_stats to _bounty_combat.combatStats>>
   <<endevent>><<loadNPC 0 _bounty_fight.key>>
   <<set $NPCList[0].health to _bounty_fight_stats.health, $NPCList[0].healthmax to _bounty_fight_stats.health>>
   <<neutral 1>><<set $consensual to 0>><<maninit>>
   <<set $enemytrust to _bounty_fight_stats.trust, $enemyanger to _bounty_fight_stats.anger, $enemystrength to _bounty_fight_stats.strength>>
-  <<npcidlegenitals>><<set _bounty_fight.combatStarted to true>><<person1>>
+  <<npcidlegenitals>><<set _bounty_fight.combat_started to true>><<person1>>
   <<if _bounty_combat.fightingHeist>><<deadwood-reblooms-street-heist-bank-incident>><</if>>
   <<language>>
     <<option 'EN'>>

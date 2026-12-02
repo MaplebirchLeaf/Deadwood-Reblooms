@@ -1,5 +1,6 @@
 import Achievements from './Achievements';
 import Module from './Module';
+import Desire from './Romance/Desire';
 import Kylar from './Romance/Kylar';
 import Mason from './Romance/Mason';
 import Remy from './Romance/Remy';
@@ -10,6 +11,7 @@ import Wren from './Romance/Wren';
 import { defaults } from './constants/romance';
 
 export default class Romance extends Module {
+  public readonly desire = new Desire();
   public readonly wren = new Wren(this.core);
   public readonly mason = new Mason(this.core);
   public readonly remy = new Remy(this.core);

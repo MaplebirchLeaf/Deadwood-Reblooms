@@ -1,16 +1,26 @@
 :: Deadwood Reblooms Street Life Cheat Widgets [widget]
 
 <<widget 'deadwood-reblooms-street-cheats'>>
-  <<if !maplebirch.get('StreetLife') or !$StreetLife?.ammo>><<exit>><</if>>
-  <div class='settingsToggleItemWide'>
-    <span class='gold'><<lanSwitch 'Street life' '街头'>></span><br>
-    <<numberStepper `lanSwitch('Street reputation', '街头声誉')` `maplebirch.get('StreetLife').reputation` {
+  <<set _cheat_street to maplebirch.get('StreetLife')>>
+  <<if !_cheat_street or !$StreetLife?.ammo>><<exit>><</if>>
+  <div class='settingsToggleItem'>
+    <span class='gold'><<lanSwitch 'Street reputation and alleyways' '街头声誉与巷道'>></span><br>
+    <<numberStepper `lanSwitch('Reputation', '声誉')` `_cheat_street.reputation` {
       min:0, max:100, step:1,
       callback:value => {
         if (maplebirch.get('StreetLife') && V.StreetLife && Number.isFinite(value)) maplebirch.get('StreetLife').reputation = Math.clamp(value, 0, 100);
       }
     }>>
-    <<for _cheat_ammo_id, _cheat_ammo range maplebirch.get('StreetLife').weapons.ammunition>>
+    <<numberStepper `lanSwitch('Alley instinct (3+ unlocks)', '巷道直觉（3 及以上解锁）')` $StreetLife.alley_instinct {
+      min:0, max:5, step:1, percentage:false,
+      callback:value => {
+        if (V.StreetLife && Number.isSafeInteger(value) && value >= 0) V.StreetLife.alley_instinct = Math.clamp(value, 0, 5);
+      }
+    }>>
+  </div>
+  <div class='settingsToggleItem'>
+    <span class='gold'><<lanSwitch 'Ammunition' '弹药'>></span><br>
+    <<for _cheat_ammo_id, _cheat_ammo range _cheat_street.weapons.ammunition>>
       <<numberStepper `lanSwitch(_cheat_ammo.name[0], _cheat_ammo.name[1])` $StreetLife.ammo[_cheat_ammo_id] {
         min:0, max:Math.max(10000, $StreetLife.ammo[_cheat_ammo_id]), step:1,
         activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_ammo_id],
@@ -20,6 +30,88 @@
         }
       }>>
     <</for>>
-    <span class='blue'><<lanSwitch 'Changing reputation does not complete jobs.' '更改声誉不会完成委托。'>></span><br>
   </div>
+  <<if $StreetLife.bounties>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Police bounties' '警方悬赏'>></span><br>
+      <label><<checkbox '$StreetLife.bounties.cooperating' false true autocheck>> <<lanSwitch 'Cooperating with Grant' '与格兰特合作'>></label><br>
+      <<if C.npc.Grant>>
+        <<numberStepper `lanSwitch('Grant trust', '格兰特信任度')` `_cheat_street.bounties.trust` {
+          min:0, max:100, step:5, percentage:false,
+          callback:value => {
+            if (C.npc.Grant && Number.isFinite(value)) C.npc.Grant.love = Math.clamp(Math.round(value), 0, 100);
+          }
+        }>>
+      <</if>>
+      <<numberStepper `lanSwitch('Bounties completed', '已完成悬赏')` $StreetLife.bounties.completed {
+        min:0, max:50, step:1, percentage:false,
+        callback:value => {
+          if (V.StreetLife?.bounties && Number.isSafeInteger(value) && value >= 0) V.StreetLife.bounties.completed = Math.clamp(value, 0, 50);
+        }
+      }>>
+      <<numberStepper `lanSwitch('Bounty leads turned in', '已提交线索')` $StreetLife.bounties.leads {
+        min:0, max:50, step:1, percentage:false,
+        callback:value => {
+          if (V.StreetLife?.bounties && Number.isSafeInteger(value) && value >= 0) V.StreetLife.bounties.leads = Math.clamp(value, 0, 50);
+        }
+      }>>
+    </div>
+  <</if>>
+  <<if $StreetLife.races>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Street races' '街头飙车'>></span><br>
+      <<numberStepper `lanSwitch('Races completed', '已完成赛事')` $StreetLife.races.completed {
+        min:0, max:50, step:1, percentage:false,
+        callback:value => {
+          if (V.StreetLife?.races && Number.isSafeInteger(value) && value >= 0) V.StreetLife.races.completed = Math.clamp(value, 0, 50);
+        }
+      }>>
+      <<numberStepper `lanSwitch('Race wins', '夺冠次数')` $StreetLife.races.wins {
+        min:0, max:50, step:1, percentage:false,
+        callback:value => {
+          if (V.StreetLife?.races && Number.isSafeInteger(value) && value >= 0) V.StreetLife.races.wins = Math.clamp(value, 0, 50);
+        }
+      }>>
+    </div>
+  <</if>>
+  <<if $StreetLife.heist>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Heist preparation' '劫案筹备'>></span><br>
+      <label><<checkbox '$StreetLife.heist.introduced' false true autocheck>> <<lanSwitch 'Introduced' '已听过劫案风声'>></label><br>
+      <label><<checkbox '$StreetLife.heist.appointment' false true autocheck>> <<lanSwitch 'Appointment booked' '已约好碰面'>></label><br>
+      <<linkreplace `lanSwitch('Complete all heist preparations', '一键完成全部劫案筹备')`>>
+        <<run (() => {
+          const street = maplebirch.get('StreetLife');
+          const heist = V.StreetLife?.heist;
+          if (!street || !heist) return;
+          heist.preparations ??= [];
+          heist.preparation_choices ??= {};
+          for (const prep of street.heist.terms.preparations) {
+            if (!heist.preparations.includes(prep.id)) heist.preparations.push(prep.id);
+            const best = prep.options[prep.options.length - 1] ?? prep.options[0];
+            if (best) heist.preparation_choices[prep.id] = { method: best.id, quality: best.qualityMax ?? 10 };
+          }
+        })()>>
+        <<lanSwitch 'All heist preparations marked complete.' '全部劫案筹备已标记完成。'>>
+      <</linkreplace>>
+    </div>
+  <</if>>
+  <<if $StreetLife.stories>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Street stories' '街头人物线'>></span><br>
+      <<for _story_item range [
+        { id: 'landry', name: ['Landry story stage', '兰德里线阶段'] },
+        { id: 'mickey', name: ['Mickey story stage', '米奇线阶段'] },
+        { id: 'wren', name: ['Wren story stage', '伦恩线阶段'] }
+      ]>>
+        <<numberStepper `lanSwitch(_story_item.name[0], _story_item.name[1])` $StreetLife.stories[_story_item.id].stage {
+          min:0, max:4, step:1, percentage:false, values:[_story_item.id],
+          callback:(value, arr) => {
+            const story = V.StreetLife?.stories?.[arr[0]];
+            if (story && Number.isSafeInteger(value) && value >= 0) story.stage = Math.clamp(value, 0, 4);
+          }
+        }>>
+      <</for>>
+    </div>
+  <</if>>
 <</widget>>

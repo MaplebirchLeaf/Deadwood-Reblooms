@@ -1,0 +1,54 @@
+:: Deadwood Reblooms Temple Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-temple-cheats'>>
+  <<if !maplebirch.get('Temple') or !$Temple>><<exit>><</if>>
+  <<if $Temple.choir>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Temple choir' '神殿唱诗班'>></span><br>
+      <<numberStepper `lanSwitch('Singing skill', '歌艺')` $Temple.choir.singing {
+        min:0, max:1000, step:10, percentage:false,
+        callback:value => {
+          if (V.Temple?.choir && Number.isFinite(value)) V.Temple.choir.singing = Math.clamp(Math.round(value), 0, 1000);
+        }
+      }>>
+      <label>
+        <<checkbox '$Temple.choir.lead' false true autocheck>>
+        <<lanSwitch 'Lead singer' '担任领唱'>>
+      </label>
+    </div>
+  <</if>>
+  <<if $Temple.duties>>
+    <div class='settingsToggleItem'>
+      <span class='gold'><<lanSwitch 'Temple duties' '神殿值守'>></span><br>
+      <<numberStepper `lanSwitch('Duties completed', '已完成值守')` $Temple.duties.duties {
+        min:0, max:100, step:1, percentage:false,
+        callback:value => {
+          if (V.Temple?.duties && Number.isSafeInteger(value) && value >= 0) V.Temple.duties.duties = Math.clamp(value, 0, 100);
+        }
+      }>>
+      <<numberStepper `lanSwitch('Archive shelves sorted', '已整理档案次数')` $Temple.duties.archive.sorted {
+        min:0, max:100, step:1, percentage:false,
+        callback:value => {
+          if (V.Temple?.duties?.archive && Number.isSafeInteger(value) && value >= 0) V.Temple.duties.archive.sorted = Math.clamp(value, 0, 100);
+        }
+      }>>
+    </div>
+  <</if>>
+  <<if $Temple.necklace>>
+    <div class='settingsToggleItemWide'>
+      <span class='gold'><<lanSwitch 'Ivory necklace' '象牙项链'>></span><br>
+      <label><<checkbox '$Temple.necklace.known' false true autocheck>> <<lanSwitch 'Known' '已知晓线索'>></label><br>
+      <label><<checkbox '$Temple.necklace.advised' false true autocheck>> <<lanSwitch 'Advised' '已听取忠告'>></label><br>
+      <label><<checkbox '$Temple.necklace.followed_up' false true autocheck>> <<lanSwitch 'Followed up' '已跟进调查'>></label><br>
+      <label><<checkbox '$Temple.necklace.prepared' false true autocheck>> <<lanSwitch 'Prepared' '已做好准备'>></label><br>
+      <<if $Temple.necklace.returned_once>>
+        <<numberStepper `lanSwitch('Times retaken', '重夺次数')` $Temple.necklace.retaken {
+          min:0, max:20, step:1, percentage:false,
+          callback:value => {
+            if (V.Temple?.necklace && Number.isSafeInteger(value) && value >= 0) V.Temple.necklace.retaken = Math.clamp(value, 0, 20);
+          }
+        }>>
+      <</if>>
+    </div>
+  <</if>>
+<</widget>>

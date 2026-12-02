@@ -55,8 +55,11 @@ export default function CourtshipContacts(core: typeof maplebirch): void {
       Wren: {
         name: '伦恩',
         reaction: Relationships.conversation,
-        questions: ['pub', 'off_the_clock', 'chat'],
-        known: { off_the_clock: () => !!romance?.wren.state?.story },
+        questions: ['pub', 'off_the_clock', 'flirt', 'chat'],
+        known: {
+          off_the_clock: () => !!romance?.wren.state?.story,
+          flirt: () => !!romance?.wren.state?.together || (C.npc.Wren.love >= 20 && C.npc.Wren.lust >= 20)
+        },
         present: () =>
           V.location === 'underground' &&
           (street?.available ?? (!window.isPregnancyEnding() && V.exposed <= 0)) &&
@@ -67,6 +70,7 @@ export default function CourtshipContacts(core: typeof maplebirch): void {
           wrenAtPub(),
         reply: topic => {
           if (C.npc.Wren.state !== 'active' || Time.hour < 9 || Time.hour >= 23 || street?.heist.wrenAway) return;
+          if (topic === 'flirt') return C.npc.Wren.lust >= 40 ? 'backroom' : 'booth';
           if (topic === 'off_the_clock') {
             const visit = romance?.wren.state;
             return visit?.followup ? 'paid' : visit?.story === 'private' ? 'quiet' : 'honest';

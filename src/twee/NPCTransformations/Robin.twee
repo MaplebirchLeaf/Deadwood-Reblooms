@@ -25,6 +25,8 @@
         <<birdicon 'feathers'>>
       <<elseif _bird_scene is 'duet'>>
         <<birdicon 'sing'>>
+      <<elseif _bird_scene is 'face'>>
+        <<icon 'robin/hand-mirror.png'>>
       <<else>>
         <<socialiseicon>>
       <</if>>
@@ -40,11 +42,15 @@
       <<if maplebirch.get('NPCTransformations')?.robin.preen()>>
         <<pass 10>>
         <<if !$nextPassage and !$nextPassageCheck>>
-          <<npcincr Robin lust 1>><<arousal 300>>
+          <<if $robinromance is 1>>
+            <<npcincr Robin lust 1>><<arousal 300>>
+          <<else>>
+            <<npcincr Robin love 1>><<stress -3>>
+          <</if>>
           <<goto 'Deadwood Reblooms Robin Preen'>>
         <</if>>
       <</if>>
-    <</lanLink>><<glust>><<garousal>><br>
+    <</lanLink>><<if $robinromance is 1>><<glust>><<garousal>><<else>><<glove>><<lstress>><</if>><br>
   <</if>>
   <<if _bird_place is 'room' and _robin_bird?.canPractice>>
     <<set _flight_label to _robin_bird.canFly ? ['Watch Robin fly (0:15)', '去花园看罗宾飞 (0:15)'] : ['Practise gliding with Robin (0:15)', '陪罗宾练滑翔 (0:15)']>>
@@ -61,21 +67,31 @@
 <<effects>><<person1>>
 <<language>>
   <<option 'EN'>>
-    <<if $harpy gte 6>>
+    <<if previous() is 'Robin Bird Visit Sing'>>
       "I liked the last bit," Robin whispers. The bird turns its head at <<his>> voice without leaving <<his>> hand.
     <<else>>
       You sit beside Robin and listen. The bird leaves a long gap between two calls. An answer comes from the gutter. Robin looks up. "I thought it was doing both."
     <</if>>
     <br><br>
-    The bird shifts its feet. Robin smiles at you, careful not to move <<his>> hand. "I could sit here all day."
+    The bird shifts its feet.
+    <<if $robinromance is 1>>
+      Robin leans a fraction closer and smiles at you, careful not to move <<his>> hand. "I could sit here with you all day."
+    <<else>>
+      Robin smiles at you, careful not to move <<his>> hand. "It's nice just sitting here like this."
+    <</if>>
   <<option 'CN'>>
-    <<if $harpy gte 6>>
+    <<if previous() is 'Robin Bird Visit Sing'>>
       “最后那几声真好听。”罗宾小声说。小鸟偏了偏脑袋，还站在<<his>>手上。
     <<else>>
       你在罗宾身边坐下来。小鸟叫了一声，隔了好一会儿，檐沟那头才传来回应。罗宾抬起头。“我还以为两声都是它叫的。”
     <</if>>
     <br><br>
-    小鸟换了个站姿。罗宾一动不动，只冲你笑了笑。“我能在这儿坐上一整天。”
+    小鸟换了个站姿。
+    <<if $robinromance is 1>>
+      罗宾微微往你这边靠了靠，冲你笑了笑，手却一动不动。“能这样陪你坐上一整天就好了。”
+    <<else>>
+      罗宾一动不动，只冲你笑了笑。“能这样歇一会儿真好。”
+    <</if>>
 <</language>><br><br>
 <<lanLink ['Next', '继续'] 'Robin Bird Visit End'>><</lanLink>>
 
@@ -92,7 +108,16 @@
       You tell Robin you've been noticing birds more often lately. <<He>> puts <<his>> pencil down. "So you hear the one at the gutter too? It's usually here before anyone's up."
     <</if>>
     <br><br>
-    <<He>> opens the window a little. You sit with Robin until the birds go quiet.
+    <<if C.npc.Robin.dom gte 50>>
+      <<He>> opens the window without hesitating and leans an elbow on the sill.
+    <<else>>
+      <<He>> glances at you, then opens the window a little, as if making sure you won't mind the draught.
+    <</if>>
+    <<if $robinromance is 1>>
+      You sit close together until the birds outside go quiet.
+    <<else>>
+      You sit with Robin until the birds go quiet.
+    <</if>>
   <<option 'CN'>>
     <<if _robin_bird?.feather>>
       罗宾把羽毛翻过来看看，又还给你。“我窗台底下那些小得多。昨天有一只停在窗沿，我还以为它的脚卡住了。我一动，它就飞了。”
@@ -102,7 +127,16 @@
       你跟罗宾说，最近在路上总会多留意几声鸟叫。<<He>>放下笔。“檐沟那只你也听得见？它总是天还没亮透就来了，那会儿大家都还没起呢。”
     <</if>>
     <br><br>
-    罗宾把窗推开一条缝。你们一起坐着，直到外面的鸟安静下来。
+    <<if C.npc.Robin.dom gte 50>>
+      <<He>>干脆利落地推开窗，手肘搭在窗台上。
+    <<else>>
+      <<He>>看了你一眼，才小心把窗推开一条缝，生怕风吹着你。
+    <</if>>
+    <<if $robinromance is 1>>
+      你们挨在一起坐着，直到外面的鸟安静下来。
+    <<else>>
+      你们一起坐着，直到外面的鸟安静下来。
+    <</if>>
 <</language>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
 
@@ -112,22 +146,44 @@
   <<case 1>>
     <<language>>
       <<option 'EN'>>
-        Robin is rubbing <<his>> cheek. "It tickles. I thought I'd got something on my face." <<He>> turns towards the window so you can look. You can't see anything there.
+        Robin is rubbing <<his>> cheek. "It tickles. I thought I'd got something on my face."
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>> turns squarely towards the window so you can get a clear look. "See anything?"
+        <<else>>
+          <<He>> turns towards the window, a little embarrassed at asking, so you can look.
+        <</if>>
+        You can't see anything there.
         <br><br>
         Robin puts <<his>> hand down. Before long, <<he>> reaches up to rub the same spot again.
       <<option 'CN'>>
-        罗宾揉着脸颊。“这里有点痒。我还以为脸上粘了东西。”<<He>>把脸转向窗边，让你借光瞧瞧。你什么也没看见。
+        罗宾揉着脸颊。“这里有点痒。我还以为脸上粘了东西。”
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>>干脆转过脸迎着窗光，好让你看清楚。“瞧见什么了吗？”
+        <<else>>
+          <<He>>有些不好意思地把脸转向窗边，让你借光瞧瞧。
+        <</if>>
+        你什么也没看见。
         <br><br>
         罗宾放下手，过了一会儿又忍不住揉起了原来那块地方。
     <</language>>
   <<case 3>>
     <<language>>
       <<option 'EN'>>
-        Robin has undone the top button of <<his>> shirt. <<He>> pulls the collar to one side. "Can you see anything here? The seam's been bothering me all week."
+        Robin has undone the top button of <<his>> shirt.
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>> pulls the collar aside without fuss. "Can you check this for me? The seam's been bothering me all week."
+        <<else>>
+          <<He>> tugs shyly at the collar, colouring a little. "Sorry to bother you, can you see anything here? The seam's been rubbing all week."
+        <</if>>
         <br><br>
         You see a faint mark where the collar rubs. You turn it out a little. Robin drops <<his>> shoulders. "Oh. That's better."
       <<option 'CN'>>
-        罗宾解开了衬衫最上面那颗扣子。<<He>>把衣领往旁边拉了拉。“你能看看这儿吗？这道缝蹭了我一个礼拜。”
+        罗宾解开了衬衫最上面那颗扣子。
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>>大大方方地把衣领往旁边拉了拉。“帮我看看这儿？这道缝蹭了我一个礼拜。”
+        <<else>>
+          <<He>>局促地扯了扯衣领，耳根微红。“麻烦你看看这儿行吗？这道缝蹭了我一个礼拜。”
+        <</if>>
         <br><br>
         衣领蹭出了一道浅印。你帮罗宾把领口往外翻了翻。<<He>>的肩膀松了下来。“这就舒服多了。”
     <</language>>
@@ -136,22 +192,38 @@
       <<option 'EN'>>
         You move the chair out from under the desk. Robin sits sideways. A feathered tail slides clear of the chair back. Down sticks out over the collar <<he>> gave up buttoning.
         <br><br>
-        "I've got a needle somewhere," Robin says, reaching for a drawer. "I'll try letting out the seam on something old before I touch my uniform."
+        <<if C.npc.Robin.dom gte 50>>
+          "I've got a needle in the top drawer," Robin says, already reaching for it. "I'll let out the seam on an old shirt first, then fix my uniform properly."
+        <<else>>
+          "I've got a needle somewhere," Robin says softly, glancing down at <<his>> shirt. "I hope I don't ruin my uniform trying to let out the seam."
+        <</if>>
       <<option 'CN'>>
         你把椅子从桌子底下拉出来。罗宾侧身坐下，尾羽从椅背边上滑出来。那件一直敞着领口的衣服上，还冒出一圈绒羽。
         <br><br>
-        “我记得还有根缝衣针。”罗宾伸手去拉抽屉。“先找件旧衣服放一放缝吧，校服可不敢拿来练。”
+        <<if C.npc.Robin.dom gte 50>>
+          “最上面那个抽屉里有针线。”罗宾说着便伸手去拉。“我先拿旧衣服练手放一放缝，再把校服改好。”
+        <<else>>
+          “我记得还有根缝衣针。”罗宾低头看着衣服，声音轻了些。“先找件旧衣服试着放一放缝吧，真怕把校服改坏了。”
+        <</if>>
     <</language>>
   <<case 5>>
     <<language>>
       <<option 'EN'>>
         Robin has pulled the chair clear of the desk again. This time <<he>> sits with <<his>> back to the seat. "It's between my shoulders now. I keep waking up when I roll over."
         <br><br>
-        <<He>> reaches over one shoulder, stops, and puts <<his>> hand down. "Leave it for a bit? I can still finish this without scratching."
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>> reaches over one shoulder, stops, and drops <<his>> hand decisively. "It'll settle on its own. I can still finish this without scratching."
+        <<else>>
+          <<He>> reaches over one shoulder, hesitates, and looks up at you. "I'll try not to scratch. Could you stay till I finish this page?"
+        <</if>>
       <<option 'CN'>>
         罗宾又把椅子从桌边挪开了。这回<<he>>反坐着，背后空出一块。“现在是两边肩胛骨中间痒，一翻身就醒。”
         <br><br>
-        <<He>>伸手够了一下，又把手放下。“先缓一缓吧。我还能忍着不挠，把这页写完。”
+        <<if C.npc.Robin.dom gte 50>>
+          <<He>>伸手够了一下，干脆地把手收回来。“过阵子总会消停的。我忍着不挠，先把这页写完。”
+        <<else>>
+          <<He>>伸手够了一下，迟疑着抬眼看你。“我尽量不挠。你能陪我把这页写完吗？”
+        <</if>>
     <</language>>
 <</switch>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
@@ -162,11 +234,19 @@
   <<option 'EN'>>
     Robin tips the mirror towards the light. <<His>> eyes catch it, brighter than you remember. A row of fine feathers has grown along the cheekbone.
     <br><br>
-    "I thought I had fluff stuck to me." <<He>> touches one with the tip of a finger. "Good thing I didn't keep pulling at it."
+    <<if C.npc.Robin.dom gte 50>>
+      "I thought I had fluff stuck to me," <<he>> says, tilting <<his>> head to inspect the line of feathers with steady fingers. "Good thing I left it alone."
+    <<else>>
+      "I thought I had fluff stuck to me," <<he>> murmurs, flushing a little as <<his>> fingertip brushes one. "Good thing I didn't keep pulling at it."
+    <</if>>
   <<option 'CN'>>
     罗宾把镜子朝亮处转了转。<<His>>眼睛映着光，比你记得的更亮。颧骨边贴着一小排细羽。
     <br><br>
-    “我还当是粘上了什么绒毛。”<<He>>用指尖碰了碰其中一根。“还好我后来没接着拔。”
+    <<if C.npc.Robin.dom gte 50>>
+      “我还当是粘上了什么绒毛。”<<he>>偏过头，指尖稳稳地顺着那排细羽摸过去。“还好我后来没接着拔。”
+    <<else>>
+      “我还当是粘上了什么绒毛。”<<he>>小声说着，脸颊微红，指尖轻轻碰了碰其中一根。“还好我后来没接着拔。”
+    <</if>>
 <</language>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
 
@@ -177,20 +257,46 @@
   <<option 'EN'>>
     "It got caught in the blanket last night." Robin turns sideways. A folded wing shifts as <<he>> moves away from the bed. "I tried getting it back in, and the other one came out instead."
     <br><br>
-    "Just here, with the door shut, all right?" <<He>> draws the chair away from the wall.
-    <<if _robin_bird?.wings>>
-      "Show me where yours fold first?" You turn so Robin can watch. <<He>> tries it slowly, one side at a time.
+    <<if $robinromance is 1>>
+      "I wanted you to see first. Just here, with the door shut, all right?"
     <<else>>
-      "Could you hold the mirror there? I want to see what happens when I move." <<He>> tries it slowly, one side at a time.
+      "You're the only one I've told. Just here, with the door shut, all right?"
+    <</if>>
+    <<He>> draws the chair away from the wall.
+    <<if _robin_bird?.wings>>
+      <<if C.npc.Robin.dom gte 50>>
+        "Show me how yours fold," <<he>> says, squaring <<his>> shoulders. You turn so Robin can watch, and <<he>> mirrors your movement one side at a time.
+      <<else>>
+        "Show me where yours fold first?" <<he>> asks quietly. You turn so Robin can watch. <<He>> tries it slowly, one side at a time.
+      <</if>>
+    <<else>>
+      <<if C.npc.Robin.dom gte 50>>
+        "Hold the mirror there for a second. I want to get the hang of how they sit." <<He>> tests the hinge of each wing, one side at a time.
+      <<else>>
+        "Could you hold the mirror there? I want to see what happens when I move." <<He>> tries it slowly, a little flustered, one side at a time.
+      <</if>>
     <</if>>
   <<option 'CN'>>
     “昨晚有一只挂在毯子里了。”罗宾侧过身，离开床边时，一只收拢的翅膀也跟着动了一下。“我想把它收回去，另一只倒先支开了。”
     <br><br>
-    “就在屋里试吧，把门关好，行吗？”<<He>>把椅子从墙边拉开。
-    <<if _robin_bird?.wings>>
-      “能让我看看你先往哪儿收吗？”你侧过身给罗宾看。<<He>>慢慢学着试，一边一边地收拢。
+    <<if $robinromance is 1>>
+      “我想先给你看。就在屋里试吧，把门关好，行吗？”
     <<else>>
-      “镜子能帮我拿在那儿吗？我想看看自己一动，它们会怎么动。”<<He>>放慢动作，一边一边地试。
+      “我只告诉了你一个人。就在屋里试吧，把门关好，行吗？”
+    <</if>>
+    <<He>>把椅子从墙边拉开。
+    <<if _robin_bird?.wings>>
+      <<if C.npc.Robin.dom gte 50>>
+        “让我看看你是怎么收的。”<<he>>挺直背脊说。你侧过身给罗宾看，<<he>>便跟着你的动作，一边一边地收拢。
+      <<else>>
+        “能让我看看你先往哪儿收吗？”<<he>>小声问。你侧过身给罗宾看。<<He>>慢慢学着试，一边一边地收拢。
+      <</if>>
+    <<else>>
+      <<if C.npc.Robin.dom gte 50>>
+        “帮我把镜子拿在那儿，我想摸清它们怎么收着才顺手。”<<He>>试着活动翅膀，一边一边地找感觉。
+      <<else>>
+        “镜子能帮我拿在那儿吗？我想看看自己一动，它们会怎么动。”<<He>>有些手足无措地放慢动作，一边一边地试。
+      <</if>>
     <</if>>
 <</language>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
@@ -199,13 +305,31 @@
 <<effects>><<npc Robin>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Robin starts singing quietly. You know the tune and join in on the next line.
+    <<if C.npc.Robin.dom gte 50>>
+      Robin starts singing clearly, glancing over with a small smile that invites you in. You know the tune and join in on the next line.
+    <<else>>
+      Robin starts singing quietly, glancing towards you as if checking you don't mind. You know the tune and join in on the next line.
+    <</if>>
     <br><br>
-    When the song ends, Robin lets out a breath and leans against you. "Can we sit here a little longer?"
+    When the song ends, Robin lets out a breath.
+    <<if $robinromance is 1>>
+      <<He>> leans against you. "Can we sit here a little longer?"
+    <<else>>
+      <<He>> bumps <<his>> shoulder lightly against yours. "We sounded pretty good together."
+    <</if>>
   <<option 'CN'>>
-    罗宾轻声唱了起来。你认得这个调子，下一句便跟着唱了。
+    <<if C.npc.Robin.dom gte 50>>
+      罗宾清亮地唱了起来，朝你笑了一下，像是在等你接上。你认得这个调子，下一句便跟着唱了。
+    <<else>>
+      罗宾轻声唱了起来，时不时看你一眼，像是怕吵着你。你认得这个调子，下一句便跟着唱了。
+    <</if>>
     <br><br>
-    歌唱完了，罗宾舒了口气，靠在你身上。“再坐一会儿，好吗？”
+    歌唱完了，罗宾舒了口气。
+    <<if $robinromance is 1>>
+      <<He>>靠在你身上。“再坐一会儿，好吗？”
+    <<else>>
+      <<He>>轻轻用肩膀碰了碰你。“我们唱得还挺合拍的。”
+    <</if>>
 <</language>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
 
@@ -213,17 +337,37 @@
 <<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Robin sits beside you and offers you a wing. “Gently, all right? I can feel everything near the shoulder.”
+    Robin sits beside you and offers you a wing.
+    <<if C.npc.Robin.dom gte 50>>
+      "Start near the shoulder," <<he>> says, tilting the wing so you can reach easily.
+    <<else>>
+      "Gently, all right? I can feel everything near the shoulder."
+    <</if>>
     <br><br>
-    You find a feather caught beneath its neighbour and ease it free. Robin's wing gives a little shiver. <<He>> looks up at you. “My turn?”
+    You find a feather caught beneath its neighbour and ease it free. Robin's wing gives a little shiver. <<He>> looks up at you. "My turn?"
     <br><br>
-    You nod and lift your wing into <<his>> hands. When Robin's fingers brush the same spot on you, you catch <<his>> sleeve. <<He>> pauses until you lean into the touch. By the time you're done, your wings have folded over Robin's. The room has gone very quiet.
+    You nod and lift your wing into <<his>> hands.
+    <<if $robinromance is 1>>
+      When Robin's fingers brush the same spot on you, you catch <<his>> sleeve. <<He>> pauses until you lean into the touch. By the time you're done, your wings have folded over Robin's. The room has gone very quiet.
+    <<else>>
+      Robin works carefully through the tangled feathers, steadying your wing with <<his>> other hand. By the time you're both done, the room feels warm and unhurried. "Feels much lighter now," <<he>> says with a grin.
+    <</if>>
   <<option 'CN'>>
-    罗宾挨着你坐下，把一边的翅膀递过来。“轻一点，好吗？靠近肩膀那儿，一碰我就知道。”
+    罗宾挨着你坐下，把一边的翅膀递过来。
+    <<if C.npc.Robin.dom gte 50>>
+      “先从靠近肩膀这儿理吧。”<<he>>说着，把翅膀偏过来好让你顺手。
+    <<else>>
+      “轻一点，好吗？靠近肩膀那儿，一碰我就知道。”
+    <</if>>
     <br><br>
     你找到一根卡在底下的羽毛，慢慢把它拨顺。罗宾的翅膀抖了一下。<<He>>抬眼看你。“轮到我了？”
     <br><br>
-    你点点头，把翅膀抬到<<his>>手里。罗宾碰到你同一处地方时，你攥住了<<his>>袖口。<<He>>等你主动靠近，才继续替你理顺羽毛。等你们理完，两双翅膀已经叠在一起。屋里静得只听得见彼此的呼吸。
+    你点点头，把翅膀抬到<<his>>手里。
+    <<if $robinromance is 1>>
+      罗宾碰到你同一处地方时，你攥住了<<his>>袖口。<<He>>等你主动靠近，才继续替你理顺羽毛。等你们理完，两双翅膀已经叠在一起。屋里静得只听得见彼此的呼吸。
+    <<else>>
+      罗宾另一只手托着你的翅膀，细细把打结的羽毛理顺。等你们都收拾好，屋里暖融融的，谁也不急着起身。“这下轻快多了。”<<he>>笑着说。
+    <</if>>
 <</language>><br><br>
 <<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
 
@@ -235,11 +379,19 @@
       <<option 'EN'>>
         Robin hops down from the low garden wall with <<his>> wings spread. <<He>> lands in the grass, a little farther out than either of you expected.
         <br><br>
-        "Did you see that? I had time to think about putting my feet down."
+        <<if C.npc.Robin.dom gte 50>>
+          "Did you see that? Next time I'm aiming for the path."
+        <<else>>
+          "Did you see that? I had time to think about putting my feet down."
+        <</if>>
       <<option 'CN'>>
         罗宾张开翅膀，从花园的矮墙上跳下来。<<He>>落在草地上，比你们想的都远了些。
         <br><br>
-        “你看见了吗？我居然还来得及想想脚该往哪儿放。”
+        <<if C.npc.Robin.dom gte 50>>
+          “你看见了吗？下回我直接落到小径上。”
+        <<else>>
+          “你看见了吗？我居然还来得及想想脚该往哪儿放。”
+        <</if>>
     <</language>>
   <<case 2>>
     <<language>>
@@ -257,11 +409,110 @@
       <<option 'EN'>>
         Robin takes off from the grass this time. <<He>> makes it around the whole garden before landing a few steps from you.
         <br><br>
-        "I could see in through my window," <<he>> says, a little out of breath. "I left my lamp on again."
+        <<if C.npc.Robin.dom gte 50>>
+          "I could see in through my window," <<he>> says, grinning through <<his>> breathlessness. "I left my lamp on again."
+        <<else>>
+          "I could see in through my window," <<he>> says, a little out of breath. "I left my lamp on again."
+        <</if>>
       <<option 'CN'>>
         这回罗宾直接从草地上飞了起来。<<He>>绕过整个花园，落在离你几步远的地方。
         <br><br>
-        “刚才从上面能看进我的窗户，”<<he>>还在喘气。“我又忘关灯了。”
+        <<if C.npc.Robin.dom gte 50>>
+          “刚才从上面能看进我的窗户。”<<he>>一边喘气一边笑。“我又忘关灯了。”
+        <<else>>
+          “刚才从上面能看进我的窗户，”<<he>>还在喘气。“我又忘关灯了。”
+        <</if>>
     <</language>>
 <</switch>><br><br>
 <<lanLink ['Next', '继续'] 'Garden'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Bird Reaction Widgets [widget]
+<<widget 'deadwood-reblooms-robin-bird-reaction'>>
+  <<set _robin_bird to maplebirch.get('NPCTransformations')?.robin>>
+  <<if maplebirch.get('NPCTransformations') and $settings.transformAnimalEnabled and C.npc.Robin?.init is 1 and C.npc.Robin.state is 'active' and _robin_bird?.seen gte 2 and _robin_bird?.level gte 2>>
+    <<set _bird_ctx to _args[0]>>
+    <<if _bird_ctx is 'daily'>>
+      <<if !$daily.robin.birdReaction>>
+        <<set $daily.robin.birdReaction to true>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+              <<if C.npc.Robin.dom gte 50>>
+                Robin shifts <<his>> folded wings to make room on the bed and grins at you. "Come sit down."
+              <<else>>
+                Robin tucks <<his>> wings neatly behind <<him>> as you step in, a faint blush warming <<his>> cheeks.
+              <</if>>
+            <<elseif _robin_bird.level gte 4 and _robin_bird.seen gte 4>>
+              A stray tuft of down peeks from Robin's collar, and <<his>> feathered tail sways lightly behind the chair.
+            <<else>>
+              In the window light, the fine feathers along Robin's cheekbones catch a soft sheen as <<he>> looks up at you.
+            <</if>>
+            <br><br>
+          <<option 'CN'>>
+            <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+              <<if C.npc.Robin.dom gte 50>>
+                罗宾把收拢的翅膀往旁边挪了挪，在床边给你让出位置，冲你笑了一下。“过来坐吧。”
+              <<else>>
+                你走进屋时，罗宾连忙把翅膀乖乖收在身后，脸颊微微泛红。
+              <</if>>
+            <<elseif _robin_bird.level gte 4 and _robin_bird.seen gte 4>>
+              几缕细小的绒羽从罗宾的领口探出来，<<his>>身后的尾羽也跟着椅子轻轻晃动。
+            <<else>>
+              窗光映过来时，罗宾抬头看你，颧骨边那排细羽泛着一层柔和的光泽。
+            <</if>>
+            <br><br>
+        <</language>>
+      <</if>>
+    <<elseif (_bird_ctx is 'hug' or _bird_ctx is 'cuddle' or _bird_ctx is 'garden_hug') and _robin_bird.level gte 4 and _robin_bird.seen gte 4>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+            <<if $robinromance is 1>>
+              Robin's wings open slightly and draw around your back, warm and soft against your arms.
+            <<else>>
+              Robin's wings rustle softly as <<he>> tries not to crowd you, brushing warm against your sleeves.
+            <</if>>
+          <<else>>
+            Soft down brushes against your wrist beneath <<his>> collar, and <<his>> feathered tail trembles slightly behind <<him>>.
+          <</if>>
+          <br><br>
+        <<option 'CN'>>
+          <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+            <<if $robinromance is 1>>
+              罗宾的翅膀微微展开，轻柔地拢住你的后背，隔着衣袖传来暖意。
+            <<else>>
+              罗宾的翅膀轻轻簌动着，小心地避开你的手臂，羽尖还是蹭过你的袖口。
+            <</if>>
+          <<else>>
+            罗宾衣领下的绒羽软软地蹭过你的手腕，身后的尾羽也跟着轻颤了一下。
+          <</if>>
+          <br><br>
+      <</language>>
+    <<elseif (_bird_ctx is 'combat' or _bird_ctx is 'intimacy') and _robin_bird.level gte 4 and _robin_bird.seen gte 4>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+            <<if C.npc.Robin.dom gte 50>>
+              Robin's wings flare wide for balance before folding in around you both, feathers trembling with every breath.
+            <<else>>
+              Robin's wings quiver against <<his>> back, feathers ruffling as <<he>> hides <<his>> flushed face near your shoulder.
+            <</if>>
+          <<else>>
+            Robin's feathered tail fans nervously, and the fine down along <<his>> collarbone flushes warm against your skin.
+          <</if>>
+          <br><br>
+        <<option 'CN'>>
+          <<if _robin_bird.level gte 6 and _robin_bird.seen gte 6>>
+            <<if C.npc.Robin.dom gte 50>>
+              罗宾的翅膀先是张开稳住身形，随即顺势拢向你，羽片随着呼吸轻轻颤动。
+            <<else>>
+              罗宾背后的翅膀跟着轻颤，羽毛微微炸开，<<he>>把发烫的脸颊埋进你的肩窝。
+            <</if>>
+          <<else>>
+            罗宾的尾羽紧张地散开，锁骨旁那圈细绒贴在你的皮肤上，带着一阵阵热意。
+          <</if>>
+          <br><br>
+      <</language>>
+    <</if>>
+  <</if>>
+<</widget>>

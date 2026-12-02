@@ -26,3 +26,27 @@
     <</foldout>>
   <</if>>
 <</widget>>
+
+<<widget 'deadwood-reblooms-medicine-statistics'>>
+  <<set _med_mod to maplebirch.get('Resolve')?.medicine, _med_state to $Resolve?.medicine>>
+  <<if !_med_mod or !_med_state>><<exit>><</if>>
+  <<set _med_list to _med_mod.offers.filter(item => {
+    const use = _med_state.uses?.[item.id];
+    return use && (use.owned > 0 || use.dependence > 0 || use.last >= 0 || use.streak > 0 || _med_mod.active(item.id));
+  })>>
+  <<if !_med_list.length>><<exit>><</if>>
+  <<foldout false '_deadwood_medicine_foldout'>>
+    <span class='gold'><<lanSwitch 'Medicine & tolerance' '药物与耐受'>></span>
+    <<for _med_item range _med_list>>
+      <<set _med_use to _med_state.uses[_med_item.id], _med_active to _med_mod.active(_med_item.id), _med_level to _med_mod.level(_med_item.id)>>
+      <b><<= lanSwitch(_med_item.name[0], _med_item.name[1])>></b> · <<lanSwitch 'Owned: ' '余量：'>><<= _med_use.owned>>
+      <<if _med_active>> · <span class='teal'><<lanSwitch 'Active' '药效中'>> (<<= Math.max(1, Math.ceil((_med_use.until - Time.date.timeStamp) / 3600))>>h)</span><</if>><br>
+      <<if !$settings.blindStatsEnabled>>
+        <<lanSwitch 'Dependence: ' '依赖度：'>>
+        <span @class="_med_level gte 2 ? 'red' : _med_level gte 1 ? 'blue' : 'green'"><<= Math.round(_med_use.dependence)>> / 100</span>
+        <<lanSwitch ' (Tier ' '（等级 '>><<= _med_level>><<lanSwitch ')' '）'>>
+        <<if _med_use.streak gt 0>> · <<lanSwitch 'Streak: ' '连续天数：'>><<= _med_use.streak>><</if>><br>
+      <</if>>
+    <</for>>
+  <</foldout>>
+<</widget>>

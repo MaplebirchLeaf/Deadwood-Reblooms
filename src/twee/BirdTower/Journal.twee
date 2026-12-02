@@ -1,0 +1,48 @@
+:: Deadwood Reblooms Bird Tower Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-birdtower-journal'>>
+  <<set _journal_tower to maplebirch.get('BirdTower')>>
+  <<if !_journal_tower or !$BirdTower?.seen>><<exit>><</if>>
+  <<set _tower_chicks to _journal_tower.count>>
+  <<set _other_nest_count to _journal_tower.at('otherNest').length>>
+  <<set _other_nest_level to $bird?.upgrades?.otherNest ?? 0>>
+  <<if _tower_chicks is 0 and $BirdTower.nest.windbreak is 'unseen' and !$BirdTower.nest.hinted and _other_nest_level lte 0 and !$BirdTower.ring.kept and !$BirdTower.ring.hint and !$BirdTower.ring.taken>><<exit>><</if>>
+  <<if $BirdTower.nest.windbreak is 'planned'>>
+    <li><<lanSwitch 'The chicks could use a windbreak at the tower. Gather 2 wood and 1 fabric to build one.' '小鹰在塔顶需要挡风的地方。凑齐 2 份木材和 1 份布料，就能搭起挡风栖台。'>></li>
+  <<elseif $BirdTower.nest.windbreak is 'built'>>
+    <li>
+      <<lanSwitch 'The windbreak at the tower is built.' '鹰塔上的挡风栖台已经搭好了。'>>
+      <<if $BirdTower.nest.auto_feed>>
+        <<lanSwitch ' The Great Hawk shares meat there automatically when returning.' ' 巨鹰回巢时会自动在栖台下分肉。'>>
+      <</if>>
+    </li>
+  <</if>>
+  <<if _other_nest_level gt 0>>
+    <li>
+      <<lanSwitch 'The new nest is built' '新巢已经搭好'>><<if _other_nest_count gt 0>><<lanSwitch ' (' '（'>><<= _other_nest_count>> <<lanSwitch 'chicks living there).' '只小鹰住在那里）。'>><<else>><<lanSwitch '.' '。'>><</if>>
+    </li>
+  <<elseif $BirdTower.nest.hinted>>
+    <li><<lanSwitch 'The tower is getting crowded. You can build a new nest from the tower build menu.' '高塔快住不下了。可以在筑巢菜单里动手搭一个新巢。'>></li>
+  <</if>>
+  <<if $BirdTower.ring.hint is 1>>
+    <li><<lanSwitch 'The orphan chick has a keepsake ring waiting for you to see back at the nest.' '孤儿小鹰留着一枚纪念戒指，等你回巢时查看。'>></li>
+  <<elseif $BirdTower.ring.hint is 2 or $BirdTower.ring.taken>>
+    <li><<lanSwitch 'You took the antique gold ring from the moor nest. Winter at the museum may want to inspect it.' '你从荒原的鹰巢带回了古董金戒指。博物馆的温特或许会想看看。'>></li>
+  <<elseif $BirdTower.ring.kept gt 0>>
+    <li><<lanSwitch 'You left the keepsake ring with the orphan chick at the nest.' '你把纪念戒指留给了巢里的孤儿小鹰。'>></li>
+  <</if>>
+  <<if _tower_chicks gt 0 or $BirdTower.seen.subadult or $BirdTower.seen.immature>>
+    <li>
+      <<if !$BirdTower.seen.subadult>>
+        <<lanSwitch 'First flight: not yet witnessed. Keep caring for the chicks as they grow into subadults.' '初次飞行：尚未见证。继续照料小鹰，等它们长到亚成鸟阶段。'>>
+      <<elseif !$BirdTower.seen.immature>>
+        <<lanSwitch 'First flight witnessed. First hunt: waiting for a young hawk to reach the immature stage.' '已见证初次飞行。初次狩猎：等待小鹰进入离巢前阶段。'>>
+      <<else>>
+        <<lanSwitch 'You have witnessed both the chicks’ first flight and their first hunt.' '你已经见证过小鹰的初次飞行，也陪它们完成过初次狩猎。'>>
+      <</if>>
+    </li>
+  <</if>>
+  <<if _journal_tower.party.length gt 0>>
+    <li><<lanSwitch 'Chicks currently out hunting: ' '当前随行狩猎的小鹰：'>><<= _journal_tower.party.length>></li>
+  <</if>>
+<</widget>>

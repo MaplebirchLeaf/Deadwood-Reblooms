@@ -101,23 +101,23 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
       'Asylum Depths Mirror 4 Willpower': [
         {
           // 沿用原版意志结果与选择文字，在离开清醒结局时结算。
-          srcmatch: /<<link \[\[[^|]+\|Asylum Depths Mirror 4 3\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<deadwood-reblooms-psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<if $Resolve.sanity lt 1000>><<gsanity>><</if>><<ggdread>><</if>>',
+          srcmatch: /(\|Asylum Depths Mirror 4 3\]\]>>)(\s*<<endevent>>\s*<<\/link>>)/,
+          to: '$1<<deadwood-reblooms-psyche-mirror>>$2<<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<if $Resolve.sanity lt 1000>><<gsanity>><</if>><<ggdread>><</if>>',
           expected: 1
         }
       ],
       'Asylum Depths Mirror 4 Dance': [
         {
-          srcmatch: /<<link \[\[[^|]+\|Asylum Depths Mirror 4 3\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Next", "继续"] "Asylum Depths Mirror 4 3">><<deadwood-reblooms-psyche-mirror>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<lsanity>><<ggfascination>><</if>>',
+          srcmatch: /(\|Asylum Depths Mirror 4 3\]\]>>)(\s*<<endevent>>\s*<<\/link>>)/,
+          to: '$1<<deadwood-reblooms-psyche-mirror>>$2<<if maplebirch.get("Resolve")?.active and !$Resolve.mirror>><<lsanity>><<ggfascination>><</if>>',
           expected: 1
         }
       ],
       'Gwylan Hypnosis Insight Wake': [
         {
           // 共用洞察各条支线的实际完成入口，重绘与读档不触发恢复。
-          srcmatch: /<<link \[\[[^|]+\|Gwylan Hypnosis End\]\]>><<endevent>><<\/link>>/,
-          to: '<<lanLink ["Go back in the shop", "回商店里"] "Gwylan Hypnosis End">><<deadwood-reblooms-psyche-insight>><<endevent>><</lanLink>><<if maplebirch.get("Resolve")?.active and $Resolve.insight isnot Time.date.timeStamp>><<if $Resolve.mood gt 0>><<llldread>><<elseif $Resolve.mood lt 0>><<lllfascination>><</if>><</if>>',
+          srcmatch: /(\|Gwylan Hypnosis End\]\]>>)(\s*<<endevent>>\s*<<\/link>>)/,
+          to: '$1<<deadwood-reblooms-psyche-insight>>$2<<if maplebirch.get("Resolve")?.active and $Resolve.insight isnot Time.date.timeStamp>><<if $Resolve.mood gt 0>><<llldread>><<elseif $Resolve.mood lt 0>><<lllfascination>><</if>><</if>>',
           expected: 1
         }
       ]

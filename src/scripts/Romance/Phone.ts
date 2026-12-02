@@ -116,7 +116,12 @@ export default function Phone(core: typeof maplebirch): void {
         track: () => V.Romance.whitney.music_day >= 0,
         flirt: () => V.whitneyromance === 1 && window.isLoveInterest('Whitney')
       },
-      present: () => V.passage === 'Deadwood Reblooms Whitney Music' && whitney.available && V.Romance.whitney.music_day === Time.days && V.NPCList[0]?.fullDescription === 'Whitney',
+      present: () =>
+        whitney.available &&
+        V.NPCList[0]?.fullDescription === 'Whitney' &&
+        ((V.passage === 'Deadwood Reblooms Whitney Music' && V.Romance.whitney.music_day === Time.days) ||
+          V.passage === 'Deadwood Reblooms Whitney Room' ||
+          (V.passage === 'Whitney Park' && V.location === 'park')),
       reply: topic => {
         if (!whitney.available || Time.schoolTime || Time.hour < 9 || Time.hour >= 23) return;
         if (topic === 'flirt') {
@@ -182,6 +187,8 @@ export default function Phone(core: typeof maplebirch): void {
     { widget: 'deadwood-reblooms-phone-flirt-kylar', passage: 'Manor Kylar Room' },
     { widget: 'deadwood-reblooms-phone-flirt-robin', passage: ['Robin Options', "Robin's Room Entrance"] },
     { widget: 'deadwood-reblooms-phone-flirt-sydney', passage: 'Deadwood Reblooms Sirris Estate Hall' },
-    { widget: 'deadwood-reblooms-phone-flirt-whitney', passage: 'Deadwood Reblooms Whitney Music' }
+    { widget: 'deadwood-reblooms-phone-flirt-whitney', passage: ['Deadwood Reblooms Whitney Music', 'Deadwood Reblooms Whitney Room', 'Whitney Park'] },
+    { widget: 'deadwood-reblooms-phone-flirt-mason', passage: 'Deadwood Reblooms Mason Date Story End' },
+    { widget: 'deadwood-reblooms-phone-flirt-wren', passage: ['Smuggler Pub Wren', 'Smuggler Pub Wren Approach', 'Deadwood Reblooms Wren Date Story End'] }
   );
 }

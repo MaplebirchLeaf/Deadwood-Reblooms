@@ -169,7 +169,8 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     'storyinit'
   );
 
-  const argument = (value: unknown) => JSON.stringify(value) ?? 'undefined';
+  // SugarCube 的 JSON.stringify 会把 undefined 编成存档数组，不能直接用作宏参数。
+  const argument = (value: unknown) => (value === undefined ? 'undefined' : JSON.stringify(value));
   // 快捷宏负责两只手，通用宏负责实际存取和刷新。
   for (const [name, widget] of [
     ['handheldstrip', () => '<<generalStrip "handheld_left">>'],

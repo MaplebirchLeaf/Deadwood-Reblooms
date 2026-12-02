@@ -27,15 +27,38 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
           applybefore: '<<deadwood-reblooms-robin-bird "song">>',
           expected: 1
         }
-      ]
+      ],
+      'Robin Hug': [{ srcmatch: /<<robinhug(?=[\s>])/, applybefore: '<<deadwood-reblooms-robin-bird-reaction "hug">>', expected: 1 }],
+      'Robin Hug Cuddle': [{ src: '<<robinoptions>>', applybefore: '<<deadwood-reblooms-robin-bird-reaction "cuddle">>', expected: 1 }],
+      'Garden Robin Hug': [{ srcmatch: /<<link \[\[[^|\]\r\n]+\|Garden Flowers\]\]>>/, applybefore: '<<deadwood-reblooms-robin-bird-reaction "garden_hug">>', expected: 1 }],
+      'Bed Robin Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to 0>>/, applybefore: '\n\t<<deadwood-reblooms-robin-bird-reaction "combat">>\n', expected: 1 }],
+      'Robin Room Bed Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to 0>>/, applybefore: '\n\t<<deadwood-reblooms-robin-bird-reaction "combat">>\n', expected: 1 }],
+      'Temple Sydney': [{ src: '<<sydneyOptions>>', applybefore: '<<deadwood-reblooms-sydney-tf-reaction "temple">>', expected: 1 }],
+      'Sydney Temple Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to -10>>/, applybefore: '\n\t<<deadwood-reblooms-sydney-tf-reaction "combat">>\n', expected: 1 }],
+      'Sydney Temple Pure Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to -10>>/, applybefore: '\n\t<<deadwood-reblooms-sydney-tf-reaction "combat">>\n', expected: 1 }],
+      'Sydney Temple Corrupt Sex': [{ src: '<<set $NPCList[0].condom to false>>', applyafter: '\n\t<<deadwood-reblooms-sydney-tf-reaction "combat">>', expected: 1 }],
+      'Sydney Peek Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to -10>>/, applybefore: '\n\t<<deadwood-reblooms-sydney-tf-reaction "combat">>\n', expected: 1 }],
+      'Sydney Crawl Sex': [{ srcmatch: /<<\/if>>\s*<<set \$enemyanger to -10>>/, applybefore: '\n\t<<deadwood-reblooms-sydney-tf-reaction "combat">>\n', expected: 1 }]
     },
     widgetPassage: {
       'Widgets Robin': [
+        {
+          srcmatch: /<<if \$(?:robinPostMortem|robin\.reunion\.pcCanTellAboutUb)>>/,
+          applybefore: '<<if $passage is "Robin\'s Room Entrance">><<deadwood-reblooms-robin-bird-reaction "daily">><</if>>\n\t\t',
+          expected: 1
+        },
         { src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-robin-bird "room">>', expected: 1 },
         {
           srcmatch: /\|Robin Harpy\]\]>>(?=\s*<<pass 20>>)/g,
           applyafter: '<<if maplebirch.get("NPCTransformations")?.robin.sing()>><<npcincr Robin trauma -1>><</if>>',
           expected: 2
+        }
+      ],
+      'Widgets Sydney': [
+        {
+          srcmatch: /<<widget ["']sydneyLibrary["']>>\s*<<npc ["']Sydney["']>><<person1>>\s*<<run statusCheck\(["']Sydney["']\)>>/,
+          applyafter: '\n\t<<deadwood-reblooms-sydney-tf-reaction "library">>',
+          expected: 1
         }
       ],
       'Widgets Temple': [

@@ -15,16 +15,107 @@
 <<widget 'deadwood-reblooms-sydney-angelic'>>
   <<deadwood-reblooms-sydney-fall>>
   <!-- 悉尼自身的天使能力，直接读取当前形态，不另存玩家特质或派生标记。 -->
-  <<if maplebirch.get('NPCTransformations') and $settings.transformDivineEnabled and $combat is 1 and $consensual is 1 and $trauma gt 0 and C.npc.Sydney?.init is 1 and C.npc.Sydney.state is 'active' and maplebirch.npc.Transformation.level('Sydney', 'angel') gte 6>>
-    <!-- 沿用原版创伤结算，保留下限、创伤状态和幻觉的更新。 -->
-    <<trauma `-$trauma`>>
-    <span class="green"><<language>>
-      <<option 'EN'>>
-        Sydney's gentle warmth lingers against your skin, steady and bright. For a moment, the fear and pain feel miles away.
-      <<option 'CN'>>
-        悉尼身上温和而明亮的暖意久久贴在你的皮肤上。有那么一瞬，那些恐惧与伤痛仿佛退到了很远的地方。
-    <</language>></span><<lltrauma>>
-    <br><br>
+  <<if maplebirch.get('NPCTransformations') and $settings.transformDivineEnabled and $combat is 1 and C.npc.Sydney?.init is 1 and C.npc.Sydney.state is 'active'>>
+    <<set $_tf to maplebirch.npc.Transformation>>
+    <<set $_form to $_tf.type('Sydney')>>
+    <<set $_level to $_form ? $_tf.level('Sydney', $_form) : 0>>
+    <<if $consensual is 1 and $trauma gt 0 and $_form is 'angel' and $_level gte 6>>
+      <!-- 沿用原版创伤结算，保留下限、创伤状态和幻觉的更新。 -->
+      <<trauma `-$trauma`>>
+      <span class="green"><<language>>
+        <<option 'EN'>>
+          Sydney's gentle warmth lingers against your skin, steady and bright. For a moment, the fear and pain feel miles away.
+        <<option 'CN'>>
+          悉尼身上温和而明亮的暖意久久贴在你的皮肤上。有那么一瞬，那些恐惧与伤痛仿佛退到了很远的地方。
+      <</language>></span><<lltrauma>>
+      <br><br>
+    <</if>>
+    <<if ($_form is 'angel' and $_level gte 4) or ($_form is 'fallen' and $_level gte 1) or ($_form is 'demon' and $_level gte 2)>>
+      <<set $_demon_build to $_form is 'demon' ? $_tf.get('Sydney', 'demon').build : 0>>
+      <<language>>
+        <<option 'EN'>>
+          <<if $_form is 'angel'>>
+            <<if $_level gte 6>>
+              Sydney's wings tremble and flare wide at <<his>> climax, scattering a soft shimmer above your shoulders as <<his>> halo glows bright.
+              <<if C.npc.Sydney.dom gte 50>>
+                <<He>> folds a wing closer around you, breathing hard. "Stay right here," <<he>> murmurs, steadying <<his>> breath.
+              <<else>>
+                <<He>> hides <<his>> flushed face near your neck as <<his>> feathers slowly settle. "I... I didn't mean for them to open like that."
+              <</if>>
+            <<else>>
+              The halo above Sydney's head flares briefly in the dimness, warming the air between you as <<he>> shudders.
+            <</if>>
+          <<elseif $_form is 'fallen'>>
+            Sydney's dark wings shudder against <<his>> back, the cracked halo flickering dimly as <<he>> catches <<his>> breath.
+            <<if _sydneyStatus.includes('corrupt')>>
+              <<He>> lets out a shaky laugh, brushing a stray dark feather from your cheek. "Guess even these still answer when you touch me."
+            <<else>>
+              <<He>> pulls <<his>> wings tight around <<himself>>, looking down with a quiet flush. "Even like this, I couldn't hold back."
+            <</if>>
+          <<else>>
+            <<if $_level gte 6 and $_demon_build gte 90>>
+              As Sydney peaks, <<his>> membrane wings snap wide and <<his>> tail coils tight around your waist, refusing to let you pull away.
+              <<if C.npc.Sydney.dom gte 50>>
+                "Don't move," <<he>> rasps, <<his>> eyes bright and dark as <<his>> horns graze near your temple. "Take all of it."
+              <<else>>
+                <<He>> gasps against your shoulder, <<his>> tail tightening of its own accord while <<his>> wings quiver. "Ah... my tail won't let go..."
+              <</if>>
+            <<elseif $_level gte 6>>
+              Sydney's horns catch the light and <<his>> membrane wings flare behind <<him>>, <<his>> tail lashing once against your thigh as <<he>> finishes.
+            <<elseif $_level gte 4>>
+              Sydney's tail curls firmly around your wrist at climax while <<his>> horns dip close to your brow.
+              <<if C.npc.Sydney.dom gte 50>>
+                "You like making them react like that, don't you?" <<he>> breathes, smiling through the flush.
+              <<else>>
+                "S-sorry, my tail moved on its own," <<he>> whispers, ears burning.
+              <</if>>
+            <<else>>
+              Sydney's small horns warm against <<his>> hair as <<he>> shudders through <<his>> climax, <<his>> breath catching sharply.
+            <</if>>
+          <</if>>
+        <<option 'CN'>>
+          <<if $_form is 'angel'>>
+            <<if $_level gte 6>>
+              悉尼达到顶峰时，身后的羽翼轻轻震颤着张开，头顶的光环泛起柔和的光晕。
+              <<if C.npc.Sydney.dom gte 50>>
+                <<He>>将一侧翅膀往你身前拢了拢，呼吸还未平复。“别急着动，”<<he>>低声道，“再靠一会儿。”
+              <<else>>
+                羽毛缓缓落回原处，<<he>>把发烫的脸埋在你颈侧。“我……我没想让它们一下子全展开的。”
+              <</if>>
+            <<else>>
+              悉尼头顶的光环在微暗中轻闪了一下，伴着<<his>>的轻颤，周身的空气都暖了几分。
+            <</if>>
+          <<elseif $_form is 'fallen'>>
+            悉尼背后的黑羽跟着微微一抖，那圈黯淡的光环也晃了晃，随后<<he>>才缓缓喘匀了气。
+            <<if _sydneyStatus.includes('corrupt')>>
+              <<He>>轻笑一声，替你拂开沾在脸颊边的黑色羽毛。“看来就算变成这样，被你碰了还是会失控。”
+            <<else>>
+              <<He>>把翅膀往身前收紧，垂着眼，耳根泛红。“就算成了这副模样，我还是没忍住。”
+            <</if>>
+          <<else>>
+            <<if $_level gte 6 and $_demon_build gte 90>>
+              悉尼攀上高潮的那一刻，背后的蝠翼骤然张开，尾巴更是牢牢缠住你的腰，丝毫不肯松开。
+              <<if C.npc.Sydney.dom gte 50>>
+                “别躲，”<<he>>哑着声贴近，双角几乎擦过你的鬓角，“全部接住。”
+              <<else>>
+                <<He>>伏在你肩头轻喘，尾巴却不受控制地越缠越紧，双翼也在轻颤。“唔……尾巴自己收不回去了……”
+              <</if>>
+            <<elseif $_level gte 6>>
+              悉尼头顶的双角在光下泛着微光，身后的蝠翼跟着展开，尾巴也在<<he>>释放时重重扫过你的大腿。
+            <<elseif $_level gte 4>>
+              悉尼的尾巴在顶峰时顺势勾住你的手腕，双角也跟着低垂着凑近你的额前。
+              <<if C.npc.Sydney.dom gte 50>>
+                “你很喜欢看它们这样起反应吧？”<<he>>喘着气，红着脸朝你笑了一下。
+              <<else>>
+                “抱、抱歉，尾巴自己缠上去了……”<<he>>小声嘀咕着，耳朵尖红得厉害。
+              <</if>>
+            <<else>>
+              悉尼发间的短角微微发烫，随着高潮的余韵，<<his>>呼吸猛地一滞。
+            <</if>>
+          <</if>>
+      <</language>>
+      <br><br>
+    <</if>>
   <</if>>
 <</widget>>
 
@@ -74,5 +165,178 @@
       <</if>>
       <<set $_angel.day to $_day>>
     <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-tf-reaction'>>
+  <<if maplebirch.get('NPCTransformations') and $settings.transformDivineEnabled and C.npc.Sydney?.init is 1 and C.npc.Sydney.state is 'active'>>
+    <<set $_tf to maplebirch.npc.Transformation>>
+    <<set $_form to $_tf.type('Sydney')>>
+    <<set $_level to $_form ? $_tf.level('Sydney', $_form) : 0>>
+    <<if ($_form is 'angel' and $_level gte 4) or ($_form is 'fallen' and $_level gte 1) or ($_form is 'demon' and $_level gte 2)>>
+      <<set $_ctx to _args[0]>>
+      <<set $_show to false>>
+      <<if $_ctx is 'library'>>
+        <<if !$daily.sydney.tfReactionLibrary>><<set $daily.sydney.tfReactionLibrary to true, $_show to true>><</if>>
+      <<elseif $_ctx is 'temple'>>
+        <<if !$daily.sydney.tfReactionTemple>><<set $daily.sydney.tfReactionTemple to true, $_show to true>><</if>>
+      <<elseif $_ctx is 'dorm'>>
+        <<if !$daily.sydney.tfReactionDorm>><<set $daily.sydney.tfReactionDorm to true, $_show to true>><</if>>
+      <<elseif $_ctx is 'work' or $_ctx is 'combat'>>
+        <<set $_show to true>>
+      <</if>>
+      <<if $_show>>
+        <<run statusCheck('Sydney')>>
+        <<language>>
+          <<option 'EN'>>
+            <<if $_ctx is 'library'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  Sydney shifts in the chair behind the rental counter, keeping <<his>> folded wings tucked neatly out of the aisle while a faint halo warms the air above <<his>> hair.
+                <<else>>
+                  The soft halo above Sydney's head catches the library lamp as <<he>> adjusts <<his>> glasses.
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                Sydney keeps <<his>> dark wings drawn tight behind the counter chair, glancing around to make sure no other students are staring at the dim halo above <<him>>.
+              <<else>>
+                <<if $_level gte 4>>
+                  Sydney's tail curls quietly around the leg of <<his>> stool behind the counter while <<he>> tries to keep <<his>> horns from catching the overhead lamp's glare.
+                <<else>>
+                  Sydney adjusts <<his>> ponytail self-consciously, trying to hide the small horns emerging through <<his>> hair.
+                <</if>>
+              <</if>>
+              <<if C.npc.Sydney.dom gte 50>>
+                <<He>> meets your gaze steadily, undisturbed by how close you are looking.
+              <<else>>
+                <<He>> notices you looking and ducks <<his>> head behind a stack of return cards.
+              <</if>>
+            <<elseif $_ctx is 'temple'>>
+              <<if $_form is 'angel'>>
+                In the quiet light of the sanctuary, Sydney's halo glows with a calm steadiness<<if $_level gte 6>>, and <<his>> white wings rest softly behind <<his>> shoulders<</if>>.
+              <<elseif $_form is 'fallen'>>
+                Sydney bows <<his>> head in prayer, <<his>> dark feathers rustling softly against the pew beneath a faint, fractured halo.
+              <<else>>
+                Sydney keeps <<his>> robes drawn close in the temple light, though <<his>> horns<<if $_level gte 4>> and restless tail<</if>> refuse to stay wholly hidden.
+              <</if>>
+              <<if _sydneyStatus.includes('corrupt')>>
+                <<He>> offers you a crooked, knowing smile over <<his>> clasped hands.
+              <<elseif _sydneyStatus.includes('pure')>>
+                <<He>> folds <<his>> hands tighter, looking both earnest and quietly aware of your eyes on <<him>>.
+              <</if>>
+            <<elseif $_ctx is 'dorm' or $_ctx is 'work'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  Sydney carefully tucks <<his>> white wings aside so they won't brush the shelves or robes as <<he>> moves.
+                <<else>>
+                  A soft glow from Sydney's halo lingers beside <<him>> as <<he>> works.
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                A loose dark feather drifts from Sydney's wing before <<he>> catches it and tucks it away with a quiet sigh.
+              <<else>>
+                <<if $_level gte 4>>
+                  Sydney's tail flicks against <<his>> robe hem, and <<he>> tilts <<his>> head carefully to keep <<his>> horns clear of the doorway.
+                <<else>>
+                  Sydney's hand brushes <<his>> hair where the small horns sit, a faint flush rising on <<his>> cheeks.
+                <</if>>
+              <</if>>
+            <<elseif $_ctx is 'combat'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  Sydney's white wings spread slightly behind <<him>> as you draw close, <<his>> halo warming the space between you.
+                <<else>>
+                  Sydney's halo brightens softly as <<his>> breathing quickens against yours.
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                Sydney's dark wings open half-way, trembling slightly as <<he>> pulls you nearer beneath the dim halo.
+              <<else>>
+                <<if $_level gte 4>>
+                  Sydney's tail slips out from beneath <<his>> clothes to coil lightly around your leg<<if $_level gte 6>>, while <<his>> membrane wings stretch behind <<him>><</if>>.
+                <<else>>
+                  Sydney's horns catch the dim light as <<he>> leans in, <<his>> eyes dark with anticipation.
+                <</if>>
+              <</if>>
+              <<if C.npc.Sydney.dom gte 50>>
+                <<He>> doesn't hesitate to let them brush against you.
+              <<else>>
+                <<He>> shivers at the sudden contact, glancing at you shyly.
+              <</if>>
+            <</if>>
+          <<option 'CN'>>
+            <<if $_ctx is 'library'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  悉尼在借书台后的椅子上挪了挪，把收拢的羽翼规规矩矩藏在桌后，头顶那圈柔和的光环却静静亮着。
+                <<else>>
+                  悉尼抬手扶了扶眼镜，头顶那道柔和的光环在图书馆的灯光下微微一闪。
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                悉尼把黑色的羽翼紧紧收在椅背后面，时不时环顾四周，生怕别的同学注意到自己头顶那圈黯淡的光环。
+              <<else>>
+                <<if $_level gte 4>>
+                  悉尼的尾巴在柜台后悄悄绕住凳腿，同时小心偏着头，免得头顶的双角在吊灯下太过显眼。
+                <<else>>
+                  悉尼有些不自在地按了按马尾，想遮住发间冒出来的短角。
+                <</if>>
+              <</if>>
+              <<if C.npc.Sydney.dom gte 50>>
+                察觉到你的视线，<<he>>坦然地迎上你的目光，神色镇定。
+              <<else>>
+                一发现你在看，<<he>>便红着耳根把脸低到了借书卡后面。
+              <</if>>
+            <<elseif $_ctx is 'temple'>>
+              <<if $_form is 'angel'>>
+                在圣堂静谧的光线里，悉尼头顶的光环透着安宁的光晕<<if $_level gte 6>>，洁白的羽翼也安静地垂在肩后<</if>>。
+              <<elseif $_form is 'fallen'>>
+                悉尼低头祈祷，黯淡光环下的黑色羽翼在长椅旁发出一声轻响。
+              <<else>>
+                悉尼在神殿里尽量把修道袍拢紧，可头顶的双角<<if $_level gte 4>>和不安分的尾巴<</if>>还是藏不住。
+              <</if>>
+              <<if _sydneyStatus.includes('corrupt')>>
+                <<He>>交握着双手，隔着祷词朝你露出一抹心照不宣的笑。
+              <<elseif _sydneyStatus.includes('pure')>>
+                <<He>>把手攥得更紧了些，神情虔诚，却还是悄悄在意着你的视线。
+              <</if>>
+            <<elseif $_ctx is 'dorm' or $_ctx is 'work'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  悉尼小心地把白色羽翼往身侧收拢，免得走动时蹭到架子或修道袍。
+                <<else>>
+                  悉尼忙碌时，头顶那道柔和的光环一直静静照在<<his>>身侧。
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                一片黑色的羽毛从悉尼的翼尖滑落，<<he>>连忙接住收好，轻轻叹了口气。
+              <<else>>
+                <<if $_level gte 4>>
+                  悉尼的尾巴轻轻扫过袍角，经过门框时还得特意偏一偏头，免得双角磕着。
+                <<else>>
+                  悉尼伸手碰了碰发间的短角，脸颊微微泛起一丝热意。
+                <</if>>
+              <</if>>
+            <<elseif $_ctx is 'combat'>>
+              <<if $_form is 'angel'>>
+                <<if $_level gte 6>>
+                  你贴近时，悉尼背后的白翼随之微微张开，光环洒下的暖意笼罩在你们之间。
+                <<else>>
+                  随着悉尼贴着你的呼吸加快，<<his>>头顶的光环也跟着亮了几分。
+                <</if>>
+              <<elseif $_form is 'fallen'>>
+                悉尼身后的黑翼半展着轻颤，在黯淡的光环下把你拉近了些。
+              <<else>>
+                <<if $_level gte 4>>
+                  悉尼的尾巴从衣物下探出来，轻轻缠上你的腿<<if $_level gte 6>>，身后的蝠翼也随之舒展开来<</if>>。
+                <<else>>
+                  悉尼倾身凑近，发间的双角在微光中若隐若现，眼底满是按捺不住的期待。
+                <</if>>
+              <</if>>
+              <<if C.npc.Sydney.dom gte 50>>
+                <<He>>毫不避讳地任由它们蹭在你身上。
+              <<else>>
+                突如其来的触碰让<<he>>轻颤了一下，羞怯地抬眼看你。
+              <</if>>
+            <</if>>
+        <</language>>
+        <br><br>
+      <</if>>
+    <</if>>
   <</if>>
 <</widget>>

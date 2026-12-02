@@ -1,6 +1,6 @@
 ### Start at the hawk tower
 
-Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Tower Expansion adds growth events, personalities, feeding and joint hunts; visit the tower or perch to trigger the next growth event.
+Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Tower Expansion adds growth events, personalities, feeding, a second nest and joint hunts. Visit the tower or perch to trigger the next growth event.
 
 | Age          | Stage                                               |
 | ------------ | --------------------------------------------------- |
@@ -10,25 +10,28 @@ Earn the Great Hawk's trust, then hatch and raise chicks at the tower. Bird Towe
 | 65–89 days   | Learning to fly                                     |
 | From 90 days | Learning to hunt alone and preparing for a new nest |
 
-### Care for your chicks
+### Care for your chicks and the windbreak
 
-- **Daily feeding**: check daily activities and hunger when viewing your children, then feed them lurkers brought to the tower.
+- **Daily feeding**: check daily activities and hunger, then feed chicks lurkers brought to the tower.
   - **Nestlings**: 1 lurker feeds all chicks.
-  - **After fledging**: each needs 2 meals a day (feed one or divide evenly, and return with more if short).
-  - **Independent hunters**: no longer need daily feeding.
-- **Growth & size**: regular feeding maintains growth, while extra meals help increase size. Moulting, first flight and first hunt follow age; return another day if weather or the Great Hawk's state delays an event.
+  - **After fledging**: each needs 2 meals a day (feed one or divide evenly).
+  - **Independent hunters**: no longer need daily feeding, though extra meals help increase size.
+- **Windbreak**: return in the rain with the Great Hawk and hatched chicks at the nest to spot it. Patch the roof holes first, then build it under **Improve the tower** with 2 wood and 1 fabric.
+- **Windbreak care**: feed chicks there, sit with them for 10 minutes daily, or leave 1 meal with the Great Hawk to serve once a day from nest stock when home and able.
 
-### Personality and hunting
+### Personality, first flight, first hunt and second nest
 
-- **Personality** (at 65 days): changes dialogue and hunting reactions.
-  - **Clumsy**: favours rubbish
-  - **Sympathetic**: favours general exploration
-  - **Clever**: favours valuables
-  - **Dominant**: favours lurkers
-- **Hunting**: chicks venture onto the moor alone (solo hunts progress only while you are at the tower, moor or castle, so pass the time with short activities). You may meet them deep on the moor, or let a child join your solo hunt—watch for events and divide loot on return.
-- **Falconer**: gained after guiding chicks through first flight and first hunt; grants +1 loot capacity when a chick joins you.
-- **New nest**: build and upgrade the new nest from the upgrade menu when offered.
-- **Windbreak**: return in the rain with the Great Hawk and hatched chicks at the nest to spot the windbreak. Patch the roof holes first, then build it under **Improve the tower** with 2 wood and 1 fabric. You can feed chicks there, sit with them for 10 minutes daily, or leave 1 meal with the Great Hawk to serve once a day from nest stock when home and able (if stock is short, it waits).
+- **Personality (at 65 days)**: shapes dialogue and hunting reactions across Clumsy (rubbish), Sympathetic (general exploration), Clever (valuables) and Dominant (lurkers).
+- **First flight and first hunt**: moulting, first flight and first hunt follow age. Return another day if weather or the Great Hawk's state delays them. Guiding chicks through both grants **Falconer** (+1 loot capacity when a chick joins you).
+- **Second nest**: build and upgrade the new nest from the upgrade menu once offered, giving older chicks their own roost for hunts.
+
+### Moor hunts, hunting parties and the orphan ring
+
+- **Solo hunts and moor encounters**: independent chicks hunt on the moor, though solo-hunt timers only advance while you are at the tower, moor or castle. You may also run into them deep on the moor.
+- **Hunting parties**: outside a blood moon, invite an available party from the second nest once daily to join your hunt, watch for random events and divide loot on return.
+- **Orphan ring**: once you have found the orphan nest and have the orphan chick in your hunting party, a gold ring event can trigger in hunt loot.
+  - Claim it as a museum antique for <span class="gold">£3,000</span>.
+  - Or keep and gift it as a toy for the chick.
 
 Check **Statistics → Mod statistics → Bird Tower** for hatched chicks, first flight, first hunt and the new nest.
 

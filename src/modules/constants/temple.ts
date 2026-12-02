@@ -5,20 +5,20 @@ import { DEFAULT_TEMPLE_DUTIES_STATE } from './temple/duties';
 export const DEFAULT_TEMPLE_STATE = {
   choir: DEFAULT_TEMPLE_CHOIR_STATE,
   duties: DEFAULT_TEMPLE_DUTIES_STATE,
-  wraithVisitDay: -1,
+  wraith_visit_day: -1,
   necklace: {
-    returnedOnce: false,
+    returned_once: false,
     retaken: 0,
     advised: false,
-    followedUp: false,
+    followed_up: false,
     reclaimed: false,
     clothed: false,
     known: false,
     prepared: false,
-    attemptDay: -1,
+    attempt_day: -1,
     stage: '',
     aftercare: 'none',
-    dreamChoice: '',
+    dream_choice: '',
     confidants: [] as string[]
   }
 };

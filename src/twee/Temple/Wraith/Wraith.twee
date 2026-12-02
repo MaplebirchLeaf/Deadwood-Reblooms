@@ -12,7 +12,7 @@
         })>>
         <<set setup.specialClothesSets.ivory_necklace to {
           get text() { return lanSwitch('ivory necklace', '象牙项链'); },
-          requirements: () => Boolean(V.Temple?.necklace?.returnedOnce),
+          requirements: () => Boolean(V.Temple?.necklace?.returned_once),
           get hint() { return lanSwitch('return the ivory necklace', '归还象牙项链'); },
           shop: ['forest'], feat: false, icon: 'clothes/ivory-necklace.png'
         }>>
@@ -24,7 +24,7 @@
 <<widget 'deadwood-reblooms-ivory-necklace-check'>>
   <<silently>>
     <!-- 原版古董状态决定实物去向；模组只记录是否曾经归还。 -->
-    <<set _ivoryReturned to Boolean($Temple?.necklace?.returnedOnce)
+    <<set _ivoryReturned to Boolean($Temple?.necklace?.returned_once)
       and $museumAntiques?.antiques?.antiqueivorynecklace is 'notFound'>>
     <<set _ivorySafe to Boolean(maplebirch.get('Temple')) and Boolean($Temple?.necklace)
       and !$combat and !$possessed and !$replayScene and !$statFreeze
@@ -50,7 +50,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-wraith-necklace-retake'>>
-  <<if $Temple?.necklace?.returnedOnce and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'
+  <<if $Temple?.necklace?.returned_once and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'
       and !$replayScene and !$statFreeze>>
     <<set $Temple.necklace.retaken to ($Temple.necklace.retaken ?? 0) + 1>>
     <!-- 不替未登场的怨灵初始化。已登场时重算原版盗取状态，痴迷20由原版取物页结算。 -->
@@ -71,7 +71,7 @@
   <<set _wraithVisitReady to _wraithVisitHere and !_wraithVisitAngry
     and (['talk', 'shore'].includes($Temple.necklace.aftercare)
       or ($Temple.necklace.aftercare is 'complete' and C.npc['Ivory Wraith'].lust gte 1
-        and Math.floor(Time.days) gte ($Temple.wraithVisitDay ?? -1) + 3))>>
+        and Math.floor(Time.days) gte ($Temple.wraith_visit_day ?? -1) + 3))>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-wraith-visit-link'>>
@@ -89,18 +89,18 @@
   <<if _ivorySafe and $location is 'forest_shop' and _gwylanLocation is 'shop'
       and C.npc.Gwylan.init is 1 and ($necklaceThief is 'player' or $Temple.necklace.reclaimed)
       and ((!_ivoryReturned and !$Temple.necklace.advised)
-      or (_ivoryReturned and !$Temple.necklace.followedUp))>>
+      or (_ivoryReturned and !$Temple.necklace.followed_up))>>
     <<socialiseicon 'ask'>>
     <<lanLink `[_ivoryReturned ? 'Tell Gwylan you returned the necklace (0:10)' : 'Ask Gwylan about returning the ivory necklace (0:10)', _ivoryReturned ? '告诉格威岚你归还了项链 (0:10)' : '询问格威岚能否归还象牙项链 (0:10)']`>>
       <<deadwood-reblooms-ivory-necklace-check>>
       <<if _ivorySafe and $location is 'forest_shop' and _gwylanLocation is 'shop'>>
         <<set _ivoryFollowup to _ivoryReturned>>
-        <<if (!_ivoryFollowup and !$Temple.necklace.advised) or (_ivoryFollowup and !$Temple.necklace.followedUp)>>
+        <<if (!_ivoryFollowup and !$Temple.necklace.advised) or (_ivoryFollowup and !$Temple.necklace.followed_up)>>
           <<set _ivorySource to $passage>>
           <<pass 10>>
           <<deadwood-reblooms-ivory-necklace-check>>
           <<if _ivorySafe and $passage is _ivorySource and $location is 'forest_shop' and gwylanSchedule() is 'shop'>>
-            <<if _ivoryFollowup>><<set $Temple.necklace.followedUp to true>><<else>><<set $Temple.necklace.advised to true>><</if>>
+            <<if _ivoryFollowup>><<set $Temple.necklace.followed_up to true>><<else>><<set $Temple.necklace.advised to true>><</if>>
             <<goto 'Deadwood Reblooms Ivory Necklace Gwylan'>>
           <<elseif $passage is _ivorySource and !$nextPassage and !$nextPassageCheck and $location is 'forest_shop'>>
             <<goto 'Forest Shop'>>
@@ -126,7 +126,7 @@
   <<deadwood-reblooms-ivory-necklace-check>>
   <<if maplebirch.get('Temple') and $Temple?.necklace
       and !$statFreeze and !$replayScene
-      and (_ivoryReturned ? ($Temple.necklace.advised and !$Temple.necklace.followedUp)
+      and (_ivoryReturned ? ($Temple.necklace.advised and !$Temple.necklace.followed_up)
           or ($Temple.necklace.aftercare isnot 'complete' and !['dead', 'sold'].includes($wraith?.offspring))
         : ($Temple.necklace.known and ['talk', 'museum'].includes($museumAntiques?.antiques?.antiqueivorynecklace))
           or (($necklaceThief is 'player' or $Temple.necklace.reclaimed) and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'))>>
@@ -134,7 +134,7 @@
       <ul class='journal'>
           <<if _ivoryReturned>>
             <<deadwood-reblooms-wraith-return-journal>>
-            <<if $Temple.necklace.advised and !$Temple.necklace.followedUp>>
+            <<if $Temple.necklace.advised and !$Temple.necklace.followed_up>>
               <li><<lanSwitch 'You can tell Gwylan at the forest shop that you returned the necklace.' '下次去森林商店时，可以告诉格威岚，你已经归还了项链。'>></li>
             <</if>>
           <<elseif ['talk', 'museum'].includes($museumAntiques?.antiques?.antiqueivorynecklace)>>
@@ -191,7 +191,7 @@
     <span class='gold'><<if $Temple.necklace.reclaimed>>归还后，取回的项链会留在这里。<<else>>归还后，你会失去项链，也放弃博物馆愿意为它支付的 £2,000。<</if>></span>
 <</language>>
 <br><br>
-<<if $Temple.necklace.returnedOnce>>
+<<if $Temple.necklace.returned_once>>
   <span class='lblue'><<lanSwitch 'You have put it back before. Without other grievances, doing so again only eases the wraith\'s obsession by one point. Grievances over its offspring remain.' '你已经放回过一次。若没有其他怨恨，这次再放回只会使怨灵的痴迷稍缓 1 点，对苍白后代的怨恨仍然保留。'>></span><br><br>
 <</if>>
 <<icon 'clothes/ivory-necklace.png'>>
@@ -199,13 +199,13 @@
   <<deadwood-reblooms-ivory-necklace-check>>
   <<if _ivoryReady>>
     <<set _ivorySource to $passage>>
-    <<set _ivoryFirstReturn to !$Temple.necklace.returnedOnce>>
+    <<set _ivoryFirstReturn to !$Temple.necklace.returned_once>>
     <!-- 先交还实物、扣除待售账目，再走原版水下行动，时间钩子重入也不会重复结算。 -->
     <<museumAntiqueStatus 'antiqueivorynecklace' 'notFound'>>
-    <<set $Temple.necklace.returnedOnce to true>>
+    <<set $Temple.necklace.returned_once to true>>
     <<if !$Temple.necklace.aftercare or $Temple.necklace.aftercare is 'none'>><<set $Temple.necklace.aftercare to 'dream'>><</if>>
     <<if _ivoryFirstReturn>><<if maplebirch.get('Resolve')>><<sanity 75>><<psyche-rest 0 250>><</if>><</if>>
-    <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
+    <<set $Temple.wraith_visit_day to Math.floor(Time.days)>>
     <<if !$Temple.necklace.reclaimed>><<set $antiquemoney -= 2000>><</if>>
     <<if ['haunt', 'despair'].includes($wraith?.state)>><<set $wraith.state to 'active'>><</if>>
     <<if C.npc['Ivory Wraith']?.init is 1
@@ -412,7 +412,7 @@
         <<deadwood-reblooms-wraith-visit-check>>
         <<replace '#revelation-wraith-visit'>>
           <<if _wraithVisitReady>>
-            <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
+            <<set $Temple.wraith_visit_day to Math.floor(Time.days)>>
             <<if ['talk', 'shore'].includes($Temple.necklace.aftercare)>>
               <<deadwood-reblooms-wraith-return-reunion>>
             <<else>>

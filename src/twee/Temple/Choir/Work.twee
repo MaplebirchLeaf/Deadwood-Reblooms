@@ -16,13 +16,13 @@
         <<if $passage is _practice_source and $location is 'temple' and Time.days is _practice_day
             and Time.date.timeStamp gte _practice_started + 1800
             and maplebirch.get('Temple')?.choir?.member and $Temple.choir.joined
-            and $Temple.choir.practiceDay isnot Time.days
+            and $Temple.choir.practice_day isnot Time.days
             and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues
             and !$nextPassage and !$nextPassageCheck and !$eventforced
             and !$worn.face.type.includes('gag')
             and $stress lt $stressmax and !isPregnancyEnding()>>
           <<set $Temple.choir.exercise to $_practiceKind>>
-          <<set $Temple.choir.practiceDay to Time.days>>
+          <<set $Temple.choir.practice_day to Time.days>>
           <<set $Temple.choir.practices += 1>>
           <<if maplebirch.get('Resolve')>><<psyche-rest 5 80>><</if>>
           <<print $_practiceBody>>
@@ -79,7 +79,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-choir-ledger'>>
-  <<if $Temple?.choir.serviceDay is Time.days and $Temple.choir.shift?.done and $Temple.choir.shift.mass is $passage>>
+  <<if $Temple?.choir.service_day is Time.days and $Temple.choir.shift?.done and $Temple.choir.shift.mass is $passage>>
     <<language>>
       <<option 'EN'>>
         As the congregation leaves, Jordan turns the allowance book towards you. Your name is there beside today's hymns. <<if $Temple.choir.shift.score gte 5>>"They came in together on that last line. Did you hear it, child?"<<else>>"Listen for the singer beside you next time, child. They'll give you your note."<</if>>
@@ -138,6 +138,27 @@
         一名资深歌者指给你看该坐在哪里，又点了点开头的一行。你先听过起音，再选要练习的部分。
       <</if>>
   <</language>>
+  <<if $angel gte 4 or $fallenangel gte 2 or $demon gte 4>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<if $angel gte 4>>
+          Your voice rises effortlessly to meet the vaulted ceiling, drawing an admiring glance from the singer beside you.
+        <<elseif $fallenangel gte 2>>
+          Your throat feels tight against the sacred notes, forcing you to pace every breath carefully.
+        <<else>>
+          The warm resonance in your chest threatens to bend the hymn's cadence into something darker if you let your focus slip.
+        <</if>>
+      <<option 'CN'>>
+        <<if $angel gte 4>>
+          你的声音轻快地升起，在穹顶下回荡，身旁的歌者忍不住投来赞许的一瞥。
+        <<elseif $fallenangel gte 2>>
+          圣歌的音节擦过喉咙时带着几分涩痛，逼得你不得不放慢每一次换气。
+        <<else>>
+          胸腔里那股低沉的共鸣总想把圣咏的节拍拖向更暗的调子，只要稍一分神就会走偏。
+        <</if>>
+    <</language>>
+  <</if>>
   <<note `lanSwitch('Practice from the last two days helps during mass.', '近两日的练习有助于弥撒唱诗。')` 'teal'>><br><br>
   <<icon 'temple/steady-melody.png'>>
   <<deadwood-reblooms-temple-choir-practice-action `['Practise breathing (0:30)', '练习换气 (0:30)']` 'breath'>>
@@ -235,6 +256,11 @@
 
 :: Deadwood Reblooms Temple Choir Mass
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<silently>>
+  <<sydneySchedule>>
+  <<if C.npc.Sydney?.init is 1>><<run statusCheck('Sydney')>><</if>>
+  <<set _sydney_mass_present to C.npc.Sydney?.init is 1 and C.npc.Sydney?.state is 'active' and !$daily.sydney?.punish and (_sydney_location is 'temple' or $sydney_templeWork is 'mass' or $sydneySeen?.includes('mass'))>>
+<</silently>>
 <<if maplebirch.get('Temple')?.choir?.active and $Temple.choir.shift.round lt 3>>
   <<if $Temple.choir.shift.round gt 0>>
     <<switch $Temple.choir.shift.result>>
@@ -245,14 +271,72 @@
       <<case 'lost'>>
         <<language>><<option 'EN'>><span class='red'>You miss the entrance.</span> Jordan keeps the service moving while the choir covers the silence.<<option 'CN'>><span class='red'>你错过了起句。</span>约旦继续主持弥撒，唱诗班接过声音，填上短暂的空白。<</language>><<gtiredness>><<gstress>><<deadwood-reblooms-singing-gain>>
     <</switch>>
+    <<if $angel gte 4 or $fallenangel gte 2 or $demon gte 4>>
+      <br>
+      <<language>>
+        <<option 'EN'>>
+          <<if $angel gte 4>>
+            <span class='gold'>A clear, bell-like brightness carries through your voice, lifting the choir's chord cleanly across the pews.</span>
+          <<elseif $fallenangel gte 2>>
+            <span class='purple'>Every sacred syllable scrapes lightly against your throat, though you keep your eyes on the prayer book and push on.</span>
+          <<else>>
+            <span class='red'>Your voice carries a low, velvety undertone that makes a nearby initiate glance sideways in surprise.</span>
+          <</if>>
+        <<option 'CN'>>
+          <<if $angel gte 4>>
+            <span class='gold'>清亮如铃的光泽顺着你的声线流淌出去，将整段和声稳稳托起，传遍了长椅。</span>
+          <<elseif $fallenangel gte 2>>
+            <span class='purple'>每一个圣洁的音节都像细沙般磨过喉咙，你仍盯着祈祷书，咬牙唱完这一句。</span>
+          <<else>>
+            <span class='red'>你的声线里带着一丝低沉惑人的暗响，惹得身旁一名见习修士不由自主地侧目。</span>
+          <</if>>
+      <</language>>
+    <</if>>
+    <<if _sydney_mass_present>>
+      <br>
+      <<language>>
+        <<option 'EN'>>
+          <<if $Temple.choir.shift.result is 'lost'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              Sydney catches your eye from the front row and taps the beat quietly against <<nnpc_his 'Sydney'>> hymnbook so you can slip right back in.
+            <<else>>
+              Sydney mouths the next line clearly from <<nnpc_his 'Sydney'>> place, giving you a gentle nod until you recover your footing.
+            <</if>>
+          <<elseif isLoveInterest('Sydney')>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              Sydney listens with a faint, knowing smile, <<nnpc_his 'Sydney'>> gaze lingering on you longer than on the altar.
+            <<else>>
+              Sydney's eyes brighten as <<nnpc_he 'Sydney'>> listens, clasping <<nnpc_his 'Sydney'>> hymnbook tightly with a soft, proud smile.
+            <</if>>
+          <<else>>
+            Sydney follows the hymn from the front pews, nodding along in time with the choir.
+          <</if>>
+        <<option 'CN'>>
+          <<if $Temple.choir.shift.result is 'lost'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              前排的悉尼捕捉到你的视线，指尖在祈祷书封面上轻叩出节拍，好让你顺畅接回下一句。
+            <<else>>
+              悉尼在座位上清楚地用口型带出下一句歌词，朝你轻轻一点头，等你稳住气息。
+            <</if>>
+          <<elseif isLoveInterest('Sydney')>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              悉尼嘴角噙着一丝心照不宣的笑意听着，落在你身上的目光比看向圣坛还要久些。
+            <<else>>
+              悉尼听得眼睛微微一亮，双手紧捧着祈祷书，朝你露出温和又带着几分骄傲的笑。
+            <</if>>
+          <<else>>
+            悉尼坐在前排长椅里跟着翻动书页，随着唱诗班的节奏轻轻点头。
+          <</if>>
+      <</language>>
+    <</if>>
     <<if maplebirch.get('Romance')?.robin?.temple?.choirMassActive>>
-      <<if $Temple.choir.shift.robinEffect is 'steady'>>
+      <<if $Temple.choir.shift.robin_effect is 'steady'>>
         <br>
         <<language>>
           <<option 'EN'>><span class='teal'>You waver for half a beat, and Robin's voice beside you holds the note steady until you catch right back up.</span>
           <<option 'CN'>><span class='teal'>你的音色刚晃了半拍，身旁的罗宾立刻稳稳托住那个音，等你顺畅地跟了回来。</span>
         <</language>>
-      <<elseif $Temple.choir.shift.robinEffect is 'duet'>>
+      <<elseif $Temple.choir.shift.robin_effect is 'duet'>>
         <br>
         <<language>>
           <<option 'EN'>><span class='teal'>Robin leans in to match your phrasing, weaving a clean harmony under your line as the notes carry across the hall.</span>
@@ -270,11 +354,100 @@
   <<switch $Temple.choir.shift.round>>
     <<case 0>>
       <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-presence 'opening'>><</if>>
-      <<language>><<option 'EN'>>The congregation settles into the pews. Jordan closes the doors and signals the opening hymn. Its first long phrase leaves little room to breathe. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>><<option 'CN'>>信众在长椅上坐定。约旦关好门，示意开始唱开场赞美诗。开头的一句很长，换气的空隙不多。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>><</language>>
+      <<if _sydney_mass_present>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              Sydney stands near the front pew with a half-folded hymnbook, glancing back toward the choir loft with a quiet, teasing glint in <<nnpc_his 'Sydney'>> eyes.
+            <<elseif isLoveInterest('Sydney')>>
+              Sydney takes a seat near the front and looks up toward you in the choir, offering a warm, encouraging smile before Jordan raises a hand.
+            <<else>>
+              Sydney is already seated in the front row with <<nnpc_his 'Sydney'>> hymnbook open, waiting attentively for the opening note.
+            <</if>>
+          <<option 'CN'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              悉尼站在前排长椅旁，手里半合着祈祷书，朝唱诗班这边望来时，眼底带着几分安静的打趣。
+            <<elseif isLoveInterest('Sydney')>>
+              悉尼在前排坐下，抬头望向唱诗班里的你，在约旦抬手前给了你一个温暖又鼓舞的微笑。
+            <<else>>
+              悉尼早已在前排坐定，摊开祈祷书，神情专注地等着开场起音。
+            <</if>>
+        <</language>><br><br>
+      <</if>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              Warm sunlight pours through the high stained glass, catching the pale edges of your wings as the congregation settles in hushed reverence. Jordan signals the opening hymn. Your breath feels unusually light and deep, ready to carry the long opening phrase. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>>
+            <<case 'Temple Mass Fallen Angel'>>
+              Heavy incense coils around the pillars, stinging your eyes as the congregation watches in uneasy silence. Jordan closes the doors and signals the opening hymn. Every breath feels tight in your chest before the long first phrase even begins. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>>
+            <<case 'Temple Mass Demon'>>
+              Heat from the altar candles presses against your skin, thick and restless under the vaulted stone. Jordan closes the doors and signals the opening hymn. You steady your jaw against the urge to hum out of key as the long first phrase begins. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>>
+            <<default>>
+              The congregation settles into the pews. Jordan closes the doors and signals the opening hymn. Its first long phrase leaves little room to breathe. <<if $Temple.choir.lead>>The singers turn towards you, waiting for the opening note.<<else>>The singer beside you points to the first line.<</if>>
+          <</switch>>
+        <<option 'CN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              温暖的阳光穿过高处的彩绘玻璃，照亮你羽翼淡白的边缘，堂内信众在静穆中落座。约旦示意开始唱开场赞美诗。你的气息格外轻盈深长，足以稳稳托起开头那段长句。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>>
+            <<case 'Temple Mass Fallen Angel'>>
+              浓重的熏香缠绕着石柱，刺得眼眶微酸，信众们在略显沉滞的安静中落座。约旦关好门，示意开始唱开场赞美诗。长句还没起头，胸口的气息便先紧了几分。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>>
+            <<case 'Temple Mass Demon'>>
+              圣坛烛火的热意贴上皮肤，在穹顶石厅里显得燥热而不安。约旦关好门，示意开始唱开场赞美诗。你压下顺着暗调跑偏的冲动，稳住声线准备起句。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>>
+            <<default>>
+              信众在长椅上坐定。约旦关好门，示意开始唱开场赞美诗。开头的一句很长，换气的空隙不多。<<if $Temple.choir.lead>>歌者们望向你，等你起音。<<else>>身旁的歌者指了指第一行。<</if>>
+          <</switch>>
+      <</language>>
     <<case 1>>
-      <<language>><<option 'EN'>>Jordan raises a hand for the response. The response begins softly, with a higher phrase halfway through. You have a moment to take your breath.<<option 'CN'>>约旦朝唱诗班抬起手，示意大家答唱。答唱轻声起头，中段的音会抬高一些。你还有片刻可以换气。<</language>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              Jordan raises a hand for the response. Light catches the dust motes above the altar as the softer phrase rises cleanly toward the higher notes, your chest ringing with calm clarity.
+            <<case 'Temple Mass Fallen Angel'>>
+              Jordan raises a hand for the response. The quiet opening leaves your throat raw, and the higher phrase halfway through demands every ounce of steady control you have.
+            <<case 'Temple Mass Demon'>>
+              Jordan raises a hand for the response. The gentle Latin syllables feel sharp on your tongue, testing your focus as the melody climbs into the higher phrase.
+            <<default>>
+              Jordan raises a hand for the response. The response begins softly, with a higher phrase halfway through. You have a moment to take your breath.
+          <</switch>>
+        <<option 'CN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              约旦朝唱诗班抬起手，示意大家答唱。圣坛上方的微尘在光柱里浮沉，轻柔的起句顺畅地攀上高音，胸腔里回响着澄澈的平静。
+            <<case 'Temple Mass Fallen Angel'>>
+              约旦朝唱诗班抬起手，示意大家答唱。轻声起头时喉间仍泛着干涩，中段抬高的乐句几乎要耗尽你全部的克制去稳住。
+            <<case 'Temple Mass Demon'>>
+              约旦朝唱诗班抬起手，示意大家答唱。温和的祷词念在舌尖上却像带着刺，旋律往高处抬升时，更考验着你的定力。
+            <<default>>
+              约旦朝唱诗班抬起手，示意大家答唱。答唱轻声起头，中段的音会抬高一些。你还有片刻可以换气。
+          <</switch>>
+      <</language>>
     <<case 2>>
-      <<language>><<option 'EN'>>A child turns a page too soon as you begin the last verse. The congregation joins in. You must listen carefully to keep the choir together beneath their uneven voices.<<option 'CN'>>你们正要唱最后一节，一个孩子已经翻过了页。信众也加入歌唱。你得仔细听，在参差的声音下稳住唱诗班的节奏。<</language>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              As the final verse swells, the congregation joins in with hushed wonder, letting their uneven voices lean on the clear note your choir holds aloft.
+            <<case 'Temple Mass Fallen Angel'>>
+              A child turns a page too soon as the last verse begins. Your breath burns in your chest, and you must anchor yourself to the choir's rhythm beneath the congregation's uneven voices.
+            <<case 'Temple Mass Demon'>>
+              The congregation joins the final verse in a low murmur of voices. You keep your focus locked on the prayer book, holding the choir together while the candle smoke stings at your temples.
+            <<default>>
+              A child turns a page too soon as you begin the last verse. The congregation joins in. You must listen carefully to keep the choir together beneath their uneven voices.
+          <</switch>>
+        <<option 'CN'>>
+          <<switch $Temple.choir.shift.mass>>
+            <<case 'Temple Mass Angel'>>
+              最后一节的旋律徐徐铺开，信众们带着几分惊叹轻声跟唱，把参差的声线交托给唱诗班高悬而清亮的尾音。
+            <<case 'Temple Mass Fallen Angel'>>
+              最后一节刚起，一个孩子已经提前翻过了页。胸口的气息隐隐发烫，你得在信众参差的合声下死死咬住唱诗班的节拍。
+            <<case 'Temple Mass Demon'>>
+              信众们低声加入了最后一节。你把视线钉在祈祷书页上，顶着太阳穴旁烛烟的燥意，稳稳收拢住唱诗班的节奏。
+            <<default>>
+              你们正要唱最后一节，一个孩子已经翻过了页。信众也加入歌唱。你得仔细听，在参差的声音下稳住唱诗班的节奏。
+          <</switch>>
+      <</language>>
   <</switch>><br><br>
   <<language>>
     <<option 'EN'>>

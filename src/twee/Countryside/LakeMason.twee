@@ -83,9 +83,15 @@
 
 :: Deadwood Reblooms Lake Mason Sunbathe
 <<effects>>
+<<if C.npc.Mason.init isnot 1 or $location isnot 'lake' or $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>>
+  <<getouticon>><<lanLink ['Return to the lake', '回到湖中'] 'Lake Depths'>><<endevent>><</lanLink>><<exit>>
+<</if>>
 <<npc Mason>><<person1>>
 <<set $outside to 1>><<set $location to 'lake'>>
 <<pass 30>>
+<<if $nextPassage or $nextPassageCheck or $combat>>
+  <<getouticon>><<lanLink ['Next', '继续'] `$nextPassage || 'Lake Depths'`>><<endevent>><</lanLink>><<exit>>
+<</if>>
 <<language>>
   <<option 'EN'>>
     You and Mason climb onto a flat rock jutting into the lake.
@@ -100,6 +106,7 @@
     <br><br>
     <<if $mason_count gte 2>>梅森问你有没有找到通往瀑布的小路。<<He>>沿着湖岸指了指，发觉你在看<<him>>，又移开了目光。<<else>>梅森抱膝坐着，不时望向湖面。“我、我一会儿还得接着游。”<</if>>
 <</language>><br><br>
+<<stress -6>><<npcincr Mason love 1>><<lstress>><<glove 'Mason'>><br><br>
 
 <<if maplebirch.get('LifeSimulation') and $LifeSimulation?.history_project.status is 'ongoing' and C.npc.Winter.state is 'active'>>
   <<if $LifeSimulation.history_project.lake_notes_at>>
@@ -182,7 +189,7 @@
 
 :: Deadwood Reblooms Lake Mason Intimacy
 <<effects>>
-<<if C.npc.Mason.init isnot 1 or $location isnot 'lake' or (C.npc.Mason.love lt 20 and C.npc.Mason.lust lt 20)>>
+<<if C.npc.Mason.init isnot 1 or $location isnot 'lake' or (C.npc.Mason.love lt 20 and C.npc.Mason.lust lt 20) or $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>>
   <<getouticon>><<lanLink ['Return to the lake', '回到湖中'] 'Lake Depths'>><<endevent>><</lanLink>><<exit>>
 <</if>>
 <<npc Mason>><<person1>>
@@ -205,6 +212,7 @@
     <br><br>
     “还、还是靠岸边些吧。”梅森朝岸边看了一眼。“这里水深。”
 <</language>><br><br>
+<<npcincr Mason love 1>><<npcincr Mason lust 3>><<glove 'Mason'>><<gglust 'Mason'>><br><br>
 
 <<loveicon 'kiss'>><<lanLink `['Kiss Mason in the secluded water', '在僻静的水中亲吻梅森']` 'Deadwood Reblooms Lake Mason Intimacy Kiss'>><</lanLink>><<glove>><<glust 'Mason'>><<garousal>><br>
 <<if hasSexStat('promiscuity', 2)>>
