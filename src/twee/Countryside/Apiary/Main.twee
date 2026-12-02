@@ -1,0 +1,152 @@
+:: Deadwood Reblooms Farm Apiary Widgets [widget]
+<<widget 'deadwood-reblooms-farm-apiary-link'>>
+  <<set _apiary to maplebirch.get('Countryside')?.apiary>>
+  <<if _apiary?.canAsk>>
+    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
+      <<if maplebirch.get('Countryside')?.apiary.ask()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <<elseif _apiary?.canVisit>>
+    <<icon 'countryside/apiary.png'>>
+    <<if _args[0] is 'orchard'>>
+      <<lanLink ['Go to the hives (0:02)', '去蜂箱边 (0:02)'] 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>>
+    <<else>>
+      <<lanLink `_apiary.state.hives.length ? ['Check the hives', '去看蜂箱'] : ['Go to the hedge', '去树篱边']` 'Deadwood Reblooms Farm Apiary'>><</lanLink>>
+    <</if>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-apiary-work'>>
+  <<farm_count _args[0]>><<tending 1>><<pass _args[0]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-apiary-inspect'>>
+  <<set _apiary to maplebirch.get('Countryside').apiary>>
+  <<set _apiary_index to _args[0], _apiary_hive to _apiary.state.hives[_apiary_index]>>
+  <<set _apiary_stage to _apiary.stage(_apiary_hive)>>
+  <<switch _apiary_stage>>
+    <<case 'dormant'>>
+      <<lanSwitch 'Nothing stirs at the entrance. You leave the lid shut until spring.' '箱口静悄悄的。等开春再掀盖吧。'>>
+    <<case 'settling'>>
+      <<if _apiary_index is 0>>
+        <<lanSwitch 'A bee lands on the rim and has a look inside. It flies off up the hedge.' '一只蜜蜂落在箱沿，朝里探了探，又沿着树篱飞走了。'>>
+      <<else>>
+        <<lanSwitch 'Bees circle the new box, learning where the entrance is.' '蜜蜂绕着新箱盘旋，像是在认箱口的位置。'>>
+      <</if>>
+    <<case 'filling'>>
+      <<lanSwitch 'Bees come and go with pollen on their legs. The comb is still filling.' '蜜蜂腿上沾着花粉，在箱口进进出出。蜜还没蓄满。'>>
+    <<case 'ripe'>>
+      <<if _apiary.canHarvest(_apiary_index)>>
+        <<lanSwitch 'Pale wax covers the comb. Leave a full frame and the bees will have less to fill next time.' '蜜上封了一层浅色的蜡。给蜜蜂留一框，下回就不用等那么久了。'>><br>
+        <<capture _apiary_index>>
+          <<foodstufficon 'honey'>><<lanLink ['Take some honey (0:15)', '取些蜜，留一框 (0:15)'] $passage>>
+            <<set _honey to maplebirch.get('Countryside')?.apiary.harvest(_apiary_index)>>
+            <<if _honey>><<tending_give 'honey' _honey>><<deadwood-reblooms-farm-apiary-work 15>><</if>>
+          <</lanLink>> · <<= _apiary.yield()>><<lanSwitch ' spoonfuls' ' 勺'>><br>
+          <<foodstufficon 'honey'>><<lanLink ['Take more honey (0:25)', '多取些蜜 (0:25)'] $passage>>
+            <<set _honey to maplebirch.get('Countryside')?.apiary.harvest(_apiary_index, true)>>
+            <<if _honey>><<tending_give 'honey' _honey>><<deadwood-reblooms-farm-apiary-work 25>><</if>>
+          <</lanLink>> · <<= _apiary.yield(true)>><<lanSwitch ' spoonfuls' ' 勺'>><br>
+        <</capture>>
+        <<if _apiary.canSplit>>
+          <<lanSwitch 'The flowers can support another hive. You would have to leave this batch for the bees.' '篱边的花够养两箱。要分蜂，这批蜜就得留给它们。'>><br>
+          <<icon 'countryside/hive-frame.png'>><<lanLink ['Split into a second hive (0:45)', '添箱分蜂 (0:45)'] $passage>>
+            <<if maplebirch.get('Countryside')?.apiary.split()>><<deadwood-reblooms-farm-apiary-work 45>><</if>>
+          <</lanLink>> · <<printmoney _apiary.price>>
+        <</if>>
+      <<else>>
+        <<lanSwitch 'The honey is ready. You wait for dry, warmer weather before opening the hive.' '蜜已经能收了。等放晴暖和些，再来开箱。'>>
+      <</if>>
+  <</switch>>
+  <<if _apiary_stage is 'settling' or _apiary_stage is 'filling'>>
+    <<set _apiary_days to _apiary.days(_apiary_hive)>>
+    <<if _apiary_days gt 0>>
+      <span class='lblue'><<lanSwitch `'About ' + _apiary_days + (_apiary_days is 1 ? ' warm day to go.' : ' warm days to go.')` `'约还要等 ' + _apiary_days + ' 个暖和的日子。'`>></span>
+    <<else>>
+      <span class='lblue'><<lanSwitch 'Check again later today.' '今天晚些时候再来看看。'>></span>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-apiary-view'>>
+  <<set _apiary_hives to _apiary.state.hives>>
+  <<set _apiary_box to Math.max(0, _apiary_hives.findIndex(hive => _apiary.stage(hive) === 'ripe'))>>
+  <<set _apiary_phases to { dormant: ['Dormant', '越冬'], settling: ['Settling in', '安家中'], filling: ['Filling', '在蓄蜜'], ripe: ['Ready', '可收蜜'] }>>
+  <div id='deadwood-reblooms-apiary-hives' role='group' @aria-label='lanSwitch("Hives", "蜂箱")'>
+    <<for _apiary_slot, _apiary_hive range _apiary_hives>>
+      <<set _apiary_phase to _apiary.stage(_apiary_hive)>>
+      <label class='deadwood-reblooms-apiary-box'>
+        <<radiobutton '_apiary_box' _apiary_slot autocheck>>
+        <span class='deadwood-reblooms-apiary-tile' @data-stage='_apiary_phase'>
+          <<if $options.images is 1>>
+            <span class='deadwood-reblooms-apiary-sprite' aria-hidden='true'>
+              <<icon 'countryside/apiary.png'>>
+              <<if _apiary_phase is 'ripe'>><<foodstufficon 'honey'>><</if>>
+            </span>
+          <</if>>
+          <span><<lanSwitch `'Hive ' + (_apiary_slot + 1)` `(_apiary_slot + 1) + ' 号蜂箱'`>></span>
+          <span class='deadwood-reblooms-apiary-stage'><<lanSwitch `_apiary_phases[_apiary_phase][0]` `_apiary_phases[_apiary_phase][1]`>></span>
+        </span>
+      </label>
+    <</for>>
+  </div>
+  <div id='deadwood-reblooms-apiary-detail' aria-live='polite'><<deadwood-reblooms-farm-apiary-inspect _apiary_box>></div>
+  <<done>><<script>>
+    $('#deadwood-reblooms-apiary-hives input').on('change', () => {
+      $.wiki('<<replace "#deadwood-reblooms-apiary-detail">><<deadwood-reblooms-farm-apiary-inspect _apiary_box>><</replace>>');
+      Links.generate();
+    });
+  <</script>><</done>>
+<</widget>>
+
+:: Deadwood Reblooms Farm Apiary
+<<set $location to 'alex_farm', $outside to 1, $bus to 'farm'>><<effects>><<farm_work_update>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<<elseif $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<</if>>
+<<set _apiary to maplebirch.get('Countryside')?.apiary>>
+<<if _apiary?.notice>>
+  <<foodstufficon 'honey'>><span class='green'>+<<= _apiary.notice>> <<lanSwitch 'spoonfuls of honey' '勺蜂蜜'>></span><br><br>
+<</if>>
+<<if _apiary?.canVisit>>
+  <<if !_apiary.state.hives.length>>
+    <<lanSwitch 'There’s room for a hive by the hedge. Alex told you to leave enough space to get the barrow past, and to face the hive away from the chicken coop.' '树篱旁正好能放一只蜂箱。艾利克斯交代过，得留条道让手推车过去，箱口也别朝着鸡舍。'>><br><br>
+    <<if _apiary.hasComb>>
+      <<lanSwitch 'A bit of wax from your wild honeycomb might help the bees find the new box.' '你带了野蜂巢。挑一点蜂蜡做引子，新箱也能早些引来蜂群。'>><br><br>
+    <</if>>
+    <<if _apiary.canBuild>>
+      <<icon 'countryside/apiary.png'>><<lanLink ['Set up a hive (0:45)', '安置蜂箱 (0:45)'] $passage>>
+        <<if maplebirch.get('Countryside')?.apiary.build()>><<deadwood-reblooms-farm-apiary-work 45>><</if>>
+      <</lanLink>> · <<printmoney _apiary.price>><br><br>
+    <<else>>
+      <<lanSwitch 'You’ll need ' '置办蜂箱需要'>><<printmoney _apiary.price>><<lanSwitch '.' '。'>><br><br>
+    <</if>>
+  <<else>>
+    <<if _apiary.state.flowers>>
+      <<lanSwitch 'The hedge shelters the hives. Wildflowers line the path back to the yard.' '蜂箱靠着树篱避风。沿着野花丛边的小路就能回到院子。'>>
+    <<else>>
+      <<lanSwitch 'The hive stands by the hedge, clear of the path to the chicken coop.' '蜂箱立在树篱边，让开了通往鸡舍的小路。'>>
+    <</if>>
+    <<deadwood-reblooms-farm-apiary-view>>
+    <<if _apiary.canHarvest('all')>>
+      <<foodstufficon 'honey'>><<lanLink ['Take some from both hives (0:25)', '两箱各取些蜜 (0:25)'] $passage>>
+        <<set _honey to maplebirch.get('Countryside')?.apiary.harvest('all')>>
+        <<if _honey>><<tending_give 'honey' _honey>><<deadwood-reblooms-farm-apiary-work 25>><</if>>
+      <</lanLink>> · <<= _apiary.yield() * 2>><<lanSwitch ' spoonfuls' ' 勺'>><br>
+    <</if>>
+    <<if _apiary.canClear>>
+      <<lanSwitch 'Wildflowers peek through the brambles. Clearing the hedge would give the bees more to forage.' '荆棘底下还开着几丛野花。清出一带来，蜜蜂就能在箱边找到更多花。'>><br>
+      <<gardenicon 'weeds'>><<lanLink ['Clear the brambles (0:35)', '清理荆棘 (0:35)'] $passage>>
+        <<if maplebirch.get('Countryside')?.apiary.clear()>><<deadwood-reblooms-farm-apiary-work 35>><</if>>
+      <</lanLink>><br>
+    <</if>>
+    <br>
+  <</if>>
+  <<if maplebirch.get('Countryside').orchard.available('farm')>>
+    <<deadwood-reblooms-orchard-entry 'farm'>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'You leave the hives alone for now.' '你暂时不去动蜂箱。'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the farmyard', '回农场院子'] 'Farm Work'>><</lanLink>>

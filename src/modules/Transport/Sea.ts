@@ -1,5 +1,6 @@
 import type Transport from '../Transport';
 import Random from '../DeadwoodReblooms/Random';
+import Facilities from './Sea/Facilities';
 
 type Port = 'Mer Pier' | 'Beach';
 type Vessel = 'coastal-ferry' | 'cabin-launch' | 'ocean-liner';
@@ -10,12 +11,51 @@ const courses = {
 } as const;
 type Course = keyof typeof courses;
 
+export type PassingShipKind = 'zephyr' | 'smuggler' | 'merchant';
+export type CrossingScene = 'deckhand' | 'wind' | 'helm' | 'foredeck';
+
 export interface SeaState {
   berth: Port | null;
-  liner?: 'Mer Pier' | { course: Course; due: number; zephyr?: 'sail' | 'day' | 'night' | 'told' };
+  liner?:
+    | 'Mer Pier'
+    | {
+        course: Course;
+        due: number;
+        zephyr?: 'sail' | 'day' | 'night' | 'told';
+        encounter?: PassingShipKind;
+        reply?: {
+          action: 'smuggler_signal' | 'smuggler_watch' | 'merchant_salute' | 'merchant_news' | 'zephyr_toast' | 'zephyr_rumor';
+          instinct?: true;
+        };
+        companion?: string;
+      };
   zephyr_meeting?: 'hailed' | 'owner';
-  voyage: { vessel: Vessel; from: Port; to: Port; deck?: Deck } | null;
+  liner_companion?: string;
+  daily?: Record<string, number>;
+  voyage: {
+    vessel: Vessel;
+    from: Port;
+    to: Port;
+    deck?: Deck;
+    scene?: CrossingScene;
+    companion?: string;
+  } | null;
 }
+
+const companionNames: Record<string, string> = {
+  Robin: '罗宾',
+  Whitney: '惠特尼',
+  Kylar: '凯拉尔',
+  Sydney: '悉尼',
+  Avery: '艾弗里',
+  Alex: '艾利克斯',
+  Eden: '伊甸',
+  Remy: '雷米',
+  Mason: '梅森',
+  Wren: '伦恩',
+  Gwylan: '格威岚',
+  Tsukihan: '月羽'
+};
 
 const sailings = {
   'coastal-ferry': { fare: 600, minutes: 25 },
@@ -28,6 +68,7 @@ export default class Sea {
   public readonly price = 1800000;
   public readonly linerPrice = 240000000;
   public readonly courses = courses;
+  public readonly facilities = new Facilities(this);
 
   constructor(private readonly transport: Transport) {}
 
@@ -43,6 +84,10 @@ export default class Sea {
 
   public get open(): boolean {
     return this.transport.ready && !this.interrupted;
+  }
+
+  public get free(): boolean {
+    return this.transport.free && !this.interrupted;
   }
 
   public get calm(): boolean {
@@ -80,19 +125,77 @@ export default class Sea {
     return true;
   }
 
+  public canDoDaily(key: string): boolean {
+    return this.state.daily?.[key] !== Time.days;
+  }
+
+  public markDaily(key: string): void {
+    (this.state.daily ??= {})[key] = Time.days;
+  }
+
+  public npcLabel(name: string, cn = false): string {
+    return cn ? (companionNames[name] ?? name) : name;
+  }
+
+  private isCompanionAvailable(name: string): boolean {
+    if (!window.isLoveInterest(name)) return false;
+    const npc = C.npc[name];
+    if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
+    if (name === 'Robin' && (V.robinmissing || V.robin?.timer?.hurt !== 0 || V.Romance?.robin?.asylum?.status === 'admitted')) return false;
+    if (name === 'Sydney' && V.daily?.sydney?.punish === 1) return false;
+    return true;
+  }
+
+  public get availableCompanions(): string[] {
+    const candidates = ((setup.loveInterestNpc as string[] | undefined) ?? Object.keys(companionNames)).filter(name => !['Black Wolf', 'Great Hawk'].includes(name));
+    return candidates.filter(name => this.isCompanionAvailable(name));
+  }
+
+  public get companion(): string | undefined {
+    if (!this.state.liner) return;
+    const name = this.cruise?.companion ?? this.state.liner_companion;
+    if (!name || !this.isCompanionAvailable(name)) return;
+    return name;
+  }
+
+  public inviteCompanion(name: string): boolean {
+    if (this.state.liner !== 'Mer Pier' || !this.open || !this.availableCompanions.includes(name)) return false;
+    if (this.state.liner_companion === name) delete this.state.liner_companion;
+    else this.state.liner_companion = name;
+    return true;
+  }
+
+  public dismissCompanion(): void {
+    delete this.state.liner_companion;
+    if (this.cruise) delete this.cruise.companion;
+  }
+
   public get canDance(): boolean {
     const voyage = this.state.voyage;
     return this.open && voyage?.vessel === 'ocean-liner' && !voyage.deck && V.tiredness < C.tiredness.max;
   }
 
-  public sail(deck: Deck = 'rail'): boolean {
+  public sail(deck: Deck = 'rail', scene?: CrossingScene, companion?: string): boolean {
     const voyage = this.state.voyage;
     if (!voyage || voyage.deck || this.interrupted || this.transport.core.passage.title !== 'Deadwood Reblooms Sea Crossing') return false;
     const available = deck === 'rail' || (deck === 'saloon' && voyage.vessel === 'ocean-liner') || (deck === 'dance' && this.canDance);
     if (!available) return false;
     voyage.deck = deck;
+    if (scene) voyage.scene = scene;
+    if (companion && this.isCompanionAvailable(companion)) voyage.companion = companion;
     if (voyage.vessel === 'cabin-launch') this.state.berth = voyage.to;
     if (deck === 'dance') this.transport.core.SugarCube.Wikifier.wikifyEval('<<danceskill 1>><<tiredness 6>>');
+    if (scene === 'helm' && voyage.vessel === 'cabin-launch') {
+      this.transport.core.SugarCube.Wikifier.wikifyEval('<<athletics 1>><<stress -2>>');
+    } else if (scene === 'wind' && voyage.vessel === 'coastal-ferry') {
+      this.transport.core.SugarCube.Wikifier.wikifyEval('<<exhibitionism1>><<arousal 150>>');
+    } else if (scene === 'deckhand' && voyage.vessel === 'coastal-ferry' && this.canDoDaily('ferry_rumor')) {
+      this.markDaily('ferry_rumor');
+      if (V.StreetLife?.alley_instinct !== undefined) V.StreetLife.alley_instinct += 1;
+    } else if (scene === 'foredeck' && voyage.vessel === 'cabin-launch' && voyage.companion && this.canDoDaily('launch_companion_' + voyage.companion)) {
+      this.markDaily('launch_companion_' + voyage.companion);
+      this.transport.core.SugarCube.Wikifier.wikifyEval(`<<npcincr '${voyage.companion}' love 1>>`);
+    }
     this.transport.core.SugarCube.Wikifier.wikifyEval(`<<pass ${sailings[voyage.vessel].minutes}>>`);
     return true;
   }
@@ -116,9 +219,18 @@ export default class Sea {
     return Math.ceil((cruise.due - Time.date.timeStamp) / TimeConstants.secondsPerMinute) - courses.bay.minutes / 2;
   }
 
+  public get passingShipKind(): PassingShipKind | undefined {
+    const cruise = this.cruise;
+    if (!cruise) return;
+    if (cruise.encounter) return cruise.encounter;
+    if (cruise.zephyr) return 'zephyr';
+  }
+
   public get sailInSight(): boolean {
     const minutes = this.minutesToBay;
-    return this.cruise?.zephyr === 'sail' && this.calm && minutes !== undefined && minutes <= 0 && minutes > -15;
+    const cruise = this.cruise;
+    if (!cruise || !this.calm || minutes === undefined || minutes > 0 || minutes <= -15) return false;
+    return cruise.zephyr === 'sail' || cruise.encounter !== undefined;
   }
 
   private get interrupted(): boolean {
@@ -129,8 +241,18 @@ export default class Sea {
     if (this.transport.core.passage.title !== 'Deadwood Reblooms Liner Bridge' || this.state.liner !== 'Mer Pier' || !this.open || !this.calm || !Object.hasOwn(courses, course)) return false;
     const { cost, minutes } = courses[course];
     if (!this.pay(cost)) return false;
-    this.state.liner = { course, due: Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute };
-    if (course === 'bay' && !V.pirate_journey && Random.current.roll(1, 3) === 1) this.state.liner.zephyr = 'sail';
+    const companion = this.state.liner_companion && this.isCompanionAvailable(this.state.liner_companion) ? this.state.liner_companion : undefined;
+    this.state.liner = { course, due: Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute, ...(companion ? { companion } : {}) };
+    if (course === 'bay') {
+      if (!V.pirate_journey && Random.current.roll(1, 3) === 1) {
+        this.state.liner.zephyr = 'sail';
+        this.state.liner.encounter = 'zephyr';
+      } else if (Random.current.roll(1, 3) === 1) {
+        this.state.liner.encounter = 'smuggler';
+      } else if (Random.current.roll(1, 2) === 1) {
+        this.state.liner.encounter = 'merchant';
+      }
+    }
     return true;
   }
 
@@ -148,5 +270,6 @@ export default class Sea {
     const sea = this.state;
     if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing'].includes(passage)) sea.voyage = null;
     if (sea.liner && typeof sea.liner === 'object' && Time.date.timeStamp >= sea.liner.due) sea.liner = 'Mer Pier';
+    if (sea.liner_companion && !passage.startsWith('Deadwood Reblooms Liner')) delete sea.liner_companion;
   }
 }

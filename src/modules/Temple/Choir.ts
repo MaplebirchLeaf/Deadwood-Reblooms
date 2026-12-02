@@ -85,6 +85,17 @@ class Choir {
       value += 100;
     value += random(-100, 100);
     shift.result = value >= threshold ? 'clear' : value >= threshold - 200 ? 'unsteady' : 'lost';
+    shift.robinEffect = '';
+    if (maplebirch.get('Romance')?.robin?.temple?.choirMassActive) {
+      if (shift.result === 'unsteady' && !shift.robinSteadied) {
+        shift.result = 'clear';
+        shift.robinSteadied = true;
+        shift.robinEffect = 'steady';
+      } else if (shift.result === 'clear' && (style === 'harmony' || style === 'lead')) {
+        shift.score += 1;
+        shift.robinEffect = 'duet';
+      }
+    }
     shift.score += shift.result === 'clear' ? (style === 'lead' ? 3 : 2) : shift.result === 'unsteady' ? 1 : 0;
     shift.round++;
     state.singing = Math.min(1000, state.singing + (style === 'follow' ? 6 : 10));

@@ -143,8 +143,12 @@ class Transport extends Module {
     return V.Transport;
   }
 
+  public get free(): boolean {
+    return !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && !window.pcAreArmsBound('both');
+  }
+
   public get ready(): boolean {
-    return !V.replayScene && !V.statFreeze && !V.combat && !V.possessed && (V.exposed <= 0 || this.core.get('Breakthroughs')?.exhibitionism.canRoamTown === true) && !window.pcAreArmsBound('both');
+    return this.free && (V.exposed <= 0 || this.core.get('Breakthroughs')?.exhibitionism.canRoamTown === true);
   }
 
   public get point(): string | null {

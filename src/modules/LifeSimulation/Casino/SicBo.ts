@@ -49,9 +49,20 @@ export default class SicBo {
   }
 
   /** 单点按出现次数净赢 1/2/3 倍，豹子使大小、单双全部输，合计点数照常结算。 */
-  public roll(): boolean {
+  public roll(tell?: 'small' | 'big'): boolean {
     if (!this.canRoll) return false;
-    const dice = Array.from({ length: 3 }, () => Random.current.roll(1, 6));
+    const rollDice = (): number[] => Array.from({ length: 3 }, () => Random.current.roll(1, 6));
+    let dice = rollDice();
+    if (tell === 'small' || tell === 'big') {
+      const matchesTell = (d: number[]): boolean => {
+        const sum = d.reduce((s, v) => s + v, 0);
+        const isTriple = d.every(v => v === d[0]);
+        return !isTriple && (tell === 'small' ? sum <= 10 : sum >= 11);
+      };
+      if (!matchesTell(dice) && Random.current.roll(1, 100) <= 65) {
+        dice = rollDice();
+      }
+    }
     const total = dice.reduce((sum, value) => sum + value, 0);
     const triple = dice.every(value => value === dice[0]);
     const stake = this.stake;

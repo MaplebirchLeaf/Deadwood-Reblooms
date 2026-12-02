@@ -213,6 +213,31 @@
   <strong><<lanSwitch 'Securities trading' '证券交易'>></strong><br>
   <<deadwood-reblooms-adrian-greeting 'financial_centre_securities'>>
   <<lanSwitch 'A clerk files account forms beneath the market board while prices crawl across its display.' '行情板下，柜员整理着账户表格，价格在电子屏幕上缓慢滚动。'>><br><br>
+  <<if $Finance.brokerage.opened>>
+    <<set _trading_realised to ($Finance.brokerage.realised ?? 0) + ($Finance.brokerage.margin?.realised ?? 0)>>
+    <<if _trading_realised gte 500000>>
+      <span class='gold'><<lanSwitch 'The exchange clerk taps the ledger beside your name with quiet respect. "Over £5,000 in realised gains on the books now. You have a steadier hand than most regulars here."' '证券柜员在账簿上你的名字旁轻点了一下，神情多了几分敬意。“账面累计已实现盈利超过 £5,000 了，比这里多数常客都要稳。”'>></span><br><br>
+    <<elseif _trading_realised gte 100000>>
+      <span class='teal'><<lanSwitch 'The clerk glances at your account summary and nods. "Already past £1,000 in realised profit. Not a bad run at all."' '柜员扫了眼你的账户摘要，微微点头。“已实现盈利已经过了 £1,000，这波势头相当不错。”'>></span><br><br>
+    <</if>>
+    <<set _trading_swing_symbol to null, _trading_swing_pct to 0>>
+    <<for _trading_sym, _trading_price range $Finance.market.prices>>
+      <<set _trading_prev to $Finance.market.previous_prices[_trading_sym]>>
+      <<if _trading_prev gt 0>>
+        <<set _trading_pct to ((_trading_price - _trading_prev) / _trading_prev) * 100>>
+        <<if Math.abs(_trading_pct) gte 5 and Math.abs(_trading_pct) gt Math.abs(_trading_swing_pct)>>
+          <<set _trading_swing_symbol to _trading_sym, _trading_swing_pct to _trading_pct>>
+        <</if>>
+      <</if>>
+    <</for>>
+    <<if _trading_swing_symbol>>
+      <<if _trading_swing_pct gt 0>>
+        <span class='red'><<lanSwitch `Adrian nods toward the ticker board. "Sharp rally on ${_trading_swing_symbol} today (+${_trading_swing_pct.toFixed(1)}%). Keep an eye on your target exits."` `阿德里安朝行情板抬了抬下巴。“今天 ${_trading_swing_symbol} 涨势很急（+${_trading_swing_pct.toFixed(1)}%），留意自己的止盈位。”`>></span><br><br>
+      <<else>>
+        <span class='green'><<lanSwitch `Adrian watches the red figures on the board. "${_trading_swing_symbol} slid ${_trading_swing_pct.toFixed(1)}% today. Check your exposure before adding more."` `阿德里安盯着板上跳动的跌势。“今天 ${_trading_swing_symbol} 跌了 ${_trading_swing_pct.toFixed(1)}%，加仓前先核对一下敞口。”`>></span><br><br>
+      <</if>>
+    <</if>>
+  <</if>>
   <<deadwood-reblooms-finance-news>>
   <<deadwood-reblooms-finance-paper-counter>>
   <span><<icon 'finance/securities-account.png'>><<lanLink ["Securities account", "证券账户"] 'Deadwood Reblooms Financial Centre Securities Account'>><</lanLink>></span><br>

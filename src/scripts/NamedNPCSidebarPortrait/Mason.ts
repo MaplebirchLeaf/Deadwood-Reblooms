@@ -25,6 +25,17 @@ export default function (maplebirch: MaplebirchCore, colours: { outfit: Map<stri
       if (title.startsWith('Lake Mason')) return 'naked';
       // 礼顿处罚后 swimall 标记裸体教学，普通泳池状态不能据玩家裸泳直接脱掉梅森衣物。
       if (V.location === 'pool') return poolNudity(maplebirch) ? 'naked' : 'swim';
+      if (
+        [
+          'Deadwood Reblooms Mason Date First',
+          'Deadwood Reblooms Mason Date First End',
+          'Deadwood Reblooms Mason Date Ask',
+          'Deadwood Reblooms Mason Date Ask End',
+          'Deadwood Reblooms Mason Date Together',
+          'Deadwood Reblooms Mason Date Together End'
+        ].includes(title)
+      )
+        return 'swim';
       if (title === 'Mason Pond' || title.startsWith('Mason In Pond') || title.startsWith('Mason Beside Pond') || title.startsWith('Mason Pond ')) return 'swim';
       return '';
     }

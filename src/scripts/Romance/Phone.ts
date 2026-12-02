@@ -1,18 +1,32 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/romance/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
   const romance = core.get('Romance');
   if (!phone || !romance) return;
-  const { robin, sydney, whitney, kylar } = romance;
-  phone.contacts.add(scripts, {
+  const { robin, sydney, whitney, kylar, remy } = romance;
+  const outings = () => core.get('Finance')?.realEstate.outings;
+  const cancelOuting = (name: string) => ({ available: () => outings()?.canCancel(name) === true, send: () => (outings()?.cancel(name) ? 'ok' : 'gone') });
+  core.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-phone-flirt-remy', passage: 'Deadwood Reblooms Remy Talk' });
+  phone.contacts.add({
+    Remy: {
+      name: '雷米',
+      reaction: Relationships.conversation,
+      questions: ['school', 'flirt', 'chat'],
+      known: { flirt: () => !!remy.state.romance || (C.npc.Remy.love >= 20 && C.npc.Remy.lust >= 20) },
+      present: () => V.passage === 'Deadwood Reblooms Remy Talk' && remy.available && remy.canTalk,
+      reply: topic => {
+        if (C.npc.Remy.state !== 'active' || !V.remySeen?.includes('riding_school') || remy.inLabour || Time.hour < 8 || Time.hour >= 20) return;
+        if (topic === 'flirt') return Time.hour >= 18 ? 'barn' : 'riding';
+        return Time.dayState === 'night' || Time.hour === V.closinghour ? 'closed' : 'yard';
+      }
+    },
     Robin: {
       name: '罗宾',
       reaction: Relationships.conversation,
       call: 'Deadwood Reblooms Robin Phone Call',
       exchange: 'gift',
-      questions: ['swim', 'cancel_date', 'where', 'check_in', 'flirt', 'chat'],
+      questions: ['swim', 'cancel_date', 'cancel_outing', 'where', 'check_in', 'flirt', 'chat'],
       known: { flirt: () => window.isLoveInterest('Robin') && C.npc.Robin.lust >= 20 },
       plan: () => (Time.hour < 16 && robin.available && robin.state.swim_day !== Time.days && phone.sms.dateToday('Robin', 'swim') ? 'swim' : undefined),
       present: () => robin.available && ['Robin Options', "Robin's Room Entrance"].includes(V.passage) && window.getRobinLocation() === 'orphanage',
@@ -26,6 +40,7 @@ export default function Phone(core: typeof maplebirch): void {
         if (place && ['orphanage', 'beach', 'park', 'shop'].includes(place)) return place;
       },
       actions: {
+        cancel_outing: cancelOuting('Robin'),
         swim: {
           available: () =>
             robin.canSwim && Time.hour < 16 && window.isLoveInterest('Robin') && V.robinlemonadeintro === 1 && !V.withRobin && V.passage !== "Robin's Lemonade" && !phone.sms.arrangement('Robin'),
@@ -49,7 +64,7 @@ export default function Phone(core: typeof maplebirch): void {
       name: '悉尼',
       reaction: Relationships.conversation,
       exchange: 'gift',
-      questions: ['visit', 'invite', 'flirt', 'chat'],
+      questions: ['visit', 'invite', 'cancel_outing', 'flirt', 'chat'],
       plan: () => {
         const estate = V.Romance.sydney.estate;
         if (estate.invited && sydney.available && estate.visit_day >= Time.days && estate.visit_met_day !== estate.visit_day && (estate.visit_day > Time.days || Time.hour !== 6)) return 'visit';
@@ -82,6 +97,7 @@ export default function Phone(core: typeof maplebirch): void {
         return sydney.estatePresence.sydney ? 'home' : 'away';
       },
       actions: {
+        cancel_outing: cancelOuting('Sydney'),
         invite: {
           available: () =>
             Time.hour >= 17 && Time.hour < 21 && V.sydneyromance === 1 && window.isLoveInterest('Sydney') && V.Romance.sydney.estate.invited && sydney.available && sydney.visitChange.free,
@@ -94,7 +110,8 @@ export default function Phone(core: typeof maplebirch): void {
       name: '惠特尼',
       reaction: Relationships.conversation,
       exchange: 'either',
-      questions: ['track', 'flirt', 'chat'],
+      questions: ['track', 'cancel_outing', 'flirt', 'chat'],
+      actions: { cancel_outing: cancelOuting('Whitney') },
       known: {
         track: () => V.Romance.whitney.music_day >= 0,
         flirt: () => V.whitneyromance === 1 && window.isLoveInterest('Whitney')
@@ -126,7 +143,7 @@ export default function Phone(core: typeof maplebirch): void {
       name: '凯拉尔',
       reaction: Relationships.conversation,
       exchange: 'either',
-      questions: ['game_night', 'cancel_date', 'save', 'flirt', 'chat'],
+      questions: ['game_night', 'cancel_date', 'cancel_outing', 'save', 'flirt', 'chat'],
       plan: () => (Time.hour < 22 && kylar.gameTonight && phone.sms.dateToday('Kylar', 'game_night') ? 'game_night' : undefined),
       known: {
         save: () => V.Romance.kylar.game_day >= 0 || phone.sms.dateToday('Kylar', 'game_night'),
@@ -134,6 +151,7 @@ export default function Phone(core: typeof maplebirch): void {
       },
       present: () => V.passage === 'Manor Kylar Room' && Time.hour >= 18 && kylar.atManor && !!V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar'),
       actions: {
+        cancel_outing: cancelOuting('Kylar'),
         game_night: { available: () => kylar.gameTonight && !Time.schoolTime && Time.hour >= 15 && Time.hour < 20 && V.passage !== 'Manor Kylar Room', send: () => 'yes' },
         cancel_date: { available: () => Time.hour < 22 && V.Romance.kylar.game_day !== Time.days && phone.sms.dateToday('Kylar', 'game_night'), send: () => 'ok' }
       },

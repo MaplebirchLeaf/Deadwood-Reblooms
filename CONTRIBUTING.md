@@ -27,6 +27,10 @@ bun run package:zip
 
 神殿内容按负责玩法归档：人物剧情在 `Romance/Robin/Temple`、`Romance/Kylar/LostLamb`；唱诗、职务和怨灵在 `Temple/Choir`、`Temple/Duties`、`Temple/Wraith`。移动 Twee 文件不改段落名；打包时会拒绝重复段落或重复 widget。
 
+房产人物统一写在 `src/assets/finance/property/residents.yaml`。用 NPC 名称作键，`homes` 指定可入住的房源。`welcome` 和 `evening` 分别用于交钥匙和打招呼。`activity` 写各自的相处活动，含双语链接、普通与亲近的回应，也可写暧昧或戒备时的差分。`Residents` 根据原版 NPC 属性选择回应。洗浴时段放入 `bath`，乡间邀约和歇脚处放入 `visit`。房源、员工与家具样式有各自的配置表。
+
+雷米的交往、约会和短信归 `Romance`。果园库存由 `Countryside` 管理，工厂交易由 `Finance` 管理。共用的骑术学校营业判断只读原版状态。
+
 ## 修改约定
 
 ### 原版接入与 Twee 段落
@@ -45,9 +49,9 @@ bun run package:zip
 ### 手机系统（Phone）
 
 - 手机外壳、导航与短信记录由 `Equipment/Phone` 统一负责，各模块在自己的 `src/scripts/<模块>/Phone.ts` 中接入：
-  - 注册联系人：`phone.contacts.add(对白, 联系人)`
+  - 注册联系人：`phone.contacts.add(联系人)`
   - 注册应用：`phone.apps.add(id, { label, icon, visible, pages })`（主页与子页各对应一个 `deadwood-reblooms-phone-app-<页面名>` widget，可参考 [金融应用入口](src/scripts/Finance/Phone.ts) 与 [账户页面](src/twee/Finance/Phone.twee)）
-- 联系人的双语对白放在 `src/assets/<玩法>/phone.yaml`；专属通话可通过 `call` 指向本模块的 Twee 段落，日程、约定与业务结算则直接复用该玩法已有入口。
+- 联系人的双语对白统一放在 `src/assets/equipment/phone.yaml`。专属通话用 `call` 指向本模块的 Twee 段落。日程、约定与业务结算直接复用各玩法已有入口。
 - 存档只记录联系人、话题和回复的稳定 ID，切换语言时再按 ID 读取对应文本（参考 [悉尼赴约与罗宾来信](src/scripts/Romance/Phone.ts)）。
 
 ### 静态数据与双语文本

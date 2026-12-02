@@ -1,4 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
+import Remy from '../../Romance/Remy';
 import terms from '../../../assets/finance/industry/laboratory.json';
 import type Finance from '../../Finance';
 import type Industry from './Industry';
@@ -59,6 +60,10 @@ export interface DistributionState {
 
 export default class Laboratory {
   public readonly terms = terms;
+
+  public get remyAvailable(): boolean {
+    return Remy.atSchool;
+  }
 
   public static readonly defaults: LaboratoryState = {
     installed: false,
@@ -235,7 +240,7 @@ export default class Laboratory {
     const talk = this.trade.talks[person];
     const present =
       person === 'remy'
-        ? this.finance.core.get('Countryside')?.remy.available && passage === 'Deadwood Reblooms Remy Laboratory'
+        ? this.remyAvailable && passage === 'Deadwood Reblooms Remy Laboratory'
         : person === 'harper'
           ? V.location === 'hospital' && passage === 'Deadwood Reblooms Harper Laboratory' && !!V.harperSeen?.includes('hospital') && C.npc.Harper?.state === 'active'
           : V.location === 'adult_shop' && passage === (person === 'sirris' ? 'Deadwood Reblooms Sirris Laboratory' : 'Deadwood Reblooms Sydney Laboratory');

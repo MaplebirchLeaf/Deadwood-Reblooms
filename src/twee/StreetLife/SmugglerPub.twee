@@ -6,12 +6,13 @@
   <<set $_pub_terms to {
     tea: {minutes:5, cost:200},
     rest: {minutes:15, cost:0},
-    board: {minutes:5, cost:0},
     listen: {minutes:10, cost:0},
-    work: {minutes:15, cost:0}
+    shift: {minutes:45, cost:0},
+    flirt: {minutes:10, cost:0},
+    wren: {minutes:10, cost:0}
   }>>
   <<set _pub_term to Object.hasOwn($_pub_terms, _args[0]) ? $_pub_terms[_args[0]] : null>>
-  <<set _pub_can to _pub?.available and !!_pub_term and (_pub_term.cost is 0 or $money gte _pub_term.cost)>>
+  <<set _pub_can to _pub?.present and !!_pub_term and (_pub_term.cost is 0 or $money gte _pub_term.cost)>>
   <<if _pub_can>>
     <<switch _args[0]>>
       <<case 'tea'>>
@@ -20,21 +21,28 @@
         <<set _pub_can to Time.date.timeStamp gte _pub.state.rest_at + 3600>>
       <<case 'listen'>>
         <<set _pub_can to _pub.state.listen_day isnot Math.floor(Time.days)>>
-      <<case 'work'>>
-        <<set _pub_can to _pub.state.work_day isnot Math.floor(Time.days) and !pcAreArmsBound('both') and $tiredness lt 1800>>
+      <<case 'shift'>>
+        <<set _pub_can to _pub.state.shift_day isnot Time.days and !$worn.face.type.includes('gag') and !pcAreArmsBound('any')>>
+      <<case 'flirt'>>
+        <<set _pub_can to _pub.state.flirt_day isnot Time.days and hasSexStat('promiscuity', 2) and $awareness gte 100 and !$worn.face.type.includes('gag') and !pcAreArmsBound('both')>>
+      <<case 'wren'>>
+        <<set _pub_can to _pub.state.wren_day isnot Time.days and maplebirch.get('Romance')?.wren.atBar and !$worn.face.type.includes('gag') and !pcAreArmsBound('both')>>
     <</switch>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-smuggler-pub-action'>>
   <<deadwood-reblooms-smuggler-pub-check _args[0]>>
-  <<if !_pub_can or maplebirch.passage.title isnot 'Deadwood Reblooms Smuggler Pub' or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
+  <<set $_pub_source to _args[0] is 'wren' ? 'Deadwood Reblooms Smuggler Pub Wren' : 'Deadwood Reblooms Smuggler Pub'>>
+  <<if !_pub_can or $passage isnot $_pub_source or _args[1] isnot Time.date.timeStamp>><<exit>><</if>>
   <<set $_pub_at to Time.date.timeStamp, _pub_day to Math.floor(Time.days)>>
   /* 先登记限额与茶钱，推进时间中途离场，也不会重复接活或白拿茶。 */
   <<switch _args[0]>>
-    <<case 'work'>><<set _pub.state.work_day to _pub_day>>
     <<case 'listen'>><<set _pub.state.listen_day to _pub_day>>
     <<case 'rest'>><<set _pub.state.rest_at to $_pub_at>>
+    <<case 'shift'>><<set _pub.state.shift_day to _pub_day>>
+    <<case 'flirt'>><<set _pub.state.flirt_day to _pub_day>>
+    <<case 'wren'>><<set _pub.state.wren_day to _pub_day>>
     <<case 'tea'>>
       <<if _pub.state.tea_day isnot _pub_day>><<set _pub.state.tea_count to 0>><</if>>
       <<set _pub.state.tea_day to _pub_day, _pub.state.tea_count += 1>>
@@ -44,12 +52,33 @@
   <<set _pub.state.last to $_pub_last>>
   <<pass _pub_term.minutes>>
   /* 重新确认页面、可停留状态和本次记录的引用，强制转场后不结算恢复、工资或技能。 */
-  <<if !_pub?.available or maplebirch.passage.title isnot 'Deadwood Reblooms Smuggler Pub' or _pub.state.last isnot $_pub_last>><<exit>><</if>>
+  <<if !_pub.present or $passage isnot $_pub_source or _pub.state.last isnot $_pub_last>><<exit>><</if>>
   <<set $_pub_last.outcome to 'done'>>
   <<switch $_pub_last.action>>
     <<case 'tea'>><<deadwood-reblooms-taste>><<stress -8>><</deadwood-reblooms-taste>><<tiredness -10>><<deadwood-reblooms-nutrition-meal-portion 'tea'>>
     <<case 'rest'>><<stress -12>><<tiredness -30>>
-    <<case 'work'>><<money 400>><<housekeeping 1>><<tiredness 2>>
+    <<case 'listen'>><<set $StreetLife.alley_instinct += 1>>
+    <<case 'shift'>>
+      <<set _hands to currentSkillValue('skulduggery'), _words to currentSkillValue('english'), _voice to maplebirch.get('Temple')?.choir.singing ?? 0>>
+      <<set _skill to Math.max(_hands, _words, _voice)>>
+      <<if _skill gte 400>><<set $_pub_last.skill to _hands is _skill ? 'hands' : _voice is _skill ? 'voice' : 'words'>><</if>>
+      <<set $_pub_last.pay to Math.clamp(Math.round(2500 + Math.clamp(_skill / 1000, 0, 1) * 1500 + maplebirch.get('DeadwoodReblooms').random.roll(-150, 150)), 2500, 4000)>>
+      <<set $_pub_last.tip to _args[2] and hasSexStat('promiscuity', 1) ? 1000 : 0>>
+      <<money `$_pub_last.pay + $_pub_last.tip`>><<stress 2>><<tiredness 3>>
+      <<if $_pub_last.tip>><<promiscuity1>><<arousal 200>><</if>>
+      <<set $StreetLife.alley_instinct += 1>>
+    <<case 'flirt'>>
+      <<set $_pub_last.tip to maplebirch.get('DeadwoodReblooms').random.roll(800, 1500)>>
+      <<money $_pub_last.tip>><<promiscuity2>><<arousal 350>><<set $StreetLife.alley_instinct += 1>>
+    <<case 'wren'>>
+      <<set $_pub_last.close to !!_args[2] and hasSexStat('promiscuity', 2)>>
+      <<if $_pub_last.close>>
+        <<promiscuity2>><<npcincr Wren lust 2>><<arousal 300>>
+      <<else>>
+        <<stress -4>><<npcincr Wren love 1>><<set _wren to maplebirch.get('Romance').wren>>
+        <<run _wren.changeTrust(3)>>
+        <<if _wren.trust gte 65>><<set $StreetLife.alley_instinct += 1>><</if>>
+      <</if>>
   <</switch>>
 <</widget>>
 
@@ -91,13 +120,6 @@
         <<option 'CN'>>
           “留神台阶。”有人端着托盘从你身后经过，酒保朝你示意。“今早刚换了一块，原来那块都往下塌了。”酒保指了指吧台边的新木板。“酒桶可比靴子厉害。有人搬货进来的时候，给他们让条路。”有人喊着再来一轮，酒保便伸手拿杯子去了。
       <</language>>
-    <<case 'work'>>
-      <<language>>
-        <<option 'EN'>>
-          "Four pounds for clearing the tables. Fifteen minutes, if you keep moving." The bartender sets a cloth beside an empty tray. "Glasses back here. Papers stay where their owners left them. One shift a day; I've got someone else for the rest."
-        <<option 'CN'>>
-          “收桌四镑。手脚勤快些，十五分钟。”酒保把一块擦布放到空托盘旁。“杯子拿回这里，纸留在主人放下的位置。一天只缺这么一趟，其余活有人接了。”
-      <</language>>
     <<case 'customers'>>
       <<language>>
         <<option 'EN'>>
@@ -124,6 +146,54 @@
   <</switch>><br><br>
 <</widget>>
 
+:: Deadwood Reblooms Smuggler Pub Bar Shift
+<<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
+  <<lanSwitch 'You need to reach the smugglers\' pub first.' '你得先到走私者酒馆。'>><br><br>
+  <<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>>
+<</if>>
+<<set $outside to 0>><<unset $bus>><<effects>>
+<<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
+<<set _shift to _pub?.state.last>>
+<<if _shift?.action isnot 'shift' or _shift.outcome isnot 'done'>>
+  <<lanSwitch 'The bartender has the bar covered.' '酒保这会儿忙得过来。'>><br><br>
+  <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You tie on a damp apron and step behind the scarred timber counter for a forty-five-minute rush. Tankards slide across wet boards, corks pop from unmarked bottles, and you keep the trays moving without spilling a drop.
+    <<if _shift.skill>>
+      <<if _shift.skill is 'hands'>>
+        Your sleight of hand keeps the till square and lets you palm stray coins and folded notes without anyone catching a flicker of movement.
+      <<elseif _shift.skill is 'voice'>>
+        You keep your voice clear and carried over the clatter of mugs, calling orders cleanly so even the back tables hear you the first time.
+      <<else>>
+        You handle every sharp-tongued regular with easy phrasing, smoothing over short tempers before a spilled pint can turn into a scuffle.
+      <</if>>
+    <</if>>
+    <<if _shift.tip>>
+      <br><br>Whenever a smugglers' crew leans over the rail to settle their tab, you linger a heartbeat longer, letting your fingers brush theirs across the change and trading a slow, knowing smile. A few regulars drop extra silver into the jar just to keep you leaning close, adding <span class='gold'><<printmoney _shift.tip>></span> in tips.
+    <</if>>
+    <br><br>When the rush thins out, the bartender counts out <span class='gold'><<printmoney _shift.pay>></span> from the drawer and slides it across the wood.
+    While rinsing glasses at the far end of the sink, you also catch two dock runners murmuring over crate numbers and tonight's shift.
+  <<option 'CN'>>
+    你系上微潮的围裙，跨进满是划痕的木吧台后头顶了三刻钟的忙。大酒杯在湿木板上滑来滑去，没贴商标的酒瓶接连拔出木塞，你手脚麻利地端送酒水，一滴也没洒。
+    <<if _shift.skill>>
+      <<if _shift.skill is 'hands'>>
+        你手脚利落得很，账目清清爽爽，零钱和折起来的纸条顺手一拢就归了位，旁人连个影子都没瞧见。
+      <<elseif _shift.skill is 'voice'>>
+        你嗓音清亮，压得住满屋杯盘碰撞的吵闹，报单子干脆利落，连最里头的桌子听一遍就能接上话。
+      <<else>>
+        面对嘴皮子刻薄的熟客，你三言两语就能把话接稳，赶在泼洒的酒水惹出火气前把场子圆过去。
+      <</if>>
+    <</if>>
+    <<if _shift.tip>>
+      <br><br>每逢走私客凑到吧台边结账，你都会故意多停半拍，找零时指尖若有似无地擦过对方手背，再抬眼递去一个心照不宣的笑。几个熟客为了多看你靠过来几眼，特地往小费罐里多塞了银币，单是小费就多出<span class='gold'><<printmoney _shift.tip>></span>。
+    <</if>>
+    <br><br>等客潮散去，酒保从抽屉里数出<span class='gold'><<printmoney _shift.pay>></span>工钱，顺着桌面推到你手边。
+    在槽边洗最后几只杯子时，你还顺耳听见两个跑码头的汉子压低声音对货箱编号，顺带漏出了今晚轮到谁当班。
+<</language>><<gstress>><<gtiredness>><<if _shift.tip>><<garousal>><</if>><br><br>
+<<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>>
+
 :: Deadwood Reblooms Smuggler Pub Flirt
 <<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
   <<lanSwitch 'You need to reach the smugglers\' pub first.' '你得先到走私者酒馆。'>><br><br>
@@ -131,21 +201,95 @@
 <</if>>
 <<set $outside to 0>><<unset $bus>><<effects>>
 <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
-<<if !_pub?.available or $daily.deadwoodSmugglerFlirt>>
-  <<lanSwitch 'The rowdy smuggler has already wandered off to another table.' '那个闹哄哄的走私客已经晃去别的桌了。'>><br><br>
+<<set _flirt to _pub?.state.last>>
+<<if _flirt?.action isnot 'flirt' or _flirt.outcome isnot 'done'>>
+  <<lanSwitch 'The smuggler has gone back to the cards.' '那名走私客已经回牌桌去了。'>><br><br>
   <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>><<exit>>
 <</if>>
-<<set $daily.deadwoodSmugglerFlirt to 1>>
-<<set _smuggler_tip to random(800, 1500)>>
-<<pass 10>><<promiscuity2>><<arousal 350>><<money _smuggler_tip>>
-<<if $StreetLife?.alley_instinct isnot undefined>><<set $StreetLife.alley_instinct += 1>><</if>>
 <<language>>
   <<option 'EN'>>
-    You slide onto the bench beside a loud, red-faced smuggler and let your knee press against theirs under the table. At first they only grin into their mug, but when your hand lingers a little higher on their thigh, their voice drops to a hoarse murmur. They slip <span class='gold'><<printmoney _smuggler_tip>></span> into your palm for the company, and let slip a couple of side-gate patrol times before their mates call them back to the cards.
+    You slide onto the bench beside a loud, red-faced smuggler and let your knee press against theirs under the table. At first they only grin into their mug, but when your hand lingers a little higher on their thigh, their voice drops to a hoarse murmur. They slip <span class='gold'><<printmoney _flirt.tip>></span> into your palm for the company, and let slip a couple of side-gate patrol times before their mates call them back to the cards.
   <<option 'CN'>>
-    你顺势坐到一名满脸通红、正大声吹嘘的走私客身旁，在桌下用膝盖轻轻蹭了蹭对方。起初对方只是冲着酒杯咧嘴笑，等你的手顺着大腿往上多停了片刻，那人的声音立刻哑了下来。对方往你掌心塞了<span class='gold'><<printmoney _smuggler_tip>></span>当赏钱，还顺嘴漏出两条侧门换哨的准点，直到牌友催着回去才罢休。
+    你顺势坐到一名满脸通红、正大声吹嘘的走私客身旁，在桌下用膝盖轻轻蹭了蹭对方。起初对方只是冲着酒杯咧嘴笑，等你的手顺着大腿往上多停了片刻，那人的声音立刻哑了下来。对方往你掌心塞了<span class='gold'><<printmoney _flirt.tip>></span>当赏钱，还顺嘴漏出两条侧门换哨的准点，直到牌友催着回去才罢休。
 <</language>><<garousal>><br><br>
 <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>>
+
+:: Deadwood Reblooms Smuggler Pub Wren
+<<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
+  <<lanSwitch 'You need to reach the smugglers\' pub first.' '你得先到走私者酒馆。'>><br><br>
+  <<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>>
+<</if>>
+<<set $outside to 0>><<unset $bus>><<effects>>
+<<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
+<<deadwood-reblooms-smuggler-pub-check 'wren'>>
+<<if !_pub_can>>
+  <<lanSwitch 'Wren has already stepped away from the bar.' '伦恩已经从吧台边走开了。'>><br><br>
+  <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><</lanLink>><<exit>>
+<</if>>
+<<npc 'Wren'>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Wren hooks a spare stool towards you with one boot and slides a half-full glass across the bar. "Sit down. The cards can wait."
+  <<option 'CN'>>
+    伦恩用靴尖把旁边的空凳勾出来，往你面前推了半杯酒。“坐。牌待会儿再打。”
+<</language>><br><br>
+<<set _pub_offered_at to Time.date.timeStamp>>
+<<icon 'wren/trust.png'>><<lanLink ['Stay for a drink (0:10)', '坐下喝一杯 (0:10)'] 'Deadwood Reblooms Smuggler Pub Wren End'>><<deadwood-reblooms-smuggler-pub-action 'wren' _pub_offered_at>><</lanLink>><<lstress>><<glove 'Wren'>><br>
+<<if hasSexStat('promiscuity', 2)>>
+  <<loveicon>><<lanLink ['Slide closer under the bar (0:10)', '顺着吧台阴影往伦恩身边靠近 (0:10)'] 'Deadwood Reblooms Smuggler Pub Wren End'>><<deadwood-reblooms-smuggler-pub-action 'wren' _pub_offered_at true>><</lanLink>><<promiscuous2>><<glust 'Wren'>><<garousal>><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Smuggler Pub Wren End
+<<if $location isnot 'underground' or $smuggler_pub_known isnot 1>>
+  <<lanSwitch 'You need to reach the smugglers\' pub first.' '你得先到走私者酒馆。'>><br><br>
+  <<getouticon>><<back `lanSwitch('Return', '返回')`>><<exit>>
+<</if>>
+<<set $outside to 0>><<unset $bus>><<effects>>
+<<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
+<<if _pub?.state.last?.action isnot 'wren' or _pub.state.last.outcome isnot 'done'>>
+  <<lanSwitch 'Wren has already stepped away from the bar.' '伦恩已经从吧台边走开了。'>><br><br>
+  <<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<set _wren_trust to maplebirch.get('Romance')?.wren.trust ?? 50>>
+<<if _pub.state.last.close>>
+  <<language>>
+    <<option 'EN'>>
+      You hook a heel around the rung of Wren's stool and slide your knee against <<his>> under the overhang of the bar. Your hand settles lightly on <<his>> thigh, out of sight of the card tables.
+      <br><br>
+      <<if _wren_trust gte 70>>
+        Wren doesn't flinch or look around. <<He>> simply shifts <<his>> coat over your lap to hide your hand and lets <<his>> fingers curl warm over your wrist. "Careful," <<he>> murmurs against your ear, smiling into <<his>> glass. "You know I never say no to you here."
+      <<elseif _wren_trust lt 35>>
+        Wren's hand catches your wrist beneath the counter before it can wander higher, <<his>> thumb steady on your pulse. <<He>> still leans in to trade the heat, though <<his>> eyes stay sharp. "Easy," <<he>> murmurs. "Keep your hands where I can still read the room."
+      <<else>>
+        Wren lets out a low breath, leaning a shoulder against yours while <<his>> free hand rests over your knee beneath the counter. "You pick a dangerous place to start that," <<he>> murmurs, gaze darkening over the rim of <<his>> glass.
+      <</if>>
+    <<option 'CN'>>
+      你用脚跟勾住伦恩高脚凳的横档，在吧台阴影底下用膝盖轻轻贴住<<his>>腿侧，手也顺势搭上<<his>>大腿，正好避开牌桌那边的视线。
+      <br><br>
+      <<if _wren_trust gte 70>>
+        伦恩连眼风都没往周围扫一下，只顺手把搭在腿上的外套往你这边扯了扯，替你遮住手背，指尖温热地扣住你的手腕。“小心点，”<<he>>贴着你耳边低声笑，“你明知道在这儿我也舍不得推开你。”
+      <<elseif _wren_trust lt 35>>
+        你的手还没来得及再往上移，伦恩就在吧台底下稳稳扣住了你的手腕，拇指按在脉搏上。<<He>>虽然还是顺势贴近了些，眼神却依旧清醒。“别急，”<<he>>压低声音，“手老实点，我还得盯着屋里的动静。”
+      <<else>>
+        伦恩低低呼出一口气，肩膀往你这边靠过来，空着的那只手在吧台底下覆上你的膝头。“挑这种地方招我，胆子倒不小。”<<he>>隔着酒杯沿看你，眼色暗了一分。
+      <</if>>
+  <</language>><<glust 'Wren'>><<garousal>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      For ten quiet minutes, you keep your voices low over the rim of the glasses. Wren leans a shoulder against yours, trading dry remarks about the card tables and which side alleys have gone noisy lately. <span class='green'>You feel calmer, and Wren seems glad you stayed.</span>
+      <<if _wren_trust gte 65>>
+        <br><br>Before you finish your glass, Wren taps the wood twice and drops <<his>> voice another notch. <<He>> passes along a sharp tip about tonight's dockside watch rotation and a dry passage behind the fish sheds.
+      <</if>>
+    <<option 'CN'>>
+      接下来的十分钟里，你们端着酒杯压低声音闲聊。伦恩把肩膀轻轻靠过来，拿牌桌上的客人打趣，也顺口说起最近哪几条暗巷风声太紧。<span class='green'>你放松了些，伦恩也很受用你的陪伴。</span>
+      <<if _wren_trust gte 65>>
+        <br><br>杯里的酒快见底时，伦恩拿指节轻敲了两下吧台，声音压得更低，顺手递给你一条今晚码头换哨和鱼棚后窄道的准信。
+      <</if>>
+  <</language>><<lstress>><<glove 'Wren'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the pub', '回到酒馆'] 'Deadwood Reblooms Smuggler Pub'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Smuggler Pub
 <<set _pub to maplebirch.get('StreetLife')?.smugglerPub>>
@@ -185,15 +329,7 @@
           <<option 'CN'>>
             你在木隔墙边找到一条长凳，凳面已经被年复一年来往的人磨得光滑。你挑了个干燥的位置坐下，避开渗水的岩壁，也没人来打扰。一刻钟后，你起身伸了伸腿。<span class='green'>你放松了些，也没那么累了。</span>
         <</language>><<lstress>><br><br>
-      <<case 'board'>>
-        <<language>>
-          <<option 'EN'>>
-            The pinned scraps concern the pub itself: a board that needs replacing, a missing tray, a request to return borrowed mugs. An old barrel-moving notice has been crossed out. Today's small job is still written clearly: <span class='gold'>clearing the tables, £4</span>. The bartender can offer you one shift, if you have not already taken it.
-          <<option 'CN'>>
-            钉着的纸条写的都是酒馆自己的事：一块待换的木板、一只不见的托盘，还有请人把借走的杯子送回来。旧的搬桶告示已经划掉。今天的小活仍写得清楚：<span class='gold'>收桌，四镑</span>。如果你还没接过，酒保可以让你干一趟。
-        <</language>><br><br>
       <<case 'listen'>>
-        <<if $StreetLife?.alley_instinct isnot undefined>><<set $StreetLife.alley_instinct += 1>><</if>>
         <<set _pub_keen_ears to maplebirch.get('StreetLife')?.alleyInstinct is true or ($transformationParts?.traits?.sharpEyes and $transformationParts.traits.sharpEyes isnot 'disabled' and ($fox gte 2 or $cat gte 2 or $harpy gte 2)) or $fox gte 4 or $wolfgirl gte 4 or $awareness gte 200 or currentSkillValue('skulduggery') gte 300>>
         <<language>>
           <<option 'EN'>>
@@ -210,6 +346,17 @@
             <<else>>
               Most of it is ordinary complaining: a late delivery, a lost game, a coat that never dried properly. One customer tries to turn a spilled drink into an impressive story. The others have heard it before.
             <</if>>
+            <<if $Temple?.duties?.enrolled or $Temple?.duties?.rewards?.includes('crate')>>
+              <br><br>At a corner booth, two dockhands lower their voices over a crate stamped with Dark Elk markings, muttering that the temple's clerks have been checking warehouse ledgers harder than usual.
+            <</if>>
+            <<if $Transport?.sea?.liner or $Transport?.sea?.berth>>
+              <br><br>Near the steps, a pair of sailors trade harbour talk about private berths, scheduled liners, and whether Captain Zephyr's ship was spotted slipping past the outer buoys before dawn.
+            <</if>>
+            <<if Math.floor(Time.days) lt ($StreetLife?.heist?.bank_closed_until ?? -1)>>
+              <br><br>Closer to the bar, someone grumbles that the bank on Elk Street is still shuttered, forcing merchants to settle their notes in quiet rooms instead of across the counter.
+            <<elseif $Finance?.company?.office>>
+              <br><br>Closer to the bar, someone remarks on fresh corporate money moving out of the Elk Street offices, wondering whose signature is backing the newest shipping contracts.
+            <</if>>
           <<option 'CN'>>
             你留在自己的桌边，听着零散的话声飘过来。
             <<if maplebirch.get('StreetLife').heist.state.stage is 'prep'>>
@@ -224,13 +371,17 @@
             <<else>>
               大多只是日常抱怨：送迟的货、输掉的牌局，还有总也晾不干的外套。一位客人试图把打翻酒杯的事讲得惊心动魄，其余人已经听过了。
             <</if>>
-        <</language>><br><br>
-      <<case 'work'>>
-        <<language>>
-          <<option 'EN'>>
-            You collect the empty glasses, wipe the sticky rings from the tables and leave every folded note where it was. A customer lifts a drink out of your way; another forgets until you ask. At the counter, the bartender checks the tray and counts <span class='gold'>£4</span> into your hand. "That'll do for today."
-          <<option 'CN'>>
-            你收起空杯，擦掉桌上黏手的杯印，把每张折好的纸留在原处。有客人主动把酒拿开，也有人等你开口才腾地方。到了柜台，酒保检查过托盘，把<span class='gold'>四镑</span>数到你手里。“今天就这些了。”
+            <<if $Temple?.duties?.enrolled or $Temple?.duties?.rewards?.includes('crate')>>
+              <br><br>角落卡座里，两名码头工人压低嗓门议论起一只印着黑麋鹿记号的木箱，嘀咕着神殿那边的文书近来查仓库账本查得比平时更紧。
+            <</if>>
+            <<if $Transport?.sea?.liner or $Transport?.sea?.berth>>
+              <br><br>台阶旁的两个水手聊着港口的近况，说到私人泊位、定期客轮，还猜泽菲尔船长的船是不是赶在天亮前又悄没声地溜过了外湾浮标。
+            <</if>>
+            <<if Math.floor(Time.days) lt ($StreetLife?.heist?.bank_closed_until ?? -1)>>
+              <br><br>离吧台更近些的地方，有人抱怨麋鹿街那家银行还关着门，逼得不少商行只能躲在暗处结账，没法走柜台。
+            <<elseif $Finance?.company?.office>>
+              <br><br>离吧台更近些的地方，有人提起麋鹿街写字楼里新近流出来的大笔公司资金，琢磨着这批新船运合同背后到底是谁签的字。
+            <</if>>
         <</language>><br><br>
     <</switch>>
   <</if>>
@@ -240,9 +391,7 @@
 <<for _pub_offer range [
   {id:'tea', name:['Buy a mug of tea', '买一杯热茶'], icon:'orchard/tea-tray.png'},
   {id:'rest', name:['Rest on the bench', '在长凳上歇脚'], icon:'actions/relax.png'},
-  {id:'board', name:['Read the pinned notices', '查看钉着的告示'], icon:'street/case-board.png'},
-  {id:'listen', name:['Listen to the room', '听听周围的闲谈'], icon:'socialise.png'},
-  {id:'work', name:['Help clear the tables', '帮忙收拾桌子'], icon:'sponge.png'}
+  {id:'listen', name:['Listen to the room', '听听周围的闲谈'], icon:'socialise.png'}
 ]>>
   <<capture _pub _pub_offer _pub_offered_at>>
     <<deadwood-reblooms-smuggler-pub-check _pub_offer.id>>
@@ -254,24 +403,26 @@
     <</if>>
     (0:<<= String(_pub_term.minutes).padStart(2, '0')>>)
     <<if _pub_term.cost gt 0>> · <<printmoney _pub_term.cost>><</if>>
-    <<if _pub_offer.id is 'work'>> · <<lanSwitch 'Pays ' '工钱 '>><<printmoney 400>><</if>>
     <<if _pub_offer.id is 'tea'>> · <<lanSwitch 'up to three mugs a day' '每天至多三杯'>>
     <<elseif _pub_offer.id is 'rest'>> · <<lanSwitch 'once an hour' '每小时一次'>>
-    <<elseif ['listen', 'work'].includes(_pub_offer.id)>> · <<lanSwitch 'once a day' '每天一次'>><</if>><br>
+    <<elseif _pub_offer.id is 'listen'>> · <<lanSwitch 'once a day' '每天一次'>><</if>><br>
   <</capture>>
 <</for>><br>
+<<deadwood-reblooms-smuggler-pub-check 'shift'>>
+<<if _pub_can>>
+  <<icon 'give-tray.png'>><<lanLink ['Help behind the bar (0:45)', '在吧台后搭把手 (0:45)'] 'Deadwood Reblooms Smuggler Pub Bar Shift'>><<deadwood-reblooms-smuggler-pub-action 'shift' _pub_offered_at>><</lanLink>> · <<lanSwitch 'once a day' '每天一次'>><br>
+  <<if hasSexStat('promiscuity', 1)>>
+    <<loveicon>><<lanLink ['Help behind the bar & flirt for tips (0:45)', '在吧台后搭把手并顺势套近乎挣小费 (0:45)'] 'Deadwood Reblooms Smuggler Pub Bar Shift'>><<deadwood-reblooms-smuggler-pub-action 'shift' _pub_offered_at true>><</lanLink>><<promiscuous1>> · <<lanSwitch 'once a day' '每天一次'>><br>
+  <</if>><br>
+<</if>>
 <<if $worn.face.type.includes('gag')>>
   <span class='blue'><<lanSwitch 'You cannot drink tea or speak to the bartender while gagged.' '口塞妨碍了喝茶和与酒保交谈。'>></span><br>
-<</if>>
-<<if $tiredness gte 1800>>
-  <span class='blue'><<lanSwitch 'You are too tired to take the table-clearing shift.' '你太累了，暂时无法接下收桌的活。'>></span><br>
 <</if>><br>
 
 <div id='deadwood-reblooms-smuggler-pub-talk'></div>
 <<if !$worn.face.type.includes('gag')>>
   <<for _pub_topic range [
     {id:'bar', name:['Ask about the wooden platforms', '问问这里的木平台']},
-    {id:'work', name:['Ask what work needs doing', '问问有什么小活']},
     {id:'customers', name:['Ask about the regulars', '问问常来的客人']}
   ]>>
     <<capture _pub_topic>>
@@ -283,8 +434,13 @@
     <</capture>>
   <</for>>
 <</if>><br>
-<<if hasSexStat('promiscuity', 2) and $awareness gte 100 and !$daily.deadwoodSmugglerFlirt and !$worn.face.type.includes('gag') and !pcAreArmsBound('both')>>
-  <<loveicon>><<lanLink ['Flirt with a rowdy smuggler for tips (0:10)', '凑近闹腾的走私客套近乎挣点小费 (0:10)'] 'Deadwood Reblooms Smuggler Pub Flirt'>><</lanLink>><<promiscuous2>><br><br>
+<<deadwood-reblooms-smuggler-pub-check 'wren'>>
+<<if _pub_can>>
+  <<loveicon>><<lanLink ['Join Wren at the bar', '去吧台找伦恩'] 'Deadwood Reblooms Smuggler Pub Wren'>><</lanLink>><br><br>
+<</if>>
+<<deadwood-reblooms-smuggler-pub-check 'flirt'>>
+<<if _pub_can>>
+  <<loveicon>><<lanLink ['Flirt with a rowdy smuggler for tips (0:10)', '凑近闹腾的走私客套近乎挣点小费 (0:10)'] 'Deadwood Reblooms Smuggler Pub Flirt'>><<deadwood-reblooms-smuggler-pub-action 'flirt' _pub_offered_at>><</lanLink>><<promiscuous2>><br><br>
 <</if>>
 <<language>>
   <<option 'EN'>>

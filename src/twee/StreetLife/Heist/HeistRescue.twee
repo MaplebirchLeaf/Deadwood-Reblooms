@@ -63,11 +63,17 @@
       <<run _aftermath.leads.pushUnique('aid_used', 'wren:treated')>><<run _aftermath_campaign.team.aid.pushUnique('Wren')>>
     <<case 'escort_quiet' 'escort_slow'>>
       <<run _aftermath.leads.pushUnique($_rescue_name + ':escorted', $_rescue_name + '_met', $_rescue_name + ':' + $_rescue_action)>>
-      <<if _aftermath[$_rescue_name] is 'held'>><<set _aftermath[$_rescue_name] to 'rescued'>><<npcincr _rescue_npc love 2>><</if>>
+      <<if _aftermath[$_rescue_name] is 'held'>>
+        <<set _aftermath[$_rescue_name] to 'rescued'>><<npcincr _rescue_npc love 2>>
+        <<if $_rescue_name is 'wren' and $Romance?.dates?.wren?.together>><<run maplebirch.get('Romance')?.wren.changeTrust(8)>><</if>>
+      <</if>>
       <<if $_rescue_action is 'escort_slow'>><<tiredness 5>><</if>>
       <<if $_rescue_name is 'wren' and _aftermath_campaign.team?.separated.includes('Wren')>><<run _aftermath_campaign.team.rejoined.pushUnique('Wren')>><</if>>
     <<case 'leave'>>
-      <<if !_aftermath.leads.includes($_rescue_name + ':freed')>><<npcincr _rescue_npc love -2>><</if>>
+      <<if !_aftermath.leads.includes($_rescue_name + ':freed')>>
+        <<npcincr _rescue_npc love -2>>
+        <<if $_rescue_name is 'wren' and $Romance?.dates?.wren?.together>><<run maplebirch.get('Romance')?.wren.changeTrust(-15)>><</if>>
+      <</if>>
       <<set _aftermath[$_rescue_name] to 'left'>><<run _aftermath.leads.pushUnique($_rescue_name + '_met', $_rescue_name + ':withdrawn')>>
   <</switch>>
   <<deadwood-reblooms-heist-aftermath-update>><<set _aftermath_done to true>>

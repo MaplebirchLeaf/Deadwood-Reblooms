@@ -1,0 +1,216 @@
+:: Deadwood Reblooms Mason Location Widgets [widget]
+<<widget 'deadwood-reblooms-mason-garden-link'>>
+  <<if maplebirch.get('Romance')?.mason.canGarden and $exposed lte 0>>
+    <<socialiseicon>><<lanLink ['Meet Mason by the garden pond (0:20)', '在庭院水池边陪梅森坐坐 (0:20)']>>
+      <<if maplebirch.get('Romance')?.mason.markVisit('garden')>>
+        <<pass 20>>
+        <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Garden'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason-pool-link'>>
+  <<if maplebirch.get('Romance')?.mason.canPool and $exposed lte 0>>
+    <<towelicon>><<lanLink ['Help Mason gather the pool towels (0:15)', '帮梅森收拾泳池边的毛巾 (0:15)']>>
+      <<if maplebirch.get('Romance')?.mason.markVisit('pool')>>
+        <<pass 15>>
+        <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Pool'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason-lake-link'>>
+  <<if maplebirch.get('Romance')?.mason.canLake and $exposed lte 0>>
+    <<swimicon>><<lanLink ['Swim with Mason by the waterfall (0:20)', '去瀑布下和梅森游一会儿 (0:20)']>>
+      <<if maplebirch.get('Romance')?.mason.markVisit('lake')>>
+        <<pass 20>>
+        <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Mason Lake'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Mason Garden
+<<set $outside to 1>><<set $location to 'home'>><<home_effects>><<effects>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Mason is crouching at the edge of the orphanage spring, testing the cool water with one hand as dusk settles over the garden. Seeing you step out from the porch makes <<him>> straighten up quickly, a warm flush rising on <<his>> face.
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      "I was just checking the stonework," <<he>> says, smiling softly as <<he>> steps closer. "Though honestly, I mostly came hoping to catch you before dark."
+    <<else>>
+      "I hope I'm not intruding," <<he>> says shyly, wiping <<his>> damp fingers on <<his>> trousers. "I wanted to see how the spring was holding up."
+    <</if>>
+  <<option 'CN'>>
+    暮色正漫过孤儿院的后院，梅森蹲在泉池边，伸手试着微凉的水温。见你从廊下走出来，<<he>>连忙直起身，脸上浮起一抹温和的红晕。
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      “我过来看看池边的石头稳不稳，”<<he>>往你这边迈近一步，笑意柔和，“不过老实说，主要是想在天黑前见见你。”
+    <<else>>
+      “没打扰到你吧，”<<he>>有些腼腆地在裤腿上擦干指尖的水，“我顺路过来看看这口泉水现在怎么样了。”
+    <</if>>
+<</language>><br><br>
+<<lanLink ['Sit on the stone rim together', '一起坐在池沿聊会儿天'] 'Deadwood Reblooms Mason Garden End'>><<set $phase to 1>><<npcincr Mason love 2>><<stress -8>><</lanLink>><<glove 'Mason'>><<lstress>><br>
+<<if !Weather.isFrozen('lake')>>
+  <<lanLink ['Dip your feet in the spring together', '脱了鞋一起把脚泡进泉水里'] 'Deadwood Reblooms Mason Garden End'>><<set $phase to 2>><<npcincr Mason love 1>><<npcincr Mason lust 1>><<stress -6>><</lanLink>><<glove 'Mason'>><<glust 'Mason'>><<lstress>><br>
+<</if>>
+<<if hasSexStat('promiscuity', 2) and C.npc.Mason.love gte 30>>
+  <<lanLink ['Steal a quiet kiss by the garden spring', '趁院里安静，在泉边偷亲梅森一下'] 'Deadwood Reblooms Mason Garden End'>><<set $phase to 3>><<npcincr Mason love 1>><<npcincr Mason lust 2>><<arousal 200>><</lanLink>><<promiscuous2>><<glove 'Mason'>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Mason Garden End
+<<set $outside to 1>><<set $location to 'home'>><<home_effects>><<effects>>
+<<switch $phase>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        You sit shoulder to shoulder on the low stone rim. Mason talks quietly about how much livelier the garden looks now than it did on <<his>> sketch, <<his>> hand resting close to yours until the first stars appear.
+      <<option 'CN'>>
+        你们肩并肩坐在矮石沿上。梅森轻声说起这片园子比<<he>>当初画在草图上还要热闹些，<<his>>的手一直贴在你的手边，直到天边亮起第一颗星。
+    <</language>>
+  <<case 2>>
+    <<language>>
+      <<option 'EN'>>
+        You kick off your shoes and dangle your feet into the clear water. Mason hesitates for half a second before rolling up <<his>> trouser cuffs to join you, letting out a quiet laugh when you gently splash <<his>> ankle.
+      <<option 'CN'>>
+        你脱掉鞋子把脚探进清澈的泉水里。梅森犹豫了半秒，也卷起裤脚陪你坐下。等你轻轻拨水溅湿<<his>>脚踝时，<<he>>忍不住低声笑了起来。
+    <</language>>
+  <<default>>
+    <<promiscuity2>><<takeKissVirginity 'Mason' 'loveInterest'>>
+    <<language>>
+      <<option 'EN'>>
+        You glance back toward the quiet orphanage windows, then lean in and brush your lips against Mason's. Mason freezes for a heartbeat before catching your hand, <<his>> ears burning in the twilight.
+        <br><br>
+        "You're going to get us caught one of these evenings," <<he>> whispers, though <<he>> doesn't step back at all.
+      <<option 'CN'>>
+        你回头看了一眼安静的孤儿院窗影，凑近轻轻吻上梅森的唇。梅森怔了一瞬，随即反手握住你的手，耳根在暮色里烧得通红。
+        <br><br>
+        “再这样下去，早晚要被人看见的，”<<he>>压低声音这样说，人却半步也没往后退。
+    <</language>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Continue', '继续'] 'Garden'>><<unset $phase>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Mason Pool
+<<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    The pool room echoes softly now that the rest of the class has filed out. Mason stands by the bench with an armload of damp towels, blinking in surprise when <<he>> realizes you stayed behind.
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      "I'm glad you stayed," <<he>> says warmly, stepping close enough to brush your hand as <<he>> splits the stack evenly between you.
+    <<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>
+      "Y-you really shouldn't wait after class like this," <<he>> stammers, trying to sound teacher-like while <<his>> face turns scarlet and <<he>> leans closer as you reach for the stack.
+    <<elseif C.npc.Mason.lust gte 25>>
+      "Oh, you didn't have to wait," <<he>> says, <<his>> gaze dropping briefly before returning to your face. "Here, let me carry the heavy stack."
+    <<else>>
+      "Thank you for staying to help," <<he>> says earnestly, handing you a dry corner of the pile. "Everyone always forgets at least two of these."
+    <</if>>
+  <<option 'CN'>>
+    等其他学生都陆续离开，泳池馆里只剩下轻微的回声。梅森抱着一摞半湿的毛巾站在长凳旁，发现你还留在这里，顿时惊讶地眨了眨眼。
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      “还好你留下来了，”<<he>>温声说着，走近一步把毛巾匀出一半给你，指尖顺势轻轻擦过你的手背。
+    <<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>
+      “下、下课后你不该特意留在这里的，”<<he>>红着整张脸结结巴巴地想摆出老师的架子，可你一伸手拿毛巾，<<he>>却还是下意识往你这边靠了半步。
+    <<elseif C.npc.Mason.lust gte 25>>
+      “啊，不用特意等我的，”<<he>>说话时视线微微往下落了一瞬，又很快抬回你脸上，“重的那摞还是我来拿吧。”
+    <<else>>
+      “谢谢你留下来帮忙，”<<he>>认真地分出一小半干爽些的毛巾递给你，“每次下课总会有人落下几条。”
+    <</if>>
+<</language>><br><br>
+<<towelicon>><<lanLink ['Fold the towels and chat', '一起叠好毛巾，顺便聊几句'] 'Deadwood Reblooms Mason Pool End'>><<set $phase to 1>><<npcincr Mason love 2>><<stress -6>><</lanLink>><<glove 'Mason'>><<lstress>><br>
+<<swimicon>><<lanLink ['Ask Mason to show you the stroke', '请梅森示范一下刚才课上的动作要领'] 'Deadwood Reblooms Mason Pool End'>><<set $phase to 2>><<npcincr Mason love 1>><<swimmingskilluse>><</lanLink>><<glove 'Mason'>><<gswimming>><br>
+<<if hasSexStat('promiscuity', 2) and C.npc.Mason.lust gte 15>>
+  <<lanLink ['Kiss Mason behind the towel rack', '躲在毛巾架后亲一下梅森'] 'Deadwood Reblooms Mason Pool End'>><<set $phase to 3>><<npcincr Mason love 1>><<npcincr Mason lust 2>><<arousal 200>><</lanLink>><<promiscuous2>><<glove 'Mason'>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Mason Pool End
+<<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
+<<switch $phase>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        You fold the towels side by side until the bench is tidy again. Mason lets out a relieved sigh and admits how much easier the afternoon feels whenever you're in <<his>> class.
+      <<option 'CN'>>
+        你们并肩把毛巾一条条叠整齐，长凳很快恢复了利落。梅森松了口气，小声承认有你在班上的时候，整个下午都会轻松很多。
+    <</language>>
+  <<case 2>>
+    <<language>>
+      <<option 'EN'>>
+        Mason sets the towels down at once and demonstrates the catch and pull with careful precision, gently adjusting your wrist angle before stepping back with a bashful cough.
+      <<option 'CN'>>
+        梅森立刻放下毛巾，认认真真地为你比划起划水与收臂的节奏，又轻手轻脚替你正了正手腕的角度，才有些不好意思地退开半步。
+    <</language>>
+  <<default>>
+    <<promiscuity2>><<takeKissVirginity 'Mason' 'loveInterest'>>
+    <<language>>
+      <<option 'EN'>>
+        Once the last towel is stacked behind the rack, you tug Mason by the collar and kiss <<him>>. <<if C.npc.Mason.love gte 45>>Mason doesn't hesitate or pull back at all, sliding <<his>> hand into yours as <<he>> answers your kiss with quiet, steady warmth.<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>"W-we're still at school," Mason stammers against your lips, face scarlet, yet <<his>> hands grip your waist and <<he>> leans right into the kiss anyway.<<else>>Mason makes a muffled sound against your mouth, one hand bracing against the locker wall as <<he>> kisses you back, breathless and flustered.<</if>>
+      <<option 'CN'>>
+        把最后一条毛巾放进架子后，你拉住梅森的衣领凑近亲了上去。<<if C.npc.Mason.love gte 45>>梅森没有丝毫犹豫或退缩，反手扣住你的手指，安稳又温柔地迎合着你的吻。<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>“这、这里还是学校……”梅森满脸通红地在唇缝间小声结巴，双手却紧紧扶住你的腰，顺从地迎了上来。<<else>>梅森在唇齿间溢出一声轻响，一手扶住身后的储物柜壁，慌乱又认真地回吻着你。<</if>>
+    <</language>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Continue', '继续'] 'School Pool'>><<unset $phase>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Mason Lake
+<<set $outside to 1>><<set $location to 'lake'>><<effects>><<lakeeffects>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Mist drifts across the base of the waterfall in the dusk light. Mason treads water near the rocks, shaking wet hair out of <<his>> eyes when <<he>> spots you watching from the bank.
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      "The water's calmer than it looks," <<he>> calls out, swimming over with easy strokes and reaching up to take your hand with a warm, unhurried smile. "Want to join me for a bit?"
+    <<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>
+      "T-the current's a bit cold today, so be careful," <<he>> calls out with flustered teacher-like briskness, <<his>> ears burning scarlet even as <<he>> swims right up to the bank to meet you. "Do you want to come in?"
+    <<else>>
+      "The water's calmer than it looks," <<he>> calls out, swimming over with easy strokes and a bright smile. "Want to join me for a bit?"
+    <</if>>
+  <<option 'CN'>>
+    暮色里，瀑布底端浮着一层薄薄的水雾。梅森正踩水停在礁石边，看见你在岸上望着，甩了甩湿透的头发冲你招手。
+    <br><br>
+    <<if C.npc.Mason.love gte 45>>
+      “水里比看着还要平缓，”<<he>>几下稳稳游到近前，伸手来拉你的手，笑意温暖又笃定，“要不要下来一起游会儿？”
+    <<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>>
+      “今、今天水温有点凉，下水小心些，”<<he>>耳根通红地想用老师平时的口吻提醒你，身子却已经几步游到了岸边，“要下来一起游吗？”
+    <<else>>
+      “水里比看着还要平缓，”<<he>>几下稳稳游到近前，眼睛亮亮的，“要不要下来一起游会儿？”
+    <</if>>
+<</language>><br><br>
+<<swimicon>><<lanLink ['Wade in and swim together', '下水和梅森一起游一会儿'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 1>><<npcincr Mason love 2>><<swimmingskilluse>><<stress -8>><</lanLink>><<glove 'Mason'>><<gswimming>><<lstress>><br>
+<<lakeicon 'waterfall'>><<lanLink ['Watch the mist from the rocks together', '拉梅森上岸，在石头上看会儿水雾'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 2>><<npcincr Mason love 2>><<stress -6>><</lanLink>><<glove 'Mason'>><<lstress>><br>
+<<if hasSexStat('promiscuity', 3) and C.npc.Mason.love gte 35 and C.npc.Mason.lust gte 20>>
+  <<lanLink ['Hold Mason close under the waterfall mist', '在水雾遮掩下紧紧抱住梅森'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 3>><<npcincr Mason love 2>><<npcincr Mason lust 3>><<arousal 350>><</lanLink>><<promiscuous3>><<glove 'Mason'>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Mason Lake End
+<<set $outside to 1>><<set $location to 'lake'>><<effects>><<lakeeffects>>
+<<switch $phase>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        You slip into the cool lake water. <<water>><<waterbr 2>> Mason stays within arm's reach the whole time, matching <<his>> strokes to yours until you both climb back onto the rocks, pleasantly tired.
+      <<option 'CN'>>
+        你滑进微凉的湖水里。<<water>><<waterbr 2>> 梅森全程只离你一臂远，放慢动作配合你的步调，直到你们一起爬回岸石上才带着惬意的倦意歇下来。
+    <</language>>
+  <<case 2>>
+    <<language>>
+      <<option 'EN'>>
+        Mason pulls <<himself>> up beside you, water dripping from <<his>> shoulders. <<if C.npc.Mason.love gte 45>><<He>> laces <<his>> fingers steadily with yours and leans <<his>> shoulder against yours, watching the silver spray roll off the waterfall in quiet comfort.<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>><<He>> starts to sit a polite inch apart, stammering something about how fast the currents move here, yet <<he>> blushes scarlet and leans into your side anyway when your knee brushes <<his>>.<<else>>You share a quiet few minutes watching the silver spray roll off the waterfall while <<his>> fingers lace loosely with yours.<</if>>
+      <<option 'CN'>>
+        梅森撑着石头坐到你身边，肩头还挂着水珠。<<if C.npc.Mason.love gte 45>><<He>>安稳地十指相扣握住你的手，把肩头轻靠在你身旁，一起静静看着银白色的水雾从瀑布边散开。<<elseif C.npc.Mason.lust gte 40 and C.npc.Mason.love lt 30>><<He>>起初还想礼貌地空出一点距离，结结巴巴地讲起这处水流有多急，可膝盖刚擦到你，<<he>>就红透了脸往你这边靠了过来。<<else>>你们安安静静看着银白色的水雾从瀑布边散开，<<his>>的手指松松地扣在你的指间。<</if>>
+    <</language>>
+  <<default>>
+    <<promiscuity3>><<takeKissVirginity 'Mason' 'loveInterest'>>
+    <<language>>
+      <<option 'EN'>>
+        <<water>><<waterbr 2>> You swim into the veil of spray with Mason and wrap your arms around <<his>> neck. Water beads on <<his>> eyelashes as <<he>> steadies you by the waist, leaning in to kiss you slowly while the roar of the waterfall hides everything else.
+      <<option 'CN'>>
+        <<water>><<waterbr 2>> 你拉着梅森游进瀑布散开的水雾里，抬手环住<<his>>脖颈。水珠挂在<<his>>睫毛上，<<he>>稳稳扶住你的腰，在瀑布轰鸣的掩护下俯身慢慢吻住你。
+    <</language>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Continue', '继续'] 'Lake Waterfall'>><<unset $phase>><<endevent>><</lanLink>>

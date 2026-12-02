@@ -108,4 +108,4 @@ Between Mer Pier and the beach, you can take ferries and public cruises or buy y
 - **Private luxury liner**: Costs **£2,400,000** at Mer Pier (you can still board while moored in bad weather). Visit your cabin or choose a route on the bridge (time spent in the cabin, cooking or dancing counts towards the trip before returning to Mer Pier):
   - **Round the headland**: **45 minutes**, **£180**.
   - **Outer bay run**: **2 hours**, **£420**. Stay at the bow; halfway out, a sailing ship sometimes draws alongside (call across the rail by daylight, or look for the watchkeeper's lantern at night).
-  - **Onboard facilities**: Cook recipes you know in the galley (bring your own ingredients), practise dancing in the ballroom, or watch an eclipse or meteor shower from the observation deck under a clear sky.
+  - **Onboard facilities**: Cook in the galley, dance in the ballroom or watch the sky from the observation deck. The pool opens from **08:00 to 22:00** in calm seas. Bring swimwear. Your cabin has a private washroom, and you can spend time there with the partner you invite aboard.

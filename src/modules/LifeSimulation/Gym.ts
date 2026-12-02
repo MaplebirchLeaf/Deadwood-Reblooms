@@ -15,7 +15,6 @@ export default class Gym {
         const gym = this.state;
         gym.ticket_day = -1;
         gym.sessions_today = 0;
-        gym.washed_today = false;
         if (gym.membership !== 'none' && gym.membership !== 'lifetime' && gym.expires_at <= Time.date.timeStamp) {
           gym.membership = 'none';
           gym.expires_at = 0;

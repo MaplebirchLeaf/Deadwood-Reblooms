@@ -206,9 +206,9 @@ class Casino {
     return true;
   }
 
-  public get wrenPresent(): boolean {
+  public get wrenExpected(): boolean {
     return (
-      this.available &&
+      V.LifeSimulation?.casino?.guest_night === this.night &&
       this.state.wren_visit &&
       [3, 5].includes(Time.weekDay) &&
       Time.hour >= 22 &&
@@ -217,6 +217,10 @@ class Casino {
       !V.wrenHeist &&
       !this.core.get('StreetLife')?.heist.wrenAway
     );
+  }
+
+  public get wrenPresent(): boolean {
+    return this.available && this.wrenExpected;
   }
 
   public get landryPresent(): boolean {

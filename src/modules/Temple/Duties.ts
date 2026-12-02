@@ -13,7 +13,7 @@ const undead = ['deadwood_harbour_ghost', 'deadwood_ship_undead', 'deadwood_coin
 
 export default class Duties {
   public get trained(): boolean {
-    return (V.Temple?.duties.field_training_day ?? -1) >= 0;
+    return (V.Temple?.duties.field_training_day ?? -1) >= 0 || Boolean(V.Temple?.duties.rewards?.includes('roots'));
   }
 
   public exorcismDamage(target: ExorcismTarget | null | undefined, damage: number): number {

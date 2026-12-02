@@ -1,6 +1,8 @@
+import CourtshipContacts from './CourtshipContacts';
 import PhoneView from './View';
 
 export default function Phone(maplebirch: typeof window.maplebirch): void {
+  CourtshipContacts(maplebirch);
   const view = new PhoneView(maplebirch);
   view.bind();
   const phone = maplebirch.get('Equipment')!.phone;

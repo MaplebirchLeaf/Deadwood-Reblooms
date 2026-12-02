@@ -26,14 +26,14 @@
 <</if>>
 <<language>>
   <<option 'EN'>>
-    The notice lists the sum still owed after settlement. Beneath it is a deadline. After that, the claim passes to a collector.
+    The notice states the sum still owed after settlement, phrased with the polite finality of a prayer book that does not forgive debts. Beneath it sits a deadline. Once it passes, your account becomes Bailey’s collection item.
   <<option 'CN'>>
-    通知列出了结算后仍需偿还的金额，下面印着缴款期限。超过期限，债权就会转交追债人。
+    催缴单上写着结算后仍欠的数目，措辞客气得像本只算账不宽恕的祷告书。底下印着最后期限。期限一过，你的名字就归贝利上门点算。
 <</language>><br><br>
 <<lanSwitch 'Amount due: ' '应还金额：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>><br>
 <<if Time.days gte $Finance.collection.due_day>>
-  <span class='red'><<lanSwitch 'The payment deadline has passed.' '缴款期限已过。'>></span><br>
+  <span class='red'><<lanSwitch 'The payment deadline has passed. Mercy is no longer on the ledger.' '缴款期限已过。账本上已经没有宽限这一栏。'>></span><br>
 <</if>>
 <br>
 <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Result'>>
@@ -50,9 +50,9 @@
 
 :: Deadwood Reblooms Financial Debt Result
 <<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
-<<if $Finance.last_result is 'ok'>><<lanSwitch 'The receipt is stamped PAID.' '收据上盖好了“已缴清”的印章。'>>
+<<if $Finance.last_result is 'ok'>><<lanSwitch 'The receipt is stamped PAID. The ledger lets you go, for now.' '收据上盖了“已缴清”。账本暂时放了你一马。'>>
 <<elseif $Finance.last_result is 'collection-extended'>>
-  <<lanSwitch 'The clerk stamps a new deadline on the notice.' '柜员在催缴单上盖上新的缴款期限。'>><br>
+  <<lanSwitch 'The clerk stamps a new deadline on the notice, buying you seven more days before the reckoning.' '柜员在催缴单上盖上新期限，替你多买来七天的喘息。'>><br>
   <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>>
 <<elseif $Finance.last_result is 'collection-extension-rejected'>>
   <span class='red'><<lanSwitch 'The current deadline still applies.' '欠款仍须在原定期限内缴清。'>></span>
@@ -70,34 +70,34 @@
 <<set $outside to 1>><<set $location to 'town'>><<effects>><<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Bailey steps away from a parked van. A folded notice sticks out of <<his>> pocket. "
+    Bailey steps away from a parked van, a folded notice sticking out of <<his>> pocket like a warrant. "
     <<if $Finance.collection.source is 'mortgage'>>
-      The house is gone. You still owe money.
+      The house is gone, and the ledger still isn't balanced.
     <<elseif $Finance.collection.source is 'margin'>>
-      Playing the markets with money you didn't have. And now I have to collect what's left.
+      Gambling with borrowed coin and praying for a miracle. Now I have to balance the books in person.
     <<elseif $Finance.collection.source is 'bank'>>
-      The bank has waited long enough. Your account is mine now.
+      The bank got tired of waiting for you to repent. Your balance, and whatever else you're worth, is mine now.
     <<else>>
-      All those unpaid bills. They're my problem now.
+      All those unpaid bills, and not a penny of grace left on them. They're my problem now.
     <</if>>
-    " <<He>> blocks your way. "Money. Now."
+    " <<He>> blocks your way. "Settle up. Now."
   <<option 'CN'>>
-    贝利从停着的货车旁走来，口袋里露出折好的催缴单。“
+    贝利从停着的货车旁走来，口袋里露出的催缴单像一张拘票。“
     <<if $Finance.collection.source is 'mortgage'>>
-      房子没了，钱可没还完。
+      房子没了，账本上的窟窿可还没平。
     <<elseif $Finance.collection.source is 'margin'>>
-      没钱还敢玩这么大。到头来，还得我来收尾。
+      拿借来的钱赌天意，输了就指望神迹？到头来还得我亲自来平账。
     <<elseif $Finance.collection.source is 'bank'>>
-      银行等得够久了。你的账，现在归我管。
+      银行等不及你悔改了。现在这笔账归我管，连人带债。
     <<else>>
-      欠了这么多账，还得我来收。
+      欠了这么一串死账，半点宽限也不剩了。现在归我来收。
     <</if>>
-    ”<<He>>挡住你的路。“钱。现在给。”
+    ”<<He>>挡住你的路。“结账。现在。”
 <</language>><br><br>
 <<lanSwitch 'Debt: ' '欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Encounter Paid'>>
 <<if hasSexStat('promiscuity', 3)>>
-  <<lanLink ['Offer to pay for a day’s grace another way', '提议用另一种方式换取宽限一天'] 'Deadwood Reblooms Financial Debt Grace'>><</lanLink>><<promiscuous3>><br>
+  <<lanLink ['Offer to buy a day’s grace another way', '提议用另一种方式买一天宽限'] 'Deadwood Reblooms Financial Debt Grace'>><</lanLink>><<promiscuous3>><br>
 <</if>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>
 <<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
@@ -110,9 +110,13 @@
   <<pass 15>>
   <<language>>
     <<option 'EN'>>
-      Bailey eyes you for a second, then jerks <<his>> chin toward the narrow gap beside the van. Rough hands pin your shoulders against the cold metal while <<he>> takes what <<he>> wants without a word of patience. When <<he>> finally steps back and straightens <<his>> coat, <<he>> taps the folded notice. "You get until tomorrow. Don't waste it."
+      Bailey studies your face for a long, unblinking second, then jerks <<his>> chin toward the narrow gap between the delivery van and the brick wall. "You want time, you pay interest up front." Before you can answer, <<his>> hand clamps onto the back of your neck and steers you into the blind spot. Cold painted metal bites through your clothes as <<he>> pins your shoulders flat against the van panel.<br><br>
+      There is no warmth in <<his>> touch, only the practised efficiency of someone collecting what is owed. <<His>> knuckles dig hard into your collarbone to keep you still while <<his>> other hand shoves your clothes aside, rough fingertips bruising the soft skin of your hips. "Hold still," <<he>> mutters, breath cool and steady against your jaw. "You offered the terms. Don't make me charge extra for the trouble." Every sharp, deliberate thrust drives your spine into the metal, stinging across your shoulders even as heat coils low and unwanted in your belly. You bite down on a gasp, fingers scraping for purchase against the slick van door while <<he>> takes <<his>> time wringing every second of your twenty-four hours out of you.<br><br>
+      When <<he>> finally steps back, <<his>> breathing is barely ruffled. <<He>> smooths <<his>> coat, adjusts <<his>> cuffs, and taps the folded collection notice against your chest before tucking it away. "There is your twenty-four hours of grace. Next time I come looking, bring coin, not excuses."
     <<option 'CN'>>
-      贝利上下打量了你一眼，朝货车旁的窄巷偏了偏头。粗糙的手把你的肩膀按在冰凉的车厢壁上，<<he>>半点耐心也没留，直接讨走了自己要的东西。等<<he>>终于退开身，理了理外套，又用指节敲了敲折好的催缴单。“宽限你到明天。别指望还有下次。”
+      贝利一眨不眨地盯着你的脸看了足足一秒，随即朝货车与砖墙之间的窄缝偏了偏下巴。“想要时间，就先把利息交了。”话音未落，<<his>>手已经扣住你的后颈，硬生生把你带进视线死角。冰凉的铁皮车厢隔着衣料硌进后背，<<he>>把你的肩膀死死按在车壁上。<br><br>
+      <<His>>触碰里没有半分温存，只有债主上门收账般的冷硬干脆。<<His>>指节死死抵住你的锁骨让你动弹不得，另一只手粗暴地扯开衣料，粗糙的指腹在胯骨软肉上掐出泛疼的红痕。“老实待着，”<<he>>贴着你的下颌低声开口，气息冷静得近乎刻薄，“条件是你自己开的，别让我因为嫌麻烦再加收一笔。”每一次又沉又狠的撞击都把你的脊背顶向冰凉的车壁，肩胛骨被硌得生疼，小腹深处却还是不受控制地窜起一阵发烫的躁动。你咬紧牙关咽下痛哼，手指在光滑的车门铁皮上抓挠着借力，任由<<he>>慢条斯理地从你身上把那二十四小时的宽限一分一厘地讨回来。<br><br>
+      等<<he>>终于退开身时，连呼吸都几乎没乱。<<He>>慢条斯理地抚平外套褶皱、理好袖口，又用折好的催缴单在你胸口轻轻敲了两下才收进怀里。“这就是你买来的二十四小时宽限。下次我找上门时，带钱来，别带借口。”
   <</language>><<promiscuity3>><<pain 4>><<arousal 400>><<gpain>><<ggarousal>>
 <<else>>
   <<lanSwitch 'Bailey steps aside without another word.' '贝利没再多说，转身让开了路。'>>
@@ -157,21 +161,21 @@
 <<effects>><<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Bailey pulls a hood over your head. "The debt is settled. You're their problem now." Hands force your arms behind your back. You hear the van door slide open.
+    Bailey pulls a hood over your head. "The account is closed. You're inventory now." Hands force your arms behind your back. You hear the van door slide open.
   <<option 'CN'>>
-    贝利把头罩拉过你的脑袋。“账结清了。现在你归他们管。”有人把你的胳膊扭到背后。货车的门滑开了。
+    贝利把头罩拉过你的脑袋。“账结清了。现在你算抵债的货。”有人把你的胳膊扭到背后，货车的门滑开了。
 <</language>><br><br>
 <<if $Finance.collection.destination is 'farm'>>
   <<if $worn.neck.name isnot 'familiar collar' or $worn.neck.cursed isnot 1>>
     <<leash 21>>
   <</if>>
-  <<lanSwitch 'A stranger pulls you onto a bench. The door slams, and the engine starts.' '陌生人把你拽到长凳上。车门砰地合拢，引擎发动了。'>><br><br>
+  <<lanSwitch 'A stranger pulls you onto a bench. The door slams shut, and the engine starts on your new bondage.' '陌生人把你拽到长凳上。车门砰地合拢，引擎发动，载着你去还这笔卖身债。'>><br><br>
   <<lanLink ['Continue', '继续'] 'Street Van Bailey'>>
     <<run maplebirch.get('Finance').collection.surrender()>>
     <<set $soldCount += 1>><<set $baileySold to true>><<endevent 'phaseless'>><<set $phase to 0>>
   <</lanLink>>
 <<else>>
-  <<lanSwitch 'The journey is short. Someone drags you out, pulls off the hood and pushes you towards a doorway. You hear water somewhere below.' '车没开多久就停了。有人把你拖下车，扯掉头罩，推向一扇门。下面传来流水声。'>><br><br>
+  <<lanSwitch 'The journey is short. Someone drags you out, pulls off the hood and pushes you toward a doorway. You hear water running somewhere below, as if the place could wash the ledger clean.' '车没开多久就停了。有人把你拖下车，扯掉头罩，推向一扇门。下面传来流水声，仿佛这地方能把账本洗干净似的。'>><br><br>
   <<lanLink ['Continue', '继续'] 'Underground Intro'>>
     <<run maplebirch.get('Finance').collection.surrender()>>
     <<set $soldCount += 1>><<set $baileySold to true>><<endevent 'phaseless'>><<set $phase to 0>>

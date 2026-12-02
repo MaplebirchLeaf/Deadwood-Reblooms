@@ -69,8 +69,9 @@
     and !(Time.hour gte 15 and $halloween is 1 and Time.monthDay is 31 and $halloween_lake is 1)
     and !($town_projects.diving is 1 or $town_projects.diving is 3)>>
   <<set _wraithVisitReady to _wraithVisitHere and !_wraithVisitAngry
-    and (C.npc['Ivory Wraith'].lust gte 1 or $Temple.necklace.aftercare isnot 'complete')
-    and Math.floor(Time.days) gte ($Temple.wraithVisitDay ?? -1) + 3>>
+    and (['talk', 'shore'].includes($Temple.necklace.aftercare)
+      or ($Temple.necklace.aftercare is 'complete' and C.npc['Ivory Wraith'].lust gte 1
+        and Math.floor(Time.days) gte ($Temple.wraithVisitDay ?? -1) + 3))>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-wraith-visit-link'>>
@@ -202,13 +203,14 @@
     <!-- 先交还实物、扣除待售账目，再走原版水下行动，时间钩子重入也不会重复结算。 -->
     <<museumAntiqueStatus 'antiqueivorynecklace' 'notFound'>>
     <<set $Temple.necklace.returnedOnce to true>>
+    <<if !$Temple.necklace.aftercare or $Temple.necklace.aftercare is 'none'>><<set $Temple.necklace.aftercare to 'dream'>><</if>>
     <<if _ivoryFirstReturn>><<if maplebirch.get('Resolve')>><<sanity 75>><<psyche-rest 0 250>><</if>><</if>>
     <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
     <<if !$Temple.necklace.reclaimed>><<set $antiquemoney -= 2000>><</if>>
     <<if ['haunt', 'despair'].includes($wraith?.state)>><<set $wraith.state to 'active'>><</if>>
     <<if C.npc['Ivory Wraith']?.init is 1
         and !['dead', 'sold'].includes($wraith?.offspring) and !($wraithAngerCooldown gt 0)>>
-      <<set C.npc['Ivory Wraith'].lust to Math.max(0, C.npc['Ivory Wraith'].lust - (_ivoryFirstReturn ? 10 : 1))>>
+      <<set C.npc['Ivory Wraith'].lust to Math.max(0, C.npc['Ivory Wraith'].lust - (_ivoryFirstReturn ? 15 : 1))>>
     <</if>>
     <<wateraction>>
     <<if $passage is _ivorySource and !$combat>>
@@ -397,12 +399,9 @@
       <br><br>
       你可以在这里待一会儿。不下水，也不招呼什么东西靠近。
   <</language>>
-  <<if $Temple.necklace.aftercare is 'talk'>>
-    <br><br><<lanSwitch 'You have not told anyone about the dream. You could think it over here yourself, without waiting for someone else to explain it.' '你还没有向别人提起那个梦。你也可以在这里自己想一想，不必等别人给你解释。'>>
-  <</if>>
   <br><br>
   <<lakeicon>>
-  <<lanLink `[$Temple.necklace.aftercare is 'talk' ? 'Think it over by yourself (0:15)' : 'Stay quietly for a quarter-hour (0:15)', $Temple.necklace.aftercare is 'talk' ? '自己想一想 (0:15)' : '安静地坐上一刻钟 (0:15)']`>>
+  <<lanLink ['Stay quietly for a quarter-hour (0:15)', '安静地坐上一刻钟 (0:15)']>>
     <<deadwood-reblooms-wraith-visit-check>>
     <<if _wraithVisitReady>>
       <<set _wraithVisitSource to $passage>>
@@ -414,32 +413,35 @@
         <<replace '#revelation-wraith-visit'>>
           <<if _wraithVisitReady>>
             <<set $Temple.wraithVisitDay to Math.floor(Time.days)>>
-            <<if $Temple.necklace.aftercare is 'talk'>><<set $Temple.necklace.aftercare to 'shore'>><</if>>
-            <<if $Temple.necklace.aftercare is 'shore'>>
+            <<if ['talk', 'shore'].includes($Temple.necklace.aftercare)>>
               <<deadwood-reblooms-wraith-return-reunion>>
             <<else>>
               <<language>>
                 <<option 'EN'>>
                   <<if C.npc['Ivory Wraith'].lust gte 10>>
-                    <span @class="'wraith ' + basicHypnoCss()">A pale shape stands near the water. You did not see it arrive. Its hands are clenched, and its eyes stay on you.</span> You keep your hands on your knees. After a while, its fingers loosen.
+                    <span @class="'wraith ' + basicHypnoCss()">A pale shape stands near the water. You did not see it arrive. Its hands are clenched, and its eyes stay on you.</span>
+                    <br><br>
+                    "<span @class="'wraith ' + basicHypnoCss()">You still carry the chill...</span>" it murmurs, voice like water lapping against stone. You keep your hands on your knees. After a while, its fingers loosen.
                   <<else>>
-                    <span @class="'wraith ' + basicHypnoCss()">Something pale moves at the edge of your vision. You turn your head. The figure stands by the water, its pale clothes briefly catching the light.</span> It looks from your empty hands to your face, and stays where it is.
+                    <span @class="'wraith ' + basicHypnoCss()">Something pale moves at the edge of your vision. You turn your head. The figure stands by the water, its pale clothes briefly catching the light.</span>
+                    <br><br>
+                    "<span @class="'wraith ' + basicHypnoCss()">Leave the dead to their slumber...</span>" The whisper drifts over the surface, cold and thin. It looks from your empty hands to your face, and stays where it is.
                   <</if>>
                   <br><br>
                   <<if $wraithPrison?.vision>>You remember the loss you felt in its dream. You leave that memory unspoken. <</if>>Neither of you comes any closer. When you look up again, the figure has gone. You let out the breath you were holding, and stand.
                 <<option 'CN'>>
                   <<if C.npc['Ivory Wraith'].lust gte 10>>
-                    <span @class="'wraith ' + basicHypnoCss()">一道苍白的身影站在水边。你没有看见它过来。它紧攥着双手，双眼始终盯着你。</span>你把手留在膝上。过了一会儿，那几根手指松开了些。
+                    <span @class="'wraith ' + basicHypnoCss()">一道苍白的身影站在水边。你没有看见它过来。它紧攥着双手，双眼始终盯着你。</span>
+                    <br><br>
+                    “<span @class="'wraith ' + basicHypnoCss()">你还带着那股寒意……</span>”它低喃着，声音像湖水拍在石头上。你把手留在膝上。过了一会儿，那几根手指松开了些。
                   <<else>>
-                    <span @class="'wraith ' + basicHypnoCss()">眼角有什么苍白的东西动了一下。你转过头，那身影站在水边，苍白的衣袍映过一点微光。</span>它看看你空着的双手，又看看你的脸，仍留在原地。
+                    <span @class="'wraith ' + basicHypnoCss()">眼角有什么苍白的东西动了一下。你转过头，那身影站在水边，苍白的衣袍映过一点微光。</span>
+                    <br><br>
+                    “<span @class="'wraith ' + basicHypnoCss()">让死者安眠吧……</span>”那声低语飘过水面，冰冷而单薄。它看看你空着的双手，又看看你的脸，仍留在原地。
                   <</if>>
                   <br><br>
                   <<if $wraithPrison?.vision>>你想起曾在它的梦里感到的失落，没有将这段记忆说出口。<</if>>你们谁也没有靠近。再次抬头时，那身影已经不见了。你松开一直憋着的那口气，站起身来。
               <</language>>
-              <<if !$Temple.necklace.aftercare or $Temple.necklace.aftercare is 'none'>>
-                <<set $Temple.necklace.aftercare to 'dream'>>
-                <br><br><<lanSwitch 'When you stand up, you keep remembering its hands. You wonder whether you will sleep any better in your own bed.' '起身后，你仍想起那双手。不知道回自己的床上睡一觉，会不会好些。'>>
-              <</if>>
             <</if>>
             <<if C.npc['Ivory Wraith'].lust gt 0>><<lobsession 1>><</if>>
             <<run UIBar.update()>>

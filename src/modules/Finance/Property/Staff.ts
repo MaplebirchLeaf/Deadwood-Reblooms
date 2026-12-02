@@ -1,4 +1,4 @@
-import terms from '../../../assets/finance/property/household.json';
+import terms from '../../../assets/finance/property/staff.json';
 import type Finance from '../../Finance';
 import type RealEstate from './RealEstate';
 

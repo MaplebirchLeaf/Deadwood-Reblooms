@@ -1,31 +1,22 @@
-import source from '@/assets/finance/property/neighbours.yaml';
 import type RealEstate from './RealEstate';
 
-type Words = [string, string];
-type Neighbour = { home: string; name: Words; rest?: Words; offer: Words; agree: Words; presence: Words; action: Words; scene: Words };
 type Table = { sitting: string; diners: string[] };
 export type HouseholdMeal = Table & { dish: string };
 
 export default class RuralHousehold {
-  private entries?: Record<string, Neighbour>;
-
   constructor(
     private readonly estate: RealEstate,
     private readonly core: typeof maplebirch
   ) {}
 
-  public get people(): Record<string, Neighbour> {
-    return (this.entries ??= this.core.yaml.load(source) as Record<string, Neighbour>);
-  }
-
   public home(id: string): boolean {
-    return id === 'sluice' || id === 'lakeside';
+    return Object.values(this.estate.people.rural).some(profile => profile.homes[0] === id);
   }
 
   public bonded(name: string): boolean {
-    if (name === 'Remy') return V.Countryside?.remy?.romance === true;
+    if (name === 'Remy') return V.Romance?.remy?.romance === true;
     if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
-    return !!this.people[name] && window.isLoveInterest(name);
+    return !!this.estate.people.rural[name] && window.isLoveInterest(name);
   }
 
   private get interrupted(): boolean {
@@ -38,23 +29,32 @@ export default class RuralHousehold {
 
   // 邀请只接在原作的平静选项里；失约、守巢和农场遇袭仍走各自的事件。
   public canAsk(name: string): boolean {
-    const guest = this.people[name];
-    if (!V.Finance?.real_estate || !guest || !this.bonded(name) || !this.estate.canInviteTo(guest.home) || this.interrupted || this.estate.members(guest.home).includes(name)) return false;
+    const guest = this.estate.people.rural[name];
+    if (
+      !V.Finance?.real_estate ||
+      !guest ||
+      V.passage !== guest.visit.invite_passage ||
+      !this.bonded(name) ||
+      !this.estate.canInviteTo(guest.homes[0]) ||
+      this.interrupted ||
+      this.estate.members(guest.homes[0]).includes(name)
+    )
+      return false;
     switch (name) {
       case 'Remy':
-        return V.passage === 'Deadwood Reblooms Remy Daily' && this.core.get('Countryside')?.remy.canDaily === true;
+        return this.core.get('Romance')?.remy.canDaily === true;
       case 'Alex':
-        return V.passage === 'Farm Cottage' && C.npc.Alex.state === 'active' && !this.farmBusy && (Time.hour === 5 || (Time.hour >= 6 && Time.hour < 21 && V.farm_work?.alex === 'relax'));
+        return C.npc.Alex.state === 'active' && !this.farmBusy && (Time.hour === 5 || (Time.hour >= 6 && Time.hour < 21 && V.farm_work?.alex === 'relax'));
       case 'Great Hawk':
-        return V.passage === 'Bird Tower Perch' && V.bird?.state === 'home' && ['sing', 'groom'].includes(V.bird.activity) && !V.bird.lock && !V.bird.override;
+        return V.bird?.state === 'home' && ['sing', 'groom'].includes(V.bird.activity) && !V.bird.lock && !V.bird.override;
       case 'Eden':
-        return V.passage === 'Cabin Eden Actions' && this.canVisitEden;
+        return this.canVisitEden;
       case 'Tsukihan':
-        return V.passage === 'Deadwood Reblooms Raven Shrine Room' && this.core.npc.Schedule.location.Tsukihan === 'raven_shrine_house' && Time.hour >= 7 && Time.hour < 22;
+        return this.core.npc.Schedule.location.Tsukihan === 'raven_shrine_house' && Time.hour >= 7 && Time.hour < 22;
       case 'Gwylan':
-        return V.passage === 'Gwylan Talk Shop' && C.npc.Gwylan.state === 'active' && window.gwylanSchedule() === 'shop' && !V.gwylan?.punishment && !V.robin_in_forest_shop;
+        return C.npc.Gwylan.state === 'active' && window.gwylanSchedule() === 'shop' && !V.gwylan?.punishment && !V.robin_in_forest_shop;
       case 'Black Wolf':
-        return V.passage === 'Wolf Relax' && V.wolfstate === 'cave';
+        return V.wolfstate === 'cave';
       default:
         return false;
     }
@@ -62,7 +62,10 @@ export default class RuralHousehold {
 
   public invite(name: string): 'joined' | 'conflict' | 'full' | undefined {
     if (!this.canAsk(name)) return;
-    const { home, rest } = this.people[name];
+    const {
+      homes: [home],
+      visit: { rest }
+    } = this.estate.people.rural[name];
     const others = this.estate.members(home);
     if (!rest && this.estate.occupants(home).length >= this.estate.properties.find(property => property.id === home)!.resident_capacity) return 'full';
     if (others.some(other => (name === 'Alex' && other === 'Remy') || (name === 'Remy' && other === 'Alex'))) return 'conflict';
@@ -84,7 +87,7 @@ export default class RuralHousehold {
     const day = Math.floor(Time.date.timeStamp / 86400);
     switch (name) {
       case 'Remy':
-        if (this.core.get('Countryside') && !this.farmBusy && !this.core.get('Countryside')?.remy.inLabour && (hour >= 23 || hour < 5)) return day - Number(hour < 5);
+        if (this.core.get('Romance')?.remy.inLabour === false && !this.farmBusy && (hour >= 23 || hour < 5)) return day - Number(hour < 5);
         break;
       case 'Alex':
         if (!this.farmBusy && C.npc.Alex.state === 'active' && (hour >= 22 || hour < 5)) return day - Number(hour < 5);
@@ -107,7 +110,7 @@ export default class RuralHousehold {
   }
 
   public present(name: string): boolean {
-    const home = this.people[name]?.home;
+    const home = this.estate.people.rural[name]?.homes[0];
     if (!V.Finance?.real_estate || !home || !this.estate.canInviteTo(home) || !this.estate.members(home).includes(name)) return false;
     return this.shift(name) !== undefined;
   }
@@ -139,15 +142,15 @@ export default class RuralHousehold {
   }
 
   public available(name: string): boolean {
-    const guest = this.people[name];
-    if (!guest || this.interrupted || this.estate.current?.id !== guest.home || !this.present(name)) return false;
-    const room = guest.rest ? 'Deadwood Reblooms Property Outdoor' : 'Deadwood Reblooms Property Home';
-    return V.passage === room && this.estate.managementFor(guest.home).affection_days[name] !== this.shift(name);
+    const guest = this.estate.people.rural[name];
+    if (!guest || this.interrupted || this.estate.current?.id !== guest.homes[0] || !this.present(name)) return false;
+    const room = guest.visit.rest ? 'Deadwood Reblooms Property Outdoor' : 'Deadwood Reblooms Property Home';
+    return V.passage === room && this.estate.managementFor(guest.homes[0]).affection_days[name] !== this.shift(name);
   }
 
   public spend(name: string): boolean {
     if (!this.available(name)) return false;
-    this.estate.managementFor(this.people[name].home).affection_days[name] = this.shift(name)!;
+    this.estate.managementFor(this.estate.people.rural[name].homes[0]).affection_days[name] = this.shift(name)!;
     return true;
   }
 }

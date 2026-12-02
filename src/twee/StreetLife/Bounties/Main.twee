@@ -127,7 +127,7 @@
         <<if _bounty_report.outcome is 'paid'>>
           上一份案件的收据归在你的名字下，你已经领到了<<printmoney _bounty_report.fee>>。警员转向余下的告示。
         <<elseif _bounty_report.outcome is 'lead'>>
-          格兰特核对过你的报告，接手了后续追缉。线索核实无误，你拿到了 <<printmoney _bounty_report.fee>>；收据记的是协查，不算完成抓捕。
+          格兰特核对过你的报告，接手了后续追缉。线索核实无误，你拿到了 <<printmoney _bounty_report.fee>>，收据记的是协查，不算完成抓捕。
         <<elseif _bounty_report.outcome is 'released'>>
           “你把人放了？”警员记下你的说法。“那告示还得贴着。这个决定，你得跟格兰特解释。”
         <<elseif _bounty_report.outcome is 'interrupted'>>
@@ -539,6 +539,16 @@
       <<if hasSexStat('promiscuity', 2) and !pcAreArmsBound('both')>>
         <<loveicon>><<lanLink ['Offer to settle it in the side alley (0:10)', '提出去旁边暗巷里私了 (0:10)'] 'Deadwood Reblooms Street Hunter Alley'>><</lanLink>><<promiscuous2>><br>
       <</if>>
+      <<if isLoveInterest('Whitney') and C.npc.Whitney?.love gte 40 and C.npc.Whitney?.state is 'active'>>
+        <<loveicon>><<lanLink ['Let Whitney draw the hunter off (0:05)', '让惠特尼帮你引开猎人 (0:05)'] 'Deadwood Reblooms Street Hunter'>>
+          <<set _hunter_case.stage to 'escaped', _hunter_case.outcome to 'whitney'>><<pass 5>><<npcincr Whitney love 1>>
+        <</lanLink>><br>
+      <</if>>
+      <<if $Romance?.dates?.wren?.together and C.npc.Wren?.state is 'active' and !maplebirch.get('StreetLife')?.heist?.wrenAway>>
+        <<loveicon>><<lanLink ["Follow Wren's signal into the side alley (0:05)", '跟着伦恩的暗号拐进小巷 (0:05)'] 'Deadwood Reblooms Street Hunter'>>
+          <<set _hunter_case.stage to 'escaped', _hunter_case.outcome to 'wren'>><<pass 5>><<npcincr Wren love 1>>
+        <</lanLink>><br>
+      <</if>>
       <<skinicon 'manacles'>><<lanLink ['Go to the station quietly', '主动配合前往警局'] 'Deadwood Reblooms Street Hunter Handover'>><<run _hunter_work.act('hunter-surrender')>><</lanLink>><br>
     <</if>>
   <<case 'fight'>>
@@ -568,6 +578,10 @@
           You knock the reaching hand aside and slip past. A shout follows you, but the hunter has to force a way through the people you have already passed.
         <<elseif _hunter_case.outcome is 'smoke'>>
           The hunter coughs, and you hear footsteps come to a stop. By the time the smoke thins, you've already turned the corner.
+        <<elseif _hunter_case.outcome is 'whitney'>>
+          Whitney steps straight into the hunter's path with a sharp shove and a loud curse, drawing every eye on the pavement. By the time the hunter turns back from the commotion, you are already clear down the side street.
+        <<elseif _hunter_case.outcome is 'wren'>>
+          Wren catches your eye from the alley mouth and pulls a narrow service door ajar. You slip through at a brisk walk while Wren leans into the doorway, leaving the hunter staring down an empty passage.
         <<else>>
           You turn a corner without slowing down. When you look back from the next crossing, the hunter is no longer in sight.
         <</if>>
@@ -580,6 +594,10 @@
           你拨开伸来的手，从旁边脱身。身后传来一声叫喊，可猎人还得挤过那些你已经走过的人。
         <<elseif _hunter_case.outcome is 'smoke'>>
           身后响起咳嗽声，追来的脚步停了。烟散开时，你早已拐过街角。
+        <<elseif _hunter_case.outcome is 'whitney'>>
+          惠特尼大步横插进猎人面前，伸手一推便大声呛了起来，把整条人行道的目光都扯了过去。等猎人从那阵骚动里回过神，你早就沿着岔路走远了。
+        <<elseif _hunter_case.outcome is 'wren'>>
+          伦恩在巷口朝你使了个眼色，顺手拉开了半扇窄小的后门。你加快脚步穿过去，伦恩随即斜倚在门框边，只留猎人对着空荡荡的过道发愣。
         <<else>>
           你没有减速，迅速转过一个街角。到下一个路口回头看时，身后已经看不见猎人的踪影。
         <</if>>
@@ -606,11 +624,15 @@
   <<pass 10>><<promiscuity2>><<arousal 450>>
   <<language>>
     <<option 'EN'>>
-      You step closer and tilt your head towards the narrow alley beside the shopfront. "It's a long walk to the station. Surely we can settle this somewhere quieter."<br><br>
-      The hunter eyes the street, then follows you out of sight behind the brick wall. Ten minutes later, <<he>> tucks the crumpled bounty notice back into <<his>> coat, breathing a little unevenly. "Stay out of my sight for the rest of the day."
+      You step closer and tilt your head toward the narrow alley beside the shopfront. "It is a long walk to the station. Surely we can settle this somewhere quieter."<br><br>
+      The hunter eyes the street, then follows you into the shadow behind the brickwork. Before you take three paces, a calloused hand catches your hip and spins you back until your shoulder blades hit the damp brick. The alley smells of wet mortar and cold rain. <<He>> crowds in close, one forearm braced above your head while <<his>> free hand slides beneath the hem of your clothes, palm rough and hot against your skin.<br><br>
+      <<His>> breath catches warm against your collarbone as <<his>> thumb presses into the hollow of your waist, testing how much you will let <<him>> take. You tilt your chin up instead of pulling away, fingers curling into the lapels of <<his>> coat to pull <<him>> closer, letting out a quiet breath when <<his>> grip tightens over your thighs and <<his>> mouth grazes your neck.<br><br>
+      Out on the main road, a passing lorry rattles the drainpipe, and neither of you dares make a sound louder than the rain. You steady yourself against <<his>> chest, biting your lip as <<he>> works <<his>> hips against yours in hurried, greedy strokes until <<his>> breathing breaks raggedly against your ear. A moment later, <<he>> pulls back, adjusts <<his>> belt with stiff fingers, and tucks the crumpled bounty notice back into <<his>> coat. "Stay out of my sight for the rest of the day."
     <<option 'CN'>>
       你往前靠了一步，朝铺子旁的窄巷偏了偏头。“去警局路还长呢，找个清静地方私了不好吗？”<br><br>
-      猎人扫了眼街面，跟着你拐进砖墙后的阴影里。十分钟后，<<he>>呼吸还有些发沉，把揉皱的赏金告示塞回外套口袋。“今天别再让我撞见你。”
+      猎人扫了眼街面，跟着你拐进砖墙后的阴影里。还没走出去三步，一只带着粗茧的手就扣住你的胯，猛地把你转过来，肩胛骨重重撞上潮湿的砖墙。巷子里飘着潮湿灰浆和冷雨的味道。<<He>>紧贴上来，一只前臂撑在你头侧的墙面上，另一只手直接探进衣摆底下，粗糙滚烫的掌心贴着皮肤一路往上摩挲。<br><br>
+      <<His>>呼吸沉而烫，喷在你的锁骨窝里，拇指用力按进腰侧的软肉，像是在试探你到底肯让到哪一步。你没有躲，反而抬起下巴迎上去，手指攥住<<his>>外套的翻领把人往怀里带了带。当<<his>>手掌收紧、狠狠捏住大腿外侧，唇齿擦过你颈侧的皮肤时，你还是没忍住漏出一声低喘。<br><br>
+      外头主街上有货车驶过，震得墙角的铁皮排水管嗡嗡作响，你们谁也不敢弄出比雨声更大的动静。你双手抵在<<his>>胸口稳住重心，咬紧下唇，任由<<he>>急切又贪婪地贴着你撞动胯部，直到<<his>>呼吸彻底乱了节奏，滚烫地喷在你耳畔。片刻后，<<he>>退开半步，指节有些僵硬地整好腰带，把揉皱的赏金告示塞回外套口袋。“今天别再让我撞见你。”
   <</language>><<garousal>><br><br>
   <<set _hunter_case.stage to 'escaped'>>
   <<run _hunter_work.act('leave')>><<endevent>>

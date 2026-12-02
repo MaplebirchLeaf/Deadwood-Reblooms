@@ -14,10 +14,31 @@
     <<lanSwitch 'Your measurements have changed. The old programme has come to an end.' '你的体型已经变了，原先的计划就此作罢。'>><br>
   <</if>>
   <<if _growth.active>>
+    <<set _growth_progress to _growth.state.progress>>
     <<if _growth.state.mode is 'gym'>>
-      <<lanSwitch 'Training days remaining: ' '还需完成训练的天数：'>><<= _growth.remaining>>
+      <<lanSwitch 'Training days remaining: ' '还需完成训练的天数：'>><<= _growth.remaining>><br>
+      <<if _growth_progress eq 0>>
+        <<lanSwitch 'Your card is still fresh. Stick to strength or running sessions on separate days to get the work started.' '记录卡还是新的。挑不同的日子去练力量或跑步，先把底子垫起来。'>>
+      <<elseif _growth_progress lte 6>>
+        <<lanSwitch 'Early soreness settles into your calves and shoulders when you climb the stairs, and you find yourself hungry again soon after every meal.' '刚练没几天，上下楼梯时小腿和肩膀还带着酸胀，吃完饭没多久又容易觉得饿。'>>
+      <<elseif _growth_progress lte 14>>
+        <<lanSwitch 'The heavy ache after sessions fades quicker now. You sleep deeper at night, and your joints feel steadier under the bar.' '练完后的酸痛消得快多了。夜里睡得更沉，扛起杠铃时关节也稳当了不少。'>>
+      <<elseif _growth_progress lte 23>>
+        <<lanSwitch 'Past the halfway mark, your sleeves and waistbands sit noticeably snugger than they did a few weeks ago.' '过半之后，袖口和腰围穿在身上明显比前几周紧了一点。'>>
+      <<else>>
+        <<lanSwitch 'Nearly there. Your posture takes up a little more room in the changing room mirror, and old shirts pull slightly across your back.' '就快收尾了。站在更衣室镜子前，身架看着宽实了些，旧衬衫的后背也绷得有点紧。'>>
+      <</if>>
     <<else>>
-      <<lanSwitch 'Days remaining in the course: ' '疗程剩余天数：'>><<= _growth.remaining>>
+      <<lanSwitch 'Days remaining in the course: ' '疗程剩余天数：'>><<= _growth.remaining>><br>
+      <<if _growth_progress eq 0>>
+        <<lanSwitch 'Your baseline measurements and first check-in are logged on the clinic chart. Come back if anything feels off.' '基础尺寸和首次记录已经写进病历表。要是觉得哪儿不舒服，随时回来复查。'>>
+      <<elseif _growth_progress lte 4>>
+        <<lanSwitch 'Early clinic notes: a dull warmth lingers around your joints and you have been drinking extra water, though the nurse marks your vitals as steady.' '前期随访记录：关节周围偶尔有些发暖，也比平时更常口渴，不过护士核对过指标后写着一切平稳。'>>
+      <<elseif _growth_progress lte 9>>
+        <<lanSwitch 'Mid-course check-in: your clothes are starting to feel snugger around the ribs and shoulders, and your appetite has picked up.' '中期复查：肋部和肩膀附近的衣服开始有点发紧，饭量也比平时大了一些。'>>
+      <<else>>
+        <<lanSwitch 'Late-course check-in: the chart shows steady frame expansion. The doctor notes the last few days are mainly for letting everything settle evenly.' '后期复查：记录显示骨架稳步长开，医生在单子上写着最后几天主要让身体自然适应。'>>
+      <</if>>
     <</if>><br>
     <<refuseicon>><<lanLink ['Stop the programme', '停止当前计划'] $passage>>
       <<run maplebirch.get('LifeSimulation')?.bodyGrowth.stop()>>
@@ -29,7 +50,11 @@
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<effects>>
 <<set _growth to maplebirch.get('LifeSimulation')?.bodyGrowth>>
 <<if maplebirch.get('LifeSimulation')?.gym.canTrain>>
-  <<lanSwitch 'The trainer checks your measurements and notes them on a card. "Keep coming back. We can adjust the work as you grow."' '教练量过你的尺寸，记在一张卡片上。“坚持过来。等你长大一些，我们再调整训练。”'>>
+  <<if _growth.active and _growth.state.mode is 'gym'>>
+    <<lanSwitch 'The trainer pulls your measurement card and ticks off the days already filled in. "Stay steady with the food and rest. The rest takes care of itself."' '教练抽出你的尺寸记录卡，数了数上面划掉的天数。“吃好睡好，剩下的交给时间就行。”'>>
+  <<else>>
+    <<lanSwitch 'The trainer checks your measurements and notes them on a card. "Keep coming back. We can adjust the work as you grow."' '教练量过你的尺寸，记在一张卡片上。“坚持过来。等你长大一些，我们再调整训练。”'>>
+  <</if>>
   <br><br>
   <<lanSwitch 'Complete strength or running training on thirty different days to grow one body size. Stretching does not count towards the programme.' '在三十个不同的日子完成力量或跑步训练，可以长大一个体型等级。伸展训练不计入这个计划。'>>
   <br><br><<deadwood-reblooms-body-growth-status>>
@@ -54,7 +79,11 @@
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<set _growth to maplebirch.get('LifeSimulation')?.bodyGrowth>>
 <<if _growth?.canVisitClinic>>
-  <<lanSwitch 'The doctor measures you before going through the course. "Two weeks. You can stop if you change your mind, but the fee is paid in advance."' '医生先替你测量尺寸，再介绍疗程。“两周。改变主意可以停下来，不过费用需要提前支付。”'>>
+  <<if _growth.active and _growth.state.mode is 'clinic'>>
+    <<lanSwitch 'The doctor glances over your chart and checks your pulse before updating the daily note. "Everything is moving on schedule. Keep eating properly while the course finishes."' '医生扫了一眼你的病历表，又搭了搭脉，随后在当日栏里添了几笔。“进度正常，疗程结束前记得按时吃饭。”'>>
+  <<else>>
+    <<lanSwitch 'The doctor measures you before going through the course. "Two weeks. You can stop if you change your mind, but the fee is paid in advance."' '医生先替你测量尺寸，再介绍疗程。“两周。改变主意可以停下来，不过费用需要提前支付。”'>>
+  <</if>>
   <br><br>
   <<lanSwitch 'The course increases your body size by one level. The fee is not refundable if you stop early.' '完成疗程后，体型增大一个等级。提前停止不会退还费用。'>>
   <br><<lanSwitch 'Fee: ' '费用：'>><<printmoney _growth.clinicPrice>>

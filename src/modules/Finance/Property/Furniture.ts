@@ -1,4 +1,4 @@
-import paperhangings from './paperhangings.json';
+import paperhangings from '../../../assets/finance/property/paperhangings.json';
 import type RealEstate from './RealEstate';
 import type Finance from '../../Finance';
 

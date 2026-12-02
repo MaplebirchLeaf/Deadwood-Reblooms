@@ -4,6 +4,23 @@ type Data = Record<string, any>;
 
 /** 2.5.8 以前的个人储备以英镑计，店铺垫款以便士计。 */
 export default class Robin {
+  public static bird(v: Data): boolean {
+    const bird = v.maplebirch?.npc?.robin?.transformation?.bird;
+    if (!bird || !Number.isInteger(bird.day)) return false;
+    const seconds = 86400;
+    const date = v.startDate + v.timeStamp;
+    if (Number.isFinite(date)) {
+      const lastVisit = Math.floor(v.timeStamp / seconds) === bird.day ? date : v.startDate + bird.day * seconds;
+      bird.visit_day = Math.floor(lastVisit / seconds);
+    }
+    const build = bird.build ?? bird.level;
+    bird.level = build >= 2 ? 6 : build >= 1 ? 2 : 0;
+    bird.build = bird.level * 5;
+    bird.seen = bird.level;
+    delete bird.day;
+    return true;
+  }
+
   public static upgrade(v: Data): void {
     const robin = v.RobinExpansion;
     if (!robin || typeof robin !== 'object') return;

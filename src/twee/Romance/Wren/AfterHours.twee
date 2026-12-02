@@ -1,0 +1,67 @@
+:: Deadwood Reblooms Wren Date Story
+<<effects>>
+<<set _wren to maplebirch.get('Romance')?.wren>>
+<<if _wren?.state?.pending is 'story' and !$nextPassage and !$nextPassageCheck>>
+  <<if _wren.workKnown>>
+    <<lanSwitch 'Someone stops by to ask Wren about a share. “If you’ve counted it twice and it’s still short, ask the one who had it before me.” Wren waits until they are back at the bar before turning to you.' '有人过来找伦恩问分账的事。“数了两遍还少？去问前一个经手的人。”等那人回到吧台，伦恩才转回来。'>>
+  <<elseif $loft_wren gte 2>>
+    <<lanSwitch 'Wren looks out toward the passage. “You know about the well by the orphanage now. Take the longer way if it rains. I find a drink tastes better when you can’t wring water out of your sleeves.”' '伦恩朝过道望了一眼。“孤儿院那口井你已经知道了。下雨就绕远点。袖子里拧不出水的时候，喝酒才舒服。”'>>
+  <<else>>
+    <<lanSwitch 'The bartender puts the bill down and looks between you. “Which of you is paying?” Wren turns it over. “The paying part is mine. Give us the table for another quarter of an hour.”' '酒保放下账单，在两人之间看了看。“谁付？”伦恩把账单翻过去。“钱我付。桌子再给我们留一刻钟。”'>>
+  <</if>><br><br>
+  <<lanSwitch '“Go on,” Wren says. “You’ve been meaning to ask me something all evening.”' '“说吧。”伦恩看着你。“你憋了一晚上，想问我什么？”'>><br><br>
+  <<socialiseicon>><<lanLink ['Ask how Wren has been holding up', '问伦恩这些日子过得怎么样']>>
+    <<if _wren.remember('open')>><<npcincr Wren love 1>><<goto 'Deadwood Reblooms Wren Date Story End'>><</if>>
+  <</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Keep work off this table', '今晚不提生意']>>
+    <<if _wren.remember('private')>><<npcincr Wren love 1>><<goto 'Deadwood Reblooms Wren Date Story End'>><</if>>
+  <</lanLink>><br><br>
+<</if>>
+<<smuggler_pub_wren>>
+
+:: Deadwood Reblooms Wren Date Story End
+<<effects>>
+<<if $Romance.dates.wren?.story is 'open'>>
+  <<lanSwitch '“Still in one piece, if that’s what you’re asking.” Wren takes a sip. “I don’t like being asked to do the same favour twice. The second time they stop calling it a favour.”' '“要是问我有没有缺胳膊少腿，目前还齐全。”伦恩抿了口酒。“我不喜欢有人拿同一件事来求我两次。第二次他们连‘帮忙’两个字都省了。”'>>
+<<elseif $Romance.dates.wren?.story is 'private'>>
+  <<lanSwitch '“Suits me. If anyone asks, I’m busy.” Wren raises a glass to you.' '“正合我意。有人来找，就说我忙着呢。”伦恩举起杯子，跟你碰了一下。'>>
+<</if>><br><br>
+<<smuggler_pub_wren>>
+
+:: Deadwood Reblooms Wren Date Friends
+<<effects>>
+<<lanSwitch 'Wren deals while you talk. When you run out of things to say, Wren points to a card you’ve been holding the wrong way round all evening. “I was wondering when you’d notice.”' '你们一边说话，伦恩一边发牌。等你说完，伦恩指指你手里一张倒着拿了半晚的牌。“我还在想，你得什么时候才发现。”'>><br><br>
+<<if maplebirch.get('Romance')?.wren.canResume>>
+  <<socialiseicon>><<lanLink ['Bring up your last conversation', '说起上回的事']>>
+    <<if maplebirch.get('Romance')?.wren.resume()>><<goto 'Deadwood Reblooms Wren Date Ask'>><</if>>
+  <</lanLink>><br>
+<</if>>
+<<smuggler_pub_wren>>
+
+:: Deadwood Reblooms Wren After Work Widgets [widget]
+<<widget 'deadwood-reblooms-wren-after-work'>>
+  <<if maplebirch.get('Romance')?.wren.canFollow>>
+    <<socialiseicon>><<lanLink ['Wait for Wren to finish up (0:15)', '等伦恩忙完 (0:15)']>>
+      <<if maplebirch.get('Romance')?.wren.canFollow>>
+        <<pass 15>>
+        <<if $nextPassage or $nextPassageCheck>>
+          <<goto $passage>>
+        <<else>>
+          <<set $Romance.dates.wren.followup to true>><<stress -4>><<npcincr Wren love 1>><<goto 'Deadwood Reblooms Wren After Work'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Wren After Work
+<<effects>>
+<<if $Romance.dates.wren?.followup and !$nextPassage and !$nextPassageCheck>>
+  <<lanSwitch 'Wren brings back two glasses. “They wanted me to go over the figures again. They can do that without me.” Wren sits and sets a glass in front of you. “You’ve waited long enough.”' '伦恩端回来两杯酒。“他们让我把账再对一遍。我看他们自己也会数。”伦恩坐下，把一杯放到你面前。“你等得够久了。”'>><br><br>
+  <<if $Romance.dates.wren.story is 'private'>>
+    <<lanSwitch 'You reach to move a loose slip of paper. Wren folds it into a coaster and sets a glass on it.' '你伸手想把散在桌上的纸挪开。伦恩先把它折成杯垫，拿水杯压住。'>><br><br>
+  <<else>>
+    <<lanSwitch 'For a little while you listen to each other over the noise from the other tables. Once, out of habit, Wren checks the door, then turns back to ask what you were saying.' '有一阵子，你们隔着邻桌的喧闹说话。伦恩习惯性地往门边看了一眼，转回来问你刚才说到哪儿了。'>><br><br>
+  <</if>>
+<</if>>
+<<smuggler_pub_wren>>

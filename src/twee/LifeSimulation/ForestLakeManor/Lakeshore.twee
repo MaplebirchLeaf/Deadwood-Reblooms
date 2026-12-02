@@ -31,14 +31,19 @@
 <</if>><br><br>
 <<set _lake_night to Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay)>>
 <<if Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
-  <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:02)', '去栈桥尽头听一会儿 (0:02)']>>
+  <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:05)', '去栈桥尽头听一会儿 (0:05)']>>
     <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night and !$nextPassage and !$nextPassageCheck>>
-      <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 2>>
+      <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 5>>
       <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and !$nextPassage and !$nextPassageCheck>>
         <<set _wraithEvent to false>>
-        <<if !$possessed and !$wraithSkip>><<rngWraith 1 'night'>><</if>>
-        <<if _wraithEvent>><<trauma `$wraith.state is 'active' ? 3 : 6`>><</if>>
-        <<goto `_wraithEvent ? 'Deadwood Reblooms Forest Lake Manor Reflection' : 'Deadwood Reblooms Forest Lake Manor Jetty'`>>
+        <<if $wraith?.state and !$possessed and !$wraithSkip>><<rngWraith 1 'night'>><</if>>
+        <<if _wraithEvent>>
+          <<trauma `$wraith.state is 'active' ? 3 : 6`>><<goto 'Deadwood Reblooms Forest Lake Manor Reflection'>>
+        <<else>>
+          <<set $phase to maplebirch.get('DeadwoodReblooms').random.roll(1, 3)>>
+          <<switch $phase>><<case 1>><<money 300>><<case 2>><<awareness 1>><<default>><<stress -3>><</switch>>
+          <<goto 'Deadwood Reblooms Forest Lake Manor Jetty'>>
+        <</if>>
       <</if>>
     <</if>>
   <</lanLink>><br><br>
@@ -47,9 +52,13 @@
 
 :: Deadwood Reblooms Forest Lake Manor Jetty
 <<location 'deadwood_forest_lake_manor'>><<effects>>
-<<if Weather.isFrozen('lake')>>
-  <<lanSwitch 'There’s a crack like a branch snapping. It travels a long way out across the ice. The reeds at your feet hardly stir.' '咔的一声，像树枝折了。声音贴着冰面传了很远，脚边的芦苇却几乎没动。'>>
+<<if $phase is 1>>
+  <<lanSwitch 'A few coins are wedged between the boards. You work them loose with your fingers. Three pounds.' '木板缝里卡着几枚硬币。你蹲下把它们一枚枚抠出来，一共三镑。'>>
+<<elseif $phase is 2>>
+  <<lanSwitch 'You hear someone call your name from across the lake. You wait for them to call again. Nothing.' '你听见对岸有人叫你的名字。你等了一会儿，再没听到第二声。'>><<gawareness>>
+<<elseif Weather.isFrozen('lake')>>
+  <<lanSwitch 'A crack runs across the ice. For a moment you think a branch has snapped. The reeds are quite still.' '冰面咔地响了一声，听着像树枝折了。你望向岸边，苇梢一动也没动。'>><<lstress>>
 <<else>>
-  <<lanSwitch 'Something taps against a post. A sodden branch turns in the water, knocks once more, then slips under the boards.' '桥桩轻轻响了一下。一截泡透的树枝在水里打了个转，又碰了一下，便漂进了木板底下。'>>
+  <<lanSwitch 'Something taps against a post. A sodden branch turns in the water, knocks once more, then slips under the boards.' '桥桩轻轻响了一下。一截泡透的树枝在水里打了个转，又碰了一下，便漂进了木板底下。'>><<lstress>>
 <</if>><br><br>
 <<getouticon>><<lanLink ['Step back onto the bank', '回到岸上'] 'Deadwood Reblooms Forest Lake Manor'>><</lanLink>>

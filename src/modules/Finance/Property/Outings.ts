@@ -121,8 +121,13 @@ export default class PropertyOutings {
   }
 
   public get canPlan(): boolean {
+    return this.partners.length > 0;
+  }
+
+  public get partners(): string[] {
     const property = this.estate.current;
-    return this.estate.household.home.some(resident => this.core.get('Transport') || this.isCafeWalk(resident.id, property?.id, 'meal'));
+    if (!property) return [];
+    return this.estate.household.home.map(resident => resident.id).filter(name => (this.core.get('Transport') || this.isCafeWalk(name, property.id, 'meal')) && this.present(name, property.id));
   }
 
   public slots(name: string, day: number): { activity: OutingActivity; hour: number }[] {
@@ -335,9 +340,25 @@ export default class PropertyOutings {
     return true;
   }
 
-  public cancel(): boolean {
-    if (!this.plan || (!['offered', 'booked', 'postponed'].includes(this.plan.stage) && !(this.plan.stage === 'missed' && this.cafeWalk && this.canReschedule))) return false;
-    this.plan.stage = 'cancelled';
+  public canCancel(name: string): boolean {
+    const plan = this.plan;
+    if (!plan || plan.name !== name || !['booked', 'postponed'].includes(plan.stage) || !this.valid(name, plan.property)) return false;
+    return Time.date.timeStamp < plan.at + (plan.stage === 'booked' ? meetingWindow : rebookingWindow);
+  }
+
+  public cancel(name?: string): boolean {
+    const plan = this.plan;
+    if (!plan) return false;
+    if (name === undefined) {
+      if (!['offered', 'booked', 'postponed'].includes(plan.stage) && !(plan.stage === 'missed' && this.cafeWalk && this.canReschedule)) return false;
+    } else if (!this.canCancel(name)) return false;
+    plan.stage = 'cancelled';
+    if (name !== undefined) {
+      // 发短信不会切换段落，只同步同一份约定的退约结果。
+      const finance = this.core.SugarCube.State.current?.variables.Finance as typeof V.Finance | undefined;
+      const saved = finance?.real_estate?.outings?.plan;
+      if (saved?.name === plan.name && saved.property === plan.property && saved.at === plan.at && saved.activity === plan.activity) saved.stage = plan.stage;
+    }
     return true;
   }
 

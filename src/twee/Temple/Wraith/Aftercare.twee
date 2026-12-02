@@ -2,7 +2,7 @@
 <<widget 'deadwood-reblooms-wraith-return-dream-check'>>
   <<deadwood-reblooms-ivory-necklace-check>>
   <<set _ivoryDreamReady to _ivorySafe and _ivoryReturned
-    and $Temple.necklace.aftercare is 'dream' and !Time.isBloodMoon()
+    and (!$Temple.necklace.aftercare or ['none', 'dream'].includes($Temple.necklace.aftercare)) and !Time.isBloodMoon()
     and !$wraith?.hunt and !$foresthunt and !$controlled
     and !['dead', 'sold'].includes($wraith?.offspring) and !($wraithAngerCooldown gt 0)
     and $location is 'home' and ['Bed', 'Deadwood Reblooms Ivory Dream Start'].includes($passage)>>
@@ -26,7 +26,7 @@
   <<if $activeNightmare is 'deadwood-reblooms-ivory-return' and !$replayScene>>
     <!-- 原版恢复现实，仅把本场选择带回，不保留梦里的地点、物品或属性。 -->
     <<set $_ivoryProgress to clone($Temple.necklace)>>
-    <<set $_ivoryProgress.aftercare to _args[0] is 'abort' ? 'dream' : 'talk'>>
+    <<set $_ivoryProgress.aftercare to _args[0] is 'abort' ? 'dream' : 'shore'>>
     <<nightmareEnd>>
     <<set $Temple.necklace to $_ivoryProgress>>
   <</if>>
@@ -48,7 +48,7 @@
       .some(resident => resident.id === _args[0])
     and $_ivoryEstate.life.free(_args[0], _args[1] ?? 15)>>
   <<set _ivoryTalkReady to _ivorySafe and _ivoryReturned
-    and ['talk', 'shore'].includes($Temple.necklace.aftercare)
+    and ['talk', 'shore', 'complete'].includes($Temple.necklace.aftercare)
     and !$Temple.necklace.confidants.includes(_args[0]) and C.npc[_args[0]]?.init is 1>>
   <<if _ivoryTalkReady>>
     <<switch _args[0]>>
@@ -95,7 +95,7 @@
             <<if _ivoryTalkReady and $passage is _ivoryTalkSource
                 and (!$_ivoryHome or maplebirch.get('Finance')?.realEstate.current?.id is $_ivoryHome)>>
               <<set $Temple.necklace.confidants.pushUnique(_ivoryConfidant)>>
-              <<set $Temple.necklace.aftercare to 'shore'>>
+              <<if $Temple.necklace.aftercare is 'talk'>><<set $Temple.necklace.aftercare to 'shore'>><</if>>
               <<replace `'#ivory-return-talk-' + _ivoryConfidant`>>
                 <<deadwood-reblooms-wraith-return-support _ivoryConfidant `_ivoryTalkHome`>>
               <</replace>>
@@ -124,32 +124,17 @@
     <li><<lanSwitch 'The necklace is back, but there are other grievances between you. Waiting at the shore will not settle them.' '项链已经归还，但你们之间还有其他旧怨。在岸边等待，并不能解决这些事。'>></li>
   <<elseif Time.isBloodMoon() and $Temple.necklace.aftercare isnot 'complete'>>
     <li><<lanSwitch 'The blood moon has risen. Returning the necklace did not make tonight safe. Wait until it has passed before seeking another quiet meeting.' '血月已经升起。归还项链并不能保你今晚平安。等血月过去，再找机会平静地见它。'>></li>
-  <<elseif ['none', 'shore'].includes($Temple.necklace.aftercare) and Math.floor(Time.days) lt $Temple.wraithVisitDay + 3>>
-    <li><<lanSwitch 'Give the shore a few quiet days. You can return from ' '让湖边安静几天，最早可在'>><span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays($Temple.wraithVisitDay + 3))>></span><<lanSwitch ', away from the blood moon and any pursuit.' '再去，避开血月与追猎。'>></li>
   <<else>>
     <<switch $Temple.necklace.aftercare>>
-      <<case 'dream'>>
-        <li><<lanSwitch 'You keep remembering the figure at the water\'s edge. You could try resting in your own bed at the orphanage.' '你总想起站在水边的身影。可以回孤儿院，在自己的床上试着休息。'>></li>
-      <<case 'talk'>>
-        <li><<lanSwitch 'The dream has stayed with you. You could speak to someone you know, or decide for yourself whether to return to the shore.' '那个梦仍留在你脑海里。可以找熟悉的人说说，也可以自己想一想，再决定是否回湖边。'>></li>
-      <<case 'shore'>>
-        <li><<lanSwitch 'If you want to see the figure again, return to the lake shore after a few days. Avoid the blood moon.' '想再看看那道身影的话，隔几天可以回到湖畔。记得避开血月。'>></li>
+      <<case 'none' 'dream'>>
+        <li><<lanSwitch 'You returned the necklace. Rest in your own bed at the orphanage when you are ready.' '你已归还项链。想休息时，可以回孤儿院在自己的床上睡一觉。'>></li>
+      <<case 'talk' 'shore'>>
+        <li><<lanSwitch 'The dream lingers. You can return to the lake shore whenever you are ready, away from the blood moon.' '那个梦仍留在脑海里。避开血月，随时可以回到湖畔坐一会儿。'>></li>
       <<case 'complete'>>
         <li><<lanSwitch 'You met the pale figure at the shore again. For that night, it let you leave.' '你已在湖岸再次见过那道苍白的身影。至少那一晚，它让你离开了。'>></li>
       <<default>>
-        <li><<lanSwitch 'You returned the necklace. After a few days, you could sit at the lake shore and see whether anything has changed. Avoid the blood moon.' '你已归还项链。隔几天，可以到湖畔坐一会儿，看看是否有什么变化。记得避开血月。'>></li>
+        <li><<lanSwitch 'You returned the necklace. Rest in your own bed at the orphanage when you are ready.' '你已归还项链。想休息时，可以回孤儿院在自己的床上睡一觉。'>></li>
     <</switch>>
-    <<if $Temple.necklace.aftercare is 'talk'>>
-      <<if C.npc.Robin.init is 1>>
-        <li><<lanSwitch 'Robin may be free to listen in the orphanage room.' '罗宾在孤儿院房间有空时，可以谈谈这件事。'>></li>
-      <</if>>
-      <<if C.npc.Sydney.init is 1>>
-        <li><<lanSwitch 'You could speak to Sydney while resting at the temple pews.' '悉尼在神殿长椅上祈祷时，也可以和对方谈谈。'>></li>
-      <</if>>
-      <<if C.npc.Gwylan?.init is 1>>
-        <li><<lanSwitch 'Gwylan may listen during a normal visit to the forest shop.' '也可以在森林商店正常营业时，向格威岚提起。'>></li>
-      <</if>>
-    <</if>>
   <</if>>
 <</widget>>
 
@@ -271,33 +256,61 @@
   <<earnFeat 'Deadwood Reblooms Ivory Return'>>
   <<language>>
     <<option 'EN'>>
-      You sit where you sat before. A pale shape appears at the edge of the water. It looks down at your hands.
+      You sit where you sat before. Mist gathers along the water's edge, and a pale figure takes shape within it, looking down at your empty hands.
       <br><br>
-      <<if $Temple.necklace.dreamChoice is 'approach'>>You remember the hand reaching towards you from the doorway. This time, you keep your hands in your lap.<<elseif $Temple.necklace.dreamChoice is 'call'>>You could repeat what you said in the dream. Instead, you let your empty hands rest where it can see them.<<elseif $Temple.necklace.dreamChoice is 'wake'>>You remember how badly you wanted to wake up. Here, you can stand and walk away. You stay seated a little longer.<<else>>You stay still, as you did in the dream. There is dry earth beneath you, and a path at your back.<</if>>
+      "<span @class="'wraith ' + basicHypnoCss()">Cold... you brought it back to the cold.</span>" The voice reaches you without crossing the distance between you, hollow as water in stone.
       <br><br>
-      <<if $Temple.necklace.retaken gt 0>>Its fingers tighten. You remember taking the necklace again. Neither of you has forgotten.<<else>>Its hand rises towards its throat, then falls to its side. You wait. It does not reach for you.<</if>>
+      <<if $Temple.necklace.dreamChoice is 'approach'>>
+        You remember how close those pale fingers drifted to your wrist in the dream. "<span @class="'wraith ' + basicHypnoCss()">You came so close.</span>" This time, you keep your hands still on your knees.
+      <<elseif $Temple.necklace.dreamChoice is 'call'>>
+        You remember the weight of its loss echoing in your chest. "<span @class="'wraith ' + basicHypnoCss()">Mine, still...</span>" it whispers, though you let your empty hands rest where it can see them.
+      <<elseif $Temple.necklace.dreamChoice is 'wake'>>
+        You remember tearing yourself awake from the dark room. "<span @class="'wraith ' + basicHypnoCss()">You ran from the water... yet here you sit.</span>" Here, there is dry earth beneath you and a path at your back.
+      <<else>>
+        "<span @class="'wraith ' + basicHypnoCss()">Still you watch.</span>" You stay where you are, dry earth beneath your palms and the path behind you.
+      <</if>>
+      <br><br>
+      <<if $Temple.necklace.retaken gt 0>>
+        Its fingers curl tight. "<span @class="'wraith ' + basicHypnoCss()">Twice taken. Twice returned.</span>" Neither of you has forgotten.
+      <<else>>
+        Its hand rises towards its throat, where the gemstones used to rest, then falls back to its side. "<span @class="'wraith ' + basicHypnoCss()">Keep your warmth, little thief. For now.</span>"
+      <</if>>
       <br><br>
       <<if $Temple.necklace.confidants.length>>
         <<if $Temple.necklace.confidants.includes('Robin')>>You remember sitting beside Robin in the familiar room. <</if>>
         <<if $Temple.necklace.confidants.includes('Sydney')>>You remember Sydney sitting beside you, listening to your dream. <</if>>
         <<if $Temple.necklace.confidants.includes('Gwylan')>>You remember the warmth of Gwylan's cup, and the time <<nnpc_he 'Gwylan'>> gave you to finish it. <</if>>
-      <<else>>You feel the ground under your palms, and listen to the water against the shore. <</if>>You do not move closer.
+      <<else>>You feel the damp earth under your palms, and listen to the water against the shore. <</if>>You do not move closer.
       <br><br>
-      When you next look up, the shore is empty. You stand and move further from the water. Nothing follows. You cannot know what another night will bring, but for now, you can leave.
+      When you next look up, the mist has thinned and the shore is empty. You stand and step further from the water. Nothing follows.
     <<option 'CN'>>
-      你在上次坐过的地方坐下。水边出现一道苍白的身影。它低头看着你的双手。
+      你在上次坐过的地方坐下。水边聚起薄雾，一道苍白的身影在雾中显现，低头看着你空着的双手。
       <br><br>
-      <<if $Temple.necklace.dreamChoice is 'approach'>>你想起门边那只朝你伸来的手。这次，你把双手留在膝上。<<elseif $Temple.necklace.dreamChoice is 'call'>>你可以再说一遍梦里的话。你没有开口，只把空着的双手放在它能看见的地方。<<elseif $Temple.necklace.dreamChoice is 'wake'>>你记得当时有多想醒来。现在，你随时可以站起来离开。你又坐了一会儿。<<else>>你像梦里那样留在原地。身下是干燥的泥土，身后还有一条小路。<</if>>
+      “<span @class="'wraith ' + basicHypnoCss()">好冷……你把它带回这片寒冷里了。</span>”那声音没有跨过你们之间的距离，却空洞地落在耳边，像石室里的水声。
       <br><br>
-      <<if $Temple.necklace.retaken gt 0>>它收紧手指。你想起自己曾把项链再次拿走。你们谁也没有忘记。<<else>>它抬手碰了碰喉间，又把手放回身侧。你等着，它没有朝你伸手。<</if>>
+      <<if $Temple.necklace.dreamChoice is 'approach'>>
+        你想起梦里那几根擦过腕侧的苍白手指。“<span @class="'wraith ' + basicHypnoCss()">你靠得那样近。</span>”这一次，你把双手稳稳留在膝上。
+      <<elseif $Temple.necklace.dreamChoice is 'call'>>
+        你想起胸口曾共鸣过的那份失落。“<span @class="'wraith ' + basicHypnoCss()">仍是我的……</span>”它低声呢喃，而你只把空着的双手放在它能看见的地方。
+      <<elseif $Temple.necklace.dreamChoice is 'wake'>>
+        你想起自己从那间暗室里挣扎着醒来的瞬间。“<span @class="'wraith ' + basicHypnoCss()">你从水里逃开了……却还是坐在这里。</span>”现在你身下是干燥的泥土，身后还有一条小路。
+      <<else>>
+        “<span @class="'wraith ' + basicHypnoCss()">你仍在看着。</span>”你留在原地，掌下是干燥的泥土，身后就是离开的路。
+      <</if>>
+      <br><br>
+      <<if $Temple.necklace.retaken gt 0>>
+        它的手指猛地收紧。“<span @class="'wraith ' + basicHypnoCss()">拿走两次，还回两次。</span>”你们谁也没有忘记。
+      <<else>>
+        它抬手碰了碰喉间那处曾悬着宝石的位置，又把手放回身侧。“<span @class="'wraith ' + basicHypnoCss()">留着你的温暖吧，小贼。暂且如此。</span>”
+      <</if>>
       <br><br>
       <<if $Temple.necklace.confidants.length>>
         <<if $Temple.necklace.confidants.includes('Robin')>>你想起和罗宾一起坐在那间熟悉的房间里。<</if>>
         <<if $Temple.necklace.confidants.includes('Sydney')>>你想起悉尼坐在身旁，听你说起那个梦。<</if>>
         <<if $Temple.necklace.confidants.includes('Gwylan')>>你想起格威岚递来的那只温热的杯子，以及<<nnpc_he 'Gwylan'>>留给你慢慢喝完的时间。<</if>>
-      <<else>>你用手掌感受身下的泥土，听着湖水拍打岸边。<</if>>你没有靠近。
+      <<else>>你用手掌感受身下微潮的泥土，听着湖水拍打岸边。<</if>>你没有靠近。
       <br><br>
-      再抬起头时，岸边已经空了。你站起来，往离水更远的地方退了几步。没有什么跟上来。你不知道下次入夜会怎样。不过现在，你可以离开。
+      再抬起头时，雾气已经散去，岸边空无一人。你站起来，往离水更远的地方退了几步。没有什么跟上来。
   <</language>>
   <<stress -6>><<llstress>>
 <</widget>>
@@ -344,34 +357,36 @@
   <<option 'EN'>>
     <<switch $Temple.necklace.dreamChoice>>
       <<case 'approach'>>
-        You step towards the necklace. The figure's hand leaves its throat. Long fingers reach towards you, but the figure stays beyond the doorway. You stop. It does not move again.
+        You step towards the plinth. The figure drifts closer to the threshold, trailing pale mist that curls cold around your ankles.
         <br><br>
-        You spread your empty hands and take a step back. The necklace stays on the stone.
+        "<span @class="'wraith ' + basicHypnoCss()">Cold... you brought it back to the cold...</span>" Long, translucent fingers brush near your wrist without quite closing. Your pulse quickens beneath the chill, drawn towards the blue glow on the stone. "<span @class="'wraith ' + basicHypnoCss()">Come closer. Just a little closer...</span>"
       <<case 'call'>>
-        "I put it back," you say. Your voice sounds muffled, as though you spoke through water.
+        "I put it back," you say. Your voice sounds muffled, as though spoken through deep water.
         <br><br>
-        The figure turns its head. Its mouth moves. <span @class="'wraith ' + basicHypnoCss()">You cannot hear a reply. You do not know whether it heard you either.</span>
+        The figure tilts its head, listening to an echo only it can hear. "<span @class="'wraith ' + basicHypnoCss()">Mine, still... even when you let it go...</span>"
+        <<if $wraithPrison?.vision>><br><br>A sudden ache tightens behind your ribs, carrying the hollow weight of its old loss. You have felt that absence before, and it has not forgotten.<</if>>
       <<default>>
-        You stay where you are. The figure looks towards the necklace, then back at you. You wait for it to come closer. It does not.
+        You stay where you are. The figure looks towards the necklace, then fixes its pale, hollow gaze on you.
         <br><br>
-        Water trickles down the wall behind you. You look over your shoulder. There is no way to tell how long you have been standing here.
+        "<span @class="'wraith ' + basicHypnoCss()">A thief who returns what was taken... still remembers the weight.</span>" Water trickles down the stone behind you. There is no way to tell how long you have been standing here.
     <</switch>>
     <br><br>
     <span @class="'lblue ' + basicHypnoCss()">A blue glimmer catches on the chain.</span> You blink, trying to keep the room in sight, but the stone beneath your hand has softened into cloth.
   <<option 'CN'>>
     <<switch $Temple.necklace.dreamChoice>>
       <<case 'approach'>>
-        你向项链迈了一步。那身影放下按在喉间的手。它朝你伸出细长的手指，却始终留在门外。你停下，它也没有再动。
+        你向基座迈出一步。门外的身影随之贴近门槛，苍白的雾气冰凉地缠上你的脚踝。
         <br><br>
-        你摊开空着的双手，退后一步。项链仍放在石面上。
+        “<span @class="'wraith ' + basicHypnoCss()">好冷……你把它带回这片寒冷里了……</span>”细长而近乎透明的手指擦过你的腕侧，却没有真正合拢。寒意顺着皮肤渗入，你的心跳莫名加快，视线被石面上的蓝光牵引。“<span @class="'wraith ' + basicHypnoCss()">再近一点。再靠近一点……</span>”
       <<case 'call'>>
-        “我把它放回去了，”你说。声音闷闷的，像是隔着一层水。
+        “我把它放回去了，”你说。声音闷闷的，像是隔着深水传来。
         <br><br>
-        那身影转过头。它的嘴唇动了动，<span @class="'wraith ' + basicHypnoCss()">你听不见回答。你也不知道，它是否听见了你的话。</span>
+        那身影歪了歪头，仿佛在倾听只有它能听见的回响。“<span @class="'wraith ' + basicHypnoCss()">仍是我的……就算你松开了手……</span>”
+        <<if $wraithPrison?.vision>><br><br>胸口忽然传来一阵熟悉的空落与刺痛，那是它记忆深处失去一切时的重量。你曾触碰过那段过往，而它也没有忘记。<</if>>
       <<default>>
-        你留在原地。那身影看看项链，又看看你。你等着它走近，它却没有动。
+        你留在原地。那身影看看项链，又将苍白而空洞的视线锁在你身上。
         <br><br>
-        水沿着身后的石墙往下流。你回头望去，不知道自己已经站了多久。
+        “<span @class="'wraith ' + basicHypnoCss()">把东西还回来的窃贼……也依然记得它的分量。</span>”水沿着身后的石墙往下流。你不知道自己已经站了多久。
     <</switch>>
     <br><br>
     <span @class="'lblue ' + basicHypnoCss()">链子上闪过一点蓝光。</span>你眨着眼，想再看清这间屋子，手掌下的石面却变成了柔软的布料。
@@ -393,18 +408,41 @@
   <<option 'EN'>>
     You open your eyes and draw a sharp breath. Your hand is tangled in the sheet. There is no stone, and no water.
     <br><br>
-    <<if $Temple.necklace.dreamChoice is 'wake'>>You do not remember getting out of that room. You are glad you did.<<else>>You can still see the necklace on the plinth when you close your eyes. You cannot tell whether the figure was remembering you, or you were remembering it.<</if>>
-    <br><br>
-    You could tell someone about the dream. You could also keep it to yourself.
+    <<if $Temple.necklace.dreamChoice is 'wake'>>
+      Your heart pounds against your ribs as you tear yourself free of the cold pull. For a moment, you can still feel water closing around your ankles.
+    <<elseif $Temple.necklace.dreamChoice is 'approach'>>
+      A faint, lingering warmth pools low in your stomach despite the chill on your skin. You can still feel where its pale fingers nearly touched your wrist.
+    <<elseif $Temple.necklace.dreamChoice is 'call'>>
+      The muffled echo of its voice stays with you after waking, cold and hollow behind your eyes.
+    <<else>>
+      You can still see the necklace on the plinth when you close your eyes.
+    <</if>>
   <<option 'CN'>>
     你睁开眼，猛地吸了一口气。手指还缠着床单。没有石头，也没有水。
     <br><br>
-    <<if $Temple.necklace.dreamChoice is 'wake'>>你不记得自己是怎么离开那间屋子的。能醒来就好。<<else>>闭上眼时，你仍能看见基座上的项链。你不知道，是那身影还记得你，还是你一直记着它。<</if>>
-    <br><br>
-    你可以找人说说这个梦，也可以把它留在心里。
+    <<if $Temple.necklace.dreamChoice is 'wake'>>
+      你强行挣脱那股冰冷的牵引，心脏在胸腔里剧烈跳动。有那么一瞬间，你仿佛还能感觉到湖水正漫过脚踝。
+    <<elseif $Temple.necklace.dreamChoice is 'approach'>>
+      皮肤上还残留着寒意，小腹深处却莫名泛起一丝躁动的热意。你仍能清晰回想起那双苍白手指几乎贴上腕侧时的触感。
+    <<elseif $Temple.necklace.dreamChoice is 'call'>>
+      醒来之后，那道隔水传来的回响仍留在耳畔，冰冷而空洞地盘旋在脑海里。
+    <<else>>
+      闭上眼时，你仍能看见基座上的项链。
+    <</if>>
 <</language>>
-<br><br>
-<<getouticon>><<lanLink ['Get up; perhaps talk about it later', '先起床，之后找人谈谈'] 'Bedroom'>><<unset $nightmareExit>><</lanLink>><br>
-<<if $Temple.necklace.aftercare is 'talk'>>
-  <<investigateicon>><<lanLink ['Keep it to yourself', '暂时不告诉别人'] 'Bedroom'>><<set $Temple.necklace.aftercare to 'shore'>><<unset $nightmareExit>><</lanLink>><br>
+<<if !$replayScene and !$statFreeze and !$frozenValues>>
+  <<switch $Temple.necklace.dreamChoice>>
+    <<case 'approach'>><<arousal 300>><<awareness 2>><<garousal>><<gawareness>>
+    <<case 'call'>>
+      <<if $wraithPrison?.vision>>
+        <<if C.npc['Ivory Wraith']?.init is 1 and C.npc['Ivory Wraith'].lust gt 0>><<lobsession 1>><</if>>
+        <<awareness 1>><<gawareness>>
+      <<else>>
+        <<awareness 2>><<stress 3>><<gawareness>><<gstress>>
+      <</if>>
+    <<case 'wake'>><<stress 6>><<gstress>>
+    <<default>><<awareness 1>><<gawareness>>
+  <</switch>>
 <</if>>
+<br><br>
+<<getouticon>><<lanLink ['Get up', '起床'] 'Bedroom'>><<unset $nightmareExit>><</lanLink>><br>

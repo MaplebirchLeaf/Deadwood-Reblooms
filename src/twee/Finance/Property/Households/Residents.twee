@@ -1,0 +1,605 @@
+:: Deadwood Reblooms Property Household
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<set _home_pair to _property ? maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') : ''>>
+<<if !_property or maplebirch.get("Finance").realEstate.residentsHome(_property.id).length lt 2
+  or (_home_pair is 'Kylar:Sydney' and maplebirch.get('Finance').realEstate.householdRefusal(['Kylar', 'Sydney'], _property.id))>>
+  <<language>>
+    <<option 'EN'>>
+      The others have already gone to their rooms or left for the day. You leave the conversation for another time.
+    <<option 'CN'>>
+      其他人已经回房或出门了。你把这次谈话留到下次。
+  <</language>><br><br>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
+  <<set _housemates to maplebirch.get("Finance").realEstate.residentsHome(_property.id)>>
+  <<if _housemates.length is 2>>
+    <<set _pair to _housemates.map(profile => profile.id).sort().join(':')>>
+    <<switch _pair>>
+      <<case 'Robin:Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin brings three cups from the kitchen while Sydney clears a place among the books. They compare tomorrow's early starts, then both look to you when the conversation turns to breakfast. Robin offers to put the kettle on first. Sydney asks if <<nnpc_he 'Robin'>> will still have time to get ready.
+          <<option 'CN'>>
+            罗宾从厨房拿来三只杯子，悉尼把桌上的书往旁边收了收。两人说起明早各自要出门的时间，谈到早餐时，又一同望向你。罗宾主动说可以先烧水，悉尼则问，这会不会耽误罗宾出门。
+        <</language>>
+      <<case 'Robin:Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney greets Robin with a sneer. Robin stops in the doorway, leaving the chair beside Whitney empty.
+          <<option 'CN'>>
+            惠特尼看见罗宾，嘴角便露出讥笑。罗宾停在门边，惠特尼旁边的椅子仍空着。
+        <</language>><br>
+        <<if C.npc.Robin.trauma gte 20>>
+          <span class='red'><<language>>
+            <<option 'EN'>>
+              Robin asks if you can speak alone later, already backing towards the doorway. You leave the chair nearest the door for <<nnpc_him 'Robin'>>.
+            <<option 'CN'>>
+              罗宾小声问，待会儿能不能单独和你说话，脚步已经退向门口。你把离门最近的椅子让给了<<nnpc_him 'Robin'>>。
+          <</language>></span>
+        <<elseif C.npc.Robin.dom gte 80>>
+          <<language>>
+            <<option 'EN'>>
+              "You don't get to talk to me like that here," Robin says. Whitney laughs sharply. Neither offers to sit down.
+            <<option 'CN'>>
+              “在这里，你也不能这样跟我说话。”罗宾说。惠特尼短促地笑了一声，谁也没有坐下的意思。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Robin looks at you instead of answering Whitney. You keep the route to the guest room clear.
+            <<option 'CN'>>
+              罗宾没有回应惠特尼，只是看着你。你留着通向客房的路，没有挡在门口。
+          <</language>>
+        <</if>>
+      <<case 'Robin:Wren'>>
+        <<language>>
+          <<option 'EN'>>
+            Wren slides a warm mug across the table toward Robin and leans back with an easy grin. "Still up past your bedtime, kid? Leave the door to me if anyone knocks." Robin laughs, visibly relaxed around <<nnpc_him 'Wren'>>, and thanks Wren before asking if <<nnpc_he 'Wren'>> wants some company while waiting for you.
+          <<option 'CN'>>
+            伦恩把一杯温热的茶推到罗宾手边，往椅背上一靠，笑着轻声打趣。“这么晚还不歇着？外头真要有什么动静，交给我应付就行。”罗宾显然很信任伦恩，神情放松地笑了笑，道过谢后问<<nnpc_he 'Wren'>>要不要趁等你的时候聊几句。
+        <</language>>
+      <<case 'Kylar:Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar moves the chair nearest you before Robin can sit down. Robin notices, and keeps a hand on the back of the other chair.
+          <<option 'CN'>>
+            罗宾还没坐下，凯拉尔便把最靠近你的椅子拉了过去。罗宾注意到了，手仍放在另一只椅背上。
+        <</language>><br>
+        <<if C.npc.Kylar.rage gte 60>>
+          <<if C.npc.Robin.dom gte 80 and C.npc.Robin.trauma lt 20>>
+            <<language>>
+              <<option 'EN'>>
+                Robin asks Kylar to stop pushing between you. Kylar turns toward Robin, then back to you. Neither sits down.
+              <<option 'CN'>>
+                罗宾叫凯拉尔别总挤到你们中间。凯拉尔先看向罗宾，又转回来看你。两人都没有坐下。
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Robin steps back. You ask Kylar to leave room at the table, rather than waiting for Robin to compete for a place.
+              <<option 'CN'>>
+                罗宾往后退了一步。你叫凯拉尔给桌边留出位置，没有等着罗宾争抢座位。
+            <</language>>
+          <</if>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              You leave space for both chairs. Kylar keeps watching whenever Robin speaks to you. Robin asks about the orphanage tomorrow, but does not lean against you while Kylar is watching.
+            <<option 'CN'>>
+              你给两只椅子都留出位置。每当罗宾和你说话，凯拉尔便看过来。罗宾问起明天孤儿院的事，却没有在凯拉尔注视下靠到你身上。
+          <</language>>
+        <</if>>
+      <<case 'Sydney:Whitney'>>
+        <<run statusCheck('Sydney')>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney reaches toward the book Sydney has left on the table. Sydney takes it back before Whitney can open it.
+          <<option 'CN'>>
+            惠特尼伸手去拿悉尼留在桌上的书，悉尼在书被翻开之前便收了回来。
+        <</language>><br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<language>>
+            <<option 'EN'>>
+              "Leave my books alone." Sydney's voice is sharp. Whitney steps closer with a mocking smile. You move the cups before either knocks them over. Sydney does not laugh along.
+            <<option 'CN'>>
+              “别碰我的书。”悉尼的声音很硬。惠特尼带着嘲弄的笑容往前靠，你在杯子被碰翻前把它们移开。悉尼并没有跟着笑。
+          <</language>>
+        <<elseif _sydneyStatus.includes('pure')>>
+          <<language>>
+            <<option 'EN'>>
+              Sydney holds the book against <<nnpc_his 'Sydney'>> chest. "Please don't." <<nnpc_His 'Sydney'>> fingers tremble against the cover. <<nnpc_He 'Sydney'>> glances at you as Whitney reaches for it again.
+            <<option 'CN'>>
+              悉尼把书抱在胸前。“请、请别这样。”<<nnpc_his 'Sydney'>>手指在封皮上发抖。惠特尼再次伸手时，<<nnpc_he 'Sydney'>>看向了你。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Sydney holds the book close and asks Whitney to leave it alone. Whitney makes a remark about temple rules. Sydney answers that these are personal belongings, not a sermon.
+            <<option 'CN'>>
+              悉尼抱着书，请惠特尼别动它。惠特尼拿神殿的规矩打趣，悉尼回答，这是自己的东西，不是在布道。
+          <</language>>
+        <</if>>
+      <<case 'Kylar:Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            <<if Time.days % 2 is 0>>
+              Sydney holds up a book with a scrap of paper between the pages. "See? A perfectly good place to draw." Kylar takes the paper, glances at you, then adds a few careful lines. Sydney leaves the pencil on the table.
+            <<else>>
+              Kylar has set out three cups, one close to yours. Sydney checks the clock. "I'll put the kettle on. Just keep mine away from the books." Kylar moves the third cup over without being asked twice.
+            <</if>>
+          <<option 'CN'>>
+            <<if Time.days % 2 is 0>>
+              悉尼举起一本书，书页间夹着一张散纸。“看，画在这里不就好了？”凯拉尔接过纸，瞥了你一眼，又认真添了几笔。悉尼把铅笔留在桌上。
+            <<else>>
+              凯拉尔摆好了三只杯子，其中一只挨着你的杯子。悉尼看了眼钟。“我去烧水。我的杯子可别放在书边上。”不用再提醒，凯拉尔便把第三只杯子挪开了。
+            <</if>>
+        <</language>><br>
+      <<case 'Kylar:Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney calls Kylar a creep before the cups reach the table. Kylar goes rigid, keeping the chair between them. You have to stand between their lines of sight to speak.
+          <<option 'CN'>>
+            杯子还没放上桌，惠特尼便叫了凯拉尔一声怪胎。凯拉尔僵在原地，把椅子挡在两人之间。你得站到他们视线中间，才能把话说下去。
+        <</language>><br>
+        <span class='red'><<language>>
+          <<option 'EN'>>
+            Neither agrees to spend the evening together. You point out the separate rooms. Whitney looks towards the hallway without answering.
+          <<option 'CN'>>
+            两人都不肯一起度过今晚。你指出各自的房间。惠特尼把脸转向走廊，没再答话。
+        <</language>></span>
+      <<case 'Mason:Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin insists on pouring the tea while Mason hovers near the counter, towel in hand, trying to help without getting in the way. When Robin teases <<nnpc_him 'Mason'>> for standing at attention like <<nnpc_hes 'Mason'>> still on pool duty, Mason rubs <<nnpc_his 'Mason'>> neck and laughs. "Old habit," <<nnpc_he 'Mason'>> admits, glancing at you for backup.
+          <<option 'CN'>>
+            罗宾抢着倒茶，梅森手里拿着毛巾站在料理台边，想帮忙又怕碍事。罗宾打趣<<nnpc_him 'Mason'>>站得笔直，像还在泳池边值班似的。梅森挠了挠后颈笑起来，一面拿眼神向你求救。“老毛病了。”
+        <</language>>
+      <<case 'Mason:Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney slides a stack of books an inch further from the edge as Mason sits down with a damp towel over <<nnpc_his 'Mason'>> shoulders. "If you drip on the binding, you're copying the notes," Sydney warns, though <<nnpc_his 'Sydney'>> tone is light. Mason immediately tucks the towel tighter and promises not to move a muscle.
+          <<option 'CN'>>
+            梅森肩上搭着半干的毛巾坐下时，悉尼顺手把桌边的书往里推了一寸。“要是把书封弄湿了，笔记就归你抄。”悉尼嘴上这么说着，语气倒很温和。梅森立刻把毛巾拢紧，连声保证自己绝不乱动。
+        <</language>>
+      <<case 'Kylar:Mason'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar sets a chair right beside yours before Mason can even hang up <<nnpc_his 'Mason'>> coat. Mason pauses in the doorway, keeping a polite distance. "We're not at school, Kylar," Mason says gently, trying to ease the stiffness in the room. Kylar only grips the chair back tighter, watching Mason until <<nnpc_he 'Mason'>> sits on the far side of the table.
+          <<option 'CN'>>
+            梅森还没挂好外套，凯拉尔就已经把椅子拉到你身边。梅森在门边停了一下，很有分寸地退开几步。“现在不在学校，凯拉尔。”梅森放缓语气，想缓和屋里的紧绷气氛。凯拉尔却只是把椅背攥得更紧，直到梅森在桌子的另一头坐下才收回目光。
+        <</language>>
+      <<case 'Sydney:Wren'>>
+        <<run statusCheck('Sydney')>>
+        <<language>>
+          <<option 'EN'>>
+            Wren flicks a playing card across the table so it stops neatly beside Sydney's book. "Care for a hand, little saint? No stakes tonight." Sydney looks at the card, then up at Wren.
+            <<if _sydneyStatus.includes('corrupt')>>
+              "Only if you promise not to palm the aces," Sydney replies smoothly. Wren laughs, clearly pleased.
+            <<else>>
+              "I have reading to finish," Sydney says evenly, sliding the card back with two fingers. Wren grins and tucks it back into the deck.
+            <</if>>
+          <<option 'CN'>>
+            伦恩弹指飞出一张纸牌，不偏不倚地停在悉尼的书边。“来两手吗，小圣徒？今晚不赌钱。”悉尼低头看了看那张牌，又抬眼望向伦恩。
+            <<if _sydneyStatus.includes('corrupt')>>
+              “除非你保证不藏底牌。”悉尼接得干脆。伦恩笑出声来，显然很受用。
+            <<else>>
+              “我还有书要看完。”悉尼语气平静，用两根手指把牌推了回去。伦恩咧嘴一笑，顺手把牌收回牌叠。
+            <</if>>
+        <</language>>
+      <<case 'Whitney:Wren'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney eyes Wren's boots by the door. "You bringing mud in from the docks?" Wren leans back in the chair, unbothered, and looks Whitney up and down. "Careful, kid. Keep talking like that and I might charge you rent for the air." Whitney scowls and drops into the opposite chair, neither of them looking away first.
+          <<option 'CN'>>
+            惠特尼盯着门边伦恩的靴子。“把码头上的泥也带进来了？”伦恩往椅背上一靠，根本没往心里去，上下打量着惠特尼。“说话小心点，小鬼。再这么冲，我连你呼吸的空气都要算钱。”惠特尼沉下脸，在对面的椅子里坐下，谁也不肯先移开视线。
+        <</language>>
+      <<case 'Avery:Wren'>>
+        <<language>>
+          <<option 'EN'>>
+            Avery glances at the leather jacket draped over the armchair, then at Wren. "I wasn't aware we were running a tavern here." Wren raises <<nnpc_his 'Wren'>> glass in a mock toast. "Relax, Avery. No one's auditing the sitting room tonight." Avery's jaw tightens for a second before <<nnpc_he 'Avery'>> takes the other seat, choosing not to rise to it.
+          <<option 'CN'>>
+            艾弗里瞥了眼搭在扶手椅上的皮夹克，又看向伦恩。“我怎么不知道这儿改开酒馆了。”伦恩举起杯子，假意朝<<nnpc_him 'Avery'>>致意。“放轻松，艾弗里。今晚没人查这间起居室的账。”艾弗里的下颌微不可察地绷紧了一瞬，随后在另一张椅子上坐下，没有接这个茬。
+        <</language>>
+      <<case 'Avery:Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Avery sets a neat stack of papers aside and studies Sydney's temple book. "Keeping up with your duties?" <<nnpc_he 'Avery'>> asks, half polite, half appraising. Sydney marks the page calmly. "Always. And I don't bring temple business to the dinner table." Avery lets out a brief, approving hum.
+          <<option 'CN'>>
+            艾弗里把一叠文件码齐搁到一边，打量着悉尼手里的神殿典籍。“神殿那边的差事还顾得过来？”语气一半是客套，一半带着审视。悉尼不紧不慢地夹好书签。“一直如此。而且我不会把神殿的事务带到餐桌上。”艾弗里极轻地哼了一声，像是在表示认可。
+        <</language>>
+      <<case 'Avery:Mason'>>
+        <<language>>
+          <<option 'EN'>>
+            Avery pauses beside the umbrella stand, looking down at Mason's damp swim bag. "See that doesn't drip onto the floorboards." Mason straightens up at once and moves the bag onto the mat. "Sorry, I'll hang it in the bath." You step in with two cups before Avery can add another remark, and Avery settles for a curt nod.
+          <<option 'CN'>>
+            艾弗里在伞架旁停住脚步，低头看着梅森那只微湿的泳衣包。“别让水滴到地板上。”梅森立刻直起身，把包挪到门垫上。“抱歉，我这就拿去浴室挂起来。”趁艾弗里还没再开口，你端着两只杯子走过去打了个圆场，艾弗里这才只是淡淡地点了点头。
+        <</language>>
+      <<case 'Mason:Wren'>>
+        <<language>>
+          <<option 'EN'>>
+            Wren sniffs the air as Mason walks past and grins. "Lake water and chlorine. Don't you ever take a night off, teach?" Mason flushes slightly, setting the kettle down. "It clears my head. Unlike staying out in smoky backrooms." Wren laughs and taps the table. "Fair point. Pour me a cup too, then."
+          <<option 'CN'>>
+            梅森从桌旁走过时，伦恩抽了抽鼻子，笑得不怀好意。“一股湖水和漂白粉味。梅森老师，你晚上都不歇歇的？”梅森脸微微一热，把水壶放下。“游一游能清醒脑子。总比整晚待在乌烟瘴气的后屋里强。”伦恩笑出声，敲了敲桌面。“说得在理。那顺便也给我倒一杯吧。”
+        <</language>>
+      <<default>>
+        <<language>>
+          <<option 'EN'>>
+            Neither says much at first. You set the cups down between them and keep the conversation on tonight's plans.
+          <<option 'CN'>>
+            起初谁也没多说话。你把杯子放到两人中间，把话题引向今晚的安排。
+        <</language>>
+    <</switch>><br><br>
+    <<if _pair isnot 'Kylar:Sydney' and _housemates.some(profile => profile.id === 'Kylar') and C.npc.Kylar.rage gte 60>>
+      <span class='red'><<language>>
+        <<option 'EN'>>
+          Kylar keeps watching whenever you address the other resident, turning the key over and over in <<nnpc_his 'Kylar'>> hand.
+        <<option 'CN'>>
+          每当你和另一位住户说话，凯拉尔的目光便跟过来，手里的钥匙被翻来覆去地拨弄。
+      <</language>></span><br><br>
+    <</if>>
+    <<if _housemates.some(profile => profile.id === 'Robin') and C.npc.Robin.trauma gte 20>>
+      <<language>>
+        <<option 'EN'>>
+          Robin sits nearest the door, holding the cup with both hands. Whenever footsteps pass outside, <<nnpc_he 'Robin'>> looks up from it.
+        <<option 'CN'>>
+          罗宾坐在离门最近的地方，两手捧着杯子。每当门外传来脚步声，<<nnpc_he 'Robin'>>便抬起头。
+      <</language>><br><br>
+    <</if>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      You ask where everyone will sleep tonight. <span class='teal'><i>The guest room is ready too.</i></span>
+    <<option 'CN'>>
+      你问起今晚各自睡哪间房。<span class='teal'><i>客房也收拾好了。</i></span>
+  <</language>><br><br>
+  <!-- 用 _housemates（已经出去的人不算在场），与上面 :3 和 :12 的口径一致。 -->
+  <<set _conflict to maplebirch.get("Finance").realEstate.householdRefusal(_housemates.map(profile => profile.id), _property.id)>>
+  <<if _conflict>>
+    <span class='red'><<language>>
+      <<option 'EN'>>
+        The proposed shared routine is refused. Tonight needs separate arrangements. You can discuss moving with each resident individually.
+      <<option 'CN'>>
+        共同作息的提议被拒绝了。今晚需要分别安排，你也可以单独和住户商量换一处住所。
+    <</language>></span><br><br>
+  <<else>>
+  <<icon 'property/household-agreement.png'>><<linkreplace `lanSwitch('Agree on tomorrow’s morning routine', '商量明早的作息')`>>
+    <<language>>
+      <<option 'EN'>>
+        You suggest leaving the kettle ready and keeping the bathroom clear for whoever must leave first. Each person names a departure time. You write them on a sheet and leave it on the table.
+      <<option 'CN'>>
+        你提议把烧水的东西备好，让最早出门的人先用浴室。大家各自说了出门的时间，你记在纸上，放在桌边。
+    <</language>><br><br>
+    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Robin')>>
+      <<language>>
+        <<option 'EN'>>
+          <<if C.npc.Robin.trauma gte 20>>Robin asks you to write the time down again, then reads it under <<nnpc_his 'Robin'>> breath. <<nnpc_He 'Robin'>> leaves the paper where it can be seen from the doorway.
+          <<elseif C.npc.Robin.dom gte 60>>"I'll put the kettle on. You can wash up." Robin hands you the pencil before you can volunteer for both.
+          <<else>>Robin offers to wash the cups, then asks you to knock if <<nnpc_he 'Robin'>> sleeps through the alarm.<</if>>
+        <<option 'CN'>>
+          <<if C.npc.Robin.trauma gte 20>>罗宾请你再写一遍时间，低声念了念，把纸留在进门就能看见的地方。
+          <<elseif C.npc.Robin.dom gte 60>>“我来烧水，你洗杯子。”没等你把两样都揽下来，罗宾便把笔塞回你手里。
+          <<else>>罗宾主动说可以洗杯子，又请你在闹钟没能叫醒<<nnpc_him 'Robin'>>时敲敲门。<</if>>
+      <</language>><br>
+    <</if>>
+    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Whitney')>>
+      <<language>>
+        <<option 'EN'>>
+          Whitney complains about the list, then checks the bathroom time once more before handing the pencil back.
+        <<option 'CN'>>
+          惠特尼嫌这张表麻烦，却在把笔还给你之前，又看了一遍浴室的时间。
+      <</language>><br>
+    <</if>>
+  <</linkreplace>><br>
+  <<icon 'property/household-agreement.png'>><<linkreplace `lanSwitch('Discuss privacy and the bedrooms', '说清房间与私人空间')`>>
+    <<language>>
+      <<option 'EN'>>
+        You point out the guest room and ask everyone to knock before coming in. You try the door to make sure it closes properly, then return to the table.
+      <<option 'CN'>>
+        你指出客房的位置，请大家进门前先敲门。试过房门能否关好，你才回到桌旁。
+    <</language>><br><br>
+    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Kylar')>>
+      <<if _pair isnot 'Kylar:Sydney' and C.npc.Kylar.rage gte 60>>
+        <span class='red'><<language>>
+          <<option 'EN'>>
+            "And if you shut the door on me?" Kylar asks. You repeat that knocking comes first. Kylar looks away, still gripping the key.
+          <<option 'CN'>>
+            “那你要是把我关在外面呢？”凯拉尔问。你又说了一遍，先敲门。凯拉尔移开目光，手里仍紧攥着钥匙。
+        <</language>></span><br>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            "But you'll still come and see me?" Kylar asks. You point out how close <<nnpc_his 'Kylar'>> room is. <<nnpc_He 'Kylar'>> looks from the door back to you.
+          <<option 'CN'>>
+            “可你还是会来找我吧？”凯拉尔问。你指了指<<nnpc_his 'Kylar'>>的房间，就在几步之外。<<nnpc_He 'Kylar'>>望向房门，又转回来看你。
+        <</language>><br>
+      <</if>>
+    <</if>>
+    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Sydney')>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        <<language>>
+          <<option 'EN'>>
+            "Then I'll ask you myself," Sydney says, smiling at you before putting the spare pillow back in the guest room.
+          <<option 'CN'>>
+            “那我就自己来问你。”悉尼朝你笑了笑，把备用枕头放回客房。
+        <</language>><br>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney nods and asks that the same rule apply to everyone. The guest-room door is left ajar until the conversation ends.
+          <<option 'CN'>>
+            悉尼点点头，请你对每个人都遵守同样的规矩。谈话结束之前，客房的门仍留着一条缝。
+        <</language>><br>
+      <</if>>
+    <</if>>
+  <</linkreplace>><br><br>
+  <</if>>
+  <<capture _property _pair>>
+    <<loveicon>><<linkreplace `lanSwitch('Invite both lovers to stay close', '邀请两位恋人一起亲近')`>>
+      <div id='deadwood-reblooms-household-close'>
+        <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
+          or maplebirch.get("Finance").realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+          <<language>>
+            <<option 'EN'>>
+              One of them has already left. You put the invitation aside.
+            <<option 'CN'>>
+              其中一人已经离开，你把邀请留到下次。
+          <</language>><br><br>
+        <<else>>
+          <<switch _pair>>
+            <<case 'Robin:Sydney'>>
+              <<run statusCheck('Sydney')>>
+              <<if C.npc.Robin.trauma gte 20>>
+                <<language>>
+                  <<option 'EN'>>
+                    Robin looks down at the cup. "I'd rather sit with you alone." Sydney puts the spare cushion back. You leave the invitation there.
+                  <<option 'CN'>>
+                    罗宾低头看着杯子。“我想单独和你坐一会儿。”悉尼把多拿的坐垫放回去，你没有再提这次邀请。
+                <</language>><br><br>
+              <<else>>
+                <<if C.npc.Robin.dom gte 80>>
+                  <<language>>
+                    <<option 'EN'>>
+                      Robin draws a chair closer, then looks at Sydney. "What do you want?" Robin asks. Sydney takes a moment before answering.
+                    <<option 'CN'>>
+                      罗宾把椅子往近处拉了拉，随后望向悉尼。“你想怎么样？”罗宾问。悉尼想了一会儿才回答。
+                  <</language>><br>
+                <<else>>
+                  <<language>>
+                    <<option 'EN'>>
+                      "Both of us?" Robin asks. You nod, and wait. Robin glances at Sydney before setting the cup down. "I'd like to stay."
+                    <<option 'CN'>>
+                      “我们两个一起？”罗宾问。你点头，等着回答。罗宾看了悉尼一眼，才放下杯子。“我想留下。”
+                  <</language>><br>
+                <</if>>
+                <<if _sydneyStatus.includes('corrupt')>>
+                  <<language>>
+                    <<option 'EN'>>
+                      Sydney looks from you to Robin. "For a little while. If either of us wants to go, we go." Robin agrees, and Sydney moves the books off the seat.
+                    <<option 'CN'>>
+                      悉尼看看你，又看看罗宾。“可以待一会儿。谁想走，就先走。”罗宾答应了，悉尼才把座位上的书移开。
+                  <</language>><br><br>
+                <<else>>
+                  <<language>>
+                    <<option 'EN'>>
+                      Sydney folds both hands around the cup. "I'd like to sit with you. Just that, tonight." Robin nods. You make room without asking for more.
+                    <<option 'CN'>>
+                      悉尼两手拢着杯子。“我想和你们坐在一起。今晚只这样，好吗？”罗宾点点头，你腾出位置，没有再要求更多。
+                  <</language>><br><br>
+                <</if>>
+                <span class='teal'><i><<language>>
+                  <<option 'EN'>>
+                    Both have agreed to stay for now. You can still end the invitation.
+                  <<option 'CN'>>
+                    两人都愿意暂时留下，你仍可以结束这次邀请。
+                <</language>></i></span><br><br>
+                <<loveicon>><<lanLink ["Stay close for a while (0:20)", "一起依偎一会儿 (0:20)"]>>
+                  <<replace '#deadwood-reblooms-household-close'>>
+                    <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
+                      or maplebirch.get("Finance").realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair
+                      or C.npc.Robin.trauma gte 20
+                      or !['Robin', 'Sydney'].every(name => maplebirch.get('Finance').realEstate.life.free(name, 20))
+                      or $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
+                      <<language>>
+                        <<option 'EN'>>
+                          The moment has passed. You let everyone decide what to do next.
+                        <<option 'CN'>>
+                          刚才的时机已经过去，你让大家各自决定接下来做什么。
+                      <</language>><br><br>
+                    <<else>>
+                      <<run statusCheck('Sydney')>>
+                      <<language>>
+                        <<option 'EN'>>
+                          Robin settles beside you. Sydney leaves the cup on the table and takes the other seat.
+                          <<if pcAreArmsBound('both')>>
+                            Robin draws the blanket across your laps, leaving room for each of you to move.
+                          <<else>>
+                            You draw the blanket across your laps, leaving room for each of them to move.
+                          <</if>>
+                        <<option 'CN'>>
+                          罗宾在你身旁坐下。悉尼把杯子留在桌上，坐到另一侧。
+                          <<if pcAreArmsBound('both')>>
+                            罗宾把毯子搭在三人的膝上，留着各自活动的余地。
+                          <<else>>
+                            你把毯子搭在三人的膝上，留着各自活动的余地。
+                          <</if>>
+                      <</language>><br><br>
+                      <<if _sydneyStatus.includes('corrupt') and !pcAreArmsBound()>>
+                        <<language>>
+                          <<option 'EN'>>
+                            Sydney reaches for your hand, and Robin takes the other when you offer it. For a while, the unfinished conversation can wait.
+                          <<option 'CN'>>
+                            悉尼伸手握住你。你把另一只手递给罗宾，罗宾也握住了。没说完的话，可以暂时等等。
+                        <</language>><br><br>
+                        <<clearnpc>><<npc Robin>><<npc Sydney 2>>
+                        <<takeHandholdingVirginity 'Sydney' 'romantic'>>
+                        <<takeHandholdingVirginity 'Robin' 'romantic'>>
+                      <<else>>
+                        <<language>>
+                          <<option 'EN'>>
+                            Sydney asks Robin about a book mentioned earlier. Robin answers, then laughs when you admit you have lost the thread. Sydney starts again, slower this time.
+                          <<option 'CN'>>
+                            悉尼问起罗宾刚才提到的一本书。罗宾答着，听见你承认已经跟不上话题，便笑了起来。悉尼重新讲了一遍，这次放慢了些。
+                        <</language>><br><br>
+                      <</if>>
+                      <i><<language>>
+                        <<option 'EN'>>
+                          The lamplight softens. You spend the next little while together, away from the street outside.
+                        <<option 'CN'>>
+                          灯光柔和下来，街道上的声音渐渐远了。接下来的片刻，留给你们三个人。
+                      <</language>></i><br><br>
+                      <<pass 20>>
+                      <<if $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues
+                        or maplebirch.get('Finance').realEstate.current?.id isnot _property.id
+                        or maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+                        <<lanSwitch 'Your time together is interrupted.' '你们的相处被打断了。'>>
+                      <<else>>
+                        <<language>>
+                          <<option 'EN'>>
+                            Afterwards, Robin gathers the cups. Sydney folds the blanket, then pauses with it in both hands. "Next time, ask us again." You agree. Robin smiles at you before carrying the cups to the kitchen.
+                          <<option 'CN'>>
+                            过了一会儿，罗宾收起杯子。悉尼叠好毯子，捧在手里停了停。“下次，也先问问我们。”你答应了。罗宾朝你笑笑，把杯子拿去厨房。
+                        <</language>>
+                        <<for _name range ['Robin', 'Sydney']>>
+                          <<set _evening_key to _property.id + ':' + _name>>
+                          <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
+                            <<run $Finance.real_estate.daily_evening.push(_evening_key)>>
+                            <<stress -2>><<lstress>>
+                          <</if>>
+                        <</for>>
+                      <</if>><br><br>
+                    <</if>>
+                  <</replace>>
+                <</lanLink>>
+                <<if _sydneyStatus.includes('corrupt') and !pcAreArmsBound()>>
+                  <<handholdingvirginitywarning>><<NPCvirginitywarning 'Sydney' 'handholding'>><<NPCvirginitywarning 'Robin' 'handholding'>>
+                <</if>><br>
+                <!-- 罗宾与悉尼都答应留下来时，才允许把这次亲近推进到卧室场景。 -->
+                <<if maplebirch.get("Finance").realEstate.pairEligible(_pair.split(':'), 'bedroom')>>
+                  <<capture _pair>>
+                    <<loveicon>><<lanLink ['Take both of them to the bedroom', '带两人一起进卧室'] 'Deadwood Reblooms Property Pair Intimacy'>>
+                      <<run maplebirch.get("Finance").realEstate.requestPair(_pair.split(':'), 'bedroom')>>
+                      <<set $sexstart to 1>>
+                    <</lanLink>><<promiscuous2>><<kissvirginitywarning>><<for _pair_name range _pair.split(':')>><<NPCvirginitywarning _pair_name 'kiss'>><</for>><br><br>
+                  <</capture>>
+                <</if>>
+                <<getouticon>><<lanLink ["Leave it for tonight", "今晚先到这里"]>>
+                  <<replace '#deadwood-reblooms-household-close'>>
+                    <<language>>
+                      <<option 'EN'>>
+                        You leave the blanket folded. Robin picks the cup up again, and Sydney returns to the earlier conversation. Neither has to explain.
+                      <<option 'CN'>>
+                        你没有展开毯子。罗宾重新拿起杯子，悉尼接着聊起刚才的话题，谁也不用解释。
+                    <</language>><br><br>
+                  <</replace>>
+                <</lanLink>><br><br>
+              <</if>>
+            <<case 'Kylar:Robin' 'Kylar:Sydney'>>
+              <<if C.npc.Kylar.rage gte 60>>
+                <<language>>
+                  <<option 'EN'>>
+                    Kylar pushes the chair back. "You said you wanted time with me." The key rattles against the tabletop. Before you can answer, Kylar leaves for the bedroom.
+                  <<option 'CN'>>
+                    凯拉尔把椅子往后推。“你说过，想和我待在一起。”钥匙碰在桌面上，轻轻响了一声。你还没来得及回答，凯拉尔便回卧室去了。
+                <</language>><br><br>
+                <<run maplebirch.get("Finance").realEstate.meetResident('Kylar', _property.id)>>
+                <span class='teal'><<language>>
+                  <<option 'EN'>>
+                    Kylar has left the conversation. You can speak privately in the bedroom, or leave some space.
+                  <<option 'CN'>>
+                    凯拉尔已经退出这场谈话。你可以去卧室单独聊聊，也可以先留些空间。
+                <</language>></span><br><br>
+              <<elseif _pair is 'Kylar:Robin'>>
+                <<language>>
+                  <<option 'EN'>>
+                    "I wanted time with you," Kylar says, looking past Robin. Robin puts the blanket back and asks whether you would rather talk separately. You do not draw the chairs together.
+                  <<option 'CN'>>
+                    “我想和你单独待着。”凯拉尔说着，没有看罗宾。罗宾把毯子放回去，问你是不是更适合分别聊聊。你没有把椅子拉到一起。
+                <</language>><br><br>
+              <<else>>
+                <<language>>
+                  <<option 'EN'>>
+                    Sydney starts to answer, but Kylar shakes their head. "Not like this." Sydney closes the book and looks between you. "Then we'll leave it."
+                  <<option 'CN'>>
+                    悉尼刚要回答，凯拉尔便摇了摇头。“我不想这样。”悉尼合上书，看了看你们。“那就先放着吧。”
+                <</language>><br><br>
+              <</if>>
+            <<case 'Sydney:Whitney'>>
+              <<language>>
+                <<option 'EN'>>
+                  Whitney pats the place nearest you. Sydney keeps the book in hand. "I'm not joining in with that." Whitney shrugs, and you withdraw the invitation.
+                <<option 'CN'>>
+                  惠特尼拍拍最靠近你的位置。悉尼仍拿着书。“我不想参与。”惠特尼耸耸肩，你收回了邀请。
+              <</language>><br><br>
+            <<case 'Mason:Robin' 'Mason:Sydney'>>
+              <<language>>
+                <<option 'EN'>>
+                  Mason glances at the other resident and shakes <<nnpc_his 'Mason'>> head gently, flushing a little. "I'd rather not crowd everyone. Maybe just talk a bit longer instead."
+                <<option 'CN'>>
+                  梅森看了看另一位住户，脸微微发红，轻轻摇了摇头。“人多我有点放不开。我们还是多聊一会儿吧。”
+              <</language>><br><br>
+            <<case 'Kylar:Mason'>>
+              <<language>>
+                <<option 'EN'>>
+                  Kylar shakes <<nnpc_his 'Kylar'>> head before Mason can even answer. "No. Just you and me." Mason steps back quietly, leaving the room to you.
+                <<option 'CN'>>
+                  梅森还没开口，凯拉尔就先摇了头。“不要。只要你和我。”梅森安静地退开一步，没有再多留。
+              <</language>><br><br>
+            <<case 'Robin:Wren'>>
+              <<language>>
+                <<option 'EN'>>
+                  Wren glances at Robin, then waves a hand with an easy chuckle. "Easy there. Save the late-night company for when it's just the two of us. Let the kid get some rest." Robin smiles, looking relieved rather than awkward.
+                <<option 'CN'>>
+                  伦恩看了眼罗宾，笑着摆摆手。“别急着凑一块儿了，夜里的热闹留到只有我们俩的时候再说，让这孩子早点休息吧。”罗宾跟着笑了笑，神情里半点不见尴尬。
+              <</language>><br><br>
+            <<case 'Sydney:Wren' 'Whitney:Wren' 'Mason:Wren'>>
+              <<language>>
+                <<option 'EN'>>
+                  Wren smirks and leans back out of reach. "Two's company, three's a crowd, sweetheart. You two sort yourselves out."
+                <<option 'CN'>>
+                  伦恩勾了勾嘴角，往后靠进椅背里。“两个人正好，三个就嫌挤了，亲爱的。你们自己看着办吧。”
+              <</language>><br><br>
+            <<case 'Avery:Wren' 'Avery:Sydney' 'Avery:Mason'>>
+              <<language>>
+                <<option 'EN'>>
+                  Avery sets <<nnpc_his 'Avery'>> glass down with a sharp click. "I don't share my evenings like that. If you want my company, you know where to find me."
+                <<option 'CN'>>
+                  艾弗里把杯子往桌上一放，发出清脆的一声。“我没兴趣这样凑热闹。想找我陪你，你知道去哪儿。”
+              <</language>><br><br>
+            <<default>>
+              <<language>>
+                <<option 'EN'>>
+                  Neither wants to sit close to the other. You leave the space between them and end the invitation.
+                <<option 'CN'>>
+                  两人都不愿靠近对方。你留着中间的空隙，结束了这次邀请。
+              <</language>><br><br>
+          <</switch>>
+        <</if>>
+      </div>
+    <</linkreplace>><br><br>
+  <</capture>>
+  <<for _resident range maplebirch.get("Finance").realEstate.residentsHome(_property.id)>>
+    <<capture _resident _property>>
+      <<socialiseicon>><<lanLink ['Talk privately with ' + (maplebirch.services.translator.get(_resident.id)?.EN ?? _resident.id), '单独和' + (maplebirch.services.translator.get(_resident.id)?.CN ?? _resident.id) + '聊聊'] 'Deadwood Reblooms Property Evening Together'>>
+        <<if !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues
+          and maplebirch.get('Finance').realEstate.current?.id is _property.id
+          and maplebirch.get('Finance').realEstate.life.free(_resident.id, 20)
+          and maplebirch.get('Finance').realEstate.meetResident(_resident.id, _property.id)>>
+          <<pass 20>>
+          <<if $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
+            <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
+          <</if>>
+        <<else>>
+          <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
+  <br><<language>>
+    <<option 'EN'>>
+      The cups cool on the table. The others look to you.
+    <<option 'CN'>>
+      杯子里的水渐渐凉了，大家看向你。
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>

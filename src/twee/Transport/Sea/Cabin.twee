@@ -1,0 +1,106 @@
+:: Deadwood Reblooms Liner Cabin [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<lanSwitch 'The berth runs the length of the window. Someone has tucked a folded blanket under the brass reading lamp.' '舷窗下是一张长卧铺。有人把毯子叠好，放在黄铜阅读灯下面。'>>
+  <<if _comp>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<print _comp>> sits on the edge of the berth, letting one hand trail across the folded wool blanket while watching the water slip past the glass.
+      <<option 'CN'>>
+        <<print _sea.npcLabel(_comp, true)>>坐在卧铺边沿，手指轻轻抚过叠好的羊毛毯，偏头看着舷窗外滑过去的海水。
+    <</language>>
+  <</if>><br><br>
+  <<bedroomicon>><<lanLink ['Rest by the window (0:15)', '靠着舷窗歇会儿 (0:15)'] 'Deadwood Reblooms Liner Cabin'>><<pass 15>><<tiredness -5>><</lanLink>><<ltiredness>><br>
+  <<if _comp>>
+    <<couchicon>><<lanLink `['Share a quiet rest with ' + _comp + ' (0:15)', '和' + _sea.npcLabel(_comp, true) + '靠在一起歇会儿 (0:15)']` 'Deadwood Reblooms Liner Cabin Rest'>>
+      <<pass 15>><<tiredness -5>><<stress -4>>
+      <<if _sea.canDoDaily('cabin_rest_' + _comp)>>
+        <<run _sea.markDaily('cabin_rest_' + _comp)>>
+        <<npcincr _comp love 1>>
+      <</if>>
+    <</lanLink>><<ltiredness>><<lstress>><<if _sea.canDoDaily('cabin_rest_' + _comp)>><<glove _comp>><</if>><br>
+    <<if hasSexStat('promiscuity', 2) and _sea.facilities.partner is _comp>>
+      <<loveicon>><<lanLink `['Ask ' + _comp + ' to stay with you', '问' + _sea.npcLabel(_comp, true) + '愿不愿意留下来']`>>
+        <<if _sea.facilities.partner is _comp and hasSexStat('promiscuity', 2)>>
+          <<set $sexstart to 1>><<goto 'Deadwood Reblooms Liner Cabin Intimacy'>>
+        <</if>>
+      <</lanLink>><<promiscuous2>><br>
+    <</if>>
+  <</if>>
+  <<bathroomicon 'shower'>><<lanLink ['Washroom', '浴室'] 'Deadwood Reblooms Liner Washroom'>><</lanLink>><br><br>
+  <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Cabin Rest [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<if _comp>>
+    <<language>>
+      <<option 'EN'>>
+        You pull the wool blanket over both of your knees and lean back against the padded bulkhead with <<print _comp>>. With only the muffled hum of the hull and the wash against the porthole, the tension leaves your shoulders.
+      <<option 'CN'>>
+        你把羊毛毯拉过来盖在两人膝头，和<<print _sea.npcLabel(_comp, true)>>一起靠在软包舱壁上。屋里只有船体低低的嗡鸣和窗外拍水的轻响，紧绷的肩膀很快松了下来。
+    <</language>><<ltiredness>><<lstress>>
+  <<else>>
+    <<lanSwitch 'You rest quietly by the window until the cabin feels warm and still.' '你在窗边安静地歇了会儿，屋里暖融融的，格外踏实。'>>
+  <</if>><br><br>
+  <<getouticon>><<lanLink ['Back to the cabin', '回客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Washroom [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<lanSwitch 'A rail runs along the tiled wall. The bath is set nearly into the floor so you can step in when the ship rolls.' '瓷砖墙上有一根扶手。浴缸嵌得很低，船晃起来也能扶着跨进去。'>><br><br>
+  <<if _sea.facilities.open>>
+    <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个澡 (0:10)'] 'Deadwood Reblooms Liner Washroom'>>
+      <<if _sea.facilities.open>><<pass 10>><<wash>><<set $hygiene to 0>><<stress -3>><</if>>
+    <</lanLink>><<lstress>><br>
+    <<bathroomicon 'bath'>><<lanLink ['Have a bath (0:30)', '泡个澡 (0:30)'] 'Deadwood Reblooms Liner Washroom'>>
+      <<if _sea.facilities.open>><<pass 30>><<wash>><<set $hygiene to 0>><<stress -6>><</if>>
+    <</lanLink>><<lstress>><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Back to the cabin', '回客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Cabin Intimacy [deadwood-reblooms-liner-interior]
+<<set _liner_start to $sexstart is 1 and $combat isnot 1>>
+<<if _liner_start>><<set $sexstart to 0>><</if>>
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _liner_partner to _liner_start ? _sea.facilities.partner : ($combat is 1 ? $npc[0] : undefined)>>
+  <<if _liner_partner>>
+    <<if _liner_partner is 'Sydney'>><<run statusCheck('Sydney')>><<set $corruptionEvent to 1>><</if>>
+    <<if _liner_start>>
+      <<clearnpc>><<npc _liner_partner>><<person1>>
+      <<language>>
+        <<option 'EN'>>
+          "Stay a while?" you ask. <<print _liner_partner>> takes your hand and draws the curtain.
+        <<option 'CN'>>
+          “再待一会儿？”你问。<<print _sea.npcLabel(_liner_partner, true)>>握住你的手，拉上了帘子。
+      <</language>><br><br>
+      <<consensual true>><<set $consensual to 1>><<neutral 1>><<promiscuity2>><<maninit>>
+      <<set $enemytrust += 500>><<set $enemyarousalmax to 600>>
+      <<if _liner_partner is 'Sydney' and _sydneyChastity>><<npcClothesType $NPCList[0] 'undies'>><</if>>
+    <</if>>
+    <<effectsman>><<man>><<stateman>><br><br><<actionsman>>
+    <<set _liner_next to _combatend or _controlRegain is 1 ? 'Deadwood Reblooms Liner Cabin Finish' : passage()>>
+    <span id='next'><<lanLink ['Next', '继续'] _liner_next>><</lanLink>></span><<nexttext>>
+  <<else>>
+    <<getouticon>><<lanLink ['Back to the cabin', '回客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Liner Cabin Finish [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<if $combat is 1 and $trueconsensual is 1>>
+    <<person1>>
+    <<if maplebirch.combat.climax>><<ejaculation>><</if>>
+    <<endcombat>>
+    <<lanSwitch 'For a little while, neither of you reaches for the curtain. The ship creaks softly around you.' '两人一时都没去拉开帘子。船身在四周轻轻地响。'>><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Back to the cabin', '回客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>>
+<</if>>

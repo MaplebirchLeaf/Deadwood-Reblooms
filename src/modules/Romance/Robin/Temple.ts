@@ -204,6 +204,18 @@ class RobinTemple {
     return this.member && this.playerReady && this.available && window.getRobinLocation() === 'temple' && Time.hour >= 11 && Time.hour < 20 && !(Time.weekDay === 1 && Time.hour < 13);
   }
 
+  public get canJoinChoir(): boolean {
+    return this.member && this.available && C.npc.Robin.love >= 20 && Boolean(V.Temple?.choir?.joined) && !this.state.choir;
+  }
+
+  public get canPractiseChoir(): boolean {
+    return this.member && this.available && Boolean(this.state.choir) && this.state.choir_practice_day !== Time.days && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
+  }
+
+  public get choirMassActive(): boolean {
+    return this.member && this.available && Boolean(this.state.choir) && C.npc.Robin?.state === 'active' && !this.state.punish && this.state.mass.day === Time.days && this.state.mass.robin;
+  }
+
   /** 只预测行程是否撞上既有事务，员工不自动替罗宾取消看店日程。 */
   public free(minutes: number): boolean {
     if (!(this.canTalk || this.canPray) || !Number.isFinite(minutes) || minutes <= 0) return false;

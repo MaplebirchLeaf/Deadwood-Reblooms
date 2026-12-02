@@ -10,14 +10,43 @@
   <<getouticon>><<lanLink ['Go to the gangway', '去跳板边'] 'Deadwood Reblooms Sea Landing'>><</lanLink>>
 <<else>>
   <<switch _voyage.vessel>>
-    <<case 'coastal-ferry'>><<lanSwitch 'The deckhand draws in the rope. A gull hangs level with your shoulder until the ferry noses past the breakwater.' '水手把缆绳收上甲板。一只海鸥贴着你的肩头平飞，直到渡船驶过防波堤才转开。'>>
-    <<case 'cabin-launch'>><<lanSwitch 'You ease away from the landing. Spray taps the windscreen. Out past the posts there’s room to open the throttle.' '你慢慢驶离栈桥。浪花溅在挡风玻璃上，过了木桩，前头的水面便宽敞了。'>>
-    <<case 'ocean-liner'>><<lanSwitch 'Someone is picking out a tune on the saloon piano. Outside, the funnels throw long shadows over the rows of white deckchairs. The ship will be back at this pier tonight.' '休息厅里有人慢慢弹着钢琴。外头一排排白色躺椅上，落着烟囱的长影。这艘船今晚还会靠回这个码头。'>>
+    <<case 'coastal-ferry'>>
+      <<lanSwitch 'The deckhand draws in the rope. A gull hangs level with your shoulder until the ferry noses past the breakwater.' '水手把缆绳收上甲板。一只海鸥贴着你的肩头平飞，直到渡船驶过防波堤才转开。'>>
+    <<case 'cabin-launch'>>
+      <<lanSwitch 'You ease away from the landing. Spray taps the windscreen. Out past the posts there’s room to open the throttle.' '你慢慢驶离栈桥。浪花溅在挡风玻璃上，过了木桩，前头的水面便宽敞了。'>>
+    <<case 'ocean-liner'>>
+      <<lanSwitch 'Someone is picking out a tune on the saloon piano. Outside, the funnels throw long shadows over the rows of white deckchairs. The ship will be back at this pier tonight.' '休息厅里有人慢慢弹着钢琴。外头一排排白色躺椅上，落着烟囱的长影。这艘船今晚还会靠回这个码头。'>>
   <</switch>><br><br>
-  <<icon `'transport/' + _voyage.vessel + '.png'`>><<lanLink `_voyage.vessel === 'cabin-launch' ? ['Take the helm', '掌舵出航'] : ['Watch the coast from the rail', '到栏边看海岸']`>>
-    <<if _sea.sail()>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
-  <</lanLink>><br>
-  <<if _voyage.vessel is 'ocean-liner'>>
+  <<if _voyage.vessel is 'coastal-ferry'>>
+    <<icon 'transport/coastal-ferry.png'>><<lanLink ['Watch the coast from the rail', '到栏边看海岸']>>
+      <<if _sea.sail('rail')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+    <</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Chat with the deckhand by the wheelhouse', '去驾驶室旁和船员搭话']>>
+      <<if _sea.sail('rail', 'deckhand')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+    <</lanLink>><br>
+    <<if hasSexStat('exhibitionism', 1)>>
+      <<loveicon>><<lanLink ['Brace at the rail in the sea wind', '迎着海风扶住船舷']>>
+        <<if _sea.sail('rail', 'wind')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+      <</lanLink>><<exhibitionist1>><br>
+    <</if>>
+  <<elseif _voyage.vessel is 'cabin-launch'>>
+    <<icon 'transport/cabin-launch.png'>><<lanLink ['Take the helm yourself', '自己掌舵']>>
+      <<if _sea.sail('rail', 'helm')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+    <</lanLink>><<gathletics>><<lstress>><br>
+    <<walkicon>><<lanLink ['Step out onto the small foredeck', '到前甲板吹吹风']>>
+      <<if _sea.sail('rail', 'foredeck')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+    <</lanLink>><br>
+    <<for _comp range _sea.availableCompanions>>
+      <<capture _comp>>
+        <<socialiseicon 'ask'>><<lanLink `['Invite ' + _comp + ' onto the foredeck', '叫' + _sea.npcLabel(_comp, true) + '一起到前甲板']`>>
+          <<if _sea.sail('rail', 'foredeck', _comp)>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+        <</lanLink>><<glove _comp>><br>
+      <</capture>>
+    <</for>>
+  <<else>>
+    <<icon 'transport/ocean-liner.png'>><<lanLink ['Watch the coast from the rail', '到栏边看海岸']>>
+      <<if _sea.sail()>><<goto 'Deadwood Reblooms Sea Landing'>><</if>>
+    <</lanLink>><br>
     <<couchicon>><<lanLink ['Take a seat by the piano', '去钢琴旁坐坐']>><<if _sea.sail('saloon')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>><</lanLink>><br>
     <<if _sea.canDance>>
       <<dancestudioicon>><<lanLink ['Dance to a tune on the piano', '随钢琴跳一曲']>><<if _sea.sail('dance')>><<goto 'Deadwood Reblooms Sea Landing'>><</if>><</lanLink>><<gdanceskill>><<gtiredness>>
@@ -32,6 +61,46 @@
 <<location `_voyage ? 'deadwood_' + _voyage.vessel.replace('-', '_') : 'sea'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
 <<if _voyage?.deck>>
+  <<if _voyage.scene is 'deckhand'>>
+    <<language>>
+      <<option 'EN'>>
+        You lean by the wheelhouse door while the deckhand coils a spare line.
+        <<if Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+          "Thick weather out past the spit," he says, nodding towards the grey horizon. "The smaller boats are keeping inside the buoys today."
+        <<else>>
+          "Clean tide today," he says, squinting along the swell. "Makes it easy to spot who's running lightless after dark."
+        <</if>>
+        <<if $StreetLife?.alley_instinct isnot undefined>>
+          He lowers his voice a notch, mentioning which cove the night launches use when customs watches the main channel.
+        <</if>>
+      <<option 'CN'>>
+        你靠在驾驶室门边，看着船员把备用缆绳一圈圈盘好。
+        <<if Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+          “沙嘴外头天色闷得紧，”他朝灰蒙蒙的海面抬了抬下巴，“今天小船都不大敢出浮标线。”
+        <<else>>
+          “今天潮水走得稳，”他眯起眼打量着浪头，“天黑以后谁不开灯摸过去，一眼就能瞧见。”
+        <</if>>
+        <<if $StreetLife?.alley_instinct isnot undefined>>
+          他又把声音压低了些，顺口提了一嘴关税巡逻盯着主航道时，夜里小艇都爱往哪片湾里藏。
+        <</if>>
+    <</language>><br><br>
+  <<elseif _voyage.scene is 'wind'>>
+    <<lanSwitch 'You grip the cold rail at the bow and lean into the salt wind. Gusts press your clothes flat against your body, tugging at hems and hair until your skin tingles.' '你扶住船头微凉的栏杆，迎着带咸味的海风往前探了探身。风把衣料紧贴着身子吹开，衣角和发丝被扯得猎猎作响，连皮肤都跟着发麻。'>><<garousal>><br><br>
+  <<elseif _voyage.scene is 'helm'>>
+    <<lanSwitch 'You take the wheel with both hands and ease the throttle up once you clear the channel posts. Reading the swell takes a steady shoulder, and by the time the far shore rises ahead, your head feels clearer.' '你双手握稳舵轮，一过航道木桩便推上油门。迎着浪涌稳住船头很吃肩臂的力气，等对岸渐渐显出轮廓时，整个人也跟着舒畅了不少。'>><<gathletics>><<lstress>><br><br>
+  <<elseif _voyage.scene is 'foredeck'>>
+    <<if _voyage.companion>>
+      <<set _comp to _voyage.companion>>
+      <<language>>
+        <<option 'EN'>>
+          You sit out on the narrow foredeck with <<print _comp>> while the launch skips lightly over the chop. <<nnpc_He _comp>> steadies a hand beside yours as spray feathers the bow, watching the coastline slide past with an easy smile.
+        <<option 'CN'>>
+          你和<<print _sea.npcLabel(_comp, true)>>一起坐在窄窄的前甲板上，任小艇轻快地颠过碎浪。船头溅起细水花时，<<nnpc_he _comp>>顺势把手搭在你手边，笑着看海岸一点点从旁边退过去。
+      <</language>><<glove _comp>><br><br>
+    <<else>>
+      <<lanSwitch 'You perch on the small foredeck with your knees tucked clear of the spray. Gulls bank overhead, and for a few quiet minutes there is nothing between you and the open water.' '你在窄小的前甲板上坐下，把膝盖往里收了收，避开溅上来的水花。海鸥从头顶掠过，这短短十几分钟里，眼前只有一片开阔的海面。'>><br><br>
+    <</if>>
+  <</if>>
   <<if _voyage.deck is 'dance'>>
     <<lanSwitch 'The pianist gives you a little nod as you step onto the open floor. You follow the tune through a turn, then another. By the last chord your legs feel the work, and the engines are slowing for Mer Pier.' '你走到空出的地板上，弹琴的人朝你点点头。跟着琴声转过一圈，再一圈。最后一个和弦落下时，双腿已有些发酸，轮机也慢下来，梅尔码头就在眼前。'>>
   <<elseif _voyage.deck is 'saloon'>>

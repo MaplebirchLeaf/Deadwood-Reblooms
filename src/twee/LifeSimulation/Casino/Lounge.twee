@@ -34,12 +34,6 @@
       <<icon 'casino/draw-ticket.png'>><<lanLink ['Ask the dealer about the last hand', '问荷官那一手牌'] 'Deadwood Reblooms Gold Dealer'>><<run _gold.sign('dealer')>><</lanLink>><br>
     <</if>>
   <</if>>
-  <<icon 'casino/lounge.png'>><<lanLink ['Sit down for a while (0:15)', '坐下来歇一会儿 (0:15)']>>
-    <<stress -4>><<tiredness -2>><<pass 15>>
-    <<if $passage is 'Deadwood Reblooms Casino Lounge'>>
-      <<goto 'Deadwood Reblooms Casino Lounge Rest'>>
-    <</if>>
-  <</lanLink>><<lstress>><<ltiredness>><br>
   <<icon 'casino/watch-hand.png'>>
   <<if _casino.watch.active>>
     <<lanLink ['Continue watching the hand', '继续看刚才的牌局'] 'Deadwood Reblooms Casino Lounge Watch'>><</lanLink>>
@@ -67,18 +61,6 @@
 <<else>>
   <<connudatusicon>><<lanLink ['Back to Connudatus Street', '回康努达塔斯街'] 'Connudatus Street'>><</lanLink>>
 <</if>>
-
-:: Deadwood Reblooms Casino Lounge Rest
-<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
-<<language>>
-  <<option 'EN'>>
-    You sit in an empty chair. Nearby, customers call their bets and count out chips. You lean back and listen for a while.<br><br>
-    A server takes an empty glass from the low table, then leaves you to <span class='green'>rest</span>.
-  <<option 'CN'>>
-    你找了把空椅子坐下。附近的客人报着赌注，数着筹码。你往椅背上一靠，歇了一会儿。<br><br>
-    服务员收走矮桌上的空杯子，让你安静地<span class='green'>休息</span>。
-<</language>><br><br>
-<<getouticon>><<lanLink ['Return to the lounge', '返回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
 
 :: Deadwood Reblooms Casino Lounge Watch
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
@@ -126,19 +108,45 @@
 
 :: Deadwood Reblooms Casino Lounge Talk
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
-<<if maplebirch.get('LifeSimulation').casino.available>>
+<<set _casino to maplebirch.get('LifeSimulation')>>
+<<if _casino.casino.available>>
   <<language>>
     <<option 'EN'>>
-      The server shifts the tray to one hand. "Taking a break, or waiting for someone?" A smile accompanies the question, but the tray stays between you. "It's easier to hear each other over here. Just leave the walkway clear."
+      The server shifts the tray to one hand. "Taking a break, or waiting for someone?" A smile accompanies the question, though the tray still rests between you. "It's easier to hear each other over here. Just leave the walkway clear."
     <<option 'CN'>>
       服务员把托盘换到一只手里。“歇一会儿，还是在等人？”问话时带着笑，托盘却仍隔在你们之间。“这里说话听得清些。别挡住过道就行。”
   <</language>><br><br>
-  <<socialiseicon>><<lanLink ['Compliment the uniform (0:05)', '夸夸这身制服 (0:05)']>>
-    <<pass 5>>
-    <<if $passage is 'Deadwood Reblooms Casino Lounge Talk'>>
-      <<goto 'Deadwood Reblooms Casino Lounge Compliment'>>
-    <</if>>
-  <</lanLink>><br>
+  <<if _casino.casino.chips gte 200 or $money gte 200>>
+    <<icon 'casino/lounge.png'>><<lanLink ['Order a house drink (£2) and listen in (0:10)', '点一杯酒（£2），顺便听听风声 (0:10)'] 'Deadwood Reblooms Casino Lounge Drink'>>
+      <<if _casino.casino.chips gte 200>>
+        <<run _casino.casino.adjustChips(-200)>>
+      <<else>>
+        <<money -200>>
+      <</if>>
+      <<set $phase to 'drink'>>
+      <<pass 10>>
+    <</lanLink>><<lstress>><<ltiredness>><br>
+  <<else>>
+    <<icon 'casino/lounge.png'>><<lanLink ['Ask for water and listen to the room (0:10)', '要杯清水，听听厅里的动静 (0:10)'] 'Deadwood Reblooms Casino Lounge Drink'>>
+      <<set $phase to 'water'>>
+      <<pass 10>>
+    <</lanLink>><<lstress>><br>
+  <</if>>
+  <<if _casino.casino.chips gte 500 or $money gte 500>>
+    <<icon 'casino/chips.png'>><<lanLink ['Slip a £5 tip and chat (0:05)', '塞 £5 小费，聊两句实在话 (0:05)'] 'Deadwood Reblooms Casino Lounge Tip'>>
+      <<if _casino.casino.chips gte 500>>
+        <<run _casino.casino.adjustChips(-500)>>
+      <<else>>
+        <<money -500>>
+      <</if>>
+      <<pass 5>>
+    <</lanLink>><<lstress>><<gcontrol>><br>
+  <</if>>
+  <<if hasSexStat('promiscuity', 2)>>
+    <<loveicon>><<lanLink ['Step closer and flirt with the server (0:05)', '凑近一步，调戏这位服务员 (0:05)'] 'Deadwood Reblooms Casino Lounge Flirt'>>
+      <<pass 5>>
+    <</lanLink>><<promiscuous2>><br>
+  <</if>>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -149,12 +157,84 @@
 <</if>>
 <<getouticon>><<lanLink ['Leave the server to work', '让对方继续工作'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
 
-:: Deadwood Reblooms Casino Lounge Compliment
+:: Deadwood Reblooms Casino Lounge Drink
 <<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
 <<language>>
   <<option 'EN'>>
-    The server glances at the neat collar and laughs. "Thanks. The manager picked it. Don't expect that to get you drinks on credit, though." Somebody calls from a table. With a brief nod to you, the server carries the tray away.
+    <<if $phase is 'drink'>>
+      The server sets a short, amber glass on a coaster beside your chair without making a fuss. You nurse the drink in the dim light and let the room's chatter drift over.<br><br>
+    <<else>>
+      The server brings a cold glass of water with a quiet nod. You sit back in the dim light and let the room's chatter drift over.<br><br>
+    <</if>>
+    <<switch random(1, 3)>>
+      <<case 1>>
+        At the next chair over, two regulars trade notes in low voices. "Did you see the fellow in the silk coat earlier? Dropped three hundred at Sic Bo before midnight, swore the shaker's wrist was cursed, then won half of it back on a lucky seven at the slots."
+      <<case 2>>
+        Near the curtain, a floor hand murmurs to a friend while wiping down a tray. "Somebody tried to palm a card at Marlow's hold'em table last week. Marlow didn't even raise his voice. Just tapped the felt once and had two boys walk him straight down the stairs."
+      <<case 3>>
+        A pair of guests nursing their glasses talk about Connudatus. "Dockside patrols have been checking crates late at night this week. Half the smuggler crowd is lying low in the side alleys instead of flashing cash upstairs."
+    <</switch>>
   <<option 'CN'>>
-    服务员低头看了眼整齐的衣领，笑了起来。“谢谢，领班挑的。可别指望一句好听的话就让我给你赊酒。”牌桌那边有人招呼。对方朝你点了点头，便端着托盘走开。
+    <<if $phase is 'drink'>>
+      服务员默不作声地在你手边的杯垫上放了一小杯琥珀色的酒。你靠在昏暗的灯光里慢慢抿着，听着厅里的闲话飘进耳朵。<br><br>
+    <<else>>
+      服务员安静地递来一杯凉水。你往昏暗的椅背上一靠，听着厅里的闲话飘进耳朵。<br><br>
+    <</if>>
+    <<switch random(1, 3)>>
+      <<case 1>>
+        隔壁椅子上，两个熟客正压低声音聊着。“看见刚才那个穿丝绸外套的家伙没？半夜前在骰宝桌输了三百镑，骂荷官手腕邪门，结果转头去拉老虎机，一连三个七赢回了一半。”
+      <<case 2>>
+        帘子边，一个端托盘的伙计擦着杯子对同伴小声说：“上周有人在马洛那桌德州扑克想偷藏牌。马洛连嗓门都没抬，只敲了下桌布，就让两个人直接把那家伙架下楼了。”
+      <<case 3>>
+        两个端着酒杯的客人正说起康努达塔斯街的风声。“这周码头那边半夜老查货箱，那帮跑私货的这几天都在暗巷里猫着，不敢上楼来撒钱了。”
+    <</switch>>
 <</language>><br><br>
+<<if $phase is 'drink'>>
+  <<stress -5>><<tiredness -2>><<lstress>><<ltiredness>>
+  <<if !$daily.deadwoodLoungeGossip>><<set $daily.deadwoodLoungeGossip to 1>><<awareness 1>><<gawareness>><</if>>
+<<else>>
+  <<stress -2>><<lstress>>
+<</if>>
+<<unset $phase>><br><br>
+<<getouticon>><<lanLink ['Return to the lounge', '返回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
+
+:: Deadwood Reblooms Casino Lounge Tip
+<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You tuck £5 onto the corner of the tray. The server's eyebrows lift slightly, and the practiced customer smile softens into something genuine.<br><br>
+    "Much obliged." They glance around, then lower their voice a notch. "If you're heading back to the tables later, wait until after midnight when the late crowd gets impatient. People start chasing losses at Sic Bo and calling blind at hold'em just to feel busy. That's when the smart money sits still." Before moving on, they set a small bowl of salted nuts beside your elbow.
+  <<option 'CN'>>
+    你把 £5 轻放在托盘一角。服务员微微挑了下眉，脸上那副职业化的笑容顿时松弛下来，多了几分真意。<br><br>
+    “多谢关照。”对方左右看了一眼，声音压低了些，“一会儿要是还回牌桌，等过了半夜再来。那会儿晚场的人性子急，骰宝爱追冷门，德州扑克也爱盲跟，就图个热闹。懂行的人反倒这时候稳得住。”走开前，对方顺手在你手边放了一小碟咸坚果。
+<</language>><br><br>
+<<stress -4>><<control 2>><<lstress>><<gcontrol>>
+<<if random(1, 2) is 1>><<tiredness -3>><<ltiredness>><</if>><br><br>
+<<getouticon>><<lanLink ['Return to the lounge', '返回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
+
+:: Deadwood Reblooms Casino Lounge Flirt
+<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You step inside the reach of the tray, close enough to catch the faint scent of soap and spilled gin, and let your fingers brush the server's wrist. "You work too hard for a room this dim. Take five minutes with me instead."<br><br>
+    The server glances toward the archway to make sure the floor boss is busy, then doesn't pull away. A quiet breath escapes them, half-laugh, half-sigh. "Careful. If the manager sees me lingering by the curtains, we'll both hear about it."<br><br>
+    <<if !$daily.deadwoodLoungeFlirt>>
+      <<set $daily.deadwoodLoungeFlirt to 1>>
+      <<run maplebirch.get('LifeSimulation').casino.adjustChips(500)>>
+      Before stepping back, their thumb grazes your palm and leaves a stray <span class='gold'>£5 chip</span> tucked between your fingers. "Someone left it on a saucer. Don't spend it all in one spin."
+    <<else>>
+      They linger a second longer, letting their shoulder brush yours before slipping back into the aisle with a sideways smile.
+    <</if>>
+  <<option 'CN'>>
+    你往托盘里侧跨了半步，近得能闻见对方身上淡淡的肥皂味和杜松子酒气，指尖顺势擦过对方的手腕。“这么暗的厅里忙前忙后太辛苦了。不如陪我歇五分钟。”<br><br>
+    服务员朝拱门方向瞥了一眼，确认领班正忙着，这才没有把手抽回去。对方轻轻呼出一口气，像笑又像叹。“小心点，要是让领班看见我躲在帘子边偷懒，咱俩都得挨训。”<br><br>
+    <<if !$daily.deadwoodLoungeFlirt>>
+      <<set $daily.deadwoodLoungeFlirt to 1>>
+      <<run maplebirch.get('LifeSimulation').casino.adjustChips(500)>>
+      退开之前，对方的拇指在你掌心轻轻一刮，把一枚<span class='gold'>£5 筹码</span>塞进你指缝里。“刚才有人落在碟子上的。别一把全扔进老虎机了。”
+    <<else>>
+      对方又多停了一秒，肩膀擦着你的胳膊晃过，随即带着一丝侧脸的笑意退回过道。
+    <</if>>
+<</language>><br><br>
+<<arousal 200>><<stress -3>><<garousal>><<lstress>><br><br>
 <<getouticon>><<lanLink ['Return to the lounge', '返回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>

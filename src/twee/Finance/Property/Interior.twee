@@ -297,14 +297,15 @@
 <<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>><<wash>>
+  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
+  <<wash>>
   <<language>>
     <<option 'EN'>>
-      You wash in the privacy of your own bathroom. Warm water runs down the drain, <span class='teal'>taking the grime of the day with it</span>.
+      You wash in the privacy of your own bathroom. Warm water runs down the drain, <span class='teal'>taking the grime of the day with it</span>. Your skin is still damp.
     <<option 'CN'>>
-      你在自己的浴室里洗了个澡。温水流进下水道，<span class='teal'>也带走了身上的污垢</span>。
+      你在自己的浴室里洗了个澡。温水流进下水道，<span class='teal'>也带走了身上的污垢</span>。你的皮肤仍有些湿润。
   <</language>><br><br>
-  <<getouticon>><<lanLink ['Get out of the bath', '离开浴缸'] 'Deadwood Reblooms Property Bath Finish'>><</lanLink>>
+  <<deadwood-reblooms-home-bath-clothes>>
 <</if>>
 
 :: Deadwood Reblooms Property Bath Together
@@ -359,13 +360,14 @@
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
+  <<lanSwitch 'Your skin is still damp.' '你的皮肤仍有些湿润。'>><br><br>
+  <<deadwood-reblooms-home-bath-clothes>>
+<</if>>
+
+:: Deadwood Reblooms Property Bath Clothes Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-bath-clothes'>>
   <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
-  <<language>>
-    <<option 'EN'>>
-      Your skin is still damp.
-    <<option 'CN'>>
-      你的皮肤仍有些湿润。
-  <</language>><br><br>
   <<if pcAreArmsBound('both')>>
     <<getouticon>><<lanLink ['Return to the bathroom', '返回浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
   <<else>>
@@ -393,7 +395,7 @@
       <</lanLink>>
     <</if>>
   <</if>>
-<</if>>
+<</widget>>
 
 :: Deadwood Reblooms Property Kitchen
 <<set _property to maplebirch.get("Finance").realEstate.current>>
@@ -568,9 +570,6 @@
     <<lanSwitch 'The garden paths are pale in the moonlight.' '花园的小径在月色里泛着微光。'>><br><br>
   <</if>>
   <<gardenicon>><<lanLink ['Look down on the garden (0:10)', '俯瞰花园 (0:10)'] 'Deadwood Reblooms Property Balcony View'>><<pass 10>><</lanLink>><br>
-  <<if Weather.precipitation isnot 'rain' && !Weather.isSnow>>
-    <<couchicon>><<lanLink ['Sit on the balcony (0:15)', '在阳台坐一会儿 (0:15)'] 'Deadwood Reblooms Property Balcony Rest'>><<pass 15>><<stress -2>><</lanLink>><<lstress>><br>
-  <</if>>
   <!-- 原版翅膀特质本身就允许从高处下降。鸟翼即使被拔羽仍能滑翔。 -->
   <<if $harpy gte 6>>
     <<glideicon>><<lanLink ["Glide into the garden (0:02)", "滑翔到花园 (0:02)"] 'Deadwood Reblooms Property Balcony Glide'>><<bird_pass 2>><<endevent>><</lanLink>><br>
@@ -610,16 +609,6 @@
   <<elseif Time.dayState is 'night'>>
     <<lanSwitch 'A few lit windows mark the edge of the garden. Beyond the wall, the rest of the town is mostly shadow.' '几扇亮着灯的窗标出花园的边界。围墙之外，小镇的大半景物隐入夜色。'>><br><br>
   <</if>>
-  <<getouticon>><<lanLink ['Return to the upstairs balcony', '返回二层阳台'] 'Deadwood Reblooms Property Balcony'>><</lanLink>>
-<</if>>
-
-:: Deadwood Reblooms Property Balcony Rest
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
-  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
-<<else>>
-  <<run maplebirch.get("Finance").realEstate.enter('balcony')>><<set $outside to 1>><<effects>>
-  <<lanSwitch 'You settle into a chair beneath the eaves. The walls keep out the street noise, and the garden is still.' '你坐进檐下的椅子。围墙挡住了街上的喧闹，花园里一片安静。'>><br><br>
   <<getouticon>><<lanLink ['Return to the upstairs balcony', '返回二层阳台'] 'Deadwood Reblooms Property Balcony'>><</lanLink>>
 <</if>>
 

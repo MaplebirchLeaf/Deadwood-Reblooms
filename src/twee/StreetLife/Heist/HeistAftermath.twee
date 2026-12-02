@@ -68,6 +68,9 @@
       <<case 'pub'>>
         <!-- 安静撤离且彼此信任时，原有接应确实有用，不强行让每个人再被捕一次。 -->
         <<set _aftermath.wren to _aftermath_campaign.alarm is 0 and !_aftermath_work.state.identified and _aftermath_work.contacts.wrenTier gte 2 and !_aftermath_work.state.betrayed and !(_aftermath_campaign.team?.separated.includes('Wren') and !_aftermath_campaign.team.rejoined.includes('Wren')) and !(_aftermath_campaign.team?.injured.includes('Wren') and !_aftermath_campaign.team.aid.includes('Wren')) ? 'safe' : 'held'>>
+        <<if $Romance?.dates?.wren?.together>>
+          <<if _aftermath_work.state.betrayed>><<run maplebirch.get('Romance')?.wren.changeTrust(-15)>><<elseif _aftermath.wren is 'safe'>><<run maplebirch.get('Romance')?.wren.changeTrust(8)>><</if>>
+        <</if>>
         <<set _aftermath.landry to _aftermath_campaign.alarm is 0 and !_aftermath_work.state.identified and _aftermath_work.contacts.landryTier gte 2 and !_aftermath_work.state.betrayed ? 'safe' : 'held'>>
         <<set _aftermath.stage to 2>><<run _aftermath.leads.pushUnique('meeting_day:' + (Math.floor(Time.days) + 1))>>
         <<if _aftermath.wren is 'safe'>><<run _aftermath.leads.pushUnique('wren_site')>><</if>>
@@ -181,7 +184,10 @@
   <<if !_aftermath_ok or $passage isnot 'Deadwood Reblooms Street Heist Aftermath' or !_aftermath_work.atMeeting or !['wren', 'landry'].includes($_after_name) or !_aftermath.leads.includes('pub') or _aftermath.leads.includes($_after_name + '_met')>><<exit>><</if>>
   <<set _aftermath[$_after_name] to 'left'>>
   <<run _aftermath.leads.pushUnique($_after_name + '_met', $_after_name + ':withdrawn')>>
-  <<if !_aftermath.leads.includes($_after_name + ':freed')>><<npcincr `$_after_name === 'wren' ? 'Wren' : 'Landry'` love -2>><</if>>
+  <<if !_aftermath.leads.includes($_after_name + ':freed')>>
+    <<npcincr `$_after_name === 'wren' ? 'Wren' : 'Landry'` love -2>>
+    <<if $_after_name is 'wren' and $Romance?.dates?.wren?.together>><<run maplebirch.get('Romance')?.wren.changeTrust(-15)>><</if>>
+  <</if>>
   <<deadwood-reblooms-heist-aftermath-update>><<goto 'Deadwood Reblooms Street Heist Aftermath'>>
 <</widget>>
 
@@ -586,9 +592,25 @@
     <<option 'EN'>>
       Wren's copy concerns a shipment accepted before the bank job. Private collectors now claim the cargo is security for a much larger debt. Landry's copy concerns the warehouse guarantee used to arrange its sale. Someone has put the two accounts together and is demanding the name of the next buyer.<br><br>
       They can still go about their usual business. It is the collection and the guarantee meeting that have become dangerous. Neither paper is an arrest warrant.
+      <<if $Romance?.dates?.wren?.together>>
+        <br><br>
+        <<if _aftermath.wren is 'held' and !_aftermath.leads.includes('wren_met')>>
+          Seeing Wren's name on that debt sheet hits closer than ordinary business. The bartender slides a folded scrap beside the copies with a quiet nod, knowing you are not going to leave Wren to face the docks alone.
+        <<else>>
+          Knowing Wren is clear of the dockside trouble takes a quiet weight off your chest. There is a brief mark pencilled in the corner of Wren's copy, just enough to tell you a drink is waiting once the accounts are settled.
+        <</if>>
+      <</if>>
     <<option 'CN'>>
       伦恩的那份涉及银行行动前接下的一批货。私人追债人如今声称，那是另一笔大额欠款的抵押物。兰德里的那份，则是为销货安排的仓库担保。有人把两笔账凑到了一起，逼问下一个买家的名字。<br><br>
       两人仍能照常做自己的生意，危险的是接下来的取货与担保会面。两张纸都不是逮捕令。
+      <<if $Romance?.dates?.wren?.together>>
+        <br><br>
+        <<if _aftermath.wren is 'held' and !_aftermath.leads.includes('wren_met')>>
+          在欠款单上看到伦恩的名字，比寻常买卖更让你放心不下。酒保默默把一张折好的纸条推到副本旁，看得出你不会丢下伦恩一个人去应付码头那边。
+        <<else>>
+          知道伦恩已经避开码头的麻烦，你心头悄悄松了一口气。伦恩那份副本的边角还用铅笔留了个极淡的记号，足够让你明白，等账目了结，有杯酒正等着你。
+        <</if>>
+      <</if>>
   <</language>><br><br>
   <<deadwood-reblooms-heist-aftermath-journal>>
   <<if _aftermath.stage lt 5>>

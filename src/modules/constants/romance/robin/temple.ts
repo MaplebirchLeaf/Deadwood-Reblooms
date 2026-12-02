@@ -127,6 +127,8 @@ export interface RobinTempleState {
   clasp_discussed: boolean;
   clasp_equipped: boolean;
   clasp_request: '' | 'remove' | 'refit';
+  choir?: boolean;
+  choir_practice_day?: number;
 }
 
 export const DEFAULT_ROBIN_TEMPLE_STATE: RobinTempleState = {
@@ -208,5 +210,7 @@ export const DEFAULT_ROBIN_TEMPLE_STATE: RobinTempleState = {
   donation_amount: 0,
   clasp_discussed: false,
   clasp_equipped: false,
-  clasp_request: ''
+  clasp_request: '',
+  choir: false,
+  choir_practice_day: -1
 };

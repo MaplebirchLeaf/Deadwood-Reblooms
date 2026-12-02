@@ -104,9 +104,9 @@
     <<silently>><<sydneySchedule>><</silently>>
   <</if>>
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
-  <<if window.isLoveInterest($_invite_name)
+  <<if _invite_estate.isResidentPartner($_invite_name)
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
-    and _invite_estate.properties.some(property => (!_invite_estate.rural.home(property.id) && _invite_estate.canInviteTo(property.id)) || _invite_estate.residentsAt(property.id).some(resident => resident.id === $_invite_name))
+    and _invite_estate.properties.some(property => (!_invite_estate.rural.home(property.id) && _invite_estate.canInviteTo(property.id, $_invite_name)) || _invite_estate.residentsAt(property.id).some(resident => resident.id === $_invite_name))
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
     and ($passage isnot 'Maths Lesson' or ($schoolstate is 'second' and $whitneymaths is 'seat'
       and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
@@ -131,7 +131,7 @@
   <<set $_invite_return to _args[1]>>
   <<set $_invite_passage to _args[2]>>
   <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
-  <<set $_invite_profile to maplebirch.get("Finance").realEstate.residentProfiles.find(profile => profile.id === $_invite_name)>>
+  <<set $_invite_profile to maplebirch.get("Finance").realEstate.people.town[$_invite_name]>>
   <<set $_invite_message to maplebirch.get("Finance").realEstate.takeHouseholdMessage()>>
   <<if $_invite_message && $_invite_message.name is $_invite_name>>
     <<switch $_invite_message.result>>
@@ -175,6 +175,27 @@
                   <<option 'CN'>>
                     悉尼问起私人空间和清晨的作息。“以后要改安排，先告诉我，好吗？”悉尼看着你，没有去看那把备用钥匙。
                 <</language>><br>
+              <<case 'Mason'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Mason nods when you point out the spare room. "I'll keep my swimming gear out of the way. Just tell me if the early hours bother anyone."
+                  <<option 'CN'>>
+                    你指出客房的位置时，梅森点了点头。“我会把游泳装备收好，不碍事的。要是早晚进出吵到谁，记得跟我说。”
+                <</language>><br>
+              <<case 'Wren'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Wren glances down the hall and nods once. "Fair enough. Keep their doors shut and I'll keep mine."
+                  <<option 'CN'>>
+                    伦恩朝走廊那头看了一眼，点点头。“行。各管各的门，互不打扰。”
+                <</language>><br>
+              <<case 'Avery'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Avery listens without interrupting, then checks the lock on the guest-room door. "See that they respect the arrangement, and there won't be an issue."
+                  <<option 'CN'>>
+                    艾弗里静静听完，伸手试了试客房的门锁。“只要他们懂得分寸，我这边不会有问题。”
+                <</language>><br>
             <</switch>><br>
           <</if>>
         <</if>>
@@ -187,6 +208,7 @@
       <</language>></span><br><br>
       <<case 'conflict'>>
         <<set $_refused_pair to [...maplebirch.get('Finance').realEstate.residentsAt($_invite_message.property).map(profile => profile.id), $_invite_name]>>
+        <<set $_other_name to $_refused_pair.find(name => name !== $_invite_name) ?? ''>>
         <<if $_refused_pair.includes('Kylar') and $_refused_pair.includes('Sydney')>>
           <<capture $_invite_name>><<language>>
             <<option 'EN'>>
@@ -206,9 +228,23 @@
           <<if $_invite_message.refused_by is 'Robin'>>
             <<language>>
               <<option 'EN'>>
-                You think of Robin returning home to find Whitney there. You put the spare key away rather than offer Robin's home without agreement.
+                You think of Robin returning home to find <<= $_invite_name>> there. You put the spare key away rather than offer Robin's home without agreement.
               <<option 'CN'>>
-                你想到罗宾回家后发现惠特尼也住在那里。你收起备用钥匙，没有替罗宾答应这项安排。
+                你想到罗宾回家后发现<<= maplebirch.auto($_invite_name)>>也住在那里。你收起备用钥匙，没有替罗宾答应这项安排。
+            <</language>><br>
+          <<elseif $_invite_message.refused_by is 'Avery'>>
+            <<language>>
+              <<option 'EN'>>
+                Avery would never tolerate sharing a roof with <<= $_invite_name>>. You put the spare key away before making an offer Avery would reject out of hand.
+              <<option 'CN'>>
+                艾弗里绝不会同意和<<= maplebirch.auto($_invite_name)>>住在一个屋檐下。你收起备用钥匙，没提这桩肯定会被一口回绝的安排。
+            <</language>><br>
+          <<elseif $_invite_message.refused_by is 'Mason'>>
+            <<language>>
+              <<option 'EN'>>
+                You picture Mason coming home after a long day to run into <<= $_invite_name>> in the hall. You put the spare key away.
+              <<option 'CN'>>
+                你想到梅森累了一天回来，还得在走廊里撞见<<= maplebirch.auto($_invite_name)>>，便把备用钥匙收了回去。
             <</language>><br>
           <<elseif C.npc.Kylar.rage gte 60>>
             <<language>>
@@ -220,9 +256,9 @@
           <<else>>
             <<language>>
               <<option 'EN'>>
-                You cannot offer Whitney a place in Kylar's home as though their hostility ended at the door. You put the spare key away.
+                You cannot offer <<= $_invite_name>> a place in Kylar's home as though their hostility ended at the door. You put the spare key away.
               <<option 'CN'>>
-                你没法把凯拉尔的住处也交给惠特尼，装作两人的敌意到了门口就会消失。你收起备用钥匙。
+                你没法把凯拉尔的住处也交给<<= maplebirch.auto($_invite_name)>>，装作两人的敌意到了门口就会消失。你收起备用钥匙。
             <</language>><br>
           <</if>>
           <<if $_invite_name is 'Whitney'>>
@@ -232,21 +268,28 @@
               <<option 'CN'>>
                 惠特尼从鼻子里笑了一声。“那就给我找个更好的。”你没有把已经有人住的房子重新提出。
             <</language>><br><br>
+          <<elseif $_invite_name is 'Wren'>>
+            <<language>>
+              <<option 'EN'>>
+                Wren shrugs without much concern. "Too crowded there anyway. Find us somewhere quieter."
+              <<option 'CN'>>
+                伦恩耸了耸肩，倒也不太在意。“那儿本来也嫌挤。再找个清静点的吧。”
+            <</language>><br><br>
           <</if>>
         <<elseif $_invite_message.refused_by is 'Robin'>>
           <<if C.npc.Robin.dom gte 80 and C.npc.Robin.trauma lt 20>>
             <<language>>
               <<option 'EN'>>
-                Robin puts the key down. "I'm not living with Whitney. Find somewhere else." The answer is directed at you, and Robin waits until you acknowledge it.
+                Robin puts the key down. "I'm not living with <<= $_other_name>>. Find somewhere else." The answer is directed at you, and Robin waits until you acknowledge it.
               <<option 'CN'>>
-                罗宾把钥匙放下。“我不和惠特尼住。换个地方吧。”这句话是对你说的，罗宾等着你回应，没有让你略过。
+                罗宾把钥匙放下。“我不和<<= maplebirch.auto($_other_name)>>住。换个地方吧。”这句话是对你说的，罗宾等着你回应，没有让你略过。
             <</language>><br><br>
           <<else>>
             <<language>>
               <<option 'EN'>>
-                Robin stops smiling when you mention Whitney. "Will Whitney be there too? Then I don't want to." You put the spare key away.
+                Robin stops smiling when you mention who already lives there. "They'll be there too? Then I don't want to." You put the spare key away.
               <<option 'CN'>>
-                听见惠特尼的名字，罗宾脸上的笑容消失了。“惠特尼也住在那里？那我不想去。”你收起了备用钥匙。
+                听见那边已经住着的人，罗宾脸上的笑容消失了。“还要一起住？那我不想去。”你收起了备用钥匙。
             <</language>><br><br>
           <</if>>
         <<elseif $_invite_message.refused_by is 'Kylar'>>
@@ -260,11 +303,25 @@
           <<else>>
             <<language>>
               <<option 'EN'>>
-                "Whitney?" Kylar pulls back before taking the spare key. "No. Somewhere else." The suggestion of a separate room does not change the answer.
+                Kylar pulls back before taking the spare key. "No. Somewhere else." The suggestion of a separate room does not change the answer.
               <<option 'CN'>>
-                “惠特尼？”凯拉尔在接过备用钥匙前退了一步。“不要。换个地方。”你提到还有单独的房间，也没有改变这个回答。
+                凯拉尔在接过备用钥匙前退了一步。“不要。换个地方。”你提到还有单独的房间，也没有改变这个回答。
             <</language>><br><br>
           <</if>>
+        <<elseif $_invite_message.refused_by is 'Mason'>>
+          <<language>>
+            <<option 'EN'>>
+              Mason hesitates when you mention Whitney. "I'd rather not bring school trouble home with me. Let's look at another place."
+            <<option 'CN'>>
+              听见惠特尼的名字，梅森犹豫了一下。“我不想把学校里的麻烦带回家里。我们换一处看看吧。”
+          <</language>><br><br>
+        <<elseif $_invite_message.refused_by is 'Avery'>>
+          <<language>>
+            <<option 'EN'>>
+              Avery sets the key back down without hesitation. "I'm not sharing an address with them. Offer me somewhere else."
+            <<option 'CN'>>
+              艾弗里毫不犹豫地把钥匙放了回去。“我不会和那种人住在同一处。另找地方吧。”
+          <</language>><br><br>
         <</if>>
         <span class='red'><i><<language>>
           <<option 'EN'>>
@@ -275,7 +332,7 @@
       <<case 'left'>><<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>><br><br>
     <</switch>>
   <</if>>
-  <<if !window.isLoveInterest($_invite_name)>>
+  <<if !maplebirch.get("Finance").realEstate.isResidentPartner($_invite_name)>>
     <span class='blue'><i><<language>>
       <<option 'EN'>>
         You need to speak as lovers before making such a promise.
@@ -339,11 +396,32 @@
             <<option 'CN'>>
               你问悉尼，忙完神殿的事后，愿不愿意回到你们共同的家。
           <</language>><br><br>
+        <<case 'Mason'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Mason whether they would like a key to your place, somewhere warm to come back to after the lake.
+            <<option 'CN'>>
+              你问梅森，愿不愿意收下一把钥匙，游完泳后也有个暖和的地方回去。
+          <</language>><br><br>
+        <<case 'Wren'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Wren whether they want a quiet place in town to keep their things and stay the night.
+            <<option 'CN'>>
+              你问伦恩，愿不愿意在镇上有个清静的住处，方便放东西和过夜。
+          <</language>><br><br>
+        <<case 'Avery'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Avery whether they would like a key to one of your town residences for when business keeps them late.
+            <<option 'CN'>>
+              你问艾弗里，愿不愿意收下一处城镇住宅的钥匙，忙完公事太晚时可以过来住。
+          <</language>><br><br>
       <</switch>>
     <</if>>
     <<for $_invite_property range maplebirch.get("Finance").realEstate.properties>>
       <<capture $_invite_property $_invite_name $_in_lesson>>
-        <<if !maplebirch.get('Finance').realEstate.rural.home($_invite_property.id) and maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id)
+        <<if !maplebirch.get('Finance').realEstate.rural.home($_invite_property.id) and maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id, $_invite_name)
           and $_current_home?.id isnot $_invite_property.id>>
           <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
           <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).length>>

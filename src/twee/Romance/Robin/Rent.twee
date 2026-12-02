@@ -61,9 +61,9 @@
   <<if maplebirch.get('Finance')?.orphanage.boughtOut>><<exit>><</if>>
   <<if !maplebirch.get('Romance').robin.available or getRobinLocation() isnot 'orphanage'>><<exit>><</if>>
   <<if $Romance.robin.rebellion and !$Romance.robin.allies and $Romance.robin.victories gte 2 and $orphan_hope gte 20 and $Romance.robin.asylum.status isnot 'admitted'>>
-    <<socialiseicon>><<lanLink ['Rally the other orphans with Robin', '与罗宾召集其他孤儿'] 'Deadwood Reblooms Robin Rally'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Rally the other orphans with Robin', '与罗宾召集其他孤儿'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
   <<elseif $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
-    <<socialiseicon>><<lanLink ['Face Bailey with the other orphans', '和孤儿们共同面对贝利'] 'Deadwood Reblooms Robin Solidarity'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Face Bailey with the other orphans', '和孤儿们共同面对贝利'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
   <<elseif $Romance.robin.solidarity and !$Romance.robin.bailey_defeated and $Romance.robin.victories gte 4 and $baileydefeatedchain gte 3 and $Romance.robin.asylum.status isnot 'admitted'>>
     <<socialiseicon>><<lanLink ['Confront Bailey together', '向贝利共同摊牌'] 'Deadwood Reblooms Robin Bailey Reckoning'>><</lanLink>><br>
   <</if>>
@@ -71,6 +71,7 @@
 
 :: Deadwood Reblooms Robin Self Rent
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<div id='deadwood-reblooms-robin-self-rent'>
 <<lanSwitch 'Robin turns the ledger so you can see it. "Look here. I can pay what I owe and still open the stall next week."' '罗宾把账本转过来。“你看。我能把欠的钱还了，下周也照样能出摊。”'>>
 <br><span class='blue'>
   <<lanSwitch 'Robin\'s current rent:' '罗宾当前的房租：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.due>></span><br>
@@ -80,21 +81,21 @@
 <br><br>
 <<if maplebirch.get('Romance').robin.rent.canAcceptSelfRent>>
   <<socialiseicon 'ask'>>
-  <<lanLink ['Let Robin take over own rent', '同意罗宾独立承担房租'] 'Deadwood Reblooms Robin Self Rent Accept'>><</lanLink>>
+  <<lanLink ['Let Robin take over own rent', '同意罗宾独立承担房租']>>
+    <<replace '#deadwood-reblooms-robin-self-rent'>>
+      <<if maplebirch.get('Romance').robin.rent.acceptSelfRent()>>
+        <<earnFeat 'Deadwood Robin Independent'>>
+        <span class='green'><<lanSwitch 'Robin crosses out the debt. "Next time Bailey asks for my share, send Bailey to me."' '罗宾划掉了欠款。“下次贝利来收我那份，你让贝利来找我。”'>></span>
+        <<npcincr Robin dom 5>><<gdom>>
+      <<else>>
+        <<lanSwitch 'Robin does not have enough stability for this promise yet.' '罗宾目前还无法稳妥地作出这个承诺。'>>
+      <</if>>
+    <</replace>>
+  <</lanLink>>
 <<else>>
   <<lanSwitch 'Robin does not have enough stability for this promise yet.' '罗宾目前还无法稳妥地作出这个承诺。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
-
-:: Deadwood Reblooms Robin Self Rent Accept
-<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Romance').robin.rent.acceptSelfRent()>>
-  <<earnFeat 'Deadwood Robin Independent'>>
-  <span class='green'><<lanSwitch 'Robin crosses out the debt. "Next time Bailey asks for my share, send Bailey to me."' '罗宾划掉了欠款。“下次贝利来收我那份，你让贝利来找我。”'>></span>
-  <<npcincr Robin dom 5>><<gdom>>
-<<else>>
-  <<lanSwitch 'Robin does not have enough stability for this promise yet.' '罗宾目前还无法稳妥地作出这个承诺。'>>
-<</if>>
+</div>
 <br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin Both Rent
@@ -143,25 +144,53 @@
 <</if>>
 <br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
 
-:: Deadwood Reblooms Robin Rally
+:: Deadwood Reblooms Robin Hall Assembly
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<lanSwitch 'Two rent collections have ended with you and Robin standing together. This time, when Robin asks the other orphans to meet in the hall, they come. Robin does not promise that no one will be hurt. Instead, Robin shows them how to warn each other, where to stand, and how to help someone leave the fight. The children choose their own roles.' '连续两次收租，你和罗宾都并肩撑到了最后。这回罗宾请其他孩子到大厅来，他们真的来了。罗宾没有许诺谁都不会受伤，而是讲清如何互相示警、站在哪里、怎样把受伤的人带离现场。孩子们各自选了愿意承担的事。'>>
-<br><br>
+<div id='deadwood-reblooms-robin-hall-assembly'>
 <<if !$Romance.robin.allies and $Romance.robin.victories gte 2 and $orphan_hope gte 20>>
-  <<set $Romance.robin.allies to true>>
-  <<lanSwitch 'The next time Bailey enters the hall, the two of you will no longer face Bailey alone.' '贝利下次走进大厅时，你们便不再孤军奋战。'>>
-  <<hope 3>><<ghope>>
+  <<lanSwitch 'Two rent collections have ended with you and Robin standing together. This time, when Robin asks the other orphans to meet in the hall, they come. Robin does not promise that no one will be hurt, and asks where the children should put their effort first.' '连续两次收租，你和罗宾都并肩撑到了最后。这回罗宾请其他孩子到大厅来，他们真的来了。罗宾没有许诺谁都不会受伤，只问大家眼下该先顾哪一头。'>>
+  <br><br>
+  <<socialiseicon>>
+  <<lanLink ['Prioritize lookouts and evacuation routes', '优先安排望风和撤退路线']>>
+    <<replace '#deadwood-reblooms-robin-hall-assembly'>>
+      <<set $Romance.robin.allies to true>>
+      <<lanSwitch 'Older children take posts by the street door and the stair landing, while the youngest learn which side hall stays clear when Bailey\'s thugs arrive. Robin marks every blind spot beside you. The next time Bailey enters the hall, the two of you will no longer face Bailey alone.' '大一点的孩子分头守住大门和楼梯口，年幼的则记熟贝利带人来时哪条侧廊能走脱。罗宾站在你身旁，把每处死角都记在心里。贝利下次走进大厅时，你们便不再孤军奋战。'>>
+      <<hope 3>><<ghope>><<npcincr Robin dom 2>><<gdom>>
+    <</replace>>
+  <</lanLink>><br>
+  <<socialiseicon 'ask'>>
+  <<lanLink ['Prioritize a care fund and witness ledger', '优先设立照护基金并记下证词']>>
+    <<replace '#deadwood-reblooms-robin-hall-assembly'>>
+      <<set $Romance.robin.allies to true>>
+      <<lanSwitch 'Several children pool spare bandages and start writing down every extra fee and threat Bailey has made, so no one\'s injury or debt goes uncounted. Robin holds the ink steady while you check the dates. The next time Bailey enters the hall, the two of you will no longer face Bailey alone.' '几个孩子凑出备用的绷带，开始把贝利每次加价和威胁的日期逐条记下，不让任何人的伤势或账目被糊弄过去。罗宾稳稳扶着墨水瓶，你在一旁核对日子。贝利下次走进大厅时，你们便不再孤军奋战。'>>
+      <<hope 3>><<ghope>><<npcincr Robin love 2>><<glove>>
+    <</replace>>
+  <</lanLink>>
+<<elseif $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
+  <<lanSwitch 'After the third confrontation, the other orphans gather in the hall again. Robin insists nobody has to join a fight. You lay out the floor plan and the ledger together so everyone can agree on how to handle the next collection.' '第三次冲突后，其他孤儿再次在大厅里与你和罗宾会面。罗宾坚持，谁都不必被迫参加打斗。你们一起摊开平面图和账本，让大家商定下次收租时的应对办法。'>>
+  <br><br>
+  <<socialiseicon>>
+  <<lanLink ['Lock in signals and escape paths', '敲定示警暗号与撤离路线']>>
+    <<replace '#deadwood-reblooms-robin-hall-assembly'>>
+      <<set $Romance.robin.solidarity to true>>
+      <<lanSwitch 'You drill the door-tap signals and clear the back stairs for the youngest children, while setting aside <<printmoney 1000>> a week from the business reserve whenever it can spare it to buy supplies for anyone hurt. The next collection will still be dangerous, but everyone knows their place.' '你们演练了敲门示警的暗号，替年幼的孩子留出后梯通道，也约定营业储备金宽裕时每周拿出<<printmoney 1000>>买急救用品。下次收租仍会危险，但每个人都清楚自己该做什么。'>>
+      <<hope 5>><<reb 3>><<ghope>><<greb>><<npcincr Robin love 3>><<glove>>
+      <br><br><span class='green'><<lanSwitch 'The signals will help Robin endure future rent fights. The care fund can soften the harm after a defeat.' '示警信号能在之后的收租冲突中帮助罗宾。若战败，照护基金也能减轻罗宾受到的伤害。'>></span>
+    <</replace>>
+  <</lanLink>><br>
+  <<socialiseicon 'ask'>>
+  <<lanLink ['Settle the care fund and witness ledger', '定下照护基金与联合账目']>>
+    <<replace '#deadwood-reblooms-robin-hall-assembly'>>
+      <<set $Romance.robin.solidarity to true>>
+      <<lanSwitch 'Robin records each child\'s name beside the weeks paid and the <<printmoney 1000>> weekly care fund from the reserve, while the hall agrees on a clear signal so no one stands alone when Bailey returns. The next collection will still be dangerous, but you have a plan that belongs to all of you.' '罗宾把每个孩子的名字、已付房租的周数，以及储备金宽裕时每周<<printmoney 1000>>的照护基金一一记牢，大厅里也约好了统一的示警暗号。下次收租仍会危险，但这回大家有了共同拟定的办法。'>>
+      <<hope 5>><<reb 3>><<ghope>><<greb>><<npcincr Robin love 3>><<glove>>
+      <br><br><span class='green'><<lanSwitch 'The signals will help Robin endure future rent fights. The care fund can soften the harm after a defeat.' '示警信号能在之后的收租冲突中帮助罗宾。若战败，照护基金也能减轻罗宾受到的伤害。'>></span>
+    <</replace>>
+  <</lanLink>>
+<<else>>
+  <<lanSwitch 'The children have already settled on their plan.' '孩子们已经商定好了办法。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
-
-:: Deadwood Reblooms Robin Solidarity
-<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<lanSwitch 'After the third confrontation, the other orphans meet you and Robin in the hall. Some volunteer to warn the group when Bailey arrives; others offer to guide the youngest children to safety. Robin insists nobody has to join a fight. You agree on a signal and a care fund. When the business reserve can spare it, <<printmoney 1000>> each week will buy supplies for anyone injured. The next collection will still be dangerous, but you have a plan that belongs to all of you.' '第三次冲突后，其他孤儿在大厅里与你和罗宾会面。有人愿意在贝利来时传话，有人愿意带年幼的孩子避开危险。罗宾坚持，谁都不必被迫参加打斗。你们约好示警信号，还商定照顾伤者的基金：营业储备金宽裕时，每周拿出<<printmoney 1000>>买急救用品。下次收租仍会危险，但这回大家有了共同拟定的办法。'>>
-<<if $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
-  <<set $Romance.robin.solidarity to true>>
-  <<hope 5>><<reb 3>><<ghope>><<greb>><<npcincr Robin love 3>><<glove>>
-  <br><br><span class='green'><<lanSwitch 'The signals will help Robin endure future rent fights. The care fund can soften the harm after a defeat.' '示警信号能在之后的收租冲突中帮助罗宾。若战败，照护基金也能减轻罗宾受到的伤害。'>></span>
-<</if>>
+</div>
 <br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin Bailey Reckoning

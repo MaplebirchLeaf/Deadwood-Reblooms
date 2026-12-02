@@ -75,6 +75,33 @@
     and $sydneySeen.includes('Kylar manor') and $Romance.sydney.estate.recipe_day isnot Time.days>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-sirris-recipe-finish'>>
+  <<set _sirris_recipe_style to _args[0] or _sirris_recipe_style>>
+  <<if _can_bake>>
+    <<set $Romance.sydney.estate.recipe_day to Time.days>>
+    <<if _sirris_recipe_style is 'careful'>>
+      <<if currentSkillValue('housekeeping') gte 400>>
+        <<lanSwitch 'You rub the cold butter into the flour. By the time Sydney has sliced the last apple, the topping is ready. “How did you know when to stop?” Sydney dips a finger into the crumbs to feel them.' '你用指尖把冷黄油揉进面粉。悉尼刚切完最后一片苹果，你手里的酥粒也好了。“怎么知道揉到这儿就行？”悉尼伸手捻了一点试试。'>>
+      <<else>>
+        <<lanSwitch 'Sydney cuts the apples while you level off each spoonful of flour. You nearly tip in the salt. “Other jar.” Sydney nudges the sugar towards you with an elbow.' '悉尼切苹果，你照着单子，把每一勺面粉都刮平。你差点倒成了盐。“旁边那罐。”悉尼用胳膊肘把糖推过来。'>>
+      <</if>>
+      <<housekeeping 1>><<ghousekeeping>>
+    <<else>>
+      <<lanSwitch 'Sydney adds a little extra cinnamon, tastes the filling and asks you to try it. The crumble comes out uneven at the edges, but Sydney takes the first bite with a shy smile.' '悉尼多撒了一点肉桂，尝过馅料，又让你尝尝。苹果酥的边缘烤得不太齐整，悉尼却红着脸先吃了一口。'>>
+      <<npcincr Sydney love 2>><<glove>>
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      <span class='teal'><<lanSwitch 'Sydney saves the recipe under a clean plate, ready for another day.' '悉尼把食谱压在干净的盘子下，留着下次再做。'>></span>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <span class='lewd'><<lanSwitch 'Sydney brushes a crumb from your lip with a finger, then licks it away.' '悉尼用手指抹去你唇边的碎屑，又舔了舔指尖。'>></span>
+    <</if>>
+    <<stress -3>><<lstress>><<pass 30>>
+  <<else>>
+    <<lanSwitch 'The kitchen is quiet again.' '厨房又安静了下来。'>>
+  <</if>>
+<</widget>>
+
 :: Deadwood Reblooms Sirris Estate Invitation
 <<set $outside to 0>><<set $location to 'adult_shop'>><<effects>>
 <<npc Sirris>><<person1>><<run statusCheck('Sydney')>>
@@ -746,62 +773,35 @@
 <<if !_can_bake>>
   <<lanSwitch 'Sydney is not free to cook with you now.' '悉尼现在没空和你一起做点心。'>>
 <<else>>
-  <<language>>
-    <<option 'EN'>>
-      Sydney lays the old recipe beside two apples and a chipped mixing bowl. The paper is soft from being unfolded so often. "I remember the smell better than the measurements," <<he>> says. Flour dusts the end of <<his>> sleeve.
-      <br><br>
-      <<if _sirris_at_estate>>
-        Sirris calls from the living room that there is enough butter in the cold cupboard. Sydney looks relieved to have someone else remember that part.
-      <<else>>
-        The house is quiet. Sydney reads each line aloud while you find the ingredients.
-      <</if>>
-    <<option 'CN'>>
-      悉尼把旧食谱摊在两只苹果和一只缺了口的搅拌碗旁。纸被翻得很软。“分量我记不清了。”<<he>>说，“但味道还记得。”面粉沾在<<his>>袖口上。
-      <br><br>
-      <<if _sirris_at_estate>>
-        西里斯从客厅提醒你们，冷柜里还有黄油。悉尼松了口气，幸好有人记得放在哪里。
-      <<else>>
-        屋里很安静。悉尼一行行读着做法，你照着找齐材料。
-      <</if>>
-  <</language>>
-  <br><br>
-  <<icon 'tending/apple-crumble.png'>><<lanLink ['Follow the recipe carefully', '按食谱慢慢烤'] 'Deadwood Reblooms Sirris Estate Recipe Careful'>><</lanLink>><br>
-  <<loveicon>><<lanLink ['Let Sydney choose the seasoning', '让悉尼决定调味'] 'Deadwood Reblooms Sirris Estate Recipe Sydney'>><</lanLink>>
-<</if>>
-<br><br><<getouticon>><<lanLink ["Return to the kitchen", "返回厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><</lanLink>>
-
-:: Deadwood Reblooms Sirris Estate Recipe Careful
-<<set _sirris_recipe_style to 'careful'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
-
-:: Deadwood Reblooms Sirris Estate Recipe Sydney
-<<set _sirris_recipe_style to 'sydney'>><<include 'Deadwood Reblooms Sirris Estate Recipe Finish'>>
-
-:: Deadwood Reblooms Sirris Estate Recipe Finish
-<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
-<<deadwood-reblooms-sirris-estate-presence>>
-<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-<<if _can_bake>>
-  <<set $Romance.sydney.estate.recipe_day to Time.days>>
-  <<if _sirris_recipe_style is 'careful'>>
-    <<if currentSkillValue('housekeeping') gte 400>>
-      <<lanSwitch 'You rub the cold butter into the flour. By the time Sydney has sliced the last apple, the topping is ready. “How did you know when to stop?” Sydney dips a finger into the crumbs to feel them.' '你用指尖把冷黄油揉进面粉。悉尼刚切完最后一片苹果，你手里的酥粒也好了。“怎么知道揉到这儿就行？”悉尼伸手捻了一点试试。'>>
-    <<else>>
-      <<lanSwitch 'Sydney cuts the apples while you level off each spoonful of flour. You nearly tip in the salt. “Other jar.” Sydney nudges the sugar towards you with an elbow.' '悉尼切苹果，你照着单子，把每一勺面粉都刮平。你差点倒成了盐。“旁边那罐。”悉尼用胳膊肘把糖推过来。'>>
-    <</if>>
-    <<housekeeping 1>><<ghousekeeping>>
-  <<else>>
-    <<lanSwitch 'Sydney adds a little extra cinnamon, tastes the filling and asks you to try it. The crumble comes out uneven at the edges, but Sydney takes the first bite with a shy smile.' '悉尼多撒了一点肉桂，尝过馅料，又让你尝尝。苹果酥的边缘烤得不太齐整，悉尼却红着脸先吃了一口。'>>
-    <<npcincr Sydney love 2>><<glove>>
-  <</if>>
-  <br><br>
-  <<if _sydneyStatus.includes('pure')>>
-    <span class='teal'><<lanSwitch 'Sydney saves the recipe under a clean plate, ready for another day.' '悉尼把食谱压在干净的盘子下，留着下次再做。'>></span>
-  <<elseif _sydneyStatus.includes('corrupt')>>
-    <span class='lewd'><<lanSwitch 'Sydney brushes a crumb from your lip with a finger, then licks it away.' '悉尼用手指抹去你唇边的碎屑，又舔了舔指尖。'>></span>
-  <</if>>
-  <<stress -3>><<lstress>><<pass 30>>
-<<else>>
-  <<lanSwitch 'The kitchen is quiet again.' '厨房又安静了下来。'>>
+  <span id='deadwood-reblooms-sirris-recipe'>
+    <<language>>
+      <<option 'EN'>>
+        Sydney lays the old recipe beside two apples and a chipped mixing bowl. The paper is soft from being unfolded so often. "I remember the smell better than the measurements," <<he>> says. Flour dusts the end of <<his>> sleeve.
+        <br><br>
+        <<if _sirris_at_estate>>
+          Sirris calls from the living room that there is enough butter in the cold cupboard. Sydney looks relieved to have someone else remember that part.
+        <<else>>
+          The house is quiet. Sydney reads each line aloud while you find the ingredients.
+        <</if>>
+      <<option 'CN'>>
+        悉尼把旧食谱摊在两只苹果和一只缺了口的搅拌碗旁。纸被翻得很软。“分量我记不清了。”<<he>>说，“但味道还记得。”面粉沾在<<his>>袖口上。
+        <br><br>
+        <<if _sirris_at_estate>>
+          西里斯从客厅提醒你们，冷柜里还有黄油。悉尼松了口气，幸好有人记得放在哪里。
+        <<else>>
+          屋里很安静。悉尼一行行读着做法，你照着找齐材料。
+        <</if>>
+    <</language>>
+    <br><br>
+    <<icon 'tending/apple-crumble.png'>><<lanLink ['Follow the recipe carefully', '按食谱慢慢烤']>>
+      <<set _sirris_recipe_style to 'careful'>>
+      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'careful'>><</replace>>
+    <</lanLink>><br>
+    <<loveicon>><<lanLink ['Let Sydney choose the seasoning', '让悉尼决定调味']>>
+      <<set _sirris_recipe_style to 'sydney'>>
+      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'sydney'>><</replace>>
+    <</lanLink>>
+  </span>
 <</if>>
 <br><br><<getouticon>><<lanLink ["Return to the kitchen", "返回厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><</lanLink>>
 
@@ -982,16 +982,43 @@
     <</if>>
     <br>
     <<mirroricon>><<lanLink ['Mirror', '镜子'] 'Deadwood Reblooms Sirris Estate Sydney Mirror'>><<preMirror>><</lanLink>><br>
-    <<if $Romance.sydney.estate.room_day isnot Time.days>>
-      <<loveicon 'kiss'>>
-      <<lanLink ['Kiss Sydney beside the bed (0:10)', '在床边吻悉尼 (0:10)'] 'Deadwood Reblooms Sirris Estate Sydney Kiss'>>
-        <<if $Romance.sydney.estate.room_day isnot Time.days>>
-          <<set $Romance.sydney.estate.room_day to Time.days>>
-          <<npcincr Sydney love 1>>
-          <<pass 10>>
-        <</if>>
-      <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning 'Sydney' 'kiss'>><br>
-    <</if>>
+    <span id='deadwood-reblooms-sydney-room-kiss'>
+      <<if $Romance.sydney.estate.room_day isnot Time.days>>
+        <<loveicon 'kiss'>>
+        <<lanLink ['Kiss Sydney beside the bed (0:10)', '在床边吻悉尼 (0:10)']>>
+          <<if $Romance.sydney.estate.room_day isnot Time.days>>
+            <<set $Romance.sydney.estate.room_day to Time.days>>
+            <<npcincr Sydney love 1>>
+            <<pass 10>>
+          <</if>>
+          <<replace '#deadwood-reblooms-sydney-room-kiss'>>
+            <<language>>
+              <<option 'EN'>>
+                You sit close and kiss Sydney. <<He>> takes your hand, waiting until you draw nearer before kissing you again.
+                <br><br>
+                <<if _sydneyStatus.includes('pure')>>
+                  <<He>> pulls back a fraction, ears pink, and instinctively folds <<his>> free hand in <<his>> lap the way <<he>> does in the temple pews. <<if _sirris_at_estate>>"<span class='teal'>We shouldn't forget ourselves with <<nnpc_Mum 'Sirris'>> right downstairs,</span>" <<he>> whispers, though <<he>> does not let go of your fingers.<<else>>"<span class='teal'>I'm still used to keeping my hands to myself at the temple,</span>" <<he>> whispers, though <<he>> does not let go of your fingers.<</if>>
+                <<elseif _sydneyStatus.includes('corrupt')>>
+                  Sydney smiles against your lips, unhurried even when a floorboard creaks down the hall. <<if _sirris_at_estate>>"<span class='lewd'>Right above <<nnpc_Mum 'Sirris'>>'s floorboards, and you're still so polite about it?</span>" <<He>> tilts your chin up and kisses you deeper, testing how quiet you can stay.<<else>>"<span class='lewd'>No vows to keep us quiet up here,</span>" <<he>> murmurs, tilting your chin up to kiss you deeper.<</if>>
+                <<else>>
+                  Sydney glances at the door and laughs quietly. "I thought I'd be more nervous doing this in my old room."
+                <</if>>
+              <<option 'CN'>>
+                你挨着悉尼坐下，吻了<<him>>。<<He>>握住你的手，等你靠近，才又回吻过来。
+                <br><br>
+                <<if _sydneyStatus.includes('pure')>>
+                  <<He>>微微退开半寸，耳尖发红，下意识把另一只手规规矩矩地交叠在膝上，像在神殿长椅上那样。<<if _sirris_at_estate>>“<span class='teal'><<nnpc_Mum 'Sirris'>>就在楼下，我们别太失礼了，</span>”<<he>>压低声音说，指尖却没有松开你。<<else>>“<span class='teal'>我在神殿习惯了守规矩，一时还有点放不开，</span>”<<he>>压低声音说，指尖却没有松开你。<</if>>
+                <<elseif _sydneyStatus.includes('corrupt')>>
+                  走廊木板轻响了一声，悉尼却只是贴着你的唇角弯起嘴角。<<if _sirris_at_estate>>“<span class='lewd'>就在<<nnpc_Mum 'Sirris'>>的楼板上面，你还这么规矩？</span>”<<He>>抬起你的下巴，故意吻得更深了些，看你能忍住不出声到什么时候。<<else>>“<span class='lewd'>这儿可没有清规戒律管着我们，</span>”<<he>>低笑着抬起你的下巴，吻得更深了些。<</if>>
+                <<else>>
+                  悉尼瞥了眼房门，轻声笑道。“我还以为在自己旧房间里这样，会更紧张呢。”
+                <</if>>
+            <</language>>
+            <<glove>><br><br>
+          <</replace>>
+        <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning 'Sydney' 'kiss'>><br>
+      <</if>>
+    </span>
     <<loveicon>>
     <<lanLink ['Spend some time alone with Sydney (0:05)', '与悉尼单独待一会儿 (0:05)'] 'Deadwood Reblooms Sirris Estate Sydney Privacy'>>
       <<pass 5>>
@@ -1247,35 +1274,6 @@
   <</lanLink>>
 <</if>>
 
-:: Deadwood Reblooms Sirris Estate Sydney Kiss
-<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
-<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-<<language>>
-  <<option 'EN'>>
-    You sit close and kiss Sydney. <<He>> takes your hand, waiting until you draw nearer before kissing you again.
-    <br><br>
-    <<if _sydneyStatus.includes('pure')>>
-      "<span class='teal'>I'm glad you came here with me</span>," <<he>> says. <<He>> leaves <<his>> hand in yours.
-    <<elseif _sydneyStatus.includes('corrupt')>>
-      Sydney smiles against your lips. "<span class='lewd'>I was wondering when you'd do that.</span>" <<He>> listens for footsteps, then kisses you once more.
-    <<else>>
-      Sydney glances at the door and laughs quietly. "I thought I'd be more nervous."
-    <</if>>
-  <<option 'CN'>>
-    你挨着悉尼坐下，吻了<<him>>。<<He>>握住你的手，等你靠近，才又回吻过来。
-    <br><br>
-    <<if _sydneyStatus.includes('pure')>>
-      “<span class='teal'>我很高兴你陪我来这里。</span>”<<he>>说，仍握着你的手。
-    <<elseif _sydneyStatus.includes('corrupt')>>
-      悉尼贴着你的嘴唇笑了。“<span class='lewd'>我还在想，你什么时候才会亲我。</span>”<<He>>听了听门外的脚步声，又吻了你一次。
-    <<else>>
-      悉尼瞥了眼房门，轻声笑道。“我还以为自己会更紧张呢。”
-    <</if>>
-<</language>>
-<<glove>>
-<br><br>
-<<getouticon>><<lanLink ["Continue","继续"] 'Deadwood Reblooms Sirris Estate Sydney Room'>><</lanLink>>
-
 :: Deadwood Reblooms Sirris Estate Sydney Privacy
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
@@ -1291,9 +1289,9 @@
     <</if>>
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      "<span class='teal'>We can take our time</span>," <<he>> says. <<He>> watches your face, waiting for you to decide.
+      Sydney straightens the stack of prayer notes by habit before sitting beside you, <<his>> shoulders tight with earnest guilt. "<span class='teal'>We can take our time,</span>" <<he>> whispers, glancing toward the door. <<if _sirris_at_estate>>"<span class='teal'>I know <<nnpc_Mum 'Sirris'>> trusts us up here, so I want to be careful.</span>"<<else>>"<span class='teal'>Even when the house is empty, I still feel like I ought to behave.</span>"<</if>>
     <<elseif _sydneyStatus.includes('corrupt')>>
-      Sydney sets a book aside. "<span class='teal'>It's easier to talk up here.</span>" <<He>> smiles and waits for your answer.
+      Sydney nudges the temple texts off the edge of the bed and leans in close, watching your reaction. "<span class='lewd'>The latch on this door isn't even locked,</span>" <<he>> murmurs with a knowing smile. <<if _sirris_at_estate>>"<span class='lewd'><<nnpc_Mum 'Sirris'>> is right below these floorboards. Doesn't that make you want to see how far we can push it?</span>"<<else>>"<span class='lewd'>You didn't come up to my room just to sit and read, did you?</span>"<</if>>
     <<else>>
       "I wanted a little more time with you," <<he>> admits, leaving <<his>> hand in yours.
     <</if>>
@@ -1307,9 +1305,9 @@
     <</if>>
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      “<span class='teal'>我们可以慢慢来。</span>”<<he>>说，望着你的脸，等你自己做决定。
+      悉尼习惯性地先把祷文笔记码齐，才在你身边坐下，肩头带着几分认真的局促。“<span class='teal'>我们可以慢慢来，</span>”<<he>>压低声音，朝门外看了一眼。<<if _sirris_at_estate>>“<span class='teal'><<nnpc_Mum 'Sirris'>>信任我们才让我们上楼，我不想辜负这份信任。</span>”<<else>>“<span class='teal'>就算家里没人，我还是总觉得不该太放肆。</span>”<</if>>
     <<elseif _sydneyStatus.includes('corrupt')>>
-      悉尼把一本书放到旁边。“<span class='teal'>在这里说话更自在些。</span>”<<He>>笑着等你回答。
+      悉尼顺手把神殿的书推到床边，倾身靠过来，饶有兴味地看着你的反应。“<span class='lewd'>这扇门连插销都没扣上呢，</span>”<<he>>勾起嘴角低声道。<<if _sirris_at_estate>>“<span class='lewd'><<nnpc_Mum 'Sirris'>>就在楼板底下。这样反而更让人想试试，我们到底能做到哪一步，不是吗？</span>”<<else>>“<span class='lewd'>你跟我上楼，总不会只是想坐着看书吧？</span>”<</if>>
     <<else>>
       “我还想和你单独待一会儿。”<<he>>说，没有松开你的手。
     <</if>>

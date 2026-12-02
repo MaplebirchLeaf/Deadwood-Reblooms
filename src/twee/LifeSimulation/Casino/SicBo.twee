@@ -41,10 +41,25 @@
     </section>
   <</for>>
   </div>
+  <<if $daily.deadwoodSicBoTell is 'small' or $daily.deadwoodSicBoTell is 'big'>>
+    <p class='poker-summary'>
+      <<lanSwitch 'Wrist read (next roll): ' '手腕破绽（下一把）：'>>
+      <span class='gold'><<if $daily.deadwoodSicBoTell is 'small'>><<lanSwitch 'Small (4–10)' '小（4–10）'>><<else>><<lanSwitch 'Big (11–17)' '大（11–17）'>><</if>></span>
+    </p>
+  <</if>>
   <div class='poker-controls'>
   <<if $_dice_game.canRoll>>
     <<lanLink ['Roll (0:01)', '开骰 (0:01)'] 'Deadwood Reblooms Casino Sic Bo'>>
-      <<if maplebirch.get('LifeSimulation').casino.sicBo.roll()>><<pass 1>><</if>>
+      <<set $_tell to ($daily.deadwoodSicBoTell is 'small' or $daily.deadwoodSicBoTell is 'big') ? $daily.deadwoodSicBoTell : undefined>>
+      <<if maplebirch.get('LifeSimulation').casino.sicBo.roll($_tell)>>
+        <<if $_tell>><<set $daily.deadwoodSicBoTell to 'used'>><</if>>
+        <<pass 1>>
+        <<if $_dice_game.state.payout gt $_dice_game.state.stake>>
+          <<set $daily.deadwoodSicBoStreak to ($daily.deadwoodSicBoStreak || 0) + 1>>
+        <<elseif $_dice_game.state.payout lt $_dice_game.state.stake>>
+          <<set $daily.deadwoodSicBoStreak to 0>>
+        <</if>>
+      <</if>>
     <</lanLink>>
   <<else>><span class='blue'><<lanSwitch 'Place bets you can cover before the dice are rolled.' '请先放置赌注，并确保筹码足以支付。'>></span><</if>>
   <<if $_dice_game.stake gt 0>>
@@ -63,9 +78,9 @@
 <<for _dice_value range maplebirch.get('LifeSimulation').casino.options.blackjack.bets>><<set _dice_amounts['£' + _dice_value / 100] to _dice_value>><</for>>
 <<language>>
   <<option 'EN'>>
-    Three dice rattle beneath a covered bowl. The dealer holds a hand above the layout until the last guest pulls back their chips. "No more bets." Conversations break off as the cover rises. Nobody here has to wait for a turn to place a bet.
+    Three dice rattle beneath a covered bowl. The dealer—a brisk, sharp-eyed regular with calloused knuckles—taps the brass rim and holds a hand above the layout until the last guest pulls back their chips. "No more bets. Small, big, or chasing triples, put it where you mean it." Conversations break off as the cover rises. Nobody here has to wait for a turn to place a bet.
   <<option 'CN'>>
-    三颗骰子在骰盅下碰撞作响。荷官把手悬在赌桌上方，直到最后一名客人收回拨弄筹码的手。“买定离手。”骰盅揭开时，交谈声戛然而止。在这张桌边，下注不必轮流等待。
+    三颗骰子在骰盅下碰撞作响。荷官是个手脚麻利、眼神尖的老手，指节上带着薄茧。他敲了敲铜边盅盖，把手悬在赌桌上方，直到最后一名客人收回拨弄筹码的手。“买定离手。押大押小还是追豹子，放稳了别犹豫。”骰盅揭开时，交谈声戛然而止。在这张桌边，下注不必轮流等待。
 <</language>><br><br>
 <div id='deadwood-reblooms-sic-bo'>
   <<deadwood-reblooms-sic-bo-stage>>
@@ -77,11 +92,32 @@
     <span class='green'><<lanSwitch 'Net win: ' '净赢：'>><<printmoney `_dice_game.state.payout - _dice_game.state.stake`>></span>
   <<elseif _dice_game.state.payout lt _dice_game.state.stake>>
     <span class='red'><<lanSwitch 'Net loss: ' '净亏：'>><<printmoney `_dice_game.state.stake - _dice_game.state.payout`>></span>
-  <<else>><span class='blue'><<lanSwitch 'Your stakes came back.' '取回了投入的筹码。'>></span><</if>><br><br>
+  <<else>><span class='blue'><<lanSwitch 'Your stakes came back.' '取回了投入的筹码。'>></span><</if>><br>
+  <span class='grey'>
+  <<if _dice_game.state.dice[0] is _dice_game.state.dice[1] and _dice_game.state.dice[1] is _dice_game.state.dice[2]>>
+    <<lanSwitch 'A triple! Someone along the rail groans as the dealer sweeps the big-and-small bets clean, eyes flicking straight to the triple boxes.' '开了豹子！桌边有人低声叹气，荷官利落地扫走大小单双的筹码，目光随即落向豹子格。'>>
+  <<elseif _dice_game.state.payout - _dice_game.state.stake gte 10000>>
+    <<lanSwitch 'The dealer slides a heavy stack of chips across the felt without blinking. "Clean call. Let us see if you can do it twice."' '荷官眼皮都没眨一下，直接把一叠厚筹码推到你面前。“眼光够准。看看下把还能不能这样。”'>>
+  <<elseif _dice_game.state.stake gte 10000 and _dice_game.state.payout lt _dice_game.state.stake>>
+    <<lanSwitch 'A heavy stake disappears into the rack. The dealer gives a curt nod. "Big bets cut both ways."' '一注大筹码进了台面钱槽。荷官简短地点了下头。“大注从来都是双刃剑。”'>>
+  <<elseif $daily.deadwoodSicBoStreak gte 3 and _dice_game.state.payout gt _dice_game.state.stake>>
+    <<lanSwitch 'Three winning rolls in a row. Two bystanders lean over your shoulder to copy your next placement, and the dealer lingers a beat on the cup.' '连赢三把了。旁边两个看客凑过来看你下一把怎么摆，荷官按在骰盅上的手也多停了半拍。'>>
+  <<elseif $daily.deadwoodSicBoStreak is 2 and _dice_game.state.payout gt _dice_game.state.stake>>
+    <<lanSwitch 'Two straight hits. The dealer raises a brow while paying out. "Hot hand tonight."' '连中两局。荷官一边赔付一边挑了挑眉。“今晚手气不错。”'>>
+  <<elseif _dice_game.state.payout gt _dice_game.state.stake>>
+    <<lanSwitch 'The dealer rakes the losing chips in one smooth sweep and pushes your winnings forward.' '荷官顺手收走输掉的筹码，把你赢的那份推了过来。'>>
+  <<elseif _dice_game.state.payout lt _dice_game.state.stake>>
+    <<lanSwitch '"House takes it," the dealer says flatly, already resetting the bowl for the next call.' '“庄家收。”荷官语气平淡，手已经重新扣住了骰盅。'>>
+  <</if>>
+  </span><br><br>
 <</if>>
   </div>
   <div id='deadwood-reblooms-sic-bo-layout'><<deadwood-reblooms-sic-bo-layout>></div>
 </div><br>
+<<icon 'casino/dice/6.png'>><<lanLink ["Watch the dealer's wrist (0:02)", '盯紧荷官摇盅的手腕 (0:02)'] 'Deadwood Reblooms Casino Sic Bo Observe'>><<pass 2>><</lanLink>><br>
+<<if hasSexStat('promiscuity', 1)>>
+  <<loveicon>><<lanLink ['Lean over the rail and tease the dealer (0:03)', '倚在桌沿冲荷官挑逗几句 (0:03)'] 'Deadwood Reblooms Casino Sic Bo Flirt'>><<pass 3>><</lanLink>><<promiscuous1>><br>
+<</if>>
 <<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Sic Bo Rules'>><</lanLink>><br><br>
 <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Life Simulation Casino'>>
   <<set $LifeSimulation.casino.sic_bo.bets to {}>>
@@ -98,4 +134,49 @@
       桌上的赔率表示净赢倍数，中奖的赌注另退本金。可以同时押多个不同位置，各注分别结算，不另抽水。赔率高的位置并不会更容易中奖。
   <</language>>
 <br><br>
+<<getouticon>><<lanLink ['Return to the table', '返回骰宝桌'] 'Deadwood Reblooms Casino Sic Bo'>><</lanLink>><br>
+
+:: Deadwood Reblooms Casino Sic Bo Observe
+<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
+<<if $skulduggery gte 200 and !$daily.deadwoodSicBoTell>>
+  <<set $daily.deadwoodSicBoTell to either('small', 'big')>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You stand slightly to the side and watch the dealer's wrist instead of the layout. The first shake is sharp to lift the dice off the felt; the last two are shorter, letting them drop rather than tumble.<br><br>
+    <<if $skulduggery gte 200>>
+      <<if $daily.deadwoodSicBoTell is 'used'>>
+        The dealer has already tightened his grip and changed his cadence. You will not get another clean read off that wrist today.
+      <<else>>
+        You catch the faint difference between a flat click and a bounce against the rim. On the final drop, his thumb drags a fraction longer on the brass lip, nudging the next cup toward <<if $daily.deadwoodSicBoTell is 'small'>><span class='gold'>Small (4–10)</span><<else>><span class='gold'>Big (11–17)</span><</if>>.
+      <</if>>
+    <<else>>
+      Before you can make much of the rhythm, the dealer meets your eyes for half a second and taps the lid twice. "Eyes on your chips, friend."
+    <</if>>
+  <<option 'CN'>>
+    你往旁边让了半步，没有盯桌面，而是去看荷官摇盅的手腕。第一下晃得重，是把骰子震离台面，后两下则收得很短，让骰子顺势落底，不再乱撞。<br><br>
+    <<if $skulduggery gte 200>>
+      <<if $daily.deadwoodSicBoTell is 'used'>>
+        荷官已经换了握盅的力道和节奏，今天很难再从那只手腕上看出第二个破绽了。
+      <<else>>
+        你能分辨出骰子平落和撞上盅壁那一点细微的差别。最后一落时，他拇指在铜边上多压了半拍，下一把的落点明显偏向<<if $daily.deadwoodSicBoTell is 'small'>><span class='gold'>小（4–10）</span><<else>><span class='gold'>大（11–17）</span><</if>>。
+      <</if>>
+    <<else>>
+      还没等你摸出规律，荷官就抬眼看了你半秒，指节在盅盖上轻叩两下。“看自己的筹码，朋友。”
+    <</if>>
+<</language>><br><br>
+<<if !$daily.deadwoodSicBoRead>><<set $daily.deadwoodSicBoRead to 1>><<awareness 1>><<gawareness>><</if>><<stress -1>><<lstress>><br><br>
+<<getouticon>><<lanLink ['Return to the table', '返回骰宝桌'] 'Deadwood Reblooms Casino Sic Bo'>><</lanLink>><br>
+
+:: Deadwood Reblooms Casino Sic Bo Flirt
+<<run maplebirch.get('LifeSimulation').casino.enter()>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You lean forward over the padded rail, resting your chin on one hand while your fingers trace the edge of the betting box. "That wrist must get tired. Need someone to hold the cup for you?"<br><br>
+    The dealer pauses with one hand on the brass rim, looking you up and down before letting out a short, amused breath. "House rules say nobody touches the bowl but me. Keep talking like that, though, and you might put the rest of the table off their bets." A couple of players down the rail glance over, grinning.
+  <<option 'CN'>>
+    你伏在包边桌沿上，一只手托着下巴，指尖轻轻点着下注格的边线。“一直这么摇手腕不累吗？要不要找人替你扶会儿盅？”<br><br>
+    荷官按在铜边上的手停了一下，上下打量你一眼，随即低笑了一声。“规矩上，这盅只能我碰。不过你再这么说下去，整桌客人怕是都要分心下错注了。”桌边几个客人跟着看过来，嘴角都挂着笑。
+<</language>><br><br>
+<<if !$daily.deadwoodSicBoFlirt>><<set $daily.deadwoodSicBoFlirt to 1>><<control 1>><<gcontrol>><</if>><<arousal 100>><<garousal>><<stress -2>><<lstress>><br><br>
 <<getouticon>><<lanLink ['Return to the table', '返回骰宝桌'] 'Deadwood Reblooms Casino Sic Bo'>><</lanLink>><br>

@@ -2,7 +2,13 @@ You can plant fruit trees in three places; pick one near somewhere you visit oft
 
 - **Numbers & calls**:
   - **Alex**: swap numbers at the orchard, after the kiss at the farm, or while cuddling at the desk as partners. If Alex says “I've just sat down” when you call, head to the cottage during that break—there's a spot for you under the tree. When a farm order is due, Alex may also ring to tell you where to take the fruit.
-  - **Remy & Mason**: Remy exchanges numbers by the riding school rail, and Mason while resting by the lake (you can ask Mason later whether the lake has frozen).
+  - **Mason**: Exchange numbers while resting by the lake (you can ask Mason later whether the lake has frozen).
+
+### Beekeeping
+
+Once you're helping out at the farm, ask Alex about bees while there's time to talk. Setting up a hive costs £15 and takes 45 minutes. If you have a wild honeycomb, a little of its wax brings a swarm in sooner and the comb can still be used for cooking. Clear the brambles to give the wildflowers room and help the bees settle and fill their combs faster. Once the first hive is full and the flowers are established, you can spend £15 on a second hive and leave that batch of honey for the bees when you split the colony.
+
+Select a hive to check it or collect honey. Each has its own batch. Take 50 spoonfuls and it fills again in about four days, or take 90 and give the colony about eight days to rebuild its stores. The flower strip takes a day off either wait. When both are full, you can take 50 from each in one visit. Production pauses over autumn and winter, and hives stay closed in wet weather or below freezing. A path connects the hives to the farm orchard, where established colonies help mature trees set a little more fruit in spring.
 
 ### Unlock an orchard
 
@@ -105,30 +111,6 @@ With Finance and a debit card, authorise **bank wage renewal** and a **morning d
 ### The old sluice
 
 Once all nine fields are irrigated, walk from Farmland in daylight (avoid storms and attacks). Bring a rod for normal fishing; tench bite here and on the moor (common in spring/summer, favour worms) and can be cooked in Alex's kitchen as [braised tench](#deadwood-reblooms-guide-LifeSimulation) with onion and oil.
-
-### Remy: begin at the riding school
-
-With Orchard enabled, choose **Approach Remy** at the riding school by day (avoid closing, combat and emergencies). After 3 ordinary conversations, Remy joins Important People on Social; agree to date before selecting as a love interest.
-
-1. **Ordinary conversation**: 10 minutes once daily on teaching/care (confronting farm conflict, the mask or captivity does not count).
-2. **Daily gift**: one stocked dish or surplus fruit daily; scones are a favourite.
-3. **Time alone**: after 3 conversations and 20 affection, arrive early for 45 minutes once daily (tea indoors, or fence walk outside winter without rain/snow).
-4. **Dating**: after ≥5 conversations, 2 dates and 30 affection, discuss dating explicitly; agreement lets you select Remy on Attitudes.
-
-Once familiar, spend 15 minutes daily resting, checking tack or reviewing lessons. While dating after 2 dates, have a pasture picnic outside winter without rain/snow. Breakups need confirmation (removes love interest; ordinary chat and food gifts continue).
-
-### Visiting Remy's house
-
-After starting an ordinary relationship, visit at night after the riding school closes and ask the guard to announce you, finishing before 23:00 (leave ≥20 minutes).
-
-- **Restrictions**: blocked after a refusal, during security alert, while at your banquet or when either is in labour.
-- **Activities**: keep company in the drawing room (also relieves stress), talk work in the study, or ask Remy to leave Alex alone after learning of the farm conflict; shares the riding school's once-daily activity and adds 1 affection.
-
-### Captivity route and farm conflict
-
-- **Captivity route**: call Remy back after a captive visit to ask questions or end a relationship. Ask Remy to stay 5 more minutes once daily (+20 attachment, +1 affection, +2 obedience); at 50 attachment, 60 original obedience and 25 affection, choosing to stay grants **Stockholm Syndrome: Remy** and love-interest eligibility.
-- **Tell Alex**: tell Alex about your contact with Remy in the farm orchard; Alex responds and trust may change.
-- Remy's relationship expansion draws on the original Remy Love Mod made available by 查查查茶子.
 
 ### Ghostbrew and Wolfbrew
 

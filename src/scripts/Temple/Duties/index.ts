@@ -28,6 +28,7 @@ export default function TempleDuties(core: typeof maplebirch): void {
         }
       ],
       'Temple Scriptorium': [{ src: '<<temple_scriptorium_leave_options>>', applybefore: '<<deadwood-reblooms-temple-archive-reading "scriptorium">>', expected: 1 }],
+      'Temple Prayer Entrance': [{ src: '<<if $historytrait gte 3>>', applybefore: '<<deadwood-reblooms-temple-priest-prayer>>', expected: 1 }],
       'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-shift "blankets">><<deadwood-reblooms-temple-field-quarters>>\n', expected: 1 }],
       'School Library': [{ src: '<<projectoptions>>', applybefore: '<<if $sydneySeen?.includes("library")>><<deadwood-reblooms-temple-field-invite "Sydney" "library">><</if>>\n', expected: 1 }],
       "Robin's Room Entrance": [
@@ -38,10 +39,6 @@ export default function TempleDuties(core: typeof maplebirch): void {
           expected: 1
         }
       ]
-    },
-    widgetPassage: {
-      // 普通店内菜单已通过原版日程与强制剧情判断，再添加咨询入口。
-      'Gwylan Widgets': [{ src: '<<gwylanOptionsClothing>>', applyafter: '<<deadwood-reblooms-temple-case-gwylan-link>>', expected: 1 }]
     }
   });
 }

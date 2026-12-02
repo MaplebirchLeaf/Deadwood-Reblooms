@@ -69,8 +69,6 @@ export interface GymState {
   expires_at: number;
   /** 当日已完成的锻炼次数，用于限制收益。 */
   sessions_today: number;
-  /** 当日是否已洗过澡，避免重复结算清洁度。 */
-  washed_today: boolean;
   /** 当日进行中的项目，空串表示未选择。 */
   activity: '' | 'weights' | 'run' | 'stretch' | 'deck-run';
   /** 多伦的健身房日程：当天只决定一次是否出现，互动也只结算一次。 */
@@ -111,7 +109,7 @@ export interface PoolPartyState {
 
 // 模块 LifeSimulation 的存档结构，对应 V.LifeSimulation。
 export interface LifeSimulationState {
-  lake_watch_night: number;
+  lake_watch_night?: number;
   body_growth: BodyGrowthState;
   casino: CasinoState;
   /** 历史课题的进度与证据结果。 */
@@ -127,7 +125,6 @@ export interface LifeSimulationState {
 
 // 项目进度和证据结果都写入 V.LifeSimulation，重新读档后直接恢复当前阶段。
 export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
-  lake_watch_night: -1,
   body_growth: DEFAULT_BODY_GROWTH,
   casino: DEFAULT_CASINO_STATE,
   partner_medicine: { doses: {} },
@@ -154,7 +151,6 @@ export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
     membership: 'none',
     expires_at: 0,
     sessions_today: 0,
-    washed_today: false,
     activity: '',
     doren_checked_day: -1,
     doren_present: false,

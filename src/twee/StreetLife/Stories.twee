@@ -82,7 +82,7 @@
     <</if>>
     <<if _story_choice_action.gain gt 0>><span class='green'> | + <<lanSwitch 'Crew experience' '同伙经验'>></span><</if>>
     <<if _story_choice_action.bond gt 0>><span class='green'> | + <<lanSwitch 'Familiarity' '默契'>></span><</if>>
-    <<if _story_choice_action.crime gt 0>><span class='red'> | <<lanSwitch 'Crime (trespassing)' '犯罪（非法侵入）'>></span><</if>><br>
+    <<if _story_choice_action.crime gt 0>><span class='red'> | <<lanSwitch 'Crime (trespassing)' '犯罪（非法侵入）'>></span><<elseif _story_choice_id is 'mickey' and _story_choice_key is 'ledger'>><span class='gold'> | +£40</span><span class='red'> | <<lanSwitch 'Street heat' '风声走漏'>></span><</if>><br>
   <</capture>>
   <<if !_story_choice_heist.crewReady>>
     <span class='blue'><<lanSwitch 'Arrange an available scout and carrier first. You can discuss the crew at the pub.' '先安排好能够参加的侦察员与搬运员，可在酒馆商量人手。'>></span><br>
@@ -143,6 +143,10 @@
   <</if>>
   <<if _story_act_action.kind is 'settle'>>
     <<set _story_act_outcome to _story_act_chain.outcomes[_story_act_record.outcome], _story_act_record.paid to _story_act_outcome.payment>>
+    <<if _story_act_id is 'mickey' and _story_act_key is 'ledger'>>
+      <<set _story_act_record.paid += 4000, _story_act_record.report to 'ledger'>>
+      <<crimeUp 150 'petty'>><<stress 4>><<npcincr Landry love 1>>
+    <</if>>
     <<money _story_act_record.paid>>
     <<set _story_act_street.reputation += _story_act_outcome.reputation>>
     <<if _story_act_id is 'landry'>><<npcincr Landry love _story_act_outcome.favour>><<elseif _story_act_id is 'wren'>><<npcincr Wren love _story_act_outcome.favour>><</if>>
@@ -179,7 +183,7 @@
     <<set _story_result_outcome to _story_result_work.terms.chains[_story_result_id].outcomes[_story_result_record.outcome]>>
     <span class='green'><<lanSwitch _story_result_outcome.name[0] _story_result_outcome.name[1]>></span><br>
     <<lanSwitch _story_result_outcome.text[0] _story_result_outcome.text[1]>>
-    <<if _story_result_id is 'landry' and _story_result_outcome.favour gt 0>><<glove 'Landry'>><<elseif _story_result_id is 'wren' and _story_result_outcome.favour gt 0>><<glove 'Wren'>><<elseif _story_result_id is 'mickey' and _story_result_record.choice is 'police'>><<glove 'Grant'>><</if>><br>
+    <<if _story_result_id is 'landry' and _story_result_outcome.favour gt 0>><<glove 'Landry'>><<elseif _story_result_id is 'wren' and _story_result_outcome.favour gt 0>><<glove 'Wren'>><<elseif _story_result_id is 'mickey'>><<if _story_result_record.report is 'ledger'>><<glove 'Landry'>><</if>><<if _story_result_record.choice is 'police'>><<glove 'Grant'>><</if>><</if>><br>
     <<lanSwitch 'Your payment / expenses: ' '你的报酬／支出：'>><span class='gold'><<printmoney _story_result_record.paid>></span> / <span class='gold'><<printmoney _story_result_record.spent>></span><br>
   <</if>>
 <</widget>>

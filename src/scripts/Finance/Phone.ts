@@ -1,5 +1,4 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/finance/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
@@ -41,7 +40,7 @@ export default function Phone(core: typeof maplebirch): void {
       form.querySelector('[role="status"]')!.replaceChildren(Wikifier.wikifyEval(`<<deadwood-reblooms-finance-result '${result}'>>`));
     }
   });
-  phone.contacts.add(scripts, {
+  phone.contacts.add({
     Adrian: {
       name: '阿德里安',
       questions: ['desk', 'chat'],

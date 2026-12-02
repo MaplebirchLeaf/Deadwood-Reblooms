@@ -7,6 +7,7 @@
     <<set _dutyOffice to false>>
     <<set _dutyToday to false>>
     <<set _dutyReport to false>>
+    <<set _duty_next_needed to 0, _duty_shifts_left to 0, _duty_case_ready to false, _duty_priest_vigil to false>>
     <<exit>>
   <</if>>
   <<silently>>
@@ -39,15 +40,31 @@
     <<if $Temple.duties.duties is 0 and !Object.keys($Temple.duties.reports).length and !$Temple.duties.rewards.length>>
       <<set _dutyNext to ''>>
     <</if>>
-    <<set _roofReady to $Temple.duties.archive.roof gte 0 and Time.days gte $Temple.duties.archive.roof>>
-    <<set _shelvesReady to $Temple.duties.archive.shelves gte 0 and Time.days gte $Temple.duties.archive.shelves>>
-    <<set _studyMinutes to (_roofReady and _shelvesReady ? 20 : 30) - ($Temple.duties.archive.sorted gte 3 ? 5 : 0)>>
     <!-- 首次如实完成后保留资历，后续回访的退出与失败不撤销。 -->
     <<set _dutyTrained to $Temple.duties.rewards.includes('roots')>>
     <<set _dutyFieldwork to $Temple.duties.rewards.includes('crate')>>
+    <<set _duty_next_needed to _dutyNext is 'roots' ? 2 : _dutyNext is 'crate' ? 4 : _dutyNext is 'ritual' ? 6 : 0>>
+    <<set _duty_shifts_left to _duty_next_needed gt 0 and !$Temple.duties.rewards.includes(_dutyNext) and !$Temple.duties.reports[_dutyNext] ? Math.max(0, _duty_next_needed - $Temple.duties.duties) : 0>>
+    <<set _duty_case_ready to false>>
+    <<if _dutyNext is 'echo'>>
+      <<set _duty_case_ready to true>>
+    <<elseif _dutyNext is 'roots'>>
+      <<set _duty_case_ready to _duty_senior and _duty_shifts_left is 0>>
+    <<elseif _dutyNext is 'crate'>>
+      <<set _duty_case_ready to _duty_senior and _dutyTrained and _duty_shifts_left is 0>>
+    <<elseif _dutyNext is 'ritual'>>
+      <<set _duty_case_ready to _duty_senior and _dutyFieldwork and _duty_shifts_left is 0>>
+    <</if>>
     <<set _duty_bishop to _dutySafe and _duty_senior and $temple_cloister_progress gte 1 and $Temple.duties.enrolled and Boolean($per_npc?.bishop)
       and ($temple_confessor_intro or ['accepted', 'reported'].includes($Temple.duties.bishop) or $Temple.duties.manor isnot 'none')>>
   <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-priest-prayer'>>
+  <<if $temple_rank is 'priest' and $temple_garden lt 100 and $temple_quarters lt 100>>
+    <span class="green"><<lanSwitch `"The grounds could still use tending," <<he>> says, bowing <<his>> head slightly, "though a <<priest>> needs no leave from me to enter."` `"院子虽还需要打理，"<<he>>微微垂首，"但以司祭的身份，不必等我放行。"`>></span><br><br>
+    <<templeicon "pray">><<lanLink ['Pray (1:00)', '祈祷 (1:00)'] 'Temple Prayer Enter'>><</lanLink>><br>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-duty-action' 'container'>>
@@ -174,10 +191,6 @@
       <</lanLink>>
       <br>
     <</if>>
-    <<icon 'temple/records-room.png'>>
-    <<lanLink ['Visit the old records room', '去旧资料室'] 'Deadwood Reblooms Temple Archive'>>
-    <</lanLink>>
-    <br>
     <<if _dutyReport>>
       <<socialiseicon 'ask'>>
       <<lanLink ['Report to Jordan', '向约旦汇报'] 'Deadwood Reblooms Temple Report'>>
@@ -195,11 +208,24 @@
       <</if>>
       <br>
     <<elseif !$Temple.duties.case and _dutyNext and !$Temple.duties.reports[_dutyNext]>>
-      <<socialiseicon 'ask'>>
-      <<lanLink ['Ask what needs investigating', '询问需要调查的事情'] 'Deadwood Reblooms Temple Case Brief'>>
-      <</lanLink>>
-      — <<deadwood-reblooms-temple-case-title _dutyNext>>
-      <br>
+      <<if _duty_case_ready>>
+        <<socialiseicon 'ask'>>
+        <<lanLink ['Ask what needs investigating', '询问需要调查的事情'] 'Deadwood Reblooms Temple Case Brief'>>
+        <</lanLink>>
+        — <<deadwood-reblooms-temple-case-title _dutyNext>>
+        <br>
+      <<else>>
+        <span class='lblue'>
+          <<if _dutyNext is 'roots' and !_duty_senior and _duty_shifts_left gt 0>>
+            <<lanSwitch `['Jordan expects you to pass the vigil and complete ' + _duty_shifts_left + ' more daily ' + (_duty_shifts_left is 1 ? 'shift' : 'shifts') + ' before entrusting: ', '约旦希望你先通过守夜试炼，并再完成 ' + _duty_shifts_left + ' 次日常值班，之后才会托付：']`>>
+          <<elseif _dutyNext is 'roots' and !_duty_senior>>
+            <<lanSwitch 'Jordan reserves outside investigations for members who have completed the vigil: ' '约旦只把外勤调查托付给已通过守夜试炼的成员：'>>
+          <<else>>
+            <<lanSwitch `['Jordan expects ' + _duty_shifts_left + ' more daily ' + (_duty_shifts_left is 1 ? 'shift' : 'shifts') + ' before entrusting: ', '约旦希望你再完成 ' + _duty_shifts_left + ' 次日常值班，之后才会托付：']`>>
+          <</if>>
+          <<deadwood-reblooms-temple-case-title _dutyNext>>
+        </span><br>
+      <</if>>
     <</if>>
     <<for _retryId range ['echo', 'roots', 'crate', 'ritual']>>
       <<deadwood-reblooms-temple-case-availability _retryId true>>
@@ -263,9 +289,9 @@
 <</if>>
 <<language>>
   <<option 'EN'>>
-    A ring of keys rests on the duties book. Jordan looks up from a note left by the last shift. "Ah, my child. If you have a moment, would you see what still needs doing?" The <<nnpc_title 'Jordan'>> turns the book towards you.
+    A ring of keys rests beside a worn ledger. Jordan looks up from <<nnpc_his 'Jordan'>> prayers and offers you a gentle smile. "Ah, <<sister>>. The sanctuary always has more tending than hands to spare. Would you see what still needs doing today?" <<He>> turns the open book towards you.
   <<option 'CN'>>
-    职务簿上搁着一串钥匙。约旦正看上一班留下的便条，见你来了，便抬起头。“啊，孩子。你若有空，能帮我看看还有哪些活没做完吗？”说着便把簿子转向你。
+    一串钥匙搁在翻旧了的簿子旁。约旦从祈祷中抬起头，温和地朝你笑了笑。“啊，<<print $player.gender_appearance is 'm' ? '弟兄' : '姊妹'>>。圣所的琐事总是比人手多。今天若有空，能帮我看看还有哪些活要照料吗？”<<He>>把翻开的簿子转向你。
 <</language>>
 <br><br>
 <<deadwood-reblooms-card 'Duties book' '职务簿'>>
@@ -285,9 +311,9 @@
 <<set $soup_kitchen_known to 1>>
 <<language>>
   <<option 'EN'>>
-    Jordan points to two entries. "The blankets are upstairs, child. River needs someone to count bowls next door when the soup kitchen opens at six." A tray of sooty lamps waits beside the book. "Or you could give me a hand with these."
+    Jordan's fingers trace two lines on the page. "The blankets upstairs still need airing, <<sister>>. And River could use a steady pair of hands counting bowls when the soup kitchen opens at six." <<He>> glances at a tray of sooty vigil lamps waiting beside the hearth. "Or, if you'd rather stay close to the hall, these lamps keep the sanctuary lit through the night."
   <<option 'CN'>>
-    约旦指了指簿上的两行字。“孩子，要晾的毯子在楼上。隔壁施粥处六点开门，瑞沃缺个人帮忙点碗。”簿子旁搁着一盘熏黑的灯。“或者，留下来搭把手？”
+    约旦的手指停在纸页的两行字上。“楼上的毯子还得晾一晾，孩子。隔壁施粥处六点开门，瑞沃那边也需要个细心的人帮忙清点碗碟。”<<He>>又看了一眼炉边那盘熏黑的守夜灯。“或者你愿意留在厅里搭把手，替圣所添满夜里的灯火。”
 <</language>>
 <br><br>
 <<templeicon 'altar'>>
@@ -334,7 +360,7 @@
     <<option 'EN'>>
       <<switch $Temple.duties.note>>
         <<case 'joined'>>
-          Jordan adds your name to the duties book. "Come when you're free. Keep school and your other commitments in order." <<nnpc_He 'Jordan'>> gives you the key to the old records room. "Take a handover with the attendant first. They'll show you what needs doing."
+          Jordan writes your name carefully in the book and folds <<nnpc_his 'Jordan'>> hands. "Come only when your studies and other duties allow, <<sister>>. We would never wish to overburden you." <<nnpc_He 'Jordan'>> smiles gently. "The scriptorium holds our older plans and ledgers if you ever need them, and the attendants will show you the daily chores."
         <<case 'accounts'>>
           <<if _dutyAid?.signed_at != null>>
             The signed relief receipt is clipped to the kitchen list. You keep the food and blanket entries separate from the kitchenware count, then check the bowls still wrapped beside the door. The delivery is complete; some of it has not been shelved.
@@ -352,23 +378,12 @@
           <</if>>
           The attendant pays you and hangs the list by the linen cupboard.
       <<case 'lamps'>>
-        Soot comes away in strips. You trim the wicks and set a lamp aside when its base rocks on the table. Jordan strikes a match and watches the nearest wick catch. "That will see someone through a long night, child." The payment is tucked into the handover book.
-        <<case 'sorted'>>
-          <<switch $Temple.duties.archive.sorted>>
-            <<case 1>>You separate the first damp leaves with a thin knife. Their edges stay caught together until you ease them onto dry sheets. The page numbers are faint, but legible.
-            <<case 2>>This batch contains plans and folded delivery slips. You lay them flat and match the torn edges without filling any gaps in the writing.
-            <<default>>The last leaves are dry enough to handle. You number their sleeves and return the references to the bound volumes. A clerk finds the right page without having to empty the box.
-          <</switch>>
-          <<if $Temple.duties.rewards.includes('crate')>>You leave a slip marking the receipts you checked in the crate investigation.<</if>>
-        <<case 'funded'>>
-          Your payment and its purpose are written on the receipt. Jordan files the contractor's copy separately from the kitchen accounts. The work has been arranged; the completion date is recorded with the estimate.
-        <<case 'unpaid'>>
-          The payment could not be completed. The clerk leaves the agreement unsigned.
+        Soot comes away in strips. You trim the wicks and set a lamp aside when its base rocks on the table. Jordan strikes a match and watches the nearest flame catch. "A small light pushes back a great deal of dark, <<sister>>. Bless you." <<nnpc_He 'Jordan'>> tucks a modest stipend into your palm.
       <</switch>>
     <<option 'CN'>>
       <<switch $Temple.duties.note>>
         <<case 'joined'>>
-          约旦把你的名字添进职务簿。“有空时来。学校和其他事情，也要安排妥当。”<<nnpc_He 'Jordan'>>交给你旧资料室的钥匙。“先跟侍从接一班活吧。让对方告诉你，要做些什么。”
+          约旦认真地在簿上写下你的名字，合起双手。“等学业和其他事务都安顿好了再来，孩子。我们绝不愿让你太过劳累。”<<nnpc_He 'Jordan'>>温柔地笑了笑。“若要查旧图纸或旧账册，抄写室都收着。日常的杂务，侍从们也会领你上手。”
         <<case 'accounts'>>
           <<if _dutyAid?.signed_at != null>>
             签过字的救济收据夹在厨房清单上。你把食物、毯子与餐具的数量分栏核对，再清点仍包在门边的碗。东西已经送齐，只是有一部分还没入架。
@@ -386,18 +401,7 @@
           <</if>>
           侍从付清工钱，将清单挂在毯柜旁。
       <<case 'lamps'>>
-        黑灰一片片擦了下来。你剪齐灯芯，又挑出一盏底座不稳的灯。约旦划了根火柴，看着最近的灯芯燃起来。“有人要靠它熬过一整夜呢，孩子。”报酬夹在交接簿里。
-        <<case 'sorted'>>
-          <<switch $Temple.duties.archive.sorted>>
-            <<case 1>>你用薄刀一点点分开第一批湿纸，把粘连的边缘托到干纸上。页码很淡，还能辨认。
-            <<case 2>>这一批夹着图纸和折起的交货单。你将它们铺平，对好撕裂的边缘，留下字迹缺失的地方。
-            <<default>>最后一批纸页已经干到可以拿取。你给封套编号，把索引归回装订好的书里。侍从不用倒空整只箱子，便找到了要查的那页。
-          <</switch>>
-          <<if $Temple.duties.rewards.includes('crate')>>你留下一张纸条，标出货箱调查中核对过的收据。<</if>>
-        <<case 'funded'>>
-          收据上写着你支付的款项和用途。约旦把承包商的副本与厨房账簿分开放好。施工已经安排，完工日期也记在报价单上。
-        <<case 'unpaid'>>
-          付款未能完成。侍从把协议留着，没有签字。
+        黑灰一片片擦了下来。你剪齐灯芯，又挑出一盏底座不稳的灯。约旦划了根火柴，看着最近的火苗亮起。“一点微光，也能替人挡去不少夜里的寒意，孩子。愿主佑护你。”<<nnpc_He 'Jordan'>>将微薄的酬劳放进你掌心。
       <</switch>>
   <</language>>
   <<if ['accounts', 'blankets', 'lamps'].includes($Temple.duties.note) and $Temple.duties.duties is 1 and !$Temple.duties.reports.echo>>
@@ -425,9 +429,9 @@
   <<person1>>
   <<language>>
     <<option 'EN'>>
-      A clerk places a cup beside the fire. You put your things down slowly, then hold still while an older priest checks your hands. Jordan waits until your fingers have stopped shaking. "The doors can wait half an hour, child." Warm water loosens the ache in your fingers. You drink before taking the cup back.
+      An attendant places a warm cup beside the hearth. Jordan sits beside you while an older member tends your cuts, waiting until the tremor leaves your fingers. "The world's burdens will still be there in half an hour, <<sister>>. Let the sanctuary care for you too."
     <<option 'CN'>>
-      侍从在炉边放下一杯水。你慢慢放下手里的东西，让年长的司祭看看双手。约旦等到你的手指不再发抖，才开口：“那些门能等半小时，孩子。”热水让指间的酸痛松开了一些。你喝完，把杯子交回去。
+      侍从在炉火旁放下一杯热水。约旦陪在你身边，让年长的成员替你包扎伤口，直到你的指尖不再发抖才开口。“外面的重担半小时后还在，孩子。也容圣所照顾照顾你吧。”
   <</language>>
   <<lpain>>
   <<ltiredness>>

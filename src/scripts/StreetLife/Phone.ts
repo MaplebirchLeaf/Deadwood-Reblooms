@@ -1,16 +1,12 @@
-import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/street-life/phone.yaml';
-
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
   const street = core.get('StreetLife');
   if (!phone || !street) return;
-  const wrenAtPub = () => (Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk';
   const nextShift = () => street.bounties.state.freight_slip_day === Time.days - 1;
   const freightContact = () => (!street.bounties.busy && !street.heist.busy ? street.bounties.freightContact : undefined);
   const grantHasSlip = () => freightContact() === 'Grant' && street.stories.policeAvailable;
   const mickeyAround = () => !!V.per_npc?.hacker && V.mickeyPub >= 2 && ['ready', 'accepted', 'done'].includes(V.pubfame?.status);
-  phone.contacts.add(scripts, {
+  phone.contacts.add({
     Grant: {
       name: '格兰特',
       questions: ['case', 'chat'],
@@ -79,27 +75,11 @@ export default function Phone(core: typeof maplebirch): void {
         const job = street.stories.state.landry;
         return job.paused ? 'hold' : job.stage === 4 ? 'closed' : 'table';
       }
-    },
-    Wren: {
-      name: '伦恩',
-      reaction: Relationships.conversation,
-      questions: ['pub', 'chat'],
-      present: () =>
-        V.location === 'underground' &&
-        street.available &&
-        C.npc.Wren.state === 'active' &&
-        ['Smuggler Pub Wren', 'Smuggler Pub Wren Approach'].includes(V.passage) &&
-        V.NPCList[0]?.fullDescription === 'Wren' &&
-        wrenAtPub(),
-      reply: () => {
-        if (C.npc.Wren.state === 'active' && Time.hour >= 9 && Time.hour < 23) return wrenAtPub() ? 'there' : 'weekend';
-      }
     }
   });
   core.tool.inject({
     widgetPassage: {
-      'Widgets Pub': [{ src: '<<widget "landryoptions">>', applyafter: "\n\t<<deadwood-reblooms-phone-exchange 'Landry'>>", expected: 1 }],
-      'Wren Widgets': [{ srcmatch: /<<link \[\[[^|\]\r\n]+\|Smuggler Pub Wren Chat\]\]>>/, applybefore: "<<deadwood-reblooms-phone-exchange 'Wren'>>\n\t", expected: 1 }]
+      'Widgets Pub': [{ src: '<<widget "landryoptions">>', applyafter: "\n\t<<deadwood-reblooms-phone-exchange 'Landry'>>", expected: 1 }]
     }
   });
 }

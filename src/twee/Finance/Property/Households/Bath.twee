@@ -5,7 +5,7 @@
     <<option 'EN'>>
       The bathroom door is closed. You hear running water inside. <<= _bathing.partner>> is having a wash.
     <<option 'CN'>>
-      浴室的门关着，里面传来水声。<<print ({ Robin: '罗宾', Sydney: '悉尼', Kylar: '凯拉尔', Whitney: '惠特尼' })[_bathing.partner]>>正在洗澡。
+      浴室的门关着，里面传来水声。<<= maplebirch.auto(_bathing.partner)>>正在洗澡。
   <</language>><br><br>
   <<capture _bathing>>
   <<icon 'property/knock.png'>><<lanLink ['Knock (0:01)', '敲门 (0:01)'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'knock' _bathing.partner>><</lanLink>><br>
@@ -133,17 +133,61 @@
     <<else>>
     <<switch _bath.partner>>
       <<case 'Robin'>>
-        <<lanSwitch 'Robin grips the towel against <<his>> chest. "Please knock first. You frightened me." <<He>> watches you, still standing close to the bath.' '罗宾把浴巾攥在胸前。“下次先敲门好吗？吓了我一跳。”<<He>>看着你，仍贴着浴缸站着。'>>
+        <<if C.npc.Robin.trauma >= 50>>
+          <<lanSwitch 'Robin flinches and clutches the towel tightly against <<his>> chest, trembling slightly. "P-please knock first... you scared me."' '罗宾吓得缩了一下，把浴巾死死攥在胸前，声音微微发颤。“请、请先敲门……吓到我了。”'>>
+        <<elseif C.npc.Robin.love >= 50 and C.npc.Robin.lust >= 40>>
+          <<lanSwitch 'Robin gasps and pulls the towel up, cheeks flushing pink. "Y-you could have knocked!" <<He>> peeks at you anyway, standing close to the bath.' '罗宾轻呼一声，抓起浴巾遮住身前，脸颊一下子红透了。“你、你该先敲门的！”话虽如此，<<he>>还是悄悄抬眼看你，仍站在浴缸边没有退开。'>>
+        <<else>>
+          <<lanSwitch 'Robin grips the towel against <<his>> chest. "Please knock first. You frightened me." <<He>> watches you, still standing close to the bath.' '罗宾把浴巾攥在胸前。“下次先敲门好吗？吓了我一跳。”<<He>>看着你，仍贴着浴缸站着。'>>
+        <</if>>
       <<case 'Sydney'>>
         <<if C.npc.Sydney.corruption lt 10>>
-          <<lanSwitch '"The door was closed," Sydney says, pulling the towel tighter. "You could at least have asked."' '“门关着呢。”悉尼把浴巾拉紧了些。“至少先问一声吧。”'>>
+          <<if C.npc.Sydney.lust gte 40>>
+            <<lanSwitch '"T-the door was closed!" Sydney clutches the towel, face burning bright red. "Please wait outside until I\'m dressed."' '“门、门明明关着！”悉尼慌忙抱紧浴巾，整张脸红得发烫。“请先在外面等我穿好衣服。”'>>
+          <<else>>
+            <<lanSwitch '"The door was closed," Sydney says, pulling the towel tighter. "You could at least have asked."' '“门关着呢。”悉尼把浴巾拉紧了些。“至少先问一声吧。”'>>
+          <</if>>
+        <<elseif C.npc.Sydney.lust gte 60 and C.npc.Sydney.love gte 50>>
+          <<lanSwitch '"In a hurry to see me?" Sydney looks you up and down without bothering to rush for a towel. "Wait by the door while I finish, or stay if you\'d like."' '“这么急着见我？”悉尼不紧不慢地打量着你，甚至没急着去抓浴巾。“在门边等我洗完，或者留下来也行。”'>>
         <<else>>
           <<lanSwitch '"Not even a knock?" Sydney looks you over. "Wait by the door while I finish."' '“连门都不敲了？”悉尼打量着你。“在门边等着。我还没洗完。”'>>
         <</if>>
       <<case 'Kylar'>>
-        <<lanSwitch 'Kylar startles, then relaxes when <<he>> recognises you. "Oh. It\'s you. You wanted to see me?" <<He>> glances past you to check the corridor.' '凯拉尔吓了一跳，看清是你后才放松下来。“哦，是你。你来找我？”<<He>>又朝你身后的走廊望了望。'>>
+        <<if C.npc.Kylar.rage >= 60>>
+          <<lanSwitch 'Kylar spins around, eyes wide and suspicious, before recognising you. "Were you trying to catch me off guard? Is someone else out there?" <<He>> glares past you down the corridor.' '凯拉尔猛地转过身，眼神紧绷而多疑，看清是你才勉强压下火气。“你想趁我不注意进来？外面还有别人吗？”<<He>>死死盯着你身后的走廊。'>>
+        <<elseif C.npc.Kylar.love >= 60 and C.npc.Kylar.lust >= 50>>
+          <<lanSwitch 'Kylar startles, then softens as <<he>> sees it\'s you, holding the towel loosely. "Oh... it\'s you. You don\'t have to knock if you don\'t want to."' '凯拉尔吓了一跳，看清是你后神色立刻软了下来，手上的浴巾也松了些。“哦……是你。其实你不用敲门也没关系。”'>>
+        <<else>>
+          <<lanSwitch 'Kylar startles, then relaxes when <<he>> recognises you. "Oh. It\'s you. You wanted to see me?" <<He>> glances past you to check the corridor.' '凯拉尔吓了一跳，看清是你后才放松下来。“哦，是你。你来找我？”<<He>>又朝你身后的走廊望了望。'>>
+        <</if>>
       <<case 'Whitney'>>
-        <<lanSwitch '"Got some nerve." Whitney plants a wet hand against the doorframe. "Forgot how to knock?" <<He>> leaves you standing at the threshold.' '“胆子不小。”惠特尼把湿漉漉的手撑在门框上。“不会敲门？”<<He>>把你挡在了门口。'>>
+        <<if C.npc.Whitney.dom >= 30 and C.npc.Whitney.love < 50>>
+          <<lanSwitch '"Got a death wish?" Whitney shoves the door halfway back into you, glaring. "Learn to knock, or I\'ll lock you out next time."' '“找死吗？”惠特尼冷着脸把门往回一推，差点撞上你。“学会敲门，不然下次我直接反锁。”'>>
+        <<elseif C.npc.Whitney.love >= 50 and C.npc.Whitney.lust >= 50>>
+          <<lanSwitch '"Can\'t keep your hands to yourself?" Whitney smirks, leaning a wet shoulder against the doorframe without bothering to cover up. "Give me a second."' '“这么按捺不住？”惠特尼咧嘴一笑，湿漉漉地靠在门框上，连遮都没打算遮。“等我一秒。”'>>
+        <<else>>
+          <<lanSwitch '"Got some nerve." Whitney plants a wet hand against the doorframe. "Forgot how to knock?" <<He>> leaves you standing at the threshold.' '“胆子不小。”惠特尼把湿漉漉的手撑在门框上。“不会敲门？”<<He>>把你挡在了门口。'>>
+        <</if>>
+      <<case 'Mason'>>
+        <<if C.npc.Mason.love >= 50 and C.npc.Mason.lust >= 40>>
+          <<lanSwitch 'Mason grabs the towel and flushes deep red, though <<his>> voice softens. "Ah, y-you startled me! Give me just a second to wrap up."' '梅森一把抓过浴巾，脸涨得通红，语气却软了下来。“啊，吓、吓我一跳！等我裹一下就好。”'>>
+        <<else>>
+          <<lanSwitch 'Mason pulls the towel tight around <<his>> waist and flushes red. "W-wait a second! Didn\'t you hear the water?"' '梅森一把扯过浴巾围紧，整张脸瞬间涨红。“等、等一下！你没听见水声吗？”'>>
+        <</if>>
+      <<case 'Wren'>>
+        <<if C.npc.Wren.love >= 50 and C.npc.Wren.lust >= 50>>
+          <<lanSwitch 'Wren grins lazily, resting a wet forearm on the doorframe. "Eager today, aren\'t we? Give me a minute, or come back when I\'m decent."' '伦恩懒洋洋地勾起嘴角，湿着手臂搭在门框上。“今天挺心急啊？等我一分钟，或者等我穿好再过来。”'>>
+        <<else>>
+          <<lanSwitch 'Wren leans a shoulder against the tiles, raising a brow. "Knocking\'s optional now, is it? Give me a minute."' '伦恩靠在瓷砖墙上挑了挑眉。“现在连门都不用敲了？等我一分钟。”'>>
+        <</if>>
+      <<case 'Avery'>>
+        <<if C.npc.Avery.dom >= 30 and C.npc.Avery.love < 50>>
+          <<lanSwitch 'Avery\'s eyes go ice cold as <<he>> draws a towel around <<himself>>. "Excuse me. I expect basic courtesy in this house. Step outside."' '艾弗里眼神一冷，扯过浴巾裹住自己。“失礼了。这屋里起码的规矩还是要守的。出去。”'>>
+        <<elseif C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
+          <<lanSwitch 'Avery freezes for half a beat before composing <<himself>>, eyes lingering on you. "You\'re rather bold today. Wait outside a moment."' '艾弗里微微一怔，随即神色恢复如常，目光却在你身上多停了半秒。“你今天倒是大胆。到门外等我一会儿。”'>>
+        <<else>>
+          <<lanSwitch 'Avery\'s expression freezes as <<he>> pulls a towel around <<himself>>. "Excuse me. Have you forgotten basic manners?"' '艾弗里脸色一沉，顺手扯过浴巾裹住自己。“失礼了，你连基本的礼貌都忘了吗？”'>>
+        <</if>>
     <</switch>>
     <</if>>
     <<if ['barge', 'sneak'].includes(_bath.action) and _bath.intruded>><<llove _bath.partner>><</if>><br><br>
@@ -153,7 +197,13 @@
       <<if C.npc.Robin.trauma >= 50>>
         <<lanSwitch '"Could you give me a minute?" Robin keeps a hand on the door. You step back to give <<him>> some room.' '“能让我再待一会儿吗？”罗宾扶着门。你往后退了一步，给<<him>>留出些空处。'>>
       <<elseif _bath.action is 'towel'>>
-        <<lanSwitch '"Thanks. This one is soaked." Robin smiles sheepishly. "I was wondering how to get back to the bedroom. These floors are cold."' '“谢谢。这条都湿透了。”罗宾有些不好意思地笑了。“刚才还在想怎么回卧室呢，地板好凉。”'>>
+        <<if C.npc.Robin.love >= 60 and C.npc.Robin.lust >= 50>>
+          <<lanSwitch '"Thanks! You always know when I need a hand." Robin takes the towel, cheeks warm as <<he>> smiles up at you.' '“谢谢！你总知道我什么时候需要帮忙。”罗宾接过浴巾，脸颊微红地抬头冲你笑了笑。'>>
+        <<else>>
+          <<lanSwitch '"Thanks. This one is soaked." Robin smiles sheepishly. "I was wondering how to get back to the bedroom. These floors are cold."' '“谢谢。这条都湿透了。”罗宾有些不好意思地笑了。“刚才还在想怎么回卧室呢，地板好凉。”'>>
+        <</if>>
+      <<elseif C.npc.Robin.love >= 60 and C.npc.Robin.lust >= 50>>
+        <<lanSwitch '"Oh, it\'s you!" Robin\'s face lights up, <<his>> cheeks pink through the steam. "I\'m almost done, unless you wanted to stay and talk."' '“哦，是你呀！”罗宾眼睛一亮，被水汽熏得微红的脸上满是笑意。“我快洗好了，不过你要是想留下来聊会儿天也行。”'>>
       <<else>>
         <<lanSwitch '"Were you waiting for me?" Robin smiles when <<he>> sees you. "I can move my things if you need the bathroom."' '“你在等我吗？”罗宾见到你，笑了起来。“要用浴室的话，我把东西收一收就好。”'>>
       <</if>>
@@ -162,20 +212,72 @@
         <<lanSwitch 'Sydney wipes the water from <<his>> face. "Oh. It\'s you. Mind the floor; it\'s slippery." <<He>> hangs a damp cloth over the side of the bath.' '悉尼擦去脸上的水。“哦，是你。地上滑，小心点。”<<He>>把湿毛巾搭在浴缸边。'>>
       <<elseif C.npc.Sydney.corruption < 10>>
         <<lanSwitch 'Sydney blinks at you without <<his>> glasses. "Oh. It\'s you." <<He>> relaxes, then adjusts the towel. "I won\'t be long. I left my glasses by the sink. Please don\'t knock them off."' '悉尼没戴眼镜，眯着眼看了看你。“哦，是你。”<<He>>放松下来，又把浴巾拉好。“很快就洗好了。眼镜在洗手池旁边，小心别碰掉了。”'>>
+      <<elseif C.npc.Sydney.lust >= 60 and C.npc.Sydney.love >= 50>>
+        <<lanSwitch '"Came to check on me?" Sydney leans against the rim with a knowing smile. "If you brought a towel, you can hand it over yourself."' '“特意来看看我？”悉尼靠在浴缸边，露出一抹心照不宣的笑。“要是带了浴巾，不如亲手递给我。”'>>
       <<else>>
         <<lanSwitch '"You heard the water, didn\'t you?" Sydney smiles. "If you brought a towel, leave it where I can reach it." <<He>> nudges <<his>> glasses away from the wet edge of the sink.' '“听见水声才过来的？”悉尼笑了。“送浴巾的话，放在我够得着的地方就好。”<<He>>把洗手池旁的眼镜往里推了推，避开溅出来的水。'>>
       <</if>>
     <<case 'Kylar'>>
       <<if C.npc.Kylar.rage >= 60>>
         <<lanSwitch '"Who were you talking to?" Kylar peers past you, then looks back at your face. "Oh. You came to see me?" <<His>> grip on the door loosens.' '“你刚才在跟谁说话？”凯拉尔朝你身后看去，看清是你后才收回目光。“哦。你是来找我的？”<<He>>攥着门的手松开了些。'>>
+      <<elseif C.npc.Kylar.love >= 60 and C.npc.Kylar.lust >= 50>>
+        <<lanSwitch 'Kylar brightens as soon as <<he>> sees you. "You came to see me? I\'m almost done... you don\'t have to leave."' '凯拉尔一看见你，神色立刻亮了起来。“你是来找我的吗？我马上就好了……你不用急着走。”'>>
       <<else>>
         <<lanSwitch '"I used the soap you left here." Kylar looks at you, searching your face. "It\'s all right, isn\'t it? I didn\'t use much."' '“我用了你放在这里的肥皂。”凯拉尔看着你的脸色。“可以的吧？没用掉多少。”'>>
       <</if>>
     <<case 'Whitney'>>
       <<if _bath.action is 'towel'>>
-        <<lanSwitch '"About time." Whitney takes the towel. "The other one was soaked." <<He>> catches your wrist for a moment before letting go. "Don\'t get that look. I said thanks."' '“总算来了。”惠特尼接过浴巾。“那条都湿透了。”<<He>>捉住你的手腕，又松开。“看什么。我说谢谢了。”'>>
+        <<if C.npc.Whitney.dom >= 30 and C.npc.Whitney.love < 50>>
+          <<lanSwitch '"Took you long enough." Whitney snatches the towel from your hands. "Now get out before you let all the heat out."' '“磨蹭这么久。”惠特尼一把夺过浴巾。“拿了就出去，别把热气放光了。”'>>
+        <<elseif C.npc.Whitney.love >= 50 and C.npc.Whitney.lust >= 50>>
+          <<lanSwitch '"About time." Whitney takes the towel, then tugs you a step closer by the wrist, smirking. "Don\'t look so surprised. I know why you really came."' '“总算来了。”惠特尼接过浴巾，顺势拉着你的手腕把你拽近一步，嘴角一勾。“别装傻。我知道你专程过来干嘛的。”'>>
+        <<else>>
+          <<lanSwitch '"About time." Whitney takes the towel. "The other one was soaked." <<He>> catches your wrist for a moment before letting go. "Don\'t get that look. I said thanks."' '“总算来了。”惠特尼接过浴巾。“那条都湿透了。”<<He>>捉住你的手腕，又松开。“看什么。我说谢谢了。”'>>
+        <</if>>
+      <<elseif C.npc.Whitney.dom >= 30 and C.npc.Whitney.love < 50>>
+        <<lanSwitch '"What do you want?" Whitney scowls through the steam. "I\'m not done yet. Go wait somewhere else."' '“干嘛？”惠特尼隔着水汽皱起眉。“我还没洗完。上别处等着去。”'>>
+      <<elseif C.npc.Whitney.love >= 50 and C.npc.Whitney.lust >= 50>>
+        <<lanSwitch '"Can\'t wait five minutes without seeing me?" Whitney smirks, pushing wet hair back. "Hot water\'s still running if you\'re thinking about it."' '“五分钟不见都不行？”惠特尼勾起唇角，把湿发往后一撩。“热水还开着呢，你要是有想法的话。”'>>
       <<else>>
         <<lanSwitch '"What? Can\'t wait?" Whitney pushes damp hair out of <<his>> face. "There\'s hot water left. Stop looking so surprised."' '“怎么，等不及了？”惠特尼把湿发拨到一边。“热水还没用完。至于这么看着我吗？”'>>
+      <</if>>
+    <<case 'Mason'>>
+      <<if _bath.action is 'towel'>>
+        <<if C.npc.Mason.love >= 50 and C.npc.Mason.lust >= 40>>
+          <<lanSwitch '"Oh, thank you!" Mason takes the dry towel, ears turning pink. "You didn\'t have to bring it yourself, though I\'m glad you did."' '“哦，谢谢你！”梅森接过干浴巾，耳根微微泛红。“其实不用特意跑一趟的，不过你能来我挺开心的。”'>>
+        <<else>>
+          <<lanSwitch '"Oh, thanks!" Mason takes the dry towel, looking relieved. "I forgot to grab a fresh one before stepping in."' '“哦，谢谢！”梅森接过干浴巾，松了口气。“刚才进来得急，忘了拿新的了。”'>>
+        <</if>>
+      <<elseif C.npc.Mason.love >= 50 and C.npc.Mason.lust >= 40>>
+        <<lanSwitch 'Mason rubs <<his>> damp hair, smiling shyly. "I\'ll be right out, unless you needed something?"' '梅森擦着湿发，有些腼腆地笑了笑。“我马上就出来，还是说你找我有事？”'>>
+      <<else>>
+        <<lanSwitch 'Mason rubs <<his>> damp hair with one hand. "Sorry, did I take too long? I\'ll be out in a moment."' '梅森一手擦着湿漉漉的头发。“抱歉，我洗太久了吗？马上就好。”'>>
+      <</if>>
+    <<case 'Wren'>>
+      <<if _bath.action is 'towel'>>
+        <<if C.npc.Wren.dom >= 30 and C.npc.Wren.love < 40>>
+          <<lanSwitch '"Leave it by the door," Wren says, barely glancing over. "I\'ll be out in a minute."' '“放门边吧。”伦恩头也没怎么抬。“我一分钟后出来。”'>>
+        <<else>>
+          <<lanSwitch 'Wren takes the towel with a crooked grin. "Service around here is getting better every day."' '伦恩歪嘴一笑，接过浴巾。“这儿的服务真是越来越周到了。”'>>
+        <</if>>
+      <<elseif C.npc.Wren.love >= 50 and C.npc.Wren.lust >= 50>>
+        <<lanSwitch 'Wren cracks the door open, steam curling out around <<his>> bare shoulders. "Checking up on me, or looking for an invitation?"' '伦恩把门拉开一道缝，水汽顺着<<his>>光裸的肩头漫出来。“是来查岗的，还是想找个借口进来？”'>>
+      <<else>>
+        <<lanSwitch 'Wren cracks the door open, steam curling out around <<his>> shoulders. "Looking for something, or just checking up on me?"' '伦恩把门拉开一道缝，水汽顺着<<his>>肩头漫出来。“找我有事，还是专程来看看我？”'>>
+      <</if>>
+    <<case 'Avery'>>
+      <<if _bath.action is 'towel'>>
+        <<if C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
+          <<lanSwitch '"Thank you," Avery says softly, fingers brushing yours as <<he>> takes the fresh towel. "You\'re quite attentive today."' '“谢谢。”艾弗里轻声说着，接过干净浴巾时指尖擦过你的手背。“你今天倒是很贴心。”'>>
+        <<elseif C.npc.Avery.dom >= 30 and C.npc.Avery.love < 40>>
+          <<lanSwitch '"Leave it on the rack," Avery says coolly. "Do not linger."' '“放架子上就行。”艾弗里神色冷淡。“别在这儿久留。”'>>
+        <<else>>
+          <<lanSwitch '"Thank you." Avery takes the fresh towel cleanly. "Leave the bathroom clear for five more minutes."' '“谢谢。”艾弗里利落地接过干净浴巾。“再给我五分钟。”'>>
+        <</if>>
+      <<elseif C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
+        <<lanSwitch 'Avery opens the door a fraction, hair damp and eyes warm. "I\'ll be out shortly. Wait for me."' '艾弗里把门开出一条缝，发梢还滴着水，眼神却温和了许多。“我很快就好，等我一下。”'>>
+      <<else>>
+        <<lanSwitch 'Avery opens the door just enough to look out, hair still damp. "I\'ll be done shortly. You\'re up early."' '艾弗里把门开出一条缝，头发还湿着。“我很快就好。今天起得挺早。”'>>
       <</if>>
   <</switch>>
   <<if _bath.first>><<glove _bath.partner>><<lstress>><</if>><br><br>
@@ -184,13 +286,49 @@
     <<if _estate.life.bathing?.partner is _bath.partner && _estate.canIntimate(_bath.partner, _bath.property_id, 'bath') && !pcAreArmsBound('any') && (!_bath.intruded || C.npc[_bath.partner].love gte 50)>>
       <<switch _bath.partner>>
         <<case 'Robin'>>
-          <<lanSwitch '"Together?" Robin glances back at the bath. "All right. Let me move my things."' '“一起洗？”罗宾回头看了看浴缸。“好啊。等我把东西挪一挪。”'>>
+          <<if C.npc.Robin.lust >= 50 and C.npc.Robin.love >= 50>>
+            <<lanSwitch '"T-together?" Robin blushes and nods quickly, moving <<his>> things aside. "Okay... come in!"' '“一、一起洗？”罗宾脸一红，连忙点头把东西挪开。“好呀……进来吧！”'>>
+          <<else>>
+            <<lanSwitch '"Together?" Robin glances back at the bath. "All right. Let me move my things."' '“一起洗？”罗宾回头看了看浴缸。“好啊。等我把东西挪一挪。”'>>
+          <</if>>
         <<case 'Sydney'>>
-          <<lanSwitch '"We can share. Mind the floor; it\'s slippery." Sydney makes room for you.' '“一起洗也行。地上滑，小心些。”悉尼往旁边让了让。'>>
+          <<if C.npc.Sydney.corruption < 10>>
+            <<lanSwitch '"W-we can share, if we\'re careful." Sydney flushes and makes room for you. "Mind the floor, it\'s slippery."' '“小、小心点的话，一起洗也行。”悉尼红着脸往旁边让了让。“地上滑，注意脚下。”'>>
+          <<else>>
+            <<lanSwitch '"Come on in." Sydney smiles, leaning back to make space. "There\'s plenty of warm water."' '“进来吧。”悉尼笑着往后靠了靠，给你腾出地方。“热水还多着呢。”'>>
+          <</if>>
         <<case 'Kylar'>>
-          <<lanSwitch '"You want to stay with me?" Kylar quickly moves the soap aside. "Of course. Come in."' '“你想陪我？”凯拉尔赶紧把肥皂挪开。“当然可以。进来吧。”'>>
+          <<if C.npc.Kylar.rage >= 50>>
+            <<lanSwitch '"Just us?" Kylar studies your face for a second, then quickly moves the soap aside. "All right. Come in."' '“只有我们两个？”凯拉尔盯着你的脸看了一秒，随即赶紧把肥皂挪开。“那好。进来吧。”'>>
+          <<else>>
+            <<lanSwitch '"You want to stay with me?" Kylar quickly moves the soap aside. "Of course. Come in."' '“你想陪我？”凯拉尔赶紧把肥皂挪开。“当然可以。进来吧。”'>>
+          <</if>>
         <<case 'Whitney'>>
-          <<lanSwitch '"Then get in. You\'re letting the steam out." Whitney steps aside.' '“那就进来。热气都让你放跑了。”惠特尼侧身让开。'>>
+          <<if C.npc.Whitney.dom >= 30 and C.npc.Whitney.love < 50>>
+            <<lanSwitch '"Begging to join me now?" Whitney scoffs and steps aside. "Fine, get in before the steam\'s gone."' '“求着要跟我一起洗？”惠特尼嗤笑一声，侧身让开。“行啊，赶紧进来，别把热气放没了。”'>>
+          <<elseif C.npc.Whitney.love >= 50 and C.npc.Whitney.lust >= 50>>
+            <<lanSwitch '"Took you long enough to ask." Whitney catches your wrist and pulls you inside. "Get in."' '“总算肯开口了。”惠特尼捉住你的手腕把你拉进门里。“进来。”'>>
+          <<else>>
+            <<lanSwitch '"Then get in. You\'re letting the steam out." Whitney steps aside.' '“那就进来。热气都让你放跑了。”惠特尼侧身让开。'>>
+          <</if>>
+        <<case 'Mason'>>
+          <<if C.npc.Mason.love >= 50 and C.npc.Mason.lust >= 40>>
+            <<lanSwitch '"T-together?" Mason\'s ears turn bright red, but <<he>> shifts over right away. "Okay... let me make some room for you."' '“一、一起？”梅森耳根瞬间红透，却还是立刻往旁边挪了挪。“好……我给你腾点地方。”'>>
+          <<else>>
+            <<lanSwitch '"Oh, sure, if you don\'t mind squeezing in." Mason steps back from the edge of the tub.' '“哦，好啊，只要你不嫌挤。”梅森往浴缸里侧让了让。'>>
+          <</if>>
+        <<case 'Wren'>>
+          <<if C.npc.Wren.love >= 50 and C.npc.Wren.lust >= 50>>
+            <<lanSwitch '"Thought you\'d never ask." Wren grins and waves you in. "Door\'s open."' '“还以为你不问了呢。”伦恩笑着朝你招招手。“门没锁，进来吧。”'>>
+          <<else>>
+            <<lanSwitch '"Suit yourself. Water\'s still hot." Wren leans back and leaves you room.' '“随你便，水还热着呢。”伦恩往后靠了靠，给你留出空位。'>>
+          <</if>>
+        <<case 'Avery'>>
+          <<if C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
+            <<lanSwitch '"Very well." Avery lowers <<his>> voice and steps aside. "Come in and close the door behind you."' '“好吧。”艾弗里压低声音侧身让开。“进来，顺手把门关上。”'>>
+          <<else>>
+            <<lanSwitch '"I suppose there\'s room enough." Avery glances at the tub. "Don\'t splash."' '“地方倒也勉强够。”艾弗里看了眼浴缸。“别把水溅得到处都是。”'>>
+          <</if>>
       <</switch>><br><br>
       <<bathroomicon 'bath'>><<lanLink ['Join <<him>> (0:10)', '一起洗澡 (0:10)'] 'Deadwood Reblooms Property Resident Bath Join'>><<deadwood-reblooms-home-bath-act 'join' _bath.partner>><</lanLink>><<lstress>><br>
     <<else>>
@@ -228,17 +366,55 @@
   <</language>><br><br>
   <<switch _bath.partner>>
     <<case 'Robin'>>
-      <<lanSwitch 'Robin passes you the soap. "No queue," <<he>> says, smiling. "And no one banging on the door." You take turns washing, talking over the sound of the water.' '罗宾把肥皂递给你。“不用排队，也没人催着敲门。”<<He>>笑着说。你们轮流冲洗，隔着水声说了会儿话。'>>
+      <<if C.npc.Robin.trauma >= 50>>
+        <<lanSwitch 'Robin keeps close to your side, shoulders slowly relaxing in the warm water. "Thanks for staying with me," <<he>> murmurs.' '罗宾紧挨着你坐下，在温水里慢慢放松了肩膀。“谢谢你陪着我。”<<he>>轻声说。'>>
+      <<elseif C.npc.Robin.lust >= 60 and C.npc.Robin.love >= 50>>
+        <<lanSwitch 'Robin passes you the soap, fingers lingering against yours for a moment. <<His>> face is flushed from more than just the steam as <<he>> leans against your shoulder.' '罗宾把肥皂递给你，指尖在你掌心多停了一瞬。<<His>>脸红得不只是因为水汽，说话时也轻轻靠上你的肩头。'>>
+      <<else>>
+        <<lanSwitch 'Robin passes you the soap. "No queue," <<he>> says, smiling. "And no one banging on the door." You take turns washing, talking over the sound of the water.' '罗宾把肥皂递给你。“不用排队，也没人催着敲门。”<<He>>笑着说。你们轮流冲洗，隔着水声说了会儿话。'>>
+      <</if>>
     <<case 'Sydney'>>
       <<if C.npc.Sydney.corruption < 10>>
         <<lanSwitch 'Sydney folds a towel and puts it out of reach of the water before joining you. "We should hang these up when we\'re done." <<He>> catches a bottle before your elbow can knock it over, and laughs.' '悉尼把浴巾叠好，放到水溅不到的地方，才挪到你身边。“洗完得把这些挂起来。”你差点用手肘碰倒瓶子，<<he>>赶忙接住，笑出了声。'>>
+      <<elseif C.npc.Sydney.lust >= 60>>
+        <<lanSwitch 'Sydney slides close in the narrow tub, resting a hand on your knee beneath the water. "I\'m glad you came in," <<he>> murmurs, eyes bright through the steam.' '悉尼在窄窄的浴缸里贴近过来，一只手在水下轻轻搭上你的膝盖。“真高兴你进来了。”<<he>>隔着水汽低声说着，眼神发亮。'>>
       <<else>>
         <<lanSwitch 'Sydney steals the soap from your hand, then gives it back when you hold your palm out. "I was using that." <<He>> grins, and moves so you can reach the water.' '悉尼从你手里拿走肥皂，见你摊开手，又放了回来。“刚才是我在用呢。”<<He>>笑着挪开身子，让你也能冲到水。'>>
       <</if>>
     <<case 'Kylar'>>
-      <<lanSwitch 'Kylar keeps close, even when there is room to move. "We can do this again, can\'t we?" <<He>> watches you nod, then finally remembers to rinse the soap from <<his>> hair.' '明明还有些空处，凯拉尔却一直挨着你。“以后也能这样吧？”见你点头，<<he>>才想起把头发上的泡沫冲干净。'>>
+      <<if C.npc.Kylar.rage >= 50>>
+        <<lanSwitch 'Kylar stays pressed against your back, <<his>> arms wrapping loosely around your waist under the water. "Don\'t look away from me," <<he>> whispers, resting <<his>> chin on your shoulder.' '凯拉尔紧贴着你的后背，在水下轻轻环住你的腰。“别把视线移开。”<<he>>把下巴搁在你肩上低声说。'>>
+      <<elseif C.npc.Kylar.love >= 60 and C.npc.Kylar.lust >= 50>>
+        <<lanSwitch 'Kylar presses flush against you, tracing slow circles on your hip beneath the surface. "I like having you this close," <<he>> breathes against your neck.' '凯拉尔整个人贴上来，手指在水面下顺着你的腰侧慢慢摩挲。“好喜欢离你这么近。”<<he>>贴着你的颈侧轻喘。'>>
+      <<else>>
+        <<lanSwitch 'Kylar keeps close, even when there is room to move. "We can do this again, can\'t we?" <<He>> watches you nod, then finally remembers to rinse the soap from <<his>> hair.' '明明还有些空处，凯拉尔却一直挨着你。“以后也能这样吧？”见你点头，<<he>>才想起把头发上的泡沫冲干净。'>>
+      <</if>>
     <<case 'Whitney'>>
-      <<lanSwitch 'Whitney reaches past you for the water. "Too cold?" <<He>> turns it warmer before you answer, then settles back. For once, neither of you has anywhere to hurry to.' '惠特尼越过你，拧了拧水龙头。“冷？”还没等你回答，<<he>>就把水调暖了些，靠了回去。眼下谁也不急着去别处。'>>
+      <<if C.npc.Whitney.dom >= 30 and C.npc.Whitney.love < 50>>
+        <<lanSwitch 'Whitney shoves you back against the cool porcelain tiles, pinning you in place with one knee while hogging the warm tap. "Thought you\'d get the good spot? Stay put," <<he>> mocks, smirking down at you.' '惠特尼一把把你推回冰凉的瓷壁上，用膝盖抵住你，自己占着热水龙头那头。“还想抢好位置？老实待着吧。”<<he>>居高临下地嘲弄着，嘴角勾起坏笑。'>>
+      <<elseif C.npc.Whitney.love >= 50 and C.npc.Whitney.lust >= 50>>
+        <<lanSwitch 'Whitney pulls you back against <<his>> chest, turning the water warmer before resting <<his>> chin on your shoulder. "Stop shivering. Come here."' '惠特尼把你拉进怀里贴紧，伸手把水调暖了些，下巴懒洋洋地搭在你肩上。“别抖了，过来点。”'>>
+      <<else>>
+        <<lanSwitch 'Whitney reaches past you for the water. "Too cold?" <<He>> turns it warmer before you answer, then settles back. For once, neither of you has anywhere to hurry to.' '惠特尼越过你，拧了拧水龙头。“冷？”还没等你回答，<<he>>就把水调暖了些，靠了回去。眼下谁也不急着去别处。'>>
+      <</if>>
+    <<case 'Mason'>>
+      <<if C.npc.Mason.love >= 50 and C.npc.Mason.lust >= 40>>
+        <<lanSwitch 'Mason scoots close so your shoulders touch, glancing away whenever your knees brush under the water. "It\'s nice, sharing like this," <<he>> admits softly.' '梅森往你这边挪了挪，肩膀贴上你的，水下膝盖一碰着就忍不住移开视线。“这样一起洗……还挺好的。”<<he>>小声说。'>>
+      <<else>>
+        <<lanSwitch 'Mason sits neatly on <<his>> side of the tub, careful not to splash you. "Tell me if you need more hot water."' '梅森规规矩矩地坐在浴缸另一侧，生怕把水溅到你身上。“不够热的话跟我说。”'>>
+      <</if>>
+    <<case 'Wren'>>
+      <<if C.npc.Wren.love >= 50 and C.npc.Wren.lust >= 50>>
+        <<lanSwitch 'Wren stretches an arm behind your shoulders and pulls you closer in the steam. "Now this is how you end a long day," <<he>> murmurs, grinning.' '伦恩伸手揽过你的肩，隔着水汽把你往怀里带。“这才叫结束忙碌一天的正确方式嘛。”<<he>>笑着低语。'>>
+      <<else>>
+        <<lanSwitch 'Wren leans back against the slope of the tub, eyes half-shut in the steam. "Not bad. Pass me that soap when you\'re done."' '伦恩靠在浴缸斜面上，在水汽里半眯着眼。“还不错。用完把肥皂递我一下。”'>>
+      <</if>>
+    <<case 'Avery'>>
+      <<if C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
+        <<lanSwitch 'Avery rests <<his>> hand lightly over yours on the rim of the tub, letting the warmth settle between you. "You\'re good company," <<he>> murmurs.' '艾弗里把手轻轻覆在你搭在缸沿的手背上，任由暖意在两人之间漫开。“有你在身边挺好的。”<<he>>低声道。'>>
+      <<else>>
+        <<lanSwitch 'Avery keeps a composed posture even in the narrow tub, rinsing <<his>> hair cleanly. "Make sure you dry off properly afterwards."' '即便在窄小的浴缸里，艾弗里也保持着端正的坐姿，利落地冲净头发上的泡沫。“洗完记得擦干，别着凉了。”'>>
+      <</if>>
   <</switch>>
   <<if _bath.first>><<glove _bath.partner>><</if>><<lstress>><br><br>
   <<towelicon>><<lanLink ['Get out and dry off', '起身擦干'] 'Deadwood Reblooms Property Bath Finish'>><</lanLink>>

@@ -14,7 +14,7 @@
     <<capture $_eden_range>>
       <<edenicon 'target'>><<lanLink ['Help put the target away (0:05)', '帮忙收靶 (0:05)']>>
         <<deadwood-reblooms-eden-range-pack $_eden_range>>
-      <</lanLink>><<glove 'Eden'>><br>
+      <</lanLink>><br>
     <</capture>>
   <</if>>
 <</widget>>
@@ -34,7 +34,7 @@
       and Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) is $_range.day and Time.date.timeStamp gte $_range_end and edenFreedomStatus() lt 1
       and !$edenCaged and !$edenCagedEscape and !$nextPassage and !$nextPassageCheck and !$eventforced
       and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
-    <<set $daily.eden.deadwoodRange to 'done'>><<npcincr Eden love 1>>
+    <<set $daily.eden.deadwoodRange to 'done'>>
     <<goto 'Deadwood Reblooms Eden Range'>>
   <<elseif $passage is $_range.source and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace '#beforeLinkZone'>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
@@ -75,27 +75,93 @@
   <<npc Eden>><<person1>>
   <<language>>
     <<option 'EN'>>
-      The smell of burnt powder hangs in the dusk air as Eden clears the rifle and waves you over to the target. You carry it back together, brushing damp earth from its wooden feet before leaning it against the rough cabin wall.
+      The smell of burnt powder hangs in the dusk air as Eden breaks the action and sets the warm rifle across the bench. <<He>> nods toward the battered wooden target waiting at the edge of the clearing.
       <br><br>
       <<if $stat_shoot gte 1000>>
-        <<He>> runs a calloused thumb over the tight cluster of holes. "Good. Don't get careless." <<He>> lifts the warm oil lamp, casting long shadows across the yard as <<he>> waits for you by the door.
+        A tight cluster of holes marks the center ring. Eden rests a hand on the bench beside the spare shells, waiting to see if you're ready to pack up or take one last go.
       <<else>>
-        Eden taps the wood beside a stray mark. "Keep your shoulder steady. You're flinching before the shot." <<He>> steps behind you to adjust your stance, <<his>> rough hand firm on your shoulder as <<he>> demonstrates the hold without the gun.
+        A few shots have drifted wide of the center. Eden glances from the wood back to you, <<his>> thumb hooked in <<his>> belt.
       <</if>>
-      <br><br>
-      <<if C.npc.Eden.love gte 150>>"Come on in. We're done for today." <<He>> rests a warm hand on the small of your back, steering you towards the lamplit doorway.<<else>>"That'll do. Inside." <<He>> tucks the cooling rifle under <<his>> arm and follows you in.<</if>>
     <<option 'CN'>>
-      暮色里还浮着淡淡的火药味。伊甸退清枪膛，才朝你摆了摆手示意去收靶。你们一起把靶子抬回来，拍掉木脚上沾着的湿泥，靠在粗糙的木屋墙边。
+      暮色里还浮着淡淡的火药味。伊甸退清枪膛，把尚带余温的猎枪搁在木凳上，朝空地边那块被打得斑驳的木靶抬了抬下巴。
       <br><br>
       <<if $stat_shoot gte 1000>>
-        <<He>>用粗糙的拇指抹过聚在一处的弹孔。“打得不错。别大意。”<<He>>提起温热的油灯，院子里的影子被拉得很长，<<he>>站在门边等你。
+        靶心周围聚着一簇紧凑的弹孔。伊甸手搭在备弹旁边的木凳上，等着看你是打算直接收靶，还是再练最后一轮。
       <<else>>
-        伊甸敲了敲偏了的那处木板。“肩膀稳住。枪还没响，你人先晃了。”<<He>>站到你身后替你正了正架势，粗糙的手掌稳稳按在你的肩头，这回没拿枪，只空手示范了一遍。
+        有几枪偏出了靶心。伊甸从木靶收回视线，大拇指扣在腰带上看了你一眼。
       <</if>>
-      <br><br>
-      <<if C.npc.Eden.love gte 150>>“进屋吧。今天够了。”<<He>>温热的手掌贴在你的后腰上，顺势带着你往透出灯光的门口走。<<else>>“行了。进去。”<<He>>把尚带余温的枪夹在臂下，跟在你身后进了屋。<</if>>
-  <</language>><<glove 'Eden'>><br><br>
+  <</language>><br><br>
   <div id='deadwood-reblooms-eden-range'>
+    <<if !pcAreArmsBound('any')>>
+      <<edenicon 'target'>><<lanLink ['Steady your breathing and take one more shot (0:05)', '稳住呼吸再补一枪 (0:05)']>>
+        <<if $daily.eden.deadwoodRange is 'done' and !pcAreArmsBound('any') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+          <<pass 5>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
+            <<athletics 2>><<npcincr Eden love 1>>
+            <<language>>
+              <<option 'EN'>>
+                You chamber a round, square your feet in the damp grass, and let half a breath out before squeezing the trigger. The kick jars your shoulder, sharp and clean.
+                <br><br>
+                <<if $stat_shoot gte 1000>>
+                  The shot punches straight into the dark cluster. Eden walks out with you to haul the target back, <<his>> thumb brushing over the fresh splinter. "Clean," <<he>> says, which is high praise coming from <<him>>.
+                <<else>>
+                  The hole lands closer to the center than your earlier marks. Eden grunts as you carry the board back together. "Better. You didn't jerk your wrist that time."
+                <</if>>
+                <<if C.npc.Eden.love gte 150>> <<He>> rests a warm hand at the small of your back as <<he>> lifts the oil lamp. "Come on. Inside before the chill settles."<<else>> <<He>> leans the target against the wall and jerks <<his>> chin toward the door.<</if>>
+              <<option 'CN'>>
+                你推弹上膛，双脚在微湿的草地上踩稳，缓缓吐出半口气才扣下扳机。后坐力撞在肩窝上，干脆又利落。
+                <br><br>
+                <<if $stat_shoot gte 1000>>
+                  子弹正正扎进原本那簇弹孔里。伊甸陪你走过去把木靶抬回来，拇指抹过新裂开的木刺。“够稳，”<<he>>丢下这句，从<<he>>嘴里说出来已经算难得的夸奖。
+                <<else>>
+                  这回的弹孔比刚才离靶心近了不少。你们一起把木板抬回墙边时，伊甸低低应了一声。“好些了。刚才手腕没跟着抖。”
+                <</if>>
+                <<if C.npc.Eden.love gte 150>> <<He>>提起油灯，温热的手掌顺势贴上你的后腰。“走吧，趁夜寒还没起来先进屋。”<<else>> <<He>>把靶子靠上木墙，朝门里抬了抬下巴。<</if>>
+            <</language>><<gathletics>><<glove 'Eden'>><br><br>
+            <<getouticon>><<lanLink ['Go inside', '进去'] 'Eden Cabin'>><<endevent>><</lanLink>>
+          <</replace>><</if>>
+        <</if>>
+      <</lanLink>><<gathletics>><<glove 'Eden'>><br>
+    <</if>>
+    <<if !$daily.no_sing and !$worn.face.type.includes('gag')>>
+      <<edenicon 'target'>><<lanLink ['Ask Eden to check your grip and stance (0:05)', '让伊甸帮忙正正握枪和站姿 (0:05)']>>
+        <<if $daily.eden.deadwoodRange is 'done' and !$daily.no_sing and !$worn.face.type.includes('gag') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+          <<pass 5>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
+            <<stress -2>><<npcincr Eden love 1>>
+            <<language>>
+              <<option 'EN'>>
+                Eden steps behind you without a word, the scent of pine smoke and gun oil clinging to <<his>> coat.
+                <<if $stat_shoot gte 1000>>
+                  <<His>> rough hands settle over your elbows and wrists, nudging your stance half an inch wider. "You've got the aim," <<he>> mutters against the back of your neck. "Keep your weight forward on the follow-through."
+                <<else>>
+                  <<His>> calloused palm presses firm against your shoulder to stop you flinching, <<his>> other hand guiding your grip along the stock. "Stop bracing for the noise. Let the wood take it."
+                <</if>>
+                <br><br>
+                <<if C.npc.Eden.love gte 150>>
+                  <<He>> doesn't step away right once, <<his>> chest warm at your back as <<he>> lets you feel the balance. "Good enough for tonight," <<he>> says quietly, steering you toward the lamplit door.
+                <<else>>
+                  Once your shoulders stay level, Eden steps back and picks up the target frame. "Remember that tomorrow. Inside."
+                <</if>>
+              <<option 'CN'>>
+                伊甸一声不吭地走到你身后，外套上还沾着松烟和枪油的气味。
+                <<if $stat_shoot gte 1000>>
+                  <<His>>粗糙的手掌贴上你的手肘和手腕，把你的步子往外拨开半寸。“准头已经有了，”<<he>>贴近你后颈低声道，“打完以后重心别往后仰。”
+                <<else>>
+                  <<His>>带茧的手掌稳稳按住你的肩头，压住你下意识躲枪响的动作，另一只手握着你的手背顺过枪托。“别老惦记着那声响。让木托吃住劲。”
+                <</if>>
+                <br><br>
+                <<if C.npc.Eden.love gte 150>>
+                  <<He>>没有立刻退开，胸膛温热地贴在你背后，由着你记住这个发力姿势。“今晚到这儿吧，”<<he>>声音低下来，顺势揽着你往透出灯光的门口走。
+                <<else>>
+                  等你的肩膀终于稳住，伊甸才退开一步拎起靶架。“明儿记得这个劲儿。进屋。”
+                <</if>>
+            <</language>><<lstress>><<glove 'Eden'>><br><br>
+            <<getouticon>><<lanLink ['Go inside', '进去'] 'Eden Cabin'>><<endevent>><</lanLink>>
+          <</replace>><</if>>
+        <</if>>
+      <</lanLink>><<lstress>><<glove 'Eden'>><br>
+    <</if>>
     <<if C.npc.Eden.love gte 100 and hasSexStat('promiscuity', 2)>>
       <<loveicon>><<lanLink ['Press back against Eden (0:05)', '往伊甸怀里靠回去 (0:05)']>>
         <<if $daily.eden.deadwoodRange is 'done' and C.npc.Eden.love gte 100 and hasSexStat('promiscuity', 2) and !$nextPassage and !$nextPassageCheck and !$eventforced>>
@@ -103,11 +169,11 @@
           <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
             <<language>>
               <<option 'EN'>>
-                Instead of stepping toward the door, you lean back into Eden's chest, letting your weight settle against <<him>>.
+                Instead of reaching for the target, you step back into Eden's chest, letting your weight settle against <<him>>.
                 <br><br>
                 Eden's breath hitches once, then <<his>> free hand drops hard and steady to your hip, pulling you flush against <<him>>. <<His>> thumb digs lightly into your side as <<he>> bends <<his>> head near your ear. "Don't start something out here unless you mean to finish it inside," <<he>> growls, low and possessive. "Get through that door."
               <<option 'CN'>>
-                你没有朝门里走，反而顺势往后一靠，把身子贴进伊甸胸前。
+                你没有伸手去搬靶子，反而顺势往后一靠，把身子贴进伊甸胸前。
                 <br><br>
                 伊甸的呼吸微微一滞，空着的那只手随即重重扣住你的胯侧，把你严严实实地按进怀里。<<His>>拇指在你腰侧轻轻摩挲着，低头凑近你耳边，声音低哑，满是占有欲：“别在外头撩火，除非你进屋以后打算接住。进门去。”
             <</language>><<promiscuity2>><<npcincr Eden lust 4>><<arousal 400>><<glust 'Eden'>><<garousal>><br><br>
@@ -116,7 +182,7 @@
         <</if>>
       <</lanLink>><<promiscuous2>><br>
     <</if>>
-    <<getouticon>><<lanLink ['Go inside', '进去'] 'Eden Cabin'>><<endevent>><</lanLink>>
+    <<getouticon>><<lanLink ['Pack up and go inside', '收好靶子进屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
   </div>
 <<else>>
   <<getouticon>><<lanLink ['Go inside', '进去'] 'Eden Cabin'>><<endevent>><</lanLink>>

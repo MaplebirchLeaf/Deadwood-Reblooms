@@ -72,6 +72,10 @@ export interface RobinState {
   balloon_day: number;
   /** 罗宾的储备金（英镑），不计入原版 $robinmoney。 */
   reserve: number;
+  /** 从门缝下匿名塞给罗宾的现金（英镑），触发房间反应后清零。 */
+  anonymous_gift?: number;
+  /** 最近一次匿名塞钱的游戏日。 */
+  anonymous_gift_day?: number;
   /** 照护基金余额（英镑），由营业储备拨入。 */
   care_fund: number;
   /** 本周收入快照（英镑）。 */

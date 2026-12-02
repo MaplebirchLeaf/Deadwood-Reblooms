@@ -193,10 +193,10 @@ export default class PropertyLife {
     if (visit && visit.property === this.estate.current?.id && visit.at === 'deadwood_home' && visit.until > Time.date.timeStamp && visit.until <= until) return false;
     const plan = outings.plan;
     if (outings.live && plan?.name === name && plan.stage === 'booked' && (plan.at > Time.date.timeStamp ? plan.at : plan.at + 1800) <= until) return false;
-    const end = name === 'Sydney' ? 6 : 7;
+    const end = ['Sydney', 'Avery'].includes(name) ? 6 : 7;
     const now = Time.hour * 60 + Time.minute;
     if (Time.hour < end && now + duration >= end * 60) return false;
-    const bath = this.estate.residentProfiles.find(profile => profile.id === name)?.bath;
+    const bath = this.estate.people.town[name]?.bath;
     if (!bath) return true;
     let start = bath.hour * 60 + bath.minute;
     if (start + bath.duration <= now) start += 1440;

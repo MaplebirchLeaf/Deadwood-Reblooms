@@ -1,5 +1,4 @@
 import Partnership, { type PartnershipState } from '../Finance/Partnership';
-import Remy from '../Countryside/Remy';
 import Staff, { type OrchardStaffState } from '../Countryside/Orchard/Staff';
 import Winery, { type WineryState } from '../Countryside/Orchard/Winery';
 import { orchardSites, type OrchardSpecies, type OrchardFruit } from '../Countryside/Orchard/Species';
@@ -178,9 +177,19 @@ const orchard: OrchardState = {
   shrine: Array(orchardSites.shrine.plots).fill(null)
 };
 
-export interface CountrysideState {
-  orchard: OrchardState;
-  remy: typeof Remy.defaults;
+export interface ApiaryHive {
+  settled_at: number;
+  ripe_at: number;
 }
 
-export const DEFAULT_COUNTRYSIDE_STATE: CountrysideState = { orchard, remy: clone(Remy.defaults) };
+export interface ApiaryState {
+  flowers: boolean;
+  hives: ApiaryHive[];
+}
+
+export interface CountrysideState {
+  orchard: OrchardState;
+  apiary?: ApiaryState;
+}
+
+export const DEFAULT_COUNTRYSIDE_STATE: CountrysideState = { orchard };

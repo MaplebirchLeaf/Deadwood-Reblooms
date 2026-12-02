@@ -236,7 +236,10 @@
   <<set _tf to checkTFparts()>>
   <<set _touch_part to ''>>
   <<set _touch_label to ''>>
-  <<if $fox gte 6 and _tf.foxTail>>
+  <<set _wing_touch to maplebirch.get('NPCTransformations')?.sydney.wingTouch>>
+  <<if _wing_touch>>
+    <<set _touch_part to _wing_touch, _touch_label to ['Fold your wings around each other (0:10)', '用翅膀拢住彼此 (0:10)']>>
+  <<elseif $fox gte 6 and _tf.foxTail>>
     <<set _touch_part to 'fox'>><<set _touch_label to '让悉尼枕着你的尾巴 (0:10)'>>
   <<elseif $wolfgirl gte 6 and _tf.wolfEars>>
     <<set _touch_part to 'wolf'>><<set _touch_label to '让悉尼摸摸你的耳朵 (0:10)'>>
@@ -252,18 +255,26 @@
     <<set _touch_part to 'whale'>><<set _touch_label to '让悉尼抚摸你的耳鳍 (0:10)'>>
   <</if>>
   <<if _touch_part>>
-    <<loveicon>>
-    <<lanLink _touch_label 'Deadwood Reblooms Sydney Dorm Transformation'>>
-      <<set $Romance.sydney.touch_part to _touch_part>>
-      <<set $Romance.sydney.touch_day to Time.days>>
-      <<set $daily.sydney.tf to ($daily.sydney.tf || 0) + 1>>
-      <<pass 10>><<npcincr Sydney love 2>>
-      <<if _sydneyStatus.includes('corrupt')>>
-        <<npcincr Sydney lust 1>><<npcincr Sydney purity -1>>
-      <<elseif _sydneyStatus.includes('pure')>>
-        <<npcincr Sydney purity 1>>
-      <</if>>
-    <</lanLink>><<glove>><<if _sydneyStatus.includes('corrupt')>><<gslust>><<lspurity>><<elseif _sydneyStatus.includes('pure')>><<gspurity>><</if>><br>
+    <<capture _touch_part _wing_touch _sydneyStatus>>
+      <<loveicon>>
+      <<lanLink _touch_label>>
+        <<sydneySchedule>>
+        <<if _dorm_access and _sydney_resting and C.npc.Sydney.love gte 10 and !($daily.sydney.tf gte 3) and $Romance.sydney.touch_day isnot Time.days and (!_wing_touch or maplebirch.get('NPCTransformations')?.sydney.wingTouch is _wing_touch)>>
+          <<set $Romance.sydney.touch_part to _touch_part, $Romance.sydney.touch_day to Time.days>>
+          <<set $daily.sydney.tf to ($daily.sydney.tf || 0) + 1>>
+          <<pass 10>><<npcincr Sydney love 2>>
+          <<if _sydneyStatus.includes('corrupt')>>
+            <<npcincr Sydney lust 1>><<npcincr Sydney purity -1>>
+            <<if _wing_touch>><<arousal 300>><</if>>
+          <<elseif _sydneyStatus.includes('pure')>>
+            <<npcincr Sydney purity 1>>
+          <</if>>
+          <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Sydney Dorm Transformation'>><</if>>
+        <</if>>
+      <</lanLink>><<glove>>
+      <<if _sydneyStatus.includes('corrupt')>><<gslust>><<lspurity>><<if _wing_touch>><<garousal>><</if>>
+      <<elseif _sydneyStatus.includes('pure')>><<gspurity>><</if>><br>
+    <</capture>>
   <</if>>
 <</if>>
 <<deadwood-reblooms-sydney-pregnancy-link>>
@@ -290,6 +301,15 @@
 <<language>>
   <<option 'EN'>>
     <<switch $Romance.sydney.touch_part>>
+      <<case 'feathered_wings' 'mixed_wings' 'membrane_wings'>>
+        "May I?" Sydney lifts a wing in invitation. You move closer and open one of yours around <<him>>.
+        <<switch $Romance.sydney.touch_part>>
+          <<case 'mixed_wings'>>The tips of the feathers brush the taut edge of the other wing.
+          <<case 'membrane_wings'>>Your wings meet edge to edge. The thin skin trembles against yours.
+          <<default>>Your feathers overlap, shutting out the light from the corridor.
+        <</switch>>
+        <br><br>
+        Sydney holds <<his>> hand near the base of your wing and waits for you to nod. When <<his>> fingers settle there, you take <<his>> other hand and draw <<him>> closer.
       <<case 'fox'>>
         You settle beside Sydney's bunk and lay your tail across the blanket. <<He>> hesitates, then rests <<his>> head against it. <<His>> fingers comb gently through the fur while the other residents murmur in their sleep.
         <br><br>
@@ -329,6 +349,15 @@
     <</if>>
   <<option 'CN'>>
     <<switch $Romance.sydney.touch_part>>
+      <<case 'feathered_wings' 'mixed_wings' 'membrane_wings'>>
+        “可以吗？”悉尼抬起一边翅膀，给你让出位置。你挨过去，也展开一边翅膀拢住<<him>>。
+        <<switch $Romance.sydney.touch_part>>
+          <<case 'mixed_wings'>>羽尖轻轻擦过另一边绷紧的翼膜。
+          <<case 'membrane_wings'>>两边的翼膜贴到一起，边缘跟着你的动作轻颤。
+          <<default>>你们的羽毛搭在一起，把走廊的光挡在了外面。
+        <</switch>>
+        <br><br>
+        悉尼把手停在你的翼根旁，等你点头才碰上去。你握住<<his>>另一只手，把<<him>>又往身边拉近了一点。
       <<case 'fox'>>
         你挨着悉尼的床铺坐下，把尾巴铺在毯子上。<<He>>迟疑了一下，才枕上去。其他住客还在睡梦中低声呢喃，<<his>>手指轻轻梳过尾巴上的绒毛。
         <br><br>

@@ -1,8 +1,7 @@
 import propertiesSource from '@/assets/finance/property/properties.yaml';
-import residentsSource from '@/assets/finance/property/residents.yaml';
 
 type PropertyId = string;
-type LocalizedText = { EN: string; CN: string };
+export type LocalizedText = { EN: string; CN: string };
 
 // YAML 是房源的唯一静态来源。价格和租金均以便士计，rooms 的数字是楼层编号。
 interface PropertyFloor {
@@ -61,15 +60,7 @@ export interface Property {
   };
 }
 
-export interface ResidentProfile {
-  id: string;
-  bath: { hour: number; minute: number; duration: number };
-  welcome: LocalizedText;
-  evening: LocalizedText;
-  together: LocalizedText;
-}
-
-/** 静态房源与住户目录的加载和校验。 */
+/** 静态房源的加载和校验。 */
 export default class PropertyCatalog {
   public static loadProperties(core: typeof maplebirch): Property[] {
     const data = core.yaml.load(propertiesSource);
@@ -162,35 +153,5 @@ export default class PropertyCatalog {
     });
     if (properties.some(property => property.resident_capacity > 1 + (property.rooms.guest ? (property.guest_rooms ?? 1) : 0))) throw new Error('Resident capacity exceeds the configured bedrooms.');
     return properties;
-  }
-
-  public static loadResidents(core: typeof maplebirch): ResidentProfile[] {
-    const data = core.yaml.load(residentsSource);
-    if (!Array.isArray(data)) throw new Error('Real estate residents config must be an array.');
-    const ids = new Set<string>();
-    const localized = (value: LocalizedText | undefined): boolean => typeof value?.EN === 'string' && value.EN.length > 0 && typeof value.CN === 'string' && value.CN.length > 0;
-    return data.map((item, index) => {
-      const profile = item as Partial<ResidentProfile> | null;
-      if (!profile?.id || ids.has(profile.id) || !localized(profile.welcome) || !localized(profile.evening) || !localized(profile.together)) {
-        throw new Error(`Real estate resident #${index + 1} is incomplete or duplicated.`);
-      }
-      const bath = profile.bath;
-      if (
-        !bath ||
-        !Number.isInteger(bath.hour) ||
-        bath.hour < 0 ||
-        bath.hour > 23 ||
-        !Number.isInteger(bath.minute) ||
-        bath.minute < 0 ||
-        bath.minute > 59 ||
-        !Number.isInteger(bath.duration) ||
-        bath.duration <= 0 ||
-        bath.hour * 60 + bath.minute + bath.duration > 1440
-      ) {
-        throw new Error(`Real estate resident ${profile.id} has an invalid bath schedule.`);
-      }
-      ids.add(profile.id);
-      return profile as ResidentProfile;
-    });
   }
 }

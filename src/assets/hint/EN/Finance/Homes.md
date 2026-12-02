@@ -92,8 +92,11 @@ Pay 1 week in advance from your bank and renew weekly; insufficient funds pause 
 | Whitney   | The interaction page after entering Whitney's vanilla flat                                     |
 | Kylar     | Library, courtyard or park interactions, or eligible English classroom attendance              |
 | Sydney    | Temple interaction, library rental counter, or eligible science / English classroom attendance |
+| Mason     | By the waterfall pond at dusk, when Mason has time to chat                                     |
+| Wren      | At the smugglers' pub at dusk on weekends, when Wren has time to chat                          |
+| Avery     | Let Avery order for you on a restaurant date, or speak to Avery at the company                 |
 
-Meet them at these entrances, choose the residency invitation, and pick an eligible home with a free place.
+Meet them at these entrances, choose the residency invitation, and pick an eligible home with a free place. Avery will consider a home on High Street, Cliff Street or Danube Street, or the penthouse.
 
 ### Why a resident is absent
 
@@ -105,6 +108,8 @@ Residents still attend school, work, temple duties and story events. Check the s
 If Robin lives with you on Cliff Street, arrange a weekend walk to the Ocean Breeze Cafe while you're both home. For a planned drive there, park on Cliff Street and go in through the cafe entrance. Order from the menu as usual or just sit together. On your way out, the car you arrived in is still on Cliff Street. If you miss the walk with Robin, talk it over when Robin is home again. After either outing, you can stay and talk once you get back.
 
 For a shopping outing, park on High Street and use the shops in the shopping centre as usual. You can look around or buy something from the shops. Meet at the car on High Street when you're ready to go home.
+
+You can plan weekend outings with Robin, Whitney, Kylar or Sydney. Once you've exchanged numbers, you can text them to cancel before you set off.
 
 ### Time together as three
 

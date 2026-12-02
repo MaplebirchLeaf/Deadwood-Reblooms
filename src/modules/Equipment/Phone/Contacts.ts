@@ -1,3 +1,4 @@
+import source from '@/assets/equipment/phone.yaml';
 import type { Message } from './Messages';
 import type { CallOffer } from './Calls';
 
@@ -37,12 +38,13 @@ const shared: Record<string, Line> = {
 
 export default class Contacts {
   private readonly entries = new Map<string, Contact & { script: Script }>();
+  private scripts?: Record<string, Script>;
 
   public constructor(private readonly core: typeof maplebirch) {}
 
   /** 各玩法在自身启用时提供号码、见面条件和对白。存档只记玩家取得的号码。 */
-  public add(source: string, definitions: Record<string, Contact>): void {
-    const scripts = this.core.yaml.load(source) as Record<string, Script>;
+  public add(definitions: Record<string, Contact>): void {
+    const scripts = (this.scripts ??= this.core.yaml.load(source) as Record<string, Script>);
     for (const [id, contact] of Object.entries(definitions)) {
       const script = scripts[id];
       if (!script) throw new Error(`Missing phone dialogue for ${id}`);

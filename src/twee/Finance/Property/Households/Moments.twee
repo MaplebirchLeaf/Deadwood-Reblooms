@@ -2,9 +2,11 @@
 
 <<widget 'deadwood-reblooms-home-resident-spend'>>
   <<set _sit_home to _args[0], _sit_name to _args[1], _sit_source to $passage, _sit_used to false>>
-  <<if maplebirch.get('Finance').realEstate.life.canSit(_sit_name, _sit_home)>>
+  <<set _sit_estate to maplebirch.get('Finance').realEstate>>
+  <<if _sit_estate.life.canSit(_sit_name, _sit_home)>>
+    <<set _sit_label to _sit_estate.people.town[_sit_name].activity.label>>
     <<capture _sit_home _sit_name _sit_source _sit_used>>
-      <<socialiseicon>><<lanLink ['Spend time together (0:20)', '一起待一会儿 (0:20)']>>
+      <<socialiseicon>><<lanLink [_sit_label.EN + ' (0:20)', _sit_label.CN + ' (0:20)']>>
         <<set _sit_estate to maplebirch.get('Finance').realEstate>>
         <<if !_sit_used and _sit_estate.life.canSit(_sit_name, _sit_home) and _sit_estate.meetResident(_sit_name, _sit_home)>>
           <<set _sit_used to true>><<pass 20>>

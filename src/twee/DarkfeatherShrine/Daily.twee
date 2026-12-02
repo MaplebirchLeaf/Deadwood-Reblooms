@@ -19,16 +19,12 @@
         <br><br>
         You keep your own wish to yourself. <<if Weather.isFrozen('lake')>>A breeze stirs the bare branches beyond the gate.<<else>>Water knocks softly against the basin.<</if>> For a while, you just listen.
         <<if _raven_wings>>You tuck your wings in so the tips don't scrape the railing.<<elseif _raven_plumage>>The breeze lifts the dark feathers along your arms.<<elseif $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>The weight at your back settles as you lower your shoulders.<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>Your feathers shift when a breeze reaches the veranda.<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>You find room for your tail beside the cushion.<</if>>
-        <br><br>
-        You stay a little longer, then stand when you are ready.
       <<option 'CN'>>
         <<if _shrine.action is 'donate'>>你把几枚硬币投入奉纳箱，才坐下来。<<else>>你在奉纳箱旁坐下，轻轻抚平坐垫的一角。<</if>>
         栏杆上系着一块小小的绘马，字迹已经褪得认不清了。
         <br><br>
         你把自己的心愿留在心里。<<if Weather.isFrozen('lake')>>门外光秃的枝条被风吹得轻轻晃动。<<else>>水轻轻碰着石盆。<</if>>有一阵子，你只听着周围的声音。
         <<if _raven_wings>>你收拢羽翼，免得羽尖擦着栏杆。<<elseif _raven_plumage>>风掀起你手臂上的几根黑羽。<<elseif $fallenangel gte 6 and isPartEnabled($transformationParts?.fallenAngel?.wings ?? 'disabled')>>你松下肩膀，背后的重量也渐渐安稳。<<elseif $angel gte 6 and isPartEnabled($transformationParts?.angel?.wings ?? 'disabled')>>微风吹到廊下，你的羽毛轻轻动了动。<<elseif $demon gte 6 and isPartEnabled($transformationParts?.demon?.tail ?? 'disabled')>>你在坐垫旁给尾巴留出了位置。<</if>>
-        <br><br>
-        你又坐了一会儿，等心绪平静下来才起身。
     <</language>><<lstress>><<ltrauma>>
     <<if _shrine.donations gte 2500>>
       <br><br><<lanSwitch 'The new cushion makes it easier to settle. Your offerings have helped make this a comfortable place to return to.' '新换的坐垫坐着很舒服。你留下的奉纳，让这里成了一个更适合歇脚的地方。'>><<lstress>>
@@ -42,9 +38,9 @@
     <<if _shrine.action is 'donate' and _shrine_person and C.npc.Tsukihan.init is 1>>
       <<npc Tsukihan>><<person1>><br><br>
       <<if _raven_wings>>
-        <<lanSwitch 'Tsukihan catches your wingtip just before it brushes the offering box. “The other side of the post is wider. Go on, try it.”' '你的羽尖差点扫过奉纳箱，月羽伸手挡了一下。“柱子另一边宽些。去试试吧。”'>><br><br>
+        <<lanSwitch 'Tsukihan catches your wingtip just before it brushes the offering box. "The other side of the post is wider. Go on, try it."' '你的羽尖差点扫过奉纳箱，月羽伸手挡了一下。“柱子另一边宽些。去试试吧。”'>><br><br>
       <<elseif _raven_plumage>>
-        <<lanSwitch 'Tsukihan watches a black feather settle back against your arm. “The birds get that same sheen in the sun. I used to think it was the light playing tricks.”' '月羽看着一根黑羽贴回你的手臂。“那些鸟在太阳底下也是这么亮。我以前还以为是自己看花了眼。”'>><br><br>
+        <<lanSwitch 'Tsukihan watches a black feather settle back against your arm. "The birds get that same sheen in the sun. I used to think it was the light playing tricks."' '月羽看着一根黑羽贴回你的手臂。“那些鸟在太阳底下也是这么亮。我以前还以为是自己看花了眼。”'>><br><br>
       <</if>>
       <<if _shrine.donations gte 10000>>
         <<lanSwitch 'Tsukihan follows your glance towards the new tiles. "No more moving the cushions every time it rains. Thank you." <<He>> pauses. "You can sit here without finding me another leak to fix."' '月羽顺着你的目光看向新瓦。“以后下雨，不用再搬来搬去救坐垫了。谢谢。”<<He>>停了停，“来坐就好，不必每次都替我找个漏处补上。”'>>
@@ -55,24 +51,278 @@
       <<else>>
         <<lanSwitch 'Tsukihan nods towards the box. "Thank you. There are some cushions I keep meaning to replace." <<He>> takes the brush to the other end of the veranda, leaving you a quiet place to sit.' '月羽朝奉纳箱轻轻点头。“谢谢。有几只坐垫，一直想着该换了。”<<He>>拿着刷子去了廊下另一端，给你留下一会儿安静。'>>
       <</if>>
-    <</if>>
+    <</if>><br><br>
+    <div id='deadwood-reblooms-raven-shrine-daily'>
+      <<if _shrine_person and C.npc.Tsukihan.init is 1>>
+        <<if !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink ['Ask Tsukihan about the shrine and woods (0:05)', '向月羽打听神社和林子 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    You ask Tsukihan how long the shrine has stood among the cedars.
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      Tsukihan sets the brush down and leans against the railing beside you. "Long enough that the roots grew around the lower steps," <<he>> says, <<his>> voice warming. "The town forgets this path most weeks, so the birds treat it as theirs. I used to mind the quiet, before you started coming up."
+                    <<elseif C.npc.Tsukihan.love gte 20>>
+                      "Older than the stone lanterns," Tsukihan answers, glancing out toward the trees. "People from town used to climb up before storms, then stopped once the road was paved. Only the ravens kept the habit."
+                    <<else>>
+                      Tsukihan pauses by the veranda post. "Before my time," <<he>> replies politely. "Most of the old records were lost to damp. What matters is keeping the roof sound and the steps clear."
+                    <</if>>
+                  <<option 'CN'>>
+                    你问月羽，这座神社在雪松林里立了多久。
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      月羽放下刷子，靠到你身旁的栏杆边。“久到树根都长进下面几级石阶里了，”<<he>>的语气柔和下来，“镇上平时少有人记起这条路，鸟群早把这儿当成自个儿的地盘。以前我也觉得太静了，直到你常上来。”
+                    <<elseif C.npc.Tsukihan.love gte 20>>
+                      “比石灯笼还要早些，”月羽望向林子外面，“从前镇上的人遇上暴雨前还会上山来，后来铺了新路，就不怎么来了。只有渡鸦还守着老习惯。”
+                    <<else>>
+                      月羽在廊柱旁停下步子。“比我来这儿还要早，”<<he>>客气地答道，“旧册子大多受潮毁了。如今只要屋顶不漏，台阶干净，也就够了。”
+                    <</if>>
+                <</language>><<glove 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<glove 'Tsukihan'>><br>
+        <</if>>
+        <<if !pcAreArmsBound('any')>>
+          <<icon 'broom-dustpan.png'>><<lanLink ['Help tend the offering box and lanterns (0:05)', '帮忙擦拭奉纳箱和石灯笼 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and !pcAreArmsBound('any')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<housekeeping 1>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    You take a dry cloth and wipe pine needles from the offering box, then straighten the faded wish plaques along the rail while Tsukihan checks the nearest stone lantern.
+                    <<if C.npc.Tsukihan.love gte 30>>
+                      "You've got a good eye for the corners," Tsukihan says, <<his>> shoulder brushing yours as <<he>> trims a charred wick. <<if _shrine.donations gte 5000>>"With the new wood oiled, it barely takes a minute."<<else>>"It looks tidier already."<</if>>
+                    <<else>>
+                      "Thank you," Tsukihan says, steadying the lantern hood. "Pine dust gets into everything after a wind."
+                    <</if>>
+                  <<option 'CN'>>
+                    你拿了块干布擦掉奉纳箱上的松针，又把栏杆边褪色的绘马理齐，月羽则在一旁检查石灯笼。
+                    <<if C.npc.Tsukihan.love gte 30>>
+                      “角落都让你擦干净了，”月羽剪去一截灯芯，肩膀轻轻擦过你的，“<<if _shrine.donations gte 5000>>新木头上了油，打理起来省事多了。<<else>>看着比刚才清爽不少。<</if>>”
+                    <<else>>
+                      “多谢，”月羽扶稳灯笼盖子，“一刮风，松灰哪儿都钻。”
+                    <</if>>
+                <</language>><<ghousekeeping>><<glove 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<ghousekeeping>><<glove 'Tsukihan'>><br>
+        <</if>>
+        <<if C.npc.Tsukihan.love gte 10 and !pcAreArmsBound('both') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <<icon 'orchard/tea-tray.png'>><<lanLink ['Share a quiet cup of tea (0:05)', '一起喝杯热茶歇歇 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and C.npc.Tsukihan.love gte 10 and !pcAreArmsBound('both') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<stress -3>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    Tsukihan fetches a small clay pot from the veranda and pours two cups of warm roasted tea.
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      <<He>> sits close enough for your knees to nearly touch, cradling <<his>> cup between both hands. "Stay until it's finished," <<he>> murmurs, watching steam curl into the cool air. "No rush to head back down."
+                    <<else>>
+                      <<He>> sets a cup on the wooden step beside you. "It's nothing fancy, just roasted barley, though it takes the chill off."
+                    <</if>>
+                  <<option 'CN'>>
+                    月羽从廊下取来小陶壶，倒了两杯热腾腾的焙茶。
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      <<He>>挨着你坐下，两人的膝盖几乎快碰在一起，双手捧着茶杯。“喝完再走吧，”<<he>>轻声说着，看着白气散进微凉的空气里，“不用急着下山。”
+                    <<else>>
+                      <<He>>把茶杯放在你身旁的木阶上。“不是什么好茶，只是炒过的大麦，喝一口暖和些。”
+                    <</if>>
+                <</language>><<lstress>><<glove 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<lstress>><<glove 'Tsukihan'>><br>
+        <</if>>
+        <<if isLoveInterest('Tsukihan') and hasSexStat('promiscuity', 1) and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <<loveicon>><<lanLink ['Tease Tsukihan softly (0:05)', '小声逗逗月羽 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and isLoveInterest('Tsukihan') and hasSexStat('promiscuity', 1) and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<promiscuity1>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100), C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) + 3, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    You lean closer under the eaves and whisper that you didn't climb all these steps just to pray to the wood.
+                    <<if C.npc.Tsukihan.dom gte 70>>
+                      Tsukihan's ears turn pink at once. <<He>> shoots a quick glance toward the offering box and nudges your shoulder. "Behave yourself here. Save that look for when we're inside."
+                    <<else>>
+                      Tsukihan blinks, <<his>> gaze dropping to your mouth before <<he>> manages a quiet smile. "You're bold, saying that out on the veranda. Don't complain if I keep you here longer."
+                    <</if>>
+                  <<option 'CN'>>
+                    你往檐下凑近了些，压低声音说，自己爬这么多级台阶，可不只是为了对着木头许愿。
+                    <<if C.npc.Tsukihan.dom gte 70>>
+                      月羽的耳尖一下子红了。<<He>>飞快瞥了眼奉纳箱，轻轻推了下你的肩膀。“在这儿安分点。这种话，留着进屋再说。”
+                    <<else>>
+                      月羽怔了怔，视线落到你唇边，随后微微一笑。“在廊下就敢这么说，胆子真大。待会儿要是我不放你走，可别怪我。”
+                    <</if>>
+                <</language>><<glove 'Tsukihan'>><<glust 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<promiscuous1>><br>
+        <</if>>
+      <<else>>
+        <<if !pcAreArmsBound('any')>>
+          <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink ['Straighten the faded wish plaques (0:05)', '顺手理齐褪色的绘马 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_safe and !pcAreArmsBound('any')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<housekeeping 1>><<stress -2>>
+                <<language>>
+                  <<option 'EN'>>
+                    You untangle a twisted cord and line the small wooden plaques neatly along the rail. The courtyard feels a little tidier when you finish.
+                  <<option 'CN'>>
+                    你解开缠在一起的细绳，把栏杆边的小绘马一块块理齐。收拾完以后，庭院里看着更清净了。
+                <</language>><<ghousekeeping>><<lstress>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<ghousekeeping>><<lstress>><br>
+        <</if>>
+        <<icon 'raven-shrine/prayer.png'>><<lanLink ['Sit quietly a little longer (0:05)', '再静坐一会儿 (0:05)']>>
+          <<deadwood-reblooms-raven-shrine-presence>>
+          <<if _shrine_safe>>
+            <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+              <<stress -2>>
+              <<language>>
+                <<option 'EN'>>
+                  You let your breath slow to match the wind in the cedars. When you finally stand, your shoulders feel lighter.
+                <<option 'CN'>>
+                  你放慢呼吸，只听着雪松间的风声。等起身时，肩膀也跟着松快了不少。
+              <</language>><<lstress>><br><br>
+              <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<lstress>><br>
+      <</if>>
+      <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+    </div>
   <<case 'rest'>>
+    <<set _raven_wings to isTransformationPartEnabled('raven', 'wings'), _raven_plumage to isTransformationPartEnabled('raven', 'plumage')>>
     <<language>>
       <<option 'EN'>>
         You settle beside the pond.
         <<if Weather.isFrozen('lake')>>Ice covers the water, with a few leaves caught beneath its cloudy surface.<<elseif Weather.precipitation is 'rain'>>Drops scatter ripples over the surface.<<elseif Weather.isSnow>>Snow rests on the banks; the water between them is dark.<<else>>The overflow runs between two roots and disappears downhill.<</if>>
         <br><br>
-        A raven lands a few paces away. <<if Weather.isFrozen('lake')>>It taps the ice once, then turns to look at you.<<else>>It waits until you stop watching, then takes a drink.<</if>> You rest your feet until it flies off.
+        A raven lands a few paces away. <<if Weather.isFrozen('lake')>>It taps the ice once, then turns to look at you.<<else>>It waits until you stop watching, then takes a drink.<</if>>
       <<option 'CN'>>
         你在池边坐下。
         <<if Weather.isFrozen('lake')>>冰封住了池面，几片叶子冻在浑浊的冰层里。<<elseif Weather.precipitation is 'rain'>>雨滴在水面上打出一圈圈涟漪。<<elseif Weather.isSnow>>岸边积着雪，中间的池水一片深暗。<<else>>溢出的水从两条树根之间流过，往山下去了。<</if>>
         <br><br>
-        一只渡鸦落在几步之外。<<if Weather.isFrozen('lake')>>它在冰上啄了一下，转过头来看你。<<else>>等你不再盯着它看，它才低头饮水。<</if>>你歇着脚，直到它飞走。
+        一只渡鸦落在几步之外。<<if Weather.isFrozen('lake')>>它在冰上啄了一下，转过头来看你。<<else>>等你不再盯着它看，它才低头饮水。<</if>>
     <</language>><<lstress>><<ltiredness>>
     <<if _shrine.donations gte 5000>>
-      <br><br><<lanSwitch 'You stretch your legs from the new bench beneath the little shelter, letting your shoulders drop now that you no longer have to balance on the stone edge.' '你在小雨棚下的新凳子上伸了伸腿；不用再在窄石沿上保持平衡，肩背也慢慢松了下来。'>><<ltiredness>>
-    <</if>>
+      <br><br><<lanSwitch 'You stretch your legs from the new bench beneath the little shelter, letting your shoulders drop now that you no longer have to balance on the stone edge.' '你在小雨棚下的新凳子上伸了伸腿，不用再在窄石沿上保持平衡，肩背也慢慢松了下来。'>><<ltiredness>>
+    <</if>><br><br>
+    <div id='deadwood-reblooms-raven-shrine-daily'>
+      <<iconUi 'raven.png'>><<lanLink ['Watch the raven by the water (0:05)', '看看池边的渡鸦 (0:05)']>>
+        <<deadwood-reblooms-raven-shrine-presence>>
+        <<if _shrine_safe>>
+          <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+          <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+            <<stress -2>>
+            <<language>>
+              <<option 'EN'>>
+                <<if _raven_wings or _raven_plumage>>
+                  The raven tilts its head at the dark sheen of your own feathers, hops a step closer, then preens its wing unhurriedly beside you.
+                <<else>>
+                  You keep still until the raven finishes drinking, shakes water from its beak, and flaps lazily up to a low pine branch.
+                <</if>>
+              <<option 'CN'>>
+                <<if _raven_wings or _raven_plumage>>
+                  渡鸦歪着头打量你身上的黑羽，往这边跳近了一步，随后就在你身旁不紧不慢地梳起翅膀。
+                <<else>>
+                  你安静坐着，直到渡鸦喝够了水，甩掉喙尖的水珠，扑棱着飞上低处的松枝。
+                <</if>>
+            <</language>><<lstress>><br><br>
+            <<deadwood-reblooms-raven-shrine-return 'pond'>>
+          <</replace>><</if>>
+        <</if>>
+      <</lanLink>><<lstress>><br>
+      <<if _shrine_person and C.npc.Tsukihan.init is 1>>
+        <<if !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <<icon 'raven-shrine/pond.png'>><<lanLink ['Share a quiet moment with Tsukihan (0:05)', '和月羽在池边待一会儿 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<stress -2>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    Tsukihan comes down from the veranda with a wooden ladle and stops beside you.
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      <<He>> sits beside you and rests <<his>> hand lightly near yours. "The water always sounds clearest after you've been quiet a while," <<he>> says softly. "I'm glad you came by today."
+                    <<elseif C.npc.Tsukihan.love gte 20>>
+                      "The birds like this corner best," Tsukihan says, watching the ripples settle. "Even in winter they still come down to check the ice."
+                    <<else>>
+                      "Mind the damp moss on the stones," Tsukihan remarks before dipping the ladle to clear a stray leaf from the edge.
+                    <</if>>
+                  <<option 'CN'>>
+                    月羽提着木勺从廊下走来，停在你身旁。
+                    <<if C.npc.Tsukihan.love gte 50>>
+                      <<He>>在你身边坐下，手轻轻搁在你手边不远处。“安静坐上一阵，水声听着最清楚，”<<he>>轻声说，“今天你能来真好。”
+                    <<else>>
+                      <<if C.npc.Tsukihan.love gte 20>>
+                        “鸟儿最喜欢池边这处拐角，”月羽看着水面慢慢恢复平静，“哪怕到了冬天，也常下来啄冰面。”
+                      <<else>>
+                        “石头上的青苔滑，留神脚下，”月羽说着，用木勺捞起池边一片落叶。
+                      <</if>>
+                    <</if>>
+                <</language>><<lstress>><<glove 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'pond'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<lstress>><<glove 'Tsukihan'>><br>
+        <</if>>
+        <<if isLoveInterest('Tsukihan') and hasSexStat('promiscuity', 1) and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <<loveicon>><<lanLink ['Lean in to tease Tsukihan (0:05)', '凑近逗逗月羽 (0:05)']>>
+            <<deadwood-reblooms-raven-shrine-presence>>
+            <<if _shrine_person and C.npc.Tsukihan.init is 1 and isLoveInterest('Tsukihan') and hasSexStat('promiscuity', 1) and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<pass 5>><<deadwood-reblooms-raven-shrine-presence>>
+              <<if _shrine_safe and $passage is 'Deadwood Reblooms Raven Shrine Daily'>><<replace '#deadwood-reblooms-raven-shrine-daily'>>
+                <<if !$npc?.includes('Tsukihan')>><<npc Tsukihan>><<person1>><</if>>
+                <<promiscuity1>><<set C.npc.Tsukihan.lust to Math.clamp((C.npc.Tsukihan.lust || 0) + 3, 0, 100)>>
+                <<language>>
+                  <<option 'EN'>>
+                    You shift closer until your shoulder presses against Tsukihan's, asking softly whether the pond is the only thing <<he>> came down to look at.
+                    <<if C.npc.Tsukihan.dom gte 70>>
+                      Tsukihan looks away toward the trees, though <<he>> doesn't pull back. "You know full well why I came down," <<he>> mutters.
+                    <<else>>
+                      Tsukihan's fingers curl slightly against <<his>> sleeve. "If I say it wasn't, are you going to look so pleased with yourself?"
+                    <</if>>
+                  <<option 'CN'>>
+                    你往旁靠了过去，肩膀轻轻贴住月羽，小声问<<he>>下来一趟，是不是只为了看池水。
+                    <<if C.npc.Tsukihan.dom gte 70>>
+                      月羽把视线移向林子，人却没往后退。“我为什么下来，你自己心里清楚，”<<he>>低声哼了一句。
+                    <<else>>
+                      月羽的手指在袖口轻轻收紧。“我要是说不是，你是不是又要得意了？”
+                    <</if>>
+                <</language>><<glust 'Tsukihan'>><br><br>
+                <<deadwood-reblooms-raven-shrine-return 'pond'>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<promiscuous1>><br>
+        <</if>>
+      <</if>>
+      <<deadwood-reblooms-raven-shrine-return 'pond'>>
+    </div>
   <<default>>
-    <<lanSwitch 'You linger in the courtyard for a moment.' '你在庭院里停留片刻。'>>
-<</switch>><br><br>
-<<deadwood-reblooms-raven-shrine-return `_shrine.action is 'rest' ? 'pond' : 'courtyard'`>>
+    <<lanSwitch 'You linger in the courtyard for a moment.' '你在庭院里停留片刻。'>><br><br>
+    <<deadwood-reblooms-raven-shrine-return 'courtyard'>>
+<</switch>>

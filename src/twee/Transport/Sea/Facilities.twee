@@ -2,17 +2,73 @@
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
   <<lanSwitch 'The pans hang from hooks above the stove. A little brass rail keeps them from sliding off the hob when the ship rolls.' '锅子挂在灶台上方。炉边围着一圈矮铜栏，船摇起来，锅也滑不下去。'>><br><br>
+  <<if _sea.canDoDaily('steward_supper')>>
+    <<foodicon 'grilledfish'>><<lanLink ['Order a hot coastal supper from the steward (0:15)', '让乘务长端一份热海鲜晚餐来 (0:15)'] 'Deadwood Reblooms Liner Steward'>>
+      <<kitchenExit>><<run _sea.markDaily('steward_supper')>><<pass 15>><<tiredness -10>><<stress -6>>
+    <</lanLink>><<ltiredness>><<lstress>><br>
+  <</if>>
+  <<if _sea.canDoDaily('steward_champagne')>>
+    <<icon 'tending/white-wine.png'>><<lanLink ['Ask the steward for chilled champagne (0:10)', '让乘务长开一瓶冰镇香槟 (0:10)'] 'Deadwood Reblooms Liner Champagne'>>
+      <<kitchenExit>><<run _sea.markDaily('steward_champagne')>><<pass 10>><<stress -8>><<tiredness -4>><<drunk 40>>
+    <</lanLink>><<lstress>><<ltiredness>><br>
+  <</if>>
+  <<if _sea.canDoDaily('steward_supper') or _sea.canDoDaily('steward_champagne')>><br><</if>>
   <<ingredientsSupplied>><<kitchenDisplay>>
   <br><<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><<kitchenExit>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Steward [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<language>>
+    <<option 'EN'>>
+      The steward sets down a covered tray of buttered haddock, blistered bread, and hot broth straight off the range. Warmth spreads through your chest with the first spoonful.
+      <<if _comp>> <<print _comp>> pulls up a stool beside you and shares the basket of warm rolls.<</if>>
+    <<option 'CN'>>
+      乘务长端来一只盖着银罩的托盘，里头是刚出锅的黄油煎鱼、烤得微焦的面包和热腾腾的浓汤。第一口喝下去，胃里和胸口都跟着暖起来。
+      <<if _comp>> <<print _sea.npcLabel(_comp, true)>>在旁边拉过一张凳子坐下，伸手掰了块热面包。<</if>>
+  <</language>><<ltiredness>><<lstress>><br><br>
+  <<getouticon>><<lanLink ['Back to the galley', '回厨房'] 'Deadwood Reblooms Liner Galley'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Champagne [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<language>>
+    <<option 'EN'>>
+      The steward draws a frosted bottle from the ice bucket, pops the cork cleanly, and pours two tall flutes with a practised wrist. The crisp bubbles cut right through the salt air.
+      <<if _comp>> <<print _comp>> takes the second glass and clinks it lightly against yours.<</if>>
+    <<option 'CN'>>
+      乘务长从冰桶里拎出挂着霜的酒瓶，利落地起开木塞，稳稳倒出两杯。冰凉细密的气泡一入口，海风带来的疲惫顿消了大半。
+      <<if _comp>> <<print _sea.npcLabel(_comp, true)>>接过另一只高脚杯，轻轻和你碰了一下。<</if>>
+  <</language>><<lstress>><<ltiredness>><br><br>
+  <<getouticon>><<lanLink ['Back to the galley', '回厨房'] 'Deadwood Reblooms Liner Galley'>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Liner Ballroom [deadwood-reblooms-liner-interior]
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
+  <<set _comp to _sea.companion>>
   <<lanSwitch 'Someone has pushed the chairs against the wall. Beside the record player lies a waltz in a paper sleeve, worn through at one corner.' '椅子都靠墙摆着，留出中间一块木地板。唱机旁有张圆舞曲唱片，纸套的一角已经磨穿了。'>><br><br>
   <<if $tiredness lt C.tiredness.max>>
-    <<dancestudioicon>><<lanLink ['Put on the waltz and practise (0:20)', '放张唱片，练会儿舞 (0:20)'] 'Deadwood Reblooms Liner Waltz'>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<gdanceskill>><<gtiredness>><br><br>
+    <<dancestudioicon>><<lanLink ['Put on the waltz and practise (0:20)', '放张唱片，练会儿舞 (0:20)'] 'Deadwood Reblooms Liner Waltz'>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<gdanceskill>><<gtiredness>><br>
+    <<if _comp>>
+      <<loveicon>><<lanLink `['Invite ' + _comp + ' to waltz (0:20)', '邀' + _sea.npcLabel(_comp, true) + '跳一曲华尔兹 (0:20)']` 'Deadwood Reblooms Liner Companion Waltz'>>
+        <<danceskill 1>><<tiredness 5>><<stress -3>><<pass 20>>
+        <<if _sea.canDoDaily('ballroom_waltz_' + _comp)>>
+          <<run _sea.markDaily('ballroom_waltz_' + _comp)>>
+          <<npcincr _comp love 2>>
+        <</if>>
+      <</lanLink>><<gdanceskill>><<lstress>><<if _sea.canDoDaily('ballroom_waltz_' + _comp)>><<gglove _comp>><</if>><br>
+    <</if>>
   <</if>>
+  <<if (Time.hour gte 17 or Time.hour lt 2) and _sea.canDoDaily('ballroom_salon')>>
+    <<socialiseicon>><<lanLink ['Host a small evening salon (0:30)', '在舞厅办一场小型晚间沙龙 (0:30)'] 'Deadwood Reblooms Liner Salon'>>
+      <<run _sea.markDaily('ballroom_salon')>><<pass 30>><<famesocial 3>><<stress -3>>
+    <</lanLink>><<lstress>><br>
+  <</if>><br>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
 <</if>>
 
@@ -27,9 +83,42 @@
   <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
 <</if>>
 
+:: Deadwood Reblooms Liner Companion Waltz [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<if _comp>>
+    <<language>>
+      <<option 'EN'>>
+        You drop the needle onto the worn waltz record and hold out a hand. <<print _comp>> steps in close, one hand at your waist, guiding you smoothly across the polished floorboards. By the time the record clicks to a stop, neither of you is in any hurry to let go.
+      <<option 'CN'>>
+        你把唱针落到那张旧圆舞曲唱片上，朝<<print _sea.npcLabel(_comp, true)>>伸出手。<<nnpc_He _comp>>顺势迈近一步，一手轻扶你的腰，带着你在光洁的木地板上稳稳转开。等唱片吱呀一声停下来，你们谁也没急着松手。
+    <</language>><<gdanceskill>><<lstress>>
+  <<else>>
+    <<lanSwitch 'The ballroom is quiet now.' '舞厅里已经安静下来了。'>>
+  <</if>><br><br>
+  <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Salon [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<language>>
+    <<option 'EN'>>
+      The steward lights the wall sconces and sets out crystal glasses along the sideboard. A handful of local merchants, harbour officials, and yacht owners drift in for an unhurried evening of music and harbour talk. Word of your private liner travels fast along the waterfront.
+      <<if _comp>> <<print _comp>> stays at your elbow through the evening, fielding introductions with effortless poise.<</if>>
+    <<option 'CN'>>
+      乘务长点亮壁灯，在边桌上摆好一排玻璃杯。几位本地商贾、港务熟面孔和游艇船主陆续进门，听着唱片聊起港湾近况。你包下整艘豪华邮轮的名声，很快就在码头圈子里传开了。
+      <<if _comp>> <<print _sea.npcLabel(_comp, true)>>整晚都留在你手边，应付起寒暄来从容又体面。<</if>>
+  <</language>><<lstress>><br><br>
+  <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
+<</if>>
+
 :: Deadwood Reblooms Liner Lookout
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
+  <<set _comp to _sea.companion>>
   <<if Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
     <<lanSwitch 'From up here the sea and sky run together. You can just make out the rail at the bow.' '从高处望出去，海天都是一个颜色，只有船头那道栏杆还看得清。'>>
   <<elseif Weather.solarEclipse>>
@@ -46,7 +135,96 @@
     <<lanSwitch 'From this high up you can see the curve of the coast. The ship’s wake draws a second, shorter curve behind you.' '站在这儿能看清海岸的弧度。回头一望，船尾的白浪也在海面上画出一道弯。'>>
   <<else>>
     <<lanSwitch 'You can see the bait shack roof from here. A gull is trying to prise a mussel open against the gutter.' '从这里能看见鱼饵铺的屋顶。一只海鸥叼着贻贝，正往檐沟上磕。'>>
+  <</if>>
+  <<if _comp>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<print _comp>> rests both forearms on the high wooden rail beside you, leaning into the breeze.
+      <<option 'CN'>>
+        <<print _sea.npcLabel(_comp, true)>>把小臂搭在你旁边的木栏杆上，迎着高处的海风站得很近。
+    <</language>>
   <</if>><br><br>
-  <<couchicon>><<lanLink ['Sit and watch (0:10)', '坐下来看看 (0:10)'] 'Deadwood Reblooms Liner Lookout'>><<pass 10>><</lanLink>><br><br>
+  <<birdicon 'telescope'>><<lanLink ['Look through the brass telescope (0:10)', '用黄铜望远镜眺望 (0:10)'] 'Deadwood Reblooms Liner Lookout Glass'>>
+    <<pass 10>>
+    <<if _sea.canDoDaily('lookout_glass')>>
+      <<run _sea.markDaily('lookout_glass')>>
+      <<stress -2>>
+      <<set _lookout_glass_calm to true>>
+    <</if>>
+  <</lanLink>><<if _sea.canDoDaily('lookout_glass')>><<lstress>><</if>><br>
+  <<if _comp>>
+    <<loveicon>><<lanLink `['Watch the horizon with ' + _comp + ' (0:15)', '和' + _sea.npcLabel(_comp, true) + '一起看海 (0:15)']` 'Deadwood Reblooms Liner Lookout Companion'>>
+      <<pass 15>><<stress -4>>
+      <<if _sea.canDoDaily('lookout_comp_' + _comp)>>
+        <<run _sea.markDaily('lookout_comp_' + _comp)>>
+        <<npcincr _comp love 1>>
+      <</if>>
+    <</lanLink>><<lstress>><<if _sea.canDoDaily('lookout_comp_' + _comp)>><<glove _comp>><</if>><br>
+  <</if>>
+  <<if hasSexStat('exhibitionism', 2)>>
+    <<loveicon>><<lanLink ['Let the high wind whip your clothes at the rail (0:05)', '在观景台栏边任海风掀起衣角 (0:05)'] 'Deadwood Reblooms Liner Lookout Wind'>><</lanLink>><<exhibitionist2>><br>
+  <</if>>
+  <br>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Lookout Glass
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<language>>
+    <<option 'EN'>>
+      You swing the heavy brass telescope on its swivel and adjust the focus ring.
+      <<if Time.dayState is 'night'>>
+        Distant harbour lights pinprick the dark shoreline, and a faint red beacon sweeps steadily across the outer reef.
+      <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+        Through the damp lens you catch the silhouette of a trawler pitching through the grey swell before the mist swallows it again.
+      <<elseif _sea.cruise>>
+        Out past the headland, fishing smacks dot the blue water like painted toys, and the white cliffs stand sharp against the sky.
+      <<else>>
+        You sweep the glass along the town seafront, spotting carts along the pier road and gulls wheeling over the fish market.
+      <</if>>
+    <<option 'CN'>>
+      你转动架在铜座上的单筒望远镜，慢慢拧准焦距。
+      <<if Time.dayState is 'night'>>
+        远处岸边的灯火像针尖似的缀在黑夜里，外礁那边还有一束红光稳稳扫过海面。
+      <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+        透过微潮的镜片，你勉强捕捉到一艘拖网渔船在灰浪里起伏的轮廓，没一会儿又被雾气吞没了。
+      <<elseif _sea.cruise>>
+        越过岬角望出去，几艘小渔船像玩具似的散在蓝海面上，远处的白崖在天底下显得格外清晰。
+      <<else>>
+        你顺着镇子的海滨一线扫过去，能看见码头路上来往的马车，还有鱼市上空盘旋的海鸥。
+      <</if>>
+  <</language>><<if _lookout_glass_calm>><<lstress>><</if>><br><br>
+  <<getouticon>><<lanLink ['Step back from the telescope', '从望远镜前退开'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Lookout Companion
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<if _comp>>
+    <<language>>
+      <<option 'EN'>>
+        You stand shoulder to shoulder with <<print _comp>> above the bridge roof, watching the light shift across the water. Neither of you says much; the steady wind and the creak of the halyards fill the quiet easily.
+      <<option 'CN'>>
+        你和<<print _sea.npcLabel(_comp, true)>>并肩站在驾驶台上方，看着天光一点点在海面上移动。谁也没多说什么，稳稳的海风和旗绳轻敲桅杆的响声，把这段安静填得满满当当。
+    <</language>><<lstress>>
+  <<else>>
+    <<lanSwitch 'The lookout is quiet.' '观景甲板上空荡荡的。'>>
+  <</if>><br><br>
+  <<getouticon>><<lanLink ['Back to the lookout', '留在观景甲板'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Lookout Wind
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<pass 5>><<exhibitionism2>><<arousal 350>><<fameexhibitionism 2>>
+  <<language>>
+    <<option 'EN'>>
+      Up here above the bridge, the sea wind catches your hem and whips your clothes tight against your body. You grip the rail and arch into the gust, heart beating fast at how exposed you are to anyone looking up from the lower deck.
+    <<option 'CN'>>
+      高处的海风一下子灌进衣摆，把布料吹得紧紧贴在身上。你扶住栏杆迎风挺了挺腰，想到下面甲板一抬头就能看得清清楚楚，心跳不由得快了几拍。
+  <</language>><<garousal>><br><br>
+  <<getouticon>><<lanLink ['Step back from the rail', '从栏边退开'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>>
 <</if>>

@@ -49,8 +49,17 @@ export default class V2 {
   public variables(v: Data): boolean {
     const old = this.legacy(v);
     if (old) this.upgrade(v);
-    if (this.record(v.frozenValues) && (old || this.legacy(v.frozenValues))) this.upgrade(v.frozenValues);
-    return old;
+    const frozen = this.record(v.frozenValues) ? v.frozenValues : undefined;
+    if (frozen && (old || this.legacy(frozen))) this.upgrade(frozen);
+    let moved = false;
+    for (const state of [v, frozen]) {
+      if (!state) continue;
+      if (Robin.bird(state)) moved = true;
+      if (!this.record(state.Countryside?.remy)) continue;
+      this.move(state, 'Countryside.remy', 'Romance.remy');
+      moved = true;
+    }
+    return old || moved;
   }
 
   private legacy(v: Data): boolean {

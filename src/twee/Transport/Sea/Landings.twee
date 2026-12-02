@@ -5,12 +5,56 @@
 
 :: Deadwood Reblooms Mer Landing
 <<location 'mer_pier'>><<effects>>
-<<lanSwitch 'Below the bait shack a flight of wet steps leads down to a floating pontoon. The fare board swings on two brass hooks.' '鱼饵铺下面，一段湿漉漉的台阶通向浮码头。票价牌挂在两只铜钩上，随着浪轻轻晃。'>><br><br>
+<<set _sea to maplebirch.get('Transport')?.sea>>
+<<language>>
+  <<option 'EN'>>
+    Below the bait shack a flight of wet steps leads down to a floating pontoon. The fare board swings on two brass hooks.
+    <<if Time.dayState is 'night'>>
+      Pier lanterns stretch pale reflections across the oil-dark tide, and kelp slaps softly against the timber pilings.
+    <<elseif Time.dayState is 'dawn' or Time.dayState is 'dusk'>>
+      Low light skims the harbour swell while gulls argue over scraps along the barnacle-crusted bollards.
+    <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+      Damp salt air clings to the hemp ropes, and the old rubber fenders creak as the pontoon rises and falls.
+    <<else>>
+      Sunlit water laps under the planks, carrying the sharp scent of tar, wet timber, and dried seaweed.
+    <</if>>
+  <<option 'CN'>>
+    鱼饵铺下面，一段湿漉漉的台阶通向浮码头。票价牌挂在两只铜钩上，随着浪轻轻晃。
+    <<if Time.dayState is 'night'>>
+      码头的灯光在黑沉沉的潮水上拖出几道浅影，海带随着暗涌啪嗒啪嗒拍打着木桩。
+    <<elseif Time.dayState is 'dawn' or Time.dayState is 'dusk'>>
+      斜照的天光掠过港湾的涌浪，几只海鸥落在长满藤壶的系船柱上抢食。
+    <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+      潮湿的咸水气裹在麻绳上，浮码头一起一伏，旧橡胶护舷跟着发出低沉的吱嘎声。
+    <<else>>
+      阳光照得木板下的海水一闪一闪，风里飘着柏油、湿木头和晒干海草的味道。
+    <</if>>
+<</language>><br><br>
 <<include 'Deadwood Reblooms Sea Tickets'>>
 
 :: Deadwood Reblooms Beach Landing
 <<location 'beach'>><<effects>>
-<<lanSwitch 'A short gangway runs out over the sand. The planks tilt a little with each wave.' '沙滩边搭着一座短栈桥。每来一阵浪，脚下的木板就歪一下。'>><br><br>
+<<set _sea to maplebirch.get('Transport')?.sea>>
+<<language>>
+  <<option 'EN'>>
+    A short gangway runs out over the sand. The planks tilt a little with each wave.
+    <<if Time.dayState is 'night'>>
+      Foam glimmers white along the tideline, and the surf hisses steadily through the dark.
+    <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+      Wet sand packs hard under the pilings while grey chop curls around the gangway posts.
+    <<else>>
+      Clear shallows wash back and forth over ribbed sand, leaving strings of shell grit along the steps.
+    <</if>>
+  <<option 'CN'>>
+    沙滩边搭着一座短栈桥。每来一阵浪，脚下的木板就歪一下。
+    <<if Time.dayState is 'night'>>
+      潮水线上泛着一圈白沫，碎浪在黑夜里一遍遍沙沙地退下去。
+    <<elseif Weather.isOvercast or Weather.precipitation isnot 'none' or Weather.fog gte 0.5>>
+      桩脚下的湿沙踩上去硬邦邦的，灰蒙蒙的碎浪一圈圈拍在栈桥木柱上。
+    <<else>>
+      清亮的海水在带纹路的浅沙上漫进漫出，在台阶边留下一串碎贝壳碴。
+    <</if>>
+<</language>><br><br>
 <<include 'Deadwood Reblooms Sea Tickets'>>
 
 :: Deadwood Reblooms Sea Tickets
@@ -50,6 +94,8 @@
   <<if _sea.canPay(_sea.price) and _sea.open>>
     <<lanLink ['Buy the cabin launch', '买下带舱小艇']>><<if _sea.buy()>><<goto 'Deadwood Reblooms Mer Landing'>><</if>><</lanLink>>
   <<else>><<lanSwitch 'Cabin launch for sale' '带舱小艇出售'>><</if>> | <<printmoney _sea.price>><br>
+<<elseif _sea.state.berth is _sea.port>>
+  <<icon 'transport/cabin-launch.png'>><<lanSwitch 'Your cabin launch rides gently beside the piling, its brass cleats wiped dry.' '你的带舱小艇正稳稳系在木桩旁，船上的铜羊角擦得干干净净。'>><br>
 <<elseif _sea.state.berth and _sea.state.berth isnot _sea.port>>
   <<lanSwitch 'Your launch is moored at ' '你的小艇停在'>><<= _sea.state.berth is 'Beach' ? lanSwitch('the beach.', '海滩。') : lanSwitch('Mer Pier.', '梅尔码头。')>><br>
 <</if>>
@@ -57,6 +103,7 @@
   <<icon 'transport/private-liner.png'>>
   <<if _sea.state.liner is 'Mer Pier'>>
     <<lanLink ['Board your liner', '登上你的邮轮'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+    <br><span class='gray'><<lanSwitch 'Crewmen are coiling fresh hawsers along the liner’s lower gangway.' '几名船员正沿着邮轮下舷梯把新缆绳盘整好。'>></span>
   <<elseif _sea.cruise>>
     <<lanSwitch 'Your liner is still out in the bay.' '你的邮轮还在海湾里。'>>
   <<elseif _sea.canPay(_sea.linerPrice) and _sea.open>>

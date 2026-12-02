@@ -24,10 +24,10 @@
 <<effects>><<set _house to maplebirch.get('StreetLife')?.heist.house>>
 <<if _house?.withWren>>
   <<language>>
-    <<option 'EN'>>At the mention of Landry, Wren puts the cards face down. “Bought me a drink last time. Bought you one?” Wren takes in your face. “Didn’t think so.”<br><br>
-    You name the house and the sum. Wren stops smiling long enough to whistle. “Now that sounds like a good night out. Leave my end with me. I’ll settle it with Landry.” A chair scrapes nearby. Wren picks up the cards. “I play there some Tuesdays and Thursdays, after ten. If you see me upstairs, come over. Which of us gets the good chair?”
-    <<option 'CN'>>听见兰德里的名字，伦恩把手里的牌扣下。“上回好歹还请了我一杯。请你了吗？”瞧瞧你的脸色，伦恩乐了。“我就知道。”<br><br>
-    你报出赌馆和数目。伦恩收住笑，吹了声口哨。“这下倒值得出趟门。我的价钱我自己去跟兰德里谈。”旁边有人拖开椅子，伦恩把牌捡起来。“周二、周四晚上十点以后，我有时会去玩两手。在楼上瞧见我就过来。说吧，那张舒服椅子归谁？”
+    <<option 'EN'>><<if C.npc.Wren.love gte 40>>At the mention of Landry, Wren sets the cards down with an easy grin. “Landry’s still trying to buy my time, is he? Well, I won’t say no to you.”<<elseif C.npc.Wren.dom gte 30>>At the mention of Landry, Wren puts the cards face down and leans back. “Bought me a drink last time. Bought you one?” Wren takes in your face. “Thought not. Then don’t expect me to work cheap.”<<else>>At the mention of Landry, Wren puts the cards face down. “Bought me a drink last time. Bought you one?” Wren takes in your face. “Didn’t think so.”<</if>><br><br>
+    You name the house and the sum. Wren stops smiling long enough to whistle. “Now that sounds like a good night out. Leave my end with me. I’ll settle it with Landry.” A chair scrapes nearby. Wren picks up the cards. “I play there some Tuesdays and Thursdays, after ten. If you see me upstairs, come over. <<if C.npc.Wren.love gte 40>>Which of us gets the good chair, partner?”<<elseif C.npc.Wren.dom gte 30>>And just so we’re clear, which of us gets the good chair?”<<else>>Which of us gets the good chair?”<</if>>
+    <<option 'CN'>><<if C.npc.Wren.love gte 40>>听见兰德里的名字，伦恩笑意未减，顺手把牌放下。“兰德里还在打我的主意？不过是你来找我，那倒好说。”<<elseif C.npc.Wren.dom gte 30>>听见兰德里的名字，伦恩把手里的牌扣下，往后靠了靠。“上回好歹还请了我一杯。请你了吗？”瞧瞧你的脸色，伦恩挑了挑眉。“我就知道。那我的价钱可不便宜。”<<else>>听见兰德里的名字，伦恩把手里的牌扣下。“上回好歹还请了我一杯。请你了吗？”瞧瞧你的脸色，伦恩乐了。“我就知道。”<</if>><br><br>
+    你报出赌馆和数目。伦恩收住笑，吹了声口哨。“这下倒值得出趟门。我的价钱我自己去跟兰德里谈。”旁边有人拖开椅子，伦恩把牌捡起来。“周二、周四晚上十点以后，我有时会去玩两手。在楼上瞧见我就过来。<<if C.npc.Wren.love gte 40>>说吧，搭档，那张舒服椅子归谁？”<<elseif C.npc.Wren.dom gte 30>>先把话说清楚，那张舒服椅子归谁？”<<else>>说吧，那张舒服椅子归谁？”<</if>>
   <</language>><br><br>
   <<socialiseicon>><<lanLink ['“I’ll take the seat.”', '“我坐。”'] $passage>><<run _house.agree('seat')>><</lanLink>><br>
   <<socialiseicon>><<lanLink ['Pull out the chair for Wren', '把椅子让给伦恩'] $passage>><<run _house.agree('rail')>><</lanLink>><br><br>
@@ -58,6 +58,13 @@
       <<lanSwitch 'You stand up with both cases. Your chair crashes backwards. Marlow shouts after you. Somewhere behind you Wren laughs, then swears.' '你提起两只钱箱站起来，身后的椅子轰然翻倒。马洛在背后大喊。伦恩先是笑，紧跟着骂了一声。'>>
     <<else>>
       <<lanSwitch 'Wren gets the first case into your hands and comes away from the table with the second. Someone upends the rail. Chips pour across the floor.' '伦恩把头一只钱箱往你手里一塞，自己拎起第二只。有人掀倒了栏杆，筹码撒了一地。'>>
+    <</if>>
+    <<if currentSkillValue('physique') gte 6000>>
+      <<lanSwitch 'The cases are heavy, though your shoulders take the weight without slowing your stride.' '两只箱子分量不轻，但你的肩背稳稳吃住了劲，脚步一点没慢。'>>
+    <<elseif currentSkillValue('athletics') gte 400>>
+      <<lanSwitch 'You take the stairs two at a time, keeping your balance as the cases swing.' '你两步并作一步往楼梯下冲，箱子在身侧晃动，步子却依旧稳当。'>>
+    <<elseif currentSkillValue('skulduggery') gte 400>>
+      <<lanSwitch 'You hug the blind side of the rail where the doorway guards can’t get a clean line on you.' '你贴着栏杆内侧的视觉死角往外撤，不给门口的守卫留出正面拦截的空当。'>>
     <</if>><br><br>
     <<lanSwitch 'On the landing Wren goes down hard on one knee. One case rests against your boot, the other hangs from your hand. You could leave the first one here and pull Wren up. From below comes the thump of the band starting another song.' '到了楼梯平台，伦恩单膝重重磕在地上。一只箱子抵着你的鞋尖，另一只还拎在手里。要伸手拉人，就得丢下一只箱子。楼下咚的一声，乐队又起了一首歌。'>><br><br>
     <<socialiseicon>><<lanLink ['Leave one case and help Wren up', '丢下一箱，拉伦恩起来'] $passage>>

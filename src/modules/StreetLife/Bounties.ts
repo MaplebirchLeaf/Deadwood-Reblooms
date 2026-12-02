@@ -37,7 +37,7 @@ interface BountiesState {
   cooperating: boolean;
   missing_freight?: 'available' | 'receipts' | 'witness' | 'offer' | 'deal' | 'returned' | 'reported' | 'filed' | 'confirmed';
   freight_slip_day?: number;
-  leighton_report?: 'recorded' | 'answered';
+  leighton_report?: 'recorded' | 'answered' | 'pressured' | 'resolved';
   active: Bounty | null;
   site: Site;
   cooldowns: Record<string, number>;

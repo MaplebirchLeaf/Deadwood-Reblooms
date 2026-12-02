@@ -1,6 +1,5 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
 import type { OrchardContract } from '../../modules/constants/countryside';
-import scripts from '../../assets/countryside/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
@@ -14,7 +13,6 @@ export default function Phone(core: typeof maplebirch): void {
   core.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-phone-flirt-alex', passage: [...farmMeetings, 'Deadwood Reblooms Orchard Alex'] },
-    { widget: 'deadwood-reblooms-phone-flirt-remy', passage: 'Deadwood Reblooms Remy Talk' },
     { widget: 'deadwood-reblooms-phone-flirt-mason', passage: 'Deadwood Reblooms Lake Mason Sunbathe' },
     { widget: 'deadwood-reblooms-phone-flirt-gwylan', passage: 'Gwylan Talk Shop' },
     { widget: 'deadwood-reblooms-phone-flirt-eden', passage: 'Eden Cabin' }
@@ -68,12 +66,7 @@ export default function Phone(core: typeof maplebirch): void {
     const work = currentWork();
     return !work || work === 'admin' || work === 'relax';
   }
-  function learnSketch(stage: 'mentioned' | 'explained'): void {
-    if (core.get('LifeSimulation')?.school.exhibition.discuss(stage)) {
-      document.getElementById('deadwood-reblooms-museum-sketch')?.replaceChildren(core.SugarCube.Wikifier.wikifyEval("<<deadwood-reblooms-history-lake-sketch 'Winter'>>"));
-    }
-  }
-  phone.contacts.add(scripts, {
+  phone.contacts.add({
     Alex: {
       name: '艾利克斯',
       reaction: Relationships.conversation,
@@ -126,43 +119,6 @@ export default function Phone(core: typeof maplebirch): void {
         if (order?.status !== 'pending') return 'none';
         if (order.freight) return 'loaded';
         return 'booked';
-      }
-    },
-    Remy: {
-      name: '雷米',
-      reaction: Relationships.conversation,
-      questions: ['school', 'flirt', 'chat'],
-      known: { flirt: () => !!V.Countryside?.remy?.romance || (C.npc.Remy.love >= 20 && C.npc.Remy.lust >= 20) },
-      present: () => V.passage === 'Deadwood Reblooms Remy Talk' && farm.remy.available && farm.remy.canTalk,
-      reply: topic => {
-        if (C.npc.Remy.state !== 'active' || !V.remySeen?.includes('riding_school') || farm.remy.inLabour || Time.hour < 8 || Time.hour >= 20) return;
-        if (topic === 'flirt') return Time.hour >= 18 ? 'barn' : 'riding';
-        return Time.dayState === 'night' || Time.hour === V.closinghour ? 'closed' : 'yard';
-      }
-    },
-    Mason: {
-      name: '梅森',
-      reaction: Relationships.conversation,
-      questions: ['lake', 'waterlines', 'flirt', 'chat'],
-      scheduled: ['shore_sketch'],
-      known: {
-        waterlines: () => core.get('LifeSimulation')?.school.exhibition.sketch === 'seen',
-        flirt: () => C.npc.Mason.love >= 20 || C.npc.Mason.lust >= 20
-      },
-      present: () => V.passage === 'Deadwood Reblooms Lake Mason Sunbathe' && V.NPCList[0]?.fullDescription === 'Mason' && C.npc.Mason.state === 'active',
-      reply: topic => {
-        if (C.npc.Mason.state !== 'active' || Time.schoolTime || Time.hour < 7 || Time.hour >= 21) return;
-        if (topic === 'flirt') return C.npc.Mason.lust >= 35 ? 'waterfall' : 'cove';
-        if (topic === 'waterlines') return core.get('LifeSimulation')?.school.exhibition.sketch === 'seen' ? 'steps' : 'filed';
-        return Weather.isFrozen('lake') ? 'ice' : 'shore';
-      },
-      read: message => {
-        if (message.topic === 'shore_sketch' && message.sent_at === V.LifeSimulation?.history_project.lake_notes_at) learnSketch('mentioned');
-        if (message.topic === 'waterlines' && message.reply === 'steps') learnSketch('explained');
-      },
-      spoken: (topic, reply) => {
-        if (topic === 'waterlines' && reply === 'steps') learnSketch('explained');
-        return reply;
       }
     },
     Gwylan: {

@@ -42,7 +42,8 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     { widget: "deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin Lesson'", passage: 'History Lesson' },
     { widget: "deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin History'", passage: 'History Classroom' },
     { widget: "deadwood-reblooms-property-invitation-link 'Kylar' 'Deadwood Reblooms Property Invite Kylar English'", passage: 'English Classroom' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Sydney' 'Deadwood Reblooms Property Invite Sydney English'", passage: 'English Classroom' }
+    { widget: "deadwood-reblooms-property-invitation-link 'Sydney' 'Deadwood Reblooms Property Invite Sydney English'", passage: 'English Classroom' },
+    { widget: "deadwood-reblooms-property-invitation-link 'Avery' 'Deadwood Reblooms Property Invite Avery Date'", passage: 'Avery Date Order' }
   );
   maplebirch.tool.inject({
     // 原版的普通地点列表都在各街道事件分支内。把入口放在该列表的首个固定图标前，
@@ -131,6 +132,20 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         {
           src: '<<robinbully>>',
           applybefore: "<<deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin'>>\n\t\t",
+          expected: 1
+        }
+      ],
+      'Widgets Mason': [
+        {
+          srcmatch: /<<socialiseicon>>(?=<<link \[\[[^|\]\r\n]+\|Mason Pond Chat\]\]>>)/,
+          applybefore: "<<deadwood-reblooms-property-invitation-link 'Mason' 'Deadwood Reblooms Property Invite Mason'>>\n\t\t",
+          expected: 1
+        }
+      ],
+      'Wren Widgets': [
+        {
+          srcmatch: /<<link \[\[[^|\]\r\n]+\|Smuggler Pub Wren Chat\]\]>>/,
+          applybefore: "<<deadwood-reblooms-property-invitation-link 'Wren' 'Deadwood Reblooms Property Invite Wren'>>\n\t",
           expected: 1
         }
       ],

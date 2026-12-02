@@ -1,0 +1,167 @@
+import type Countryside from '../Countryside';
+import type { ApiaryHive, ApiaryState } from '../constants/countryside';
+
+const yard = 'Farm Work';
+const apiary = 'Deadwood Reblooms Farm Apiary';
+
+export default class Apiary {
+  public readonly price = 1500;
+  public notice = 0;
+
+  public constructor(private readonly countryside: Countryside) {}
+
+  public get state(): ApiaryState | undefined {
+    return V.Countryside?.apiary;
+  }
+
+  private get available(): boolean {
+    return (
+      V.farm_stage >= 9 &&
+      V.location === 'alex_farm' &&
+      this.countryside.orchard.canWork &&
+      !this.countryside.orchard.farmInterrupted &&
+      !V.frozenValues &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !V.eventforced &&
+      !['storm', 'thunderstorm'].includes(Weather.name)
+    );
+  }
+
+  public get canAsk(): boolean {
+    return this.available && V.passage === yard && !this.state && C.npc.Alex?.init === 1 && C.npc.Alex.state === 'active' && ['admin', 'relax'].includes(V.farm_work?.alex);
+  }
+
+  public ask(): boolean {
+    if (!this.canAsk) return false;
+    V.Countryside.apiary = { flowers: false, hives: [] };
+    return true;
+  }
+
+  public get canVisit(): boolean {
+    return this.available && !!this.state;
+  }
+
+  public get hasComb(): boolean {
+    return (V.foodstuff.wild_honeycomb?.amount ?? 0) > 0;
+  }
+
+  public stage(hive: ApiaryHive): 'dormant' | 'settling' | 'filling' | 'ripe' {
+    if (!this.warm(Time.date)) return 'dormant';
+    if (Time.date.timeStamp < hive.settled_at) return 'settling';
+    return Time.date.timeStamp < hive.ripe_at ? 'filling' : 'ripe';
+  }
+
+  public days(hive: ApiaryHive): number {
+    const now = Time.date;
+    const date = new DateTime(now.year, now.month, now.day, 8);
+    const target = now.timeStamp < hive.settled_at ? hive.settled_at : hive.ripe_at;
+    let days = 0;
+    while (date.timeStamp < target) {
+      date.addDays(1);
+      if (this.warm(date)) days++;
+    }
+    return days;
+  }
+
+  private get atHive(): boolean {
+    return V.passage === apiary && this.canVisit;
+  }
+
+  private get canPay(): boolean {
+    return this.countryside.core.get('Finance')?.canPay(this.price, 'farm') ?? V.money >= this.price;
+  }
+
+  public get canBuild(): boolean {
+    return this.atHive && this.state?.hives.length === 0 && this.canPay;
+  }
+
+  public build(): boolean {
+    const state = this.state;
+    if (!state || !this.canBuild) return false;
+    this.pay();
+    const settled_at = this.after(Time.date.timeStamp, this.hasComb ? 3 : 6);
+    state.hives.push({ settled_at, ripe_at: this.after(settled_at, 4) });
+    return true;
+  }
+
+  public get canClear(): boolean {
+    return this.atHive && this.warm(Time.date) && !!this.state?.hives.length && !this.state.flowers;
+  }
+
+  public clear(): boolean {
+    const state = this.state;
+    if (!state || !this.canClear) return false;
+    // 分蜂须先有花带，清理时只可能有第一箱。
+    const [hive] = state.hives;
+    const tomorrow = this.after(Time.date.timeStamp, 1);
+    state.flowers = true;
+    if (this.stage(hive) === 'settling') {
+      hive.settled_at = Math.max(tomorrow, this.after(hive.settled_at, -2));
+      hive.ripe_at = this.after(hive.settled_at, 3);
+    } else if (this.stage(hive) === 'filling') {
+      hive.ripe_at = Math.max(tomorrow, this.after(hive.ripe_at, -1));
+    }
+    return true;
+  }
+
+  public canHarvest(box: number | 'all'): boolean {
+    const hives = this.state?.hives;
+    if (!hives || !this.atHive || Weather.precipitation !== 'none' || Weather.isFreezing) return false;
+    if (box === 'all') return hives.length === 2 && hives.every(hive => this.stage(hive) === 'ripe');
+    return !!hives[box] && this.stage(hives[box]) === 'ripe';
+  }
+
+  public yield(extra = false): number {
+    return extra ? 90 : 50;
+  }
+
+  public harvest(box: number | 'all', extra = false): number {
+    const state = this.state;
+    if (!state || !this.canHarvest(box)) return 0;
+    const hives = box === 'all' ? state.hives : [state.hives[box]];
+    const ripe = this.after(Time.date.timeStamp, (extra ? 8 : 4) - Number(state.flowers));
+    for (const hive of hives) hive.ripe_at = ripe;
+    this.notice = this.yield(extra) * hives.length;
+    return this.notice;
+  }
+
+  public get canSplit(): boolean {
+    return this.state?.hives.length === 1 && this.state.flowers && this.canHarvest(0) && this.canPay;
+  }
+
+  public split(): boolean {
+    const state = this.state;
+    if (!state || !this.canSplit) return false;
+    this.pay();
+    const settled_at = this.after(Time.date.timeStamp, 3);
+    // 原蜂群仍能采粉。给它留下蜜，新箱安家后再各自蓄蜜。
+    state.hives[0].ripe_at = this.after(Time.date.timeStamp, 3);
+    state.hives.push({ settled_at, ripe_at: this.after(settled_at, 3) });
+    return true;
+  }
+
+  public pollinators(date = Time.date): number {
+    if (Time.getSeason(date) !== 'spring') return 0;
+    return this.state?.hives.filter(hive => hive.settled_at <= date.timeStamp).length ?? 0;
+  }
+
+  private pay(): void {
+    this.countryside.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.price} 'farm'>>`);
+  }
+
+  private warm(date: DateTime): boolean {
+    return ['spring', 'summer'].includes(Time.getSeason(date));
+  }
+
+  /** 只计春夏的日历日。跨季保留进度，离开农场时最多存一批蜜。 */
+  private after(timestamp: number, days: number): number {
+    const start = new DateTime(timestamp);
+    const day = new DateTime(start.year, start.month, start.day, 8);
+    for (let remaining = Math.abs(days); remaining > 0; ) {
+      day.addDays(Math.sign(days));
+      if (this.warm(day)) remaining--;
+    }
+    return day.timeStamp;
+  }
+}

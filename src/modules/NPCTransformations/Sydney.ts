@@ -1,5 +1,24 @@
+type WingTouch = 'feathered_wings' | 'mixed_wings' | 'membrane_wings';
+
 export default class Sydney {
   public constructor(private readonly core: typeof maplebirch) {}
+
+  public get wingTouch(): WingTouch | undefined {
+    if (!V.settings.transformDivineEnabled || V.sydneyromance !== 1 || V.statFreeze || V.frozenValues || V.replayScene || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck) return;
+    if (C.npc.Sydney?.init !== 1 || C.npc.Sydney.state !== 'active' || window.pcAreArmsBound('any')) return;
+
+    const transformation = this.core.npc.Transformation;
+    const form = transformation.type('Sydney');
+    if (form !== 'angel' && form !== 'fallen' && form !== 'demon') return;
+    if (transformation.level('Sydney', form) < (form === 'fallen' ? 1 : 6)) return;
+
+    const visible = (type: 'angel' | 'fallenAngel' | 'demon' | 'bird') => window.isPartEnabled(V.transformationParts?.[type]?.wings ?? 'disabled');
+    const membrane = V.demon >= 6 && visible('demon');
+    const feathers = (V.angel >= 6 && visible('angel')) || (V.fallenangel >= 2 && visible('fallenAngel')) || (V.settings.transformAnimalEnabled && V.harpy >= 6 && visible('bird'));
+    if (!membrane && !feathers) return;
+    if (form === 'demon' && membrane) return 'membrane_wings';
+    return form === 'demon' || membrane ? 'mixed_wings' : 'feathered_wings';
+  }
 
   public preInit(): void {
     const { core } = this;

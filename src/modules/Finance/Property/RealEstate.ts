@@ -1,5 +1,6 @@
 import Random from '../../DeadwoodReblooms/Random';
-import PropertyCatalog, { type Property, type ResidentProfile } from './Catalog';
+import PropertyCatalog, { type Property } from './Catalog';
+import Residents, { type ResidentProfile } from './Residents';
 import type Finance from '../../Finance';
 import type { FinanceResult } from '../../Finance';
 import type { InsuranceCover } from '../Insurance/Insurance';
@@ -112,7 +113,7 @@ class RealEstate {
     outings: PropertyOutings.defaults
   };
   private loadedProperties?: Property[];
-  private loadedResidents?: ResidentProfile[];
+  private loadedResidents?: Residents;
   public readonly rural: RuralHousehold;
   public readonly mortgage: Mortgage;
   public readonly life: PropertyLife;
@@ -140,8 +141,8 @@ class RealEstate {
     return (this.loadedProperties ??= PropertyCatalog.loadProperties(this.core));
   }
 
-  public get residentProfiles(): readonly ResidentProfile[] {
-    return (this.loadedResidents ??= PropertyCatalog.loadResidents(this.core));
+  public get people(): Residents {
+    return (this.loadedResidents ??= new Residents(this.core, this.properties));
   }
 
   public preInit(): void {
@@ -150,7 +151,7 @@ class RealEstate {
     this.outings.preInit();
     this.core.tool.onInit(() => {
       void this.properties;
-      void this.residentProfiles;
+      void this.people;
     });
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-property-management', {
       action: () => this.settleDays(),
@@ -238,22 +239,27 @@ class RealEstate {
     }
   }
 
+  public isResidentPartner(name: string): boolean {
+    if (window.isLoveInterest(name)) return true;
+    return name === 'Avery' && !!V.averyromance && !V.Finance?.company?.avery?.business_only;
+  }
+
   public members(id: PropertyId): string[] {
     if (!this.owns(id) || this.state.management[id]?.rented) return [];
     const names = this.state.residents[id] ?? [];
-    if (this.rural.home(id)) return names.filter(name => this.rural.people[name]?.home === id && this.rural.bonded(name));
-    return names.filter(name => this.residentProfiles.some(profile => profile.id === name) && window.isLoveInterest(name));
+    if (this.rural.home(id)) return names.filter(name => this.people.rural[name]?.homes[0] === id && this.rural.bonded(name));
+    return names.filter(name => this.people.town[name] && this.isResidentPartner(name));
   }
 
   /** 户外歇脚处不占卧室名额。 */
   public occupants(id: PropertyId): string[] {
     const names = this.members(id);
-    return this.rural.home(id) ? names.filter(name => !this.rural.people[name].rest) : names;
+    return this.rural.home(id) ? names.filter(name => !this.people.rural[name].visit.rest) : names;
   }
 
   public residentsAt(id: PropertyId): ResidentProfile[] {
     return this.occupants(id).flatMap(name => {
-      const profile = this.residentProfiles.find(item => item.id === name);
+      const profile = this.people.town[name];
       return profile ? [profile] : [];
     });
   }
@@ -298,6 +304,25 @@ class RealEstate {
             !V.replayScene
           );
         }
+        case 'Mason':
+          return C.npc.Mason?.init === 1 && C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
+        case 'Wren':
+          return (
+            C.npc.Wren?.init === 1 &&
+            C.npc.Wren.state === 'active' &&
+            V.location !== 'prison' &&
+            !((Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk') &&
+            (Time.hour >= 22 || Time.hour < 7)
+          );
+        case 'Avery':
+          return (
+            C.npc.Avery?.init === 1 &&
+            C.npc.Avery.state === 'active' &&
+            !V.avery_injury &&
+            !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) &&
+            !['fallen', 'kicked'].includes(V.avery_fate) &&
+            (Time.hour >= 22 || Time.hour < 6)
+          );
         default:
           return false;
       }
@@ -313,7 +338,7 @@ class RealEstate {
       Time.hour >= 5 && Time.hour < 7
         ? home.filter(profile => {
             if (profile.id === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted';
-            return profile.id === 'Whitney' || profile.id === 'Sydney';
+            return ['Whitney', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(profile.id);
           })
         : [];
     const remaining = home.filter(profile => !kitchen.includes(profile));
@@ -327,11 +352,20 @@ class RealEstate {
     return { home, bedroom, guest, common, kitchen };
   }
 
-  // 拒绝来自受霸凌的一方，或不愿与别人分享伴侣的凯拉尔。
+  // 拒绝来自受霸凌或敌对的一方，或不愿与别人分享伴侣的凯拉尔。
   public householdRefusal(names: readonly string[], id?: PropertyId): string | null {
     if (names.length < 2) return null;
     if (names.includes('Whitney')) {
       if (names.includes('Robin')) return 'Robin';
+      if (names.includes('Kylar')) return 'Kylar';
+      if (names.includes('Mason')) return 'Mason';
+      if (names.includes('Avery')) return 'Avery';
+    }
+    if (names.includes('Wren')) {
+      if (names.includes('Kylar')) return 'Kylar';
+    }
+    if (names.includes('Avery')) {
+      if (names.includes('Robin')) return 'Avery';
       if (names.includes('Kylar')) return 'Kylar';
     }
     if (names.includes('Kylar') && C.npc.Kylar.rage >= 60) return 'Kylar';
@@ -344,9 +378,12 @@ class RealEstate {
     return null;
   }
 
-  public canInviteTo(id: PropertyId): boolean {
+  public canInviteTo(id: PropertyId, name?: string): boolean {
     const management = this.state.management[id];
-    return this.owns(id) && !this.isFrozen(id) && !management?.rented && (management?.auction_day ?? null) === null;
+    if (!this.owns(id) || this.isFrozen(id) || management?.rented || (management?.auction_day ?? null) !== null) return false;
+    if (!name) return true;
+    const profile = this.people.town[name];
+    return !profile?.homes || profile.homes.includes(id);
   }
 
   public sharingReady(name: string, id: PropertyId): boolean {
@@ -370,9 +407,9 @@ class RealEstate {
   public inviteResident(name: string, id: PropertyId): boolean {
     this.pruneResidents();
     const property = this.properties.find(item => item.id === id);
-    if (!property || this.rural.home(id) || !this.canInviteTo(id)) return false;
-    const profile = this.residentProfiles.find(item => item.id === name);
-    if (!profile || !window.isLoveInterest(name)) return false;
+    if (!property || this.rural.home(id) || !this.canInviteTo(id, name)) return false;
+    const profile = this.people.town[name];
+    if (!profile || !this.isResidentPartner(name)) return false;
     const residents = (this.state.residents[id] ??= []);
     if (residents.includes(name)) return false;
     const refusedBy = this.householdRefusal([...residents, name], id);
@@ -423,7 +460,7 @@ class RealEstate {
       !this.state.management[id]?.rented &&
       (place !== 'bedroom' || this.furniture.doubleBed(id)) &&
       (place === 'bath' || id !== this.current?.id || this.life.bathing?.partner !== name) &&
-      window.isLoveInterest(name) &&
+      this.isResidentPartner(name) &&
       this.residentsHome(id).some(profile => profile.id === name) &&
       (name !== 'Robin' || C.npc.Robin.trauma < 50)
     );

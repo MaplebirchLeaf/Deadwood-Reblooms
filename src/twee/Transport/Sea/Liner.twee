@@ -17,7 +17,40 @@
     <</if>>
   <<else>>
     <<lanSwitch 'A deckhand hangs a line of freshly washed signal flags along the rail. Beyond them, people on Mer Pier look small enough to pick up.' '水手把洗好的信号旗一面面搭上栏杆。越过旗子望下去，梅尔码头上的行人小得像能用手拈起来。'>>
+  <</if>>
+  <<set _comp to _sea.companion>>
+  <<if _comp>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<if _sea.sailInSight>>
+          <<print _comp>> stands beside you at the rail, <<nnpc_his _comp>> eyes fixed on the approaching hull across the water.
+        <<elseif _sea.cruise>>
+          <<print _comp>> leans against the brass rail beside you, letting the salt breeze ruffle <<nnpc_his _comp>> hair while watching the wake unroll behind the stern.
+        <<else>>
+          <<print _comp>> strolls along the white teak planks near the gangway, glancing back at the harbour with an amused smile.
+        <</if>>
+      <<option 'CN'>>
+        <<if _sea.sailInSight>>
+          <<print _sea.npcLabel(_comp, true)>>站在你身侧的栏杆旁，目光紧盯着海面那边逐渐靠近的船影。
+        <<elseif _sea.cruise>>
+          <<print _sea.npcLabel(_comp, true)>>靠在你旁边的黄铜栏杆上，任海风吹乱发丝，看着船尾拖出的白浪慢慢散开。
+        <<else>>
+          <<print _sea.npcLabel(_comp, true)>>在舷梯旁的白色柚木甲板上慢慢走着，回头望了眼梅尔码头，眼里带着几分笑意。
+        <</if>>
+    <</language>>
   <</if>><br><br>
+  <<if !_sea.cruise and _sea.availableCompanions.length>>
+    <<lanSwitch 'Invite a companion aboard:' '邀恋人登船同行：'>><br>
+    <<for _cand range _sea.availableCompanions>>
+      <<capture _cand>>
+        <<socialiseicon 'ask'>><<lanLink `lanSwitch(_cand, _sea.npcLabel(_cand, true))` 'Deadwood Reblooms Liner Deck'>>
+          <<run _sea.inviteCompanion(_cand)>>
+        <</lanLink>>
+        <<if _comp is _cand>> <span class='green'><<lanSwitch '(aboard)' '（已在船上）'>></span><</if>><br>
+      <</capture>>
+    <</for>><br>
+  <</if>>
   <<if _sea.minutesToBay gt 0>>
     <<set _minutes to _sea.minutesToBay>>
     <<icon 'transport/private-liner.png'>><<lanLink `lanSwitch('Watch from the bow', '在船头看海') + ' ' + printTime(_minutes, true)`>>
@@ -27,9 +60,11 @@
   <<elseif _sea.sailInSight>>
     <<investigateicon>><<lanLink ['Go to the rail (0:05)', '到船舷边看看 (0:05)']>>
       <<if _sea.sailInSight>>
-        <<set _sea.cruise.zephyr to Time.dayState is 'night' ? 'night' : 'day'>>
+        <<if _sea.cruise.zephyr is 'sail'>>
+          <<set _sea.cruise.zephyr to Time.dayState is 'night' ? 'night' : 'day'>>
+        <</if>>
         <<pass 5>><<goto 'Deadwood Reblooms Liner Passing Ship'>>
-      <<elseif _sea.cruise?.zephyr is 'sail'>>
+      <<elseif _sea.cruise?.zephyr is 'sail' or _sea.cruise?.encounter>>
         <<goto 'Deadwood Reblooms Liner Deck'>>
       <</if>>
     <</lanLink>><br>
@@ -40,6 +75,7 @@
   <<icon 'transport/liner-bridge.png'>><<lanLink ['Go up to the bridge', '上驾驶台'] 'Deadwood Reblooms Liner Bridge'>><</lanLink>><br>
   <<kitchenicon 'stove'>><<lanLink ['Galley', '船上厨房'] 'Deadwood Reblooms Liner Galley'>><</lanLink>><br>
   <<dancestudioicon>><<lanLink ['Ballroom', '舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>><br>
+  <<icon 'property/pool-indoor.png'>><<lanLink ['Swimming pool', '泳池'] 'Deadwood Reblooms Liner Pool'>><</lanLink>><br>
   <<investigateicon>><<lanLink ['Observation deck', '观景甲板'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>><br>
   <<bedroomicon>><<lanLink ['Go to your cabin', '去你的客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>><br>
   <<if !_sea.cruise>><br><<getouticon>><<lanLink ['Walk down the gangway', '沿舷梯上岸'] 'Deadwood Reblooms Mer Landing'>><</lanLink>><</if>>
@@ -89,14 +125,96 @@
       <</capture>>
     <</for>><br>
   <</if>>
+  <<if _sea.canDoDaily('bridge_report')>>
+    <<investigateicon>><<lanLink ['Ask the Captain & Quartermaster for sea & trade reports (0:10)', '向船长和舵手打听海况与商情 (0:10)'] 'Deadwood Reblooms Liner Bridge Report'>><</lanLink>><<lstress>><br><br>
+  <</if>>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
 <</if>>
 
-:: Deadwood Reblooms Liner Cabin [deadwood-reblooms-liner-interior]
+:: Deadwood Reblooms Liner Bridge Report [deadwood-reblooms-liner-interior]
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
-  <<lanSwitch 'The berth runs the length of the window. Someone has tucked a folded blanket under the brass reading lamp.' '舷窗下是一张长卧铺。有人把毯子叠好，放在黄铜阅读灯下面。'>><br><br>
-  <<bedroomicon>><<lanLink ['Rest by the window (0:15)', '靠着舷窗歇会儿 (0:15)'] 'Deadwood Reblooms Liner Cabin'>><<pass 15>><<tiredness -5>><</lanLink>><<ltiredness>><br><br>
+  <<if !_sea.canDoDaily('bridge_report')>>
+    <<lanSwitch 'The Captain and Quartermaster have already given you today’s sea and trade briefing.' '船长和舵手今天已经把海况与商情简报跟你说过一遍了。'>><br><br>
+  <<else>>
+    <<run _sea.markDaily('bridge_report')>>
+    <<pass 10>><<stress -2>>
+    <<set _bridge_has_finance to !!maplebirch.get('Finance')>>
+    <<set _bridge_mover to null>>
+    <<if _bridge_has_finance>>
+      <<famesocial 2>>
+      <<if $Finance?.market?.prices and $Finance?.market?.previous_prices>>
+        <<for _sec range maplebirch.get('Finance').market.catalog>>
+          <<set _p to $Finance.market.prices[_sec.symbol]>>
+          <<set _prev to $Finance.market.previous_prices[_sec.symbol]>>
+          <<if _p gt 0 and _prev gt 0>>
+            <<set _pct to ((_p - _prev) / _prev) * 100>>
+            <<if !_bridge_mover or Math.abs(_pct) gt Math.abs(_bridge_mover.pct)>>
+              <<set _bridge_mover to { symbol: _sec.symbol, name: maplebirch.t(_sec.name), price: _p, pct: _pct }>>
+            <</if>>
+          <</if>>
+        <</for>>
+      <</if>>
+    <</if>>
+    <<set _bridge_instinct to false>>
+    <<if $StreetLife?.alley_instinct isnot undefined>>
+      <<set $StreetLife.alley_instinct += 1>>
+      <<set _bridge_instinct to true>>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        The Captain taps the barometer glass while the Quartermaster unrolls the latest harbour log beside the binnacle.
+        <<if !_sea.calm>>
+          "Barometer's still sitting low," the Captain says, eyeing the spray rattling against the wheelhouse panes. "Gale-force gusts outside the breakwater, so we stay fast to Mer Pier until the swell drops."
+        <<elseif Weather.name is 'rain' or Weather.name is 'snow'>>
+          "Visibility drops past the outer buoys in this weather," the Captain notes, wiping mist from the brass bezel. "Still, the hull handles the chop cleanly if you fancy a short run round the headland."
+        <<elseif _sea.cruise>>
+          "Steady quartering breeze and clean water ahead," the Captain says with an approving nod toward the bow. "Couldn't ask for an easier stretch to take the air on deck."
+        <<else>>
+          "Glass is high and the outer bay looks clear through dusk," the Captain says, tapping the chart. "Ideal water if you want to cast off before the evening tide turns."
+        <</if>>
+        <<if _bridge_has_finance>>
+          <br><br>The Quartermaster flips open a telegraph slip from the harbour exchange.
+          <<if _bridge_mover and Math.abs(_bridge_mover.pct) gte 0.01>>
+            <<set _dir_en to _bridge_mover.pct gt 0 ? 'up ' + _bridge_mover.pct.toFixed(2) + '%' : 'down ' + Math.abs(_bridge_mover.pct).toFixed(2) + '%'>>
+            "Mer Pier brokers are talking most about <span class='gold'><<= _bridge_mover.symbol>></span> (<<= _bridge_mover.name>>), <<print _dir_en>> on the day," he says, sharing the morning's coastal freight rumours.
+          <<elseif _bridge_mover>>
+            "Trading is quiet along the pier today, with <span class='gold'><<= _bridge_mover.symbol>></span> (<<= _bridge_mover.name>>) holding steady on the board," he notes as he logs the cargo manifest.
+          <<else>>
+            "Coastal shipping notes are circulating briskly along the pier today," he remarks, passing along a few well-connected names from the port office.
+          <</if>>
+        <</if>>
+        <<if _bridge_instinct>>
+          <br><br>Before you step back toward the ladder, the Quartermaster lowers his voice and points to two pencil marks near the western cliffs. He mentions where the revenue cutter has been anchoring after dark and which cove stays blind to the pier's lookout lamp.
+        <</if>>
+      <<option 'CN'>>
+        船长轻敲了两下气压表玻璃，舵手则把最新的港务日志摊在罗经柜旁。
+        <<if !_sea.calm>>
+          “气压还压得很低，”船长望着打在驾驶台窗上的浪花说道，“防波堤外头风浪太急，得等涌势落下来才能离开梅尔码头。”
+        <<elseif Weather.name is 'rain' or Weather.name is 'snow'>>
+          “这种天气出了外浮标能见度就差了，”船长擦去黄铜表圈上的水汽，“不过船身吃得住这点碎浪，真想绕岬角走一圈也稳当。”
+        <<elseif _sea.cruise>>
+          “侧顺风稳得很，前头海面也干净，”船长朝船头方向点点头，“再没有比这更适合去甲板上吹风的航段了。”
+        <<else>>
+          “气压高，到黄昏前外湾都清亮得很，”船长点着海图，“要是想赶在晚潮转向之前解缆出海，眼下正是好水头。”
+        <</if>>
+        <<if _bridge_has_finance>>
+          <br><br>舵手顺手翻开一张港口交易所送来的电报单。
+          <<if _bridge_mover and Math.abs(_bridge_mover.pct) gte 0.01>>
+            <<set _dir_cn to _bridge_mover.pct gt 0 ? '涨了 ' + _bridge_mover.pct.toFixed(2) + '%' : '跌了 ' + Math.abs(_bridge_mover.pct).toFixed(2) + '%'>>
+            “梅尔码头这头的经纪人今天议论最多的是 <span class='gold'><<= _bridge_mover.symbol>></span>（<<= _bridge_mover.name>>），单日<<print _dir_cn>>。”他顺势把今早的近海货运风声说给你听。
+          <<elseif _bridge_mover>>
+            “今天码头上的盘面不算热闹，<span class='gold'><<= _bridge_mover.symbol>></span>（<<= _bridge_mover.name>>）在板子上走得稳稳当当。”他一边登记舱单一边顺口提道。
+          <<else>>
+            “今天港务局那边传出来的近海商船消息可不少，”他一边翻单子，一边把几个码头上吃得开的名字说给你听。
+          <</if>>
+        <</if>>
+        <<if _bridge_instinct>>
+          <br><br>临转身下梯前，舵手压低嗓门，指了指海图上镇西峭壁旁的两处铅笔记号，告诉你缉私艇入夜后常在哪个湾口下锚，哪一段水路正好躲开码头探照灯的视线。
+        <</if>>
+    <</language>><<lstress>><br><br>
+  <</if>>
+  <<icon 'transport/liner-bridge.png'>><<lanLink ['Back to the bridge', '回驾驶台'] 'Deadwood Reblooms Liner Bridge'>><</lanLink>><br>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
 <</if>>
 

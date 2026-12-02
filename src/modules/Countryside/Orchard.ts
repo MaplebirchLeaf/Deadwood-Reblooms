@@ -624,7 +624,9 @@ export default class Orchard {
       this.workShift(state.day, timestamp);
       this.winery.advance(state.day, timestamp);
       const midnight = new window.DateTime((state.day + 1) * 86400);
-      const season = Time.getSeason(new window.DateTime(midnight).addDays(-1));
+      const growingDay = new window.DateTime(midnight).addHours(-12);
+      const season = Time.getSeason(growingDay);
+      const pollinators = state.unlocked.farm ? (this.core.get('Countryside')?.apiary.pollinators(growingDay) ?? 0) : 0;
       const bloodMoon = Weather.getBloodMoon(midnight);
       for (const site of Object.keys(orchardSites) as OrchardSite[]) {
         for (const [index, tree] of state[site].entries()) {
@@ -643,7 +645,8 @@ export default class Orchard {
             const type = bloodMoon && data.bloodMoonFruit ? data.bloodMoonFruit : tree.species;
             if (setup.foodstuff[type]) {
               const amount = this.yield(tree, soil.quality, season);
-              tree.fruit.push({ type, amount });
+              const extra = site === 'farm' ? Math.ceil((amount * pollinators) / 10) : 0;
+              tree.fruit.push({ type, amount: amount + extra });
               tree.fruiting = 0;
             }
           }

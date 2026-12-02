@@ -200,9 +200,7 @@
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<lanSwitch 'The changing room has narrow lockers, a row of benches and sinks beneath a wide mirror. Someone folds a towel while another visitor ties their shoes before heading back out.' '更衣室里有狭窄的储物柜、成排的长凳，还有宽镜下的洗手池。有人折好毛巾，另一个人系紧鞋带，准备回到训练区。'>><br><br>
 <<lockericon>><<lanLink ['Your locker', '你的储物柜'] 'Deadwood Reblooms Life Simulation Gym Wardrobe'>><</lanLink>><br>
-<<if maplebirch.get("LifeSimulation").gym.hasPass and !$LifeSimulation.gym.washed_today>>
-  <<bathroomicon 'sink'>><<lanLink ['Wash your face and hands (0:05)', '洗净脸和手 (0:05)'] 'Deadwood Reblooms Life Simulation Gym Wash'>><<pass 5>><</lanLink>><<lstress>><br>
-<</if>>
+<<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个澡 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Shower'>><</lanLink>><br>
 <<if $exposed lte 0>>
   <br><<if maplebirch.get("LifeSimulation").gym.hasPass and Time.hour gte 6 and Time.hour lt 22>>
     <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>><br>
@@ -231,6 +229,26 @@
 <</if>><br><br>
 <<changingroomicon>><<lanLink ['Return to the changing room', '返回更衣室'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><</lanLink>>
 
+:: Deadwood Reblooms Life Simulation Gym Shower
+<<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
+<<wash>><<pass 10>><<stress -4>>
+<<language>>
+  <<option 'EN'>>
+    You step into one of the tiled shower stalls and turn the mixer tap until the water runs hot. Steam gathers along the door as you wash off the sweat from the training floor, feeling the tension ease out of your shoulders.
+  <<option 'CN'>>
+    你走进一间贴着瓷砖的淋浴隔间，拧开混水阀，直到热水顺着花洒冲下来。水汽渐渐模糊了隔间门，你把训练区带回来的一身汗冲洗干净，紧绷的肩膀也跟着松了下来。
+<</language>><<lstress>>
+<<if hasSexStat('exhibitionism', 2) or $exhibitionism gte 200>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      Footsteps pass along the benches outside the frosted stall door, and a blurred shadow lingers for a beat by the sinks. Knowing how thin the partition is sends a warm prickle down your spine before you shut off the tap and towel dry.
+    <<option 'CN'>>
+      磨砂门外不时有脚步声沿着长凳走过，一道模糊的影子还在洗手池边停了一拍。隔板并不算厚，想到外面的人离得这么近，你脊背微微发烫，随即关掉水龙头擦干身子。
+  <</language>><<arousal 150>><<garousal>>
+<</if>><br><br>
+<<changingroomicon>><<lanLink ['Return to the changing room', '返回更衣室'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><</lanLink>>
+
 :: Deadwood Reblooms Life Simulation Gym Wardrobe [exitCheckBypass]
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<run maplebirch.get("LifeSimulation").gym.openLocker()>>
@@ -239,16 +257,6 @@
 <div id='wardrobewear'><<wardrobewear>></div>
 <div id='wardrobeExits'><<wardrobeExits>></div>
 <<wardrobe>>
-
-:: Deadwood Reblooms Life Simulation Gym Wash
-<<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if maplebirch.get("LifeSimulation").gym.hasPass and !$LifeSimulation.gym.washed_today>>
-  <<set $LifeSimulation.gym.washed_today to true>><<stress -3>>
-  <<lanSwitch 'Cool water clears the salt and sweat from your skin. You dry your hands on a clean towel before returning it to the basket.' '凉水洗去皮肤上的盐分与汗水。你用干净的毛巾擦干双手，再把它放回篮里。'>><<lstress>>
-<<else>>
-  <<lanSwitch 'You are done at the sinks for now.' '你暂时不需要再用洗手池了。'>>
-<</if>><br><br>
-<<changingroomicon>><<lanLink ['Return to the changing room', '返回更衣室'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Gym Training
 <<set _gym_activity to $LifeSimulation.gym.activity>>
@@ -293,15 +301,62 @@
       <<lanSwitch 'You follow the fenced path at an even pace. Wind comes in from the sea and cools your face before you turn back towards the building.' '你沿着围栏小径匀速慢跑。海风吹凉了脸颊，你转身跑回建筑门前。'>>
       <<athletics 3>><<tiredness 4>><<stress -2>><<gathletics>><<gtiredness>><<lstress>>
   <</switch>>
+  <<set _gym_coach_training to maplebirch.get('LifeSimulation').gym.coach.npc.gym_training>>
+  <<set _gym_coach_sessions to (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0)>>
+  <<set _gym_physique_ratio to $physique / ($physiquesize || 20000)>>
   <<run maplebirch.get('LifeSimulation').bodyGrowth.train(_gym_activity, _gym_growth_day)>>
   <<set _gym_guided to maplebirch.get('LifeSimulation').gym.coach.complete(_gym_activity, _gym_training_day)>>
   <<if _gym_guided>>
     <br><br>
     <<language>>
       <<option 'EN'>>
-        You keep to the routine <<person>> suggested. The pace is easier to hold when you stop rushing the movements.
+        <<if _gym_activity is 'weights'>>
+          <<if _gym_physique_ratio gte 0.65>>
+            <<person>> watches your last set and gives a satisfied nod. "Clean lockout. You've got real control over that weight now."
+          <<elseif _gym_coach_sessions gte 5>>
+            You keep to the tempo <<person>> suggested. Your shoulders still burn, but the bar doesn't wobble like it used to.
+          <<else>>
+            You keep to the routine <<person>> suggested. Taking the weight slower makes it easier to hold your form to the end.
+          <</if>>
+        <<elseif _gym_activity is 'stretch'>>
+          <<if $tiredness gte C.tiredness.max * 0.6 or $pain gte 40>>
+            <<person>> checks that you aren't forcing the tight spots. "Good. Leave the heavy stuff for when your body stops complaining."
+          <<else>>
+            You follow <<person>>'s breathing cues through each hold. By the last stretch, the stiffness in your back has eased off.
+          <</if>>
+        <<else>>
+          <<if $athletics gte 600>>
+            <<person>> clocks your final lap and taps the clipboard. "Smooth stride all the way through. You barely broke rhythm at the end."
+          <<elseif _gym_coach_sessions gte 5>>
+            You stick to the pacing <<person>> laid out. Your lungs still work for it, but your legs recover faster between turns.
+          <<else>>
+            You keep to the pace <<person>> suggested. Once you stop sprinting the first minute, the whole set feels manageable.
+          <</if>>
+        <</if>>
       <<option 'CN'>>
-        你照着<<person>>的建议练完这一组。放慢动作后，你更容易保持节奏。
+        <<if _gym_activity is 'weights'>>
+          <<if _gym_physique_ratio gte 0.65>>
+            <<person>>看完你最后一组，满意地点了点头。“锁得挺稳，这重量你已经能拿住了。”
+          <<elseif _gym_coach_sessions gte 5>>
+            你照着<<person>>说的节奏练完。肩膀还是发酸，但杠铃不像头几次那样晃了。
+          <<else>>
+            你按<<person>>的建议放慢动作。不急着发力之后，动作反而能稳稳撑到最后。
+          <</if>>
+        <<elseif _gym_activity is 'stretch'>>
+          <<if $tiredness gte C.tiredness.max * 0.6 or $pain gte 40>>
+            <<person>>留意着你有没有硬撑。“这就对了，身上还发紧的时候，别去硬扛大重量。”
+          <<else>>
+            你跟着<<person>>的口令调整呼吸，拉到最后，背上那股僵硬劲儿松快了不少。
+          <</if>>
+        <<else>>
+          <<if $athletics gte 600>>
+            <<person>>看了一眼你最后一段的速度，在记录板上敲了敲。“步子从头到尾都没乱，耐力长出来不少。”
+          <<elseif _gym_coach_sessions gte 5>>
+            你照着<<person>>定下的配速跑完。呼吸还是喘，但转弯时腿脚比以前轻快多了。
+          <<else>>
+            你按<<person>>的建议稳住步频。开头不盲目冲刺，整组跑下来轻松不少。
+          <</if>>
+        <</if>>
     <</language>>
     <<if _gym_activity is 'weights'>><<physique 1>><<gphysique>>
     <<elseif _gym_activity is 'stretch'>><<stress -2>><<lstress>>
@@ -317,7 +372,14 @@
     <</switch>>
   <<else>>
     <<switch _gym_event>>
-      <<case 1>><<lanSwitch 'The coach gives a short correction to your posture, then moves on to the next visitor.' '教练简短地纠正了你的姿势，随后去照看下一位。'>>
+      <<case 1>>
+        <<if _gym_coach_sessions lt 3>>
+          <<lanSwitch 'The coach pauses beside you to adjust your stance, then moves on to the next visitor.' '教练在你旁边停下，帮你摆正站姿，随后去照看下一位。'>>
+        <<elseif _gym_physique_ratio gte 0.65 or $athletics gte 600>>
+          <<lanSwitch 'The coach gives you an approving nod as <<he>> passes, seeing you hold your form without a word.' '教练路过时看你动作稳当，没多说什么，只朝你点了点头。'>>
+        <<else>>
+          <<lanSwitch 'The coach taps <<his>> wrist to remind you to keep the tempo even, then heads back across the floor.' '教练拍了拍手腕提醒你稳住节奏，随后转身走向另一边。'>>
+        <</if>>
       <<case 2>><<lanSwitch 'A regular waits for you to finish before taking the equipment, thanking you as you step aside.' '一位常客等你用完器械才接手。你让开时，对方向你道了声谢。'>>
       <<default>><<lanSwitch 'Someone at the next mat counts the final few repetitions with you.' '旁边软垫上的人跟着你一起数完最后几次动作。'>>
     <</switch>>
@@ -334,26 +396,114 @@
 <<if maplebirch.get('LifeSimulation').gym.coach.canAdvise>>
   <<endevent>><<set _gym_coach_met to !!$per_npc.deadwood_gym_coach>><<deadwood-reblooms-gym-coach>>
   <<set _gym_coach_training to maplebirch.get('LifeSimulation').gym.coach.npc.gym_training>>
+  <<set _gym_coach_sessions to (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0)>>
+  <<set _gym_physique_ratio to $physique / ($physiquesize || 20000)>>
   <<set _gym_coach_plan to maplebirch.get('LifeSimulation').gym.coach.suggestion>>
   <<set _gym_coach_away to Time.days - (maplebirch.get('LifeSimulation').gym.coach.npc.gym_last_day ?? Time.days) gte 7>>
   <<if maplebirch.get('LifeSimulation').gym.coach.advise()>>
     <<language>>
       <<option 'EN'>>
-        <<if !_gym_coach_met>>The coach, a <<person>>, introduces <<himself>> as <<personname>>, then asks what you usually do for exercise.
-        <<elseif (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0) lt 3>><<personname>> finds your card. "Still getting used to the equipment? Let's make sure you're comfortable with it."
-        <<else>><<personname>> finds your card without asking your name. <<He>> runs a finger down your previous sessions before choosing an exercise.<</if>>
+        <<if !_gym_coach_met>>
+          The coach, a <<person>>, introduces <<himself>> as <<personname>>, then looks you over before asking what you usually do for exercise.
+        <<elseif _gym_coach_sessions lt 3>>
+          <<personname>> pulls your card from the front slot. "Still getting used to the place? Good, consistency beats showing off."
+        <<elseif _gym_coach_sessions lt 10>>
+          <<personname>> finds your card without asking your name and skims the last few rows.
+          <<if _gym_physique_ratio gte 0.45 or $athletics gte 400>>
+            "You're settling into a real routine now. Your numbers are climbing steadily."
+          <<else>>
+            "You've been showing up. Let's keep building the base bit by bit."
+          <</if>>
+        <<else>>
+          <<personname>> flips straight to your card with the ease of checking a regular's log.
+          <<if _gym_physique_ratio gte 0.65 and $athletics gte 600>>
+            "You carry yourself differently than when you started. No point babying the work anymore."
+          <<elseif _gym_physique_ratio gte 0.5 or $athletics gte 450>>
+            "Ten-plus sessions in, and it shows. You're holding up a lot better under load."
+          <<else>>
+            "You've put in the hours. Let's make sure today's work matches how you're feeling."
+          <</if>>
+        <</if>>
         <br><br>
-        <<if _gym_coach_plan is 'stretch'>>"<<if _gym_coach_away>>Haven't seen you in a while. Ease yourself back into it.<<else>>Take it easy today. Loosen up first, and don't force anything that hurts.<</if>>" <<He>> sets a mat out and shows you where to rest your weight.
-        <<elseif _gym_coach_plan is 'run'>>"You've been spending more time with the weights. Try a steady run today." <<He>> shows you how to start slowly and ease off at the end.
-        <<else>>"Let's spend some time on the weights. Start with what you can lift comfortably." <<He>> adjusts your grip, then waits while you try a slow repetition.<</if>>
+        <<if _gym_coach_plan is 'stretch'>>
+          <<if _gym_coach_away>>
+            "Haven't seen you in a while. Don't try to pick up right where you left off. Loosen the joints first and see what feels tight."
+          <<elseif $pain gte 40>>
+            "You look beat up today. Skip the heavy sets, breathe through a slow stretch, and let your muscles settle."
+          <<else>>
+            "You're carrying plenty of fatigue already. Take twenty minutes on the mats and keep the tension out of your shoulders."
+          <</if>>
+          <<He>> rolls out a mat and shows you how to ease into the first hold.
+        <<elseif _gym_coach_plan is 'run'>>
+          <<if $athletics gte 600>>
+            "Your lifts are ahead of your track time lately, and your wind is good enough to push. Hold a crisp pace on the straight and control your breathing on the turns."
+          <<elseif $athletics gte 300>>
+            "You've been hitting the weights more than the track. Give me thirty minutes of steady running today, nothing frantic."
+          <<else>>
+            "You've spent more time on the weights than running. Start slow enough that you could still answer a question mid-stride, and build your lungs up."
+          <</if>>
+          <<He>> points toward the clear strip by the windows and checks your stride for a few steps.
+        <<else>>
+          <<if _gym_physique_ratio gte 0.65>>
+            "You've got the frame for real work now. Brace your core before you pull, and don't let the last two reps turn sloppy."
+          <<elseif _gym_physique_ratio gte 0.35>>
+            "Let's put some time on the weights today. Add a little more resistance than last week, but keep the lowering phase slow."
+          <<else>>
+            "Let's spend some time on the weights. Start light enough that you own every inch of the lift, then build from there."
+          <</if>>
+          <<He>> adjusts your grip on the bar and watches you test a slow repetition.
+        <</if>>
       <<option 'CN'>>
-        <<if !_gym_coach_met>>一位<<person>>从器械旁走过来，告诉你<<he>>叫<<personname>>，随后问起你平时怎样锻炼。
-        <<elseif (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0) lt 3>><<personname>>找出你的记录卡。“还在熟悉器械？先看看你用得顺不顺手。”
-        <<else>><<personname>>没再问你的名字，直接找出了记录卡。<<he>>用手指顺着之前的训练记录划了几行，才选好项目。<</if>>
+        <<if !_gym_coach_met>>
+          一位<<person>>从器械旁走过来，告诉你<<he>>叫<<personname>>，随后打量了一下你的身形，问起你平时怎么锻炼。
+        <<elseif _gym_coach_sessions lt 3>>
+          <<personname>>从前排抽出了你的记录卡。“还在摸熟器械？挺好，稳稳当当比硬撑强。”
+        <<elseif _gym_coach_sessions lt 10>>
+          <<personname>>没再问你的名字，直接找出记录卡扫了几眼。
+          <<if _gym_physique_ratio gte 0.45 or $athletics gte 400>>
+            “现在练出规律了，状态比刚来那阵稳了不少。”
+          <<else>>
+            “一直有在来练，今天继续把底子打牢。”
+          <</if>>
+        <<else>>
+          <<personname>>熟门熟路地翻开你的卡片，跟看老常客的本子一样。
+          <<if _gym_physique_ratio gte 0.65 and $athletics gte 600>>
+            “跟刚进门那会儿比，你整个人精气神都不一样了。今天也不用再收着练。”
+          <<elseif _gym_physique_ratio gte 0.5 or $athletics gte 450>>
+            “练了十来回，效果已经挂在身上了，抗压比以前强得多。”
+          <<else>>
+            “次数攒了不少，今天看你的状态来配训练量。”
+          <</if>>
+        <</if>>
         <br><br>
-        <<if _gym_coach_plan is 'stretch'>>“<<if _gym_coach_away>>好些天没见到你了。先慢慢找回感觉。<<else>>今天轻松点。先活动开，疼的地方别硬拉。<</if>>”<<he>>铺好软垫，示范该怎样支撑身体。
-        <<elseif _gym_coach_plan is 'run'>>“你最近举重比较多，今天试试匀速跑。”<<he>>示范怎样慢慢起跑，又该如何在最后放缓脚步。
-        <<else>>“今天练练举重吧。从你能稳稳抬起的重量开始。”<<he>>帮你调整握法，等着你慢慢试做一次。<</if>>
+        <<if _gym_coach_plan is 'stretch'>>
+          <<if _gym_coach_away>>
+            “好些天没见你过来了，别一上来就按以前的量硬顶。先把关节活动开，看看哪儿还发紧。”
+          <<elseif $pain gte 40>>
+            “你今天看着浑身都吃着劲呢。别碰大重量了，去软垫上慢慢拉开，让肌肉缓一缓。”
+          <<else>>
+            “你身上累劲还没散。今天花二十分钟做做伸展，把肩膀那股紧绷松下来。”
+          <</if>>
+          <<he>>铺好软垫，示范着怎样顺着呼吸放缓动作。
+        <<elseif _gym_coach_plan is 'run'>>
+          <<if $athletics gte 600>>
+            “最近举重比跑步多，你的底气也够了。今天跑起来保持步幅，拐弯时别把呼吸弄乱。”
+          <<elseif $athletics gte 300>>
+            “你最近泡在杠铃区的时间多。今天换换节奏，跑个半小时匀速的，别急着冲。”
+          <<else>>
+            “最近举重练得多，跑步偏少。今天先用还能开口说话的速度慢跑，把肺活量养起来。”
+          <</if>>
+          <<he>>朝窗边的跑道抬了抬下巴，盯着你跑出几步才收回视线。
+        <<else>>
+          <<if _gym_physique_ratio gte 0.65>>
+            “你现在的身板已经能吃得住重量了。拉之前核心绷紧，最后两下别借惯性甩。”
+          <<elseif _gym_physique_ratio gte 0.35>>
+            “今天练练力量吧。可以比上回稍微加点片，但下放的时候一定要慢。”
+          <<else>>
+            “今天去练会儿举重。先挑能稳稳控制的轻重量，把发力轨迹摸准了再往上加。”
+          <</if>>
+          <<he>>帮你调好握距，看着你慢速试举了一次。
+        <</if>>
     <</language>><<pass 5>><br><br>
   <</if>>
 <<else>>
@@ -367,25 +517,36 @@
   <<npc Doren>><<person1>>
   <<language>>
     <<option 'EN'>>
-      Doren slows the treadmill, then steps aside to make room. "
+      Doren slows the treadmill, then steps aside to make room, wiping <<his>> forehead with the back of a forearm.
       <<if $LifeSimulation.gym.doren_interaction_day lt 0>>
-        Didn't expect to see you here, <<lassie>>.
+        "Didn't expect to see you here, <<lassie>>. Thought I was the only one hiding out from the town rush after hours."
+      <<elseif C.npc.Doren.love gte 30>>
+        "Ah, <<lassie>>, just the face I was hoping to see. Beats staring at a stack of half-marked essays back home."
+      <<elseif C.npc.Doren.love gte 10>>
+        "Back for another session, <<lassie>>? Good to have some company on the floor instead of just the hum of the treadmills."
       <<else>>
-        Back for another session, <<lassie>>?
+        "Evening, <<lassie>>. Trying to get a bit of training in too?"
       <</if>>
-      " <<he>> says, catching <<his>> breath. "I come by to run after work when I can. Easier to keep it up with company."
+      <<He>> catches <<his>> breath with an easy grin. "I come by after work when I can. Easier to keep it up when you're not training alone."
     <<option 'CN'>>
-      多伦放慢跑步机，走到一旁给你让出位置。“
+      多伦放慢跑步机，退到一旁让出空位，顺手用小臂擦了擦额头上的汗。
       <<if $LifeSimulation.gym.doren_interaction_day lt 0>>
-        没想到在这儿见到你，<<lassie>>。
+        “没想到在这儿撞见你，<<lassie>>。我还以为只有我会下班后躲到这儿来清静一会儿。”
+      <<elseif C.npc.Doren.love gte 30>>
+        “哎，<<lassie>>，刚想着要是能碰见你呢。可比在家对着一摞没改完的作文强多了。”
+      <<elseif C.npc.Doren.love gte 10>>
+        “今天也来练，<<lassie>>？有熟人在一块儿，总比光听跑步机嗡嗡响有意思。”
       <<else>>
-        今天也来练，<<lassie>>？
+        “你好啊，<<lassie>>。你也过来活动活动？”
       <</if>>
-      ”<<he>>喘匀了气说，“下班后有空我就来跑一跑。有人一起，总比自己跑容易坚持。”
+      <<he>>喘匀了气，笑着补充道，“下班后有空我就过来跑两圈。有人搭个伴，比自己闷头练容易坚持。”
   <</language>>
   <br><br>
   <<deadwood-reblooms-phone-exchange 'Doren'>>
   <<socialiseicon 'ask'>><<lanLink ['Ask Doren about the training plan (0:10)', '问多伦如何安排训练 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Doren Advice'>><</lanLink>><br>
+  <<if $LifeSimulation.gym.sessions_today lt 3 and !pcAreArmsBound('both')>>
+    <<exerciseicon>><<lanLink ['Ask Doren to spot your lifts (0:25)', '请多伦帮你保护并看动作 (0:25)'] 'Deadwood Reblooms Life Simulation Gym Doren Spot'>><</lanLink>><<gphysique>><<gtiredness>><br>
+  <</if>>
   <<if C.npc.Doren.love gte 10 and $LifeSimulation.gym.sessions_today lt 3 and !pcAreArmsBound('both')>>
     <<runicon>><<lanLink ['Run a set with Doren (0:30)', '和多伦一起跑一组 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Doren Run'>><</lanLink>><<gathletics>><<gtiredness>><br>
   <</if>>
@@ -409,12 +570,58 @@
   <<pass 10>>
   <<language>>
     <<option 'EN'>>
-      Doren waits until the equipment beside you is free, then nods at it. "You don't have to push every day, <<lassie>>. Pick a pace you can come back to, and leave time to recover." <<He>> watches you try the movement once, then nods when you slow it down.
+      Doren waits until the bench beside you is free, then leans <<his>> elbows on <<his>> knees.
+      <<if C.npc.Doren.love gte 25>>
+        "You know how I nag the class about pacing an essay instead of cramming it all into the last ten minutes? Same thing here, <<lassie>>." <<He>> chuckles, watching you test the movement once. "Leave a little in the tank so you actually want to come back tomorrow."
+      <<elseif C.npc.Doren.love gte 10>>
+        "You don't have to push to failure every day, <<lassie>>. Pick a pace you can come back to, and give your joints time to recover." <<He>> nods approvingly when you slow the rep down.
+      <<else>>
+        "Start steady, <<lassie>>. Half the folks who quit in a week only burned out because they tried to lift the whole rack on day one." <<He>> watches you try one slow set before nodding.
+      <</if>>
     <<option 'CN'>>
-      多伦等你旁边的器械空出来，才朝那边示意。“不用每天都拼命练，<<lassie>>。挑个你能一直跟上的强度，也得留时间恢复。”<<he>>看你试了一遍动作，等你放慢后才点头。
+      多伦等你旁边的长凳空出来，才坐下来把胳膊肘支在膝盖上。
+      <<if C.npc.Doren.love gte 25>>
+        “我在班上老念叨写文章别拖到最后十分钟硬憋，练身体其实一个道理，<<lassie>>。”<<he>>笑着看你试做了一次，“留点余力，明天才愿意接着来。”
+      <<elseif C.npc.Doren.love gte 10>>
+        “不用天天练到力竭，<<lassie>>。挑个你能一直跟上的强度，也得给关节留出恢复的时间。”见你把动作放慢，<<he>>点点头。
+      <<else>>
+        “开头稳一点，<<lassie>>。好多人来一周就放弃，多半是头一天就把架子上的片全扛上去，把自己练废了。”<<he>>看你慢速试完一组，才满意地颔首。
+      <</if>>
   <</language>><<npcincr Doren love 1>><<stress -2>><<glove>><<lstress>>
 <<else>>
   <<lanSwitch 'You cannot ask Doren for advice now.' '你现在没法向多伦请教。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
+
+:: Deadwood Reblooms Life Simulation Gym Doren Spot
+<<set _gym_growth_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
+<<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
+<<if maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
+  <<npc Doren>><<person1>>
+  <<pass 25>>
+  <<language>>
+    <<option 'EN'>>
+      Doren steps behind the rack and rests <<his>> hands lightly beneath the bar's path, staying close without crowding you. "Eyes forward, <<lassie>>. I've got it if you stall, so don't rush the bottom."
+      <br><br>
+      With <<him>> calling out the tempo, you grind through a heavier set than you would have tried alone. When your arms start to shake on the final rep, Doren's steady voice talks you through the lockout before <<he>> helps guide the bar back onto the hooks.
+      <<if C.npc.Doren.love gte 25>>
+        "Clean lift," <<he>> says, clapping your shoulder lightly. "Honestly, it's nice helping someone who actually listens the first time. Better than third-period English by a mile."
+      <<else>>
+        "Good work," <<he>> says, stepping back as you catch your breath. "Your form held together right to the rack."
+      <</if>>
+    <<option 'CN'>>
+      多伦站到器械架后方，双手虚虚托在杠铃下方，离得够近却不让你觉得局促。“目视前方，<<lassie>>。真撑不住我接着，下放别急。”
+      <br><br>
+      有<<he>>在后面喊节奏，你咬牙完成了一组比平时更重的试举。最后一下手臂微微发抖时，多伦沉稳的声音稳住了你的呼吸，随后顺手扶着你把杠铃挂回架上。
+      <<if C.npc.Doren.love gte 25>>
+        “挺稳的，”<<he>>轻轻拍了下你的肩膀，“说真的，教一个听得进话的人可太省心了，比上第三节英语课舒坦得多。”
+      <<else>>
+        “练得不错，”<<he>>退开半步让你喘口气，“到最后挂架的时候动作都没散。”
+      <</if>>
+  <</language>><<physique 4>><<tiredness 4>><<stress -3>><<npcincr Doren love 1>><<gphysique>><<gtiredness>><<lstress>><<glove>>
+  <<run maplebirch.get('LifeSimulation').bodyGrowth.train('weights', _gym_growth_day)>>
+<<else>>
+  <<lanSwitch 'The weight rack is not free for a spotted set right now.' '器械区现在不方便一起做保护训练。'>>
 <</if>>
 <br><br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
 
@@ -424,11 +631,30 @@
 <<if C.npc.Doren.love gte 10 and maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
   <<npc Doren>><<person1>>
   <<pass 30>>
+  <<set _doren_banter to maplebirch.get('DeadwoodReblooms').random.roll(1, 3)>>
   <<language>>
     <<option 'EN'>>
       Doren starts at a pace you can match. When you speed up, <<he>> keeps alongside you instead of turning it into a race. You finish the set breathing hard. <<He>> hands you your water and reminds you to ease down before stopping.
+      <br><br>
+      <<switch _doren_banter>>
+        <<case 1>>
+          <<He>> leans against the rail by the window, looking down toward Cliff Street. "Nothing clears out a noisy afternoon in the classroom quite like twenty minutes on the track. Half the town walks past this hill and never thinks to look up."
+        <<case 2>>
+          <<He>> takes a long pull from <<his>> bottle and laughs under <<his>> breath. "Just do me a favour and don't tell the school staffroom how red my face gets by the last lap. I've got a reputation as a dignified teacher to protect."
+        <<default>>
+          "Feels like finishing a stack of essays without a single red pen running dry," Doren says, rolling <<his>> shoulders loose. "Same kind of tired, except my legs actually earn it."
+      <</switch>>
     <<option 'CN'>>
       多伦先按你跟得上的速度跑。你加快脚步时，<<he>>仍陪在旁边，没有把训练变成比赛。跑完这一组，你喘得厉害。<<he>>把水递给你，提醒你先慢下来再停。
+      <br><br>
+      <<switch _doren_banter>>
+        <<case 1>>
+          <<he>>靠在窗边栏杆上，朝峭壁街的方向望了一眼。“下午教室里吵完一通，上跑道跑二十分钟最清脑子了。镇上好多人天天从这坡下走过，大概都没抬头看过这扇窗。”
+        <<case 2>>
+          <<he>>仰头喝了口水，低声笑了起来。“帮个忙，别去教职工休息室说我最后几圈跑得脸通红。好歹还得端着点老师的架子。”
+        <<default>>
+          “跑完这组，感觉跟批完一沓作文还没用干红笔差不多，”多伦活动着肩膀说，“一样累，不过这回是腿脚真出力了。”
+      <</switch>>
   <</language>><<athletics 3>><<physique 1>><<tiredness 4>><<stress -4>><<npcincr Doren love 1>><<gathletics>><<gphysique>><<gtiredness>><<lstress>><<glove>>
   <<run maplebirch.get('LifeSimulation').bodyGrowth.train('run', _gym_growth_day)>>
 <<else>>

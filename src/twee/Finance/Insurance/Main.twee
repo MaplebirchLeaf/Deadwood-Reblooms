@@ -9,11 +9,11 @@
 
 <<widget 'deadwood-reblooms-insurance-result'>>
   <<switch _args[0]>>
-    <<case 'bought'>><span class='green'><<lanSwitch 'The clerk hands you your signed policy.' '柜员把签好的保单递给你。'>></span>
-    <<case 'cancelled'>><span class='green'><<lanSwitch 'The clerk cancels the policy and refunds your premium.' '柜员取消了保单，退回保费。'>></span>
-    <<case 'known-risk'>><span class='red'><<lanSwitch 'Sort out the problem before taking out cover.' '处理好眼下的问题再来投保。'>></span>
-    <<case 'insufficient-factory'>><span class='red'><<lanSwitch 'The factory is short of funds.' '这家工厂的周转金不够。'>></span>
-    <<case 'unavailable' 'covered'>><span class='red'><<lanSwitch 'You cannot change this policy now.' '这份保单现在还不能改。'>></span>
+    <<case 'bought'>><span class='green'><<lanSwitch 'The clerk stamps your policy and files your future misfortunes under Routine.' '柜员盖好保单印章，把你日后的灾厄归进了“常规项”。'>></span>
+    <<case 'cancelled'>><span class='green'><<lanSwitch 'The clerk voids the policy and refunds your premium, washing the desk’s hands of your fate.' '柜员作废了保单，退回保费，算是替柜台洗清了对你祸福的干系。'>></span>
+    <<case 'known-risk'>><span class='red'><<lanSwitch 'We do not insure an already-burning vineyard. Settle your present sin first.' '着了火的葡萄园不予承保。先把眼下的罪孽收拾干净再来。'>></span>
+    <<case 'insufficient-factory'>><span class='red'><<lanSwitch 'The factory’s coffers are too bare for the premium.' '工厂账上的余粮不够交这笔保费。'>></span>
+    <<case 'unavailable' 'covered'>><span class='red'><<lanSwitch 'This policy is already sealed. Providence cannot be amended mid-term.' '这份保单已经落印，天意在期中不接受改单。'>></span>
     <<default>><<deadwood-reblooms-finance-result _args[0]>>
   <</switch>>
 <</widget>>
@@ -45,22 +45,22 @@
     <<deadwood-reblooms-insurance-name _insurance_product>><br>
     <<switch _insurance_product>>
       <<case 'rental'>>
-        <<lanSwitch 'Pays towards repairs when a tenant reports a new leak.' '租客报告新发生的漏水时，保险会分担维修费。'>>
+        <<lanSwitch 'Pays towards repairs when a tenant reports a fresh leak, excluding floods of biblical proportions or tenants who simply vanish.' '租客报修新漏水时分担维修费，大洪水级别的天灾和直接人间蒸发的租客除外。'>>
       <<case 'machine'>>
-        <<lanSwitch 'Pays towards repairs when a machine breaks down during normal production.' '正常生产时设备出了故障，保险会分担维修费。'>>
+        <<lanSwitch 'Pays towards repairs when a machine gives up the ghost during normal production, provided nobody tried to prophesy with it.' '设备在正常生产中寿终正寝时分担维修费，前提是没人在上面搞什么邪门操作。'>>
       <<case 'injury'>>
-        <<lanSwitch 'Pays towards treatment and lost wages if a worker is injured during normal production.' '工人在正常生产中受伤时，保险会分担治疗费和误工费。'>>
+        <<lanSwitch 'Pays towards treatment and lost wages when a worker bleeds on company time, treating flesh and bone as routine wear and tear.' '工人在上班时见了血，保单会分担医药和误工费，毕竟皮肉损耗在这里算常规折旧。'>>
       <<case 'cargo'>>
-        <<lanSwitch 'Pays towards actual losses when goods on a lawful order are damaged.' '合法订单的货物受损时，按实际货损赔付。'>>
+        <<lanSwitch 'Pays towards actual losses on lawful orders, though town bandits and hungry seagulls remain Acts of God.' '合法订单货损按实赔付，至于镇上的劫道匪徒和馋嘴海鸥，一律按不可抗力算。'>>
       <<case 'credit'>>
         <<language>>
           <<option 'EN'>>
-            If an ordinary factory invoice is written off, the policy in force on the invoice date pays towards the unpaid balance.
+            When an ordinary factory invoice is written off as uncollectible sin, the policy active on the invoice date covers part of the unpaid balance.
           <<option 'CN'>>
-            普通工厂发票按坏账结案后，由开票当天有效的保单分担未收回的货款。
+            普通工厂发票彻底成了收不回来的死账后，由开票当天生效的保单替你分担一部分亏空。
         <</language>>
       <<case 'medical'>>
-        <<lanSwitch 'Pays towards one private procedure to remove body parasites per term.' '每期分担一次自费去除体表寄生物的费用。'>>
+        <<lanSwitch 'Pays towards one private procedure per term to evict body parasites, listed in our tables right beside seasonal colds.' '每期分担一次自费清理体表寄生物的费用，在我们的费率表里，它跟换季感冒排在同一栏。'>>
     <</switch>><br>
     <<lanSwitch 'Premium: ' '保费：'>><<deadwood-reblooms-finance-money `_insurance.premium(_insurance_product, _insurance_subject)`>>
     | <<lanSwitch 'Excess: ' '免赔额：'>><<deadwood-reblooms-finance-money _insurance_config.excess>>
@@ -92,7 +92,7 @@
           <<set $Finance.last_result to _insurance_result is 'ok' ? 'bought' : _insurance_result>>
         <</lanLink>><br>
       <<elseif _insurance_status is 'known-risk'>>
-        <i><<lanSwitch 'Sort out the problem before taking out cover.' '处理好眼下的问题再来投保。'>></i><br>
+        <i><<lanSwitch 'We do not insure an already-burning vineyard. Settle your present sin first.' '着了火的葡萄园不予承保。先把眼下的罪孽收拾干净再来。'>></i><br>
       <</if>>
       <<if _insurance_latest?.start_day gt Math.floor(Time.days)>>
         <<lanLink ['Cancel pending cover', '取消未生效保单'] 'Deadwood Reblooms Insurance Receipt'>>
@@ -108,18 +108,30 @@
 <<set _insurance_finance to maplebirch.get('Finance')>>
 <<if _insurance_finance.insurance.open>>
   <<deadwood-reblooms-adrian-greeting>>
+  <<set _insurance_total_paid to 0>>
+  <<for _insurance_list range Object.values($Finance.insurance.policies ?? {})>>
+    <<for _insurance_p range _insurance_list>>
+      <<set _insurance_total_paid += (_insurance_p.paid ?? 0)>>
+    <</for>>
+  <</for>>
+  <<if _insurance_total_paid gte 10000>>
+    <span class='teal'><<lanSwitch 'Adrian glances at the settled claims column in the ledger. "That last major payout kept you out of the poorhouse. Our actuaries still haven’t forgiven the town for it."' '阿德里安扫了眼账簿上的已赔付栏。“上次那笔大额理赔算把你从破产边上拉了回来，我们的精算师到现在还没原谅这座镇子。”'>></span><br><br>
+  <</if>>
+  <<if _insurance_finance.insurance.summary.length gte 3>>
+    <span class='gold'><<lanSwitch 'A neat stack of active policy tabs sits beside your file. "You have insured nearly every plague this town can throw at you. Almost pious, really."' '你的档案旁夹着一叠整齐的有效保单标签。“这座镇子能降下的灾殃你差不多都保齐了，简直称得上虔诚。”'>></span><br><br>
+  <</if>>
 <<else>>
-  <<lanSwitch 'The desk is shut. It opens on weekdays from 09:00 to 17:00.' '保险窗口关着。工作日 09:00 到 17:00 营业。'>><br><br>
+  <<lanSwitch 'The desk is shut. Even the devil’s own actuaries keep weekday hours from 09:00 to 17:00.' '保险窗口关着。就算替天灾算账的精算师，也只按工作日 09:00 到 17:00 上班。'>><br><br>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    New policies at this desk start in <<= _insurance_finance.insurance.terms.waiting_days>> accounting days and last <<= _insurance_finance.insurance.terms.term_days>> days.
-    Renew in the last <<= _insurance_finance.insurance.terms.renewal_days>> days. Cancel before cover starts for a full refund.
-    You have <<= _insurance_finance.insurance.terms.report_days>> days after expiry to settle accident claims. Cover on a property or factory ends when you sell it.
+    New policies take <<= _insurance_finance.insurance.terms.waiting_days>> accounting days to take effect and last <<= _insurance_finance.insurance.terms.term_days>> days, long enough to test anyone’s faith.
+    Renew in the last <<= _insurance_finance.insurance.terms.renewal_days>> days. Cancel before cover starts for a full refund, no confession required.
+    You have <<= _insurance_finance.insurance.terms.report_days>> days after expiry to settle accident claims. Cover on a property or factory ends the moment you sell it to the next sinner.
   <<option 'CN'>>
-    新保单在 <<= _insurance_finance.insurance.terms.waiting_days>> 个记账日后生效，每期 <<= _insurance_finance.insurance.terms.term_days>> 天。
-    到期前 <<= _insurance_finance.insurance.terms.renewal_days>> 天可续保。生效前取消会全额退还保费。
-    到期后 <<= _insurance_finance.insurance.terms.report_days>> 天内可以结算事故理赔。卖掉房屋或工厂时，对应的保单也会终止。
+    新保单要等 <<= _insurance_finance.insurance.terms.waiting_days>> 个记账日才生效，每期 <<= _insurance_finance.insurance.terms.term_days>> 天，足够考验任何人的信心。
+    到期前 <<= _insurance_finance.insurance.terms.renewal_days>> 天可续保。生效前退保会全额退款，不用交代悔过书。
+    到期后 <<= _insurance_finance.insurance.terms.report_days>> 天内可以结算事故理赔。房屋或工厂一旦转手给下一位倒霉蛋，保单也随之终止。
 <</language>><br><br>
   <<deadwood-reblooms-card 'Personal cover' '个人保险'>>
     <<deadwood-reblooms-insurance-offer 'medical' 'player'>>

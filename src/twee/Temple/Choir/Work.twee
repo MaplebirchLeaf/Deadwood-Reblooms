@@ -63,6 +63,7 @@
                 <<default>><<purity 10>>
               <</switch>>
               <<if $Temple.choir.lead>><<earnFeat 'Deadwood Reblooms Choir Lead'>><</if>>
+              <<if maplebirch.get('Romance')?.robin?.temple?.choirMassActive>><<npcincr Robin love 1>><</if>>
               <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Choir Mass' _choir_shift.mass>>
             <<else>>
               <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Temple Choir Mass'>>
@@ -85,7 +86,7 @@
       <<option 'CN'>>
         信众陆续起身。约旦把津贴簿转向你，今天的曲目旁写着你的名字。<<if $Temple.choir.shift.score gte 5>>“听见了吗，孩子？最后那句，你们是一起开口的。”<<else>>“孩子，下回听听身边那一位。跟着那声起头就好。”<</if>>
     <</language>>
-    <br><<lanSwitch 'Choir allowance: ' '本次唱诗津贴：'>><span class='gold'><<printmoney $Temple.choir.shift.bonus>></span><br><br>
+    <br><<lanSwitch 'Choir allowance: ' '本次唱诗津贴：'>><span class='gold'><<printmoney $Temple.choir.shift.bonus>></span><<if maplebirch.get('Romance')?.robin?.temple?.choirMassActive>><<glove 'Robin'>><</if>><br><br>
   <</if>>
 <</widget>>
 
@@ -243,7 +244,28 @@
         <<language>><<option 'EN'>>You waver on the ending. A neighbouring singer holds the note until you find it again.<<option 'CN'>>你的尾音晃了一下。身旁的歌者托住那一个音，等你重新跟上。<</language>><<gtiredness>><<lstress>><<deadwood-reblooms-singing-gain>>
       <<case 'lost'>>
         <<language>><<option 'EN'>><span class='red'>You miss the entrance.</span> Jordan keeps the service moving while the choir covers the silence.<<option 'CN'>><span class='red'>你错过了起句。</span>约旦继续主持弥撒，唱诗班接过声音，填上短暂的空白。<</language>><<gtiredness>><<gstress>><<deadwood-reblooms-singing-gain>>
-    <</switch>><br><br>
+    <</switch>>
+    <<if maplebirch.get('Romance')?.robin?.temple?.choirMassActive>>
+      <<if $Temple.choir.shift.robinEffect is 'steady'>>
+        <br>
+        <<language>>
+          <<option 'EN'>><span class='teal'>You waver for half a beat, and Robin's voice beside you holds the note steady until you catch right back up.</span>
+          <<option 'CN'>><span class='teal'>你的音色刚晃了半拍，身旁的罗宾立刻稳稳托住那个音，等你顺畅地跟了回来。</span>
+        <</language>>
+      <<elseif $Temple.choir.shift.robinEffect is 'duet'>>
+        <br>
+        <<language>>
+          <<option 'EN'>><span class='teal'>Robin leans in to match your phrasing, weaving a clean harmony under your line as the notes carry across the hall.</span>
+          <<option 'CN'>><span class='teal'>罗宾顺着你的句尾轻声合上，清亮的和声衬在你的声线之下，一起传遍了大厅。</span>
+        <</language>>
+      <<elseif $Temple.choir.shift.result is 'lost'>>
+        <br>
+        <<language>>
+          <<option 'EN'>>Robin glances towards you and keeps singing <<nnpc_his 'Robin'>> part, giving you an easy cue for the next phrase.
+          <<option 'CN'>>罗宾朝你投来安稳的一眼，继续唱稳<<nnpc_his 'Robin'>>那一段，给你留出下一句的起音。
+        <</language>>
+      <</if>>
+    <</if>><br><br>
   <</if>>
   <<switch $Temple.choir.shift.round>>
     <<case 0>>

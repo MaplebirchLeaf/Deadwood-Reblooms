@@ -2,11 +2,9 @@ import Phone from './Countryside/Phone';
 import Brewing from './Countryside/Brewing';
 import LakeMason from './Countryside/LakeMason';
 import Orchard from './Countryside/Orchard';
-import Remy from './Countryside/Remy';
 
 export default function Countryside(maplebirch: typeof window.maplebirch): void {
   Phone(maplebirch);
-  Remy(maplebirch);
   Orchard(maplebirch);
   Brewing(maplebirch);
   maplebirch.tool.addTo(
@@ -14,5 +12,23 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
     { widget: 'deadwood-reblooms-eden-range-link', passage: ['Eden Shoot', 'Eden Shoot First Focus', 'Eden Shoot Focus'] },
     { widget: 'deadwood-reblooms-eden-hunt-return', passage: 'Eden Hunt 3' }
   );
+  maplebirch.tool.inject({
+    locationPassage: {
+      'Farm Work': [
+        {
+          srcmatch: /<<gardenicon\s+["']plot["']>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Fields\]\]>>)/,
+          applybefore: '<<deadwood-reblooms-farm-apiary-link>>',
+          expected: 1
+        }
+      ]
+    }
+  });
+  // 操作回执只随这次页面绘制显示，切换地点或读档时不再使用。
+  maplebirch.on(':passagedisplay', () => {
+    const countryside = maplebirch.get('Countryside');
+    if (!countryside) return;
+    countryside.orchard.notice = undefined;
+    countryside.apiary.notice = 0;
+  });
   LakeMason(maplebirch);
 }

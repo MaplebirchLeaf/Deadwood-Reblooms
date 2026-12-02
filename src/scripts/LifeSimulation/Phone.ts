@@ -1,11 +1,10 @@
 import Relationships from '../../modules/DeadwoodReblooms/Relationships';
-import scripts from '../../assets/life-simulation/phone.yaml';
 
 export default function Phone(core: typeof maplebirch): void {
   const phone = core.get('Equipment')?.phone;
   const life = core.get('LifeSimulation');
   if (!phone || !life) return;
-  phone.contacts.add(scripts, {
+  phone.contacts.add({
     Doren: {
       name: '多伦',
       reaction: Relationships.conversation,
