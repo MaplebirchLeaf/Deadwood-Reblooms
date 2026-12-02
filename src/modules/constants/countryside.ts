@@ -1,7 +1,7 @@
-import Partnership, { type PartnershipState } from '../Finance/Partnership';
-import Staff, { type OrchardStaffState } from '../Countryside/Orchard/Staff';
-import Winery, { type WineryState } from '../Countryside/Orchard/Winery';
-import { orchardSites, type OrchardSpecies, type OrchardFruit } from '../Countryside/Orchard/Species';
+import type { PartnershipState } from '../Finance/Partnership';
+import type { OrchardStaffState } from '../Countryside/Orchard/Staff';
+import type { WineryState } from '../Countryside/Orchard/Winery';
+import type { orchardSites, OrchardSpecies, OrchardFruit } from '../Countryside/Orchard/Species';
 
 export type OrchardSite = keyof typeof orchardSites;
 export type OrchardTool = 'plant' | 'water' | 'fertiliser' | 'harvest' | 'shovel';
@@ -129,54 +129,6 @@ export interface OrchardState {
   shrine: (OrchardTree | null)[];
 }
 
-export type FruitOrder = NonNullable<OrchardState['order'] | OrchardState['farm_contract']>;
-
-const orchard: OrchardState = {
-  partnership: clone(Partnership.defaults),
-  projects: { queue: [], paused: false, day: -1 },
-  staff: clone(Staff.defaults),
-  winery: clone(Winery.defaults),
-  site: 'temple',
-  tool: 'water',
-  selected: 0,
-  day: -1,
-  order: null,
-  order_day: -1,
-  orders_completed: 0,
-  apricot_servings: 0,
-  apricot_credit: null,
-  last_supply_day: -1,
-  farm_contract: null,
-  contract_day: -1,
-  contracts_completed: 0,
-  contract_result: false,
-  restock_credit: 0,
-  regular_day: -1,
-  regular_visits: 0,
-  regular_favourite: null,
-  alex_delivery_day: -1,
-  alex_talk_day: -1,
-  sales: [],
-  reserve: {},
-  sold_day: -1,
-  sold_today: 0,
-  sales_income: 0,
-  worker_expenses: 0,
-  seed_expenses: 0,
-  haul_expenses: 0,
-  seed: 'apple',
-  known: [],
-  soil: { temple: [], farm: [], shrine: [] },
-  unlocked: { temple: false, farm: false, shrine: false },
-  clearing: { temple: [], farm: [], shrine: [] },
-  help_day: -1,
-  irrigation_since: -1,
-  worker: { hired: false, paid_from: 0, paid_until: 0, last_shift: -1, pick: false, fertilise: false, quit_day: -1, quit_name: '' },
-  temple: Array(orchardSites.temple.plots).fill(null),
-  farm: Array(orchardSites.farm.plots).fill(null),
-  shrine: Array(orchardSites.shrine.plots).fill(null)
-};
-
 export interface ApiaryHive {
   settled_at: number;
   ripe_at: number;
@@ -187,9 +139,19 @@ export interface ApiaryState {
   hives: ApiaryHive[];
 }
 
+export interface CafeOrder {
+  type: 'honey';
+  amount: number;
+  price: number;
+  day: number;
+  deadline: number;
+  status: 'pending' | 'fulfilled';
+}
+
+export type SupplyOrder = NonNullable<OrchardState['order'] | OrchardState['farm_contract']> | CafeOrder;
+
 export interface CountrysideState {
   orchard: OrchardState;
   apiary?: ApiaryState;
+  cafe_order?: CafeOrder;
 }
-
-export const DEFAULT_COUNTRYSIDE_STATE: CountrysideState = { orchard };

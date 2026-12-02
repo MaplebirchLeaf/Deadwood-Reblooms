@@ -66,8 +66,6 @@ const wines: { key: string; name: readonly string[]; drunk: number; recipe?: Win
 
 /** 保存居家活动与当天机会，原版食物、技能与时间由点击回调结算。 */
 export default class PropertyLife {
-  public static readonly defaults: PropertyLifeState = { days: {}, bath: null, scene: null, daily_day: -1, daily: null, recollections: {} };
-
   public constructor(
     private readonly estate: RealEstate,
     private readonly core: typeof maplebirch

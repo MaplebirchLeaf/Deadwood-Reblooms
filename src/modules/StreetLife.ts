@@ -9,6 +9,20 @@ import Races from './StreetLife/Races';
 import Stories from './StreetLife/Stories';
 import Weapons from './StreetLife/Weapons';
 
+export interface StreetLifeState {
+  reputation: number;
+  jobs: Jobs['state'];
+  bounties: Bounties['state'];
+  bailey: Bailey['state'];
+  heist: Heist['state'];
+  smuggler_pub: SmugglerPub['state'];
+  races: Races['state'];
+  stories: Stories['state'];
+  ammo: Record<keyof Weapons['ammunition'], number>;
+  smoke_bombs: number;
+  alley_instinct: number;
+}
+
 /** 街头口碑独立于警方证据，原版委托的贡献只读取，不重复增加原版计数。 */
 export default class StreetLife extends Module {
   public readonly jobs = new Jobs(this);
@@ -21,19 +35,7 @@ export default class StreetLife extends Module {
   public readonly weapons = new Weapons(this.core);
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'StreetLife', {
-      reputation: 0,
-      jobs: Jobs.defaults,
-      bounties: Bounties.defaults,
-      bailey: Bailey.defaults,
-      heist: Heist.defaults,
-      smuggler_pub: SmugglerPub.defaults,
-      races: Races.defaults,
-      stories: Stories.defaults,
-      ammo: { handgun: 0, shotgun: 0, rifle: 0 },
-      smoke_bombs: 0,
-      alley_instinct: 0
-    });
+    super(core, 'StreetLife');
   }
 
   public override preInit(): void {

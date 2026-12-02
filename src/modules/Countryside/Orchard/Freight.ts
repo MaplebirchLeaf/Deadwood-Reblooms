@@ -48,7 +48,7 @@ export default class Freight {
 
   public canLoad(day: number, id: number): boolean {
     const contract = this.contract;
-    return !!contract && this.orchard.state.contract_day === day && this.vehicles.some(vehicle => vehicle.id === id) && this.orchard.orderFruit(contract) >= contract.amount;
+    return !!contract && this.orchard.state.contract_day === day && this.vehicles.some(vehicle => vehicle.id === id) && this.orchard.inventory.forOrder(contract) >= contract.amount;
   }
 
   public load(day: number, id: number): boolean {

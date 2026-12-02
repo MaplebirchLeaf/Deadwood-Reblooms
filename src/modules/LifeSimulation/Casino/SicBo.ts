@@ -18,7 +18,6 @@ export interface SicBoState {
 }
 
 export default class SicBo {
-  public static readonly defaults: SicBoState = { bets: {}, dice: [], stake: 0, payout: 0 };
   public animateNext = false;
   public readonly bets = sicBoBets;
   public readonly limit = 10000000;

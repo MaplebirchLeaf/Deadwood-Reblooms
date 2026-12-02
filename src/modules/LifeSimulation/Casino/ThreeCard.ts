@@ -1,5 +1,6 @@
 import Random from '../../DeadwoodReblooms/Random';
-import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, type CardTrickState, type ThreeCardOptions } from '../../constants/casino';
+import { DEFAULT_CASINO_OPTIONS, type CardTrickState, type ThreeCardOptions } from '../../constants/casino';
+import templates from '../../StateTemplates';
 import type { PlayingCard } from './Blackjack';
 import { compareHands, compareThreeCardHands, threeCardRank } from './Poker';
 
@@ -28,22 +29,7 @@ export interface ThreeCardState {
   showdown: boolean;
 }
 
-export const DEFAULT_THREE_CARD_STATE: ThreeCardState = {
-  trick: clone(DEFAULT_CARD_TRICK_STATE),
-  phase: 'ready',
-  ante: DEFAULT_CASINO_OPTIONS.threeCard.antes[0],
-  table_size: 6,
-  stake: DEFAULT_CASINO_OPTIONS.threeCard.antes[0],
-  rounds: 0,
-  seats: [],
-  winners: [],
-  payout: 0,
-  paid: true,
-  fee: 0,
-  log: [],
-  compared: [],
-  showdown: false
-};
+const defaults = templates.LifeSimulation.casino.three_card;
 
 class ThreeCard {
   public constructor(
@@ -60,7 +46,7 @@ class ThreeCard {
   }
 
   public set tableSize(size: number) {
-    if (this.state.phase !== 'player' && this.options.seats.includes(size)) Object.assign(this.state, clone(DEFAULT_THREE_CARD_STATE), { ante: this.ante, stake: this.ante, table_size: size });
+    if (this.state.phase !== 'player' && this.options.seats.includes(size)) Object.assign(this.state, clone(defaults), { ante: this.ante, stake: this.ante, table_size: size });
   }
 
   public get funds(): number {
@@ -109,7 +95,7 @@ class ThreeCard {
 
   public set ante(ante: number) {
     if (this.state.phase !== 'player' && this.antes.includes(ante) && Number.isSafeInteger(ante) && ante > 0)
-      Object.assign(this.state, clone(DEFAULT_THREE_CARD_STATE), { ante, stake: ante, table_size: this.tableSize });
+      Object.assign(this.state, clone(defaults), { ante, stake: ante, table_size: this.tableSize });
   }
 
   public start(): boolean {
@@ -118,7 +104,7 @@ class ThreeCard {
       deck = Random.current.shuffle(window.deck());
     const size = this.tableSize;
     if (!this.options.seats.includes(size)) return false;
-    Object.assign(state, clone(DEFAULT_THREE_CARD_STATE), { phase: 'player', ante: state.ante, stake: state.ante, table_size: size, paid: false });
+    Object.assign(state, clone(defaults), { phase: 'player', ante: state.ante, stake: state.ante, table_size: size, paid: false });
     state.seats = Array.from({ length: size }, (_, index) => ({
       name: index === 0 ? 'player' : index === 1 ? (this.core.get('LifeSimulation')!.casino.tableGuest ?? 'regular') : `guest_${index}`,
       cards: [],

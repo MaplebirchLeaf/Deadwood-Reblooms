@@ -81,22 +81,6 @@ type Action =
 
 /** 追缉状态保存目标身份和实际载人车辆，原版罪证、犯罪历史与判刑独立结算。 */
 export default class Bounties {
-  public static readonly defaults: BountiesState = {
-    cooperating: false,
-    active: null,
-    site: 'police',
-    cooldowns: {},
-    day: -1,
-    board: [],
-    completed: 0,
-    leads: 0,
-    completed_types: [],
-    earned: 0,
-    hunter_day: -1,
-    hunter: null,
-    arrested: 0,
-    last: null
-  };
   public readonly terms = terms;
   public constructor(private readonly street: StreetLife) {}
 

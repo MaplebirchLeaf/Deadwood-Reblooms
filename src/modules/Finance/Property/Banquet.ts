@@ -35,24 +35,6 @@ const passages = ['Plan', 'Preparation', 'Reception', 'Dinner', 'Farewell', 'End
 
 /** 保存宴会进度与宾客记忆，房间、产权、付款、员工和名望沿用既有模块。 */
 export default class PropertyBanquet {
-  public static readonly defaults: PropertyBanquetState = {
-    property: null,
-    room: null,
-    floor: 1,
-    last_day: -7,
-    stage: 'none',
-    formal: false,
-    invited: [],
-    accepted: [],
-    refused: [],
-    arrived: [],
-    left: [],
-    topic: null,
-    result: null,
-    interrupted: false,
-    memories: {}
-  };
-
   public constructor(
     private readonly core: typeof maplebirch,
     private readonly finance: Finance,

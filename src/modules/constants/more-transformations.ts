@@ -1,0 +1,117 @@
+export interface MoreTransformationsState {
+  harbour: {
+    mist: boolean;
+    ship: boolean;
+    voice: boolean;
+    spoke: boolean;
+    exchanged: boolean;
+    relics: number;
+    scene: string;
+    event: string;
+    fighting: boolean;
+    captivity: {
+      active: boolean;
+      origin: string;
+      started: number;
+      supplies: number;
+      watched: boolean;
+      action: string;
+      scene: string;
+    };
+    zephyr: {
+      stage: number;
+      fee: number;
+      origin: string;
+      memorial: string;
+    };
+    raid: {
+      day: number;
+      stage: string;
+      outcome: string;
+      approach: string;
+      talked: boolean;
+      rested: boolean;
+      needs_effects: boolean;
+      victories: number;
+      rescues: number;
+      encounters: number;
+    };
+  };
+  treasure: {
+    found: boolean;
+    room: string;
+    torch: number;
+    visited: string[];
+    scene: string;
+    inscription: boolean;
+    journal: boolean;
+    shortcut: boolean;
+    guardian: string;
+    coins: number;
+    zephyr_coins: number;
+    crew_coins: number;
+    museum_coins: number;
+    bound: boolean;
+    returns: number;
+    appraised: boolean;
+    together: boolean;
+    voyage: boolean;
+    origin: string;
+    agreed: boolean;
+  };
+  raven: {
+    met: boolean;
+    searched: number;
+    fed: number;
+    called: number;
+    preened: number;
+    origin: string;
+    action: string;
+    disparaged: number;
+  };
+  shrine: {
+    stage: number;
+    feeds: number;
+    forest: number;
+    helped: number;
+    work: number;
+    prayer: number;
+    rest: number;
+    talk: number;
+    tea: number;
+    walk: number;
+    kiss: number;
+    sex: number;
+    sex_total: number;
+    feelings: number;
+    close: number;
+    confessed: boolean;
+    home_invited: boolean;
+    home_sneaking: boolean;
+    home_time: number;
+    home_action: string;
+    rain_at: number;
+    bathed_at: number;
+    favour: number;
+    favour_result: string;
+    favour_late: boolean;
+    promise: number;
+    walks: number;
+    topic: string;
+    scene: string;
+    step: string;
+    memory: string;
+    action: string;
+    donations: number;
+    wish: {
+      count: number;
+      kind: string;
+      day: number;
+      ready: boolean;
+      returned: boolean;
+      shared: boolean;
+      pledge: string;
+    };
+    harvests: number;
+  };
+}

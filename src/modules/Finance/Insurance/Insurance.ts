@@ -40,7 +40,6 @@ export interface InsuranceState {
 type Result = FinanceResult | 'unavailable' | 'covered' | 'known-risk' | 'insufficient-factory';
 
 export default class Insurance {
-  public static readonly defaults: InsuranceState = { policies: {}, motor: {}, motor_vehicle: null };
   public readonly terms = terms;
   public readonly motor: Motor;
 

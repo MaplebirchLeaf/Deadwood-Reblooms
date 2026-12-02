@@ -5,8 +5,6 @@ export interface RecognitionState {
 }
 
 export default class Recognition {
-  public static readonly defaults: RecognitionState = { awarded: {} };
-
   public constructor(private readonly finance: Finance) {}
 
   // 逐日补算传入实际日期，手动互动默认使用当前日期。

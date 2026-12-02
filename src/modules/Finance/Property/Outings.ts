@@ -46,7 +46,6 @@ export interface PropertyOutingState {
 
 /** 房屋只保存约定和短暂来访，道路、车辆、费用与正文沿用已有模块。 */
 export default class PropertyOutings {
-  public static readonly defaults: PropertyOutingState = { plan: null, visits: {}, note: null, offer_day: -7, memories: {} };
   public readonly shopping = new Shopping(this);
 
   public constructor(

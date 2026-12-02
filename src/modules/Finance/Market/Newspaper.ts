@@ -16,7 +16,6 @@ export interface NewspaperState {
 
 export default class Newspaper {
   public readonly terms = terms;
-  public static readonly defaults: NewspaperState = { street_day: -1, street_passage: null, return_passage: null, report: null };
   private static readonly streetLinks: Record<string, string> = {
     'High Street': '.macro-link[data-passage="Shopping Centre"], .macro-link[data-passage="Office Lobby"], .macro-link[data-passage="Office New Location"]',
     'Danube Street': '.macro-link[data-passage="Spa"], .macro-link[data-passage="Spa Lock"]'

@@ -32,18 +32,3 @@ export interface TempleChoirState {
     robin_effect?: 'steady' | 'duet' | '';
   } | null;
 }
-
-export const DEFAULT_TEMPLE_CHOIR_STATE: TempleChoirState = {
-  joined: false,
-  singing: 0,
-  practice_day: -1,
-  service_day: -1,
-  lead: false,
-  services: 0,
-  practices: 0,
-  exercise: '',
-  bonus: 0,
-  performance_day: -1,
-  performance: null,
-  shift: null
-};

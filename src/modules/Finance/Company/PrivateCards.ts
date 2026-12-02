@@ -1,4 +1,5 @@
 import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from '../../LifeSimulation/Casino/Holdem';
+import templates from '../../StateTemplates';
 import type Finance from '../../Finance';
 
 export const privateCardsPassage = 'Deadwood Reblooms Company Cards';
@@ -15,16 +16,6 @@ export interface PrivateCardsState {
 
 /** 贝利家的四位固定客人共用扑克规则，筹码、座位与结束状态独立于赌场。 */
 export default class PrivateCards extends Holdem {
-  public static readonly defaults: PrivateCardsState = {
-    active: false,
-    closed: false,
-    day: -1,
-    mode: 'watch',
-    hands: 0,
-    bank_payment: false,
-    table: clone(DEFAULT_HOLDEM_STATE)
-  };
-
   public constructor(private readonly finance: Finance) {
     super(finance.core);
   }
@@ -89,7 +80,7 @@ export default class PrivateCards extends Holdem {
     if (!this.present || this.finance.core.passage.title !== 'Avery Cards 6') return false;
     if (this.session.active) return true;
     if (this.session.closed && this.session.day === Math.floor(Time.days)) return false;
-    Object.assign(this.session, clone(PrivateCards.defaults), { active: true, day: Math.floor(Time.days) });
+    Object.assign(this.session, clone(templates.Finance.company.avery.cards), { active: true, day: Math.floor(Time.days) });
     return true;
   }
 

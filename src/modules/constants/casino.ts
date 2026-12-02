@@ -1,3 +1,5 @@
+import templates from '../StateTemplates';
+
 /** 金额统一使用便士，配置只决定档位，不写入正在进行的牌局。 */
 export interface BlackjackOptions {
   bets: readonly number[];
@@ -24,7 +26,7 @@ export interface CardTrickState {
   result: '' | 'peek' | 'distract' | 'miss' | 'noticed' | 'caught' | 'refused';
 }
 
-export const DEFAULT_CARD_TRICK_STATE: CardTrickState = { used: false, opponent: '', peeked: null, distracted: null, result: '' };
+export const DEFAULT_CARD_TRICK_STATE = templates.LifeSimulation.casino.holdem.trick;
 
 export interface CasinoOptions {
   denominations: readonly number[];

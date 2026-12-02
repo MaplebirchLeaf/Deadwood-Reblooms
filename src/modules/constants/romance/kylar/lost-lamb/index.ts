@@ -34,28 +34,6 @@ export const LOST_LAMB_VOWS: readonly (readonly string[])[] = [
   ['main-vow-offered', 'main-vow-refused']
 ];
 
-export const DEFAULT_LOST_LAMB_STATE: LostLambState = {
-  recalled: false,
-  active: false,
-  scene: '',
-  marks: [],
-  childhood: [],
-  note: '',
-  doubt: 0,
-  fear: 10,
-  notice: 0,
-  ending: '',
-  endings: [],
-  date: 0,
-  talk: '',
-  talk_vow: '',
-  known: { bishop: false, gwylan: false, auriga: false },
-  auriga_heard: false,
-  sydney_talk: false,
-  gwylan_talk: false,
-  bishop_talk: false
-};
-
 // 首次共有的下午很短。结束一条路线后，直接回到门口选择另一种梦。
 export const LOST_LAMB_SCENES: Record<string, LostLambScene> = {
   arrival: { part: 'before', choices: [choice('arrival', 'Go downstairs', '下楼', 'hall')] },

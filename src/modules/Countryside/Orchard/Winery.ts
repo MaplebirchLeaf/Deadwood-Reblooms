@@ -54,38 +54,6 @@ export interface WineryState {
 export default class Winery {
   public readonly terms = terms;
 
-  public static readonly defaults: WineryState = {
-    installed: false,
-    batches: [],
-    next_id: 0,
-    stock: { cider: 0, perry: 0, plum_wine: 0, cherry_wine: 0 },
-    reserve: { cider: 0, perry: 0, plum_wine: 0, cherry_wine: 0 },
-    shop_enabled: false,
-    shop_stock: { cider: 0, perry: 0, plum_wine: 0, cherry_wine: 0 },
-    shop_settled_week: -1,
-    sold_day: -1,
-    sold_today: 0,
-    supply_day: -1,
-    expenses: 0,
-    income: 0,
-    produced: 0,
-    supplied: 0,
-    sold: 0,
-    ledger: [],
-    automation: {
-      installed: false,
-      ready_at: 0,
-      bottle: false,
-      recipe: null,
-      supply: false,
-      day: -1,
-      supply_day: -1,
-      expenses: 0,
-      fees: 0,
-      report: { day: -1, bottled: 0, started: 0, supplied: 0, expenses: 0, bottling: 'off', brewing: 'off', delivery: 'off' }
-    }
-  };
-
   public constructor(private readonly orchard: Orchard) {}
 
   public get state(): WineryState {
@@ -163,7 +131,7 @@ export default class Winery {
   /** 酿造、自动作业与界面共用可用原料，不占用保留量和有效订单。 */
   public spareFruit(recipe: WineRecipe, day: number): number {
     const data = terms.recipes.find(item => item.id === recipe);
-    return data ? this.orchard.spareFruit(data.fruit, day) : 0;
+    return data ? this.orchard.inventory.balance(data.fruit, day).spare : 0;
   }
 
   private prepare(recipe: WineRecipe, timestamp: number, day: number): boolean {

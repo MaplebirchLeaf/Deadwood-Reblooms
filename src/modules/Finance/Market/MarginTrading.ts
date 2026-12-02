@@ -33,7 +33,6 @@ export interface MarginState {
 /** 融资股票和现金交割期货共用保证金结算，持仓与普通股票分开记账。 */
 export default class MarginTrading {
   public readonly terms = terms;
-  public static readonly defaults: MarginState = { next_id: 1, positions: [], history: [], realised: 0, closed: 0, recovery: null };
 
   public constructor(private readonly finance: Finance) {}
 

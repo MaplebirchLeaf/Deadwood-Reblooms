@@ -11,8 +11,6 @@ interface Rewards {
   followed: boolean;
 }
 
-const rewards: Rewards = { named: 0, signed: false, followed: false };
-
 export interface DonationsState {
   total: Record<Fund, number>;
   named: Record<Fund, number>;
@@ -23,15 +21,6 @@ export interface DonationsState {
 }
 
 export default class Donations {
-  public static readonly defaults: DonationsState = {
-    total: { orphanage: 0, hospital: 0, school: 0, temple: 0 },
-    named: { orphanage: 0, hospital: 0, school: 0, temple: 0 },
-    receipts: [],
-    school: SchoolDonations.defaults,
-    aid: DonationAid.defaults,
-    rewards: { orphanage: { ...rewards }, hospital: { ...rewards }, school: { ...rewards }, temple: { ...rewards } }
-  };
-
   public readonly school = new SchoolDonations(this);
   public readonly aid = new DonationAid(this);
 

@@ -1,4 +1,4 @@
-import Partnership from '../modules/Finance/Partnership';
+import templates from '../modules/StateTemplates';
 
 type Data = Record<string, any>;
 
@@ -12,7 +12,7 @@ export default class Robin {
 
     // 部分旧档已结转过垫款，已有的合伙账始终优先。
     if (!old.migrated && !old.loans) {
-      const ledger = structuredClone(Partnership.defaults);
+      const ledger = structuredClone(templates.Romance.robin.investment);
       ledger.agreed = !!robin.shop;
       ledger.contributed = old.invested_total ?? 0;
       ledger.returned = old.returned_total ?? 0;

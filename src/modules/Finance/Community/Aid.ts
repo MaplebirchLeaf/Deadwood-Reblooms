@@ -1,4 +1,5 @@
 import type Donations from './Donations';
+import templates from '../../StateTemplates';
 
 export type AidFund = 'temple' | 'hospital' | 'orphanage';
 type Terms = 'accounts' | 'delivery';
@@ -23,22 +24,6 @@ export interface AidState {
   service_day?: number;
 }
 
-const blank: AidState = {
-  terms: null,
-  ordered_at: null,
-  replacement_at: null,
-  accounts: null,
-  equipment: null,
-  signed_at: null,
-  followed: false,
-  privileges: false,
-  privacy: false,
-  privacy_asked: false,
-  rest_day: -1,
-  visit_week: -1,
-  rent_used: false,
-  priority: null
-};
 const projects = {
   temple: { name: 'Temple', npc: 'Jordan', days: 2, opens: 8, closes: 18, skill: 'maths' },
   hospital: { name: 'Hospital', npc: 'Harper', days: 3, opens: 9, closes: 17, skill: 'science' },
@@ -48,13 +33,11 @@ const serviceMinutes = { tables: 20, steps: 5 } as const;
 
 /** 三处公共采购沿用募捐账目，人物交涉与物资描写由各自 Twee 处理。 */
 export default class DonationAid {
-  public static readonly defaults: Record<AidFund, AidState> = { temple: { ...blank }, hospital: { ...blank }, orphanage: { ...blank } };
-
   public constructor(private readonly donations: Donations) {}
 
   public state(fund: AidFund): AidState {
     const states = this.donations.state.aid;
-    return (states[fund] ??= { ...blank });
+    return (states[fund] ??= clone(templates.Finance.donations.aid[fund]));
   }
 
   public funded(fund: AidFund): boolean {

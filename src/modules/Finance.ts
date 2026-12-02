@@ -5,7 +5,7 @@ import Securities, { type Security } from './Finance/Market/Securities';
 import MarginTrading, { type MarginState } from './Finance/Market/MarginTrading';
 import Newspaper, { type NewspaperState } from './Finance/Market/Newspaper';
 import Market from './Finance/Market/Market';
-import Orders, { type OrderState } from './Finance/Market/Orders';
+import type { OrderState } from './Finance/Market/Orders';
 import Industry, { type IndustryState } from './Finance/Industry/Industry';
 import Orphanage, { type OrphanageState } from './Finance/Community/Orphanage';
 import Donations, { type DonationsState } from './Finance/Community/Donations';
@@ -182,83 +182,6 @@ const MERCHANT_SOURCES = new Set([
 ]);
 const MERCHANT_LOCATIONS = new Set(['hospital', 'shopping_centre']);
 
-const DEFAULT_FINANCE_STATE: FinanceState = {
-  real_estate: RealEstate.defaults,
-  adrian: {
-    service_location: 'financial_centre',
-    last_offence: '',
-    last_visit: -1,
-    visits: 0,
-    last_chat: -1,
-    account_discussed: false,
-    home_discussed: false,
-    career: 0,
-    career_ready_day: 0,
-    business_day: -1,
-    business_days: 0
-  },
-  bank: {
-    opened: false,
-    opened_day: -1,
-    account_tier: 'current',
-    peak_balance: 0,
-    payment_method: 'cash',
-    balance: 0,
-    reserve_bills: false,
-    bailey_knows_account: false,
-    debit_card: false,
-    atm_withdrawn: 0,
-    atm_week: -1,
-    credit_card: false,
-    credit_debt: 0,
-    credit_due_day: 0,
-    credit_missed_payments: 0,
-    bank_interest_last_day: -1,
-    loan_debt: 0,
-    loan_payment: 0,
-    loan_rate: 0,
-    loan_term: 0,
-    loan_due_day: 0,
-    loan_next_payment_day: 0,
-    loan_interest_last_day: -1,
-    loan_missed_payments: 0,
-    loan_project: null,
-    loan_pledge: null,
-    factory_funding: {}
-  },
-  brokerage: {
-    opened: false,
-    cash: 0,
-    holdings: {},
-    unsettled: null,
-    costs: {},
-    realised: 0,
-    dividends: 0,
-    dividend_day: -1,
-    orders: Orders.defaults,
-    margin: MarginTrading.defaults
-  },
-  market: {
-    seed: 0,
-    day: -1,
-    prices: {},
-    previous_prices: {},
-    shares: {},
-    history: [],
-    company_events: null
-  },
-  newspaper: Newspaper.defaults,
-  industry: Industry.defaults,
-  orphanage: Orphanage.defaults,
-  donations: Donations.defaults,
-  company: Company.defaults,
-  recognition: Recognition.defaults,
-  collection: Collection.defaults,
-  insurance: Insurance.defaults,
-  medical_onset: null,
-  last_result: null
-};
-
 class Finance extends Module {
   public readonly terms = bankingTerms;
   public readonly market = new Market(this);
@@ -278,7 +201,7 @@ class Finance extends Module {
   public readonly realEstate: RealEstate;
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Finance', DEFAULT_FINANCE_STATE);
+    super(core, 'Finance');
     this.realEstate = new RealEstate(core, this);
   }
 

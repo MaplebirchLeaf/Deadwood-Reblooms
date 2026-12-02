@@ -6,6 +6,7 @@ import type { FinanceResult } from '../../Finance';
 import type { InsuranceCover } from '../Insurance/Insurance';
 import Mortgage, { type MortgageState } from './Mortgage';
 import rentalTerms from '../../../assets/finance/property/rentals.json';
+import sales from '../../../assets/finance/property/sales.json';
 import intimacyPlaces from '../../../assets/finance/property/intimacy.json';
 import PropertyLife, { type PropertyLifeState } from './Life';
 import PropertyStaff, { type PropertyStaffState, type StaffRole } from './Staff';
@@ -83,35 +84,6 @@ interface AuctionRecord {
 }
 
 class RealEstate {
-  public static readonly defaults: RealEstateState = {
-    owned: {},
-    visiting: null,
-    floor: 1,
-    mortgage: null,
-    mortgage_term: 30,
-    collateral_property: null,
-    tenant_property: null,
-    management: {},
-    last_managed_day: -1,
-    last_auction: null,
-    residents: {},
-    household_message: null,
-    meeting_resident: null,
-    daily_evening: [],
-    daily_night_wake: false,
-    glide_scared_day: -1,
-    furniture_property: null,
-    furniture_category: 'bed',
-    flight_street: 'High Street',
-    room_companion: null,
-    pool_clothing: 'clothed',
-    intimacy_place: 'bedroom',
-    pair_request: null,
-    life: PropertyLife.defaults,
-    staff_role: 'housekeeper',
-    banquet: PropertyBanquet.defaults,
-    outings: PropertyOutings.defaults
-  };
   private loadedProperties?: Property[];
   private loadedResidents?: Residents;
   public readonly rural: RuralHousehold;
@@ -122,6 +94,7 @@ class RealEstate {
   public readonly banquet: PropertyBanquet;
   public readonly outings: PropertyOutings;
   public readonly rentalTerms = rentalTerms;
+  public readonly sales = sales;
   public readonly intimacyPlaces = intimacyPlaces;
 
   public constructor(
@@ -636,7 +609,7 @@ class RealEstate {
     if (!property) return 0;
     const upgrades = this.managementFor(id).upgrades;
     return (
-      Math.ceil((property.price * this.mortgage.terms.rental.weekly_maintenance_percent) / 100) +
+      Math.ceil((property.price * rentalTerms.weeklyMaintenancePercent) / 100) +
       property.extensions.reduce((sum, extension) => sum + (extension.cost === 0 || upgrades.includes(extension.id) ? extension.upkeep : 0), 0)
     );
   }
@@ -645,8 +618,7 @@ class RealEstate {
     const property = this.properties.find(item => item.id === id);
     if (!property) return 0;
     const management = this.managementFor(id);
-    const { renovation_rent_bonus_percent } = this.mortgage.terms.rental;
-    return Math.floor((this.baseWeeklyRent(id) * (1 + (management.renovation * renovation_rent_bonus_percent) / 100) * management.condition) / 100);
+    return Math.floor((this.baseWeeklyRent(id) * (1 + (management.renovation * rentalTerms.renovationRentBonusPercent) / 100) * management.condition) / 100);
   }
 
   public baseWeeklyRent(id: PropertyId): number {
@@ -656,13 +628,13 @@ class RealEstate {
 
   public renovationCost(id: PropertyId): number {
     const property = this.properties.find(item => item.id === id);
-    return property ? Math.ceil(((property.price * this.mortgage.terms.rental.renovation_cost_percent) / 100) * (this.managementFor(id).renovation + 1)) : 0;
+    return property ? Math.ceil(((property.price * rentalTerms.renovationCostPercent) / 100) * (this.managementFor(id).renovation + 1)) : 0;
   }
 
   public repairCost(id: PropertyId): number {
     const property = this.properties.find(item => item.id === id);
     if (!property) return 0;
-    return Math.ceil(((property.price * this.mortgage.terms.rental.repair_cost_per_condition_percent) / 100) * (100 - this.managementFor(id).condition));
+    return Math.ceil(((property.price * rentalTerms.repairCostPerConditionPercent) / 100) * (100 - this.managementFor(id).condition));
   }
 
   public renovate(id: PropertyId): string {
@@ -670,7 +642,7 @@ class RealEstate {
     if (this.properties.find(property => property.id === id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
-    if (management.renovation >= this.mortgage.terms.rental.max_renovation_level) return 'max-renovation';
+    if (management.renovation >= rentalTerms.maxRenovationLevel) return 'max-renovation';
     const result = this.finance.payFromBankPennies(this.renovationCost(id));
     if (result !== 'ok') return result;
     management.renovation++;
@@ -694,7 +666,7 @@ class RealEstate {
   public rentOut(id: PropertyId): boolean {
     if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.isFrozen(id) || this.occupants(id).length > 0) return false;
     const management = this.managementFor(id);
-    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < this.mortgage.terms.rental.minimum_condition) return false;
+    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < rentalTerms.minimumCondition) return false;
     management.rented = true;
     if (this.rural.home(id)) this.state.residents[id] = [];
     this.staff.clear(id);
@@ -809,7 +781,7 @@ class RealEstate {
     if (!this.owns(id) || this.properties.find(property => property.id === id)?.tenure || this.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null) return false;
-    management.auction_day = RealEstate.today + this.mortgage.terms.voluntary_auction_days;
+    management.auction_day = RealEstate.today + this.sales.auctionDays;
     this.staff.clear(id);
     this.life.clear(id);
     this.outings.clear(id);
@@ -851,8 +823,8 @@ class RealEstate {
         if (day >= management.next_settlement_day) {
           const upkeep = this.maintenanceCost(property.id);
           if (management.rented && day < management.vacancy_until) {
-            if (this.finance.collectBankPennies(upkeep) < upkeep) management.condition = Math.max(0, management.condition - this.mortgage.terms.rental.condition_loss_per_week);
-          } else if (management.rented && management.condition >= this.mortgage.terms.rental.minimum_condition) {
+            if (this.finance.collectBankPennies(upkeep) < upkeep) management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
+          } else if (management.rented && management.condition >= rentalTerms.minimumCondition) {
             // 租客支付当周租金和维护费。冻结时净租金先抵房贷。
             let netRent = Math.max(0, this.weeklyRent(property.id) - upkeep);
             if (!management.rental_issue && Random.current.roll(1, 100) <= rentalTerms.issueChance) {
@@ -869,8 +841,8 @@ class RealEstate {
             }
             if (this.isFrozen(property.id)) this.mortgage.applySeizedRent(netRent);
             else this.finance.creditBankPennies(netRent);
-            management.condition = Math.max(0, management.condition - this.mortgage.terms.rental.condition_loss_per_week);
-            if (management.condition < this.mortgage.terms.rental.minimum_condition) {
+            management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
+            if (management.condition < rentalTerms.minimumCondition) {
               management.rented = false;
               management.lease_end_day = null;
               if (management.rental_issue?.type !== 'arrears') {
@@ -879,7 +851,7 @@ class RealEstate {
               }
             }
           } else if (this.finance.collectBankPennies(upkeep) < upkeep) {
-            management.condition = Math.max(0, management.condition - this.mortgage.terms.rental.condition_loss_per_week);
+            management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
           }
           this.manageWeek(property.id, day);
           management.next_settlement_day = day + 7;
@@ -916,7 +888,7 @@ class RealEstate {
     const property = this.properties.find(item => item.id === id);
     if (!property || !this.owns(id)) return;
     const assessedValue = this.appraisal(id);
-    const percent = kind === 'foreclosure' ? this.mortgage.terms.foreclosure_auction_percent : this.mortgage.terms.voluntary_auction_percent;
+    const percent = kind === 'foreclosure' ? this.mortgage.terms.foreclosure_auction_percent : this.sales.auctionPercent;
     const proceeds = Math.floor((assessedValue * percent) / 100);
     // 拍卖只返还抵债后的余额，不足部分单独追偿，不清空或透支银行账户。
     const surplus = Math.max(0, proceeds - debt);

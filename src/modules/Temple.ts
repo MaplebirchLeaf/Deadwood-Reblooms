@@ -1,5 +1,4 @@
 import Achievements from './Achievements';
-import { DEFAULT_TEMPLE_STATE } from './constants/temple';
 import Module from './Module';
 import Choir from './Temple/Choir';
 import Duties from './Temple/Duties';
@@ -9,7 +8,7 @@ export default class Temple extends Module {
   public readonly duties = new Duties();
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Temple', DEFAULT_TEMPLE_STATE);
+    super(core, 'Temple');
   }
 
   public override preInit(): void {

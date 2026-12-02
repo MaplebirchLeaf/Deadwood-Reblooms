@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Orchard Order Widgets [widget]
 <<widget 'deadwood-reblooms-orchard-order-note'>>
   <<set _delivery_order to _args[0], _delivery_shop to _args[1] is 'shop'>>
-  <<set _delivery_shortage to Math.max(0, _delivery_order.amount - maplebirch.get('Countryside').orchard.orderFruit(_delivery_order))>>
+  <<set _delivery_shortage to Math.max(0, _delivery_order.amount - maplebirch.get('Countryside').inventory.forOrder(_delivery_order))>>
   <<if _delivery_shop>><<lanSwitch "Robin's drinks shop: " '罗宾饮品店：'>>
   <<else>><<lanSwitch "Alex's farm: " '艾利克斯的农场：'>><</if>>
   <<foodstufficon _delivery_order.type>><<= setup.foodstuff[_delivery_order.type]?.singular ?? _delivery_order.type>> × <<= _delivery_order.amount>>
@@ -88,7 +88,7 @@
     <<set _order_payment to $Countryside.orchard.order.amount * $Countryside.orchard.order.price>>
     <<foodstufficon $Countryside.orchard.order.type>><<= $Countryside.orchard.order.amount>> — <<printmoney _order_payment>><br>
     <<lanSwitch 'Days left: ' '剩余天数：'>><<= Math.max(0, $Countryside.orchard.order.deadline - Time.days)>><br>
-    <<set _order_fruit to _orchard.orderFruit($Countryside.orchard.order)>>
+    <<set _order_fruit to _orchard.inventory.forOrder($Countryside.orchard.order)>>
     <<if _order_fruit gte $Countryside.orchard.order.amount>>
       <<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
         <<if maplebirch.get('Countryside').orchard.supplyRobin()>>

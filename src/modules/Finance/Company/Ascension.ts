@@ -12,17 +12,6 @@ export interface CompanyAscensionState {
 }
 
 export default class CompanyAscension {
-  public static readonly defaults: CompanyAscensionState = {
-    prepared_day: -1,
-    proposed: false,
-    accepted: false,
-    ascended: false,
-    recognized: false,
-    audience_day: -1,
-    audience: null,
-    jordan_told: false
-  };
-
   public constructor(private readonly company: Company) {}
 
   public preInit(): void {

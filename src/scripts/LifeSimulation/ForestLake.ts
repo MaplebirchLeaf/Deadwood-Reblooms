@@ -1,14 +1,14 @@
 export default function ForestLake(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.inject({
-    locationPassage: {
-      'Lake Shore': [
-        {
-          src: '<<lakereturnjourney>>',
-          applybefore: '<<deadwood-reblooms-history-project-lake-option>>\n\t<<include "Deadwood Reblooms Forest Lake Manor Path">>\n\t',
-          expected: 1
-        }
-      ]
+  maplebirch.tool.wrap('lakereturnjourney', function (next) {
+    if (maplebirch.passage.title === 'Lake Shore') {
+      new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>><<include "Deadwood Reblooms Forest Lake Manor Path">>');
     }
+    return next();
+  });
+  maplebirch.tool.wrap('museumtalk', function (next) {
+    const result = next();
+    if (maplebirch.passage.title === 'Museum') new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-lake-museum-link>>');
+    return result;
   });
   maplebirch.tool.onInit(() => setup.addlocation('deadwood_forest_lake_manor').parent('lake').location().outside().build());
   maplebirch.tool.patch.location.configure('deadwood_forest_lake_manor', {

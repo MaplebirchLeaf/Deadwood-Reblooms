@@ -1,4 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
+import templates from '../../StateTemplates';
 import terms from '../../../assets/countryside/orchard/staff.json';
 import type Orchard from '../Orchard';
 
@@ -22,24 +23,6 @@ export interface OrchardStaffState {
 
 export default class Staff {
   public readonly terms = terms;
-
-  public static readonly defaults: OrchardStaffState = {
-    status: 'vacant',
-    route: 'rest',
-    paid_until: -1,
-    last_day: -1,
-    recover_day: -1,
-    search_day: -1,
-    experience: 0,
-    injuries: 0,
-    auto_renew: false,
-    escort: true,
-    destination: null,
-    caught: 0,
-    delivered: 0,
-    spent: 0,
-    report: ''
-  };
 
   public constructor(private readonly orchard: Orchard) {}
 
@@ -71,7 +54,7 @@ export default class Staff {
       if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Trapper' || state.status !== 'vacant' || !this.charge(terms.weekly_wage)) return false;
       const destination = state.destination;
       const spent = state.spent;
-      Object.assign(state, clone(Staff.defaults), { status: 'hired', destination, spent, paid_until: day + 7, last_day: day });
+      Object.assign(state, clone(templates.Countryside.orchard.staff), { status: 'hired', destination, spent, paid_until: day + 7, last_day: day });
     } else if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Staff') {
       return false;
     } else if (action === 'pay') {

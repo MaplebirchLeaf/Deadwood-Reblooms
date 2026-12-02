@@ -1,10 +1,12 @@
 import Phone from './Countryside/Phone';
 import Brewing from './Countryside/Brewing';
+import Kitchen from './Countryside/Kitchen';
 import LakeMason from './Countryside/LakeMason';
 import Orchard from './Countryside/Orchard';
 
 export default function Countryside(maplebirch: typeof window.maplebirch): void {
   Phone(maplebirch);
+  Kitchen(maplebirch);
   Orchard(maplebirch);
   Brewing(maplebirch);
   maplebirch.tool.addTo(
@@ -14,6 +16,13 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
   );
   maplebirch.tool.inject({
     locationPassage: {
+      'Ocean Breeze': [
+        {
+          src: '<<if Time.openingHours() and $exposed lt 1 and $daily.cafeEaten',
+          applybefore: '<<deadwood-reblooms-cafe-supply-link>>\n',
+          expected: 1
+        }
+      ],
       'Farm Work': [
         {
           srcmatch: /<<gardenicon\s+["']plot["']>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Fields\]\]>>)/,

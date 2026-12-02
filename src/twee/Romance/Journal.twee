@@ -57,36 +57,31 @@
 <<widget 'deadwood-reblooms-sydney-journal'>>
   <<set _journal_sydney to maplebirch.get('Romance')?.sydney, _journal_estate to $Romance?.sydney?.estate>>
   <<if !_journal_sydney or C.npc.Sydney.init isnot 1 or !_journal_estate>><<exit>><</if>>
-  <<set _visit_pending to _journal_sydney.available and (_journal_estate.visit_day gt Time.days or (_journal_sydney.estateVisitTonight and Time.hour isnot 6))
-    and _journal_estate.visit_met_day isnot _journal_estate.visit_day>>
-  <<set _estate_invitation to _journal_estate.invited and !_journal_estate.visited>>
-  <<set _dorm_invitation to $Romance.sydney.dorm_invited and !$Romance.sydney.dorm_visited>>
-  <<if _visit_pending or _estate_invitation or _dorm_invitation>>
-    <<if _visit_pending>>
-      <<if _journal_sydney.visitChange.rescheduled>>
-        <li><<lanSwitch 'You agreed to see Sydney on ' '你和悉尼改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_day)`>><<lanSwitch ', after nine in the evening at Sirris’s house on Danube Street.' '晚上九点以后，在多瑙河街的西里斯家见面。'>></li>
-      <<else>>
-        <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine in the evening." '你和悉尼约好晚上九点后在多瑙河街的西里斯家见面。'>></li>
-      <</if>>
-    <<elseif _estate_invitation>>
-      <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>
+  <<set _visit_reminder to _journal_sydney.visitChange.reminder>>
+  <<if _visit_reminder is 'visit_pending'>>
+    <li><<lanSwitch 'Sydney asked if you could come to Sirris’s house on ' '悉尼发短信问你能不能改在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_change.to)`>><<lanSwitch ' instead. You haven’t replied yet.' '去西里斯家。你还没回信。'>></li>
+  <<elseif _visit_reminder is 'visit'>>
+    <<if _journal_sydney.visitChange.rescheduled>>
+      <li><<lanSwitch 'You agreed to see Sydney on ' '你和悉尼改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_day)`>><<lanSwitch ', after nine in the evening at Sirris’s house on Danube Street.' '晚上九点以后，在多瑙河街的西里斯家见面。'>></li>
+    <<else>>
+      <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after nine in the evening." '你和悉尼约好晚上九点后在多瑙河街的西里斯家见面。'>></li>
     <</if>>
-    <<if _dorm_invitation>>
-      <li><<lanSwitch 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>></li>
-    <</if>>
+  <<elseif _journal_estate.invited and !_journal_estate.visited>>
+    <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>
+  <</if>>
+  <<if $Romance.sydney.dorm_invited and !$Romance.sydney.dorm_visited>>
+    <li><<lanSwitch 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>></li>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-sydney-card-journal'>>
   <<set _sydney_mod to maplebirch.get('Romance')?.sydney, _sydney_state to $Romance?.sydney>>
   <<if !_sydney_mod or C.npc.Sydney?.init isnot 1 or !_sydney_state>><<exit>><</if>>
-  <<if !_sydney_state.estate?.invited and !_sydney_state.estate?.visited and !_sydney_state.dorm_invited and !_sydney_state.dorm_visited and !_sydney_state.science_hint>><<exit>><</if>>
+  <<if !_sydney_state.estate?.visited and !_sydney_state.dorm_invited and !_sydney_state.dorm_visited and !_sydney_state.science_hint>><<exit>><</if>>
   <<deadwood-reblooms-card 'Sydney' '悉尼'>>
     <ul class='journal'>
       <<if _sydney_state.estate?.visited>>
         <li><<lanSwitch 'Sirris’s house (Danube Street): you have visited after nine in the evening.' '西里斯家（多瑙河街）：你已在晚上九点后去拜访过。'>></li>
-      <<elseif _sydney_state.estate?.invited>>
-        <li><<lanSwitch 'Sirris’s house (Danube Street): invited to visit after nine in the evening.' '西里斯家（多瑙河街）：受邀在晚上九点后前往拜访。'>></li>
       <</if>>
       <<if _sydney_state.dorm_visited>>
         <li><<lanSwitch 'Temple quarters: you have spent quiet time by Sydney’s bunk.' '神殿宿舍：你已去过悉尼的床铺旁小坐。'>></li>

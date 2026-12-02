@@ -40,7 +40,6 @@ interface RacesState {
 
 /** 比赛拥有独立赛段结算，普通交通行程不参与赛事的油耗、计时或车辆移动。 */
 export default class Races {
-  public static readonly defaults: RacesState = { origin: null, played: {}, watched: -1, session: null, last: null, started: 0, completed: 0, wins: 0, earned: 0, fees: 0 };
   public readonly terms = terms;
   private working = false;
 

@@ -1,5 +1,5 @@
 import type StreetLife from '../StreetLife';
-import SmugglerCards, { pubCardPassages } from './SmugglerCards';
+import SmugglerCards, { pubCardPassages, type PubCardsState } from './SmugglerCards';
 
 interface PubState {
   listen_day: number;
@@ -18,12 +18,11 @@ interface PubState {
     skill?: 'hands' | 'voice' | 'words';
     close?: boolean;
   } | null;
-  cards: typeof SmugglerCards.defaults;
+  cards: PubCardsState;
 }
 
 /** 酒馆小事只在点击时推进，日限额随存档保存，正文和侧栏读取不结算。 */
 export default class SmugglerPub {
-  public static readonly defaults: PubState = { listen_day: -1, rest_at: -3600, tea_day: -1, tea_count: 0, last: null, cards: SmugglerCards.defaults };
   public readonly cards: SmugglerCards;
 
   public constructor(private readonly street: StreetLife) {

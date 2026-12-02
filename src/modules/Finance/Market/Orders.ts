@@ -33,8 +33,6 @@ const orderLimit = 20;
 const historyLimit = 10;
 
 export default class Orders {
-  public static readonly defaults: OrderState = { next_id: 1, last_session: -1, active: [], history: [], notice: null };
-
   public constructor(
     private readonly finance: Finance,
     private readonly market: Market,

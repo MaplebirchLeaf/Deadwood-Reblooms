@@ -46,7 +46,7 @@ interface RoadExam {
   serious_faults: number;
 }
 
-interface SchoolState {
+export interface DrivingSchoolState {
   provisional: { applied_day: number; ready_day: number; issued: boolean };
   motorcycle: MotorcycleRecord;
   motor_vehicle: DrivingRecord;
@@ -63,25 +63,12 @@ interface SchoolState {
 class DrivingSchool {
   public readonly requirements = { practice: 200, driving: 300 };
   public readonly minutes: Record<SchoolActivity, number> = { apply: 15, collect: 15, study: 60, theory: 90, lesson: 60, cbt: 360, module_1: 20, test: 50, bribe: 15, tamper: 15 };
-  public static readonly defaults: SchoolState = {
-    provisional: { applied_day: -1, ready_day: -1, issued: false },
-    motorcycle: { theory: false, study: 0, lessons: 0, practice: 0, licensed: false, theory_retest_day: -1, retest_day: -1, cbt_completed: false, module_1: false },
-    motor_vehicle: { theory: false, study: 0, lessons: 0, practice: 0, licensed: false, theory_retest_day: -1, retest_day: -1 },
-    category: 'motor_vehicle',
-    test_day: -1,
-    penalty_until: -1,
-    revision: 0,
-    result: null,
-    attempt: null,
-    exam: null,
-    report: null
-  };
 
   private working = false;
 
   public constructor(private readonly transport: Transport) {}
 
-  public get state(): SchoolState {
+  public get state(): DrivingSchoolState {
     return this.transport.state.school;
   }
 

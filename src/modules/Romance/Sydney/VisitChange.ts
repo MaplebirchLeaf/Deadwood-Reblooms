@@ -16,6 +16,15 @@ export default class VisitChange {
     return this.estate.visit_day < Time.days && !this.held;
   }
 
+  public get reminder(): 'visit' | 'visit_pending' | undefined {
+    const { invited, visit_day, visit_met_day, visit_change } = this.estate;
+    const tonight = this.sydney.estateVisitTonight && Time.hour !== 6;
+    if (!invited || !this.sydney.available || visit_met_day === visit_day || !(tonight || visit_day > Time.days)) return;
+    // 待回复期间保留原约日期，供回信和超时判断使用。
+    if (tonight && this.held) return visit_change?.status ? undefined : 'visit_pending';
+    return 'visit';
+  }
+
   public get rescheduled(): boolean {
     const { visit_change, visit_day } = this.estate;
     return visit_change?.status === 'accepted' && visit_change.to === visit_day;
@@ -34,16 +43,8 @@ export default class VisitChange {
   public chores(): void {
     const phone = this.sydney.core.get('Equipment')?.phone;
     const estate = this.estate;
-    if (!phone?.owned || !phone.has('Sydney') || !estate.invited || !this.sydney.available || !this.sydney.estateVisitTonight || Time.hour === 6 || estate.visit_met_day === Time.days) return;
-    if (
-      T.sydney_location !== 'temple' ||
-      V.sydney_templeWork !== 'quarters' ||
-      this.held ||
-      (estate.visit_change && estate.visit_change.status !== 'closed') ||
-      V.replayScene ||
-      V.statFreeze ||
-      V.frozenValues
-    )
+    if (!phone?.owned || !phone.has('Sydney') || !this.sydney.estateVisitTonight || this.reminder !== 'visit') return;
+    if (T.sydney_location !== 'temple' || V.sydney_templeWork !== 'quarters' || (estate.visit_change && estate.visit_change.status !== 'closed') || V.replayScene || V.statFreeze || V.frozenValues)
       return;
     const vigil = Time.startDate.addDays(estate.visit_day + 1).weekDay === 1 && V.sydney.rank === 'initiate';
     estate.visit_change = { from: Time.days, to: Time.days + (vigil ? 2 : 1) };
@@ -56,12 +57,8 @@ export default class VisitChange {
     const change = this.estate.visit_change;
     return (
       !!change &&
-      !change.status &&
-      this.held &&
-      this.estate.visit_day === change.from &&
-      (Time.hour >= 7 || Time.hour < 6) &&
+      this.reminder === 'visit_pending' &&
       !V.frozenValues &&
-      this.sydney.available &&
       (message.topic === 'visit_tomorrow' || message.topic === 'visit_monday') &&
       message.sent_at >= Time.startDate.addDays(change.from).timeStamp &&
       message.sent_at <= Time.date.timeStamp

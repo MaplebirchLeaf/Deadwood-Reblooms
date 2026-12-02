@@ -1,10 +1,10 @@
-import Blackjack, { DEFAULT_BLACKJACK_STATE, type BlackjackState } from '../LifeSimulation/Casino/Blackjack';
-import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from '../LifeSimulation/Casino/Holdem';
+import Blackjack, { type BlackjackState } from '../LifeSimulation/Casino/Blackjack';
+import Holdem, { type HoldemState } from '../LifeSimulation/Casino/Holdem';
 import type SmugglerPub from './SmugglerPub';
 
 export const pubCardPassages = { blackjack: 'Deadwood Reblooms Smuggler Pub Blackjack', holdem: 'Deadwood Reblooms Smuggler Pub Holdem' };
 type PubGame = keyof typeof pubCardPassages;
-interface PubCardsState {
+export interface PubCardsState {
   mode: PubGame | null;
   revision: number;
   blackjack: BlackjackState;
@@ -60,12 +60,6 @@ class PubHoldem extends Holdem {
 
 /** 现金放在独立的酒馆存档中，点击结算一次，重绘与读档只展示牌局。 */
 export default class SmugglerCards {
-  public static readonly defaults: PubCardsState = {
-    mode: null,
-    revision: 0,
-    blackjack: { ...clone(DEFAULT_BLACKJACK_STATE), venue: 'pub', bet: 100, return_passage: 'Deadwood Reblooms Smuggler Pub' },
-    holdem: { ...clone(DEFAULT_HOLDEM_STATE), buy_in: 500, table_size: 3 }
-  };
   public readonly blackjack: PubBlackjack;
   public readonly holdem: PubHoldem;
   public constructor(public readonly pub: SmugglerPub) {

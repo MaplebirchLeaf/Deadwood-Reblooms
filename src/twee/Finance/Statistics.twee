@@ -47,14 +47,17 @@
   <<deadwood-reblooms-card 'Closing records' '平仓记录' 'table'>>
     <thead><tr>
       <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
-      <th scope='col'><<lanSwitch 'Reason' '平仓原因'>></th>
+      <th scope='col'><<lanSwitch 'Reason / date' '原因／结算日期'>></th>
       <th scope='col'><<lanSwitch 'Profit / loss' '盈亏'>></th>
     </tr></thead>
     <tbody>
       <<for _trade range _closing_history.slice(-10).reverse()>>
         <tr>
           <td><<= _trade.symbol>><<if _trade.side>><br><span class='blue'><<lanSwitch `_trade.side === 1 ? 'Long' : 'Short'` `_trade.side === 1 ? '多头' : '空头'`>></span><</if>></td>
-          <td><<lanSwitch `_trade.reason === 'liquidated' ? 'Forced liquidation' : _trade.reason === 'expired' ? 'Expired' : _trade.reason === 'stopped' ? 'Stop-loss' : _trade.reason === 'target' ? 'Take-profit' : 'Closed'` `_trade.reason === 'liquidated' ? '强制平仓' : _trade.reason === 'expired' ? '到期交割' : _trade.reason === 'stopped' ? '止损' : _trade.reason === 'target' ? '止盈' : '主动平仓'`>></td>
+          <td>
+            <<lanSwitch `_trade.reason === 'liquidated' ? 'Forced liquidation' : _trade.reason === 'expired' ? 'Expired' : _trade.reason === 'stopped' ? 'Stop-loss' : _trade.reason === 'target' ? 'Take-profit' : 'Closed'` `_trade.reason === 'liquidated' ? '强制平仓' : _trade.reason === 'expired' ? '到期交割' : _trade.reason === 'stopped' ? '止损' : _trade.reason === 'target' ? '止盈' : '主动平仓'`>>
+            <<if Number.isSafeInteger(_trade.day) and _trade.day gte 0>><br><<deadwood-reblooms-finance-date _trade.day 'date'>><</if>>
+          </td>
           <td><<deadwood-reblooms-finance-money _trade.profit `_trade.profit >= 0 ? 'green' : 'red'`>></td>
         </tr>
       <</for>>
@@ -124,6 +127,9 @@
       <<if _finance_auction_property>>
         <<deadwood-reblooms-card 'Last auction' '最近一次拍卖'>>
           <span class='gold'><<= lanSwitch(_finance_auction_property.name.EN, _finance_auction_property.name.CN)>></span><br>
+          <<if Number.isSafeInteger(_finance_auction.day) and _finance_auction.day gte 0>>
+            <<lanSwitch 'Sold on ' '成交于'>><<deadwood-reblooms-finance-date _finance_auction.day 'date'>><br>
+          <</if>>
           <<lanSwitch 'Proceeds returned to bank: ' '返还银行账户：'>>
           <<deadwood-reblooms-finance-money _finance_auction.surplus>>
         <</deadwood-reblooms-card>>

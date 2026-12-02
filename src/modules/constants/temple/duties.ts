@@ -32,22 +32,3 @@ export interface TempleDutiesState {
   manor: 'none' | 'accepted' | 'declined' | 'copied' | 'complete';
   speaker: 'Robin' | 'Sydney' | '';
 }
-
-export const DEFAULT_TEMPLE_DUTIES_STATE: TempleDutiesState = {
-  note: '',
-  topic: '',
-  quarters_ready: false,
-  enrolled: false,
-  duties: 0,
-  duty_day: -1,
-  rest_day: -1,
-  archive: { roof: -1, shelves: -1, sorted: 0, sort_day: -1, topics: [] },
-  case: null,
-  reports: {},
-  rewards: [],
-  field_training_day: -1,
-  bishop: 'none',
-  bishop_checked: false,
-  manor: 'none',
-  speaker: ''
-};

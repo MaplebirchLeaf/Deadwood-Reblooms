@@ -11,8 +11,6 @@ export interface CollectionState {
 }
 
 export default class Collection {
-  public static readonly defaults: CollectionState = { amount: 0, due_day: 0, source: 'mortgage', destination: null, extended: false, encounter_day: -1 };
-
   public constructor(private readonly finance: Finance) {}
 
   public preInit(): void {

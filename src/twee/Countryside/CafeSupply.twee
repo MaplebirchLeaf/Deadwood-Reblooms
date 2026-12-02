@@ -1,0 +1,39 @@
+:: Deadwood Reblooms Cafe Supply Widgets [widget]
+
+<<widget 'deadwood-reblooms-cafe-supply-link'>>
+  <<set _cafe_supply to maplebirch.get('Countryside')?.cafe>>
+  <<if _cafe_supply?.available and (_cafe_supply.order or _cafe_supply.price gt 0)>>
+    <<foodstufficon 'honey'>><<lanLink ['Ask Sam about supplying honey', '问萨姆收不收蜂蜜'] 'Deadwood Reblooms Cafe Supply'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Cafe Supply
+<<set $outside to 0, $location to 'cafe'>><<effects>>
+<<set _cafe_supply to maplebirch.get('Countryside')?.cafe>>
+<<if !_cafe_supply?.available>>
+  <<lanSwitch 'The delivery will have to wait.' '送货的事得晚点再谈。'>>
+<<elseif _cafe_supply.order>>
+  <<set _cafe_order to _cafe_supply.order, _honey_ready to maplebirch.get('Countryside').inventory.forOrder(_cafe_order)>>
+  <<lanSwitch 'Sam pulls your slip from under the till. “Got the honey?”' '萨姆从收银机底下抽出你的单子。“蜜带来了？”'>><br><br>
+  <<foodstufficon 'honey'>><<= Math.min(_honey_ready, _cafe_order.amount)>> / <<= _cafe_order.amount>> · <<printmoney `_cafe_order.price * _cafe_order.amount`>><br>
+  <<lanSwitch 'Due ' '交货日：'>><<deadwood-reblooms-date `Time.startDate.addDays(_cafe_order.deadline)`>><br>
+  <<if _honey_ready gte _cafe_order.amount>>
+    <<foodstufficon 'honey'>><<lanLink ['Hand over the honey (0:05)', '交蜂蜜 (0:05)'] 'Deadwood Reblooms Cafe Supply'>>
+      <<if maplebirch.get('Countryside').cafe.deliver()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<<elseif _cafe_supply.price gt 0>>
+  <<language>>
+    <<option 'EN'>>
+      Sam tips the honey jar over a stack of pancakes. A thin thread comes out. “This stuff goes faster than the coffee. Could you bring me a batch? I can wait a week.”
+    <<option 'CN'>>
+      萨姆把蜂蜜罐倒过来，松饼上只落下细细一缕。“这东西用得比咖啡还快。能给我送一批来吗？我等你一周。”
+  <</language>><br><br>
+  <<foodstufficon 'honey'>><<= _cafe_supply.amount>> · <<printmoney `_cafe_supply.price * _cafe_supply.amount`>><br>
+  <<lanLink ['Take the order', '接下订单'] 'Deadwood Reblooms Cafe Supply'>><<run maplebirch.get('Countryside').cafe.accept()>><</lanLink>><br>
+<<elseif $Countryside?.cafe_order?.status is 'fulfilled'>>
+  <<lanSwitch 'Sam puts the honey beside the coffee machine and crosses your name off the slip. “Try the pancakes next time.”' '萨姆把蜂蜜搁到咖啡机旁，在单子上划掉你的名字。“下回来尝尝松饼。”'>>
+<<else>>
+  <<lanSwitch 'Sam has enough honey for now.' '萨姆暂时不缺蜂蜜。'>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Back to the cafe', '回咖啡馆'] 'Ocean Breeze'>><</lanLink>>

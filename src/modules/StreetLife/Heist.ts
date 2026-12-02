@@ -87,49 +87,6 @@ interface HeistState {
 
 /** 单次银行豪劫，筹备、人员与判定存档，关系仍使用原版 NPC 数据。 */
 export default class Heist {
-  public static readonly defaults: HeistState = {
-    casino: 'idle',
-    casino_night: -1,
-    casino_witness: false,
-    gold_finale: null,
-    house_job: null,
-    stage: 'idle',
-    appointment: false,
-    approach: '',
-    preparations: [],
-    preparation_choices: {},
-    activity: '',
-    candidate: '',
-    mickey_review: '',
-    crew: [],
-    candidates: [],
-    introduced: false,
-    rehearsed: [],
-    vehicle: null,
-    rolls: null,
-    shares: null,
-    loot: 0,
-    spent: 0,
-    vault_failed: false,
-    escape_failure: '',
-    informed: false,
-    police_plan: false,
-    raised_alarm: false,
-    talked: false,
-    haul: '',
-    escape_mode: '',
-    bank_closed_until: -1,
-    identified: false,
-    bank_reaction: false,
-    entered: false,
-    late_report: false,
-    betrayed: false,
-    outcome: '',
-    settled: false,
-    fight: null,
-    campaign: null,
-    feedback: null
-  };
   public readonly terms = terms;
   public readonly gold = new GoldClaim(this);
   public readonly house = new HouseJob(this);

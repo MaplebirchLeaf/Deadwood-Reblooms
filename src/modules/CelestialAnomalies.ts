@@ -1,7 +1,6 @@
 import Module from './Module';
 import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';
-import { DEFAULT_CELESTIAL_ANOMALIES_STATE } from './constants/celestial-anomalies';
 
 function formatTime(timestamp: number): string {
   const date = new DateTime(timestamp);
@@ -19,7 +18,7 @@ class CelestialAnomalies extends Module {
   private readonly meteorShower: MeteorShower;
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'CelestialAnomalies', DEFAULT_CELESTIAL_ANOMALIES_STATE);
+    super(core, 'CelestialAnomalies');
     this.solarEclipse = new SolarEclipse(core);
     this.meteorShower = new MeteorShower(core);
   }

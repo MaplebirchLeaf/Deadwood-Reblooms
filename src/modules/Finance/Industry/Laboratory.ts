@@ -65,38 +65,6 @@ export default class Laboratory {
     return Remy.atSchool;
   }
 
-  public static readonly defaults: LaboratoryState = {
-    installed: false,
-    technician: false,
-    automatic: null,
-    raw: { phial: 0, flower: 0 },
-    batches: [],
-    job: null,
-    offers: [],
-    invoices: [],
-    offer_week: -1,
-    spoiled: 0,
-    result: ''
-  };
-
-  public static readonly distribution: DistributionState = {
-    exclusive: false,
-    independent_sales: 0,
-    compound_sales: 0,
-    pressure_until: 0,
-    pressure_level: 0,
-    corruption_remainder: 0,
-    remy_knows: false,
-    harper_knows: false,
-    harper_site: null,
-    harper_until: -1,
-    sirris_knows: false,
-    shop_approved: false,
-    sydney_knows: false,
-    inspected: false,
-    talks: {}
-  };
-
   public constructor(
     private readonly finance: Finance,
     private readonly industry: Industry

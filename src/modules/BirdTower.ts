@@ -2,7 +2,8 @@ import Random from './DeadwoodReblooms/Random';
 import Achievements from './Achievements';
 import Windbreak from './BirdTower/Windbreak';
 import Module from './Module';
-import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, DEFAULT_BIRD_TOWER_STATE, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
+import templates from './StateTemplates';
+import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
 
 /** 随孩子记录保存的鹰崽成长字段。 */
 interface HawkDevelopment {
@@ -37,7 +38,7 @@ class BirdTower extends Module {
   public returned: { id: number; loot: string }[] = [];
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'BirdTower', DEFAULT_BIRD_TOWER_STATE);
+    super(core, 'BirdTower');
   }
 
   public override preInit(): void {
@@ -417,7 +418,7 @@ class BirdTower extends Module {
       for (let day = 0; day < Math.min(days, 3); day++) this.growSize(child, Math.max(0, window.childAgeOf(child)));
       this.growStage(child, age);
     }
-    V.BirdTower.daily = clone(DEFAULT_BIRD_TOWER_STATE.daily);
+    V.BirdTower.daily = clone(templates.BirdTower.daily);
   }
 
   /** 小结当天的喂食。PC 不在鹰塔时视为大鹰自行喂饱，按一顿计入。 */

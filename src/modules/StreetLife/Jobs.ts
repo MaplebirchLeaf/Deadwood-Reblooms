@@ -45,7 +45,6 @@ const handoverMinutes = 10;
 
 /** 委托只保存本批货物，原版 blackmoney、黑箱与警方记录继续各自结算。 */
 export default class Jobs {
-  public static readonly defaults: JobsState = { active: null, offer: '', site: 'pub', cooldowns: {}, day: -1, board: [], completed: 0, earned: 0, losses: 0, report: null };
   public readonly terms = terms;
 
   public constructor(private readonly street: StreetLife) {}

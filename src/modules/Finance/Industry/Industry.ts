@@ -1,4 +1,5 @@
 import Random from '../../DeadwoodReblooms/Random';
+import { factory } from '../../StateTemplates';
 import terms from '../../../assets/finance/industry/rules.json';
 import laboratoryTerms from '../../../assets/finance/industry/laboratory.json';
 import Securities from '../Market/Securities';
@@ -93,53 +94,6 @@ const accidentCover = { machine: 'machine', injury: 'injury', shipment: 'cargo',
 
 export default class Industry {
   public readonly terms = terms;
-  private static readonly factory: FactoryState = {
-    site: 0,
-    owned: null,
-    inspected: false,
-    purchase_price: 0,
-    pressure_day: 0,
-    worry_day: -1,
-    ready_day: 0,
-    last_day: -1,
-    offer_week: -1,
-    next_id: 1,
-    cash: 0,
-    workers: 0,
-    lines: [],
-    line_limit: 1,
-    rush: false,
-    morale: 60,
-    wage_arrears: 0,
-    unpaid_days: 0,
-    overhead_arrears: 0,
-    manager: false,
-    security: false,
-    automatic: false,
-    reserve: terms.reserve,
-    maximum_order: 1500000,
-    offers: [],
-    order: null,
-    invoices: [],
-    issue: null,
-    earned: 0,
-    spent: 0,
-    delivered: 0,
-    defaults: 0,
-    report: null,
-    laboratory: structuredClone(Laboratory.defaults)
-  };
-
-  public static readonly defaults: IndustryState = {
-    selected: 0,
-    purchase_week: -1,
-    distribution: structuredClone(Laboratory.distribution),
-    factories: terms.sites.map(site => ({ ...structuredClone(Industry.factory), site: site.id })),
-    talk_day: -1,
-    talk: null,
-    decision: null,
-    result: null
-  };
 
   public readonly laboratory: Laboratory;
 
@@ -502,7 +456,7 @@ export default class Industry {
       issue: null,
       report: null,
       reports: [],
-      laboratory: structuredClone(Laboratory.defaults)
+      laboratory: structuredClone(factory.laboratory)
     });
     V.Finance.industry.decision = 'sell';
     return true;

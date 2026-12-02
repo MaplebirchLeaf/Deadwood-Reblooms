@@ -21,13 +21,3 @@ export interface WhitneyState {
   /** 上次在公园喷泉边与惠特尼发生日常/霸凌互动的游戏日。 */
   park_day: number;
 }
-
-export const DEFAULT_WHITNEY_STATE: WhitneyState = {
-  rescued: false,
-  aftercare_day: -1,
-  pier_day: -1,
-  flats_day: -1,
-  music_day: -1,
-  hang_day: -1,
-  park_day: -1
-};

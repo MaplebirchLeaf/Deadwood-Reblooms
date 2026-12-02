@@ -1,10 +1,11 @@
+import templates from './StateTemplates';
+
 abstract class Module {
   public log!: (message: string, level?: string, ...objects: unknown[]) => void;
 
   protected constructor(
     readonly core: typeof maplebirch,
-    private readonly key: string,
-    private readonly defaults: Record<string, any>
+    private readonly key: keyof typeof templates
   ) {}
 
   public static restore(core: typeof maplebirch, migrate: (variables: Record<string, any>) => boolean): void {
@@ -35,7 +36,7 @@ abstract class Module {
 
   protected fill(variables: Record<string, any> = V): void {
     const state = (variables[this.key] ??= {});
-    this.core.utils.fill(state, this.defaults);
+    this.core.utils.fill(state, templates[this.key]);
   }
 }
 

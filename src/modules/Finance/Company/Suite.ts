@@ -10,8 +10,6 @@ export interface CompanySuiteState {
 }
 
 export default class CompanySuite {
-  public static readonly defaults: CompanySuiteState = { signed: false, notice_day: null, next_upkeep_day: -1, arrears: 0, visit_day: -1, visit_topic: null };
-
   public constructor(private readonly company: Company) {}
 
   public get state(): CompanySuiteState {

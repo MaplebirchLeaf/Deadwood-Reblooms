@@ -19,19 +19,6 @@ export interface SchoolDonationState {
 
 /** 学校使用原募捐账目，这里只保存谈妥的条件与一次采购的验收。 */
 export default class SchoolDonations {
-  public static readonly defaults: SchoolDonationState = {
-    terms: null,
-    ordered_at: null,
-    replacement_at: null,
-    accounts: null,
-    equipment: null,
-    signed_at: null,
-    followed: false,
-    favour_used: false,
-    practice_day: -1,
-    meeting_week: -1
-  };
-
   public constructor(private readonly donations: Donations) {}
 
   public get state(): SchoolDonationState {

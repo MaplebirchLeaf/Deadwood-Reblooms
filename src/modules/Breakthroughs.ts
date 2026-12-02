@@ -2,7 +2,7 @@ import Achievements from './Achievements';
 import boosts from '../assets/breakthroughs/boosts.json';
 import progress from '../assets/breakthroughs/progress.json';
 import Module from './Module';
-import { DEFAULT_BREAKTHROUGHS_STATE, type BreakthroughsAttribute, type BreakthroughsTrait } from './constants/breakthroughs';
+import type { BreakthroughsAttribute, BreakthroughsTrait } from './constants/breakthroughs';
 import Beauty from './Breakthroughs/Beauty';
 import Deviancy from './Breakthroughs/Deviancy';
 import DivineTransformations from './Breakthroughs/DivineTransformations';
@@ -28,7 +28,7 @@ class Breakthroughs extends Module {
   private readonly attributes: BreakthroughsAttribute[] = ['willpower', 'physique', 'beauty', 'exhibitionism', 'deviancy', 'promiscuity'];
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Breakthroughs', DEFAULT_BREAKTHROUGHS_STATE);
+    super(core, 'Breakthroughs');
     this.beauty = new Beauty(this);
     this.deviancy = new Deviancy(this);
     this.exhibitionism = new Exhibitionism(this);

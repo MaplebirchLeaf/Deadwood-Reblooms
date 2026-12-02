@@ -1,4 +1,4 @@
-import { defaults } from './constants/deadwood-reblooms';
+import templates from './StateTemplates';
 import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
 import V2 from '../migrations/V2';
@@ -32,7 +32,7 @@ class DeadwoodReblooms extends Module {
   private readonly baileyRent: BaileyRent;
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'DeadwoodReblooms', defaults);
+    super(core, 'DeadwoodReblooms');
     this.baileyRent = new BaileyRent(core);
     this.guide = new Guide(core);
   }
@@ -84,7 +84,7 @@ class DeadwoodReblooms extends Module {
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {
       exact: true,
       cond: () => !V.statFreeze && !V.replayScene,
-      action: () => (V.DeadwoodReblooms.daily = clone(defaults.daily))
+      action: () => (V.DeadwoodReblooms.daily = clone(templates.DeadwoodReblooms.daily))
     });
     this.core.tool.onInit(() => setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").wiki>>'));
     this.core.once(':storyready', () => {

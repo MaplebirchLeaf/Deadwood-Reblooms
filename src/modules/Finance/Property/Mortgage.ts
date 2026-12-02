@@ -1,40 +1,9 @@
+import mortgageConfig from '../../../assets/finance/property/mortgage.json';
 import type Finance from '../../Finance';
 import type { FinanceResult } from '../../Finance';
 
-const LOAN_TERMS = [
-  { days: 7, weekly_rate: 0.002 },
-  { days: 30, weekly_rate: 0.0025 },
-  { days: 60, weekly_rate: 0.003 },
-  { days: 90, weekly_rate: 0.0035 }
-];
-
-// 房贷和持有成本固定在同一套规则内，房源价格与房间布局仍由 properties.yaml 提供。
-const PROPERTY_TERMS = {
-  down_payment_percent: 20,
-  closing_fee_percent: 2,
-  payment_reserve_weeks: 1,
-  payment_reserve_percent: 5,
-  term_days: 30,
-  available_terms: LOAN_TERMS.map(term => term.days),
-  collateral_percent: 60,
-  late_fee_pennies: 2000,
-  freeze_after_notice_days: 7,
-  auction_after_freeze_days: 7,
-  fight_extension_days: 7,
-  freeze_fee_pennies: 50000,
-  foreclosure_auction_percent: 80,
-  voluntary_auction_percent: 75,
-  voluntary_auction_days: 7,
-  rental: {
-    weekly_maintenance_percent: 0.105,
-    minimum_condition: 50,
-    condition_loss_per_week: 1,
-    renovation_rent_bonus_percent: 20,
-    renovation_cost_percent: 5,
-    repair_cost_per_condition_percent: 0.05,
-    max_renovation_level: 3
-  }
-};
+const { rates, ...terms } = mortgageConfig;
+const defaultRate = rates.find(term => term.days === terms.term_days)!.weekly_rate;
 
 export interface MortgageState {
   purpose: 'purchase' | 'cash';
@@ -57,7 +26,7 @@ export interface MortgageState {
 type MortgageResult = FinanceResult | 'mortgage-outstanding' | 'mortgage-ineligible' | 'no-mortgage' | 'nothing-due';
 
 class Mortgage {
-  public readonly terms = PROPERTY_TERMS;
+  public readonly terms = { ...terms, available_terms: rates.map(term => term.days) };
 
   public constructor(
     private readonly finance: Finance,
@@ -93,7 +62,7 @@ class Mortgage {
   }
 
   public rate(days = this.terms.term_days): number {
-    return LOAN_TERMS.find(term => term.days === days)?.weekly_rate ?? LOAN_TERMS[1].weekly_rate;
+    return rates.find(term => term.days === days)?.weekly_rate ?? defaultRate;
   }
 
   public purchaseCosts(price: number, days = this.terms.term_days): { deposit: number; fee: number; weekly_payment: number; reserve: number } {

@@ -15,7 +15,7 @@ export interface SolarEclipseStored {
   end: number;
 }
 
-interface SolarEclipseState {
+export interface SolarEclipseState {
   seed: number;
   stored: SolarEclipseStored[];
 }

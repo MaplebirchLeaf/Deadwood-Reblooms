@@ -1,7 +1,7 @@
 import Random from '../DeadwoodReblooms/Random';
-import Blackjack, { DEFAULT_BLACKJACK_STATE, type BlackjackState } from './Casino/Blackjack';
-import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from './Casino/Holdem';
-import ThreeCard, { DEFAULT_THREE_CARD_STATE, type ThreeCardState } from './Casino/ThreeCard';
+import Blackjack, { type BlackjackState } from './Casino/Blackjack';
+import Holdem, { type HoldemState } from './Casino/Holdem';
+import ThreeCard, { type ThreeCardState } from './Casino/ThreeCard';
 import SlotMachine, { type SlotMachineState } from './Casino/SlotMachine';
 import SicBo, { type SicBoState } from './Casino/SicBo';
 import { DEFAULT_CASINO_OPTIONS, type CasinoOptions, type CardTrickState } from '../constants/casino';
@@ -54,54 +54,6 @@ export interface CasinoState {
   chat_topic: '' | 'work' | 'past' | 'gambling' | 'off_duty';
   chat_reply: '' | 'listen' | 'joke' | 'pressure' | 'apologise';
 }
-
-export const DEFAULT_CASINO_STATE: CasinoState = {
-  blackjack: DEFAULT_BLACKJACK_STATE,
-  holdem: DEFAULT_HOLDEM_STATE,
-  watch: clone(DEFAULT_HOLDEM_STATE),
-  three_card: DEFAULT_THREE_CARD_STATE,
-  slots: { reels: [0, 1, 2], payout: 0, played: false },
-  sic_bo: SicBo.defaults,
-  chips: 0,
-  suspicion: 0,
-  cheating_caught: 0,
-  banned_night: -1,
-  bribe_night: -1,
-  bribe_result: null,
-  trained: false,
-  spray_reward_claimed: false,
-  shifts: 0,
-  good_shifts: 0,
-  guest_night: -1,
-  atmosphere: 0,
-  statistics: {
-    rounds: 0,
-    staked: 0,
-    paid: 0,
-    biggest_win: 0,
-    biggest_loss: 0,
-    games: {},
-    exchanged: 0,
-    redeemed: 0,
-    bank_day: -1,
-    bank_in: 0,
-    bank_out: 0,
-    night: -1,
-    night_profit: 0,
-    best_night_profit: 0,
-    win_streak: 0,
-    best_streak: 0,
-    wren_hands: 0,
-    wren_profit: 0
-  },
-  wren_visit: false,
-  landry_visit: false,
-  work_scenario: null,
-  last_work_correct: null,
-  last_chat_night: -1,
-  chat_topic: '',
-  chat_reply: ''
-};
 
 class Casino {
   public readonly blackjack: Blackjack;

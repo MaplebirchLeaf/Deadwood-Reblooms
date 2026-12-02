@@ -14,8 +14,6 @@ export interface OrphanageState {
 }
 
 export default class Orphanage {
-  public static readonly defaults: OrphanageState = { offer: null, choice: null, agreed: false, pc_bought_out: false, robin_bought_out: false, robin_told: false, avery_adoption_refused: false };
-
   public constructor(private readonly finance: Finance) {}
 
   public get state(): OrphanageState {

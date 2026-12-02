@@ -14,7 +14,7 @@ export interface MeteorShowerStored {
   end: number;
 }
 
-interface MeteorShowerState {
+export interface MeteorShowerState {
   seed: number;
   stored: MeteorShowerStored[];
 }

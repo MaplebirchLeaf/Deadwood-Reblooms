@@ -1,7 +1,6 @@
 import type { PartnerMedicineState } from '../LifeSimulation/PartnerMedicine';
 import type { SchoolState } from '../LifeSimulation/School';
-import { DEFAULT_SCHOOL_STATE } from '../LifeSimulation/School';
-import { DEFAULT_CASINO_STATE, type CasinoState } from '../LifeSimulation/Casino';
+import type { CasinoState } from '../LifeSimulation/Casino';
 
 export interface BodyGrowthState {
   mode: 'gym' | 'clinic' | null;
@@ -11,8 +10,6 @@ export interface BodyGrowthState {
   settled_day: number;
   notice: 'grown' | 'interrupted' | null;
 }
-
-const DEFAULT_BODY_GROWTH: BodyGrowthState = { mode: null, base: 2, progress: 0, training_day: -1, settled_day: -1, notice: null };
 
 /** 健身房的票种与会员档位。visit 是单次票，其余为按期会员。 */
 export type GymPlan = 'visit' | 'week' | 'month' | 'year' | 'lifetime';
@@ -110,6 +107,7 @@ export interface PoolPartyState {
 // 模块 LifeSimulation 的存档结构，对应 V.LifeSimulation。
 export interface LifeSimulationState {
   lake_watch_night?: number;
+  lake_investigation?: 'noticed' | 'asked';
   body_growth: BodyGrowthState;
   casino: CasinoState;
   /** 历史课题的进度与证据结果。 */
@@ -122,48 +120,3 @@ export interface LifeSimulationState {
   /** 校园泳池派对的恋人同行状态。 */
   pool_party: PoolPartyState;
 }
-
-// 项目进度和证据结果都写入 V.LifeSimulation，重新读档后直接恢复当前阶段。
-export const DEFAULT_LIFE_SIMULATION_STATE: LifeSimulationState = {
-  body_growth: DEFAULT_BODY_GROWTH,
-  casino: DEFAULT_CASINO_STATE,
-  partner_medicine: { doses: {} },
-  history_project: {
-    status: 'none',
-    source: 'none',
-    available_day: 0,
-    deadline: 0,
-    assistant: false,
-    companion: false,
-    kylar: 'none',
-    kylar_street: false,
-    kylar_prepared: false,
-    archive: 0,
-    museum: 0,
-    recovery: 'none',
-    ruin: 0,
-    draft: 0,
-    final: 0
-  },
-  school: DEFAULT_SCHOOL_STATE,
-  gym: {
-    ticket_day: -1,
-    membership: 'none',
-    expires_at: 0,
-    sessions_today: 0,
-    activity: '',
-    doren_checked_day: -1,
-    doren_present: false,
-    doren_interaction_day: -1
-  },
-  pool_party: {
-    selected: null,
-    reply: null,
-    return_passage: null,
-    companions: [],
-    scenes: [],
-    last_day: -1,
-    kylar_warned_day: -1,
-    kylar_broke_day: -1
-  }
-};

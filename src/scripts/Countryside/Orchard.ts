@@ -1,10 +1,8 @@
 import OrchardView from './Orchard/View';
-import Kitchen from './Orchard/Kitchen';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
-  Kitchen(maplebirch);
-  const stallStock = (key: string) => `maplebirch.get('Countryside').orchard.unpromisedFruit(${key})`;
+  const stallStock = (key: string) => `maplebirch.get('Countryside').inventory.available(${key})`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },

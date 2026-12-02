@@ -15,7 +15,7 @@ export default class Equipment extends Module {
   public readonly templeWeapons = new TempleWeapons();
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Equipment', { pockets: [], phone: Phone.defaults });
+    super(core, 'Equipment');
   }
 
   public override preInit(): void {

@@ -1,4 +1,4 @@
-import { DEFAULT_LOST_LAMB_STATE, type LostLambState } from './kylar/lost-lamb';
+import type { LostLambState } from './kylar/lost-lamb';
 
 export interface KylarState {
   /** 是否已接受庄园留宿邀请。 */
@@ -33,22 +33,3 @@ export interface KylarState {
   stalk_day: number;
   lost_lamb: LostLambState;
 }
-
-export const DEFAULT_KYLAR_STATE: KylarState = {
-  stay_invited: false,
-  bath_day: -1,
-  bath_encounter: false,
-  game_day: -1,
-  tea_day: -1,
-  notes_day: -1,
-  notes_repaired: false,
-  night_day: -1,
-  night_scene: '',
-  yard_day: -1,
-  yard_intimacy: -1,
-  sketch_day: -1,
-  sketch_response: '',
-  prison_day: -1,
-  stalk_day: -1,
-  lost_lamb: DEFAULT_LOST_LAMB_STATE
-};

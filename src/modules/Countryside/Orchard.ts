@@ -1,5 +1,7 @@
 import Random from '../DeadwoodReblooms/Random';
 import type Robin from '../Romance/Robin';
+import templates from '../StateTemplates';
+import type Inventory from './Inventory';
 import Staff from './Orchard/Staff';
 import Winery from './Orchard/Winery';
 import Freight from './Orchard/Freight';
@@ -22,7 +24,6 @@ import {
 } from './Orchard/Species';
 
 import {
-  DEFAULT_COUNTRYSIDE_STATE,
   type OrchardSite,
   type OrchardTool,
   type OrchardTree,
@@ -30,8 +31,7 @@ import {
   type OrchardWorkerReport,
   type OrchardReceipt,
   type OrchardState,
-  type OrchardContract,
-  type FruitOrder
+  type OrchardContract
 } from '../constants/countryside';
 
 const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
@@ -50,7 +50,10 @@ export default class Orchard {
   public readonly freight = new Freight(this);
   /** 只用于下一次界面的操作回执，不参与存档或生长结算。 */
   public notice?: OrchardReceipt;
-  public constructor(readonly core: typeof maplebirch) {
+  public constructor(
+    readonly core: typeof maplebirch,
+    readonly inventory: Inventory
+  ) {
     this.partnership = new Partnership(core, () => this.state.partnership);
   }
 
@@ -151,7 +154,7 @@ export default class Orchard {
     const order = this.state.order;
     const shop = (this.core.get('Romance')?.robin as Robin | undefined)?.shop;
     if (!this.canSupplyRobin || !shop || !order || this.orderStatus !== 'pending') return false;
-    if (this.orderFruit(order) < order.amount) return false;
+    if (this.inventory.forOrder(order) < order.amount) return false;
     const income = order.price * order.amount;
     if (!shop.spend(income / 100)) return false;
     V.foodstuff[order.type].amount -= order.amount;
@@ -172,14 +175,14 @@ export default class Orchard {
 
   public get canShareApricots(): boolean {
     if (this.core.passage.title !== 'Deadwood Reblooms Orchard Robin Order' || !this.canSupplyRobin || this.state.apricot_servings > 0) return false;
-    const { amount, reserve } = this.fruitBalance(apricot, Time.days);
+    const { amount, reserve } = this.inventory.balance(apricot);
     return amount - reserve >= apricotBatch;
   }
 
   public get apricotShortage(): number {
     const contract = this.state.farm_contract;
-    if (!contract || !this.pendingOrders(apricot, Time.days).includes(contract)) return 0;
-    return Math.max(0, contract.amount - this.orderFruit(contract) + apricotBatch);
+    if (!contract || !this.inventory.orders(apricot).includes(contract)) return 0;
+    return Math.max(0, contract.amount - this.inventory.forOrder(contract) + apricotBatch);
   }
 
   public shareApricots(): boolean {
@@ -219,8 +222,7 @@ export default class Orchard {
   public fulfillContract(): boolean {
     const contract = this.state.farm_contract;
     if (!this.canDeliver || !contract || contract.freight || contract.status !== 'pending' || Time.days > contract.deadline) return false;
-    if (this.orderFruit(contract) < contract.amount) return false;
-    V.foodstuff[contract.type].amount -= contract.amount;
+    if (!this.inventory.take(contract)) return false;
     this.settleContract(contract, contract.amount, contract.price * contract.amount, contract.bond);
     return true;
   }
@@ -268,61 +270,6 @@ export default class Orchard {
     if (this.state.sales.length > trade.ledgerEntries) this.state.sales.shift();
   }
 
-  private pendingOrders(type: string, day: number): FruitOrder[] {
-    const { order, order_day, farm_contract, contract_day } = this.state;
-    return [order_day <= day ? order : null, contract_day <= day && !farm_contract?.freight ? farm_contract : null].filter(
-      (candidate): candidate is FruitOrder => candidate?.status === 'pending' && candidate.type === type && day <= candidate.deadline
-    );
-  }
-
-  private fruitBalance(type: string, day: number) {
-    const amount = V.foodstuff?.[type]?.amount ?? 0;
-    const reserve = this.state.reserve[type as OrchardFruit] ?? 0;
-    const promised = this.pendingOrders(type, day).reduce((total, order) => total + order.amount, 0);
-    return { amount, reserve, promised, spare: Math.max(0, amount - reserve - promised) };
-  }
-
-  public spareFruit(type: string, day = Time.days): number {
-    return this.fruitBalance(type, day).spare;
-  }
-
-  /** 吃喝和烹饪都可用自留库存，优先留出尚待交付的份额。 */
-  public unpromisedFruit(type: string): number {
-    if (!V.Countryside?.orchard) return V.foodstuff?.[type]?.amount ?? 0;
-    const { amount, promised } = this.fruitBalance(type, Time.days);
-    return Math.max(0, amount - promised);
-  }
-
-  public cookingStock(ingredient: string): number {
-    if (!T.ingredientsSupplied?.includes(ingredient)) return this.unpromisedFruit(ingredient);
-    return V.bus === 'loft_kitchen' ? (V.loftIngredients?.[ingredient] ?? 0) : Infinity;
-  }
-
-  /** 原版选择替代食材。同一食材被多个位置选中时合并核对库存。 */
-  public cookingPlan(recipe: string, batches: number): string[] | null {
-    const ingredients = setup.foodstuff[recipe]?.recipe?.ingredients as string[] | undefined;
-    if (!ingredients || !Number.isSafeInteger(batches) || batches < 1) return null;
-    const select = (window as typeof window & { ingredientUsed: (ingredient: string, recipe: string) => string }).ingredientUsed;
-    const used = ingredients.map(ingredient => select(ingredient, recipe));
-    const required = new Map<string, number>();
-    for (const ingredient of used) {
-      const count = (required.get(ingredient) ?? 0) + batches;
-      if (!(count <= this.cookingStock(ingredient))) return null;
-      required.set(ingredient, count);
-    }
-    return used;
-  }
-
-  /** 同品种缺货时先保留较早到期的订单，同日优先罗宾的小批供货。 */
-  public orderFruit(order: FruitOrder): number {
-    const pending = this.pendingOrders(order.type, Time.days);
-    if (!pending.includes(order)) return 0;
-    const other = pending.find(item => item !== order);
-    const prior = other && (other.deadline < order.deadline || (other.deadline === order.deadline && other === this.state.order)) ? other.amount : 0;
-    const { amount, reserve } = this.fruitBalance(order.type, Time.days);
-    return Math.max(0, amount - reserve - prior);
-  }
-
   /** 直接读取原版食品库存，野外采摘与果园收成都可交货。 */
   public get stock() {
     return this.stockFor(Time.days);
@@ -330,7 +277,7 @@ export default class Orchard {
 
   private stockFor(day: number) {
     return fruitTypes.flatMap(type => {
-      const balance = this.fruitBalance(type, day);
+      const balance = this.inventory.balance(type, day);
       const price = setup.foodstuff[type]?.shop?.sell_price;
       if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
       return [{ type, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), ...balance }];
@@ -545,7 +492,7 @@ export default class Orchard {
     this.advance();
     if (!this.state.worker.hired || !V.per_npc?.deadwood_orchard_worker) return false;
     this.core.SugarCube.Wikifier.wikifyEval("<<clearNPC 'deadwood_orchard_worker'>>");
-    this.state.worker = clone(DEFAULT_COUNTRYSIDE_STATE.orchard.worker);
+    this.state.worker = clone(templates.Countryside.orchard.worker);
     return true;
   }
 

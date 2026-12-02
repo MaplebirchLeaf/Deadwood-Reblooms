@@ -1,5 +1,9 @@
 import foods from '../../assets/resolve/nutrition.json';
-import { NUTRITION_CAPACITY as capacity, type NutritionState, type ResolveState } from '../constants/resolve';
+import type { NutritionState, ResolveState } from '../constants/resolve';
+import templates from '../StateTemplates';
+
+const { satiety, hydration } = templates.Resolve.nutrition;
+const capacity = { satiety, hydration };
 
 export interface FoodEffects {
   satiety: number;
@@ -203,7 +207,7 @@ export default class Nutrition {
   }
 
   public available(key: string): number {
-    return this.core.get('Countryside')?.orchard.unpromisedFruit(key) ?? V.foodstuff[key]?.amount ?? 0;
+    return this.core.get('Countryside')?.inventory.available(key) ?? V.foodstuff[key]?.amount ?? 0;
   }
 
   public consume(key: string): boolean {

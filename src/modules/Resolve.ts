@@ -2,14 +2,16 @@ import Module from './Module';
 import stages from '../assets/resolve/stages.json';
 import Medicine from './Resolve/Medicine';
 import Nutrition from './Resolve/Nutrition';
-import { defaults } from './constants/resolve';
+import templates from './StateTemplates';
+
+const defaults = templates.Resolve;
 
 export default class Resolve extends Module {
   public readonly nutrition = new Nutrition(this.core);
   public readonly medicine = new Medicine(this.core);
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Resolve', defaults);
+    super(core, 'Resolve');
   }
 
   public override preInit(): void {

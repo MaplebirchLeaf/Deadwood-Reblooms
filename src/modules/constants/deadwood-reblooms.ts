@@ -25,23 +25,3 @@ export interface DeadwoodRebloomsState {
   /** 提示面板上次停留的标签页名称。 */
   active_tab: string;
 }
-
-export const defaults: DeadwoodRebloomsState = {
-  locket: {},
-  daily: {
-    whale: {},
-    pregnancy: {},
-    shrine: { flirt: false, bath_intrusion: '', wish: false, sneak: false, shopping: '' }
-  },
-  rand: {
-    /** 尚未播种，首次取用随机数时才生成种子。 */
-    seed: null,
-    /** 已产出的随机数历史，供回退/前进按钮复用。 */
-    history: [],
-    /** 历史游标，读档后从该位置继续，保证同一种子结果可复现。 */
-    index: 0
-  },
-  bailey_rent_debt: 0,
-  wardrobe_search: '',
-  active_tab: 'Hint'
-};

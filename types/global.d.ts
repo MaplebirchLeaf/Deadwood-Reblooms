@@ -4,6 +4,7 @@ import type { Security } from '../src/modules/Finance/Market/Securities';
 import type { EquipmentState } from '../src/modules/Equipment';
 import type { BirdTowerState } from '../src/modules/constants/bird-tower';
 import type { CountrysideState } from '../src/modules/constants/countryside';
+import type { MoreTransformationsState } from '../src/modules/constants/more-transformations';
 import type { ResolveState } from '../src/modules/constants/resolve';
 import type { RomanceState } from '../src/modules/constants/romance';
 import type { TempleState } from '../src/modules/constants/temple';
@@ -24,6 +25,7 @@ declare module 'twine-sugarcube/userdata' {
     /** 鹰塔模块的存档字段。 */
     BirdTower: BirdTowerState;
     Countryside: CountrysideState;
+    MoreTransformations: MoreTransformationsState;
     Resolve: ResolveState;
     Romance: RomanceState;
     Temple: TempleState;

@@ -17,22 +17,6 @@ export interface PartnershipState {
 
 /** 仅共用两处合伙的收支和分配，营业收入仍由各自业务实际结算。 */
 export default class Partnership {
-  public static readonly defaults: PartnershipState = {
-    agreed: false,
-    treasury: 0,
-    reserve: 100000,
-    loans: { pc: 0, partner: 0 },
-    restricted: 0,
-    contributed: 0,
-    returned: 0,
-    income: 0,
-    expenses: 0,
-    dividends: 0,
-    partner_cash: 0,
-    next_settlement: -1,
-    report: null
-  };
-
   public readonly share = 50;
 
   public constructor(

@@ -24,28 +24,6 @@ export interface CompanyAveryState {
 }
 
 export default class CompanyAvery {
-  public static readonly defaults: CompanyAveryState = {
-    talk_day: -1,
-    topic: null,
-    business_only: false,
-    invitation_day: -7,
-    invitation_choice: null,
-    date_day: -1,
-    date_state: null,
-    dinner_day: -1,
-    dinner_topic: null,
-    papers_read: false,
-    site_visited: false,
-    invited: false,
-    questioned: false,
-    decision: null,
-    dream_seen: false,
-    cards_guest: false,
-    cards_refused_drinks: false,
-    mansion_guest: false,
-    cards: PrivateCards.defaults
-  };
-
   public readonly cards: PrivateCards;
 
   public constructor(private readonly company: Company) {

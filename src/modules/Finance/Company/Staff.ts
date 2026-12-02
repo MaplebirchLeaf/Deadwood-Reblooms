@@ -12,12 +12,6 @@ export interface CompanyStaffState {
 
 export default class CompanyStaff {
   public readonly roles = ['accountant', 'sales'] as const;
-  public static readonly defaults: CompanyStaffState = {
-    selected: 'accountant',
-    collection: false,
-    accountant: { employed: false, pay_day: -1, arrears: 0, unpaid_since: -1, quit: false },
-    sales: { employed: false, pay_day: -1, arrears: 0, unpaid_since: -1, quit: false }
-  };
 
   public constructor(private readonly company: Company) {}
 

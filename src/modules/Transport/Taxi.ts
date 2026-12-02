@@ -52,21 +52,6 @@ export interface TaxiState {
 }
 
 export default class Taxi {
-  public static readonly defaults: TaxiState = {
-    registered: false,
-    next_id: 1,
-    offers: [],
-    shift: null,
-    job: null,
-    receipt: null,
-    last_shift: null,
-    completed: 0,
-    earnings: 0,
-    fame_day: -1,
-    fame_count: 0,
-    notice: null
-  };
-
   public readonly terms = terms;
   private readonly passenger = 'deadwood_taxi_passenger';
 

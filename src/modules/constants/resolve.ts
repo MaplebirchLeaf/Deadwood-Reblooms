@@ -10,8 +10,6 @@ export interface NutritionState {
   servings?: Serving[];
 }
 
-export const NUTRITION_CAPACITY = { satiety: 16 * 3600, hydration: 12 * 3600 };
-
 export interface ResolveState {
   sanity: number;
   mood: number;
@@ -23,15 +21,3 @@ export interface ResolveState {
   nutrition: NutritionState;
   medicine: MedicineState;
 }
-
-export const defaults: ResolveState = {
-  sanity: 1000,
-  mood: 0,
-  recovery: { day: -1, spent: 0 },
-  cooldown_until: 0,
-  mirror: false,
-  insight: -1,
-  episode: null,
-  nutrition: { ...NUTRITION_CAPACITY, lunch_day: -1, cafe_day: -1 },
-  medicine: { uses: {}, notices: [], review: { day: -1, shared: false, pending: false } }
-};

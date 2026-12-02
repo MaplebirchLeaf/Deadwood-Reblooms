@@ -2,7 +2,7 @@ import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
 import Shop from './Transport/Shop';
-import DrivingSchool from './Transport/DrivingSchool';
+import DrivingSchool, { type DrivingSchoolState } from './Transport/DrivingSchool';
 import Fuel from './Transport/Fuel';
 import Repairs from './Transport/Repairs';
 import Maintenance from './Transport/Maintenance';
@@ -56,36 +56,12 @@ export interface TransportState {
   event_day: number;
   taxi: TaxiState;
   sea: SeaState;
-  school: typeof DrivingSchool.defaults;
+  school: DrivingSchoolState;
   trip: Journey | null;
   notice: 'bought' | 'repaired' | 'fuelled' | 'parked' | 'taken' | 'sold' | 'recovered' | 'retrieved' | 'delivered' | 'refilled' | 'tools' | 'parts' | 'patched' | null;
 }
 
 class Transport extends Module {
-  public static readonly defaults: TransportState = {
-    vehicles: [],
-    selected: null,
-    next_id: 1,
-    origin: null,
-    return_passage: 'Harvest Street',
-    offer: null,
-    shop: null,
-    driving: 0,
-    fuel_stores: {},
-    repair_tools: { bicycle: false, motor: false },
-    repair_parts: { bicycle: 0, motor: 0 },
-    passengers: [],
-    affection_days: {},
-    commute: null,
-    avery_reply: null,
-    event_day: -1,
-    taxi: clone(Taxi.defaults),
-    sea: { berth: null, voyage: null },
-    school: clone(DrivingSchool.defaults),
-    trip: null,
-    notice: null
-  };
-
   public readonly catalog = Catalog;
   public readonly shop = new Shop(this);
   public readonly school = new DrivingSchool(this);
@@ -101,7 +77,7 @@ class Transport extends Module {
   private trail_menu = false;
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Transport', Transport.defaults);
+    super(core, 'Transport');
   }
 
   public override preInit(): void {
@@ -122,20 +98,7 @@ class Transport extends Module {
       if (V.replayScene || V.statFreeze || V.frozenValues) return;
       this.sea.enter(title);
       this.events.enterPassage();
-      const trip = this.state.trip;
-      // 普通同行只延续到停车处的下一程。约会、通勤和出租车各自结算。
-      if (
-        trip &&
-        !trip.commute &&
-        !trip.taxi &&
-        !this.core.get('Finance')?.realEstate.outings.travelling &&
-        !title.startsWith('Deadwood Reblooms Transport') &&
-        title !== 'Deadwood Reblooms Motor Insurance' &&
-        Catalog.point(title) !== this.vehicle?.point
-      ) {
-        this.state.passengers = [];
-        trip.passengers = [];
-      }
+      this.companions.enter(title);
     });
   }
 

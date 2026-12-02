@@ -20,8 +20,7 @@ export interface PhoneState {
 type Purchase = 'own' | 'spare';
 
 export default class Phone {
-  public static readonly defaults: PhoneState = { owned: false, spare: false, contacts: [], messages: [] };
-  public readonly price = 50000;
+  public readonly price = 100000;
   public readonly shopOpen = Shop.centreOpen;
   public readonly apps = new Apps();
   public readonly calls = new Calls(this);

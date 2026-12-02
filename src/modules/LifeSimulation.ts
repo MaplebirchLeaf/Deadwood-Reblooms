@@ -7,7 +7,6 @@ import Gym from './LifeSimulation/Gym';
 import PoolParty from './LifeSimulation/School/PoolParty';
 import PartnerMedicine from './LifeSimulation/PartnerMedicine';
 import BodyGrowth from './LifeSimulation/BodyGrowth';
-import { DEFAULT_LIFE_SIMULATION_STATE } from './constants/life-simulation';
 
 class LifeSimulation extends Module {
   public readonly casino = new Casino(this.core);
@@ -19,7 +18,7 @@ class LifeSimulation extends Module {
   public readonly partner_medicine = new PartnerMedicine(this.core);
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'LifeSimulation', DEFAULT_LIFE_SIMULATION_STATE);
+    super(core, 'LifeSimulation');
   }
 
   public override preInit(): void {

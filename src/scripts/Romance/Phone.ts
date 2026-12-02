@@ -65,19 +65,15 @@ export default function Phone(core: typeof maplebirch): void {
       reaction: Relationships.conversation,
       exchange: 'gift',
       questions: ['visit', 'invite', 'cancel_outing', 'flirt', 'chat'],
-      plan: () => {
-        const estate = V.Romance.sydney.estate;
-        if (estate.invited && sydney.available && estate.visit_day >= Time.days && estate.visit_met_day !== estate.visit_day && (estate.visit_day > Time.days || Time.hour !== 6)) return 'visit';
-      },
+      plan: () => sydney.visitChange.reminder,
       known: {
-        visit: () => V.Romance.sydney.estate.visit_day > Time.days || (sydney.estateVisitTonight && Time.hour !== 6 && V.Romance.sydney.estate.visit_met_day !== Time.days),
+        visit: () => sydney.visitChange.reminder === 'visit',
         flirt: () => V.sydneyromance === 1 && window.isLoveInterest('Sydney')
       },
       present: () => V.passage === 'Deadwood Reblooms Sirris Estate Hall' && sydney.available && V.sydneyromance === 1 && V.Romance.sydney.estate.invited && T.sydney_at_estate === true,
       incoming: () => {
         const estate = V.Romance.sydney.estate;
-        if (Time.hour !== 21 || !estate.invited || !sydney.estateVisitActive || estate.visit_met_day === Time.days || V.location === 'sirris_estate' || !sydney.available || V.sydneyromance !== 1)
-          return;
+        if (Time.hour !== 21 || sydney.visitChange.reminder !== 'visit' || !sydney.estateVisitActive || V.location === 'sirris_estate' || V.sydneyromance !== 1) return;
         const presence = sydney.estatePresence;
         if (presence.sydney) return { key: 'visit-' + estate.visit_day, line: presence.sirris ? 'papers' : 'gate' };
       },
@@ -89,10 +85,11 @@ export default function Phone(core: typeof maplebirch): void {
           if (corrupt) return night ? 'corrupt_night' : 'corrupt';
           return night ? 'pure_night' : 'pure';
         }
-        if (V.Romance.sydney.estate.visit_day > Time.days) return 'moved';
-        if (sydney.visitChange.held) return 'chores';
-        if (!sydney.estateVisitTonight) return 'later';
-        if (V.Romance.sydney.estate.visit_met_day === Time.days) return 'visited';
+        const reminder = sydney.visitChange.reminder;
+        if (reminder === 'visit_pending') return 'chores';
+        if (sydney.estateVisitTonight && V.Romance.sydney.estate.visit_met_day === Time.days) return 'visited';
+        if (reminder !== 'visit') return 'later';
+        if (!sydney.estateVisitTonight) return 'moved';
         if (!sydney.estateVisitActive) return 'tonight';
         return sydney.estatePresence.sydney ? 'home' : 'away';
       },

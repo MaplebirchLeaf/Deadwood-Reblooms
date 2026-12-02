@@ -46,6 +46,12 @@ import KylarCN from '@/assets/hint/CN/Romance/Kylar.md';
 import KylarEN from '@/assets/hint/EN/Romance/Kylar.md';
 import LostLambCN from '@/assets/hint/CN/Romance/LostLamb.md';
 import LostLambEN from '@/assets/hint/EN/Romance/LostLamb.md';
+import MasonCN from '@/assets/hint/CN/Romance/Mason.md';
+import MasonEN from '@/assets/hint/EN/Romance/Mason.md';
+import WrenCN from '@/assets/hint/CN/Romance/Wren.md';
+import WrenEN from '@/assets/hint/EN/Romance/Wren.md';
+import RemyCN from '@/assets/hint/CN/Romance/Remy.md';
+import RemyEN from '@/assets/hint/EN/Romance/Remy.md';
 import TempleCN from '@/assets/hint/CN/Temple.md';
 import TempleEN from '@/assets/hint/EN/Temple.md';
 import LifeSimulationCN from '@/assets/hint/CN/LifeSimulation.md';
@@ -56,6 +62,8 @@ import DynamicMusicCN from '@/assets/hint/CN/DynamicMusic.md';
 import DynamicMusicEN from '@/assets/hint/EN/DynamicMusic.md';
 import CountrysideCN from '@/assets/hint/CN/Countryside.md';
 import CountrysideEN from '@/assets/hint/EN/Countryside.md';
+import DarkfeatherShrineCN from '@/assets/hint/CN/DarkfeatherShrine.md';
+import DarkfeatherShrineEN from '@/assets/hint/EN/DarkfeatherShrine.md';
 import BirdTowerCN from '@/assets/hint/CN/BirdTower.md';
 import BirdTowerEN from '@/assets/hint/EN/BirdTower.md';
 import TransportCN from '@/assets/hint/CN/Transport.md';
@@ -85,6 +93,9 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
       { id: 'Whitney', title: ['Whitney', '惠特尼'], content: [WhitneyEN, WhitneyCN], subchapter: true },
       { id: 'Kylar', title: ['Kylar', '凯拉尔'], content: [KylarEN, KylarCN], subchapter: true },
       { id: 'LostLamb', title: ['Lost Lamb', '迷途羔羊'], content: [LostLambEN, LostLambCN], subchapter: true },
+      { id: 'Mason', title: ['Mason', '梅森'], content: [MasonEN, MasonCN], subchapter: true },
+      { id: 'Wren', title: ['Wren', '伦恩'], content: [WrenEN, WrenCN], subchapter: true },
+      { id: 'Remy', title: ['Remy', '雷米'], content: [RemyEN, RemyCN], subchapter: true },
       { id: 'MoreLoveInterestsAndNPCAvatars', title: ['Love interests and portraits', '更多恋人与社交栏头像'], content: [MoreLoveInterestsAndNPCAvatarsEN, MoreLoveInterestsAndNPCAvatarsCN] }
     ]
   },
@@ -122,6 +133,7 @@ const groups: { title: [string, string]; chapters: Chapter[] }[] = [
     title: ['Exploration and stories', '探索与剧情'],
     chapters: [
       { id: 'Countryside', title: ['Countryside', '田园纪事'], content: [CountrysideEN, CountrysideCN] },
+      { id: 'DarkfeatherShrine', title: ['Darkfeather Shrine', '黯羽神社'], content: [DarkfeatherShrineEN, DarkfeatherShrineCN] },
       { id: 'MoreTransformations', title: ['Transformations', '更多转化'], content: [MoreTransformationsEN, MoreTransformationsCN] },
       { id: 'BirdTower', title: ['Bird Tower', '高塔扩展'], content: [BirdTowerEN, BirdTowerCN] }
     ]

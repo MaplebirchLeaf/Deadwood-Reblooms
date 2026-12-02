@@ -39,7 +39,7 @@
   <<foodstufficon $Countryside.orchard.farm_contract.type>><<= $Countryside.orchard.farm_contract.amount>> · <<lanSwitch 'Unit price: ' '单价：'>><<printmoney $Countryside.orchard.farm_contract.price>><br>
   <<lanSwitch 'Due: ' '交货期限：'>><<set _contract_date to Time.startDate.addDays($Countryside.orchard.farm_contract.deadline)>><<= _contract_date.year>> / <<= _contract_date.month>> / <<= _contract_date.day>><br>
   <<lanSwitch 'Deposit back on delivery: ' '交齐后退押金：'>><<printmoney $Countryside.orchard.farm_contract.bond>><br>
-  <<set _contract_fruit_available to _contract_orchard.orderFruit($Countryside.orchard.farm_contract)>>
+  <<set _contract_fruit_available to _contract_orchard.inventory.forOrder($Countryside.orchard.farm_contract)>>
   <<if _contract_fruit_available gte $Countryside.orchard.farm_contract.amount>>
     <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the order (0:' + _contract_orchard.deliveryMinutes + ')', '交这批水果 (0:' + _contract_orchard.deliveryMinutes + ')'] 'Deadwood Reblooms Orchard Farm Contract Result'>>
       <<set _contract_minutes to maplebirch.get('Countryside').orchard.deliveryMinutes>>
@@ -116,7 +116,7 @@
       <<replace '#orchard-contract-quote'>>
         <<if _contract_quote>>
           <<lanSwitch 'Order value / deposit: ' '货款／押金：'>><<printmoney `_contract_quote.price * Number(_contract_amount)`>> / <<printmoney _contract_quote.bond>>
-          <<set _contract_can_send to Math.min(Number(_contract_amount), maplebirch.get('Countryside').orchard.spareFruit(_contract_fruit))>>
+          <<set _contract_can_send to Math.min(Number(_contract_amount), maplebirch.get('Countryside').inventory.balance(_contract_fruit).spare)>>
           <<if _contract_can_send lt Number(_contract_amount)>>
             <br><<language>>
               <<option 'EN'>>You have <<= _contract_can_send>> of the <<= Number(_contract_amount)>> fruit ready. If you take the order, you’ll have a week to find the rest.

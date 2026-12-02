@@ -22,21 +22,6 @@ export interface ShareholdersState {
 
 export default class Shareholders {
   public readonly terms;
-  public static readonly defaults: ShareholdersState = {
-    board: false,
-    treasury: 0,
-    policy: 'income',
-    next_meeting_day: 0,
-    last_dividend_day: -1,
-    last_dom_day: -1,
-    minutes: null,
-    placement_used: false,
-    offer: null,
-    transferred: 0,
-    project_spent: 0,
-    funded_stages: [],
-    project: null
-  };
 
   public constructor(private readonly company: Company) {
     this.terms = company.terms.governance;

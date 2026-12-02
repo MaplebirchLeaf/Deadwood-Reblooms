@@ -8,7 +8,6 @@ import Robin from './Romance/Robin';
 import Sydney from './Romance/Sydney';
 import Whitney from './Romance/Whitney';
 import Wren from './Romance/Wren';
-import { defaults } from './constants/romance';
 
 export default class Romance extends Module {
   public readonly desire = new Desire();
@@ -21,7 +20,7 @@ export default class Romance extends Module {
   public readonly kylar = new Kylar(this.core);
 
   public constructor(core: typeof maplebirch) {
-    super(core, 'Romance', defaults);
+    super(core, 'Romance');
   }
 
   public override preInit(): void {

@@ -1,5 +1,6 @@
 import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, salonBuyIns, type CardTrickState, type HoldemOptions } from '../../constants/casino';
+import templates from '../../StateTemplates';
 import type { PlayingCard } from './Blackjack';
 import { holdemRank, settlePots, type PokerPot } from './Poker';
 
@@ -32,24 +33,7 @@ export interface HoldemState {
   showdown: boolean;
 }
 
-export const DEFAULT_HOLDEM_STATE: HoldemState = {
-  trick: clone(DEFAULT_CARD_TRICK_STATE),
-  joined: false,
-  buy_in: DEFAULT_CASINO_OPTIONS.holdem.buyIns[0],
-  table_size: DEFAULT_CASINO_OPTIONS.holdem.seats[0],
-  button: 2,
-  phase: 'ready',
-  seats: [],
-  deck: [],
-  board: [],
-  current_bet: 0,
-  last_raise: 0,
-  pending: [],
-  pots: [],
-  fee: 0,
-  log: [],
-  showdown: false
-};
+export const DEFAULT_HOLDEM_STATE = templates.LifeSimulation.casino.holdem;
 
 type HoldemAction = 'fold' | 'check' | 'call' | 'raise' | 'allin';
 

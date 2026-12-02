@@ -3,6 +3,25 @@ import type Transport from '../Transport';
 export default class Companions {
   public constructor(private readonly transport: Transport) {}
 
+  /** 普通同行在离开停车处时退场，专用行程由各自的流程结算。 */
+  public enter(title: string): void {
+    const transport = this.transport;
+    const { state } = transport;
+    const trip = state.trip;
+    if (
+      !trip ||
+      trip.commute ||
+      trip.taxi ||
+      transport.core.get('Finance')?.realEstate.outings.travelling ||
+      title.startsWith('Deadwood Reblooms Transport') ||
+      title === 'Deadwood Reblooms Motor Insurance' ||
+      transport.catalog.point(title) === transport.vehicle?.point
+    )
+      return;
+    state.passengers = [];
+    trip.passengers = [];
+  }
+
   /** 普通随车名单绑定本次车辆，换车、中断和专用行程不会沿用。 */
   public get aboard(): string[] {
     const transport = this.transport;

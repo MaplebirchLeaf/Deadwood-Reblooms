@@ -1,4 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
+import templates from '../StateTemplates';
 import type Breakthroughs from '../Breakthroughs';
 
 type MirrorId = 'home' | 'farm' | 'tower' | 'temple' | 'sirris' | 'kylar';
@@ -8,8 +9,9 @@ class Deviancy {
   public constructor(private readonly breakthroughs: Breakthroughs) {}
 
   private get mirrors(): MirrorDiscovery {
-    const mirrors = (V.Breakthroughs.deviancy.mirrors ??= { home: false, property: {}, farm: false, tower: false, temple: false, sirris: false, kylar: false });
-    if (typeof mirrors.property !== 'object' || mirrors.property === null) mirrors.property = {};
+    const defaults = templates.Breakthroughs.deviancy.mirrors;
+    const mirrors = (V.Breakthroughs.deviancy.mirrors ??= clone(defaults));
+    if (typeof mirrors.property !== 'object' || mirrors.property === null) mirrors.property = clone(defaults.property);
     return mirrors;
   }
 

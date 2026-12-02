@@ -42,25 +42,6 @@ export default class Company {
   public readonly avery: CompanyAvery;
   public readonly suite = new CompanySuite(this);
   public readonly ascension = new CompanyAscension(this);
-  public static readonly defaults: CompanyState = {
-    name: null,
-    office: false,
-    rent_day: -1,
-    rent_arrears: 0,
-    last_day: -1,
-    completed: 0,
-    next_order_day: 0,
-    agreement: false,
-    policy: 'standard',
-    review_day: 0,
-    result: null,
-    staff: CompanyStaff.defaults,
-    shareholders: Shareholders.defaults,
-    avery: CompanyAvery.defaults,
-    suite: CompanySuite.defaults,
-    ascension: CompanyAscension.defaults,
-    contract: null
-  };
 
   public constructor(public readonly finance: Finance) {
     this.avery = new CompanyAvery(this);

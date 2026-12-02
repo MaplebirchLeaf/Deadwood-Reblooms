@@ -65,41 +65,6 @@ interface SchoolPolicyRequirements {
   leightonLove: number;
 }
 
-export const DEFAULT_SCHOOL_STATE: SchoolState = {
-  role: 'student',
-  attendance_exempt: false,
-  attendance_day: -1,
-  study_session_day: -1,
-  swimming: { coached_day: -1, requested_day: -1 },
-  council: { work_day: -1, work: null, rest_day: -1, study_day: -1, private_day: -1, private_with: null },
-  leighton_approval_day: -1,
-  bailey_signed: false,
-  student_support: 20,
-  staff_support: 20,
-  corruption: 0,
-  feedback: null,
-  duties: {
-    completed: 0,
-    last_day: -1,
-    target: null,
-    encounter: null
-  },
-  dress: {
-    active: 'uniform',
-    highest: 'uniform',
-    previous: 'uniform',
-    proposal: null,
-    route: 'none',
-    trial_until: 0,
-    cooldown_until: 0
-  },
-  clothes_stored: false,
-  locker_stored_at: 0,
-  locker_checked_day: -1,
-  locker_thefts: 0,
-  locker_missing: null
-};
-
 const DRESS_POLICIES: readonly SchoolDressPolicy[] = ['uniform', 'free', 'revealing', 'optionalNudity', 'nudeDay', 'mandatoryNudity'];
 
 // 制服政策按此顺序升级，highest 记录已保住的最高等级，active 可在一周试行后回退。
@@ -108,15 +73,6 @@ const POLICY_REQUIREMENTS: Record<SchoolDressPolicy, SchoolPolicyRequirements> =
 export const SCHOOL_STUDENT_ROSTER: readonly SchoolStudent[] = ['Robin', 'Sydney', 'Kylar', 'Whitney'];
 
 export const SCHOOL_CAMPUS_LOCATIONS: Record<SchoolStudent, readonly string[]> = schoolData.campusLocations;
-
-const DUTY_LOVE_CHANGES: Record<SchoolStudent, Record<SchoolDutyOutcome, number>> = schoolData.dutyLoveChanges;
-
-const DUTY_STANDING_CHANGES: Record<SchoolStudent, Record<SchoolDutyOutcome, readonly [number, number, number]>> = {
-  Robin: { enforce: [-1, 2, 0], mediate: [2, 0, -1], pressure: [-3, -1, 3], overlook: [0, -1, 1], inviteAccepted: [0, -1, 3], inviteRefused: [-1, 0, 1] },
-  Sydney: { enforce: [0, 2, 0], mediate: [2, 0, -1], pressure: [-2, -1, 3], overlook: [0, -1, 1], inviteAccepted: [-1, -1, 3], inviteRefused: [-1, 0, 1] },
-  Kylar: { enforce: [-2, 2, 0], mediate: [2, 0, -1], pressure: [-3, -1, 3], overlook: [0, -1, 1], inviteAccepted: [0, -1, 3], inviteRefused: [-2, 0, 1] },
-  Whitney: { enforce: [1, 2, 0], mediate: [1, 0, -1], pressure: [-2, -1, 3], overlook: [-1, -1, 1], inviteAccepted: [0, -2, 3], inviteRefused: [-1, 0, 1] }
-};
 
 class School {
   public readonly attendance = new Attendance();
@@ -344,10 +300,13 @@ class School {
 
   public finishDuty(outcome: SchoolDutyOutcome): boolean {
     const target = this.state.duties.target;
-    if (!this.canPerformDuty || !target || !this.isStudentAvailable(target) || !['enforce', 'mediate', 'pressure', 'overlook', 'inviteAccepted', 'inviteRefused'].includes(outcome)) return false;
+    if (!this.canPerformDuty || !target || !this.isStudentAvailable(target)) return false;
+    const effects = schoolData.dutyEffects[target];
+    if (!Object.hasOwn(effects, outcome)) return false;
+    const effect = effects[outcome];
 
     // 私下谈话的好感结算随各人的亲近或受伤状态变化。
-    let loveChange = DUTY_LOVE_CHANGES[target][outcome];
+    let loveChange = effect.love;
     if (outcome === 'mediate') {
       if (target === 'Robin' && C.npc.Robin.trauma >= 20) loveChange = 1;
       if (target === 'Sydney' && C.npc.Sydney.love >= 40 && C.npc.Sydney.corruption >= 30 && C.npc.Sydney.purity < 50) loveChange = 2;
@@ -361,7 +320,7 @@ class School {
       if (target === 'Whitney' && (C.npc.Whitney.love >= 25 || V.whitneyromance === 1)) loveChange = -4;
     }
 
-    this.adjustStanding(...DUTY_STANDING_CHANGES[target][outcome]);
+    this.adjustStanding(effect.student_support, effect.staff_support, effect.corruption);
 
     this.state.duties.completed += 1;
     this.state.duties.last_day = Time.days;

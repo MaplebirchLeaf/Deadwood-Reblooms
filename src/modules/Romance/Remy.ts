@@ -10,36 +10,36 @@ interface RemyPregnancyConversation {
   tested?: boolean;
 }
 
-class Remy {
-  public static readonly defaults = {
-    visits: 0,
-    dates: 0,
-    romance: false,
-    ended: false,
-    stockholm: 0,
-    syndrome: false,
-    last_meeting_day: -1,
-    last_daily_day: -1,
-    estate_day: -1,
-    last_gift_type: '',
-    gift_from_farm: false,
-    gift_followup_day: -1,
-    date_kind: 'walk',
-    date_topic_day: -1,
-    last_talk_day: -1,
-    last_gift_day: -1,
-    last_date_day: -1,
-    last_intimacy_day: -1,
-    intimacy_site: '',
-    pregnancy: {
-      records: {} as Record<number, RemyPregnancyConversation>,
-      id: -1,
-      test_id: -1,
-      origin: '',
-      location: ''
-    }
+export interface RemyState {
+  visits: number;
+  dates: number;
+  romance: boolean;
+  ended: boolean;
+  stockholm: number;
+  syndrome: boolean;
+  last_meeting_day: number;
+  last_daily_day: number;
+  estate_day: number;
+  last_gift_type: string;
+  gift_from_farm: boolean;
+  gift_followup_day: number;
+  date_kind: string;
+  date_topic_day: number;
+  last_talk_day: number;
+  last_gift_day: number;
+  last_date_day: number;
+  last_intimacy_day: number;
+  intimacy_site: string;
+  pregnancy: {
+    records: Record<number, RemyPregnancyConversation>;
+    id: number;
+    test_id: number;
+    origin: string;
+    location: string;
   };
+}
 
+class Remy {
   public constructor(private readonly core: typeof maplebirch) {}
 
   public preInit(): void {
@@ -54,7 +54,7 @@ class Remy {
     );
   }
 
-  public get state(): typeof Remy.defaults {
+  public get state(): RemyState {
     return V.Romance.remy;
   }
 
@@ -108,10 +108,10 @@ class Remy {
   }
 
   public get giftTypes(): string[] {
-    const orchard = this.core.get('Countryside')?.orchard;
+    const inventory = this.core.get('Countryside')?.inventory;
     return Object.keys(setup.foodstuff ?? {}).filter(type => {
       const data = setup.foodstuff[type];
-      return (data.category === 'dish' || data.category === 'fruit') && (orchard?.spareFruit(type) ?? V.foodstuff?.[type]?.amount ?? 0) > 0;
+      return (data.category === 'dish' || data.category === 'fruit') && (inventory?.balance(type).spare ?? V.foodstuff?.[type]?.amount ?? 0) > 0;
     });
   }
 

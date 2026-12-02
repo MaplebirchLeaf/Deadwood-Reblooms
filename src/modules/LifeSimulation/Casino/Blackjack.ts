@@ -32,28 +32,6 @@ export interface BlackjackState {
   intimacy_declined: boolean;
 }
 
-export const DEFAULT_BLACKJACK_STATE: BlackjackState = {
-  trick: clone(DEFAULT_CARD_TRICK_STATE),
-  venue: 'arcade',
-  property: null,
-  companion: null,
-  partner: null,
-  return_passage: 'Arcade',
-  deck: [],
-  player: [],
-  dealer: [],
-  partner_cards: [],
-  phase: 'ready',
-  result: null,
-  bet: DEFAULT_CASINO_OPTIONS.blackjack.bets[0],
-  paid: true,
-  wager: 'fun',
-  clothing: null,
-  stripped_seats: [],
-  match_lost_seats: [],
-  intimacy_declined: false
-};
-
 /** 沿用原版计分规则，A 先计 11，超出 21 时逐张改计 1。 */
 export function blackjackScore(cards: readonly PlayingCard[]): number {
   let score = 0,

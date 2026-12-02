@@ -1,14 +1,13 @@
+import seaData from '../../assets/transport/sea.json';
 import type Transport from '../Transport';
 import Random from '../DeadwoodReblooms/Random';
 import Facilities from './Sea/Facilities';
 
+const { courses, sailings, prices } = seaData;
+
 type Port = 'Mer Pier' | 'Beach';
-type Vessel = 'coastal-ferry' | 'cabin-launch' | 'ocean-liner';
+type Vessel = keyof typeof sailings;
 type Deck = 'rail' | 'saloon' | 'dance';
-const courses = {
-  headland: { cost: 18000, minutes: 45 },
-  bay: { cost: 42000, minutes: 120 }
-} as const;
 type Course = keyof typeof courses;
 
 export type PassingShipKind = 'zephyr' | 'smuggler' | 'merchant';
@@ -57,16 +56,10 @@ const companionNames: Record<string, string> = {
   Tsukihan: '月羽'
 };
 
-const sailings = {
-  'coastal-ferry': { fare: 600, minutes: 25 },
-  'cabin-launch': { fare: 250, minutes: 15 },
-  'ocean-liner': { fare: 12000, minutes: 100 }
-} as const;
-
 export default class Sea {
   public readonly sailings = sailings;
-  public readonly price = 1800000;
-  public readonly linerPrice = 240000000;
+  public readonly price = prices.berth;
+  public readonly linerPrice = prices.liner;
   public readonly courses = courses;
   public readonly facilities = new Facilities(this);
 
