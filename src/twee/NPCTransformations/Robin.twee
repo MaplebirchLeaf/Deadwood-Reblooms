@@ -1,0 +1,267 @@
+:: Deadwood Reblooms Robin Bird Widgets [widget]
+<<widget 'deadwood-reblooms-robin-bird'>>
+  <<set _robin_bird to maplebirch.get('NPCTransformations')?.robin, _bird_place to _args[0]>>
+  <<set _bird_scene to _robin_bird?.offer(_bird_place)>>
+  <<if _bird_scene>>
+    <<switch _bird_scene>>
+      <<case 'garden'>>
+        <<set _bird_label to _bird_place is 'song' ? ['Stay and listen with Robin (0:05)', '陪罗宾再听一会儿 (0:05)'] : ['Listen to the bird with Robin (0:05)', '和罗宾一起听鸟鸣 (0:05)'], _bird_target to 'Deadwood Reblooms Robin Garden Song'>>
+      <<case 'feather'>>
+        <<set _bird_label to _robin_bird.feather ? ['Show Robin a loose feather (0:05)', '给罗宾看一根羽毛 (0:05)'] : ['Talk about the birds outside (0:05)', '聊聊窗外的鸟 (0:05)'], _bird_target to 'Deadwood Reblooms Robin Feather Song'>>
+      <<case 'changes'>>
+        <<switch _robin_bird.level>>
+          <<case 1>><<set _bird_label to ['Ask about Robin’s cheek (0:05)', '问问罗宾脸颊怎么了 (0:05)']>>
+          <<case 3>><<set _bird_label to ['Ask about Robin’s collar (0:05)', '问问罗宾领口怎么了 (0:05)']>>
+          <<case 4>><<set _bird_label to ['Help Robin make room by the desk (0:05)', '帮罗宾腾点地方 (0:05)']>>
+          <<case 5>><<set _bird_label to ['Give Robin a hand with the chair (0:05)', '帮罗宾挪开椅子 (0:05)']>>
+        <</switch>>
+        <<set _bird_target to 'Deadwood Reblooms Robin Bird Changes'>>
+      <<case 'face'>><<set _bird_label to ['Look in the mirror with Robin (0:05)', '陪罗宾照照镜子 (0:05)'], _bird_target to 'Deadwood Reblooms Robin First Feather'>>
+      <<case 'wings'>><<set _bird_label to ['Close the door and hear Robin out (0:05)', '关上门听罗宾说 (0:05)'], _bird_target to 'Deadwood Reblooms Robin Wings'>>
+      <<case 'duet'>><<set _bird_label to ['Sing with Robin (0:05)', '和罗宾唱歌 (0:05)'], _bird_target to 'Deadwood Reblooms Robin Duet'>>
+    <</switch>>
+    <<capture _bird_place _bird_scene>>
+      <<if _bird_scene is 'feather' and _robin_bird.feather>>
+        <<birdicon 'feathers'>>
+      <<elseif _bird_scene is 'duet'>>
+        <<birdicon 'sing'>>
+      <<else>>
+        <<socialiseicon>>
+      <</if>>
+      <<lanLink _bird_label _bird_target>>
+        <<if maplebirch.get('NPCTransformations')?.robin.visit(_bird_place, _bird_scene)>>
+          <<if _bird_scene is 'duet'>><<stress -2>><<npcincr Robin trauma -1>><</if>><<pass 5>>
+        <</if>>
+      <</lanLink>><<if _bird_scene is 'duet'>><<lstress>><<lrtrauma>><</if>><br>
+    <</capture>>
+  <</if>>
+  <<if _bird_place is 'room' and _robin_bird?.canPreen>>
+    <<birdicon 'preen'>><<lanLink ['Preen each other (0:10)', '互相梳理羽毛 (0:10)']>>
+      <<if maplebirch.get('NPCTransformations')?.robin.preen()>>
+        <<pass 10>>
+        <<if !$nextPassage and !$nextPassageCheck>>
+          <<npcincr Robin lust 1>><<arousal 300>>
+          <<goto 'Deadwood Reblooms Robin Preen'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<glust>><<garousal>><br>
+  <</if>>
+  <<if _bird_place is 'room' and _robin_bird?.canPractice>>
+    <<set _flight_label to _robin_bird.canFly ? ['Watch Robin fly (0:15)', '去花园看罗宾飞 (0:15)'] : ['Practise gliding with Robin (0:15)', '陪罗宾练滑翔 (0:15)']>>
+    <<birdicon 'fly_down'>><<lanLink _flight_label>>
+      <<if maplebirch.get('NPCTransformations')?.robin.practice()>>
+        <<pass 15>>
+        <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Robin Bird Flight'>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Garden Song
+<<effects>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    <<if $harpy gte 6>>
+      "I liked the last bit," Robin whispers. The bird turns its head at <<his>> voice without leaving <<his>> hand.
+    <<else>>
+      You sit beside Robin and listen. The bird leaves a long gap between two calls. An answer comes from the gutter. Robin looks up. "I thought it was doing both."
+    <</if>>
+    <br><br>
+    The bird shifts its feet. Robin smiles at you, careful not to move <<his>> hand. "I could sit here all day."
+  <<option 'CN'>>
+    <<if $harpy gte 6>>
+      “最后那几声真好听。”罗宾小声说。小鸟偏了偏脑袋，还站在<<his>>手上。
+    <<else>>
+      你在罗宾身边坐下来。小鸟叫了一声，隔了好一会儿，檐沟那头才传来回应。罗宾抬起头。“我还以为两声都是它叫的。”
+    <</if>>
+    <br><br>
+    小鸟换了个站姿。罗宾一动不动，只冲你笑了笑。“我能在这儿坐上一整天。”
+<</language>><br><br>
+<<lanLink ['Next', '继续'] 'Robin Bird Visit End'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Feather Song
+<<effects>><<npc Robin>><<person1>>
+<<set _robin_bird to maplebirch.get('NPCTransformations')?.robin>>
+<<language>>
+  <<option 'EN'>>
+    <<if _robin_bird?.feather>>
+      Robin turns the feather over, then gives it back. "The ones under my window are much smaller. I thought one of them was stuck on the sill yesterday. It just sat there till I moved."
+    <<elseif _robin_bird?.player is 'raven'>>
+      You tell Robin how the crows answer one another. <<He>> sets down <<his>> pencil. "Is that how they find each other? There's one on the roof that waits till I shut the door before it calls."
+    <<else>>
+      You tell Robin you've been noticing birds more often lately. <<He>> puts <<his>> pencil down. "So you hear the one at the gutter too? It's usually here before anyone's up."
+    <</if>>
+    <br><br>
+    <<He>> opens the window a little. You sit with Robin until the birds go quiet.
+  <<option 'CN'>>
+    <<if _robin_bird?.feather>>
+      罗宾把羽毛翻过来看看，又还给你。“我窗台底下那些小得多。昨天有一只停在窗沿，我还以为它的脚卡住了。我一动，它就飞了。”
+    <<elseif _robin_bird?.player is 'raven'>>
+      你说起渡鸦会怎么应和同伴的叫声。罗宾放下笔。“它们是这么找彼此的吗？屋顶上那只总要等我关了门才叫。”
+    <<else>>
+      你跟罗宾说，最近在路上总会多留意几声鸟叫。<<He>>放下笔。“檐沟那只你也听得见？它总是天还没亮透就来了，那会儿大家都还没起呢。”
+    <</if>>
+    <br><br>
+    罗宾把窗推开一条缝。你们一起坐着，直到外面的鸟安静下来。
+<</language>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin Bird Changes
+<<effects>><<npc Robin>><<person1>>
+<<switch maplebirch.get('NPCTransformations')?.robin.seen>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        Robin is rubbing <<his>> cheek. "It tickles. I thought I'd got something on my face." <<He>> turns towards the window so you can look. You can't see anything there.
+        <br><br>
+        Robin puts <<his>> hand down. Before long, <<he>> reaches up to rub the same spot again.
+      <<option 'CN'>>
+        罗宾揉着脸颊。“这里有点痒。我还以为脸上粘了东西。”<<He>>把脸转向窗边，让你借光瞧瞧。你什么也没看见。
+        <br><br>
+        罗宾放下手，过了一会儿又忍不住揉起了原来那块地方。
+    <</language>>
+  <<case 3>>
+    <<language>>
+      <<option 'EN'>>
+        Robin has undone the top button of <<his>> shirt. <<He>> pulls the collar to one side. "Can you see anything here? The seam's been bothering me all week."
+        <br><br>
+        You see a faint mark where the collar rubs. You turn it out a little. Robin drops <<his>> shoulders. "Oh. That's better."
+      <<option 'CN'>>
+        罗宾解开了衬衫最上面那颗扣子。<<He>>把衣领往旁边拉了拉。“你能看看这儿吗？这道缝蹭了我一个礼拜。”
+        <br><br>
+        衣领蹭出了一道浅印。你帮罗宾把领口往外翻了翻。<<He>>的肩膀松了下来。“这就舒服多了。”
+    <</language>>
+  <<case 4>>
+    <<language>>
+      <<option 'EN'>>
+        You move the chair out from under the desk. Robin sits sideways. A feathered tail slides clear of the chair back. Down sticks out over the collar <<he>> gave up buttoning.
+        <br><br>
+        "I've got a needle somewhere," Robin says, reaching for a drawer. "I'll try letting out the seam on something old before I touch my uniform."
+      <<option 'CN'>>
+        你把椅子从桌子底下拉出来。罗宾侧身坐下，尾羽从椅背边上滑出来。那件一直敞着领口的衣服上，还冒出一圈绒羽。
+        <br><br>
+        “我记得还有根缝衣针。”罗宾伸手去拉抽屉。“先找件旧衣服放一放缝吧，校服可不敢拿来练。”
+    <</language>>
+  <<case 5>>
+    <<language>>
+      <<option 'EN'>>
+        Robin has pulled the chair clear of the desk again. This time <<he>> sits with <<his>> back to the seat. "It's between my shoulders now. I keep waking up when I roll over."
+        <br><br>
+        <<He>> reaches over one shoulder, stops, and puts <<his>> hand down. "Leave it for a bit? I can still finish this without scratching."
+      <<option 'CN'>>
+        罗宾又把椅子从桌边挪开了。这回<<he>>反坐着，背后空出一块。“现在是两边肩胛骨中间痒，一翻身就醒。”
+        <br><br>
+        <<He>>伸手够了一下，又把手放下。“先缓一缓吧。我还能忍着不挠，把这页写完。”
+    <</language>>
+<</switch>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin First Feather
+<<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Robin tips the mirror towards the light. <<His>> eyes catch it, brighter than you remember. A row of fine feathers has grown along the cheekbone.
+    <br><br>
+    "I thought I had fluff stuck to me." <<He>> touches one with the tip of a finger. "Good thing I didn't keep pulling at it."
+  <<option 'CN'>>
+    罗宾把镜子朝亮处转了转。<<His>>眼睛映着光，比你记得的更亮。颧骨边贴着一小排细羽。
+    <br><br>
+    “我还当是粘上了什么绒毛。”<<He>>用指尖碰了碰其中一根。“还好我后来没接着拔。”
+<</language>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin Wings
+<<effects>><<npc Robin>><<person1>>
+<<set _robin_bird to maplebirch.get('NPCTransformations')?.robin>>
+<<language>>
+  <<option 'EN'>>
+    "It got caught in the blanket last night." Robin turns sideways. A folded wing shifts as <<he>> moves away from the bed. "I tried getting it back in, and the other one came out instead."
+    <br><br>
+    "Just here, with the door shut, all right?" <<He>> draws the chair away from the wall.
+    <<if _robin_bird?.wings>>
+      "Show me where yours fold first?" You turn so Robin can watch. <<He>> tries it slowly, one side at a time.
+    <<else>>
+      "Could you hold the mirror there? I want to see what happens when I move." <<He>> tries it slowly, one side at a time.
+    <</if>>
+  <<option 'CN'>>
+    “昨晚有一只挂在毯子里了。”罗宾侧过身，离开床边时，一只收拢的翅膀也跟着动了一下。“我想把它收回去，另一只倒先支开了。”
+    <br><br>
+    “就在屋里试吧，把门关好，行吗？”<<He>>把椅子从墙边拉开。
+    <<if _robin_bird?.wings>>
+      “能让我看看你先往哪儿收吗？”你侧过身给罗宾看。<<He>>慢慢学着试，一边一边地收拢。
+    <<else>>
+      “镜子能帮我拿在那儿吗？我想看看自己一动，它们会怎么动。”<<He>>放慢动作，一边一边地试。
+    <</if>>
+<</language>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin Duet
+<<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Robin starts singing quietly. You know the tune and join in on the next line.
+    <br><br>
+    When the song ends, Robin lets out a breath and leans against you. "Can we sit here a little longer?"
+  <<option 'CN'>>
+    罗宾轻声唱了起来。你认得这个调子，下一句便跟着唱了。
+    <br><br>
+    歌唱完了，罗宾舒了口气，靠在你身上。“再坐一会儿，好吗？”
+<</language>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin Preen
+<<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Robin sits beside you and offers you a wing. “Gently, all right? I can feel everything near the shoulder.”
+    <br><br>
+    You find a feather caught beneath its neighbour and ease it free. Robin's wing gives a little shiver. <<He>> looks up at you. “My turn?”
+    <br><br>
+    You nod and lift your wing into <<his>> hands. When Robin's fingers brush the same spot on you, you catch <<his>> sleeve. <<He>> pauses until you lean into the touch. By the time you're done, your wings have folded over Robin's. The room has gone very quiet.
+  <<option 'CN'>>
+    罗宾挨着你坐下，把一边的翅膀递过来。“轻一点，好吗？靠近肩膀那儿，一碰我就知道。”
+    <br><br>
+    你找到一根卡在底下的羽毛，慢慢把它拨顺。罗宾的翅膀抖了一下。<<He>>抬眼看你。“轮到我了？”
+    <br><br>
+    你点点头，把翅膀抬到<<his>>手里。罗宾碰到你同一处地方时，你攥住了<<his>>袖口。<<He>>等你主动靠近，才继续替你理顺羽毛。等你们理完，两双翅膀已经叠在一起。屋里静得只听得见彼此的呼吸。
+<</language>><br><br>
+<<lanLink ['Back to Robin', '回到罗宾身边'] "Robin's Room Entrance">><</lanLink>>
+
+:: Deadwood Reblooms Robin Bird Flight
+<<set $location to 'home', $outside to 1>><<effects>><<npc Robin>><<person1>>
+<<switch maplebirch.get('NPCTransformations')?.robin.flights>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        Robin hops down from the low garden wall with <<his>> wings spread. <<He>> lands in the grass, a little farther out than either of you expected.
+        <br><br>
+        "Did you see that? I had time to think about putting my feet down."
+      <<option 'CN'>>
+        罗宾张开翅膀，从花园的矮墙上跳下来。<<He>>落在草地上，比你们想的都远了些。
+        <br><br>
+        “你看见了吗？我居然还来得及想想脚该往哪儿放。”
+    <</language>>
+  <<case 2>>
+    <<language>>
+      <<option 'EN'>>
+        This time Robin banks away from the flowerbed before touching down. The first step on the grass comes out as a little skip.
+        <br><br>
+        "I told you I'd miss the tulips." <<He>> looks over <<his>> shoulder. One of the tulips is still swaying. "Mostly."
+      <<option 'CN'>>
+        这回罗宾在落地前绕开了花坛，脚一沾草地，还小跳了一下。
+        <br><br>
+        “我说了能避开郁金香吧。”<<He>>回头看了看。有一朵还在晃。“差不多。”
+    <</language>>
+  <<default>>
+    <<language>>
+      <<option 'EN'>>
+        Robin takes off from the grass this time. <<He>> makes it around the whole garden before landing a few steps from you.
+        <br><br>
+        "I could see in through my window," <<he>> says, a little out of breath. "I left my lamp on again."
+      <<option 'CN'>>
+        这回罗宾直接从草地上飞了起来。<<He>>绕过整个花园，落在离你几步远的地方。
+        <br><br>
+        “刚才从上面能看进我的窗户，”<<he>>还在喘气。“我又忘关灯了。”
+    <</language>>
+<</switch>><br><br>
+<<lanLink ['Next', '继续'] 'Garden'>><<endevent>><</lanLink>>

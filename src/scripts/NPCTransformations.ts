@@ -13,7 +13,31 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
   );
 
   maplebirch.tool.inject({
+    locationPassage: {
+      'Robin Bird Visit': [
+        {
+          src: '<<if $harpy gte 6>>',
+          applybefore: '<<deadwood-reblooms-robin-bird "garden">>',
+          expected: 1
+        }
+      ],
+      'Robin Bird Visit Sing': [
+        {
+          srcmatch: /<<link (?=\[\[[^|\]\r\n]+\|Robin Bird Visit End\]\]>>)/,
+          applybefore: '<<deadwood-reblooms-robin-bird "song">>',
+          expected: 1
+        }
+      ]
+    },
     widgetPassage: {
+      'Widgets Robin': [
+        { src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-robin-bird "room">>', expected: 1 },
+        {
+          srcmatch: /\|Robin Harpy\]\]>>(?=\s*<<pass 20>>)/g,
+          applyafter: '<<if maplebirch.get("NPCTransformations")?.robin.sing()>><<npcincr Robin trauma -1>><</if>>',
+          expected: 2
+        }
+      ],
       'Widgets Temple': [
         {
           // 共同行为在点击并完成祈祷后才结算，保留原版事件与时间优先级。

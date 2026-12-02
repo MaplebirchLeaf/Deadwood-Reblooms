@@ -1,14 +1,18 @@
+import Robin from './NPCTransformations/Robin';
 import Sydney from './NPCTransformations/Sydney';
 
 export default class NPCTransformations {
-  private readonly sydney: Sydney;
+  public readonly robin: Robin;
+  public readonly sydney: Sydney;
 
   public constructor(private readonly core: typeof maplebirch) {
+    this.robin = new Robin(core);
     this.sydney = new Sydney(core);
   }
 
   public preInit(): void {
     const { core } = this;
+    this.robin.preInit();
     this.sydney.preInit();
     core.npc.Transformation.add('Gwylan', 'fox', {
       levels: [1],
