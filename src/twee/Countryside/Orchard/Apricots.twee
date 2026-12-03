@@ -23,19 +23,19 @@
 
 <<widget 'deadwood-reblooms-orchard-apricot-handover'>>
   <<set _apricot_orchard to maplebirch.get('Countryside').orchard>>
-  <<if !_apricot_orchard.canShareApricots>><<exit>><</if>>
+  <<if !_apricot_orchard.shop.canShare>><<exit>><</if>>
   <div id='deadwood-reblooms-apricot-handover'>
     <<if !$Countryside.orchard.apricot_credit>>
       <<lanSwitch 'Robin turns one of your apricots over. "Does that mark go all the way in?" You show Robin where the skin has rubbed. "Oh, good. No one looks at the skin once it’s in a glass."' '罗宾把一颗杏子翻过来。“这道印子伤到里头了吗？”你指给罗宾看，只有皮蹭破了一点。“那就好。做成果汁，谁还看得见果皮。”'>>
     <<else>>
       <<lanSwitch 'Robin holds up the empty pitcher. "Another batch? I washed it out this morning."' '罗宾举起空壶。“再做一壶？我早上刚洗过。”'>>
     <</if>><br>
-    <<if _apricot_orchard.apricotShortage gt 0>>
-      <span class='red'><<lanSwitch 'You would still need ' '匀出这三颗后，还差 '>> <<print _apricot_orchard.apricotShortage>><<lanSwitch ' for Alex’s order after this.' ' 颗才能交齐艾利克斯的订单。'>></span><br>
+    <<if _apricot_orchard.shop.shortage gt 0>>
+      <span class='red'><<lanSwitch 'You would still need ' '匀出这三颗后，还差 '>> <<print _apricot_orchard.shop.shortage>><<lanSwitch ' for Alex’s order after this.' ' 颗才能交齐艾利克斯的订单。'>></span><br>
     <</if>>
     <<foodstufficon 'deadwood_reblooms_apricot'>><<lanLink ['Give Robin three apricots (0:05)', '分三颗杏子给罗宾 (0:05)']>>
       <<set _apricot_first_batch to !$Countryside.orchard.apricot_credit>>
-      <<if maplebirch.get('Countryside').orchard.shareApricots()>>
+      <<if maplebirch.get('Countryside').orchard.shop.share()>>
         <<pass 5>>
         <<if $passage is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-apricot-handover'>>
@@ -49,7 +49,7 @@
         <</if>>
       <</if>>
     <</lanLink>><br>
-    <<if _apricot_orchard.apricotShortage gt 0>>
+    <<if _apricot_orchard.shop.shortage gt 0>>
       <<refuseicon>><<lanLink ['Keep the apricots for Alex’s order', '把杏子留给艾利克斯的订单']>>
         <<replace '#deadwood-reblooms-apricot-handover'>>
           <<lanSwitch 'Robin puts the fruit back in your bag. "Oh, Alex is expecting those? Keep them. I’ll put the pitcher away."' '罗宾把果子放回你的包里。“哦，艾利克斯等着收呢？那你留着吧。我先把壶收起来。”'>><br><br>
@@ -99,7 +99,7 @@
     <<for _apricot_credit, _apricot_label range { farm: ['Put the farm on the menu (0:05)', '在菜单上写下农场的名字 (0:05)'], shop: ['Keep the menu as it is', '菜单照旧'] }>>
       <<capture _apricot_credit>>
         <<icon 'orchard/apricot-board.png'>><<lanLink _apricot_label>>
-          <<if $Countryside.orchard.apricot_credit is 'ready' and maplebirch.get('Countryside').orchard.canSupplyRobin and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+          <<if $Countryside.orchard.apricot_credit is 'ready' and maplebirch.get('Countryside').orchard.shop.open and !$nextPassage and !$nextPassageCheck and !$eventforced>>
             <<set $Countryside.orchard.apricot_credit to _apricot_credit>>
             <<if _apricot_credit is 'farm'>><<npcincr Robin love 1>><<pass 5>><</if>>
             <<if $passage is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck>>

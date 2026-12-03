@@ -18,6 +18,7 @@ interface OrchardSpeciesData {
 
 /** 树种配置集中管理，食品键沿用原版。界面、采收和贴图均读取这张表。 */
 export const species = data as Record<OrchardSpecies, OrchardSpeciesData>;
+export const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
 export const harvestTiers = rules.harvestTiers;
 export const soilMultipliers = rules.soilMultipliers;
 export const offSeasonYieldMultiplier = rules.offSeasonYieldMultiplier;

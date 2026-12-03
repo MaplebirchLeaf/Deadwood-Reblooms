@@ -30,7 +30,7 @@
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-orchard-trade-ledger'>>
 <<set _orchard to maplebirch.get('Countryside')?.orchard>>
 <<if $Countryside.orchard.site is 'farm'>>
-  <<if _orchard.canDeliver>>
+  <<if _orchard.market.receiving>>
     <<npc Alex>><<person1>>
     <<language>>
       <<option 'EN'>>
@@ -43,12 +43,12 @@
       The farm pays less per fruit than the market. Still taking today:
       <<option 'CN'>>
       农场收得比集市便宜。今天还能收：
-    <</language>><<= _orchard.deliveryRemaining>><br>
+    <</language>><<= _orchard.market.remaining()>><br>
   <<else>>
     <<lanSwitch 'The farm isn\'t taking deliveries right now.' '农场现在不收货，晚点再来吧。'>><br>
   <</if>>
 <</if>>
-<<set _orchard_keep to {}, _orchard_stock to _orchard.stock>>
+<<set _orchard_keep to {}, _orchard_stock to _orchard.market.stock()>>
 <<if !_orchard_stock.length>>
   <<lanSwitch 'There is no fruit in stock.' '果箱里没有存货。'>><br>
 <</if>>
@@ -77,14 +77,14 @@
       <</if>>
       <<run Dynamic.render('deadwood-reblooms-orchard-trade-ledger')>>
     <</lanLink>><br>
-    <<if _orchard.canDeliver and _orchard.deliveryRemaining gt 0 and _fruit.spare gt 0>>
+    <<if _orchard.market.receiving and _orchard.market.remaining() gt 0 and _fruit.spare gt 0>>
       <<lanSwitch 'Price per fruit: ' '每个收购价：'>><<printmoney _fruit.price>><br>
-      <<set _deliver_amount to Math.min(_fruit.spare, _orchard.deliveryRemaining)>>
+      <<set _deliver_amount to Math.min(_fruit.spare, _orchard.market.remaining())>>
       <<capture _deliver_amount>>
-        <<icon 'orchard/dispatch.png'>><<lanLink ['Sell to the farm (0:' + _orchard.deliveryMinutes + ')', '卖给农场 (0:' + _orchard.deliveryMinutes + ')']>>
+        <<icon 'orchard/dispatch.png'>><<lanLink ['Sell to the farm (0:' + _orchard.market.minutes + ')', '卖给农场 (0:' + _orchard.market.minutes + ')']>>
           <<set _delivery_passage to maplebirch.passage.title>>
-          <<if maplebirch.get('Countryside').orchard.deliver(_fruit.type, _deliver_amount)>>
-            <<set _delivery_minutes to maplebirch.get('Countryside').orchard.deliveryMinutes>>
+          <<if maplebirch.get('Countryside').orchard.market.deliver(_fruit.type, _deliver_amount)>>
+            <<set _delivery_minutes to maplebirch.get('Countryside').orchard.market.minutes>>
             <<pass _delivery_minutes>><<updatesidebarmoney>>
             <<if maplebirch.passage.title is _delivery_passage>>
               <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<run updateMoment()>><</if>>
@@ -114,7 +114,7 @@
   <</if>>
   — <<foodstufficon _sale.type>><<= _sale.amount>> — <<printmoney _sale.income>><br>
 <</for>>
-<<if $Countryside.orchard.site is 'farm' and _orchard.canDeliver>>
+<<if $Countryside.orchard.site is 'farm' and _orchard.market.receiving>>
   <br><<icon 'orchard/contract.png'>><<lanLink ['Discuss a bulk order', '商量整批交货'] 'Deadwood Reblooms Orchard Farm Contract'>><</lanLink>><br>
 <</if>>
 <</deadwood-reblooms-dynamicblock>>

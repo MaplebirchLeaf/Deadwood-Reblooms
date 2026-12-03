@@ -64,7 +64,7 @@ export default class RobinShop extends Shared {
           this.staffSales -
           this.staffWages +
           this.facade.flowers.salesEstimate +
-          (this.core.get('Countryside')?.orchard.freshSupplySales ?? 0) +
+          (this.core.get('Countryside')?.orchard.shop.extraSales ?? 0) +
           (this.core.get('Countryside')?.orchard.winery.shopSalesEstimate ?? 0) +
           (this.state.shop_popcorn ? 150 : 0) +
           (this.state.shop_balloons ? 75 : 0)

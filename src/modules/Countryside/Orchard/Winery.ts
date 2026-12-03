@@ -113,7 +113,7 @@ export default class Winery {
       !V.nextPassage &&
       !V.nextPassageCheck &&
       this.orchard.core.passage.title === 'Deadwood Reblooms Orchard Robin Wine' &&
-      this.orchard.canSupplyRobin &&
+      this.orchard.shop.open &&
       this.shopStock + terms.shopSupplyQuantity <= terms.shopStockLimit
     );
   }

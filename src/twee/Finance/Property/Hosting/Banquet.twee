@@ -22,7 +22,7 @@
     <<getouticon>><<lanLink ['Return', '返回'] _banquet.returnPassage>><<run _banquet.close(true)>><</lanLink>><<exit>>
   <</if>>
   <<run maplebirch.get('Finance').realEstate.enter()>><<effects>>
-  <<set _departed to _banquet.check(), _seated to _banquet.seated>>
+  <<set _departed to _banquet.guests.check(), _seated to _banquet.guests.seated>>
   <<if _banquet.state.stage is 'reception'>>
     <<set _absent to _banquet.state.accepted.filter(name => !_banquet.state.arrived.includes(name))>>
     <<if _absent.length>>
@@ -52,7 +52,7 @@
 <<widget 'deadwood-reblooms-banquet-plan'>>
   <<set $_banquet to maplebirch.get('Finance').realEstate.banquet>>
   <<set $_formal to $_banquet.state.formal>>
-  <<lanSwitch 'Guests: ' '宾客：'>><<print $_banquet.state.invited.length>> / <<print $_banquet.capacity>><br>
+  <<lanSwitch 'Guests: ' '宾客：'>><<print $_banquet.state.invited.length>> / <<print $_banquet.guests.capacity>><br>
   <<lanSwitch 'Estimated food and service: ' '预计餐食与服务：'>><<printmoney $_banquet.cost>><br>
   <<language>>
     <<option 'EN'>>
@@ -68,18 +68,19 @@
     <<set _banquet_failed to false>>
     <<run Dynamic.render('deadwood-reblooms-banquet-plan')>>
   <</lanLink>> | <span class='gold'><<if $_formal>><<lanSwitch 'Reception supper' '商务晚宴'>><<else>><<lanSwitch 'Home supper' '家常晚餐'>><</if>></span><br><br>
-  <<for $_name range $_banquet.candidates>>
+  <<set $_candidates to $_banquet.guests.list>>
+  <<for $_name range $_candidates>>
     <<capture $_name>>
       <<socialiseicon>>
       <<lanLink [lanSwitch('Invite ', '邀请') + maplebirch.auto($_name), lanSwitch('Invite ', '邀请') + maplebirch.auto($_name)]>>
-        <<run maplebirch.get('Finance').realEstate.banquet.invite($_name)>>
+        <<run maplebirch.get('Finance').realEstate.banquet.guests.invite($_name)>>
         <<set _banquet_failed to false>>
         <<run Dynamic.render('deadwood-reblooms-banquet-plan')>>
       <</lanLink>>
       <<if $_banquet.state.invited.includes($_name)>> <span class='green'>(<<lanSwitch 'on the guest list' '已列入宾客名单'>>)</span><</if>><br>
     <</capture>>
   <</for>>
-  <<if $_banquet.candidates.length is 0>>
+  <<if $_candidates.length is 0>>
     <<language>>
       <<option 'EN'>>
         You have no one to send a personal invitation to yet. Housemates and people you have actually met through your work can join the list.
@@ -506,7 +507,7 @@
       最后一位来客拿起外套。你关上门，将街上的声音留在外面，回头看向用过的餐盘。房子又只是你的家了。
   <</language>>
 <</if>><br><br>
-<<for _guest range _banquet.seated>>
+<<for _guest range _banquet.guests.seated>>
   <<deadwood-reblooms-banquet-departure _guest>>
 <</for>>
 <<if _banquet.staff('housekeeper')>>

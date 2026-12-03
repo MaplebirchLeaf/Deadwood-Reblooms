@@ -1,0 +1,137 @@
+import type Finance from '../../Finance';
+import { fruitTypes, type OrchardFruit } from './Species';
+import type Orchard from '../Orchard';
+import trade from '../../../assets/countryside/orchard/trade.json';
+
+export default class Market {
+  public readonly haulFee = trade.haulFee;
+
+  public constructor(private readonly orchard: Orchard) {}
+
+  public get available(): boolean {
+    return (
+      !V.statFreeze &&
+      !V.replayScene &&
+      V.exposed <= 0 &&
+      V.stress < V.stressmax &&
+      V.combat !== 1 &&
+      !V.worn.face.type.includes('gag') &&
+      !window.pcAreArmsBound('both') &&
+      (this.orchard.available('farm') || this.orchard.available('temple') || this.orchard.available('shrine'))
+    );
+  }
+
+  public get canMeetRegular(): boolean {
+    return V.location === 'market' && Time.hour < 21 && Time.dayState !== 'night' && this.available && this.orchard.state.regular_day !== Time.days;
+  }
+
+  public get regularStock() {
+    const displayed = this.stock().filter(item => item.spare >= 5 && V.foodstuff[item.type].marketStall !== false);
+    const preferred = displayed.find(item => item.type === this.orchard.state.regular_favourite);
+    return this.orchard.state.regular_visits >= 3 && preferred ? [preferred] : displayed;
+  }
+
+  public sellRegular(type: OrchardFruit): boolean {
+    const state = this.orchard.state;
+    if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Regular' || !this.canMeetRegular || !V.per_npc?.deadwood_orchard_regular) return false;
+    const item = this.regularStock.find(item => item.type === type);
+    if (!item) return false;
+    const price = setup.foodstuff[type]?.shop?.sell_price;
+    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return false;
+    const income = Math.round(price) * 5;
+    V.foodstuff[type].amount -= 5;
+    state.regular_day = Time.days;
+    state.regular_visits++;
+    state.regular_favourite ??= type;
+    this.record(type, 5, income, 'market');
+    return true;
+  }
+
+  public record(type: OrchardFruit, amount: number, income: number, source: 'farm' | 'shop' | 'market' | 'haul', day = Time.days): void {
+    const state = this.orchard.state;
+    if (source !== 'haul') this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${income} '${source}'>>`);
+    state.sales_income += income;
+    state.sales.push({ day, source, type, amount, income });
+    if (state.sales.length > trade.ledgerEntries) state.sales.shift();
+  }
+
+  /** 直接读取原版食品库存，野外采摘与果园收成都可交货。 */
+  public stock(day = Time.days) {
+    return fruitTypes.flatMap(type => {
+      const balance = this.orchard.inventory.balance(type, day);
+      const price = setup.foodstuff[type]?.shop?.sell_price;
+      if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
+      return [{ type, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), ...balance }];
+    });
+  }
+
+  public get receiving(): boolean {
+    return (
+      ['Deadwood Reblooms Orchard Trade', 'Deadwood Reblooms Orchard Farm Contract'].includes(this.orchard.core.passage.title) &&
+      V.location === 'alex_farm' &&
+      this.orchard.state.site === 'farm' &&
+      this.orchard.available('farm') &&
+      this.orchard.canWork &&
+      !this.orchard.farmInterrupted &&
+      V.farm_work?.alex === 'admin'
+    );
+  }
+
+  public remaining(day = Time.days): number {
+    return Math.max(0, trade.bulkDailyLimit - (this.orchard.state.sold_day === day ? this.orchard.state.sold_today : 0));
+  }
+
+  public get minutes(): number {
+    return this.orchard.state.orders_completed >= 3 && this.orchard.state.contracts_completed >= 3 ? 20 : trade.deliveryMinutes;
+  }
+
+  /** 每日收购量有限，只交付超出保留数量的库存，不自动卖掉玩家的水果。 */
+  public deliver(type: OrchardFruit, amount: number): boolean {
+    const state = this.orchard.state;
+    if (!this.receiving || !Number.isSafeInteger(amount) || amount < 1 || amount > this.remaining()) return false;
+    const item = this.stock().find(item => item.type === type);
+    if (!item || amount > item.spare) return false;
+    const income = item.price * amount;
+    if (!Number.isSafeInteger(income)) return false;
+    V.foodstuff[type].amount -= amount;
+
+    if (state.sold_day !== Time.days) {
+      state.sold_day = Time.days;
+      state.sold_today = 0;
+    }
+    state.sold_today += amount;
+    this.record(type, amount, income, 'farm');
+    if (state.alex_delivery_day !== Time.days) {
+      state.alex_delivery_day = Time.days;
+      this.orchard.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 1>>');
+    }
+    return true;
+  }
+
+  /** 早班运走可售余量，扣下当趟运费后再把余款存进银行。 */
+  public haul(day: number, finance: Finance): { amount: number; income: number } | undefined {
+    const state = this.orchard.state;
+    let remaining = this.remaining(day);
+    const cargo = this.stock(day)
+      .filter(item => item.type !== 'blood_lemon')
+      .flatMap(item => {
+        const amount = Math.min(item.spare, remaining);
+        remaining -= amount;
+        return amount > 0 ? [{ ...item, amount }] : [];
+      });
+    const income = cargo.reduce((total, item) => total + item.amount * item.price, 0) - this.haulFee;
+    if (!(income > 0)) return;
+    if (state.sold_day !== day) {
+      state.sold_day = day;
+      state.sold_today = 0;
+    }
+    for (const item of cargo) {
+      V.foodstuff[item.type].amount -= item.amount;
+      state.sold_today += item.amount;
+      this.record(item.type, item.amount, item.price * item.amount, 'haul', day);
+    }
+    finance.creditBankPennies(income);
+    state.haul_expenses = (state.haul_expenses ?? 0) + this.haulFee;
+    return { amount: cargo.reduce((total, item) => total + item.amount, 0), income };
+  }
+}

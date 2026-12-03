@@ -43,7 +43,7 @@ export default function scene(core: MaplebirchCore, name: string): string | unde
   if (!title.startsWith('Deadwood Reblooms Property ')) return;
   if (title.startsWith('Deadwood Reblooms Property Banquet ')) {
     const banquet = estate?.banquet;
-    if (!banquet?.active || !banquet.seated.some(guest => guest === name)) return;
+    if (!banquet?.active || !banquet.guests.seated.some(guest => guest === name)) return;
     return banquet.state.formal && ['Robin', 'Whitney', 'Kylar', 'Avery', 'Harper'].includes(name) ? 'formal' : casual[name];
   }
   if ((title === 'Deadwood Reblooms Property Outing' || title.startsWith('Deadwood Reblooms Property Outing Closeness')) && estate?.outings.plan?.name === name) return outside;

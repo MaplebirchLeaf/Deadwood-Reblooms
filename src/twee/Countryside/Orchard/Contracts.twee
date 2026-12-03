@@ -4,7 +4,7 @@
   <<passoutfarmroad>><<exit>>
 <</if>>
 <<set _contract_orchard to maplebirch.get('Countryside')?.orchard>>
-<<if !_contract_orchard or !_contract_orchard.canDeliver>>
+<<if !_contract_orchard or !_contract_orchard.market.receiving>>
   <<lanSwitch 'The order will have to wait.' '订单的事晚点再谈。'>><br><br>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><<exit>>
 <</if>>
@@ -41,9 +41,9 @@
   <<lanSwitch 'Deposit back on delivery: ' '交齐后退押金：'>><<printmoney $Countryside.orchard.farm_contract.bond>><br>
   <<set _contract_fruit_available to _contract_orchard.inventory.forOrder($Countryside.orchard.farm_contract)>>
   <<if _contract_fruit_available gte $Countryside.orchard.farm_contract.amount>>
-    <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the order (0:' + _contract_orchard.deliveryMinutes + ')', '交这批水果 (0:' + _contract_orchard.deliveryMinutes + ')'] 'Deadwood Reblooms Orchard Farm Contract Result'>>
-      <<set _contract_minutes to maplebirch.get('Countryside').orchard.deliveryMinutes>>
-      <<set $Countryside.orchard.contract_result to maplebirch.get('Countryside').orchard.fulfillContract()>>
+    <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the order (0:' + _contract_orchard.market.minutes + ')', '交这批水果 (0:' + _contract_orchard.market.minutes + ')'] 'Deadwood Reblooms Orchard Farm Contract Result'>>
+      <<set _contract_minutes to maplebirch.get('Countryside').orchard.market.minutes>>
+      <<set $Countryside.orchard.contract_result to maplebirch.get('Countryside').orchard.contracts.deliver()>>
       <<if $Countryside.orchard.contract_result>>
         <<pass _contract_minutes>>
       <</if>>
@@ -90,21 +90,21 @@
         艾利克斯翻了翻买家的名单。“整箱能卖个好价钱。交了押金，车上的位置就给你留一周。赶不上车，押金就抵这个车位。”艾利克斯说到这儿，抬眼看你。“这么多能备齐吗？别为了一趟车把自己累坏了。”
     <</language>><br><br>
   <</if>>
-  <<if _contract_orchard.canContract and _contract_orchard.contractFruit.length>>
-    <<set _contract_fruit to _contract_orchard.contractFruit[0]>><<set _contract_amount to _contract_orchard.contractQuantities[0]>>
+  <<if _contract_orchard.contracts.available and _contract_orchard.contracts.fruit.length>>
+    <<set _contract_fruit to _contract_orchard.contracts.fruit[0]>><<set _contract_amount to _contract_orchard.contracts.quantities[0]>>
     <label><<lanSwitch 'Fruit: ' '水果：'>>
       <<language>>
         <<option 'EN'>>
           <<set _contract_options to {}>>
-          <<for _contract_type range _contract_orchard.contractFruit>><<set _contract_options[_contract_type is 'blood_lemon' ? 'Blood lemon' : _contract_orchard.species[_contract_type].name[0]] to _contract_type>><</for>>
+          <<for _contract_type range _contract_orchard.contracts.fruit>><<set _contract_options[_contract_type is 'blood_lemon' ? 'Blood lemon' : _contract_orchard.species[_contract_type].name[0]] to _contract_type>><</for>>
           <<listbox '_contract_fruit' autoselect>><<optionsfrom _contract_options>><</listbox>>
         <<option 'CN'>>
           <<set _contract_options to {}>>
-          <<for _contract_type range _contract_orchard.contractFruit>><<set _contract_options[_contract_type is 'blood_lemon' ? '血柠' : _contract_orchard.species[_contract_type].name[1]] to _contract_type>><</for>>
+          <<for _contract_type range _contract_orchard.contracts.fruit>><<set _contract_options[_contract_type is 'blood_lemon' ? '血柠' : _contract_orchard.species[_contract_type].name[1]] to _contract_type>><</for>>
           <<listbox '_contract_fruit' autoselect>><<optionsfrom _contract_options>><</listbox>>
       <</language>>
     </label><br>
-    <label><<lanSwitch 'Quantity: ' '数量：'>><<listbox '_contract_amount' autoselect>><<optionsfrom _contract_orchard.contractQuantities>><</listbox>></label><br>
+    <label><<lanSwitch 'Quantity: ' '数量：'>><<listbox '_contract_amount' autoselect>><<optionsfrom _contract_orchard.contracts.quantities>><</listbox>></label><br>
     <<language>>
       <<option 'EN'>>
         You get 85% of today's market price for the whole week. The deposit is 20% of the total.
@@ -112,7 +112,7 @@
         这周按今天集市价的八五折收，押金是货款的两成。
     <</language>><br>
     <<icon 'finance/quote.png'>><<lanLink ['Check the price', '看看报价']>>
-      <<set _contract_quote to maplebirch.get('Countryside').orchard.contractQuote(_contract_fruit, Number(_contract_amount))>>
+      <<set _contract_quote to maplebirch.get('Countryside').orchard.contracts.quote(_contract_fruit, Number(_contract_amount))>>
       <<replace '#orchard-contract-quote'>>
         <<if _contract_quote>>
           <<lanSwitch 'Order value / deposit: ' '货款／押金：'>><<printmoney `_contract_quote.price * Number(_contract_amount)`>> / <<printmoney _contract_quote.bond>>
@@ -127,7 +127,7 @@
       <</replace>>
     <</lanLink>><div id='orchard-contract-quote'></div>
     <<icon 'orchard/standing-order.png'>><<lanLink ['Take the order', '接下订单'] 'Deadwood Reblooms Orchard Farm Contract Result'>>
-      <<set $Countryside.orchard.contract_result to maplebirch.get('Countryside').orchard.acceptContract(_contract_fruit, Number(_contract_amount))>>
+      <<set $Countryside.orchard.contract_result to maplebirch.get('Countryside').orchard.contracts.accept(_contract_fruit, Number(_contract_amount))>>
     <</lanLink>><br>
   <</if>>
 <</if>><br>

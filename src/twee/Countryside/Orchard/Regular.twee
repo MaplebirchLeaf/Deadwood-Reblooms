@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Orchard Regular Widgets [widget]
 <<widget 'deadwood-reblooms-orchard-regular-link'>>
-  <<if maplebirch.get('Countryside')?.orchard.canMeetRegular and maplebirch.get('Countryside').orchard.regularStock.length>>
+  <<if maplebirch.get('Countryside')?.orchard.market.canMeetRegular and maplebirch.get('Countryside').orchard.market.regularStock.length>>
     <<socialiseicon>><<lanLink ['Serve a customer (0:20)', '招呼客人 (0:20)'] 'Deadwood Reblooms Orchard Regular'>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -8,7 +8,7 @@
 :: Deadwood Reblooms Orchard Regular
 <<set $location to 'market'>><<set $outside to 0>><<effects>><<endevent>>
 <<set _regular_orchard to maplebirch.get('Countryside')?.orchard>>
-<<if _regular_orchard and _regular_orchard.canMeetRegular>>
+<<if _regular_orchard and _regular_orchard.market.canMeetRegular>>
   <<if !$per_npc.deadwood_orchard_regular>>
     <<generateNPC 1 a>><<saveNPC 0 'deadwood_orchard_regular'>>
   <<else>>
@@ -49,13 +49,13 @@
   <<if $Countryside.orchard.regular_visits gte 3 and $Countryside.orchard.regular_favourite>>
     <<language>>
       <<option 'EN'>>
-        <<if _regular_orchard.regularStock.some(item => item.type is $Countryside.orchard.regular_favourite)>>
+        <<if _regular_orchard.market.regularStock.some(item => item.type is $Countryside.orchard.regular_favourite)>>
           <<personname>> spots the fruit <<he>> bought before. "The same as last time, please."
         <<else>>
           <<personname>> looks along the display. "None of the ones I usually buy? I'll try something else, then."
         <</if>>
       <<option 'CN'>>
-        <<if _regular_orchard.regularStock.some(item => item.type is $Countryside.orchard.regular_favourite)>>
+        <<if _regular_orchard.market.regularStock.some(item => item.type is $Countryside.orchard.regular_favourite)>>
           <<personname>>找到了以前买过的水果。“还是上次那种吧。”
         <<else>>
           <<personname>>扫了一眼摊上的水果。“平时买的那种没有？那我尝尝别的。”
@@ -63,10 +63,10 @@
     <</language>><br>
   <</if>></div><br><br>
   <div id='orchard-customer-choices'>
-  <<for _regular_item range _regular_orchard.regularStock>>
+  <<for _regular_item range _regular_orchard.market.regularStock>>
     <<capture _regular_item>>
       <<foodstufficon _regular_item.type>><<lanLink ['Bag five of these', '装五个']>>
-        <<if maplebirch.get('Countryside').orchard.sellRegular(_regular_item.type)>>
+        <<if maplebirch.get('Countryside').orchard.market.sellRegular(_regular_item.type)>>
           <<set _regular_fruit to _regular_item.type>>
           <<pass 20>><<updatesidebarmoney>>
           <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Regular' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<run updateMoment()>><</if>>

@@ -1,11 +1,12 @@
 import Random from '../DeadwoodReblooms/Random';
-import type Robin from '../Romance/Robin';
 import templates from '../StateTemplates';
 import type Inventory from './Inventory';
+import Shop from './Orchard/Shop';
+import Contracts from './Orchard/Contracts';
+import Market from './Orchard/Market';
 import Staff from './Orchard/Staff';
 import Winery from './Orchard/Winery';
 import Freight from './Orchard/Freight';
-import trade from '../../assets/countryside/orchard/trade.json';
 import projects from '../../assets/countryside/orchard/projects.json';
 import Partnership from '../Finance/Partnership';
 import {
@@ -23,28 +24,16 @@ import {
   type OrchardFruit
 } from './Orchard/Species';
 
-import {
-  type OrchardSite,
-  type OrchardTool,
-  type OrchardTree,
-  type OrchardSoil,
-  type OrchardWorkerReport,
-  type OrchardReceipt,
-  type OrchardState,
-  type OrchardContract
-} from '../constants/countryside';
-
-const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
-const apricot = 'deadwood_reblooms_apricot';
-const apricotBatch = 3;
+import { type OrchardSite, type OrchardTool, type OrchardTree, type OrchardSoil, type OrchardWorkerReport, type OrchardReceipt, type OrchardState } from '../constants/countryside';
 
 export default class Orchard {
   public readonly projects = projects;
   public readonly partnership: Partnership;
   public readonly species = species;
-  public readonly contractQuantities: readonly number[] = trade.contractQuantities;
   public readonly workerWage = 25000;
-  public readonly deliveryFee = trade.haulFee;
+  public readonly shop = new Shop(this);
+  public readonly contracts = new Contracts(this);
+  public readonly market = new Market(this);
   public readonly staff = new Staff(this);
   public readonly winery = new Winery(this);
   public readonly freight = new Freight(this);
@@ -91,240 +80,6 @@ export default class Orchard {
       cond: data => data.direction === 'forward',
       action: () => this.advance()
     });
-  }
-
-  public get canSupplyRobin(): boolean {
-    return (
-      !!this.core.get('Romance')?.robin &&
-      !!V.Romance?.robin?.shop &&
-      C.npc.Robin?.init === 1 &&
-      !V.robinmissing &&
-      V.robin.timer.hurt === 0 &&
-      V.Romance.robin.asylum.status !== 'admitted' &&
-      window.getRobinLocation() === 'shop' &&
-      V.location === 'deadwood_robin_shop' &&
-      Time.hour >= 9 &&
-      Time.hour < 21 &&
-      this.canTrade
-    );
-  }
-
-  public get canOrder(): boolean {
-    return this.canSupplyRobin && this.orderStatus !== 'pending' && (this.state.order_day < 0 || Time.days - this.state.order_day >= trade.orderInterval);
-  }
-
-  public get orderStatus(): 'pending' | 'fulfilled' | 'cancelled' | 'late' | null {
-    const order = this.state.order;
-    return order?.status === 'pending' && Time.days > order.deadline ? 'late' : (order?.status ?? null);
-  }
-
-  public get orderQuantity(): number {
-    return this.state.orders_completed ? Math.max(1, Math.floor(trade.repeatQuantity * (Time.season === 'winter' ? trade.winterOrderMultiplier : 1))) : trade.trialQuantity;
-  }
-
-  private get canTrade(): boolean {
-    return (
-      !V.statFreeze &&
-      !V.replayScene &&
-      V.exposed <= 0 &&
-      V.stress < V.stressmax &&
-      V.combat !== 1 &&
-      !V.worn.face.type.includes('gag') &&
-      !window.pcAreArmsBound('both') &&
-      (this.available('farm') || this.available('temple') || this.available('shrine'))
-    );
-  }
-
-  public requestOrder(type: 'lemon' | 'orange'): boolean {
-    if (!this.canOrder || !['lemon', 'orange'].includes(type)) return false;
-    const price = setup.foodstuff[type]?.shop?.sell_price;
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return false;
-    this.state.order = {
-      type,
-      amount: this.orderQuantity,
-      price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)),
-      deadline: Time.days + trade.orderDays,
-      status: 'pending'
-    };
-    this.state.order_day = Time.days;
-    return true;
-  }
-
-  public supplyRobin(): boolean {
-    const order = this.state.order;
-    const shop = (this.core.get('Romance')?.robin as Robin | undefined)?.shop;
-    if (!this.canSupplyRobin || !shop || !order || this.orderStatus !== 'pending') return false;
-    if (this.inventory.forOrder(order) < order.amount) return false;
-    const income = order.price * order.amount;
-    if (!shop.spend(income / 100)) return false;
-    V.foodstuff[order.type].amount -= order.amount;
-    order.status = 'fulfilled';
-    this.state.orders_completed++;
-    this.state.last_supply_day = Time.days;
-    this.state.restock_credit = trade.restockDiscount;
-    this.recordSale(order.type, order.amount, income, 'shop');
-    if ([...this.state.temple, ...this.state.farm, ...this.state.shrine].some(tree => tree?.species === order.type && tree.harvests > 0))
-      this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Orchard Supply">>');
-    this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Robin love 1>>');
-    return true;
-  }
-
-  public get freshSupplySales(): number {
-    return this.state.last_supply_day >= 0 && Time.days - this.state.last_supply_day <= trade.orderInterval ? trade.freshSupplyWeeklySales : 0;
-  }
-
-  public get canShareApricots(): boolean {
-    if (this.core.passage.title !== 'Deadwood Reblooms Orchard Robin Order' || !this.canSupplyRobin || this.state.apricot_servings > 0) return false;
-    const { amount, reserve } = this.inventory.balance(apricot);
-    return amount - reserve >= apricotBatch;
-  }
-
-  public get apricotShortage(): number {
-    const contract = this.state.farm_contract;
-    if (!contract || !this.inventory.orders(apricot).includes(contract)) return 0;
-    return Math.max(0, contract.amount - this.inventory.forOrder(contract) + apricotBatch);
-  }
-
-  public shareApricots(): boolean {
-    if (!this.canShareApricots || V.nextPassage || V.nextPassageCheck || V.eventforced) return false;
-    V.foodstuff[apricot].amount -= apricotBatch;
-    this.state.apricot_servings = apricotBatch;
-    this.state.apricot_credit ??= 'ask';
-    return true;
-  }
-
-  public get contractFruit(): OrchardFruit[] {
-    return this.state.known.filter(type => typeof setup.foodstuff[type]?.shop?.sell_price === 'number');
-  }
-
-  public get canContract(): boolean {
-    return this.canDeliver && !this.freight.cargo && this.state.farm_contract?.status !== 'pending' && (this.state.contract_day < 0 || Time.days - this.state.contract_day >= trade.orderInterval);
-  }
-
-  public contractQuote(type: OrchardFruit, amount: number): { price: number; bond: number } | null {
-    if (!fruitTypes.includes(type) || !trade.contractQuantities.includes(amount)) return null;
-    const nativePrice = setup.foodstuff[type]?.shop?.sell_price;
-    if (typeof nativePrice !== 'number' || !Number.isFinite(nativePrice) || nativePrice <= 0) return null;
-    const price = Math.max(1, Math.floor(nativePrice * trade.contractPriceMultiplier));
-    return { price, bond: Math.ceil(price * amount * trade.contractBondRate) };
-  }
-
-  /** 长单锁定单价，押金由玩家实际支付，不预支可反复领走的货款。 */
-  public acceptContract(type: OrchardFruit, amount: number): boolean {
-    const quote = this.contractQuote(type, amount);
-    if (!this.canContract || !this.contractFruit.includes(type) || !quote || !(this.core.get('Finance')?.canPay(quote.bond, 'orchard') ?? V.money >= quote.bond)) return false;
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-quote.bond} 'orchard'>>`);
-    this.state.farm_contract = { type, amount, ...quote, deadline: Time.days + trade.contractDays, status: 'pending' };
-    this.state.contract_day = Time.days;
-    return true;
-  }
-
-  public fulfillContract(): boolean {
-    const contract = this.state.farm_contract;
-    if (!this.canDeliver || !contract || contract.freight || contract.status !== 'pending' || Time.days > contract.deadline) return false;
-    if (!this.inventory.take(contract)) return false;
-    this.settleContract(contract, contract.amount, contract.price * contract.amount, contract.bond);
-    return true;
-  }
-
-  public settleContract(contract: OrchardContract, amount: number, payment: number, refund: number, payout = 0): void {
-    contract.status = 'fulfilled';
-    if (amount > 0) this.recordSale(contract.type, amount, payment, 'farm');
-    if (refund + payout > 0) this.core.SugarCube.Wikifier.wikifyEval(`<<money ${refund + payout} 'orchard'>>`);
-    if (amount === contract.amount) {
-      this.state.contracts_completed++;
-      this.core.get('Finance')?.recognition.award('business', 'orchard-contract', 3);
-      this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 2>>');
-    }
-  }
-
-  public get canMeetRegular(): boolean {
-    return V.location === 'market' && Time.hour < 21 && Time.dayState !== 'night' && this.canTrade && this.state.regular_day !== Time.days;
-  }
-
-  public get regularStock(): Orchard['stock'] {
-    const displayed = this.stock.filter(item => item.spare >= 5 && V.foodstuff[item.type].marketStall !== false);
-    const preferred = displayed.find(item => item.type === this.state.regular_favourite);
-    return this.state.regular_visits >= 3 && preferred ? [preferred] : displayed;
-  }
-
-  public sellRegular(type: OrchardFruit): boolean {
-    if (this.core.passage.title !== 'Deadwood Reblooms Orchard Regular' || !this.canMeetRegular || !V.per_npc?.deadwood_orchard_regular) return false;
-    const item = this.regularStock.find(item => item.type === type);
-    if (!item) return false;
-    const price = setup.foodstuff[type]?.shop?.sell_price;
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return false;
-    const income = Math.round(price) * 5;
-    V.foodstuff[type].amount -= 5;
-    this.state.regular_day = Time.days;
-    this.state.regular_visits++;
-    this.state.regular_favourite ??= type;
-    this.recordSale(type, 5, income, 'market');
-    return true;
-  }
-
-  private recordSale(type: OrchardFruit, amount: number, income: number, source: 'farm' | 'shop' | 'market' | 'haul', day = Time.days): void {
-    if (source !== 'haul') this.core.SugarCube.Wikifier.wikifyEval(`<<money ${income} '${source}'>>`);
-    this.state.sales_income += income;
-    this.state.sales.push({ day, source, type, amount, income });
-    if (this.state.sales.length > trade.ledgerEntries) this.state.sales.shift();
-  }
-
-  /** 直接读取原版食品库存，野外采摘与果园收成都可交货。 */
-  public get stock() {
-    return this.stockFor(Time.days);
-  }
-
-  private stockFor(day: number) {
-    return fruitTypes.flatMap(type => {
-      const balance = this.inventory.balance(type, day);
-      const price = setup.foodstuff[type]?.shop?.sell_price;
-      if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
-      return [{ type, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), ...balance }];
-    });
-  }
-
-  public get canDeliver(): boolean {
-    return (
-      ['Deadwood Reblooms Orchard Trade', 'Deadwood Reblooms Orchard Farm Contract'].includes(this.core.passage.title) &&
-      V.location === 'alex_farm' &&
-      this.state.site === 'farm' &&
-      this.available('farm') &&
-      this.canWork &&
-      V.combat !== 1 &&
-      !this.farmInterrupted &&
-      V.farm_work?.alex === 'admin'
-    );
-  }
-
-  public get deliveryRemaining(): number {
-    return Math.max(0, trade.bulkDailyLimit - (this.state.sold_day === Time.days ? this.state.sold_today : 0));
-  }
-
-  public get deliveryMinutes(): number {
-    return this.state.orders_completed >= 3 && this.state.contracts_completed >= 3 ? 20 : trade.deliveryMinutes;
-  }
-
-  /** 每日收购量有限，只交付超出保留数量的库存，不自动卖掉玩家的水果。 */
-  public deliver(type: OrchardFruit, amount: number): boolean {
-    if (!this.canDeliver || !Number.isSafeInteger(amount) || amount < 1 || amount > this.deliveryRemaining) return false;
-    const item = this.stock.find(item => item.type === type);
-    if (!item || amount > item.spare) return false;
-    const income = item.price * amount;
-    if (!Number.isSafeInteger(income)) return false;
-    V.foodstuff[type].amount -= amount;
-
-    if (this.state.sold_day !== Time.days) {
-      this.state.sold_day = Time.days;
-      this.state.sold_today = 0;
-    }
-    this.state.sold_today += amount;
-    this.recordSale(type, amount, income, 'farm');
-    if (this.state.alex_delivery_day !== Time.days) {
-      this.state.alex_delivery_day = Time.days;
-      this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 1>>');
-    }
-    return true;
   }
 
   /** 果实使用原版食品目录，果树不写入原版作物地块。 */
@@ -608,10 +363,7 @@ export default class Orchard {
       this.winery.advance(today, timestamp);
     }
     // 补算到期前的早班后才判违约，避免一次跳过多天时丢失预留的合约货物。
-    if (state.farm_contract?.status === 'pending' && day > state.farm_contract.deadline) {
-      state.farm_contract.status = 'failed';
-      this.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love -2>>');
-    }
+    this.contracts.expire(day);
     // 危险外出与原液配送只结算实际当天，不能在补算果树时提前推进工厂。
     this.staff.advance(day);
     // 只应用当前已知的雨水，不捏造原版未保存的历史降雨。
@@ -695,30 +447,10 @@ export default class Orchard {
     });
     if (worker.haul && this.carrier && finance && V.Finance.bank.debit_card) {
       const gameDay = Math.floor((morning - Time.startDate.timeStamp) / 86400);
-      let remaining = Math.max(0, trade.bulkDailyLimit - (this.state.sold_day === gameDay ? this.state.sold_today : 0));
-      const cargo = this.stockFor(gameDay)
-        .filter(item => item.type !== 'blood_lemon')
-        .flatMap(item => {
-          const amount = Math.min(item.spare, remaining);
-          remaining -= amount;
-          return amount > 0 ? [{ ...item, amount }] : [];
-        });
-      const net = cargo.reduce((total, item) => total + item.amount * item.price, 0) - trade.haulFee;
-      if (net > 0) {
-        if (this.state.sold_day !== gameDay) {
-          this.state.sold_day = gameDay;
-          this.state.sold_today = 0;
-        }
-        for (const item of cargo) {
-          V.foodstuff[item.type].amount -= item.amount;
-          this.state.sold_today += item.amount;
-          this.recordSale(item.type, item.amount, item.price * item.amount, 'haul', gameDay);
-        }
-        // 运费从本批货款中结清，不另扣银行账单的预留款。
-        finance.creditBankPennies(net);
-        this.state.haul_expenses = (this.state.haul_expenses ?? 0) + trade.haulFee;
-        report.delivered = cargo.reduce((total, item) => total + item.amount, 0);
-        report.income = net;
+      const delivery = this.market.haul(gameDay, finance);
+      if (delivery) {
+        report.delivered = delivery.amount;
+        report.income = delivery.income;
         this.carrier.orchard_deliveries = (this.carrier.orchard_deliveries ?? 0) + 1;
       }
       this.carrier.orchard_delivery = { day, amount: report.delivered ?? 0, income: report.income ?? 0 };

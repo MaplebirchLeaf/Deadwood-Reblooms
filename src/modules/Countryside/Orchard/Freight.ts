@@ -33,7 +33,7 @@ export default class Freight {
   public get vehicles() {
     const transport = this.transport;
     const contract = this.contract;
-    if (!transport || !this.ready || !this.orchard.canDeliver || contract?.status !== 'pending' || contract.freight || Time.days > contract.deadline) return [];
+    if (!transport || !this.ready || !this.orchard.market.receiving || contract?.status !== 'pending' || contract.freight || Time.days > contract.deadline) return [];
     return transport.state.vehicles.filter(
       vehicle =>
         vehicle.point === 'farmland' &&
@@ -89,7 +89,7 @@ export default class Freight {
       payout += insurance?.claim('cargo', 'farm', cover) ?? 0;
     }
     cargo.receipt = { signed_at: Time.date.timeStamp, payment, refund, payout };
-    this.orchard.settleContract(contract, delivered, payment, refund, payout);
+    this.orchard.contracts.settle(contract, delivered, payment, refund, payout);
     return true;
   }
 
@@ -118,7 +118,7 @@ export default class Freight {
   }
 
   public abandon(day: number): boolean {
-    if (!this.cargo || !this.orchard.canDeliver || this.orchard.state.contract_day !== day) return false;
+    if (!this.cargo || !this.orchard.market.receiving || this.orchard.state.contract_day !== day) return false;
     const contract = this.contract!;
     contract.status = 'failed';
     delete contract.freight;
