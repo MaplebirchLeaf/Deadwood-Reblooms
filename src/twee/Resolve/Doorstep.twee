@@ -1,0 +1,46 @@
+:: Deadwood Reblooms Doorstep Food Widgets [widget]
+
+<<widget 'deadwood-reblooms-doorstep-food-pool'>>
+  <<if maplebirch.get('Resolve')?.nutrition.canBeg>>
+    <<addevent 'deadwood-reblooms-doorstep-food' 0.5>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-doorstep-food'>>
+  <<if $bus is 'domus'>>
+    <<lanSwitch 'Someone opens the door just wide enough to look out. You smell toast from the hall. “Are you looking for someone?”' '门只开了一条缝，烤面包的香味从里面飘出来。“你找谁？”'>>
+  <<else>>
+    <<lanSwitch 'Someone in an apron answers the door. Plates clatter in the room behind them. “Can I help you?”' '一个围着围裙的人来开门。里面有人收盘子，瓷器碰得叮当响。“有什么事吗？”'>>
+  <</if>><br><br>
+
+  <<socialiseicon 'ask'>><<lanLink ['Ask for something to eat', '讨点吃的']>>
+    <<if maplebirch.get('Resolve')?.nutrition.canBeg>>
+      <<set $Resolve.nutrition.doorstep_days[$bus] to Time.date.midnight.timeStamp>>
+      <<tending_give 'bread' 1>>
+      <<tending_give `$bus is 'domus' ? 'apple' : 'orange_juice'` 1>>
+      <<goto 'Deadwood Reblooms Doorstep Food'>>
+    <</if>>
+  <</lanLink>><br>
+  <<getouticon>><<lanLink ['Leave', '离开'] `$bus is 'domus' ? 'Domus Street' : 'Danube Street'`>><<endevent>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Doorstep Food
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    You ask if they have anything to spare.
+    <<if $bus is 'domus'>>
+      “Wait there a moment.” They come back with some bread wrapped in paper and an apple. “It's yesterday's bread. Eat it while it's still good.”
+    <<else>>
+      They glance over their shoulder, then fetch a bread roll and a little bottle of orange juice. “The guests won't miss them. Here. Mind the step.”
+    <</if>>
+  <<option 'CN'>>
+    你问对方能不能匀你一点吃的。
+    <<if $bus is 'domus'>>
+      “你等一下。”对方转身回屋，拿来用纸包着的面包和一个苹果。“面包是昨天的，趁还没硬，早点吃了吧。”
+    <<else>>
+      对方回头看了一眼，从屋里拿出一个小面包和一瓶橙汁。“客人那边不缺这点。拿着吧，下台阶当心。”
+    <</if>>
+<</language>><br><br>
+
+<<getouticon>><<lanLink ['Back to the street', '回街上'] `$bus is 'domus' ? 'Domus Street' : 'Danube Street'`>><<endevent>><</lanLink>>

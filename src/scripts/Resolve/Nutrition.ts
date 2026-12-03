@@ -6,6 +6,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
 
   const numberFormat = { roundingMode: 'trunc', notation: 'compact' } as const;
   const amount = new Intl.NumberFormat('en-gb', numberFormat);
+  const doorstep = { src: '<<cleareventpool>>', applyafter: '\n<<deadwood-reblooms-doorstep-food-pool>>', expected: 1 };
   const takeaway = [
     { srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 },
     { srcmatch: /\|Balloon Consume\]\]>>[^\n]*?<<set \$popcorn -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "balloon_popcorn">>', expected: 1 }
@@ -102,6 +103,8 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       ]
     },
     locationPassage: {
+      'Domus House Knock': [doorstep],
+      'Danube House Knock': [doorstep],
       Canteen: [
         {
           // 有独立用餐耗时的同伴午餐仍沿用原版选择，普通午餐等原版事件结果。

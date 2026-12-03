@@ -124,6 +124,11 @@ export default class Nutrition {
     return { satiety: (100 * this.state.satiety) / capacity.satiety, hydration: (100 * this.state.hydration) / capacity.hydration };
   }
 
+  public get canBeg(): boolean {
+    const street: unknown = V.bus;
+    return (street === 'domus' || street === 'danube') && this.tracking && !V.nextPassage && !V.nextPassageCheck && this.state.doorstep_days[street] !== Time.date.midnight.timeStamp;
+  }
+
   public tiring(need: Need): boolean {
     return this.tracking && this.state[need] < shortage[need].limit && (this.state.low_time?.[need] ?? 0) >= shortage[need].grace;
   }
