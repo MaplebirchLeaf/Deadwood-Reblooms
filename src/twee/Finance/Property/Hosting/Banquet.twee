@@ -101,7 +101,7 @@
         <<set _banquet_failed to true>><<run Dynamic.render('deadwood-reblooms-banquet-plan')>>
       <</if>>
     <</lanLink>><br>
-  <<elseif Time.hour lt 18 or Time.hour gt 21>>
+  <<elseif Time.hour lt 18 or Time.hour * 60 + Time.minute gt 21 * 60>>
     <span class='lblue'><<lanSwitch 'Come back during the evening.' '请在晚宴时段回来。'>></span><br>
   <</if>>
   <br><<getouticon>><<lanLink ['Put the arrangements aside', '暂时放下筹备'] $_banquet.returnPassage>><</lanLink>>
@@ -387,7 +387,10 @@
   <</language>><br><br>
 <</if>>
 <<foodicon 'eat'>><<lanLink ['Take your places for supper (0:45)', '入席用餐 (0:45)'] 'Deadwood Reblooms Property Banquet Dinner'>>
-  <<if _banquet.serve()>><<pass 45>><</if>>
+  <<if _banquet.serve()>>
+    <<if !$worn.face.type.includes('gag')>><<deadwood-reblooms-nutrition-meal-portion 'roast_dinner'>><</if>>
+    <<pass 45>>
+  <</if>>
 <</lanLink>><br><br>
 <<getouticon>><<lanLink ['Bring the evening to a close', '提前结束晚宴'] 'Deadwood Reblooms Property Banquet End'>><<run _banquet.close(true)>><</lanLink>>
 
@@ -397,9 +400,9 @@
 <<if _banquet.state.stage isnot 'dinner'>><<deadwood-reblooms-banquet-inactive>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
-    Plates pass along the table. The first talk is about the weather and the journey here, but there is room to change the subject once everyone has eaten. You choose how to spend the rest of the evening.
+    Someone passes the roast down the table. By the time the plates are cleared, you’ve heard all about the weather on the way here. There’s time for another subject.
   <<option 'CN'>>
-    餐盘沿着桌子递过去。最初的谈话围着天气和来时的路打转，吃过东西后，便有了转开话题的余地。你决定剩下的时间怎么度过。
+    烤肉顺着桌子传了一圈。等盘子收走，来时路上的天气也聊得差不多了。你打算换个话题。
 <</language>><br><br>
 <<if maplebirch.get('Temple')?.choir>>
   <<deadwood-reblooms-temple-choir-performance-entry 'banquet'>>

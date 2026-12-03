@@ -75,7 +75,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
   tool.inject({
     locationPassage: {
       Temple: [
-        // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过13点也不丢失本场叙事。
+        // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过 13:00 也不丢失本场叙事。
         {
           srcmatchgroup: /\|Temple Mass(?: Angel| Fallen Angel| Demon)?\]\]>>/g,
           applyafter: '<<deadwood-reblooms-robin-temple-mass-record>>',

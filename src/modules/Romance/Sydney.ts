@@ -47,7 +47,7 @@ class Sydney {
   }
 
   public get estateVisitTonight(): boolean {
-    // 原版在早上七点切换游戏日，午夜前后的约定使用同一个 Time.days。
+    // 原版在 7:00 切换游戏日，午夜前后的约定使用同一个 Time.days。
     const day = V.Romance.sydney.estate.visit_day;
     return day >= 0 && day === Time.days;
   }

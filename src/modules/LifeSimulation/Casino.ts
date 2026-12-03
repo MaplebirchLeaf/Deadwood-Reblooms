@@ -86,7 +86,7 @@ class Casino {
   }
 
   public get night(): number {
-    // 夜次以凌晨四点为界，跨午夜的营业时段共用入场限制和当晚统计。
+    // 夜次以 4:00 为界，跨午夜的营业时段共用入场限制和当晚统计。
     const day = TimeConstants.secondsPerDay;
     const closing = 4 * TimeConstants.secondsPerHour;
     return Math.floor((Time.date.timeStamp - closing) / day) - Math.floor((Time.startDate.timeStamp - closing) / day);

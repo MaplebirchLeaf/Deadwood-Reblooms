@@ -199,6 +199,8 @@ export default class PropertyBanquet {
 
   public serve(): boolean {
     if (!this.valid || this.state.stage !== 'reception') return false;
+    this.check();
+    if (!this.seated.length) return false;
     this.state.stage = 'dinner';
     return true;
   }
@@ -303,7 +305,7 @@ export default class PropertyBanquet {
       case 'Whitney':
         return npc.love >= 20 && !Time.schoolTime;
       case 'Sydney': {
-        // 晚祷在 21 点，邀请时按整场时长判断，布置后再次核对剩余时间。
+        // 晚祷在 21:00，邀请时按整场时长判断，布置后再次核对剩余时间。
         if (Time.hour < 18 || Time.hour * 60 + Time.minute + remaining >= 21 * 60 || ![2, 3, 4, 5].includes(Time.weekDay) || npc.love < 60) return false;
         const sydney = this.core.get('Romance')?.sydney;
         if (sydney?.visitChange.held || sydney?.templeStay) return false;

@@ -19,7 +19,7 @@ export default function PoolParty(maplebirch: typeof window.maplebirch): void {
       ],
       'School Night Pool Party Around': [
         {
-          // 六点散场的 exit 在这个锚点前执行。
+          // 6:00 散场的 exit 在这个锚点前执行。
           src: '<<set $phase2 to random(1,4)>>',
           applybefore: '<<deadwood-reblooms-pool-party-company>>\n',
           expected: 1

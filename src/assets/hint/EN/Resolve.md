@@ -28,5 +28,5 @@ Enable **Resolve** to add sanity, dread and fascination mechanics affecting lear
 
 **Food and hospital pharmacy**
 
-- **Satiety and hydration**: Replenish at school lunches, Ocean Breeze Café, Robin's drinks shop, home meals or via Products in your journal (ghostbrew and wolfbrew can be taken [home](#deadwood-reblooms-guide-Countryside)). <span class="red">Staying below 15% adds extra hourly fatigue</span> until raised back to ≥15%.
+- **Satiety and hydration**: Tap a food under **Journal → Products** to see how much it fills you up or quenches your thirst, then choose **Eat** or **Drink**. Breakfast with Alex, school lunch, Ocean Breeze Café and Robin’s drinks also count. Ghostbrew and wolfbrew can be taken [home](#deadwood-reblooms-guide-Countryside). <span class="red">Four hours below 15% adds fatigue</span> until that need is back at 15%.
 - **Hospital pharmacy**: Adds **calming** (eases stress, adds fatigue), **sleep** (aids recovery), **stimulant** (temporarily suppresses fatigue), **focus** (<span class="green">+15% learning gains</span>) and **soothing** (temporarily eases trauma) pills. Buy and use them from the medicine cabinet <span class="red">without stacking, as repeated use builds dependence</span>.

@@ -50,25 +50,26 @@ export default class Orphanage {
     };
   }
 
-  public get offers(): { id: Buyout; price: number; arrears: number; total: number; payable: boolean }[] {
+  public get offers() {
     const quote = this.state.offer ?? this.prices;
     const pcDebt = Math.max(0, V.DeadwoodReblooms?.bailey_rent_debt ?? 0);
     const robinDebt = Math.max(0, V.robindebt) * (this.finance.core.get('Romance')?.robin ? this.weeklyRent : 40000);
-    const bank = this.finance.state.bank;
-    const funds = V.money + (bank.opened && bank.debit_card ? bank.balance : 0);
+    const funds = this.finance.spendingMoney;
     return (['pc', 'robin', 'both'] as const)
       .filter(id => (id === 'pc' ? !this.pcFree : id === 'robin' ? !this.robinFree : !this.pcFree && !this.robinFree))
       .map(id => {
         const price = id === 'both' ? quote.pc + quote.robin : quote[id];
         const arrears = id === 'pc' ? pcDebt : id === 'robin' ? robinDebt : pcDebt + robinDebt;
         const total = price + arrears;
+        const shortfall = Math.max(0, total - funds);
         const consent = id === 'pc' || (this.state.agreed && C.npc.Robin.init === 1 && !V.robinmissing && V.Romance?.robin?.asylum.status !== 'admitted');
         return {
           id,
           price,
           arrears,
           total,
-          payable: this.canNegotiate && (Time.hour < 9 || Time.minute < 50) && this.state.offer !== null && consent && Number.isSafeInteger(total) && total > 0 && funds >= total
+          shortfall,
+          payable: this.canNegotiate && (Time.hour < 9 || Time.minute <= 50) && this.state.offer !== null && consent && Number.isSafeInteger(total) && total > 0 && shortfall === 0
         };
       });
   }

@@ -50,12 +50,9 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     // 自然继承过桥、遭遇战和其他特殊事件的排除条件。五个锚点在英中原版各出现一次。
     locationPassage: {
       'Manor Kylar Room': [
-        {
-          // 共用原版的三个在场判断：录像机描述、卧室互动、播放录像的选项。
-          srcmatch: /<<if _kylar\.state isnot "prison"(?= and |>>)/g,
-          applyafter: ' and !maplebirch.get("Finance")?.realEstate.residents.address("Kylar")',
-          expected: 3
-        }
+        { src: '<<effects>>', applyafter: '<<set _kylar_away to ["deadwood_home", "deadwood_outing"].includes(getKylarLocation().area)>>', expected: 1 },
+        // 床铺和父母的留宿剧情照常开放，只有本人在场才能叫醒或请教。
+        { srcmatch: /Time\.hour (?:gte 18|lte 6)/g, to: '(!_kylar_away and $&)', expected: 6 }
       ],
       Farmland: [{ src: '<<farmicon "meadow">>', applybefore: '<<deadwood-reblooms-property-street>>', expected: 1 }],
       'Lake Shore': [{ src: '<<lakereturnjourney>>', applybefore: '<<if !maplebirch.get("LifeSimulation")>><<deadwood-reblooms-property-street>><</if>>', expected: 1 }],
@@ -115,8 +112,8 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         {
           src: '<<elseif Time.dayState is "dawn">>',
           applybefore:
-            '<<elseif maplebirch.get("Finance").realEstate.residents.address("Whitney")>>\n' +
-            '\t<<lanSwitch "Whitney has moved in with you. The flat is quiet behind the door." "惠特尼已经搬去与你同住。房门后静悄悄的。">><br><br>\n' +
+            '<<elseif maplebirch.get("Finance").realEstate.residents.location("Whitney", "flats") isnot "flats">><<set _whitney_away to true>>\n' +
+            '\t<<lanSwitch "You knock again. Still no answer." "你又敲了两下。里面还是没动静。">><br><br>\n' +
             '\t<<getouticon>><<lanLink ["Leave (0:02)", "离开 (0:02)"] "Barb Street">><<pass 2>><</lanLink>><br>\n',
           expected: 1
         }

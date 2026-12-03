@@ -58,7 +58,7 @@ export default class RuralHousehold {
     return !!V.farm_attacked || (V.farm_attack_timer === 0 && Time.hour >= 21);
   }
 
-  /** 以这次歇脚开始的那天记账，夜里十二点不会多出一次陪伴。 */
+  /** 歇脚跨过 0:00，仍算在到家的那一晚。 */
   private shift(name: string): number | undefined {
     const hour = Time.hour;
     const day = Math.floor(Time.date.timeStamp / 86400);
@@ -104,8 +104,8 @@ export default class RuralHousehold {
     const day = this.shift(diners[0]);
     const sitting = `${day}:${lunch ? 'lunch' : 'supper'}`;
     const previous = this.estate.state.management.lakeside?.meal?.sitting;
-    if (previous === sitting || (lunch && V.daily.eden.lunch === 1)) return;
-    const dishes = this.estate.life.dishes(diners.length + 1).filter(key => setup.foodstuff[key].recipe && !setup.foodstuff[key].food?.tags?.includes('aphrodisiac'));
+    if (lunch ? V.daily.eden.lunch === 1 : previous === sitting) return;
+    const dishes = this.estate.life.dishes(diners.length + 1).filter(key => setup.foodstuff[key].recipe);
     return { sitting, diners, dishes, afterLunch: !lunch && previous === `${day}:lunch` };
   }
 

@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Orphanage Widgets [widget]
 
 <<widget 'deadwood-reblooms-finance-orphanage-office-link'>>
-  <<if _options is 1 and maplebirch.get('Finance').orphanage.canNegotiate>>
+  <<if _options is 1 and maplebirch.get('Finance').orphanage.canNegotiate and (Time.hour lt 9 or Time.minute lt 55)>>
     <<socialiseicon 'ask'>><<lanLink ['Discuss ending your rent payments (0:05)', '谈谈不再交租的事 (0:05)'] 'Deadwood Reblooms Orphanage Buyout'>>
       <<pass 5>>
     <</lanLink>><br>
@@ -57,6 +57,8 @@
         “你的？罗宾的？还是两个人？”<<He>>打量了你一会儿，从抽屉里抽出两张纸。“一个名字，一个价。”
         笔尖在纸上划过。<<He>>把两张纸转向你，一只手仍按着纸角。
     <</language>>
+  <<elseif $Finance.orphanage.robin_bought_out>>
+    <<lanSwitch 'Bailey slides your sheet across the desk. “Robin’s paid up. That’s yours.”' '贝利把一张纸推到你面前。“罗宾那份结清了。这是你的。”'>>
   <<elseif !$Finance.orphanage.agreed>>
     <<language>>
       <<option 'EN'>>
@@ -99,8 +101,10 @@
           <</lanLink>><br>
         <<elseif _orphanage_offer.id isnot 'pc' and !$Finance.orphanage.agreed>>
           <span class='blue'><i><<lanSwitch 'Talk to Robin before paying for this.' '先和罗宾谈谈，再付这份钱。'>></i></span><br>
-        <<elseif Time.hour is 9 and Time.minute gte 50>>
+        <<elseif Time.hour is 9 and Time.minute gt 50>>
           <span class='blue'><<lanSwitch 'Come back tomorrow morning with time to settle this.' '明早留够时间再来结清。'>></span><br>
+        <<elseif _orphanage_offer.shortfall gt 0>>
+          <span class='red'><<lanSwitch 'Still needed: ' '还差 '>><<deadwood-reblooms-finance-money _orphanage_offer.shortfall>></span><br>
         <<else>>
           <span class='red'><<lanSwitch 'You cannot settle this payment now.' '你现在没法结清这笔钱。'>></span><br>
         <</if>>

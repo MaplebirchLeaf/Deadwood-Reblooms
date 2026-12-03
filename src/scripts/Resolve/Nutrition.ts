@@ -7,6 +7,11 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
   const numberFormat = { roundingMode: 'trunc', notation: 'compact' } as const;
   const amount = new Intl.NumberFormat('en-gb', numberFormat);
   const doorstep = { src: '<<cleareventpool>>', applyafter: '\n<<deadwood-reblooms-doorstep-food-pool>>', expected: 1 };
+  const farmBreakfast = {
+    srcmatch: /\|Farm Breakfast\]\]>>/g,
+    applyafter: '<<deadwood-reblooms-nutrition-meal-portion `["fruit_salad", "crepes", "tart", "full_english_breakfast", "omelette"][Math.clamp(Math.ceil($rng / 20) - 1, 0, 4)]`>>',
+    expected: 3
+  };
   const takeaway = [
     { srcmatch: /\|Beach Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 },
     { srcmatch: /\|Balloon Consume\]\]>>[^\n]*?<<set \$popcorn -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "balloon_popcorn">>', expected: 1 }
@@ -107,6 +112,10 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       'Danube House Knock': [doorstep],
       Kitchen: [{ src: '<<ingredientsSupplied ', applybefore: '<<deadwood-reblooms-orphanage-meal>>\n', expected: 1 }],
       'Soup Kitchen': [{ src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-soup-kitchen-meal>>\n', expected: 1 }],
+      'Farm Breakfast Eat': [farmBreakfast],
+      'Farm Breakfast Make': [farmBreakfast],
+      'Farm Cottage': [{ src: '|Farm Breakfast Tea Receive]]>><<pass 5>>', applyafter: '<<if C.npc.Alex.lust lt 20>><<deadwood-reblooms-nutrition-meal-portion "tea">><</if>>', expected: 1 }],
+      'Farm Breakfast Tea Receive': [{ src: '|Farm Breakfast Just]]>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "tea">>', expected: 1 }],
       'Cliff Street': [{ src: '|Cliff Street Dish Handout Accept]]>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion $cliffDish>>', expected: 1 }],
       "Robin's Lemonade": [{ src: '<<wearProp "lemonade">>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "lemonade">>', expected: 1 }],
       Canteen: [
@@ -140,7 +149,8 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Cafe Coffee Finish': [{ src: '|Ocean Breeze]]>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
-      'Cafe Eat': [{ src: '|Ocean Breeze]]>>', applyafter: '<<if ["fruit salad", "gingerbread"].includes($phase)>><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
+      'Cafe Eat': [{ src: '|Ocean Breeze]]>>', applyafter: '<<if typeof $phase is "string">><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
+      'Cafe Cream Bun': [{ srcmatch: /\|(?:Ocean Breeze|Cafe Cream Lick)\]\]>>/g, applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "deluxe_cream_bun">>', expected: 2 }],
       'Cafe Pancakes': [
         {
           srcmatch: /\|Ocean Breeze\]\]>>/g,

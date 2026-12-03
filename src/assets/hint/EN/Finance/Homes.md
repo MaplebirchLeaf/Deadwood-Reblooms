@@ -33,7 +33,7 @@ Once someone is a love interest and you have a free bed, invite them in person:
 **Life at home and shared meals**
 
 - **Shared meals (all 7 town residents)**: Prepare two portions or alcohol-free drinks in the kitchen to eat or drink together, supported for **all seven town residents** (Robin, Whitney, Kylar, Sydney, Mason, Wren, and Avery).
-- **Shared meals (Forest Lake Manor)**: With the glass dining room built, cook one dish with a portion for everyone to dine with Eden, Gwylan, or Tsukihan.
+- **Shared meals (Forest Lake Manor)**: In the glass dining room, serve one portion of the same dish per person, yourself included. Eden stops in during the hunt. Lunch here counts as Eden’s cabin lunch for the day. Gwylan and Tsukihan can join you for supper when they’re home.
 - **Daily life, pools & outings**: Choose **Spend time together** in your partner's room to rest, study, rehearse, or share wine, swim with one or two lovers in owned pools, or glide down from high town homes via **Look outside**. Plan weekend outings with Robin, Whitney, Kylar, or Sydney (text to cancel once you have numbers).
 
 **Cohabitation conflicts and three-ways**
@@ -45,5 +45,6 @@ Once someone is a love interest and you have a free bed, invite them in person:
 **Staff, rent buyouts, adoption and donations**
 
 - **Household staff**: With a staff room, hire a Cook (better shared meals and tea), Steward (private dinners), or Night guard (evening stress relief), plus a visiting Housekeeper, paid weekly from your bank.
-- **Rent buyouts & adoption**: Visit <span class="blue">Bailey's office</span> **<span class="blue">07:00–10:00</span>** to buy out your rent or Robin's for at least <span class="gold">£250,000</span> (or 260 weeks' base rent), <span class="green">keeping your room rent-free</span>. Discuss Avery's adoption **<span class="blue">07:00–09:55</span>** (buying out your own rent also <span class="green">blocks forced adoption</span>).
+- **Rent buyouts**: Speak to Bailey in the office between **07:00 and 09:45** to sign that morning. Each name costs 260 weeks’ base rent (at least <span class="gold">£250,000</span>), plus any arrears. You can sign for yourself straight away. Robin must agree to a buyout in Robin’s name. Bailey takes cash and any unreserved funds on your debit card.
+- **Adoption**: Speak to Bailey before **09:55** about Avery’s offer. Buying out your own rent also blocks forced adoption.
 - **Donations & feats**: Donate at Town Hall <span class="blue">weekdays 08:00–18:00</span> to the school, temple (opens **<span class="blue">18:00–21:00</span>** soup kitchen shifts), hospital, or orphanage, unlocking institutional factory orders after <span class="gold">£5,000</span> named gifts. Earn **<span class="gold">Own Keys</span>** (buy a home), **<span class="gold">Feels Like Home</span>** (furnish a home), **<span class="gold">Leave a Light On</span>** (companionship chat), and **<span class="gold">Ride the Wind</span>** (glide onto another street).

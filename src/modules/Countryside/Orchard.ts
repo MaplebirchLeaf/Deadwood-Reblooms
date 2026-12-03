@@ -673,7 +673,7 @@ export default class Orchard {
     if (!this.available('farm')) return;
     const season = Time.getSeason(new window.DateTime(morning));
     report.irrigation = this.irrigated && this.state.irrigation_since <= morning;
-    // 跨过八点的 pass 会在结束时结算。只使用当天早班时段的雨水，不倒填历史天气。
+    // 跨过 8:00 的 pass 会在结束时结算。只使用当天早班时段的雨水，不倒填历史天气。
     report.rain = day === Math.floor(Time.date.timeStamp / 86400) && Time.date.hour === 8 && Weather.precipitation === 'rain';
     this.state.farm.forEach((tree, index) => {
       if (!tree || !this.cleared('farm', index)) return;

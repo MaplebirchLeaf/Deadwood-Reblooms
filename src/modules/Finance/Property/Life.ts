@@ -219,7 +219,8 @@ export default class PropertyLife {
   private hasPortions(key: string, portions: number, drink: boolean): boolean {
     const food = setup.foodstuff[key];
     const tags = food?.food?.tags ?? [];
-    return food?.category === 'dish' && (V.foodstuff[key]?.amount ?? 0) >= portions && !tags.includes('tainted') && tags.includes('drink') === drink && !(drink && tags.includes('alcohol'));
+    if (food?.category !== 'dish' || tags.includes('tainted') || tags.includes('aphrodisiac')) return false;
+    return (V.foodstuff[key]?.amount ?? 0) >= portions && tags.includes('drink') === drink && !(drink && tags.includes('alcohol'));
   }
 
   public wine(key: string | null) {
@@ -261,7 +262,7 @@ export default class PropertyLife {
         !(V.englishPlayDays === 0 && Time.hour * 60 + Time.minute + minutes.rehearse >= 17 * 60)
       );
     }
-    if (['meal', 'tea'].includes(action) && !partner) return false;
+    if (action === 'meal' || action === 'tea') return !!partner && !V.worn.face.type.includes('gag');
     if (action === 'film') return this.estate.facilities.some(room => room.id === 'cinema');
     if (action === 'wine') {
       return (
@@ -270,7 +271,7 @@ export default class PropertyLife {
         (duration === 0 || ((V.drunk ?? 0) < 240 && (V.drugged ?? 0) <= 0 && (V.hallucinogen ?? 0) <= 0))
       );
     }
-    return ['meal', 'tea', 'tidy', 'music'].includes(action);
+    return action === 'tidy' || action === 'music';
   }
 
   public begin(action: Activity, item: string | null = null, partner = V.Finance.real_estate.room_companion): boolean {

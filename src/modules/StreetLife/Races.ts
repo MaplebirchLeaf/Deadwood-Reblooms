@@ -58,7 +58,7 @@ export default class Races {
   }
 
   public get night(): number {
-    // 原版 Time.days 从开局时刻计日，赛事按凌晨四点划分同一晚。
+    // 原版 Time.days 从开局时刻计日，赛事按 4:00 划分同一晚。
     return Math.floor((Time.date.timeStamp - 4 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay);
   }
 

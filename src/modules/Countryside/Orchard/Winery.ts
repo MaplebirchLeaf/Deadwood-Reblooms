@@ -201,7 +201,7 @@ export default class Winery {
     return true;
   }
 
-  /** 与果园八点采收逐日交错，历史装瓶只取当时已熟的桶，不能把未来收成投进过去。 */
+  /** 与果园 8:00 的采收逐日交错，历史装瓶只取当时已熟的桶，不能把未来收成投进过去。 */
   public advance(day: number, timestamp = Time.date.timeStamp): void {
     if (!V.Countryside?.orchard?.winery || !this.state.installed || !this.state.automation.installed || V.statFreeze || V.replayScene || !Number.isInteger(day)) return;
     const line = this.state.automation;

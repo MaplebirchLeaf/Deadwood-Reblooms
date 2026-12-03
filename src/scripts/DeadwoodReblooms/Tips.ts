@@ -115,10 +115,10 @@ export default function Tips(core: typeof maplebirch): void {
     add(
       'general',
       ['Temple members can ask Jordan about the choir in the hall. You do not need to bring Robin to join.', '神殿成员可以在大厅向约旦询问唱诗班。加入时不需要带上罗宾。'],
-      ['Choir practice runs from nine to six, once a day, except during Sunday mass.', '唱诗练习在上午九点至下午六点开放，每天一次。周日弥撒期间暂停练习。'],
+      ['Choir practice runs from 9:00 to 18:00, once a day, except during Sunday mass.', '唱诗练习在 9:00 至 18:00 开放，每天一次。周日弥撒期间暂停练习。'],
       [
-        'Report for choir duty between eleven and one on Sunday. Attending ordinary mass first uses the same daily opportunity.',
-        '周日上午十一点至下午一点可以参加唱诗。先参加普通弥撒，也会占用当天的机会。'
+        'Report for choir duty between 11:00 and 13:00 on Sunday. Attending ordinary mass first uses the same daily opportunity.',
+        '周日 11:00 至 13:00 可以参加唱诗。先参加普通弥撒，也会占用当天的机会。'
       ],
       [
         '<span class="red">Starting choir duty uses your mass opportunity for the day.</span> Finish all three parts to earn its allowance bonus.',

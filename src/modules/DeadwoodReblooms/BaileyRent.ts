@@ -1,6 +1,6 @@
 interface BaileyRentSnapshot {
   refusedTotal: number;
-  rentStage: number;
+  rentStage?: number;
   confiscation: { value: number; day: number } | null;
 }
 
@@ -11,7 +11,6 @@ export default class BaileyRent {
 
   private get snapshot(): BaileyRentSnapshot {
     const refusedTotal = Number(V.baileyRefusedToPayTotalStat);
-    const rentStage = Number(V.rentStage);
     const hold = V.bailey_confiscation;
     const confiscation =
       hold && Array.isArray(hold.items) && Number.isFinite(Number(hold.day))
@@ -22,22 +21,19 @@ export default class BaileyRent {
         : null;
     return {
       refusedTotal: Number.isFinite(refusedTotal) ? refusedTotal : 0,
-      rentStage: Number.isFinite(rentStage) ? rentStage : 0,
+      rentStage: V.rentStage,
       confiscation
     };
   }
 
-  private reconcile(previous: BaileyRentSnapshot): void {
-    // 用前后状态差分追踪原版贝利结算，避免覆盖原版多处分支的租金逻辑。
+  private readonly sync = (): void => {
     const current = this.snapshot;
-    if (current.rentStage > previous.rentStage) V.DeadwoodReblooms.bailey_rent_debt = 0;
+    const previous = this.previous;
+    this.previous = current;
+    if (!previous || !V.DeadwoodReblooms) return;
+    if (previous.rentStage !== undefined && current.rentStage !== undefined && current.rentStage > previous.rentStage) V.DeadwoodReblooms.bailey_rent_debt = 0;
     else if (current.refusedTotal > previous.refusedTotal && V.options?.maplebirch?.baileyRent === true) this.update();
     if (previous.confiscation && !current.confiscation && V.bailey_confiscation_lost === 1 && Time.days >= previous.confiscation.day + 8) this.update(previous.confiscation.value);
-  }
-
-  private readonly sync = (): void => {
-    if (this.previous) this.reconcile(this.previous);
-    this.previous = this.snapshot;
   };
 
   private update(confiscatedValue?: number): void {
@@ -55,7 +51,10 @@ export default class BaileyRent {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => (this.previous = this.snapshot), 'Deadwood Reblooms Bailey Rent');
+    // 读档和回退都会从段落入口重演；欠租随原版拒付段落结算。
+    $(document).on(':historyupdate.deadwood-reblooms-bailey-rent', () => (this.previous = this.snapshot));
+    this.core.on(':passageinit', this.sync, 'Deadwood Reblooms Bailey Rent');
+    this.core.on(':passagerender', this.sync, 'Deadwood Reblooms Bailey Rent');
     this.core.dynamic.regTimeEvent('onBefore', 'DeadwoodRebloomsBaileyRentBefore', {
       action: this.sync
     });

@@ -67,9 +67,16 @@ export default class Residents {
     const property = this.address(name);
     if (!property || !this.available(name)) return original;
     if (name === 'Robin' && (V.robinlocationoverride?.during?.includes(Time.hour) || V.christmas_robin_lewd === 1 || (Time.hour === 21 && V.robin.stayup === 1))) return original;
+    if (name === 'Whitney') {
+      const visit = this.estate.outings.home(name, property.id);
+      if (visit === false) return 'deadwood_outing';
+      return visit || (Time.hour < 7 && Time.dayState === 'night') ? 'deadwood_home' : original;
+    }
     const visit = this.estate.outings.location(name, property.id, original);
     if (visit) return visit;
-    return (name === 'Robin' && original === 'sleep') || (name === 'Sydney' && original === 'home' && this.sydneyNight) ? 'deadwood_home' : original;
+    if (name === 'Robin' && original === 'sleep') return 'deadwood_home';
+    if (name === 'Kylar' && original === 'manor_bedroom') return 'deadwood_home';
+    return name === 'Sydney' && original === 'home' && this.sydneyNight ? 'deadwood_home' : original;
   }
 
   public home(id: string): ResidentProfile[] {
@@ -77,13 +84,11 @@ export default class Residents {
     return this.town(id).filter(profile => {
       if (!this.available(profile.id)) return false;
       if (profile.id === 'Robin') return window.getRobinLocation() === 'deadwood_home';
+      if (profile.id === 'Kylar') return window.getKylarLocation().area === 'deadwood_home';
+      if (profile.id === 'Whitney') return this.location('Whitney', 'flats') === 'deadwood_home';
       const visit = this.estate.outings.home(profile.id, id);
       if (visit !== null) return visit;
       switch (profile.id) {
-        case 'Whitney':
-          return Time.hour < 7;
-        case 'Kylar':
-          return Time.hour < 7 && window.getKylarLocation().area === 'manor_bedroom';
         case 'Sydney':
           return this.sydneyNight;
         case 'Mason':
