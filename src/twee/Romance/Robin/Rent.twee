@@ -19,8 +19,14 @@
     <</if>>
     <<if _args[0] and maplebirch.get('Romance').robin.rent.canFight>>
       <<lanSwitch 'Robin steps beside you. <<nnpc_He "Robin">> gives you the signal you agreed on.' '罗宾走到你身旁。<<nnpc_He "Robin">>朝你打了个约好的手势。'>><br><br>
-      <<set _robin_rent_could_pay to $money gte $rentMoney + ($babyRent or 0)>>
-      <<capture _robin_rent_could_pay>><<icon 'alert.png'>><<lanLink ['Resist with Robin as planned', '与罗宾按约定反抗'] 'Deadwood Reblooms Robin Bailey Fight'>><<set $fightstart to 1, $phase to 'robin-rent-fight', $baileypaychain to 0>><<if _robin_rent_could_pay>><<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent or 0), $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent or 0)>><</if>><</lanLink>><</capture>><br>
+      <<set _robin_rent_could_pay to maplebirch.get('Romance').robin.rent.shortfall is 0>>
+      <<capture _robin_rent_could_pay>><<icon 'alert.png'>><<lanLink ['Resist with Robin as planned', '与罗宾按约定反抗'] 'Deadwood Reblooms Robin Bailey Fight'>>
+        <<set $fightstart to 1, $phase to 'robin-rent-fight', $baileypaychain to 0>>
+        <<if _robin_rent_could_pay>>
+          <<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent or 0), $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent or 0)>>
+          <<run maplebirch.get("DeadwoodReblooms")?.rent.miss()>>
+        <</if>>
+      <</lanLink>><</capture>><br>
     <</if>>
   <</if>>
 <</widget>>

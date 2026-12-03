@@ -17,6 +17,7 @@ export default function (maplebirch: MaplebirchCore) {
   Traits(maplebirch);
   Science(maplebirch);
   Relationships.init(maplebirch);
+  maplebirch.get('DeadwoodReblooms')?.rent.init(maplebirch);
 
   maplebirch.tool.wrap(
     'rng',

@@ -30,11 +30,10 @@ class DeadwoodReblooms extends Module {
   public readonly guide: Guide;
   public hint?: ReturnType<Guide['bind']>;
   public readonly random = new Random(this.core);
-  private readonly baileyRent: BaileyRent;
+  public readonly rent = new BaileyRent();
 
   public constructor(core: typeof maplebirch) {
     super(core, 'DeadwoodReblooms');
-    this.baileyRent = new BaileyRent(core);
     this.guide = new Guide(core);
   }
 
@@ -86,7 +85,6 @@ class DeadwoodReblooms extends Module {
       Daily.restore(variables, paths);
       return migrated;
     });
-    this.baileyRent.preInit();
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {
       exact: true,
       cond: () => !V.statFreeze && !V.replayScene,
