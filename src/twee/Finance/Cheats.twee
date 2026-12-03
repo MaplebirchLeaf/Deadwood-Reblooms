@@ -12,7 +12,7 @@
     <<lanSwitch 'Bank account: Not opened' '银行账户：未开户'>> |
     <<lanLink ['Open an account', '开立账户']>>
       <<if maplebirch.get('Finance') and $Finance?.bank and !$Finance.bank.opened>>
-        <<run maplebirch.get('Finance').openBankAccount()>>
+        <<run maplebirch.get('Finance').bank.open()>>
       <</if>>
       <<replace '#deadwood-reblooms-bank-cheats'>><<deadwood-reblooms-finance-cheats-content>><</replace>>
     <</lanLink>><br>
@@ -30,8 +30,8 @@
       }
     }>>
     <<for _cheat_card range [
-      {id:'debit_card', name:['Debit card', '借记卡'], method:'issueDebitCard'},
-      {id:'credit_card', name:['Credit card', '信用卡'], method:'issueCreditCard'}
+      {id:'debit_card', name:['Debit card', '借记卡']},
+      {id:'credit_card', name:['Credit card', '信用卡']}
     ]>>
       <<capture _cheat_card>>
         <<= lanSwitch(_cheat_card.name[0], _cheat_card.name[1])>>:
@@ -42,7 +42,7 @@
         <<else>>
           <<lanLink ['Unlock', '解锁']>>
             <<if maplebirch.get('Finance') and $Finance?.bank?.opened and !$Finance.bank[_cheat_card.id]>>
-              <<run maplebirch.get('Finance')[_cheat_card.method]()>>
+              <<run _cheat_card.id is 'debit_card' ? maplebirch.get('Finance').bank.debit() : maplebirch.get('Finance').bank.credit.issue()>>
             <</if>>
             <<replace '#deadwood-reblooms-bank-cheats'>><<deadwood-reblooms-finance-cheats-content>><</replace>>
           <</lanLink>>

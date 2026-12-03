@@ -15,8 +15,8 @@
     柜员腾出地方放你的文件。“就算生意是别人打理，贷款也记在你名下。三十天还清，每期从你账户里扣。”
 <</language>><br><br>
 <<set _business_finance to maplebirch.get('Finance')>>
-<<set _business_product to _business_finance.loanProducts.find(item => item.days === 30)>>
-<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weeklyRate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _business_finance.accountLimits.loan>><br>
+<<set _business_product to _business_finance.bank.loan.products.find(item => item.days === 30)>>
+<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weeklyRate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _business_finance.bank.limits.loan>><br>
 <<set _business_amount to 2000>>
 <<set _business_labels to {shop: ['Fund the drinks shop', '拨给饮品店'], orchard: ['Fund the farm', '拨给农场']}>>
 <label><<lanSwitch 'Borrow £' '借款 £'>><<numberbox '_business_amount' 2000>></label><br><br>
@@ -35,7 +35,7 @@
     <<capture _business_project>>
       <<if _business_project.eligible and _business_project.id isnot 'factory'>>
         <<icon `_business_project.id === 'shop' ? 'robin/robin-shop.png' : 'finance/working-reserve.png'`>><<lanLink _business_labels[_business_project.id] 'Deadwood Reblooms Business Loan Result'>>
-          <<set $Finance.last_result to maplebirch.get('Finance').takeBusinessLoan(_business_project.id, Number(_business_amount))>>
+          <<set $Finance.last_result to maplebirch.get('Finance').bank.loan.business(_business_project.id, Number(_business_amount))>>
         <</lanLink>><br>
       <</if>>
     <</capture>>
@@ -46,7 +46,7 @@
     <<lanSwitch 'Three days of wages and site bills: ' '三天工资与厂房费用：'>><<deadwood-reblooms-finance-money `_business_finance.industry.dailyCosts[_business_factory.site] * 3`>><br>
     <<capture _business_factory>>
       <<icon 'industry/workshop.png'>><<lanLink ['Fund this factory', '拨给工厂'] 'Deadwood Reblooms Business Loan Result'>>
-        <<set $Finance.last_result to maplebirch.get('Finance').takeBusinessLoan('factory', Number(_business_amount), _business_factory.site)>>
+        <<set $Finance.last_result to maplebirch.get('Finance').bank.loan.business('factory', Number(_business_amount), _business_factory.site)>>
       <</lanLink>><br>
     <</capture>>
   <</for>>

@@ -15,7 +15,7 @@
       <</language>>
       <br><br>
       <<icon 'finance/bank-counter.png'>><<lanLink ["Open an account", "开户"]>>
-        <<set _finance_result to maplebirch.get("Finance").openBankAccount()>>
+        <<set _finance_result to maplebirch.get("Finance").bank.open()>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -37,17 +37,18 @@
     <</if>><br>
     <<if !$Finance.bank.debit_card>>
       <<icon 'finance/bank-debit-card.png'>><<lanLink ["Apply for a debit card", "申请借记卡"]>>
-        <<set _finance_result to maplebirch.get("Finance").issueDebitCard()>>
+        <<set _finance_result to maplebirch.get("Finance").bank.debit()>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
       <</lanLink>><br>
     <</if>>
+    <<set _tiers to maplebirch.get('Finance').terms.accountTiers>>
     <<language>>
       <<option 'EN'>>
-        Preferred accounts unlock after <span class='blue'>7 days</span> with a peak net balance of <span class='gold'>£5,000</span>. Premier accounts unlock after <span class='blue'>30 days</span> at <span class='gold'>£25,000</span>. Missed card or loan payments <span class='red'>pause upgrades</span>.
+        Preferred accounts unlock after <span class='blue'><<= _tiers.preferred.days>> days</span> with a peak net balance of <<printmoney `_tiers.preferred.balance * 100`>>. Premier accounts unlock after <span class='blue'><<= _tiers.premier.days>> days</span> at <<printmoney `_tiers.premier.balance * 100`>>. Missed card or loan payments <span class='red'>pause upgrades</span>.
       <<option 'CN'>>
-        开户满 <span class='blue'>7 天</span>且净余额峰值达到 <span class='gold'>£5,000</span>可升级为优选账户。满 <span class='blue'>30 天</span>且达到 <span class='gold'>£25,000</span>可升级为尊享账户。信用卡或贷款逾期会<span class='red'>暂停升级</span>。
+        开户满 <span class='blue'><<= _tiers.preferred.days>> 天</span>且净余额峰值达到 <<printmoney `_tiers.preferred.balance * 100`>>可升级为优选账户。满 <span class='blue'><<= _tiers.premier.days>> 天</span>且达到 <<printmoney `_tiers.premier.balance * 100`>>可升级为尊享账户。信用卡或贷款逾期会<span class='red'>暂停升级</span>。
     <</language>><br>
     <<lanSwitch 'Bank balances earn ' '银行存款每周计息'>><span class='blue'><<= (maplebirch.get('Finance').terms.depositWeeklyRate * 100).toFixed(2)>>%</span><<lanSwitch ' interest each week.' '。'>>
     <<deadwood-reblooms-card 'Upcoming repayments' '近期还款'>>
@@ -68,25 +69,25 @@
       </div>
       <div class='deadwood-reblooms-finance-actions'>
         <<lanLink ["Deposit", "存款"]>>
-          <<set _finance_result to maplebirch.get("Finance").deposit(_finance_bank_amount)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.deposit(_finance_bank_amount)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
         <</lanLink>>
         <<lanLink ["Withdraw", "取款"]>>
-          <<set _finance_result to maplebirch.get("Finance").withdraw(_finance_bank_amount)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.withdraw(_finance_bank_amount)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
         <</lanLink>>
         <<lanLink ["Deposit all cash", "存入全部现金"]>>
-          <<set _finance_result to maplebirch.get("Finance").deposit($money / 100)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.deposit($money / 100)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
         <</lanLink>>
         <<lanLink ['Withdraw all', '全部取出']>>
-          <<set _finance_result to maplebirch.get("Finance").withdraw(maplebirch.get('Finance').availableBank / 100)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.withdraw(maplebirch.get('Finance').availableBank / 100)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -105,7 +106,7 @@
   <<if !$Finance.bank.opened>>
     <span class='blue'><i><<lanSwitch 'Open a bank account to apply for a card.' '先开银行账户，再办信用卡。'>></i></span>
   <<else>>
-    <<set _finance_limits to maplebirch.get("Finance").accountLimits>>
+    <<set _finance_limits to maplebirch.get("Finance").bank.limits>>
     <<lanSwitch 'Credit card' '信用卡'>>：
     <<if $Finance.bank.credit_card>>
       <<lanSwitch 'Yes' '有'>>
@@ -114,7 +115,7 @@
     <</if>><br>
     <<if !$Finance.bank.credit_card>>
       <<icon 'finance/bank-credit-card.png'>><<lanLink ["Apply for a credit card", "申请信用卡"]>>
-        <<set _finance_result to maplebirch.get("Finance").issueCreditCard()>>
+        <<set _finance_result to maplebirch.get("Finance").bank.credit.issue()>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -136,19 +137,19 @@
         <div class='deadwood-reblooms-finance-form'><label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_finance_credit_amount' _finance_credit_amount>></label></div>
         <div class='deadwood-reblooms-finance-actions'>
           <<lanLink ["Take a cash advance", "信用卡取现"]>>
-            <<set _finance_result to maplebirch.get("Finance").creditAdvance(_finance_credit_amount)>>
+            <<set _finance_result to maplebirch.get("Finance").bank.credit.advance(_finance_credit_amount)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
           <</lanLink>>
           <<lanLink ["Repay credit card", "偿还信用卡"]>>
-            <<set _finance_result to maplebirch.get("Finance").repayCredit(_finance_credit_amount)>>
+            <<set _finance_result to maplebirch.get("Finance").bank.credit.repay(_finance_credit_amount)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
           <</lanLink>>
           <<lanLink ['Repay credit in full', '还清信用卡']>>
-            <<set _finance_result to maplebirch.get("Finance").repayCredit($Finance.bank.credit_debt / 100)>>
+            <<set _finance_result to maplebirch.get("Finance").bank.credit.repay($Finance.bank.credit_debt / 100)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -162,8 +163,8 @@
 <!-- 只推算按期足额还款，不改账户、账期或实际借款资格。末期按剩余天数计息。 -->
 <<widget 'deadwood-reblooms-finance-loan-quote'>>
   <<set $_principal to Math.round(Number(_args[0]) * 100)>>
-  <<set $_product to maplebirch.get('Finance').loanProducts.find(product => product.days === Number(_args[1]))>>
-  <<if !Number.isSafeInteger($_principal) or $_principal lte 0 or $_principal gt maplebirch.get('Finance').accountLimits.loan or !$_product>>
+  <<set $_product to maplebirch.get('Finance').bank.loan.products.find(product => product.days === Number(_args[1]))>>
+  <<if !Number.isSafeInteger($_principal) or $_principal lte 0 or $_principal gt maplebirch.get('Finance').bank.limits.loan or !$_product>>
     <span class='blue'><<lanSwitch 'Enter an amount within your borrowing limit to calculate repayments.' '输入贷款额度内的金额，即可计算还款。'>></span>
     <<exit>>
   <</if>>
@@ -206,20 +207,20 @@
   <<if !$Finance.bank.opened>>
     <span class='blue'><i><<lanSwitch 'Open a bank account to apply for a loan.' '先开银行账户，再申请贷款。'>></i></span>
   <<else>>
-    <<set _finance_limits to maplebirch.get("Finance").accountLimits>>
+    <<set _finance_limits to maplebirch.get("Finance").bank.limits>>
     <<language>>
       <<option 'EN'>>
         Scheduled payments are taken weekly from your bank balance. A missed payment adds <span class='red'><<printmoney 500>> or 2% of the unpaid instalment</span>, whichever is greater. After the due date, the <span class='red'>weekly rate doubles</span>.
       <<option 'CN'>>
         计划还款每周从银行余额扣除。漏还时加收 <span class='red'><<printmoney 500>> 或未付当期金额的 2%</span>，取较高者。到期后<span class='red'>周利率翻倍</span>。
     <</language>><br>
-    <<lanSwitch '7-day bridge loan' '7 天周转贷款'>>：<<= (maplebirch.get("Finance").loanProducts[0].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>><br>
-    <<lanSwitch '14-day short-term loan' '14 天短期贷款'>>：<<= (maplebirch.get("Finance").loanProducts[1].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>><br>
-    <<lanSwitch '30-day personal loan' '30 天个人贷款'>>：<<= (maplebirch.get("Finance").loanProducts[2].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>>
+    <<lanSwitch '7-day bridge loan' '7 天周转贷款'>>：<<= (maplebirch.get("Finance").bank.loan.products[0].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>><br>
+    <<lanSwitch '14-day short-term loan' '14 天短期贷款'>>：<<= (maplebirch.get("Finance").bank.loan.products[1].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>><br>
+    <<lanSwitch '30-day personal loan' '30 天个人贷款'>>：<<= (maplebirch.get("Finance").bank.loan.products[2].weeklyRate * 100).toFixed(3)>>% / <<lanSwitch 'week' '周'>>
     <<deadwood-reblooms-card 'Borrowing and repayment' '借款与还款'>>
       <<if $Finance.bank.loan_debt gt 0>>
         <<if $Finance.bank.loan_pledge>><<lanSwitch 'Pledged shares: ' '质押股份：'>><<= $Finance.bank.loan_pledge.symbol>> × <<= $Finance.bank.loan_pledge.shares>><br><</if>>
-        <<lanSwitch 'Payoff today: ' '今日结清金额：'>><<deadwood-reblooms-finance-money `maplebirch.get('Finance').loanPayoff`>><br>
+        <<lanSwitch 'Payoff today: ' '今日结清金额：'>><<deadwood-reblooms-finance-money `maplebirch.get('Finance').bank.loan.payoff`>><br>
         <span class='blue'><<lanSwitch 'Repay the existing loan before taking out another.' '须结清现有贷款后才能再次借款。'>></span><br>
       <<else>>
         <<lanSwitch 'Maximum loan: ' '最高可借：'>><<deadwood-reblooms-finance-money _finance_limits.loan>><br>
@@ -241,20 +242,20 @@
       <<deadwood-reblooms-finance-quick-transfers 'loan' 100 1000 5000>>
       <div class='deadwood-reblooms-finance-actions'>
       <<lanLink ["Take out a loan", "申请贷款"]>>
-        <<set _finance_result to maplebirch.get("Finance").takeLoan(_finance_loan_amount, _finance_loan_term)>>
+        <<set _finance_result to maplebirch.get("Finance").bank.loan.open(_finance_loan_amount, _finance_loan_term)>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
       <</lanLink>>
       <<lanLink ["Repay loan", "偿还贷款"]>>
-        <<set _finance_result to maplebirch.get("Finance").repayLoan(_finance_loan_amount)>>
+        <<set _finance_result to maplebirch.get("Finance").bank.loan.repay(_finance_loan_amount)>>
         <<if _finance_result is 'ok'>><<run updateMoment()>><</if>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
       <</lanLink>>
       <<lanLink ['Repay loan in full', '还清贷款']>>
-        <<set _finance_result to maplebirch.get("Finance").repayLoan(maplebirch.get("Finance").loanPayoff / 100)>>
+        <<set _finance_result to maplebirch.get("Finance").bank.loan.repay(maplebirch.get("Finance").bank.loan.payoff / 100)>>
         <<if _finance_result is 'ok'>><<run updateMoment()>><</if>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
@@ -275,7 +276,7 @@
   <<elseif !$Finance.bank.debit_card>>
     <span class='red'><<lanSwitch 'Insert a debit card to use the ATM.' '请插入借记卡。'>></span>
   <<else>>
-    <<set _finance_atm_limit to maplebirch.get("Finance").accountLimits.atm>>
+    <<set _finance_atm_limit to maplebirch.get("Finance").bank.limits.atm>>
     <<set _finance_atm_remaining to Math.max(0, _finance_atm_limit - $Finance.bank.atm_withdrawn)>>
     <span class='blue'><<lanSwitch 'Weekly withdrawal limit' '每周取款限额'>>：<<deadwood-reblooms-finance-money _finance_atm_limit>> · <<lanSwitch 'Remaining' '剩余'>>：<<deadwood-reblooms-finance-money _finance_atm_remaining>></span><br>
     <<deadwood-reblooms-card 'Account transactions' '账户存取'>>
@@ -283,19 +284,19 @@
       <div class='deadwood-reblooms-finance-form'><label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_finance_atm_amount' _finance_atm_amount>></label></div>
       <div class='deadwood-reblooms-finance-actions'>
         <<lanLink ["Deposit", "存款"]>>
-          <<set _finance_result to maplebirch.get("Finance").deposit(_finance_atm_amount, true)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.deposit(_finance_atm_amount, true)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
         <</lanLink>>
         <<lanLink ["Withdraw", "取款"]>>
-          <<set _finance_result to maplebirch.get("Finance").withdraw(_finance_atm_amount, true)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.withdraw(_finance_atm_amount, true)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
         <</lanLink>>
         <<lanLink ["Deposit all cash", "存入全部现金"]>>
-          <<set _finance_result to maplebirch.get("Finance").deposit($money / 100, true)>>
+          <<set _finance_result to maplebirch.get("Finance").bank.deposit($money / 100, true)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
@@ -303,7 +304,7 @@
         <<set _finance_atm_maximum to Math.min(maplebirch.get('Finance').availableBank, _finance_atm_remaining)>>
         <<if _finance_atm_maximum gt 0>>
           <<lanLink ['Withdraw maximum', '按限额取款']>>
-            <<set _finance_result to maplebirch.get("Finance").withdraw(_finance_atm_maximum / 100, true)>>
+            <<set _finance_result to maplebirch.get("Finance").bank.withdraw(_finance_atm_maximum / 100, true)>>
             <<run maplebirch.get('Finance').refresh()>>
             <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
             <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>

@@ -40,20 +40,20 @@
 <<widget 'deadwood-reblooms-street-heist-repayments'>>
   <<set _heist_repayment_mode to _args[0]>>
   <<if _heist_repayment_amount is undefined>><<set _heist_repayment_amount to ''>><</if>>
-  <<set _heist_repayment_due to _heist_repayment_mode is 'credit' ? $Finance.bank.credit_debt : maplebirch.get('Finance').loanPayoff>>
+  <<set _heist_repayment_due to _heist_repayment_mode is 'credit' ? $Finance.bank.credit_debt : maplebirch.get('Finance').bank.loan.payoff>>
   <<if $Finance.bank.opened and _heist_repayment_due gt 0>>
     <<lanSwitch 'Repayment in full: ' '结清金额：'>><<deadwood-reblooms-finance-money _heist_repayment_due>><br>
     <span class='blue'><<lanSwitch 'Self-service repayments use your existing bank balance. Pay cash into the ATM first if necessary.' '自助还款从现有银行余额扣除。如需使用现金，请先存入 ATM。'>></span><br><br>
     <label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_heist_repayment_amount' _heist_repayment_amount>></label><br>
     <<capture _heist_repayment_mode>>
       <<icon 'finance/repayment.png'>><<lanLink ['Make a repayment', '偿还欠款']>>
-        <<set _finance_result to _heist_repayment_mode is 'credit' ? maplebirch.get('Finance').repayCredit(_heist_repayment_amount) : maplebirch.get('Finance').repayLoan(_heist_repayment_amount)>>
+        <<set _finance_result to _heist_repayment_mode is 'credit' ? maplebirch.get('Finance').bank.credit.repay(_heist_repayment_amount) : maplebirch.get('Finance').bank.loan.repay(_heist_repayment_amount)>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace `'#deadwood-reblooms-finance-bank-' + _heist_repayment_mode + '-panel'`>><<deadwood-reblooms-street-heist-repayments _heist_repayment_mode>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
       <</lanLink>><br>
       <<icon 'finance/repayment.png'>><<lanLink ['Repay in full', '还清欠款']>>
-        <<set _finance_result to _heist_repayment_mode is 'credit' ? maplebirch.get('Finance').repayCredit($Finance.bank.credit_debt / 100) : maplebirch.get('Finance').repayLoan(maplebirch.get('Finance').loanPayoff / 100)>>
+        <<set _finance_result to _heist_repayment_mode is 'credit' ? maplebirch.get('Finance').bank.credit.repay($Finance.bank.credit_debt / 100) : maplebirch.get('Finance').bank.loan.repay(maplebirch.get('Finance').bank.loan.payoff / 100)>>
         <<run maplebirch.get('Finance').refresh()>>
         <<replace `'#deadwood-reblooms-finance-bank-' + _heist_repayment_mode + '-panel'`>><<deadwood-reblooms-street-heist-repayments _heist_repayment_mode>><</replace>>
         <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>

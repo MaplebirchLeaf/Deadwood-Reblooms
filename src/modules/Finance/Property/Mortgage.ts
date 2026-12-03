@@ -101,7 +101,7 @@ class Mortgage {
     const bankReserve = fee + reserve;
     const available = this.finance.availableBank;
     if (available < bankReserve) return false;
-    return useCredit ? this.finance.canPayWithCreditPennies(deposit, bankReserve) : available >= deposit + bankReserve;
+    return useCredit ? typeof this.finance.bank.credit.quote(deposit, bankReserve) === 'object' : available >= deposit + bankReserve;
   }
 
   public start(property_id: string, price: number, useCredit = false, days = this.terms.term_days): MortgageResult {
@@ -111,7 +111,7 @@ class Mortgage {
     if (bank.loan_missed_payments > 0 || bank.credit_missed_payments > 0) return 'mortgage-ineligible';
     if (!this.canStart(price, useCredit, days)) return 'mortgage-ineligible';
     const { deposit, fee, weekly_payment, reserve } = this.purchaseCosts(price, days);
-    const result = useCredit ? this.finance.payWithCreditPennies(deposit, fee + reserve) : this.finance.payFromBankPennies(deposit);
+    const result = useCredit ? this.finance.bank.credit.pay(deposit, fee + reserve) : this.finance.payFromBankPennies(deposit);
     if (result !== 'ok') return result;
     // canStart() 已检查银行余额。信用卡只补首付，手续费必须从银行账户划走。
     this.finance.payFromBankPennies(fee, true);
@@ -177,7 +177,7 @@ class Mortgage {
     if (!loan) return 'no-mortgage';
     const amount = which === 'all' ? this.payoff : Math.min(loan.arrears, loan.outstanding);
     if (amount <= 0) return 'nothing-due';
-    const result = useCredit ? this.finance.payWithCreditPennies(amount, 0, true) : this.finance.payFromBankPennies(amount, true);
+    const result = useCredit ? this.finance.bank.credit.pay(amount, 0, true) : this.finance.payFromBankPennies(amount, true);
     if (result !== 'ok') return result;
     this.applyPayment(amount);
     return 'ok';

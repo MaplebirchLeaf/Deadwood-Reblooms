@@ -1,4 +1,4 @@
-import bankTerms from '../assets/finance/banking.json';
+import bankTerms from '../modules/Finance/Banking/Terms';
 import projects from '../assets/finance/community/donations.json';
 
 type Data = Record<string, any>;
