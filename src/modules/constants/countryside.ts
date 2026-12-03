@@ -132,6 +132,7 @@ export interface OrchardState {
 export interface ApiaryHive {
   settled_at: number;
   ripe_at: number;
+  harvested?: true;
 }
 
 export interface ApiaryState {

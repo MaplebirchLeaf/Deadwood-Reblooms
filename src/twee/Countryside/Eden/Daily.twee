@@ -7,10 +7,10 @@
       and maplebirch.passage.title is $passage and $_eden_range_exit and $eden_shoot gte 2
       and C.npc.Eden.init is 1 and edenFreedomStatus() lt 1 and !$edenCaged and !$edenCagedEscape
       and Time.hour gte 18 and Time.hour * 60 + Time.minute lt 23 * 60 + 55
-      and !$daily.eden.deadwoodRange and !pcAreArmsBound('any')
+      and !$DeadwoodReblooms.daily.eden.range and !pcAreArmsBound('any')
       and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
       and !$statFreeze and !$replayScene and !$frozenValues>>
-    <<set $_eden_range to { day: Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay), source: $passage, daily: $daily.eden, used: false }>>
+    <<set $_eden_range to { day: Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay), source: $passage, daily: $DeadwoodReblooms.daily.eden, used: false }>>
     <<capture $_eden_range>>
       <<edenicon 'target'>><<lanLink ['Help put the target away (0:05)', '帮忙收靶 (0:05)']>>
         <<deadwood-reblooms-eden-range-pack $_eden_range>>
@@ -23,18 +23,18 @@
 <<widget 'deadwood-reblooms-eden-range-pack'>>
   <<set $_range to _args[0]>>
   <<if !maplebirch.get('Countryside') or !$_range or $_range.used or $_range.source isnot $passage
-      or $_range.daily isnot $daily.eden or $_range.day isnot Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) or $daily.eden.deadwoodRange
+      or $_range.daily isnot $DeadwoodReblooms.daily.eden or $_range.day isnot Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) or $DeadwoodReblooms.daily.eden.range
       or $eden_shoot lt 2 or C.npc.Eden.init isnot 1 or edenFreedomStatus() gte 1 or $edenCaged or $edenCagedEscape
       or Time.hour lt 18 or Time.hour * 60 + Time.minute gte 23 * 60 + 55 or pcAreArmsBound('any')
       or $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed
       or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
-  <<set $_range.used to true, $daily.eden.deadwoodRange to 'started', $_range_end to Time.date.timeStamp + 5 * 60>>
+  <<set $_range.used to true, $DeadwoodReblooms.daily.eden.range to 'started', $_range_end to Time.date.timeStamp + 5 * 60>>
   <<pass 5>>
-  <<if $passage is $_range.source and maplebirch.get('Countryside') and $_range.daily is $daily.eden
+  <<if $passage is $_range.source and maplebirch.get('Countryside') and $_range.daily is $DeadwoodReblooms.daily.eden
       and Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) is $_range.day and Time.date.timeStamp gte $_range_end and edenFreedomStatus() lt 1
       and !$edenCaged and !$edenCagedEscape and !$nextPassage and !$nextPassageCheck and !$eventforced
       and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
-    <<set $daily.eden.deadwoodRange to 'done'>>
+    <<set $DeadwoodReblooms.daily.eden.range to 'done'>>
     <<goto 'Deadwood Reblooms Eden Range'>>
   <<elseif $passage is $_range.source and ($nextPassage or $nextPassageCheck or $eventforced)>>
     <<replace '#beforeLinkZone'>><span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><</replace>>
@@ -71,7 +71,7 @@
 
 :: Deadwood Reblooms Eden Range
 <<effects>>
-<<if $daily.eden.deadwoodRange is 'done'>>
+<<if $DeadwoodReblooms.daily.eden.range is 'done'>>
   <<npc Eden>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -94,7 +94,7 @@
   <div id='deadwood-reblooms-eden-range'>
     <<if !pcAreArmsBound('any')>>
       <<edenicon 'target'>><<lanLink ['Steady your breathing and take one more shot (0:05)', '稳住呼吸再补一枪 (0:05)']>>
-        <<if $daily.eden.deadwoodRange is 'done' and !pcAreArmsBound('any') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+        <<if $DeadwoodReblooms.daily.eden.range is 'done' and !pcAreArmsBound('any') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
           <<pass 5>>
           <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
             <<athletics 2>><<npcincr Eden love 1>>
@@ -125,7 +125,7 @@
     <</if>>
     <<if !$daily.no_sing and !$worn.face.type.includes('gag')>>
       <<edenicon 'target'>><<lanLink ['Ask Eden to check your grip and stance (0:05)', '让伊甸帮忙正正握枪和站姿 (0:05)']>>
-        <<if $daily.eden.deadwoodRange is 'done' and !$daily.no_sing and !$worn.face.type.includes('gag') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+        <<if $DeadwoodReblooms.daily.eden.range is 'done' and !$daily.no_sing and !$worn.face.type.includes('gag') and !$nextPassage and !$nextPassageCheck and !$eventforced>>
           <<pass 5>>
           <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
             <<stress -2>><<npcincr Eden love 1>>
@@ -164,7 +164,7 @@
     <</if>>
     <<if C.npc.Eden.love gte 100 and hasSexStat('promiscuity', 2)>>
       <<loveicon>><<lanLink ['Press back against Eden (0:05)', '往伊甸怀里靠回去 (0:05)']>>
-        <<if $daily.eden.deadwoodRange is 'done' and C.npc.Eden.love gte 100 and hasSexStat('promiscuity', 2) and !$nextPassage and !$nextPassageCheck and !$eventforced>>
+        <<if $DeadwoodReblooms.daily.eden.range is 'done' and C.npc.Eden.love gte 100 and hasSexStat('promiscuity', 2) and !$nextPassage and !$nextPassageCheck and !$eventforced>>
           <<pass 5>>
           <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-range'>>
             <<language>>

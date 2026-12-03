@@ -1,0 +1,156 @@
+:: Deadwood Reblooms Mason Gift
+<<effects>><<set _mason_gifts to maplebirch.get('Romance')?.mason.gifts.list>>
+<<if _mason_gifts?.length>>
+  <<npc Mason>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Mason notices the wrapped bundle in your hands and blinks, a faint flush rising on <<his>> cheeks. "Oh, did you bring something with you?" <<He>> clears a dry spot on the bench beside <<him>>.
+    <<option 'CN'>>
+      梅森留意到你手里包好的东西，眨了眨眼，脸颊悄悄泛起一点红。“啊，你带了吃的过来吗？”<<He>>在身旁腾出一块干爽的地方。
+  <</language>><br><br>
+  <div id='deadwood-reblooms-mason-gift-panel'>
+    <<for _mason_food range _mason_gifts>>
+      <<capture _mason_food>>
+        <<foodstufficon _mason_food>><<lanLink `setup.foodstuff[_mason_food].singular`>>
+          <<if maplebirch.get('Romance')?.mason.gifts.give(_mason_food)>>
+            <<pass 5>>
+            <<replace '#deadwood-reblooms-mason-gift-panel'>><<deadwood-reblooms-mason-food-response _mason_food>><</replace>>
+          <</if>>
+        <</lanLink>> × 1
+        <<if $foodstuff[_mason_food]?.knownFavorite?.includes('Mason')>>
+          <span class='gold'>
+          <<language>>
+            <<option 'EN'>>
+              (a favourite)
+            <<option 'CN'>>
+              （喜欢的食物）
+          <</language>>
+          </span>
+        <</if>><br>
+      <</capture>>
+    <</for>>
+  </div>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You don't have anything to give Mason right now, or <<he>> has already accepted food from you today.
+    <<option 'CN'>>
+      你现在手头没有能送给梅森的食物，或者<<he>>今天已经收过你的心意了。
+  <</language>>
+<</if>>
+<<deadwood-reblooms-mason-return>>
+
+:: Deadwood Reblooms Mason Food Widgets [widget]
+<<widget 'deadwood-reblooms-mason-food-response'>>
+  <<set _mason_food to _args[0]>><<set _mason to maplebirch.get('Romance')?.mason>>
+  <<npc Mason>><<person1>>
+  <<set _mason_taste to _mason.preference(_mason_food)>>
+  <<if _mason_taste is 'favourite'>>
+    <<npcincr Mason love 3>><<saveFavoriteFood 'Mason' _mason_food>>
+    <<language>>
+      <<option 'EN'>>
+        Mason's eyes widen as the warm, rich scent of prawn bisque rises between your hands. <<He>> cups the container carefully, letting the heat sink into <<his>> chilled fingers before taking a slow spoonful.
+        <br><br>
+        "After spending hours in cold water, nothing tastes better than hot soup like this," <<he>> says softly, <<his>> shoulders dropping as the warmth settles in. <<if _mason.state?.together>><<His>> ears turn pink as <<he>> looks at you. "You always know how to take care of me."<<else>>"Thank you, really. I needed this more than I realized."<</if>>
+      <<option 'CN'>>
+        鲜虾浓汤温热醇厚的香气散开时，梅森的眼睛一下子亮了起来。<<He>>小心捧住食盒，先让热气暖一暖泡过冷水后微凉的指尖，才慢慢舀起一勺尝了一口。
+        <br><br>
+        “在水里泡了那么久，没有什么比喝上一口热汤更舒服的了，”<<he>>轻声说着，整个人随着那股暖意松弛下来。<<if _mason.state?.together>><<His>>耳根悄悄泛红，抬眼看你。“你总是这么会照顾人。”<<else>>“真的谢谢你，我比自己以为的更需要这个。”<</if>>
+    <</language>>
+    <<gglove 'Mason'>>
+  <<elseif _mason_taste is 'sweet'>>
+    <<npcincr Mason love 2>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _mason_food is 'chelsea_bun'>>
+          Mason spots the sticky glaze and curled pastry of the Chelsea bun and lets out a quiet laugh. "I haven't had one of these since I used to stop by the bakery after evening practice." <<He>> breaks off a small piece, careful not to get sugar on <<his>> towel. "It's still just as good."
+        <<else>>
+          Mason smiles warmly when <<he>> sees what you brought. "Swimming burns through more energy than people think. Something sweet like this helps a lot." <<He>> takes a modest bite, looking genuinely pleased.
+        <</if>>
+      <<option 'CN'>>
+        <<if _mason_food is 'chelsea_bun'>>
+          梅森一眼认出切尔西甜面包上的糖霜和螺旋纹路，忍不住轻笑出声。“以前晚上练完泳常去面包店买这个，好久没吃到了。”<<He>>小心地掰下一小块，免得把糖屑沾到毛巾上。“还是和记忆里一样好吃。”
+        <<else>>
+          看见你带来的甜点，梅森露出了温和的笑意。“游泳比大家想的更耗体力，吃点甜的正好能缓过来。”<<He>>斯文地咬了一口，看起来很是开心。
+        <</if>>
+      <</language>>
+    <<glove 'Mason'>>
+  <<elseif _mason_taste is 'spicy'>>
+    <<npcincr Mason love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Mason takes an earnest bite, only for <<his>> eyes to water a little a second later. <<He>> coughs softly into <<his>> fist and reaches for <<his>> water bottle with an apologetic smile. "I'm not very good with strong spice, I'm afraid. Still, it was very kind of you to bring it."
+        <<if $speech_attitude is 'bratty'>>
+          <br><br>You tease <<him>> for being defeated by a little seasoning. Mason blushes and chuckles. "I never claimed to be brave about peppers."
+        <</if>>
+      <<option 'CN'>>
+        梅森认真地尝了一口，下一秒眼眶就微微泛红。<<He>>轻咳一声掩住嘴角，有些不好意思地去够水壶。“抱歉，我不太能吃辣。不过你能特意带过来，我还是很开心。”
+        <<if $speech_attitude is 'bratty'>>
+          <br><br>你打趣<<him>>怎么连这点辣味都扛不住。梅森红着耳根笑了起来。“我可从没说过自己擅长吃辣。”
+        <</if>>
+      <</language>>
+    <<glove 'Mason'>>
+  <<elseif _mason_taste is 'alcohol'>>
+    <<npcincr Mason love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Mason checks the label, then quickly tucks it into <<his>> bag out of sight. "I'd better save this for when I'm home for the night," <<he>> says, <<his>> ears slightly pink. "It wouldn't be safe to drink around the water or before heading back. Thank you for thinking of me, though."
+      <<option 'CN'>>
+        梅森看了看标签，连忙把它收进包里放好。“这个还是留着晚上回家再喝吧，”<<he>>耳根微红地解释道，“在水边或者还要赶路的时候喝酒太不安全了。不过还是谢谢你惦记着我。”
+      <</language>>
+    <<glove 'Mason'>>
+  <<elseif _mason_taste is 'drink'>>
+    <<npcincr Mason love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Mason accepts the drink gratefully and takes a steady sip. "It's surprisingly easy to forget to hydrate when you spend half the day in the water," <<he>> admits, holding the cup between <<his>> palms. "This is really refreshing."
+      <<option 'CN'>>
+        梅森道了谢，接过饮品稳稳喝了一口。“整天待在水边，反而很容易忘了补水，”<<he>>把杯子捧在掌心里说，“喝这个真舒服。”
+      <</language>>
+    <<glove 'Mason'>>
+  <<else>>
+    <<if _mason.state?.together or C.npc.Mason.love gte 30>>
+      <<npcincr Mason love 2>>
+    <<else>>
+      <<npcincr Mason love 1>>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        Mason accepts the food with both hands, looking touched. "You went to the trouble of bringing this all the way here? Thank you." <<He>> takes a bite and smiles softly. <<if _mason.state?.together>>"Knowing you thought of me makes the whole evening nicer."<<else>>"It's much better than whatever I usually throw together after class."<</if>>
+      <<option 'CN'>>
+        梅森双手接过食物，神情有些触动。“你还特意把这带到这里来吗？谢谢你。”<<He>>尝了一口，嘴角扬起柔和的笑。<<if _mason.state?.together>>“一想到你心里惦记着我，整个傍晚都变得更温暖了。”<<else>>“比我平时下课后随便凑合吃的好太多了。”<</if>>
+    <</language>>
+    <<glove 'Mason'>>
+  <</if>><br><br>
+  <<if !['spicy', 'alcohol'].includes(_mason_taste)>>
+    <<lanLink ['Ask to share it (0:05)', '问能否一起吃 (0:05)']>>
+      <<replace '#deadwood-reblooms-mason-gift-panel'>>
+        <<stress -2>><<pass 5>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _mason_taste is 'drink'>>
+              Mason offers the cup back to you with a shy smile. "Here, have some too." You take turns sipping in comfortable quiet until it's finished.
+            <<else>>
+              "Of course," Mason says at once, shifting closer to make room for you. You sit shoulder to shoulder and share the meal quietly, listening to the soft sound of the water nearby.
+            <</if>>
+          <<option 'CN'>>
+            <<if _mason_taste is 'drink'>>
+              梅森腼腆地笑着把杯子递回给你。“来，你也喝点。”你们在安静自在的气氛里轮流小口喝完。
+            <<else>>
+              “当然好，”梅森立刻往旁边挪出空位。你们肩并肩坐着，听着近处轻柔的水声，安安静静地把食物分着吃完了。
+            <</if>>
+        <</language>><<lstress>>
+      <</replace>>
+    <</lanLink>><br>
+  <</if>>
+  <<lanLink ['Leave it for Mason', '留给梅森']>>
+    <<replace '#deadwood-reblooms-mason-gift-panel'>>
+      <<language>>
+        <<option 'EN'>>
+          You tell <<him>> to enjoy the rest. Mason packs what's left carefully and gives you a grateful smile before <<he>> forgets.
+        <<option 'CN'>>
+          你让<<him>>留着慢慢吃。梅森仔细把剩下的收好，抬头冲你露出一个带着谢意的笑容。
+      <</language>>
+    <</replace>>
+  <</lanLink>>
+<</widget>>

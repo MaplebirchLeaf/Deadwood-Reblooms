@@ -76,13 +76,13 @@ class Blackjack {
     const estate = this.estate;
     const property = estate?.current;
     return property && V.location === 'deadwood_home' && V.combat !== 1 && V.stress < V.stressmax && !V.nextPassage && !V.nextPassageCheck
-      ? estate.residentsHome(property.id).filter(profile => window.isLoveInterest(profile.id) && (profile.id !== 'Robin' || C.npc.Robin.trauma < 50))
+      ? estate.residents.home(property.id).filter(profile => window.isLoveInterest(profile.id) && (profile.id !== 'Robin' || C.npc.Robin.trauma < 50))
       : [];
   }
 
   public get homeGroupAvailable(): boolean {
     const opponents = this.homeOpponents;
-    return opponents.length === 2 && !this.estate!.householdRefusal(opponents.map(profile => profile.id));
+    return opponents.length === 2 && !this.estate!.residents.refusal(opponents.map(profile => profile.id));
   }
 
   public get arcadeAvailable(): boolean {
@@ -97,7 +97,7 @@ class Blackjack {
     return (
       this.estate?.current?.id === this.state.property &&
       present.includes(this.state.companion ?? '') &&
-      (!this.state.partner || (present.includes(this.state.partner) && !this.estate!.householdRefusal([this.state.companion!, this.state.partner])))
+      (!this.state.partner || (present.includes(this.state.partner) && !this.estate!.residents.refusal([this.state.companion!, this.state.partner])))
     );
   }
 
@@ -228,7 +228,7 @@ class Blackjack {
     if (
       venue === 'home' &&
       (!this.homeOpponents.some(profile => profile.id === companion) ||
-        (partner && (partner === companion || !this.homeOpponents.some(profile => profile.id === partner) || this.estate!.householdRefusal([companion!, partner]))))
+        (partner && (partner === companion || !this.homeOpponents.some(profile => profile.id === partner) || this.estate!.residents.refusal([companion!, partner]))))
     )
       return false;
     if (venue !== 'home') companion = partner = null;

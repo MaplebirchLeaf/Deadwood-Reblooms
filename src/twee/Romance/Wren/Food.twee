@@ -1,0 +1,125 @@
+:: Deadwood Reblooms Wren Gift
+<<effects>><<set _wren_gifts to maplebirch.get('Romance')?.wren.gifts.list>>
+<<if _wren_gifts?.length>>
+  <<npc Wren>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Wren looks up from shuffling a worn deck, leaning an elbow on the table. "Bringing bribes to the booth now? Let's see what you've got."
+    <<option 'CN'>>
+      伦恩从洗了一半的旧纸牌里抬起眼，手肘撑在桌沿。“现在还懂得往卡座带贡品了？拿出来瞧瞧。”
+  <</language>><br><br>
+  <div id='deadwood-reblooms-wren-gift-panel'>
+    <<for _wren_food range _wren_gifts>>
+      <<capture _wren_food>>
+        <<foodstufficon _wren_food>><<lanLink `setup.foodstuff[_wren_food].singular`>>
+          <<if maplebirch.get('Romance')?.wren.gifts.give(_wren_food)>>
+            <<pass 5>>
+            <<replace '#deadwood-reblooms-wren-gift-panel'>><<deadwood-reblooms-wren-food-response _wren_food>><</replace>>
+          <</if>>
+        <</lanLink>> × 1
+        <<if $foodstuff[_wren_food]?.knownFavorite?.includes('Wren')>>
+          <span class='gold'>
+          <<language>>
+            <<option 'EN'>>
+              (a favourite)
+            <<option 'CN'>>
+              （喜欢的食物）
+          <</language>>
+          </span>
+        <</if>><br>
+      <</capture>>
+    <</for>>
+  </div>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $daily.giftedFood.Wren>>
+        Wren taps the empty plate beside <<his>> glass. "Save the rest for tomorrow. I'm not letting you spoil me all in one night."
+      <<else>>
+        You have nothing on you to offer Wren right now.
+      <</if>>
+    <<option 'CN'>>
+      <<if $daily.giftedFood.Wren>>
+        伦恩用指节敲了敲酒杯旁的空盘子。“剩下的留到明天吧，可不能一晚上就把我惯坏了。”
+      <<else>>
+        你身上眼下没有能送给伦恩的食物。
+      <</if>>
+  <</language>>
+<</if>><br><br>
+<<smuggler_pub_wren>>
+
+:: Deadwood Reblooms Wren Food Widgets [widget]
+<<widget 'deadwood-reblooms-wren-gift-link'>>
+  <<set _wren_gift to maplebirch.get('Romance')?.wren>>
+  <<if _wren_gift?.gifts.list.length>>
+    <<foodstufficon 'sausage_roll'>><<lanLink ['Give Wren food', '送食物给伦恩'] 'Deadwood Reblooms Wren Gift'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-wren-food-response'>>
+  <<set _wren_food to _args[0]>><<set _wren to maplebirch.get('Romance')?.wren>>
+  <<npc Wren>><<person1>>
+  <<set _wren_taste to _wren.preference(_wren_food)>>
+  <<if _wren_taste is 'favourite'>>
+    <<npcincr Wren love 3>><<run _wren.changeTrust(2)>><<saveFavoriteFood 'Wren' _wren_food>>
+    <<language>>
+      <<option 'EN'>>
+        Wren's crooked grin turns genuine the moment <<he>> spots the flaky pastry. "Now that's a proper pub snack," <<he>> says, picking up the sausage roll with two fingers while keeping <<his>> other hand on the deck. "One hand for eating, one hand for dealing. No grease on the cards, no fuss." <<if _wren.state?.together>><<He>> breaks off the end and holds it out to you. "Go on, take a bite before it's gone."<<else>><<He>> leans back into the booth, clearly pleased.<</if>>
+      <<option 'CN'>>
+        瞧见酥皮的那一刻，伦恩唇角那抹惯常的坏笑真切了几分。“这才是正经的酒馆零嘴。”<<he>>用两根手指捏起香肠卷，另一只手还稳稳按在牌上，“一只手吃，一只手发牌，既不沾油也不耽误事。”<<if _wren.state?.together>><<He>>掰下一截递到你嘴边，“趁热尝一口，别等会儿没了。”<<else>><<He>>往卡座里靠了靠，心情肉眼可见地好了不少。<</if>>
+    <</language>>
+    <<gglove 'Wren'>>
+  <<elseif _wren_taste is 'beef_wellington'>>
+    <<npcincr Wren love 2>><<run _wren.changeTrust(1)>>
+    <<language>>
+      <<option 'EN'>>
+        Wren raises an eyebrow at the dish, then lets out a low whistle. "Beef Wellington, in a smugglers' booth?" <<He>> cuts a neat bite with the edge of a fork and tastes it slowly. "Either you've been robbing better kitchens than I thought, or you're trying very hard to impress me." <<He>> meets your eyes with a slow smirk. "It's working."
+      <<option 'CN'>>
+        伦恩挑眉看着盘里的菜，低低吹了声口哨。“在走私客的卡座里吃惠灵顿牛排？”<<He>>用叉子边缘利落地切下一小块，慢条斯理地尝了一口。“要么是你摸进了比我想象中更阔气的厨房，要么就是你在刻意讨好我。”<<He>>抬眼看你，嘴角一扬，“管用。”
+    <</language>>
+    <<glove 'Wren'>>
+  <<elseif _wren_taste is 'alcohol'>>
+    <<npcincr Wren love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Wren takes the bottle by the neck and tilts it toward the lantern light with a knowing smirk. "Bringing your own drink to a pub is bold, even for you." <<He>> pops the cork with <<his>> thumb and pours a measure into <<his>> glass. "Not bad at all. Next round's still on me, though."
+      <<option 'CN'>>
+        伦恩攥住瓶颈，借着灯笼的光晃了晃，唇边带起一抹了然的笑。“敢往酒馆里自带酒水，也就你胆子这么大。”<<He>>用拇指顶开瓶塞，往杯里倒了一浅杯。“味道倒真不赖。不过下一轮还是记我账上。”
+    <</language>>
+    <<glove 'Wren'>>
+  <<elseif _wren_taste is 'sweet'>>
+    <<npcincr Wren love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Wren eyes the sweet with an amused glint, taking a small bite before leaning in. "Trying to sweeten me up before the next hand?" <<He>> licks a trace of sugar from <<his>> thumb, watching your face. "Careful. Keep feeding me things like this and I might start expecting dessert after closing."
+      <<option 'CN'>>
+        伦恩饶有兴味地打量着那份甜食，咬了一小口后往前凑了凑。“下局牌还没开，这就先来灌迷魂汤了？”<<He>>舔掉拇指上沾着的一点糖霜，目光落在你脸上，“当心点，老这么喂我，等打烊后我可真要讨点甜头了。”
+    <</language>>
+    <<glove 'Wren'>>
+  <<elseif _wren_taste is 'spicy'>>
+    <<language>>
+      <<option 'EN'>>
+        Wren takes a confident bite, then pauses for half a second as the heat hits. <<He>> reaches smoothly for <<his>> glass without breaking eye contact. "Right. That's got a kick to it." <<if $speech_attitude is 'bratty'>>You ask if it's too hot for <<him>> to keep a straight face. Wren's eyes narrow with a grin. "Not even close."<<else>><<He>> sets the rest aside with a wry chuckle. "Better warn me next time before you try to burn my tongue off."<</if>>
+      <<option 'CN'>>
+        伦恩自信地咬了一口，随即被那股辣意冲得顿了半拍。<<He>>面不改色地端起酒杯抿了一口，眼神始终没从你身上移开。“行啊，后劲够足。”<<if $speech_attitude is 'bratty'>>你问<<he>>是不是辣得快绷不住脸了。伦恩眯起眼一笑，“还差得远呢。”<<else>><<He>>把剩下的放到一旁，失笑摇头，“下次打算辣掉我舌头前，好歹提前打声招呼。”<</if>>
+    <</language>>
+  <<elseif _wren_taste is 'drink'>>
+    <<npcincr Wren love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Wren wraps <<his>> fingers around the cup, surprised for just a moment that there's no liquor in it. "Looking out for my head tonight?" <<He>> takes a slow sip and sets it beside <<his>> cards. "Actually, that hits the spot."
+      <<option 'CN'>>
+        伦恩接过杯子，发现里头没掺酒时微微一怔。“今晚还替我省着点酒？”<<He>>慢悠悠喝了一口，把杯子搁在纸牌旁。“别说，喝着还挺舒坦。”
+    <</language>>
+    <<glove 'Wren'>>
+  <<else>>
+    <<npcincr Wren love 1>>
+    <<language>>
+      <<option 'EN'>>
+        Wren makes room beside the coasters and tries what you brought. "You've got better sense than half the regulars here," <<he>> remarks, nodding in approval. "Not bad at all. Sit down for a minute while I finish this."
+      <<option 'CN'>>
+        伦恩在杯垫旁腾出块地方，尝了尝你带来的食物。“比这屋里半数熟客都懂事多了，”<<he>>点头称赞，“味道不错。坐一会儿吧，等我把这点吃完。”
+    <</language>>
+    <<glove 'Wren'>>
+  <</if>>
+<</widget>>

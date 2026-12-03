@@ -2,7 +2,7 @@
 <!-- 面谈前后复用原版地点，不把十分钟讨论延伸到下一堂课或下一项职责。 -->
 <<widget 'deadwood-reblooms-home-sharing-ready'>><<silently>>
   <<set $_name to _args[0], $_origin to _args[2]>>
-  <<set _home_sharing_ready to maplebirch.get('Finance').realEstate.sharingReady($_name, _args[1])>>
+  <<set _home_sharing_ready to maplebirch.get('Finance').realEstate.residents.canDiscuss($_name, _args[1])>>
   <<if _home_sharing_ready>>
     <<schooleffects>>
     <<if $_name is 'Sydney'>>
@@ -22,7 +22,7 @@
   <<set $_estate to maplebirch.get('Finance').realEstate, $_name to _args[0], $_home to _args[1], $_return to _args[2], $_origin to _args[3]>>
   <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
   <<if !_home_sharing_ready>><<exit>><</if>>
-  <<set $_living to $_estate.residentsAt($_home).some(profile => profile.id === $_name)>>
+  <<set $_living to $_estate.residents.town($_home).some(profile => profile.id === $_name)>>
   <<if $_estate.managementFor($_home).sharing?.includes($_name)>>
     <<capture $_name>><<language>>
       <<option 'EN'>>
@@ -50,7 +50,7 @@
         <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
         <<if _home_sharing_ready and !maplebirch.get('Finance').realEstate.managementFor($_home).sharing?.includes($_name)>>
           <<pass 10>><<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
-          <<if _home_sharing_ready>><<run maplebirch.get('Finance').realEstate.agreeSharing($_name, $_home)>><</if>>
+          <<if _home_sharing_ready>><<run maplebirch.get('Finance').realEstate.residents.agree($_name, $_home)>><</if>>
         <</if>>
       <</lanLink>><br><br>
     <</capture>>

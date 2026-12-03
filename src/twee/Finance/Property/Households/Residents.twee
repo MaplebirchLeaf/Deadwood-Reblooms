@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Property Household
 <<set _property to maplebirch.get("Finance").realEstate.current>>
-<<set _home_pair to _property ? maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') : ''>>
-<<if !_property or maplebirch.get("Finance").realEstate.residentsHome(_property.id).length lt 2
-  or (_home_pair is 'Kylar:Sydney' and maplebirch.get('Finance').realEstate.householdRefusal(['Kylar', 'Sydney'], _property.id))>>
+<<set _home_pair to _property ? maplebirch.get('Finance').realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') : ''>>
+<<if !_property or maplebirch.get("Finance").realEstate.residents.home(_property.id).length lt 2
+  or (_home_pair is 'Kylar:Sydney' and maplebirch.get('Finance').realEstate.residents.refusal(['Kylar', 'Sydney'], _property.id))>>
   <<language>>
     <<option 'EN'>>
       The others have already gone to their rooms or left for the day. You leave the conversation for another time.
@@ -11,7 +11,7 @@
   <</language>><br><br>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
-  <<set _housemates to maplebirch.get("Finance").realEstate.residentsHome(_property.id)>>
+  <<set _housemates to maplebirch.get("Finance").realEstate.residents.home(_property.id)>>
   <<if _housemates.length is 2>>
     <<set _pair to _housemates.map(profile => profile.id).sort().join(':')>>
     <<switch _pair>>
@@ -253,7 +253,7 @@
       你问起今晚各自睡哪间房。<span class='teal'><i>客房也收拾好了。</i></span>
   <</language>><br><br>
   <!-- 用 _housemates（已经出去的人不算在场），与上面 :3 和 :12 的口径一致。 -->
-  <<set _conflict to maplebirch.get("Finance").realEstate.householdRefusal(_housemates.map(profile => profile.id), _property.id)>>
+  <<set _conflict to maplebirch.get("Finance").realEstate.residents.refusal(_housemates.map(profile => profile.id), _property.id)>>
   <<if _conflict>>
     <span class='red'><<language>>
       <<option 'EN'>>
@@ -269,7 +269,7 @@
       <<option 'CN'>>
         你提议把烧水的东西备好，让最早出门的人先用浴室。大家各自说了出门的时间，你记在纸上，放在桌边。
     <</language>><br><br>
-    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Robin')>>
+    <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === 'Robin')>>
       <<language>>
         <<option 'EN'>>
           <<if C.npc.Robin.trauma gte 20>>Robin asks you to write the time down again, then reads it under <<nnpc_his 'Robin'>> breath. <<nnpc_He 'Robin'>> leaves the paper where it can be seen from the doorway.
@@ -281,7 +281,7 @@
           <<else>>罗宾主动说可以洗杯子，又请你在闹钟没能叫醒<<nnpc_him 'Robin'>>时敲敲门。<</if>>
       <</language>><br>
     <</if>>
-    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Whitney')>>
+    <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === 'Whitney')>>
       <<language>>
         <<option 'EN'>>
           Whitney complains about the list, then checks the bathroom time once more before handing the pencil back.
@@ -297,7 +297,7 @@
       <<option 'CN'>>
         你指出客房的位置，请大家进门前先敲门。试过房门能否关好，你才回到桌旁。
     <</language>><br><br>
-    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Kylar')>>
+    <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === 'Kylar')>>
       <<if _pair isnot 'Kylar:Sydney' and C.npc.Kylar.rage gte 60>>
         <span class='red'><<language>>
           <<option 'EN'>>
@@ -314,7 +314,7 @@
         <</language>><br>
       <</if>>
     <</if>>
-    <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === 'Sydney')>>
+    <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === 'Sydney')>>
       <<run statusCheck('Sydney')>>
       <<if _sydneyStatus.includes('corrupt')>>
         <<language>>
@@ -338,7 +338,7 @@
     <<loveicon>><<linkreplace `lanSwitch('Invite both lovers to stay close', '邀请两位恋人一起亲近')`>>
       <div id='deadwood-reblooms-household-close'>
         <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
-          or maplebirch.get("Finance").realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+          or maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
           <<language>>
             <<option 'EN'>>
               One of them has already left. You put the invitation aside.
@@ -396,7 +396,7 @@
                 <<loveicon>><<lanLink ["Stay close for a while (0:20)", "一起依偎一会儿 (0:20)"]>>
                   <<replace '#deadwood-reblooms-household-close'>>
                     <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
-                      or maplebirch.get("Finance").realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair
+                      or maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair
                       or C.npc.Robin.trauma gte 20
                       or !['Robin', 'Sydney'].every(name => maplebirch.get('Finance').realEstate.life.free(name, 20))
                       or $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
@@ -451,7 +451,7 @@
                       <<pass 20>>
                       <<if $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues
                         or maplebirch.get('Finance').realEstate.current?.id isnot _property.id
-                        or maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+                        or maplebirch.get('Finance').realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
                         <<lanSwitch 'Your time together is interrupted.' '你们的相处被打断了。'>>
                       <<else>>
                         <<language>>
@@ -578,7 +578,7 @@
       </div>
     <</linkreplace>><br><br>
   <</capture>>
-  <<for _resident range maplebirch.get("Finance").realEstate.residentsHome(_property.id)>>
+  <<for _resident range maplebirch.get("Finance").realEstate.residents.home(_property.id)>>
     <<capture _resident _property>>
       <<socialiseicon>><<lanLink ['Talk privately with ' + (maplebirch.services.translator.get(_resident.id)?.EN ?? _resident.id), '单独和' + (maplebirch.services.translator.get(_resident.id)?.CN ?? _resident.id) + '聊聊'] 'Deadwood Reblooms Property Evening Together'>>
         <<if !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues

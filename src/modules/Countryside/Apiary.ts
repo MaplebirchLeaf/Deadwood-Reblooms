@@ -42,6 +42,11 @@ export default class Apiary {
     return this.available && !!this.state;
   }
 
+  public get skilled(): boolean {
+    const hives = this.state?.hives;
+    return hives?.length === 2 && hives.every(hive => hive.harvested);
+  }
+
   public get hasComb(): boolean {
     return (V.foodstuff.wild_honeycomb?.amount ?? 0) > 0;
   }
@@ -121,7 +126,10 @@ export default class Apiary {
     if (!state || !this.canHarvest(box)) return 0;
     const hives = box === 'all' ? state.hives : [state.hives[box]];
     const ripe = this.after(Time.date.timeStamp, (extra ? 8 : 4) - Number(state.flowers));
-    for (const hive of hives) hive.ripe_at = ripe;
+    for (const hive of hives) {
+      hive.ripe_at = ripe;
+      hive.harvested = true;
+    }
     this.notice = this.yield(extra) * hives.length;
     return this.notice;
   }

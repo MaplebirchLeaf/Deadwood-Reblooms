@@ -1,0 +1,44 @@
+:: Deadwood Reblooms Shared Meal Widgets [widget]
+
+<<widget 'deadwood-reblooms-orphanage-meal'>>
+  <<if (Time.hour is 7 or Time.hour is 18) and maplebirch.get('Resolve')?.nutrition.canEat and !$Resolve.nutrition.orphanage_meal>>
+    <<set _orphanage_food to Time.hour is 7 ? 'porridge' : 'turnip_soup'>>
+    <<if _orphanage_food is 'porridge'>>
+      <<lanSwitch 'One of the orphans slides a bowl of porridge along the counter. “Here, before it gets cold.”' '有个孤儿把一碗燕麦粥推到你面前。“给，趁热吃。”'>>
+    <<else>>
+      <<lanSwitch 'An orphan lifts the lid off the soup pot. “There’s enough for one more. Want some?”' '炉边的孤儿揭开锅盖。“还能盛一碗。你要吗？”'>>
+    <</if>><br>
+    <<capture _orphanage_food>>
+      <<foodstufficon _orphanage_food>><<lanLink ['Take the bowl (0:05)', '接过碗 (0:05)'] 'Deadwood Reblooms Orphanage Meal'>>
+        <<if !$Resolve.nutrition.orphanage_meal>>
+          <<set $Resolve.nutrition.orphanage_meal to true>>
+          <<pass 5>><<deadwood-reblooms-nutrition-meal-portion _orphanage_food>>
+        <</if>>
+      <</lanLink>>
+    <</capture>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-soup-kitchen-meal'>>
+  <<if Time.betweenHours(18, 20) and maplebirch.get('Resolve')?.nutrition.canEat and $Resolve.nutrition.soup_kitchen_day isnot Time.date.midnight.timeStamp>>
+    <<lanSwitch 'River sets a bowl on the counter. “There’s room at the end of the table.”' '瑞沃盛了一碗汤，放到柜台上。“桌子那头还有位置。”'>><br>
+    <<foodstufficon 'turnip_soup'>><<lanLink ['Sit down with a bowl of soup (0:10)', '坐下喝碗汤 (0:10)'] 'Deadwood Reblooms Soup Kitchen Meal'>>
+      <<if $Resolve.nutrition.soup_kitchen_day isnot Time.date.midnight.timeStamp>>
+        <<set $Resolve.nutrition.soup_kitchen_day to Time.date.midnight.timeStamp>>
+        <<endevent>><<pass 10>><<deadwood-reblooms-nutrition-meal-portion 'turnip_soup'>>
+      <</if>>
+    <</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orphanage Meal
+<<effects>>
+<<lanSwitch 'You finish your bowl at the counter. Someone reaches past you for a spoon, and you move over to set your bowl by the sink.' '你靠着台面吃完。有人从你身边伸手拿勺子，你侧身让了让，把空碗搁到水槽边。'>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the kitchen', '回厨房'] 'Kitchen'>><</lanLink>>
+
+:: Deadwood Reblooms Soup Kitchen Meal
+<<effects>>
+<<lanSwitch 'The people at the end of the table move along to make room. The soup is still hot. You blow on each spoonful before you take a sip.' '桌子尽头的人往里挪了挪，给你腾了个座。汤还烫，你舀起一勺，吹凉了才往嘴里送。'>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the counter', '回柜台边'] 'Soup Kitchen'>><</lanLink>>

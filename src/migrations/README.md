@@ -6,6 +6,8 @@
 
 3.x 新档由各模块正常初始化。游玩中途开启模块时，下次读档或刷新会为已有游戏历史补上该模块缺少的存档根。见 [Module.ts](../modules/Module.ts)。
 
+从 3.0.0 读档时，当日互动和赌场连胜次数移入 `V.DeadwoodReblooms.daily`。原版送礼记录保存在原处。见 [Daily.ts](Daily.ts)。
+
 ## Save migration
 
 When 3.x loads a 2.x save, it recognises the mod’s old variables. Relationship progress moves to `V.Romance`, including Remy’s progress in `V.Romance.remy`. The orchard moves to `V.Countryside`, mental state and medicine to `V.Resolve`, and attribute breakthroughs to `V.Breakthroughs`. Finance and Robin’s former shop accounts use the figures recorded in the save.
@@ -13,3 +15,5 @@ When 3.x loads a 2.x save, it recognises the mod’s old variables. Relationship
 On load or session restore, each history moment is checked for 2.x data. Its old fields are migrated first. Enabled modules then fill in missing defaults so the player can rewind to that moment and continue. Existing destination values take precedence. Frozen snapshots are updated only for legacy fields they contain. See [V2.ts](V2.ts).
 
 New 3.x games use the ordinary module defaults. When a module is enabled partway through a game, loading or refreshing initialises its missing save data in earlier playable moments. See [Module.ts](../modules/Module.ts).
+
+Loading a 3.0.0 save moves that day’s interactions and casino streaks into `V.DeadwoodReblooms.daily`. The base game keeps its own gift records. See [Daily.ts](Daily.ts).

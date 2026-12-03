@@ -15,6 +15,7 @@ export interface DateProgress {
   lake_day?: number;
   docks_day?: number;
   estate_day?: number;
+  talk_topics?: string[];
 }
 
 export default abstract class Courtship {

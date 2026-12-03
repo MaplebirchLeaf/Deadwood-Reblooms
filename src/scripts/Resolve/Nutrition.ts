@@ -105,6 +105,10 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     locationPassage: {
       'Domus House Knock': [doorstep],
       'Danube House Knock': [doorstep],
+      Kitchen: [{ src: '<<ingredientsSupplied ', applybefore: '<<deadwood-reblooms-orphanage-meal>>\n', expected: 1 }],
+      'Soup Kitchen': [{ src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-soup-kitchen-meal>>\n', expected: 1 }],
+      'Cliff Street': [{ src: '|Cliff Street Dish Handout Accept]]>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion $cliffDish>>', expected: 1 }],
+      "Robin's Lemonade": [{ src: '<<wearProp "lemonade">>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "lemonade">>', expected: 1 }],
       Canteen: [
         {
           // 有独立用餐耗时的同伴午餐仍沿用原版选择，普通午餐等原版事件结果。

@@ -81,7 +81,7 @@ export default class Insurance {
       if (kind === 'medical') name = lanSwitch('You', '本人');
       else if (kind === 'cargo' && subject === 'farm') name = lanSwitch('Alex’s farm', '艾利克斯的农场');
       else if (kind === 'rental') {
-        const property = this.finance.realEstate.properties.find(home => home.id === subject);
+        const property = this.finance.realEstate.config(subject);
         if (!property) continue;
         name = lanSwitch(property.name.EN, property.name.CN);
       } else {

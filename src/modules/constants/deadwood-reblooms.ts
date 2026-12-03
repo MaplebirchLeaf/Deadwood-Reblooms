@@ -6,6 +6,22 @@ export interface DeadwoodRebloomsState {
   /** 最近一次展示吊坠及回应，供当天重绘与后续相处读取。 */
   locket: Record<string, { last_day: number; photo: string; familiar: boolean; choice: '' | 'affection' | 'explain' | 'reassure' | 'private' }>;
   daily: {
+    casino: {
+      lounge_gossip?: 1;
+      lounge_flirt?: 1;
+      sic_bo_tell?: 'small' | 'big' | 'used';
+      sic_bo_read?: 1;
+      sic_bo_flirt?: 1;
+      sic_bo_streak?: number;
+      slot_streak?: number;
+    };
+    eden: { range?: 'started' | 'done' };
+    kylar: { study?: 'notes' | 'words' };
+    mason: { talk?: boolean };
+    robin: { bird_reaction?: boolean };
+    sydney: { reactions: Partial<Record<'library' | 'temple' | 'dorm', boolean>> };
+    whitney: { ball?: 'play' | 'score' };
+    wren: { talk?: boolean; flirt?: 1 };
     whale: Partial<Record<'swim' | 'dive' | 'rest' | 'seconds', number>>;
     pregnancy: Record<string, string[]>;
     shrine: {

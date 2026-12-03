@@ -66,12 +66,12 @@ export default class PropertyOutings {
   }
 
   public valid(name: string, property: string): boolean {
-    const npc = C.npc[name];
-    if (V.replayScene || V.statFreeze || npc?.init !== 1 || !['active', 'rescued'].includes(npc.state) || this.estate.residenceOf(name)?.id !== property) return false;
-    if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && V.Romance?.robin?.asylum?.status !== 'admitted';
+    if (V.replayScene || V.statFreeze || !this.estate.residents.available(name) || this.estate.residents.address(name)?.id !== property) return false;
+    if (name === 'Robin') return true;
     if (name === 'Sydney') {
       const festival = (Time.month === 10 && Time.monthDay === 31) || (Time.month === 12 && Time.monthDay === 25);
-      return V.daily.sydney.punish !== 1 && !festival && !this.core.get('Romance')?.sydney.estateVisitTonight;
+      const sydney = this.core.get('Romance')?.sydney;
+      return !festival && !sydney?.estateVisitTonight && !sydney?.visitChange.held;
     }
     return ['Whitney', 'Kylar'].includes(name);
   }
@@ -167,7 +167,7 @@ export default class PropertyOutings {
       !V.nextPassageCheck &&
       this.valid(name, property) &&
       this.estate.current?.id === property &&
-      this.estate.residentsHome(property).some(resident => resident.id === name) &&
+      this.estate.residents.home(property).some(resident => resident.id === name) &&
       (Time.hour >= end || Time.hour * 60 + Time.minute + 5 <= end * 60)
     );
   }
@@ -213,7 +213,7 @@ export default class PropertyOutings {
     const canDrive =
       transport?.state.school.motor_vehicle.licensed &&
       transport.state.vehicles.some(vehicle => !vehicle.stolen && Catalog.models.some(model => model.id === vehicle.model && model.kind === 'motor_vehicle' && model.seats > 0));
-    const candidates = this.estate.residentsHome(property.id).flatMap(resident => {
+    const candidates = this.estate.residents.home(property.id).flatMap(resident => {
       const name = resident.id;
       if (!window.isLoveInterest(name) || !this.present(name, property.id) || (name === 'Robin' && C.npc.Robin.trauma >= 80)) return [];
       for (const day of this.days) {
@@ -406,7 +406,7 @@ export default class PropertyOutings {
   public canLeave(id: string): boolean {
     if (!['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(V.passage)) return false;
     const transport = this.core.get('Transport');
-    const property = this.estate.properties.find(item => item.id === id);
+    const property = this.estate.config(id);
     if (!transport || !property) return false;
     if (transport.atGarage) return this.estate.current?.id === id;
     const street = property.street === 'Office Lobby' ? 'High Street' : property.street;
@@ -615,7 +615,7 @@ export default class PropertyOutings {
     if (plan.name !== 'Sydney') return true;
     const transport = this.core.get('Transport');
     if (!transport?.model || !transport.vehicle) return false;
-    const property = this.estate.properties.find(item => item.id === plan.property);
+    const property = this.estate.config(plan.property);
     const point = property?.street === 'Office Lobby' ? 'high' : property && Catalog.point(property.street);
     const distance = point ? Catalog.distance(transport.vehicle.point, point) : null;
     return distance !== null && Time.date.timeStamp + (minutes + transport.journeyMinutes(transport.model, distance + 2)) * 60 < this.at(this.day(plan.at), 21);
@@ -688,15 +688,20 @@ export default class PropertyOutings {
     return true;
   }
 
+  public riding(name: string): boolean {
+    const transport = this.core.get('Transport');
+    const ride = transport?.state.commute;
+    return !!(ride?.boarded && !ride.arrived && ride.npc === name && transport?.commute.active) || !!transport?.companions.aboard.includes(name);
+  }
+
   public home(name: string, property: string): boolean | null {
     const plan = this.plan;
-    if (!this.valid(name, property)) return null;
-    if (this.travelling && plan!.name === name) return false;
-    if (this.core.get('Transport')?.companions.aboard.includes(name)) return false;
+    if (this.riding(name) || (plan?.name === name && this.travelling)) return false;
     const visit = this.state.visits[name];
     const held = visit?.property === property && visit.until > Time.date.timeStamp;
-    if (held && visit.at !== 'deadwood_home') return false;
     if (!held && (plan?.name !== name || plan.property !== property || !this.waiting)) return null;
+    if (!this.valid(name, property)) return null;
+    if (held && visit.at !== 'deadwood_home') return false;
     if (name === 'Robin') return window.getRobinLocation() === 'deadwood_home';
     if (name === 'Kylar') return window.getKylarLocation().area === 'deadwood_home';
     if (name === 'Sydney') {
@@ -706,17 +711,13 @@ export default class PropertyOutings {
     return true;
   }
 
-  /** 在原版函数返回位置前应用约定，囚禁、伤病和节庆安排仍有优先权。 */
-  public location(name: string, original: string): string {
-    if (!V.Finance?.real_estate) return original;
-    const property = this.estate.residenceOf(name)?.id;
-    if (!property || !this.valid(name, property)) return original;
-    const transport = this.core.get('Transport');
-    const ride = transport?.state.commute;
-    if (ride?.boarded && !ride.arrived && ride.npc === name && (ride.property === property || ride.home === property) && transport?.commute.active) return 'deadwood_outing';
-    if (this.travelling && this.plan!.name === name) return this.plan!.activity !== 'meal' || name !== 'Robin' || original === 'orphanage' || original === 'sleep' ? 'deadwood_outing' : original;
-    if (transport?.companions.aboard.includes(name)) return 'deadwood_outing';
+  /** 只有仍在进行的出行或来访才占用地点。 */
+  public location(name: string, property: string, original: string): string | undefined {
+    if (this.riding(name)) return 'deadwood_outing';
+    const plan = this.plan;
     const visit = this.state.visits[name];
+    if ((plan?.name !== name && !visit) || !this.valid(name, property)) return;
+    if (plan?.name === name && this.travelling) return plan.activity !== 'meal' || name !== 'Robin' || original === 'orphanage' || original === 'sleep' ? 'deadwood_outing' : original;
     if (visit?.property === property && visit.until > Time.date.timeStamp) {
       // 接回家只覆盖空闲时段，店铺、家教、排练和神殿事务仍按原日程进行。
       // 放学后 15 点这一小时，原版仍把罗宾标记为在学校。
@@ -728,15 +729,14 @@ export default class PropertyOutings {
             : original === 'home' || (original === 'library' && Time.hour >= 16) || (original === 'temple' && V.sydney_templeWork === 'quarters');
       return visit.at !== 'deadwood_home' || free ? visit.at : original;
     }
-    const plan = this.plan;
-    if (plan?.name !== name || !this.waiting) return original;
+    if (plan?.name !== name || !this.waiting) return;
     const free =
       name === 'Robin'
         ? ['orphanage', 'sleep'].includes(original)
         : name === 'Kylar'
           ? original === 'unknown' && Time.hour >= 18
           : original === 'temple' && Time.hour >= 17 && Time.hour <= 20 && !(Time.weekDay === 1 && V.sydney.rank === 'initiate');
-    return free ? 'deadwood_home' : original;
+    if (free) return 'deadwood_home';
   }
 
   private advance(title: string): void {

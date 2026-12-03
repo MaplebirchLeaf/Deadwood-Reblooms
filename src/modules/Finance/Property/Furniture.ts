@@ -32,7 +32,7 @@ export default class PropertyFurniture {
   }
 
   public get(id: string, kind: FurnitureKind): FurnitureItem | null {
-    const property = this.estate.properties.find(item => item.id === id);
+    const property = this.estate.config(id);
     if (!property) return null;
     const state = this.estate.managementFor(id);
     if (kind === 'poster' || kind === 'wallpaper') {
@@ -58,7 +58,7 @@ export default class PropertyFurniture {
   }
 
   public complete(id: string): boolean {
-    const property = this.estate.properties.find(item => item.id === id);
+    const property = this.estate.config(id);
     if (!property || !this.estate.owns(id)) return false;
     const kinds: FurnitureKind[] = ['bed', 'wardrobe', 'table', 'chair', 'decoration'];
     if (this.get(id, 'desk')) kinds.push('desk');
@@ -70,7 +70,7 @@ export default class PropertyFurniture {
   }
 
   public offers(id: string, kind: FurnitureKind): { id: string; item: FurnitureItem; cost: number }[] {
-    const property = this.estate.properties.find(item => item.id === id);
+    const property = this.estate.config(id);
     if (!property || (kind === 'desk' && !this.get(id, 'desk'))) return [];
     const current = this.get(id, kind);
     if (kind === 'poster' || kind === 'wallpaper') {

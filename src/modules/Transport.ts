@@ -204,7 +204,7 @@ class Transport extends Module {
 
   public location(vehicle: Vehicle): string {
     if (vehicle.stolen) return lanSwitch('reported stolen', '已报失');
-    const home = vehicle.garage && this.core.get('Finance')?.realEstate.properties.find(property => property.id === vehicle.garage);
+    const home = vehicle.garage && this.core.get('Finance')?.realEstate.config(vehicle.garage);
     return home ? lanSwitch(home.name.EN, home.name.CN) : Catalog.name(vehicle.point);
   }
 
@@ -444,7 +444,7 @@ class Transport extends Module {
       return false;
     }
     const estate = this.core.get('Finance')?.realEstate;
-    const home = trip.to.startsWith('home:') ? estate?.properties.find(property => property.id === trip.to.slice(5)) : null;
+    const home = trip.to.startsWith('home:') ? estate?.config(trip.to.slice(5)) : null;
     vehicle.point = home ? (home.street === 'Office Lobby' ? 'high' : Catalog.point(home.street))! : trip.to;
     vehicle.garage = null;
     this.state.origin = vehicle.point;
@@ -480,7 +480,7 @@ class Transport extends Module {
     else this.state.driving = Math.min(1000, this.state.driving + Math.min(10, Math.ceil(trip.minutes / 5)));
     this.companions.affection(model.id === 'convertible');
     if (home && estate && !trip.commute && !trip.taxi && !estate.outings.travelling) {
-      const returned = trip.passengers.filter(name => estate.residenceOf(name)?.id === home.id);
+      const returned = trip.passengers.filter(name => estate.residents.address(name)?.id === home.id);
       trip.passengers = trip.passengers.filter(name => !returned.includes(name));
       this.state.passengers = this.state.passengers.filter(name => !returned.includes(name));
       for (const name of returned) estate.outings.receive(name, home.id, 'ride');

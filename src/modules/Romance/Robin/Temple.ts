@@ -175,29 +175,23 @@ class RobinTemple {
   }
 
   public get residence() {
-    return this.core.get('Finance')?.realEstate.residenceOf('Robin');
+    return this.core.get('Finance')?.realEstate.residents.address('Robin');
   }
 
   public get home(): boolean {
     const property = this.residence;
-    return (
-      this.available &&
-      !!property &&
-      this.core
-        .get('Finance')!
-        .realEstate.residentsHome(property.id)
-        .some(resident => resident.id === 'Robin')
-    );
+    return this.available && !!property && window.getRobinLocation() === 'deadwood_home';
   }
 
   /** 房间里的对话沿用原版实际地点，不把上学、工作或住院中的罗宾拉回来。 */
   public get canTalk(): boolean {
     if (!this.playerReady || !this.available) return false;
     const location = window.getRobinLocation();
-    return (
-      (V.location === 'home' && location === 'orphanage') ||
-      (V.location === 'deadwood_home' && this.residence?.id === this.core.get('Finance')?.realEstate.current?.id && this.home && (location === 'deadwood_home' || (Time.hour >= 7 && Time.hour < 21)))
-    );
+    if (V.location === 'home') return location === 'orphanage';
+    const estate = this.core.get('Finance')?.realEstate;
+    const address = this.residence;
+    if (V.location !== 'deadwood_home' || location !== 'deadwood_home' || !address || address.id !== estate?.current?.id) return false;
+    return (Time.hour >= 7 && Time.hour < 21) || estate.outings.home('Robin', address.id) === true;
   }
 
   public get canPray(): boolean {

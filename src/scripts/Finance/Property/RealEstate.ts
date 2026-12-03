@@ -53,7 +53,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         {
           // 共用原版的三个在场判断：录像机描述、卧室互动、播放录像的选项。
           srcmatch: /<<if _kylar\.state isnot "prison"(?= and |>>)/g,
-          applyafter: ' and !maplebirch.get("Finance")?.realEstate.residenceOf("Kylar")',
+          applyafter: ' and !maplebirch.get("Finance")?.realEstate.residents.address("Kylar")',
           expected: 3
         }
       ],
@@ -104,8 +104,9 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         {
           src: '<<elseif _robin_location is "sleep">>',
           applybefore:
-            '<<elseif _robin_location is "sleep" and maplebirch.get("Finance").realEstate.residenceOf("Robin")>>\n' +
-            '\t<<lanSwitch "Robin\'s room is empty. A note says Robin has gone home to you." "罗宾的房间空着。门上的纸条写着，罗宾今晚回你们的住处。">><br><br>\n' +
+            '<<elseif ["deadwood_home", "deadwood_outing"].includes(_robin_location)>>\n' +
+            '\t<<if _robin_location is "deadwood_home">><<lanSwitch "There’s a note on the door. “I’ll be at our place.”" "门上贴着罗宾的便条。“我回咱们家了。”">>' +
+            '<<else>><<lanSwitch "You knock on Robin’s door. No answer." "你敲了敲罗宾的房门。没人应声。">><</if>><br><br>\n' +
             '\t<<main_hall_icon>><<lanLink ["Main hall (0:01)", "大厅 (0:01)"] "Orphanage">><<pass 1>><</lanLink>><br>\n',
           expected: 1
         }
@@ -114,7 +115,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         {
           src: '<<elseif Time.dayState is "dawn">>',
           applybefore:
-            '<<elseif maplebirch.get("Finance").realEstate.residenceOf("Whitney")>>\n' +
+            '<<elseif maplebirch.get("Finance").realEstate.residents.address("Whitney")>>\n' +
             '\t<<lanSwitch "Whitney has moved in with you. The flat is quiet behind the door." "惠特尼已经搬去与你同住。房门后静悄悄的。">><br><br>\n' +
             '\t<<getouticon>><<lanLink ["Leave (0:02)", "离开 (0:02)"] "Barb Street">><<pass 2>><</lanLink>><br>\n',
           expected: 1

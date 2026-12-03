@@ -71,7 +71,7 @@ export default class Commute {
 
   public distance(plan: Ride): number {
     const estate = this.transport.core.get('Finance')?.realEstate;
-    const home = plan.home ? estate?.properties.find(property => property.id === plan.home) : undefined;
+    const home = plan.home ? estate?.config(plan.home) : undefined;
     const point = home ? (home.street === 'Office Lobby' ? 'high' : Catalog.point(home.street)) : plan.to;
     return (point ? (Catalog.distance(plan.from, point) ?? Infinity) : Infinity) + (plan.property ? 2 : 0) + (home ? 2 : 0);
   }
@@ -82,7 +82,7 @@ export default class Commute {
     if (!estate || !property || !estate.outings.canLeave(property.id) || this.transport.taxi.active || !this.transport.ready || this.transport.state.commute || estate.outings.travelling) return [];
     const from = property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street);
     if (!from) return [];
-    return estate.residentsHome(property.id).flatMap(resident => {
+    return estate.residents.home(property.id).flatMap(resident => {
       if (!this.healthy(resident.id)) return [];
       const temple = resident.id === 'Sydney' && Time.hour === 5;
       const school = resident.id !== 'Sydney' && Time.schoolDay && Time.hour === 6;
@@ -118,7 +118,7 @@ export default class Commute {
     const estate = this.transport.core.get('Finance')?.realEstate;
     const plan = (npc: string, kind: Ride['kind'], from: string, to: string, arrival: string, walk: number): Ride | null => {
       if (!this.healthy(npc) || this.transport.state.affection_days[npc + ':' + kind] === Time.days) return null;
-      const home = kind === 'home' ? estate?.residenceOf(npc)?.id : undefined;
+      const home = kind === 'home' ? estate?.residents.address(npc)?.id : undefined;
       if (home && !estate?.outings.valid(npc, home)) return null;
       return {
         npc,
@@ -142,7 +142,7 @@ export default class Commute {
       Time.hour < 20 &&
       T.sydney_location === 'temple' &&
       V.sydney_templeWork === 'quarters' &&
-      estate?.residenceOf('Sydney') &&
+      estate?.residents.address('Sydney') &&
       V.NPCList?.[0]?.fullDescription === 'Sydney' &&
       this.linksTo('Temple')
     )
@@ -203,7 +203,7 @@ export default class Commute {
     if (plan.property)
       return (
         (plan.kind === 'temple' ? Time.hour >= 5 && Time.hour < 7 : Time.schoolDay && Time.hour >= 6 && Time.hour < 9) &&
-        this.transport.core.get('Finance')?.realEstate.residenceOf(plan.npc)?.id === plan.property
+        this.transport.core.get('Finance')?.realEstate.residents.address(plan.npc)?.id === plan.property
       );
     if (plan.source === 'Temple Sydney') return Time.hour >= 17 && Time.hour < 21;
     if (plan.kind === 'farm') return plan.npc === 'Alex' && Time.hour >= 6 && Time.hour < 21;

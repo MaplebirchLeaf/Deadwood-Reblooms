@@ -1,3 +1,5 @@
+import Gifts from './Remy/Gifts';
+
 interface RemyPregnancyConversation {
   disclosed: boolean;
   plan: '' | 'discuss_together';
@@ -40,7 +42,11 @@ export interface RemyState {
 }
 
 class Remy {
-  public constructor(private readonly core: typeof maplebirch) {}
+  public readonly gifts: Gifts;
+
+  public constructor(private readonly core: typeof maplebirch) {
+    this.gifts = new Gifts(core, this);
+  }
 
   public preInit(): void {
     this.core.npc.Pregnancy.add('Remy', { canBePregnant: true, canImpregnatePlayer: true });
@@ -107,55 +113,12 @@ class Remy {
     return (this.available || this.captive) && !this.inLabour && this.state.last_talk_day !== Time.days;
   }
 
-  public get giftTypes(): string[] {
-    const inventory = this.core.get('Countryside')?.inventory;
-    return Object.keys(setup.foodstuff ?? {}).filter(type => {
-      const data = setup.foodstuff[type];
-      return (data.category === 'dish' || data.category === 'fruit') && (inventory?.balance(type).spare ?? V.foodstuff?.[type]?.amount ?? 0) > 0;
-    });
-  }
-
-  public get canGift(): boolean {
-    return (
-      this.available &&
-      !this.inLabour &&
-      !window.pcAreArmsBound('both') &&
-      this.state.last_gift_day !== Time.days &&
-      !V.daily?.giftedFood?.Remy &&
-      this.giftTypes.length > 0 &&
-      Time.hour * 60 + Time.minute + 5 < V.closinghour * 60
-    );
-  }
-
   public preference(type: string): 'favourite' | 'spicy' | 'sour' | 'alcohol' | 'drink' | 'ordinary' {
     if (type === 'scone') return 'favourite';
     if (setup.foodstuff[type]?.food?.tags?.includes('alcohol')) return 'alcohol';
     if (setup.foodstuff[type]?.food?.tags?.includes('spicy')) return 'spicy';
     if (type === 'lemon' || type === 'blood_lemon') return 'sour';
     return setup.foodstuff[type]?.food?.tags?.includes('drink') ? 'drink' : 'ordinary';
-  }
-
-  public ownHarvest(type: string): boolean {
-    const orchard = this.core.get('Countryside')?.orchard;
-    return !!orchard?.state.unlocked.farm && orchard.state.farm.some(tree => tree?.species === type && tree.harvests > 0);
-  }
-
-  public giveFood(type: string, fromFarm = false): boolean {
-    if (this.core.passage.title !== 'Deadwood Reblooms Remy Gift' || !this.canGift || !this.giftTypes.includes(type) || (fromFarm && !this.ownHarvest(type))) return false;
-    this.state.last_gift_day = Time.days;
-    this.state.last_meeting_day = Time.days;
-    this.state.last_gift_type = type;
-    this.state.gift_from_farm = fromFarm;
-    V.gift = type;
-    V.daily.giftedFood ??= {};
-    this.core.SugarCube.Wikifier.wikifyEval('<<give_gift "Remy">>');
-    return true;
-  }
-
-  public finishGift(): boolean {
-    if (this.core.passage.title !== 'Deadwood Reblooms Remy Gift' || !this.available || this.state.last_gift_day !== Time.days || this.state.gift_followup_day === Time.days) return false;
-    this.state.gift_followup_day = Time.days;
-    return true;
   }
 
   public get stage(): 'new' | 'familiar' | 'courting' | 'partner' | 'close' | 'former' {

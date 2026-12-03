@@ -6,7 +6,13 @@ export default function Wren(core: typeof maplebirch): void {
       'Smuggler Pub Wren Approach': [{ src: '<<smuggler_pub_wren>>', applybefore: '<<deadwood-reblooms-wren-pub-recognition>>\n', expected: 1 }]
     },
     widgetPassage: {
-      'Wren Widgets': [{ src: '<<if $loft_known and !$loft_wren>>', applybefore: '<<deadwood-reblooms-wren-date>><<deadwood-reblooms-wren-after-work>>', expected: 1 }]
+      'Wren Widgets': [
+        {
+          src: '<<if $loft_known and !$loft_wren>>',
+          applybefore: '<<deadwood-reblooms-wren-date>><<deadwood-reblooms-wren-after-work>><<deadwood-reblooms-wren-talk-link>><<deadwood-reblooms-wren-gift-link>>',
+          expected: 1
+        }
+      ]
     }
   });
 }

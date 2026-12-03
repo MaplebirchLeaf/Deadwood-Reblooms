@@ -66,8 +66,9 @@ export default class PropertyBanquet {
       !this.present(name)
     )
       return;
-    const inReception = V.passage === 'Deadwood Reblooms Property Banquet Reception' && this.valid && this.state.stage === 'reception' && this.state.arrived.includes(name);
-    return inReception || (Array.isArray(V.npc) && V.npc.includes(name)) ? memory : undefined;
+    const here =
+      V.passage === 'Deadwood Reblooms Property Banquet Reception' ? this.valid && this.state.stage === 'reception' && this.seated.includes(name) : Array.isArray(V.npc) && V.npc.includes(name);
+    return here ? memory : undefined;
   }
 
   public take(name: BanquetGuest): BanquetMemory | undefined {
@@ -107,7 +108,23 @@ export default class PropertyBanquet {
 
   public get cost(): number {
     const count = this.state.stage === 'plan' ? this.state.invited.length : this.state.accepted.length;
+    return this.price(count);
+  }
+
+  private price(count: number): number {
     return this.state.formal ? 45000 + count * 12500 : 15000 + count * 7500;
+  }
+
+  public get seated(): BanquetGuest[] {
+    return this.state.arrived.filter(name => !this.state.left.includes(name));
+  }
+
+  /** 已经离席的宾客当天不会重新入席，读档沿用这份名单。 */
+  public check(): BanquetGuest[] {
+    if (!['reception', 'dinner', 'farewell'].includes(this.state.stage) || V.replayScene || V.statFreeze || V.frozenValues) return [];
+    const departed = this.seated.filter(name => !this.willing(name));
+    this.state.left.push(...departed);
+    return departed;
   }
 
   public get canStart(): boolean {
@@ -122,7 +139,7 @@ export default class PropertyBanquet {
 
   public get residents(): BanquetGuest[] {
     const id = this.estate.current?.id;
-    return id ? this.estate.residentsAt(id).map(resident => resident.id as BanquetGuest) : [];
+    return id ? this.estate.residents.town(id).map(resident => resident.id as BanquetGuest) : [];
   }
 
   public staff(role: 'cook' | 'housekeeper' | 'steward' | 'guard'): boolean {
@@ -156,17 +173,17 @@ export default class PropertyBanquet {
       this.state.invited = selected.filter(guest => guest !== name);
       return true;
     }
-    if (selected.length >= this.capacity || this.estate.householdRefusal([...selected, name])) return false;
+    if (selected.length >= this.capacity || this.estate.residents.refusal([...selected, name])) return false;
     selected.push(name);
     return true;
   }
 
   public begin(): boolean {
     if (!this.canStart) return false;
-    const accepted = this.state.invited.filter(name => this.willing(name));
+    const accepted = this.state.invited.filter(name => this.willing(name, 150));
     this.state.accepted = accepted;
     this.state.refused = this.state.invited.filter(name => !accepted.includes(name));
-    if (accepted.length === 0 || this.finance.payFromBankPennies(this.state.formal ? 45000 + accepted.length * 12500 : 15000 + accepted.length * 7500) !== 'ok') return false;
+    if (!accepted.length || this.finance.payFromBankPennies(this.price(accepted.length)) !== 'ok') return false;
     this.state.last_day = Math.floor(Time.days);
     this.state.stage = 'prepared';
     return true;
@@ -174,7 +191,7 @@ export default class PropertyBanquet {
 
   public arrive(): boolean {
     if (!this.valid || this.state.stage !== 'prepared') return false;
-    this.state.arrived = this.state.accepted.filter(name => this.willing(name));
+    this.state.arrived = this.state.accepted.filter(name => this.willing(name, 90));
     this.state.left = this.state.accepted.filter(name => !this.state.arrived.includes(name));
     this.state.stage = 'reception';
     return true;
@@ -201,17 +218,19 @@ export default class PropertyBanquet {
   public close(early = false): boolean {
     if (!this.active || (!early && this.state.stage !== 'farewell')) return false;
     // 离场重新检查产权、人物状态与原版安排。缺席者不会获关系收益。
-    const present = this.valid ? this.state.arrived.filter(name => this.willing(name, true)) : [];
-    this.state.left = this.state.arrived.filter(name => !present.includes(name));
-    this.state.interrupted = early || !this.valid || present.length === 0;
+    if (this.valid) this.check();
+    else this.state.left = [...this.state.accepted];
+    const present = this.seated;
+    this.state.interrupted = early || !present.length;
     this.state.stage = 'finished';
     if (!V.replayScene && !V.statFreeze && this.state.property) {
-      for (const name of this.state.arrived.filter(name => this.present(name))) {
+      for (const name of this.state.arrived) {
+        const stayed = !this.state.interrupted && present.includes(name);
         this.state.memories[name] = {
           day: Math.floor(Time.days),
           property: this.state.property,
-          topic: this.state.topic,
-          result: this.state.interrupted ? 'early' : (this.state.result ?? 'poor'),
+          topic: stayed ? this.state.topic : null,
+          result: stayed ? (this.state.result ?? 'poor') : 'early',
           seen: false
         };
       }
@@ -264,22 +283,21 @@ export default class PropertyBanquet {
           (record: { carrier: string; deliveredDate: number | null; waterBreaking?: boolean }) => record.carrier === 'Remy' && record.deliveredDate === null && record.waterBreaking
         )
       );
-    if (name === 'Robin') return !['docks', 'landfill', 'dinner', 'pillory', 'mansion'].includes(V.robinmissing);
-    if (name === 'Sydney') return V.daily?.sydney?.punish !== 1;
+    if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
   }
 
-  private willing(name: BanquetGuest, leaving = false): boolean {
+  private willing(name: BanquetGuest, remaining = 0): boolean {
     if (!this.known(name) || !this.present(name)) return false;
     const outings = this.estate.outings;
-    const remaining = leaving ? 0 : this.state.stage === 'plan' ? 150 : 120;
+    if (outings.riding(name)) return false;
     if (outings.live && outings.plan?.name === name && (outings.travelling || (outings.plan.at < Time.date.timeStamp + remaining * 60 && outings.plan.at + 1800 > Time.date.timeStamp))) return false;
     if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && Time.hour >= 17 && Time.hour < 21 && ['Robin', 'Sydney', 'Kylar', 'Avery', 'Leighton'].includes(name)) return false;
     const npc = C.npc[name];
     switch (name) {
       case 'Robin':
-        return ['orphanage', 'sleep'].includes(window.getRobinLocation() ?? '') && npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31);
+        return ['orphanage', 'sleep', 'deadwood_home'].includes(window.getRobinLocation() ?? '') && npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31);
       case 'Kylar':
         return Time.hour >= 18 && !Time.schoolTime && npc.love >= 40 && npc.rage < 60;
       case 'Whitney':
@@ -287,7 +305,9 @@ export default class PropertyBanquet {
       case 'Sydney': {
         // 晚祷在 21 点，邀请时按整场时长判断，布置后再次核对剩余时间。
         if (Time.hour < 18 || Time.hour * 60 + Time.minute + remaining >= 21 * 60 || ![2, 3, 4, 5].includes(Time.weekDay) || npc.love < 60) return false;
-        if (V.adultshophelped === 1) return true;
+        const sydney = this.core.get('Romance')?.sydney;
+        if (sydney?.visitChange.held || sydney?.templeStay) return false;
+        if (Time.hour >= 20 || V.adultshophelped === 1 || V.sydneySeen === undefined) return true;
         const corruption = npc.corruption;
         return !(
           V.adultshopunlocked &&
@@ -310,7 +330,7 @@ export default class PropertyBanquet {
       case 'Remy':
         return npc.love >= 40 && !this.core.get('Romance')?.remy.inLabour;
       default:
-        return this.state.formal && (leaving || (Time.hour >= 18 && Time.hour <= 20));
+        return this.state.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
     }
   }
 }

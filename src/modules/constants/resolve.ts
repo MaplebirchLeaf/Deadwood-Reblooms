@@ -7,6 +7,8 @@ export interface NutritionState {
   low_time?: { satiety: number; hydration: number };
   lunch_day: number;
   cafe_day: number;
+  orphanage_meal: boolean;
+  soup_kitchen_day: number;
   doorstep_days: { domus: number; danube: number };
   servings?: Serving[];
 }

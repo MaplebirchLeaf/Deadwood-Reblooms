@@ -62,7 +62,7 @@ export interface Property {
 
 /** 静态房源的加载和校验。 */
 export default class PropertyCatalog {
-  public static loadProperties(core: typeof maplebirch): Property[] {
+  public static load(core: typeof maplebirch): Property[] {
     const data = core.yaml.load(propertiesSource);
     if (!Array.isArray(data)) throw new Error('Real estate config must be an array.');
     const ids = new Set<string>();

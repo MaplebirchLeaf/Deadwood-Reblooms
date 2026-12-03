@@ -3,23 +3,9 @@ import definitions from '../assets/achievements.json';
 type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple';
 
 export default function Achievements(core: typeof maplebirch, module: AchievementModule): void {
-  core.tool.onInit(() => {
-    for (const entry of definitions) {
-      if (entry.module !== module) continue;
-      setup.feats[entry.id] ??= {
-        get title() {
-          return lanSwitch(entry.title[0], entry.title[1]);
-        },
-        get desc() {
-          return lanSwitch(entry.description[0], entry.description[1]);
-        },
-        difficulty: entry.difficulty,
-        series: '',
-        filter: entry.filter,
-        ...('softLockable' in entry && entry.softLockable ? { softLockable: true } : {})
-      };
-    }
-  });
+  for (const { module: owner, id, ...config } of definitions) {
+    if (owner === module) core.tool.patch.feats.add(id, config);
+  }
 
   const award = (event: string, feat: string, when: () => boolean, passage?: string[]) => {
     core.dynamic.regStateEvent('append', event, {

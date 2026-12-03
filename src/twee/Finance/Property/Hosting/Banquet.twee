@@ -22,6 +22,21 @@
     <<getouticon>><<lanLink ['Return', '返回'] _banquet.returnPassage>><<run _banquet.close(true)>><</lanLink>><<exit>>
   <</if>>
   <<run maplebirch.get('Finance').realEstate.enter()>><<effects>>
+  <<set _departed to _banquet.check(), _seated to _banquet.seated>>
+  <<if _banquet.state.stage is 'reception'>>
+    <<set _absent to _banquet.state.accepted.filter(name => !_banquet.state.arrived.includes(name))>>
+    <<if _absent.length>>
+      <<print _absent.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><<lanSwitch ' sent word. Something came up.' '捎了口信，临时来不了了。'>><br><br>
+    <</if>>
+  <</if>>
+  <<if _departed.length>>
+    <<print _departed.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><<lanSwitch ' had to leave.' '先走了。'>><br><br>
+  <</if>>
+  <<set _banquet_empty to ['reception', 'dinner', 'farewell'].includes(_banquet.state.stage) and !_seated.length>>
+  <<if _banquet_empty>>
+    <<lanSwitch 'The chairs around the table are empty.' '餐桌旁的椅子都空着。'>><br><br>
+    <<getouticon>><<lanLink ['Clear the table', '收拾餐桌'] 'Deadwood Reblooms Property Banquet End'>><<run _banquet.close(true)>><</lanLink>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-banquet-inactive'>>
@@ -343,26 +358,18 @@
   <<lanSwitch 'Declined or unavailable tonight: ' '今晚婉拒或抽不开身：'>><<print _banquet.state.refused.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><br><br>
 <</if>>
 <<socialiseicon>><<lanLink ['Receive your guests (0:30)', '迎接宾客 (0:30)'] 'Deadwood Reblooms Property Banquet Reception'>>
-  <<if _banquet.arrive()>><<pass 30>><</if>>
+  <<if _banquet.state.stage is 'prepared'>><<pass 30>><<run _banquet.arrive()>><</if>>
 <</lanLink>><br><br>
 <<getouticon>><<lanLink ['End the evening here', '今晚就到这里'] 'Deadwood Reblooms Property Banquet End'>><<run _banquet.close(true)>><</lanLink>>
 
 :: Deadwood Reblooms Property Banquet Reception
 <<deadwood-reblooms-banquet-header>>
-<<if !_banquet.valid>><<exit>><</if>>
+<<if !_banquet.valid or _banquet_empty>><<exit>><</if>>
 <<if _banquet.state.stage isnot 'reception'>><<deadwood-reblooms-banquet-inactive>><<exit>><</if>>
-<<for _guest range _banquet.state.arrived>>
+<<for _guest range _seated>>
   <<deadwood-reblooms-banquet-arrival _guest>><br><br>
   <<deadwood-reblooms-banquet-followup _guest>>
 <</for>>
-<<if _banquet.state.left.length>>
-  <<language>>
-    <<option 'EN'>>
-      A last-minute message arrives. <span class='lblue'><<print _banquet.state.left.map(name => maplebirch.auto(name)).join(', ')>></span> can no longer make it. You leave those places empty.
-    <<option 'CN'>>
-      临时送来的口信说，<span class='lblue'><<print _banquet.state.left.map(name => maplebirch.auto(name)).join('、')>></span>已经不能赴约。你留着那些空座位。
-  <</language>><br><br>
-<</if>>
 <<if _banquet.staff('steward')>>
   <<language>>
     <<option 'EN'>>
@@ -386,7 +393,7 @@
 
 :: Deadwood Reblooms Property Banquet Dinner
 <<deadwood-reblooms-banquet-header>>
-<<if !_banquet.valid>><<exit>><</if>>
+<<if !_banquet.valid or _banquet_empty>><<exit>><</if>>
 <<if _banquet.state.stage isnot 'dinner'>><<deadwood-reblooms-banquet-inactive>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
@@ -415,7 +422,7 @@
 
 :: Deadwood Reblooms Property Banquet Farewell
 <<deadwood-reblooms-banquet-header>>
-<<if !_banquet.valid>><<exit>><</if>>
+<<if !_banquet.valid or _banquet_empty>><<exit>><</if>>
 <<if _banquet.state.stage isnot 'farewell'>><<deadwood-reblooms-banquet-inactive>><<exit>><</if>>
 <<switch _banquet.state.topic>>
   <<case 'singing'>>
@@ -461,10 +468,10 @@
 <<else>>
   <span class='purple'><<lanSwitch 'You lose the thread more than once. By the end, people are checking the clock between answers.' '你不止一次没能接住话头。到最后，宾客们已在回答的间隙看起了钟。'>></span><br><br>
 <</if>>
-<<for _guest range _banquet.state.arrived>>
+<<for _guest range _seated>>
   <<deadwood-reblooms-banquet-reaction _guest>><br><br>
 <</for>>
-<<if _banquet.state.arrived.includes('Sydney')>>
+<<if _seated.includes('Sydney')>>
   <<language>>
     <<option 'EN'>>
       Sydney checks the time again. "Thank you. I should get back before prayers." You leave the way to the door clear.
@@ -473,7 +480,7 @@
   <</language>><br><br>
 <</if>>
 <<socialiseicon>><<lanLink ['See your guests out (0:15)', '送别宾客 (0:15)'] 'Deadwood Reblooms Property Banquet End'>>
-  <<pass 15>><<run _banquet.close()>>
+  <<if _banquet.state.stage is 'farewell'>><<pass 15>><<run _banquet.close()>><</if>>
 <</lanLink>>
 
 :: Deadwood Reblooms Property Banquet End
@@ -496,11 +503,9 @@
       最后一位来客拿起外套。你关上门，将街上的声音留在外面，回头看向用过的餐盘。房子又只是你的家了。
   <</language>>
 <</if>><br><br>
-<<if _banquet.state.stage is 'finished'>>
-  <<for _guest range _banquet.state.arrived.filter(name => !_banquet.state.left.includes(name))>>
-    <<deadwood-reblooms-banquet-departure _guest>>
-  <</for>>
-<</if>>
+<<for _guest range _banquet.seated>>
+  <<deadwood-reblooms-banquet-departure _guest>>
+<</for>>
 <<if _banquet.staff('housekeeper')>>
   <<language>>
     <<option 'EN'>>

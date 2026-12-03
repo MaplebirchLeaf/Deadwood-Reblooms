@@ -44,7 +44,8 @@
   <<if _home_repair_safe and _home_repair_condition lt 90>>
     <<icon 'property/repair.png'>><<lanLink ['Inspect the worn fittings', '检查磨损的门窗'] 'Deadwood Reblooms Property Small Repair'>><</lanLink>><br>
   <</if>>
-  <<for _resident range _home_estate.household.common>>
+  <<set _household to _home_estate.household>>
+  <<for _resident range _household.common>>
     <<capture _resident _property _home_estate>>
       <<npc _resident.id>><<person1>>
       <<= lanSwitch(_resident.evening.EN, _resident.evening.CN)>><br><br>
@@ -224,9 +225,8 @@
       <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
     <</capture>>
   <</for>>
-  <<set _home_pair to maplebirch.get('Finance').realEstate.residentsHome(_property.id).map(profile => profile.id).sort().join(':')>>
-  <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).length is 2
-    and (_home_pair isnot 'Kylar:Sydney' or !maplebirch.get('Finance').realEstate.householdRefusal(['Kylar', 'Sydney'], _property.id))>>
+  <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
+  <<if _household.home.length is 2 and (_home_pair isnot 'Kylar:Sydney' or !_home_estate.residents.refusal(['Kylar', 'Sydney'], _property.id))>>
     <<socialiseicon>><<lanLink ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)'] 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br><br>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>
@@ -332,10 +332,10 @@
     <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
   <<npc _companion.id>><<person1>>
-  <<if maplebirch.get("Finance").realEstate.residentsAt(_property.id).length gt 1>>
+  <<if maplebirch.get("Finance").realEstate.residents.town(_property.id).length gt 1>>
     <<lanSwitch 'You find a quiet place to talk. The other resident\'s room stays undisturbed.' '你们找了一处安静的地方说话，没有去打扰另一位住户的房间。'>><br><br>
   <</if>>
-  <<set _evening_moment to maplebirch.get('Finance').realEstate.people.activity(_companion)>>
+  <<set _evening_moment to maplebirch.get('Finance').realEstate.residents.activity(_companion)>>
   <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>><br><br>
   <<if _companion.id is 'Robin' and maplebirch.get('Romance')?.robin and $Romance.robin.shop and C.npc.Robin.trauma lt 20>>
     <<language>>
@@ -368,7 +368,7 @@
     <</language>><br><br>
   <</if>>
   <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
-  <<if maplebirch.get("Finance").realEstate.residentsHome(_property.id).some(profile => profile.id === _companion.id)>>
+  <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === _companion.id)>>
     <<earnFeat 'Leave a Light On'>>
   <</if>>
   <<set _evening_key to _property.id + ':' + _companion.id>>

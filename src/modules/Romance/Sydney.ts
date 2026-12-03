@@ -65,33 +65,45 @@ class Sydney {
     return true;
   }
 
+  /** 已经约定的神殿行程也决定同住当晚的去向。 */
+  public get templeStay(): 'waiting' | 'halloween' | 'morning' | 'christmas' | 'chores' | undefined {
+    const state = V.Romance.sydney;
+    if (state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year) {
+      if (this.halloweenNight) return 'halloween';
+      if (Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10) return 'morning';
+    } else if (this.halloweenNight && state.kylar_halloween_year === Time.year && state.halloween_year !== Time.year) return 'waiting';
+    if (state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6))) return 'christmas';
+    if (this.visitChange.held && (Time.hour >= 21 || Time.hour < 6)) return 'chores';
+  }
+
   /** 原版地点和事务先结算，节庆、留宿及接送共用一个入口。 */
   public schedule(): void {
     const state = V.Romance.sydney;
     const active = this.available;
-    const halloweenVisited = state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year;
-    const festivalNight = active && halloweenVisited && this.halloweenNight;
-    const sirrisMorning = active && halloweenVisited && Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10;
-    const christmasRest = state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6));
+    const stay = active && !V.replayScene ? this.templeStay : undefined;
 
     if (active && !V.replayScene) {
-      if (festivalNight || sirrisMorning || christmasRest) {
+      if (stay && (stay !== 'chores' || ['temple', 'home'].includes(T.sydney_location))) {
+        if (stay === 'chores' || stay === 'waiting') {
+          if (T.sydney_location !== 'temple') V.sydney_templeWork = stay === 'chores' && (Time.hour >= 23 || Time.hour < 6) ? 'sleep' : 'pray';
+        } else {
+          V.sydney_templeWork = (stay === 'halloween' && state.halloween_rest_year === Time.year) || stay === 'christmas' ? 'sleep' : 'pray';
+        }
         T.sydney_location = 'temple';
         T.sydney_location_message = 'temple';
-        V.sydney_templeWork = (festivalNight && state.halloween_rest_year === Time.year) || christmasRest ? 'sleep' : 'pray';
-      } else if (this.estateVisitActive && ['home', 'temple'].includes(T.sydney_location) && V.sydney_templeWork !== 'anguish') {
+      } else if (this.estateVisitActive && (T.sydney_location === 'home' || (T.sydney_location === 'temple' && V.sydney_templeWork !== 'anguish'))) {
         T.sydney_location = 'home';
         T.sydney_location_message = 'home';
       } else {
-        T.sydney_location = this.core.get('Finance')?.realEstate.outings.location('Sydney', T.sydney_location) ?? T.sydney_location;
+        T.sydney_location = this.core.get('Finance')?.realEstate.residents.location('Sydney', T.sydney_location) ?? T.sydney_location;
       }
     }
 
     T.sydney_available = active && T.sydney_location === 'temple';
-    T.festival_night = festivalNight;
-    T.sirris_morning = sirrisMorning;
+    T.festival_night = stay === 'halloween';
+    T.sirris_morning = stay === 'morning';
     T.dorm_access = active && ['monk', 'priest'].includes(V.temple_rank) && ['monk', 'priest'].includes(V.sydney?.rank) && V.sydneyromance === 1;
-    T.christmas_rest = christmasRest;
+    T.christmas_rest = stay === 'christmas';
     // quarters 是宿舍杂务，不能据此认定悉尼就在床铺旁。
     T.sydney_working = T.sydney_available && V.sydney_templeWork === 'quarters';
     T.sydney_resting = T.sydney_available && V.sydney_templeWork === 'sleep';
@@ -102,10 +114,8 @@ class Sydney {
   /** 门前叙事与窗户灯光共用原版日程和现有同住判定。 */
   public get estatePresence(): { sydney: boolean; sirris: boolean } {
     window.sydneySchedule?.();
-    const housing = this.core.get('Finance')?.realEstate;
-    const property = housing?.residenceOf('Sydney');
     return {
-      sydney: T.sydney_location === 'home' && this.available && !V.replayScene && (!property || !housing!.residentsHome(property.id).some(resident => resident.id === 'Sydney')),
+      sydney: T.sydney_location === 'home' && this.available && !V.replayScene,
       sirris: (!C.npc.Sirris.state || C.npc.Sirris.state === 'active') && (Time.hour >= 21 || Time.hour < 7 || (Time.weekDay === 1 && !Time.schoolDay))
     };
   }

@@ -30,7 +30,7 @@
       <<case 'banquet'>>
         <<set _choirHost to maplebirch.get('Finance')?.realEstate.banquet>>
         <<set _performanceSafe to _performanceSafe and $passage is 'Deadwood Reblooms Property Banquet Dinner'
-          and Boolean(_choirHost?.valid) and _choirHost?.state.stage is 'dinner' and _choirHost.state.arrived.length gt 0>>
+          and Boolean(_choirHost?.valid) and _choirHost?.state.stage is 'dinner' and _choirHost.seated.length gt 0>>
       <<default>>
         <<set _performanceSafe to false>>
     <</switch>>
@@ -170,6 +170,7 @@
         and ['steady', 'flourish', 'chorus'].includes($_songStyle)>>
         <<set $_songStarted to Time.date.timeStamp>>
         <<pass 10>>
+        <<if _performance.venue is 'banquet' and $passage is $_songSource>><<run _choirHost.check()>><</if>>
         <<deadwood-reblooms-temple-choir-performance-check>>
         <<if _performanceActive and $passage is $_songSource and _performance is $_songSession and _performance.round is $_songRound
             and Time.date.timeStamp gte $_songStarted + 600>>
@@ -206,6 +207,8 @@
             <<deadwood-reblooms-passage-after-action $_songSource>>
           <<elseif _performance.done and _performance.venue is 'banquet' and _choirHost?.state.stage is 'farewell'>>
             <<goto 'Deadwood Reblooms Property Banquet Farewell'>>
+          <<elseif _performance.venue is 'banquet' and !_choirHost.seated.length>>
+            <<goto $_songSource>>
           <<else>>
             <<run Dynamic.render('temple-choir-performance')>>
             <<run updateMoment()>>

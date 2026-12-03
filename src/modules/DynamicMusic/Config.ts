@@ -1,4 +1,4 @@
-export interface MusicState {
+export interface State {
   combat: number;
   consensual: boolean;
   scene: string;
@@ -20,7 +20,7 @@ export interface MusicState {
   voice: string;
 }
 
-export interface DynamicMusicTrack {
+export interface Track {
   track: string;
   file: string;
   title?: string;
@@ -28,31 +28,31 @@ export interface DynamicMusicTrack {
   priority: number;
   layer: 'place' | 'weather' | 'voice';
   volume: number;
-  when: (state: MusicState) => boolean;
+  when: (state: State) => boolean;
 }
 
-interface MusicScene {
+interface Scene {
   scene: string;
-  when: (state: MusicState) => boolean;
+  when: (state: State) => boolean;
 }
 
-export interface DynamicMusicEffect {
+export interface Effect {
   event: string;
   files: string[];
   priority: number;
   volume: number;
   cooldown: number;
-  when: (state: MusicState) => boolean;
+  when: (state: State) => boolean;
 }
 
-export interface DynamicMusicConfig {
-  scenes: MusicScene[];
-  music: DynamicMusicTrack[];
-  ambience: DynamicMusicTrack[];
-  effects: DynamicMusicEffect[];
+export interface Settings {
+  scenes: Scene[];
+  music: Track[];
+  ambience: Track[];
+  effects: Effect[];
 }
 
-const stateTypes: Record<keyof MusicState, string> = {
+const stateTypes: Record<keyof State, string> = {
   combat: 'number',
   consensual: 'boolean',
   scene: 'string',
@@ -80,21 +80,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function parseDMConfig(value: unknown, hasFile: (file: string) => boolean): DynamicMusicConfig {
+export function parse(value: unknown, hasFile: (file: string) => boolean): Settings {
   if (!isRecord(value) || value.version !== 2 || !Array.isArray(value.scenes) || !Array.isArray(value.music) || !Array.isArray(value.ambience)) {
     throw new Error('Invalid dynamic music config header');
   }
 
-  const parseCondition = (raw: unknown, name: string, sceneRule = false): MusicScene['when'] => {
+  const parseCondition = (raw: unknown, name: string, sceneRule = false): Scene['when'] => {
     if (!isRecord(raw)) throw new Error('Invalid condition for ' + name);
     const conditions = Object.entries(raw).map(([key, expected]) => {
       if (!Object.hasOwn(stateTypes, key) || (sceneRule && key === 'scene')) throw new Error('Unknown music state ' + key);
-      const type = stateTypes[key as keyof MusicState];
+      const type = stateTypes[key as keyof State];
       const values = Array.isArray(expected) ? expected : [expected];
       if (!values.length || !values.every(item => typeof item === type && (typeof item !== 'number' || Number.isFinite(item)))) {
         throw new Error('Invalid condition for ' + name);
       }
-      return { key: key as keyof MusicState, values };
+      return { key: key as keyof State, values };
     });
     // 字符串末尾的 * 只表示前缀匹配，配置不能执行代码或注入正则。
     return state =>
@@ -103,7 +103,7 @@ export function parseDMConfig(value: unknown, hasFile: (file: string) => boolean
       );
   };
 
-  const parseLayer = (layer: unknown[], name: string): DynamicMusicTrack[] => {
+  const parseLayer = (layer: unknown[], name: string): Track[] => {
     const names = new Set<string>();
     return layer
       .map((raw, index) => {
@@ -136,7 +136,7 @@ export function parseDMConfig(value: unknown, hasFile: (file: string) => boolean
     return { scene: raw.scene, when: parseCondition(raw.when, raw.scene, true) };
   });
   if (value.effects !== undefined && !Array.isArray(value.effects)) throw new Error('Invalid effects list');
-  const effects: DynamicMusicEffect[] = ((value.effects ?? []) as unknown[])
+  const effects: Effect[] = ((value.effects ?? []) as unknown[])
     .map((raw, index) => {
       if (!isRecord(raw) || typeof raw.event !== 'string' || !/^[\w-]+$/.test(raw.event)) throw new Error('Invalid effect at index ' + index);
       if (!Array.isArray(raw.files) || !raw.files.length || !raw.files.every(file => typeof file === 'string' && audioPath.test(file) && hasFile(file)))

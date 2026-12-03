@@ -72,7 +72,7 @@ export default class RoadsideEvents {
     if (commute) return;
     const from = this.transport.point!;
     if (destination.startsWith('home:')) {
-      const property = this.transport.core.get('Finance')?.realEstate.properties.find(property => property.id === destination.slice(5));
+      const property = this.transport.core.get('Finance')?.realEstate.config(destination.slice(5));
       if (!property) return;
       destination = property.street === 'Office Lobby' ? 'high' : (this.transport.catalog.point(property.street) ?? destination);
     }

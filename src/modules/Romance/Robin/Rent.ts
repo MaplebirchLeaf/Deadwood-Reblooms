@@ -59,7 +59,7 @@ export default class RobinRent extends Shared {
     const shortfall = this.shortfall;
     if (shortfall <= 0) return;
     const location = window.getRobinLocation();
-    if (location !== 'orphanage' && (location !== 'sleep' || this.finance?.realEstate.residenceOf('Robin'))) return;
+    if (location !== 'orphanage' && (location !== 'sleep' || this.finance?.realEstate.residents.address('Robin'))) return;
     const { love, dom, trauma } = C.npc.Robin;
     if (!this.state.both_rent && love < (window.isLoveInterest('Robin') ? 40 : 60)) return;
     if (trauma >= 40 || (!this.state.both_rent && dom < 30)) return 'hesitates';

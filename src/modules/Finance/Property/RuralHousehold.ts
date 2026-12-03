@@ -1,4 +1,5 @@
 import type RealEstate from './RealEstate';
+import type { RuralResidentProfile } from './Residents/Profiles';
 
 type Table = { sitting: string; diners: string[] };
 export type HouseholdMeal = Table & { dish: string };
@@ -10,13 +11,7 @@ export default class RuralHousehold {
   ) {}
 
   public home(id: string): boolean {
-    return Object.values(this.estate.people.rural).some(profile => profile.homes[0] === id);
-  }
-
-  public bonded(name: string): boolean {
-    if (name === 'Remy') return V.Romance?.remy?.romance === true;
-    if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
-    return !!this.estate.people.rural[name] && window.isLoveInterest(name);
+    return Object.values(this.estate.residents.config.rural).some(profile => profile.homes[0] === id);
   }
 
   private get interrupted(): boolean {
@@ -28,19 +23,9 @@ export default class RuralHousehold {
   }
 
   // 邀请只接在原作的平静选项里；失约、守巢和农场遇袭仍走各自的事件。
-  public canAsk(name: string): boolean {
-    const guest = this.estate.people.rural[name];
-    if (
-      !V.Finance?.real_estate ||
-      !guest ||
-      V.passage !== guest.visit.invite_passage ||
-      !this.bonded(name) ||
-      !this.estate.canInviteTo(guest.homes[0]) ||
-      this.interrupted ||
-      this.estate.members(guest.homes[0]).includes(name)
-    )
-      return false;
-    switch (name) {
+  public canAsk(guest: RuralResidentProfile): boolean {
+    if (V.passage !== guest.visit.invite_passage || this.interrupted) return false;
+    switch (guest.id) {
       case 'Remy':
         return this.core.get('Romance')?.remy.canDaily === true;
       case 'Alex':
@@ -60,21 +45,13 @@ export default class RuralHousehold {
     }
   }
 
-  public invite(name: string): 'joined' | 'conflict' | 'full' | undefined {
-    if (!this.canAsk(name)) return;
-    const {
-      homes: [home],
-      visit: { rest }
-    } = this.estate.people.rural[name];
-    const others = this.estate.members(home);
-    if (!rest && this.estate.occupants(home).length >= this.estate.properties.find(property => property.id === home)!.resident_capacity) return 'full';
-    if (others.some(other => (name === 'Alex' && other === 'Remy') || (name === 'Remy' && other === 'Alex'))) return 'conflict';
+  public refusal(name: string, others: readonly string[]): string | null {
+    if ((name === 'Alex' && others.includes('Remy')) || (name === 'Remy' && others.includes('Alex'))) return name;
     if ((name === 'Eden' && others.includes('Gwylan')) || (name === 'Gwylan' && others.includes('Eden'))) {
       // 原版第三次联手救援时，伊甸才肯把玩家托付给格威岚。
-      if ((V.gwylanRescue?.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return 'conflict';
+      if ((V.gwylanRescue?.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return name;
     }
-    this.estate.state.residents[home] = [...others, name];
-    return 'joined';
+    return null;
   }
 
   private get farmBusy(): boolean {
@@ -110,17 +87,17 @@ export default class RuralHousehold {
   }
 
   public present(name: string): boolean {
-    const home = this.estate.people.rural[name]?.homes[0];
-    if (!V.Finance?.real_estate || !home || !this.estate.canInviteTo(home) || !this.estate.members(home).includes(name)) return false;
+    const home = this.estate.residents.config.rural[name]?.homes[0];
+    if (!V.Finance?.real_estate || !home || !this.estate.residents.allows(home) || !this.estate.residents.members(home).includes(name)) return false;
     return this.shift(name) !== undefined;
   }
 
   public get table(): (Table & { dishes: string[]; afterLunch: boolean }) | undefined {
-    if (V.passage !== 'Deadwood Reblooms Property Reception Room' || this.estate.current?.id !== 'lakeside' || !this.estate.canInviteTo('lakeside')) return;
+    if (V.passage !== 'Deadwood Reblooms Property Reception Room' || this.estate.current?.id !== 'lakeside' || !this.estate.residents.allows('lakeside')) return;
     if (this.interrupted || V.stress >= V.stressmax || V.worn.face.type.includes('gag') || window.pcAreArmsBound('both')) return;
     if (!this.estate.facilities.some(room => room.id === 'reception') || (this.estate.banquet.active && this.estate.banquet.state.property === 'lakeside')) return;
 
-    const diners = this.estate.occupants('lakeside').filter(name => this.shift(name) !== undefined);
+    const diners = this.estate.residents.occupants('lakeside').filter(name => this.shift(name) !== undefined);
     if (!diners.length) return;
     const lunch = diners.includes('Eden');
     // 夜宵跟随住户回家的那一晚。伊甸与木屋共用原版的午饭记录。
@@ -142,7 +119,7 @@ export default class RuralHousehold {
   }
 
   public available(name: string): boolean {
-    const guest = this.estate.people.rural[name];
+    const guest = this.estate.residents.config.rural[name];
     if (!guest || this.interrupted || this.estate.current?.id !== guest.homes[0] || !this.present(name)) return false;
     const room = guest.visit.rest ? 'Deadwood Reblooms Property Outdoor' : 'Deadwood Reblooms Property Home';
     return V.passage === room && this.estate.managementFor(guest.homes[0]).affection_days[name] !== this.shift(name);
@@ -150,7 +127,7 @@ export default class RuralHousehold {
 
   public spend(name: string): boolean {
     if (!this.available(name)) return false;
-    this.estate.managementFor(this.estate.people.rural[name].homes[0]).affection_days[name] = this.shift(name)!;
+    this.estate.managementFor(this.estate.residents.config.rural[name].homes[0]).affection_days[name] = this.shift(name)!;
     return true;
   }
 }

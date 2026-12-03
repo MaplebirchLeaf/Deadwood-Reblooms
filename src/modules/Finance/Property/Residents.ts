@@ -1,87 +1,216 @@
-import source from '@/assets/finance/property/residents.yaml';
 import type { LocalizedText, Property } from './Catalog';
+import type RealEstate from './RealEstate';
+import Profiles, { type HouseholdProfile, type ResidentProfile } from './Residents/Profiles';
 
-interface Activity {
-  label: LocalizedText;
-  usual: LocalizedText;
-  fond: LocalizedText;
-  flirt?: LocalizedText;
-  guarded?: LocalizedText;
-}
-
-interface HouseholdProfile {
-  id: string;
-  homes?: string[];
-  welcome: LocalizedText;
-  evening: LocalizedText;
-  activity: Activity;
-}
-
-export interface ResidentProfile extends HouseholdProfile {
-  bath: { hour: number; minute: number; duration: number };
-}
-
-export interface RuralResidentProfile extends HouseholdProfile {
-  homes: [string];
-  visit: {
-    name: LocalizedText;
-    rest?: LocalizedText;
-    invite_passage: string;
-    return_passage: string;
-    offer: LocalizedText;
-  };
-}
+export type Invitation = 'joined' | 'full' | 'bed' | 'conflict';
 
 export default class Residents {
-  public readonly town: Record<string, ResidentProfile> = {};
-  public readonly rural: Record<string, RuralResidentProfile> = {};
+  public readonly config: Profiles;
 
-  public constructor(core: typeof maplebirch, properties: readonly Property[]) {
-    const data = core.yaml.load(source);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Property residents must be keyed by NPC name.');
-    const homes = new Set(properties.map(property => property.id));
-    const localized = (value: LocalizedText | undefined): boolean => typeof value?.EN === 'string' && value.EN.length > 0 && typeof value.CN === 'string' && value.CN.length > 0;
-    for (const [id, entry] of Object.entries(data)) {
-      const profile = entry as (Partial<ResidentProfile> & { visit?: RuralResidentProfile['visit'] }) | null;
-      const activity = profile?.activity;
-      if (!profile || !id || !localized(profile.welcome) || !localized(profile.evening) || !activity || ![activity.label, activity.usual, activity.fond].every(localized)) {
-        throw new Error(`Property resident ${id} has incomplete dialogue.`);
+  public constructor(
+    private readonly estate: RealEstate,
+    private readonly core: typeof maplebirch
+  ) {
+    this.config = new Profiles(core, estate.properties);
+  }
+
+  public partner(name: string): boolean {
+    if (name === 'Remy') return V.Romance?.remy?.romance === true;
+    if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
+    return window.isLoveInterest(name) || (name === 'Avery' && !!V.averyromance && !V.Finance?.company?.avery?.business_only);
+  }
+
+  /** 地址偏好也适用于房屋被收回后的安置。 */
+  private fits(name: string, id: string): boolean {
+    if (this.estate.rural.home(id)) return this.config.rural[name]?.homes[0] === id;
+    const profile = this.config.town[name];
+    return !!profile && (!profile.homes || profile.homes.includes(id));
+  }
+
+  public allows(id: string, name?: string): boolean {
+    const management = this.estate.state.management[id];
+    return this.estate.owns(id) && !this.estate.isFrozen(id) && !management?.rented && management?.auction_day == null && (!name || this.fits(name, id));
+  }
+
+  public members(id: string): string[] {
+    const { residents, management } = this.estate.state;
+    if (!this.estate.owns(id) || management[id]?.rented) return [];
+    return (residents[id] ?? []).filter(name => this.fits(name, id) && this.partner(name));
+  }
+
+  /** 栖木与回廊只供歇脚，不占卧室。 */
+  public occupants(id: string): string[] {
+    return this.members(id).filter(name => !this.config.rural[name]?.visit.rest);
+  }
+
+  public town(id: string): ResidentProfile[] {
+    return this.members(id).flatMap(name => this.config.town[name] ?? []);
+  }
+
+  public available(name: string): boolean {
+    const npc = C.npc[name];
+    if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
+    if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && (!this.core.get('Romance') || V.Romance?.robin?.asylum?.status !== 'admitted');
+    return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
+  }
+
+  private get sydneyNight(): boolean {
+    if (V.replayScene || (Time.hour >= 6 && Time.hour < 23)) return false;
+    const sydney = this.core.get('Romance')?.sydney;
+    // 原版周六凌晨可能在店里，周六晚和周日住神殿。查住宅时不触发 sydneySchedule 里的学校结算。
+    return Time.weekDay !== 1 && (Time.weekDay !== 7 || (Time.hour < 6 && V.adultshopopeningsydney !== true)) && !sydney?.templeStay && !sydney?.estateVisitActive;
+  }
+
+  /** 接送和出行优先，平常只将住户的夜间休息地点改为同住住宅。 */
+  public location(name: string, original: string): string {
+    if (!V.Finance?.real_estate || V.replayScene) return original;
+    const property = this.address(name);
+    if (!property || !this.available(name)) return original;
+    if (name === 'Robin' && (V.robinlocationoverride?.during?.includes(Time.hour) || V.christmas_robin_lewd === 1 || (Time.hour === 21 && V.robin.stayup === 1))) return original;
+    const visit = this.estate.outings.location(name, property.id, original);
+    if (visit) return visit;
+    return (name === 'Robin' && original === 'sleep') || (name === 'Sydney' && original === 'home' && this.sydneyNight) ? 'deadwood_home' : original;
+  }
+
+  public home(id: string): ResidentProfile[] {
+    if (this.estate.isFrozen(id)) return [];
+    return this.town(id).filter(profile => {
+      if (!this.available(profile.id)) return false;
+      if (profile.id === 'Robin') return window.getRobinLocation() === 'deadwood_home';
+      const visit = this.estate.outings.home(profile.id, id);
+      if (visit !== null) return visit;
+      switch (profile.id) {
+        case 'Whitney':
+          return Time.hour < 7;
+        case 'Kylar':
+          return Time.hour < 7 && window.getKylarLocation().area === 'manor_bedroom';
+        case 'Sydney':
+          return this.sydneyNight;
+        case 'Mason':
+          return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
+        case 'Wren':
+          return C.npc.Wren.state === 'active' && V.location !== 'prison' && !((Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk') && (Time.hour >= 22 || Time.hour < 7);
+        case 'Avery':
+          return (
+            C.npc.Avery.state === 'active' &&
+            !V.avery_injury &&
+            !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) &&
+            !['fallen', 'kicked'].includes(V.avery_fate) &&
+            (Time.hour >= 22 || Time.hour < 6)
+          );
+        default:
+          return false;
       }
-      if ([activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line))) throw new Error(`Property resident ${id} has an incomplete dialogue variant.`);
-      if (profile.homes !== undefined && (!Array.isArray(profile.homes) || profile.homes.length === 0 || profile.homes.some(home => !homes.has(home)))) {
-        throw new Error(`Property resident ${id} has an invalid list of homes.`);
-      }
-      if (profile.visit !== undefined) {
-        const visit = profile.visit;
-        if (
-          profile.homes?.length !== 1 ||
-          !visit ||
-          !visit.invite_passage ||
-          !visit.return_passage ||
-          !localized(visit.name) ||
-          !localized(visit.offer) ||
-          (visit.rest !== undefined && !localized(visit.rest))
-        )
-          throw new Error(`Property resident ${id} has an invalid rural arrangement.`);
-        this.rural[id] = { ...profile, id } as RuralResidentProfile;
-      } else {
-        const bath = profile.bath;
-        if (
-          !bath ||
-          !Number.isInteger(bath.hour) ||
-          bath.hour < 0 ||
-          bath.hour > 23 ||
-          !Number.isInteger(bath.minute) ||
-          bath.minute < 0 ||
-          bath.minute > 59 ||
-          !Number.isInteger(bath.duration) ||
-          bath.duration <= 0 ||
-          bath.hour * 60 + bath.minute + bath.duration > 1440
-        )
-          throw new Error(`Property resident ${id} has an invalid bath schedule.`);
-        this.town[id] = { ...profile, id } as ResidentProfile;
-      }
+    });
+  }
+
+  public address(name: string, includeFrozen = false): Property | undefined {
+    return this.estate.properties.find(home => (includeFrozen || !this.estate.isFrozen(home.id)) && this.members(home.id).includes(name));
+  }
+
+  public prune(): void {
+    for (const [id, names] of Object.entries(this.estate.state.residents)) {
+      const members = this.members(id);
+      if (members.length === names.length) continue;
+      this.estate.state.residents[id] = members;
+      this.estate.managementFor(id).sharing = [];
     }
+  }
+
+  public refusal(names: readonly string[], id?: string): string | null {
+    if (names.length < 2) return null;
+    if (names.includes('Whitney')) {
+      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery']) if (names.includes(name)) return name;
+    }
+    if (names.includes('Wren') && names.includes('Kylar')) return 'Kylar';
+    if (names.includes('Avery')) {
+      if (names.includes('Robin')) return 'Avery';
+      if (names.includes('Kylar')) return 'Kylar';
+    }
+    if (names.includes('Kylar') && C.npc.Kylar.rage >= 60) return 'Kylar';
+    if (id && names.includes('Kylar') && names.includes('Sydney')) {
+      if (!(V.syndromekylar >= 1)) return 'Kylar';
+      const sharing = this.estate.state.management[id]?.sharing ?? [];
+      if (!sharing.includes('Kylar')) return 'Kylar';
+      if (!sharing.includes('Sydney')) return 'Sydney';
+    }
+    return null;
+  }
+
+  public canDiscuss(name: string, id: string): boolean {
+    if (!['Kylar', 'Sydney'].includes(name) || !(V.syndromekylar >= 1) || C.npc.Kylar.rage >= 60) return false;
+    if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
+    const property = this.estate.config(id);
+    if (!property || !this.allows(id, name) || property.resident_capacity < 2 || !property.rooms.guest || !this.estate.furniture.doubleBed(id)) return false;
+    if (!['Kylar', 'Sydney'].every(npc => window.isLoveInterest(npc) && C.npc[npc]?.init === 1 && ['active', 'rescued'].includes(C.npc[npc].state))) return false;
+    const residents = this.members(id);
+    return residents.includes(name === 'Kylar' ? 'Sydney' : 'Kylar') || (residents.length === 1 && residents[0] === name);
+  }
+
+  public agree(name: string, id: string): boolean {
+    if (!this.canDiscuss(name, id)) return false;
+    const sharing = (this.estate.managementFor(id).sharing ??= []);
+    if (sharing.includes(name)) return false;
+    sharing.push(name);
+    return true;
+  }
+
+  public offer(name: string, id: string): { result: Invitation; refused_by: string | null } | undefined {
+    const home = this.estate.config(id);
+    if (!home || !V.Finance?.real_estate || !this.allows(id, name) || !this.partner(name)) return;
+    const guest = this.config.rural[name];
+    const names = this.members(id);
+    if (names.includes(name) || (guest && !this.estate.rural.canAsk(guest))) return;
+    if (!guest?.visit.rest && this.occupants(id).length >= home.resident_capacity) return { result: 'full', refused_by: null };
+    if (!guest && !this.estate.furniture.doubleBed(id)) return { result: 'bed', refused_by: null };
+    const refusedBy = guest ? this.estate.rural.refusal(name, names) : this.refusal([...names, name], id);
+    return { result: refusedBy ? 'conflict' : 'joined', refused_by: refusedBy };
+  }
+
+  public invite(name: string, id: string): Invitation | undefined {
+    this.prune();
+    const offer = this.offer(name, id);
+    if (!offer) return;
+    const state = this.estate.state;
+    if (offer.result === 'joined') {
+      for (const other of Object.keys(state.residents)) if (other !== id) this.remove(name, other);
+      (state.residents[id] ??= []).push(name);
+    }
+    state.household_message = { name, property: id, ...offer };
+    return offer.result;
+  }
+
+  private remove(name: string, id: string): boolean {
+    const names = this.estate.state.residents[id];
+    if (!names?.includes(name)) return false;
+    this.estate.state.residents[id] = names.filter(resident => resident !== name);
+    this.estate.managementFor(id).sharing = [];
+    return true;
+  }
+
+  public leave(name: string, id: string): boolean {
+    if (!this.remove(name, id)) return false;
+    this.estate.state.household_message = this.config.rural[name] ? null : { name, result: 'left', refused_by: null };
+    return true;
+  }
+
+  public relocate(id: string): Property | undefined {
+    const displaced = this.members(id);
+    const { residents } = this.estate.state;
+    residents[id] = [];
+    this.estate.managementFor(id).sharing = [];
+    if (!displaced.length || this.estate.rural.home(id)) return;
+    const destination = this.estate.properties.find(
+      home =>
+        home.id !== id &&
+        !residents[home.id]?.length &&
+        home.resident_capacity >= displaced.length &&
+        displaced.every(name => this.allows(home.id, name)) &&
+        this.estate.furniture.doubleBed(home.id) &&
+        !this.refusal(displaced, home.id)
+    );
+    if (destination) residents[destination.id] = displaced;
+    return destination;
   }
 
   public activity({ id, activity }: HouseholdProfile): LocalizedText {

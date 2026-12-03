@@ -37,10 +37,11 @@
     <<case 'ripe'>>
       <<if _apiary.canHarvest(_apiary_index)>>
         <<lanSwitch 'Pale wax covers the comb. Leave a full frame and the bees will have less to fill next time.' '蜜上封了一层浅色的蜡。给蜜蜂留一框，下回就不用等那么久了。'>><br>
-        <<capture _apiary_index>>
-          <<foodstufficon 'honey'>><<lanLink ['Take some honey (0:15)', '取些蜜，留一框 (0:15)'] $passage>>
+        <<set _apiary_minutes to _apiary.skilled ? 10 : 15>>
+        <<capture _apiary_index _apiary_minutes>>
+          <<foodstufficon 'honey'>><<lanLink `['Take some honey (0:' + _apiary_minutes + ')', '取些蜜，留一框 (0:' + _apiary_minutes + ')']` $passage>>
             <<set _honey to maplebirch.get('Countryside')?.apiary.harvest(_apiary_index)>>
-            <<if _honey>><<tending_give 'honey' _honey>><<deadwood-reblooms-farm-apiary-work 15>><</if>>
+            <<if _honey>><<tending_give 'honey' _honey>><<deadwood-reblooms-farm-apiary-work _apiary_minutes>><</if>>
           <</lanLink>> · <<= _apiary.yield()>><<lanSwitch ' spoonfuls' ' 勺'>><br>
           <<foodstufficon 'honey'>><<lanLink ['Take more honey (0:25)', '多取些蜜 (0:25)'] $passage>>
             <<set _honey to maplebirch.get('Countryside')?.apiary.harvest(_apiary_index, true)>>

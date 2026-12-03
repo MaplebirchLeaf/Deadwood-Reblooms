@@ -16,13 +16,13 @@
 
 :: Deadwood Reblooms Property Furniture Catalogue
 <<set $outside to 0>><<set $location to 'shopping_centre'>><<effects>>
-<<set _property to maplebirch.get("Finance").realEstate.properties.find(item => item.id === $Finance.real_estate.furniture_property && maplebirch.get("Finance").realEstate.owns(item.id))>>
-<<if !_property>>
+<<set _estate to maplebirch.get('Finance').realEstate, _property to _estate.config($Finance.real_estate.furniture_property)>>
+<<if !_property or !_estate.owns(_property.id)>>
   <<lanSwitch 'Choose a home first.' '请先选择住处。'>><br><br>
   <<getouticon>><<lanLink ["Return", "返回"] 'Deadwood Reblooms Property Furnishings'>><</lanLink>>
 <<else>>
   <strong class='gold'><<= lanSwitch(_property.name.EN, _property.name.CN)>></strong><br><br>
-  <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).rented or maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+  <<if _estate.managementFor(_property.id).rented or _estate.isFrozen(_property.id)>>
     <span class='red'><<lanSwitch 'Furniture cannot be delivered while this home is rented out or frozen.' '房屋出租或冻结期间，无法配送家具。'>></span><br><br>
   <<else>>
     <<lanSwitch 'You browse the furniture catalogue. "No Refunds!" is printed along the top.' '你浏览着家具目录。顶部印着“不退款！”的字样。'>><br><br>
@@ -66,7 +66,8 @@
 :: Deadwood Reblooms Property Furniture List [widget]
 <<widget 'deadwood-reblooms-property-furniture-list'>>
   <<set _estate to maplebirch.get('Finance').realEstate, _furniture to _estate.furniture>>
-  <<set _property to _estate.properties.find(item => item.id === $Finance.real_estate.furniture_property && _estate.owns(item.id))>>
+  <<set _property to _estate.config($Finance.real_estate.furniture_property)>>
+  <<if !_property or !_estate.owns(_property.id)>><<exit>><</if>>
   <<set _current to _furniture.get(_property.id, $Finance.real_estate.furniture_category)>>
   <<if ['poster', 'wallpaper'].includes($Finance.real_estate.furniture_category)>>
     <<lanSwitch 'You browse the samples of pre-made designs. A custom design costs twice as much.' '你翻看着预制图案的样品。支付双倍价格，可以定制图案。'>><br><br>

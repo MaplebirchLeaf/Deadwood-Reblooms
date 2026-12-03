@@ -28,7 +28,7 @@ const nativeEffects = ['stress', 'tiredness', 'drunk', 'pain'] as const;
 const hour = 3600;
 const shortage = {
   satiety: { limit: capacity.satiety * 0.15, grace: 4 * hour, fatigue: 20 },
-  hydration: { limit: capacity.hydration * 0.15, grace: 2 * hour, fatigue: 30 }
+  hydration: { limit: capacity.hydration * 0.15, grace: 4 * hour, fatigue: 30 }
 };
 
 function setLevel(state: NutritionState, need: Need, value: number): void {
@@ -143,10 +143,11 @@ export default class Nutrition {
     const state = this.state;
     const low = (state.low_time ??= { satiety: 0, hydration: 0 });
     const { limit, grace } = shortage[need];
+    const rate = capacity[need] / (24 * hour);
     const previous = state[need];
     const alreadyLow = previous >= limit ? 0 : low[need];
-    const newlyLow = Math.max(0, seconds - Math.max(0, previous - limit));
-    state[need] = Math.clamp(previous - seconds, 0, capacity[need]);
+    const newlyLow = Math.max(0, seconds - Math.max(0, (previous - limit) / rate));
+    state[need] = Math.clamp(previous - seconds * rate, 0, capacity[need]);
     low[need] = Math.min(grace, alreadyLow + newlyLow);
     return Math.max(0, newlyLow - (grace - alreadyLow));
   }

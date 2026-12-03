@@ -104,9 +104,7 @@ export default class PropertyLife {
     const property = this.estate.current;
     if (!property || V.replayScene || V.statFreeze || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck) return;
     const now = Time.hour * 60 + Time.minute;
-    const resident = this.estate.residentsHome(property.id).find(profile => {
-      if (C.npc[profile.id]?.init !== 1 || !['active', 'rescued'].includes(C.npc[profile.id].state)) return false;
-      if (profile.id === 'Robin' && (V.robinmissing || V.robin.timer.hurt > 0)) return false;
+    const resident = this.estate.residents.home(property.id).find(profile => {
       const start = profile.bath.hour * 60 + profile.bath.minute;
       return now >= start && now < start + profile.bath.duration && this.state.days[`bath-finished:${property.id}:${profile.id}`] !== Math.floor(Time.days);
     });
@@ -118,8 +116,7 @@ export default class PropertyLife {
   public get bath(): PropertyLifeState['bath'] | undefined {
     const bath = this.state.bath;
     if (!bath || bath.property_id !== this.estate.current?.id || V.replayScene || V.statFreeze || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck) return;
-    if (C.npc[bath.partner]?.init !== 1 || !['active', 'rescued'].includes(C.npc[bath.partner].state) || (bath.partner === 'Robin' && (V.robinmissing || V.robin.timer.hurt > 0))) return;
-    if (Time.date.timeStamp < bath.at || Time.date.timeStamp > bath.until + 600 || !this.estate.residentsHome(bath.property_id).some(profile => profile.id === bath.partner)) return;
+    if (Time.date.timeStamp < bath.at || Time.date.timeStamp > bath.until + 600 || !this.estate.residents.home(bath.property_id).some(profile => profile.id === bath.partner)) return;
     return bath;
   }
 
@@ -135,7 +132,7 @@ export default class PropertyLife {
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return false;
     if (daily.kind === 'staff') return !!daily.role && this.estate.staff.active(daily.role) && !!V.per_npc?.[this.estate.staff.key(daily.role)];
     if (daily.kind === 'resident')
-      return !!daily.partner && daily.partner !== this.bathing?.partner && this.estate.residentsHome(property.id).some(resident => resident.id === daily.partner) && this.free(daily.partner, 10);
+      return !!daily.partner && daily.partner !== this.bathing?.partner && this.estate.residents.home(property.id).some(resident => resident.id === daily.partner) && this.free(daily.partner, 10);
     return true;
   }
 
@@ -175,7 +172,7 @@ export default class PropertyLife {
     // 开始前由 pending 预留完整时间，完成后只确认本人仍在场，不再要求额外空闲十分钟。
     if (
       daily.kind === 'resident' &&
-      (!daily.partner || daily.partner === this.bathing?.partner || !this.estate.residentsHome(property.id).some(resident => resident.id === daily.partner) || !this.free(daily.partner, 0))
+      (!daily.partner || daily.partner === this.bathing?.partner || !this.estate.residents.home(property.id).some(resident => resident.id === daily.partner) || !this.free(daily.partner, 0))
     )
       return false;
     if (daily.kind === 'staff' && (!daily.role || !this.estate.staff.active(daily.role) || !V.per_npc?.[this.estate.staff.key(daily.role)])) return false;
@@ -194,7 +191,7 @@ export default class PropertyLife {
     const end = ['Sydney', 'Avery'].includes(name) ? 6 : 7;
     const now = Time.hour * 60 + Time.minute;
     if (Time.hour < end && now + duration >= end * 60) return false;
-    const bath = this.estate.people.town[name]?.bath;
+    const bath = this.estate.residents.config.town[name]?.bath;
     if (!bath) return true;
     let start = bath.hour * 60 + bath.minute;
     if (start + bath.duration <= now) start += 1440;
@@ -254,7 +251,7 @@ export default class PropertyLife {
     }
     const property = this.estate.current!;
     if (partner && partner === this.bathing?.partner) return false;
-    if (partner && !this.estate.residentsHome(property.id).some(resident => resident.id === partner)) return false;
+    if (partner && !this.estate.residents.home(property.id).some(resident => resident.id === partner)) return false;
     if (partner && !this.free(partner, duration)) return false;
     if (action === 'rehearse') {
       return (

@@ -215,7 +215,7 @@ class Robin implements RobinFacade {
         location = 'shop';
       }
     }
-    return typeof location === 'string' ? (this.core.get('Finance')?.realEstate.outings.location('Robin', location) ?? location) : location;
+    return typeof location === 'string' ? (this.core.get('Finance')?.realEstate.residents.location('Robin', location) ?? location) : location;
   }
 
   public settleWeek(vanillaWeekPassed: () => void): void {

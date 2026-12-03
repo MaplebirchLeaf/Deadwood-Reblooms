@@ -54,7 +54,7 @@ export default class Catalog {
 
   public static name(point: string): string {
     if (point.startsWith('home:')) {
-      const property = maplebirch.get('Finance')?.realEstate.properties.find(property => property.id === point.slice(5));
+      const property = maplebirch.get('Finance')?.realEstate.config(point.slice(5));
       if (property) return lanSwitch(property.name.EN, property.name.CN);
     }
     const route = [...this.routes, ...this.roads].find(route => route.id === point);

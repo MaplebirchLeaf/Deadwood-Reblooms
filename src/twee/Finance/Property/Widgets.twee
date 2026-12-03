@@ -45,7 +45,7 @@
 
 <!-- 住宅入口与房源列表使用专用建筑图标，离开时仍使用街道图标。 -->
 <<widget 'deadwood-reblooms-property-icon'>>
-  <<if maplebirch.get('Finance').realEstate.properties.some(home => home.id === _args[0])>><<icon `'property/home-' + _args[0] + '.png'`>><<else>><<homeicon>><</if>>
+  <<if maplebirch.get('Finance').realEstate.config(_args[0])>><<icon `'property/home-' + _args[0] + '.png'`>><<else>><<homeicon>><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-outdoor-icon'>>
@@ -60,11 +60,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-street'>>
-  <<set _property to maplebirch.get("Finance").realEstate.properties.find(item => _args[0] ? item.id === _args[0] : item.street === $passage)>>
-  <<if _property
-    and maplebirch.get("Finance").realEstate.owns(_property.id)
-    and !maplebirch.get("Finance").realEstate.managementFor(_property.id).rented
-    and !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
+  <<set _property to _args[0] ? _estate.config(_args[0]) : _estate.properties.find(item => item.street === $passage)>>
+  <<if _property and _estate.owns(_property.id) and !_estate.managementFor(_property.id).rented and !_estate.isFrozen(_property.id)>>
     <<deadwood-reblooms-property-icon _property.id>><<lanLink [_property.entry_label.EN, _property.entry_label.CN] 'Deadwood Reblooms Property Home'>><<run maplebirch.get("Finance").realEstate.visit(_property.id)>><<pass 2>><</lanLink>><br><br>
   <</if>>
 <</widget>>
@@ -104,9 +102,9 @@
     <<silently>><<sydneySchedule>><</silently>>
   <</if>>
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
-  <<if _invite_estate.isResidentPartner($_invite_name)
+  <<if _invite_estate.residents.partner($_invite_name)
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
-    and _invite_estate.properties.some(property => (!_invite_estate.rural.home(property.id) && _invite_estate.canInviteTo(property.id, $_invite_name)) || _invite_estate.residentsAt(property.id).some(resident => resident.id === $_invite_name))
+    and _invite_estate.properties.some(property => _invite_estate.residents.allows(property.id, $_invite_name) || _invite_estate.residents.members(property.id).includes($_invite_name))
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
     and ($passage isnot 'Maths Lesson' or ($schoolstate is 'second' and $whitneymaths is 'seat'
       and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
@@ -131,14 +129,15 @@
   <<set $_invite_return to _args[1]>>
   <<set $_invite_passage to _args[2]>>
   <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
-  <<set $_invite_profile to maplebirch.get("Finance").realEstate.people.town[$_invite_name]>>
-  <<set $_invite_message to maplebirch.get("Finance").realEstate.takeHouseholdMessage()>>
+  <<set _invite_estate to maplebirch.get('Finance').realEstate, _invite_residents to _invite_estate.residents>>
+  <<set $_invite_profile to _invite_residents.config.town[$_invite_name]>>
+  <<set $_invite_message to $Finance.real_estate.household_message, $Finance.real_estate.household_message to null>>
   <<if $_invite_message && $_invite_message.name is $_invite_name>>
     <<switch $_invite_message.result>>
       <<case 'joined'>><span class='green'><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>></span><br><br>
-        <<set $_joined_home to maplebirch.get("Finance").realEstate.residenceOf($_invite_name)>>
+        <<set $_joined_home to _invite_residents.address($_invite_name)>>
         <<if $_joined_home>>
-          <<set $_other_residents to maplebirch.get("Finance").realEstate.residentsAt($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
+          <<set $_other_residents to _invite_residents.town($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
           <<if $_other_residents.length gt 0>>
             <<language>>
               <<option 'EN'>>
@@ -207,7 +206,7 @@
           你们需要一张双人床，才能住在一起。
       <</language>></span><br><br>
       <<case 'conflict'>>
-        <<set $_refused_pair to [...maplebirch.get('Finance').realEstate.residentsAt($_invite_message.property).map(profile => profile.id), $_invite_name]>>
+        <<set $_refused_pair to [..._invite_residents.town($_invite_message.property).map(profile => profile.id), $_invite_name]>>
         <<set $_other_name to $_refused_pair.find(name => name !== $_invite_name) ?? ''>>
         <<if $_refused_pair.includes('Kylar') and $_refused_pair.includes('Sydney')>>
           <<capture $_invite_name>><<language>>
@@ -332,7 +331,7 @@
       <<case 'left'>><<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>><br><br>
     <</switch>>
   <</if>>
-  <<if !maplebirch.get("Finance").realEstate.isResidentPartner($_invite_name)>>
+  <<if !_invite_residents.partner($_invite_name)>>
     <span class='blue'><i><<language>>
       <<option 'EN'>>
         You need to speak as lovers before making such a promise.
@@ -348,7 +347,7 @@
           你凑近对方，压低声音，免得被老师听见。
       <</language>><br><br>
     <</if>>
-    <<set $_current_home to maplebirch.get("Finance").realEstate.properties.find(property => maplebirch.get("Finance").realEstate.residentsAt(property.id).some(resident => resident.id === $_invite_name))>>
+    <<set $_current_home to _invite_residents.address($_invite_name, true)>>
     <<if $_current_home>>
       <<capture $_current_home $_invite_name>><<language>>
         <<option 'EN'>>
@@ -361,9 +360,9 @@
         <span class='blue'><i>你可以和<<= maplebirch.auto($_invite_name)>>商量重新分开住，或是搬去另一处房子。</i></span>
       <</language>><</capture>><br><br>
       <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
-      <<capture $_invite_name $_current_home>>
+      <<capture $_invite_name $_current_home _invite_residents>>
         <<lanLink ['Discuss living separately', '商量分开居住'] $_invite_passage>>
-          <<run maplebirch.get("Finance").realEstate.endCohabitation($_invite_name, $_current_home.id)>>
+          <<run _invite_residents.leave($_invite_name, $_current_home.id)>>
         <</lanLink>><br>
       <</capture>>
     <<else>>
@@ -419,18 +418,17 @@
           <</language>><br><br>
       <</switch>>
     <</if>>
-    <<for $_invite_property range maplebirch.get("Finance").realEstate.properties>>
-      <<capture $_invite_property $_invite_name $_in_lesson>>
-        <<if !maplebirch.get('Finance').realEstate.rural.home($_invite_property.id) and maplebirch.get('Finance').realEstate.canInviteTo($_invite_property.id, $_invite_name)
-          and $_current_home?.id isnot $_invite_property.id>>
+    <<for $_invite_property range _invite_estate.properties>>
+      <<capture $_invite_property $_invite_name $_in_lesson _invite_residents>>
+        <<set _invite_offer to _invite_residents.offer($_invite_name, $_invite_property.id)>>
+        <<if _invite_offer>>
           <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
-          <<set $_occupants to maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).length>>
-          <<if $_occupants gte $_invite_property.resident_capacity>>
+          <<if _invite_offer.result is 'full'>>
             <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'No room for another resident' '住不下更多人'>></span><br>
-          <<elseif !maplebirch.get("Finance").realEstate.furniture.doubleBed($_invite_property.id)>>
+          <<elseif _invite_offer.result is 'bed'>>
             <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'Needs a double bed' '需要双人床'>></span><br>
           <<else>>
-            <<if $_occupants gt 0 and maplebirch.get("Finance").realEstate.householdRefusal([...maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).map(profile => profile.id), $_invite_name], $_invite_property.id)>>
+            <<if _invite_offer.result is 'conflict'>>
               <span class='red'><i><<language>>
                 <<option 'EN'>>
                   You cannot assume these two will agree to live together. They can stay in separate homes.
@@ -438,13 +436,16 @@
                   你不能指望这两个人会同意一起住。可以让他们分别住在不同的房子里。
               <</language>></i></span><br>
             <</if>>
-            <<if $_occupants gt 0>>
-              <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= maplebirch.get("Finance").realEstate.residentsAt($_invite_property.id).map(profile => maplebirch.auto(profile.id)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
+            <<set _invite_members to _invite_residents.members($_invite_property.id)>>
+            <<if _invite_members.length>>
+              <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= _invite_members.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
             <</if>>
             <<deadwood-reblooms-property-icon $_invite_property.id>>
             <<lanLink `[ $_invite_property.name.EN + ($_in_lesson ? ' (0:01)' : ' (0:30)'), $_invite_property.name.CN + ($_in_lesson ? ' (0:01)' : ' (0:30)') ]` $_invite_passage>>
-              <<pass `$_in_lesson ? 1 : 30`>>
-              <<run maplebirch.get("Finance").realEstate.inviteResident($_invite_name, $_invite_property.id)>>
+              <<if _invite_residents.offer($_invite_name, $_invite_property.id)>>
+                <<pass `$_in_lesson ? 1 : 30`>>
+                <<run _invite_residents.invite($_invite_name, $_invite_property.id)>>
+              <</if>>
             <</lanLink>><br>
           <</if>>
         <</if>>

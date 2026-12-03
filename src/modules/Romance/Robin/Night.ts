@@ -6,7 +6,7 @@ export default class RobinNight extends Shared {
     return (
       this.robinAvailable &&
       this.state.night_day !== Time.days &&
-      !this.finance?.realEstate.residenceOf('Robin') &&
+      !this.finance?.realEstate.residents.address('Robin') &&
       Time.hour >= 21 &&
       Time.hour <= 22 &&
       C.npc.Robin.love >= 50 &&

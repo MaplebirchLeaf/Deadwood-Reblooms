@@ -29,7 +29,7 @@ export default class Companions {
     const estate = transport.core.get('Finance')?.realEstate;
     if (!trip || trip.interrupted || trip.vehicle !== transport.vehicle?.id || trip.taxi || trip.commute || transport.taxi.active || transport.state.commute || estate?.outings.travelling) return [];
     return trip.passengers.filter(name => {
-      const property = estate?.residenceOf(name);
+      const property = estate?.residents.address(name);
       return transport.state.passengers.includes(name) && !!property && estate!.outings.valid(name, property.id) && window.isLoveInterest(name);
     });
   }
@@ -58,7 +58,7 @@ export default class Companions {
     if (estate?.outings.travelling) return this.transport.vehicle?.id === estate.outings.plan?.vehicle ? [estate.outings.plan!.name] : [];
     const property = estate?.current;
     const home =
-      this.transport.atGarage && property && this.transport.model?.kind === 'motor_vehicle' && this.transport.model.seats ? estate.residentsHome(property.id).map(profile => profile.id) : [];
+      this.transport.atGarage && property && this.transport.model?.kind === 'motor_vehicle' && this.transport.model.seats ? estate.residents.home(property.id).map(profile => profile.id) : [];
     return [...new Set([...this.aboard, ...home])];
   }
 

@@ -1,6 +1,6 @@
 :: Deadwood Reblooms Remy Gift
-<<effects>><<set _remy to maplebirch.get('Romance')?.remy>>
-<<if _remy?.canGift>>
+<<effects>><<set _remy to maplebirch.get('Romance')?.remy, _remy_gifts to _remy?.gifts.list>>
+<<if _remy_gifts?.length>>
   <<npc Remy>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -9,10 +9,10 @@
       雷米从登记簿上抬起头。“给我的，还是给马的？”你告诉<<him>>，带了些吃的。
   <</language>><br><br>
   <div id='deadwood-reblooms-remy-gift-panel'>
-    <<for _remy_food range _remy.giftTypes>>
+    <<for _remy_food range _remy_gifts>>
       <<capture _remy_food>>
         <<foodstufficon _remy_food>><<lanLink `setup.foodstuff[_remy_food].singular`>>
-          <<if maplebirch.get('Romance')?.remy.giveFood(_remy_food)>>
+          <<if maplebirch.get('Romance')?.remy.gifts.give(_remy_food)>>
             <<pass 5>>
             <<replace '#deadwood-reblooms-remy-gift-panel'>><<deadwood-reblooms-remy-food-response _remy_food>><</replace>>
           <</if>>
@@ -23,13 +23,13 @@
             <<option 'EN'>>
               — a favourite
             <<option 'CN'>>
-              ——喜欢的食物
+              （喜欢的食物）
           <</language>>
           </span>
         <</if>>
-        <<if _remy.ownHarvest(_remy_food)>>
+        <<if _remy.gifts.harvest(_remy_food)>>
           | <<lanLink ['Mention your farm harvest as you give it', '送出时提起农场的收成']>>
-            <<if maplebirch.get('Romance')?.remy.giveFood(_remy_food, true)>>
+            <<if maplebirch.get('Romance')?.remy.gifts.give(_remy_food, true)>>
               <<pass 5>>
               <<replace '#deadwood-reblooms-remy-gift-panel'>><<deadwood-reblooms-remy-food-response _remy_food>><</replace>>
             <</if>>
@@ -124,7 +124,7 @@
   <</if>><br><br>
   <<if !(_remy.state.gift_from_farm and _remy.farmConflict) and !['spicy', 'sour', 'alcohol'].includes(_remy_taste)>>
     <<lanLink ['Ask to share it (0:05)', '问能否一起吃 (0:05)']>>
-      <<if maplebirch.get('Romance')?.remy.finishGift()>>
+      <<if maplebirch.get('Romance')?.remy.gifts.finish()>>
         <<stress -2>><<pass 5>>
         <<replace '#deadwood-reblooms-remy-gift-panel'>>
           <<language>>
@@ -139,7 +139,7 @@
     <</lanLink>><br>
   <</if>>
   <<lanLink ['Leave it for Remy', '留给雷米']>>
-    <<if maplebirch.get('Romance')?.remy.finishGift()>>
+    <<if maplebirch.get('Romance')?.remy.gifts.finish()>>
       <<replace '#deadwood-reblooms-remy-gift-panel'>>
         <<language>>
           <<option 'EN'>>
