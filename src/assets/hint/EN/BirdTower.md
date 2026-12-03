@@ -18,13 +18,13 @@ Earn the Great Hawk's trust to hatch and raise chicks at the hawk tower. **Bird 
 
 **Personality, first flight, first hunt and second nest**
 
-- **Personality (at 65 days)**: Shapes dialogue and hunting reactions across Clumsy (rubbish), Sympathetic (exploration), Clever (valuables) and Dominant (lurkers).
-- **First flight and first hunt**: Moult, first flight and first hunt follow age (return another day if weather or the Great Hawk's state delays them). Guiding chicks through both grants **Falconer** (+1 loot capacity when a chick joins you).
-- **Second nest**: Build and upgrade the new nest from the upgrade menu once offered at 90+ days, giving older chicks their own roost for hunts.
+- **Personality (at <span class="gold">65 days</span>)**: Shapes dialogue and hunting reactions across Clumsy (rubbish), Sympathetic (exploration), Clever (valuables) and Dominant (lurkers).
+- **First flight and first hunt**: Moult, first flight and first hunt follow age (return another day if weather or the Great Hawk's state delays them). Guiding chicks through both grants **<span class="gold">Falconer</span>** (<span class="green">+1 loot capacity when a chick joins you</span>).
+- **Second nest**: Build and upgrade the new nest from the upgrade menu once offered at <span class="gold">90+ days</span>, giving older chicks their own roost for hunts.
 
 **Moor hunts and feats**
 
-- **Solo hunts**: Independent chicks hunt on the moor (solo-hunt timers advance only while you are at the tower, moor or castle), and you may run into them deep on the moor.
-- **Hunting parties**: Outside a blood moon, invite an available party from the second nest once daily to join your hunt, watch for random events and divide loot on return.
+- **Solo hunts**: Independent chicks hunt on the moor (solo-hunt timers advance only while you are at the <span class="blue">tower, moor or castle</span>), and you may run into them deep on the moor.
+- **Hunting parties**: <span class="red">Outside a blood moon</span>, invite an available party from the second nest once daily to join your hunt, watch for random events and divide loot on return.
 - **Orphan ring**: Once you have found the orphan nest and have the orphan chick in your party, a gold ring event can trigger in hunt loot. Claim it as a museum antique for <span class="gold">£3,000</span>, or gift it to the chick as a toy.
-- **Stats and feats**: Check **Statistics → Mod statistics → Bird Tower** for progress. Feats are **Our First Flight** (witness first flight), **Wild Animals** (drive off a wild animal together) and **Dances with Fox** (witness chick and fox friendship).
+- **Stats and feats**: Check **Statistics → Mod statistics → Bird Tower** for progress. Feats are **<span class="gold">Our First Flight</span>** (witness first flight), **<span class="gold">Wild Animals</span>** (drive off a wild animal together) and **<span class="gold">Dances with Fox</span>** (witness chick and fox friendship).

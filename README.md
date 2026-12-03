@@ -44,7 +44,7 @@
 
 1. 使用带有 **SugarCube 2 ModLoader** 的 DoL。模组随原版更新，当前开发版本对应 **DoL 0.5.13.8**。
 2. 在[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)选择与游戏版本对应的模组发行版，下载 `deadwood-reblooms-*.modpack`。
-3. 3.0.0 需要 **[秋枫白桦框架 5.6.4 或以上](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)**。安装框架与其他依赖，再通过 ModLoader 加载模组。
+3. 安装 **[秋枫白桦框架 5.6.4 或以上](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** 和其余依赖，再通过 ModLoader 加载模组。
 4. 在框架模块管理中选择要启用的内容，保存游戏并重载。
 
 从 2.x 升级前，请先回卧室等原版地点另存。若读档时停在已更名的旧场景，需使用「安全返回」离开。

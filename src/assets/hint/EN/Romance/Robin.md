@@ -2,16 +2,16 @@ Expands Robin's stall upgrades, Danube Street tutoring, drinks shop partnership,
 
 **Upgrading the two stalls**
 
-- **Progression**: Ask about equipment at the beach lemonade stall or winter park hot chocolate stall, spot the issue, then discuss improvements in **Orphanage → Robin's room**. Check the stall again after each upgrade to unlock the next step.
-- **Thresholds and costs**: First upgrade needs **20 affection** (<span class="gold">£600</span>), second needs **40** (<span class="gold">£400</span>), totaling <span class="gold">£2,000</span> for both (Robin pauses purchases at **80+ trauma**).
-- **Funding and work**: Pay with your cash as a loan or let Robin use funds left after rent. Upgrades unlock new drinks, rain shelter, tasting, and stall work.
-- **Quiet help**: While Robin lives at the orphanage, slip **£20, £50, or £100** under the door while Robin is out or asleep.
+- **Progression**: Ask about equipment at the beach lemonade stall or winter park hot chocolate stall, spot the issue, then discuss improvements in **<span class="blue">Orphanage → Robin's room</span>**. Check the stall again after each upgrade to unlock the next step.
+- **Thresholds and costs**: First upgrade needs **<span class="gold">20 affection</span>** (<span class="gold">£600</span>), second needs **<span class="gold">40</span>** (<span class="gold">£400</span>), totaling <span class="gold">£2,000</span> for both (<span class="red">Robin pauses purchases at **80+ trauma**</span>).
+- **Funding and work**: Pay with your cash as a loan or let Robin use funds left after rent. Upgrades <span class="green">unlock new drinks, rain shelter, tasting, and stall work</span>.
+- **Quiet help**: While Robin lives at the orphanage, slip **<span class="gold">£20</span>, <span class="gold">£50</span>, or <span class="gold">£100</span>** under the door while Robin is out or asleep.
 
 **Tutoring and preparing the drinks shop**
 
-- **Tutoring**: After upgrading at least one stall, check the orphanage hall notice after school and discuss it in Robin's room (needs **45 confidence**). Held on **Danube Street** on term Tuesdays and Thursdays **17:30–18:30** (Fridays added after **6** lessons).
-- **Shop unlock**: Max both stalls, **check the ledger with Robin**, then discuss the shop in the room (needs **60 affection**). Arrange a same-day meeting on a non-school day when Robin is free, then visit the town hall or vacant Cliff Street shop.
-- **Town hall and loans**: Open **09:00–17:00** (choose **Wait in line**). Opening costs <span class="gold">£7,400</span> excluding stall upgrades, and you can lend <span class="gold">£2,000</span> from bank savings once during preparations.
+- **Tutoring**: After upgrading at least one stall, check the orphanage hall notice after school and discuss it in Robin's room (needs **<span class="gold">45 confidence</span>**). Held on **<span class="blue">Danube Street</span>** on term Tuesdays and Thursdays **<span class="blue">17:30–18:30</span>** (Fridays added after **6** lessons).
+- **Shop unlock**: Max both stalls, **check the ledger with Robin**, then discuss the shop in the room (needs **<span class="gold">60 affection</span>**). Arrange a same-day meeting on a non-school day when Robin is free, then visit the town hall or vacant Cliff Street shop.
+- **Town hall and loans**: Open **<span class="blue">09:00–17:00</span>** (choose **Wait in line**). Opening costs <span class="gold">£7,400</span> excluding stall upgrades, and you can lend <span class="gold">£2,000</span> from bank savings once during preparations.
 
 | Order | Action                                                     | Cost                             |
 | ----- | ---------------------------------------------------------- | -------------------------------- |
@@ -23,18 +23,18 @@ Expands Robin's stall upgrades, Danube Street tutoring, drinks shop partnership,
 
 **Running the drinks shop**
 
-- **Access and profit split**: Enter via **Cliff Street → Robin's drinks shop** (**09:00–21:00**), earning **Honeyhole Ice City**. You and Robin own **50%** each, splitting surplus every 7 days after unpaid advances and working reserves.
+- **Access and profit split**: Enter via **<span class="blue">Cliff Street → Robin's drinks shop</span>** (**<span class="blue">09:00–21:00</span>**), earning **<span class="gold">Honeyhole Ice City</span>**. You and Robin own **50%** each, splitting surplus every 7 days after unpaid advances and working reserves.
 - **Work and restocking**: Work a daily shift and restock crates when empty. Outside Robin's shifts, staff cover sales while hanging out requires Robin present.
 - **Staff and expansions**: Hire up to 2 employees (including orphanage companions). Add a flower counter, popcorn machine, balloon wholesale, or orchard citrus orders.
 
 **Rent and standing together**
 
 - **Independent and shared rent**: With both stalls maxed and sufficient income, confidence, and low trauma, Robin clears old debts and pays independent rent, later unlocking shared rent.
-- **Resisting Bailey**: Once paying independent rent with high income and **85 confidence**, agree on a plan in the room to fight Bailey together at collection. Four wins plus original consecutive-defeat progress lead to the final confrontation.
+- **Resisting Bailey**: Once paying independent rent with high income and **<span class="gold">85 confidence</span>**, agree on a plan in the room to fight Bailey together at collection. <span class="gold">Four wins</span> plus original consecutive-defeat progress lead to the final confrontation.
 - **Combat help**: If one person holds both your arms and you can speak, call Robin over to help break free.
 
 **Asylum rescue and daily links**
 
 - **Inside plan**: If you are also admitted, visit during free periods, plan across 2 separate days with Harper's keycard, and escape together during overnight rest.
-- **Tentacle plains**: With Vanilla Enhancement's highest deviancy trait, search once daily without admission and escort Robin to the forest exit.
-- **Fishing, stargazing, and phone**: Beach fishing dates pair with a level-1 lemonade stall grill. Suggest stargazing after **20:00** on dry meteor-shower nights. Give a spare phone for swim dates and flirt intimacy. For temple initiation and vows, see [Robin · Temple life](#deadwood-reblooms-guide-RobinTemple).
+- **Tentacle plains**: With <span class="purple">Vanilla Enhancement's highest deviancy trait</span>, search once daily without admission and escort Robin to the forest exit.
+- **Fishing, stargazing, and phone**: Beach fishing dates pair with a level-1 lemonade stall grill. Suggest stargazing after **<span class="blue">20:00</span>** on dry meteor-shower nights. Give a spare phone for swim dates and <span class="pink">flirt intimacy</span>. For temple initiation and vows, see [Robin · Temple life](#deadwood-reblooms-guide-RobinTemple).

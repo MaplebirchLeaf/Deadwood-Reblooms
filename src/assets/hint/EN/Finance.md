@@ -1,9 +1,9 @@
-The Financial Centre is on High Street, with banking, securities, and insurance counters open weekdays **09:00–17:00**. Once enabled, manage personal wealth and businesses across these counters and your phone.
+The <span class="blue">Financial Centre</span> is on <span class="blue">High Street</span>, with banking, securities, and insurance counters open <span class="blue">weekdays 09:00–17:00</span>. Once enabled, manage personal wealth and businesses across these counters and your phone.
 
 **Core sections**
 
 - **[Banking and investing](#deadwood-reblooms-guide-FinanceBanking)**：Open bank, debit, and credit accounts, take personal or share-pledged loans, trade shares, margin, shorts, and futures, read Financial Daily, and build familiarity with Adrian for loan discounts.
-- **[Business and governance](#deadwood-reblooms-guide-FinanceBusiness)**：Register a business at Town Hall, rent an office, run Elk Street factories and processing rooms, supply companies or the adult shop, join Avery's board and control bids, and unlock Night Raven and the penthouse.
+- **[Business and governance](#deadwood-reblooms-guide-FinanceBusiness)**：Register a business at Town Hall, rent an office, run Elk Street factories and processing rooms, supply companies or the adult shop, join Avery's board and control bids, and unlock <span class="gold">Night Raven</span> and the penthouse.
 - **[Insurance](#deadwood-reblooms-guide-FinanceInsurance)**：Take out rental, machinery, workplace injury, cargo, trade credit, and medical policies at the desk, plus immediate third-party, own-damage, and roadside motor cover.
 - **[Homes and living](#deadwood-reblooms-guide-FinanceHomes)**：Buy seven town and rural homes outright or by mortgage, furnish and let them or invite partners in, and manage staff, rent buyouts, and donations.
 

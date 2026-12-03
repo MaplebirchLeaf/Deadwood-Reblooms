@@ -14,8 +14,8 @@ Expands daily life, dates, and storylines for major love interests, alongside mu
 
 **Shared mechanics and features**
 
-- **Passive lust growth**: Selected love interests gain **1 Lust** per day once Love reaches half of their max, or **2 per day** from 80% onward (caps at **40 Lust**; applies to base-game LIs with Lust plus Mason, Wren, Remy, and Tsukihan).
+- **Passive lust growth**: Selected love interests gain <span class="pink">**1 Lust**</span> per day once Love reaches half of their max, or <span class="pink">**2 per day**</span> from 80% onward (caps at **<span class="gold">40 Lust</span>**; applies to base-game LIs with Lust plus Mason, Wren, Remy, and Tsukihan).
 - **Multiple love interests**: Retain more partners as your awareness grows. See [Love interests and portraits](#deadwood-reblooms-guide-MoreLoveInterestsAndNPCAvatars).
 - **Phone dates**: Give spare phones or swap numbers to schedule Robin's beach swims, Sydney's Sirris-house visits, or Kylar's game nights, with options to reschedule or cancel.
-- **Phone flirt intimacy**: Responding to flirt texts from Kylar, Robin, Sydney, Whitney, Alex, Remy, Mason, Gwylan, Wren, or Eden unlocks **phone flirt sex** at their location when **Promiscuity is 2+**, arms are free, and the partner is present (with chastity and hermaphrodite reactions).
-- **Love locket**: Wear it to show its photo once daily to **9** supported characters at no time cost, gaining affection, relieving stress, and slightly lowering Kylar's jealousy.
+- **Phone flirt intimacy**: Responding to flirt texts from Kylar, Robin, Sydney, Whitney, Alex, Remy, Mason, Gwylan, Wren, or Eden unlocks **<span class="pink">phone flirt sex</span>** at their location when **<span class="gold">Promiscuity is 2+</span>**, arms are free, and the partner is present (with <span class="purple">chastity and hermaphrodite</span> reactions).
+- **Love locket**: Wear it to show its photo once daily to **9** supported characters at no time cost, <span class="green">gaining affection, relieving stress</span>, and slightly lowering Kylar's jealousy.

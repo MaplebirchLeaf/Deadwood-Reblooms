@@ -2,8 +2,8 @@ Covers town and rural homes, inviting residents, shared meals for all 7 town res
 
 **Buying and upkeep**
 
-- **Purchase & loans**: Visit **High Street → Financial Centre → Estate agency** to buy outright from bank savings or take a **7, 30, 60, or 90-day** mortgage (**20% deposit**, **2% fee**). Enter from the property's street to furnish via the furniture shop.
-- **Management & risks**: Check bills, loans, and garage counts in **Journal → Homes and properties**, and handle lettings, repairs, mortgages, managers, and auctions at the counter. Frozen homes lock entry, and forced-auction shortfalls remain your debt.
+- **Purchase & loans**: Visit **<span class="blue">High Street → Financial Centre → Estate agency</span>** to buy outright from bank savings or take a **7, 30, 60, or 90-day** mortgage (**<span class="gold">20%</span> deposit**, **<span class="gold">2%</span> fee**). Enter from the property's street to furnish via the furniture shop.
+- **Management & risks**: Check bills, loans, and garage counts in **Journal → Homes and properties**, and handle lettings, repairs, mortgages, managers, and auctions at the counter. <span class="red">Frozen homes lock entry</span>, and <span class="red">forced-auction shortfalls remain your debt</span>.
 
 | Property                    |                              Price | Weekly upkeep                     | Residents | Fittings and upgrades                                  |
 | --------------------------- | ---------------------------------: | --------------------------------- | --------- | ------------------------------------------------------ |
@@ -38,12 +38,12 @@ Once someone is a love interest and you have a free bed, invite them in person:
 
 **Cohabitation conflicts and three-ways**
 
-- **Moving & conflicts**: Residents keep their school and work schedules; talk again to move them between homes. Robin and Kylar refuse to live with Whitney, and Kylar blocks new residents when jealousy is high.
-- **Kylar & Sydney**: They refuse shared housing by default. With vanilla Stockholm Syndrome: Kylar, jealousy below 60, both as lovers, and a guest room, negotiate rooms and routines with each.
+- **Moving & conflicts**: Robin stays away while recovering, and Sydney sometimes stays the night at the temple. After a lift home you can sit together. Speak to your partner to move house. If you lose the property, they can move together to an empty home they all accept, with room for everyone. Robin and Kylar refuse to live with Whitney, and Kylar blocks new residents when jealousy is high.
+- **Kylar & Sydney**: They refuse shared housing by default. With vanilla Stockholm Syndrome: Kylar, jealousy below <span class="gold">60</span>, both as lovers, and a guest room, discuss rooms and routines with each. Ask them both again if you change addresses.
 - **Three-ways**: When two lovers are home, invite both to talk in the sitting room and stay close; if Robin and Sydney both agree, take both to the bedroom.
 
 **Staff, rent buyouts, adoption and donations**
 
 - **Household staff**: With a staff room, hire a Cook (better shared meals and tea), Steward (private dinners), or Night guard (evening stress relief), plus a visiting Housekeeper, paid weekly from your bank.
-- **Rent buyouts & adoption**: Visit Bailey's office **07:00–10:00** to buy out your rent or Robin's for at least <span class="gold">£250,000</span> (or 260 weeks' base rent), keeping your room rent-free. Discuss Avery's adoption **07:00–09:55** (buying out your own rent also blocks forced adoption).
-- **Donations & feats**: Donate at Town Hall weekdays **08:00–18:00** to the school, temple (opens **18:00–21:00** soup kitchen shifts), hospital, or orphanage, unlocking institutional factory orders after <span class="gold">£5,000</span> named gifts. Earn **Own Keys** (buy a home), **Feels Like Home** (furnish a home), **Leave a Light On** (companionship chat), and **Ride the Wind** (glide onto another street).
+- **Rent buyouts & adoption**: Visit <span class="blue">Bailey's office</span> **<span class="blue">07:00–10:00</span>** to buy out your rent or Robin's for at least <span class="gold">£250,000</span> (or 260 weeks' base rent), <span class="green">keeping your room rent-free</span>. Discuss Avery's adoption **<span class="blue">07:00–09:55</span>** (buying out your own rent also <span class="green">blocks forced adoption</span>).
+- **Donations & feats**: Donate at Town Hall <span class="blue">weekdays 08:00–18:00</span> to the school, temple (opens **<span class="blue">18:00–21:00</span>** soup kitchen shifts), hospital, or orphanage, unlocking institutional factory orders after <span class="gold">£5,000</span> named gifts. Earn **<span class="gold">Own Keys</span>** (buy a home), **<span class="gold">Feels Like Home</span>** (furnish a home), **<span class="gold">Leave a Light On</span>** (companionship chat), and **<span class="gold">Ride the Wind</span>** (glide onto another street).
