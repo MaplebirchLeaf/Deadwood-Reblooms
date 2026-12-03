@@ -23,10 +23,14 @@ export default class BaileyRent {
       'storyinit'
     );
 
-    // 这三段剧情直接记拒付金额，没有调用 rentnopay。
-    const refused = { srcmatch: /<<set \$baileyRefusedToPayTotalStat \+=[^>]+>>/, applyafter: '<<run maplebirch.get("DeadwoodReblooms").rent.miss()>>', expected: 1 };
-    core.tool.inject({
-      locationPassage: { 'Rent Refuse Robin': [refused], 'Temple Bailey Refuse': [refused], 'Farm Cottage Bailey Refuse 2': [refused] }
+    // 原版直接记账的段落，按入口快照核对实际增量。读档重演时也从同一笔账开始。
+    core.dynamic.regStateEvent('append', 'deadwood-reblooms-bailey-rent', {
+      extra: { passage: ['Rent Refuse Robin', 'Temple Bailey Refuse', 'Farm Cottage Bailey Refuse 2'] },
+      cond: () => {
+        const entry = core.SugarCube.State.current?.variables;
+        return V.rentMoney === entry?.rentMoney && V.baileyRefusedToPayTotalStat > Number(entry?.baileyRefusedToPayTotalStat);
+      },
+      action: () => this.miss()
     });
   }
 
