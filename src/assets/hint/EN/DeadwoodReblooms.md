@@ -1,4 +1,4 @@
-Targets <span class="gold">**DoL 0.5.13.8**</span> and requires <span class="gold">**Maplebirch Framework 5.6.4 or later**</span>, plus loader-listed dependencies (use matching mod releases for older game versions).
+Targets <span class="gold">**DoL 0.5.13.8**</span> and requires <span class="gold">**Maplebirch Framework 5.6.5 or later**</span>, plus loader-listed dependencies (use matching mod releases for older game versions).
 
 **Module toggles**
 
@@ -14,7 +14,6 @@ Targets <span class="gold">**DoL 0.5.13.8**</span> and requires <span class="gol
 | <span class="blue">Journal</span>                     | Check current jobs, bills, vehicle locations and story leads      |
 | <span class="gold">Statistics → Mod statistics</span> | Review milestones, earnings and cumulative records                |
 | <span class="gold">Original cheat panel</span>        | Adjust funds, vehicles, ammunition and stock for enabled modules  |
-| <span class="gold">DEBUG → Deadwood Reblooms</span>   | Set up events and items or open a read-only journal preview       |
 
 **Common settings**
 
@@ -24,8 +23,6 @@ Targets <span class="gold">**DoL 0.5.13.8**</span> and requires <span class="gol
 - **Bailey rent accumulation**: unpaid weekly rent carries over to later bills.
 - **Hide ear slimes**: <span class="red">hides their appearance without removing parasites or effects</span>.
 - **Wardrobe search**: enter a clothing name in the current language and confirm, then clear and confirm again to restore the full list.
-- **Test saves**: the phone gift, fermenting barrel, and unfinished float in the <span class="gold">Deadwood Reblooms</span> <span class="blue">DEBUG tab</span> set up scenes in your current game (<span class="red">make a separate save first</span>).
-- **Full journal preview**: select the <span class="green">full journal preview</span> in the <span class="gold">Deadwood Reblooms</span> <span class="blue">DEBUG tab</span> to browse read-only samples.
 
 **Missing options and bug reports**
 

@@ -19,6 +19,8 @@ export default class Guide {
       return typeof rendered === 'string' ? rendered : '';
     };
     const prefix = 'deadwood-reblooms-guide-';
+    const { enabledModules, disabledModules } = this.core.services.gui;
+    const moduleNames = new Set([...enabledModules, ...disabledModules].map(module => module.name));
     const groups = new Map<string, GuideSection[]>();
     for (const section of entries) {
       if (section.subchapter) continue;
@@ -31,9 +33,10 @@ export default class Guide {
       .map(([category, group]) => {
         const heading = category ? `<h2 class='deadwood-reblooms-guide-group-title'>${escape(category)}</h2>` : '';
         const items = group.map(section => {
-          const checkbox = section.module
-            ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(lanSwitch('Enable ' + section.title, '启用' + section.title))}' disabled>`
-            : '';
+          const checkbox =
+            section.module && moduleNames.has(section.module)
+              ? `<input type='checkbox' data-guide-module='${escape(section.module)}' aria-label='${escape(lanSwitch('Enable ' + section.title, '启用' + section.title))}' disabled>`
+              : '';
           return `<li><a href='#${prefix}${escape(section.id)}'>${escape(section.title)}</a>${checkbox}</li>`;
         });
         return `<section class='deadwood-reblooms-guide-group'>${heading}<ul>${items.join('')}</ul></section>`;
