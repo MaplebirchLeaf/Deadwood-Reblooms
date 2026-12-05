@@ -62,15 +62,39 @@
   <</lanLink>><<ghousekeeping>><<ggrace monk>><<deadwood-reblooms-sydney-steadfast 'hint'>><br>
 <</if>><</widget>>
 
-<!-- 苦难审判日只补长椅旁的准备对白，夜间审判本身仍由原版处理。 -->
-<<widget 'deadwood-reblooms-sydney-trial-talk-link'>><<silently>>
-  <<if _sydney_available is undefined>>
-    <<sydneySchedule>>
+<<widget 'deadwood-reblooms-sydney-temple-links'>>
+  <<if !maplebirch.get('Romance')?.sydney.available>><<exit>><</if>>
+  <<if _sydney_location is 'late' and Time.schoolDay and $sydneyScience is 1 and !$sydneySeen.includes('science') and $exposed lte 0>>
+    <br>
+    <<language>>
+      <<option 'EN'>>
+        You find Sydney asleep on a pew, with <<nnpc_his 'Sydney'>> neatly folded school clothes beside <<nnpc_him 'Sydney'>>.
+        <<if Time.hour is 9>>
+          <<nnpc_He 'Sydney'>> has slept through the start of <<nnpc_his 'Sydney'>> new science class.
+        <<else>>
+          If no one wakes <<nnpc_him 'Sydney'>>, <<nnpc_he 'Sydney'>> may miss <<nnpc_his 'Sydney'>> first science class with you.
+        <</if>>
+      <<option 'CN'>>
+        你发现悉尼睡在长椅上，身旁放着叠得整整齐齐的校服。
+        <<if Time.hour is 9>>
+          <<nnpc_He 'Sydney'>>已经错过了换到这间教室后的第一堂科学课开头。
+        <<else>>
+          如果没人叫醒<<nnpc_him 'Sydney'>>，<<nnpc_he 'Sydney'>>可能会错过第一次和你一起上的科学课。
+        <</if>>
+    <</language>><br>
+    <<set _wake_scene to Time.hour is 9 ? 'Deadwood Reblooms Sydney Science Late Wake' : 'Temple Sydney Wakeup'>>
+    <<templeicon 'pew'>><<lanLink ['Wake Sydney', '叫醒悉尼'] _wake_scene>><<endevent>><<npcincr Sydney love 1>><</lanLink>><<glove 'Sydney'>><br>
+  <<elseif _sydney_available>>
+    <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour lt 20 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
+      <<templeicon 'pew'>><<lanLink ['Sit with Sydney by the pew (0:10)', '在长椅旁陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>>
+        <<set $Romance.sydney.trial_talk_day to Time.days, $phase to 'sydney-trial-talk'>><<pass 10>>
+      <</lanLink>><br>
+    <</if>>
+    <<if $christmas is 1 and Time.month is 12 and Time.monthDay is 25 and Time.hour gte 8 and Time.hour lt 22 and $Romance.sydney.christmas_year isnot Time.year>>
+      <<gifticon 'christmas'>><<lanLink ['Spend Christmas with Sydney', '和悉尼一起过圣诞节'] 'Deadwood Reblooms Sydney Christmas'>><</lanLink>><br>
+    <</if>>
   <</if>>
-  <<set _can_talk_before_trial to _sydney_available and $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour lt 20 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
-<</silently>><<if _can_talk_before_trial>>
-  <<templeicon 'pew'>><<lanLink ['Sit with Sydney by the pew (0:10)', '在长椅旁陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>><<set $phase to 'sydney-trial-talk'>><<set $Romance.sydney.trial_talk_day to Time.days>><<pass 10>><</lanLink>><br>
-<</if>><</widget>>
+<</widget>>
 
 :: Deadwood Reblooms Sydney Garden Work
 <<set $outside to 1>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'garden' 'followup'>>
@@ -233,7 +257,6 @@
   or !maplebirch.get('Romance').sydney.available>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
-  <<unset $phase>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
   <<language>>
     <<option 'EN'>>
@@ -264,13 +287,22 @@
       <</if>>
   <</language>>
   <br><br>
-  <<socialiseicon>><<lanLink ['Encourage Sydney (0:05)', '鼓励悉尼 (0:05)'] 'Deadwood Reblooms Sydney Trial Encourage'>><<set $phase to 'sydney-trial-encourage'>><<pass 5>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Encourage Sydney (0:05)', '鼓励悉尼 (0:05)'] 'Deadwood Reblooms Sydney Trial Encourage'>>
+    <<set $phase to 'sydney-trial-encourage'>><<pass 5>>
+    <<if !$nextPassage and !$nextPassageCheck>>
+      <<npcincr Sydney love 1>>
+      <<if _sydneyStatus.includes('pure')>><<npcincr Sydney purity 1>><</if>>
+    <</if>>
+  <</lanLink>><br>
   <<if $sydneyromance is 1 and !pcAreArmsBound('both')>>
-    <<loveicon>><<lanLink ['Take Sydney\'s hand (0:05)', '牵住悉尼的手 (0:05)'] 'Deadwood Reblooms Sydney Trial Hand'>><<set $phase to 'sydney-trial-hand'>><<pass 5>><</lanLink>><<handholdingvirginitywarning>><<NPCvirginitywarning 'Sydney' 'handholding'>><br>
+    <<loveicon>><<lanLink ['Take Sydney\'s hand (0:05)', '牵住悉尼的手 (0:05)'] 'Deadwood Reblooms Sydney Trial Hand'>>
+      <<set $phase to 'sydney-trial-hand'>><<pass 5>>
+      <<if !$nextPassage and !$nextPassageCheck>><<npcincr Sydney love 2>><<stress -2>><</if>>
+    <</lanLink>><<handholdingvirginitywarning>><<NPCvirginitywarning 'Sydney' 'handholding'>><br>
   <</if>>
 <</if>>
 <br>
-<<lanLink ["Continue","继续"] 'Temple'>><</lanLink>>
+<<lanLink ['Continue', '继续'] 'Temple'>><<unset $phase>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Trial Encourage
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
@@ -278,7 +310,6 @@
   or !maplebirch.get('Romance').sydney.available>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
-  <<unset $phase>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
   <<language>>
     <<option 'EN'>>
@@ -290,13 +321,13 @@
       <br><br>
       “<span class='green'>也许这次会不一样。</span>”<<he>>说，与其说是疑问，更像是在试着相信，“到了那里，我会试着记住这些话。谢谢你。”
   <</language>>
-  <<npcincr Sydney love 1>><<glove>>
+  <<glove>>
   <<if _sydneyStatus.includes('pure')>>
-    <<npcincr Sydney purity 1>><<gspurity>>
+    <<gspurity>>
   <</if>>
 <</if>>
 <br><br>
-<<lanLink ["Continue","继续"] 'Temple'>><</lanLink>>
+<<lanLink ['Continue', '继续'] 'Temple'>><<unset $phase>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Trial Hand
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
@@ -304,7 +335,6 @@
   or !maplebirch.get('Romance').sydney.available or $sydneyromance isnot 1 or pcAreArmsBound('both')>>
   <span class='blue'><i><<lanSwitch 'There is nothing more to do here.' '这里已经没有别的事可做。'>></i></span>
 <<else>>
-  <<unset $phase>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
   <<language>>
     <<option 'EN'>>
@@ -317,10 +347,10 @@
       “<span class='teal'>等我到了那里，会记得这一刻的。</span>”<<he>>终于说。
   <</language>>
   <<takeHandholdingVirginity 'Sydney' 'romantic'>>
-  <<npcincr Sydney love 2>><<gglove>><<stress -2>><<lstress>>
+  <<gglove>><<lstress>>
 <</if>>
 <br><br>
-<<lanLink ["Continue","继续"] 'Temple'>><</lanLink>>
+<<lanLink ['Continue', '继续'] 'Temple'>><<unset $phase>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Quarters Help
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>

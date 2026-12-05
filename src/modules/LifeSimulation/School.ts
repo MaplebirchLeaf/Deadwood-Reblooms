@@ -9,7 +9,7 @@ export type SchoolDressPolicy = 'uniform' | 'free' | 'revealing' | 'optionalNudi
 
 type SchoolApprovalRoute = 'none' | 'formal' | 'petition' | 'pressure';
 
-type SchoolDutyOutcome = 'enforce' | 'mediate' | 'pressure' | 'overlook' | 'inviteAccepted' | 'inviteRefused';
+type SchoolDutyOutcome = 'enforce' | 'mediate' | 'pressure' | 'overlook' | 'invite_accepted' | 'invite_refused';
 
 export type SchoolStudent = 'Robin' | 'Sydney' | 'Kylar' | 'Whitney';
 
@@ -62,17 +62,17 @@ interface SchoolPolicyRequirements {
   student_support: number;
   staff_support: number;
   corruption: number;
-  leightonLove: number;
+  leighton_love: number;
 }
 
 const DRESS_POLICIES: readonly SchoolDressPolicy[] = ['uniform', 'free', 'revealing', 'optionalNudity', 'nudeDay', 'mandatoryNudity'];
 
 // 制服政策按此顺序升级，highest 记录已保住的最高等级，active 可在一周试行后回退。
-const POLICY_REQUIREMENTS: Record<SchoolDressPolicy, SchoolPolicyRequirements> = schoolData.policyRequirements;
+const POLICY_REQUIREMENTS: Record<SchoolDressPolicy, SchoolPolicyRequirements> = schoolData.policy_requirements;
 
 export const SCHOOL_STUDENT_ROSTER: readonly SchoolStudent[] = ['Robin', 'Sydney', 'Kylar', 'Whitney'];
 
-export const SCHOOL_CAMPUS_LOCATIONS: Record<SchoolStudent, readonly string[]> = schoolData.campusLocations;
+export const SCHOOL_CAMPUS_LOCATIONS: Record<SchoolStudent, readonly string[]> = schoolData.campus_locations;
 
 class School {
   public readonly attendance = new Attendance();
@@ -301,7 +301,7 @@ class School {
   public finishDuty(outcome: SchoolDutyOutcome): boolean {
     const target = this.state.duties.target;
     if (!this.canPerformDuty || !target || !this.isStudentAvailable(target)) return false;
-    const effects = schoolData.dutyEffects[target];
+    const effects = schoolData.duty_effects[target];
     if (!Object.hasOwn(effects, outcome)) return false;
     const effect = effects[outcome];
 
@@ -348,7 +348,7 @@ class School {
       }
     })();
 
-    if (!this.finishDuty(accepted ? 'inviteAccepted' : 'inviteRefused')) return 'unavailable';
+    if (!this.finishDuty(accepted ? 'invite_accepted' : 'invite_refused')) return 'unavailable';
     this.state.duties.encounter = accepted ? student : null;
     return accepted ? 'accepted' : 'refused';
   }
@@ -382,7 +382,7 @@ class School {
 
     switch (route) {
       case 'formal':
-        return this.state.staff_support >= requirement.staff_support && C.npc.Leighton.love >= requirement.leightonLove;
+        return this.state.staff_support >= requirement.staff_support && C.npc.Leighton.love >= requirement.leighton_love;
       case 'petition':
         return this.state.student_support >= requirement.student_support + 10;
       case 'pressure':

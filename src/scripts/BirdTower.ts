@@ -106,7 +106,7 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
       'Bird Tower': [
         {
           src: '<<if $bird.clean gte 100>>',
-          applybefore: '<<deadwood-reblooms-birdtower-nest-link>><<deadwood-reblooms-birdtower-windbreak-link>>',
+          applybefore: '<<deadwood-reblooms-birdtower-nest-links>>',
           expected: 1
         },
         {

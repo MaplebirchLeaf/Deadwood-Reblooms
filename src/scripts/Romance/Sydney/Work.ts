@@ -11,7 +11,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
       Temple: [
         {
           srcmatch: /<<wolficon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Wolf Street\]\]>>)/,
-          applybefore: '<<deadwood-reblooms-sydney-science-late-intro>><<deadwood-reblooms-sydney-trial-talk-link>><<deadwood-reblooms-sydney-christmas-link>>\n\t',
+          applybefore: '<<deadwood-reblooms-sydney-temple-links>>\n\t',
           expected: 1
         }
       ]

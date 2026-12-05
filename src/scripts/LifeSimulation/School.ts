@@ -286,7 +286,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 仅接管通往 Hallways 的原版一分钟入口，保留中庭其余事件与离校选项。
         {
           srcmatch: /<<entranceicon>><<link \[\[[^\]\n]+\|Hallways]]>><<pass 1>><<\/link>>/,
-          to: '<<deadwood-reblooms-life-simulation-school-duty-link>><<deadwood-reblooms-life-simulation-school-entry>>',
+          to: '<<deadwood-reblooms-life-simulation-school-entry>>',
           expected: 1
         }
       ],
@@ -310,7 +310,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 储物柜前的链接数随留堂和特殊事件变化，按原版储物柜定位公告栏。
         {
           srcmatch: /<<lockericon>><<link \[\[[^\]\n]+\|School Lockers]]>/,
-          applybefore: '<<deadwood-reblooms-life-simulation-school-board-link>><<deadwood-reblooms-school-council-link>>',
+          applybefore: '<<deadwood-reblooms-school-hallway-links>>',
           expected: 1
         }
       ],

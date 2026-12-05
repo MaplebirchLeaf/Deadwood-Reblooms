@@ -42,8 +42,11 @@
 <</widget>>
 
 <!-- 学校公告栏入口：身份、校园状态与校规集中在同一个面板。 -->
-<<widget 'deadwood-reblooms-life-simulation-school-board-link'>>
+<<widget 'deadwood-reblooms-school-hallway-links'>>
   <<icon 'school/noticeboard.png'>><<lanLink ['Check the student affairs noticeboard', '查看学生事务公告栏'] 'Deadwood Reblooms Life Simulation School Board'>><</lanLink>><br>
+  <<if maplebirch.get('LifeSimulation').school.councilOpen>>
+    <<icon 'school/council.png'>><<lanLink ['Visit the student council room (0:01)', '前往学生会室 (0:01)'] 'Deadwood Reblooms School Council'>><<pass 1>><</lanLink>><br>
+  <</if>>
 <</widget>>
 
 <!-- 原留堂由玩家自选。协助整理记录与原版留堂共用当天记录，不伪造处分。 -->
@@ -128,15 +131,11 @@
   <</if>>
 <</widget>>
 
-<!-- 风纪职责每天早晨只执行一次。 -->
-<<widget 'deadwood-reblooms-life-simulation-school-duty-link'>>
+<!-- 仅替代原版中庭通往走廊的入口。更衣由玩家点击，入校步行仍为一分钟。 -->
+<<widget 'deadwood-reblooms-life-simulation-school-entry'>>
   <<if maplebirch.get("LifeSimulation").school.canPerformDuty>>
     <<icon 'school/duty.png'>><<lanLink ['Perform morning duty', '执行晨间值勤'] 'Deadwood Reblooms Life Simulation Morning Duty'>><</lanLink>><br>
   <</if>>
-<</widget>>
-
-<!-- 仅替代原版中庭通往走廊的入口。更衣由玩家点击，入校步行仍为一分钟。 -->
-<<widget 'deadwood-reblooms-life-simulation-school-entry'>>
   <<if maplebirch.get("LifeSimulation").school.requiresNudity and !wearingSchoolOutfit()>>
     <<lanSwitch 'The posted rule requires you to attend without clothing today. You can change before entering, or keep your clothes and leave school.' '今天的校规要求不穿衣服入校。你可以先换下衣服再进去，也可以穿着衣服直接离开。'>><br><br>
     <<if $combat isnot 1 and !$statFreeze and !$replayScene and !$possessed and !pcAreArmsBound('both')>>
@@ -242,7 +241,7 @@
     <<set $_petition_need to Math.max(0, $_need.student_support + ($_slack gt 0 ? -$_slack : 10))>>
     <<set $_staff_need to Math.max(0, $_need.staff_support - $_slack)>>
     <<set $_corruption_need to Math.max(0, $_need.corruption - $_slack)>>
-    <<set $_love_need to Math.max(0, $_need.leightonLove - $_slack)>>
+    <<set $_love_need to Math.max(0, $_need.leighton_love - $_slack)>>
     <<set $_town_corruption to $world_corruption_soft is undefined ? 0 : $world_corruption_soft>>
     <ul class='journal'>
       <<if $_slack is 0>>

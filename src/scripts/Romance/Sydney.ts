@@ -9,11 +9,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
   Halloween(maplebirch);
   SydneyChastity(maplebirch);
   SydneyConfession(maplebirch);
-  maplebirch.tool.addTo(
-    'CustomLinkZone',
-    { widget: [-1, 'deadwood-reblooms-sydney-dorm-link'], passage: 'Temple Quarters' },
-    { widget: [-1, 'deadwood-reblooms-sydney-dorm-sirris-link'], passage: 'Temple Quarters' }
-  );
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-sydney-dorm-links'], passage: 'Temple Quarters' });
   SydneyScience(maplebirch);
   SirrisEstate(maplebirch);
   Work(maplebirch);

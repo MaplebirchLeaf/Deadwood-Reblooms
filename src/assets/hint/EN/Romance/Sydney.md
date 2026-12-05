@@ -7,6 +7,7 @@ Expands Sydney's science class routine, temple chores and bunk, evening visits t
 
 **Temple chores and bunk**
 
+- On Sundays from **17:00 to 20:00**, you can sit beside Sydney in the temple if they’re an initiate worrying about that night’s trial. On Christmas Day there’s also time to help with the presents.
 - **Working together**: Help once daily in both the garden and quarters (leave at least 1 hour before off-duty) to <span class="green">raise cleanliness and earn grace</span>.
 - **Bunk unlock**: With the <span class="pink">original romance</span> active and both of you as monks, nuns, or priests, ask to sit by the bunk while Sydney does quarters chores below max stress.
 - **Bunk activities**: Enter from the temple quarters at no time cost to read, talk, use the wardrobe, or rest. Intimate options require Sydney selected in Attitudes with no active <span class="red">punishments, trials, or duties</span>.
