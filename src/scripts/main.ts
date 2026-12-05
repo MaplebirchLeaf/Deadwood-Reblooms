@@ -2,7 +2,6 @@ import DoLP from '../compat/DoLP';
 import DoLX from '../compat/DoLX';
 import NewWorld from '../compat/NewWorld';
 import AveryRent from '../compat/AveryRent';
-import RevelationNotice from '../compat/Revelation';
 import DeadwoodReblooms from './DeadwoodReblooms';
 import Food from './DeadwoodReblooms/Food';
 import MoreLoveInterestsAndNPCAvatars from './MoreLoveInterestsAndNPCAvatars';
@@ -23,7 +22,6 @@ import BirdTower from './BirdTower';
 import Transport from './Transport';
 import StreetLife from './StreetLife';
 
-RevelationNotice(maplebirch);
 if (maplebirch.get('DeadwoodReblooms')) DeadwoodReblooms(maplebirch);
 if (maplebirch.get('MoreLoveInterestsAndNPCAvatars')) MoreLoveInterestsAndNPCAvatars(maplebirch);
 if (maplebirch.get('LongerCombat')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-longer-combat-options');
