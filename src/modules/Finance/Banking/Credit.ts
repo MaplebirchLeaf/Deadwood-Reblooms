@@ -86,7 +86,7 @@ export default class Credit {
 
   public charge(bank: BankState, amount: number): void {
     if (bank.credit_debt <= 0) {
-      bank.credit_due_day = Finance.currentDay + terms.creditBillingDays;
+      bank.credit_due_day = Finance.day + terms.creditBillingDays;
     }
     bank.credit_debt += amount;
   }

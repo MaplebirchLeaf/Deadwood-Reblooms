@@ -107,7 +107,7 @@
 <<deadwood-reblooms-taxi-notice>>
 <<if !_taxi.active or !_taxi.available>>
   <<lanSwitch 'You are not at your working vehicle.' '你现在不在营运车辆旁。'>><br><br>
-  <<getouticon>><<lanLink ['Return', '返回'] _transport.arrival>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return', '返回'] _transport.state.return_passage>><</lanLink>><br>
 <<else>>
   <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print maplebirch.t(_transport.model.name)>></b> — <<print _transport.catalog.name(_transport.point)>><br>
   <<lanSwitch 'Completed this shift: ' '本班完成：'>><span class='teal'><<print _taxi.state.shift.jobs>></span> |
@@ -131,7 +131,7 @@
       <<deadwood-reblooms-taxi-cancel>>
     <</if>>
   <<else>>
-    <<if _transport.canDepart>>
+    <<if _transport.travel.ready>>
       <<for _booking range _taxi.offers>>
         <<capture _booking>>
           <<deadwood-reblooms-card `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)` `maplebirch.t('deadwood-reblooms:transport:taxi:request:' + _booking.kind)`>>
@@ -161,9 +161,9 @@
       <span class='purple'><<lanSwitch 'That’s enough driving for now. End your shift, or ask the garage to pick up the company car.' '先别开了。可以收工，也可以请车行派人来取车。'>></span><br>
     <</if>><br>
     <<if _taxi.state.shift.mode is 'fleet' and (_transport.point isnot 'harvest' or _taxi.fleet.stolen)>>
-      <<if _transport.canDepart and _transport.destinations.some(route => route.id === 'harvest' and route.affordable)>>
+      <<if _transport.travel.ready and _transport.travel.routes.some(route => route.id === 'harvest' and route.affordable)>>
         <<harvesticon>><<lanLink ['Drive back to the dealership', '开回车行']>>
-          <<if maplebirch.get('Transport').startTrip('harvest', 'return')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+          <<if maplebirch.get('Transport').travel.start('harvest', 'return')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
         <</lanLink>><br>
       <</if>>
       <<icon 'transport/dispatch-radio.png'>><<lanLink `_taxi.fleet.stolen ? ['Report the theft and finish the shift (0:20)', '报告失窃并交班 (0:20)'] : ['Ask the company to collect the car (0:20)', '请车行收回营运车 (0:20)']`>>
@@ -197,7 +197,7 @@
 <<elseif _taxi.bookingBlocked>>
   <<lanSwitch 'Notify dispatch about the interrupted booking.' '请向调度说明这单中断了。'>><br><br>
   <<deadwood-reblooms-taxi-cancel>>
-<<elseif _job.phase isnot 'payment' and !_transport.canDepart>>
+<<elseif _job.phase isnot 'payment' and !_transport.travel.ready>>
   <span class='purple'><<lanSwitch 'You can’t take your passenger any further. Let dispatch know.' '这趟送不到了，先跟调度说一声。'>></span><br><br>
   <<deadwood-reblooms-taxi-cancel>>
 <<elseif _job.phase is 'pickup'>>
@@ -304,7 +304,7 @@
 :: Deadwood Reblooms Transport Taxi Detour
 <<effects>>
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi, _job to _taxi.state.job>>
-<<if !_taxi.waiting or !_job or !_transport.canDepart>>
+<<if !_taxi.waiting or !_job or !_transport.travel.ready>>
   <<lanSwitch 'The booking is no longer waiting at the kerb.' '这单已经不在路边等候了。'>><br><br>
   <<getouticon>><<lanLink ['Back to pickup', '返回接单'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><<exit>>
 <</if>>
@@ -320,7 +320,7 @@
   <<run _taxi.board('ordinary')>>
   <<if $Transport.taxi.job?.phase is 'riding'>>
     <<set $Transport.taxi.job.tip += 500>>
-    <<if _transport.startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+    <<if _transport.travel.start($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
   <<else>>
     <<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
   <</if>>
@@ -329,7 +329,7 @@
 :: Deadwood Reblooms Transport Taxi Tease
 <<effects>>
 <<set _transport to maplebirch.get('Transport'), _taxi to _transport.taxi, _job to _taxi.state.job>>
-<<if !_taxi.waiting or !_job or !_transport.canDepart>>
+<<if !_taxi.waiting or !_job or !_transport.travel.ready>>
   <<lanSwitch 'The booking is no longer waiting at the kerb.' '这单已经不在路边等候了。'>><br><br>
   <<getouticon>><<lanLink ['Back to pickup', '返回接单'] 'Deadwood Reblooms Transport Taxi Pickup'>><</lanLink>><<exit>>
 <</if>>
@@ -345,7 +345,7 @@
   <<run _taxi.board('ordinary')>>
   <<if $Transport.taxi.job?.phase is 'riding'>>
     <<set $Transport.taxi.job.tip += 400>>
-    <<if _transport.startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+    <<if _transport.travel.start($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
   <<else>>
     <<goto 'Deadwood Reblooms Transport Taxi Pickup'>>
   <</if>>
@@ -374,11 +374,11 @@
 
 <<widget 'deadwood-reblooms-taxi-leg'>>
   <<set _leg to _args[0], _leg_transport to maplebirch.get('Transport')>>
-  <<set _leg_destination to _leg_transport.taxi.destination(_leg), _leg_route to _leg_transport.destinations.find(route => route.id === _leg_destination)>>
-  <<if _leg_route and _leg_route.affordable and _leg_transport.canDepart>>
+  <<set _leg_destination to _leg_transport.taxi.destination(_leg), _leg_route to _leg_transport.travel.routes.find(route => route.id === _leg_destination)>>
+  <<if _leg_route and _leg_route.affordable and _leg_transport.travel.ready>>
     <<capture _leg _leg_destination _leg_route>>
       <<print '<<' + _leg_destination + 'icon>>'>><<lanLink `_leg_route.name + ' (' + Math.floor(_leg_route.minutes / 60) + ':' + String(_leg_route.minutes % 60).padStart(2, '0') + ')'`>>
-        <<if maplebirch.get('Transport').startTrip(_leg_destination, _leg)>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
+        <<if maplebirch.get('Transport').travel.start(_leg_destination, _leg)>><<goto 'Deadwood Reblooms Transport Travel'>><</if>>
       <</lanLink>><br>
     <</capture>>
   <<else>>
@@ -395,7 +395,7 @@
       <<default>><<icon `'transport/' + maplebirch.get('Transport').model.id + '.png'`>>
     <</switch>><<lanLink _board_label>>
       <<if maplebirch.get('Transport').taxi.board(_board_service)>>
-        <<if maplebirch.get('Transport').startTrip($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>>
+        <<if maplebirch.get('Transport').travel.start($Transport.taxi.job.to, 'dropoff')>><<goto 'Deadwood Reblooms Transport Travel'>>
         <<else>><<run Dynamic.render('deadwood-reblooms-taxi-pickup')>><</if>>
       <<elseif $passage is 'Deadwood Reblooms Transport Taxi Pickup'>><<run Dynamic.render('deadwood-reblooms-taxi-pickup')>>
       <</if>>

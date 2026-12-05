@@ -1,6 +1,5 @@
 import mortgageConfig from '../../../assets/finance/property/mortgage.json';
-import type Finance from '../../Finance';
-import type { FinanceResult } from '../../Finance';
+import Finance, { type FinanceResult } from '../../Finance';
 
 const { rates, ...terms } = mortgageConfig;
 const defaultRate = rates.find(term => term.days === terms.term_days)!.weekly_rate;
@@ -43,7 +42,7 @@ class Mortgage {
 
   public get payoff(): number {
     const loan = this.current;
-    return loan ? loan.outstanding + Mortgage.interest(loan, Mortgage.today) : 0;
+    return loan ? loan.outstanding + Mortgage.interest(loan, Finance.day) : 0;
   }
 
   public billsThrough(cutoff: number): number {
@@ -117,7 +116,7 @@ class Mortgage {
     this.finance.payFromBankPennies(fee, true);
     // 价格、首付、本金和 weekly_payment 全部是便士。信用卡仅补首付差额，不进入房贷本金。
     const principal = price - deposit;
-    const today = Mortgage.today;
+    const today = Finance.day;
     this.current = {
       purpose: 'purchase',
       property_id,
@@ -150,7 +149,7 @@ class Mortgage {
     if (!Number.isSafeInteger(amount) || amount <= 0 || amount > maximum || !this.terms.available_terms.includes(days)) return 'invalid-amount';
     const { net, weekly_payment } = this.cashQuote(amount, days);
     if (bank.balance + net < weekly_payment) return 'mortgage-ineligible';
-    const today = Mortgage.today;
+    const today = Finance.day;
     this.current = {
       purpose: 'cash',
       property_id,
@@ -211,19 +210,19 @@ class Mortgage {
     loan.bailey_pending = false;
     if (won && !loan.fight_used) {
       loan.fight_used = true;
-      loan.notice_day = Mortgage.today + this.terms.fight_extension_days - this.terms.freeze_after_notice_days;
-    } else this.freeze(loan, Mortgage.today);
+      loan.notice_day = Finance.day + this.terms.fight_extension_days - this.terms.freeze_after_notice_days;
+    } else this.freeze(loan, Finance.day);
   }
 
   public refuseBailey(): void {
     const loan = this.current;
-    if (loan?.stage === 'notice') this.freeze(loan, Mortgage.today);
+    if (loan?.stage === 'notice') this.freeze(loan, Finance.day);
   }
 
-  public advanceThrough(targetDay = Mortgage.today): void {
+  public advanceThrough(targetDay = Finance.day): void {
     const loan = this.current;
     if (!loan) return;
-    const today = Math.clamp(Math.floor(targetDay), 0, Mortgage.today);
+    const today = Math.clamp(Math.floor(targetDay), 0, Finance.day);
     for (let day = loan.last_day + 1; day <= today && this.current === loan; day++) {
       if (day >= loan.next_payment_day || day === loan.maturity_day) {
         this.accrueInterest(loan, day);
@@ -293,10 +292,6 @@ class Mortgage {
     loan.notice_day = null;
     loan.frozen_day = null;
     loan.bailey_pending = false;
-  }
-
-  private static get today(): number {
-    return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 }
 

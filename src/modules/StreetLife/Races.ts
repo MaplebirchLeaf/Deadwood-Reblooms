@@ -287,7 +287,7 @@ export default class Races {
     const fuel = Math.min(vehicle.fuel, Math.ceil(stage.distance * model.fuel_use * style.fuel * 100) / 100);
     session.last_wear = Math.min(
       vehicle.condition,
-      style.wear + this.transport!.journeyWear(model, stage.minutes) + (slip ? Random.current.roll(1, 3) / 10 : 0) + (crash ? Random.current.roll(5, 10) : 0)
+      style.wear + this.transport!.travel.wear(model, stage.minutes) + (slip ? Random.current.roll(1, 3) / 10 : 0) + (crash ? Random.current.roll(5, 10) : 0)
     );
     vehicle.fuel = Math.max(0, Math.round((vehicle.fuel - fuel) * 100) / 100);
     vehicle.condition = Math.max(0, Math.round((vehicle.condition - session.last_wear) * 1000) / 1000);

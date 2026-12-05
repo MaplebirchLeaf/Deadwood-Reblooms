@@ -40,7 +40,7 @@
 <<widget 'deadwood-reblooms-transport-places'>>
   <<set _transport to maplebirch.get('Transport')>>
   <<set $_places_position to $passage is 'Harvest Street' and document.querySelector('#passage-content .macro-link[data-passage="Brothel Escort Job Ride"]') ? 1 : 0>>
-  <<if _transport.canApproach and (_args[0] ?? 0) is $_places_position>>
+  <<if _transport.accessible and (_args[0] ?? 0) is $_places_position>>
     <<if $passage is 'Shopping Centre' and !_transport.external_bicycle>>
       <<deadwood-reblooms-transport-shop-link 'bicycle' 1 'Deadwood Reblooms Transport Dealer'>>
     <<elseif $passage is 'Harvest Street'>>
@@ -56,13 +56,13 @@
   <<set _parked_outing to maplebirch.get('Finance')?.realEstate.outings.parking>>
   <<if (_parked_outing is 'cliff' and $passage is 'Cliff Street') or (_parked_outing is 'high' and $passage is 'High Street')>><<exit>><</if>>
   <<set _transport to maplebirch.get('Transport')>>
-  <<if _transport.taxi.fleet?.point is _transport.point and _transport.canApproach and $passage isnot 'Shopping Centre'>>
+  <<if _transport.taxi.fleet?.point is _transport.point and _transport.accessible and $passage isnot 'Shopping Centre'>>
     <br><<lanSwitch 'Taxi work' '出租车工作'>><br>
     <<icon 'transport/taxi.png'>><<lanLink ['Continue your shift', '继续接单']>>
       <<if maplebirch.get('Transport').taxi.resume()>><<goto 'Deadwood Reblooms Transport Taxi Dispatch'>><</if>>
     <</lanLink>><br>
   <</if>>
-  <<if _transport.ready and _transport.nearby.length and ((_transport.canApproach and $passage isnot 'Shopping Centre') or $passage is 'Deadwood Reblooms Property Garage')>>
+  <<if _transport.ready and _transport.nearby.length and ((_transport.accessible and $passage isnot 'Shopping Centre') or $passage is 'Deadwood Reblooms Property Garage')>>
     <<if !$passage.endsWith(' Street')>><br><</if>><<lanSwitch 'Available vehicles' '可使用载具'>><br>
     <<for _available_vehicle range _transport.nearby>>
       <<set _available_model to _transport.catalog.models.find(model => model.id === _available_vehicle.model)>>
@@ -347,9 +347,9 @@
       <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
       <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-reblooms-transport-money _card_model.weekly_upkeep>></span>
       <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
-      <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').journeyMinutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
+      <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').travel.minutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
       <span><<lanSwitch 'Terrain' '通行地形'>></span><span class='deadwood-reblooms-transport-terrain'><<for _card_terrain range _card_model.terrain>><span><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>></span><<if _card_terrain isnot _card_model.terrain.at(-1)>><<lanSwitch ', ' '、'>><</if>><</for>></span>
-      <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').journeyWear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
+      <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').travel.wear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
       <<if _card_model.kind isnot 'bicycle'>>
         <span><<lanSwitch 'Passengers' '载客'>></span><span><<print _card_model.seats>> <<lanSwitch 'people' '人'>></span>
         <span><<lanSwitch 'Fuel tank' '油箱'>></span><span class='blue'><<print _card_model.tank>> L</span>

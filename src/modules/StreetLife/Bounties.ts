@@ -573,7 +573,7 @@ export default class Bounties {
         const transport = this.street.core.get('Transport')!;
         const model = Catalog.models.find(model => model.id === vehicle.model)!;
         vehicle.fuel = Math.max(0, vehicle.fuel - model.fuel_use * 5);
-        vehicle.condition = Math.max(0, vehicle.condition - transport.journeyWear(model, 5));
+        vehicle.condition = Math.max(0, vehicle.condition - transport.travel.wear(model, 5));
         transport.state.driving = Math.min(1000, transport.state.driving + 1);
       }
       job.outcome = action;

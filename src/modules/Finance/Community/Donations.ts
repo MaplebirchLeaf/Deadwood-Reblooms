@@ -30,6 +30,10 @@ export default class Donations {
     return this.finance.state.donations;
   }
 
+  public get week(): number {
+    return Math.floor((new DateTime(Time.year, Time.month, Time.monthDay).timeStamp / 86400 - Time.weekDay + 1) / 7);
+  }
+
   public get available(): boolean {
     return Time.hour >= 8 && Time.hour < 18 && !Time.isWeekEnd() && V.combat !== 1 && !V.replayScene && !V.statFreeze && !V.possessed && V.exposed <= 0 && V.stress < V.stressmax;
   }

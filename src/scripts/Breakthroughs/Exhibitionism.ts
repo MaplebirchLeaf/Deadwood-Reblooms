@@ -5,7 +5,7 @@ export default function (maplebirch: typeof window.maplebirch) {
     const originalMapMove = window.mapMove;
     window.mapMove = destination => {
       if (
-        maplebirch.get('Breakthroughs')!.exhibitionism.canRoamTown &&
+        maplebirch.get('Breakthroughs')!.exhibitionism.comfortable &&
         V.map.available?.[V.passage]?.includes(destination) &&
         V.link_table.some((link: string) => link.includes('|' + destination + ']]'))
       ) {
@@ -23,14 +23,14 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 仅扩展强制回卧室分支的裸露判断，保留原版及其他模组的后续条件。
         {
           src: '<<elseif $exposed gte 1',
-          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.canRoamTown',
+          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.comfortable',
           expected: 1
         }
       ],
       Garden: [
         {
           src: '<<elseif $exposed gte 1',
-          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.canRoamTown',
+          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.comfortable',
           expected: 1
         }
       ],
@@ -38,21 +38,21 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 约旦单独许可的内部通行，保留原版强制事件与职阶入口。
         {
           src: '<<elseif $exposed gte 1',
-          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.canRoamTemple',
+          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.temple',
           expected: 1
         }
       ],
       'Temple Garden': [
         {
           src: '<<if $exposed gte 1',
-          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.canRoamTemple',
+          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.temple',
           expected: 1
         }
       ],
       'Temple Quarters': [
         {
           src: '<<if $exposed gte 1',
-          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.canRoamTemple',
+          applyafter: ' and !maplebirch.get("Breakthroughs").exhibitionism.temple',
           expected: 1
         }
       ]
@@ -69,7 +69,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       'Widgets Home': [
         {
           src: '<<if $exposedRaw gte 1>>',
-          to: '<<if maplebirch.get("Breakthroughs").exhibitionism.canRoamTown>>\n\t\t<<deadwood-reblooms-public-home-exit>>\n\t<<elseif $exposedRaw gte 1>>',
+          to: '<<if maplebirch.get("Breakthroughs").exhibitionism.comfortable>>\n\t\t<<deadwood-reblooms-public-home-exit>>\n\t<<elseif $exposedRaw gte 1>>',
           expected: 1
         }
       ],

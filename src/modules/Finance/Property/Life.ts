@@ -298,7 +298,7 @@ export default class PropertyLife {
       first,
       item,
       origin: this.core.passage.title,
-      floor: this.estate.currentFloor,
+      floor: this.estate.state.floor,
       at: Time.date.timeStamp
     };
     return true;

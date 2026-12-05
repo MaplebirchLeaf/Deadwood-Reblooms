@@ -1,0 +1,22 @@
+:: Deadwood Reblooms Business Insurance
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<set _insurance_finance to maplebirch.get('Finance')>>
+<<if !_insurance_finance.insurance.open>>
+  <<lanSwitch 'The insurance desk opens on weekdays from 09:00 to 17:00.' '保险窗口在工作日 09:00 至 17:00 营业。'>><br><br>
+<</if>>
+<<if _insurance_finance.insurance.status('cargo', 'farm') isnot 'unavailable' or _insurance_finance.insurance.periods('cargo', 'farm').length>>
+  <<deadwood-reblooms-card "Alex's farm" '艾利克斯的农场'>>
+    <<deadwood-reblooms-insurance-offer 'cargo' 'farm'>>
+  <</deadwood-reblooms-card>>
+<</if>>
+<<for _insurance_factory range _insurance_finance.industry.owned>>
+  <<set _insurance_factory_id to String(_insurance_factory.site)>>
+  <<set _insurance_factory_name to maplebirch.t(_insurance_finance.industry.terms.sites[_insurance_factory.site].name)>>
+  <<deadwood-reblooms-card _insurance_factory_name _insurance_factory_name>>
+    <<deadwood-reblooms-insurance-offer 'machine' _insurance_factory_id>><br>
+    <<deadwood-reblooms-insurance-offer 'injury' _insurance_factory_id>><br>
+    <<deadwood-reblooms-insurance-offer 'cargo' _insurance_factory_id>><br>
+    <<deadwood-reblooms-insurance-offer 'credit' _insurance_factory_id>>
+  <</deadwood-reblooms-card>>
+<</for>>
+<<getouticon>><<lanLink ['Back to insurance', '返回保险窗口'] 'Deadwood Reblooms Insurance Office'>><</lanLink>>

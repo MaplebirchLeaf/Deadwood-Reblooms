@@ -25,8 +25,8 @@ export default class Bank {
     const bank = this.finance.state.bank;
     if (bank.opened) return 'already-open';
     bank.opened = true;
-    bank.opened_day = Finance.currentDay;
-    bank.bank_interest_last_day = Finance.currentDay;
+    bank.opened_day = Finance.day;
+    bank.bank_interest_last_day = Finance.day;
     Bank.tier(bank);
     return 'ok';
   }
@@ -65,7 +65,21 @@ export default class Bank {
     return result;
   }
 
-  public static tier(bank: BankState, day = Finance.currentDay): void {
+  public settle(day: number): void {
+    const bank = this.finance.state.bank;
+    if (!bank.opened) bank.bank_interest_last_day = day;
+    else {
+      while (bank.bank_interest_last_day + 7 <= day) {
+        if (bank.balance > 0) bank.balance += Math.floor(bank.balance * terms.depositWeeklyRate);
+        bank.bank_interest_last_day += 7;
+      }
+    }
+    this.loan.settle(bank, day);
+    this.credit.settle(bank, day);
+    Bank.tier(bank, day);
+  }
+
+  public static tier(bank: BankState, day = Finance.day): void {
     if (!bank.opened) return;
     const propertyDebt = V.Finance.real_estate?.mortgage?.outstanding ?? 0;
     const recoveryDebt = V.Finance.collection.amount;

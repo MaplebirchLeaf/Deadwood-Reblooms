@@ -223,15 +223,11 @@ export default class DonationAid {
     return this.has('hospital') ? 18750 : 25000;
   }
 
-  private get week(): number {
-    return Math.floor((new DateTime(Time.year, Time.month, Time.monthDay).timeStamp / 86400 - Time.weekDay + 1) / 7);
-  }
-
   public canUse(fund: AidFund, action: 'rest' | 'visit' | 'delay'): boolean {
     if (!this.has(fund)) return false;
     const state = this.state(fund);
     if (action === 'rest') return fund === 'temple' && state.rest_day !== Math.floor(Time.days) && this.free(fund, 30);
-    if (action === 'visit') return state.visit_week !== this.week && this.free(fund, 20);
+    if (action === 'visit') return state.visit_week !== this.donations.week && this.free(fund, 20);
     return fund === 'orphanage' && !state.rent_used && !this.donations.finance.orphanage.pcFree && V.rentTime >= 0 && V.rentTime <= 7 && this.free(fund, 5);
   }
 
@@ -239,7 +235,7 @@ export default class DonationAid {
     if (!['rest', 'visit', 'delay'].includes(action) || !this.scene(fund, action === 'rest' ? 'Rest' : 'Privileges') || !this.canUse(fund, action)) return false;
     const state = this.state(fund);
     if (action === 'rest') state.rest_day = Math.floor(Time.days);
-    else if (action === 'visit') state.visit_week = this.week;
+    else if (action === 'visit') state.visit_week = this.donations.week;
     else {
       state.rent_used = true;
       V.rentTime += 7;

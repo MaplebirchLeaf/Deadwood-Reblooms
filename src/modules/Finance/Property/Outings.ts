@@ -310,7 +310,7 @@ export default class PropertyOutings {
         (vehicle.garage !== property.id && !(vehicle.garage === null && vehicle.point === from))
       )
         return false;
-      const drive = transport.journeyMinutes(model, distance + 2);
+      const drive = transport.travel.minutes(model, distance + 2);
       const now = Time.hour * 60 + Time.minute + 3;
       const canEnter = activity === 'meal' ? now + drive + 20 < 20 * 60 : this.shopping.open(new DateTime(Time.date.timeStamp + (3 + drive + 2) * 60));
       return canEnter && (this.plan!.name !== 'Sydney' || now + drive * 2 + 20 < 21 * 60);
@@ -558,8 +558,8 @@ export default class PropertyOutings {
       (plan.activity === 'walk' && Weather.precipitation !== 'none')
     )
       return false;
-    if (plan.name === 'Sydney' && Time.hour * 60 + Time.minute + 1 + transport.journeyMinutes(model, distance + 2) * 2 + 20 >= 21 * 60) return false;
-    const visitEnds = Time.hour * 60 + Time.minute + 1 + transport.journeyMinutes(model, distance + 2) + 20;
+    if (plan.name === 'Sydney' && Time.hour * 60 + Time.minute + 1 + transport.travel.minutes(model, distance + 2) * 2 + 20 >= 21 * 60) return false;
+    const visitEnds = Time.hour * 60 + Time.minute + 1 + transport.travel.minutes(model, distance + 2) + 20;
     if (plan.activity === 'meal' && visitEnds + 1 > 20 * 60) return false;
     if (plan.activity === 'shopping' && !this.shopping.open()) return false;
     if (V.passage === 'Deadwood Reblooms Property Garage') {
@@ -618,7 +618,7 @@ export default class PropertyOutings {
     const property = this.estate.config(plan.property);
     const point = property?.street === 'Office Lobby' ? 'high' : property && Catalog.point(property.street);
     const distance = point ? Catalog.distance(transport.vehicle.point, point) : null;
-    return distance !== null && Time.date.timeStamp + (minutes + transport.journeyMinutes(transport.model, distance + 2)) * 60 < this.at(this.day(plan.at), 21);
+    return distance !== null && Time.date.timeStamp + (minutes + transport.travel.minutes(transport.model, distance + 2)) * 60 < this.at(this.day(plan.at), 21);
   }
 
   public get canIntimate(): boolean {

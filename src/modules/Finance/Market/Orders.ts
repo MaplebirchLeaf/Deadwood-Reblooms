@@ -1,5 +1,4 @@
-import type Finance from '../../Finance';
-import type { FinanceResult } from '../../Finance';
+import Finance, { type FinanceResult } from '../../Finance';
 import type Market from './Market';
 import Securities from './Securities';
 
@@ -51,7 +50,7 @@ export default class Orders {
     if (!this.canManage) return 'market-closed';
     if (side !== 'buy' && side !== 'sell') return 'invalid-amount';
     if (symbol === 'ALF' || symbol === 'RDS') return 'share-limit';
-    const day = this.market.day;
+    const day = Finance.day;
     this.market.advance(day);
     const { brokerage } = this.finance.state;
     if (!brokerage.opened) return 'brokerage-required';
@@ -77,7 +76,7 @@ export default class Orders {
 
   public cancel(id: number): OrderResult {
     if (!this.canManage) return 'market-closed';
-    const day = this.market.day;
+    const day = Finance.day;
     this.market.advance(day);
     const order = this.state.active.find(item => item.id === id);
     if (!order) return 'order-unavailable';
@@ -101,7 +100,7 @@ export default class Orders {
   }
 
   private get canManage(): boolean {
-    return this.finance.margin.open && !V.replayScene && !V.statFreeze && !V.frozenValues && this.market.day >= this.finance.state.market.day;
+    return this.finance.margin.open && !V.replayScene && !V.statFreeze && !V.frozenValues && Finance.day >= this.finance.state.market.day;
   }
 
   private close(order: LimitOrder, reason: CloseReason, day: number, price: number | null = null): void {

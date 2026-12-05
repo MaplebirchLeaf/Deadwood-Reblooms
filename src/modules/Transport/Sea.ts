@@ -158,11 +158,6 @@ export default class Sea {
     return true;
   }
 
-  public dismissCompanion(): void {
-    delete this.state.liner_companion;
-    if (this.cruise) delete this.cruise.companion;
-  }
-
   public get canDance(): boolean {
     const voyage = this.state.voyage;
     return this.open && voyage?.vessel === 'ocean-liner' && !voyage.deck && V.tiredness < C.tiredness.max;

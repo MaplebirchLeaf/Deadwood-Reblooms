@@ -6,7 +6,7 @@
 <<if !_business_tenant_management.rental_issue or ((!_business_tenant_estate.owns(_business_tenant_property) or !_business_tenant_management.rented) and _business_tenant_management.rental_issue.type isnot 'arrears')>>
   <<lanSwitch 'There are no outstanding messages for this tenancy.' '这份租约没有待处理的消息。'>><br>
 <<else>>
-  <<set _business_tenant_key to _business_tenant_estate.tenantKey(_business_tenant_property)>>
+  <<set _business_tenant_key to _business_tenant_estate.rental.tenant(_business_tenant_property)>>
   <<if !$per_npc[_business_tenant_key]>>
     <<generateNPC 1 a>><<saveNPC 0 _business_tenant_key>>
   <<else>>
@@ -35,13 +35,13 @@
       <<option 'CN'>>
         <<personname>>把一张受潮的照片放在桌上。“下雨就渗进来。我已经把床挪开了，可总不能这样还照付全租。”中介往档案里加了一份维修报价。
     <</language>><br><br>
-    <<set _business_tenant_full to _business_tenant_estate.rentalRepairCost(_business_tenant_property)>>
-    <<set _business_tenant_due to _business_tenant_estate.rentalRepairDue(_business_tenant_property)>>
+    <<set _business_tenant_full to _business_tenant_estate.rental.damage(_business_tenant_property)>>
+    <<set _business_tenant_due to _business_tenant_estate.rental.due(_business_tenant_property)>>
     <<lanSwitch 'Urgent repair: ' '紧急维修：'>><<deadwood-reblooms-finance-money _business_tenant_full>><br>
     <<deadwood-reblooms-insurance-bill _business_tenant_full _business_tenant_due>>
     <<capture _business_tenant_property>>
       <<icon 'property/repair.png'>><<lanLink ['Arrange repairs', '安排维修']>>
-        <<set _business_tenant_result to maplebirch.get('Finance').realEstate.repairLeak(_business_tenant_property)>>
+        <<set _business_tenant_result to maplebirch.get('Finance').realEstate.rental.repair(_business_tenant_property)>>
         <<if _business_tenant_result is 'ok'>>
           <<endevent>><<goto 'Deadwood Reblooms Property Office'>>
         <<else>>
@@ -65,9 +65,9 @@
         <<if !$Finance.real_estate.management[$Finance.real_estate.tenant_property].rented>>中介打开已经结束的租约档案。账单上仍记着未付的租金。<<else>>“我晚了一周。”<<personname>>说道。<</if>>“现在先付大部分，剩下的你能不能免了？”中介等着你答复。
     <</language>><br><br>
     <<lanSwitch 'Unpaid net rent: ' '未付净租金：'>><<deadwood-reblooms-finance-money _business_tenant_management.rental_issue.rent>><br>
-    <<lanLink ['Accept 80% now', '现在收下八成'] 'Deadwood Reblooms Property Office'>><<run maplebirch.get('Finance').realEstate.resolveIssue($Finance.real_estate.tenant_property, 'negotiate')>><<endevent>><</lanLink>><br>
+    <<lanLink ['Accept 80% now', '现在收下八成'] 'Deadwood Reblooms Property Office'>><<run maplebirch.get('Finance').realEstate.rental.collect($Finance.real_estate.tenant_property, 'negotiate')>><<endevent>><</lanLink>><br>
     <<if Time.days - _business_tenant_management.rental_issue.day gte 7>>
-      <<lanLink ['Collect the full overdue rent', '收取全部逾期租金'] 'Deadwood Reblooms Property Office'>><<run maplebirch.get('Finance').realEstate.resolveIssue($Finance.real_estate.tenant_property, 'wait')>><<endevent>><</lanLink>><br>
+      <<lanLink ['Collect the full overdue rent', '收取全部逾期租金'] 'Deadwood Reblooms Property Office'>><<run maplebirch.get('Finance').realEstate.rental.collect($Finance.real_estate.tenant_property, 'wait')>><<endevent>><</lanLink>><br>
     <<else>><<lanSwitch 'The promised payment is due next week.' '约好的补缴日期是下周。'>><br><</if>>
   <</if>>
 <</if>><br>

@@ -107,7 +107,7 @@ export default class Commute {
 
   public prepareHome(name: string): boolean {
     const plan = this.homeOffers.find(ride => ride.npc === name);
-    if (!plan || !this.transport.canDepart || !this.transport.vehicle || !this.vehicles(plan).includes(this.transport.vehicle)) return false;
+    if (!plan || !this.transport.travel.ready || !this.transport.vehicle || !this.vehicles(plan).includes(this.transport.vehicle)) return false;
     this.transport.state.commute = plan;
     return true;
   }

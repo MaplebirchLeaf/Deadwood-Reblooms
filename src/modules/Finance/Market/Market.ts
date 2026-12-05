@@ -3,8 +3,7 @@ import terms from '../../../assets/finance/market/trading.json';
 import CompanyEvents from './CompanyEvents';
 import Orders, { type LimitOrder } from './Orders';
 import Securities, { type Security } from './Securities';
-import type Finance from '../../Finance';
-import type { FinanceResult, FinanceState } from '../../Finance';
+import Finance, { type FinanceResult, type FinanceState } from '../../Finance';
 
 type SellResult = FinanceResult | 'reserved-shares';
 
@@ -21,10 +20,6 @@ export default class Market {
 
   private get robin() {
     return this.finance.core.get('Romance') ? V.Romance?.robin : undefined;
-  }
-
-  public get day(): number {
-    return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 
   public get catalog(): readonly Security[] {
@@ -74,7 +69,7 @@ export default class Market {
     return paid;
   }
 
-  public settled(symbol: string, day = this.day): number {
+  public settled(symbol: string, day = Finance.day): number {
     return Securities.settled(this.state, symbol, day);
   }
 
@@ -88,11 +83,11 @@ export default class Market {
     core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-market-open', {
       exact: true,
       cond: () => !!V.Finance?.brokerage?.orders?.active.length,
-      action: () => this.advance(this.day)
+      action: () => this.advance(Finance.day)
     });
     core.on(':variable', () => CompanyEvents.capture(this.state.market, this.catalog));
     core.on(':passagestart', passage => {
-      if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advance(this.day);
+      if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advance(Finance.day);
     });
     core.on(':passageend', (passage, content) => {
       if (
@@ -103,7 +98,7 @@ export default class Market {
         )
       )
         return;
-      this.advance(this.day, content);
+      this.advance(Finance.day, content);
     });
   }
 
@@ -114,7 +109,7 @@ export default class Market {
   }
 
   public advance(day: number, content?: ParentNode): void {
-    if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > this.day || day < this.state.market.day) return;
+    if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Finance.day || day < this.state.market.day) return;
     this.finishBefore(day);
     Securities.updatePrices(
       this.state,
@@ -127,7 +122,7 @@ export default class Market {
       day
     );
     this.orders.advance(day);
-    if (day === this.day) {
+    if (day === Finance.day) {
       const robin = this.robin;
       Securities.applyEvents(
         this.state.market,
@@ -144,7 +139,7 @@ export default class Market {
 
   public buy(symbol: unknown, amount: unknown): FinanceResult {
     if (symbol === 'ALF' || symbol === 'RDS') return 'share-limit';
-    this.advance(this.day);
+    this.advance(Finance.day);
     const { brokerage, market } = this.state;
     if (!brokerage.opened) return 'brokerage-required';
     if (!this.finance.margin.open) return 'market-closed';
@@ -153,13 +148,13 @@ export default class Market {
     const shares = Market.shares(amount);
     if (shares == null) return 'invalid-amount';
     // 成交后重置未来行情，避免回退后按已知涨跌交易。
-    const result = this.buyAt(item.symbol, shares, market.prices[item.symbol], this.day);
+    const result = this.buyAt(item.symbol, shares, market.prices[item.symbol], Finance.day);
     if (result === 'ok') this.resetSeed();
     return result;
   }
 
   public sell(symbol: unknown, amount: unknown): SellResult {
-    this.advance(this.day);
+    this.advance(Finance.day);
     const { brokerage, market } = this.state;
     if (!brokerage.opened) return 'brokerage-required';
     if (!this.finance.margin.open) return 'market-closed';
@@ -167,12 +162,12 @@ export default class Market {
     if (!item) return 'unknown-security';
     const shares = Market.shares(amount);
     if (shares == null) return 'invalid-amount';
-    const result = this.sellAt(item.symbol, shares, market.prices[item.symbol], this.day);
+    const result = this.sellAt(item.symbol, shares, market.prices[item.symbol], Finance.day);
     if (result === 'ok') this.resetSeed();
     return result;
   }
 
-  public canSell(symbol: string, shares: number, day = this.day, release = 0): SellResult {
+  public canSell(symbol: string, shares: number, day = Finance.day, release = 0): SellResult {
     if (shares > (this.state.brokerage.holdings[symbol] ?? 0)) return 'insufficient-shares';
     const settled = this.settled(symbol, day);
     if (shares > settled) return 'unsettled-shares';

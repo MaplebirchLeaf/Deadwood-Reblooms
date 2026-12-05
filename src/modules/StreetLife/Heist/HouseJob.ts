@@ -16,16 +16,12 @@ export default class HouseJob {
     return this.heist.state.house_job;
   }
 
-  private get casino() {
-    return maplebirch.get('LifeSimulation')?.casino;
-  }
-
   public get landry(): boolean {
     if (!this.heist.atLandry) return false;
     if (this.state?.stage === 'away') return true;
     return (
       this.heist.casinoJob &&
-      !!this.casino &&
+      !!this.heist.casino &&
       !this.state &&
       !this.heist.state.betrayed &&
       this.heist.contacts.landryTier > 0 &&
@@ -43,7 +39,7 @@ export default class HouseJob {
   }
 
   public get withWren(): boolean {
-    return this.state?.stage === 'invited' && !!this.casino && this.heist.casinoJob && this.wrenAtPub;
+    return this.state?.stage === 'invited' && !!this.heist.casino && this.heist.casinoJob && this.wrenAtPub;
   }
 
   public agree(role: Role): void {
@@ -51,7 +47,7 @@ export default class HouseJob {
   }
 
   public get meeting(): boolean {
-    const casino = this.casino;
+    const casino = this.heist.casino;
     const state = this.state;
     if (!casino?.available || !this.heist.casinoJob || !state || !('role' in state)) return false;
     if (state.stage !== 'ready' && state.night === casino.night) return true;
@@ -60,21 +56,21 @@ export default class HouseJob {
 
   public sit(): void {
     const state = this.state;
-    const casino = this.casino;
+    const casino = this.heist.casino;
     if (V.passage !== 'Deadwood Reblooms Casino Salon' || !casino || !state || !('role' in state) || !this.meeting) return;
     if (state.stage === 'ready' || state.night !== casino.night) this.heist.state.house_job = { stage: 'table', role: state.role, night: casino.night };
   }
 
   public advance(choice: 'take' | 'warn' | 'quit'): boolean {
     const state = this.state;
-    if (V.passage !== 'Deadwood Reblooms House Floor' || state?.stage !== 'table' || state.night !== this.casino?.night || !this.meeting) return false;
+    if (V.passage !== 'Deadwood Reblooms House Floor' || state?.stage !== 'table' || state.night !== this.heist.casino?.night || !this.meeting) return false;
     if (choice === 'take') this.heist.state.house_job = { ...state, stage: 'boxes' };
     else this.heist.state.house_job = { stage: choice === 'warn' ? 'warned' : 'withdrawn' };
     return true;
   }
 
   public leave(helped: boolean): boolean {
-    const casino = this.casino;
+    const casino = this.heist.casino;
     if (!casino || V.passage !== 'Deadwood Reblooms House Floor' || this.state?.stage !== 'boxes' || this.state.night !== casino.night || !this.meeting) return false;
     this.heist.state.house_job = { stage: 'away', helped };
     casino.state.banned_night = casino.night;

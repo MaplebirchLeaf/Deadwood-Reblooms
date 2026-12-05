@@ -1,9 +1,8 @@
-import Random from '../../DeadwoodReblooms/Random';
+import Rental from './Rental';
 import PropertyCatalog, { type Property } from './Catalog';
 import Residents, { type Invitation } from './Residents';
 import type { ResidentProfile } from './Residents/Profiles';
-import type Finance from '../../Finance';
-import type { FinanceResult } from '../../Finance';
+import Finance from '../../Finance';
 import type { InsuranceCover } from '../Insurance/Insurance';
 import Mortgage, { type MortgageState } from './Mortgage';
 import rentalTerms from '../../../assets/finance/property/rentals.json';
@@ -94,7 +93,7 @@ class RealEstate {
   public readonly staff: PropertyStaff;
   public readonly banquet: PropertyBanquet;
   public readonly outings: PropertyOutings;
-  public readonly rentalTerms = rentalTerms;
+  public readonly rental: Rental;
   public readonly sales = sales;
   public readonly intimacyPlaces = intimacyPlaces;
 
@@ -102,6 +101,7 @@ class RealEstate {
     private readonly core: typeof maplebirch,
     private readonly finance: Finance
   ) {
+    this.rental = new Rental(this, finance);
     this.rural = new RuralHousehold(this, core);
     this.mortgage = new Mortgage(finance, (id, debt, day) => this.sellByAuction(id, 'foreclosure', debt, day));
     this.life = new PropertyLife(this, core);
@@ -130,25 +130,6 @@ class RealEstate {
     this.core.tool.onInit(() => {
       void this.residents;
     });
-    this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-property-management', {
-      action: () => this.settleDays(),
-      exact: true,
-      priority: 1
-    });
-    // 时间跳转不触发 onDay，仍由原有逐日游标先入账、后偿债。
-    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-property-management-travel', {
-      cond: data => data.direction === 'forward',
-      action: () => this.settleDays(),
-      priority: 1
-    });
-    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-household-wages', {
-      action: () => {
-        this.settleDays();
-        this.staff.advance(RealEstate.today);
-      },
-      exact: true,
-      priority: 1
-    });
   }
 
   public get state(): RealEstateState {
@@ -158,10 +139,6 @@ class RealEstate {
   public get current(): Property | undefined {
     const property = this.config(this.state.visiting);
     return property && this.canVisit(property.id) ? property : undefined;
-  }
-
-  public get currentFloor(): number {
-    return this.state.floor;
   }
 
   public floorOf(room: PropertyRoom): number | undefined {
@@ -280,10 +257,6 @@ class RealEstate {
     return true;
   }
 
-  public get intimacyPlace(): IntimacyPlace {
-    return this.state.intimacy_place;
-  }
-
   /** 只有露天泳池会把场景判为室外，浴室与卧室始终在室内。 */
   public intimacyOutside(place: IntimacyPlace): boolean {
     if (place !== 'pool') return false;
@@ -298,10 +271,6 @@ class RealEstate {
   }
 
   /** 战斗回合跨段落后仍要认得本次地点，因此整段场景只在结束时清空。 */
-  public get pairRequest(): RealEstateState['pair_request'] {
-    return this.state.pair_request;
-  }
-
   public clearPairRequest(): void {
     this.state.pair_request = null;
   }
@@ -312,11 +281,7 @@ class RealEstate {
     if (this.owns(id)) return 'owned';
     const result = this.finance.payFromBankPennies(property.price);
     if (result !== 'ok') return result;
-    this.state.owned[id] = true;
-    const arrears = this.state.management[id]?.rental_issue;
-    this.state.management[id] = RealEstate.newManagement();
-    if (arrears?.type === 'arrears') this.state.management[id].rental_issue = arrears;
-    if (this.state.last_managed_day < 0) this.state.last_managed_day = RealEstate.today;
+    this.acquire(id);
     return 'ok';
   }
 
@@ -326,12 +291,16 @@ class RealEstate {
     if (this.owns(id)) return 'owned';
     const result = this.mortgage.start(id, property.price, useCredit, days);
     if (result !== 'ok') return result;
+    this.acquire(id);
+    return 'ok';
+  }
+
+  private acquire(id: PropertyId): void {
     this.state.owned[id] = true;
     const arrears = this.state.management[id]?.rental_issue;
     this.state.management[id] = RealEstate.newManagement();
     if (arrears?.type === 'arrears') this.state.management[id].rental_issue = arrears;
-    if (this.state.last_managed_day < 0) this.state.last_managed_day = RealEstate.today;
-    return 'ok';
+    if (this.state.last_managed_day < 0) this.state.last_managed_day = Finance.day;
   }
 
   public occupy(id: PropertyId): boolean {
@@ -345,7 +314,7 @@ class RealEstate {
     management.furnishings.table ??= 'marbletable';
     management.furnishings.chair ??= 'armchair';
     management.furnishings.decoration ??= 'painting';
-    if (this.state.last_managed_day < 0) this.state.last_managed_day = RealEstate.today;
+    if (this.state.last_managed_day < 0) this.state.last_managed_day = Finance.day;
     return true;
   }
 
@@ -379,7 +348,7 @@ class RealEstate {
       rental_issue: null,
       lease_end_day: null,
       auction_day: null,
-      next_settlement_day: RealEstate.today + 7,
+      next_settlement_day: Finance.day + 7,
       bed_id: null,
       wardrobe_id: null,
       furnishings: {}
@@ -420,18 +389,6 @@ class RealEstate {
     );
   }
 
-  public weeklyRent(id: PropertyId): number {
-    const property = this.config(id);
-    if (!property) return 0;
-    const management = this.managementFor(id);
-    return Math.floor((this.baseWeeklyRent(id) * (1 + (management.renovation * rentalTerms.renovationRentBonusPercent) / 100) * management.condition) / 100);
-  }
-
-  public baseWeeklyRent(id: PropertyId): number {
-    const property = this.config(id);
-    return property ? Math.floor((property.price * property.weekly_rent_percent) / 100) : 0;
-  }
-
   public renovationCost(id: PropertyId): number {
     const property = this.config(id);
     return property ? Math.ceil(((property.price * rentalTerms.renovationCostPercent) / 100) * (this.managementFor(id).renovation + 1)) : 0;
@@ -456,7 +413,7 @@ class RealEstate {
     return 'ok';
   }
 
-  public repair(id: PropertyId, day = RealEstate.today): string {
+  public repair(id: PropertyId, day = Finance.day): string {
     if (!this.owns(id)) return 'not-owned';
     if (this.config(id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
@@ -469,128 +426,20 @@ class RealEstate {
     return 'ok';
   }
 
-  public rentOut(id: PropertyId): boolean {
-    if (!this.owns(id) || this.config(id)?.tenure || this.isFrozen(id) || this.residents.occupants(id).length > 0) return false;
-    const management = this.managementFor(id);
-    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < rentalTerms.minimumCondition) return false;
-    if (this.rural.home(id)) this.residents.relocate(id);
-    management.rented = true;
+  /** 住宅改作出租或出售时，撤下雇员并取消这处住宅的活动。 */
+  public dismiss(id: PropertyId): void {
     this.staff.clear(id);
     this.life.clear(id);
     this.outings.clear(id);
     this.banquet.cancel(id);
-    management.vacancy_until = RealEstate.today + rentalTerms.vacancyDays;
-    management.rental_issue = null;
-    management.lease_end_day = null;
-    return true;
-  }
-
-  public tenantKey(id: PropertyId): string {
-    return `deadwood_property_tenant_${id}`;
-  }
-
-  public rentalRepairCost(id: PropertyId): number {
-    const property = this.config(id);
-    return property ? Math.ceil(property.price * rentalTerms.repairPriceRate) : 0;
-  }
-
-  public rentalRepairDue(id: PropertyId, day = RealEstate.today): number {
-    const issue = this.managementFor(id).rental_issue;
-    const cover = issue?.type === 'leak' ? issue.cover : null;
-    return this.rentalRepairCost(id) - this.finance.insurance.benefit('rental', id, cover, day);
-  }
-
-  public repairLeak(id: PropertyId, day = RealEstate.today): FinanceResult | 'unavailable' {
-    const management = this.managementFor(id);
-    const issue = management.rental_issue;
-    if (issue?.type !== 'leak' || !this.owns(id) || !management.rented || this.isFrozen(id)) return 'unavailable';
-    const result = this.finance.payFromBankPennies(this.rentalRepairDue(id, day), false, day);
-    if (result !== 'ok') return result;
-    this.finance.insurance.claim('rental', id, issue.cover, day);
-    management.condition = Math.min(100, management.condition + rentalTerms.neglectedConditionLoss);
-    management.rental_issue = null;
-    return 'ok';
-  }
-
-  public resolveIssue(id: PropertyId, choice: 'repair' | 'wait' | 'negotiate', day = RealEstate.today): boolean {
-    if (choice === 'repair') return this.repairLeak(id, day) === 'ok';
-    const management = this.managementFor(id);
-    const issue = management.rental_issue;
-    if (issue?.type !== 'arrears') return false;
-    if (choice === 'wait' && day - issue.day < 7) return false;
-    if (!['wait', 'negotiate'].includes(choice)) return false;
-    const payment = Math.floor(issue.rent * (choice === 'negotiate' ? rentalTerms.arrearsNegotiationRate : 1));
-    if (this.isFrozen(id)) this.mortgage.applySeizedRent(payment);
-    else this.finance.creditBankPennies(payment);
-    management.rental_issue = null;
-    if (!management.rented) delete V.per_npc?.[this.tenantKey(id)];
-    return true;
-  }
-
-  public get manager() {
-    const npc = V.per_npc?.deadwood_property_manager;
-    return npc?.property_employed ? npc : null;
-  }
-
-  /** 一名管理员承接多处房源，签约前先结清旧日期，不补做未受雇期间的工作。 */
-  public employManager(enabled: boolean): boolean {
-    const npc = V.per_npc?.deadwood_property_manager;
-    if (this.core.passage.title !== 'Deadwood Reblooms Property Manager' || !npc) return false;
-    if (enabled && (!this.properties.some(property => this.owns(property.id)) || !V.Finance.bank.debit_card)) return false;
-    this.settleDays();
-    npc.property_employed = enabled;
-    if (!enabled) for (const property of this.properties) this.managementFor(property.id).managed = false;
-    return true;
-  }
-
-  public manage(id: PropertyId, enabled: boolean): boolean {
-    if (!this.owns(id) || this.config(id)?.tenure || (enabled && (!this.manager || this.isFrozen(id) || this.managementFor(id).auction_day !== null))) return false;
-    this.settleDays();
-    this.managementFor(id).managed = enabled;
-    return true;
-  }
-
-  /** 周结算后执行已委托的工作，全部使用当时的存款，不透支、不自动续租或装修。 */
-  private manageWeek(id: PropertyId, day: number): void {
-    const management = this.managementFor(id);
-    if (!management.managed || management.management_report?.day === day || this.isFrozen(id) || management.auction_day !== null) return;
-    const fee = Math.max(rentalTerms.managementMinimumPennies, Math.ceil(this.weeklyRent(id) * rentalTerms.managementFeeRate));
-    const report = { day, fee: 0, repairs: 0, recovered: 0, blocked: false };
-    management.management_report = report;
-    if (!this.manager || this.finance.payFromBankPennies(fee, false, day) !== 'ok') {
-      report.blocked = true;
-      return;
-    }
-    report.fee = fee;
-    const issue = management.rental_issue;
-    if (issue?.type === 'leak') {
-      const cost = this.rentalRepairDue(id, day);
-      if (this.resolveIssue(id, 'repair', day)) report.repairs += cost;
-      else report.blocked = true;
-    } else if (issue?.type === 'arrears' && day - issue.day >= 7 && this.resolveIssue(id, 'wait', day)) report.recovered = issue.rent;
-    if (management.condition <= rentalTerms.repairCondition) {
-      const cost = this.repairCost(id);
-      if (this.repair(id, day) === 'ok') report.repairs += cost;
-      else report.blocked = true;
-    }
-  }
-
-  public endLease(id: PropertyId): boolean {
-    const management = this.managementFor(id);
-    if (!this.owns(id) || !management.rented || management.lease_end_day !== null) return false;
-    management.lease_end_day = RealEstate.today + 7;
-    return true;
   }
 
   public listAuction(id: PropertyId): boolean {
     if (!this.owns(id) || this.config(id)?.tenure || this.residents.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null) return false;
-    management.auction_day = RealEstate.today + this.sales.auctionDays;
-    this.staff.clear(id);
-    this.life.clear(id);
-    this.outings.clear(id);
-    this.banquet.cancel(id);
+    management.auction_day = Finance.day + this.sales.auctionDays;
+    this.dismiss(id);
     return true;
   }
 
@@ -607,86 +456,13 @@ class RealEstate {
     return loan?.property_id === id && loan.stage === 'frozen';
   }
 
-  private settleDays(): void {
-    if (!V.Finance?.real_estate || V.replayScene || V.statFreeze || RealEstate.today < this.state.last_managed_day) return;
-    this.residents.prune();
-    const state = this.state;
-    const today = RealEstate.today;
-    if (today > state.last_managed_day) {
-      state.daily_evening = [];
-      state.daily_night_wake = false;
+  public settle(day: number): void {
+    for (const property of this.properties) {
+      if (!this.owns(property.id) || property.tenure) continue;
+      this.rental.settle(property.id, day);
+      const auction = this.state.management[property.id].auction_day;
+      if (auction !== null && day >= auction) this.sellByAuction(property.id, 'voluntary', 0, day);
     }
-    if (state.last_managed_day < 0) {
-      // 没有房产也要推进个人债务。具体到期日仍由各账户自己的 V 游标决定。
-      state.last_managed_day = today - 1;
-    }
-    // 跨日循环只为检查通知、拍卖到期和周结算日期，不会每日扣维护费或收租。
-    for (let day = state.last_managed_day + 1; day <= today; day++) {
-      for (const property of this.properties) {
-        if (!this.owns(property.id) || property.tenure) continue;
-        const management = this.managementFor(property.id);
-        if (day >= management.next_settlement_day) {
-          const upkeep = this.maintenanceCost(property.id);
-          if (management.rented && day < management.vacancy_until) {
-            if (this.finance.collectBankPennies(upkeep) < upkeep) management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
-          } else if (management.rented && management.condition >= rentalTerms.minimumCondition) {
-            // 租客支付当周租金和维护费。冻结时净租金先抵房贷。
-            let netRent = Math.max(0, this.weeklyRent(property.id) - upkeep);
-            if (!management.rental_issue && Random.current.roll(1, 100) <= rentalTerms.issueChance) {
-              management.rental_issue = Random.current.roll(0, 1)
-                ? { type: 'leak', rent: netRent, day, cover: this.finance.insurance.record('rental', property.id, this.rentalRepairCost(property.id), day) }
-                : { type: 'arrears', rent: netRent, day };
-            }
-            if (management.rental_issue?.type === 'leak') {
-              netRent = Math.floor(netRent * rentalTerms.leakRentMultiplier);
-              management.condition = Math.max(0, management.condition - rentalTerms.neglectedConditionLoss);
-            } else if (management.rental_issue?.type === 'arrears') {
-              // 只暂扣发生问题的这一周租金，后续正常租金不会继续累积为同一笔欠租。
-              if (management.rental_issue.day === day) netRent = 0;
-            }
-            if (this.isFrozen(property.id)) this.mortgage.applySeizedRent(netRent);
-            else this.finance.creditBankPennies(netRent);
-            management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
-            if (management.condition < rentalTerms.minimumCondition) {
-              management.rented = false;
-              management.lease_end_day = null;
-              if (management.rental_issue?.type !== 'arrears') {
-                management.rental_issue = null;
-                delete V.per_npc?.[this.tenantKey(property.id)];
-              }
-            }
-          } else if (this.finance.collectBankPennies(upkeep) < upkeep) {
-            management.condition = Math.max(0, management.condition - rentalTerms.conditionLossPerWeek);
-          }
-          this.manageWeek(property.id, day);
-          management.next_settlement_day = day + 7;
-        }
-        if (management.lease_end_day !== null && day >= management.lease_end_day) {
-          management.rented = false;
-          management.lease_end_day = null;
-          // 租约结束不免除旧欠租，保留同一租客直到收款或协商结清。
-          if (management.rental_issue?.type !== 'arrears') {
-            management.rental_issue = null;
-            delete V.per_npc?.[this.tenantKey(property.id)];
-          }
-        }
-        if (management.auction_day !== null && day >= management.auction_day) this.sellByAuction(property.id, 'voluntary', 0, day);
-      }
-      // 各业务按同一历史日期入账，再支付当天到期的债务。
-      this.core.get('Countryside')?.orchard.advance(day);
-      // 已催收的公司货款先结清，才能承担对应工厂当天的工资。
-      this.finance.company.advance(day);
-      this.finance.industry.advance(day);
-      this.mortgage.advanceThrough(day);
-      this.finance.advanceBankThrough(day);
-      this.finance.company.suite.advance(day);
-      this.staff.advance(day);
-      this.core.get('Transport')?.maintenance.settle(day);
-      // 晋升只检查当天真实结算后的账户，不用跳日终点的余额补算过去。
-      if (this.finance.state.adrian.career > 0 && this.finance.state.adrian.career < 5) this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-adrian-business-day ${day}>>`);
-    }
-    state.last_managed_day = today;
-    this.finance.company.suite.sync();
   }
 
   private sellByAuction(id: PropertyId, kind: 'voluntary' | 'foreclosure', debt: number, day: number): void {
@@ -707,24 +483,15 @@ class RealEstate {
   public vacate(id: PropertyId): void {
     if (!this.owns(id)) return;
     this.finance.insurance.close('rental', id);
-    this.staff.clear(id);
-    this.life.clear(id);
-    this.outings.clear(id);
-    this.banquet.cancel(id);
+    this.dismiss(id);
     const management = this.managementFor(id);
     const alternative = this.residents.relocate(id);
     this.state.owned[id] = false;
     // 地块沿用原版 $plots。产权拍卖后清掉这处房屋的作物，避免重新购买时接手旧存档的苗圃。
     if (V.plots) delete V.plots[id];
-    management.rented = false;
+    this.rental.close(id);
     management.managed = false;
     management.management_report = undefined;
-    // 产权转移不免除旧租约欠款，清掉其他管理状态后仍由原租客结清。
-    if (management.rental_issue?.type !== 'arrears') {
-      management.rental_issue = null;
-      delete V.per_npc?.[this.tenantKey(id)];
-    }
-    management.lease_end_day = null;
     management.auction_day = null;
     const wardrobe = (V.wardrobes as Record<string, Record<string, unknown>> | undefined)?.[`deadwood_${id}`];
     if (wardrobe) wardrobe.unlocked = false;
@@ -734,10 +501,6 @@ class RealEstate {
       this.state.floor = 1;
       this.state.meeting_resident = null;
     }
-  }
-
-  private static get today(): number {
-    return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 }
 

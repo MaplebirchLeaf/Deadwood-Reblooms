@@ -6,7 +6,7 @@
     <<set _ride_distance to maplebirch.get('Transport').commute.distance(_ride)>>
     <<for _ride_car range maplebirch.get('Transport').commute.vehicles(_ride)>>
       <<set _ride_model to maplebirch.get('Transport').catalog.models.find(model => model.id === _ride_car.model)>>
-      <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').journeyMinutes(_ride_model, _ride_distance)>>
+      <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').travel.minutes(_ride_model, _ride_distance)>>
       <<capture _ride_car>>
         <<icon `'transport/' + _ride_model.id + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:commute:' + _ride.kind) + ' — ' + maplebirch.t(_ride_model.name) + ' (' + Math.floor(_ride_minutes / 60) + ':' + String(_ride_minutes % 60).padStart(2, '0') + ')'`>>
           <<if maplebirch.get('Transport').commute.prepare(_ride_car.id)>><<goto 'Deadwood Reblooms Transport Boarding'>><</if>>
@@ -20,7 +20,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-rides'>>
-  <<if maplebirch.get('Transport').canDepart>>
+  <<if maplebirch.get('Transport').travel.ready>>
     <<for _home_ride range maplebirch.get('Transport').commute.homeOffers>>
       <<if maplebirch.get('Transport').commute.vehicles(_home_ride).includes(maplebirch.get('Transport').vehicle)>>
         <<capture _home_ride>>

@@ -74,9 +74,9 @@
       <<for _account_property range _estate.properties>>
         <<if _estate.owns(_account_property.id)>>
           <<set _account_management to _estate.managementFor(_account_property.id)>>
-          <<set _rent to _account_management.rented and Time.days gte _account_management.vacancy_until ? _estate.weeklyRent(_account_property.id) : 0>>
+          <<set _rent to _account_management.rented and Time.days gte _account_management.vacancy_until ? _estate.rental.weekly(_account_property.id) : 0>>
           <<set _upkeep to _estate.maintenanceCost(_account_property.id)>>
-          <<set _fee to _account_management.managed ? Math.max(_estate.rentalTerms.managementMinimumPennies, Math.ceil(_estate.weeklyRent(_account_property.id) * _estate.rentalTerms.managementFeeRate)) : 0>>
+          <<set _fee to _account_management.managed ? _estate.rental.fee(_account_property.id) : 0>>
           <<set _wages to _estate.staff.weekly(_account_property.id)>>
           <<set _account_rent += _rent, _account_cost += _upkeep + _fee + _wages>>
           <span><<= lanSwitch(_account_property.name.EN, _account_property.name.CN)>></span>

@@ -138,6 +138,10 @@ export default class Heist {
     return this.street.available && !this.street.jobs.state.active && !this.street.bounties.state.active && !this.street.bounties.busy && !window.pcAreArmsBound('both');
   }
 
+  public get casino() {
+    return this.street.core.get('LifeSimulation')?.casino;
+  }
+
   public get casinoJob(): boolean {
     return this.available && !this.busy && !this.street.stories.busy;
   }

@@ -18,22 +18,18 @@ export default class GoldClaim {
     return this.heist.state.gold_finale;
   }
 
-  private get casino() {
-    return maplebirch.get('LifeSimulation')?.casino;
-  }
-
   public get open(): boolean {
-    const casino = this.casino;
+    const casino = this.heist.casino;
     const state = this.heist.state;
     return !!casino?.available && this.heist.casinoJob && ['paid', 'returned'].includes(state.casino) && casino.night > state.casino_night;
   }
 
   public get late(): boolean {
-    return !!this.casino?.available && (Time.hour >= 22 || Time.hour < 4);
+    return !!this.heist.casino?.available && (Time.hour >= 22 || Time.hour < 4);
   }
 
   public takeCase(keep: boolean): boolean {
-    const casino = this.casino;
+    const casino = this.heist.casino;
     const state = this.heist.state;
     if (!casino || !this.late || !this.heist.casinoJob || state.casino !== 'agreed' || V.passage !== 'Deadwood Reblooms Casino Prize Case') return false;
     // 禁入当夜会立即改变伦恩的在场判断，先记下递盒这一刻。

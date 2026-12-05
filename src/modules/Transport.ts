@@ -1,4 +1,4 @@
-import Random from './DeadwoodReblooms/Random';
+import Travel from './Transport/Travel';
 import Module from './Module';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
 import Shop from './Transport/Shop';
@@ -74,6 +74,7 @@ class Transport extends Module {
   public readonly companions = new Companions(this);
   public readonly commute = new Commute(this);
   public readonly events = new RoadsideEvents(this);
+  public readonly travel = new Travel(this);
   public readonly taxi = new Taxi(this);
   public readonly sea = new Sea(this);
   public external_bicycle = false;
@@ -114,7 +115,7 @@ class Transport extends Module {
   }
 
   public get ready(): boolean {
-    return this.free && (V.exposed <= 0 || this.core.get('Breakthroughs')?.exhibitionism.canRoamTown === true);
+    return this.free && (V.exposed <= 0 || this.core.get('Breakthroughs')?.exhibitionism.comfortable === true);
   }
 
   public get point(): string | null {
@@ -126,7 +127,7 @@ class Transport extends Module {
     return Catalog.point(this.core.passage.title) ?? (this.core.passage.title.startsWith('Deadwood Reblooms Transport') ? this.state.origin : null);
   }
 
-  public get canApproach(): boolean {
+  public get accessible(): boolean {
     if (!this.ready || (!Catalog.point(this.core.passage.title) && this.core.passage.title !== 'Shopping Centre') || V.nextPassageCheck) return false;
     // 地图移动会隐藏文字交通链接，原版仍在 link_table 中保留当前可用路线。
     const travel =
@@ -223,23 +224,6 @@ class Transport extends Module {
     };
   }
 
-  public get canDepart(): boolean {
-    if (
-      !this.ready ||
-      !this.vehicle ||
-      !this.model ||
-      !this.nearby.includes(this.vehicle) ||
-      this.vehicle.garage !== null ||
-      this.vehicle.condition <= 0 ||
-      (this.vehicle.arrears ?? 0) > 0 ||
-      V.worn.feet.type.includes('shackle')
-    )
-      return false;
-    if (this.model.kind === 'bicycle') return !this.external_bicycle;
-    // 私人出行允许冒险酒驾。约好的接送与营运仍要求清醒。
-    return (V.drunk <= 0 || (!this.taxi.active && !this.state.commute)) && V.drugged <= 0 && V.stress < V.stressmax && this.qualified;
-  }
-
   public hasRoadCover(vehicle: Vehicle): boolean {
     const motor = this.core.get('Finance')?.insurance.motor;
     return !motor?.required(vehicle) || motor.covered(vehicle);
@@ -249,77 +233,9 @@ class Transport extends Module {
     return !this.hasRoadCover(vehicle) && (!!this.state.commute || !!this.core.get('Finance')?.realEstate.outings.travelling || this.vehicleInUse(vehicle.id));
   }
 
-  public journeyMinutes(model: VehicleModel, distance: number, trail = false): number {
-    const slow = Weather.isSnow ? 1.5 : Weather.precipitation === 'rain' ? 1.2 : 1;
-    const ratio = trail ? (model.kind === 'bicycle' ? 0.65 : 0.5) : model.travel_ratio;
-    const skill = model.kind === 'bicycle' ? window.currentSkillValue('athletics') : this.state.driving;
-    const proficiency = 1 - (Math.clamp(skill, 0, 1000) / 1000) * (model.kind === 'bicycle' ? 0.2 : trail ? 0.15 : 0.3);
-    const minutes = Math.ceil(distance * ratio * slow) + (model.kind === 'bicycle' ? 1 : 2);
-    return Math.max(2, Math.ceil(minutes * proficiency));
-  }
-
-  public journeyWear(model: VehicleModel, minutes: number, trail = false): number {
-    const races = this.core.get('StreetLife')?.races;
-    // 共用基础损耗入口，赛事驾驶方式与事故附加损伤仍由各自场景结算。
-    const reduction = model.kind === 'motor_vehicle' && races?.seasonedDriver ? races.terms.seasoned_driver.wear_reduction : 0;
-    return (minutes / 60) * model.wear_per_hour * (trail ? (model.trail_wear ?? 1.5) : 1) * (1 - reduction);
-  }
-
-  public get forestRoad(): boolean {
-    const trip = this.state.trip;
-    return !!trip && V.town_projects.road >= 4 && trip.to.startsWith('forest:') && trip.from.startsWith('forest:') && Math.max(Number(trip.from.split(':')[1]), Number(trip.to.split(':')[1])) <= 25;
-  }
-
   public get qualified(): boolean {
     if (!this.model) return false;
     return this.model.kind === 'bicycle' || this.state.school[this.model.kind].licensed || (this.model.kind === 'motorcycle' && this.model.learner && this.school.motorcycleLearner);
-  }
-
-  public get destinations(): { id: string; name: string; minutes: number; fuel: number; affordable: boolean }[] {
-    const from = this.point;
-    const model = this.model;
-    if (!from || !model) return [];
-    let choices: { id: string; distance: number }[];
-    const [area, value] = from.split(':');
-    const depth = Number(value);
-    const moorDry = !Weather.isSnow && Weather.precipitation === 'none';
-    if (area === 'forest' || area === 'moor') {
-      choices = [];
-      const forest = area === 'forest';
-      const limit = forest ? (model.terrain.includes('forest_trail') ? 50 : V.town_projects.road >= 4 && model.kind === 'bicycle' ? 25 : 0) : model.terrain.includes('moor_track') ? 20 : 0;
-      if (depth >= 0 && depth <= limit) {
-        if (depth < limit && (forest || moorDry)) choices.push({ id: `${area}:${Math.min(limit, depth + 5)}`, distance: 10 });
-        if (depth > 0) choices.push({ id: `${area}:${Math.max(0, depth - 5)}`, distance: 10 });
-      }
-      if (depth === 0) choices.push(...(forest ? ['nightingale', 'wolf', 'danube'] : ['farmland']).map(id => ({ id, distance: forest ? 10 : 5 })));
-    } else {
-      choices = [...Catalog.routes, ...Catalog.roads]
-        .filter(
-          route =>
-            (route.id !== from || this.state.commute?.to === route.id || this.core.get('Finance')?.realEstate.outings.target === route.id) && model.terrain.includes(route.terrain as 'road' | 'park')
-        )
-        .flatMap(route => {
-          const distance = Catalog.distance(from, route.id, model.kind === 'bicycle');
-          return distance == null
-            ? []
-            : [{ id: route.id, distance: distance + (this.atGarage || this.state.commute?.property || this.core.get('Finance')?.realEstate.outings.plan?.stage === 'out' ? 2 : 0) }];
-        });
-      if (model.kind === 'bicycle' && ['wolf', 'nightingale', 'danube'].includes(from)) choices.push({ id: 'forest:0', distance: 10 });
-      if (model.terrain.includes('moor_track') && from === 'farmland' && moorDry) choices.push({ id: 'moor:0', distance: 5 });
-      const estate = this.core.get('Finance')?.realEstate;
-      for (const property of estate?.properties ?? []) {
-        if (!estate!.owns(property.id) || estate!.isFrozen(property.id) || estate!.managementFor(property.id).rented) continue;
-        const point = property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street);
-        const distance = point ? Catalog.distance(from, point, model.kind === 'bicycle') : null;
-        if (distance !== null) choices.push({ id: 'home:' + property.id, distance: distance + 2 });
-      }
-    }
-    return choices.map(({ id, distance }) => {
-      const trail = /^(?:forest|moor):/.test(id) || /^(?:forest|moor):/.test(from);
-      const minutes = this.journeyMinutes(model, distance, trail);
-      const fuel = Math.ceil(distance * model.fuel_use * 100) / 100;
-      return { id, name: Catalog.name(id), minutes, fuel, affordable: fuel <= (this.vehicle?.fuel ?? 0) };
-    });
   }
 
   public canPay(amount: number): boolean {
@@ -327,7 +243,7 @@ class Transport extends Module {
   }
 
   public open(vehicle_id?: number): boolean {
-    if (!this.ready || (!this.canApproach && !this.shop.open && this.core.passage.title !== 'Deadwood Reblooms Property Garage')) return false;
+    if (!this.ready || (!this.accessible && !this.shop.open && this.core.passage.title !== 'Deadwood Reblooms Property Garage')) return false;
     if (this.taxi.active && (vehicle_id === undefined || vehicle_id !== this.taxi.state.shift?.vehicle)) return false;
     const vehicle = vehicle_id === undefined ? this.nearby[0] : this.nearby.find(vehicle => vehicle.id === vehicle_id);
     if (vehicle_id !== undefined && (!vehicle || this.core.passage.title === 'Shopping Centre' || this.shop.open)) return false;
@@ -352,156 +268,6 @@ class Transport extends Module {
     this.vehicle.garage = store ? garage.id : null;
     this.state.notice = store ? 'parked' : 'taken';
     return true;
-  }
-
-  public startTrip(destination: string, taxi?: TaxiLeg): boolean {
-    const route = this.destinations.find(route => route.id === destination);
-    const vehicle = this.vehicle;
-    if (
-      (taxi ? !this.taxi.validLeg(taxi, destination) : this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || this.taxi.active) ||
-      !vehicle ||
-      !this.canDepart ||
-      (!taxi && this.blockedByInsurance(vehicle)) ||
-      !route?.affordable ||
-      (this.state.trip && !this.state.trip.settled)
-    )
-      return false;
-    const commute = this.state.commute;
-    if (commute && (!this.commute.active || !commute.boarded || destination !== commute.to || !this.commute.canFinish(route.minutes))) return false;
-    const outings = this.core.get('Finance')?.realEstate.outings;
-    const escort = this.core.get('StreetLife')?.bounties.state.active;
-    if (escort?.stage === 'escort' && escort.vehicle === this.vehicle?.id && (taxi || commute || outings?.travelling || this.state.passengers.length)) return false;
-    if (outings?.travelling && (destination !== outings.target || outings.plan?.stage === 'visit' || vehicle.id !== outings.plan?.vehicle || this.vehicleInUse(vehicle.id))) return false;
-    const passengers = this.state.passengers.filter(name => this.companions.available.includes(name)).slice(0, this.model!.seats);
-    if (commute && !passengers.includes(commute.npc)) return false;
-    const motor = taxi ? undefined : this.core.get('Finance')?.insurance.motor;
-    const covered = motor?.covered(vehicle);
-    this.state.passengers = passengers;
-    this.state.trip = {
-      vehicle: vehicle.id,
-      from: this.point!,
-      to: destination,
-      minutes: route.minutes + (taxi === 'dropoff' && this.taxi.state.job?.service === 'calm' ? 2 : 0),
-      fuel: route.fuel,
-      settled: false,
-      interrupted: false,
-      passengers,
-      dated: false,
-      fooled: false,
-      commute: commute?.kind,
-      taxi,
-      taxi_job: taxi ? this.taxi.state.job?.id : undefined,
-      cover_day: covered ? Math.floor(Time.days) : undefined,
-      uninsured: !covered && motor?.required(vehicle) ? true : undefined,
-      scene: Random.current.roll(2),
-      event: this.events.roll(destination, route.minutes, !!commute)
-    };
-    return true;
-  }
-
-  public completeTrip(): boolean {
-    const trip = this.state.trip;
-    if (
-      this.core.passage.title !== 'Deadwood Reblooms Transport Travel' ||
-      !trip ||
-      trip.settled ||
-      (trip.taxi && (!this.taxi.available || this.taxi.destination(trip.taxi) !== trip.to || (trip.taxi !== 'return' && trip.taxi_job !== this.taxi.state.job?.id))) ||
-      (trip.commute &&
-        (!this.commute.active ||
-          !this.commute.canFinish(trip.minutes - (trip.progress ?? 0)) ||
-          !this.state.commute?.boarded ||
-          trip.to !== this.state.commute.to ||
-          !trip.passengers.includes(this.state.commute.npc))) ||
-      !this.canDepart ||
-      this.vehicle?.id !== trip.vehicle ||
-      this.point !== (trip.event?.started ? trip.event.point : trip.from) ||
-      this.vehicle.fuel < Math.max(0, trip.fuel * (1 - (trip.progress ?? 0) / trip.minutes) - 0.01)
-    )
-      return false;
-    if (this.events.pending && trip.event?.started) return false;
-    const pending = this.events.pending;
-    const progress = trip.progress ?? 0;
-    const minutes = pending ? Math.max(1, Math.floor(trip.minutes / 2)) : trip.minutes - progress;
-    trip.progress = progress + minutes;
-    if (pending) trip.event!.started = true;
-    else trip.settled = true;
-    const vehicle = this.vehicle;
-    const model = this.model!;
-    vehicle.fuel = Math.max(0, Math.round((vehicle.fuel - (trip.fuel * minutes) / trip.minutes) * 100) / 100);
-    const trail = /^(?:forest|moor):/.test(trip.from) || /^(?:forest|moor):/.test(trip.to);
-    const wear = this.journeyWear(model, minutes, trail && !this.forestRoad);
-    vehicle.condition = Math.max(0, Math.round((vehicle.condition - wear) * 1000) / 1000);
-    this.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
-    // 强制转场先接管，不能再把地点写回路边或结算旧行程的送达。
-    if (this.state.trip !== trip || this.core.passage.title !== 'Deadwood Reblooms Transport Travel' || !this.ready || V.nextPassage || V.nextPassageCheck || (trip.commute && V.eventforced)) {
-      trip.interrupted = true;
-      trip.settled = true;
-      if (this.state.trip === trip) {
-        this.state.passengers = [];
-        if (pending) this.events.stop(false);
-      }
-      return false;
-    }
-    if (pending) {
-      vehicle.point = trip.event!.point!;
-      vehicle.garage = null;
-      this.state.origin = vehicle.point;
-      this.state.return_passage = Catalog.passage(vehicle.point);
-      V.bus = vehicle.point;
-      V.outside = 1;
-      V.location = vehicle.point === 'farmroad3' ? 'forest' : vehicle.point === 'farmroad6' ? 'farm' : /^farmroad[245]$/.test(vehicle.point) ? 'moor' : 'town';
-      return false;
-    }
-    const estate = this.core.get('Finance')?.realEstate;
-    const home = trip.to.startsWith('home:') ? estate?.config(trip.to.slice(5)) : null;
-    vehicle.point = home ? (home.street === 'Office Lobby' ? 'high' : Catalog.point(home.street))! : trip.to;
-    vehicle.garage = null;
-    this.state.origin = vehicle.point;
-    this.state.return_passage = Catalog.passage(trip.to);
-    if (home && !estate!.visit(home.id)) this.state.return_passage = Catalog.passage(vehicle.point);
-    if (trip.from.startsWith('forest:') && !trip.to.startsWith('forest:')) V.foresthunt = 0;
-    if (trip.from.startsWith('moor:') && !trip.to.startsWith('moor:')) {
-      V.moor = 0;
-      V.forestmod = 1;
-      delete V.moor_hunt;
-    }
-    if (trip.to.startsWith('forest:')) {
-      V.forest = Number(trip.to.split(':')[1]);
-      V.forestmod = this.forestRoad ? 1 : 1.5;
-      V.forestmove = 0;
-      V.forest_search = false;
-      V.eventskip = this.forestRoad ? 1 : 0;
-      if (V.foresthunt >= 1) V.foresthunt++;
-      V.location = 'forest';
-      V.bus = 'forest';
-      V.outside = 1;
-    } else if (trip.to.startsWith('moor:')) {
-      V.moor = Number(trip.to.split(':')[1]);
-      V.forestmod = 1;
-      V.eventskip = 0;
-      delete V.moormove;
-      if (V.moor_hunt >= 1) V.moor_hunt++;
-      V.location = 'moor';
-      V.bus = 'moor';
-      V.outside = 1;
-    }
-    if (model.kind === 'bicycle') this.core.SugarCube.Wikifier.wikifyEval(`<<tiredness ${Math.max(1, Math.ceil(trip.minutes / 10))}>><<athletics 1>>`);
-    else this.state.driving = Math.min(1000, this.state.driving + Math.min(10, Math.ceil(trip.minutes / 5)));
-    this.companions.affection(model.id === 'convertible');
-    if (home && estate && !trip.commute && !trip.taxi && !estate.outings.travelling) {
-      const returned = trip.passengers.filter(name => estate.residents.address(name)?.id === home.id);
-      trip.passengers = trip.passengers.filter(name => !returned.includes(name));
-      this.state.passengers = this.state.passengers.filter(name => !returned.includes(name));
-      for (const name of returned) estate.outings.receive(name, home.id, 'ride');
-    }
-    this.commute.arrive();
-    this.core.get('Finance')?.realEstate.outings.arrive(trip.to);
-    if (trip.taxi) this.taxi.arrive(trip.taxi);
-    return true;
-  }
-
-  public get arrival(): string {
-    return this.state.return_passage;
   }
 }
 

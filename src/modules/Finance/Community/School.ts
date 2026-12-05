@@ -160,18 +160,14 @@ export default class SchoolDonations {
     return true;
   }
 
-  private get week(): number {
-    return Math.floor((new DateTime(Time.year, Time.month, Time.monthDay).timeStamp / 86400 - Time.weekDay + 1) / 7);
-  }
-
   public get canVisit(): boolean {
-    return this.eligible && this.state.signed_at !== null && this.state.meeting_week !== this.week && this.available && Time.hour * 60 + Time.minute + 20 <= 17 * 60;
+    return this.eligible && this.state.signed_at !== null && this.state.meeting_week !== this.donations.week && this.available && Time.hour * 60 + Time.minute + 20 <= 17 * 60;
   }
 
   public visit(choice: 'access' | 'review' | 'project'): boolean {
     if (V.passage !== 'Deadwood Reblooms School Donation Visit' || !this.canVisit || !['access', 'review', 'project'].includes(choice)) return false;
     if (choice === 'review' && (this.state.favour_used || V.detention <= 0 || V.detention > 10 || V.daily.school.detentionAttended === 1 || V.headnodetention === 1)) return false;
-    this.state.meeting_week = this.week;
+    this.state.meeting_week = this.donations.week;
     if (choice === 'access') this.state.terms = 'access';
     if (choice === 'review') {
       this.state.favour_used = true;

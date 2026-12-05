@@ -185,7 +185,7 @@ class Finance extends Module {
   }
 
   public get billsDue(): number {
-    return this.upcoming(this.state.bank, Finance.currentDay);
+    return this.upcoming(this.state.bank, Finance.day);
   }
 
   private upcoming(bank: BankState, day: number): number {
@@ -193,7 +193,7 @@ class Finance extends Module {
     return this.realEstate.mortgage.billsThrough(cutoff) + this.bank.loan.bills(bank, cutoff) + this.bank.credit.bills(bank, cutoff);
   }
 
-  private spendable(bank: BankState, day = Finance.currentDay): number {
+  private spendable(bank: BankState, day = Finance.day): number {
     return bank.reserve_bills ? Math.max(0, bank.balance - this.upcoming(bank, day)) : bank.balance;
   }
 
@@ -201,6 +201,25 @@ class Finance extends Module {
     super.preInit();
     Achievements(this.core, 'Finance');
     this.realEstate.preInit();
+    this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-property-management', {
+      action: () => this.advance(),
+      exact: true,
+      priority: 1
+    });
+    // 时间跳转不触发 onDay，仍由原有逐日游标先入账、后偿债。
+    this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-property-management-travel', {
+      cond: data => data.direction === 'forward',
+      action: () => this.advance(),
+      priority: 1
+    });
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-household-wages', {
+      action: () => {
+        this.advance();
+        this.realEstate.staff.advance(Finance.day);
+      },
+      exact: true,
+      priority: 1
+    });
     this.company.avery.preInit();
     this.company.suite.preInit();
     this.company.ascension.preInit();
@@ -215,7 +234,7 @@ class Finance extends Module {
     this.market.preInit();
     this.core.on(':passageend', () => this.online.restore());
     this.moneyMacro();
-    // 行情在时间事件里刷新。银行周账务由房地产逐日推进，保持批量跳日时的真实顺序。
+    // 逐日结算后再刷新当天的账户和行情。
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-finance-market', {
       action: () => this.updateDay(),
       exact: true
@@ -227,27 +246,43 @@ class Finance extends Module {
   }
 
   private updateDay(): void {
-    if (!V.Finance || V.replayScene || V.statFreeze || Finance.currentDay < V.Finance.market.day) return;
-    // 行情仍按游戏时间事件刷新，个人债务由房产结算循环按日期推进。
+    if (!V.Finance || V.replayScene || V.statFreeze || Finance.day < V.Finance.market.day) return;
     Bank.tier(this.state.bank);
     Bank.resetAtm(this.state.bank);
-    this.market.advance(Finance.currentDay);
+    this.market.advance(Finance.day);
   }
 
-  public advanceBankThrough(day: number): void {
-    // 每处理完一天的房租和房贷，才处理同一天的存款、个人贷款和信用卡。
-    this.market.advance(day);
-    const bank = this.state.bank;
-    if (!bank.opened) bank.bank_interest_last_day = day;
-    else {
-      while (bank.bank_interest_last_day + 7 <= day) {
-        if (bank.balance > 0) bank.balance += Math.floor(bank.balance * bankingTerms.depositWeeklyRate);
-        bank.bank_interest_last_day += 7;
-      }
+  public advance(): void {
+    const state = V.Finance?.real_estate;
+    if (!state || V.replayScene || V.statFreeze) return;
+    const today = Finance.day;
+    if (today < state.last_managed_day) return;
+    this.realEstate.residents.prune();
+    if (today > state.last_managed_day) {
+      state.daily_evening = [];
+      state.daily_night_wake = false;
     }
-    this.bank.loan.settle(bank, day);
-    this.bank.credit.settle(bank, day);
-    Bank.tier(bank, day);
+    if (state.last_managed_day < 0) {
+      // 没有房产也要推进个人债务。具体到期日仍由各账户自己的 V 游标决定。
+      state.last_managed_day = today - 1;
+    }
+    // 逐日补账，让当天到账的租金与公司货款可以支付同一天的工资和债务。
+    for (let day = state.last_managed_day + 1; day <= today; day++) {
+      this.realEstate.settle(day);
+      this.core.get('Countryside')?.orchard.advance(day);
+      this.company.advance(day);
+      this.industry.advance(day);
+      this.realEstate.mortgage.advanceThrough(day);
+      this.market.advance(day);
+      this.bank.settle(day);
+      this.company.suite.advance(day);
+      this.realEstate.staff.advance(day);
+      this.core.get('Transport')?.maintenance.settle(day);
+      // 晋升只检查当天真实结算后的账户，不用跳日终点的余额补算过去。
+      if (this.state.adrian.career > 0 && this.state.adrian.career < 5) this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-adrian-business-day ${day}>>`);
+    }
+    state.last_managed_day = today;
+    this.company.suite.sync();
   }
 
   /** 扣除所有个人金融债务后的银行净存款，用于人物业务资格。 */
@@ -257,7 +292,7 @@ class Finance extends Module {
   }
 
   // 房产金额已经以便士储存，此入口不再做英镑换算。
-  public payFromBankPennies(amount: unknown, useReserve = false, day = Finance.currentDay): FinanceResult {
+  public payFromBankPennies(amount: unknown, useReserve = false, day = Finance.day): FinanceResult {
     const bank = this.state.bank;
     if (!bank.opened) return 'bank-required';
     if (!bank.debit_card) return 'debit-required';
@@ -301,7 +336,7 @@ class Finance extends Module {
     if (!bank.opened) return 'bank-required';
     if (brokerage.opened) return 'already-open';
     brokerage.opened = true;
-    brokerage.dividend_day = Finance.currentDay;
+    brokerage.dividend_day = Finance.day;
     return 'ok';
   }
 
@@ -424,7 +459,7 @@ class Finance extends Module {
   private static ensureState(securities: readonly Security[]): FinanceState {
     // 账户和行情始终读取当前 V，不把可变状态放进 setup 或模块实例。
     const finance = V.Finance as FinanceState;
-    if (finance.market.day < 0) finance.market.day = Finance.currentDay;
+    if (finance.market.day < 0) finance.market.day = Finance.day;
     if (!Number.isSafeInteger(finance.market.seed) || finance.market.seed === 0) finance.market.seed = Securities.generate();
     for (const item of securities) {
       finance.brokerage.holdings[item.symbol] ??= 0;
@@ -443,8 +478,8 @@ class Finance extends Module {
     finance.market.cafe_stage ??= Math.max(0, Math.floor(Number(V.chef_state) || 0));
     finance.market.avery_fate ??= String(V.avery_fate ?? '');
     // 历史账务未结清时不按最终日期升档，正常交易仍即时记录净存款峰值。
-    if (!V.replayScene && !V.statFreeze && Finance.currentDay >= finance.market.day) {
-      if (finance.real_estate.last_managed_day >= Finance.currentDay) Bank.tier(finance.bank);
+    if (!V.replayScene && !V.statFreeze && Finance.day >= finance.market.day) {
+      if (finance.real_estate.last_managed_day >= Finance.day) Bank.tier(finance.bank);
       Bank.resetAtm(finance.bank);
     }
     return finance;
@@ -461,7 +496,7 @@ class Finance extends Module {
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   }
 
-  public static get currentDay(): number {
+  public static get day(): number {
     return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 

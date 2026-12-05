@@ -189,7 +189,8 @@ export default class RoadsideEvents {
     const event = this.transport.state.trip!.event!;
     const kind = event.kind;
     const twoWheels = this.transport.model!.kind !== 'motor_vehicle';
-    if (['fix_together', 'force_together'].includes(action) && (!this.transport.canDepart || !this.transport.companions.aboard.some(name => name !== 'Robin' || C.npc.Robin.trauma < 40))) return false;
+    if (['fix_together', 'force_together'].includes(action) && (!this.transport.travel.ready || !this.transport.companions.aboard.some(name => name !== 'Robin' || C.npc.Robin.trauma < 40)))
+      return false;
     if (kind === 'police') {
       if (action === 'check') return !event.checked;
       if (action === 'fine') return this.policeFine > 0 && V.money >= this.policeFine;
@@ -336,7 +337,7 @@ export default class RoadsideEvents {
     this.transport.core.SugarCube.Wikifier.wikifyEval(effects + (minutes ? `<<pass ${minutes}>>` : ''));
     if (transport.state.trip !== trip) return false;
     const interrupted = this.passageInterrupted(TRAVEL_PASSAGE);
-    if (stop || !transport.canDepart || interrupted) this.stop(!interrupted);
+    if (stop || !transport.travel.ready || interrupted) this.stop(!interrupted);
     return true;
   }
 
@@ -406,7 +407,7 @@ export default class RoadsideEvents {
     transport.core.SugarCube.Wikifier.wikifyEval(`${injury}<<clotheson>><<endcombat>>${event.outcome === 'stolen' ? '<<stress 12>>' : ''}`);
     V.outside = 1;
     const interrupted = this.passageInterrupted('Deadwood Reblooms Transport Road Fight Finish');
-    if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || (police && event.uninsuredCharge) || !transport.canDepart || interrupted))
+    if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || (police && event.uninsuredCharge) || !transport.travel.ready || interrupted))
       this.stop(!interrupted);
     return true;
   }
@@ -518,7 +519,7 @@ export default class RoadsideEvents {
       trip.event === event &&
       transport.vehicle === vehicle &&
       vehicle.point === point &&
-      transport.canDepart &&
+      transport.travel.ready &&
       core.passage.title === TRAVEL_PASSAGE &&
       V.location === location &&
       !V.eventforced &&
@@ -556,7 +557,7 @@ export default class RoadsideEvents {
     transport.core.SugarCube.Wikifier.wikifyEval('<<pass 3>>');
     if (transport.state.trip !== trip) return false;
     const interrupted = this.passageInterrupted(TRAVEL_PASSAGE);
-    if (!transport.canDepart || interrupted) {
+    if (!transport.travel.ready || interrupted) {
       this.stop(!interrupted);
       return true;
     }

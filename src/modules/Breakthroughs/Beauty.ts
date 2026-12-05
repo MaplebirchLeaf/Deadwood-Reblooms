@@ -12,14 +12,10 @@ class Beauty {
     return !makeup.lipstick && !makeup.eyeshadow && !makeup.mascara && !makeup.blusher && !makeup.concealer && !makeup.eyelenses?.left && !makeup.eyelenses?.right;
   }
 
-  public get alluring(): boolean {
-    return V.baseAllure >= 7000 && V.outside === 1 && !Time.isBloodMoon();
-  }
-
   public get requirements(): boolean[] {
     return [
       V.beauty >= this.breakthroughs.normalCeiling('beauty'),
-      Boolean(V.feats?.currentSave?.Alluring != null || this.alluring),
+      V.feats?.currentSave?.Alluring != null || (V.baseAllure >= 7000 && V.outside === 1 && !Time.isBloodMoon()),
       V.fame.model >= 1000,
       this.unadorned,
       !V.worn.face.type.includes('mask')

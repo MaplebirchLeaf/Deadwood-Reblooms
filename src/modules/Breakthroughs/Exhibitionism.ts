@@ -8,11 +8,7 @@ class Exhibitionism {
     return V.exposedRaw >= 2 ? V.uncomfortable.nude === false : V.uncomfortable.underwear === false;
   }
 
-  public get canRoamTown(): boolean {
-    return this.comfortable;
-  }
-
-  public get canRoamTemple(): boolean {
+  public get temple(): boolean {
     const aid = this.breakthroughs.core.get('Finance')?.donations.aid;
     return (
       this.comfortable &&

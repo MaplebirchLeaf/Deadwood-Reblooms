@@ -1,4 +1,4 @@
-Covers business and personal insurance rules, what each policy pays towards, and motor cover.
+Take out medical, home and motor cover at the Financial Centre. Factory and farm operators can find their policies under **Business insurance**.
 
 **Taking out cover and making a claim**
 
@@ -9,11 +9,14 @@ Visit **<span class="blue">Insurance</span>** at the <span class="blue">Financia
 
 **What each policy pays towards**
 
-- **Rental property cover**: Available once rented, paying towards repairs after a tenant reports a new leak.
-- **Machinery & workplace injury cover**: Shares machine repair, medical, and lost-wage costs during normal production while workers still receive full compensation.
+- **Medical cover**: <span class="red">Take out before symptoms start</span> to cover part of one private body-parasite treatment per term. The hospital charges the lower of the donor and insured prices.
+- **Home insurance**: Available as soon as you own the property. The insurer contributes to repairs for a new leak reported during a tenancy.
+
+**Business insurance**
+
+- **Business property and workplace injury cover**: Shares machine repair, medical and lost-wage costs during normal production. Workers still receive full compensation.
 - **Cargo cover**: Pays towards replacements on lawful factory orders, and with the orchard and Transport enabled also covers Alex's deliveries against sober collision losses.
 - **Trade credit cover**: Pays towards an ordinary factory invoice written off as bad debt, crediting factory funds and the receipt.
-- **Medical cover**: <span class="red">Take out before symptoms start</span> to cover part of one private body-parasite removal per term (charged at the lower of donor or insured rate).
 
 **Motor insurance**
 

@@ -161,12 +161,12 @@ export default class Taxi {
   }
 
   public refresh(): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.available || this.state.job || !this.transport.canDepart) return false;
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.available || this.state.job || !this.transport.travel.ready) return false;
     this.state.offers = [];
     this.state.receipt = null;
     this.state.notice = null;
     this.wikify(`<<pass ${terms.refresh_minutes}>>`);
-    if (!this.available || this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.transport.canDepart) return false;
+    if (!this.available || this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.transport.travel.ready) return false;
     const model = this.transport.model!;
     const requests = terms.requests.filter(request => {
       const open = request.start < request.end ? Time.hour >= request.start && Time.hour < request.end : Time.hour >= request.start || Time.hour < request.end;
@@ -200,7 +200,7 @@ export default class Taxi {
     const offer = this.offers.find(offer => offer.id === id);
     const model = this.transport.model;
     const vehicle = this.transport.vehicle;
-    if (!this.available || this.state.job || !this.transport.canDepart || !offer || !model || !vehicle || offer.people > model.seats || offer.cargo > model.cargo) return false;
+    if (!this.available || this.state.job || !this.transport.travel.ready || !offer || !model || !vehicle || offer.people > model.seats || offer.cargo > model.cargo) return false;
     const pickup = this.transport.catalog.distance(this.transport.point!, offer.from);
     const delivery = this.transport.catalog.distance(offer.from, offer.to);
     return pickup !== null && delivery !== null && vehicle.fuel >= Math.ceil((pickup + delivery) * model.fuel_use * 100) / 100;
@@ -211,7 +211,7 @@ export default class Taxi {
     const pickup = this.transport.catalog.distance(this.transport.point!, booking.from) ?? 0;
     const delivery = this.transport.catalog.distance(booking.from, booking.to) ?? 0;
     return {
-      minutes: (pickup > 0 ? this.transport.journeyMinutes(model, pickup) : 0) + 3 + this.transport.journeyMinutes(model, delivery),
+      minutes: (pickup > 0 ? this.transport.travel.minutes(model, pickup) : 0) + 3 + this.transport.travel.minutes(model, delivery),
       fuel: Math.ceil((pickup + delivery) * model.fuel_use * 100) / 100,
       income: booking.fare - Math.ceil(booking.fare * (1 - (this.state.shift?.mode === 'own' ? terms.own_share : terms.fleet_share)))
     };
@@ -220,7 +220,7 @@ export default class Taxi {
   public accept(id: number): boolean {
     if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.canAccept(id)) return false;
     const offer = this.offers.find(offer => offer.id === id)!;
-    const minutes = this.transport.journeyMinutes(this.transport.model!, this.transport.catalog.distance(this.transport.point!, offer.from)!);
+    const minutes = this.transport.travel.minutes(this.transport.model!, this.transport.catalog.distance(this.transport.point!, offer.from)!);
     this.state.job = { ...offer, phase: this.transport.point === offer.from ? 'boarding' : 'pickup', pickup_by: this.now + minutes + 15, arrive_by: 0, service: 'ordinary', tip: 0 };
     this.state.offers = [];
     this.state.receipt = null;
@@ -290,14 +290,14 @@ export default class Taxi {
 
   public board(service: TaxiJob['service']): boolean {
     const job = this.state.job;
-    if (!this.waiting || !job || !this.transport.canDepart) return false;
+    if (!this.waiting || !job || !this.transport.travel.ready) return false;
     if ((service === 'help' && job.event !== 'bags') || (service === 'calm' && job.event !== 'anxious') || (service === 'chat' && job.event !== 'talk')) return false;
     this.passengerNPC();
     job.phase = 'riding';
     job.service = service;
     job.tip = service === 'help' ? (window.currentSkillValue('housekeeping') >= 300 ? 300 : 150) : service === 'calm' || service === 'chat' ? 200 : 0;
     const distance = this.transport.catalog.distance(job.from, job.to)!;
-    job.arrive_by = this.now + 3 + this.transport.journeyMinutes(this.transport.model!, distance) + 10;
+    job.arrive_by = this.now + 3 + this.transport.travel.minutes(this.transport.model!, distance) + 10;
     this.wikify(`<<pass ${service === 'help' ? 5 : 3}>>`);
     return this.waitingForRoad;
   }
@@ -386,7 +386,7 @@ export default class Taxi {
   }
 
   public resume(): boolean {
-    if (!this.active || !this.transport.ready || (!this.atDesk && this.transport.core.passage.title !== 'Deadwood Reblooms Transport Menu' && !this.transport.canApproach)) return false;
+    if (!this.active || !this.transport.ready || (!this.atDesk && this.transport.core.passage.title !== 'Deadwood Reblooms Transport Menu' && !this.transport.accessible)) return false;
     const vehicle = this.state.shift!.fleet ?? this.transport.state.vehicles.find(vehicle => vehicle.id === this.state.shift!.vehicle);
     if (!vehicle || vehicle.point !== this.transport.point || vehicle.garage !== null) return false;
     this.transport.state.selected = vehicle.id;

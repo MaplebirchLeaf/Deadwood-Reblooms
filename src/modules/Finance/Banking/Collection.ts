@@ -1,5 +1,5 @@
 import terms from '../../../assets/finance/market/trading.json';
-import type { default as Finance, FinanceState } from '../../Finance';
+import Finance, { type FinanceState } from '../../Finance';
 
 export interface CollectionState {
   amount: number;
@@ -26,10 +26,6 @@ export default class Collection {
 
   private get state(): CollectionState {
     return this.finance.state.collection;
-  }
-
-  private get day(): number {
-    return Math.max(0, Math.floor(Number(Time.days) || 0));
   }
 
   /** 交易跳空与拍卖差额不挤进信用卡额度，也不被下一笔贷款覆盖。 */
@@ -87,7 +83,7 @@ export default class Collection {
     if (!this.canExtend) return false;
     const debt = this.state;
     this.finance.state.bank.balance -= this.extensionFee;
-    debt.due_day = Math.max(this.day, debt.due_day) + 7;
+    debt.due_day = Math.max(Finance.day, debt.due_day) + 7;
     debt.extended = true;
     return true;
   }
@@ -98,7 +94,7 @@ export default class Collection {
   }
 
   public evade(): void {
-    this.state.encounter_day = this.day;
+    this.state.encounter_day = Finance.day;
   }
 
   public surrender(): void {

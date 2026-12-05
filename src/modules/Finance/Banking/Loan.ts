@@ -16,7 +16,7 @@ export default class Loan {
   public get payoff(): number {
     const bank = this.finance.state.bank;
     if (bank.loan_debt <= 0) return 0;
-    return bank.loan_debt + Loan.interest(bank, Finance.currentDay);
+    return bank.loan_debt + Loan.interest(bank, Finance.day);
   }
 
   public business(project: BusinessProject, amount: number, site?: number): FinanceResult {
@@ -38,7 +38,7 @@ export default class Loan {
       Time.hour >= 17
     )
       return 'market-closed';
-    this.finance.market.advance(Finance.currentDay);
+    this.finance.market.advance(Finance.day);
     const shares = Number(count);
     if (!this.finance.market.pledgeLimit(symbol, shares)) return 'insufficient-shares';
     return this.open(amount, 30, undefined, { symbol, shares });
@@ -66,9 +66,9 @@ export default class Loan {
     bank.loan_term = product.days;
     const growth = Math.pow(1 + product.weeklyRate, Math.ceil(product.days / 7));
     bank.loan_payment = Math.ceil((value * product.weeklyRate * growth) / (growth - 1));
-    bank.loan_due_day = Finance.currentDay + days;
-    bank.loan_next_payment_day = Math.min(Finance.currentDay + 7, bank.loan_due_day);
-    bank.loan_interest_last_day = Finance.currentDay;
+    bank.loan_due_day = Finance.day + days;
+    bank.loan_next_payment_day = Math.min(Finance.day + 7, bank.loan_due_day);
+    bank.loan_interest_last_day = Finance.day;
     bank.loan_missed_payments = 0;
     bank.loan_project = funding?.project ?? null;
     bank.loan_pledge = pledge ?? null;
@@ -82,7 +82,7 @@ export default class Loan {
     const value = Finance.toPennies(amount);
     if (value == null) return 'invalid-amount';
     // 提前还款时结清已经使用的天数，防止周扣款日前全额还款变成无息贷款。
-    const day = Finance.currentDay;
+    const day = Finance.day;
     const payoff = this.payoff;
     const interest = payoff - bank.loan_debt;
     const payment = Math.min(value, payoff);

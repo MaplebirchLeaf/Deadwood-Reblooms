@@ -55,8 +55,9 @@ export default class Insurance {
     return Time.weekDay >= 2 && Time.weekDay <= 6 && Time.hour >= 9 && Time.hour < 17;
   }
 
-  private get atDesk(): boolean {
-    return this.open && V.passage === 'Deadwood Reblooms Insurance Office' && !V.replayScene && !V.statFreeze && !V.frozenValues;
+  private atDesk(product: InsuranceProduct): boolean {
+    const desk = product === 'rental' || product === 'medical' ? 'Deadwood Reblooms Insurance Office' : 'Deadwood Reblooms Business Insurance';
+    return this.open && V.passage === desk && !V.replayScene && !V.statFreeze && !V.frozenValues;
   }
 
   private get state(): InsuranceState {
@@ -131,7 +132,7 @@ export default class Insurance {
 
   public premium(product: InsuranceProduct, subject: string): number {
     const config = this.plan(product, subject);
-    return config.premium || Math.ceil((this.finance.realEstate.rentalRepairCost(subject) * config.premium_rate) / 100);
+    return config.premium || Math.ceil((this.finance.realEstate.rental.damage(subject) * config.premium_rate) / 100);
   }
 
   public status(product: InsuranceProduct, subject: string): Result {
@@ -149,9 +150,9 @@ export default class Insurance {
     }
     if (product === 'rental') {
       const estate = this.finance.realEstate;
-      if (!estate.owns(subject) || estate.isFrozen(subject)) return 'unavailable';
+      if (!estate.owns(subject) || estate.config(subject)?.tenure || estate.isFrozen(subject)) return 'unavailable';
       const property = estate.managementFor(subject);
-      if (!property.rented || property.auction_day !== null) return 'unavailable';
+      if (property.auction_day !== null) return 'unavailable';
       return !renewing && property.rental_issue?.type === 'leak' ? 'known-risk' : 'ok';
     }
     const factory = this.factory(subject);
@@ -164,7 +165,7 @@ export default class Insurance {
   }
 
   public buy(product: InsuranceProduct, subject: string): Result {
-    if (!this.atDesk) return 'unavailable';
+    if (!this.atDesk(product)) return 'unavailable';
     const status = this.status(product, subject);
     if (status !== 'ok') return status;
     const premium = this.premium(product, subject);
@@ -201,7 +202,7 @@ export default class Insurance {
   public cancel(product: InsuranceProduct, subject: string): boolean {
     const periods = this.periods(product, subject);
     const policy = periods.at(-1);
-    if (!this.atDesk || !policy || this.today >= policy.start_day) return false;
+    if (!this.atDesk(product) || !policy || this.today >= policy.start_day) return false;
     if (this.usesFactory(product, subject)) {
       const factory = this.factory(subject);
       if (!factory?.owned) return false;
