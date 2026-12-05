@@ -1,0 +1,99 @@
+import type Countryside from '../Countryside';
+import type { BedState } from '../constants/countryside';
+
+type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+interface BedConfig<Crop extends string> {
+  water_days: number;
+  farm_irrigation?: boolean;
+  crops: Record<Crop, { growth_days: number; regrowth_days: number; harvest_yield: Record<Season, number> }>;
+}
+
+export default abstract class Beds<Crop extends string> {
+  protected constructor(
+    protected readonly countryside: Countryside,
+    public readonly config: BedConfig<Crop>,
+    private readonly key: string,
+    private readonly passage: string
+  ) {}
+
+  public abstract get state(): BedState<Crop>;
+  public abstract get available(): boolean;
+
+  public preInit(): void {
+    this.countryside.core.dynamic.regTimeEvent('onDay', `:deadwood-reblooms-${this.key}-growth`, {
+      exact: true,
+      action: () => this.advance()
+    });
+  }
+
+  protected get farmWorkOpen(): boolean {
+    const { orchard } = this.countryside;
+    return orchard.canWork && !orchard.farmInterrupted && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
+  }
+
+  public get canWork(): boolean {
+    return this.available && this.farmWorkOpen;
+  }
+
+  protected get atBeds(): boolean {
+    return this.countryside.core.passage.title === this.passage && this.canWork;
+  }
+
+  private get watered(): boolean {
+    return Weather.precipitation === 'rain' || (!!this.config.farm_irrigation && this.countryside.orchard.irrigated);
+  }
+
+  public advance(): void {
+    if (V.replayScene || V.statFreeze || !this.available) return;
+    const state = this.state;
+    const today = Math.floor(Time.date.timeStamp / 86400);
+    const irrigation_since = this.config.farm_irrigation ? this.countryside.orchard.state.irrigation_since : -1;
+    if (state.day < 0 || state.plots.every(plant => plant === null)) state.day = today;
+    if (state.day > today) return;
+    while (state.day < today) {
+      const midnight = (state.day + 1) * 86400;
+      const irrigated = irrigation_since >= 0 && irrigation_since < midnight;
+      const season = Time.getSeason(new window.DateTime(midnight).addHours(-12)) as Season;
+      for (const plant of state.plots) {
+        if (!plant) continue;
+        if (irrigated) plant.water = this.config.water_days;
+        if (!plant.water) continue;
+        plant.water--;
+        // 收成留在地里，采完才开始长下一批。
+        if (!plant.ripe && --plant.growth_left === 0) plant.ripe = this.config.crops[plant.type].harvest_yield[season];
+      }
+      state.day++;
+    }
+    if (this.watered) {
+      for (const plant of state.plots) if (plant) plant.water = this.config.water_days;
+    }
+  }
+
+  protected sow(index: number, type: Crop): boolean {
+    if (!this.atBeds || this.state.plots[index] !== null || !setup.foodstuff[type]) return false;
+    this.advance();
+    this.state.plots[index] = { type, growth_left: this.config.crops[type].growth_days, water: this.watered ? this.config.water_days : 0, ripe: 0 };
+    return true;
+  }
+
+  public water(index: number): boolean {
+    if (!this.atBeds) return false;
+    this.advance();
+    const plant = this.state.plots[index];
+    if (!plant || plant.water || plant.ripe) return false;
+    plant.water = this.config.water_days;
+    return true;
+  }
+
+  protected pick(index: number): { type: Crop; amount: number } | null {
+    if (!this.atBeds) return null;
+    this.advance();
+    const plant = this.state.plots[index];
+    if (!plant?.ripe) return null;
+    const crop = { type: plant.type, amount: plant.ripe };
+    plant.ripe = 0;
+    plant.growth_left = this.config.crops[plant.type].regrowth_days;
+    return crop;
+  }
+}

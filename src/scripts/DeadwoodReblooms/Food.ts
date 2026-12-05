@@ -24,6 +24,19 @@ export default class Food {
   private static catalog(core: typeof maplebirch): void {
     const { fishing, foodstuff } = core.tool.patch;
     const chinese = core.Language === 'CN';
+    const blueberry = chinese ? '蓝莓' : 'blueberry';
+    foodstuff.add('deadwood_reblooms_blueberry', {
+      name: blueberry,
+      singular: blueberry,
+      plural: chinese ? blueberry : 'blueberries',
+      icon: 'deadwood-reblooms-blueberry.png',
+      category: 'fruit',
+      kitchen_item_type_icon: 'recipe-fruit.png',
+      prop_folder: 'tending',
+      shop: { sell_price: 65, available_in: ['supermarket'], stall_size: 'small' },
+      is_fishing_bait: true,
+      food: { tags: [], nutrition: { satiety: 3, hydration: 5, portable: true } }
+    });
     const fruit = chinese ? '榅桲' : 'quince';
     const jam = chinese ? '榅桲果酱' : 'quince jam';
     foodstuff.add('quince', {

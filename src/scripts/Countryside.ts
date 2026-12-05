@@ -3,11 +3,13 @@ import Brewing from './Countryside/Brewing';
 import Kitchen from './Countryside/Kitchen';
 import LakeMason from './Countryside/LakeMason';
 import Orchard from './Countryside/Orchard';
+import Planting from './Countryside/Planting';
 
 export default function Countryside(maplebirch: typeof window.maplebirch): void {
   Phone(maplebirch);
   Kitchen(maplebirch);
   Orchard(maplebirch);
+  Planting(maplebirch);
   Brewing(maplebirch);
   maplebirch.tool.patch.traits.add({
     title: 'Knowledge Traits',
@@ -33,7 +35,7 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
       'Farm Work': [
         {
           srcmatch: /<<gardenicon\s+["']plot["']>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Fields\]\]>>)/,
-          applybefore: '<<deadwood-reblooms-farm-apiary-link>>',
+          applybefore: '<<deadwood-reblooms-planting-links>>',
           expected: 1
         }
       ]

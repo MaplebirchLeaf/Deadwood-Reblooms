@@ -1,20 +1,4 @@
 :: Deadwood Reblooms Farm Apiary Widgets [widget]
-<<widget 'deadwood-reblooms-farm-apiary-link'>>
-  <<set _apiary to maplebirch.get('Countryside')?.apiary>>
-  <<if _apiary?.canAsk>>
-    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
-      <<if maplebirch.get('Countryside')?.apiary.ask()>><<pass 5>><</if>>
-    <</lanLink>><br>
-  <<elseif _apiary?.canVisit>>
-    <<icon 'countryside/apiary.png'>>
-    <<if _args[0] is 'orchard'>>
-      <<lanLink ['Go to the hives (0:02)', '去蜂箱边 (0:02)'] 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>>
-    <<else>>
-      <<lanLink `_apiary.state.hives.length ? ['Check the hives', '去看蜂箱'] : ['Go to the hedge', '去树篱边']` 'Deadwood Reblooms Farm Apiary'>><</lanLink>>
-    <</if>><br>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-farm-apiary-work'>>
   <<farm_count _args[0]>><<tending 1>><<pass _args[0]>>
 <</widget>>
@@ -100,7 +84,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Farm Apiary
-<<set $location to 'alex_farm', $outside to 1, $bus to 'farm'>><<effects>><<farm_work_update>>
+<<set $location to 'alex_farm', $outside to 1, $bus to $farm?.woodland gte 1 ? 'woodland' : 'farm'>><<effects>><<farm_work_update>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <<elseif $stress gte $stressmax>>
@@ -113,7 +97,7 @@
 <</if>>
 <<if _apiary?.canVisit>>
   <<if !_apiary.state.hives.length>>
-    <<lanSwitch 'There’s room for a hive by the hedge. Alex told you to leave enough space to get the barrow past, and to face the hive away from the chicken coop.' '树篱旁正好能放一只蜂箱。艾利克斯交代过，得留条道让手推车过去，箱口也别朝着鸡舍。'>><br><br>
+    <<lanSwitch 'The trees give way to a sunny patch of grass. Alex pointed it out from the yard. There’s room for a hive here, well clear of the path.' '林子边有块向阳的草地，就是艾利克斯在院子里指给你看的地方。蜂箱放在这儿正好，也不挡路。'>><br><br>
     <<if _apiary.hasComb>>
       <<lanSwitch 'A bit of wax from your wild honeycomb might help the bees find the new box.' '你带了野蜂巢。挑一点蜂蜡做引子，新箱也能早些引来蜂群。'>><br><br>
     <</if>>
@@ -126,9 +110,9 @@
     <</if>>
   <<else>>
     <<if _apiary.state.flowers>>
-      <<lanSwitch 'The hedge shelters the hives. Wildflowers line the path back to the yard.' '蜂箱靠着树篱避风。沿着野花丛边的小路就能回到院子。'>>
+      <<lanSwitch 'Wildflowers grow between the hives and the hedge. Beyond them, the path winds back into the trees.' '蜂箱和篱笆之间长满了野花。小路从花丛旁拐进林子。'>>
     <<else>>
-      <<lanSwitch 'The hive stands by the hedge, clear of the path to the chicken coop.' '蜂箱立在树篱边，让开了通往鸡舍的小路。'>>
+      <<lanSwitch 'The hive stands where the trees give way to grass. Its entrance faces the hedge.' '蜂箱立在林边的草地上，箱口朝着篱笆。'>>
     <</if>>
     <<deadwood-reblooms-farm-apiary-view>>
     <<if _apiary.canHarvest('all')>>
@@ -145,10 +129,12 @@
     <</if>>
     <br>
   <</if>>
-  <<if maplebirch.get('Countryside').orchard.available('farm')>>
-    <<deadwood-reblooms-orchard-entry 'farm'>>
-  <</if>>
+  <<deadwood-reblooms-planting-links>>
 <<else>>
   <<lanSwitch 'You leave the hives alone for now.' '你暂时不去动蜂箱。'>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Back to the farmyard', '回农场院子'] 'Farm Work'>><</lanLink>>
+<br><<getouticon>><<if $farm?.woodland gte 1>>
+  <<lanLink ['Woodland (0:02)', '林地 (0:02)'] 'Farm Woodland'>><<pass 2>><</lanLink>>
+<<else>>
+  <<lanLink ['Farmyard (0:02)', '农场院子 (0:02)'] 'Farm Work'>><<pass 2>><</lanLink>>
+<</if>>

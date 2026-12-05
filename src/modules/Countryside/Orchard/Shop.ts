@@ -25,7 +25,7 @@ export default class Shop {
   }
 
   public get canOrder(): boolean {
-    return this.open && this.status !== 'pending' && (this.orchard.state.order_day < 0 || Time.days - this.orchard.state.order_day >= trade.orderInterval);
+    return this.open && this.status !== 'pending' && (this.orchard.state.order_day < 0 || Time.days - this.orchard.state.order_day >= trade.order_interval);
   }
 
   public get status(): 'pending' | 'fulfilled' | 'cancelled' | 'late' | null {
@@ -34,7 +34,7 @@ export default class Shop {
   }
 
   public get quantity(): number {
-    return this.orchard.state.orders_completed ? Math.max(1, Math.floor(trade.repeatQuantity * (Time.season === 'winter' ? trade.winterOrderMultiplier : 1))) : trade.trialQuantity;
+    return this.orchard.state.orders_completed ? Math.max(1, Math.floor(trade.repeat_quantity * (Time.season === 'winter' ? trade.winter_order_multiplier : 1))) : trade.trial_quantity;
   }
 
   public order(type: 'lemon' | 'orange'): boolean {
@@ -44,8 +44,8 @@ export default class Shop {
     this.orchard.state.order = {
       type,
       amount: this.quantity,
-      price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)),
-      deadline: Time.days + trade.orderDays,
+      price: Math.max(1, Math.floor(price * trade.bulk_price_multiplier)),
+      deadline: Time.days + trade.order_days,
       status: 'pending'
     };
     this.orchard.state.order_day = Time.days;
@@ -64,7 +64,7 @@ export default class Shop {
     order.status = 'fulfilled';
     state.orders_completed++;
     state.last_supply_day = Time.days;
-    state.restock_credit = trade.restockDiscount;
+    state.restock_credit = trade.restock_discount;
     this.orchard.market.record(order.type, order.amount, income, 'shop');
     if ([...state.temple, ...state.farm, ...state.shrine].some(tree => tree?.species === order.type && tree.harvests > 0))
       this.orchard.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Orchard Supply">>');
@@ -73,7 +73,7 @@ export default class Shop {
   }
 
   public get extraSales(): number {
-    return this.orchard.state.last_supply_day >= 0 && Time.days - this.orchard.state.last_supply_day <= trade.orderInterval ? trade.freshSupplyWeeklySales : 0;
+    return this.orchard.state.last_supply_day >= 0 && Time.days - this.orchard.state.last_supply_day <= trade.order_interval ? trade.fresh_supply_weekly_sales : 0;
   }
 
   public get canShare(): boolean {

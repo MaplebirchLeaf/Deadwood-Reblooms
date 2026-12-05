@@ -1,0 +1,91 @@
+:: Deadwood Reblooms Berry Widgets [widget]
+<<widget 'deadwood-reblooms-berry-bed'>>
+  <<set _berry_index to _args[0]>>
+  <<set _berry_plant to _berries.state.plots[_berry_index]>>
+  <<capture _berry_index>>
+    <span class='gold'><<lanSwitch 'Bed ' '第 '>> <<= _berry_index + 1>><<lanSwitch '' ' 畦'>></span>
+    <<if !_berry_plant>>
+      · <<lanSwitch 'Empty' '空地'>>
+      <<if !_berries.state.known.length>>
+        <br><<lanSwitch 'You can save seeds from berries you pick or buy.' '采到或买到浆果时，可以留些种子。'>>
+      <<elseif _berries.canWork>>
+        <<if !_berries.state.known.includes(_berry_seed)>><<set _berry_seed to _berries.state.known[0]>><</if>>
+        <<set _berry_seeds to Object.fromEntries(_berries.state.known.map(type => [setup.foodstuff[type].singular, type]))>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <label><<lanSwitch 'Seeds ' '种子 '>><<listbox '_berry_seed' autoselect>><<optionsfrom _berry_seeds>><</listbox>></label>
+          <<lanLink ['Sow (0:10)', '播种 (0:10)'] 'Deadwood Reblooms Berry Patch'>>
+            <<if _berries.plant(_berry_index, _berry_seed)>><<deadwood-reblooms-bed-work 10 true>><</if>>
+          <</lanLink>>
+        </div>
+      <</if>>
+    <<else>>
+      · <<foodstufficon _berry_plant.type>> <<recipe_name _berry_plant.type 'cap'>><br>
+      <<deadwood-reblooms-bed-status _berry_plant>>
+      <<if _berries.canWork>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<if _berry_plant.ripe>>
+            <<icon 'orchard/harvest.png'>><<lanLink ['Pick (0:05)', '采摘 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
+              <<if _berries.harvest(_berry_index)>><<deadwood-reblooms-bed-work 5 true>><</if>>
+            <</lanLink>>
+          <<else>>
+            <<if !_berry_plant.water>>
+              <<gardenicon 'water'>><<lanLink ['Water (0:05)', '浇水 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
+                <<if _berries.water(_berry_index)>><<deadwood-reblooms-bed-work 5>><</if>>
+              <</lanLink>> |
+            <</if>>
+            <<icon 'dig.png'>><<linkreplace `lanSwitch('Uproot', '拔除')`>>
+              <<lanLink ['Pull it out (0:05)', '确认拔除 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
+                <<if _berries.remove(_berry_index)>><<deadwood-reblooms-bed-work 5>><</if>>
+              <</lanLink>>
+            <</linkreplace>>
+          <</if>>
+        </div>
+      <</if>>
+    <</if>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Berry Patch
+<<set $outside to 1, $location to 'alex_farm', $bus to 'farm_fields'>><<farm_work_update>><<effects>>
+<<set _berry_countryside to maplebirch.get('Countryside')>>
+<<set _berries to _berry_countryside?.berries>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<<elseif $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<<elseif !_berries?.available or _berry_countryside.orchard.farmInterrupted>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<</if>>
+<<lanSwitch 'The berry beds sit along the fence. An empty basket rests on the lid of a wooden crate.' '几畦浆果沿着围栏排开。木箱盖上搁着一只空果篮。'>>
+<<deadwood-reblooms-bed-map 'berries'>>
+
+<<set _berry_keys to Object.keys(_berries.config.crops).filter(type => _berries.state.crate[type] or _berry_countryside.inventory.available(type) gte 1)>>
+<<if _berry_keys.length>>
+  <br><span class='gold'><<lanSwitch 'Berry crate' '浆果箱'>></span><br>
+    <<for _berry_kind range _berry_keys>>
+      <<capture _berry_kind>>
+        <<set _berry_stored to _berries.state.crate[_berry_kind] ?? 0>>
+        <<set _berry_carried to Math.floor(_berry_countryside.inventory.available(_berry_kind))>>
+        <div class='deadwood-reblooms-berry-crate'>
+          <<foodstufficon _berry_kind>> <<recipe_name _berry_kind 'cap'>>
+          · <<lanSwitch 'In the crate ' '箱中 '>> <<= _berry_stored>>
+          · <<lanSwitch 'On hand ' '可存入 '>> <<= _berry_carried>>
+          <<if _berries.canWork>>
+            <<if _berry_stored gt 0>>
+              | <<lanLink ['Take one', '取一份'] 'Deadwood Reblooms Berry Patch'>><<run _berries.move(_berry_kind, false, 1)>><</lanLink>>
+            <</if>>
+            <<if _berry_stored gt 1>>
+              | <<lanLink ['Take all', '全取'] 'Deadwood Reblooms Berry Patch'>><<run _berries.move(_berry_kind, false)>><</lanLink>>
+            <</if>>
+            <<if _berry_carried gt 0>>
+              | <<lanLink ['Store all', '全存'] 'Deadwood Reblooms Berry Patch'>><<run _berries.move(_berry_kind, true)>><</lanLink>>
+            <</if>>
+          <</if>>
+        </div>
+      <</capture>>
+    <</for>>
+<</if>>
+
+<br><<getouticon>><<lanLink ['Fruit garden (0:01)', '果圃 (0:01)'] 'Deadwood Reblooms Orchard'>>
+  <<set $Countryside.orchard.site to 'farm'>><<pass 1>>
+<</lanLink>>

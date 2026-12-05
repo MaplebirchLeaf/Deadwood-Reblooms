@@ -1,12 +1,10 @@
 import OrchardView from './Orchard/View';
-import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
   const stallStock = (key: string) => `maplebirch.get('Countryside').inventory.available(${key})`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-farm-orchard-plan', passage: 'Farm Upgrades' },
-    { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },
+    { widget: 'deadwood-reblooms-farm-upgrades', passage: 'Farm Upgrades' },
     { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
     { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' },
     { widget: 'deadwood-reblooms-orchard-freight-links', passage: ['Docks', 'Deadwood Reblooms Transport Menu'] }
@@ -41,15 +39,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         // 在神殿花园的普通离开选项前追加果园入口。
         {
           srcmatch: /<<wolficon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Temple\]\]>>)/,
-          applybefore: "<<deadwood-reblooms-orchard-entry 'temple'>>",
-          expected: 1
-        }
-      ],
-      'Farm Fields': [
-        // 原版农田说明结束后才显示果园入口，与农田的耕作信息分开。
-        {
-          srcmatch: /<<getouticon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Work\]\]>>)/,
-          applybefore: "<<deadwood-reblooms-orchard-entry 'farm'>>",
+          applybefore: '<<deadwood-reblooms-planting-links>>',
           expected: 1
         }
       ]
@@ -91,25 +81,6 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-
-  // 原版采摘、入库和神殿帮工都可以留种。花园摘的水果不进玩家库存。
-  for (const name of ['tending_pick', 'tending_give', 'tending_text'] as const) {
-    maplebirch.tool.wrap(name, function (next) {
-      const garden = name === 'tending_text';
-      const type = garden ? T.fruit : this.args[0];
-      const before = typeof type === 'string' && !garden ? (V.foodstuff?.[type]?.amount ?? 0) : 0;
-      const result = next();
-      if (typeof type !== 'string' || (garden ? maplebirch.passage.title !== 'Temple Garden Work' : (V.foodstuff?.[type]?.amount ?? 0) <= before)) return result;
-      const seed = type === 'blood_lemon' ? 'lemon' : type;
-      if (!maplebirch.get('Countryside')?.orchard.discover(seed, 'fruit')) return result;
-      const data = species[seed as OrchardSpecies];
-      const text = document.createElement('span');
-      text.className = 'gold';
-      text.textContent = lanSwitch(' You save the seeds for the orchard.', ` 你留下了${data.name[1]}种子。`);
-      this.output.append(text);
-      return result;
-    });
-  }
 
   // 由框架安排宏的安装时机，并把返回的地图节点插入输出。
   maplebirch.tool.defineS('deadwood-reblooms-orchard-map', () => {

@@ -1,0 +1,45 @@
+:: Deadwood Reblooms Planting Widgets [widget]
+<<widget 'deadwood-reblooms-planting-links'>>
+  <<set _countryside to maplebirch.get('Countryside')>>
+  <<if !_countryside>><<exit>><</if>>
+  <<if $passage is 'Farm Woodland' and _countryside.mushrooms.canWork>>
+    <<icon 'countryside/mushroom-log.png'>><<lanLink ['Mushroom beds (0:02)', '菌床 (0:02)'] 'Deadwood Reblooms Mushroom Beds'>><<pass 2>><</lanLink>><br>
+  <</if>>
+  <<set _apiary to _countryside.apiary>>
+  <<if _apiary.canAsk>>
+    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
+      <<if maplebirch.get('Countryside').apiary.ask()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <<elseif _apiary.canVisit and (['Farm Woodland', 'Deadwood Reblooms Orchard'].includes($passage) or ($passage is 'Farm Work' and !$farm?.woodland))>>
+    <<set _hive_label to _apiary.state.hives.length ? ['Check the hives (0:02)', '去看蜂箱 (0:02)'] : ['Clearing at the edge of the wood (0:02)', '林缘空地 (0:02)']>>
+    <<icon 'countryside/apiary.png'>><<lanLink _hive_label 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>><br>
+  <</if>>
+  <<if ['Farm Work', 'Temple Garden', 'Deadwood Reblooms Farm Apiary'].includes($passage) and $stress lt $stressmax>>
+    <<set _orchard_site to $passage is 'Temple Garden' ? 'temple' : 'farm'>>
+    <<capture _orchard_site>>
+      <<if _orchard_site is 'temple' and _countryside.orchard.ready('temple')>>
+        <<icon 'orchard/orchard.png'>><<lanLink ['Follow the monk beyond the flower beds', '跟随神殿成员走到花圃后面'] 'Deadwood Reblooms Orchard Opening'>>
+          <<set $Countryside.orchard.site to 'temple'>>
+        <</lanLink>><br>
+      <<elseif (_orchard_site is 'temple' or !_countryside.orchard.farmInterrupted) and _countryside.orchard.available(_orchard_site) and $exposed lte 0>>
+        <<set _orchard_label to _orchard_site is 'farm' ? ['Fruit garden (0:02)', '果圃 (0:02)'] : ['Orchard (0:02)', '果园 (0:02)']>>
+        <<icon 'orchard/orchard.png'>><<lanLink _orchard_label 'Deadwood Reblooms Orchard'>>
+          <<set $Countryside.orchard.site to _orchard_site>><<pass 2>>
+        <</lanLink>><br>
+      <</if>>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-bed-status'>>
+  <<if _args[0].ripe>>
+    <span class='green'><<lanSwitch 'Ready' '已成熟'>> × <<= _args[0].ripe>></span>
+  <<else>>
+    <<if !_args[0].water>><span class='purple'><<lanSwitch 'Dry' '干了'>></span> · <</if>>
+    <<lanSwitch 'Days to ripen ' '还需 '>><<= _args[0].growth_left>><<lanSwitch '' ' 天'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-bed-work'>>
+  <<farm_count _args[0]>><<if _args[1]>><<tending 1>><</if>><<tiredness 1>><<pass _args[0]>>
+<</widget>>

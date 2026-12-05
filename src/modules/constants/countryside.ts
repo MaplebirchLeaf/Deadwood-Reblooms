@@ -1,9 +1,10 @@
 import type { PartnershipState } from '../Finance/Partnership';
 import type { OrchardStaffState } from '../Countryside/Orchard/Staff';
 import type { WineryState } from '../Countryside/Orchard/Winery';
-import type { orchardSites, OrchardSpecies, OrchardFruit } from '../Countryside/Orchard/Species';
+import type { orchard_sites, OrchardSpecies, OrchardFruit } from '../Countryside/Orchard/Species';
+import type berryConfig from '../../assets/countryside/berries.json';
 
-export type OrchardSite = keyof typeof orchardSites;
+export type OrchardSite = keyof typeof orchard_sites;
 export type OrchardTool = 'plant' | 'water' | 'fertiliser' | 'harvest' | 'shovel';
 
 export interface OrchardTree {
@@ -151,8 +152,35 @@ export interface CafeOrder {
 
 export type SupplyOrder = NonNullable<OrchardState['order'] | OrchardState['farm_contract']> | CafeOrder;
 
+export type Berry = keyof typeof berryConfig.crops;
+
+export interface BedPlant<Crop extends string> {
+  type: Crop;
+  growth_left: number;
+  water: number;
+  ripe: number;
+}
+
+export interface BedState<Crop extends string> {
+  day: number;
+  plots: (BedPlant<Crop> | null)[];
+}
+
+export interface BerryState extends BedState<Berry> {
+  selected: number;
+  known: Berry[];
+  crate: Partial<Record<Berry, number>>;
+}
+
+export interface MushroomState extends BedState<'mushroom'> {
+  found: boolean;
+  learned: boolean;
+}
+
 export interface CountrysideState {
   orchard: OrchardState;
+  berries: BerryState;
+  mushrooms: MushroomState;
   apiary?: ApiaryState;
   cafe_order?: CafeOrder;
 }

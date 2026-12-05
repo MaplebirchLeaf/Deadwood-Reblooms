@@ -19,7 +19,23 @@
   <</if>>
 <</silently>><</widget>>
 
-<<widget 'deadwood-reblooms-farm-projects-link'>>
+<<widget 'deadwood-reblooms-farm-upgrades'>>
+  <<set _orchard_plan to maplebirch.get('Countryside')?.orchard>>
+  <<if _orchard_plan and $farm_stage gte 7 and !_orchard_plan.state.unlocked.farm and !_orchard_plan.farmInterrupted
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<lanSwitch 'A sketch lies on the desk. Alex has pencilled in a few trees along the hedge, just beyond the fields.' '桌上摊着一张草图。田地外的树篱边，艾利克斯用铅笔画了几棵树。'>><br>
+    <<if _orchard_plan.ready('farm')>>
+      <<farmicon 'alexdesk'>><<lanLink ['Talk about the fruit trees', '谈谈篱笆边的果树'] 'Deadwood Reblooms Orchard Opening'>>
+        <<set $Countryside.orchard.site to 'farm'>>
+      <</lanLink>><br>
+    <</if>><br>
+  <</if>>
+  <<set _mushrooms to maplebirch.get('Countryside')?.mushrooms>>
+  <<if _mushrooms?.canAsk>>
+    <<foodstufficon 'mushroom'>><<lanLink ['Ask Alex about growing mushrooms (0:05)', '问艾利克斯怎么养蘑菇 (0:05)'] 'Deadwood Reblooms Mushroom Lesson'>>
+      <<if _mushrooms.learn()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <</if>>
   <<set $_menu to document.querySelector('#passage-content a[data-passage="Farm Alex Bedroom"]')>>
   <<if $Countryside?.orchard?.projects and $farm_stage gte 7 and !$statFreeze and !$replayScene
     and $_menu>>

@@ -10,16 +10,30 @@ Clear orchard land by day while properly dressed, with one arm free and stress b
 | <span class="blue">Alex's farm</span>               | Clear all 9 original fields, then ask during daytime paperwork                             | One plot per fruit tree species, cleared individually |
 | <span class="blue">Behind Darkfeather Shrine</span> | Meet Tsukihan, <span class="pink">reach 10 affection</span> and check the yard for 10 mins | 2 fixed (mature apple and plum trees)                 |
 
-- Once all nine fields are clear, **Talk about the fruit trees** at Alex's desk while Alex is doing paperwork. Enter the orchard through **Fields** and clear the tree plots one by one. You can work for 40 minutes at a time and come back to finish a plot another day.
+- Once all nine fields are clear, **Talk about the fruit trees** at Alex's desk during paperwork. In the farmyard, the **Fruit garden** is beside **Fields**. Clear each tree plot in 40-minute stretches and come back another day to finish.
 - You save seeds the first time you pick or buy fruit you can grow. Look for apples, pears and lemons in the forest, and peaches and plums in the farm woodland. The supermarket stocks oranges, cherries and limes. You can also save seeds when asked to pick fruit in the temple garden. Blood lemons give lemon seeds.
 - Alex gives you **quince seeds** and a jam recipe when you agree to open the orchard. After clearing the first tree plot, ask Alex for **apricot stones** in the orchard to get them and the juice recipe. Once you've saved a seed variety, you can sow it as often as you like.
 - **Growth and watering**: Most trees mature in 28 watered days (cherry 26, lime 31), then bear 1 batch every 7 watered days (up to 3 stored). Irrigating all 9 fields <span class="green">auto-waters the farm orchard</span>, and Tsukihan tends the shrine trees while active.
 - **Fertiliser and blood lemons**: Fertiliser lasts 30 days to speed young growth, and C-grade plant care boosts mature yield. Lemons formed <span class="red">on a blood moon</span> become **<span class="purple">blood lemons</span>**, so harvest full trees beforehand.
 
+**Berries**
+
+You save seeds the first time you pick or buy each berry. Select a plot in the fruit garden's **Berry beds** to sow, water or pick. The plot shows how many berries are ripe. You can sow and pick in every season. Picked berries go in the crate by the beds. Take them out when you like. You can also store berries from your food stock, except those set aside for orders.
+
+| Berry      | Source                                          | Peak season |
+| ---------- | ----------------------------------------------- | ----------- |
+| Strawberry | Forage in the farm woodland                     | Spring      |
+| Blackberry | The thicket off the residential alleyways       | Autumn      |
+| Blueberry  | The supermarket fruit shelves, restocked weekly | Summer      |
+
+**Mushroom beds**
+
+After picking an ordinary mushroom, ask Alex about growing them at the desk. Follow the woodland path to the **Mushroom beds**. Use one mushroom to start growing them on the log in the shade. Water the log when it dries. The first crop needs 6 damp days, with 4 between later crops. Autumn gives the largest harvest. Picked mushrooms go straight into your food stock, and truffles can still be foraged in the woodland.
+
 **Beekeeping**
 
-- **Setting up hives**: After helping at the farm, ask Alex about bees (<span class="gold">£15</span>). Wild honeycomb wax attracts a swarm sooner, clearing brambles for wildflowers speeds honey production, and once the first hive fills you can add a second hive for <span class="gold">£15</span>.
-- **Harvesting and seasons**: Collect 50 spoonfuls (~4 days to refill) or 90 (~8 days), with wildflowers cutting 1 day. <span class="red">Production pauses in autumn/winter and in wet or freezing weather</span>, while established colonies <span class="green">boost spring fruit set</span>.
+- **Setting up hives**: Ask Alex about bees during paperwork or a break. The hives sit on the sunny edge of the wood. Walk there from the fruit garden or woodland, or from the yard before the woodland opens. The first hive costs <span class="gold">£15</span>. Wild honeycomb wax draws a swarm sooner. Clear the hedge for wildflowers, then split the colony once the first hive fills. A second box costs <span class="gold">£15</span>.
+- **Harvesting and seasons**: Collect 50 spoonfuls (~4 days to refill) or 90 (~8 days), with wildflowers cutting 1 day. <span class="red">Honey production pauses in autumn and winter. Leave the boxes shut in wet or freezing weather</span>, while established colonies <span class="green">boost spring fruit set</span>.
 
 **Fruit sales and orchard winemaking**
 

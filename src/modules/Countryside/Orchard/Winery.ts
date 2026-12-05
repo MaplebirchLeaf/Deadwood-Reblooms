@@ -44,9 +44,9 @@ export interface WineryState {
       started: number;
       supplied: number;
       expenses: number;
-      bottling: keyof typeof terms.automationStatus;
-      brewing: keyof typeof terms.automationStatus;
-      delivery: keyof typeof terms.automationStatus;
+      bottling: keyof typeof terms.automation_status;
+      brewing: keyof typeof terms.automation_status;
+      delivery: keyof typeof terms.automation_status;
     };
   };
 }
@@ -88,17 +88,17 @@ export default class Winery {
   }
 
   public get skilled(): boolean {
-    return this.state.produced >= terms.skilledProduced && (this.state.supplied >= terms.skilledSupplied || this.state.sold >= terms.skilledSold);
+    return this.state.produced >= terms.skilled_produced && (this.state.supplied >= terms.skilled_supplied || this.state.sold >= terms.skilled_sold);
   }
 
   public get bottleMinutes(): number {
-    return this.skilled ? terms.skilledBottleMinutes : terms.bottleMinutes;
+    return this.skilled ? terms.skilled_bottle_minutes : terms.bottle_minutes;
   }
 
   /** 限额按日历午夜重置，不跟随进园或领货次数。 */
   public get saleRemaining(): number {
     const day = Math.floor(Time.date.timeStamp / 86400);
-    return Math.max(0, terms.saleDailyLimit - (this.state.sold_day === day ? this.state.sold_today : 0));
+    return Math.max(0, terms.sale_daily_limit - (this.state.sold_day === day ? this.state.sold_today : 0));
   }
 
   public get shopStock(): number {
@@ -114,7 +114,7 @@ export default class Winery {
       !V.nextPassageCheck &&
       this.orchard.core.passage.title === 'Deadwood Reblooms Orchard Robin Wine' &&
       this.orchard.shop.open &&
-      this.shopStock + terms.shopSupplyQuantity <= terms.shopStockLimit
+      this.shopStock + terms.shop_supply_quantity <= terms.shop_stock_limit
     );
   }
 
@@ -136,11 +136,11 @@ export default class Winery {
 
   private prepare(recipe: WineRecipe, timestamp: number, day: number): boolean {
     const data = terms.recipes.find(item => item.id === recipe);
-    if (!data || this.state.batches.length >= terms.barrelCapacity || this.spareFruit(recipe, day) < terms.fruitPerBatch) return false;
+    if (!data || this.state.batches.length >= terms.barrel_capacity || this.spareFruit(recipe, day) < terms.fruit_per_batch) return false;
     const fruit = V.foodstuff?.[data.fruit];
-    if (!fruit || !this.pay(terms.batchCost)) return false;
-    fruit.amount -= terms.fruitPerBatch;
-    this.state.batches.push({ id: this.state.next_id++, recipe, bottles: terms.bottlesPerBatch, ready_at: timestamp + data.days * 86400 });
+    if (!fruit || !this.pay(terms.batch_cost)) return false;
+    fruit.amount -= terms.fruit_per_batch;
+    this.state.batches.push({ id: this.state.next_id++, recipe, bottles: terms.bottles_per_batch, ready_at: timestamp + data.days * 86400 });
     return true;
   }
 
@@ -154,7 +154,7 @@ export default class Winery {
     const index = this.state.batches.findIndex(batch => batch.id === id && batch.ready_at <= timestamp);
     if (index < 0) return false;
     const batch = this.state.batches[index];
-    const cost = batch.bottles * terms.bottleCost;
+    const cost = batch.bottles * terms.bottle_cost;
     if (!this.pay(cost)) return false;
     this.state.batches.splice(index, 1);
     this.state.stock[batch.recipe] += batch.bottles;
@@ -190,14 +190,14 @@ export default class Winery {
   private deliver(recipe: WineRecipe, fee = 0): boolean {
     const data = terms.recipes.find(item => item.id === recipe);
     const shop = this.orchard.core.get('Romance')?.robin.shop;
-    if (!data || !shop || this.shopStock + terms.shopSupplyQuantity > terms.shopStockLimit || this.state.stock[recipe] - this.state.reserve[recipe] < terms.shopSupplyQuantity) return false;
-    const income = data.wholesale * terms.shopSupplyQuantity;
+    if (!data || !shop || this.shopStock + terms.shop_supply_quantity > terms.shop_stock_limit || this.state.stock[recipe] - this.state.reserve[recipe] < terms.shop_supply_quantity) return false;
+    const income = data.wholesale * terms.shop_supply_quantity;
     // 罗宾资金为英镑，先实际付款，才转移瓶装库存并结算 PC 的便士收入。
     if (!shop.spend(income / 100)) return false;
-    this.state.stock[recipe] -= terms.shopSupplyQuantity;
-    this.state.shop_stock[recipe] += terms.shopSupplyQuantity;
-    this.state.supplied += terms.shopSupplyQuantity;
-    this.recordSale(recipe, terms.shopSupplyQuantity, 'robin', fee);
+    this.state.stock[recipe] -= terms.shop_supply_quantity;
+    this.state.shop_stock[recipe] += terms.shop_supply_quantity;
+    this.state.supplied += terms.shop_supply_quantity;
+    this.recordSale(recipe, terms.shop_supply_quantity, 'robin', fee);
     return true;
   }
 
@@ -206,7 +206,7 @@ export default class Winery {
     if (!V.Countryside?.orchard?.winery || !this.state.installed || !this.state.automation.installed || V.statFreeze || V.replayScene || !Number.isInteger(day)) return;
     const line = this.state.automation;
     const today = Math.floor(Time.date.timeStamp / 86400);
-    const shift = day * 86400 + terms.automationHour * 3600;
+    const shift = day * 86400 + terms.automation_hour * 3600;
     if (day > today || shift > timestamp || shift < line.ready_at || day < line.day) return;
     if (line.report.day !== day) {
       line.report = {
@@ -243,8 +243,8 @@ export default class Winery {
         if (line.recipe) {
           report.brewing = 'full';
           const gameDay = Math.floor((shift - Time.startDate.timeStamp) / 86400);
-          while (this.state.batches.length < terms.barrelCapacity) {
-            if (this.spareFruit(line.recipe, gameDay) < terms.fruitPerBatch) {
+          while (this.state.batches.length < terms.barrel_capacity) {
+            if (this.spareFruit(line.recipe, gameDay) < terms.fruit_per_batch) {
               report.brewing = 'fruit';
               break;
             }
@@ -263,23 +263,23 @@ export default class Winery {
       const robin = this.orchard.core.get('Romance')?.robin;
       if (stopped) report.delivery = stopped;
       else if (!this.state.shop_enabled || !V.Romance?.robin?.shop || !robin) report.delivery = 'shop';
-      else if (!robin.available || C.npc.Robin?.trauma >= 80 || window.getRobinLocation() !== 'shop' || Time.hour < terms.automationHour || Time.hour >= 21) report.delivery = 'absent';
+      else if (!robin.available || C.npc.Robin?.trauma >= 80 || window.getRobinLocation() !== 'shop' || Time.hour < terms.automation_hour || Time.hour >= 21) report.delivery = 'absent';
       else {
         line.supply_day = day;
         report.delivery = 'stock';
-        for (let sent = 0; sent < terms.automationSupplyLimit; sent += terms.shopSupplyQuantity) {
-          if (this.shopStock + terms.shopSupplyQuantity > terms.shopStockLimit) {
+        for (let sent = 0; sent < terms.automation_supply_limit; sent += terms.shop_supply_quantity) {
+          if (this.shopStock + terms.shop_supply_quantity > terms.shop_stock_limit) {
             report.delivery = 'cabinet';
             break;
           }
-          const recipe = terms.recipes.find(item => this.state.stock[item.id as WineRecipe] - this.state.reserve[item.id as WineRecipe] >= terms.shopSupplyQuantity);
+          const recipe = terms.recipes.find(item => this.state.stock[item.id as WineRecipe] - this.state.reserve[item.id as WineRecipe] >= terms.shop_supply_quantity);
           if (!recipe) break;
-          if (!this.deliver(recipe.id as WineRecipe, terms.automationHaulFee)) {
+          if (!this.deliver(recipe.id as WineRecipe, terms.automation_haul_fee)) {
             report.delivery = 'payment';
             break;
           }
-          line.fees += terms.automationHaulFee;
-          report.supplied += terms.shopSupplyQuantity;
+          line.fees += terms.automation_haul_fee;
+          report.supplied += terms.shop_supply_quantity;
           report.delivery = 'delivered';
         }
       }
@@ -317,7 +317,7 @@ export default class Winery {
   private get shopSales(): { recipe: WineRecipe; amount: number }[] {
     if (!V.Romance?.robin?.shop || V.Romance.robin.asylum.status === 'admitted' || !this.state.shop_enabled || this.state.shop_settled_week === V.Romance.robin.week) return [];
     const sales: { recipe: WineRecipe; amount: number }[] = [];
-    let remaining = terms.shopWeeklyLimit;
+    let remaining = terms.shop_weekly_limit;
     for (const data of terms.recipes) {
       const recipe = data.id as WineRecipe;
       const amount = Math.min(this.state.shop_stock[recipe], remaining);
@@ -348,6 +348,6 @@ export default class Winery {
     this.state.income += income;
     this.state.expenses += fee;
     this.state.ledger.push({ day: Math.floor(Time.days), recipe, amount, income: income - fee, source, ...(fee ? { fee } : {}) });
-    if (this.state.ledger.length > terms.ledgerEntries) this.state.ledger.shift();
+    if (this.state.ledger.length > terms.ledger_entries) this.state.ledger.shift();
   }
 }

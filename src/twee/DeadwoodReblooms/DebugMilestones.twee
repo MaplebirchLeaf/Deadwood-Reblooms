@@ -46,7 +46,7 @@
         <<set _debug_tree to { species: _debug_species, growth: 0, moisture: 0, fertiliser: 0, harvests: 0, fruiting: 0, fruit: [] }>>
         <<set _debug_orchard.state.farm[_debug_plot] to _debug_tree>>
       <</if>>
-      <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species[_debug_species].matureDays)>>
+      <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species[_debug_species].mature_days)>>
       <<if !_debug_tree.fruit.length>><<run _debug_tree.fruit.push({ type: _debug_species, amount: 6 })>><</if>>
       <<set $eventskip to 1, _debug_target to 'Deadwood Reblooms Orchard'>>
     <<case 'orchard-contract' 'orchard-shortage' 'orchard-quince-kitchen'>>
@@ -77,15 +77,15 @@
       <<set _debug_winery to _debug_orchard.winery, _debug_ripe to _debug_sample is 'orchard-wine'>>
       <<set _debug_batch to _debug_winery.state.batches.find(batch => (batch.ready_at <= Time.date.timeStamp) === _debug_ripe)>>
       <<if !_debug_batch>>
-        <<if _debug_winery.state.batches.length gte _debug_winery.terms.barrelCapacity>>
+        <<if _debug_winery.state.batches.length gte _debug_winery.terms.barrel_capacity>>
           <<deadwood-reblooms-debug-blocked 'All the barrels are in use. Free one first.' '发酵桶全满了，先腾出一桶。'>><<exit>>
         <</if>>
         <<set _debug_recipe to _debug_winery.terms.recipes[0]>>
         <<set _debug_batch to { id: _debug_winery.state.next_id++, recipe: _debug_recipe.id,
-          ready_at: Time.date.timeStamp + (_debug_ripe ? 0 : _debug_recipe.days * 86400), bottles: _debug_winery.terms.bottlesPerBatch }>>
+          ready_at: Time.date.timeStamp + (_debug_ripe ? 0 : _debug_recipe.days * 86400), bottles: _debug_winery.terms.bottles_per_batch }>>
         <<run _debug_winery.state.batches.push(_debug_batch)>>
       <</if>>
-      <<set _debug_winery.state.installed to true, $money to Math.max($money, _debug_batch.bottles * _debug_winery.terms.bottleCost)>>
+      <<set _debug_winery.state.installed to true, $money to Math.max($money, _debug_batch.bottles * _debug_winery.terms.bottle_cost)>>
       <<set _debug_target to 'Deadwood Reblooms Orchard Winery'>>
   <</switch>>
 <</widget>>

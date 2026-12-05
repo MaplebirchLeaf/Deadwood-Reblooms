@@ -1,37 +1,7 @@
 :: Deadwood Reblooms Orchard Widgets [widget]
-<<widget 'deadwood-reblooms-orchard-entry'>>
-  <<set _orchard_site to _args[0]>>
-  <<capture _orchard_site>>
-    <<if maplebirch.get('Countryside')?.orchard and $stress lt $stressmax and (_orchard_site isnot 'farm' or !maplebirch.get('Countryside').orchard.farmInterrupted)>>
-      <<if _orchard_site isnot 'farm' and maplebirch.get('Countryside').orchard.ready(_orchard_site)>>
-        <<icon 'orchard/orchard.png'>><<lanLink ['Follow the monk beyond the flower beds', '跟随神殿成员走到花圃后面'] 'Deadwood Reblooms Orchard Opening'>>
-          <<set $Countryside.orchard.site to _orchard_site>>
-        <</lanLink>><br>
-      <<elseif maplebirch.get('Countryside').orchard.available(_orchard_site) and $exposed lte 0>>
-        <<icon 'orchard/orchard.png'>><<lanLink ['Orchard (0:02)', '果园 (0:02)'] 'Deadwood Reblooms Orchard'>>
-          <<set $Countryside.orchard.site to _orchard_site>><<pass 2>>
-        <</lanLink>><br>
-      <</if>>
-    <</if>>
-  <</capture>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-farm-orchard-plan'>>
-  <<set _orchard_plan to maplebirch.get('Countryside')?.orchard>>
-  <<if _orchard_plan and $farm_stage gte 7 and !_orchard_plan.state.unlocked.farm and !_orchard_plan.farmInterrupted
-    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
-    <<lanSwitch 'A sketch lies on the desk. Alex has pencilled in a few trees along the hedge, just beyond the fields.' '桌上摊着一张草图。田地外的树篱边，艾利克斯用铅笔画了几棵树。'>><br>
-    <<if _orchard_plan.ready('farm')>>
-      <<farmicon 'alexdesk'>><<lanLink ['Talk about the fruit trees', '谈谈篱笆边的果树'] 'Deadwood Reblooms Orchard Opening'>>
-        <<set $Countryside.orchard.site to 'farm'>>
-      <</lanLink>><br>
-    <</if>><br>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-orchard-event-return'>>
   <<set $_orchard to maplebirch.get('Countryside')?.orchard>>
-  <<set $_return_to to $_orchard and $_orchard.available('farm') and !$_orchard.farmInterrupted ? 'Deadwood Reblooms Orchard' : 'Farm Fields'>>
+  <<set $_return_to to $_orchard and $_orchard.available('farm') and !$_orchard.farmInterrupted ? 'Deadwood Reblooms Orchard' : 'Farm Work'>>
   <<lanLink ['Next', '继续'] $_return_to>>
     <<endevent>><<set $eventskip to 1>>
   <</lanLink>><br>
@@ -295,11 +265,10 @@
 
 :: Deadwood Reblooms Orchard
 <<if !maplebirch.get('Countryside')?.orchard>>
-  <<getouticon>>
-  <<if $Countryside.orchard.site is 'farm'>>
-    <<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>>
+  <<if $Countryside?.orchard?.site is 'farm'>>
+    <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
   <<else>>
-    <<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+    <<getouticon>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
   <</if>><<exit>>
 <</if>>
 <<set $outside to 1>>
@@ -317,7 +286,7 @@
   <</if>>
 <<elseif $Countryside.orchard.site is 'farm' and maplebirch.get('Countryside').orchard.farmInterrupted>>
   <<lanSwitch 'Shouts carry from the fields. You need to return to the farm.' '田地那边传来喊声。你得先回去看看。'>><br><br>
-  <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
 <<elseif $Countryside.orchard.site is 'farm' and dangerEvent() and $eventskip isnot 1>>
   <<set $bus to 'deadwood_orchard'>><<farm_tending_events>>
 <<else>>
@@ -326,13 +295,13 @@
       <<if $Countryside.orchard.site is 'temple'>>
         Beyond the flower beds, a narrow strip of earth runs beside the hedge. Small stakes mark the planting plots, with room to carry a basket between them. You can still hear the garden fountain from here. The harvest supplies the temple kitchen, though those who tend the trees may take a share.
       <<else>>
-        At the edge of your fields, a sheltered strip of ground lies between the fence and the hedgerow. Small stakes mark the planting plots. The path is wide enough to carry full baskets back towards the farmhouse without crossing the crops.
+        A path beside the fields takes you around the hedge. Stakes mark the places for trees, and a few low beds run along the fence.
       <</if>>
     <<option 'CN'>>
       <<if $Countryside.orchard.site is 'temple'>>
         花圃后面，一条狭长的土地沿着树篱延伸。小木桩标出了栽种的位置，中间留着提篮经过的空隙。站在这里，还能听见花园喷泉的水声。收成供神殿厨房使用，照料果树的人也可以分到一份水果。
       <<else>>
-        你的田地边缘，围栏与树篱之间留着一条避风的土地，小木桩标出了栽种的位置。旁边的小路够宽，拎着装满水果的篮子也能直接往农舍走，不用踩进庄稼地。
+        小路从田边绕到树篱后。木桩标着栽果树的位置，围栏旁还留了几畦给浆果。
       <</if>>
   <</language>><br><br>
   <<if maplebirch.get('Countryside').orchard.available($Countryside.orchard.site)>>
@@ -342,8 +311,9 @@
     <<deadwood-reblooms-orchard-map>>
     <<icon 'crate.png'>><<lanLink ['Fruit stock', '水果库存'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
     <<if $Countryside.orchard.site is 'farm'>>
-      <<deadwood-reblooms-farm-apiary-link 'orchard'>>
-      <<icon 'orchard/winery.png'>><<lanLink ['Orchard winery', '果园酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
+      <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
+      <<deadwood-reblooms-planting-links>>
+      <<icon 'orchard/winery.png'>><<lanLink ['Winery', '酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
     <</if>>
     <<if maplebirch.get('Countryside').orchard.canTalkAlex>>
       <<socialiseicon>><<lanLink ['Spend time in the orchard with Alex', '邀艾利克斯在果园小坐'] 'Deadwood Reblooms Orchard Alex'>><</lanLink>><br>
@@ -361,11 +331,10 @@
   <<else>>
     <span class='blue'><<lanSwitch 'You no longer have permission to tend this land.' '你现在没有照料这块土地的资格。'>></span><br>
   <</if>><br>
-  <<getouticon>>
   <<if $Countryside.orchard.site is 'farm'>>
-    <<lanLink ['Return to the fields (0:02)', '返回田地 (0:02)'] 'Farm Fields'>><<pass 2>><</lanLink>>
+    <<getouticon>><<lanLink ['Farmyard (0:02)', '农场院子 (0:02)'] 'Farm Work'>><<pass 2>><</lanLink>>
   <<else>>
-    <<lanLink ['Return to the garden (0:02)', '返回花园 (0:02)'] 'Temple Garden'>><<pass 2>><</lanLink>>
+    <<getouticon>><<lanLink ['Return to the garden (0:02)', '返回花园 (0:02)'] 'Temple Garden'>><<pass 2>><</lanLink>>
   <</if>>
 <</if>>
 <<set $eventskip to 0>>
@@ -486,11 +455,11 @@
 <<set $outside to 1>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<farm_work_update>><<effects>>
 <<endevent>>
 <<if !maplebirch.get('Countryside')?.orchard or !maplebirch.get('Countryside').orchard.available('farm') or !$Countryside.orchard.worker.hired>>
-  <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
 <<elseif $stress gte $stressmax>>
   <<passoutfarmroad>><<exit>>
 <<elseif maplebirch.get('Countryside').orchard.farmInterrupted>>
-  <<getouticon>><<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
 <</if>>
 <<if $per_npc.deadwood_orchard_worker>>
   <<loadNPC 0 'deadwood_orchard_worker'>><<person1>>

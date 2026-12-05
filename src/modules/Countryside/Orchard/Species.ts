@@ -6,24 +6,17 @@ export type OrchardFruit = OrchardSpecies | 'blood_lemon';
 
 interface OrchardSpeciesData {
   name: string[];
-  seedSource: 'fruit' | 'alex';
-  yieldMultiplier: number;
-  saplingDays: number;
-  matureDays: number;
-  fruitSeasons: string[];
-  bloodMoonFruit?: OrchardFruit;
+  seed_source: 'fruit' | 'alex';
+  yield_multiplier: number;
+  sapling_days: number;
+  mature_days: number;
+  fruit_seasons: string[];
+  blood_moon_fruit?: OrchardFruit;
   images: Record<'seedling' | 'sapling' | 'mature', string>;
 }
 
 /** 果树、种源和贴图共用食品目录的 ID。 */
 export const species = data as Record<OrchardSpecies, OrchardSpeciesData>;
-export const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
-export const harvestTiers = rules.harvestTiers;
-export const soilMultipliers = rules.soilMultipliers;
-export const offSeasonYieldMultiplier = rules.offSeasonYieldMultiplier;
-export const orchardSites = { ...rules.sites, farm: { ...rules.sites.farm, plots: Object.keys(species).length } };
-export const clearingStepMinutes = rules.clearingStepMinutes;
-export const fruitingDays = rules.fruitingDays;
-export const harvestBatches = rules.harvestBatches;
-export const moistureDays = rules.moistureDays;
-export const fertiliserDays = rules.fertiliserDays;
+export const fruit_types = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
+export const orchard_sites = { ...rules.sites, farm: { ...rules.sites.farm, plots: Object.keys(species).length } };
+export const { harvest_tiers, soil_multipliers, off_season_yield_multiplier, clearing_step_minutes, fruiting_days, harvest_batches, moisture_days, fertiliser_days } = rules;

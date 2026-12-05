@@ -15,7 +15,7 @@ import temple from '@/assets/state/temple.yaml';
 import transport from '@/assets/state/transport.yaml';
 import industry from '../assets/finance/industry/rules.json';
 import mortgage from '../assets/finance/property/mortgage.json';
-import { orchardSites } from './Countryside/Orchard/Species';
+import { orchard_sites } from './Countryside/Orchard/Species';
 import type { BirdTowerState } from './constants/bird-tower';
 import type { BreakthroughsState } from './constants/breakthroughs';
 import type { CelestialAnomaliesState } from './constants/celestial-anomalies';
@@ -89,7 +89,7 @@ function load<Key extends keyof StateTemplateInputs>(key: Key): StateTemplateInp
 export const factory = { ...load('factory'), reserve: industry.reserve };
 
 const countryside = load('countryside');
-const plots = Object.fromEntries(Object.entries(orchardSites).map(([site, { plots }]) => [site, Array.from({ length: plots }, () => null)])) as Record<OrchardSite, null[]>;
+const plots = Object.fromEntries(Object.entries(orchard_sites).map(([site, { plots }]) => [site, Array.from({ length: plots }, () => null)])) as Record<OrchardSite, null[]>;
 
 const lifeSimulation = load('life-simulation');
 const casino: LifeSimulationState['casino'] = {

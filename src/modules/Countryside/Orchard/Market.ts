@@ -1,10 +1,10 @@
 import type Finance from '../../Finance';
-import { fruitTypes, type OrchardFruit } from './Species';
+import { fruit_types, type OrchardFruit } from './Species';
 import type Orchard from '../Orchard';
 import trade from '../../../assets/countryside/orchard/trade.json';
 
 export default class Market {
-  public readonly haulFee = trade.haulFee;
+  public readonly haulFee = trade.haul_fee;
 
   public constructor(private readonly orchard: Orchard) {}
 
@@ -52,16 +52,16 @@ export default class Market {
     if (source !== 'haul') this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${income} '${source}'>>`);
     state.sales_income += income;
     state.sales.push({ day, source, type, amount, income });
-    if (state.sales.length > trade.ledgerEntries) state.sales.shift();
+    if (state.sales.length > trade.ledger_entries) state.sales.shift();
   }
 
   /** 直接读取原版食品库存，野外采摘与果园收成都可交货。 */
   public stock(day = Time.days) {
-    return fruitTypes.flatMap(type => {
+    return fruit_types.flatMap(type => {
       const balance = this.orchard.inventory.balance(type, day);
       const price = setup.foodstuff[type]?.shop?.sell_price;
       if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
-      return [{ type, price: Math.max(1, Math.floor(price * trade.bulkPriceMultiplier)), ...balance }];
+      return [{ type, price: Math.max(1, Math.floor(price * trade.bulk_price_multiplier)), ...balance }];
     });
   }
 
@@ -78,11 +78,11 @@ export default class Market {
   }
 
   public remaining(day = Time.days): number {
-    return Math.max(0, trade.bulkDailyLimit - (this.orchard.state.sold_day === day ? this.orchard.state.sold_today : 0));
+    return Math.max(0, trade.bulk_daily_limit - (this.orchard.state.sold_day === day ? this.orchard.state.sold_today : 0));
   }
 
   public get minutes(): number {
-    return this.orchard.state.orders_completed >= 3 && this.orchard.state.contracts_completed >= 3 ? 20 : trade.deliveryMinutes;
+    return this.orchard.state.orders_completed >= 3 && this.orchard.state.contracts_completed >= 3 ? 20 : trade.delivery_minutes;
   }
 
   /** 每日收购量有限，只交付超出保留数量的库存，不自动卖掉玩家的水果。 */

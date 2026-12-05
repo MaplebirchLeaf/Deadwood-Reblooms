@@ -1,10 +1,10 @@
 import type { OrchardContract } from '../../constants/countryside';
-import { fruitTypes, type OrchardFruit } from './Species';
+import { fruit_types, type OrchardFruit } from './Species';
 import type Orchard from '../Orchard';
 import trade from '../../../assets/countryside/orchard/trade.json';
 
 export default class Contracts {
-  public readonly quantities: readonly number[] = trade.contractQuantities;
+  public readonly quantities: readonly number[] = trade.contract_quantities;
 
   public constructor(private readonly orchard: Orchard) {}
 
@@ -15,16 +15,16 @@ export default class Contracts {
   public get available(): boolean {
     const state = this.orchard.state;
     return (
-      this.orchard.market.receiving && !this.orchard.freight.cargo && state.farm_contract?.status !== 'pending' && (state.contract_day < 0 || Time.days - state.contract_day >= trade.orderInterval)
+      this.orchard.market.receiving && !this.orchard.freight.cargo && state.farm_contract?.status !== 'pending' && (state.contract_day < 0 || Time.days - state.contract_day >= trade.order_interval)
     );
   }
 
   public quote(type: OrchardFruit, amount: number): { price: number; bond: number } | null {
-    if (!fruitTypes.includes(type) || !this.quantities.includes(amount)) return null;
+    if (!fruit_types.includes(type) || !this.quantities.includes(amount)) return null;
     const nativePrice = setup.foodstuff[type]?.shop?.sell_price;
     if (typeof nativePrice !== 'number' || !Number.isFinite(nativePrice) || nativePrice <= 0) return null;
-    const price = Math.max(1, Math.floor(nativePrice * trade.contractPriceMultiplier));
-    return { price, bond: Math.ceil(price * amount * trade.contractBondRate) };
+    const price = Math.max(1, Math.floor(nativePrice * trade.contract_price_multiplier));
+    return { price, bond: Math.ceil(price * amount * trade.contract_bond_rate) };
   }
 
   /** 长单锁定单价，押金由玩家实际支付，不预支可反复领走的货款。 */
@@ -32,7 +32,7 @@ export default class Contracts {
     const quote = this.quote(type, amount);
     if (!this.available || !this.fruit.includes(type) || !quote || !(this.orchard.core.get('Finance')?.canPay(quote.bond, 'orchard') ?? V.money >= quote.bond)) return false;
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${-quote.bond} 'orchard'>>`);
-    this.orchard.state.farm_contract = { type, amount, ...quote, deadline: Time.days + trade.contractDays, status: 'pending' };
+    this.orchard.state.farm_contract = { type, amount, ...quote, deadline: Time.days + trade.contract_days, status: 'pending' };
     this.orchard.state.contract_day = Time.days;
     return true;
   }
