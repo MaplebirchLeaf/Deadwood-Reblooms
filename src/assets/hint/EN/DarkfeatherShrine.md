@@ -3,8 +3,8 @@ Enable **More Transformations** to unlock <span class="blue">Darkfeather Shrine<
 **Unlocking the shrine**
 
 - **The ravens' letter**: Feed the ravens on **<span class="gold">3 different days</span>** (churchyard, park bench or deep forest) and take the letter while the flock stays.
-- **Directions from Gwylan**: Bring the letter to Gwylan at the <span class="blue">forest shop</span> for a reply, directions and a **raven feather necklace** (wear it to <span class="green">keep raven feathers from decaying</span>).
-- **Reaching the shrine**: Follow the stone steps beside the split beech in the <span class="blue">forest (depth 20–40)</span>, outside blood moons and hunts.
+- **Directions from Gwylan**: Deliver the letter at the <span class="blue">forest shop</span> and choose **Take only the reply and directions** or send the **raven feather necklace** to your wardrobe along with taking the reply. The necklace <span class="green">keeps raven feathers from decaying</span> when worn.
+- **Reaching the shrine**: From the shop, **Go deeper into the forest** past the old churchyard turnoff. At <span class="blue">forest depth 20–40</span>, before taking a path down to the lake, look for the split beech and **Follow the path to Darkfeather Shrine (0:15)**. The path appears outside blood moons and hunts.
 
 **Daily shrine life and Tsukihan**
 

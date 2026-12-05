@@ -140,12 +140,8 @@ class Raven extends Transformation {
     return layers;
   }
 
-  private get flock() {
+  public get flock() {
     return V.MoreTransformations.raven;
-  }
-
-  public get met(): boolean {
-    return this.flock.met;
   }
 
   /** 日间鸟群共用每日互动次数，不打断追猎、昏厥或已排定的场景。 */
@@ -167,11 +163,7 @@ class Raven extends Transformation {
   }
 
   public get canSearch(): boolean {
-    return this.available && !this.met && this.flock.searched !== Math.floor(Time.days);
-  }
-
-  public get searchChance(): number {
-    return V.location === 'forest' ? 75 : 100;
+    return this.available && !this.flock.met && this.flock.searched !== Math.floor(Time.days);
   }
 
   public get food(): string | undefined {
@@ -183,12 +175,12 @@ class Raven extends Transformation {
   }
 
   public get canCall(): boolean {
-    return this.available && this.met && this.flock.called !== Math.floor(Time.days) && !V.daily.no_sing && !V.worn.face.type.includes('gag');
+    return this.available && this.flock.met && this.flock.called !== Math.floor(Time.days) && !V.daily.no_sing && !V.worn.face.type.includes('gag');
   }
 
   public get canPreen(): boolean {
     const feathers = V.transformationParts?.raven?.plumage;
-    return this.available && this.met && this.flock.preened !== Math.floor(Time.days) && typeof feathers === 'string' && isPartEnabled(feathers) && !window.pcAreArmsBound('both');
+    return this.available && this.flock.met && this.flock.preened !== Math.floor(Time.days) && typeof feathers === 'string' && isPartEnabled(feathers) && !window.pcAreArmsBound('both');
   }
 
   /** 奖励只在玩家选择动作时结算，正文重绘与读档不会重复增加点数。 */
@@ -200,14 +192,14 @@ class Raven extends Transformation {
       case 'search':
         if (!this.canSearch) return false;
         this.flock.searched = Math.floor(Time.days);
-        gain = Random.current.roll(1, 100) <= this.searchChance ? 5 : 0;
+        gain = Random.current.roll(1, 100) <= (V.location === 'forest' ? 75 : 100) ? 5 : 0;
         minutes = 15;
         break;
       case 'visit':
-        if (!this.met) return false;
+        if (!this.flock.met) return false;
         break;
       case 'follow':
-        if (this.met || V.location !== 'forest') return false;
+        if (this.flock.met || V.location !== 'forest') return false;
         gain = 5;
         minutes = 15;
         V.forest = Math.min(100, V.forest + 10);
@@ -216,7 +208,7 @@ class Raven extends Transformation {
         if (!this.canFeed) return false;
         const food = this.food!;
         V.foodstuff[food].amount--;
-        gain = this.met ? 2 : 5;
+        gain = this.flock.met ? 2 : 5;
         this.flock.fed = Math.floor(Time.days);
         V.MoreTransformations.shrine.feeds = Math.min(3, V.MoreTransformations.shrine.feeds + 1);
         break;
