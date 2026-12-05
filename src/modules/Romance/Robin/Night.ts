@@ -4,7 +4,7 @@ export default class RobinNight extends Shared {
   /** 今夜是否可以探访：恋人关系或创伤足够高，且罗宾已睡下。 */
   public get canVisit(): boolean {
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       this.state.night_day !== Time.days &&
       !this.finance?.realEstate.residents.address('Robin') &&
       Time.hour >= 21 &&

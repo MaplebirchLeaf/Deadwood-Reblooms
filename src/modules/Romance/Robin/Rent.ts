@@ -36,7 +36,7 @@ export default class RobinRent extends Shared {
   public get aid(): 'pay' | 'short' | 'hesitates' | undefined {
     if (
       !V.Romance?.robin ||
-      !this.robinAvailable ||
+      !this.robin.available ||
       C.npc.Robin.state !== 'active' ||
       this.state.bailey_defeated ||
       this.finance?.orphanage.pcFree ||
@@ -63,31 +63,31 @@ export default class RobinRent extends Shared {
     const { love, dom, trauma } = C.npc.Robin;
     if (!this.state.both_rent && love < (window.isLoveInterest('Robin') ? 40 : 60)) return;
     if (trauma >= 40 || (!this.state.both_rent && dom < 30)) return 'hesitates';
-    return this.canSpend(shortfall / 100) ? 'pay' : 'short';
+    return this.robin.affords(shortfall / 100) ? 'pay' : 'short';
   }
 
   /** 金额和租金阶段须与出价时一致，实际扣租交回原版。 */
   public coverShortfall(amount: number, stage: number): boolean {
-    return V.rentStage === stage && this.shortfall === amount && this.aid === 'pay' && this.spend(amount / 100);
+    return V.rentStage === stage && this.shortfall === amount && this.aid === 'pay' && this.robin.spend(amount / 100);
   }
 
   public get canAcceptSelfRent(): boolean {
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       !this.free &&
       !this.state.self_rent &&
       this.state.lemonade >= 2 &&
       this.state.chocolate >= 2 &&
-      this.facade.income >= Math.max(1500, this.due + 50) &&
+      this.robin.income >= Math.max(1500, this.due + 50) &&
       C.npc.Robin.dom >= 60 &&
       C.npc.Robin.trauma <= 40 &&
-      this.funds >= this.debt + this.due
+      this.robin.funds >= this.debt + this.due
     );
   }
 
   public acceptSelfRent(): boolean {
     if (!this.canAcceptSelfRent) return false;
-    this.spend(this.debt, false);
+    this.robin.spend(this.debt, false);
     this.state.self_rent = true;
     if (V.robinpaid === 1) V.rentMoney /= 2;
     V.robindebt = 0;
@@ -97,11 +97,11 @@ export default class RobinRent extends Shared {
   /** 只登记“两人共同承担”的承诺，实际付款由 payPcRent 完成。 */
   public promiseBothRent(): boolean {
     if (
-      !this.robinAvailable ||
+      !this.robin.available ||
       this.free ||
       !this.state.self_rent ||
       this.state.both_rent ||
-      this.facade.income < this.bothRequirement ||
+      this.robin.income < this.bothRequirement ||
       C.npc.Robin.dom < 80 ||
       C.npc.Robin.love < 60 ||
       C.npc.Robin.trauma > 30
@@ -113,23 +113,23 @@ export default class RobinRent extends Shared {
 
   public get canPayPcRent(): boolean {
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       !this.state.bailey_defeated &&
       !this.finance?.orphanage.pcFree &&
       this.state.both_rent &&
-      (this.funds - this.due) * 100 >= (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0)
+      (this.robin.funds - this.due) * 100 >= (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0)
     );
   }
 
   public payPcRent(): boolean {
     const pennies = (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0);
-    if (!this.canPayPcRent || !this.spend(Math.ceil(pennies / 100))) return false;
+    if (!this.canPayPcRent || !this.robin.spend(Math.ceil(pennies / 100))) return false;
     V.money += pennies;
     return true;
   }
 
   public proposeRebellion(): boolean {
-    if (!this.robinAvailable || this.free || this.state.rebellion || !this.state.self_rent || this.facade.income < 4000 || C.npc.Robin.dom < 85 || C.npc.Robin.trauma > 30) return false;
+    if (!this.robin.available || this.free || this.state.rebellion || !this.state.self_rent || this.robin.income < 4000 || C.npc.Robin.dom < 85 || C.npc.Robin.trauma > 30) return false;
     this.state.rebellion = true;
     return true;
   }
@@ -140,7 +140,7 @@ export default class RobinRent extends Shared {
       this.state.rebellion &&
       !this.free &&
       !this.finance?.orphanage.pcFree &&
-      this.robinAvailable &&
+      this.robin.available &&
       V.bus === 'home' &&
       !V.combat &&
       !V.possessed &&

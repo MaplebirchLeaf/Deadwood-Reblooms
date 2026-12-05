@@ -8,7 +8,7 @@ export default class RobinMarket extends Shared {
 
   /** 原版的气球摊对话优先，轮到自由行动后才能招呼客人。 */
   public get stall(): 'beach' | 'park' | undefined {
-    if (this.state.market_day === Time.days || !this.robinAvailable || C.npc.Robin.trauma >= 80 || this.interrupted) return;
+    if (this.state.market_day === Time.days || !this.robin.available || C.npc.Robin.trauma >= 80 || this.interrupted) return;
     const location = window.getRobinLocation();
     if (location === 'park' || (location === 'beach' && V.balloonStand?.robin?.status !== 'closed')) return location;
   }

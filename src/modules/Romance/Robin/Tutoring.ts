@@ -23,12 +23,12 @@ export default class RobinTutoring extends Shared {
 
   /** 周家教收入，单位英镑。学期外为 0，六节以上提价。 */
   public get income(): number {
-    return this.robinAvailable && C.npc.Robin.trauma < 80 && this.state.tutor && this.state.tutor_lessons > 0 && Time.schoolTerm ? (this.state.tutor_lessons >= 6 ? 60 : 40) : 0;
+    return this.robin.available && C.npc.Robin.trauma < 80 && this.state.tutor && this.state.tutor_lessons > 0 && Time.schoolTerm ? (this.state.tutor_lessons >= 6 ? 60 : 40) : 0;
   }
 
   /** 线索先在主见 40 出现，准备到 45 才能正式接下试课。入口与结算共用。 */
   public get canStart(): boolean {
-    return this.robinAvailable && !V.replayScene && !V.statFreeze && this.state.topics.tutor && !this.state.tutor && Math.max(this.state.lemonade, this.state.chocolate) >= 1 && C.npc.Robin.dom >= 45;
+    return this.robin.available && !V.replayScene && !V.statFreeze && this.state.topics.tutor && !this.state.tutor && Math.max(this.state.lemonade, this.state.chocolate) >= 1 && C.npc.Robin.dom >= 45;
   }
 
   public start(): boolean {

@@ -1,5 +1,4 @@
 import type { RobinState } from '../constants/romance/robin';
-import type { RobinFacade } from './Robin/Shared';
 import RobinAsylum from './Robin/Asylum';
 import RobinBalloon from './Robin/Balloon';
 import RobinFlowers from './Robin/Flowers';
@@ -11,7 +10,7 @@ import RobinShop from './Robin/Shop';
 import RobinTemple from './Robin/Temple';
 import RobinTutoring from './Robin/Tutoring';
 
-class Robin implements RobinFacade {
+class Robin {
   public readonly rent: RobinRent;
   public readonly flowers: RobinFlowers;
   public readonly fishing: RobinFishing;
@@ -24,15 +23,15 @@ class Robin implements RobinFacade {
   public readonly temple: RobinTemple;
 
   public constructor(readonly core: typeof maplebirch) {
-    this.rent = new RobinRent(core, this);
-    this.flowers = new RobinFlowers(core, this);
-    this.fishing = new RobinFishing(core, this);
-    this.shop = new RobinShop(core, this);
-    this.tutoring = new RobinTutoring(core, this);
-    this.balloon = new RobinBalloon(core, this);
-    this.market = new RobinMarket(core, this);
-    this.night = new RobinNight(core, this);
-    this.asylum = new RobinAsylum(core, this);
+    this.rent = new RobinRent(this);
+    this.flowers = new RobinFlowers(this);
+    this.fishing = new RobinFishing(this);
+    this.shop = new RobinShop(this);
+    this.tutoring = new RobinTutoring(this);
+    this.balloon = new RobinBalloon(this);
+    this.market = new RobinMarket(this);
+    this.night = new RobinNight(this);
+    this.asylum = new RobinAsylum(this);
     this.temple = new RobinTemple(core, this);
   }
 
@@ -87,8 +86,18 @@ class Robin implements RobinFacade {
   }
 
   /** 能否动用储备金完成一笔开销。 */
-  public canSpend(amount: number, protectNextRent = true): boolean {
-    return this.flowers.canSpend(amount, protectNextRent);
+  public affords(amount: number, protectNextRent = true): boolean {
+    const rent = protectNextRent && (this.state.self_rent || V.robinpaid !== 1) ? this.rent.due : 0;
+    return Number.isFinite(amount) && amount >= 0 && this.funds - amount >= rent;
+  }
+
+  /** 先用储备金，再用罗宾身上的钱。 */
+  public spend(amount: number, protectNextRent = true): boolean {
+    if (!this.affords(amount, protectNextRent)) return false;
+    const reserveSpent = Math.min(this.state.reserve, amount);
+    this.state.reserve -= reserveSpent;
+    V.robinmoney -= amount - reserveSpent;
+    return true;
   }
 
   /** 把柠檬水或巧克力摊位升一级。usePcMoney 为真时改由 PC 的现金垫付并记入 pc_loan。 */
@@ -111,7 +120,7 @@ class Robin implements RobinFacade {
       if ((Number(V.money) || 0) < cost * 100) return false;
       V.money -= cost * 100;
       state.pc_loan += cost;
-    } else if (!this.flowers.spend(cost)) return false;
+    } else if (!this.spend(cost)) return false;
     state[kind]++;
     return true;
   }
@@ -119,7 +128,7 @@ class Robin implements RobinFacade {
   /** 把 PC 垫付的钱还给玩家，清空 pc_loan。 */
   public repayPcLoan(): boolean {
     const amount = this.state.pc_loan;
-    if (!this.shop.atLedger || V.replayScene || V.statFreeze || amount <= 0 || !this.flowers.spend(amount)) return false;
+    if (!this.shop.atLedger || V.replayScene || V.statFreeze || amount <= 0 || !this.spend(amount)) return false;
     V.money += amount * 100;
     this.state.pc_loan = 0;
     return true;

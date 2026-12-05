@@ -5,34 +5,34 @@ import Partnership from './Partnership';
 const MAX_SHOP_STAFF = 2;
 
 export default class RobinShop extends Shared {
-  public readonly partnership = new Partnership(this.core, this.facade);
+  public readonly partnership = new Partnership(this.robin.core, this.robin);
 
   /** 开店后的经营支出只动用店内资金，罗宾个人的钱另行垫入。 */
-  public override canSpend(amount: number, protectNextRent = true): boolean {
+  public affords(amount: number, protectNextRent = true): boolean {
     return this.state.shop && this.partnership.state.agreed
       ? Number.isFinite(amount) && amount >= 0 && this.partnership.state.treasury >= Math.round(amount * 100)
-      : super.canSpend(amount, protectNextRent);
+      : this.robin.affords(amount, protectNextRent);
   }
 
-  public override spend(amount: number, protectNextRent = true): boolean {
-    return this.state.shop && this.partnership.state.agreed ? this.partnership.spend(Math.round(amount * 100)) : super.spend(amount, protectNextRent);
+  public spend(amount: number, protectNextRent = true): boolean {
+    return this.state.shop && this.partnership.state.agreed ? this.partnership.spend(Math.round(amount * 100)) : this.robin.spend(amount, protectNextRent);
   }
 
   public canPaySetup(pounds: number): boolean {
     const remaining = Math.max(0, pounds - this.partnership.state.restricted / 100);
-    return remaining === 0 || super.canSpend(remaining);
+    return remaining === 0 || this.robin.affords(remaining);
   }
 
   private paySetup(pounds: number): boolean {
     const restricted = Math.min(Math.round(pounds * 100), this.partnership.state.restricted);
     if (!this.canPaySetup(pounds) || (restricted > 0 && !this.partnership.spend(restricted, true))) return false;
-    return restricted === Math.round(pounds * 100) || super.spend(pounds - restricted / 100);
+    return restricted === Math.round(pounds * 100) || this.robin.spend(pounds - restricted / 100);
   }
 
   public fundFromRobin(pounds: number): boolean {
     const amount = Math.round(pounds * 100);
     if (
-      !this.robinAvailable ||
+      !this.robin.available ||
       !this.atLedger ||
       !this.state.shop ||
       V.statFreeze ||
@@ -44,13 +44,9 @@ export default class RobinShop extends Shared {
       !Number.isSafeInteger(amount) ||
       amount <= 0 ||
       ![this.partnership.state.treasury + amount, this.partnership.state.loans.partner + amount].every(Number.isSafeInteger) ||
-      !super.canSpend(amount / 100)
+      !this.robin.spend(amount / 100)
     )
       return false;
-    // 这是个人垫款，不能再次经过店铺 spend 的营业账分支。
-    const reserve = Math.min(this.state.reserve, amount / 100);
-    this.state.reserve -= reserve;
-    V.robinmoney -= amount / 100 - reserve;
     this.partnership.state.treasury += amount;
     this.partnership.state.loans.partner += amount;
     return true;
@@ -63,9 +59,9 @@ export default class RobinShop extends Shared {
           (this.state.lemonade + this.state.chocolate) * 1200 +
           this.staffSales -
           this.staffWages +
-          this.facade.flowers.salesEstimate +
-          (this.core.get('Countryside')?.orchard.shop.extraSales ?? 0) +
-          (this.core.get('Countryside')?.orchard.winery.shopSalesEstimate ?? 0) +
+          this.robin.flowers.salesEstimate +
+          (this.robin.core.get('Countryside')?.orchard.shop.extraSales ?? 0) +
+          (this.robin.core.get('Countryside')?.orchard.winery.shopSalesEstimate ?? 0) +
           (this.state.shop_popcorn ? 150 : 0) +
           (this.state.shop_balloons ? 75 : 0)
       : 0;
@@ -74,16 +70,16 @@ export default class RobinShop extends Shared {
   /** 借还款需要当面商量，账本仍可在罗宾不在店时查看。 */
   public get atLedger(): boolean {
     const location = window.getRobinLocation();
-    return this.robinAvailable && ((V.location === 'home' && location === 'orphanage') || (V.location === 'deadwood_robin_shop' && location === 'shop'));
+    return this.robin.available && ((V.location === 'home' && location === 'orphanage') || (V.location === 'deadwood_robin_shop' && location === 'shop'));
   }
 
   /** 当面约好当天办手续，原版小时覆盖保留到该处营业结束。不挤掉学校和已有约定。 */
   public get canArrangeMeeting(): boolean {
     const outing = this.finance?.realEstate.outings;
-    const ride = this.core.get('Transport')?.state.commute;
+    const ride = this.robin.core.get('Transport')?.state.commute;
     const stage = this.state.shop_stage;
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       this.meetingDayReady &&
       (stage !== 'site' || Time.hour < 15) &&
       (this.meetingVenue !== 'townhall' || Time.hour * 60 + Time.minute + (stage === 'planning' ? 40 : 20) < 17 * 60) &&
@@ -105,7 +101,7 @@ export default class RobinShop extends Shared {
       !(ride?.boarded && !ride.arrived && ride.npc === 'Robin') &&
       !(V.englishPlay === 'ongoing' && V.englishPlayDays === 0) &&
       !(V.halloween === 1 && Time.monthDay === 31) &&
-      !(this.facade.temple.member && (Time.weekDay === 1 || (!Time.isWeekEnd() && Time.hour < 16)))
+      !(this.robin.temple.member && (Time.weekDay === 1 || (!Time.isWeekEnd() && Time.hour < 16)))
     );
   }
 
@@ -122,7 +118,7 @@ export default class RobinShop extends Shared {
   public get meeting(): boolean {
     const venue = this.meetingVenue;
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       this.meetingDayReady &&
       !V.replayScene &&
       !V.statFreeze &&
@@ -162,11 +158,11 @@ export default class RobinShop extends Shared {
 
   public get canHireStaff(): boolean {
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       window.getRobinLocation() === 'shop' &&
       this.state.shop &&
       this.state.shop_staff < MAX_SHOP_STAFF &&
-      this.canSpend(350) &&
+      this.affords(350) &&
       Time.hour >= 9 &&
       Time.hour < 21 &&
       V.exposed <= 0 &&
@@ -215,7 +211,7 @@ export default class RobinShop extends Shared {
     npc.shop_experience ??= npc.shop_orphan ? 0 : 4;
     npc.shop_paid_weeks = 0;
     npc.shop_paid_week = this.state.week;
-    if (npc.shop_orphan) this.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
+    if (npc.shop_orphan) this.robin.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
     return true;
   }
 
@@ -229,7 +225,7 @@ export default class RobinShop extends Shared {
       npc.shop_paid_weeks = (npc.shop_paid_weeks ?? 0) + 1;
       if (npc.shop_orphan) {
         npc.shop_experience = Math.min(4, (npc.shop_experience ?? 0) + 1);
-        if (npc.shop_paid_weeks === 1) this.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
+        if (npc.shop_paid_weeks === 1) this.robin.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
       }
     }
   }
@@ -237,9 +233,9 @@ export default class RobinShop extends Shared {
   /** 原版与 DoLX 共用营业结算，必须在售出库存扣除前取得同一份收入快照。 */
   public settleWeek(): number {
     const profit = this.weeklyProfit;
-    this.facade.flowers.settle();
+    this.robin.flowers.settle();
     this.settle();
-    this.core.get('Countryside')?.orchard.winery.settleShop();
+    this.robin.core.get('Countryside')?.orchard.winery.settleShop();
     if (profit > 0) this.partnership.receive(Math.round(profit * 100));
     const before = this.partnership.state.dividends;
     this.partnership.settle();
@@ -250,7 +246,7 @@ export default class RobinShop extends Shared {
     const key = this.attendantKey;
     const npc = key ? V.per_npc[key] : null;
     return (
-      this.robinAvailable &&
+      this.robin.available &&
       this.state.shop &&
       window.getRobinLocation() === 'shop' &&
       !!npc?.shop_orphan &&
@@ -301,7 +297,7 @@ export default class RobinShop extends Shared {
   /** 进入规划阶段：两个摊位都要升到 2 级，并已拿到店铺线索。 */
   public plan(): boolean {
     if (
-      !this.robinAvailable ||
+      !this.robin.available ||
       V.replayScene ||
       V.statFreeze ||
       C.npc.Robin.love < 60 ||
@@ -318,7 +314,7 @@ export default class RobinShop extends Shared {
 
   /** 提交开店申请，花 500 英镑，记录申请日。 */
   public applyForPermit(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'planning' || !this.paySetup(500)) return false;
+    if (!this.robin.available || this.state.shop_stage !== 'planning' || !this.paySetup(500)) return false;
     this.state.shop_stage = 'applied';
     this.state.shop_application_day = Time.days;
     return true;
@@ -326,14 +322,14 @@ export default class RobinShop extends Shared {
 
   /** 落实店面，花 1500 英镑。 */
   public secureSite(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'applied' || !this.paySetup(1500)) return false;
+    if (!this.robin.available || this.state.shop_stage !== 'applied' || !this.paySetup(1500)) return false;
     this.state.shop_stage = 'site';
     return true;
   }
 
   /** 付费接受验店（1400 英镑），须在申请次日之后。 */
   public payInspection(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'site' || Time.days <= this.state.shop_application_day || !this.paySetup(1400)) return false;
+    if (!this.robin.available || this.state.shop_stage !== 'site' || Time.days <= this.state.shop_application_day || !this.paySetup(1400)) return false;
     this.state.shop_stage = 'inspected';
     this.state.shop_inspection_day = Time.days;
     return true;
@@ -341,7 +337,7 @@ export default class RobinShop extends Shared {
 
   /** 领取执照，须在验店次日之后领取。 */
   public collectPermit(): boolean {
-    if (!this.robinAvailable || this.state.shop_stage !== 'inspected' || Time.days <= this.state.shop_inspection_day) return false;
+    if (!this.robin.available || this.state.shop_stage !== 'inspected' || Time.days <= this.state.shop_inspection_day) return false;
     this.state.shop_stage = 'permitted';
     return true;
   }
@@ -349,7 +345,7 @@ export default class RobinShop extends Shared {
   /** 正式开张：花 4000 英镑，初始饮品库存 3 箱。 */
   public open(): boolean {
     const state = this.state;
-    if (!this.robinAvailable || state.shop || state.shop_stage !== 'permitted' || state.lemonade < 2 || state.chocolate < 2 || !this.paySetup(4000)) return false;
+    if (!this.robin.available || state.shop || state.shop_stage !== 'permitted' || state.lemonade < 2 || state.chocolate < 2 || !this.paySetup(4000)) return false;
     state.shop = true;
     state.shop_stock = 3;
     this.partnership.agree();
@@ -357,7 +353,7 @@ export default class RobinShop extends Shared {
   }
 
   public get restockPrice(): number {
-    return Math.max(0, (window.currentSkillValue('maths') >= 300 ? 25 : 30) - (this.core.get('Countryside')?.orchard.state.restock_credit ?? 0));
+    return Math.max(0, (window.currentSkillValue('maths') >= 300 ? 25 : 30) - (this.robin.core.get('Countryside')?.orchard.state.restock_credit ?? 0));
   }
 
   public get canRestock(): boolean {
@@ -385,13 +381,13 @@ export default class RobinShop extends Shared {
     const key = this.attendantKey;
     const attendant = key ? V.per_npc[key] : null;
     const assisted = attendant && (attendant.shop_experience ?? 0) >= 4;
-    return ((this.robinAvailable && window.getRobinLocation() === 'shop') || !!assisted) && this.canSpend(this.restockPrice);
+    return ((this.robin.available && window.getRobinLocation() === 'shop') || !!assisted) && this.affords(this.restockPrice);
   }
 
   /** 补货会扣经营资金、消耗水果抵扣并改变库存，保留显式调用。 */
   public restockDrinks(): boolean {
     if (!this.canRestock || !this.spend(this.restockPrice)) return false;
-    const orchard = this.core.get('Countryside')?.orchard;
+    const orchard = this.robin.core.get('Countryside')?.orchard;
     if (orchard) orchard.state.restock_credit = 0;
     this.state.shop_stock = 3;
     return true;
@@ -403,7 +399,7 @@ export default class RobinShop extends Shared {
       this.state.shop &&
       this.state.shop_stock > 0 &&
       this.state.shop_day !== Time.days &&
-      this.robinAvailable &&
+      this.robin.available &&
       C.npc.Robin.trauma < 80 &&
       window.getRobinLocation() === 'shop' &&
       Time.hour >= 9 &&
@@ -438,14 +434,14 @@ export default class RobinShop extends Shared {
 
   /** 增设爆米花，花 150 英镑。 */
   public addPopcorn(): boolean {
-    if (!this.state.shop || this.state.shop_popcorn || !this.robinAvailable || window.getRobinLocation() !== 'shop' || !this.spend(150)) return false;
+    if (!this.state.shop || this.state.shop_popcorn || !this.robin.available || window.getRobinLocation() !== 'shop' || !this.spend(150)) return false;
     this.state.shop_popcorn = true;
     return true;
   }
 
   /** 增设气球，花 100 英镑，需气球摊已合作或已收束。 */
   public addBalloons(): boolean {
-    if (!this.state.shop || this.state.shop_balloons || !['cooperate', 'resolved'].includes(this.state.balloon) || !this.robinAvailable || window.getRobinLocation() !== 'shop' || !this.spend(100))
+    if (!this.state.shop || this.state.shop_balloons || !['cooperate', 'resolved'].includes(this.state.balloon) || !this.robin.available || window.getRobinLocation() !== 'shop' || !this.spend(100))
       return false;
     this.state.shop_balloons = true;
     return true;

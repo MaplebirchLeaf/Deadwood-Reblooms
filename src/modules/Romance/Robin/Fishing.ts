@@ -5,18 +5,18 @@ const DAILY_FISH_LIMIT = 3;
 
 export default class RobinFishing extends Shared {
   public get available(): boolean {
-    if (!this.robinAvailable) return false;
+    if (!this.robin.available) return false;
     const location = window.getRobinLocation();
     return (location === 'beach' && Time.season !== 'winter' && this.state.lemonade >= 1 && this.state.fish_grill) || (location === 'shop' && this.state.shop);
   }
 
   public get canAddGrill(): boolean {
-    return this.robinAvailable && !this.state.fish_grill && this.state.lemonade >= 1 && Time.season !== 'winter' && window.getRobinLocation() === 'beach' && this.canSpend(30);
+    return this.robin.available && !this.state.fish_grill && this.state.lemonade >= 1 && Time.season !== 'winter' && window.getRobinLocation() === 'beach' && this.robin.affords(30);
   }
 
   /** 购置烤架会扣除储备金并写入存档，因此保留为操作方法。 */
   public purchaseGrill(): boolean {
-    if (!this.canAddGrill || !this.spend(30)) return false;
+    if (!this.canAddGrill || !this.robin.spend(30)) return false;
     this.state.fish_grill = true;
     return true;
   }
@@ -70,7 +70,7 @@ export default class RobinFishing extends Shared {
       this.state.fish_sold_today += amount;
       const sharePennies = this.basePricePennies(type) * amount;
       V.money += sharePennies;
-      if (V.location === 'deadwood_robin_shop') this.facade.shop.partnership.receive(sharePennies);
+      if (V.location === 'deadwood_robin_shop') this.robin.shop.partnership.receive(sharePennies);
       else this.state.reserve = Math.round(this.state.reserve * 100 + sharePennies) / 100;
       this.state.fish_earnings_today = Math.round(this.state.fish_earnings_today * 100 + sharePennies) / 100;
     }

@@ -4,7 +4,7 @@ export default class RobinAsylum extends Shared {
   /** 罗宾状态恶化时的宽限探视：创伤已到 95、尚未入院、今天还没探望过。 */
   public comfort(): boolean {
     const asylum = this.state.asylum;
-    if (!this.robinAvailable || asylum.status !== 'home' || asylum.severe_days < 1 || asylum.warning_visit_day === Time.days || C.npc.Robin.trauma < 95) return false;
+    if (!this.robin.available || asylum.status !== 'home' || asylum.severe_days < 1 || asylum.warning_visit_day === Time.days || C.npc.Robin.trauma < 95) return false;
     asylum.warning_visit_day = Time.days;
     return true;
   }

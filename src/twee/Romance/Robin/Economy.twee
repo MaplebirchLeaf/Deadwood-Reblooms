@@ -406,7 +406,7 @@
     <<lanSwitch 'The new equipment has brought more customers. Robin shows you a list of extra fruit and a cooler, carefully marked with prices. "If we try this, we should keep enough for next week\'s ingredients."' '新设备吸引了更多顾客。罗宾给你看写满水果和冷藏箱的清单，每项后面都认真标着价格。“要做的话，还得留够下周买原料的钱。”'>>
   <</if>>
   <br><br>
-  <<if maplebirch.get('Romance').robin.canSpend($Romance.robin.lemonade is 0 ? 600 : 400)>>
+  <<if maplebirch.get('Romance').robin.affords($Romance.robin.lemonade is 0 ? 600 : 400)>>
     <<icon 'robin/lemonade-equipment.png'>><<lanLink ["Upgrade with Robin's savings (3:00)", '用罗宾储蓄升级摊位 (3:00)'] 'Deadwood Reblooms Robin Upgrade Lemonade Result'>><</lanLink>>
     <<if C.npc.Robin.dom gte 50 and C.npc.Robin.trauma lt 60>>
       <br><<icon 'robin/lemonade-equipment.png'>><<lanLink ['Let Robin buy equipment alone (3:00)', '让罗宾独自采购设备 (3:00)'] 'Deadwood Reblooms Robin Upgrade Lemonade Solo'>><</lanLink>>
@@ -526,7 +526,7 @@
     <<lanSwitch 'Robin has been trying new cocoa blends. A second burner and labelled jars would let Robin serve them without slowing the queue.' '罗宾试出了几种新口味。再添一只炉头和分装好的原料罐，就能在不耽误排队顾客的情况下售卖。'>>
   <</if>>
   <br><br>
-  <<if maplebirch.get('Romance').robin.canSpend($Romance.robin.chocolate is 0 ? 600 : 400)>>
+  <<if maplebirch.get('Romance').robin.affords($Romance.robin.chocolate is 0 ? 600 : 400)>>
     <<icon 'robin/cocoa-equipment.png'>><<lanLink ["Upgrade with Robin's savings (3:00)", '用罗宾储蓄升级摊位 (3:00)'] 'Deadwood Reblooms Robin Upgrade Chocolate Result'>><</lanLink>>
     <<if C.npc.Robin.dom gte 50 and C.npc.Robin.trauma lt 60>>
       <br><<icon 'robin/cocoa-equipment.png'>><<lanLink ['Let Robin buy equipment alone (3:00)', '让罗宾独自采购设备 (3:00)'] 'Deadwood Reblooms Robin Upgrade Chocolate Solo'>><</lanLink>>
@@ -1183,7 +1183,7 @@
 <<lanSwitch 'The side counter holds goods that need their own suppliers. Robin keeps the flower ledger, popcorn machine and the balloon seller\'s orders separate from the drinks.' '侧柜摆着需要另行进货的商品。罗宾把鲜花账、爆米花机和气球摊主的订单与饮品账分开记。'>>
 <br><br><span class='gold'><<lanSwitch 'Flowers' '鲜花'>></span><br>
 <<if !$Romance.robin.shop_flowers>>
-  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.canSpend(100)>>
+  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.affords(100)>>
     <<foodstufficon 'daisy'>><<lanLink ['Set up a flower counter for £100 (0:30)', '布置鲜花柜台 £100 (0:30)'] 'Deadwood Reblooms Robin Shop Arrange Flowers'>><</lanLink>><br>
   <</if>>
 <<else>>
@@ -1198,12 +1198,12 @@
       <</capture>>
     <</if>>
   <</for>>
-  <<if maplebirch.get('Romance').robin.flowers.stockTotal lte 5 and getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.canSpend(15)>>
+  <<if maplebirch.get('Romance').robin.flowers.stockTotal lte 5 and getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.affords(15)>>
     <<icon 'robin/flower-supply.png'>><<lanLink ['Order ten daisies for £15 (0:30)', '向花商补进十枝雏菊 £15 (0:30)'] 'Deadwood Reblooms Robin Shop Restock Flowers'>><</lanLink>><br>
   <</if>>
   <<if maplebirch.get('Romance').robin.flowers.stockTotal lte 20 and getRobinLocation() is 'shop'>>
     <<for _flower_type range maplebirch.get('Romance').robin.flowers.types>>
-      <<if $foodstuff[_flower_type].amount gte 10 and maplebirch.get('Romance').robin.shop.canSpend(setup.foodstuff[_flower_type].shop.sell_price / 10)>>
+      <<if $foodstuff[_flower_type].amount gte 10 and maplebirch.get('Romance').robin.shop.affords(setup.foodstuff[_flower_type].shop.sell_price / 10)>>
         <<capture _flower_type>>
           <<foodstufficon _flower_type>><span class='green'> <<print setup.foodstuff[_flower_type].singular>></span>
           <<lanLink ['Supply ten flowers (0:15)', '交付十枝鲜花 (0:15)'] 'Deadwood Reblooms Robin Shop Supply Flowers'>><<set $Romance.robin.flower_selection to _flower_type>><</lanLink>>
@@ -1215,7 +1215,7 @@
 <</if>>
 <br><span class='gold'><<lanSwitch 'Popcorn' '爆米花'>></span><br>
 <<if !$Romance.robin.shop_popcorn>>
-  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.canSpend(150)>>
+  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.affords(150)>>
     <<icon 'robin/popcorn-machine.png'>><<lanLink ['Buy a popcorn machine for £150 (1:00)', '添置爆米花机 £150 (1:00)'] 'Deadwood Reblooms Robin Shop Arrange Popcorn'>><</lanLink>><br>
   <</if>>
 <<elseif ($popcorn or 0) gte 3>>
@@ -1229,7 +1229,7 @@
 <<elseif $Romance.robin.shop_balloons>>
   <span class='blue'><<lanSwitch 'The balloon display closes at dusk. The drink counter remains open.' '天黑后就不能选气球了。还可以买喝的。'>></span><br>
 <<elseif ['cooperate', 'resolved'].includes($Romance.robin.balloon)>>
-  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.canSpend(100)>>
+  <<if getRobinLocation() is 'shop' and maplebirch.get('Romance').robin.shop.affords(100)>>
     <<gifticon 'balloons'>><<lanLink ['Agree balloon supplies for £100 (0:30)', '与气球摊约定供货 £100 (0:30)'] 'Deadwood Reblooms Robin Shop Arrange Balloons'>><</lanLink>><br>
   <</if>>
 <<else>>
@@ -2052,7 +2052,7 @@
 <<lanSwitch 'Robin\'s cash:' '罗宾的现金：'>> <span class='gold'>£<<print $robinmoney>></span>
 <<if $Romance.robin.pc_loan gt 0>>
   <br><<lanSwitch 'Robin still owes you:' '罗宾还欠你的借款：'>> <span class='gold'>£<<print $Romance.robin.pc_loan>></span>
-  <<if maplebirch.get('Romance').robin.canSpend($Romance.robin.pc_loan)>>
+  <<if maplebirch.get('Romance').robin.affords($Romance.robin.pc_loan)>>
     <<if _robin_accounts_together>>
       <br><br><<icon 'finance/repayment.png'>><<lanLink ["Accept Robin's repayment", '收下罗宾归还的借款'] 'Deadwood Reblooms Robin Loan Repayment'>><</lanLink>>
     <</if>>

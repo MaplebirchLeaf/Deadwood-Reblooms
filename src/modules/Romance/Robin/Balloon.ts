@@ -19,7 +19,7 @@ export default class RobinBalloon extends Shared {
   /** 选择支线走向。两条路线都只选一次，选定后不可更改。 */
   public choose(route: BalloonRoute): boolean {
     if (
-      !this.robinAvailable ||
+      !this.robin.available ||
       this.state.balloon !== 'none' ||
       this.state.lemonade < 1 ||
       V.balloonStand?.robin?.status !== 'helped' ||
@@ -37,7 +37,7 @@ export default class RobinBalloon extends Shared {
   /** 竞争营业日赢一场。赢满三场后支线收束为 resolved。 */
   public compete(): boolean {
     if (
-      !this.robinAvailable ||
+      !this.robin.available ||
       this.state.balloon !== 'compete' ||
       this.state.balloon_wins >= BALLOON_WINS_REQUIRED ||
       this.state.balloon_day === Time.days ||

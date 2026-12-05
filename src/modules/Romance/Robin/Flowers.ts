@@ -47,7 +47,7 @@ export default class RobinFlowers extends Shared {
 
   /** 首次添置花架：花 100 英镑，附赠 10 支雏菊。 */
   public add(): boolean {
-    if (!this.state.shop || this.state.shop_flowers || !this.robinAvailable || window.getRobinLocation() !== 'shop' || !this.facade.shop.spend(100)) return false;
+    if (!this.state.shop || this.state.shop_flowers || !this.robin.available || window.getRobinLocation() !== 'shop' || !this.robin.shop.spend(100)) return false;
     this.state.shop_flowers = true;
     this.state.flower_stock.daisy = 10;
     return true;
@@ -55,17 +55,17 @@ export default class RobinFlowers extends Shared {
 
   /** 库存见底时补 10 支雏菊，花 15 英镑。 */
   public restock(): boolean {
-    if (!this.state.shop_flowers || this.stockTotal > 5 || !this.robinAvailable || window.getRobinLocation() !== 'shop' || !this.facade.shop.spend(15)) return false;
+    if (!this.state.shop_flowers || this.stockTotal > 5 || !this.robin.available || window.getRobinLocation() !== 'shop' || !this.robin.shop.spend(15)) return false;
     this.state.flower_stock.daisy = (this.state.flower_stock.daisy || 0) + 10;
     return true;
   }
 
   public sellToShop(type: string): boolean {
-    if (!this.state.shop_flowers || !this.types.includes(type) || this.stockTotal > 20 || !this.robinAvailable || window.getRobinLocation() !== 'shop') return false;
+    if (!this.state.shop_flowers || !this.types.includes(type) || this.stockTotal > 20 || !this.robin.available || window.getRobinLocation() !== 'shop') return false;
     if (!V.foodstuff?.[type] || V.foodstuff[type].amount < 10) return false;
     const pounds = (setup.foodstuff[type]?.shop?.sell_price ?? 0) / 10;
     if (pounds <= 0) return false;
-    if (!this.facade.shop.spend(pounds)) return false;
+    if (!this.robin.shop.spend(pounds)) return false;
     V.foodstuff[type].amount -= 10;
     V.money += pounds * 100;
     this.state.flower_stock[type] = (this.state.flower_stock[type] || 0) + 10;
@@ -79,7 +79,7 @@ export default class RobinFlowers extends Shared {
     if (!(this.finance?.canPay(price * 100, 'shopping') ?? V.money >= price * 100)) return false;
     V.foodstuff[type].amount++;
     this.state.flower_stock[type]--;
-    this.facade.shop.partnership.receive(Math.round(price * 100));
+    this.robin.shop.partnership.receive(Math.round(price * 100));
     return true;
   }
 }

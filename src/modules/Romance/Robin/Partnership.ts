@@ -1,10 +1,10 @@
 import Partnership from '../../Finance/Partnership';
-import type { RobinFacade } from './Shared';
+import type Robin from '../Robin';
 
 export default class RobinPartnership extends Partnership {
   public constructor(
     core: typeof maplebirch,
-    private readonly robin: RobinFacade
+    private readonly robin: Robin
   ) {
     super(core, () => robin.state.investment);
   }
