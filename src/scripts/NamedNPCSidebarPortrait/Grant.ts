@@ -7,7 +7,7 @@ export default function GrantPortrait(maplebirch: typeof window.maplebirch): voi
     wardrobe.wear('Grant', '*', 'business_suit_male', () => C.npc.Grant?.gender === 'm');
     wardrobe.wear('Grant', '*', 'business_suit_female', () => C.npc.Grant?.gender !== 'm');
 
-    maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.add('Grant', {
+    maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.avatars.add('Grant', {
       states: { default: 'default' },
       skin: { default: 'dark' }
     });

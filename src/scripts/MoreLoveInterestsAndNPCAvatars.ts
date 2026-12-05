@@ -18,7 +18,7 @@ export default function (maplebirch: MaplebirchCore) {
         // 只替换原版确认时的条件，压力与创伤仍由原版按钮一次结算。
         {
           src: '<<if $LIChanged>>',
-          to: '<<if maplebirch.get("MoreLoveInterestsAndNPCAvatars").breaks>>',
+          to: '<<if maplebirch.get("MoreLoveInterestsAndNPCAvatars").loveInterests.breaks>>',
           expected: 1
         }
       ]
@@ -58,7 +58,7 @@ export default function (maplebirch: MaplebirchCore) {
         // 保留原版自动分配条件和关系提示，只把已分配的恋人同步进扩展名单。
         {
           srcmatchgroup: /<<set \$_assigned to true>>/g,
-          applyafter: '<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").addLoveInterest($_LI)>>',
+          applyafter: '<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").loveInterests.add($_LI)>>',
           expected: 3
         },
         // 只在原版恋爱对象面板的首尾加边界，避免跨越整段设置内容进行替换。
@@ -75,7 +75,7 @@ export default function (maplebirch: MaplebirchCore) {
         // 在原版移除恋爱对象组件入口调用模块清理逻辑并立即退出，防止旧逻辑重复处理。
         {
           src: '<<widget "loveInterestRemove">>',
-          applyafter: '\n\t<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").remove(_args[0])>><<exit>>',
+          applyafter: '\n\t<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").loveInterests.remove(_args[0])>><<exit>>',
           expected: 1
         }
       ]

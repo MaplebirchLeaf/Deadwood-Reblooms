@@ -21,7 +21,7 @@ export default function TsukihanPortrait(maplebirch: typeof window.maplebirch): 
       return !!shrine && shrine.rain_at > shrine.bathed_at && maplebirch.npc.Schedule.location.Tsukihan !== 'raven_shrine_bath';
     });
 
-    maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.add('Tsukihan', {
+    maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.avatars.add('Tsukihan', {
       skin: true,
       states: { default: 'default' }
     });

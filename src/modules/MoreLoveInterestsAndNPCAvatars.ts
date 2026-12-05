@@ -1,5 +1,5 @@
 import Random from './DeadwoodReblooms/Random';
-import NPCAvatars, { type AvatarOverlay, type AvatarProfile, type NPCData } from './MoreLoveInterestsAndNPCAvatars/Avatars';
+import NPCAvatars from './MoreLoveInterestsAndNPCAvatars/Avatars';
 
 class MoreLoveInterests {
   private partners?: string[];
@@ -210,7 +210,7 @@ class MoreLoveInterests {
 }
 
 class MoreLoveInterestsAndNPCAvatars {
-  private readonly avatars: NPCAvatars;
+  public readonly avatars: NPCAvatars;
   public readonly loveInterests: MoreLoveInterests;
 
   public constructor(readonly core: typeof maplebirch) {
@@ -247,26 +247,6 @@ class MoreLoveInterestsAndNPCAvatars {
       return Random.current.visual(Time.date.midnight.timeStamp) >= 0.96 ? 'poster-iwlife' : `poster-iw${V.wraith.state}`;
     }
     return ['dol', 'degrees of lewdity'].some(alias => normalized.includes(alias)) ? 'poster-dol' : 'poster';
-  }
-
-  public add(name: string, profile: AvatarProfile): void {
-    this.avatars.add(name, profile);
-  }
-
-  public overlay(name: string, resolve: (npc: NPCData, source: string) => AvatarOverlay | undefined): void {
-    this.avatars.overlay(name, resolve);
-  }
-
-  public remove(name: string): void {
-    this.loveInterests.remove(name);
-  }
-
-  public addLoveInterest(name: string): void {
-    this.loveInterests.add(name);
-  }
-
-  get breaks(): boolean {
-    return this.loveInterests.breaks;
   }
 
   public Init(): void {

@@ -10,7 +10,7 @@ export default function AdrianPortrait(core: typeof maplebirch): void {
       for (const slot of ['upper', 'lower'] as const) if (clothes[slot]) clothes[slot].colour = 'navy blue';
     });
 
-    core.get('MoreLoveInterestsAndNPCAvatars')?.add('Adrian', {
+    core.get('MoreLoveInterestsAndNPCAvatars')?.avatars.add('Adrian', {
       states: { default: 'default' },
       skin: { default: 'dark' }
     });
