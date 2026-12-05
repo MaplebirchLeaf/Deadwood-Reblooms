@@ -1,14 +1,17 @@
 export default function Hands(maplebirch: typeof window.maplebirch): void {
+  const schoolBag = {
+    srcmatchgroup: /\$worn\.handheld\.name isnot "naked"(?= and !\$worn\.handheld\.type\.includes\("bookbag"\))/g,
+    to: '($worn.handheld.name isnot "naked" or $worn.handheld_left.name isnot "naked")'
+  };
   maplebirch.tool.inject({
     widgetPassage: {
-      'Widgets variablesStatic': [{ src: '<<set setup.wardrobeSkip to', applybefore: '<<run maplebirch.get("Equipment").hands.setup()>>\n', expected: 1 }],
       'Widgets Clothing': [
-        // 损坏主手物品时，只检查该物品，副手鱼竿仍在，不应清除它的鱼饵。
-        { src: '<<if $worn.handheld.type.includes("fishing_rod")>>', to: '<<if Array.prototype.includes.call($worn.handheld.type, "fishing_rod")>>', expected: 1 }
+        // 鱼饵在 generalRuined 实际毁掉鱼竿后清除。
+        { srcmatch: /<<if \$worn\.handheld\.type\.includes\("fishing_rod"\)>>\s*<<unset \$fishing\.currentBait>>\s*<<\/if>>/, to: '', expected: 1 }
       ],
+      'Widgets Events Science': [{ ...schoolBag, expected: 1 }],
+      'Widgets Events English': [{ ...schoolBag, expected: 2 }],
       'Widgets Wardrobe': [
-        // 使用一个衣柜标签，两个内部槽仍交给原版存取，避免改写暂存记录。
-        { src: '<<set _eIndextemNames to []>>', applybefore: '<<run _equip.push("handheld_left")>>\n', expected: 1 },
         {
           src: '<<elseif $wardrobeOption is "wear">>',
           applyafter: '\n\t\t\t<<if !maplebirch.get("Equipment").hands.prepare(_item, _slot, true)>><<deadwood-reblooms-hands-conflict>><<continue>><</if>>',
@@ -22,10 +25,12 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
       ],
       // 书包仍遵守原版课堂事件：左手携带不会被误判为忘带，也不会免于损坏。
       'Widgets School Events': [
-        { srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.item("bookbag").$1>>', expected: 1 },
-        { src: '<<handheldruined>>', to: '<<generalRuined `maplebirch.get("Equipment").hands.item("bookbag").slot`>>', expected: 1 }
+        { srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.describe("bookbag").$1>>', expected: 1 },
+        { src: '<<handheldruined>>', to: '<<generalRuined `maplebirch.get("Equipment").hands.item("bookbag").slot` false "worn">>', expected: 1 }
       ],
-      'Ambient Weather And Seasonal Event Widgets': [{ srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.item("rainproof").$1>>', expected: 1 }]
+      'Ambient Weather And Seasonal Event Widgets': [
+        { srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.describe("rainproof").$1>>', expected: 1 }
+      ]
     },
     locationPassage: {
       'Hospital Arrest Journey': [{ src: '<<handheldruined>>', applyafter: '<<generalRuined "handheld_left">>', expected: 1 }],
@@ -34,19 +39,19 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
       // 这里既有裸变量文本，也有 set/if。改物品引用，不接触原版的中英文句子。
       'Gwylan Ocean Breeze': [
         { srcmatch: /\$worn\.handheld/g, to: '_deadwood_bookbag', expected: 12 },
-        { src: '<<unset $gwylan_cafe_walk_refused>>', applyafter: '\n<<set _deadwood_bookbag to maplebirch.get("Equipment").hands.item("bookbag") ?? $worn.handheld>>', expected: 1 }
+        { src: '<<unset $gwylan_cafe_walk_refused>>', applyafter: '\n<<set _deadwood_bookbag to maplebirch.get("Equipment").hands.describe("bookbag")>>', expected: 1 }
       ],
       'School Passout Gang Rape': [
         { srcmatch: /\$worn\.handheld/g, to: '_deadwood_bookbag', expected: 5 },
         {
           src: '<<if _deadwood_bookbag.type.includes("bookbag")>>',
-          applybefore: '<<set _deadwood_bookbag to maplebirch.get("Equipment").hands.item("bookbag") ?? $worn.handheld>>\n',
+          applybefore: '<<set _deadwood_bookbag to maplebirch.get("Equipment").hands.describe("bookbag")>>\n',
           expected: 1
         }
       ],
       // 雨伞在任一手都能遮雨，共同撑伞的原版人物对白和天气规则保持原样。
-      'Mansion Talk Chat 2': [{ srcmatchgroup: /(<<print )\$worn\.handheld\.(name|cn_name_cap)(>>)/g, to: '$1maplebirch.get("Equipment").hands.item("rainproof").$2$3', expected: 1 }],
-      'Robin Walk Home': [{ srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.item("rainproof").$1>>', expected: 2 }]
+      'Mansion Talk Chat 2': [{ srcmatchgroup: /(<<print )\$worn\.handheld\.(name|cn_name_cap)(>>)/g, to: '$1maplebirch.get("Equipment").hands.describe("rainproof").$2$3', expected: 1 }],
+      'Robin Walk Home': [{ srcmatchgroup: /\$worn\.handheld\.(name|cn_name_cap)\b/g, to: '<<print maplebirch.get("Equipment").hands.describe("rainproof").$1>>', expected: 2 }]
     }
   });
 
@@ -111,6 +116,13 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     action: () => maplebirch.get('Equipment')?.hands.refresh()
   });
 
+  maplebirch.tool.wrap('shopBuyItemStatus', next => {
+    const result = next();
+    const hands = maplebirch.get('Equipment')?.hands;
+    if (hands && T.realSlot === 'handheld' && !hands.prepare(T.temp_choice, 'handheld')) T.wearingBlocked = true;
+    return result;
+  });
+
   const isHand = (slot: unknown) => slot === 'handheld' || slot === 'handheld_left';
   // 装备前检查另一只手，变更后刷新原版判断所需的功能标签。
   for (const name of ['generalWear', 'equipClothesItemFromDefault', 'generalWearFromWardrobe', 'generalOn', 'generalStoreon']) {
@@ -150,12 +162,52 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
     });
   }
 
-  maplebirch.tool.wrap('generalRuined', function (next) {
-    const slot = this.args[0];
-    const rod = isHand(slot) && Array.prototype.includes.call(V.worn[slot]?.type ?? [], 'fishing_rod');
-    const result = next();
-    if (rod && V.worn[slot]?.name === 'naked') delete V.fishing.currentBait;
-    return result;
+  // 这几处原版剧情明确丢的是鱼竿。荒原事件中它可能已被临时卸到 carried。
+  const lostRod = new Set([
+    'Fishing Forest Lake Swarm Let Go',
+    'Fishing Pier Swarm Let Go',
+    'Fishing Pier Tentacles Let Go',
+    'Fishing Moor Hiker Molestation Finish',
+    'Fishing Moor Spiked Drink Molestation Finish'
+  ]);
+  maplebirch.tool.wrap(
+    'handheldruined',
+    function (next) {
+      if (!lostRod.has(V.passage)) return next();
+      const hands = maplebirch.get('Equipment')!.hands;
+      for (const where of ['worn', 'carried'] as const) {
+        const rod = hands.item('fishing_rod', where);
+        if (rod) {
+          new maplebirch.SugarCube.Wikifier(this.output, `<<generalRuined "${rod.slot}" false "${where}">>`);
+          break;
+        }
+      }
+    },
+    'storyinit'
+  );
+  maplebirch.tool.wrap(
+    'generalRuined',
+    function (next) {
+      const slot = this.args[0];
+      if (!isHand(slot)) return next();
+      const hands = maplebirch.get('Equipment')!.hands;
+      const rod = hands.item('fishing_rod') ?? hands.item('fishing_rod', 'carried');
+      const result = next();
+      hands.refresh();
+      if (rod && rod.slot === slot && rod !== V.worn[slot] && rod !== V.carried[slot]) delete V.fishing.currentBait;
+      return result;
+    },
+    'storyinit'
+  );
+
+  // 原版的局部刷新只重画立绘。鱼竿出入手时，让侧栏重建自己的两个布局。
+  maplebirch.tool.wrap('updatesidebarimg', next => {
+    const mobile = document.getElementById('mobileStats');
+    if (mobile) {
+      const bait = V.options.fishingBaitSelection !== 'dropdown' && V.worn.handheld.type.includes('fishing_rod');
+      if (bait !== !!mobile.querySelector('#bait-mobile-sidebar')) return maplebirch.SugarCube.UIBar.update();
+    }
+    return next();
   });
 
   // 只有全身衣物损坏才顺带销毁副手，单独销毁主手的原版入口仍处理主手。
@@ -194,18 +246,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
   }
   maplebirch.tool.wrap('wardrobewear', function (next) {
     const result = next();
-    V.wear_handheld_left = 'none';
     maplebirch.get('Equipment')?.hands.refresh();
     return result;
-  });
-
-  maplebirch.tool.wrap('tryOnReset', function (next) {
-    const result = next();
-    maplebirch.get('Equipment')?.hands.snapshot();
-    return result;
-  });
-  maplebirch.tool.wrap('buyTryOnClothes', function (next) {
-    maplebirch.get('Equipment')?.hands.snapshot();
-    return next();
   });
 }

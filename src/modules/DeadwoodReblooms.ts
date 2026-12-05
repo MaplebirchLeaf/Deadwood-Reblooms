@@ -60,10 +60,9 @@ class DeadwoodReblooms extends Module {
   }
 
   public async preInit(): Promise<void> {
-    const enabled = new Set(Object.keys(this.core.services.modules.dependencyGraph).filter(name => this.core.get(name)));
     const store = this.core.services.indexedDB;
     const initialized = await store.with('settings', 'readonly', tx => tx.objectStore('settings').get('DeadwoodReblooms'));
-    const states = Object.fromEntries((initialized ? [] : [...this.overlapping]).filter(name => enabled.has(name)).map(name => [name, false]));
+    const states = Object.fromEntries((initialized ? [] : [...this.overlapping]).filter(name => this.core.get(name)).map(name => [name, false]));
     try {
       const changed = Object.keys(states).length ? await this.core.services.gui.setModuleStates(states) : false;
       if (!initialized) await store.with('settings', 'readwrite', tx => tx.objectStore('settings').put({ key: 'DeadwoodReblooms', value: true }));

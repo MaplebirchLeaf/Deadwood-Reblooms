@@ -324,13 +324,7 @@ function filterExistingFiles(fileSet: Set<string>, fileList: readonly string[]):
   return fileList.filter(filePath => fileSet.has(filePath));
 }
 
-function buildFrameworkPlugin(
-  distFileSet: Set<string>,
-  translationFiles: Record<'CN' | 'EN', string[]>,
-  sidebarClothesFiles: string[],
-  audioFolders: string[],
-  current?: ScmlPlugin
-): ScmlPlugin | null {
+function buildFrameworkPlugin(fileSet: Set<string>, translationFiles: Record<'CN' | 'EN', string[]>, sidebarClothesFiles: string[], audioFolders: string[], current?: ScmlPlugin): ScmlPlugin | null {
   const params = {
     ...((current?.params && typeof current.params === 'object' && !Array.isArray(current.params) ? current.params : {}) as Record<string, unknown>),
     language: translationFiles
@@ -339,6 +333,17 @@ function buildFrameworkPlugin(
     script?: string[];
     audio?: string[];
   };
+  const data: Record<string, unknown> = {};
+  for (const key of ['foodstuff', 'fish']) {
+    const file = `data/${key}.yaml`;
+    if (fileSet.has(file)) data[key] = file;
+  }
+  const clothes: Record<string, string> = {};
+  if ([...fileSet].some(file => /^clothes\/[a-z][a-z_]*\.json5?$/.test(file))) clothes.files = 'clothes';
+  if (fileSet.has('data/outfits.yaml')) clothes.sets = 'data/outfits.yaml';
+  if (fileSet.has('data/slots.yaml')) clothes.slots = 'data/slots.yaml';
+  if (Object.keys(clothes).length) data.clothes = clothes;
+  if (Object.keys(data).length) params.framework = params.framework ? [params.framework, data].flat() : data;
   const npc = (params.npc && typeof params.npc === 'object' && !Array.isArray(params.npc) ? params.npc : {}) as Record<string, unknown>;
   const sidebar = (npc.Sidebar && typeof npc.Sidebar === 'object' && !Array.isArray(npc.Sidebar) ? npc.Sidebar : {}) as Record<string, unknown>;
   if (sidebarClothesFiles.length) sidebar.clothes = sidebarClothesFiles;
@@ -351,8 +356,8 @@ function buildFrameworkPlugin(
   delete params.module;
   delete params.script;
   delete params.audio;
-  if (distFileSet.has('dist/module.js')) params.module = ['dist/module.js'];
-  if (distFileSet.has('dist/script.js')) params.script = ['dist/script.js'];
+  if (fileSet.has('dist/module.js')) params.module = ['dist/module.js'];
+  if (fileSet.has('dist/script.js')) params.script = ['dist/script.js'];
   if (audioFolders.length) params.audio = audioFolders;
   if (!params.module && !params.script && Object.keys(params).every(key => key === 'language')) return null;
   return {
@@ -366,8 +371,7 @@ function buildFrameworkPlugin(
 function buildAddonPlugins(
   addonPlugin: ScmlPlugin[],
   dependencies: ScmlConfig['dependenceInfo'],
-  clothes: Array<{ key: string; filePath: string }>,
-  distFileSet: Set<string>,
+  fileSet: Set<string>,
   translationFiles: Record<'CN' | 'EN', string[]>,
   sidebarClothesFiles: string[],
   audioFolders: string[],
@@ -380,7 +384,7 @@ function buildAddonPlugins(
   upsertPlugin(
     addonPlugin,
     plugin => plugin.modName === 'maplebirch' && plugin.addonName === 'maplebirchAddon',
-    buildFrameworkPlugin(distFileSet, translationFiles, sidebarClothesFiles, audioFolders, FrameworkPlugin),
+    buildFrameworkPlugin(fileSet, translationFiles, sidebarClothesFiles, audioFolders, FrameworkPlugin),
     true
   );
 
@@ -425,12 +429,6 @@ function buildAddonPlugins(
       : null
   );
 
-  upsertPlugin(
-    addonPlugin,
-    plugin => plugin.modName === 'ModdedClothesAddon' && plugin.addonName === 'ModdedClothesAddon',
-    clothes.length ? { modName: 'ModdedClothesAddon', addonName: 'ModdedClothesAddon', modVersion: '^1.1.0', params: { clothes } } : null
-  );
-
   return addonPlugin.filter(plugin => versions.has(plugin.modName) && hasContent(plugin.params)).map(plugin => ({ ...plugin, modVersion: versions.get(plugin.modName)! }));
 }
 
@@ -440,27 +438,6 @@ function hasContent(value: unknown): boolean {
   if (typeof value === 'object') return Object.values(value).some(hasContent);
   if (typeof value === 'string') return value.trim().length > 0;
   return true;
-}
-
-function ClothesFiles(files: Map<string, Buffer>): Array<{ key: string; filePath: string }> {
-  const slots = new Set(['head', 'face', 'neck', 'upper', 'lower', 'under_upper', 'under_lower', 'over_upper', 'over_lower', 'legs', 'feet', 'hands', 'genitals', 'handheld']);
-  const clothes: Array<{ key: string; filePath: string }> = [];
-  for (const [filePath, buffer] of files) {
-    if (!/^clothes\/[^/]+\.json$/.test(filePath)) continue;
-    const key = path.basename(filePath, '.json');
-    if (!slots.has(key)) continue;
-    const content = buffer.toString('utf8').trim();
-    if (!content) continue;
-    let data: unknown;
-    try {
-      data = JSON.parse(content);
-    } catch {
-      throw new Error(`Invalid clothing JSON: ${filePath}`);
-    }
-    if (!Array.isArray(data) || data.some(item => !item || typeof item !== 'object' || Array.isArray(item))) throw new Error(`Clothing file must contain an array of objects: ${filePath}`);
-    if (data.length) clothes.push({ key, filePath });
-  }
-  return clothes;
 }
 
 export async function modPackageInfo(rootDir: string): Promise<PackageInfo> {
@@ -518,7 +495,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   }
   allFiles.sort();
 
-  const distFileSet = new Set(distFiles.keys());
+  const fileSet = new Set(allFiles);
   const translationFiles = {
     CN: [...publicFiles.keys()].filter(filePath => filePath.startsWith('translations/CN/') && /\.ya?ml$/i.test(filePath)).sort(),
     EN: [...publicFiles.keys()].filter(filePath => filePath.startsWith('translations/EN/') && /\.ya?ml$/i.test(filePath)).sort()
@@ -539,8 +516,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
         }))
       : [],
     pkg.scml.dependenceInfo,
-    ClothesFiles(publicFiles),
-    distFileSet,
+    fileSet,
     translationFiles,
     sidebarClothesFiles,
     audioFolders,
@@ -560,10 +536,10 @@ export async function createZip(rootDir: string): Promise<Buffer> {
     tweeFileList: bootFileLists.tweeFileList,
     additionFile: bootFileLists.additionFile,
 
-    scriptFileList: filterExistingFiles(distFileSet, scriptFileLists.scriptFileList),
-    scriptFileList_preload: filterExistingFiles(distFileSet, scriptFileLists.scriptFileList_preload),
-    scriptFileList_earlyload: filterExistingFiles(distFileSet, scriptFileLists.scriptFileList_earlyload),
-    scriptFileList_inject_early: filterExistingFiles(distFileSet, scriptFileLists.scriptFileList_inject_early),
+    scriptFileList: filterExistingFiles(fileSet, scriptFileLists.scriptFileList),
+    scriptFileList_preload: filterExistingFiles(fileSet, scriptFileLists.scriptFileList_preload),
+    scriptFileList_earlyload: filterExistingFiles(fileSet, scriptFileLists.scriptFileList_earlyload),
+    scriptFileList_inject_early: filterExistingFiles(fileSet, scriptFileLists.scriptFileList_inject_early),
 
     additionDir: additionDirs,
     additionBinaryFile: [],

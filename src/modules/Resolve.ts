@@ -15,19 +15,16 @@ export default class Resolve extends Module {
   }
 
   public override preInit(): void {
-    const init = () => {
-      if (!this.core.host.modLoader.lodash.isPlainObject(V.Resolve)) {
-        V.Resolve = clone(defaults);
-        return;
-      }
-      this.fill();
-      if (!Number.isFinite(this.state.sanity)) this.state.sanity = defaults.sanity;
-      if (!Number.isFinite(this.state.mood)) this.state.mood = defaults.mood;
-    };
-    this.core.on(':variable', init);
-    this.core.on(':passagestart', init);
+    super.preInit();
     this.medicine.preInit();
     this.core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-nutrition', { action: ({ sec = 0 }) => this.nutrition.advance(sec) });
+  }
+
+  protected override fill(variables: Record<string, any>): void {
+    super.fill(variables);
+    const state = variables.Resolve;
+    if (!Number.isFinite(state.sanity)) state.sanity = defaults.sanity;
+    if (!Number.isFinite(state.mood)) state.mood = defaults.mood;
   }
 
   public get state() {

@@ -149,7 +149,6 @@ export default function Wraith(core: typeof maplebirch): void {
     }
   });
 
-  tool.onInit('deadwood-reblooms-ivory-necklace-stock');
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-ivory-necklace-recovery-link', passage: 'Town Hall Wait' },

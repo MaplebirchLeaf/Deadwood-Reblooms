@@ -90,6 +90,9 @@ declare global {
     pcAreArmsBound(arm?: 'any' | 'both'): boolean;
     resetClothingState(slot: string): void;
     isPregnancyEnding(): boolean | null;
+    canStartFishing(): boolean;
+    resetFishingCatchState(): void;
+    fishingMinigameEnd(): void;
     fishingLocationDisplayName(location: string): string;
     playerChastity(slots?: string | readonly string[], inAllSlots?: boolean): boolean;
     playerPenisSize(): number;

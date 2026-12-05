@@ -1,6 +1,13 @@
 import Catalog from '../modules/Transport/Catalog';
 
 export default function Transport(maplebirch: typeof window.maplebirch): void {
+  if (maplebirch.get('Equipment')) {
+    maplebirch.tool.wrap('deadwood-reblooms-carry-refresh', next => {
+      const result = next();
+      if (document.getElementById('deadwood-reblooms-sea-fishing-link')) maplebirch.SugarCube.Wikifier.wikifyEval("<<run Dynamic.render('deadwood-reblooms-sea-fishing-link')>>");
+      return result;
+    });
+  }
   maplebirch.tool.addTo('BeforeLinkZone', {
     widget: "dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'",
     passage: [...Catalog.routes, ...Catalog.roads]

@@ -1,0 +1,136 @@
+:: Deadwood Reblooms Sea Fishing Widgets [widget]
+
+<<widget 'deadwood-reblooms-sea-fishing-link'>>
+  <<if maplebirch.get('Transport')?.sea.canFish>>
+    <<fishingRodIcon>><<lanLink ['Fish from the rail', '在船舷边钓鱼']>>
+      <<if maplebirch.get('Transport')?.sea.canFish>>
+        <<run resetFishingCatchState()>><<run fishingMinigameEnd()>>
+        <<run $fishing.locationsFound.pushUnique('fishingDeadwoodOffshore')>>
+        <<goto 'Deadwood Reblooms Sea Fishing'>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sea-fish-record'>>
+  <<run updateFishRecord($fishingHookedFish.type, $fishingHookedFish.size, $bus)>>
+  <<run fishingMinigameEnd()>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sea-fish-move'>>
+  <<set _sea_fish_move to _args[0]>>
+  <<capture _sea_fish_move>>
+    <<lanLink _args[1] $passage>>
+      <<if _sea.canFish and $fishingMinigame and ['start', 'fighting'].includes(fishingMinigameState())>>
+        <<set _sea_exertion to fishingMinigameActionRequiresAthletics(_sea_fish_move)>>
+        <<if _sea_exertion>><<fishingMinigameAthleticsCheck _sea_fish_move>><</if>>
+        <<run fishingMinigameResolveTurn(_sea_fish_move)>>
+        <<if fishingMinigameState() is 'caught'>>
+          <<deadwood-reblooms-sea-fish-record>>
+        <<elseif _sea_exertion and fishingMinigameState() is 'fighting'>>
+          <<tiredness 0.2>>
+        <</if>>
+      <</if>>
+    <</lanLink>>
+    <<if fishingMinigameActionRequiresAthletics(_sea_fish_move)>>
+      <<skill_difficulty `currentSkillValue('athletics')` `lanSwitch('Athletics', '运动')` -5500 `fishingMinigameAthleticsCheckDifficulty(_sea_fish_move)`>>
+    <</if>><br>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Sea Fishing
+<<set _sea to maplebirch.get('Transport')?.sea, _sea_return to _sea?.fishingDeck ?? 'Mer Pier'>>
+<<location `_sea_return is 'Deadwood Reblooms Sea Crossing' ? 'deadwood_cabin_launch' : 'deadwood_private_liner'`>><<effects>>
+<<set $bus to 'fishingDeadwoodOffshore'>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+
+<<if !_sea?.canFish>>
+  <<lanSwitch 'You bring the line in. It will have to wait.' '你把线收上来。要钓也得等会儿了。'>><br><br>
+<<elseif $fishingMinigame>>
+  <<set _sea_fish_state to fishingMinigameState()>>
+  <<if ['start', 'fighting'].includes(_sea_fish_state)>>
+    <<wearActiveFishingRodProp>>
+    <<if _sea_fish_state is 'start'>>
+      <<lanSwitch 'The line jerks sideways. Something is pulling hard under the boat.' '鱼线猛地向旁一扯。船底有什么东西拽得很紧。'>> <strong><<recipe_name $fishingHookedFish.type 'cap'>></strong>
+    <<else>>
+      <<switch $fishingMinigame.lastPlayerAction>>
+        <<case 'reel'>><<lanSwitch 'You crank the reel.' '你转动线轮收线。'>>
+        <<case 'hold'>><<lanSwitch 'You brace the rod against the pull.' '你握紧鱼竿，顶住线上的拉力。'>>
+        <<case 'slack'>><<lanSwitch 'You lower the rod and let the line run loose.' '你压低竿尖，放松鱼线。'>>
+      <</switch>>
+    <</if>><br><br>
+    <<fishingMinigameUi $fishingMinigame.fishDistance $fishingMinigame.fishAction $fishingMinigame.armFatigue>>
+    <<language>>
+      <<option 'EN'>><<fishingMinigameFishStatus>> <<fishingMinigameArmFatigue>>
+      <<option 'CN'>><<nobr>>
+        <<recipe_name $fishingHookedFish.type>><<switch $fishingMinigame.fishAction>>
+          <<case 'run'>><span class='blue'>正往远处游</span>
+          <<case 'thrash'>><span class='purple'>正拽着钩子扑腾</span>
+          <<case 'idle'>><span class='green'>停下来歇了口气</span>
+        <</switch>>。
+        <<if $fishingMinigame.fishDistance lte 1>>你一伸手就能碰到它。<<elseif $fishingMinigame.fishDistance lte 3>>它离船舷很近。<<elseif $fishingMinigame.fishDistance lte 6>>它离船舷还有一段距离。<<else>>它离船很远。<</if>>
+        <<if $fishingMinigame.fishStamina is 0>>它已经筋疲力尽了。<<elseif $fishingMinigame.fishStamina lte 1>>它快游不动了。<<elseif $fishingMinigame.fishStamina lte Math.ceil($fishingMinigame.maxStamina / 2)>>它开始游不动了。<</if>>
+        <<set _sea_arm_fatigue to $fishingMinigame.armFatigue * $fishingMinigame.armFatigueDifficulty>>
+        <<if _sea_arm_fatigue gte 8000>>你的双臂酸得发烫。<<elseif _sea_arm_fatigue gte 4000>>你的双臂开始发酸。<</if>>
+      <</nobr>>
+    <</language>><br><br>
+    <<deadwood-reblooms-sea-fish-move 'reel' `['Reel in', '收线']`>>
+    <<deadwood-reblooms-sea-fish-move 'hold' `['Hold the line', '稳住鱼线']`>>
+    <<deadwood-reblooms-sea-fish-move 'slack' `['Give it some slack', '放松鱼线']`>>
+    <<lanLink ['Cut the line', '割断鱼线'] $passage>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>><br>
+  <<else>>
+    <<lanSwitch 'The fish gets away. You wind the line back onto the reel.' '鱼跑了。你把线重新绕回线轮上。'>><br><br>
+    <<lanLink ['Cast again', '再抛一竿'] $passage>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>><br>
+  <</if>>
+<<elseif $fishingHookedFish>>
+  <<set _sea_fish to $fishingHookedFish.type>>
+  <<wearProp `'caught-' + _sea_fish`>>
+  <<lanSwitch 'You lift the catch over the rail and lay it down on the wet deck.' '你提竿把鱼带过船舷，落在湿漉漉的甲板上。'>><br>
+  <<foodstufficon _sea_fish>><<recipe_name _sea_fish 'cap'>> · <<= $fishingHookedFish.size>> cm<br><br>
+  <<lanLink ['Keep the fish', '收好鱼'] $passage>>
+    <<if $fishingHookedFish and !$fishingMinigame>>
+      <<tending_give $fishingHookedFish.type 1>>
+      <<if baitShopWants($fishingHookedFish.type)>><<set $daily.fishing.baitShopRequest to 'ready'>><</if>>
+      <<run resetFishingCatchState()>>
+    <</if>>
+  <</lanLink>><br>
+  <<icon 'countryside/release-fish.png'>><<lanLink ['Put it back', '把鱼放回去'] $passage>><<run resetFishingCatchState()>><</lanLink>><br>
+<<else>>
+  <<if _sea_return is 'Deadwood Reblooms Sea Crossing'>>
+    <<lanSwitch 'You cut the engine clear of the channel. The little launch rocks at anchor while you lower your line.' '你在航道外熄了引擎。小艇下锚后还在轻轻晃，你把鱼线放进水里。'>>
+  <<else>>
+    <<lanSwitch 'Clear of the ship’s wake, the line hangs straight down. You lean on the rail and watch for a tug.' '鱼线避开船尾的水花，直直垂进海里。你靠在栏边，等着手上传来动静。'>>
+  <</if>><br><br>
+  <<wearActiveFishingRodProp>><<set _fishingEditBaitEnabled to true>>
+  <<set _sea_cast_at to Time.date.timeStamp>>
+  <<set _sea_wait to 5 * TimeConstants.secondsPerMinute>>
+  <<if _sea_return is 'Deadwood Reblooms Liner Deck'>><<set _sea_wait to Math.min(_sea_wait, _sea.cruise.due - _sea_cast_at)>><</if>>
+  <<capture _sea_cast_at _sea_wait>>
+    <<icon 'countryside/fishing-float.png'>><<lanLink `lanSwitch('Wait for a bite', '等鱼上钩') + ' ' + printTime(Math.ceil(_sea_wait / TimeConstants.secondsPerMinute), true)`>>
+      <<if _sea.canFish and !$fishingHookedFish and Time.date.timeStamp is _sea_cast_at>>
+        <<pass _sea_wait 'sec'>>
+        <<if _sea.canFish>>
+          <<run rollFishPopulation($bus)>><<set $fishing.waitsSinceLastCatch++>>
+          <<if weightedRandom(['bite', fishingCatchEventWeight($bus, 8)], ['wait', 24]) is 'bite'>>
+            <<set $fishingHookedFish to rollFish($bus)>><<run onBaitLoss()>>
+            <<if fishTriggersMinigame($fishingHookedFish)>>
+              <<run fishingMinigameStart($fishingHookedFish.type)>>
+            <<else>>
+              <<deadwood-reblooms-sea-fish-record>>
+            <</if>>
+          <</if>>
+        <</if>>
+        <<goto $passage>>
+      <</if>>
+    <</lanLink>><br>
+  <</capture>>
+  <<if $options.fishingBaitSelection is 'dropdown'>>
+    <<baitMobileDropdown>><br>
+  <<elseif $options.images isnot 1>>
+    <<lanLink ['Change bait', '换鱼饵']>><<run openBaitOverlay()>><</lanLink>><br>
+  <</if>>
+<</if>>
+<br>
+<<getouticon>><<lanLink ['Leave the rail', '离开船舷'] _sea_return>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>>

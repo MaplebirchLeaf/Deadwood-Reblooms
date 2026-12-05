@@ -29,9 +29,6 @@ export default function (maplebirch: MaplebirchCore) {
     'storyinit'
   );
 
-  maplebirch.tool.onInit('deadwood-reblooms-forest-outfits-init');
-  maplebirch.tool.addTo('State', 'deadwood-reblooms-forest-outfits-state');
-
   const antiques = () => {
     for (const [key, { module, translation, ...data }] of Object.entries(antiquesData)) {
       if (!maplebirch.get(module as 'LifeSimulation' | 'MoreTransformations')) continue;

@@ -13,6 +13,19 @@
     <</lanLink>><<lstress>><<ltiredness>><br>
   <</if>>
   <<if _sea.canDoDaily('steward_supper') or _sea.canDoDaily('steward_champagne')>><br><</if>>
+  <<set _sea_recipes to [['sardine', 'sardine_toast'], ['gurnard', 'tomato_gurnard']].filter(([fish, dish]) => $foodstuff[fish]?.amount > 0 and !$foodstuff[dish]?.knows_recipe)>>
+  <<if _sea.free and _sea_recipes.length>>
+    <<kitchenicon 'pot'>><<lanLink ['Read the cook’s notes (0:05)', '看看船厨的食谱笔记 (0:05)'] $passage>>
+      <<if _sea.free>>
+        <<kitchenExit>><<pass 5>>
+        <<silently>>
+          <<for _fish_recipe range _sea_recipes>>
+            <<learn_recipe _fish_recipe[1]>>
+          <</for>>
+        <</silently>>
+      <</if>>
+    <</lanLink>><br><br>
+  <</if>>
   <<ingredientsSupplied>><<kitchenDisplay>>
   <br><<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><<kitchenExit>><</lanLink>>
 <</if>>

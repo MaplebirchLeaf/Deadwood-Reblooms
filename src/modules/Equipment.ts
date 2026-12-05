@@ -20,7 +20,7 @@ export default class Equipment extends Module {
 
   public override preInit(): void {
     super.preInit();
-    this.core.on(':variable', () => this.hands.setup());
+    this.core.on(':variable', () => this.hands.refresh());
   }
 }
 

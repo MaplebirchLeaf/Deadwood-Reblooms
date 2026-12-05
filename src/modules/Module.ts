@@ -9,20 +9,18 @@ abstract class Module {
   ) {}
 
   public static restore(core: typeof maplebirch, migrate: (variables: Record<string, any>) => boolean): void {
-    const modules = Object.keys(core.services.modules.dependencyGraph)
+    const modules = Object.keys(templates)
       .map(name => core.get(name))
       .filter(module => module instanceof Module);
     const restore = (variables: Record<string, any>) => {
       const migrated = migrate(variables);
       if (!migrated && variables.saveId == null) return;
-      // 回退不再触发 :variable。旧节点补齐缺项，新启用的模块只在缺根时初始化。
-      for (const module of modules) if (migrated || variables[module.key] == null) module.fill(variables);
+      for (const module of modules) module.fill(variables);
     };
     core.on(':onLoad', save => {
       for (const moment of save.saveObj.state.history) restore(moment.variables);
     });
     core.once(':sugarcube', () => {
-      // 刷新恢复会话没有读档事件，活动变量也是历史节点的独立副本。
       $(document).one(':historyupdate.deadwood-reblooms-restore', () => {
         for (const moment of core.SugarCube.State.history) restore(moment.variables);
         restore(V);
@@ -31,12 +29,14 @@ abstract class Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => this.fill());
+    this.core.on(':variable', () => this.fill(V));
   }
 
-  protected fill(variables: Record<string, any> = V): void {
-    const state = (variables[this.key] ??= {});
-    this.core.utils.fill(state, templates[this.key]);
+  protected fill(variables: Record<string, any>): void {
+    const state = variables[this.key];
+    const defaults = templates[this.key];
+    if (this.core.host.modLoader.lodash.isPlainObject(state)) this.core.utils.fill(state, defaults);
+    else variables[this.key] = this.core.utils.clone(defaults);
   }
 }
 

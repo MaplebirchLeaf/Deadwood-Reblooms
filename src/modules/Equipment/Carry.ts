@@ -1,5 +1,6 @@
 import type Hands from './Hands';
 import type { HandSlot } from './Hands';
+import { seaFishing } from '../Transport/Sea';
 
 type Compartment = 'pocket' | 'bag';
 type Slots = (CarriedItem | null)[];
@@ -82,7 +83,7 @@ export default class Carry {
     if (compartment === 'bag' && !this.bag) return [];
 
     // 原版在进入钓点时生成下竿链接，鱼竿留到离开钓点再换。
-    const atFishingSpot = V.passage?.startsWith('Fishing ') || ['Lake Fishing Rock', 'Moor', 'Beach', 'Mer Pier', 'Deadwood Reblooms Farm Sluice'].includes(V.passage);
+    const atFishingSpot = V.passage?.startsWith('Fishing ') || ['Lake Fishing Rock', 'Moor', 'Beach', 'Mer Pier', 'Deadwood Reblooms Farm Sluice', seaFishing.passage].includes(V.passage);
     const incoming = this.item(compartment, index);
     if (incoming && !this.stowable(incoming, atFishingSpot)) return [];
     return hands.filter(hand => {
@@ -126,6 +127,7 @@ export default class Carry {
     this.held.hold(hand, incoming);
     window.resetClothingState(hand);
     this.held.refresh();
+    if (V.tryOn?.autoReset === false) for (const slot of hands) V.tryOn.ownedStored[slot] = clone(V.worn[slot]);
     return true;
   }
 }

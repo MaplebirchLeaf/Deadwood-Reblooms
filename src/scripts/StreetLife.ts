@@ -336,13 +336,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
           expected: 1
         },
         {
-          // 与副手功能重复时只禁用手持和试拿，仍允许购买送入衣柜。
-          src: '<<shopBuyItemStatus _wardrobeSlots>>',
-          applyafter:
-            '\n<<if $shopName is "deadwoodStreet" and _realSlot is "handheld" and !(maplebirch.get("Equipment")?.hands.prepare(_temp_choice, "handheld") ?? true)>><<set _wearingBlocked to true>><</if>>',
-          expected: 1
-        },
-        {
           // 原版“买下并装备”在这里确认所穿物品，未买的试穿不会经过此处。
           src: '<<updateOwned _slot>>',
           applyafter: '\n<<if $shopName is "deadwoodStreet">><<deadwood-reblooms-street-shop-worn _slot setup.clothes[_slot][_choice_index]>><</if>>',

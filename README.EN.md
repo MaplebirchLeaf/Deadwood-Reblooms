@@ -44,7 +44,7 @@ It supports both English and Chinese, and lets you enable or disable modules ind
 
 1. Make sure you are running a DoL build with **SugarCube 2 ModLoader**. The mod tracks updates to the base game, and the current development version targets **DoL 0.5.13.8**.
 2. Choose the mod release that matches your game version on the [Releases page](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases) and download `deadwood-reblooms-*.modpack`.
-3. Install **[Maplebirch Framework 5.6.4 or later](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies listed by ModLoader, then load the mod.
+3. Install **[Maplebirch Framework 5.6.5 or later](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases)** and the other dependencies listed by ModLoader, then load the mod.
 4. Select the modules you want in the framework's module manager, then save and reload.
 
 Before upgrading from 2.x, make a separate save somewhere in the base game, such as your bedroom. If you load a save in a renamed scene, use the game's safe return to leave it.

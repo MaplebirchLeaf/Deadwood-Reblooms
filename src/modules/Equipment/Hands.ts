@@ -2,43 +2,10 @@ export type HandSlot = 'handheld' | 'handheld_left';
 
 /** 第二个手持槽复用原版衣物对象、衣柜、暂存与脱衣流程。 */
 export default class Hands {
+  private static readonly capabilities = new Set(['bookbag', 'rainproof', 'shade', 'maid', 'fishing_rod']);
   private readonly views = new WeakSet<string[]>();
 
   public constructor(private readonly core: typeof maplebirch) {}
-
-  public setup(): void {
-    if (!setup.clothes?.handheld) return;
-    setup.clothes.handheld_left = setup.clothes.handheld.map((item: Record<string, any>) => Object.assign(this.core.utils.clone(item), { slot: 'handheld_left', holdPosition: undefined }));
-    for (const slots of [setup.clothingLayer?.all, setup.clothingLayer?.body, setup.clothes_all_slots]) {
-      if (slots && !slots.includes('handheld_left')) slots.push('handheld_left');
-    }
-    if (!V.worn) return;
-    const empty = () => this.core.utils.clone(setup.clothes.handheld_left[0]);
-    V.worn.handheld_left ??= empty();
-    if (V.carried) V.carried.handheld_left ??= empty();
-    if (V.store) V.store.handheld_left ??= [];
-    V.wear_handheld_left ??= 'none';
-    if (V.wardrobe) V.wardrobe.handheld_left ??= [];
-    for (const wardrobe of Object.values(V.wardrobes ?? {}) as Record<string, any>[]) {
-      if (wardrobe && typeof wardrobe === 'object' && Array.isArray(wardrobe.handheld)) wardrobe.handheld_left ??= [];
-    }
-    this.refresh();
-  }
-
-  public snapshot(): void {
-    const tryOn = V.tryOn as Record<string, any> | undefined;
-    if (!tryOn) return;
-    const stored = (tryOn.ownedStored ??= {}) as Record<string, any>;
-    const trying = (tryOn.tryingOn ??= {}) as Record<string, any>;
-    for (const slot of setup.clothingLayer?.all ?? []) {
-      if (trying[slot] === undefined) trying[slot] = null;
-      if (stored[slot] !== undefined) continue;
-      // 正在试穿的槽位里 $worn 已是新物品，此时只能记空物品，否则新买的会被当成旧的送进衣柜。
-      const held = trying[slot] ? undefined : V.worn?.[slot];
-      const item = held ?? setup.clothes?.[slot]?.[0];
-      if (item !== undefined) stored[slot] = this.core.utils.clone(item);
-    }
-  }
 
   /** 只扩展原版的能力查询，索引、迭代、深拷贝和存档仍得到物品自己的类型。 */
   public refresh(): void {
@@ -47,7 +14,6 @@ export default class Hands {
     if (V.lastWardrobeSlot === 'handheld_left') V.lastWardrobeSlot = 'handheld';
     const types: string[] | undefined = V.worn?.handheld?.type;
     if (!types || this.views.has(types)) return;
-    const capabilities = new Set(['bookbag', 'rainproof', 'shade', 'maid', 'fishing_rod']);
     const core = this.core;
     Object.defineProperty(types, 'includes', {
       configurable: true,
@@ -55,7 +21,7 @@ export default class Hands {
       // 数组的索引和类型值保持原样，非枚举方法不进入 JSON 或结构化存档。
       value: function (this: string[], value: string, fromIndex?: number): boolean {
         const own = Array.prototype.includes.call(this, value, fromIndex);
-        if (own || !capabilities.has(value) || V.worn?.handheld?.type !== this || !core.get('Equipment')) return own;
+        if (own || !Hands.capabilities.has(value) || V.worn?.handheld?.type !== this || !core.get('Equipment')) return own;
         return Array.prototype.includes.call(V.worn.handheld_left?.type ?? [], value, fromIndex);
       }
     });
@@ -107,7 +73,14 @@ export default class Hands {
     return true;
   }
 
-  public item(type: string) {
-    return [V.worn?.handheld, V.worn?.handheld_left].find(item => item?.name !== 'naked' && Array.prototype.includes.call(item?.type ?? [], type));
+  public describe(type: string) {
+    const { handheld, handheld_left } = V.worn;
+    const item = this.item(type) ?? (handheld.name === 'naked' ? handheld_left : handheld);
+    return { name: item.name, cn_name_cap: item.cn_name_cap ?? setup.clothes.handheld[item.index]?.cn_name_cap ?? item.name, type: item.type };
+  }
+
+  public item(type: string, where: 'worn' | 'carried' = 'worn') {
+    const clothes = V[where];
+    return [clothes?.handheld, clothes?.handheld_left].find(item => item?.name !== 'naked' && Array.prototype.includes.call(item?.type ?? [], type));
   }
 }

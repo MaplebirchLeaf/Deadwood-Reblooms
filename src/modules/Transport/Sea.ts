@@ -5,6 +5,8 @@ import Facilities from './Sea/Facilities';
 
 const { courses, sailings, prices } = seaData;
 
+export const seaFishing = { passage: 'Deadwood Reblooms Sea Fishing', location: 'fishingDeadwoodOffshore' } as const;
+
 type Port = 'Mer Pier' | 'Beach';
 type Vessel = keyof typeof sailings;
 type Deck = 'rail' | 'saloon' | 'dance';
@@ -85,6 +87,18 @@ export default class Sea {
 
   public get calm(): boolean {
     return !['storm', 'thunderstorm'].includes(Weather.name);
+  }
+
+  public get fishingDeck(): string | undefined {
+    const voyage = this.state.voyage;
+    if (voyage?.vessel === 'cabin-launch' && !voyage.deck) return 'Deadwood Reblooms Sea Crossing';
+    if (!voyage && this.state.liner) return 'Deadwood Reblooms Liner Deck';
+  }
+
+  public get canFish(): boolean {
+    const deck = this.fishingDeck;
+    const cruise = this.cruise;
+    return !!deck && this.free && this.calm && V.stress < V.stressmax && window.canStartFishing() && (deck === 'Deadwood Reblooms Sea Crossing' || (!!cruise && Time.date.timeStamp < cruise.due));
   }
 
   public offered(vessel: Vessel): boolean {
@@ -256,8 +270,12 @@ export default class Sea {
 
   public enter(passage: string): void {
     const sea = this.state;
-    if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing'].includes(passage)) sea.voyage = null;
+    if (passage !== seaFishing.passage && V.bus === seaFishing.location) {
+      window.resetFishingCatchState();
+      window.fishingMinigameEnd();
+    }
+    if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing', seaFishing.passage].includes(passage)) sea.voyage = null;
     if (sea.liner && typeof sea.liner === 'object' && Time.date.timeStamp >= sea.liner.due) sea.liner = 'Mer Pier';
-    if (sea.liner_companion && !passage.startsWith('Deadwood Reblooms Liner')) delete sea.liner_companion;
+    if (sea.liner_companion && !passage.startsWith('Deadwood Reblooms Liner') && passage !== seaFishing.passage) delete sea.liner_companion;
   }
 }
