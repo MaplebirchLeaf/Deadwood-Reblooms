@@ -10,10 +10,24 @@ interface Period {
   paid: number;
 }
 
+type OfferBlock =
+  | 'wrong-page'
+  | 'scene-blocked'
+  | 'vehicle-unavailable'
+  | 'wrong-vehicle'
+  | 'desk-closed'
+  | 'stolen-vehicle'
+  | 'arms-bound'
+  | 'dress-required'
+  | 'no-quote'
+  | 'third-party-required'
+  | 'renewal-scheduled'
+  | 'renewal-too-early'
+  | 'insufficient-cash';
+
 interface VehicleCover {
   liability: Period[];
   damage: Period[];
-  roadside?: Period[];
   losses: { start_day: number; condition: number }[];
 }
 
@@ -69,7 +83,6 @@ export default class Motor {
   }
 
   public premium(vehicle: Vehicle, kind: Cover): number {
-    if (kind === 'roadside') return this.config.roadside.premium;
     if (kind === 'damage') return damageModels[vehicle.model]?.premium ?? this.rate(vehicle, this.config.damage.premium);
     return this.rate(vehicle, this.config[kind].premium);
   }
@@ -78,67 +91,55 @@ export default class Motor {
     return damageModels[vehicle.model]?.excess ?? this.rate(vehicle, this.config.damage.excess);
   }
 
-  public available(vehicle: Vehicle, kind: Cover): boolean {
-    if (!this.required(vehicle) || vehicle.stolen || !this.premium(vehicle, kind) || (kind !== 'liability' && !this.covered(vehicle))) return false;
-    const latest = this.periods(vehicle, kind).at(-1);
-    return !latest || (latest.start_day <= this.today && latest.end_day <= this.today + terms.renewal_days);
-  }
-
   public get atTransport(): boolean {
     return V.Finance.insurance.motor_vehicle !== null;
   }
 
-  public buy(id: number, kind: Cover): 'bought' | 'insufficient-cash' | 'unavailable' {
-    if (V.passage !== passage || V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || V.nextPassageCheck || !this.transport?.ready) return 'unavailable';
-    if (!Object.hasOwn(this.config, kind)) return 'unavailable';
-    const vehicle = this.vehicles.find(vehicle => vehicle.id === id);
-    if (!vehicle || !this.available(vehicle, kind)) return 'unavailable';
-    if (this.atTransport && (V.Finance.insurance.motor_vehicle !== id || this.transport.vehicle?.id !== id)) return 'unavailable';
-    if (!this.atTransport && !this.finance.insurance.open) return 'unavailable';
+  public offer(vehicle: Vehicle | undefined, kind: Cover): { premium: number; periods: Period[] } | OfferBlock {
+    if (V.passage !== passage) return 'wrong-page';
+    if (V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || V.nextPassageCheck || V.combat || V.possessed) return 'scene-blocked';
+    const transport = this.transport;
+    if (!transport || !this.required(vehicle)) return 'vehicle-unavailable';
+    if (this.atTransport) {
+      if (V.Finance.insurance.motor_vehicle !== vehicle.id || transport.vehicle?.id !== vehicle.id) return 'wrong-vehicle';
+    } else if (!this.finance.insurance.open) return 'desk-closed';
+    if (vehicle.stolen) return 'stolen-vehicle';
+    if (!transport.ready) return window.pcAreArmsBound('both') ? 'arms-bound' : 'dress-required';
+    if (!Object.hasOwn(this.config, kind)) return 'no-quote';
     const premium = this.premium(vehicle, kind);
-    const cash = V.money;
-    if (cash < premium) return 'insufficient-cash';
-    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money -${premium} '${source}' {cashOnly: true}>>`);
-    if (V.money !== cash - premium) return 'unavailable';
-    const cover = (this.state[id] ??= { liability: [], damage: [], losses: [] });
+    if (!premium) return 'no-quote';
+    if (kind === 'damage' && !this.covered(vehicle)) return 'third-party-required';
     const periods = this.periods(vehicle, kind);
+    const latest = periods.at(-1);
+    if (latest && latest.start_day > this.today) return 'renewal-scheduled';
+    if (latest && latest.end_day > this.today + terms.renewal_days) return 'renewal-too-early';
+    if (V.money < premium) return 'insufficient-cash';
+    return { premium, periods };
+  }
+
+  public buy(id: number, kind: Cover): 'bought' | 'payment-failed' | OfferBlock {
+    const offer = this.offer(
+      this.vehicles.find(vehicle => vehicle.id === id),
+      kind
+    );
+    if (typeof offer === 'string') return offer;
+    const { premium, periods } = offer;
+    const cash = V.money;
+    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money -${premium} '${source}' {cashOnly: true}>>`);
+    if (V.money !== cash - premium) return 'payment-failed';
+    const cover = (this.state[id] ??= { liability: [], damage: [], losses: [] });
     const start_day = Math.max(this.today, periods.at(-1)?.end_day ?? this.today);
     cover[kind] = [...periods, { start_day, end_day: start_day + terms.term_days, paid: 0 }];
     return 'bought';
   }
 
   /** 向对方支付事故赔款，调用方在本次事故结算后封存结果。 */
-  public liability(vehicle: Vehicle, amount: number, departureDay = this.today): boolean {
-    if (!this.required(vehicle) || !Number.isSafeInteger(amount) || amount <= 0 || departureDay > this.today) return false;
-    const period = this.active(vehicle, 'liability', departureDay);
+  public liability(vehicle: Vehicle, amount: number): boolean {
+    if (!this.required(vehicle) || !Number.isSafeInteger(amount) || amount <= 0) return false;
+    const period = this.active(vehicle, 'liability', this.today);
     if (!period) return false;
     period.paid += amount;
     return true;
-  }
-
-  public roadsideStart(vehicle: Vehicle): number | undefined {
-    if (!this.required(vehicle)) return;
-    const period = this.active(vehicle, 'roadside', this.today);
-    if (period?.paid === 0) return period.start_day;
-  }
-
-  public roadsidePayout(vehicle: Vehicle, startDay: number, cost: number) {
-    const { excess, percent, limit } = this.config.roadside;
-    if (!this.required(vehicle) || !Number.isSafeInteger(cost) || cost <= excess) return;
-    const period = this.periods(vehicle, 'roadside').find(policy => policy.start_day === startDay);
-    if (period?.paid !== 0 || period.start_day > this.today) return;
-    return { period, amount: Math.min(Math.floor(((cost - excess) * percent) / 100), limit) };
-  }
-
-  public roadsideBenefit(vehicle: Vehicle, startDay: number, cost: number): number {
-    return this.roadsidePayout(vehicle, startDay, cost)?.amount ?? 0;
-  }
-
-  public claimRoadside(vehicle: Vehicle, startDay: number, cost: number): number {
-    const payout = this.roadsidePayout(vehicle, startDay, cost);
-    if (!payout) return 0;
-    payout.period.paid = payout.amount;
-    return payout.amount;
   }
 
   /** 仅在正式道路事故扣除车况后登记实际损失。 */

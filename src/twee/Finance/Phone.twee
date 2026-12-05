@@ -72,27 +72,8 @@
             <strong><<deadwood-reblooms-insurance-name _policy.kind>> · <<= _policy.subject>></strong>
             <<if _policy.period.start_day gt Time.days>>
               <span><<lanSwitch 'Starts: ' '生效：'>><<deadwood-reblooms-insurance-date _policy.period.start_day>></span>
-            <<elseif _policy.period.end_day lte Time.days>>
-              <span><<lanSwitch 'Expired: ' '已到期：'>><<deadwood-reblooms-insurance-date _policy.period.end_day>></span>
             <<else>>
               <span><<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _policy.period.end_day>></span>
-            <</if>>
-            <<if _policy.kind is 'roadside' and _policy.period.paid gt 0>><small><<lanSwitch 'Paid out this term: ' '本期已抵扣 '>><<printmoney _policy.period.paid>></small><</if>>
-            <<if _policy.period is _policies.puncture>>
-              <<set _rescue_events to maplebirch.get('Transport').events, _rescue_trip to $Transport.trip, _rescue_event to _rescue_trip.event, _rescue_quote to _rescue_events.puncturePrice>>
-              <small><<lanSwitch 'Cash due for this puncture: ' '本次补胎自付：'>><<printmoney _rescue_quote>></small>
-              <<if _rescue_events.can('wait')>>
-                <<capture _rescue_trip _rescue_event _rescue_quote>>
-                  <<button `lanSwitch('Call roadside assistance (0:30)', '呼叫道路救援 (0:30)')`>>
-                    <<run document.querySelector('details.deadwood-reblooms-handset[open]')?.removeAttribute('open')>>
-                    <<if maplebirch.get('Equipment')?.phone.ready>>
-                      <<deadwood-reblooms-transport-road-resolve 'wait' _rescue_trip _rescue_event _rescue_quote>>
-                    <</if>>
-                  <</button>>
-                <</capture>>
-              <<else>>
-                <small><<lanSwitch 'Not enough cash.' '随身现金不足。'>></small>
-              <</if>>
             <</if>>
           </div>
         <</for>>

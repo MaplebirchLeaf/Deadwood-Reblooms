@@ -1,5 +1,11 @@
 import Random from '../DeadwoodReblooms/Random';
+import Collection from '../Finance/Banking/Collection';
 import type Transport from '../Transport';
+
+interface RoadsideCharge {
+  paid: number;
+  due: number;
+}
 
 export interface RoadsideEvent {
   kind: 'breakdown' | 'bags' | 'roadblock' | 'traffic' | 'puncture' | 'load' | 'molestation' | 'police' | 'skid';
@@ -16,8 +22,8 @@ export interface RoadsideEvent {
   handover?: boolean;
   /** 本次路障战中实际协助过的乘客，供结束清理后的叙述使用。 */
   support?: string[];
-  rescue?: { start_day: number; paid?: number };
   liability?: number;
+  uninsuredCharge?: RoadsideCharge;
   outcome?:
     | 'wait'
     | 'escape'
@@ -40,6 +46,7 @@ export interface RoadsideEvent {
     | 'assaulted'
     | 'cleared'
     | 'fined'
+    | 'uninsured'
     | 'evaded'
     | 'arrested';
 }
@@ -64,6 +71,8 @@ export type RoadAction =
   | 'surrender';
 
 const TRAVEL_PASSAGE = 'Deadwood Reblooms Transport Travel';
+const UNINSURED_FINE = 30000;
+const TRAFFIC_COMPENSATION = 8500;
 
 export default class RoadsideEvents {
   public constructor(private readonly transport: Transport) {}
@@ -171,56 +180,8 @@ export default class RoadsideEvents {
     );
   }
 
-  public recordPuncture(): void {
-    const transport = this.transport;
-    const trip = transport.state.trip;
-    const event = trip?.event;
-    const vehicle = transport.vehicle;
-    if (
-      !trip ||
-      event?.kind !== 'puncture' ||
-      event.rescue ||
-      !event.started ||
-      event.resolved ||
-      event.drunk !== 0 ||
-      V.drunk > 0 ||
-      V.drugged > 0 ||
-      V.frozenValues ||
-      trip.taxi ||
-      trip.commute ||
-      transport.taxi.active ||
-      !vehicle ||
-      vehicle.id <= 0 ||
-      vehicle.id !== trip.vehicle ||
-      vehicle.condition < 40 ||
-      (vehicle.arrears ?? 0) > 0
-    )
-      return;
-    if (transport.vehicleInUse(vehicle.id)) return;
-    const start = transport.core.get('Finance')?.insurance.motor.roadsideStart(vehicle);
-    if (start !== undefined) event.rescue = { start_day: start };
-  }
-
   public get punctureCost(): number {
     return this.transport.model?.kind === 'bicycle' ? 2000 : 5000;
-  }
-
-  /** 现场仍可抵扣的那一期保单。续保后也按出险时记录的车辆和起保日查找。 */
-  public get puncturePolicy() {
-    const event = this.transport.state.trip?.event;
-    const vehicle = this.transport.vehicle;
-    if (event?.kind !== 'puncture' || !event.rescue || !vehicle || !this.atHazard) return;
-    return this.transport.core.get('Finance')?.insurance.motor.roadsidePayout(vehicle, event.rescue.start_day, this.punctureCost)?.period;
-  }
-
-  public get puncturePrice(): number {
-    const { vehicle, state, core } = this.transport;
-    const trip = state.trip;
-    const rescue = trip?.event?.rescue;
-    const cost = this.punctureCost;
-    if (!rescue || !vehicle || vehicle.id !== trip?.vehicle) return cost;
-    const benefit = core.get('Finance')?.insurance.motor.roadsideBenefit(vehicle, rescue.start_day, cost);
-    return cost - (benefit ?? 0);
   }
 
   public can(action: RoadAction): boolean {
@@ -242,7 +203,7 @@ export default class RoadsideEvents {
       const repair = this.transport.model!.kind === 'bicycle' ? 'bicycle' : 'motor';
       return (
         action === 'limp' ||
-        (action === 'wait' && V.money >= this.puncturePrice) ||
+        (action === 'wait' && V.money >= this.punctureCost) ||
         ((action === 'fix' || (action === 'fix_together' && !twoWheels)) &&
           this.transport.state.repair_tools[repair] &&
           this.transport.state.repair_parts[repair] > 0 &&
@@ -311,13 +272,13 @@ export default class RoadsideEvents {
         const collision = ['traffic', 'skid', 'load'].includes(event.kind);
         const sober = !(event.drunk ?? 0) && V.drunk <= 0;
         if (collision) transport.core.get('Countryside')?.orchard.freight.damage(vehicle.id, before - vehicle.condition, sober && !trip.taxi);
-        const motor = transport.core.get('Finance')?.insurance.motor;
-        if (motor && !trip.taxi && motor.required(vehicle)) {
-          if (trip.cover_day !== undefined && event.kind === 'traffic' && motor.liability(vehicle, 8500, trip.cover_day)) {
-            event.liability = 8500;
-          }
-          if (collision && sober && !transport.vehicleInUse(vehicle.id)) {
-            motor.recordDamage(vehicle, before - vehicle.condition);
+        const motor = trip.taxi ? undefined : transport.core.get('Finance')?.insurance.motor;
+        if (motor && collision && sober && !transport.vehicleInUse(vehicle.id)) motor.recordDamage(vehicle, before - vehicle.condition);
+        if (event.kind === 'traffic') {
+          if (motor?.liability(vehicle, TRAFFIC_COMPENSATION)) {
+            event.liability = TRAFFIC_COMPENSATION;
+          } else if (motor?.required(vehicle) || trip.uninsured) {
+            event.uninsuredCharge = this.chargeUninsured(TRAFFIC_COMPENSATION);
           }
         }
         minutes = 4;
@@ -349,7 +310,7 @@ export default class RoadsideEvents {
       vehicle.condition = Math.max(0, vehicle.condition - 6);
       effects = '<<stress 3>>';
     } else if (event.kind === 'puncture') {
-      const price = this.puncturePrice;
+      const price = this.punctureCost;
       const cash = V.money;
       try {
         transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${price} undefined {cashOnly: true}>>`);
@@ -361,16 +322,13 @@ export default class RoadsideEvents {
         event.resolved = false;
         return false;
       }
-      if (event.rescue && price < this.punctureCost) {
-        event.rescue.paid = transport.core.get('Finance')?.insurance.motor.claimRoadside(vehicle, event.rescue.start_day, this.punctureCost);
-      }
       event.outcome = 'collected';
       minutes = 30;
     } else {
       event.outcome = 'wait';
       minutes = event.kind === 'roadblock' ? 10 : event.kind === 'load' ? 8 : event.kind === 'skid' ? 3 : 4;
     }
-    const stop = ['stolen', 'walk', 'dismissed', 'fined', 'arrested'].includes(event.outcome!);
+    const stop = ['stolen', 'walk', 'dismissed', 'fined', 'arrested'].includes(event.outcome!) || (event.kind === 'police' && !!event.uninsuredCharge);
     if (event.outcome === 'stolen') {
       vehicle.stolen = true;
       effects = '<<stress 12>>';
@@ -448,7 +406,8 @@ export default class RoadsideEvents {
     transport.core.SugarCube.Wikifier.wikifyEval(`${injury}<<clotheson>><<endcombat>>${event.outcome === 'stolen' ? '<<stress 12>>' : ''}`);
     V.outside = 1;
     const interrupted = this.passageInterrupted('Deadwood Reblooms Transport Road Fight Finish');
-    if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || !transport.canDepart || interrupted)) this.stop(!interrupted);
+    if (transport.state.trip === trip && (molestation || event.outcome === 'stolen' || event.outcome === 'arrested' || (police && event.uninsuredCharge) || !transport.canDepart || interrupted))
+      this.stop(!interrupted);
     return true;
   }
 
@@ -597,13 +556,28 @@ export default class RoadsideEvents {
     transport.core.SugarCube.Wikifier.wikifyEval('<<pass 3>>');
     if (transport.state.trip !== trip) return false;
     const interrupted = this.passageInterrupted(TRAVEL_PASSAGE);
-    if (!transport.canDepart || interrupted) this.stop(!interrupted);
-    else if (window.crimeSumCurrent() < 1000 && (event.drunk ?? 0) < 120) {
-      // 核查结束时读取当前罪证。醉驾仍按出发快照，不因途中醒酒放行。
+    if (!transport.canDepart || interrupted) {
+      this.stop(!interrupted);
+      return true;
+    }
+    if (trip.uninsured) event.uninsuredCharge = this.chargeUninsured(UNINSURED_FINE);
+    // 核查结束时读取当前罪证。醉驾与保险仍按出发快照。
+    if (window.crimeSumCurrent() < 1000 && (event.drunk ?? 0) < 120) {
       event.resolved = true;
-      event.outcome = 'cleared';
+      event.outcome = trip.uninsured ? 'uninsured' : 'cleared';
+      if (trip.uninsured) this.stop();
     }
     return true;
+  }
+
+  private chargeUninsured(amount: number): RoadsideCharge {
+    const before = V.money;
+    const cash = Math.min(amount, Math.max(0, Math.floor(before)));
+    if (cash > 0) this.transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${cash} 'transport' {cashOnly: true}>>`);
+    const paid = Math.clamp(before - V.money, 0, cash);
+    const due = amount - paid;
+    Collection.accrue(V.Finance, due, 'transport', Math.floor(Time.days));
+    return { paid, due };
   }
 
   private passageInterrupted(expectedPassage: string): boolean {

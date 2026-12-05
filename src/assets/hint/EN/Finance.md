@@ -4,7 +4,7 @@ The <span class="blue">Financial Centre</span> is on <span class="blue">High Str
 
 - **[Banking and investing](#deadwood-reblooms-guide-FinanceBanking)**：Open bank, debit, and credit accounts, take personal or share-pledged loans, trade shares, margin, shorts, and futures, read Financial Daily, and build familiarity with Adrian for loan discounts.
 - **[Business and governance](#deadwood-reblooms-guide-FinanceBusiness)**：Register a business at Town Hall, rent an office, run Elk Street factories and processing rooms, supply companies or the adult shop, join Avery's board and control bids, and unlock <span class="gold">Night Raven</span> and the penthouse.
-- **[Insurance](#deadwood-reblooms-guide-FinanceInsurance)**：Take out rental, machinery, workplace injury, cargo, trade credit, and medical policies at the desk, plus immediate third-party, own-damage, and roadside motor cover.
+- **[Insurance](#deadwood-reblooms-guide-FinanceInsurance)**：Take out rental, machinery, workplace injury, cargo, trade credit, and medical cover at the desk, or buy third-party and own damage cover at the desk or by your vehicle.
 - **[Homes and living](#deadwood-reblooms-guide-FinanceHomes)**：Buy seven town and rural homes outright or by mortgage, furnish and let them or invite partners in, and manage staff, rent buyouts, and donations.
 
 **Phone accounts and contacts**

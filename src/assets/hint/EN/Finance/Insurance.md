@@ -17,10 +17,9 @@ Visit **<span class="blue">Insurance</span>** at the <span class="blue">Financia
 
 **Motor insurance**
 
-Pay in cash at your vehicle or the Financial Centre. New policies start **<span class="green">immediately</span>**, and early renewals follow the old term. Buy third-party cover first for cars or motorcycles, then optionally add:
+Pay in cash at your vehicle or the Financial Centre. New policies start **<span class="green">immediately</span>**, and renewals start as soon as the previous term ends. Buy third-party cover for cars or motorcycles before adding optional own damage cover. Claims use the policy in force when the accident happens.
 
-- **Third-party cover**: <span class="red">Required on public roads</span>, paying the other party after a covered crash.
+- **Third-party cover**: Pays the other party after a covered crash.
 - **Own damage cover**: Deducts collision repair payouts on sober private trips at the garage.
-- **Roadside cover**: Pays towards one tyre repair per vehicle per term on sober private trips at ≥<span class="gold">40%</span> condition. Call from **Accounts → Your policies** or flag down help after a puncture (same cash price), usable within 7 days even if the term ends.
 
 See [Transport](#deadwood-reblooms-guide-Transport) for journeys, parking, and maintenance.

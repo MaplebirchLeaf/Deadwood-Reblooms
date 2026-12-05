@@ -1,14 +1,38 @@
 :: Deadwood Reblooms Motor Insurance Widgets [widget]
 
+<<widget 'deadwood-reblooms-motor-offer-block'>>
+  <<switch _args[0]>>
+    <<case 'wrong-page'>><<lanSwitch 'Open the Motor insurance menu to buy cover.' '请打开车辆保险菜单办理投保。'>>
+    <<case 'scene-blocked'>><<lanSwitch 'Finish the current scene before buying cover.' '请等当前事件结束后再投保。'>>
+    <<case 'vehicle-unavailable'>><<lanSwitch 'Select an owned car or motorcycle to insure.' '请选择一辆你拥有的汽车或摩托车办理投保。'>>
+    <<case 'wrong-vehicle'>><<lanSwitch 'Select this vehicle in the vehicle menu first.' '请先在车辆菜单选中这辆车。'>>
+    <<case 'desk-closed'>><<lanSwitch 'The insurance desk opens on weekdays from 09:00 to 17:00.' '保险窗口在工作日 09:00 至 17:00 营业。'>>
+    <<case 'stolen-vehicle'>><<lanSwitch 'Recover the stolen vehicle before buying cover.' '请先找回这辆被盗的载具。'>>
+    <<case 'arms-bound'>><<lanSwitch 'Free at least one arm before buying cover.' '请先解开至少一只手臂的束缚，再办理投保。'>>
+    <<case 'dress-required'>><<lanSwitch 'Get dressed before buying cover.' '请先穿好衣服再投保。'>>
+    <<case 'no-quote'>><<lanSwitch 'This policy has no quote for the selected vehicle.' '这份保单没有为所选载具提供报价。'>>
+    <<case 'third-party-required'>><<lanSwitch 'Get active third-party cover first.' '请先办理有效的交强险。'>>
+    <<case 'renewal-scheduled'>><<lanSwitch 'You already have a renewal scheduled.' '这份保单已经安排续保。'>>
+    <<case 'renewal-too-early'>>
+      <<language>>
+        <<option 'EN'>>You can renew in the last <<= maplebirch.get('Finance').insurance.terms.renewal_days>> days of this policy.
+        <<option 'CN'>>这份保单到期前 <<= maplebirch.get('Finance').insurance.terms.renewal_days>> 天才可续保。
+      <</language>>
+    <<case 'insufficient-cash'>><<lanSwitch 'You do not have enough cash to pay the premium.' '随身现金不足以支付保费。'>>
+    <<case 'payment-failed'>><<lanSwitch 'The cash payment could not be completed.' '这笔现金付款未能完成。'>>
+    <<default>><<lanSwitch 'Check the policy below for its current requirements.' '请查看下方保单当前的投保条件。'>>
+  <</switch>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-motor-policy'>>
   <<set _motor_kind to _args[0], _motor_vehicle to _args[1]>>
   <<set _motor_policy to maplebirch.get('Finance').insurance.motor>>
   <<capture _motor_kind _motor_vehicle>>
     <span class='gold'><<deadwood-reblooms-insurance-name _motor_kind>></span><br>
     <<lanSwitch 'Premium: ' '保费：'>><<printmoney `_motor_policy.premium(_motor_vehicle, _motor_kind)`>><br>
-    <<if _motor_kind isnot 'liability'>>
-      <<set _motor_terms to _motor_policy.config[_motor_kind]>>
-      <<lanSwitch 'Excess: ' '免赔额：'>><<printmoney `_motor_kind === 'damage' ? _motor_policy.excess(_motor_vehicle) : _motor_terms.excess`>>
+    <<if _motor_kind is 'damage'>>
+      <<set _motor_terms to _motor_policy.config.damage>>
+      <<lanSwitch 'Excess: ' '免赔额：'>><<printmoney `_motor_policy.excess(_motor_vehicle)`>>
       | <<lanSwitch 'Pays above excess: ' '免赔额以上赔付：'>><<= _motor_terms.percent>>%
       | <<lanSwitch 'Limit per term: ' '每期赔付上限：'>><<printmoney _motor_terms.limit>><br>
     <</if>>
@@ -22,12 +46,15 @@
       <<else>>
         <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _motor_period.end_day>>
       <</if>>
-      <<if _motor_kind is 'roadside' and _motor_period.paid gt 0>> | <<lanSwitch 'Paid out this term: ' '本期已抵扣 '>><<printmoney _motor_period.paid>><</if>><br>
+      <br>
     <</for>>
-    <<if (_motor_policy.atTransport or maplebirch.get('Finance').insurance.open) and _motor_policy.available(_motor_vehicle, _motor_kind)>>
+    <<set _motor_offer to _motor_policy.offer(_motor_vehicle, _motor_kind)>>
+    <<if typeof _motor_offer isnot 'string'>>
       <<lanLink `_motor_periods.at(-1)?.end_day > Time.days ? ['Renew cover', '续保'] : ['Take out cover', '投保']` 'Deadwood Reblooms Motor Insurance'>>
         <<set $Finance.last_result to maplebirch.get('Finance').insurance.motor.buy(_motor_vehicle.id, _motor_kind)>>
       <</lanLink>><br>
+    <<else>>
+      <span class='grey'><<deadwood-reblooms-motor-offer-block _motor_offer>></span><br>
     <</if>>
   <</capture>>
 <</widget>>
@@ -39,18 +66,14 @@
 <</if>>
 <<if $Finance.last_result is 'bought'>>
   <span class='green'><<lanSwitch 'You put the policy with the vehicle papers.' '你把保单和车证放在一起。'>></span><br><br>
-<<elseif $Finance.last_result is 'unavailable'>>
-  <span class='red'><<lanSwitch 'You cannot take out this policy now.' '这份保单现在还办不了。'>></span><br><br>
 <<elseif $Finance.last_result>>
-  <<deadwood-reblooms-insurance-result $Finance.last_result>><br><br>
+  <span class='red'><<deadwood-reblooms-motor-offer-block $Finance.last_result>></span><br><br>
 <</if>>
 <<language>>
   <<option 'EN'>>
-    A car or motorcycle needs third-party cover before it can go on public roads. It pays the other party for losses the policy covers.
-    Own damage cover helps with collision repairs. Roadside cover pays towards one tyre repair per term. Both apply to private trips while sober.
+    Third-party cover pays the other party after a covered collision. Own damage cover helps with repairs on sober private trips. Both use the policy in force when the collision happens.
   <<option 'CN'>>
-    汽车和摩托车上公路前得买交强险，发生承保事故时由保险赔偿对方。
-    车损险分担碰撞维修费，道路救援每期分担一次路边补胎费。两项都适用于清醒驾驶的私人行程。
+    交强险赔偿承保事故中对方的损失。车损险分担清醒驾驶自用车辆时的碰撞维修费。两项都按事故发生时有效的保单结算。
 <</language>><br><br>
 <<language>>
   <<option 'EN'>>
@@ -58,18 +81,17 @@
   <<option 'CN'>>
     只收现金。新保单当场生效，每期 <<= _motor_insurance.terms.term_days>> 天。到期前 <<= _motor_insurance.terms.renewal_days>> 天可续保，下一期接着生效。
 <</language>><br><br>
-<<if !_motor.atTransport and !_motor_insurance.open>>
-  <<lanSwitch 'The desk opens on weekdays from 09:00 to 17:00.' '保险窗口在工作日 09:00 到 17:00 营业。'>><br><br>
+<<set _motor_vehicles to _motor.atTransport ? _motor.vehicles.filter(vehicle => vehicle.id === $Finance.insurance.motor_vehicle) : _motor.vehicles>>
+<<if !_motor_vehicles.length>>
+  <span class='grey'><<deadwood-reblooms-motor-offer-block 'vehicle-unavailable'>></span><br><br>
 <</if>>
-<<for _motor_vehicle range _motor.vehicles>>
-  <<if !_motor.atTransport or _motor_vehicle.id is $Finance.insurance.motor_vehicle>>
-    <<set _motor_name to maplebirch.get('Transport').label(_motor_vehicle, true)>>
-    <<deadwood-reblooms-card _motor_name _motor_name>>
-      <<for _motor_kind range _motor.covers>>
-        <<deadwood-reblooms-motor-policy _motor_kind _motor_vehicle>>
-      <</for>>
-    <</deadwood-reblooms-card>>
-  <</if>>
+<<for _motor_vehicle range _motor_vehicles>>
+  <<set _motor_name to maplebirch.get('Transport').label(_motor_vehicle, true)>>
+  <<deadwood-reblooms-card _motor_name _motor_name>>
+    <<for _motor_kind range _motor.covers>>
+      <<deadwood-reblooms-motor-policy _motor_kind _motor_vehicle>>
+    <</for>>
+  <</deadwood-reblooms-card>>
 <</for>>
 <<if _motor.atTransport>>
   <<getouticon>><<lanLink ['Return to the vehicle', '返回车旁'] 'Deadwood Reblooms Transport Menu'>>

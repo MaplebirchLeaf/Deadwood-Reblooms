@@ -1,10 +1,10 @@
 import terms from '../../../assets/finance/market/trading.json';
-import type Finance from '../../Finance';
+import type { default as Finance, FinanceState } from '../../Finance';
 
 export interface CollectionState {
   amount: number;
   due_day: number;
-  source: 'mortgage' | 'margin' | 'bank' | 'mixed';
+  source: 'mortgage' | 'margin' | 'bank' | 'transport' | 'mixed';
   destination: 'farm' | 'brothel' | null;
   extended: boolean;
   encounter_day: number;
@@ -34,8 +34,13 @@ export default class Collection {
 
   /** 交易跳空与拍卖差额不挤进信用卡额度，也不被下一笔贷款覆盖。 */
   public add(amount: number, source: CollectionState['source'], day: number): void {
+    Collection.accrue(this.finance.state, amount, source, day);
+  }
+
+  /** 已发生的费用写入存档，即使结算旧行程时金融模块已关闭。 */
+  public static accrue(finance: FinanceState, amount: number, source: CollectionState['source'], day: number): void {
     if (!Number.isSafeInteger(amount) || amount <= 0) return;
-    const debt = this.state;
+    const debt = finance.collection;
     const dueDay = day + terms.collectionDays;
     if (debt.amount === 0) {
       debt.due_day = dueDay;
@@ -44,7 +49,7 @@ export default class Collection {
     } else if (!debt.extended) debt.due_day = Math.min(debt.due_day, dueDay);
     debt.source = debt.amount > 0 && debt.source !== source ? 'mixed' : source;
     debt.amount += amount;
-    const recovery = this.finance.state.brokerage.margin.recovery;
+    const recovery = finance.brokerage.margin.recovery;
     if (recovery) recovery.repaid = false;
   }
 

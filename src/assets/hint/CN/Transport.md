@@ -3,7 +3,7 @@
 **购车与日常用车**
 
 - **购车地点**：自行车 **<span class="gold">£1,500</span>** 起，在<span class="blue">购物中心</span>购买。摩托车与汽车在<span class="blue">丰收街</span>车行购买（<span class="blue">08:00–18:00</span>，需<span class="teal">身份证</span>）。每种车型限持有一辆，停在展厅时可出售。
-- **联动与切换**：自行车沿用 DoLP 车行与耐久，启用金融后机动车上路须投交强险（见[保险服务](#deadwood-reblooms-guide-FinanceInsurance)）。更换差事、维修或出售前须先结束出租车班次或卸下货物与乘客。
+- **联动与切换**：自行车沿用 DoLP 车行与耐久。更换差事、维修或出售前须先结束出租车班次或卸下货物与乘客。
 
 **学习驾驶**
 
@@ -23,7 +23,7 @@
 - **路途遭遇**：至少 **5 分钟**的普通道路行程每天至多触发一次普通遭遇，机动车还可能遇警方临检（上下学与神殿接送直达不触发）。
   - **拦路与打滑**：拦路可绕路、**<span class="gold">400 诡术</span>**绕过、付 **<span class="gold">£50</span>** 或反抗（<span class="red">失败失车</span>）。雨雪或酒驾打滑可稳车或强控。
   - **<span class="red">警方临检</span>**：按出发醉意判定，醉意 **<span class="gold">120</span>** 起可缴 **<span class="gold">£100–£500</span>** 罚款并原地停驶（有拘捕令、缺钱或逃逸<span class="red">进警方流程</span>）。
-  - **爆胎与被抢**：**<span class="gold">300 家务</span>**加工具可自修，也可叫修车厂、拦车或用手机道路救援保单。私家车被抢可在车行加 <span class="gold">£50</span> 寻回。
+  - **爆胎与被抢**：**<span class="gold">300 家务</span>**加工具可自修，也可以拦车请人补胎。私家车被抢可在车行加 <span class="gold">£50</span> 寻回。
 
 **同行、自住房与出租车**
 

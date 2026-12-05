@@ -20,7 +20,7 @@ interface Policy {
 interface PolicyEntry {
   kind: InsuranceProduct | keyof typeof terms.motor;
   subject: string;
-  period: Pick<Policy, 'start_day' | 'end_day' | 'paid'>;
+  period: Pick<Policy, 'start_day' | 'end_day'>;
 }
 
 export interface InsuranceCover {
@@ -63,15 +63,13 @@ export default class Insurance {
     return V.Finance.insurance;
   }
 
-  /** 报案期内保留待救援或已抵扣的旧保单，方便在续保后核对。 */
   public get summary() {
     const entries: PolicyEntry[] = [];
     const today = this.today;
     const transport = this.finance.core.get('Transport');
-    const puncture = transport?.events.puncturePolicy;
     const add = (kind: PolicyEntry['kind'], subject: string, periods: readonly PolicyEntry['period'][]) => {
       for (const period of periods) {
-        if (today < period.end_day || period === puncture || (kind === 'roadside' && period.paid > 0)) entries.push({ kind, subject, period });
+        if (today < period.end_day) entries.push({ kind, subject, period });
       }
     };
     for (const [key, periods] of Object.entries(this.state.policies)) {
@@ -99,13 +97,11 @@ export default class Insurance {
       }
     }
     const nextDate = ({ period }: PolicyEntry) => (period.start_day > today ? period.start_day : period.end_day);
-    entries.sort((a, b) => Number(a.period.end_day <= today) - Number(b.period.end_day <= today) || nextDate(a) - nextDate(b));
-    const active = entries.filter(({ period }) => period.start_day <= today && today < period.end_day);
+    entries.sort((a, b) => nextDate(a) - nextDate(b));
+    const active = entries.filter(({ period }) => period.start_day <= today);
     const upcoming = entries.filter(({ period }) => period.start_day > today);
-    const incident = puncture && entries.find(entry => entry.period === puncture);
     return {
-      policies: incident ? [incident, ...entries.filter(entry => entry !== incident)] : entries,
-      puncture,
+      policies: entries,
       active: active.length,
       upcoming: upcoming.length,
       nextExpiry: active[0]?.period.end_day,

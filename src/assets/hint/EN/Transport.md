@@ -3,7 +3,7 @@ Covers buying vehicles, learning to drive, fuel and maintenance, roadside events
 **Buying and using vehicles**
 
 - **Where to buy**: Bicycles start at **<span class="gold">£1,500</span>** in the <span class="blue">shopping centre</span>, while motorcycles and cars are sold on <span class="blue">Harvest Street</span> (**<span class="blue">08:00–18:00</span>**, <span class="teal">ID</span> required). Own at most one of each model and sell at the showroom when parked there.
-- **Integration & switching**: Bicycles use DoLP's depot and durability when installed, and motor vehicles require third-party insurance on public roads with Finance enabled (see [Insurance](#deadwood-reblooms-guide-FinanceInsurance)). End taxi shifts or unload cargo and passengers before switching jobs, repairing, or selling.
+- **Integration & switching**: Bicycles use DoLP's depot and durability when installed. End taxi shifts or unload cargo and passengers before switching jobs, repairing, or selling.
 
 **Learning to drive**
 
@@ -23,7 +23,7 @@ Covers buying vehicles, learning to drive, fuel and maintenance, roadside events
 - **Roadside events**: Ordinary road trips of **5+ minutes** trigger at most one ordinary encounter daily, while motor vehicles also face unlimited police checks (school and temple lifts bypass events).
   - **Roadblocks & skids**: Detour, slip past with **<span class="gold">400 skulduggery</span>**, pay **<span class="gold">£50</span>**, or fight (<span class="red">losing risks theft</span>); recover from rain, snow, or alcohol skids.
   - **<span class="red">Police checks</span>**: Checked on departure alcohol; from **<span class="gold">120</span>**, pay **<span class="gold">£100–£500</span>** and stop at the checkpoint (warrants, no cash, or fleeing <span class="red">lead to police trouble</span>).
-  - **Punctures & theft**: Self-repair with **<span class="gold">300 housekeeping</span>** and a kit, call the workshop, flag down help, or use phone roadside cover. Recover stolen private cars via the garage for <span class="gold">£50</span>.
+  - **Punctures & theft**: Patch the tyre yourself with **<span class="gold">300 housekeeping</span>** and a kit, or flag down help. Recover stolen private cars via the garage for <span class="gold">£50</span>.
 
 **Companions, homes and taxi work**
 

@@ -34,7 +34,10 @@ interface Journey {
   event?: RoadsideEvent;
   taxi?: TaxiLeg;
   taxi_job?: number;
+  /** 保留出发时有交强险的记录，供临检对白使用。 */
   cover_day?: number;
+  /** 出发时应投保却没有交强险。旧行程、营运车和无需投保的车不设此标记。 */
+  uninsured?: true;
 }
 
 export interface TransportState {
@@ -242,6 +245,10 @@ class Transport extends Module {
     return !motor?.required(vehicle) || motor.covered(vehicle);
   }
 
+  public blockedByInsurance(vehicle: Vehicle): boolean {
+    return !this.hasRoadCover(vehicle) && (!!this.state.commute || !!this.core.get('Finance')?.realEstate.outings.travelling || this.vehicleInUse(vehicle.id));
+  }
+
   public journeyMinutes(model: VehicleModel, distance: number, trail = false): number {
     const slow = Weather.isSnow ? 1.5 : Weather.precipitation === 'rain' ? 1.2 : 1;
     const ratio = trail ? (model.kind === 'bicycle' ? 0.65 : 0.5) : model.travel_ratio;
@@ -354,7 +361,7 @@ class Transport extends Module {
       (taxi ? !this.taxi.validLeg(taxi, destination) : this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || this.taxi.active) ||
       !vehicle ||
       !this.canDepart ||
-      (!taxi && !this.hasRoadCover(vehicle)) ||
+      (!taxi && this.blockedByInsurance(vehicle)) ||
       !route?.affordable ||
       (this.state.trip && !this.state.trip.settled)
     )
@@ -367,6 +374,8 @@ class Transport extends Module {
     if (outings?.travelling && (destination !== outings.target || outings.plan?.stage === 'visit' || vehicle.id !== outings.plan?.vehicle || this.vehicleInUse(vehicle.id))) return false;
     const passengers = this.state.passengers.filter(name => this.companions.available.includes(name)).slice(0, this.model!.seats);
     if (commute && !passengers.includes(commute.npc)) return false;
+    const motor = taxi ? undefined : this.core.get('Finance')?.insurance.motor;
+    const covered = motor?.covered(vehicle);
     this.state.passengers = passengers;
     this.state.trip = {
       vehicle: vehicle.id,
@@ -382,7 +391,8 @@ class Transport extends Module {
       commute: commute?.kind,
       taxi,
       taxi_job: taxi ? this.taxi.state.job?.id : undefined,
-      cover_day: !taxi && this.core.get('Finance')?.insurance.motor.covered(vehicle) ? Math.floor(Time.days) : undefined,
+      cover_day: covered ? Math.floor(Time.days) : undefined,
+      uninsured: !covered && motor?.required(vehicle) ? true : undefined,
       scene: Random.current.roll(2),
       event: this.events.roll(destination, route.minutes, !!commute)
     };
@@ -433,7 +443,6 @@ class Transport extends Module {
       return false;
     }
     if (pending) {
-      this.events.recordPuncture();
       vehicle.point = trip.event!.point!;
       vehicle.garage = null;
       this.state.origin = vehicle.point;

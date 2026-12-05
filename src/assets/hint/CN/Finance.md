@@ -4,7 +4,7 @@
 
 - **[银行与投资](#deadwood-reblooms-guide-FinanceBanking)**：办理活期存款、借记卡、信用卡与个人／质押贷款，在证券柜台买卖普通股、融资、融券与期货，阅读《金融日报》并与阿德里安互动晋升以获利率优惠。
 - **[企业与治理](#deadwood-reblooms-guide-FinanceBusiness)**：在市政厅登记企业、租办公室并购买麋鹿街工厂与加工间，承接公司货架与成人商店订单，入股艾弗里公司参与股东会与控股，解锁<span class="gold">夜渡鸦</span>飞升与顶层套房。
-- **[保险服务](#deadwood-reblooms-guide-FinanceInsurance)**：在保险柜台投保出租房、设备、工伤、货运、商业信用与医疗险，或在车旁与柜台即买即效投保车辆交强险、车损险与道路救援。
+- **[保险服务](#deadwood-reblooms-guide-FinanceInsurance)**：在保险柜台投保出租房、设备、工伤、货运、商业信用与医疗险，或在车旁和柜台投保车辆交强险、车损险。
 - **[住宅与生活](#deadwood-reblooms-guide-FinanceHomes)**：全款或按揭购买七处城镇与乡郊住宅，添置家具、出租或邀恋人同住，并处理住宅雇员、买断房租与市政厅募捐。
 
 **手机账户与日常联系**
