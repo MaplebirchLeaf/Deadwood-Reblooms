@@ -3,9 +3,8 @@
   <<set _orchard_site to _args[0]>>
   <<capture _orchard_site>>
     <<if maplebirch.get('Countryside')?.orchard and $stress lt $stressmax and (_orchard_site isnot 'farm' or !maplebirch.get('Countryside').orchard.farmInterrupted)>>
-      <<if maplebirch.get('Countryside').orchard.ready(_orchard_site)>>
-        <<set _orchard_opening_label to _orchard_site is 'farm' ? ['Find Alex to talk about fruit trees', '去找艾利克斯商量种果树'] : ['Follow the monk beyond the flower beds', '跟随神殿成员走到花圃后面']>>
-        <<icon 'orchard/orchard.png'>><<lanLink _orchard_opening_label 'Deadwood Reblooms Orchard Opening'>>
+      <<if _orchard_site isnot 'farm' and maplebirch.get('Countryside').orchard.ready(_orchard_site)>>
+        <<icon 'orchard/orchard.png'>><<lanLink ['Follow the monk beyond the flower beds', '跟随神殿成员走到花圃后面'] 'Deadwood Reblooms Orchard Opening'>>
           <<set $Countryside.orchard.site to _orchard_site>>
         <</lanLink>><br>
       <<elseif maplebirch.get('Countryside').orchard.available(_orchard_site) and $exposed lte 0>>
@@ -15,6 +14,19 @@
       <</if>>
     <</if>>
   <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-orchard-plan'>>
+  <<set _orchard_plan to maplebirch.get('Countryside')?.orchard>>
+  <<if _orchard_plan and $farm_stage gte 7 and !_orchard_plan.state.unlocked.farm and !_orchard_plan.farmInterrupted
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<lanSwitch 'A sketch lies on the desk. Alex has pencilled in a few trees along the hedge, just beyond the fields.' '桌上摊着一张草图。田地外的树篱边，艾利克斯用铅笔画了几棵树。'>><br>
+    <<if _orchard_plan.ready('farm')>>
+      <<farmicon 'alexdesk'>><<lanLink ['Talk about the fruit trees', '谈谈篱笆边的果树'] 'Deadwood Reblooms Orchard Opening'>>
+        <<set $Countryside.orchard.site to 'farm'>>
+      <</lanLink>><br>
+    <</if>><br>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-orchard-event-return'>>
@@ -242,11 +254,10 @@
     <<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
   <</if>><<exit>>
 <</if>>
-<<set $outside to 1>>
 <<if $Countryside.orchard.site is 'temple'>>
-  <<set $location to 'temple'>><<temple_effects>>
+  <<set $outside to 1, $location to 'temple'>><<temple_effects>>
 <<else>>
-  <<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<farm_work_update>>
+  <<set $outside to 0, $location to 'alex_cottage'>><<farm_work_update>>
 <</if>><<effects>>
 <<if $stress gte $stressmax>>
   <<if $Countryside.orchard.site is 'farm'>>
@@ -271,11 +282,9 @@
         The <<monk>> points to the ground beside the path. "We can prepare these plots first. You will have to work your way through the old roots beyond them. Take your time."
       <<else>>
         <<npc Alex>><<person1>>
-        You find Alex in the farmhouse, sorting a stack of papers. <<He>> looks up when you mention the unused ground beside the fields. "All that ground, and we finally got it cleared." <<He>> sets the papers aside. "Might be nice to grow something we don't have to plant again after every harvest."
+        Alex puts the accounts aside and turns the sketch towards you. "Got the last field clear, then. I was thinking about this bit along the hedge." <<He>> taps the pencil marks. "A few trees would do there. Give us something we don't have to plant again every year."
         <br><br>
-        You head outside together. <<He>> leads you along the hedgerow and pushes a fallen branch aside with <<his>> boot. "Fruit trees would fit here. The hedge should keep the worst of the wind off. Takes longer than potatoes, though."
-        <br><br>
-        Alex looks back at you. "Want to give it a go? We could start by getting this patch ready." <<He>> nudges a clump of weeds with <<his>> boot. "Plenty of roots further along. Best do a bit at a time."
+        <<He>> takes a look out the window. "We could clear enough for three to start with. It'll take longer than potatoes. Still fancy it?"
       <</if>>
     <<option 'CN'>>
       <<if $Countryside.orchard.site is 'temple'>>
@@ -288,25 +297,43 @@
         <<monk>>指向小路旁的土地。“我们先整理这几块。后面还有不少旧根，你得一点点清过去。不用着急。”
       <<else>>
         <<npc Alex>><<person1>>
-        你在农舍里找到正在整理账单的艾利克斯。你提起田地边空着的那片地，<<he>>抬起头。“这么多地，总算都清出来了。”<<He>>放下账单。“也许可以种点不用每收一回就重种的东西。”
+        艾利克斯把账本挪到一旁，将草图转向你。“最后一块田也清出来了。我在想树篱边这片地。”<<He>>用铅笔敲了敲图纸。“栽几棵果树正好。也有点东西不用年年重种。”
         <br><br>
-        你们一起走出农舍。<<He>>带你沿着树篱走，用靴子拨开一根落枝。“这里能种果树。树篱挡着，风也不至于太大。不过，比土豆费时间。”
-        <br><br>
-        艾利克斯回头看你。“想试试吗？先把这块地方拾掇好。”<<He>>用靴子碰了碰一丛杂草。“后面草根多，一次弄一点就行。”
+        <<He>>朝窗外看了一眼。“先腾出能栽三棵的地方。果树可没土豆长得快。想试试吗？”
       <</if>>
   <</language>><br><br>
-  <<icon 'dig.png'>><<lanLink ['Help prepare the ground (1:00)', '一起整理土地 (1:00)'] 'Deadwood Reblooms Orchard'>>
-    <<if maplebirch.get('Countryside').orchard.unlock($Countryside.orchard.site)>>
-      <<if $Countryside.orchard.site is 'farm'>>
-        <<farm_count 60>>
+  <<set _orchard_prepare_label to ['Help prepare the ground (1:00)', '一起整理土地 (1:00)']>>
+  <<icon 'dig.png'>>
+  <<if $Countryside.orchard.site is 'farm'>>
+    <<lanLink _orchard_prepare_label>>
+      <<farm_work_update>>
+      <<if maplebirch.get('Countryside')?.orchard.ready('farm')>>
+        <<set _orchard_started to Time.date.timeStamp, $outside to 1, $location to 'alex_farm', $bus to 'farm_fields'>>
+        <<endevent>><<pass 60>>
+        <<if $passage is 'Deadwood Reblooms Orchard Opening'>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$frozenValues and !$statFreeze and !$replayScene
+            and $stress lt $stressmax and maplebirch.get('Countryside')?.orchard.unlock('farm', _orchard_started)>>
+            <<farm_count 60>><<physique 6>><<tiredness 6>>
+            <<goto 'Deadwood Reblooms Orchard'>>
+          <<else>>
+            <<goto 'Farm Work'>>
+          <</if>>
+        <</if>>
+      <<else>>
+        <<endevent>><<goto 'Farm Upgrades'>>
       <</if>>
-      <<physique 6>><<tiredness 6>><<pass 60>>
-    <</if>>
-  <</lanLink>><<ggtiredness>><br><br>
+    <</lanLink>>
+  <<else>>
+    <<lanLink _orchard_prepare_label 'Deadwood Reblooms Orchard'>>
+      <<if maplebirch.get('Countryside').orchard.unlock($Countryside.orchard.site)>>
+        <<physique 6>><<tiredness 6>><<pass 60>>
+      <</if>>
+    <</lanLink>>
+  <</if>><<ggtiredness>><br><br>
 <</if>>
 <<getouticon>>
 <<if $Countryside.orchard.site is 'farm'>>
-  <<lanLink ['Return to the fields', '返回田地'] 'Farm Fields'>><</lanLink>>
+  <<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><<endevent>><</lanLink>>
 <<else>>
   <<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
 <</if>>

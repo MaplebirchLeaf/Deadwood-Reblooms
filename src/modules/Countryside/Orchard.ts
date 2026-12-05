@@ -97,7 +97,7 @@ export default class Orchard {
   }
 
   public ready(site: OrchardSite): boolean {
-    if (this.state.unlocked[site] || !this.canWork) return false;
+    if (this.state.unlocked[site] || !this.workIn(site === 'farm' ? Time.dayState : Weather.dayState)) return false;
     if (site === 'shrine')
       return (
         !!this.core.get('MoreTransformations') &&
@@ -109,14 +109,28 @@ export default class Orchard {
       );
     if (site === 'farm') {
       const job = V.farm_work?.alex;
+      const alex = C.npc.Alex;
       // 刚开完最后一块田时，原版在日程更新前也把艾利克斯视为在桌边。
-      return V.farm_stage >= 12 && !this.farmInterrupted && (job === 'admin' || (job === 'clearing' && V.farm_stage === 12));
+      return (
+        V.farm_stage >= 12 &&
+        (job === 'admin' || (job === 'clearing' && V.farm_stage === 12)) &&
+        alex?.init === 1 &&
+        alex.state === 'active' &&
+        !V.possessed &&
+        !V.frozenValues &&
+        !V.nextPassage &&
+        !V.nextPassageCheck &&
+        !V.eventforced &&
+        !this.farmInterrupted
+      );
     }
     return ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100;
   }
 
-  public unlock(site: OrchardSite): boolean {
-    if (!this.ready(site)) return false;
+  public unlock(site: OrchardSite, started?: number): boolean {
+    // 办公日程只决定能否谈妥开工，整理完时艾利克斯可能已结束办公。
+    const ready = site === 'farm' && started !== undefined ? !this.state.unlocked.farm && !this.farmInterrupted && Time.date.timeStamp >= started + TimeConstants.secondsPerHour : this.ready(site);
+    if (!ready) return false;
     this.advance();
     this.state.unlocked[site] = true;
     const data = orchardSites[site];
@@ -138,7 +152,11 @@ export default class Orchard {
   }
 
   public get canWork(): boolean {
-    return !V.statFreeze && !V.replayScene && V.combat !== 1 && Weather.dayState !== 'night' && V.exposed <= 0 && V.stress < V.stressmax && !window.pcAreArmsBound('both');
+    return this.workIn(Weather.dayState);
+  }
+
+  private workIn(dayState: string): boolean {
+    return !V.statFreeze && !V.replayScene && V.combat !== 1 && dayState !== 'night' && V.exposed <= 0 && V.stress < V.stressmax && !window.pcAreArmsBound('both');
   }
 
   public get farmInterrupted(): boolean {

@@ -53,10 +53,9 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Farm Upgrades': [
-        // 农场建设菜单也能商量开园，沿用田地入口的进度、日程和安全检查。
         {
-          src: '<<getouticon>>',
-          applybefore: "<<deadwood-reblooms-orchard-entry 'farm'>>",
+          src: '<<farm_upgrades_current>>',
+          applybefore: '<<deadwood-reblooms-farm-orchard-plan>>\n',
           expected: 1
         }
       ],
