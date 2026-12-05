@@ -2,7 +2,7 @@ import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CASINO_OPTIONS, type CardTrickState, type ThreeCardOptions } from '../../constants/casino';
 import templates from '../../StateTemplates';
 import type { PlayingCard } from './Blackjack';
-import { compareHands, compareThreeCardHands, threeCardRank } from './Poker';
+import { PokerTable, compareHands, compareThreeCardHands, threeCardRank } from './Poker';
 
 interface ThreeSeat {
   name: string;
@@ -31,11 +31,13 @@ export interface ThreeCardState {
 
 const defaults = templates.LifeSimulation.casino.three_card;
 
-class ThreeCard {
+class ThreeCard extends PokerTable {
   public constructor(
-    private readonly core: typeof maplebirch,
+    core: typeof maplebirch,
     public readonly options: ThreeCardOptions = DEFAULT_CASINO_OPTIONS.threeCard
-  ) {}
+  ) {
+    super(core);
+  }
 
   public get antes(): readonly number[] {
     return this.options.antes;
@@ -49,24 +51,12 @@ class ThreeCard {
     if (this.state.phase !== 'player' && this.options.seats.includes(size)) Object.assign(this.state, clone(defaults), { ante: this.ante, stake: this.ante, table_size: size });
   }
 
-  public get funds(): number {
-    return this.core.get('LifeSimulation')!.casino.chips;
-  }
-
   public handRank(index: number): number {
     return threeCardRank(this.state.seats[index].cards)[0];
   }
 
   public get state(): ThreeCardState {
     return V.LifeSimulation.casino.three_card;
-  }
-
-  public get available(): boolean {
-    return !!this.core.get('LifeSimulation')?.casino.available;
-  }
-
-  public get pot(): number {
-    return this.state.seats.reduce((total, seat) => total + seat.total, 0);
   }
 
   public get callCost(): number {

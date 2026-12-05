@@ -2,7 +2,7 @@ import Random from '../../DeadwoodReblooms/Random';
 import { DEFAULT_CARD_TRICK_STATE, DEFAULT_CASINO_OPTIONS, salonBuyIns, type CardTrickState, type HoldemOptions } from '../../constants/casino';
 import templates from '../../StateTemplates';
 import type { PlayingCard } from './Blackjack';
-import { holdemRank, settlePots, type PokerPot } from './Poker';
+import { PokerTable, holdemRank, settlePots, type PokerPot } from './Poker';
 
 interface HoldemSeat {
   name: string;
@@ -37,12 +37,14 @@ export const DEFAULT_HOLDEM_STATE = templates.LifeSimulation.casino.holdem;
 
 type HoldemAction = 'fold' | 'check' | 'call' | 'raise' | 'allin';
 
-class Holdem {
+class Holdem extends PokerTable {
   public constructor(
-    private readonly core: typeof maplebirch,
+    core: typeof maplebirch,
     public readonly options: HoldemOptions = DEFAULT_CASINO_OPTIONS.holdem,
     private readonly watchMode = false
-  ) {}
+  ) {
+    super(core);
+  }
 
   public get watching(): boolean {
     return this.watchMode;
@@ -78,20 +80,12 @@ class Holdem {
     return this.state.joined && salonBuyIns.includes(this.state.buy_in);
   }
 
-  public get funds(): number {
-    return this.core.get('LifeSimulation')!.casino.chips;
-  }
-
   public handRank(index: number): number {
     return holdemRank([...this.state.seats[index].cards, ...this.state.board])[0];
   }
 
   public get state(): HoldemState {
     return this.watching ? V.LifeSimulation.casino.watch : V.LifeSimulation.casino.holdem;
-  }
-
-  public get available(): boolean {
-    return !!this.core.get('LifeSimulation')?.casino.available;
   }
 
   public get bigBlind(): number {
@@ -124,10 +118,6 @@ class Holdem {
 
   public get canRaise(): boolean {
     return this.canAct && this.raiseOpen(0) && this.state.seats.some((seat, index) => index !== 0 && !seat.folded && seat.stack > 0) && this.maximumRaise > this.state.current_bet;
-  }
-
-  public get pot(): number {
-    return this.state.seats.reduce((total, seat) => total + seat.total, 0);
   }
 
   public get canDeal(): boolean {

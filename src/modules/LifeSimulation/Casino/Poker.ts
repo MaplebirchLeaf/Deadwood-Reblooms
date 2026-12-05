@@ -1,5 +1,23 @@
 import type { PlayingCard } from './Blackjack';
 
+export abstract class PokerTable {
+  protected constructor(protected readonly core: typeof maplebirch) {}
+
+  public abstract get state(): { seats: readonly { total: number }[] };
+
+  public get available(): boolean {
+    return !!this.core.get('LifeSimulation')?.casino.available;
+  }
+
+  public get funds(): number {
+    return this.core.get('LifeSimulation')!.casino.chips;
+  }
+
+  public get pot(): number {
+    return this.state.seats.reduce((total, seat) => total + seat.total, 0);
+  }
+}
+
 export type HandRank = number[];
 export function compareHands(a: HandRank, b: HandRank): number {
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
