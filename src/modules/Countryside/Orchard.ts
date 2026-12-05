@@ -67,15 +67,23 @@ export default class Orchard {
         this.advance();
         if (!V.Countryside?.orchard) return;
         $.wiki('<<deadwood-reblooms-farm-projects-day>>');
+      }
+    });
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-orchard-worker', {
+      exact: true,
+      action: () => {
+        this.advance();
+        // Time.days 在开局时刻换日，午夜时分红账期还未推进。
+        const account = V.Countryside?.orchard?.partnership;
+        if (!account?.agreed || Time.days < account.next_settlement) return;
         // 已安排的工程款先保留，不能先分红再因施工资金不足要求 PC 重新垫钱。
         const committed = this.state.projects.queue.reduce((total, job) => {
           const project = this.projects.find(item => item.id === job.id);
           return total + (project && (V.farm?.[project.field] ?? 0) < job.level ? project.cost : 0);
         }, 0);
-        this.partnership.settle(Math.floor(Time.days), committed);
+        this.partnership.settle(Time.days, committed);
       }
     });
-    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-orchard-worker', { exact: true, action: () => this.advance() });
     this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-orchard-travel', {
       cond: data => data.direction === 'forward',
       action: () => this.advance()
