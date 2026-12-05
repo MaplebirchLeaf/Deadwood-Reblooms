@@ -44,23 +44,23 @@
   <<set $_company to maplebirch.get('Finance').company, $_industry to maplebirch.get('Finance').industry>>
   <<if currentSkillValue('maths') lt 400 and !($_company.dealing and $_company.staff.accountant)>><<exit>><</if>>
   <<set $_factory to _args[0], $_quote to _args[1]>>
-  <<set $_today to Math.floor(Time.days), $_deadline to $_today + $_company.terms.deliveryDays>>
+  <<set $_today to Math.floor(Time.days), $_deadline to $_today + $_company.terms.delivery_days>>
   <<set $_order to Object.assign({}, $_quote, { progress: 0, deadline: $_deadline })>>
   <<set $_advance to $_industry.estimate($_order, $_factory)>>
-  <<set $_credit to $_industry.estimate(Object.assign({}, $_order, { total: Math.round($_quote.total * $_company.terms.creditPremium) }), $_factory)>>
+  <<set $_credit to $_industry.estimate(Object.assign({}, $_order, { total: Math.round($_quote.total * $_company.terms.credit_premium) }), $_factory)>>
   <<if !$_advance or !$_credit>><<exit>><</if>>
   <<set $_finish to $_today + $_advance.days - 2>>
-  <<set $_due to $_finish + $_company.terms.creditDays, $_visit to $_due>>
+  <<set $_due to $_finish + $_company.terms.credit_days, $_visit to $_due>>
   <<for new DateTime(Time.startDate).addDays($_visit).weekEnd>><<set $_visit += 1>><</for>>
   <<set $_plans to [
     { name: ['Advance terms', '预付合同'], day: $_finish + 2, total: $_advance.total, balance: $_advance.total - $_quote.advance },
-    { name: ['Credit, settle for 85%', '赊账，收取八成五结清'], day: $_visit, total: Math.floor($_credit.total * $_company.terms.settlementRate), balance: Math.floor($_credit.total * $_company.terms.settlementRate) },
-    { name: ['Credit, submit the reminder yourself', '赊账，亲自递交催款单'], day: $_visit + $_company.terms.reminderDays, total: $_credit.total, balance: $_credit.total }
+    { name: ['Credit, settle for 85%', '赊账，收取八成五结清'], day: $_visit, total: Math.floor($_credit.total * $_company.terms.settlement_rate), balance: Math.floor($_credit.total * $_company.terms.settlement_rate) },
+    { name: ['Credit, submit the reminder yourself', '赊账，亲自递交催款单'], day: $_visit + $_company.terms.reminder_days, total: $_credit.total, balance: $_credit.total }
   ]>>
   <<if $_company.staff.accountant and $_company.staff.state.collection>>
     <<set $_automatic to $_due + 1>>
     <<for new DateTime(Time.startDate).addDays($_automatic).weekEnd>><<set $_automatic += 1>><</for>>
-    <<run $_plans.push({ name: ['Credit, accountant submits the reminder', '赊账，由会计递交催款单'], day: $_automatic + $_company.terms.reminderDays, total: $_credit.total, balance: $_credit.total })>>
+    <<run $_plans.push({ name: ['Credit, accountant submits the reminder', '赊账，由会计递交催款单'], day: $_automatic + $_company.terms.reminder_days, total: $_credit.total, balance: $_credit.total })>>
   <</if>>
   <<lanSwitch 'Estimated completion: ' '预计完工：'>><<deadwood-reblooms-finance-date $_finish>><br>
   <<if $_finish gt $_deadline>>
@@ -91,7 +91,7 @@
       你把身份证明放在柜台上。办事员核对照片，随后还给你。
   <</language>>
   <br><br>
-  <<lanSwitch 'Registration fee: ' '登记费用：'>><<deadwood-reblooms-finance-money _company.terms.registrationFee>><br>
+  <<lanSwitch 'Registration fee: ' '登记费用：'>><<deadwood-reblooms-finance-money _company.terms.registration_fee>><br>
   <label><<lanSwitch 'Business name: ' '企业名称：'>><<textbox '_company_name' ''>></label><br>
   <span class='blue'><i>
     <<language>>
@@ -164,8 +164,8 @@
     代理等着你读完下方的小字。
 <</language>>
 <br><br>
-<<lanSwitch 'Deposit: ' '押金：'>><<deadwood-reblooms-finance-money _company.terms.officeDeposit>><br>
-<<lanSwitch 'Weekly rent: ' '每周租金：'>><<deadwood-reblooms-finance-money _company.terms.weeklyRent>><br><br>
+<<lanSwitch 'Deposit: ' '押金：'>><<deadwood-reblooms-finance-money _company.terms.office_deposit>><br>
+<<lanSwitch 'Weekly rent: ' '每周租金：'>><<deadwood-reblooms-finance-money _company.terms.weekly_rent>><br><br>
 <<if _company.available and _company.open and _company_state.name and !_company_state.office>>
   <<icon 'company/lease.png'>><<lanLink ['Sign the lease (0:10)', '签订租约 (0:10)'] 'Deadwood Reblooms Company Result'>>
     <<set $Finance.company.result to _company.lease() ? 'leased' : 'failed'>>
@@ -337,11 +337,11 @@
 <</if>>
 <<deadwood-reblooms-card 'Supply terms' '供货条款'>>
   <<lanSwitch 'Batches: ' '批次：'>><span class='blue'><<= _company_quote.batches>></span><br>
-  <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date `Math.floor(Time.days) + _company.terms.deliveryDays`>><br>
+  <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date `Math.floor(Time.days) + _company.terms.delivery_days`>><br>
   <<lanSwitch 'Materials paid at signing: ' '签约时采购原料：'>><<deadwood-reblooms-finance-money _company_quote.materials>><br>
   <<lanSwitch 'Price with advance: ' '预付方案总价：'>><<deadwood-reblooms-finance-money _company_quote.total>><br>
   <<lanSwitch 'Advance: ' '预付款：'>><<deadwood-reblooms-finance-money _company_quote.advance>><br>
-  <<lanSwitch 'Credit price: ' '赊账方案总价：'>><<deadwood-reblooms-finance-money `Math.round(_company_quote.total * _company.terms.creditPremium)`>><br>
+  <<lanSwitch 'Credit price: ' '赊账方案总价：'>><<deadwood-reblooms-finance-money `Math.round(_company_quote.total * _company.terms.credit_premium)`>><br>
   <span class='blue'><i>
     <<language>>
       <<option 'EN'>>

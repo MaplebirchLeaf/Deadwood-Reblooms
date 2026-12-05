@@ -2,7 +2,7 @@
 
 <<widget 'deadwood-reblooms-shareholder-lobby-link'>>
   <<set _shareholders to maplebirch.get('Finance').company.shareholders>>
-  <<if _shareholders.available and maplebirch.get('Finance').company.share gte _shareholders.terms.meetingShare and $officecomplaints lt 10 and !($managerLove gte 10 and _avery_available is 'office unlock')>>
+  <<if _shareholders.available and maplebirch.get('Finance').company.share gte _shareholders.terms.meeting_share and $officecomplaints lt 10 and !($managerLove gte 10 and _avery_available is 'office unlock')>>
     <<icon 'company/shareholder-reception.png'>><<lanLink ['Shareholder reception (0:05)', '股东接待处 (0:05)'] 'Deadwood Reblooms Shareholder Office'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -20,7 +20,7 @@
       <<lanSwitch ', and the ' '，也是'>><span class='green'><<lanSwitch "controlling shareholder of Avery's company" '艾弗里公司的控股股东'>></span>
     <<elseif $_identity_board.director>>
       <<lanSwitch ', and a ' '，也是'>><span class='teal'><<lanSwitch "director of Avery's company" '艾弗里公司的董事'>></span>
-    <<elseif $_identity_company.share gte $_identity_board.terms.meetingShare>>
+    <<elseif $_identity_company.share gte $_identity_board.terms.meeting_share>>
       <<lanSwitch ', and a ' '，也是'>><span class='blue'><<lanSwitch "shareholder of Avery's company" '艾弗里公司的股东'>></span>
     <</if>>
     <<if $_identity_company.state.name and ($_identity_company.state.office or $_identity_factory)>>
@@ -36,7 +36,7 @@
   <<deadwood-reblooms-company-header>><<endevent>>
   <<set _shareholders to _company.shareholders>>
   <<set _board_state to _shareholders.state>>
-  <<set _shareholder_access to _shareholders.available and _company.share gte _shareholders.terms.meetingShare>>
+  <<set _shareholder_access to _shareholders.available and _company.share gte _shareholders.terms.meeting_share>>
   <<deadwood-reblooms-avery-controller-access>>
   <<if !_shareholder_access>>
     <<language>>
@@ -147,7 +147,7 @@
     <br><br>
     <<if _shareholders.controller>>
       <<He>> pauses at your holding. "You have the votes. I still have a company to run. Put your proposal in writing."
-    <<elseif _company.share gte _shareholders.terms.boardShare and _company_state.completed gte _company.terms.partnerContracts>>
+    <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
       Avery puts your delivery record beside the share statement. "A seat on the board. Read the accounts before you turn up."
     <<else>>
       "You can ask about the accounts," Avery says. "A holding doesn't make every proposal a decision."
@@ -161,7 +161,7 @@
     <br><br>
     <<if _shareholders.controller>>
       <<He>>在你的持股数上停了一下。“票在你手里。公司还得有人经营。把提案写下来。”
-    <<elseif _company.share gte _shareholders.terms.boardShare and _company_state.completed gte _company.terms.partnerContracts>>
+    <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
       艾弗里把你的交货记录放在持股证明旁。“董事会给你一个位置。来开会之前，把账看完。”
     <<else>>
       “账目的事，你可以问。”艾弗里说。“有股份，也不是每份提案都能变成决定。”
@@ -187,14 +187,14 @@
       <span class='blue'><<language>>
         <<option 'EN'>>
           <<switch _policy>>
-            <<case 'reserve'>>Pay <<print (_shareholders.terms.retainedRate * 100).toFixed(0)>>% of the usual dividend and retain the rest. Supply partners receive an extra <<print (_shareholders.terms.supplyReserveAdvance * 100).toFixed(0)>> percentage points in advance.
-            <<case 'expansion'>>Retain the whole dividend. New supply orders require <<print ((_shareholders.terms.supplyExpansionMultiplier - 1) * 100).toFixed(0)>>% more goods at the same unit price and deadline.
+            <<case 'reserve'>>Pay <<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>% of the usual dividend and retain the rest. Supply partners receive an extra <<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>> percentage points in advance.
+            <<case 'expansion'>>Retain the whole dividend. New supply orders require <<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>% more goods at the same unit price and deadline.
             <<case 'income'>>Pay the full dividend. New supply orders return to the ordinary quantities and advances.
           <</switch>>
         <<option 'CN'>>
           <<switch _policy>>
-            <<case 'reserve'>>派发原分红的<<print (_shareholders.terms.retainedRate * 100).toFixed(0)>>%，余下留存。合作供货商的预付款比例提高<<print (_shareholders.terms.supplyReserveAdvance * 100).toFixed(0)>>个百分点。
-            <<case 'expansion'>>分红全部留存。新供货订单增加<<print ((_shareholders.terms.supplyExpansionMultiplier - 1) * 100).toFixed(0)>>%货物，单价与交期不变。
+            <<case 'reserve'>>派发原分红的<<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>%，余下留存。合作供货商的预付款比例提高<<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>>个百分点。
+            <<case 'expansion'>>分红全部留存。新供货订单增加<<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>%货物，单价与交期不变。
             <<case 'income'>>全额派发分红。新供货订单恢复普通的数量与预付款安排。
           <</switch>>
       <</language>></span><br><br>
@@ -243,7 +243,7 @@
         <<if _company_state.contract>>
           The purchasing clerk checks the signed contract before putting it back in its folder. "These quantities and payment terms stay. The resolution applies to the next quotation."
         <<else>>
-          The purchasing clerk brings you the revised supply sheet: <<= _company.quote.batches>> batches, due in <<= _company.terms.deliveryDays>> days, with <<deadwood-reblooms-finance-money _company.quote.advance>> payable in advance if you accept those terms. The signature line is still blank.
+          The purchasing clerk brings you the revised supply sheet: <<= _company.quote.batches>> batches, due in <<= _company.terms.delivery_days>> days, with <<deadwood-reblooms-finance-money _company.quote.advance>> payable in advance if you accept those terms. The signature line is still blank.
         <</if>>
       <</if>>
     <<option 'CN'>>
@@ -269,7 +269,7 @@
         <<if _company_state.contract>>
           采购员核对签好的合同，放回文件夹。“这一份的数量和付款条件照旧。决议从下一次报价开始算。”
         <<else>>
-          采购员送来改过的供货单：共 <<= _company.quote.batches>> 批，交期 <<= _company.terms.deliveryDays>> 天，按预付条件签约可先收<<deadwood-reblooms-finance-money _company.quote.advance>>。签字栏还空着。
+          采购员送来改过的供货单：共 <<= _company.quote.batches>> 批，交期 <<= _company.terms.delivery_days>> 天，按预付条件签约可先收<<deadwood-reblooms-finance-money _company.quote.advance>>。签字栏还空着。
         <</if>>
       <</if>>
   <</language>><br>
@@ -290,7 +290,7 @@
     职员取出认购表。“这笔钱进公司，不是买走谁手里的股份。总股本会增加，原有持股的比例都会变。”
 <</language>><br><br>
 <<lanSwitch 'Price per new share: ' '每股认购价：'>><<deadwood-reblooms-finance-money _issue_price>><br>
-<<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor(_shareholders.stock.total * _shareholders.terms.placementLimit).toLocaleString()>></span><br>
+<<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor(_shareholders.stock.total * _shareholders.terms.placement_limit).toLocaleString()>></span><br>
 <label><<lanSwitch 'Maximum subscription £: ' '认购金额上限 £：'>><<numberbox '_subscription_amount' _subscription_amount>></label><br>
 <<language>>
   <<option 'EN'>>

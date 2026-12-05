@@ -57,7 +57,7 @@ export default class PropertyStaff {
   }
 
   public hire(role: StaffRole): boolean {
-    if (!this.available(role) || this.state!.contracts[role]?.employed || !V.per_npc?.[this.key(role)] || this.finance.payFromBankPennies(terms[role].weeklyWage) !== 'ok') return false;
+    if (!this.available(role) || this.state!.contracts[role]?.employed || !V.per_npc?.[this.key(role)] || this.finance.payFromBankPennies(terms[role].weekly_wage) !== 'ok') return false;
     this.state!.contracts[role] = { employed: true, paid_until: Math.floor(Time.days) + 7 };
     return true;
   }
@@ -72,14 +72,14 @@ export default class PropertyStaff {
 
   public renew(role: StaffRole): boolean {
     const contract = this.state?.contracts[role];
-    if (!this.available(role) || !contract?.employed || contract.paid_until > Time.days || this.finance.payFromBankPennies(terms[role].weeklyWage) !== 'ok') return false;
+    if (!this.available(role) || !contract?.employed || contract.paid_until > Time.days || this.finance.payFromBankPennies(terms[role].weekly_wage) !== 'ok') return false;
     contract.paid_until = Math.floor(Time.days) + 7;
     return true;
   }
 
   public weekly(id: string): number {
     const contracts = this.estate.managementFor(id).staff?.contracts;
-    return this.roles.reduce((sum, role) => sum + (contracts?.[role]?.employed ? terms[role].weeklyWage : 0), 0);
+    return this.roles.reduce((sum, role) => sum + (contracts?.[role]?.employed ? terms[role].weekly_wage : 0), 0);
   }
 
   public advance(day: number): void {
@@ -100,9 +100,9 @@ export default class PropertyStaff {
           contract.employed = false;
           this.forget(property.id, role);
           report.left.push(role);
-        } else if (this.finance.payFromBankPennies(terms[role].weeklyWage, false, day) === 'ok') {
+        } else if (this.finance.payFromBankPennies(terms[role].weekly_wage, false, day) === 'ok') {
           contract.paid_until = day + 7;
-          report.paid += terms[role].weeklyWage;
+          report.paid += terms[role].weekly_wage;
         } else report.missed.push(role);
       }
       if (report.paid || report.missed.length || report.left.length) state.report = report;

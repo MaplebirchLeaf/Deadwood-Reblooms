@@ -68,16 +68,16 @@ export default class Securities {
   public static dailyMove(item: Security, day: number, seed: number): number {
     const value = CompanyEvents.hash(item.symbol, day, seed);
     const roll = value / 0x100000000;
-    if (roll < terms.extremeChance / 2 || roll >= 1 - terms.extremeChance / 2) {
-      const magnitude = terms.extremeMinPercent + (value % (terms.extremeMaxPercent - terms.extremeMinPercent + 1));
+    if (roll < terms.extreme_chance / 2 || roll >= 1 - terms.extreme_chance / 2) {
+      const magnitude = terms.extreme_min_percent + (value % (terms.extreme_max_percent - terms.extreme_min_percent + 1));
       return roll < 0.5 ? -magnitude : magnitude;
     }
-    if (roll < (terms.extremeChance + terms.shockChance) / 2 || roll >= 1 - (terms.extremeChance + terms.shockChance) / 2) {
-      const magnitude = terms.shockMinPercent + (value % (terms.shockMaxPercent - terms.shockMinPercent + 1));
+    if (roll < (terms.extreme_chance + terms.shock_chance) / 2 || roll >= 1 - (terms.extreme_chance + terms.shock_chance) / 2) {
+      const magnitude = terms.shock_min_percent + (value % (terms.shock_max_percent - terms.shock_min_percent + 1));
       return roll < 0.5 ? -magnitude : magnitude;
     }
-    const limit = item.volatility * terms.volatilityBasisPoints;
-    return ((value % (limit * 2 + 1)) - limit + item.volatility * terms.growthBasisPoints) / 100;
+    const limit = item.volatility * terms.volatility_basis_points;
+    return ((value % (limit * 2 + 1)) - limit + item.volatility * terms.growth_basis_points) / 100;
   }
 
   public static nextPrice(item: Security, price: number, day: number, seed: number): number {
@@ -91,12 +91,12 @@ export default class Securities {
     for (const item of securities) {
       // 私人合伙的旧挂牌记录只保留退出，不再生成增发、回购或流通调整。
       if (item.symbol === 'ALF' || item.symbol === 'RDS') continue;
-      if (CompanyEvents.hash(`capital:${item.symbol}`, day, market.seed) / 0x100000000 >= terms.capitalChance) continue;
+      if (CompanyEvents.hash(`capital:${item.symbol}`, day, market.seed) / 0x100000000 >= terms.capital_chance) continue;
       const event = (['share_issue', 'share_buyback', 'share_release', 'share_lockup'] as const)[CompanyEvents.hash(`capital-event:${item.symbol}`, day, market.seed) % 4];
       const held = Securities.settled(finance, 'AVY', day);
       if (item.symbol === 'AVY' && held > finance.market.shares.AVY.total / 2 && (event === 'share_issue' || event === 'share_buyback')) continue;
       const shares = market.shares[item.symbol];
-      const percent = terms.capitalMinPercent + (CompanyEvents.hash(`capital-size:${item.symbol}`, day, market.seed) % (terms.capitalMaxPercent - terms.capitalMinPercent + 1));
+      const percent = terms.capital_min_percent + (CompanyEvents.hash(`capital-size:${item.symbol}`, day, market.seed) % (terms.capital_max_percent - terms.capital_min_percent + 1));
       const amount = Math.max(1, Math.floor((shares.listed * percent) / 100));
       let change: number;
       if (event === 'share_issue') {
@@ -115,7 +115,7 @@ export default class Securities {
         shares.listed += change;
       }
       if (!change) continue;
-      const move = terms.capitalMoves[event];
+      const move = terms.capital_moves[event];
       market.prices[item.symbol] = Math.clamp(Math.round((market.prices[item.symbol] * (100 + move)) / 100), 1, Number.MAX_SAFE_INTEGER);
       CompanyEvents.record(market, item.symbol, event, move, day, change);
     }

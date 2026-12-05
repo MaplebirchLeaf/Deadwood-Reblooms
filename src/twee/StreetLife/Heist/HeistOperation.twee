@@ -26,7 +26,7 @@
       <</if>>
       <!-- 实际实施抢劫后才记罪证与停业，柜台接待仍由金融模块处理。 -->
       <<set $_heist_state.entered to true>>
-      <<set $_heist_state.bank_closed_until to Math.max($_heist_state.bank_closed_until, Math.floor(Time.days) + _heist_work.terms.bankClosureDays)>>
+      <<set $_heist_state.bank_closed_until to Math.max($_heist_state.bank_closed_until, Math.floor(Time.days) + _heist_work.terms.bank_closure_days)>>
       <<crimeUp _heist_work.terms.crime.entry 'trespassing'>>
       <<if $_heist_state.fight>>
         <<crimeUp _heist_work.terms.crime.violence 'assault'>><<goto 'Deadwood Reblooms Street Fight'>>
@@ -49,12 +49,12 @@
       <<crimeUp _heist_work.terms.crime.violence 'assault'>><<endevent>><<goto 'Deadwood Reblooms Street Fight'>>
     <<case 'take-light' 'take-full'>>
       <<if $_heist_state.stage isnot 'vault'>><<exit>><</if>>
-      <<set _heist_potential to _heist_work.terms.loot * ($_heist_state.approach is 'loud' ? _heist_work.terms.loudLootRatio : 1)>>
+      <<set _heist_potential to _heist_work.terms.loot * ($_heist_state.approach is 'loud' ? _heist_work.terms.loud_loot_ratio : 1)>>
       <<set $_heist_full to _heist_action is 'take-full' and $_heist_state.rolls.vault lte _heist_work.chances.vault>>
       <<set $_heist_state.vault_failed to _heist_action is 'take-full' and !$_heist_full>>
       <<set $_heist_state.haul to $_heist_full ? 'full' : 'light'>>
       <<if $_heist_state.vault_failed>><<set $_heist_state.raised_alarm to true>><</if>>
-      <<set $_heist_ratio to $_heist_full ? 1 : ($_heist_state.vault_failed ? _heist_work.terms.vaultFailureRatio : _heist_work.terms.lightRatio)>>
+      <<set $_heist_ratio to $_heist_full ? 1 : ($_heist_state.vault_failed ? _heist_work.terms.vault_failure_ratio : _heist_work.terms.light_ratio)>>
       <<set $_heist_state.loot to Math.floor(_heist_potential * $_heist_ratio), $_heist_state.stage to 'escape'>>
       <<if $_heist_state.campaign>>
         <<set _bank_team to $_heist_state.campaign.team, _bank_carrier to _heist_work.crew.find(npc => npc.heist.role === 'carrier'), _bank_scout to _heist_work.crew.find(npc => npc.heist.role === 'scout')>>
@@ -71,12 +71,12 @@
     <<case 'withdraw'>>
       <<if !_heist_work.inAction>><<exit>><</if>>
       <<set $_heist_state.loot to 0, $_heist_state.outcome to 'withdrawn', $_heist_state.stage to 'settlement'>>
-      <<deadwood-reblooms-street-heist-clear-guard>><<pass _heist_work.terms.escapeMinutes>><<tiredness 4>>
+      <<deadwood-reblooms-street-heist-clear-guard>><<pass _heist_work.terms.escape_minutes>><<tiredness 4>>
       <<if _heist_work.available>><<goto 'Deadwood Reblooms Street Heist Return'>><</if>>
     <<case 'run' 'drive' 'run-careful' 'drive-careful'>>
       <<if $_heist_state.stage isnot 'escape' or ($_heist_state.campaign and $_heist_state.campaign.bank_step isnot 8)>><<exit>><</if>>
       <<set $_heist_driving to _heist_action.startsWith('drive'), _heist_careful to _heist_action.endsWith('-careful')>>
-      <<set $_heist_escape_minutes to _heist_work.terms.escapeMinutes + (_heist_careful ? _heist_work.terms.carefulMinutes : 0)>>
+      <<set $_heist_escape_minutes to _heist_work.terms.escape_minutes + (_heist_careful ? _heist_work.terms.careful_minutes : 0)>>
       <<if $_heist_driving>>
         <<if !_heist_work.vehicleReady>><<exit>><</if>>
         <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
@@ -88,8 +88,8 @@
         <<set $_heist_state.vehicle to null>>
       <</if>>
       <<set $_heist_state.escape_mode to _heist_careful ? 'careful' : 'normal'>>
-      <<set $_heist_escape_chance to Math.min(95, _heist_work.chances.escape + (_heist_careful ? _heist_work.terms.carefulBonus : 0))>>
-      <<if _heist_careful>><<set $_heist_state.loot to Math.floor($_heist_state.loot * _heist_work.terms.carefulRatio)>><</if>>
+      <<set $_heist_escape_chance to Math.min(95, _heist_work.chances.escape + (_heist_careful ? _heist_work.terms.careful_bonus : 0))>>
+      <<if _heist_careful>><<set $_heist_state.loot to Math.floor($_heist_state.loot * _heist_work.terms.careful_ratio)>><</if>>
       <<if $_heist_driving>>
         <<set _heist_vehicle.fuel to Math.max(0, _heist_vehicle.fuel - _heist_model.fuel_use * $_heist_escape_minutes)>>
         <<set _heist_vehicle.condition to Math.max(0, _heist_vehicle.condition - _heist_transport.travel.wear(_heist_model, $_heist_escape_minutes))>>
@@ -100,12 +100,12 @@
       <!-- 判定与人员后果使用开场保存的同一次骰点，先关阶段再记伤势，重绘不会重伤或再扣款。 -->
       <<set $_heist_state.stage to 'settlement'>>
       <<if $_heist_state.outcome is 'failed'>>
-        <<set $_heist_severe to $_heist_state.rolls.escape - $_heist_escape_chance gte _heist_work.terms.failure.severeMargin>>
+        <<set $_heist_severe to $_heist_state.rolls.escape - $_heist_escape_chance gte _heist_work.terms.failure.severe_margin>>
         <<set $_heist_loss to $_heist_severe ? _heist_work.terms.failure.severe : _heist_work.terms.failure.minor>>
         <<set $_heist_state.loot to 0, $_heist_state.escape_failure to $_heist_severe ? 'custody' : 'injury'>>
         <<for _heist_crew_member range _heist_work.crew>>
           <<if _heist_crew_member.health gt 0 and (!$_heist_state.campaign or !$_heist_state.campaign.team.separated.includes(_heist_crew_member.per) or $_heist_state.campaign.team.rejoined.includes(_heist_crew_member.per))>>
-            <<set _heist_crew_member.health to Math.max(1, _heist_crew_member.health - Math.ceil(_heist_crew_member.healthmax * $_heist_loss.crewInjury))>>
+            <<set _heist_crew_member.health to Math.max(1, _heist_crew_member.health - Math.ceil(_heist_crew_member.healthmax * $_heist_loss.crew_injury))>>
             <<if $_heist_severe and _heist_crew_member.heist.role is 'carrier'>><<set _heist_crew_member.heist.status to 'arrested'>><</if>>
           <</if>>
         <</for>>
@@ -139,8 +139,8 @@
         <</for>>
         <<if !$_heist_state.betrayed>>
           <<set $_heist_state.betrayed to true>>
-          <<npcincr Landry love _heist_work.terms.favour.landryBetrayal>>
-          <<npcincr Wren love _heist_work.terms.favour.wrenBetrayal>>
+          <<npcincr Landry love _heist_work.terms.favour.landry_betrayal>>
+          <<npcincr Wren love _heist_work.terms.favour.wren_betrayal>>
         <</if>>
         <<deadwood-reblooms-street-heist-clear-guard>><<pass 10>>
         <<if _heist_work.available>><<goto 'Deadwood Reblooms Street Heist Handover'>><</if>>
@@ -247,22 +247,22 @@
         <<if _heist_work.state.approach is 'quiet' and !_heist_work.state.raised_alarm and !_heist_work.state.identified>><<earnFeat 'Deadwood Quiet Heist'>><</if>>
       <</if>>
       <<if !_heist_work.state.campaign or _heist_work.state.campaign.gold.proceeds gt 0>>
-        <<npcincr Landry love _heist_work.terms.favour.landrySuccess>>
-        <<npcincr Wren love _heist_work.terms.favour.wrenSuccess>>
-        <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.successReputation>>
+        <<npcincr Landry love _heist_work.terms.favour.landry_success>>
+        <<npcincr Wren love _heist_work.terms.favour.wren_success>>
+        <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.success_reputation>>
         <<deadwood-reblooms-street-crew-gain `_heist_work.state.crew.filter(key => !_heist_work.state.campaign?.team.separated.includes(key) || _heist_work.state.campaign.team.rejoined.includes(key))` 50 5>>
       <</if>>
     <<case 'reported' 'sting'>>
       <<money $_heist_payout 'police'>>
-      <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grantSuccess, 0, 100)>>
+      <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grant_success, 0, 100)>>
     <<case 'failed' 'arrested'>>
-      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.failurePenalty>>
+      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.failure_penalty>>
     <<case 'withdrawn'>>
-      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.withdrawPenalty>>
+      <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.withdraw_penalty>>
   <</switch>>
   <!-- 已实际参与犯罪又放弃约定，也会失去信任，仅会面、入场前退出不视为背叛。 -->
   <<if _heist_work.state.police_plan and _heist_work.state.entered and !['reported', 'sting'].includes($_heist_outcome)>>
-    <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grantBetrayal, 0, 100)>>
+    <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grant_betrayal, 0, 100)>>
   <</if>>
 <</widget>>
 
@@ -287,7 +287,7 @@
   <<if _heist_work.state.stage is 'settlement'>>
     <<getouticon>><<lanLink ['Get clear of the bank (0:20)', '离开银行附近 (0:20)']>>
       <<if _heist_work.available and _heist_work.state.stage is 'settlement'>>
-        <<endevent>><<pass _heist_work.terms.escapeMinutes>><<tiredness 4>>
+        <<endevent>><<pass _heist_work.terms.escape_minutes>><<tiredness 4>>
         <<if _heist_work.available>><<goto 'Deadwood Reblooms Street Heist Return'>><</if>>
       <</if>>
     <</lanLink>><br>
@@ -428,7 +428,7 @@
       <<lanLink ['Resist and force the job through', '强行突围']>><<deadwood-reblooms-street-heist-action 'resist'>><</lanLink>><<dangerousText>><br>
     <</if>>
   <<case 'vault'>>
-    <<set _heist_potential to _heist_work.terms.loot * (_heist_work.state.approach is 'loud' ? _heist_work.terms.loudLootRatio : 1)>>
+    <<set _heist_potential to _heist_work.terms.loot * (_heist_work.state.approach is 'loud' ? _heist_work.terms.loud_loot_ratio : 1)>>
     <<set _heist_vault_duration to _heist_work.state.approach is 'loud' ? '(0:05)' : '(0:10)'>>
     <<language>>
       <<option 'EN'>>
@@ -460,7 +460,7 @@
         <</if>>
         <br><br>伦恩已经拿好了袋子。<<if C.npc.Wren.love gte 40>>“出去再数我们的钱，先把它带出去。”<<else>>“我的那一份还是我的。趁还没重得让人吵起来，赶紧决定。”<</if>>
     <</language>><br><br>
-    <<icon 'street/cash-bundle.png'>><<lanLink `['Take a manageable share ' + _heist_vault_duration, '带走能稳稳拿住的一份 ' + _heist_vault_duration]`>><<deadwood-reblooms-street-heist-action 'take-light'>><</lanLink>> · <<printmoney `Math.floor(_heist_potential * _heist_work.terms.lightRatio)`>><br>
+    <<icon 'street/cash-bundle.png'>><<lanLink `['Take a manageable share ' + _heist_vault_duration, '带走能稳稳拿住的一份 ' + _heist_vault_duration]`>><<deadwood-reblooms-street-heist-action 'take-light'>><</lanLink>> · <<printmoney `Math.floor(_heist_potential * _heist_work.terms.light_ratio)`>><br>
     <<icon 'street/money-holdall.png'>><<lanLink `['Try to carry the full haul ' + _heist_vault_duration, '试着满载带走 ' + _heist_vault_duration]`>><<deadwood-reblooms-street-heist-action 'take-full'>><</lanLink>> · <<printmoney _heist_potential>> · <<lanSwitch 'Full haul: ' '满载成功率：'>><span class='teal'><<= _heist_work.chances.vault>>%</span><<dangerousText>><br>
     <span class='blue'><<lanSwitch 'Taking less by choice keeps 65% of the haul. A failed attempt at a full load leaves only 35% and raises the alarm.' '主动少拿可带走65%。勉强满载失败，则只剩35%，还会惊动外面的人。'>></span><br>
   <<case 'escape'>>
@@ -490,8 +490,8 @@
       <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave in the agreed vehicle (0:20)', '乘约定的车撤离 (0:20)']>><<deadwood-reblooms-street-heist-action 'drive'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heist_work.chances.escapeByCar>>%</span><br>
       <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
       <<set _heist_model to _heist_transport.catalog.models.find(item => item.id === _heist_vehicle.model)>>
-      <<if _heist_vehicle.fuel gte _heist_model.fuel_use * (_heist_work.terms.escapeMinutes + _heist_work.terms.carefulMinutes)>>
-        <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave part behind and depart more carefully by car (0:30)', '留下部分钱后乘车谨慎撤离 (0:30)']>><<deadwood-reblooms-street-heist-action 'drive-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeByCar + _heist_work.terms.carefulBonus)>>%</span><br>
+      <<if _heist_vehicle.fuel gte _heist_model.fuel_use * (_heist_work.terms.escape_minutes + _heist_work.terms.careful_minutes)>>
+        <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave part behind and depart more carefully by car (0:30)', '留下部分钱后乘车谨慎撤离 (0:30)']>><<deadwood-reblooms-street-heist-action 'drive-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeByCar + _heist_work.terms.careful_bonus)>>%</span><br>
       <<else>>
         <span class='grey'><<lanSwitch 'There is not enough fuel for the longer, careful departure.' '车辆的燃油不足以支持更久的谨慎撤离。'>></span><br>
       <</if>>
@@ -500,7 +500,7 @@
     <</if>>
     <<if !$worn.feet.type.includes('shackle')>>
       <<getouticon>><<lanLink ['Try to get away on foot (0:20)', '试着步行脱身 (0:20)']>><<deadwood-reblooms-street-heist-action 'run'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heist_work.chances.escapeOnFoot>>%</span><br>
-      <<getouticon>><<lanLink ['Leave part behind and withdraw more carefully on foot (0:30)', '留下部分钱后步行谨慎撤离 (0:30)']>><<deadwood-reblooms-street-heist-action 'run-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeOnFoot + _heist_work.terms.carefulBonus)>>%</span><br>
+      <<getouticon>><<lanLink ['Leave part behind and withdraw more carefully on foot (0:30)', '留下部分钱后步行谨慎撤离 (0:30)']>><<deadwood-reblooms-street-heist-action 'run-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeOnFoot + _heist_work.terms.careful_bonus)>>%</span><br>
     <</if>>
     <span class='blue'><<lanSwitch 'A careful departure leaves a fifth of the money behind and takes ten minutes longer. Failure loses the whole haul and can leave the crew injured or the carrier in custody.' '谨慎撤离会留下五分之一的钱，并多花十分钟。脱身失败会丢掉全部赃款，同伙也可能受伤，搬运员甚至会被扣留。'>></span><br>
   <<case 'settlement' 'closed'>>

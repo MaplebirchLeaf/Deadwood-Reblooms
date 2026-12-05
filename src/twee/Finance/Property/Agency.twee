@@ -92,7 +92,7 @@
         <</if>>
         <div class='deadwood-reblooms-finance-summary'>
           <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _management.condition>>/100</span>
-          <span><<lanSwitch 'Renovation' '装修等级'>></span><span><<= _management.renovation>>/<<= _property_rental.terms.maxRenovationLevel>></span>
+          <span><<lanSwitch 'Renovation' '装修等级'>></span><span><<= _management.renovation>>/<<= _property_rental.terms.max_renovation_level>></span>
           <span><<lanSwitch 'Weekly upkeep' '每周维护费'>></span><span><<deadwood-reblooms-finance-money _upkeep>></span>
         </div>
         <<deadwood-reblooms-property-management _property.id>>
@@ -112,7 +112,7 @@
         <<elseif _management.auction_day isnot null>>
           <<lanSwitch 'Auction closes on day' '拍卖结束日'>> <<=_management.auction_day>> · <<lanLink ['Withdraw listing', '取消拍卖']>><<if maplebirch.get("Finance").realEstate.cancelAuction(_property.id)>><<run updateMoment()>><</if>><<run Dynamic.render('deadwood-reblooms-property-office-properties')>><</lanLink>><br>
         <<else>>
-          <<if _management.renovation lt _property_rental.terms.maxRenovationLevel && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+          <<if _management.renovation lt _property_rental.terms.max_renovation_level && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
             <<set _renovation_cost to maplebirch.get("Finance").realEstate.renovationCost(_property.id)>>
             <<if $Finance.bank.opened and $Finance.bank.debit_card and maplebirch.get('Finance').availableBank gte _renovation_cost>>
               <<icon 'property/improvements.png'>><<lanLink ["Renovate", "装修"]>>
@@ -141,14 +141,14 @@
           <<if maplebirch.get("Finance").realEstate.residents.occupants(_property.id).length is 0 && !maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
             <<if _management.rental_issue?.type is 'arrears'>>
               <span class='red'><<lanSwitch 'Settle the former tenant\'s unpaid rent before arranging a new tenancy.' '先结清原租客的欠租，再安排新的租约。'>></span><br>
-            <<elseif _management.condition gte _property_rental.terms.minimumCondition>>
+            <<elseif _management.condition gte _property_rental.terms.minimum_condition>>
               <<icon 'company/lease.png'>><<lanLink ["Rent out", "出租"]>>
                 <<if maplebirch.get("Finance").realEstate.rental.start(_property.id)>><<run updateMoment()>><</if>>
                 <<run Dynamic.render('deadwood-reblooms-property-office-properties')>>
               <</lanLink>><br>
             <</if>>
             <<if !$Finance.real_estate.mortgage || $Finance.real_estate.mortgage.property_id isnot _property.id>>
-              <<set _auction_days to maplebirch.get('Finance').realEstate.sales.auctionDays>>
+              <<set _auction_days to maplebirch.get('Finance').realEstate.sales.auction_days>>
               <<icon 'property/auction.png'>><<lanLink `['List for auction (' + _auction_days + ' days)', '委托拍卖（' + _auction_days + '天）']`>>
                 <<if maplebirch.get("Finance").realEstate.listAuction(_property.id)>><<run updateMoment()>><</if>>
                 <<run Dynamic.render('deadwood-reblooms-property-office-properties')>>

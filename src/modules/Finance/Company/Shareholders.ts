@@ -44,7 +44,7 @@ export default class Shareholders {
   }
 
   public get director(): boolean {
-    return this.state.board && this.company.share >= this.terms.boardShare;
+    return this.state.board && this.company.share >= this.terms.board_share;
   }
 
   public get available(): boolean {
@@ -56,22 +56,22 @@ export default class Shareholders {
   }
 
   public get canMeet(): boolean {
-    return this.available && this.company.share >= this.terms.meetingShare && Math.floor(Time.days) >= this.state.next_meeting_day;
+    return this.available && this.company.share >= this.terms.meeting_share && Math.floor(Time.days) >= this.state.next_meeting_day;
   }
 
   public get canSubscribe(): boolean {
-    return this.available && this.company.share >= this.terms.meetingShare && !!this.state.minutes?.passed && Math.floor(Time.days) < this.state.next_meeting_day && !this.state.placement_used;
+    return this.available && this.company.share >= this.terms.meeting_share && !!this.state.minutes?.passed && Math.floor(Time.days) < this.state.next_meeting_day && !this.state.placement_used;
   }
 
   public get placementPrice(): number {
-    return Math.ceil(this.company.finance.state.market.prices.AVY * this.terms.placementPremium);
+    return Math.ceil(this.company.finance.state.market.prices.AVY * this.terms.placement_premium);
   }
 
   public get canNegotiate(): boolean {
     return (
       this.available &&
       this.director &&
-      this.company.state.completed >= this.company.terms.partnerContracts &&
+      this.company.state.completed >= this.company.terms.partner_contracts &&
       (this.company.finance.state.brokerage.holdings.AVY ?? 0) <= this.stock.total / 2 &&
       this.stock.total > this.stock.listed
     );
@@ -79,7 +79,7 @@ export default class Shareholders {
 
   public get towerStage() {
     return V.avery_mansion && V.avery_tower && !['fallen', 'kicked', 'saved', 'ascended'].includes(V.avery_fate)
-      ? this.terms.towerStages.find(stage => stage.stage === V.avery_tower.stage && V.avery_tower.progress < stage.limit)
+      ? this.terms.tower_stages.find(stage => stage.stage === V.avery_tower.stage && V.avery_tower.progress < stage.limit)
       : null;
   }
 
@@ -95,11 +95,11 @@ export default class Shareholders {
     const day = Math.floor(Time.days);
     const passed = this.controller || policy !== 'income' || (!this.state.project && !this.towerStage);
     this.state.minutes = { day, held: this.held, total: this.stock.total, policy, passed };
-    this.state.next_meeting_day = day + this.terms.meetingInterval;
+    this.state.next_meeting_day = day + this.terms.meeting_interval;
     if (passed) {
       this.state.policy = policy;
       this.state.placement_used = false;
-      if (this.company.share >= this.terms.boardShare && this.company.state.completed >= this.company.terms.partnerContracts) this.state.board = true;
+      if (this.company.share >= this.terms.board_share && this.company.state.completed >= this.company.terms.partner_contracts) this.state.board = true;
     }
     this.company.finance.recognition.award('social', 'shareholder-meeting', 3);
     return true;
@@ -114,7 +114,7 @@ export default class Shareholders {
     const brokerage = finance.state.brokerage;
     if (
       shares < 1 ||
-      shares > Math.floor(this.stock.total * this.terms.placementLimit) ||
+      shares > Math.floor(this.stock.total * this.terms.placement_limit) ||
       ![
         cost,
         this.stock.total + shares,
@@ -140,12 +140,12 @@ export default class Shareholders {
     if (!this.canNegotiate) return false;
     const shares = Math.min(
       this.stock.total - this.stock.listed,
-      Math.max(1, Math.floor(this.stock.total * this.terms.transferBlock)),
+      Math.max(1, Math.floor(this.stock.total * this.terms.transfer_block)),
       Math.floor(this.stock.total / 2) + 1 - (this.company.finance.state.brokerage.holdings.AVY ?? 0)
     );
-    const price = Math.ceil(this.company.finance.state.market.prices.AVY * this.terms.transferPremium);
+    const price = Math.ceil(this.company.finance.state.market.prices.AVY * this.terms.transfer_premium);
     if (shares <= 0 || !Number.isSafeInteger(shares * price)) return false;
-    this.state.offer = { shares, price, total: this.stock.total, expires: Math.floor(Time.days) + this.terms.offerDays };
+    this.state.offer = { shares, price, total: this.stock.total, expires: Math.floor(Time.days) + this.terms.offer_days };
     return true;
   }
 
@@ -188,7 +188,7 @@ export default class Shareholders {
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Math.floor(Time.days)) return;
     const project = this.state.project;
     if (!project || day <= project.funded_day) return;
-    const stage = this.terms.towerStages.find(item => item.stage === project.stage)!;
+    const stage = this.terms.tower_stages.find(item => item.stage === project.stage)!;
     if (!V.avery_tower || ['fallen', 'kicked', 'saved', 'ascended'].includes(V.avery_fate) || V.avery_tower.stage !== project.stage || V.avery_tower.progress >= stage.limit || project.points <= 0) {
       this.state.treasury += project.remaining;
       this.state.project = null;
@@ -210,7 +210,7 @@ export default class Shareholders {
 
   public dividend(day: number): number {
     if (V.replayScene || V.statFreeze) return 1;
-    const rate = this.state.policy === 'income' ? 1 : this.state.policy === 'reserve' ? this.terms.retainedRate : 0;
+    const rate = this.state.policy === 'income' ? 1 : this.state.policy === 'reserve' ? this.terms.retained_rate : 0;
     if (!Number.isInteger(day) || day <= this.state.last_dividend_day || day > Math.floor(Time.days)) return rate;
     const finance = this.company.finance;
     const security = finance.market.catalog.find(item => item.symbol === 'AVY');

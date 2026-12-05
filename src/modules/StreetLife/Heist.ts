@@ -116,7 +116,7 @@ export default class Heist {
       !!this.street.core.get('Finance') &&
       this.street.stories.ready &&
       V.smuggler_pub_known === 1 &&
-      this.street.reputation >= terms.requiredReputation &&
+      this.street.reputation >= terms.required_reputation &&
       C.npc.Landry?.init === 1 &&
       C.npc.Wren?.init === 1 &&
       this.contacts.landryTier === 2 &&
@@ -227,7 +227,7 @@ export default class Heist {
 
   /** 排演已经落实，两种分工仍有人能够参加，才发挥统筹的收益。 */
   public get crewLeader(): boolean {
-    return this.state.preparations.includes('rehearsal') && (this.state.preparation_choices.rehearsal?.quality ?? 0) >= terms.crewLeader.quality && this.crewReady;
+    return this.state.preparations.includes('rehearsal') && (this.state.preparation_choices.rehearsal?.quality ?? 0) >= terms.crew_leader.quality && this.crewReady;
   }
 
   /** 原版体能上限随体型变化，其他技能使用原版有效值，统一成 0～1000 参与判定。 */
@@ -274,15 +274,15 @@ export default class Heist {
       ...preparation,
       options: preparation.options.map(option => {
         const primary = skills[option.skill as keyof typeof skills];
-        const ability = option.secondSkill ? (primary + skills[option.secondSkill as keyof typeof skills]) / 2 : primary;
+        const ability = option.second_skill ? (primary + skills[option.second_skill as keyof typeof skills]) / 2 : primary;
         return {
           ...option,
           available:
             (preparation.place !== 'smuggler' || (this.atMeeting && this.meetingAvailable)) &&
-            (!option.requiresFactory || !!factory) &&
-            (!option.requiresCrew || (this.crewReady && !this.street.stories.busy)) &&
+            (!option.requires_factory || !!factory) &&
+            (!option.requires_crew || (this.crewReady && !this.street.stories.busy)) &&
             (option.skill !== 'english' || !V.worn.face.type.includes('gag')),
-          quality: Math.round(Math.clamp(option.qualityBase + ((option.qualityMax - option.qualityBase) * ability) / 1000 - this.conditionPenalty / 10, 0, option.qualityMax))
+          quality: Math.round(Math.clamp(option.quality_base + ((option.quality_max - option.quality_base) * ability) / 1000 - this.conditionPenalty / 10, 0, option.quality_max))
         };
       })
     }));
@@ -341,7 +341,7 @@ export default class Heist {
         !item.stolen &&
         item.condition > 0 &&
         (item.arrears ?? 0) <= 0 &&
-        item.fuel >= model.fuel_use * terms.escapeMinutes
+        item.fuel >= model.fuel_use * terms.escape_minutes
       );
     });
   }
@@ -379,7 +379,7 @@ export default class Heist {
     const dock = this.state.campaign?.dock;
     const loading = this.state.campaign?.clerk === 'loading' && dock?.stage === 6 && dock.result !== 'failed' && dock.steps.includes('loading_route') ? 5 : 0;
     const missing = this.state.campaign?.team.separated.filter(key => !this.state.campaign!.team.rejoined.includes(key)) ?? [];
-    const coordination = 1 + (this.crewLeader ? terms.crewLeader.skillBonus : 0) + (this.familiarity / 100) * terms.crewLeader.familiarityBonus;
+    const coordination = 1 + (this.crewLeader ? terms.crew_leader.skill_bonus : 0) + (this.familiarity / 100) * terms.crew_leader.familiarity_bonus;
     const scoutSkill = scout && !missing.includes(scout.per) ? Math.clamp(this.roleSkills[scout.per].scout * coordination, 0, 1000) * Math.clamp(scout.health / scout.healthmax, 0, 1) : 0;
     const carrierSkill =
       carrier && !missing.includes(carrier.per) ? Math.clamp(this.roleSkills[carrier.per].carrier * coordination, 0, 1000) * Math.clamp(carrier.health / carrier.healthmax, 0, 1) : 0;

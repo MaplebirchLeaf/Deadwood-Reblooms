@@ -47,7 +47,7 @@ export default class CompanyStaff {
     if (!this.roles.includes(role) || typeof enabled !== 'boolean' || !this.company.available || !this.company.open || !this.company.state.office) return false;
     const staff = this.state[role];
     if (staff.employed === enabled || (enabled && (!this.company.dealing || !V.per_npc?.[`deadwood_company_${role}`]))) return false;
-    const wage = this.company.terms.staff[role].weeklyWage;
+    const wage = this.company.terms.staff[role].weekly_wage;
     if (this.company.finance.payFromBankPennies(staff.arrears + wage) !== 'ok') return false;
     Object.assign(staff, { employed: enabled, pay_day: enabled ? Math.floor(Time.days) + 7 : -1, arrears: 0, unpaid_since: -1, quit: false });
     if (!enabled && role === 'accountant') this.state.collection = false;
@@ -73,7 +73,7 @@ export default class CompanyStaff {
           if (role === 'accountant') this.state.collection = false;
           break;
         }
-        const due = staff.arrears + this.company.terms.staff[role].weeklyWage;
+        const due = staff.arrears + this.company.terms.staff[role].weekly_wage;
         staff.arrears = due - this.company.finance.collectBankPennies(due);
         if (staff.arrears > 0 && staff.unpaid_since < 0) staff.unpaid_since = staff.pay_day;
         if (staff.arrears === 0) staff.unpaid_since = -1;
@@ -83,7 +83,7 @@ export default class CompanyStaff {
     const contract = this.company.state.contract;
     if (this.accountant && this.state.collection && Securities.tradingDay(day) && contract?.stage === 'disputed') {
       contract.stage = 'waiting';
-      contract.pay_day = day + this.company.terms.reminderDays;
+      contract.pay_day = day + this.company.terms.reminder_days;
     }
   }
 }

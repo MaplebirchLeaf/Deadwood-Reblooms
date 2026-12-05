@@ -63,7 +63,7 @@ export default class CompanyAscension {
   }
 
   private get influence(): boolean {
-    return this.company.shareholders.controller || (this.company.partner && this.company.shareholders.director && this.company.state.completed >= this.company.terms.partnerContracts);
+    return this.company.shareholders.controller || (this.company.partner && this.company.shareholders.director && this.company.state.completed >= this.company.terms.partner_contracts);
   }
 
   public get canPrepare(): boolean {

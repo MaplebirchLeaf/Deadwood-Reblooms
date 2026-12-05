@@ -63,7 +63,7 @@ export default class CompanyEvents {
         signal: `default_${target}`,
         threshold: 1,
         symbol,
-        moves: { [symbol]: events.supplies.factory.defaultMove },
+        moves: { [symbol]: events.supplies.factory.default_move },
         news: 'factory_default'
       })),
       ...Object.entries(events.supplies).flatMap(([source, supply]) =>
@@ -123,8 +123,8 @@ export default class CompanyEvents {
       content?.querySelector('.macro-link[data-passage="Chef Blackmail Car"], .macro-link[data-passage="Chef Police Journey"]')
     ) {
       seen.push('cafe_investigation');
-      moves.OBC = (moves.OBC ?? 0) + terms.investigationPercent;
-      CompanyEvents.record(market, 'OBC', 'cafe_investigation', terms.investigationPercent).applied_day = null;
+      moves.OBC = (moves.OBC ?? 0) + terms.investigation_percent;
+      CompanyEvents.record(market, 'OBC', 'cafe_investigation', terms.investigation_percent).applied_day = null;
     }
   }
 
@@ -133,7 +133,7 @@ export default class CompanyEvents {
     for (const item of securities) {
       if ((item.symbol === 'OBC' && closed) || (item.symbol === 'RDS' && market.robin_shop === false)) continue;
       const roll = CompanyEvents.hash(`business:${item.symbol}`, day, market.seed);
-      if (roll / 0x100000000 >= terms.businessChance) continue;
+      if (roll / 0x100000000 >= terms.business_chance) continue;
       const pool = events.companies[item.symbol as keyof typeof events.companies];
       if (!pool?.length) continue;
       const event = pool[CompanyEvents.hash(`headline:${item.symbol}`, day, market.seed) % pool.length];

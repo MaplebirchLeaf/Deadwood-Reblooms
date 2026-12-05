@@ -20,17 +20,17 @@ class Rental {
     const base = this.base(id);
     if (!base) return 0;
     const management = this.estate.managementFor(id);
-    return Math.floor((base * (1 + (management.renovation * terms.renovationRentBonusPercent) / 100) * management.condition) / 100);
+    return Math.floor((base * (1 + (management.renovation * terms.renovation_rent_bonus_percent) / 100) * management.condition) / 100);
   }
 
   public start(id: string): boolean {
     if (!this.estate.owns(id) || this.estate.config(id)?.tenure || this.estate.isFrozen(id) || this.estate.residents.occupants(id).length > 0) return false;
     const management = this.estate.managementFor(id);
-    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < terms.minimumCondition) return false;
+    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < terms.minimum_condition) return false;
     if (this.estate.rural.home(id)) this.estate.residents.relocate(id);
     management.rented = true;
     this.estate.dismiss(id);
-    management.vacancy_until = Finance.day + terms.vacancyDays;
+    management.vacancy_until = Finance.day + terms.vacancy_days;
     management.rental_issue = null;
     management.lease_end_day = null;
     return true;
@@ -59,7 +59,7 @@ class Rental {
 
   public damage(id: string): number {
     const property = this.estate.config(id);
-    return property ? Math.ceil(property.price * terms.repairPriceRate) : 0;
+    return property ? Math.ceil(property.price * terms.repair_price_rate) : 0;
   }
 
   public due(id: string, day = Finance.day): number {
@@ -75,7 +75,7 @@ class Rental {
     const result = this.finance.payFromBankPennies(this.due(id, day), false, day);
     if (result !== 'ok') return result;
     this.finance.insurance.claim('rental', id, issue.cover, day);
-    management.condition = Math.min(100, management.condition + terms.neglectedConditionLoss);
+    management.condition = Math.min(100, management.condition + terms.neglected_condition_loss);
     management.rental_issue = null;
     return 'ok';
   }
@@ -86,7 +86,7 @@ class Rental {
     if (issue?.type !== 'arrears') return false;
     if (choice === 'wait' && day - issue.day < 7) return false;
     if (!['wait', 'negotiate'].includes(choice)) return false;
-    const payment = Math.floor(issue.rent * (choice === 'negotiate' ? terms.arrearsNegotiationRate : 1));
+    const payment = Math.floor(issue.rent * (choice === 'negotiate' ? terms.arrears_negotiation_rate : 1));
     this.credit(id, payment);
     management.rental_issue = null;
     if (!management.rented) delete V.per_npc?.[this.tenant(id)];
@@ -102,24 +102,24 @@ class Rental {
     const management = this.estate.managementFor(id);
     if (day >= management.next_settlement_day) {
       const upkeep = this.estate.maintenanceCost(id);
-      if (management.rented && day >= management.vacancy_until && management.condition >= terms.minimumCondition) {
+      if (management.rented && day >= management.vacancy_until && management.condition >= terms.minimum_condition) {
         let rent = Math.max(0, this.weekly(id) - upkeep);
-        if (!management.rental_issue && Random.current.roll(1, 100) <= terms.issueChance) {
+        if (!management.rental_issue && Random.current.roll(1, 100) <= terms.issue_chance) {
           management.rental_issue = Random.current.roll(0, 1) ? { type: 'leak', rent, day, cover: this.finance.insurance.record('rental', id, this.damage(id), day) } : { type: 'arrears', rent, day };
         }
         const issue = management.rental_issue;
         if (issue?.type === 'leak') {
-          rent = Math.floor(rent * terms.leakRentMultiplier);
-          management.condition = Math.max(0, management.condition - terms.neglectedConditionLoss);
+          rent = Math.floor(rent * terms.leak_rent_multiplier);
+          management.condition = Math.max(0, management.condition - terms.neglected_condition_loss);
         } else if (issue?.type === 'arrears' && issue.day === day) {
           // 只扣欠租当周，后续租金照常入账。
           rent = 0;
         }
         this.credit(id, rent);
-        management.condition = Math.max(0, management.condition - terms.conditionLossPerWeek);
-        if (management.condition < terms.minimumCondition) this.close(id);
+        management.condition = Math.max(0, management.condition - terms.condition_loss_per_week);
+        if (management.condition < terms.minimum_condition) this.close(id);
       } else if (this.finance.collectBankPennies(upkeep) < upkeep) {
-        management.condition = Math.max(0, management.condition - terms.conditionLossPerWeek);
+        management.condition = Math.max(0, management.condition - terms.condition_loss_per_week);
       }
       this.service(id, day);
       management.next_settlement_day = day + 7;
@@ -151,7 +151,7 @@ class Rental {
   }
 
   public fee(id: string): number {
-    return Math.max(terms.managementMinimumPennies, Math.ceil(this.weekly(id) * terms.managementFeeRate));
+    return Math.max(terms.management_minimum_pennies, Math.ceil(this.weekly(id) * terms.management_fee_rate));
   }
 
   /** 周结算后执行已委托的工作，全部使用当时的存款，不透支、不自动续租或装修。 */
@@ -172,7 +172,7 @@ class Rental {
       if (this.repair(id, day) === 'ok') report.repairs += cost;
       else report.blocked = true;
     } else if (issue?.type === 'arrears' && day - issue.day >= 7 && this.collect(id, 'wait', day)) report.recovered = issue.rent;
-    if (management.condition <= terms.repairCondition) {
+    if (management.condition <= terms.repair_condition) {
       const cost = this.estate.repairCost(id);
       if (this.estate.repair(id, day) === 'ok') report.repairs += cost;
       else report.blocked = true;

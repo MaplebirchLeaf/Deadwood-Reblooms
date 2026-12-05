@@ -384,20 +384,20 @@ class RealEstate {
     if (!property) return 0;
     const upgrades = this.managementFor(id).upgrades;
     return (
-      Math.ceil((property.price * rentalTerms.weeklyMaintenancePercent) / 100) +
+      Math.ceil((property.price * rentalTerms.weekly_maintenance_percent) / 100) +
       property.extensions.reduce((sum, extension) => sum + (extension.cost === 0 || upgrades.includes(extension.id) ? extension.upkeep : 0), 0)
     );
   }
 
   public renovationCost(id: PropertyId): number {
     const property = this.config(id);
-    return property ? Math.ceil(((property.price * rentalTerms.renovationCostPercent) / 100) * (this.managementFor(id).renovation + 1)) : 0;
+    return property ? Math.ceil(((property.price * rentalTerms.renovation_cost_percent) / 100) * (this.managementFor(id).renovation + 1)) : 0;
   }
 
   public repairCost(id: PropertyId): number {
     const property = this.config(id);
     if (!property) return 0;
-    return Math.ceil(((property.price * rentalTerms.repairCostPerConditionPercent) / 100) * (100 - this.managementFor(id).condition));
+    return Math.ceil(((property.price * rentalTerms.repair_cost_per_condition_percent) / 100) * (100 - this.managementFor(id).condition));
   }
 
   public renovate(id: PropertyId): string {
@@ -405,7 +405,7 @@ class RealEstate {
     if (this.config(id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
-    if (management.renovation >= rentalTerms.maxRenovationLevel) return 'max-renovation';
+    if (management.renovation >= rentalTerms.max_renovation_level) return 'max-renovation';
     const result = this.finance.payFromBankPennies(this.renovationCost(id));
     if (result !== 'ok') return result;
     management.renovation++;
@@ -438,7 +438,7 @@ class RealEstate {
     if (!this.owns(id) || this.config(id)?.tenure || this.residents.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
     const management = this.managementFor(id);
     if (management.rented || management.auction_day !== null) return false;
-    management.auction_day = Finance.day + this.sales.auctionDays;
+    management.auction_day = Finance.day + this.sales.auction_days;
     this.dismiss(id);
     return true;
   }
@@ -469,7 +469,7 @@ class RealEstate {
     const property = this.config(id);
     if (!property || !this.owns(id)) return;
     const assessedValue = this.appraisal(id);
-    const percent = kind === 'foreclosure' ? this.mortgage.terms.foreclosure_auction_percent : this.sales.auctionPercent;
+    const percent = kind === 'foreclosure' ? this.mortgage.terms.foreclosure_auction_percent : this.sales.auction_percent;
     const proceeds = Math.floor((assessedValue * percent) / 100);
     // 拍卖只返还抵债后的余额，不足部分单独追偿，不清空或透支银行账户。
     const surplus = Math.max(0, proceeds - debt);

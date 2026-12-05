@@ -60,7 +60,7 @@ export default class Market {
         .reverse()
         .find(quote => quote.day <= day)?.prices[pledge.symbol] ?? market.prices[pledge.symbol];
     if (!(price > 0)) return 0;
-    const gross = Math.max(debt + terms.minimumFee, Math.ceil(debt / (1 - terms.feeRate)));
+    const gross = Math.max(debt + terms.minimum_fee, Math.ceil(debt / (1 - terms.fee_rate)));
     const shares = Math.min(pledge.shares, Math.ceil(gross / price));
     const cash = brokerage.cash;
     if (this.sellAt(pledge.symbol, shares, price, day, shares) !== 'ok') return 0;
@@ -180,7 +180,7 @@ export default class Market {
   }
 
   public fee(value: number): number {
-    return Math.max(terms.minimumFee, Math.ceil(value * terms.feeRate));
+    return Math.max(terms.minimum_fee, Math.ceil(value * terms.fee_rate));
   }
 
   public maxBuy(symbol: string): number {
@@ -189,8 +189,8 @@ export default class Market {
     const price = this.state.market.prices[symbol];
     if (!price || available <= 0) return 0;
     const cash = this.state.brokerage.cash;
-    let shares = Math.clamp(Math.floor((cash - terms.minimumFee) / price), 0, available);
-    shares = Math.min(shares, Math.floor(cash / (price * (1 + terms.feeRate))));
+    let shares = Math.clamp(Math.floor((cash - terms.minimum_fee) / price), 0, available);
+    shares = Math.min(shares, Math.floor(cash / (price * (1 + terms.fee_rate))));
     while (shares > 0 && price * shares + this.fee(price * shares) > cash) shares--;
     return shares;
   }

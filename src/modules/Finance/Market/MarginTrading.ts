@@ -88,15 +88,15 @@ export default class MarginTrading {
     // 私人合伙不再接受新开仓，已有仓位仍由原有平仓与费用流程处理。
     if (symbol === 'ALF' || symbol === 'RDS') return null;
     if (!['stock', 'futures'].includes(kind) || ![1, -1].includes(side) || !Number.isSafeInteger(lots) || lots <= 0) return null;
-    if (!(kind === 'stock' ? terms.stockLeverage : terms.futuresLeverage).includes(leverage)) return null;
+    if (!(kind === 'stock' ? terms.stock_leverage : terms.futures_leverage).includes(leverage)) return null;
     if (!this.finance.market.catalog.some(item => item.symbol === symbol)) return null;
     if (kind === 'stock' && lots > this.finance.market.supply[symbol].available) return null;
     const entry = this.quote(symbol);
     const units = lots;
     const notional = entry * units;
     const margin = Math.ceil(notional / leverage);
-    const fee = Math.max(terms.minimumFee, Math.ceil(notional * terms.feeRate));
-    if (!Number.isSafeInteger(notional) || !Number.isSafeInteger(units) || notional <= 0 || notional > terms.maximumPositionValue || !Number.isSafeInteger(margin + fee)) return null;
+    const fee = Math.max(terms.minimum_fee, Math.ceil(notional * terms.fee_rate));
+    if (!Number.isSafeInteger(notional) || !Number.isSafeInteger(units) || notional <= 0 || notional > terms.maximum_position_value || !Number.isSafeInteger(margin + fee)) return null;
     return { units, entry, notional, margin, fee, total: margin + fee };
   }
 
@@ -106,7 +106,7 @@ export default class MarginTrading {
     if (
       !this.open ||
       !finance.brokerage.opened ||
-      this.positions.length >= terms.maximumPositions ||
+      this.positions.length >= terms.maximum_positions ||
       finance.collection.amount > 0 ||
       finance.bank.credit_missed_payments ||
       finance.bank.loan_missed_payments
@@ -131,7 +131,7 @@ export default class MarginTrading {
       opening_fee: fee,
       opened: day,
       charged_day: day,
-      expires: kind === 'futures' ? day + terms.futuresDays : side === -1 ? day + terms.shortDays : null
+      expires: kind === 'futures' ? day + terms.futures_days : side === -1 ? day + terms.short_days : null
     });
     this.finance.market.resetSeed();
     return true;
@@ -174,11 +174,11 @@ export default class MarginTrading {
       if (elapsed > 0) {
         const short = position.kind === 'stock' && position.side === -1;
         const value = short ? this.quote(position.symbol) * position.units : position.borrowed;
-        position.fees += Math.ceil((value * (short ? terms.shortWeeklyRate : terms.borrowWeeklyRate) * elapsed) / 7);
+        position.fees += Math.ceil((value * (short ? terms.short_weekly_rate : terms.borrow_weekly_rate) * elapsed) / 7);
         position.charged_day = day;
       }
       if (day <= position.opened || !Securities.tradingDay(day)) continue;
-      if (this.equity(position) <= position.margin * terms.maintenanceRatio) this.settle(position, 'liquidated', day);
+      if (this.equity(position) <= position.margin * terms.maintenance_ratio) this.settle(position, 'liquidated', day);
       else if (position.stop_loss && this.profit(position) <= -position.stop_loss) this.settle(position, 'stopped', day);
       else if (position.take_profit && this.profit(position) >= position.take_profit) this.settle(position, 'target', day);
       else if (position.expires !== null && day >= position.expires) this.settle(position, 'expired', day);
@@ -189,7 +189,7 @@ export default class MarginTrading {
     const state = this.state;
     const index = state.positions.findIndex(item => item.id === position.id);
     if (index < 0) return;
-    const fee = Math.max(terms.minimumFee, Math.ceil(this.quote(position.symbol) * position.units * terms.feeRate));
+    const fee = Math.max(terms.minimum_fee, Math.ceil(this.quote(position.symbol) * position.units * terms.fee_rate));
     const equity = this.equity(position) - fee;
     let debt = 0;
     state.positions.splice(index, 1);
@@ -209,6 +209,6 @@ export default class MarginTrading {
     if (reason === 'liquidated' && profit < 0 && debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
     if (reason === 'liquidated' && profit < 0) this.finance.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Margin Call">>');
     state.history.push({ day, symbol: position.symbol, kind: position.kind, side: position.side, reason, profit });
-    if (state.history.length > terms.historyLimit) state.history.shift();
+    if (state.history.length > terms.history_limit) state.history.shift();
   }
 }

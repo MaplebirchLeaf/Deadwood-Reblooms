@@ -41,7 +41,7 @@ export default class Newspaper {
   }
 
   public get streetAvailable(): boolean {
-    if (!this.available || Time.hour < terms.streetStartHour || Time.hour >= terms.streetEndHour) return false;
+    if (!this.available || Time.hour < terms.street_start_hour || Time.hour >= terms.street_end_hour) return false;
     if (V.passage === 'Deadwood Reblooms Newspaper Seller') {
       return this.state.street_day === this.day && this.state.street_passage !== null && this.state.street_passage === this.state.return_passage;
     }

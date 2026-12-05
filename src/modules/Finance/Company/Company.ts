@@ -84,7 +84,7 @@ export default class Company {
   }
 
   public get eligible(): boolean {
-    return this.dealing && this.state.completed >= terms.partnerContracts && this.factories.length > 0;
+    return this.dealing && this.state.completed >= terms.partner_contracts && this.factories.length > 0;
   }
 
   public get partner(): boolean {
@@ -106,10 +106,10 @@ export default class Company {
     const product = this.finance.industry.terms.products.find(item => item.id === 'metalwork')!;
     const policy = this.partner ? this.state.policy : 'standard';
     const boardPolicy = this.shareholders.state.policy;
-    const batches = Math.round(terms.batches * (policy === 'volume' ? terms.volumeMultiplier : 1) * (this.partner && boardPolicy === 'expansion' ? terms.governance.supplyExpansionMultiplier : 1));
-    const total = Math.round(product.price * batches * (policy === 'price' ? terms.priceMultiplier : 1));
+    const batches = Math.round(terms.batches * (policy === 'volume' ? terms.volume_multiplier : 1) * (this.partner && boardPolicy === 'expansion' ? terms.governance.supply_expansion_multiplier : 1));
+    const total = Math.round(product.price * batches * (policy === 'price' ? terms.price_multiplier : 1));
     // 采购政策只影响新签订单，不改已经约定的数量、货款或预付款。
-    const advanceRate = this.partner ? terms.partnerAdvanceRate + (boardPolicy === 'reserve' ? terms.governance.supplyReserveAdvance : 0) : terms.advanceRate;
+    const advanceRate = this.partner ? terms.partner_advance_rate + (boardPolicy === 'reserve' ? terms.governance.supply_reserve_advance : 0) : terms.advance_rate;
     return { batches, materials: product.materials * batches, total, advance: Math.floor(total * advanceRate) };
   }
 
@@ -125,14 +125,14 @@ export default class Company {
   public register(name: string): boolean {
     if (!this.available || !this.open || this.state.name || typeof name !== 'string') return false;
     name = name.trim();
-    if (!/^[\p{L}\p{N}][\p{L}\p{N} '’.-]{1,39}$/u.test(name) || this.finance.payFromBankPennies(terms.registrationFee) !== 'ok') return false;
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} '’.-]{1,39}$/u.test(name) || this.finance.payFromBankPennies(terms.registration_fee) !== 'ok') return false;
     this.state.name = name;
     return true;
   }
 
   public lease(): boolean {
     if (!this.available || !this.open || !this.state.name || this.state.office || this.finance.state.collection.amount > 0) return false;
-    if (this.finance.payFromBankPennies(terms.officeDeposit + terms.weeklyRent) !== 'ok') return false;
+    if (this.finance.payFromBankPennies(terms.office_deposit + terms.weekly_rent) !== 'ok') return false;
     Object.assign(this.state, { office: true, rent_day: Math.floor(Time.days) + 7, last_day: Math.floor(Time.days), rent_arrears: 0 });
     return true;
   }
@@ -144,8 +144,8 @@ export default class Company {
   }
 
   public close(): boolean {
-    if (!this.available || !this.open || !this.state.office || this.state.contract || this.staff.employed || this.staff.arrears > 0 || this.state.rent_arrears > terms.officeDeposit) return false;
-    const refund = terms.officeDeposit - this.state.rent_arrears;
+    if (!this.available || !this.open || !this.state.office || this.state.contract || this.staff.employed || this.staff.arrears > 0 || this.state.rent_arrears > terms.office_deposit) return false;
+    const refund = terms.office_deposit - this.state.rent_arrears;
     if (!Number.isSafeInteger(this.finance.state.bank.balance + refund)) return false;
     this.finance.creditBankPennies(refund);
     Object.assign(this.state, { office: false, rent_day: -1, rent_arrears: 0, agreement: false, policy: 'standard' });
@@ -157,16 +157,16 @@ export default class Company {
     if (!this.canOrder || !factory || typeof credit !== 'boolean') return false;
     const quote = this.quote;
     const advance = credit ? 0 : quote.advance;
-    const total = credit ? Math.round(quote.total * terms.creditPremium) : quote.total;
+    const total = credit ? Math.round(quote.total * terms.credit_premium) : quote.total;
     if (factory.cash + advance < quote.materials || !Number.isSafeInteger(factory.cash + advance)) return false;
     const day = Math.floor(Time.days);
     const id = factory.next_id++;
     factory.cash += advance - quote.materials;
     factory.earned += advance;
     factory.spent += quote.materials;
-    factory.order = { id, product: 'metalwork', customer: 'AVY', batches: quote.batches, materials: quote.materials, total, deadline: day + terms.deliveryDays, outcome: 'paid', progress: 0 };
+    factory.order = { id, product: 'metalwork', customer: 'AVY', batches: quote.batches, materials: quote.materials, total, deadline: day + terms.delivery_days, outcome: 'paid', progress: 0 };
     this.state.contract = { site, id, advance, due: total - advance, pay_day: -1, credit, stage: 'production' };
-    this.state.next_order_day = day + (this.partner && this.state.policy === 'price' ? terms.discountCooldown : this.staff.sales ? terms.salesCooldown : terms.orderCooldown);
+    this.state.next_order_day = day + (this.partner && this.state.policy === 'price' ? terms.discount_cooldown : this.staff.sales ? terms.sales_cooldown : terms.order_cooldown);
     return true;
   }
 
@@ -174,7 +174,7 @@ export default class Company {
     const contract = this.state.contract;
     if (!contract || contract.site !== factory.site || contract.id !== order.id || contract.stage !== 'production') return;
     contract.due = order.total - contract.advance;
-    contract.pay_day = day + (contract.credit ? terms.creditDays : 2);
+    contract.pay_day = day + (contract.credit ? terms.credit_days : 2);
     contract.stage = 'invoice';
     order.total = contract.due;
   }
@@ -219,11 +219,11 @@ export default class Company {
     if (!this.available || !this.open || !contract || contract.stage !== 'disputed' || typeof discount !== 'boolean') return false;
     if (!discount) {
       contract.stage = 'waiting';
-      contract.pay_day = Math.floor(Time.days) + terms.reminderDays;
+      contract.pay_day = Math.floor(Time.days) + terms.reminder_days;
       return true;
     }
     const factory = this.finance.state.industry.factories[contract.site];
-    const amount = Math.floor(contract.due * terms.settlementRate);
+    const amount = Math.floor(contract.due * terms.settlement_rate);
     if (!Number.isSafeInteger(factory.cash + amount)) return false;
     factory.cash += amount;
     factory.earned += amount;
@@ -256,7 +256,7 @@ export default class Company {
     this.finance.market.finishBefore(day);
     if (state.office) {
       while (state.rent_day <= day) {
-        const due = state.rent_arrears + terms.weeklyRent;
+        const due = state.rent_arrears + terms.weekly_rent;
         state.rent_arrears = due - this.finance.collectBankPennies(due);
         state.rent_day += 7;
       }
@@ -283,7 +283,7 @@ export default class Company {
     // 快进逐日结算时使用该日的交割资格，不能把最终日期已交割的股份倒填到过去。
     const held = this.finance.market.settled('AVY', day);
     const controller = held > shareholders.stock.total / 2;
-    const director = shareholders.state.board && held / shareholders.stock.total >= shareholders.terms.boardShare;
+    const director = shareholders.state.board && held / shareholders.stock.total >= shareholders.terms.board_share;
     const meeting = shareholders.state.minutes;
     const contactDay = Math.max(meeting?.passed ? meeting.day : -1, this.avery.state.talk_day);
     const avery = C.npc.Avery;

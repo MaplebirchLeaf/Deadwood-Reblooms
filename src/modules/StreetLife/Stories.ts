@@ -56,7 +56,7 @@ export default class Stories {
         V.smuggler_pub_known === 1 &&
         C.npc.Landry?.init === 1 &&
         this.street.heist.contacts.landryTier >= 1 &&
-        this.street.reputation >= terms.requiredReputation &&
+        this.street.reputation >= terms.required_reputation &&
         (this.street.jobs.state.completed >= 2 || V.pub_task_stat >= 3 || (V.moneyStats?.pubStolenGoods?.earned ?? 0) >= 100000),
       wren: this.state.landry.stage === 4 && C.npc.Wren?.init === 1 && C.npc.Wren.love >= 20,
       mickey: this.state.wren.stage === 4
@@ -97,14 +97,14 @@ export default class Stories {
   /** 情报与取舍只影响对应环节，不能抵掉 PC 的技能、伤势或犯罪记录。 */
   public get modifiers() {
     return {
-      entry: this.state.mickey.stage === 4 && this.state.mickey.outcome === 'verified' ? terms.finale.verifiedEntry : 0,
-      talk: this.state.mickey.stage === 4 && this.state.mickey.outcome === 'cautious' ? terms.finale.cautiousTalk : 0,
+      entry: this.state.mickey.stage === 4 && this.state.mickey.outcome === 'verified' ? terms.finale.verified_entry : 0,
+      talk: this.state.mickey.stage === 4 && this.state.mickey.outcome === 'cautious' ? terms.finale.cautious_talk : 0,
       vault:
-        (this.state.landry.stage === 4 && this.state.landry.outcome === 'settled' ? terms.finale.settledVault : 0) +
-        (this.state.wren.stage === 4 && this.state.wren.outcome === 'cargo' ? terms.finale.cargoVault : 0),
+        (this.state.landry.stage === 4 && this.state.landry.outcome === 'settled' ? terms.finale.settled_vault : 0) +
+        (this.state.wren.stage === 4 && this.state.wren.outcome === 'cargo' ? terms.finale.cargo_vault : 0),
       escape:
-        (this.state.wren.stage === 4 ? (this.state.wren.outcome === 'people' ? terms.finale.peopleEscape : this.state.wren.outcome === 'lost' ? terms.finale.lostEscape : 0) : 0) +
-        (this.state.mickey.stage === 4 && this.state.mickey.outcome === 'police' ? terms.finale.policeEscape : 0)
+        (this.state.wren.stage === 4 ? (this.state.wren.outcome === 'people' ? terms.finale.people_escape : this.state.wren.outcome === 'lost' ? terms.finale.lost_escape : 0) : 0) +
+        (this.state.mickey.stage === 4 && this.state.mickey.outcome === 'police' ? terms.finale.police_escape : 0)
     };
   }
 }

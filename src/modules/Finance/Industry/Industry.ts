@@ -158,8 +158,8 @@ export default class Industry {
     return (
       Math.ceil(state.workers * terms.wage * (state.rush ? 1.5 : 1)) +
       Math.round(terms.overhead * terms.sites[state.site].multiplier) +
-      (state.manager ? terms.managerWage : 0) +
-      (state.security ? terms.securityFee : 0) +
+      (state.manager ? terms.manager_wage : 0) +
+      (state.security ? terms.security_fee : 0) +
       (state.laboratory.technician ? laboratoryTerms.technician_wage : 0)
     );
   }
@@ -210,11 +210,11 @@ export default class Industry {
       purchase_price: this.purchasePrice[mode],
       pressure_day: Math.floor(Time.days) + terms.risks.cooldown,
       worry_day: -1,
-      ready_day: Math.floor(Time.days) + (mode === 'old' ? terms.purchase.oldDays : terms.purchase.newDays),
+      ready_day: Math.floor(Time.days) + (mode === 'old' ? terms.purchase.old_days : terms.purchase.new_days),
       last_day: Math.floor(Time.days),
       lines: [product],
       workers: mode === 'old' ? 3 : 0,
-      wage_arrears: mode === 'old' ? terms.purchase.oldArrears : 0
+      wage_arrears: mode === 'old' ? terms.purchase.old_arrears : 0
     });
     return true;
   }
@@ -259,10 +259,10 @@ export default class Industry {
   public upgrade(product: Product | 'space' | 'manager'): boolean {
     const state = this.state;
     if (!this.available || !this.open || !this.ready || state.wage_arrears > 0 || state.overhead_arrears > 0 || state.issue || state.order || state.laboratory.job) return false;
-    const cost = product === 'space' ? terms.expansionCost : product === 'manager' ? terms.managerFee : terms.lineCost;
+    const cost = product === 'space' ? terms.expansion_cost : product === 'manager' ? terms.manager_fee : terms.line_cost;
     if (state.cash < cost) return false;
     if (product === 'space') {
-      if (state.line_limit >= terms.maximumLines) return false;
+      if (state.line_limit >= terms.maximum_lines) return false;
       state.line_limit++;
       state.ready_day = Math.floor(Time.days) + 5;
     } else if (product === 'manager') {
@@ -357,8 +357,8 @@ export default class Industry {
         state.cash -= issue.cost;
         state.spent += issue.cost;
       } else if (choice === 'haul') {
-        state.cash += terms.risks.haulFee;
-        state.earned += terms.risks.haulFee;
+        state.cash += terms.risks.haul_fee;
+        state.earned += terms.risks.haul_fee;
       }
       state.issue = choice === 'refuse' && Random.current.roll(1, 100) <= 40 ? { type: 'machine', cost: terms.risks.damage, day: Math.floor(Time.days), seen: false, origin: 'retaliation' } : null;
       state.pressure_day = Math.floor(Time.days) + terms.risks.cooldown;
@@ -406,7 +406,7 @@ export default class Industry {
   public secure(enabled: boolean): boolean {
     const state = this.state;
     if (!this.available || !this.open || !this.ready || typeof enabled !== 'boolean' || state.security === enabled) return false;
-    if (enabled && (state.wage_arrears > 0 || state.overhead_arrears > 0 || state.cash < terms.securityFee)) return false;
+    if (enabled && (state.wage_arrears > 0 || state.overhead_arrears > 0 || state.cash < terms.security_fee)) return false;
     state.security = enabled;
     return true;
   }
@@ -527,7 +527,7 @@ export default class Industry {
     // 普通订单与加工间的到期货款都先到账，再支付今天的工资与厂房费用。
     this.laboratory.advance(state, current, 0);
     if (state.wage_arrears === 0) state.unpaid_days = 0;
-    const wages = Math.ceil(state.workers * terms.wage * (state.rush ? 1.5 : 1)) + (state.manager ? terms.managerWage : 0) + (state.laboratory.technician ? laboratoryTerms.technician_wage : 0);
+    const wages = Math.ceil(state.workers * terms.wage * (state.rush ? 1.5 : 1)) + (state.manager ? terms.manager_wage : 0) + (state.laboratory.technician ? laboratoryTerms.technician_wage : 0);
     const paid = Math.min(Math.max(0, state.cash), wages);
     state.cash -= paid;
     state.spent += paid;
@@ -539,7 +539,7 @@ export default class Industry {
       state.laboratory.automatic = null;
       this.report(state, { day: current, event: 'resigned', amount: state.wage_arrears, customer: '' });
     }
-    const bills = Math.round(terms.overhead * terms.sites[state.site].multiplier) + (state.security ? terms.securityFee : 0);
+    const bills = Math.round(terms.overhead * terms.sites[state.site].multiplier) + (state.security ? terms.security_fee : 0);
     const overhead = Math.min(Math.max(0, state.cash), bills);
     state.cash -= overhead;
     state.spent += overhead;
@@ -553,7 +553,7 @@ export default class Industry {
         !state.issue &&
         state.workers >= 2 &&
         current >= state.pressure_day &&
-        Random.current.roll(1, 100) <= (state.security && state.overhead_arrears === 0 ? terms.risks.guardedPressureChance : terms.risks.pressureChance)
+        Random.current.roll(1, 100) <= (state.security && state.overhead_arrears === 0 ? terms.risks.guarded_pressure_chance : terms.risks.pressure_chance)
       ) {
         const type = Random.current.roll(0, 1) === 0 ? 'protection' : 'haul';
         state.issue = { type, cost: type === 'protection' ? terms.risks.protection : 0, day: current, seen: false };
@@ -582,7 +582,7 @@ export default class Industry {
       if (state.automatic && state.manager) this.dispatch(state, current);
       return;
     }
-    if (!state.issue && Random.current.roll(1, 100) <= (state.rush ? terms.rushEventChance : terms.eventChance)) {
+    if (!state.issue && Random.current.roll(1, 100) <= (state.rush ? terms.rush_event_chance : terms.event_chance)) {
       const type = (['machine', 'injury', 'shipment'] as const)[Random.current.roll(0, 2)];
       const cost = type === 'machine' ? terms.risks.machine : type === 'injury' ? terms.risks.injury : Math.ceil(state.order.materials * 0.25);
       const cover = state.rush ? null : this.finance.insurance.record(accidentCover[type], String(state.site), cost, current);

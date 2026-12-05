@@ -37,7 +37,7 @@ export default class Collection {
   public static accrue(finance: FinanceState, amount: number, source: CollectionState['source'], day: number): void {
     if (!Number.isSafeInteger(amount) || amount <= 0) return;
     const debt = finance.collection;
-    const dueDay = day + terms.collectionDays;
+    const dueDay = day + terms.collection_days;
     if (debt.amount === 0) {
       debt.due_day = dueDay;
       debt.extended = false;
