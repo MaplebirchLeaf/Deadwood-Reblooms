@@ -6,6 +6,7 @@ export interface DeadwoodRebloomsState {
   /** 最近一次展示吊坠及回应，供当天重绘与后续相处读取。 */
   locket: Record<string, { last_day: number; photo: string; familiar: boolean; choice: '' | 'affection' | 'explain' | 'reassure' | 'private' }>;
   daily: {
+    blueberries?: { amount: number; seeds: boolean };
     casino: {
       lounge_gossip?: 1;
       lounge_flirt?: 1;

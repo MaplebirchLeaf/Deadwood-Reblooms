@@ -4,10 +4,22 @@
   <<set _berry_plant to _berries.state.plots[_berry_index]>>
   <<capture _berry_index>>
     <span class='gold'><<lanSwitch 'Bed ' '第 '>> <<= _berry_index + 1>><<lanSwitch '' ' 畦'>></span>
-    <<if !_berry_plant>>
+    <<if !_berries.cleared(_berry_index)>>
+      · <<lanSwitch 'Overgrown' '未开垦'>>
+      <<if _berries.canWork and _berry_index is _berries.nextPlot>>
+        <<set _berry_minutes to _berries.config.clearing_minutes>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<icon 'dig.png'>><<lanLink `['Clear the bed ' + printTime(_berry_minutes, true), '开垦这畦 ' + printTime(_berry_minutes, true)]` 'Deadwood Reblooms Berry Patch'>>
+            <<if _berries.clear(_berry_index)>><<physique `_berry_minutes / 10`>><<deadwood-reblooms-bed-work _berry_minutes>><</if>>
+          <</lanLink>>
+        </div>
+      <<elseif _berries.canWork>>
+        <br><i class='lblue'><<lanSwitch 'Clear the nearer bed first.' '先清开靠近小路的那一畦。'>></i>
+      <</if>>
+    <<elseif !_berry_plant>>
       · <<lanSwitch 'Empty' '空地'>>
-      <<if !_berries.state.known.length>>
-        <br><<lanSwitch 'You can save seeds from berries you pick or buy.' '采到或买到浆果时，可以留些种子。'>>
+      <<if _berries.canWork and !_berries.state.known.length>>
+        <br><i class='lblue'><<lanSwitch 'Pick or buy berries to save their seeds.' '采到或买到浆果时，可以留下种子。'>></i>
       <<elseif _berries.canWork>>
         <<if !_berries.state.known.includes(_berry_seed)>><<set _berry_seed to _berries.state.known[0]>><</if>>
         <<set _berry_seeds to Object.fromEntries(_berries.state.known.map(type => [setup.foodstuff[type].singular, type]))>>
@@ -24,7 +36,7 @@
       <<if _berries.canWork>>
         <div class='deadwood-reblooms-bed-actions'>
           <<if _berry_plant.ripe>>
-            <<icon 'orchard/harvest.png'>><<lanLink ['Pick (0:05)', '采摘 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
+            <<icon 'countryside/pick-berries.png'>><<lanLink ['Pick berries (0:05)', '摘浆果 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
               <<if _berries.harvest(_berry_index)>><<deadwood-reblooms-bed-work 5 true>><</if>>
             <</lanLink>>
           <<else>>
@@ -56,7 +68,7 @@
 <<elseif !_berries?.available or _berry_countryside.orchard.farmInterrupted>>
   <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
 <</if>>
-<<lanSwitch 'The berry beds sit along the fence. An empty basket rests on the lid of a wooden crate.' '几畦浆果沿着围栏排开。木箱盖上搁着一只空果篮。'>>
+<<lanSwitch 'Three narrow beds follow the fence. A basket rests on the lid of a wooden crate.' '围栏边排着三畦地，木箱盖上搁着一只果篮。'>>
 <<deadwood-reblooms-bed-map 'berries'>>
 
 <<set _berry_keys to Object.keys(_berries.config.crops).filter(type => _berries.state.crate[type] or _berry_countryside.inventory.available(type) gte 1)>>

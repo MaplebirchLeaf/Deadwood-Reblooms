@@ -18,17 +18,21 @@ Clear orchard land by day while properly dressed, with one arm free and stress b
 
 **Berries**
 
-You save seeds the first time you pick or buy each berry. Select a plot in the fruit garden's **Berry beds** to sow, water or pick. The plot shows how many berries are ripe. You can sow and pick in every season. Picked berries go in the crate by the beds. Take them out when you like. You can also store berries from your food stock, except those set aside for orders.
+You save seeds the first time you pick or buy each berry. Clear the **Berry beds** along the fence one at a time (20 minutes each), then select a bed to sow, water or pick. The plot shows how many berries are ripe. You can sow and pick in every season. Picked berries go in the crate by the beds. You can take them out or store any berries you haven't promised for an order.
 
-| Berry      | Source                                          | Peak season |
-| ---------- | ----------------------------------------------- | ----------- |
-| Strawberry | Forage in the farm woodland                     | Spring      |
-| Blackberry | The thicket off the residential alleyways       | Autumn      |
-| Blueberry  | The supermarket fruit shelves, restocked weekly | Summer      |
+| Berry      | Source                                    | Peak season |
+| ---------- | ----------------------------------------- | ----------- |
+| Strawberry | Forage in the farm woodland               | Spring      |
+| Blackberry | The thicket off the residential alleyways | Autumn      |
+| Blueberry  | Forage by the forest lake waterfall       | Summer      |
+
+You can learn **blueberry porridge** in housekeeping class. One bowl takes a portion each of blueberries, oats and milk. Take blueberries out of the crate before cooking.
 
 **Mushroom beds**
 
 After picking an ordinary mushroom, ask Alex about growing them at the desk. Follow the woodland path to the **Mushroom beds**. Use one mushroom to start growing them on the log in the shade. Water the log when it dries. The first crop needs 6 damp days, with 4 between later crops. Autumn gives the largest harvest. Picked mushrooms go straight into your food stock, and truffles can still be foraged in the woodland.
+
+There are also logs by the plots outside Eden's cabin and by the stream at the wolf cave. Each log grows its own crop. At Eden's, you can keep the harvest or put the whole batch in the mushroom barrel.
 
 **Beekeeping**
 

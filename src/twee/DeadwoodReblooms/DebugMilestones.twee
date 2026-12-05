@@ -21,20 +21,40 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-debug-orchard'>>
-  <<set _debug_sample to _args[0], _debug_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<set _debug_sample to _args[0], _debug_countryside to maplebirch.get('Countryside'), _debug_orchard to _debug_countryside?.orchard>>
   <<if !_debug_orchard or _debug_orchard.farmInterrupted or $farm_assault>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<set _debug_woodland_start to _debug_sample is 'woodland-start', _debug_woodland to _debug_woodland_start or _debug_sample is 'woodland-harvest'>>
+  <<if _debug_woodland_start and (_debug_countryside.apiary.state?.hives.length or _debug_countryside.mushrooms.state.plots[0])>>
+    <<deadwood-reblooms-debug-blocked 'Use a save from before you set up a hive or started the mushroom bed.' '请用还没安置蜂箱、也没给菌床接种的存档。'>><<exit>>
+  <</if>>
+  <<if _debug_woodland and !['spring', 'summer'].includes(Time.season)>>
+    <<run Time.timeTravel(new DateTime(Time.year + Number(Time.month gt 8), 5, 15, 10))>>
+  <</if>>
   <<set _debug_wine to ['orchard-wine', 'orchard-fermenting'].includes(_debug_sample)>>
   <<if !_debug_wine or !_debug_orchard.available('farm')>>
-    <<if Time.hour lt 9 or Time.hour gte 15>><<deadwood-reblooms-debug-workday>><</if>>
+    <<if _debug_woodland_start or Time.hour lt 9 or Time.hour gte 15>><<deadwood-reblooms-debug-workday>><</if>>
+    <<if _debug_woodland>>
+      <<run Weather.set('clear', false, 180)>>
+      <<if Weather.isFreezing>><<run Weather.setTemperature(15)>><</if>>
+    <</if>>
     <<if !_debug_orchard.canWork>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
     <<silently>>
       <<initnpc 'Alex'>>
       <<if !$farm>><<farm_init>><<fields_init>><</if>>
+      <<if !$farm.stock>><<farm_stock_init>><</if>>
     <</silently>>
     <<set $farm_stage to Math.max($farm_stage ?? 0, 12), $farm_attack_timer to $farm_attack_timer ?? 5>>
+    <<if _debug_woodland or _debug_sample is 'mushroom-harvest'>><<set $farm.woodland to Math.max($farm.woodland ?? 0, 1)>><</if>>
     <<silently>><<farm_work_update>><</silently>><<set $farm_work.alex to 'admin'>>
-    <<if !_debug_orchard.available('farm') and !_debug_orchard.unlock('farm')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-    <<set _debug_orchard.state.site to 'farm'>>
+    <<if $farm.woodland>><<set $farm_work.woodland to $farm_work.woodland ?? 0, $farm_work.forage to $farm_work.forage ?? 0>><</if>>
+    <<if _debug_woodland_start>>
+      <<set _debug_countryside.mushrooms.state.found to true, $money to Math.max($money, _debug_countryside.apiary.price)>>
+      <<if _debug_countryside.inventory.available('mushroom') lt 1>><<silently>><<tending_give 'mushroom' 1>><</silently>><</if>>
+      <<set _debug_target to 'Farm Work'>>
+    <<else>>
+      <<if !_debug_orchard.available('farm') and !_debug_orchard.unlock('farm')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<set _debug_orchard.state.site to 'farm'>>
+    <</if>>
   <</if>>
   <<switch _debug_sample>>
     <<case 'orchard-harvest' 'orchard-quince'>>
@@ -42,13 +62,53 @@
       <<set _debug_tree to _debug_orchard.state.farm.find(tree => tree?.species === _debug_species)>>
       <<if !_debug_tree>>
         <<set _debug_plot to _debug_orchard.state.farm.findIndex((tree, index) => !tree && _debug_orchard.cleared('farm', index))>>
-        <<if _debug_plot lt 0>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+        <<if _debug_plot lt 0>>
+          <<set _debug_plot to _debug_orchard.nextPlot('farm')>>
+          <<if _debug_plot lt 0 or _debug_orchard.state.farm[_debug_plot]>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+          <<set _debug_orchard.state.clearing.farm[_debug_plot] to 0>>
+        <</if>>
         <<set _debug_tree to { species: _debug_species, growth: 0, moisture: 0, fertiliser: 0, harvests: 0, fruiting: 0, fruit: [] }>>
         <<set _debug_orchard.state.farm[_debug_plot] to _debug_tree>>
       <</if>>
       <<set _debug_tree.growth to Math.max(_debug_tree.growth, _debug_orchard.species[_debug_species].mature_days)>>
       <<if !_debug_tree.fruit.length>><<run _debug_tree.fruit.push({ type: _debug_species, amount: 6 })>><</if>>
       <<set $eventskip to 1, _debug_target to 'Deadwood Reblooms Orchard'>>
+    <<case 'berry-harvest' 'mushroom-harvest' 'woodland-harvest'>>
+      <<set _debug_berry to _debug_sample is 'berry-harvest', _debug_beds to _debug_berry ? _debug_countryside.berries : _debug_countryside.mushrooms>>
+      <<set _debug_crop to _debug_berry ? 'deadwood_reblooms_blueberry' : 'mushroom'>>
+      <<if !setup.foodstuff[_debug_crop]>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<set _debug_plot to _debug_beds.state.plots.findIndex(plant => plant?.type === _debug_crop)>>
+      <<if _debug_plot lt 0>><<set _debug_plot to _debug_beds.state.plots.indexOf(null)>><</if>>
+      <<if _debug_plot lt 0>><<deadwood-reblooms-debug-blocked 'Free a berry bed first.' '先空出一畦。'>><<exit>><</if>>
+      <<if _debug_berry>>
+        <<run _debug_beds.discover(_debug_crop)>><<set _debug_beds.state.selected to _debug_plot>>
+      <<else>>
+        <<set _debug_beds.state.found to true, _debug_beds.state.learned to true>>
+      <</if>>
+      <<run _debug_beds.advance()>>
+      <<set _debug_plant to _debug_beds.state.plots[_debug_plot] ?? { type: _debug_crop, water: 0, growth_left: 0, ripe: 0 }>>
+      <<set _debug_plant.ripe to _debug_plant.ripe or _debug_beds.config.crops[_debug_crop].harvest_yield[Time.season], _debug_plant.growth_left to 0>>
+      <<set _debug_beds.state.plots[_debug_plot] to _debug_plant>>
+      <<set _debug_target to _debug_berry ? 'Deadwood Reblooms Berry Patch' : 'Deadwood Reblooms Mushroom Beds'>>
+      <<if _debug_woodland>>
+        <<set $Countryside.apiary to $Countryside.apiary ?? { flowers: false, hives: [] }>>
+        <<set _debug_hives to $Countryside.apiary.hives, _debug_now to Time.date.timeStamp>>
+        <<if _debug_hives.length>>
+          <<set _debug_hives[0].settled_at to Math.min(_debug_hives[0].settled_at, _debug_now), _debug_hives[0].ripe_at to Math.min(_debug_hives[0].ripe_at, _debug_now)>>
+        <<else>>
+          <<run _debug_hives.push({ settled_at: _debug_now, ripe_at: _debug_now })>>
+        <</if>>
+        <<set _debug_target to 'Farm Woodland'>>
+      <</if>>
+    <<case 'blueberry-kitchen'>>
+      <<set _debug_recipe to 'deadwood_reblooms_blueberry_porridge', _debug_ingredients to setup.foodstuff[_debug_recipe]?.recipe?.ingredients>>
+      <<if !_debug_ingredients>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<silently>><<learn_recipe _debug_recipe>><</silently>>
+      <<for _debug_food range _debug_ingredients>>
+        <<set _debug_balance to _debug_countryside.inventory.balance(_debug_food)>>
+        <<set $foodstuff[_debug_food].amount to Math.max(_debug_balance.amount, _debug_balance.promised + 3)>>
+      <</for>>
+      <<set $lastRecipeViewed to _debug_recipe, _debug_target to 'Farm Kitchen'>>
     <<case 'orchard-contract' 'orchard-shortage' 'orchard-quince-kitchen'>>
       <<set _debug_kitchen to _debug_sample is 'orchard-quince-kitchen', _debug_fruit to _debug_kitchen ? 'quince' : 'apple'>>
       <<set _debug_amount to _debug_orchard.contracts.quantities[0], _debug_quote to _debug_orchard.contracts.quote(_debug_fruit, _debug_amount)>>

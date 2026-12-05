@@ -1,6 +1,7 @@
 import type Countryside from '../../../modules/Countryside';
+import type { MushroomBed } from '../../../modules/Countryside/Mushrooms';
 import type { BedPlant } from '../../../modules/constants/countryside';
-import image from './Image';
+import image, { weeds } from './Image';
 
 export default class BedView {
   public readonly root = document.createElement('div');
@@ -9,9 +10,9 @@ export default class BedView {
 
   public constructor(
     private readonly countryside: Countryside,
-    private readonly kind: 'berries' | 'mushrooms'
+    private readonly kind: 'berries' | 'mushrooms',
+    beds: Countryside['berries'] | MushroomBed
   ) {
-    const beds = countryside[kind];
     const mushrooms = kind === 'mushrooms';
     const grid = document.createElement('div');
     grid.className = 'deadwood-reblooms-orchard-grid';
@@ -31,6 +32,7 @@ export default class BedView {
 
   private plot(plant: BedPlant<string> | null, index: number): HTMLButtonElement {
     const mushrooms = this.kind === 'mushrooms';
+    const cleared = mushrooms || this.countryside.berries.cleared(index);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'deadwood-reblooms-orchard-plot';
@@ -38,7 +40,7 @@ export default class BedView {
     button.classList.toggle('watered', !!plant?.water);
     button.setAttribute('aria-pressed', 'false');
     const name = mushrooms ? lanSwitch('Log', '倒木') : lanSwitch(`Bed ${index + 1}`, `第 ${index + 1} 畦`);
-    const empty = mushrooms ? lanSwitch('Unplanted', '未接种') : lanSwitch('Empty', '空地');
+    const empty = mushrooms ? lanSwitch('Unplanted', '未接种') : cleared ? lanSwitch('Empty', '空地') : lanSwitch('Overgrown', '未开垦');
     const description = plant && mushrooms ? lanSwitch('Inoculated', '已接种') : plant ? setup.foodstuff[plant.type].singular : empty;
     const status = plant?.ripe ? lanSwitch(`Ready to pick × ${plant.ripe}`, `可采收 × ${plant.ripe}`) : plant && (plant.water ? lanSwitch('Damp', '湿润') : lanSwitch('Dry', '干了'));
     button.setAttribute('aria-label', [name, description, status].filter(Boolean).join(' · '));
@@ -50,14 +52,15 @@ export default class BedView {
     });
 
     if (V.options.images === 1) {
-      if (mushrooms) button.append(image(plant ? 'img/misc/icon/countryside/mushroom-log.png' : 'img/misc/icon/log.png'));
+      if (mushrooms) button.append(image(plant?.ripe ? 'img/misc/countryside/fallen-log-ripe.png' : 'img/misc/countryside/fallen-log.png', 'deadwood-reblooms-plot-art'));
       else if (plant) button.append(image(plant.type === 'strawberry' ? 'img/misc/icon/countryside/strawberry-bed.png' : 'img/misc/icon/countryside/berry-canes.png'));
-      if (plant?.ripe) {
+      else if (!cleared) button.append(image(weeds, 'deadwood-reblooms-plot-art'));
+      if (!mushrooms && plant?.ripe) {
         const crop = image(`img/misc/icon/tending/${setup.foodstuff[plant.type].icon}`);
         crop.className = 'deadwood-reblooms-orchard-fruit';
         button.append(crop);
       }
-    } else button.textContent = name;
+    } else button.textContent = [name, description].join(' · ');
     if (plant?.ripe) {
       const count = document.createElement('span');
       count.className = 'deadwood-reblooms-orchard-count';

@@ -168,6 +168,7 @@ export interface BedState<Crop extends string> {
 
 export interface BerryState extends BedState<Berry> {
   selected: number;
+  cleared: number[];
   known: Berry[];
   crate: Partial<Record<Berry, number>>;
 }
@@ -175,6 +176,8 @@ export interface BerryState extends BedState<Berry> {
 export interface MushroomState extends BedState<'mushroom'> {
   found: boolean;
   learned: boolean;
+  eden: BedState<'mushroom'>;
+  wolf: BedState<'mushroom'>;
 }
 
 export interface CountrysideState {

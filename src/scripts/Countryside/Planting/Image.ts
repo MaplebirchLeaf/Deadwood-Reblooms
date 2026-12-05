@@ -1,7 +1,8 @@
-/** 图片走游戏资源加载器，取得地址后再设置 src。 */
-export default function image(path: string): HTMLImageElement {
+export const weeds = 'img/misc/countryside/weeds.png';
+
+export default function image(path: string, className = 'icon'): HTMLImageElement {
   const element = document.createElement('img');
-  element.className = 'icon';
+  element.className = className;
   element.width = element.height = 30;
   element.alt = '';
   element.draggable = false;

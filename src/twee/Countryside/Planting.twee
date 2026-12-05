@@ -14,7 +14,9 @@
     <<set _hive_label to _apiary.state.hives.length ? ['Check the hives (0:02)', '去看蜂箱 (0:02)'] : ['Clearing at the edge of the wood (0:02)', '林缘空地 (0:02)']>>
     <<icon 'countryside/apiary.png'>><<lanLink _hive_label 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>><br>
   <</if>>
-  <<if ['Farm Work', 'Temple Garden', 'Deadwood Reblooms Farm Apiary'].includes($passage) and $stress lt $stressmax>>
+  <<if $passage is 'Farm Woodland' and (_countryside.mushrooms.canWork or _apiary.canVisit)>>
+    <br>
+  <<elseif ['Farm Work', 'Temple Garden', 'Deadwood Reblooms Farm Apiary'].includes($passage) and $stress lt $stressmax>>
     <<set _orchard_site to $passage is 'Temple Garden' ? 'temple' : 'farm'>>
     <<capture _orchard_site>>
       <<if _orchard_site is 'temple' and _countryside.orchard.ready('temple')>>
@@ -31,6 +33,23 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-lake-blueberries'>>
+  <<set _blueberry_menu to document.querySelector('#passage-content a[data-passage="Lake Fishing Rock"]')>>
+  <<if !$DeadwoodReblooms.daily.blueberries?.amount
+    and !$foresthunt and !$combat and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck
+    and !$replayScene and !$statFreeze and !$frozenValues and !pcAreArmsBound('both')
+    and setup.foodstuff.deadwood_reblooms_blueberry and _blueberry_menu>>
+    <<icon 'countryside/pick-berries.png'>><<lanLink ['Pick blueberries (0:10)', '摘蓝莓 (0:10)'] 'Deadwood Reblooms Lake Blueberries'>>
+      <<if !$DeadwoodReblooms.daily.blueberries?.amount>>
+        <<pass 10>>
+        <<set _blueberry_known to $Countryside.berries.known.includes('deadwood_reblooms_blueberry')>>
+        <<silently>><<tending_pick 'deadwood_reblooms_blueberry' 3 6>><</silently>>
+        <<set $DeadwoodReblooms.daily.blueberries to { amount: _tending_amount, seeds: !_blueberry_known and $Countryside.berries.known.includes('deadwood_reblooms_blueberry') }>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-bed-status'>>
   <<if _args[0].ripe>>
     <span class='green'><<lanSwitch 'Ready' '已成熟'>> × <<= _args[0].ripe>></span>
@@ -41,5 +60,17 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-bed-work'>>
-  <<farm_count _args[0]>><<if _args[1]>><<tending 1>><</if>><<tiredness 1>><<pass _args[0]>>
+  <<if $location is 'alex_farm'>><<farm_count _args[0]>><</if>><<if _args[1]>><<tending 1>><</if>><<tiredness 1>><<pass _args[0]>>
 <</widget>>
+
+:: Deadwood Reblooms Lake Blueberries
+<<effects>>
+<<if previous() is 'Lake Waterfall' and $DeadwoodReblooms.daily.blueberries?.amount>>
+  <<lanSwitch 'You part the wet leaves. The ripest berries come away at a touch.' '你拨开湿漉漉的叶子，熟透的蓝莓轻轻一碰就落进掌心。'>><br>
+  <<foodstufficon 'deadwood_reblooms_blueberry'>><<lanSwitch 'Blueberries' '蓝莓'>> × <<= $DeadwoodReblooms.daily.blueberries.amount>>
+  <<if $DeadwoodReblooms.daily.blueberries.seeds>>
+    <br><span class='gold'><<lanSwitch 'You save the seeds for the berry beds.' '你留了些种子，可以带去浆果畦。'>></span>
+  <</if>>
+  <br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the waterfall', '回到瀑布边'] 'Lake Waterfall'>><<set $eventskip to 1>><</lanLink>>

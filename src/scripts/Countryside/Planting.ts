@@ -1,12 +1,19 @@
+import type { MushroomBed } from '../../modules/Countryside/Mushrooms';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 import BedView from './Planting/View';
 
 export default function Planting(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-planting-links', passage: 'Farm Woodland' });
-  maplebirch.tool.defineS('deadwood-reblooms-bed-map', (kind: string) => {
+  maplebirch.tool.addTo(
+    'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-planting-links'], passage: 'Farm Woodland' },
+    { widget: [-1, 'deadwood-reblooms-forest-mushroom-bed'], passage: ['Eden Plots', 'Wolf Cave Plots'] },
+    { widget: [-1, 'deadwood-reblooms-lake-blueberries'], passage: 'Lake Waterfall' }
+  );
+  maplebirch.tool.defineS('deadwood-reblooms-bed-map', (kind: string, mushroomBed?: MushroomBed) => {
     const countryside = maplebirch.get('Countryside');
-    if (kind !== 'berries' && kind !== 'mushrooms') return;
-    if (countryside?.[kind].available) return new BedView(countryside, kind).root;
+    if (!countryside || (kind !== 'berries' && kind !== 'mushrooms')) return;
+    const beds = kind === 'mushrooms' ? (mushroomBed ?? countryside.mushrooms) : countryside.berries;
+    if (beds.available) return new BedView(countryside, kind, beds).root;
   });
 
   // 原版采摘、入库和神殿帮工都可以留种。花园摘的水果不进玩家库存。

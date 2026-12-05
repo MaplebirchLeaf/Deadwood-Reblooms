@@ -1,6 +1,6 @@
 import type Orchard from '../../../modules/Countryside/Orchard';
 import type { OrchardSite, OrchardTool, OrchardReceipt } from '../../../modules/constants/countryside';
-import image from '../Planting/Image';
+import image, { weeds } from '../Planting/Image';
 import {
   species,
   harvest_tiers,
@@ -46,7 +46,7 @@ export default class OrchardView {
   private readonly summary = document.createElement('div');
   private readonly notice?: OrchardReceipt;
   private get selected(): number {
-    return Math.min(this.orchard.state.selected, this.orchard.state[this.site].length - 1);
+    return Math.max(0, Math.min(this.orchard.state.selected, this.orchard.plotLimit(this.site) - 1));
   }
 
   private set selected(value: number) {
@@ -174,24 +174,23 @@ export default class OrchardView {
       fruit.textContent = lanSwitch(` ${ready} ${ready === 1 ? 'tree is' : 'trees are'} ready for picking.`, ` ${ready} 棵果树已经可以采收。`);
       this.summary.append(fruit);
     }
-    if (!this.orchard.cleared(this.site, this.selected)) this.selected = plots.findIndex((_, index) => this.orchard.cleared(this.site, index));
     const stages = [lanSwitch('Seedling', '幼苗'), lanSwitch('Sapling', '树苗'), lanSwitch('Mature tree', '成树')];
-    plots.forEach((tree, index) => {
-      if (!this.orchard.cleared(this.site, index)) return;
+    plots.slice(0, limit).forEach((tree, index) => {
+      const cleared = this.orchard.cleared(this.site, index);
       const stage = this.orchard.stage(tree);
       const soil = this.orchard.state.soil[this.site][index];
-      const label = `${index + 1} · ${tree ? `${lanSwitch(species[tree.species].name[0], species[tree.species].name[1])} · ${stages[stage]}` : lanSwitch('Empty', '空地')}`;
-      const button = this.button(V.options.images === 1 ? '' : String(index + 1), () => this.apply(index));
+      const label = `${index + 1} · ${tree ? `${lanSwitch(species[tree.species].name[0], species[tree.species].name[1])} · ${stages[stage]}` : cleared ? lanSwitch('Empty', '空地') : lanSwitch('Overgrown', '未开垦')}`;
+      const button = this.button(V.options.images === 1 ? '' : label, () => this.apply(index));
       button.dataset.orchardTree = String(index);
       button.className = 'deadwood-reblooms-orchard-plot';
       button.classList.toggle('watered', !!tree?.moisture);
-      button.classList.toggle('fertilised', !!tree?.fertiliser || soil.quality > soil.base_quality);
+      button.classList.toggle('fertilised', cleared && (!!tree?.fertiliser || soil.quality > soil.base_quality));
       button.classList.toggle('ready', this.orchard.ripe(tree));
       button.setAttribute('aria-label', tree && !tree.moisture ? `${label} · ${lanSwitch('Dry', '干了')}` : label);
       button.setAttribute('aria-pressed', String(index === this.selected));
       if (tree) {
         const key = (['seedling', 'sapling', 'mature'] as const)[stage];
-        if (V.options.images === 1) button.append(image(species[tree.species].images[key]));
+        if (V.options.images === 1) button.append(image(species[tree.species].images[key], 'deadwood-reblooms-plot-art'));
         if (this.orchard.ripe(tree)) {
           const type = tree.fruit.some(crop => crop.type === 'blood_lemon') ? 'blood_lemon' : tree.fruit[0].type;
           if (V.options.images === 1) {
@@ -206,18 +205,21 @@ export default class OrchardView {
           button.append(count);
           button.setAttribute('aria-label', `${button.getAttribute('aria-label')} · ${lanSwitch('Ready to pick', '可以采收')} · ${count.textContent}`);
         }
-      }
+      } else if (!cleared && V.options.images === 1) button.append(image(weeds, 'deadwood-reblooms-plot-art'));
       this.grid.append(button);
     });
     for (const button of this.tray.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.tool === this.tool));
-      button.disabled = !opened || !this.orchard.canWork;
+      button.disabled = !this.orchard.canWork || (!opened && button.dataset.tool !== 'shovel');
       if (button.dataset.tool === 'plant' && !this.orchard.varieties.length) button.disabled = true;
       if (button.dataset.tool === 'fertiliser' && V.fertiliser.current < 1) button.disabled = true;
     }
     this.detail.replaceChildren();
     this.renderSupplies();
-    if (!opened) {
+    if (!this.orchard.cleared(this.site, this.selected)) {
+      const plot = document.createElement('div');
+      plot.textContent = lanSwitch(`Plot ${this.selected + 1} · Overgrown`, `第 ${this.selected + 1} 处树位 · 未开垦`);
+      this.detail.append(plot);
       if (this.notice) this.receipt(this.notice);
       return;
     }
@@ -357,8 +359,9 @@ export default class OrchardView {
     season.textContent = `${lanSwitch('Peak season: ', '丰产季节：')}${data.fruit_seasons.map(key => lanSwitch(...seasons[key])).join(' / ')}${lanSwitch(`. Other seasons yield ${offSeasonPercent}% of the normal harvest.`, `。其他季节产量为正常收成的 ${offSeasonPercent}%。`)}`;
     this.supplies.append(label, stock);
     if (this.orchard.varieties.length) this.supplies.append(season);
-    else {
-      const hint = document.createElement('div');
+    else if (this.orchard.cleared(this.site, this.selected)) {
+      const hint = document.createElement('i');
+      hint.className = 'lblue';
       hint.textContent = lanSwitch('Save seeds from fruit you pick or buy.', '摘到或买到水果时，可以留下种子。');
       this.supplies.append(hint);
     }
@@ -413,7 +416,10 @@ export default class OrchardView {
 
   private apply(index: number): void {
     this.selected = index;
-    if (this.tool === 'shovel' && this.orchard.state[this.site][index]) {
+    this.pending = null;
+    if (!this.orchard.cleared(this.site, index) && (this.tool !== 'shovel' || index !== this.orchard.nextPlot(this.site))) {
+      this.render();
+    } else if (this.tool === 'shovel' && this.orchard.state[this.site][index]) {
       this.pending = index;
       this.render();
     } else this.perform(index);
