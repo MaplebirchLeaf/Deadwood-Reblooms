@@ -6,8 +6,7 @@ export type OrchardFruit = OrchardSpecies | 'blood_lemon';
 
 interface OrchardSpeciesData {
   name: string[];
-  seedSource: 'pick' | 'garden' | 'shop' | 'alex';
-  seedPrice?: number;
+  seedSource: 'fruit' | 'alex';
   yieldMultiplier: number;
   saplingDays: number;
   matureDays: number;
@@ -16,13 +15,13 @@ interface OrchardSpeciesData {
   images: Record<'seedling' | 'sapling' | 'mature', string>;
 }
 
-/** 树种配置集中管理，食品键沿用原版。界面、采收和贴图均读取这张表。 */
+/** 果树、种源和贴图共用食品目录的 ID。 */
 export const species = data as Record<OrchardSpecies, OrchardSpeciesData>;
 export const fruitTypes = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
 export const harvestTiers = rules.harvestTiers;
 export const soilMultipliers = rules.soilMultipliers;
 export const offSeasonYieldMultiplier = rules.offSeasonYieldMultiplier;
-export const orchardSites = rules.sites;
+export const orchardSites = { ...rules.sites, farm: { ...rules.sites.farm, plots: Object.keys(species).length } };
 export const clearingStepMinutes = rules.clearingStepMinutes;
 export const fruitingDays = rules.fruitingDays;
 export const harvestBatches = rules.harvestBatches;

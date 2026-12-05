@@ -73,10 +73,8 @@ export default class Orchard {
       exact: true,
       action: () => {
         this.advance();
-        // Time.days 在开局时刻换日，午夜时分红账期还未推进。
         const account = V.Countryside?.orchard?.partnership;
         if (!account?.agreed || Time.days < account.next_settlement) return;
-        // 已安排的工程款先保留，不能先分红再因施工资金不足要求 PC 重新垫钱。
         const committed = this.state.projects.queue.reduce((total, job) => {
           const project = this.projects.find(item => item.id === job.id);
           return total + (project && (V.farm?.[project.field] ?? 0) < job.level ? project.cost : 0);
@@ -135,10 +133,8 @@ export default class Orchard {
     return ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100;
   }
 
-  public unlock(site: OrchardSite, started?: number): boolean {
-    // 办公日程只决定能否谈妥开工，整理完时艾利克斯可能已结束办公。
-    const ready = site === 'farm' && started !== undefined ? !this.state.unlocked.farm && !this.farmInterrupted && Time.date.timeStamp >= started + TimeConstants.secondsPerHour : this.ready(site);
-    if (!ready) return false;
+  public unlock(site: OrchardSite): boolean {
+    if (!this.ready(site)) return false;
     this.advance();
     this.state.unlocked[site] = true;
     const data = orchardSites[site];
@@ -157,6 +153,16 @@ export default class Orchard {
 
   public cleared(site: OrchardSite, index: number): boolean {
     return this.state.unlocked[site] && this.state.clearing[site][index] === 0;
+  }
+
+  public plotLimit(site: OrchardSite): number {
+    const { plots, clearingMinutes } = orchardSites[site];
+    return this.state.clearing[site].reduce((limit, remaining, index) => (remaining < clearingMinutes ? Math.max(limit, index + 1) : limit), plots);
+  }
+
+  public nextPlot(site: OrchardSite): number {
+    const limit = this.plotLimit(site);
+    return this.state.clearing[site].findIndex((remaining, index) => index < limit && remaining > 0);
   }
 
   public get canWork(): boolean {
@@ -281,37 +287,12 @@ export default class Orchard {
     return this.state.known.filter(key => !!setup.foodstuff[key]);
   }
 
-  /** 采摘发现种源，花园与艾利克斯有各自的入口。只给野外采摘掷骰。 */
-  public discover(type: string, source: 'pick' | 'garden' | 'alex'): boolean {
+  public discover(type: string, source: 'fruit' | 'alex'): boolean {
     const key = type as OrchardSpecies;
-    if (!species[key] || species[key].seedSource !== source || this.state.known.includes(key)) return false;
-    if (source === 'alex' && (this.core.passage.title !== 'Deadwood Reblooms Orchard Alex' || !this.canTalkAlex)) return false;
-    if (source === 'pick' && Random.current.roll(1, 100) + window.currentSkillValue('tending') / 10 < 95) return false;
-    return this.learn(key);
-  }
-
-  private learn(type: OrchardSpecies): boolean {
-    if (!setup.foodstuff[type] || this.state.known.includes(type)) return false;
-    if (!this.state.known.length) this.state.seed = type;
-    this.state.known.push(type);
+    if (!V.Countryside?.orchard || V.replayScene || V.statFreeze || species[key]?.seedSource !== source || !setup.foodstuff[type] || this.state.known.includes(key)) return false;
+    if (!this.state.known.length) this.state.seed = key;
+    this.state.known.push(key);
     return true;
-  }
-
-  /** 特殊种源只购买一次，之后可以反复播种。普通种源不出售。 */
-  public buySeed(type: OrchardSpecies): boolean {
-    const data = species[type];
-    if (!data || data.seedSource !== 'shop' || !data.seedPrice || !setup.foodstuff[type] || this.state.known.includes(type)) return false;
-    if (
-      this.core.passage.title !== 'Supermarket' ||
-      Time.dayState === 'night' ||
-      Time.hour === 21 ||
-      !this.canWork ||
-      !(this.core.get('Finance')?.canPay(data.seedPrice, 'shopping') ?? V.money >= data.seedPrice)
-    )
-      return false;
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money -${data.seedPrice} 'shopping'>>`);
-    this.state.seed_expenses += data.seedPrice;
-    return this.learn(type);
   }
 
   public stage(tree: OrchardTree | null): number {
@@ -339,6 +320,14 @@ export default class Orchard {
     // 回忆与画中场景使用冻结的玩家状态，不能让这些场景的日期影响果园。
     if (!V.Countryside?.orchard || V.replayScene || V.statFreeze || !Number.isInteger(day) || day < 0 || day > Math.floor(Time.days)) return;
     const state = this.state;
+    // 增加果树品种时补齐新树位，已有树木、土壤和开垦进度照旧。
+    for (let index = state.farm.length; index < orchardSites.farm.plots; index++) {
+      state.farm.push(null);
+      if (!state.unlocked.farm) continue;
+      const quality = Random.current.roll(1, 3);
+      state.soil.farm.push({ base_quality: quality, quality });
+      state.clearing.farm.push(orchardSites.farm.clearingMinutes);
+    }
     const current = Math.floor(Time.date.timeStamp / 86400);
     const today = current - (Math.floor(Time.days) - day);
     const timestamp = Math.min(Time.date.timeStamp, (today + 1) * 86400 - 1);
@@ -495,13 +484,12 @@ export default class Orchard {
     const clearing = this.state.clearing[site];
     if (!this.cleared(site, index)) {
       // 从已整理土地向外扩展，只能开垦紧邻的下一树位。每次工作保留进度。
-      if (tool !== 'shovel' || index !== clearing.findIndex(minutes => minutes > 0)) return 0;
+      if (tool !== 'shovel' || index !== this.nextPlot(site)) return 0;
       const work = Math.min(clearingStepMinutes, clearing[index]);
-      const minutes = helped ? work / 2 : work;
       clearing[index] -= work;
       if (helped) this.state.help_day = Math.floor(Time.date.timeStamp / 86400);
       this.notice = { tool, helped, clearing: clearing[index] };
-      return minutes;
+      return helped ? work / 2 : work;
     }
     const tree = plots[index];
     const soil = this.state.soil[site][index];

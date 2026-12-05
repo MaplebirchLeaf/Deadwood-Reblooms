@@ -5,6 +5,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   const stallStock = (key: string) => `maplebirch.get('Countryside').inventory.available(${key})`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-farm-orchard-plan', passage: 'Farm Upgrades' },
     { widget: 'deadwood-reblooms-farm-projects-link', passage: 'Farm Upgrades' },
     { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
     { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' },
@@ -51,21 +52,6 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
           applybefore: "<<deadwood-reblooms-orchard-entry 'farm'>>",
           expected: 1
         }
-      ],
-      'Farm Upgrades': [
-        {
-          src: '<<farm_upgrades_current>>',
-          applybefore: '<<deadwood-reblooms-farm-orchard-plan>>\n',
-          expected: 1
-        }
-      ],
-      Supermarket: [
-        // 在原版货架前追加已解锁种子的购买选项。
-        {
-          src: '<<supermarketDisplay "supermarket">>',
-          applybefore: '<<deadwood-reblooms-orchard-seed-shop>>',
-          expected: 1
-        }
       ]
     },
     widgetPassage: {
@@ -106,21 +92,20 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     }
   });
 
-  // 保留原版宏的参数、输出和逻辑，只在采摘成功或花园取得酸橙后检查种源。
-  for (const name of ['tending_pick', 'wearProp'] as const) {
+  // 原版采摘、入库和神殿帮工都可以留种。花园摘的水果不进玩家库存。
+  for (const name of ['tending_pick', 'tending_give', 'tending_text'] as const) {
     maplebirch.tool.wrap(name, function (next) {
-      const type = this.args[0];
-      const before = V.foodstuff[type]?.amount ?? 0;
+      const garden = name === 'tending_text';
+      const type = garden ? T.fruit : this.args[0];
+      const before = typeof type === 'string' && !garden ? (V.foodstuff?.[type]?.amount ?? 0) : 0;
       const result = next();
-      const orchard = maplebirch.get('Countryside')?.orchard;
-      if (!orchard || typeof type !== 'string') return result;
-      const source = name === 'tending_pick' ? 'pick' : 'garden';
-      if (source === 'pick' ? (V.foodstuff[type]?.amount ?? 0) <= before : type !== 'lime' || !maplebirch.passage.title.startsWith('Temple Garden')) return result;
-      if (!orchard.discover(type, source)) return result;
-      const data = species[type as OrchardSpecies];
+      if (typeof type !== 'string' || (garden ? maplebirch.passage.title !== 'Temple Garden Work' : (V.foodstuff?.[type]?.amount ?? 0) <= before)) return result;
+      const seed = type === 'blood_lemon' ? 'lemon' : type;
+      if (!maplebirch.get('Countryside')?.orchard.discover(seed, 'fruit')) return result;
+      const data = species[seed as OrchardSpecies];
       const text = document.createElement('span');
       text.className = 'gold';
-      text.textContent = lanSwitch(` You save some ${data.name[0].toLowerCase()} seeds for the orchard.`, ` 你留下了一些${data.name[1]}种子，可以带去果园播种。`);
+      text.textContent = lanSwitch(' You save the seeds for the orchard.', ` 你留下了${data.name[1]}种子。`);
       this.output.append(text);
       return result;
     });

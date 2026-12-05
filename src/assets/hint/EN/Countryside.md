@@ -4,14 +4,15 @@ Enable **Countryside** to grow orchards at the temple, Alex's farm and [Darkfeat
 
 Clear orchard land by day while properly dressed, with one arm free and stress below max. Use **Fruit stock** to reserve fruit for cooking, winemaking and orders.
 
-| Place                                               | Requirement                                                                                | Initial and max plots                 |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
-| <span class="blue">Behind the temple garden</span>  | Monk or priest rank and a cleared garden                                                   | 5 initial, 6 max (1 mature plum tree) |
-| <span class="blue">Alex's farm</span>               | Clear all 9 original fields, then ask during daytime paperwork                             | 3 initial, 12 max                     |
-| <span class="blue">Behind Darkfeather Shrine</span> | Meet Tsukihan, <span class="pink">reach 10 affection</span> and check the yard for 10 mins | 2 fixed (mature apple and plum trees) |
+| Place                                               | Requirement                                                                                | Initial and max plots                                 |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| <span class="blue">Behind the temple garden</span>  | Monk or priest rank and a cleared garden                                                   | 5 initial, 6 max (1 mature plum tree)                 |
+| <span class="blue">Alex's farm</span>               | Clear all 9 original fields, then ask during daytime paperwork                             | One plot per fruit tree species, cleared individually |
+| <span class="blue">Behind Darkfeather Shrine</span> | Meet Tsukihan, <span class="pink">reach 10 affection</span> and check the yard for 10 mins | 2 fixed (mature apple and plum trees)                 |
 
-- **Opening the farm orchard**: Sit at the desk in Alex's room to see the sketch. Once all nine fields are clear, **Talk about the fruit trees** while Alex is doing paperwork, then **Help prepare the ground (1:00)**. The path to the orchard opens from **Fields**.
-- **Seeds**: Apple, pear, peach, plum, orange and lemon come from original picking, lime from temple garden foraging, and cherry from the supermarket (<span class="gold">£1,000</span>). Talk to Alex after opening the farm orchard for **quince**, and after your first harvest for **apricots** (unlock once, later planting uses no seeds).
+- Once all nine fields are clear, **Talk about the fruit trees** at Alex's desk while Alex is doing paperwork. Enter the orchard through **Fields** and clear the tree plots one by one. You can work for 40 minutes at a time and come back to finish a plot another day.
+- You save seeds the first time you pick or buy fruit you can grow. Look for apples, pears and lemons in the forest, and peaches and plums in the farm woodland. The supermarket stocks oranges, cherries and limes. You can also save seeds when asked to pick fruit in the temple garden. Blood lemons give lemon seeds.
+- Alex gives you **quince seeds** and a jam recipe when you agree to open the orchard. After clearing the first tree plot, ask Alex for **apricot stones** in the orchard to get them and the juice recipe. Once you've saved a seed variety, you can sow it as often as you like.
 - **Growth and watering**: Most trees mature in 28 watered days (cherry 26, lime 31), then bear 1 batch every 7 watered days (up to 3 stored). Irrigating all 9 fields <span class="green">auto-waters the farm orchard</span>, and Tsukihan tends the shrine trees while active.
 - **Fertiliser and blood lemons**: Fertiliser lasts 30 days to speed young growth, and C-grade plant care boosts mature yield. Lemons formed <span class="red">on a blood moon</span> become **<span class="purple">blood lemons</span>**, so harvest full trees beforehand.
 

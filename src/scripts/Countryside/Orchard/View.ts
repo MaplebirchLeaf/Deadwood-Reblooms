@@ -172,12 +172,13 @@ export default class OrchardView {
 
   private render(): void {
     this.grid.replaceChildren();
-    const trees = this.orchard.state[this.site].filter(tree => tree !== null);
-    const clearing = this.orchard.state.clearing[this.site];
-    const opened = clearing.filter(minutes => minutes === 0).length;
+    const plots = this.orchard.state[this.site];
+    const trees = plots.filter(tree => tree !== null);
+    const opened = plots.filter((_, index) => this.orchard.cleared(this.site, index)).length;
+    const limit = this.orchard.plotLimit(this.site);
     const ready = trees.filter(tree => this.orchard.ripe(tree)).length;
     const dry = trees.filter(tree => tree.moisture === 0).length;
-    this.summary.replaceChildren(document.createTextNode(lanSwitch(`There ${opened === 1 ? 'is 1 cleared plot' : `are ${opened} cleared plots`} here.`, `这里有 ${opened} 块开垦好的土地。`)));
+    this.summary.replaceChildren(document.createTextNode(lanSwitch(`Plots cleared: ${opened} / ${limit}`, `已开垦：${opened} / ${limit}`)));
     const status = document.createElement('span');
     if (dry) {
       status.className = 'purple';
@@ -190,9 +191,9 @@ export default class OrchardView {
       fruit.textContent = lanSwitch(` ${ready} ${ready === 1 ? 'tree is' : 'trees are'} ready for picking.`, ` ${ready} 棵果树已经可以采收。`);
       this.summary.append(fruit);
     }
-    if (!this.orchard.cleared(this.site, this.selected)) this.selected = clearing.findIndex(minutes => minutes === 0);
+    if (!this.orchard.cleared(this.site, this.selected)) this.selected = plots.findIndex((_, index) => this.orchard.cleared(this.site, index));
     const stages = [lanSwitch('Seedling', '幼苗'), lanSwitch('Sapling', '树苗'), lanSwitch('Mature tree', '成树')];
-    this.orchard.state[this.site].forEach((tree, index) => {
+    plots.forEach((tree, index) => {
       if (!this.orchard.cleared(this.site, index)) return;
       const stage = this.orchard.stage(tree);
       const soil = this.orchard.state.soil[this.site][index];
@@ -224,13 +225,18 @@ export default class OrchardView {
     });
     for (const button of this.tray.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.tool === this.tool));
-      button.disabled = !this.orchard.canWork;
+      button.disabled = !opened || !this.orchard.canWork;
       if (button.dataset.tool === 'plant' && !this.orchard.varieties.length) button.disabled = true;
       if (button.dataset.tool === 'fertiliser' && V.fertiliser.current < 1) button.disabled = true;
     }
-    const tree = this.orchard.state[this.site][this.selected];
-    const soil = this.orchard.state.soil[this.site][this.selected];
     this.detail.replaceChildren();
+    this.renderSupplies();
+    if (!opened) {
+      if (this.notice) this.receipt(this.notice);
+      return;
+    }
+    const tree = plots[this.selected];
+    const soil = this.orchard.state.soil[this.site][this.selected];
     const label = document.createElement('span');
     label.className = 'gold';
     label.textContent = lanSwitch(`Plot ${this.selected + 1} (`, `第 ${this.selected + 1} 块土地（`);
@@ -299,7 +305,6 @@ export default class OrchardView {
         this.detail.append(fertilised);
       }
     } else this.detail.append(document.createTextNode(lanSwitch('The soil is ready for planting.', '土壤已经可以种植。')));
-    this.renderSupplies();
     // 当页切换工具仍保留回执，离开页面后随本实例释放。
     if (this.notice) this.receipt(this.notice);
     if (this.pending !== null) {
@@ -368,20 +373,17 @@ export default class OrchardView {
     if (this.orchard.varieties.length) this.supplies.append(season);
     else {
       const hint = document.createElement('div');
-      hint.textContent = lanSwitch(
-        'Look for seeds while gathering fruit. Temple garden work can reveal lime seeds, and the supermarket sells cherry seeds.',
-        '采摘水果时有机会发现种子。在神殿花园干活可以找到酸橙种子，超市也有樱桃种子出售。'
-      );
+      hint.textContent = lanSwitch('Save seeds from fruit you pick or buy.', '摘到或买到水果时，可以留下种子。');
       this.supplies.append(hint);
     }
-    const next = this.orchard.state.clearing[this.site].findIndex(minutes => minutes > 0);
-    if (next !== -1 && this.orchard.canWork && !(this.site === 'farm' && this.orchard.farmInterrupted)) {
+    const next = this.orchard.nextPlot(this.site);
+    if (next !== -1 && this.orchard.canWork) {
       const minutes = Math.min(clearingStepMinutes, this.orchard.state.clearing[this.site][next]);
       const clearing = document.createElement('div');
       clearing.className = 'deadwood-reblooms-orchard-clearing';
       clearing.append(
         this.toolIcon('shovel'),
-        this.link(lanSwitch(`Clear more land (0:${String(minutes).padStart(2, '0')})`, `继续开垦土地 (0:${String(minutes).padStart(2, '0')})`), () => this.perform(next, 'shovel')),
+        this.link(lanSwitch(`Clear plot ${next + 1} (0:${String(minutes).padStart(2, '0')})`, `开垦第 ${next + 1} 处树位 (0:${String(minutes).padStart(2, '0')})`), () => this.perform(next, 'shovel')),
         this.orchard.core.SugarCube.Wikifier.wikifyEval('<<ggtiredness>>')
       );
       const remaining = this.orchard.state.clearing[this.site][next];
