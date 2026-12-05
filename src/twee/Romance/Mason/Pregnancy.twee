@@ -46,6 +46,7 @@
 <<else>>
   <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Mason'>><<person1>>
   <<setKnowsAboutPregnancy 'Mason' 'pc' _pregnancy_record.pregnancyId>>
+  <<setKnowsAboutPregnancy 'Mason' 'Mason' _pregnancy_record.pregnancyId>>
   <<if !_pregnancy_aware>>
     <<language>>
       <<option 'EN'>>
@@ -61,6 +62,7 @@
         梅森把腿上的毛巾叠得整整齐齐，又展开重叠了一遍，才抬眼看你。“有件事，我想告诉你，”<<he>>放轻声音，“我<span class="pink">怀孕</span>了。”尽管有些紧张，<<he>>还是露出了一个认真的笑，“我没有慌。只是想先让你知道。”
     <</language>><br><br>
   <</if>>
+  <<deadwood-reblooms-pregnancy-npc-body-note>>
   <<deadwood-reblooms-pregnancy-parentage>>
   <<deadwood-reblooms-pregnancy-answer-links 'Deadwood Reblooms Mason Pregnancy Care'>>
 <</if>>
@@ -73,7 +75,9 @@
   <<include 'Deadwood Reblooms Mason Birth'>>
 <<else>>
   <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Mason'>><<person1>>
-  <<if _pregnancy_record.deliveredDate isnot null>>
+  <<if $deadwood_pregnancy.choice is 'sample'>>
+    <<deadwood-reblooms-pregnancy-sample-note>>
+  <<elseif _pregnancy_record.deliveredDate isnot null>>
     <<language>>
       <<option 'EN'>>
         Mason checks <<his>> watch and smiles warmly when you sit down beside <<him>>. "I stopped by the nursery earlier. Everything looked peaceful."
@@ -118,4 +122,78 @@
       梅森一手扶稳椅背，努力把呼吸放稳，生怕吓着你。“我想，差不多是时候了，”<<he>>声音有些发紧，却还算镇定，“能帮我叫一下医院，陪我一起去吗？”
   <</language>><br><br>
   <<deadwood-reblooms-pregnancy-hospital-link>>
+<</if>>
+
+:: Deadwood Reblooms Mason PC Pregnancy
+<<deadwood-reblooms-pc-pregnancy-context 'Mason'>>
+<<if !_pc_pregnancy_context or !_pc_pregnancy_reveal>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Mason'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Mason'>><<person1>>
+  <<if _pc_mpreg_unproven>>
+    <<deadwood-reblooms-pc-pregnancy-mpreg-unproven>>
+  <<else>>
+    <<deadwood-reblooms-pc-pregnancy-reveal-commit>>
+    <<deadwood-reblooms-pc-pregnancy-mpreg-proven-intro>>
+    <<if _pc_parent_confirmed or (_pc_parent_possible and _pc_pregnancy_record.possibleDonors.length is 1)>>
+      <<language>>
+        <<option 'EN'>>
+          Mason goes very quiet for a heartbeat, <<his>> ears turning bright red before <<he>> lets out a warm, slightly shaky breath. "Ours..." <<He>> offers you a gentle smile. "Come and sit down. Let's make sure you're comfortable first."
+        <<option 'CN'>>
+          梅森怔了一瞬，耳根一下子染红，随后缓缓吐出一口微颤的气。“我们的……”<<He>>朝你露出一个温柔的笑。“快过来坐下。先让你舒服点最重要。”
+      <</language>><br><br>
+    <<elseif _pc_parent_possible>>
+      <<language>>
+        <<option 'EN'>>
+          Mason listens carefully when you mention the uncertainty. "I appreciate you telling me straight," <<he>> says gently, though a quiet worry lingers in <<his>> eyes. "Here—if a paternity test will give us both a clear answer, let's do it properly." <<He>> gives you a strand of <<his>> hair.
+        <<option 'CN'>>
+          听你说起生父还不确定，梅森认真听完，眼里掠过一丝隐约的担忧。“谢谢你坦白告诉我，”<<he>>温和地说，“来——既然做个亲子鉴定就能让彼此心里有数，我们还是去确认一下吧。”<<He>>递给你一根头发。
+      <</language>><br><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Mason nods softly, keeping <<his>> voice steady and kind. "Thank you for telling me. If you need a hand with anything while you're resting, just ask."
+        <<option 'CN'>>
+          梅森轻轻点了点头，声音依然平稳温和。“谢谢你告诉我。养胎期间有什么需要搭把手的，尽管开口。”
+      <</language>><br><br>
+    <</if>>
+    <<deadwood-reblooms-pregnancy-parentage _pc_pregnancy_record>>
+    <<deadwood-reblooms-pregnancy-return 'Mason'>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Mason PC Pregnancy Care
+<<deadwood-reblooms-pc-pregnancy-context 'Mason'>>
+<<if !_pc_pregnancy_context or !_pc_pregnancy_known>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Mason'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Mason'>><<person1>>
+  <<if _pc_pregnancy_record.deliveredDate isnot null>>
+    <<deadwood-reblooms-pc-postpartum-care>>
+  <<elseif $deadwood_pregnancy.choice is 'sample'>>
+    <<deadwood-reblooms-pregnancy-sample-note>>
+  <<elseif $deadwood_pregnancy.choice is 'comfort'>>
+    <<language>>
+      <<option 'EN'>>
+        Mason pours you a glass of water and sits beside you without rushing the conversation. "Just take your time."
+      <<option 'CN'>>
+        梅森给你倒了杯水，坐在身旁不急不缓地陪着。“不用着急，慢慢歇着。”
+    <</language>><br><br>
+  <<elseif $deadwood_pregnancy.choice is 'practical'>>
+    <<language>>
+      <<option 'EN'>>
+        Mason helps you sort through practical arrangements, from spare clothes to the quickest route to the hospital.
+      <<option 'CN'>>
+        梅森帮着你把待产要用的东西和去医院的路线一一理顺。
+    <</language>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Mason greets you with a calm, reassuring smile. "Have you been getting enough rest?"
+      <<option 'CN'>>
+        梅森朝你露出让人安心的微笑。“最近休息得还够吗？”
+    <</language>><br><br>
+  <</if>>
+  <<deadwood-reblooms-pregnancy-parentage _pc_pregnancy_record>>
+  <<deadwood-reblooms-pregnancy-care-links 'Deadwood Reblooms Mason PC Pregnancy Care'>>
 <</if>>

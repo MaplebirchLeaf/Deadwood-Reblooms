@@ -21,7 +21,10 @@
     <div id='deadwood-reblooms-remy-pregnancy'>
       <<for _remy_candidate range _remy_pregnancies>>
         <<capture _remy_candidate>>
-          <<socialiseicon 'ask'>><<lanLink `_remy_candidate.carrier === 'pc' ? (_remy_candidate.deliveredDate === null ? ['Talk about your pregnancy', '谈谈你的怀孕'] : ['Talk about your children', '谈谈你的孩子']) : (_remy_candidate.deliveredDate === null ? ["Talk about Remy's pregnancy", '谈谈雷米的怀孕'] : ["Ask about Remy's children", '问问雷米的孩子'])`>>
+          <<if _remy_candidate.carrier is 'pc' and _remy_candidate.deliveredDate is null and playerBellyVisible(true) and !$Romance.remy.pregnancy.records[_remy_candidate.pregnancyId]?.disclosed>>
+            <span class='pink'><<lanSwitch "Remy's gaze pauses briefly on the curve of your belly." '雷米的视线在你隆起的小腹上短暂地停了一瞬。'>></span><br>
+          <</if>>
+          <<socialiseicon 'ask'>><<lanLink `_remy_candidate.carrier === 'pc' ? (_remy_candidate.deliveredDate === null ? ['Talk about your pregnancy', '谈谈你的怀孕'] : ['Talk about your children', '谈谈你的孩子']) : (!knowsPregnancy(_remy_candidate.pregnancyId, 'pc') ? ['Talk privately with Remy', '和雷米单独谈谈'] : _remy_candidate.deliveredDate === null ? ["Talk about Remy's pregnancy", '谈谈雷米的怀孕'] : ["Ask about Remy's children", '问问雷米的孩子'])`>>
             <<deadwood-reblooms-remy-pregnancy-context>>
             <<if _remy_pregnancies.some(record => record.pregnancyId === _remy_candidate.pregnancyId)>>
               <<set $Romance.remy.pregnancy.id to _remy_candidate.pregnancyId>>
@@ -66,11 +69,43 @@
   <<if _remy_pregnancy.available>><<set $Romance.remy.last_meeting_day to Time.days>><</if>>
   <<set _remy_topic to _args[0]>>
   <<if _remy_topic is 'opening' and !_remy_entry.disclosed>>
+    <<if _remy_record.carrier is 'pc' and _remy_record.deliveredDate is null and $genderknown.includes('Remy') and !$player.vaginaExist and !knowsAboutAnyPregnancy('pc', 'Remy') and !_remy_record.ultrasoundDone>>
+      <<language>>
+        <<option 'EN'>>
+          Remy looks at you with cool, measured scepticism. "A pleasant story, perhaps, but anatomically improbable. If you want me to take this seriously, bring me an ultrasound from the hospital."
+        <<option 'CN'>>
+          雷米冷静而审慎地打量着你。“听上去倒像个故事，但在生理上未免太说不通了。真想让我当回事，先去医院拿张 B 超单来。”
+      <</language>><br><br>
+      <i class='lblue'><<language>>
+        <<option 'EN'>>
+          You'll need an ultrasound at the hospital to prove that you're pregnant.
+        <<option 'CN'>>
+          你需要先去医院做一次 B 超检查，才能向雷米证明你确实怀孕了。
+      <</language>></i>
+      <<exit>>
+    <</if>>
+    <<if _remy_record.carrier is 'pc' and _remy_record.deliveredDate is null and $genderknown.includes('Remy') and !$player.vaginaExist and _remy_record.ultrasoundDone>>
+      <<language>>
+        <<option 'EN'>>
+          You place the hospital ultrasound printout on the table. Remy studies it without a word for several seconds before raising <<his>> eyes back to yours. "I stand corrected."
+        <<option 'CN'>>
+          你把医院的 B 超单放到桌上。雷米一言不发地看了好几秒，才重新抬眼看向你。“看来是我低估了意外。”
+      <</language>><br><br>
+    <</if>>
     <<run setKnowsPregnancy(_remy_record.pregnancyId, 'pc')>>
     <<run setKnowsPregnancy(_remy_record.pregnancyId, 'Remy')>>
     <<run markTalkedAbout(_remy_record.pregnancyId, _remy_record.carrier === 'pc' ? 'Remy' : 'pc')>>
     <<set _remy_entry.disclosed to true>>
     <<deadwood-reblooms-remy-pregnancy-opening>>
+    <<if _remy_record.carrier is 'Remy' and C.npc.Remy?.vagina is 'none'>>
+      <br><br>
+      <<language>>
+        <<option 'EN'>>
+          Remy rests a hand briefly near <<his>> waist, <<his>> expression unreadable. "Not something I would have predicted either," <<he>> remarks dryly.
+        <<option 'CN'>>
+          雷米将手在腰侧短暂地停了一下，神色莫辨。“连我也没料到会出这种事，”<<he>>淡淡补了一句。
+      <</language>>
+    <</if>>
   <<elseif _remy_topic is 'opening'>>
     <<deadwood-reblooms-remy-pregnancy-progress>>
   <<else>>
@@ -476,18 +511,20 @@
   <<if !maplebirch.get('Romance')?.remy or $statFreeze or $replayScene or $combat is 1>><<exit>><</if>>
   <<for _remy_test range $pregnancies.filter(record => ['pc', 'Remy'].includes(record.carrier) && record.deliveredDate === null && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && $Romance.remy.pregnancy.records[record.pregnancyId]?.sample && !$Romance.remy.pregnancy.records[record.pregnancyId]?.tested)>>
     <<capture _remy_test>>
-      <<if $money gte 500000>>
+      <<set $_remy_can_pay to maplebirch.get('Finance') ? maplebirch.get('Finance').canPay(500000, 'hospitalPaternityTest') : $money gte 500000>>
+      <<if $_remy_can_pay>>
         <<procedureicon 'paternity'>><<lanLink `_remy_test.carrier === 'pc' ? ['Test whether Remy is the other parent (£5,000 1:00)', '鉴定雷米是否为另一位亲生父母 (£5,000 1:00)'] : ['Test whether you are the other parent (£5,000 1:00)', '鉴定你是否为另一位亲生父母 (£5,000 1:00)']` 'Deadwood Reblooms Remy Paternity Result'>>
           <<set _remy_actual_test to $pregnancies[_remy_test.pregnancyId]>>
           <<set _remy_actual_entry to $Romance?.remy?.pregnancy.records[_remy_test.pregnancyId]>>
-          <<if maplebirch.get('Romance')?.remy and !$statFreeze and !$replayScene and $money gte 500000 and _remy_actual_test.deliveredDate is null and ['pc', 'Remy'].includes(_remy_actual_test.carrier) and _remy_actual_entry?.sample and !_remy_actual_entry.tested and !knowsDonor(_remy_test.pregnancyId, 'pc')>>
+          <<set _remy_pay_ok to maplebirch.get('Finance') ? maplebirch.get('Finance').canPay(500000, 'hospitalPaternityTest') : $money gte 500000>>
+          <<if maplebirch.get('Romance')?.remy and !$statFreeze and !$replayScene and _remy_pay_ok and _remy_actual_test.deliveredDate is null and ['pc', 'Remy'].includes(_remy_actual_test.carrier) and _remy_actual_entry?.sample and !_remy_actual_entry.tested and !knowsDonor(_remy_test.pregnancyId, 'pc')>>
             <<set $Romance.remy.pregnancy.test_id to _remy_test.pregnancyId>>
             <<set _remy_actual_entry.tested to true>><<set _remy_actual_entry.sample to false>>
             <<money -500000 'hospitalPaternityTest'>>
             <<set _remy_test_parent to _remy_actual_test.carrier is 'pc' ? 'Remy' : 'pc'>>
             <<if _remy_actual_test.donor is _remy_test_parent>>
               <<run setKnowsDonor(_remy_test.pregnancyId, 'pc')>>
-              <<run setKnowsDonor(_remy_test.pregnancyId, 'Remy')>>
+              <<set _remy_actual_test.possibleDonors to [{ name: _remy_test_parent, species: _remy_actual_test.donorSpecies }]>>
             <<else>>
               <<set _remy_actual_test.possibleDonors to _remy_actual_test.possibleDonors.filter(donor => donor.name !== _remy_test_parent)>>
               <<run resolvePaternity(_remy_test.pregnancyId)>>

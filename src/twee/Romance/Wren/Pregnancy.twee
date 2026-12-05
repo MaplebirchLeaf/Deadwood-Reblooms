@@ -39,6 +39,7 @@
 <<else>>
   <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
   <<setKnowsAboutPregnancy 'Wren' 'pc' _pregnancy_record.pregnancyId>>
+  <<setKnowsAboutPregnancy 'Wren' 'Wren' _pregnancy_record.pregnancyId>>
   <<if !_pregnancy_aware>>
     <<language>>
       <<option 'EN'>>
@@ -54,6 +55,7 @@
         伦恩把杯子挪到一旁，指尖在桌面上轻敲了一下。“趁你还没从别人嘴里听见风声，”<<he>>迎上你的视线，语气平稳，“我<span class="pink">怀孕</span>了。我想着，还是由我亲口告诉你比较像话。”
     <</language>><br><br>
   <</if>>
+  <<deadwood-reblooms-pregnancy-npc-body-note>>
   <<deadwood-reblooms-pregnancy-parentage>>
   <<deadwood-reblooms-pregnancy-answer-links 'Deadwood Reblooms Wren Pregnancy Care'>>
 <</if>>
@@ -66,7 +68,9 @@
   <<include 'Deadwood Reblooms Wren Birth'>>
 <<else>>
   <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
-  <<if _pregnancy_record.deliveredDate isnot null>>
+  <<if $deadwood_pregnancy.choice is 'sample'>>
+    <<deadwood-reblooms-pregnancy-sample-note>>
+  <<elseif _pregnancy_record.deliveredDate isnot null>>
     <<language>>
       <<option 'EN'>>
         Wren checks <<his>> pocket watch and flips a coin between <<his>> knuckles. "The nursery's quieter than the docks, I'll give it that. Next time you're heading over, let me know."
@@ -111,4 +115,78 @@
       伦恩单手撑住桌沿，咬着牙把呼吸稳住。“行吧。看来日程提前了。”<<He>>抬头看向你，强忍着不适依然眼神笃定。“叫辆车或者救护车。你跟我一起去。”
   <</language>><br><br>
   <<deadwood-reblooms-pregnancy-hospital-link>>
+<</if>>
+
+:: Deadwood Reblooms Wren PC Pregnancy
+<<deadwood-reblooms-pc-pregnancy-context 'Wren'>>
+<<if !_pc_pregnancy_context or !_pc_pregnancy_reveal>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Wren'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
+  <<if _pc_mpreg_unproven>>
+    <<deadwood-reblooms-pc-pregnancy-mpreg-unproven>>
+  <<else>>
+    <<deadwood-reblooms-pc-pregnancy-reveal-commit>>
+    <<deadwood-reblooms-pc-pregnancy-mpreg-proven-intro>>
+    <<if _pc_parent_confirmed or (_pc_parent_possible and _pc_pregnancy_record.possibleDonors.length is 1)>>
+      <<language>>
+        <<option 'EN'>>
+          Wren sets <<his>> ledger down with a quiet click, studying your face before a slow, genuine smile softens <<his>> mouth. "Well now. That changes the stakes." <<He>> leans in slightly. "You're not doing this on the cheap or on your own. Understood?"
+        <<option 'CN'>>
+          伦恩把账本合上放在一旁，仔细看着你的脸，嘴角随后浮起一抹难得真诚的笑。“这下筹码可不一样了。”<<He>>微微倾身，“别想着一个人硬扛，也别在自己身上省钱，听见没？”
+      <</language>><br><br>
+    <<elseif _pc_parent_possible>>
+      <<language>>
+        <<option 'EN'>>
+          Wren raises an eyebrow, <<his>> usual smirk turning sharp and calculating. "Could be mine, could be someone else's. At least you didn't try to bluff me." <<He>> pulls a strand of <<his>> hair and sets it on the table. "Let the hospital settle the odds. Then we'll talk terms."
+        <<option 'CN'>>
+          伦恩挑了挑眉，惯常的笑意收起，眼神变得精明而直接。“可能是我的，也可能是别人的。好歹你没拿话糊弄我。”<<He>>扯下一根头发放到桌上，“让医院把结果算清楚，回头我们再谈条件。”
+      <</language>><br><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Wren whistles softly under <<his>> breath and leans back. "Not mine, then. Fair enough—thanks for putting it on the table. Keep your head down and let me know if you need cover."
+        <<option 'CN'>>
+          伦恩低低吹了声口哨，往椅背上一靠。“那看来不是我的。行，谢你把话摊开说。自己当心点，真要搭把手随时开口。”
+      <</language>><br><br>
+    <</if>>
+    <<deadwood-reblooms-pregnancy-parentage _pc_pregnancy_record>>
+    <<deadwood-reblooms-pregnancy-return 'Wren'>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Wren PC Pregnancy Care
+<<deadwood-reblooms-pc-pregnancy-context 'Wren'>>
+<<if !_pc_pregnancy_context or !_pc_pregnancy_known>>
+  <<deadwood-reblooms-pregnancy-unavailable 'Wren'>>
+<<else>>
+  <<set $outside to 0>><<set $location to $deadwood_pregnancy.location>><<effects>><<npc 'Wren'>><<person1>>
+  <<if _pc_pregnancy_record.deliveredDate isnot null>>
+    <<deadwood-reblooms-pc-postpartum-care>>
+  <<elseif $deadwood_pregnancy.choice is 'sample'>>
+    <<deadwood-reblooms-pregnancy-sample-note>>
+  <<elseif $deadwood_pregnancy.choice is 'comfort'>>
+    <<language>>
+      <<option 'EN'>>
+        Wren pours a glass of water for you instead of anything stronger and leans back beside you. "Take a break. The town isn't going anywhere."
+      <<option 'CN'>>
+        伦恩给你倒了杯清水而非烈酒，靠在身旁陪着。“歇会儿吧。这镇子一时半会儿跑不了。”
+    <</language>><br><br>
+  <<elseif $deadwood_pregnancy.choice is 'practical'>>
+    <<language>>
+      <<option 'EN'>>
+        Wren runs through emergency transport and hospital fees with practiced efficiency, making sure nothing is left to chance.
+      <<option 'CN'>>
+        伦恩利落地把急用交通和医院费用逐项核对了一遍，半点没留漏洞。
+    <</language>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Wren looks you over with a quick, appraising glance. "Holding up alright?"
+      <<option 'CN'>>
+        伦恩快速打量了你一眼。“最近还撑得住吧？”
+    <</language>><br><br>
+  <</if>>
+  <<deadwood-reblooms-pregnancy-parentage _pc_pregnancy_record>>
+  <<deadwood-reblooms-pregnancy-care-links 'Deadwood Reblooms Wren PC Pregnancy Care'>>
 <</if>>

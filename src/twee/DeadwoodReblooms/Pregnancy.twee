@@ -1,4 +1,17 @@
 :: Deadwood Reblooms Pregnancy Widgets [widget]
+<<widget 'deadwood-reblooms-pregnancy-meta'>><<silently>>
+  <<set $_meta_npc to _args[0]>>
+  <<set $_meta_id to _args[1]>>
+  <<if $_meta_npc and $_meta_id isnot undefined and $_meta_id isnot null and C.npc[$_meta_npc]>>
+    <<set C.npc[$_meta_npc].pregnancy to C.npc[$_meta_npc].pregnancy ?? {}>>
+    <<set C.npc[$_meta_npc].pregnancy.deadwood to C.npc[$_meta_npc].pregnancy.deadwood ?? {}>>
+    <<set C.npc[$_meta_npc].pregnancy.deadwood[$_meta_id] to C.npc[$_meta_npc].pregnancy.deadwood[$_meta_id] ?? {}>>
+    <<set _pregnancy_meta to C.npc[$_meta_npc].pregnancy.deadwood[$_meta_id]>>
+  <<else>>
+    <<set _pregnancy_meta to {}>>
+  <</if>>
+<</silently>><</widget>>
+
 <<widget 'deadwood-reblooms-pregnancy-state'>>
   <<set _pregnancy_name to _args[0]>>
   <<set _pregnancy_record to getLabouringPregnancy(_pregnancy_name)>>
@@ -14,6 +27,25 @@
     <<set _pregnancy_record to $_pregnancy_recent>>
     <<set _pregnancy_known to !!_pregnancy_record>>
   <</if>>
+
+  <<set _pc_pregnancy_record to $pregnancies.findLast(record => record.carrier === 'pc' && record.deliveredDate === null)>>
+  <<set $_pc_recent to $pregnancies.findLast(record => record.carrier === 'pc' && record.deliveredDate !== null
+    && Time.date.timeStamp - record.deliveredDate < 7 * TimeConstants.secondsPerDay
+    && knowsPregnancy(record.pregnancyId, 'pc') && talkedAboutPregnancy('pc', _pregnancy_name, record.pregnancyId))>>
+  <<set _pc_pregnancy_aware to !!_pc_pregnancy_record and (knowsPregnancy(_pc_pregnancy_record.pregnancyId, 'pc') or playerBellyVisible(true))>>
+  <<set _pc_pregnancy_talked to !!_pc_pregnancy_record and talkedAboutPregnancy('pc', _pregnancy_name, _pc_pregnancy_record.pregnancyId)>>
+  <<set _pc_parent_confirmed to !!_pc_pregnancy_record and knowsDonor(_pc_pregnancy_record.pregnancyId, 'pc') and _pc_pregnancy_record.donor is _pregnancy_name>>
+  <<set _pc_parent_possible to !!_pc_pregnancy_record and !knowsDonor(_pc_pregnancy_record.pregnancyId, 'pc') and couldBeDonor(_pc_pregnancy_record, _pregnancy_name)>>
+  <<set _pc_pregnancy_eligible to !!_pc_pregnancy_record and _pc_pregnancy_aware and (_pc_parent_confirmed or _pc_parent_possible or _pc_pregnancy_talked or playerBellyVisible(true) or C.npc[_pregnancy_name]?.love gte 50)>>
+  <<set _pc_pregnancy_reveal to _pc_pregnancy_eligible and !_pc_pregnancy_talked>>
+  <<set _pc_pregnancy_known to _pc_pregnancy_eligible and _pc_pregnancy_talked>>
+  <<if !_pc_pregnancy_reveal and !_pc_pregnancy_known and $_pc_recent>>
+    <<set _pc_pregnancy_record to $_pc_recent>>
+    <<set _pc_pregnancy_known to true>>
+  <</if>>
+  <<set _pc_mpreg_unproven to _pc_pregnancy_reveal and $genderknown.includes(_pregnancy_name) and !$player.vaginaExist and !knowsAboutAnyPregnancy('pc', _pregnancy_name) and !_pc_pregnancy_record.ultrasoundDone>>
+  <<set _pc_mpreg_proven to _pc_pregnancy_reveal and $genderknown.includes(_pregnancy_name) and !$player.vaginaExist and !knowsAboutAnyPregnancy('pc', _pregnancy_name) and !!_pc_pregnancy_record.ultrasoundDone>>
+  <<set _pc_belly_notice to _pc_pregnancy_reveal and playerBellyVisible(true)>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pregnancy-links'>>
@@ -24,7 +56,9 @@
     <<set _pregnancy_birth_passage to _pregnancy_prefix + ' Birth'>>
     <<set _pregnancy_reveal_passage to _pregnancy_prefix + ' Pregnancy'>>
     <<set _pregnancy_care_passage to _pregnancy_prefix + ' Pregnancy Care'>>
-    <<capture _pregnancy_name _pregnancy_record _pregnancy_birth_passage _pregnancy_reveal_passage _pregnancy_care_passage>>
+    <<set _pc_reveal_passage to _pregnancy_prefix + ' PC Pregnancy'>>
+    <<set _pc_care_passage to _pregnancy_prefix + ' PC Pregnancy Care'>>
+    <<capture _pregnancy_name _pregnancy_record _pregnancy_birth_passage _pregnancy_reveal_passage _pregnancy_care_passage _pc_pregnancy_record _pc_reveal_passage _pc_care_passage _pc_mpreg_unproven _pc_mpreg_proven _pc_belly_notice>>
       <<if _pregnancy_birth>>
         <<hospitalicon>><<lanLink ['Help ' + _pregnancy_name + ' get to hospital', '陪' + maplebirch.auto(_pregnancy_name) + '去医院'] _pregnancy_birth_passage>>
           <<set $deadwood_pregnancy to { npc: _pregnancy_name, id: _pregnancy_record.pregnancyId, return_passage: $passage, location: $location, choice: null }>>
@@ -36,6 +70,40 @@
       <<elseif _pregnancy_known>>
         <<loveicon 'hug'>><<lanLink ['Spend some time with ' + _pregnancy_name, '陪' + maplebirch.auto(_pregnancy_name) + '待一会儿'] _pregnancy_care_passage>>
           <<set $deadwood_pregnancy to { npc: _pregnancy_name, id: _pregnancy_record.pregnancyId, return_passage: $passage, location: $location, choice: null }>>
+        <</lanLink>><br>
+      <</if>>
+
+      <<if _pc_pregnancy_reveal>>
+        <<if _pc_belly_notice>>
+          <span class='pink'><<lanSwitch `_pregnancy_name + "'s gaze lingers on the curve of your belly."` `maplebirch.auto(_pregnancy_name) + '的视线在你隆起的小腹上多停了一瞬。'`>></span><br>
+        <</if>>
+        <<if _pc_mpreg_unproven>>
+          <<deadwood-reblooms-pregnancy-meta _pregnancy_name _pc_pregnancy_record.pregnancyId>>
+          <<set $_pc_link_label to _pregnancy_meta.ultrasound_requested
+            ? ['Talk to ' + _pregnancy_name + ' about your pregnancy again', '再次和' + maplebirch.auto(_pregnancy_name) + '谈起怀孕的事']
+            : ['Tell ' + _pregnancy_name + " that you're pregnant", '告诉' + maplebirch.auto(_pregnancy_name) + '你怀孕了']>>
+        <<elseif _pc_parent_confirmed or (_pc_parent_possible and _pc_pregnancy_record.possibleDonors.length is 1)>>
+          <<set $_pc_link_label to _pc_mpreg_proven
+            ? ['Prove to ' + _pregnancy_name + " that you're pregnant", '向' + maplebirch.auto(_pregnancy_name) + '证明你怀孕了']
+            : ['Tell ' + _pregnancy_name + " that you're pregnant", '告诉' + maplebirch.auto(_pregnancy_name) + '你怀孕了']>>
+        <<elseif _pc_parent_possible>>
+          <<set $_pc_link_label to _pc_mpreg_proven
+            ? ['Prove your pregnancy to ' + _pregnancy_name + ' and discuss whether the child could be theirs', '向' + maplebirch.auto(_pregnancy_name) + '证明你怀孕了，孩子可能是对方的']
+            : ['Tell ' + _pregnancy_name + ' the child might be theirs', '告诉' + maplebirch.auto(_pregnancy_name) + '，孩子可能是对方的']>>
+        <<else>>
+          <<set $_pc_link_label to _pc_mpreg_proven
+            ? ['Prove to ' + _pregnancy_name + " that you're pregnant", '向' + maplebirch.auto(_pregnancy_name) + '证明你怀孕了']
+            : ['Tell ' + _pregnancy_name + ' about your pregnancy', '告诉' + maplebirch.auto(_pregnancy_name) + '你怀孕了']>>
+        <</if>>
+        <<loveicon>><<lanLink $_pc_link_label _pc_reveal_passage>>
+          <<set $deadwood_pregnancy to { npc: _pregnancy_name, id: _pc_pregnancy_record.pregnancyId, carrier: 'pc', return_passage: $passage, location: $location, choice: null }>>
+        <</lanLink>><br>
+      <<elseif _pc_pregnancy_known>>
+        <<set $_pc_care_label to _pc_pregnancy_record.deliveredDate is null
+          ? ['Talk with ' + _pregnancy_name + ' about your pregnancy', '和' + maplebirch.auto(_pregnancy_name) + '聊聊你的孕期']
+          : ['Talk with ' + _pregnancy_name + ' about the birth', '和' + maplebirch.auto(_pregnancy_name) + '聊聊产后的事']>>
+        <<loveicon 'hug'>><<lanLink $_pc_care_label _pc_care_passage>>
+          <<set $deadwood_pregnancy to { npc: _pregnancy_name, id: _pc_pregnancy_record.pregnancyId, carrier: 'pc', return_passage: $passage, location: $location, choice: null }>>
         <</lanLink>><br>
       <</if>>
     <</capture>>
@@ -51,6 +119,21 @@
     and ['active', 'rescued'].includes(C.npc[_pregnancy_name].state)
     and (_pregnancy_name isnot 'Robin' or _pregnancy_romance.robin.available)
     and (_pregnancy_name isnot 'Sydney' or _pregnancy_romance.sydney.available)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pc-pregnancy-context'>>
+  <<set _pregnancy_name to _args[0]>>
+  <<deadwood-reblooms-pregnancy-state _pregnancy_name>>
+  <<set _pregnancy_romance to maplebirch.get('Romance')>>
+  <<set _pc_pregnancy_context to !!_pc_pregnancy_record and !!_pregnancy_romance and !$statFreeze and !$replayScene and $deadwood_pregnancy?.npc is _pregnancy_name
+    and $deadwood_pregnancy?.carrier is 'pc'
+    and _pc_pregnancy_record?.pregnancyId is $deadwood_pregnancy?.id
+    and ['active', 'rescued'].includes(C.npc[_pregnancy_name].state)
+    and (_pregnancy_name isnot 'Robin' or _pregnancy_romance.robin.available)
+    and (_pregnancy_name isnot 'Sydney' or _pregnancy_romance.sydney.available)>>
+  <<if _pc_pregnancy_context>>
+    <<deadwood-reblooms-pregnancy-meta _pregnancy_name _pc_pregnancy_record.pregnancyId>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pregnancy-return'>>
@@ -73,36 +156,99 @@
   <<deadwood-reblooms-pregnancy-return _args[0]>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-pregnancy-parentage'>>
-  <<if knowsDonor(_pregnancy_record.pregnancyId, 'pc') and _pregnancy_record.donor is 'pc'>>
-    <span class='pink'><<language>>
-      <<option 'EN'>>
-        You know the child is yours, too.
-      <<option 'CN'>>
-        你已经知道，这也是你的孩子。
-    <</language>></span><br><br>
-  <<elseif couldBeDonor(_pregnancy_record, 'pc')>>
+<<widget 'deadwood-reblooms-pregnancy-npc-body-note'>>
+  <<if C.npc[_pregnancy_name]?.vagina is 'none'>>
+    <br><br>
     <<language>>
       <<option 'EN'>>
-        The child could be yours. You still don't know for sure.
+        <<He>> presses a hand gently over <<his>> stomach, still trying to make sense of how this could even happen to <<his>> body. "It didn't seem possible at first," <<he>> admits quietly.
       <<option 'CN'>>
-        这也可能是你的孩子。你还不确定。
+        <<He>>轻轻把手覆在小腹上，似乎还在消化这件事怎么会发生在自己身上。“最开始我甚至觉得这根本不可能，”<<he>>低声承认道。
+    <</language>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pregnancy-parentage'>>
+  <<set $_parent_record to _args[0] ?? _pregnancy_record>>
+  <<set $_other_parent to $_parent_record.carrier is 'pc' ? _pregnancy_name : 'pc'>>
+  <<deadwood-reblooms-pregnancy-meta _pregnancy_name $_parent_record.pregnancyId>>
+  <<if knowsDonor($_parent_record.pregnancyId, 'pc') and $_parent_record.donor is $_other_parent>>
+    <span class='pink'><<language>>
+      <<option 'EN'>>
+        <<if $_parent_record.carrier is 'pc'>>
+          You know the child is <<nnpc_his _pregnancy_name>>.
+        <<else>>
+          You know the child is yours, too.
+        <</if>>
+      <<option 'CN'>>
+        <<if $_parent_record.carrier is 'pc'>>
+          你已经知道，这是<<nnpc_his _pregnancy_name>>的孩子。
+        <<else>>
+          你已经知道，这也是你的孩子。
+        <</if>>
+    <</language>></span><br><br>
+  <<elseif knowsDonor($_parent_record.pregnancyId, 'pc')>>
+    <<language>>
+      <<option 'EN'>>
+        You already know who the other parent is.
+      <<option 'CN'>>
+        你已经知道另一位亲生父母是谁。
     <</language>><br><br>
+  <<elseif couldBeDonor($_parent_record, $_other_parent)>>
+    <<if _pregnancy_meta.sample and $_parent_record.deliveredDate is null>>
+      <i class='lblue'><<language>>
+        <<option 'EN'>>
+          You have a paternity test sample from <<nnpc_him _pregnancy_name>>. You can enquire about a paternity test at the hospital.
+        <<option 'CN'>>
+          你手里已经有<<nnpc_his _pregnancy_name>>提供的鉴定样本，可以去医院做亲子鉴定。
+      <</language>></i><br><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          <<if $_parent_record.carrier is 'pc'>>
+            The child could be <<nnpc_his _pregnancy_name>>. Neither of you knows for sure yet.
+          <<else>>
+            The child could be yours. You still don't know for sure.
+          <</if>>
+        <<option 'CN'>>
+          <<if $_parent_record.carrier is 'pc'>>
+            这可能是<<nnpc_his _pregnancy_name>>的孩子。你们都还不确定。
+          <<else>>
+            这也可能是你的孩子。你还不确定。
+          <</if>>
+      <</language>><br><br>
+    <</if>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pregnancy-care-action'>>
-  <<deadwood-reblooms-pregnancy-context _args[0]>>
-  <<if _pregnancy_context and _pregnancy_known and !_pregnancy_birth>>
+  <<if $deadwood_pregnancy?.carrier is 'pc'>>
+    <<deadwood-reblooms-pc-pregnancy-context _args[0]>>
+    <<set $_action_valid to _pc_pregnancy_context and _pc_pregnancy_known>>
+    <<set $_action_record to _pc_pregnancy_record>>
+  <<else>>
+    <<deadwood-reblooms-pregnancy-context _args[0]>>
+    <<set $_action_valid to _pregnancy_context and _pregnancy_known and !_pregnancy_birth>>
+    <<set $_action_record to _pregnancy_record>>
+  <</if>>
+  <<if $_action_valid>>
     <<set $deadwood_pregnancy.choice to _args[1]>>
-    <<set $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] to $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []>>
-    <<set _pregnancy_done to $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId]>>
-    <<if !_pregnancy_done.includes(_args[1])>>
-      <<if _pregnancy_done.length is 0>>
-        <<npcincr _pregnancy_name love 1>><<stress -3>>
+    <<if _args[1] is 'sample'>>
+      <<deadwood-reblooms-pregnancy-meta _args[0] $_action_record.pregnancyId>>
+      <<if !_pregnancy_meta.sample and !_pregnancy_meta.tested>>
+        <<set _pregnancy_meta.sample to true>>
+        <<pass _args[2]>>
       <</if>>
-      <<run _pregnancy_done.push(_args[1])>>
-      <<pass _args[2]>>
+    <<else>>
+      <<set $DeadwoodReblooms.daily.pregnancy[$_action_record.pregnancyId] to $DeadwoodReblooms.daily.pregnancy[$_action_record.pregnancyId] ?? []>>
+      <<set _pregnancy_done to $DeadwoodReblooms.daily.pregnancy[$_action_record.pregnancyId]>>
+      <<if !_pregnancy_done.includes(_args[1])>>
+        <<if _pregnancy_done.length is 0>>
+          <<npcincr _pregnancy_name love 1>><<stress -3>>
+        <</if>>
+        <<run _pregnancy_done.push(_args[1])>>
+        <<pass _args[2]>>
+      <</if>>
     <</if>>
   <</if>>
 <</widget>>
@@ -132,22 +278,33 @@
 
 <<widget 'deadwood-reblooms-pregnancy-care-links'>>
   <<set _pregnancy_care_passage to _args[0]>>
-  <<set _pregnancy_done to $DeadwoodReblooms.daily.pregnancy[_pregnancy_record.pregnancyId] ?? []>>
+  <<set $_care_record to $deadwood_pregnancy?.carrier is 'pc' ? _pc_pregnancy_record : _pregnancy_record>>
+  <<set $_care_other to $_care_record.carrier is 'pc' ? _pregnancy_name : 'pc'>>
+  <<deadwood-reblooms-pregnancy-meta _pregnancy_name $_care_record.pregnancyId>>
+  <<set _pregnancy_done to $DeadwoodReblooms.daily.pregnancy[$_care_record.pregnancyId] ?? []>>
   <<if _pregnancy_done.length gt 0>>
-    <span class='blue'><i><<language>>
+    <i class='lblue'><<language>>
       <<option 'EN'>>
         You can stay together a little longer. Spending time together only increases affection and relieves stress once per day.
       <<option 'CN'>>
         你们还可以多待一会儿。相处带来的好感与减压，每天只生效一次。
-    <</language>></i></span><br><br>
+    <</language>></i><br><br>
   <</if>>
   <<if $passage is 'Deadwood Reblooms Pregnancy After'>>
     <<set _pregnancy_options to [
       { choice: 'hospital_rest', minutes: 10, label: ['Sit quietly while they rest (0:10)', '安静陪着，让对方休息 (0:10)'] },
       { choice: 'hospital_plan', minutes: 10, label: ['Ask the nurse about the next arrangements (0:10)', '向护士询问接下来的安排 (0:10)'] }
       ]>>
+  <<elseif $deadwood_pregnancy?.carrier is 'pc'>>
+    <<set _pregnancy_practical to $_care_record.deliveredDate is null
+      ? ['Go over what still needs preparing (0:10)', '一起对对还需要准备的东西 (0:10)']
+      : ['Talk about visiting the nursery (0:10)', '聊聊去育儿室探望的事 (0:10)']>>
+    <<set _pregnancy_options to [
+      { choice: 'comfort', minutes: 10, label: ['Sit together and catch your breath (0:10)', '一起坐下歇口气 (0:10)'] },
+      { choice: 'practical', minutes: 10, label: _pregnancy_practical }
+      ].concat(_args[1] ?? [])>>
   <<else>>
-    <<set _pregnancy_practical to _pregnancy_record.deliveredDate is null
+    <<set _pregnancy_practical to $_care_record.deliveredDate is null
       ? ['Help with the preparations (0:10)', '帮忙整理需要准备的东西 (0:10)']
       : ['Help organise nursery visits (0:10)', '帮忙安排育儿室的探望 (0:10)']>>
     <<set _pregnancy_options to [
@@ -155,18 +312,22 @@
       { choice: 'practical', minutes: 10, label: _pregnancy_practical }
       ].concat(_args[1] ?? [])>>
   <</if>>
+  <<if $passage isnot 'Deadwood Reblooms Pregnancy After' and $_care_record.deliveredDate is null and couldBeDonor($_care_record, $_care_other) and !knowsDonor($_care_record.pregnancyId, 'pc') and !_pregnancy_meta.sample and !_pregnancy_meta.tested>>
+    <<run _pregnancy_options.push({ choice: 'sample', minutes: 10, label: ['Ask for a paternity test sample (0:10)', '询问是否愿意提供亲子鉴定样本 (0:10)'] })>>
+  <</if>>
   <<for _pregnancy_action range _pregnancy_options>>
     <<if !_pregnancy_done.includes(_pregnancy_action.choice)>>
       <<capture _pregnancy_name _pregnancy_action _pregnancy_care_passage>>
         <<switch _pregnancy_action.choice>>
           <<case 'comfort'>><<loveicon 'hug'>>
-          <<case 'practical'>><<icon `_pregnancy_record.deliveredDate is null ? 'medicine/hospital-bag.png' : 'hospital.png'`>>
+          <<case 'practical'>><<icon `$_care_record.deliveredDate is null ? 'medicine/hospital-bag.png' : 'hospital.png'`>>
           <<case 'hospital_rest'>><<icon 'hospital-bed.png'>>
           <<case 'hospital_plan'>><<hospitalicon>>
+          <<case 'sample'>><<icon 'medicine/paternity-sample.png'>>
           <<default>><<socialiseicon>>
         <</switch>><<lanLink _pregnancy_action.label _pregnancy_care_passage>>
           <<deadwood-reblooms-pregnancy-care-action _pregnancy_name _pregnancy_action.choice _pregnancy_action.minutes>>
-        <</lanLink>><<if _pregnancy_done.length is 0>><<glove _pregnancy_name>><<lstress>><</if>><br>
+        <</lanLink>><<if _pregnancy_action.choice isnot 'sample' and _pregnancy_done.length is 0>><<glove _pregnancy_name>><<lstress>><</if>><br>
       <</capture>>
     <</if>>
   <</for>>
@@ -177,13 +338,137 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-pregnancy-sample-note'>>
+  <<if $deadwood_pregnancy?.choice is 'sample'>>
+    <<language>>
+      <<option 'EN'>>
+        You ask <<nnpc_him _pregnancy_name>> for a hair sample so you can settle the parentage at the hospital. <<nnpc_He _pregnancy_name>> agrees without making a scene and hands it over carefully.
+      <<option 'CN'>>
+        你向<<nnpc_him _pregnancy_name>>要了一小束头发样本，好去医院做亲子鉴定把话说清。<<nnpc_He _pregnancy_name>>没有推辞，小心地递给了你。
+    <</language>><br><br>
+    <i class='lblue'><<language>>
+      <<option 'EN'>>
+        You can now enquire about a paternity test at the hospital.
+      <<option 'CN'>>
+        你现在可以去医院询问亲子鉴定了。
+    <</language>></i><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pc-postpartum-care'>>
+  <<if $deadwood_pregnancy.choice is 'practical'>>
+    <<lanSwitch "You look over the nursery's visiting hours together and choose a time that works for you." '你们一起看了育儿室的探望时间，挑了个合适的时段。'>>
+  <<else>>
+    <<lanSwitch 'You sit together for a while. When you feel ready, you talk about how things have been since the birth.' '你们坐在一起歇了一会儿。等你想开口了，才慢慢说起孩子出生后的生活。'>>
+  <</if>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pc-pregnancy-mpreg-unproven'>>
+  <<set _pregnancy_meta.ultrasound_requested to true>>
+  <<language>>
+    <<option 'EN'>>
+      <<nnpc_He _pregnancy_name>> stares at you in disbelief. "Wait—how? You don't have a womb. Are you sure it isn't something else? You ought to get checked at the hospital first."
+    <<option 'CN'>>
+      <<nnpc_He _pregnancy_name>>怔怔地看着你，满脸难以置信。“等等……怎么可能？你又没有子宫。会不会是别的问题？你先去医院做个检查吧。”
+  <</language>><br><br>
+  <i class='lblue'><<language>>
+    <<option 'EN'>>
+      You'll need an ultrasound at the hospital to prove that you're pregnant.
+    <<option 'CN'>>
+      你需要先去医院做一次 B 超检查，才能向<<nnpc_him _pregnancy_name>>证明你确实怀孕了。
+  <</language>></i><br><br>
+  <<deadwood-reblooms-pregnancy-return _pregnancy_name>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pc-pregnancy-mpreg-proven-intro'>>
+  <<if _pc_mpreg_proven>>
+    <<language>>
+      <<option 'EN'>>
+        You hand <<nnpc_him _pregnancy_name>> the ultrasound printout from the hospital. <<nnpc_He _pregnancy_name>> studies the image in silence, <<nnpc_his _pregnancy_name>> eyes widening as it finally sinks in.
+        <<if playerBellySize() gte 7>>
+          When you guide <<nnpc_his _pregnancy_name>> hand over your belly and the baby shifts beneath <<nnpc_his _pregnancy_name>> palm, the last trace of doubt vanishes.
+        <</if>>
+      <<option 'CN'>>
+        你把医院的 B 超单递给<<nnpc_him _pregnancy_name>>。<<nnpc_He _pregnancy_name>>盯着片子沉默了片刻，眼睛一点点睁大，终于相信了这件事。
+        <<if playerBellySize() gte 7>>
+          当你拉过<<nnpc_his _pregnancy_name>>的手按在小腹上，掌心下传来胎动时，最后一点疑虑也彻底消散了。
+        <</if>>
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-pc-pregnancy-reveal-commit'>><<silently>>
+  <<setKnowsAboutPregnancy 'pc' 'pc' _pc_pregnancy_record.pregnancyId>>
+  <<setKnowsAboutPregnancy 'pc' _pregnancy_name _pc_pregnancy_record.pregnancyId>>
+  <<setTalkedAboutPregnancy 'pc' _pregnancy_name _pc_pregnancy_record.pregnancyId>>
+  <<if _pc_parent_confirmed>>
+    <<run setKnowsDonor(_pc_pregnancy_record.pregnancyId, _pregnancy_name)>>
+  <<elseif _pc_parent_possible and _pc_pregnancy_record.possibleDonors.length gte 2 and !_pregnancy_meta.tested>>
+    <<set _pregnancy_meta.sample to true>>
+  <</if>>
+<</silently>><</widget>>
+
+<<widget 'deadwood-reblooms-hospital-paternity-entry'>>
+  <<set _deadwood_hospital_sample to !$statFreeze and !$replayScene and $combat isnot 1 and !isPregnancyEnding() and $pregnancies.some(record =>
+    record.deliveredDate === null && record.carrier !== 'cleared' && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && (
+      ['Robin', 'Kylar', 'Sydney', 'Whitney', 'Mason', 'Wren'].some(name => (record.carrier === 'pc' || record.carrier === name)
+        && C.npc[name]?.pregnancy?.deadwood?.[record.pregnancyId]?.sample && !C.npc[name].pregnancy.deadwood[record.pregnancyId].tested)
+      || (['Remy', 'pc'].includes(record.carrier) && $Romance?.remy?.pregnancy?.records?.[record.pregnancyId]?.sample && !$Romance.remy.pregnancy.records[record.pregnancyId].tested)
+    ))>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-paternity-links'>>
+  <<if !$statFreeze and !$replayScene and $combat isnot 1>>
+    <<set $_can_pay_paternity to maplebirch.get('Finance') ? maplebirch.get('Finance').canPay(500000, 'hospitalPaternityTest') : $money gte 500000>>
+    <<for $_pat_name range ['Robin', 'Kylar', 'Sydney', 'Whitney', 'Mason', 'Wren']>>
+      <<for $_pat_record range $pregnancies.filter(record => record.deliveredDate === null && knowsPregnancy(record.pregnancyId, 'pc') && !knowsDonor(record.pregnancyId, 'pc') && (record.carrier === 'pc' || record.carrier === $_pat_name) && C.npc[$_pat_name]?.pregnancy?.deadwood?.[record.pregnancyId]?.sample && !C.npc[$_pat_name]?.pregnancy?.deadwood?.[record.pregnancyId]?.tested)>>
+        <<capture $_pat_name $_pat_record>>
+          <<if $_can_pay_paternity>>
+            <<procedureicon 'paternity'>><<lanLink `$_pat_record.carrier === 'pc' ? ['Test for ' + $_pat_name + ' (£5,000 1:00)', '为' + maplebirch.auto($_pat_name) + '做亲子鉴定 (£5,000 1:00)'] : ['Test whether you are the other parent with ' + $_pat_name + ' (£5,000 1:00)', '鉴定你与' + maplebirch.auto($_pat_name) + '是否为亲生父母 (£5,000 1:00)']` 'Deadwood Reblooms Paternity Result'>>
+              <<set $deadwood_paternity to { npc: $_pat_name, id: $_pat_record.pregnancyId }>>
+              <<set $_actual_record to $pregnancies[$_pat_record.pregnancyId]>>
+              <<set $_actual_meta to C.npc[$_pat_name].pregnancy.deadwood[$_pat_record.pregnancyId]>>
+              <<set $_can_pay_now to maplebirch.get('Finance') ? maplebirch.get('Finance').canPay(500000, 'hospitalPaternityTest') : $money gte 500000>>
+              <<if !$statFreeze and !$replayScene and $combat isnot 1 and $_can_pay_now and ['pc', $_pat_name].includes($_actual_record?.carrier) and $_actual_record.deliveredDate is null and $_actual_meta?.sample and !$_actual_meta.tested and !knowsDonor($_pat_record.pregnancyId, 'pc')>>
+                <<set $_actual_meta.tested to true>>
+                <<set $_actual_meta.sample to false>>
+                <<money -500000 'hospitalPaternityTest'>>
+                <<set $_target_parent to $_actual_record.carrier is 'pc' ? $_pat_name : 'pc'>>
+                <<if $_actual_record.donor is $_target_parent>>
+                  <<run setKnowsDonor($_pat_record.pregnancyId, 'pc')>>
+                  <<set $_actual_record.possibleDonors to [{ name: $_target_parent, species: $_actual_record.donorSpecies }]>>
+                  <<set $deadwood_paternity.match to true>>
+                <<else>>
+                  <<set $_actual_record.possibleDonors to $_actual_record.possibleDonors.filter(donor => donor.name !== $_target_parent)>>
+                  <<run resolvePaternity($_pat_record.pregnancyId)>>
+                  <<set $deadwood_paternity.match to false>>
+                <</if>>
+                <<pass 60>>
+              <<else>>
+                <<unset $deadwood_paternity>>
+              <</if>>
+            <</lanLink>><br>
+          <<else>>
+            <i class='lblue'><<language>>
+              <<option 'EN'>>
+                You have <<print $_pat_name>>'s sample. The test costs <<printmoney 500000>>.
+              <<option 'CN'>>
+                你带着<<print maplebirch.auto($_pat_name)>>的样本，鉴定需要<<printmoney 500000>>。
+            <</language>></i><br>
+          <</if>>
+        <</capture>>
+      <</for>>
+    <</for>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-pregnancy-hospital-link'>>
-  <span class='blue'><i><<language>>
+  <i class='lblue'><<language>>
     <<option 'EN'>>
       Hospital staff can help with the birth. You can choose names once the children arrive.
     <<option 'CN'>>
       医院的医护人员可以协助分娩。孩子出生后，你可以为他们取名。
-  <</language>></i></span><br><br>
+  <</language>></i><br><br>
   <<capture _pregnancy_name>>
     <<icon 'medicine/ambulance.png'>><<lanLink ['Call an ambulance and go along (0:20)', '叫救护车，并陪同前往 (0:20)'] 'Deadwood Reblooms Pregnancy Hospital'>>
       <<deadwood-reblooms-pregnancy-context _pregnancy_name>>
@@ -283,12 +568,12 @@
   <<case 'Mason'>><<deadwood-reblooms-mason-pregnancy-after>>
   <<case 'Wren'>><<deadwood-reblooms-wren-pregnancy-after>>
   <</switch>>
-  <span class='blue'><i><<language>>
+  <i class='lblue'><<language>>
     <<option 'EN'>>
       The children will be cared for in the orphanage nursery. You can visit there; care and fees follow the orphanage's usual arrangements.
     <<option 'CN'>>
       孩子将由孤儿院育儿室照料，你可以前去探望。照料与费用按孤儿院的既有规则处理。
-  <</language>></i></span><br><br>
+  <</language>></i><br><br>
   <<deadwood-reblooms-pregnancy-care-links 'Deadwood Reblooms Pregnancy After'>>
 <<else>>
   <<language>>
@@ -299,3 +584,52 @@
   <</language>><br><br>
   <<getouticon>><<lanLink ['Leave the hospital', '离开医院'] 'Hospital Foyer'>><<unset $deadwood_pregnancy>><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Paternity Result
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<set _pat_record to $deadwood_paternity?.id isnot undefined ? $pregnancies[$deadwood_paternity.id] : null>>
+<<set _pat_name to $deadwood_paternity?.npc>>
+<<if !_pat_record or !_pat_name>>
+  <<language>>
+    <<option 'EN'>>
+      The nurse checks the desk, but there is no paternity test waiting to be collected.
+    <<option 'CN'>>
+      护士查了查记录，眼下并没有待领取的亲子鉴定结果。
+  <</language>>
+<<else>>
+  <<harper_intro>>
+  <br><br>
+  <<if $deadwood_paternity.match>>
+    <span class='pink'><<language>>
+      <<option 'EN'>>
+        <<if _pat_record.carrier is 'pc'>>
+          "The results are clear," <<he>> says, handing you the folder. "<<print _pat_name>> is the other biological parent."
+        <<else>>
+          "The results are clear," <<he>> says, handing you the folder. "You are the other biological parent."
+        <</if>>
+      <<option 'CN'>>
+        <<if _pat_record.carrier is 'pc'>>
+          “结果很明确，”<<he>>把报告递给你，“<<print maplebirch.auto(_pat_name)>>就是孩子的另一位亲生父母。”
+        <<else>>
+          “结果很明确，”<<he>>把报告递给你，“你就是孩子的另一位亲生父母。”
+        <</if>>
+    <</language>></span>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _pat_record.carrier is 'pc'>>
+          "The comparison came back negative," <<he>> says evenly. "<<print _pat_name>> is not the biological parent."
+        <<else>>
+          "The comparison came back negative," <<he>> says evenly. "You are not the biological parent."
+        <</if>>
+      <<option 'CN'>>
+        <<if _pat_record.carrier is 'pc'>>
+          “比对结果是否定的，”<<he>>语气平稳地说，“<<print maplebirch.auto(_pat_name)>>并不是孩子的亲生父母。”
+        <<else>>
+          “比对结果是否定的，”<<he>>语气平稳地说，“你并不是孩子的亲生父母。”
+        <</if>>
+    <</language>>
+  <</if>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Return to reception', '返回接待处'] 'Hospital Foyer'>><<unset $deadwood_paternity>><</lanLink>>
