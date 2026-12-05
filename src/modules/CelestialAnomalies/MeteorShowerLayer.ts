@@ -9,7 +9,7 @@ function meteorEffect(rate: number, motion: MediaQueryList) {
     params: { rate },
     bindings: {
       strength(): number {
-        return maplebirch.get('CelestialAnomalies')!.MeteorShowerStrength;
+        return maplebirch.get('CelestialAnomalies')!.meteor.strength;
       },
       visibility(): number {
         return Math.clamp(1 - Weather.overcast * 0.4 - Math.max(0, Weather.precipitationIntensity - 1) * 0.1, 0.35, 1);

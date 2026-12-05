@@ -37,10 +37,6 @@ class DeadwoodReblooms extends Module {
     this.guide = new Guide(core);
   }
 
-  public get wiki(): string {
-    return this.guide.render();
-  }
-
   private get overlapping(): Set<OverlappingModule> {
     const loaded = new Set(this.core.host.modLoader.modUtils.getModListNameNoAlias());
     const conflicts = new Set<OverlappingModule>();
@@ -90,7 +86,7 @@ class DeadwoodReblooms extends Module {
       cond: () => !V.statFreeze && !V.replayScene,
       action: () => (V.DeadwoodReblooms.daily = clone(templates.DeadwoodReblooms.daily))
     });
-    this.core.tool.onInit(() => setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").wiki>>'));
+    this.core.tool.onInit(() => setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").guide.render()>>'));
     this.core.once(':storyready', () => {
       // 衣物插件晚于原版总目录加载。副手复用主手物品，只收录原件。
       for (const slot of ['head', 'face', 'neck', 'upper', 'lower', 'handheld', 'feet']) setup.clothes.all.pushUnique(...setup.clothes[slot]);

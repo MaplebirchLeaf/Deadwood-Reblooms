@@ -5,7 +5,7 @@ type SkyColors = {
 };
 
 function eclipseStrength(): number {
-  const progress = Math.clamp(maplebirch.get('CelestialAnomalies')!.SolarEclipsePhase, 0, 1) * 25;
+  const progress = Math.clamp(maplebirch.get('CelestialAnomalies')!.eclipse.phase, 0, 1) * 25;
   if (progress < 1) return progress * 0.25;
   if (progress < 4) return 0.25 + ((progress - 1) / 3) * 0.25;
   if (progress < 9) return 0.5 + ((progress - 4) / 5) * 0.5;
@@ -138,7 +138,7 @@ function applySolarEclipseLayer(): void {
         effect: 'skyOrbital',
         drawCondition(this: any): boolean {
           return (
-            Weather.solarEclipse && this.renderInstance.orbitals.sun.factor > -0.5 && !this.renderInstance.sidebarSkyDisabled && maplebirch.get('CelestialAnomalies')!.SolarEclipseStageIndex === index
+            Weather.solarEclipse && this.renderInstance.orbitals.sun.factor > -0.5 && !this.renderInstance.sidebarSkyDisabled && maplebirch.get('CelestialAnomalies')!.eclipse.stageIndex === index
           );
         },
         params: {
