@@ -45,6 +45,7 @@ export interface RealEstateState {
   furniture_category: FurnitureKind;
   flight_street: string;
   room_companion: string | null;
+  solo_room: 'bedroom' | 'bathroom' | null;
   pool_clothing: 'clothed' | 'nude' | 'swimwear';
   /** 单人亲密场景的地点，泳池与浴室入口据此把同一段遭遇战放进水里。 */
   intimacy_place: IntimacyPlace;

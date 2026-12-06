@@ -20,6 +20,7 @@
   <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).paperhangings>>
     <br>
   <</if>>
+  <<lanSwitch 'The thermometer outside your window reads' '窗外的温度计显示'>> <span class='teal'><<= Weather.toSelectedString(Weather.temperature, 0)>></span><<lanSwitch '.' '。'>><br><br>
   <<set _bedroom_companion to maplebirch.get('Finance').realEstate.household.bedroom[0]>>
   <<if _bedroom_companion>>
     <<npc _bedroom_companion.id>><<person1>>
@@ -73,6 +74,11 @@
   <<if !($earSlime.event and $earSlime.noSleep)>>
     <<deadwood-reblooms-property-sleep-outfits>>
   <</if>>
+  <<if _bed?.type.includes('comfy')>>
+    <<skinicon 'masturbate'>><<lanLink ['Masturbate in bed', '在床上自慰'] 'Deadwood Reblooms Property Masturbation'>>
+      <<set $Finance.real_estate.solo_room to 'bedroom', $masturbationstart to 1>>
+    <</lanLink>><br>
+  <</if>>
   <<if _bedroom_companion && maplebirch.get("Finance").realEstate.canIntimate(_bedroom_companion.id, _property.id)>>
     <<loveicon 'kiss'>>
     <<lanLink ['Invite your lover into bed for intimacy', '邀恋人上床亲密'] 'Deadwood Reblooms Property Intimacy'>>
@@ -106,6 +112,9 @@
       <<icon _study.icon>><<lanLink [_study.name.EN, _study.name.CN] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
     <<else>>
       <<deskchairicon>><<lanLink ["Writing desk", "书桌"] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
+    <</if>>
+    <<if maplebirch.get('Finance').realEstate.furniture.get(_property.id, 'desk')>>
+      <<deadwood-reblooms-home-unbind>>
     <</if>>
   <</if>>
   <br>
@@ -142,6 +151,7 @@
   <</if>><br><br>
   <<deadwood-reblooms-room-furniture 'study'>>
   <br>
+  <<if _desk_furniture>><<deadwood-reblooms-home-unbind>><</if>>
   <<if $studyBooks is undefined>>
     <<set $studyBooks to {rented: 'none', stolen: 'none'}>>
   <</if>>
@@ -255,46 +265,47 @@
 <<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
+  <<set $Finance.real_estate.solo_room to null>>
   <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
   <<= lanSwitch(_property.interior.bathroom.EN, _property.interior.bathroom.CN)>><br><br>
   <<if maplebirch.get('Finance').realEstate.life.bathing>>
     <<deadwood-reblooms-home-bath-occupied>>
   <<else>>
-  <<if pcAreArmsBound('both')>>
-    <<bathroomicon 'bath'>><<lanLink ["Have a bath (0:30)", "泡澡 (0:30)"] 'Deadwood Reblooms Property Bath'>><<water>><<pass 30>><<stress -6>><<set $hygiene to 0>><</lanLink>><<lstress>>
-  <<else>>
-    <<bathroomicon 'bath'>><<lanLink ["Have a bath (0:30)", "泡澡 (0:30)"] 'Deadwood Reblooms Property Bath'>><<strip>><<pass 30>><<stress -6>><<set $hygiene to 0>><</lanLink>><<lstress>>
-  <</if>><br>
-  <<if !pcAreArmsBound('both')>>
-    <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个淋浴 (0:10)'] 'Deadwood Reblooms Property Bath'>><<pass 10>><<stress -3>><<set $hygiene to 0>><</lanLink>><<lstress>><br>
-  <</if>>
-  <<set _bath_companion to maplebirch.get("Finance").realEstate.residents.home(_property.id).find(profile => maplebirch.get("Finance").realEstate.canIntimate(profile.id, _property.id, 'bath'))>>
-  <<if _bath_companion>>
-    <<loveicon>><<lanLink ['Bathe with your lover (0:20)', '和恋人一起泡澡 (0:20)'] 'Deadwood Reblooms Property Bath Together'>>
-      <<run maplebirch.get("Finance").realEstate.meetResident(_bath_companion.id, _property.id)>><<pass 20>>
-    <</lanLink>><<promiscuous1>><br>
-  <</if>>
-  <<personalUpkeep>>
-  <<pregnancyTest 'Deadwood Reblooms Property Bathroom'>>
-  <br>
-  <<deadwood-reblooms-home-exit 'bathroom'>>
+    <<bathroomicon 'bath'>><<lanLink ['Have a bath (0:30)', '泡澡 (0:30)'] 'Deadwood Reblooms Property Bath'>>
+      <<if pcAreArmsBound('both')>><<water>><<else>><<strip>><</if>>
+      <<pass 30>><<stress -6>><<set $hygiene to 0, $Finance.real_estate.solo_room to 'bathroom'>>
+    <</lanLink>><<lstress>><br>
+    <<if !pcAreArmsBound('both')>>
+      <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个淋浴 (0:10)'] 'Deadwood Reblooms Property Bath'>>
+        <<pass 10>><<stress -3>><<set $hygiene to 0, $Finance.real_estate.solo_room to null>>
+      <</lanLink>><<lstress>><br>
+    <</if>>
+    <<set _bath_companion to maplebirch.get("Finance").realEstate.residents.home(_property.id).find(profile => maplebirch.get("Finance").realEstate.canIntimate(profile.id, _property.id, 'bath'))>>
+    <<if _bath_companion>>
+      <<loveicon>><<lanLink ['Bathe with your lover (0:20)', '和恋人一起泡澡 (0:20)'] 'Deadwood Reblooms Property Bath Together'>>
+        <<run maplebirch.get("Finance").realEstate.meetResident(_bath_companion.id, _property.id)>><<pass 20>>
+      <</lanLink>><<promiscuous1>><br>
+    <</if>>
+    <<personalUpkeep>>
+    <<pregnancyTest 'Deadwood Reblooms Property Bathroom'>>
+    <br>
+    <<deadwood-reblooms-home-exit 'bathroom'>>
   <</if>>
 <</if>>
 
 :: Deadwood Reblooms Property Bath
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
-  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<if !_estate.current>>
+  <<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
-  <<wash>>
+  <<run _estate.enter('bathroom')>><<effects>><<wash>>
   <<language>>
     <<option 'EN'>>
-      You wash in the privacy of your own bathroom. Warm water runs down the drain, <span class='teal'>taking the grime of the day with it</span>. Your skin is still damp.
+      You wash in the privacy of your own bathroom. Warm water runs down the drain, <span class='teal'>taking the grime of the day with it</span>.
     <<option 'CN'>>
-      你在自己的浴室里洗了个澡。温水流进下水道，<span class='teal'>也带走了身上的污垢</span>。你的皮肤仍有些湿润。
-  <</language>><br><br>
-  <<deadwood-reblooms-home-bath-clothes>>
+      你在自己的浴室里洗了个澡。温水流进下水道，<span class='teal'>也带走了身上的污垢</span>。
+  <</language>><br>
+  <<deadwood-reblooms-home-after-bath `$Finance.real_estate.solo_room is 'bathroom'`>>
 <</if>>
 
 :: Deadwood Reblooms Property Bath Together
@@ -349,13 +360,35 @@
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
-  <<lanSwitch 'Your skin is still damp.' '你的皮肤仍有些湿润。'>><br><br>
-  <<deadwood-reblooms-home-bath-clothes>>
+  <<deadwood-reblooms-home-after-bath>>
 <</if>>
 
-:: Deadwood Reblooms Property Bath Clothes Widgets [widget]
+:: Deadwood Reblooms Property Interior Widgets [widget]
 
-<<widget 'deadwood-reblooms-home-bath-clothes'>>
+<<widget 'deadwood-reblooms-home-unbind'>>
+  <<if $unbind is 1>>
+    <<unset $unbind>>
+    <span class='green'><<lanSwitch 'The bindings give way.' '束缚终于松开了。'>></span><br>
+  <<elseif breakableSoftBinding()>>
+    <<undobindingsicon>><<lanLink ['Undo your bindings (0:10)', '解开束缚 (0:10)'] $passage>>
+      <<if breakableSoftBinding()>>
+        <<pass 10>><<unbind>>
+        <<if $worn.feet.name is 'ropes'>><<generalRuined 'feet' false 'worn'>><</if>>
+        <<if !$nextPassage and !$nextPassageCheck>><<set $unbind to 1>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-after-bath'>>
+  <<if Weather.wetness gt 0.5>>
+    <<lanSwitch 'Your clothes are drenched. Water drips from you onto the floor.' '衣服湿透了，水还在往地板上滴。'>>
+  <<else>>
+    <<lanSwitch 'Your skin is still damp.' '你的皮肤还湿着。'>>
+  <</if>><br><br>
+  <<if _args[0]>>
+    <<skinicon 'masturbate'>><<lanLink ['Masturbate', '自慰'] 'Deadwood Reblooms Property Masturbation'>><<set $masturbationstart to 1>><</lanLink>><br>
+  <</if>>
   <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
   <<if pcAreArmsBound('both')>>
     <<getouticon>><<lanLink ['Return to the bathroom', '返回浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>

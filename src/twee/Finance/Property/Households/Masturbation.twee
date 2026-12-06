@@ -1,0 +1,44 @@
+:: Deadwood Reblooms Property Masturbation Widgets [widget]
+
+<<widget 'deadwood-reblooms-property-solo-room'>>
+  <<set _solo_estate to maplebirch.get('Finance')?.realEstate, _solo_room to $Finance?.real_estate?.solo_room>>
+  <<if !_solo_room or !_solo_estate?.current>>
+    <<if _solo_room>><<set $Finance.real_estate.solo_room to null>><</if>>
+    <<set $masturbationstart to 0>>
+    <<if $masturbating is 1>><<endmasturbation>><<endcombat>><</if>>
+    <<getouticon>><<lanLink ['Leave', '离开'] `_solo_estate?.current ? 'Deadwood Reblooms Property Home' : 'Deadwood Reblooms Property Office'`>><</lanLink>><br><<exit>>
+  <</if>>
+  <<run _solo_estate.enter(_solo_room)>><<effects>>
+<</widget>>
+
+:: Deadwood Reblooms Property Masturbation
+<<deadwood-reblooms-property-solo-room>>
+<<if $masturbationstart is 1>>
+  <<set $masturbationstart to 0>>
+  <<if _solo_room is 'bathroom' or _solo_estate.furniture.get(_solo_estate.current.id, 'bed')?.type.includes('comfy')>>
+    <<endevent>><<set $masturbationstat += 1>><<masturbationstart>>
+  <</if>>
+<</if>>
+<<if $masturbating isnot 1>><<goto 'Deadwood Reblooms Property Masturbation Finish'>><<exit>><</if>>
+<<masturbationeffects>>
+<<masturbationactions>>
+<<masturbationControls>>
+
+:: Deadwood Reblooms Property Masturbation Finish
+<<deadwood-reblooms-property-solo-room>>
+<<if $masturbating is 1>>
+  <<if _solo_room is 'bathroom'>><<wash>><</if>>
+  <<endmasturbation>><<endcombat>>
+  <<if _solo_room is 'bathroom'>><<wash>><</if>>
+  <br><br>
+<</if>>
+<<if _solo_room is 'bathroom'>>
+  <<lanSwitch 'You climb out of the bath.' '你从浴缸里出来。'>><br><br>
+  <<getouticon>><<lanLink ['Get out', '起身'] 'Deadwood Reblooms Property Bath Finish'>>
+    <<set $Finance.real_estate.solo_room to null>>
+  <</lanLink>><br>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the bedroom', '返回卧室'] 'Deadwood Reblooms Property Bedroom'>>
+    <<set $Finance.real_estate.solo_room to null>><<clotheson>><<endevent>>
+  <</lanLink>><br>
+<</if>>
