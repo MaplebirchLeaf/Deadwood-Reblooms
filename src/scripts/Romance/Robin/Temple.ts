@@ -261,13 +261,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
         applybefore: `<<elseif (${condition}) and $NPCList[_nn].chastity.${part}.includes("${part === 'anus' ? 'shield' : 'chastity'}")>><<${widget}>>\n`,
         expected: 1
       })),
-      'Widgets Robin': [
-        {
-          src: '<<robinbully>>',
-          applybefore: '<<deadwood-reblooms-robin-temple-room-link>><<deadwood-reblooms-secret-promise-talk "Robin">>\n\t\t',
-          expected: 1
-        }
-      ],
       'Widgets Sydney': [
         {
           // 普通会面统一接入，日程已计算。不接入 sydneyOptionsLeave 等离开分支。

@@ -1,10 +1,4 @@
 export default function ForestLake(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.wrap('lakereturnjourney', function (next) {
-    if (maplebirch.passage.title === 'Lake Shore') {
-      new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>><<include "Deadwood Reblooms Forest Lake Manor Path">>');
-    }
-    return next();
-  });
   maplebirch.tool.wrap('museumtalk', function (next) {
     const result = next();
     if (maplebirch.passage.title === 'Museum') new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-lake-museum-link>>');

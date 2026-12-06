@@ -3,6 +3,11 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(() => meals.init());
   maplebirch.tool.addTo('StatusBar', 'deadwood-reblooms-nutrition-status');
   maplebirch.tool.addTo('MobileStats', 'deadwood-reblooms-nutrition-mobile');
+  maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-companion-lunch', {
+    extra: { passage: ['Canteen Lunch Robin', 'Canteen Lunch Robin CD 1', 'Canteen Robin Whitney', 'Canteen Lunch Robin Dolp', 'Canteen Lunch Kylar', 'Canteen Lunch Sydney'] },
+    cond: () => maplebirch.SugarCube.State.passages.at(-2) === 'Canteen',
+    output: 'deadwood-reblooms-nutrition-lunch'
+  });
 
   const numberFormat = { roundingMode: 'trunc', notation: 'compact' } as const;
   const amount = new Intl.NumberFormat('en-gb', numberFormat);
@@ -118,15 +123,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       'Farm Breakfast Tea Receive': [{ src: '|Farm Breakfast Just]]>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "tea">>', expected: 1 }],
       'Cliff Street': [{ src: '|Cliff Street Dish Handout Accept]]>>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion $cliffDish>>', expected: 1 }],
       "Robin's Lemonade": [{ src: '<<wearProp "lemonade">>', applyafter: '<<deadwood-reblooms-nutrition-meal-portion "lemonade">>', expected: 1 }],
-      Canteen: [
-        {
-          // 有独立用餐耗时的同伴午餐仍沿用原版选择，普通午餐等原版事件结果。
-          srcmatch: /<<set \$daily\.school\.lunchEaten to 1>>(?=<<npcincr (?:Robin|Kylar|Sydney) love 1>>)/g,
-          applyafter: '<<deadwood-reblooms-nutrition-lunch>>',
-          expected: 6
-        },
-        { srcmatch: /\|Canteen Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }
-      ],
+      Canteen: [{ srcmatch: /\|Canteen Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
       'Canteen Lunch': [
         {
           // 只有原版叙事确认进餐的普通分支，才在离席链接里结算。

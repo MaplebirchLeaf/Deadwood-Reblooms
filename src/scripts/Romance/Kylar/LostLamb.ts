@@ -8,6 +8,16 @@ export default function LostLamb(core: typeof maplebirch): void {
   const lamb = core.get('Romance')?.kylar.lostLamb;
   if (!lamb) return;
 
+  // 梦中的日志有独立内容，离开梦境后交回原版。
+  tool.wrap(
+    'journal',
+    function (next) {
+      if (!lamb.active) return next();
+      new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-lost-lamb-journal>>');
+    },
+    'storyinit'
+  );
+
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-lost-lamb-entry', passage: 'Manor Kylar Room' },
@@ -38,25 +48,10 @@ export default function LostLamb(core: typeof maplebirch): void {
       ]
     },
     widgetPassage: {
-      'Widgets Sydney': [
-        {
-          src: '<<widget "sydneyOptionsTalk">>',
-          applyafter: '\n<<deadwood-reblooms-lost-lamb-sydney-link>>',
-          expected: 1
-        }
-      ],
       'Gwylan Widgets': [
         {
           src: '<<widget "gwylanOptionsSpecial">>',
           applyafter: '\n<<deadwood-reblooms-lost-lamb-gwylan-link>>',
-          expected: 1
-        }
-      ],
-      // 原版 journal 在 statFreeze 时提前退出，不能用尾部区域展示演绎日志。
-      'Widgets Journal': [
-        {
-          src: '<<widget "journal">>',
-          applyafter: '\n<<if maplebirch.get("Romance").kylar.lostLamb.active>><<deadwood-reblooms-lost-lamb-journal>><<exit>><</if>>',
           expected: 1
         }
       ],

@@ -55,7 +55,6 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
         { srcmatch: /Time\.hour (?:gte 18|lte 6)/g, to: '(!_kylar_away and $&)', expected: 6 }
       ],
       Farmland: [{ src: '<<farmicon "meadow">>', applybefore: '<<deadwood-reblooms-property-street>>', expected: 1 }],
-      'Lake Shore': [{ src: '<<lakereturnjourney>>', applybefore: '<<if !maplebirch.get("LifeSimulation")>><<deadwood-reblooms-property-street>><</if>>', expected: 1 }],
       'Farm Cottage': [
         {
           src: '<<elseif Time.hour gte 21 or Time.hour lte 4>>',
@@ -124,15 +123,6 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       'Gwylan Widgets': [{ src: '<<gwylanOptionsService>>', applybefore: "<<deadwood-reblooms-rural-invite 'Gwylan'>>", expected: 1 }],
       'Widgets Kylar': [{ src: '<<if _lewdIdea>>', applybefore: '<<deadwood-reblooms-property-invitation-menu>>\n\t\t', expected: 1 }],
       'Widgets Whitney': [{ src: '<<if !_noOptions>>', applyafter: '\n\t\t\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],
-      'Widgets Sydney': [{ src: '<<widget "sydneyOptionsTalk">>', applyafter: '\n\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],
-      'Widgets Robin': [
-        // 只扩展原版普通交谈菜单，覆盖初次进房和游戏、拥抱等互动后的返回。
-        {
-          src: '<<robinbully>>',
-          applybefore: "<<deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin'>>\n\t\t",
-          expected: 1
-        }
-      ],
       'Widgets Mason': [
         {
           srcmatch: /<<socialiseicon>>(?=<<link \[\[[^|\]\r\n]+\|Mason Pond Chat\]\]>>)/,

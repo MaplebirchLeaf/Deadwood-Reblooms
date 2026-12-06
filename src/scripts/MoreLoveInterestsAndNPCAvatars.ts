@@ -3,8 +3,68 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 export default function (maplebirch: MaplebirchCore) {
   'use strict';
 
-  // 扩展海报头像、恋人列表和原版恋人的增删逻辑。
-  maplebirch.tool.inject({
+  const { tool } = maplebirch;
+  const { avatars, loveInterests } = maplebirch.get('MoreLoveInterestsAndNPCAvatars')!;
+  tool.wrap(
+    'loveInterestAdd',
+    function (next) {
+      const [name] = this.args;
+      const before = { ...V.loveInterest };
+      const result = next();
+      if (typeof name === 'string' && loveInterests.slots.some(slot => V.loveInterest[slot] === name && before[slot] !== name)) loveInterests.add(name);
+      return result;
+    },
+    'storyinit'
+  );
+  tool.wrap(
+    'loveInterestRemove',
+    function (next) {
+      const [name] = this.args;
+      if (typeof name !== 'string') return next();
+      loveInterests.remove(name);
+    },
+    'storyinit'
+  );
+  tool.wrap(
+    'loveInterest',
+    function (next) {
+      if (!(this.output instanceof HTMLElement) || this.output.id !== 'loveInterest') return next();
+      this.output.replaceChildren(loveInterests.menu());
+    },
+    'storyinit'
+  );
+  tool.wrap(
+    'loveInterestFunction',
+    function (next) {
+      if (this.output instanceof HTMLElement && this.output.querySelector(':scope > #loveInterest > .love-interests')) return;
+      return next();
+    },
+    'storyinit'
+  );
+  tool.wrap(
+    'npcrelationship',
+    function (next) {
+      const [name] = this.args;
+      const previous = this.output.lastElementChild;
+      const result = next();
+      if (typeof name !== 'string') return result;
+
+      const end = this.output.lastElementChild;
+      if (end instanceof HTMLBRElement && end !== previous) {
+        const avatar = avatars.avatar(name);
+        if (avatar) end.before(avatar);
+      }
+      if (name === 'Ivory Wraith' && T.npcData?.nam === V.wraith?.mimic && this.contextHas(context => context.name === 'relation-box')) {
+        const mimic = avatars.mimic();
+        if (mimic) this.output.append(mimic);
+      }
+      return result;
+    },
+    'storyinit'
+  );
+
+  // 扩展海报、关系图标和恋人判定。
+  tool.inject({
     locationPassage: {
       Bedroom: [
         // 在原版海报图标宏执行前覆盖已计算的文件名，不替换原版的长三元表达式。
@@ -24,21 +84,7 @@ export default function (maplebirch: MaplebirchCore) {
       ]
     },
     widgetPassage: {
-      'Widgets Named Npcs': [
-        // 在原版关系文字之后追加人物关系图标，不替换关系数值或文本本身。
-        {
-          src: '<<relationshiptext>>',
-          applyafter: '<<relationshipicon _npc>>',
-          expected: 1
-        }
-      ],
       Widgets: [
-        // Ivory Wraith 关系宏在中英文原版中都是唯一锚点，直接在其后追加图标。
-        {
-          src: '<<npcrelationship "Ivory Wraith">>',
-          applyafter: '<<mimicicon>>',
-          expected: 1
-        },
         // 用可配置恋爱对象列表替换原版单一 primary 判断，使 NPC 列表正确标记多个恋爱对象。
         {
           src: 'if (V.loveInterest.primary == T.npcData.nam) {',
@@ -51,31 +97,6 @@ export default function (maplebirch: MaplebirchCore) {
         {
           src: '[$loveInterest.primary, $loveInterest.secondary, $loveInterest.tertiary].includes($worn.neck.photo)',
           to: 'isLoveInterest($worn.neck.photo)',
-          expected: 1
-        }
-      ],
-      'Widgets Attitudes': [
-        // 保留原版自动分配条件和关系提示，只把已分配的恋人同步进扩展名单。
-        {
-          srcmatchgroup: /<<set \$_assigned to true>>/g,
-          applyafter: '<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").loveInterests.add($_LI)>>',
-          expected: 3
-        },
-        // 只在原版恋爱对象面板的首尾加边界，避免跨越整段设置内容进行替换。
-        {
-          src: '<<set _loveIntStart1 to $loveInterest.primary>>',
-          applybefore: '<<if false>>\n\t\t',
-          expected: 1
-        },
-        {
-          src: '<<loveInterestFunction>>',
-          applyafter: '\n\t\t<</if>>\n\t\t<div class="settingsToggleItem"><<moreLoveInterest>></div>',
-          expected: 1
-        },
-        // 在原版移除恋爱对象组件入口调用模块清理逻辑并立即退出，防止旧逻辑重复处理。
-        {
-          src: '<<widget "loveInterestRemove">>',
-          applyafter: '\n\t<<run maplebirch.get("MoreLoveInterestsAndNPCAvatars").loveInterests.remove(_args[0])>><<exit>>',
           expected: 1
         }
       ]

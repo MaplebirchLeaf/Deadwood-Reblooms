@@ -7,7 +7,13 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     // DoLX 用同一分支显示押金与欠租。罗宾的日志留在分支外，免租后隐藏原生租金提示。
     const payment = '<<if !_avery_pay>>';
     zone.widgetPassage['Widgets Journal'] = journal.map(rule => {
-      if (rule.applybefore?.includes('<<deadwood-reblooms-robin-journal>>')) return { ...rule, src: payment };
+      if (rule.applybefore?.includes('<<deadwood-reblooms-robin-journal>>')) {
+        return {
+          srcmatch: /<ul class="journal">\s*(?=<<if \$avery_mansion>>)/,
+          applyafter: rule.applybefore,
+          expected: 1
+        };
+      }
       if (!rule.srcmatchgroup?.source.includes('isAveryPayingBailey') || !rule.to) return rule;
       return {
         src: payment,
@@ -73,6 +79,49 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     if (zone[group][title]) zone[group][title] = zone[group][title].map(rule => (String(rule.src ?? rule.srcmatch ?? rule.srcmatchgroup) === original ? patch(rule) : rule));
   };
 
+  // 保留 DoLX 的伤害公式和誓约判定条件，接入本模组的加成与保护。
+  replace('widgetPassage', 'Widgets Struggle', String(/<<set \$struggle\.enemy\[_i\]\.health -= 1>>(?=\s*<<else>>\s*<span class="teal">)/), rule => ({
+    ...rule,
+    srcmatch: /<<set \$struggle\.enemy\[_i\]\.health -= 1>>(?=\s*<<set _struggleDefenseResult to "guard">>)/
+  }));
+  replace('widgetPassage', 'Widgets Combat Tentacle Adv', String(/<<tentacle_record "(damage|banish)" `?([^`>\r\n]+ \* _multi)`?>>/g), rule => ({ ...rule, expected: 8 }));
+  replace('widgetPassage', 'Widgets', '<<set _thedamage to (2 * _defiance * ($physique / 4000))>>', rule => ({
+    ...rule,
+    src: "<<set _thedamage to (2 * _args[0] * (currentSkillValue('physique') / 4000))>>"
+  }));
+  const vow = /\$templePromised isnot _args\[0\]/g;
+  replace('widgetPassage', 'Widgets Combat', '$templePromised isnot _args[0]', rule => ({ ...rule, src: undefined, srcmatchgroup: vow, expected: 2 }));
+  replace('widgetPassage', 'Widgets Text', String(vow), rule => ({ ...rule, expected: 6 }));
+
+  // 月度津贴使用 DoLX 已算好的金额，唱诗收入只在付款时清零。
+  for (const passage of ['Temple Test', 'Sydney Temple Test 2']) {
+    replace('locationPassage', passage, String(/\(\$grace \* 40\)(?=>>)/g), rule => ({
+      ...rule,
+      srcmatchgroup: /<<printmoney _templeAllowance>>/g,
+      to: "<<printmoney `(maplebirch.get('Temple')?.choir.due(_templeAllowance) ?? _templeAllowance)`>>"
+    }));
+    replace('locationPassage', passage, String(/`\(\$grace \* 4000\)`/g), rule => ({
+      ...rule,
+      srcmatchgroup: /(?<=<<money )_templeAllowance(?= "templeAllowance")/g,
+      to: "`(maplebirch.get('Temple')?.choir.settle(_templeAllowance) ?? _templeAllowance)`"
+    }));
+  }
+  // 此版本没有在博物馆清单里自动把项链标为已询问。
+  if (zone.widgetPassage['Widgets Museum']) {
+    zone.widgetPassage['Widgets Museum'] = zone.widgetPassage['Widgets Museum'].filter(rule => rule.src !== '<<museumAntiqueStatus "antiqueivorynecklace" "talk">>');
+  }
+
+  // 各孕期分别核对已有线索，保留 DoLX 原有的其它取样对象。
+  replace('locationPassage', 'Hospital Paternity Test', '<<if C.npc.Alex.pregnancy.sample is true>>', rule => ({
+    ...rule,
+    to: '<<if C.npc.Alex.pregnancy.sample is true and playerIsPregnant() and !isPregnancyEnding() and getActivePregnancies("pc").some(p => p.donor is "Alex" or !knowsDonor(p.pregnancyId, "pc"))>>'
+  }));
+  replace('locationPassage', "Head's Office", String(/<<if \$headdrive is 1 and \$headnodetention isnot 1/g), rule => ({
+    ...rule,
+    srcmatch: /<<if \$headdrive is 1 and _headDemands lt 2>>/g
+  }));
+  replace('locationPassage', 'Robin Bird Visit', '<<if $harpy gte 6>>', rule => ({ ...rule, src: '<<if (effectiveTransformationLevel("bird") gte 6)>>' }));
+
   // DoLX 分开保存航程总天数与剩余天数，仍只在原生开启新航程时取消金币航线。
   replace('locationPassage', 'Pirate Zephyr Island Ask', '<<set $pirate_journey to 7>>', rule => ({ ...rule, src: '<<set $pirate_journey_total to 7>>' }));
   if (maplebirch.get('MoreTransformations')) {
@@ -102,12 +151,8 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     cache?.passageDataItems.back2Array();
   }
 
-  // 森林地图和公寓菜单的排版不同，仍接在同一普通导航分支内。
+  // 森林地图排版不同，仍接在同一普通导航分支内。
   replace('locationPassage', 'Forest', String(/<<elseif \$eventskip gte 1>>[^<]*<br><br>/g), rule => ({ ...rule, srcmatch: /<<elseif \$eventskip gte 1>>\s*<<forest_map>>/g }));
-  replace('locationPassage', 'Whitney Chat', String(/<<\/switch>>\s*(?:<br\s*\/?>\s*){2}(?=<<whitney[Oo]ptions>>\s*<<else>>)/), rule => ({
-    ...rule,
-    srcmatch: /<<\/if>>\s*<br><br>\s*(?=<<whitney[Oo]ptions>>\s*<<else>>)/
-  }));
   // DoLX 在原岛屿探索分支之前处理海洋回忆，仍在整个条件组之前检查洞窟。
   replace('locationPassage', 'Island Explore', '<<if $island.explore_count gte 100', rule => ({
     ...rule,

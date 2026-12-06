@@ -93,7 +93,7 @@ export default function Source(maplebirch: MaplebirchCore): void {
   for (const [name, replacements] of Object.entries(rules)) {
     const file = data.scriptFileItems.getByNameWithOrWithoutPath(name);
     if (!file) continue;
-    file.content = manager.replace(file.content, replacements, 'Deadwood DoLX');
+    file.content = manager.replace(file.content, replacements, `Deadwood DoLX: ${name}`);
   }
 
   // 接入 DoLX 的 AMC 公式与缓存后的诱惑评分，保留特质倍率和作弊控件回调。

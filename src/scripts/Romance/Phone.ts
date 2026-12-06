@@ -178,7 +178,6 @@ export default function Phone(core: typeof maplebirch): void {
       }
     }
   });
-  core.tool.inject({ widgetPassage: { 'Widgets Robin': [{ src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-phone-gift>>\n\t\t', expected: 1 }] } });
   core.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-phone-flirt-kylar', passage: 'Manor Kylar Room' },

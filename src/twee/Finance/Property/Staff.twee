@@ -287,7 +287,7 @@
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _staff to _estate.staff>>
 <<set _property to _estate.current>>
-<<if !_staff.book>>
+<<if !_property>>
   <<getouticon>><<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>>
 <</if>>
 <<set _staff_room to _estate.facilities.find(facility => facility.id === 'staff_room')>>
@@ -303,15 +303,19 @@
       你在起居室的桌上腾出地方，放下一张清洁安排表。上门的保洁员会带着用品来，做完便离开。
   <</language>><br><br>
 <</if>>
-<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-staff-payroll'>>
-  <<deadwood-reblooms-property-staff-menu>>
-<</deadwood-reblooms-dynamicblock>>
-<<language>>
-  <<option 'EN'>>
-    The first week's wages are paid when you sign. Each following week is paid from your bank account in advance. If there is not enough money, work stops until you renew the arrangement. After seven days without a paid week, the employee leaves. Paid weeks are not refunded.
-  <<option 'CN'>>
-    签约时预付首周工资，此后每周从银行预付。余额不足时停工，续付后恢复。停工满七天，雇员离职。已经支付的周薪不退还。
-<</language>><br><br>
+<<if _staff.book>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-staff-payroll'>>
+    <<deadwood-reblooms-property-staff-menu>>
+  <</deadwood-reblooms-dynamicblock>>
+  <<language>>
+    <<option 'EN'>>
+      The first week's wages are paid when you sign. Each following week is paid from your bank account in advance. If there is not enough money, work stops until you renew the arrangement. After seven days without a paid week, the employee leaves. Paid weeks are not refunded.
+    <<option 'CN'>>
+      签约时预付首周工资，此后每周从银行预付。余额不足时停工，续付后恢复。停工满七天，雇员离职。已经支付的周薪不退还。
+  <</language>><br><br>
+<<elseif $id lte 0>>
+  <i class='lblue'><<lanSwitch 'You need identification to hire staff.' '聘请雇员需要身份证明。'>></i><br><br>
+<</if>>
 <<if _staff_room>>
   <<deadwood-reblooms-home-exit 'staff_room'>>
 <<else>>
@@ -323,11 +327,11 @@
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _staff to _estate.staff>>
 <<set _role to _staff.selected>>
-<<if !_staff.book or !_staff.roles.includes(_role)>>
+<<if !_estate.current>>
   <<getouticon>><<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>>
 <</if>>
 <<set _staff_key to _staff.key(_role)>>
-<<if !$per_npc[_staff_key]>>
+<<if !_staff.book or !_staff.roles.includes(_role) or !$per_npc[_staff_key]>>
   <<getouticon>><<lanLink ['Return to the staff arrangements', '返回雇员安排'] 'Deadwood Reblooms Property Staff Quarters'>><</lanLink>><<exit>>
 <</if>>
 <<run _estate.enter()>><<effects>>

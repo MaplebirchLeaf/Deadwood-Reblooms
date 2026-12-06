@@ -8,15 +8,22 @@ export default function (maplebirch: typeof window.maplebirch): void {
   // 原版开锁选项按巧手显示，最后一个链接始终是返回牢房。
   maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-whitney-cell-link'], passage: 'Underground Cell Lock' });
 
+  maplebirch.tool.wrap(
+    'whitneyOptions',
+    function (next) {
+      const music = maplebirch.passage.title === 'Whitney Chat' && V.location === 'flats' ? '<<deadwood-reblooms-whitney-music-link>>' : '';
+      new maplebirch.SugarCube.Wikifier(this.output, music + '<<deadwood-reblooms-whitney-soundcheck>>');
+      return next();
+    },
+    'storyinit'
+  );
+
   maplebirch.tool.inject({
     locationPassage: {
-      // 只接在公寓闲聊的普通菜单前，项链事件仍必须先处理。
-      'Whitney Chat': [{ srcmatch: /<<\/switch>>\s*(?:<br\s*\/?>\s*){2}(?=<<whitney[Oo]ptions>>\s*<<else>>)/, applyafter: '\n\t<<deadwood-reblooms-whitney-music-link>>\n', expected: 1 }],
       'School Front Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-whitney-aftercare-link>>\n\t\t\t', expected: 1 }]
     },
     widgetPassage: {
       'Widgets Whitney': [
-        { src: '<<widget "whitneyOptions">>', applyafter: '\n\t<<deadwood-reblooms-whitney-soundcheck>>', expected: 1 },
         { src: '<<if $daily.whitney.ask is undefined', applybefore: '<<deadwood-reblooms-whitney-park-link>>\n\t\t\t', expected: 1 },
         {
           srcmatch: /<<addinlineevent "whitney_hang_5">>[\s\S]*?(?=<<if\b|<<\/addinlineevent>>)/,

@@ -47,7 +47,6 @@ export default function NPCTransformations(maplebirch: MaplebirchCore): void {
           applybefore: '<<if $passage is "Robin\'s Room Entrance">><<deadwood-reblooms-robin-bird-reaction "daily">><</if>>\n\t\t',
           expected: 1
         },
-        { src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-robin-bird "room">>', expected: 1 },
         {
           srcmatch: /\|Robin Harpy\]\]>>(?=\s*<<pass 20>>)/g,
           applyafter: '<<if maplebirch.get("NPCTransformations")?.robin.sing()>><<npcincr Robin trauma -1>><</if>>',

@@ -10,6 +10,4 @@ export default function NewWorld(core: MaplebirchCore): void {
   // NewWorld 的多恋特质独立于认知等级，六个原生槽位也必须同步，避免读档或事件丢失后半名单。
   loveInterests.slots.push('quaternary', 'quinary', 'senary');
   loveInterests.levels.push(() => (V.poly === 1 ? 6 : 0));
-  const assigned = core.tool.zone.widgetPassage['Widgets Attitudes']?.find(rule => rule.src === '<<set $_assigned to true>>');
-  if (assigned) assigned.expected = 6;
 }

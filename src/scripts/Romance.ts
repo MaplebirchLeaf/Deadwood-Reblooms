@@ -29,7 +29,13 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
     'C.npc.Alex.pregnancy.sample is true and playerIsPregnant() and !isPregnancyEnding() and (getPlayerPregnancy().donor is "Alex" or !knowsDonor(getPlayerPregnancy().pregnancyId, "pc"))';
   maplebirch.tool.inject({
     locationPassage: {
-      'Hospital Foyer': [{ src: `<<if ${alexTest}>>`, to: `<<deadwood-reblooms-hospital-paternity-entry>><<if (${alexTest}) or _deadwood_hospital_sample>>`, expected: 1 }],
+      'Hospital Foyer': [
+        {
+          srcmatch: /<<if (\(?C\.npc\.Alex\.pregnancy\.sample[^\r\n]+)>>(?=\s*<<procedureicon "paternity">>)/,
+          to: '<<deadwood-reblooms-hospital-paternity-entry>><<if ($1) or _deadwood_hospital_sample>>',
+          expected: 1
+        }
+      ],
       'Hospital Paternity Test': [{ src: '<<if C.npc.Alex.pregnancy.sample is true>>', to: `<<if ${alexTest}>>`, expected: 1 }]
     }
   });

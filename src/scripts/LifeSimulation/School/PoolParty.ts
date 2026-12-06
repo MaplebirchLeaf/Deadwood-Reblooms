@@ -5,9 +5,6 @@ export default function PoolParty(maplebirch: typeof window.maplebirch): void {
   });
 
   maplebirch.tool.inject({
-    widgetPassage: {
-      'Widgets Robin': [{ src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-pool-party-invite>>\n\t\t', expected: 1 }]
-    },
     locationPassage: {
       // 跟随原版派对交谈菜单，换衣拒绝与白天泳池分支不追加互动。
       'School Pool': [

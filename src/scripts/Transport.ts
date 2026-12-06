@@ -8,8 +8,17 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
       return result;
     });
   }
+  const entry = "dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'";
+  maplebirch.tool.wrap(
+    'map',
+    function (next) {
+      if (V.passage.endsWith(' Street') && !this.args[1]) new maplebirch.SugarCube.Wikifier(this.output, `<<${entry}>>`);
+      return next();
+    },
+    'storyinit'
+  );
   maplebirch.tool.addTo('BeforeLinkZone', {
-    widget: "dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'",
+    widget: entry,
     passage: [...Catalog.routes, ...Catalog.roads]
       .filter(route => !route.passage.endsWith(' Street'))
       .map(route => route.passage)
@@ -19,15 +28,6 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
     locationPassage: {
       'Mer Pier': [{ src: '<<mericon>>', applybefore: '<<include "Deadwood Reblooms Passenger Landing">>', expected: 1 }],
       Beach: [{ src: '<<cliff>>', applybefore: '<<include "Deadwood Reblooms Passenger Landing">>', expected: 1 }]
-    },
-    widgetPassage: {
-      Widgets: [
-        {
-          src: '<<set $map.location to _args[0]>>',
-          applybefore: "<<if $passage.endsWith(' Street') and !_args[1]>><<dynamic 'deadwood-reblooms-transport-entry' 'deadwood-reblooms-transport-entry'>><</if>>",
-          expected: 1
-        }
-      ]
     }
   });
   maplebirch.tool.patch.location.configure('deadwood_transport_bicycle', { customMapping: () => 'shopping_centre' });

@@ -4,14 +4,6 @@ export default function Wraith(core: typeof maplebirch): void {
   // 归还、拾取和购买共用原版古董状态，停用模块后仍能处理存档中的项链。
   tool.inject({
     locationPassage: {
-      'Lake Shore': [
-        {
-          // 原版已排除昏倒、追逐、随机遭遇、温特来访与耳史莱姆命令，才进入岸边普通菜单。
-          src: '<<lakereturnjourney>>',
-          applyafter: '<<deadwood-reblooms-wraith-visit-link>>',
-          expected: 1
-        }
-      ],
       'Lake Ruin Plinth': [
         {
           // 从奎恩处盗回过的项链不再计入待售古董，再次取回也不能恢复售价。
@@ -143,9 +135,7 @@ export default function Wraith(core: typeof maplebirch): void {
           expected: 1
         },
         { srcmatchgroup: /\|`Gwylan Talk Clothes `\+ _incomingPassageText\]\]/g, to: '|_clothes_talk_passage]]', expected: 2 }
-      ],
-      'Widgets Robin': [{ src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-wraith-return-talk-link "Robin">>', expected: 1 }],
-      'Widgets Sydney': [{ src: '<<widget "sydneyOptionsTalk">>', applyafter: '<<deadwood-reblooms-wraith-return-talk-link "Sydney">>', expected: 1 }]
+      ]
     }
   });
 

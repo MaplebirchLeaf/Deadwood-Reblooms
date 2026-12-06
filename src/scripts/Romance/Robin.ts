@@ -115,10 +115,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.inject({
     widgetPassage: {
-      'Widgets Robin': [
-        // 各房间页面共用普通菜单，上学、就寝和剧情分支不会经过这里。
-        { src: '<<robinbully>>', applybefore: '<<deadwood-reblooms-robin-room-links>>\n\t\t', expected: 1 }
-      ],
       'Widgets Journal': [
         // 原版房租日志先展示罗宾的共同承诺，再保留贝利追租的两种状态。
         {

@@ -21,7 +21,7 @@ export default function Hands(core: MaplebirchCore, wardrobe?: string): void {
   ];
   const isHandheld = (rule: (typeof widgetPassage)[string][number]) =>
     [rule.to, rule.applybefore, rule.applyafter].some(text => text?.includes('maplebirch.get("Equipment").hands') || text?.includes('_deadwood_bookbag')) ||
-    (rule.srcmatch?.source === '\\$?worn\\.handheld\\.type\\.includes\\("bookbag"\\)' && rule.to === '$worn.handheld.type.includes("bookbag")');
+    (rule.srcmatch ?? rule.srcmatchgroup)?.source.includes('worn\\.handheld\\.type\\.includes\\("bookbag"\\)');
   for (const title of passages) {
     for (const group of [widgetPassage, locationPassage]) {
       if (group[title]) group[title] = group[title].filter(rule => !isHandheld(rule));

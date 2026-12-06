@@ -12,11 +12,6 @@ class MoreLoveInterests {
   ) {}
 
   public preInit(): void {
-    this.core.tool.defineS('moreLoveInterest', () => {
-      this.sync();
-      this.partners = V.loveInterestList.slice();
-      return this.panel;
-    });
     this.core.tool.defineS('moreLoveInterestMessage', () => this.message);
     this.core.dynamic.regStateEvent('gate', 'MoreLoveInterest', {
       output: 'moreLoveInterestMessage',
@@ -79,7 +74,13 @@ class MoreLoveInterests {
     return V.transformationParts.traits.mateForLife !== 'disabled' && (this.partners?.some(name => !window.isLoveInterest(name)) ?? false);
   }
 
-  get panel(): HTMLElement {
+  public menu(): HTMLElement {
+    this.sync();
+    this.partners = V.loveInterestList.slice();
+    return this.panel;
+  }
+
+  private get panel(): HTMLElement {
     const panel = document.createElement('section');
     panel.className = 'love-interests';
 
@@ -225,7 +226,6 @@ class MoreLoveInterestsAndNPCAvatars {
 
   public preInit(): void {
     this.core.tool.defineS('relationshipicon', (name: string) => this.avatars.avatar(name));
-    this.core.tool.defineS('mimicicon', () => this.avatars.mimic());
     this.loveInterests.preInit();
   }
 

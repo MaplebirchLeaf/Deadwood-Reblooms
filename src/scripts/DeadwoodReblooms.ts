@@ -19,6 +19,38 @@ export default function (maplebirch: MaplebirchCore) {
   Relationships.init(maplebirch);
   maplebirch.get('DeadwoodReblooms')?.rent.init(maplebirch);
 
+  // 让额外选项跟随原版的普通交谈菜单，包括读档后的首次渲染。
+  for (const [name, menu] of [
+    ['robinbully', 'deadwood-reblooms-robin-menu'],
+    ['sydneyOptionsTalk', 'deadwood-reblooms-sydney-menu']
+  ]) {
+    maplebirch.tool.wrap(
+      name,
+      function (next) {
+        new maplebirch.SugarCube.Wikifier(this.output, `<<${menu}>>`);
+        return next();
+      },
+      'storyinit'
+    );
+  }
+  maplebirch.tool.wrap(
+    'lakereturnjourney',
+    function (next) {
+      // 强制剧情走其它分支，其它湖畔段落也使用这个返回宏。
+      if (maplebirch.passage.title !== 'Lake Shore') return next();
+      const { Wikifier } = maplebirch.SugarCube;
+      if (maplebirch.get('LifeSimulation')) {
+        new Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>><<include "Deadwood Reblooms Forest Lake Manor Path">>');
+      } else if (maplebirch.get('Finance')) {
+        new Wikifier(this.output, '<<deadwood-reblooms-property-street>>');
+      }
+      const result = next();
+      new Wikifier(this.output, '<<deadwood-reblooms-wraith-visit-link>>');
+      return result;
+    },
+    'storyinit'
+  );
+
   maplebirch.tool.wrap(
     'rng',
     function (next) {
@@ -90,16 +122,36 @@ export default function (maplebirch: MaplebirchCore) {
         ${backward.disabled ? 'disabled aria-disabled="true"' : ''} onclick="document.getElementById('history-backward')?.click()"><span class="fa" aria-hidden="true">&#xe825;</span></button>`;
     }
   );
+  maplebirch.tool.wrap(
+    'mobileStatsColor',
+    function (next) {
+      const result = next();
+      const [key] = this.args;
+      if (V.options.maplebirch.mobile_status_bars && typeof key === 'string' && this.contextHas(context => context.name === 'mobileStats')) {
+        const marker = document.createElement('template');
+        marker.dataset.deadwoodRebloomsStat = key;
+        this.output.append(marker);
+      }
+      return result;
+    },
+    'storyinit'
+  );
   maplebirch.tool.addTo('MobileStats', () => {
     if (!V.options.maplebirch.mobile_status_bars) return '';
     queueMicrotask(() => {
       if (!V.options.maplebirch.mobile_status_bars) return;
       const mobile = document.getElementById('mobileStats');
       if (!mobile) return;
-      for (const marker of mobile.querySelectorAll<HTMLElement>('mouse[data-deadwood-reblooms-stat]')) {
-        const stat = marker.parentElement;
+      for (const marker of mobile.querySelectorAll<HTMLTemplateElement>('template[data-deadwood-reblooms-stat]')) {
+        const label = marker.nextElementSibling?.querySelector<HTMLElement>(':scope > mouse.tooltip-centertop');
+        const key = marker.dataset.deadwoodRebloomsStat;
+        if (label && key) label.dataset.deadwoodRebloomsStat = key;
+        marker.remove();
+      }
+      for (const label of mobile.querySelectorAll<HTMLElement>('mouse[data-deadwood-reblooms-stat]')) {
+        const stat = label.parentElement;
         if (!stat || stat.querySelector('.meter, .rightMeter')) continue;
-        const statKey = marker.dataset.deadwoodRebloomsStat;
+        const statKey = label.dataset.deadwoodRebloomsStat;
         const name = statKey === 'fatigue' ? 'tiredness' : statKey;
         const source = document.getElementById(`${name}caption`)?.querySelector<HTMLElement>('.meter, .rightMeter');
         if (!source) continue;
@@ -108,7 +160,7 @@ export default function (maplebirch: MaplebirchCore) {
         meter.removeAttribute('id');
         for (const child of meter.querySelectorAll('[id]')) child.removeAttribute('id');
         meter.setAttribute('role', 'meter');
-        meter.setAttribute('aria-label', marker.querySelector('span')?.textContent?.trim() ?? '');
+        meter.setAttribute('aria-label', label.querySelector('span')?.textContent?.trim() ?? '');
         meter.setAttribute('aria-valuemin', '0');
         meter.setAttribute('aria-valuemax', '100');
         const width = Number.parseFloat(meter.querySelector<HTMLElement>('div')?.style.width ?? '0');
@@ -143,14 +195,6 @@ export default function (maplebirch: MaplebirchCore) {
           srcmatch: /<<set _foodstuffKeys to Object.keys\(\$foodstuff\)>>/g,
           to: '<<set _foodstuffKeys to Object.keys($foodstuff).filter(key => setup.foodstuff[key]?.shop)>>',
           expected: 2
-        }
-      ],
-      // 只给原版移动端属性标记名称，保留显示条件、翻译和数值提示。
-      mobileStats: [
-        {
-          srcmatch: /(<<mobileStatsColor "(pain|arousal|fatigue|stress|innocence|trauma|control|allure|drunk|drugged|hallucinogen)">>[\s\S]*?<mouse class="tooltip-centertop")/g,
-          to: '$1 data-deadwood-reblooms-stat="$2"',
-          expected: 11
         }
       ],
       'Widgets Wardrobe': [

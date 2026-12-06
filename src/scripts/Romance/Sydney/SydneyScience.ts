@@ -5,6 +5,18 @@ export default function (maplebirch: typeof window.maplebirch) {
     { widget: 'deadwood-reblooms-sydney-science-anatomy', passage: ['Science Event3', 'Science Undress', 'Science Refusal', 'Science Undress Desk'] }
   );
 
+  // 两种课程都在原版事件入池的位置登记，保留抽取顺序。
+  maplebirch.tool.wrap(
+    'addinlineevent',
+    function (next) {
+      const [event] = this.args;
+      const owner = event === 'scienceChemicals' ? 'eventsscience' : event === 'scienceBook' ? 'eventssciencesafe' : undefined;
+      if (owner && this.contextHas(context => context.name === owner)) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-sydney-science-events>>');
+      return next();
+    },
+    'storyinit'
+  );
+
   maplebirch.tool.inject({
     locationPassage: {
       Canteen: [
@@ -48,18 +60,6 @@ export default function (maplebirch: typeof window.maplebirch) {
         {
           src: '$sydneyScience is 1',
           applyafter: ' and _sydney_location is "science" and maplebirch.get("Romance").sydney.available',
-          expected: 1
-        },
-        // 在普通科学课事件池清空后注册扩展事件，使其参与本次课堂事件抽取。
-        {
-          src: '<<addinlineevent "scienceChemicals" 1>>',
-          applybefore: '<<deadwood-reblooms-sydney-science-events>>\n\t',
-          expected: 1
-        },
-        // 在安全科学课组件内部的清池点后注册同一扩展事件，兼容安全模式的独立事件池。
-        {
-          src: '<<addinlineevent "scienceBook" 2>>',
-          applybefore: '<<deadwood-reblooms-sydney-science-events>>\n\t',
           expected: 1
         },
         // 用事件开头和最后一个动作作为两个短边界，不捕获整段原版事件。
