@@ -128,18 +128,15 @@ class Blackjack {
 
   public get winningSeats(): ('player' | 'dealer' | 'partner')[] {
     if (this.state.phase !== 'done') return [];
-    const hands: ['player' | 'dealer' | 'partner', PlayingCard[]][] = [
-      ['player', this.state.player],
-      ['dealer', this.state.dealer]
-    ];
-    if (this.state.partner) hands.push(['partner', this.state.partner_cards]);
-    const active = hands.filter(([seat]) => this.activeSeats.includes(seat));
-    const scores = active.map(([, hand]) => {
+    const state = this.state;
+    const active = this.activeSeats;
+    const scores = active.map(seat => {
+      const hand = seat === 'partner' ? state.partner_cards : state[seat];
       const score = blackjackScore(hand);
       return score > 21 ? -1 : score === 21 && hand.length === 2 ? 22 : score;
     });
     const highest = Math.max(...scores);
-    return highest < 0 ? [] : active.filter((_, i) => scores[i] === highest).map(([seat]) => seat);
+    return highest < 0 ? [] : active.filter((_, i) => scores[i] === highest);
   }
 
   public get canStart(): boolean {
@@ -153,10 +150,6 @@ class Blackjack {
 
   public get canStrip(): boolean {
     return this.available && this.state.venue === 'home' && !!this.state.companion && this.clothes.canPrepare(this.state.companion, this.state.partner);
-  }
-
-  public remainingClothes(seat: BlackjackSeat): number {
-    return this.clothes.remaining(seat);
   }
 
   public get intimacyCandidates(): string[] {
@@ -264,9 +257,10 @@ class Blackjack {
     const deck = Random.current.shuffle(window.deck());
     Object.assign(this.state, { deck, player: [], dealer: [], partner_cards: [], phase: 'player', result: null, paid: false, stripped_seats: [], trick: clone(DEFAULT_CARD_TRICK_STATE) });
     const hands = { player: this.state.player, dealer: this.state.dealer, partner: this.state.partner_cards };
-    for (let i = 0; i < 2; i++) for (const seat of this.activeSeats) hands[seat].push(deck.shift()!);
+    const active = this.activeSeats;
+    for (let i = 0; i < 2; i++) for (const seat of active) hands[seat].push(deck.shift()!);
     this.animation = 'deal';
-    if (this.activeSeats.some(seat => blackjackScore(hands[seat]) === 21)) this.finish();
+    if (active.some(seat => blackjackScore(hands[seat]) === 21)) this.finish();
     else if (this.playerEliminated) this.playOpponents();
     return true;
   }
@@ -275,10 +269,11 @@ class Blackjack {
     if (!this.canAct) return false;
     this.state.player.push(this.state.deck.shift()!);
     this.animation = 'hit';
-    if (this.playerScore > 21) {
+    const score = this.playerScore;
+    if (score > 21) {
       if (this.activeSeats.length === 3) this.stand();
       else this.finish();
-    } else if (this.playerScore === 21) this.stand();
+    } else if (score === 21) this.stand();
     return true;
   }
 
@@ -291,8 +286,9 @@ class Blackjack {
 
   private playOpponents(): void {
     // 对手执行公开固定规则：所有 17 点（含软 17）停牌。
-    if (this.activeSeats.includes('dealer')) while (this.dealerScore < 17) this.state.dealer.push(this.state.deck.shift()!);
-    if (this.activeSeats.includes('partner')) while (this.partnerScore < 17) this.state.partner_cards.push(this.state.deck.shift()!);
+    const active = this.activeSeats;
+    if (active.includes('dealer')) while (this.dealerScore < 17) this.state.dealer.push(this.state.deck.shift()!);
+    if (active.includes('partner')) while (this.partnerScore < 17) this.state.partner_cards.push(this.state.deck.shift()!);
     this.finish();
   }
 
@@ -307,7 +303,7 @@ class Blackjack {
     if (!winners.length) return;
     for (const seat of this.activeSeats.filter(seat => !winners.includes(seat))) {
       if (this.clothes.remove(seat)) this.state.stripped_seats.push(seat);
-      if (this.remainingClothes(seat) === 0) this.state.match_lost_seats.push(seat);
+      if (this.clothes.remaining(seat) === 0) this.state.match_lost_seats.push(seat);
     }
   }
 

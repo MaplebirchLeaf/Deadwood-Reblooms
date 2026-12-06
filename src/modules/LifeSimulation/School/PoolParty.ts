@@ -5,6 +5,8 @@ const SCHOOL_MEETING_PASSAGES: Record<string, string> = { library: 'School Libra
 type PoolPartyReply = 'accept' | 'refuse' | 'decline';
 
 class PoolParty {
+  public readonly kylarRageLimit = 60;
+
   public constructor(private readonly core: typeof maplebirch) {}
 
   private get store(): PoolPartyState {
@@ -28,7 +30,7 @@ class PoolParty {
   }
 
   public has(name: PoolPartyCompanion): boolean {
-    return this.companions.includes(name);
+    return this.store.companions.includes(name) && this.available(name);
   }
 
   /** 原版围堵与换衣阶段不追加自愿互动。 */
@@ -38,10 +40,6 @@ class PoolParty {
 
   public canTogether(name: PoolPartyCompanion): boolean {
     return this.canInteract && this.has(name) && this.reply(name) === 'accept';
-  }
-
-  public get groupAllowed(): boolean {
-    return this.canTogether('Whitney');
   }
 
   private available(name: PoolPartyCompanion): boolean {
@@ -92,7 +90,7 @@ class PoolParty {
   public canInvite(name: PoolPartyCompanion): boolean {
     return (
       this.known &&
-      !this.has(name) &&
+      !this.store.companions.includes(name) &&
       this.available(name) &&
       !V.combat &&
       !V.statFreeze &&
@@ -104,8 +102,7 @@ class PoolParty {
     );
   }
 
-  public reply(name: PoolPartyCompanion): PoolPartyReply {
-    if (!this.available(name)) return 'refuse';
+  private reply(name: PoolPartyCompanion): PoolPartyReply {
     const npc = C.npc[name];
 
     switch (name) {
@@ -125,7 +122,10 @@ class PoolParty {
   public invite(name: PoolPartyCompanion): PoolPartyReply | 'unavailable' {
     if (!this.canInvite(name)) return 'unavailable';
     const result = this.reply(name);
-    if (result === 'accept') this.store.companions.push(name);
+    if (result === 'accept') {
+      this.store.companions.push(name);
+      if (name === 'Robin') this.adjust(name, 'love', 1);
+    }
     return result;
   }
 
@@ -145,9 +145,10 @@ class PoolParty {
 
   public attend(): boolean {
     if (this.stage !== 'party') return false;
-    this.store.companions = this.store.companions.filter(name => this.reply(name) === 'accept');
-    if (!this.companions.length || !this.once('greeting')) return false;
-    if (POOL_PARTY_COMPANIONS.every(name => this.companions.includes(name))) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Pool Party Plus Ones">>');
+    const guests = this.companions.filter(name => this.reply(name) === 'accept');
+    this.store.companions = guests;
+    if (!guests.length || !this.once('greeting')) return false;
+    if (POOL_PARTY_COMPANIONS.every(name => guests.includes(name))) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Pool Party Plus Ones">>');
     return true;
   }
 
@@ -157,10 +158,6 @@ class PoolParty {
 
   public get kylarRaging(): boolean {
     return this.has('Kylar') && this.kylarRage >= this.kylarRageLimit;
-  }
-
-  public get kylarRageLimit(): number {
-    return 60;
   }
 
   // 按游戏日去重，散场清空 scenes 后也不会重复提醒或发作。

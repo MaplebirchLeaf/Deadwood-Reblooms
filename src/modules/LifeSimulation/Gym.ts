@@ -1,3 +1,4 @@
+import Wardrobe from '../Equipment/Wardrobe';
 import Random from '../DeadwoodReblooms/Random';
 import Coach from './Gym/Coach';
 import type { GymPlan } from '../constants/life-simulation';
@@ -84,32 +85,6 @@ export default class Gym {
 
   public openLocker(): void {
     // 原版衣柜界面按 $wardrobe_location 读写衣物，健身房使用独立的储物柜。
-    const wardrobes = V.wardrobes as Record<string, Record<string, unknown>>;
-    wardrobes.deadwood_gym ??= {
-      face: [],
-      feet: [],
-      hands: [],
-      handheld: [],
-      handheld_left: [],
-      head: [],
-      legs: [],
-      lower: [],
-      neck: [],
-      over_head: [],
-      over_lower: [],
-      over_upper: [],
-      genitals: [],
-      under_lower: [],
-      under_upper: [],
-      upper: [],
-      unlocked: true,
-      shopSend: false,
-      transfer: true,
-      isolated: true,
-      locationRequirement: [],
-      space: 8,
-      name: lanSwitch('Gym locker', '健身房储物柜')
-    };
-    V.wardrobe_location = 'deadwood_gym';
+    Wardrobe.open('deadwood_gym', lanSwitch('Gym locker', '健身房储物柜'), 8, false);
   }
 }

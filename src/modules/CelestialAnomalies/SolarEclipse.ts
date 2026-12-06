@@ -3,10 +3,6 @@ import apply from './SolarEclipseLayer';
 
 type StageIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-function progress(current: number, start: number, end: number): number {
-  return Math.clamp((current - start) / (end - start), 0, 1);
-}
-
 export interface SolarEclipseStored {
   year: number;
   month: number;
@@ -36,15 +32,7 @@ class SolarEclipse {
   constructor(readonly core: typeof maplebirch) {}
 
   public preInit(): void {
-    this.core.on(
-      ':variable',
-      () => {
-        this.cache.date = '';
-        this.cache.eclipse = null;
-        this.refresh();
-      },
-      'Solar Eclipse'
-    );
+    this.core.on(':variable', () => this.refresh(), 'Solar Eclipse');
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-solar-eclipse', {
       action: () => this.refresh(),
       cond: () => this.enabled,
@@ -106,7 +94,7 @@ class SolarEclipse {
   }
 
   private today(seed: number, date: DateTime) {
-    const key = `${date.year}-${date.month}-${date.day}`;
+    const key = `${seed}:${date.year}-${date.month}-${date.day}`;
     if (this.cache.date === key) return this.cache.eclipse;
     this.cache.date = key;
     this.cache.eclipse = this.build(seed, date.midnight);
@@ -120,7 +108,7 @@ class SolarEclipse {
     if (!eclipse) return null;
     const seconds = date.hour * 3600 + date.minute * 60 + date.second;
     if (seconds < eclipse.start || seconds > eclipse.end) return null;
-    const phase = progress(seconds, eclipse.start, eclipse.end);
+    const phase = (seconds - eclipse.start) / (eclipse.end - eclipse.start);
     return {
       phase,
       stageIndex: this.stage(phase)
@@ -161,7 +149,6 @@ class SolarEclipse {
       }
     }
     state.stored.sort(sort);
-    this.cache.date = '';
   }
 }
 

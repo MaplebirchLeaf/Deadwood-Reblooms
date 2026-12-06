@@ -97,7 +97,7 @@ export default class LostLamb {
       .map(choice => {
         // 跳到下一个日子的场景由正文交代，普通行动显示原版格式的耗时。
         const minutes = choice.minutes ?? 10;
-        const time = LOST_LAMB_SCENES[choice.to].clock ? '' : ` (${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')})`;
+        const time = LOST_LAMB_SCENES[choice.to].clock ? '' : ' ' + window.printTime(minutes, true);
         return { ...choice, text: choice.text.map(text => text + time) as [string, string] };
       });
   }

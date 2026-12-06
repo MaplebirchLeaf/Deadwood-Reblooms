@@ -61,7 +61,7 @@ export default class Medicine {
   }
 
   public get dependence(): number {
-    return Math.max(0, ...this.recent.map(item => this.level(item.id)));
+    return MEDICINES.reduce((highest, item) => Math.max(highest, this.level(item.id)), 0);
   }
 
   public get frequent(): boolean {

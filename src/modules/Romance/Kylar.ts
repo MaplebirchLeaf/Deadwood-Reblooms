@@ -1,3 +1,4 @@
+import Wardrobe from '../Equipment/Wardrobe';
 import LostLamb from './Kylar/LostLamb';
 
 class Kylar {
@@ -34,33 +35,7 @@ class Kylar {
   }
 
   public openWardrobe(): void {
-    const wardrobes = V.wardrobes as Record<string, Record<string, unknown>>;
-    wardrobes.kylar_manor ??= {
-      face: [],
-      feet: [],
-      hands: [],
-      handheld: [],
-      handheld_left: [],
-      head: [],
-      legs: [],
-      lower: [],
-      neck: [],
-      over_head: [],
-      over_lower: [],
-      over_upper: [],
-      genitals: [],
-      under_lower: [],
-      under_upper: [],
-      upper: [],
-      unlocked: true,
-      shopSend: true,
-      transfer: true,
-      isolated: true,
-      locationRequirement: [],
-      space: 20,
-      name: lanSwitch("Kylar's wardrobe", '凯拉尔的衣柜')
-    };
-    V.wardrobe_location = 'kylar_manor';
+    Wardrobe.open('kylar_manor', lanSwitch("Kylar's wardrobe", '凯拉尔的衣柜'), 20, true);
   }
 }
 

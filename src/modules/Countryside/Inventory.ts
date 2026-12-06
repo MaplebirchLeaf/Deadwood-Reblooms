@@ -13,10 +13,10 @@ export default class Inventory {
     ].filter((order): order is SupplyOrder => order?.type === type && order.status === 'pending' && day <= order.deadline);
   }
 
-  public balance(type: string, day = Time.days) {
+  public balance(type: string, day = Time.days, orders = this.orders(type, day)) {
     const amount = V.foodstuff?.[type]?.amount ?? 0;
     const reserve = V.Countryside?.orchard?.reserve[type as OrchardFruit] ?? 0;
-    const promised = this.orders(type, day).reduce((total, order) => total + order.amount, 0);
+    const promised = orders.reduce((total, order) => total + order.amount, 0);
     return { amount, reserve, promised, spare: Math.max(0, amount - reserve - promised) };
   }
 
@@ -30,9 +30,7 @@ export default class Inventory {
     const orders = this.orders(order.type).sort((a, b) => a.deadline - b.deadline);
     const index = orders.indexOf(order);
     if (index < 0) return 0;
-    const prior = orders.slice(0, index).reduce((total, earlier) => total + earlier.amount, 0);
-    const { amount, reserve } = this.balance(order.type);
-    return Math.max(0, amount - reserve - prior);
+    return this.balance(order.type, Time.days, orders.slice(0, index)).spare;
   }
 
   public take(order: SupplyOrder): boolean {
@@ -53,11 +51,8 @@ export default class Inventory {
     const select = (window as typeof window & { ingredientUsed: (ingredient: string, recipe: string) => string }).ingredientUsed;
     const used = ingredients.map(ingredient => select(ingredient, key));
     const required = new Map<string, number>();
-    for (const ingredient of used) {
-      const count = (required.get(ingredient) ?? 0) + batches;
-      if (!(count <= this.ingredient(ingredient))) return null;
-      required.set(ingredient, count);
-    }
+    for (const ingredient of used) required.set(ingredient, (required.get(ingredient) ?? 0) + batches);
+    for (const [ingredient, count] of required) if (!(count <= this.ingredient(ingredient))) return null;
     return used;
   }
 }

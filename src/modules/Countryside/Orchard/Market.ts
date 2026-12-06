@@ -36,9 +36,7 @@ export default class Market {
     if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Regular' || !this.canMeetRegular || !V.per_npc?.deadwood_orchard_regular) return false;
     const item = this.regularStock.find(item => item.type === type);
     if (!item) return false;
-    const price = setup.foodstuff[type]?.shop?.sell_price;
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return false;
-    const income = Math.round(price) * 5;
+    const income = item.retail * 5;
     V.foodstuff[type].amount -= 5;
     state.regular_day = Time.days;
     state.regular_visits++;
@@ -61,7 +59,7 @@ export default class Market {
       const balance = this.orchard.inventory.balance(type, day);
       const price = setup.foodstuff[type]?.shop?.sell_price;
       if (balance.amount < 1 || typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
-      return [{ type, price: Math.max(1, Math.floor(price * trade.bulk_price_multiplier)), ...balance }];
+      return [{ type, retail: Math.round(price), price: Math.max(1, Math.floor(price * trade.bulk_price_multiplier)), ...balance }];
     });
   }
 
@@ -131,7 +129,7 @@ export default class Market {
       this.record(item.type, item.amount, item.price * item.amount, 'haul', day);
     }
     finance.creditBankPennies(income);
-    state.haul_expenses = (state.haul_expenses ?? 0) + this.haulFee;
+    state.haul_expenses += this.haulFee;
     return { amount: cargo.reduce((total, item) => total + item.amount, 0), income };
   }
 }
