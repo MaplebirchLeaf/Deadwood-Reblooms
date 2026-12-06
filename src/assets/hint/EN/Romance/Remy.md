@@ -5,7 +5,7 @@ With Romance enabled, build a relationship with Remy through the riding school o
 - **How to begin**: Choose **Approach Remy** at the <span class="blue">riding school</span> during the day (avoid closing, combat and emergencies). After **<span class="gold">3</span>** ordinary conversations, Remy <span class="green">joins Important People on Social</span>; you can also swap numbers while talking.
 - **Daily chat and gifts**: Have one ordinary conversation daily on teaching or care (confronting farm conflict, the mask or captivity does not count), and gift one stocked dish or surplus fruit (Remy likes scones; with Orchard enabled, only surplus after reserves and orders counts).
 - **Time alone**: After **<span class="gold">3</span>** conversations and **<span class="gold">20</span>** affection, arrive early to spend time alone (tea indoors, or a fence walk outside winter without rain or snow).
-- **Dating**: After at least **<span class="gold">5</span>** conversations, **<span class="gold">2</span>** dates and **<span class="gold">30</span>** affection, discuss dating explicitly to <span class="pink">select Remy on Attitudes</span>. Once familiar, you can rest, check tack, review lessons or share a pasture picnic.
+- **Dating**: After **<span class="gold">5</span>** conversations and **<span class="gold">2</span>** dates, with **<span class="gold">30</span>** affection, you can ask Remy to be your partner. Once familiar, you can rest, check tack, review lessons or share a pasture picnic.
 
 **Estate visits and telling Alex**
 

@@ -12,10 +12,12 @@ interface PropertyFloor {
 export interface Property {
   id: PropertyId;
   street: string;
+  transport_point?: string;
   street_name: LocalizedText;
   tenure?: 'company';
   location?: string;
   price: number;
+  restoration_days?: number;
   weekly_rent_percent: number;
   resident_capacity: number;
   guest_rooms?: number;
@@ -30,7 +32,7 @@ export interface Property {
   floors: PropertyFloor[];
   rooms: Record<'bedroom' | 'bathroom' | 'kitchen' | 'outdoor', number> & Partial<Record<'desk' | 'guest' | 'balcony', number>>;
   extensions: {
-    id: 'lounge' | 'study' | 'pool' | 'pool_heating' | 'garage' | 'wine_cellar' | 'cinema' | 'reception' | 'staff_room';
+    id: 'lounge' | 'study' | 'pool' | 'pool_heating' | 'garage' | 'wine_cellar' | 'cinema' | 'reception' | 'staff_room' | 'greenhouse';
     icon: string;
     floor: number;
     access: 'sitting' | 'landing' | 'bedroom' | 'outdoor' | 'lounge';
@@ -77,6 +79,7 @@ export default class PropertyCatalog {
         typeof property.price !== 'number' ||
         !Number.isSafeInteger(property.price) ||
         (property.tenure === 'company' ? property.price !== 0 : property.price <= 0) ||
+        (property.restoration_days !== undefined && (!Number.isSafeInteger(property.restoration_days) || property.restoration_days <= 0)) ||
         typeof property.weekly_rent_percent !== 'number' ||
         !Number.isFinite(property.weekly_rent_percent) ||
         (property.tenure === 'company' ? property.weekly_rent_percent !== 0 : property.weekly_rent_percent <= 0) ||
@@ -100,7 +103,7 @@ export default class PropertyCatalog {
         new Set(property.extensions.map(extension => extension.id)).size !== property.extensions.length ||
         property.extensions.some(
           extension =>
-            !['lounge', 'study', 'pool', 'pool_heating', 'garage', 'wine_cellar', 'cinema', 'reception', 'staff_room'].includes(extension.id) ||
+            !['lounge', 'study', 'pool', 'pool_heating', 'garage', 'wine_cellar', 'cinema', 'reception', 'staff_room', 'greenhouse'].includes(extension.id) ||
             typeof extension.icon !== 'string' ||
             !/^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:png|gif)$/.test(extension.icon) ||
             !Number.isInteger(extension.floor) ||

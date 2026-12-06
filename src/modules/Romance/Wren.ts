@@ -24,16 +24,29 @@ export default class Wren extends Courtship {
     });
   }
 
-  private get onJob(): boolean {
-    return !!this.core.get('StreetLife')?.heist.wrenAway || (!!V.wrenHeist && !V.wrenHeistDance?.attended && Time.hour >= 19 && Time.hour < 21);
-  }
-
-  private get pubHours(): boolean {
-    return !!V.smuggler_pub_wren && [1, 7].includes(Time.weekDay) && Time.dayState === 'dusk';
+  public static shift(core: typeof maplebirch, address?: string): 'away' | 'busy' | 'pub' | 'casino' | 'sluice' | 'home' | 'docks' | 'free' {
+    const heist = core.get('StreetLife')?.heist;
+    if (heist?.wrenAway || V.location === 'prison') return 'away';
+    const casino = core.get('LifeSimulation')?.casino;
+    const job = heist?.house.state;
+    // 庄园牌局按进门触发，赌馆的私局则能延续到午夜以后。
+    if (V.passage.startsWith('Estate Cards ') || V.passage.startsWith('Wren Heist ') || heist?.inAction) return 'busy';
+    if ((job?.stage === 'table' || job?.stage === 'boxes') && job.night === casino?.night) return 'busy';
+    if (V.wrenHeist && !V.wrenHeistDance?.attended && Time.hour >= 19 && Time.hour < 21) return 'busy';
+    if (V.smuggler_pub_wren && [1, 7].includes(Time.weekDay) && Time.dayState === 'dusk') return 'pub';
+    if (casino?.wrenExpected) return 'casino';
+    if (Time.hour >= 22 || Time.hour < 7) {
+      const estate = core.get('Finance')?.realEstate;
+      const home = address ?? estate?.residents.address('Wren')?.id;
+      if (home && estate?.canVisit(home)) return home === 'sluice' ? 'sluice' : 'home';
+    }
+    const wren = core.get('Romance')?.wren;
+    if (wren?.ready && wren.state?.together && wren.state.docks_day !== Time.days && ['dusk', 'night'].includes(Time.dayState) && V.exposed <= 0) return 'docks';
+    return 'free';
   }
 
   protected get here(): boolean {
-    return V.location === 'underground' && this.pubHours && !this.onJob;
+    return V.location === 'underground' && Wren.shift(this.core) === 'pub';
   }
 
   public get workKnown(): boolean {
@@ -55,17 +68,7 @@ export default class Wren extends Courtship {
   }
 
   public get atDocks(): boolean {
-    return (
-      this.ready &&
-      this.state?.together === true &&
-      V.location === 'docks' &&
-      ['dusk', 'night'].includes(Time.dayState) &&
-      V.exposed <= 0 &&
-      !this.onJob &&
-      !this.pubHours &&
-      !this.core.get('LifeSimulation')?.casino.wrenExpected &&
-      this.state.docks_day !== Time.days
-    );
+    return V.location === 'docks' && Wren.shift(this.core) === 'docks';
   }
 
   public visitDocks(): boolean {
@@ -89,6 +92,10 @@ export default class Wren extends Courtship {
     return this.available && !V.DeadwoodReblooms.daily.wren.talk;
   }
 
+  public get ace(): boolean {
+    return !!this.state?.together && !!this.state.followup && C.npc.Wren?.init === 1 && C.npc.Wren.trust >= this.minTrust!;
+  }
+
   public preference(type: string): 'favourite' | 'beef_wellington' | 'alcohol' | 'sweet' | 'spicy' | 'drink' | 'ordinary' {
     if (type === 'sausage_roll') return 'favourite';
     if (type === 'beef_wellington') return 'beef_wellington';
@@ -102,11 +109,12 @@ export default class Wren extends Courtship {
   public talk(): boolean {
     if (this.core.passage.title !== 'Deadwood Reblooms Wren Talk' || !this.canTalk) return false;
     V.DeadwoodReblooms.daily.wren.talk = true;
+    if (this.ace) window.statChange.stress(-4);
     return true;
   }
 
-  public changeTrust(delta: number): void {
+  public changeTrust(delta: number, job = false): void {
     const wren = C.npc.Wren;
-    if (wren?.init === 1) wren.trust = Math.clamp(wren.trust + delta, -100, 300);
+    if (wren?.init === 1) wren.trust = Math.clamp(wren.trust + delta + (job && delta > 0 && this.ace ? 2 : 0), -100, 300);
   }
 }

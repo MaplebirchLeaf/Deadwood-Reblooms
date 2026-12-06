@@ -11,6 +11,7 @@ export interface Security {
   listedShares: number;
   volatility: number;
   weeklyDividendRate: number;
+  issuer?: true;
 }
 
 type MarketState = FinanceState['market'];
@@ -91,7 +92,7 @@ export default class Securities {
     const supply = Securities.supply(finance, securities);
     for (const item of securities) {
       // 私人合伙的旧挂牌记录只保留退出，不再生成增发、回购或流通调整。
-      if (item.symbol === 'ALF' || item.symbol === 'RDS') continue;
+      if (item.symbol === 'ALF' || item.symbol === 'RDS' || item.issuer) continue;
       if (CompanyEvents.hash(`capital:${item.symbol}`, day, market.seed) / 0x100000000 >= terms.capital_chance) continue;
       const event = (['share_issue', 'share_buyback', 'share_release', 'share_lockup'] as const)[CompanyEvents.hash(`capital-event:${item.symbol}`, day, market.seed) % 4];
       const held = Securities.settled(finance, 'AVY', day);

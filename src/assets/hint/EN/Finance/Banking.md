@@ -19,7 +19,7 @@ Apply separately for a free <span class="teal">debit card</span> (supported shop
 | Premier      | ≥30 days, <span class="gold">£25,000</span> peak net balance, clean credit | <span class="gold">£15,000</span> | <span class="gold">£50,000</span> | <span class="gold">£10,000</span> |
 
 - **Deposits & credit cards**: Savings pay **<span class="green">0.14%</span>** weekly, while credit cards charge **<span class="red">2.1%</span>** weekly (billed every 7 days; <span class="red">late bills add £10 and block cards</span>).
-- **Personal loans & reserves**: Hold one personal loan at a time (7/14/30 days at **<span class="gold">1.05% / 1.4% / 1.75%</span>** weekly) and use **Reserve for bills** to ring-fence the next 7 days' dues.
+- **Personal loans & reserves**: Hold one personal loan at a time. The base weekly rates are **<span class="gold">1.05% / 1.4% / 1.75%</span>** for 7/14/30 days. Directors with up-to-date payments qualify for a discount, and the bank quotes the best rate available to you. **Reserve for bills** sets aside the next 7 days' dues.
 - **Share-pledged loans**: Pledge settled ordinary shares (not on sell orders) for a 30-day loan up to half their post-fee value while keeping dividends and votes. Two missed instalments sell only enough whole shares to cover the debt.
 
 **Shares, financing and futures**
@@ -39,7 +39,7 @@ Long positions profit on rises, and short positions profit on falls (use **Check
 **Market moves, Financial Daily and recovery debt**
 
 - **Markets & Financial Daily**: Quotes react to the farm, Ocean Breeze Cafe, Niki's Photo Studio, Avery's company, Robin's shop, and CSN/SCB/HSF, with weekly dividends on some shares. Read from street sellers (**<span class="blue">06:00–12:00</span>**, <span class="gold">£1</span>), the securities area, or the orphanage loft, and reread under **Mod statistics → Financial records**.
-- **Business loans & collection**: Allocate business loans to the drinks shop, farm, or a paid-up factory (repaid personally). Two insufficient personal-loan or credit payments send debt to **<span class="red">14-day</span>** collection, <span class="red">risking Bailey intercepting you on High Street</span>.
+- **Business loans & collection**: Borrow for the drinks shop, farm, or a paid-up factory and repay it yourself. Chief executives can borrow more for their factories and pay less commission on the portion of ordinary share trades above £10,000. Two insufficient personal-loan or credit payments send debt to **<span class="red">14-day</span>** collection, <span class="red">risking Bailey intercepting you on High Street</span>.
 
 **Adrian and management promotion**
 

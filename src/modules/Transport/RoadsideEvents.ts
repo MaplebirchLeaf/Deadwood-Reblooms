@@ -84,7 +84,7 @@ export default class RoadsideEvents {
     if (destination.startsWith('home:')) {
       const property = this.transport.core.get('Finance')?.realEstate.config(destination.slice(5));
       if (!property) return;
-      destination = property.street === 'Office Lobby' ? 'high' : (this.transport.catalog.point(property.street) ?? destination);
+      destination = this.transport.catalog.homePoint(property) ?? destination;
     }
     const country = [from, destination].some(point => point === 'farmland' || /^farmroad[1-6]$/.test(point));
     const town = this.transport.catalog.routes.some(route => route.id === destination && route.terrain === 'road');

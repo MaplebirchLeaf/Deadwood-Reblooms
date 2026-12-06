@@ -53,7 +53,7 @@ export interface BirdTowerState {
     kept: number;
     /** 回巢提示：0 无、1 小鹰的纪念品、2 玩家带走的古董。 */
     hint: number;
-    /** 玩家亲手带走了博物馆的古董；留给孩子的纪念品不占用这条记录。 */
+    /** 玩家亲手带走了博物馆的古董，留给孩子的纪念品不占用这条记录。 */
     taken?: true;
     /** 留给小鹰的选择已经记入本次战利品。 */
     gifted?: true;

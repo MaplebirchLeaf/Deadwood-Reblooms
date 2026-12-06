@@ -51,6 +51,18 @@
       <</capture>>
     <</for>>
   <</if>>
+  <<if maplebirch.get('Finance').company.executive>>
+    <<numberStepper `lanSwitch('Operating account', '企业经营账户')` $Finance.company.operations.cash {
+      activeButtons:['single', 'double', 'triple'], step:1000, min:0, max:10000000000, colorArr:['--yellow'], percentage:false,
+      valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
+      callback:value => {
+        const company = maplebirch.get('Finance')?.company;
+        if (!company?.executive) return;
+        V.moneyStats.cheats.earned += value - company.operations.state.cash;
+        company.operations.state.cash = value;
+      }
+    }>>
+  <</if>>
   <<if maplebirch.get('Finance').industry.owned.length>>
     <br><span class='gold'><<lanSwitch 'Factories' '工厂'>></span><br>
     <<for $_cheat_factory range maplebirch.get('Finance').industry.owned>>

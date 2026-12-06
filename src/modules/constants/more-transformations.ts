@@ -54,6 +54,7 @@ export interface MoreTransformationsState {
     bound: boolean;
     returns: number;
     appraised: boolean;
+    survey: 'sketched' | 'filed' | null;
     together: boolean;
     voyage: boolean;
     origin: string;

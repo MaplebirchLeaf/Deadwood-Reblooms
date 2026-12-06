@@ -11,7 +11,7 @@
     <<set $_hours to _args[0] / 3600>>
     <<stress `-$stressmax * 0.02 * $_hours` 1>>
     <<tiredness `-C.tiredness.max * 0.04 * $_hours / 20`>>
-    <<psyche-rest 0 `40 * $_hours`>>
+    <<psyche-rest `2 * $_hours` `40 * $_hours`>>
   <</silently>>
 <</widget>>
 
@@ -39,6 +39,7 @@
 
 <<widget 'deadwood-reblooms-ascension-terms-room'>>
   <<deadwood-reblooms-avery-ceremony-header>><<deadwood-reblooms-ascension-header>>
+  <<set _temple_vow to $player.virginity.temple and ($templePromised or $Romance?.robin?.temple?.temple_promised)>>
   <<language>>
     <<option 'EN'>>
       The lift opens onto the upper room. Red moonlight fills it through the skylight. The elk-masked guests kneel around a table.
@@ -115,10 +116,19 @@
       哈珀打开盒子。许愿石在月光中闪烁，<<nnpc_he 'Harper'>>把盒子递到你够得着的地方。
       “说出你的回答。开始之前。”
   <</language>><br><br>
-  <<templeicon>><<lanLink ['Accept the terms', '接受这些条件'] 'Skyscraper Party 14'>>
-    <<run maplebirch.get('Finance').company.ascension.accept()>>
-  <</lanLink>><br>
-  <<refuseicon>><<lanLink ['Withdraw your terms', '撤回要求，照旧参与'] 'Skyscraper Party 13'>>
+  <<if _ascension.cursed>>
+    <<lanSwitch 'You touch your wrist. Still no pulse. There is a debt you must settle before you take on another.' '你摸了摸手腕，依旧没有脉搏。旧债还没了结，不能再欠一笔。'>><br><br>
+  <<elseif !_ascension.steady>>
+    <<lanSwitch 'You try to count the stones in the box. You keep losing track.' '你试着数清盒里的石头，却总数到一半就忘了数到哪儿。'>><br><br>
+  <<elseif _ascension.backing>>
+    <<if _temple_vow>>
+      <<lanSwitch 'You remember how the temple went quiet when you took your vow. No one in this room asks what you promised.' '你想起许诺时神殿里的安静。这里没人问你曾答应过什么。'>><br><br>
+    <</if>>
+    <<templeicon>><<lanLink [_temple_vow ? 'Accept anyway' : 'Accept the terms', _temple_vow ? '还是接受条件' : '接受这些条件']>>
+      <<if maplebirch.get('Finance').company.ascension.accept()>><<goto 'Skyscraper Party 14'>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<refuseicon>><<lanLink [_temple_vow ? 'Keep to your vow and withdraw' : 'Withdraw your terms', _temple_vow ? '恪守誓约，撤回要求' : '撤回要求，照旧参与'] 'Skyscraper Party 13'>>
     <<run maplebirch.get('Finance').company.ascension.withdraw()>>
   <</lanLink>><br>
 <</widget>>
@@ -210,6 +220,8 @@
     <<socialiseicon 'ask'>><<lanLink ['Tell Jordan about the tower (0:10)', '向约旦讲述塔楼里的事 (0:10)'] 'Deadwood Reblooms Company Ascension Jordan'>>
       <<if maplebirch.get('Finance').company.ascension.tellJordan()>><<pass 10>><</if>>
     <</lanLink>><br>
+  <<elseif _ascension.canLeaveAccount>>
+    <<socialiseicon 'ask'>><<lanLink ['Speak to Jordan about your account', '问约旦如何处置那份记录'] 'Deadwood Reblooms Company Ascension Jordan'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -606,6 +618,13 @@
   <<getouticon>><<lanLink ['Step away', '走开'] 'Temple'>><<endevent>><</lanLink>><<exit>>
 <</if>>
 <<npc Jordan>><<person1>>
+<<if _ascension_state.jordan_account>>
+  <<if _ascension_state.jordan_account is 'recorded'>>
+    <<lanSwitch 'Jordan leaves a space for your signature. “Read it first. If I have put anything in that you did not say, strike it out.”' '约旦在纸尾留出一处空白。“先读一遍。要是我写进了你没说过的话，就划掉。”'>><<ggrace>>
+  <<else>>
+    <<lanSwitch 'Jordan puts the pen down. For a while you both listen to footsteps passing the door. “You can come back and sit here whenever you need.”' '约旦放下笔。你们坐了一会儿，听着脚步声从门外经过。“往后想找个地方坐坐，就来这里。”'>>
+  <</if>><br><br>
+<<else>>
 <<language>>
   <<option 'EN'>>
     Jordan listens while you describe the tower, the red light, and the wound that nobody can see.
@@ -652,4 +671,18 @@
       约旦看向祈祷室的门。“那些也可以告诉我。慢慢说。”<<He>>把另一张软垫挪近，等着你想好从哪里讲起。
     <</if>>
 <</language>><br><br>
+  <<if _ascension.canLeaveAccount>>
+    <<lanSwitch 'Jordan leaves a blank sheet between you. “I can write down what you saw. If I keep it here, someone may ask to read it.”' '约旦在你们之间放了一张白纸。“我可以记下你看见的事。留在这里，就可能有人来问我要。”'>><br><br>
+    <<icon 'temple/duties-book.png'>><<lanLink ['Sign an account of the ritual', '在仪式记录上署名'] 'Deadwood Reblooms Company Ascension Jordan'>>
+      <<if maplebirch.get('Finance').company.ascension.canLeaveAccount>>
+        <<set $Finance.company.ascension.jordan_account to 'recorded'>><<grace 4>>
+      <</if>>
+    <</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Keep this between you and Jordan', '把这件事留在你和约旦之间'] 'Deadwood Reblooms Company Ascension Jordan'>>
+      <<if maplebirch.get('Finance').company.ascension.canLeaveAccount>>
+        <<set $Finance.company.ascension.jordan_account to 'private'>><<psyche-rest 5 70>>
+      <</if>>
+    <</lanLink>><br><br>
+  <</if>>
+<</if>>
 <<getouticon>><<lanLink ['Step away', '走开'] 'Temple'>><<endevent>><</lanLink>><br>

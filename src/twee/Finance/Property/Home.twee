@@ -21,6 +21,7 @@
   <<if _home_outing_return>><<npcincr _home_outing_return 'love' 1>><</if>>
   <<run _home_estate.life.arrive()>>
   <<= lanSwitch(_property.floors[0].description.EN, _property.floors[0].description.CN)>><br><br>
+  <<if !_home_estate.facilities.some(room => room.id === 'lounge')>><<deadwood-reblooms-room-furniture 'sitting'>><</if>>
   <<if Weather.precipitation is 'rain'>>
     <<lanSwitch 'With the door shut behind you, the rain is a softer sound against the windows.' '关上身后的门，雨声隔在窗外，轻了许多。'>><br><br>
   <<elseif Time.dayState is 'night' and !maplebirch.get('Finance').realEstate.rural.home(_property.id)>>
@@ -245,81 +246,26 @@
   <<if _property.floors.length gt 1>>
     <<stairsicon 'up'>><<lanLink ["Go up (0:01)", "上楼 (0:01)"] 'Deadwood Reblooms Property Landing'>><<run maplebirch.get("Finance").realEstate.setFloor(2)>><<pass 1>><</lanLink>><br>
   <</if>>
+  <<if maplebirch.get('Transport')>><<deadwood-reblooms-transport-entry>><</if>>
   <br>
-  <<deadwood-reblooms-property-street-icon _property.id>><<lanLink ['Leave', '离开'] `_property.id === 'lakeside' && maplebirch.get('LifeSimulation') ? 'Deadwood Reblooms Forest Lake Manor' : _property.street`>><<pass 2>><</lanLink>>
+  <<if _property.id is 'lakeside' and (maplebirch.get('LifeSimulation') or maplebirch.get('Transport'))>>
+    <<getouticon>><<deadwood-reblooms-lakeside-walk `['Out to the gate (0:02)', '走到铁门外 (0:02)']` 'Deadwood Reblooms Forest Lake Manor' 2>>
+  <<else>>
+    <<deadwood-reblooms-property-street-icon _property.id>><<lanLink ['Leave', '离开'] _property.street>><<pass 2>><</lanLink>>
+  <</if>>
 <</if>>
 
-:: Deadwood Reblooms Property Invite Robin
-<<effects>><<npc Robin>><<person1>>
-<<deadwood-reblooms-property-invitation 'Robin' 'Robin Options' 'Deadwood Reblooms Property Invite Robin'>>
-
-:: Deadwood Reblooms Property Invite Robin History
-<<effects>><<npc Robin>><<person1>>
-<<deadwood-reblooms-property-invitation 'Robin' 'History Classroom' 'Deadwood Reblooms Property Invite Robin History'>>
-
-:: Deadwood Reblooms Property Invite Robin Lesson
-<<effects>><<npc Robin>><<person1>>
-<<deadwood-reblooms-property-invitation 'Robin' 'History Lesson' 'Deadwood Reblooms Property Invite Robin Lesson'>>
-
-:: Deadwood Reblooms Property Invite Whitney
-<<effects>><<npc Whitney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Whitney' 'Whitney Home Enter' 'Deadwood Reblooms Property Invite Whitney'>>
-
-:: Deadwood Reblooms Property Invite Whitney Maths
-<<effects>><<npc Whitney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Whitney' 'Maths Lesson' 'Deadwood Reblooms Property Invite Whitney Maths'>>
-
-:: Deadwood Reblooms Property Invite Kylar
-<<effects>><<npc Kylar>><<person1>>
-<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Library' 'Deadwood Reblooms Property Invite Kylar'>>
-
-:: Deadwood Reblooms Property Invite Kylar Courtyard
-<<effects>><<npc Kylar>><<person1>>
-<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Courtyard' 'Deadwood Reblooms Property Invite Kylar Courtyard'>>
-
-:: Deadwood Reblooms Property Invite Kylar Park
-<<effects>><<npc Kylar>><<person1>>
-<<deadwood-reblooms-property-invitation 'Kylar' 'Kylar Park' 'Deadwood Reblooms Property Invite Kylar Park'>>
-
-:: Deadwood Reblooms Property Invite Kylar English
-<<effects>><<npc Kylar>><<person1>>
-<<deadwood-reblooms-property-invitation 'Kylar' 'English Classroom' 'Deadwood Reblooms Property Invite Kylar English'>>
-
-:: Deadwood Reblooms Property Invite Kylar Lesson
-<<effects>><<npc Kylar>><<person1>>
-<<deadwood-reblooms-property-invitation 'Kylar' 'English Lesson' 'Deadwood Reblooms Property Invite Kylar Lesson'>>
-
-:: Deadwood Reblooms Property Invite Sydney
-<<effects>><<npc Sydney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Sydney' 'Temple Sydney' 'Deadwood Reblooms Property Invite Sydney'>>
-
-:: Deadwood Reblooms Property Invite Sydney Library
-<<effects>><<npc Sydney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Sydney' 'Library Rental Counter' 'Deadwood Reblooms Property Invite Sydney Library'>>
-
-:: Deadwood Reblooms Property Invite Sydney English
-<<effects>><<npc Sydney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Sydney' 'English Classroom' 'Deadwood Reblooms Property Invite Sydney English'>>
-
-:: Deadwood Reblooms Property Invite Sydney Science
-<<effects>><<npc Sydney>><<person1>>
-<<deadwood-reblooms-property-invitation 'Sydney' 'Science Lesson' 'Deadwood Reblooms Property Invite Sydney Science'>>
-
-:: Deadwood Reblooms Property Invite Mason
-<<effects>><<npc Mason>><<person1>>
-<<deadwood-reblooms-property-invitation 'Mason' 'Mason Pond' 'Deadwood Reblooms Property Invite Mason'>>
-
-:: Deadwood Reblooms Property Invite Wren
-<<effects>><<npc Wren>><<person1>>
-<<deadwood-reblooms-property-invitation 'Wren' 'Smuggler Pub Wren' 'Deadwood Reblooms Property Invite Wren'>>
-
-:: Deadwood Reblooms Property Invite Avery
-<<effects>><<npc Avery>><<person1>>
-<<deadwood-reblooms-property-invitation 'Avery' 'Deadwood Reblooms Company Avery' 'Deadwood Reblooms Property Invite Avery'>>
-
-:: Deadwood Reblooms Property Invite Avery Date
-<<effects>><<npc Avery>><<person1>>
-<<deadwood-reblooms-property-invitation 'Avery' 'Avery Date Order' 'Deadwood Reblooms Property Invite Avery Date'>>
+:: Deadwood Reblooms Property Invitation
+<<effects>>
+<<set _invitation to $Finance?.real_estate?.invitation>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] `_invitation?.origin ?? 'Bedroom'`>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !maplebirch.get('Finance') or !_invitation or !C.npc[_invitation.name]>>
+  <<getouticon>><<lanLink ['Back', '返回'] `_invitation?.origin ?? 'Bedroom'`>><</lanLink>><<exit>>
+<</if>>
+<<npc _invitation.name>><<person1>>
+<<deadwood-reblooms-property-invitation _invitation.name _invitation.origin>>
 
 :: Deadwood Reblooms Property Evening Together
 <<set _property to maplebirch.get("Finance").realEstate.current>>

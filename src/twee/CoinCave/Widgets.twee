@@ -4,6 +4,7 @@
   <<set _coin_cave to $MoreTransformations?.treasure>>
   <<set _coin_ready to !!maplebirch.get('MoreTransformations') and !!_coin_cave and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
   <<set _coin_insight to maplebirch.get('Resolve')?.active and $Resolve.mood lte -(currentSkillValue('history') gte 500 ? 200 : 400)>>
+  <<set _coin_delver to _coin_cave?.returns gt 0 and !_coin_cave.bound>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-coin-cave-discover'>>
@@ -54,11 +55,11 @@
       <<if maplebirch.get('DeadwoodReblooms').rng lte _coin_cave.torch + currentSkillValue('skulduggery') / 25 + 25 * (maplebirch.get('Resolve')?.alertness ?? 0)>>
         <<set _coin_cave.scene to 'trap_seen'>>
       <<else>>
-        <<set _coin_cave.scene to 'trip'>><<pain 4>><<stress 6>>
+        <<set _coin_cave.scene to 'trip'>><<pain 4>><<stress `_coin_delver ? 4 : 6`>>
       <</if>>
     <<elseif $_cave_roll is 3>>
-      <<set _coin_cave.scene to 'whispers'>><<stress 2>>
-      <<dread `_coin_cave.torch lt 20 ? 80 : 40`>>
+      <<set _coin_cave.scene to 'whispers'>><<stress `_coin_delver ? 1 : 2`>>
+      <<dread `(_coin_cave.torch < 20 ? 80 : 40) * (_coin_delver ? 0.75 : 1)`>>
     <<elseif $_cave_roll is 4>>
       <<set _coin_cave.scene to _coin_cave.together ? 'captain' : 'tracks'>>
     <</if>>

@@ -1,0 +1,56 @@
+:: Deadwood Reblooms Transport Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-transport'>>
+  <<set _debug_transport to maplebirch.get('Transport')>>
+  <<if !_debug_transport or !$Transport or $Transport.trip or $Transport.commute or $Transport.school.exam or _debug_transport.taxi.active>>
+    <<deadwood-reblooms-debug-blocked>><<exit>>
+  <</if>>
+  <<set $id to Math.max($id ?? 0, 1)>>
+  <<if _args[0] is 'cab-ride'>>
+    <<set _debug_phone to maplebirch.get('Equipment')?.phone>>
+    <<if !_debug_phone or maplebirch.get('Finance')?.realEstate.outings.travelling or maplebirch.get('StreetLife')?.bounties.state.active?.stage is 'escort'>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<set _debug_phone.state.owned to true, $money to Math.max($money, 5000), $eventskip to 1, _debug_target to 'Domus Street'>>
+  <<elseif _args[0] is 'road-test'>>
+    <<if $Transport.school.motor_vehicle.licensed or $Transport.school.attempt>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<deadwood-reblooms-debug-workday>>
+    <<set _debug_school to _debug_transport.school, $Transport.school.category to 'motor_vehicle'>>
+    <<if !_debug_school.practicalWeather>><<run Weather.set('clear', true, 3600)>><</if>>
+    <<set $Transport.school.provisional.issued to true, _debug_school.record.theory to true>>
+    <<set _debug_school.record.practice to Math.max(_debug_school.record.practice, _debug_school.requirements.practice),
+      $Transport.driving to Math.max($Transport.driving, _debug_school.requirements.driving), $money to Math.max($money, _debug_school.terms.test_fee)>>
+    <<set _debug_target to 'Deadwood Reblooms Transport School'>>
+  <<elseif _args[0] is 'motor-renewal'>>
+    <<set _debug_insurance to maplebirch.get('Finance')?.insurance>>
+    <<set _debug_scooter to $Transport.vehicles.find(vehicle => vehicle.model === 'scooter')>>
+    <<if !_debug_insurance or (_debug_scooter and (_debug_scooter.stolen or $Finance.insurance.motor[_debug_scooter.id]))>>
+      <<deadwood-reblooms-debug-blocked>><<exit>>
+    <</if>>
+    <<if !maplebirch.get('Finance').open>><<deadwood-reblooms-debug-workday>><</if>>
+    <<set _debug_day to Math.floor(Time.days)>>
+    <<if !_debug_scooter>>
+      <<set _debug_scooter to { id: $Transport.next_id++, model: 'scooter', point: 'harvest', garage: null,
+        condition: 85, fuel: 4, upkeep_day: _debug_day }>>
+      <<run $Transport.vehicles.push(_debug_scooter)>>
+    <</if>>
+    <<set $Finance.insurance.motor[_debug_scooter.id] to {
+      liability: [{ start_day: _debug_day + 1 - _debug_insurance.terms.term_days, end_day: _debug_day + 1, paid: 0 }],
+      damage: [], losses: []
+    }>>
+    <<set $money to Math.max($money, _debug_insurance.motor.premium(_debug_scooter, 'liability')), $Finance.insurance.motor_vehicle to null, $Finance.last_result to null>>
+    <<set _debug_target to 'Deadwood Reblooms Motor Insurance'>>
+  <<else>>
+    <<set _debug_bike to $Transport.vehicles.find(vehicle => vehicle.model === 'trail_motorcycle')>>
+    <<if _debug_bike and (_debug_bike.point isnot 'moor:0' or _debug_bike.garage or _debug_bike.stolen)>>
+      <<deadwood-reblooms-debug-blocked>><<exit>>
+    <</if>>
+    <<if !_debug_bike>>
+      <<set _debug_bike to { id: $Transport.next_id++, model: 'trail_motorcycle', point: 'moor:0', garage: null,
+        condition: 100, fuel: 8, upkeep_day: Math.floor(Time.days) }>>
+      <<run $Transport.vehicles.push(_debug_bike)>>
+    <</if>>
+    <<set $Transport.school.motorcycle.licensed to true, $Transport.selected to _debug_bike.id, $Transport.origin to 'moor:0', $Transport.return_passage to 'Moor'>>
+    <<set $moor to 0, $location to 'moor', $outside to 1>>
+    <<run Weather.set('clear', true, 3600)>>
+    <<set _debug_target to 'Deadwood Reblooms Transport Menu'>>
+  <</if>>
+<</widget>>

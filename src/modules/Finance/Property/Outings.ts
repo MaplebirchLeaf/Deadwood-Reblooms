@@ -292,7 +292,7 @@ export default class PropertyOutings {
     if (activity === 'meal' && !this.cafeOpen) return false;
     const property = this.estate.current;
     const transport = this.core.get('Transport');
-    const from = property?.street === 'Office Lobby' ? 'high' : property && Catalog.point(property.street);
+    const from = property && Catalog.homePoint(property);
     const distance = from ? Catalog.distance(from, activity === 'meal' ? 'cliff' : 'high') : null;
     if (!property || !transport || distance === null) return false;
     return transport.state.vehicles.some(vehicle => {
@@ -407,10 +407,10 @@ export default class PropertyOutings {
     if (!['Deadwood Reblooms Property Garage', 'Deadwood Reblooms Transport Menu'].includes(V.passage)) return false;
     const transport = this.core.get('Transport');
     const property = this.estate.config(id);
-    if (!transport || !property) return false;
-    if (transport.atGarage) return this.estate.current?.id === id;
-    const street = property.street === 'Office Lobby' ? 'High Street' : property.street;
-    return V.passage === 'Deadwood Reblooms Transport Menu' && !transport.state.shop && transport.state.return_passage === street && transport.point === Catalog.point(street);
+    if (!transport || !property || !this.estate.canVisit(id)) return false;
+    if (transport.departureHome?.id === id) return true;
+    const point = Catalog.homePoint(property);
+    return !!point && V.passage === 'Deadwood Reblooms Transport Menu' && !transport.state.shop && transport.state.return_passage === Catalog.passage(point) && transport.point === point;
   }
 
   public get departureCars() {
@@ -616,7 +616,7 @@ export default class PropertyOutings {
     const transport = this.core.get('Transport');
     if (!transport?.model || !transport.vehicle) return false;
     const property = this.estate.config(plan.property);
-    const point = property?.street === 'Office Lobby' ? 'high' : property && Catalog.point(property.street);
+    const point = property && Catalog.homePoint(property);
     const distance = point ? Catalog.distance(transport.vehicle.point, point) : null;
     return distance !== null && Time.date.timeStamp + (minutes + transport.travel.minutes(transport.model, distance + 2)) * 60 < this.at(this.day(plan.at), 21);
   }

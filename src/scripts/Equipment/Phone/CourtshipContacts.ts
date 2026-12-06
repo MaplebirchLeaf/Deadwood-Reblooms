@@ -1,4 +1,5 @@
 import Relationships from '../../../modules/DeadwoodReblooms/Relationships';
+import Wren from '../../../modules/Romance/Wren';
 
 export default function CourtshipContacts(core: typeof maplebirch): void {
   const phone = core.get('Equipment')!.phone;
@@ -50,7 +51,6 @@ export default function CourtshipContacts(core: typeof maplebirch): void {
     });
   }
   if (romance || street) {
-    const wrenAtPub = () => (Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk';
     phone.contacts.add({
       Wren: {
         name: '伦恩',
@@ -63,19 +63,29 @@ export default function CourtshipContacts(core: typeof maplebirch): void {
         present: () =>
           V.location === 'underground' &&
           (street?.available ?? (!window.isPregnancyEnding() && V.exposed <= 0)) &&
-          !street?.heist.wrenAway &&
           C.npc.Wren.state === 'active' &&
           (['Smuggler Pub Wren', 'Smuggler Pub Wren Approach'].includes(V.passage) || (!!romance?.wren.state?.story && V.passage === 'Deadwood Reblooms Wren Date Story End')) &&
           V.NPCList[0]?.fullDescription === 'Wren' &&
-          wrenAtPub(),
+          Wren.shift(core) === 'pub',
         reply: topic => {
-          if (C.npc.Wren.state !== 'active' || Time.hour < 9 || Time.hour >= 23 || street?.heist.wrenAway) return;
-          if (topic === 'flirt') return C.npc.Wren.lust >= 40 ? 'backroom' : 'booth';
+          if (C.npc.Wren.state !== 'active') return;
+          let shift = Wren.shift(core);
+          if (shift === 'away' || (shift === 'free' && (Time.hour < 9 || Time.hour >= 23))) return;
+          if (shift === 'casino') {
+            const casino = core.get('LifeSimulation')!.casino;
+            if (!casino.admission || casino.barred) shift = 'busy';
+          }
+          if (shift === 'pub' && V.temple_spear_mission >= 1 && !V.smuggler_pub_zephyr) shift = 'busy';
+          if (shift === 'busy') return !topic || topic === 'pub' ? 'busy' : undefined;
+          if (topic === 'flirt') {
+            if (shift !== 'pub') return 'miss_you';
+            return C.npc.Wren.lust >= 40 ? 'backroom' : 'booth';
+          }
           if (topic === 'off_the_clock') {
             const visit = romance?.wren.state;
             return visit?.followup ? 'paid' : visit?.story === 'private' ? 'quiet' : 'honest';
           }
-          return wrenAtPub() ? 'there' : 'weekend';
+          return shift === 'pub' ? 'there' : shift;
         }
       }
     });

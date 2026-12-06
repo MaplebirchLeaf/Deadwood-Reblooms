@@ -1,0 +1,59 @@
+:: Deadwood Reblooms Company Dividend Widgets [widget]
+
+<<widget 'deadwood-reblooms-company-dividends'>>
+  <<set _dividends to _args[0], _dividend_quote to _dividends.quote, _dividend_next to _dividends.next>>
+  <<set _dividend_minutes to _dividends.state.minutes, _last_dividend to _dividends.state.last_payment>>
+  <<deadwood-reblooms-card 'Profits and dividends' '利润与分红'>>
+    <div class='deadwood-reblooms-finance-summary'>
+      <span><<lanSwitch 'Net cash profit since listing' '挂牌以来已到账净利'>></span><span><<deadwood-reblooms-finance-money _dividend_quote.settled>></span>
+      <span><<lanSwitch 'Profit still in the business' '尚未分配的净利'>></span><span><<deadwood-reblooms-finance-money _dividend_quote.retained>></span>
+      <span><<lanSwitch 'Payroll, bills and working funds to keep' '工资、费用与周转金留存额'>></span><span><<deadwood-reblooms-finance-money _dividend_quote.reserve>></span>
+      <span><<lanSwitch 'Available for the dividend' '本期可分红'>></span><span><<deadwood-reblooms-finance-money _dividend_quote.total>></span>
+      <<if _dividend_quote.per_share gt 0>>
+        <span><<lanSwitch 'Dividend per share' '每股股息'>></span><span><<deadwood-reblooms-finance-money _dividend_quote.per_share>></span>
+      <</if>>
+    </div>
+    <<if !_dividend_quote.covered>>
+      <i class='lblue'><<lanSwitch 'The employees’ director wants the wages, bills and working funds covered before paying a dividend.' '员工董事要求先备足工资、费用和周转金，再发股息。'>></i><br>
+    <</if>>
+    <<if _dividend_minutes>>
+      <<deadwood-reblooms-finance-date _dividend_minutes.day 'date'>> ·
+      <<if _dividend_minutes.motion is 'retain'>>
+        <<lanSwitch 'The board voted to retain the profits.' '董事会表决留存利润。'>>
+      <<elseif _dividend_minutes.fund and _dividend_minutes.trust>>
+        <<lanSwitch 'The board approved the dividend.' '董事会表决通过分红。'>>
+      <<else>>
+        <<lanSwitch 'The dividend motion did not pass.' '分红议案未获通过。'>>
+      <</if>><br>
+    <</if>>
+    <<if _dividends.canMeet>>
+      <<capture _dividend_next>>
+        <<icon 'company/minutes.png'>><<lanLink ['Retain the profit', '留存利润'] $passage>>
+          <<run maplebirch.get('Finance').company.board.dividends.vote('retain', _dividend_next)>>
+        <</lanLink>><br>
+        <<if _dividend_quote.total gt 0>>
+          <<icon 'company/dividend.png'>><<lanLink ['Vote on the dividend', '表决分红'] $passage>>
+            <<run maplebirch.get('Finance').company.board.dividends.vote('dividend', _dividend_next)>>
+          <</lanLink>><br>
+        <</if>>
+      <</capture>>
+    <<elseif !_company.staff.accountant>>
+      <<lanSwitch 'The accountant needs to sign these accounts before the next vote.' '这份账要经在岗会计签字，董事会才能表决。'>><br>
+    <<else>>
+      <<lanSwitch 'Next vote: ' '下次表决：'>><<deadwood-reblooms-finance-date _dividend_next 'date'>><br>
+    <</if>>
+  <</deadwood-reblooms-card>>
+  <<if _last_dividend>>
+    <<deadwood-reblooms-card 'Last dividend' '最近一次分红'>>
+      <<deadwood-reblooms-finance-date _last_dividend.day 'date'>> · <<deadwood-reblooms-finance-money _last_dividend.per_share>> <<lanSwitch 'per share' '每股'>><br>
+      <div class='deadwood-reblooms-finance-summary'>
+        <span><<lanSwitch 'Your founding shares' '你的创始股'>></span><span><<deadwood-reblooms-finance-money _last_dividend.founder>></span>
+        <span><<lanSwitch 'Your settled exchange shares' '你已交割的流通股'>></span><span><<deadwood-reblooms-finance-money _last_dividend.bought>></span>
+        <span><<lanSwitch 'Riverside Fund' '河畔基金'>></span><span><<deadwood-reblooms-finance-money _last_dividend.fund>></span>
+        <span><<lanSwitch 'Employees’ trust' '员工持股信托'>></span><span><<deadwood-reblooms-finance-money _last_dividend.trust>></span>
+        <span><<lanSwitch 'Other public investors' '其他公众股东'>></span><span><<deadwood-reblooms-finance-money _last_dividend.public>></span>
+        <span><<lanSwitch 'Total paid' '合计发放'>></span><span><<deadwood-reblooms-finance-money _last_dividend.total>></span>
+      </div>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</widget>>

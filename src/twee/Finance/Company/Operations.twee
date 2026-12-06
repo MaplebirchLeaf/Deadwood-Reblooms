@@ -1,0 +1,98 @@
+:: Deadwood Reblooms Company Operations
+<<deadwood-reblooms-company-header>>
+<<if !_company.executive or !_company.working>><<deadwood-reblooms-company-return>><<exit>><</if>>
+<<set _industry to maplebirch.get('Finance').industry, _operations to _company.operations>>
+<<set _programme to _operations.state.programme, _transfer to _operations.state.transfer>>
+<<set _operations_plans to _operations.orders.plans>>
+<<set _transfer_names to Object.fromEntries(_industry.terms.sites.map(site => [site.id, maplebirch.t(site.name)]))>>
+<<set _transfer_names.company to lanSwitch('Operating account', '企业经营账户')>>
+<<deadwood-reblooms-finance-operations>>
+<<if _company_state.result is 'operations-clear'>>
+  <span class='green'><<lanSwitch 'The accountant has cleared the factory arrears with company funds.' '会计已用企业资金结清厂房欠款。'>></span><br><br>
+<<elseif _company_state.result is 'operations-unavailable'>>
+  <span class='red'><<lanSwitch 'The figures or available factories have changed. Check the accounts again.' '账面金额或可用厂房有变，请重新核对。'>></span><br><br>
+<</if>>
+<<if ['operations-clear', 'operations-unavailable'].includes(_company_state.result)>><<set _company_state.result to null>><</if>>
+<<if _operations.available or _operations.state.automatic>>
+  <<if _operations.state.automatic>>
+    <<lanSwitch 'Your accountant is managing the office bills and factory reserves.' '办公室账单和各厂的周转金已交给会计打理。'>><br>
+    <<lanLink ['Take back the accounts', '收回账目'] $passage>><<run maplebirch.get('Finance').company.operations.automate(false)>><</lanLink>><br><br>
+  <<else>>
+    <<lanSwitch 'The accountant can pay office rent and wages from company funds and move surplus cash between factories.' '会计可以从经营账户付办公室租金和工资，也能在厂房之间调拨留存线以上的余款。'>><br>
+    <<lanLink ['Let the accountant manage the accounts', '委托会计打理账目'] $passage>><<run maplebirch.get('Finance').company.operations.automate(true)>><</lanLink>><br><br>
+  <</if>>
+<</if>>
+<<set _arrears to _operations.arrears>>
+<<if _arrears>>
+  <<capture _arrears>>
+    <<icon 'finance/bank-withdraw.png'>><<lanLink ['Clear factory arrears', '结清厂房欠款'] $passage>>
+      <<set $Finance.company.result to maplebirch.get('Finance').company.operations.clear(_arrears.total, _arrears.operating) ? 'operations-clear' : 'operations-unavailable'>>
+    <</lanLink>> · <<printmoney _arrears.total>><br>
+  <</capture>>
+  <<if _arrears.operating>><<lanSwitch 'Operating account ' '经营账户 '>><<printmoney _arrears.operating>><<if _arrears.capital>> · <</if>><</if>>
+  <<if _arrears.capital>><<lanSwitch 'Subscription funds ' '募集资金 '>><<printmoney _arrears.capital>><</if>><br><br>
+<</if>>
+<<if _transfer>>
+  <<lanSwitch 'Last transfer: ' '上次调拨：'>><<= _transfer_names[_transfer.from]>> → <<= _transfer_names[_transfer.to]>>
+  · <<printmoney _transfer.amount>> · <<deadwood-reblooms-finance-date _transfer.day 'date'>><br><br>
+<</if>>
+<<if _operations.available and _industry.owned.length>>
+  <<set _transfer_sites to Object.fromEntries(_industry.owned.map(factory => [_transfer_names[factory.site], factory.site]))>>
+  <<set _transfer_sites[_transfer_names.company] to 'company'>>
+  <<set _transfer_from to _industry.owned[0].site, _transfer_to to _industry.owned[1]?.site ?? 'company'>>
+  <<foldout false "_company_transfer_foldout">>
+    <span class='gold'><<lanSwitch 'Transfer working funds' '调拨周转金'>></span>
+    <<for _factory_name, _factory_site range _transfer_sites>>
+      <<= _factory_name>> · <<lanSwitch 'Available: ' '可调拨：'>><<printmoney `_factory_site === 'company' ? _operations.state.cash : _industry.transferable($Finance.industry.factories[_factory_site])`>><br>
+    <</for>>
+    <label><<lanSwitch 'From ' '转出账户 '>><<listbox '_transfer_from' autoselect>><<optionsfrom _transfer_sites>><</listbox>></label><br>
+    <label><<lanSwitch 'To ' '转入账户 '>><<listbox '_transfer_to' autoselect>><<optionsfrom _transfer_sites>><</listbox>></label><br>
+    <label><<lanSwitch 'Amount £' '金额 £'>><<numberbox '_transfer_amount' 0>></label><br>
+    <<icon 'industry/funds.png'>><<lanLink ['Transfer', '调拨'] $passage>>
+      <<if !maplebirch.get('Finance').company.operations.transfer(_transfer_from, _transfer_to, _transfer_amount)>><<set $Finance.company.result to 'operations-unavailable'>><</if>>
+    <</lanLink>><br>
+  <</foldout>>
+<</if>>
+<<if _programme>>
+  <<set _programme_stages to {
+    production: ['In production', '生产中'],
+    invoice: ['Awaiting payment', '待回款'],
+    paid: ['Paid', '已收款'],
+    cancelled: ['Cancelled', '已取消'],
+    unpaid: ['Unpaid', '未收款']
+  }>>
+  <<deadwood-reblooms-card 'Supply programme' '联合供货'>>
+    <<= maplebirch.get('Finance').market.label(_company.terms.supply_programme.projects.find(project => project.id === _programme.id).customer)>> ·
+    <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date _programme.deadline>><br>
+    <<for _leg range _programme.legs>>
+      <<= maplebirch.t(_industry.terms.sites[_leg.site].name)>> · <<= maplebirch.t(_industry.terms.products.find(product => product.id === _leg.product).name)>>
+      · <<= lanSwitch(_programme_stages[_leg.stage][0], _programme_stages[_leg.stage][1])>>
+      <<set _leg_order to $Finance.industry.factories[_leg.site].order>>
+      <<if _leg.stage is 'production' and _leg_order?.id is _leg.id>> · <<= _leg_order.progress>> / <<= _leg_order.batches>><</if>>
+      <<if _leg.amount gt 0>> · <<printmoney _leg.amount>><</if>><br>
+    <</for>>
+  <</deadwood-reblooms-card>>
+<</if>>
+<<for _operations_plan range _operations_plans>>
+  <<set _plan_id to _operations_plan.id, _plan_deadline to _operations_plan.deadline>>
+  <<deadwood-reblooms-card `_plan_id is 'port' ? 'Port supply order' : 'Construction supply order'` `_plan_id is 'port' ? '港口供货单' : '工程供货单'`>>
+    <<= maplebirch.get('Finance').market.label(_operations_plan.customer)>> · <<lanSwitch 'Due ' '交货日 ' >><<deadwood-reblooms-finance-date _operations_plan.deadline>><br>
+    <<for _job range _operations_plan.jobs>>
+      <<= maplebirch.t(_industry.terms.sites[_job.factory.site].name)>> · <<= maplebirch.t(_industry.terms.products.find(product => product.id === _job.order.product).name)>> × <<= _job.order.batches>>
+      · <<lanSwitch 'Materials ' '材料费 ' >><<printmoney _job.order.materials>> · <<lanSwitch 'Contract value ' '合同价 ' >><<printmoney _job.order.total>><br>
+    <</for>>
+    <<capture _plan_id _plan_deadline>>
+      <<icon 'company/invoice.png'>><<lanLink ['Place the three orders', '确认向三厂派单'] $passage>>
+        <<if !maplebirch.get('Finance').company.operations.orders.assign(_plan_id, _plan_deadline)>><<set $Finance.company.result to 'operations-unavailable'>><</if>>
+      <</lanLink>>
+    <</capture>>
+  <</deadwood-reblooms-card>>
+<</for>>
+<<if !_operations.orders.active and !_operations_plans.length>>
+  <<if !_company.staff.accountant or !_company.staff.sales>>
+    <<lanSwitch 'Joint contracts need an accountant and a sales clerk on duty.' '联合订单需要在岗的会计和销售。'>><br>
+  <<elseif !_programme or Math.floor(Time.days) gte _programme.signed_day + _company.terms.supply_programme.interval>>
+    <<lanSwitch 'The street-side workshop needs a packaging line, the rail-side workshop needs a crate line, and the back-lane workshop needs metalwork. Each needs a shift manager and enough funds to start work.' '联合订单由临街厂房做包装、铁路旁厂房做木箱、后巷厂房做金属件。三处都要有对应产线、值班经理和足够周转金。'>><br>
+  <</if>>
+<</if>>
+<<deadwood-reblooms-company-return>>

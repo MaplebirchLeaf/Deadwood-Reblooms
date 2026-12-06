@@ -3,6 +3,7 @@ import type { OrchardStaffState } from '../Countryside/Orchard/Staff';
 import type { WineryState } from '../Countryside/Orchard/Winery';
 import type { orchard_sites, OrchardSpecies, OrchardFruit } from '../Countryside/Orchard/Species';
 import type berryConfig from '../../assets/countryside/berries.json';
+import type { BerryGarden } from '../Finance/Property/Gardens';
 
 export type OrchardSite = keyof typeof orchard_sites;
 export type OrchardTool = 'plant' | 'water' | 'fertiliser' | 'harvest' | 'shovel';
@@ -72,7 +73,7 @@ export interface OrchardContract {
   };
 }
 
-export interface OrchardState {
+export interface OrchardState extends Record<OrchardSite, (OrchardTree | null)[]> {
   partnership: PartnershipState;
   projects: { queue: { id: string; level: number }[]; paused: boolean; day: number };
   staff: OrchardStaffState;
@@ -125,9 +126,6 @@ export interface OrchardState {
     quit_day: number;
     quit_name: string;
   };
-  temple: (OrchardTree | null)[];
-  farm: (OrchardTree | null)[];
-  shrine: (OrchardTree | null)[];
 }
 
 export interface ApiaryHive {
@@ -166,11 +164,15 @@ export interface BedState<Crop extends string> {
   plots: (BedPlant<Crop> | null)[];
 }
 
-export interface BerryState extends BedState<Berry> {
+export interface BerryBedState extends BedState<Berry> {
   selected: number;
   cleared: number[];
+}
+
+export interface BerryState extends BerryBedState {
   known: Berry[];
   crate: Partial<Record<Berry, number>>;
+  gardens: Record<BerryGarden, BerryBedState>;
 }
 
 export interface MushroomState extends BedState<'mushroom'> {
@@ -178,6 +180,7 @@ export interface MushroomState extends BedState<'mushroom'> {
   learned: boolean;
   eden: BedState<'mushroom'>;
   wolf: BedState<'mushroom'>;
+  lakeside: BedState<'mushroom'>;
 }
 
 export interface CountrysideState {
@@ -185,5 +188,6 @@ export interface CountrysideState {
   berries: BerryState;
   mushrooms: MushroomState;
   apiary?: ApiaryState;
+  home_apiaries: Partial<Record<import('../Countryside/Apiary').ApiaryGarden, ApiaryState>>;
   cafe_order?: CafeOrder;
 }

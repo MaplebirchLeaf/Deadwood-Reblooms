@@ -5,6 +5,7 @@
   <<set _finance to maplebirch.get('Finance')>>
   <<if !_finance or !$Finance>><<exit>><</if>>
   <div class='deadwood-reblooms-phone-accounts'>
+    <button type='button' data-phone-open='briefing'><<lanSwitch 'Business briefing' '经营简报'>></button>
     <<if $Finance.bank.opened and $Finance.brokerage.opened>>
       <button type='button' data-phone-open='transfer'><<lanSwitch 'Transfer between accounts' '账户间转账'>></button>
     <</if>>
@@ -45,7 +46,7 @@
           <<set _phone_position to _phone_portfolio.position(_security.symbol)>>
           <<if _phone_position.held gt 0>>
             <div class='deadwood-reblooms-phone-holding'>
-              <strong><<= maplebirch.t(_security.name)>></strong>
+              <strong><<= _finance.market.label(_security)>></strong>
               <span><<= _phone_position.held.toLocaleString('en-GB')>><<= lanSwitch(_phone_position.held === 1 ? ' share' : ' shares', ' 股')>> · <<printmoney _phone_portfolio.state.market.prices[_security.symbol]>><<lanSwitch ' per share' '／股'>></span>
               <<if _phone_position.sellable lt _phone_position.held>><small><<lanSwitch 'Available to sell: ' '可卖：'>><<= _phone_position.sellable.toLocaleString('en-GB')>><<lanSwitch '' ' 股'>></small><</if>>
             </div>
@@ -80,6 +81,63 @@
       </section>
     <<elseif !$Finance.bank.opened and !$Finance.brokerage.opened>>
       <p><<lanSwitch 'No current policies.' '目前没有生效的保单。'>></p>
+    <</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-briefing'>>
+  <<set _brief_finance to maplebirch.get('Finance'), _brief to _brief_finance?.briefing.current>>
+  <<if !_brief>><<exit>><</if>>
+  <h2><<lanSwitch 'Business briefing' '经营简报'>></h2>
+  <div class='deadwood-reblooms-phone-accounts'>
+    <<if !_brief.count>>
+      <<lanSwitch 'Nothing needs your attention.' '眼下没有要处理的事。'>>
+    <</if>>
+    <<if _brief.bankOverdue or _brief.collection gt 0>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<lanSwitch 'Overdue payments' '银行催缴'>></strong>
+        <<if _brief.collection gt 0>><span><<lanSwitch 'In collection: ' '待追偿：'>><<printmoney _brief.collection>></span><</if>>
+        <span><<lanSwitch 'Ask at the bank about the outstanding payments.' '到银行问问还有哪些款没结清。'>></span>
+      </div>
+    <</if>>
+    <<if _brief.office gt 0>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<lanSwitch 'Unpaid office rent or wages' '办公室欠租或欠薪'>></strong><span><<printmoney _brief.office>></span>
+      </div>
+    <</if>>
+    <<if _brief.deadline isnot null>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<lanSwitch 'Joint order still in production' '联合订单仍在生产'>></strong>
+        <span><<lanSwitch 'Delivery due ' '交货日：'>><<deadwood-reblooms-finance-date _brief.deadline>></span>
+      </div>
+    <</if>>
+    <<for _site range _brief.factories>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<= maplebirch.t(_site.site.name)>></strong>
+        <<if _site.stopped>><span class='red'><<lanSwitch 'Production has stopped.' '产线已停工。'>></span><</if>>
+        <<if _site.arrears>><span><<lanSwitch 'Wages and bills overdue: ' '拖欠工资与费用：'>><<printmoney _site.arrears>></span><</if>>
+        <<if _site.issue>><span><<lanSwitch 'The factory needs a visit.' '厂里有情况，得过去看看。'>></span><</if>>
+        <<if _site.invoice>><span><<lanSwitch 'Customer payment overdue: ' '客户货款未付：'>><<printmoney _site.invoice.amount>></span><</if>>
+      </div>
+    <</for>>
+    <<for _staff_issue range _brief.properties>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<= lanSwitch(_staff_issue.property.name.EN, _staff_issue.property.name.CN)>></strong>
+        <<for _staff_role range _staff_issue.missed>>
+          <<set _staff_label to _brief_finance.realEstate.staff.terms[_staff_role].name>>
+          <span><<= lanSwitch(_staff_label.EN, _staff_label.CN)>> · <<lanSwitch 'Wages overdue' '工资到期未付'>></span>
+        <</for>>
+        <<for _staff_role range _staff_issue.left>>
+          <<set _staff_label to _brief_finance.realEstate.staff.terms[_staff_role].name>>
+          <span><<= lanSwitch(_staff_label.EN, _staff_label.CN)>> · <<lanSwitch 'Left the job' '已离职'>></span>
+        <</for>>
+      </div>
+    <</for>>
+    <<if _brief.payout>>
+      <div class='deadwood-reblooms-phone-holding'>
+        <strong><<lanSwitch 'Company dividend received' '公司股息到账'>></strong>
+        <span><<printmoney `_brief.payout.founder + _brief.payout.bought`>> · <<deadwood-reblooms-finance-date _brief.payout.day 'date'>></span>
+      </div>
     <</if>>
   </div>
 <</widget>>

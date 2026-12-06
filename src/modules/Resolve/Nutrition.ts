@@ -133,6 +133,10 @@ export default class Nutrition {
     return this.tracking && this.state[need] < shortage[need].limit && (this.state.low_time?.[need] ?? 0) >= shortage[need].grace;
   }
 
+  public get focus(): number {
+    return 1 - (Number(this.tiring('satiety')) + Number(this.tiring('hydration'))) * 0.05;
+  }
+
   public setPercent(need: Need, percent: number): void {
     if (!this.tracking || !Object.hasOwn(capacity, need) || !Number.isFinite(percent)) return;
     setLevel(this.state, need, (capacity[need] * percent) / 100);

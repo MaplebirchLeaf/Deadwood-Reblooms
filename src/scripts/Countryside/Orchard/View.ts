@@ -211,7 +211,7 @@ export default class OrchardView {
     for (const button of this.tray.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.tool === this.tool));
       button.disabled = !this.orchard.canWork || (!opened && button.dataset.tool !== 'shovel');
-      if (button.dataset.tool === 'plant' && !this.orchard.varieties.length) button.disabled = true;
+      if (button.dataset.tool === 'plant' && !this.orchard.canPlant(this.orchard.state.seed)) button.disabled = true;
       if (button.dataset.tool === 'fertiliser' && V.fertiliser.current < 1) button.disabled = true;
     }
     this.detail.replaceChildren();
@@ -292,7 +292,7 @@ export default class OrchardView {
             : lanSwitch('Green Thumb has permanently improved the soil.', '园艺大师已永久改良土壤。');
         this.detail.append(fertilised);
       }
-    } else this.detail.append(document.createTextNode(lanSwitch('The soil is ready for planting.', '土壤已经可以种植。')));
+    } else this.detail.append(document.createTextNode(lanSwitch('The soil has been cleared.', '地已经整好了。')));
     // 当页切换工具仍保留回执，离开页面后随本实例释放。
     if (this.notice) this.receipt(this.notice);
     if (this.pending !== null) {
@@ -358,8 +358,13 @@ export default class OrchardView {
     const offSeasonPercent = Math.round(off_season_yield_multiplier * 100);
     season.textContent = `${lanSwitch('Peak season: ', '丰产季节：')}${data.fruit_seasons.map(key => lanSwitch(...seasons[key])).join(' / ')}${lanSwitch(`. Other seasons yield ${offSeasonPercent}% of the normal harvest.`, `。其他季节产量为正常收成的 ${offSeasonPercent}%。`)}`;
     this.supplies.append(label, stock);
-    if (this.orchard.varieties.length) this.supplies.append(season);
-    else if (this.orchard.cleared(this.site, this.selected)) {
+    if (this.orchard.varieties.length) {
+      const planting = document.createElement('div');
+      const plantingSeasons = data.plant_seasons.map(key => lanSwitch(...seasons[key])).join(' / ');
+      planting.textContent = lanSwitch(`Planting season: ${plantingSeasons}`, `播种季节：${plantingSeasons}`);
+      if (!this.orchard.canPlant(this.orchard.state.seed)) planting.className = 'lblue';
+      this.supplies.append(planting, season);
+    } else if (this.orchard.cleared(this.site, this.selected)) {
       const hint = document.createElement('i');
       hint.className = 'lblue';
       hint.textContent = lanSwitch('Save seeds from fruit you pick or buy.', '摘到或买到水果时，可以留下种子。');
@@ -417,7 +422,8 @@ export default class OrchardView {
   private apply(index: number): void {
     this.selected = index;
     this.pending = null;
-    if (!this.orchard.cleared(this.site, index) && (this.tool !== 'shovel' || index !== this.orchard.nextPlot(this.site))) {
+    const plantingBlocked = this.tool === 'plant' && !this.orchard.canPlant(this.orchard.state.seed);
+    if (plantingBlocked || (!this.orchard.cleared(this.site, index) && (this.tool !== 'shovel' || index !== this.orchard.nextPlot(this.site)))) {
       this.render();
     } else if (this.tool === 'shovel' && this.orchard.state[this.site][index]) {
       this.pending = index;
@@ -454,7 +460,7 @@ export default class OrchardView {
       return;
     }
     this.orchard.notice ??= { tool };
-    this.orchard.core.SugarCube.Engine.play(this.site === 'shrine' ? 'Deadwood Reblooms Raven Shrine Garden' : 'Deadwood Reblooms Orchard');
+    this.orchard.core.SugarCube.Engine.play(orchard_sites[this.site].home_passage ?? (this.site === 'shrine' ? 'Deadwood Reblooms Raven Shrine Garden' : 'Deadwood Reblooms Orchard'));
   }
 
   private receipt(receipt: OrchardReceipt): void {
@@ -479,7 +485,7 @@ export default class OrchardView {
     if (receipt.clearing === 0) {
       const ready = document.createElement('span');
       ready.className = 'green';
-      ready.textContent = lanSwitch(' This plot is ready for planting.', ' 这里已经可以种树了。');
+      ready.textContent = lanSwitch(' The plot is clear.', ' 这处树位已经开好了。');
       result.append(ready);
     }
     result.append(this.orchard.core.SugarCube.Wikifier.wikifyEval(receipt.clearing === undefined ? '<<gtiredness>><<gtending>>' : '<<ggtiredness>>'));

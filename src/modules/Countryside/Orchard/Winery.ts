@@ -1,7 +1,7 @@
 import terms from '../../../assets/countryside/orchard/winery.json';
 import type Orchard from '../Orchard';
 
-export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine';
+export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine' | 'mead';
 
 export interface WineBatch {
   id: number;
@@ -123,23 +123,23 @@ export default class Winery {
     return this.canOperate && this.orchard.canWork && V.farm_work?.alex === 'admin';
   }
 
-  /** 原料保留量与仍有效的水果订单共用，酿酒不会拿走已经答应的货。 */
+  /** 按原料预留和现有订单计算可用量。 */
   public begin(recipe: WineRecipe): boolean {
     return this.canOperate && this.prepare(recipe, Time.date.timeStamp, Math.floor(Time.days));
   }
 
   /** 酿造、自动作业与界面共用可用原料，不占用保留量和有效订单。 */
-  public spareFruit(recipe: WineRecipe, day: number): number {
+  public spare(recipe: WineRecipe, day: number): number {
     const data = terms.recipes.find(item => item.id === recipe);
-    return data ? this.orchard.inventory.balance(data.fruit, day).spare : 0;
+    return data ? this.orchard.inventory.balance(data.ingredient, day).spare : 0;
   }
 
   private prepare(recipe: WineRecipe, timestamp: number, day: number): boolean {
     const data = terms.recipes.find(item => item.id === recipe);
-    if (!data || this.state.batches.length >= terms.barrel_capacity || this.spareFruit(recipe, day) < terms.fruit_per_batch) return false;
-    const fruit = V.foodstuff?.[data.fruit];
-    if (!fruit || !this.pay(terms.batch_cost)) return false;
-    fruit.amount -= terms.fruit_per_batch;
+    if (!data || this.state.batches.length >= terms.barrel_capacity || this.spare(recipe, day) < terms.ingredients_per_batch) return false;
+    const ingredient = V.foodstuff?.[data.ingredient];
+    if (!ingredient || !this.pay(terms.batch_cost)) return false;
+    ingredient.amount -= terms.ingredients_per_batch;
     this.state.batches.push({ id: this.state.next_id++, recipe, bottles: terms.bottles_per_batch, ready_at: timestamp + data.days * 86400 });
     return true;
   }
@@ -244,7 +244,7 @@ export default class Winery {
           report.brewing = 'full';
           const gameDay = Math.floor((shift - Time.startDate.timeStamp) / 86400);
           while (this.state.batches.length < terms.barrel_capacity) {
-            if (this.spareFruit(line.recipe, gameDay) < terms.fruit_per_batch) {
+            if (this.spare(line.recipe, gameDay) < terms.ingredients_per_batch) {
               report.brewing = 'fruit';
               break;
             }

@@ -31,30 +31,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
     { overwrite: true }
   );
 
-  maplebirch.tool.patch.traits.add(
-    {
-      title: 'NPC Traits',
-      name: () => maplebirch.t('deadwood-reblooms:robin:trait:solidarity:name'),
-      colour: 'green',
-      has: () => !!(V.Romance?.robin?.self_rent && !V.Romance.robin.both_rent && !V.Romance.robin.bailey_defeated),
-      text: () => maplebirch.t('deadwood-reblooms:robin:trait:solidarity:text')
-    },
-    {
-      title: 'NPC Traits',
-      name: () => maplebirch.t('deadwood-reblooms:robin:trait:protected:name'),
-      colour: 'teal',
-      has: () => !!(V.Romance?.robin?.both_rent && !V.Romance.robin.bailey_defeated),
-      text: () => maplebirch.t('deadwood-reblooms:robin:trait:protected:text')
-    },
-    {
-      title: 'NPC Traits',
-      name: () => maplebirch.t('deadwood-reblooms:robin:trait:free:name'),
-      colour: 'def',
-      has: () => Boolean(V.Romance?.robin?.bailey_defeated),
-      text: () => maplebirch.t('deadwood-reblooms:robin:trait:free:text')
-    }
-  );
-
   // 这些入口补充当前场景，各 widget 按人物日程和剧情状态限制显示。
   maplebirch.tool.addTo(
     'BeforeLinkZone',

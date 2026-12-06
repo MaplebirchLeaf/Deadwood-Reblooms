@@ -5,15 +5,17 @@
     <<set _deadwood_company to $Finance.company, _deadwood_governance to _deadwood_company.shareholders>>
     <<foldout false "_deadwood_company_foldout">>
       <span class='gold'><<lanSwitch 'Company and governance records' '企业与治理记录'>></span>
-      <<deadwood-reblooms-progress-check `maplebirch.get('Finance').company.shareholders.director || maplebirch.get('Finance').company.shareholders.controller` `["Secure a board seat", "取得董事席位"]`>>
+      <<deadwood-reblooms-progress-check `_deadwood_governance?.board === true` `["Secure a board seat", "取得董事席位"]`>>
       <<deadwood-reblooms-progress-check `maplebirch.get('Finance').company.shareholders.controller` `["Become the controlling shareholder", "成为控股股东"]`>>
+      <<deadwood-reblooms-progress-check `maplebirch.get('Finance').company.board.listed` `["List your own company", "让自己的企业上市"]`>>
+      <<deadwood-reblooms-progress-check `maplebirch.get('Finance').company.executive` `["Be appointed by your company's board", "获本企业董事会任命"]`>>
       <<lanSwitch 'Settled Avery company contracts: ' '已结清的艾弗里公司合同：'>><<= _deadwood_company.completed ?? 0>><br>
       <<if _deadwood_governance>>
         <<lanSwitch 'Unlisted shares acquired by negotiation: ' '议价受让的未上市股数：'>><<= _deadwood_governance.transferred ?? 0>><br>
         <<lanSwitch 'Tower construction stages funded: ' '已出资的高塔工程阶段：'>><<= _deadwood_governance.funded_stages?.length ?? 0>><br>
         <<lanSwitch 'Company funds spent on tower construction: ' '公司资金已支付的高塔工程款：'>><<printmoney `_deadwood_governance.project_spent ?? 0`>><br>
       <</if>>
-      <span class='small-description'><i><<lanSwitch 'Only construction costs already paid from company funds count here. Reserved funds are excluded.' '这里只计公司已经支付的工程款，不含尚未动用的预留款。'>></i></span><br><br>
+      <<lanSwitch 'Dividends paid by your company: ' '本企业已发股息：'>><<printmoney _deadwood_company.board.distribution.paid>><br>
       <<deadwood-reblooms-finance-operations>>
     <</foldout>>
   <</if>>

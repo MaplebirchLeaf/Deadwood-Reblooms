@@ -97,7 +97,30 @@ class Remy {
   }
 
   public get canBond(): boolean {
-    return this.captive && this.canTalk && !this.state.syndrome && this.state.stockholm >= 50 && V.livestock.obey >= 60 && C.npc.Remy.love >= 25;
+    return this.captive && this.canTalk && !V.frozenValues && !this.state.syndrome && this.state.stockholm >= 50 && V.livestock.obey >= 60 && C.npc.Remy.love >= 25;
+  }
+
+  public bond(): boolean {
+    if (!this.canBond) return false;
+    this.relationship(true, { last_talk_day: Time.days, syndrome: true });
+    return true;
+  }
+
+  private relationship(romance: boolean, inline?: Partial<RemyState>): void {
+    const starting = romance && !this.state.romance;
+    const choice = { ...inline, romance, ended: !romance };
+    Object.assign(this.state, choice);
+    if (starting && !window.isLoveInterest('Remy')) this.core.SugarCube.Wikifier.wikifyEval('<<loveInterestAdd "Remy">>');
+    else if (!romance) this.core.SugarCube.Wikifier.wikifyEval('<<loveInterestRemove "Remy">>');
+
+    // 谷仓里的答复和分手都不换页，读档时保留决定和实际选中的恋人。
+    if (!inline) return;
+    const entry = this.core.SugarCube.State.current?.variables;
+    if (!entry) return;
+    const saved = (entry.Romance as typeof V.Romance | undefined)?.remy;
+    if (saved) Object.assign(saved, choice);
+    entry.loveInterest = { ...V.loveInterest };
+    if (V.loveInterestList) entry.loveInterestList = [...V.loveInterestList];
   }
 
   public get farmConflict(): boolean {
@@ -223,12 +246,7 @@ class Remy {
     if (action === 'break') {
       if ((!this.available || passage !== 'Deadwood Reblooms Remy Conversation') && !this.captive) return false;
       if (!this.state.romance) return false;
-      this.core.SugarCube.Wikifier.wikifyEval('<<loveInterestRemove "Remy">>');
-      this.state.romance = false;
-      this.state.estate_day = -1;
-      this.state.ended = true;
-      this.state.syndrome = false;
-      this.state.stockholm = 0;
+      this.relationship(false, { estate_day: -1, syndrome: false, stockholm: 0 });
       return true;
     }
     if (!this.available) return false;
@@ -244,8 +262,7 @@ class Remy {
       this.state.last_meeting_day = Time.days;
     } else if (action === 'romance') {
       if (passage !== 'Deadwood Reblooms Remy Promise' || !this.canCourt) return false;
-      this.state.romance = true;
-      this.state.ended = false;
+      this.relationship(true);
       return true;
     } else return false;
     return true;

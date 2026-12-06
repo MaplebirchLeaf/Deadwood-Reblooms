@@ -32,6 +32,20 @@
       <</if>>
     <</lanLink>><br>
   <</if>>
+  <<if _wren.atBar and _wren.state?.dock_receipt is 'owed'>>
+    <div id='deadwood-reblooms-wren-receipt'>
+      <<icon 'wren/dock-receipt.png'>><<lanLink ['Give Wren the receipt', '把收据交给伦恩']>>
+        <<set _wren_receipt to maplebirch.get('Romance')?.wren>>
+        <<if _wren_receipt?.atBar and _wren_receipt.state?.dock_receipt is 'owed'>>
+          <<set _wren_receipt.state.dock_receipt to 'returned'>><<run _wren_receipt.changeTrust(4, true)>><<npcincr Wren love 1>>
+          <<run updateMoment()>>
+          <<replace '#deadwood-reblooms-wren-receipt'>>
+            <<lanSwitch 'Wren checks the name at the bottom. “Paid, then.” The receipt goes into a pocket. “Good. I owe you a drink.”' '伦恩核了眼最底下的名字。“钱到了。”收据被收进口袋。“行了。这杯我请。”'>><<glove 'Wren'>>
+          <</replace>>
+        <</if>>
+      <</lanLink>>
+    </div>
+  <</if>>
   <<if _wren.canTalk>>
     <<socialiseicon 'ask'>><<lanLink ['Talk with Wren', '和伦恩聊聊天'] 'Deadwood Reblooms Wren Talk'>><</lanLink>><br>
   <<elseif _wren.available>>
@@ -324,9 +338,9 @@
   <<lanSwitch 'Wren taps the card box. “Let’s leave it there for tonight. We can talk another time.”' '伦恩敲了敲牌盒。“今晚先到这儿吧。改天再聊。”'>><br><br>
   <<smuggler_pub_wren>><<exit>>
 <</if>>
-<<if $Romance.dates.wren?.story is 'private'>>
+<<if $Romance.dates?.wren?.story is 'private'>>
   <<lanSwitch 'Wren checks the empty space between you. “No name on the tab. Nothing for you to carry home. Just me asking.”' '伦恩低头看了眼你们之间空空的桌面。“账上没记你的名字，也没有东西要你带回去。就是我想问你。”'>><br><br>
-<<elseif $Romance.dates.wren?.story is 'open'>>
+<<elseif $Romance.dates?.wren?.story is 'open'>>
   <<lanSwitch '“I told you what I could last time,” Wren says. “Here’s something I can tell you all of.”' '“上回能说的，我都跟你说了。”伦恩把杯子搁稳，“这件事倒是可以从头说到尾。”'>><br><br>
 <</if>>
 <<language>>
@@ -420,7 +434,7 @@
     <</if>>
 <</language>><br><br>
 <<icon 'food/beer.png'>><<lanLink ['Stay for a drink', '留下喝一杯'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 1>><<npcincr Wren love 1>><<stress -8>><<run _wren?.changeTrust(3)>><</lanLink>><<glove 'Wren'>><<lstress>><br>
-<<icon 'wren/marked-deck.png'>><<lanLink ['Try the marked deck', '玩一局记号牌'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 4>><<npcincr Wren love 1>><<npcincr Wren dom 1>><<skulduggery 2>><<run _wren?.changeTrust(4)>><</lanLink>><<glove 'Wren'>><<gskulduggery>><br>
+<<icon 'wren/marked-deck.png'>><<lanLink ['Try the marked deck', '玩一局记号牌'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 4>><<npcincr Wren love 1>><<npcincr Wren dom 1>><<skulduggery 2>><<run _wren?.changeTrust(4)>><<earnFeat 'Deadwood Reblooms Wren Marked Deck'>><</lanLink>><<glove 'Wren'>><<gskulduggery>><br>
 <<if _wren?.workKnown or _wren?.bountiesDone gte 1>>
   <<icon 'wren/trust.png'>><<lanLink ['Talk shop with Wren', '和伦恩聊聊最近的差事'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 5>><<npcincr Wren love 2>><<stress -4>><<run _wren?.changeTrust(5)>><</lanLink>><<glove 'Wren'>><<lstress>><br>
 <</if>>
@@ -595,6 +609,18 @@
       <br><br>察觉你在海风里瑟缩了一下，<<he>>干脆解开外套严严实实地裹到你肩上，这才迈步离开。
     <</if>>
 <</language>><br><br>
+<<set _wren_docks to maplebirch.get('Romance')?.wren>>
+<<if _wren_docks?.ace and _wren_docks.state?.docks_day is Time.days and maplebirch.get('StreetLife') and _wren_docks.workKnown and !_wren_docks.state.dock_receipt and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+  <div id='deadwood-reblooms-wren-receipt'>
+    <<lanSwitch 'A docker presses a receipt into Wren’s hand. It’s for a share paid to someone who never made it back to the pub. Wren glances towards the boat. “Hold this for me? I’ll need both hands to get aboard.”' '一名码头工递给伦恩一张收据。有人领了该领的那份钱，却一直没回酒馆。伦恩朝船上看了一眼。“帮我拿一下？我得空出两只手上船。”'>><br>
+    <<icon 'wren/dock-receipt.png'>><<lanLink ['Keep the receipt for Wren', '替伦恩收好收据']>>
+      <<if $Romance.dates?.wren?.together and !$Romance.dates.wren.dock_receipt and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+        <<set $Romance.dates.wren.dock_receipt to 'owed'>><<run updateMoment()>>
+        <<replace '#deadwood-reblooms-wren-receipt'>><<lanSwitch '“Thanks. Give it to me at the pub.” You tuck the receipt inside your coat.' '“谢了。到酒馆再给我。”你把收据收进衣襟里。'>><</replace>>
+      <</if>>
+    <</lanLink>>
+  </div><br>
+<</if>>
 <<glove 'Wren'>><<lstress>><br><br>
 <<endevent>>
 <<getouticon>><<lanLink ['Return to the docks', '返回码头'] 'Docks'>><</lanLink>>

@@ -1,5 +1,4 @@
 import Phone from './LifeSimulation/Phone';
-import AcademicHonours from './LifeSimulation/School/AcademicHonours';
 import HistoryProject from './LifeSimulation/School/HistoryProject';
 import ForestLake from './LifeSimulation/ForestLake';
 import Gym from './LifeSimulation/Gym';
@@ -11,7 +10,6 @@ import PartnerMedicine from './LifeSimulation/PartnerMedicine';
 
 export default function LifeSimulation(maplebirch: typeof window.maplebirch): void {
   Phone(maplebirch);
-  AcademicHonours(maplebirch);
   HistoryProject(maplebirch);
   ForestLake(maplebirch);
   Gym(maplebirch);

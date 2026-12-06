@@ -4,22 +4,6 @@ export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch):
   Tsukihan(maplebirch);
 
   maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-raven-shrine-skill');
-  maplebirch.tool.patch.traits.add(
-    {
-      title: 'General Traits',
-      name: () => maplebirch.t('deadwood-reblooms:Traits:cherishedWish:name'),
-      colour: 'teal',
-      has: () => !!maplebirch.get('MoreTransformations') && (V.MoreTransformations?.shrine?.wish?.count ?? 0) >= 7,
-      text: () => maplebirch.t('deadwood-reblooms:Traits:cherishedWish:text')
-    },
-    {
-      title: 'General Traits',
-      name: () => maplebirch.t('deadwood-reblooms:Traits:springglow:name'),
-      colour: 'green',
-      has: () => !!maplebirch.get('MoreTransformations') && (V.MoreTransformations?.shrine?.harvests ?? 0) >= 3,
-      text: () => maplebirch.t('deadwood-reblooms:Traits:springglow:text')
-    }
-  );
   maplebirch.tool.inject({
     widgetPassage: {
       'Widgets School': [

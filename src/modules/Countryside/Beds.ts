@@ -1,11 +1,13 @@
 import type Countryside from '../Countryside';
 import type { BedState } from '../constants/countryside';
 
-type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
 interface BedConfig<Crop extends string> {
   water_days: number;
   farm_irrigation?: boolean;
+  covered?: boolean;
+  winter_yield_season?: Season;
   crops: Record<Crop, { growth_days: number; regrowth_days: number; harvest_yield: Record<Season, number> }>;
 }
 
@@ -14,7 +16,8 @@ export default abstract class Beds<Crop extends string> {
     protected readonly countryside: Countryside,
     public readonly config: BedConfig<Crop>,
     private readonly key: string,
-    private readonly passage: string
+    private readonly passage: string,
+    private readonly property?: string
   ) {}
 
   public abstract get state(): BedState<Crop>;
@@ -27,9 +30,12 @@ export default abstract class Beds<Crop extends string> {
     });
   }
 
+  protected get workOpen(): boolean {
+    return this.countryside.orchard.canWork && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
+  }
+
   protected get farmWorkOpen(): boolean {
-    const { orchard } = this.countryside;
-    return orchard.canWork && !orchard.farmInterrupted && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
+    return this.workOpen && !this.countryside.orchard.farmInterrupted;
   }
 
   public get canWork(): boolean {
@@ -41,7 +47,11 @@ export default abstract class Beds<Crop extends string> {
   }
 
   private get watered(): boolean {
-    return Weather.precipitation === 'rain' || (!!this.config.farm_irrigation && this.countryside.orchard.irrigated);
+    return (!this.config.covered && Weather.precipitation === 'rain') || (!!this.config.farm_irrigation && this.countryside.orchard.irrigated) || this.staffed(Time.date);
+  }
+
+  private staffed(date: DateTime): boolean {
+    return !!this.property && (this.countryside.core.get('Finance')?.realEstate.staff.canTend(this.property, date) ?? false);
   }
 
   public advance(): void {
@@ -53,15 +63,17 @@ export default abstract class Beds<Crop extends string> {
     if (state.day > today) return;
     while (state.day < today) {
       const midnight = (state.day + 1) * 86400;
-      const irrigated = irrigation_since >= 0 && irrigation_since < midnight;
-      const season = Time.getSeason(new window.DateTime(midnight).addHours(-12)) as Season;
+      const yesterday = new window.DateTime(midnight).addHours(-12);
+      const irrigated = (irrigation_since >= 0 && irrigation_since < midnight) || this.staffed(yesterday);
+      const season = Time.getSeason(yesterday) as Season;
+      const harvest_season = season === 'winter' ? (this.config.winter_yield_season ?? season) : season;
       for (const plant of state.plots) {
         if (!plant) continue;
         if (irrigated) plant.water = this.config.water_days;
         if (!plant.water) continue;
         plant.water--;
         // 收成留在地里，采完才开始长下一批。
-        if (!plant.ripe && --plant.growth_left === 0) plant.ripe = this.config.crops[plant.type].harvest_yield[season];
+        if (!plant.ripe && --plant.growth_left === 0) plant.ripe = this.config.crops[plant.type].harvest_yield[harvest_season];
       }
       state.day++;
     }

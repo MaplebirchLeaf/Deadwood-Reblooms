@@ -23,6 +23,9 @@
     <</if>>
   <</for>>
   <<if maplebirch.get('Romance') and $Romance>>
+    <<set _preview_dates to $Romance.dates ??= {}>>
+    <<run Object.assign(_preview_dates.mason ??= {}, { together: true, followup: true, safety_walk: _preview_followup ? 'done' : 'agreed' })>>
+    <<run Object.assign(_preview_dates.wren ??= {}, { together: true, dock_receipt: _preview_followup ? 'returned' : 'owed' })>>
     <<set _preview_robin_shop to maplebirch.get('Romance').robin.shop.partnership.state>>
     <<set $Romance.robin.shop to !_preview_preparation, $Romance.robin.shop_stock to 0, $Romance.robin.pc_loan to 24>>
     <<set _preview_robin_shop.agreed to true, _preview_robin_shop.next_settlement to _preview_day + 3>>
@@ -47,6 +50,7 @@
       $Finance.bank.loan_missed_payments to _preview_followup ? 1 : 0>>
     <<set $Finance.company.name to lanSwitch('Riverside Supply', '河畔商行'), $Finance.company.office to true,
       $Finance.company.rent_day to _preview_day + 7, $Finance.company.rent_arrears to 2500>>
+    <<set $Finance.company.operations.programme to { id: 'preview', signed_day: _preview_day, deadline: _preview_day + 2, legs: [{stage:'production'}, {stage:'paid'}] }>>
     <<set $Finance.company.contract to { site: 0, id: 1, advance: 2000, due: 4000, pay_day: _preview_day + 3, stage: _preview_followup ? 'disputed' : 'payment' }>>
     <<set $Finance.company.ascension.ascended to _preview_followup, $Finance.company.ascension.jordan_told to false,
       $Finance.company.ascension.prepared_day to _preview_day, $avery_fate to _preview_followup ? 'ascended' : undefined>>

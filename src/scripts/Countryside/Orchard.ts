@@ -1,4 +1,6 @@
 import OrchardView from './Orchard/View';
+import { orchard_sites } from '../../modules/Countryside/Orchard/Species';
+import type { OrchardSite } from '../../modules/constants/countryside';
 
 export default function Orchard(maplebirch: typeof window.maplebirch): void {
   const stallStock = (key: string) => `maplebirch.get('Countryside').inventory.available(${key})`;
@@ -9,20 +11,6 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' },
     { widget: 'deadwood-reblooms-orchard-freight-links', passage: ['Docks', 'Deadwood Reblooms Transport Menu'] }
   );
-  maplebirch.tool.patch.traits.add({
-    title: 'Special Traits',
-    name: () => maplebirch.t('deadwood-reblooms:orchard:trait:supplier:name'),
-    colour: 'green',
-    has: () => !!V.Countryside?.orchard && V.Countryside.orchard.orders_completed >= 3 && V.Countryside.orchard.contracts_completed >= 3,
-    text: () => maplebirch.t('deadwood-reblooms:orchard:trait:supplier:text')
-  });
-  maplebirch.tool.patch.traits.add({
-    title: 'Special Traits',
-    name: () => maplebirch.t('deadwood-reblooms:orchard:trait:winemaker:name'),
-    colour: 'green',
-    has: () => !!maplebirch.get('Countryside')?.orchard.winery.skilled,
-    text: () => maplebirch.t('deadwood-reblooms:orchard:trait:winemaker:text')
-  });
 
   maplebirch.tool.addTo(
     'CustomLinkZone',
@@ -83,11 +71,12 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   });
 
   // 由框架安排宏的安装时机，并把返回的地图节点插入输出。
-  maplebirch.tool.defineS('deadwood-reblooms-orchard-map', () => {
+  maplebirch.tool.defineS('deadwood-reblooms-orchard-map', (requested?: OrchardSite) => {
     const orchard = maplebirch.get('Countryside')?.orchard;
     if (!orchard) return;
-    const site = orchard.state.site;
-    if (!['temple', 'farm', 'shrine'].includes(site) || !orchard.available(site)) return;
+    const site = requested ?? orchard.state.site;
+    if (!Object.hasOwn(orchard_sites, site)) return;
+    if (!orchard.available(site) && !(orchard_sites[site].home_passage && orchard.unlock(site))) return;
     orchard.advance();
     const root = document.createElement('div');
     new OrchardView(orchard, site, root);

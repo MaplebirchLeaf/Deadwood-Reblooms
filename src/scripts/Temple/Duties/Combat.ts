@@ -1,16 +1,4 @@
 export default function Combat(core: typeof maplebirch): void {
-  core.tool.patch.traits.add({
-    title: 'General Traits',
-    name: () => lanSwitch('Exorcism', '驱邪之术'),
-    colour: 'gold',
-    has: () => core.get('Temple')!.duties.trained,
-    text: () =>
-      lanSwitch(
-        'You have learnt to drive back the creatures that slip through the cracks. Your active attacks and banishment deal 20% more damage to nonhuman creatures.',
-        '你已学会抵御从裂隙中钻出的异物。你对非人生物的主动攻击与放逐伤害提高 20%。'
-      )
-  });
-
   core.tool.inject({
     widgetPassage: {
       Widgets: [

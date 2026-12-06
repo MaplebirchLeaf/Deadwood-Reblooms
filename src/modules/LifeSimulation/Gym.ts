@@ -1,12 +1,14 @@
 import Wardrobe from '../Equipment/Wardrobe';
 import Random from '../DeadwoodReblooms/Random';
 import Coach from './Gym/Coach';
-import type { GymPlan } from '../constants/life-simulation';
+import Partners from './Gym/Partners';
+import type { GymPlan, GymState } from '../constants/life-simulation';
 
 export default class Gym {
   public readonly coach = new Coach(this);
+  public readonly partners = new Partners(this);
 
-  public constructor(private readonly core: typeof maplebirch) {}
+  public constructor(public readonly core: typeof maplebirch) {}
 
   public preInit(): void {
     // 只在原版确实跨日时清除到期卡，读档时直接按保存的到期时间判断入场资格。
@@ -24,17 +26,54 @@ export default class Gym {
     });
   }
 
-  private get state() {
+  public get state(): GymState {
     return V.LifeSimulation.gym;
   }
 
+  public get day(): number {
+    return Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay);
+  }
+
   public get hasPass(): boolean {
+    return this.hasMembership || this.state.ticket_day === this.day;
+  }
+
+  private get hasMembership(): boolean {
     const gym = this.state;
-    return gym.ticket_day === Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) || gym.membership === 'lifetime' || (gym.membership !== 'none' && gym.expires_at > Time.date.timeStamp);
+    return gym.membership === 'lifetime' || (gym.membership !== 'none' && gym.expires_at > Time.date.timeStamp);
   }
 
   public get canTrain(): boolean {
     return V.location === 'deadwood_gym' && this.hasPass && Time.hour >= 6 && Time.hour < 22 && V.combat !== 1 && V.exposed <= 0 && V.stress < V.stressmax;
+  }
+
+  public get ready(): boolean {
+    return (
+      this.canTrain &&
+      this.state.sessions_today < 3 &&
+      !window.pcAreArmsBound('both') &&
+      !V.possessed &&
+      !V.eventforced &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !V.statFreeze &&
+      !V.frozenValues &&
+      !V.replayScene
+    );
+  }
+
+  public get attendance(): number {
+    const today = this.day;
+    return this.state.training_days.filter(day => day > today - 14 && day <= today).length;
+  }
+
+  public get regular(): boolean {
+    return this.hasMembership && this.attendance >= 4;
+  }
+
+  public record(day: number): void {
+    const days = this.state.training_days;
+    if (!days.includes(day)) this.state.training_days = [...days.filter(previous => previous > day - 14), day];
   }
 
   /** 多伦在工作日放学后、休息日白天才可能来训练。 */
@@ -59,7 +98,7 @@ export default class Gym {
   public meetDoren(train: boolean): boolean {
     const gym = this.state;
     if (!this.dorenPresent || gym.doren_interaction_day === Time.days || V.exposed > 0) return false;
-    if (train && (!this.canTrain || gym.sessions_today >= 3 || window.pcAreArmsBound('both'))) return false;
+    if (train && !this.ready) return false;
     gym.doren_interaction_day = Time.days;
     if (train) gym.sessions_today++;
     return true;
@@ -68,7 +107,7 @@ export default class Gym {
   public activate(plan: GymPlan): void {
     const gym = this.state;
     if (plan === 'visit') {
-      gym.ticket_day = Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay);
+      gym.ticket_day = this.day;
       return;
     }
     gym.membership = plan;

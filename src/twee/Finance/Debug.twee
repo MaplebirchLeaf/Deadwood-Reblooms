@@ -1,0 +1,95 @@
+:: Deadwood Reblooms Finance Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-finance'>>
+  <<set _debug_finance to maplebirch.get('Finance')>>
+  <<if !_debug_finance or !$Finance>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if _args[0] is 'glasshouse'>>
+    <<set _debug_estate to _debug_finance.realEstate>>
+    <<if !maplebirch.get('Countryside') or _debug_estate.state.management.lakeside?.rented or _debug_estate.isFrozen('lakeside') or _debug_estate.restoring('lakeside')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<set _debug_estate.state.owned.lakeside to true>>
+    <<run _debug_estate.managementFor('lakeside').upgrades.pushUnique('greenhouse')>>
+    <<run _debug_estate.visit('lakeside')>>
+    <<if !$foodstuff.strawberry.amount>><<tending_give 'strawberry' 1>><</if>>
+    <<set _debug_target to 'Deadwood Reblooms Property Greenhouse'>><<exit>>
+  <</if>>
+  <<if !_debug_finance.open>><<deadwood-reblooms-debug-workday>><</if>>
+  <<set $id to Math.max($id ?? 0, 1), _debug_day to Math.floor(Time.days)>>
+  <<switch _args[0]>>
+    <<case 'company-listing' 'company-supply' 'company-dividend'>>
+      <<set _debug_company to _debug_finance.company, _debug_board to _debug_company.board, _debug_business to _debug_company.state>>
+      <<if !_debug_business.name and !_debug_finance.industry.owned.length>>
+        <<set _debug_advanced to _args[0] isnot 'company-listing'>>
+        <<if _debug_advanced and _debug_day lt _debug_board.terms.meeting_interval>>
+          <<run Time.timeTravel(Time.date.addDays(_debug_board.terms.meeting_interval))>>
+          <<if !_debug_finance.open>><<deadwood-reblooms-debug-workday>><</if>>
+          <<set _debug_day to Math.floor(Time.days)>>
+        <</if>>
+        <<set _debug_business.name to lanSwitch('Riverside Supply', '河畔商行'), _debug_business.office to true, _debug_business.rent_day to _debug_day + 7>>
+        <<set $Finance.bank.opened to true, $Finance.brokerage.opened to true, $Finance.bank.balance to Math.max($Finance.bank.balance, _debug_board.terms.fee)>>
+        <<for _debug_role range ['sales', 'accountant']>>
+          <<run Object.assign(_debug_business.staff[_debug_role], { employed: true, pay_day: _debug_day + 7 })>>
+        <</for>>
+        <<for _debug_site range _debug_finance.industry.terms.sites>>
+          <<set _debug_factory to $Finance.industry.factories[_debug_site.id]>>
+          <<run Object.assign(_debug_factory, { owned:'old', ready_day:_debug_day, last_day:_debug_day, manager:true, workers:6,
+            cash:5000000, lines:[_debug_site.programme_line], paid:{HSC:1} })>>
+        <</for>>
+        <<if _debug_advanced>>
+          <<set _debug_board.state.listed_day to _debug_day - _debug_board.terms.meeting_interval, _debug_board.state.appointment_day to _debug_board.state.listed_day,
+            _debug_business.operations.cash to 1000000>>
+          <<run _debug_board.dividends.start()>>
+          <<if _args[0] is 'company-dividend'>>
+            <<set _debug_factory.earned += 2000000, _debug_factory.cash += 2000000>>
+          <</if>>
+        <</if>>
+      <</if>>
+      <<if _args[0] is 'company-listing' and _debug_board.eligible and !_debug_board.listed>>
+        <<set _debug_target to 'Deadwood Reblooms Company Listing'>>
+      <<elseif _debug_company.executive and _args[0] isnot 'company-listing'>>
+        <<set _debug_target to _args[0] is 'company-supply' ? 'Deadwood Reblooms Company Operations' : 'Deadwood Reblooms Company Boardroom'>>
+      <<else>>
+        <<deadwood-reblooms-debug-blocked 'Use a fresh test save to set up the company.' '用新测试档可直接准备这家公司。'>>
+      <</if>>
+    <<case 'manor-purchase'>>
+      <<set _debug_estate to _debug_finance.realEstate>>
+      <<set _debug_price to _debug_estate.properties.reduce((sum, house) => sum + (house.restoration_days and !_debug_estate.owns(house.id) ? house.price : 0), 0)>>
+      <<set $Finance.bank.opened to true, $Finance.bank.debit_card to true, $Finance.bank.balance += Math.max(0, _debug_price - _debug_finance.availableBank)>>
+      <<set _debug_target to 'Deadwood Reblooms Property Office'>>
+    <<case 'bank-payment'>>
+      <<if maplebirch.get('StreetLife')?.heist.bankClosed>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<set $Finance.bank.opened to true, $Finance.bank.credit_card to true, $Finance.bank.balance to Math.max(50000, $Finance.bank.balance)>>
+      <<if !$Finance.bank.credit_debt>>
+        <<set $Finance.bank.credit_debt to 6500, $Finance.bank.credit_due_day to _debug_day + 1>>
+      <</if>>
+      <<set _debug_target to 'Deadwood Reblooms Financial Centre Bank Credit'>>
+    <<case 'securities-order'>>
+      <<set $Finance.brokerage.opened to true, $money to Math.max(50000, $money)>>
+      <<set _debug_target to 'Deadwood Reblooms Financial Centre Securities Orders'>>
+    <<case 'factory-payroll'>>
+      <<set _debug_factory to _debug_finance.industry.state>>
+      <<if _debug_factory.issue>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+      <<if !_debug_factory.owned>>
+        <<set _debug_factory.owned to 'old', _debug_factory.ready_day to _debug_day, _debug_factory.last_day to _debug_day, _debug_factory.workers to 3>>
+      <</if>>
+      <<if !_debug_factory.wage_arrears>><<set _debug_factory.wage_arrears to _debug_finance.industry.terms.wage * 3>><</if>>
+      <<set _debug_factory.cash to Math.max(50000, _debug_factory.cash), _debug_target to 'Deadwood Reblooms Factory Trouble'>>
+    <<case 'rental-leak'>>
+      <<set _debug_estate to _debug_finance.realEstate, _debug_insurance to _debug_finance.insurance>>
+      <<set _debug_house to _debug_estate.managementFor('cliff'), _debug_policy to _debug_insurance.terms.products.rental>>
+      <<if _debug_house.rental_issue or $Finance.real_estate.residents.cliff?.length>>
+        <<deadwood-reblooms-debug-blocked>><<exit>>
+      <</if>>
+      <<set $Finance.real_estate.owned.cliff to true, _debug_house.rented to true, $Finance.real_estate.tenant_property to 'cliff'>>
+      <<set $Finance.bank.opened to true, $Finance.bank.debit_card to true, $Finance.bank.balance to Math.max(50000, $Finance.bank.balance)>>
+      <<if !$Finance.insurance.policies['rental:cliff']>>
+        <<set $Finance.insurance.policies['rental:cliff'] to [{
+          start_day: _debug_day, end_day: _debug_day + _debug_insurance.terms.term_days, premium: _debug_insurance.premium('rental', 'cliff'),
+          excess: _debug_policy.excess, percent: _debug_policy.percent, limit: _debug_policy.limit, paid: 0, last_claim_day: null
+        }]>>
+      <</if>>
+      <<set _debug_loss to _debug_estate.rental.damage('cliff')>>
+      <<set _debug_house.rental_issue to { type: 'leak', day: _debug_day, rent: _debug_estate.rental.weekly('cliff'),
+        cover: _debug_insurance.record('rental', 'cliff', _debug_loss, _debug_day) }>>
+      <<set _debug_target to 'Deadwood Reblooms Property Tenant'>>
+  <</switch>>
+<</widget>>

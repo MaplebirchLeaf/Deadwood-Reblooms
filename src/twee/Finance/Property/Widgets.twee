@@ -62,14 +62,15 @@
 <<widget 'deadwood-reblooms-property-street'>>
   <<set _estate to maplebirch.get('Finance').realEstate>>
   <<set _property to _args[0] ? _estate.config(_args[0]) : _estate.properties.find(item => item.street === $passage)>>
-  <<if _property and _estate.owns(_property.id) and !_estate.managementFor(_property.id).rented and !_estate.isFrozen(_property.id)>>
+  <<if _property and _estate.canVisit(_property.id)>>
     <<deadwood-reblooms-property-icon _property.id>><<lanLink [_property.entry_label.EN, _property.entry_label.CN] 'Deadwood Reblooms Property Home'>><<run maplebirch.get("Finance").realEstate.visit(_property.id)>><<pass 2>><</lanLink>><br><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-furnishings-link'>>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
   <<if $exposed lte 0 and Time.dayState isnot 'night' and Time.hour isnot 21 and $stress lt $stressmax
-    and maplebirch.get("Finance").realEstate.properties.some(property => maplebirch.get("Finance").realEstate.owns(property.id))>>
+    and _estate.properties.some(property => _estate.owns(property.id) and !_estate.restoring(property.id))>>
     <<furnitureicon 'catalogue'>><<lanLink ['Shop for furniture for your homes', '为自住房选购家具'] 'Deadwood Reblooms Property Furnishings'>><</lanLink>><br><br>
   <</if>>
 <</widget>>
@@ -77,21 +78,21 @@
 <!-- 邀请和分开居住都从与 NPC 面对面交谈的原版 Passage 进入。 -->
 <<widget 'deadwood-reblooms-property-invitation-menu'>>
   <<set $_invite_menu to {
-    'Whitney Home Enter': ['Whitney', 'Deadwood Reblooms Property Invite Whitney'],
-    'Kylar Library': ['Kylar', 'Deadwood Reblooms Property Invite Kylar'],
-    'Kylar Courtyard': ['Kylar', 'Deadwood Reblooms Property Invite Kylar Courtyard'],
-    'Kylar Park': ['Kylar', 'Deadwood Reblooms Property Invite Kylar Park'],
-    'Temple Sydney': ['Sydney', 'Deadwood Reblooms Property Invite Sydney'],
-    'Library Rental Counter': ['Sydney', 'Deadwood Reblooms Property Invite Sydney Library']
+    'Whitney Home Enter': 'Whitney',
+    'Kylar Library': 'Kylar',
+    'Kylar Courtyard': 'Kylar',
+    'Kylar Park': 'Kylar',
+    'Temple Sydney': 'Sydney',
+    'Library Rental Counter': 'Sydney'
   }[$passage]>>
   <<if $_invite_menu and maplebirch.get('Finance') and $Finance>>
-    <<deadwood-reblooms-property-invitation-link $_invite_menu[0] $_invite_menu[1]>>
+    <<deadwood-reblooms-property-invitation-link $_invite_menu>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-invitation-link'>>
   <<set $_invite_name to _args[0]>>
-  <<set $_invite_passage to _args[1]>>
+  <<set $_invite_from to _args[1] or $passage>>
   <<set _invite_estate to maplebirch.get('Finance').realEstate>>
   <<if C.npc[$_invite_name]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_invite_name].state)>><<exit>><</if>>
   <<if ['Orphanage Bedroom', 'Robin Room', 'Whitney Home Enter', 'Kylar Library', 'Kylar Courtyard', 'Kylar Park', 'Temple Sydney', 'Library Rental Counter'].includes($passage)>>
@@ -104,6 +105,7 @@
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
   <<if _invite_estate.residents.partner($_invite_name)
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
+    and ($_invite_name isnot 'Wren' or maplebirch.get('Romance')?.wren.atBar isnot false)
     and _invite_estate.properties.some(property => _invite_estate.residents.allows(property.id, $_invite_name) || _invite_estate.residents.members(property.id).includes($_invite_name))
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
     and ($passage isnot 'Maths Lesson' or ($schoolstate is 'second' and $whitneymaths is 'seat'
@@ -120,21 +122,28 @@
     and ($passage isnot 'History Classroom' or ($schoolstate is 'lunch' and $robinhistory is 'seat'))
     and ($passage isnot 'English Classroom' or ($schoolstate is 'afternoon' and $englishPlay is 'ongoing' and !$englishPlayLate
       and ($_invite_name is 'Sydney' or (getKylarLocation().area is 'english' and ['rehearsal', 'dual_rehearsal'].includes(getKylarLocation().state)))))>>
-    <<loveicon>><<lanLink ['Talk about living together', '谈谈同住的事'] $_invite_passage>><</lanLink>><br>
+    <<capture $_invite_name $_invite_from>>
+      <<loveicon>><<lanLink ['Talk about living together', '谈谈同住的事'] 'Deadwood Reblooms Property Invitation'>>
+        <<set $Finance.real_estate.invitation to {name: $_invite_name, origin: $_invite_from}>>
+      <</lanLink>><br>
+    <</capture>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-property-invitation'>>
   <<set $_invite_name to _args[0]>>
   <<set $_invite_return to _args[1]>>
-  <<set $_invite_passage to _args[2]>>
+  <<set $_invite_passage to $passage>>
   <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
   <<set _invite_estate to maplebirch.get('Finance').realEstate, _invite_residents to _invite_estate.residents>>
   <<set $_invite_profile to _invite_residents.config.town[$_invite_name]>>
   <<set $_invite_message to $Finance.real_estate.household_message, $Finance.real_estate.household_message to null>>
   <<if $_invite_message && $_invite_message.name is $_invite_name>>
     <<switch $_invite_message.result>>
-      <<case 'joined'>><span class='green'><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>></span><br><br>
+      <<case 'joined'>>
+        <span class='green'><<if $_invite_name is 'Wren' and $_invite_message.property is 'sluice'>>
+          <<lanSwitch '“The old house by the sluice? I know the way. Don’t wait up.” Wren closes a hand over the key. A moment later the hand is empty.' '“水闸边上那栋？路我认得。晚上别等我。”伦恩合手扣住钥匙，再摊开手掌时，钥匙已经不见了。'>>
+        <<else>><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>><</if>></span><br><br>
         <<set $_joined_home to _invite_residents.address($_invite_name)>>
         <<if $_joined_home>>
           <<set $_other_residents to _invite_residents.town($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
@@ -405,9 +414,9 @@
         <<case 'Wren'>>
           <<language>>
             <<option 'EN'>>
-              You ask Wren whether they want a quiet place in town to keep their things and stay the night.
+              You offer Wren a spare key. “Where to?”
             <<option 'CN'>>
-              你问伦恩，愿不愿意在镇上有个清静的住处，方便放东西和过夜。
+              你问伦恩要不要拿把备用钥匙。“哪儿的？”
           <</language>><br><br>
         <<case 'Avery'>>
           <<language>>
@@ -436,15 +445,15 @@
                   你不能指望这两个人会同意一起住。可以让他们分别住在不同的房子里。
               <</language>></i></span><br>
             <</if>>
-            <<set _invite_members to _invite_residents.members($_invite_property.id)>>
+            <<set _invite_members to _invite_residents.occupants($_invite_property.id)>>
             <<if _invite_members.length>>
               <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= _invite_members.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
             <</if>>
             <<deadwood-reblooms-property-icon $_invite_property.id>>
             <<lanLink `[ $_invite_property.name.EN + ($_in_lesson ? ' (0:01)' : ' (0:30)'), $_invite_property.name.CN + ($_in_lesson ? ' (0:01)' : ' (0:30)') ]` $_invite_passage>>
-              <<if _invite_residents.offer($_invite_name, $_invite_property.id)>>
+              <<if _invite_residents.offer($_invite_name, $_invite_property.id) and ($_invite_name isnot 'Wren' or maplebirch.get('Romance')?.wren.atBar isnot false)>>
                 <<pass `$_in_lesson ? 1 : 30`>>
-                <<run _invite_residents.invite($_invite_name, $_invite_property.id)>>
+                <<if !$nextPassage and !$nextPassageCheck>><<run _invite_residents.invite($_invite_name, $_invite_property.id)>><</if>>
               <</if>>
             <</lanLink>><br>
           <</if>>
@@ -452,7 +461,7 @@
       <</capture>>
     <</for>>
   <</if>>
-  <br><<lanLink ['Continue talking', '继续交谈'] $_invite_return>><</lanLink>>
+  <br><<lanLink ['Continue talking', '继续交谈'] $_invite_return>><<set $Finance.real_estate.invitation to null>><</lanLink>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-facilities'>>
@@ -465,6 +474,7 @@
           <<case 'study'>><<set _room_passage to 'Deadwood Reblooms Property Desk'>>
           <<case 'pool'>><<set _room_passage to 'Deadwood Reblooms Property Pool'>>
           <<case 'garage'>><<set _room_passage to 'Deadwood Reblooms Property Garage'>>
+          <<case 'greenhouse'>><<set _room_passage to 'Deadwood Reblooms Property Greenhouse'>>
           <<case 'wine_cellar'>><<set _room_passage to 'Deadwood Reblooms Property Wine Cellar'>>
           <<case 'cinema'>><<set _room_passage to 'Deadwood Reblooms Property Screening Room'>>
           <<case 'reception'>><<set _room_passage to 'Deadwood Reblooms Property Reception Room'>>

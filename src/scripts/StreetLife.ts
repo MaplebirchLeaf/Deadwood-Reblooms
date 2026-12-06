@@ -65,40 +65,6 @@ export default function StreetLife(maplebirch: typeof window.maplebirch): void {
       ]
     }
   });
-  maplebirch.tool.patch.traits.add(
-    {
-      title: 'Special Traits',
-      name: () => maplebirch.t('deadwood-reblooms:street:trait:bounty_hunter:name'),
-      colour: 'green',
-      has: () => street.bounties.bountyHunter === true,
-      text: () => maplebirch.t('deadwood-reblooms:street:trait:bounty_hunter:text')
-    },
-    {
-      title: 'Special Traits',
-      name: () => maplebirch.t('deadwood-reblooms:street:trait:seasoned_driver:name'),
-      colour: 'green',
-      has: () => street.races.seasonedDriver === true,
-      text: () => maplebirch.t('deadwood-reblooms:street:trait:seasoned_driver:text')
-    },
-    {
-      title: 'Special Traits',
-      name: () => maplebirch.t('deadwood-reblooms:street:trait:crew_leader:name'),
-      colour: 'green',
-      has: () => street.heist.crewLeader === true,
-      text: () => maplebirch.t('deadwood-reblooms:street:trait:crew_leader:text')
-    },
-    {
-      title: 'Special Traits',
-      name: () => lanSwitch('Alleyway Instinct', '暗巷耳目'),
-      colour: 'green',
-      has: () => street.alleyInstinct === true,
-      text: () =>
-        lanSwitch(
-          'Your eyes and ears catch blind spots and half-whispered warnings in alleys, pubs, and street corners before trouble closes in.',
-          '你的眼耳习惯了捕捉窄巷、酒馆和街角里的视线盲区与压低了嗓音的风声，总能赶在麻烦贴身前先一步察觉。'
-        )
-    }
-  );
   Detective(maplebirch);
   SmugglerPub(maplebirch);
   maplebirch.tool.addTo(

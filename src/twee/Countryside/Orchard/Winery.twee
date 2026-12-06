@@ -180,20 +180,20 @@
         <br><span class='gold'><<lanSwitch 'Start a batch' '开始酿制'>></span><br>
         <<set _wine_batch_funds to maplebirch.get('Finance')?.canPay(_winery.terms.batch_cost, 'orchard') ?? $money gte _winery.terms.batch_cost>>
         <<lanSwitch 'Fermentation supplies: ' '发酵辅料：'>><span @class="_wine_batch_funds ? 'gold' : 'red'"><<printmoney _winery.terms.batch_cost>></span><<lanSwitch '. Pay for bottles when you fill them.' '。酒瓶在装瓶时另付。'>><br>
-        <<lanSwitch 'Reserved fruit and outstanding fruit deliveries are kept aside.' '保留水果和已答应交付的水果不会拿去酿酒。'>><br>
+        <<lanSwitch 'Ingredients set aside for orders stay reserved.' '留给订单的原料会另放。'>><br>
         <<for _recipe range _winery.terms.recipes>>
           <<capture _recipe>>
-            <<foodstufficon _recipe.fruit>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> — <<= _winery.terms.fruit_per_batch>> <<= lanSwitch(maplebirch.get('Countryside').orchard.species[_recipe.fruit].name[0], maplebirch.get('Countryside').orchard.species[_recipe.fruit].name[1])>>
+            <<foodstufficon _recipe.ingredient>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> — <<= _winery.terms.ingredients_per_batch>><<if _recipe.ingredient is 'honey'>><<lanSwitch ' spoonfuls of honey' ' 勺蜂蜜'>><<else>> <<= lanSwitch(maplebirch.get('Countryside').orchard.species[_recipe.ingredient].name[0], maplebirch.get('Countryside').orchard.species[_recipe.ingredient].name[1])>><</if>>
             / <<= _winery.terms.bottles_per_batch>><<lanSwitch ' bottles / ' '瓶 / '>><<= _recipe.days>><<lanSwitch ' days' '天'>>
-            <<set _wine_fruit to _winery.spareFruit(_recipe.id, Math.floor(Time.days))>>
-            (<span @class="_wine_fruit gte _winery.terms.fruit_per_batch ? 'green' : 'red'"><<lanSwitch 'available: ' '可用：'>><<= _wine_fruit>></span>)<br>
-            <<if _winery.canOperate and _wine_batch_funds and _wine_fruit gte _winery.terms.fruit_per_batch and _winery.state.batches.length lt _winery.terms.barrel_capacity>>
+            <<set _wine_fruit to _winery.spare(_recipe.id, Math.floor(Time.days))>>
+            (<span @class="_wine_fruit gte _winery.terms.ingredients_per_batch ? 'green' : 'red'"><<lanSwitch 'available: ' '可用：'>><<= _wine_fruit>></span>)<br>
+            <<if _winery.canOperate and _wine_batch_funds and _wine_fruit gte _winery.terms.ingredients_per_batch and _winery.state.batches.length lt _winery.terms.barrel_capacity>>
               <<icon 'orchard/fermentation.png'>><<lanLink ['Prepare ' + _recipe.name[0] + ' (0:' + _winery.terms.start_minutes + ')', '准备酿制' + _recipe.name[1] + ' (0:' + _winery.terms.start_minutes + ')']>>
                 <<if maplebirch.get('Countryside').orchard.winery.begin(_recipe.id)>>
                   <<pass `maplebirch.get('Countryside').orchard.winery.terms.start_minutes`>><<updatesidebarmoney>>
                   <<deadwood-reblooms-orchard-winery-refresh>>
                 <<else>>
-                  <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'You need enough spare fruit, supplies and an empty vessel to start this batch.' '开始这一批需要足够的多余水果、辅料费用与空发酵桶。'>></span><br><</replace>>
+                  <<replace '#deadwood-reblooms-orchard-winery-note'>><span class='blue'><<lanSwitch 'Check the ingredients, the supplies and the fermenting vessels.' '再看看原料、辅料钱和空桶够不够。'>></span><br><</replace>>
                 <</if>>
               <</lanLink>><br>
             <</if>>
@@ -334,16 +334,18 @@
               <<case 'perry'>>Robin points at the pear cider label. "Pear cider. I'll make sure I say that when someone asks. The bottles all look alike."
               <<case 'plum_wine'>>Robin checks the plum wine label. "I've had to point out that it's wine. Better not put it beside the fruit juice."
               <<case 'cherry_wine'>>Robin moves a cherry wine bottle away from the edge. "The label caught my eye. I don't want it getting knocked off while I'm making drinks."
+              <<case 'mead'>>Robin reads the label again. "Mead. I'll keep it away from the honey for the tea."
             <</switch>>
-            <<if Time.season is 'winter'>>"Mostly hot drinks today. These can stay sealed until someone takes them home."<<elseif maplebirch.get('Countryside').orchard.species[_shop_wine.fruit].fruit_seasons.includes(Time.season)>>"There's a lot more to keep track of when the fruit comes in, isn't there?"<</if>>
+            <<if Time.season is 'winter'>>"Mostly hot drinks today. These can stay sealed until someone takes them home."<<elseif maplebirch.get('Countryside').orchard.species[_shop_wine.ingredient]?.fruit_seasons.includes(Time.season)>>"There's a lot more to keep track of when the fruit comes in, isn't there?"<</if>>
           <<option 'CN'>>
             <<switch _shop_wine.id>>
               <<case 'cider'>>罗宾把一瓶苹果酒的标签转向玻璃。“这样就不用每次都解释是什么酿的了。”
               <<case 'perry'>>罗宾指指梨酒的标签。“梨酒。得记得说清楚，瓶子看着可都一样。”
               <<case 'plum_wine'>>罗宾看了看李子酒的标签。“还得提醒人这是酒。可不能放在果汁旁边。”
               <<case 'cherry_wine'>>罗宾把一瓶樱桃酒往里挪了挪。“刚才一眼瞥见标签才反应过来。调饮料的时候，可别把它碰掉了。”
+              <<case 'mead'>>罗宾又看了眼标签。“蜂蜜酒。得和泡茶的蜂蜜分开放。”
             <</switch>>
-            <<if Time.season is 'winter'>>“今天大多是来买热饮的。这些封着口，等人买回家就好。”<<elseif maplebirch.get('Countryside').orchard.species[_shop_wine.fruit].fruit_seasons.includes(Time.season)>>“到了收水果的时候，要操心的事也多起来了，是吧？”<</if>>
+            <<if Time.season is 'winter'>>“今天大多是来买热饮的。这些封着口，等人买回家就好。”<<elseif maplebirch.get('Countryside').orchard.species[_shop_wine.ingredient]?.fruit_seasons.includes(Time.season)>>“到了收水果的时候，要操心的事也多起来了，是吧？”<</if>>
         <</language>><br><br>
       <</if>>
       <<lanSwitch 'Cabinet stock: ' '酒柜库存：'>><span class='blue'><<= _winery.shopStock>> / <<= _winery.terms.shop_stock_limit>></span><<lanSwitch ' bottles' '瓶'>><br>

@@ -45,16 +45,6 @@ class Undead extends Transformation {
     // 特写与透视使用独立模型，接入各自的 PC 皮肤层。
     core.char.use('pre', Undead.skin, name => name.startsWith('combatClose') || name.startsWith('combatXray'));
 
-    core.tool.patch.traits.add(
-      ...['undying', 'desire', 'restless', 'undead'].map(trait => ({
-        title: 'Transformation Traits',
-        name: () => core.t(`deadwood-reblooms:Traits:${trait}:name`),
-        colour: 'silver',
-        has: () => this.active,
-        text: () => core.t(`deadwood-reblooms:Traits:${trait}:text`)
-      }))
-    );
-
     // 按实际耗时结算诅咒代价，短时行动与整夜睡眠共用一次时间回调。
     core.dynamic.regTimeEvent('onSec', 'deadwood-reblooms-undead-curse', {
       cond: () => this.active,

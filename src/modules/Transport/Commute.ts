@@ -72,7 +72,7 @@ export default class Commute {
   public distance(plan: Ride): number {
     const estate = this.transport.core.get('Finance')?.realEstate;
     const home = plan.home ? estate?.config(plan.home) : undefined;
-    const point = home ? (home.street === 'Office Lobby' ? 'high' : Catalog.point(home.street)) : plan.to;
+    const point = home ? Catalog.homePoint(home) : plan.to;
     return (point ? (Catalog.distance(plan.from, point) ?? Infinity) : Infinity) + (plan.property ? 2 : 0) + (home ? 2 : 0);
   }
 
@@ -80,7 +80,7 @@ export default class Commute {
     const estate = this.transport.core.get('Finance')?.realEstate;
     const property = estate?.current;
     if (!estate || !property || !estate.outings.canLeave(property.id) || this.transport.taxi.active || !this.transport.ready || this.transport.state.commute || estate.outings.travelling) return [];
-    const from = property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street);
+    const from = Catalog.homePoint(property);
     if (!from) return [];
     return estate.residents.home(property.id).flatMap(resident => {
       if (!this.healthy(resident.id)) return [];

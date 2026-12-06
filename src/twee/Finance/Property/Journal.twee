@@ -10,24 +10,29 @@
         <<if _finance_property.tenure is 'company'>><ul class='journal'><<deadwood-reblooms-property-suite-record>></ul><</if>>
         <<if _journal_finance.realEstate.owns(_finance_property.id)>>
           <<set _finance_property_state to _journal_finance.realEstate.managementFor(_finance_property.id)>>
-          <<set _finance_property_upkeep to _journal_finance.realEstate.maintenanceCost(_finance_property.id)>>
+          <<set _ready_day to _journal_finance.realEstate.restoring(_finance_property.id)>>
           <div class='deadwood-reblooms-finance-summary'>
             <span><<lanSwitch 'Status' '状态'>></span>
             <<if _journal_finance.realEstate.isFrozen(_finance_property.id)>><span class='red'><<lanSwitch 'Frozen' '已冻结'>></span>
+            <<elseif _ready_day>><span><<lanSwitch 'Under restoration' '修缮中'>></span>
             <<elseif _finance_property_state.rented>><span class='teal'><<lanSwitch 'Let to tenants' '已出租'>></span>
             <<elseif _finance_property_state.auction_day isnot null>><span class='blue'><<lanSwitch 'Up for auction' '拍卖中'>></span>
             <<elseif _finance_property.tenure is 'company'>><span class='green'><<lanSwitch 'Lease active' '租约有效'>></span>
             <<else>><span class='green'><<lanSwitch 'Available to stay' '可入住'>></span><</if>>
-            <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _finance_property_state.condition>> / 100</span>
-            <<if _finance_property_state.rented>>
-              <span><<lanSwitch 'Weekly rent' '每周租金'>></span><span><<deadwood-reblooms-finance-money `_journal_finance.realEstate.rental.weekly(_finance_property.id)`>></span>
-            <<elseif _finance_property_state.auction_day isnot null>>
-              <span><<lanSwitch 'Auction closes' '拍卖截止'>></span><span><<deadwood-reblooms-finance-date _finance_property_state.auction_day 'date'>></span>
+            <<if _ready_day>>
+              <span><<lanSwitch 'Move-in date' '交房日期'>></span><span><<deadwood-reblooms-finance-date _ready_day 'date'>></span>
+            <<else>>
+              <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _finance_property_state.condition>> / 100</span>
+              <<if _finance_property_state.rented>>
+                <span><<lanSwitch 'Weekly rent' '每周租金'>></span><span><<deadwood-reblooms-finance-money `_journal_finance.realEstate.rental.weekly(_finance_property.id)`>></span>
+              <<elseif _finance_property_state.auction_day isnot null>>
+                <span><<lanSwitch 'Auction closes' '拍卖截止'>></span><span><<deadwood-reblooms-finance-date _finance_property_state.auction_day 'date'>></span>
+              <</if>>
+              <span><<lanSwitch 'Weekly upkeep' '每周维护费'>></span><span><<deadwood-reblooms-finance-money `_journal_finance.realEstate.maintenanceCost(_finance_property.id)`>></span>
+              <span><<lanSwitch 'Next settlement' '下次结算'>></span><span><<deadwood-reblooms-finance-date `_finance_property.tenure === 'company' ? $Finance.company.suite.next_upkeep_day : _finance_property_state.next_settlement_day` 'date'>></span>
+              <<set _property_garage_vehicles to maplebirch.get('Transport')?.state.vehicles.filter(vehicle => !vehicle.stolen && vehicle.garage === _finance_property.id).length ?? 0>>
+              <<if _property_garage_vehicles gt 0>><span><<lanSwitch 'Vehicles in garage' '车库内载具'>></span><span><<= _property_garage_vehicles>></span><</if>>
             <</if>>
-            <span><<lanSwitch 'Weekly upkeep' '每周维护费'>></span><span><<deadwood-reblooms-finance-money _finance_property_upkeep>></span>
-            <span><<lanSwitch 'Next settlement' '下次结算'>></span><span><<deadwood-reblooms-finance-date `_finance_property.tenure === 'company' ? $Finance.company.suite.next_upkeep_day : _finance_property_state.next_settlement_day` 'date'>></span>
-            <<set _property_garage_vehicles to maplebirch.get('Transport')?.state.vehicles.filter(vehicle => !vehicle.stolen && vehicle.garage === _finance_property.id).length ?? 0>>
-            <<if _property_garage_vehicles gt 0>><span><<lanSwitch 'Vehicles in garage' '车库内载具'>></span><span><<= _property_garage_vehicles>></span><</if>>
           </div>
           <<if _journal_finance.realEstate.staff.weekly(_finance_property.id) gt 0>>
             <div class='deadwood-reblooms-journal-card-note'>

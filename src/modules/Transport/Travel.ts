@@ -71,8 +71,8 @@ export default class Travel {
       if (model.kind === 'bicycle' && ['wolf', 'nightingale', 'danube'].includes(from)) choices.push({ id: 'forest:0', distance: 10 });
       if (model.terrain.includes('moor_track') && from === 'farmland' && moorDry) choices.push({ id: 'moor:0', distance: 5 });
       for (const property of estate?.properties ?? []) {
-        if (!estate!.owns(property.id) || estate!.isFrozen(property.id) || estate!.managementFor(property.id).rented) continue;
-        const point = property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street);
+        if (!estate?.canVisit(property.id)) continue;
+        const point = Catalog.homePoint(property);
         const distance = point ? Catalog.distance(from, point, model.kind === 'bicycle') : null;
         if (distance !== null) choices.push({ id: 'home:' + property.id, distance: distance + 2 });
       }
@@ -192,16 +192,17 @@ export default class Travel {
       transport.state.return_passage = Catalog.passage(vehicle.point);
       V.bus = vehicle.point;
       V.outside = 1;
-      V.location = vehicle.point === 'farmroad3' ? 'forest' : vehicle.point === 'farmroad6' ? 'farm' : /^farmroad[245]$/.test(vehicle.point) ? 'moor' : 'town';
+      V.location = vehicle.point === 'lakeside' ? 'lake' : vehicle.point === 'farmroad3' ? 'forest' : vehicle.point === 'farmroad6' ? 'farm' : /^farmroad[245]$/.test(vehicle.point) ? 'moor' : 'town';
       return false;
     }
     const estate = transport.core.get('Finance')?.realEstate;
     const home = trip.to.startsWith('home:') ? estate?.config(trip.to.slice(5)) : null;
-    vehicle.point = home ? (home.street === 'Office Lobby' ? 'high' : Catalog.point(home.street))! : trip.to;
+    const point = home && Catalog.homePoint(home);
+    vehicle.point = point || (trip.to.startsWith('home:') ? trip.from : trip.to);
     vehicle.garage = null;
     transport.state.origin = vehicle.point;
     transport.state.return_passage = Catalog.passage(trip.to);
-    if (home && !estate!.visit(home.id)) transport.state.return_passage = Catalog.passage(vehicle.point);
+    if (trip.to.startsWith('home:') && (!point || !home || !estate?.visit(home.id))) transport.state.return_passage = Catalog.passage(vehicle.point);
     if (trip.from.startsWith('forest:') && !trip.to.startsWith('forest:')) V.foresthunt = 0;
     if (trip.from.startsWith('moor:') && !trip.to.startsWith('moor:')) {
       V.moor = 0;
@@ -231,7 +232,7 @@ export default class Travel {
     if (model.kind === 'bicycle') transport.core.SugarCube.Wikifier.wikifyEval(`<<tiredness ${Math.max(1, Math.ceil(trip.minutes / 10))}>><<athletics 1>>`);
     else transport.state.driving = Math.min(1000, transport.state.driving + Math.min(10, Math.ceil(trip.minutes / 5)));
     transport.companions.affection(model.id === 'convertible');
-    if (home && estate && !trip.commute && !trip.taxi && !estate.outings.travelling) {
+    if (home && estate && transport.state.return_passage === Catalog.passage(trip.to) && !trip.commute && !trip.taxi && !estate.outings.travelling) {
       const returned = trip.passengers.filter(name => estate.residents.address(name)?.id === home.id);
       trip.passengers = trip.passengers.filter(name => !returned.includes(name));
       transport.state.passengers = transport.state.passengers.filter(name => !returned.includes(name));

@@ -27,6 +27,7 @@
 <<widget 'deadwood-reblooms-phone-app-home'>>
   <<set _phone to maplebirch.get('Equipment').phone>>
   <<set _unread to _phone.sms.unread, _last_text to _unread.at(-1), _caller to _phone.calls.ringing>>
+  <<set _business_updates to maplebirch.get('Finance')?.briefing.current?.count>>
   <div class='deadwood-reblooms-phone-home'>
     <div class='deadwood-reblooms-phone-clock'>
       <time><<ampm>></time>
@@ -46,9 +47,14 @@
         <span class='deadwood-reblooms-phone-notice-body'><<= _phone.contacts.line(_phone.sms.owner(_last_text), _last_text.topic, _last_text.reply)>></span>
       </button>
     <</if>>
+    <<if _business_updates>>
+      <button type='button' class='deadwood-reblooms-phone-notice' data-phone-open='briefing'>
+        <span class='deadwood-reblooms-phone-notice-head'><strong><<lanSwitch 'Business briefing' '经营简报'>></strong><small><<= _business_updates>></small></span>
+      </button>
+    <</if>>
     <nav class='deadwood-reblooms-phone-apps' @aria-label='lanSwitch("Apps", "应用")'>
       <div class='deadwood-reblooms-phone-grid'>
-        <<for _app range _phone.apps.list>>
+        <<for _app range _phone.apps.list.filter(entry => !entry[1].contact)>>
           <button type='button' @data-phone-open='_app[0]'>
             <span class='deadwood-reblooms-phone-tile'>
               <span aria-hidden='true'><<icon _app[1].icon>></span>

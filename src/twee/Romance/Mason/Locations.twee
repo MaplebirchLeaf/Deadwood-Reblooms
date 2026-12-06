@@ -193,6 +193,18 @@
         <</if>>
     <</language>>
 <</switch>><br><br>
+<<set _mason_plan to $Romance?.dates?.mason>>
+<<if $phase is 1 and _mason_plan?.together and _mason_plan.followup and _mason_plan.pool_day is Time.days and !_mason_plan.safety_walk and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+  <div id='deadwood-reblooms-mason-safety'>
+    <<lanSwitch 'Mason unfolds a damp sketch of the lakeshore. “A pupil asked me where to try swimming outside. I could mark the stretches with a way back to the bank.” A little water has got under the ink. “Would you check this with me next time we’re there?”' '梅森摊开一张受了潮的湖岸草图。“有学生问我，想去外头游泳该去哪。我想把能上岸的地方标出来。”纸上的墨洇开了一点。“下回来湖边，你陪我核一遍？”'>><br>
+    <<swimicon>><<lanLink ['Agree to check the shore together', '答应一起看看湖岸']>>
+      <<if $Romance.dates?.mason?.together and !$Romance.dates.mason.safety_walk and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+        <<set $Romance.dates.mason.safety_walk to 'agreed'>><<run updateMoment()>>
+        <<replace '#deadwood-reblooms-mason-safety'>><<lanSwitch '“The path first, then the water.” Mason folds the sketch between two dry towels.' '“先走岸上的路，再看水里。”梅森把草图夹进两条干毛巾。'>><</replace>>
+      <</if>>
+    <</lanLink>>
+  </div><br>
+<</if>>
 <<deadwood-reblooms-mason-hangout-links>>
 <<getouticon>><<lanLink ['Continue', '继续'] 'School Pool'>><<unset $phase>><<endevent>><</lanLink>>
 
@@ -221,7 +233,7 @@
       “水里比看着还要平缓，”<<he>>几下稳稳游到近前，眼睛亮亮的，“要不要下来一起游会儿？”
     <</if>>
 <</language>><br><br>
-<<swimicon>><<lanLink ['Wade in and swim together', '下水和梅森一起游一会儿'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 1>><<npcincr Mason love 2>><<swimmingskilluse>><<stress -8>><</lanLink>><<glove 'Mason'>><<gswimming>><<lstress>><br>
+<<swimicon>><<lanLink ['Wade in and swim together', '下水和梅森一起游一会儿'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 1>><<npcincr Mason love 2>><<swimmingskilluse>><<stress -8>><<earnFeat 'Deadwood Reblooms Mason Waterfall'>><</lanLink>><<glove 'Mason'>><<gswimming>><<lstress>><br>
 <<lakeicon 'waterfall'>><<lanLink ['Watch the mist from the rocks together', '拉梅森上岸，在石头上看会儿水雾'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 2>><<npcincr Mason love 2>><<stress -6>><</lanLink>><<glove 'Mason'>><<lstress>><br>
 <<if hasSexStat('promiscuity', 3) and C.npc.Mason.love gte 35 and C.npc.Mason.lust gte 20>>
   <<lanLink ['Hold Mason close under the waterfall mist', '在水雾遮掩下紧紧抱住梅森'] 'Deadwood Reblooms Mason Lake End'>><<set $phase to 3>><<npcincr Mason love 2>><<npcincr Mason lust 3>><<arousal 350>><</lanLink>><<promiscuous3>><<glove 'Mason'>><<glust 'Mason'>><<garousal>><br>
@@ -265,5 +277,21 @@
         <br><br>分开后，梅森小心护着你游回浅水区，陪你在石头上坐到气息平复下来。
     <</language>>
 <</switch>><br><br>
+<<if $phase is 2 and $Romance?.dates?.mason?.safety_walk is 'agreed' and $Romance.dates.mason.lake_day is Time.days and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+  <div id='deadwood-reblooms-mason-safety'>
+    <<swimicon>><<lanLink ['Go over the sketch (0:10)', '一起核对草图 (0:10)']>>
+      <<if $Romance.dates?.mason?.safety_walk is 'agreed' and !Weather.isFrozen('lake') and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues>>
+        <<pass 10>>
+        <<if !$nextPassage and !$nextPassageCheck>>
+          <<set $Romance.dates.mason.safety_walk to 'done'>><<npcincr Mason love 2>><<stress -4>>
+          <<run updateMoment()>>
+          <<replace '#deadwood-reblooms-mason-safety'>>
+            <<lanSwitch 'From the rocks, you point out where the bank drops away. Mason rubs out the line there. “Right. I’d rather tell them it took two of us to check it.”' '你指给梅森看，哪一段岸边陡得上不来。梅森把那一笔擦掉。“好。回去我就跟他们说，这图是我们两个一起核过的。”'>><<glove 'Mason'>><<lstress>>
+          <</replace>>
+        <<else>><<goto $passage>><</if>>
+      <</if>>
+    <</lanLink>>
+  </div><br>
+<</if>>
 <<deadwood-reblooms-mason-hangout-links>>
 <<getouticon>><<lanLink ['Continue', '继续'] 'Lake Waterfall'>><<unset $phase>><<endevent>><</lanLink>>

@@ -90,12 +90,4 @@ export default function (maplebirch: typeof window.maplebirch) {
       ]
     }
   });
-
-  maplebirch.tool.patch.traits.add({
-    title: 'Transformation Traits',
-    name: () => maplebirch.t('deadwood-reblooms:Breakthroughs:divineTransformations:trait:trinity:name'),
-    colour: () => `deadwood-reblooms-trinity${V.options.textAnimsAll ? ' deadwood-reblooms-trinity-animated' : ''}`,
-    has: () => maplebirch.get('Breakthroughs')!.divineTransformations.trinity,
-    text: () => maplebirch.t('deadwood-reblooms:Breakthroughs:divineTransformations:trait:trinity:text')
-  });
 }

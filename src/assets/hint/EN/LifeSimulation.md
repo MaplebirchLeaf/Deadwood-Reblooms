@@ -17,10 +17,10 @@ Covers school and the student council, the history exhibition, gym and body grow
 - **The gym**: **<span class="blue">Cliff Street → Gym</span>** opens **<span class="blue">06:00–22:00</span>**, selling single (<span class="gold">£20</span>), weekly (<span class="gold">£100</span>), monthly (<span class="gold">£350</span>), and lifetime (<span class="gold">£2,000</span>) passes. Take up to 3 sessions daily (plus 1 coach recommendation), and swap numbers with Doren to ask about extra sets.
 - **Body growth programmes**: Pick one plan at a time to grow one tier (track days in **Statistics → Mod statistics**). The **training plan** requires strength or running sessions on 30 different dates (running with Doren counts; stretching does not). **Hospital treatment** costs <span class="gold">£5,000</span> in the foyer for two weeks (no refund if stopped early).
 
-**Medicine, hospital and Forest Lake Manor**
+**Medicine, hospital and lakeside jetty**
 
 - **Partner medicine**: Carry original breast, penis, or bottom growth/reduction pills and speak to a love interest in person once daily; a net 7 doses shifts size by one tier (pauses at limits or pregnancy).
-- **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to **<span class="blue">Forest Lake Manor</span>** to listen at the jetty outside the gate once a night.
+- **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to the gate of **<span class="blue">Forest Lake Manor</span>** to listen at the jetty once a night (buying the manor itself is covered in [Homes & Living](#deadwood-reblooms-guide-FinanceHomes)).
 
 **Casino and home games**
 

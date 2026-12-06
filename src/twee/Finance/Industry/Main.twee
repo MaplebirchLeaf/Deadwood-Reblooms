@@ -453,7 +453,15 @@
   <<option 'CN'>>
     罗文把两份方案摊在桌上。“先选要干什么。以后添产线要花钱，安装时还得停工。”购厂款将用借记卡从你的银行账户扣除。你将拥有<span class='gold'>这整座工厂</span>。其他厂房可以另外购买，工人和账目各自独立。
 <</language>><br><br>
-<<set _factory_line to 'packaging'>>
+<<set _factory_line to _factory.terms.sites[_factory_state.site].programme_line>>
+<<switch _factory_line>>
+  <<case 'packaging'>>
+    <<lanSwitch 'Vans can stop right outside. Rowan points out where they could load the lighter boxes for the shops.' '货车能在门外临停。罗文指给你看，给商铺送轻便纸箱的车可以在哪儿装货。'>>
+  <<case 'crates'>>
+    <<lanSwitch 'A broad loading door faces the railway siding. There is room to stack crates without blocking the floor.' '宽大的装卸门朝着铁路侧线。木箱摞在那儿，厂里的过道照样走得通。'>>
+  <<case 'metalwork'>>
+    <<lanSwitch 'The thick floor slab at the far end takes the weight of a press. You would still want to shut the back door before starting it.' '里头那块厚地坪承得住冲压机。真要开机，你还是想先把后门关上。'>>
+<</switch>><br><br>
 <<set _factory_options to {}>>
 <<for _factory_product range _factory.terms.products>><<set _factory_options[maplebirch.t(_factory_product.name)] to _factory_product.id>><</for>>
 <label><<lanSwitch "First production line: " "首条生产线：">><<listbox '_factory_line' autoselect>><<optionsfrom _factory_options>><</listbox>></label><br><br>
@@ -502,12 +510,16 @@
   <<set $Finance.industry.result to maplebirch.get('Finance').industry.fund(Number(_factory_amount)) ? 'ok' : 'failed'>>
   <<run maplebirch.get('Finance').refresh()>>
   <<run Dynamic.render('deadwood-reblooms-factory-funds')>>
-<</lanLink>> |
-<<icon 'finance/bank-deposit.png'>><<lanLink ['Transfer to bank', '转回银行']>>
-  <<set $Finance.industry.result to maplebirch.get('Finance').industry.fund(Number(_factory_amount), true) ? 'ok' : 'failed'>>
-  <<run maplebirch.get('Finance').refresh()>>
-  <<run Dynamic.render('deadwood-reblooms-factory-funds')>>
-<</lanLink>><br><br>
+<</lanLink>>
+<<if maplebirch.get('Finance').company.board.listed>><br>
+  <i class='lblue'><<lanSwitch 'Use the operations desk to move company funds.' '可到集团经营台调拨企业周转金。'>></i>
+<<else>>
+  | <<icon 'finance/bank-deposit.png'>><<lanLink ['Transfer to bank', '转回银行']>>
+    <<set $Finance.industry.result to maplebirch.get('Finance').industry.fund(Number(_factory_amount), true) ? 'ok' : 'failed'>>
+    <<run maplebirch.get('Finance').refresh()>>
+    <<run Dynamic.render('deadwood-reblooms-factory-funds')>>
+  <</lanLink>>
+<</if>><br><br>
 <</deadwood-reblooms-dynamicblock>>
 <<icon 'finance/business-loan.png'>><<lanLink ['Ask the bank about a working-capital loan', '到银行申请经营贷款'] 'Deadwood Reblooms Business Loan'>><</lanLink>><br>
 <<deadwood-reblooms-industry-return>>
@@ -516,7 +528,17 @@
 <<deadwood-reblooms-industry-header>>
 <<if !_factory.available or !_factory_state.owned>><<exit>><</if>>
 <<deadwood-reblooms-industry-status>>
-<<if _factory_state.order?.customer is 'RMY'>>
+<<set _group_leg to maplebirch.get('Finance').company.operations.orders.leg(_factory_state.site)>>
+<<if _group_leg?.stage is 'production' and _factory_state.order?.id is _group_leg.id>>
+  <<switch _group_leg.product>>
+    <<case 'packaging'>>
+      <<lanSwitch 'Rowan presses a sleeve flat against the sample and checks the fold. “This lot is for the joint order. Put it by the street door.”' '罗文把纸套按在样品上，核对折线。“这批是联合订单的。做好以后放临街门边。”'>>
+    <<case 'crates'>>
+      <<lanSwitch 'The empty crates are lined up by the rail door. Rowan sets aside one with a split slat before it can make it onto the loading list.' '空木箱沿铁路一侧的门排开。还没登上装货单，罗文便把木条裂开的一只拣了出来。'>>
+    <<case 'metalwork'>>
+      <<lanSwitch 'The first fittings are still warm when they come off the press. Rowan weighs a batch and chalks the joint order number on its pan.' '第一批配件下冲压机时还温着。罗文称过一盘，在托盘上用粉笔写了联合订单的编号。'>>
+  <</switch>><br><br>
+<<elseif _factory_state.order?.customer is 'RMY'>>
   <<language>>
     <<option 'EN'>>
       The estate's purchase order names a delivery window. The late-delivery deductions are underlined on a separate sheet. The signature line is already waiting for yours.
@@ -936,7 +958,7 @@
           The first driver leaves. Something shifts inside the crate. You look at the delivery note again. The space for the contents is blank.<br><br>
           A scratching sound travels along the lid. When you take a step away, it stops. You keep your eyes on the gate until the next van arrives.<br><br>
           Its passengers load the crate without speaking. One presses a folded note against your chest. "Same arrangement next time." The promised fee is counted onto your desk and entered in the factory books. You can still hear the scratching after the van leaves.
-        <<case 'sell'>>The buyer takes the keys. After the wages, site bills and cancellation costs are paid, the remaining money goes to your bank. The sale includes the unpaid invoices. You will not receive those payments.
+        <<case 'sell'>>The buyer takes the keys. After wages, site bills and cancellation costs, the balance goes to <<if maplebirch.get('Finance').company.board.listed>>the company's operating account<<else>>your bank account<</if>>. The buyer takes over the unpaid invoices.
       <</switch>>
     <<option 'CN'>>
       <<switch $Finance.industry.decision>>
@@ -947,7 +969,7 @@
           第一位司机走了。箱子里有什么动了一下。你重新看向送货单，填写货物的地方空着。<br><br>
           抓挠声沿着箱盖移动。你往后退了一步，声音停了。直到下一辆面包车开来，你都盯着大门。<br><br>
           车上的人默不作声地把箱子抬走。其中一个把折好的纸条抵在你胸前。“下次照旧。”对方把约好的钱数在你桌上，记进工厂账里。车走后，你仍能听见抓挠声。
-        <<case 'sell'>>买家收走钥匙。工资、厂房费用与解约费结清后，余款转入你的银行。未收货款也包含在转让里，之后不会再付给你。
+        <<case 'sell'>>买家收走钥匙。工资、厂房费用与解约费结清后，余款转入<<if maplebirch.get('Finance').company.board.listed>>企业经营账户<<else>>你的银行账户<</if>>。未收发票由买家接手。
       <</switch>>
   <</language>><<if ['pay', 'refuse', 'haul', 'sell'].includes($Finance.industry.decision)>><<gstress>><</if>><<if $Finance.industry.decision is 'haul'>><<gtrauma>><</if>><br><br>
 <<elseif !$Finance.industry.result>>
@@ -960,6 +982,10 @@
 :: Deadwood Reblooms Factory Sale
 <<deadwood-reblooms-industry-header>>
 <<if !_factory.available or !_factory_state.owned>><<exit>><</if>>
+<<if maplebirch.get('Finance').company.operations.orders.uses(_factory_state.site)>>
+  <<lanSwitch 'The buyer sets the deed down. “Come back when this factory has finished its part of the joint order and been paid.”' '买家放下契据。“等这座厂把联合订单里自己的那份做完，收到货款，再来找我。”'>><br><br>
+  <<deadwood-reblooms-industry-return>><<exit>>
+<</if>>
 <<language>>
   <<option 'EN'>>
     The buyer offers <span class='red'>35% of the original purchase price</span> for the land and equipment, with the unpaid invoices included.
@@ -973,6 +999,9 @@
     买家不会为这些应收款另付钱。加工中的批次、原料、成品与加工间未收货款，须在交接前处理完。
 <</language>><br><br>
 <<lanSwitch "Proceeds after deductions: " "扣款后所得：">><<deadwood-reblooms-finance-money `_factory.saleProceeds`>><br>
+<<if maplebirch.get('Finance').company.board.listed>>
+  <<lanSwitch 'The balance will go to the company’s operating account.' '余款将转入企业经营账户。'>><br>
+<</if>>
 <<if maplebirch.get('Finance').funding.restricted(_factory_state) gt 0>>
   <span class='blue'><<lanSwitch 'Use the remaining bank funding for factory expenses before handing over the keys.' '交接前，先把余下的银行专款用于工厂开销。'>></span><br>
 <<elseif _factory.open and !_factory_state.issue and _factory.saleProceeds gte 0>>

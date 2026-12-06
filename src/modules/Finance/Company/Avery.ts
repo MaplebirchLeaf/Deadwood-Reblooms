@@ -139,6 +139,42 @@ export default class CompanyAvery {
     }
   }
 
+  public advanceRelationship(day: number): void {
+    const { finance, shareholders, state } = this.company;
+    const avery = C.npc.Avery;
+    const { minutes, last_dom_day } = shareholders.state;
+    const contactDay = Math.max(minutes?.passed ? minutes.day : -1, this.state.talk_day);
+    if (
+      contactDay < 0 ||
+      day <= contactDay ||
+      day > contactDay + 7 ||
+      state.rent_arrears !== 0 ||
+      finance.state.collection.amount !== 0 ||
+      avery?.init !== 1 ||
+      avery.state !== 'active' ||
+      V.avery_injury ||
+      V.avery_mansion?.schedule === 'away' ||
+      ['fallen', 'kicked'].includes(V.avery_fate)
+    )
+      return;
+
+    // 补结旧账时只计该日已交割的股票，避免提前享受新身份。
+    const held = finance.market.settled('AVY', day);
+    const total = shareholders.stock.total;
+    const controller = held > total / 2;
+    const director = shareholders.state.board && held / total >= shareholders.terms.board_share;
+    if (!controller && !director) return;
+
+    const { Wikifier } = finance.core.SugarCube;
+    if (avery.rage > 0) Wikifier.wikifyEval('<<npcincr Avery rage -1>>');
+    // 两种身份共用七天限额，换身份不会重置计时或抬高已有低值。
+    const domChange = Math.min(1, Math.max(0, avery.dom - (controller ? 25 : 50)));
+    if (domChange > 0 && (last_dom_day < 0 || day >= last_dom_day + 7)) {
+      shareholders.state.last_dom_day = day;
+      Wikifier.wikifyEval(`<<npcincr Avery dom ${-domChange}>>`);
+    }
+  }
+
   public get canDinner(): boolean {
     return (
       this.company.available &&

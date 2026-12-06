@@ -5,6 +5,8 @@
   <<deadwood-reblooms-temple-duty-feedback>>
     <<if $Temple.duties.note is 'bishop-checked'>>
       <<deadwood-reblooms-temple-confessor-note>>
+    <<elseif $Temple.duties.note.startsWith('scriptorium')>>
+      <<deadwood-reblooms-temple-scriptorium-note>>
     <<else>>
       <<deadwood-reblooms-temple-archive-note>>
     <</if>>
@@ -28,31 +30,69 @@
         <<case 'monstrance'>>
           <<set _archive_name to ['Read the old drawing and description of the monstrance', '查阅圣体匣的旧图与描述']>>
       <</switch>>
-      <<set _baseStudyMinutes to 15>>
-      <<set _archiveMinutes to Math.ceil(_baseStudyMinutes * (['ward-notes', 'monstrance'].includes(_archive_topic) ? (maplebirch.get('Resolve')?.research ?? 1) : 1))>>
+      <<set _archive_minutes to _archive_topic isnot 'buildings' and $temple_calligraphy gte 11 ? 10 : 15>>
+      <<if ['ward-notes', 'monstrance'].includes(_archive_topic)>>
+        <<set _archive_minutes to Math.ceil(_archive_minutes * (maplebirch.get('Resolve')?.research ?? 1))>>
+      <</if>>
       <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', 'ward-notes':'temple/ward-vellum.png', monstrance:'temple/monstrance-sketch.png'})[_archive_topic]`>>
-      <<deadwood-reblooms-temple-duty-action `_archive_name` `_archiveMinutes`>>
+      <<deadwood-reblooms-temple-duty-action _archive_name _archive_minutes>>
         <<set $Temple.duties.topic to _archive_topic, $Temple.duties.note to 'archive-reading'>>
         <<if !$Temple.duties.archive.topics.includes(_archive_topic)>>
           <<run $Temple.duties.archive.topics.push(_archive_topic)>>
           <<historyskill 2>>
         <</if>>
       <</deadwood-reblooms-temple-duty-action>>
-      (<<print '0:' + _archiveMinutes>>)<<if _archiveMinutes lt _baseStudyMinutes>><<note `lanSwitch('You study the old patterns intently.', '你看着旧图样，不觉入了神。')`>><</if>><br>
+      <<printTime _archive_minutes true>><br>
     <</capture>>
   <</for>>
   <<if $Temple.duties.bishop is 'accepted' and !$Temple.duties.bishop_checked
       and $Temple.duties.archive.topics.includes('deliveries')
       and $Temple.duties.rewards.includes('crate')>>
     <<icon 'temple/delivery-records.png'>>
-    <<deadwood-reblooms-temple-duty-action `['Compare your crate report with the old receipts (0:15)', '比对货箱调查报告与旧收据 (0:15)']` 15>>
+    <<set _archive_minutes to $temple_calligraphy gte 11 ? 10 : 15>>
+    <<deadwood-reblooms-temple-duty-action `['Compare your crate report with the old receipts', '比对货箱调查报告与旧收据']` _archive_minutes>>
       <<if !$Temple.duties.bishop_checked>>
         <<set $Temple.duties.bishop_checked to true>>
         <<set $Temple.duties.note to 'bishop-checked'>>
       <</if>>
     <</deadwood-reblooms-temple-duty-action>>
-    <br>
+    <<printTime _archive_minutes true>><br>
   <</if>>
+  <<deadwood-reblooms-temple-scriptorium-duty>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-scriptorium-duty'>>
+  <<set _scriptorium_time to Time.hour * 60 + Time.minute>>
+  <<if !_duty_senior or !_dutyToday or _scriptorium_time lt 9 * 60 or _scriptorium_time gt 17 * 60 - 25
+      or (Time.weekDay is 1 and _scriptorium_time gt 11 * 60 - 25 and _scriptorium_time lt 13 * 60)>><<exit>><</if>>
+  <<icon 'temple/duties-book.png'>>
+  <<deadwood-reblooms-temple-duty-action `$temple_rank is 'priest' ? ['Guide a novice through the catalogue (0:25)', '带见习生整理目录 (0:25)'] : ['Help sort the scriptorium shelves (0:25)', '协助整理抄写室的藏书 (0:25)']` 25>>
+    <<if _dutyToday and _duty_senior>>
+      <<sydneySchedule>>
+      <<set _scriptorium_note to 'scriptorium'>>
+      <<set _scriptorium_robin to maplebirch.get('Romance')?.robin.temple>>
+      <<if _scriptorium_robin?.member and _scriptorium_robin.available and !_scriptorium_robin.examinationDue
+          and !_scriptorium_robin.templeWork and getRobinLocation() is 'temple'>>
+        <<set _scriptorium_note to 'scriptorium-robin'>>
+      <<elseif C.npc.Sydney.init is 1 and C.npc.Sydney.state is 'active' and _sydney_location is 'temple' and $sydney_templeWork is 'pray'
+          and !$daily.sydney?.punish and !$Romance?.robin?.temple?.punish?.joint>>
+        <<set _scriptorium_note to 'scriptorium-sydney'>>
+      <</if>>
+      <<deadwood-reblooms-temple-duty-finish _scriptorium_note 3 1800>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-scriptorium-note'>>
+  <<switch $Temple.duties.note>>
+    <<case 'scriptorium-robin'>>
+      <<lanSwitch 'Robin holds the ladder while you put the last folio back. "I used to think I was the only one who got lost in here." You show Robin the little shelf marks under the ledge.' '你把最后一册书放回去时，罗宾替你扶着梯子。“我以前还以为就我会在这里迷路。”你指给罗宾看，架子底下还刻着一排小记号。'>>
+    <<case 'scriptorium-sydney'>>
+      <<lanSwitch 'Sydney checks the shelf against the catalogue, then stops at a faint mark by the spine. "This one was returned in the wrong sleeve. Shall I leave a note for the next shift?"' '悉尼拿着目录逐本核对，看到书脊上一处淡淡的记号，停了下来。“这册还回来的时候装错了封套。要不要给下一班留张条？”'>>
+    <<default>>
+      <<lanSwitch 'You go over the shelf marks with a novice. By the end of the shift, the novice can find the right shelf without pulling half the books down.' '你带着一名见习生认了一遍架上的记号。下值时，对方已经能找准架子，无须把半架书都搬下来。'>>
+  <</switch>>
+  <br><<lanSwitch 'The clerk leaves your allowance by the catalogue.' '侍从把津贴放在目录旁。'>> <<printmoney 1800>><<ggrace>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-archive-note'>>

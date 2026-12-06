@@ -207,30 +207,32 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-finance-operations'>>
-  <<set _operations_finance to maplebirch.get('Finance')>>
-  <<set _operations_factories to _operations_finance.industry.owned>>
-  <<set _operations_company to _operations_finance.company>>
-  <<if !_operations_company.state.office and !_operations_factories.length and !_operations_company.state.contract>><<exit>><</if>>
-  <<set _operations_staff_debt to _operations_company.staff.arrears>>
-  <<set _operations_arrears to _operations_company.state.rent_arrears + _operations_staff_debt + _operations_factories.reduce((sum, factory) => sum + factory.wage_arrears + factory.overhead_arrears, 0)>>
-  <<set _operations_receivables to _operations_factories.reduce((sum, factory) => sum + factory.invoices.reduce((total, invoice) => total + Math.max(0, invoice.order.total), 0) + factory.laboratory.invoices.reduce((total, invoice) => total + invoice.total, 0), 0)>>
-  <<if ['disputed', 'waiting'].includes(_operations_company.state.contract?.stage)>>
-    <<set _operations_receivables += _operations_company.state.contract.due>>
-  <</if>>
+  <<set _business_finance to maplebirch.get('Finance'), _business_company to _business_finance.company>>
+  <<if !_business_company.state.office and !_business_finance.industry.owned.length and !_business_company.board.listed>><<exit>><</if>>
+  <<set _business_ledger to _business_company.operations.ledger, _business_debt to _business_ledger.factory_arrears + _business_ledger.office_arrears>>
   <<deadwood-reblooms-card 'Business accounts' '经营总账'>>
-    <<set $_operations_refunds to _operations_factories.reduce((sum, factory) => sum + factory.invoices.reduce((total, invoice) => total + Math.max(0, -invoice.order.total), 0), 0)>>
     <div class='deadwood-reblooms-finance-summary'>
-      <span><<lanSwitch 'Factory working funds' '工厂周转金'>></span><span><<deadwood-reblooms-finance-money `_operations_factories.reduce((sum, factory) => sum + factory.cash, 0)`>></span>
-      <span><<lanSwitch 'Outstanding customer payments' '待收客户货款'>></span><span><<deadwood-reblooms-finance-money _operations_receivables>></span>
-      <<if $_operations_refunds gt 0>>
-        <span><<lanSwitch 'Advances to return' '应退预付款'>></span><span><<deadwood-reblooms-finance-money $_operations_refunds 'red'>></span>
+      <<if _business_ledger.listed>>
+        <span><<lanSwitch 'Company funds from listing' '企业募集资金余额'>></span><span><<deadwood-reblooms-finance-money _business_ledger.capital>></span>
+        <span><<lanSwitch 'Company operating account' '企业经营账户'>></span><span><<deadwood-reblooms-finance-money _business_ledger.company_cash>></span>
+        <<if _business_company.operations.state.travel_paid gt 0>>
+          <span><<lanSwitch 'Company taxi fares' '企业出租车费'>></span><span><<deadwood-reblooms-finance-money _business_company.operations.state.travel_paid>></span>
+        <</if>>
+        <<if _business_company.operations.state.arrears_paid gt 0>>
+          <span><<lanSwitch 'Factory arrears paid from company funds' '企业资金已代付厂房欠款'>></span><span><<deadwood-reblooms-finance-money _business_company.operations.state.arrears_paid>></span>
+        <</if>>
       <</if>>
-      <span><<lanSwitch 'Unpaid business wages and bills' '经营欠薪与未付费用'>></span><span><<deadwood-reblooms-finance-money _operations_arrears `_operations_arrears > 0 ? 'red' : 'gold'`>></span>
-      <<if _operations_factories.length>>
-        <span><<lanSwitch "Seven days' factory payroll and bills" '工厂七天工资与日常费用'>></span><span><<deadwood-reblooms-finance-money `_operations_factories.reduce((sum, factory) => sum + _operations_finance.industry.dailyCosts[factory.site] * 7, 0)`>></span>
+      <span><<lanSwitch 'Factory working funds' '工厂周转金'>></span><span><<deadwood-reblooms-finance-money _business_ledger.cash>></span>
+      <span><<lanSwitch 'Outstanding customer payments' '待收客户货款'>></span><span><<deadwood-reblooms-finance-money _business_ledger.receivables>></span>
+      <<if _business_ledger.refunds gt 0>>
+        <span><<lanSwitch 'Advances to return' '应退预付款'>></span><span><<deadwood-reblooms-finance-money _business_ledger.refunds 'red'>></span>
       <</if>>
-      <<if _operations_company.state.office>>
-        <span><<lanSwitch 'Weekly office rent and employed staff' '办公室每周租金与在职职员工资'>></span><span><<deadwood-reblooms-finance-money `_operations_company.terms.weekly_rent + _operations_company.staff.roles.reduce((sum, role) => sum + (_operations_company.staff.state[role].employed ? _operations_company.terms.staff[role].weekly_wage : 0), 0)`>></span>
+      <span><<lanSwitch 'Unpaid business wages and bills' '经营欠薪与未付费用'>></span><span><<deadwood-reblooms-finance-money _business_debt `_business_debt > 0 ? 'red' : 'gold'`>></span>
+      <<if _business_ledger.factory_week gt 0>>
+        <span><<lanSwitch "Seven days' factory payroll and bills" '工厂七天工资与日常费用'>></span><span><<deadwood-reblooms-finance-money _business_ledger.factory_week>></span>
+      <</if>>
+      <<if _business_ledger.office_week gt 0>>
+        <span><<lanSwitch 'Weekly office rent and employed staff' '办公室每周租金与在职职员工资'>></span><span><<deadwood-reblooms-finance-money _business_ledger.office_week>></span>
       <</if>>
     </div>
   <</deadwood-reblooms-card>>

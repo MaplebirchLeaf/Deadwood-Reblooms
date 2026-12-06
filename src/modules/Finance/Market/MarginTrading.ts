@@ -85,7 +85,7 @@ export default class MarginTrading {
     if (symbol === 'ALF' || symbol === 'RDS') return null;
     if (!['stock', 'futures'].includes(kind) || ![1, -1].includes(side) || !Number.isSafeInteger(lots) || lots <= 0) return null;
     if (!(kind === 'stock' ? terms.stock_leverage : terms.futures_leverage).includes(leverage)) return null;
-    if (!this.finance.market.catalog.some(item => item.symbol === symbol)) return null;
+    if (!this.finance.market.catalog.some(item => item.symbol === symbol && !item.issuer)) return null;
     if (kind === 'stock' && lots > this.finance.market.supply[symbol].available) return null;
     const entry = this.quote(symbol);
     const units = lots;

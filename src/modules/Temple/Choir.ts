@@ -79,7 +79,7 @@ class Choir {
     const threshold = style === 'lead' ? 700 : style === 'harmony' ? 400 : 100;
     const prepared = this.prepared;
     let value = this.singing + (prepared ? 100 : 0);
-    // 音准用于答唱的高句；合唱用于收尾或失误后跟回声部，不叠加两份加成。
+    // 音准用于答唱的高句，合唱用于收尾或失误后跟回声部，不叠加两份加成。
     if (
       prepared &&
       ((state.exercise === 'pitch' && round === 1 && style !== 'follow') ||

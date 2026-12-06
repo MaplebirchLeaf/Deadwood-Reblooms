@@ -1,9 +1,9 @@
-Wren features pub card games, dockside meetings, a Trust stat, and phone flirt intimacy.
+Once you’ve swapped numbers, you can ring Wren and ask where to find them. If they tell you, you can catch them there before they move on.
 
 **Where to meet and building trust**
 
 - **Smuggler's Pub**: Play non-stakes cards with Wren at <span class="blue">weekend dusk</span>. When talk turns to the well or past jobs, decide how much business to bring to the table.
-- **Docks and estate**: Meet Wren by the <span class="blue">crates at the docks</span>, or hear from Wren while attending a banquet at <span class="blue">Remy's estate</span>.
+- **Docks and estate**: Once you’re dating, you can catch Wren by the <span class="blue">crates at the docks</span> between jobs. Wren also has a word for you at the card table in the cottage on <span class="blue">Remy’s estate</span>.
 - **Trust stat**: <span class="green">Trust appears on the Social page</span> once Wren starts to trust you. Your responses over cards or on a walk shape it.
 
 **Dating and after-hours**

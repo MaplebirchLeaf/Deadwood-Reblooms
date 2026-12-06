@@ -1,7 +1,7 @@
 import type Orchard from '../Orchard';
 import type { OrchardContract } from '../../constants/countryside';
 
-/** 装车后，库存归发货单；签收前只能在实车旁卸回。 */
+/** 装车后，库存归发货单，签收前只能在实车旁卸回。 */
 export default class Freight {
   public constructor(private readonly orchard: Orchard) {}
 

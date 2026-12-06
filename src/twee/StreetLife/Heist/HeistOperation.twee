@@ -257,6 +257,7 @@
       <<set C.npc.Grant.love to Math.clamp(C.npc.Grant.love + _heist_work.terms.favour.grant_success, 0, 100)>>
     <<case 'failed' 'arrested'>>
       <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.failure_penalty>>
+      <<if _heist_work.state.entered>><<dread 80>><<sanity -10>><</if>>
     <<case 'withdrawn'>>
       <<set maplebirch.get('StreetLife').reputation += _heist_work.terms.withdraw_penalty>>
   <</switch>>
@@ -573,7 +574,7 @@
       <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>The bars are hidden away, but nobody has paid for them yet. Return to the smugglers' pub between 9:00 and 18:00 to check the arrangements left for you.<<else>>Meet Landry at the smugglers' pub between 9:00 and 18:00 to settle the job.<</if>>
     <<option 'CN'>>
       你已经离开金融中心，来到了丰收街。<<if _heist_work.state.vehicle isnot null>>车停在路边。<</if>><br><br>
-      <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>金条已经藏好，却还没换成钱。9:00 至 18:00，回走私者酒馆看看留给你的安排。<<else>>9:00 至 18:00，可以去走私者酒馆找兰德里结清这趟买卖。<</if>>
+      <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>金条已经藏好，却还没换成钱。9:00 至 18:00，回走私者酒吧看看留给你的安排。<<else>>9:00 至 18:00，可以去走私者酒吧找兰德里结清这趟买卖。<</if>>
   <</language>><br><br>
 <</if>>
 <<deadwood-reblooms-street-heist-losses>>
@@ -588,7 +589,7 @@
 <</if>>
 <<if _heist_work.state.campaign and _heist_work.state.outcome is 'success'>>
   <<deadwood-reblooms-heist-gold-debrief>>
-  <<getouticon>><<lanLink ['Return to the smugglers’ pub', '回到走私者酒馆'] 'Smuggler Pub'>><</lanLink>><br><<exit>>
+  <<getouticon>><<lanLink ['Return to the smugglers’ pub', '回到走私者酒吧'] 'Smuggler Pub'>><</lanLink>><br><<exit>>
 <</if>>
 <<set _heist_police to ['reported', 'sting'].includes(_heist_work.state.outcome), _heist_arrested to _heist_work.state.crew.filter(key => $per_npc[key]?.heist?.status is 'arrested').length>>
 <<if !_heist_police and (!_heist_work.atMeeting or !_heist_work.meetingAvailable)>><<deadwood-reblooms-street-heist-meeting-required>><<exit>><</if>>
@@ -681,5 +682,5 @@
 <<if _heist_police>>
   <<getouticon>><<lanLink ['Return to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>><br>
 <<else>>
-  <<getouticon>><<lanLink ['Return to the smugglers’ pub', '返回走私者酒馆'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to the smugglers’ pub', '返回走私者酒吧'] 'Smuggler Pub'>><<endevent>><</lanLink>><br>
 <</if>>

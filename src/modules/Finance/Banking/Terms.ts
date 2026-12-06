@@ -14,6 +14,8 @@ interface BankingTerms {
   loanLatePennies: number;
   loanLatePercent: number;
   loanOverdueMultiplier: number;
+  directorLoanDiscount: number;
+  executiveFactoryLoanMultiplier: number;
 }
 
 export default maplebirch.yaml.load(source) as BankingTerms;

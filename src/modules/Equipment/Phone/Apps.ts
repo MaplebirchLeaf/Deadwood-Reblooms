@@ -1,6 +1,7 @@
 interface App {
   label: [string, string];
   icon: string;
+  contact?: true;
   pages?: string[];
   visible?(): boolean;
 }

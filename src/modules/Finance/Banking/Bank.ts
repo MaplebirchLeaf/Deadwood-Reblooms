@@ -101,8 +101,7 @@ export default class Bank {
   public static resetAtm(bank: BankState): void {
     // Time.days 按开局时刻换日，weekday 按午夜变化，周额度统一按日历午夜计算。
     const weekDay = Math.clamp(Math.floor(Number(Time.weekDay) || 1), 1, 7);
-    const day = Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) - Math.floor(Time.startDate.timeStamp / TimeConstants.secondsPerDay);
-    const week = day - (weekDay - 1);
+    const week = Finance.calendarDay - (weekDay - 1);
     if (bank.atm_week >= week) return;
     bank.atm_week = week;
     bank.atm_withdrawn = 0;

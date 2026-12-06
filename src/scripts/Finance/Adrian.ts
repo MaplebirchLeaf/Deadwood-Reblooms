@@ -49,9 +49,6 @@ export default function Adrian(maplebirch: typeof window.maplebirch): void {
   });
 
   AdrianPortrait(maplebirch);
-  // 财务系统只接收优惠比例，不认识人物或剧情阶段。
-  maplebirch.get('Finance')!.bank.loan.discount = () => {
-    const { adrian, bank, collection } = V.Finance;
-    return adrian.career === 5 && bank.credit_missed_payments === 0 && bank.loan_missed_payments === 0 && collection.amount === 0 ? 0.1 : 0;
-  };
+  // 银行统一核查逾期，并采用当前可用的最优惠利率。
+  maplebirch.get('Finance')!.bank.loan.discount = () => (V.Finance.adrian.career === 5 ? 0.1 : 0);
 }

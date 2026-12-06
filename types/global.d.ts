@@ -94,6 +94,8 @@ declare global {
     pcAreArmsBound(arm?: 'any' | 'both'): boolean;
     resetClothingState(slot: string): void;
     isPregnancyEnding(): boolean | null;
+    npcBellyVisible(name: string): boolean;
+    knowsPregnancy(pregnancyId: number, who: string): boolean;
     canStartFishing(): boolean;
     resetFishingCatchState(): void;
     fishingMinigameEnd(): void;

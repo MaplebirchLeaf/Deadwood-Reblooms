@@ -22,8 +22,15 @@ export default function Phone(core: typeof maplebirch): void {
   phone.apps.add('accounts', {
     label: ['Accounts', '账户'],
     icon: 'finance/phone-accounts.png',
-    pages: ['transfer'],
-    visible: () => !!(V.Finance?.bank.opened || V.Finance?.brokerage.opened || Object.keys(V.Finance?.insurance?.policies ?? {}).length || Object.keys(V.Finance?.insurance?.motor ?? {}).length)
+    pages: ['transfer', 'briefing'],
+    visible: () =>
+      !!(
+        V.Finance?.bank.opened ||
+        V.Finance?.brokerage.opened ||
+        Object.keys(V.Finance?.insurance?.policies ?? {}).length ||
+        Object.keys(V.Finance?.insurance?.motor ?? {}).length ||
+        finance.briefing.current?.count
+      )
   });
   $(document).on('submit', 'form.deadwood-reblooms-phone-transfer', function (event) {
     event.preventDefault();

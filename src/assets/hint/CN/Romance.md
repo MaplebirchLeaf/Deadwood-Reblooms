@@ -9,7 +9,7 @@
 - **[凯拉尔](#deadwood-reblooms-guide-Kylar)**：庄园留宿、夜间事件、浴室与写生互动，以及街头跟踪追逐。
 - **[迷途羔羊 · 庄园回忆](#deadwood-reblooms-guide-LostLamb)**：在凯拉尔房间入梦，探索庄园过去的真相。
 - **[梅森](#deadwood-reblooms-guide-Mason)**：水边与雨中散步、日常陪伴、地下泉线索与好感／性欲差异。
-- **[伦恩](#deadwood-reblooms-guide-Wren)**：走私者酒馆牌局、码头偶遇、信任值门槛与忙完小酌。
+- **[伦恩](#deadwood-reblooms-guide-Wren)**：走私者酒吧牌局、码头偶遇、信任值门槛与忙完小酌。
 - **[雷米](#deadwood-reblooms-guide-Remy)**：骑术学校起步、庄园夜间来访与囚禁斯德哥尔摩路线。
 
 **通用机制与互动**

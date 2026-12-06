@@ -121,7 +121,7 @@ class RobinTemple {
     return (
       !!state &&
       (this.publicPromise === 'Robin' || state.dual_promise) &&
-      (state.chastity_timer <= 0 || V.temple_chastity_timer <= 0 || !state.monthly_checked) &&
+      (state.punish?.result === 'active' || state.chastity_timer <= 0 || V.temple_chastity_timer <= 0 || !state.monthly_checked) &&
       V.temple_rank !== undefined &&
       V.temple_rank !== 'prospective' &&
       V.exposed <= 0
@@ -129,7 +129,15 @@ class RobinTemple {
   }
 
   public get examinationDue(): boolean {
-    return this.examinationPending && this.available;
+    if (!this.examinationPending || (this.state.dual_promise && V.daily?.sydney?.punish === 1)) return false;
+    return this.state.punish?.result === 'active' ? this.robin.available && C.npc.Robin.state === 'active' : this.available;
+  }
+
+  public resetExamination(): void {
+    const state = this.robin.state?.temple;
+    if (!state || (this.publicPromise !== 'Robin' && !state.dual_promise) || V.replayScene || V.statFreeze || V.frozenValues) return;
+    state.chastity_timer = V.temple_chastity_timer;
+    state.monthly_checked = true;
   }
 
   /** 未承诺且保有初次贞洁时，拆除沿用原版神殿的 £80 捐赠。 */

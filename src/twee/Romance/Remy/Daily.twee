@@ -45,7 +45,7 @@
   <</if>>
 <</widget>>
 
-<!-- 每日次数先消耗；完整相处后才结算，旧链接不作用于读档后的状态。 -->
+<!-- 每日次数先消耗，完整相处后才结算，旧链接不作用于读档后的状态。 -->
 <<widget 'deadwood-reblooms-remy-daily-action'>>
   <<set $_daily_remy to maplebirch.get('Romance')?.remy, $_daily_state to _args[1], $_daily_action to _args[0]>>
   <<if $_daily_remy?.state isnot $_daily_state or $frozenValues or $possessed or $eventforced or $nextPassage or $nextPassageCheck
@@ -58,6 +58,7 @@
       and !$frozenValues and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<if $_daily_action isnot 'relationship' or !$_daily_state.ended>><<npcincr Remy love 1>><</if>>
     <<if $_daily_action is 'rest'>><<stress -4>><<tiredness -20>><</if>>
+    <<if $_daily_action is 'tack'>><<earnFeat 'Deadwood Reblooms Remy Tack'>><</if>>
     <<replace '#deadwood-reblooms-remy-daily'>><<deadwood-reblooms-remy-daily-response $_daily_action>><</replace>>
   <<elseif $passage is 'Deadwood Reblooms Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<replace '#deadwood-reblooms-remy-daily'>><<lanSwitch 'The break is over. Remy returns to the lessons.' '课间休息结束了。雷米回去照看课程。'>><</replace>>
@@ -88,7 +89,7 @@
         <<lanSwitch '"You didn’t come," Remy says, tapping a crossed-out space in the register. "Tell me if the plans change. I have other things to do."' '“你没来。”雷米敲敲登记簿上一处划掉的空档。“改了主意就告诉我。我也有别的事要做。”'>><br><br>
       <</if>>
       <<lanLink ['Arrange to visit the estate tonight (0:05)', '约好今晚去庄园拜访 (0:05)']>>
-        <!-- 回调已离开 widget 局部栈，耗时快照用专属临时变量；完成后同步本页存档。 -->
+        <!-- 回调已离开 widget 局部栈，耗时快照用专属临时变量，完成后同步本页存档。 -->
         <<set _remy_plan_day to Time.days, _remy_plan_source to $passage>>
         <<if !_remy_plan_token.used and $passage is _remy_plan_token.source and $Romance.remy is _remy_plan_token.state and maplebirch.get('Romance')?.remy.available and $Romance.remy.romance and !$Romance.remy.ended and !$Romance.remy.syndrome
           and !maplebirch.get('Romance').remy.inLabour and $Romance.remy.estate_day isnot Time.days and C.npc.Remy.state is 'active'

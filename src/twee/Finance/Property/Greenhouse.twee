@@ -1,0 +1,37 @@
+:: Deadwood Reblooms Property Greenhouse
+<<set _glass_estate to maplebirch.get('Finance')?.realEstate, _glass_room to _glass_estate?.facilities.find(room => room.id === 'greenhouse')>>
+<<if !_glass_room>>
+  <<getouticon>><<lanLink ['Return to the house', '返回住宅'] `_glass_estate?.current ? 'Deadwood Reblooms Property Outdoor' : 'Deadwood Reblooms Property Office'`>><</lanLink>><<exit>>
+<</if>>
+<<run _glass_estate.enter('greenhouse')>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<= lanSwitch(_glass_room.description.EN, _glass_room.description.CN)>><br><br>
+<<if Time.season is 'winter'>>
+  <<lanSwitch 'Frost rims the panes on the outside. The soil is still soft beneath the leaves.' '玻璃外侧结着一圈霜，叶子下的泥土还松软。'>><br><br>
+<</if>>
+<<set _glass_wraith to Time.dayState is 'night' and Time.isBloodMoon() and $wraith?.state and !$wraithSkip and !$possessed and !$eventforced and !$statFreeze and !$frozenValues and !$replayScene and !$combat>>
+<<if _glass_wraith>><<deadwood-reblooms-glasshouse-reflection>><br><br><</if>>
+<<if maplebirch.get('Countryside')>>
+  <<deadwood-reblooms-bed-map 'berries' 'lakeside_greenhouse'>><br>
+<</if>>
+<<set _glass_days to $Finance.real_estate.life.days, _glass_day to Math.floor(Time.days)>>
+<<if !_glass_wraith and _glass_days['lakeside:glasshouse'] isnot _glass_day and !$combat and !$possessed and !$eventforced and !$statFreeze and !$frozenValues and !$replayScene>>
+  <<capture _glass_day>>
+    <<icon 'property/outing-coffee.png'>><<lanLink ['Have tea among the plants (0:10)', '在花房喝杯茶 (0:10)']>>
+      <<if $passage isnot 'Deadwood Reblooms Property Greenhouse' or Math.floor(Time.days) isnot _glass_day or _glass_resting
+        or $Finance.real_estate.life.days['lakeside:glasshouse'] is _glass_day or $nextPassage or $nextPassageCheck or $combat or $possessed or $eventforced or $statFreeze or $frozenValues or $replayScene>><<exit>><</if>>
+      <<set _glass_resting to true, _glass_source to $passage, _glass_finish to Time.date.timeStamp + 10 * TimeConstants.secondsPerMinute>>
+      <<pass 10>>
+      <<if $passage is _glass_source and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced and !$statFreeze and !$frozenValues and !$replayScene
+        and Time.date.timeStamp gte _glass_finish and maplebirch.get('Finance')?.realEstate.facilities.some(room => room.id === 'greenhouse')
+        and !(Time.dayState is 'night' and Time.isBloodMoon() and $wraith?.state and !$wraithSkip)>>
+        <<set $Finance.real_estate.life.days['lakeside:glasshouse'] to Math.floor(Time.days)>><<stress -6>><<psyche-rest 2 40>>
+        <<deadwood-reblooms-nutrition-meal-portion 'tea'>>
+      <</if>>
+      <<deadwood-reblooms-passage-after-action _glass_source _glass_source>>
+    <</lanLink>><<lstress>><br><br>
+  <</capture>>
+<</if>>
+<<deadwood-reblooms-home-exit 'greenhouse'>>

@@ -90,6 +90,7 @@ export default class Orchard {
 
   /** 果实使用原版食品目录，果树不写入原版作物地块。 */
   public available(site: OrchardSite): boolean {
+    if (orchard_sites[site]?.home_passage) return this.state.unlocked[site] && this.atHome(site);
     if (site === 'shrine')
       return (
         this.state.unlocked.shrine &&
@@ -103,7 +104,9 @@ export default class Orchard {
   }
 
   public ready(site: OrchardSite): boolean {
-    if (this.state.unlocked[site] || !this.workIn(site === 'farm' ? Time.dayState : Weather.dayState)) return false;
+    if (this.state.unlocked[site]) return false;
+    if (orchard_sites[site]?.home_passage) return this.atHome(site) && !V.replayScene && !V.statFreeze;
+    if (!this.workIn(site === 'farm' ? Time.dayState : Weather.dayState)) return false;
     if (site === 'shrine')
       return (
         !!this.core.get('MoreTransformations') &&
@@ -131,6 +134,18 @@ export default class Orchard {
       );
     }
     return ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100;
+  }
+
+  private atHome(site: OrchardSite): boolean {
+    return (
+      this.core.passage.title === orchard_sites[site].home_passage &&
+      V.location === 'deadwood_home' &&
+      !V.possessed &&
+      !V.eventforced &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      this.core.get('Finance')?.realEstate.current?.id === site
+    );
   }
 
   public unlock(site: OrchardSite): boolean {
@@ -287,6 +302,10 @@ export default class Orchard {
     return this.state.known.filter(key => !!setup.foodstuff[key]);
   }
 
+  public canPlant(type: OrchardSpecies): boolean {
+    return this.varieties.includes(type) && species[type].plant_seasons.includes(Time.season);
+  }
+
   public discover(type: string, source: 'fruit' | 'alex'): boolean {
     const key = type as OrchardSpecies;
     if (!V.Countryside?.orchard || V.replayScene || V.statFreeze || species[key]?.seed_source !== source || !setup.foodstuff[type] || this.state.known.includes(key)) return false;
@@ -320,18 +339,24 @@ export default class Orchard {
     // 回忆与画中场景使用冻结的玩家状态，不能让这些场景的日期影响果园。
     if (!V.Countryside?.orchard || V.replayScene || V.statFreeze || !Number.isInteger(day) || day < 0 || day > Math.floor(Time.days)) return;
     const state = this.state;
-    // 增加果树品种时补齐新树位，已有树木、土壤和开垦进度照旧。
-    for (let index = state.farm.length; index < orchard_sites.farm.plots; index++) {
-      state.farm.push(null);
-      if (!state.unlocked.farm) continue;
-      const quality = Random.current.roll(1, 3);
-      state.soil.farm.push({ base_quality: quality, quality });
-      state.clearing.farm.push(orchard_sites.farm.clearing_minutes);
+    // 扩地时只补新树位，旧树、土壤和开垦进度保留。
+    for (const site of Object.keys(orchard_sites) as OrchardSite[]) {
+      const layout = orchard_sites[site];
+      for (let index = state[site].length; index < layout.plots; index++) {
+        state[site].push(null);
+        if (!state.unlocked[site]) continue;
+        const quality = Random.current.roll(1, 3);
+        state.soil[site].push({ base_quality: quality, quality });
+        state.clearing[site].push(index < layout.initial_plots ? 0 : layout.clearing_minutes);
+      }
     }
     const current = Math.floor(Time.date.timeStamp / 86400);
     const today = current - (Math.floor(Time.days) - day);
     const timestamp = Math.min(Time.date.timeStamp, (today + 1) * 86400 - 1);
     const shrineTended = state.unlocked.shrine && C.npc.Tsukihan?.init === 1 && C.npc.Tsukihan.state === 'active';
+    const estate = this.core.get('Finance')?.realEstate;
+    const staff = estate?.staff;
+    const countryside = this.core.get('Countryside');
     if (state.day < 0) state.day = today;
     // 原版先补算整次 pass 的施工。刚观察到的竣工不能倒推到过去每一天。
     if (this.irrigated && state.irrigation_since < 0) state.irrigation_since = Time.date.timeStamp;
@@ -343,15 +368,19 @@ export default class Orchard {
       const midnight = new window.DateTime((state.day + 1) * 86400);
       const growingDay = new window.DateTime(midnight).addHours(-12);
       const season = Time.getSeason(growingDay);
-      const pollinators = state.unlocked.farm ? (this.core.get('Countryside')?.apiary.pollinators(growingDay) ?? 0) : 0;
       const bloodMoon = Weather.getBloodMoon(midnight);
       for (const site of Object.keys(orchard_sites) as OrchardSite[]) {
+        const apiary = site === 'farm' ? countryside?.apiary : (site === 'sluice' || site === 'lakeside') && estate?.canVisit(site) ? countryside?.homeApiaries[site] : undefined;
+        const pollinators = state.unlocked[site] ? (apiary?.pollinators(growingDay) ?? 0) : 0;
+        const watered =
+          (site === 'farm' && this.irrigated && state.irrigation_since < midnight.timeStamp) ||
+          (site === 'shrine' && shrineTended) ||
+          (orchard_sites[site].home_passage && staff?.canTend(site, growingDay));
         for (const [index, tree] of state[site].entries()) {
           const soil = state.soil[site][index];
           if (!tree) continue;
           const data = species[tree.species];
-          if (site === 'farm' && this.irrigated && state.irrigation_since < midnight.timeStamp) tree.moisture = moisture_days;
-          if (site === 'shrine' && shrineTended) tree.moisture = moisture_days;
+          if (watered) tree.moisture = moisture_days;
           const wasMature = tree.growth >= data.mature_days;
           if (tree.growth < data.mature_days) {
             if (tree.moisture > 0) tree.growth = Math.min(data.mature_days, tree.growth + (tree.fertiliser > 0 ? 2 : 1));
@@ -362,7 +391,7 @@ export default class Orchard {
             const type = bloodMoon && data.blood_moon_fruit ? data.blood_moon_fruit : tree.species;
             if (setup.foodstuff[type]) {
               const amount = this.yield(tree, soil.quality, season);
-              const extra = site === 'farm' ? Math.ceil((amount * pollinators) / 10) : 0;
+              const extra = Math.ceil((amount * pollinators) / 10);
               tree.fruit.push({ type, amount: amount + extra });
               tree.fruiting = 0;
             }
@@ -384,7 +413,13 @@ export default class Orchard {
     // 只应用当前已知的雨水，不捏造原版未保存的历史降雨。
     if (state.day !== current) return;
     for (const site of Object.keys(orchard_sites) as OrchardSite[]) {
-      if (Weather.precipitation !== 'rain' && !(site === 'farm' && this.irrigated) && !(site === 'shrine' && shrineTended && Time.hour >= 17)) continue;
+      if (
+        Weather.precipitation !== 'rain' &&
+        !(site === 'farm' && this.irrigated) &&
+        !(site === 'shrine' && shrineTended && Time.hour >= 17) &&
+        !(orchard_sites[site].home_passage && staff?.canTend(site, Time.date))
+      )
+        continue;
       for (const tree of state[site]) {
         if (!tree) continue;
         tree.moisture = moisture_days;
@@ -495,7 +530,7 @@ export default class Orchard {
     const soil = this.state.soil[site][index];
     switch (tool) {
       case 'plant':
-        if (tree || !this.varieties.includes(this.state.seed)) return 0;
+        if (tree || !this.canPlant(this.state.seed)) return 0;
         plots[index] = {
           species: this.state.seed,
           growth: 0,

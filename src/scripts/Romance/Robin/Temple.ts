@@ -4,6 +4,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
   const { tool } = core;
   // 罗宾的反应在末段前，两条路线都在此收束到同一个原版出口。
   const vigilLastParagraph = /^[^\r\n]+(?=\r?\n<br><br>\s*<<link \[\[[^|\]\r\n]+\|Temple Vigil 14\]\]>>)/m;
+  const nativePenance = ['Temple Arcade End', 'Sydney Temple Punish End', 'Ambulance Sydney'];
 
   core.once(':sugarcube', () => {
     const { macro } = tool;
@@ -16,38 +17,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
         });
       }
     }
-  });
-
-  tool.patch.traits.add(
-    ...[false, true].map(broken => ({
-      title: 'General Traits',
-      replace: broken ? /^(?:Broken Promise:|破碎的承诺：)/ : /^(?:Rite of Promise:|承诺仪式：)/,
-      name: () => {
-        const prefix = broken ? lanSwitch('Broken Promise: ', '破碎的承诺：') : lanSwitch('Rite of Promise: ', '承诺仪式：');
-        if (V.Romance?.robin?.temple?.temple_promised === 'Robin') {
-          return prefix + (V.templePromised === 'Sydney' ? `<span class='tentacle'>${lanSwitch('As Two, As One', '两者如一')}</span>` : core.auto('Robin'));
-        }
-        return prefix + core.auto(V.templePromised);
-      },
-      colour: broken ? 'red' : 'blue',
-      has: () => Boolean(V.templePromised || V.Romance?.robin?.temple?.temple_promised === 'Robin') && (broken ? V.player.virginity.temple !== true : V.player.virginity.temple === true),
-      text: () =>
-        V.Romance?.robin?.temple?.dual_promise
-          ? broken
-            ? lanSwitch('You have broken your shared vows.', '你打破了彼此的誓言。')
-            : lanSwitch('You are bound to two partners. Intimacy with either will not break your vows.', '你已与两人缔结承诺，与他们亲密不会破坏你们的誓言。')
-          : broken
-            ? lanSwitch('The temple will know.', '神殿的人会知道的。')
-            : lanSwitch("You've been bound to another member of the temple. Sex with this person will not break your vows.", '你已经与神殿中另一人缔结承诺，与这个人性交不会破坏你们的誓言。')
-    }))
-  );
-
-  tool.patch.traits.add({
-    title: 'NPC Traits',
-    name: () => lanSwitch('Confounded Vow', '混乱誓约'),
-    colour: 'wraith',
-    has: () => V.Romance?.robin?.temple?.dual_promise === true,
-    text: () => lanSwitch('Inside becomes outside. Betrayal, or belonging? Promise partners +1.', '表里相易，内外相别，此是背叛，还是同在？承诺对象 +1。')
   });
 
   tool.addTo(
@@ -74,6 +43,9 @@ export default function RobinTemple(core: typeof maplebirch): void {
 
   tool.inject({
     locationPassage: {
+      ...Object.fromEntries(
+        nativePenance.map(passage => [passage, [{ src: '<<set $temple_chastity_timer to 30>>', applyafter: '<<run maplebirch.get("Romance")?.robin.temple.resetExamination()>>', expected: 1 }]])
+      ),
       Temple: [
         // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过 13:00 也不丢失本场叙事。
         {

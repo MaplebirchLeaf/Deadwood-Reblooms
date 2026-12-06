@@ -39,8 +39,10 @@ export default function (maplebirch: MaplebirchCore) {
       // 强制剧情走其它分支，其它湖畔段落也使用这个返回宏。
       if (maplebirch.passage.title !== 'Lake Shore') return next();
       const { Wikifier } = maplebirch.SugarCube;
-      if (maplebirch.get('LifeSimulation')) {
-        new Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>><<include "Deadwood Reblooms Forest Lake Manor Path">>');
+      const life = maplebirch.get('LifeSimulation');
+      if (life) new Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>>');
+      if (life || maplebirch.get('Transport')) {
+        new Wikifier(this.output, '<<include "Deadwood Reblooms Forest Lake Manor Path">>');
       } else if (maplebirch.get('Finance')) {
         new Wikifier(this.output, '<<deadwood-reblooms-property-street>>');
       }

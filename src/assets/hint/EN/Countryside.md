@@ -12,13 +12,13 @@ Clear orchard land by day while properly dressed, with one arm free and stress b
 
 - Once all nine fields are clear, **Talk about the fruit trees** at Alex's desk during paperwork. In the farmyard, the **Fruit garden** is beside **Fields**. Clear each tree plot in 40-minute stretches and come back another day to finish.
 - You save seeds the first time you pick or buy fruit you can grow. Look for apples, pears and lemons in the forest, and peaches and plums in the farm woodland. The supermarket stocks oranges, cherries and limes. You can also save seeds when asked to pick fruit in the temple garden. Blood lemons give lemon seeds.
-- Alex gives you **quince seeds** and a jam recipe when you agree to open the orchard. After clearing the first tree plot, ask Alex for **apricot stones** in the orchard to get them and the juice recipe. Once you've saved a seed variety, you can sow it as often as you like.
+- Alex gives you **quince seeds** and a jam recipe when you agree to open the orchard. After clearing the first tree plot, ask Alex for **apricot stones** in the orchard to get them and the juice recipe. Seeds can be reused. Sow citrus in spring or summer and other fruit trees in spring or autumn. The seed picker shows when to sow and when the tree yields the most. Ripe fruit can be picked in any season.
 - **Growth and watering**: Most trees mature in 28 watered days (cherry 26, lime 31), then bear 1 batch every 7 watered days (up to 3 stored). Irrigating all 9 fields <span class="green">auto-waters the farm orchard</span>, and Tsukihan tends the shrine trees while active.
 - **Fertiliser and blood lemons**: Fertiliser lasts 30 days to speed young growth, and C-grade plant care boosts mature yield. Lemons formed <span class="red">on a blood moon</span> become **<span class="purple">blood lemons</span>**, so harvest full trees beforehand.
 
 **Berries**
 
-You save seeds the first time you pick or buy each berry. Clear the **Berry beds** along the fence one at a time (20 minutes each), then select a bed to sow, water or pick. The plot shows how many berries are ripe. You can sow and pick in every season. Picked berries go in the crate by the beds. You can take them out or store any berries you haven't promised for an order.
+Picking or buying berries for the first time saves seeds and grants **Knowledge: Berry Cultivation**. Clear the **Berry beds** along the fence one at a time (20 minutes each), then select a bed to sow, water or pick. Sow outdoors in spring, summer or autumn. Berries already in the ground still grow in winter and can be picked when ripe. At the farm, picked berries go in the crate by the beds. You can take them out or store any berries you haven't promised for an order.
 
 | Berry      | Source                                    | Peak season |
 | ---------- | ----------------------------------------- | ----------- |
@@ -37,13 +37,14 @@ There are also logs by the plots outside Eden's cabin and by the stream at the w
 **Beekeeping**
 
 - **Setting up hives**: Ask Alex about bees during paperwork or a break. The hives sit on the sunny edge of the wood. Walk there from the fruit garden or woodland, or from the yard before the woodland opens. The first hive costs <span class="gold">£15</span>. Wild honeycomb wax draws a swarm sooner. Clear the hedge for wildflowers, then split the colony once the first hive fills. A second box costs <span class="gold">£15</span>.
-- **Harvesting and seasons**: Collect 50 spoonfuls (~4 days to refill) or 90 (~8 days), with wildflowers cutting 1 day. <span class="red">Honey production pauses in autumn and winter. Leave the boxes shut in wet or freezing weather</span>, while established colonies <span class="green">boost spring fruit set</span>.
+- **Harvesting and seasons**: Collect 50 spoonfuls (~4 days to refill) or 90 (~8 days), with wildflowers cutting 1 day. <span class="red">Honey production pauses in autumn and winter. Leave the boxes shut in wet or freezing weather</span>, while established colonies <span class="green">boost spring fruit set</span>. Harvest both hives to gain **Knowledge: Hive Tending** and take a small harvest from one hive in 10 minutes.
+- You can also keep bees at Forest Lake Manor and Sluice Manor. Each has its own hives. Learn hive tending at any one apiary and you can use it at the others.
 
 **Fruit sales and orchard winemaking**
 
 - **Sales channels**: Sell at the market stall, via farm bulk purchases, Robin's drinks-shop lemon/orange orders, or Alex's standing orders (50/100/200 fruit).
 - **Self-delivery**: With Transport enabled, load a vehicle at Farmland and drive to the docks to sign (<span class="blue">08:00–17:00</span>) for <span class="green">+10% pay</span> and orchard freight insurance.
-- **Orchard winery**: Buy 3 barrels at the farm orchard for <span class="gold">£200</span>, fermenting **20 matching fruit** and <span class="gold">£5</span> for 3–5 days into **8 bottles**.
+- **Orchard winery**: Buy 3 barrels at the farm orchard for <span class="gold">£200</span>. A batch takes **20 portions of fruit or honey** and <span class="gold">£5</span>, and fills **8 bottles**. Honey promised for an order stays in stock.
 - **Wholesale and automation**: Sell wholesale to Alex, stock Robin's <span class="gold">£75</span> wine shelf, or unlock Cellar Hand and buy the <span class="gold">£600</span> powered equipment for automatic <span class="blue">09:00</span> bottling, refilling and Robin deliveries.
 - **Workers and late automation**: Hire an orchard worker at the pub (<span class="gold">£250</span>/week) for daily watering and optional picking/fertilising. With Finance and a debit card, enable automatic wage renewal and a morning delivery carrier.
 

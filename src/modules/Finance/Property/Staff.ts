@@ -1,10 +1,11 @@
 import terms from '../../../assets/finance/property/staff.json';
 import type Finance from '../../Finance';
 import type RealEstate from './RealEstate';
+import Gardens from './Gardens';
 
 export type StaffRole = keyof typeof terms;
 export interface PropertyStaffState {
-  contracts: Partial<Record<StaffRole, { employed: boolean; paid_until: number }>>;
+  contracts: Partial<Record<StaffRole, { employed: boolean; paid_until: number; hired_at?: number }>>;
   report: { day: number; paid: number; missed: StaffRole[]; left: StaffRole[] } | null;
 }
 
@@ -24,7 +25,7 @@ export default class PropertyStaff {
 
   public get book(): boolean {
     const property = this.estate.current;
-    return !!property && this.estate.managementFor(property.id).auction_day === null && this.finance.company.available;
+    return !!property && this.estate.canVisit(property.id) && this.estate.managementFor(property.id).auction_day === null && this.finance.company.available;
   }
 
   public get state(): PropertyStaffState | undefined {
@@ -36,18 +37,20 @@ export default class PropertyStaff {
   }
 
   public available(role: StaffRole): boolean {
-    return this.roles.includes(role) && this.book && (role === 'housekeeper' || this.estate.facilities.some(room => room.id === 'staff_room'));
+    return this.book && this.hasPlace(role);
+  }
+
+  private hasPlace(role: StaffRole): boolean {
+    if (!this.roles.includes(role)) return false;
+    const property = this.estate.current;
+    if (!property) return false;
+    if (role === 'gardener') return !!Gardens.config[property.id];
+    return role === 'housekeeper' || this.estate.facilities.some(room => room.id === 'staff_room');
   }
 
   public active(role: StaffRole): boolean {
     const property = this.estate.current;
-    if (
-      !property ||
-      !this.roles.includes(role) ||
-      this.estate.managementFor(property.id).auction_day !== null ||
-      (role !== 'housekeeper' && !this.estate.facilities.some(room => room.id === 'staff_room'))
-    )
-      return false;
+    if (!property || !this.hasPlace(role) || !this.estate.canVisit(property.id) || this.estate.managementFor(property.id).auction_day !== null) return false;
     const contract = this.state?.contracts[role];
     return !!contract?.employed && contract.paid_until > Time.days && terms[role].shifts.some(([start, end]) => Time.hour >= start && Time.hour < end);
   }
@@ -58,7 +61,7 @@ export default class PropertyStaff {
 
   public hire(role: StaffRole): boolean {
     if (!this.available(role) || this.state!.contracts[role]?.employed || !V.per_npc?.[this.key(role)] || this.finance.payFromBankPennies(terms[role].weekly_wage) !== 'ok') return false;
-    this.state!.contracts[role] = { employed: true, paid_until: Math.floor(Time.days) + 7 };
+    this.state!.contracts[role] = { employed: true, paid_until: Math.floor(Time.days) + 7, hired_at: Time.date.timeStamp };
     return true;
   }
 
@@ -80,6 +83,27 @@ export default class PropertyStaff {
   public weekly(id: string): number {
     const contracts = this.estate.managementFor(id).staff?.contracts;
     return this.roles.reduce((sum, role) => sum + (contracts?.[role]?.employed ? terms[role].weekly_wage : 0), 0);
+  }
+
+  public canTend(id: string, date: DateTime): boolean {
+    if (!V.Finance?.real_estate || !this.estate.canVisit(id) || !Gardens.config[id]) return false;
+    const management = this.estate.state.management[id];
+    const contract = management?.staff?.contracts.gardener;
+    if (management?.auction_day !== null || !contract?.employed || !V.per_npc?.[`deadwood_home_${id}_gardener`]) return false;
+    const hour = terms.gardener.shifts[0][0];
+    const shift = new window.DateTime(date.year, date.month, date.day, hour).timeStamp;
+    const day = Math.floor((shift - Time.startDate.timeStamp) / TimeConstants.secondsPerDay);
+    return date.hour >= hour && day < contract.paid_until && shift >= (contract.hired_at ?? shift);
+  }
+
+  public tend(): void {
+    if (Time.hour !== terms.gardener.shifts[0][0] || V.replayScene || V.statFreeze || !V.Finance?.real_estate) return;
+    for (const id of Object.keys(Gardens.config)) {
+      if (!this.canTend(id, Time.date)) continue;
+      for (const plot of V.plots?.[id] ?? []) {
+        if (plot.stage >= 1 && plot.stage < 5 && plot.bed !== 'water') plot.water = 1;
+      }
+    }
   }
 
   public advance(day: number): void {

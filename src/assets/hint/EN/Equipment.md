@@ -16,7 +16,7 @@ The Equipment system expands what you can carry, adds a personal phone for stayi
 **Phone**
 
 - **Buying and appearance**: Visit the phone shop upstairs in the <span class="blue">shopping centre</span> and pay **<span class="gold">£1,000</span>** in cash. Tap the phone in the carry bar to open it, and upload a local wallpaper under **Theme**.
-- **Contacts and calls**: Exchange numbers with people in person before calling or texting them. Incoming calls light up the phone icon, and missed calls can be returned from the contact card.
+- **Contacts and calls**: Exchange numbers with people in person before calling or texting them. Incoming calls light up the phone icon, and missed calls can be returned from the contact card. **Town Taxis** appears in Contacts when Transport is enabled.
 - **Messages and relationships**: Unread texts stay in your inbox, shared experiences unlock new topics, and some texts can be followed up in person within **<span class="blue">three days</span>**.
 
 **Held items and temple weapons**

@@ -63,6 +63,8 @@
               <<if $_presence_case is 0>><<print $_presence_en>> spreads the washed cloths out to dry, then puts the bucket and brushes away.
               <<elseif $_presence_case is 1>><<print $_presence_en>> wipes the kitchen table, working around the things you have left on it.
               <<else>><<print $_presence_en>> lifts a cushion to brush beneath it. The clean covers wait in a folded pile.<</if>>
+            <<case 'gardener'>>
+              You hear a watering can fill outside. <<print $_presence_en>> works along the beds from the gate.
             <<case 'cook'>>
               <<if $_presence_case is 0>><<print $_presence_en>> checks the dates on the food you have stored, moving the older dishes to the front.
               <<elseif $_presence_case is 1>><<print $_presence_en>> checks the cupboards and notes what is running low. The list is left beside the kettle for you to read.
@@ -90,6 +92,8 @@
               <<if $_presence_case is 0>>保洁员<<print $_presence_name>>把洗净的抹布展开晾好，将水桶和刷子收回柜里。
               <<elseif $_presence_case is 1>>保洁员<<print $_presence_name>>擦着厨房的桌子，小心绕开你留在上面的东西。
               <<else>>保洁员<<print $_presence_name>>掀起坐垫，刷净底下的灰尘。干净的罩子已经叠在旁边。<</if>>
+            <<case 'gardener'>>
+              外头响起水声。园丁<<print $_presence_name>>从门边的苗圃开始浇水。
             <<case 'cook'>>
               <<if $_presence_case is 0>>厨师<<print $_presence_name>>检查着储存食物的日期，将放得久些的菜肴挪到前面。
               <<elseif $_presence_case is 1>>厨师<<print $_presence_name>>查看橱柜，记下快用完的东西，把清单留在水壶旁等你过目。
@@ -231,7 +235,7 @@
     <<elseif !Object.entries($_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * $_cook_count)>>
       <<set _property_cook_result to { kind: 'missing' }>>
     <<else>>
-      <!-- 通过完整复核后一次扣料并入库；不调用 make_recipe 或玩家烹饪结算。 -->
+      <!-- 通过完整复核后一次扣料并入库，不调用 make_recipe 或玩家烹饪结算。 -->
       <<for $_cook_item, $_cook_units range $_cook_plan>><<tending_give $_cook_item `-$_cook_units * $_cook_count`>><</for>>
       <<tending_give $_cook_recipe `$_cook_formula.servings * $_cook_count`>>
       <<set _property_cook_result to { kind: 'done', recipe: $_cook_recipe, portions: $_cook_formula.servings * $_cook_count }>>
@@ -275,7 +279,10 @@
             <<pass 5>>
           <</lanLink>><br>
         <<else>>
-          <span class='blue'><<lanSwitch 'A staff room is needed for this post.' '这个岗位需要雇员房。'>></span><br>
+          <span class='blue'>
+            <<if _role is 'gardener'>><<lanSwitch 'This home has no beds to tend.' '这里没有需要照料的苗圃。'>>
+            <<else>><<lanSwitch 'A staff room is needed for this post.' '这个岗位需要雇员房。'>><</if>>
+          </span><br>
         <</if>>
       <</deadwood-reblooms-card>>
     <</capture>>
@@ -349,6 +356,8 @@
     <<switch _role>>
       <<case 'housekeeper'>>
         "Floors, linen, and the rooms you've given me a key for," <<he>> says. "I'll leave a note if something leaks. A bucket won't mend a pipe." <<He>> asks where you keep the clean sheets, then marks the rooms you want cleaned.
+      <<case 'gardener'>>
+        "I'll come by in the morning. Leave the gate unlocked for me." <<He>> looks out towards the beds. "Tell me which seedlings you want left alone."
       <<case 'cook'>>
         "Show me the kitchen and tell me about any allergies." <<He>> opens a notebook. "I'll use what's in your cupboards. If we need more, we settle the grocery money first." <<He>> leaves room beside each dish for your household's preferences.
       <<case 'steward'>>
@@ -366,6 +375,8 @@
     <<switch _role>>
       <<case 'housekeeper'>>
         “地板、床单，还有你交给我钥匙的房间。”<<he>>说。“哪里漏水，我会留条子。拿个桶可修不好水管。”<<He>>问起干净床单放在哪里，再圈出你要清理的房间。
+      <<case 'gardener'>>
+        “我早上过来。到时候给我留个门。”<<He>>往苗圃看了一眼。“哪几株苗要留着，记得跟我说一声。”
       <<case 'cook'>>
         “先带我看看厨房，谁对什么过敏也得告诉我。”<<He>>翻开小本子。“我用你橱柜里的食材。缺了什么，先把采购的钱安排好。”每道菜旁边都留了位置，记下住户的口味。
       <<case 'steward'>>

@@ -26,7 +26,7 @@
     <<set _lake_dish to _table.dishes[0]>>
     <label><<lanSwitch 'Dish: ' '菜品：'>><<listbox '_lake_dish' autoselect>><<optionsfrom Object.fromEntries(_table.dishes.map(key => [_estate.life.dishName(key) + ' × ' + $foodstuff[key].amount, key]))>><</listbox>></label><br>
     <<capture _table _estate>>
-      <<icon 'property/shared-meal.png'>><<lanLink `_table.diners.includes('Eden') ? ['Sit down to lunch (0:20)', '一起吃午饭 (0:20)'] : ['Sit down to supper (0:20)', '一起吃夜宵 (0:20)']`>>
+      <<icon 'property/shared-meal.png'>><<lanLink ['Sit down together (0:20)', '一起坐下 (0:20)']>>
         <<set _meal to _estate.rural.serve(_lake_dish, _table)>>
         <<if _meal>>
           <<tending_give _meal.dish `-(_meal.diners.length + 1)`>><<deadwood-reblooms-nutrition-meal-portion _meal.dish>>
@@ -36,7 +36,9 @@
             <<else>><<npcincr _diner love 1>><</if>>
           <</for>>
           <<pass 20>>
-          <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Lakeside Meal'>><<else>><<goto $passage>><</if>>
+          <<if !$nextPassage and !$nextPassageCheck>>
+            <<psyche-rest 2 40>><<goto 'Deadwood Reblooms Lakeside Meal'>>
+          <<else>><<goto $passage>><</if>>
         <<elseif $passage is 'Deadwood Reblooms Property Reception Room'>>
           <<goto $passage>>
         <</if>>
@@ -49,9 +51,11 @@
 
 :: Deadwood Reblooms Lakeside Meal
 <<set _estate to maplebirch.get('Finance').realEstate, _meal to _estate.state.management.lakeside?.meal>>
-<<if _estate.current?.id is 'lakeside' and _meal>>
+<<if _estate.current?.id is 'lakeside' and _estate.canVisit('lakeside') and _meal>>
   <<lanSwitch 'You bring the ' '你把'>><<= _estate.life.dishName(_meal.dish)>><<lanSwitch ' to the table and take your seat.' '端上桌，也拉开椅子坐下。'>><br><br>
-  <<if _meal.diners.includes('Eden')>>
+  <<if _meal.dish is 'pumpkin_drink'>>
+    <<lanSwitch 'The pumpkin spice lingers after the last sip. For a while you keep your hands round the warm cup and listen to the wind off the lake.' '最后一口喝完，香料的味道还留在嘴里。你捧着温热的杯子，听了一会儿从湖面吹来的风。'>>
+  <<elseif _meal.diners.includes('Eden')>>
     <<if C.npc.Eden.love gte 60 and C.npc.Eden.lust gte 50>>
       <<lanSwitch 'Eden finishes half the plate quickly, then hooks a boot around your chair leg and pulls you flush against <<his>> side. “You eat slower than a fawn,” Eden mutters, resting a warm, calloused hand over your knee under the table while waiting for you to finish.' '伊甸很快吃掉半盘，随即用靴尖勾住你的椅腿，把你整个人往身边拽近。“吃个饭慢得跟小鹿似的。”伊甸低声咕哝着，一只粗糙温热的大手在桌下搭上你的膝盖，就这么等你吃完。'>>
     <<elseif C.npc.Eden.dom gte 30 and C.npc.Eden.love lt 50>>

@@ -11,13 +11,6 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
   Orchard(maplebirch);
   Planting(maplebirch);
   Brewing(maplebirch);
-  maplebirch.tool.patch.traits.add({
-    title: 'Knowledge Traits',
-    name: () => maplebirch.t('deadwood-reblooms:Traits:beekeeping:name'),
-    colour: 'green',
-    has: () => maplebirch.get('Countryside')?.apiary.skilled ?? false,
-    text: () => maplebirch.t('deadwood-reblooms:Traits:beekeeping:text')
-  });
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-eden-range-link', passage: ['Eden Shoot', 'Eden Shoot First Focus', 'Eden Shoot Focus'] },
@@ -47,6 +40,7 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
     if (!countryside) return;
     countryside.orchard.notice = undefined;
     countryside.apiary.notice = 0;
+    for (const apiary of Object.values(countryside.homeApiaries)) apiary.notice = 0;
   });
   LakeMason(maplebirch);
 }

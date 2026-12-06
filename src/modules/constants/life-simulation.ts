@@ -13,6 +13,7 @@ export interface BodyGrowthState {
 
 /** 健身房的票种与会员档位。visit 是单次票，其余为按期会员。 */
 export type GymPlan = 'visit' | 'week' | 'month' | 'year' | 'lifetime';
+export type GymPartner = 'Whitney' | 'Mason' | 'Robin';
 
 /** 历史课题的进行状态。 */
 export interface HistoryProjectState {
@@ -42,7 +43,7 @@ export interface HistoryProjectState {
   lake_notes_at?: number;
   /** 玩家读过梅森的留言、看过草图、确认过量法，最后把草图交给温特展出。 */
   lake_sketch?: 'mentioned' | 'seen' | 'explained' | 'labelled';
-  /** 实际下潜的路线；只有罗宾同行并绕路才会搅乱入口。旧存档没有这项记录。 */
+  /** 实际下潜的路线，只有罗宾同行并绕路才会搅乱入口。旧存档没有这项记录。 */
   lake_route?: 'solo' | 'robin' | 'detour';
   /** 上浮时罗宾是否仍在同行，读档时不重新按日程判断。 */
   lake_returned_with_robin?: boolean;
@@ -72,6 +73,12 @@ export interface GymState {
   doren_checked_day: number;
   doren_present: boolean;
   doren_interaction_day: number;
+  training_days: number[];
+  partners: {
+    day: number;
+    visitor: GymPartner | '';
+    trained_day: number;
+  };
 }
 
 /** 泳池派对可携带的恋人，四人与 PC 同校。 */

@@ -1,7 +1,10 @@
 import type Countryside from '../../../modules/Countryside';
-import type { MushroomBed } from '../../../modules/Countryside/Mushrooms';
+import type { BerryBed } from '../../../modules/Countryside/Berries';
+import type { MushroomBed, WoodlandSite } from '../../../modules/Countryside/Mushrooms';
 import type { BedPlant } from '../../../modules/constants/countryside';
 import image, { weeds } from './Image';
+
+type PlantingMap = { kind: 'berries'; beds: BerryBed } | { kind: 'mushrooms'; beds: MushroomBed; site?: WoodlandSite };
 
 export default class BedView {
   public readonly root = document.createElement('div');
@@ -10,15 +13,16 @@ export default class BedView {
 
   public constructor(
     private readonly countryside: Countryside,
-    private readonly kind: 'berries' | 'mushrooms',
-    beds: Countryside['berries'] | MushroomBed
+    private readonly map: PlantingMap
   ) {
+    const { kind, beds } = map;
     const mushrooms = kind === 'mushrooms';
     const grid = document.createElement('div');
     grid.className = 'deadwood-reblooms-orchard-grid';
     grid.setAttribute('role', 'group');
     grid.setAttribute('aria-label', mushrooms ? lanSwitch('Mushroom bed', '菌床') : lanSwitch('Berry beds', '浆果畦'));
-    this.root.id = 'deadwood-reblooms-bed-map';
+    this.root.id = kind === 'berries' && beds.garden ? `deadwood-reblooms-berry-garden-${beds.garden}` : 'deadwood-reblooms-bed-map';
+    this.root.className = 'deadwood-reblooms-bed-map';
     this.root.classList.toggle('deadwood-reblooms-mushroom-bed', mushrooms);
     this.detail.className = 'deadwood-reblooms-orchard-detail';
     this.detail.setAttribute('aria-live', 'polite');
@@ -26,13 +30,14 @@ export default class BedView {
     this.plots = beds.state.plots.map((plant, index) => this.plot(plant, index));
     grid.append(...this.plots);
     this.root.append(grid, this.detail);
-    const selected = mushrooms ? 0 : countryside.berries.state.selected;
+    const selected = mushrooms ? 0 : beds.state.selected;
     this.select(this.plots[selected] ? selected : 0);
   }
 
   private plot(plant: BedPlant<string> | null, index: number): HTMLButtonElement {
-    const mushrooms = this.kind === 'mushrooms';
-    const cleared = mushrooms || this.countryside.berries.cleared(index);
+    const { kind, beds } = this.map;
+    const mushrooms = kind === 'mushrooms';
+    const cleared = mushrooms || beds.cleared(index);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'deadwood-reblooms-orchard-plot';
@@ -73,9 +78,12 @@ export default class BedView {
 
   private select(index: number): void {
     this.plots.forEach((plot, i) => plot.setAttribute('aria-pressed', String(i === index)));
-    const mushrooms = this.kind === 'mushrooms';
-    if (!mushrooms) this.countryside.berries.state.selected = index;
-    const detail = mushrooms ? '<<deadwood-reblooms-mushroom-bed>>' : `<<deadwood-reblooms-berry-bed ${index}>>`;
+    const { kind, beds } = this.map;
+    let detail: string;
+    if (kind === 'berries') {
+      beds.state.selected = index;
+      detail = `<<deadwood-reblooms-berry-bed ${index} ${JSON.stringify(beds.garden ?? null)}>>`;
+    } else detail = `<<deadwood-reblooms-mushroom-bed ${JSON.stringify(this.map.site ?? null)}>>`;
     this.detail.replaceChildren(this.countryside.core.SugarCube.Wikifier.wikifyEval(detail));
   }
 }

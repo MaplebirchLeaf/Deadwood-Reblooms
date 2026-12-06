@@ -13,6 +13,7 @@ export default class Countryside extends Module {
   public readonly berries = new Berries(this);
   public readonly mushrooms = new Mushrooms(this);
   public readonly apiary = new Apiary(this);
+  public readonly homeApiaries = { lakeside: new Apiary(this, 'lakeside'), sluice: new Apiary(this, 'sluice') };
   public readonly cafe = new CafeSupply(this);
 
   public constructor(core: typeof maplebirch) {

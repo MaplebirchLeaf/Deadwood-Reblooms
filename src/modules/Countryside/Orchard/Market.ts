@@ -5,6 +5,7 @@ import trade from '../../../assets/countryside/orchard/trade.json';
 
 export default class Market {
   public readonly haulFee = trade.haul_fee;
+  public readonly minutes = trade.delivery_minutes;
 
   public constructor(private readonly orchard: Orchard) {}
 
@@ -77,10 +78,6 @@ export default class Market {
 
   public remaining(day = Time.days): number {
     return Math.max(0, trade.bulk_daily_limit - (this.orchard.state.sold_day === day ? this.orchard.state.sold_today : 0));
-  }
-
-  public get minutes(): number {
-    return this.orchard.state.orders_completed >= 3 && this.orchard.state.contracts_completed >= 3 ? 20 : trade.delivery_minutes;
   }
 
   /** 每日收购量有限，只交付超出保留数量的库存，不自动卖掉玩家的水果。 */

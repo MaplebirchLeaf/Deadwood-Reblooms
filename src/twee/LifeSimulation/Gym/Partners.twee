@@ -1,0 +1,48 @@
+:: Deadwood Reblooms Gym Partner Widgets [widget]
+<<widget 'deadwood-reblooms-gym-partner'>>
+  <<set _gym_partners to maplebirch.get('LifeSimulation').gym.partners>>
+  <<set _gym_partner to _gym_partners.find()>>
+  <<if !_gym_partner>><<exit>><</if>>
+  <<switch _gym_partner>>
+    <<case 'Whitney'>>
+      <<lanSwitch 'Whitney taps a foot by the line on the track. “One more set. Unless you’re saving your legs for the walk home.”' '惠特尼在跑道起点跺了跺脚。“再跑一组。怎么，腿还得留着走回家？”'>>
+      <<set _gym_partner_link to ['Race Whitney round the track', '和惠特尼比几圈']>>
+    <<case 'Mason'>>
+      <<lanSwitch 'Mason is stretching by the wall. “I thought I’d do a few lengths on dry land for a change. Want to join me?”' '梅森正在墙边活动手脚。“今天换个地方，在岸上练几趟。要一起吗？”'>>
+      <<set _gym_partner_link to ['Train with Mason', '和梅森一起练']>>
+    <<case 'Robin'>>
+      <<lanSwitch 'Robin is reading the instructions on the lightest weights. “I think I’m meant to do this in sets. Will you count for me?”' '罗宾正在读轻量哑铃架上的说明。“这好像得分组做。你能帮我数吗？”'>>
+      <<set _gym_partner_link to ['Lift with Robin', '和罗宾一起练哑铃']>>
+  <</switch>><br>
+  <<set _gym_partner_start to Time.date.timeStamp>>
+  <<capture _gym_partner _gym_partner_start>>
+    <<exerciseicon>><<lanLink _gym_partner_link>>
+      <<set _gym_partners to maplebirch.get('LifeSimulation').gym.partners>>
+      <<if $passage is 'Deadwood Reblooms Life Simulation Gym Floor' and maplebirch.passage.title is $passage
+          and Time.date.timeStamp is _gym_partner_start and _gym_partners.find() is _gym_partner>>
+        <<pass _gym_partners.minutes>>
+        <<if $passage is 'Deadwood Reblooms Life Simulation Gym Floor' and _gym_partners.train(_gym_partner, _gym_partner_start)>>
+          <<if _gym_partner is 'Robin'>><<physique 2>><<else>><<athletics 2>><</if>>
+          <<tiredness 2>><<stress -2>><<npcincr _gym_partner love 1>>
+          <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Life Simulation Gym Floor' 'Deadwood Reblooms Life Simulation Gym Partner Training'>>
+        <<else>>
+          <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Life Simulation Gym Floor'>>
+        <</if>>
+      <</if>>
+    <</lanLink>> <<printTime _gym_partners.minutes true>><<gtiredness>><<glove _gym_partner>><br><br>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Life Simulation Gym Partner Training
+<<effects>><<endevent>>
+<<if $LifeSimulation.gym.partners.trained_day is maplebirch.get('LifeSimulation').gym.day>>
+  <<switch $LifeSimulation.gym.partners.visitor>>
+    <<case 'Whitney'>>
+      <<lanSwitch 'You draw level on the last bend. Whitney goes on for a few more steps, then turns and grins. “That was the warm-up. Bet you can’t do it again tomorrow.”' '最后一个弯，你追到了惠特尼身旁。惠特尼又跑出几步才回头，咧嘴一笑。“刚才是热身。有本事明天再来。”'>><<gathletics>>
+    <<case 'Mason'>>
+      <<lanSwitch 'Mason slows down with you on the last lap. “You kept a good pace. In the pool I can say that all day and nobody hears a word of it.”' '最后一圈，梅森陪你慢了下来。“节奏稳得很好。在泳池里，我喊上一整天也没人能听清。”'>><<gathletics>>
+    <<case 'Robin'>>
+      <<lanSwitch 'Robin sets the weights down and finally smiles. “I lost count on the last one. I was listening to you breathe.” Robin nudges the lighter pair towards you. “My turn to count.”' '罗宾放下哑铃，终于笑了。“最后一下数丢了。我光顾着听你喘气了。”罗宾把轻的那副往你面前推了推。“换我给你数。”'>><<gphysique>>
+  <</switch>><<lstress>><br><br>
+<</if>>
+<<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>><br>

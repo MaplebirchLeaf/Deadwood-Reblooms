@@ -25,9 +25,10 @@ Covers buying vehicles, learning to drive, fuel and maintenance, roadside events
   - **<span class="red">Police checks</span>**: Checked on departure alcohol; from **<span class="gold">120</span>**, pay **<span class="gold">£100–£500</span>** and stop at the checkpoint (warrants, no cash, or fleeing <span class="red">lead to police trouble</span>).
   - **Punctures & theft**: Patch the tyre yourself with **<span class="gold">300 housekeeping</span>** and a kit, or flag down help. Recover stolen private cars via the garage for <span class="gold">£50</span>.
 
-**Companions, homes and taxi work**
+**Companions, homes and taxis**
 
-- **Companions & lifts**: Drive from garages or streets to bus-stop streets and owned homes, and invite cohabiting partners from a garage for rides. With a spare seat and fuel, drive Robin, Whitney, Sydney, or Kylar to/from school, or give Alex a lift back to the farmland road.
+- **Companions & lifts**: Set off from the street, your front door or a garage. A partner who is home can come along. With a spare seat and fuel, drive Robin, Whitney, Sydney, or Kylar to/from school, or give Alex a lift back to the farmland road.
+- **Taking a taxi**: Once you have a phone, call **Town Taxis** from **Contacts** at a roadside stop. Tap a destination to go. Once the lake road opens, a cab can drop you at the lakeside bus stop. Follow the shore on foot to Forest Lake Manor. Domus Street to Danube Street costs £12 by day. Fares rise by 25% at night. The fare comes off your debit card, or out of your pocket if the card can't cover it. The chief executive can charge the company.
 - **Taxi registration**: Register at the <span class="blue">Harvest Street dealership taxi desk</span> (**<span class="blue">08:00–18:00</span>**) with ID and a full car licence (**<span class="gold">£75</span>**, night radio works once on duty). Company saloons include fuel/upkeep and pay **<span class="gold">55%</span>** of fares, your own saloon (≥50% condition, upkeep paid) pays **<span class="gold">80%</span>**, and long-wheelbase saloons take **<span class="green">+35%</span>** executive bookings, all keeping 100% of tips.
 - **Fares & signing off**: Fares start at **<span class="gold">£8</span>** plus distance with **<span class="green">+25%</span>** night tariff (**<span class="blue">20:00–06:00</span>**). After finishing or cancelling a fare, sign off anywhere in your own car or return company cars to Harvest Street.
 

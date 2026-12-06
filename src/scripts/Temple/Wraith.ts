@@ -63,7 +63,7 @@ export default function Wraith(core: typeof maplebirch): void {
           expected: 1
         },
         {
-          // 只在仍持有实物时结算原版交接、报酬与馆藏；一次匹配完整结算，避免留下半个条件块。
+          // 只在仍持有实物时结算原版交接、报酬与馆藏，一次匹配完整结算，避免留下半个条件块。
           srcmatch: /<<museumAntiqueStatus "antiqueivorynecklace" "museum">>([\s\S]*?<<money 600000 "townProject">>)/,
           to: '<<if $museumAntiques.antiques.antiqueivorynecklace is "found">><<museumAntiqueStatus "antiqueivorynecklace" "talk">><<museumAntiqueStatus "antiqueivorynecklace" "museum">><<deadwood-reblooms-ivory-necklace-learn "quinn">>$1<</if>>',
           expected: 1
@@ -83,7 +83,7 @@ export default function Wraith(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      // 原版按衣物目录判断能否出售；真品与森林商店售卖的复制品共用目录。
+      // 原版按衣物目录判断能否出售，真品与森林商店售卖的复制品共用目录。
       'Wardrobe Sale Crate': [{ src: '.shop.length is 0>>', to: '.shop.length is 0 or _items[_i].ivorySource is "relic">>', expected: 1 }],
       'Wardrobe Sale Crate Result': [{ src: '.shop.length is 0>>', to: '.shop.length is 0 or $wardrobe[_equip[_eIndex]][_iIndex].ivorySource is "relic">>', expected: 1 }],
       'Wardrobe Repair Crate Result': [
@@ -129,7 +129,7 @@ export default function Wraith(core: typeof maplebirch): void {
       'Gwylan Widgets': [
         { src: '<<gwylanOptionsClothing>>', applyafter: '<<deadwood-reblooms-ivory-necklace-gwylan-link>><<deadwood-reblooms-wraith-return-talk-link "Gwylan">>', expected: 1 },
         {
-          // 原版按套装名推导段落；只有本模块的项链导向自有命名空间。
+          // 原版按套装名推导段落，只有本模块的项链导向自有命名空间。
           src: '<<set _incomingPassageText to toTitleCase(_value.replace(/_/g," "))>>',
           applyafter: '<<set _clothes_talk_passage to _value is "ivory_necklace" ? "Deadwood Reblooms Gwylan Talk Clothes Ivory Necklace" : "Gwylan Talk Clothes " + _incomingPassageText>>',
           expected: 1

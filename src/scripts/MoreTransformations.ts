@@ -9,16 +9,6 @@ export default function MoreTransformations(maplebirch: typeof window.maplebirch
   CoinCave(maplebirch);
   Reactions(maplebirch);
 
-  maplebirch.tool.onInit(() => {
-    maplebirch.tool.patch.traits.add({
-      title: 'Transformation Traits',
-      name: () => maplebirch.t('deadwood-reblooms:Traits:foxfire:name'),
-      colour: 'teal',
-      has: () => maplebirch.get('MoreTransformations')!.foxfire,
-      text: () => maplebirch.t('deadwood-reblooms:Traits:foxfire:text')
-    });
-  });
-
   maplebirch.tool.inject({
     locationPassage: {
       // 神社参道接在普通行进菜单前，不依赖地点描述、翻译或换行。手动找鸟仍留在墓地岔路口。

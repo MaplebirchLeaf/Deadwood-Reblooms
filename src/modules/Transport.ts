@@ -11,6 +11,7 @@ import Commute, { type AveryReply, type Ride } from './Transport/Commute';
 import RoadsideEvents, { type RoadsideEvent } from './Transport/RoadsideEvents';
 import Sea, { type SeaState } from './Transport/Sea';
 import Taxi, { type TaxiLeg, type TaxiState } from './Transport/Taxi';
+import Cab from './Transport/Cab';
 
 interface Journey {
   vehicle: number;
@@ -76,6 +77,7 @@ class Transport extends Module {
   public readonly events = new RoadsideEvents(this);
   public readonly travel = new Travel(this);
   public readonly taxi = new Taxi(this);
+  public readonly cab = new Cab(this);
   public readonly sea = new Sea(this);
   public external_bicycle = false;
   private trail_menu = false;
@@ -119,16 +121,28 @@ class Transport extends Module {
   }
 
   public get point(): string | null {
-    if (this.atGarage) {
-      const property = this.core.get('Finance')?.realEstate.current;
-      return property ? (property.street === 'Office Lobby' ? 'high' : Catalog.point(property.street)) : null;
-    }
-    if (this.core.passage.title === 'Shopping Centre') return 'high';
-    return Catalog.point(this.core.passage.title) ?? (this.core.passage.title.startsWith('Deadwood Reblooms Transport') ? this.state.origin : null);
+    const title = this.core.passage.title;
+    if (title.startsWith('Deadwood Reblooms Transport')) return this.state.origin;
+    if (title === 'Shopping Centre') return 'high';
+    const home = this.departureHome;
+    return home ? Catalog.homePoint(home) : Catalog.point(title);
+  }
+
+  public get departureHome() {
+    const title = this.core.passage.title;
+    const fromMenu = title === 'Deadwood Reblooms Transport Menu' && !this.state.shop;
+    const source = fromMenu ? this.state.return_passage : title;
+    if (source !== 'Deadwood Reblooms Property Home' && source !== 'Deadwood Reblooms Property Garage') return;
+    const property = this.core.get('Finance')?.realEstate.current;
+    if (property && (!fromMenu || Catalog.homePoint(property) === this.state.origin)) return property;
   }
 
   public get accessible(): boolean {
-    if (!this.ready || (!Catalog.point(this.core.passage.title) && this.core.passage.title !== 'Shopping Centre') || V.nextPassageCheck) return false;
+    const title = this.core.passage.title;
+    if (!this.ready || V.nextPassage || V.nextPassageCheck) return false;
+    if (title === 'Lake Bus') return V.town_projects.road >= 4 && !V.eventforced;
+    if (title === 'Deadwood Reblooms Property Home') return !!this.point && !V.eventforced;
+    if (!Catalog.point(title) && title !== 'Shopping Centre') return false;
     // 地图移动会隐藏文字交通链接，原版仍在 link_table 中保留当前可用路线。
     const travel =
       !['Shopping Centre', 'Forest', 'Moor'].includes(this.core.passage.title) &&

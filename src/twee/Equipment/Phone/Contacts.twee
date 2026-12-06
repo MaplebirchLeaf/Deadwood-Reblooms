@@ -9,6 +9,7 @@
 
 <<widget 'deadwood-reblooms-phone-app-contacts'>>
   <<set _phone to maplebirch.get('Equipment').phone, _numbers to _phone.numbers>>
+  <<set _services to _phone.apps.list.filter(entry => entry[1].contact)>>
   <h2><<lanSwitch 'Contacts' '联系人'>></h2>
   <<if _numbers.length>>
     <<for _contact range _numbers>>
@@ -17,9 +18,15 @@
         <<if _phone.calls.record(_contact)?.status is 'missed'>><small><<lanSwitch 'Missed call' '未接来电'>></small><</if>>
       </button>
     <</for>>
-  <<else>>
+  <<elseif !_services.length>>
     <p class='deadwood-reblooms-phone-empty'><<lanSwitch 'No numbers saved.' '还没存号码。'>></p>
   <</if>>
+  <<for _service range _services>>
+    <button type='button' class='deadwood-reblooms-phone-row' @data-phone-open='_service[0]'>
+      <span class='deadwood-reblooms-phone-avatar' aria-hidden='true'><<icon _service[1].icon>></span>
+      <strong><<= lanSwitch(_service[1].label[0], _service[1].label[1])>></strong>
+    </button>
+  <</for>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-phone-app-contact'>>
@@ -62,7 +69,8 @@
     <<else>>
       <div class='deadwood-reblooms-phone-call-card'>
         <<deadwood-reblooms-phone-avatar _contact>>
-        <p id='deadwood-reblooms-phone-reply' role='status'><<= _on_record ? _phone.contacts.line(_contact, 'incoming', _call.line) : _phone.contacts.line(_contact, 'greeting')>></p>
+        <<set _greeting to _entry.script.replies.greeting?.[_answer] ? _answer : null>>
+        <p id='deadwood-reblooms-phone-reply' role='status'><<= _on_record ? _phone.contacts.line(_contact, 'incoming', _call.line) : _phone.contacts.line(_contact, 'greeting', _greeting)>></p>
       </div>
       <div class='deadwood-reblooms-phone-list deadwood-reblooms-phone-list--stack'>
         <<for _option range _phone.contacts.callQuestions(_contact)>>

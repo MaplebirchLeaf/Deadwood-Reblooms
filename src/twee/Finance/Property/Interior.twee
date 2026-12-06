@@ -95,13 +95,7 @@
   <<deadwood-reblooms-blackjack-home-entry 'Deadwood Reblooms Property Bedroom'>>
   <<set _study to maplebirch.get('Finance').realEstate.facilities.find(facility => facility.id === 'study')>>
   <<set _desk_in_bedroom to _study ? _study.access === 'bedroom' : _property.rooms.desk === _property.rooms.bedroom>>
-  <<set _room_furnishings to ['table', 'chair', 'desk', 'decoration', 'windowsill']>>
-  <<for _kind range _room_furnishings>>
-    <<set _furnishing to maplebirch.get("Finance").realEstate.furniture.get(_property.id, _kind)>>
-    <<if _furnishing and (_kind isnot 'desk' or _desk_in_bedroom)>>
-      <<furnitureicon _furnishing.iconFile>><<= _furnishing.nameCap>><br>
-    <</if>>
-  <</for>>
+  <<deadwood-reblooms-room-furniture 'bedroom' `['decoration', 'windowsill']`>>
   <<icon `'property/' + _property.id + '-mirror.png'`>><<lanLink ["Mirror", "镜子"] 'Deadwood Reblooms Property Mirror'>><<preMirror>><</lanLink>><br>
   <<roomoptions>>
   <<if playerHasSexToys()>>
@@ -146,12 +140,7 @@
         你在书桌前坐下。灯下有足够的地方摊开一本书。
     <</language>>
   <</if>><br><br>
-  <<if _desk_furniture>>
-    <<furnitureicon _desk_furniture.iconFile>><<= _desk_furniture.nameCap>><br>
-  <</if>>
-  <<if _desk_chair>>
-    <<furnitureicon _desk_chair.iconFile>><<= _desk_chair.nameCap>><br>
-  <</if>>
+  <<deadwood-reblooms-room-furniture 'study'>>
   <br>
   <<if $studyBooks is undefined>>
     <<set $studyBooks to {rented: 'none', stolen: 'none'}>>
@@ -447,11 +436,15 @@
 
 :: Deadwood Reblooms Property Outdoor
 <<set _property to maplebirch.get("Finance").realEstate.current>>
-<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+<<if !_property or !maplebirch.get('Finance').realEstate.canVisit(_property.id)>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
   <<= lanSwitch(_property.interior.outdoor.EN, _property.interior.outdoor.CN)>><br><br>
+  <<if ['lakeside', 'sluice'].includes(_property.id) and maplebirch.get('BirdTower') and $BirdTower?.seen?.subadult and Time.dayState is 'day' and Weather.precipitation is 'none'>>
+    <<lanSwitch 'A hawk holds one wing lower as it rises over the trees. You remember the first time the young hawk did that.' '一只鹰倾了倾翅膀，顺着风升过树梢。你想起小鹰第一次学会这样飞的时候。'>><br><br>
+  <</if>>
+  <<deadwood-reblooms-room-furniture 'outdoor'>>
   <<if maplebirch.get('Finance').realEstate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
   <<for _resident range maplebirch.get('Finance').realEstate.household.common>>
     <<npc _resident.id>><<person1>>
@@ -504,56 +497,52 @@
   <<else>>
     <<lanSwitch 'The air is clear enough to linger outside.' '空气清朗，适合在外面待一会儿。'>><br><br>
   <</if>>
-  <<if _property.id is 'domus'>>
-    <!-- 原版所有苗圃都存于 $plots，时间事件会让这里的单块小苗圃正常生长。 -->
-    <<if !$plots.domus>>
-      <<plots_init domus 1 earth 1 small>>
-    <</if>>
-    <<plot_effects>>
-    <<display_plot domus>>
-  <<elseif _property.id is 'high'>>
-    <!-- 店铺上方的浅木箱只容得下一块小苗圃，不与小屋或宅邸共用作物。 -->
-    <<if !$plots.high>>
-      <<plots_init high 1 earth 2 small>>
-    <</if>>
-    <<plot_effects>>
-    <<display_plot high>>
-  <<elseif _property.id is 'penthouse'>>
-    <<if !$plots.penthouse>>
-      <<plots_init penthouse 2 earth 2 small>>
-    <</if>>
-    <<plot_effects>>
-    <<display_plot penthouse>>
-  <<elseif _property.id is 'sluice'>>
-    <<if !$plots.sluice>><<plots_init sluice 2 earth 2 medium>><</if>>
-    <<plot_effects>><<display_plot sluice>>
-  <<elseif _property.id is 'danube'>>
-    <<gardenicon>><<lanLink ["Go into the garden (0:01)", "走进花园 (0:01)"] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>><br><br>
+  <<set _garden to maplebirch.get('Finance').realEstate.garden>>
+  <<if _garden?.description>>
+    <<gardenicon>><<lanLink ['Garden (0:01)', '花园 (0:01)'] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>><br><br>
+  <<elseif _garden>>
+    <<deadwood-reblooms-property-planting _property.id _garden>>
   <</if>>
   <<deadwood-reblooms-home-facilities 'outdoor' `maplebirch.get('Finance').realEstate.floorOf('outdoor')`>>
-  <<deadwood-reblooms-property-outdoor-icon _property.id>>
-  <<lanLink ['Look outside (0:10)', '看看外面 (0:10)'] 'Deadwood Reblooms Property Outdoor View'>><<pass 10>><</lanLink>><br><br>
+  <<if !_garden?.description>>
+    <<deadwood-reblooms-property-outdoor-icon _property.id>>
+    <<lanLink ['Look outside (0:10)', '看看外面 (0:10)'] 'Deadwood Reblooms Property Outdoor View'>><<pass 10>><</lanLink>><br><br>
+  <</if>>
   <<deadwood-reblooms-home-exit 'outdoor'>>
 <</if>>
 
 :: Deadwood Reblooms Property Garden
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
-  <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<<set _garden_estate to maplebirch.get('Finance')?.realEstate, _property to _garden_estate?.current, _garden to _garden_estate?.garden>>
+<<if !_property or !_garden?.description or !_garden_estate.canVisit(_property.id)>>
+  <<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
-  <<lanSwitch
-    'The terrace lies behind you. Three planting beds run along the garden path, sheltered from the street by the high wall.'
-    '花园露台在你身后。三块苗圃沿着小径排开，高墙挡住了街上的视线。'
-  >><br><br>
-  <!-- 与小屋使用不同的原版种植地点，跨日成长和收获互不覆盖。 -->
-  <<if !$plots.danube>>
-    <<plots_init danube 3 earth 3 medium>>
+  <<run _garden_estate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_garden.description.EN, _garden.description.CN)>><br><br>
+  <<deadwood-reblooms-property-planting _property.id _garden>>
+  <<if maplebirch.get('Countryside')?.homeApiaries[_property.id]?.canVisit>>
+    <<icon 'countryside/apiary.png'>><<lanLink ['Hives', '蜂箱'] 'Deadwood Reblooms Property Apiary'>><</lanLink>><br>
   <</if>>
-  <<plot_effects>>
-  <<display_plot danube>>
-  <<getouticon>><<lanLink ['Return to the garden terrace (0:01)', '返回花园露台 (0:01)'] 'Deadwood Reblooms Property Outdoor'>><<pass 1>><</lanLink>>
+  <<getouticon>><<lanLink [_property.interior.outdoor_label.EN, _property.interior.outdoor_label.CN] 'Deadwood Reblooms Property Outdoor'>><<pass 1>><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Property Gardening Widgets [widget]
+<<widget 'deadwood-reblooms-property-planting'>>
+  <<set _garden_id to _args[0], _layout to _args[1]>>
+  <<if !maplebirch.get('Finance')?.realEstate.canVisit(_garden_id)>><<exit>><</if>>
+  <<if !$plots[_garden_id]>>
+    <<plots_init _garden_id _layout.plots 'earth' _layout.quality _layout.size>>
+  <<else>>
+    <<for _planting_index to $plots[_garden_id].length; _planting_index lt _layout.plots; _planting_index++>>
+      <<add_plot _garden_id 'earth' _layout.quality _layout.size>>
+    <</for>>
+  <</if>>
+  <<plot_effects>><<display_plot _garden_id>>
+  <<if maplebirch.get('Countryside')>>
+    <<if _layout.trees>><<deadwood-reblooms-orchard-map _garden_id>><br><</if>>
+    <<if _layout.berries>><<deadwood-reblooms-bed-map 'berries' _garden_id>><br><</if>>
+    <<if _layout.mushrooms>><<deadwood-reblooms-bed-map 'mushrooms' _garden_id>><br><</if>>
+  <</if>>
+<</widget>>
 
 :: Deadwood Reblooms Property Balcony
 <<set _property to maplebirch.get("Finance").realEstate.current>>
@@ -624,8 +613,11 @@
     <<option 'CN'>>
       你展开翅膀，从花园上方滑过，<span class='green'>落在苗圃之间的小径上。</span>
   <</language>>
+  <<if maplebirch.get('BirdTower') and $BirdTower?.seen?.subadult>>
+    <<lanSwitch 'For a moment you remember watching the young hawk land, both feet out before the wings folded.' '你想起小鹰落地的样子。总是先伸出两只脚，再收起翅膀。'>>
+  <</if>>
   <br><br>
-  <<gardenicon>><<lanLink ["Go into the garden (0:01)", "走进花园 (0:01)"] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>>
+  <<gardenicon>><<lanLink ['Garden (0:01)', '花园 (0:01)'] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Property Balcony Glide Attempt
@@ -774,6 +766,7 @@
 <<else>>
   <<run maplebirch.get("Finance").realEstate.enter('guest')>><<effects>>
   <<= lanSwitch(_property.interior.guest.EN, _property.interior.guest.CN)>><br><br>
+  <<deadwood-reblooms-room-furniture 'guest'>>
   <<set _guests to maplebirch.get('Finance').realEstate.household.guest>>
   <<if _guests.length gt 0>>
     <<for _guest_resident range _guests>>

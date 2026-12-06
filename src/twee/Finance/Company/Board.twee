@@ -1,0 +1,78 @@
+:: Deadwood Reblooms Company Listing
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<set _listing_finance to maplebirch.get('Finance'), _listing_company to _listing_finance.company, _listing to _listing_company.board>>
+<<if !$nextPassage and !$nextPassageCheck and _listing_finance.open>>
+  <<if _listing.listed>>
+    <<= _listing_company.state.name>> (<<= _listing.terms.symbol>>) · <span class='green'><<lanSwitch 'Listed' '已挂牌'>></span><br><br>
+    <<lanSwitch "The clerk puts the subscription receipts in a new file. “Take this to your board. They'll want the first set of accounts.”" '柜员把认购回执装进一只新文件夹。“带回去给你的董事会吧。他们会要看第一份账。”'>><br><br>
+  <<elseif !_listing.eligible or !_listing_company.working>>
+    <<lanSwitch '“Bring your registration, an open securities account and a set of accounts with a paid factory invoice,” the clerk says. “Settle anything your office owes, then have your accountant sign.”' '柜员说：“请带上企业登记、已开的证券账户和一份有工厂回款的账。结清办公室欠款，再请在岗会计签字。”'>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        The clerk checks the signatures, then turns the prospectus so you can read it. “You'll keep your founding shares. The fund and the employees' trust will subscribe and each send a director. The remaining shares will trade here.”
+      <<option 'CN'>>
+        柜员核完签字，把招股书转向你。“创始股留在你名下。基金和员工信托认购后，各派一名董事。余下的股票在这里交易。”
+    <</language>><br><br>
+    <<lanSwitch 'Issue price: ' '发行价：'>><<printmoney _listing.terms.initial_price>> · <<lanSwitch 'Listing fee: ' '挂牌费用：'>><<printmoney _listing.terms.fee>><br>
+    <<lanSwitch 'Proceeds to company: ' '募集资金入企业账：'>><<printmoney _listing.proceeds>><br><br>
+    <span id='deadwood-reblooms-listing-status' role='status'></span>
+    <<icon 'company/shareholder-reception.png'>><<lanLink ['Submit the listing', '办理上市']>>
+      <<if maplebirch.get('Finance').company.board.list()>>
+        <<goto 'Deadwood Reblooms Company Listing'>>
+      <<elseif !maplebirch.get('Finance').company.board.listed>>
+        <<replace '#deadwood-reblooms-listing-status'>><span class='red'><<lanSwitch 'The fee could not be paid or the counter has closed.' '挂牌费未能扣款，或柜台已停止受理。'>></span><br><</replace>>
+      <</if>>
+    <</lanLink>><br><br>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Back to securities trading', '返回证券交易'] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>>
+
+:: Deadwood Reblooms Company Boardroom
+<<deadwood-reblooms-company-header>>
+<<set _board to _company.board>>
+<<if !_board.listed or !_company.working>><<deadwood-reblooms-company-return>><<exit>><</if>>
+<<set _share_register to _board.shares, _board_minutes to _board.state.minutes>>
+<<= _company.state.name>> · <<= _board.terms.symbol>><br><br>
+<<deadwood-reblooms-card 'Share register' '股东名册'>>
+  <div class='deadwood-reblooms-finance-summary'>
+    <span><<lanSwitch 'Founding shares' '创始股'>></span><span><<= _share_register.founder.toLocaleString()>></span>
+    <span><<lanSwitch 'Riverside Fund' '河畔基金'>></span><span><<= _share_register.fund.toLocaleString()>></span>
+    <span><<lanSwitch 'Employees’ trust' '员工持股信托'>></span><span><<= _share_register.trust.toLocaleString()>></span>
+    <span><<lanSwitch 'Public investors' '其他公众股东'>></span><span><<= _share_register.public.toLocaleString()>></span>
+    <<if _share_register.bought>>
+      <span><<lanSwitch 'Your settled exchange shares' '你已交割的流通股'>></span><span><<= _share_register.bought.toLocaleString()>></span>
+    <</if>>
+    <span><<lanSwitch 'Total voting shares' '总表决股数'>></span><span><<= _share_register.total.toLocaleString()>></span>
+  </div>
+<</deadwood-reblooms-card>>
+<<if _board_minutes>>
+  <<lanSwitch 'Minutes of ' '上次会议：'>><<deadwood-reblooms-finance-date _board_minutes.day 'date'>><br>
+  <<lanSwitch 'Fund director: ' '基金董事：'>><<= _board_minutes.fund ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>> ·
+  <<lanSwitch 'Employees’ director: ' '员工董事：'>><<= _board_minutes.trust ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>><br><br>
+<</if>>
+<<if _company.executive>>
+  <<lanSwitch 'Your appointment as chief executive is recorded in the minutes. The secretary has filed a copy with the accounts.' '你的首席执行官任命已写入会议纪要。秘书把任命书的副本和账簿放在一起。'>><br><br>
+  <<deadwood-reblooms-company-dividends _board.dividends>>
+  <<icon 'company/office.png'>><<lanLink ['Operations desk', '集团经营台'] 'Deadwood Reblooms Company Operations'>><</lanLink>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      The fund director has marked the paid orders in your accounts. The employees' director has brought the payroll. The secretary leaves your ballot face down. You are the candidate, so the other two votes decide the appointment.
+    <<option 'CN'>>
+      基金董事在账上圈出了已经回款的订单，员工董事带来的是工资簿。秘书把你的表决票扣在桌上。这次议案是任命你本人，由另外两位董事表决。
+  <</language>><br><br>
+  <<set _candidate to _board.candidate>>
+  <<lanSwitch 'Paid factory orders: ' '已回款的厂房订单：'>><<= _board.paidOrders>> / <<= _board.terms.paid_orders>><br>
+  <<lanSwitch 'Factories running with wages and bills paid: ' '正常运作且没有欠费的厂房：'>><<= _candidate.factories>> / 3<br>
+  <<if !_candidate.employees>><<lanSwitch 'The office still needs an accountant and a sales clerk on duty.' '办公室还需要在岗的会计和业务员。'>><br><</if>>
+  <<if !_candidate.credit>><<lanSwitch 'The fund will wait until you bring your repayments up to date.' '基金要等你结清逾期款项。'>><br><</if>>
+  <<if _candidate.ready and _board.canMeet>>
+    <<icon 'company/minutes.png'>><<lanLink ['Put your appointment to a vote', '表决首席执行官任命'] $passage>>
+      <<run maplebirch.get('Finance').company.board.appoint()>>
+    <</lanLink>><br>
+  <<elseif !_board.canMeet>>
+    <<lanSwitch 'Next meeting: ' '下次会议：'>><<deadwood-reblooms-finance-date _board.state.next_meeting_day 'date'>><br>
+  <</if>>
+<</if>>
+<<deadwood-reblooms-company-return>>

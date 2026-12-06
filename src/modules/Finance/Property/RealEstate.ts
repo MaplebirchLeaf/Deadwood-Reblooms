@@ -1,5 +1,6 @@
 import Rental from './Rental';
 import PropertyCatalog, { type Property } from './Catalog';
+import Gardens from './Gardens';
 import Residents, { type Invitation } from './Residents';
 import type { ResidentProfile } from './Residents/Profiles';
 import Finance from '../../Finance';
@@ -13,7 +14,7 @@ import PropertyStaff, { type PropertyStaffState, type StaffRole } from './Staff'
 import PropertyBanquet, { type PropertyBanquetState } from './Banquet';
 import PropertyOutings, { type PropertyOutingState } from './Outings';
 import RuralHousehold, { type HouseholdMeal } from './RuralHousehold';
-import PropertyFurniture, { type FurnitureKind, type FurnitureState } from './Furniture';
+import PropertyFurniture, { type FurnitureKind, type FurnitureRoom, type FurnitureState } from './Furniture';
 
 type PropertyId = string;
 type PropertyRoom = keyof Property['rooms'] | Property['extensions'][number]['id'];
@@ -33,12 +34,14 @@ export interface RealEstateState {
   last_managed_day: number;
   last_auction: AuctionRecord | null;
   residents: Record<PropertyId, string[]>;
+  invitation: { name: string; origin: string } | null;
   household_message: { name: string; result: Invitation | 'left'; refused_by: string | null; property?: string } | null;
   meeting_resident: string | null;
   daily_evening: string[];
   daily_night_wake: boolean;
   glide_scared_day: number;
   furniture_property: PropertyId | null;
+  furniture_room: FurnitureRoom;
   furniture_category: FurnitureKind;
   flight_street: string;
   room_companion: string | null;
@@ -66,6 +69,7 @@ interface PropertyManagement extends FurnitureState {
   rented: boolean;
   lease_end_day: number | null;
   auction_day: number | null;
+  ready_day?: number;
   next_settlement_day: number;
   vacancy_until: number;
   rental_issue: { type: 'leak' | 'arrears'; rent: number; day: number; cover?: InsuranceCover | null } | null;
@@ -141,14 +145,23 @@ class RealEstate {
     return property && this.canVisit(property.id) ? property : undefined;
   }
 
+  public get garden() {
+    const property = this.current;
+    return property ? Gardens.config[property.id] : undefined;
+  }
+
   public floorOf(room: PropertyRoom): number | undefined {
     return this.facilities.find(facility => facility.id === (room === 'desk' ? 'study' : room))?.floor ?? this.current?.rooms[room as keyof Property['rooms']];
   }
 
   public get facilities(): Property['extensions'] {
-    const property = this.current;
-    if (!property) return [];
-    const upgrades = this.state.management[property.id]?.upgrades ?? [];
+    return this.state.visiting ? this.facilitiesAt(this.state.visiting) : [];
+  }
+
+  public facilitiesAt(id: PropertyId): Property['extensions'] {
+    const property = this.config(id);
+    if (!property || !this.canVisit(id)) return [];
+    const upgrades = this.state.management[id]?.upgrades ?? [];
     return property.extensions.filter(extension => extension.cost === 0 || upgrades.includes(extension.id));
   }
 
@@ -164,7 +177,7 @@ class RealEstate {
     const management = this.managementFor(id);
     const extension = property.extensions.find(item => item.id === extensionId);
     if (!extension || extension.cost === 0 || management.upgrades.includes(extensionId)) return 'unavailable';
-    if (management.rented || management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
+    if (!this.canVisit(id) || management.auction_day !== null) return 'unavailable';
     if (extension.requires && !property.extensions.some(item => item.id === extension.requires && (item.cost === 0 || management.upgrades.includes(item.id)))) return 'unavailable';
     if (!this.finance.canPay(extension.cost, 'furniture')) return 'insufficient-funds';
     this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-extension.cost} 'furniture'>>`);
@@ -282,7 +295,7 @@ class RealEstate {
     if (this.owns(id)) return 'owned';
     const result = this.finance.payFromBankPennies(property.price);
     if (result !== 'ok') return result;
-    this.acquire(id);
+    this.acquire(property);
     return 'ok';
   }
 
@@ -292,15 +305,24 @@ class RealEstate {
     if (this.owns(id)) return 'owned';
     const result = this.mortgage.start(id, property.price, useCredit, days);
     if (result !== 'ok') return result;
-    this.acquire(id);
+    this.acquire(property);
     return 'ok';
   }
 
-  private acquire(id: PropertyId): void {
+  private acquire({ id, restoration_days }: Property): void {
+    const previous = this.state.management[id];
+    const management = RealEstate.newManagement();
+    if (restoration_days) {
+      const today = Finance.calendarDay;
+      const ready = this.state.owned[id] === false ? previous?.ready_day : today + restoration_days;
+      if (ready !== undefined && ready > today) {
+        management.ready_day = ready;
+        management.next_settlement_day = ready + 7;
+      }
+    }
+    if (previous?.rental_issue?.type === 'arrears') management.rental_issue = previous.rental_issue;
+    this.state.management[id] = management;
     this.state.owned[id] = true;
-    const arrears = this.state.management[id]?.rental_issue;
-    this.state.management[id] = RealEstate.newManagement();
-    if (arrears?.type === 'arrears') this.state.management[id].rental_issue = arrears;
     if (this.state.last_managed_day < 0) this.state.last_managed_day = Finance.day;
   }
 
@@ -327,7 +349,7 @@ class RealEstate {
   }
 
   public collateralLimit(id: PropertyId): number {
-    if (!this.owns(id) || this.mortgage.current || this.managementFor(id).auction_day !== null || this.isFrozen(id)) return 0;
+    if (!this.owns(id) || this.restoring(id) || this.mortgage.current || this.managementFor(id).auction_day !== null || this.isFrozen(id)) return 0;
     return Math.floor((this.appraisal(id) * this.mortgage.terms.collateral_percent) / 100);
   }
 
@@ -360,8 +382,13 @@ class RealEstate {
     return (this.state.management[id] ??= RealEstate.newManagement());
   }
 
+  public restoring(id: PropertyId): number | undefined {
+    const day = this.state.management[id]?.ready_day;
+    return day !== undefined && day > Finance.calendarDay ? day : undefined;
+  }
+
   public canVisit(id: PropertyId): boolean {
-    return this.owns(id) && !this.state.management[id]?.rented && !this.isFrozen(id);
+    return this.owns(id) && !this.restoring(id) && !this.state.management[id]?.rented && !this.isFrozen(id);
   }
 
   public visit(id: PropertyId): boolean {
@@ -405,7 +432,7 @@ class RealEstate {
     if (!this.owns(id)) return 'not-owned';
     if (this.config(id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
-    if (management.rented || management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
+    if (!this.canVisit(id) || management.auction_day !== null) return 'unavailable';
     if (management.renovation >= rentalTerms.max_renovation_level) return 'max-renovation';
     const result = this.finance.payFromBankPennies(this.renovationCost(id));
     if (result !== 'ok') return result;
@@ -418,7 +445,7 @@ class RealEstate {
     if (!this.owns(id)) return 'not-owned';
     if (this.config(id)?.tenure) return 'unavailable';
     const management = this.managementFor(id);
-    if (management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
+    if (this.restoring(id) || management.auction_day !== null || this.isFrozen(id)) return 'unavailable';
     const cost = this.repairCost(id);
     if (cost <= 0) return 'nothing-due';
     const result = this.finance.payFromBankPennies(cost, false, day);
@@ -436,9 +463,9 @@ class RealEstate {
   }
 
   public listAuction(id: PropertyId): boolean {
-    if (!this.owns(id) || this.config(id)?.tenure || this.residents.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
+    if (!this.canVisit(id) || this.config(id)?.tenure || this.residents.occupants(id).length > 0 || this.mortgage.current?.property_id === id) return false;
     const management = this.managementFor(id);
-    if (management.rented || management.auction_day !== null) return false;
+    if (management.auction_day !== null) return false;
     management.auction_day = Finance.day + this.sales.auction_days;
     this.dismiss(id);
     return true;

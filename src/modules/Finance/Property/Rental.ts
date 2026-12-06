@@ -24,9 +24,9 @@ class Rental {
   }
 
   public start(id: string): boolean {
-    if (!this.estate.owns(id) || this.estate.config(id)?.tenure || this.estate.isFrozen(id) || this.estate.residents.occupants(id).length > 0) return false;
+    if (!this.estate.canVisit(id) || this.estate.config(id)?.tenure || this.estate.residents.occupants(id).length > 0) return false;
     const management = this.estate.managementFor(id);
-    if (management.rented || management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < terms.minimum_condition) return false;
+    if (management.rental_issue?.type === 'arrears' || management.auction_day !== null || management.condition < terms.minimum_condition) return false;
     if (this.estate.rural.home(id)) this.estate.residents.relocate(id);
     management.rented = true;
     this.estate.dismiss(id);
@@ -118,7 +118,7 @@ class Rental {
         this.credit(id, rent);
         management.condition = Math.max(0, management.condition - terms.condition_loss_per_week);
         if (management.condition < terms.minimum_condition) this.close(id);
-      } else if (this.finance.collectBankPennies(upkeep) < upkeep) {
+      } else if (this.finance.collectBankPennies(upkeep, day) < upkeep) {
         management.condition = Math.max(0, management.condition - terms.condition_loss_per_week);
       }
       this.service(id, day);
@@ -145,7 +145,12 @@ class Rental {
 
   public manage(id: string, enabled: boolean): boolean {
     this.finance.advance();
-    if (!this.estate.owns(id) || this.estate.config(id)?.tenure || (enabled && (!this.manager || this.estate.isFrozen(id) || this.estate.managementFor(id).auction_day !== null))) return false;
+    if (
+      !this.estate.owns(id) ||
+      this.estate.config(id)?.tenure ||
+      (enabled && (!this.manager || this.estate.restoring(id) || this.estate.isFrozen(id) || this.estate.managementFor(id).auction_day !== null))
+    )
+      return false;
     this.estate.managementFor(id).managed = enabled;
     return true;
   }

@@ -106,7 +106,7 @@ export default class CompanySuite {
     const state = this.state;
     while (state.next_upkeep_day >= 0 && state.next_upkeep_day <= day && (state.notice_day === null || state.next_upkeep_day < state.notice_day + 7)) {
       const due = state.arrears + this.upkeep;
-      state.arrears = due - this.company.finance.collectBankPennies(due);
+      state.arrears = due - this.company.finance.collectBankPennies(due, state.next_upkeep_day);
       if (state.arrears > 0 && state.notice_day === null) state.notice_day = state.next_upkeep_day;
       state.next_upkeep_day += 7;
     }

@@ -7,11 +7,4 @@ export default function Remy(maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-remy-birth-reflection', passage: 'Pregnancy Birth Hospital 4' },
     { widget: 'deadwood-reblooms-remy-paternity-link', passage: 'Hospital Paternity Test' }
   );
-  maplebirch.tool.patch.traits.add({
-    title: 'NPC Traits',
-    name: () => maplebirch.t('deadwood-reblooms:remy:trait:stockholm:name'),
-    colour: 'white',
-    has: () => Boolean(maplebirch.get('Romance')?.remy.state.syndrome),
-    text: () => `<span class='red'>${maplebirch.t('deadwood-reblooms:remy:trait:stockholm:text')}</span>`
-  });
 }

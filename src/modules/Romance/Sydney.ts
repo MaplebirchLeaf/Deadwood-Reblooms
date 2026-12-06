@@ -80,9 +80,12 @@ class Sydney {
   public schedule(): void {
     const state = V.Romance.sydney;
     const active = this.available;
-    const stay = active && !V.replayScene ? this.templeStay : undefined;
+    const templeDuty = T.sydney_location === 'temple' && ['anguish', 'mass'].includes(V.sydney_templeWork);
+    const purification = V.daily?.sydney?.punish === 1 || V.Romance.robin?.temple?.punish?.joint;
+    const redirects = active && !V.replayScene && !templeDuty && !purification;
+    const stay = redirects ? this.templeStay : undefined;
 
-    if (active && !V.replayScene) {
+    if (redirects) {
       if (stay && (stay !== 'chores' || ['temple', 'home'].includes(T.sydney_location))) {
         if (stay === 'chores' || stay === 'waiting') {
           if (T.sydney_location !== 'temple') V.sydney_templeWork = stay === 'chores' && (Time.hour >= 23 || Time.hour < 6) ? 'sleep' : 'pray';

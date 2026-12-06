@@ -47,15 +47,18 @@ export default class CompanyStaff {
     if (!this.roles.includes(role) || typeof enabled !== 'boolean' || !this.company.available || !this.company.open || !this.company.state.office) return false;
     const staff = this.state[role];
     if (staff.employed === enabled || (enabled && (!this.company.dealing || !V.per_npc?.[`deadwood_company_${role}`]))) return false;
-    const wage = this.company.terms.staff[role].weekly_wage;
-    if (this.company.finance.payFromBankPennies(staff.arrears + wage) !== 'ok') return false;
+    const paid = staff.arrears + this.company.terms.staff[role].weekly_wage;
+    if (this.company.finance.payFromBankPennies(paid) !== 'ok') return false;
+    this.company.board.dividends.office(paid);
     Object.assign(staff, { employed: enabled, pay_day: enabled ? Math.floor(Time.days) + 7 : -1, arrears: 0, unpaid_since: -1, quit: false });
     if (!enabled && role === 'accountant') this.state.collection = false;
     return true;
   }
 
   public pay(): boolean {
-    if (!this.company.available || !this.company.open || this.arrears <= 0 || this.company.finance.payFromBankPennies(this.arrears) !== 'ok') return false;
+    const paid = this.arrears;
+    if (!this.company.available || !this.company.open || paid <= 0 || this.company.finance.payFromBankPennies(paid) !== 'ok') return false;
+    this.company.board.dividends.office(paid);
     this.state.accountant.arrears = this.state.sales.arrears = 0;
     this.state.accountant.unpaid_since = this.state.sales.unpaid_since = -1;
     return true;
@@ -74,7 +77,9 @@ export default class CompanyStaff {
           break;
         }
         const due = staff.arrears + this.company.terms.staff[role].weekly_wage;
-        staff.arrears = due - this.company.finance.collectBankPennies(due);
+        const paid = this.company.operations.collectOffice(due, day);
+        staff.arrears = due - paid;
+        this.company.board.dividends.office(paid);
         if (staff.arrears > 0 && staff.unpaid_since < 0) staff.unpaid_since = staff.pay_day;
         if (staff.arrears === 0) staff.unpaid_since = -1;
         staff.pay_day += 7;

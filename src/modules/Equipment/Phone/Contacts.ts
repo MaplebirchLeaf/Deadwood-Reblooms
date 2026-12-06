@@ -65,7 +65,7 @@ export default class Contacts {
     return entry?.questions.filter(topic => entry.known?.[topic]?.() ?? true) ?? [];
   }
 
-  /** 电话只谈已知话题；需要确认或结算的操作走各自的入口。 */
+  /** 电话只谈已知话题，需要确认或结算的操作走各自的入口。 */
   public callQuestions(id: string) {
     const entry = this.get(id)!;
     const options: { topic: string; reply: PhoneReply }[] = [];

@@ -10,10 +10,6 @@ export interface TempleDutiesState {
   duty_day: number;
   rest_day: number;
   archive: {
-    roof: number;
-    shelves: number;
-    sorted: number;
-    sort_day: number;
     topics: string[];
   };
   case: {
@@ -29,6 +25,8 @@ export interface TempleDutiesState {
   field_training_day: number;
   bishop: 'none' | 'accepted' | 'refused' | 'reported';
   bishop_checked: boolean;
+  spear_disclosure: '' | 'jordan' | 'sealed';
+  spear_questioned: boolean;
   manor: 'none' | 'accepted' | 'declined' | 'copied' | 'complete';
   speaker: 'Robin' | 'Sydney' | '';
 }

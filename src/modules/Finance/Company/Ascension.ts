@@ -9,6 +9,7 @@ export interface CompanyAscensionState {
   audience_day: number;
   audience: 'avery' | 'harper' | 'remy' | null;
   jordan_told: boolean;
+  jordan_account: '' | 'recorded' | 'private';
 }
 
 export default class CompanyAscension {
@@ -45,7 +46,7 @@ export default class CompanyAscension {
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
     core.dynamic.regTimeEvent('onAfter', ':deadwood-reblooms-ascension-recovery', {
-      cond: data => core.get('Finance') === this.company.finance && !!V.Finance?.company && this.active && (data.passed ?? 0) > 0,
+      cond: data => core.get('Finance') === this.company.finance && this.active && !V.replayScene && !V.statFreeze && !V.frozenValues && (data.passed ?? 0) > 0,
       action: data => core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-ascension-recovery ${data.passed}>>`)
     });
   }
@@ -62,17 +63,27 @@ export default class CompanyAscension {
     return this.active ? 0 : (Number(V.auriga_scar) || 0) * 25;
   }
 
-  private get influence(): boolean {
-    return this.company.shareholders.controller || (this.company.partner && this.company.shareholders.director && this.company.state.completed >= this.company.terms.partner_contracts);
+  public get backing(): boolean {
+    const { board, executive, shareholders } = this.company;
+    return executive && board.candidate.factories >= 3 && shareholders.controller && shareholders.terms.tower_stages.every(stage => shareholders.state.funded_stages.includes(stage.stage));
+  }
+
+  public get steady(): boolean {
+    const resolve = this.company.finance.core.get('Resolve');
+    return resolve ? resolve.state.sanity >= 600 && resolve.intensity < 400 : V.willpower >= V.willpowermax * 0.75;
+  }
+
+  public get cursed(): boolean {
+    return this.company.finance.core.get('MoreTransformations')?.Undead.active === true;
   }
 
   public get canPrepare(): boolean {
     const avery = this.company.avery;
-    return avery.available && avery.project && this.influence && avery.state.papers_read && avery.state.site_visited && avery.state.invited && this.state.prepared_day < 0;
+    return avery.available && avery.project && this.backing && avery.state.papers_read && avery.state.site_visited && avery.state.invited && this.state.prepared_day < 0;
   }
 
   public get canPropose(): boolean {
-    return this.company.avery.ceremony && this.influence && this.state.prepared_day >= 0 && Math.floor(Time.days) > this.state.prepared_day && !this.state.proposed;
+    return this.company.avery.ceremony && this.backing && this.state.prepared_day >= 0 && Math.floor(Time.days) > this.state.prepared_day && !this.state.proposed;
   }
 
   public get negotiation(): boolean {
@@ -87,18 +98,29 @@ export default class CompanyAscension {
     return this.active && this.state.recognized && this.company.available && this.company.open && this.state.audience_day !== Math.floor(Time.days);
   }
 
-  public get canTellJordan(): boolean {
+  private get jordanAvailable(): boolean {
     return (
       this.active &&
-      !this.state.jordan_told &&
       !V.replayScene &&
       !V.statFreeze &&
+      !V.frozenValues &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !V.daily?.jordanMissing &&
       V.combat !== 1 &&
       !V.possessed &&
       C.npc.Jordan?.state === 'active' &&
       V.spear_vessel !== 'held' &&
       !(V.temple_spear_mission == null && ['monk', 'priest'].includes(V.temple_rank) && V.grace >= 100)
     );
+  }
+
+  public get canTellJordan(): boolean {
+    return !this.state.jordan_told && this.jordanAvailable;
+  }
+
+  public get canLeaveAccount(): boolean {
+    return this.state.jordan_told && !this.state.jordan_account && ['monk', 'priest'].includes(V.temple_rank) && this.jordanAvailable;
   }
 
   public prepare(): boolean {
@@ -115,7 +137,7 @@ export default class CompanyAscension {
   }
 
   public accept(): boolean {
-    if (!this.negotiation) return false;
+    if (!this.negotiation || !this.backing || !this.steady || this.cursed) return false;
     this.state.accepted = true;
     return true;
   }

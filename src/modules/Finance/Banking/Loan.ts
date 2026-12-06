@@ -7,8 +7,15 @@ export default class Loan {
 
   public constructor(private readonly finance: Finance) {}
 
+  private get current(): boolean {
+    const { bank, collection } = this.finance.state;
+    return bank.credit_missed_payments === 0 && bank.loan_missed_payments === 0 && collection.amount === 0;
+  }
+
   public get products(): readonly { days: number; baseWeeklyRate: number; weeklyRate: number }[] {
-    const discount = Math.clamp(this.discount(), 0, 0.1);
+    const { shareholders } = this.finance.company;
+    const boardDiscount = shareholders.director || shareholders.controller ? terms.directorLoanDiscount : 0;
+    const discount = this.current ? Math.clamp(Math.max(this.discount(), boardDiscount), 0, 0.1) : 0;
     // 折扣乘法先消除浮点尾差，避免便士向上取整时多收一便士。
     return terms.loanProducts.map(product => ({ days: product.days, baseWeeklyRate: product.weeklyRate, weeklyRate: Number((product.weeklyRate * (1 - discount)).toFixed(8)) }));
   }
@@ -21,6 +28,11 @@ export default class Loan {
 
   public business(project: BusinessProject, amount: number, site?: number): FinanceResult {
     return this.open(amount, 30, { project, site });
+  }
+
+  public limit(project?: BusinessProject): number {
+    const base = this.finance.bank.limits.loan;
+    return project === 'factory' && this.finance.company.executive && this.current ? Math.floor(base * terms.executiveFactoryLoanMultiplier) : base;
   }
 
   public pledge(symbol: string, count: unknown, amount: unknown): FinanceResult {
@@ -48,7 +60,7 @@ export default class Loan {
     if (bank.loan_debt > 0) return 'loan-outstanding';
     const value = Finance.toPennies(amount);
     if (value == null) return 'invalid-amount';
-    if (value > (collateral ?? this.finance.bank.limits.loan)) return 'loan-limit';
+    if (value > (collateral ?? this.limit(funding?.project))) return 'loan-limit';
     const days = Number(term);
     const product = this.products.find(option => option.days === days);
     if (!product) return 'invalid-term';

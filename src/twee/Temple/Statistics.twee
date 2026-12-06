@@ -3,32 +3,18 @@
 <<widget 'deadwood-reblooms-temple-statistics'>>
   <<if $statFreeze or $replayScene>><<exit>><</if>>
   <<set _choir_record to $Temple.choir, _duties_record to $Temple.duties, _necklace_record to $Temple.necklace>>
-  <<if !_choir_record.joined and !_duties_record.enrolled and !_necklace_record.returned_once>><<exit>><</if>>
   <<foldout false '_deadwood_temple_foldout'>>
     <span class='gold'><<lanSwitch 'Temple' '神殿'>></span>
-    <<if _choir_record.joined>>
-      <span class='gold'><<lanSwitch 'Choir' '唱诗班'>></span><br>
-      <<lanSwitch 'Practices: ' '练习次数：'>><<print _choir_record.practices>><br>
-      <<lanSwitch 'Sunday services: ' '弥撒唱诗次数：'>><<print _choir_record.services>><br>
-      <<deadwood-reblooms-progress-check _choir_record.lead `['Permission to lead the choir', '唱诗班领唱资格']`>>
-    <</if>>
-    <<if _duties_record.enrolled>>
-      <<if _choir_record.joined>><br><</if>>
-      <span class='gold'><<lanSwitch 'Duties and records' '轮值与资料室'>></span><br>
-      <<lanSwitch 'Completed duty shifts: ' '已完成值班：'>><<print _duties_record.duties>><br>
-      <<lanSwitch 'Truthfully resolved investigations: ' '已如实完成的调查：'>><<print _duties_record.rewards.length>>/4<br>
-      <<if _duties_record.case?.id is 'ritual' or _duties_record.reports.ritual>>
-        <<deadwood-reblooms-progress-check `_duties_record.rewards.includes('ritual')` `['Reported the investigation beyond the shore', '如实汇报湖岸外祷声的调查']`>>
-      <</if>>
-    <</if>>
-    <<if _necklace_record.returned_once>>
-      <<if _choir_record.joined or _duties_record.enrolled>><br><</if>>
-      <span class='gold'><<lanSwitch 'The ivory necklace' '象牙项链'>></span><br>
-      <<deadwood-reblooms-progress-check true `['Returned the necklace to the plinth', '曾将项链归还基座']`>>
-      <<lanSwitch 'Times taken again after returning: ' '归还后再次取走：'>><<print _necklace_record.retaken>><br>
-      <<if _necklace_record.aftercare is 'complete'>>
-        <<deadwood-reblooms-progress-check true `['Met again at the shore', '湖岸重逢']`>>
-      <</if>>
-    <</if>>
-  <</foldout>><br>
+    <<lanSwitch 'Choir practices: ' '唱诗班练习次数：'>><<= _choir_record.practices>><br>
+    <<lanSwitch 'Sunday services sung: ' '弥撒唱诗次数：'>><<= _choir_record.services>><br>
+    <<deadwood-reblooms-progress-check _choir_record.lead `['Permission to lead the choir', '唱诗班领唱资格']`>>
+    <<lanSwitch 'Completed duty shifts: ' '已完成值班：'>><<= _duties_record.duties>><br>
+    <<lanSwitch 'Archive subjects studied: ' '已查阅的档案专题：'>><<= _duties_record.archive.topics.length>><br>
+    <<lanSwitch 'Investigations truthfully reported: ' '已如实汇报的调查：'>><<= _duties_record.rewards.length>> / 4<br>
+    <<deadwood-reblooms-progress-check `_duties_record.rewards.includes('ritual')` `['Reported the prayers beyond the shore', '汇报过湖岸外的祷声']`>>
+    <<deadwood-reblooms-progress-check _duties_record.spear_questioned `['Gave an account of the spear', '就长矛作过证']`>>
+    <<deadwood-reblooms-progress-check _necklace_record.returned_once `['Returned the ivory necklace', '归还过象牙项链']`>>
+    <<lanSwitch 'Times the necklace was reclaimed: ' '再次取走项链的次数：'>><<= _necklace_record.retaken>><br>
+    <<deadwood-reblooms-progress-check `_necklace_record.aftercare === 'complete'` `['Met again at the shore', '湖岸重逢']`>>
+  <</foldout>>
 <</widget>>

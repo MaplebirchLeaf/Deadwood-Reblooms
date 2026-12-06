@@ -25,6 +25,8 @@ bun run package:zip
 | 文本和资源     | `src/assets/` 放玩法配置和指南，`public/translations/` 放界面词条。`public/` 同时存放图片和服装资源，`audio-pack/` 是独立的音频包。 |
 | 构建和分发     | `rspack.config.ts` 定义脚本构建入口，`scripts/` 生成加载清单和各测试包。                                                            |
 
+特质集中在 `src/scripts/DeadwoodReblooms/Traits.ts`，双语词条见各语言的 `Traits.yaml`。成就定义统一在 `src/assets/achievements.json`，存档补授条件在 `src/modules/Achievements.ts`。剧情或交易当场结算的成就在完成处调用原版 `earnFeat`。
+
 神殿内容按负责玩法归档：人物剧情在 `Romance/Robin/Temple`、`Romance/Kylar/LostLamb`；唱诗、职务和怨灵在 `Temple/Choir`、`Temple/Duties`、`Temple/Wraith`。移动 Twee 文件不改段落名；打包时会拒绝重复段落或重复 widget。
 
 房产人物统一写在 `src/assets/finance/property/residents.yaml`。用 NPC 名称作键，`homes` 指定可入住的房源。`welcome` 和 `evening` 分别用于交钥匙和打招呼。`activity` 写各自的相处活动，含双语链接、普通与亲近的回应，也可写暧昧或戒备时的差分。`Residents` 根据原版 NPC 属性选择回应。洗浴时段放入 `bath`，乡间邀约和歇脚处放入 `visit`。房源、员工与家具样式有各自的配置表。

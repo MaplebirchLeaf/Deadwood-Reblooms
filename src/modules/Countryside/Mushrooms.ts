@@ -1,19 +1,28 @@
 import config from '../../assets/countryside/mushrooms.json';
 import type Countryside from '../Countryside';
 import type { BedState, MushroomState } from '../constants/countryside';
+import Gardens from '../Finance/Property/Gardens';
 import templates from '../StateTemplates';
 import Beds from './Beds';
 
-const forestPlots = { eden: 'Eden Plots', wolf: 'Wolf Cave Plots' } as const;
-type ForestSite = keyof typeof forestPlots;
+const woodlandPlots = { eden: 'Eden Plots', wolf: 'Wolf Cave Plots', lakeside: Gardens.passage(Gardens.config.lakeside) } as const;
+export type WoodlandSite = keyof typeof woodlandPlots;
 
 export abstract class MushroomBed extends Beds<'mushroom'> {
-  protected constructor(countryside: Countryside, key: string, passage: string) {
-    super(countryside, config, key, passage);
+  protected constructor(countryside: Countryside, key: string, passage: string, property?: string) {
+    super(countryside, config, key, passage, property);
   }
 
   protected get saved(): MushroomState {
     return (V.Countryside.mushrooms ??= clone(templates.Countryside.mushrooms));
+  }
+
+  public get skilled(): boolean {
+    return V.Countryside?.mushrooms?.learned === true;
+  }
+
+  public harvestYield(amount: number): number {
+    return amount + Number(amount > 0 && this.skilled);
   }
 
   public get canStart(): boolean {
@@ -30,17 +39,17 @@ export abstract class MushroomBed extends Beds<'mushroom'> {
     const crop = this.pick(0);
     if (!crop) return false;
     const stock = (V.foodstuff.mushroom ??= { amount: 0 });
-    stock.amount += crop.amount;
+    stock.amount += this.harvestYield(crop.amount);
     return true;
   }
 }
 
-class ForestMushroomBed extends MushroomBed {
+class WoodlandMushroomBed extends MushroomBed {
   public constructor(
     countryside: Countryside,
-    private readonly site: ForestSite
+    private readonly site: WoodlandSite
   ) {
-    super(countryside, `${site}-mushroom`, forestPlots[site]);
+    super(countryside, `${site}-mushroom`, woodlandPlots[site], site === 'lakeside' ? site : undefined);
   }
 
   public get state(): BedState<'mushroom'> {
@@ -48,12 +57,15 @@ class ForestMushroomBed extends MushroomBed {
   }
 
   public get available(): boolean {
-    return !!V.Countryside && !!V.plots?.[this.site]?.length;
+    if (!V.Countryside) return false;
+    if (this.site === 'lakeside') return this.countryside.core.get('Finance')?.realEstate.canVisit(this.site) ?? false;
+    return !!V.plots?.[this.site]?.length;
   }
 
   public override get canWork(): boolean {
     return (
       this.available &&
+      (this.site !== 'lakeside' || this.countryside.core.get('Finance')?.realEstate.current?.id === this.site) &&
       Weather.dayState !== 'night' &&
       V.stress < V.stressmax &&
       !window.pcAreArmsBound('both') &&
@@ -80,8 +92,9 @@ class ForestMushroomBed extends MushroomBed {
 }
 
 export default class Mushrooms extends MushroomBed {
-  public readonly eden = new ForestMushroomBed(this.countryside, 'eden');
-  public readonly wolf = new ForestMushroomBed(this.countryside, 'wolf');
+  public readonly eden = new WoodlandMushroomBed(this.countryside, 'eden');
+  public readonly wolf = new WoodlandMushroomBed(this.countryside, 'wolf');
+  public readonly lakeside = new WoodlandMushroomBed(this.countryside, 'lakeside');
 
   public constructor(countryside: Countryside) {
     super(countryside, 'mushroom', 'Deadwood Reblooms Mushroom Beds');
@@ -91,6 +104,7 @@ export default class Mushrooms extends MushroomBed {
     super.preInit();
     this.eden.preInit();
     this.wolf.preInit();
+    this.lakeside.preInit();
   }
 
   public get state(): MushroomState {
@@ -102,7 +116,7 @@ export default class Mushrooms extends MushroomBed {
   }
 
   public get available(): boolean {
-    return this.woodlandOpen && this.state.learned;
+    return this.woodlandOpen && this.skilled;
   }
 
   public get canAsk(): boolean {

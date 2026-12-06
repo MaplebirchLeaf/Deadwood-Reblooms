@@ -168,30 +168,6 @@ class Horse extends Transformation {
   };
 
   protected override extend(maplebirch: MaplebirchCore): void {
-    maplebirch.tool.patch.traits.add(
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:hooves:name'),
-        colour: 'def',
-        has: () => !['disabled', 'hidden'].includes(V.transformationParts.traits.hooves),
-        text: () => maplebirch.t('deadwood-reblooms:Traits:hooves:text')
-      },
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:sweatblood:name'),
-        colour: 'tealhair',
-        has: () => !['disabled', 'hidden'].includes(V.transformationParts.traits.sweatblood),
-        text: () => maplebirch.t('deadwood-reblooms:Traits:sweatblood:text')
-      },
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:horse:gender'),
-        colour: 'softbrown',
-        has: () => V.maplebirch.transformation.horse.level >= 6,
-        text: () => maplebirch.t('deadwood-reblooms:Traits:horse:text')
-      }
-    );
-
     // 汗血特质
     maplebirch.tool.onInit(() => {
       const body = Weather.BodyTemperature;

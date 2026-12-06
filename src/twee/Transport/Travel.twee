@@ -61,13 +61,11 @@
       <<lanSwitch 'Occupied spaces of this type: ' '此类车位已占用：'>><<print _menu_garage.used>> / <<print _menu_garage.capacity>><br>
       <<if _menu_vehicle.garage>>
         <<icon `'transport/' + _transport.model.id + '.png'`>><<lanLink ['Move it out of the garage', '移出车库']>>
-          <<run maplebirch.get('Transport').park(false)>>
-          <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
+          <<if maplebirch.get('Transport').park(false)>><<run updateMoment()>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <<elseif _menu_garage.used lt _menu_garage.capacity>>
         <<icon 'property/garage.png'>><<lanLink ['Put it in the garage', '存入车库']>>
-          <<run maplebirch.get('Transport').park(true)>>
-          <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
+          <<if maplebirch.get('Transport').park(true)>><<run updateMoment()>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <<else>>
         <span class='purple'><<lanSwitch 'These spaces are full.' '此类车位已经停满了。'>></span><br>
@@ -131,6 +129,7 @@
             <<case 'forest'>><<foresticon>>
             <<case 'moor'>><<mooricon>>
             <<case 'home'>><<homeicon>>
+            <<case 'lakeside'>><<busicon>>
             <<default>><<print '<<' + _destination.id + 'icon>>'>>
           <</switch>>
           <<if !_transport.commute.canFinish(_destination.minutes)>>
@@ -447,7 +446,7 @@
 
 :: Deadwood Reblooms Transport Date Widgets [widget]
 
-<!-- 每次行程只选一项；原有耗时与每日好感仍由 companions.date 结算，正文只读结果。 -->
+<!-- 每次行程只选一项，原有耗时与每日好感仍由 companions.date 结算，正文只读结果。 -->
 <<widget 'deadwood-reblooms-transport-date-action'>>
   <<set $_date_transport to maplebirch.get('Transport'), $_date_choice to _args[0], $_date_trip to $Transport.trip>>
   <<if $passage isnot 'Deadwood Reblooms Transport Date' or !$_date_transport?.companions.canDate or $_date_trip isnot _args[1] or !{
@@ -455,7 +454,7 @@
   }[$_date_trip.to]?.includes($_date_choice)>><<exit>><</if>>
   <<if $_date_choice is 'arcade'>>
     <<if $money lt 500 or $exposed gt 0 or pcAreArmsBound('any') or !['day', 'dusk'].includes(Time.dayState) or Time.hour lt 9 or Time.hour * 60 + Time.minute + 20 gte 21 * 60>><<exit>><</if>>
-    <!-- 与原版街机同价，先投币再游玩；原版中断不退已经投入的游戏费。 -->
+    <!-- 与原版街机同价，先投币再游玩，原版中断不退已经投入的游戏费。 -->
     <<money -500 'arcade'>><<set $location to 'arcade', $outside to 0>>
   <</if>>
   <<if $_date_transport.companions.date()>>

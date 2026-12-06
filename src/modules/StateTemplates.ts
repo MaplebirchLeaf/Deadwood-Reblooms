@@ -16,10 +16,11 @@ import transport from '@/assets/state/transport.yaml';
 import industry from '../assets/finance/industry/rules.json';
 import mortgage from '../assets/finance/property/mortgage.json';
 import { orchard_sites } from './Countryside/Orchard/Species';
+import Gardens from './Finance/Property/Gardens';
 import type { BirdTowerState } from './constants/bird-tower';
 import type { BreakthroughsState } from './constants/breakthroughs';
 import type { CelestialAnomaliesState } from './constants/celestial-anomalies';
-import type { CountrysideState, OrchardSite } from './constants/countryside';
+import type { BerryBedState, BerryState, CountrysideState, OrchardSite, OrchardSoil, OrchardState } from './constants/countryside';
 import type { DeadwoodRebloomsState } from './constants/deadwood-reblooms';
 import type { EquipmentState } from './Equipment';
 import type { FinanceState } from './Finance';
@@ -43,7 +44,7 @@ export type StateTemplateInputs = {
   'bird-tower': BirdTowerState;
   breakthroughs: BreakthroughsState;
   'celestial-anomalies': CelestialAnomaliesState;
-  countryside: WithoutGenerated<CountrysideState, `orchard.${OrchardSite}`>;
+  countryside: WithoutGenerated<CountrysideState, `orchard.${OrchardSite | 'soil' | 'unlocked' | 'clearing'}` | 'berries.gardens'>;
   'deadwood-reblooms': DeadwoodRebloomsState;
   equipment: EquipmentState;
   factory: Omit<FactoryState, 'site' | 'reserve'>;
@@ -89,7 +90,18 @@ function load<Key extends keyof StateTemplateInputs>(key: Key): StateTemplateInp
 export const factory = { ...load('factory'), reserve: industry.reserve };
 
 const countryside = load('countryside');
-const plots = Object.fromEntries(Object.entries(orchard_sites).map(([site, { plots }]) => [site, Array.from({ length: plots }, () => null)])) as Record<OrchardSite, null[]>;
+const sites = Object.entries(orchard_sites);
+const plots = Object.fromEntries(sites.map(([site, { plots }]) => [site, Array.from({ length: plots }, () => null)])) as Record<OrchardSite, null[]>;
+const orchard = {
+  ...countryside.orchard,
+  ...plots,
+  soil: Object.fromEntries<OrchardSoil[]>(sites.map(([site]) => [site, []])) as OrchardState['soil'],
+  unlocked: Object.fromEntries(sites.map(([site]) => [site, false])) as OrchardState['unlocked'],
+  clearing: Object.fromEntries<number[]>(sites.map(([site]) => [site, []])) as OrchardState['clearing']
+};
+const gardens = Object.fromEntries<BerryBedState>(
+  Object.entries(Gardens.berries).map(([site, { plots }]) => [site, { day: -1, selected: 0, cleared: Array.from({ length: plots }, (_, index) => index), plots: Array<null>(plots).fill(null) }])
+) as BerryState['gardens'];
 
 const lifeSimulation = load('life-simulation');
 const casino: LifeSimulationState['casino'] = {
@@ -109,7 +121,7 @@ const templates = {
   BirdTower: load('bird-tower'),
   Breakthroughs: load('breakthroughs'),
   CelestialAnomalies: load('celestial-anomalies'),
-  Countryside: { ...countryside, orchard: { ...countryside.orchard, ...plots } } satisfies CountrysideState,
+  Countryside: { ...countryside, orchard, berries: { ...countryside.berries, gardens } } satisfies CountrysideState,
   DeadwoodReblooms: load('deadwood-reblooms'),
   Equipment: load('equipment'),
   Finance: {

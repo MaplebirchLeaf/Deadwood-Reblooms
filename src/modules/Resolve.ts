@@ -46,7 +46,7 @@ export default class Resolve extends Module {
   }
 
   public get learning(): number {
-    return this.active ? this.stage.learning : 1;
+    return this.active ? this.stage.learning * this.nutrition.focus : 1;
   }
 
   public get knowledge(): number {
@@ -103,6 +103,10 @@ export default class Resolve extends Module {
     return this.free && this.intensity >= 400 && Time.date.timeStamp >= this.state.cooldown_until;
   }
 
+  public get steadyMind(): boolean {
+    return (V.Resolve?.recovery?.comebacks ?? 0) >= 3;
+  }
+
   private get ascended(): boolean {
     return Boolean(this.core.get('Finance')?.company.ascension.active);
   }
@@ -128,7 +132,9 @@ export default class Resolve extends Module {
     const incoming = mood * this.sensitivity;
     const cancelled = this.state.mood * incoming < 0 ? Math.min(this.intensity, Math.abs(incoming)) : 0;
     this.state.mood = Math.clamp(this.state.mood + Math.sign(incoming) * (cancelled + (Math.abs(incoming) - cancelled) * resistance), -1000, 1000);
-    this.state.sanity = Math.clamp(this.state.sanity + sanity * (sanity < 0 ? resistance : 1), -500, 1000);
+    const protection = this.steadyMind ? Math.min(resistance, 0.9) : resistance;
+    this.state.sanity = Math.clamp(this.state.sanity + sanity * (sanity < 0 ? protection : 1), -500, 1000);
+    if (sanity < 0 && this.state.sanity <= 0 && !this.steadyMind && !V.replayScene && !V.statFreeze) this.state.recovery.shaken = true;
   }
 
   /** 日常恢复共用每日额度，心绪只向零平复，不占额度。 */
@@ -141,6 +147,10 @@ export default class Resolve extends Module {
     recovery.spent += base;
     this.change(base);
     this.state.mood -= Math.sign(this.state.mood) * Math.min(this.intensity, Math.max(0, -mood));
+    if (base > 0 && recovery.shaken && this.state.sanity >= 400 && !V.replayScene && !V.statFreeze) {
+      recovery.shaken = false;
+      recovery.comebacks++;
+    }
   }
 }
 

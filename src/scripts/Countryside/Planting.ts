@@ -1,4 +1,5 @@
-import type { MushroomBed } from '../../modules/Countryside/Mushrooms';
+import type { WoodlandSite } from '../../modules/Countryside/Mushrooms';
+import type { BerryGarden } from '../../modules/Finance/Property/Gardens';
 import { species, type OrchardSpecies } from '../../modules/Countryside/Orchard/Species';
 import BedView from './Planting/View';
 
@@ -9,11 +10,18 @@ export default function Planting(maplebirch: typeof window.maplebirch): void {
     { widget: [-1, 'deadwood-reblooms-forest-mushroom-bed'], passage: ['Eden Plots', 'Wolf Cave Plots'] },
     { widget: [-1, 'deadwood-reblooms-lake-blueberries'], passage: 'Lake Waterfall' }
   );
-  maplebirch.tool.defineS('deadwood-reblooms-bed-map', (kind: string, mushroomBed?: MushroomBed) => {
+  maplebirch.tool.defineS('deadwood-reblooms-bed-map', (kind: string, site?: BerryGarden | WoodlandSite) => {
     const countryside = maplebirch.get('Countryside');
-    if (!countryside || (kind !== 'berries' && kind !== 'mushrooms')) return;
-    const beds = kind === 'mushrooms' ? (mushroomBed ?? countryside.mushrooms) : countryside.berries;
-    if (beds.available) return new BedView(countryside, kind, beds).root;
+    if (!countryside) return;
+    if (kind === 'mushrooms') {
+      const woodland = site as WoodlandSite | undefined;
+      const beds = woodland ? countryside.mushrooms[woodland] : countryside.mushrooms;
+      if (beds?.available) return new BedView(countryside, { kind, beds, site: woodland }).root;
+    }
+    if (kind === 'berries') {
+      const beds = site ? countryside.berries.gardens[site as BerryGarden] : countryside.berries;
+      if (beds?.available) return new BedView(countryside, { kind, beds }).root;
+    }
   });
 
   // 原版采摘、入库和神殿帮工都可以留种。花园摘的水果不进玩家库存。
@@ -31,7 +39,7 @@ export default function Planting(maplebirch: typeof window.maplebirch): void {
       if (countryside.orchard.discover(seed, 'fruit')) {
         notice = lanSwitch(' You save the seeds for the orchard.', ` 你留下了${species[seed as OrchardSpecies].name[1]}种子。`);
       } else if (countryside.berries.discover(type)) {
-        notice = lanSwitch(' You save the seeds for the berry beds.', ' 你留了些种子，可以带去浆果畦。');
+        notice = lanSwitch(' You save some seeds.', ' 你留了些种子。');
       } else if (name === 'tending_pick' && type === 'mushroom' && countryside.mushrooms.discover()) {
         notice = lanSwitch(' You make a note of where the mushrooms grew.', ' 你留意了一下这丛蘑菇长在什么地方。');
       } else return result;

@@ -1,0 +1,76 @@
+:: Deadwood Reblooms Temple Spear Account Widgets [widget]
+<<widget 'deadwood-reblooms-temple-spear-account'>>
+  <<if $Temple.duties.note is 'spear-account'>>
+    <<deadwood-reblooms-temple-duty-feedback>>
+      <<if $Temple.duties.spear_disclosure is 'jordan'>>
+        <<lanSwitch 'Jordan reads the note twice. “I see. If anyone asks for a different account, let them ask me.” Jordan folds the note inside the ledger.' '约旦把便条读了两遍。“我明白了。若有人要你另写一份，就让他们来问我。”约旦把便条折好，夹进职务簿。'>><<ggrace>>
+      <<else>>
+        <<lanSwitch 'Jordan waits until the ink dries. “I can put my name to this much.” You leave with the sealed orders still in your keeping.' '约旦等墨迹干透。“这一份，我可以签字。”你离开时，密令仍在你手里。'>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-feedback>>
+  <</if>>
+  <<if !_dutyOffice or !_duty_bishop or $spear_vessel isnot 'temple' or $Temple.duties.spear_disclosure
+      or !['accepted', 'reported'].includes($Temple.duties.bishop)>><<exit>><</if>>
+  <<language>>
+    <<option 'EN'>>Jordan turns the ledger so you can see the entry for the spear of Virgo. “You were there when we took it below, <<sister>>. If someone asks you to sign a second account, come to me first.”
+    <<option 'CN'>>约旦把簿子转过来，指着维戈之矛那一栏。“长矛被送下去时，你也在场，<<sister>>。若有人拿另一份记录来让你署名，先来找我。”
+  <</language>><br><br>
+  <<icon 'temple/sealed-note.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Show Jordan the sealed orders (0:05)', '把密令给约旦看 (0:05)']` 5>>
+    <<if _dutyOffice and _duty_bishop and $spear_vessel is 'temple' and !$Temple.duties.spear_disclosure>>
+      <<set $Temple.duties.spear_disclosure to 'jordan', $Temple.duties.note to 'spear-account'>><<grace 4>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+  <<icon 'temple/duties-book.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Put only what you saw in the ledger (0:05)', '只记下你亲眼所见的事 (0:05)']` 5>>
+    <<if _dutyOffice and _duty_bishop and $spear_vessel is 'temple' and !$Temple.duties.spear_disclosure>>
+      <<set $Temple.duties.spear_disclosure to 'sealed', $Temple.duties.note to 'spear-account'>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br><br>
+<</widget>>
+
+:: Deadwood Reblooms Temple Spear Witness
+<<deadwood-reblooms-temple-duty-place>><<endevent>>
+<<if !_duty_bishop or $spear_vessel isnot 'temple' or !$Temple.duties.spear_disclosure or !['dusk', 'night'].includes(Time.dayState)>>
+  <<deadwood-reblooms-temple-confessor-back>><<exit>>
+<</if>>
+<<loadNPC 0 'bishop'>><<person1>>
+<<if $Temple.duties.spear_questioned>>
+  <<if $Temple.duties.spear_disclosure is 'jordan'>>
+    <<language>>
+      <<option 'EN'>>“Your name will stay by Jordan’s,” says the <<bishop>>. The door closes before you can see who is holding it.
+      <<option 'CN'>>“你的名字会留在约旦的签名旁。”<<bishop>>说。你还没看清是谁扶着门，门已经关上了。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>The <<bishop>> lets you hold the list up to the lamp. In the old accounts the custodian signs first. On this sheet, that line was ruled through before anyone signed. You give it back.
+      <<option 'CN'>><<bishop>>让你把名单举到灯下。旧账上总是保管人先签字，这张纸上却早早就划掉了那一栏。你把纸还了回去。
+    <</language>><<ghistory>>
+  <</if>>
+<<else>>
+  <<if $Temple.duties.spear_disclosure is 'jordan'>>
+    <<language>>
+      <<option 'EN'>>“Next time, child, tell us where you mean to leave our letters.” The <<bishop>> holds out Jordan’s signed entry. “Will you stand by this when we ask again?”
+      <<option 'CN'>>“孩子，下次若打算把我们的信留给别人，先知会一声。”<<bishop>>递来那页有约旦签名的记录。“若再有人问，你还认这份吗？”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>“You kept the seal. Good.” The <<bishop>> slips a loose sheet through the gap. “This is the list that went downstairs with the spear. Tell us where your copy differs.”
+      <<option 'CN'>>“你守住了密令。很好。”<<bishop>>从门缝里递出一张纸。“这份名单跟长矛一起送到了下面。看看哪儿和你那份对不上。”
+    <</language>>
+  <</if>>
+  <<if $Finance?.company?.ascension?.jordan_account is 'recorded'>>
+    <br><br><<language>>
+      <<option 'EN'>>“I hear you have also put your name to an account of the tower, <<sister>>. You do make it easy to find you.”
+      <<option 'CN'>>“听说塔楼那份记录上也有你的名字，<<sister>>。想找你倒是不难。”
+    <</language>>
+  <</if>><br><br>
+  <<socialiseicon 'ask'>>
+  <<deadwood-reblooms-temple-duty-action `$Temple.duties.spear_disclosure is 'jordan' ? ['Stand by the ledger (0:05)', '确认簿上的记录 (0:05)'] : ['Compare the handover lists (0:05)', '核对交接名单 (0:05)']` 5 'Deadwood Reblooms Temple Spear Witness'>>
+    <<if _duty_bishop and !$Temple.duties.spear_questioned and $spear_vessel is 'temple' and ['dusk', 'night'].includes(Time.dayState)>>
+      <<set $Temple.duties.spear_questioned to true>>
+      <<if $Temple.duties.spear_disclosure is 'sealed'>><<historyskill 3>><</if>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br>
+<</if>>
+<br><<deadwood-reblooms-temple-confessor-back>>

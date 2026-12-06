@@ -1,0 +1,25 @@
+:: Deadwood Reblooms Temple Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-temple'>>
+  <<if !maplebirch.get('Temple') or !$Temple>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if _args[0] is 'temple-witness' and (($spear_vessel and $spear_vessel isnot 'temple') or $Temple.duties.spear_questioned)>>
+    <<deadwood-reblooms-debug-blocked 'The spear is elsewhere or the account is complete.' '长矛已在别处，或已作过证。'>><<exit>>
+  <</if>>
+  <<deadwood-reblooms-debug-time 14>>
+  <<silently>><<initnpc 'Jordan'>><</silently>>
+  <<set $temple_entrance to 1, $temple_cloister_progress to Math.max($temple_cloister_progress ?? 0, 1), $Temple.duties.enrolled to true>>
+  <<if !['monk', 'priest', 'bishop'].includes($temple_rank)>><<set $temple_rank to 'monk'>><</if>>
+  <<if _args[0] is 'temple-archive'>>
+    <<set _debug_target to 'Temple Scriptorium'>>
+  <<else>>
+    <<if !$per_npc?.bishop>><<silently>><<generateConfessor 1>><<saveNPC 0 'bishop'>><<endevent>><</silently>><</if>>
+    <<set $spear_vessel to 'temple', $temple_confessor_intro to 1>>
+    <<if !['accepted', 'reported'].includes($Temple.duties.bishop)>><<set $Temple.duties.bishop to 'accepted'>><</if>>
+    <<if $Temple.duties.spear_disclosure>>
+      <<deadwood-reblooms-debug-time 21>>
+      <<set _debug_target to 'Deadwood Reblooms Temple Side Door'>>
+    <<else>>
+      <<set _debug_target to 'Deadwood Reblooms Temple Office'>>
+    <</if>>
+  <</if>>
+<</widget>>

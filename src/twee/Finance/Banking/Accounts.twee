@@ -56,7 +56,7 @@
       <<lanSwitch 'Due in the next seven days: ' '未来七天应还：'>><<deadwood-reblooms-finance-money _bank_account.billsDue>><br>
       <<lanSwitch 'Available balance: ' '可用余额：'>><<deadwood-reblooms-finance-money _bank_account.availableBank>><br>
       <<if $Finance.bank.reserve_bills>>
-        <<lanSwitch 'Money set aside stays in the account until the bills are due. Rent still comes out as usual.' '这笔钱留在账户里，到期再扣。房租照常扣。'>><br>
+        <<lanSwitch 'On the same due day, the mortgage goes first, followed by your loan and credit card. Set-aside money is held for those payments.' '同一天到期时，先扣房贷，再扣个人贷款和信用卡。预留的钱会留给这三笔还款。'>><br>
       <</if>>
       <<icon 'finance/working-reserve.png'>><<lanLink `$Finance.bank.reserve_bills ? ['Release the reserve', '取消预留'] : ['Reserve for bills', '预留还款']` 'Deadwood Reblooms Financial Centre Bank Debit'>>
         <<set $Finance.bank.reserve_bills to !$Finance.bank.reserve_bills>>
@@ -164,7 +164,8 @@
 <<widget 'deadwood-reblooms-finance-loan-quote'>>
   <<set $_principal to Math.round(Number(_args[0]) * 100)>>
   <<set $_product to maplebirch.get('Finance').bank.loan.products.find(product => product.days === Number(_args[1]))>>
-  <<if !Number.isSafeInteger($_principal) or $_principal lte 0 or $_principal gt maplebirch.get('Finance').bank.limits.loan or !$_product>>
+  <<set $_loan_limit to _args[2] ?? maplebirch.get('Finance').bank.loan.limit()>>
+  <<if !Number.isSafeInteger($_principal) or $_principal lte 0 or $_principal gt $_loan_limit or !$_product>>
     <span class='blue'><<lanSwitch 'Enter an amount within your borrowing limit to calculate repayments.' '输入贷款额度内的金额，即可计算还款。'>></span>
     <<exit>>
   <</if>>
@@ -182,7 +183,7 @@
     <div class='deadwood-reblooms-card-title bold'><<lanSwitch 'Repayment estimate' '还款估算'>></div>
     <div class='deadwood-reblooms-card-body'>
       <div class='deadwood-reblooms-finance-summary'>
-        <span><<lanSwitch 'Paid into your bank account' '存入银行账户'>></span><span><<deadwood-reblooms-finance-money $_principal>></span>
+        <span><<if _args.length gt 2>><<lanSwitch 'Paid to the business' '拨给经营项目'>><<else>><<lanSwitch 'Paid into your bank account' '存入银行账户'>><</if>></span><span><<deadwood-reblooms-finance-money $_principal>></span>
         <span><<lanSwitch 'First payment' '首期还款'>></span><span><<deadwood-reblooms-finance-money $_first>> · <<deadwood-reblooms-finance-date `$_today + Math.min(7, $_product.days)`>></span>
         <<if $_elapsed gt 7>>
           <span><<lanSwitch 'Weekly payment' '每周应还'>></span><span><<deadwood-reblooms-finance-money $_weekly>></span>

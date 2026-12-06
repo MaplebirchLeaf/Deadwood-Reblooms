@@ -5,6 +5,8 @@ import CompanyStaff, { type CompanyStaffState } from './Staff';
 import CompanyAvery, { type CompanyAveryState } from './Avery';
 import CompanySuite, { type CompanySuiteState } from './Suite';
 import CompanyAscension, { type CompanyAscensionState } from './Ascension';
+import Board, { type BoardState } from './Board';
+import Operations, { type OperationsState } from './Operations';
 import type { FactoryState, Order } from '../Industry/Industry';
 
 export interface CompanyState {
@@ -16,6 +18,8 @@ export interface CompanyState {
   completed: number;
   next_order_day: number;
   agreement: boolean;
+  board: BoardState;
+  operations: OperationsState;
   policy: 'standard' | 'volume' | 'price';
   review_day: number;
   result: string | null;
@@ -38,6 +42,8 @@ export interface CompanyState {
 export default class Company {
   public readonly terms = terms;
   public readonly shareholders = new Shareholders(this);
+  public readonly board = new Board(this);
+  public readonly operations = new Operations(this);
   public readonly staff = new CompanyStaff(this);
   public readonly avery: CompanyAvery;
   public readonly suite = new CompanySuite(this);
@@ -61,6 +67,14 @@ export default class Company {
 
   public get dealing(): boolean {
     return this.available && this.open && this.state.office && this.state.rent_arrears === 0 && this.finance.state.collection.amount === 0;
+  }
+
+  public get working(): boolean {
+    return this.dealing && !V.frozenValues && !V.eventforced && !V.nextPassage && !V.nextPassageCheck;
+  }
+
+  public get executive(): boolean {
+    return this.board.listed && this.board.state.appointment_day != null;
   }
 
   public get factories(): FactoryState[] {
@@ -132,21 +146,34 @@ export default class Company {
   public lease(): boolean {
     if (!this.available || !this.open || !this.state.name || this.state.office || this.finance.state.collection.amount > 0) return false;
     if (this.finance.payFromBankPennies(terms.office_deposit + terms.weekly_rent) !== 'ok') return false;
+    this.board.dividends.office(terms.weekly_rent);
     Object.assign(this.state, { office: true, rent_day: Math.floor(Time.days) + 7, last_day: Math.floor(Time.days), rent_arrears: 0 });
     return true;
   }
 
   public payRent(): boolean {
     if (!this.available || !this.open || this.state.rent_arrears <= 0 || this.finance.payFromBankPennies(this.state.rent_arrears) !== 'ok') return false;
+    this.board.dividends.office(this.state.rent_arrears);
     this.state.rent_arrears = 0;
     return true;
   }
 
   public close(): boolean {
-    if (!this.available || !this.open || !this.state.office || this.state.contract || this.staff.employed || this.staff.arrears > 0 || this.state.rent_arrears > terms.office_deposit) return false;
+    if (
+      !this.available ||
+      !this.open ||
+      !this.state.office ||
+      this.state.contract ||
+      this.operations.orders.active ||
+      this.staff.employed ||
+      this.staff.arrears > 0 ||
+      this.state.rent_arrears > terms.office_deposit
+    )
+      return false;
     const refund = terms.office_deposit - this.state.rent_arrears;
     if (!Number.isSafeInteger(this.finance.state.bank.balance + refund)) return false;
     this.finance.creditBankPennies(refund);
+    this.board.dividends.office(this.state.rent_arrears);
     Object.assign(this.state, { office: false, rent_day: -1, rent_arrears: 0, agreement: false, policy: 'standard' });
     return true;
   }
@@ -252,11 +279,16 @@ export default class Company {
   public advance(day: number): void {
     const state = this.state;
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Math.floor(Time.days) || day <= state.last_day) return;
+    const { dividends } = this.board;
+    if (this.board.listed) dividends.start();
     this.finance.market.finishBefore(day);
+    this.operations.advance();
     if (state.office) {
       while (state.rent_day <= day) {
         const due = state.rent_arrears + terms.weekly_rent;
-        state.rent_arrears = due - this.finance.collectBankPennies(due);
+        const paid = this.operations.collectOffice(due, day);
+        state.rent_arrears = due - paid;
+        dividends.office(paid);
         state.rent_day += 7;
       }
     }
@@ -277,37 +309,7 @@ export default class Company {
       }
     }
 
-    // 按既有日结游标处理关系收益，营业时间只限制会面，不限制日结。
-    const shareholders = this.shareholders;
-    // 快进逐日结算时使用该日的交割资格，不能把最终日期已交割的股份倒填到过去。
-    const held = this.finance.market.settled('AVY', day);
-    const controller = held > shareholders.stock.total / 2;
-    const director = shareholders.state.board && held / shareholders.stock.total >= shareholders.terms.board_share;
-    const meeting = shareholders.state.minutes;
-    const contactDay = Math.max(meeting?.passed ? meeting.day : -1, this.avery.state.talk_day);
-    const avery = C.npc.Avery;
-    if (
-      (controller || director) &&
-      contactDay >= 0 &&
-      day > contactDay &&
-      day <= contactDay + 7 &&
-      state.rent_arrears === 0 &&
-      this.finance.state.collection.amount === 0 &&
-      avery?.init === 1 &&
-      avery.state === 'active' &&
-      !V.avery_injury &&
-      V.avery_mansion?.schedule !== 'away' &&
-      !['fallen', 'kicked'].includes(V.avery_fate)
-    ) {
-      if (avery.rage > 0) this.finance.core.SugarCube.Wikifier.wikifyEval('<<npcincr Avery rage -1>>');
-      const lastDomDay = shareholders.state.last_dom_day;
-      const domChange = Math.min(1, Math.max(0, avery.dom - (controller ? 25 : 50)));
-      // 董事与控股共用七天限额，身份升级或暂时失效都不重置，已有低值不会反抬。
-      if (domChange > 0 && (lastDomDay < 0 || day >= lastDomDay + 7)) {
-        shareholders.state.last_dom_day = day;
-        this.finance.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Avery dom ${-domChange}>>`);
-      }
-    }
+    this.avery.advanceRelationship(day);
     state.last_day = day;
   }
 }

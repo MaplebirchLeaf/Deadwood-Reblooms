@@ -2,34 +2,30 @@ import type Countryside from '../Countryside';
 import type { ApiaryHive, ApiaryState } from '../constants/countryside';
 
 const yard = 'Farm Work';
-const apiary = 'Deadwood Reblooms Farm Apiary';
+export type ApiaryGarden = 'lakeside' | 'sluice';
 
 export default class Apiary {
   public readonly price = 1500;
   public notice = 0;
 
-  public constructor(private readonly countryside: Countryside) {}
+  public constructor(
+    private readonly countryside: Countryside,
+    public readonly site: 'farm' | ApiaryGarden = 'farm'
+  ) {}
 
   public get state(): ApiaryState | undefined {
-    return V.Countryside?.apiary;
+    return this.site === 'farm' ? V.Countryside?.apiary : V.Countryside?.home_apiaries[this.site];
   }
 
   private get available(): boolean {
-    return (
-      V.farm_stage >= 9 &&
-      V.location === 'alex_farm' &&
-      this.countryside.orchard.canWork &&
-      !this.countryside.orchard.farmInterrupted &&
-      !V.frozenValues &&
-      !V.nextPassage &&
-      !V.nextPassageCheck &&
-      !V.eventforced &&
-      !['storm', 'thunderstorm'].includes(Weather.name)
-    );
+    if (!V.Countryside || !this.countryside.orchard.canWork || V.frozenValues || V.nextPassage || V.nextPassageCheck || V.eventforced || ['storm', 'thunderstorm'].includes(Weather.name)) return false;
+    if (this.site === 'farm') return V.farm_stage >= 9 && V.location === 'alex_farm' && !this.countryside.orchard.farmInterrupted;
+    const estate = this.countryside.core.get('Finance')?.realEstate;
+    return V.location === 'deadwood_home' && estate?.current?.id === this.site && estate.canVisit(this.site);
   }
 
   public get canAsk(): boolean {
-    return this.available && V.passage === yard && !this.state && C.npc.Alex?.init === 1 && C.npc.Alex.state === 'active' && ['admin', 'relax'].includes(V.farm_work?.alex);
+    return this.site === 'farm' && this.available && V.passage === yard && !this.state && C.npc.Alex?.init === 1 && C.npc.Alex.state === 'active' && ['admin', 'relax'].includes(V.farm_work?.alex);
   }
 
   public ask(): boolean {
@@ -39,12 +35,12 @@ export default class Apiary {
   }
 
   public get canVisit(): boolean {
-    return this.available && !!this.state;
+    return this.available && (this.site !== 'farm' || !!this.state);
   }
 
   public get skilled(): boolean {
-    const hives = this.state?.hives;
-    return hives?.length === 2 && hives.every(hive => hive.harvested);
+    if (!V.Countryside) return false;
+    return [V.Countryside.apiary, ...Object.values(V.Countryside.home_apiaries)].some(apiary => apiary?.hives.length === 2 && apiary.hives.every(hive => hive.harvested));
   }
 
   public get hasComb(): boolean {
@@ -70,7 +66,7 @@ export default class Apiary {
   }
 
   private get atHive(): boolean {
-    return V.passage === apiary && this.canVisit;
+    return V.passage === (this.site === 'farm' ? 'Deadwood Reblooms Farm Apiary' : 'Deadwood Reblooms Property Apiary') && this.canVisit;
   }
 
   private get canPay(): boolean {
@@ -78,12 +74,12 @@ export default class Apiary {
   }
 
   public get canBuild(): boolean {
-    return this.atHive && this.state?.hives.length === 0 && this.canPay;
+    return this.atHive && !this.state?.hives.length && this.canPay;
   }
 
   public build(): boolean {
-    const state = this.state;
-    if (!state || !this.canBuild) return false;
+    if (!this.canBuild) return false;
+    const state = this.site === 'farm' ? V.Countryside.apiary! : (V.Countryside.home_apiaries[this.site] ??= { flowers: false, hives: [] });
     this.pay();
     const settled_at = this.after(Time.date.timeStamp, this.hasComb ? 3 : 6);
     state.hives.push({ settled_at, ripe_at: this.after(settled_at, 4) });

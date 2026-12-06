@@ -15,14 +15,20 @@
     柜员腾出地方放你的文件。“就算生意是别人打理，贷款也记在你名下。三十天还清，每期从你账户里扣。”
 <</language>><br><br>
 <<set _business_finance to maplebirch.get('Finance')>>
-<<set _business_product to _business_finance.bank.loan.products.find(item => item.days === 30)>>
-<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weeklyRate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _business_finance.bank.limits.loan>><br>
+<<set _business_loan to _business_finance.bank.loan, _business_product to _business_loan.products.find(item => item.days === 30)>>
+<<set _business_limit to _business_loan.limit(), _factory_limit to _business_finance.funding.factories.length ? _business_loan.limit('factory') : _business_limit>>
+<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weeklyRate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _business_limit>><br>
+<<if _factory_limit gt _business_limit>>
+  <<lanSwitch 'Factory loan limit: ' '工厂贷款额度：'>><<deadwood-reblooms-finance-money _factory_limit>><br>
+<</if>>
 <<set _business_amount to 2000>>
 <<set _business_labels to {shop: ['Fund the drinks shop', '拨给饮品店'], orchard: ['Fund the farm', '拨给农场']}>>
 <label><<lanSwitch 'Borrow £' '借款 £'>><<numberbox '_business_amount' 2000>></label><br><br>
 <<if $Finance.bank.loan_debt lte 0>>
-  <<lanLink ['Calculate repayments', '计算还款']>><<replace '#deadwood-reblooms-business-loan-quote'>><<deadwood-reblooms-finance-loan-quote _business_amount 30>><</replace>><</lanLink>>
-  <div id='deadwood-reblooms-business-loan-quote'><<deadwood-reblooms-finance-loan-quote _business_amount 30>></div>
+  <<capture _factory_limit>>
+    <<lanLink ['Calculate repayments', '计算还款']>><<replace '#deadwood-reblooms-business-loan-quote'>><<deadwood-reblooms-finance-loan-quote _business_amount 30 _factory_limit>><</replace>><</lanLink>>
+    <div id='deadwood-reblooms-business-loan-quote'><<deadwood-reblooms-finance-loan-quote _business_amount 30 _factory_limit>></div>
+  <</capture>>
 <</if>>
 <<language>>
   <<option 'EN'>>

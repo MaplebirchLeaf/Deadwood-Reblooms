@@ -1,5 +1,6 @@
 import models from '../../assets/transport/vehicles.json';
 import routes from '../../assets/transport/routes.json';
+import type { Property } from '../Finance/Property/Catalog';
 
 export type VehicleKind = 'bicycle' | 'motorcycle' | 'motor_vehicle';
 export type VehicleOutlet = 'bicycle' | 'motorcycle' | 'car';
@@ -60,6 +61,10 @@ export default class Catalog {
     return this.stop('passage', passage)?.id ?? null;
   }
 
+  public static homePoint(property: Property): string | null {
+    return property.transport_point ?? this.point(property.street);
+  }
+
   public static name(point: string): string {
     if (point.startsWith('home:')) {
       const property = maplebirch.get('Finance')?.realEstate.config(point.slice(5));
@@ -81,6 +86,7 @@ export default class Catalog {
 
   /** 道路权重沿用原版步行时间，车辆再按车型换算。 */
   public static distance(from: string, to: string, park = false): number | null {
+    if ((from === 'lakeside' || to === 'lakeside') && V.town_projects.road < 4) return null;
     const start = this.roads.find(road => road.id === from);
     const end = this.roads.find(road => road.id === to);
     if (start && end) return Math.abs(start.position - end.position);

@@ -2,6 +2,14 @@ import definitions from '../assets/achievements.json';
 
 type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple';
 
+function earn(core: typeof maplebirch, feat: string): void {
+  if (V.replayScene || V.frozenValues) return;
+  core.SugarCube.Wikifier.wikifyEval(`<<earnFeat "${feat}">>`);
+  const date = V.feats.currentSave[feat];
+  const saved = core.SugarCube.State.current?.variables.feats as typeof V.feats | undefined;
+  if (date && saved?.currentSave) saved.currentSave[feat] = date;
+}
+
 export default function Achievements(core: typeof maplebirch, module: AchievementModule): void {
   for (const { module: owner, id, ...config } of definitions) {
     if (owner === module) core.tool.patch.feats.add(id, config);
@@ -9,8 +17,8 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
 
   const award = (event: string, feat: string, when: () => boolean, passage?: string[]) => {
     core.dynamic.regStateEvent('append', event, {
-      output: `earnFeat "${feat}"`,
-      cond: () => V.feats?.currentSave[feat] === undefined && when(),
+      action: () => earn(core, feat),
+      cond: () => !!V.feats?.currentSave && V.feats.currentSave[feat] === undefined && when(),
       ...(passage ? { extra: { passage } } : {})
     });
   };
@@ -42,6 +50,7 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       );
 
       award('undead-cure-feat', 'Deadwood Back Among the Living', () => !V.statFreeze && !V.replayScene && !V.frozenValues && (V.MoreTransformations?.treasure?.returns ?? 0) > 0);
+      award('shrine-home-feat', 'Deadwood Reblooms Tsukihan Home', () => !V.replayScene && !V.statFreeze && V.MoreTransformations?.shrine?.home_invited === true);
       break;
     }
     case 'Breakthroughs': {
@@ -56,10 +65,15 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
     }
     case 'Finance': {
       award('finance-board-seat-feat', 'Deadwood Board Seat', () => V.Finance?.company?.shareholders?.board === true);
+      award('finance-executive-feat', 'Deadwood Chief Executive', () => !!V.Finance?.company?.board && core.get('Finance')?.company.executive === true);
       // 控股按当前已交割的股份计算。
       award('finance-controlling-stake-feat', 'Deadwood Controlling Stake', () => V.Finance?.company?.shareholders != null && core.get('Finance')?.company.shareholders.controller === true);
       award('finance-black-raven-feat', 'Deadwood Black Raven', () => V.Finance?.company?.ascension?.recognized === true);
       award('finance-comeback-feat', 'Deadwood Comeback', () => V.Finance?.brokerage?.margin != null && core.get('Finance')?.margin.recovered === true);
+      award('property-greenhouse-feat', 'Deadwood Lakeside Greenhouse', () => {
+        const estate = core.get('Finance')?.realEstate;
+        return !V.replayScene && !V.statFreeze && !!V.Finance?.real_estate && !!estate?.owns('lakeside') && estate.facilitiesAt('lakeside').some(room => room.id === 'greenhouse');
+      });
 
       award(
         'property-keys-feat',
@@ -86,6 +100,13 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       award('street-life-first-bounty-feat', 'Deadwood First Bounty', () => (V.StreetLife?.bounties?.completed ?? 0) >= 1);
       break;
     }
+    case 'Countryside': {
+      award('countryside-flowering-feat', 'Deadwood From Blossom to Bottle', () => {
+        const countryside = core.get('Countryside');
+        return !V.replayScene && !V.statFreeze && (V.Countryside?.orchard?.orders_completed ?? 0) >= 8 && !!countryside?.apiary.skilled && countryside.orchard.winery.skilled;
+      });
+      break;
+    }
     case 'Romance': {
       award(
         'romance-kylar-shadows-feat',
@@ -93,6 +114,16 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
         () => V.Romance?.kylar != null && V.Romance.kylar.stalk_day >= 0 && (V.Romance.kylar.stay_invited || V.Romance.kylar.prison_day >= 0)
       );
       award('romance-whitney-even-feat', 'Deadwood Whitney Even Now', () => V.Romance?.whitney?.reunited === true);
+      core.tool.wrap(
+        'awardVirginityFeat',
+        function (next) {
+          const name = this.args[0];
+          const result = next();
+          if ((name === 'Mason' || name === 'Remy') && !V.replayScene && !V.frozenValues) core.SugarCube.Wikifier.wikifyEval(`<<earnFeat "Deadwood Reblooms ${name} First Time">>`);
+          return result;
+        },
+        'storyinit'
+      );
       break;
     }
     case 'Temple': {

@@ -15,7 +15,7 @@ export default class Companions {
       transport.core.get('Finance')?.realEstate.outings.travelling ||
       title.startsWith('Deadwood Reblooms Transport') ||
       title === 'Deadwood Reblooms Motor Insurance' ||
-      transport.catalog.point(title) === transport.vehicle?.point
+      (transport.point !== null && transport.point === transport.vehicle?.point)
     )
       return;
     state.passengers = [];
@@ -56,9 +56,8 @@ export default class Companions {
     if (this.transport.state.commute) return this.transport.commute.active && this.transport.state.commute.boarded ? [this.transport.state.commute.npc] : [];
     const estate = this.transport.core.get('Finance')?.realEstate;
     if (estate?.outings.travelling) return this.transport.vehicle?.id === estate.outings.plan?.vehicle ? [estate.outings.plan!.name] : [];
-    const property = estate?.current;
-    const home =
-      this.transport.atGarage && property && this.transport.model?.kind === 'motor_vehicle' && this.transport.model.seats ? estate.residents.home(property.id).map(profile => profile.id) : [];
+    const property = this.transport.departureHome;
+    const home = estate && property && this.transport.model?.kind === 'motor_vehicle' && this.transport.model.seats ? estate.residents.home(property.id).map(profile => profile.id) : [];
     return [...new Set([...this.aboard, ...home])];
   }
 

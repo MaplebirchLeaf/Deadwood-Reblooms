@@ -22,7 +22,7 @@ export default class RuralHousehold {
     return !V.edenCaged && !V.edenCagedEscape && window.edenFreedomStatus() === 0;
   }
 
-  // 邀请只接在原作的平静选项里；失约、守巢和农场遇袭仍走各自的事件。
+  // 邀请只接在原作的平静选项里，失约、守巢和农场遇袭仍走各自的事件。
   public canAsk(guest: RuralResidentProfile): boolean {
     if (V.passage !== guest.visit.invite_passage || this.interrupted) return false;
     switch (guest.id) {
@@ -105,7 +105,9 @@ export default class RuralHousehold {
     const sitting = `${day}:${lunch ? 'lunch' : 'supper'}`;
     const previous = this.estate.state.management.lakeside?.meal?.sitting;
     if (lunch ? V.daily.eden.lunch === 1 : previous === sitting) return;
-    const dishes = this.estate.life.dishes(diners.length + 1).filter(key => setup.foodstuff[key].recipe);
+    const portions = diners.length + 1;
+    const dishes = this.estate.life.dishes(portions).filter(key => setup.foodstuff[key].recipe);
+    if (V.halloween === 1 && Time.monthDay === 31 && this.estate.life.dishes(portions, true).includes('pumpkin_drink')) dishes.push('pumpkin_drink');
     return { sitting, diners, dishes, afterLunch: !lunch && previous === `${day}:lunch` };
   }
 

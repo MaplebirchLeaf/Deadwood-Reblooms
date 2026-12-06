@@ -152,6 +152,7 @@
       <<socialiseicon>><<lanLink ['Say hello to Doren', '和多伦打个招呼'] 'Deadwood Reblooms Life Simulation Gym Doren'>><</lanLink>><br><br>
     <</if>>
   <</if>>
+  <<deadwood-reblooms-gym-partner>>
   <<switch Time.days % 3>>
     <<case 0>><<lanSwitch 'An older regular patiently shows a newcomer how to return the weights to the rack.' '一位常客耐心地教新来的人把杠铃放回架上。'>>
     <<case 1>><<lanSwitch 'Two students compare their training notes, then make room for you beside the mats.' '两个学生对照训练笔记，随后在软垫旁给你腾出位置。'>>
@@ -287,20 +288,27 @@
       <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
     <</if>><<exit>>
   <</if>>
+  <<run maplebirch.get('LifeSimulation').gym.record(_gym_growth_day)>>
+  <<set _gym_nutrition to maplebirch.get('Resolve')?.nutrition>>
+  <<set _gym_extra_fatigue to Number(_gym_nutrition?.tiring('satiety') ?? false) + Number(_gym_nutrition?.tiring('hydration') ?? false)>>
+  <<set _gym_extra_fatigue -= Number(maplebirch.get('Breakthroughs')?.physique.max ?? false)>>
   <<switch _gym_activity>>
     <<case 'weights'>>
       <<lanSwitch 'You work through a set of lifts. Your arms shake by the last repetition, but you put the weights back under control.' '你完成一组举重。最后几次抬举时双臂发颤，仍稳稳地把杠铃放回架上。'>>
-      <<physique 6>><<tiredness 6>><<stress -2>><<gphysique>><<gtiredness>><<lstress>>
+      <<physique 6>><<tiredness `6 + _gym_extra_fatigue`>><<stress -2>><<gphysique>><<gtiredness>><<lstress>>
     <<case 'run'>>
       <<lanSwitch 'You keep pace along the indoor track. The sea flashes between the window frames whenever you turn.' '你沿室内跑道来回奔跑。每次转身，都能从窗框间瞥见海面。'>>
-      <<athletics 2>><<physique 2>><<tiredness 3>><<stress -2>><<gathletics>><<gphysique>><<gtiredness>><<lstress>>
+      <<athletics 2>><<physique 2>><<tiredness `3 + _gym_extra_fatigue`>><<stress -2>><<gathletics>><<gphysique>><<gtiredness>><<lstress>>
     <<case 'stretch'>>
       <<lanSwitch 'The coach reminds you to slow down and hold each stretch. Your breathing settles while the noise of the room recedes.' '教练提醒你放慢动作，保持每一次伸展。呼吸渐渐平稳，周围的器械声也远了些。'>>
       <<tiredness 1>><<stress -3>><<gtiredness>><<lstress>>
     <<case 'deck-run'>>
       <<lanSwitch 'You follow the fenced path at an even pace. Wind comes in from the sea and cools your face before you turn back towards the building.' '你沿着围栏小径匀速慢跑。海风吹凉了脸颊，你转身跑回建筑门前。'>>
-      <<athletics 3>><<tiredness 4>><<stress -2>><<gathletics>><<gtiredness>><<lstress>>
+      <<athletics 3>><<tiredness `4 + _gym_extra_fatigue`>><<stress -2>><<gathletics>><<gtiredness>><<lstress>>
   <</switch>>
+  <<if _gym_activity isnot 'stretch' and _gym_extra_fatigue gt 0>>
+    <br><<lanSwitch 'You need a moment to catch your breath.' '你缓了一会儿，才喘匀了气。'>>
+  <</if>>
   <<set _gym_coach_training to maplebirch.get('LifeSimulation').gym.coach.npc.gym_training>>
   <<set _gym_coach_sessions to (_gym_coach_training?.weights ?? 0) + (_gym_coach_training?.run ?? 0) + (_gym_coach_training?.stretch ?? 0)>>
   <<set _gym_physique_ratio to $physique / ($physiquesize || 20000)>>
@@ -598,7 +606,11 @@
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<if maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
   <<npc Doren>><<person1>>
+  <<set _gym_doren_end to Time.date.timeStamp + 25 * 60>>
   <<pass 25>>
+  <<if !$nextPassage and !$nextPassageCheck and Time.date.timeStamp gte _gym_doren_end>>
+    <<run maplebirch.get('LifeSimulation').gym.record(_gym_growth_day)>>
+  <</if>>
   <<language>>
     <<option 'EN'>>
       Doren steps behind the rack and rests <<his>> hands lightly beneath the bar's path, staying close without crowding you. "Eyes forward, <<lassie>>. I've got it if you stall, so don't rush the bottom."
@@ -630,7 +642,11 @@
 <<set $outside to 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
 <<if C.npc.Doren.love gte 10 and maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
   <<npc Doren>><<person1>>
+  <<set _gym_doren_end to Time.date.timeStamp + 30 * 60>>
   <<pass 30>>
+  <<if !$nextPassage and !$nextPassageCheck and Time.date.timeStamp gte _gym_doren_end>>
+    <<run maplebirch.get('LifeSimulation').gym.record(_gym_growth_day)>>
+  <</if>>
   <<set _doren_banter to maplebirch.get('DeadwoodReblooms').random.roll(1, 3)>>
   <<language>>
     <<option 'EN'>>

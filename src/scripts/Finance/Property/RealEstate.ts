@@ -36,14 +36,11 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   // 这些原版 Passage 能与 NPC 当面交谈。课堂入口还需由原版出勤状态与考试阶段筛选。
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: "deadwood-reblooms-property-invitation-link 'Whitney' 'Deadwood Reblooms Property Invite Whitney Maths'", passage: 'Maths Lesson' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Kylar' 'Deadwood Reblooms Property Invite Kylar Lesson'", passage: 'English Lesson' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Sydney' 'Deadwood Reblooms Property Invite Sydney Science'", passage: 'Science Lesson' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin Lesson'", passage: 'History Lesson' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Robin' 'Deadwood Reblooms Property Invite Robin History'", passage: 'History Classroom' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Kylar' 'Deadwood Reblooms Property Invite Kylar English'", passage: 'English Classroom' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Sydney' 'Deadwood Reblooms Property Invite Sydney English'", passage: 'English Classroom' },
-    { widget: "deadwood-reblooms-property-invitation-link 'Avery' 'Deadwood Reblooms Property Invite Avery Date'", passage: 'Avery Date Order' }
+    { widget: "deadwood-reblooms-property-invitation-link 'Whitney'", passage: 'Maths Lesson' },
+    { widget: "deadwood-reblooms-property-invitation-link 'Kylar'", passage: ['English Lesson', 'English Classroom'] },
+    { widget: "deadwood-reblooms-property-invitation-link 'Sydney'", passage: ['Science Lesson', 'English Classroom'] },
+    { widget: "deadwood-reblooms-property-invitation-link 'Robin'", passage: ['History Lesson', 'History Classroom'] },
+    { widget: "deadwood-reblooms-property-invitation-link 'Avery'", passage: 'Avery Date Order' }
   );
   maplebirch.tool.inject({
     // 原版的普通地点列表都在各街道事件分支内。把入口放在该列表的首个固定图标前，
@@ -126,14 +123,14 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       'Widgets Mason': [
         {
           srcmatch: /<<socialiseicon>>(?=<<link \[\[[^|\]\r\n]+\|Mason Pond Chat\]\]>>)/,
-          applybefore: "<<deadwood-reblooms-property-invitation-link 'Mason' 'Deadwood Reblooms Property Invite Mason'>>\n\t\t",
+          applybefore: "<<deadwood-reblooms-property-invitation-link 'Mason' 'Mason Pond'>>\n\t\t",
           expected: 1
         }
       ],
       'Wren Widgets': [
         {
           srcmatch: /<<link \[\[[^|\]\r\n]+\|Smuggler Pub Wren Chat\]\]>>/,
-          applybefore: "<<deadwood-reblooms-property-invitation-link 'Wren' 'Deadwood Reblooms Property Invite Wren'>>\n\t",
+          applybefore: "<<deadwood-reblooms-property-invitation-link 'Wren' 'Smuggler Pub Wren'>>\n\t",
           expected: 1
         }
       ],

@@ -12,8 +12,10 @@ export interface DateProgress {
   followup?: true;
   garden_day?: number;
   pool_day?: number;
+  safety_walk?: 'agreed' | 'done';
   lake_day?: number;
   docks_day?: number;
+  dock_receipt?: 'owed' | 'returned';
   estate_day?: number;
   talk_topics?: string[];
 }

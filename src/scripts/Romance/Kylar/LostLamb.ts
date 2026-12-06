@@ -23,17 +23,6 @@ export default function LostLamb(core: typeof maplebirch): void {
     { widget: 'deadwood-reblooms-lost-lamb-entry', passage: 'Manor Kylar Room' },
     { widget: 'deadwood-reblooms-lost-lamb-bishop-link', passage: ['Temple Confessor Intro Ask', 'Deadwood Reblooms Temple Bishop', 'Deadwood Reblooms Temple Monstrance'] }
   );
-  tool.patch.traits.add({
-    title: 'General Traits',
-    name: () => lanSwitch('Dream Scar', '梦痕'),
-    colour: 'black',
-    has: () => lamb.reward,
-    text: () =>
-      lanSwitch(
-        'You remember the way back from a dream. The ongoing stress caused by nightmares during sleep is reduced by 25%.<<if maplebirch.get("Resolve")>> Dread gained on waking from nightmares is also reduced by 25%.<</if>>',
-        '你记得从梦中归来的路。睡眠中因噩梦持续增加的压力减少 25%。<<if maplebirch.get("Resolve")>>噩梦醒后的恐惧增长也减少 25%。<</if>>'
-      )
-  });
 
   tool.inject({
     locationPassage: {

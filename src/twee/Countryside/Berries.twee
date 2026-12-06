@@ -1,15 +1,18 @@
 :: Deadwood Reblooms Berry Widgets [widget]
 <<widget 'deadwood-reblooms-berry-bed'>>
+  <<set _berry_farm to maplebirch.get('Countryside').berries>>
+  <<set _berries to _args[1] ? _berry_farm.gardens[_args[1]] : _berry_farm, _berry_return to $passage>>
   <<set _berry_index to _args[0]>>
   <<set _berry_plant to _berries.state.plots[_berry_index]>>
-  <<capture _berry_index>>
+  <<set _berry_tending_minutes to _berries.known.length ? 4 : 5>>
+  <<capture _berries _berry_index _berry_return _berry_tending_minutes>>
     <span class='gold'><<lanSwitch 'Bed ' '第 '>> <<= _berry_index + 1>><<lanSwitch '' ' 畦'>></span>
     <<if !_berries.cleared(_berry_index)>>
       · <<lanSwitch 'Overgrown' '未开垦'>>
       <<if _berries.canWork and _berry_index is _berries.nextPlot>>
         <<set _berry_minutes to _berries.config.clearing_minutes>>
         <div class='deadwood-reblooms-bed-actions'>
-          <<icon 'dig.png'>><<lanLink `lanSwitch('Clear the bed', '开垦这畦') + ' ' + printTime(_berry_minutes, true)` 'Deadwood Reblooms Berry Patch'>>
+          <<icon 'dig.png'>><<lanLink `lanSwitch('Clear the bed', '开垦这畦') + ' ' + printTime(_berry_minutes, true)` _berry_return>>
             <<if _berries.clear(_berry_index)>><<physique `_berry_minutes / 10`>><<deadwood-reblooms-bed-work _berry_minutes>><</if>>
           <</lanLink>>
         </div>
@@ -18,14 +21,16 @@
       <</if>>
     <<elseif !_berry_plant>>
       · <<lanSwitch 'Empty' '空地'>>
-      <<if _berries.canWork and !_berries.state.known.length>>
+      <<if _berries.canWork and !_berries.known.length>>
         <br><i class='lblue'><<lanSwitch 'Pick or buy berries to save their seeds.' '采到或买到浆果时，可以留下种子。'>></i>
+      <<elseif _berries.canWork and !_berries.sowingSeason>>
+        <br><i class='lblue'><<lanSwitch 'The ground is too cold to sow berries. Wait for spring.' '土还太冷，等开春再播种。'>></i>
       <<elseif _berries.canWork>>
-        <<if !_berries.state.known.includes(_berry_seed)>><<set _berry_seed to _berries.state.known[0]>><</if>>
-        <<set _berry_seeds to Object.fromEntries(_berries.state.known.map(type => [setup.foodstuff[type].singular, type]))>>
+        <<if !_berries.known.includes(_berry_seed)>><<set _berry_seed to _berries.known[0]>><</if>>
+        <<set _berry_seeds to Object.fromEntries(_berries.known.map(type => [setup.foodstuff[type].singular, type]))>>
         <div class='deadwood-reblooms-bed-actions'>
           <label><<lanSwitch 'Seeds ' '种子 '>><<listbox '_berry_seed' autoselect>><<optionsfrom _berry_seeds>><</listbox>></label>
-          <<lanLink ['Sow (0:10)', '播种 (0:10)'] 'Deadwood Reblooms Berry Patch'>>
+          <<lanLink ['Sow (0:10)', '播种 (0:10)'] _berry_return>>
             <<if _berries.plant(_berry_index, _berry_seed)>><<deadwood-reblooms-bed-work 10 true>><</if>>
           <</lanLink>>
         </div>
@@ -36,17 +41,17 @@
       <<if _berries.canWork>>
         <div class='deadwood-reblooms-bed-actions'>
           <<if _berry_plant.ripe>>
-            <<icon 'countryside/pick-berries.png'>><<lanLink ['Pick berries (0:05)', '摘浆果 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
-              <<if _berries.harvest(_berry_index)>><<deadwood-reblooms-bed-work 5 true>><</if>>
+            <<icon 'countryside/pick-berries.png'>><<lanLink `lanSwitch('Pick berries', '摘浆果') + ' ' + printTime(_berry_tending_minutes, true)` _berry_return>>
+              <<if _berries.harvest(_berry_index)>><<deadwood-reblooms-bed-work _berry_tending_minutes true>><</if>>
             <</lanLink>>
           <<else>>
             <<if !_berry_plant.water>>
-              <<gardenicon 'water'>><<lanLink ['Water (0:05)', '浇水 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
-                <<if _berries.water(_berry_index)>><<deadwood-reblooms-bed-work 5>><</if>>
+              <<gardenicon 'water'>><<lanLink `lanSwitch('Water', '浇水') + ' ' + printTime(_berry_tending_minutes, true)` _berry_return>>
+                <<if _berries.water(_berry_index)>><<deadwood-reblooms-bed-work _berry_tending_minutes>><</if>>
               <</lanLink>> |
             <</if>>
             <<icon 'dig.png'>><<linkreplace `lanSwitch('Uproot', '拔除')`>>
-              <<lanLink ['Pull it out (0:05)', '确认拔除 (0:05)'] 'Deadwood Reblooms Berry Patch'>>
+              <<lanLink ['Pull it out (0:05)', '确认拔除 (0:05)'] _berry_return>>
                 <<if _berries.remove(_berry_index)>><<deadwood-reblooms-bed-work 5>><</if>>
               <</lanLink>>
             <</linkreplace>>

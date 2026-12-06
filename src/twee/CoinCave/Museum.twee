@@ -2,8 +2,8 @@
 
 <<widget 'deadwood-reblooms-coin-museum-link'>>
   <<deadwood-reblooms-coin-context>>
-  <<if !_coin_ready or $combat or !_coin_cave.found or !(_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised)>><<exit>><</if>>
-  <<antiqueicon 'cursed-coin'>><<lanLink `_coin_cave.museum_coins gt 0 ? ['Ask for the coins back', '问问能否取回金币'] : ['Ask about the island coins', '打听岛上的金币']` 'Deadwood Reblooms Coin Museum'>><</lanLink>><br>
+  <<if !_coin_ready or $combat or !_coin_cave.found or !(_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>><<exit>><</if>>
+  <<antiqueicon 'cursed-coin'>><<lanLink `_coin_cave.survey is 'sketched' ? ['Show Winter the mooring marks', '给温特看泊位的刻痕'] : _coin_cave.museum_coins gt 0 ? ['Ask for the coins back', '问问能否取回金币'] : ['Ask about the island coins', '打听岛上的金币']` 'Deadwood Reblooms Coin Museum'>><</lanLink>><br>
 <</widget>>
 
 :: Deadwood Reblooms Coin Museum
@@ -11,9 +11,11 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Museum'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if _coin_ready and !$combat and (_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised)>>
+<<if _coin_ready and !$combat and (_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>>
   <<npc 'Winter'>><<person1>>
-  <<if _coin_cave.scene is 'collected'>>
+  <<if _coin_cave.survey is 'sketched'>>
+    <<lanSwitch 'Winter holds down the curling edge of your copy. “Whereabouts were these marks? Above the high-water line?”' '温特按住描本卷起的一角。“这些刻痕在哪儿？在涨潮时淹不到的地方吗？”'>><br><br>
+  <<elseif _coin_cave.scene is 'collected'>>
     <<lanSwitch 'Winter counts the coins into a pouch, hands it back to you, and crosses the loan off in a ledger. "We have the casts and measurements. I hope you know what you are doing with the originals."' '温特把金币数进钱袋，交还给你，又在账册上划去借展记录。“翻模和记录都做好了。希望你知道该拿它们怎么办。”'>><br><br>
   <<elseif _coin_cave.scene is 'loaned'>>
     <<lanSwitch 'Winter places the coins in a lined tray and writes you a receipt. "A temporary loan. Come back whenever you need the originals."' '温特把金币放进垫着软布的托盘，给你开了张借据。“临时借展。需要原物时，随时来取。”'>><br><br>
@@ -41,6 +43,20 @@
         <br><br>
         “水手们的传闻。”温特看了看你苍白的手腕。“要是想试试，千万别漏了哪一枚。送出去的也得找回来。”
     <</language>><br><br>
+  <</if>>
+  <<if _coin_cave.survey is 'sketched' and !_coin_cave.bound>>
+    <div id='deadwood-reblooms-coin-survey'>
+      <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Leave the copy with Winter (0:10)', '把描本留给温特 (0:10)']>>
+        <<deadwood-reblooms-coin-context>>
+        <<if _coin_ready and $location is 'museum' and !_coin_cave.bound and _coin_cave.survey is 'sketched' and !$combat>>
+          <<set _coin_cave.survey to 'filed'>><<money 3000 'museum'>><<historyskill 5>><<pass 10>>
+          <<if $nextPassage or $nextPassageCheck>><<goto $passage>>
+          <<else>><<run updateMoment()>><<replace '#deadwood-reblooms-coin-survey'>>
+            <<lanSwitch 'Winter sets your copy beside a harbour map. “They marked the berth as well as the cargo. I can place the landing now.” The museum pays you ' '温特把描本放到一张港口图旁。“他们连泊位都记了下来。现在能把船靠岸的地方标出来了。”博物馆付给你 '>><<printmoney 3000>><<lanSwitch ' for the record.' '作为报酬。'>>
+          <</replace>><</if>>
+        <</if>>
+      <</lanLink>>
+    </div><br>
   <</if>>
   <<if !_coin_cave.appraised and _coin_cave.coins gt 0>>
     <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Let Winter study the coins (0:15)', '让温特研究金币 (0:15)'] 'Deadwood Reblooms Coin Museum'>>

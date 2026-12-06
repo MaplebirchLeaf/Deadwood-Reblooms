@@ -63,14 +63,10 @@
           <</language>>
         <</if>>
       </li>
-    <<elseif $Finance.company.office and !$Finance.company.contract>>
-      <li>
-        <<if $Finance.company.completed gte maplebirch.get('Finance').company.terms.partner_contracts>>
-          <<lanSwitch 'You’ve settled enough supply orders to talk about closer cooperation. Head back to your office to set up a meeting with Avery.' '货款已经结清得差不多了，可以找艾弗里谈更深一步的合作。回办公室约见面就行。'>>
-        <<else>>
-          <<lanSwitch 'Supply orders can be arranged from your office. Settle three company orders first before pushing for deeper cooperation.' '可以在办公室接供货订单，先结清三笔公司的单子，再谈进一步合作。'>>
-        <</if>>
-      </li>
+    <</if>>
+    <<set _programme to $Finance.company.operations.programme, _remaining to _programme?.legs.filter(leg => leg.stage === 'production').length>>
+    <<if _remaining>>
+      <li><<lanSwitch 'Joint supply order · factory deliveries outstanding: ' '联合供货单 · 待交货厂房：'>><<= _remaining>> / <<= _programme.legs.length>> · <<deadwood-reblooms-finance-date _programme.deadline>></li>
     <</if>>
     <<if maplebirch.get('Finance').company.staff.arrears gt 0>>
       <li class='red'><<lanSwitch 'Unpaid staff wages: ' '职员欠薪：'>><<printmoney `maplebirch.get('Finance').company.staff.arrears`>> · <<lanSwitch 'Unpaid staff have suspended their services. Settle wages at your office.' '欠薪职员已暂停工作，请到办公室结清工资。'>></li>
@@ -85,14 +81,13 @@
     <li><<lanSwitch 'If you’re willing to talk about it, you could ask Jordan what happened to you.' '如果信得过约旦，不妨把你身上的变化告诉对方。'>></li>
   <<elseif !_ascension_state.ascended and _ascension_state.prepared_day gte 0 and !$avery_fate>>
     <li>
-      <<language>>
-        <<option 'EN'>>
-          Avery agreed to pass your request to Harper. From the following day, if your business position still carries weight, you can raise it before entering the lift at the blood-moon gathering.
-          The outcome remains uncertain.
-        <<option 'CN'>>
-          艾弗里答应把你的要求交给哈珀。从明天起，只要你在生意上还有足够分量，就可以在血月聚会进电梯前把条件提出来。
-          最后能不能成还不好说。
-      <</language>>
+      <<if _ascension.cursed>>
+        <<lanSwitch 'Before the ceremony, settle the debt you brought back from the cavern.' '仪式之前，先了结从洞窟里带出来的旧债。'>>
+      <<elseif !_ascension.backing>>
+        <<lanSwitch 'Avery is only willing to speak for you while your factories are running and you still control the company.' '三间厂都要照常运作，你也得握着控股权，艾弗里才肯为你开口。'>>
+      <<else>>
+        <<lanSwitch 'Avery agreed to speak to Harper. You can ask what came of it before taking the lift at the blood-moon gathering.' '艾弗里答应去找哈珀。等到血月聚会，进电梯之前可以问问结果。'>>
+      <</if>>
     </li>
   <</if>>
 <</widget>>

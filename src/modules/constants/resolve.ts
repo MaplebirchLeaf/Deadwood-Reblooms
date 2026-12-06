@@ -16,7 +16,7 @@ export interface NutritionState {
 export interface ResolveState {
   sanity: number;
   mood: number;
-  recovery: { day: number; spent: number };
+  recovery: { day: number; spent: number; shaken: boolean; comebacks: number };
   cooldown_until: number;
   mirror: boolean;
   insight: number;

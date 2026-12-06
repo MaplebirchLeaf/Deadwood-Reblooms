@@ -11,11 +11,4 @@ export default function CompanyAscension(maplebirch: typeof window.maplebirch): 
     { widget: [-1, 'deadwood-reblooms-ascension-audience-link'], passage: 'Office Lobby' },
     { widget: [-1, 'deadwood-reblooms-ascension-jordan-link'], passage: 'Temple Jordan' }
   );
-  maplebirch.tool.patch.traits.add({
-    title: 'Special Traits',
-    name: () => maplebirch.t('deadwood-reblooms:finance:trait:ascended:name'),
-    colour: 'sub',
-    has: () => !!V.Finance?.company && maplebirch.get('Finance')!.company.ascension.active,
-    text: () => maplebirch.t('deadwood-reblooms:finance:trait:ascended:text')
-  });
 }

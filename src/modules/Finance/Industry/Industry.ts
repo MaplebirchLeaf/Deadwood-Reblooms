@@ -7,7 +7,7 @@ import Laboratory, { type LaboratoryState, type DistributionState } from './Labo
 import type Finance from '../../Finance';
 import type { InsuranceCover } from '../Insurance/Insurance';
 
-type Product = 'packaging' | 'crates' | 'metalwork';
+export type Product = 'packaging' | 'crates' | 'metalwork';
 
 export interface Order {
   id: number;
@@ -154,7 +154,7 @@ export default class Industry {
     return Math.clamp(Math.floor((Number(V.fame?.business) || 0) / 400), 0, 5);
   }
 
-  private static dailyCost(state: FactoryState): number {
+  public static dailyCost(state: FactoryState): number {
     return (
       Math.ceil(state.workers * terms.wage * (state.rush ? 1.5 : 1)) +
       Math.round(terms.overhead * terms.sites[state.site].multiplier) +
@@ -164,7 +164,7 @@ export default class Industry {
     );
   }
 
-  private static capacity(state: FactoryState): number {
+  public static capacity(state: FactoryState): number {
     return state.workers < 2 || state.morale < 20 || state.wage_arrears > 0 || state.overhead_arrears > 0 || (state.issue && state.issue.type !== 'haul')
       ? 0
       : Math.floor(state.workers * (state.rush ? 1.5 : 1));
@@ -223,7 +223,7 @@ export default class Industry {
     const amount = Math.round(pounds * 100);
     if (!this.available || !this.state.owned || !Number.isSafeInteger(amount) || amount <= 0 || !this.finance.state.bank.debit_card) return false;
     if (withdraw) {
-      if (this.state.cash - this.finance.funding.restricted(this.state) < amount || !Number.isSafeInteger(this.finance.state.bank.balance + amount)) return false;
+      if (this.finance.company.board.listed || this.state.cash - this.finance.funding.restricted(this.state) < amount || !Number.isSafeInteger(this.finance.state.bank.balance + amount)) return false;
       this.state.cash -= amount;
       this.finance.creditBankPennies(amount);
     } else {
@@ -231,6 +231,21 @@ export default class Industry {
       this.state.cash += amount;
     }
     return true;
+  }
+
+  public reserve(state: FactoryState, days = 1, working = state.reserve): number {
+    const contract = this.finance.state.company.contract;
+    let refund = 0;
+    if (contract?.site === state.site) {
+      if (contract.stage === 'production') refund = contract.advance;
+      else if (contract.stage === 'invoice') refund = Math.max(0, -contract.due);
+    }
+    const costs = working + Industry.dailyCost(state) * days + state.wage_arrears + state.overhead_arrears + (state.issue?.cost ?? 0);
+    return Math.max(costs, this.finance.funding.restricted(state)) + refund;
+  }
+
+  public transferable(state: FactoryState): number {
+    return Math.max(0, state.cash - this.reserve(state));
   }
 
   public configure(workers: number, rush: boolean, automatic: boolean, reserve: number, maximum: number): boolean {
@@ -298,7 +313,7 @@ export default class Industry {
     return true;
   }
 
-  private accept(state: FactoryState, order: Order): void {
+  public accept(state: FactoryState, order: Order): void {
     state.cash -= order.materials;
     state.spent += order.materials;
     state.order = order;
@@ -322,6 +337,7 @@ export default class Industry {
     const payDay = companyInvoice ? contract.pay_day : day + (order.outcome === 'late' ? 7 : 2);
     const credit_cover = companyInvoice || order.customer === 'AVY' || order.customer === 'RDS' ? null : this.finance.insurance.record('credit', String(state.site), order.total, day, order.id);
     state.invoices.push({ order, pay_day: payDay, credit_cover });
+    this.finance.company.operations.orders.record(state, order, 'invoice');
     state.delivered++;
     if (!late) {
       const supplied = (state.supplied ??= {});
@@ -374,6 +390,7 @@ export default class Industry {
       state.cash -= penalty + refund;
       state.spent += penalty;
       this.finance.company.cancel(state, order);
+      this.finance.company.operations.orders.record(state, order, 'cancelled');
       this.finance.recognition.award('business', 'factory-cancellation', -3);
       this.report(state, { day: Math.floor(Time.days), event: 'cancelled', amount: order.materials, customer: order.customer });
       state.order = null;
@@ -389,18 +406,23 @@ export default class Industry {
     )
       return false;
     state.cash -= cost;
-    state.spent += cost;
     if (choice === 'arrears') {
-      state.wage_arrears = state.overhead_arrears = 0;
-      state.unpaid_days = 0;
-      state.morale = Math.clamp(state.morale + 8, 0, 100);
+      this.clearArrears(state);
     } else {
+      state.spent += cost;
       const cover = issue && accidentCover[issue.type];
       if (issue?.origin === 'routine' && cover) this.finance.insurance.claim(cover, String(state.site), issue.cover);
       if (issue?.type === 'injury') state.morale = Math.clamp(state.morale + 5, 0, 100);
       state.issue = null;
     }
     return true;
+  }
+
+  public clearArrears(state: FactoryState): void {
+    state.spent += state.wage_arrears + state.overhead_arrears;
+    state.wage_arrears = state.overhead_arrears = 0;
+    state.unpaid_days = 0;
+    state.morale = Math.clamp(state.morale + 8, 0, 100);
   }
 
   public secure(enabled: boolean): boolean {
@@ -413,6 +435,7 @@ export default class Industry {
 
   public liquidate(): boolean {
     const state = this.state;
+    const { board, operations } = this.finance.company;
     if (
       !this.available ||
       !this.open ||
@@ -424,14 +447,18 @@ export default class Industry {
       state.laboratory.batches.length > 0 ||
       state.laboratory.invoices.length > 0 ||
       this.finance.company.state.contract?.site === state.site ||
+      operations.orders.uses(state.site) ||
       this.finance.funding.restricted(state) > 0 ||
       this.saleProceeds < 0
     )
       return false;
     const proceeds = this.saleProceeds;
-    if (!Number.isSafeInteger(this.finance.state.bank.balance + proceeds)) return false;
+    const balance = board.listed ? operations.state.cash : this.finance.state.bank.balance;
+    if (!Number.isSafeInteger(balance + proceeds)) return false;
+    if (board.listed) board.dividends.start();
     state.spent += state.wage_arrears + state.overhead_arrears + state.workers * terms.wage * 3 + Math.ceil((state.order?.total ?? 0) * terms.risks.cancellation);
-    this.finance.creditBankPennies(proceeds);
+    if (board.listed) operations.state.cash += proceeds;
+    else this.finance.creditBankPennies(proceeds);
     this.finance.insurance.close('machine', String(state.site));
     this.finance.insurance.close('injury', String(state.site));
     this.finance.insurance.close('cargo', String(state.site));
@@ -522,6 +549,7 @@ export default class Industry {
         this.finance.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood First Factory Payment">>');
       }
       this.report(state, { day: current, event: order.outcome, amount: order.total, customer: order.customer, ...(insurance_paid > 0 ? { insurance_paid } : {}) });
+      this.finance.company.operations.orders.record(state, order, order.outcome === 'default' ? 'unpaid' : 'paid');
     }
     state.invoices = state.invoices.filter(item => item.pay_day > current);
     // 普通订单与加工间的到期货款都先到账，再支付今天的工资与厂房费用。

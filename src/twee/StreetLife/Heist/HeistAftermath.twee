@@ -69,7 +69,7 @@
         <!-- 安静撤离且彼此信任时，原有接应确实有用，不强行让每个人再被捕一次。 -->
         <<set _aftermath.wren to _aftermath_campaign.alarm is 0 and !_aftermath_work.state.identified and _aftermath_work.contacts.wrenTier gte 2 and !_aftermath_work.state.betrayed and !(_aftermath_campaign.team?.separated.includes('Wren') and !_aftermath_campaign.team.rejoined.includes('Wren')) and !(_aftermath_campaign.team?.injured.includes('Wren') and !_aftermath_campaign.team.aid.includes('Wren')) ? 'safe' : 'held'>>
         <<if $Romance?.dates?.wren?.together>>
-          <<if _aftermath_work.state.betrayed>><<run maplebirch.get('Romance')?.wren.changeTrust(-15)>><<elseif _aftermath.wren is 'safe'>><<run maplebirch.get('Romance')?.wren.changeTrust(8)>><</if>>
+          <<if _aftermath_work.state.betrayed>><<run maplebirch.get('Romance')?.wren.changeTrust(-15)>><<elseif _aftermath.wren is 'safe'>><<run maplebirch.get('Romance')?.wren.changeTrust(8, true)>><</if>>
         <</if>>
         <<set _aftermath.landry to _aftermath_campaign.alarm is 0 and !_aftermath_work.state.identified and _aftermath_work.contacts.landryTier gte 2 and !_aftermath_work.state.betrayed ? 'safe' : 'held'>>
         <<set _aftermath.stage to 2>><<run _aftermath.leads.pushUnique('meeting_day:' + (Math.floor(Time.days) + 1))>>
@@ -220,7 +220,7 @@
   <<if !_aftermath_active or _aftermath.stage gte 6>><<exit>><</if>>
   <<if !_aftermath.letter_read>><<exit>><</if>>
   <<if !_aftermath.leads.includes('pub')>>
-    <<lanSwitch 'Check the copies behind the bar at the smugglers’ pub, between 09:00 and 18:00.' '9:00 至 18:00，去走私者酒馆核对吧台后的副本。'>><br>
+    <<lanSwitch 'Check the copies behind the bar at the smugglers’ pub, between 09:00 and 18:00.' '9:00 至 18:00，去走私者酒吧核对吧台后的副本。'>><br>
   <<else>>
     <<for _after_person range [{key:'wren',name:['Wren', '伦恩']},{key:'landry',name:['Landry', '兰德里']}]>>
       <<lanSwitch `_after_person.name`>>：
@@ -252,7 +252,7 @@
     <<elseif _aftermath_campaign.gold.bars gt _aftermath_campaign.gold.sold>>
       <<deadwood-reblooms-heist-gold-journal>>
     <<else>>
-      <<lanSwitch 'Return to the smugglers’ pub to close the remaining arrangements.' '回走私者酒馆了结剩余的安排。'>><br>
+      <<lanSwitch 'Return to the smugglers’ pub to close the remaining arrangements.' '回走私者酒吧了结剩余的安排。'>><br>
     <</if>>
   <</if>>
 <</widget>>

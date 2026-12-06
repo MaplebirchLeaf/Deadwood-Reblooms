@@ -30,30 +30,6 @@ export default function School(maplebirch: typeof window.maplebirch): void {
     passage: ['School Front Courtyard', 'School Rear Courtyard', 'School Lockers']
   });
 
-  maplebirch.tool.patch.traits.add(
-    {
-      title: 'School Traits',
-      name: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:attendancePass:name'),
-      colour: 'green',
-      has: () => !!maplebirch.get('LifeSimulation') && V.LifeSimulation.school.attendance_exempt,
-      text: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:attendancePass:text')
-    },
-    {
-      title: 'School Traits',
-      name: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:prefect:name'),
-      colour: 'green',
-      has: () => !!maplebirch.get('LifeSimulation') && V.LifeSimulation.school.role === 'prefect',
-      text: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:prefect:text')
-    },
-    {
-      title: 'School Traits',
-      name: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:president:name'),
-      colour: 'green',
-      has: () => !!maplebirch.get('LifeSimulation') && V.LifeSimulation.school.role === 'president',
-      text: () => maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:president:text')
-    }
-  );
-
   // 教室先检查外衣是否缺失，再检查校服。让符合现行校规的穿着进入原版上课分支。
   const classroomDress = {
     src: '$worn.upper.type.includes("naked") and $worn.lower.type.includes("naked")',

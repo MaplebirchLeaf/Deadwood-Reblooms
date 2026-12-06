@@ -19,6 +19,7 @@ import Payment from './Finance/Banking/Payment';
 import Insurance, { type InsuranceState } from './Finance/Insurance/Insurance';
 import Medical from './Finance/Insurance/Medical';
 import bankingTerms from './Finance/Banking/Terms';
+import Briefing from './Finance/Briefing';
 
 export type FinanceResult =
   | 'ok'
@@ -164,6 +165,7 @@ class Finance extends Module {
   public readonly online = new Online(this);
   public readonly insurance = new Insurance(this);
   public readonly medical = new Medical(this);
+  public readonly briefing = new Briefing(this);
   public readonly realEstate: RealEstate;
 
   public constructor(core: typeof maplebirch) {
@@ -205,6 +207,7 @@ class Finance extends Module {
   public override preInit(): void {
     super.preInit();
     Achievements(this.core, 'Finance');
+    this.recognition.preInit();
     this.realEstate.preInit();
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-property-management', {
       action: () => this.advance(),
@@ -313,12 +316,12 @@ class Finance extends Module {
     if (Number.isSafeInteger(value) && value > 0) this.state.bank.balance += value;
   }
 
-  public collectBankPennies(amount: unknown): number {
+  public collectBankPennies(amount: unknown, reserveDay?: number): number {
     // 周期费用允许部分收取，调用方负责记录剩余欠款或房况损失。
     const value = Number(amount);
     if (!Number.isSafeInteger(value) || value <= 0) return 0;
     const bank = this.state.bank;
-    const paid = Math.clamp(bank.balance, 0, value);
+    const paid = Math.clamp(reserveDay === undefined ? bank.balance : this.spendable(bank, reserveDay), 0, value);
     bank.balance -= paid;
     return paid;
   }
@@ -495,6 +498,11 @@ class Finance extends Module {
 
   public static get day(): number {
     return Math.max(0, Math.floor(Number(Time.days) || 0));
+  }
+
+  /** 与柜台标出的日历日期一致，在午夜换日。 */
+  public static get calendarDay(): number {
+    return Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) - Math.floor(Time.startDate.timeStamp / TimeConstants.secondsPerDay);
   }
 
   private static isMerchantSource(source: unknown): boolean {

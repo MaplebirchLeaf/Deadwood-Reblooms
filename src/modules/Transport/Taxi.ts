@@ -57,6 +57,11 @@ export default class Taxi {
 
   public constructor(private readonly transport: Transport) {}
 
+  public fare(distance: number, { rate = terms.distance_fare, executive = false } = {}): number {
+    const night = Time.hour >= 20 || Time.hour < 6;
+    return Math.round((terms.base_fare + distance * rate) * (night ? terms.night_multiplier : 1) * (executive ? terms.luxury_multiplier : 1));
+  }
+
   public get state(): TaxiState {
     return this.transport.state.taxi;
   }
@@ -179,7 +184,6 @@ export default class Taxi {
       const from = request.from[rand.int(request.from.length - 1)];
       const to = request.to[rand.int(request.to.length - 1)];
       const distance = this.transport.catalog.distance(from, to)!;
-      const night = Time.hour >= 20 || Time.hour < 6;
       const events: PassengerEvent[] = ['quiet', 'anxious', 'talk', 'dispute'];
       const event = request.kind === 'pub' ? 'drunk' : ['shopping', 'group'].includes(request.kind) ? 'bags' : events[rand.int(events.length - 1)];
       this.state.offers.push({
@@ -189,7 +193,7 @@ export default class Taxi {
         to,
         people: request.people,
         cargo: request.cargo,
-        fare: Math.round((terms.base_fare + distance * terms.distance_fare) * (night ? terms.night_multiplier : 1) * (request.kind === 'appointment' ? terms.luxury_multiplier : 1)),
+        fare: this.fare(distance, { executive: request.kind === 'appointment' }),
         expires: this.now + terms.offer_minutes,
         event
       });

@@ -65,7 +65,7 @@ export default function Resolve(maplebirch: typeof window.maplebirch): void {
     widgetPassage: {
       Widgets: [
         {
-          // 在原版学习修正之后应用理智和药效，只结算一次正收益。
+          // 理智、饮食和药效只修正这次学习的正收益。
           src: '<<set V[$_subject + "_exam"] to Math.clamp(',
           applybefore: '<<if $_gain gt 0>><<set _resolve to maplebirch.get("Resolve")>><<set $_gain *= _resolve.learning * _resolve.medicine.focus>><</if>>',
           expected: 1

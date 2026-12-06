@@ -1,0 +1,66 @@
+:: Deadwood Reblooms Taxi Phone Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-app-cab'>>
+  <<set _transport to maplebirch.get('Transport')>>
+  <<if !_transport or !maplebirch.get('Equipment')?.phone.ready>><<exit>><</if>>
+  <h2><<lanSwitch 'Town Taxis' '出租车行'>></h2>
+  <<if _transport.taxi.active>>
+    <div class='deadwood-reblooms-phone-accounts'>
+      <<lanSwitch 'You are on shift. Check dispatch for your bookings.' '你还在出车。可以打开调度台查看订单。'>><br>
+      <<icon 'transport/dispatch-radio.png'>><<lanLink ['Open dispatch', '打开调度台']>>
+        <<if maplebirch.get('Transport')?.taxi.resume()>>
+          <<goto 'Deadwood Reblooms Transport Taxi Dispatch'>>
+        <<else>>
+          <<replace '#deadwood-reblooms-cab-status'>><<lanSwitch 'Return to your working vehicle first.' '先回到你的营运车辆旁。'>><</replace>>
+        <</if>>
+      <</lanLink>>
+      <div id='deadwood-reblooms-cab-status' role='status'></div>
+    </div>
+    <<exit>>
+  <</if>>
+  <<set _cab to _transport.cab, _cab_pickup to _cab.pickup>>
+  <<if !_cab_pickup>>
+    <div class='deadwood-reblooms-phone-accounts'><<lanSwitch 'Find a road where a taxi can stop.' '到出租车能停靠的路边再叫车。'>></div>
+    <<exit>>
+  <</if>>
+  <<set _cab_source to $passage, _cab_time to Time.date.timeStamp, _cab_company to false>>
+  <<set _cab_routes to _cab.routes(_cab_pickup), _cab_funds to _cab.funds>>
+  <div class='deadwood-reblooms-phone-accounts'>
+    <<lanSwitch 'Pick-up: ' '上车点：'>><<= _transport.catalog.name(_cab_pickup.id)>>
+    <<if _cab_funds.company gt 0>>
+      <div onchange="Dynamic.render('deadwood-reblooms-cab-routes')">
+        <label><<checkbox '_cab_company' false true>> <<lanSwitch 'Charge the company' '记公司账'>></label>
+      </div>
+    <</if>>
+    <div id='deadwood-reblooms-cab-status' role='status'></div>
+    <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-cab-routes'>>
+      <<set _cab_budget to _cab_company ? _cab_funds.company : _cab_funds.personal>>
+      <<for _cab_ride range _cab_routes>>
+        <div>
+          <<if _cab_budget lt _cab_ride.fare>>
+            <span class='grey'><<= _cab_ride.name>></span>
+          <<else>>
+            <<capture _cab_pickup _cab_source _cab_time _cab_ride _cab_company>>
+              <<link _cab_ride.name>>
+                <<if $passage isnot _cab_source or Time.date.timeStamp isnot _cab_time or _cab_boarding>><<exit>><</if>>
+                <<set _cab_boarding to true, _cab_booking to _cab.book(_cab_ride.id, _cab_ride.fare, _cab_pickup.id, _cab_company)>>
+                <<if _cab_booking>>
+                  <<set _cab_eta to _cab_time + _cab_booking.minutes * TimeConstants.secondsPerMinute>>
+                  <<pass _cab_booking.minutes>>
+                  <<set _cab_target to Time.date.timeStamp >= _cab_eta && !$nextPassage && !$nextPassageCheck && !$eventforced && !$combat && !$possessed ? _cab.arrive(_cab_booking.id, _cab_booking.passage) : _cab_source>>
+                  <<deadwood-reblooms-passage-after-action _cab_source _cab_target>>
+                <<else>>
+                  <<unset _cab_boarding>>
+                  <<replace '#deadwood-reblooms-cab-status'>><<lanSwitch 'That fare is no longer available.' '这趟车现在叫不了了。'>><</replace>>
+                <</if>>
+              <</link>>
+            <</capture>>
+          <</if>> - <<printmoney _cab_ride.fare>>
+        </div>
+      <</for>>
+      <<if _cab_routes.length and !_cab_routes.some(ride => ride.fare <= _cab_budget)>>
+        <<lanSwitch 'Insufficient funds.' '余额不足。'>>
+      <</if>>
+    <</deadwood-reblooms-dynamicblock>>
+  </div>
+<</widget>>

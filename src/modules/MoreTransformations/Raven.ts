@@ -257,33 +257,6 @@ class Raven extends Transformation {
   }
 
   protected override extend(maplebirch: MaplebirchCore): void {
-    maplebirch.tool.patch.traits.add(
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:ravenFeathers:name'),
-        colour: 'black',
-        has: () => {
-          const feathers = V.transformationParts?.traits?.ravenFeathers;
-          return typeof feathers === 'string' && isPartEnabled(feathers);
-        },
-        text: () => maplebirch.t('deadwood-reblooms:Traits:ravenFeathers:text')
-      },
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:raven:gender'),
-        colour: 'black',
-        has: () => (V.maplebirch?.transformation?.raven?.level ?? 0) >= 6,
-        text: () => maplebirch.t('deadwood-reblooms:Traits:raven:text')
-      },
-      {
-        title: 'Transformation Traits',
-        name: () => maplebirch.t('deadwood-reblooms:Traits:ominousVoice:name'),
-        colour: 'black',
-        has: () => this.omen,
-        text: () => maplebirch.t('deadwood-reblooms:Traits:ominousVoice:text')
-      }
-    );
-
     // 原版以 hitstat 标记击打。只匹配同一行的疼痛结算，排除颈部束缚与窒息。
     const impact = /<<violence ([1-9]\d*)>>(?=(?:(?!<<violence|<<bruise neck>>)[^\r\n])*<<hitstat>>)/g;
     const armour = "`maplebirch.get('MoreTransformations').Raven.armour`";

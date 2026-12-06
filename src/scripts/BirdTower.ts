@@ -14,14 +14,6 @@ export default function BirdTowerScript(maplebirch: typeof window.maplebirch): v
   });
   if (!maplebirch.get('BirdTower')) return;
 
-  maplebirch.tool.patch.traits.add({
-    title: 'Special Traits',
-    name: () => maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:name'),
-    colour: 'green',
-    has: () => V.BirdTower?.seen?.subadult === true && V.BirdTower.seen.immature === true,
-    text: () => maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:text')
-  });
-
   // 补丁随模块启用，长叙事放在对应的 Twee widget 中。
   maplebirch.tool.inject({
     widgetPassage: {

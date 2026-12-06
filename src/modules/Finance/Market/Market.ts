@@ -28,7 +28,7 @@ export default class Market {
     const finance = ((setup.DeadwoodReblooms ??= {}).finance ??= {});
     const securities = (finance.securities ??= this.loadCatalog());
     const prices = V.Finance?.market?.prices;
-    return securities.filter(({ symbol }) => {
+    const available = securities.filter(({ symbol }) => {
       if ((prices?.[symbol] ?? 0) > 0) return true;
       if (symbol === 'ALF') return Number(V.farm_stage) >= 7;
       if (symbol === 'RDS') return this.robin?.shop === true;
@@ -36,6 +36,13 @@ export default class Market {
       if (symbol === 'HSG') return !!this.finance.core.get('Transport');
       return true;
     });
+    const own = V.Finance?.company?.board && this.finance.company.board.security;
+    return own ? [...available, own] : available;
+  }
+
+  public label(security: Security | string): string {
+    const item = typeof security === 'string' ? this.catalog.find(entry => entry.symbol === security) : security;
+    return item?.issuer ? item.name : this.finance.core.t(item?.name ?? `deadwood-reblooms:finance:security:${security}`);
   }
 
   public portfolio(day = Finance.day): Portfolio {
@@ -46,7 +53,7 @@ export default class Market {
   public pledgeLimit(symbol: string, shares: number, portfolio = this.portfolio()): number {
     if (!Number.isSafeInteger(shares) || shares <= 0 || ['ALF', 'RDS'].includes(symbol) || portfolio.check(symbol, shares) !== 'ok') return 0;
     const value = portfolio.state.market.prices[symbol] * shares;
-    return Number.isSafeInteger(value) ? Math.max(0, Math.floor((value - this.fee(value)) / 2)) : 0;
+    return Number.isSafeInteger(value) ? Math.max(0, Math.floor((value - this.fee(value, true)) / 2)) : 0;
   }
 
   public realisePledge(debt: number, day: number): number {
@@ -62,7 +69,7 @@ export default class Market {
     const gross = Math.max(debt + terms.minimum_fee, Math.ceil(debt / (1 - terms.fee_rate)));
     const shares = Math.min(pledge.shares, Math.ceil(gross / price));
     const cash = brokerage.cash;
-    if (this.sellAt(pledge.symbol, shares, price, this.portfolio(day), shares) !== 'ok') return 0;
+    if (this.sellAt(pledge.symbol, shares, price, this.portfolio(day), shares, true) !== 'ok') return 0;
     const paid = Math.min(debt, brokerage.cash - cash);
     brokerage.cash -= paid;
     return paid;
@@ -178,8 +185,11 @@ export default class Market {
     this.state.market.seed = Securities.generate();
   }
 
-  public fee(value: number): number {
-    return Math.max(terms.minimum_fee, Math.ceil(value * terms.fee_rate));
+  public fee(value: number, standard = false): number {
+    // 限价买单在较低价位成交时，费用也必须随成交额下降。
+    const block = terms.executive_block;
+    const discount = !standard && this.finance.company.executive ? Math.max(0, value - block.threshold) * block.discount : 0;
+    return Math.max(terms.minimum_fee, Math.ceil((value - discount) * terms.fee_rate));
   }
 
   public maxBuy(symbol: string): number {
@@ -188,10 +198,15 @@ export default class Market {
     const price = this.state.market.prices[symbol];
     if (!price || available <= 0) return 0;
     const cash = this.state.brokerage.cash;
-    let shares = Math.clamp(Math.floor((cash - terms.minimum_fee) / price), 0, available);
-    shares = Math.min(shares, Math.floor(cash / (price * (1 + terms.fee_rate))));
-    while (shares > 0 && price * shares + this.fee(price * shares) > cash) shares--;
-    return shares;
+    let lower = 0;
+    let upper = Math.clamp(Math.floor((cash - terms.minimum_fee) / price), 0, available);
+    while (lower < upper) {
+      const shares = lower + Math.ceil((upper - lower) / 2);
+      const value = price * shares;
+      if (value + this.fee(value) <= cash) lower = shares;
+      else upper = shares - 1;
+    }
+    return lower;
   }
 
   private buyAt(symbol: string, shares: number, price: number, day: number, reserve?: number): FinanceResult {
@@ -207,12 +222,12 @@ export default class Market {
     return 'ok';
   }
 
-  private sellAt(symbol: string, shares: number, price: number, portfolio: Portfolio, release = 0): SellResult {
+  private sellAt(symbol: string, shares: number, price: number, portfolio: Portfolio, release = 0, liquidation = false): SellResult {
     const result = portfolio.check(symbol, shares, release);
     if (result !== 'ok') return result;
     const { brokerage } = portfolio.state;
     const value = price * shares;
-    const net = value - this.fee(value);
+    const net = value - this.fee(value, liquidation);
     const cost = Math.round((brokerage.costs[symbol] ?? 0) * (shares / brokerage.holdings[symbol]));
     if (net < 0 || ![value, brokerage.cash + net, brokerage.realised + net - cost].every(Number.isSafeInteger)) return 'invalid-amount';
     brokerage.holdings[symbol] -= shares;

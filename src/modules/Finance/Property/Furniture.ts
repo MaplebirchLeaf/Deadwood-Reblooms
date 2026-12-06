@@ -7,11 +7,31 @@ type PaperKind = 'poster' | 'wallpaper';
 export type FurnitureKind = PaperKind | 'bed' | 'table' | 'chair' | 'desk' | 'wardrobe' | 'decoration' | 'windowsill';
 type FurnitureItem = { id: string; name: string; nameCap: string; cost: number; type: string[]; category: string[]; iconFile: string; description?: string; showCheck?: string; tier?: number };
 
+interface Room {
+  EN: string;
+  CN: string;
+  kinds: FurnitureKind[];
+}
+
+const rooms = {
+  bedroom: { EN: 'Bedroom', CN: '主卧', kinds: ['bed', 'wardrobe', 'decoration', 'windowsill', 'poster', 'wallpaper'] },
+  sitting: { EN: 'Sitting room', CN: '起居室', kinds: ['table', 'chair', 'decoration', 'wallpaper'] },
+  study: { EN: 'Study', CN: '书房', kinds: ['desk', 'chair', 'decoration', 'windowsill'] },
+  guest: { EN: 'Guest room', CN: '客房', kinds: ['bed', 'wardrobe', 'chair'] },
+  reception: { EN: 'Dining room', CN: '餐室', kinds: ['table', 'chair', 'decoration', 'wallpaper'] },
+  outdoor: { EN: 'Outside', CN: '屋外', kinds: ['table', 'chair', 'decoration'] }
+} satisfies Record<string, Room>;
+
+export type FurnitureRoom = keyof typeof rooms;
+type Hanging = { design: string; custom: boolean };
+type RoomFurniture = Partial<Record<Exclude<FurnitureKind, PaperKind>, string> & Record<PaperKind, Hanging>>;
+
 export interface FurnitureState {
   bed_id: string | null;
   wardrobe_id: string | null;
   furnishings?: Partial<Record<FurnitureKind, string>>;
-  paperhangings?: Partial<Record<PaperKind, { design: string; custom: boolean }>>;
+  paperhangings?: Partial<Record<PaperKind, Hanging>>;
+  room_furnishings?: Partial<Record<FurnitureRoom, RoomFurniture>>;
 }
 
 export default class PropertyFurniture {
@@ -32,12 +52,28 @@ export default class PropertyFurniture {
     return result;
   }
 
-  public get(id: string, kind: FurnitureKind): FurnitureItem | null {
+  public rooms(id: string): (Room & { id: FurnitureRoom })[] {
+    const property = this.estate.config(id);
+    if (!property) return [];
+    const upgrades = this.estate.state.management[id]?.upgrades ?? [];
+    const has = (room: string) => property.extensions.some(extension => extension.id === room && (extension.cost === 0 || upgrades.includes(extension.id)));
+    const available = { bedroom: true, sitting: true, study: !!property.rooms.desk || has('study'), guest: !!property.rooms.guest, reception: has('reception'), outdoor: true };
+    return (Object.keys(rooms) as FurnitureRoom[]).filter(room => available[room]).map(room => ({ id: room, ...rooms[room] }));
+  }
+
+  private legacyRoom(id: string, kind: FurnitureKind): FurnitureRoom {
+    if (kind === 'desk' || (kind === 'chair' && this.rooms(id).some(room => room.id === 'study'))) return 'study';
+    if (kind === 'table' || kind === 'chair') return 'sitting';
+    return 'bedroom';
+  }
+
+  public get(id: string, kind: FurnitureKind, room = this.legacyRoom(id, kind)): FurnitureItem | null {
     const property = this.estate.config(id);
     if (!property) return null;
     const state = this.estate.managementFor(id);
+    const legacy = room === this.legacyRoom(id, kind);
     if (kind === 'poster' || kind === 'wallpaper') {
-      const hanging = state.paperhangings?.[kind];
+      const hanging = state.room_furnishings?.[room]?.[kind] ?? (legacy ? state.paperhangings?.[kind] : undefined);
       const template = window.Furniture.get(kind, true);
       if (!hanging || !template) return null;
       const label = !hanging.custom ? (paperhangings[kind] as Record<string, { EN: string; CN: string }>)[hanging.design] : undefined;
@@ -50,9 +86,13 @@ export default class PropertyFurniture {
             : `wallpaper-${hanging.design.replaceAll(' ', '-')}`;
       return { ...template, id: hanging.custom ? 'custom' : hanging.design, name, nameCap: name, iconFile, description: undefined, category: [kind] };
     }
-    const desk = property.rooms.desk || property.extensions.some(extension => extension.id === 'study' && (extension.cost === 0 || state.upgrades.includes(extension.id)));
-    const installed =
-      state.furnishings?.[kind] ?? (kind === 'bed' ? (state.bed_id ?? property.bed_id) : kind === 'wardrobe' ? (state.wardrobe_id ?? property.wardrobe_id) : kind === 'desk' && desk ? 'desk' : null);
+    let installed = state.room_furnishings?.[room]?.[kind];
+    if (!installed && legacy) {
+      installed = state.furnishings?.[kind];
+      if (!installed && kind === 'bed') installed = state.bed_id ?? property.bed_id;
+      if (!installed && kind === 'wardrobe') installed = state.wardrobe_id ?? property.wardrobe_id;
+      if (!installed && kind === 'desk' && this.rooms(id).some(entry => entry.id === 'study')) installed = 'desk';
+    }
     if (!installed) return null;
     const item = window.Furniture.get(installed, true);
     return item ? { ...this.translate(installed, item as FurnitureItem), id: installed, category: [] } : null;
@@ -63,17 +103,16 @@ export default class PropertyFurniture {
     if (!property || !this.estate.owns(id)) return false;
     const kinds: FurnitureKind[] = ['bed', 'wardrobe', 'table', 'chair', 'decoration'];
     if (this.get(id, 'desk')) kinds.push('desk');
-    return kinds.every(kind => this.get(id, kind) !== null);
+    return kinds.every(kind => this.get(id, kind) !== null || (kind === 'chair' && this.get(id, kind, 'sitting') !== null));
   }
 
   public doubleBed(id: string): boolean {
     return this.get(id, 'bed')?.type.includes('double') === true;
   }
 
-  public offers(id: string, kind: FurnitureKind): { id: string; item: FurnitureItem; cost: number }[] {
-    const property = this.estate.config(id);
-    if (!property || (kind === 'desk' && !this.get(id, 'desk'))) return [];
-    const current = this.get(id, kind);
+  public offers(id: string, kind: FurnitureKind, room = this.legacyRoom(id, kind)): { id: string; item: FurnitureItem; cost: number }[] {
+    if (!this.rooms(id).some(entry => entry.id === room && entry.kinds.includes(kind))) return [];
+    const current = this.get(id, kind, room);
     if (kind === 'poster' || kind === 'wallpaper') {
       const template = window.Furniture.get(kind, true);
       if (!template) return [];
@@ -117,11 +156,12 @@ export default class PropertyFurniture {
       .map(([key, item]) => ({ id: key, item: this.translate(key, item), cost: window.Furniture.setPrice(item.cost) }));
   }
 
-  public install(id: string, kind: FurnitureKind, itemId: string, design?: string): boolean {
-    if (!this.estate.owns(id) || this.estate.managementFor(id).rented || this.estate.isFrozen(id)) return false;
-    const offer = this.offers(id, kind).find(item => item.id === itemId);
+  public install(id: string, kind: FurnitureKind, itemId: string, design?: string, room = this.legacyRoom(id, kind)): boolean {
+    if (!this.estate.canVisit(id)) return false;
+    const offer = this.offers(id, kind, room).find(item => item.id === itemId);
     if (!offer || !this.finance.canPay(offer.cost, 'furniture')) return false;
     const management = this.estate.managementFor(id);
+    const placement = ((management.room_furnishings ??= {})[room] ??= {});
     if (kind === 'poster' || kind === 'wallpaper') {
       const custom = itemId === 'custom';
       const name = custom
@@ -131,15 +171,10 @@ export default class PropertyFurniture {
             .replaceAll('[', '&#91;')
             .replaceAll(']', '&#93;')
         : itemId;
-      management.paperhangings ??= {};
-      management.paperhangings[kind] = { design: name, custom };
+      placement[kind] = { design: name, custom };
       return true;
     }
-    management.furnishings ??= {};
-    management.furnishings[kind] = itemId;
-    if (kind === 'bed') management.bed_id = itemId;
-    if (kind === 'wardrobe') management.wardrobe_id = itemId;
-    // 家具目录的默认目标只有原版住所，自购房的安装状态独立存档。
+    placement[kind] = itemId;
     return true;
   }
 

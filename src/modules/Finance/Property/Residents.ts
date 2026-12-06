@@ -1,3 +1,4 @@
+import Wren from '../../Romance/Wren';
 import type { LocalizedText, Property } from './Catalog';
 import type RealEstate from './RealEstate';
 import Profiles, { type HouseholdProfile, type ResidentProfile } from './Residents/Profiles';
@@ -22,14 +23,13 @@ export default class Residents {
 
   /** 地址偏好也适用于房屋被收回后的安置。 */
   private fits(name: string, id: string): boolean {
-    if (this.estate.rural.home(id)) return this.config.rural[name]?.homes[0] === id;
-    const profile = this.config.town[name];
-    return !!profile && (!profile.homes || profile.homes.includes(id));
+    const profile = this.config.town[name] ?? this.config.rural[name];
+    return !!profile && (profile.homes?.includes(id) ?? !this.estate.rural.home(id));
   }
 
   public allows(id: string, name?: string): boolean {
     const management = this.estate.state.management[id];
-    return this.estate.owns(id) && !this.estate.isFrozen(id) && !management?.rented && management?.auction_day == null && (!name || this.fits(name, id));
+    return this.estate.canVisit(id) && management?.auction_day == null && (!name || this.fits(name, id));
   }
 
   public members(id: string): string[] {
@@ -50,6 +50,7 @@ export default class Residents {
   public available(name: string): boolean {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
+    if (name === 'Wren') return npc.state === 'active' && !this.core.get('StreetLife')?.heist.wrenAway;
     if (name === 'Robin') return !V.robinmissing && V.robin.timer.hurt === 0 && (!this.core.get('Romance') || V.Romance?.robin?.asylum?.status !== 'admitted');
     return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
   }
@@ -93,8 +94,10 @@ export default class Residents {
           return this.sydneyNight;
         case 'Mason':
           return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
-        case 'Wren':
-          return C.npc.Wren.state === 'active' && V.location !== 'prison' && !((Time.weekDay === 1 || Time.weekDay === 7) && Time.dayState === 'dusk') && (Time.hour >= 22 || Time.hour < 7);
+        case 'Wren': {
+          const shift = Wren.shift(this.core, id);
+          return shift === 'home' || shift === 'sluice';
+        }
         case 'Avery':
           return (
             C.npc.Avery.state === 'active' &&
@@ -163,6 +166,7 @@ export default class Residents {
   public offer(name: string, id: string): { result: Invitation; refused_by: string | null } | undefined {
     const home = this.estate.config(id);
     if (!home || !V.Finance?.real_estate || !this.allows(id, name) || !this.partner(name)) return;
+    if (name === 'Wren' && !this.available(name)) return;
     const guest = this.config.rural[name];
     const names = this.members(id);
     if (names.includes(name) || (guest && !this.estate.rural.canAsk(guest))) return;
@@ -200,11 +204,11 @@ export default class Residents {
   }
 
   public relocate(id: string): Property | undefined {
-    const displaced = this.members(id);
+    const displaced = this.members(id).filter(name => !this.config.rural[name]);
     const { residents } = this.estate.state;
     residents[id] = [];
     this.estate.managementFor(id).sharing = [];
-    if (!displaced.length || this.estate.rural.home(id)) return;
+    if (!displaced.length) return;
     const destination = this.estate.properties.find(
       home =>
         home.id !== id &&

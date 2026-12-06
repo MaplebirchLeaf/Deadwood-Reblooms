@@ -1,36 +1,55 @@
+:: Deadwood Reblooms Forest Lake Manor Widgets [widget]
+<<widget 'deadwood-reblooms-lakeside-walk'>>
+  <<set _lake_from to $passage, _lake_to to _args[1], _lake_minutes to _args[2], _lake_entering to _lake_to is 'Deadwood Reblooms Property Home'>>
+  <<capture _lake_from _lake_to _lake_minutes _lake_entering>>
+    <<lanLink _args[0]>>
+      <<if $passage isnot _lake_from or _lake_walking or $combat or $possessed or $eventforced or $statFreeze or $frozenValues or $replayScene>><<exit>><</if>>
+      <<set _lake_walking to true, _lake_destination to _lake_to, _lake_estate to maplebirch.get('Finance')?.realEstate>>
+      <<if !$nextPassage and !$nextPassageCheck and (!_lake_entering or _lake_estate?.canVisit('lakeside'))>>
+        <<set _lake_arrival to Time.date.timeStamp + _lake_minutes * TimeConstants.secondsPerMinute>><<pass _lake_minutes>>
+        <<if $passage isnot _lake_from or maplebirch.passage.title isnot _lake_from>><<exit>><</if>>
+        <<if !$nextPassage and ($nextPassageCheck or $combat or $possessed or $eventforced or Time.date.timeStamp lt _lake_arrival
+          or (_lake_entering and !maplebirch.get('Finance')?.realEstate.visit('lakeside')))>>
+          <<set _lake_destination to _lake_from>>
+        <</if>>
+      <<elseif !$nextPassage>>
+        <<set _lake_destination to _lake_from>>
+      <</if>>
+      <<deadwood-reblooms-passage-after-action _lake_from _lake_destination>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
 :: Deadwood Reblooms Forest Lake Manor Path
-<<if !$nextPassage and !$nextPassageCheck and !$combat and !$foresthunt>>
-  <<icon 'property/home-lakeside.png'>><<lanLink ['Follow the shore to Forest Lake Manor (0:03)', '沿湖岸去森林湖庄园 (0:03)']>>
-    <<if $passage is 'Lake Shore' and !$nextPassage and !$nextPassageCheck>>
-      <<pass 3>><<if $passage is 'Lake Shore' and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Forest Lake Manor'>><</if>>
-    <</if>>
-  <</lanLink>><br>
+<<if !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
+  <<icon 'property/lakeside-jetty.png'>><<deadwood-reblooms-lakeside-walk `['Manor path (0:03)', '庄园小径 (0:03)']` 'Deadwood Reblooms Forest Lake Manor' 3>><br>
 <</if>>
 
 :: Deadwood Reblooms Forest Lake Manor
-<<location 'deadwood_forest_lake_manor'>><<effects>>
+<<location `maplebirch.get('LifeSimulation') ? 'deadwood_forest_lake_manor' : 'lake'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
-<<if $wraith?.state and !$possessed and !$wraithSkip and Time.isBloodMoon()>>
-  <<if $wraith.hunt gte 10 and ($foresthunt gte 10 or npcCanHunt('Ivory Wraith'))>>
-    <<lanSwitch 'Pale fingers curl over the edge of the jetty. The boards groan under your feet.' '几根苍白的手指扣住了栈桥边缘。你脚下的木板吱呀一响。'>><br><br>
-    <<getouticon>><<lanLink ['Scramble back to the shore', '赶紧退回湖岸'] 'Lake Shore'>><</lanLink>><<exit>>
-  <</if>>
-  <span class='red'><<lanSwitch 'Red moonlight catches on the posts. A ringing starts in your ears.' '桥桩上浮着一层暗红的月光。你耳朵里嗡嗡作响。'>></span><br><br>
-<</if>>
+<<lanSwitch 'The path follows the bank to an iron gate. A wooden jetty branches off just outside it.' '小径沿着湖岸通到铁门前。门外伸出去一座木栈桥。'>><br><br>
 <<set _lake_estate to maplebirch.get('Finance')?.realEstate>>
 <<if _lake_estate?.canVisit('lakeside')>>
-  <<lanSwitch 'Your key fits the iron gate. The jetty is just outside it.' '你的钥匙能打开这扇铁门。木栈桥就在门外。'>><br><br>
-  <<deadwood-reblooms-property-street 'lakeside'>>
+  <<icon 'property/home-lakeside.png'>><<deadwood-reblooms-lakeside-walk `['Unlock the gate and go home (0:02)', '开门回家 (0:02)']` 'Deadwood Reblooms Property Home' 2>><br><br>
+<<elseif _lake_estate?.owns('lakeside') and _lake_estate.restoring('lakeside')>>
+  <<lanSwitch 'Scaffolding stands against the house. The gate is chained shut.' '屋外架着脚手架，铁门还挂着链锁。'>><br><br>
 <<else>>
-  <<lanSwitch 'The iron gate is chained shut. A plate on it reads “Forest Lake Manor”. Through the firs you can just see the red roof. The jetty is on this side of the gate.' '铁门上缠着链条，门牌上写着“森林湖庄园”。冷杉后面露出一角红屋顶。木栈桥就在门外。'>><br><br>
+  <<lanSwitch 'The iron gate is shut. A plate on it reads “Forest Lake Manor”. Through the firs you can just see the red roof.' '铁门紧闭，门牌上写着“森林湖庄园”。冷杉后面露出一角红屋顶。'>><br><br>
 <</if>>
-<<if Weather.isFrozen('lake')>>
+<<set _lake_red to $wraith?.state and !$possessed and !$wraithSkip and Time.isBloodMoon()>>
+<<set _lake_jetty_danger to _lake_red and $wraith.hunt gte 10 and ($foresthunt gte 10 or npcCanHunt('Ivory Wraith'))>>
+<<if _lake_jetty_danger>>
+  <span class='red'><<lanSwitch 'Pale fingers curl over the edge of the jetty. You stay on the path.' '几根苍白的手指扣住了栈桥边缘。你留在小径上。'>></span>
+<<elseif _lake_red>>
+  <span class='red'><<lanSwitch 'Red moonlight catches on the posts. A ringing starts in your ears.' '桥桩上浮着一层暗红的月光。你耳朵里嗡嗡作响。'>></span>
+<<elseif Weather.isFrozen('lake')>>
   <<lanSwitch 'Ice has caught around the posts. A dry reed sticks out at an angle, its tip shaking in the wind.' '薄冰围住了桥桩。一根斜插在冰里的枯苇还露着梢，被风吹得直颤。'>>
 <<else>>
-  <<lanSwitch 'A loose board dips under your foot. Water laps at the step below.' '脚底那块木板往下一沉。湖水一下一下地拍着底下的台阶。'>>
+  <<lanSwitch 'A loose board rocks on the jetty. Water laps at the step below.' '一块松动的木板在栈桥上轻晃。湖水一下一下拍着底下的台阶。'>>
 <</if>><br><br>
 <<set _lake_night to Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay)>>
-<<if Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
+<<if maplebirch.get('LifeSimulation') and !_lake_jetty_danger and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
   <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:05)', '去栈桥尽头听一会儿 (0:05)']>>
     <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night and !$nextPassage and !$nextPassageCheck>>
       <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 5>>
@@ -38,7 +57,9 @@
         <<set _wraithEvent to false>>
         <<if $wraith?.state and !$possessed and !$wraithSkip>><<rngWraith 1 'night'>><</if>>
         <<if _wraithEvent>>
-          <<trauma `$wraith.state is 'active' ? 3 : 6`>><<goto 'Deadwood Reblooms Forest Lake Manor Reflection'>>
+          <<trauma `$wraith.state is 'active' ? 3 : 6`>>
+          <<if maplebirch.get('Resolve') and Time.isBloodMoon()>><<dread 60>><<sanity -8>><</if>>
+          <<goto 'Deadwood Reblooms Forest Lake Manor Reflection'>>
         <<else>>
           <<set $phase to maplebirch.get('DeadwoodReblooms').random.roll(1, 3)>>
           <<switch $phase>><<case 1>><<money 300>><<case 2>><<awareness 1>><<default>><<stress -3>><</switch>>
@@ -48,7 +69,7 @@
     <</if>>
   <</lanLink>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Back to the lakeshore (0:03)', '沿原路回湖岸 (0:03)'] 'Lake Shore'>><<pass 3>><<location 'lake'>><</lanLink>>
+<<foresticon>><<deadwood-reblooms-lakeside-walk `['Back along the lakeside path (0:03)', '沿小径回湖岸 (0:03)']` 'Lake Shore' 3>><br>
 
 :: Deadwood Reblooms Forest Lake Manor Jetty
 <<location 'deadwood_forest_lake_manor'>><<effects>>

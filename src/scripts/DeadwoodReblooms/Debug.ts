@@ -18,7 +18,7 @@ const destinations = {
     ['Street Jobs', 'Landry’s Jobs', '兰德里委托'],
     ['Street Bounties', 'Bounty Board', '悬赏告示板'],
     ['Street Weapon Shop', 'Equipment Seller', '装备卖家'],
-    ['Smuggler Pub', 'Smugglers’ pub', '走私者酒馆', true],
+    ['Smuggler Pub', 'Smuggler’s Pub', '走私者酒吧', true],
     ['Farm Road 1', 'Farm road', '农场公路', true]
   ],
   Transport: [
@@ -65,7 +65,7 @@ const views = [
   ['statistics', 'Show mod statistics', '查看模组统计']
 ] as const;
 
-type Sample = readonly [id: string, english: string, chinese: string, ...modules: (keyof typeof destinations | 'Equipment')[]];
+type Sample = readonly [id: string, english: string, chinese: string, ...modules: (keyof typeof destinations | 'Equipment' | 'Temple')[]];
 const samples: readonly Sample[] = [
   ['food', 'Give food samples', '添加食物样品', 'Resolve'],
   ['equipment', 'Give equipment samples', '添加装备样品', 'Equipment'],
@@ -100,6 +100,17 @@ const samples: readonly Sample[] = [
   ['factory-payroll', 'Factory: wages overdue', '工厂·欠薪', 'Finance'],
   ['rental-leak', 'Insurance: rental leak claim', '保险·漏水理赔', 'Finance'],
   ['motor-renewal', 'Insurance: renew a vehicle policy', '保险·车险续保', 'Transport', 'Finance'],
+  ['cab-ride', 'Phone: call a taxi from Domus Street', '手机·在宅邸街叫车', 'Transport', 'Equipment'],
+  ['manor-purchase', 'Property desk: buy a manor for restoration', '房产柜台·买下待修庄园', 'Finance'],
+  ['glasshouse', 'Forest Lake Manor: plant in the glasshouse', '森林湖庄园·花房种植', 'Finance', 'Countryside'],
+  ['company-listing', 'Company: apply for listing', '公司·申请上市', 'Finance'],
+  ['company-supply', 'Company: sign a joint supply order', '公司·联合供货', 'Finance'],
+  ['company-dividend', 'Board: vote on a dividend', '董事会·表决分红', 'Finance'],
+  ['mason-sketch', 'Mason: check the shoreline sketch', '梅森·瀑布边核对草图', 'Romance'],
+  ['wren-receipt', 'Wren: the dock receipt', '伦恩·码头收据', 'Romance', 'StreetLife'],
+  ['gym-partner', 'Gym: train with Whitney', '健身房·与惠特尼同练', 'LifeSimulation'],
+  ['temple-archive', 'Temple: the scriptorium records', '神殿·抄写室查档', 'Temple'],
+  ['temple-witness', 'Temple: the spear of Virgo', '神殿·为维戈之矛作证', 'Temple'],
   ['road-test', 'Driving school: road test', '驾校·汽车路考', 'Transport'],
   ['moor-bike', 'Transport: off-road motorcycle', '交通·越野摩托', 'Transport'],
   ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],

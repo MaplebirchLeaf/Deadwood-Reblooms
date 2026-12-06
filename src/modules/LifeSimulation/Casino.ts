@@ -96,8 +96,12 @@ class Casino {
     return this.state.banned_night === this.night;
   }
 
+  public get admission(): boolean {
+    return this.open && V.id > 0 && V.exposed <= 0 && V.combat !== 1 && V.stress < V.stressmax;
+  }
+
   private get present(): boolean {
-    return this.open && V.id > 0 && V.location === 'deadwood_casino' && V.exposed <= 0 && V.combat !== 1 && V.stress < V.stressmax;
+    return V.location === 'deadwood_casino' && this.admission;
   }
 
   public get available(): boolean {

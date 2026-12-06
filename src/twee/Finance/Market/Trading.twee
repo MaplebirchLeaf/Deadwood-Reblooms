@@ -99,8 +99,8 @@
         <th scope='col'><<lanSwitch 'Long position %' '多头占比'>></th>
       </tr>
       <<for _finance_selected_security range _trade_stocks>>
-        <<set _finance_governance_symbol to _finance_selected_security.symbol, _finance_security_label to maplebirch.t(_finance_selected_security.name)>>
-        <<set _finance_security_options[_finance_security_label] to _finance_governance_symbol>>
+        <<set _finance_governance_symbol to _finance_selected_security.symbol, _finance_security_label to maplebirch.get('Finance').market.label(_finance_selected_security)>>
+        <<set _finance_security_options[_finance_selected_security.issuer ? _finance_security_label + ' (' + _finance_governance_symbol + ')' : _finance_security_label] to _finance_governance_symbol>>
         <<set _finance_price to _trade_portfolio.state.market.prices[_finance_governance_symbol]>>
         <<set _finance_previous_price to _trade_portfolio.state.market.previous_prices[_finance_governance_symbol]>>
         <<set _finance_change to _finance_price - _finance_previous_price>>
@@ -129,14 +129,17 @@
       <<option 'EN'>>
         <span class='blue'>Company announcements can change how many shares are available.</span> Cash purchases, margin buys and borrowed shares all come from that pool. Only settled cash shares carry votes.<br>
         <span class='blue'>Newly bought shares become sellable on the next trading day. Weekends do not count.</span>
-        Buying and selling each cost <span class='gold'><<= (maplebirch.get('Finance').margin.terms.fee_rate * 100).toFixed(2)>>%</span>, at least <<printmoney `maplebirch.get('Finance').margin.terms.minimum_fee`>>. Weekly distributions enter the securities account.
+        Standard commission is <span class='gold'><<= (maplebirch.get('Finance').margin.terms.fee_rate * 100).toFixed(2)>>%</span> each way, with a minimum of <<printmoney `maplebirch.get('Finance').margin.terms.minimum_fee`>>. Weekly distributions enter the securities account.
         <span class='red'>Prices can jump sharply in either direction.</span>
       <<option 'CN'>>
         <span class='blue'>可买股数会随公司公告变化。</span>现货、融资买入和融券都从同一批可买股份里扣。已交割的现货才有表决权。<br>
         <span class='blue'>新买入的股票在下一交易日才能卖出，周末不计入交易日。</span>
-        买卖各收<span class='gold'><<= (maplebirch.get('Finance').margin.terms.fee_rate * 100).toFixed(2)>>%</span>，最低<<printmoney `maplebirch.get('Finance').margin.terms.minimum_fee`>>。每周分红存入证券账户。
+        买卖的标准佣金都是<span class='gold'><<= (maplebirch.get('Finance').margin.terms.fee_rate * 100).toFixed(2)>>%</span>，最低<<printmoney `maplebirch.get('Finance').margin.terms.minimum_fee`>>。每周分红存入证券账户。
         <span class='red'>股价可能突然大涨或大跌。</span>
     <</language>><br>
+    <<if maplebirch.get('Finance').company.executive>>
+      <<lanSwitch 'As chief executive, you pay a lower rate on the portion of an ordinary share trade above ' '首席执行官的普通股订单，成交额超过 '>><<printmoney `maplebirch.get('Finance').margin.terms.executive_block.threshold`>><<lanSwitch '.' ' 的部分按优惠佣金计费。'>><br>
+    <</if>>
     <span class='blue'><<lanSwitch 'The farm and the drinks shop are private partnerships. You can close existing holdings here.' '农场和饮品店是私人合伙。已有的证券持仓可以在这里卖出或平仓。'>></span><br><br>
     <<deadwood-reblooms-card 'Place an order' '委托交易'>>
       <div class='deadwood-reblooms-finance-form'>
@@ -237,6 +240,9 @@
   <<icon 'finance/limit-order.png'>><<lanLink ['Limit orders', '限价委托'] 'Deadwood Reblooms Financial Centre Securities Orders'>><</lanLink>><br>
   <<if $Finance.brokerage.opened>>
     <<icon 'finance/securities-margin.png'>><<lanLink ['Margin and futures', '融资与期货'] 'Deadwood Reblooms Financial Centre Margin'>><</lanLink>><br>
+  <</if>>
+  <<if $Finance.company.name and !maplebirch.get('Finance').company.board.listed>>
+    <<icon 'company/shareholder-reception.png'>><<lanLink ['Company listing', '企业上市'] 'Deadwood Reblooms Company Listing'>><</lanLink>><br>
   <</if>>
   <<if maplebirch.get('Romance')?.robin and $Romance?.robin?.shop>>
     <<icon 'robin/robin-shop.png'>><<lanLink ['Shop partnership', '饮品店合伙'] 'Deadwood Reblooms Shop Investment'>><</lanLink>><br>
