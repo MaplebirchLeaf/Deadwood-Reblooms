@@ -66,7 +66,7 @@ export default class Shop {
 
   public get vehicles(): Vehicle[] {
     return this.state.vehicles.filter(vehicle => {
-      const model = Catalog.models.find(model => model.id === vehicle.model);
+      const model = Catalog.model(vehicle.model);
       if (!model) return false;
       if (this.state.shop === 'garage') return true;
       if (this.state.shop === 'petrol') return model.tank > 0 && vehicle.point === this.point && vehicle.garage === null;

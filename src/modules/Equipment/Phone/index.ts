@@ -1,6 +1,7 @@
 import type Carry from '../Carry';
 import type { EquipmentState } from '../../Equipment';
 import Shop from '../../Transport/Shop';
+import Payment from '../../Finance/Banking/Payment';
 import Apps from './Apps';
 import Calls, { type PhoneCall } from './Calls';
 import Contacts from './Contacts';
@@ -18,9 +19,10 @@ export interface PhoneState {
 }
 
 type Purchase = 'own' | 'spare';
+const basePrice = 100000;
+const source = 'shopping';
 
 export default class Phone {
-  public readonly price = 100000;
   public readonly shopOpen = Shop.centreOpen;
   public readonly apps = new Apps();
   public readonly calls = new Calls(this);
@@ -37,6 +39,10 @@ export default class Phone {
 
   public get state(): PhoneState | undefined {
     return V.Equipment?.phone;
+  }
+
+  public get price(): number {
+    return Payment.cashPrice(basePrice, source);
   }
 
   public get passageEntry(): PhoneState | undefined {
@@ -56,7 +62,16 @@ export default class Phone {
   }
 
   public get numbers(): string[] {
-    return this.state?.contacts.filter(contact => this.has(contact)) ?? [];
+    const state = this.state;
+    if (!state?.contacts.length) return [];
+    const exchanged = new Map<string, number>();
+    for (const message of state.messages) {
+      if (message.topic !== 'number') continue;
+      const contact = this.sms.owner(message);
+      if (!exchanged.has(contact)) exchanged.set(contact, message.sent_at);
+    }
+    const now = Time.date.timeStamp;
+    return state.contacts.filter(contact => this.contacts.get(contact) && (exchanged.get(contact) ?? now) <= now);
   }
 
   private introduction(contact: string): Message | undefined {
@@ -72,7 +87,7 @@ export default class Phone {
   public get stock(): Purchase | 'money' | undefined {
     if (!this.state || !this.carry.ready || V.passage !== 'Deadwood Reblooms Phone Shop' || V.exposed > 0 || !this.shopOpen(5)) return;
     if (this.owned && !this.canStockSpare) return;
-    if (V.money < this.price) return 'money';
+    if (!(V.money >= this.price)) return 'money';
     return this.owned ? 'spare' : 'own';
   }
 
@@ -83,11 +98,10 @@ export default class Phone {
   public buy(kind: Purchase): boolean {
     const state = this.state;
     if (!state || this.stock !== kind) return false;
-    const cash = V.money;
-    this.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.price} 'shopping' {cashOnly: true}>>`);
-    if (V.money !== cash - this.price) return false;
+    Payment.debitCash(this.price, source);
     if (kind === 'own') state.owned = true;
     else state.spare = true;
+    this.core.get('Finance')?.realEstate.outings.shopping.paid(source);
     return true;
   }
 

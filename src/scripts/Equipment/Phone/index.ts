@@ -17,7 +17,13 @@ export default function Phone(maplebirch: typeof window.maplebirch): void {
   });
   maplebirch.tool.inject({
     locationPassage: {
-      'Shopping Centre Top': [{ srcmatch: /<<shopicon "closed">>[^\r\n]*?\|EmptyStore\]\]>>[^\r\n]*?<<\/link>>/g, to: '<<deadwood-reblooms-phone-store>>', expected: 4 }],
+      'Shopping Centre Top': [
+        {
+          srcmatch: /<<shopicon "closed">>[^\r\n]*?\|EmptyStore\]\]>>[^\r\n]*?<<\/link>>(?=\s*<br>\s*<<\/if>>)/,
+          to: '<<deadwood-reblooms-phone-store>>',
+          expected: 1
+        }
+      ],
       'Avery Valentines 9': [
         {
           srcmatchgroup: /(\/\* Phone \*\/\r?\n)([^\r\n]+)(?=\r?\n\s*<br><br>)/,

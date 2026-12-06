@@ -9,7 +9,8 @@ const stores = {
   cosmetics: { kind: 'cosmetics', passage: /^Cosmetics (?:Store|Lipstick|Eyeshadow|Mascara|Blusher|Dyes|Sunscreen)$/ },
   hairdressers: { kind: 'hair', passage: /^Hairdressers(?: Gel| Seat| Session)?$/ },
   tailor: { kind: 'tailor', passage: /^(?:Tailor Shop(?: Sewing Machine)?|Fix (?:Clothes|Lower|Outfit))$/ },
-  tattoo: { kind: 'tattoo', passage: /^Tattoo (?:Parlour|Choice|Get|Bodywriting(?: Choice| Write)?)$/ }
+  tattoo: { kind: 'tattoo', passage: /^Tattoo (?:Parlour|Choice|Get|Bodywriting(?: Choice| Write)?)$/ },
+  shopping: { kind: 'phone', passage: /^Deadwood Reblooms Phone (?:Shop|Bought)$/ }
 } as const;
 
 // 原版任务采购有专门的成交段落，可直接用作收据。
@@ -65,7 +66,7 @@ export default class Shopping {
     return true;
   }
 
-  /** 收据来自已扣款的原版交易，每次约会只留最后一笔供对白使用。 */
+  /** 每次约会只记最后一笔已付款的消费，供回家对白使用。 */
   public paid(source: string): void {
     if (!Object.hasOwn(stores, source) || !V.Finance?.real_estate?.outings) return;
     const plan = this.outings.plan;

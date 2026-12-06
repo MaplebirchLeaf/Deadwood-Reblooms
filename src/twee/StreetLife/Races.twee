@@ -45,7 +45,7 @@
 
 <<widget 'deadwood-reblooms-street-race-status'>>
   <<set $_race_status_vehicle to _args[0] ?? _street_races.vehicle>>
-  <<set $_race_status_model to maplebirch.get('Transport').catalog.models.find(item => item.id === $_race_status_vehicle?.model)>>
+  <<set $_race_status_model to maplebirch.get('Transport').catalog.model($_race_status_vehicle?.model)>>
   <<if $_race_status_vehicle and $_race_status_model>>
     <<icon `'transport/' + $_race_status_model.id + '.png'`>><b><<= maplebirch.t($_race_status_model.name)>></b> · <<lanSwitch 'Condition: ' '车况：'>><<deadwood-reblooms-transport-condition $_race_status_vehicle>> · <<lanSwitch 'Fuel: ' '油量：'>><span class='teal'><<= $_race_status_vehicle.fuel.toFixed(1)>> L</span><br>
     <<if _street_races.seasonedDriver>>
@@ -190,7 +190,7 @@
       <<if _street_races.nearby.length>>
         <<lanSwitch 'Cars you brought here' '停在这里的汽车'>><br>
         <<for _race_car range _street_races.nearby>>
-          <<set _race_car_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _race_car.model)>>
+          <<set _race_car_model to maplebirch.get('Transport').catalog.model(_race_car.model)>>
           <<capture _race_car>>
             <<icon `'transport/' + _race_car_model.id + '.png'`>>
             <<if $Transport.selected is _race_car.id>>
@@ -274,7 +274,7 @@
   <</if>>
   <<for _race_style range _street_races.terms.styles>>
     <<capture _race_style _race_step>>
-      <<roadicon>><<lanLink `lanSwitch(_race_style.name.EN, _race_style.name.CN) + ' (0:' + String(_race_stage.minutes).padStart(2, '0') + ')'`>>
+      <<roadicon>><<lanLink `lanSwitch(_race_style.name.EN, _race_style.name.CN) + ' ' + printTime(_race_stage.minutes, true)`>>
         <<if maplebirch.get('StreetLife')?.races.advance(_race_style.id, _race_step) and $passage is 'Deadwood Reblooms Street Race'>>
           <<if maplebirch.get('StreetLife').races.state.session>>
             <<goto 'Deadwood Reblooms Street Race'>>

@@ -1,6 +1,19 @@
 import type StreetLife from '../StreetLife';
 import SmugglerCards, { pubCardPassages, type PubCardsState } from './SmugglerCards';
 
+const pubRooms = new Set([
+  'Deadwood Reblooms Street Weapon Shop',
+  'Deadwood Reblooms Street Work',
+  'Deadwood Reblooms Street Crew',
+  'Deadwood Reblooms Street Heist Plan',
+  'Deadwood Reblooms Street Heist Preparation',
+  'Deadwood Reblooms Street Heist Candidate',
+  'Deadwood Reblooms Street Heist Debrief',
+  'Deadwood Reblooms Street Heist Contacts',
+  'Deadwood Reblooms Street Mickey'
+]);
+const cardTables = new Set(['Deadwood Reblooms Smuggler Pub', ...Object.values(pubCardPassages)]);
+
 interface PubState {
   listen_day: number;
   rest_at: number;
@@ -40,20 +53,8 @@ export default class SmugglerPub {
   public get picture(): boolean {
     const passage = this.street.core.passage.title;
     return (
-      /^Smuggler Pub(?: |$)/.test(passage) ||
-      /^Deadwood Reblooms Smuggler Pub(?: |$)/.test(passage) ||
-      [
-        ...Object.values(pubCardPassages),
-        'Deadwood Reblooms Street Weapon Shop',
-        'Deadwood Reblooms Street Work',
-        'Deadwood Reblooms Street Crew',
-        'Deadwood Reblooms Street Heist Plan',
-        'Deadwood Reblooms Street Heist Preparation',
-        'Deadwood Reblooms Street Heist Candidate',
-        'Deadwood Reblooms Street Heist Debrief',
-        'Deadwood Reblooms Street Heist Contacts',
-        'Deadwood Reblooms Street Mickey'
-      ].includes(passage) ||
+      /^(?:Deadwood Reblooms )?Smuggler Pub(?: |$)/.test(passage) ||
+      pubRooms.has(passage) ||
       /^Deadwood Reblooms Street (?:Landry|Wren|Mickey) (?:Offer|Debrief)$/.test(passage) ||
       (passage === 'Deadwood Reblooms Street Cargo' && V.StreetLife.jobs.site === 'smuggler')
     );
@@ -64,7 +65,7 @@ export default class SmugglerPub {
   }
 
   public get gamblingAvailable(): boolean {
-    return this.present && ['Deadwood Reblooms Smuggler Pub', ...Object.values(pubCardPassages)].includes(this.core.passage.title) && V.stress < V.stressmax && !window.pcAreArmsBound('any');
+    return this.present && cardTables.has(this.core.passage.title) && V.stress < V.stressmax && !window.pcAreArmsBound('any');
   }
 
   public get present(): boolean {

@@ -1,5 +1,6 @@
 import Random from '../DeadwoodReblooms/Random';
 import Collection from '../Finance/Banking/Collection';
+import Payment from '../Finance/Banking/Payment';
 import type Transport from '../Transport';
 
 interface RoadsideCharge {
@@ -181,7 +182,7 @@ export default class RoadsideEvents {
   }
 
   public get punctureCost(): number {
-    return this.transport.model?.kind === 'bicycle' ? 2000 : 5000;
+    return Payment.cashPrice(this.transport.model?.kind === 'bicycle' ? 2000 : 5000);
   }
 
   public can(action: RoadAction): boolean {
@@ -249,7 +250,7 @@ export default class RoadsideEvents {
     if (action === 'fine') {
       // 先读取并消费本次处罚，重绘或重复点击不会再次扣款。
       event.outcome = 'fined';
-      effects = `<<money -${fine} 'transport' {cashOnly: true}>>`;
+      Payment.debitCash(fine, 'transport');
     } else if (action === 'surrender') {
       event.outcome = 'arrested';
     } else if (action === 'warn') {
@@ -311,18 +312,7 @@ export default class RoadsideEvents {
       vehicle.condition = Math.max(0, vehicle.condition - 6);
       effects = '<<stress 3>>';
     } else if (event.kind === 'puncture') {
-      const price = this.punctureCost;
-      const cash = V.money;
-      try {
-        transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${price} undefined {cashOnly: true}>>`);
-      } catch (error) {
-        event.resolved = false;
-        throw error;
-      }
-      if (V.money !== cash - price) {
-        event.resolved = false;
-        return false;
-      }
+      Payment.debitCash(this.punctureCost);
       event.outcome = 'collected';
       minutes = 30;
     } else {
@@ -572,10 +562,8 @@ export default class RoadsideEvents {
   }
 
   private chargeUninsured(amount: number): RoadsideCharge {
-    const before = V.money;
-    const cash = Math.min(amount, Math.max(0, Math.floor(before)));
-    if (cash > 0) this.transport.core.SugarCube.Wikifier.wikifyEval(`<<money -${cash} 'transport' {cashOnly: true}>>`);
-    const paid = Math.clamp(before - V.money, 0, cash);
+    const paid = Math.min(amount, Math.max(0, Math.floor(V.money)));
+    if (paid > 0) Payment.debitCash(paid, 'transport');
     const due = amount - paid;
     Collection.accrue(V.Finance, due, 'transport', Math.floor(Time.days));
     return { paid, due };

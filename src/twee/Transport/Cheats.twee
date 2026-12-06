@@ -41,7 +41,7 @@
       <<lanSwitch 'You do not own a vehicle.' '你还没有车辆。'>><br>
     <<else>>
       <<for _cheat_vehicle range $Transport.vehicles>>
-        <<set _cheat_model to maplebirch.get('Transport').catalog.models.find(model => model.id is _cheat_vehicle.model)>>
+        <<set _cheat_model to maplebirch.get('Transport').catalog.model(_cheat_vehicle.model)>>
         <<if _cheat_model>>
           <span class='gold'><<= maplebirch.get('Transport').label(_cheat_vehicle)>></span><br>
           <<numberStepper `lanSwitch('Condition', '车况')` _cheat_vehicle.condition {
@@ -58,7 +58,7 @@
               callback:(value, arr) => {
                 if (!maplebirch.get('Transport') || !V.Transport || V.Transport.trip || V.Transport.commute || V.Transport.taxi?.job || !Number.isFinite(value)) return;
                 const vehicle = V.Transport.vehicles.find(item => item.id === arr[0]);
-                const model = vehicle && maplebirch.get('Transport').catalog.models.find(item => item.id === vehicle.model);
+                const model = vehicle && maplebirch.get('Transport').catalog.model(vehicle.model);
                 if (model) vehicle.fuel = Math.clamp(value, 0, model.tank);
               }
             }>>

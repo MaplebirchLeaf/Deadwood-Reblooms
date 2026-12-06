@@ -105,7 +105,9 @@ export default class Travel {
     const escort = transport.core.get('StreetLife')?.bounties.state.active;
     if (escort?.stage === 'escort' && escort.vehicle === transport.vehicle?.id && (taxi || commute || outings?.travelling || transport.state.passengers.length)) return false;
     if (outings?.travelling && (destination !== outings.target || outings.plan?.stage === 'visit' || vehicle.id !== outings.plan?.vehicle || transport.vehicleInUse(vehicle.id))) return false;
-    const passengers = transport.state.passengers.filter(name => transport.companions.available.includes(name)).slice(0, transport.model!.seats);
+    const selected = transport.state.passengers;
+    const available = selected.length ? transport.companions.available : [];
+    const passengers = selected.filter(name => available.includes(name)).slice(0, transport.model!.seats);
     if (commute && !passengers.includes(commute.npc)) return false;
     const motor = taxi ? undefined : transport.core.get('Finance')?.insurance.motor;
     const covered = motor?.covered(vehicle);

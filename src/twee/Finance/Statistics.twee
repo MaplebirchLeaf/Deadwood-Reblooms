@@ -176,7 +176,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-finance-holdings'>>
-  <<set _finance_sellable to maplebirch.get('Finance').market.sellable>>
+  <<set _holdings_portfolio to maplebirch.get('Finance').market.portfolio()>>
   <<deadwood-reblooms-card 'Holdings' '持仓' 'table'>>
     <tr>
       <th scope='col'><<lanSwitch 'Symbol' '代码'>></th>
@@ -185,24 +185,24 @@
       <th scope='col'><<lanSwitch 'Cost / profit' '成本／盈亏'>></th>
     </tr>
     <<set _finance_has_holdings to false>>
-    <<for _finance_security range maplebirch.get("Finance").market.catalog>>
+    <<for _finance_security range _holdings_portfolio.catalog>>
       <<set _finance_board_symbol to _finance_security.symbol>>
-      <<set _finance_owned to $Finance.brokerage.holdings[_finance_board_symbol]>>
-      <<if _finance_owned gt 0>>
+      <<set _holding_position to _holdings_portfolio.position(_finance_board_symbol)>>
+      <<if _holding_position.held gt 0>>
         <<set _finance_has_holdings to true>>
-        <<set _finance_holding_value to _finance_owned * $Finance.market.prices[_finance_board_symbol]>>
+        <<set _finance_holding_value to _holding_position.held * _holdings_portfolio.state.market.prices[_finance_board_symbol]>>
         <tr>
           <td><<= _finance_board_symbol>></td>
-          <td><<= _finance_owned>> / <<= _finance_sellable[_finance_board_symbol]>></td>
+          <td><<= _holding_position.held>> / <<= _holding_position.sellable>></td>
           <td><<deadwood-reblooms-finance-money _finance_holding_value>></td>
-          <td><<deadwood-reblooms-finance-money $Finance.brokerage.costs[_finance_board_symbol]>> / <<deadwood-reblooms-finance-money `_finance_holding_value - $Finance.brokerage.costs[_finance_board_symbol]` `_finance_holding_value >= $Finance.brokerage.costs[_finance_board_symbol] ? 'green' : 'red'`>></td>
+          <td><<deadwood-reblooms-finance-money _holdings_portfolio.state.brokerage.costs[_finance_board_symbol]>> / <<deadwood-reblooms-finance-money `_finance_holding_value - _holdings_portfolio.state.brokerage.costs[_finance_board_symbol]` `_finance_holding_value >= _holdings_portfolio.state.brokerage.costs[_finance_board_symbol] ? 'green' : 'red'`>></td>
         </tr>
       <</if>>
     <</for>>
     <<if !_finance_has_holdings>>
       <tr><td colspan='4' class='blue'><<lanSwitch 'No securities held.' '暂无持仓。'>></td></tr>
     <</if>>
-    <tfoot><tr><td colspan='4'><<lanSwitch 'Securities funds: ' '证券资金：'>><<deadwood-reblooms-finance-money $Finance.brokerage.cash>></td></tr></tfoot>
+    <tfoot><tr><td colspan='4'><<lanSwitch 'Securities funds: ' '证券资金：'>><<deadwood-reblooms-finance-money _holdings_portfolio.state.brokerage.cash>></td></tr></tfoot>
   <</deadwood-reblooms-card>>
 <</widget>>
 

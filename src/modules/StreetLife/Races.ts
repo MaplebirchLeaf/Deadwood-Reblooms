@@ -77,9 +77,7 @@ export default class Races {
 
   public get nearby(): Vehicle[] {
     return (
-      this.transport?.state.vehicles.filter(
-        vehicle => vehicle.point === 'farmroad1' && vehicle.garage === null && !vehicle.stolen && Catalog.models.find(model => model.id === vehicle.model)?.kind === 'motor_vehicle'
-      ) ?? []
+      this.transport?.state.vehicles.filter(vehicle => vehicle.point === 'farmroad1' && vehicle.garage === null && !vehicle.stolen && Catalog.model(vehicle.model)?.kind === 'motor_vehicle') ?? []
     );
   }
 
@@ -89,11 +87,12 @@ export default class Races {
   }
 
   public get model(): VehicleModel | null {
-    return Catalog.models.find(model => model.id === this.vehicle?.model) ?? null;
+    return Catalog.model(this.vehicle?.model) ?? null;
   }
 
   public get group(): Group | undefined {
-    return terms.groups.find(group => group.id === (this.state.session?.group ?? this.state.last?.group));
+    const id = this.state.session?.group ?? this.state.last?.group;
+    return terms.groups.find(group => group.id === id);
   }
 
   public get stage() {
@@ -101,7 +100,8 @@ export default class Races {
   }
 
   public get fuelRequired(): number {
-    return Math.round(terms.stages.reduce((total, stage) => total + Math.ceil(stage.distance * (this.model?.fuel_use ?? 0) * 1.6 * 100) / 100, 0) * 100) / 100;
+    const rate = this.model?.fuel_use ?? 0;
+    return Math.round(terms.stages.reduce((total, stage) => total + Math.ceil(stage.distance * rate * 1.6 * 100) / 100, 0) * 100) / 100;
   }
 
   private get fit(): boolean {

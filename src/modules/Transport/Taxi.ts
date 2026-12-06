@@ -101,7 +101,7 @@ export default class Taxi {
 
   public get cars(): Vehicle[] {
     return this.transport.state.vehicles.filter(vehicle => {
-      const model = this.transport.catalog.models.find(model => model.id === vehicle.model);
+      const model = this.transport.catalog.model(vehicle.model);
       return (
         !!model &&
         !this.transport.vehicleInUse(vehicle.id) &&
@@ -128,7 +128,7 @@ export default class Taxi {
     if (mode === 'fleet' && !this.atDesk) return false;
     const vehicle = mode === 'own' ? this.cars.find(car => car.id === id) : null;
     if (mode === 'own' && (!vehicle || vehicle.fuel <= 0)) return false;
-    const model = transport.catalog.models.find(model => model.id === terms.fleet_model)!;
+    const model = transport.catalog.model(terms.fleet_model)!;
     this.state.shift = {
       mode,
       vehicle: vehicle?.id ?? -1,
@@ -157,7 +157,8 @@ export default class Taxi {
   }
 
   public get offers(): Booking[] {
-    return this.state.offers.filter(offer => offer.expires > this.now);
+    const now = this.now;
+    return this.state.offers.filter(offer => offer.expires > now);
   }
 
   public refresh(): boolean {
@@ -196,32 +197,41 @@ export default class Taxi {
     return true;
   }
 
-  public canAccept(id: number): boolean {
-    const offer = this.offers.find(offer => offer.id === id);
-    const model = this.transport.model;
-    const vehicle = this.transport.vehicle;
-    if (!this.available || this.state.job || !this.transport.travel.ready || !offer || !model || !vehicle || offer.people > model.seats || offer.cargo > model.cargo) return false;
-    const pickup = this.transport.catalog.distance(this.transport.point!, offer.from);
-    const delivery = this.transport.catalog.distance(offer.from, offer.to);
-    return pickup !== null && delivery !== null && vehicle.fuel >= Math.ceil((pickup + delivery) * model.fuel_use * 100) / 100;
-  }
-
-  public quote(booking: Booking): { minutes: number; fuel: number; income: number } {
-    const model = this.transport.model!;
-    const pickup = this.transport.catalog.distance(this.transport.point!, booking.from) ?? 0;
-    const delivery = this.transport.catalog.distance(booking.from, booking.to) ?? 0;
+  public quote(booking: Booking) {
+    const vehicle = this.transport.vehicle!;
+    const model = this.transport.catalog.model(vehicle.model)!;
+    const pickup = this.transport.catalog.distance(this.transport.point!, booking.from);
+    const delivery = this.transport.catalog.distance(booking.from, booking.to);
+    const pickupMinutes = this.transport.travel.minutes(model, pickup ?? 0);
+    const fuel = Math.ceil(((pickup ?? 0) + (delivery ?? 0)) * model.fuel_use * 100) / 100;
     return {
-      minutes: (pickup > 0 ? this.transport.travel.minutes(model, pickup) : 0) + 3 + this.transport.travel.minutes(model, delivery),
-      fuel: Math.ceil((pickup + delivery) * model.fuel_use * 100) / 100,
+      pickupMinutes,
+      minutes: (pickup ? pickupMinutes : 0) + 3 + this.transport.travel.minutes(model, delivery ?? 0),
+      fuel,
+      available: pickup !== null && delivery !== null && booking.people <= model.seats && booking.cargo <= model.cargo && vehicle.fuel >= fuel,
       income: booking.fare - Math.ceil(booking.fare * (1 - (this.state.shift?.mode === 'own' ? terms.own_share : terms.fleet_share)))
     };
   }
 
+  private booking(id: number) {
+    if (!this.available || this.state.job || !this.transport.travel.ready) return;
+    const now = this.now;
+    const offer = this.state.offers.find(offer => offer.id === id && offer.expires > now);
+    if (!offer) return;
+    const quote = this.quote(offer);
+    if (quote.available) return { offer, deadline: now + quote.pickupMinutes + 15 };
+  }
+
+  public canAccept(id: number): boolean {
+    return !!this.booking(id);
+  }
+
   public accept(id: number): boolean {
-    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch' || !this.canAccept(id)) return false;
-    const offer = this.offers.find(offer => offer.id === id)!;
-    const minutes = this.transport.travel.minutes(this.transport.model!, this.transport.catalog.distance(this.transport.point!, offer.from)!);
-    this.state.job = { ...offer, phase: this.transport.point === offer.from ? 'boarding' : 'pickup', pickup_by: this.now + minutes + 15, arrive_by: 0, service: 'ordinary', tip: 0 };
+    if (this.transport.core.passage.title !== 'Deadwood Reblooms Transport Taxi Dispatch') return false;
+    const booking = this.booking(id);
+    if (!booking) return false;
+    const { offer, deadline } = booking;
+    this.state.job = { ...offer, phase: this.transport.point === offer.from ? 'boarding' : 'pickup', pickup_by: deadline, arrive_by: 0, service: 'ordinary', tip: 0 };
     this.state.offers = [];
     this.state.receipt = null;
     this.transport.state.trip = null;

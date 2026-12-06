@@ -50,7 +50,7 @@ export default class Newspaper {
   }
 
   public get counterAvailable(): boolean {
-    return this.available && this.finance.margin.open && V.passage === 'Deadwood Reblooms Financial Centre Securities';
+    return this.available && this.finance.open && V.passage === 'Deadwood Reblooms Financial Centre Securities';
   }
 
   public read(source: 'street' | 'counter' | 'loft'): boolean {

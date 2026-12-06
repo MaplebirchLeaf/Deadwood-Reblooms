@@ -51,13 +51,9 @@ export default class Insurance {
     return Math.floor(Time.days);
   }
 
-  public get open(): boolean {
-    return Time.weekDay >= 2 && Time.weekDay <= 6 && Time.hour >= 9 && Time.hour < 17;
-  }
-
   private atDesk(product: InsuranceProduct): boolean {
     const desk = product === 'rental' || product === 'medical' ? 'Deadwood Reblooms Insurance Office' : 'Deadwood Reblooms Business Insurance';
-    return this.open && V.passage === desk && !V.replayScene && !V.statFreeze && !V.frozenValues;
+    return this.finance.open && V.passage === desk && !V.replayScene && !V.statFreeze && !V.frozenValues;
   }
 
   private get state(): InsuranceState {

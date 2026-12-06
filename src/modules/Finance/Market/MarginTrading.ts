@@ -53,12 +53,8 @@ export default class MarginTrading {
     return !!recovery && recovery.repaid && V.Finance.collection.amount === 0 && this.state.realised + V.Finance.brokerage.realised - recovery.profit_base >= recovery.loss;
   }
 
-  public get open(): boolean {
-    return Time.weekDay >= 2 && Time.weekDay <= 6 && Time.hour >= 9 && Time.hour < 17;
-  }
-
   public get closablePositions(): readonly MarginPosition[] {
-    return this.open ? this.positions.filter(position => Math.floor(Time.days) > position.opened) : [];
+    return this.finance.open ? this.positions.filter(position => Math.floor(Time.days) > position.opened) : [];
   }
 
   public quote(symbol: string): number {
@@ -104,7 +100,7 @@ export default class MarginTrading {
     this.finance.market.advance(Math.floor(Time.days));
     const finance = V.Finance;
     if (
-      !this.open ||
+      !this.finance.open ||
       !finance.brokerage.opened ||
       this.positions.length >= terms.maximum_positions ||
       finance.collection.amount > 0 ||
@@ -149,7 +145,7 @@ export default class MarginTrading {
   /** 按当前保证金设定盈亏金额，零值撤销委托，追加资金不会偷偷改动已设的限额。 */
   public limits(id: number, loss: number, profit: number): boolean {
     const position = this.positions.find(item => item.id === id);
-    if (!this.open || !position || !Number.isFinite(loss) || !Number.isFinite(profit) || loss < 0 || loss > 90 || profit < 0 || profit > 1000) return false;
+    if (!this.finance.open || !position || !Number.isFinite(loss) || !Number.isFinite(profit) || loss < 0 || loss > 90 || profit < 0 || profit > 1000) return false;
     position.stop_loss = loss > 0 ? Math.ceil((position.margin * loss) / 100) : null;
     position.take_profit = profit > 0 ? Math.ceil((position.margin * profit) / 100) : null;
     return true;
@@ -160,7 +156,7 @@ export default class MarginTrading {
     const amount = Math.round(pounds * 100);
     const position = this.positions.find(item => item.id === id);
     const brokerage = V.Finance.brokerage;
-    if (!this.open || !position || !Number.isSafeInteger(amount) || amount <= 0 || brokerage.cash < amount || !Number.isSafeInteger(position.margin + amount)) return false;
+    if (!this.finance.open || !position || !Number.isSafeInteger(amount) || amount <= 0 || brokerage.cash < amount || !Number.isSafeInteger(position.margin + amount)) return false;
     brokerage.cash -= amount;
     position.margin += amount;
     return true;

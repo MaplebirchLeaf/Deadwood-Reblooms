@@ -56,7 +56,7 @@ export default class Company {
   }
 
   public get open(): boolean {
-    return !Time.isWeekEnd() && Time.hour >= 9 && Time.hour < 17;
+    return !Time.isWeekEnd() && Time.betweenHours(9, 16);
   }
 
   public get dealing(): boolean {
@@ -79,8 +79,7 @@ export default class Company {
   }
 
   public get share(): number {
-    const total = this.finance.state.market.shares.AVY?.total ?? 0;
-    return total > 0 ? this.finance.market.settled('AVY') / total : 0;
+    return this.finance.market.portfolio().voting;
   }
 
   public get eligible(): boolean {

@@ -79,9 +79,9 @@ export default class Residents {
     return name === 'Sydney' && original === 'home' && this.sydneyNight ? 'deadwood_home' : original;
   }
 
-  public home(id: string): ResidentProfile[] {
+  public home(id: string, occupants?: ResidentProfile[]): ResidentProfile[] {
     if (this.estate.isFrozen(id)) return [];
-    return this.town(id).filter(profile => {
+    return (occupants ?? this.town(id)).filter(profile => {
       if (!this.available(profile.id)) return false;
       if (profile.id === 'Robin') return window.getRobinLocation() === 'deadwood_home';
       if (profile.id === 'Kylar') return window.getKylarLocation().area === 'deadwood_home';

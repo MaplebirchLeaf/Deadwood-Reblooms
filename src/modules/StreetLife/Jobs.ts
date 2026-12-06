@@ -67,7 +67,8 @@ export default class Jobs {
   }
 
   public get point(): string | null {
-    return this.place ? terms.sites[this.place].point : (this.street.core.get('Transport')?.point ?? null);
+    const place = this.place;
+    return place ? terms.sites[place].point : (this.street.core.get('Transport')?.point ?? null);
   }
 
   public get available(): boolean {
@@ -115,8 +116,10 @@ export default class Jobs {
   /** 原班雇员介绍的普通订单独立展示，不改变日常看板的三合法一非法。 */
   public get businessOffers() {
     if (this.state.active) return [];
+    const crew = this.street.heist.businessCrew;
+    const day = Math.floor(Time.days);
     return terms.contacts.flatMap(contract => {
-      const npc = this.street.heist.businessCrew.find(npc => npc.heist.role === contract.role && npc.heist.business_day !== Math.floor(Time.days));
+      const npc = crew.find(npc => npc.heist.role === contract.role && npc.heist.business_day !== day);
       if (!npc) return [];
       const gross = Math.floor(contract.fee * (1 + (Math.clamp(npc.skills[contract.role === 'scout' ? 'security' : 'athletics'], 0, 1000) / 1000) * terms.business.maximum_skill_bonus));
       const fee = Math.floor((gross * terms.business.crew_share) / 100);
@@ -218,7 +221,7 @@ export default class Jobs {
     if (!transport || !contract) return [];
     if (contract.requires === 'race' && (this.place !== contract.source || !transport.state.school.motor_vehicle.licensed)) return [];
     return transport.state.vehicles.filter(item => {
-      const model = transport.catalog.models.find(model => model.id === item.model);
+      const model = transport.catalog.model(item.model);
       return (
         !transport.vehicleInUse(item.id) &&
         item.point === this.point &&

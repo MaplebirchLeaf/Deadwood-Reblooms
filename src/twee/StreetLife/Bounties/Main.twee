@@ -321,7 +321,7 @@
           <</if>>
           <<for _bounty_vehicle range _bounty_work.drivers>>
             <<capture _bounty_vehicle>>
-              <<set _bounty_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _bounty_vehicle.model)>>
+              <<set _bounty_model to maplebirch.get('Transport').catalog.model(_bounty_vehicle.model)>>
               <<icon `'transport/' + _bounty_model.id + '.png'`>><<lanLink [lanSwitch('Follow in ', '驾车追赶：') + maplebirch.t(_bounty_model.name) + ' (0:05)', lanSwitch('Follow in ', '驾车追赶：') + maplebirch.t(_bounty_model.name) + ' (0:05)'] 'Deadwood Reblooms Street Bounty'>>
                 <<if _bounty_work.act('drive', _bounty_vehicle.id)>><<pass 5>><</if>>
               <</lanLink>><<difficulty _bounty_work.chances.drive>><br>
@@ -430,7 +430,7 @@
     <<else>>
       <<for _bounty_vehicle range _bounty_work.vehicles>>
         <<capture _bounty_vehicle>>
-          <<set _bounty_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _bounty_vehicle.model)>>
+          <<set _bounty_model to maplebirch.get('Transport').catalog.model(_bounty_vehicle.model)>>
           <<icon `'transport/' + _bounty_model.id + '.png'`>><<lanLink [lanSwitch('Seat the target in ', '让目标乘坐：') + maplebirch.t(_bounty_model.name) + ' (0:05)', lanSwitch('Seat the target in ', '让目标乘坐：') + maplebirch.t(_bounty_model.name) + ' (0:05)'] 'Deadwood Reblooms Street Bounty'>>
             <<if _bounty_work.act('load', _bounty_vehicle.id)>><<pass 5>><</if>>
           <</lanLink>><<deadwood-reblooms-street-road-cover-note _bounty_vehicle>><br>
@@ -441,7 +441,7 @@
           <<if _bounty_work.act('handover')>><<endevent>><<pass 10>><</if>>
         <</lanLink>><br>
       <<elseif _bounty_work.point>>
-        <<set _bounty_walk_text to '(' + Math.floor(_bounty_work.walkMinutes / 60) + ':' + String(_bounty_work.walkMinutes % 60).padStart(2, '0') + ')'>>
+        <<set _bounty_walk_text to printTime(_bounty_work.walkMinutes, true)>>
         <<runicon>><<lanLink ['Walk the target to the station ' + _bounty_walk_text, '步行押送至警局 ' + _bounty_walk_text]>>
           <<if _bounty_work.act('walk')>><<endevent>><<goto 'Deadwood Reblooms Street Bounties'>><</if>>
         <</lanLink>><br>

@@ -156,7 +156,7 @@ class Transport extends Module {
   public get nearby(): Vehicle[] {
     const property = this.core.get('Finance')?.realEstate.current;
     const vehicles = this.state.vehicles.filter(vehicle => {
-      const model = Catalog.models.find(model => model.id === vehicle.model);
+      const model = Catalog.model(vehicle.model);
       return (
         !!model &&
         !vehicle.stolen &&
@@ -197,11 +197,11 @@ class Transport extends Module {
   }
 
   public get model(): VehicleModel | null {
-    return Catalog.models.find(model => model.id === this.vehicle?.model) ?? null;
+    return Catalog.model(this.vehicle?.model) ?? null;
   }
 
   public label(vehicle: Vehicle, withLocation = false): string {
-    const model = Catalog.models.find(model => model.id === vehicle.model);
+    const model = Catalog.model(vehicle.model);
     const name = model ? this.core.t(model.name) : vehicle.model;
     return withLocation ? name + ' · ' + this.location(vehicle) : name;
   }
@@ -213,14 +213,17 @@ class Transport extends Module {
   }
 
   public get garage(): { id: string; capacity: number; used: number } | null {
+    if (!this.atGarage) return null;
     const estate = this.core.get('Finance')?.realEstate;
     const property = estate?.current;
     const parking = estate?.facilities.find(facility => facility.id === 'garage')?.parking;
-    if (!property || !parking || !this.model || !this.atGarage) return null;
+    if (!property || !parking) return null;
+    const model = this.model;
+    if (!model) return null;
     return {
       id: property.id,
-      capacity: parking[this.model.kind],
-      used: this.state.vehicles.filter(vehicle => vehicle.garage === property.id && Catalog.models.find(model => model.id === vehicle.model)?.kind === this.model!.kind).length
+      capacity: parking[model.kind],
+      used: this.state.vehicles.filter(vehicle => vehicle.garage === property.id && Catalog.model(vehicle.model)?.kind === model.kind).length
     };
   }
 
@@ -234,8 +237,9 @@ class Transport extends Module {
   }
 
   public get qualified(): boolean {
-    if (!this.model) return false;
-    return this.model.kind === 'bicycle' || this.state.school[this.model.kind].licensed || (this.model.kind === 'motorcycle' && this.model.learner && this.school.motorcycleLearner);
+    const model = this.model;
+    if (!model) return false;
+    return model.kind === 'bicycle' || this.state.school[model.kind].licensed || (model.kind === 'motorcycle' && model.learner && this.school.motorcycleLearner);
   }
 
   public canPay(amount: number): boolean {
@@ -262,10 +266,12 @@ class Transport extends Module {
   }
 
   public park(store: boolean): boolean {
-    if (this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || !this.ready || !this.vehicle || !this.nearby.includes(this.vehicle)) return false;
+    if (this.core.passage.title !== 'Deadwood Reblooms Transport Menu' || !this.ready) return false;
+    const vehicle = this.vehicle;
+    if (!vehicle || !this.nearby.includes(vehicle)) return false;
     const garage = this.garage;
-    if (!garage || (store ? this.vehicle.garage !== null || garage.used >= garage.capacity : this.vehicle.garage !== garage.id)) return false;
-    this.vehicle.garage = store ? garage.id : null;
+    if (!garage || (store ? vehicle.garage !== null || garage.used >= garage.capacity : vehicle.garage !== garage.id)) return false;
+    vehicle.garage = store ? garage.id : null;
     this.state.notice = store ? 'parked' : 'taken';
     return true;
   }

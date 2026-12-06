@@ -1,48 +1,50 @@
 :: Deadwood Reblooms Transport Menu
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-menu'>>
-<<set _transport to maplebirch.get('Transport')>>
+<<set _transport to maplebirch.get('Transport'), _menu_vehicle to _transport.vehicle, _menu_point to _transport.point>>
 <<deadwood-reblooms-transport-notice>>
-<<if !_transport.point or !_transport.vehicle or !_transport.nearby.includes(_transport.vehicle)>>
+<<if !_menu_point or !_menu_vehicle or !_transport.nearby.includes(_menu_vehicle)>>
   <<lanSwitch 'Your vehicles are parked elsewhere.' '你的载具停在别处。'>><br><br>
   <<deadwood-reblooms-transport-return>>
 <<else>>
-  <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print _transport.label(_transport.vehicle)>></b> — <<print _transport.catalog.name(_transport.point)>><<deadwood-reblooms-street-bounty-transit _transport.vehicle.id>><br><br>
+  <<icon `'transport/' + _transport.model.id + '.png'`>><b><<print _transport.label(_menu_vehicle)>></b> — <<print _transport.catalog.name(_menu_point)>><<deadwood-reblooms-street-bounty-transit _menu_vehicle.id>><br><br>
   <<deadwood-reblooms-taxi-menu>>
   <<if !_transport.taxi.active>>
-    <<if maplebirch.get('Finance')?.insurance.motor.required(_transport.vehicle)>>
+    <<if maplebirch.get('Finance')?.insurance.motor.required(_menu_vehicle)>>
       <<icon 'finance/motor-policy.png'>><<lanLink ['Motor insurance', '车辆保险'] 'Deadwood Reblooms Motor Insurance'>>
         <<set $Finance.insurance.motor_vehicle to maplebirch.get('Transport').vehicle.id, $Finance.last_result to null>>
       <</lanLink>><br><br>
     <</if>>
-    <<if (_transport.vehicle.arrears ?? 0) gt 0>>
-      <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<deadwood-reblooms-transport-money _transport.vehicle.arrears>><br>
-      <<if $money gte _transport.vehicle.arrears>>
+    <<if (_menu_vehicle.arrears ?? 0) gt 0>>
+      <span class='red'><<lanSwitch 'Unpaid upkeep: ' '保养欠费：'>></span><<printmoney _menu_vehicle.arrears>><br>
+      <<if $money gte _menu_vehicle.arrears>>
         <<shopicon 'register'>><<lanLink ['Pay cash', '用现金补缴']>>
           <<if maplebirch.get('Transport').maintenance.pay('cash')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <<else>>
         <span class='grey'><<lanSwitch 'You do not have enough cash to clear the upkeep.' '随身现金不足以结清保养欠费。'>></span><br>
       <</if>>
-      <<if maplebirch.get('Finance')?.state.bank.opened and maplebirch.get('Finance').state.bank.balance gte _transport.vehicle.arrears>>
+      <<if maplebirch.get('Finance')?.state.bank.opened and maplebirch.get('Finance').state.bank.balance gte _menu_vehicle.arrears>>
         <<icon 'finance/bank-withdraw.png'>><<lanLink ['Pay from your bank account', '从银行账户补缴']>>
           <<if maplebirch.get('Transport').maintenance.pay('bank')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
       <</if>><br>
     <</if>>
-    <<if _transport.vehicle.condition lt _transport.repairs.terms.condition_limit>>
-      <<if _transport.repairs.amount gt 0>>
+    <<if _menu_vehicle.condition lt _transport.repairs.terms.condition_limit>>
+      <<set _repair_amount to _transport.repairs.amount>>
+      <<if _repair_amount gt 0>>
         <<icon `'transport/' + _transport.repairs.kind + '-repair-kit.png'`>><<lanLink `lanSwitch('Make roadside repairs', '应急维修') + ' (0:' + _transport.repairs.terms[_transport.repairs.kind].minutes + ')'`>>
           <<if maplebirch.get('Transport').repairs.use() and $passage is 'Deadwood Reblooms Transport Menu'>>
             <<goto 'Deadwood Reblooms Transport Repair'>>
           <</if>>
-        <</lanLink>> | <span class='green'><<lanSwitch 'Condition +' '车况 +'>><<print Math.floor(_transport.repairs.amount)>>%</span><br>
+        <</lanLink>> | <span class='green'><<lanSwitch 'Condition +' '车况 +'>><<print Math.floor(_repair_amount)>>%</span><br>
       <<else>>
         <i><<lanSwitch 'A repair kit and supplies would help you get moving again.' '备好维修工具和耗材，就能在途中应急修复。'>></i><br>
       <</if>><br>
     <</if>>
-    <<if _transport.companions.available.length and !$Transport.commute and !maplebirch.get('Finance')?.realEstate.outings.travelling>>
+    <<set _passengers to !$Transport.commute and !maplebirch.get('Finance')?.realEstate.outings.travelling ? _transport.companions.available : []>>
+    <<if _passengers.length>>
       <<lanSwitch 'Invite someone along' '邀请同住恋人同行'>><br>
-      <<for _passenger range _transport.companions.available>>
+      <<for _passenger range _passengers>>
         <<capture _passenger>>
           <<socialiseicon 'ask'>><<lanLink `lanSwitch(_passenger, {Robin: '罗宾', Whitney: '惠特尼', Kylar: '凯拉尔', Sydney: '悉尼'}[_passenger])`>>
             <<run maplebirch.get('Transport').companions.invite(_passenger)>><<run Dynamic.render('deadwood-reblooms-transport-menu')>>
@@ -54,14 +56,15 @@
     <<deadwood-reblooms-outing-weather-link>>
     <<deadwood-reblooms-outing-arrival>>
     <<deadwood-reblooms-home-rides>>
-    <<if _transport.garage>>
-      <<lanSwitch 'Occupied spaces of this type: ' '此类车位已占用：'>><<print _transport.garage.used>> / <<print _transport.garage.capacity>><br>
-      <<if _transport.vehicle.garage>>
+    <<set _menu_garage to _transport.garage>>
+    <<if _menu_garage>>
+      <<lanSwitch 'Occupied spaces of this type: ' '此类车位已占用：'>><<print _menu_garage.used>> / <<print _menu_garage.capacity>><br>
+      <<if _menu_vehicle.garage>>
         <<icon `'transport/' + _transport.model.id + '.png'`>><<lanLink ['Move it out of the garage', '移出车库']>>
           <<run maplebirch.get('Transport').park(false)>>
           <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
         <</lanLink>><br>
-      <<elseif _transport.garage.used lt _transport.garage.capacity>>
+      <<elseif _menu_garage.used lt _menu_garage.capacity>>
         <<icon 'property/garage.png'>><<lanLink ['Put it in the garage', '存入车库']>>
           <<run maplebirch.get('Transport').park(true)>>
           <<run Dynamic.render('deadwood-reblooms-transport-menu')>>
@@ -73,25 +76,25 @@
     <<if _transport.fuel.current>>
       <<lanSwitch 'Stored fuel: ' '储备燃油：'>><span class='teal'><<print _transport.fuel.store.litres.toFixed(1)>> L</span><br>
       <<if _transport.fuel.refillAmount gt 0>>
-        <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Refuel from a can', '用油桶补油') + ' (' + Math.floor(_transport.fuel.terms.refill_minutes / 60) + ':' + String(_transport.fuel.terms.refill_minutes % 60).padStart(2, '0') + ')'`>>
+        <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Refuel from a can', '用油桶补油') + ' ' + printTime(_transport.fuel.terms.refill_minutes, true)`>>
           <<if maplebirch.get('Transport').fuel.refill() and $passage is 'Deadwood Reblooms Transport Menu'>>
             <<run Dynamic.render('deadwood-reblooms-transport-status')>><<run Dynamic.render('deadwood-reblooms-transport-menu')>>
           <</if>>
         <</lanLink>><br>
       <</if>><br>
     <</if>>
-    <<if ($Transport.commute and !_transport.commute.active) or !_transport.travel.ready or _transport.blockedByInsurance(_transport.vehicle)>>
+    <<if ($Transport.commute and !_transport.commute.active) or !_transport.travel.ready or _transport.blockedByInsurance(_menu_vehicle)>>
       <<if $Transport.commute and !_transport.commute.active>>
         <span class='blue'><<lanSwitch 'You can’t give them a lift now.' '现在没法一起走了。'>></span>
-      <<elseif _transport.vehicle.condition lte 0>>
+      <<elseif _menu_vehicle.condition lte 0>>
         <span class='red'><<lanSwitch 'It needs repairs before you can use it.' '修好之前，它没法上路。'>></span>
-      <<elseif (_transport.vehicle.arrears ?? 0) gt 0>>
+      <<elseif (_menu_vehicle.arrears ?? 0) gt 0>>
         <span class='red'><<lanSwitch 'Pay the outstanding upkeep before setting off.' '补缴保养费用后才能上路。'>></span>
-      <<elseif _transport.vehicle.garage>>
+      <<elseif _menu_vehicle.garage>>
         <<lanSwitch 'It is parked in the garage.' '它停在车库里。'>>
       <<elseif !_transport.qualified>>
         <span class='purple'><<lanSwitch 'You need a licence for this vehicle.' '你需要相应的驾驶资格。'>></span>
-      <<elseif _transport.blockedByInsurance(_transport.vehicle)>>
+      <<elseif _transport.blockedByInsurance(_menu_vehicle)>>
         <span class='purple'><<lanSwitch 'This trip requires third-party cover.' '这趟行程需要交强险。'>></span>
       <<else>>
         <span class='purple'><<lanSwitch 'You cannot use it in your current condition.' '你现在的状况不适合出行。'>></span>
@@ -100,14 +103,14 @@
       <<if _transport.model.kind isnot 'bicycle' and $drunk gt 0>>
         <span @class="'purple ' + basicDrunkCss()"><<lanSwitch 'The smell of alcohol still clings to you. Driving now makes the vehicle harder to control, and a police check could stop your journey.' '你身上的酒气还没散。酒后驾驶更难控制载具，警方临检也可能让行程中断。'>></span><br><br>
       <</if>>
-      <<if _transport.point.startsWith('forest:')>>
+      <<if _menu_point.startsWith('forest:')>>
         <<language>>
           <<option 'EN'>>
             Roots break through the path. You look for a way between the trees where the wheels can still pass.
           <<option 'CN'>>
             树根拱出了路面。你在树木间寻找仍能让车轮通过的小径。
         <</language>><br><br>
-      <<elseif _transport.point.startsWith('moor:')>>
+      <<elseif _menu_point.startsWith('moor:')>>
         <<language>>
           <<option 'EN'>>
             Wheel ruts run through the heather. Beyond them, rocks and wet ground would force you to continue on foot.
@@ -118,7 +121,9 @@
       <<if $Transport.commute>>
         <<lanSwitch 'You agreed to give ' '你答应送'>><<= maplebirch.auto($Transport.commute.npc)>><<lanSwitch ' a lift.' '一程。'>><br><br>
       <</if>>
-      <<for _destination range _transport.travel.routes.filter(destination => (!$Transport.commute || destination.id === $Transport.commute.to) && (!maplebirch.get('Finance')?.realEstate.outings.travelling || destination.id === maplebirch.get('Finance').realEstate.outings.target))>>
+      <<set _menu_outings to maplebirch.get('Finance')?.realEstate.outings, _on_outing to _menu_outings?.travelling>>
+      <<set _outing_target to _on_outing ? _menu_outings.target : null>>
+      <<for _destination range _transport.travel.routes.filter(destination => (!$Transport.commute || destination.id === $Transport.commute.to) && (!_on_outing || destination.id === _outing_target))>>
         <<capture _destination>>
           <<switch _destination.id.startsWith('farmroad') ? 'road' : _destination.id.split(':')[0]>>
             <<case 'road'>><<roadicon>>
@@ -131,14 +136,14 @@
           <<if !_transport.commute.canFinish(_destination.minutes)>>
             <span class='blue'><<lanSwitch 'If you take Sydney home now, Sydney will miss evening prayers.' '这会儿送悉尼回家会耽误晚祷。'>></span>
           <<elseif _destination.affordable>>
-            <<lanLink `_destination.name + ' (' + Math.floor(_destination.minutes / 60) + ':' + String(_destination.minutes % 60).padStart(2, '0') + ')'`>>
+            <<lanLink `_destination.name + ' ' + printTime(_destination.minutes, true)`>>
               <<if maplebirch.get('Transport').travel.start(_destination.id)>>
                 <<goto 'Deadwood Reblooms Transport Travel'>>
               <</if>>
             <</lanLink>>
-            <<if _destination.id.includes(':') and _transport.point.includes(':')>>
+            <<if _destination.id.includes(':') and _menu_point.includes(':')>>
               <i>
-                <<if Number(_destination.id.split(':')[1]) gt Number(_transport.point.split(':')[1])>>
+                <<if Number(_destination.id.split(':')[1]) gt Number(_menu_point.split(':')[1])>>
                   <<lanSwitch '(further in)' '（向深处）'>>
                 <<else>>
                   <<lanSwitch '(towards the edge)' '（返回边缘）'>>

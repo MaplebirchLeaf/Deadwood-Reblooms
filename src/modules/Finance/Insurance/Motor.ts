@@ -1,6 +1,7 @@
 import terms from '../../../assets/finance/insurance.json';
 import type Finance from '../../Finance';
 import Catalog, { type Vehicle } from '../../Transport/Catalog';
+import Payment from '../Banking/Payment';
 
 type Cover = keyof typeof terms.motor;
 
@@ -60,7 +61,7 @@ export default class Motor {
   }
 
   public required(vehicle: Vehicle | null | undefined): vehicle is Vehicle {
-    const model = vehicle && Catalog.models.find(model => model.id === vehicle.model);
+    const model = vehicle && Catalog.model(vehicle.model);
     return !!model && model.kind !== 'bicycle' && this.transport?.state.vehicles.some(owned => owned.id === vehicle.id && owned.model === vehicle.model) === true;
   }
 
@@ -78,7 +79,7 @@ export default class Motor {
   }
 
   private rate(vehicle: Vehicle, rates: Record<'motorcycle' | 'motor_vehicle', number>): number {
-    const vehicleKind = Catalog.models.find(model => model.id === vehicle.model)?.kind;
+    const vehicleKind = Catalog.model(vehicle.model)?.kind;
     return vehicleKind && vehicleKind !== 'bicycle' ? rates[vehicleKind] : 0;
   }
 
@@ -102,7 +103,7 @@ export default class Motor {
     if (!transport || !this.required(vehicle)) return 'vehicle-unavailable';
     if (this.atTransport) {
       if (V.Finance.insurance.motor_vehicle !== vehicle.id || transport.vehicle?.id !== vehicle.id) return 'wrong-vehicle';
-    } else if (!this.finance.insurance.open) return 'desk-closed';
+    } else if (!this.finance.open) return 'desk-closed';
     if (vehicle.stolen) return 'stolen-vehicle';
     if (!transport.ready) return window.pcAreArmsBound('both') ? 'arms-bound' : 'dress-required';
     if (!Object.hasOwn(this.config, kind)) return 'no-quote';
@@ -113,22 +114,20 @@ export default class Motor {
     const latest = periods.at(-1);
     if (latest && latest.start_day > this.today) return 'renewal-scheduled';
     if (latest && latest.end_day > this.today + terms.renewal_days) return 'renewal-too-early';
-    if (V.money < premium) return 'insufficient-cash';
+    if (!(V.money >= premium)) return 'insufficient-cash';
     return { premium, periods };
   }
 
-  public buy(id: number, kind: Cover): 'bought' | 'payment-failed' | OfferBlock {
+  public buy(id: number, kind: Cover): 'bought' | OfferBlock {
     const offer = this.offer(
       this.vehicles.find(vehicle => vehicle.id === id),
       kind
     );
     if (typeof offer === 'string') return offer;
     const { premium, periods } = offer;
-    const cash = V.money;
-    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money -${premium} '${source}' {cashOnly: true}>>`);
-    if (V.money !== cash - premium) return 'payment-failed';
     const cover = (this.state[id] ??= { liability: [], damage: [], losses: [] });
     const start_day = Math.max(this.today, periods.at(-1)?.end_day ?? this.today);
+    Payment.debitCash(premium, source);
     cover[kind] = [...periods, { start_day, end_day: start_day + terms.term_days, paid: 0 }];
     return 'bought';
   }

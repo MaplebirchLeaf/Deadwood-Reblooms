@@ -284,7 +284,7 @@ export default class Bounties {
     const transport = this.street.core.get('Transport');
     if (!transport || transport.taxi.active || transport.state.commute || this.street.core.get('Finance')?.realEstate.outings.travelling || transport.state.passengers.length) return [];
     return transport.state.vehicles.filter(item => {
-      const model = Catalog.models.find(model => model.id === item.model);
+      const model = Catalog.model(item.model);
       return !transport.vehicleInUse(item.id) && item.point === this.point && !item.stolen && item.garage === null && item.condition > 0 && model?.kind === 'motor_vehicle' && model.seats >= 1;
     });
   }
@@ -293,7 +293,7 @@ export default class Bounties {
   public get drivers(): Vehicle[] {
     const transport = this.street.core.get('Transport');
     if (!transport?.ready || !transport.state.school.motor_vehicle.licensed || V.drunk > 0 || V.drugged > 0 || V.stress >= V.stressmax || V.worn.feet.type.includes('shackle')) return [];
-    return this.vehicles.filter(item => transport.hasRoadCover(item) && (item.arrears ?? 0) <= 0 && item.fuel >= Catalog.models.find(model => model.id === item.model)!.fuel_use * 5);
+    return this.vehicles.filter(item => transport.hasRoadCover(item) && (item.arrears ?? 0) <= 0 && item.fuel >= Catalog.model(item.model)!.fuel_use * 5);
   }
 
   public get chances(): Record<Attempt, number> {
@@ -571,7 +571,7 @@ export default class Bounties {
         const vehicle = this.drivers.find(item => item.id === value);
         if (!vehicle) return false;
         const transport = this.street.core.get('Transport')!;
-        const model = Catalog.models.find(model => model.id === vehicle.model)!;
+        const model = Catalog.model(vehicle.model)!;
         vehicle.fuel = Math.max(0, vehicle.fuel - model.fuel_use * 5);
         vehicle.condition = Math.max(0, vehicle.condition - transport.travel.wear(model, 5));
         transport.state.driving = Math.min(1000, transport.state.driving + 1);

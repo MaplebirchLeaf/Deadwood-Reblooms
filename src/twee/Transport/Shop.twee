@@ -259,7 +259,7 @@
   <<else>>
   <<if _shop.vehicles.length>>
     <<for _owned range _shop.vehicles>>
-      <<set _model to _transport.catalog.models.find(model => model.id === _owned.model)>>
+      <<set _model to _transport.catalog.model(_owned.model)>>
       <<capture _owned>>
         <<icon `'transport/' + _model.id + '.png'`>><<lanLink `maplebirch.t(_model.name)`>>
           <<set $Transport.selected to _owned.id, $Transport.notice to null>>
@@ -284,9 +284,9 @@
           <<option 'CN'>>
             你告诉柜台后的人车停在哪里。对方确认了位置，报出取车的价钱。
         <</language>><br><</if>>
-        <<lanSwitch 'Collection fee: ' '取车费用：'>><<deadwood-reblooms-transport-money _shop.recoveryCost>><br>
+        <<lanSwitch 'Collection fee: ' '取车费用：'>><<printmoney _shop.recoveryCost>><br>
         <<if _transport.canPay(_shop.recoveryCost)>>
-          <<icon 'transport/recovery.png'>><<lanLink `lanSwitch('Arrange collection', '请人取车') + ' (' + Math.floor(_shop.recoveryMinutes / 60) + ':' + String(_shop.recoveryMinutes % 60).padStart(2, '0') + ')'`>>
+          <<icon 'transport/recovery.png'>><<lanLink `lanSwitch('Arrange collection', '请人取车') + ' ' + printTime(_shop.recoveryMinutes, true)`>>
             <<if maplebirch.get('Transport').shop.service('recover') and $passage is 'Deadwood Reblooms Transport Service'>>
               <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-service-notice', 'deadwood-reblooms-transport-service')>>
             <</if>>
@@ -299,12 +299,12 @@
       <<elseif _shop.vehicleHere>>
         <<set _repair_quote to _shop.repairQuote>>
         <<if _repair_quote.gross gt 0>>
-          <<lanSwitch 'Repairs: ' '维修：'>><<deadwood-reblooms-transport-money _repair_quote.gross>><br>
+          <<lanSwitch 'Repairs: ' '维修：'>><<printmoney _repair_quote.gross>><br>
           <<if _repair_quote.cover gt 0>><<deadwood-reblooms-insurance-bill _repair_quote.gross _repair_quote.cost>><</if>>
           <<if _transport.canPay(_repair_quote.cost)>>
             <<set _repair_vehicle_id to _transport.vehicle.id>>
             <<capture _repair_vehicle_id>>
-              <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' (' + Math.floor(_shop.repairMinutes / 60) + ':' + String(_shop.repairMinutes % 60).padStart(2, '0') + ')'`>>
+              <<icon 'transport/service.png'>><<lanLink `lanSwitch('Repair', '维修') + ' ' + printTime(_shop.repairMinutes, true)`>>
                 <<if $Transport.selected is _repair_vehicle_id and maplebirch.get('Transport').shop.service('repair') and $passage is 'Deadwood Reblooms Transport Service'>>
                   <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-service-notice', 'deadwood-reblooms-transport-service')>><<run updateMoment()>>
                 <</if>>
@@ -362,7 +362,7 @@
   <<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
   <<if _shop.vehicles.length>>
     <<for _owned range _shop.vehicles>>
-      <<set _model to _transport.catalog.models.find(model => model.id === _owned.model)>>
+      <<set _model to _transport.catalog.model(_owned.model)>>
       <<capture _owned>>
         <<icon `'transport/' + _model.id + '.png'`>><<lanLink `maplebirch.t(_model.name)`>>
           <<set $Transport.selected to _owned.id, $Transport.notice to null>>
@@ -374,7 +374,7 @@
       <<icon `'transport/' + _transport.model.id + '.png'`>><<= maplebirch.t(_transport.model.name)>><br>
       <<lanSwitch 'Fuel: ' '油量：'>><<print _transport.vehicle.fuel.toFixed(1)>> / <<print _transport.model.tank>> L<br>
       <<if _shop.fuelCost gt 0>>
-        <<lanSwitch 'Fill the tank: ' '加满油箱：'>><<deadwood-reblooms-transport-money _shop.fuelCost>><br>
+        <<lanSwitch 'Fill the tank: ' '加满油箱：'>><<printmoney _shop.fuelCost>><br>
         <<if _transport.canPay(_shop.fuelCost)>>
           <<icon 'transport/fuel-pump.png'>><<lanLink ['Fill the tank (0:05)', '加满油箱 (0:05)']>>
             <<if maplebirch.get('Transport').shop.service('fuel') and $passage is 'Deadwood Reblooms Transport Petrol'>>
@@ -402,11 +402,11 @@
       <<option 'EN'>>
         The attendant points out the metal cans behind the kiosk. Each holds <span class='teal'><<print _transport.fuel.terms.can_capacity>> litres</span>.
         A garage shelf holds <span class='teal'><<print _transport.fuel.terms.garage_cans>> cans</span>. The station can collect and refill your empty cans.
-        Delivery costs <<deadwood-reblooms-transport-money _transport.fuel.terms.delivery_fee>>.
+        Delivery costs <<printmoney _transport.fuel.terms.delivery_fee>>.
       <<option 'CN'>>
         工作人员指了指柜亭后的金属油桶。每桶能装<span class='teal'><<print _transport.fuel.terms.can_capacity>>升</span>。
         车库的架子能放<span class='teal'><<print _transport.fuel.terms.garage_cans>>桶</span>，空桶可以交给加油站灌满。
-        每次配送收费<<deadwood-reblooms-transport-money _transport.fuel.terms.delivery_fee>>。
+        每次配送收费<<printmoney _transport.fuel.terms.delivery_fee>>。
     <</language>><br><br>
     <<for _property range _transport.fuel.garages>>
       <<capture _property>>
@@ -417,22 +417,22 @@
         <<set _order to _transport.fuel.quote(_property.id, true)>>
         <<if _order>>
           <<if _transport.canPay(_order.price)>>
-            <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Buy a full can', '买一桶燃油') + ' (' + Math.floor(_transport.fuel.terms.delivery_minutes / 60) + ':' + String(_transport.fuel.terms.delivery_minutes % 60).padStart(2, '0') + ')'`>>
+            <<icon 'transport/fuel-can.png'>><<lanLink `lanSwitch('Buy a full can', '买一桶燃油') + ' ' + printTime(_transport.fuel.terms.delivery_minutes, true)`>>
               <<if maplebirch.get('Transport').fuel.deliver(_property.id, true) and $passage is 'Deadwood Reblooms Transport Petrol'>>
                 <<goto 'Deadwood Reblooms Transport Petrol'>>
               <</if>>
-            <</lanLink>> — <<deadwood-reblooms-transport-money _order.price>><br>
+            <</lanLink>> — <<printmoney _order.price>><br>
           <<else>>
             <span class='purple'><<lanSwitch 'You cannot afford a full can.' '你买不起一桶燃油。'>></span><br>
           <</if>>
         <</if>>
         <<set _order to _transport.fuel.quote(_property.id, false)>>
         <<if _order and _transport.canPay(_order.price)>>
-          <<icon 'transport/fuel-pump.png'>><<lanLink `lanSwitch('Refill the stored cans', '灌满存放的油桶') + ' (' + Math.floor(_transport.fuel.terms.delivery_minutes / 60) + ':' + String(_transport.fuel.terms.delivery_minutes % 60).padStart(2, '0') + ')'`>>
+          <<icon 'transport/fuel-pump.png'>><<lanLink `lanSwitch('Refill the stored cans', '灌满存放的油桶') + ' ' + printTime(_transport.fuel.terms.delivery_minutes, true)`>>
             <<if maplebirch.get('Transport').fuel.deliver(_property.id, false) and $passage is 'Deadwood Reblooms Transport Petrol'>>
               <<goto 'Deadwood Reblooms Transport Petrol'>>
             <</if>>
-          <</lanLink>> — <<deadwood-reblooms-transport-money _order.price>><br>
+          <</lanLink>> — <<printmoney _order.price>><br>
         <</if>><br>
       <</capture>>
     <</for>>
@@ -461,9 +461,9 @@
   <</language>><br><br>
   <<icon `'transport/' + _transport.model.id + '.png'`>><b><<= maplebirch.t(_transport.model.name)>></b><br>
   <<lanSwitch 'Condition: ' '车况：'>><<deadwood-reblooms-transport-condition _transport.vehicle>><br>
-  <<lanSwitch 'Buyback offer: ' '回购报价：'>><<deadwood-reblooms-transport-money `Math.floor(_transport.model.price * _transport.vehicle.condition / 200)`>><br><br>
+  <<lanSwitch 'Buyback offer: ' '回购报价：'>><<printmoney `Math.floor(_transport.model.price * _transport.vehicle.condition / 200)`>><br><br>
   <<if (_transport.vehicle.arrears ?? 0) gt 0>>
-    <span class='red'><<lanSwitch 'Settle the unpaid upkeep before selling.' '出售前需结清保养欠费。'>></span> · <<deadwood-reblooms-transport-money _transport.vehicle.arrears>><br>
+    <span class='red'><<lanSwitch 'Settle the unpaid upkeep before selling.' '出售前需结清保养欠费。'>></span> · <<printmoney _transport.vehicle.arrears>><br>
     <<if $money gte _transport.vehicle.arrears>>
       <<shopicon 'register'>><<lanLink ['Pay cash', '用现金补缴']>>
         <<if maplebirch.get('Transport').maintenance.pay('cash')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-sell')>><</if>>

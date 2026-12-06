@@ -22,7 +22,7 @@
       </section>
     <</if>>
     <<if $Finance.brokerage.opened>>
-      <<set _brokerage to $Finance.brokerage, _orders to _brokerage.orders.active, _sellable to _finance.market.sellable>>
+      <<set _phone_portfolio to _finance.market.portfolio(), _brokerage to _phone_portfolio.state.brokerage, _orders to _brokerage.orders.active>>
       <section>
         <h3><<lanSwitch 'Securities' '证券'>></h3>
         <dl>
@@ -41,13 +41,13 @@
             <</for>>
           </details>
         <</if>>
-        <<for _security range _finance.market.catalog>>
-          <<set _shares to _brokerage.holdings[_security.symbol]>>
-          <<if _shares gt 0>>
+        <<for _security range _phone_portfolio.catalog>>
+          <<set _phone_position to _phone_portfolio.position(_security.symbol)>>
+          <<if _phone_position.held gt 0>>
             <div class='deadwood-reblooms-phone-holding'>
               <strong><<= maplebirch.t(_security.name)>></strong>
-              <span><<= _shares.toLocaleString('en-GB')>><<= lanSwitch(_shares === 1 ? ' share' : ' shares', ' 股')>> · <<printmoney $Finance.market.prices[_security.symbol]>><<lanSwitch ' per share' '／股'>></span>
-              <<if _sellable[_security.symbol] lt _shares>><small><<lanSwitch 'Available to sell: ' '可卖：'>><<= _sellable[_security.symbol].toLocaleString('en-GB')>><<lanSwitch '' ' 股'>></small><</if>>
+              <span><<= _phone_position.held.toLocaleString('en-GB')>><<= lanSwitch(_phone_position.held === 1 ? ' share' : ' shares', ' 股')>> · <<printmoney _phone_portfolio.state.market.prices[_security.symbol]>><<lanSwitch ' per share' '／股'>></span>
+              <<if _phone_position.sellable lt _phone_position.held>><small><<lanSwitch 'Available to sell: ' '可卖：'>><<= _phone_position.sellable.toLocaleString('en-GB')>><<lanSwitch '' ' 股'>></small><</if>>
             </div>
           <</if>>
         <</for>>

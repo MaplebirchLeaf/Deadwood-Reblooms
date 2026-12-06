@@ -33,19 +33,20 @@ export default class Securities {
 
   public static supply(finance: FinanceState, securities: readonly Security[]): Record<string, { total: number; listed: number; held: number; available: number }> {
     const { holdings, margin } = finance.brokerage;
-    return Object.fromEntries(
-      securities.map(item => {
-        let held = holdings[item.symbol] ?? 0;
-        let borrowed = 0;
-        for (const position of margin.positions) {
-          if (position.kind !== 'stock' || position.symbol !== item.symbol) continue;
-          if (position.side === 1) held += position.units;
-          else borrowed += position.units;
-        }
-        const shares = finance.market.shares[item.symbol];
-        return [item.symbol, { ...shares, held, available: ['ALF', 'RDS'].includes(item.symbol) ? 0 : Math.max(0, shares.listed - held - borrowed) }];
+    const supply = Object.fromEntries(
+      securities.map(({ symbol }) => {
+        const shares = finance.market.shares[symbol];
+        const held = holdings[symbol] ?? 0;
+        return [symbol, { ...shares, held, available: ['ALF', 'RDS'].includes(symbol) ? 0 : Math.max(0, shares.listed - held) }];
       })
     );
+    for (const position of margin.positions) {
+      if (position.kind !== 'stock' || !Object.hasOwn(supply, position.symbol)) continue;
+      const stock = supply[position.symbol];
+      if (position.side === 1) stock.held += position.units;
+      stock.available = Math.max(0, stock.available - position.units);
+    }
+    return supply;
   }
 
   public static tradingDay(day: number): boolean {

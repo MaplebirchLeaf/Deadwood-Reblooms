@@ -1,9 +1,5 @@
 :: Deadwood Reblooms Transport Widgets [widget]
 
-<<widget 'deadwood-reblooms-transport-money'>>
-  <span class='gold'><<= formatMoney(_args[0])>></span>
-<</widget>>
-
 <<widget 'deadwood-reblooms-transport-shop-link'>>
   <<set _shop to _args[0], _minutes to _args[1], _destination to _args[2]>>
   <<set _shop_open to maplebirch.get('Transport').shop.opens(_shop, _minutes)>>
@@ -21,7 +17,7 @@
     <</switch>></span><br><<exit>>
   <</if>>
   <<capture _shop _minutes _destination>>
-    <<lanLink `maplebirch.t('deadwood-reblooms:transport:place:' + _shop) + ' (0:' + String(_minutes).padStart(2, '0') + ')'`>>
+    <<lanLink `maplebirch.t('deadwood-reblooms:transport:place:' + _shop) + ' ' + printTime(_minutes, true)`>>
       <<if maplebirch.get('Transport').shop.opens(_shop, _minutes) and maplebirch.get('Transport').open()>>
         <<set $Transport.shop to _shop>>
         <<if _shop is 'school'>>
@@ -65,7 +61,7 @@
   <<if _transport.ready and _transport.nearby.length and ((_transport.accessible and $passage isnot 'Shopping Centre') or $passage is 'Deadwood Reblooms Property Garage')>>
     <<if !$passage.endsWith(' Street')>><br><</if>><<lanSwitch 'Available vehicles' '可使用载具'>><br>
     <<for _available_vehicle range _transport.nearby>>
-      <<set _available_model to _transport.catalog.models.find(model => model.id === _available_vehicle.model)>>
+      <<set _available_model to _transport.catalog.model(_available_vehicle.model)>>
       <<set _vehicle_source to $passage>>
       <<capture _available_vehicle _vehicle_source>>
         <<icon `'transport/' + _available_model.id + '.png'`>><<lanLink `_transport.label(_available_vehicle)`>>
@@ -297,7 +293,7 @@
     <<set _return_minutes to $Transport.shop is 'bicycle' ? 1 : $Transport.shop is 'petrol' ? 3 : 2>>
   <</if>>
   <<capture _return_passage _return_source _return_minutes>>
-    <<getouticon>><<lanLink `lanSwitch('Return', '返回') + (_return_minutes ? ' (0:' + String(_return_minutes).padStart(2, '0') + ')' : '')`>>
+    <<getouticon>><<lanLink `lanSwitch('Return', '返回') + (_return_minutes ? ' ' + printTime(_return_minutes, true) : '')`>>
       <<if _return_minutes gt 0>>
         <<pass _return_minutes>>
       <</if>>
@@ -344,8 +340,8 @@
   <<deadwood-reblooms-card _card_title _card_title>>
     <div class='deadwood-reblooms-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
     <div class='deadwood-reblooms-finance-summary'>
-      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<deadwood-reblooms-transport-money `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
-      <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<deadwood-reblooms-transport-money _card_model.weekly_upkeep>></span>
+      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<printmoney `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
+      <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<printmoney _card_model.weekly_upkeep>></span>
       <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
       <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').travel.minutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
       <span><<lanSwitch 'Terrain' '通行地形'>></span><span class='deadwood-reblooms-transport-terrain'><<for _card_terrain range _card_model.terrain>><span><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>></span><<if _card_terrain isnot _card_model.terrain.at(-1)>><<lanSwitch ', ' '、'>><</if>><</for>></span>
@@ -380,7 +376,7 @@
         <</lanLink>>
       <</capture>>
     <<else>><<lanSwitch _kit[0] _kit[1]>><</if>>
-    <<if _price gt 0>> | <<deadwood-reblooms-transport-money _price>><</if>>
+    <<if _price gt 0>> | <<printmoney _price>><</if>>
     <<if _owned>>
       | <<lanSwitch 'Supplies' '剩余耗材'>> <span class='teal'><<= $Transport.repair_parts[_repair_kind]>>/<<= _repairs.terms.parts_capacity>></span>
     <<else>>

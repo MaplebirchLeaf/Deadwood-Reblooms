@@ -80,7 +80,7 @@
       <<if $_heist_driving>>
         <<if !_heist_work.vehicleReady>><<exit>><</if>>
         <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
-        <<set _heist_model to _heist_transport.catalog.models.find(item => item.id === _heist_vehicle.model)>>
+        <<set _heist_model to _heist_transport.catalog.model(_heist_vehicle.model)>>
         <!-- 谨慎撤离多用十分钟，实际燃油也必须足够，不能截到零当成已经付清。 -->
         <<if _heist_vehicle.fuel lt _heist_model.fuel_use * $_heist_escape_minutes>><<exit>><</if>>
       <<else>>
@@ -489,7 +489,7 @@
     <<if _heist_work.vehicleReady>>
       <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave in the agreed vehicle (0:20)', '乘约定的车撤离 (0:20)']>><<deadwood-reblooms-street-heist-action 'drive'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= _heist_work.chances.escapeByCar>>%</span><br>
       <<set _heist_transport to maplebirch.get('Transport'), _heist_vehicle to _heist_work.vehicle>>
-      <<set _heist_model to _heist_transport.catalog.models.find(item => item.id === _heist_vehicle.model)>>
+      <<set _heist_model to _heist_transport.catalog.model(_heist_vehicle.model)>>
       <<if _heist_vehicle.fuel gte _heist_model.fuel_use * (_heist_work.terms.escape_minutes + _heist_work.terms.careful_minutes)>>
         <<icon `'transport/' + _heist_work.vehicle.model + '.png'`>><<lanLink ['Leave part behind and depart more carefully by car (0:30)', '留下部分钱后乘车谨慎撤离 (0:30)']>><<deadwood-reblooms-street-heist-action 'drive-careful'>><</lanLink>> · <<lanSwitch 'Escape: ' '脱身成功率：'>><span class='teal'><<= Math.min(95, _heist_work.chances.escapeByCar + _heist_work.terms.careful_bonus)>>%</span><br>
       <<else>>

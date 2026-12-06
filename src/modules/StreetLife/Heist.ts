@@ -331,7 +331,7 @@ export default class Heist {
     )
       return [];
     return transport.state.vehicles.filter(item => {
-      const model = Catalog.models.find(model => model.id === item.model);
+      const model = Catalog.model(item.model);
       return (
         model?.kind === 'motor_vehicle' &&
         !transport.vehicleInUse(item.id) &&

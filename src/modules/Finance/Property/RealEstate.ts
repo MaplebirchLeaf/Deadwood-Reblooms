@@ -186,20 +186,21 @@ class RealEstate {
   public get household(): Record<'home' | 'bedroom' | 'guest' | 'common' | 'kitchen', ResidentProfile[]> {
     const property = this.current;
     if (!property) return { home: [], bedroom: [], guest: [], common: [], kitchen: [] };
-    const residents = this.residents.home(property.id);
-    const bathing = residents.length ? this.life.bathing?.partner : undefined;
+    const occupants = this.residents.town(property.id);
+    const residents = this.residents.home(property.id, occupants);
+    const bathing = residents.length ? this.life.atBath(residents)?.partner : undefined;
     const home = bathing ? residents.filter(profile => profile.id !== bathing) : residents;
     // 同床后的对白读取 currentCompanion，清晨的房间分配仍按日程走。
     const kitchen = Time.hour >= 5 && Time.hour < 7 ? home.filter(profile => ['Robin', 'Whitney', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(profile.id)) : [];
     const remaining = home.filter(profile => !kitchen.includes(profile));
-    const selected = remaining.find(profile => profile.id === this.state.meeting_resident);
+    const meeting = this.state.meeting_resident;
     // 选中的同住者离开后保持主卧空置，不把客房里的另一人自动换进来。
-    let bedroom: ResidentProfile[] = [];
-    if (this.state.meeting_resident) bedroom = selected ? [selected] : [];
-    else if (Time.hour !== 23 && this.residents.town(property.id).length < 2) bedroom = remaining.slice(0, 1);
-    const guest = property.rooms.guest && Time.hour !== 23 ? remaining.filter(profile => !bedroom.includes(profile)) : [];
-    const common = remaining.filter(profile => !bedroom.includes(profile) && !guest.includes(profile));
-    return { home, bedroom, guest, common, kitchen };
+    let resident: ResidentProfile | undefined;
+    if (meeting) resident = remaining.find(profile => profile.id === meeting);
+    else if (Time.hour !== 23 && occupants.length < 2) resident = remaining[0];
+    const others = remaining.filter(profile => profile !== resident);
+    const useGuestRoom = property.rooms.guest && Time.hour !== 23;
+    return { home, bedroom: resident ? [resident] : [], guest: useGuestRoom ? others : [], common: useGuestRoom ? [] : others, kitchen };
   }
 
   public meetResident(name: string, id: PropertyId): boolean {

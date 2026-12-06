@@ -296,7 +296,7 @@ export default class PropertyOutings {
     const distance = from ? Catalog.distance(from, activity === 'meal' ? 'cliff' : 'high') : null;
     if (!property || !transport || distance === null) return false;
     return transport.state.vehicles.some(vehicle => {
-      const model = Catalog.models.find(model => model.id === vehicle.model);
+      const model = Catalog.model(vehicle.model);
       if (
         !model ||
         model.kind !== 'motor_vehicle' ||
@@ -545,7 +545,7 @@ export default class PropertyOutings {
       !transport.state.school.motor_vehicle.licensed
     )
       return false;
-    const model = Catalog.models.find(item => item.id === vehicle.model);
+    const model = Catalog.model(vehicle.model);
     const destination = { meal: 'cliff', shopping: 'high', walk: 'starfish' }[plan.activity];
     const distance = Catalog.distance(vehicle.point, destination);
     if (

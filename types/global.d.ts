@@ -66,7 +66,11 @@ declare global {
     deck(): PlayingCard[];
     shuffle<T>(items: T[]): T[];
     formatMoney(amount: number): string;
-    statChange: { stress(amount: number, multiplierOverride?: number): void };
+    printTime(minutes: number, numbersOnly?: boolean): string;
+    statChange: {
+      money(amount: number, source?: string, options?: { recordOnly?: boolean }): void;
+      stress(amount: number, multiplierOverride?: number): void;
+    };
     isLoveInterest(name: string): boolean;
     isPossibleLoveInterest(name: string): boolean;
     getSpecialSets(filter: (set: { shop: string[] }) => boolean): string[];

@@ -46,10 +46,18 @@ export default class Catalog {
     position: 5 + index * 30
   }));
 
+  public static model(id: string | undefined): VehicleModel | undefined {
+    return this.models.find(model => model.id === id);
+  }
+
+  private static stop(key: 'id' | 'passage', value: string) {
+    return this.routes.find(route => route[key] === value) ?? this.roads.find(route => route[key] === value);
+  }
+
   public static point(passage: string): string | null {
     if (passage === 'Forest') return `forest:${V.forest ?? 0}`;
     if (passage === 'Moor') return `moor:${V.moor ?? 0}`;
-    return [...this.routes, ...this.roads].find(route => route.passage === passage)?.id ?? null;
+    return this.stop('passage', passage)?.id ?? null;
   }
 
   public static name(point: string): string {
@@ -57,7 +65,7 @@ export default class Catalog {
       const property = maplebirch.get('Finance')?.realEstate.config(point.slice(5));
       if (property) return lanSwitch(property.name.EN, property.name.CN);
     }
-    const route = [...this.routes, ...this.roads].find(route => route.id === point);
+    const route = this.stop('id', point);
     if (route) return maplebirch.t(route.name);
     const [area, depth] = point.split(':');
     const section = Number(depth) === 0 ? 'edge' : Number(depth) <= (area === 'forest' ? 50 : 20) ? (area === 'forest' ? 'trail' : 'track') : 'deep';
@@ -68,7 +76,7 @@ export default class Catalog {
     if (point.startsWith('home:')) return 'Deadwood Reblooms Property Home';
     if (point.startsWith('forest:')) return 'Forest';
     if (point.startsWith('moor:')) return 'Moor';
-    return [...this.routes, ...this.roads].find(route => route.id === point)?.passage ?? 'Harvest Street';
+    return this.stop('id', point)?.passage ?? 'Harvest Street';
   }
 
   /** 道路权重沿用原版步行时间，车辆再按车型换算。 */
@@ -83,18 +91,24 @@ export default class Catalog {
       const farm = this.distance('farmland', other, park);
       return town == null || farm == null ? null : Math.min(road.position + town, 160 - road.position + farm);
     }
-    const distances = new Map([[from, 0]]);
-    const remaining = new Set(routes.filter(route => park || route.terrain !== 'park').map(route => route.id));
+    const remaining = new Map(routes.filter(route => park || route.terrain !== 'park').map(route => [route.id, route.edges]));
     if (!remaining.has(from) || !remaining.has(to)) return null;
-    while (remaining.size) {
-      const point = [...remaining].sort((a, b) => (distances.get(a) ?? Infinity) - (distances.get(b) ?? Infinity))[0];
-      const distance = distances.get(point);
-      if (distance == null) return null;
+    const distances = new Map([[from, 0]]);
+    while (distances.size) {
+      let point = from;
+      let distance = Infinity;
+      for (const [id, minutes] of distances) {
+        if (minutes < distance) {
+          point = id;
+          distance = minutes;
+        }
+      }
       if (point === to) return distance;
+      const edges = remaining.get(point)!;
       remaining.delete(point);
-      const edges = routes.find(route => route.id === point)!.edges;
+      distances.delete(point);
       for (const [next, minutes] of Object.entries(edges)) {
-        if (minutes != null && distance + minutes < (distances.get(next) ?? Infinity)) distances.set(next, distance + minutes);
+        if (remaining.has(next) && minutes != null && distance + minutes < (distances.get(next) ?? Infinity)) distances.set(next, distance + minutes);
       }
     }
     return null;

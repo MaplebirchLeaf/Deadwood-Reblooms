@@ -18,8 +18,17 @@ export default class PhoneView {
 
   public bind(): void {
     const sms = this.core.get('Equipment')!.phone.sms;
+    let incoming: Set<string> | undefined;
     sms.onIncoming = contact => {
-      queueMicrotask(() => document.querySelector(handset + '[open] section')?.dispatchEvent(new CustomEvent('phonesms', { detail: contact })));
+      if (incoming) {
+        incoming.add(contact);
+        return;
+      }
+      const contacts = (incoming = new Set([contact]));
+      queueMicrotask(() => {
+        incoming = undefined;
+        document.querySelector(handset + '[open] section')?.dispatchEvent(new CustomEvent('phonesms', { detail: contacts }));
+      });
     };
     document.addEventListener(
       'toggle',
@@ -141,10 +150,11 @@ export default class PhoneView {
 
     screen.addEventListener('phonesms', event => {
       const current = history.at(-1)!;
-      const contact = (event as CustomEvent<string>).detail;
       if (!model.ready) return;
       if (current.app === 'home' || current.app === 'messages') return render(undefined, true);
-      if (current.app !== 'thread' || current.contact !== contact || !model.sms.thread(contact).some(message => message.unread)) return;
+      const contact = current.contact;
+      const incoming = (event as CustomEvent<Set<string>>).detail;
+      if (current.app !== 'thread' || !contact || !incoming.has(contact) || !model.sms.thread(contact).some(message => message.unread)) return;
       const log = page.querySelector<HTMLElement>('[role="log"]')!;
       if (this.atBottom(log)) render(undefined, true);
       else page.querySelector<HTMLButtonElement>('[data-phone-latest]')!.hidden = false;

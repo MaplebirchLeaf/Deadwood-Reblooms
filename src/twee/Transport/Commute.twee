@@ -5,10 +5,10 @@
   <<if _ride>>
     <<set _ride_distance to maplebirch.get('Transport').commute.distance(_ride)>>
     <<for _ride_car range maplebirch.get('Transport').commute.vehicles(_ride)>>
-      <<set _ride_model to maplebirch.get('Transport').catalog.models.find(model => model.id === _ride_car.model)>>
+      <<set _ride_model to maplebirch.get('Transport').catalog.model(_ride_car.model)>>
       <<set _ride_minutes to _ride.walk + maplebirch.get('Transport').travel.minutes(_ride_model, _ride_distance)>>
       <<capture _ride_car>>
-        <<icon `'transport/' + _ride_model.id + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:commute:' + _ride.kind) + ' — ' + maplebirch.t(_ride_model.name) + ' (' + Math.floor(_ride_minutes / 60) + ':' + String(_ride_minutes % 60).padStart(2, '0') + ')'`>>
+        <<icon `'transport/' + _ride_model.id + '.png'`>><<lanLink `maplebirch.t('deadwood-reblooms:transport:commute:' + _ride.kind) + ' — ' + maplebirch.t(_ride_model.name) + ' ' + printTime(_ride_minutes, true)`>>
           <<if maplebirch.get('Transport').commute.prepare(_ride_car.id)>><<goto 'Deadwood Reblooms Transport Boarding'>><</if>>
         <</lanLink>><<glove _ride.npc>>
         <<if _ride.from is 'oxford' and maplebirch.get('LifeSimulation')?.school.storedClothes>>

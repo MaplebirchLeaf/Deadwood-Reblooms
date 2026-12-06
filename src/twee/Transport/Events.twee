@@ -88,7 +88,7 @@
       <<if _road_events.can('fine')>>
         <<deadwood-reblooms-transport-road-action 'fine'>>
       <<elseif _road_events.policeFine gt 0>>
-        <<lanSwitch 'Fine: ' '罚款：'>><<deadwood-reblooms-transport-money _road_events.policeFine>> · <span class='purple'><<lanSwitch 'Not enough cash' '现金不足'>></span><br>
+        <<lanSwitch 'Fine: ' '罚款：'>><<printmoney _road_events.policeFine>> · <span class='purple'><<lanSwitch 'Not enough cash' '现金不足'>></span><br>
       <</if>>
       <<deadwood-reblooms-transport-road-action 'surrender'>>
     <</if>>
@@ -184,13 +184,13 @@
       <<case 'limp'>> | <span class='red'><<lanSwitch 'Condition −6%' '车况 −6%'>></span>
       <<case 'yield'>> | <span class='red'><<lanSwitch 'Lose the vehicle' '丢失载具'>></span>
       <<case 'fight'>> | <span class='red'><<lanSwitch 'Combat' '战斗'>></span><<if _road_kind is 'police'>><<crime 'assault'>><</if>>
-      <<case 'fine'>> — <<deadwood-reblooms-transport-money _road_events.policeFine>>
+      <<case 'fine'>> — <<printmoney _road_events.policeFine>>
       <<case 'surrender'>> | <span class='red'><<lanSwitch 'The offence will be processed at the station' '前往警局接受处理'>></span>
       <<case 'warn'>>
         <<difficulty _road_events.boundaryChance>> | <span class='red'><<lanSwitch 'Refusal starts an encounter' '对方拒绝会进入遭遇战'>></span>
       <<case 'eject'>> | <span class='teal'><<lanSwitch 'Physique' '体能'>></span> | <span class='red'><<lanSwitch 'Cancel the booking' '取消订单'>></span>
       <<case 'wait'>>
-        <<if _road_kind is 'puncture'>> — <<deadwood-reblooms-transport-money _road_events.punctureCost>><</if>>
+        <<if _road_kind is 'puncture'>> — <<printmoney _road_events.punctureCost>><</if>>
     <</switch>><br>
   <</capture>>
 <</widget>>
@@ -315,9 +315,9 @@
     <<if $_road_result.uninsuredCharge>>
       <br>
       <<if $_road_result.kind is 'police'>><<lanSwitch 'Fine: ' '罚款：'>><<else>><<lanSwitch 'Compensation: ' '赔偿：'>><</if>>
-      <<deadwood-reblooms-transport-money `$_road_result.uninsuredCharge.paid + $_road_result.uninsuredCharge.due`>>
+      <<printmoney `$_road_result.uninsuredCharge.paid + $_road_result.uninsuredCharge.due`>>
       <<if $_road_result.uninsuredCharge.due gt 0>>
-        · <<lanSwitch 'Amount owed: ' '尚欠：'>><<deadwood-reblooms-transport-money $_road_result.uninsuredCharge.due>>
+        · <<lanSwitch 'Amount owed: ' '尚欠：'>><<printmoney $_road_result.uninsuredCharge.due>>
       <</if>>
     <</if>>
     <<if ['scraped', 'paid', 'limped', 'stolen'].includes($_road_result.outcome)>><<gstress>><</if>>

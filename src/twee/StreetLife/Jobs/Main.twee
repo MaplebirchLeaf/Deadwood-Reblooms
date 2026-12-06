@@ -104,7 +104,7 @@
             <li><<lanSwitch 'The goods are in this vehicle. Bring it to the destination or unload where it’s parked.' '货在这辆车里。把车开到交货地点，或去停车的街上卸货。'>></li>
           <</if>>
           <<if maplebirch.get('Transport')>>
-            <<set _street_vehicle to _street_jobs.vehicle, _street_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _street_vehicle.model)>>
+            <<set _street_vehicle to _street_jobs.vehicle, _street_model to maplebirch.get('Transport').catalog.model(_street_vehicle.model)>>
             <li><<lanSwitch 'Cargo vehicle: ' '载货车辆：'>><span class='teal'><<= maplebirch.t(_street_model.name)>></span> · <<= maplebirch.get('Transport').catalog.name(_street_vehicle.point)>></li>
           <</if>>
         <<else>>
@@ -193,14 +193,15 @@
       <</if>>
     <<else>>
       <span class='blue'><<lanSwitch 'The jobs change each day.' '差事每天换一批。'>></span><br><br>
-      <<for _street_offer range _street_jobs.offers>>
+      <<set _street_offers to _street_jobs.offers>>
+      <<for _street_offer range _street_offers>>
         <<capture _street_offer>>
         <<icon _street_offer.icon>><<lanLink _street_offer.name 'Deadwood Reblooms Street Job Offer'>>
           <<set $StreetLife.jobs.offer to _street_offer.id>>
         <</lanLink>> · <<printmoney _street_offer.fee>><<if _street_offer.illegal>> <span class='red'><<lanSwitch '(illegal goods)' '(非法货物)'>></span><</if>><br>
         <</capture>>
       <</for>>
-      <<if !_street_jobs.offers.length>>
+      <<if !_street_offers.length>>
         <<lanSwitch 'Landry has no suitable work for you just now. Check again another day.' '兰德里眼下没有适合你的差事，改天可以再来问问。'>><br>
       <</if>>
     <</if>>
@@ -304,7 +305,7 @@
       <<else>>
         <<for _street_vehicle range _street_jobs.vehicles>>
           <<capture _street_vehicle>>
-          <<set _street_model to maplebirch.get('Transport').catalog.models.find(item => item.id === _street_vehicle.model)>>
+          <<set _street_model to maplebirch.get('Transport').catalog.model(_street_vehicle.model)>>
           <<icon 'street/cargo-load.png'>><<lanLink ['Load into ' + maplebirch.t(_street_model.name) + ' (0:05)', '装入' + maplebirch.t(_street_model.name) + ' (0:05)'] 'Deadwood Reblooms Street Cargo'>>
             <<if _street_jobs.act('load', _street_vehicle.id)>><<pass 5>><<tiredness 2>><</if>>
           <</lanLink>><<deadwood-reblooms-street-road-cover-note _street_vehicle>><br>

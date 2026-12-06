@@ -42,20 +42,17 @@ export default class Orders {
     return this.finance.state.brokerage.orders;
   }
 
-  public reserved(symbol: string): number {
-    return this.state.active.reduce((total, order) => total + (order.side === 'sell' && order.symbol === symbol ? order.shares : 0), 0);
-  }
-
   public place(side: OrderSide, symbol: string, amount: unknown, pounds: unknown): OrderResult {
     if (!this.canManage) return 'market-closed';
     if (side !== 'buy' && side !== 'sell') return 'invalid-amount';
     if (symbol === 'ALF' || symbol === 'RDS') return 'share-limit';
     const day = Finance.day;
     this.market.advance(day);
-    const { brokerage } = this.finance.state;
+    const portfolio = this.market.portfolio(day);
+    const { brokerage } = portfolio.state;
     if (!brokerage.opened) return 'brokerage-required';
-    if (!this.market.catalog.some(item => item.symbol === symbol)) return 'unknown-security';
-    if (this.state.active.length >= orderLimit) return 'order-limit';
+    if (!portfolio.catalog.some(item => item.symbol === symbol)) return 'unknown-security';
+    if (brokerage.orders.active.length >= orderLimit) return 'order-limit';
     const shares = Number(amount);
     const limit = Math.round(Number(pounds) * 100);
     const value = limit * shares;
@@ -64,13 +61,13 @@ export default class Orders {
     if (!Number.isSafeInteger(reserve)) return 'invalid-amount';
     if (brokerage.cash < reserve) return 'insufficient-brokerage';
     if (side === 'sell') {
-      const result = this.market.canSell(symbol, shares, day);
+      const result = portfolio.check(symbol, shares);
       if (result !== 'ok') return result;
     }
     let expiry_day = day;
     for (let session = 0; session < sessions; session++) expiry_day = Securities.nextTradingDay(expiry_day);
     brokerage.cash -= reserve;
-    this.state.active.push({ id: this.state.next_id++, side, symbol, shares, limit, reserve, placed_day: day, expiry_day });
+    brokerage.orders.active.push({ id: brokerage.orders.next_id++, side, symbol, shares, limit, reserve, placed_day: day, expiry_day });
     return 'ok';
   }
 
@@ -100,7 +97,7 @@ export default class Orders {
   }
 
   private get canManage(): boolean {
-    return this.finance.margin.open && !V.replayScene && !V.statFreeze && !V.frozenValues && Finance.day >= this.finance.state.market.day;
+    return this.finance.open && !V.replayScene && !V.statFreeze && !V.frozenValues && Finance.day >= this.finance.state.market.day;
   }
 
   private close(order: LimitOrder, reason: CloseReason, day: number, price: number | null = null): void {

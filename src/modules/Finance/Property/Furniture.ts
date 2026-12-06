@@ -1,3 +1,4 @@
+import Wardrobe from '../../Equipment/Wardrobe';
 import paperhangings from '../../../assets/finance/property/paperhangings.json';
 import type RealEstate from './RealEstate';
 import type Finance from '../../Finance';
@@ -147,37 +148,10 @@ export default class PropertyFurniture {
     if (!property || !this.estate.owns(property.id) || !V.wardrobes) return;
     const key = `deadwood_${property.id}`;
     const name = lanSwitch(property.name.EN, property.name.CN);
-    const wardrobes = V.wardrobes as Record<string, Record<string, unknown>>;
-    wardrobes[key] ??= {
-      face: [],
-      feet: [],
-      hands: [],
-      handheld: [],
-      handheld_left: [],
-      head: [],
-      legs: [],
-      lower: [],
-      neck: [],
-      over_head: [],
-      over_lower: [],
-      over_upper: [],
-      genitals: [],
-      under_lower: [],
-      under_upper: [],
-      upper: [],
-      unlocked: true,
-      shopSend: true,
-      transfer: true,
-      isolated: true,
-      locationRequirement: [],
-      space: 20,
-      name
-    };
+    const furniture = this.get(property.id, 'wardrobe');
+    const space = furniture?.type.includes('organiser') ? 40 : furniture?.type.includes('spacious') ? 30 : 20;
+    const wardrobe = Wardrobe.open(key, name, space, true);
     // 拍卖曾锁住过这个衣柜，再次买下同一处房产时，保留衣物并恢复使用权。
-    wardrobes[key].unlocked = true;
-    wardrobes[key].name = name;
-    const wardrobe = this.get(property.id, 'wardrobe');
-    wardrobes[key].space = wardrobe?.type.includes('organiser') ? 40 : wardrobe?.type.includes('spacious') ? 30 : 20;
-    V.wardrobe_location = key;
+    Object.assign(wardrobe, { unlocked: true, name, space });
   }
 }

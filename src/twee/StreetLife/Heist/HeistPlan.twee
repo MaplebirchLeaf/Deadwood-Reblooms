@@ -53,7 +53,7 @@
   <<if $passage is 'Deadwood Reblooms Financial Centre Bank' and _street_heist?.available>>
     <<if _street_heist.inAction>>
       <<icon 'street/heist-plan.png'>><<lanLink ['Continue the bank job', '继续银行的行动'] 'Deadwood Reblooms Street Heist'>><<endevent>><</lanLink>><br>
-    <<elseif !_street_heist.bankClosed and Time.weekDay gte 2 and Time.weekDay lte 6 and Time.hour gte 9 and Time.hour lt 17>>
+    <<elseif !_street_heist.bankClosed and !Time.isWeekEnd() and Time.betweenHours(9, 16)>>
       <<deadwood-reblooms-street-heist-briefing-link>>
       <<if _street_heist.ready>>
         <<icon 'street/heist-plan.png'>><<lanLink ['Begin the bank job', '按计划行动'] 'Deadwood Reblooms Street Heist Start'>><<endevent>><</lanLink>><br>
@@ -112,7 +112,7 @@
       <<if _street_heist.state.vehicle is null>>
         <li><<lanSwitch 'Departure: on foot.' '撤离方式：徒步。'>></li>
       <<elseif _street_heist.vehicle>>
-        <<set _street_model to _street_heist.catalog.models.find(item => item.id === _street_heist.vehicle.model)>>
+        <<set _street_model to _street_heist.catalog.model(_street_heist.vehicle.model)>>
         <li><<lanSwitch 'Vehicle: ' '接应车辆：'>><<= maplebirch.t(_street_model.name)>><<if _street_heist.state.stage is 'prep' and !_street_heist.vehicleReady>> · <span class='red'><<lanSwitch 'not ready at High Street.' '尚未在商业街就绪。'>></span><</if>></li>
       <<elseif _street_heist.state.stage is 'prep'>>
         <li class='red'><<lanSwitch 'The selected vehicle is missing. Choose another vehicle or leave on foot.' '选定的车辆已经不在了。请另选车辆，或改为徒步。'>></li>
@@ -293,7 +293,7 @@
       <</lanLink>><br>
     <</if>>
     <<for _street_vehicle range _street_heist.vehicles>>
-      <<set _street_model to _street_heist.catalog.models.find(item => item.id === _street_vehicle.model)>>
+      <<set _street_model to _street_heist.catalog.model(_street_vehicle.model)>>
       <<capture _street_heist _street_vehicle _street_model>>
         <<icon `'transport/' + _street_model.id + '.png'`>>
         <<if _street_heist.state.vehicle is _street_vehicle.id>>

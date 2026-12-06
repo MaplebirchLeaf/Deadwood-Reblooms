@@ -9,22 +9,22 @@
       <<deadwood-reblooms-street-story-statistics>>
       <<deadwood-reblooms-heist-campaign-statistics>>
       <<lanSwitch 'Road races entered / finished / won: ' '公路赛报名／完赛／冠军：'>><<= _deadwood_races.started>> / <<= _deadwood_races.completed>> / <<= _deadwood_races.wins>><br>
-      <<lanSwitch 'Race entry fees paid: ' '赛事报名累计支出：'>><span class='gold'><<= formatMoney(_deadwood_races.fees)>></span><br>
-      <<lanSwitch 'Race prizes collected: ' '赛事奖金累计实收：'>><span class='gold'><<= formatMoney(_deadwood_races.earned)>></span><br>
-      <<lanSwitch 'Street jobs paid: ' '已领款的街头委托：'>><<= _deadwood_jobs.completed ?? 0>><br>
-      <<lanSwitch 'Your job earnings: ' '委托个人实收：'>><span class='gold'><<= formatMoney(_deadwood_jobs.earned ?? 0)>></span><br>
-      <<lanSwitch 'Cargo losses reported: ' '已结案的货物丢失：'>><span class='red'><<= _deadwood_jobs.losses ?? 0>></span><br>
+      <<lanSwitch 'Race entry fees paid: ' '赛事报名累计支出：'>><<printmoney _deadwood_races.fees>><br>
+      <<lanSwitch 'Race prizes collected: ' '赛事奖金累计实收：'>><<printmoney _deadwood_races.earned>><br>
+      <<lanSwitch 'Street jobs paid: ' '已领款的街头委托：'>><<= _deadwood_jobs.completed>><br>
+      <<lanSwitch 'Your job earnings: ' '委托个人实收：'>><<printmoney _deadwood_jobs.earned>><br>
+      <<lanSwitch 'Cargo losses reported: ' '已结案的货物丢失：'>><span class='red'><<= _deadwood_jobs.losses>></span><br>
       <<set _deadwood_crew_work to Object.values($per_npc ?? {}).filter(npc => npc.heist?.businessCompleted gt 0)>>
       <<if _deadwood_crew_work.length>>
         <<lanSwitch 'Colleague deliveries paid: ' '已结算的合作人委托：'>><<= _deadwood_crew_work.reduce((sum, npc) => sum + npc.heist.businessCompleted, 0)>><br>
         <<lanSwitch 'Colleagues\' shares paid: ' '合作人累计实领：'>><span class='gold'><<= formatMoney(_deadwood_crew_work.reduce((sum, npc) => sum + (npc.heist.businessEarned ?? 0), 0))>></span><br>
       <</if>>
       <<deadwood-reblooms-progress-check `maplebirch.get('StreetLife').bounties.bountyHunter` `["Obtain Bounty Hunter", "取得赏金猎人特质"]`>>
-      <<lanSwitch 'Verified leads paid: ' '已领款的核实线索：'>><<= _deadwood_bounties.leads ?? 0>><br>
-      <<lanSwitch 'Verified bounties paid: ' '已领款的核验悬赏：'>><<= _deadwood_bounties.completed ?? 0>><br>
-      <<lanSwitch 'Bounty and lead fees collected: ' '悬赏及线索累计实收：'>><span class='gold'><<= formatMoney(_deadwood_bounties.earned ?? 0)>></span><br>
+      <<lanSwitch 'Verified leads paid: ' '已领款的核实线索：'>><<= _deadwood_bounties.leads>><br>
+      <<lanSwitch 'Verified bounties paid: ' '已领款的核验悬赏：'>><<= _deadwood_bounties.completed>><br>
+      <<lanSwitch 'Bounty and lead fees collected: ' '悬赏及线索累计实收：'>><<printmoney _deadwood_bounties.earned>><br>
       <<lanSwitch 'Bounty types paid: ' '已领款的悬赏类型：'>><<= maplebirch.get('StreetLife').bounties.cases.length - maplebirch.get('StreetLife').bounties.remainingTypes.length>> / <<= maplebirch.get('StreetLife').bounties.cases.length>><br>
-      <<lanSwitch 'Arrests by bounty hunters: ' '被赏金猎人移交拘捕次数：'>><span class='red'><<= _deadwood_bounties.arrested ?? 0>></span><br>
+      <<lanSwitch 'Arrests by bounty hunters: ' '被赏金猎人移交拘捕次数：'>><span class='red'><<= _deadwood_bounties.arrested>></span><br>
       <<if _deadwood_heist?.stage is 'closed' and _deadwood_heist.settled>>
         <<lanSwitch 'Bank operation outcome: ' '已结案的银行行动结果：'>>
         <<switch _deadwood_heist.outcome>>
@@ -36,11 +36,11 @@
           <<default>><span class='red'><<lanSwitch 'Failed' '行动失败'>></span>
         <</switch>><br>
         <<if !_deadwood_heist.campaign>>
-          <<lanSwitch 'Recorded heist preparation expenses: ' '已记录的豪劫筹备支出：'>><span class='gold'><<= formatMoney(_deadwood_heist.spent)>></span><br>
+          <<lanSwitch 'Recorded heist preparation expenses: ' '已记录的豪劫筹备支出：'>><<printmoney _deadwood_heist.spent>><br>
         <</if>>
         <<if !_deadwood_heist.campaign and _deadwood_heist.outcome is 'success' and _deadwood_heist.shares>>
-          <<lanSwitch 'Bank operation share collected: ' '本次银行行动分账实收：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100))>></span><br>
-          <<lanSwitch 'Share less recorded preparation expenses: ' '分账扣除已记录筹备支出后：'>><span class='gold'><<= formatMoney(Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100) - _deadwood_heist.spent)>></span><br>
+          <<lanSwitch 'Bank operation share collected: ' '本次银行行动分账实收：'>><<printmoney `Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100)`>><br>
+          <<lanSwitch 'Share less recorded preparation expenses: ' '分账扣除已记录筹备支出后：'>><<printmoney `Math.floor(_deadwood_heist.loot * _deadwood_heist.shares.pc / 100) - _deadwood_heist.spent`>><br>
           <span class='small-description'><i><<lanSwitch 'Preparation expenses include recorded supplies, recruitment fees and Mickey\'s review. Fuel and vehicle repairs are separate.' '筹备支出包含已记录的用品、招募定金与米奇复核费用。燃油和修车开销另计。'>></i></span><br>
         <</if>>
       <</if>>

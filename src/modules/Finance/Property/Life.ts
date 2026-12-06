@@ -1,5 +1,6 @@
 import wineryTerms from '../../../assets/countryside/orchard/winery.json';
 import type RealEstate from './RealEstate';
+import type { ResidentProfile } from './Residents/Profiles';
 import type { StaffRole } from './Staff';
 import type { WineRecipe } from '../../Countryside/Orchard/Winery';
 
@@ -100,11 +101,15 @@ export default class PropertyLife {
     });
   }
 
-  public get bathing(): { partner: string; until: number; minutes: number } | undefined {
+  public get bathing() {
+    return this.atBath();
+  }
+
+  public atBath(residents?: ResidentProfile[]): { partner: string; until: number; minutes: number } | undefined {
     const property = this.estate.current;
     if (!property || V.replayScene || V.statFreeze || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck) return;
     const now = Time.hour * 60 + Time.minute;
-    const resident = this.estate.residents.home(property.id).find(profile => {
+    const resident = (residents ?? this.estate.residents.home(property.id)).find(profile => {
       const start = profile.bath.hour * 60 + profile.bath.minute;
       return now >= start && now < start + profile.bath.duration && this.state.days[`bath-finished:${property.id}:${profile.id}`] !== Math.floor(Time.days);
     });
@@ -131,8 +136,7 @@ export default class PropertyLife {
     const outings = this.estate.outings;
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return false;
     if (daily.kind === 'staff') return !!daily.role && this.estate.staff.active(daily.role) && !!V.per_npc?.[this.estate.staff.key(daily.role)];
-    if (daily.kind === 'resident')
-      return !!daily.partner && daily.partner !== this.bathing?.partner && this.estate.residents.home(property.id).some(resident => resident.id === daily.partner) && this.free(daily.partner, 10);
+    if (daily.kind === 'resident') return this.present(daily.partner, property.id, 10);
     return true;
   }
 
@@ -170,15 +174,17 @@ export default class PropertyLife {
     if (!choice || !['join', 'help', 'read', 'leave'].includes(choice)) return false;
     if (choice !== 'leave' && choice !== ({ resident: 'join', staff: 'read', house: 'help' } as const)[daily.kind]) return false;
     // 开始前由 pending 预留完整时间，完成后只确认本人仍在场，不再要求额外空闲十分钟。
-    if (
-      daily.kind === 'resident' &&
-      (!daily.partner || daily.partner === this.bathing?.partner || !this.estate.residents.home(property.id).some(resident => resident.id === daily.partner) || !this.free(daily.partner, 0))
-    )
-      return false;
+    if (daily.kind === 'resident' && !this.present(daily.partner, property.id, 0)) return false;
     if (daily.kind === 'staff' && (!daily.role || !this.estate.staff.active(daily.role) || !V.per_npc?.[this.estate.staff.key(daily.role)])) return false;
     if (choice === 'help' && window.pcAreArmsBound('both')) return false;
     daily.choice = choice;
     return true;
+  }
+
+  private present(partner: string | null, property: string, minutes: number): boolean {
+    if (!partner) return false;
+    const residents = this.estate.residents.home(property);
+    return residents.some(resident => resident.id === partner) && this.atBath(residents)?.partner !== partner && this.free(partner, minutes);
   }
 
   public free(name: string, duration: number): boolean {

@@ -15,6 +15,7 @@ import Collection, { type CollectionState } from './Finance/Banking/Collection';
 import Bank from './Finance/Banking/Bank';
 import Funding, { type BusinessProject } from './Finance/Banking/Funding';
 import Online from './Finance/Banking/Online';
+import Payment from './Finance/Banking/Payment';
 import Insurance, { type InsuranceState } from './Finance/Insurance/Insurance';
 import Medical from './Finance/Insurance/Medical';
 import bankingTerms from './Finance/Banking/Terms';
@@ -170,8 +171,12 @@ class Finance extends Module {
     this.realEstate = new RealEstate(core, this);
   }
 
+  public get open(): boolean {
+    return !Time.isWeekEnd() && Time.betweenHours(9, 16);
+  }
+
   public get state(): FinanceState {
-    return Finance.ensureState(this.market.catalog);
+    return this.accounts();
   }
 
   /** 价格感受只看现金与可用存款，不把授信额度或未售出的资产当成花得出去的钱。 */
@@ -362,22 +367,13 @@ class Finance extends Module {
   }
 
   public canPay(amount: unknown, source?: unknown): boolean {
-    const value = this.purchasePrice(Math.floor(Number(amount)), source);
-    if (!Number.isSafeInteger(value) || value < 0) return false;
-    if (source != null && !Finance.isMerchantSource(source)) return Finance.cashOnHand >= value;
-    return this.choosePayment(value) != null;
-  }
-
-  public purchasePrice(amount: number, _source?: unknown): number {
-    return amount;
+    const value = Payment.price(Math.floor(Number(amount)), source);
+    return Number.isSafeInteger(value) && value >= 0 && this.paymentBalance(source) >= value;
   }
 
   public paymentBalance(source?: unknown): number {
-    const cash = Finance.cashOnHand;
-    if (source != null && !Finance.isMerchantSource(source)) return cash;
-    const bank = this.state.bank;
-    const debit = bank.debit_card ? this.spendable(bank) : 0;
-    const credit = bank.credit_card && bank.credit_missed_payments === 0 && this.state.collection.amount === 0 ? Math.max(0, this.bank.limits.credit - bank.credit_debt) : 0;
+    if (source != null && !Finance.isMerchantSource(source)) return Finance.cashOnHand;
+    const { cash, debit, credit } = this.paymentLimits(this.state);
     return Math.max(cash, debit, credit);
   }
 
@@ -390,23 +386,24 @@ class Finance extends Module {
     return 'ok';
   }
 
-  private choosePayment(value: number): PaymentMethod | null {
-    const bank = this.state.bank;
-    const available: Record<PaymentMethod, boolean> = {
-      cash: Finance.cashOnHand >= value,
-      debit: bank.debit_card && this.spendable(bank) >= value,
-      credit: bank.credit_card && bank.credit_missed_payments === 0 && this.state.collection.amount === 0 && bank.credit_debt + value <= this.bank.limits.credit
+  private paymentLimits({ bank, collection }: FinanceState): Record<PaymentMethod, number> {
+    return {
+      cash: Finance.cashOnHand,
+      debit: bank.debit_card ? this.spendable(bank) : 0,
+      credit: bank.credit_card && bank.credit_missed_payments === 0 && collection.amount === 0 ? Math.max(0, this.bank.limits.credit - bank.credit_debt) : 0
     };
-    const methods: PaymentMethod[] = [bank.payment_method, 'cash', 'debit', 'credit'];
-    return methods.find(method => available[method]) ?? null;
   }
 
   private charge(amount: unknown, source: unknown): number {
-    const value = this.purchasePrice(Math.floor(Number(amount)), source);
-    const bank = this.state.bank;
+    const value = Payment.price(Math.floor(Number(amount)), source);
     if (!Number.isSafeInteger(value) || value <= 0 || !Finance.isMerchantSource(source)) return 0;
-    const method = this.choosePayment(value);
-    if (method) bank.payment_method = method;
+    const state = this.state;
+    const { bank } = state;
+    const limits = this.paymentLimits(state);
+    const methods: PaymentMethod[] = [bank.payment_method, 'cash', 'debit', 'credit'];
+    const method = methods.find(method => limits[method] >= value);
+    if (!method) return 0;
+    bank.payment_method = method;
     if (method === 'debit') bank.balance -= value;
     else if (method === 'credit') this.bank.credit.charge(bank, value);
     else return 0;
@@ -456,7 +453,7 @@ class Finance extends Module {
       this.core.SugarCube.Wikifier.wikifyEval('<<replace "#deadwood-reblooms-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
   }
 
-  private static ensureState(securities: readonly Security[]): FinanceState {
+  public accounts(securities: readonly Security[] = this.market.catalog): FinanceState {
     // 账户和行情始终读取当前 V，不把可变状态放进 setup 或模块实例。
     const finance = V.Finance as FinanceState;
     if (finance.market.day < 0) finance.market.day = Finance.day;

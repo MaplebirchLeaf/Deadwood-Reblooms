@@ -7,7 +7,7 @@ export default class Maintenance {
     if (V.replayScene || V.statFreeze) return;
     const bank = this.transport.core.get('Finance')?.state.bank;
     for (const vehicle of this.transport.state.vehicles) {
-      const model = this.transport.catalog.models.find(model => model.id === vehicle.model);
+      const model = this.transport.catalog.model(vehicle.model);
       if (!model) continue;
       vehicle.upkeep_day ??= day;
       const weeks = Math.max(0, Math.floor((day - vehicle.upkeep_day) / 7));

@@ -172,7 +172,7 @@ export default class Commute {
     const distance = this.distance(plan);
     if (!Number.isFinite(distance)) return [];
     return this.transport.state.vehicles.filter(vehicle => {
-      const model = Catalog.models.find(model => model.id === vehicle.model);
+      const model = Catalog.model(vehicle.model);
       return (
         model?.kind === 'motor_vehicle' &&
         model.seats > 0 &&

@@ -1,6 +1,7 @@
 import securitiesSource from '@/assets/finance/market/securities.yaml';
 import terms from '../../../assets/finance/market/trading.json';
 import CompanyEvents from './CompanyEvents';
+import Portfolio from './Portfolio';
 import Orders, { type LimitOrder } from './Orders';
 import Securities, { type Security } from './Securities';
 import Finance, { type FinanceResult, type FinanceState } from '../../Finance';
@@ -26,27 +27,25 @@ export default class Market {
     // setup 只缓存静态目录。扩展企业按当前模块解锁，已挂牌证券保留报价与平仓入口。
     const finance = ((setup.DeadwoodReblooms ??= {}).finance ??= {});
     const securities = (finance.securities ??= this.loadCatalog());
-    return securities.filter(item => {
-      if (item.symbol === 'ALF') return Number(V.farm_stage) >= 7;
-      if (item.symbol === 'RDS') return this.robin?.shop === true || (V.Finance?.market?.prices?.RDS ?? 0) > 0;
-      if (item.symbol === 'CSN') return !!this.finance.core.get('LifeSimulation')?.casino || (V.Finance?.market?.prices?.CSN ?? 0) > 0;
-      if (item.symbol === 'HSG') return !!this.finance.core.get('Transport') || (V.Finance?.market?.prices?.[item.symbol] ?? 0) > 0;
+    const prices = V.Finance?.market?.prices;
+    return securities.filter(({ symbol }) => {
+      if ((prices?.[symbol] ?? 0) > 0) return true;
+      if (symbol === 'ALF') return Number(V.farm_stage) >= 7;
+      if (symbol === 'RDS') return this.robin?.shop === true;
+      if (symbol === 'CSN') return !!this.finance.core.get('LifeSimulation')?.casino;
+      if (symbol === 'HSG') return !!this.finance.core.get('Transport');
       return true;
     });
   }
 
-  public get sellable(): Record<string, number> {
-    return Object.fromEntries(Object.keys(this.state.brokerage.holdings).map(symbol => [symbol, Math.max(0, this.settled(symbol) - this.reserved(symbol))]));
+  public portfolio(day = Finance.day): Portfolio {
+    const catalog = this.catalog;
+    return new Portfolio(this.finance.accounts(catalog), catalog, day);
   }
 
-  private reserved(symbol: string): number {
-    const pledge = this.state.bank.loan_pledge;
-    return this.orders.reserved(symbol) + (pledge?.symbol === symbol ? pledge.shares : 0);
-  }
-
-  public pledgeLimit(symbol: string, shares: number): number {
-    if (!Number.isSafeInteger(shares) || shares <= 0 || ['ALF', 'RDS'].includes(symbol) || this.canSell(symbol, shares) !== 'ok') return 0;
-    const value = this.state.market.prices[symbol] * shares;
+  public pledgeLimit(symbol: string, shares: number, portfolio = this.portfolio()): number {
+    if (!Number.isSafeInteger(shares) || shares <= 0 || ['ALF', 'RDS'].includes(symbol) || portfolio.check(symbol, shares) !== 'ok') return 0;
+    const value = portfolio.state.market.prices[symbol] * shares;
     return Number.isSafeInteger(value) ? Math.max(0, Math.floor((value - this.fee(value)) / 2)) : 0;
   }
 
@@ -63,7 +62,7 @@ export default class Market {
     const gross = Math.max(debt + terms.minimum_fee, Math.ceil(debt / (1 - terms.fee_rate)));
     const shares = Math.min(pledge.shares, Math.ceil(gross / price));
     const cash = brokerage.cash;
-    if (this.sellAt(pledge.symbol, shares, price, day, shares) !== 'ok') return 0;
+    if (this.sellAt(pledge.symbol, shares, price, this.portfolio(day), shares) !== 'ok') return 0;
     const paid = Math.min(debt, brokerage.cash - cash);
     brokerage.cash -= paid;
     return paid;
@@ -74,7 +73,8 @@ export default class Market {
   }
 
   public get supply(): ReturnType<typeof Securities.supply> {
-    return Securities.supply(this.state, this.catalog);
+    const catalog = this.catalog;
+    return Securities.supply(this.finance.accounts(catalog), catalog);
   }
 
   public preInit(): void {
@@ -85,7 +85,10 @@ export default class Market {
       cond: () => !!V.Finance?.brokerage?.orders?.active.length,
       action: () => this.advance(Finance.day)
     });
-    core.on(':variable', () => CompanyEvents.capture(this.state.market, this.catalog));
+    core.on(':variable', () => {
+      const catalog = this.catalog;
+      CompanyEvents.capture(this.finance.accounts(catalog).market, catalog);
+    });
     core.on(':passagestart', passage => {
       if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advance(Finance.day);
     });
@@ -102,20 +105,22 @@ export default class Market {
     });
   }
 
-  public finishBefore(day: number): void {
+  public finishBefore(day: number, quotedDay = this.state.market.day): void {
     // 跳时可能越过上一次报价日的开市时刻，先用当日旧报价结算。
-    const quotedDay = this.state.market.day;
     if (day > quotedDay) this.orders.advance(quotedDay);
   }
 
   public advance(day: number, content?: ParentNode): void {
-    if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Finance.day || day < this.state.market.day) return;
-    this.finishBefore(day);
+    if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Finance.day) return;
+    const catalog = this.catalog;
+    const state = this.finance.accounts(catalog);
+    if (day < state.market.day) return;
+    this.finishBefore(day, state.market.day);
     Securities.updatePrices(
-      this.state,
-      this.catalog,
+      state,
+      catalog,
       day => {
-        this.payDividends(day);
+        this.payDividends(state, catalog, day);
         this.finance.margin.advance(day);
         this.orders.advance(day);
       },
@@ -125,16 +130,16 @@ export default class Market {
     if (day === Finance.day) {
       const robin = this.robin;
       Securities.applyEvents(
-        this.state.market,
-        this.catalog,
+        state.market,
+        catalog,
         robin?.shop,
         robin?.shop ? { upgrades: robin.lemonade + robin.chocolate, staff: robin.shop_staff, orders: this.finance.core.get('Countryside')?.orchard.state.orders_completed ?? 0 } : undefined,
         content
       );
     }
     this.finance.margin.advance(day);
-    const latest = this.state.market.history.at(-1);
-    if (latest?.day === day) latest.prices = { ...this.state.market.prices };
+    const latest = state.market.history.at(-1);
+    if (latest?.day === day) latest.prices = { ...state.market.prices };
   }
 
   public buy(symbol: unknown, amount: unknown): FinanceResult {
@@ -142,7 +147,7 @@ export default class Market {
     this.advance(Finance.day);
     const { brokerage, market } = this.state;
     if (!brokerage.opened) return 'brokerage-required';
-    if (!this.finance.margin.open) return 'market-closed';
+    if (!this.finance.open) return 'market-closed';
     const item = this.catalog.find(security => security.symbol === symbol);
     if (!item) return 'unknown-security';
     const shares = Market.shares(amount);
@@ -153,26 +158,20 @@ export default class Market {
     return result;
   }
 
-  public sell(symbol: unknown, amount: unknown): SellResult {
+  public sell(symbol: unknown, amount?: unknown): SellResult {
     this.advance(Finance.day);
-    const { brokerage, market } = this.state;
+    const portfolio = this.portfolio();
+    const { brokerage, market } = portfolio.state;
     if (!brokerage.opened) return 'brokerage-required';
-    if (!this.finance.margin.open) return 'market-closed';
-    const item = this.catalog.find(security => security.symbol === symbol);
+    if (!this.finance.open) return 'market-closed';
+    const item = portfolio.catalog.find(security => security.symbol === symbol);
     if (!item) return 'unknown-security';
-    const shares = Market.shares(amount);
+    const shares = arguments.length === 1 ? portfolio.position(item.symbol).sellable : Market.shares(amount);
+    if (shares === 0) return portfolio.check(item.symbol, 1);
     if (shares == null) return 'invalid-amount';
-    const result = this.sellAt(item.symbol, shares, market.prices[item.symbol], Finance.day);
+    const result = this.sellAt(item.symbol, shares, market.prices[item.symbol], portfolio);
     if (result === 'ok') this.resetSeed();
     return result;
-  }
-
-  public canSell(symbol: string, shares: number, day = Finance.day, release = 0): SellResult {
-    if (shares > (this.state.brokerage.holdings[symbol] ?? 0)) return 'insufficient-shares';
-    const settled = this.settled(symbol, day);
-    if (shares > settled) return 'unsettled-shares';
-    if (shares > settled - this.reserved(symbol) + release) return 'reserved-shares';
-    return 'ok';
   }
 
   public resetSeed(): void {
@@ -208,10 +207,10 @@ export default class Market {
     return 'ok';
   }
 
-  private sellAt(symbol: string, shares: number, price: number, day: number, release = 0): SellResult {
-    const result = this.canSell(symbol, shares, day, release);
+  private sellAt(symbol: string, shares: number, price: number, portfolio: Portfolio, release = 0): SellResult {
+    const result = portfolio.check(symbol, shares, release);
     if (result !== 'ok') return result;
-    const { brokerage } = this.state;
+    const { brokerage } = portfolio.state;
     const value = price * shares;
     const net = value - this.fee(value);
     const cost = Math.round((brokerage.costs[symbol] ?? 0) * (shares / brokerage.holdings[symbol]));
@@ -227,22 +226,22 @@ export default class Market {
     const price = this.state.market.prices[order.symbol];
     if (order.side === 'buy') {
       if (price > order.limit || this.buyAt(order.symbol, order.shares, price, day, order.reserve) !== 'ok') return null;
-    } else if (price < order.limit || this.sellAt(order.symbol, order.shares, price, day, order.shares) !== 'ok') return null;
+    } else if (price < order.limit || this.sellAt(order.symbol, order.shares, price, this.portfolio(day), order.shares) !== 'ok') return null;
     return price;
   }
 
-  private payDividends(day: number): void {
-    const { brokerage, market } = this.state;
+  private payDividends(state: FinanceState, catalog: readonly Security[], day: number): void {
+    const { brokerage, market } = state;
     if (!brokerage.opened || brokerage.dividend_day < 0) return;
     while (brokerage.dividend_day + 7 <= day) {
       const recordDay = brokerage.dividend_day + 7;
       const averyRate = this.finance.company.shareholders.dividend(recordDay);
-      const payment = this.catalog.reduce(
+      const payment = catalog.reduce(
         (total, item) =>
           total +
           (['ALF', 'RDS'].includes(item.symbol)
             ? 0
-            : Math.floor(this.settled(item.symbol, recordDay) * market.prices[item.symbol] * item.weeklyDividendRate * (item.symbol === 'AVY' ? averyRate : 1))),
+            : Math.floor(Securities.settled(state, item.symbol, recordDay) * market.prices[item.symbol] * item.weeklyDividendRate * (item.symbol === 'AVY' ? averyRate : 1))),
         0
       );
       brokerage.cash += payment;
@@ -251,7 +250,7 @@ export default class Market {
       for (const position of brokerage.margin.positions) {
         if (position.kind !== 'stock' || position.side !== -1 || position.opened >= recordDay) continue;
         if (position.symbol === 'ALF' || position.symbol === 'RDS') continue;
-        const item = this.catalog.find(item => item.symbol === position.symbol);
+        const item = catalog.find(item => item.symbol === position.symbol);
         position.fees += Math.floor(position.units * market.prices[position.symbol] * (item?.weeklyDividendRate ?? 0) * (position.symbol === 'AVY' ? averyRate : 1));
       }
       brokerage.dividend_day = recordDay;

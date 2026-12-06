@@ -32,26 +32,23 @@ export default class Loan {
       V.frozenValues ||
       V.possessed ||
       this.finance.core.get('StreetLife')?.heist.bankClosed ||
-      Time.weekDay < 2 ||
-      Time.weekDay > 6 ||
-      Time.hour < 9 ||
-      Time.hour >= 17
+      !this.finance.open
     )
       return 'market-closed';
     this.finance.market.advance(Finance.day);
-    const shares = Number(count);
-    if (!this.finance.market.pledgeLimit(symbol, shares)) return 'insufficient-shares';
-    return this.open(amount, 30, undefined, { symbol, shares });
+    return this.open(amount, 30, undefined, { symbol, shares: Number(count) });
   }
 
   public open(amount: unknown, term: unknown, funding?: { project: BusinessProject; site?: number }, pledge?: SharePledge): FinanceResult {
-    const bank = this.finance.state.bank;
+    const { bank, collection } = this.finance.state;
+    const collateral = pledge && this.finance.market.pledgeLimit(pledge.symbol, pledge.shares);
+    if (collateral === 0) return 'insufficient-shares';
     if (!bank.opened) return 'bank-required';
-    if (bank.credit_missed_payments > 0 || this.finance.state.collection.amount > 0) return 'credit-overdue';
+    if (bank.credit_missed_payments > 0 || collection.amount > 0) return 'credit-overdue';
     if (bank.loan_debt > 0) return 'loan-outstanding';
     const value = Finance.toPennies(amount);
     if (value == null) return 'invalid-amount';
-    if (value > (pledge ? this.finance.market.pledgeLimit(pledge.symbol, pledge.shares) : this.finance.bank.limits.loan)) return 'loan-limit';
+    if (value > (collateral ?? this.finance.bank.limits.loan)) return 'loan-limit';
     const days = Number(term);
     const product = this.products.find(option => option.days === days);
     if (!product) return 'invalid-term';

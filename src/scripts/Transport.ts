@@ -47,14 +47,10 @@ export default function Transport(maplebirch: typeof window.maplebirch): void {
     setup.addlocation('deadwood_liner_interior').parent('deadwood_private_liner').inside().build();
     maplebirch.tool.patch.location.apply();
   });
-  const shopOpen = () => Time.hour >= 8 && Time.hour < 18;
-  const openingHours = {
-    motors: shopOpen,
-    service: shopOpen,
-    petrol: () => true,
-    school: () => Time.weekDay !== 1 && Time.hour >= 9 && Time.hour < 17
-  };
-  for (const [location, open] of Object.entries(openingHours)) {
+  const { shop } = maplebirch.get('Transport')!;
+  const outlets = { motors: 'motors', service: 'garage', petrol: 'petrol', school: 'school' } as const;
+  for (const [location, outlet] of Object.entries(outlets)) {
+    const open = () => shop.opens(outlet);
     maplebirch.tool.patch.location.configure(
       `deadwood_transport_${location}`,
       {
