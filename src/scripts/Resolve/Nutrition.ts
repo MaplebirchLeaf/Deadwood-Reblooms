@@ -8,6 +8,14 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
     cond: () => maplebirch.SugarCube.State.passages.at(-2) === 'Canteen',
     output: 'deadwood-reblooms-nutrition-lunch'
   });
+  maplebirch.tool.wrap(
+    'canteenlunchoptions',
+    function (next) {
+      if (T.deadwood_school_meal) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-nutrition-lunch>>');
+      return next();
+    },
+    'storyinit'
+  );
 
   const numberFormat = { roundingMode: 'trunc', notation: 'compact' } as const;
   const amount = new Intl.NumberFormat('en-gb', numberFormat);
@@ -96,14 +104,6 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      'School Vending Machine Widget': [
-        {
-          // 走廊出口还出现在课堂事件里，用午餐分支的 eventskip 区分。
-          srcmatch: /\|(?:History Classroom|School Rear Courtyard|School Library|Canteen)\]\]>>(?=<<endevent>>)|\|Hallways\]\]>>(?=<<endevent>><<set \$eventskip to 1>>)/g,
-          applyafter: '<<if _deadwood_school_meal>><<deadwood-reblooms-nutrition-lunch>><</if>>',
-          expected: 5
-        }
-      ],
       'Cafe Exhibitionism Legs Part Widgets': [
         {
           src: '|Ocean Breeze]]>>',
@@ -126,7 +126,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       Canteen: [{ srcmatch: /\|Canteen Milkshake\]\]>>[^\n]*?<<set \$milkshake -= 1>>/, applyafter: '<<deadwood-reblooms-nutrition-meal-portion "milkshake">>', expected: 1 }],
       'Canteen Lunch': [
         {
-          // 只有原版叙事确认进餐的普通分支，才在离席链接里结算。
+          // 只有确认进餐的分支才在显示离席选项时结算。
           srcmatch: /<<addinlineevent "(?:canteen_[156]|canteen_kylar_gaze)">>(?:(?!<<\/addinlineevent>>)[\s\S])*?(?=<<canteenlunchoptions>>)/g,
           applyafter: '<<set _deadwood_school_meal to true>>',
           expected: 4
@@ -145,9 +145,9 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      'Cafe Coffee Finish': [{ src: '|Ocean Breeze]]>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
-      'Cafe Eat': [{ src: '|Ocean Breeze]]>>', applyafter: '<<if typeof $phase is "string">><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
-      'Cafe Cream Bun': [{ srcmatch: /\|(?:Ocean Breeze|Cafe Cream Lick)\]\]>>/g, applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "deluxe_cream_bun">>', expected: 2 }],
+      'Cafe Coffee Finish': [{ src: '<<wearProp "coffee">>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
+      'Cafe Eat': [{ src: '<<effects>>', applyafter: '<<if typeof $phase is "string">><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
+      'Cafe Cream Bun': [{ src: '<<wearProp "cream buns">>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "deluxe_cream_bun">>', expected: 1 }],
       'Cafe Pancakes': [
         {
           srcmatch: /\|Ocean Breeze\]\]>>/g,

@@ -15,7 +15,7 @@ Expands Whitney's underground brothel rescue, school and park hangouts, Barb Str
 **Barb Street flat and soundcheck**
 
 - **Flat door and music**: Advance Whitney's original home and romance status, then knock when home for new talks. Inside, listen to music once daily (love interests can share an earphone and pick the next song; closer flat options need **<span class="gold">25 affection</span>**).
-- **Soundcheck**: After hearing Whitney miss the riff and swapping numbers (or giving a spare phone), watch for a recording text in the evening. Knock on <span class="blue">Barb Street</span> between **<span class="blue">06:00 and 08:00 the next morning</span>** to hear the rest on the stairs.
+- **Soundcheck**: Swap numbers with Whitney while chatting in the park or at the flat. Once you’ve heard Whitney miss the riff, watch for a recording text in the evening. Knock on <span class="blue">Barb Street</span> between **<span class="blue">06:00 and 08:00 the next morning</span>** to hear the rest on the stairs.
 
 **Banquets and phone flirt**
 

@@ -18,7 +18,7 @@ Expands Sydney's science class routine, temple chores and bunk, evening visits t
   - **Sydney's partner**: Sydney selected as a love interest and you know Sirris is Sydney's parent.
   - **Familiar employee**: Work as an adult shop clerk, have over **<span class="gold">50 affection</span>** with Sirris, and do not currently have Sydney selected.
 - **Access**: Enter **<span class="blue">Danube Street → Sirris's estate</span>** (moving between indoor rooms takes no time).
-- **Evening visits and rescheduling**: Ask while Sydney does temple quarters chores (**<span class="blue">17:00–21:00</span>**) to visit **<span class="blue">21:00–06:00</span>**. Once dating, give a spare phone or swap numbers at the house so Sydney can text to reschedule if temple duties interfere.
+- **Evening visits and rescheduling**: Ask while Sydney does temple quarters chores (**<span class="blue">17:00–21:00</span>**) to visit **<span class="blue">21:00–06:00</span>**. Once dating, give Sydney a spare phone when they are in the front hall at Sirris’s estate. Sydney can then text to reschedule if temple duties interfere.
 - **Study and kitchen**: The study offers reading, prefect/council prep, and handout corrections. Once Sydney shares the family recipe, bake apple crumble together in the kitchen **<span class="blue">21:00–00:00</span>** while Sydney is home.
 
 **Chastity, confessional, and festivals**

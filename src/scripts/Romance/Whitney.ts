@@ -12,7 +12,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     'whitneyOptions',
     function (next) {
       const music = maplebirch.passage.title === 'Whitney Chat' && V.location === 'flats' ? '<<deadwood-reblooms-whitney-music-link>>' : '';
-      new maplebirch.SugarCube.Wikifier(this.output, music + '<<deadwood-reblooms-whitney-soundcheck>>');
+      new maplebirch.SugarCube.Wikifier(this.output, music + '<<deadwood-reblooms-whitney-phone>>');
       return next();
     },
     'storyinit'

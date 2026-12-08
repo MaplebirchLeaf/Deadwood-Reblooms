@@ -162,6 +162,10 @@
     <span class='blue'><<lanSwitch 'You have trained enough for today.' '今天已经练得够多了。'>></span><br>
   <<elseif pcAreArmsBound('both')>>
     <span class='red'><<lanSwitch 'You cannot use the equipment with your arms bound.' '双臂受缚，没法使用这里的器械。'>></span><br>
+  <<elseif $stress gte $stressmax>>
+    <span class='blue'><<lanSwitch 'You feel too overwhelmed to train right now.' '你压力太大，现在没法锻炼。'>></span><br>
+  <<elseif !maplebirch.get('LifeSimulation').gym.ready>>
+    <span class='blue'><<lanSwitch 'You cannot start a workout right now.' '你现在没法开始锻炼。'>></span><br>
   <<else>>
     <<exerciseicon>><<lanLink ['Lift weights (1:00)', '举重 (1:00)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
       <<set $LifeSimulation.gym.activity to 'weights'>>
@@ -189,7 +193,7 @@
   <span class='blue'><<lanSwitch 'Rain has slicked the deck. The attendant has closed it to runners.' '雨水把平台打得湿滑，管理员暂时不让人在这里跑步。'>></span><br>
 <<elseif Weather.isFreezing>>
   <span class='blue'><<lanSwitch 'Frost has settled on the path. Outdoor training is closed for now.' '小径上结了霜，室外训练暂时关闭。'>></span><br>
-<<elseif maplebirch.get("LifeSimulation").gym.hasPass and $LifeSimulation.gym.sessions_today lt 3 and Time.hour gte 6 and Time.hour lt 22 and $exposed lte 0 and !pcAreArmsBound('both')>>
+<<elseif maplebirch.get('LifeSimulation').gym.ready>>
   <<lanSwitch 'A few people jog at their own pace, leaving room to pass near the rail.' '几个人按自己的步调慢跑，在栏杆旁留出相互错身的空间。'>><br><br>
   <<runicon>><<lanLink ['Jog beside the sea (0:30)', '沿海慢跑 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
     <<set $LifeSimulation.gym.activity to 'deck-run'>>
@@ -265,8 +269,8 @@
 <<set _gym_growth_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
 <<if !$statFreeze and !$replayScene and !$frozenValues>><<set $LifeSimulation.gym.activity to ''>><</if>>
 <<set $outside to _gym_activity is 'deck-run' ? 1 : 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if $statFreeze or $replayScene or $frozenValues or $possessed or $nextPassage or $nextPassageCheck or !maplebirch.get("LifeSimulation").gym.canTrain or $LifeSimulation.gym.sessions_today gte 3 or !['weights', 'run', 'stretch', 'deck-run'].includes(_gym_activity)
-  or pcAreArmsBound('both') or (_gym_activity is 'deck-run' and (Weather.precipitation is 'rain' or Weather.isFreezing))>>
+<<if !maplebirch.get('LifeSimulation').gym.ready or !['weights', 'run', 'stretch', 'deck-run'].includes(_gym_activity)
+  or (_gym_activity is 'deck-run' and (Weather.precipitation is 'rain' or Weather.isFreezing))>>
   <span class='blue'><<lanSwitch 'The equipment is not available now.' '现在没法继续锻炼。'>></span><br><br>
 <<else>>
   <<endevent>><<set _gym_coach_met to !!$per_npc.deadwood_gym_coach>><<deadwood-reblooms-gym-coach>>

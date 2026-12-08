@@ -118,6 +118,7 @@ export default function Phone(core: typeof maplebirch): void {
         V.NPCList[0]?.fullDescription === 'Whitney' &&
         ((V.passage === 'Deadwood Reblooms Whitney Music' && V.Romance.whitney.music_day === Time.days) ||
           V.passage === 'Deadwood Reblooms Whitney Room' ||
+          (V.passage === 'Whitney Chat' && V.location === 'flats') ||
           (V.passage === 'Whitney Park' && V.location === 'park')),
       reply: topic => {
         if (!whitney.available || Time.schoolTime || Time.hour < 9 || Time.hour >= 23) return;
