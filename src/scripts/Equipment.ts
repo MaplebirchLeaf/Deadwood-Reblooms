@@ -18,6 +18,36 @@ export default function Equipment(maplebirch: typeof window.maplebirch): void {
       'Wardrobe Repair Crate Result': [{ src: '"inherited_attributes",', applyafter: '\n\t"deadwood_reblooms_contents",', expected: 1 }]
     }
   });
+  maplebirch.tool.wrap(
+    'wearoutfit',
+    function (next) {
+      const selected = V.wear_outfit;
+      const outfit = selected === 'none' || selected === 'clotheson' ? undefined : V.outfit?.[selected];
+      if (!outfit) return next();
+
+      const missing = Object.entries(outfit).filter(([slot, name]) => {
+        const catalogue = setup.clothes[slot];
+        if (typeof name !== 'string' || !Array.isArray(catalogue) || ['naked', 'towel top', 'towel skirt', 'large towel'].includes(name)) return false;
+        if (slot === 'under_lower' && name.includes('strap-on')) return false;
+        return !catalogue.some((item: { name: string }) => item.name === name);
+      });
+      if (!missing.length) return next();
+
+      // 原版会跳过未指定的槽位。穿搭完成后保留缺失衣物的记录，方便玩家恢复其模组。
+      for (const [slot] of missing) delete outfit[slot];
+      try {
+        const result = next();
+        const note = document.createElement('span');
+        note.className = 'blue';
+        note.textContent = lanSwitch('Some pieces from this outfit are unavailable.', '这套搭配里有几件衣物目前不可用。');
+        this.output.append(note, document.createElement('br'));
+        return result;
+      } finally {
+        for (const [slot, name] of missing) outfit[slot] = name;
+      }
+    },
+    'storyinit'
+  );
   if (!maplebirch.get('Equipment')) return;
 
   Hands(maplebirch);
