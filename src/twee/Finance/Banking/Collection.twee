@@ -1,16 +1,17 @@
 :: Deadwood Reblooms Financial Debt Widgets [widget]
 
 <<widget 'deadwood-reblooms-collection-payment'>>
-  <<set _collection_result to _args[0], _collection_payment to maplebirch.get('Finance').collection.payment>>
+  <<set _collection_result to _args[0], _collection_early to _args[1] is true>>
+  <<set _collection_payment to maplebirch.get('Finance').collection.quote(_collection_early)>>
   <<if _collection_payment>>
     <<set _collection_reserve to _collection_payment.reserved>>
     <<lanSwitch 'From the bank: ' '从银行扣款：'>><<printmoney _collection_payment.bank>> · <<lanSwitch 'Cash: ' '现金：'>><<printmoney _collection_payment.cash>><br>
     <<if _collection_reserve gt 0>>
       <span class='red'><<lanSwitch 'Includes set-aside funds: ' '其中动用预留款：'>><<printmoney _collection_reserve>></span><br>
     <</if>>
-    <<capture _collection_reserve>>
+    <<capture _collection_reserve _collection_early>>
       <<icon 'finance/repayment.png'>><<lanLink `_collection_reserve ? ['Use the reserve and pay', '动用预留款缴清'] : ['Pay the debt', '缴清欠款']` _collection_result>>
-        <<set $Finance.last_result to maplebirch.get('Finance').collection.repay(_collection_reserve) ? 'ok' : 'rejected'>>
+        <<set $Finance.last_result to maplebirch.get('Finance').collection.repay(_collection_reserve, _collection_early) ? 'ok' : 'rejected'>>
       <</lanLink>><br>
     <</capture>>
   <<else>>
@@ -20,8 +21,14 @@
 
 :: Deadwood Reblooms Financial Debt
 <<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<set _collection to maplebirch.get('Finance')?.collection>>
+<<if _collection?.advance>>
+  <<lanSwitch 'The advance is recorded in a separate book.' '这笔借款记在另一本账上。'>><br><br>
+  <<lanSwitch 'Still owed: ' '剩余应还：'>><<printmoney _collection.advance.amount>> · <<deadwood-reblooms-finance-date _collection.advance.due_day>><br>
+  <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Result' true>><br>
+<</if>>
 <<if $Finance.collection.amount lte 0>>
-  <<lanSwitch 'There is no outstanding recovery debt.' '没有待追偿的欠款。'>><br><br>
+  <<if !_collection?.advance>><<lanSwitch 'There is no outstanding debt.' '你没有待清偿的欠款。'>><br><br><</if>>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>><<exit>>
 <</if>>
 <<language>>
@@ -46,6 +53,21 @@
     <</lanLink>><br>
   <<else>><span class='red'><<lanSwitch 'You do not have enough unreserved bank funds for the fee.' '可用存款不足以支付延期费用。'>></span><br><</if>>
 <<else>><span class='blue'><<lanSwitch 'The one extension has already been used.' '这笔欠款已经延期过一次。'>></span><br><</if>><br>
+<<if maplebirch.get('Finance').politics.canCover>>
+  <<lanLink ['Ask Quinn to delay collection', '请奎恩暂缓催缴'] 'Deadwood Reblooms Financial Debt Result'>>
+    <<set $Finance.last_result to maplebirch.get('Finance').politics.deferCollection() ? 'collection-political' : 'collection-extension-rejected'>>
+  <</lanLink>><br><br>
+<</if>>
+<<if _collection.cannotPay>>
+  <<linkreplace `lanSwitch('Ask what happens if you cannot pay', '问还不上怎么办')`>>
+    <<lanSwitch 'The clerk turns over your notice. “If you can’t settle it here, there’s still Bailey. You ought to know what that means before you go.”' '柜员把催缴单翻了个面。“柜台这边结不了，就得跟贝利谈。去之前，你得想清楚。”'>><br>
+    <<lanLink ['Go and tell Bailey you cannot pay', '去找贝利说明无力清偿']>>
+      <<if maplebirch.get('Finance')?.collection.cannotPay and !$eventforced>>
+        <<goto 'Deadwood Reblooms Financial Debt Encounter'>>
+      <</if>>
+    <</lanLink>><br>
+  <</linkreplace>><br>
+<</if>>
 <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
 
 :: Deadwood Reblooms Financial Debt Result
@@ -54,6 +76,8 @@
 <<elseif $Finance.last_result is 'collection-extended'>>
   <<lanSwitch 'The clerk stamps a new deadline on the notice, buying you seven more days before the reckoning.' '柜员在催缴单上盖上新期限，替你多买来七天的喘息。'>><br>
   <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>>
+<<elseif $Finance.last_result is 'collection-political'>>
+  <<lanSwitch 'An instruction from Quinn’s office gives you a new deadline.' '奎恩办公室送来一条指示，宽限日改了。'>> · <<deadwood-reblooms-finance-date $Finance.collection.due_day>>
 <<elseif $Finance.last_result is 'collection-extension-rejected'>>
   <span class='red'><<lanSwitch 'The current deadline still applies.' '欠款仍须在原定期限内缴清。'>></span>
 <<else>><span class='red'><<lanSwitch 'The debt is still outstanding. Check your funds and try again.' '欠款尚未缴清。请核对余额后再试。'>></span><</if>><br><br>
@@ -77,6 +101,12 @@
       Gambling with borrowed coin and praying for a miracle. Now I have to balance the books in person.
     <<elseif $Finance.collection.source is 'bank'>>
       The bank got tired of waiting for you to repent. Your balance, and whatever else you're worth, is mine now.
+    <<elseif $Finance.collection.source is 'bailey'>>
+      A week was what we agreed. I've waited longer than I said I would.
+    <<elseif $Finance.collection.source is 'casino'>>
+      The house has counted the chips. They want the rest in money.
+    <<elseif $Finance.collection.source is 'inspection'>>
+      The factory fine is still on the books. They passed it to me.
     <<else>>
       All those unpaid bills, and not a penny of grace left on them. They're my problem now.
     <</if>>
@@ -89,6 +119,12 @@
       拿借来的钱赌天意，输了就指望神迹？到头来还得我亲自来平账。
     <<elseif $Finance.collection.source is 'bank'>>
       银行等不及你悔改了。现在这笔账归我管，连人带债。
+    <<elseif $Finance.collection.source is 'bailey'>>
+      说好的是一周。该等的我早就等过了。
+    <<elseif $Finance.collection.source is 'casino'>>
+      赌馆把筹码数过了。差的那截，他们要现金。
+    <<elseif $Finance.collection.source is 'inspection'>>
+      厂里的罚款没结。他们把单子交给我了。
     <<else>>
       欠了这么一串死账，半点宽限也不剩了。现在归我来收。
     <</if>>
@@ -100,7 +136,11 @@
   <<lanLink ['Offer to buy a day’s grace another way', '提议用另一种方式买一天宽限'] 'Deadwood Reblooms Financial Debt Grace'>><</lanLink>><<promiscuous3>><br>
 <</if>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>
-<<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
+<<if maplebirch.get('Finance').collection.cannotPay>>
+  <<lanLink ['Admit you cannot pay', '承认已无力清偿'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
+<<else>>
+  <<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
+<</if>>
 
 :: Deadwood Reblooms Financial Debt Grace
 <<effects>><<npc Bailey>><<person1>>
@@ -158,6 +198,9 @@
 <</if>>
 
 :: Deadwood Reblooms Financial Debt Taken
+<<if !$Finance?.collection?.amount>>
+  <<getouticon>><<lanLink ['Return to the street', '返回街上'] 'High Street'>><</lanLink>><<exit>>
+<</if>>
 <<effects>><<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
@@ -166,19 +209,21 @@
     贝利把头罩拉过你的脑袋。“账结清了。现在你算抵债的货。”有人把你的胳膊扭到背后，货车的门滑开了。
 <</language>><br><br>
 <<if $Finance.collection.destination is 'farm'>>
-  <<if $worn.neck.name isnot 'familiar collar' or $worn.neck.cursed isnot 1>>
-    <<leash 21>>
-  <</if>>
   <<lanSwitch 'A stranger pulls you onto a bench. The door slams shut, and the engine starts on your new bondage.' '陌生人把你拽到长凳上。车门砰地合拢，引擎发动，载着你去还这笔卖身债。'>><br><br>
-  <<lanLink ['Continue', '继续'] 'Street Van Bailey'>>
-    <<run maplebirch.get('Finance').collection.surrender()>>
-    <<set $soldCount += 1>><<set $baileySold to true>><<endevent 'phaseless'>><<set $phase to 0>>
-  <</lanLink>>
 <<else>>
   <<lanSwitch 'The journey is short. Someone drags you out, pulls off the hood and pushes you toward a doorway. You hear water running somewhere below, as if the place could wash the ledger clean.' '车没开多久就停了。有人把你拖下车，扯掉头罩，推向一扇门。下面传来流水声，仿佛这地方能把账本洗干净似的。'>><br><br>
-  <<lanLink ['Continue', '继续'] 'Underground Intro'>>
-    <<run maplebirch.get('Finance').collection.surrender()>>
-    <<set $soldCount += 1>><<set $baileySold to true>><<endevent 'phaseless'>><<set $phase to 0>>
-    <<generate1>><<generate2>><<generate3>><<badEndTracking 'Underground Dungeon' { reason: 'soldBailey' }>>
-  <</lanLink>>
 <</if>>
+<<lanLink ['Continue', '继续']>>
+  <<if maplebirch.get('Finance')?.collection.surrender()>>
+    <<set $soldCount += 1>><<set $baileySold to true>><<endevent 'phaseless'>><<set $phase to 0>>
+    <<if $Finance.collection.destination is 'farm'>>
+      <<if $worn.neck.name isnot 'familiar collar' or $worn.neck.cursed isnot 1>><<leash 21>><</if>>
+      <<goto 'Street Van Bailey'>>
+    <<else>>
+      <<generate1>><<generate2>><<generate3>><<badEndTracking 'Underground Dungeon' { reason: 'soldBailey' }>>
+      <<goto 'Underground Intro'>>
+    <</if>>
+  <<else>>
+    <<goto 'High Street'>>
+  <</if>>
+<</lanLink>>

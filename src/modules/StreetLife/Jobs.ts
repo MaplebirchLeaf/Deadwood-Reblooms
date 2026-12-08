@@ -38,7 +38,7 @@ interface JobsState {
   deliveries?: Record<string, number>;
   earned: number;
   losses: number;
-  report: { id: string; outcome: 'paid' | 'returned' | 'cancelled' | 'lost'; fee: number; late: boolean; crew?: CrewQuote } | null;
+  report: { id: string; outcome: 'paid' | 'returned' | 'cancelled' | 'lost'; fee: number; late: boolean; crew?: CrewQuote; landry_pending?: true } | null;
 }
 
 const handoverMinutes = 10;
@@ -408,6 +408,7 @@ export default class Jobs {
     const closed = action === 'pay' ? this.pay(state, title, job, contract, bailey) : this.cancel(state, title, job, contract, bailey);
     if (!closed) return false;
     if (bailey) this.street.bailey.state.invitation = action === 'pay' ? 'paid' : 'failed';
+    else if (state.report) state.report.landry_pending = true;
     if (job.id === 'bailey_cargo') {
       const bailey = this.street.bailey.state;
       bailey.finished = true;

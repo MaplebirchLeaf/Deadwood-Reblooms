@@ -35,7 +35,18 @@ export default class Donations {
   }
 
   public get available(): boolean {
-    return Time.hour >= 8 && Time.hour < 18 && !Time.isWeekEnd() && V.combat !== 1 && !V.replayScene && !V.statFreeze && !V.possessed && V.exposed <= 0 && V.stress < V.stressmax;
+    return (
+      Time.hour >= 8 &&
+      Time.hour < 18 &&
+      !Time.isWeekEnd() &&
+      V.combat !== 1 &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.possessed &&
+      V.exposed <= 0 &&
+      V.stress < V.stressmax &&
+      (V.location !== 'townhall' || this.finance.politics.civicOpen)
+    );
   }
 
   public get projects(): ((typeof projects)[number] & { donated: number; funded: boolean })[] {

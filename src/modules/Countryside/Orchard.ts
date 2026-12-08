@@ -79,7 +79,7 @@ export default class Orchard {
           const project = this.projects.find(item => item.id === job.id);
           return total + (project && (V.farm?.[project.field] ?? 0) < job.level ? project.cost : 0);
         }, 0);
-        this.partnership.settle(Time.days, committed);
+        this.partnership.settle(Time.days, committed + (this.core.get('Finance')?.politics.farmReserve ?? 0));
       }
     });
     this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-orchard-travel', {

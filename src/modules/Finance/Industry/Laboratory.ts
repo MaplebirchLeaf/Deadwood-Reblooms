@@ -2,8 +2,7 @@ import Random from '../../DeadwoodReblooms/Random';
 import Remy from '../../Romance/Remy';
 import terms from '../../../assets/finance/industry/laboratory.json';
 import type Finance from '../../Finance';
-import type Industry from './Industry';
-import type { FactoryState } from './Industry';
+import Industry, { type FactoryState } from './Industry';
 
 type Ingredient = 'phial' | 'flower';
 type Buyer = 'compound' | 'broker' | 'shop';
@@ -256,20 +255,7 @@ export default class Laboratory {
   private start(factory: FactoryState, ingredient: Ingredient, amount: number): boolean {
     const state = factory.laboratory;
     const cost = this.cost(ingredient, amount);
-    if (
-      !amount ||
-      amount > terms.maximum_batch ||
-      !state.technician ||
-      state.job ||
-      factory.order ||
-      (factory.issue && factory.issue.type !== 'haul') ||
-      factory.workers < 2 ||
-      factory.morale < 20 ||
-      factory.wage_arrears > 0 ||
-      factory.overhead_arrears > 0 ||
-      state.raw[ingredient] < amount ||
-      factory.cash < cost
-    )
+    if (!amount || amount > terms.maximum_batch || !state.technician || state.job || factory.order || Industry.capacity(factory) === 0 || state.raw[ingredient] < amount || factory.cash < cost)
       return false;
     state.raw[ingredient] -= amount;
     factory.cash -= cost;

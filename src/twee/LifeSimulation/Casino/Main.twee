@@ -10,14 +10,6 @@
   <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney `maplebirch.get('LifeSimulation').casino.chips`>><br>
 <</widget>>
 
-<<widget 'deadwood-reblooms-casino-cashout'>>
-  <<set $_cash_out_method to _args[0] || 'cash'>>
-  <<set $_cash_out_amount to maplebirch.get('LifeSimulation').casino.cashOut($_cash_out_method)>>
-  <<if $_cash_out_amount gt 0>>
-    <<money $_cash_out_amount 'deadwoodCasino' `{recordOnly: $_cash_out_method === 'bank'}`>>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-casino-cashier'>>
   <<set $_casino to maplebirch.get('LifeSimulation').casino>>
   <<deadwood-reblooms-casino-balance>>
@@ -31,6 +23,26 @@
       · <<lanSwitch 'Available in bank: ' '银行可用余额：'>><<printmoney `maplebirch.get('Finance').availableBank`>>
     <</if>>
   <br><br>
+  <<if $_casino.houseDebt>>
+    <<lanSwitch 'You owe the house ' '你还欠赌馆 '>><<printmoney $_casino.houseDebt>><<lanSwitch '. ' '。'>>
+    <<lanSwitch 'The cashier will take it out of any chips you redeem.' '兑筹码时，柜员会先从中扣款。'>><br>
+  <<elseif $_casino.available and maplebirch.get('Finance')?.collection.canBorrow>>
+    <<icon 'casino/chips.png'>><<linkreplace `lanSwitch('Ask to play on credit', '问能不能赊筹码')`>>
+      <<set _casino_advance_terms to maplebirch.get('Finance').collection.terms>>
+      <<lanSwitch 'The cashier taps an empty line in the ledger. “We can put it on your name.”' '柜员敲了敲账簿上的空行。“可以记你名下。”'>>
+      <<printmoney _casino_advance_terms.casino.principal>> · <<lanSwitch 'Repay ' '应还 '>><<printmoney _casino_advance_terms.casino.repayment>> ·
+      <<= _casino_advance_terms.days>> <<lanSwitch 'days' '天'>><br>
+      <<lanLink ['Put the chips on my tab', '赊这笔筹码']>>
+        <<if maplebirch.get('LifeSimulation').casino.borrow()>>
+          <<run updateMoment()>>
+          <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
+          <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier writes your name down and slides over the chips.' '柜员记下你的名字，把筹码推到你面前。'>><</replace>>
+        <<else>>
+          <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier keeps the ledger closed.' '柜员没再翻开账簿。'>><</replace>>
+        <</if>>
+      <</lanLink>>
+    <</linkreplace>><br>
+  <</if>>
   <<set $_methods to {}>>
   <<set $_methods[lanSwitch('Cash', '现金')] to 'cash'>>
   <<if $_casino.bankAvailable>>
@@ -72,9 +84,16 @@
   <</if>>
   <<if $_casino.chips gt 0 or $_casino.holdem.state.joined>>
     <<icon 'pound.png'>><<lanLink ['Redeem all chips', '兑回全部筹码']>>
-      <<deadwood-reblooms-casino-cashout _cashier.method>><<run updateMoment()>>
+      <<set _casino_cashout to maplebirch.get('LifeSimulation').casino.cashOut(_cashier.method)>>
+      <<if _casino_cashout.paid gt 0>><<money _casino_cashout.paid 'deadwoodCasino' `{recordOnly: _cashier.method === 'bank'}`>><</if>>
+      <<run updateMoment()>>
       <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
-      <<replace '#deadwood-reblooms-casino-cashier-result'>><span class='green'><<lanSwitch `_cashier.method === 'bank' ? 'Your chips have been returned to your bank account.' : 'The cashier counts your cash into your hand.'` `_cashier.method === 'bank' ? '筹码已兑回你的银行账户。' : '柜台后的人把兑回的现金点到你手里。'`>></span><</replace>>
+      <<replace '#deadwood-reblooms-casino-cashier-result'>>
+        <<if _casino_cashout.repaid gt 0>><<lanSwitch 'Applied to your tab ' '抵扣欠款 '>><<printmoney _casino_cashout.repaid>><br><</if>>
+        <<if _casino_cashout.paid gt 0>>
+          <span class='green'><<lanSwitch `_cashier.method === 'bank' ? 'Your payout went to your bank account.' : 'The cashier counts your cash into your hand.'` `_cashier.method === 'bank' ? '兑回的钱已转入你的银行账户。' : '柜员把兑回的现金点到你手里。'`>></span>
+        <</if>>
+      <</replace>>
     <</lanLink>><br>
   <</if>>
 <</widget>>

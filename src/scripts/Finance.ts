@@ -14,6 +14,11 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Insurance(maplebirch);
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-quinn-summons', passage: ['Town Hall Wait', 'High Street'] },
+    { widget: 'deadwood-reblooms-rural-entry', passage: ['Farm Cottage', 'Riding School'] },
+    { widget: 'deadwood-reblooms-scandal-entry', passage: ["Head's Office", 'Industrial Alleyways'] },
+    { widget: 'deadwood-reblooms-scandal-contact', passage: 'Pub Landry' },
+    { widget: 'deadwood-reblooms-underworld-pub', passage: ['Smuggler Pub', 'Smuggler Pub Wren'] },
     { widget: 'deadwood-reblooms-finance-paper-street', passage: ['High Street', 'Danube Street'] },
     { widget: 'deadwood-reblooms-finance-paper-loft', passage: 'Orphanage Loft Reading Nook 2' }
   );

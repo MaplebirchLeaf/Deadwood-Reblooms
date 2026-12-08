@@ -237,10 +237,12 @@
   <</if>>
   <<if !$_heist_outcome>><<exit>><</if>>
   <<if $_heist_outcome is 'success' and _heist_work.state.campaign and (_heist_work.state.campaign.aftermath.stage lt 6 or _heist_work.state.campaign.gold.trade.stage isnot 5)>><<exit>><</if>>
+  <<set $_heist_held to _args[0] is 'held'>>
+  <<if $_heist_held and ($_heist_outcome isnot 'success' or !maplebirch.get('Finance')?.underworld.hold($_heist_payout))>><<exit>><</if>>
   <<set _heist_work.state.settled to true, _heist_work.state.stage to 'closed'>>
   <<switch $_heist_outcome>>
     <<case 'success'>>
-      <<money $_heist_payout 'pubStolenGoods'>>
+      <<money $_heist_payout 'pubStolenGoods' `{recordOnly: $_heist_held}`>>
       <<set $_heist_campaign to _heist_work.state.campaign>>
       <<if $_heist_campaign and $_heist_campaign.dock.stage is 6 and $_heist_campaign.reception.stage is 6 and $_heist_campaign.gold.proceeds gt 0>>
         <<earnFeat 'Deadwood Heist Closed'>>
@@ -583,7 +585,7 @@
 :: Deadwood Reblooms Street Heist Debrief
 <<set _heist_work to maplebirch.get('StreetLife')?.heist>>
 <<if !_heist_work or !['settlement', 'closed'].includes(_heist_work.state.stage)>>
-  <<lanSwitch 'There is no completed operation to settle here.' '这里没有待结算的行动。'>><br><br>
+  <<lanSwitch 'There is no completed operation to settle here.' '这儿眼下没有能分账的差事。'>><br><br>
   <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><br>
   <<exit>>
 <</if>>
@@ -673,6 +675,9 @@
     <</if>>
   <<else>>
     <<icon 'street/job-payment.png'>><<lanLink ['Settle the agreed outcome', '结清这次行动'] 'Deadwood Reblooms Street Heist Debrief'>><<deadwood-reblooms-street-heist-settle>><</lanLink>><br>
+    <<if _heist_work.state.outcome is 'success' and maplebirch.get('Finance')?.underworld.canHold>>
+      <<lanLink ['Leave your share at the pub', '把分账留在酒馆'] 'Deadwood Reblooms Street Heist Debrief'>><<deadwood-reblooms-street-heist-settle 'held'>><</lanLink>><br>
+    <</if>>
   <</if>>
 <</if>>
 <br>

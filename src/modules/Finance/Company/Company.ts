@@ -7,7 +7,7 @@ import CompanySuite, { type CompanySuiteState } from './Suite';
 import CompanyAscension, { type CompanyAscensionState } from './Ascension';
 import Board, { type BoardState } from './Board';
 import Operations, { type OperationsState } from './Operations';
-import type { FactoryState, Order } from '../Industry/Industry';
+import Industry, { type FactoryState, type Order } from '../Industry/Industry';
 
 export interface CompanyState {
   name: string | null;
@@ -58,7 +58,11 @@ export default class Company {
   }
 
   public get available(): boolean {
-    return V.id > 0 && V.combat !== 1 && !V.replayScene && !V.statFreeze && !V.possessed && V.exposed <= 0 && V.stress < V.stressmax && !window.pcAreArmsBound('both');
+    return V.id > 0 && this.canAct;
+  }
+
+  public get canAct(): boolean {
+    return V.combat !== 1 && !V.replayScene && !V.statFreeze && !V.possessed && V.exposed <= 0 && V.stress < V.stressmax && !window.pcAreArmsBound('both');
   }
 
   public get open(): boolean {
@@ -81,8 +85,7 @@ export default class Company {
     return this.finance.industry.owned.filter(
       factory =>
         Math.floor(Time.days) >= factory.ready_day &&
-        factory.workers >= 2 &&
-        factory.morale >= 20 &&
+        Industry.capacity(factory) > 0 &&
         factory.lines.includes('metalwork') &&
         !factory.order &&
         !factory.laboratory.job &&
@@ -136,7 +139,7 @@ export default class Company {
   }
 
   public register(name: string): boolean {
-    if (!this.available || !this.open || this.state.name || typeof name !== 'string') return false;
+    if (!this.available || !this.open || !this.finance.politics.civicOpen || this.state.name || typeof name !== 'string') return false;
     name = name.trim();
     if (!/^[\p{L}\p{N}][\p{L}\p{N} '’.-]{1,39}$/u.test(name) || this.finance.payFromBankPennies(terms.registration_fee) !== 'ok') return false;
     this.state.name = name;

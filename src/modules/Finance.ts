@@ -20,6 +20,9 @@ import Insurance, { type InsuranceState } from './Finance/Insurance/Insurance';
 import Medical from './Finance/Insurance/Medical';
 import bankingTerms from './Finance/Banking/Terms';
 import Briefing from './Finance/Briefing';
+import Underworld, { type UnderworldState } from './Finance/Underworld';
+import Politics, { type PoliticsState } from './Finance/Politics';
+import Scandal, { type ScandalState } from './Finance/Scandal';
 
 export type FinanceResult =
   | 'ok'
@@ -142,6 +145,9 @@ export interface FinanceState {
   donations: DonationsState;
   company: CompanyState;
   recognition: RecognitionState;
+  underworld: UnderworldState;
+  politics: PoliticsState;
+  scandal: ScandalState;
   collection: CollectionState;
   insurance: InsuranceState;
   medical_onset: number | null;
@@ -160,6 +166,9 @@ class Finance extends Module {
   public readonly donations = new Donations(this);
   public readonly recognition = new Recognition(this);
   public readonly company = new Company(this);
+  public readonly underworld = new Underworld(this);
+  public readonly politics = new Politics(this);
+  public readonly scandal = new Scandal(this);
   public readonly collection = new Collection(this);
   public readonly funding = new Funding(this);
   public readonly online = new Online(this);
@@ -175,6 +184,10 @@ class Finance extends Module {
 
   public get open(): boolean {
     return !Time.isWeekEnd() && Time.betweenHours(9, 16);
+  }
+
+  public get eventAvailable(): boolean {
+    return this.company.canAct && !V.frozenValues && !V.eventforced && !V.nextPassage && !V.nextPassageCheck;
   }
 
   public get state(): FinanceState {
@@ -265,6 +278,7 @@ class Finance extends Module {
     if (!state || V.replayScene || V.statFreeze) return;
     const today = Finance.day;
     if (today < state.last_managed_day) return;
+    this.underworld.settle();
     this.realEstate.residents.prune();
     if (today > state.last_managed_day) {
       state.daily_evening = [];
@@ -276,6 +290,8 @@ class Finance extends Module {
     }
     // 逐日补账，让当天到账的租金与公司货款可以支付同一天的工资和债务。
     for (let day = state.last_managed_day + 1; day <= today; day++) {
+      this.underworld.cool();
+      this.politics.advance(day);
       this.realEstate.settle(day);
       this.core.get('Countryside')?.orchard.advance(day);
       this.company.advance(day);
@@ -283,6 +299,7 @@ class Finance extends Module {
       this.realEstate.mortgage.advanceThrough(day);
       this.market.advance(day);
       this.bank.settle(day);
+      this.collection.mature(day);
       this.company.suite.advance(day);
       this.realEstate.staff.advance(day);
       this.core.get('Transport')?.maintenance.settle(day);
@@ -296,7 +313,7 @@ class Finance extends Module {
   /** 扣除所有个人金融债务后的银行净存款，用于人物业务资格。 */
   public get netDeposit(): number {
     const bank = this.state.bank;
-    return Math.max(0, bank.balance - bank.credit_debt - bank.loan_debt - (V.Finance.real_estate?.mortgage?.outstanding ?? 0) - this.state.collection.amount);
+    return Math.max(0, bank.balance - bank.credit_debt - bank.loan_debt - (V.Finance.real_estate?.mortgage?.outstanding ?? 0) - this.state.collection.amount - (this.collection.advance?.amount ?? 0));
   }
 
   // 房产金额已经以便士储存，此入口不再做英镑换算。
@@ -314,6 +331,16 @@ class Finance extends Module {
   public creditBankPennies(amount: unknown): void {
     const value = Number(amount);
     if (Number.isSafeInteger(value) && value > 0) this.state.bank.balance += value;
+  }
+
+  public payCashOrDebit(amount: number, source: string): boolean {
+    if (!Number.isSafeInteger(amount) || amount < 0) return false;
+    if (!amount) return true;
+    const cash = Math.min(amount, Finance.cashOnHand);
+    if (cash < amount && this.payFromBankPennies(amount - cash) !== 'ok') return false;
+    V.money -= cash;
+    this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-amount} ${JSON.stringify(source)} \`{recordOnly: true}\`>>`);
+    return true;
   }
 
   public collectBankPennies(amount: unknown, reserveDay?: number): number {
@@ -486,7 +513,7 @@ class Finance extends Module {
   }
 
   // 金额换算与转账
-  private static get cashOnHand(): number {
+  public static get cashOnHand(): number {
     const cash = Math.floor(Number(V.money));
     return Number.isFinite(cash) ? Math.max(0, cash) : 0;
   }

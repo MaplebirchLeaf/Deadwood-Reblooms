@@ -1,4 +1,5 @@
 import Random from '../DeadwoodReblooms/Random';
+import Collection from '../Finance/Banking/Collection';
 import Blackjack, { type BlackjackState } from './Casino/Blackjack';
 import Holdem, { type HoldemState } from './Casino/Holdem';
 import ThreeCard, { type ThreeCardState } from './Casino/ThreeCard';
@@ -312,6 +313,18 @@ class Casino {
     return true;
   }
 
+  public borrow(): boolean {
+    const collection = this.finance?.collection;
+    if (!this.available || !collection || !Number.isSafeInteger(this.chips + collection.terms.casino.principal) || !collection.borrow('casino')) return false;
+    this.adjustChips(collection.terms.casino.principal);
+    return true;
+  }
+
+  public get houseDebt(): number {
+    const debt = V.Finance?.collection;
+    return debt ? Collection.casinoDue(debt) : 0;
+  }
+
   /** 下注与领奖共用账户，不允许透支或产生小数便士。 */
   public adjustChips(amount: number): boolean {
     const balance = this.chips + amount;
@@ -332,15 +345,16 @@ class Casino {
   }
 
   /** 只有柜台兑换才会清空筹码余额，重复兑换不会再次付款。 */
-  public cashOut(method: 'cash' | 'bank' = 'cash'): number {
-    if (method !== 'cash' && (method !== 'bank' || !this.bankAvailable)) return 0;
+  public cashOut(method: 'cash' | 'bank'): { paid: number; repaid: number } {
+    if (method !== 'cash' && (method !== 'bank' || !this.bankAvailable)) return { paid: 0, repaid: 0 };
     this.leave();
-    const amount = this.chips;
-    if (method === 'bank') this.finance!.creditBankPennies(amount);
+    const chips = this.chips;
+    const paid = V.Finance?.collection ? Collection.redeemChips(V.Finance, chips) : chips;
+    if (method === 'bank') this.finance!.creditBankPennies(paid);
     this.state.chips = 0;
-    this.state.statistics.redeemed += amount;
-    if (method === 'bank' && amount > 0) this.bankTransfer(amount, true);
-    return amount;
+    this.state.statistics.redeemed += paid;
+    if (method === 'bank' && paid > 0) this.bankTransfer(paid, true);
+    return { paid, repaid: chips - paid };
   }
 
   /** 只在手牌或转轮真正结算时记账。买入、换筹码和取回本金不是赢利。 */

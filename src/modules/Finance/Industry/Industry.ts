@@ -164,8 +164,12 @@ export default class Industry {
     );
   }
 
-  public static capacity(state: FactoryState): number {
-    return state.workers < 2 || state.morale < 20 || state.wage_arrears > 0 || state.overhead_arrears > 0 || (state.issue && state.issue.type !== 'haul')
+  public static capacity(state: FactoryState, day = Math.floor(Time.days)): number {
+    const underworld = V.Finance?.underworld;
+    // 单产线厂房要共用装卸位。多产线厂房预留一处后仍能处理原来的订单。
+    const bayOccupied = underworld?.active_job?.site === state.site && state.lines.length < 2;
+    const stopped = (underworld?.stopped_until[state.site] ?? -1) > day;
+    return bayOccupied || stopped || state.workers < 2 || state.morale < 20 || state.wage_arrears > 0 || state.overhead_arrears > 0 || (state.issue && state.issue.type !== 'haul')
       ? 0
       : Math.floor(state.workers * (state.rush ? 1.5 : 1));
   }
@@ -303,6 +307,7 @@ export default class Industry {
       state.order ||
       state.laboratory.job ||
       !order ||
+      !this.finance.politics.supplyAllowed(order.customer) ||
       !state.lines.includes(order.product) ||
       order.deadline <= Math.floor(Time.days) ||
       this.capacity === 0 ||
@@ -440,6 +445,8 @@ export default class Industry {
       !this.available ||
       !this.open ||
       !state.owned ||
+      this.finance.underworld.state.active_job?.site === state.site ||
+      this.finance.underworld.state.raid?.site === state.site ||
       state.issue ||
       state.laboratory.job ||
       state.laboratory.raw.phial > 0 ||
@@ -530,6 +537,7 @@ export default class Industry {
       let insurance_paid = 0;
       if (order.outcome === 'default') {
         state.defaults++;
+        this.finance.politics.ruralDefault(order.customer);
         const customers = (state.unpaid_customers ??= []);
         if (!customers.includes(order.customer)) customers.push(order.customer);
         if (invoice.credit_cover?.invoice === order.id && order.customer !== 'AVY' && order.customer !== 'RDS') {
@@ -588,14 +596,15 @@ export default class Industry {
         state.pressure_day = current + terms.risks.cooldown;
       }
     }
-    const processing = this.laboratory.advance(state, current, Securities.tradingDay(current) ? Industry.capacity(state) : 0);
-    if (!Securities.tradingDay(current) || Industry.capacity(state) === 0 || processing) return;
+    const processing = this.laboratory.advance(state, current, Securities.tradingDay(current) ? Industry.capacity(state, current) : 0);
+    if (!Securities.tradingDay(current) || Industry.capacity(state, current) === 0 || processing) return;
     if (state.automatic && state.manager && !state.order) {
       const order = state.offers
         .map(item => ({ order: item, estimate: this.estimate(item, state, current) }))
         .filter(
           item =>
             state.lines.includes(item.order.product) &&
+            this.finance.politics.supplyAllowed(item.order.customer, current) &&
             item.order.total <= state.maximum_order &&
             item.order.deadline > current &&
             item.estimate &&
@@ -644,6 +653,7 @@ export default class Industry {
     return product.customers.filter(
       symbol =>
         symbol !== order.customer &&
+        this.finance.politics.supplyAllowed(symbol) &&
         (state.paid?.[symbol] ?? 0) >= 3 &&
         this.finance.market.catalog.some(item => item.symbol === symbol) &&
         (symbol !== 'RDS' || this.finance.core.get('Romance')?.robin.state.shop) &&

@@ -1,0 +1,52 @@
+:: Deadwood Reblooms Politics Widgets [widget]
+
+<<widget 'deadwood-reblooms-quinn-summons'>>
+  <<set _civic to maplebirch.get('Finance')?.politics>>
+  <<if _civic?.summons>>
+    <<if _civic.state.quinn_stage is 'request'>>
+      <<lanSwitch 'Quinn’s secretary has left a second appointment in your name.' '奎恩的秘书又留了个预约，写的是你的名字。'>><br>
+    <<else>>
+      <<lanSwitch 'A clerk hands you an invitation to see Quinn after the public appointments.' '办事员递来一张便条。公开接待结束后，奎恩有空见你。'>><br>
+    <</if>>
+    <<socialiseicon 'ask'>><<lanLink ['See Quinn in private', '私下见奎恩']>>
+      <<if maplebirch.get('Finance')?.politics.meet()>><<endevent>><<goto 'Deadwood Reblooms Quinn Office'>><</if>>
+    <</lanLink>><br>
+  <<elseif $passage is 'Town Hall Wait' and _civic and !_civic.civicOpen>>
+    <span class='blue'><<lanSwitch 'The clerk takes private filings and donations from you after eleven.' '办事员请你十一点以后再来递私人申请或交捐款。'>></span><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Quinn Office
+<<set $outside to 0, $location to 'townhall'>><<effects>>
+<<set _civic to maplebirch.get('Finance')?.politics>>
+<<if _civic?.quinnOpen and _civic.state.quinn_origin>>
+  <<npc Quinn>><<person1>>
+  <<switch _civic.state.quinn_stage>>
+    <<case 'contribution'>>
+      <<lanSwitch 'Quinn makes room for you by moving the public appointments to one side of the desk. “The road by the lake is falling apart. I could ask the council, but they’d call that an expense. With your name next to mine, it’s an improvement.” A blank line waits beneath the heading.' '奎恩把公开接待的名单往桌边一推，腾出地方请你坐。“湖边那条路快散架了。找议会，他们就管这叫开销。咱俩的名字并排往上一放，这就是改善民生。”标题下面留着一道空白。'>><br><br>
+      <<if maplebirch.get('Finance').spendingMoney gte _civic.terms.contribution>>
+        <<lanLink ['Sign and pay the contribution', '签字并出资'] $passage>><<run maplebirch.get('Finance').politics.contribute('pay')>><</lanLink>> · <<printmoney _civic.terms.contribution>><br>
+      <</if>>
+      <<if _civic.negotiates and maplebirch.get('Finance').spendingMoney gte _civic.terms.negotiated_contribution>>
+        <<lanLink ['Ask who is paying the balance', '问问余款由谁出'] $passage>><<run maplebirch.get('Finance').politics.contribute('negotiate')>><</lanLink>> · <<printmoney _civic.terms.negotiated_contribution>><br>
+      <</if>>
+      <<lanLink ['Leave your name off the list', '把名字留空'] $passage>><<run maplebirch.get('Finance').politics.contribute('refuse')>><</lanLink>><br><br>
+    <<case 'request'>>
+      <<if !_civic.summons>>
+        <<lanSwitch 'Quinn folds the undertaking into the public file. “Come back on the next working day. There’s another page I’d like you to read.”' '奎恩把认捐书夹进公开档案。“下个工作日再来，我还有一页想请你过目。”'>><br><br>
+      <<else>>
+        <<lanSwitch '“The council paid twice for the same delivery,” Quinn says. “There’s no need to spoil a perfectly good road over that. Put your name on the correction and the auditor can go back to counting paving stones.” The first invoice and the proposed correction lie side by side.' '“一批货，议会付了两次钱。”奎恩说，“犯不着为这点事糟蹋一条好路。你在更正单上签个名，审计的人就能回去数地砖了。”最初的发票和更正单并排摆着。'>><br><br>
+        <<lanLink ['Sign the correction', '在更正单上签字'] $passage>><<run maplebirch.get('Finance').politics.answer(false)>><</lanLink>><br>
+        <<lanLink ['Go along with Quinn and keep the original copy', '答应奎恩，留一份原件副本'] $passage>><<run maplebirch.get('Finance').politics.answer(true)>><</lanLink>><br><br>
+      <</if>>
+    <<case 'closed'>>
+      <<if _civic.state.quinn_hostile>>
+        <<lanSwitch 'Quinn aligns the blank forms against the edge of the desk. “I’m sure the front desk will give your applications every bit of attention they deserve.”' '奎恩把空白表格在桌沿磕齐。“放心，前台一定会按你的申请应得的规格，一份一份看过来。”'>>
+      <<elseif _civic.state.quinn_leverage is 'held'>>
+        <<lanSwitch 'You leave with the original figures folded inside your copy. Quinn keeps the signed correction.' '你把写着原数的底稿折进自己的那一联。奎恩留下签过字的更正单。'>>
+      <<else>>
+        <<lanSwitch '“Good,” says Quinn. “When the front desk loses something of yours, have them call me.” The corrected invoice disappears into the file.' '“好。”奎恩说，“哪天前台把你的东西弄丢了，让他们给我来个电话。”更正单收进档案，看不见了。'>>
+      <</if>><br><br>
+  <</switch>>
+<</if>>
+<<getouticon>><<lanLink ['Leave', '离开'] `_civic?.state.quinn_origin === 'High Street' ? 'High Street' : 'Town Hall'`>><<endevent>><</lanLink>><br>

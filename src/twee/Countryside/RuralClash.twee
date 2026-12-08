@@ -1,0 +1,46 @@
+:: Deadwood Reblooms Rural Supply Widgets [widget]
+
+<<widget 'deadwood-reblooms-rural-entry'>>
+  <<set _rural to maplebirch.get('Finance')?.politics>>
+  <<if _rural?.ruralReady and $passage is 'Farm Cottage'>><<deadwood-reblooms-alex-available>><</if>>
+  <<set _rural_contact to $passage is 'Farm Cottage' ? _alex_free : _rural?.remyAtSchool>>
+  <<if _rural?.remyAtSchool and _rural.state.rural_clash_state.resolution is 'alex' and Time.days lt _rural.state.rural_clash_state.until>>
+    <<lanSwitch 'Remy takes a look at the mud on your boots. “The long road’s beginning to show,” Remy says, and turns to the waiting class.' '雷米看了一眼你靴子上的泥。“绕远路还真看得出来。”说完便转身去招呼等着上课的人。' >><br><br>
+  <</if>>
+  <<if _rural?.ruralReady and _rural_contact and !_rural.state.rural_clash_state.resolution>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask about the blocked farm deliveries', '问农场的货怎么出不去']>>
+      <<if maplebirch.get('Finance')?.politics.beginRural()>><<endevent>><<goto 'Deadwood Reblooms Rural Supply'>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Rural Supply
+<<effects>><<set _rural to maplebirch.get('Finance')?.politics, _rural_record to _rural?.state.rural_clash_state>>
+<<if _rural?.ruralReady and _rural_record?.origin>>
+  <<if !_rural_record.resolution>>
+    <<if _rural_record.origin is 'Riding School'>>
+      <<npc Remy>><<person1>>
+      <<lanSwitch 'Remy reads the delivery note without taking it from your hand. “Alex has been sending loaded lorries over a lane I pay to maintain. If the next one breaks an axle, I suppose that’ll be my fault as well. I’ll open the gate for my suppliers. You can decide who you’re supplying.”' '雷米扫完你手里的送货单，没伸手接。“艾利克斯的满载车一直走我出钱养的路。下回断了车轴，想必还要怪到我头上。我会给我的供货商开门。你给谁供货，自己选。”'>>
+    <<else>>
+      <<npc Alex>><<person1>>
+      <<lanSwitch 'Alex lifts the rain-stained delivery notes from the sill. “Three calls this morning. Three drivers told to turn around. Remy says the lane needs a new fence. Funny how the fence goes up just in time for our lorries.” Alex puts the notes back down. “I’m not signing over the crop.”' '艾利克斯从窗台取下一叠被雨打湿的送货单。“早上三个电话。三辆车都让人赶回来了。雷米说那条路得换围栏。倒挺巧，专赶咱们出货的时候换。”艾利克斯把单子放回去。“收成我不会签给雷米。”'>>
+    <</if>><br><br>
+    <<if _rural.detour>>
+      <<lanLink ['Pay for the factory’s drivers to take the long way round', '由厂房出钱，让车绕路替艾利克斯运货'] $passage>><<run maplebirch.get('Finance').politics.settleRural('alex')>><</lanLink>> · <<printmoney _rural.terms.rural.detour_cost>><br>
+    <</if>>
+    <<lanLink ['Accept Remy’s exclusive terms', '接受雷米的独家供货条件'] $passage>><<run maplebirch.get('Finance').politics.settleRural('remy')>><</lanLink>> · <<printmoney _rural.terms.rural.remy_advance>><br>
+    <<if _rural.canMediate and maplebirch.get('Finance').spendingMoney gte _rural.terms.rural.bond>>
+      <<lanLink ['Put up a bond and give each farm its own days', '交保证金，给两家农场分开排日子'] $passage>><<run maplebirch.get('Finance').politics.settleRural('settlement')>><</lanLink>> · <<printmoney _rural.terms.rural.bond>><br>
+    <</if>><br>
+  <<else>>
+    <<switch _rural_record.resolution>>
+      <<case 'alex'>>
+        <<lanSwitch 'The factory lorries take the long road and arrive after dark. Alex is already waiting with the first box.' '厂里的车绕了远路，天黑才到。艾利克斯抱着第一箱货，已经在路边等着。'>>
+      <<case 'remy'>>
+        <<lanSwitch 'The gate is open by morning. Remy’s advance arrives at the factory before the first load. Alex leaves some of the week’s proceeds in the farm account to pay for the new arrangements.' '天亮时大门已经开了。第一车货还没动，雷米的预付款先到了厂里。艾利克斯把本周的一部分收入留在农场账上，给接下来的安排垫钱。'>>
+      <<case 'settlement'>>
+        <<lanSwitch 'Two copies of the timetable go up by the gate. You’ve put down a week’s bond. Your factories will book orders from the two farms on alternate days. The first customer to default loses their slot.' '两份时刻表一起贴上了大门。你交的保证金押一周。三家工厂隔日轮流接两家的单，谁先拖欠货款，就先撤谁的供货名额。'>>
+    <</switch>><br><br>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Leave', '离开'] `_rural_record?.origin ?? 'Farm Work'`>><<endevent>><</lanLink>><br>

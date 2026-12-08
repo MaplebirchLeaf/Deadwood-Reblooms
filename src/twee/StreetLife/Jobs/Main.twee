@@ -147,8 +147,9 @@
       吧台那边的谈笑声传到桌间。<<if Weather.isSnow>>进门的人跺跺靴子，把雪泥留在门边。<<elseif Weather.precipitation is 'rain'>>湿脚印从门口一路延伸到吧台。<<elseif Time.dayState is 'night'>>每当门打开，路上货车的声音便混进人声里。<<else>>一辆重型货车从外面驶过，吧台后的杯子跟着轻轻震响。<</if>><br><br>
       兰德里把桌沿的杯子往里挪了挪。“找活干？这儿有几单。挑你能办完的。”
   <</language>><br><br>
-  <<if _street_jobs.state.report and !_street_jobs.state.active and _street_jobs.state.report.id isnot 'bailey_delivery'>>
+  <<if _street_jobs.state.report?.landry_pending and !_street_jobs.state.active>>
     <<set _street_report to _street_jobs.state.report>>
+    <<unset _street_report.landry_pending>>
     <<language>>
       <<option 'EN'>>
         <<if _street_report.outcome is 'paid'>>
@@ -174,9 +175,9 @@
     <<if _street_report.outcome is 'paid' and _street_report.crew>>
       <br><<lanSwitch 'Paid to your colleague ' '已付给合作人 '>><<= _street_report.crew.name>>：<<printmoney _street_report.crew.fee>> · <<lanSwitch 'That’s already taken out of your pay.' '这笔已经从你的报酬里扣了。'>>
     <</if>><br><br>
+    <<if _street_report.id is 'bailey_cargo'>><<deadwood-reblooms-street-bailey-landry-response>><</if>>
   <</if>>
   <<deadwood-reblooms-street-job-status>>
-  <<deadwood-reblooms-street-bailey-landry-response>>
   <<if _street_jobs.available>>
     <<if _street_jobs.state.active>>
       <<deadwood-reblooms-street-cargo-link 'pub'>>

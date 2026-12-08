@@ -373,6 +373,7 @@
   <<lanSwitch 'Snow has settled along the fences. The narrow road is striped with tyre tracks.' '雪堆在围栏脚下，窄路上留着一道道车辙。'>>
 <</if>><br><br>
 <<deadwood-reblooms-industry-sites>>
+<<deadwood-reblooms-underworld-ledger _factory_state.site>>
 <<deadwood-reblooms-industry-security-environment>>
 <<deadwood-reblooms-industry-burden>>
 <<deadwood-reblooms-industry-result>>
@@ -644,6 +645,8 @@
             <span class='blue'><<lanSwitch "This needs another production line." "需要相应的生产线。">></span>
           <<elseif !_factory.ready or _factory.capacity is 0>>
             <span class='red'><<lanSwitch "The floor cannot start work." "车间现在无法开工。">></span>
+          <<elseif !maplebirch.get('Finance').politics.supplyAllowed(_factory_order.customer, Math.floor(Time.days))>>
+            <span class='lblue'><i><<lanSwitch 'The farm agreement rules out this order today.' '按农场的供货协议，今天不能接这笔订单。'>></i></span>
           <<elseif _factory.open>>
             <<icon `'industry/' + _factory_order.product + '.png'`>><<lanLink ['Accept and order materials (0:15)', '接单并订购原料 (0:15)'] 'Deadwood Reblooms Factory Orders'>>
               <<set $Finance.industry.result to maplebirch.get('Finance').industry.take(_factory_order.id) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 15>><</if>>
