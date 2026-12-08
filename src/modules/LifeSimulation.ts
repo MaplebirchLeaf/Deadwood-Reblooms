@@ -7,6 +7,7 @@ import Gym from './LifeSimulation/Gym';
 import PoolParty from './LifeSimulation/School/PoolParty';
 import PartnerMedicine from './LifeSimulation/PartnerMedicine';
 import BodyGrowth from './LifeSimulation/BodyGrowth';
+import Symbiosis from './LifeSimulation/Symbiosis';
 
 class LifeSimulation extends Module {
   public readonly casino = new Casino(this.core);
@@ -16,6 +17,7 @@ class LifeSimulation extends Module {
   public readonly bodyGrowth = new BodyGrowth(this.core, this.gym);
   public readonly pool_party = new PoolParty(this.core);
   public readonly partner_medicine = new PartnerMedicine(this.core);
+  public readonly symbiosis = new Symbiosis();
 
   public constructor(core: typeof maplebirch) {
     super(core, 'LifeSimulation');
@@ -26,6 +28,7 @@ class LifeSimulation extends Module {
     Achievements(this.core, 'LifeSimulation');
     this.pool_party.preInit();
     this.bodyGrowth.preInit();
+    this.symbiosis.preInit(this.core);
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-locker', { exact: true, action: () => this.school.checkLocker() });
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-school-lake-notes', {
       action: ({ prev }) => {

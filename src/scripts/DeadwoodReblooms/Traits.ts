@@ -64,8 +64,11 @@ export default function Traits(core: MaplebirchCore): void {
     const { shareholders } = company;
     const title = () => `finance:trait:${shareholders.controller ? 'controller' : 'board'}`;
     add(
+      '???',
+      translated('finance:trait:ascended', 'sub', () => !!V.Finance?.company && company.ascension.active)
+    );
+    add(
       'Special Traits',
-      translated('finance:trait:ascended', 'sub', () => !!V.Finance?.company && company.ascension.active),
       translated('finance:trait:executive', 'gold', () => !!V.Finance?.company?.board && company.executive)
     );
     add(
@@ -199,6 +202,7 @@ export default function Traits(core: MaplebirchCore): void {
     );
     add(
       'Special Traits',
+      translated('LifeSimulation:symbiosis', 'def', () => life.symbiosis.count > 0),
       translated('LifeSimulation:casino:trait:dealer', 'green', () => V.LifeSimulation?.casino?.trained === true && (V.LifeSimulation.casino.good_shifts ?? 0) >= 10)
     );
   }

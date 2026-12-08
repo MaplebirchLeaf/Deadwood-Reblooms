@@ -114,6 +114,7 @@ export interface PoolPartyState {
 // 模块 LifeSimulation 的存档结构，对应 V.LifeSimulation。
 export interface LifeSimulationState {
   lake_watch_night?: number;
+  symbiosis_spent: boolean;
   lake_investigation?: 'noticed' | 'asked';
   body_growth: BodyGrowthState;
   casino: CasinoState;

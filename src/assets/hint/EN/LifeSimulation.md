@@ -2,7 +2,7 @@ Covers school and the student council, the history exhibition, gym and body grow
 
 **School and student council**
 
-- **Attendance exemption**: Reach <span class="gold">A\*</span> in all four subjects and overall, apply to Leighton on a school day (10 affection or prior blackmail), get Bailey's signature (after steady rent), and return the form. Holds alongside prefect and president roles <span class="green">without adding truancy</span>.
+- **Attendance exemption**: With the vanilla feat “Perfect Record” or current <span class="gold">A\*</span> grades in all four subjects and overall, apply to Leighton on a school day (10 affection or prior blackmail). Get Bailey's signature after steady rent and return the form. Holds alongside prefect and president roles <span class="green">without adding truancy</span>.
 - **Prefect & president**: With **ideal student** (teachers), **cool+** (students), and 10 Leighton affection (or blackmail), become a <span class="gold">prefect</span> and patrol the <span class="blue">courtyard</span> **<span class="blue">07:00–09:00</span>** on school days (<span class="green">detention becomes optional</span>). Personally complete 5 patrols on different days with **<span class="gold">25</span>** student reputation and staff trust to become <span class="gold">president</span>.
 - **Council room & dress policies**: Enter from the <span class="blue">corridor</span> **<span class="blue">07:00–17:00</span>** on school days (officeholders can rest, study, and handle appeals; presidents can delegate patrol before 09:00). Presidents propose dress rules in order from uniform up to mandatory nudity (7-day trial; failures roll back).
 - **Housekeeping recipes**: Pass the housekeeping exam to bake **onion oatcakes** (eat from **Products** in the journal). After learning the dish in class, bring a tench from [the moor or the old sluice](#deadwood-reblooms-guide-Countryside), onion, and oil to make **braised tench**.
@@ -21,6 +21,8 @@ Covers school and the student council, the history exhibition, gym and body grow
 
 - **Partner medicine**: Carry original breast, penis, or bottom growth/reduction pills and speak to a love interest in person once daily; a net 7 doses shifts size by one tier (pauses at limits or pregnancy).
 - **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to the gate of **<span class="blue">Forest Lake Manor</span>** to listen at the jetty once a night (buying the manor itself is covered in [Homes & Living](#deadwood-reblooms-guide-FinanceHomes)).
+
+- **Symbiosis**: After earning the vanilla “Broodmother Host” feat, carrying tentacles grants this trait. They follow up your first effective strike when you fight back, adding 5% damage apiece.
 
 **Casino and home games**
 

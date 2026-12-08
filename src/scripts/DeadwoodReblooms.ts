@@ -19,6 +19,18 @@ export default function (maplebirch: MaplebirchCore) {
   Relationships.init(maplebirch);
   maplebirch.get('DeadwoodReblooms')?.rent.init(maplebirch);
 
+  if (maplebirch.get('LifeSimulation') || maplebirch.get('Temple')) {
+    // 格威岚的保护反噬按原版扣血，不消耗共生或神殿的主动攻击效果。
+    maplebirch.tool.inject({
+      widgetPassage: {
+        'Widgets Combat Man-Combat': [
+          { src: '<<arousal -1000>><<llarousal>><<defiance 5 _n>>', to: '<<arousal -1000>><<llarousal>><<defiance 5 _n "passive">>', expected: 1 },
+          { src: '<<pain -8>><<llpain>><<defiance 5 _n>>', to: '<<pain -8>><<llpain>><<defiance 5 _n "passive">>', expected: 1 }
+        ]
+      }
+    });
+  }
+
   // 让额外选项跟随原版的普通交谈菜单，包括读档后的首次渲染。
   for (const [name, menu] of [
     ['robinbully', 'deadwood-reblooms-robin-menu'],

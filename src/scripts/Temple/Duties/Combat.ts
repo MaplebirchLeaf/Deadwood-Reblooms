@@ -39,10 +39,6 @@ export default function Combat(core: typeof maplebirch): void {
         // 格威岚的保护反噬也降低本体生命，仍属于被动效果。
         { srcmatch: /<<defiance 5>>(?=\s*<<\/if>>\s*<<arousal -500>>)/g, to: '<<defiance 5 undefined "passive">>', expected: 3 }
       ],
-      'Widgets Combat Man-Combat': [
-        { src: '<<arousal -1000>><<llarousal>><<defiance 5 _n>>', to: '<<arousal -1000>><<llarousal>><<defiance 5 _n "passive">>', expected: 1 },
-        { src: '<<pain -8>><<llpain>><<defiance 5 _n>>', to: '<<pain -8>><<llpain>><<defiance 5 _n "passive">>', expected: 1 }
-      ],
       'Widgets Struggle': [
         // 只给主动咬退、甩脱和喷雾标记。装备反伤与满足离开仍沿原版结算。
         { src: '<<struggle_part_init "mouth">>', to: '<<struggle_part_init "mouth" "active">>', expected: 1 },
