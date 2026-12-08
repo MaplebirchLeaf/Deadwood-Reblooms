@@ -3,10 +3,13 @@ export default class Attendance {
     return V.LifeSimulation.school;
   }
 
+  public get meetsAcademicRequirement(): boolean {
+    return V.feats?.currentSave?.['Perfect Record'] != null || [V.schooltrait, V.sciencetrait, V.mathstrait, V.englishtrait, V.historytrait].every(grade => grade >= 4);
+  }
+
   public get canApply(): boolean {
     const state = this.state;
-    const topMarks = V.schooltrait >= 4 && V.sciencetrait >= 4 && V.mathstrait >= 4 && V.englishtrait >= 4 && V.historytrait >= 4;
-    return !state.attendance_exempt && state.leighton_approval_day < 0 && topMarks && (C.npc.Leighton.love >= 10 || V.headblackmailed === 1);
+    return !state.attendance_exempt && state.leighton_approval_day < 0 && this.meetsAcademicRequirement && (C.npc.Leighton.love >= 10 || V.headblackmailed === 1);
   }
 
   public get canSign(): boolean {

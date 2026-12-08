@@ -6,12 +6,20 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-companion-lunch', {
     extra: { passage: ['Canteen Lunch Robin', 'Canteen Lunch Robin CD 1', 'Canteen Robin Whitney', 'Canteen Lunch Robin Dolp', 'Canteen Lunch Kylar', 'Canteen Lunch Sydney'] },
     cond: () => maplebirch.SugarCube.State.passages.at(-2) === 'Canteen',
-    output: 'deadwood-reblooms-nutrition-lunch'
+    action: () => meals.meal('school_lunch')
   });
   maplebirch.tool.wrap(
     'canteenlunchoptions',
     function (next) {
-      if (T.deadwood_school_meal) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-nutrition-lunch>>');
+      if (T.deadwood_school_meal) meals.meal('school_lunch');
+      return next();
+    },
+    'storyinit'
+  );
+  maplebirch.tool.wrap(
+    'CafeExhibitionismLegsPartNormalTerminate',
+    next => {
+      if (V.phase === 'pancakes' || V.phase === 'crepes') meals.meal(V.phase);
       return next();
     },
     'storyinit'
@@ -103,13 +111,6 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
           to: '<<if _journal_meals?.active and _journal_meals.portable(_foodstuffKey)>><<deadwood-reblooms-nutrition-product _foodstuffKey _tooltip _amount>><<else>>$&<</if>>',
           expected: 1
         }
-      ],
-      'Cafe Exhibitionism Legs Part Widgets': [
-        {
-          src: '|Ocean Breeze]]>>',
-          applyafter: '<<deadwood-reblooms-nutrition-cafe-meal $phase>>',
-          expected: 1
-        }
       ]
     },
     locationPassage: {
@@ -133,6 +134,7 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Canteen Lunch Sandwich': [{ srcmatch: /<<canteenlunchoptions>>/g, applybefore: '<<set _deadwood_school_meal to true>>', expected: 2 }],
+      'Canteen Lunch Sandwich Finish': [{ src: '<<effects>>', applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal('school_lunch')>>", expected: 1 }],
       'Canteen Lunch Invite': [{ src: '<<canteenlunchoptions>>', applybefore: '<<set _deadwood_school_meal to ($phase isnot 0 or $rng lt 51)>>', expected: 1 }],
       'Canteen Lunch Unpopular Student': [{ src: '<<canteenlunchoptions>>', applybefore: '<<set _deadwood_school_meal to $phase isnot 1>>', expected: 1 }],
       Beach: [...takeaway],
@@ -145,13 +147,13 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      'Cafe Coffee Finish': [{ src: '<<wearProp "coffee">>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "coffee">>', expected: 1 }],
-      'Cafe Eat': [{ src: '<<effects>>', applyafter: '<<if typeof $phase is "string">><<deadwood-reblooms-nutrition-cafe-meal $phase>><</if>>', expected: 1 }],
-      'Cafe Cream Bun': [{ src: '<<wearProp "cream buns">>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal "deluxe_cream_bun">>', expected: 1 }],
+      'Cafe Coffee Finish': [{ src: '<<wearProp "coffee">>', applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal('coffee')>>", expected: 1 }],
+      'Cafe Eat': [{ src: '<<effects>>', applyafter: `<<if typeof $phase is 'string'>><<run maplebirch.get('Resolve')?.nutrition.meal($phase)>><</if>>`, expected: 1 }],
+      'Cafe Cream Bun': [{ src: '<<wearProp "cream buns">>', applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal('deluxe_cream_bun')>>", expected: 1 }],
       'Cafe Pancakes': [
         {
           srcmatch: /\|Ocean Breeze\]\]>>/g,
-          applyafter: '<<deadwood-reblooms-nutrition-cafe-meal $phase>>',
+          applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal($phase)>>",
           expected: 4
         }
       ]

@@ -7,6 +7,7 @@ import type { GymPlan, GymState } from '../constants/life-simulation';
 export default class Gym {
   public readonly coach = new Coach(this);
   public readonly partners = new Partners(this);
+  public readonly minutes = { weights: 60, run: 30, stretch: 20, 'deck-run': 30 } as const;
 
   public constructor(public readonly core: typeof maplebirch) {}
 
@@ -60,6 +61,10 @@ export default class Gym {
       !V.frozenValues &&
       !V.replayScene
     );
+  }
+
+  public fits(minutes: number): boolean {
+    return Time.secondsSinceMidnight + minutes * TimeConstants.secondsPerMinute <= 22 * TimeConstants.secondsPerHour;
   }
 
   public get attendance(): number {

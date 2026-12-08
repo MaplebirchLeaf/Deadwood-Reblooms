@@ -158,21 +158,28 @@
     <<case 1>><<lanSwitch 'Two students compare their training notes, then make room for you beside the mats.' '两个学生对照训练笔记，随后在软垫旁给你腾出位置。'>>
     <<default>><<lanSwitch 'A worker fresh from the docks wipes down the bench before offering it to the next person.' '一位刚从码头下工的人擦净长凳，才让给下一位。'>>
   <</switch>><br><br>
+  <<set _gym to maplebirch.get('LifeSimulation').gym>>
   <<if $LifeSimulation.gym.sessions_today gte 3>>
     <span class='blue'><<lanSwitch 'You have trained enough for today.' '今天已经练得够多了。'>></span><br>
   <<elseif pcAreArmsBound('both')>>
     <span class='red'><<lanSwitch 'You cannot use the equipment with your arms bound.' '双臂受缚，没法使用这里的器械。'>></span><br>
   <<elseif $stress gte $stressmax>>
     <span class='blue'><<lanSwitch 'You feel too overwhelmed to train right now.' '你压力太大，现在没法锻炼。'>></span><br>
-  <<elseif !maplebirch.get('LifeSimulation').gym.ready>>
+  <<elseif !_gym.ready>>
     <span class='blue'><<lanSwitch 'You cannot start a workout right now.' '你现在没法开始锻炼。'>></span><br>
+  <<elseif !_gym.fits(_gym.minutes.stretch)>>
+    <span class='blue'><<lanSwitch 'There’s no time for another workout before closing.' '快关门了，来不及再练一组。'>></span><br>
   <<else>>
-    <<exerciseicon>><<lanLink ['Lift weights (1:00)', '举重 (1:00)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
-      <<set $LifeSimulation.gym.activity to 'weights'>>
-    <</lanLink>><<gtiredness>><<gphysique>><br>
-    <<icon 'gym/indoor-track.png'>><<lanLink ['Run indoors (0:30)', '室内跑步 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
-      <<set $LifeSimulation.gym.activity to 'run'>>
-    <</lanLink>><<gtiredness>><<gathletics>><br>
+    <<if _gym.fits(_gym.minutes.weights)>>
+      <<exerciseicon>><<lanLink ['Lift weights (1:00)', '举重 (1:00)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
+        <<set $LifeSimulation.gym.activity to 'weights'>>
+      <</lanLink>><<gtiredness>><<gphysique>><br>
+    <</if>>
+    <<if _gym.fits(_gym.minutes.run)>>
+      <<icon 'gym/indoor-track.png'>><<lanLink ['Run indoors (0:30)', '室内跑步 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
+        <<set $LifeSimulation.gym.activity to 'run'>>
+      <</lanLink>><<gtiredness>><<gathletics>><br>
+    <</if>>
     <<icon 'yoga.png'>><<lanLink ['Stretch with the coach (0:20)', '跟教练做伸展 (0:20)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
       <<set $LifeSimulation.gym.activity to 'stretch'>>
     <</lanLink>><<lstress>><br>
@@ -188,12 +195,15 @@
 
 :: Deadwood Reblooms Life Simulation Gym Deck
 <<set $outside to 1>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
+<<set _gym to maplebirch.get('LifeSimulation').gym>>
 <<lanSwitch 'A short, fenced path runs along the seaward side of the building. You can see the road below and the water beyond it. The training floor remains visible through the windows.' '一条围着栏杆的小径沿着建筑临海的一侧延伸。你能望见下方的公路与更远处的海面，透过窗户还能看见室内训练区。'>><br><br>
 <<if Weather.precipitation is 'rain'>>
   <span class='blue'><<lanSwitch 'Rain has slicked the deck. The attendant has closed it to runners.' '雨水把平台打得湿滑，管理员暂时不让人在这里跑步。'>></span><br>
 <<elseif Weather.isFreezing>>
   <span class='blue'><<lanSwitch 'Frost has settled on the path. Outdoor training is closed for now.' '小径上结了霜，室外训练暂时关闭。'>></span><br>
-<<elseif maplebirch.get('LifeSimulation').gym.ready>>
+<<elseif _gym.ready and !_gym.fits(_gym.minutes['deck-run'])>>
+  <span class='blue'><<lanSwitch 'There’s no time for a run before closing.' '快关门了，来不及再跑一趟。'>></span><br>
+<<elseif _gym.ready>>
   <<lanSwitch 'A few people jog at their own pace, leaving room to pass near the rail.' '几个人按自己的步调慢跑，在栏杆旁留出相互错身的空间。'>><br><br>
   <<runicon>><<lanLink ['Jog beside the sea (0:30)', '沿海慢跑 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Training'>>
     <<set $LifeSimulation.gym.activity to 'deck-run'>>
@@ -265,11 +275,12 @@
 
 :: Deadwood Reblooms Life Simulation Gym Training
 <<set _gym_activity to $LifeSimulation.gym.activity>>
+<<set _gym to maplebirch.get('LifeSimulation').gym, _gym_training_minutes to _gym.minutes[_gym_activity]>>
 <<set _gym_training_day to Time.days>>
 <<set _gym_growth_day to Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)>>
 <<if !$statFreeze and !$replayScene and !$frozenValues>><<set $LifeSimulation.gym.activity to ''>><</if>>
 <<set $outside to _gym_activity is 'deck-run' ? 1 : 0>><<set $location to 'deadwood_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if !maplebirch.get('LifeSimulation').gym.ready or !['weights', 'run', 'stretch', 'deck-run'].includes(_gym_activity)
+<<if !_gym.ready or !Object.hasOwn(_gym.minutes, _gym_activity) or !_gym.fits(_gym_training_minutes)
   or (_gym_activity is 'deck-run' and (Weather.precipitation is 'rain' or Weather.isFreezing))>>
   <span class='blue'><<lanSwitch 'The equipment is not available now.' '现在没法继续锻炼。'>></span><br><br>
 <<else>>
@@ -283,7 +294,6 @@
     <</language>><br><br>
   <</if>>
   <<set $LifeSimulation.gym.sessions_today += 1>>
-  <<set _gym_training_minutes to _gym_activity is 'weights' ? 60 : _gym_activity is 'stretch' ? 20 : 30>>
   <<set _gym_training_end to Time.date.timeStamp + _gym_training_minutes * 60>>
   <<pass _gym_training_minutes>>
   <<if $passage isnot 'Deadwood Reblooms Life Simulation Gym Training' or $nextPassage or $nextPassageCheck or $combat or $possessed or $statFreeze or $replayScene or $frozenValues or Time.date.timeStamp lt _gym_training_end>>

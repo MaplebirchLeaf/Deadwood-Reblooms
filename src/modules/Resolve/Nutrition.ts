@@ -178,10 +178,20 @@ export default class Nutrition {
   }
 
   /** 场景已有饮食动作和人物收益时，只补同一份食物的饱腹与饮水。 */
-  public restore(key: string, count = 1): void {
-    if (!this.tracking) return;
+  public restore(key: string, count = 1): boolean {
+    if (!this.tracking) return false;
     const profile = this.profile(key.replaceAll(' ', '_'));
-    if (profile) nourish(this.state, profile.satiety * count, profile.hydration * count);
+    if (!profile) return false;
+    nourish(this.state, profile.satiety * count, profile.hydration * count);
+    return true;
+  }
+
+  public meal(key: string): void {
+    const lunch = key === 'school_lunch';
+    if (!this.tracking || (lunch ? V.daily.school.lunchEaten : V.daily.cafeEaten) !== 1) return;
+    const field = lunch ? 'lunch_day' : 'cafe_day';
+    const day = Time.date.midnight.timeStamp;
+    if (this.state[field] !== day && this.restore(key)) this.state[field] = day;
   }
 
   public name(key: string): string {
