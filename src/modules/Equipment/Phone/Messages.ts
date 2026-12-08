@@ -65,7 +65,7 @@ export default class Messages {
     return bubbles.sort((a, b) => a.at - b.at);
   }
 
-  /** 保留录音和仍有效的约定，后来的闲聊不能挤掉赴约凭据。 */
+  /** 保留剧情来信和仍有效的约定。 */
   public add(contact: string, message: Message): void {
     const messages = this.phone.state!.messages;
     const previous = this.history(contact);
@@ -74,7 +74,7 @@ export default class Messages {
       const oldest = previous.find(
         text =>
           text.topic !== 'number' &&
-          text.topic !== entry?.recording?.topic &&
+          !entry?.scheduled?.includes(text.topic) &&
           !(entry?.actions?.[text.topic] && new DateTime(text.sent_at).dayDifference(Time.date) === 0) &&
           !(text.answer === 'coming' && this.invited(contact, text))
       );

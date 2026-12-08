@@ -27,7 +27,6 @@ interface Contact {
   read?(message: Message): void;
   actions?: Record<string, { available(): boolean; send(): string }>;
   invitation?: { next?(last: Message): string | undefined; open(message: Message): boolean; answer?(message: Message, coming: boolean): boolean };
-  recording?: { topic: string; file: string };
 }
 
 const shared: Record<string, Line> = {

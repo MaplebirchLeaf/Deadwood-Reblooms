@@ -3,6 +3,7 @@ import Random from './DeadwoodReblooms/Random';
 import Module from './Module';
 import V2 from '../migrations/V2';
 import Daily from '../migrations/Daily';
+import Whitney from '../migrations/Whitney';
 import Guide from './DeadwoodReblooms/Guide';
 import BaileyRent from './DeadwoodReblooms/BaileyRent';
 
@@ -75,9 +76,10 @@ class DeadwoodReblooms extends Module {
     }
     const paths = this.core.tool.migration.create().utils;
     const archive = new V2(paths, name => this.core.SugarCube.Story.has(name));
-    Module.restore(this.core, variables => {
+    Module.restore(this.core, (variables, moment) => {
       const migrated = archive.variables(variables);
       Daily.restore(variables, paths);
+      Whitney.restore(variables, moment);
       return migrated;
     });
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {

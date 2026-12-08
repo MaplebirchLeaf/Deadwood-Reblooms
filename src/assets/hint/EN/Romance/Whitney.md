@@ -1,4 +1,4 @@
-Expands Whitney's underground brothel rescue, school and park hangouts, Barb Street flat music, soundcheck, and phone flirt intimacy.
+Expands Whitney's underground brothel rescue, school and park hangouts, Barb Street flat visits, and flirting by phone.
 
 **Underground brothel rescue**
 
@@ -12,10 +12,10 @@ Expands Whitney's underground brothel rescue, school and park hangouts, Barb Str
 - **Dockside walk**: With Whitney's romance active, visit the docks **<span class="blue">09:00–17:00</span>** suitably dressed once daily.
 - **Park fountain**: Approach Whitney by the fountain during daytime once daily. Non-partners can push back on teasing, while love interests can <span class="pink">lean in, share a smoke, banter, or get lewd</span> (sheltering under trees in rain or snow).
 
-**Barb Street flat and soundcheck**
+**The Barb Street flat**
 
 - **Flat door and music**: Advance Whitney's original home and romance status, then knock when home for new talks. Inside, listen to music once daily (love interests can share an earphone and pick the next song; closer flat options need **<span class="gold">25 affection</span>**).
-- **Soundcheck**: Swap numbers with Whitney while chatting in the park or at the flat. Once you’ve heard Whitney miss the riff, watch for a recording text in the evening. Knock on <span class="blue">Barb Street</span> between **<span class="blue">06:00 and 08:00 the next morning</span>** to hear the rest on the stairs.
+- **Breakfast**: After you swap numbers at the park or the flat, Whitney can text you about coming over for toast. Knock on Barb Street between **<span class="blue">07:00 and 09:00 the next morning</span>** and go in for breakfast.
 
 **Banquets and phone flirt**
 

@@ -5,7 +5,7 @@
 - **[悉尼](#deadwood-reblooms-guide-Sydney)**：科学课换班、神殿床铺、西里斯家访与节庆剧情。
 - **[罗宾](#deadwood-reblooms-guide-Robin)**：摊位改造、家教、饮品店经营、共同交租反抗与病院救援。
 - **[罗宾 · 神殿生活](#deadwood-reblooms-guide-RobinTemple)**：邀罗宾入教、苦难审判、承诺仪式与混乱誓约。
-- **[惠特尼](#deadwood-reblooms-guide-Whitney)**：地下妓院救援、校园与公园日常、倒钩街公寓与录音试音。
+- **[惠特尼](#deadwood-reblooms-guide-Whitney)**：地下妓院救援、校园与公园日常、倒钩街公寓。
 - **[凯拉尔](#deadwood-reblooms-guide-Kylar)**：庄园留宿、夜间事件、浴室与写生互动，以及街头跟踪追逐。
 - **[迷途羔羊 · 庄园回忆](#deadwood-reblooms-guide-LostLamb)**：在凯拉尔房间入梦，探索庄园过去的真相。
 - **[梅森](#deadwood-reblooms-guide-Mason)**：水边与雨中散步、日常陪伴、地下泉线索与好感／性欲差异。

@@ -80,7 +80,8 @@ export default function Phone(core: typeof maplebirch): void {
       reply: topic => {
         if (!sydney.available || V.sydneyromance !== 1 || Time.schoolTime || Time.hour < 7 || Time.hour >= 22) return;
         if (topic === 'flirt') {
-          const corrupt = C.npc.Sydney.corruption >= 40;
+          window.statusCheck('Sydney');
+          const corrupt = T.sydneyStatus?.startsWith('corrupt');
           const night = Time.hour >= 20;
           if (corrupt) return night ? 'corrupt_night' : 'corrupt';
           return night ? 'pure_night' : 'pure';
@@ -117,9 +118,8 @@ export default function Phone(core: typeof maplebirch): void {
         whitney.available &&
         V.NPCList[0]?.fullDescription === 'Whitney' &&
         ((V.passage === 'Deadwood Reblooms Whitney Music' && V.Romance.whitney.music_day === Time.days) ||
-          V.passage === 'Deadwood Reblooms Whitney Room' ||
-          (V.passage === 'Whitney Chat' && V.location === 'flats') ||
-          (V.passage === 'Whitney Park' && V.location === 'park')),
+          (V.location === 'flats' && ['Whitney Home Knock', 'Whitney Chat', 'Deadwood Reblooms Whitney Room'].includes(V.passage)) ||
+          (V.location === 'park' && (V.passage === 'Whitney Park' || V.passage.startsWith('Whitney Park Cigarette Smoke')))),
       reply: topic => {
         if (!whitney.available || Time.schoolTime || Time.hour < 9 || Time.hour >= 23) return;
         if (topic === 'flirt') {
@@ -129,17 +129,13 @@ export default function Phone(core: typeof maplebirch): void {
         }
         return 'guitar';
       },
-      recording: { topic: 'riff', file: 'recordings/whitney/riff.mp3' },
+      scheduled: ['breakfast'],
       invitation: {
         next: () => {
-          if (V.Romance.whitney.riff !== 'heard' || Time.hour < 16 || Time.hour >= 22 || !whitney.available || (V.whitney_home_stage ?? 0) < 3 || V.frozenValues) return;
-          if (V.location !== 'flats' && !V.NPCList?.some((npc: { fullDescription?: string }) => npc?.fullDescription === 'Whitney') && !whitney.recording) return 'riff';
+          if (Time.hour < 16 || Time.hour >= 21 || !whitney.available || (V.whitney_home_stage ?? 0) < 3 || whitney.breakfastInvitation) return;
+          if (V.location !== 'flats' && !V.NPCList?.some((npc: { fullDescription?: string }) => npc?.fullDescription === 'Whitney')) return 'breakfast';
         },
-        open: message => {
-          if (message.topic !== 'riff') return false;
-          const when = whitney.soundcheck;
-          return when === 'waiting' || when === 'due';
-        }
+        open: message => whitney.breakfastOpen(message)
       }
     },
     Kylar: {

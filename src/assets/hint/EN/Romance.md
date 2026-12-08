@@ -5,7 +5,7 @@ Expands daily life, dates, and storylines for major love interests, alongside mu
 - **[Sydney](#deadwood-reblooms-guide-Sydney)**: Science class transfer, temple bunk, Sirris's estate visits, and holiday events.
 - **[Robin](#deadwood-reblooms-guide-Robin)**: Stall upgrades, tutoring, drinks shop management, resisting Bailey, and asylum rescue.
 - **[Robin · Temple life](#deadwood-reblooms-guide-RobinTemple)**: Temple initiation, Trial of Anguish, promises, and the Confounded Vow.
-- **[Whitney](#deadwood-reblooms-guide-Whitney)**: Underground brothel rescue, school and park hangouts, Barb Street flat, and soundcheck.
+- **[Whitney](#deadwood-reblooms-guide-Whitney)**: Underground brothel rescue, school and park hangouts, and the Barb Street flat.
 - **[Kylar](#deadwood-reblooms-guide-Kylar)**: Manor overnight stays, night events, bath and sketching, and stalking follow-ups.
 - **[Lost Lamb · Memories of the manor](#deadwood-reblooms-guide-LostLamb)**: Dream in Kylar's room to uncover the truth of the manor's past.
 - **[Mason](#deadwood-reblooms-guide-Mason)**: Pond and rainy walks, daily locations, underground spring clue, and love vs. lust reactions.

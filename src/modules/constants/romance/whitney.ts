@@ -14,8 +14,6 @@ export interface WhitneyState {
   flats_day: number;
   /** 上次在公寓里与惠特尼听音乐的游戏日。 */
   music_day: number;
-  /** 听过公寓里弹错的乐句，或已经当面接过录音的话题。 */
-  riff?: 'heard' | 'met';
   /** 上次在公寓里与惠特尼进行亲密互动的游戏日。 */
   hang_day: number;
   /** 上次在公园喷泉边与惠特尼发生日常/霸凌互动的游戏日。 */

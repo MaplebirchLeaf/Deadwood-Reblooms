@@ -315,7 +315,7 @@ function AudioFolders(files: string[]): string[] {
   for (const filePath of files) {
     if (!AUDIO_EXTENSIONS.has(path.extname(filePath).toLowerCase())) continue;
     const [folder] = normalizePath(filePath).split('/');
-    if (folder && folder !== 'recordings' && folder !== filePath) folders.add(folder);
+    if (folder && folder !== filePath) folders.add(folder);
   }
   return [...folders].sort();
 }
