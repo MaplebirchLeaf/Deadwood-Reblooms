@@ -1,16 +1,17 @@
 :: Deadwood Reblooms Property Bed
-<<set _bed_property to maplebirch.get("Finance").realEstate.current>>
-<<if !_bed_property || !maplebirch.get("Finance").realEstate.owns(_bed_property.id) || maplebirch.get("Finance").realEstate.managementFor(_bed_property.id).rented>>
+<<set _bed_estate to maplebirch.get('Finance').realEstate, _bed_property to _bed_estate.current>>
+<<if !_bed_property or !_bed_estate.owns(_bed_property.id) or _bed_estate.managementFor(_bed_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>><<wearoutfit>>
+  <<run _bed_estate.enter('bedroom')>><<effects>><<wearoutfit>>
   <<lanSwitch 'You settle beneath your own sheets.' '你躺进属于自己的被褥里。'>><br><br>
   <<unset $bedGuest>>
-  <<set _bed_residents to maplebirch.get("Finance").realEstate.household.bedroom>>
-  <<if maplebirch.get("Finance").realEstate.furniture.doubleBed(_bed_property.id) && _bed_residents.length gt 0>>
-    <<set _bed_companion to _bed_residents[0]>>
+  <<set _bed_companion to _bed_estate.bedCompanion>>
+  <<if _bed_companion>>
     <<set $bedGuest to _bed_companion.id>>
-    <<run maplebirch.get("Finance").realEstate.meetResident(_bed_companion.id, _bed_property.id)>>
+    <<run _bed_estate.meetResident(_bed_companion.id, _bed_property.id)>>
+  <</if>>
+  <<if _bed_companion and $passagePrev isnot 'Deadwood Reblooms Property Night Wake'>>
     <<npc _bed_companion.id>><<person1>>
     <<switch _bed_companion.id>>
       <<case 'Robin'>>
@@ -84,32 +85,21 @@
 <</if>>
 
 :: Deadwood Reblooms Property Sleep
-<<set _sleep_property to maplebirch.get("Finance").realEstate.current>>
-<<if !_sleep_property || !maplebirch.get("Finance").realEstate.owns(_sleep_property.id) || maplebirch.get("Finance").realEstate.managementFor(_sleep_property.id).rented>>
+<<set _sleep_estate to maplebirch.get('Finance').realEstate, _sleep_property to _sleep_estate.current>>
+<<if !_sleep_property or !_sleep_estate.owns(_sleep_property.id) or _sleep_estate.managementFor(_sleep_property.id).rented>>
   <<lanLink ["Return to the agency", "返回房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>>
 <<else>>
   <<set _autosavehere to true>>
-  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>>
-  <<set _sleep_partner to maplebirch.get("Finance").realEstate.currentCompanion>>
-  <<if _sleep_partner
-    and maplebirch.get("Finance").realEstate.residents.home(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
+  <<run _sleep_estate.enter('bedroom')>>
+  <<set _sleep_partner to _sleep_estate.bedCompanion>>
+  <<if _sleep_partner>>
     <<set $bedGuest to _sleep_partner.id>>
-  <</if>>
-  <!-- 原版按小时睡眠。这里预先选出一个较早的醒来小时，不改动原版 sleephour。 -->
-  <<set _requested_hours to $sleephour>>
-  <<set _night_wake to _sleep_partner
-    and maplebirch.get("Finance").realEstate.residents.home(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)
-    and _requested_hours gte 3
-    and (Time.hour gte 23 or Time.hour lt 3)
-    and !$Finance.real_estate.daily_night_wake
-    and $nightmares lte 0
-    and maplebirch.get('DeadwoodReblooms').random.roll(1, 8) is 1>>
-  <<if _night_wake>>
-    <<set $sleephour to maplebirch.get('DeadwoodReblooms').random.roll(1, Math.min(2, _requested_hours - 1))>>
+  <<else>>
+    <<unset $bedGuest>>
   <</if>>
   <<sleep>>
   <!-- 原版只在 $location 为 home 时读取孤儿院的床，自购房在此补上同等的每小时床铺收益。 -->
-  <<set _sleep_bed to maplebirch.get("Finance").realEstate.furniture.get(_sleep_property.id, 'bed')>>
+  <<set _sleep_bed to _sleep_estate.furniture.get(_sleep_property.id, 'bed')>>
   <<if _sleep_bed and _sleep_bed.type.includes('comfy')>>
     <<set $tiredness to Math.max(0, $tiredness - 10 * $sleepHoursTotal)>>
   <<elseif _sleep_bed and _sleep_bed.type.includes('starter')>>
@@ -117,19 +107,16 @@
   <</if>>
   <<if !_dreaming>>
     <<effects>><<wakingEffects $sleepHoursTotal>>
-    <<set _night_wake to _night_wake
-      and !_wakingEffect
-      and $sleepHoursTotal gte 1
-      and (Time.hour gte 23 or Time.hour lt 6)
-      and maplebirch.get("Finance").realEstate.residents.home(_sleep_property.id).some(resident => resident.id === _sleep_partner.id)>>
     <<sleepeffects>>
     <<if $nightmares gte 1 and $controlled is 0>>
       <<nightmareWake>>
     <</if>>
-    <<if _night_wake and !($nightmares gte 1 and $controlled is 0)>>
+    <!-- 只在原版睡眠自然结束后抽取夜醒，避免把一次睡眠拆成两次结算。 -->
+    <<if _sleep_partner and !_wakingEffect and !_sleepinterrupt and _sleep_estate.life.available
+      and $sleepHoursTotal gte 1 and Time.hour lt 6 and $nightmares lte 0 and !$Finance.real_estate.daily_night_wake
+      and _sleep_estate.bedCompanion?.id is _sleep_partner.id and maplebirch.get('DeadwoodReblooms').random.roll(1, 8) is 1>>
       <<set $Finance.real_estate.daily_night_wake to true>>
-      <<set $sleephour to Math.max(1, _requested_hours - $sleepHoursTotal)>>
-      <<lanSwitch 'Something shifts beside you in the dark. You wake before the night is over.' '黑暗中，身旁的人动了动。夜还没过去，你已经醒了。'>>
+      <<lanSwitch 'It is still dark when you wake. You hear a voice beside you.' '你醒来时天还没亮，身旁有人低声说了句什么。'>>
       <br><br>
       <<bedicon>><<lanLink ["Open your eyes", "睁开眼"] 'Deadwood Reblooms Property Night Wake'>><</lanLink>>
     <<else>>
@@ -151,10 +138,10 @@
         and (!$LifeSimulation?.school or ($LifeSimulation.school.role is 'student' and !$LifeSimulation.school.attendance_exempt))>>
         <br><br><<schoolicon 'building'>><span class='teal'><<lanSwitch 'Today is a school day. Remember your uniform and books before heading out.' '今天有课。出门前记得换好校服，带上课本。'>></span>
       <</if>>
-      <<set _waking_companion to maplebirch.get("Finance").realEstate.currentCompanion>>
+      <<set _waking_companion to _sleep_partner>>
       <<if _waking_companion>>
         <br><br>
-        <<if maplebirch.get("Finance").realEstate.residents.home(_sleep_property.id).some(resident => resident.id === _waking_companion.id)>>
+        <<if _sleep_estate.bedCompanion?.id is _waking_companion.id>>
           <<switch _waking_companion.id>>
             <<case 'Robin'>>
               <<language>>
@@ -207,16 +194,7 @@
               <</language>>
           <</switch>>
         <<else>>
-          <<switch _waking_companion.id>>
-            <<case 'Robin'>>
-              <<lanSwitch 'Robin has gone out. The spare blanket is folded at the foot of the bed.' '罗宾已经出门了，备用毯子叠在床尾。'>>
-            <<case 'Whitney'>>
-              <<lanSwitch 'Whitney has gone out. The second pillow is still pressed against yours.' '惠特尼出门了，第二只枕头还挨着你的枕头。'>>
-            <<case 'Kylar'>>
-              <<lanSwitch 'Kylar has gone out. The second pillow has been pulled close to yours.' '凯拉尔出门了，另一只枕头被拉到了你的枕头旁。'>>
-            <<case 'Sydney'>>
-              <<lanSwitch 'Sydney has gone out. The pendant is gone from the bedside table.' '悉尼已经出门了，床头的吊坠也不见了。'>>
-          <</switch>>
+          <<lanSwitch 'The other side of the bed is empty now.' '床的另一侧已经空了。'>>
         <</if>>
       <</if>>
       <br><br>
@@ -225,6 +203,50 @@
   <</if>>
   <</if>>
 <</if>>
+
+:: Deadwood Reblooms Property Night Wake
+<<set _night_estate to maplebirch.get('Finance').realEstate, _night_property to _night_estate.current>>
+<<if !_night_property or !_night_estate.owns(_night_property.id) or _night_estate.managementFor(_night_property.id).rented>>
+  <<getouticon>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>>
+  <<exit>>
+<</if>>
+<<run _night_estate.enter('bedroom')>>
+<<set _night_partner to _night_estate.bedCompanion>>
+<<if _night_partner>>
+  <<set _night_dialogue to _night_estate.residents.night(_night_partner)>>
+  <<= lanSwitch(_night_dialogue.dream.EN, _night_dialogue.dream.CN)>><br><br>
+  <<if _night_estate.life.available>>
+    <<capture _night_property _night_partner>>
+      <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Wake them gently', '轻轻叫醒对方')`>>
+        <<set _night_estate to maplebirch.get('Finance').realEstate>>
+        <<if _night_estate.current?.id is _night_property.id and _night_estate.life.available and _night_estate.bedCompanion?.id is _night_partner.id>>
+          <<set _night_dialogue to _night_estate.residents.night(_night_partner)>>
+          <<if _night_partner.id is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+          <<= lanSwitch(_night_dialogue.awake.EN, _night_dialogue.awake.CN)>>
+          <<if _night_estate.residents.canFlirt(_night_partner.id) and _night_estate.canIntimate(_night_partner.id, _night_property.id)>>
+            <br><br>
+            <<capture _night_property _night_partner $pronoun>>
+              <<set $pronoun to C.npc[_night_partner.id].pronoun>>
+              <<loveicon 'kiss'>><<lanLink ['Lean in for a kiss', '靠过去吻对方']>>
+                <<set _night_estate to maplebirch.get('Finance').realEstate>>
+                <<if _night_estate.current?.id is _night_property.id and _night_estate.bedCompanion?.id is _night_partner.id
+                  and _night_estate.residents.canFlirt(_night_partner.id) and _night_estate.requestIntimacy(_night_partner.id)>>
+                  <<set $sleephour to 0, $sexstart to 1>><<goto 'Deadwood Reblooms Property Intimacy'>>
+                <</if>>
+              <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _night_partner.id 'kiss'>>
+            <</capture>>
+          <</if>>
+        <<else>>
+          <<lanSwitch 'You let the room fall quiet again.' '你没再出声，屋里静了下来。'>>
+        <</if>>
+      <</linkreplace>><br><br>
+    <</capture>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The other side of the bed is empty. You pull up the covers.' '床的另一侧空了。你把被子拉回身上。'>><br><br>
+<</if>>
+<<bedicon 'zzz'>><<lanLink ['Go back to sleep', '继续睡觉'] 'Deadwood Reblooms Property Bed'>><<set $sleephour to 0>><</lanLink>><br>
+<<getouticon>><<lanLink ['Get up', '起床'] 'Deadwood Reblooms Property Bedroom'>><<set $sleephour to 0>><<deadwood-reblooms-property-clothes-on>><</lanLink>>
 
 :: Deadwood Reblooms Property Wardrobe [exitCheckBypass]
 <<set _wardrobe_property to maplebirch.get("Finance").realEstate.current>>

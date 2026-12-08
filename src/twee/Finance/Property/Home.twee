@@ -34,6 +34,7 @@
     <span class='red'><<lanSwitch 'The bank has frozen this property.' '银行已经冻结这处房产。'>></span><br>
   <</if>>
   <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
+  <<deadwood-reblooms-scandal-entry>>
   <<deadwood-reblooms-home-staff-presence>>
   <<if _home_estate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
   <<if _home_estate.outings.note>>
@@ -268,27 +269,23 @@
 <<deadwood-reblooms-property-invitation _invitation.name _invitation.origin>>
 
 :: Deadwood Reblooms Property Evening Together
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<set _companion to maplebirch.get("Finance").realEstate.currentCompanion>>
-<<if !_property || !_companion>>
+<<set _estate to maplebirch.get('Finance').realEstate, _property to _estate.current, _companion to _estate.currentCompanion>>
+<<if !_property or !_companion or !_estate.household.home.some(profile => profile.id === _companion.id)>>
   <<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
-  <<if $nextPassage>>
+  <<run _estate.enter()>><<effects>>
+  <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
   <<npc _companion.id>><<person1>>
-  <<if maplebirch.get("Finance").realEstate.residents.town(_property.id).length gt 1>>
-    <<lanSwitch 'You find a quiet place to talk. The other resident\'s room stays undisturbed.' '你们找了一处安静的地方说话，没有去打扰另一位住户的房间。'>><br><br>
-  <</if>>
-  <<set _evening_moment to maplebirch.get('Finance').realEstate.residents.activity(_companion)>>
+  <<set _evening_moment to _estate.residents.activity(_companion)>>
   <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>><br><br>
   <<if _companion.id is 'Robin' and maplebirch.get('Romance')?.robin and $Romance.robin.shop and C.npc.Robin.trauma lt 20>>
     <<language>>
       <<option 'EN'>>
-        Robin sets a paper bag from the shop on the table. <<if C.npc.Robin.dom gte 40>>"I set this aside before anyone else could buy it," <<he>> says with quiet satisfaction, watching you take a bite.<<elseif C.npc.Robin.lust gte 30>>"That's the last one. I kept it for you." As soon as you take a bite, <<he>> leans in a little closer, waiting for your answer with a warm flush.<<else>>"That's the last one. I put it aside before anyone could buy it." As soon as you've had a taste, Robin asks, "Any good?"<</if>>
+        Robin sets a paper bag from the shop on the table. “I put the last one aside for you. If you’re keeping it for tomorrow, at least shut the bag. I nearly ate it on the way home.”
       <<option 'CN'>>
-        罗宾把店里的纸袋放到桌上。<<if C.npc.Robin.dom gte 40>>“我特意留下的，没让别人买走。”<<he>>说着，带着几分笃定看你咬了一口。<<elseif C.npc.Robin.lust gte 30>>“就剩这一份了，专门给你留的。”你刚咬了一口，<<he>>便往你这边凑近了些，脸颊微红地等着你开口。<<else>>“就剩这一份了。我先给你留着了，没卖。”你刚咬一口，罗宾就问好不好吃。<</if>>
+        罗宾把店里的纸袋放到桌上。“最后一份给你留了。想明天吃的话，记得把袋口折起来。我回来的路上差点就自己吃了。”
     <</language>><br><br>
   <<elseif _companion.id is 'Whitney' and maplebirch.get('Romance')?.whitney and $Romance.whitney.rescued>>
     <<language>>
@@ -314,9 +311,7 @@
     <</language>><br><br>
   <</if>>
   <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
-  <<if maplebirch.get("Finance").realEstate.residents.home(_property.id).some(profile => profile.id === _companion.id)>>
-    <<earnFeat 'Leave a Light On'>>
-  <</if>>
+  <<earnFeat 'Leave a Light On'>>
   <<set _evening_key to _property.id + ':' + _companion.id>>
   <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
     <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
@@ -324,12 +319,16 @@
   <</if>>
   <<deadwood-reblooms-pregnancy-property-link>>
   <<deadwood-reblooms-partner-medicine-links _companion.id>>
-  <<if maplebirch.get("Finance").realEstate.canIntimate(_companion.id, _property.id)>>
-    <<loveicon 'kiss'>>
-    <<lanLink ['Go to the bedroom for intimacy with your lover', '与恋人回卧室亲密'] 'Deadwood Reblooms Property Intimacy'>>
-      <<run maplebirch.get("Finance").realEstate.requestIntimacy(_companion.id, 'bedroom')>>
-      <<set $sexstart to 1>>
-    <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _companion.id 'kiss'>><br>
+  <<deadwood-reblooms-home-resident-flirt _companion>>
+  <<if _estate.canIntimate(_companion.id, _property.id)>>
+    <<capture _companion _property>>
+      <<loveicon 'kiss'>><<lanLink ['Ask them to come to bed', '邀对方回卧室']>>
+        <<set _estate to maplebirch.get('Finance').realEstate>>
+        <<if _estate.current?.id is _property.id and _estate.requestIntimacy(_companion.id, 'bedroom')>>
+          <<set $sexstart to 1>><<goto 'Deadwood Reblooms Property Intimacy'>>
+        <</if>>
+      <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _companion.id 'kiss'>><br>
+    <</capture>>
   <</if>>
   <br>
   <<getouticon>><<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>

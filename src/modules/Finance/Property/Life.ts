@@ -77,7 +77,7 @@ export default class PropertyLife {
   }
 
   // 居家相处不使用企业柜台的身份证与着装限制。
-  private get available(): boolean {
+  public get available(): boolean {
     const property = this.estate.current;
     return (
       !!property &&

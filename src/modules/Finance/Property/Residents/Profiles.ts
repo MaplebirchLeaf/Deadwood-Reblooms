@@ -5,7 +5,7 @@ interface Activity {
   label: LocalizedText;
   usual: LocalizedText;
   fond: LocalizedText;
-  flirt?: LocalizedText;
+  flirt?: LocalizedText & { label: LocalizedText };
   guarded?: LocalizedText;
 }
 
@@ -17,8 +17,14 @@ export interface HouseholdProfile {
   activity: Activity;
 }
 
+export interface NightDialogue {
+  dream: LocalizedText;
+  awake: LocalizedText;
+}
+
 export interface ResidentProfile extends HouseholdProfile {
   bath: { hour: number; minute: number; duration: number };
+  night: NightDialogue & { uneasy?: NightDialogue };
 }
 
 export interface RuralResidentProfile extends HouseholdProfile {
@@ -47,7 +53,9 @@ export default class Profiles {
       if (!profile || !id || !localized(profile.welcome) || !localized(profile.evening) || !activity || ![activity.label, activity.usual, activity.fond].every(localized)) {
         throw new Error(`Property resident ${id} has incomplete dialogue.`);
       }
-      if ([activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line))) throw new Error(`Property resident ${id} has an incomplete dialogue variant.`);
+      if ((activity.flirt && !localized(activity.flirt.label)) || [activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line))) {
+        throw new Error(`Property resident ${id} has an incomplete dialogue variant.`);
+      }
       if (profile.homes !== undefined && (!Array.isArray(profile.homes) || profile.homes.length === 0 || profile.homes.some(home => !homes.has(home)))) {
         throw new Error(`Property resident ${id} has an invalid list of homes.`);
       }
@@ -65,6 +73,10 @@ export default class Profiles {
           throw new Error(`Property resident ${id} has an invalid rural arrangement.`);
         this.rural[id] = { ...profile, id } as RuralResidentProfile;
       } else {
+        const night = profile.night;
+        if (!night || !localized(night.dream) || !localized(night.awake) || (night.uneasy && (!localized(night.uneasy.dream) || !localized(night.uneasy.awake)))) {
+          throw new Error(`Property resident ${id} has incomplete night dialogue.`);
+        }
         const bath = profile.bath;
         if (
           !bath ||

@@ -1,164 +1,11 @@
-:: Deadwood Reblooms Property Night Wake
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<set _partner to maplebirch.get("Finance").realEstate.currentCompanion>>
-<<if !_property || !_partner || !maplebirch.get("Finance").realEstate.residents.home(_property.id).some(resident => resident.id === _partner.id)>>
-  <<lanSwitch 'The other side of the bed is empty. You pull the covers close.' '床的另一侧空了。你把被子拉回身上。'>>
-  <br><br>
-  <<getouticon>><<lanLink ["Get up", "起床"] 'Deadwood Reblooms Property Bedroom'>><<set $sleephour to 0>><<deadwood-reblooms-property-clothes-on>><</lanLink>>
-<<else>>
-  <<run maplebirch.get("Finance").realEstate.enter()>>
-  <<npc _partner.id>><<person1>><<run statusCheck(_partner.id)>>
-  <<language>>
-    <<option 'EN'>>
-      <<switch _partner.id>>
-        <<case 'Robin'>>
-          <<if C.npc.Robin.trauma gte 50>>
-            Robin wakes with a start, gripping the edge of the blanket. <<He>> lets go when <<he>> recognises you. You hold out your hand, and <<he>> takes it while <<his>> breathing slows.
-            <br><br>
-            "<span class='teal'>Stay until I fall asleep?</span>" <<he>> asks.
-          <<elseif C.npc.Robin.lust gte 80>>
-            Robin has woken before you. <<He>> brushes your hair aside and leans in when you open your eyes. "<span class='lewd'>I was trying not to wake you.</span>"
-          <<else>>
-            Robin wakes when you stir. <<He>> smiles at you and pulls the blanket over your shoulders.
-          <</if>>
-        <<case 'Whitney'>>
-          <<if C.npc.Whitney.lust gte 60 and C.npc.Whitney.dom gte 20>>
-            Whitney is already awake, watching you with that flat, unimpressed look. <<He>> rolls you onto your back with one hand and settles between your legs, still fully dressed. "<span class='lewd'>Don't flatter yourself,</span>" <<he>> mutters, palming the heat between your thighs through the sheets. "You were grinding against me in your sleep, slut."
-          <<elseif C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 40>>
-            Whitney doesn't even open <<his>> eyes when you stir, only shoving your shoulder away. "Stop fidgeting, or go sleep on the floor."
-          <<elseif C.npc.Whitney.lust gte 60>>
-            Whitney's arm rests across your waist. <<He>> notices you're awake and draws you nearer. "<span class='lewd'>Couldn't sleep either?</span>" <<he>> murmurs, close enough to kiss.
-          <<else>>
-            Whitney opens <<his>> eyes when you move. "What?" <<He>> shifts the pillow and stays beside you.
-          <</if>>
-        <<case 'Kylar'>>
-          <<if C.npc.Kylar.rage gte 50>>
-            Kylar snaps awake as soon as you move, grabbing your wrist before relaxing a fraction. "<span class='red'>Where were you?</span>" <<he>> whispers fiercely, then exhales. "You didn't leave... did you?"
-          <<elseif C.npc.Kylar.love gte 60 and C.npc.Kylar.lust gte 50>>
-            Kylar wakes when you touch <<his>> hand and pulls you flush against <<his>> chest. "<span class='lewd'>I dreamed you were touching me,</span>" <<he>> whispers, breath warm against your ear.
-          <<else>>
-            Kylar says your name in <<his>> sleep. When you touch <<his>> hand, <<he>> wakes and loosens <<his>> grip. "<span class='teal'>You're still here.</span>" <<He>> looks at you for an answer before moving closer.
-          <</if>>
-        <<case 'Sydney'>>
-          Sydney's temple pendant catches a little light on the bedside table. <<He>> has woken too and is watching you.
-          <<if _sydneyStatus.includes('corruptLust')>>
-            "<span class='lewd'>We don't have to go back to sleep yet,</span>" <<he>> whispers.
-          <<elseif _sydneyStatus.includes('corrupt')>>
-            "Go back to sleep," <<he>> says, and does not turn away. "I'll be here in the morning."
-          <<else>>
-            "<span class='teal'>Would you like me to stay awake with you?</span>" <<he>> asks.
-          <</if>>
-        <<case 'Mason'>>
-          <<if C.npc.Mason.love gte 60 and C.npc.Mason.lust gte 50>>
-            Mason is already awake, tracing a gentle line along your arm in the dark. "<span class='lewd'>You're warm,</span>" <<he>> whispers, pulling you a little closer.
-          <<else>>
-            Mason blinks awake as you stir, then reaches over to tuck the blanket around your shoulder. "<span class='teal'>Did you have a bad dream?</span>" <<he>> murmurs sleepily.
-          <</if>>
-        <<case 'Wren'>>
-          <<if C.npc.Wren.dom gte 30 and C.npc.Wren.love lt 40>>
-            Wren cracks one eye open as you shift. "Quit tossing around. Some of us are trying to sleep."
-          <<elseif C.npc.Wren.love gte 60 and C.npc.Wren.lust gte 50>>
-            Wren is half-awake already, one arm slung lazily over your waist, fingers slipping beneath your shirt. "<span class='lewd'>Couldn't sleep, or just restless?</span>" <<he>> whispers against your neck.
-          <<else>>
-            Wren is half-awake already, one arm slung lazily over your waist. "<span class='teal'>Everything alright?</span>" <<he>> murmurs against your shoulder.
-          <</if>>
-        <<case 'Avery'>>
-          <<if C.npc.Avery.dom gte 30 and C.npc.Avery.love lt 40>>
-            Avery wakes instantly, sharp and guarded, before turning <<his>> back to you again. "Go back to sleep. Morning comes early enough."
-          <<elseif C.npc.Avery.love gte 60 and C.npc.Avery.lust gte 50>>
-            Avery opens <<his>> eyes at once, then softens as <<his>> fingers brush your cheek. "<span class='lewd'>Awake already?</span>" <<he>> murmurs, drawing you nearer.
-          <<else>>
-            Avery opens <<his>> eyes at once, alert even in the dark, then relaxes when <<he>> sees it's you. "Go back to sleep," <<he>> murmurs, <span class='teal'>resting a hand over yours</span>.
-          <</if>>
-      <</switch>>
-    <<option 'CN'>>
-      <<switch _partner.id>>
-        <<case 'Robin'>>
-          <<if C.npc.Robin.trauma gte 50>>
-            罗宾猛地醒来，紧抓着被角。认出你后，<<he>>才松开手。你伸出手，<<he>>握住了，呼吸也渐渐平稳。
-            <br><br>
-            “<span class='teal'>等我睡着再松手，好吗？</span>”<<he>>问。
-          <<elseif C.npc.Robin.lust gte 80>>
-            罗宾比你先醒。你睁开眼时，<<he>>拨开你脸旁的头发，靠近了些。“<span class='lewd'>我本来不想吵醒你的。</span>”
-          <<else>>
-            你一动，罗宾也醒了。<<He>>朝你笑了笑，把毯子拉过你的肩头。
-          <</if>>
-        <<case 'Whitney'>>
-          <<if C.npc.Whitney.lust gte 60 and C.npc.Whitney.dom gte 20>>
-            惠特尼早就醒着，眼神又平又不屑。<<He>>单手把你翻成仰面，自己压到你两腿之间，身上一件衣服都没脱。“<span class='lewd'>别给自己加戏。</span>”<<he>>低声说，隔着被单按上你腿间那点热意。“梦里一直往我身上蹭，骚货。”
-          <<elseif C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 40>>
-            你刚一动，惠特尼眼皮都没抬，直接把你肩膀往旁边一推。“别乱动，不然滚到地上睡去。”
-          <<elseif C.npc.Whitney.lust gte 60>>
-            惠特尼的手臂搭在你腰上。见你醒来，<<he>>又把你拉近。“<span class='lewd'>你也睡不着？</span>”<<he>>轻声问，近得几乎要吻上来。
-          <<else>>
-            你动了一下，惠特尼睁开眼。“怎么了？”<<He>>挪了挪枕头，仍躺在你身旁。
-          <</if>>
-        <<case 'Kylar'>>
-          <<if C.npc.Kylar.rage gte 50>>
-            你一动，凯拉尔便猛地惊醒，一把攥紧你的手腕才稍稍松力。“<span class='red'>你去哪儿了？</span>”<<he>>压低声音急促地问，随即松了口气，“你没有离开……对吧？”
-          <<elseif C.npc.Kylar.love gte 60 and C.npc.Kylar.lust gte 50>>
-            你碰了碰<<his>>手，凯拉尔立刻醒来，把你整个人揽进怀里贴紧。“<span class='lewd'>我刚才梦到你在碰我……</span>”<<he>>贴着你耳畔低喘。
-          <<else>>
-            凯拉尔在梦里叫了你的名字。你碰了碰<<his>>手，<<he>>醒过来，松开攥着你的手。“<span class='teal'>你还在。</span>”<<He>>望着你，等你回应后才往你身边挪。
-          <</if>>
-        <<case 'Sydney'>>
-          床头的神殿吊坠映着一点微光。悉尼也醒了，正望着你。
-          <<if _sydneyStatus.includes('corruptLust')>>
-            “<span class='lewd'>我们不急着再睡。</span>”<<he>>贴近你，小声说。
-          <<elseif _sydneyStatus.includes('corrupt')>>
-            “继续睡吧。”<<he>>说，却没有翻过身去。“明早我还在。”
-          <<else>>
-            “<span class='teal'>要我陪你醒一会儿吗？</span>”<<he>>问。
-          <</if>>
-        <<case 'Mason'>>
-          <<if C.npc.Mason.love gte 60 and C.npc.Mason.lust gte 50>>
-            梅森本就醒着，在黑暗里轻轻摩挲着你的手臂。“<span class='lewd'>你身上好暖。</span>”<<he>>小声说着，把你往怀里带了带。
-          <<else>>
-            你一动，梅森便迷迷糊糊地醒过来，伸手替你把被角掖好。“<span class='teal'>做噩梦了吗？</span>”<<he>>带着困意轻声问。
-          <</if>>
-        <<case 'Wren'>>
-          <<if C.npc.Wren.dom gte 30 and C.npc.Wren.love lt 40>>
-            你一翻身，伦恩半睁开眼。“别瞎折腾了，我还想睡呢。”
-          <<elseif C.npc.Wren.love gte 60 and C.npc.Wren.lust gte 50>>
-            伦恩本就半醒着，一只手懒洋洋地搭在你腰上，指尖顺着衣摆探了进去。“<span class='lewd'>睡不着，还是心里痒？</span>”<<he>>贴着你颈侧低声问。
-          <<else>>
-            伦恩本就半醒着，一只手懒洋洋地搭在你腰上。“<span class='teal'>怎么了，没事吧？</span>”<<he>>靠着你肩头低声问。
-          <</if>>
-        <<case 'Avery'>>
-          <<if C.npc.Avery.dom gte 30 and C.npc.Avery.love lt 40>>
-            艾弗里立刻警觉地睁开眼，看清后又转过身去。“继续睡吧。天亮得早。”
-          <<elseif C.npc.Avery.love gte 60 and C.npc.Avery.lust gte 50>>
-            艾弗里立刻睁开眼，神色在看清你后柔和下来，指腹轻轻擦过你的脸颊。“<span class='lewd'>这么早就醒了？</span>”<<he>>低声说着，把你拉近些。
-          <<else>>
-            艾弗里立刻睁开眼，在黑暗里也带着几分警觉，看清是你才缓下神色。“继续睡吧。”<<he>>低声说着，<span class='teal'>把手覆在你手背上</span>。
-          <</if>>
-      <</switch>>
-  <</language>>
-  <br><br>
-  <<if maplebirch.get("Finance").realEstate.canIntimate(_partner.id, _property.id)>>
-    <<loveicon>>
-    <<lanLink ['Kiss your lover beside you', '亲吻身边的恋人'] 'Deadwood Reblooms Property Intimacy'>>
-      <<run maplebirch.get("Finance").realEstate.requestIntimacy(_partner.id, 'bedroom')>>
-      <<set $sleephour to 0>><<set $sexstart to 1>>
-    <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _partner.id 'kiss'>><br>
-  <</if>>
-  <<bedicon>>
-  <<lanLink ["Go back to sleep", "继续睡觉"] 'Deadwood Reblooms Property Sleep'>><</lanLink>><br>
-  <<getouticon>>
-  <<lanLink ["Get up", "起床"] 'Deadwood Reblooms Property Bedroom'>>
-    <<set $sleephour to 0>><<deadwood-reblooms-property-clothes-on>>
-  <</lanLink>>
-<</if>>
-
 :: Deadwood Reblooms Property Intimacy
 <!-- 入口已从当晚在家的同住者中选人。战斗回合跨过起床时间后，继续使用当前存档里选中的同一人。 -->
 <<set _estate to maplebirch.get("Finance").realEstate>>
 <<set _property to _estate.current>>
 <<set _partner to _estate.currentCompanion>>
 <<set _place to _estate.state.intimacy_place>>
-<!-- 三种亲密地点共用同一段遭遇战：泳池、浴室与卧室只在进入、开场白和收尾处分开。 -->
 <<set _place_room to _place is 'bath' ? 'bathroom' : _place>>
-<<set _place_info to Object.hasOwn(_estate.state.intimacy_places, _place) ? _estate.state.intimacy_places[_place] : _estate.state.intimacy_places.bedroom>>
+<<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
 <<set _place_back to _place_info.passage>>
 <<set _place_return to _place_info.return_label>>
 <<if !_property || !_partner || !_estate.owns(_property.id) || _estate.managementFor(_property.id).rented
@@ -232,7 +79,7 @@
     <<elseif _place is 'cinema'>>
       <span class='lewd'><<lanSwitch 'The faint glow from the blank screen washes over the plush seats. You pull your lover down onto the wide, padded sofa, the deep cushions sinking under your weight as hands eagerly seek warmth in the dark.' '荧幕暗淡的余光洒在宽大的软椅上。你将恋人拉倒在柔软的沙发深处，两人的重量让软垫深深下陷，双手在幽暗中摸索上彼此温暖的体温。'>></span>
     <<elseif $passagePrev is 'Deadwood Reblooms Property Night Wake'>>
-      <<lanSwitch 'You turn toward your lover beneath the covers. Their body is already warm and bare against you, and it only takes one shift of a thigh for both of you to understand what this is going to be.' '你在被子下转过身，面向身边的恋人。对方的身体已经赤裸地贴着你，热得发烫，只消挪一下大腿，你们便都明白接下来会是什么。'>>
+      <<lanSwitch 'You turn towards each other under the covers. Neither of you is in any hurry.' '你们在被子底下转过身，朝着彼此。谁也不着急。'>>
     <<else>>
       <<lanSwitch 'You close the bedroom door and turn to them.' '你关上卧室门，转身看向对方。'>>
     <</if>>
@@ -416,7 +263,7 @@
 <<set _estate to maplebirch.get("Finance").realEstate>>
 <<set _partner to _estate.currentCompanion>>
 <<set _place to _estate.state.intimacy_place>>
-<<set _place_info to Object.hasOwn(_estate.state.intimacy_places, _place) ? _estate.state.intimacy_places[_place] : _estate.state.intimacy_places.bedroom>>
+<<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
 <<set _place_back to _place_info.passage>>
 <<set _place_exit to _place_info.exit_label>>
 <<run _estate.enter(_place is 'bath' ? 'bathroom' : _place)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>><<effects>>

@@ -1,7 +1,7 @@
 import Wren from '../../Romance/Wren';
 import type { LocalizedText, Property } from './Catalog';
 import type RealEstate from './RealEstate';
-import Profiles, { type HouseholdProfile, type ResidentProfile } from './Residents/Profiles';
+import Profiles, { type HouseholdProfile, type NightDialogue, type ResidentProfile } from './Residents/Profiles';
 
 export type Invitation = 'joined' | 'full' | 'bed' | 'conflict';
 
@@ -226,8 +226,23 @@ export default class Residents {
     const npc = C.npc[id];
     if (!npc) return activity.usual;
     if (activity.guarded && this.guarded(id)) return activity.guarded;
-    if (activity.flirt && npc.love >= 40 && npc.lust >= 35 && (id !== 'Sydney' || (npc.purity < 50 && npc.corruption >= 10) || npc.love >= 60)) return activity.flirt;
     return npc.love >= 55 ? activity.fond : activity.usual;
+  }
+
+  public night({ id, night }: ResidentProfile): NightDialogue {
+    return night.uneasy && this.guarded(id) ? night.uneasy : night;
+  }
+
+  public canFlirt(id: string): boolean {
+    const property = this.estate.current;
+    const npc = C.npc[id];
+    if (!property || !this.estate.life.available || !npc || npc.love < 40 || this.guarded(id) || window.pcAreArmsBound('both')) return false;
+    const guest = this.config.rural[id];
+    const present = guest ? guest.homes[0] === property.id && this.estate.rural.present(id) : this.estate.household.home.some(profile => profile.id === id);
+    if (!present) return false;
+    if (id !== 'Sydney') return npc.lust >= 35;
+    window.statusCheck('Sydney');
+    return T.sydneyStatus?.endsWith('Lust') ?? false;
   }
 
   private guarded(id: string): boolean {

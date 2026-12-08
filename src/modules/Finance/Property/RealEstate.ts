@@ -223,6 +223,11 @@ class RealEstate {
     return true;
   }
 
+  public get bedCompanion(): ResidentProfile | undefined {
+    const property = this.current;
+    return property && this.furniture.doubleBed(property.id) ? this.household.bedroom[0] : undefined;
+  }
+
   /** 邀约开始前检查在家时段，只有卧室要求双人床，进行中的场景不随日程中止。 */
   public canIntimate(name: string, id = this.current?.id, place: IntimacyPlace = 'bedroom'): boolean {
     return (

@@ -17,6 +17,25 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-home-resident-flirt'>>
+  <<set _flirt_estate to maplebirch.get('Finance').realEstate, _flirt_profile to _args[0], _flirt_home to _flirt_estate.current?.id>>
+  <<set _flirt_option to _flirt_profile.activity.flirt>>
+  <<if _flirt_option and _flirt_estate.residents.canFlirt(_flirt_profile.id)>>
+    <<capture _flirt_profile _flirt_home _flirt_option>>
+      <<loveicon 'kiss'>><<linkreplace `lanSwitch(_flirt_option.label.EN, _flirt_option.label.CN)`>>
+        <<set _flirt_estate to maplebirch.get('Finance').realEstate>>
+        <<if _flirt_estate.current?.id is _flirt_home and _flirt_estate.residents.canFlirt(_flirt_profile.id)>>
+          <<capture $pronoun>>
+            <<set $pronoun to C.npc[_flirt_profile.id].pronoun>><<= lanSwitch(_flirt_option.EN, _flirt_option.CN)>>
+          <</capture>>
+        <<else>>
+          <<lanSwitch 'You let the moment pass.' '你没再往下说。'>>
+        <</if>>
+      <</linkreplace>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
 <!-- 只在接受或明确拒绝后记下事实，暂时离开不作承诺，也不算拒绝。 -->
 <<widget 'deadwood-reblooms-home-meal-memory'>>
   <<set _moment_estate to maplebirch.get('Finance').realEstate>>

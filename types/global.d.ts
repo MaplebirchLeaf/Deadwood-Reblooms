@@ -73,6 +73,7 @@ declare global {
     };
     isLoveInterest(name: string): boolean;
     isPossibleLoveInterest(name: string): boolean;
+    statusCheck(name: string): (typeof C.npc)[string] | undefined;
     getSpecialSets(filter: (set: { shop: string[] }) => boolean): string[];
     getRobinLocation(): string | undefined;
     // DoLX 原生摊位结算接口，仅在检测到该分支后调用。
