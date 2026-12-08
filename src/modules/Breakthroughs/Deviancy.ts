@@ -41,14 +41,6 @@ class Deviancy {
     return V.Breakthroughs.traits.deviancy && Time.hour === 3 && V.settings.tentaclesEnabled && (V.hallucinations >= 2 || V.daily?.mirrorTentacles === 1);
   }
 
-  public get requirements(): boolean[] {
-    return [V.deviancy >= this.breakthroughs.normalCeiling('deviancy'), V.feats?.currentSave?.Wildsong != null];
-  }
-
-  public get unlock(): boolean {
-    return !V.Breakthroughs.lock.deviancy && this.requirements.every(Boolean);
-  }
-
   public get max(): boolean {
     return V.Breakthroughs.lock.deviancy && V.deviancy >= this.breakthroughs.ceiling('deviancy');
   }
@@ -61,11 +53,6 @@ class Deviancy {
       'Bird Tower Mirror': 'tower',
       'Temple Mirror': 'temple'
     };
-
-    this.breakthroughs.core.dynamic.regStateEvent('gate', 'deviancy-unlock', {
-      output: 'deadwood-reblooms-unlock "deviancy"',
-      cond: () => V.Breakthroughs != null && this.unlock
-    });
 
     // 到达镜面页就记录发现，无文本输出、不截断页面，也不依赖各页 effects 的写法。
     this.breakthroughs.core.dynamic.regStateEvent('gate', 'deviancy-mirror-discovery', {

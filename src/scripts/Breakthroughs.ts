@@ -20,6 +20,20 @@ export default function (maplebirch: typeof window.maplebirch) {
   macro.create('llwillpower', () => macro.statChange(`${lanSwitch('Willpower', '意志')}`, -2, 'lblue'));
   macro.create('lllwillpower', () => macro.statChange(`${lanSwitch('Willpower', '意志')}`, -3, 'lblue'));
 
+  maplebirch.tool.wrap(
+    'endcombat',
+    function (next) {
+      const result = next();
+      const breakthroughs = maplebirch.get('Breakthroughs');
+      if (breakthroughs && V.Breakthroughs) {
+        breakthroughs.willpower.reset();
+        V.Breakthroughs.physique.break_used = false;
+      }
+      return result;
+    },
+    'storyinit'
+  );
+
   for (const boost of maplebirch.get('Breakthroughs')!.boosts) {
     maplebirch.tool.patch.featBoosts.add('deadwood-reblooms-' + boost.attribute, {
       name: () => maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + boost.attribute + ':name'),

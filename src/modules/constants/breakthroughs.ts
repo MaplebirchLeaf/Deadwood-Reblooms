@@ -33,14 +33,14 @@ export interface BreakthroughsState {
     /** 接触入口使用原版意志检定得到的结果。 */
     contact_held: boolean;
   };
-  /** 体格相关的一次性事件标记。 */
+  /** 体能特质的战斗状态。 */
   physique: {
-    /** 本存档已用过一次"挣脱"，用后不再提供。 */
+    /** 本场战斗已经使用过挣脱。 */
     break_used: boolean;
   };
   /** 露出癖相关的场景进度。 */
   exhibitionism: {
-    /** 五级突破事件已完成，用于避免重复触发。 */
+    /** 五级行为的折算进度。 */
     level_five: number;
   };
   /** 异种癖相关进度与镜子出口坐标。 */

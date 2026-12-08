@@ -62,7 +62,7 @@
 <!-- 属性突破结算：解锁上限并显示提示。 -->
 <<widget 'deadwood-reblooms-unlock'>>
   <<set $Breakthroughs.lock[_args[0]] to true>>
-  <<set $_unlock_name to maplebirch.get('Breakthroughs').progress.find(item => item.id is _args[0]).name>>
+  <<set $_unlock_name to maplebirch.get('Breakthroughs').progress[_args[0]].name>>
   <span class="gold"><<= maplebirch.t('deadwood-reblooms:Breakthroughs:unlock').replace('{name}', window.lanSwitch($_unlock_name))>></span><br>
 <</widget>>
 
@@ -278,16 +278,13 @@
 <<widget 'deadwood-reblooms-deviancy-mirror-hint'>>
   <<set _mirror_locations to $Breakthroughs.deviancy.mirror_locations>>
   <<set $_mirror_targets to []>>
+  <<set _kylar_mirror_ready to maplebirch.get('Romance')?.kylar.atManor
+    and $Romance.kylar.stay_invited and isLoveInterest('Kylar')>>
   <<if maplebirch.get('Romance')?.sydney>>
     <<deadwood-reblooms-sirris-estate-presence>>
   <</if>>
   <<set _sirris_mirror_ready to maplebirch.get('Romance')?.sydney
     and $Romance.sydney.estate.invited and isLoveInterest('Sydney') and _sydney_at_estate>>
-  <<set _kylar_mirror_ready to maplebirch.get('Romance')?.kylar
-    and $Romance.kylar.stay_invited and isLoveInterest('Kylar')
-    and C.npc.Kylar.state is 'active'
-    and (Time.hour gte 18 or getKylarLocation().area is 'manor_bedroom')
-    and (!maplebirch.get('Finance') or !maplebirch.get("Finance").realEstate.residents.address('Kylar'))>>
   <<if _mirror_locations.home and maplebirch.get("Breakthroughs").deviancy.discovered('home')>>
     <<run $_mirror_targets.push({...(_mirror_locations.home), EN: 'your bedroom mirror', CN: '卧室的镜子'})>>
   <</if>>
@@ -405,7 +402,7 @@
   <</if>>
 <</widget>>
 
-<!-- 意志突破入口：条件满足时允许再次潜向符文。 -->
+<!-- 原版水下监狱有可选行动时，才提供再次探索符文的选项。 -->
 <<widget 'deadwood-reblooms-willpower-unlock'>>
   <<set $_rune_choice to document.querySelector('#passage-content a:is([data-passage="Lake Ruin Lichen Eat"], [data-passage^="Lake Ruin Prison "][data-passage$=" Resist"])')>>
   <<if $_rune_choice and maplebirch.get("Breakthroughs").willpower.unlock>>

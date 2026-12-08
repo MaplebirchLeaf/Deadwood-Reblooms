@@ -25,23 +25,8 @@ class Exhibitionism {
     );
   }
 
-  public get requirements(): boolean[] {
-    return [V.exhibitionism >= this.breakthroughs.normalCeiling('exhibitionism'), (V.swimnudecounter ?? 0) >= 5, V.feats?.currentSave?.['A Lewd Adventure'] != null];
-  }
-
-  public get unlock(): boolean {
-    return !V.Breakthroughs.lock.exhibitionism && this.requirements.every(Boolean);
-  }
-
   public get max(): boolean {
     return V.Breakthroughs.lock.exhibitionism && V.exhibitionism >= this.breakthroughs.ceiling('exhibitionism');
-  }
-
-  public preInit(): void {
-    this.breakthroughs.core.dynamic.regStateEvent('gate', 'exhibitionism-unlock', {
-      output: 'deadwood-reblooms-unlock "exhibitionism"',
-      cond: () => V.Breakthroughs != null && this.unlock
-    });
   }
 }
 

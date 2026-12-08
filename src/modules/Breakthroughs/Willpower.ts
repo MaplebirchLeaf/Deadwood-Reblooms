@@ -11,19 +11,10 @@ class Willpower {
     return V.Breakthroughs.willpower.pain_shield;
   }
 
-  public get requirements(): boolean[] {
-    const parasites = V.parasite ?? {};
-    return [
-      V.willpower >= this.breakthroughs.normalCeiling('willpower'),
-      parasites.left_ear?.name === 'slime' && parasites.right_ear?.name === 'slime',
-      V.feats?.currentSave?.Schism != null,
-      V.feats?.currentSave?.['Defy the Night'] != null,
-      (V.wraithPrison?.search ?? 0) >= 4
-    ];
-  }
-
   public get unlock(): boolean {
-    return !V.Breakthroughs.lock.willpower && V.wraithPrison?.state === 'present' && this.requirements.every(Boolean);
+    return (
+      this.breakthroughs.qualified('willpower') && V.parasite.left_ear?.name === 'slime' && V.parasite.right_ear?.name === 'slime' && V.wraithPrison?.state === 'present' && V.wraithPrison.search >= 4
+    );
   }
 
   public get max(): boolean {

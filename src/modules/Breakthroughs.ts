@@ -16,6 +16,7 @@ import Willpower from './Breakthroughs/Willpower';
 class Breakthroughs extends Module {
   public readonly boosts = boosts;
   public readonly progress = progress;
+  private readonly attributes = Object.keys(this.progress) as BreakthroughsAttribute[];
   public readonly beauty: Beauty;
   public readonly deviancy: Deviancy;
   public readonly divineTransformations = new DivineTransformations();
@@ -25,7 +26,6 @@ class Breakthroughs extends Module {
   public readonly physique: Physique;
   public readonly promiscuity: Promiscuity;
   public readonly willpower: Willpower;
-  private readonly attributes: BreakthroughsAttribute[] = ['willpower', 'physique', 'beauty', 'exhibitionism', 'deviancy', 'promiscuity'];
 
   public constructor(core: typeof maplebirch) {
     super(core, 'Breakthroughs');
@@ -40,22 +40,31 @@ class Breakthroughs extends Module {
   public override preInit(): void {
     super.preInit();
     Achievements(this.core, 'Breakthroughs');
-    this.beauty.preInit();
     this.deviancy.preInit();
     this.divineTransformations.preInit(this.core, this.beauty);
-    this.exhibitionism.preInit();
     this.physique.preInit();
-    this.promiscuity.preInit();
+
+    for (const id of this.attributes) {
+      if (id === 'willpower') continue;
+      this.core.dynamic.regStateEvent('gate', `${id}-unlock`, {
+        output: `deadwood-reblooms-unlock "${id}"`,
+        cond: () => this.qualified(id)
+      });
+    }
 
     this.core.dynamic.regStateEvent('gate', 'vanilla-plus-traits', {
       output: 'deadwood-reblooms-trait-unlocks',
-      cond: () => V.Breakthroughs != null && this.traitsPending
+      cond: () => this.canProgress && this.traitsPending
     });
 
     this.core.dynamic.regStateEvent('gate', 'vanilla-plus-preserve', {
       output: 'run maplebirch.get("Breakthroughs").preserve()',
-      cond: () => V.Breakthroughs != null && this.belowMinimum
+      cond: () => this.canProgress && this.belowMinimum
     });
+  }
+
+  public get canProgress(): boolean {
+    return V.Breakthroughs != null && !V.replayScene && !V.statFreeze && !V.frozenValues;
   }
 
   /** 面板显示：只读取条目自身的突破标记，全能不再代为点亮其余六条。 */
@@ -63,8 +72,16 @@ class Breakthroughs extends Module {
     return V.Breakthroughs.traits[trait] === true;
   }
 
+  public earned(feat: string): boolean {
+    return V.feats?.currentSave?.[feat] != null;
+  }
+
+  public qualified(attribute: BreakthroughsAttribute): boolean {
+    return this.canProgress && !V.Breakthroughs.lock[attribute] && V[attribute] >= this.normalCeiling(attribute) && this.progress[attribute].feats.every(feat => this.earned(feat));
+  }
+
   public get sadomasochist(): boolean {
-    return V.feats?.currentSave?.Sadomasochist != null;
+    return this.earned('Sadomasochist');
   }
 
   public get preserveSadomasochism(): boolean {
@@ -72,11 +89,11 @@ class Breakthroughs extends Module {
   }
 
   public get allMax(): boolean {
-    return this.attributes.every(attribute => this[attribute].max);
+    return this.attributes.every(id => this[id].max);
   }
 
   public get traitsPending(): boolean {
-    return this.attributes.some(attribute => this[attribute].max && !V.Breakthroughs.traits[attribute]) || (this.allMax && !V.Breakthroughs.traits.incorrigible);
+    return this.attributes.some(id => this[id].max && !V.Breakthroughs.traits[id]) || (this.allMax && !V.Breakthroughs.traits.incorrigible);
   }
 
   public normalCeiling(attribute: BreakthroughsAttribute): number {
@@ -102,10 +119,10 @@ class Breakthroughs extends Module {
 
   public unlockTraits(): BreakthroughsTrait[] {
     const unlocked: BreakthroughsTrait[] = [];
-    for (const attribute of this.attributes) {
-      if (this[attribute].max && !V.Breakthroughs.traits[attribute]) {
-        V.Breakthroughs.traits[attribute] = true;
-        unlocked.push(attribute);
+    for (const id of this.attributes) {
+      if (this[id].max && !V.Breakthroughs.traits[id]) {
+        V.Breakthroughs.traits[id] = true;
+        unlocked.push(id);
       }
     }
     if (this.allMax && !V.Breakthroughs.traits.incorrigible) {
@@ -123,12 +140,12 @@ class Breakthroughs extends Module {
   }
 
   public get belowMinimum(): boolean {
-    return V.Breakthroughs.traits.incorrigible && this.attributes.some(attribute => V[attribute] < this.minimum(attribute));
+    return V.Breakthroughs.traits.incorrigible && this.attributes.some(id => V[id] < this.minimum(id));
   }
 
   public preserve(): void {
     if (!V.Breakthroughs.traits.incorrigible) return;
-    for (const attribute of this.attributes) V[attribute] = Math.max(V[attribute], this.minimum(attribute));
+    for (const id of this.attributes) V[id] = Math.max(V[id], this.minimum(id));
   }
 }
 

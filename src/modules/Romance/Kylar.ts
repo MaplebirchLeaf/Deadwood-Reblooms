@@ -12,13 +12,21 @@ class Kylar {
     return C.npc.Kylar.state === 'active' && !this.core.get('Finance')?.realEstate.residents.address('Kylar');
   }
 
-  /** 夜间沿用原版卧室判断，白天使用原版地点查询。 */
+  // 原版舞台剧入口在演出当日 17:00–21:00 开放。
+  private get showNight(): boolean {
+    const role = V.englishPlayRoles?.Kylar;
+    return V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && !!role && role !== 'none';
+  }
+
+  /** 原版傍晚未指定去处时才补庄园日常，学校的排练和演出优先。 */
   public get atManor(): boolean {
-    return this.available && (Time.hour >= 18 || window.getKylarLocation().area === 'manor_bedroom');
+    if (!this.available) return false;
+    const { area } = window.getKylarLocation();
+    return area === 'manor_bedroom' || (area === 'unknown' && Time.hour >= 18 && (!this.showNight || Time.hour >= 21));
   }
 
   public get gameTonight(): boolean {
-    return this.available && V.kylar_sleep_abduction === 1 && V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar') && V.Romance.kylar.game_day !== Time.days;
+    return this.available && !this.showNight && V.kylar_sleep_abduction === 1 && V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar') && V.Romance.kylar.game_day !== Time.days;
   }
 
   public get canGarden(): boolean {

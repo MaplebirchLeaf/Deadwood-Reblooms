@@ -55,13 +55,6 @@ export default function (maplebirch: typeof window.maplebirch) {
           expected: 1
         }
       ],
-      'Widgets End Combat': [
-        {
-          src: '<<unset $willpowerpain>>',
-          applyafter: '<<run maplebirch.get("Breakthroughs").willpower.reset()>>',
-          expected: 1
-        }
-      ],
       'Widgets Clamp': [
         // 替换全局意志钳制公式，同时应用特质保底值与突破后的 125% 上限。
         {

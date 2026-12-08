@@ -1,4 +1,6 @@
 import definitions from '../assets/achievements.json';
+import boosts from '../assets/breakthroughs/boosts.json';
+import type { BreakthroughsAttribute } from './constants/breakthroughs';
 
 type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple';
 
@@ -54,22 +56,36 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       break;
     }
     case 'Breakthroughs': {
-      award('beauty-max', 'Unadorned', () => V.Breakthroughs != null && core.get('Breakthroughs')?.beauty.max === true);
-      award('deviancy-max', 'Beyond Nature', () => V.Breakthroughs != null && core.get('Breakthroughs')?.deviancy.max === true);
-      award('exhibitionism-max', 'Beyond Shame', () => V.Breakthroughs != null && core.get('Breakthroughs')?.exhibitionism.max === true);
-      award('physique-max', 'Unbreakable', () => V.Breakthroughs != null && core.get('Breakthroughs')?.physique.max === true);
-      award('promiscuity-max', 'Every Inch', () => V.Breakthroughs != null && core.get('Breakthroughs')?.promiscuity.max === true);
-      award('willpower-max', 'Sovereign Will', () => V.Breakthroughs != null && core.get('Breakthroughs')?.willpower.max === true);
+      for (const { attribute, feat } of boosts) {
+        award(`${attribute}-max`, feat, () => V.Breakthroughs != null && core.get('Breakthroughs')?.[attribute as BreakthroughsAttribute].max === true);
+      }
       award('vanilla-plus-all-max-feat', 'Every Limit Broken', () => V.Breakthroughs != null && V.Breakthroughs.traits.incorrigible);
       break;
     }
     case 'Finance': {
       award('finance-board-seat-feat', 'Deadwood Board Seat', () => V.Finance?.company?.shareholders?.board === true);
-      award('finance-executive-feat', 'Deadwood Chief Executive', () => !!V.Finance?.company?.board && core.get('Finance')?.company.executive === true);
+      award('finance-first-dividend-feat', 'Deadwood First Dividend', () => (V.Finance?.company?.board?.distribution?.last_payment?.total ?? 0) > 0);
       // 控股按当前已交割的股份计算。
       award('finance-controlling-stake-feat', 'Deadwood Controlling Stake', () => V.Finance?.company?.shareholders != null && core.get('Finance')?.company.shareholders.controller === true);
       award('finance-black-raven-feat', 'Deadwood Black Raven', () => V.Finance?.company?.ascension?.recognized === true);
       award('finance-comeback-feat', 'Deadwood Comeback', () => V.Finance?.brokerage?.margin != null && core.get('Finance')?.margin.recovered === true);
+      award('finance-night-ledger-feat', 'Deadwood Night Ledger', () => {
+        const night = V.Finance?.underworld;
+        return !!night && night.jobs_done > 0 && night.laundered_total > 0 && !!night.last_raid && night.last_raid.response !== 'fine';
+      });
+      award('finance-right-of-way-feat', 'Deadwood Right of Way', () => V.Finance?.politics?.rural_clash_state.resolution === 'settlement');
+      award('finance-on-the-record-feat', 'Deadwood On the Record', () => V.Finance?.scandal?.resolved_tags.some(tag => tag.startsWith('public:')) === true);
+      award(
+        'property-banquet-feat',
+        'Deadwood House Full of Guests',
+        () => {
+          const banquet = V.Finance?.real_estate && core.get('Finance')?.realEstate.banquet;
+          if (!banquet || V.statFreeze) return false;
+          const { stage, result, interrupted } = banquet.state;
+          return stage === 'finished' && !interrupted && (result === 'good' || result === 'mixed') && banquet.guests.seated.length >= 3;
+        },
+        ['Deadwood Reblooms Property Banquet End']
+      );
       award('property-greenhouse-feat', 'Deadwood Lakeside Greenhouse', () => {
         const estate = core.get('Finance')?.realEstate;
         return !V.replayScene && !V.statFreeze && !!V.Finance?.real_estate && !!estate?.owns('lakeside') && estate.facilitiesAt('lakeside').some(room => room.id === 'greenhouse');

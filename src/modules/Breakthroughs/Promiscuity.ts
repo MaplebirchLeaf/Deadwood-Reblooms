@@ -363,27 +363,8 @@ class Promiscuity {
     state[`${part}actiondefault`] = 'rest';
   }
 
-  public get requirements(): boolean[] {
-    return [
-      V.promiscuity >= this.breakthroughs.normalCeiling('promiscuity'),
-      V.exhibitionism >= this.breakthroughs.normalCeiling('exhibitionism'),
-      V.deviancy >= this.breakthroughs.normalCeiling('deviancy')
-    ];
-  }
-
-  public get unlock(): boolean {
-    return !V.Breakthroughs.lock.promiscuity && this.requirements.every(Boolean);
-  }
-
   public get max(): boolean {
     return V.Breakthroughs.lock.promiscuity && V.promiscuity >= this.breakthroughs.ceiling('promiscuity');
-  }
-
-  public preInit(): void {
-    this.breakthroughs.core.dynamic.regStateEvent('gate', 'promiscuity-unlock', {
-      output: 'deadwood-reblooms-unlock "promiscuity"',
-      cond: () => V.Breakthroughs != null && this.unlock
-    });
   }
 }
 

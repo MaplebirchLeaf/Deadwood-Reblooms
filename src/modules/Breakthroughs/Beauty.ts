@@ -7,25 +7,6 @@ class Beauty {
     return V.Breakthroughs.traits.beauty ? 2000 : 0;
   }
 
-  private get unadorned(): boolean {
-    const makeup = V.makeup ?? {};
-    return !makeup.lipstick && !makeup.eyeshadow && !makeup.mascara && !makeup.blusher && !makeup.concealer && !makeup.eyelenses?.left && !makeup.eyelenses?.right;
-  }
-
-  public get requirements(): boolean[] {
-    return [
-      V.beauty >= this.breakthroughs.normalCeiling('beauty'),
-      V.feats?.currentSave?.Alluring != null || (V.baseAllure >= 7000 && V.outside === 1 && !Time.isBloodMoon()),
-      V.fame.model >= 1000,
-      this.unadorned,
-      !V.worn.face.type.includes('mask')
-    ];
-  }
-
-  public get unlock(): boolean {
-    return !V.Breakthroughs.lock.beauty && this.requirements.every(Boolean);
-  }
-
   public get max(): boolean {
     return V.Breakthroughs.lock.beauty && V.beauty >= this.ceiling;
   }
@@ -57,13 +38,6 @@ class Beauty {
     V.beauty = total;
     state.beauty_bonus = Math.round(total - base);
     return true;
-  }
-
-  public preInit(): void {
-    this.breakthroughs.core.dynamic.regStateEvent('gate', 'beauty-unlock', {
-      output: 'deadwood-reblooms-unlock "beauty"',
-      cond: () => V.Breakthroughs != null && this.unlock
-    });
   }
 }
 
