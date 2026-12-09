@@ -45,6 +45,10 @@ class Kylar {
   public openWardrobe(): void {
     Wardrobe.open('kylar_manor', lanSwitch("Kylar's wardrobe", '凯拉尔的衣柜'), 20, true);
   }
+
+  public get missedGame() {
+    return this.core.get('Equipment')?.phone.sms.missed('Kylar', 'game_night', V.Romance.kylar.game_day);
+  }
 }
 
 export default Kylar;

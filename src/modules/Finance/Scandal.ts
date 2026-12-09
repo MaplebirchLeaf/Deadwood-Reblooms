@@ -127,7 +127,11 @@ export default class Scandal {
   }
 
   public get streetFee(): number {
-    return Math.ceil(((this.state.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
+    const base = Math.ceil(((this.state.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
+    const wren = this.finance.core.get('Romance')?.wren;
+    if (wren?.trusts(180)) return Math.ceil(base * 0.5);
+    if (wren?.trusts(100)) return Math.ceil(base * 0.7);
+    return base;
   }
 
   public get streetContact(): 'landry' | 'mickey' | null {

@@ -143,13 +143,26 @@ export default class Messages {
     );
   }
 
-  public dateToday(contact: string, topic: string): boolean {
-    if (!this.phone.has(contact)) return false;
+  private date(contact: string, topic: string): Message | undefined {
+    if (!this.phone.has(contact)) return;
+    const now = Time.date.timeStamp;
     const plan = this.history(contact)
-      .flatMap(message => this.visible(message) ?? [])
       .reverse()
-      .find(message => message.sent_at <= Time.date.timeStamp && (message.topic === topic || message.topic === 'cancel_date'));
-    return plan?.topic === topic && plan.reply === 'yes' && new DateTime(plan.sent_at).dayDifference(Time.date) === 0;
+      .find(message => message.sent_at <= now && (message.topic === topic || message.topic === 'cancel_date'));
+    if (plan?.topic === topic && this.visible(plan, now)?.reply === 'yes') return plan;
+  }
+
+  public dateToday(contact: string, topic: string): boolean {
+    const plan = this.date(contact, topic);
+    return !!plan && new DateTime(plan.sent_at).dayDifference(Time.date) === 0;
+  }
+
+  public missed(contact: string, topic: string, completedDay: number, cutoff = 22): Message | undefined {
+    const plan = this.date(contact, topic);
+    if (!plan || plan.discussed) return;
+    const days = new DateTime(plan.sent_at).dayDifference(Time.date);
+    if (days < 0 || days > 3 || (days === 0 && Time.hour < cutoff)) return;
+    if (completedDay < Time.days - days) return plan;
   }
 
   public questions(contact: string, byCall = false): readonly string[] {

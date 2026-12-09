@@ -12,8 +12,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.wrap(
     'whitneyOptions',
     function (next) {
-      const music = maplebirch.passage.title === 'Whitney Chat' && V.location === 'flats' ? '<<deadwood-reblooms-whitney-music-link>>' : '';
-      new maplebirch.SugarCube.Wikifier(this.output, music + "<<deadwood-reblooms-phone-exchange 'Whitney'>>");
+      new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-phone-exchange 'Whitney'>>");
       return next();
     },
     'storyinit'
@@ -24,7 +23,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
       'School Front Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-whitney-aftercare-link>>\n\t\t\t', expected: 1 }]
     },
     widgetPassage: {
-      'Widgets Whitney': [{ src: '<<if $daily.whitney.ask is undefined', applybefore: '<<deadwood-reblooms-whitney-park-link>>\n\t\t\t', expected: 1 }],
+      // 学校、早餐和朋友来访由原版先处理，自由行动分支才显示模组的相处选项。
+      'Widgets Whitney': [{ src: '<<whitneyOptionsLeave>>', applybefore: '<<deadwood-reblooms-whitney-links>>\n\t\t\t', expected: 1 }],
       'Widgets Underground': [
         // 原版只看恋爱标记。惠特尼仍被关着时，PC 独自逃脱不应触发她在学校迎接 PC。
         {

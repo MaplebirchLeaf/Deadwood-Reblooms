@@ -165,6 +165,56 @@
     <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-robin-wren-close'>>
+  <<if maplebirch.get('Romance')?.robin.market.canTalk>>
+    <<socialiseicon>><<linkreplace `lanSwitch('Stop for Wren', '停下来和伦恩说两句')`>>
+      <<if maplebirch.get('Romance')?.robin.market.talk()>>
+        <<run updateMoment()>><<set _wren to maplebirch.get('Romance').wren>>
+        <<language>>
+          <<option 'EN'>>
+            Wren falls into step with you at the corner. The jug tilts in Robin's hands and Wren steadies it from below. "Careful with the handle, Ro."
+            <br><br>
+            "I've got it. You can let go." Robin gets a better grip and hands you the bag of cups. Wren gives the orphanage windows a glance. "If the stand's short, you know where to find me."
+            <br><br>
+            <<if $Romance.robin.self_rent or C.npc.Robin.dom gte 60>>
+              "I'll ask if I change my mind," Robin says. "Leave it with me till then."
+            <<else>>
+              Robin looks down at the jug. "I'd rather get this lot put away first. Can it wait?"
+            <</if>>
+            Wren takes <<nnpc_his 'Wren'>> hand from the jug. "Course."
+            <br><br>
+            As Robin goes on ahead, you ask what that was about.
+            <<if _wren.workKnown and _wren.trusts()>>
+              "There are quicker ways to earn, that's all." Wren shrugs. "Ro's sensible enough to ask what else comes with the money."
+            <<else>>
+              "Ask Robin." Wren straightens the folded lip of your bag. "Mind the cups."
+            <</if>>
+            You catch up to Robin at the steps.
+          <<option 'CN'>>
+            伦恩在街角跟上你们。罗宾手里的玻璃壶一歪，伦恩伸手从底下托住。“罗宾，抓稳壶把。”
+            <br><br>
+            “你松手，我拿得住。”罗宾换了个手势，把装杯子的包递给你。伦恩瞥了一眼孤儿院的窗户。“摊子要是赚不够，你知道去哪儿找我。”
+            <br><br>
+            <<if $Romance.robin.self_rent or C.npc.Robin.dom gte 60>>
+              “改主意了我会找你。”罗宾说，“先让我自己想吧。”
+            <<else>>
+              罗宾低头看了看玻璃壶。“我想先把这些收了。能晚点再说吗？”
+            <</if>>
+            伦恩松开托着玻璃壶的手。“行啊。”
+            <br><br>
+            等罗宾先走一步，你问伦恩刚才说的是什么。
+            <<if _wren.workKnown and _wren.trusts()>>
+              “有些活来钱快，就这么回事。”伦恩耸耸肩。“罗宾心里有数，会先问清楚拿了钱还得搭上什么。”
+            <<else>>
+              “你去问罗宾。”伦恩替你拢了拢包口。“杯子可别掉了。”
+            <</if>>
+            你在台阶前追上了罗宾。
+        <</language>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-chocolate-links'>>
     <<if maplebirch.get('Romance').robin.market.interrupted>><<exit>><</if>>
     <<if Weather.precipitation is 'rain' and $Romance.robin.chocolate gte 1>>
@@ -291,8 +341,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-tutor-link'>>
-  <<if maplebirch.get('Romance').robin.tutoring.canTutorToday and $exposed lte 0>>
-    <<icon 'school/exercise-book.png'>><<lanLink `lanSwitch("Join Robin's tutoring lesson", '陪罗宾做家教') + ' ' + printTime(maplebirch.get('Romance').robin.tutoring.minutesRemaining, true)` 'Deadwood Reblooms Robin Tutoring'>><</lanLink>><br>
+  <<if maplebirch.get('Romance').robin.tutoring.canTeach>>
+    <<icon 'school/exercise-book.png'>><<lanLink `lanSwitch("Join Robin's tutoring lesson", '陪罗宾做家教') + ' ' + printTime(maplebirch.get('Romance').robin.tutoring.remaining, true)` 'Deadwood Reblooms Robin Tutoring'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -618,7 +668,7 @@
 
 :: Deadwood Reblooms Robin Tutoring
 <<set $outside to 0>><<set $location to 'town'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Romance').robin.tutoring.canTutorToday>>
+<<if maplebirch.get('Romance').robin.tutoring.canTeach>>
   <<if $per_npc.deadwood_robin_tutor_pupil>>
     <<loadNPC 1 'deadwood_robin_tutor_pupil'>>
   <<else>>
@@ -664,7 +714,7 @@
   <br><br>
   <<socialiseicon 'ask'>><<lanLink ['Let Robin teach and help when needed', '让罗宾主讲，你适时补充'] 'Deadwood Reblooms Robin Tutor Lead'>><</lanLink>><br>
   <<socialiseicon>><<lanLink ['Work through the problem with Robin', '与罗宾一起拆解题目'] 'Deadwood Reblooms Robin Tutor Together'>><</lanLink>>
-  <<if maplebirch.get('Romance').robin.tutoring.canTutorWithSkills>>
+  <<if maplebirch.get('Romance').robin.tutoring.skilled>>
     <br><<icon 'school/exercise-book.png'>><<lanLink ['Help Robin teach with your subject knowledge', '用学科知识帮罗宾讲课'] 'Deadwood Reblooms Robin Tutor Skills'>><</lanLink>>
   <</if>>
 <<else>>
@@ -729,7 +779,7 @@
     <</language>></span><<npcincr Robin dom 3>><<gdom>><br><br>
   <</if>>
   <span class='blue'><<lanSwitch 'The parent pays you <<printmoney 750>> for helping with the extra exercises. Robin adds <<printmoney 800>> from the additional fee to the business reserve.' '家长为额外的习题辅导付给你<<printmoney 750>>。罗宾也得到<<printmoney 800>>额外报酬，记入营业储备金。'>></span>
-  <<pass `maplebirch.get('Romance').robin.tutoring.minutesRemaining`>>
+  <<pass `maplebirch.get('Romance').robin.tutoring.remaining`>>
 <<else>>
   <<lanSwitch 'The lesson will have to wait.' '这堂课得改天再上了。'>>
 <</if>>
@@ -2019,7 +2069,9 @@
 <<if $Romance.robin.tutor and $Romance.robin.tutor_lessons gt 0 and !Time.schoolTerm>>
   <<lanSwitch 'Tutoring: school holiday break' '家教：假期暂停'>><br>
 <<elseif $Romance.robin.tutor and $Romance.robin.tutor_lessons gt 0>>
-  <<lanSwitch 'Tutoring:' '家教：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.tutoring.income>></span><br>
+  <<set _tutoring to maplebirch.get('Romance').robin.tutoring>>
+  <<lanSwitch 'Tutoring:' '家教：'>> <span class='gold'>£<<= _tutoring.income>></span>
+  <<if _tutoring.cafe>><i class='lblue'> · <<lanSwitch 'Lessons completed this week' '本周已完成的课时收入'>></i><</if>><br>
 <<elseif $Romance.robin.tutor>>
   <<lanSwitch 'Tutoring: trial lesson pending' '家教：待试课'>><br>
 <</if>>

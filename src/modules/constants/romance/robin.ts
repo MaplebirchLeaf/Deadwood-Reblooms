@@ -127,16 +127,20 @@ export interface RobinState {
   meteor_return: string;
   /** 上次游泳事件的游戏日。 */
   swim_day: number;
-  /** 上次家教课的游戏日。 */
+  /** 已处理家教日程的最新游戏日。 */
   tutor_day: number;
   /** 家教累计课时。 */
   tutor_lessons: number;
+  /** 本周实际完成的家教日期。 */
+  tutor_week: number[];
   /** 当前家教科目索引。 */
   tutor_subject: number;
   /** 上次集市的游戏日。 */
   market_day: number;
   /** 上次集市售出数量。 */
   market_sales: number;
+  /** 是否听过伦恩与罗宾收摊时的谈话。 */
+  wren_stall_talk: boolean;
   /** 上次看店的游戏日。 */
   shop_day: number;
   /*

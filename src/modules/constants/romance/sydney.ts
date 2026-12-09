@@ -93,6 +93,14 @@ export interface SydneyState {
     bath_visit_day: number;
     /** 上次沐浴时的访客标识，空串表示无人。 */
     bath_visitor: string;
+    /** 上次与西里斯单独闲聊的游戏日。 */
+    sirris_talk_day: number;
+    /** 上次在庄园吃晚饭的游戏日。 */
+    dinner_day: number;
+    /** 上次雨雪天在温室躲雨的游戏日。 */
+    garden_rain_day: number;
+    /** 上次"西里斯就在楼下"楼上互动的游戏日。 */
+    upstairs_tension_day: number;
   };
 }
 

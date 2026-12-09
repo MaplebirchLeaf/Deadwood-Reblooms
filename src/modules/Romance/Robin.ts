@@ -177,25 +177,14 @@ class Robin {
       V.robinReunionScene = undefined;
     }
 
-    if (state.tutor) {
-      // 原版 Robin 17:30 至 18:30 的日程已转到家教。PC 未陪同的上课日照常推进，
-      // 而共同授课已写入 tutor_day，因此不会重复计算。逐日回补睡眠等跨日推进。
-      const lastFinishedDay = Time.hour >= 19 ? Time.days : Time.days - 1;
-      for (let day = state.tutor_day + 1; day <= lastFinishedDay; day++) {
-        const date = new DateTime(Time.date).addDays(day - Time.days);
-        if (this.available && C.npc.Robin.trauma < 80 && Time.isSchoolDay(date) && this.tutoring.lessonDays.includes(date.weekDay)) {
-          state.tutor_lessons++;
-          state.tutor_subject = (state.tutor_lessons - 1) % 3;
-        }
-        state.tutor_day = day;
-      }
-    }
+    // DoLX 的咖啡馆需要先登记实际出勤。独自授课在该版本的跨日回调中补记。
+    if (!this.tutoring.cafe) this.tutoring.advance(Time.hour >= 19 ? Time.date : Time.yesterday);
   }
 
   /** 原版函数内部和导出的查询共用扩展日程，剧情临时位置优先。 */
   public resolveLocation(location: string | undefined): string | undefined {
     if (this.state.asylum.status === 'admitted') return 'asylum';
-    if (V.robinlocationoverride?.during?.includes(Time.hour)) return location;
+    if (location === 'cafe' || V.robinlocationoverride?.during?.includes(Time.hour)) return location;
     if (this.temple.templeTime) {
       location = 'temple';
     } else if (this.available) {
@@ -211,7 +200,7 @@ class Robin {
         (Time.season === 'winter' ? this.state.chocolate >= 1 : this.state.lemonade >= 1)
       ) {
         location = Time.season === 'winter' ? 'park' : 'beach';
-      } else if (this.state.tutor && location === 'orphanage' && this.tutoring.lessonInProgress && V.robin.timer.hurt === 0 && C.npc.Robin.trauma < 80) {
+      } else if (location === 'orphanage' && this.tutoring.scheduled && C.npc.Robin.trauma < 80) {
         location = 'tutor';
       } else if (
         this.state.shop &&
@@ -238,6 +227,7 @@ class Robin {
     const robinRent = this.rent.due;
     state.week++;
     const personalIncome = this.personalIncome;
+    state.tutor_week.length = 0;
     state.weekly_income = personalIncome;
     if (state.asylum.status === 'admitted') {
       const cashBefore = V.robinmoney;

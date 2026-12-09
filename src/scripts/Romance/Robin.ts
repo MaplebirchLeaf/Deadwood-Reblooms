@@ -36,6 +36,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-robin-lemonade-links', passage: "Robin's Lemonade" },
     { widget: 'deadwood-reblooms-robin-beach-links', passage: "Robin's Lemonade" },
+    { widget: 'deadwood-reblooms-robin-wren-close', passage: "Robin's Lemonade Help" },
     { widget: 'deadwood-reblooms-robin-chocolate-links', passage: 'Robin Chocolate' },
     { widget: 'deadwood-reblooms-robin-balloon-links', passage: 'Balloon Stand' },
     { widget: 'deadwood-reblooms-robin-shop-permit-link', passage: 'Town Hall Wait' },

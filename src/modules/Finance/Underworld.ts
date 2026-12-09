@@ -57,7 +57,8 @@ export default class Underworld {
     const dawn = new DateTime(now.year, now.month, now.day, 6);
     this.state.last_night = this.night;
     this.state.active_job = { site, kind, due: (Time.hour >= 22 ? dawn.addDays(1) : dawn).timeStamp };
-    this.changeHeat(this.terms.jobs[kind].heat);
+    const help = this.finance.core.get('Romance')?.wren.trusts(100) ? 2 : 0;
+    this.changeHeat(Math.max(1, this.terms.jobs[kind].heat - help));
     return true;
   }
 

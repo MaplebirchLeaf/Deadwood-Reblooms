@@ -1,5 +1,11 @@
 import type { Message } from '../Equipment/Phone/Messages';
 
+declare global {
+  interface Window {
+    whitneyHasFriendsOver(): boolean;
+  }
+}
+
 class Whitney {
   public constructor(readonly core: typeof maplebirch) {}
 
@@ -8,7 +14,29 @@ class Whitney {
   }
 
   public get available(): boolean {
-    return V.whitneyromance === 1 && ['active', 'rescued'].includes(C.npc.Whitney.state);
+    return V.whitneyromance === 1 && this.active;
+  }
+
+  private get active(): boolean {
+    const whitney = C.npc.Whitney;
+    return whitney?.init === 1 && (whitney.state === 'active' || whitney.state === 'rescued');
+  }
+
+  private get ready(): boolean {
+    return !!V.Romance?.whitney && this.active && !(V.nextPassage || V.nextPassageCheck || V.combat || V.possessed || V.eventforced || V.replayScene || V.statFreeze || V.frozenValues);
+  }
+
+  public get park(): boolean {
+    return this.ready && V.location === 'park' && Time.dayState === 'day' && V.exposed <= 0 && V.Romance.whitney.park_day !== Time.days;
+  }
+
+  public get room(): boolean {
+    return this.ready && V.whitneyromance === 1 && V.location === 'flats' && (Time.dayState === 'dawn' || Time.dayState === 'day') && !window.whitneyHasFriendsOver();
+  }
+
+  public get door(): boolean {
+    if (!this.room || V.exposed > 0 || (V.whitney_home_stage ?? 0) < 3 || C.npc.Whitney.love < 20 || V.Romance.whitney.flats_day === Time.days) return false;
+    return Time.dayState === 'dawn' || (Weather.precipitation === 'none' && !Time.schoolDay);
   }
 
   public reunite(): void {

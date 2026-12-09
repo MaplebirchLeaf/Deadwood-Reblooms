@@ -8,7 +8,9 @@ export default function Source(maplebirch: MaplebirchCore): void {
   const previous = manager.SC2DataManager.getSC2DataInfoAfterPatch();
   if (!previous.scriptFileItems.getByNameWithOrWithoutPath('xchange.js')) return;
   const data = previous.cloneSC2DataInfo();
-  Robin(maplebirch);
+  const cafeDay = /if \(typeof robinCafeDayPassed === "function"\) robinCafeDayPassed\(\);/;
+  const cafeRota = cafeDay.test(data.scriptFileItems.getByNameWithOrWithoutPath('time.js')?.content ?? '');
+  Robin(maplebirch, cafeRota);
   const floor = (stat: string) => `maplebirch.get('Breakthroughs')?.minimum('${stat}') ?? 0`;
   const max = (stat: string, original: string) => {
     const ceiling = `(maplebirch.get('Breakthroughs') && V.Breakthroughs?.lock?.${stat} ? Math.floor(${original} * 1.25) : ${original})`;
@@ -67,6 +69,16 @@ export default function Source(maplebirch: MaplebirchCore): void {
       [/\n\t\tV\.physiquesize,\n\t\tNumber\(V\.AMCTraits\?\.physique\) \|\| 1/, `\n\t\t${max('physique', 'V.physiquesize')},\n\t\tNumber(V.AMCTraits?.physique) || 1`]
     ]
   };
+  if (cafeRota && maplebirch.get('Romance')) {
+    rules['time.js'].push([
+      cafeDay,
+      `if (typeof robinCafeDayPassed === "function") {
+        const cafe = maplebirch.get('Romance')?.robin.tutoring.cafe;
+        if (cafe) cafe.rollover(robinCafeDayPassed);
+        else robinCafeDayPassed();
+      }`
+    ]);
+  }
   // 原生搜索在分页前筛选，只补目录中的中文名，共用原有控件与手提包筛选。
   if (data.scriptFileItems.getByNameWithOrWithoutPath('x_wardrobes.js')?.content.includes('function wardrobeItemMatches(item)')) {
     rules['x_wardrobes.js'] = [[/\[item\.name, item\.colour, item\.pattern\]/, '[item.name, setup.clothes[item.slot]?.[clothesIndex(item.slot, item)]?.cn_name_cap, item.colour, item.pattern]']];

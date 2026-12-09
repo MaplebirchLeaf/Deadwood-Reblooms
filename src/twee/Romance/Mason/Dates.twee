@@ -7,6 +7,28 @@
   <<if _mason_hangout?.gifts.list.length>>
     <<foodstufficon 'apple'>><<lanLink ['Give Mason food', '送食物给梅森'] 'Deadwood Reblooms Mason Gift'>><</lanLink>><br>
   <</if>>
+  <<if $location isnot 'pool' and isLoveInterest('Mason') and _mason_hangout?.state?.together and !pcAreArmsBound('any')>>
+    <<if !$DeadwoodReblooms.daily.mason.kiss and !$daily.no_sing and !$worn.face.type.includes('gag') and hasSexStat('promiscuity', 2)>>
+      <<loveicon 'kiss'>><<lanLink ['Kiss Mason (0:05)', '亲一下梅森 (0:05)'] 'Deadwood Reblooms Mason Daily Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'kiss'>><</if>>
+      <</lanLink>><<kissvirginitywarning>><<promiscuous2>><<glove 'Mason'>><<glust 'Mason'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.mason.whisper and !$daily.no_sing and !$worn.face.type.includes('gag') and hasSexStat('promiscuity', 3)>>
+      <<loveicon>><<lanLink ["Whisper in Mason's ear (0:05)", '贴近梅森耳边低语挑逗 (0:05)'] 'Deadwood Reblooms Mason Daily Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'whisper'>><</if>>
+      <</lanLink>><<promiscuous3>><<glust 'Mason'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.mason.expose and hasSexStat('exhibitionism', 3) and $exposed gte 1>>
+      <<loveicon>><<lanLink ['Part your clothes for Mason (0:05)', '故意向梅森敞开一点衣襟 (0:05)'] 'Deadwood Reblooms Mason Daily Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'expose'>><</if>>
+      <</lanLink>><<exhibitionist3>><<glust 'Mason'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.mason.hold>>
+      <<loveicon 'hug'>><<lanLink ["Hold Mason's hand (0:05)", '牵会儿梅森的手 (0:05)'] 'Deadwood Reblooms Mason Daily Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'hold'>><</if>>
+      <</lanLink>><<glove 'Mason'>><<lstress>><br>
+    <</if>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-mason-return'>>
@@ -433,3 +455,48 @@
 <</switch>><br><br>
 <<set $phase to 'beside'>>
 <<mason_actions>>
+
+:: Deadwood Reblooms Mason Daily Intimacy
+<<effects>>
+<<set _choice to $phase>><<unset $phase>>
+<<if $location is 'pool' or !isLoveInterest('Mason') or !$Romance?.dates?.mason?.together
+  or !['kiss', 'whisper', 'expose', 'hold'].includes(_choice) or $DeadwoodReblooms.daily.mason[_choice]
+  or $nextPassage or $nextPassageCheck or $replayScene or $statFreeze or $frozenValues>>
+  <<deadwood-reblooms-mason-return>><<exit>>
+<</if>>
+<<set $DeadwoodReblooms.daily.mason[_choice] to true>>
+<<npc Mason>><<person1>>
+<<if _choice is 'kiss'>>
+  <<npcincr Mason love 1>><<npcincr Mason lust 2>><<arousal 200>><<takeKissVirginity 'Mason' 'loveInterest'>>
+  <<language>>
+    <<option 'EN'>>
+      You catch Mason's hand and lean in for a quiet kiss. <<He>> blinks in surprise for half a beat, then softens and kisses you back with steady warmth.
+    <<option 'CN'>>
+      你拉住梅森的手，踮脚轻轻吻了上去。<<He>>先是一怔，随即放软了眉眼，安稳又温柔地回吻过来。
+  <</language>><<glove 'Mason'>><<glust 'Mason'>><<garousal>>
+<<elseif _choice is 'whisper'>>
+  <<promiscuity3>><<npcincr Mason lust 3>><<arousal 350>>
+  <<language>>
+    <<option 'EN'>>
+      You lean in until your breath warms Mason's ear, whispering what you have in mind for later. <<His>> hand tightens around yours, breathing hitching as <<he>> tries and fails to look composed.
+    <<option 'CN'>>
+      你凑到梅森耳边，轻声说着待会儿想做什么。<<His>>手背一下绷紧，呼吸也乱了半拍，想装作镇定却怎么也藏不住。
+  <</language>><<glust 'Mason'>><<garousal>>
+<<elseif _choice is 'expose'>>
+  <<exhibitionism3>><<npcincr Mason lust 3>><<arousal 350>>
+  <<language>>
+    <<option 'EN'>>
+      You tug your collar slightly wide and meet Mason's eyes. <<He>> freezes mid-sentence, hurriedly glancing around before trying to pull your clothes back in place—yet <<his>> fingers linger a moment too long against your bare skin.
+    <<option 'CN'>>
+      你顺手把衣襟扯开些许，迎着梅森的视线站定。<<He>>话说到一半猛地卡住，慌忙扫了一圈四周想替你把衣服拢好，指尖却在碰上你裸露皮肤时顿了好一会儿才移开。
+  <</language>><<glust 'Mason'>><<garousal>>
+<<else>>
+  <<npcincr Mason love 1>><<stress -5>>
+  <<language>>
+    <<option 'EN'>>
+      You stay close and lace your fingers with Mason's for a quiet moment. <<He>> leans a little nearer, smiling without needing to say anything.
+    <<option 'CN'>>
+      你挨近过去，静静牵了一会儿梅森的手。<<He>>微微笑了笑，没说什么，只往你这边靠近了些。
+  <</language>><<glove 'Mason'>><<lstress>>
+<</if>>
+<<deadwood-reblooms-mason-return>>

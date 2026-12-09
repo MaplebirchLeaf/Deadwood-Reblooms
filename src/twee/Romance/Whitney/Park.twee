@@ -1,48 +1,36 @@
-:: Deadwood Reblooms Whitney Park Widgets [widget]
-<!-- 公园喷泉联动：白天惠特尼在公园时，按是否确立恋爱关系分别提供霸凌挑衅或喷泉消磨时光的日常互动。 -->
-<<widget 'deadwood-reblooms-whitney-park-link'>>
-  <<if $Romance?.whitney and $location is 'park' and Time.dayState is 'day'
-    and ['active', 'rescued'].includes(C.npc.Whitney.state)
-    and $Romance.whitney.park_day isnot Time.days and $exposed lte 0>>
-    <<if $whitneyromance is 1>>
-      <<socialiseicon>><<lanLink ['Mess around by the fountain (0:15)', '在喷泉边陪惠特尼消磨时间 (0:15)'] 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
-    <<else>>
-      <<socialiseicon>><<lanLink ['Approach Whitney by the fountain (0:15)', '走到喷泉边的惠特尼跟前 (0:15)'] 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
-    <</if>>
-  <</if>>
-<</widget>>
-
 :: Deadwood Reblooms Whitney Park
 <<set $outside to 1>><<set $location to 'park'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-<<if !$Romance?.whitney or $location isnot 'park' or Time.dayState isnot 'day' or !['active', 'rescued'].includes(C.npc.Whitney.state) or $Romance.whitney.park_day is Time.days>>
+<<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
+<<if !_whitney_mod?.park>>
   <<lanSwitch 'Whitney has already moved on from the fountain.' '惠特尼已经离开喷泉边了。'>><br><br>
   <<endevent>><<getouticon>><<lanLink ['Back', '返回'] 'Whitney Park'>><</lanLink>><<exit>>
 <</if>>
 <<pass 15>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $passage isnot 'Deadwood Reblooms Whitney Park'>><<exit>><</if>>
+<<if !_whitney_mod.park>><<getouticon>><<lanLink ['Back to the park', '回公园'] 'Whitney Park'>><<endevent>><</lanLink>><<exit>><</if>>
 <<set $Romance.whitney.park_day to Time.days>>
-<<run maplebirch.get('Romance').whitney.reunite()>>
+<<run _whitney_mod.reunite()>>
 <<set _whitney_sheltering to Weather.precipitation isnot 'none' or Weather.isSnow>>
 <<npc Whitney>><<person1>>
 <<if $whitneyromance is 1>>
   <<language>>
     <<option 'EN'>>
       <<if _whitney_sheltering>>
-        Whitney spots you crossing the wet path and flicks <<his>> ash out from under the shelter of the trees. Before you can say a word, <<he>> hooks an arm around your shoulders and pulls you against the trunk beside <<him>>, glaring at a passing pedestrian until they hurry away.
+        Whitney flicks ash past the trunk and shifts just enough to let you out of the weather. A passer-by slows under the tree. "Find another one," <<he>> tells them.
       <<else>>
-        Whitney spots you crossing the stone paving and flicks <<his>> ash into the fountain basin. Before you can say a word, <<he>> hooks an arm around your shoulders and drags you down onto the damp stone rim beside <<him>>, glaring at a passing pedestrian until they hurry away.
+        Whitney lifts <<his>> boots off the dry bit of stone beside <<him>>. Someone else sees the space and starts over. "Taken," <<he>> calls, before you've even sat down.
       <</if>>
       <br><br>
-      "Took you long enough," <<he>> mutters, thumbing your collarbone like <<he>> owns the place. <span class='pink'>"This whole park's boring when I don't have you around to mess with."</span>
+      "Took you long enough." Whitney gives you a sideways look. "Thought I'd have to start being nice to strangers."
     <<option 'CN'>>
       <<if _whitney_sheltering>>
-        惠特尼一眼就看见你踩着湿漉漉的小路走过来，随手把烟灰弹到树荫外。你还没来得及开口，<<he>>已经伸手勾住你的肩膀，把你拉到树干旁挨着站好，顺便瞪跑了一个多看两眼的路人。
+        惠特尼把烟灰弹到树外，侧身让你站进来躲一会儿。有个路人也放慢了脚步，<<he>>抬眼说：“找别的树去。”
       <<else>>
-        惠特尼一眼就看见你踩着石板路走过来，随手把烟灰弹进喷泉池里。你还没来得及开口，<<he>>已经伸手勾住你的肩膀，把你拉到湿凉的石沿上挨着坐下，顺便瞪跑了一个多看两眼的路人。
+        惠特尼把靴子从身边那截干石沿上挪开。有人瞧见空位，正要过来。你还没坐下，<<he>>已经喊了声：“这儿有人了。”
       <</if>>
       <br><br>
-      “磨磨蹭蹭的。”<<he>>嘟囔着，拇指理所当然地摩挲着你的锁骨，<span class='pink'>“没你在旁边让我折腾，这破公园无聊死了。”</span>
+      “磨蹭死了。”惠特尼斜了你一眼。“再晚点，我都快学会对路人客气了。”
   <</language>>
   <br><br>
   <<lanLink ["Lean against Whitney's shoulder", '靠在惠特尼肩上'] 'Deadwood Reblooms Whitney Park Lean'>>
@@ -65,7 +53,7 @@
         Whitney is lounging against the stone rim of the fountain, tossing pebbles into the water with a bored scowl. The moment you step within reach, <<he>> pushes off the stone and blocks your path, looking you up and down with a smirk.
       <</if>>
       <br><br>
-      "Well, look who wandered into my territory," <<he>> drawls, stepping close enough that your shoes nearly touch. "Didn't say you could walk past without paying a toll, slut."
+      "All that room and you come here." Whitney looks down at your shoes, then back at you. "Got something to say, or are you just in the way?"
     <<option 'CN'>>
       <<if _whitney_sheltering>>
         惠特尼正百无聊赖地靠在喷泉旁的树下躲避天气，皱着眉往外张望。你刚走近几步，<<he>>便直起身挡住去路，嘴角挂着坏笑把你从头到脚打量了一遍。
@@ -73,7 +61,7 @@
         惠特尼正百无聊赖地靠在喷泉石沿上，往水池里丢石子。你刚走近几步，<<he>>便直起身挡住去路，嘴角挂着坏笑把你从头到脚打量了一遍。
       <</if>>
       <br><br>
-      “哟，看看是谁自己撞进我的地盘了。”<<he>>拖长了调子逼近一步，鞋尖几乎顶到你的鞋，“我可没准你白白从这儿走过去，贱货。”
+      “公园这么大，你非往这儿凑。”惠特尼低头扫了眼你的鞋，又抬起头。“有话就说，没话别挡路。”
   <</language>>
   <br><br>
   <<lanLink ['Shove back and talk back', '顶回去'] 'Deadwood Reblooms Whitney Park Pushback'>>
@@ -89,20 +77,20 @@
 <<npc Whitney>><<person1>>
 <<language>>
   <<option 'EN'>>
-    <<if C.npc.Whitney.love gte 45>>
-      You let your weight settle against Whitney's shoulder. <<He>> doesn't even bother with a scoff today, just shifting <<his>> arm around your waist to pull you out of the breeze and letting <<his>> chin rest lightly against your hair for a second. "Cold?" <<he>> mutters, pretending to stare at the fountain.
-    <<elseif C.npc.Whitney.dom gte 30>>
-      You lean against Whitney's shoulder, and <<he>> immediately tightens <<his>> arm around your waist, pinning you firmly to <<his>> side. "Needy little thing," <<he>> smirks, thumbing your hip as if making sure everyone passing by knows who you belong to.
+    <<if C.npc.Whitney.love gte 25>>
+      You lean on Whitney's shoulder. <<He>> takes <<his>> cigarette in the other hand and stays put. "You can stop shivering now," <<he>> mutters, looking straight ahead.
+    <<elseif C.npc.Whitney.dom gte 15>>
+      Whitney catches you leaning in. "Want a cushion as well?" <<he>> asks, loud enough for the people walking by.
     <<else>>
-      You let your weight settle against Whitney's shoulder. <<He>> scoffs, "Needy, aren't you?" but shifts <<his>> arm so it sits more comfortably around your waist, keeping you pressed right against <<his>> side while the fountain splashes behind you.
+      "Make yourself at home, then." Whitney gives you a little shove with <<his>> shoulder. When you lean back in, <<he>> lets you.
     <</if>>
   <<option 'CN'>>
-    <<if C.npc.Whitney.love gte 45>>
-      你顺势把重心靠向惠特尼的肩头。<<He>>今天连惯常的嗤笑都省了，只是把胳膊往你腰间一揽，替你挡住吹过来的风，下巴还在你发顶轻轻抵了一下。“冷了？”<<he>>含糊地问了一句，眼神却故意盯着喷泉池。
-    <<elseif C.npc.Whitney.dom gte 30>>
-      你刚靠向惠特尼的肩头，<<he>>就立刻收紧了揽在你腰上的手臂，把你牢牢扣在身侧。“真够黏人的。”<<he>>坏笑着，拇指用力按着你的胯骨，像是在故意做给路过的人看。
+    <<if C.npc.Whitney.love gte 25>>
+      你靠到惠特尼肩上。<<He>>把烟换到另一只手，没挪地方，只盯着前面嘀咕了一句：“这下能不抖了吧。”
+    <<elseif C.npc.Whitney.dom gte 15>>
+      惠特尼看你凑过来。“要不要再给你找个靠垫？”<<he>>问得挺响，路过的人都听得见。
     <<else>>
-      你干脆把重心靠向惠特尼的肩头。<<He>>嗤了一声，“真黏人。”可胳膊却顺势往你腰间挪了挪，让你靠得更稳，水花在你们身后淅淅沥沥地响着。
+      “还真不客气。”惠特尼拿肩膀撞了你一下。你又靠了回去，这回<<he>>由着你。
     <</if>>
 <</language>>
 <br><br>
@@ -121,20 +109,20 @@
 <<npc Whitney>><<person1>>
 <<language>>
   <<option 'EN'>>
-    <<if C.npc.Whitney.love gte 45>>
-      Whitney's grin softens at the corners as <<he>> catches your chin. "Getting mouthy with me now?" <<he>> murmurs, <<his>> thumb brushing across your lower lip instead of pushing you away. "Careful, or I'll keep you here all afternoon."
-    <<elseif C.npc.Whitney.dom gte 30>>
-      Whitney grabs your chin a little firmer, tilting your face up until you have to look straight at <<him>>. "Everything in this park is mine," <<he>> says, <<his>> voice dropping to a low rumble against your ear. <span class='lewd'>"And you're at the top of that list."</span>
+    <<if C.npc.Whitney.love gte 25>>
+      "Getting mouthy now, are you?" Whitney glances at the people on the path, then leans in so only you can hear. "Go on, then. What's your next line?"
+    <<elseif C.npc.Whitney.dom gte 15>>
+      Whitney puts a boot up on the bit of stone you've pointed to. "I was going to move that. Now you can ask nicely."
     <<else>>
-      Whitney grins and pinches your chin, tilting your face up until your eyes meet. "Everything in this park is mine," <<he>> says, <<his>> voice dropping to a low rumble against your ear. <span class='lewd'>"And that goes double for you."</span>
+      "You've got enough room." Whitney looks you up and down, then shifts <<his>> elbow an inch. "There. Don't say I never do anything for you."
     <</if>>
   <<option 'CN'>>
-    <<if C.npc.Whitney.love gte 45>>
-      惠特尼嘴角挑起一点笑意，伸手托住你的下巴。“现在胆子挺肥啊，敢这么跟我说话？”<<he>>压低了嗓音，拇指却没用力，只是轻轻擦过你的下唇，“再这么招我，信不信我一下午都不放你走。”
-    <<elseif C.npc.Whitney.dom gte 30>>
-      惠特尼下手重了几分，一把捏住你的下巴抬起来，逼着你直视<<he>>的眼睛。“这座公园里什么都是老子的。”<<he>>贴近你耳边低声道，<span class='lewd'>“你排在头一个。”</span>
+    <<if C.npc.Whitney.love gte 25>>
+      “现在敢跟我顶嘴了？”惠特尼瞥了眼小路上的人，凑近了些，只让你听见。“说啊，下一句呢？”
+    <<elseif C.npc.Whitney.dom gte 15>>
+      惠特尼一脚踩上你指着的那块石沿。“本来打算给你让的。现在嘛，好好开口求我。”
     <<else>>
-      惠特尼咧嘴一笑，伸手捏住你的下巴抬起来，逼着你和<<he>>对视。“这座公园里什么都是老子的。”<<he>>贴近你耳边压低声音，<span class='lewd'>“你更是。”</span>
+      “这还不够你坐？”惠特尼上下扫了你一眼，把胳膊肘往旁边挪了一点。“喏，别说我没让你。”
     <</if>>
 <</language>>
 <br><br>
@@ -155,7 +143,7 @@
   <<option 'EN'>>
     <<if C.npc.Whitney.love gte 15>>
       You shove <<his>> shoulder back and tell <<him>> to pick on someone else. Whitney's scowl cracks into a crooked grin before <<he>> can stop it. "Still got a sharp tongue, huh? Alright, keep walking before I change my mind."
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       You shove <<his>> shoulder back, and Whitney immediately crowds you a step backward, grabbing your collar until your heels hit the stone. <<He>> holds you there for a tense beat before letting go with a rough bark of laughter. "Try that again and see what happens."
     <<else>>
       You shove <<his>> shoulder back and tell <<him>> to find someone else to bother. Whitney's eyes flash; <<he>> grabs your collar for half a second, then lets go with a rough bark of laughter. "Got some teeth after all, huh? Don't get cocky."
@@ -163,7 +151,7 @@
   <<option 'CN'>>
     <<if C.npc.Whitney.love gte 15>>
       你一把推开<<he>>的肩膀，叫<<he>>去找别人麻烦。惠特尼原本沉着脸，没忍住却先勾起嘴角笑了出来。“嘴还挺硬。行了，趁我还没改主意赶紧走吧。”
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       你刚推开<<he>>的肩膀，惠特尼反手就揪住你的衣领把你逼退一步，直到你的脚后跟磕到石沿才停下。<<He>>盯着你僵持了两秒，才嗤笑着松手。“有本事你再推一下试试？”
     <<else>>
       你一把推开<<he>>的肩膀，顶了句叫<<he>>别没事找事。惠特尼眼神一沉，抓着你的衣领扯了半秒，随后却嗤笑着松开了手。“倒还真有点脾气？别太得意了。”
@@ -187,7 +175,7 @@
   <<option 'EN'>>
     <<if C.npc.Whitney.love gte 15>>
       You keep your eyes on the paving stones and wait <<him>> out. Whitney clicks <<his>> tongue, looking almost disappointed that you didn't snap back today. "Boring," <<he>> mutters, nudging your shoulder out of the way instead of shoving. "Go on then."
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       You keep your eyes on the paving stones and wait <<him>> out. Whitney catches your chin with one knuckle to make you look up, grinning down at you with obvious satisfaction. "That's more like it. Remember who runs this place."
     <<else>>
       You keep your eyes on the paving stones and wait <<him>> out. Whitney flicks your forehead with a smug grin, clearly pleased that you know your place. "Good. Now get lost before I change my mind."
@@ -195,7 +183,7 @@
   <<option 'CN'>>
     <<if C.npc.Whitney.love gte 15>>
       你盯着脚下的石板，一声不吭地等<<he>>消气。惠特尼啧了一声，看你今天居然没顶嘴，反倒显得有点扫兴。“真没劲。”<<he>>嘟囔了一句，只是用肩膀轻轻撞开你，“走吧走吧。”
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       你盯着脚下的石板，一声不吭地等<<he>>消气。惠特尼用指节挑起你的下巴迫使你抬头，居高临下地看着你，眼里满是受用的得意。“这就对了，记清楚这地方是谁说了算。”
     <<else>>
       你盯着脚下的石板，一声不吭地等<<he>>消气。惠特尼得意地弹了一下你的额头，显然很受用你的顺从。“算你识相。趁我还没改主意，赶紧滚吧。”
@@ -217,7 +205,7 @@
 <<language>>
   <<option 'EN'>>
     <<if $whitneyromance is 1>>
-      <<if C.npc.Whitney.love gte 45>>
+      <<if C.npc.Whitney.love gte 25>>
         Whitney rolls <<his>> eyes, then pulls a crumpled pack from <<his>> pocket and taps one out for you. <<He>> cups <<his>> hand around the lighter to block the wind while you lean in to catch the flame, watching you through the first curl of smoke with a quiet, possessive look.
       <<else>>
         "Scrounging off me now?" Whitney grunts, though <<he>> still holds <<his>> cigarette out between two fingers so you can take a drag. Your fingers brush <<his>> knuckles, and <<he>> doesn't pull back until you let go.
@@ -227,7 +215,7 @@
     <</if>>
   <<option 'CN'>>
     <<if $whitneyromance is 1>>
-      <<if C.npc.Whitney.love gte 45>>
+      <<if C.npc.Whitney.love gte 25>>
         惠特尼翻了个白眼，还是从兜里摸出半包捏皱的烟，磕出一根递给你。你凑过去借火时，<<he>>抬手替你挡住风，隔着第一缕升起的烟雾安静地看着你，眼神里带着点理直气壮的占有欲。
       <<else>>
         “连我的烟都蹭？”惠特尼嘴上抱怨着，手指还是夹着烟递到了你嘴边。你凑上去吸了一口，指尖擦过<<he>>的指节，<<he>>也没有往回缩。
@@ -248,7 +236,7 @@
   <<option 'EN'>>
     <<if $whitneyromance is 1>>
       You fire back without missing a beat, and Whitney lets out a short, surprised laugh. "Keep talking like that and see where it gets you," <<he>> warns, though <<his>> arm stays slung loose over your shoulder as you trade dry remarks over the sound of the fountain.
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       You shoot back a sharp remark before stepping out of reach. Whitney's jaw tightens, then <<he>> scoffs and flicks a pebble into the water after you. "Big mouth for someone who still hasn't learned to keep <<his>> head down."
     <<else>>
       You toss a dry comeback over your shoulder. Whitney blinks, caught off guard for half a second, then lets out a rough laugh. "Alright, alright. Better than watching you mope around, I guess."
@@ -256,7 +244,7 @@
   <<option 'CN'>>
     <<if $whitneyromance is 1>>
       你顺着话头毫不客气地呛了回去，惠特尼愣了一下，短促地笑出了声。“再这么顶嘴，小心我收拾你。”<<he>>嘴上放着狠话，胳膊却依然松松垮垮地搭在你肩上，伴着喷泉的水声和你一来一回地斗嘴。
-    <<elseif C.npc.Whitney.dom gte 30>>
+    <<elseif C.npc.Whitney.dom gte 15>>
       你退开两步，顺口抛回一句硬话。惠特尼下颌一紧，随即嗤笑一声，朝水池里弹了颗石子。“胆子倒不小，看来还没学会怎么老实低头。”
     <<else>>
       你回头丢了一句不咸不淡的回敬。惠特尼愣了半秒，随后哑声笑了起来。“行行行，总比看你闷头闷脑的样子强点。”

@@ -1,3 +1,4 @@
+import Wren from '../Wren';
 import Shared from './Shared';
 
 export default class RobinMarket extends Shared {
@@ -15,6 +16,21 @@ export default class RobinMarket extends Shared {
 
   public get canWork(): boolean {
     return this.stall !== undefined;
+  }
+
+  /** 原版帮忙选项跨到 17:00 后会陪罗宾回去，谈话发生在回去的路上。 */
+  public get canTalk(): boolean {
+    if (this.robin.core.passage.title !== "Robin's Lemonade Help" || Time.hour < 17 || this.state.wren_stall_talk || this.state.shop) return false;
+    if (!this.robin.available || C.npc.Robin.trauma >= 40 || !V.wrenSeen?.length) return false;
+    if (V.nextPassage || V.nextPassageCheck || V.eventforced || V.combat || V.possessed || V.replayScene || V.statFreeze || V.frozenValues) return false;
+    const wren = C.npc.Wren;
+    return wren?.init === 1 && wren.state === 'active' && Wren.shift(this.robin.core) === 'free';
+  }
+
+  public talk(): boolean {
+    if (!this.canTalk) return false;
+    this.state.wren_stall_talk = true;
+    return true;
   }
 
   /** 摆摊一次，按当季摊位等级结算销量。 */

@@ -31,5 +31,13 @@ export interface KylarState {
   prison_day: number;
   /** 上次在街头跟踪事件后叫住凯拉尔的游戏日，-1 表示尚未发生。 */
   stalk_day: number;
+  /** 上次庄园日常互动的游戏日，-1 表示尚未发生。 */
+  manor_moment_day: number;
+  /** 留宿与相处累积次数，用于庄园安全感渐进描写。 */
+  manor_visits: number;
+  /** 上次在庄园厨房开火做热食的游戏日，-1 表示尚未发生。 */
+  kitchen_cook_day: number;
+  /** 上次与凯拉尔轮流当写生模特的游戏日，-1 表示尚未发生。 */
+  sketch_model_day: number;
   lost_lamb: LostLambState;
 }

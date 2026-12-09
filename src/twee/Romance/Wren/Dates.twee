@@ -59,6 +59,51 @@
   <<if _wren.gifts.list.length>>
     <<foodstufficon 'sausage_roll'>><<lanLink ['Give Wren food', '送食物给伦恩'] 'Deadwood Reblooms Wren Gift'>><</lanLink>><br>
   <</if>>
+  <<if _wren.canHelp>>
+    <span id='deadwood-reblooms-wren-favour'>
+      <<socialiseicon 'ask'>><<lanLink ['Ask Wren to quieten things down (0:10)', '请伦恩帮忙压一压风声 (0:10)']>>
+        <<set _fee to maplebirch.get('Romance')?.wren.help()>>
+        <<if _fee isnot undefined>>
+          <<pass 10>><<run updateMoment()>>
+          <<if $nextPassage or $nextPassageCheck>>
+            <<goto $passage>>
+          <<else>>
+            <<replace '#deadwood-reblooms-wren-favour'>>
+              <<if _fee is 0>>
+                <<lanSwitch 'Wren pushes your money back. “Keep it. Leave the rest with me.”' '伦恩把钱推回来。“留着吧。剩下的交给我。”'>>
+              <<else>>
+                <<lanSwitch 'Wren waits for the barmaid to pass, then folds the notes into a pocket. “Give it a day. No need to tell anyone we spoke.”' '伦恩等酒保走远，才把钞票折好揣进口袋。“等一天。咱俩聊过什么，你不用跟别人说。”'>>
+              <</if>>
+            <</replace>>
+          <</if>>
+        <</if>>
+      <</lanLink>><<if _wren.heatFee gt 0>> · <<printmoney _wren.heatFee>><</if>>
+    </span><br>
+  <<elseif _wren.atBar and _wren.trouble and _wren.trust lt 0>>
+    <span class='grey'><<lanSwitch 'Wren sets the glass down. “You already know what I think of your favours.”' '伦恩把杯子一搁。“帮你办事是什么下场，你心里有数。”'>></span><br>
+  <</if>>
+  <<if _wren.atBar and isLoveInterest('Wren') and _wren.state?.together and !pcAreArmsBound('any')>>
+    <<if !$DeadwoodReblooms.daily.wren.kiss and !$daily.no_sing and !$worn.face.type.includes('gag') and hasSexStat('promiscuity', 2)>>
+      <<loveicon 'kiss'>><<lanLink ['Kiss Wren (0:05)', '亲一下伦恩 (0:05)'] 'Deadwood Reblooms Wren Pub Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'kiss'>><</if>>
+      <</lanLink>><<kissvirginitywarning>><<promiscuous2>><<glove 'Wren'>><<glust 'Wren'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.wren.lap and hasSexStat('promiscuity', 3)>>
+      <<loveicon>><<lanLink ["Sit in Wren's lap (0:10)", '坐到伦恩腿上调情 (0:10)'] 'Deadwood Reblooms Wren Pub Intimacy'>>
+        <<pass 10>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'lap'>><</if>>
+      <</lanLink>><<promiscuous3>><<glust 'Wren'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.wren.expose and hasSexStat('exhibitionism', 3) and $exposed gte 1>>
+      <<loveicon>><<lanLink ['Let Wren see your state of dress (0:05)', '凑近让伦恩瞧瞧你现在的模样 (0:05)'] 'Deadwood Reblooms Wren Pub Intimacy'>>
+        <<pass 5>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'expose'>><</if>>
+      <</lanLink>><<exhibitionist3>><<glust 'Wren'>><<garousal>><br>
+    <</if>>
+    <<if !$DeadwoodReblooms.daily.wren.rest>>
+      <<loveicon 'hug'>><<lanLink ['Lean against Wren (0:10)', '靠在伦恩肩上歇会儿 (0:10)'] 'Deadwood Reblooms Wren Pub Intimacy'>>
+        <<pass 10>><<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'rest'>><</if>>
+      <</lanLink>><<glove 'Wren'>><<lstress>><br>
+    <</if>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-wren-docks-link'>>
@@ -289,7 +334,7 @@
 <</language>><br><br>
 <<lanLink ["Tell <<him>> you're here for <<him>>, not the thrills", '告诉伦恩你留下来是为了伦恩本身'] 'Deadwood Reblooms Wren Date Close End'>><<set $phase to 1>><<npcincr Wren love 2>><<run maplebirch.get('Romance')?.wren.changeTrust(4)>><</lanLink>><<glove 'Wren'>><br>
 <<lanLink ['Say you can handle whatever <<he>> throws at you', '笑着说不管伦恩去哪你都跟得上'] 'Deadwood Reblooms Wren Date Close End'>><<set $phase to 2>><<npcincr Wren love 1>><<npcincr Wren lust 1>><<run maplebirch.get('Romance')?.wren.changeTrust(3)>><</lanLink>><<glove 'Wren'>><<glust 'Wren'>><br>
-<<lanLink ["Pull <<his>> collar closer and ask if <<he>> tests everyone like this", '拽近伦恩的衣领，反问是不是每个人都要挨这一套试探'] 'Deadwood Reblooms Wren Date Close End'>><<set $phase to 3>><<npcincr Wren lust 2>><<run maplebirch.get('Romance')?.wren.changeTrust(-2)>><</lanLink>><<promiscuous1>><<glust 'Wren'>><br>
+<<lanLink ["Pull <<his>> collar closer", '拽近伦恩的衣领'] 'Deadwood Reblooms Wren Date Close End'>><<set $phase to 3>><<npcincr Wren lust 2>><<run maplebirch.get('Romance')?.wren.changeTrust(-2)>><</lanLink>><<promiscuous1>><<glust 'Wren'>><br>
 
 :: Deadwood Reblooms Wren Date Close End
 <<effects>><<person1>>
@@ -396,7 +441,7 @@
     Wren already has the back booth claimed, a coat draped over the spare seat until you slide in beside <<him>>. The pub hums around you, warm and low.
     <br><br>
     <<if C.npc.Wren.dom gte 40>>
-      <<He>> hooks an arm around your waist before you've even settled, pulling you close with an easy smirk. "Took your time getting here," <<he>> murmurs. "Tell me how you want to spend the night before I decide for you."
+      Wren squares the deck on the table. "Took your time. Go on, cut. I'll even let you pick the game."
     <<elseif C.npc.Wren.love gte 45>>
       <<He>> slides a glass already poured toward your side of the table and lets <<his>> shoulders drop. "Glad you made it," <<he>> says, softer than <<his>> usual tone. "Rough week, or are we keeping things light tonight?"
     <<elseif C.npc.Wren.lust gte 50>>
@@ -405,7 +450,7 @@
       "Thought you'd show," <<he>> says, resting an arm along the back of the bench behind you. "What's the mood tonight?"
     <</if>>
     <<if _wren_trust gte 70>>
-      <br><br><<He>> doesn't even bother tucking <<his>> route notes and spare keys out of sight when you sit down.
+      <br><br>Someone beckons from the bar. Wren tells them to come back later, then leaves the deck between you. "Your turn."
     <<elseif _wren_trust lt 35>>
       <br><br>Even so, <<his>> gaze flicks once toward the door, and <<his>> coat pocket stays buttoned tight.
     <</if>>
@@ -416,7 +461,7 @@
     伦恩早就占好了最里头的卡座，空位上搭着的外套等你一坐过去就顺手收了起来。酒馆里人声低低地嗡嗡作响，灯火暖融融的。
     <br><br>
     <<if C.npc.Wren.dom gte 40>>
-      你还没完全坐稳，<<he>>就伸手揽住你的腰，把人往怀里带了带，嘴角噙着一抹从容的笑。“可算来了，”<<he>>低声道，“趁我还没替你做决定，先说说今晚想怎么过？”
+      伦恩在桌上把牌墩齐。“可算来了。来，你切牌，玩什么也你定。”
     <<elseif C.npc.Wren.love gte 45>>
       <<He>>把早就斟好的一杯推到你手边，紧绷了半天的肩线这才松了下来。“能来就好，”<<his>>声音比平时柔和许多，“这周累着了，还是想找点轻松的乐子？”
     <<elseif C.npc.Wren.lust gte 50>>
@@ -425,7 +470,7 @@
       “我就知道你会来，”<<he>>把一条胳膊搭在你身后的椅背上，“今晚想怎么过？”
     <</if>>
     <<if _wren_trust gte 70>>
-      <br><br>你在旁边坐下时，<<he>>甚至懒得把摊在桌角的路线条和备用钥匙往袖子里收。
+      <br><br>吧台有人招手。伦恩让人家晚点再来，把牌放在你们中间。“到你了。”
     <<elseif _wren_trust lt 35>>
       <br><br>即便如此，<<his>>余光还是朝酒馆门边扫了一眼，外套口袋也扣得严严实实。
     <</if>>
@@ -439,7 +484,7 @@
   <<icon 'wren/trust.png'>><<lanLink ['Talk shop with Wren', '和伦恩聊聊最近的差事'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 5>><<npcincr Wren love 2>><<stress -4>><<run _wren?.changeTrust(5)>><</lanLink>><<glove 'Wren'>><<lstress>><br>
 <</if>>
 <<if hasSexStat('promiscuity', 2) and C.npc.Wren.love gte 35 and C.npc.Wren.lust gte 25>>
-  <<loveicon>><<lanLink ['Kiss Wren', '吻伦恩'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 2>><<npcincr Wren love 1>><<npcincr Wren lust 2>><<arousal 200>><</lanLink>><<promiscuous2>><<glove 'Wren'>><<glust 'Wren'>><<garousal>><br>
+  <<loveicon>><<lanLink ['Kiss Wren', '吻伦恩'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 2>><<npcincr Wren love 1>><<npcincr Wren lust 2>><<arousal 200>><</lanLink>><<kissvirginitywarning>><<promiscuous2>><<glove 'Wren'>><<glust 'Wren'>><<garousal>><br>
 <</if>>
 <<icon 'actions/walk.png'>><<lanLink ['Walk along the pier', '去栈桥走走'] 'Deadwood Reblooms Wren Date Together End'>><<set $phase to 3>><<npcincr Wren love 1>><<stress -6>><<tiredness -5>><<run _wren?.changeTrust(3)>><</lanLink>><<glove 'Wren'>><<lstress>><br>
 
@@ -450,12 +495,12 @@
   <<case 1>>
     <<language>>
       <<option 'EN'>>
-        Wren pours from the bottle <<he>> kept under the table and tells you which smugglers got sloppy this week and which fences are paying double. Halfway through, <<he>> pauses to steal a sip from your glass instead of <<his>> own, grinning when you catch <<him>>.
+        Wren pours two drinks. You reach for yours, only to find <<nnpc_him 'Wren'>> already halfway through a sip. "You were taking too long," <<nnpc_he 'Wren'>> says, sliding it back to you.
         <<if _wren?.bountiesDone gte 1>>
           <br><br>"Word is you've been cleaning up a few street errands of your own," <<he>> adds, eyes glinting with approval. "Just don't take a job without checking who's backing the other side."
         <</if>>
       <<option 'CN'>>
-        伦恩从桌下摸出留好的酒瓶给你们倒上，压低声音跟你说起这周哪个走私客露了马脚、哪家销赃的肯出双倍价钱。说到一半，<<he>>偏偏端起你的杯子抿了一口，被你抓包时还冲你笑得理直气壮。
+        伦恩倒了两杯酒。你伸手去拿，才发现自己的那杯已经被喝了一口。“等你好半天了。”伦恩说着把杯子推了回来。
         <<if _wren?.bountiesDone gte 1>>
           <br><br>“听说你最近自己也接了不少街面上的差事，”<<he>>眼神发亮，带着几分赞许，“手脚挺利落，不过接活前记得打听清楚对面是谁的人。”
         <</if>>
@@ -527,18 +572,22 @@
   <<case 5>>
     <<language>>
       <<option 'EN'>>
-        Wren leans in over the table, trading stories of docked crates, bribed watchmen, and narrow escapes.
-        <<if _wren?.workKnown>>
-          When the talk turns to your shared heist, <<his>> smile softens into something genuine. "Still one of the cleanest jobs I've pulled," <<he>> says quietly, clinking <<his>> glass against yours. "Mostly because I knew you had my back."
+        At the next table, someone stops shuffling. Wren waits until the cards start up again.
+        <<if _wren?.state?.dock_receipt is 'returned'>>
+          "Thanks for bringing that slip back. I wanted you to hear it from me that it's settled."
+        <<elseif _wren?.workKnown>>
+          "If something I'm doing crosses one of your jobs, I'll tell you before it gets to you. The rest can wait for another table."
         <<else>>
-          "You've got better instincts than half the runners down at the pier," <<he>> remarks, clinking <<his>> glass against yours. "Next time a quiet crate needs moving, I know who to call first."
+          "I heard you've been taking work at the station. Keep your own copy of whatever they sign. It's surprising how often people forget what they owe when there's only one copy."
         <</if>>
       <<option 'CN'>>
-        伦恩凑近桌面，压低声音跟你聊起码头压仓的货箱、买通的巡夜人和几趟惊险脱身。
-        <<if _wren?.workKnown>>
-          话锋转到你们一起干过的那一票时，<<his>>笑意柔和下来，透出几分真切。“那趟活儿至今算我经手最干净的几桩之一，”<<he>>轻声说着，抬杯碰了碰你的杯沿，“多半是因为我知道你在身后兜着底。”
+        邻桌的洗牌声停了。伦恩等那边重新洗起牌来，才开口。
+        <<if _wren?.state?.dock_receipt is 'returned'>>
+          “谢了，那张单子带得及时。我想亲口跟你说一声，账已经结了。”
+        <<elseif _wren?.workKnown>>
+          “要是我的差事碰上你的，我会赶在事情找上你之前说一声。剩下的，换张桌子再说。”
         <<else>>
-          “你的直觉比码头那半数跑腿的都要准，”<<he>>抬杯碰了碰你的杯沿，“下回再有安静的货要走，我知道先找谁搭手了。”
+          “听说你在警局接过差事。签过的单子记得给自己留一份。纸只有一张的时候，有些人特别容易忘记自己欠了什么。”
         <</if>>
     <</language>>
   <<default>>
@@ -578,7 +627,7 @@
       <<He>> leans close enough to share the warmth of <<his>> coat while you trade a few low words over the water. "I'll see you at the pub when the shift clears," <<he>> says, brushing your knuckles before slipping back into the alley.
     <</if>>
     <<if _wren_trust gte 70>>
-      <br><br>Before heading back, <<he>> murmurs which pier watchman took a bribe tonight so you can steer clear of the noisy gate.
+      <br><br>Wren checks the time. "If I'm late getting back, don't wait up. I know what it's like to learn that from someone else."
     <<elseif _wren_trust lt 35>>
       <br><br>All the while, <<he>> keeps the tarped crates between you and the lantern light, careful not to let a single ship name slip.
     <</if>>
@@ -601,7 +650,7 @@
       <<He>>靠过来分给你半边外套的暖意，压低声音和你在水边聊了几句。“等这阵忙完，酒馆里见。”<<he>>说完轻碰了下你的指节，转身隐进暗巷。
     <</if>>
     <<if _wren_trust gte 70>>
-      <br><br>临走前，<<he>>还顺口跟你提了一嘴今晚哪个泊位的守夜人收了钱，好让你绕开那道闹腾的铁门。
+      <br><br>伦恩看了看时间。“我回来晚了就别等。省得你还要从别人那儿打听，我怎么没回去。”
     <<elseif _wren_trust lt 35>>
       <br><br>自始至终，<<he>>都借着盖油布的货箱挡住灯火，半句船名和货单都没往外漏。
     <</if>>
@@ -624,3 +673,122 @@
 <<glove 'Wren'>><<lstress>><br><br>
 <<endevent>>
 <<getouticon>><<lanLink ['Return to the docks', '返回码头'] 'Docks'>><</lanLink>>
+
+:: Deadwood Reblooms Wren Pub Intimacy
+<<effects>>
+<<set _wren to maplebirch.get('Romance')?.wren>>
+<<set _choice to $phase>><<unset $phase>>
+<<if !_wren?.atBar or !isLoveInterest('Wren') or !['kiss', 'lap', 'expose', 'rest'].includes(_choice)
+    or $DeadwoodReblooms.daily.wren[_choice] or $nextPassage or $nextPassageCheck or $replayScene or $statFreeze or $frozenValues>>
+  <<getouticon>><<lanLink ['Back to the bar', '回酒馆'] 'Smuggler Pub'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<set $DeadwoodReblooms.daily.wren[_choice] to true>>
+<<npc Wren>><<person1>>
+<<if _choice is 'kiss'>>
+  <<npcincr Wren love 1>><<npcincr Wren lust 2>><<arousal 200>><<takeKissVirginity 'Wren' 'loveInterest'>>
+  <<language>>
+    <<option 'EN'>>
+      The booth sits in a pocket of lantern shadow away from the bar. You lean in and catch Wren before <<he>> can shuffle the deck again.
+      <br><br>
+      Wren lets out a low chuckle against your mouth, one hand slipping behind your neck to keep you there a beat longer. "Careful," <<he>> murmurs as <<he>> pulls back with a crooked grin. "Start doing that at the table and I'll forget which cards I marked."
+    <<option 'CN'>>
+      卡座缩在吧台外的灯影暗处。伦恩正要再洗一次牌，你趁隙凑近亲了上去。
+      <br><br>
+      伦恩贴着你的唇低笑了一声，顺势抬手扣住你后颈，多留了片刻才松开。“当心点。”<<he>>唇角还带着那点惯常的坏笑，“老在牌桌边这么来一下，我可要记不住哪几张牌做过记号了。”
+  <</language>><<glove 'Wren'>><<glust 'Wren'>><<garousal>>
+<<elseif _choice is 'lap'>>
+  <<promiscuity3>><<npcincr Wren lust 3>><<arousal 350>>
+  <<language>>
+    <<option 'EN'>>
+      You swing a leg over Wren's lap right there in the dim booth. <<His>> hand catches your hip immediately, thumb sliding beneath the edge of your top while <<his>> eyes flick once towards the crowded room.
+      <br><br>
+      "Bold tonight," Wren murmurs against your collarbone with a slow grin. "Keep wriggling like that and we won't be staying in the booth long."
+    <<option 'CN'>>
+      趁着卡座灯光昏暗，你直接跨坐到伦恩腿上。<<His>>手几乎立刻扣住你腰侧，拇指顺着衣摆边缘往里探了半寸，眼神还顺便扫了一眼外面吵闹的大厅。
+      <br><br>
+      “今晚胆子挺大啊。”伦恩贴着你锁骨低声一笑，“再这么乱蹭，可就不是待在卡座里能解决的事了。”
+  <</language>><<glust 'Wren'>><<garousal>>
+  <<if hasSexStat('promiscuity', 3)>>
+    <br><br><<loveicon 'kiss'>><<lanLink ['Follow Wren into the back room (0:01)', '跟伦恩进后室继续 (0:01)'] 'Deadwood Reblooms Wren Pub Sex'>><<pass 1>><<set $sexstart to 1>><</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning 'Wren' 'kiss'>>
+  <</if>>
+<<elseif _choice is 'expose'>>
+  <<exhibitionism3>><<npcincr Wren lust 3>><<arousal 350>>
+  <<language>>
+    <<option 'EN'>>
+      You lean forward over the table just enough for the lantern light to catch how exposed you are. Wren stops mid-shuffle, a slow whistle escaping <<him>> as <<his>> gaze drops unhurriedly.
+      <br><br>
+      "Walking into a smugglers' pub dressed like that," <<he>> says, tucking a stray edge aside with two fingers. "Either you're looking for trouble, or you wanted me to see first."
+    <<option 'CN'>>
+      你往桌前倾了倾身，刚好让头顶的灯光照清你眼下衣衫不整的模样。伦恩洗牌的手顿在半空，低低吹了声口哨，目光毫不避讳地从上往下打量了一遍。
+      <br><br>
+      “穿成这样往走私者酒馆里钻，”<<he>>用两根手指拨开你滑落的衣角，“要么是想惹事，要么就是专门来让我先过眼的。”
+  <</language>><<glust 'Wren'>><<garousal>>
+  <<if hasSexStat('promiscuity', 3)>>
+    <br><br><<loveicon 'kiss'>><<lanLink ['Follow Wren into the back room (0:01)', '跟伦恩进后室继续 (0:01)'] 'Deadwood Reblooms Wren Pub Sex'>><<pass 1>><<set $sexstart to 1>><</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning 'Wren' 'kiss'>>
+  <</if>>
+<<else>>
+  <<npcincr Wren love 1>><<stress -6>>
+  <<language>>
+    <<option 'EN'>>
+      You slide closer along the bench and rest your head against Wren's shoulder. <<He>> nudges the glass aside with one wrist and lets <<his>> arm settle around you without making a fuss.
+      <br><br>
+      "Don't fall asleep in here," Wren says lightly, though <<his>> fingers stay warm against your sleeve. "Someone'll try to pick your pockets before last call."
+    <<option 'CN'>>
+      你顺着卡座的长椅往里挪了挪，把头靠在伦恩肩上。<<He>>用腕子把酒杯往外推了推，什么也没多说，只顺手揽住你。
+      <br><br>
+      “别真在这儿睡死过去，”伦恩口吻散漫，手指却稳稳搭在你袖口上，“不然打烊前总有人想摸你口袋。”
+  <</language>><<glove 'Wren'>><<lstress>>
+<</if>><br><br>
+<<smuggler_pub_wren>>
+
+
+:: Deadwood Reblooms Wren Pub Sex
+<<set $outside to 0>><<set $location to 'underground'>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>>
+  <<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<npc Wren>><<person1>><<maninit>>
+  <<set $enemytrust += 500>>
+  <<language>>
+    <<option 'EN'>>
+      Wren slips you through the curtain behind the back booth and clicks the latch shut before the noise from the bar can follow. "Right," <<he>> murmurs, crowding you against the dark timber wall with a crooked grin. "Let's finish what you started out there."
+    <<option 'CN'>>
+      伦恩带着你钻进卡座后的布帘，反手扣上门闩，把吧台那头的喧闹全隔在了外头。“行了，”<<he>>勾起唇角把你抵在昏暗的木墙上，“把你刚才在外面挑起的火，就在这儿算清楚吧。”
+  <</language>><br><br>
+<</if>>
+<<effects>><<effectsman>><<man>><<stateman>><br><br><<actionsman>>
+<<if _combatend>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Wren Pub Sex Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Wren Pub Sex'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Wren Pub Sex Finish
+<<set $outside to 0>><<set $location to 'underground'>><<effects>>
+<<if $enemyarousal gte $enemyarousalmax>>
+  <<ejaculation>>
+  <<npcincr Wren love 1>><<npcincr Wren lust -10>>
+  <<language>>
+    <<option 'EN'>>
+      Wren leans against the wall for a moment, catching <<his>> breath with a lazy smirk, then straightens your collar with warm fingers. "Not bad," <<he>> murmurs before unlatching the door. "Try to look decent when we step back out."
+    <<option 'CN'>>
+      伦恩靠在木墙上缓了口气，嘴角带着点散漫的笑意，伸手替你理平微乱的衣领。“不错，”<<he>>在推开门闩前低声道，“出去的时候记得装得像样点。”
+  <</language>><<glove 'Wren'>><<llust 'Wren'>>
+<<elseif $enemyhealth lte 0>>
+  <<language>>
+    <<option 'EN'>>
+      Wren backs off with a surprised laugh and raises both hands. "All right, all right—point taken."
+    <<option 'CN'>>
+      伦恩有些意外地笑了一声，退开半步举起双手。“行行好，算我怕了你。”
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You pull back before things go any further. Wren exhales slowly and straightens <<his>> cuffs. "Fair enough. Another night, then."
+    <<option 'CN'>>
+      你在更进一步之前收了手。伦恩缓缓吐了口气，整理好袖口。“成，那就留到改天吧。”
+  <</language>>
+<</if>>
+<br><br>
+<<clotheson>><<endcombat>>
+<<smuggler_pub_wren>>

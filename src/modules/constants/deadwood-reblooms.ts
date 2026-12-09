@@ -18,11 +18,11 @@ export interface DeadwoodRebloomsState {
     };
     eden: { range?: 'started' | 'done' };
     kylar: { study?: 'notes' | 'words' };
-    mason: { talk?: boolean };
+    mason: { talk?: boolean; kiss?: true; whisper?: true; expose?: true; hold?: true };
     robin: { bird_reaction?: boolean };
     sydney: { reactions: Partial<Record<'library' | 'temple' | 'dorm', boolean>> };
     whitney: { ball?: 'play' | 'score' };
-    wren: { talk?: boolean; flirt?: 1 };
+    wren: { talk?: boolean; flirt?: 1; favour?: true; kiss?: true; lap?: true; expose?: true; rest?: true };
     whale: Partial<Record<'swim' | 'dive' | 'rest' | 'seconds', number>>;
     pregnancy: Record<string, string[]>;
     shrine: {

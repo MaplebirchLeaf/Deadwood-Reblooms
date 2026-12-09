@@ -14,7 +14,7 @@ Expands Whitney's underground brothel rescue, school and park hangouts, Barb Str
 
 **The Barb Street flat**
 
-- **Flat door and music**: Advance Whitney's original home and romance status, then knock when home for new talks. Inside, listen to music once daily (love interests can share an earphone and pick the next song; closer flat options need **<span class="gold">25 affection</span>**).
+- **Flat door and music**: Advance Whitney’s original home and romance events, then knock when Whitney is home. When the game gives you time alone in the room, you can listen to a track together once a day. Love interests can pick the next song.
 - **Breakfast**: After you swap numbers at the park or the flat, Whitney can text you about coming over for toast. Knock on Barb Street between **<span class="blue">07:00 and 09:00 the next morning</span>** and go in for breakfast.
 
 **Banquets and phone flirt**

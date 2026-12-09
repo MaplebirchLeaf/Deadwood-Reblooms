@@ -96,6 +96,46 @@ export default class Wren extends Courtship {
     return !!this.state?.together && !!this.state.followup && C.npc.Wren?.init === 1 && C.npc.Wren.trust >= this.minTrust!;
   }
 
+  public get trust(): number {
+    return C.npc.Wren?.init === 1 ? C.npc.Wren.trust : 0;
+  }
+
+  public trusts(minimum = this.minTrust ?? 60): boolean {
+    return this.ready && this.trust >= minimum;
+  }
+
+  public get settled(): boolean {
+    return !!this.state?.together && this.trust >= 80;
+  }
+
+  public get heatFee(): number {
+    if (this.trust >= 180) return 0;
+    return this.trust >= 100 ? 25000 : 50000;
+  }
+
+  public get stash(): number {
+    return this.trust >= 150 ? 120000 : 50000;
+  }
+
+  public get trouble(): boolean {
+    return V.crime > 0 || (this.core.get('Finance')?.underworld.state.heat ?? 0) > 0;
+  }
+
+  public get canHelp(): boolean {
+    return this.atBar && this.trusts() && this.trouble && !V.DeadwoodReblooms.daily.wren.favour && V.money >= this.heatFee;
+  }
+
+  public help(): number | undefined {
+    if (!this.canHelp) return;
+    const fee = this.heatFee;
+    V.DeadwoodReblooms.daily.wren.favour = true;
+    const underworld = this.core.get('Finance')?.underworld;
+    if (underworld && underworld.state.heat > 0) underworld.changeHeat(-25);
+    if (fee) this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-fee}>>`);
+    if (V.crime > 0) this.core.SugarCube.Wikifier.wikifyEval('<<crimeDown 500>>');
+    return fee;
+  }
+
   public preference(type: string): 'favourite' | 'beef_wellington' | 'alcohol' | 'sweet' | 'spicy' | 'drink' | 'ordinary' {
     if (type === 'sausage_roll') return 'favourite';
     if (type === 'beef_wellington') return 'beef_wellington';

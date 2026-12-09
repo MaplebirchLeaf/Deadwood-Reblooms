@@ -1,0 +1,235 @@
+:: Deadwood Reblooms Whitney Visit Widgets [widget]
+
+<!-- 接在原版敲门页面的开门对白之后，不重复倒钩街的公寓入口。 -->
+<<widget 'deadwood-reblooms-whitney-flats-link'>>
+  <<if _whitney_away or !['dawn', 'day'].includes(Time.dayState) or $NPCList?.[0]?.fullDescription isnot 'Whitney'>><<exit>><</if>>
+  <<deadwood-reblooms-phone-exchange 'Whitney'>>
+  <<if maplebirch.get('Romance')?.whitney.door>>
+    <<socialiseicon>><<lanLink ['Talk with Whitney at the door (0:05)', '与惠特尼在门口聊几句 (0:05)'] 'Deadwood Reblooms Whitney Flats'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-whitney-breakfast'>>
+  <<if maplebirch.get('Romance')?.whitney.meetForBreakfast()>>
+    <<if $whitney_home_stage is 3 and $whitney_home_timer gte 21>>
+      <<lanSwitch 'Whitney catches your eye. “Give me a sec, yeah?”' '惠特尼朝你看了一眼。“等我一下，行吧？”'>>
+    <<else>>
+      <<lanSwitch '“Look at you. Up before nine.” Whitney lets a grin slip. “Guess I’ve got to share now.”' '“哟，九点前就起来了。”惠特尼忍不住笑了一下。“得，这下真得分你一片。”'>>
+    <</if>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-whitney-links'>>
+  <<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
+  <<if _whitney_mod?.park>>
+    <<set _park_label to $whitneyromance is 1 ? ['Sit by the fountain with Whitney (0:15)', '陪惠特尼在喷泉边坐坐 (0:15)'] : ['Approach Whitney by the fountain (0:15)', '走到喷泉边的惠特尼跟前 (0:15)']>>
+    <<socialiseicon>><<lanLink _park_label 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
+  <<elseif _whitney_mod?.room and $Romance.whitney.music_day isnot Time.days>>
+    <<icon 'whitney/music-player.png'>><<lanLink ["Listen to Whitney's music (0:10)", '听听惠特尼在放什么 (0:10)'] 'Deadwood Reblooms Whitney Music'>><</lanLink>><br>
+    <<if isLoveInterest('Whitney') and C.npc.Whitney.love gte 25 and $Romance.whitney.hang_day isnot Time.days>>
+      <<loveicon>><<lanLink ['Lie down on the bed with Whitney', '和惠特尼一起躺到床上'] 'Whitney Home Hang Masturbation Sex'>><<set $sexstart to 1, $Romance.whitney.hang_day to Time.days>><</lanLink>><<promiscuous3>><<NPCvirginitywarning 'Whitney' 'kiss'>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Whitney Music
+<<set $outside to 0>><<set $location to 'flats'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
+<<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
+<<if !_whitney_mod?.room or $Romance.whitney.music_day is Time.days>>
+  <<lanSwitch 'Whitney puts the earphone away. “Later.”' '惠特尼收起耳机。“回头再听。”'>>
+<<else>>
+  <<pass 10>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $passage isnot 'Deadwood Reblooms Whitney Music'>><<exit>><</if>>
+  <<if !_whitney_mod.room>><<goto 'Deadwood Reblooms Whitney Room'>><<exit>><</if>>
+  <<set $Romance.whitney.music_day to Time.days>>
+  <<npc Whitney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Whitney turns the player down when something bangs in the hall. You wait. Footsteps go past the door and fade down the stairs.
+      <<if $Romance.whitney.rescued and C.npc.Whitney.love gte 25>>“Someone asked where I'd been.” Whitney keeps <<his>> eyes on the player. “Told them to fuck off. Let them keep guessing.”<</if>>
+      <<if C.npc.Whitney.love gte 25>>"There. Now I can hear the bloody song." Whitney untangles the spare earphone and gives you enough room to sit.<<else>>"If you want to hear it, ask." Whitney winds the loose cord round <<his>> finger.<</if>>
+    <<option 'CN'>>
+      楼道里咣当一声，惠特尼把音量调低。你们等了一会儿，脚步声经过门口，顺着楼梯下去了。
+      <<if $Romance.whitney.rescued and C.npc.Whitney.love gte 25>>“有人问我那几天去哪儿了。”惠特尼盯着播放器。“我叫他们滚。爱怎么猜怎么猜。”<</if>>
+      <<if C.npc.Whitney.love gte 25>>“这下总算听得清了。”惠特尼把另一只耳机从缠住的线里解出来，往床里挪了挪。<<else>>“想听就开口。”惠特尼把垂下来的耳机线绕在指头上。<</if>>
+  <</language>><br><br>
+  <<deadwood-reblooms-phone-exchange 'Whitney'>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask Whitney what song this is', '问惠特尼这是什么歌'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-ask'>><</lanLink>><br>
+  <<icon 'whitney/earbuds.png'>><<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>><br>
+  <<if isLoveInterest('Whitney')>>
+    <<icon 'whitney/music-player.png'>><<lanLink ['Can I pick the next one?', '下一首我来挑？'] 'Deadwood Reblooms Whitney Music Answer'>>
+      <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-pick'>><</if>>
+    <</lanLink>>
+    <<if hasSexStat('promiscuity', 2)>>
+      <br><<loveicon>><<lanLink ["Climb into Whitney's lap while the track plays", '趁着歌还在放，坐到惠特尼腿上'] 'Deadwood Reblooms Whitney Music Answer'>>
+        <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-lap'>><</if>>
+      <</lanLink>><<promiscuous2>>
+    <</if>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['End the conversation', '结束交谈'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Music Answer
+<<set _whitney_music_choice to ['whitney-music-ask', 'whitney-music-wait', 'whitney-music-pick', 'whitney-music-lap'].includes($phase) ? $phase : null>>
+<<if _whitney_music_choice>><<unset $phase>><</if>>
+<<set $outside to 0>><<set $location to 'flats'>><<effects>>
+<<if _whitney_music_choice and maplebirch.get('Romance')?.whitney.room and $Romance.whitney.music_day is Time.days
+  and (!['whitney-music-pick', 'whitney-music-lap'].includes(_whitney_music_choice) or isLoveInterest('Whitney'))
+  and (_whitney_music_choice isnot 'whitney-music-lap' or hasSexStat('promiscuity', 2))>>
+  <<npc Whitney>><<person1>>
+  <<if _whitney_music_choice is 'whitney-music-wait'>>
+    <<language>>
+      <<option 'EN'>>
+        Whitney drops the earphone into your hand. "Just this one. I want to see if you know the chorus."
+        <<if C.npc.Whitney.love gte 25>>The first time round, you miss it. Whitney nudges your knee when it comes round again, and stays close when you get it right.<<elseif C.npc.Whitney.dom gte 15>>Whitney watches you fumble the words. "That's awful. Go on, do it again."<</if>>
+      <<option 'CN'>>
+        惠特尼把耳机搁在你手心。“就这一首。我看你会不会唱副歌。”
+        <<if C.npc.Whitney.love gte 25>>头一遍你没跟上。副歌再响起来时，惠特尼碰了碰你的膝盖。你这次没唱错，<<he>>也没挪开。<<elseif C.npc.Whitney.dom gte 15>>惠特尼看你唱错了词。“难听死了。来，再唱一遍。”<</if>>
+    <</language>>
+    <<npcincr Whitney love 1>><<glove>><<stress -1>><<lstress>>
+  <<elseif _whitney_music_choice is 'whitney-music-pick'>>
+    <<language>>
+      <<option 'EN'>>
+        "You get one. If it's shit, I'm skipping it." Whitney keeps the player in <<his>> hand while you tell <<him>> what to put on.
+        <br><br>
+        Whitney puts <<his>> thumb on the button halfway through the intro. The drums come in. <<He>> leaves it alone.
+        <<if C.npc.Whitney.love gte 25>>"What was the band's name?" <<he>> asks when it ends. "Just the name. I didn't say put it on again."<<else>>"My turn." <<He>> takes back the earbud.<</if>>
+      <<option 'CN'>>
+        “就一首。难听我就切。”惠特尼拿着播放器，等你报歌名。
+        <br><br>
+        前奏还没完，惠特尼的拇指就搭上了切歌键。鼓一响，<<he>>又把手挪开了。
+        <<if C.npc.Whitney.love gte 25>>“那乐队叫什么来着？”歌放完，<<he>>才问。“说名字就行，没让你再放一遍。”<<else>>“轮到我了。”<<He>>把耳机拿回去。<</if>>
+    <</language>>
+  <<elseif _whitney_music_choice is 'whitney-music-lap'>>
+    <<language>>
+      <<option 'EN'>>
+        You step across and settle yourself straight onto Whitney's lap while the music keeps thumping through the loose earbud. Whitney huffs a sharp breath as <<his>> hands immediately catch your hips, pulling you down flush against <<him>>.
+        <br><br>
+        "Took you long enough," <<he>> mutters, sliding <<his>> palms under your shirt to trace the curve of your waist while the bass vibrates between you. <<He>> watches your face through half-lidded eyes, waiting to see how close you'll press.
+        <<if $speech_attitude is 'meek'>>
+          You let out a soft breath and rest your forehead against Whitney's collarbone, letting <<his>> hands hold you in place.
+        <<elseif $speech_attitude is 'bratty'>>
+          You brace a hand on Whitney's shoulder and rock your hips down deliberately, daring <<him>> to do something about it.
+        <<else>>
+          You lean in close enough to share the beat leaking from the earbud, matching <<his>> gaze without flinching.
+        <</if>>
+        <<if $worn.genitals.type.includes('chastity')>>
+          <br><br>
+          <<if $worn.genitals.origin is 'Whitney'>>
+            When your hips settle against <<his>>, Whitney feels the hard frame of the chastity belt <<he>> locked onto you. A slow, smug grin spreads across <<his>> face as <<he>> taps a knuckle lightly against the metal. "Good. Still wearing it like a good <<bitch>>," <<he>> murmurs, clearly pleased that nobody else gets a look.
+          <<else>>
+            When your hips press down, Whitney's hand catches on the rigid edge of your chastity belt. <<His>> brow furrows and <<he>> gives the frame an irritated tug. "Who the hell put this on you?" <<he>> growls, <<his>> thumb grinding against your hipbone. "You're mine to mess with, not some lock's."
+          <</if>>
+        <</if>>
+        <<if C.npc.Whitney.lust gte 60>><<His>> grip tightens enough to bruise, dragging you flush against <<his>> hips until <<his>> breathing turns ragged against your neck.<<elseif C.npc.Whitney.dom gte 15>><<He>> pins your waist down with one hand and tilts your face up with the other, clearly enjoying how little room you have to move.<<elseif C.npc.Whitney.love gte 25>>For all <<his>> rough grip, <<his>> thumb strokes slowly over the skin above your hipbone, <<his>> forehead dropping briefly against your shoulder.<</if>>
+      <<option 'CN'>>
+        耳机里还放着歌，你干脆跨步坐到惠特尼腿上。惠特尼呼吸一沉，双手立刻扣住你的胯，把你严严实实地往下按进怀里。
+        <br><br>
+        “磨蹭这么久。”<<he>>低声说着，掌心顺着衣摆滑进去，贴着你的腰线摩挲，耳机里的鼓点还在两人之间隐隐震着。<<He>>半眯着眼盯住你的脸，看你还敢往<<him>>身上贴多近。
+        <<if $speech_attitude is 'meek'>>
+          你轻轻吐出一口气，把额头抵在惠特尼的锁骨上，任由<<his>>双手把你扣在怀里。
+        <<elseif $speech_attitude is 'bratty'>>
+          你手撑在惠特尼肩上，故意压着胯往下蹭了蹭，挑衅似的看<<he>>敢不敢真做点什么。
+        <<else>>
+          你往前凑近，贴着耳机里漏出的鼓点，平静地迎上<<his>>视线。
+        <</if>>
+        <<if $worn.genitals.type.includes('chastity')>>
+          <br><br>
+          <<if $worn.genitals.origin is 'Whitney'>>
+            你的腰胯刚压下去，惠特尼就隔着衣服摸到了<<he>>亲手给你锁上的贞操带。<<His>>脸上立刻浮起一抹得意又嚣张的笑，指节在冰凉的金属框上轻敲了两下。“不错，还老老实实戴着呢，<<bitch>>。”<<he>>贴近你低声说道，显然很满意除了自己谁也别想碰一下。
+          <<else>>
+            你刚往下贴近，惠特尼的手就硌在了贞操带坚硬的边缘上。<<He>>眉头一拧，烦躁地扯了扯那道硬框。“哪个混蛋给你套上的？”<<he>>低声骂了一句，拇指用力抵住你的胯骨，“能动你的人只有我，轮不到一把破锁拦着。”
+          <</if>>
+        <</if>>
+        <<if C.npc.Whitney.lust gte 60>><<His>>手劲大得几乎要捏出青紫，把你狠狠按向<<his>>胯间，贴在你颈侧的呼吸瞬间乱了节奏。<<elseif C.npc.Whitney.dom gte 15>><<He>>一只手死死按住你的腰，另一只手抬起你的下巴，显然很受用你被困在怀里动弹不得的样子。<<elseif C.npc.Whitney.love gte 25>>尽管手上力道不轻，<<his>>拇指却在你的胯骨上方慢慢摩挲着，额头也在你肩头抵了一瞬。<</if>>
+    <</language>>
+    <<promiscuity2>><<npcincr Whitney lust 4>><<arousal 400>><<glust>><<garousal>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        "You would hate it," Whitney says. <<He>> names the band anyway and lets the next song play for a few seconds.
+        <<if $whitney_home_invite gt 5 and C.npc.Whitney.love gte 30>>
+          "You should know it by now. You're here enough." <<He>> nudges the player out of your reach. "Get your own copy."
+        <<else>>
+          "There. Now stop asking." <<He>> puts the earphone back in, still watching you.
+        <</if>>
+      <<option 'CN'>>
+        “你肯定不喜欢。”惠特尼说着，却还是报出了乐队的名字，让下一首歌放了几秒。
+        <<if $whitney_home_invite gt 5 and C.npc.Whitney.love gte 30>>
+          “来得这么勤，还没听熟？”<<He>>把播放器拨远了些。“想听，自己弄一份。”
+        <<else>>
+          “行了，别再问了。”<<He>>重新戴上耳机，仍看着你。
+        <</if>>
+    <</language>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the room', '返回房间'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Room
+<<set $outside to 0>><<set $location to 'flats'>><<effects>>
+<<if $whitneyromance is 1 and ['active', 'rescued'].includes(C.npc.Whitney.state)>>
+  <<npc Whitney>><<person1>>
+  <<deadwood-reblooms-whitney-pregnancy-link>>
+  <<whitneyOptions>>
+<<else>>
+  <<lanSwitch 'Whitney has gone out.' '惠特尼已经出门了。'>><br><br>
+  <<getouticon>><<lanLink ['Leave the flat', '离开公寓'] 'Barb Street'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Whitney Flats
+<<set $outside to 0>><<set $location to 'flats'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
+<<if !_whitney_mod?.door>>
+  <<lanSwitch 'Whitney has gone back inside.' '惠特尼已经回到屋里。'>><br><br>
+<<else>>
+  <<set _flat_was_dawn to Time.dayState is 'dawn'>>
+  <<pass 5>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $passage isnot 'Deadwood Reblooms Whitney Flats'>><<exit>><</if>>
+  <<if !_whitney_mod.door>><<getouticon>><<lanLink ['Leave', '离开'] 'Barb Street'>><<endevent>><</lanLink>><<exit>><</if>>
+  <<set $Romance.whitney.flats_day to Time.days>>
+  <<run _whitney_mod.reunite()>>
+  <<npc Whitney>><<person1>>
+  <<if $Romance.whitney.rescued>>
+    <<language>>
+      <<option 'EN'>>
+        A door clicks on the landing below. Whitney looks over your shoulder. “If you're coming in, come in. The neighbours already know half my bloody business.”
+      <<option 'CN'>>
+        楼下响了一声门锁。惠特尼往你身后看了眼。“要进就进。这帮邻居知道我半辈子的破事了。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Whitney stays slouched in the doorway, looking you slowly up and down. "You came all this way just to talk?" <<He>> leans <<his>> shoulder against the frame and waits, letting you hear how thin the excuse sounds.
+        <<if $speech_attitude is 'meek'>>
+          You glance down at your shoes and mumble that you just wanted to see <<him>>. Whitney snorts, though <<his>> grip on the doorframe softens.
+        <<elseif $speech_attitude is 'bratty'>>
+          You tilt your chin up and ask if <<he>> has a problem with you showing up unannounced. Whitney's eyes narrow in amusement, a sharp grin crossing <<his>> face.
+        <<else>>
+          You meet <<his>> eyes and shrug, letting <<him>> decide whether to step aside.
+        <</if>>
+        <<if C.npc.Whitney.lust gte 60>><<His>> gaze drops briefly to your mouth before flicking back up, a slow smirk tugging at <<his>> lip.<<elseif C.npc.Whitney.love gte 25>>Still, <<he>> steps back half a pace instead of shutting the door in your face.<<elseif C.npc.Whitney.dom gte 15>><<He>> blocks the doorway with one arm, making you wait for permission to step any closer.<</if>>
+      <<option 'CN'>>
+        惠特尼懒洋洋地倚在门框上，把你从头到脚打量了一遍。“跑这么远过来，就为了说几句话？”<<He>>靠着门框等着，摆明了要让你自己听出这借口有多站不住脚。
+        <<if $speech_attitude is 'meek'>>
+          你低头看着鞋尖，小声说只是想来看看<<him>>。惠特尼嗤笑了一声，搭在门框上的手却松了些力道。
+        <<elseif $speech_attitude is 'bratty'>>
+          你扬起下巴，反问<<he>>是不是不欢迎你突然登门。惠特尼眯起眼，嘴角勾起一抹带着兴味的坏笑。
+        <<else>>
+          你迎上<<his>>视线耸了耸肩，由着<<him>>决定要不要让开。
+        <</if>>
+        <<if C.npc.Whitney.lust gte 60>><<His>>视线在你唇上停了一瞬又抬起来，嘴角勾起一抹意味不明的笑。<<elseif C.npc.Whitney.love gte 25>>话虽如此，<<he>>却往后退了半步，没有直接把门摔在你脸上。<<elseif C.npc.Whitney.dom gte 15>><<He>>一条胳膊横在门框上，摆明了你不开口求，就别想再往前一步。<</if>>
+    <</language>>
+  <</if>>
+  <<npcincr Whitney love 1>><<glove>>
+  <br><br>
+  <<getinicon>>
+  <<if _flat_was_dawn>>
+    <<lanLink ['Ask to come in', '请求进屋'] 'Whitney Home Knock Dawn'>><</lanLink>>
+  <<else>>
+    <<lanLink ['Enter the flat', '走进公寓'] 'Whitney Home Enter'>><</lanLink>>
+  <</if>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Barb Street'>><<endevent>><</lanLink>>
