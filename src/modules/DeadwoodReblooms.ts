@@ -17,6 +17,11 @@ const overlappingMods = {
 } as const;
 
 type OverlappingModule = keyof typeof overlappingMods;
+const retiredPassages = new Map([
+  ['Deadwood Reblooms Farm Projects', 'Farm Upgrades'],
+  ['Deadwood Reblooms Farm Partnership', 'Farm Upgrades'],
+  ['Deadwood Reblooms Transport Repair', 'Deadwood Reblooms Transport Menu']
+]);
 
 class DeadwoodReblooms extends Module {
   static readonly options = {
@@ -80,6 +85,9 @@ class DeadwoodReblooms extends Module {
       const migrated = archive.variables(variables);
       Daily.restore(variables, paths);
       Whitney.restore(variables, moment);
+      if (moment) moment.title = retiredPassages.get(moment.title) ?? moment.title;
+      const passage = retiredPassages.get(variables.passage);
+      if (passage) variables.passage = passage;
       return migrated;
     });
     this.core.dynamic.regTimeEvent('onDay', 'deadwood-reblooms-daily', {

@@ -20,10 +20,14 @@ abstract class Module {
     core.on(':onLoad', save => {
       for (const moment of save.saveObj.state.history) restore(moment.variables, moment);
     });
+    core.on(':passagestart', passage => {
+      if (passage.title !== 'Start2') return;
+      for (const module of modules) if (V[module.key] == null) module.fill(V);
+    });
     core.once(':sugarcube', () => {
       $(document).one(':historyupdate.deadwood-reblooms-restore', () => {
         for (const moment of core.SugarCube.State.history) restore(moment.variables, moment);
-        restore(V);
+        restore(V, core.SugarCube.State.active);
       });
     });
   }

@@ -38,8 +38,7 @@ const destinations = {
   Countryside: [
     ['Orchard', 'Fruit garden', '果圃'],
     ['Orchard Winery', 'Orchard winery', '果园酿酒间'],
-    ['Farm Projects', 'Farm projects', '农场工程'],
-    ['Farm Partnership', 'Farm accounts', '农场合伙账目'],
+    ['Farm Upgrades', 'Farm upgrades and accounts', '农场工程与账目', true],
     ['Remy Estate', 'Remy’s estate', '雷米庄园']
   ],
   Romance: [

@@ -21,10 +21,14 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-agency-return'>>
+  <<getouticon>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-home-exit'>>
   <<set _exit_estate to maplebirch.get('Finance').realEstate>>
   <<set _exit_property to _exit_estate.current>>
-  <<if !_exit_property>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+  <<if !_exit_property>><<deadwood-reblooms-agency-return>><<exit>><</if>>
   <<set _exit_floor to _exit_estate.floorOf(_args[0])>>
   <<set _exit_facility to _exit_estate.facilities.find(facility => facility.id === (_args[0] === 'desk' ? 'study' : _args[0]))>>
   <<set _exit_access to _exit_floor is 1 ? 'sitting' : 'landing'>>
@@ -252,7 +256,7 @@
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _property to _estate.config($Finance.real_estate.furniture_property)>>
 <<if !_property or !_estate.owns(_property.id) or _estate.restoring(_property.id)>>
-  <<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>>
 <</if>>
 <<set _management to _estate.managementFor(_property.id)>>
 <<language>>
@@ -300,7 +304,7 @@
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _property to _estate.current>>
 <<set _facility to _estate.facilities.find(facility => facility.id === 'lounge')>>
-<<if !_facility>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !_facility>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run _estate.enter(_facility.id)>><<effects>>
 <<= lanSwitch(_facility.description.EN, _facility.description.CN)>><br><br>
 <<deadwood-reblooms-room-furniture 'sitting'>>
@@ -316,7 +320,7 @@
 
 :: Deadwood Reblooms Property Lounge Rest
 <<set _rest_estate to maplebirch.get('Finance').realEstate>>
-<<if !_rest_estate.facilities.some(facility => facility.id === 'lounge')>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !_rest_estate.facilities.some(facility => facility.id === 'lounge')>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run _rest_estate.enter('lounge')>><<effects>>
 <<language>>
   <<option 'EN'>>
@@ -335,7 +339,7 @@
 <</capture>>
 
 :: Deadwood Reblooms Property Study Finish
-<<if !maplebirch.get('Finance').realEstate.facilities.some(facility => facility.id === 'study')>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !maplebirch.get('Finance').realEstate.facilities.some(facility => facility.id === 'study')>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run maplebirch.get('Finance').realEstate.enter('desk')>><<effects>>
 <<language>>
   <<option 'EN'>>
@@ -362,7 +366,7 @@
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _property to _estate.current>>
 <<set _facility to _estate.facilities.find(facility => facility.id === 'pool')>>
-<<if !_facility>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !_facility>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run _estate.enter('pool')>><<set $outside to _facility.outdoor ? 1 : 0>><<effects>>
 <<= lanSwitch(_facility.description.EN, _facility.description.CN)>><br><br>
 <<if !_estate.poolOpen>>
@@ -409,7 +413,7 @@
 :: Deadwood Reblooms Property Pool Outfits
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _facility to _estate.facilities.find(facility => facility.id === 'pool')>>
-<<if !_estate.poolOpen>><<lanLink ['Return to the pool', '返回泳池'] 'Deadwood Reblooms Property Pool'>><</lanLink>><<exit>><</if>>
+<<if !_estate.poolOpen>><<getouticon>><<lanLink ['Return to the pool', '返回泳池'] 'Deadwood Reblooms Property Pool'>><</lanLink>><<exit>><</if>>
 <<run _estate.enter('pool')>><<set $outside to _facility.outdoor ? 1 : 0>><<effects>><<run _estate.furniture.openWardrobe()>><<wardrobeSelection true>>
 <<set $storeLocation to 'Deadwood Property Pool'>>
 <<set _swim_options to {}>>
@@ -426,7 +430,7 @@
 <<getouticon>><<lanLink ['Return to the pool', '返回泳池'] 'Deadwood Reblooms Property Pool'>><</lanLink>>
 
 :: Deadwood Reblooms Property Swim
-<<if !maplebirch.get('Finance').realEstate.facilities.some(facility => facility.id === 'pool')>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !maplebirch.get('Finance').realEstate.facilities.some(facility => facility.id === 'pool')>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run maplebirch.get('Finance').realEstate.enter('pool')>><<set $outside to maplebirch.get('Finance').realEstate.facilities.find(facility => facility.id === 'pool').outdoor ? 1 : 0>><<effects>>
 <<language>>
   <<option 'EN'>>
@@ -450,7 +454,7 @@
 :: Deadwood Reblooms Property Garage
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _facility to _estate.facilities.find(facility => facility.id === 'garage')>>
-<<if !_facility>><<lanLink ['Return to the agency', '返回房产中介'] 'Deadwood Reblooms Property Office'>><</lanLink>><<exit>><</if>>
+<<if !_facility>><<deadwood-reblooms-agency-return>><<exit>><</if>>
 <<run _estate.enter(_facility.id)>><<effects>>
 <<= lanSwitch(_facility.description.EN, _facility.description.CN)>><br><br>
 <<language>>

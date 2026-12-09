@@ -4,10 +4,33 @@ import type Orchard from '../Orchard';
 import trade from '../../../assets/countryside/orchard/trade.json';
 
 export default class Market {
+  private static readonly produce = { truffles: 'truffle', eggs: 'chicken_egg', milk: 'bottle_of_milk', cream: 'cream' };
   public readonly haulFee = trade.haul_fee;
   public readonly minutes = trade.delivery_minutes;
 
   public constructor(private readonly orchard: Orchard) {}
+
+  /** 农舍冰箱只存原版余货。出售时按十分钟后仍在冰箱里的数量入账。 */
+  public get surplus(): number {
+    if (V.passage !== 'Farm Stock' || !V.farm?.stock || !this.orchard.partnership.state.agreed) return 0;
+    if (V.farm_stage < 7 || V.farm_attack_timer === undefined || C.npc.Alex.init !== 1 || this.orchard.farmInterrupted) return 0;
+    if (V.nextPassage || V.nextPassageCheck || V.eventforced || V.combat || V.possessed || V.statFreeze || V.replayScene || V.frozenValues) return 0;
+
+    let total = 0;
+    for (const [key, type] of Object.entries(Market.produce)) {
+      const amount = Math.floor(V.farm.stock[key] || 0);
+      if (!amount) continue;
+      const price = setup.foodstuff[type]?.shop?.sell_price;
+      if (!price) return 0;
+      total += amount * price;
+    }
+    return total;
+  }
+
+  public sellSurplus(): void {
+    if (!this.orchard.partnership.receive(this.surplus)) return;
+    for (const key of Object.keys(Market.produce)) V.farm.stock[key] = 0;
+  }
 
   public get available(): boolean {
     return (

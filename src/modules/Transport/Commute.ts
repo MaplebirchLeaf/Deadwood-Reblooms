@@ -32,16 +32,7 @@ export default class Commute {
     const title = this.transport.core.passage.title;
     this.whitney_reunion = title === 'School Leave Whitney' && V.whitneyReunionScene !== undefined;
     if (V.replayScene || V.statFreeze || V.frozenValues) return;
-    if (
-      ![
-        'Deadwood Reblooms Transport Boarding',
-        'Deadwood Reblooms Transport Menu',
-        'Deadwood Reblooms Transport Repair',
-        'Deadwood Reblooms Transport Travel',
-        'Deadwood Reblooms Motor Insurance'
-      ].includes(title)
-    )
-      this.cancel();
+    if (!['Deadwood Reblooms Transport Boarding', 'Deadwood Reblooms Transport Menu', 'Deadwood Reblooms Transport Travel', 'Deadwood Reblooms Motor Insurance'].includes(title)) this.cancel();
   }
 
   public cancel(): void {

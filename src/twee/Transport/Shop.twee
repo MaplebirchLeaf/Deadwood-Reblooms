@@ -95,8 +95,26 @@
   <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-dealer'>>
   <<set _transport to maplebirch.get('Transport'), _shop to _transport.shop>>
   <i><<lanSwitch 'Journey estimates are from Harvest Street to the farmlands, using your current skill and weather.' '参考行程为丰收街至农田，按当前技能与天气估算。'>></i>
-  <div class='deadwood-reblooms-card-grid deadwood-reblooms-transport-catalog'>
-    <<for _model range _shop.models>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-transport-catalog'>>
+    <<set _dealer_models to _shop.models>>
+    <<set _dealer_page to Math.clamp(_dealer_page ?? 0, 0, Math.max(0, _dealer_models.length - 1))>>
+    <<set _model to _dealer_models[_dealer_page]>>
+    <<if _dealer_models.length gt 1>>
+      <nav class='deadwood-reblooms-transport-pager' @aria-label="lanSwitch('Browse vehicles', '浏览车型')">
+        <<if _dealer_page gt 0>>
+          <<lanLink ['Previous', '上一辆']>><<set _dealer_page -= 1>><<run Dynamic.render('deadwood-reblooms-transport-catalog')>><</lanLink>>
+        <<else>>
+          <span class='grey'><<lanSwitch 'Previous' '上一辆'>></span>
+        <</if>>
+        <span><<= _dealer_page + 1>> / <<= _dealer_models.length>></span>
+        <<if _dealer_page lt _dealer_models.length - 1>>
+          <<lanLink ['Next', '下一辆']>><<set _dealer_page += 1>><<run Dynamic.render('deadwood-reblooms-transport-catalog')>><</lanLink>>
+        <<else>>
+          <span class='grey'><<lanSwitch 'Next' '下一辆'>></span>
+        <</if>>
+      </nav>
+    <</if>>
+    <<if _model>>
       <<set _catalog_vehicle to $Transport.vehicles.find(vehicle => vehicle.model === _model.id) ?? null>>
       <<capture _model _catalog_vehicle>>
         <<deadwood-reblooms-transport-vehicle-card _model _catalog_vehicle>>
@@ -118,8 +136,8 @@
           <</if>>
         <</deadwood-reblooms-transport-vehicle-card>>
       <</capture>>
-    <</for>>
-  </div>
+    <</if>>
+  <</deadwood-reblooms-dynamicblock>>
   <<if $Transport.shop is 'bicycle'>>
     <<icon 'transport/service.png'>><<lanLink ['Repairs and collection', '维修与取车'] 'Deadwood Reblooms Transport Service'>>
       <<set $Transport.notice to null>>
@@ -138,7 +156,7 @@
 <<if !_model or !_shop.dealerOpen>>
   <<getouticon>><<lanLink ['Return to the showroom', '返回展厅'] 'Deadwood Reblooms Transport Dealer'>><</lanLink>><br>
 <<else>>
-  <<icon `'transport/' + _model.id + '.png'`>><<= maplebirch.t(_model.name)>><br><br>
+  <<deadwood-reblooms-transport-vehicle-card _model>><</deadwood-reblooms-transport-vehicle-card>>
   <<language>>
     <<option 'EN'>>
       <<if _model.id is 'used_saloon'>>
@@ -177,7 +195,6 @@
         你坐到驾驶座上。店员指给你看几个开关，又打开手套箱，取出车主手册。
       <</if>>
   <</language>><br><br>
-  <<deadwood-reblooms-transport-vehicle-card _model>><</deadwood-reblooms-transport-vehicle-card>>
   <<if _model.kind isnot 'bicycle'>>
     <<language>>
       <<option 'EN'>>

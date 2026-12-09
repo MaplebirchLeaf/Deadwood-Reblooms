@@ -1,4 +1,5 @@
 import OrchardView from './Orchard/View';
+import projects from '../../assets/countryside/orchard/projects.json';
 import { orchard_sites } from '../../modules/Countryside/Orchard/Species';
 import type { OrchardSite } from '../../modules/constants/countryside';
 
@@ -6,14 +7,15 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   const stallStock = (key: string) => `maplebirch.get('Countryside').inventory.available(${key})`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-farm-upgrades', passage: 'Farm Upgrades' },
-    { widget: 'deadwood-reblooms-farm-partnership-link', passage: ['Farm Upgrades', 'Farm Stock'] },
+    { widget: 'deadwood-reblooms-farm-projects-next', passage: projects.map(project => project.passage) },
     { widget: 'deadwood-reblooms-alex-gift-response', passage: 'Alex Gifts' },
     { widget: 'deadwood-reblooms-orchard-freight-links', passage: ['Docks', 'Deadwood Reblooms Transport Menu'] }
   );
 
   maplebirch.tool.addTo(
     'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-farm-upgrades'], passage: 'Farm Upgrades' },
+    { widget: [-1, 'deadwood-reblooms-farm-surplus'], passage: 'Farm Stock' },
     { widget: 'deadwood-reblooms-alex-break-link', passage: ['Farm Cottage', 'Farm Rest'] },
     { widget: [-1, 'deadwood-reblooms-orchard-staff-link'], passage: 'Farm Still' },
     { widget: [-1, 'deadwood-reblooms-orchard-worker-recruitment'], passage: 'Pub' },

@@ -50,6 +50,7 @@ There are also logs by the plots outside Eden's cabin and by the stream at the w
 
 **Alex and daily life**
 
+- **Farm partnership**: Ask Alex about going halves during paperwork. Once you’re partners, you can check the books at the desk and sell surplus produce from the cottage fridge. The proceeds go to the farm.
 - **Numbers and calls**: Swap numbers at the orchard, after the farm kiss, or while cuddling at the desk <span class="pink">as partners</span>. Visit the cottage if Alex says "I've just sat down", and answer calls for order drop-offs and dock receipts.
 - **Farm activities**: Tour, rest, share an apple or ask for daily clearing, watering or harvesting help during daytime paperwork.
 - **Food and rides**: Gift cooked dishes upstairs in 5 minutes, or ride out once daily at <span class="pink">60+ affection</span> in dry weather.
