@@ -1,7 +1,7 @@
 import propertiesSource from '@/assets/finance/property/properties.yaml';
 
 type PropertyId = string;
-export type LocalizedText = { EN: string; CN: string };
+import { localized, type LocalizedText } from '../../DeadwoodReblooms/Dialogue';
 
 // YAML 是房源的唯一静态来源。价格和租金均以便士计，rooms 的数字是楼层编号。
 interface PropertyFloor {
@@ -68,7 +68,6 @@ export default class PropertyCatalog {
     const data = core.yaml.load(propertiesSource);
     if (!Array.isArray(data)) throw new Error('Real estate config must be an array.');
     const ids = new Set<string>();
-    const localized = (value: LocalizedText | undefined): boolean => typeof value?.EN === 'string' && value.EN.length > 0 && typeof value.CN === 'string' && value.CN.length > 0;
     const properties = data.map((item, index) => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`Real estate property #${index + 1} is invalid.`);
       const property = item as Partial<Property>;

@@ -3,7 +3,6 @@ type RandomState = ReturnType<typeof maplebirch.tool.rand.create>['state'];
 
 // 模块本体 DeadwoodReblooms 的存档结构，对应 V.DeadwoodReblooms。
 export interface DeadwoodRebloomsState {
-  /** 最近一次展示吊坠及回应，供当天重绘与后续相处读取。 */
   locket: Record<string, { last_day: number; photo: string; familiar: boolean; choice: '' | 'affection' | 'explain' | 'reassure' | 'private' }>;
   daily: {
     blueberries?: { amount: number; seeds: boolean };
@@ -33,12 +32,8 @@ export interface DeadwoodRebloomsState {
       shopping: '' | 'basket' | 'biscuits';
     };
   };
-  /** 本模组的玩法随机序列，随存档与历史节点保存。 */
   rand: RandomState;
-  /** 贝利房租债务，单位便士。与房贷分开计息，由每周房租事件单独结算。 */
   bailey_rent_debt: number;
-  /** 衣柜界面搜索框的内容，仅用于恢复上次输入的筛选词。 */
   wardrobe_search: string;
-  /** 提示面板上次停留的标签页名称。 */
   active_tab: string;
 }

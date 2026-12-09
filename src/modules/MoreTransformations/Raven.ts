@@ -1,5 +1,6 @@
 import Random from '../DeadwoodReblooms/Random';
 import message from '@/assets/transformations/raven.yaml';
+import loadShrineTalk from './ShrineTalk';
 import Transformation, { type TransformationOption } from './Transformation';
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
@@ -10,6 +11,8 @@ const WINGS = [
 ] as const;
 
 class Raven extends Transformation {
+  public readonly topics = loadShrineTalk(maplebirch);
+
   constructor() {
     super(
       'raven',

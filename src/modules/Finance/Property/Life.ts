@@ -1,4 +1,5 @@
 import wineryTerms from '../../../assets/countryside/orchard/winery.json';
+import DailyEvents from './DailyEvents';
 import type RealEstate from './RealEstate';
 import type { ResidentProfile } from './Residents/Profiles';
 import type { StaffRole } from './Staff';
@@ -30,11 +31,8 @@ export interface PropertyLifeState {
     floor: number;
     at?: number;
     followup?: 'talk' | 'close';
-    /** 酒局前戏分层：0 未开始，1 已坐到一起，2 已有肢体接触，可转入卧室。 */
     stage?: number;
-    /** 第二层由玩家选的那条路：嘴或手。 */
     tone?: 'mouth' | 'hands';
-    /** 家中对戏的分工与当日陪伴收益，学校演员计数仍由原版维护。 */
     cast?: { name: string; role: string; first: boolean }[];
   } | null;
   daily_day: number;
@@ -68,10 +66,14 @@ const wines: { key: string; name: readonly string[]; drunk: number; recipe?: Win
 
 /** 保存居家活动与当天机会，原版食物、技能与时间由点击回调结算。 */
 export default class PropertyLife {
+  public readonly events: DailyEvents;
+
   public constructor(
     private readonly estate: RealEstate,
     private readonly core: typeof maplebirch
-  ) {}
+  ) {
+    this.events = new DailyEvents(core);
+  }
 
   private get state(): PropertyLifeState {
     return V.Finance.real_estate.life;
@@ -159,7 +161,7 @@ export default class PropertyLife {
       day: this.state.daily_day,
       property: property.id,
       kind,
-      variant: kind === 'house' ? pick(0, 4) : pick(0, 2),
+      variant: pick(0, (kind === 'house' ? this.events.house.length : kind === 'resident' ? this.events.variants : 3) - 1),
       partner: kind === 'resident' ? residents[pick(0, residents.length - 1)].id : null,
       role: kind === 'staff' ? roles[pick(0, roles.length - 1)] : null,
       choice: null

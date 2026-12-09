@@ -1,5 +1,6 @@
 import source from '@/assets/finance/property/residents.yaml';
-import type { LocalizedText, Property } from '../Catalog';
+import { localized, type LocalizedText } from '../../../DeadwoodReblooms/Dialogue';
+import type { Property } from '../Catalog';
 
 interface Activity {
   label: LocalizedText;
@@ -7,6 +8,8 @@ interface Activity {
   fond: LocalizedText;
   flirt?: LocalizedText & { label: LocalizedText };
   guarded?: LocalizedText;
+  tease?: LocalizedText;
+  expose?: LocalizedText;
   moments?: LocalizedText[];
   affection?: { fond: number; close: number; flirt?: number };
 }
@@ -48,7 +51,6 @@ export default class Profiles {
     const data = core.yaml.load(source);
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Property residents must be keyed by NPC name.');
     const homes = new Set(properties.map(property => property.id));
-    const localized = (value: LocalizedText | undefined): boolean => typeof value?.EN === 'string' && value.EN.length > 0 && typeof value.CN === 'string' && value.CN.length > 0;
     for (const [id, entry] of Object.entries(data)) {
       const profile = entry as (Partial<ResidentProfile> & { visit?: RuralResidentProfile['visit'] }) | null;
       const activity = profile?.activity;
@@ -57,7 +59,7 @@ export default class Profiles {
       }
       if (
         (activity.flirt && !localized(activity.flirt.label)) ||
-        [activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line)) ||
+        [activity.flirt, activity.guarded, activity.tease, activity.expose].some(line => line !== undefined && !localized(line)) ||
         (activity.moments && (!Array.isArray(activity.moments) || !activity.moments.length || !activity.moments.every(localized)))
       ) {
         throw new Error(`Property resident ${id} has an incomplete dialogue variant.`);

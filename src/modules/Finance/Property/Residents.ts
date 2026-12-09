@@ -1,5 +1,6 @@
 import Wren from '../../Romance/Wren';
-import type { LocalizedText, Property } from './Catalog';
+import type { Property } from './Catalog';
+import type { LocalizedText } from '../../DeadwoodReblooms/Dialogue';
 import type RealEstate from './RealEstate';
 import Profiles, { type HouseholdProfile, type NightDialogue, type ResidentProfile } from './Residents/Profiles';
 

@@ -1,5 +1,5 @@
 import data from '../../../assets/finance/property/gardens.json';
-import type { LocalizedText } from './Catalog';
+import type { LocalizedText } from '../../DeadwoodReblooms/Dialogue';
 import type { Season } from '../../Countryside/Beds';
 
 type PropertyWith<Feature extends PropertyKey> = {
