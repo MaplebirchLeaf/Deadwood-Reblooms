@@ -18,8 +18,8 @@
   <<else>>
     <<lanSwitch 'A deckhand hangs a line of freshly washed signal flags along the rail. Beyond them, people on Mer Pier look small enough to pick up.' '水手把洗好的信号旗一面面搭上栏杆。越过旗子望下去，梅尔码头上的行人小得像能用手拈起来。'>>
   <</if>>
-  <<set _comp to _sea.companion>>
-  <<if _comp>>
+  <<set _guests to _sea.companions, _comp to _guests[0]>>
+  <<if _guests.length is 1>>
     <br><br>
     <<language>>
       <<option 'EN'>>
@@ -39,21 +39,50 @@
           <<print _sea.npcLabel(_comp, true)>>在舷梯旁的白色柚木甲板上慢慢走着，回头望了眼梅尔码头，眼里带着几分笑意。
         <</if>>
     <</language>>
+  <<elseif _guests.length gt 1>>
+    <br><br>
+    <<set _comp_names_en to _guests.join(', '), _comp_names_cn to _guests.map(name => _sea.npcLabel(name, true)).join('、')>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _sea.sailInSight>>
+          <<print _comp_names_en>> gather along the brass rail beside you, watching the other hull draw closer across the water.
+        <<elseif _sea.cruise>>
+          <<print _comp_names_en>> are spread out along the white teak deck—some leaning on the brass rail in the salt wind, others talking near the ballroom doors.
+        <<else>>
+          <<print _comp_names_en>> are aboard near the gangway, looking over the harbour while the deckhands finish checking the lines.
+        <</if>>
+      <<option 'CN'>>
+        <<if _sea.sailInSight>>
+          <<print _comp_names_cn>>都聚到了你身侧的黄铜栏杆旁，望着海面那边逐渐靠近的船影。
+        <<elseif _sea.cruise>>
+          <<print _comp_names_cn>>散落在白色的柚木甲板上——有的迎着海风靠在栏杆边，有的在舞厅门前低声说着话。
+        <<else>>
+          <<print _comp_names_cn>>已经登船站在舷梯附近，趁水手收拾缆绳的工夫打量着码头与海面。
+        <</if>>
+    <</language>>
   <</if>><br><br>
   <<if !_sea.cruise and _sea.availableCompanions.length>>
-    <<lanSwitch 'Invite a companion aboard:' '邀恋人登船同行：'>><br>
+    <<lanSwitch 'Companions aboard' '同行恋人'>> <span class='teal'><<= _guests.length + '/' + _sea.seats>></span><br>
     <<for _cand range _sea.availableCompanions>>
       <<capture _cand>>
-        <<socialiseicon 'ask'>><<lanLink `lanSwitch(_cand, _sea.npcLabel(_cand, true))` 'Deadwood Reblooms Liner Deck'>>
-          <<run _sea.inviteCompanion(_cand)>>
-        <</lanLink>>
-        <<if _comp is _cand>> <span class='green'><<lanSwitch '(aboard)' '（已在船上）'>></span><</if>><br>
+        <<set _aboard to _guests.includes(_cand), _conflict to _sea.conflict(_cand, _guests)>>
+        <<if _aboard>>
+          <<icon 'transport/passenger-luggage.png'>><<lanLink `['See ' + _cand + ' ashore', '送' + _sea.npcLabel(_cand, true) + '下船']` 'Deadwood Reblooms Liner Deck'>><<run _sea.invite(_cand)>><</lanLink>><br>
+        <<elseif _conflict>>
+          <<icon 'transport/boarding-pass.png'>><span class='grey'><<= lanSwitch(_cand + ' (won\'t board with ' + _conflict + ')', _sea.npcLabel(_cand, true) + '（不愿与' + _sea.npcLabel(_conflict, true) + '同船）')>></span><br>
+        <<elseif _guests.length gte _sea.seats>>
+          <<icon 'transport/boarding-pass.png'>><span class='grey'><<= lanSwitch(_cand, _sea.npcLabel(_cand, true))>></span><br>
+        <<else>>
+          <<icon 'transport/boarding-pass.png'>><<lanLink `lanSwitch('Invite ' + _cand, '邀 ' + _sea.npcLabel(_cand, true) + ' 登船')` 'Deadwood Reblooms Liner Deck'>>
+            <<run _sea.invite(_cand)>>
+          <</lanLink>><br>
+        <</if>>
       <</capture>>
     <</for>><br>
   <</if>>
   <<if _sea.minutesToBay gt 0>>
     <<set _minutes to _sea.minutesToBay>>
-    <<icon 'transport/private-liner.png'>><<lanLink `lanSwitch('Watch from the bow', '在船头看海') + ' ' + printTime(_minutes, true)`>>
+    <<icon 'transport/bow-rail.png'>><<lanLink `lanSwitch('Watch from the bow', '在船头看海') + ' ' + printTime(_minutes, true)`>>
       <<if _sea.minutesToBay gt 0>><<pass `_sea.minutesToBay`>><</if>>
       <<goto 'Deadwood Reblooms Liner Deck'>>
     <</lanLink>><br>
@@ -75,7 +104,7 @@
   <<dynamic 'deadwood-reblooms-sea-fishing-link' 'deadwood-reblooms-sea-fishing-link'>>
   <<icon 'transport/liner-bridge.png'>><<lanLink ['Go up to the bridge', '上驾驶台'] 'Deadwood Reblooms Liner Bridge'>><</lanLink>><br>
   <<kitchenicon 'stove'>><<lanLink ['Galley', '船上厨房'] 'Deadwood Reblooms Liner Galley'>><</lanLink>><br>
-  <<dancestudioicon>><<lanLink ['Ballroom', '舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>><br>
+  <<icon 'transport/ballroom.png'>><<lanLink ['Ballroom', '舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>><br>
   <<icon 'property/pool-indoor.png'>><<lanLink ['Swimming pool', '泳池'] 'Deadwood Reblooms Liner Pool'>><</lanLink>><br>
   <<birdicon 'telescope'>><<lanLink ['Observation deck', '观景甲板'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>><br>
   <<bedroomicon>><<lanLink ['Go to your cabin', '去你的客舱'] 'Deadwood Reblooms Liner Cabin'>><</lanLink>><br>

@@ -1,6 +1,10 @@
 import type Sea from '../Sea';
 
+type Party = 'salon' | 'gala';
+
 export default class Facilities {
+  public readonly galaPrice = 50000;
+
   public constructor(private readonly sea: Sea) {}
 
   public get open(): boolean {
@@ -26,6 +30,20 @@ export default class Facilities {
   public swim(): boolean {
     if (!this.canSwim) return false;
     this.sea.markDaily('pool');
+    return true;
+  }
+
+  public get evening(): boolean {
+    return this.open && this.sea.canDoDaily('ballroom_salon') && (Time.hour >= 17 || Time.hour < 2);
+  }
+
+  public get canGala(): boolean {
+    return this.evening && V.money >= this.galaPrice && (!!this.sea.cruise || this.sea.companions.length >= 2);
+  }
+
+  public party(kind: Party): boolean {
+    if (kind === 'gala' ? !this.canGala : !this.evening) return false;
+    this.sea.markDaily('ballroom_salon');
     return true;
   }
 

@@ -4,6 +4,7 @@ import Module from './Module';
 import V2 from '../migrations/V2';
 import Daily from '../migrations/Daily';
 import Whitney from '../migrations/Whitney';
+import Transport from '../migrations/Transport';
 import Guide from './DeadwoodReblooms/Guide';
 import BaileyRent from './DeadwoodReblooms/BaileyRent';
 
@@ -85,6 +86,7 @@ class DeadwoodReblooms extends Module {
       const migrated = archive.variables(variables);
       Daily.restore(variables, paths);
       Whitney.restore(variables, moment);
+      Transport.restore(variables);
       if (moment) moment.title = retiredPassages.get(moment.title) ?? moment.title;
       const passage = retiredPassages.get(variables.passage);
       if (passage) variables.passage = passage;

@@ -28,10 +28,9 @@ export interface SeaState {
           action: 'smuggler_signal' | 'smuggler_watch' | 'merchant_salute' | 'merchant_news' | 'zephyr_toast' | 'zephyr_rumor';
           instinct?: true;
         };
-        companion?: string;
       };
   zephyr_meeting?: 'hailed' | 'owner';
-  liner_companion?: string;
+  liner_companions: string[];
   daily?: Record<string, number>;
   voyage: {
     vessel: Vessel;
@@ -64,6 +63,7 @@ export default class Sea {
   public readonly linerPrice = prices.liner;
   public readonly courses = courses;
   public readonly facilities = new Facilities(this);
+  public readonly seats = 6;
 
   constructor(private readonly transport: Transport) {}
 
@@ -158,17 +158,26 @@ export default class Sea {
     return candidates.filter(name => this.isCompanionAvailable(name));
   }
 
-  public get companion(): string | undefined {
-    if (!this.state.liner) return;
-    const name = this.cruise?.companion ?? this.state.liner_companion;
-    if (!name || !this.isCompanionAvailable(name)) return;
-    return name;
+  public get companions(): string[] {
+    if (!this.state.liner) return [];
+    return this.state.liner_companions.filter(name => this.isCompanionAvailable(name));
   }
 
-  public inviteCompanion(name: string): boolean {
+  public get companion(): string | undefined {
+    return this.companions[0];
+  }
+
+  public conflict(name: string, list = this.companions): string | undefined {
+    if (name === 'Whitney') return list.find(guest => guest === 'Robin' || guest === 'Kylar');
+    if ((name === 'Robin' || name === 'Kylar') && list.includes('Whitney')) return 'Whitney';
+  }
+
+  public invite(name: string): boolean {
     if (this.state.liner !== 'Mer Pier' || !this.open || !this.availableCompanions.includes(name)) return false;
-    if (this.state.liner_companion === name) delete this.state.liner_companion;
-    else this.state.liner_companion = name;
+    const guests = this.companions;
+    if (guests.includes(name)) this.state.liner_companions = guests.filter(guest => guest !== name);
+    else if (guests.length < this.seats && !this.conflict(name, guests)) this.state.liner_companions = [...guests, name];
+    else return false;
     return true;
   }
 
@@ -243,8 +252,8 @@ export default class Sea {
     if (this.transport.core.passage.title !== 'Deadwood Reblooms Liner Bridge' || this.state.liner !== 'Mer Pier' || !this.open || !this.calm || !Object.hasOwn(courses, course)) return false;
     const { cost, minutes } = courses[course];
     if (!this.pay(cost)) return false;
-    const companion = this.state.liner_companion && this.isCompanionAvailable(this.state.liner_companion) ? this.state.liner_companion : undefined;
-    this.state.liner = { course, due: Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute, ...(companion ? { companion } : {}) };
+    this.state.liner_companions = this.companions;
+    this.state.liner = { course, due: Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute };
     if (course === 'bay') {
       if (!V.pirate_journey && Random.current.roll(1, 3) === 1) {
         this.state.liner.zephyr = 'sail';
@@ -276,6 +285,6 @@ export default class Sea {
     }
     if (sea.voyage && !['Deadwood Reblooms Sea Crossing', 'Deadwood Reblooms Sea Landing', seaFishing.passage].includes(passage)) sea.voyage = null;
     if (sea.liner && typeof sea.liner === 'object' && Time.date.timeStamp >= sea.liner.due) sea.liner = 'Mer Pier';
-    if (sea.liner_companion && !passage.startsWith('Deadwood Reblooms Liner') && passage !== seaFishing.passage) delete sea.liner_companion;
+    if (sea.liner_companions.length && !passage.startsWith('Deadwood Reblooms Liner') && passage !== seaFishing.passage) sea.liner_companions = [];
   }
 }

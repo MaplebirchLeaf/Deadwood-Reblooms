@@ -63,24 +63,51 @@
 :: Deadwood Reblooms Liner Ballroom [deadwood-reblooms-liner-interior]
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
-  <<set _comp to _sea.companion>>
+  <<set _guests to _sea.companions, _facilities to _sea.facilities>>
   <<lanSwitch 'Someone has pushed the chairs against the wall. Beside the record player lies a waltz in a paper sleeve, worn through at one corner.' '椅子都靠墙摆着，留出中间一块木地板。唱机旁有张圆舞曲唱片，纸套的一角已经磨穿了。'>><br><br>
   <<if $tiredness lt C.tiredness.max>>
     <<icon 'transport/waltz-record.png'>><<lanLink ['Put on the waltz and practise (0:20)', '放张唱片，练会儿舞 (0:20)'] 'Deadwood Reblooms Liner Waltz'>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<gdanceskill>><<gtiredness>><br>
-    <<if _comp>>
-      <<loveicon>><<lanLink `['Invite ' + _comp + ' to waltz (0:20)', '邀' + _sea.npcLabel(_comp, true) + '跳一曲华尔兹 (0:20)']` 'Deadwood Reblooms Liner Companion Waltz'>>
-        <<danceskill 1>><<tiredness 5>><<stress -3>><<pass 20>>
-        <<if _sea.canDoDaily('ballroom_waltz_' + _comp)>>
-          <<run _sea.markDaily('ballroom_waltz_' + _comp)>>
-          <<npcincr _comp love 2>>
-        <</if>>
-      <</lanLink>><<gdanceskill>><<lstress>><<if _sea.canDoDaily('ballroom_waltz_' + _comp)>><<gglove _comp>><</if>><br>
-    <</if>>
+    <<for _dance_guest range _guests>>
+      <<capture _dance_guest>>
+        <<icon 'transport/waltz-shoes.png'>><<lanLink `['Invite ' + _dance_guest + ' to waltz (0:20)', '邀' + _sea.npcLabel(_dance_guest, true) + '跳华尔兹 (0:20)']`>>
+          <<if _sea.free and _sea.companions.includes(_dance_guest) and $tiredness lt C.tiredness.max>>
+            <<danceskill 1>><<tiredness 5>><<stress -3>><<pass 20>>
+            <<if !$nextPassage and !$nextPassageCheck and $passage is 'Deadwood Reblooms Liner Ballroom'>>
+              <<set $phase to _dance_guest>>
+              <<if _sea.canDoDaily('ballroom_waltz_' + _dance_guest)>>
+                <<run _sea.markDaily('ballroom_waltz_' + _dance_guest)>><<npcincr _dance_guest love 2>>
+              <</if>>
+              <<goto 'Deadwood Reblooms Liner Companion Waltz'>>
+            <<elseif $nextPassage or $nextPassageCheck>>
+              <<goto $passage>>
+            <</if>>
+          <</if>>
+        <</lanLink>><<gdanceskill>><<lstress>><<if _sea.canDoDaily('ballroom_waltz_' + _dance_guest)>><<gglove _dance_guest>><</if>><br>
+      <</capture>>
+    <</for>>
   <</if>>
-  <<if (Time.hour gte 17 or Time.hour lt 2) and _sea.canDoDaily('ballroom_salon')>>
-    <<socialiseicon>><<lanLink ['Host a small evening salon (0:30)', '在舞厅办一场小型晚间沙龙 (0:30)'] 'Deadwood Reblooms Liner Salon'>>
-      <<run _sea.markDaily('ballroom_salon')>><<pass 30>><<famesocial 3>><<stress -3>>
-    <</lanLink>><<lstress>><br>
+  <<if _facilities.evening>>
+    <<if _facilities.canGala>>
+      <<icon 'transport/gala.png'>><<lanLink ['Host a gala (0:40)', '办夜宴 (0:40)']>>
+        <<if _facilities.party('gala')>>
+          <<set _bay to _sea.cruise?.course is 'bay'>><<money `-_facilities.galaPrice`>><<pass 40>>
+          <<if !$nextPassage and !$nextPassageCheck and $passage is 'Deadwood Reblooms Liner Ballroom'>>
+            <<set _guests to _sea.companions>>
+            <<famesocial 5>><<stress -10>>
+            <<for _guest range _guests>><<npcincr _guest love 2>><</for>>
+            <<if _bay and _guests.length gte 3>><<earnFeat 'Deadwood Sea Gala'>><</if>>
+            <<run maplebirch.get('Finance')?.recognition.award('social', 'liner-gala', _guests.length gte 3 ? 2 : 1)>>
+            <<goto 'Deadwood Reblooms Liner Gala'>>
+          <<elseif $nextPassage or $nextPassageCheck>>
+            <<goto $passage>>
+          <</if>>
+        <</if>>
+      <</lanLink>> · <<printmoney _facilities.galaPrice>><<lstress>><br>
+    <<else>>
+      <<icon 'transport/salon.png'>><<lanLink ['Host a salon (0:30)', '办场沙龙 (0:30)'] 'Deadwood Reblooms Liner Salon'>>
+        <<if _facilities.party('salon')>><<pass 30>><<famesocial 3>><<stress -3>><</if>>
+      <</lanLink>><<lstress>><br>
+    <</if>>
   <</if>><br>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
 <</if>>
@@ -99,7 +126,7 @@
 :: Deadwood Reblooms Liner Companion Waltz [deadwood-reblooms-liner-interior]
 <<include 'Deadwood Reblooms Liner On Board'>>
 <<if _sea>>
-  <<set _comp to _sea.companion>>
+  <<set _comp to $phase ? _sea.companions.find(name => name === V.phase) : _sea.companion>>
   <<if _comp>>
     <<language>>
       <<option 'EN'>>
@@ -110,7 +137,7 @@
   <<else>>
     <<lanSwitch 'The ballroom is quiet now.' '舞厅里已经安静下来了。'>>
   <</if>><br><br>
-  <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
+  <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><<unset $phase>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Liner Salon [deadwood-reblooms-liner-interior]
@@ -124,6 +151,59 @@
     <<option 'CN'>>
       乘务长点亮壁灯，在边桌上摆好一排玻璃杯。几位本地商贾、港务熟面孔和游艇船主陆续进门，听着唱片聊起港湾近况。你包下整艘豪华邮轮的名声，很快就在码头圈子里传开了。
       <<if _comp>> <<print _sea.npcLabel(_comp, true)>>整晚都留在你手边，应付起寒暄来从容又体面。<</if>>
+  <</language>><<lstress>><br><br>
+  <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Gala [deadwood-reblooms-liner-interior]
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comps to _sea.companions>>
+  <<language>>
+    <<option 'EN'>>
+      Every chandelier in the ballroom is lit. While strings and piano carry across the polished oak floor, stewards thread through the crowd with chilled champagne. Harbour merchants and town notables drift between tables, eyeing who you chose to bring aboard tonight.
+      <<if _comps.length>>
+        <br><br>
+        <<for _gala_guest range _comps>>
+          <<switch _gala_guest>>
+            <<case 'Robin'>>Robin keeps one careful hand on a glass of lemonade, smiling softly at the chandeliers without letting go of your sleeve for long.
+            <<case 'Sydney'>>Sydney leans near the music stand to admire the quartet, glancing back toward you whenever the room bursts into applause.
+            <<case 'Kylar'>>Kylar stays close to the edge of the lamplight, watching every stranger who tries to catch your eye over a champagne glass.
+            <<case 'Whitney'>>Whitney claims a corner table with two flutes of champagne at once, smirking at the stiff-collared merchants around the room.
+            <<case 'Mason'>>Mason tugs gently at <<nnpc_his 'Mason'>> collar when a few familiar townsfolk wave, quietly edging closer to your side.
+            <<case 'Wren'>>Wren leans against a carved pillar with an easy grin, trading sharp remarks with the stewards and intercepting the dullest introductions for you.
+            <<case 'Avery'>>Avery circulates effortlessly with a glass in hand, dropping a quiet remark about who in the room is worth keeping on your side.
+            <<case 'Alex'>>Alex looks slightly out of place beside the champagne tower, yet grins warmly when you clink glasses together.
+            <<case 'Remy'>>Remy measures the room with a cool, unhurried gaze, making a brief nod when a shipping agent mentions your name.
+            <<case 'Eden'>>Eden stays near the veranda glass away from the crowd, softening only when you bring over a plate and sit beside <<nnpc_him 'Eden'>>.
+            <<case 'Gwylan'>>Gwylan taps a spoon lightly against a crystal glass, thoroughly amused by how seriously the town gentry take themselves afloat.
+            <<case 'Tsukihan'>>Tsukihan stands calmly near the doorway where sea breeze meets candlelight, watching the glittering room with quiet composure.
+          <</switch>>
+          <br>
+        <</for>>
+      <</if>>
+    <<option 'CN'>>
+      舞厅里的枝形吊灯全数点亮。弦乐与钢琴声流过光洁的橡木地板，乘务员端着冰镇香槟穿梭在宾客之间。港务熟脸与镇上的体面人物三三两两举杯寒暄，目光不时落到你今晚邀上船的人身上。
+      <<if _comps.length>>
+        <br><br>
+        <<for _gala_guest range _comps>>
+          <<switch _gala_guest>>
+            <<case 'Robin'>>罗宾小心翼翼地端着一杯柠檬水，抬头看着头顶的吊灯轻声赞叹，手指始终没离你的袖口太远。
+            <<case 'Sydney'>>悉尼靠在乐谱架旁听着四重奏，每逢周围响起掌声，便会回过头朝你轻轻一笑。
+            <<case 'Kylar'>>凯拉尔站在灯影边缘，紧盯着每一个端着香槟试图凑近和你搭话的陌生面孔。
+            <<case 'Whitney'>>惠特尼大喇喇地占了角落整张小桌，一手端一杯香槟，冲周围衣冠楚楚的商人们嗤笑一声。
+            <<case 'Mason'>>梅森被几张镇上的熟面孔挥手认出时，局促地扯了扯衣领，悄悄往你身侧靠了半步。
+            <<case 'Wren'>>伦恩靠在雕花木柱旁，嘴角挂着散漫的笑，顺手替你把几个最无聊的寒暄挡在了外头。
+            <<case 'Avery'>>艾弗里端着酒杯在人群里游刃有余地周旋，擦身而过时低声点出今晚哪几位值得你多留个心眼。
+            <<case 'Alex'>>艾利克斯站在香槟塔旁显得有点拘束，但和你碰杯时还是咧嘴露出了踏实的笑。
+            <<case 'Remy'>>雷米神色冷淡地扫视着满厅宾客，听见有人提起你的船运名号时，才微微颔首。
+            <<case 'Eden'>>伊甸远远避开人群站在通往甲板的玻璃门边，直到你端着餐盘走过去才缓和了神情。
+            <<case 'Gwylan'>>格威岚拿着小勺轻敲水晶杯，对镇上体面人们在船上照样一本正经摆谱的模样乐不可支。
+            <<case 'Tsukihan'>>月羽安静地立在海风与烛火交界的门廊旁，神色清淡地望着这座浮在海上的灯火大厅。
+          <</switch>>
+          <br>
+        <</for>>
+      <</if>>
   <</language>><<lstress>><br><br>
   <<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Liner Ballroom'>><</lanLink>>
 <</if>>
@@ -174,12 +254,30 @@
         <<npcincr _comp love 1>>
       <</if>>
     <</lanLink>><<lstress>><<if _sea.canDoDaily('lookout_comp_' + _comp)>><<glove _comp>><</if>><br>
+    <<if _sea.cruise and _sea.canDoDaily('lookout_bow_' + _comp)>>
+      <<icon 'transport/bow-rail.png'>><<lanLink `['Go to the bow with ' + _comp + ' (0:10)', '和' + _sea.npcLabel(_comp, true) + '去船头 (0:10)']` 'Deadwood Reblooms Liner Lookout Bow'>>
+        <<run _sea.markDaily('lookout_bow_' + _comp)>><<pass 10>><<stress -5>><<npcincr _comp love 1>>
+      <</lanLink>><<glove _comp>><<lstress>><br>
+    <</if>>
   <</if>>
   <<if hasSexStat('exhibitionism', 2)>>
     <<loveicon>><<lanLink ['Let the high wind whip your clothes at the rail (0:05)', '在观景台栏边任海风掀起衣角 (0:05)'] 'Deadwood Reblooms Liner Lookout Wind'>><</lanLink>><<exhibitionist2>><br>
   <</if>>
   <br>
   <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Liner Deck'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Liner Lookout Bow
+<<include 'Deadwood Reblooms Liner On Board'>>
+<<if _sea>>
+  <<set _comp to _sea.companion>>
+  <<language>>
+    <<option 'EN'>>
+      You walk right out to the narrow point of the bow where the white rail meets the dark water below. The wind catches your sleeves and hair at once. <<if _comp>><<print _comp>> steps behind you, steady hands resting on your waist while the dark sea opens endlessly ahead of the ship.<</if>>
+    <<option 'CN'>>
+      你们一路走到船首最尖端的位置，白色栏杆外就是不断劈开的白浪与深海。海风立刻鼓起衣袖和发梢。<<if _comp>><<print _sea.npcLabel(_comp, true)>>走到你身后，双手稳稳扶住你的腰侧，任由整片无边的大海在船头前缓缓铺开。<</if>>
+  <</language>><<lstress>><br><br>
+  <<getouticon>><<lanLink ['Back to the observation deck', '回观景甲板'] 'Deadwood Reblooms Liner Lookout'>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Liner Lookout Glass
