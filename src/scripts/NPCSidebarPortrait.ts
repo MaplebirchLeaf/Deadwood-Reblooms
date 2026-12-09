@@ -43,7 +43,7 @@ export default function (maplebirch: MaplebirchCore) {
       if (name === 'Tsukihan') continue;
       wardrobe.wet(name, 'damp', () => {
         if (Weather.precipitation !== 'rain' || V.replayScene || C.npc[name]?.init !== 1 || C.npc[name].state !== 'active') return false;
-        const location = maplebirch.npc.Schedule.location[name];
+        const location = maplebirch.npc.Schedule.get(name).location;
         return outdoors.has(location) || (name === 'Sydney' && location === 'temple' && V.sydney_templeWork === 'garden');
       });
     }

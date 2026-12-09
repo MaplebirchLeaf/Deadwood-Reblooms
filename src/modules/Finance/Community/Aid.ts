@@ -1,5 +1,4 @@
 import type Donations from './Donations';
-import templates from '../../StateTemplates';
 
 export type AidFund = 'temple' | 'hospital' | 'orphanage';
 type Terms = 'accounts' | 'delivery';
@@ -36,8 +35,7 @@ export default class DonationAid {
   public constructor(private readonly donations: Donations) {}
 
   public state(fund: AidFund): AidState {
-    const states = this.donations.state.aid;
-    return (states[fund] ??= clone(templates.Finance.donations.aid[fund]));
+    return this.donations.state.aid[fund];
   }
 
   public funded(fund: AidFund): boolean {

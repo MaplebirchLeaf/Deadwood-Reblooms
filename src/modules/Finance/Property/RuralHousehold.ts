@@ -35,7 +35,7 @@ export default class RuralHousehold {
       case 'Eden':
         return this.canVisitEden;
       case 'Tsukihan':
-        return this.core.npc.Schedule.location.Tsukihan === 'raven_shrine_house' && Time.hour >= 7 && Time.hour < 22;
+        return Time.hour >= 7 && Time.hour < 22 && this.core.npc.Schedule.schedules.get('Tsukihan')?.location === 'raven_shrine_house';
       case 'Gwylan':
         return C.npc.Gwylan.state === 'active' && window.gwylanSchedule() === 'shop' && !V.gwylan?.punishment && !V.robin_in_forest_shop;
       case 'Black Wolf':

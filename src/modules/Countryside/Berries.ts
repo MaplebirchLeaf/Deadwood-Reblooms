@@ -2,7 +2,6 @@ import config from '../../assets/countryside/berries.json';
 import type Countryside from '../Countryside';
 import type { Berry, BerryBedState, BerryState } from '../constants/countryside';
 import Gardens, { type BerryGarden } from '../Finance/Property/Gardens';
-import templates from '../StateTemplates';
 import Beds from './Beds';
 
 export abstract class BerryBed extends Beds<Berry> {
@@ -24,7 +23,7 @@ export abstract class BerryBed extends Beds<Berry> {
   }
 
   protected get saved(): BerryState {
-    return (V.Countryside.berries ??= clone(templates.Countryside.berries));
+    return V.Countryside.berries;
   }
 
   public get known(): Berry[] {

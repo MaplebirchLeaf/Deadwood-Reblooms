@@ -2,7 +2,6 @@ import config from '../../assets/countryside/mushrooms.json';
 import type Countryside from '../Countryside';
 import type { BedState, MushroomState } from '../constants/countryside';
 import Gardens from '../Finance/Property/Gardens';
-import templates from '../StateTemplates';
 import Beds from './Beds';
 
 const woodlandPlots = { eden: 'Eden Plots', wolf: 'Wolf Cave Plots', lakeside: Gardens.passage(Gardens.config.lakeside) } as const;
@@ -14,11 +13,11 @@ export abstract class MushroomBed extends Beds<'mushroom'> {
   }
 
   protected get saved(): MushroomState {
-    return (V.Countryside.mushrooms ??= clone(templates.Countryside.mushrooms));
+    return V.Countryside.mushrooms;
   }
 
   public get skilled(): boolean {
-    return V.Countryside?.mushrooms?.learned === true;
+    return V.Countryside?.mushrooms.learned === true;
   }
 
   public harvestYield(amount: number): number {
@@ -53,7 +52,7 @@ class WoodlandMushroomBed extends MushroomBed {
   }
 
   public get state(): BedState<'mushroom'> {
-    return (this.saved[this.site] ??= clone(templates.Countryside.mushrooms[this.site]));
+    return this.saved[this.site];
   }
 
   public get available(): boolean {

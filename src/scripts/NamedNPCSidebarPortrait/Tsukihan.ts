@@ -18,7 +18,7 @@ export default function TsukihanPortrait(maplebirch: typeof window.maplebirch): 
     wardrobe.wear('Tsukihan', 'raven_shrine_bath', 'towel_wrap');
     wardrobe.wet('Tsukihan', 'wet', () => {
       const shrine = V.MoreTransformations?.shrine;
-      return !!shrine && shrine.rain_at > shrine.bathed_at && maplebirch.npc.Schedule.location.Tsukihan !== 'raven_shrine_bath';
+      return !!shrine && shrine.rain_at > shrine.bathed_at && maplebirch.npc.Schedule.get('Tsukihan').location !== 'raven_shrine_bath';
     });
 
     maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.avatars.add('Tsukihan', {

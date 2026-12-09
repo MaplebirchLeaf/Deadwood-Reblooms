@@ -29,7 +29,7 @@ if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
 if (maplebirch.get('DynamicMusic')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-dynamic-music-options');
 if (maplebirch.get('MoreTransformations')) MoreTransformations(maplebirch);
 if (maplebirch.get('NPCTransformations')) NPCTransformations(maplebirch);
-if (maplebirch.get('NPCSidebarPortrait')) NPCSidebarPortrait(maplebirch);
+NPCSidebarPortrait(maplebirch);
 if (maplebirch.get('Finance')) Finance(maplebirch);
 if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);
 // 停用理智模块时，场景仍可能调用其宏。

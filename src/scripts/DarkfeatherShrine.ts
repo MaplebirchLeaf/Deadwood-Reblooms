@@ -4,17 +4,16 @@ export default function DarkfeatherShrine(maplebirch: typeof window.maplebirch):
   Tsukihan(maplebirch);
 
   maplebirch.tool.addTo('SkillsBonusDisplay', 'deadwood-reblooms-raven-shrine-skill');
-  maplebirch.tool.inject({
-    widgetPassage: {
-      'Widgets School': [
-        {
-          src: '<<delinquency -1 "bonus">>',
-          applyafter: '\n\t<<if _args[1] isnot "sleep">><<deadwood-reblooms-raven-shrine-wish-progress "study">><</if>>',
-          expected: 1
-        }
-      ]
-    }
-  });
+  maplebirch.tool.wrap(
+    'lessonEnd',
+    function (next) {
+      const studied = this.args[1] !== 'sleep';
+      const result = next();
+      if (studied) maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-raven-shrine-wish-progress "study">>');
+      return result;
+    },
+    'storyinit'
+  );
   maplebirch.tool.patch.location.configure('forest_raven_shrine', {
     folder: 'forest_raven_shrine',
     base: {

@@ -48,7 +48,14 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
   });
 
   maplebirch.npc.addSchedule('Tsukihan', schedule => {
-    schedule.at(0, 'raven_shrine_house');
+    schedule
+      .at(0, 'raven_shrine_house')
+      .at(9, 'forest_raven_shrine')
+      .at(12, 'raven_shrine_house')
+      .at(13, 'forest_raven_shrine')
+      .at(16, 'raven_shrine_garden')
+      .at(17, 'forest_raven_shrine')
+      .at(18, 'raven_shrine_house');
     schedule.when(date => (date.hour >= 21 || date.hour < 7) && maplebirch.get('Finance')?.realEstate.rural.present('Tsukihan') === true, 'deadwood_home_lakeside');
     schedule.when(date => {
       const shrine = V.MoreTransformations?.shrine;
@@ -56,21 +63,15 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
       if (date.hour === 18) return shrine.rain_at > shrine.bathed_at;
       return date.hour === 20 && shrine.bathed_at < Math.floor(date.timeStamp / 86400) * 86400;
     }, 'raven_shrine_bath');
-    schedule.when(
-      date => date.hour >= 9 && date.hour < 18,
-      date => {
-        if (date.weekDay === 3 && date.hour >= 10 && date.hour < 12) return 'shopping_centre';
-        if (date.hour === 12) return 'raven_shrine_house';
-        if (date.hour === 16) return 'raven_shrine_garden';
-        return 'forest_raven_shrine';
-      }
-    );
+    schedule.when(date => date.weekDay === 3 && date.isHourBetween(10, 11), 'shopping_centre');
   });
 
   // 只记下实际观察到的雨中劳动。日常沐浴完成后，湿衣状态随之结束。
   const bathing = () => {
     const shrine = V.MoreTransformations?.shrine;
-    if (!shrine || C.npc.Tsukihan?.init !== 1 || C.npc.Tsukihan.state !== 'active' || V.replayScene || V.statFreeze) return;
+    if (!shrine || V.replayScene || V.statFreeze) return;
+    const npc = C.npc.Tsukihan;
+    if (npc?.init !== 1 || npc.state !== 'active') return;
     const now = Time.date.timeStamp;
     const midnight = Math.floor(now / 86400) * 86400;
     const eveningBath = 20 * 3600 + 30 * 60;
@@ -78,7 +79,9 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
     shrine.bathed_at = Math.max(shrine.bathed_at, regularBath);
     const rainBath = midnight + 18 * 3600 + 30 * 60;
     if (now >= rainBath && shrine.rain_at < rainBath && shrine.rain_at > shrine.bathed_at) shrine.bathed_at = rainBath;
-    if (Weather.precipitation === 'rain' && ['forest_raven_shrine', 'raven_shrine_garden'].includes(maplebirch.npc.Schedule.location.Tsukihan)) shrine.rain_at = now;
+    if (Weather.precipitation !== 'rain') return;
+    const location = maplebirch.npc.Schedule.get('Tsukihan').location;
+    if (location === 'forest_raven_shrine' || location === 'raven_shrine_garden') shrine.rain_at = now;
   };
   for (const phase of ['onBefore', 'onAfter'] as const) maplebirch.dynamic.regTimeEvent(phase, 'deadwood-reblooms-tsukihan-bathing', { action: bathing });
   maplebirch.dynamic.regStateEvent('gate', 'deadwood-reblooms-tsukihan-bathing', { action: bathing });
