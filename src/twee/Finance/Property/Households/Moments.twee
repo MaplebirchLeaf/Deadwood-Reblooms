@@ -71,7 +71,7 @@
         <<case 'Whitney'>>
           <<if _meal_returned>>
             Whitney leans back in <<nnpc_his 'Whitney'>> chair and clicks <<nnpc_his 'Whitney'>> tongue. "Took you long enough. Sit down before I eat yours too."
-          <<elseif C.npc.Whitney.dom gte 60>>
+          <<elseif C.npc.Whitney.dom gte 15>>
             Whitney drops two forks onto the table with a clatter and hooks a foot around the spare chair, dragging it out for you. "Sit. I'm not eating by myself like an idiot."
           <<else>>
             Whitney leans against the counter, eyeing the plates. "You're making enough for two, right? Come on, sit down before it goes cold."
@@ -82,7 +82,7 @@
           <<elseif C.npc.Kylar.rage gte 50>>
             Kylar stands beside the second chair, <<nnpc_his 'Kylar'>> eyes fixed on you. "You're eating here with me, aren't you? You don't need to go anywhere else."
           <<else>>
-            Kylar quietly sets two glasses on the table, keeping them close together. "I... I can help carry the plates, if you want to eat together."
+            Kylar quietly sets two plates on the table, keeping them close together. "I... I can help carry the rest, if you want to eat together."
           <</if>>
         <<case 'Sydney'>>
           <<if _meal_returned>>
@@ -134,7 +134,7 @@
         <<case 'Whitney'>>
           <<if _meal_returned>>
             惠特尼靠在椅背上啧了一声。“磨蹭够了吧。快坐下，再不吃我连你的那份也吃了。”
-          <<elseif C.npc.Whitney.dom gte 60>>
+          <<elseif C.npc.Whitney.dom gte 15>>
             惠特尼啪地把两把叉子丢在桌上，用脚勾出旁边的椅子。“坐下。我可不想像个傻子一样一个人吃。”
           <<else>>
             惠特尼靠在料理台边瞥了眼餐盘。“做的是两份吧？赶紧坐下，别等凉了。”
@@ -145,7 +145,7 @@
           <<elseif C.npc.Kylar.rage gte 50>>
             凯拉尔站在第二把椅子旁，目光紧盯着你。“你会留在这里陪我吃的，对吧？没必要再去别的地方。”
           <<else>>
-            凯拉尔安静地把两只水杯并排放在桌上。“我……我可以帮忙端盘子，要是你想一起吃的话。”
+            凯拉尔安静地把两只餐盘并排摆上桌。“我……我可以帮忙端剩下的，要是你想一起吃的话。”
           <</if>>
         <<case 'Sydney'>>
           <<if _meal_returned>>
@@ -189,4 +189,152 @@
       and Object.keys(setup.foodstuff).some(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.some(tag => ['drink', 'tainted'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
     <<deadwood-reblooms-home-meal-memory 'leave'>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-actions'>>
+  <<set _profile to _args[0], _estate to maplebirch.get('Finance').realEstate, _home to _estate.current?.id, _source to $passage>>
+  <<if !_home or !_profile or !_estate.life.available>><<exit>><</if>>
+  <<set _id to _profile.id>>
+  <<set _daily_label to ['rain', 'snow'].includes(Weather.precipitation) ? ['Watch the weather together', '一起看着窗外歇会儿'] : (Time.hour gte 20 or Time.hour lt 6) ? ['Wind down together', '睡前靠在一起待会儿'] : ['Spend a quiet moment together', '一起清闲待一会儿']>>
+  <<set _labels to {
+    daily: _daily_label,
+    kiss: ['Steal a kiss by the doorway', '在门边亲一下'],
+    stash: ['Check the drawer Wren uses', '看看伦恩用的抽屉'],
+    tease: ['Tease them', '逗逗对方'],
+    expose: ['Walk past them barely dressed', '衣衫不整地从对方身边经过']
+  }>>
+  <<for _action range Object.keys(_labels)>>
+    <<if !_estate.residents.canAct(_id, _action)>><<continue>><</if>>
+    <<set _minutes to _estate.residents.minutes[_action]>>
+    <<capture _id _action _home _source _minutes>>
+      <<switch _action>>
+        <<case 'daily'>><<socialiseicon>>
+        <<case 'stash'>><<icon 'wren/trust.png'>>
+        <<case 'kiss'>><<loveicon 'kiss'>>
+        <<default>><<loveicon>>
+      <</switch>>
+      <<linkreplace `lanSwitch(_labels[_action]) + ' ' + printTime(_minutes, true)`>>
+        <<set _estate to maplebirch.get('Finance').realEstate>>
+        <<if $passage is _source and _estate.residents.act(_id, _action, _home)>>
+          <<pass _minutes>>
+          <<if $nextPassage or $nextPassageCheck>>
+            <<goto _source>>
+          <<elseif $passage is _source and _estate.current?.id is _home and _estate.life.available and _estate.residents.here(_id)>>
+            <<deadwood-reblooms-home-action _id _action>>
+            <<run updateMoment()>>
+          <</if>>
+        <</if>>
+      <</linkreplace>>
+      <<switch _action>>
+        <<case 'kiss'>><<NPCvirginitywarning _id 'kiss'>><<promiscuous2>>
+        <<case 'tease'>><<promiscuous3>>
+        <<case 'expose'>><<exhibitionist3>>
+      <</switch>><br>
+    <</capture>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-action'>>
+  <<set _resident_id to _args[0], _action to _args[1], _estate to maplebirch.get('Finance').realEstate>>
+  <<if _resident_id is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+  <<switch _action>>
+    <<case 'daily'>>
+      <<run _estate.residents.bond(_resident_id)>><<npcincr _resident_id love 1>><<stress -4>>
+      <<if _resident_id is 'Kylar'>><<npcincr Kylar rage -2>><</if>>
+      <<set _company to _estate.household.home.some(resident => resident.id !== _resident_id)>>
+      <<set _lines to (_estate.residents.config.town[_resident_id] ?? _estate.residents.config.rural[_resident_id]).activity.moments>>
+      <<set _line to _lines[(Time.days + _resident_id.charCodeAt(0)) % _lines.length]>>
+      <<= lanSwitch(_line.EN, _line.CN)>><<glove _resident_id>><<lstress>>
+    <<case 'kiss'>>
+      <<promiscuity2>><<npcincr _resident_id love 1>><<npcincr _resident_id lust 2>><<arousal 200>><<takeKissVirginity _resident_id 'loveInterest'>>
+      <<language>>
+        <<option 'EN'>>
+          You catch <<nnpc_him _resident_id>> near the doorway where no one else is looking and pull <<nnpc_him _resident_id>> into a quick, warm kiss. <<if ['Robin', 'Sydney', 'Mason'].includes(_resident_id)>><<nnpc_He _resident_id>> flushes brightly, glancing down the hall before smiling back softly.<<elseif ['Whitney', 'Wren'].includes(_resident_id)>><<nnpc_He _resident_id>> smirks against your mouth and hooks a finger in your collar to hold you a beat longer.<<else>><<nnpc_He _resident_id>> pauses in quiet surprise, then answers your kiss before stepping back.<</if>>
+        <<option 'CN'>>
+          趁着门边没人留意，你拉住<<nnpc_him _resident_id>>偏头亲了上去。<<if ['Robin', 'Sydney', 'Mason'].includes(_resident_id)>><<nnpc_he _resident_id>>耳根一下子泛红，飞快往走廊看了一眼才温柔地笑起来。<<elseif ['Whitney', 'Wren'].includes(_resident_id)>><<nnpc_he _resident_id>>贴着你的唇低笑一声，顺势勾住你的领口多留了半拍。<<else>><<nnpc_he _resident_id>>略微一怔，随即静静回吻过来才松开。<</if>>
+      <</language>><<glove _resident_id>><<glust _resident_id>><<garousal>>
+    <<case 'stash'>>
+      <<set _cash to maplebirch.get('Romance').wren.stash>>
+      <<money _cash>>
+      <<language>>
+        <<option 'EN'>>
+          There's an envelope under the spare key with <span class='gold'><<printmoney _cash>></span> inside. Wren's written on the back. <i>“Take what you need. Shut the drawer.”</i>
+        <<option 'CN'>>
+          备用钥匙底下压着个信封，里面有<span class='gold'><<printmoney _cash>></span>。伦恩在背面留了一行字。<i>“用多少拿多少。记得把抽屉合上。”</i>
+      <</language>>
+    <<case 'tease'>>
+      <<promiscuity3>><<npcincr _resident_id lust 3>><<arousal 350>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch _resident_id>>
+            <<case 'Robin'>>You push Robin gently back against the table and press your hips close. Robin's breath catches at once, one hand flying to cover <<nnpc_his 'Robin'>> mouth in case the staff are nearby, eyes wide and shining.
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>Sydney catches your chin before you can pull back, grinning against your lips. "Starting this in the sitting room? Bold."<<else>>Sydney shivers as your hand slips beneath <<nnpc_his 'Sydney'>> collar, clutching your sleeve with trembling fingers. "W-what if someone comes in...?"<</if>>
+            <<case 'Kylar'>>Kylar grabs your collar the instant you lean in, pulling you down until your foreheads touch. "Don't tease me like that unless you mean it," <<nnpc_he 'Kylar'>> breathes, pulse racing against your wrist.
+            <<case 'Whitney'>>Whitney drops whatever <<nnpc_he 'Whitney'>> was holding and hauls you straight into <<nnpc_his 'Whitney'>> lap. "Asking for it right out in the open? Fine by me."
+            <<case 'Mason'>>Mason freezes as your fingers trace along <<nnpc_his 'Mason'>> waist, glancing wildly towards the hallway before letting out a shaky breath. "Y-you know the door isn't locked..."
+            <<case 'Wren'>>Wren catches your wrist, pulling you close with a low, amused chuckle. "Trying to see how far you can push me before dinner?"
+            <<case 'Avery'>>Avery raises an eyebrow as you lean right into <<nnpc_his 'Avery'>> space, <<nnpc_his 'Avery'>> hand resting cool and possessive at your hip. "Getting bolder under my roof, aren't you?"
+            <<case 'Alex'>>Alex freezes with a calloused hand halfway to your waist, ears burning bright red. "H-hey, don't start that in the middle of the hall..."
+            <<case 'Remy'>>Remy catches your chin with two cool fingers and tilts your face up. "Mind where you are," <<nnpc_he 'Remy'>> says evenly, though <<nnpc_he 'Remy'>> does not push you away.
+            <<case 'Eden'>>Eden's grip tightens instantly around your wrist, pulling you flush against <<nnpc_his 'Eden'>> chest with a low warning growl.
+            <<case 'Gwylan'>>Gwylan lets out a delighted chuckle and catches your hip. "Careful—keep provoking me inside and I'll lock the porch door."
+            <<case 'Tsukihan'>>Tsukihan catches your sleeve softly, <<nnpc_his 'Tsukihan'>> breath warming against your temple. "Wait until the lantern is low, all right?"
+          <</switch>>
+        <<option 'CN'>>
+          <<switch _resident_id>>
+            <<case 'Robin'>>你轻轻把罗宾抵在桌沿，贴近过去磨蹭了一下。罗宾立刻屏住气，下意识抬手捂住嘴生怕外面雇员听见，眼底却亮晶晶地看着你。
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>悉尼没等你退开就反手扣住你的下巴，贴着你的唇笑了一声。“在起居室就敢这么来？胆子不小。”<<else>>你的指尖刚滑进领口，悉尼就颤了一下，慌乱抓紧你的袖子。“万、万一有人推门进来怎么办……”<</if>>
+            <<case 'Kylar'>>你刚一凑近，凯拉尔就一把攥住你的衣领把人拉低，额头抵着你的额头。“别光这样撩我……”<<nnpc_he 'Kylar'>>喘得有些急，手腕贴着你的脉搏直跳。
+            <<case 'Whitney'>>惠特尼随手丢开手里的东西，直接把你拽进怀里跨坐在腿上。“就在客厅里这么招我？行啊，你自找的。”
+            <<case 'Mason'>>你的手指刚顺着腰线摸过去，梅森整个人都僵住了，飞快地往门外瞄了一眼才勉强喘匀气。“门、门还没从里面锁上呢……”
+            <<case 'Wren'>>伦恩一把扣住你的手腕把人带近，低笑着压住嗓音。“晚饭还没吃呢，就急着试探我的底线了？”
+            <<case 'Avery'>>你径直贴进艾弗里怀里，<<nnpc_he 'Avery'>>挑了挑眉，手掌不紧不慢地扣住你的腰胯。“住熟了之后，倒是越来越没规矩了。”
+            <<case 'Alex'>>艾利克斯粗糙的手掌停在你腰边半寸，耳根瞬间烧红。“喂、别在走廊中间闹这个……”
+            <<case 'Remy'>>雷米用两根微凉的手指抬起你的下巴。“注意分寸。”<<nnpc_he 'Remy'>>口吻平淡，手却没有把你推开。
+            <<case 'Eden'>>伊甸手掌猛地扣紧你的手腕，把你按进怀里，喉间发出一声低沉的警告。
+            <<case 'Gwylan'>>格威岚轻快地笑出声，顺势揽住你的腰。“当心点，在屋里这么招我，我可要把回廊门栓上了。”
+            <<case 'Tsukihan'>>月羽轻轻按住你的袖口，气息温热地落你鬓边。“等灯火暗些再说，好吗？”
+          <</switch>>
+      <</language>><<glust _resident_id>><<garousal>>
+      <<if _estate.current and _estate.canIntimate(_resident_id, _estate.current.id, 'bedroom') and hasSexStat('promiscuity', 3)>>
+        <br><<bedicon>><<lanLink ['Pull them into the bedroom for intimacy (0:01)', '顺势把人拉回卧室亲密 (0:01)'] 'Deadwood Reblooms Property Intimacy'>><<run _estate.requestIntimacy(_resident_id, 'bedroom')>><<set $sexstart to 1>><</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning _resident_id 'kiss'>>
+      <</if>>
+    <<case 'expose'>>
+      <<exhibitionism3>><<npcincr _resident_id lust 3>><<arousal 350>>
+      <<language>>
+        <<option 'EN'>>
+          <<switch _resident_id>>
+            <<case 'Robin'>>Robin tries to look away at first, cheeks scarlet, then sheepishly holds out a spare cardigan before stealing another glance.
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>Sydney whistles softly from the chair, eyes trailing openly down your bare skin. "Walking around like that at home—you're doing it on purpose."<<else>>Sydney drops the book into <<nnpc_his 'Sydney'>> lap, covering <<nnpc_his 'Sydney'>> face with one hand while peeking straight through <<nnpc_his 'Sydney'>> fingers.<</if>>
+            <<case 'Kylar'>>Kylar stares without blinking for a second, then hurriedly steps in front of the window so nobody outside could possibly see what belongs only to <<nnpc_him 'Kylar'>>.
+            <<case 'Whitney'>>Whitney leans back with a slow, shameless grin, looking you up and down. "Finally dressing right for the house, slut."
+            <<case 'Mason'>>Mason jumps up looking for a throw blanket to drape over your shoulders, yet <<nnpc_his 'Mason'>> eyes keep catching on every uncovered inch of you.
+            <<case 'Wren'>>Wren leans against the doorway with folded arms and an amused smirk. "Keep parading past the windows like that and I'll have to draw the curtains myself."
+            <<case 'Avery'>>Avery's gaze sweeps over you with unhurried approval, setting <<nnpc_his 'Avery'>> pen down. "Quite a sight to come home to."
+            <<case 'Alex'>>Alex chokes slightly on <<nnpc_his 'Alex'>> tea, grabbing a spare shirt to toss at you while stubbornly refusing to look away for a second too long.
+            <<case 'Remy'>>Remy looks you over slowly, unbothered. "Shut the curtains if you intend to walk about like that."
+            <<case 'Eden'>>Eden blocks the window with <<nnpc_his 'Eden'>> broad shoulders at once, glaring outside before pulling you back indoors.
+            <<case 'Gwylan'>>Gwylan grins widely, tilting <<nnpc_his 'Gwylan'>> head. "Now that's a better view than the forest mist."
+            <<case 'Tsukihan'>>Tsukihan lowers <<nnpc_his 'Tsukihan'>> gaze politely at first, then gently draws a shawl over your shoulders—fingers lingering along your collarbone.
+          <</switch>>
+        <<option 'CN'>>
+          <<switch _resident_id>>
+            <<case 'Robin'>>罗宾起初红着脸想挪开视线，过了两秒还是忍不住又偷看了一眼，手忙脚乱找了件开衫递过来。
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>悉尼坐在椅子里轻轻吹了声口哨，目光肆无忌惮地打量着你。“在家里穿成这样晃来晃去……故意的吧。”<<else>>悉尼手里的书一下掉在膝上，拿手掌遮住脸，指缝却还是悄悄张开一条缝。<</if>>
+            <<case 'Kylar'>>凯拉尔直勾勾地盯了一秒，随即急忙快步挡到窗前，生怕外面有任何人看见只属于<<nnpc_him 'Kylar'>>的风景。
+            <<case 'Whitney'>>惠特尼往后一靠，扯开嘴角上下打量你。“终于知道在家里该怎么穿了，骚货。”
+            <<case 'Mason'>>梅森慌慌张张起身四处找毯子想给你披上，可视线却怎么也从你裸露的肩颈移不开。
+            <<case 'Wren'>>伦恩抱臂倚在门框边，嘴角挂着坏笑。“再这么敞着从窗前晃过去，我可真得亲手把窗帘全拉上了。”
+            <<case 'Avery'>>艾弗里放下钢笔，目光从容地把你上下扫了一遍，眼底浮起几分满意。“回家能看见这副光景，倒是不错。”
+            <<case 'Alex'>>艾利克斯喝茶差点呛到，抓了件备用的衬衫朝你扔过来，视线却还是忍不住多停了一秒。
+            <<case 'Remy'>>雷米不紧不慢地打量了你一眼。“想这样在屋里走，就先把窗帘拉上。”
+            <<case 'Eden'>>伊甸立刻迈步用宽阔的肩膀挡住窗外视线，朝外面冷冷扫了一眼才把你拉回屋里。
+            <<case 'Gwylan'>>格威岚咧嘴一笑，歪了歪头。“这可比林子里的雾气好看多了。”
+            <<case 'Tsukihan'>>月羽先是礼貌地垂下视线，随即拿过一件披肩轻轻替你披上，指尖在锁骨旁多停了一瞬。
+          <</switch>>
+      <</language>><<glust _resident_id>><<garousal>>
+      <<if _estate.current and _estate.canIntimate(_resident_id, _estate.current.id, 'bedroom') and hasSexStat('promiscuity', 3)>>
+        <br><<bedicon>><<lanLink ['Pull them into the bedroom for intimacy (0:01)', '顺势把人拉回卧室亲密 (0:01)'] 'Deadwood Reblooms Property Intimacy'>><<run _estate.requestIntimacy(_resident_id, 'bedroom')>><<set $sexstart to 1>><</lanLink>><<promiscuous3>><<kissvirginitywarning>><<NPCvirginitywarning _resident_id 'kiss'>>
+      <</if>>
+  <</switch>><br>
 <</widget>>

@@ -599,7 +599,7 @@
       <<option 'CN'>>
         迟交每天扣除货款的 5%，最多扣一半。取消订单不退原料款，另付合同金额 10% 的解约费。
     <</language>><br>
-    <<lanLink ['Discuss cancelling this job', '商量取消这笔订单'] 'Deadwood Reblooms Factory Cancel'>><</lanLink>>
+    <<socialiseicon 'ask'>><<lanLink ['Discuss cancelling this job', '商量取消这笔订单'] 'Deadwood Reblooms Factory Cancel'>><</lanLink>>
   <</deadwood-reblooms-card>>
 <<else>>
   <<for _factory_order range _factory_state.offers>>
@@ -666,7 +666,7 @@
     <<print maplebirch.get('Finance').donations.customer(_factory_invoice.order.customer)>> · <<if _factory_invoice.order.total lt 0>><span class='red'><<lanSwitch 'Advance to return: ' '应退预付款：'>></span><<deadwood-reblooms-finance-money `-_factory_invoice.order.total` 'red'>><<else>><<deadwood-reblooms-finance-money _factory_invoice.order.total>><</if>> · <<deadwood-reblooms-finance-date _factory_invoice.pay_day>><br>
   <</for>>
   <<if _factory.open and _factory.ready and _factory_state.automatic and _factory_state.manager and !_factory_state.order and !_factory_state.laboratory.job and _factory_state.invoices.some(invoice => invoice.order.total > 0)>>
-    <br><<icon 'industry/management.png'>><<lanLink ['Pause automatic orders (0:05)', '暂停自动接单 (0:05)'] 'Deadwood Reblooms Factory Orders'>>
+    <br><<icon 'industry/pause-orders.png'>><<lanLink ['Pause automatic orders (0:05)', '暂停自动接单 (0:05)'] 'Deadwood Reblooms Factory Orders'>>
       <<if maplebirch.get('Finance').industry.configure(_factory_state.workers, _factory_state.rush, false, _factory_state.reserve, _factory_state.maximum_order)>><<pass 5>><</if>>
     <</lanLink>><br>
     <span class='blue'><<lanSwitch 'This pauses automatic ordinary orders until you enable them again in management. Wages and site bills continue.' '普通订单的自动安排会暂停，要到管理页重新开启。工资和厂房费用照付。'>></span><br>
@@ -685,9 +685,9 @@
 <</language>><br><br>
 <<if _factory_state.order>>
   <<lanSwitch "Cancelling also costs 10% of the contracted price." "解约还须支付合同金额的 10%。">><br>
-  <<lanLink ['Cancel the order', '取消订单'] 'Deadwood Reblooms Factory Orders'>><<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('cancel') ? 'ok' : 'failed'>><</lanLink>><br>
+  <<refuseicon>><<lanLink ['Cancel the order', '取消订单'] 'Deadwood Reblooms Factory Orders'>><<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('cancel') ? 'ok' : 'failed'>><</lanLink>><br>
 <</if>>
-<<lanLink ['Keep the job', '继续这笔订单'] 'Deadwood Reblooms Factory Orders'>><</lanLink>><br>
+<<icon 'industry/orders.png'>><<lanLink ['Keep the job', '继续这笔订单'] 'Deadwood Reblooms Factory Orders'>><</lanLink>><br>
 
 :: Deadwood Reblooms Factory Management
 <<deadwood-reblooms-industry-header>>
@@ -762,7 +762,7 @@
   <<for _factory_product range _factory.terms.products>>
     <<capture _factory_product>>
       <<if !_factory_state.lines.includes(_factory_product.id) and _factory_state.lines.length + Number(_factory_state.laboratory.installed) lt _factory_state.line_limit>>
-        <<icon `'industry/' + _factory_product.id + '.png'`>><<lanLink [`Install ${maplebirch.t(_factory_product.name)} (0:30)`, `安装${maplebirch.t(_factory_product.name)}产线 (0:30)`] 'Deadwood Reblooms Factory'>>
+        <<icon `'industry/line-' + _factory_product.id + '.png'`>><<lanLink [`Install ${maplebirch.t(_factory_product.name)} (0:30)`, `安装${maplebirch.t(_factory_product.name)}产线 (0:30)`] 'Deadwood Reblooms Factory'>>
           <<set $Finance.industry.result to maplebirch.get('Finance').industry.upgrade(_factory_product.id) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
         <</lanLink>><br>
       <</if>>

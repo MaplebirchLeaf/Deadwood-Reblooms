@@ -5,8 +5,12 @@ import Profiles, { type HouseholdProfile, type NightDialogue, type ResidentProfi
 
 export type Invitation = 'joined' | 'full' | 'bed' | 'conflict';
 
+const minutes = { daily: 10, kiss: 5, stash: 2, tease: 5, expose: 5 };
+type Action = keyof typeof minutes;
+
 export default class Residents {
   public readonly config: Profiles;
+  public readonly minutes = minutes;
 
   public constructor(
     private readonly estate: RealEstate,
@@ -226,7 +230,7 @@ export default class Residents {
     const npc = C.npc[id];
     if (!npc) return activity.usual;
     if (activity.guarded && this.guarded(id)) return activity.guarded;
-    return npc.love >= 55 ? activity.fond : activity.usual;
+    return npc.love >= (activity.affection?.fond ?? 55) ? activity.fond : activity.usual;
   }
 
   public night({ id, night }: ResidentProfile): NightDialogue {
@@ -234,24 +238,69 @@ export default class Residents {
   }
 
   public canFlirt(id: string): boolean {
-    const property = this.estate.current;
     const npc = C.npc[id];
-    if (!property || !this.estate.life.available || !npc || npc.love < 40 || this.guarded(id) || window.pcAreArmsBound('both')) return false;
-    const guest = this.config.rural[id];
-    const present = guest ? guest.homes[0] === property.id && this.estate.rural.present(id) : this.estate.household.home.some(profile => profile.id === id);
-    if (!present) return false;
+    const profile = this.config.town[id] ?? this.config.rural[id];
+    if (!this.estate.life.available || !npc || npc.love < (profile?.activity.affection?.flirt ?? 40) || this.guarded(id) || window.pcAreArmsBound('both') || !this.here(id)) return false;
     if (id !== 'Sydney') return npc.lust >= 35;
     window.statusCheck('Sydney');
     return T.sydneyStatus?.endsWith('Lust') ?? false;
   }
 
+  public here(id: string): boolean {
+    const property = this.estate.current;
+    if (!property) return false;
+    const guest = this.config.rural[id];
+    return guest ? guest.homes[0] === property.id && this.estate.rural.present(id) : this.estate.household.home.some(profile => profile.id === id);
+  }
+
   private guarded(id: string): boolean {
     if (id === 'Robin') return C.npc.Robin.trauma >= 20;
-    if (id === 'Whitney') return C.npc.Whitney.dom >= 20 && C.npc.Whitney.love < 40;
+    if (id === 'Whitney') return C.npc.Whitney.dom >= 15 && C.npc.Whitney.love < 25;
     if (id === 'Kylar') return C.npc.Kylar.rage >= 60;
     if (id === 'Avery') return V.averyragerevealed === 1 && C.npc.Avery.rage >= 20;
     if (id === 'Remy') return C.npc.Remy.love < 40;
     if (id === 'Eden') return C.npc.Eden.lust >= 40 && C.npc.Eden.love < 40;
     return false;
+  }
+
+  public bond(id: string): void {
+    const { bonds } = this.estate.state.life;
+    bonds[id] = (bonds[id] ?? 0) + 1;
+  }
+
+  public stage(id: string): 1 | 2 | 3 {
+    const npc = C.npc[id];
+    if (!npc) return 1;
+    const count = this.estate.state.life.bonds[id] ?? 0;
+    const affection = (this.config.town[id] ?? this.config.rural[id])?.activity.affection;
+    const wren = id === 'Wren' ? this.core.get('Romance')?.wren : undefined;
+    if (count >= 5 && npc.love >= (affection?.close ?? 60) && npc.lust >= 25 && (id === 'Wren' ? wren?.settled : !this.guarded(id))) return 3;
+    if ((count >= 2 || (count === 1 && npc.love >= (affection?.fond ?? 55))) && (id !== 'Wren' || wren?.trusts())) return 2;
+    return 1;
+  }
+
+  /** 这些住户熟悉住处之前，会对卧室之外的邀请有所保留。 */
+  public reserved(id: string): boolean {
+    return ['Robin', 'Sydney', 'Mason', 'Kylar', 'Avery'].includes(id) && this.stage(id) === 1;
+  }
+
+  public canAct(id: string, action: Action): boolean {
+    if (!this.estate.life.available || !this.here(id) || !this.estate.life.free(id, minutes[action])) return false;
+    const day = this.estate.state.life.days[`${id}:${action}`];
+    if (action === 'stash') return id === 'Wren' && !!this.core.get('Romance')?.wren.settled && Time.days - (day ?? -7) >= 7;
+    if (day === Time.days || window.pcAreArmsBound('both')) return false;
+    const stage = this.stage(id);
+    if (action === 'daily') return stage >= 2 && !!(this.config.town[id] ?? this.config.rural[id])?.activity.moments?.length;
+    if (window.pcAreArmsBound('any')) return false;
+    if (id === 'Whitney' && this.estate.household.home.some(resident => resident.id !== id)) return false;
+    if (action === 'kiss') return stage >= 2 && !V.daily.no_sing && !V.worn.face.type.includes('gag') && window.hasSexStat('promiscuity', 2);
+    if (action === 'tease') return stage === 3 && window.hasSexStat('promiscuity', 3);
+    return stage === 3 && V.exposed >= 1 && window.hasSexStat('exhibitionism', 3);
+  }
+
+  public act(id: string, action: Action, home: string): boolean {
+    if (this.estate.current?.id !== home || !this.canAct(id, action)) return false;
+    this.estate.state.life.days[`${id}:${action}`] = Time.days;
+    return true;
   }
 }

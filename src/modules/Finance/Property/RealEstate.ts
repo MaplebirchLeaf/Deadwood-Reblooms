@@ -238,7 +238,8 @@ class RealEstate {
       (place === 'bath' || id !== this.current?.id || this.life.bathing?.partner !== name) &&
       this.residents.partner(name) &&
       this.residents.home(id).some(profile => profile.id === name) &&
-      (name !== 'Robin' || C.npc.Robin.trauma < 50)
+      (name !== 'Robin' || C.npc.Robin.trauma < 50) &&
+      (place === 'bedroom' || !this.residents.reserved(name))
     );
   }
 

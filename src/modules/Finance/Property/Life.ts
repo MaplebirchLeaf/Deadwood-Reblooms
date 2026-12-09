@@ -8,6 +8,7 @@ type Activity = 'meal' | 'tea' | 'wash' | 'tidy' | 'music' | 'film' | 'wine' | '
 
 export interface PropertyLifeState {
   days: Record<string, number>;
+  bonds: Record<string, number>;
   bath: {
     property_id: string;
     partner: string;
@@ -146,7 +147,7 @@ export default class PropertyLife {
     const outings = this.estate.outings;
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active || outings.propose()) return;
     if (this.state.daily_day >= Math.floor(Time.days)) return;
-    const residents = this.estate.household.home.filter(resident => (Time.hour >= 21 || (Time.hour >= 5 && Time.hour < 7)) && this.free(resident.id, 10));
+    const residents = this.estate.household.home.filter(resident => (Time.hour >= 17 || Time.hour < 7) && this.free(resident.id, 10));
     const roles = this.estate.staff.roles.filter(role => this.estate.staff.active(role) && V.per_npc?.[this.estate.staff.key(role)]);
     const kinds: Array<'resident' | 'staff' | 'house'> = ['house'];
     if (residents.length) kinds.push('resident');
@@ -158,7 +159,7 @@ export default class PropertyLife {
       day: this.state.daily_day,
       property: property.id,
       kind,
-      variant: pick(0, 2),
+      variant: kind === 'house' ? pick(0, 4) : pick(0, 2),
       partner: kind === 'resident' ? residents[pick(0, residents.length - 1)].id : null,
       role: kind === 'staff' ? roles[pick(0, roles.length - 1)] : null,
       choice: null

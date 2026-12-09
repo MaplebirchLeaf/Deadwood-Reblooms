@@ -7,6 +7,8 @@ interface Activity {
   fond: LocalizedText;
   flirt?: LocalizedText & { label: LocalizedText };
   guarded?: LocalizedText;
+  moments?: LocalizedText[];
+  affection?: { fond: number; close: number; flirt?: number };
 }
 
 export interface HouseholdProfile {
@@ -53,7 +55,11 @@ export default class Profiles {
       if (!profile || !id || !localized(profile.welcome) || !localized(profile.evening) || !activity || ![activity.label, activity.usual, activity.fond].every(localized)) {
         throw new Error(`Property resident ${id} has incomplete dialogue.`);
       }
-      if ((activity.flirt && !localized(activity.flirt.label)) || [activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line))) {
+      if (
+        (activity.flirt && !localized(activity.flirt.label)) ||
+        [activity.flirt, activity.guarded].some(line => line !== undefined && !localized(line)) ||
+        (activity.moments && (!Array.isArray(activity.moments) || !activity.moments.length || !activity.moments.every(localized)))
+      ) {
         throw new Error(`Property resident ${id} has an incomplete dialogue variant.`);
       }
       if (profile.homes !== undefined && (!Array.isArray(profile.homes) || profile.homes.length === 0 || profile.homes.some(home => !homes.has(home)))) {

@@ -13,14 +13,14 @@
       <label><<lanSwitch 'Stock ' '证券 '>><<listbox '_stock' autoselect>><<optionsfrom _stocks>><</listbox>></label><br>
       <label><<lanSwitch 'Shares to pledge ' '质押股数 '>><<numberbox '_shares' 1>></label><br>
       <label><<lanSwitch 'Amount to borrow (£) ' '借款金额（镑） '>><<numberbox '_pounds' 1>></label><br>
-      <<icon 'finance/bank-loan.png'>><<lanLink ['Check the offer', '查看报价']>>
+      <<icon 'finance/quote.png'>><<lanLink ['Check the offer', '查看报价']>>
         <<replace '#deadwood-reblooms-pledge'>>
           <<set _quote_symbol to _stock, _quote_shares to Number(_shares), _quote_pounds to Number(_pounds), _limit to _finance.market.pledgeLimit(_quote_symbol, _quote_shares)>>
           <<if _limit gt 0>>
             <<= _quote_symbol>> × <<= _quote_shares>> | <<lanSwitch 'Maximum loan ' '最多可借 '>><<printmoney _limit>><br>
             <<if _quote_pounds gt 0 and Number.isSafeInteger(Math.round(_quote_pounds * 100)) and Math.round(_quote_pounds * 100) lte _limit>>
               <<capture _quote_symbol _quote_shares _quote_pounds>>
-                <<lanLink ['Sign for the loan', '签字借款']>>
+                <<icon 'finance/bank-loan.png'>><<lanLink ['Sign for the loan', '签字借款']>>
                   <<set _pledge_result to _finance.bank.loan.pledge(_quote_symbol, _quote_shares, _quote_pounds)>>
                   <<if _pledge_result is 'ok'>><<goto $passage>>
                   <<else>><<replace '#deadwood-reblooms-pledge'>><<deadwood-reblooms-finance-result _pledge_result>><</replace>><</if>>
