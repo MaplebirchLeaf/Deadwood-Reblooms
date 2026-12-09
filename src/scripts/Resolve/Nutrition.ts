@@ -149,6 +149,18 @@ export default function Nutrition(maplebirch: typeof window.maplebirch): void {
       ],
       'Cafe Coffee Finish': [{ src: '<<wearProp "coffee">>', applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal('coffee')>>", expected: 1 }],
       'Cafe Eat': [{ src: '<<effects>>', applyafter: `<<if typeof $phase is 'string'>><<run maplebirch.get('Resolve')?.nutrition.meal($phase)>><</if>>`, expected: 1 }],
+      'Gwylan Ocean Breeze Watch': [
+        { src: '<<effects>>', applyafter: '<<deadwood-reblooms-nutrition-cafe-meal>>', expected: 1 },
+        {
+          // 格威岚和罗宾都在场时，奶昔与复习共用 phase2 的 2。
+          srcmatch: /<<elseif \$phase2 is 2>>(?=\s*<<switch \$phase>>)/,
+          applybefore: `<<elseif $phase is "milkshake" and [2, 3, 4].includes($phase2)>>
+    <<wearProp "milkshake">>
+    <<lanSwitch 'You take a few sips of the milkshake.' '你喝了几口奶昔。'>><br><br>
+  `,
+          expected: 1
+        }
+      ],
       'Cafe Cream Bun': [{ src: '<<wearProp "cream buns">>', applyafter: "<<run maplebirch.get('Resolve')?.nutrition.meal('deluxe_cream_bun')>>", expected: 1 }],
       'Cafe Pancakes': [
         {

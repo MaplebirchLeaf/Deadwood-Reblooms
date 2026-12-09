@@ -44,27 +44,37 @@ export default class Gym {
     return gym.membership === 'lifetime' || (gym.membership !== 'none' && gym.expires_at > Time.date.timeStamp);
   }
 
+  public get entry(): string {
+    if (Time.hour < 6 || Time.hour >= 22) return lanSwitch('The gym is open from 06:00 to 22:00.', '健身房在 06:00–22:00 开放。');
+    if (!(V.exposed <= 0)) return lanSwitch('Get dressed before training.', '先穿好衣服再锻炼。');
+    if (!this.hasPass) return lanSwitch('You need a day ticket or a current membership to train.', '凭当天的门票或有效会员卡才能锻炼。');
+    return '';
+  }
+
   public get canTrain(): boolean {
-    return V.location === 'deadwood_gym' && this.hasPass && Time.hour >= 6 && Time.hour < 22 && V.combat !== 1 && V.exposed <= 0 && V.stress < V.stressmax;
+    return V.location === 'deadwood_gym' && !this.entry && V.combat !== 1 && V.stress < V.stressmax;
   }
 
   public get ready(): boolean {
-    return (
-      this.canTrain &&
-      this.state.sessions_today < 3 &&
-      !window.pcAreArmsBound('both') &&
-      !V.possessed &&
-      !V.eventforced &&
-      !V.nextPassage &&
-      !V.nextPassageCheck &&
-      !V.statFreeze &&
-      !V.frozenValues &&
-      !V.replayScene
-    );
+    return !this.blocked();
   }
 
-  public fits(minutes: number): boolean {
-    return Time.secondsSinceMidnight + minutes * TimeConstants.secondsPerMinute <= 22 * TimeConstants.secondsPerHour;
+  public blocked(activity?: keyof Gym['minutes'] | ''): string {
+    const entry = this.entry;
+    if (entry) return entry;
+    if (V.location !== 'deadwood_gym' || V.combat === 1 || V.possessed || V.eventforced || V.nextPassage || V.nextPassageCheck || V.statFreeze || V.frozenValues || V.replayScene)
+      return lanSwitch('You cannot start a workout here right now.', '你现在不能在这里开始训练。');
+    if (this.state.sessions_today >= 3) return lanSwitch('You have already trained three times today.', '你今天已经练过三次了。');
+    if (window.pcAreArmsBound('both')) return lanSwitch('You cannot train with both arms bound.', '双臂绑着，没法锻炼。');
+    if (!(V.stress < V.stressmax)) return lanSwitch('You feel too overwhelmed to train right now.', '你压力太大，现在练不下去。');
+    if (activity !== undefined && !Object.hasOwn(this.minutes, activity)) return lanSwitch('Choose a workout from the training menu.', '请先从训练菜单选一项。');
+    if (activity === 'deck-run') {
+      if (Weather.precipitation === 'rain') return lanSwitch('The deck is closed to runners because of the rain.', '雨天路滑，临海平台暂不开放跑步。');
+      if (Weather.isFreezing) return lanSwitch('The path is frosty. Outdoor training is closed.', '小径结了霜，室外训练暂停。');
+    }
+    if (activity && Time.secondsSinceMidnight + this.minutes[activity] * TimeConstants.secondsPerMinute > 22 * TimeConstants.secondsPerHour)
+      return lanSwitch('This workout would run past closing time.', '这项训练会超过闭馆时间。');
+    return '';
   }
 
   public get attendance(): number {

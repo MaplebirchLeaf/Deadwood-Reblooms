@@ -20,9 +20,10 @@
   <<for _need, _level range _nutrition.percent>>
     <<if $options.sidebarStats is 'all' or _level lte 40>>
       <<mobileStatsColorSetIverted _level 100>>
-      <div @id="'nutrition-' + _need + 'caption'">
+      <<set _need_label to _need is 'satiety' ? ['Satiety: ', '饱腹：'] : ['Hydration: ', '饮水：']>>
+      <div @id="'nutrition-' + _need + 'caption'" @title="$settings.blindStatsEnabled ? '' : lanSwitch(_need_label) + _nutrition.state[_need].toFixed(2)">
         <div @class="$options.showCaptionText ? '' : 'rightMeterText'">
-          <<lanSwitch `_need is 'satiety' ? 'Satiety: ' : 'Hydration: '` `_need is 'satiety' ? '饱腹：' : '饮水：'`>>
+          <<lanSwitch _need_label>>
           <<if $options.showCaptionText>>
             <span @class="_mobileColor"><<deadwood-reblooms-nutrition-text _need _level>></span>
           <</if>>
@@ -41,7 +42,11 @@
       <<mobileStatsColorSetIverted _level 100>>
       <div @class="'stat ' + _mobileColor">
         <mouse class='tooltip-centertop' @data-deadwood-reblooms-stat="'nutrition-' + _need"><<lanSwitch `_need is 'satiety' ? 'Sa' : 'Hy'` `_need is 'satiety' ? '饱' : '饮'`>><span>
-          <<deadwood-reblooms-nutrition-text _need _level>>
+          <<if $settings.blindStatsEnabled>>
+            <<deadwood-reblooms-nutrition-text _need _level>>
+          <<else>>
+            <<lanSwitch `_need is 'satiety' ? 'Satiety: ' : 'Hydration: '` `_need is 'satiety' ? '饱腹：' : '饮水：'`>><<= _nutrition.state[_need].toFixed(2)>>
+          <</if>>
         </span></mouse>
       </div>
     <</if>>
@@ -93,6 +98,20 @@
 <<widget 'deadwood-reblooms-nutrition-meal-portion'>>
   <<set _nutrition to maplebirch.get('Resolve')?.nutrition>>
   <<for _meal_food range _args>><<run _nutrition?.restore(_meal_food)>><</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-nutrition-cafe-meal'>>
+  <<set _shared_shake to $phase is 'milkshake' and [1, 2, 3, 4].includes($phase2)>>
+  <<if typeof $phase is 'string' and ($phase2 is 1 or _shared_shake)>>
+    <<set _portion_count to _shared_shake ? ($phase2 is 4 ? 1 / 3 : 1 / 2) : 1>>
+    <<set _restored to maplebirch.get('Resolve')?.nutrition.meal($phase, _portion_count)>>
+    <<if _restored and !$settings.blindStatsEnabled>>
+      <<set _food_change to Math.round(_restored.satiety * 10) / 10, _water_change to Math.round(_restored.hydration * 10) / 10>>
+      <span @class="_food_change lt 0 ? 'red' : 'green'"><<lanSwitch 'Satiety' '饱腹'>> <<= _food_change gte 0 ? '+' : ''>><<= _food_change>>%</span>
+      <span aria-hidden='true'>|</span>
+      <span @class="_water_change lt 0 ? 'red' : 'teal'"><<lanSwitch 'Hydration' '饮水'>> <<= _water_change gte 0 ? '+' : ''>><<= _water_change>>%</span><br><br>
+    <</if>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-nutrition-statistics'>>

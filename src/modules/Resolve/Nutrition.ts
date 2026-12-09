@@ -186,12 +186,17 @@ export default class Nutrition {
     return true;
   }
 
-  public meal(key: string): void {
+  public meal(key: string, count = 1) {
     const lunch = key === 'school_lunch';
     if (!this.tracking || (lunch ? V.daily.school.lunchEaten : V.daily.cafeEaten) !== 1) return;
     const field = lunch ? 'lunch_day' : 'cafe_day';
     const day = Time.date.midnight.timeStamp;
-    if (this.state[field] !== day && this.restore(key)) this.state[field] = day;
+    if (this.state[field] === day) return;
+    const before = this.percent;
+    if (!this.restore(key, count)) return;
+    this.state[field] = day;
+    const after = this.percent;
+    return { satiety: after.satiety - before.satiety, hydration: after.hydration - before.hydration };
   }
 
   public name(key: string): string {
