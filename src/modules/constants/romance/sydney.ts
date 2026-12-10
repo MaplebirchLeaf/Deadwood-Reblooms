@@ -1,5 +1,4 @@
 export interface SydneyState {
-  confession_intrusion: number;
   robin_halloween_year: number;
   whitney_halloween_year: number;
   kylar_halloween_year: number;

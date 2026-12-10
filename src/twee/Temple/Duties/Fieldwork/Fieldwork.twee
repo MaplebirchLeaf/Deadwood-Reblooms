@@ -20,12 +20,12 @@
       <<if !['temple', 'orphanage', 'park', 'beach'].includes(_field_guest_place)
           and !(_field_guest_departed and ['bath', 'garden'].includes(_field_guest_place))>><<exit>><</if>>
     <<elseif _field_guest_name is 'Sydney'>>
-      <<if C.npc.Sydney.init isnot 1 or C.npc.Sydney.state isnot 'active' or $sydney?.rank isnot 'monk'
+      <<if C.npc.Sydney.init isnot 1 or C.npc.Sydney.state isnot 'active' or !['monk', 'priest'].includes($sydney?.rank)
           or $daily.sydney.punish is 1 or C.npc.Sydney.virginity.temple isnot true
           or maplebirch.get('Romance')?.robin.temple.state.punish?.joint>><<exit>><</if>>
       <<sydneySchedule>>
       <<set _field_guest_place to _sydney_location>>
-      <<set _field_guest_present to _field_guest_place is 'temple' and !['mass', 'anguish', 'sleep'].includes($sydney_templeWork)>>
+      <<set _field_guest_present to _field_guest_place is 'temple' and !['mass', 'confess', 'anguish', 'sleep'].includes($sydney_templeWork)>>
       <<if !(_field_guest_present or ['library', 'home'].includes(_field_guest_place))>><<exit>><</if>>
       <<if Time.schoolDay and _field_guest_place is 'library' and Time.hour lt 16 and _field_guest_end.hour gte 9>><<exit>><</if>>
       <<if _field_guest_end.hour gte 16 and $adultshophelped isnot 1
@@ -73,7 +73,7 @@
   <<if !_field_invited and !_field_guest_free>><<exit>><</if>>
   <<capture _field_case _field_name _field_meeting _field_source _field_invited>>
     <<socialiseicon>>
-    <<lanLink `[_field_invited ? 'Cancel invitation: ' + maplebirch.auto(_field_name) : 'Invite ' + maplebirch.auto(_field_name) + ' on the assignment', _field_invited ? '取消对' + maplebirch.auto(_field_name) + '的邀请' : '邀请' + maplebirch.auto(_field_name) + '一起出勤']`>>
+    <<lanLink `[_field_invited ? 'Cancel invitation: ' + maplebirch.auto(_field_name) : 'Invite ' + maplebirch.auto(_field_name) + ' on the assignment', _field_invited ? '取消对' + maplebirch.auto(_field_name) + '的邀请' : '邀' + maplebirch.auto(_field_name) + '同行']`>>
       <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-field-guest-check _field_name `_field_meeting ? 0 : 30`>>
       <<if _dutySafe and $Temple.duties.case is _field_case and _field_case.stage is 'field'
           and $passage is _field_source and maplebirch.passage.title is _field_source
@@ -121,13 +121,13 @@
   <<else>>
     <<language>>
       <<option 'EN'>>
-        The porter looks past you towards the door, then back at the water. "They sent you this time?" There is no monk beside you to answer. A purple tentacle presses against the underside of a board. The nail rises with a quiet scrape.
+        A nail scrapes as something pushes at the underside of a board.
         <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>The red light through the warehouse windows does not reach the water. Behind the wall, something knocks back when the porter calls.<</if>>
         <<if $auriga_scar gt 0>>The Elk's mark prickles. You keep your eyes on the boards.<</if>>
         <<if $feats?.currentSave?.Schism != null>>You remember purple mist, and something pulling itself through it. This time there is room behind you to move. You glance back at the open door.<</if>>
         <<if $hcEndings?.length>>The scrape of wood brings back the sound of chains in the painting's cell. Then the worker calls again. You turn towards the voice.<</if>>
       <<option 'CN'>>
-        搬运工越过你看向门口，又回头看看积水。“这次是你来？”身旁没有修士替你回答。木板下面，一团紫色的触手顶了上来。钉子随着轻轻的刮擦声，抬高了一点。
+        木板被什么东西从下面顶了一下，一枚钉子擦着板面冒了出来。
         <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>窗外的红光照不到水里。搬运工朝里面喊了一声，墙后随即响起敲击。<</if>>
         <<if $auriga_scar gt 0>>麋鹿留下的印记隐隐刺痛。你仍盯着那些木板。<</if>>
         <<if $feats?.currentSave?.Schism != null>>你想起紫色的雾，还有从雾里挤进来的东西。这一次，身后仍有能退开的地方。你回头看了一眼敞开的门。<</if>>
@@ -230,14 +230,14 @@
               Robin describes pulling the worker over the boards with you. <<if C.npc.Robin.trauma gte 40>>"I don't want to see that water again," <<nnpc_he 'Robin'>> says, keeping <<nnpc_his 'Robin'>> hands in <<nnpc_his 'Robin'>> lap.<<elseif C.npc.Robin.dom gte 60>>"We got them out. They can stay here, can't they?"<<else>>"They could barely stand. I didn't know whether we could pull them up."<</if>> "They can rest here," Jordan says. "So can you."
             <<else>>
               <<run statusCheck('Sydney')>>
-              Sydney unfolds the copied marks. <<if _sydneyStatus.includes('pure')>>"<<nnpc_Brother 'Jordan'>> Jordan? These weren't on the receipt. I thought you should see them."<<elseif _sydneyStatus.includes('corrupt')>>"Someone went to some trouble over this box. I'd like to know why."<<else>>"I copied them before the paper got any wetter. Can you read them?"<</if>> Jordan takes the page. "I'll look. Thank you, Sydney."
+              Sydney unfolds the copied marks. <<if _sydneyStatus.includes('pure')>>"Jordan, would you take a look? These weren't on the receipt."<<elseif _sydneyStatus.includes('corrupt')>>"Someone went to some trouble over this box. I'd like to know why."<<else>>"I copied them before the paper got any wetter. Can you read them?"<</if>> Jordan takes the page. "Thank you, Sydney."
             <</if>>
           <<option 'CN'>>
             <<if _field_name is 'Robin'>>
               罗宾讲起与你一起将工人拉过木板的事。<<if C.npc.Robin.trauma gte 40>>“我不想再看见那些水了。”<<nnpc_he 'Robin'>>说，双手仍放在膝上。<<elseif C.npc.Robin.dom gte 60>>“人接出来了。能让对方留在这里，对吧？”<<else>>“对方几乎站不住。我还担心，我们会拉不动。”<</if>>约旦说：“可以在这里歇歇。你也一样。”
             <<else>>
               <<run statusCheck('Sydney')>>
-              悉尼展开抄下的标记。<<if _sydneyStatus.includes('pure')>>“约旦，能请您看看吗？收据上没有这些。”<<elseif _sydneyStatus.includes('corrupt')>>“有人在这只箱子上费了不少工夫。我倒想知道为什么。”<<else>>“纸还没湿透时抄下来的。您看得懂吗？”<</if>>约旦接过纸。“我看看。谢谢你，悉尼。”
+              悉尼展开抄下的标记。<<if _sydneyStatus.includes('pure')>>“约旦，能请您看看吗？收据上没有这些。”<<elseif _sydneyStatus.includes('corrupt')>>“有人在这只箱子上费了不少工夫。我倒想知道为什么。”<<else>>“纸还没湿透时抄下来的。您看得懂吗？”<</if>>约旦接过纸。“谢谢你，悉尼。”
             <</if>>
         <</language>>
       <</if>>

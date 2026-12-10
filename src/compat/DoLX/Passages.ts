@@ -98,12 +98,12 @@ export default function Passages(maplebirch: MaplebirchCore): void {
     replace('locationPassage', passage, String(/\(\$grace \* 40\)(?=>>)/g), rule => ({
       ...rule,
       srcmatchgroup: /<<printmoney _templeAllowance>>/g,
-      to: "<<printmoney `(maplebirch.get('Temple')?.choir.due(_templeAllowance) ?? _templeAllowance)`>>"
+      to: "<<printmoney `(maplebirch.get('Temple')?.allowance.due(_templeAllowance) ?? _templeAllowance)`>>"
     }));
     replace('locationPassage', passage, String(/`\(\$grace \* 4000\)`/g), rule => ({
       ...rule,
       srcmatchgroup: /(?<=<<money )_templeAllowance(?= "templeAllowance")/g,
-      to: "`(maplebirch.get('Temple')?.choir.settle(_templeAllowance) ?? _templeAllowance)`"
+      to: "`(maplebirch.get('Temple')?.allowance.settle(_templeAllowance) ?? _templeAllowance)`"
     }));
   }
   // 此版本没有在博物馆清单里自动把项链标为已询问。

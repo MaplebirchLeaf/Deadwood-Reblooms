@@ -21,7 +21,11 @@ type OverlappingModule = keyof typeof overlappingMods;
 const retiredPassages = new Map([
   ['Deadwood Reblooms Farm Projects', 'Farm Upgrades'],
   ['Deadwood Reblooms Farm Partnership', 'Farm Upgrades'],
-  ['Deadwood Reblooms Transport Repair', 'Deadwood Reblooms Transport Menu']
+  ['Deadwood Reblooms Transport Repair', 'Deadwood Reblooms Transport Menu'],
+  ['Deadwood Reblooms Orphanage Donation Receipt', 'Deadwood Reblooms Orphanage Donation Inspection'],
+  ['Deadwood Reblooms Temple Confess Self Sydney Interrupted', 'Deadwood Reblooms Temple Confess Self Sydney Sex Finish'],
+  ['Deadwood Reblooms Temple Confess Self Sydney Interrupted Wait', 'Deadwood Reblooms Temple Confess Self Sydney Sex Finish'],
+  ['Deadwood Reblooms Temple Confess Self Sydney Interrupted Tease', 'Deadwood Reblooms Temple Confess Self Sydney Sex Finish']
 ]);
 
 class DeadwoodReblooms extends Module {

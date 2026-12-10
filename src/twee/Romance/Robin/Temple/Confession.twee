@@ -54,17 +54,22 @@
 <<widget 'deadwood-reblooms-robin-temple-confession-options'>>
   <<if $attendant.includes('robin')>>
     <br><br>
-    <<language>>
-      <<option 'EN'>>How do you respond?<<option 'CN'>>你要如何回应？
-    <</language>>
-    <br>
+    <<lanSwitch 'How do you respond?' '你打算如何回应？'>><br>
     <<lanLink ['Forgive', '宽恕'] 'Deadwood Reblooms Robin Temple Confession Forgive'>><</lanLink>><br>
     <<lanLink ['Repent', '忏悔'] 'Deadwood Reblooms Robin Temple Confession Repent'>><</lanLink>><br>
     <<lanLink ['Contrition', '赎罪'] 'Deadwood Reblooms Robin Temple Confession Contrition'>><</lanLink>><br>
     <<if $robinSeen.includes('confessionRevealed') and $robinromance is 1>>
-      <<loveicon 'kiss'>><<lanLink ['Invite Robin to your side of the booth', '请罗宾到你这侧来'] 'Deadwood Reblooms Robin Temple Confession Tempt'>><<set $phase to 1>><</lanLink>><br>
+      <br>
+      <<lanLink ['Invite Robin to your side of the booth', '邀请罗宾过来'] 'Deadwood Reblooms Robin Temple Confession Tempt'>><<set $phase to 1>><</lanLink>><br>
+    <<else>>
+      <<lanLink ['Purge', '净化'] 'Deadwood Reblooms Robin Temple Confession Purge'>><<if !$temple_confessor_intro>><<promiscuous1>><</if>><</lanLink>><br>
     <</if>>
-    <<lanLink ['Purge', '净化'] 'Deadwood Reblooms Robin Temple Confession Purge'>><<if !$temple_confessor_intro>><<promiscuous1>><</if>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-confession-knock'>>
+  <<if $robinSeen.includes('confessionRevealed')>>
+    <span class="blue"><<lanSwitch 'Three knocks on the door frame, the last barely audible.' '门框响了三下，最后一下很轻。'>></span>
   <</if>>
 <</widget>>
 
@@ -75,49 +80,21 @@
     and $confessionsTaken gte 5
     and getRobinLocation() is 'temple' and !$robinmissing>>
     <<run statusCheck('Robin')>>
-    <<if $Romance.robin.temple.temple_promised is 'Robin' and $Romance.robin.temple.intimacy_day is Time.days>>
-      <<addinlineevent 'confession_robin_promised_1' 4>>
+    <<set _robin_confession_today to $Romance.robin.temple.intimacy_day is Time.days>>
+    <<if $Romance.robin.temple.temple_promised is 'Robin' and (_robin_confession_today or $Romance.robin.temple.intimacy_count gte 3)>>
+      <<addinlineevent `_robin_confession_today ? 'confession_robin_promised_1' : 'confession_robin_promised_2'` `_robin_confession_today ? 4 : 3`>>
         <<set _noOptions to true>><<npc Robin>><<person1>><<set $attendant to 'robin_promised'>>
         <<set $Romance.robin.temple.confession_day to Time.days>>
-        <<if $robinSeen.includes('confessionRevealed')>>
-          <<lanSwitch '<span class="blue">You hear three knocks on the door frame.</span>' '<span class="blue">你听到门框上传来三声敲门声。</span>'>>
-        <</if>>
+        <<deadwood-reblooms-robin-temple-confession-knock>>
         <<language>>
           <<option 'EN'>>
-            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have... sinned? I'm... unsure."
+            A <<personssimple>> voice greets you. "Forgive me, <<sister>>. I think I've sinned."
             <br><br>
-            <<He>> goes silent. You encourage <<him>> to continue.
-            <br><br>
-            "Me and the... the one I love. We went through the Rite of Promise, but... we've already been intimate today. It feels so sinful, yet I can't seem to get enough of <<pher>> touch."
+            "We went through the Rite of Promise, the one I love and me. <<if _robin_confession_today>>We were together today. I wanted it, and I'd want it again. Is that the part I should feel bad about?<<else>>I know what the vow says. Why do I still feel guilty when I'm with <<phim>>?<</if>>"
           <<option 'CN'>>
-            你听到了一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我……犯下罪过了？我……我也不太清楚。”
+            你听见一个<<personssimple>>的声音。“请宽恕我，<<sister>>。我想我是犯了罪。”
             <br><br>
-            <<He>>沉默了。你鼓励<<him>>继续。
-            <br><br>
-            “我爱人和我。我们进行了承诺仪式，但是……我们今天已经做过亲密的事了。这感觉很罪恶，可我仍在渴望<<pher>>抚摸。”
-        <</language>>
-        <<deadwood-reblooms-robin-temple-confession-options>>
-      <</addinlineevent>>
-    <<elseif $Romance.robin.temple.temple_promised is 'Robin' and $Romance.robin.temple.intimacy_count gte 3>>
-      <<addinlineevent 'confession_robin_promised_2' 3>>
-        <<set _noOptions to true>><<npc Robin>><<person1>><<set $attendant to 'robin_promised'>>
-        <<set $Romance.robin.temple.confession_day to Time.days>>
-        <<if $robinSeen.includes('confessionRevealed')>>
-          <<lanSwitch '<span class="blue">You hear three knocks on the door frame.</span>' '<span class="blue">你听到门框上传来三声敲门声。</span>'>>
-        <</if>>
-        <<language>>
-          <<option 'EN'>>
-            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have... sinned? I'm... unsure."
-            <br><br>
-            <<He>> goes silent. You encourage <<him>> to continue.
-            <br><br>
-            "Me and the one I love... we went through the Rite of Promise, but... being with <<phim>> still feels sinful."
-          <<option 'CN'>>
-            你听到了一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我……犯下罪过了？我……我也不太清楚。”
-            <br><br>
-            <<He>>沉默了。你鼓励<<him>>继续。
-            <br><br>
-            “我爱人和我。我们进行了承诺仪式，但是……我们之间的亲密行为还是让我感觉很罪恶。”
+            “我和我喜欢的人行过承诺仪式。<<if _robin_confession_today>>今天我们还亲近过。我当时愿意，下回大概也愿意。我是该为这个觉得内疚吗？<<else>>誓词我记得。可我一跟<<phim>>在一起，为什么还是觉得做错了事？<</if>>”
         <</language>>
         <<deadwood-reblooms-robin-temple-confession-options>>
       <</addinlineevent>>
@@ -125,27 +102,25 @@
       <<addinlineevent 'confession_robin_romance' 2>>
         <<set _noOptions to true>><<npc Robin>><<person1>><<set $attendant to 'robin_romance'>>
         <<set $Romance.robin.temple.confession_day to Time.days>>
-        <<if $robinSeen.includes('confessionRevealed')>>
-          <<lanSwitch '<span class="blue">You hear three knocks on the door frame.</span>' '<span class="blue">你听到门框上传来三声敲门声。</span>'>>
-        <</if>>
+        <<deadwood-reblooms-robin-temple-confession-knock>>
         <<language>>
           <<option 'EN'>>
-            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have sinned. I've been intimate with someone.
+            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have sinned. I've been intimate with the person I care about.
             <<if C.npc.Robin.chastity.penis.includes('chastity') or C.npc.Robin.chastity.vagina.includes('chastity')>>
-              My chastity device has stopped me from breaking my vow, but I confess that I've had thoughts of removing it."
+              I've kept my vow. The belt saw to that. But I keep thinking about taking it off."
             <<elseif C.npc.Robin.virginity.temple is true>>
-              I haven't broken my vow, but... I've come close to it."
+              I stopped in time. I nearly forgot what I'd promised."
             <<else>>
-              We've done... a lot."
+              It didn't feel wrong then. I came here to pray and couldn't even look at the altar."
             <</if>>
           <<option 'CN'>>
-            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我犯下了罪过。我和别人进行了亲密行为。
+            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我犯了罪。我跟我喜欢的人亲近过。
             <<if C.npc.Robin.chastity.penis.includes('chastity') or C.npc.Robin.chastity.vagina.includes('chastity')>>
-              我的贞操带让我无法打破誓约，但我承认，我想过移除它。”
+              有贞操带在，我还守着誓。可我老想着把它摘下来。”
             <<elseif C.npc.Robin.virginity.temple is true>>
-              我还没有违背誓约，但是……也差不多了。”
+              我还是停下来了。我差一点就忘了自己答应过什么。”
             <<else>>
-              我们做了……很多。”
+              当时我没觉得做错。可一进神殿，我连祭坛都不敢看。”
             <</if>>
         <</language>>
         <<deadwood-reblooms-robin-temple-confession-options>>
@@ -156,23 +131,13 @@
         <<set $Romance.robin.temple.confession_day to Time.days>>
         <<language>>
           <<option 'EN'>>
-            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have sinned. I've coveted someone close to me,
-            <<if $temple_rank isnot undefined and $temple_rank isnot 'initiate'>>
-              who also holds the rank of <<temple_title>> here."
-            <<else>>
-              who I've grown up alongside."
-            <</if>>
+            A <<personssimple>> voice greets you. "Forgive me, <<sister>>. There's someone I've known since we were small. I haven't told <<phim>> how I feel."
             <br><br>
-            "<<Sister>>... they don't even know. These feelings won't go away. It's... it's tearing me apart inside."
+            "I thought I could leave it alone. But I come here to pray, and halfway through I'm thinking about <<phim>> again."
           <<option 'CN'>>
-            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我犯下了罪过。我渴求着身边很近的一个人，
-            <<if $temple_rank isnot undefined and $temple_rank isnot 'initiate'>>
-              <<pshe>>在神殿里也持有<<temple_title>>的位阶。”
-            <<else>>
-              也是和我一起长大的。”
-            <</if>>
+            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>。我喜欢一个从小就认识的人。我还没敢告诉<<phim>>。”
             <br><br>
-            “<<Sister>>……<<pshe>>根本不知道。这份感情怎么也挥之不去。我……我感觉它正撕裂我的内心。”
+            “我本来以为不说就好了。可我来这儿祷告，祷到一半，想的还是<<phim>>。”
         <</language>>
         <<deadwood-reblooms-robin-temple-confession-options>>
       <</addinlineevent>>
@@ -181,49 +146,32 @@
       <<addinlineevent 'confession_robin_doubt' 1>>
         <<set _noOptions to true>><<npc Robin>><<person1>><<set $attendant to 'robin_doubt'>>
         <<set $Romance.robin.temple.confession_day to Time.days>>
-        <<if $robinSeen.includes('confessionRevealed')>>
-          <<lanSwitch '<span class="blue">You hear three knocks on the door frame.</span>' '<span class="blue">你听到门框上传来三声敲门声。</span>'>>
-        <</if>>
+        <<deadwood-reblooms-robin-temple-confession-knock>>
         <<language>>
           <<option 'EN'>>
-            A <<personssimple>> voice greets you. "Forgive me, <<sister>>, for I have sinned," <<he>> says.
+            A <<personssimple>> voice greets you. "Forgive me, <<sister>>. I've been thinking about the vow I made."
+            <br><br>
             <<if maplebirch.get('Romance').robin.temple.faith lte -20>>
+              "Jordan told us to keep it. Fine. You can do exactly as you're told and still get hurt out there. When you come back, what does Jordan ask first? What happened to you, or whether you've kept your vow?"
               <br><br>
-              "I've got doubts. I'm promised to someone, and we get to... do it, whenever we want because of it. But if either of us break our vows with someone else, we'll both get punished. I get that happening if we cheat on each other willingly. But what happens if either of us is assaulted? This town is full of holes, and there are many eager to reach through them to harm others."
-              <br><br>
-              <<if $awarelevel gte 2>>You think you know what <<he>> means.<<else>>You wonder what <<he>> means by holes.<</if>>
-              <br><br>
-              "This has been making me doubt my faith," <<he>> continues. "Am I putting it in the right place? I think I am, but, <<sister>>, I admit that I've become confused. It's not fair that <<pshe>> has to endure punishment for someone else's sin, let alone me." <<He>> pauses. "That... that was selfish of me to say. I guess I still have some growing to do."
+              "I used to think I'd ask Jordan if I ever had doubts. Now I can't imagine saying that to Jordan's face."
             <<else>>
-              <br><br>
-              "I... I can't believe I've been thinking about this." <<He>> takes a deep breath. "I've been promised to someone. The one I love. We can be in-intimate with each other because of that. If either of us breaks our vow with someone else, though, we are punished. At least we're punished together, right? But..."
-              <br><br>
-              There's a catch in <<his>> voice. It's subtle, but in this small space, you hear it. "But what if the one I l-love is assaulted?" <<he>> asks. "Please forgive me for saying this, <<sister>>, but it doesn't seem right to punish <<phim>> for that." The words pour out in a flood. You feel <<his>> doubt pushing against your lips to force its way in. <<gstress>>
-              <br><br>
-              "It isn't as if <<pshe>> asked for it. Yes, maybe <<pshe>> shouldn't put <<pherself>> in a situation where <<pshe>> could get attacked, but what if <<pshe>> does everything right and it still happens? How is it fair or right to punish <<phim>> for that? And why should I be punished alongside <<phim>>?" <<He>> pauses. "Oh, that sounds so selfish. I guess I'll need to ask forgiveness for that too."
+              "If something happens to the one I love on the way home, would we still be punished?" <<He>> stops to catch <<his>> breath. "I think I'd be too frightened to tell anyone if it happened to me. I don't want <<phim>> to be that frightened too." <<gstress>>
             <</if>>
             <br><br>
-            <<He>> sighs. "<<Sister>>, what should I do?"
+            "Would you tell Jordan, <<sister>>?"
           <<option 'CN'>>
-            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>，我犯下了罪过。”<<he>>说道。
+            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>。我一直在想自己立过的誓。”
+            <br><br>
             <<if maplebirch.get('Romance').robin.temple.faith lte -20>>
+              “约旦要我们守誓，我记得。可在外头，有些事不是守规矩就躲得过的。真出了事，回来后约旦会先问你怎么受的伤，还是先问你有没有守住誓？”
               <br><br>
-              “我心怀疑虑。我与他人结成誓约，因此我们可以……想做就做。但如果我们中的任何一个违背誓言，和别人在一起，我们都会受到惩罚。要是因为自愿出轨，我可以理解。但要是我们中的任何一个被袭击了呢？这个小镇到处都是漏洞，很多东西都想钻进去伤害别人。”
-              <br><br>
-              <<if $awarelevel gte 2>>你知道<<he>>在说什么。<<else>>你想知道<<he>>说的漏洞是什么意思。<</if>>
-              <br><br>
-              “这让我对自己的信仰产生了怀疑，”<<he>>继续说道。“我做得对吗？我想我是对的，但是，<<sister>>，我承认，我已经糊涂了。这不公平，<<pshe>>要为别人的罪过忍受惩罚，更别提我也要受罚了。”<<he>>顿了顿，“那……我说得太自私了。我想我还需要成长。”
+              “以前我觉得，有想不明白的事就去问约旦。现在要我当着约旦的面这么问，我说不出口。”
             <<else>>
-              <br><br>
-              “我……我竟然一直在想这种事。”<<he>>深吸一口气，“我和我的爱人缔结了契约。正因为如此，我们才能亲密无间。但如果我们中的任何一方违背誓言与别人结合，我们就会受到惩罚。至少我们会一起受到惩罚，不是吗？但是……”
-              <br><br>
-              <<his>>声音带着一丝哽咽。这很微妙，但在这个狭小的空间里，你听得清清楚楚。“但是如果我的……我心爱的人被侵犯了怎么办？”<<he>>问道。“请原谅我这么说，<<sister>>，但为此惩罚<<phim>>似乎太不公平了。”话语像洪水般涌出。你感觉到<<his>>疑虑紧贴着你的嘴唇，逼迫着你做出回应。<<gstress>>
-              <br><br>
-              “又不是<<pshe>>求着发生这种事。确实，也许<<pshe>>不该把自己置于可能遭遇袭击的境地，但即使<<pshe>>无可指摘，也还是发生了呢？为此惩罚<<phim>>是公正合理的吗？为什么我也要跟<<phim>>一起受罚？”<<He>>停顿了一下，“哦，听起来好自私。我想我也得为此请求宽恕。”
+              “要是我爱的人在回家的路上出了事，我们还得受罚吗？”<<He>>停下来喘了口气。“换作是我，我可能吓得不敢跟任何人说。我不想让<<phim>>也怕成那样。”<<gstress>>
             <</if>>
             <br><br>
-            <<He>>叹了口气。“<<Sister>>，我该怎么做呢？”
-
+            “<<Sister>>，你会去告诉约旦吗？”
         <</language>>
         <<if maplebirch.get('Romance').robin.temple.faith gt -20>><<stress 3>><</if>>
         <<deadwood-reblooms-robin-temple-confession-options>>
@@ -233,22 +181,16 @@
       <<addinlineevent 'confession_robin_things' 1>>
         <<set _noOptions to true>><<npc Robin>><<person1>><<set $attendant to 'robin_things'>>
         <<set $Romance.robin.temple.confession_day to Time.days>>
-        <<if $robinSeen.includes('confessionRevealed')>>
-          <<lanSwitch '<span class="blue">You hear three knocks on the door frame.</span>' '<span class="blue">你听到门框上传来三声敲门声。</span>'>>
-        <</if>>
+        <<deadwood-reblooms-robin-temple-confession-knock>>
         <<language>>
           <<option 'EN'>>
-            A <<personssimple>> voice greets you. "I don't know what to do, <<sister>>. I regret it so much," <<he>> says.
+            A <<personssimple>> voice greets you. "Forgive me, <<sister>>. I asked someone to help when I couldn't pay Bailey. <<pShe>> took on my share."
             <br><br>
-            "I told the person I admire most about my troubles, because I owed so much. But <<pshe>> took the debt onto <<pherself>>, and now I feel so guilty, <<sister>>."
-            <br><br>
-            <<His>> voice outside is small. "I don't know what to do. There's still a knot inside me. Can you forgive me, <<sister>>?"
+            "When Bailey comes round now, I still reach for my money. Then I remember whose door <<nnpc_he 'Bailey'>> will knock on." <<His>> voice drops. "I don't know how to make that right."
           <<option 'CN'>>
-            你听到一个<<personssimple>>的声音。“我不知道该怎么办，<<sister>>，我很后悔。”<<he>>说道。
+            你听到一个<<personssimple>>的声音。“请宽恕我，<<sister>>。我凑不出钱给贝利，就找了个人帮忙。<<pshe>>把我那份也揽过去了。”
             <br><br>
-            “我曾向我最敬佩的人倾诉我的烦恼，因为我欠下了很多债务。但<<pshe>>替我把债务承担了下来，我现在感觉很内疚，<<sister>>。”
-            <br><br>
-            门外<<his>>声音很轻。“我不知道该怎么做。我心里始终有个结。你能宽恕我吗，<<sister>>？”
+            “现在一听见贝利来收钱，我还是会下意识去摸口袋。然后才想起来，贝利要敲的是谁的门。”隔板那边的声音低了下来。“我都不知道该怎么还这份人情。”
         <</language>>
         <<deadwood-reblooms-robin-temple-confession-options>>
       <</addinlineevent>>
@@ -328,31 +270,23 @@
     <<deadwood-reblooms-robin-temple-confession-band>>
     <<language>>
       <<option 'EN'>>
-        "Doubts are normal. To doubt is human, to know all is divine. You are not lost so long as you do not let your doubts consume you. Forgive yourself, <<nnpc_brother 'Robin'>>, as I forgive you."
+        "I'd ask if you were hurt first," you say. "I can tell you that much. You owe no penance for being frightened."
         <br><br>
         <<if _robinBand is 'doubt'>>
-          "And if my doubts do consume me?" <<he>> challenges. "What then, <<sister>>? Will I still be forgiven?"
-          <br><br>
-          "Yes," you say with confidence. "For you are loved by God<<if isLoveInterest('Robin')>> and the one you love<</if>>, and that love will keep you from straying. I'm sure of it."
-          <br><br>
-          <<He>> is quiet for a long time. When <<he>> speaks again, <<his>> voice is unsteady. "I... I didn't think you'd say that. No one's ever had that kind of faith in me before. Thank you, <<sister>>."
+          "Would you say that with Jordan here?" <<he>> asks. <<He>> waits a moment. "I hope you would."
         <<else>>
-          "Human," <<he>> echoes. "I'm just a <<personsimple>>, that's true. I guess I thought I should be above such things. Thank you for reminding me that I'm not."
+          "Thank you, <<sister>>." <<He>> lets out a long breath. "I've been trying to ask that for weeks."
         <</if>>
-        <<He>> exits the confessional. You sneak a look through your door. <<He>> looks at peace. <<ggrace>><<glove 'Robin'>>
+        The latch lifts softly. <<ggrace>><<glove 'Robin'>>
       <<option 'CN'>>
-        “疑虑是正常的。持有所疑是人之常情，全知则是神的领域。只要你不让疑虑吞噬自己，你就不会迷失。<<nnpc_brother 'Robin'>>，我原谅你，你也要原谅自己。”
+        “我会先问你有没有受伤。”你说，“这话我可以告诉你。害怕用不着受罚。”
         <br><br>
         <<if _robinBand is 'doubt'>>
-          “若疑虑吞噬了我呢？”<<he>>质疑道。“那又该如何，<<sister>>？我还能获得宽恕吗？”
-          <br><br>
-          “是的，”你自信地说道。“因为你被主所爱，<<if isLoveInterest('Robin')>>以及你的爱人所爱<</if>>，那份爱会阻止你迷失。我对此深信不疑。”
-          <br><br>
-          <<He>>沉默了很长时间，再开口时声音有些不稳。“我……我没料到你会这么说。从来没有人真的对我有那种信心。谢谢你，<<sister>>。”
+          “约旦要是在这儿，你也会这么说吗？”<<he>>等了一会儿。“我希望你会。”
         <<else>>
-          “人之常情，”<<he>>轻声重复。“确实，我只是一个<<personsimple>>。我曾以为我应该超脱这些俗事。谢谢你提醒我，告诉我其实不需要。”
+          “谢谢你，<<sister>>。”<<He>>长出了口气。“这话我想问好几个星期了。”
         <</if>>
-        <<He>>走出了忏悔室。你偷偷地透过门缝看了一眼，<<He>>看起来很平静。<<ggrace>><<glove 'Robin'>>
+        门闩轻轻一响。<<ggrace>><<glove 'Robin'>>
 
     <</language>>
     <<grace 1>>
@@ -360,20 +294,20 @@
   <<case 'robin_things'>>
     <<language>>
       <<option 'EN'>>
-        "I can forgive you. You did nothing wrong. If someone helped you, repay them with kindness."
+        "Your friend took your share because <<pshe>> wanted to. You can ask what <<pshe>> needs when you see <<phim>>."
         <br><br>
-        You hear a sigh of relief. "Thank you, <<sister>>." <<He>> exits the confessional. <<glove 'Robin'>><<gdom 'Robin'>>
+        "I can do that." <<He>> stands up. "I'll knock before Bailey does." <<glove 'Robin'>><<gdom 'Robin'>>
       <<option 'CN'>>
-        “我可以宽恕你。你并没有做错什么。如果有人帮助了你，那就用善意去回报<<phim>>。”
+        “你的朋友是自己愿意帮你付的。下回见面，你可以问问<<phim>>需要什么。”
         <br><br>
-        你听见<<him>>松了口气。“谢谢你，<<sister>>。”<<He>>走出了忏悔室。<<glove 'Robin'>><<gdom 'Robin'>>
+        “这个我能做到。”<<He>>站了起来。“我赶在贝利前面去敲门。”<<glove 'Robin'>><<gdom 'Robin'>>
 
     <</language>>
     <<npcincr Robin love 1>>
     <<npcincr Robin dom 1>>
 <</switch>>
 <br><br>
-<<getouticon>><<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Confession Repent
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -416,13 +350,13 @@
   <<case 'robin_romance'>>
     <<language>>
       <<option 'EN'>>
-        "You mustn't allow yourself to be swayed by another. Remember your vows and your duty to us."
+        "Remember what you promised. If you know where you'd stop, say it before you're tempted again."
         <br><br>
-        "I... I knew it. I'm sorry, <<sister>>." <<He>> exits the confessional. <<ggrace>><<llust 'Robin'>><<gconviction 'Robin'>>
+        "Before," <<he>> repeats. "I think <<pshe>> would listen, if I said it first." <<He>> gets up to leave. <<ggrace>><<llust 'Robin'>><<gconviction 'Robin'>>
       <<option 'CN'>>
-        “你不能让自己被他人支配。记住你的誓言，还有你对我们的承诺。”
+        “记住你立过的誓。要是心里清楚到哪一步就该停，下次趁还没动摇就说清楚。”
         <br><br>
-        “我……明白了，对不起，<<sister>>。”<<He>>走出了忏悔室。<<ggrace>><<llust 'Robin'>><<gconviction 'Robin'>>
+        “先说清楚。”<<he>>重复了一遍。“我要是先开口，<<pshe>>应该会听的。”<<He>>起身告辞。<<ggrace>><<llust 'Robin'>><<gconviction 'Robin'>>
 
     <</language>>
     <<grace 1>>
@@ -478,19 +412,19 @@
   <<case 'robin_things'>>
     <<language>>
       <<option 'EN'>>
-        "<<Sister>>, you should repent. Even if you did nothing wrong, learn how to repay kindness."
+        "You asked for help. Did you ever tell your friend what it cost you to ask?"
         <br><br>
-        You hear a sigh of relief. "Thank you, <<sister>>." <<He>> exits the confessional. <<glove 'Robin'>>
+        "No. I said I'd find a way to pay <<phim>> back, and then we didn't talk about it again." The bench creaks. "I could tell <<phim>> now." <<glove 'Robin'>>
       <<option 'CN'>>
-        “你应该忏悔。即便你并没有做错什么，也要学会如何回报善意。”
+        “你开口求了人。你有跟朋友说过，自己鼓了多大的勇气才开这个口吗？”
         <br><br>
-        你听见<<him>>松了口气。“谢谢你，<<sister>>。”<<He>>走出了忏悔室。<<glove 'Robin'>>
+        “没有。我说我会想办法还钱，后来我们就没再谈过。”长凳吱呀一响。“现在说也来得及。”<<glove 'Robin'>>
 
     <</language>>
     <<npcincr Robin love 2>>
 <</switch>>
 <br><br>
-<<getouticon>><<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Confession Contrition
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -527,13 +461,13 @@
     <</if>>
     <<language>>
       <<option 'EN'>>
-        You hear <<him>> shuffle as <<he>> stands.
+        You hear the bench scrape.
         <br><br>
-        "The one I love and I can withstand any test thrown at us. Our faith will drown our doubts. Thank you for being an example of everything the temple isn't, <<sister>>." <<He>> exits the confessional. You sneak a look through your door. <<He>> looks angry. <<llgrace>><<gstress>>
+        "I came to ask what would happen if someone hurt us. You've made me wish I hadn't asked." The door shuts hard behind <<him>>. <<llgrace>><<gstress>>
       <<option 'CN'>>
-        你听见<<him>>起身产生的沙沙声响。
+        你听见长凳在地板上一刮。
         <br><br>
-        “我和我的爱人能经受住任何考验，我们的信念将淹没一切疑虑。感谢你成为了神殿一切教义的反面教材，<<sister>>。”<<He>>走出了忏悔室。你偷偷地透过门缝看了一眼，<<He>>看起来很生气。<<llgrace>><<gstress>>
+        “我来是想问，要是有人伤了我们，该怎么办。我现在倒希望自己没问过。”<<He>>重重关上了门。<<llgrace>><<gstress>>
 
     <</language>>
     <<grace -4>>
@@ -551,7 +485,7 @@
     <</language>>
 <</switch>>
 <br><br>
-<<getouticon>><<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Confession Purge
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -573,23 +507,23 @@
     <<language>>
       <<option 'EN'>>
         <<if _robinBand is 'doubt'>>
-          "What are you talking about? You can't do this. I'll say it again — I'm taken, creep."
+          "What? No. I told you I've got someone. Open the door."
         <<else>>
-          "I... I just told you I'm taken. You can't do this to me, <<sister>>. If you insist, I think I'll report you."
+          "I... I didn't come here for that, <<sister>>. Please let me go, or I'll have to tell Jordan."
         <</if>>
-        The outrage in <<his>> voice betrays <<his>> identity. <span class="pink">It's Robin.</span> <<He>> starts to leave the booth. <<lgrace>>
+        You know that voice. <span class="pink">It's Robin.</span> The bench creaks as <<he>> stands. <<lgrace>>
       <<option 'CN'>>
         <<if _robinBand is 'doubt'>>
-          “你在说什么？你不能这样。我要对你再说一遍，我是有对象的，死变态。”
+          “什么？不行。我说过我有恋人了。开门。”
         <<else>>
-          “我……我刚才说我有对象了，你不能这么对我，<<sister>>。如果你执意如此，我想我会检举你。”
+          “我……我不是来做这个的，<<sister>>。让我走吧，不然我只能告诉约旦了。”
         <</if>>
-        <<his>>声音中的愤怒暴露了<<his>>真实身份。<span class="pink">是罗宾。</span><<He>>转身准备离开隔间。<<lgrace>>
+        这声音你认得。<span class="pink">是罗宾。</span><<He>>一起身，长凳就吱呀一响。<<lgrace>>
 
     <</language>>
     <<grace -2>>
     <br><br>
-    <<lanLink ['Reveal yourself', '现身'] 'Deadwood Reblooms Robin Temple Confession Reveal'>><</lanLink>><br>
+    <<lanLink ['Reveal yourself', '表明身份'] 'Deadwood Reblooms Robin Temple Confession Reveal'>><</lanLink>><br><br>
     <<lanLink ['Let <<him>> leave', '让<<him>>离开'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
   <<case 'robin_love'>>
     <<language>>
@@ -610,8 +544,10 @@
     <</language>>
     <<grace -2>>
 <</switch>>
-<br><br>
-<<getouticon>><<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<if !_noOptions>>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<</if>>
 
 :: Deadwood Reblooms Robin Temple Confession Reveal
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -636,12 +572,11 @@
       <</if>>
       <<if C.npc.Robin.trauma lt 40>>
         After a pause, <<he>> speaks again. "Maybe we should have a signal, so we know it's each other in here."
-        "I'll <span class="blue">knock on the door frame three times</span> whenever I come in. That way you'll know it's me."
+        "I'll <span class="blue">knock on the door frame three times</span> when I come in. The last one will be quiet. That way you'll know it's me."
       <<else>>
-        Before leaving, <<he>> speaks again, very quietly. "Next time I'll <span class="blue">knock three times</span>. Please tell me it's you."
+        Before leaving, <<he>> speaks again, very quietly. "Next time I'll <span class="blue">knock three times</span>. The last one will be quiet. Please tell me it's you."
       <</if>>
       <br><br>
-      <<run $robinSeen.pushUnique('confessionRevealed')>>
     <<option 'CN'>>
       <<if $speech_attitude is 'meek'>>
         “是……是我，罗宾，”你说。
@@ -661,24 +596,18 @@
       <</if>>
       <<if C.npc.Robin.trauma lt 40>>
         过了一会儿，<<he>>才又开口。“也许我们该有个暗号，这样就能知道里面是谁了。”
-        “下次我会在进门前<span class="blue">敲三下门框</span>，这样你就能知道是我来了。”
+        “下次我会在进门前<span class="blue">敲三下门框</span>，最后一下轻一点。这样你就能知道是我来了。”
       <<else>>
-        离开前，<<he>>又很小声地开口。“下次我会<span class="blue">敲三下门框</span>。告诉我是你，好吗？”
+        离开前，<<he>>又很小声地开口。“下次我会<span class="blue">敲三下门框</span>，最后一下轻一点。告诉我是你，好吗？”
       <</if>>
-      <br><br>
-      <<run $robinSeen.pushUnique('confessionRevealed')>>
-  <</language>>
-  <br><br>
+  <</language>><<run $robinSeen.pushUnique('confessionRevealed')>><br><br>
 <<else>>
-  <<language>>
-    <<option 'EN'>>Robin knows you are on the other side of the screen.<<option 'CN'>>罗宾知道屏风后坐着你。
-  <</language>>
-  <br><br>
+  <<lanSwitch 'Robin recognises your voice.' '罗宾听出了你的声音。'>><br><br>
   <<if $robinromance is 1>>
-    <<loveicon 'kiss'>><<lanLink ['Invite Robin to your side of the booth', '请罗宾到你的这一侧来'] 'Deadwood Reblooms Robin Temple Confession Tempt'>><<set $phase to 1>><</lanLink>><br>
+    <<lanLink ['Invite Robin to your side of the booth', '邀请罗宾过来'] 'Deadwood Reblooms Robin Temple Confession Tempt'>><<set $phase to 1>><</lanLink>><br><br>
   <</if>>
 <</if>>
-<<getouticon>><<lanLink ['Say goodbye', '告别'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<lanLink ['Say goodbye', '告别'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
 
 
 :: Deadwood Reblooms Robin Temple Confession Tempt
@@ -687,19 +616,19 @@
 <<language>>
   <<option 'EN'>>
     <<if $speech_attitude is 'meek'>>
-      "Want to... come over to this side? We've got some privacy here."
+      "Want to... come over here? No one's in the corridor."
     <<elseif $speech_attitude is 'bratty'>>
-      "Why don't you come over here and confess just how naughty you've been?"
+      "Come over here. You left a few things out of that confession."
     <<else>>
-      "Want to come over here? In more than one way?"
+      "Want to come over here? We can take our time."
     <</if>>
   <<option 'CN'>>
     <<if $speech_attitude is 'meek'>>
-      “你想……到我这边来吗？我们可以享受一点私密时间。”
+      “你愿意……到我这边来吗？走廊上没人。”
     <<elseif $speech_attitude is 'bratty'>>
-      “为什么不到我这边来，直接忏悔你的淘气行为呢？”
+      “过来吧。你刚才有几句没说完。”
     <<else>>
-      “想到我这边来吗？我们可以做点别的什么？”
+      “要到我这边来吗？我们可以慢慢说。”
     <</if>>
 <</language>>
 <br><br>
@@ -753,7 +682,7 @@
       <<He>>把你拉近到身边。
   <</language>>
   <br><br>
-  <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -777,7 +706,7 @@
     <</language>>
     <<deadwood-reblooms-robin-temple-confession-lewd>>
     <br><br>
-    <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
+    <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
   <<else>>
     <br><br>
     <<set $seductiondifficulty to 7900 - ((C.npc.Robin.love + C.npc.Robin.lust) * 15) + maplebirch.get('Romance').robin.temple.faith>>
@@ -799,7 +728,7 @@
       <</language>>
       <<deadwood-reblooms-robin-temple-confession-lewd>>
       <br><br>
-      <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
+      <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $sexstart to 1>><</lanLink>><br>
     <<else>>
       <<language>>
         <<option 'EN'>>
@@ -863,7 +792,7 @@
       <</if>>
       <<set maplebirch.get('Romance').robin.temple.faith += 2>><<gconviction 'Robin'>>
       <br><br>
-      <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><<set $phase to 2>><</lanLink>><br>
+      <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><<set $phase to 2>><</lanLink>><br>
     <</if>>
   <</if>>
 <</if>>
@@ -1015,7 +944,7 @@
       <</if>>
   <</language>>
   <br><br>
-  <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $speechdisable to 0>><</lanLink>><br>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex'>><<set $speechdisable to 0>><</lanLink>><br>
 <<else>>
   <<set $enemyanger to -10>>
   <<temple_effects>><<effects>><<effectsman>>
@@ -1125,7 +1054,7 @@
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Sex Finish'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if $combat isnot 1 or !$Romance.robin.temple.confession or $NPCList[0]?.fullDescription isnot 'Robin'>>
-  <<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><</lanLink>><br><<exit>>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><</lanLink>><br><<exit>>
 <</if>>
 <<temple_effects>><<effects>><<run statusCheck('Robin')>>
 <<if $nextPassage or $nextPassageCheck>>
@@ -1344,7 +1273,7 @@
 <<clotheson>>
 <<endcombat>>
 <<npc Robin>><<person1>>
-<<loveicon 'kiss'>><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><</lanLink>><br>
+<<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Temple Confession Tempt End'>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Confession Tempt End
 <<temple_effects>><<effects>><<npc Robin>><<person1>><<run statusCheck('Robin')>>
@@ -1406,4 +1335,4 @@
   <</language>>
 <</if>>
 <br><br>
-<<getouticon>><<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>
+<<lanLink ['Next', '继续'] 'Temple Confess Start'>><<endconfession>><</lanLink>><br>

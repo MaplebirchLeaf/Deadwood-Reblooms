@@ -172,15 +172,17 @@ export default class SecretPromise {
   }
 
   public get active(): boolean {
+    const { stage, night } = this.state;
     return (
-      ['travelling', 'decision', 'ritual'].includes(this.state.stage) &&
+      ['travelling', 'decision', 'ritual'].includes(stage) &&
       // 原版 Time.days 在 07:00 递增，午夜后的同行仍属于出发时的同一游戏日。
-      this.state.night === Time.days &&
+      night === Time.days &&
       Time.isBloodMoon() &&
       this.eligible &&
       this.prepared &&
       V.stress < V.stressmax - 12 &&
-      V.pain < 50 &&
+      // 仪式中的战斗疼痛交给原版结算。入水前的门槛不应阻断已开始的仪式。
+      (stage === 'ritual' || V.pain < 50) &&
       V.tiredness < 1500 &&
       !Weather.isFrozen('lake') &&
       !this.threatened

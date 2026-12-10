@@ -1,0 +1,267 @@
+:: Deadwood Reblooms Temple Priest Widgets [widget]
+
+<<widget 'deadwood-reblooms-temple-priest-rota-link'>>
+  <<if $temple_rank is 'priest' and _dutyOffice and _dutyToday and Time.hour lt 17>>
+    <<icon 'temple/duties-book.png'>><<lanLink ['Arrange the night watch', '安排夜巡'] 'Deadwood Reblooms Priest Rota'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-sydney-ordination'>>
+  <<if $temple_rank isnot 'priest' or !_dutyOffice>><<exit>><</if>>
+  <<if $Temple.duties.feedback is 'priest:Sydney'>>
+    <<unset $Temple.duties.feedback>>
+    <<run statusCheck('Sydney')>>
+    <<language>>
+      <<option 'EN'>>
+        Jordan opens the left door of the confessional. “Will you hear confessions on Saturday afternoons, child? On Sundays you can lead the prayers before I give the blessing.”
+        <br><br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          “And if someone asks for you?” Sydney asks. “There are a few who like to know their penance before they sit down.” Jordan smiles. “Then they'll have to listen this time.”
+        <<else>>
+          Sydney rests a hand on the door. “Will you be nearby the first time?” Jordan nods. “I'll be in the hall, child.”
+        <</if>>
+      <<option 'CN'>>
+        约旦打开忏悔室左边那扇门。“孩子，往后周六下午，你愿意来听告解吗？周日弥撒上，也请你领大家祷告，最后由我来祝福。”
+        <br><br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          “要是有人点名要找您呢？”悉尼问，“有几位还没坐下，就想知道要做什么补赎了。”约旦笑了笑。“那他们这回可得仔细听了。”
+        <<else>>
+          悉尼扶着门。“头一次值守的时候，您会在附近吗？”约旦点了点头。“孩子，我就在大厅。”
+        <</if>>
+    <</language>><br>
+    <span class='gold'><<lanSwitch 'Sydney is ordained as a priest.' '悉尼受任为司祭。'>></span><br><br>
+  <<elseif maplebirch.get('Temple').duties.sydneyReady>>
+    <<templeicon 'confession'>><<deadwood-reblooms-temple-duty-action `['Ask Jordan about Sydney (0:10)', '问约旦悉尼的事 (0:10)']` 10 'Deadwood Reblooms Temple Office'>>
+      <<if _dutyOffice and maplebirch.get('Temple').duties.sydneyReady>>
+        <<set $sydney.rank to 'priest', $Temple.duties.sydney_trained to false, $Temple.duties.feedback to 'priest:Sydney'>>
+        <<npcincr Sydney love 5>>
+      <</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-confession-notice'>>
+  <i class='teal'><<lanSwitch 'Sydney is hearing confessions.' '悉尼正在听告解。'>></i>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-confessor-doubt'>>
+  <<run statusCheck('Sydney')>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        Sydney chuckles. “I like it better in here. You can ask a question without having to watch anybody's face. Go on.”
+      <<else>>
+        “Take your time. I have doubts too.” Sydney pauses. “I used to think that meant I had done something wrong. What made you start to wonder?”
+      <</if>>
+    <<option 'CN'>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        悉尼低笑一声。“我倒喜欢这里。想问什么，开口就好，用不着先看别人的脸色。你说吧。”
+      <<else>>
+        “慢慢说吧。我也有想不明白的时候。”悉尼停了一下。“以前一有疑问，我就以为是自己做错了什么。你是从什么时候开始这么想的？”
+      <</if>>
+  <</language>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-priest-mass'>>
+  <<if maplebirch.get('Temple').duties.sydneyOnDuty>>
+    <<run statusCheck('Sydney')>>
+    <<language>>
+      <<option 'EN'>>
+        Jordan steps back from the lectern and lets Sydney lead the closing prayers for the congregation.
+        <<if _sydneyStatus.includes('corrupt')>>
+          Someone says “Amen” before Sydney is through. “One more. The last one is for patience.” This time the front row waits.
+        <<else>>
+          “For those who could not come today,” Sydney reads. Someone at the back misses the response. Sydney reads the last line again, leaving time for everyone to answer.
+        <</if>>
+      <<option 'CN'>>
+        约旦从诵经台旁退开，让悉尼领众人做最后的代祷。
+        <<if _sydneyStatus.includes('corrupt')>>
+          悉尼还没念完，前排就有人说了声“阿门”。“还有一句。最后一句正好是求耐心的。”这回前排的人都等到悉尼念完才应声。
+        <<else>>
+          “也为今天没能来的人祈祷。”后排有人没跟上，悉尼把最后一句又念了一遍，放慢了等大家一起应声。
+        <</if>>
+    <</language>>
+    <<if $sydneySeen?.includes('mass')>>
+      <<npcincr Sydney love 1>><<glove 'Sydney'>>
+    <<else>>
+      <<set $sydneySeen ??= []>><<run $sydneySeen.pushUnique('mass')>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-priest-guard-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<set _night to maplebirch.get('Temple')?.duties.watchDay>>
+  <<if _dutySafe and $temple_rank is 'priest' and _night isnot undefined and $Temple.duties.guard_day isnot _night>>
+    <<templeicon 'garden'>><<lanLink ['Patrol the garden', '巡查花园'] 'Deadwood Reblooms Priest Guard'>>
+      <<endevent>>
+      <<set _night to maplebirch.get('Temple').duties.watchDay>>
+      <<if $Temple.duties.patrol?.day isnot _night>>
+        <<set $Temple.duties.patrol to { from: $passage, day: _night, danger: $settings.tentaclesEnabled and dangerEvent(1, 8000), partner: '', stage: 'ready' }>>
+      <<else>>
+        <<set $Temple.duties.patrol.from to $passage, $Temple.duties.patrol.stage to 'ready', $Temple.duties.patrol.partner to ''>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-priest-patrol-reward'>>
+  <<set $Temple.duties.guard_day to $Temple.duties.patrol.day>>
+  <<if $Temple.duties.patrol.stage is 'won'>>
+    <<grace 4>><<famegood 4 null true>><<money 4500 'templeDuty'>><<willpower 5>>
+  <<else>>
+    <<grace 3>><<famegood 3 null true>><<money 3500 'templeDuty'>><<stress -5>>
+  <</if>>
+  <<set _partner to $Temple.duties.patrol.partner>>
+  <<if _partner>><<npcincr _partner love 2>><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Priest Rota
+<<deadwood-reblooms-temple-duty-place>>
+<<if $Temple?.duties?.duty_day is Math.floor(Time.days) and $Temple.duties.note is 'priest_rota'>>
+  <<switch $Temple.duties.rota?.policy>>
+    <<case 'record'>>
+      <<lanSwitch 'Jordan takes the list. The two names stay blank. Somewhere behind you the bell goes again.' '约旦接过名单。那两处依然空着。你身后，铃又响了。'>><<ggggrace>>
+    <<case 'cover'>>
+      <<lanSwitch 'You send one of the hall attendants to the garden. The side door will have to stay locked tonight.' '你从大厅拨了个人去守花园。今晚侧门只能锁上。'>><<gggrace>>
+    <<case 'shelve'>>
+      <<lanSwitch 'You mark both hands present and hang their lamps by the gate. The lights look convincing from the hall.' '你记下两个人都在，把灯挂到铁门旁。从正殿望出去，倒真像有人守着。'>><<llgrace>>
+  <</switch>><br><br>
+<<elseif _dutyOffice and _dutyToday and $temple_rank is 'priest' and Time.hour lt 17>>
+  <<set _sydney to maplebirch.get('Temple').duties.present('Sydney')>>
+  <<set _minutes to _sydney and $sydney.rank is 'priest' ? 45 : 60>>
+  <<set _duration to ' ' + printTime(_minutes, true)>>
+  <<if _sydney>><<run statusCheck('Sydney')>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      <<if !$Temple.duties.rota>>
+        Two of the garden watch went in to confess. The little bell rang for the second one. Neither came back for their lamp. An initiate by the door asks if you want the gate left unlocked.
+      <<else>>
+        There are two lamps and nobody to carry them. You can hear the little bell from where you stand.
+      <</if>>
+      <<if _sydney>>
+        <br><br>
+        <<if _sydneyStatus.includes('corrupt')>>“They did say we’re meant to keep the garden lit.” Sydney lifts a lamp off a hook. “Did they say we had to stay with it?”
+        <<else>>Sydney leaves the two names blank. “We were told not to ask what happens in there. We can still send someone else to the garden.”<</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if !$Temple.duties.rota>>
+        花园值夜的两个人先后进了告解室。第二个人进去以后，小铃响了。两个人都没回来拿灯。门边的见习教徒问你，要不要给他们留门。
+      <<else>>
+        钩上挂着两盏灯，没人来拿。站在你这儿，正好能听见告解室的小铃。
+      <</if>>
+      <<if _sydney>>
+        <br><br>
+        <<if _sydneyStatus.includes('corrupt')>>“他们是说过，花园不能没灯。”悉尼从钩上取下一盏，“可他们说过，灯旁边非得有人吗？”
+        <<else>>悉尼没去填空下的两个名字。“里面的事不能问。我们总还能派别人去花园吧。”<</if>>
+      <</if>>
+  <</language>><br><br>
+  <<for _policy range ['record', 'cover', 'shelve']>>
+    <<switch _policy>>
+      <<case 'record'>><<set _label to ['Leave the names blank', '如实把两个名字空着']>>
+      <<case 'cover'>><<set _label to ['Send help from the hall', '从大厅拨人去守门']>>
+      <<case 'shelve'>><<set _label to ['Mark them present', '记作两人都在岗']>>
+    <</switch>>
+    <<capture _policy _sydney>>
+      <<deadwood-reblooms-temple-duty-action `_label.map(label => label + _duration)` _minutes 'Deadwood Reblooms Priest Rota'>>
+        <<if _dutyOffice and _dutyToday and $temple_rank is 'priest'>>
+          <<set $Temple.duties.rota to { day: Math.floor(Time.date.timeStamp / 86400), policy: _policy }>>
+          <<deadwood-reblooms-temple-duty-finish 'priest_rota' `_policy is 'shelve' ? -2 : (_policy is 'record' ? 5 : 3)` 6000>>
+          <<housekeeping 1>>
+          <<if _sydney and maplebirch.get('Temple').duties.present('Sydney')>>
+            <<if _policy is 'cover'>>
+              <<if $sydney.rank is 'monk'>><<set $Temple.duties.sydney_trained to true>><</if>><<npcincr Sydney love 2>>
+            <<elseif _policy is 'shelve'>>
+              <<run statusCheck('Sydney')>><<npcincr Sydney love `_sydneyStatus.includes('corrupt') ? 1 : -2`>>
+            <</if>>
+          <</if>>
+        <</if>>
+      <</deadwood-reblooms-temple-duty-action>><br>
+    <</capture>>
+  <</for>><br>
+<</if>>
+<<deadwood-reblooms-temple-duty-back>>
+
+:: Deadwood Reblooms Priest Guard
+<<set $location to 'temple', $outside to 1>><<temple_effects>><<effects>><<deadwood-reblooms-temple-duty-check>>
+<<set _patrol to $Temple?.duties?.patrol>>
+<<if _patrol?.stage is 'ready' and _dutySafe and $temple_rank is 'priest'
+    and _patrol.day is maplebirch.get('Temple').duties.watchDay and $Temple.duties.guard_day isnot _patrol.day>>
+  <<set _fight to _patrol.danger and $settings.tentaclesEnabled>>
+  <<if _fight>>
+    <<lanSwitch 'Something tugs at the gate. The latch lifts where there is no hand.' '有什么东西在拉铁门。门栓抬了起来，旁边却没有手。'>>
+  <<else>>
+    <<lanSwitch 'The lamp by the gate has burnt down to the wick. There are footprints under it, all leading into the garden.' '铁门边的灯快烧到底了。下面有几行脚印，全是朝花园里去的。'>>
+  <</if>>
+  <<set _partners to ['']>>
+  <<if maplebirch.get('Temple').duties.present('Robin')>>
+    <<run _partners.push('Robin')>>
+    <br><br>
+    <<if C.npc.Robin.trauma gte 40>>
+      <<lanSwitch 'Robin checks the lamp. “Will you call if I get too far ahead?”' '罗宾检查了一下提灯。“要是我走远了，你会喊我吧？”'>>
+    <<else>>
+      <<lanSwitch 'Robin brings the second lamp. “Back at the orphanage I used to close the door twice. The first time never quite counted.”' '罗宾带了另一盏灯。“在孤儿院的时候，我关门总要关两次。第一次总觉得没关好。”'>>
+    <</if>>
+  <</if>>
+  <<if maplebirch.get('Temple').duties.present('Sydney')>><<run _partners.push('Sydney')>><</if>>
+  <br><br>
+  <<set _target to _fight ? 'Deadwood Reblooms Priest Guard Combat' : 'Deadwood Reblooms Priest Guard'>>
+  <<for _partner range _partners>>
+    <<set _label to _partner ? ['Patrol with ' + _partner + ' (0:20)', '和' + maplebirch.auto(_partner) + '一起巡夜 (0:20)'] : ['Patrol alone (0:20)', '独自巡夜 (0:20)']>>
+    <<capture _partner _fight>>
+      <<deadwood-reblooms-temple-duty-action _label 20 _target>>
+        <<if $Temple.duties.patrol?.stage is 'ready' and $Temple.duties.guard_day isnot $Temple.duties.patrol.day>>
+          <<set $Temple.duties.patrol.partner to _partner, $Temple.duties.patrol.stage to _fight ? 'combat' : 'walked'>>
+          <<if _fight>><<set $molestationstart to 1>><<else>><<deadwood-reblooms-temple-priest-patrol-reward>><</if>>
+        <</if>>
+      <</deadwood-reblooms-temple-duty-action>><br>
+    <</capture>>
+  <</for>>
+  <br>
+<<elseif ['walked', 'won'].includes(_patrol?.stage)>>
+  <<if _patrol.stage is 'won'>>
+    <<lanSwitch 'You shut the gate. There is a last scrape against the other side, then nothing.' '你关上铁门。门外最后刮了一下，便没动静了。'>><<gwillpower>>
+  <<else>>
+    <<lanSwitch 'You follow the prints as far as the hedge. Nothing answers when you call. You trim the wick on the way back.' '你追着脚印走到树篱边，喊了一声，没人应。回来的路上，你把灯芯剪好。'>><<lstress>>
+  <</if>>
+  <<ggggrace>>
+  <br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return', '返回'] `_patrol?.from ?? 'Temple Cloister'`>>
+  <<if _patrol and _patrol.stage isnot 'ready'>><<set $Temple.duties.patrol to null>><</if>><<endevent>>
+<</lanLink>><br>
+
+:: Deadwood Reblooms Priest Guard Combat
+<<set _patrol to $Temple?.duties?.patrol>>
+<<if _patrol?.stage is 'combat' and ($molestationstart is 1 or $combat is 1)>>
+  <<set $location to 'temple', $outside to 1>>
+  <<if $molestationstart is 1>>
+    <<set $molestationstart to 0, $combat to 1, $enemytype to 'tentacles'>>
+    <<set _count to _patrol.partner ? 3 : 4>>
+    <<if $Temple.duties.rota?.day is _patrol.day and $Temple.duties.rota.policy is 'cover'>>
+      <<set _count to Math.max(2, _count - 1)>>
+    <</if>>
+    <<tentaclestart _count 16 'vine' 'vine' true>>
+  <</if>>
+  <<statetentacles>><<effects>><<effectstentacles>><<tentacles>><<actionstentacles>>
+  <<deadwood-reblooms-temple-tentacle-outcome>>
+  <<if _templeTentacleOutcome is 'resolved'>>
+    <span id='next'><<link [[Next|Deadwood Reblooms Priest Guard]]>>
+      <<if $Temple.duties.patrol?.stage is 'combat'>>
+        <<clotheson>><<endcombat>>
+        <<set $Temple.duties.patrol.stage to 'won'>><<deadwood-reblooms-temple-priest-patrol-reward>>
+      <</if>>
+    <</link>></span><<nexttext>>
+  <<elseif _templeTentacleOutcome is 'active'>>
+    <span id='next'><<link [[Next|Deadwood Reblooms Priest Guard Combat]]>><</link>></span><<nexttext>>
+  <</if>>
+  <<if _templeTentacleOutcome is 'withdrawn' or (_templeTentacleOutcome is 'active' and !pcAreArmsBound('both'))>>
+    <<getouticon>><<lanLink ['Fall back to the temple', '先撤回神殿'] `_patrol.from`>>
+      <<clotheson>><<endcombat>>
+      <<set $Temple.duties.patrol.stage to 'ready', $Temple.duties.patrol.partner to ''>>
+    <</lanLink>><br>
+  <</if>>
+<<else>>
+  <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Priest Guard'>><</lanLink>><br>
+<</if>>

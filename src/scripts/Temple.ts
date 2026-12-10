@@ -1,11 +1,27 @@
 import Choir from './Temple/Choir';
-import Allowance from './Temple/Choir/Allowance';
+import Allowance from './Temple/Allowance';
 import Duties from './Temple/Duties';
 import Wraith from './Temple/Wraith';
 
 export default function Temple(core: typeof maplebirch): void {
   const temple = core.get('Temple');
   const romance = core.get('Romance');
+
+  // 停用神殿模块后，原版存档里的司祭身份仍可用于告解与守夜。
+  core.tool.inject({
+    locationPassage: {
+      Temple: [
+        {
+          srcmatchgroup: /\$temple_rank is "monk" and !\$confessionsTaken/g,
+          to: '($temple_rank is "monk" or $temple_rank is "priest") and !$confessionsTaken',
+          expected: 2
+        }
+      ],
+      'Temple Confessor Intro Ask': [{ src: '$sydney.rank is "monk"', to: '["monk", "priest"].includes($sydney.rank)', expected: 1 }],
+      'Temple Vigil 14': [{ src: '<<set $sydney.rank to "monk">>', to: '<<if $sydney.rank isnot "priest">><<set $sydney.rank to "monk">><</if>>', expected: 1 }]
+    }
+  });
+
   if (temple || romance) {
     // 只在原版祈祷菜单开放时插入神殿入口。
     core.tool.inject({

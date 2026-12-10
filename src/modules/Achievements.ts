@@ -124,6 +124,9 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       break;
     }
     case 'Romance': {
+      award('romance-shared-vow-feat', 'Deadwood Reblooms Shared Vow', () => !V.statFreeze && V.Romance?.robin?.temple?.dual_promise === true && V.Romance.robin.temple.secret.stage === 'complete', [
+        'Deadwood Reblooms Robin Temple Secret Aftermath'
+      ]);
       award(
         'romance-kylar-shadows-feat',
         'Deadwood Kylar Out of Shadows',
