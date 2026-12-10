@@ -24,7 +24,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     },
     widgetPassage: {
       // 学校、早餐和朋友来访由原版先处理，自由行动分支才显示模组的相处选项。
-      'Widgets Whitney': [{ src: '<<whitneyOptionsLeave>>', applybefore: '<<deadwood-reblooms-whitney-links>>\n\t\t\t', expected: 1 }],
+      'Widgets Whitney': [{ srcmatch: /<<whitneyOptionsLeave>>(?=\s*<<\/if>>)/, applybefore: '<<deadwood-reblooms-whitney-links>>\n\t\t\t', expected: 1 }],
       'Widgets Underground': [
         // 原版只看恋爱标记。惠特尼仍被关着时，PC 独自逃脱不应触发她在学校迎接 PC。
         {

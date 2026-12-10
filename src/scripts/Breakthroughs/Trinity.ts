@@ -18,6 +18,16 @@ export default function (maplebirch: typeof window.maplebirch) {
     },
     100
   );
+  // 三位一体下保留原有形态，只跳过原版的互斥转换。
+  for (const widget of ['fallenDescend', 'fallenTransform']) {
+    maplebirch.tool.wrap(
+      widget,
+      next => {
+        if (!active()) return next();
+      },
+      'storyinit'
+    );
+  }
 
   maplebirch.tool.inject({
     widgetPassage: {
@@ -52,12 +62,6 @@ export default function (maplebirch: typeof window.maplebirch) {
         }
       ],
       'Transformation Widgets': [
-        {
-          // 三位一体保留堕天使，不再由原版互斥分支强制替换成另一种形态。
-          srcmatch: /(<<widget "(?:fallenDescend|fallenTransform)">>)([\s\S]*?)(<<\/widget>>)/g,
-          to: '$1<<if not ($settings.transformDivineEnabled and maplebirch.get("Breakthroughs")?.divineTransformations.trinity)>>$2<</if>>$3',
-          expected: 2
-        },
         {
           src: '$specialTransform isnot 1>>',
           to: '($specialTransform isnot 1 or maplebirch.get("Breakthroughs")?.divineTransformations.trinity)>>',

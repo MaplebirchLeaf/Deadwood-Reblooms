@@ -21,16 +21,16 @@ export default function Trinity(maplebirch: MaplebirchCore): void {
         { src: '/* Divine Horns */', applybefore: '<</for>>', expected: 1 },
         { src: '<<if !_haloChoice>>', applybefore: options('halo'), expected: 1 },
         {
-          src: '<<listbox "_haloChoice" autoselect>>',
-          to: '<<listbox `_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".halo" : "_haloChoice"` autoselect>>',
+          srcmatch: /(['"])_haloChoice\1(?=\s+autoselect\b)/,
+          to: '`_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".halo" : "_haloChoice"`',
           expected: 1
         },
         { src: '/* Divine Wings */', applybefore: independent(['angel', 'fallenAngel', 'demon', 'okami', 'seraphim']), expected: 1 },
         { src: '/* Wings */', applybefore: '<</for>>', expected: 1 },
         { src: '<<if !_divineWingsChoice>>', applybefore: options('wings'), expected: 1 },
         {
-          src: '<<listbox "_divineWingsChoice" autoselect>>',
-          to: '<<listbox `_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".wings" : "_divineWingsChoice"` autoselect>>',
+          srcmatch: /(['"])_divineWingsChoice\1(?=\s+autoselect\b)/,
+          to: '`_deadwood_divine_form ? "$transformationParts." + _deadwood_divine_form + ".wings" : "_divineWingsChoice"`',
           expected: 1
         },
         {
@@ -40,7 +40,7 @@ export default function Trinity(maplebirch: MaplebirchCore): void {
         },
         ...['tf-halo', 'tf-divine-wings'].map(part => ({
           // 独立控件直接写入原有部件字段，跳过会清空其它形态的原生回调。统一重绘仍照常执行。
-          src: `jQuery('.passage').on('change', 'div.${part} select.macro-listbox', function (e) {`,
+          srcmatch: new RegExp(`(['"])div\\.${part} select\\.macro-listbox\\1\\s*,\\s*function\\s*\\([^)]*\\)\\s*\\{`),
           applyafter: '\n            if (V.settings.transformDivineEnabled && maplebirch.get("Breakthroughs")?.divineTransformations.trinity) return;',
           expected: 1
         }))

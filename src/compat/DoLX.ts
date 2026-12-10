@@ -26,7 +26,7 @@ function configure(core: MaplebirchCore): void {
   Finance(core);
   Passages(core);
   Trinity(core);
-  if (data.passageDataItems.map.get('Widgets Mirror')?.content.includes('<<widget "tfDescValidList">>')) Raven(core);
+  Raven(core);
   if (data.scriptFileItems.getByNameWithOrWithoutPath('autism-spectrum.js')) PrivateRooms(core);
   Bike(core);
   // DoLX 将兴奋与高潮进度分开，延长遭遇只重置高潮进度。
