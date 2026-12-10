@@ -23,6 +23,7 @@ export interface TempleDutiesState {
   reports: Partial<Record<TempleCase, { result: string; honest: boolean; day: number; followup_day?: number }>>;
   rewards: TempleCase[];
   field_training_day: number;
+  ordination_recommended: boolean;
   bishop: 'none' | 'accepted' | 'refused' | 'reported';
   bishop_checked: boolean;
   spear_disclosure: '' | 'jordan' | 'sealed';

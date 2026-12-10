@@ -1,3 +1,5 @@
+import BlackWolf from './Romance/BlackWolf';
+import Gwylan from './Romance/Gwylan';
 import Phone from './Romance/Phone';
 import Kylar from './Romance/Kylar';
 import LostLamb from './Romance/Kylar/LostLamb';
@@ -47,4 +49,6 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   Remy(maplebirch);
   Mason(maplebirch);
   Wren(maplebirch);
+  BlackWolf(maplebirch);
+  Gwylan(maplebirch);
 }

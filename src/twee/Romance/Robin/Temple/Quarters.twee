@@ -4,6 +4,9 @@
   <<set $_robinWorkKind to _args[0] is 'garden' ? 'garden' : 'quarters'>>
   <<set $_robinWorkField to 'temple_' + $_robinWorkKind>>
   <<deadwood-reblooms-robin-temple-work-check $_robinWorkKind>>
+  <<if _robinWork and $_robinWorkKind is 'garden'>>
+    <<deadwood-reblooms-secret-promise-talk 'Robin'>>
+  <</if>>
   <<if _robinWork and $Romance.robin.temple.work_day isnot Time.days and State.variables[$_robinWorkField] lt 100
     and ($_robinWorkKind is 'garden' ? Time.hour lt 10 : Time.hour lt 15 and maplebirch.get('Romance').robin.temple.free(60))
     and !pcAreArmsBound('both')>>
@@ -58,21 +61,6 @@
     <<option 'CN'>>
       罗宾在宿舍里分到一小格书架和长桌旁的座位。课本挨着神殿笔记。
   <</language>>
-  <<if maplebirch.get('Romance')?.robin and $Romance?.robin?.shop>>
-    <<language>>
-      <<option 'EN'>>
-        A page from the shop ledger marks Robin's place.
-      <<option 'CN'>>
-        店铺账本的一页夹在书里作书签。
-    <</language>>
-  <<else>>
-    <<language>>
-      <<option 'EN'>>
-        A stall receipt marks Robin's place.
-      <<option 'CN'>>
-        一张摊位收据夹在书页之间。
-    <</language>>
-  <</if>>
   <br><br>
   <<if maplebirch.get('Romance').robin.temple.bunk
     and maplebirch.get('Romance').robin.temple.residence>>
@@ -387,7 +375,7 @@
 <<templeicon 'quarters'>><<lanLink ['Return', '返回'] 'Temple Quarters'>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Whereabouts
-<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
 <<set _robinWhereabouts to getRobinLocation()>>
 <<language>>
   <<option 'EN'>>
@@ -420,21 +408,21 @@
 <<else>>
   <<switch _robinWhereabouts>>
     <<case 'temple'>>
+      <<set _whereabouts_work to maplebirch.get('Romance').robin.temple.templeWork>>
       <<if $Romance.robin.temple.vigil_result isnot 'passed'
         and (Time.weekDay is 1 and Time.hour gte 20 or Time.weekDay is 2 and Time.hour lt 7)>>
         <<language>>
           <<option 'EN'>>
-            "Robin is taking part in the trial of anguish. You can speak to <<him>> afterwards."
+            "Robin is taking part in the trial of anguish. You can speak to <<nnpc_him 'Robin'>> afterwards."
           <<option 'CN'>>
-            “罗宾正在参加苦难审判。等结束后再找<<him>>吧。”
+            “罗宾正在参加苦难审判。等结束后再找<<nnpc_him 'Robin'>>吧。”
         <</language>>
+      <<elseif _whereabouts_work is 'garden'>>
+        <<lanSwitch '"Robin is helping in the garden."' '“罗宾在花园帮忙。”'>>
+      <<elseif _whereabouts_work is 'quarters'>>
+        <<lanSwitch '"Robin is cleaning the quarters."' '“罗宾正在打扫宿舍。”'>>
       <<else>>
-        <<language>>
-          <<option 'EN'>>
-            "Robin is still here. Try the hall, or check the quarters when the next shift starts."
-          <<option 'CN'>>
-            “罗宾还在这里。去大厅看看，或等下一班开始时再来宿舍找找。”
-        <</language>>
+        <<lanSwitch '"Robin is still here. Try the hall."' '“罗宾还在神殿。去大厅看看吧。”'>>
       <</if>>
     <<case 'school' 'englishPlay'>>
       <<language>>
@@ -460,9 +448,9 @@
     <<case 'tutor'>>
       <<language>>
         <<option 'EN'>>
-          "Robin has a tutoring appointment. The shift here comes afterwards."
+          "Robin is tutoring this afternoon."
         <<option 'CN'>>
-          “罗宾约了家教。这里的值班排在那之后。”
+          “罗宾这会儿在给人上家教课。”
       <</language>>
     <<case 'shop'>>
       <<language>>
@@ -471,6 +459,8 @@
         <<option 'CN'>>
           “罗宾在店里忙。这里有事要做的话，我们会留便条。”
       <</language>>
+    <<case 'cafe'>>
+      <<lanSwitch '"Robin is on shift at Ocean Breeze."' '“罗宾在海风咖啡馆上班。”'>>
     <<case 'halloween'>>
       <<language>>
         <<option 'EN'>>
@@ -482,24 +472,24 @@
       <<if maplebirch.get('Romance').robin.temple.home>>
         <<language>>
           <<option 'EN'>>
-            A note beside the work list gives your shared home as Robin's destination. <<He>> is at home now.
+            A note beside the work list gives your shared home as Robin's destination. <<nnpc_He 'Robin'>> is at home now.
           <<option 'CN'>>
-            工作表旁的便条写着，罗宾去了与你同住的家。<<He>>现在在那里。
+            工作表旁的便条写着，罗宾去了与你同住的家。<<nnpc_He 'Robin'>>现在在那里。
         <</language>>
       <<else>>
         <<language>>
           <<option 'EN'>>
-            "Robin has turned in for the night," the attendant says. "Try again when <<he>> is awake."
+            "Robin has turned in for the night," the attendant says. "Try again when <<nnpc_he 'Robin'>> is awake."
           <<option 'CN'>>
-            “罗宾已经睡了，”侍从说，“等<<he>>醒来后再找吧。”
+            “罗宾已经睡了，”侍从说，“等<<nnpc_he 'Robin'>>醒来后再找吧。”
         <</language>>
       <</if>>
     <<case 'deadwood_outing'>>
       <<language>>
         <<option 'EN'>>
-          The list records that Robin is away on an arranged journey. <<He>> has not returned to the temple yet.
+          The list records that Robin is away on an arranged journey. <<nnpc_He 'Robin'>> has not returned to the temple yet.
         <<option 'CN'>>
-          工作表上记着，罗宾正在按约定外出。<<He>>还没有回到神殿。
+          工作表上记着，罗宾正在按约定外出。<<nnpc_He 'Robin'>>还没有回到神殿。
       <</language>>
     <<case 'orphanage'>>
       <<language>>
@@ -516,6 +506,10 @@
           侍从检查工作表，没有找到罗宾去向的口信。“抱歉，我也不知道。”
       <</language>>
   <</switch>>
+  <<if _robinWhereabouts isnot 'temple'>>
+    <br><br>
+    <i class='lblue'><<lanSwitch 'Robin usually helps at the temple between 09:00 and 16:00 on weekdays without school, and attends Sunday mass from 11:00 to 13:00.' '不上学的平日，罗宾通常在 09:00–16:00 到神殿帮忙。周日 11:00–13:00 会来参加弥撒。'>></i>
+  <</if>>
 <</if>>
 <br><br>
 <<templeicon 'quarters'>><<lanLink ['Return', '返回'] 'Temple Quarters'>><</lanLink>><br>

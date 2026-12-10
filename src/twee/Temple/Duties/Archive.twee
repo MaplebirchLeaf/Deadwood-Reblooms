@@ -15,7 +15,7 @@
   <<if _duty_senior or $temple_cloister_progress gte 1 or $Temple.duties.rewards.includes('roots')>>
     <<run _archiveTopics.push('ward-notes')>>
   <</if>>
-  <<if ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>>
+  <<if $Temple.duties.rewards.includes('ritual') or ['accepted', 'copied', 'complete'].includes($Temple.duties.manor)>>
     <<run _archiveTopics.push('monstrance')>>
   <</if>>
   <<for _archive_topic range _archiveTopics>>
@@ -71,11 +71,14 @@
       <<sydneySchedule>>
       <<set _scriptorium_note to 'scriptorium'>>
       <<set _scriptorium_robin to maplebirch.get('Romance')?.robin.temple>>
-      <<if _scriptorium_robin?.member and _scriptorium_robin.available and !_scriptorium_robin.examinationDue
-          and !_scriptorium_robin.templeWork and getRobinLocation() is 'temple'>>
+      <<set _scriptorium_robin_here to _scriptorium_robin?.member and _scriptorium_robin.available and !_scriptorium_robin.examinationDue and !_scriptorium_robin.templeWork and getRobinLocation() is 'temple'>>
+      <<set _scriptorium_sydney_here to C.npc.Sydney.init is 1 and C.npc.Sydney.state is 'active' and _sydney_location is 'temple' and $sydney_templeWork is 'pray' and !$daily.sydney?.punish and !$Romance?.robin?.temple?.punish?.joint>>
+      <<if _scriptorium_robin_here and _scriptorium_sydney_here>>
+        <<set _scriptorium_note to 'scriptorium-both'>>
+        <<npcincr Robin love 1>><<npcincr Sydney love 1>>
+      <<elseif _scriptorium_robin_here>>
         <<set _scriptorium_note to 'scriptorium-robin'>>
-      <<elseif C.npc.Sydney.init is 1 and C.npc.Sydney.state is 'active' and _sydney_location is 'temple' and $sydney_templeWork is 'pray'
-          and !$daily.sydney?.punish and !$Romance?.robin?.temple?.punish?.joint>>
+      <<elseif _scriptorium_sydney_here>>
         <<set _scriptorium_note to 'scriptorium-sydney'>>
       <</if>>
       <<deadwood-reblooms-temple-duty-finish _scriptorium_note 3 1800>>
@@ -85,6 +88,8 @@
 
 <<widget 'deadwood-reblooms-temple-scriptorium-note'>>
   <<switch $Temple.duties.note>>
+    <<case 'scriptorium-both'>>
+      <<lanSwitch 'Sydney reads out the shelf marks. Robin catches a misplaced folio and slips it back into the right bundle.' '悉尼念着架上的记号。罗宾发现有一册放错了，便抽出来放回原处。'>><<glove 'Robin'>><<glove 'Sydney'>>
     <<case 'scriptorium-robin'>>
       <<lanSwitch 'Robin holds the ladder while you put the last folio back. "I used to think I was the only one who got lost in here." You show Robin the little shelf marks under the ledge.' '你把最后一册书放回去时，罗宾替你扶着梯子。“我以前还以为就我会在这里迷路。”你指给罗宾看，架子底下还刻着一排小记号。'>>
     <<case 'scriptorium-sydney'>>
@@ -96,6 +101,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-archive-note'>>
+  <<deadwood-reblooms-kylar-clues>>
   <<language>>
     <<option 'EN'>>
       <<switch $Temple.duties.topic>>
@@ -115,13 +121,15 @@
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>You compare the marks from the roots with the copy, leaving both versions visible where the lines diverge.
           <<elseif $Temple.duties.rewards.includes('roots')>>The mark you copied near the roots is clipped to the sleeve, ready to compare without drawing either from memory.<</if>>
         <<case 'monstrance'>>
-          Silver and bronze spikes circle an empty ring, with two bronze tendrils climbing from its foot. The top spike on the drawing is still whole. The inventory says nothing about Kylar's parents.
+          Silver and bronze spikes circle an empty ring, with two bronze tendrils climbing from its foot. The inventory records how the monstrance held the host. The top spike on the drawing is still whole.
           <<if $Temple.duties.manor is 'complete'>>
             Your delivered description has been filed beside the drawing. The lines Kylar permitted you to copy are marked on a separate sheet, and the crossed-out details remain absent from both copies.
           <<elseif $Temple.duties.manor is 'copied'>>
             You place the description Kylar permitted beside the old outline. The damaged parts do not line up cleanly, so you leave the difference visible instead of completing the shape for <<nnpc_him 'Kylar'>>.
-          <<else>>
-            You copy the whole outline so that you can compare it with the damaged monstrance at the manor.
+          <<elseif _kylarClues.attic>>
+            You remember the silver folded inwards at the top of the piece in the attic. You copy the point the way it looks here, before the damage.
+          <<elseif _kylarClues.kiln>>
+            You lay the kiln drawing over the page. The two bronze tendrils follow the same curves, and there is a whole spike where the sketch leaves a gap. You copy the outline with the index number, in case you find the piece itself.
           <</if>>
       <</switch>>
     <<option 'CN'>>
@@ -142,13 +150,15 @@
           <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>你把根须旁抄来的标记与图样对照，线条不一样的地方，你把两种样子都留了下来。
           <<elseif $Temple.duties.rewards.includes('roots')>>你在根须附近抄下的标记就附在封套上，两张可以直接比对，不必凭记忆重画。<</if>>
         <<case 'monstrance'>>
-          旧图正中是个空环，周围排着银刺和青铜刺，两股铜蔓从底座往上攀。图上最顶端的尖刺还是完整的。清单里没有凯拉尔父母的名字。
+          旧图正中是个空环，周围排着银刺和青铜刺，两股铜蔓从底座往上攀。清册记下了圣体匣如何托住圣饼。图上最顶端的尖刺还是完整的。
           <<if $Temple.duties.manor is 'complete'>>
             交付过的描述已经归在图旁。凯拉尔允许你抄下的线条另记一页，两份副本都没有补上<<nnpc_he 'Kylar'>>划去的细节。
           <<elseif $Temple.duties.manor is 'copied'>>
             你把凯拉尔允许留下的描述放在旧图旁。残损的部分不能完全对上，你保留了差别，没有替<<nnpc_him 'Kylar'>>把形状补齐。
-          <<else>>
-            你抄下完整的轮廓，留着与庄园里残损的圣体匣比对。
+          <<elseif _kylarClues.attic>>
+            你记得阁楼里那件银器的顶端向里折了进去。你依照旧图，描下那根尖刺损坏前的样子。
+          <<elseif _kylarClues.kiln>>
+            你把石灰窑带回的草图叠到纸上。两股铜蔓的走向完全一致，草图空着的地方，旧图上有一根完整的尖刺。你把轮廓和索引号一起抄了下来，留到见到实物时比对。
           <</if>>
       <</switch>>
   <</language>>

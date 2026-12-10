@@ -1,0 +1,234 @@
+:: Deadwood Reblooms Gwylan Daily Widgets [widget]
+
+<<widget 'deadwood-reblooms-gwylan-ready'>><<silently>>
+  <<set _gwylan_daily_ready to !!maplebirch.get('Romance')
+    and !$robin_in_forest_shop and gwylanSchedule() is 'shop' and !$daily?.gwylan?.noTalk
+    and C.npc.Gwylan.init is 1 and C.npc.Gwylan.state is 'active'
+    and (C.npc.Gwylan.love gte 20 or isLoveInterest('Gwylan'))
+    and !Time.isBloodMoon()
+    and !$DeadwoodReblooms.daily.gwylan.tea
+    and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
+    and !$statFreeze and !$replayScene and !$frozenValues>>
+<</silently>><</widget>>
+
+<<widget 'deadwood-reblooms-gwylan-shop-link'>>
+  <<deadwood-reblooms-gwylan-ready>>
+  <<if _gwylan_daily_ready and $passage is 'Forest Shop Entrance' and !pcAreArmsBound('both')>>
+    <<cafeicon>><<lanLink ['Sort curios over tea with Gwylan (0:20)', '陪格威岚喝茶整理奇物 (0:20)'] 'Deadwood Reblooms Gwylan Daily'>><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Gwylan Daily
+<<set $outside to 0>><<set $location to 'forest_shop'>><<effects>>
+<<deadwood-reblooms-gwylan-ready>>
+<<if !_gwylan_daily_ready or pcAreArmsBound('both')>>
+  <<lanSwitch 'Gwylan is busy elsewhere in the shop right now.' '格威岚眼下正忙着打理店里的别处，没空坐下来喝茶。'>><br><br>
+  <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+<<else>>
+  <<set $_gwylan_day to Time.days, $_gwylan_end to Time.date.timeStamp + 20 * 60>>
+  <<pass 20>>
+  <<if $passage is 'Deadwood Reblooms Gwylan Daily' and Time.days is $_gwylan_day and Time.date.timeStamp gte $_gwylan_end
+      and !$robin_in_forest_shop and gwylanSchedule() is 'shop' and !$daily?.gwylan?.noTalk
+      and C.npc.Gwylan.state is 'active' and !Time.isBloodMoon()
+      and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
+      and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<set $DeadwoodReblooms.daily.gwylan.tea to true>>
+    <<npc Gwylan>><<person1>><<run statusCheck('Gwylan')>>
+    <<npcincr Gwylan love 1>><<stress -4>>
+    <<language>>
+      <<option 'EN'>>
+        You find Gwylan cleared a space at the end of a cluttered counter, where two mismatched teacups steam beside a wooden crate of tarnished oddities. "Ah, good timing, dear," <<he>> greets you, sliding a warm mug across the wood. "Help me sort the real treasures from the junk before the dust wins."
+        <br><br>
+        Between sips of sweet, earthy tea, the two of you turn over brass compasses with stuck needles, chipped porcelain buttons, and an old silver locket that refuses to snap shut.
+        <<if _gwylanTF?.known>>
+          When you hold a cracked amber bead up to the lantern light, Gwylan leans in close enough for <<his>> hat brim to brush your shoulder. One of <<his>> fox ears twitches playfully under the felt, and <<his>> tail curls lightly around the stool leg behind <<him>>. "Careful, dear. Keep squinting at shiny things like that and I'll start thinking you're trying to out-fox me."
+          <<if $fox gte 4>>
+            <<He>> catches the flick of your own fox ears and lets out a delighted chuckle, tapping the tip of <<his>> spoon against your cup. "Well, look at us. Two foxes holed up in a forest shop."
+          <</if>>
+        <<elseif ['visible', 'revealed', 'fake'].includes(_gwylanTF?.ears) or ['visible', 'revealed', 'fake'].includes(_gwylanTF?.tail)>>
+          Gwylan tilts <<his>> head as <<he>> inspects a carved wooden fox, the flowers on <<his>> hat rustling slightly with a quick, almost animal twitch beneath the brim. <<He>> catches you watching and offers a sly, unreadable smile over <<his>> teacup. "See something interesting, dear?"
+        <<else>>
+          Gwylan taps a fingernail against a tarnished bell, listening to its dull ring with a fond smile. "Everything here has a story, even if half of them are ones I made up on a rainy Tuesday."
+        <</if>>
+        <<if C.npc.Gwylan.lust gte 60>>
+          <br><br>
+          Each time Gwylan passes a trinket across the wood, <<his>> fingertips linger against your palm a fraction longer than needed, <<his>> eyes dropping to your lips over the rim of <<his>> cup.<<if _gwylanTF?.known>> Under the counter, <<his>> fox tail curls softly against your knee.<</if>>
+        <<elseif C.npc.Gwylan.dom gte 60>>
+          <br><br>
+          When you reach for the more fragile pieces first, Gwylan taps the back of your hand lightly with a wooden spoon and guides your fingers toward the sorting tray instead, wearing an amused, unhurried authority.
+        <<elseif C.npc.Gwylan.love gte 80>>
+          <br><br>
+          <<He>> already knows the exact spoonful of honey you like in your tea and slides the warmer mug closer to your elbow without asking, <<his>> smile softening behind the steam.
+        <</if>>
+        <br><br>
+        <<switch $speech_attitude>>
+          <<case 'meek'>>
+            You cradle your teacup with both hands and softly ask where <<he>> found the oldest pieces, listening happily as <<he>> spins a tale for every trinket.
+          <<case 'bratty'>>
+            You hold up a crooked brass key and ask how much <<he>> plans to overcharge the next townie for it, making <<him>> laugh behind <<his>> cup. "Trade secrets, dear."
+          <<default>>
+            You sort the usable curios into a velvet tray while Gwylan labels the rest, enjoying the quiet warmth of the shop.
+        <</switch>>
+      <<option 'CN'>>
+        你在杂乱的柜台尽头找到了格威岚。<<He>>特地清出了一块空地，一只木箱里盛着些暗沉的旧物，旁边摆着两只花色不一的茶杯，正冒着热气。“哎呀，来得正巧，亲爱的。”<<he>>朝你招呼一声，把温热的茶杯推过木台，“趁灰尘还没把它们埋了，帮我挑挑哪些是真宝贝，哪些只是破烂。”
+        <br><br>
+        你们一边喝着带点草木回甘的热茶，一边翻检起指针卡住的黄铜罗盘、缺了角的瓷扣，还有一只怎么也合不拢的旧银盒。
+        <<if _gwylanTF?.known>>
+          当你把一颗带裂纹的琥珀珠举到灯光下细看时，格威岚凑近了些，帽檐轻轻擦过你的肩膀。<<His>>的一只狐耳在帽毡下俏皮地抖了抖，身后的尾巴也顺势轻轻勾住高脚凳腿。“当心点，亲爱的。再这么盯着亮晶晶的东西看，我可要怀疑你想抢这只狐狸的风头了。”
+          <<if $fox gte 4>>
+            见你自己的狐耳也跟着轻颤了一下，<<he>>忍不住轻笑出声，用茶匙轻轻敲了敲你的杯沿。“瞧瞧咱们俩，两只狐狸窝在森林商店里数宝贝呢。”
+          <</if>>
+        <<elseif ['visible', 'revealed', 'fake'].includes(_gwylanTF?.ears) or ['visible', 'revealed', 'fake'].includes(_gwylanTF?.tail)>>
+          格威岚拿起一只木雕小狐狸端详时歪了歪头，帽子上的花饰似乎随帽檐下某个极快的颤动轻晃了一下。察觉到你的视线，<<he>>端着茶杯朝你露出一抹狡黠又莫测的笑意。“看见什么好玩的了，亲爱的？”
+        <<else>>
+          格威岚用指尖轻弹了一下那只发乌的小铜铃，听着它闷闷的余韵，眼角带着温和的笑意。“这儿的每样东西都有来历，哪怕一半是我挑某个下雨的星期二现编的。”
+        <</if>>
+        <<if C.npc.Gwylan.lust gte 60>>
+          <br><br>
+          每次把小物件递过木台时，格威岚的指尖总要在你掌心多留半拍，目光越过茶杯沿落在你唇瓣上。<<if _gwylanTF?.known>>柜台底下，<<his>>的狐尾悄悄卷上来蹭了蹭你的膝盖。<</if>>
+        <<elseif C.npc.Gwylan.dom gte 60>>
+          <br><br>
+          见你想先伸手去拿最易碎的那几件，格威岚拿着木茶匙轻轻敲了敲你的手背，不紧不慢地把你的手带回分类绒盘上，眉眼间带着游刃有余的笃定。
+        <<elseif C.npc.Gwylan.love gte 80>>
+          <br><br>
+          <<He>>早就记住了你喝茶最偏爱的蜂蜜分量，不用你开口便把更暖和的那一只杯子推到你手肘边，隔着热气扬起温柔的笑意。
+        <</if>>
+        <br><br>
+        <<switch $speech_attitude>>
+          <<case 'meek'>>
+            你双手捧着茶杯，轻声问起那些最旧的物件是从哪儿收来的，安静地听<<him>>把每样小玩意儿的故事讲完。
+          <<case 'bratty'>>
+            你拎起一把歪扭的黄铜钥匙，打趣问<<him>>打算敲下一个镇民多少竹杠，逗得<<he>>在茶杯后笑出了声。“这可是商业机密，亲爱的。”
+          <<default>>
+            你把品相还算完好的奇物码进绒布盘，格威岚则在一旁给剩下的贴签，店里满是安稳暖和的气息。
+        <</switch>>
+    <</language>><<glove 'Gwylan'>><<lstress>><br><br>
+    <div id='deadwood-reblooms-gwylan-extra'>
+      <<if currentSkillValue('history') gte 400>>
+        <<historyicon>><<lanLink ['Trace the old minting and maker\'s marks on the brassware (0:05)', '辨认黄铜旧物上的老铸印与落款 (0:05)']>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-gwylan-extra'>>
+              <<historyskill 4>><<npcincr Gwylan love 1>>
+              <<language>>
+                <<option 'EN'>>
+                  You tilt the tarnished compass toward the lantern and point out the faded guild stamp etched inside the rim, dating it to the old harbour foundry before the road washed out.
+                  <br><br>
+                  Gwylan's eyebrows lift in genuine delight as <<he>> peers closer. "Well now, look at you," <<he>> murmurs, setting it carefully onto the velvet tray. "Here I thought I'd have to invent a duke for that one. Good eye, dear."
+                <<option 'CN'>>
+                  你把发乌的黄铜罗盘凑到灯下，指给<<him>>看内圈刻着的一枚浅浅的旧工坊印记，认出那是道路冲毁前老港口铸造厂的物件。
+                  <br><br>
+                  格威岚凑近看了看，眉梢惊喜地一扬，小心翼翼地把罗盘放进绒布盘里。“哎呀，瞧你这眼力，”<<he>>低笑着赞道，“我还以为这枚又得现编个落魄公爵的故事来凑数呢。”
+              <</language>><<ghistory>><<glove 'Gwylan'>><br><br>
+              <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<ghistory>><<glove 'Gwylan'>><br>
+      <</if>>
+      <<if currentSkillValue('skulduggery') gte 400 and !pcAreArmsBound('both')>>
+        <<icon 'investigate.png'>><<lanLink ['Check the silver locket for a hidden catch (0:05)', '摸索旧银盒里藏着的暗扣夹层 (0:05)']>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-gwylan-extra'>>
+              <<skulduggery 2>><<npcincr Gwylan love 1>>
+              <<language>>
+                <<option 'EN'>>
+                  Your thumb runs along the inner hinge until it finds a hairline seam. With a gentle press of your fingernail, a tiny false plate clicks open, revealing a folded scrap of yellowed ribbon tucked inside.
+                  <br><br>
+                  Gwylan whistles softly, leaning <<his>> chin on <<his>> hand to watch you work. "Clever fingers," <<he>> purrs. "Remind me never to let you near my personal drawers."
+                <<option 'CN'>>
+                  你的拇指顺着内侧合页缓缓摸过，很快找见一道极细的缝隙。指甲轻轻一顶，里头一块小巧的假底板应声弹开，露出底下叠着的一截泛黄丝带。
+                  <br><br>
+                  格威岚轻吹了声口哨，单手支着下巴看你动手。“手真巧呀，”<<he>>拖长调子笑道，“下回可得记着，不能让你太靠近我自己的抽屉。”
+              <</language>><<gskulduggery>><<glove 'Gwylan'>><br><br>
+              <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<gskulduggery>><<glove 'Gwylan'>><br>
+      <</if>>
+      <<if hasSexStat('promiscuity', 2)>>
+        <<loveicon>><<lanLink ['Lean across the counter to sip from Gwylan\'s cup (0:05)', '越过柜台凑过去喝一口格威岚杯里的茶 (0:05)']>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-gwylan-extra'>>
+              <<promiscuity2>><<npcincr Gwylan lust 4>><<arousal 400>>
+              <<language>>
+                <<option 'EN'>>
+                  Instead of reaching for your own mug, you lean across the cluttered wood, guiding Gwylan's wrist toward your lips so you can taste the warm tea straight from <<his>> cup.
+                  <br><br>
+                  Gwylan's smile sharpens into something much warmer, <<his>> free hand catching your chin lightly before <<he>> lets go. "Careful, dear," <<he>> murmurs. "Tease a shopkeeper like that and you might end up paying in more than coin."
+                <<option 'CN'>>
+                  你没有去拿自己的杯子，反而倾身越过杂乱的木台，握住格威岚的手腕凑近唇边，就着<<his>>的茶杯抿了一口温热的茶水。
+                  <br><br>
+                  格威岚眼底的笑意顿时染上几分灼热，空着的手轻轻抬起你的下颌停了一瞬才松开。“当心点，亲爱的，”<<he>>低声笑道，“这么撩拨店主，下回结账可就不止收几个硬币了。”
+              <</language>><<glust 'Gwylan'>><<garousal>><br><br>
+              <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<promiscuous2>><br>
+      <</if>>
+      <<if hasSexStat('exhibitionism', 2)>>
+        <<cafeicon>><<lanLink ['Let your collar slip open in the warm shop light (0:05)', '在暖融融的店灯下故意松开衣领透气 (0:05)']>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-gwylan-extra'>>
+              <<exhibitionism2>><<npcincr Gwylan lust 4>><<arousal 400>>
+              <<language>>
+                <<option 'EN'>>
+                  <<if $exposed gte 1>>
+                    You shift comfortably on the high stool without bothering to shield your bare skin from the lantern light, letting Gwylan take in the view across the counter.
+                  <<else>>
+                    You tug your collar loose off one shoulder in the warm air of the shop, leaning over the crate so the lantern light catches your bare skin.
+                  <</if>>
+                  <br><br>
+                  Gwylan forgets the brass bell in <<his>> hand altogether, <<his>> gaze lingering openly until <<he>> clears <<his>> throat with a sly grin. "My, it really did get warm in here, didn't it?"
+                <<option 'CN'>>
+                  <<if $exposed gte 1>>
+                    你在高脚凳上舒展着坐直了些，丝毫没有要在灯光下遮掩赤裸肌肤的意思，坦然任由格威岚隔着柜台打量。
+                  <<else>>
+                    你借口屋里暖和，把衣领往一侧肩头松松拉下，伏在木箱边任由昏黄的灯光落在裸露的肩颈上。
+                  <</if>>
+                  <br><br>
+                  格威岚一时连手里的铜铃都忘了放，视线明目张胆地停了好几秒才轻咳一声，勾起狡黠的笑。“哎呀，屋里确实暖和起来了呢，不是吗？”
+              <</language>><<glust 'Gwylan'>><<garousal>><br><br>
+              <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<exhibitionist2>><br>
+      <</if>>
+      <<if hasSexStat('deviancy', 2) and ($fox gte 4 or $cat gte 4 or $wolfgirl gte 4)>>
+        <<foxicon>><<lanLink ['Tilt your head and nuzzle Gwylan\'s wrist playfully (0:05)', '歪过头俏皮地蹭蹭格威岚的手腕讨摸 (0:05)']>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-gwylan-extra'>>
+              <<deviancy2>><<npcincr Gwylan love 1>><<npcincr Gwylan lust 4>><<arousal 400>>
+              <<language>>
+                <<option 'EN'>>
+                  You lean forward and brush your cheek and the base of your animal ears lightly against Gwylan's wrist, earning a surprised, delighted breath from <<him>>.
+                  <br><br>
+                  <<if _gwylanTF?.known>>
+                    Gwylan's own fox ears twitch beneath <<his>> hat as <<he>> slips warm fingers behind yours to scratch gently, <<his>> tail curling around your stool. "Oh, playing fair now, are we?" <<he>> murmurs fondly.
+                  <<else>>
+                    <<He>> hesitates only a heartbeat before sliding <<his>> fingers gently behind your ear, <<his>> thumb tracing the soft fur with practiced ease. "Aren't you bold today, little creature."
+                  <</if>>
+                <<option 'CN'>>
+                  你往前探身，把脸颊和兽耳根轻轻贴上格威岚的手腕蹭了蹭，换来<<him>>一声惊喜的低叹。
+                  <br><br>
+                  <<if _gwylanTF?.known>>
+                    格威岚帽檐下的狐耳跟着轻轻一抖，温热的手指立刻顺势探到你耳后轻揉起来，尾巴也悄悄缠上了你的凳腿。“哟，这下可真是同类相惜了？”<<he>>语气宠溺地低声笑道。
+                  <<else>>
+                    <<He>>只顿了半拍，指腹便自然地滑到你耳后轻挠起来，动作熟稔得仿佛早就习惯了。“今天怎么这么黏人呀，小家伙。”
+                  <</if>>
+              <</language>><<glove 'Gwylan'>><<glust 'Gwylan'>><<garousal>><br><br>
+              <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+            <</replace>><</if>>
+          <</if>>
+        <</lanLink>><<deviant2>><br>
+      <</if>>
+      <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+    </div>
+  <<else>>
+    <<lanSwitch 'A customer bell or sudden rustle pulls Gwylan away before the tea cools.' '茶还没凉，外头的动静便把格威岚叫走了。'>><br><br>
+    <<getouticon>><<lanLink ['Return to the shop', '回到森林商店'] 'Forest Shop Entrance'>><<endevent>><</lanLink>>
+  <</if>>
+<</if>>

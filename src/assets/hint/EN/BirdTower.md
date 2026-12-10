@@ -25,6 +25,6 @@ Earn the Great Hawk's trust to hatch and raise chicks at the hawk tower. **Bird 
 **Moor hunts and feats**
 
 - **Solo hunts**: Independent chicks hunt on the moor (solo-hunt timers advance only while you are at the <span class="blue">tower, moor or castle</span>), and you may run into them deep on the moor.
-- **Hunting parties**: <span class="red">Outside a blood moon</span>, invite an available party from the second nest once daily to join your hunt, watch for random events and divide loot on return.
+- **Hunting parties**: <span class="red">Outside a blood moon</span>, chicks at the second nest may ask to join when you set out alone. If the chick you adopted was already old enough to fly, it will ask to join when available. Bring back spoils together to earn **<span class="gold">Falconer</span>** if you do not already have it.
 - **Orphan ring**: Once you have found the orphan nest and have the orphan chick in your party, a gold ring event can trigger in hunt loot. Claim it as a museum antique for <span class="gold">£3,000</span>, or gift it to the chick as a toy.
 - **Stats and feats**: Check **Statistics → Mod statistics → Bird Tower** for progress. Feats are **<span class="gold">Our First Flight</span>** (witness first flight), **<span class="gold">Wild Animals</span>** (drive off a wild animal together) and **<span class="gold">Dances with Fox</span>** (witness chick and fox friendship).

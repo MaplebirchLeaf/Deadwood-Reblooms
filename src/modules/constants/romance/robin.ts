@@ -12,6 +12,11 @@ export type ShopStage = 'none' | 'planning' | 'applied' | 'site' | 'inspected' |
 
 export interface RobinState {
   temple: RobinTempleState;
+  schedule: {
+    work: 'cafe' | 'tutor' | 'off' | '';
+    work_day: number;
+    cafe_settled_day: number;
+  };
   lemonade: number;
   chocolate: number;
   tutor: boolean;

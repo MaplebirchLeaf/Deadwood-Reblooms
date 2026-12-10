@@ -8,6 +8,8 @@ import Trinity from './DoLX/Trinity';
 import Breakthroughs from './DoLX/Breakthroughs';
 import Hands from './DoLX/Hands';
 import Source from './DoLX/Source';
+import Raven from './DoLX/Raven';
+import PrivateRooms from './DoLX/PrivateRooms';
 
 export default function DoLX(core: MaplebirchCore): void {
   configure(core);
@@ -24,6 +26,8 @@ function configure(core: MaplebirchCore): void {
   Finance(core);
   Passages(core);
   Trinity(core);
+  if (data.passageDataItems.map.get('Widgets Mirror')?.content.includes('<<widget "tfDescValidList">>')) Raven(core);
+  if (data.scriptFileItems.getByNameWithOrWithoutPath('autism-spectrum.js')) PrivateRooms(core);
   Bike(core);
   // DoLX 将兴奋与高潮进度分开，延长遭遇只重置高潮进度。
   const longerCombat = core.get('LongerCombat');
@@ -39,7 +43,8 @@ function configure(core: MaplebirchCore): void {
   const finance = core.get('Finance');
   if (finance) {
     // 医疗减免沿用 DoLX 的通胀显示、余额判定与两条原生治疗分支。
-    finance.medical.canAfford = amount => (setup as typeof setup & { inflation: { canAfford(amount: number, source: string): boolean } }).inflation.canAfford(amount, 'hospitalParasiteRemoval');
+    const canAfford = finance.medical.canAfford;
+    finance.medical.canAfford = amount => setup.inflation?.canAfford(amount, 'hospitalParasiteRemoval') ?? canAfford(amount);
     const hospitalRules = locationPassage['Hospital Parasite'] ?? [];
     locationPassage['Hospital Parasite'] = [
       ...hospitalRules.filter(rule => !rule.to?.includes('.medical.') && rule.to !== '<<deadwood-reblooms-hospital-private-link>>'),

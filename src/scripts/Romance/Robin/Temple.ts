@@ -23,7 +23,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-robin-temple-hospital-followup', passage: 'Hospital front' },
     { widget: 'deadwood-reblooms-robin-temple-vigil-reminder', passage: 'Temple' },
-    { widget: 'deadwood-reblooms-secret-day-link', passage: 'Temple' },
     // widget 要求正常房屋菜单的街道出口，贝利堵门时没有这个入口。
     { widget: 'deadwood-reblooms-robin-temple-home-link', passage: 'Deadwood Reblooms Property Home' },
     // 结果补充放在原版选择前，试炼中的反应在正文对应位置注入。
@@ -80,6 +79,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
         ])
       ),
       'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-robin-temple-links>>', expected: 1 }],
+      'Temple Scriptorium': [{ src: '<<temple_scriptorium_options>>', applyafter: '\n<<deadwood-reblooms-secret-promise-folio>>', expected: 1 }],
       'Sydney Temple Pure': [
         // 神殿不主持第二份誓约，亵渎仪式独立结算。
         {
@@ -101,13 +101,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
           // 正常离开分支内，不能在原版危险事件发生时另开出行入口。
           src: '<<foresticon>>',
           applybefore: '<<deadwood-reblooms-secret-promise-lake>>',
-          expected: 1
-        }
-      ],
-      "Robin's Room Entrance": [
-        {
-          src: '<<elseif _robin_location is "school">>',
-          applybefore: '<<elseif _robin_location is "temple">><<deadwood-reblooms-robin-temple-room-note>>\n',
           expected: 1
         }
       ],
@@ -233,14 +226,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
         applybefore: `<<elseif (${condition}) and $NPCList[_nn].chastity.${part}.includes("${part === 'anus' ? 'shield' : 'chastity'}")>><<${widget}>>\n`,
         expected: 1
       })),
-      'Widgets Sydney': [
-        {
-          // 普通会面统一接入，日程已计算。不接入 sydneyOptionsLeave 等离开分支。
-          srcmatch: /<<widget ["']sydneyOptions["']>>\s*<<sydneySchedule>>/,
-          applyafter: '<<deadwood-reblooms-secret-promise-talk "Sydney">>',
-          expected: 1
-        }
-      ],
       Widgets: [
         // 原版变身判定也要识别独立誓约，避免和罗宾相处时误判为违誓。
         {

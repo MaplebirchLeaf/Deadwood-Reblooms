@@ -18,6 +18,12 @@ export default function Reactions(maplebirch: typeof window.maplebirch): void {
       'Lake Depths': [reaction('<<lakeeffects>>', 'whale-reaction "lake"', 'applyafter')],
       'Rocks Dive': [reaction('<<elseif $phase is 1>>', 'whale-reaction "dive"')],
       'Lake Mason Greet': [reaction(/<<link \[\[[^\]\r\n]+\|Lake Depths\]\]>>/, 'whale-reaction "mason"')],
+      'Pirate Deck': [reaction('<<if $stress gte $stressmax and !$possessed>>', 'whale-reaction "pirate"')],
+      'Pirate Bilge': [reaction('<<if $stress gte $stressmax and !$possessed>>', 'whale-reaction "bilge"')],
+      Sea: [reaction('<<location "sea">><<water>><<waterbr 2>><<effects>>', 'whale-reaction "sea_encounter"', 'applyafter')],
+      'Sea Rocks': [reaction('<<location "searocks">><<water>><<waterbr 2>>', 'whale-reaction "sea_encounter"', 'applyafter')],
+      'Sea Tentacles': [reaction('<<set $tentacles[0].shaft to "waist">>', 'whale-reaction "tentacle"', 'applyafter')],
+      'Lake Underwater Tentacles': [reaction('<<tentaclestart 6 8>>', 'whale-reaction "tentacle"', 'applyafter')],
       'Temple Jordan': [reaction('<<if $spear_vessel is "held">>', 'undead-reaction "Jordan"')],
       'Temple Sydney': [reaction('<<sydneyOptions>>', 'undead-reaction "Sydney"')],
       'Hospital Bed Examination': [reaction('<<if $passoutReason>>', 'undead-reaction "Harper"')],
@@ -29,6 +35,11 @@ export default function Reactions(maplebirch: typeof window.maplebirch): void {
       'Eden Cuddle': [reaction('<<if Time.hour isnot 0>>', 'undead-reaction "Eden"')],
       'Avery Date 2': [reaction(/<<takeHandholdingVirginity "Avery" "romantic">>\s*<br><br>/, 'undead-reaction "Avery"', 'applyafter')],
       'Wolf Cave Bed': [reaction(/<<lstress>><<ltrauma>><<stress -10>><<trauma -10>>(?=\s*<<elseif \$wolfpackharmony gte 10>>)/, 'undead-reaction "Black Wolf"', 'applyafter')]
+    },
+    widgetPassage: {
+      'Widgets Events Sea': [reaction('<<beastNEWinit 3 dolphin>>', 'whale-reaction "sea_encounter"', 'applyafter')],
+      'Widgets Stalk': [reaction('<<widget "run_text">>', 'horse-reaction "pursuit"', 'applyafter')],
+      'Widgets Effects Man': [reaction(/<<set \$stalk_end to "escaped">>(?=\s*<<else>>\s*<<stalk_run_events>>)/, 'horse-reaction "escape"')]
     }
   });
 }

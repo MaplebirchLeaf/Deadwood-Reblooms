@@ -25,11 +25,11 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-home-link'>>
-  <<if maplebirch.get('Romance').robin.temple.canTalk
-      and Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
+  <<if Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
         .some(link => link.dataset.passage === maplebirch.get('Finance').realEstate.current?.street)>>
     <<deadwood-reblooms-robin-temple-room-link 'home'>>
     <<deadwood-reblooms-secret-promise-talk 'Robin'>>
+    <<deadwood-reblooms-secret-promise-talk 'Sydney'>>
   <</if>>
 <</widget>>
 
@@ -50,17 +50,6 @@
       <</if>>
     <</lanLink>><br>
   <</capture>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-robin-temple-room-note'>>
-  <<language>>
-    <<option 'EN'>>
-      You go to Robin's room. A note on the door says <<nnpc_he 'Robin'>> is at the temple.
-    <<option 'CN'>>
-      你来到罗宾的房间。门上的字条写着，<<nnpc_he 'Robin'>>去了神殿。
-  <</language>>
-  <br><br>
-  <<main_hall_icon>><<lanLink ['Return to the main hall', '返回孤儿院大厅'] 'Orphanage'>><</lanLink>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-room-link'>>
@@ -110,6 +99,9 @@
       <</if>>
     <<elseif maplebirch.get('Romance').robin.temple.member>>
       <<deadwood-reblooms-robin-temple-table>>
+      <<if maplebirch.get('Romance').robin.temple.templeWork is 'quarters'>>
+        <<deadwood-reblooms-secret-promise-talk 'Robin'>>
+      <</if>>
       <<if $Romance.robin.temple.punish>>
         <<templeicon 'altar'>><<lanLink ['Continue the purification', '继续净化'] `$Romance.robin.temple.punish.started ? 'Deadwood Reblooms Robin Temple Penance Trial' : 'Deadwood Reblooms Robin Temple Penance'`>><</lanLink>><br>
       <</if>>
@@ -146,8 +138,7 @@
   <<if _robinPrayerTime>>
     <<set $_robinEnd to new DateTime(Time.date).addMinutes(_args[0])>>
     <<set _robinPrayerTime to $_robinEnd.hour lt 20
-      and (($robinlocationoverride?.location is 'temple' and $robinlocationoverride.during.includes($_robinEnd.hour))
-      or (!Time.schoolDay and !Time.isWeekEnd() and $_robinEnd.hour lt 16))>>
+      and maplebirch.get('Romance').robin.schedule.temple($_robinEnd)>>
   <</if>>
 <</widget>>
 
@@ -171,9 +162,9 @@
   <<npc Jordan>><<person1>>
   <<language>>
     <<option 'EN'>>
-      Jordan meets you at the altar. "Sydney and Robin have both made promises with you. I'll hear from all three of you today," <<he>> says.
+      Jordan opens the register at your name. "There is one vow here," <<he>> says, then looks at Robin and Sydney. "Since you're both here, I'd rather hear from you both before I put anything in the book."
     <<option 'CN'>>
-      约旦在祭坛前等着你。“悉尼和罗宾都与你立过誓。今天我要听你们三个人亲口回答。”<<he>>说。
+      约旦翻开名册，找到你的名字。“这里记了一份誓约。”<<he>>抬眼看了看罗宾和悉尼。“既然两位都来了，我想先听听你们怎么说，再往册子上写。”
   <</language>>
   <br><br>
   <<templeicon 'altar'>><<lanLink ['Be examined with Robin and Sydney', '请罗宾与悉尼一同接受检查'] 'Deadwood Reblooms Robin Temple Joint Examination'>><</lanLink>><br>

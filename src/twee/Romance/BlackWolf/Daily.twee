@@ -1,0 +1,415 @@
+:: Deadwood Reblooms Black Wolf Daily Widgets [widget]
+
+<<widget 'deadwood-reblooms-blackwolf-ready'>><<silently>>
+  <<set _bw_ready to !!maplebirch.get('Romance') and $wolfstate is 'cave'
+    and ($wolfpackleader is 1 or isLoveInterest('Black Wolf'))
+    and !$DeadwoodReblooms.daily.blackwolf.daily
+    and !isPregnancyEnding() and !npcPregnancyEnding('Black Wolf')
+    and !$wolfevent and !$possessed and !$combat
+    and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and !$statFreeze and !$replayScene and !$frozenValues>>
+<</silently>><</widget>>
+
+<<widget 'deadwood-reblooms-blackwolf-cave-link'>>
+  <<deadwood-reblooms-blackwolf-ready>>
+  <<if _bw_ready and $passage is 'Wolf Cave' and !pcAreArmsBound('both')>>
+    <<wolfcaveicon 'bw'>><<lanLink ['Rest and groom with the Black Wolf (0:20)', '陪黑狼在洞里歇息理毛 (0:20)'] 'Deadwood Reblooms Black Wolf Daily'>>
+      <<set $phase to 'groom'>>
+    <</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-blackwolf-clearing-link'>>
+  <<deadwood-reblooms-blackwolf-ready>>
+  <<if _bw_ready and $passage is 'Wolf Cave Clearing'>>
+    <<wolfcaveicon 'bw'>><<lanLink ['Patrol the perimeter with the Black Wolf (0:20)', '和黑狼去林边巡逻留痕 (0:20)'] 'Deadwood Reblooms Black Wolf Daily'>>
+      <<set $phase to 'patrol'>>
+    <</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Black Wolf Daily
+<<set $_bw_choice to ['groom', 'patrol'].includes($phase) ? $phase : null>>
+<<if $_bw_choice>><<unset $phase>><</if>>
+<<set $outside to ($_bw_choice is 'patrol' ? 1 : 0)>><<set $location to 'wolf_cave'>><<effects>>
+<<deadwood-reblooms-blackwolf-ready>>
+<<if !$_bw_choice or !_bw_ready>>
+  <<lanSwitch 'The pack is already moving on. You cannot linger with the Black Wolf right now.' '狼群已经动身了，你现在没法再留下来陪黑狼。'>><br><br>
+  <<getouticon>><<lanLink ['Return', '返回'] `$outside ? 'Wolf Cave Clearing' : 'Wolf Cave'`>><<endevent>><</lanLink>>
+<<else>>
+  <<set $_bw_day to Time.days, $_bw_end to Time.date.timeStamp + 20 * 60>>
+  <<pass 20>>
+  <<if $passage is 'Deadwood Reblooms Black Wolf Daily' and Time.days is $_bw_day and Time.date.timeStamp gte $_bw_end
+      and !isPregnancyEnding() and !npcPregnancyEnding('Black Wolf')
+      and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<set $DeadwoodReblooms.daily.blackwolf.daily to $_bw_choice>>
+    <<npc 'Black Wolf'>><<person1>>
+    <<if $_bw_choice is 'groom'>>
+      <<npcincr 'Black Wolf' love 1>><<stress -4>><<tiredness -10>>
+      <<language>>
+        <<option 'EN'>>
+          You settle into the dry moss at the back of the cave beside the Black Wolf, where the wind only reaches as a low draft. <<bHe>> shifts <<bhis>> heavy shoulders to make room, letting <<bhis>> flank press warm against your side.
+          <br><br>
+          <<if $wolfgirl gte 6>>
+            Your own ears flick at the rustle of the pack near the mouth of the cave, and your fingers sink naturally into the thick black scruff along <<bhis>> neck. <<bHe>> lets out a deep, rumbling exhale, leaning into your touch before lowering <<bhis>> head to nose along your collarbone and check your scent.
+            <<if $wolfpackleader is 1>>
+              A pair of younger wolves pause at the entrance, lowering their muzzles until you and the Black Wolf both settle.
+              <<if $monster is 1>>
+                "Pack knows who leads," <<bhe>> mutters, <<bhis>> forehead resting briefly against yours as <<bhis>> thumb brushes behind your wolf ear. "Stay close, mate."
+              <<else>>
+                <<bHe>> presses <<bhis>> forehead firmly to yours in quiet acknowledgment before resting <<bhis>> heavy chin over your knee, your tail curling securely around <<bhis>> side.
+              <</if>>
+            <<else>>
+              <<if $monster is 1>>
+                "You smell like pack," <<bhe>> mutters, <<bhis>> thumb brushing behind your wolf ear. "Good. Stay close."
+              <<else>>
+                <<bHe>> gives a low, approving huff, resting <<bhis>> heavy chin over your knee while your tail curls loosely against <<bhis>> side.
+              <</if>>
+            <</if>>
+          <<elseif $wolfgirl gte 4>>
+            Your own ears flick at the rustle of the pack near the mouth of the cave, and your fingers sink naturally into the thick black scruff along <<bhis>> neck. <<bHe>> lets out a deep, rumbling exhale, leaning into your touch before lowering <<bhis>> head to nose along your collarbone and check your scent.
+            <<if $monster is 1>>
+              "You smell like pack," <<bhe>> mutters, <<bhis>> thumb brushing behind your wolf ear. "Good. Stay close."
+            <<else>>
+              <<bHe>> gives a low, approving huff, resting <<bhis>> heavy chin over your knee while your tail curls loosely against <<bhis>> side.
+            <</if>>
+          <<else>>
+            You work your fingers through the tangled fur at <<bhis>> shoulder, clearing away dried pine needles and burr husks from the last hunt. <<bHe>> keeps still for you, one ear tilted back to listen to your breathing.
+            <<if $monster is 1>>
+              "Your hands are warm," <<bhe>> rumbles softly, eyes half-shut. <<if isLoveInterest('Black Wolf')>>"Mine."<<else>>"Pack."<</if>>
+            <<else>>
+              <<bHe>> rumbles low in <<bhis>> chest and nudges your ribs with <<bhis>> muzzle, a quiet sign that <<bhe>> wants you right where you are.
+            <</if>>
+          <</if>>
+          <<if C.npc['Black Wolf'].lust gte 60>>
+            <br><br>
+            <<bHis>> breathing deepens beside you, <<bhis>> warm nose lingering along your pulse as <<bhis>> tail coils possessively around your ankle.
+          <<elseif C.npc['Black Wolf'].dom gte 60>>
+            <br><br>
+            <<bHe>> drapes a heavy forelimb across your lap with quiet authority, watching the cave mouth while keeping you tucked securely against <<bhis>> side.
+          <<elseif C.npc['Black Wolf'].love gte 80>>
+            <br><br>
+            <<bHe>> gives the back of your hand a slow, gentle lick, <<bhis>> ears relaxing flat as <<bhe>> leans <<bhis>> full weight trustingly against yours.
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              You lean your head softly against <<bhis>> shoulder, letting the steady rise and fall of <<bhis>> breathing quiet your nerves.
+            <<case 'bratty'>>
+              You give <<bhis>> ear a teasing tug when <<bhe>> gets too comfortable, earning a low, rumbling grumble before <<bhe>> pins your hand lightly under <<bhis>> chin.
+            <<default>>
+              You trace a slow line down <<bhis>> back, matching your breathing to <<bhis>> until the chill leaves your limbs.
+          <</switch>>
+          <<if $wolfpackleader is 1 and $monster is 1>>
+            <br><br>
+            "Pack listens to you," the Black Wolf adds before closing <<bhis>> eyes. "Rest now. I watch."
+          <</if>>
+        <<option 'CN'>>
+          你在洞穴深处干燥的苔藓上坐下，紧挨着黑狼，山风吹到这里只剩一丝微弱的穿堂气。<<bHe>>沉沉地挪开肩背让出位置，任由温热的体侧贴靠着你。
+          <br><br>
+          <<if $wolfgirl gte 6>>
+            洞口狼群走动的声响让你耳尖轻颤，你的手指自然地插进<<bhis>>颈后厚实的黑毛里。<<bHe>>从胸腔吐出一声低沉的长息，顺势往你掌心靠了靠，随后低头沿着你的锁骨嗅了嗅你身上的气味。
+            <<if $wolfpackleader is 1>>
+              两头年轻的狼在洞口停下脚步，垂低口鼻看着你们，直到你和黑狼都安稳坐定才退开。
+              <<if $monster is 1>>
+                “狼群认得谁是头领。”<<bhe>>低声道，额头轻轻抵上你的额头，指腹擦过你的狼耳根，“待在我身边，伴侣。”
+              <<else>>
+                <<bHe>>稳稳把额头贴上你的额头以示回应，随后把沉甸甸的下巴搁在你膝上，任由你的尾巴牢牢缠在<<bhis>>身侧。
+              <</if>>
+            <<else>>
+              <<if $monster is 1>>
+                “你身上有狼群的味道，”<<bhe>>低声道，指腹擦过你的狼耳根，“很好。待在我身边。”
+              <<else>>
+                <<bHe>>满意地低哼一声，把沉甸甸的下巴搁在你膝上，任由你的尾巴松松搭在<<bhis>>身侧。
+              <</if>>
+            <</if>>
+          <<elseif $wolfgirl gte 4>>
+            洞口狼群走动的声响让你耳尖轻颤，你的手指自然地插进<<bhis>>颈后厚实的黑毛里。<<bHe>>从胸腔吐出一声低沉的长息，顺势往你掌心靠了靠，随后低头沿着你的锁骨嗅了嗅你身上的气味。
+            <<if $monster is 1>>
+              “你身上有狼群的味道，”<<bhe>>低声道，指腹擦过你的狼耳根，“很好。待在我身边。”
+            <<else>>
+              <<bHe>>满意地低哼一声，把沉甸甸的下巴搁在你膝上，任由你的尾巴松松搭在<<bhis>>身侧。
+            <</if>>
+          <<else>>
+            你把手指梳进<<bhis>>肩颈打结的毛发里，替<<bhim>>摘掉上次狩猎沾上的干松针和草刺。<<bHe>>一动不动地任你整理，只把一只耳朵往后撇着，静静听你的呼吸。
+            <<if $monster is 1>>
+              “你的手很暖。”<<bhe>>低低地咕哝了一声，眼睛半阖着，<<if isLoveInterest('Black Wolf')>>“我的。”<<else>>“同伴。”<</if>>
+            <<else>>
+              <<bHe>>胸口发出低沉的呼噜声，用鼻尖轻轻顶了顶你的肋侧，安静地示意你就这样待在原地。
+            <</if>>
+          <</if>>
+          <<if C.npc['Black Wolf'].lust gte 60>>
+            <br><br>
+            <<bHis>>的呼吸在你身旁渐渐沉重，温热的鼻尖久久停在你颈侧脉搏处，尾巴也带着占有欲圈住了你的脚踝。
+          <<elseif C.npc['Black Wolf'].dom gte 60>>
+            <br><br>
+            <<bHe>>沉稳地把一只前肢搭上你的膝头，带着不容置疑的护卫姿态望向洞口，将你牢牢拢在身侧。
+          <<elseif C.npc['Black Wolf'].love gte 80>>
+            <br><br>
+            <<bHe>>缓缓舔过你的手背，双耳放松地向后平贴，毫不设防地把沉实的体重靠向你。
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              你轻轻把额头靠上<<bhis>>的肩头，随着<<bhim>>平稳的呼吸声慢慢松弛下来。
+            <<case 'bratty'>>
+              见<<bhim>>舒坦得快睡过去了，你故意轻扯了一下<<bhis>>的耳朵，换来一声低沉的咕哝，<<bhe>>随即把你的手压在<<bhis>>下巴底下。
+            <<default>>
+              你顺着<<bhis>>的脊背慢慢抚摸，呼吸跟着<<bhim>>的节奏放缓，身上的寒意也渐渐散去。
+          <</switch>>
+          <<if $wolfpackleader is 1 and $monster is 1>>
+            <br><br>
+            “狼群听你的。”黑狼在闭眼之前又补了一句，“先歇着，我盯着外面。”
+          <</if>>
+      <</language>><<glove 'Black Wolf'>><<lstress>><<ltiredness>><br><br>
+      <div id='deadwood-reblooms-blackwolf-extra'>
+        <<if hasSexStat('deviancy', 2) and !pcAreArmsBound('both')>>
+          <<wolfcaveicon 'bw'>><<lanLink ['Nuzzle along the Black Wolf\'s throat to share your scent (0:05)', '凑近黑狼颈侧蹭上自己的气味 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-blackwolf-extra'>>
+                <<deviancy2>><<npcincr 'Black Wolf' lust 4>><<arousal 400>>
+                <<language>>
+                  <<option 'EN'>>
+                    You duck under <<bhis>> jaw and press your cheek along the thick fur of <<bhis>> throat, rubbing your scent right into <<bhis>> coat.
+                    <br><br>
+                    A sharp, pleased rumble vibrates straight through <<bhis>> chest into yours. <<bHe>> turns <<bhis>> head to nose firmly behind your ear, claiming the warmth back in kind.
+                    <<if $monster is 1>>
+                      "Good," <<bhe>> growls softly, <<bhis>> grip tightening at your waist. "Keep my scent on you."
+                    <</if>>
+                  <<option 'CN'>>
+                    你钻进<<bhis>>下颌下方，把脸颊贴进<<bhis>>颈侧厚实的黑毛里轻轻磨蹭，将自己的气味揉进<<bhis>>毛发深处。
+                    <br><br>
+                    一声愉悦又低哑的震颤顺着<<bhis>>胸腔传进你怀里。<<bHe>>偏过头，用鼻尖重重抵住你的耳后反复嗅蹭，把这份温热原样讨了回去。
+                    <<if $monster is 1>>
+                      “乖，”<<bhe>>贴着你低低呼噜一声，扣在你腰上的力道收紧了几分，“身上就该留着我的味道。”
+                    <</if>>
+                <</language>><<glust 'Black Wolf'>><<garousal>><br><br>
+                <<wolfcaveicon 'inside'>><<lanLink ['Return to the cave', '回到狼洞'] 'Wolf Cave'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<deviant2>><br>
+        <</if>>
+        <<if hasSexStat('deviancy', 3)>>
+          <<wolfcaveicon 'bw'>><<lanLink ['Lower your shoulders and present yourself to the Black Wolf (0:05)', '伏低肩背主动向黑狼示好献身 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-blackwolf-extra'>>
+                <<deviancy3>><<npcincr 'Black Wolf' lust 6>><<npcincr 'Black Wolf' dom 1>><<arousal 600>>
+                <<language>>
+                  <<option 'EN'>>
+                    You drop onto your hands and knees in the soft moss and arch your back slightly, glancing over your shoulder in unmistakable invitation.
+                    <br><br>
+                    The Black Wolf goes still for half a heartbeat before stepping over you, <<bhis>> heavy warmth crowding close as <<bhe>> noses down your spine with ragged, heated breaths.
+                    <<if $monster is 1>>
+                      "Asking for it, right here?" <<bhe>> rasps, <<bhis>> hands sliding firmly over your hips. "Then stay still."
+                    <</if>>
+                  <<option 'CN'>>
+                    你在松软的苔藓上伏低身子，微微塌下腰背，回过头朝黑狼投去毫不掩饰的邀约目光。
+                    <br><br>
+                    黑狼顿了半拍，随即迈步罩住你上方，沉热的躯体压近下来，粗重的鼻息顺着你的脊柱一路往下嗅过。
+                    <<if $monster is 1>>
+                      “在这儿就敢这么招惹我？”<<bhe>>嗓音沙哑，双手稳稳扣住你的胯骨，“那就别乱动。”
+                    <</if>>
+                <</language>><<glust 'Black Wolf'>><<gdom 'Black Wolf'>><<garousal>><br><br>
+                <<wolfcaveicon 'inside'>><<lanLink ['Return to the cave', '回到狼洞'] 'Wolf Cave'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<deviant3>><br>
+        <</if>>
+        <<wolfcaveicon 'inside'>><<lanLink ['Return to the cave', '回到狼洞'] 'Wolf Cave'>><<endevent>><</lanLink>>
+      </div>
+    <<else>>
+      <<npcincr 'Black Wolf' love 1>><<stress -4>><<athletics 2>>
+      <<language>>
+        <<option 'EN'>>
+          The Black Wolf pads past the stream and pauses by the first ridge of pines, waiting for you to fall into step. Together you circle the edge of the pack's territory, checking the brush for stray scents.
+          <br><br>
+          <<if $wolfgirl gte 6>>
+            The damp earth and crushed moss sharpen in your nose, every branch and fox track reading clear along the ridge. When the Black Wolf stops by a scarred cedar to mark the boundary, <<bhe>> looks back at you and waits until you brush your own scent over the bark beside <<bhis>>.
+            <<if $wolfpackleader is 1>>
+              A distant bark echoes up from the valley, and <<bhe>> drops <<bhis>> muzzle beside yours in quiet deference to your shared claim over the ridge.
+              <<if $monster is 1>>
+                "Our ridge," <<bhe>> says, <<bhis>> eyes bright and steady. "Let the whole wood smell it."
+              <<else>>
+                <<bHe>> presses <<bhis>> shoulder firmly to yours, tail raised high as you survey the treeline together.
+              <</if>>
+            <<else>>
+              <<if $monster is 1>>
+                "Both scents," <<bhe>> says, <<bhis>> eyes glinting in the shade. "Let them know."
+              <<else>>
+                <<bHe>> presses <<bhis>> flank against yours as if sealing the boundary together, <<bhis>> tail sweeping once behind <<bhim>>.
+              <</if>>
+            <</if>>
+          <<elseif $wolfgirl gte 4>>
+            The damp earth and crushed moss sharpen in your nose, every branch and fox track reading clear along the ridge. When the Black Wolf stops by a scarred cedar to mark the boundary, <<bhe>> looks back at you and waits until you brush your own scent over the bark beside <<bhis>>.
+            <<if $monster is 1>>
+              "Both scents," <<bhe>> says, <<bhis>> eyes glinting in the shade. "Let them know."
+            <<else>>
+              <<bHe>> presses <<bhis>> flank against yours as if sealing the boundary together, <<bhis>> tail sweeping once behind <<bhim>>.
+            <</if>>
+          <<else>>
+            <<bHe>> moves at a steady, unhurried lope so you can keep pace over the roots. Whenever the undergrowth thickens, <<bhe>> pushes through first, holding low branches aside with <<bhis>> shoulder until you pass.
+            <<if $monster is 1>>
+              "No strays," <<bhe>> grunts after checking a deer trail. <<if $wolfpackleader is 1>>"Border holds. Good walk."<<else>>"Safe."<</if>>
+            <<else>>
+              <<bHe>> sniffs a moss-covered boulder at the far turn, lets out a sharp breath, and trots back toward you with <<bhis>> ears pricked.
+            <</if>>
+          <</if>>
+          <<if C.npc['Black Wolf'].lust gte 60>>
+            <br><br>
+            Whenever you pause to check a trail, <<bhe>> crowds close behind you, <<bhis>> warm breath grazing the nape of your neck until your skin prickles.
+          <<elseif C.npc['Black Wolf'].dom gte 60>>
+            <br><br>
+            <<bHe>> keeps <<bhis>> broad frame between you and the deeper woods at every turn, guiding your line with unyielding, protective focus.
+          <<elseif C.npc['Black Wolf'].love gte 80>>
+            <br><br>
+            <<bHe>> slows whenever the slope steepens, nudging your hand gently with <<bhis>> muzzle to be sure you haven't chilled.
+          <</if>>
+          <<if $exposed gte 1>>
+            <br><br>
+            <<if hasSexStat('exhibitionism', 2)>>
+              Cool pine air brushes over your bare skin across the open clearing, and you walk tall beside the Black Wolf without bothering to hide behind <<bhis>> flank. <<bHe>> lets out a low, heated rumble as <<bhis>> gaze sweeps over you.
+            <<else>>
+              Exposed to the open clearing air, you keep tight against <<bhis>> dark shoulder, grateful for the broad shadow <<bhe>> casts between you and the trees.
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              You match <<bhis>> stride quietly, grateful for the solid warmth moving beside you through the trees.
+            <<case 'bratty'>>
+              You vault over a fallen log ahead of <<bhim>> just to show you don't need babysitting, and <<bhe>> answers with a short, amused snort.
+            <<default>>
+              You keep your eyes on the treeline as you walk, sharing the quiet watch before turning back toward the clearing.
+          <</switch>>
+        <<option 'CN'>>
+          黑狼踩过浅溪，在第一道松林坡前停住步子，回头等你跟上。你们沿着狼群领地的边缘绕行一圈，一路嗅查灌木丛里有没有外来的气味。
+          <br><br>
+          <<if $wolfgirl gte 6>>
+            潮湿的泥土和碾碎的苔藓气息在你鼻尖变得格外分明，林坡上的每一道枝桠和狐狸脚印都清晰可辨。黑狼在一棵带着爪痕的雪松旁停下留痕时，回头看着你，直到你也把自己的气味蹭上树皮才满意地移开视线。
+            <<if $wolfpackleader is 1>>
+              远处山谷传来一声短促的狼吠，<<bhe>>随即在你身侧低头示敬，认下这片林坡由你们共同管辖。
+              <<if $monster is 1>>
+                “我们的林坡。”<<bhe>>眼底亮而沉稳，“让整座林子都记住这个味道。”
+              <<else>>
+                <<bHe>>把厚实的肩背稳稳贴上你，尾尖高高扬起，陪你一道俯瞰林线。
+              <</if>>
+            <<else>>
+              <<if $monster is 1>>
+                “两个人的味道。”<<bhe>>在树影里眯起眼，“让外面那些东西记住。”
+              <<else>>
+                <<bHe>>把身侧贴过来蹭了蹭你，像是在把这道界线一起封牢，尾巴在身后轻轻扫了一记。
+              <</if>>
+            <</if>>
+          <<elseif $wolfgirl gte 4>>
+            潮湿的泥土和碾碎的苔藓气息在你鼻尖变得格外分明，林坡上的每一道枝桠和狐狸脚印都清晰可辨。黑狼在一棵带着爪痕的雪松旁停下留痕时，回头看着你，直到你也把自己的气味蹭上树皮才满意地移开视线。
+            <<if $monster is 1>>
+              “两个人的味道。”<<bhe>>在树影里眯起眼，“让外面那些东西记住。”
+            <<else>>
+              <<bHe>>把身侧贴过来蹭了蹭你，像是在把这道界线一起封牢，尾巴在身后轻轻扫了一记。
+            <</if>>
+          <<else>>
+            <<bHe>>刻意放缓了步频，好让你顺顺当当跨过盘错的树根。每到灌木密起来的地方，<<bhe>>总是先一步挤进去，拿肩膀替你挡开低垂的枝条。
+            <<if $monster is 1>>
+              “没有外来的家伙。”<<bhe>>查过一条鹿径后低声道，<<if $wolfpackleader is 1>>“边界稳得很，走得好。”<<else>>“安全。”<</if>>
+            <<else>>
+              <<bHe>>在最远处的青苔大石旁嗅了一圈，喷出一口短促的鼻息，竖起耳朵小跑回你身边。
+            <</if>>
+          <</if>>
+          <<if C.npc['Black Wolf'].lust gte 60>>
+            <br><br>
+            每当你停下查看兽径时，<<bhe>>便贴近到你身后，温热的鼻息扫过你的后颈，激得你皮肤阵阵发紧。
+          <<elseif C.npc['Black Wolf'].dom gte 60>>
+            <br><br>
+            每次转弯时<<bhe>>都牢牢守在你和深林之间，用宽阔的身躯稳稳护住你的走位。
+          <<elseif C.npc['Black Wolf'].love gte 80>>
+            <br><br>
+            每逢坡道变陡，<<bhe>>都会放缓步子，用鼻尖轻轻顶一顶你的手心，确认你没有冻着。
+          <</if>>
+          <<if $exposed gte 1>>
+            <br><br>
+            <<if hasSexStat('exhibitionism', 2)>>
+              林间清冽的风毫无遮拦地拂过你裸露的皮肤，你却大方地并肩走在黑狼身旁，丝毫没往<<bhis>>身后躲。<<bHe>>扫过你的目光沉了几分，喉间滚出一声燥热的低鸣。
+            <<else>>
+              光着身子走在空旷的林风里，你下意识贴紧<<bhis>>漆黑的肩侧，借<<bhim>>宽厚的影子替自己挡住四周树影。
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              你安静地踩着<<bhis>>的步点往前走，有这样一道沉稳的热意在林间陪着，心里踏实了不少。
+            <<case 'bratty'>>
+              你干脆利落地越过一根横倒的枯木抢到<<bhim>>前头，证明自己根本用不着人护着，换来<<bhe>>一声带着笑意的轻哼。
+            <<default>>
+              你留神扫过林线，和<<bhim>>一道把这片边界巡完，才并肩往空地折返。
+          <</switch>>
+      <</language>><<glove 'Black Wolf'>><<lstress>><<gathletics>><br><br>
+      <div id='deadwood-reblooms-blackwolf-patrol-extra'>
+        <<if hasSexStat('deviancy', 2) and !pcAreArmsBound('both')>>
+          <<wolfcaveicon 'bw'>><<lanLink ['Rub against the Black Wolf by the cedar to mingle your scents (0:05)', '在雪松旁贴蹭黑狼把气味混到一处 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-blackwolf-patrol-extra'>>
+                <<deviancy2>><<npcincr 'Black Wolf' lust 4>><<arousal 400>>
+                <<language>>
+                  <<option 'EN'>>
+                    You press close against the Black Wolf's flank right beside the marked cedar, sliding your shoulder and cheek along <<bhis>> fur until both scents tangle together.
+                    <br><br>
+                    <<bHe>> rumbles deep in <<bhis>> throat and leans back into you, nose nudging under your chin with unmistakable heat.
+                  <<option 'CN'>>
+                    你紧贴在做了标记的雪松旁，用肩头和脸颊贴着黑狼的皮毛来回轻蹭，直到两股气味彻底揉在一块。
+                    <br><br>
+                    <<bHe>>喉间滚出一声沉哑的低鸣，顺势往你身上压回来，鼻尖带着明显的热意顶开你的下颌。
+                <</language>><<glust 'Black Wolf'>><<garousal>><br><br>
+                <<wolfcaveicon 'outside'>><<lanLink ['Return to the clearing', '回到空地'] 'Wolf Cave Clearing'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<deviant2>><br>
+        <</if>>
+        <<if $exposed gte 1 and hasSexStat('exhibitionism', 2)>>
+          <<wolfcaveicon 'bw'>><<lanLink ['Step out onto the open ridge bare beside the Black Wolf (0:05)', '就这么光着身子陪黑狼走上空旷林坡 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-blackwolf-patrol-extra'>>
+                <<exhibitionism2>><<npcincr 'Black Wolf' lust 4>><<arousal 400>>
+                <<language>>
+                  <<option 'EN'>>
+                    You step ahead onto the wind-swept ridge without shielding yourself, letting the cool forest air trace every bare curve while the Black Wolf watches from a pace behind.
+                    <br><br>
+                    <<bHe>> closes the gap in two long strides, <<bhis>> warm flank brushing yours as <<bhe>> huffs a heated breath over your shoulder.
+                  <<option 'CN'>>
+                    你毫不遮掩地踏上迎风的林坡，任由微凉的林风拂过赤裸的皮肤，黑狼就在身后一步远的地方紧盯着你。
+                    <br><br>
+                    <<bHe>>两步跨上前贴住你，温热的身侧擦过你的腰胯，呼出的热气直扑在你肩头。
+                <</language>><<glust 'Black Wolf'>><<garousal>><br><br>
+                <<wolfcaveicon 'outside'>><<lanLink ['Return to the clearing', '回到空地'] 'Wolf Cave Clearing'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<exhibitionist2>><br>
+        <</if>>
+        <<if ($wolfgirl gte 6 or $wolfpackleader is 1) and !$worn.face.type.includes('gag')>>
+          <<wolfcaveicon 'bw'>><<lanLink ['Answer the valley with a low pack call beside the Black Wolf (0:05)', '站在黑狼身旁朝山谷发出一声低沉的狼嚎 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-blackwolf-patrol-extra'>>
+                <<stress -4>><<npcincr 'Black Wolf' love 1>><<npcincr 'Black Wolf' dom -1>>
+                <<language>>
+                  <<option 'EN'>>
+                    You lift your chin toward the pines and let out a clear, steady call that carries down the ridge. The Black Wolf joins you on the second breath, <<bhis>> deep howl locking cleanly with yours until the pack answers from the cave below.
+                  <<option 'CN'>>
+                    你朝松林抬起下巴，发出一声清越稳健的长啸，顺着林坡传向远方。第二口气息未落，黑狼便昂首应和，低沉的嚎声与你的声线严丝合缝地叠在一处，直到山脚洞口传来狼群的回应。
+                <</language>><<lstress>><<glove 'Black Wolf'>><<ldom 'Black Wolf'>><br><br>
+                <<wolfcaveicon 'outside'>><<lanLink ['Return to the clearing', '回到空地'] 'Wolf Cave Clearing'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<lstress>><<glove 'Black Wolf'>><br>
+        <</if>>
+        <<wolfcaveicon 'outside'>><<lanLink ['Return to the clearing', '回到空地'] 'Wolf Cave Clearing'>><<endevent>><</lanLink>>
+      </div>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Something pulls your attention away before you can finish.' '还没等你们结束，外头的动静就打断了你们。'>><br><br>
+    <<getouticon>><<lanLink ['Return', '返回'] `$outside ? 'Wolf Cave Clearing' : 'Wolf Cave'`>><<endevent>><</lanLink>>
+  <</if>>
+<</if>>

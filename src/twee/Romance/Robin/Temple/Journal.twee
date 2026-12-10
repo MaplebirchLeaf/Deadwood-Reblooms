@@ -157,106 +157,71 @@
 
 <!-- 混乱誓约 -->
 <<widget 'deadwood-reblooms-secret-promise-next-step'>>
-  <<set $_secret to maplebirch.get('Romance')?.robin.temple?.secret>>
-  <<if !$_secret or !$Romance.robin.temple?.secret>><<exit>><</if>>
-  <<if !$_secret.eligible>>
-    <<if !$_secret.known>>
-      <<lanSwitch 'You do not yet know enough about this rite to continue the investigation.' '你对这种仪式还知道得太少，暂时无法继续调查。'>>
-    <<elseif !maplebirch.get('Romance')?.robin.temple.member or !$temple_rank or $temple_rank is 'prospective'>>
-      <<lanSwitch 'Both you and Robin must formally join the temple before pursuing this promise.' '你与罗宾都需正式加入神殿，再追查这份承诺。'>>
-    <<elseif !$_secret.unfitted>>
-      <<lanSwitch 'You, Robin and Sydney must first remove all chastity fittings. If Robin is wearing temple fittings, arrange their removal with Jordan through the quarters.' '你、罗宾和悉尼都需要先取下贞操器具。罗宾若戴着神殿的器具，可以去宿舍商量，再一起找约旦拆除。'>>
-    <<elseif !maplebirch.get('Romance')?.robin.temple.available>>
-      <<lanSwitch 'Robin cannot go with you at present. Arrange the journey when Robin is able to leave again.' '罗宾暂时无法同行。等罗宾能出门后，再商量出行。'>>
-    <<elseif $Romance.robin.temple.punish or $player.virginity.temple isnot true
-        or C.npc.Robin.virginity.temple isnot true or C.npc.Sydney.virginity.temple isnot true>>
-      <<lanSwitch 'Resolve the outstanding purification or broken temple vows before continuing.' '先处理尚未结束的净化或破损的神殿誓言，再继续调查。'>>
-    <<elseif $robinromance isnot 1 or $sydneyromance isnot 1 or C.npc.Robin.love lt 80 or C.npc.Sydney.love lt 125>>
-      <<lanSwitch 'Your relationship with both companions needs to be closer before they will consider this plan.' '你与两人的关系还不够亲密，暂时无法一起商量这件事。'>>
-    <<elseif C.npc.Robin.trauma lt 40>>
-      <<lanSwitch 'Robin\'s distress has eased, and Robin no longer wants to pursue this investigation. The plan is on hold.' '罗宾的创伤已经缓和，不再愿意追查这件事。计划暂时搁下。'>>
-    <<elseif C.npc.Sydney.purity gte 50 or C.npc.Sydney.corruption lt 10>>
-      <<lanSwitch 'Sydney\'s faith still stands in the way of this rite. The plan must wait.' '悉尼的信仰仍不容许这场仪式，计划只能暂时搁下。'>>
-    <<elseif $Romance.robin.temple.temple_promised is 'Robin' and !$sydneySeen?.includes('corruptroom')>>
-      <<lanSwitch 'Sydney has not yet completed the corrupt promise rite. Speak with Sydney about that before seeking a second promise.' '悉尼尚未完成堕落仪式。先与悉尼处理这件事，再寻求第二份承诺。'>>
+  <<set _vowRomance to maplebirch.get('Romance'), _secretProgress to _vowRomance?.robin.temple?.secret>>
+  <<if !_secretProgress>><<exit>><</if>>
+  <<set _vow to _secretProgress.state>>
+  <<if !_secretProgress.known>>
+    <<lanSwitch 'Compare the marked folio in the temple scriptorium.' '去神殿抄写室比对夹有批注的残页。'>>
+  <<elseif !_secretProgress.eligible>>
+    <<if !_vowRomance.robin.temple.available>>
+      <<lanSwitch 'Wait until Robin can go out again.' '等罗宾能出门后再商量。'>>
+    <<elseif !_vowRomance.sydney.available>>
+      <<lanSwitch 'Wait until Sydney is free to see you again.' '等悉尼能见你了再商量。'>>
+    <<elseif !_secretProgress.unfitted>>
+      <<lanSwitch 'All three of you need to remove your chastity fittings. Speak to Robin in the temple quarters if you need to ask Jordan.' '三人都需取下贞操器具。罗宾若需要请约旦拆除，可以去神殿宿舍商量。'>>
+    <<elseif $Romance.robin.temple.punish or $player.virginity.temple isnot true or C.npc.Robin.virginity.temple isnot true or C.npc.Sydney.virginity.temple isnot true>>
+      <<lanSwitch 'Settle the outstanding purification or broken vows before going to the lake.' '先完成净化或处理破誓，再去森林湖。'>>
+    <<elseif $robinromance isnot 1 or $sydneyromance isnot 1>>
+      <<lanSwitch 'You still need to grow closer to Robin and Sydney before asking them to change the vow.' '等你和罗宾、悉尼都更亲近些，再开口谈改写誓约的事。'>>
+    <<elseif C.npc.Sydney.purity gte 50 or C.npc.Sydney.corruption lt 10 or ($Romance.robin.temple.temple_promised is 'Robin' and !$sydneySeen?.includes('corruptroom'))>>
+      <<lanSwitch 'Sydney is not ready to consider the rite.' '悉尼还不会考虑这场仪式。'>>
     <<elseif !hasSexStat('promiscuity', 6)>>
-      <<lanSwitch 'You are not yet prepared to seek both promises.' '你还没有准备好同时寻求两份承诺。'>><<promiscuous 6>>
+      <<lanSwitch 'You are not yet ready to change the vow.' '你还没准备好改写那份誓约。'>> <<promiscuous 6>>
     <<else>>
-      <<lanSwitch 'This plan requires one existing promise, with Robin or Sydney. If that promise changes during the investigation, you cannot continue with the old plan.' '这个计划需要你已与罗宾或悉尼中的一人承诺。调查期间，已有承诺发生变化，就无法继续原来的计划。'>>
+      <<lanSwitch 'You and Robin need to be temple members, and you must have a vow with exactly one of them.' '你与罗宾都需正式加入神殿，且你只能和两人中的一位立过誓约。'>>
     <</if>>
-  <<elseif $Romance.robin.temple.secret.stage is 'none'>>
-    <<lanSwitch 'Speak to Robin privately at home to begin the investigation.' '在家中找有空的罗宾，私下谈起调查。'>>
-  <<elseif $Romance.robin.temple.secret.witness_day gte 0 and !$_secret.settled>>
-    <<lanSwitch 'Give both companions three days after returning from the shared investigation before asking them to reconsider.' '共同调查回来后，先给两人三天考虑，再分别询问。'>>
-  <<elseif $Romance.robin.temple.secret.robin_day lt 0
-      or $Romance.robin.temple.secret.witness_day gte 0 and $Romance.robin.temple.secret.robin_day lt $Romance.robin.temple.secret.witness_day + 3>>
-    <<lanSwitch 'Speak to Robin privately at home when Robin is free. This conversation has not been settled yet.' '仍需和罗宾私下谈妥。在家中找有空的罗宾。'>>
-  <<elseif $Romance.robin.temple.secret.sydney_day lt 0
-      or $Romance.robin.temple.secret.witness_day gte 0 and $Romance.robin.temple.secret.sydney_day lt $Romance.robin.temple.secret.witness_day + 3>>
-    <<lanSwitch 'Speak to Sydney privately at the school library, temple or adult shop when Sydney is free.' '仍需和悉尼私下谈妥。在学校图书馆、神殿或成人用品商店找有空的悉尼。'>>
-  <<elseif $Romance.robin.temple.secret.survey_day lt 0>>
-    <<lanSwitch 'Survey the lake ruin in daylight, while the lake is unfrozen and no pursuit is underway.' '湖面未结冰、没有追猎时，白天到湖畔勘查废墟路线。'>>
-  <<elseif !$Romance.robin.temple.secret.prepared>>
-    <<lanSwitch 'At the lake, review the route and your findings, then confirm the departure preparations.' '到湖畔核对路线与调查所得，再确认出发准备。'>>
-  <<elseif $Romance.robin.temple.secret.witness_day lt 0
-      and Time.days lt Math.max($Romance.robin.temple.secret.robin_day, $Romance.robin.temple.secret.sydney_day, $Romance.robin.temple.secret.survey_day) + 3>>
-    <<lanSwitch 'Leave three days after the most recent conversation or survey before setting out together.' '最后一次谈话或勘查后，需留出三天，再一同出发。'>>
-  <<elseif $Romance.robin.temple.secret.witness_day gte 0 and (!$_secret.wants.Robin or !$_secret.wants.Sydney)>>
-    <<lanSwitch 'One or both companions do not currently want the rite. Do not set out until both freely agree.' '目前仍有人不愿参与仪式。等两人都明确愿意，再商量出发。'>>
+  <<elseif _secretProgress.objection('Robin') and _secretProgress.objection('Sydney')>>
+    <<lanSwitch 'Robin and Sydney both need to feel more secure with you before agreeing.' '罗宾和悉尼都对你们的关系还有顾虑。'>>
+  <<elseif _secretProgress.objection('Robin')>>
+    <<lanSwitch 'Robin needs to feel more secure with you before agreeing.' '罗宾对你们的关系还有顾虑。'>>
+  <<elseif _secretProgress.objection('Sydney')>>
+    <<lanSwitch 'Sydney needs to feel more secure with you before agreeing.' '悉尼对你们的关系还有顾虑。'>>
+  <<elseif _vow.robin_day lt 0 and _vow.sydney_day lt 0>>
+    <<lanSwitch 'Show the note to Robin and Sydney when you next speak in private. Either can hear it first.' '下次能私下说话时，把批注分别给罗宾和悉尼看。可以先找任意一人。'>>
+  <<elseif _vow.robin_day lt 0>>
+    <<lanSwitch 'Show the note to Robin at home or at the temple when you can speak in private.' '在住处或神殿有机会私下说话时，把批注给罗宾看。'>>
+  <<elseif _vow.sydney_day lt 0>>
+    <<lanSwitch 'Show the note to Sydney when you next have a quiet moment together.' '下次能单独说话时，把批注给悉尼看。'>>
+  <<elseif !_secretProgress.knowsRoute>>
+    <<lanSwitch 'Find the old temple below the lake. You can look for the way in from the shore during the day.' '先认清通往湖底旧神殿的路。白天可以从湖岸下水找路。'>>
+  <<elseif _secretProgress.threatened>>
+    <span class="red"><<lanSwitch 'The way is unsafe while a pursuit is underway.' '追猎还没结束，暂时不能同行。'>></span>
+  <<elseif _vow.night is Time.days>>
+    <<lanSwitch 'You have already been to the lake together tonight. Choose another blood moon night.' '今晚已经一同出发过了，另选一个血月夜吧。'>>
   <<elseif $stress gte $stressmax - 40 or $pain gte 50 or $tiredness gte 1500>>
-    <<lanSwitch 'Rest before setting out. You are too tense, hurt or tired for the journey.' '先休息，缓和压力、疼痛或疲劳，再安排这次同行。'>>
-  <<elseif $Romance.robin.temple.secret.night is Time.days>>
-    <<lanSwitch 'You have already set out together tonight. Choose another blood moon night.' '今晚已经一同出发过了，另选一个血月夜吧。'>>
-  <<elseif $_secret.threatened>>
-    <<lanSwitch 'A pursuit or the wraith\'s hostility makes the lake unsafe. Settle that danger before arranging a meeting.' '追猎或怨灵的敌意仍使湖边不安全。先处理眼前的危险，再安排会合。'>>
-  <<elseif Weather.isFrozen('lake') or Weather.precipitation is 'rain'>>
-    <<lanSwitch 'Wait for a rainless night with an unfrozen lake.' '等湖面未结冰、没有下雨的夜晚再来。'>>
-  <<elseif $laketeenspresent>>
-    <<lanSwitch 'People are still at the lake. Wait until the shore is empty.' '湖边还有人，等岸边无人时再来。'>>
-  <<elseif !Time.isBloodMoon() or Time.hour lt 21 or Time.hour gte 23>>
-    <<lanSwitch 'Your preparations are complete. Meet at the lake on a blood moon night between 21:00 and 23:00.' '准备已经齐全。血月夜 21:00 至 23:00 前，到湖畔会合。'>>
+    <<lanSwitch 'Rest before setting out again.' '先休息，缓过来再出发。'>>
+  <<elseif Weather.isFrozen('lake') or $laketeenspresent>>
+    <<lanSwitch 'Wait for open water and a quiet shore.' '等湖面解冻、岸边无人时再出发。'>>
+  <<elseif !Time.isBloodMoon() or !Time.isBloodMoon(new DateTime(Time.date).addMinutes(10))>>
+    <<lanSwitch 'Meet at the lake shore on a blood moon night, with time to dive before dawn.' '血月夜到湖岸会合，天亮前留些时间下潜。'>>
   <<else>>
-    <<lanSwitch 'The preparations and conditions are right. You can meet Robin and Sydney at the lake now.' '准备与时机都已合适，现在可以到湖畔与罗宾、悉尼会合。'>>
+    <<lanSwitch 'You can meet Robin and Sydney at the lake shore now.' '现在可以到湖岸与罗宾和悉尼会合。'>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-secret-promise-journal'>>
-  <<if !maplebirch.get('Romance')?.robin.temple or !$Romance.robin.temple?.secret>><<exit>><</if>>
-  <<if $Romance.robin.temple.dual_promise and $Romance.robin.temple.secret.stage is 'complete'
-      and ['none', 'meal', 'records'].includes($Romance.robin.temple.secret.followup)>>
-      <<if $Romance.robin.temple.secret.followup is 'none'>>
-        <li><<lanSwitch 'You promised to share a meal with Robin and Sydney after the night at the lake. Find a time when all three of you are free.' '你答应过与罗宾、悉尼一起吃饭，谈谈湖边那晚发生的事。找三人都有空的时候兑现约定。'>></li>
-      <<elseif $Romance.robin.temple.secret.followup is 'meal'>>
-        <li><<lanSwitch 'The meal is over. Compare your accounts with both companions.' '一起吃过饭了。和两人核对各自的记录。'>></li>
-      <<else>>
-        <li><<lanSwitch 'You have compared your accounts and agreed to check with one another if a voice calls. When all three of you are free, you can investigate the sound together.' '你们已核对那晚的记录，也约好听见呼唤时先向彼此确认。三个人有空时，可以继续查看那道声音。'>></li>
-      <</if>>
-      <li><<lanSwitch 'Meet in the temple hall after 13:00, with time before 17:00 and your companions\' next commitments.' '13:00 后到神殿大厅会合，在 17:00 与同伴下一项事务前留足时间。'>></li>
-  <</if>>
-  <<if !$Romance.robin.temple.dual_promise and !$Romance.robin.temple.secret.rite_done
-      and $Romance.robin.temple.secret.stage isnot 'complete'
-      and $Romance.robin.temple.secret.stage isnot 'none'>>
-    <<if ['travelling', 'decision', 'ritual'].includes($Romance.robin.temple.secret.stage)
-        and !maplebirch.get('Romance')?.robin.temple.secret.active>>
-      <li class='red'><<lanSwitch 'This journey has been interrupted. Return to the lake shore to call it off before making another plan.' '这次同行已经中断。回到湖畔取消这次同行，再安排新的计划。'>></li>
-    <<else>>
-    <<switch $Romance.robin.temple.secret.stage>>
-      <<case 'research'>>
-        <li>
-          <<if $Romance.robin.temple.secret.witness_day lt 0>>
-            <<lanSwitch 'The first journey is only to investigate the stone. After returning, each companion will decide whether to attempt the rite.' '第一次同行只调查石头。回来后，再由两人分别决定是否参与仪式。'>>
-          <<else>>
-            <<lanSwitch 'After examining the stone together, you are considering the rite. Each of you remains free to change your mind.' '你们已经一起查看过石头，接下来要商议是否举行仪式。每个人都可以改变主意。'>>
-          <</if>>
-        </li>
-        <li><<deadwood-reblooms-secret-promise-next-step>></li>
-      <<case 'decision'>>
-        <li><<lanSwitch 'You have examined the stone. Decide whether to attempt the rite tonight. Robin and Sydney must each give their own consent.' '你们已经查看过石头。现在要决定今晚是否举行仪式，罗宾和悉尼都需要各自明确同意。'>></li>
-      <<case 'travelling'>>
-        <li><<lanSwitch 'You have met Robin and Sydney at the lake. Visit the stone together or call off the journey.' '你和罗宾、悉尼已经在湖边会合。可以一起查看废墟里的石头，也可以结束这次同行。'>></li>
-      <<case 'ritual'>>
-        <li><<lanSwitch 'The rite is underway. Each of you must give your own answer; no one can decide for the other two.' '仪式正在进行。你们需要各自表明意愿，不能由一个人替另外两人作主。'>></li>
-    <</switch>>
-    <</if>>
-  <</if>>
+  <<set _secretProgress to maplebirch.get('Romance')?.robin.temple?.secret>>
+  <<if !_secretProgress?.known or $Romance.robin.temple.dual_promise or _secretProgress.state.stage is 'complete'>><<exit>><</if>>
+  <<switch _secretProgress.state.stage>>
+    <<case 'travelling' 'decision' 'ritual'>>
+      <li>
+        <<if _secretProgress.active>>
+          <<lanSwitch 'You are at the lake with Robin and Sydney. Ask them yourself or leave together.' '你和罗宾、悉尼已经到了森林湖。你可以当面开口，也可以和两人一起离开。'>>
+        <<else>>
+          <span class='red'><<lanSwitch 'The journey was interrupted. Call it off when you can safely return to the shore.' '这次同行中断了。等能安全回到湖岸，再结束这次同行。'>></span>
+        <</if>>
+      </li>
+    <<default>>
+      <li><<deadwood-reblooms-secret-promise-next-step>></li>
+  <</switch>>
 <</widget>>

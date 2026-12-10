@@ -101,7 +101,7 @@ export default class RobinShop extends Shared {
       !(ride?.boarded && !ride.arrived && ride.npc === 'Robin') &&
       !(V.englishPlay === 'ongoing' && V.englishPlayDays === 0) &&
       !(V.halloween === 1 && Time.monthDay === 31) &&
-      !(this.robin.temple.member && (Time.weekDay === 1 || (!Time.isWeekEnd() && Time.hour < 16)))
+      !this.robin.schedule.temple(new DateTime(Time.date).addMinutes(stage === 'planning' ? 40 : 20))
     );
   }
 

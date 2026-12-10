@@ -127,7 +127,7 @@ export default function Wraith(core: typeof maplebirch): void {
       ],
       // 只在格威岚的正常店内菜单出现，不越过追逐、礼物或离场分支。
       'Gwylan Widgets': [
-        { src: '<<gwylanOptionsClothing>>', applyafter: '<<deadwood-reblooms-ivory-necklace-gwylan-link>><<deadwood-reblooms-wraith-return-talk-link "Gwylan">>', expected: 1 },
+        { src: '<<gwylanOptionsClothing>>', applyafter: '<<deadwood-reblooms-ivory-necklace-gwylan-link>>', expected: 1 },
         {
           // 原版按套装名推导段落，只有本模块的项链导向自有命名空间。
           src: '<<set _incomingPassageText to toTitleCase(_value.replace(/_/g," "))>>',
@@ -139,11 +139,11 @@ export default function Wraith(core: typeof maplebirch): void {
     }
   });
 
-  tool.addTo(
-    'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-ivory-necklace-recovery-link', passage: 'Town Hall Wait' },
-    { widget: 'deadwood-reblooms-wraith-return-rest-link', passage: 'Bed' },
-    { widget: 'deadwood-reblooms-wraith-return-home-link', passage: ['Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'] }
-  );
-  tool.addTo('Header', 'deadwood-reblooms-ivory-necklace-history', 'deadwood-reblooms-wraith-return-dream-cleanup');
+  tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-ivory-necklace-recovery-link', passage: 'Town Hall Wait' });
+  tool.addTo('Header', 'deadwood-reblooms-ivory-necklace-history', () => {
+    // 旧梦境可能已冻结现实属性，恢复交给原版结算。
+    if (V.activeNightmare === 'deadwood-reblooms-ivory-return' && !V.replayScene) {
+      core.SugarCube.Wikifier.wikifyEval('<<nightmareEnd>><<unset $nightmareExit>>');
+    }
+  });
 }

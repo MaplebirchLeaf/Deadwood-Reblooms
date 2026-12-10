@@ -1,0 +1,46 @@
+:: Deadwood Reblooms Temple Ordination Widgets [widget]
+
+<<widget 'deadwood-reblooms-temple-ordination-desk'>>
+  <<if !_dutyOffice or $temple_rank isnot 'monk' or !$Temple.duties.rewards.includes('ritual')>><<exit>><</if>>
+  <<if $Temple.duties.ordination_recommended>>
+    <i class='lblue'><<lanSwitch 'Jordan has put your name forward. Attend the ordination in the cloister during the day.' '约旦已经推举了你。白天可以去回廊接受任命。'>></i><br><br>
+  <<elseif maplebirch.get('Temple').duties.canOrdain>>
+    <<language>>
+      <<option 'EN'>>
+        Jordan closes the book on your account of the kiln. "I'm glad you wrote down who you brought back. That's the part I hope you'll remember when you're the one sending people out. May I put your name forward?"
+      <<option 'CN'>>
+        约旦合上记着石灰窑一案的簿子。“你把救回来的人都记下了。很好。等到由你派人出去的时候，我希望你还记得这些名字。我可以向他们举荐你吗？”
+    <</language>><br><br>
+    <<socialiseicon 'ask'>><<deadwood-reblooms-temple-duty-action `['Accept Jordan’s recommendation (0:10)', '接受约旦的举荐 (0:10)']` 10>>
+      <<if _dutyOffice and maplebirch.get('Temple').duties.canOrdain>><<set $Temple.duties.ordination_recommended to true>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ordination-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if $Temple.duties.ordination_recommended and maplebirch.get('Temple').duties.canOrdain and _dutySafe and Time.dayState isnot 'night'>>
+    <<templeicon 'cloister'>><<lanLink ['Attend your ordination', '出席司祭任命'] 'Deadwood Reblooms Temple Ordination'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Ordination
+<<set $location to 'temple', $outside to 0>><<temple_effects>><<effects>><<deadwood-reblooms-temple-duty-check>>
+<<if _dutySafe and $Temple.duties.ordination_recommended and maplebirch.get('Temple').duties.canOrdain and Time.dayState isnot 'night'>>
+  <<language>>
+    <<option 'EN'>>
+      The order gathers around the cloister statue. An attendant sets the rota beside the book of names. Your own name is still in the left column, next to the people who wait to be sent out.
+      <br><br>
+      "If you put a name on that list, they will go," the attendant says. "Someone put yours there once. Are you willing to answer for the ones you send?"
+    <<option 'CN'>>
+      修士与修女围在回廊的雕像旁。侍从把轮值表放在名册边。你的名字还在左栏，和那些等候派遣的人写在一起。
+      <br><br>
+      “只要把名字写上去，人就得走。”侍从说，“从前也有人这样写下了你的名字。今后由你派人，你愿意为他们负责吗？”
+  <</language>><br><br>
+  <<templeicon>><<deadwood-reblooms-temple-duty-action `['Take responsibility for the rota (0:30)', '接下轮值的职责 (0:30)']` 30 'Temple Cloister'>>
+    <<if maplebirch.get('Temple').duties.canOrdain>>
+      <<set $temple_rank to 'priest', $Temple.duties.ordination_recommended to false>><<endevent>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the cloister', '返回回廊'] 'Temple Cloister'>><<endevent>><</lanLink>><br>

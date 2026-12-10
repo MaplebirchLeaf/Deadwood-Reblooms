@@ -6,6 +6,7 @@ import RobinFishing from './Robin/Fishing';
 import RobinMarket from './Robin/Market';
 import RobinNight from './Robin/Night';
 import RobinRent from './Robin/Rent';
+import Schedule from './Robin/Schedule';
 import RobinShop from './Robin/Shop';
 import RobinTemple from './Robin/Temple';
 import RobinTutoring from './Robin/Tutoring';
@@ -21,6 +22,7 @@ class Robin {
   public readonly night: RobinNight;
   public readonly asylum: RobinAsylum;
   public readonly temple: RobinTemple;
+  public readonly schedule = new Schedule(this);
 
   public constructor(readonly core: typeof maplebirch) {
     this.rent = new RobinRent(this);
@@ -178,42 +180,7 @@ class Robin {
     }
 
     // DoLX 的咖啡馆需要先登记实际出勤。独自授课在该版本的跨日回调中补记。
-    if (!this.tutoring.cafe) this.tutoring.advance(Time.hour >= 19 ? Time.date : Time.yesterday);
-  }
-
-  /** 原版函数内部和导出的查询共用扩展日程，剧情临时位置优先。 */
-  public resolveLocation(location: string | undefined): string | undefined {
-    if (this.state.asylum.status === 'admitted') return 'asylum';
-    if (location === 'cafe' || V.robinlocationoverride?.during?.includes(Time.hour)) return location;
-    if (this.temple.templeTime) {
-      location = 'temple';
-    } else if (this.available) {
-      if (
-        location === 'orphanage' &&
-        Weather.precipitation === 'rain' &&
-        Time.isWeekEnd() &&
-        Time.hour >= 9 &&
-        (Time.hour < 16 || (Time.hour === 16 && Time.minute >= 30)) &&
-        C.npc.Robin.init === 1 &&
-        !V.robinmissing &&
-        C.npc.Robin.trauma < 80 &&
-        (Time.season === 'winter' ? this.state.chocolate >= 1 : this.state.lemonade >= 1)
-      ) {
-        location = Time.season === 'winter' ? 'park' : 'beach';
-      } else if (location === 'orphanage' && this.tutoring.scheduled && C.npc.Robin.trauma < 80) {
-        location = 'tutor';
-      } else if (
-        this.state.shop &&
-        location === 'orphanage' &&
-        ((!Time.schoolDay && !Time.isWeekEnd() && Time.hour >= 9) || Time.hour > 18 || (Time.hour === 18 && Time.minute >= 30)) &&
-        Time.hour < 21 &&
-        V.robin.timer.hurt === 0 &&
-        C.npc.Robin.trauma < 80
-      ) {
-        location = 'shop';
-      }
-    }
-    return typeof location === 'string' ? (this.core.get('Finance')?.realEstate.residents.location('Robin', location) ?? location) : location;
+    if (!this.schedule.cafe) this.tutoring.advance(Time.hour >= 19 ? Time.date : Time.yesterday);
   }
 
   public settleWeek(vanillaWeekPassed: () => void): void {

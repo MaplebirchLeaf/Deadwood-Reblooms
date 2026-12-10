@@ -1,8 +1,6 @@
 import Shared from './Shared';
 
 export default class RobinTutoring extends Shared {
-  public cafe?: { working: () => boolean; rollover: (tick: () => void) => void };
-
   private readonly lessonStart = 17 * 60 + 30;
   private readonly lessonEnd = 18 * 60 + 30;
 
@@ -16,17 +14,21 @@ export default class RobinTutoring extends Shared {
   }
 
   public get scheduled(): boolean {
-    return this.state.tutor && Time.schoolDay && this.lessonDays.includes(Time.weekDay) && this.minuteOfDay >= this.lessonStart && this.remaining > 0 && !this.cafe?.working();
+    return window.getRobinLocation() === 'tutor';
+  }
+
+  public window(date: DateTime): boolean {
+    const minutes = date.hour * 60 + date.minute;
+    return this.state.tutor && Time.isSchoolDay(date) && this.lessonDays.includes(date.weekDay) && minutes >= this.lessonStart && minutes < this.lessonEnd;
   }
 
   public get remaining(): number {
     return Math.max(0, this.lessonEnd - this.minuteOfDay);
   }
 
-  /** 周家教收入，单位英镑。兼任咖啡馆时按实际课时记账。 */
+  /** 本周实际完成的家教收入，单位英镑。 */
   public get income(): number {
-    if (this.cafe) return this.state.tutor_week.length * 20;
-    return this.robin.available && C.npc.Robin.trauma < 80 && this.state.tutor && this.state.tutor_lessons > 0 && Time.schoolTerm ? (this.state.tutor_lessons >= 6 ? 60 : 40) : 0;
+    return this.state.tutor_week.length * 20;
   }
 
   public get taught(): boolean {
@@ -39,13 +41,13 @@ export default class RobinTutoring extends Shared {
     return Math.floor((end - Time.startDate.timeStamp) / TimeConstants.secondsPerDay);
   }
 
-  public advance(date: DateTime, workedCafe = false): void {
+  public advance(date: DateTime, missed = false): void {
     const day = this.day(date);
     if (!this.state.tutor || this.state.tutor_day >= day) return;
     // DoLX 逐日按实际出勤结算，不从当前班表推算旧存档中缺失的日子。
-    for (let lesson = this.cafe ? day : this.state.tutor_day + 1; lesson <= day; lesson++) {
+    for (let lesson = this.robin.schedule.cafe ? day : this.state.tutor_day + 1; lesson <= day; lesson++) {
       const calendar = new DateTime(date).addDays(lesson - day);
-      if (!workedCafe && this.robin.available && C.npc.Robin.trauma < 80 && Time.isSchoolDay(calendar) && this.lessonDays.includes(calendar.weekDay)) this.record(lesson);
+      if (!missed && this.robin.available && C.npc.Robin.trauma < 80 && Time.isSchoolDay(calendar) && this.lessonDays.includes(calendar.weekDay)) this.record(lesson);
     }
     this.state.tutor_day = day;
   }
@@ -82,7 +84,6 @@ export default class RobinTutoring extends Shared {
       V.stress < V.stressmax &&
       !V.worn.face.type.includes('gag') &&
       this.state.tutor_day !== this.day(Time.date) &&
-      window.getRobinLocation() === 'tutor' &&
       !V.robinmissing &&
       V.robin.timer.hurt === 0 &&
       C.npc.Robin.trauma < 80

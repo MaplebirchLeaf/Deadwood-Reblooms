@@ -133,7 +133,7 @@ export default function Hands(maplebirch: typeof window.maplebirch): void {
       let item: Record<string, any> | undefined;
       if (name === 'generalWear' || name === 'equipClothesItemFromDefault') {
         item = typeof this.args[1] === 'string' ? setup.clothes[slot]?.find((held: any) => held.name === this.args[1]) : setup.clothes[slot]?.[this.args[1]];
-      } else if (name === 'generalWearFromWardrobe') item = (window as typeof window & { selectWardrobe(): Record<string, any> }).selectWardrobe()[slot]?.[this.args[1]];
+      } else if (name === 'generalWearFromWardrobe') item = window.selectWardrobe()[slot]?.[this.args[1]];
       else if (name === 'generalOn') item = V.carried[slot];
       else {
         const option = this.args[2];

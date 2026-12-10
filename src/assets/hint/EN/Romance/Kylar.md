@@ -30,3 +30,4 @@ Expands Kylar's manor overnight stays, daily manor life, phone game dates, stalk
 
 - **Living together and jealousy**: Invite Kylar into a purchased home via Finance to move some daily life there. <span class="red">Jealousy affects scenes and other housemates</span> (showing Kylar's locket photo or reassuring <span class="green">slightly lowers jealousy</span>).
 - **Manor memories**: After finding the monstrance and experiencing the first overnight stay, rest in Kylar's room to enter the dream storyline (see [Lost Lamb · Memories of the manor](#deadwood-reblooms-guide-LostLamb)).
+- **Investigating the parents**: After seeing the monstrance, speak to Jordan and follow the original lead through the forest altar, school library and temple scriptorium. Ask Kylar to play the tape at the manor. The kiln drawing from [temple fieldwork](#deadwood-reblooms-guide-Temple) also leads to the monstrance. Later conversations and recollections depend on what you have seen.

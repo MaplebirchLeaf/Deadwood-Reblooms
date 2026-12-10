@@ -1,27 +1,17 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-declare global {
-  interface Window {
-    robinCafeShiftNow?: () => boolean;
-  }
-}
-
 export default function Robin(maplebirch: MaplebirchCore, cafeRota: boolean): void {
   const robin = maplebirch.get('Romance')?.robin;
   if (!robin) return;
   if (cafeRota) {
-    robin.tutoring.cafe = {
-      working: () => window.robinCafeShiftNow?.() ?? false,
-      rollover: tick => {
-        if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze) return tick();
-        const date = Time.yesterday;
-        const day = robin.tutoring.day(date);
-        const shifts = V.robinCafe?.weekShifts ?? 0;
-        // 已经完成的家教优先保留，例如授课以后当天咖啡馆才恢复营业。
-        if (!robin.state.tutor_week.includes(day)) tick();
-        robin.tutoring.advance(date, (V.robinCafe?.weekShifts ?? 0) > shifts);
-      }
-    };
+    robin.schedule.cafe = (start, end) =>
+      Time.schoolDay &&
+      C.npc.Robin.trauma < 70 &&
+      !robin.schedule.cafeBlocked &&
+      window.robinCafeEmployed() &&
+      !window.robinCafeClosed() &&
+      start < setup.robinCafe.shiftEnd * 60 &&
+      end >= setup.robinCafe.shiftStart * 60;
   }
   const income = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(robin), 'income')!.get!.bind(robin);
   const sync = (Reflect.get(robin, 'sync') as () => void).bind(robin);

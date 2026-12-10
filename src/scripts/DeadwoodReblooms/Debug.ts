@@ -1,5 +1,3 @@
-type DebugLink = { link: [string, string]; widgets: string[] };
-type DebugMenu = { eventList: { Deadwood?: DebugLink[] }; cacheDebugDiv: { debugOverlay?: string } };
 type Destination = readonly [passage: string, english: string, chinese: string, vanilla?: true];
 
 const destinations = {
@@ -101,7 +99,7 @@ const samples: readonly Sample[] = [
   ['motor-renewal', 'Insurance: renew a vehicle policy', '保险·车险续保', 'Transport', 'Finance'],
   ['cab-ride', 'Phone: call a taxi from Domus Street', '手机·在宅邸街叫车', 'Transport', 'Equipment'],
   ['manor-purchase', 'Property desk: buy a manor for restoration', '房产柜台·买下待修庄园', 'Finance'],
-  ['glasshouse', 'Forest Lake Manor: plant in the glasshouse', '森林湖庄园·花房种植', 'Finance', 'Countryside'],
+  ['glasshouse', 'Lakeside Manor: plant in the glasshouse', '湖畔庄园·花房种植', 'Finance', 'Countryside'],
   ['company-listing', 'Company: apply for listing', '公司·申请上市', 'Finance'],
   ['company-supply', 'Company: sign a joint supply order', '公司·联合供货', 'Finance'],
   ['company-dividend', 'Board: vote on a dividend', '董事会·表决分红', 'Finance'],
@@ -157,12 +155,11 @@ export default function Debug(core: typeof maplebirch): void {
   });
 
   core.tool.onInit(() => {
-    const menu = setup.debugMenu as DebugMenu | undefined;
-    const debug = window as Window & { toggleClassDebug?: (selected: string, mode: string) => void };
-    const toggle = debug.toggleClassDebug;
+    const menu = setup.debugMenu;
+    const toggle = window.toggleClassDebug;
     if (!menu?.eventList || typeof toggle !== 'function') return;
 
-    const links: { entry: DebugLink; name: [string, string] }[] = [];
+    const links: { entry: DebugEvent; name: [string, string] }[] = [];
     const add = (english: string, chinese: string, widget: string) => links.push({ entry: { link: ['', ''], widgets: [widget] }, name: [english, chinese] });
     for (const [view, english, chinese] of views) add(english, chinese, `<<deadwood-reblooms-debug-overlay "${view}">>`);
     for (const [id, english, chinese, ...modules] of samples) {
@@ -179,8 +176,8 @@ export default function Debug(core: typeof maplebirch): void {
     menu.eventList.Deadwood = links.map(link => link.entry);
 
     // 原版通过同一函数切换页签和更新筛选。让枯木的筛选只作用于本页。
-    debug.toggleClassDebug = (selected, mode) => {
-      toggle.call(debug, selected, mode);
+    window.toggleClassDebug = (selected, mode) => {
+      toggle.call(window, selected, mode);
       $(() => {
         const panel = document.getElementById(tab);
         if (!panel) return;
@@ -190,7 +187,7 @@ export default function Debug(core: typeof maplebirch): void {
         if (!active) return;
         for (const sibling of panel.parentElement!.querySelectorAll('.overlayItem')) if (sibling !== panel) sibling.classList.add('hidden');
         const needle = String(V.debugMenu[2] ?? '').toLowerCase();
-        const favourites = new Set((V.debug_favourite as DebugLink[] | undefined)?.map(item => item.widgets?.[0]));
+        const favourites = new Set(V.debug_favourite?.map(item => item.widgets?.[0]));
         links.forEach(({ entry }, index) => {
           const row = document.getElementById(`Deadwood-${index}`);
           if (!row) return;
@@ -203,7 +200,7 @@ export default function Debug(core: typeof maplebirch): void {
     const translate = () => {
       for (const { entry, name } of links) {
         entry.link[0] = lanSwitch(...name);
-        const favourite = (V.debug_favourite as DebugLink[] | undefined)?.find(item => item.widgets?.[0] === entry.widgets[0]);
+        const favourite = V.debug_favourite?.find(item => item.widgets?.[0] === entry.widgets[0]);
         if (favourite) favourite.link[0] = entry.link[0];
       }
       delete menu.cacheDebugDiv.debugOverlay;

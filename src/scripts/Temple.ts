@@ -11,22 +11,24 @@ export default function Temple(core: typeof maplebirch): void {
     core.tool.inject({
       locationPassage: {
         Temple: [{ src: '<<templeicon "pray">>', applybefore: "<<set _temple_menu to 'pray'>>", expected: 1 }]
-      },
+      }
+    });
+  }
+  if (romance) {
+    core.tool.inject({
       widgetPassage: {
         // 只添加候选项，睡眠与强制事件仍由原版结算。
         'Widgets Nightmares': [
           {
             src: '<<if $_possibleNightmares.length gte 1>>',
-            applybefore:
-              (romance ? '<<deadwood-reblooms-secret-dream-check>><<if _secretDreamReady>><<set $_possibleNightmares.pushUnique("Deadwood Reblooms Robin Temple Dream Start")>><</if>>\n' : '') +
-              (temple ? '<<deadwood-reblooms-wraith-return-dream-check>><<if _ivoryDreamReady>><<set $_possibleNightmares.pushUnique("Deadwood Reblooms Ivory Dream Start")>><</if>>\n' : ''),
+            applybefore: '<<deadwood-reblooms-secret-dream-check>><<if _secretDreamReady>><<set $_possibleNightmares.pushUnique("Deadwood Reblooms Robin Temple Dream Start")>><</if>>\n',
             expected: 1
           }
         ]
       }
     });
   }
-  // 即使停用功能，仍需恢复梦境并防止重复出售已取回的项链。
+  // 停用模块后也沿用原版古董的实物结算。
   Wraith(core);
   if (!temple) return;
   Choir(core);

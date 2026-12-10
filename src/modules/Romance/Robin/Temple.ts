@@ -224,9 +224,9 @@ class RobinTemple {
     const end = start + minutes;
     if (end > 21 * 60 || (Time.schoolDay && start < 16 * 60 && end >= 8 * 60)) return false;
     const robin = this.robin;
+    if (robin.schedule.cafe?.(start, end)) return false;
     if (robin.state.tutor && Time.schoolDay && robin.tutoring.lessonDays.includes(Time.weekDay) && start < 18 * 60 + 30 && end >= 17 * 60 + 30) return false;
-    const shopStart = !Time.schoolDay && !Time.isWeekEnd() ? (this.member ? 16 : 9) * 60 : 18 * 60 + 30;
-    if (robin.state.shop && start < 21 * 60 && end >= shopStart) return false;
+    if (robin.schedule.shop(new DateTime(Time.date).addMinutes(minutes))) return false;
     const rainStall = Time.season === 'winter' ? robin.state.chocolate >= 1 : robin.state.lemonade >= 1;
     if (Time.isWeekEnd() && start < 9 * 60 && end >= 9 * 60 && (Weather.precipitation !== 'rain' || rainStall)) return false;
     if (start < 16 * 60 + 30 && end >= 16 * 60 + 30) {
@@ -528,27 +528,6 @@ class RobinTemple {
     }
     state.punish = null;
     return true;
-  }
-
-  public get templeTime(): boolean {
-    if (!this.member || !this.available || V.replayScene || V.statFreeze || V.frozenValues) return false;
-
-    const outings = this.core.get('Finance')?.realEstate.outings;
-    const ride = this.core.get('Transport')?.state.commute;
-    if ((outings?.travelling && outings.plan?.name === 'Robin') || (ride?.boarded && !ride.arrived && ride.npc === 'Robin')) return false;
-    if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && Time.hour >= 17 && Time.hour < 21) return false;
-    if (V.halloween === 1 && Time.monthDay === 31 && Time.hour >= 16 && Time.hour < 19) return false;
-    const residence = this.residence;
-    const visit = outings?.state.visits.Robin;
-    // 约好回家的当晚保留已有来访记录，白天仍依原版职责出门。
-    if ((Time.hour >= 20 || Time.hour < 7) && visit?.property === residence?.id && visit?.at === 'deadwood_home' && visit.until > Time.date.timeStamp) return false;
-    const livesWithPlayer = Boolean(residence);
-    const overnight = this.bunk && !livesWithPlayer && ((Time.weekDay === 7 && Time.hour >= 21) || (Time.weekDay === 1 && Time.hour < 7));
-    const sundayService = Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13;
-    const freeWeekday = !Time.schoolDay && !Time.isWeekEnd() && Time.hour >= 9 && Time.hour < 16;
-    const shopOpen = this.robin.state.shop && (Time.hour > 18 || (Time.hour === 18 && Time.minute >= 30)) && Time.hour < 21;
-    const vigil = this.state.vigil_result !== 'passed' && (!shopOpen || this.state.vigil_attending) && ((Time.weekDay === 1 && Time.hour >= 20) || (Time.weekDay === 2 && Time.hour < 7));
-    return overnight || sundayService || freeWeekday || vigil;
   }
 }
 

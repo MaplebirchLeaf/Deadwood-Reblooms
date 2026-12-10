@@ -54,13 +54,11 @@ export default function (maplebirch: MaplebirchCore) {
       const life = maplebirch.get('LifeSimulation');
       if (life) new Wikifier(this.output, '<<deadwood-reblooms-history-project-lake-option>>');
       if (life || maplebirch.get('Transport')) {
-        new Wikifier(this.output, '<<include "Deadwood Reblooms Forest Lake Manor Path">>');
+        new Wikifier(this.output, '<<deadwood-reblooms-lakeside-path>>');
       } else if (maplebirch.get('Finance')) {
         new Wikifier(this.output, '<<deadwood-reblooms-property-street>>');
       }
-      const result = next();
-      new Wikifier(this.output, '<<deadwood-reblooms-wraith-visit-link>>');
-      return result;
+      return next();
     },
     'storyinit'
   );

@@ -1,5 +1,6 @@
 :: Deadwood Reblooms Temple Duties Monstrance Widgets [widget]
 <<widget 'deadwood-reblooms-temple-kylar-check'>>
+  <<deadwood-reblooms-kylar-clues>>
   <<set $_templeEstate to maplebirch.get('Finance')?.realEstate>>
   <<set _temple_kylar_lives_home to Boolean($_templeEstate?.residents.address('Kylar'))>>
   <<set _temple_kylar_in_talk to ['Deadwood Reblooms Temple Kylar', 'Deadwood Reblooms Temple Kylar Answer'].includes($passage)>>
@@ -11,7 +12,7 @@
     and $_templeEstate.life.free('Kylar', _args[0] ?? 0)>>
   <<set _temple_kylar_at_manor to !_temple_kylar_lives_home and $location is 'kylar_manor'
     and Time.hour gte 18 and Time.hour * 60 + Time.minute + (_args[0] ?? 0) lt 23 * 60>>
-  <<set _temple_kylar_ready to _dutySafe and _duty_senior and $Temple.duties.archive.topics.includes('monstrance')
+  <<set _temple_kylar_ready to _dutySafe and _duty_senior and _kylarClues.attic and _kylarClues.archive
     and C.npc.Kylar.init is 1 and ['active', 'rescued'].includes(C.npc.Kylar.state)
     and C.npc.Kylar.rage lt 30 and !$stalk and !$controlled
     and (_temple_kylar_at_home or _temple_kylar_at_manor)>>
@@ -41,8 +42,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-manor-check'>>
-  <<set _temple_manor_ready to _duty_bishop and ['dusk', 'night'].includes(Time.dayState)
-    and ($Temple.duties.manor isnot 'none' or ($temple_confessor_intro and $kylar_manor_secret is 3 and $Temple.duties.rewards.includes('crate')))>>
+  <<set _temple_manor_available to _duty_bishop and ($Temple.duties.manor isnot 'none' or ($temple_confessor_intro
+    and ($Temple.duties.rewards.includes('ritual') or ($kylar_manor_secret gte 3 and $Temple.duties.rewards.includes('crate')))))>>
+  <<set _temple_manor_ready to _temple_manor_available and ['dusk', 'night'].includes(Time.dayState)>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-manor-offer'>>
@@ -51,12 +53,15 @@
   <<if $Temple.duties.manor is 'none'>>
     <br>
     <<socialiseicon 'ask'>>
-    <<lanLink ['Ask the bishop about the monstrance', '向主教打听圣体匣'] 'Deadwood Reblooms Temple Monstrance'>><<endevent>><</lanLink>>
+    <<set _monstranceQuestion to $Temple.duties.rewards.includes('ritual')
+      ? ['Ask about the drawing from the kiln', '问起石灰窑里那张图']
+      : ['Ask the bishop about the monstrance', '向主教打听圣体匣']>>
+    <<lanLink _monstranceQuestion 'Deadwood Reblooms Temple Monstrance'>><<endevent>><</lanLink>>
     <br>
   <<elseif $Temple.duties.manor is 'copied' and $Temple.duties.archive.topics.includes('monstrance')>>
     <br>
     <<socialiseicon 'ask'>>
-    <<deadwood-reblooms-temple-duty-action `['Surrender the sealed description to the confessor (0:05)', '将封好的描述呈交忏悔室 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance End'>>
+    <<deadwood-reblooms-temple-duty-action `['Surrender the sealed description to the confessor (0:05)', '把封好的记录交给主教 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance End'>>
       <<deadwood-reblooms-temple-manor-check>>
       <<if _temple_manor_ready and $Temple.duties.manor is 'copied'>>
         <<set $Temple.duties.manor to 'complete'>>
@@ -86,25 +91,56 @@
 <<endevent>>
 <<loadNPC 0 'bishop'>>
 <<person1>>
+<<deadwood-reblooms-kylar-clues>>
 <<language>>
   <<option 'EN'>>
-    The <<bishop>> leaves the lamp unlit, only the faint glint of threaded wire betraying <<his>> presence. "Do you remember that house, <<sister>>? And the silver they kept locked upstairs?"
-    You recall the hacked metal at the top of the monstrance, and Kylar asking why <<nnpc_his 'Kylar'>> parents had shown it to you. You sketch what you can remember.
-    "There is an older drawing in the scriptorium, from before a blade ever touched it." <<He>> turns the index towards you, <<his>> smile invisible in the dark. "Ask the child what they saw. Bring what you learn here, beneath the seal of confession, where Jordan's gentle eyes will never see. Sixty pounds, for your nerve and your silence."
+    The <<bishop>> leaves the lamp unlit. Silver glints at <<his>> cuff as <<he>> sets a sheet of paper on the sill.
+    <<if $Temple.duties.rewards.includes('ritual')>>
+      <br><br>It's the drawing from the kiln. The bishop taps the gap at the top. “Somebody drew the damage as carefully as the silver. I wonder why they needed it on paper.”
+      <<if _kylarClues.attic>>You describe the silver in the manor attic, down to the bent point. “That makes two accounts of the break,” <<he>> says. “The drawing may have passed through a dozen hands before you found it.”<</if>>
+    <<else>>
+      <br><br>“The silver you saw upstairs at the manor, <<sister>>. Tell me how it was damaged.” You sketch the bent point from memory. <<He>> waits until your pencil stops.
+    <</if>>
+    <br><br>
+    <<if _kylarClues.archive>>
+      “You've seen the old drawing in the scriptorium. Keep it beside this one, so you can see where the line changes.”
+    <<else>>
+      “Try this reference in the scriptorium. They drew the whole piece for the inventory while it was still intact.”
+    <</if>>
+    <<if _kylarClues.attic>>
+      <<He>> lowers <<his>> voice. “If Kylar will talk to you, bring back a description under seal. Jordan has heard enough about that house. Sixty pounds for a description I can use.”
+    <<else>>
+      “Should you see the piece itself, bring back what the people who live with it agree to share. I'll pay sixty pounds for a description I can use.”
+    <</if>>
   <<option 'CN'>>
-    门后没有点灯，唯有袍下银丝微弱的反光泄露了<<his>>存在。“还记得那座宅邸吗，<<sister>>？还有他们锁在楼上的那件银器？”
-    你想起圣体匣顶端被利刃砍坏的金属，以及凯拉尔问你父母为何让你们看见它。你凭着记忆画下大致的轮廓。
-    “抄写室里收着一张旧图，是在刀锋落下之前画的。”<<He>>将索引推向你，黑暗中看不见<<his>>笑意。“去问问那孩子究竟看见了什么。把结果带到这里，守住忏悔的封印，别让约旦温柔的眼睛瞧见。六十镑，买你的胆识与缄默。”
+    门后没有点灯。主教把一页纸放到门槛上，袖口的银钩闪了一下。
+    <<if $Temple.duties.rewards.includes('ritual')>>
+      <br><br>是石灰窑带回来的那张图。主教用指尖点了点顶上的缺口。“画图的人连断口都描得这么细。我倒想知道，为什么非得把它画下来。”
+      <<if _kylarClues.attic>>你说起庄园阁楼里的银器，还有弯折的那根尖刺。“这下就有两份关于断口的记录了。”主教说，“不过图到你手上以前，可能已经过了十几个人的手。”<</if>>
+    <<else>>
+      <br><br>“孩子，说说你在庄园楼上见过的银器，哪里坏了？”你凭记忆画出弯折的尖刺。主教在旁边等你停笔。
+    <</if>>
+    <br><br>
+    <<if _kylarClues.archive>>
+      “抄写室那张旧图，你已经看过了。两张摆在一起，哪道线变过就清楚了。”
+    <<else>>
+      “用这个索引去抄写室查一查。做清册时，那件东西还是完整的，整件都画了下来。”
+    <</if>>
+    <<if _kylarClues.attic>>
+      主教压低嗓音。“凯拉尔若肯谈，把同意留下的话封好，交到这里来。那座房子的事，约旦已经听得够多了。这份描述若能用，我付六十镑。”
+    <<else>>
+      “若有机会见到实物，就问问那户人家愿意说多少。这份描述若能用，我付六十镑。”
+    <</if>>
 <</language>>
 <br><br>
 <<socialiseicon>>
-<<deadwood-reblooms-temple-duty-action `['Accept, on condition that Kylar agrees to share (0:05)', '答应调查，但只记录凯拉尔同意提供的内容 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
+<<deadwood-reblooms-temple-duty-action `['Agree to compare the evidence (0:05)', '答应比对线索 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
   <<deadwood-reblooms-temple-manor-check>>
   <<if _temple_manor_ready and $Temple.duties.manor is 'none'>><<set $Temple.duties.manor to 'accepted'>><</if>>
 <</deadwood-reblooms-temple-duty-action>>
 <br>
 <<refuseicon>>
-<<deadwood-reblooms-temple-duty-action `['Decline to investigate Kylar for the temple (0:05)', '拒绝为神殿调查凯拉尔 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
+<<deadwood-reblooms-temple-duty-action `['Decline the investigation (0:05)', '拒绝调查 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
   <<deadwood-reblooms-temple-manor-check>>
   <<if _temple_manor_ready and $Temple.duties.manor is 'none'>><<set $Temple.duties.manor to 'declined'>><</if>>
 <</deadwood-reblooms-temple-duty-action>>
@@ -121,16 +157,17 @@
 <<endevent>>
 <<loadNPC 0 'bishop'>>
 <<person1>>
+<<deadwood-reblooms-kylar-clues>>
 <<language>>
   <<option 'EN'>>
     <<if $Temple.duties.manor is 'accepted'>>
-      The <<bishop>> tears the reference from the paper. "Show Kylar the drawing, if you must. Anything <<nnpc_he 'Kylar'>> crosses out stays out. We understand seals, child."
+      The <<bishop>> tears the reference from the paper. <<if _kylarClues.attic>>“Show Kylar the drawing, if you must. Anything <<nnpc_he 'Kylar'>> crosses out stays out. We understand seals, child.”<<else>>“Keep this until you need it. I am asking you about a piece of silver, <<sister>>. Keep your questions to the silver.”<</if>>
     <<else>>
       The <<bishop>> folds the reference until the writing disappears. "Very well. What was said here stays here."
     <</if>>
   <<option 'CN'>>
     <<if $Temple.duties.manor is 'accepted'>>
-      门后的人撕下写着索引的那一角。“必要的话，把图拿给凯拉尔看。划掉的东西就别写进记录了。孩子，我们懂得守密。”
+      主教撕下写着索引的那一角。<<if _kylarClues.attic>>“必要的话，把图拿给凯拉尔看。划掉的东西就别写进记录了。孩子，我们懂得守密。”<<else>>“先留着，等用得上再拿出来。孩子，我问的是那件银器。追查起来，也只问银器的事。”<</if>>
     <<else>>
       门后的人把便条一折，盖住上面的字。“也好。在这里说的话，就留在这里。”
     <</if>>
@@ -167,18 +204,32 @@
   <<option 'EN'>>
     Kylar watches you close the notebook. "Is it about that thing upstairs?" <<he>> asks. "I told you, I didn't know it was there." <<His>> hand tightens on the desk. "Who have you been talking to?"
     You open the sketch beside Kylar's keyboard and point to the broken metal at the top.
-    <<if $kylar_altar_research?.includes('tape')>>
-      You tell Kylar that the letters you found with the tape won't go in the notebook. <<He>> looks down at the drawing. "They wrote to everyone else," <<he>> says. "They could have asked me."
-    <<elseif maplebirch.get('Romance')?.kylar.lostLamb.reward>>
-      For a moment you remember the voice from your dream. Kylar notices your hesitation and leans closer.
+    <<if _kylarClues.kiln>>
+      <br><br>Kylar looks from the gap in the drawing to the fold across it. “They've already got a picture. What do they want from me?” You turn the paper round so Kylar can see the empty back. “Only what you'll let me write here.”
+    <</if>>
+    <<if _kylarClues.tape>>
+      <br><br>Kylar stops you before you can turn the page. “D-do they have another tape?” You set down your pencil. “We can start with what's on the desk, if you like.”
+    <<elseif _kylarClues.letters>>
+      <br><br>You remember finding a letter with Kylar's name in it. You set down the pencil and ask Kylar what <<nnpc_he 'Kylar'>> wants anyone outside the house to read.
+    <<elseif _kylarClues.dream>>
+      <br><br>You remember the closed door in the dream. You wait for Kylar to turn the paper over <<nnpc_himself 'Kylar'>>.
+    <<elseif _kylarClues.library>>
+      <br><br>You keep your place in the library notes and show Kylar just the page you copied in the scriptorium. “Start here?” you ask, and Kylar pulls the page closer.
     <</if>>
   <<option 'CN'>>
     凯拉尔看着你合上笔记。“是楼上那个东西吗？”<<he>>问，“我说过，我以前不知道它在那里。”<<His>>手在桌沿收紧。“你和谁谈过？”
     你在凯拉尔的键盘旁打开草图，指向顶端残损的金属。
-    <<if $kylar_altar_research?.includes('tape')>>
-      你告诉凯拉尔，和录像带一起找到的那些信，你不会抄进笔记。<<He>>低头看着草图。“他们给别人写了那么多信，”<<he>>说，“明明可以来问我的。”
-    <<elseif maplebirch.get('Romance')?.kylar.lostLamb.reward>>
-      你短暂想起梦中的声音。凯拉尔发现你迟疑了一下，往前靠近。
+    <<if _kylarClues.kiln>>
+      <br><br>凯拉尔看了眼图上的缺口，又看了眼横过图面的折痕。“他们手里都有图了，还要问我什么？”你把纸翻过来，让凯拉尔看空着的背面。“只问你愿意让我写在这里的事。”
+    <</if>>
+    <<if _kylarClues.tape>>
+      <br><br>你刚要翻页，凯拉尔就打断了你。“他、他们还有别的录像带吗？”你把笔放下。“你愿意的话，先说桌上的这张图。”
+    <<elseif _kylarClues.letters>>
+      <br><br>你想起那封写着凯拉尔名字的信。你放下笔，问凯拉尔愿意让外人看到哪些话。
+    <<elseif _kylarClues.dream>>
+      <br><br>你想起梦里那扇合上的门，等凯拉尔自己把纸翻过来。
+    <<elseif _kylarClues.library>>
+      <br><br>你把图书馆的笔记夹好，只将抄写室描下的那一页推过去。“先看这里？”凯拉尔把纸拉近了些。
     <</if>>
 <</language>>
 <br><br>
@@ -249,10 +300,10 @@
 <<language>>
   <<option 'EN'>>
     The <<bishop>> sets your description beside the old drawing and licks <<his>> lips. "Nothing about the blade?" You answer evenly that Kylar agreed to speak only of the silver, and nothing more. "You guard a seal well, <<sister>>. Leave the drawing too."
-    <<He>> slides a heavy purse across the sill and shuts the ledger before your eyes can catch the Dark Elk names listed on the next page.
+    <<He>> slides a heavy purse across the sill and shuts the ledger before your eyes can catch the names of the donors and smugglers listed on the next page.
   <<option 'CN'>>
     门后的人把你的记录与旧图并排放好，舔了舔嘴唇。“没提那把刀？”你平静地回答，凯拉尔只肯谈那件银器的形状。“你很懂得守密，<<sister>>。把旧图也留下吧。”
-    一只沉甸甸的钱袋滑过门槛。你的目光还没来得及触及下一页上列着的暗鹿名录，账簿已经合上了。
+    一只沉甸甸的钱袋滑过门槛。你的目光还没来得及触及下一页上列着的暗线名录，账簿已经合上了。
 <</language>>
 <br><br>
 <<deadwood-reblooms-temple-confessor-back>>

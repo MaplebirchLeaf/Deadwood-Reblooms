@@ -100,7 +100,6 @@ class RealEstate {
   public readonly outings: PropertyOutings;
   public readonly rental: Rental;
   public readonly sales = sales;
-  public readonly intimacyPlaces = intimacyPlaces;
 
   public constructor(
     private readonly core: typeof maplebirch,
@@ -265,6 +264,11 @@ class RealEstate {
     if (place === 'bath') return !!this.current && this.floorOf('bathroom') !== undefined;
     if (place === 'cinema') return this.facilities.some(room => room.id === 'cinema');
     return true;
+  }
+
+  public intimacy(place = this.state.intimacy_place) {
+    const id = Object.hasOwn(intimacyPlaces, place) ? place : 'bedroom';
+    return { id, ...intimacyPlaces[id] };
   }
 
   /** 记录单人亲密场景的对象与地点，入口一律经此登记，读档或跨回合后仍能返回原处。 */

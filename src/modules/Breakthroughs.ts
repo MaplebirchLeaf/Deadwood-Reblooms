@@ -97,8 +97,7 @@ class Breakthroughs extends Module {
   }
 
   public normalCeiling(attribute: BreakthroughsAttribute): number {
-    const traits = (V as typeof V & { AMCTraits?: Partial<Record<BreakthroughsAttribute, number>> }).AMCTraits;
-    const factor = traits?.[attribute];
+    const factor = V.AMCTraits?.[attribute];
     const multiplier = typeof factor === 'number' && Number.isFinite(factor) && factor > 0 ? factor : 1;
     switch (attribute) {
       case 'willpower':

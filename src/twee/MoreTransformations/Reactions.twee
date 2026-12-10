@@ -14,29 +14,51 @@
 
 <<widget 'deadwood-reblooms-horse-reaction'>>
   <<if !maplebirch.get('MoreTransformations')>><<exit>><</if>>
-  <<set _horse_ears to isPartEnabled($transformationParts?.horse?.ears ?? 'disabled'), _horse_hooves to isPartEnabled($transformationParts?.traits?.hooves ?? 'disabled')>>
-  <<if _horse_ears or _horse_hooves>>
+  <<set _horse_ears to isPartEnabled($transformationParts?.horse?.ears ?? 'disabled'), _horse_tail to isPartEnabled($transformationParts?.horse?.tail ?? 'disabled'), _horse_hooves to isPartEnabled($transformationParts?.traits?.hooves ?? 'disabled'), _horse_level to ($maplebirch?.transformation?.horse?.level ?? 0)>>
+  <<if _horse_ears or _horse_tail or _horse_hooves or _horse_level gte 4>>
     <<switch _args[0]>>
       <<case 'lesson'>>
         <<if _horse_ears>>
-          <<lanSwitch 'Your ears turn at the sound of hooves behind you. Remy catches the movement. “Eyes on the track once we set off.”' '身后响起蹄声，你的马耳转了一下。雷米看见了。“等出发了，眼睛看着路。”'>>
-        <<else>>
-          <<lanSwitch 'You find your footing on the uneven ground. Remy glances down. “Steady on your feet, I see. Keep that when you get in the saddle.”' '你在坑洼不平的地上站稳。雷米往下看了一眼。“站得倒稳。上了马也这么稳着。”'>>
+          <<lanSwitch 'Your ears turn at the sound of hooves behind you. Remy catches the movement. “Eyes on the track once we set off.”' '身后响起蹄声，你的马耳转了一下。雷米看见了。“等出发了，眼睛看着路。”'>><br><br>
+        <<elseif _horse_hooves>>
+          <<lanSwitch 'You find your footing on the uneven ground. Remy glances down. “Steady on your feet, I see. Keep that when you get in the saddle.”' '你在坑洼不平的地上站稳。雷米往下看了一眼。“站得倒稳。上了马也这么稳着。”'>><br><br>
         <</if>>
       <<case 'brush'>>
         <<if _horse_ears>>
-          <<lanSwitch 'The <<farm_text horse>> watches your ears twitch, then gives a little snort as you lift the brush.' '你抬起刷子，<<farm_text horse>>盯着你动了动的马耳，轻轻喷了口气。'>>
-        <<else>>
-          <<lanSwitch 'You dig your heels in and let the <<farm_text horse>> come close enough to sniff the brush.' '你踩实了脚下的地，等<<farm_text horse>>自己凑过来嗅了嗅刷子。'>>
+          <<lanSwitch 'The <<farm_text horse>> watches your ears twitch, then gives a little snort as you lift the brush.' '你抬起刷子，<<farm_text horse>>盯着你动了动的马耳，轻轻喷了口气。'>><br><br>
+        <<elseif _horse_hooves>>
+          <<lanSwitch 'You dig your heels in and let the <<farm_text horse>> come close enough to sniff the brush.' '你踩实了脚下的地，等<<farm_text horse>>自己凑过来嗅了嗅刷子。'>><br><br>
         <</if>>
       <<case 'stable'>>
         <<if _horse_ears>>
-          <<lanSwitch 'Alex comes into view just as the latch falls. Your ears turn before you do. “You can hear me coming from halfway across the yard now, can’t you?”' '门闩刚落下，艾利克斯就从拐角走了过来。你耳朵先动了动，这才回头。“我才走到半个院子，你就听见了吧？”'>>
+          <<lanSwitch 'Alex comes into view just as the latch falls. Your ears turn before you do. “You can hear me coming from halfway across the yard now, can’t you?”' '门闩刚落下，艾利克斯就从拐角走了过来。你耳朵先动了动，这才回头。“我才走到半个院子，你就听见了吧？”'>><br><br>
+        <<elseif _horse_hooves>>
+          <<lanSwitch 'Alex rounds the corner and looks down at the worn ground beside the stall door. “I always slip on that bit. How do you stay on your feet like that?”' '艾利克斯转过拐角，低头看看厩门边踩得发滑的地面。“我走到这儿总打滑。你怎么站这么稳？”'>><br><br>
+        <</if>>
+      <<case 'pursuit'>>
+        <<if _horse_hooves>>
+          <<if ['moor', 'forest'].includes($location)>>
+            <<lanSwitch 'Your hooves bite into the soft earth, kicking loose clods behind you as your stride surges forward.' '你的蹄足深深踏进松软的泥地，甩开碎土块，步幅猛地拉大。'>>
+          <<else>>
+            <<lanSwitch 'Your hardened footing grips the cobblestone cleanly, driving your stride forward without a slip.' '你的蹄足稳稳咬住石板路，没有半点打滑，推动步子越迈越快。'>>
+          <</if>>
+        <<elseif _horse_level gte 4>>
+          <<lanSwitch 'Your legs fall into a long, surging stride, eating up the ground with ease.' '你的双腿迈开修长而有力的步幅，大步流星地掠过地面。'>>
+        <<elseif _horse_tail>>
+          <<lanSwitch 'Your horse tail streams out behind you, steadying your balance through the turn.' '马尾在身后扬起，帮你稳稳压住拐弯时的重心。'>>
         <<else>>
-          <<lanSwitch 'Alex rounds the corner and looks down at the worn ground beside the stall door. “I always slip on that bit. How do you stay on your feet like that?”' '艾利克斯转过拐角，低头看看厩门边踩得发滑的地面。“我走到这儿总打滑。你怎么站这么稳？”'>>
+          <<lanSwitch 'Your ears flatten back against the wind, tracking every sound behind you without breaking stride.' '马耳贴风向后折去，不减步速地听清身后的动静。'>>
+        <</if>>
+      <<case 'escape'>>
+        <br><br>
+        <<if _horse_hooves>>
+          <<lanSwitch 'A final surge of your hooves kicks grit across the path as you round the corner free and clear.' '蹄足最后用力一蹬，扬起路上的砂砾，你拐过街角彻底甩开了追赶。'>><<stress -2>>
+        <<elseif _horse_level gte 4 or _horse_tail>>
+          <<lanSwitch 'Your long stride carries you well clear of pursuit before you finally ease back to a walk.' '修长的步幅带你远远甩开追兵，直到这时你才缓缓放慢脚步。'>><<stress -2>>
+        <<else>>
+          <<lanSwitch 'Your ears swivel back toward the quiet street behind you, sure now that no one is following.' '马耳向后转了转，确认身后的街道已经安静下来，再没人跟在后面。'>><<stress -1>>
         <</if>>
     <</switch>>
-    <br><br>
   <</if>>
 <</widget>>
 
@@ -65,6 +87,30 @@
         <<lanSwitch 'Mason looks over when one of your broad hands breaks the surface. “You hardly make a splash. C-could you show me that stroke sometime?”' '你抬手划出水面，梅森回头看了一眼你鳍一样的手掌。“几乎没溅起水花呢。能、能教我刚才那一下怎么划的吗？”'>><br><br>
       <<elseif _whale_breath>>
         <<lanSwitch 'You dip under and come up a little further along. Mason slows. “Oh. I was beginning to wonder when you’d come up for air.”' '你潜下去，过了一会儿才从稍远的地方浮上来。梅森放慢速度。“噢。我刚还在想，你什么时候才上来换气。”'>><br><br>
+      <</if>>
+    <<case 'pirate'>>
+      <<if _whale_fins>>
+        <<lanSwitch 'Salt spray whips across the deck. Your fin-edged hands steady you against the rail as if the rolling sea were nothing new.' '咸湿的海沫扑上甲板，你鳍状的手掌扶住船栏，身子随着船身起伏却稳稳当当。'>><<stress -1>><br><br>
+      <<elseif _whale_breath>>
+        <<lanSwitch 'The sharp sea spray fills your lungs with cool air, and the pitch of the deck leaves you strangely calm.' '带着咸味的海风涌进胸腔，船身在浪涛间晃荡，你却莫名觉得安稳。'>><<stress -1>><br><br>
+      <</if>>
+    <<case 'bilge'>>
+      <<if _whale_breath>>
+        <<lanSwitch 'The air down in the bilge is thick and damp, yet your deep lungs draw it in without a hint of strain.' '底舱里的空气潮湿闷沉，可你深沉的肺叶轻松纳进这口气，丝毫不觉憋闷。'>><<stress -1>><br><br>
+      <<elseif _whale_fins>>
+        <<lanSwitch 'Cold bilge water laps at your ankles. Your broad, fin-edged limbs keep your balance effortlessly on the slick planks.' '冰凉的舱底水漫过脚踝，你宽阔带鳍的四肢在湿滑木板上依然站得稳稳的。'>><<stress -1>><br><br>
+      <</if>>
+    <<case 'tentacle'>>
+      <<if _whale_breath>>
+        <<lanSwitch 'Even as slick tentacles tighten around you, your lungs hold steady with the calm of the deep.' '即使滑腻的触手缠了上来，你的胸口仍像沉在深海般平静，气息稳得出奇。'>><<if $oxygen lt $oxygenmax>><<set $oxygen to Math.min($oxygenmax, $oxygen + 50)>><</if>><<stress -2>><br><br>
+      <<elseif _whale_fins>>
+        <<lanSwitch 'Your fin-edged limbs cut through the water, finding leverage against the coiling tentacles.' '你带鳍的四肢在水中划开水流，借着水势抵住缠绕上来的触手。'>><<stress -2>><br><br>
+      <</if>>
+    <<case 'sea_encounter'>>
+      <<if _whale_fins>>
+        <<lanSwitch 'Your fin-edged limbs catch the swell cleanly, making every stroke through the open water feel lighter.' '你带鳍的四肢利落地拨开海浪，在开阔的海水里每划一下都格外轻省。'>><<stress -1>><br><br>
+      <<elseif _whale_breath>>
+        <<lanSwitch 'The open swell rises around you, and your deep breath stays unhurried even far from shore.' '海浪在身周起伏，就算离岸已远，你的呼吸依然沉缓不迫。'>><<if $oxygen lt $oxygenmax>><<set $oxygen to Math.min($oxygenmax, $oxygen + 30)>><</if>><br><br>
       <</if>>
   <</switch>>
 <</widget>>

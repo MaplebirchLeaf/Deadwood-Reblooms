@@ -166,10 +166,9 @@ class Promiscuity {
     if (action === 'offer-anus-to-mouth' && (!V.settings.analingusGivingEnabled || npc.penis === 'clothed' || npc.vagina === 'clothed' || npc.chastity.anus.includes('chastity'))) return false;
 
     const destinationAvailable = (part: 'mouth' | 'vagina' | 'penis' | 'anus' | 'chest' | 'thigh' | 'bottom', sameAction: boolean) => {
-      const state = V as unknown as Record<string, unknown>;
-      if (state[`${part}state`] === 'clothed') return false;
-      const use = state[`${part}use`];
-      return !use || (Number(part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : state[`${part}target`]) === target && !sameAction);
+      if (V[`${part}state`] === 'clothed') return false;
+      const use = V[`${part}use`];
+      return !use || (Number(part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : V[`${part}target`]) === target && !sameAction);
     };
     const vaginaFree = (sameAction: boolean) => destinationAvailable('vagina', sameAction);
     const penisFree = (sameAction: boolean) => destinationAvailable('penis', sameAction);
@@ -239,9 +238,8 @@ class Promiscuity {
             : action.includes('mouth-') && action !== 'mouth-kiss'
               ? action.replace('mouth-', '')
               : 'mouth';
-    const state = V as unknown as Record<string, unknown>;
-    if (Number(part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : state[`${part}target`]) !== target) return;
-    const use = String(state[`${part}use`] ?? '');
+    if (Number(part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : V[`${part}target`]) !== target) return;
+    const use = String(V[`${part}use`] ?? '');
     if (use === '1' || use.includes('hand')) this.releaseHands(target);
     else if (use.includes('mouth') || use === 'kiss') this.releaseMouth(target);
     else if (use.includes('penis')) this.releasePenis(target);
@@ -356,11 +354,10 @@ class Promiscuity {
   }
 
   private clear(part: 'mouth' | 'vagina' | 'penis' | 'anus' | 'chest' | 'thigh' | 'bottom'): void {
-    const state = V as unknown as Record<string, unknown>;
     if (part === 'bottom') V.Breakthroughs.promiscuity.bottom_target = null;
-    state[`${part}use`] = 0;
-    state[`${part}state`] = 0;
-    state[`${part}actiondefault`] = 'rest';
+    V[`${part}use`] = 0;
+    V[`${part}state`] = 0;
+    V[`${part}actiondefault`] = 'rest';
   }
 
   public get max(): boolean {

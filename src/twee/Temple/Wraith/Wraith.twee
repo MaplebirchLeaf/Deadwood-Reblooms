@@ -10,7 +10,7 @@
       and !$nextPassage and !$nextPassageCheck and !$eventforced
       and $stress lt $stressmax and !isPregnancyEnding()>>
     <<set _ivoryReady to _ivorySafe and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'
-      and $location is 'lake_ruin' and !Time.isBloodMoon()
+      and $location is 'lake_ruin' and !Time.isBloodMoon() and !$wraith.hunt and !$foresthunt
       and $oxygen gt 0 and !pcAreArmsBound('both')
       and ['Lake Ruin Plinth', 'Deadwood Reblooms Ivory Necklace Return'].includes($passage)>>
   <</silently>>
@@ -33,32 +33,6 @@
     <<set $Temple.necklace.retaken to ($Temple.necklace.retaken ?? 0) + 1>>
     <!-- 不替未登场的怨灵初始化。已登场时重算原版盗取状态，痴迷20由原版取物页结算。 -->
     <<if C.npc['Ivory Wraith']?.init is 1>><<checkWraith>><</if>>
-  <</if>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-wraith-visit-check'>>
-  <<deadwood-reblooms-ivory-necklace-check>>
-  <<set _wraithVisitAngry to ['dead', 'sold'].includes($wraith?.offspring) or $wraithAngerCooldown gt 0>>
-  <<set _wraithVisitHere to _ivorySafe and _ivoryReturned
-    and $location is 'lake' and $outside is 1 and $bus is 'lakeshore'
-    and ['Lake Shore', 'Deadwood Reblooms Wraith Shore'].includes($passage)
-    and $wraith?.state is 'active' and $wraith.init and C.npc['Ivory Wraith']?.init is 1
-    and !Time.isBloodMoon() and !$wraith.hunt and !$foresthunt
-    and !(Time.hour gte 15 and $halloween is 1 and Time.monthDay is 31 and $halloween_lake is 1)
-    and !($town_projects.diving is 1 or $town_projects.diving is 3)>>
-  <<set _wraithVisitReady to _wraithVisitHere and !_wraithVisitAngry
-    and (['talk', 'shore'].includes($Temple.necklace.aftercare)
-      or ($Temple.necklace.aftercare is 'complete' and C.npc['Ivory Wraith'].lust gte 1
-        and Math.floor(Time.days) gte ($Temple.wraith_visit_day ?? -1) + 3))>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-wraith-visit-link'>>
-  <<deadwood-reblooms-wraith-visit-check>>
-  <<if _wraithVisitHere and _wraithVisitAngry>>
-    <span class='red'><<lanSwitch 'The necklace is back where it belongs, but you remember what happened to the pale creatures. There is more between you than the theft.' '项链已经归还，但你仍记得那些苍白生灵的遭遇。你与怨灵之间，尚有其他旧账。'>></span><br>
-  <<elseif _wraithVisitReady>>
-    <<lakeicon>>
-    <<lanLink ['Sit by the lake and wait', '在湖边坐下，等一会儿'] 'Deadwood Reblooms Wraith Shore'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -104,14 +78,12 @@
   <<deadwood-reblooms-ivory-necklace-check>>
   <<if maplebirch.get('Temple') and $Temple?.necklace
       and !$statFreeze and !$replayScene
-      and (_ivoryReturned ? ($Temple.necklace.advised and !$Temple.necklace.followed_up)
-          or ($Temple.necklace.aftercare isnot 'complete' and !['dead', 'sold'].includes($wraith?.offspring))
+      and (_ivoryReturned ? $Temple.necklace.advised and !$Temple.necklace.followed_up
         : ($Temple.necklace.known and ['talk', 'museum'].includes($museumAntiques?.antiques?.antiqueivorynecklace))
           or (($necklaceThief is 'player' or $Temple.necklace.reclaimed) and $museumAntiques?.antiques?.antiqueivorynecklace is 'found'))>>
     <<deadwood-reblooms-card 'The ivory necklace' '象牙项链'>>
       <ul class='journal'>
           <<if _ivoryReturned>>
-            <<deadwood-reblooms-wraith-return-journal>>
             <<if $Temple.necklace.advised and !$Temple.necklace.followed_up>>
               <li><<lanSwitch 'You can tell Gwylan at the forest shop that you returned the necklace.' '下次去森林商店时，可以告诉格威岚，你已经归还了项链。'>></li>
             <</if>>
@@ -181,11 +153,9 @@
     <!-- 先交还实物、扣除待售账目，再走原版水下行动，时间钩子重入也不会重复结算。 -->
     <<museumAntiqueStatus 'antiqueivorynecklace' 'notFound'>>
     <<set $Temple.necklace.returned_once to true>>
-    <<if !$Temple.necklace.aftercare or $Temple.necklace.aftercare is 'none'>><<set $Temple.necklace.aftercare to 'dream'>><</if>>
     <<if _ivoryFirstReturn>><<if maplebirch.get('Resolve')>><<sanity 75>><<psyche-rest 0 250>><</if>><</if>>
-    <<set $Temple.wraith_visit_day to Math.floor(Time.days)>>
     <<if !$Temple.necklace.reclaimed>><<set $antiquemoney -= 2000>><</if>>
-    <<if ['haunt', 'despair'].includes($wraith?.state)>><<set $wraith.state to 'active'>><</if>>
+    <<if ['haunt', 'despair'].includes($wraith?.state)>><<checkWraith>><</if>>
     <<if C.npc['Ivory Wraith']?.init is 1
         and !['dead', 'sold'].includes($wraith?.offspring) and !($wraithAngerCooldown gt 0)>>
       <<set C.npc['Ivory Wraith'].lust to Math.max(0, C.npc['Ivory Wraith'].lust - (_ivoryFirstReturn ? 15 : 1))>>
@@ -350,111 +320,3 @@
     <<He>> looks back at you. "Was there anything else you wanted to see?"
 <</language>><br><br>
 <<gwylanOptions>>
-
-:: Deadwood Reblooms Wraith Shore
-<<set $outside to 1>><<set $location to 'lake'>><<set $bus to 'lakeshore'>><<effects>>
-<<if $passage isnot 'Deadwood Reblooms Wraith Shore'>><<exit>><</if>>
-<<lakeeffects>>
-<<if $passage isnot 'Deadwood Reblooms Wraith Shore'>><<exit>><</if>>
-<<if $nextPassageCheck or $nextPassage>>
-  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Shore'`>><</lanLink>><br>
-  <<exit>>
-<</if>>
-<<deadwood-reblooms-wraith-visit-check>>
-<<if !_wraithVisitReady>>
-  <<lanSwitch 'You cannot find a quiet moment here now.' '现在还不是在这里静坐的时候。'>><br><br>
-  <<getouticon>><<lanLink ['Return to the shore', '回到湖岸'] 'Lake Shore'>><</lanLink>><br>
-  <<exit>>
-<</if>>
-<div id='revelation-wraith-visit'>
-  <<language>>
-    <<option 'EN'>>
-      You find a dry place to sit, well back from the water. You remember leaving the necklace on the plinth. Nothing tells you whether the figure remembers you any differently.
-      <br><br>
-      You could stay a while, without going into the lake or calling anything closer.
-    <<option 'CN'>>
-      你找了块干燥的地方坐下，与水边隔着一段距离。你想起自己将项链留在基座上。你不知道，那身影如今会怎样看待你。
-      <br><br>
-      你可以在这里待一会儿。不下水，也不招呼什么东西靠近。
-  <</language>>
-  <br><br>
-  <<lakeicon>>
-  <<lanLink ['Stay quietly for a quarter-hour (0:15)', '安静地坐上一刻钟 (0:15)']>>
-    <<deadwood-reblooms-wraith-visit-check>>
-    <<if _wraithVisitReady>>
-      <<set _wraithVisitSource to $passage>>
-      <<pass 15>>
-      <<if $passage is _wraithVisitSource>>
-        <<lakeeffects>>
-        <<if $passage isnot _wraithVisitSource>><<exit>><</if>>
-        <<deadwood-reblooms-wraith-visit-check>>
-        <<replace '#revelation-wraith-visit'>>
-          <<if _wraithVisitReady>>
-            <<set $Temple.wraith_visit_day to Math.floor(Time.days)>>
-            <<if ['talk', 'shore'].includes($Temple.necklace.aftercare)>>
-              <<deadwood-reblooms-wraith-return-reunion>>
-            <<else>>
-              <<language>>
-                <<option 'EN'>>
-                  <<if C.npc['Ivory Wraith'].lust gte 10>>
-                    <span @class="'wraith ' + basicHypnoCss()">A pale shape stands near the water. You did not see it arrive. Its hands are clenched, and its eyes stay on you.</span>
-                    <br><br>
-                    "<span @class="'wraith ' + basicHypnoCss()">You still carry the chill...</span>" it murmurs, voice like water lapping against stone. You keep your hands on your knees. After a while, its fingers loosen.
-                  <<else>>
-                    <span @class="'wraith ' + basicHypnoCss()">Something pale moves at the edge of your vision. You turn your head. The figure stands by the water, its pale clothes briefly catching the light.</span>
-                    <br><br>
-                    "<span @class="'wraith ' + basicHypnoCss()">Leave the dead to their slumber...</span>" The whisper drifts over the surface, cold and thin. It looks from your empty hands to your face, and stays where it is.
-                  <</if>>
-                  <br><br>
-                  <<if $wraithPrison?.vision>>You remember the loss you felt in its dream. You leave that memory unspoken. <</if>>Neither of you comes any closer. When you look up again, the figure has gone. You let out the breath you were holding, and stand.
-                <<option 'CN'>>
-                  <<if C.npc['Ivory Wraith'].lust gte 10>>
-                    <span @class="'wraith ' + basicHypnoCss()">一道苍白的身影站在水边。你没有看见它过来。它紧攥着双手，双眼始终盯着你。</span>
-                    <br><br>
-                    “<span @class="'wraith ' + basicHypnoCss()">你还带着那股寒意……</span>”它低喃着，声音像湖水拍在石头上。你把手留在膝上。过了一会儿，那几根手指松开了些。
-                  <<else>>
-                    <span @class="'wraith ' + basicHypnoCss()">眼角有什么苍白的东西动了一下。你转过头，那身影站在水边，苍白的衣袍映过一点微光。</span>
-                    <br><br>
-                    “<span @class="'wraith ' + basicHypnoCss()">让死者安眠吧……</span>”那声低语飘过水面，冰冷而单薄。它看看你空着的双手，又看看你的脸，仍留在原地。
-                  <</if>>
-                  <br><br>
-                  <<if $wraithPrison?.vision>>你想起曾在它的梦里感到的失落，没有将这段记忆说出口。<</if>>你们谁也没有靠近。再次抬头时，那身影已经不见了。你松开一直憋着的那口气，站起身来。
-              <</language>>
-            <</if>>
-            <<if C.npc['Ivory Wraith'].lust gt 0>><<lobsession 1>><</if>>
-            <<run UIBar.update()>>
-            <<if C.npc['Ivory Wraith'].lust gte 10 and $awareness gte 200 and hasSexStat('deviancy', 3) and !$nextPassageCheck and !$nextPassage>>
-              <br><br>
-              <<lakeicon>><<lanLink ['Step closer into the pale mist', '走近那片苍白的雾气']>>
-                <<replace '#revelation-wraith-visit'>>
-                  <<language>>
-                    <<option 'EN'>>
-                      <span @class="'wraith ' + basicHypnoCss()">You do not stay back from the water. You step toward the shoreline until the pale mist curls cold around your ankles, and its gaze locks onto yours.</span>
-                      <br><br>
-                      <span @class="'wraith ' + basicHypnoCss()">"Still you come closer,"</span> the figure breathes, though its lips scarcely move. Chill fingers brush the side of your throat and trace down over your collarbone, lingering where your pulse jumps beneath your skin. You shudder—not quite fear, and not quite cold—before the mist thins and leaves only lake air on your damp skin.
-                    <<option 'CN'>>
-                      <span @class="'wraith ' + basicHypnoCss()">你没有继续退在岸上，而是迎着水边迈出一步，直到苍白的雾气冰凉地缠上你的脚踝，那道视线也随之死死锁住你。</span>
-                      <br><br>
-                      <span @class="'wraith ' + basicHypnoCss()">“你还是靠过来了。”</span>那身影低声呢喃，双唇却几乎没有动过。冰冷的指尖擦过你的颈侧，顺着锁骨缓缓向下游移，停在皮肤底下脉搏急促跳动的地方。你忍不住打了个寒颤，说不清是害怕还是别的什么，直到雾气散去，微凉的皮肤上只剩下湖风。
-                  <</language>>
-                  <<deviancy3>><<arousal 500>><<npcincr 'Ivory Wraith' lust 2>><<garousal>><<glust 'Ivory Wraith'>>
-                  <br><br>
-                  <<getouticon>><<lanLink ['Return to the shore', '回到湖岸'] 'Lake Shore'>><</lanLink>><br>
-                <</replace>>
-              <</lanLink>><<deviant3>>
-            <</if>>
-          <<else>>
-            <<lanSwitch 'You are interrupted before the quarter-hour is over. Whatever you thought you saw by the water is gone.' '还没坐满一刻钟，就有别的事打断了你。水边那道仿佛出现过的影子，已经不见了。'>>
-          <</if>>
-          <br><br>
-          <<if $nextPassageCheck or $nextPassage>>
-            <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Lake Shore'`>><</lanLink>><br>
-          <<else>>
-            <<getouticon>><<lanLink ['Return to the shore', '回到湖岸'] 'Lake Shore'>><</lanLink>><br>
-          <</if>>
-        <</replace>>
-      <</if>>
-    <</if>>
-  <</lanLink>><br>
-  <<getouticon>><<lanLink ['Leave', '离开'] 'Lake Shore'>><</lanLink>><br>
-</div>

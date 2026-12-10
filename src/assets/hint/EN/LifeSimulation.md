@@ -10,7 +10,7 @@ Covers school and the student council, the history exhibition, gym and body grow
 **History exhibition**
 
 - **Starting & steps**: Return the original blood moon or snake-woman painting to the museum and finish its discussion, then attend history for Winter's 25-day project. Follow the journal through library archives, museum comparison, an optional ice-free lake survey (depart <span class="blue">06:00–16:00</span>), writing at home, and presenting.
-- **Scoring & links**: <span class="gold">English 300</span> and <span class="gold">A\* History</span> boost research and scoring, and recording the lake find's position honestly earns **<span class="gold">Evidence Matters</span>**. Robin can help when free, and exchanging numbers with Winter and Mason (or checking museum papers) lets you include Mason's water levels on the label.
+- **Scoring & links**: <span class="gold">English 300</span> and <span class="gold">A\* History</span> boost research and scoring, and recording the lake find's position honestly earns **<span class="gold">Evidence Matters</span>**. Robin can help when free, and exchanging numbers with Winter and Mason (or checking museum papers) lets you include Mason's water levels on the label. Knowing how to read the sketch or recording a reliable route helps on later dives.
 
 **Gym and body growth**
 
@@ -20,7 +20,7 @@ Covers school and the student council, the history exhibition, gym and body grow
 **Medicine, hospital and lakeside jetty**
 
 - **Partner medicine**: Carry original breast, penis, or bottom growth/reduction pills and speak to a love interest in person once daily; a net 7 doses shifts size by one tier (pauses at limits or pregnancy).
-- **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to the gate of **<span class="blue">Forest Lake Manor</span>** to listen at the jetty once a night (buying the manor itself is covered in [Homes & Living](#deadwood-reblooms-guide-FinanceHomes)).
+- **Virginity restoration & jetty**: Hospital foyer offers virginity restoration (<span class="gold">£1,000</span> per procedure, subject to body state and chastity gear). Follow the lake shore to the gate of **<span class="blue">Lakeside Manor</span>** to listen at the jetty once a night (buying the manor itself is covered in [Homes & Living](#deadwood-reblooms-guide-FinanceHomes)).
 
 - **Symbiosis**: After earning the vanilla “Broodmother Host” feat, carrying tentacles grants this trait. They follow up your first effective strike when you fight back, adding 5% damage apiece.
 

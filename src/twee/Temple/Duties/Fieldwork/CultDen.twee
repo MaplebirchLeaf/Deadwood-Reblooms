@@ -55,6 +55,19 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-temple-den-tentacles-start'>>
+  <<if $settings.tentaclesEnabled>>
+    <<deadwood-reblooms-temple-field-cover>>
+    <<run $Temple.duties.case.clues.delete('den-retreat')>>
+    <<set $Temple.duties.case.result to ''>>
+    <<endevent>><<set $enemytype to 'tentacles', $combat to 1>><<molested>><<controlloss>>
+    <<tentaclestart `Math.max(2, _args[0] - _fieldCover)` _args[1]>>
+    <<set $Temple.duties.case.stage to 'combat'>>
+  <<else>>
+    <<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-temple-den-retreat-link'>>
   <<deadwood-reblooms-temple-den-priority>>
   <<set _denRetreatReady to !_denForced and $combat is 1 and $Temple.duties.case?.id is 'ritual'
@@ -90,11 +103,11 @@
 <<if !_denReady>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
 <<if $Temple.duties.case.clues.includes('den-found')>><<include 'Deadwood Reblooms Temple Cult Den Exterior'>><<exit>><</if>>
 <<language>><<option 'EN'>>
-  The person rescued by the lake spoke of a cart track beyond the fork. Beneath wet leaves, deep wheel ruts wind deeper into the pines. The porter waits within calling distance of the shore, rope coiled over one shoulder. "I'll keep the retreat clear," they whisper. "Call if you must fall back."
-  <br><br>A sweet, heavy smoke drifts through the trees ahead, carrying the faint cadence of a Dark Elk chant.
+  The person rescued by the lake spoke of a cart track beyond the fork. Beneath wet leaves, deep wheel ruts wind deeper into the pines. The worker waits within calling distance of the shore, rope coiled over one shoulder. "I'll keep the retreat clear," they whisper. "Call if you must fall back."
+  <br><br>A sweet, heavy incense smoke drifts through the trees ahead, carrying the faint cadence of a Dark Elk chant.
 <<option 'CN'>>
-  湖边获救的人提过岔口后方有一条车道。湿叶底下，深深的车辙一路延伸进松林深处。搬运工将绳索盘在肩上，留在呼喊能传到湖岸的地方。“我会守住退路，”对方压低声音，“若撑不住就喊一声。”
-  <br><br>前方林间飘来一股甜腻浓重的烟气，夹着隐约可辨的暗鹿祷声。
+  湖边获救的人提过岔口后方有一条车道。湿叶底下，深深的车辙一路延伸进松林深处。那名工人将绳索盘在肩上，留在呼喊能传到湖岸的地方。“我会守住退路，”对方压低声音，“若撑不住就喊一声。”
+  <br><br>前方林间飘来一股甜腻浓重的熏香烟气，夹着隐约可辨的黑麋鹿祷声。
 <</language>><br><br>
 <<set _denTrackTime to currentSkillValue('athletics') gte 300 or currentSkillValue('skulduggery') gte 300 ? 10 : 15>>
 <<deadwood-reblooms-temple-duty-action `['Follow the wheel marks to the kiln', '沿车辙潜近石灰窑']` `_denTrackTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
@@ -109,10 +122,10 @@
 <<if $Temple.duties.case.clues.includes('den-humans-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Inner'>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-crowbar>>
 <<language>><<option 'EN'>>
-  An abandoned lime kiln crouches between the pines, its lower doorway boarded shut. Behind the timber, captives press against a barred partition. A black-robed leader raises a prayer book beside a smoking Dark Elk altar, while armed cultists watch the doors. Violet light pulses along a crack beneath the basin.
+  An abandoned lime kiln sits low between the pines, its lower doorway boarded shut. Behind the timber, captives press against a barred partition. Heavy, sweet incense hangs in the doorway as hooded, masked cultists watch the approach, and a black-robed leader reads from forged temple notes beside a smoking Dark Elk altar. Cold air seeps up from a cracked flagstone beneath the basin.
   <br><br>A swollen rear door opens onto the cart track behind them.
 <<option 'CN'>>
-  松林间蹲伏着一座废弃的石灰窑，下层门洞钉着木板。木板后方，几名受困者被关在带栅栏的隔间里。身穿黑袍的领祷者站在冒烟的暗鹿祭坛旁举起祷书，看守们守在门边。盆底的裂缝里，紫光正缓慢搏动。
+  松林间蹲伏着一座废弃的石灰窑，下层门洞钉着木板。木板后方，几名受困者被关在带栅栏的隔间里。甜腻浓重的熏香从门洞里涌出来，戴着兜帽与面具的邪教徒守在门边，一名黑袍领祷者正站在冒烟的黑麋鹿祭坛旁，照着伪造的神殿文书念诵。祭盆底下裂开的石板缝里正往外冒着寒气。
   <br><br>后方还有一扇受潮发胀的矮门，正对着你身后的车道。
 <</language>><br><br>
 <<if _den_crowbar or currentSkillValue('skulduggery') gte 500 or ($Temple.duties.case.prepared and currentSkillValue('skulduggery') gte 400)>>
@@ -135,7 +148,7 @@
 <<if $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'combat' or !$combat or $enemytype isnot 'man'>>
   <<deadwood-reblooms-temple-case-return>><<exit>>
 <</if>>
-<<lanSwitch 'The leader lowers the profane book. <<if $enemyno gte 3>>Two guards close in beside them.<<else>>The remaining guard steps across the doorway.<</if>> They lunge for you before you can reach the barred partition.' '领祷者放下那本亵渎的祷书。<<if $enemyno gte 3>>两名看守一左一右围了上来。<<else>>守门的教徒横身挡在路中。<</if>>你还没靠近栅栏，他们便扑了上来。'>><br><br>
+<<lanSwitch 'The leader lowers the forged temple notes. <<if $enemyno gte 3>>Two masked guards close in beside them.<<else>>The remaining guard steps across the doorway.<</if>> They lunge for you before you can reach the barred partition.' '领祷者放下那叠伪造的神殿文书。<<if $enemyno gte 3>>两名戴面具的看守一左一右围了上来。<<else>>守门的教徒横身挡在路中。<</if>>你还没靠近栅栏，他们便扑了上来。'>><br><br>
 <<effects>><<effectsman>><<man>><<stateman>><<actionsman>>
 <<deadwood-reblooms-temple-den-priority>>
 <<if !_denForced>>
@@ -170,8 +183,8 @@
 <</if>>
 <<if $combat>><<lanLink ['Continue the encounter', '继续应对'] 'Deadwood Reblooms Temple Cult Den Fight'>><</lanLink>><<exit>><</if>>
 <<if $Temple.duties.case?.clues.includes('den-humans-cleared')>>
-  <<lanSwitch 'The cultists scatter into the pines, leaving the kiln floor to you. Behind you, the porter keeps the rear door propped open. Ahead, the Dark Elk altar still smokes.' '邪教徒慌乱退入松林，把石灰窑让了出来。搬运工在后门替你守着退路，前方的暗鹿祭坛却仍在冒着紫烟。'>><br><br>
-  <<lanLink ['Approach the Dark Elk altar', '逼近暗鹿祭坛'] 'Deadwood Reblooms Temple Cult Den Inner'>><</lanLink>><br>
+  <<lanSwitch 'The cultists scatter into the pines, leaving the kiln floor to you. Behind you, the worker keeps the rear door propped open. Ahead, the Dark Elk altar still smokes.' '邪教徒慌乱退入松林，把石灰窑让了出来。那名工人在后门替你守着退路，前方的黑麋鹿祭坛却仍在冒着甜腻的浓烟。'>><br><br>
+  <<lanLink ['Approach the Dark Elk altar', '逼近黑麋鹿祭坛'] 'Deadwood Reblooms Temple Cult Den Inner'>><</lanLink>><br>
 <<else>><<deadwood-reblooms-temple-case-return>><</if>>
 
 <!-- Beat 3: Disrupt Dark Elk Altar / Willpower & Purity Test -->
@@ -193,15 +206,15 @@
   <<lanSwitch 'You slip through the rear door while the guards are looking towards the track.' '你趁看守望向车道时，从后门悄无声息地溜了进来。'>><br><br>
 <</if>>
 <<language>><<option 'EN'>>
-  Inside the kiln, the air turns thick and fever-warm. Violet mist coils out of the cracked stone beneath the Dark Elk altar, whispering directly against your skin and mind. The captives huddle behind the barred partition, shielding their eyes from the glare.
-  <<if $auriga_scar gt 0>><br><br>The Elk's scar burns against your skin, answering the altar's hum.<</if>>
-  <<if $temple_confessor_intro>><br><br>You remember the Bishop's cold warning in the confessor's room: the Children of Auriga gnaw at the locks of the world.<</if>>
-  <br><br>You must break the altar's hold before you can safely unbar the partition.
+  Inside the kiln, the air is thick with sweet, cloying incense. Scattered across the Dark Elk altar are forged temple notes and wax seals, while a cold draft rises from the cracked floor beneath it. Something shifts in the dark gap below. The captives huddle behind the barred partition, coughing in the smoke.
+  <<if $auriga_scar gt 0>><br><br>The Elk's scar aches quietly beneath your clothes, like an old brand pulled taut in the damp.<</if>>
+  <<if $confessorQuestions?.includes('auriga')>><br><br>You remember what the bishop told you. The Children of Auriga are gnawing at the locks that shut them out of this world.<</if>>
+  <br><br>You must overturn the altar and deal with the breach beneath the floor before you can safely unbar the partition.
 <<option 'CN'>>
-  窑内的空气变得黏稠而灼热。紫雾从暗鹿祭坛底下的石缝中涌出，像耳语般贴着你的皮肤与神智游走。栅栏后的受困者缩成一团，抬手遮住刺眼的紫光。
-  <<if $auriga_scar gt 0>><br><br>暗鹿留下的疤痕隐隐发烫，应和着祭坛的低鸣。<</if>>
-  <<if $temple_confessor_intro>><br><br>你想起主教在密室里的冷酷警告，御夫座之子正在啃噬封锁世界的门锁。<</if>>
-  <br><br>必须先打断祭坛的术式，才能安然打开栅门救人。
+  窑内弥漫着甜腻呛人的熏香。黑麋鹿祭坛上散落着伪造的神殿文书与蜡封，底下的石板裂开了一道口子，阵阵冷风正从暗处往上冒，裂隙深处有什么东西在缓缓挪动。栅栏后的受困者缩成一团，被浓烟呛得直咳嗽。
+  <<if $auriga_scar gt 0>><br><br>黑麋鹿留下的疤痕在衣物底下隐隐作痛，像一道受潮发紧的旧烙印。<</if>>
+  <<if $confessorQuestions?.includes('auriga')>><br><br>你想起主教的警告。奥利加之子正啃咬着那些阻隔两界的锁。<</if>>
+  <br><br>必须先掀翻祭坛、压住地下的裂口，才能安然打开栅门救人。
 <</language>><br><br>
 <<deadwood-reblooms-temple-field-companion-check 'Sydney' 5>>
 <<if _field_companion and ($Temple.duties.archive.topics.includes('ward-notes') or currentSkillValue('history') gte 300)>>
@@ -211,47 +224,21 @@
       <<deadwood-reblooms-temple-den-deed 'Sydney' 'ward'>>
       <<run $Temple.duties.case.clues.pushUnique('den-altar-disrupted', 'den-interrupted')>>
     <</if>>
-    <<if $settings.tentaclesEnabled>>
-      <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => clue isnot 'den-retreat')>>
-      <<set $Temple.duties.case.result to ''>>
-      <<endevent>><<set $enemytype to 'tentacles', $combat to 1>><<molested>><<controlloss>>
-      <<tentaclestart `Math.max(3, 6 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0))` 20>>
-      <<set $Temple.duties.case.stage to 'combat'>>
-    <<else>>
-      <<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>>
-    <</if>>
+    <<deadwood-reblooms-temple-den-tentacles-start `6 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 20>>
   <</deadwood-reblooms-temple-duty-action>><br>
 <</if>>
 <<if $Temple.duties.field_training_day gte 0 and (currentSkillValue('willpower') gte 500 or $temple_cloister_progress gte 1 or $temple_rank is 'priest')>>
   <<templeicon 'altar'>>
-  <<deadwood-reblooms-temple-duty-action `['Channel your Exorcism discipline and shatter the altar (0:05)', '运转驱邪之术与坚定意志，击碎祭坛 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
+  <<deadwood-reblooms-temple-duty-action `['Use your Exorcism training to break the altar (0:05)', '凭驱邪修行的定力拆毁祭坛 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
     <<run $Temple.duties.case.clues.pushUnique('den-altar-disrupted', 'den-interrupted')>>
     <<willpower 1>>
-    <<if $settings.tentaclesEnabled>>
-      <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => clue isnot 'den-retreat')>>
-      <<set $Temple.duties.case.result to ''>>
-      <<endevent>><<set $enemytype to 'tentacles', $combat to 1>><<molested>><<controlloss>>
-      <<set _denCount to Math.max(3, 7 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.archive.topics.includes('ward-notes') ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0))>>
-      <<tentaclestart _denCount 18>>
-      <<set $Temple.duties.case.stage to 'combat'>>
-    <<else>>
-      <<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>>
-    <</if>>
+    <<deadwood-reblooms-temple-den-tentacles-start `7 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.archive.topics.includes('ward-notes') ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 18>>
   <</deadwood-reblooms-temple-duty-action>><br>
 <</if>>
 <<deadwood-reblooms-temple-duty-action `['Overturn the smoking basin by force (0:05)', '强行掀翻冒烟的祭盆 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
   <<run $Temple.duties.case.clues.pushUnique('den-interrupted')>>
   <<stress 5>>
-  <<if $settings.tentaclesEnabled>>
-    <<set $Temple.duties.case.clues to $Temple.duties.case.clues.filter(clue => clue isnot 'den-retreat')>>
-    <<set $Temple.duties.case.result to ''>>
-    <<endevent>><<set $enemytype to 'tentacles', $combat to 1>><<molested>><<controlloss>>
-    <<set _denCount to Math.max(5, 10 - ($Temple.duties.case.prepared ? 2 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0))>>
-    <<tentaclestart _denCount 26>>
-    <<set $Temple.duties.case.stage to 'combat'>>
-  <<else>>
-    <<run $Temple.duties.case.clues.pushUnique('den-tentacles-cleared')>>
-  <</if>>
+  <<deadwood-reblooms-temple-den-tentacles-start `10 - ($Temple.duties.case.prepared ? 2 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 26>>
 <</deadwood-reblooms-temple-duty-action>><br><br>
 <<deadwood-reblooms-temple-case-return>>
 
@@ -270,7 +257,7 @@
   <<exit>>
 <</if>>
 <<if $Temple.duties.case.stage isnot 'combat' or $enemytype isnot 'tentacles' or !$combat>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
-<<lanSwitch 'Violet coils lash out from the fractured altar. You plant your feet between the breach and the captives behind the bars.' '紫色的触手从崩裂的祭坛中猛然抽出。你稳住脚跟，挡在裂口与栅栏后的受困者之间。'>><br><br>
+<<lanSwitch 'Cold purple tentacles lash out from the cracked floor beneath the altar. You plant your feet between the breach and the captives behind the bars.' '冰冷的紫色触手从祭坛底下裂开的石缝中猛然抽出。你稳住脚跟，挡在裂口与栅栏后的受困者之间。'>><br><br>
 <<statetentacles>><<effects>><<effectstentacles>><<tentacles>><<actionstentacles>>
 <<deadwood-reblooms-temple-den-priority>><<deadwood-reblooms-temple-tentacle-outcome>>
 <<if !_denForced and _templeTentacleOutcome is 'withdrawn'>>
@@ -308,10 +295,11 @@
   <<if $combat>><<lanLink ['Continue the encounter', '继续应对'] `$enemytype is 'man' ? 'Deadwood Reblooms Temple Cult Den Fight' : 'Deadwood Reblooms Temple Cult Den Tentacles'`>><</lanLink>><<else>><<deadwood-reblooms-temple-case-return>><</if>><<exit>>
 <</if>>
 <<if $combat>>
+  <<companions-leave `C.npc.Robin` `C.npc.Sydney`>>
   <<language>><<option 'EN'>>
-    You fall back through the rear doorway as the porter hauls on the safety line, dragging the heavy timber beam across the frame behind you. Your hands are freed on the safe side, though the captives still wait behind the bars. You must recover and return.
+    You fall back through the rear doorway as the worker hauls on the safety line, dragging the heavy timber beam across the frame behind you. Your hands are freed on the safe side, though the captives still wait behind the bars. You must recover and return.
   <<option 'CN'>>
-    你退向后门，守在门外的搬运工猛地拉紧绳索，将沉重的木梁重新卡上门框。脱险后对方替你解开绳缚，只是栅栏里的人尚未救出。必须休整后再来。
+    你退向后门，守在门外的工人猛地拉紧绳索，将沉重的木梁重新卡上门框。脱险后对方替你解开绳缚，只是栅栏里的人尚未救出。必须休整后再来。
   <</language>><br><br>
   <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'withdrawn'>>
   <!-- 接应者只解开普通战斗绳缚，衣物束缚与脚镣保持原状。 -->
@@ -333,14 +321,15 @@
 :: Deadwood Reblooms Temple Cult Den Release
 <<deadwood-reblooms-temple-den-place>>
 <<if !_denReady or !$Temple.duties.case.clues.includes('den-tentacles-cleared')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
-<<language>><<option 'EN'>>
-  <<if $settings.tentaclesEnabled>>The violet coils recoil and vanish into the fractured stone.<<else>>The smoking basin lies overturned and cold.<</if>>
-  The air clears at last. The captives reach through the bars, trembling with relief.
-<<option 'CN'>>
-  <<if $settings.tentaclesEnabled>>紫色的触手缩回崩裂的石缝，彻底没了动静。<<else>>冒烟的祭盆翻倒在地上，渐渐冷了下来。<</if>>
-  窑内的空气终于清明起来。栅栏后的受困者伸出手，激动得微微发抖。
-<</language>><br><br>
 <<if !$Temple.duties.case.clues.includes('den-evacuated')>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $settings.tentaclesEnabled>>The purple tentacles recoil into the gap beneath the floor.<<else>>The smoking basin lies overturned and cold.<</if>>
+      The smoke starts to clear. One of the people behind the partition reaches a hand through the bars.
+    <<option 'CN'>>
+      <<if $settings.tentaclesEnabled>>紫色的触手缩回石板下的裂缝。<<else>>翻倒的祭盆已经冷了下来。<</if>>
+      窑内的烟渐渐散去。隔间里有人从栅栏间伸出了一只手。
+  <</language>><br><br>
   <<deadwood-reblooms-temple-field-companion-check 'Robin' 10>>
   <<if _field_companion>>
     <<deadwood-reblooms-temple-duty-action `['Unbar the partition and escort the captives out with Robin (0:10)', '撬开门闩，与罗宾一起护送受困者撤离 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release' 'Robin'>>
@@ -357,10 +346,10 @@
       <<if !pcAreArmsBound('both')>><<run $Temple.duties.case.clues.pushUnique('den-people-freed', 'den-evacuated')>><</if>>
     <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denFreeTime>>)<br>
   <<else>>
-    <span class='red'><<lanSwitch 'Your arms are bound; you cannot lift the heavy bar yourself.' '你的双臂仍被束缚着，无法独自抬起沉重的门闩。'>></span><br>
+    <span class='red'><<lanSwitch 'Your arms are bound, and you cannot lift the heavy bar yourself.' '你的双臂仍被束缚着，无法独自抬起沉重的门闩。'>></span><br>
   <</if>>
 <<else>>
-  <<lanSwitch 'The captives are safely on their way to the shore. Only the Dark Elk altar and the cultists’ holding ledger remain inside.' '受困者已平安撤往湖岸。窑内只剩下冷却的暗鹿祭坛与邪教徒留下的名册。'>><br><br>
+  <<lanSwitch 'The captives are safely on their way to the shore. Only the Dark Elk altar and the cultists’ holding ledger remain inside.' '受困者已平安撤往湖岸。窑内只剩下冷却的黑麋鹿祭坛与邪教徒留下的名册。'>><br><br>
   <<deadwood-reblooms-temple-field-companion-check 'Sydney' 10>>
   <<if _field_companion>>
     <<icon 'temple/holding-ledger.png'>>
@@ -383,6 +372,16 @@
 :: Deadwood Reblooms Temple Cult Den End
 <<deadwood-reblooms-temple-ritual-place>>
 <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.clues.includes('den-cleared')>>
-  <<lanSwitch 'The barred partition stands empty. The Dark Elk altar is cold and sealed beneath braced stone, and the cultists’ holding ledger is tucked securely beneath your habit. You walk back out to the shore with the porter and the freed captives.' '栅栏后的隔间已经空了。暗鹿祭坛彻底冷下，被厚石封死，拘禁名册也稳稳收在你的教袍下。你随搬运工与获救的众人一起走回湖岸。'>><br><br>
+  <<deadwood-reblooms-kylar-clues>>
+  <<language>>
+    <<option 'EN'>>
+      The barred partition stands empty. On the floor by the cold altar are invitations with the same cracked seal as the crate. Some still have names. One matches the worker's missing friend.
+      <br><br>
+      You tuck the altered prayer in with the invitations. Inside the list of names, somebody has folded a drawing of a ring of spikes. The topmost spike is gone. <<if _kylarClues.attic>>You have seen that gap in an attic before.<<elseif _kylarClues.archive>>The old inventory shows a point where this drawing has a gap.<</if>>
+    <<option 'CN'>>
+      栅栏后的隔间已经空了。冷下来的祭坛旁还散着几张请帖，盖的也是箱上那枚有裂口的印。几张还留着名字，其中一个，正是工人失踪的旧友。
+      <br><br>
+      你收起请帖和被改过的祷文。名册里还夹着一张折起来的图，画着一圈尖刺，最顶上一根空了。<<if _kylarClues.attic>>那道缺口，你曾在一间阁楼里见过。<<elseif _kylarClues.archive>>抄写室那本清册上，这里原本也有一根尖刺。<</if>>
+  <</language>><br><br>
 <</if>>
 <<deadwood-reblooms-temple-case-return>>

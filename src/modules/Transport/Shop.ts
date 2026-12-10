@@ -1,3 +1,4 @@
+import Payment from '../Finance/Banking/Payment';
 import Catalog, { type Vehicle, type VehicleModel } from './Catalog';
 import type { default as Transport, TransportState } from '../Transport';
 
@@ -86,6 +87,12 @@ export default class Shop {
 
   public get offer(): VehicleModel | null {
     return this.models.find(model => model.id === this.state.offer) ?? null;
+  }
+
+  public price(model: VehicleModel): number {
+    const price = Payment.price(model.price, 'transport');
+    // 只使用 DoLX 自带资金时，money 会在通胀价超出余额的情况下按原价扣款。
+    return !this.transport.core.get('Finance') && (setup.hbsc?.paymentBalance('transport') ?? V.money) < price ? model.price : price;
   }
 
   public buy(): boolean {

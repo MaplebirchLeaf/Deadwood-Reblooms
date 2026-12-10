@@ -3,12 +3,14 @@ export type BirdTowerStage = 'Hatchling' | 'Nestling' | 'Fledgling' | 'Subadult'
 /** 离巢后随机分配的性格，参考原版狐狸的性格特质。 */
 export type BirdTowerTrait = 'clumsy' | 'sympathy' | 'clever' | 'dominant';
 
+export const BIRD_TOWER_FLIGHT_AGE = 65;
+
 /** 每个阶段的起止年龄（天）。Immature 一直持续到 getChildDays 的上限 200 天。 */
 export const BIRD_TOWER_STAGES: readonly { stage: BirdTowerStage; from: number; to: number }[] = [
   { stage: 'Hatchling', from: 0, to: 13 },
   { stage: 'Nestling', from: 14, to: 34 },
-  { stage: 'Fledgling', from: 35, to: 64 },
-  { stage: 'Subadult', from: 65, to: 89 },
+  { stage: 'Fledgling', from: 35, to: BIRD_TOWER_FLIGHT_AGE - 1 },
+  { stage: 'Subadult', from: BIRD_TOWER_FLIGHT_AGE, to: 89 },
   { stage: 'Immature', from: 90, to: 200 }
 ];
 
@@ -33,6 +35,7 @@ export interface BirdTowerState {
     subadult: boolean;
     /** 初次狩猎。 */
     immature: boolean;
+    adopted_hunt: boolean;
     /** 狩猎途中留巢雏鸟遇袭。 */
     nestling_danger: boolean;
     /** 遇见独居的孤儿鹰巢。 */

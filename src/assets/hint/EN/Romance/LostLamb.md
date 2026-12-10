@@ -3,7 +3,7 @@ Rest in Kylar's room and dream of the manor's past. You play the younger Kylar, 
 **Entering the dream**
 
 - **Prerequisites**: Discover the monstrance in the manor, ask Kylar about the parents, and experience the first overnight stay. If you cleaned the manor before asking, visit **<span class="blue">from 18:00</span>** while Kylar is in the bedroom (or free at your shared home) and choose **Ask Kylar about the night everything changed**.
-- **How to enter**: Visit **<span class="blue">Manor → Kylar's room</span>**, choose **Lie down for a while**, and **Close your eyes (0:30)** (bringing the tape recalls the scriptorium letters).
+- **How to enter**: Visit **<span class="blue">Manor → Kylar's room</span>**, choose **Lie down for a while**, and **Close your eyes (0:30)**. The drawings, pages, letters and footage you have actually seen colour the recollection before the dream.
 - **Dream clock**: The dream has its own clock. Waking returns you to the present as it was after falling asleep, restoring clothes, belongings, and money.
 
 **Finding your way**

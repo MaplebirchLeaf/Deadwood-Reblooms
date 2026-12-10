@@ -171,6 +171,9 @@
   <<set $Temple.duties.case.result to 'withdrawn'>>
 <</if>>
 <</if>>
+<<if !$Temple.duties.case.clues.includesAny('cultist-defeated', 'cultist-spent') and !$Temple.duties.case.result>>
+  <<deadwood-reblooms-temple-field-retreat 'Deadwood Reblooms Temple Ritual Fight End'>>
+<</if>>
 <span id='next'>
 <<lanLink ['Next', '继续'] `!_denForced and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.result is 'withdrawn') ? 'Deadwood Reblooms Temple Ritual Fight End' : 'Deadwood Reblooms Temple Ritual Fight'`>><</lanLink>>
 </span><<nexttext>>
@@ -182,6 +185,7 @@
     and !$nextPassage and !$nextPassageCheck and !$eventforced and !$replayScene and !$statFreeze
     and ($Temple.duties.case.clues.includes('cultist-defeated') or $Temple.duties.case.clues.includes('cultist-spent') or $Temple.duties.case.result is 'withdrawn')>>
   <<if $Temple.duties.case.result is 'withdrawn'>>
+    <<companions-leave `C.npc.Robin` `C.npc.Sydney`>>
     <<set $Temple.duties.case.stage to 'report'>>
   <<else>>
     <<if $Temple.duties.case.clues.includes('cultist-spent')>><<ejaculation>><</if>>
@@ -263,14 +267,14 @@
       The path ends at a hollow between the trees. Robed figures stand around a flat stone. Someone lies on it, wrists tied above their head. When they lift their face, you recognise the features the worker described. This is the missing friend. They are awake and trying not to move.
       <br><br>
       A familiar prayer carries through the trees. At the end of each line, the figures turn towards a crack in the stone. The person on it turns away.
-      <<if $Temple.duties.case.clues.includes('marks')>>You recognise the beginning of a prayer, but the words that follow are unfamiliar. The figures pause. Something scrapes beneath the stone.<</if>>
+      <<if $Temple.duties.case.clues.includes('marks')>>One of them reads the names off slips with the same cracked seal as the crate. You recognise the beginning of the prayer that follows. The ending is the one printed on the invitation. The figures pause. Something scrapes beneath the stone.<</if>>
       <<if $Temple.duties.case.clues.includes('loosened')>><br><br>The knots are loose now. The captive has seen you. You point towards the trees and wait for them to nod.<</if>>
       <<if $auriga_scar gt 0>><br><br>Your scar aches. The sound is familiar enough to make you stop breathing for a moment. You swallow and look for the way back.<</if>>
     <<option 'CN'>>
       小径尽头是树木间的一片低地。身穿长袍的人围着一块平石，有个人躺在上面，双手被绑在头顶。对方抬起脸，长相与工人描述的一样。正是那个失联的朋友。对方醒着，正竭力不动。
       <br><br>
       熟悉的祷文穿过树林。每念完一句，那些人便转向石头上的裂缝。躺在石上的人却把脸别了过去。
-      <<if $Temple.duties.case.clues.includes('marks')>>你认出了开头的祷文，接下来的词句却很陌生。人影们停了下来，石下随即传出刮擦声。<</if>>
+      <<if $Temple.duties.case.clues.includes('marks')>>领头的人拿着几张纸念出上面的名字。纸上的封泥有一道裂口，和货箱上的一样。接着念的是你熟悉的祷词，末尾却换成了请帖上印的那几句。人影们停了下来，石下随即传出刮擦声。<</if>>
       <<if $Temple.duties.case.clues.includes('loosened')>><br><br>绳结已经松了。受困者看见了你。你指向树林，等对方点了头，才缩回去。<</if>>
       <<if $auriga_scar gt 0>><br><br>你的疤痕隐隐作痛。那声音熟悉得让你一时忘了呼吸。你咽了咽口水，寻找回去的路。<</if>>
   <</language>><br><br>
@@ -466,6 +470,7 @@
   <<templeicon 'altar'>>
   <<deadwood-reblooms-temple-duty-action `['Keep the path clear (0:01)', '守住撤离的小径 (0:01)']` 1 'Deadwood Reblooms Temple Combat'>>
     <<if $settings.tentaclesEnabled>>
+      <<deadwood-reblooms-temple-field-cover>>
       <<set $Temple.duties.case.stage to 'combat', $combat to 1, $enemytype to 'tentacles'>>
       <<molested>><<controlloss>>
       <<set _ritual_count to Math.max(2, 8 - ($Temple.duties.case.prepared ? 2 : 0)
@@ -473,7 +478,7 @@
         - ($Temple.duties.case.clues.includes('marks') ? 1 : 0)
         - ($Temple.duties.case.clues.includes('loosened') ? 1 : 0)
         - ($Temple.duties.case.clues.includes('ward') ? 1 : 0)
-        - ($Temple.duties.case.clues.includes('help') ? 1 : 0))>>
+        - ($Temple.duties.case.clues.includes('help') ? 1 : 0) - _fieldCover)>>
       <!-- 保留准备减少数量，原生 tentaclestart 继续应用难度倍率。 -->
       <<tentaclestart _ritual_count `$Temple.duties.case.clues.includes('smother') ? 18 : 24`>>
     <</if>>
@@ -522,7 +527,7 @@
   <</if>>
   <<if $Temple.duties.case.clues.includes('lakeside-secured')>>
     <<if $Temple.duties.case.clues.includes('lake-ward-bound')>>
-      <<lanSwitch 'From the path, you set the loose stone back across the break and finish the ward. The crack goes dark. You hear the rescued person let out a long breath.' '你沿小径把松动的石头推回裂口上，补全护符。紫光慢慢熄了。获救者长长地出了一口气。'>><br><br>
+      <<lanSwitch 'From the path, you set the loose stone back across the break and finish the ward. The crack goes dark. You hear the rescued person let out a long breath.' '你沿小径把松动的石头推回裂口上，补全护符。石缝间归于暗沉。获救者长长地出了一口气。'>><br><br>
     <</if>>
     <<language>><<option 'EN'>>
       You bring the rescued person to the people waiting at the shore. The worker wraps a blanket around their friend’s shoulders. They catch your sleeve before you leave. "There are others. They kept us in an old lime kiln, further in. I saw the cart tracks when they brought me here." They show you a fork missing from the worker's sketch. You mark it without promising to go alone.<br><br>
@@ -560,15 +565,19 @@
     <<option 'EN'>>
       Jordan guides the freed captives to seats beside the hearth. "Let someone tend your hands first," <<nnpc_he 'Jordan'>> says softly. "The rest can wait." Only after an attendant stays beside them does <<nnpc_he 'Jordan'>> turn to your notes.
       <br><br>
-      <<nnpc_He 'Jordan'>> compares the cultists' holding list with your sketch of the kiln, then sends two senior members to seal the path and care for the rescued.
+      The worker's friend is on the list, along with several names marked with the sign from the invitation. Jordan runs a finger down them. “We'll start with the people we can still find.” <<nnpc_He 'Jordan'>> sends two senior members to secure the path.
       <br><br>
-      "You have a tender heart, <<sister>>, and a brave one," Jordan says, resting a warm hand on your shoulder. "Do not make a habit of stepping into the Dark Elk's jaws alone, yet thank you for bringing these souls home. Stay by the fire a while and rest."
+      The loose drawing of a ring of spikes goes in with the papers from the kiln. An attendant takes the sheet with the altered prayer to the scriptorium.
+      <br><br>
+      "You have a tender heart, <<sister>>, and a brave one," Jordan says, resting a warm hand on your shoulder. "Do not make a habit of facing the Dark Elk's followers alone, yet thank you for bringing these people home. Stay by the fire a while and rest."
     <<option 'CN'>>
       约旦先扶着获救的众人到炉火旁坐下。“先让人看看你们的手，”<<nnpc_he 'Jordan'>>轻声安抚，“别的事稍后再说。”确认侍从留在他们身边照料后，约旦才接过你的笔记。
       <br><br>
-      约旦将邪教徒的拘禁名册对照石灰窑的草图看了一遍，随即派两名资深成员去守住小径并安置获救者。
+      工人的旧友也在名册上，另有几个名字旁画着请帖上的记号。约旦沿着名单往下看。“先把还能找到的人找回来。”<<nnpc_He 'Jordan'>>派了两名资深成员去守住小径。
       <br><br>
-      “你有一颗既温柔又勇敢的心，孩子，”约旦温热的手掌落在你肩上，“别总让自己独自涉入暗鹿的险境，但真的谢谢你把这些人平安带回来。留下来烤烤火，好好歇一歇吧。”
+      画着一圈尖刺的散页夹进石灰窑的卷宗。侍从取走那张改过的祷文，送往抄写室。
+      <br><br>
+      “你有一颗既温柔又勇敢的心，孩子，”约旦温热的手掌落在你肩上，“别总让自己独自去撞黑麋鹿的信徒，但真的谢谢你把这些人平安带回来。留下来烤烤火，好好歇一歇吧。”
   <</language>><br><br>
   <<for _field_name range ['Robin', 'Sydney']>>
     <<if $Temple.duties.note.includes('-' + _field_name)>>

@@ -36,8 +36,7 @@ export default function Phone(core: typeof maplebirch): void {
           if (Time.hour >= 21 || Time.hour < 6) return 'late';
           return C.npc.Robin.lust >= 50 ? 'hot' : 'blush';
         }
-        const place = window.getRobinLocation();
-        if (place && ['orphanage', 'beach', 'park', 'shop'].includes(place)) return place;
+        return robin.schedule.reply;
       },
       actions: {
         cancel_outing: cancelOuting('Robin'),

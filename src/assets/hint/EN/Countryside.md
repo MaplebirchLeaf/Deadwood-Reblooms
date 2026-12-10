@@ -38,7 +38,7 @@ There are also logs by the plots outside Eden's cabin and by the stream at the w
 
 - **Setting up hives**: Ask Alex about bees during paperwork or a break. The hives sit on the sunny edge of the wood. Walk there from the fruit garden or woodland, or from the yard before the woodland opens. The first hive costs <span class="gold">£15</span>. Wild honeycomb wax draws a swarm sooner. Clear the hedge for wildflowers, then split the colony once the first hive fills. A second box costs <span class="gold">£15</span>.
 - **Harvesting and seasons**: Collect 50 spoonfuls (~4 days to refill) or 90 (~8 days), with wildflowers cutting 1 day. <span class="red">Honey production pauses in autumn and winter. Leave the boxes shut in wet or freezing weather</span>, while established colonies <span class="green">boost spring fruit set</span>. Harvest both hives to gain **Knowledge: Hive Tending** and take a small harvest from one hive in 10 minutes.
-- You can also keep bees at Forest Lake Manor and Sluice Manor. Each has its own hives. Learn hive tending at any one apiary and you can use it at the others.
+- You can also keep bees at Lakeside Manor and Sluice Manor. Each has its own hives. Learn hive tending at any one apiary and you can use it at the others.
 
 **Fruit sales and orchard winemaking**
 

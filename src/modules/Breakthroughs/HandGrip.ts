@@ -25,9 +25,8 @@ class HandGrip {
 
   public target(hand: GripHand): number | undefined {
     const target = this.state()[hand];
-    const combat = V as unknown as Record<string, unknown>;
-    const selectedTarget = Number(combat[`${hand}target`]);
-    if (typeof target === 'number' && V.combat === 1 && combat[`${hand}arm`] === 'handheld' && selectedTarget === target && this.isPenetrationRecipient(target)) return target;
+    const selectedTarget = Number(V[`${hand}target`]);
+    if (typeof target === 'number' && V.combat === 1 && V[`${hand}arm`] === 'handheld' && selectedTarget === target && this.isPenetrationRecipient(target)) return target;
     if (typeof target === 'number') this.clear(hand);
     return undefined;
   }
@@ -35,15 +34,14 @@ class HandGrip {
   // 原版高潮时会先把自由手改回 0，动作生成前恢复仍然有效的抓握，让它继续走 handheld 分支。
   public restoreOrgasmGrip(): void {
     if (V.combat !== 1 || Number(V.orgasmdown) < 1) return;
-    const combat = V as unknown as Record<string, unknown>;
     (['left', 'right'] as const).forEach(hand => {
       const target = this.state()[hand];
       if (typeof target !== 'number') return;
-      if (Number(combat[`${hand}target`]) !== target || !this.isPenetrationRecipient(target)) {
+      if (Number(V[`${hand}target`]) !== target || !this.isPenetrationRecipient(target)) {
         this.clear(hand);
         return;
       }
-      if (combat[`${hand}arm`] === 0) combat[`${hand}arm`] = 'handheld';
+      if (V[`${hand}arm`] === 0) V[`${hand}arm`] = 'handheld';
     });
   }
 
@@ -51,9 +49,8 @@ class HandGrip {
     const target = Number(index);
     if (!this.isPenetrationRecipient(target)) return false;
     this.state()[hand] = target;
-    const combat = V as unknown as Record<string, unknown>;
-    combat[`${hand}arm`] = 'handheld';
-    combat[`${hand}target`] = target;
+    V[`${hand}arm`] = 'handheld';
+    V[`${hand}target`] = target;
     return true;
   }
 
@@ -61,8 +58,7 @@ class HandGrip {
     const state = this.state();
     if (state[hand] == null) return;
     state[hand] = null;
-    const combat = V as unknown as Record<string, unknown>;
-    if (combat[`${hand}arm`] === 'handheld') combat[`${hand}arm`] = 0;
+    if (V[`${hand}arm`] === 'handheld') V[`${hand}arm`] = 0;
   }
 
   public clearAll(): void {

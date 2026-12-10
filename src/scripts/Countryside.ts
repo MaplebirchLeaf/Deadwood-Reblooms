@@ -31,6 +31,13 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
           applybefore: '<<deadwood-reblooms-planting-links>>',
           expected: 1
         }
+      ],
+      'Cabin Eden Actions': [
+        {
+          srcmatch: /<<getouticon>><<link \[\[[^\]\r\n]+\|Eden Cabin\]\]>>(?=<<endevent>>)/,
+          applybefore: '<<deadwood-reblooms-eden-cabin-acts>>\n',
+          expected: 1
+        }
       ]
     }
   });

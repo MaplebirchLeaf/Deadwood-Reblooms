@@ -12,6 +12,10 @@ const nonhumanSpecies = ['bull', 'centaur', 'harpy', 'plant'];
 const undead = ['deadwood_harbour_ghost', 'deadwood_ship_undead', 'deadwood_coin_guard'];
 
 export default class Duties {
+  public get canOrdain(): boolean {
+    return V.temple_rank === 'monk' && V.spear_vessel === 'temple' && V.grace >= 100 && V.Temple.duties.rewards.includes('ritual');
+  }
+
   public get trained(): boolean {
     return (V.Temple?.duties.field_training_day ?? -1) >= 0 || Boolean(V.Temple?.duties.rewards?.includes('roots'));
   }

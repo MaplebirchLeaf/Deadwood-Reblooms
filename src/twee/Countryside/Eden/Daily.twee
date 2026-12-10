@@ -187,3 +187,321 @@
 <<else>>
   <<getouticon>><<lanLink ['Go inside', '进去'] 'Eden Cabin'>><<endevent>><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Eden Cabin Evening Widgets [widget]
+
+<<widget 'deadwood-reblooms-eden-cabin-acts'>>
+  <<if maplebirch.get('Countryside') and $passage is 'Cabin Eden Actions'
+      and C.npc.Eden.init is 1 and edenFreedomStatus() lt 1 and !$edenCaged and !$edenCagedEscape
+      and Time.hour gte 18 and Time.hour lte 23
+      and !$DeadwoodReblooms.daily.eden.evening
+      and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
+      and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<foodicon 'eat'>><<lanLink ['Share a quiet bowl of stew by the fire (0:20)', '在炉火边安静地分一碗炖菜 (0:20)'] 'Deadwood Reblooms Eden Evening'>>
+      <<set $phase to 'stew'>>
+    <</lanLink>><br>
+    <<foresticon>><<lanLink ['Walk the cabin perimeter with Eden (0:20)', '陪伊甸巡视小屋周围 (0:20)'] 'Deadwood Reblooms Eden Evening'>>
+      <<set $phase to 'patrol'>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Eden Evening
+<<set $_eden_evening to ['stew', 'patrol'].includes($phase) ? $phase : null>>
+<<if $_eden_evening>><<unset $phase>><</if>>
+<<set $outside to ($_eden_evening is 'patrol' ? 1 : 0)>><<set $location to 'cabin'>><<effects>>
+<<if !maplebirch.get('Countryside') or !$_eden_evening or C.npc.Eden.init isnot 1 or edenFreedomStatus() gte 1
+    or $edenCaged or $edenCagedEscape or Time.hour lt 18 or Time.hour gt 23
+    or $DeadwoodReblooms.daily.eden.evening
+    or $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed
+    or $statFreeze or $replayScene or $frozenValues>>
+  <<lanSwitch 'Eden has already moved on for the night.' '伊甸已经去忙别的了，眼下没法再凑过去。'>><br><br>
+  <<getouticon>><<lanLink ['Go back', '返回'] 'Eden Cabin'>><<endevent>><</lanLink>>
+<<else>>
+  <<set $_eden_day to Time.days, $_eden_end to Time.date.timeStamp + 20 * 60>>
+  <<pass 20>>
+  <<if $passage is 'Deadwood Reblooms Eden Evening' and Time.days is $_eden_day and Time.date.timeStamp gte $_eden_end
+      and edenFreedomStatus() lt 1 and !$edenCaged and !$edenCagedEscape
+      and !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed
+      and !$statFreeze and !$replayScene and !$frozenValues>>
+    <<set $DeadwoodReblooms.daily.eden.evening to $_eden_evening>>
+    <<npc Eden>><<person1>>
+    <<set _eden_tf to ($wolfgirl gte 4 or $fox gte 4 or $cat gte 4 or $cow gte 4 or $harpy gte 4)>>
+    <<if $_eden_evening is 'stew'>>
+      <<npcincr Eden love 1>><<stress -4>><<trauma -2>>
+      <<language>>
+        <<option 'EN'>>
+          You ladle two bowls from the iron pot simmering over the hearth and bring one over to Eden. <<He>> sets <<his>> whetstone aside without fuss and takes the warm bowl between <<his>> rough palms.
+          <br><br>
+          <<if $syndromeeden is 1 and C.npc.Eden.love gte 120>>
+            "Sit," <<he>> says, nudging space beside <<him>> near the fire. When you settle in, <<his>> shoulder stays pressed to yours, the quiet crackle of resinous pine filling the cabin between spoonfuls. "You're eating better than you used to. Good."
+          <<elseif C.npc.Eden.love gte 80>>
+            <<He>> tests a spoonful, grunts once in approval, and watches the firelight catch your face. "Not bad. Don't let it get cold."
+          <<else>>
+            <<He>> eats in heavy silence for a minute, eyes flicking toward you over the rim of the bowl. "Still need to watch the salt. Eat up."
+          <</if>>
+          <<if C.npc.Eden.lust gte 60>>
+            <br><br>
+            Eden's gaze drops from your face to the hollow of your throat in the orange glow, <<his>> thumb tapping slowly against the wooden bowl as <<he>> shifts closer than the hearth requires.
+          <<elseif C.npc.Eden.dom gte 60>>
+            <br><br>
+            <<He>> takes up most of the rug by the grate and keeps a heavy hand resting on your knee between bites, quiet and certain of <<his>> claim.
+          <</if>>
+          <<if $exposed gte 1>>
+            <br><br>
+            <<if hasSexStat('exhibitionism', 2)>>
+              The firelight licks warm across your bare skin, and you sit openly beside the hearth without reaching for a blanket. Eden's jaw tightens as <<his>> eyes travel slowly over you before <<he>> looks back to <<his>> bowl.
+            <<else>>
+              You tug a rough wool blanket around your shoulders against the draft, though Eden's gaze still catches on your bare knees in the hearthlight.
+            <</if>>
+          <</if>>
+          <<if _eden_tf>>
+            <br><br>
+            <<if $wolfgirl gte 4 or $fox gte 4 or $cat gte 4>>
+              Your ears twitch at the pop of a pine knot in the grate, and Eden reaches out without looking to smooth a thumb over your hair near the base of your ear. "Hearth's warm," <<he>> mutters. "Stop jumping at sparks."
+            <<elseif $harpy gte 4>>
+              Eden catches the rustle of your feathers settling against the warmth of the hearth and shifts closer so you have room. "Keep out of the draft."
+            <<else>>
+              Eden's gaze lingers briefly on your altered features in the firelight, <<his>> hand steady and unbothered as <<he>> passes you a chunk of bread.
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              You wrap both hands around your bowl and murmur thanks, leaning a little closer to the heat.
+            <<case 'bratty'>>
+              "You could say thank you once in a while," you tease, earning a low grunt and a sideways glance that doesn't hold any real heat.
+            <<default>>
+              You finish your bowl beside <<him>> in easy silence before stacking the spoons by the basin.
+          <</switch>>
+        <<option 'CN'>>
+          你从壁炉上咕嘟冒泡的铁锅里盛出两碗炖菜，端了一碗递给伊甸。<<He>>顺手搁下磨刀石，用粗糙的手掌捧住温热的木碗。
+          <br><br>
+          <<if $syndromeeden is 1 and C.npc.Eden.love gte 120>>
+            “坐。”<<he>>朝火堆旁挪了挪身子。你坐下后，<<his>>的肩膀一直抵着你的肩头，松木燃烧的噼啪声填满了喝汤之间的安静。“比刚来那会儿吃得像样多了。挺好。”
+          <<elseif C.npc.Eden.love gte 80>>
+            <<He>>尝了一口，低低嗯了一声算作认可，火光映在<<his>>眼底，视线落在你脸上。“不赖。趁热吃，别晾凉了。”
+          <<else>>
+            <<He>>闷声吃了一会儿，目光越过碗沿扫了你一眼。“盐还是重了点。吃完吧。”
+          <</if>>
+          <<if C.npc.Eden.lust gte 60>>
+            <br><br>
+            橘红的炉光里，伊甸的视线从你脸颊滑落到锁骨窝，拇指一下下摩挲着木碗边沿，身子往你这边贴得比取暖所需还要近。
+          <<elseif C.npc.Eden.dom gte 60>>
+            <br><br>
+            <<He>>占去了火塘边大半块兽皮毯，吃几口便顺手把沉甸甸的掌心按在你膝头，一副理所当然护着人的架势。
+          <</if>>
+          <<if $exposed gte 1>>
+            <br><br>
+            <<if hasSexStat('exhibitionism', 2)>>
+              炉火的热意舔舐着你裸露的皮肤，你干脆就这么坦然坐在火光里，连毯子也没伸手去扯。伊甸的喉结微不可察地滚了滚，目光慢条斯理地扫过你全身，才重新低头看碗。
+            <<else>>
+              你扯过粗糙的羊毛毯裹住肩头挡风，可炉火明灭间，伊甸的视线还是在你的光裸膝头停了一瞬。
+            <</if>>
+          <</if>>
+          <<if _eden_tf>>
+            <br><br>
+            <<if $wolfgirl gte 4 or $fox gte 4 or $cat gte 4>>
+              炉膛里的松节炸响一声，你的耳朵跟着轻轻一颤。伊甸头也没抬，伸手用拇指顺了顺你耳根旁的头发。“炉边暖和，”<<he>>咕哝道，“别听见一点火星就惊。”
+            <<elseif $harpy gte 4>>
+              伊甸听见你羽翼在暖意里轻拢的声响，往旁边让了点空位给你。“别蹲在风口那儿。”
+            <<else>>
+              火光下，伊甸的目光在你异于常人的部位停了一瞬，随即神色如常地把一块面包递到你手边。
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              你双手捧着碗小声道谢，又往暖和的炉火边挨近了些。
+            <<case 'bratty'>>
+              “偶尔说句谢谢也不费事吧？”你挑眉打趣，换来<<he>>一声低哼和毫无火气的斜睨。
+            <<default>>
+              你在安稳的沉默里陪<<him>>喝完这碗炖菜，随后把碗勺叠放到水盆边。
+          <</switch>>
+      <</language>><<glove 'Eden'>><<lstress>><<ltrauma>><br><br>
+      <div id='deadwood-reblooms-eden-evening-stew'>
+        <<if hasSexStat('promiscuity', 2) and !$worn.face.type.includes('gag')>>
+          <<loveicon>><<lanLink ['Lean into Eden by the fire and steal a slow kiss (0:05)', '借着炉火靠进伊甸怀里主动吻上去 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-evening-stew'>>
+                <<promiscuity2>><<takeKissVirginity 'Eden' 'loveInterest'>><<npcincr Eden lust 4>><<arousal 400>>
+                <<language>>
+                  <<option 'EN'>>
+                    You set your empty bowl aside and lean in across the rug, catching Eden's jaw with warm fingers before pressing your lips to <<his>>.
+                    <br><br>
+                    <<if $syndromeeden is 1>>
+                      Eden groans low against your mouth and pulls you straight into <<his>> lap, <<his>> broad palm anchoring hard at your hip. "You're getting bold," <<he>> mutters when you part for air, <<his>> thumb brushing your lower lip. "Don't stop."
+                    <<elseif C.npc.Eden.dom gte 60>>
+                      Eden catches the back of your neck at once, turning the kiss deeper and slower until <<he>> decides when to let you breathe.
+                    <<else>>
+                      Eden stiffens for a fraction of a second, then <<his>> hand slides behind your waist to hold you close against the warmth of the fire.
+                    <</if>>
+                  <<option 'CN'>>
+                    你把空木碗搁到一旁，顺着兽皮毯倾身过去，温热的手指扣住伊甸的下颌，仰头吻上<<his>>的唇。
+                    <br><br>
+                    <<if $syndromeeden is 1>>
+                      伊甸从喉间挤出一声低哑的闷哼，顺手把你整个人捞进怀里，宽大的手掌重重按住你的腰胯。“胆子越来越大了，”等你们稍稍分开换气时，<<he>>用拇指摩挲着你的下唇低声道，“别停。”
+                    <<elseif C.npc.Eden.dom gte 60>>
+                      伊甸立刻扣住你的后颈，反客为主地把这个吻压得又深又慢，直到<<he>>自己满意才松开你换气。
+                    <<else>>
+                      伊甸只僵了一瞬，手掌便顺势滑到你腰后，把你拢向炉火暖烘烘的热意里。
+                    <</if>>
+                <</language>><<glust 'Eden'>><<garousal>><br><br>
+                <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<promiscuous2>><br>
+        <</if>>
+        <<if $exposed gte 1 and hasSexStat('exhibitionism', 2)>>
+          <<edenicon>><<lanLink ['Let the blanket slip off your shoulders in the hearthlight (0:05)', '借着炉火任由毛毯从肩头滑落 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-evening-stew'>>
+                <<exhibitionism2>><<npcincr Eden lust 4>><<arousal 400>>
+                <<language>>
+                  <<option 'EN'>>
+                    You shift closer to the grate and let the rough blanket slide down past your elbows, basking in the orange warmth with nothing left to hide.
+                    <br><br>
+                    Eden stops mid-reach for the kettle. <<His>> dark eyes trace the firelight across your bare skin before <<he>> rasps, "Keep sitting like that by my fire and you won't be sleeping early."
+                  <<option 'CN'>>
+                    你往火塘边挪近了些，任由粗糙的毛毯顺着胳膊滑落下去，毫无遮掩地沐浴在橘红的暖光里。
+                    <br><br>
+                    伊甸伸手去拿水壶的动作顿在半空。<<His>>幽深的目光顺着火光一寸寸描过你裸露的皮肤，嗓音沙哑地开口：“在我火堆边老这么坐着，今晚可别想早睡了。”
+                <</language>><<glust 'Eden'>><<garousal>><br><br>
+                <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<exhibitionist2>><br>
+        <</if>>
+        <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+      </div>
+    <<else>>
+      <<npcincr Eden love 1>><<stress -4>><<athletics 2>>
+      <<language>>
+        <<option 'EN'>>
+          Eden slips <<his>> coat over <<his>> shoulders and lifts the rifle from the rack. "Come on. One round before turning in." You step out into the crisp night air behind <<him>>, following the lantern beam along the edge of the clearing.
+          <br><br>
+          <<if $syndromeeden is 1 and C.npc.Eden.love gte 120>>
+            <<He>> checks the snares by the pines, then slows so you walk beside <<him>> rather than behind. <<His>> free hand catches your wrist briefly to test how cold your skin is. "Should've grabbed a thicker shawl. Five more minutes, then back inside."
+          <<elseif C.npc.Eden.love gte 80>>
+            "Quiet tonight," Eden murmurs, scanning the dark treeline beyond the fence posts. "Good. Keeps the wolves off the porch."
+          <<else>>
+            "Keep your eyes open and your feet off dry twigs," <<he>> says flatly, checking the latch on the firewood shed before turning back.
+          <</if>>
+          <<if C.npc.Eden.lust gte 60>>
+            <br><br>
+            When <<he>> reaches back to steer you clear of a low pine branch, <<his>> warm palm lingers against your hip a beat longer than needed before <<he>> lets go.
+          <<elseif C.npc.Eden.dom gte 60>>
+            <br><br>
+            <<He>> keeps you half a pace behind <<his>> lantern shoulder at every corner, expecting you to match <<his>> rhythm without a word.
+          <</if>>
+          <<if currentSkillValue('physique') gte 6000>>
+            <br><br>
+            A heavy pine bough has dropped across the outer fence line. You step up and haul it clear on your own without straining, earning a brief, approving nod from Eden.
+          <<elseif currentSkillValue('willpower') gte 500>>
+            <br><br>
+            When dry brush snaps somewhere beyond the lantern ring, your breathing stays dead level and you don't flinch. Eden glances back and grunts softly, satisfied.
+          <</if>>
+          <<if _eden_tf>>
+            <br><br>
+            <<if $wolfgirl gte 4 or $fox gte 4 or $cat gte 4>>
+              Your night-sharp eyes catch a stir in the ferns before the lantern swings that way. When it turns out to be only a startled hare, Eden lowers the barrel and glances down at you. "Useful eyes," <<he>> admits under <<his>> breath.
+            <<else>>
+              The cold wind tugs at you as you round the clearing, and Eden steps slightly upwind to block the worst of it until you reach the porch.
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              You stay close to the circle of lantern light, nodding quietly when <<he>> points out fresh tracks near the brush.
+            <<case 'bratty'>>
+              "Nothing out here's stupid enough to bother us anyway," you mutter, and Eden's mouth twitches once in the dark. "Good. Keep thinking that."
+            <<default>>
+              You help check the shed latch and the water barrel before following <<him>> back up the porch steps.
+          <</switch>>
+        <<option 'CN'>>
+          伊甸把外套披上肩，从枪架取下猎枪。“走，睡前绕一圈。”你跟着<<him>>踏进清冽的夜风里，借着提灯的光柱沿着空地边缘走过。
+          <br><br>
+          <<if $syndromeeden is 1 and C.npc.Eden.love gte 120>>
+            <<He>>查看过松林边的套索，随即放慢步子让你并肩走在一块。空着的那只手顺势握了握你的手腕，试了试体温。“该多披件厚披肩的。再看五分钟就回去。”
+          <<elseif C.npc.Eden.love gte 80>>
+            “今晚挺安静。”伊甸低声说着，视线扫过木桩外幽暗的林线，“也好，省得那些狼靠到廊下来。”
+          <<else>>
+            “睁大眼睛，脚下别踩干树枝。”<<he>>语气平淡，检查完柴棚的门栓才转身往回走。
+          <</if>>
+          <<if C.npc.Eden.lust gte 60>>
+            <br><br>
+            伸手替你拨开低垂的松枝时，<<his>>温热的掌心顺势扣在你腰侧多停了一瞬，才慢半拍地松开。
+          <<elseif C.npc.Eden.dom gte 60>>
+            <br><br>
+            每到转角处<<he>>都把你留在提灯肩后半步的位置，默契地要求你不必多问便跟紧<<his>>的步调。
+          <</if>>
+          <<if currentSkillValue('physique') gte 6000>>
+            <br><br>
+            外围木栅栏上压着一根沉重的断松枝。你走上前干脆地双手抬起把它拖到一旁，气息连乱都没乱，伊甸见状微微颔首。
+          <<elseif currentSkillValue('willpower') gte 500>>
+            <br><br>
+            提灯光圈外的枯枝忽然响了一声，你呼吸半点未乱，眼神稳稳迎向暗处。伊甸回头扫了一眼，低声应了句满意。
+          <</if>>
+          <<if _eden_tf>>
+            <br><br>
+            <<if $wolfgirl gte 4 or $fox gte 4 or $cat gte 4>>
+              提灯还没照过去，你敏锐的夜视已经先一步捕捉到蕨丛里的动静。确认只是只受惊的野兔后，伊甸压低枪口瞥了你一眼。“眼睛倒尖。”<<he>>低声承认了一句。
+            <<else>>
+              绕过空地时夜风正紧，伊甸不动声色地往风口站了半步，替你挡住大半寒风，直到你们回到门廊前。
+            <</if>>
+          <</if>>
+          <br><br>
+          <<switch $speech_attitude>>
+            <<case 'meek'>>
+              你安静地贴在提灯照亮的范围里，在<<he>>指出灌木旁的新鲜脚印时轻轻点头。
+            <<case 'bratty'>>
+              “这附近也没哪个傻子敢来惹我们吧。”你小声嘀咕了一句，伊甸在暗处嘴角微微一动。“嗯，保持这股劲儿。”
+            <<default>>
+              你帮着确认了柴棚门栓和储水桶，才跟着<<him>>一步步走回门廊。
+          <</switch>>
+      <</language>><<glove 'Eden'>><<lstress>><<gathletics>><br><br>
+      <div id='deadwood-reblooms-eden-evening-patrol'>
+        <<if currentSkillValue('physique') gte 6000 and !pcAreArmsBound('both')>>
+          <<edenicon>><<lanLink ['Haul the heavy spare split logs onto the porch yourself (0:05)', '自己把院外沉重的备柴抱回门廊 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-evening-patrol'>>
+                <<physique 2>><<npcincr Eden love 1>>
+                <<language>>
+                  <<option 'EN'>>
+                    You gather a heavy armful of seasoned oak logs from the outer stack and carry them cleanly up the porch steps without breaking stride. Eden holds the door open for you, <<his>> gaze dropping briefly to your shoulders with quiet respect. "Stronger than you look."
+                  <<option 'CN'>>
+                    你从院外柴垛抱起满满一抱沉甸甸的橡木柴，稳稳当当一步迈上门廊。伊甸替你拉开门，视线在你肩臂停了一瞬，难得露出一丝认可。“比看着结实多了。”
+                <</language>><<gphysique>><<glove 'Eden'>><br><br>
+                <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<gphysique>><<glove 'Eden'>><br>
+        <</if>>
+        <<if currentSkillValue('willpower') gte 500>>
+          <<edenicon>><<lanLink ['Walk the darkest stretch ahead of the lantern without flinching (0:05)', '走在提灯光圈前头最暗的林边探路 (0:05)']>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !$combat and !$possessed>>
+              <<pass 5>>
+              <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<replace '#deadwood-reblooms-eden-evening-patrol'>>
+                <<willpower 1>><<npcincr Eden dom -1>>
+                <<language>>
+                  <<option 'EN'>>
+                    You step ahead of the lantern beam along the shadowed pine line, reading the dark ground on your own terms until you reach the porch. Eden follows a pace behind, silent and watchful, before lowering the rifle barrel. "Steady nerve," <<he>> mutters.
+                  <<option 'CN'>>
+                    你迈步走出提灯的光圈，独自沿着最幽暗的松林边缘往前探去，直到门廊前才停下。伊甸落后一步静静跟着，收起枪口后低声评价了一句：“胆子够稳。”
+                <</language>><<gwillpower>><<ldom 'Eden'>><br><br>
+                <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+              <</replace>><</if>>
+            <</if>>
+          <</lanLink>><<gwillpower>><<ldom 'Eden'>><br>
+        <</if>>
+        <<getouticon>><<lanLink ['Return to the cabin', '回到小屋'] 'Eden Cabin'>><<endevent>><</lanLink>>
+      </div>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Something outside draws Eden away before you can settle in.' '还没等你们安顿好，外头的动静就把伊甸叫走了。'>><br><br>
+    <<getouticon>><<lanLink ['Go back', '返回'] 'Eden Cabin'>><<endevent>><</lanLink>>
+  <</if>>
+<</if>>

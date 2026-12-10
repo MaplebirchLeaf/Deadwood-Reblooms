@@ -118,11 +118,12 @@
       else weekPassed();
     }
 
-- comment: '在原版每小时的神殿维护循环中结算罗宾实际负责的工作。'
+- comment: '在原版逐小时循环里登记罗宾的班次，并结算当时的神殿工作。'
   fileName: 'time.js'
   from: 'if (V.wolfpatrolsent >= 1) V.wolfpatrolsent++;'
   after: |
 
+    maplebirch.get('Romance')?.robin.schedule.hour();
     maplebirch.get('Romance')?.robin.temple.maintain();
 
 - comment: '在原版 NPC 日结后累积恋人性欲，长时间休息也逐日计算。'
@@ -134,7 +135,7 @@
   fileName: 'ingame.js'
   from: 'return T.robin_location;'
   before: |
-    T.robin_location = maplebirch.get('Romance')?.robin.resolveLocation(T.robin_location)
+    T.robin_location = maplebirch.get('Romance')?.robin.schedule.location(T.robin_location)
       ?? maplebirch.get('Finance')?.realEstate.residents.location('Robin', T.robin_location)
       ?? T.robin_location;
 

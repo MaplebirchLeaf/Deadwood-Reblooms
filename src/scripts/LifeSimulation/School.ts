@@ -9,8 +9,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       };
 
     // 原版的课程提示由 questmarker 独立生成，免听时只关闭学校提醒。
-    const events = (setup as typeof setup & { events?: Array<{ name: string; condition: () => boolean; text: string }> }).events;
-    for (const event of events ?? []) {
+    for (const event of setup.events ?? []) {
       if (event.name === 'school day') {
         const condition = event.condition;
         event.condition = () => (!maplebirch.get('LifeSimulation') || !V.LifeSimulation.school.attendance_exempt) && condition.call(event);

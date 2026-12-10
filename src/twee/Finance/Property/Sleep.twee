@@ -1,3 +1,14 @@
+:: Deadwood Reblooms Property Sleep Widgets [widget]
+<<widget 'deadwood-reblooms-property-bed-fatigue'>>
+  <!-- 原版只在 $location 为 home 时读取孤儿院的床。 -->
+  <<set _sleep_bed to maplebirch.get('Finance').realEstate.furniture.get(_args[0], 'bed')>>
+  <<if _sleep_bed and _sleep_bed.type.includes('comfy')>>
+    <<set $tiredness to Math.max(0, $tiredness - 10 * $sleepHoursTotal)>>
+  <<elseif _sleep_bed and _sleep_bed.type.includes('starter')>>
+    <<set $tiredness += 10 * $sleepHoursTotal>>
+  <</if>>
+<</widget>>
+
 :: Deadwood Reblooms Property Bed
 <<set _bed_estate to maplebirch.get('Finance').realEstate, _bed_property to _bed_estate.current>>
 <<if !_bed_property or !_bed_estate.owns(_bed_property.id) or _bed_estate.managementFor(_bed_property.id).rented>>
@@ -98,13 +109,7 @@
     <<unset $bedGuest>>
   <</if>>
   <<sleep>>
-  <!-- 原版只在 $location 为 home 时读取孤儿院的床，自购房在此补上同等的每小时床铺收益。 -->
-  <<set _sleep_bed to _sleep_estate.furniture.get(_sleep_property.id, 'bed')>>
-  <<if _sleep_bed and _sleep_bed.type.includes('comfy')>>
-    <<set $tiredness to Math.max(0, $tiredness - 10 * $sleepHoursTotal)>>
-  <<elseif _sleep_bed and _sleep_bed.type.includes('starter')>>
-    <<set $tiredness += 10 * $sleepHoursTotal>>
-  <</if>>
+  <<deadwood-reblooms-property-bed-fatigue _sleep_property.id>>
   <<if !_dreaming>>
     <<effects>><<wakingEffects $sleepHoursTotal>>
     <<sleepeffects>>

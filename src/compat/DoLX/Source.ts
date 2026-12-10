@@ -1,5 +1,6 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 import Robin from './Robin';
+import { privateRoomsRule } from './PrivateRooms';
 
 type Rule = [RegExp, string];
 
@@ -23,6 +24,7 @@ export default function Source(maplebirch: MaplebirchCore): void {
       return Number.isFinite(factor) && factor > 0 ? Math.ceil((${floor('physique')}) / factor) : 0;
     })()`;
   const rules: Record<string, Rule[]> = {
+    'autism-spectrum.js': [privateRoomsRule],
     'time.js': [
       [
         /if \(V\.robinpaid === 1\) \{\n\t\t\tV\.robinPayout = 0;/,
@@ -70,11 +72,15 @@ export default function Source(maplebirch: MaplebirchCore): void {
     ]
   };
   if (cafeRota && maplebirch.get('Romance')) {
+    rules['system-robin.js'] = [
+      [/function robinCafeShiftNow\(\) \{/, "$&\n\tif (maplebirch.get('Romance')?.robin.schedule.cafeBlocked) return false;"],
+      [/if \(!Time\.isSchoolDay\(Time\.yesterday\)\) return;/, "if (!Time.isSchoolDay(Time.yesterday) || maplebirch.get('Romance')?.robin.schedule.cafePayoutBlocked) return;"]
+    ];
     rules['time.js'].push([
       cafeDay,
       `if (typeof robinCafeDayPassed === "function") {
-        const cafe = maplebirch.get('Romance')?.robin.tutoring.cafe;
-        if (cafe) cafe.rollover(robinCafeDayPassed);
+        const schedule = maplebirch.get('Romance')?.robin.schedule;
+        if (schedule) schedule.rollover(robinCafeDayPassed);
         else robinCafeDayPassed();
       }`
     ]);

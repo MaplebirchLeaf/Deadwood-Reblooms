@@ -20,14 +20,20 @@
   <</capture>>
 <</widget>>
 
-:: Deadwood Reblooms Forest Lake Manor Path
-<<if !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
-  <<icon 'property/lakeside-jetty.png'>><<deadwood-reblooms-lakeside-walk `['Manor path (0:03)', '庄园小径 (0:03)']` 'Deadwood Reblooms Forest Lake Manor' 3>><br>
-<</if>>
+<<widget 'deadwood-reblooms-lakeside-path'>>
+  <<if !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$eventforced>>
+    <<icon 'property/lakeside-jetty.png'>><<deadwood-reblooms-lakeside-walk `['Manor path (0:03)', '庄园小径 (0:03)']` 'Deadwood Reblooms Forest Lake Manor' 3>><br>
+  <</if>>
+<</widget>>
 
 :: Deadwood Reblooms Forest Lake Manor
 <<location `maplebirch.get('LifeSimulation') ? 'deadwood_forest_lake_manor' : 'lake'`>><<effects>>
 <<if $nextPassage or $nextPassageCheck>><span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>><</if>>
+<<if $wraith.hunt and !$possessed and npcCanHunt('Ivory Wraith')>>
+  <<set _gateLocation to $location, $location to 'lake', $bus to 'lakeshore'>><<wPersist 'forest'>>
+  <<if $foresthunt gte 10>><<foresthunt>><<exit>><</if>>
+  <<set $location to _gateLocation>>
+<</if>>
 <<lanSwitch 'The path follows the bank to an iron gate. A wooden jetty branches off just outside it.' '小径沿着湖岸通到铁门前。门外伸出去一座木栈桥。'>><br><br>
 <<set _lake_estate to maplebirch.get('Finance')?.realEstate>>
 <<if _lake_estate?.canVisit('lakeside')>>
@@ -35,13 +41,10 @@
 <<elseif _lake_estate?.owns('lakeside') and _lake_estate.restoring('lakeside')>>
   <<lanSwitch 'Scaffolding stands against the house. The gate is chained shut.' '屋外架着脚手架，铁门还挂着链锁。'>><br><br>
 <<else>>
-  <<lanSwitch 'The iron gate is shut. A plate on it reads “Forest Lake Manor”. Through the firs you can just see the red roof.' '铁门紧闭，门牌上写着“森林湖庄园”。冷杉后面露出一角红屋顶。'>><br><br>
+  <<lanSwitch 'The iron gate is shut. A plate on it reads “Lakeside Manor”. Through the firs you can just see the red roof.' '铁门紧闭，门牌上写着“湖畔庄园”。冷杉后面露出一角红屋顶。'>><br><br>
 <</if>>
 <<set _lake_red to $wraith?.state and !$possessed and !$wraithSkip and Time.isBloodMoon()>>
-<<set _lake_jetty_danger to _lake_red and $wraith.hunt gte 10 and ($foresthunt gte 10 or npcCanHunt('Ivory Wraith'))>>
-<<if _lake_jetty_danger>>
-  <span class='red'><<lanSwitch 'Pale fingers curl over the edge of the jetty. You stay on the path.' '几根苍白的手指扣住了栈桥边缘。你留在小径上。'>></span>
-<<elseif _lake_red>>
+<<if _lake_red and !$wraith.hunt>>
   <span class='red'><<lanSwitch 'Red moonlight catches on the posts. A ringing starts in your ears.' '桥桩上浮着一层暗红的月光。你耳朵里嗡嗡作响。'>></span>
 <<elseif Weather.isFrozen('lake')>>
   <<lanSwitch 'Ice has caught around the posts. A dry reed sticks out at an angle, its tip shaking in the wind.' '薄冰围住了桥桩。一根斜插在冰里的枯苇还露着梢，被风吹得直颤。'>>
@@ -49,11 +52,12 @@
   <<lanSwitch 'A loose board rocks on the jetty. Water laps at the step below.' '一块松动的木板在栈桥上轻晃。湖水一下一下拍着底下的台阶。'>>
 <</if>><br><br>
 <<set _lake_night to Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay)>>
-<<if maplebirch.get('LifeSimulation') and !_lake_jetty_danger and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
+<<if maplebirch.get('LifeSimulation') and !$wraith.hunt and !$foresthunt and !$possessed and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night>>
   <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:05)', '去栈桥尽头听一会儿 (0:05)']>>
     <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and Time.dayState is 'night' and $LifeSimulation.lake_watch_night isnot _lake_night and !$nextPassage and !$nextPassageCheck>>
       <<set $LifeSimulation.lake_watch_night to _lake_night>><<pass 5>>
       <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and !$nextPassage and !$nextPassageCheck>>
+        <<if $wraith.hunt or $foresthunt or $possessed>><<goto 'Lake Shore'>><<exit>><</if>>
         <<set _wraithEvent to false>>
         <<if $wraith?.state and !$possessed and !$wraithSkip>><<rngWraith 1 'night'>><</if>>
         <<if _wraithEvent>>

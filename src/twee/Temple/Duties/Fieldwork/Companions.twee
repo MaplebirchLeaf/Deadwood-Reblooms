@@ -9,6 +9,30 @@
   <</for>>
 <</widget>>
 
+<!-- 原版触手战不用人形战斗的同伴接口，开战前由在场同伴守住退路或破坏咒文。 -->
+<<widget 'deadwood-reblooms-temple-field-cover'>>
+  <<set _fieldCover to 0>>
+  <<deadwood-reblooms-temple-field-combat-roster>>
+  <<for _fieldCoverName range _fieldCombatParty>>
+    <<if (_fieldCoverName is 'Robin' and $Temple.duties.case.clues.includes('route'))
+        or (_fieldCoverName is 'Sydney' and $Temple.duties.case.clues.includesAny('marks', 'ward', 'den-altar-disrupted'))>>
+      <<set _fieldCover++>>
+      <<run $Temple.duties.case.clues.pushUnique('deed:' + _fieldCoverName + ':cover')>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-retreat'>>
+  <<if _denForced or $combat isnot 1 or !$Temple.duties.case.clues.includes('route') or pcAreArmsBound('both')>><<exit>><</if>>
+  <<getouticon>><<lanLink ['Fall back along the marked path', '沿标出的退路撤离'] _args[0]>>
+    <<deadwood-reblooms-temple-den-priority>>
+    <<if !_denForced and $combat is 1 and $Temple.duties.case?.stage is 'combat'
+        and $Temple.duties.case.clues.includes('route') and !pcAreArmsBound('both')>>
+      <<set $Temple.duties.case.result to 'withdrawn'>>
+    <</if>>
+  <</lanLink>><br>
+<</widget>>
+
 <!-- 自动掩护只影响这一场战斗。 -->
 <<widget 'deadwood-reblooms-temple-field-support'>>
   <<if $Temple.duties.case?.id isnot 'ritual' or $Temple.duties.case.stage isnot 'combat'
@@ -35,6 +59,7 @@
         <<set _args[0].guard to 0.08 * _args[0].health / _args[0].healthmax>>
       <</if>>
     <<case 'assist'>>
+      <<run $Temple.duties.case.clues.pushUnique('deed:' + _args[0].npc.nam + ':cover')>>
       <<if _args[0].npc.nam is 'Robin'>>
         <<language>>
           <<option 'EN'>>

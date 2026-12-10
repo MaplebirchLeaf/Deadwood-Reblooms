@@ -16,7 +16,13 @@ export default function TempleDuties(core: typeof maplebirch): void {
   tool.inject({
     locationPassage: {
       'Lake Shore': [{ src: '<<foresticon>>', applybefore: '<<deadwood-reblooms-temple-ritual-lake-link>>', expected: 1 }],
-      'Temple Cloister': [{ src: '<<templeicon "scriptorium">>', applybefore: '<<deadwood-reblooms-temple-confessor-link>>\n', expected: 1 }],
+      'Temple Cloister': [
+        {
+          src: '<<templeicon "scriptorium">>',
+          applybefore: '<<deadwood-reblooms-temple-confessor-link>><<deadwood-reblooms-temple-field-roster>><<deadwood-reblooms-temple-ordination-link>>\n',
+          expected: 1
+        }
+      ],
       'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-link>>', expected: 1 }],
       'Soup Kitchen': [
         { src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-duty-shift "accounts">>', expected: 1 },
@@ -29,7 +35,7 @@ export default function TempleDuties(core: typeof maplebirch): void {
       ],
       'Temple Scriptorium': [{ src: '<<temple_scriptorium_leave_options>>', applybefore: '<<deadwood-reblooms-temple-archive-reading "scriptorium">>', expected: 1 }],
       'Temple Prayer Entrance': [{ src: '<<if $historytrait gte 3>>', applybefore: '<<deadwood-reblooms-temple-priest-prayer>>', expected: 1 }],
-      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-shift "blankets">><<deadwood-reblooms-temple-field-quarters>>\n', expected: 1 }],
+      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-shift "blankets">>\n', expected: 1 }],
       'School Library': [{ src: '<<projectoptions>>', applybefore: '<<if $sydneySeen?.includes("library")>><<deadwood-reblooms-temple-field-invite "Sydney" "library">><</if>>\n', expected: 1 }],
       "Robin's Room Entrance": [
         {

@@ -9,7 +9,7 @@ export default function Wren(core: typeof maplebirch): void {
       'Wren Widgets': [
         {
           src: '<<if $loft_known and !$loft_wren>>',
-          applybefore: '<<deadwood-reblooms-wren-pub-links>>',
+          applybefore: '<<deadwood-reblooms-wren-pub-links>><<deadwood-reblooms-wren-visit-link>>',
           expected: 1
         }
       ]

@@ -3,7 +3,8 @@
 <<set _estate to maplebirch.get("Finance").realEstate>>
 <<set _property to _estate.current>>
 <<set _request to _estate.state.pair_request>>
-<<set _place to _request?.place ?? 'bedroom'>>
+<<set _place_info to _estate.intimacy(_request?.place ?? 'bedroom')>>
+<<set _place to _place_info.id>>
 <<if $sexstart is 1>>
   <<set _pair to _request?.names>>
   <<if !_property or !Array.isArray(_pair) or !_estate.pairEligible(_pair, _place) or !_estate.placeOpen(_place)>>
@@ -11,7 +12,6 @@
     <<run _estate.clearPairRequest()>>
     <<run _estate.enter()>><<effects>>
     <span class='blue'><<lanSwitch 'They have already gone their own way.' '两人已经各自离开了。'>></span><br><br>
-    <<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
     <<getouticon>><<lanLink _place_info.return_label _place_info.passage>><</lanLink>>
   <<else>>
     <<set $sexstart to 0>>
@@ -120,8 +120,8 @@
 :: Deadwood Reblooms Property Pair Intimacy Finish
 <<set _estate to maplebirch.get("Finance").realEstate>>
 <<set _request to _estate.state.pair_request>>
-<<set _place to _request ? _request.place : 'bedroom'>>
-<<set _place_info to Object.hasOwn(_estate.intimacyPlaces, _place) ? _estate.intimacyPlaces[_place] : _estate.intimacyPlaces.bedroom>>
+<<set _place_info to _estate.intimacy(_request?.place ?? 'bedroom')>>
+<<set _place to _place_info.id>>
 <<set _place_back to _place_info.passage>>
 <<set _place_exit to _place_info.exit_label>>
 <<run _estate.enter(_place is 'bath' ? 'bathroom' : _place)>>

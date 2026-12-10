@@ -2,30 +2,39 @@
 
 <<widget 'deadwood-reblooms-lake-museum-link'>>
   <<if $LifeSimulation?.lake_investigation is 'noticed' and !$nextPassage and !$nextPassageCheck and !$eventforced>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask Winter about the sapphires', '问温特蓝宝石的事'] 'Deadwood Reblooms Forest Lake Museum'>>
-      <<set $LifeSimulation.lake_investigation to 'asked'>>
-    <</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Winter about the sapphires', '问温特蓝宝石的事'] 'Deadwood Reblooms Forest Lake Museum'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Forest Lake Museum
 <<set $outside to 0, $location to 'museum'>><<effects>>
-<<if $LifeSimulation?.lake_investigation is 'asked'>>
+<<if $passage isnot 'Deadwood Reblooms Forest Lake Museum'>><<exit>><</if>>
+<<if $nextPassage or $nextPassageCheck or $eventforced>>
+  <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Museum'`>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<if ['noticed', 'asked'].includes($LifeSimulation?.lake_investigation)>>
+  <<set $LifeSimulation.lake_investigation to 'asked'>>
   <<npc Winter>><<person1>>
   <<language>>
     <<option 'EN'>>
       You tell Winter about the flash of blue below the jetty. <<He>> puts down the cloth <<he>> was polishing with.
       <<if $museumAntiques.antiques.antiqueivorynecklace is 'museum'>>
-        “The ivory necklace had stones like that. The mayor's office took it away before I'd finished the label.” <<He>> glances at the empty display. “They left me the label.”
+        “The ivory necklace had stones like that.” <<He>> glances at the empty display. “I've still got the label, if you'd like to read it.”
       <<else>>
         “Sapphires, at the lake?” <<He>> looks towards an empty display. “There's a rhyme about a necklace. Everyone remembers the stones. It's the ivory I'd look for, if you see it again.” <<He>> picks up the cloth. “From the bank, preferably.”
+      <</if>>
+      <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+        <<He>> remembers Mason’s sketch. “Water was a whole step lower a week later. We put the dates on it for a reason. If you look from the bank again, see how much of the stair you can count.”
       <</if>>
     <<option 'CN'>>
       你告诉温特，栈桥底下闪过几点蓝光。<<He>>放下手里的擦布。
       <<if $museumAntiques.antiques.antiqueivorynecklace is 'museum'>>
-        “那条象牙项链上就镶着这样的石头。我连说明牌都没写完，市长办公室就派人把它拿走了。”<<He>>瞥了一眼空荡荡的展台。“牌子倒是给我留下了。”
+        “那条象牙项链上就镶着这样的石头。”<<He>>瞥了一眼空荡荡的展台。“你想看的话，说明牌我还留着。”
       <<else>>
         “湖里？蓝宝石？”<<He>>朝空展台看了一眼。“有首诗提到过一条项链。人人都记得上头的石头。再看见的话，留心瞧瞧是不是象牙。”<<He>>又拿起擦布。“站在岸上瞧就好。”
+      <</if>>
+      <<if $LifeSimulation.history_project.lake_sketch is 'labelled'>>
+        温特想起梅森那张草图。“才过一周，水位就低了整整一级，日期可没白标。下回在岸上看的时候，顺便数数还有几级露在水面上。”
       <</if>>
   <</language>><br><br>
 <</if>>

@@ -5,7 +5,6 @@ import type { TempleDutiesState } from './temple/duties';
 export interface TempleState {
   choir: TempleChoirState;
   duties: TempleDutiesState;
-  wraith_visit_day: number;
   necklace: {
     returned_once: boolean;
     retaken: number;
@@ -17,8 +16,5 @@ export interface TempleState {
     prepared: boolean;
     attempt_day: number;
     stage: string;
-    aftercare: string;
-    dream_choice: string;
-    confidants: string[];
   };
 }

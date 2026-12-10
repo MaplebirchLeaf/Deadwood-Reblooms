@@ -16,38 +16,34 @@
 <<else>>
   <<language>>
     <<option 'EN'>>
-      A radio crackles behind the desk. The dispatcher pins an address to a board, then slides a form towards you.
+      A radio crackles behind the desk. The dispatcher pins an address to a board.
       "Got a car? You keep four fifths of the fare. Use one of ours, and you keep a little over half. Tips are yours."
       A row of keys hangs below the board. One tag bears the number of a four-door saloon outside.
     <<option 'CN'>>
-      柜台后的无线电沙沙作响。调度员把一个地址钉到板上，随后向你推来一张表。
+      柜台后的无线电沙沙作响。调度员把一个地址钉到板上。
       “有车？车费留给你八成。开我们的车，就分给你五成半。小费归你。”
       板下挂着一排钥匙。其中一块牌子上的号码，和门外那辆四门轿车相同。
   <</language>><br><br>
   <<if !_taxi.state.registered>>
-    <<deadwood-reblooms-card 'Driver registration' '司机登记'>>
-      <<language>>
-        <<option 'EN'>>
-          The dispatcher needs your ID and full car licence. Registration and the radio cost <<printmoney _taxi.terms.registration>>.
-          The registration stays valid. You can collect a company car here or use your own saloon.
-        <<option 'CN'>>
-          调度员要核对你的身份证和正式汽车驾照。登记和无线电共需<<printmoney _taxi.terms.registration>>。
-          登记长期有效。你可以在这里领营运车，也可以开自己的轿车接单。
-      <</language>><br>
-      <<if _taxi.canRegister>>
-        <<icon 'transport/driver-registration.png'>><<lanLink ['Register (0:15)', '登记 (0:15)']>>
-          <<if maplebirch.get('Transport').taxi.register() and $passage is 'Deadwood Reblooms Transport Taxi'>>
-            <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-desk')>>
-          <</if>>
-        <</lanLink>>
-      <<elseif $id lte 0 or !$Transport.school.motor_vehicle.licensed>>
-        <span class='purple'><<lanSwitch 'Bring your ID and full car licence.' '带上身份证，并取得正式汽车驾照。'>></span>
-      <<elseif !_transport.canPay(_taxi.terms.registration)>>
-        <span class='purple'><<lanSwitch 'Registration and the radio cost ' '登记和无线电共需'>><<printmoney _taxi.terms.registration>><<lanSwitch '. Return when you can cover the fee.' '。备足费用后再来登记。'>></span>
-      <<else>>
-        <span class='purple'><<lanSwitch 'You cannot complete the registration at present.' '你现在还办不了登记。'>></span>
-      <</if>>
-    <</deadwood-reblooms-card>>
+    <<language>>
+      <<option 'EN'>>
+        The dispatcher slides a form towards you. "Registration and the radio are <<printmoney _taxi.terms.registration>>. Just the once."
+      <<option 'CN'>>
+        调度员推来一张表。“登记和无线电一共<<printmoney _taxi.terms.registration>>，付一次就行。”
+    <</language>><br>
+    <<if _taxi.canRegister>>
+      <<icon 'transport/driver-registration.png'>><<lanLink ['Register (0:15)', '登记 (0:15)']>>
+        <<if maplebirch.get('Transport').taxi.register() and $passage is 'Deadwood Reblooms Transport Taxi'>>
+          <<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-taxi-desk')>>
+        <</if>>
+      <</lanLink>>
+    <<elseif $id lte 0 or !$Transport.school.motor_vehicle.licensed>>
+      <span class='purple'><<lanSwitch 'Bring your ID and full car licence.' '带上身份证，并取得正式汽车驾照。'>></span>
+    <<elseif !_transport.canPay(_taxi.terms.registration)>>
+      <span class='purple'><<lanSwitch 'Return when you can cover the fee.' '备足费用后再来登记。'>></span>
+    <<else>>
+      <span class='purple'><<lanSwitch 'You cannot complete the registration at present.' '你现在还办不了登记。'>></span>
+    <</if>><br>
   <<elseif _taxi.active>>
     <<if (_taxi.fleet ?? _transport.state.vehicles.find(vehicle => vehicle.id === _taxi.state.shift.vehicle))?.point is 'harvest'>>
       <<icon 'transport/taxi.png'>><<lanLink ['Continue your shift', '继续接单']>>

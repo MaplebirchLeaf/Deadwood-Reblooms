@@ -3,7 +3,7 @@ import Achievements from './Achievements';
 import Windbreak from './BirdTower/Windbreak';
 import Module from './Module';
 import templates from './StateTemplates';
-import { BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
+import { BIRD_TOWER_FLIGHT_AGE, BIRD_TOWER_HINTS, BIRD_TOWER_MEALS, BIRD_TOWER_STAGES, type BirdTowerStage, type BirdTowerTrait, type BirdTowerState } from './constants/bird-tower';
 
 /** 随孩子记录保存的鹰崽成长字段。 */
 interface HawkDevelopment {
@@ -13,6 +13,7 @@ interface HawkDevelopment {
   activityDay?: number;
   activityHour?: number;
   stage?: BirdTowerStage;
+  adoptedDate?: number;
   trait?: BirdTowerTrait;
   fed_daily?: number;
   fed_total?: number;
@@ -129,7 +130,20 @@ class BirdTower extends Module {
 
   public get capacity(): number {
     const party = this.party.length;
-    return 3 + party + (party > 0 && this.state.seen.subadult === true && this.state.seen.immature === true ? 1 : 0);
+    return 3 + party + (party > 0 && this.falconer ? 1 : 0);
+  }
+
+  public get falconer(): boolean {
+    const seen = V.BirdTower?.seen;
+    return !!seen && (seen.adopted_hunt || (seen.subadult && seen.immature));
+  }
+
+  public get adoptee(): HawkChild | undefined {
+    const child: HawkChild | undefined = V.childRecords?.[V.orphanHawkChildId];
+    if (child?.species !== 'hawk' || child.bornDate == null) return;
+    const { adoptedDate, location } = child.development;
+    if (adoptedDate == null || (location !== 'tower' && location !== 'otherNest')) return;
+    if (adoptedDate - child.bornDate >= BIRD_TOWER_FLIGHT_AGE * TimeConstants.secondsPerDay) return child;
   }
 
   /** 按性格筛选本次随行队伍，写回共享的 _bird_candidate_ids 与 _length。 */
@@ -197,21 +211,21 @@ class BirdTower extends Module {
     return receipt.ids;
   }
 
-  public get canInvite(): boolean {
-    return !this.state.daily.hunt_ask && !Weather.bloodMoon && this.at('otherNest').some(child => child.development.activity !== 'hunting');
-  }
-
   /** 请求同行时选择当前可出发的小鹰，在外狩猎的鹰崽不参与。 */
   public startHunt(mode: 'invite' | 'moor' = 'invite'): number[] {
-    if (mode === 'invite' && !this.canInvite) return [];
+    if (mode === 'invite' && (this.state.daily.hunt_ask || Weather.bloodMoon)) return [];
     const ids = this.at('otherNest')
       .filter(child => child.development.activity !== 'hunting')
       .map(child => child.childId);
     if (!ids.length) return [];
+    const adoptee = mode === 'invite' && !this.falconer ? this.adoptee : undefined;
+    const reserved = adoptee ? ids.indexOf(adoptee.childId) : -1;
+    if (mode === 'invite' && reserved < 0 && !(V.rng <= 25)) return [];
     this.resetHunt();
     if (mode === 'invite') this.state.daily.hunt_ask = true;
     const total = Random.current.roll(1, ids.length);
-    for (let i = 0; i < total; i++) {
+    if (reserved >= 0) this.hunt.ids.push(ids.splice(reserved, 1)[0]);
+    for (let i = this.hunt.ids.length; i < total; i++) {
       const id = ids.splice(Random.current.roll(0, ids.length - 1), 1)[0];
       this.hunt.ids.push(id);
       if (mode === 'moor') {
@@ -221,6 +235,14 @@ class BirdTower extends Module {
       }
     }
     return this.hunt.ids;
+  }
+
+  public trainAdoptee(): HawkChild | undefined {
+    if (this.falconer || !(V.bird.hunts.lootAmount > 0) || V.replayScene || V.statFreeze || V.frozenValues) return;
+    const child = this.adoptee;
+    if (!child || !this.hunt.ids.includes(child.childId) || child.development.activity === 'hunting') return;
+    this.state.seen.adopted_hunt = true;
+    return child;
   }
 
   /** 回塔领取已结束的独自狩猎，领取后不会重复生成战利品。 */
@@ -338,7 +360,7 @@ class BirdTower extends Module {
    * 大体型、喂食充足偏向强势，小体型、长期饥饿偏向笨拙。
    */
   private assignTrait(child: HawkChild, days: number): void {
-    if (days < 65 || child.development.trait != null) return;
+    if (days < BIRD_TOWER_FLIGHT_AGE || child.development.trait != null) return;
     const fed = child.development.fed_total ?? 0;
     let roll = Random.current.unit();
     if (child.features.size === 'large') roll += 0.2;

@@ -1,11 +1,5 @@
 import type { Message } from '../Equipment/Phone/Messages';
 
-declare global {
-  interface Window {
-    whitneyHasFriendsOver(): boolean;
-  }
-}
-
 class Whitney {
   public constructor(readonly core: typeof maplebirch) {}
 

@@ -93,19 +93,13 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-field-roster'>>
-  <i class='lblue'><<lanSwitch `$Temple.duties.case.id is 'ritual' ? ['If you invite someone, arrange to meet at the shore.', '邀人同行时，约在湖岸见面。'] : ['If you invite someone, arrange to meet at the docks.', '邀人同行时，约在码头见面。']`>></i><br>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<set _roster_case to $Temple?.duties?.case>>
+  <<if !_dutySafe or !['crate', 'ritual'].includes(_roster_case?.id) or _roster_case.stage isnot 'field'
+      or (_roster_case.clues.includes('departed') and !_field_outing_expired)>><<exit>><</if>>
+  <i class='lblue'><<lanSwitch `_roster_case.id is 'ritual' ? ['If you invite someone, arrange to meet at the shore.', '邀人同行时，约在湖岸见面。'] : ['If you invite someone, arrange to meet at the docks.', '邀人同行时，约在码头见面。']`>></i><br>
   <<deadwood-reblooms-temple-field-invite 'Robin'>>
   <<deadwood-reblooms-temple-field-invite 'Sydney'>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-temple-field-quarters'>>
-  <<if maplebirch.get('Romance')?.robin.temple?.templeWork is 'quarters'>>
-    <<deadwood-reblooms-temple-field-invite 'Robin' 'temple'>>
-  <</if>>
-  <<sydneySchedule>>
-  <<if $sydney_templeWork is 'quarters'>>
-    <<deadwood-reblooms-temple-field-invite 'Sydney' 'temple'>>
-  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-field-companion-check'>>
@@ -210,16 +204,16 @@
   <<language>>
     <<option 'EN'>>
       <<if $Temple.duties.note is 'field-roots'>>
-        The monk lays the damp books on Jordan's desk. "We have them. The doorway is clear." Jordan does not even glance at the torn covers first; <<nnpc_his 'Jordan'>> eyes go straight to your face. "And you, <<sister>>? Were either of you hurt?" Only when you reassure <<nnpc_him 'Jordan'>> does <<nnpc_he 'Jordan'>> bow <<nnpc_his 'Jordan'>> head in gratitude. "Thank you, both of you. You did well."
+        Jordan makes sure neither of you needs a bandage before looking at the book. You show <<nnpc_him 'Jordan'>> where the copied seal splits. An attendant brings a rejected delivery slip from the new loading shed. It has the same split. “Ask them to leave that crate where it is,” Jordan says.
       <<else>>
-        Jordan listens quietly, <<nnpc_his 'Jordan'>> hands clasped until you mention the trapped worker. "And where are they now?" <<nnpc_he 'Jordan'>> asks at once. "Outside the warehouse, with the porter," you answer. Relief softens <<nnpc_his 'Jordan'>> brow. "Bless you, <<sister>>. The supplies can wait." <<nnpc_He 'Jordan'>> looks from your damp clothes to your hands. "Sit by the hearth a while. I'll send someone to bring them in."
+        “Is the worker safe?” Jordan asks. When you tell <<nnpc_him 'Jordan'>> the porter is with them, <<nnpc_he 'Jordan'>> reaches for the paper from the crate. “I recognise this prayer. Here's where it ought to end.” A thumb covers the invitation printed underneath. “Bring the worker here when they're ready. We need to ask who else was given one.”
       <</if>>
       <<if $temple_burden gte 1>><br><br>The burden you took from the statue is still with you. You rest your hands on the desk a moment before reaching for the book. Jordan waits. "There are others here who can help. You needn't carry everything yourself."<</if>>
     <<option 'CN'>>
       <<if $Temple.duties.note is 'field-roots'>>
-        修士把湿漉漉的账簿放在约旦桌上。“拿回来了。门口也清出来了。”约旦却先抬眼看着你们的脸。“你们呢，孩子？有没有伤到哪里？”听你们答过无恙，<<nnpc_he 'Jordan'>>才垂首致谢。“辛苦你们了。你们做得很好。”修士将账簿摊到炉火旁。
+        约旦先问你们要不要包扎，这才去看交货簿。你指给<<nnpc_him 'Jordan'>>看假印边上的裂口。侍从从新转运棚取来一张被退回的提货签，上面也有同样一道裂口。“叫他们把箱子留在原处。”约旦说。
       <<else>>
-        约旦合起双手听你讲完，一听到受困工人便立刻追问：“人如今在哪里？”“在仓库外，搬运工陪着。”你回答。约旦紧绷的眉眼松了下来。“主佑护你，孩子。物资还可以再等。”<<nnpc_His 'Jordan'>>目光从你湿透的衣角落到手上。“先去炉边坐一会儿，我让人去把他们接回来。”
+        “工人平安吗？”约旦先问。听你说搬运工在陪着，<<nnpc_he 'Jordan'>>才拿起从箱底带回的纸。“这段祷文我认得。原本到这里就该结束了。”<<nnpc_He 'Jordan'>>用拇指遮住下面那份请帖。“等工人缓过来，请对方来一趟。得问问还有谁收过这个。”
       <</if>>
       <<if $temple_burden gte 1>><br><br>从雕像那里接过的负担，仍压在你身上。你把手放在桌上，歇了一会儿，才伸手去拿簿子。约旦耐心地等着。“这里还有能帮忙的人。不必什么都自己担着。”<</if>>
   <</language>>
@@ -260,13 +254,13 @@
       <<if $Temple.duties.speaker is 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>Robin checks where you are standing before setting <<nnpc_his 'Robin'>> feet beside yours.<<elseif C.npc.Robin.dom gte 60>>Robin braces a foot against the dry beam and takes up the slack. "Ready?"<<else>>You and Robin brace your feet against the dry beam. "Now?" <<nnpc_he 'Robin'>> asks.<</if>> The rope tightens between you. Together you pull the worker onto the boards, and Robin helps the porter lead them outside. Something catches the loose end of the rope as you draw it back. You cut that length away.
       <<else>>
-        Sydney holds your copy beside the mark on the crate. The last stroke has been scratched through. You check the delivery note together while the porter holds the boards in place. Under the floor, a purple coil slides against the wood. Sydney moves the papers clear. "We have what we need from here."
+        Sydney turns the seal until the light catches the split. “The one on the slip had this too.” You hold one end of the crate while Sydney lifts the loose board. <<nnpc_He 'Sydney'>> pulls an invitation from the gap, stops at the first line of the prayer, then hands it to you.
       <</if>>
     <<option 'CN'>>
       <<if $Temple.duties.speaker is 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>罗宾看看你站的位置，才在你身旁站稳。<<elseif C.npc.Robin.dom gte 60>>罗宾将一只脚抵住干燥的横梁，收紧绳索。“准备好了吗？”<<else>>你和罗宾将脚抵住干燥的横梁。“现在？”<<nnpc_he 'Robin'>>问。<</if>>绳索在你们手中绷紧。你们一起将工人拉上木板，罗宾帮搬运工把人扶到外面。收回绳索时，松垂的末端被什么抓住了。你割掉了那一截。
       <<else>>
-        悉尼把你抄下的图样放在货箱标记旁。最后一道笔画被划断了。搬运工撑稳木板，你们一起核对运单。地板下面，紫色的触手贴着木头滑过。悉尼把纸挪开。“这里需要记的，已经记下了。”
+        悉尼把封泥迎着光转了转。“提货签那枚，也有这道裂口。”你扶住箱子一头，悉尼掀开松动的底板，从夹层里抽出一张请帖。<<nnpc_He 'Sydney'>>读到第一句祷词便停住了，随即把纸递给你。
       <</if>>
   <</language>><br><br>
   <<lanLink ['Continue the assignment', '继续处理委托'] 'Deadwood Reblooms Temple Field'>><</lanLink>><br>

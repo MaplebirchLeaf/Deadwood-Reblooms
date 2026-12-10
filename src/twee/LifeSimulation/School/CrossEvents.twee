@@ -1,0 +1,743 @@
+:: Deadwood Reblooms Life Simulation School Cross Events Widgets [widget]
+
+<<widget 'deadwood-reblooms-school-cross-check-whitney'>>
+  <<set _cross_whitney_ok to C.npc.Whitney.init is 1 and !['prison', 'pillory', 'dungeon'].includes(C.npc.Whitney.state)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-check-sydney'>>
+  <<run sydneySchedule()>>
+  <<set _cross_sydney_ok to C.npc.Sydney.init is 1 and !['prison', 'pillory', 'dungeon'].includes(C.npc.Sydney.state) and $daily.sydney?.punish isnot 1 and _sydney_location isnot 'late'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-check-robin'>>
+  <<set _cross_robin_ok to C.npc.Robin.init is 1 and !['prison', 'pillory', 'dungeon'].includes(C.npc.Robin.state) and !$robinmissing and $robin.timer.hurt is 0 and $Romance?.robin?.asylum?.status isnot 'admitted' and getRobinLocation() is 'school'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-check-kylar'>>
+  <<set _cross_kylar_area to getKylarLocation().area>>
+  <<set _cross_kylar_ok to C.npc.Kylar.init is 1 and !['prison', 'pillory', 'dungeon'].includes(C.npc.Kylar.state) and (Time.hour lt 9 or ['rear_courtyard', 'english', 'canteen', 'library', 'hallways'].includes(_cross_kylar_area))>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-hallways'>>
+  <<if Time.schoolDay and ['morning', 'lunch', 'afternoon'].includes($schoolstate) and $exposed lte 0 and !$combat and !$statFreeze and !$replayScene and !$nextPassage and !$nextPassageCheck>>
+    <<if ['prefect', 'president'].includes($LifeSimulation?.school?.role) and !$daily.school?.crossCouncilAuthority>>
+      <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Handle a quick corridor matter (0:05)', '顺手处理走廊里的小事 (0:05)'] 'Deadwood Reblooms School Cross Council'>><<set $phase to 0>><<pass 5>><</lanLink>><br>
+    <</if>>
+    <<if !$daily.school?.crossWhitneySydney>>
+      <<deadwood-reblooms-school-cross-check-whitney>>
+      <<deadwood-reblooms-school-cross-check-sydney>>
+      <<if _cross_whitney_ok and _cross_sydney_ok>>
+        <<ind>><<lanLink ['Watch Whitney and Sydney cross paths (0:05)', '看看惠特尼和悉尼迎面撞上 (0:05)'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $phase to 0>><<pass 5>><</lanLink>><br>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-canteen'>>
+  <<if Time.schoolDay and $schoolstate is 'lunch' and $exposed lte 0 and !$combat and !$statFreeze and !$replayScene and !$nextPassage and !$nextPassageCheck>>
+    <<if ['prefect', 'president'].includes($LifeSimulation?.school?.role) and !$daily.school?.crossCouncilAuthority>>
+      <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Step in at the canteen queue (0:05)', '出面照看食堂队伍 (0:05)'] 'Deadwood Reblooms School Cross Council'>><<set $phase to 1>><<pass 5>><</lanLink>><br>
+    <</if>>
+    <<if !$daily.school?.crossWhitneySydney>>
+      <<deadwood-reblooms-school-cross-check-whitney>>
+      <<deadwood-reblooms-school-cross-check-sydney>>
+      <<if _cross_whitney_ok and _cross_sydney_ok>>
+        <<ind>><<lanLink ['Watch Whitney and Sydney cross paths (0:05)', '看看惠特尼和悉尼迎面撞上 (0:05)'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $phase to 1>><<pass 5>><</lanLink>><br>
+      <</if>>
+    <</if>>
+    <<if !$daily.school?.crossRobinSydney>>
+      <<deadwood-reblooms-school-cross-check-robin>>
+      <<deadwood-reblooms-school-cross-check-sydney>>
+      <<if _cross_robin_ok and _cross_sydney_ok>>
+        <<ind>><<lanLink ['Greet Robin and Sydney at the side table (0:05)', '去侧桌和罗宾、悉尼打个招呼 (0:05)'] 'Deadwood Reblooms School Cross Robin Sydney'>><<pass 5>><</lanLink>><br>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-cross-courtyard'>>
+  <<if Time.schoolDay and ['morning', 'lunch', 'afternoon'].includes($schoolstate) and $exposed lte 0 and !$combat and !$statFreeze and !$replayScene and !$nextPassage and !$nextPassageCheck>>
+    <<if !$daily.school?.crossRobinKylar>>
+      <<deadwood-reblooms-school-cross-check-robin>>
+      <<deadwood-reblooms-school-cross-check-kylar>>
+      <<if _cross_robin_ok and _cross_kylar_ok>>
+        <<ind>><<lanLink ['Check on Robin and Kylar nearby (0:05)', '过去看看罗宾和凯拉尔 (0:05)'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $phase to 1>><<pass 5>><</lanLink>><br>
+      <</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms School Cross Whitney Sydney
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set $daily.school ??= {}, $daily.school.crossWhitneySydney to true>>
+<<if !$subphase>><<npc Whitney>><<npc Sydney>><</if>><<person1>>
+<<run statusCheck('Sydney')>>
+<<set _returnPassage to $phase is 1 ? 'Canteen' : 'Hallways'>>
+<<set _sydneyCorrupt to _sydneyStatus.includes('corrupt')>>
+<<set _sydneyPure to _sydneyStatus.includes('pure')>>
+<<set _whitneyDom to (C.npc.Whitney.dom ?? 0) gte 15>>
+<<set _whitneyLust to (C.npc.Whitney.lust ?? 0) gte 40>>
+<<set _isCouncil to ['prefect', 'president'].includes($LifeSimulation?.school?.role)>>
+<<set _isPresident to $LifeSimulation?.school?.role is 'president'>>
+
+<<if $subphase is 'defuse'>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $speech_attitude>>
+        <<case 'meek'>>
+          You offer a small, careful smile and gesture that there's plenty of room for everyone to pass. Whitney snorts and waves you off, while Sydney gives you a polite nod before slipping by.
+        <<case 'bratty'>>
+          You raise an eyebrow and tell them both to save the drama for detention. Whitney barks a dry laugh and lets Sydney through, muttering under <<person1>><<his>> breath, while Sydney shakes <<person2>><<his>> head with a faint smile.
+        <<default>>
+          You step in calmly and ask them to clear the aisle before a teacher walks past. Whitney clicks <<person1>><<his>> tongue and steps aside with a lazy shrug, and Sydney thanks you quietly before heading on.
+      <</switch>>
+    <<option 'CN'>>
+      <<switch $speech_attitude>>
+        <<case 'meek'>>
+          你小声打圆场，提醒大家走廊里其实还够侧身过去。惠特尼嗤了一声，挥挥手让开路，悉尼也礼貌地朝你点点头，抱着书走了过去。
+        <<case 'bratty'>>
+          你挑起眉，叫他们要闹去留堂室闹。惠特尼干笑一声，嘴里嘟囔着让开了步子，悉尼则带着一点无奈的笑意摇摇头，顺势走了过去。
+        <<default>>
+          你平静地走上前，提醒他们老师随时可能经过。惠特尼啧了一声，耸耸肩让到一旁，悉尼轻声向你道了谢，抱着东西继续往前走。
+      <</switch>>
+  <</language>>
+  <br><br>
+  <<stress -1>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'hook_arm'>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $sydneyromance is 1 and $whitneyromance isnot 1>>
+        You step right between them and boldly hook your arm around Sydney's, leaning your shoulder against <<person2>><<his>> chest while smiling up at Whitney. "Sorry, I'm borrowing <<him>>."
+        <br><br>
+        <<if _sydneyCorrupt>>
+          Sydney's arm curves naturally around your waist, <<his>> thumb brushing your hip in plain sight as <<he>> smirks at Whitney. Whitney's jaw tightens, <<person1>><<his>> eyes flashing with irritation before <<he>> scoffs and jerks <<his>> chin toward the door. "Get lost, then."
+        <<else>>
+          Sydney's breath catches, <<person2>><<his>> cheeks warming at your sudden closeness, yet <<he>> doesn't pull away. Whitney narrows <<person1>><<his>> eyes at the pair of you and clicks <<his>> tongue, kicking <<his>> foot off the wall to let you both pass.
+        <</if>>
+      <<else>>
+        You step right up to Whitney and boldly hook your arm through <<person1>><<his>>, pressing close enough that <<his>> shoulder brushes yours. "Come on, stop blocking the hall and walk with me instead."
+        <br><br>
+        <<if _whitneyLust or $whitneyromance is 1>>
+          Whitney's smirk turns sharp and heated as <<he>> looks down at you, <<his>> free hand catching your hip for a second before <<he>> waves Sydney off. "Lucky break for you, temple kid."
+        <<else>>
+          Whitney stiffens in surprise, then huffs a short laugh and lets you tug <<him>> a step back from the aisle.
+        <</if>>
+        <<if $sydneyromance is 1>>
+          <br><br>
+          Sydney watches your hand on Whitney's arm for a quiet beat, <<person2>><<his>> lips pressing into a thin line before <<he>> murmurs a polite thanks and slips past.
+        <<elseif _sydneyCorrupt>>
+          <br><br>
+          Sydney raises a brow at the display, a knowing smile tugging at <<person2>><<his>> mouth as <<he>> steps cleanly around you.
+        <</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if $sydneyromance is 1 and $whitneyromance isnot 1>>
+        你直接迈步插进两人中间，大胆地挽住悉尼的手臂，肩膀轻轻靠上<<person2>><<his>>胸口，朝惠特尼扬起下巴。“抱歉，人我先借走了。”
+        <br><br>
+        <<if _sydneyCorrupt>>
+          悉尼顺势伸手揽住你的腰，拇指当着众人的面轻轻摩挲了一下你的腰侧，朝惠特尼露出一丝挑衅的笑。惠特尼的下颌瞬间绷紧，眼神沉了下去，最终还是嗤了一声，冲走廊外抬了抬下巴。“滚吧。”
+        <<else>>
+          悉尼微微一怔，耳根很快泛红，却没有挣开你的手臂。惠特尼眯起眼睛打量着你们，烦躁地啧了一声，收回脚让开了通道。
+        <</if>>
+      <<else>>
+        你直接走上前，大胆地挽住惠特尼的手臂，贴近到能听见<<person1>><<his>>呼吸的距离。“行了，别堵在这儿了，陪我走走。”
+        <br><br>
+        <<if _whitneyLust or $whitneyromance is 1>>
+          惠特尼低头看你，嘴角那点嚣张的笑意顿时染上几分热度，另一只手顺势在你腰上捏了一把，这才挥手打发走悉尼。“算你走运，神殿的乖孩子。”
+        <<else>>
+          惠特尼明显愣了一下，随即哼笑一声，任由你拉着往后退了一步，把过道让了出来。
+        <</if>>
+        <<if $sydneyromance is 1>>
+          <br><br>
+          悉尼的目光在你挽着惠特尼的手上停了一瞬，<<person2>><<his>>唇角微微抿紧，低声道了句谢便侧身走过。
+        <<elseif _sydneyCorrupt>>
+          <br><br>
+          悉尼挑眉看了你们一眼，唇边浮起一点意味深长的浅笑，从容地绕了过去。
+        <</if>>
+      <</if>>
+  <</language>>
+  <br><br>
+  <<promiscuity2>><<arousal 200>><<stress -2>>
+  <<if $sydneyromance is 1 and $whitneyromance isnot 1>><<npcincr Sydney lust 2>><<glust 'Sydney'>><<else>><<npcincr Whitney lust 2>><<glust 'Whitney'>><</if>>
+  <<garousal>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'tease_show'>>
+  <<language>>
+    <<option 'EN'>>
+      Instead of arguing, you lean lazily against the locker beside them, tug your collar open just a fraction, and meet Whitney's eyes with a slow, deliberate smile. "If you're going to block the whole hallway, at least make it worth watching."
+      <br><br>
+      The chatter from Whitney's crew drops off immediately. Whitney's gaze dips to your throat before snapping back to your face, <<person1>><<his>> grin turning hungry. <<if _sydneyCorrupt>>Sydney lets out a quiet, amused breath and slips past while every eye is on you.<<else>>Sydney blinks, <<person2>><<his>> ears flushing pink as <<he>> hurries past before the crowd gets any thicker.<</if>>
+    <<option 'CN'>>
+      你没有急着劝架，而是懒散地斜靠在旁边的储物柜上，指尖故意把领口微微扯松了一点，抬眼看着惠特尼慢悠悠地笑了。“既然要把整条路都堵死，总得演点好看的吧。”
+      <br><br>
+      惠特尼身后的起哄声瞬间安静下来。惠特尼的视线顺着你的脖颈滑下去又抬起来，嘴角的笑意顿时多了几分侵略性。<<if _sydneyCorrupt>>悉尼低低轻笑了一声，趁着所有人的注意力都被你勾走，从容地抱着书溜了过去。<<else>>悉尼眨了眨眼，耳尖一下红透，趁着周围人还没围过来赶紧抱着书走了。<</if>>
+  <</language>>
+  <br><br>
+  <<exhibitionism2>><<arousal 200>><<npcincr Whitney lust 2>><<stress -1>><<glust 'Whitney'>><<garousal>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'council_rank'>>
+  <<set _prevStudent to $LifeSimulation.school.student_support>>
+  <<set _prevStaff to $LifeSimulation.school.staff_support>>
+  <<set _studentDelta to _isPresident ? 1 : 0>>
+  <<set $LifeSimulation.school.student_support to Math.clamp(_prevStudent + _studentDelta, 0, 100)>>
+  <<set $LifeSimulation.school.staff_support to Math.clamp(_prevStaff + 1, 0, 100)>>
+  <<set $LifeSimulation.school.feedback to [$LifeSimulation.school.student_support - _prevStudent, $LifeSimulation.school.staff_support - _prevStaff, 0]>>
+  <<language>>
+    <<option 'EN'>>
+      You step forward and let your <<if _isPresident>>student council president<<else>>prefect<</if>> standing speak for itself, telling Whitney's crew to clear the way before you log the obstruction. Whitney clicks <<person1>><<his>> tongue and glares, clearly reluctant to pick a fight with the office today, and steps aside. Sydney gives you a grateful nod before continuing on.
+    <<option 'CN'>>
+      你走上前，亮出自己<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的身份，平静地提醒惠特尼一伙人在被记名之前让开通道。惠特尼啧了一声，瞪了你一眼，显然不想今天跟学生会扯上麻烦，终究还是不情不愿地退到一旁。悉尼感激地朝你点点头，抱着书顺利走了过去。
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-life-simulation-school-feedback>>
+  <<control 3>><<stress -1>><<gcontrol>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'stand_firm'>>
+  <<language>>
+    <<option 'EN'>>
+      You step directly into the gap, plant your feet, and hold Whitney's stare without blinking. "Move, Whitney. Nobody's playing along today."
+      <br><br>
+      The hallway goes quiet for a second. <<if _whitneyDom>>Whitney's jaw sets, testing your nerve, before <<person1>><<he>> huffs and gives ground by half a step.<</if>> Sydney slips past behind your shoulder, <<person2>><<his>> voice low and steady as <<he>> thanks you.
+    <<option 'CN'>>
+      你直接站进两人之间的空当，脚下纹丝不动，迎着惠特尼的视线一眨不眨。“让开，惠特尼。今天没人陪你闹。”
+      <br><br>
+      走廊瞬间静了一秒。<<if _whitneyDom>>惠特尼咬紧牙关盯着你，像在试探你的底气，片刻后才哼了一声让开半步。<</if>>悉尼从你身后侧身走过，经过你肩旁时轻声道了句谢。
+  <</language>>
+  <br><br>
+  <<willpower 1>><<stress -1>><<gwillpower>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        Near the canteen serving counter, Whitney leans back against a table with <<his>> crew, blocking half the aisle. Sydney approaches with a neat stack of books tucked against <<person2>><<his>> chest, trying to slip past without spilling anything.
+      <<else>>
+        Halfway down the corridor, Whitney and <<his>> crew spread out across the lockers, forcing passing students onto the far wall. Sydney turns the corner with a folder of notes, stopping a pace short when Whitney steps into <<person2>><<his>> path.
+      <</if>>
+      <br><br>
+      <<if _whitneyDom>>
+        Whitney crowds forward with deliberate arrogance, pinning Sydney's path with a heavy hand on the nearest locker.
+      <<elseif _whitneyLust>>
+        Whitney leans in with a lazy, heated smirk, <<person1>><<his>> eyes raking over Sydney slowly as if looking for an excuse to toy with <<person2>><<him>>.
+      <</if>>
+      <<if _sydneyCorrupt>>
+        <<if _whitneyDom or _whitneyLust>> <</if>>Whitney taps the top book in Sydney's arms. "Still carrying half the library around, temple kid? Don't you ever get tired of pretending?"
+        <br><br>
+        Sydney doesn't flinch. <<person2>><<He>> tilts <<his>> head, a quiet, knowing smile curving <<his>> lips. "If you're that curious about what I read after hours, Whitney, you're welcome to ask. Just don't complain if it's more than you can handle."
+        <br><br>
+        A few of Whitney's friends snicker before catching Whitney's glare and swallowing it down. Whitney clicks <<person1>><<his>> tongue, clearly annoyed that the bait didn't land.
+      <<elseif _sydneyPure>>
+        <<if _whitneyDom or _whitneyLust>> <</if>>Whitney nudges the top book in Sydney's arms, nearly tipping the stack. "Watch where you're going, temple kid. Or are you too busy praying to see the rest of us?"
+        <br><br>
+        Sydney steadies the books and keeps <<person2>><<his>> voice gentle and even, though <<his>> knuckles whiten around the bindings. "I'm only trying to get through, Whitney. Blocking the way won't make Leighton look any kinder on your attendance."
+        <br><br>
+        Whitney scoffs, rolling <<person1>><<his>> eyes at the mention of the headteacher.
+      <<else>>
+        <<if _whitneyDom or _whitneyLust>> <</if>>Whitney flicks the corner of Sydney's folder. "In a rush, temple kid?"
+        <br><br>
+        Sydney keeps <<person2>><<his>> chin level and <<his>> tone measured. "I just need to pass, Whitney. Let's not hold up the hall."
+      <</if>>
+      <br><br>
+      <<if $whitneyromance is 1 and $sydneyromance is 1>>
+        Both of them spot you at the same moment. Whitney's smirk sharpens into something possessive as <<person1>><<he>> hooks a thumb toward you. "Look who's watching. Come on, tell the goody-two-shoes whose side you're on." Sydney steps a half-pace closer to you instead, <<person2>><<his>> eyes steady on yours with quiet, unmistakable claim.
+      <<elseif $whitneyromance is 1>>
+        Whitney catches sight of you and drapes an arm lazily over the nearest chair back, <<person1>><<his>> gaze possessive as <<he>> smirks. "There you are. Tell <<person2>><<him>> the aisle's taken."
+      <<elseif $sydneyromance is 1>>
+        Sydney spots you and <<person2>><<his>> shoulders ease a fraction. <<He>> steps around Whitney's reach to stand closer to you, while Whitney narrows <<person1>><<his>> eyes at the two of you with a sour scowl.
+      <<else>>
+        Both of them notice you standing nearby.
+      <</if>>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        在食堂打饭台附近，惠特尼带着跟班懒散地靠在桌边，占了半条过道。悉尼怀里抱着一叠整齐的书走过来，正想侧身绕过去。
+      <<else>>
+        在走廊中段，惠特尼和跟班们横在储物柜前，把路过的学生都挤到了墙边。悉尼抱着一叠笔记转过弯，见惠特尼故意跨前一步挡住去路，便在一步外停了下来。
+      <</if>>
+      <br><br>
+      <<if _whitneyDom>>
+        惠特尼带着惯常的霸道往前逼近半步，一只手重重撑在旁边的储物柜上，把路堵得严严实实。
+      <<elseif _whitneyLust>>
+        惠特尼斜倚着身子，唇角挂着懒散又带着几分燥意的坏笑，目光慢悠悠地在悉尼身上打转。
+      <</if>>
+      <<if _sydneyCorrupt>>
+        惠特尼伸手敲了敲悉尼怀里最上面那本书。“还整天抱着半个图书馆到处跑呢，神殿的乖孩子？装模作样不累吗？”
+        <br><br>
+        悉尼没有退缩。<<person2>><<He>>偏了偏头，唇边浮起一点心照不宣的浅笑。“你要是真这么好奇我课后看些什么，惠特尼，大可以直接问。只是别到时候自己招架不住。”
+        <br><br>
+        惠特尼身后的几个跟班差点笑出声，被惠特尼一瞪才赶紧憋回去。惠特尼烦躁地啧了一声，显然没料到这一套完全没奏效。
+      <<elseif _sydneyPure>>
+        惠特尼抬手碰了碰悉尼怀里最上面那本书，差点把整叠书撞歪。“走路长点眼，神殿的乖孩子。还是说你光顾着祷告，看不见前面有人？”
+        <br><br>
+        悉尼稳住书本，声音依然温和平静，只是指节把书脊攥得发白。“我只是想过去，惠特尼。堵在路中间，礼顿也不会对你的出勤手下留情。”
+        <br><br>
+        听到校长的名字，惠特尼嗤笑一声，不耐烦地翻了个白眼。
+      <<else>>
+        惠特尼弹了一下悉尼手里的文件夹边角。“赶时间啊，神殿的乖孩子？”
+        <br><br>
+        悉尼神色平静，语气不卑不亢。“我只是要过去，惠特尼，别堵着路了。”
+      <</if>>
+      <br><br>
+      <<if $whitneyromance is 1 and $sydneyromance is 1>>
+        两人几乎同时注意到了你。惠特尼挑起眉梢，眼神里带着明显的占有欲，朝你扬了扬下巴。“哟，正主来了。说说看，你站哪边？”悉尼却往你这边走近了半步，目光安静地落在你身上，寸步不让地等着你表态。
+      <<elseif $whitneyromance is 1>>
+        惠特尼看见你，懒洋洋地把胳膊搭在旁边的椅背上，眼神带着宣示主权般的笃定。“可算来了。告诉<<person2>><<him>>，这条道今天有人占了。”
+      <<elseif $sydneyromance is 1>>
+        悉尼看见你后，紧绷的肩膀松了半分。<<person2>><<He>>绕开惠特尼站到你身边，惠特尼则沉下脸眯起眼睛，在你们俩之间来回打量。
+      <<else>>
+        两人都注意到了站在旁边的你。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<ind>><<lanLink ['Step in to smooth things over', '出面打圆场'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $subphase to 'defuse'>><</lanLink>><br>
+  <<if hasSexStat('promiscuity', 2)>>
+    <<loveicon>><<lanLink `[$sydneyromance is 1 and $whitneyromance isnot 1 ? 'Boldly hook your arm around Sydney' : 'Boldly hook your arm around Whitney', $sydneyromance is 1 and $whitneyromance isnot 1 ? '大胆挽住悉尼的手臂' : '大胆挽住惠特尼的手臂']` 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $subphase to 'hook_arm'>><</lanLink>><<promiscuous2>><br>
+  <</if>>
+  <<if hasSexStat('exhibitionism', 2)>>
+    <<brothelicon>><<lanLink ['Turn their eyes onto you instead', '故意把所有人的目光引到自己身上'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $subphase to 'tease_show'>><</lanLink>><<exhibitionist2>><br>
+  <</if>>
+  <<if _isCouncil>>
+    <<if _isPresident>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Use your council standing to clear the way', '亮出学生会身份让他们散开'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $subphase to 'council_rank'>><</lanLink>><br>
+  <</if>>
+  <<if currentSkillValue('willpower') gte 300>>
+    <<ind>><<lanLink ['Hold Whitney\'s gaze and refuse to budge', '迎着惠特尼的视线寸步不让'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $subphase to 'stand_firm'>><</lanLink>><<gwillpower>><br>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms School Cross Robin Kylar
+<<set $outside to ($phase is 1 ? 1 : 0), $location to ($phase is 1 ? 'school_rear_courtyard' : 'school')>><<schooleffects>><<effects>>
+<<set $daily.school ??= {}, $daily.school.crossRobinKylar to true>>
+<<if !$subphase>><<npc Robin>><<npc Kylar>><</if>><<person1>>
+<<set _returnPassage to $phase is 1 ? 'School Rear Courtyard' : 'Hallways'>>
+<<set _robinTrauma to (C.npc.Robin.trauma ?? 0) gte 40>>
+<<set _robinConfident to (C.npc.Robin.dom ?? 0) gte 15 and !_robinTrauma>>
+<<set _kylarJealous to (C.npc.Kylar.rage ?? 0) gte 50>>
+<<set _kylarConfessed to $kylarSeen?.includes('saidLove')>>
+<<set _isCouncil to ['prefect', 'president'].includes($LifeSimulation?.school?.role)>>
+<<set _isPresident to $LifeSimulation?.school?.role is 'president'>>
+
+<<if $subphase is 'friendly'>>
+  <<language>>
+    <<option 'EN'>>
+      You crouch down to hand Robin the last stray sheet and chat easily for a moment, giving Kylar room to slip away without feeling cornered.
+      <<if _robinTrauma>>
+        Robin lets out a small breath of relief and hugs the folder close, thanking you quietly.
+      <<elseif _robinConfident>>
+        Robin smiles warmly, tucking the bundle neatly under <<person1>><<his>> arm before waving Kylar off.
+      <<else>>
+        Robin thanks you with a gentle smile while Kylar tucks the sketchbook into <<person2>><<his>> bag and slips down the path.
+      <</if>>
+    <<option 'CN'>>
+      你弯腰帮罗宾捡起最后一张散落的纸，随口聊了两句，顺势给凯拉尔留出脱身的空档。
+      <<if _robinTrauma>>
+        罗宾轻轻舒了口气，把文件夹抱在怀里，低声向你道了谢。
+      <<elseif _robinConfident>>
+        罗宾笑着把讲义夹好在臂弯里，大方地向你道谢，又朝凯拉尔挥了挥手。
+      <<else>>
+        罗宾温声向你道谢，凯拉尔也趁势把素描本收进书包，快步走开了。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<stress -2>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'distract_kylar'>>
+  <<set $seductiondifficulty to (_kylarJealous ? 450 : 250)>>
+  <<silently>><<seductioncheck>><</silently>>
+  <<set _seduceOk to $seductionrating gte $seductionrequired>>
+  <<language>>
+    <<option 'EN'>>
+      You step over to Kylar instead of lingering beside Robin, leaning in just close enough to brush <<person2>><<his>> sleeve and lower your voice. "You've been guarding that sketchbook all morning. Won't you let me see what you drew later?"
+      <br><br>
+      <<if _seduceOk>>
+        Kylar's jealous glare falters the instant your attention lands squarely on <<him>>. <<His>> ears burn bright red, <<his>> grip on the sketchbook loosening as <<he>> stammers softly, "O-only if it's just the two of us." Behind you, Robin blinks in mild surprise, then smiles and finishes packing up <<person1>><<his>> bag in peace.
+      <<else>>
+        Kylar stiffens, <<person2>><<his>> eyes darting between your face and Robin's hand before <<he>> mutters a tight, guarded "Maybe later" and hugs the book closer. Even so, drawing <<his>> focus buys Robin enough breathing room to gather <<person1>><<his>> things and head off.
+      <</if>>
+    <<option 'CN'>>
+      你没有在罗宾身边多留，而是径直走到凯拉尔身旁，微微倾身贴近，指尖轻擦过<<person2>><<his>>袖口，压低声音开口。“这本素描抱了一早上了，晚点只给我一个人看看好不好？”
+      <br><br>
+      <<if _seduceOk>>
+        你的注意力一落到<<him>>身上，凯拉尔眼底那点紧绷的嫉妒立刻散了大半。<<His>>耳尖瞬间红透，抓着素描本的手指也松了些，小声结巴着答道：“只、只有我们两个人的时候才行。”身后的罗宾略微怔了一下，随即笑着把东西收进书包里。
+      <<else>>
+        凯拉尔身子微微一僵，视线在你和罗宾之间飞快扫了一圈，才闷声挤出一句“以后再说”，把素描本抱得更紧。不过被你这么一岔开，罗宾总算安稳地收拾好了讲义。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<seductionskilluse>>
+  <<if _seduceOk>>
+    <<npcincr Kylar rage -5>><<npcincr Kylar lust 2>><<arousal 150>><<lkrage>><<glust 'Kylar'>><<garousal>>
+  <<else>>
+    <<npcincr Kylar rage -1>><<lkrage>>
+  <</if>>
+  <<stress -1>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'sleight'>>
+  <<language>>
+    <<option 'EN'>>
+      Before the stray pencil can roll under Kylar's heel, you catch it cleanly in one flick of your wrist, scoop the loose worksheet into Robin's folder, and toss a casual comment about a teacher approaching down the hall. Kylar's head snaps toward the corner at once, giving Robin a smooth opening to step back with everything in order.
+    <<option 'CN'>>
+      赶在铅笔滚到凯拉尔鞋底前，你手腕一翻稳稳截住，顺手把那张活页纸夹进罗宾的文件夹里，同时轻声提醒那边似乎有老师走过。凯拉尔立刻转头望向拐角，罗宾也趁机麻利地收好东西退开一步。
+  <</language>>
+  <br><br>
+  <<skulduggery 2>><<stress -2>><<gskulduggery>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<elseif $subphase is 'council_cover'>>
+  <<language>>
+    <<option 'EN'>>
+      You tap your <<if _isPresident>>council president<<else>>prefect<</if>> schedule and tell Robin you need <<person1>><<him>> for a quick check on the noticeboard. Robin catches the cue immediately and nods, while Kylar watches quietly from the wall without interfering.
+    <<option 'CN'>>
+      你借口自己<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的值勤安排，顺势招呼罗宾过去帮忙核对一下告示栏。罗宾立刻会意点头，凯拉尔站在墙边安静看着，没有再出声打扰。
+  <</language>>
+  <br><br>
+  <<control 2>><<stress -1>><<gcontrol>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        Near the rear courtyard steps, Robin is kneeling to gather a few loose worksheets that slipped from <<his>> bag. A few feet away by the wall, Kylar sits with an open sketchbook balanced on <<person2>><<his>> knees.
+      <<else>>
+        Near the end of the locker row, Robin is sorting through a bundle of handouts while Kylar lingers by the corner, clutching a worn sketchbook against <<person2>><<his>> chest.
+      <</if>>
+      <br><br>
+      <<if $kylarSeen?.includes('sketch') or C.npc.Kylar.love gte 20>>
+        Robin spots a pencil rolling toward Kylar's shoes and picks it up with a gentle smile. "Here, I think this fell out of your sleeve." Kylar snaps the sketchbook shut before Robin can glance at the page, muttering something about smudged charcoal as <<person2>><<he>> takes the pencil back.
+      <<else>>
+        Robin picks up a stray eraser near Kylar's shoes and holds it out. "Is this yours?" Kylar shrinks back half a step, hugging the sketchbook tighter before quickly taking the eraser with a stiff nod.
+      <</if>>
+      <<if _robinTrauma>>
+        Robin flinches slightly at the sharp snap of the cover, hurrying to apologize in case <<person1>><<he>> startled Kylar.
+      <<elseif _robinConfident>>
+        Robin doesn't seem rattled at all, smiling warmly to put Kylar at ease.
+      <</if>>
+      <br><br>
+      <<if $robinromance is 1>>
+        As soon as Robin sees you walking over, <<person1>><<his>> face brightens. <<He>> steps right up beside you and slips <<his>> fingers lightly against yours. <<if _robinTrauma>>"I'm glad you're here," <<he>> whispers, leaning close for reassurance.<<else>>"Hey! We were just sorting things out."<</if>>
+        <br><br>
+        <<if _kylarJealous>>
+          Kylar's eyes lock straight onto your joined hands, dark with raw jealousy. <<person2>><<He>> crushes the sketchbook against <<his>> ribs until <<his>> knuckles turn white<<if _kylarConfessed>>, <<his>> stare burning with the memory of what <<he>> already confessed to you<</if>>, barely holding <<himself>> back from stepping between the two of you.
+        <<else>>
+          Kylar glances at your hands, <<person2>><<his>> shoulders tightening slightly<<if _kylarConfessed>> as <<he>> remembers <<his>> confession to you<</if>>, before <<he>> drops <<his>> gaze to <<his>> shoes and tucks <<his>> pencil away.
+        <</if>>
+      <<else>>
+        Robin waves you over with a warm smile. "Hey, just in time. Kylar was about to head off, too."
+        <<if _kylarJealous>>
+          Kylar's gaze sharpens on you and Robin standing side by side, <<person2>><<his>> fingers digging into the spine of <<his>> sketchbook as jealousy flickers across <<his>> face before <<he>> forces <<himself>> to look away.
+        <<elseif _kylarConfessed>>
+          Kylar lingers a beat longer than usual, peeking up at you from behind <<person2>><<his>> fringe as if hoping you'll walk over to <<him>> instead of staying with Robin.
+        <<else>>
+          Kylar peeks up at you from behind <<person2>><<his>> fringe, offering a small, hesitant wave before slipping the sketchbook into <<his>> bag.
+        <</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        在后院台阶旁，罗宾正蹲在地上收拾从书包里滑出来的几张活页纸。几步外的墙根边，凯拉尔正抱着摊开的素描本坐在那里。
+      <<else>>
+        在储物柜尽头，罗宾正低头整理一叠讲义，凯拉尔则靠在拐角处，把一本有些旧的素描本紧抱在胸口。
+      <</if>>
+      <br><br>
+      <<if $kylarSeen?.includes('sketch') or C.npc.Kylar.love gte 20>>
+        罗宾看见一支铅笔滚到凯拉尔鞋边，便弯腰捡起来，笑着递过去。“给，好像是你袖口掉出来的。”凯拉尔在罗宾看清画页前啪地合上素描本，小声嘀咕着炭笔蹭脏了纸，飞快接回了铅笔。
+      <<else>>
+        罗宾捡起掉在凯拉尔脚边的一块橡皮，伸手递过去。“这是你的吗？”凯拉尔往后缩了半步，把素描本抱得更紧，过了两秒才僵硬地点点头，飞快把橡皮收了回去。
+      <</if>>
+      <<if _robinTrauma>>
+        听到合上书本的脆响，罗宾微微缩了一下肩膀，连忙小声道歉，生怕吓到了凯拉尔。
+      <<elseif _robinConfident>>
+        罗宾却神色从容，依然温和地笑了笑，好让凯拉尔别那么紧张。
+      <</if>>
+      <br><br>
+      <<if $robinromance is 1>>
+        罗宾一看见你走近，眼睛立刻亮了起来。<<person1>><<He>>自然地站到你身旁，指尖轻轻碰了碰你的手。<<if _robinTrauma>>“你来得正好，”<<he>>小声说着，往你身边靠了靠。<<else>>“你来啦，我刚把东西收好。”<</if>>
+        <br><br>
+        <<if _kylarJealous>>
+          凯拉尔的视线死死钉在你们相触的手上，眼底翻涌着掩饰不住的嫉妒。<<person2>><<He>>把素描本往怀里死命按紧，指节泛白<<if _kylarConfessed>>，目光里还带着想起自己曾向你告白过的不甘<</if>>，几乎是强忍着才没有直接挤到你们中间。
+        <<else>>
+          凯拉尔瞥了你们的手一眼，肩膀微微一紧<<if _kylarConfessed>>，像是想起了自己曾对你吐露的心意<</if>>，随即还是垂下视线盯着鞋尖，局促地把铅笔收进包里。
+        <</if>>
+      <<else>>
+        罗宾笑着朝你招招手。“来得正好，凯拉尔也正准备走呢。”
+        <<if _kylarJealous>>
+          凯拉尔的目光在你和罗宾并肩站着的身影上停住，手指攥紧了素描本的书脊，脸上掠过一丝压抑的嫉妒，随后才勉强移开视线。
+        <<elseif _kylarConfessed>>
+          凯拉尔比平时多停留了一秒，从刘海后飞快抬头看着你，像是在等你的视线从罗宾身上挪到<<person2>><<him>>这里。
+        <<else>>
+          凯拉尔从刘海后飞快抬头看了你一眼，有些迟疑地朝你小小挥了下手，随后把素描本塞回书包里。
+        <</if>>
+      <</if>>
+  <</language>>
+  <br><br>
+  <<ind>><<lanLink ['Help Robin wrap up and let Kylar slip away', '帮罗宾收好东西，顺势给凯拉尔留出空档'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $subphase to 'friendly'>><</lanLink>><br>
+  <<if $robinromance is 1 or _kylarConfessed or currentSkillValue('seduction') gte 200>>
+    <<loveicon>><<lanLink ['Lean close to Kylar to draw away that jealous stare', '凑近凯拉尔，悄悄把那份嫉妒的注意力引开'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $subphase to 'distract_kylar'>><</lanLink>> | <span class='lewd'><<lanSwitch 'Seduction' '诱惑'>></span><br>
+  <</if>>
+  <<if currentSkillValue('skulduggery') gte 200>>
+    <<crimeicon>><<lanLink ['Snatch the stray items smoothly and redirect Kylar', '利落接住掉落的文具，顺势岔开凯拉尔的视线'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $subphase to 'sleight'>><</lanLink>><<gskulduggery>><br>
+  <</if>>
+  <<if _isCouncil>>
+    <<if _isPresident>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Call Robin away for a quick council errand', '借口学生会事务把罗宾叫走'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $subphase to 'council_cover'>><</lanLink>><br>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms School Cross Robin Sydney
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set $daily.school ??= {}, $daily.school.crossRobinSydney to true>>
+<<if !$subphase>><<npc Robin>><<npc Sydney>><</if>><<person1>>
+<<run statusCheck('Sydney')>>
+<<set _sydneyCorrupt to _sydneyStatus.includes('corrupt')>>
+<<set _sydneyPure to _sydneyStatus.includes('pure')>>
+<<set _robinTrauma to (C.npc.Robin.trauma ?? 0) gte 40>>
+<<set _robinConfident to (C.npc.Robin.dom ?? 0) gte 15 and !_robinTrauma>>
+
+<<if $subphase is 'study'>>
+  <<language>>
+    <<option 'EN'>>
+      You pull up a chair and trade notes with both of them for a few quiet minutes over the hum of the lunchroom.
+      <<if _robinTrauma>>
+        With you beside <<person1>><<him>>, Robin's shoulders gradually relax as the three of you untangle the hardest lines together.
+      <<elseif _robinConfident>>
+        Robin beams and shares a neat trick <<person1>><<he>> found for memorizing the dates, earning an approving nod from Sydney.
+      <</if>>
+    <<option 'CN'>>
+      你拉过椅子坐下，在食堂低低的喧闹声里，和他们一起安静地对照了几分钟笔记。
+      <<if _robinTrauma>>
+        有你在身旁陪着，罗宾紧绷的肩膀慢慢松了下来，跟着你们一起把最绕的几段理顺了。
+      <<elseif _robinConfident>>
+        罗宾笑着分享了一个自己整理的记忆小窍门，连悉尼都赞许地点了点头。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<englishskill 1>><<stress -2>><<genglish>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
+<<elseif $subphase is 'table_tease'>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $sydneyromance is 1 and $robinromance isnot 1>>
+        You slide onto the bench beside Sydney, leaning close enough over the textbook that your thigh presses deliberately against <<person2>><<his>> under the table while your fingers brush <<his>> wrist on the page.
+        <br><br>
+        <<if _sydneyCorrupt>>
+          Sydney doesn't miss a beat. <<His>> hand shifts beneath yours to trace your palm out of sight, <<his>> voice staying impeccably steady as <<he>> reads the next line aloud for Robin.
+        <<else>>
+          Sydney's breath hitches softly, <<person2>><<his>> ears turning pink as <<he>> keeps <<his>> eyes glued to the page so Robin won't notice why <<he>> suddenly lost <<his>> place.
+        <</if>>
+      <<else>>
+        You slide in close beside Robin and lean over <<person1>><<his>> shoulder to point at a paragraph, letting your knee press warmly against <<his>> under the table and your breath brush <<his>> ear.
+        <br><br>
+        Robin's cheeks flush pink at once, <<his>> fingers curling slightly around the pen as <<he>> glances quickly across at Sydney before leaning subtly back into your warmth.
+        <<if $sydneyromance is 1>>
+          <br><br>
+          Across the table, Sydney notices the angle of your shoulders. <<if _sydneyCorrupt>>A faint, knowing smile touches <<person2>><<his>> lips as <<he>> taps <<his>> ruler lightly against the margin, reminding you <<he>> is right there too.<<else>>Sydney blinks and lowers <<person2>><<his>> eyes back to <<his>> tea, a soft blush rising along <<his>> neck.<</if>>
+        <</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if $sydneyromance is 1 and $robinromance isnot 1>>
+        你挨着悉尼坐下，假装凑过去看书页，桌下的大腿却故意贴紧<<person2>><<his>>腿侧，指尖也顺着书页边缘轻轻蹭过<<his>>的手腕。
+        <br><br>
+        <<if _sydneyCorrupt>>
+          悉尼神色丝毫不变，借着书本的遮挡反手轻挠了一下你的掌心，嘴里却依然一本正经地给罗宾念着下一行重点。
+        <<else>>
+          悉尼的呼吸轻轻一滞，耳根悄悄泛红，死死盯着书页才没让对面的罗宾看出<<person2>><<he>>突然读漏了行。
+        <</if>>
+      <<else>>
+        你紧挨着罗宾坐下，凑近<<person1>><<his>>肩头指着书页上的段落，桌下的膝盖却温热地贴住<<his>>腿侧，说话时的气息轻轻擦过<<his>>耳廓。
+        <br><br>
+        罗宾的脸颊立刻泛起一层薄红，握着笔的手指微微收紧，飞快瞥了眼对面的悉尼后，才悄悄往你这边靠回了一点。
+        <<if $sydneyromance is 1>>
+          <br><br>
+          桌对面的悉尼看出了你们凑得太近。<<if _sydneyCorrupt>><<person2>><<He>>唇角勾起一点心照不宣的浅笑，拿尺子轻轻敲了敲书边，像是在提醒你别忘了<<he>>也在这里。<<else>>悉尼眨了眨眼，垂下视线去端水杯，脖颈上也悄悄染上一点红意。<</if>>
+        <</if>>
+      <</if>>
+  <</language>>
+  <br><br>
+  <<promiscuity2>><<arousal 250>>
+  <<if $sydneyromance is 1 and $robinromance isnot 1>><<npcincr Sydney lust 1>><<glust 'Sydney'>><<else>><<npcincr Robin lust 1>><<glust 'Robin'>><</if>>
+  <<garousal>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
+<<elseif $subphase is 'willpower_focus'>>
+  <<language>>
+    <<option 'EN'>>
+      You block out the chatter around the lunchroom completely and walk Robin through the trickiest section line by line, keeping your own focus steady until it clicks. Robin lets out a bright, relieved sigh, and Sydney gives you an admiring look across the table.
+    <<option 'CN'>>
+      你把食堂周围的嘈杂完全隔绝在外，沉下心逐字逐句陪罗宾梳理最难的那一段，直到<<person1>><<he>>彻底弄明白。罗宾长舒一口气露出亮堂的笑容，对面的悉尼也赞许地朝你点了点头。
+  <</language>>
+  <br><br>
+  <<willpower 1>><<npcincr Robin love 1>><<stress -2>><<gwillpower>><<glove 'Robin'>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
+<<elseif $subphase is 'skulduggery_notes'>>
+  <<language>>
+    <<option 'EN'>>
+      Without anyone at the neighboring tables noticing, you slip a neatly folded summary sheet out of your cuff and slide it straight under Robin's open notebook. Robin blinks at the clean outline, then hides a grateful grin as <<if _sydneyCorrupt>>Sydney catches the sleight of hand and smirks approvingly<<else>>Sydney glances down with mild surprise before keeping quiet<</if>>.
+    <<option 'CN'>>
+      趁着邻桌没人注意，你从袖口顺出一张叠得方正的重点摘要，悄无声息地滑进罗宾摊开的笔记本底下。罗宾看着那页工整的提纲微微一愣，随即悄悄弯起嘴角，<<if _sydneyCorrupt>>悉尼把你的小动作尽收眼底，唇边露出一丝赞许的坏笑<<else>>悉尼略带惊讶地看了一眼，却默契地没有声张<</if>>。
+  <</language>>
+  <br><br>
+  <<skulduggery 2>><<npcincr Robin love 1>><<gskulduggery>><<glove 'Robin'>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      At a quiet side table in the canteen, Robin is comparing two pages of notes while Sydney sits across from <<him>>, neatly underlining a passage with a ruler.
+      <br><br>
+      <<if _robinTrauma>>
+        Robin rubs <<person1>><<his>> temples quietly, looking worn out as <<he>> tries to keep the dates straight.
+      <<elseif _robinConfident>>
+        Robin looks steady and bright today, chatting easily as <<person1>><<he>> lines up the margins with <<his>> pen.
+      <</if>>
+      <<if _sydneyCorrupt>>
+        <<if _robinTrauma or _robinConfident>> <</if>>"I still don't get how you remember all those dates," Robin sighs, leaning <<his>> chin on one hand. Sydney smiles faintly and slides a marked page across the table. "You only need the ones Leighton likes to test. The rest is just decoration."
+      <<elseif _sydneyPure>>
+        <<if _robinTrauma or _robinConfident>> <</if>>"Thanks for lending me these, Sydney," Robin says warmly, careful not to crease the margin. Sydney shakes <<person2>><<his>> head with an earnest smile. "Anytime, Robin. Just make sure you get some lunch before the bell rings."
+      <<else>>
+        <<if _robinTrauma or _robinConfident>> <</if>>"Thanks for sharing your notes, Sydney," Robin says with a grateful smile. Sydney nods calmly and points out the next heading with <<person2>><<his>> ruler.
+      <</if>>
+      <br><br>
+      <<if $templePromised is 'Sydney'>>
+        When you step up to the table, Sydney's fingers brush the promise pendant resting at <<person2>><<his>> collarbone, <<his>> gaze softening with quiet certainty as <<he>> makes room for you.
+        <<if $robinromance is 1>>
+          Robin catches the gesture and smiles softly, still patting the bench beside <<person1>><<him>> so you can sit close.
+        <</if>>
+      <<elseif $templePromised is 'Robin'>>
+        When you walk up, Robin's face lights up with quiet, steady pride, <<person1>><<his>> hand reaching naturally for yours as <<he>> leans against your shoulder. Sydney glances at the bond between you with a <<if _sydneyCorrupt>>faint, knowing smile<<else>>gentle, respectful nod<</if>>.
+      <<elseif $robinromance is 1 and $sydneyromance is 1>>
+        When you walk up, both of them look up at once. Robin pats the bench beside <<person1>><<him>> while Sydney nudges <<person2>><<his>> tea aside to make room for you at the table, the two exchanging a brief, quiet glance before smiling back at you.
+      <<elseif $robinromance is 1>>
+        Robin's smile widens when <<person1>><<he>> sees you, immediately scooting over to make space beside <<him>>. Sydney politely gathers <<person2>><<his>> books a little closer to leave you both room.
+      <<elseif $sydneyromance is 1>>
+        Sydney's eyes soften as you approach, and <<person2>><<he>> quietly pushes a spare chair out for you while Robin waves happily from across the table.
+      <<else>>
+        They both greet you warmly, waving you over to join them at the table.
+      <</if>>
+    <<option 'CN'>>
+      在食堂靠边的一张安静桌子旁，罗宾正对照着两页笔记，悉尼则坐在对面，拿着尺子工整地在书页上划着重点。
+      <br><br>
+      <<if _robinTrauma>>
+        罗宾有些疲惫地轻轻揉了揉太阳穴，生怕自己把年份记混。
+      <<elseif _robinConfident>>
+        罗宾今天神色从容又亮堂，一边拿笔对齐页边，一边轻松自如地和悉尼聊着。
+      <</if>>
+      <<if _sydneyCorrupt>>
+        “我还是不明白你怎么记得住这么多年份，”罗宾托着下巴叹了口气。悉尼唇角微弯，把标好记号的那一页推过去。“只记礼顿爱考的那几处就够了，其余的不过是凑数。”
+      <<elseif _sydneyPure>>
+        “谢谢你把笔记借给我，悉尼，”罗宾温和地说着，生怕把页角折皱。悉尼认真地摇摇头笑了笑。“随时都可以，罗宾。不过趁着还没打铃，还是先吃点午饭吧。”
+      <<else>>
+        “谢谢你的笔记，悉尼，”罗宾感激地笑了笑。悉尼平静地点头，用尺子点出下一行小标题。
+      <</if>>
+      <br><br>
+      <<if $templePromised is 'Sydney'>>
+        你走近桌边时，悉尼的手指轻轻碰了碰胸前的誓约吊坠，眼神带着笃定而温和的暖意，顺手给你让出位置。
+        <<if $robinromance is 1>>
+          罗宾注意到那个小动作，只是柔和地笑了笑，依然拍着身旁的空位让你挨着<<person1>><<him>>坐下。
+        <</if>>
+      <<elseif $templePromised is 'Robin'>>
+        你刚走过去，罗宾眼里便浮起踏实又温柔的笑意，自然地伸手牵住你，肩膀轻轻靠了过来。悉尼望了你们一眼，带着<<if _sydneyCorrupt>>一点心照不宣的浅笑<<else>>温和而尊重的微笑<</if>>微微颔首。
+      <<elseif $robinromance is 1 and $sydneyromance is 1>>
+        你走近时，两人都抬起头。罗宾拍了拍身旁的空位，悉尼也顺手把水杯往里挪了挪给你腾出地方，两人飞快对视了一眼，又同时朝你笑起来。
+      <<elseif $robinromance is 1>>
+        罗宾一看见你，笑意立刻更深了，连忙往旁边挪出位置。悉尼也体贴地把书往自己这边收了收，给你们留出空档。
+      <<elseif $sydneyromance is 1>>
+        悉尼看见你走近，神色柔和下来，安静地替你拉出一张空椅子，对面的罗宾也高兴地朝你挥了挥手。
+      <<else>>
+        两人都热情地和你打了招呼，示意你过去一起坐。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<ind>><<lanLink ['Sit down and trade notes together', '坐下来一起对照笔记'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $subphase to 'study'>><</lanLink>><br>
+  <<if hasSexStat('promiscuity', 2)>>
+    <<loveicon>><<lanLink `[$sydneyromance is 1 and $robinromance isnot 1 ? 'Press close to Sydney under the table' : 'Tease Robin subtly under the table', $sydneyromance is 1 and $robinromance isnot 1 ? '在桌下悄悄贴近悉尼撩拨' : '在桌下悄悄贴近罗宾撩拨']` 'Deadwood Reblooms School Cross Robin Sydney'>><<set $subphase to 'table_tease'>><</lanLink>><<promiscuous2>><br>
+  <</if>>
+  <<if currentSkillValue('willpower') gte 250>>
+    <<ind>><<lanLink ['Focus sharply and walk Robin through the hard part', '沉下心帮罗宾彻底理清难点'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $subphase to 'willpower_focus'>><</lanLink>><<gwillpower>><br>
+  <</if>>
+  <<if currentSkillValue('skulduggery') gte 200>>
+    <<crimeicon>><<lanLink ['Slip a folded summary sheet under Robin\'s notebook', '悄悄把重点摘要塞进罗宾的笔记本下'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $subphase to 'skulduggery_notes'>><</lanLink>><<gskulduggery>><br>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms School Cross Council
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set $daily.school ??= {}, $daily.school.crossCouncilAuthority to true>>
+<<set _returnPassage to $phase is 1 ? 'Canteen' : 'Hallways'>>
+<<set _isPresident to $LifeSimulation.school.role is 'president'>>
+
+<<if $subphase is 1>>
+  <<set _prevStudent to $LifeSimulation.school.student_support>>
+  <<set $LifeSimulation.school.student_support to Math.clamp(_prevStudent + 1, 0, 100)>>
+  <<set $LifeSimulation.school.feedback to [$LifeSimulation.school.student_support - _prevStudent, 0, 0]>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        You step beside the queue and sort out the tray mix-up calmly, reminding everyone to keep the doorway clear. A few younger students nod in relief, and the line starts moving smoothly again.
+      <<else>>
+        You help the flustered student gather the scattered papers and point the onlookers toward class. A passing teacher notices and offers an approving nod as the corridor clears.
+      <</if>>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        你走到队伍旁，冷静地帮着理顺了混在一起的餐盘，顺便提醒大家别堵住门口。几个低年级学生松了口气，队伍很快又顺畅地往前动了起来。
+      <<else>>
+        你蹲下来帮手忙脚乱的学生收好散落的纸张，又示意围观的人先去教室。路过的老师看见走廊很快恢复通畅，赞许地朝你点了点头。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-life-simulation-school-feedback>>
+  <<status 1>><<gcool>><<stress -1>><<lstress>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><</lanLink>>
+<<elseif $subphase is 2>>
+  <<set _studentDelta to _isPresident ? 0 : -1>>
+  <<set _prevStudent to $LifeSimulation.school.student_support>>
+  <<set _prevStaff to $LifeSimulation.school.staff_support>>
+  <<set $LifeSimulation.school.student_support to Math.clamp(_prevStudent + _studentDelta, 0, 100)>>
+  <<set $LifeSimulation.school.staff_support to Math.clamp(_prevStaff + 1, 0, 100)>>
+  <<set $LifeSimulation.school.feedback to [$LifeSimulation.school.student_support - _prevStudent, $LifeSimulation.school.staff_support - _prevStaff, 0]>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        You tap the counter and tell the loud group at the front to step back in line. At the sight of your <<if _isPresident>>council president<<else>>prefect<</if>> standing, they exchange a glance and quiet down without arguing.
+      <<else>>
+        You tell the loitering students to move along before names go into the register. Recognizing your <<if _isPresident>>council president<<else>>prefect<</if>> authority, they clear the corridor within seconds.
+      <</if>>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        你轻轻敲了敲台面，让挤在最前面起哄的几个人退回队伍里。看到你身上<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的威信，他们交换了个眼神，没再争辩便乖乖照做了。
+      <<else>>
+        你直接开口让堵在路边的人散开，免得被记进值勤簿。认出你<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的身份后，几个人几秒钟内就让出了整条走廊。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<deadwood-reblooms-life-simulation-school-feedback>>
+  <<control 5>><<gcontrol>><br><br>
+  <<unset $subphase>>
+  <<lanLink ['Continue', '继续'] _returnPassage>><</lanLink>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $phase is 1>>
+        Two students at the front of the canteen queue are arguing over a misplaced tray while the line stalls behind them. Several people glance toward you, clearly recognizing your <<if _isPresident>>position as student council president<<else>>prefect badge<</if>>.
+      <<else>>
+        A small knot of students has stalled near the lockers over a spilled folder, drawing a few curious stares. As you walk up, nearby students step back slightly in deference to your <<if _isPresident>>standing as student council president<<else>>prefect badge<</if>>, and a passing member of staff pauses to see how you handle it.
+      <</if>>
+    <<option 'CN'>>
+      <<if $phase is 1>>
+        食堂队伍最前面有两个学生因为拿错餐盘争执起来，后面排着的长队顿时卡住。好几个人朝你望过来，显然认出了你<<if _isPresident>>学生会长的身份<<else>>胸前的风纪委员徽章<</if>>。
+      <<else>>
+        储物柜旁有几个学生因为弄撒了文件夹堵在过道里，引来不少视线。你刚走近，周围的人便下意识让开半步，显然顾忌着你<<if _isPresident>>学生会长的身份<<else>>胸前的风纪委员徽章<</if>>，路过的教职工也停下脚步看了过来。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<ind>><<lanLink ['Smooth things over gently', '温和地帮忙调解'] 'Deadwood Reblooms School Cross Council'>><<set $subphase to 1>><</lanLink>><br>
+  <<ind>><<lanLink ['Pull rank and settle it fast', '亮出身份直接压住场面'] 'Deadwood Reblooms School Cross Council'>><<set $subphase to 2>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Leave them to it', '不去插手'] _returnPassage>><</lanLink>>
+<</if>>

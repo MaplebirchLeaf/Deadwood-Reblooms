@@ -14,13 +14,13 @@ Once Robin joins, talk at the long table in the shared quarters and use the chan
 
 | Time                              | Plans                                                                                     |
 | --------------------------------- | ----------------------------------------------------------------------------------------- |
-| School-free weekdays, 09:00–16:00 | Garden or hall in the morning, cleaning the quarters from 13:00                           |
-| 17:00–19:45                       | Invite Robin to the temple from home                                                      |
-| Sunday 11:00–13:00                | Helps with mass (prepare together before 11:30)                                           |
+| School-free weekdays, 09:00–16:00 | When at the temple, garden or hall in the morning and quarters from 13:00                 |
+| 17:00–19:45                       | Invite Robin to the temple from home if there's time before the next commitment           |
+| Sunday 10:00–14:00                | Stays at the temple and helps with mass from 11:00 to 13:00                               |
 | Saturday 21:00 to Sunday 07:00    | After passing the shared vigil, stays overnight in the quarters (cohabiting returns home) |
 | Sunday night to Monday morning    | May attend the Trial of Anguish until passing                                             |
 
-Also invite Robin from home on school-free weekdays **<span class="blue">09:00–15:45</span>** (tutoring and shop evening shifts continue, while temple duties take priority during school-free daytime). Ask the quarters attendant if Robin is missing.
+Check the note on Robin's door, send a text, or ask the quarters attendant. If Robin has opened the drinks shop, some days will be spent there.
 
 **Work, prayer, and daily time together**
 
@@ -47,10 +47,10 @@ Also invite Robin from home on school-free weekdays **<span class="blue">09:00�
 
 **Confounded Vow**
 
-A second promise with Robin and Sydney first requires three discoveries: the bishop's full account of Kylar's parents, the Underground Compound ending with the gaoler and witch together, and the vision beneath the lake. You also need:
+- After becoming a monk or nun, compare the marked folio in the temple scriptorium. You can find it with **10 Calligraphy** or after giving a truthful report on the lime kiln. **400 History** and **300 English** let you compare the dates and wording more quickly.
+- Select both Robin and Sydney as love interests, have one existing vow, and reach **<span class="gold">Promiscuity 6</span>**. All three of you must meet the temple's chastity requirement and have dealt with any purification or chastity fittings. Robin must be a temple member with at least **80 love** and Sydney must be corrupt with at least **125 love**. The partner you promised first, and anyone who is not your primary love interest, needs **20 more love** than their usual minimum before they will agree. If you promised Robin first, Sydney must have completed the corrupt rite.
+- Show the note to each partner wherever you normally have a chance to speak in private. Either can hear it first. A prior visit to the ruins, the exhibition dive, Mason's explained sketch, or returning the ivory necklace all suffice to find the way. A first survey is done in daylight, and **400 Skulduggery** saves ten minutes.
+- Meet on the shore on a **<span class="blue">blood moon night</span>**, with open water and nobody else around. Tell them why you want to alter your original vow before diving. Both must agree independently, with at least **60 lust** each, before you go down to the threshold of the old sanctuary. **400 Seduction** gives you another way to say what you want.
+- You can leave together if anything stirs in the water. Diving anyway may start the Ivory Wraith's original pursuit. Watch how much air you have left. With **500 Willpower** or **Unyielding Will**, you can wait for the echoes to pass before answering, giving up time to ease the pressure. Completing the vow opens <span class="pink">three-person monthly checks</span>.
 
-- **<span class="gold">Promiscuity 6</span>**, romance with both, exactly one existing promise, intact vows, and no unfinished purification or <span class="purple">chastity fittings</span>.
-- Temple-member Robin with **<span class="gold">80+ love and 40 to <80 trauma</span>**, and corrupt Sydney with **<span class="gold">125+ love</span>** (plus Sydney's corrupt rite if you promised Robin first).
-- Private talks with each companion, a daylight survey of the lake ruin, and a **3-day** wait after the latest talk or survey.
-
-Meet at the lake on a **<span class="blue">blood moon, 21:00–23:00</span>** (unfrozen, dry, good condition). Investigate the stone first, wait **3 days** for their decisions (or try same-night Skulduggery persuasion), and complete the rite with **<span class="gold">60+ lust</span>** each to begin <span class="pink">three-person monthly checks and daytime meetups</span>.
+If you live with both companions, you can ask them to stay in the sitting room. Each gives their own answer.

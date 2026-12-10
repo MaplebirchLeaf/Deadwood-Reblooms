@@ -1,54 +1,64 @@
 import type RobinTemple from '../Temple';
 import type { SecretPromiseState } from '../../../constants/romance/robin/temple';
 
-/** 亵渎仪式属于异教仪式路线，庄园见闻与湖底调查共同提供线索。 */
-export default class SecretPromise {
-  public readonly difficulty = { promise: 700, danger: 900 } as const;
+type Partner = 'Robin' | 'Sydney';
+const bond = { Robin: 80, Sydney: 125 };
 
+export default class SecretPromise {
   constructor(private readonly temple: RobinTemple) {}
 
   public get state(): SecretPromiseState {
     return this.temple.state.secret;
   }
 
-  /** 不屈意志抵抗耳液操控，不免除仪式代价或幽灵追猎。 */
+  /** 不屈意志抵抗耳液操控，不免除仪式代价或怨灵追猎。 */
   public get unyielding(): boolean {
     return this.temple.core.get('Breakthroughs')?.unlocked('willpower') ?? false;
   }
 
+  public get steady(): boolean {
+    return this.unyielding || currentSkillValue('willpower') >= 500;
+  }
+
+  public get first(): Partner | '' {
+    if (V.templePromised === 'Sydney' && !this.temple.state.temple_promised) return 'Sydney';
+    return !V.templePromised && this.temple.state.temple_promised === 'Robin' ? 'Robin' : '';
+  }
+
   public get known(): boolean {
-    // 检查本局亲历的主教揭密，不使用跨存档的成就解锁状态。
-    return Boolean(V.hcEndings?.includes('S') && V.wraithPrison?.vision && V.kylar_manor_secret === 3);
+    return this.state.folio || this.state.stage !== 'none';
   }
 
-  public get settled(): boolean {
-    return this.state.witness_day >= 0 && Time.days >= this.state.witness_day + 3;
+  public get canRead(): boolean {
+    return (
+      !this.known &&
+      V.passage === 'Temple Scriptorium' &&
+      ['monk', 'priest'].includes(V.temple_rank) &&
+      this.safe &&
+      !V.combat &&
+      !V.possessed &&
+      (V.temple_calligraphy >= 10 || V.Temple?.duties.rewards.includes('ritual') === true)
+    );
   }
 
-  /** 参考罗宾原版主动亲密分支，欲望只约束参与仪式，不约束初次调查。 */
-  public get wants(): Readonly<Record<'Robin' | 'Sydney', boolean>> {
-    return { Robin: C.npc.Robin.lust >= 60, Sydney: C.npc.Sydney.lust >= 60 };
+  private get safe(): boolean {
+    return !(V.replayScene || V.statFreeze || V.frozenValues || V.nextPassage || V.nextPassageCheck || V.eventforced);
   }
 
-  /** 沿用原版日程与交谈地点，谈完返回当前地点，不固定在午休图书馆。 */
-  public get sydneyMeeting(): { available: boolean; passage: string } {
-    const places: Record<string, [string, string]> = {
-      school: ['library', 'School Library'],
-      temple: ['temple', 'Temple'],
-      adult_shop: ['shop', 'Adult Shop']
-    };
-    const [location, passage] = places[V.location] ?? ['', 'Temple'];
-    return {
-      available:
-        Boolean(location) &&
-        T.sydney_location === location &&
-        (V.location !== 'school' || V.bus === 'schoollibrary') &&
-        (V.location !== 'temple' || !['sleep', 'mass', 'anguish'].includes(V.sydney_templeWork)) &&
-        V.combat !== 1 &&
-        this.state.stage === 'research' &&
-        this.state.sydney_day < 0,
-      passage
-    };
+  private get prepared(): boolean {
+    return this.knowsRoute && this.state.robin_day >= 0 && this.state.sydney_day >= 0;
+  }
+
+  public objection(name: Partner): 'bond' | 'jealousy' | '' {
+    const { love } = C.npc[name];
+    if (!window.isLoveInterest(name) || love < bond[name]) return 'bond';
+    // 沿用原版的恋人位置和好感。已立誓或未放在首位的一方更在意自己的位置。
+    return (this.first === name || V.loveInterest.primary !== name) && love < bond[name] + 20 ? 'jealousy' : '';
+  }
+
+  /** 欲望约束当场参与。曾经答应赴约，仍须等两人当面同意下水。 */
+  public get wants(): Readonly<Record<Partner, boolean>> {
+    return { Robin: !this.objection('Robin') && C.npc.Robin.lust >= 60, Sydney: !this.objection('Sydney') && C.npc.Sydney.lust >= 60 };
   }
 
   /** 检查实际器具，不以讨论过拆除或完成过承诺代替当前状态。 */
@@ -58,20 +68,17 @@ export default class SecretPromise {
   }
 
   public get eligible(): boolean {
-    const first = V.templePromised === 'Sydney' && !this.temple.state.temple_promised ? 'Sydney' : !V.templePromised && this.temple.state.temple_promised === 'Robin' ? 'Robin' : '';
+    const first = this.first;
     return Boolean(
       first &&
       (!this.state.first || this.state.first === first) &&
       this.known &&
       this.temple.member &&
       this.temple.available &&
+      this.temple.core.get('Romance')?.sydney.available &&
       this.unfitted &&
       V.robinromance === 1 &&
       V.sydneyromance === 1 &&
-      C.npc.Robin.love >= 80 &&
-      // 混乱誓约要求罗宾持续处于高创伤。自信不限制这条路线。
-      C.npc.Robin.trauma >= 40 &&
-      C.npc.Sydney.love >= 125 &&
       // 对齐 sydneyStatusCheck 的堕落分支，纯洁与中立悉尼都不会接受。
       C.npc.Sydney.purity < 50 &&
       C.npc.Sydney.corruption >= 10 &&
@@ -85,15 +92,45 @@ export default class SecretPromise {
       // 只有走到淫乱 6 的 PC 才会把罗宾与悉尼带进这场亵渎仪式。
       hasSexStat('promiscuity', 6) &&
       !this.temple.state.punish &&
+      this.safe &&
       !V.possessed
     );
   }
 
-  /** 追猎、幽灵的敌意和失去子嗣的报复都会阻止出行。 */
+  /** 已有追猎走原版流程，怨灵的警戒只在玩家继续接近时结算。 */
   public get threatened(): boolean {
+    return Boolean(V.possessed || V.wraith?.hunt > 0 || V.foresthunt > 0);
+  }
+
+  public get watched(): boolean {
+    const wraith = V.wraith;
     return Boolean(
-      V.possessed || V.wraith?.hunt > 0 || V.foresthunt > 0 || V.wraith?.state === 'haunt' || V.wraith?.offspring === 'dead' || (C.npc['Ivory Wraith']?.lust ?? 0) >= 20 || (V.wraith?.timer ?? 0) >= 10
+      wraith?.state &&
+      !V.wraithSkip &&
+      npcCanHunt('Ivory Wraith') &&
+      (wraith.state === 'haunt' || ['dead', 'sold'].includes(wraith.offspring) || V.wraithAngerCooldown > 0 || wraith.timer >= 10 || C.npc['Ivory Wraith'].lust >= 20)
     );
+  }
+
+  public get knowsRoute(): boolean {
+    const exhibition = V.LifeSimulation?.history_project;
+    const { State } = this.temple.core.SugarCube;
+    return (
+      this.state.survey_day >= 0 ||
+      (exhibition?.ruin ?? 0) > 0 ||
+      exhibition?.lake_sketch === 'explained' ||
+      exhibition?.lake_sketch === 'labelled' ||
+      Boolean(V.Temple?.necklace?.returned_once || V.lakeRuin?.rune || V.lakeRuin?.key === 2) ||
+      ['Lake Ruin', 'Lake Ruin Deep', 'Lake Ruin Plinth'].some(passage => State.hasPlayed(passage))
+    );
+  }
+
+  public get surveyOpen(): boolean {
+    return this.eligible && this.state.stage === 'research' && !this.knowsRoute && Time.dayState === 'day' && !Weather.isFrozen('lake') && !this.threatened && !V.combat;
+  }
+
+  public get surveyMinutes(): number {
+    return currentSkillValue('skulduggery') >= 400 ? 20 : 30;
   }
 
   public get ready(): boolean {
@@ -104,25 +141,18 @@ export default class SecretPromise {
       V.stress < V.stressmax - 40 &&
       V.pain < 50 &&
       V.tiredness < 1500 &&
-      s.prepared &&
-      s.survey_day >= 0 &&
-      s.robin_day >= 0 &&
-      s.sydney_day >= 0 &&
-      (s.witness_day < 0
-        ? Time.days >= Math.max(s.robin_day, s.sydney_day, s.survey_day) + 3
-        : this.settled && s.robin_day >= s.witness_day + 3 && s.sydney_day >= s.witness_day + 3 && this.wants.Robin && this.wants.Sydney) &&
+      this.prepared &&
+      !V.combat &&
       Time.isBloodMoon() &&
-      Time.hour >= 21 &&
-      Time.hour < 23 &&
+      Time.isBloodMoon(new DateTime(Time.date).addMinutes(10)) &&
       !Weather.isFrozen('lake') &&
-      Weather.precipitation !== 'rain' &&
       !V.laketeenspresent &&
       !this.threatened &&
       s.night !== Time.days
     );
   }
 
-  /** 首次仪式的第二位尚未登记，只在已同意的双人战斗中保留三份完整誓言。 */
+  /** 首次仪式尚未改写誓约，只在已同意的双人互动中保留其贞洁判定。 */
   public get protectsRiteVows(): boolean {
     const s = this.state;
     return Boolean(
@@ -146,95 +176,85 @@ export default class SecretPromise {
       ['travelling', 'decision', 'ritual'].includes(this.state.stage) &&
       // 原版 Time.days 在 07:00 递增，午夜后的同行仍属于出发时的同一游戏日。
       this.state.night === Time.days &&
-      ((Time.hour >= 21 && Time.isBloodMoon()) || Time.hour < 5) &&
+      Time.isBloodMoon() &&
       this.eligible &&
-      // 开始前重新确认欲望，仪式已经开始后，正常消耗欲望不撤销先前的回答。
-      (this.state.stage !== 'ritual' || this.state.rite_active || (this.wants.Robin && this.wants.Sydney)) &&
-      (this.state.stage === 'decision' || (this.state.prepared && this.state.robin_day >= 0 && this.state.sydney_day >= 0)) &&
+      this.prepared &&
       V.stress < V.stressmax - 12 &&
       V.pain < 50 &&
       V.tiredness < 1500 &&
       !Weather.isFrozen('lake') &&
-      Weather.precipitation !== 'rain' &&
       !this.threatened
     );
   }
 
-  public begin(): boolean {
-    if (this.state.stage !== 'none' || !this.eligible) return false;
-    this.state.first = V.templePromised === 'Sydney' ? 'Sydney' : 'Robin';
-    this.state.stage = 'research';
-    return true;
+  /** 只在实际在场的普通会面中提起誓约。 */
+  public canAsk(name: Partner): boolean {
+    const day = name === 'Robin' ? this.state.robin_day : this.state.sydney_day;
+    if (day >= 0 || V.combat || !this.eligible || !['none', 'research'].includes(this.state.stage)) return false;
+    if (name === 'Robin') {
+      if (this.temple.canTalk) return true;
+      return V.location === 'temple' && V.exposed <= 0 && (this.temple.canPray || Boolean(this.temple.templeWork));
+    }
+    if (V.location === 'deadwood_home') {
+      const estate = this.temple.core.get('Finance')?.realEstate;
+      return Boolean(estate?.current && estate.household.common.some(resident => resident.id === 'Sydney') && estate.life.free('Sydney', 0));
+    }
+    if (V.location === 'sirris_estate') return T.sydney_at_estate === true;
+    if (V.location === 'temple') return T.sydney_location === 'temple' && !['sleep', 'mass', 'anguish'].includes(V.sydney_templeWork);
+    return (V.location === 'school' && V.bus === 'schoollibrary' && T.sydney_location === 'library') || (V.location === 'adult_shop' && T.sydney_location === 'shop');
   }
 
-  public agree(name: 'Robin' | 'Sydney'): boolean {
-    if (!this.eligible || this.state.stage !== 'research' || (this.state.witness_day >= 0 && (!this.settled || !this.wants[name]))) return false;
+  public agree(name: Partner): boolean {
+    if (!this.canAsk(name) || this.objection(name)) return false;
+    const state = this.state;
+    if (state.stage === 'none') {
+      state.first = this.first;
+      state.stage = 'research';
+    }
     const key = name === 'Robin' ? 'robin_day' : 'sydney_day';
-    if (this.state[key] >= 0) return false;
-    this.state[key] = Time.days;
+    state[key] = Time.days;
+    // 当面答应后留在当前房间。存档需保留这次确认。
+    const entry = this.temple.core.SugarCube.State.current?.variables;
+    const saved = (entry?.Romance as typeof V.Romance | undefined)?.robin.temple.secret;
+    if (saved) Object.assign(saved, { first: state.first, stage: state.stage, [key]: state[key] });
     return true;
   }
 
   public survey(): boolean {
-    if (!this.eligible || this.state.stage !== 'research' || this.state.survey_day >= 0 || Time.dayState !== 'day' || Weather.isFrozen('lake') || this.threatened) return false;
+    if (!this.surveyOpen) return false;
     this.state.survey_day = Time.days;
-    return true;
-  }
-
-  public prepare(): boolean {
-    if (!this.eligible || this.state.survey_day < 0 || this.state.robin_day < 0 || this.state.sydney_day < 0 || this.state.stage !== 'research' || (this.state.witness_day >= 0 && !this.settled))
-      return false;
-    this.state.prepared = true;
     return true;
   }
 
   public depart(): boolean {
     if (!this.ready) return false;
     this.state.stage = 'travelling';
+    if (this.state.survey_day < 0) this.state.survey_day = Time.days;
     this.state.night = Time.days;
+    this.state.witness_day = -1;
     this.state.trial = '';
     return true;
   }
 
   public enter(): boolean {
-    if (!this.active || !this.wants.Robin || !this.wants.Sydney) return false;
-    if (this.state.stage === 'decision') {
-      if (!this.state.appeal || !this.state.persuaded) return false;
-      this.state.robin_day = this.state.sydney_day = Time.days;
-      this.state.prepared = true;
-    } else if (this.state.stage !== 'travelling' || !this.settled || this.state.robin_day < this.state.witness_day + 3 || this.state.sydney_day < this.state.witness_day + 3) return false;
+    if (this.state.stage !== 'decision' || !this.active || !this.wants.Robin || !this.wants.Sydney) return false;
     this.state.stage = 'ritual';
     this.state.rite_round = 0;
     return true;
   }
 
-  public witness(stay = false): boolean {
-    if (!this.active || this.state.stage !== 'travelling' || this.state.witness_day >= 0) return false;
-    this.state.witness_day = Time.days;
-    this.state.stage = stay ? 'decision' : 'research';
-    // 调查的同意不能替代仪式的同意，当晚继续也要听到两人的新回答。
-    this.state.robin_day = this.state.sydney_day = -1;
-    this.state.prepared = false;
-    this.state.appeal = '';
-    this.state.persuaded = false;
+  public discuss(): boolean {
+    if (!this.active || this.state.stage !== 'travelling') return false;
+    this.state.stage = 'decision';
     return true;
   }
 
-  /** 结果来自原版诡术宏，模块只记录本次话术与结果。 */
-  public urge(appeal: 'promise' | 'danger', passed: boolean): boolean {
-    if (this.state.stage !== 'decision' || !this.active || this.state.appeal || !['promise', 'danger'].includes(appeal)) return false;
-    this.state.appeal = appeal;
-    this.state.persuaded = passed;
-    return true;
-  }
-
-  public get rushed(): boolean {
-    return Boolean(this.state.appeal && this.state.persuaded && [this.state.night, this.state.night + 1].includes(this.state.witness_day));
-  }
-
-  /** 两人被误导，以为退出会招来危险，实际通道仍然开放。 */
-  public get cornered(): boolean {
-    return this.rushed && this.state.appeal === 'danger';
+  public cancel(): void {
+    const s = this.state;
+    if (!['travelling', 'decision', 'ritual'].includes(s.stage)) return;
+    s.stage = 'research';
+    s.trial = '';
+    this.closeRite();
   }
 
   public choose(choice: 'burden' | 'exit'): boolean {
@@ -254,20 +274,12 @@ export default class SecretPromise {
     if (!this.state.rite_active) return false;
     this.state.rite_active = false;
     this.state.rite_stage = 0;
-    // rite_round 保留：岸上的「再陪一会儿」要接着往下数，不退回第一轮。
     return true;
   }
 
   public finish(): boolean {
-    if (
-      !this.active ||
-      this.state.witness_day < 0 ||
-      this.state.robin_day < this.state.witness_day ||
-      this.state.sydney_day < this.state.witness_day ||
-      this.state.stage !== 'ritual' ||
-      this.state.trial !== 'exit'
-    )
-      return false;
+    const { witness_day, stage, trial } = this.state;
+    if (!this.active || witness_day < 0 || stage !== 'ritual' || !['exit', 'steady'].includes(trial) || this.objection('Robin') || this.objection('Sydney')) return false;
     this.temple.state.dual_promise = true;
     this.temple.state.temple_promised = 'Robin';
     this.temple.state.stage = 'promised';

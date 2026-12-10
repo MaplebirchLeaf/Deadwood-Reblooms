@@ -10,7 +10,8 @@ Expands Robin's stall upgrades, Danube Street tutoring, drinks shop partnership,
 **Tutoring and preparing the drinks shop**
 
 - **Tutoring**: After upgrading at least one stall, check the orphanage hall notice after school and discuss it in Robin's room (needs **<span class="gold">45 confidence</span>**). Held on **<span class="blue">Danube Street</span>** on term Tuesdays and Thursdays **<span class="blue">17:30–18:30</span>** (Fridays added after **6** lessons).
-- **DoLX shifts**: Ocean Breeze shifts take priority over tutoring. The note on Robin's door tells you where they went. Only completed lessons count towards the weekly tutoring pay.
+- **Where to find Robin**: Once Robin has joined the temple and opened the drinks shop, Robin divides school-free weekdays between the two. Check the note on the door or send a text to find out where Robin is that day.
+- **DoLX shifts**: Ocean Breeze shifts take priority over tutoring, so Robin works at most one of these jobs on a given day. Tutoring pay is based on completed lessons.
 - **Player 2 Robin 1.0.0**: When Robin is employed as a server or cook at the Ocean Breeze, that mod's café branch takes over the entrance to Gwylan's balcony. It also changes Robin's door notes, when you can help at both stalls, and how wages and rent are handled. The café branch takes priority in either load order.
 - **Shop unlock**: Max both stalls, **check the ledger with Robin**, then discuss the shop in the room (needs **<span class="gold">60 affection</span>**). Arrange a same-day meeting on a non-school day when Robin is free, then visit the town hall or vacant Cliff Street shop.
 - **Town hall and loans**: Open **<span class="blue">09:00–17:00</span>** (choose **Wait in line**). Opening costs <span class="gold">£7,400</span> excluding stall upgrades, and you can lend <span class="gold">£2,000</span> from bank savings once during preparations.

@@ -141,12 +141,12 @@ export default function Traits(core: MaplebirchCore): void {
     );
   }
 
-  if (core.get('BirdTower')) {
+  const birdTower = core.get('BirdTower');
+  if (birdTower)
     add(
       'Special Traits',
-      translated('birdtower:trait:falconer', 'green', () => V.BirdTower?.seen?.subadult === true && V.BirdTower.seen.immature === true)
+      translated('birdtower:trait:falconer', 'green', () => birdTower.falconer)
     );
-  }
 
   const romance = core.get('Romance');
   if (romance) {

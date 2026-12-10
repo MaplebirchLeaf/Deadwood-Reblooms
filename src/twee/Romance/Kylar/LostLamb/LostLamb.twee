@@ -1,4 +1,43 @@
 :: Deadwood Reblooms Lost Lamb Widgets [widget]
+<<widget 'deadwood-reblooms-kylar-clues'>>
+  <!-- 原版在开始搜寻或播放时写入流程标记，回想具体内容须等玩家看过对应场景。 -->
+  <<set _kylarClues to {
+    attic: $kylar_manor_secret gte 2 or State.hasPlayed('Manor Kylar Secret 4'),
+    library: $kylar_altar_research?.includes('library'),
+    letters: State.hasPlayed('Temple Scriptorium Altar Letters') or $kylar_altar_research?.includes('pages'),
+    tape: State.hasPlayed('Manor Tape 4') or $feats?.currentSave?.['Sancta Vexatio'] != null,
+    kiln: $Temple?.duties?.rewards.includes('ritual') or $Temple?.duties?.case?.clues.includes('den-evidence'),
+    archive: $Temple?.duties?.archive?.topics.includes('monstrance'),
+    dream: $Romance?.kylar?.lost_lamb?.endings.includes('main')
+  }>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kylar-clue-reaction'>>
+  <<if $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
+  <<deadwood-reblooms-kylar-clues>>
+  <<switch $passage>>
+    <<case 'Library Altar Forbidden Temple' 'Library Altar Forbidden Silent 2'>>
+      <<if _kylarClues.kiln or _kylarClues.archive>>
+        <<lanSwitch 'You copy the page numbers on either side of the gap. If the pages are in the scriptorium, you can tell whether they came from this book.' '你记下缺页前后的页码。要是抄写室找到散页，至少能确定是不是从这本书上取走的。'>><br><br>
+      <</if>>
+    <<case 'Temple Scriptorium Altar 2'>>
+      <<if _kylarClues.archive or _kylarClues.kiln>>
+        <<lanSwitch 'You think of the ring in your notes. One figure cradles the other, with a knife in hand. You look for the ring in the drawing, then turn to the next page.' '你想起笔记上那个圆环。图中一人抱着另一人，手里握着刀。你找了一遍，没看到那件银器，便翻到下一页。'>><br><br>
+      <</if>>
+    <<case 'Manor Kylar Secret 4'>>
+      <<if _kylarClues.kiln>>
+        <<lanSwitch 'The metal bends at the same place as the gap in the kiln drawing. Whoever drew it had seen that damage, or seen a copy close enough to make it out. You want to know how the drawing reached the kiln.' '金属弯折的位置，恰是石灰窑那张图的缺口。画图的人见过这处损伤，或是见过足够仔细的摹本。你想弄清那张图是怎么到石灰窑的。'>><br><br>
+      <<elseif _kylarClues.archive>>
+        <<lanSwitch 'At last you see where the intact point in the scriptorium drawing should have been. The break has pushed the silver inwards.' '你终于知道抄写室旧图顶端那根尖刺该在哪儿。断口上的银片向里折了进去。'>><br><br>
+      <</if>>
+    <<case 'Manor Tape 4'>>
+      <<if _kylarClues.dream>>
+        <<lanSwitch 'In the dream you kept turning at the sound of a voice, hoping to see who spoke. You could rewind this tape all night. It still would not show you whose hand reached out from the curtain.' '梦里一听见有人出声，你就回头，想看清是谁在说话。这盘录像带就算倒回去看上一整晚，也看不出从帷幕后伸出来的是谁的手。'>><br><br>
+      <<elseif _kylarClues.kiln or _kylarClues.archive>>
+        <<lanSwitch 'You follow the sleeve back to the edge of the curtain. The person going through the audience is somewhere else in the frame. You leave a space between those two details in your notes.' '你沿着衣袖往回看，视线停在帷幕边。穿行在观众之间的人出现在画面的另一处。你把这两件事分开记，中间留了一行。'>><br><br>
+      <</if>>
+  <</switch>>
+<</widget>>
 <<widget 'deadwood-reblooms-lost-lamb-talk-action'>>
   <<set _lambTalk to maplebirch.get('Romance')?.kylar.lostLamb>>
   <<if !_lambTalk?.talkReady or !_lambTalk.canAct or !['company', 'night', 'space'].includes(_args[0])>><<exit>><</if>>
@@ -144,7 +183,7 @@
               <<awareness 5>><<stress 5>>
           <</switch>>
           <<if _lambName is 'bishop' and _lambSource is 'Temple Confessor Intro Ask'>>
-            <!-- 原版问答仍要使用三名告解者和 $phase2，原位回答以保留场景。 -->
+            <!-- 原版问答仍要使用三名告解员和 $phase2，原位回答以保留场景。 -->
             <<replace '#lost-lamb-confessor-question'>>
               <<set _lambSpeaker to $index>><<person1>>
               <<deadwood-reblooms-lost-lamb-bishop-answer>><<gawareness>><<gstress>><br><br>
@@ -215,10 +254,16 @@
   <<language>>
     <<option 'EN'>>
       "Do you remember when your parents changed?" you ask.
+      <<if ['copied', 'complete'].includes($Temple?.duties?.manor)>>
+        You don't take the notebook out this time. Kylar looks down at your empty hands before answering.
+      <</if>>
       <br><br>
       Kylar falls quiet. "They were excited that night. They told me to go to bed early. I heard windows breaking downstairs, but I stayed under the covers." <<nnpc_He 'Kylar'>> looks down. "By morning they were like this. I-I don't know what happened in between."
     <<option 'CN'>>
       “你记得你父母变成这样的时候吗？”你问。
+      <<if ['copied', 'complete'].includes($Temple?.duties?.manor)>>
+        这次你没有取笔记。凯拉尔先低头看了看你空着的手，才开口。
+      <</if>>
       <br><br>
       凯拉尔安静下来。“那晚他们很兴奋，让我早点上床。我听见楼下的窗户碎了，可我一直躲在被子里。”<<nnpc_He 'Kylar'>>垂下目光。“早上起来，他们就变成这样了。中间发生了什么，我、我不知道。”
   <</language>>
@@ -232,24 +277,49 @@
 
 :: Deadwood Reblooms Lost Lamb Recall
 <<if maplebirch.get('Romance')?.kylar.lostLamb.available>>
+  <<deadwood-reblooms-kylar-clues>>
   <<language>>
     <<option 'EN'>>
-      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>You kept the unfinished drawing safe, the way you said you would. You rest a hand on one of Kylar's pillows. You remember the dust in the attic, the light coming on, the spikes of silver and bronze surrounding an empty centre.<<else>>You rest a hand on one of Kylar's pillows. You remember the dust in the attic, the light coming on, the spikes of silver and bronze surrounding an empty centre.<</if>> The upper edge looked as though part of it had been hacked away. Kylar had not known it was there. "I didn't think my parents were religious."
+      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>You kept the unfinished drawing safe, the way you said you would. <</if>>You rest a hand on one of Kylar's pillows.
+      <<if _kylarClues.attic>>
+        You remember the light coming on in the attic. The silver had bent inwards where one point had snapped. <<if _kylarClues.kiln>>The person who drew the kiln sketch took care to leave that point out.<<elseif _kylarClues.archive>>The copy you made in the scriptorium still has every point.<<else>>You remember how quietly Kylar asked why their parents had shown it to the two of you.<</if>>
+      <</if>>
       <br><br>
       When you asked about the change, <<nnpc_he 'Kylar'>> could only describe the night around it. <<nnpc_His 'Kylar'>> parents were excited. They put <<nnpc_him 'Kylar'>> to bed early. Windows broke below. <<nnpc_He 'Kylar'>> hid under the covers. By morning, they were different.
       <br><br>
       <<if $sydneySeen?.includes('Kylar manor')>>Sydney used to visit this house. Their parents knew one another. Then Sydney was told not to come again. You try to recall whether <<nnpc_he 'Sydney'>> ever said why.<br><br><</if>>
-      <<if $kylar_manor_secret gte 3>>The bishop said Kylar's parents had unknowingly befriended servants of Auriga. He spoke of an altar and a blood moon. They begged for their child to be spared. You remember how easily he admitted what he had done.<br><br><</if>>
-      <<if $kylar_altar_research?.includes('tape')>>You think of the letters you found beside the tape. They advised other families to keep their children away from Kylar. You wonder how long a child would wait by the door before realising no one was coming.<br><br><</if>>
+      <<if $kylar_manor_secret gte 3>>The bishop said Kylar's parents had unknowingly befriended servants of Auriga. The account mentioned an altar and a blood moon. You remember how easily the bishop said “us” when describing who they begged to spare their child.<br><br><</if>>
+      <<if _kylarClues.tape>>
+        You remember Kylar shaking beneath the covers while the tape looped. <<if State.hasPlayed('Manor Tape 5')>>Their parents reached out to touch them. You keep thinking about how their hands stopped just short.<<else>>The first time through, you only watched the child. It took another pass to notice someone moving through the audience and whispering to people.<</if>>
+        <br><br>
+      <<elseif _kylarClues.letters>>
+        The letters advised other families to keep their children away from Kylar. You wonder how long a child would wait by the door before realising no one was coming.
+        <br><br>
+      <<elseif _kylarClues.library>>
+        Sydney showed you the place where the page numbers skipped. You try to remember whether Kylar ever spoke of anyone from the temple visiting the house that week.
+        <br><br>
+      <</if>>
       You lie down. A door closes somewhere in the house. Before the footsteps fade, you almost hear someone calling a child downstairs for supper.
     <<option 'CN'>>
-      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>你说过会留着那幅没画完的画，你确实留住了。你将手放在凯拉尔的一只枕头上。你记起阁楼的灰尘、亮起的灯，以及围着空心排列的银与青铜尖角。<<else>>你将手放在凯拉尔的一只枕头上。你记起阁楼的灰尘、亮起的灯，以及围着空心排列的银与青铜尖角。<</if>>上缘扭曲着，像是被砍掉过一部分。凯拉尔之前并不知道它在那里。“我不认为我的父母信教。”
+      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>那幅没画完的画，你答应过要替凯拉尔留好。<</if>>你把手放在凯拉尔的枕头上。
+      <<if _kylarClues.attic>>
+        你记得阁楼的灯亮起来时，断掉一根尖刺的地方，银片向里折了进去。<<if _kylarClues.kiln>>石灰窑那张图上，画图的人也特意空出了那一处。<<elseif _kylarClues.archive>>你在抄写室描下的那一份，每根尖刺都还在。<<else>>你记得凯拉尔很小声地问，父母为什么要把它给你们看。<</if>>
+      <</if>>
       <br><br>
       问起异变时，<<nnpc_he 'Kylar'>>只能说出围绕它的那个夜晚。父母很兴奋，让<<nnpc_him 'Kylar'>>早点上床。楼下的窗户碎了。<<nnpc_He 'Kylar'>>藏在被子下面。到了早晨，他们就变得不一样了。
       <br><br>
       <<if $sydneySeen?.includes('Kylar manor')>>悉尼以前会来这所房子玩，两家的父母互相认识。后来，悉尼被告知不能再来。你努力回想，<<nnpc_he 'Sydney'>>有没有说过原因。<br><br><</if>>
-      <<if $kylar_manor_secret gte 3>>主教说过，凯拉尔的父母不知情地结交了奥里加的仆从。他提到染血的祭坛与血色的红月，提到他们哀求放过自己的孩子。你仍记得，他承认这些时语气有多轻描淡写。<br><br><</if>>
-      <<if $kylar_altar_research?.includes('tape')>>你想起和录像带放在一起的那些信。信里劝各家别让孩子再接近凯拉尔。你不知道，一个孩子会在门边等多久，才明白今天不会有人来了。<br><br><</if>>
+      <<if $kylar_manor_secret gte 3>>主教说过，凯拉尔的父母并不知晓自己结交的是奥利加的仆从。他提起祭坛和血月，说他们求「我们」放过孩子。你仍记得他说出「我们」时有多平静。<br><br><</if>>
+      <<if _kylarClues.tape>>
+        你记得带子一遍遍重放，凯拉尔在被子底下发抖。<<if State.hasPlayed('Manor Tape 5')>>父母本来伸手想碰<<nnpc_him 'Kylar'>>，手伸到一半，又停住了。你总想起停下的那一刻。<<else>>第一遍，你只顾着看台上的孩子。再放一遍，才留意到有人在观众之间走动，俯身跟他们低声说话。<</if>>
+        <br><br>
+      <<elseif _kylarClues.letters>>
+        那些信劝各家别让孩子再接近凯拉尔。你不知道，一个孩子会在门边等多久，才明白今天不会有人来了。
+        <br><br>
+      <<elseif _kylarClues.library>>
+        悉尼曾指给你看，那本书的页码从哪里断开了。你试着回想，那一周有没有神殿里的人到过庄园，凯拉尔有没有提过。
+        <br><br>
+      <</if>>
       你躺下。房子里有扇门关上。脚步声还没消失，你几乎听见有人喊一个孩子下楼吃晚饭。
   <</language>>
   <br><br>

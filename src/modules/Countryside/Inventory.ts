@@ -48,8 +48,7 @@ export default class Inventory {
   public recipe(key: string, batches: number): string[] | null {
     const ingredients = setup.foodstuff[key]?.recipe?.ingredients as string[] | undefined;
     if (!ingredients || !Number.isSafeInteger(batches) || batches < 1) return null;
-    const select = (window as typeof window & { ingredientUsed: (ingredient: string, recipe: string) => string }).ingredientUsed;
-    const used = ingredients.map(ingredient => select(ingredient, key));
+    const used = ingredients.map(ingredient => window.ingredientUsed(ingredient, key));
     const required = new Map<string, number>();
     for (const ingredient of used) required.set(ingredient, (required.get(ingredient) ?? 0) + batches);
     for (const [ingredient, count] of required) if (!(count <= this.ingredient(ingredient))) return null;

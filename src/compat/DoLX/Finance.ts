@@ -1,10 +1,5 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
-type EconomySetup = typeof setup & {
-  inflation: { rentPayable(): number };
-  hbsc: { paymentBalance(source?: unknown): number };
-};
-
 export default function Finance(core: MaplebirchCore): void {
   const finance = core.get('Finance');
   if (!finance) return;
@@ -78,10 +73,11 @@ export default function Finance(core: MaplebirchCore): void {
 
   // 原生租金提示与最终扣租共享同一余额口径，不把未授权或定期账户纳入。
   core.tool.onInit(() => {
-    const economy = setup as EconomySetup;
-    const paymentBalance = economy.hbsc.paymentBalance.bind(economy.hbsc);
-    const rentPayable = economy.inflation.rentPayable.bind(economy.inflation);
-    economy.hbsc.paymentBalance = source => Math.max(paymentBalance(source), source == null ? 0 : finance.paymentBalance(source));
-    economy.inflation.rentPayable = () => rentPayable() + (finance.state.bank.bailey_knows_account ? finance.state.bank.balance : 0);
+    const { hbsc, inflation } = setup;
+    if (!hbsc || !inflation) return;
+    const paymentBalance = hbsc.paymentBalance.bind(hbsc);
+    const rentPayable = inflation.rentPayable.bind(inflation);
+    hbsc.paymentBalance = source => Math.max(paymentBalance(source), source == null ? 0 : finance.paymentBalance(source));
+    inflation.rentPayable = () => rentPayable() + (finance.state.bank.bailey_knows_account ? finance.state.bank.balance : 0);
   });
 }

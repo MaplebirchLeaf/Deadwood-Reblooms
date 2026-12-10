@@ -2,7 +2,9 @@ import type { PlayingCard } from '../src/modules/LifeSimulation/Casino/Blackjack
 import type { FinanceState } from '../src/modules/Finance';
 import type { Security } from '../src/modules/Finance/Market/Securities';
 import type { EquipmentState } from '../src/modules/Equipment';
+import type { HandSlot } from '../src/modules/Equipment/Hands';
 import type { BirdTowerState } from '../src/modules/constants/bird-tower';
+import type { BreakthroughsAttribute } from '../src/modules/constants/breakthroughs';
 import type { CountrysideState } from '../src/modules/constants/countryside';
 import type { DeadwoodRebloomsState } from '../src/modules/constants/deadwood-reblooms';
 import type { MoreTransformationsState } from '../src/modules/constants/more-transformations';
@@ -11,17 +13,26 @@ import type { RomanceState } from '../src/modules/constants/romance';
 import type { TempleState } from '../src/modules/constants/temple';
 import type { TransportState } from '../src/modules/Transport';
 
-declare module 'twine-sugarcube' {
+declare module 'twine-sugarcube/userdata' {
   interface SugarCubeSetupObject {
     DeadwoodReblooms?: {
       finance?: {
         securities?: readonly Security[];
       };
     };
+    events?: { name: string; condition(): boolean; text: string }[];
+    debugMenu?: {
+      eventList: { Deadwood?: DebugEvent[] };
+      cacheDebugDiv: { debugOverlay?: string };
+    };
+    inflation?: {
+      spendPrice(amount: number, source?: unknown): number;
+      canAfford(amount: number, source: string): boolean;
+      rentPayable(): number;
+    };
+    hbsc?: { paymentBalance(source?: unknown): number };
   }
-}
 
-declare module 'twine-sugarcube/userdata' {
   interface SugarCubeStoryVariables {
     /** 鹰塔模块的存档字段。 */
     BirdTower: BirdTowerState;
@@ -34,12 +45,19 @@ declare module 'twine-sugarcube/userdata' {
     Finance: FinanceState;
     Equipment?: EquipmentState;
     Transport: TransportState;
+    AMCTraits?: Partial<Record<BreakthroughsAttribute, number>>;
+    debug_favourite?: DebugEvent[];
     /** DoLX 原生咖啡馆工作记录，仅兼容层读取。 */
     robinCafe?: { weekShifts: number; rainDays: number; lastWage: number };
   }
 }
 
 declare global {
+  interface DebugEvent {
+    link: [string, string];
+    widgets: string[];
+  }
+
   interface TrinityTransformation {
     hooks: {
       change: { add(name: string, callback: (context: { readonly name: string; change: number }) => void): boolean };
@@ -56,10 +74,14 @@ declare global {
   }
 
   const Links: { enabled: boolean };
+  const Transformations: {
+    readonly defaults: { readonly demon: { readonly colour: { h: number; s: number; l: number } } };
+    descriptionComboMenuLabel?(id: string): string;
+    descriptionComboLabel?(id: string): string;
+  };
 
   interface Window {
     edenFreedomStatus(): -1 | 0 | 1 | 2;
-    Transformations: { readonly defaults: { readonly demon: { readonly colour: { h: number; s: number; l: number } } } };
     crimeSumCurrent(): number;
     settingValueNameFromValue?: (name: string, value: unknown) => unknown;
     sexShopOnBuyClick(index: number, inSexShop?: boolean, colour?: string, costsMoney?: boolean): void;
@@ -75,15 +97,21 @@ declare global {
     isPossibleLoveInterest(name: string): boolean;
     statusCheck(name: string): (typeof C.npc)[string] | undefined;
     getSpecialSets(filter: (set: { shop: string[] }) => boolean): string[];
+    ingredientUsed(ingredient: string, recipe: string): string;
+    selectWardrobe(targetLocation?: string, type?: string): Partial<Record<HandSlot, Record<string, unknown>[]>>;
+    toggleClassDebug?: (selected: string, mode: string) => void;
     getRobinLocation(): string | undefined;
     // DoLX 原生摊位结算接口，仅在检测到该分支后调用。
     ensureRobinStand(): { selfSufficient: number; fellBehind: number; owed: number; missedWeeks: number; lastIncome: number };
     robinStandRent(): number;
     robinStandBaseIncome(): number;
     robinStandWeatherModifier(): number;
+    robinCafeEmployed(): boolean;
+    robinCafeClosed(): boolean;
     robinCafeStandModifier?(): number;
     robinCafeShiftWage?(): number;
     getKylarLocation(): { area: string; state: string };
+    whitneyHasFriendsOver(): boolean;
     averyMansionScore?: () => number;
     mapMove: ((destination: string) => void) & { deadwoodPublicWalk?: boolean };
     LZString: {
@@ -129,7 +157,7 @@ declare global {
   function wearingCondom(who: number | 'player'): boolean;
   function playerIsPregnant(): boolean;
   function playerAwareTheyArePregnant(): boolean;
-  function currentSkillValue(skill: string, disableModifiers: number): number;
+  function currentSkillValue(skill: string, disableModifiers?: number): number;
   function playerHasStrapon(): boolean;
   const Renderer: { CanvasModels: { main: any }; [key: string]: any };
   function isPartEnabled(type: string): boolean;
@@ -156,6 +184,7 @@ declare global {
   function pushChildRecord(fields: Record<string, any>): number;
   function beginRearing(child: VanillaChild, location: string, birthLocation: string): void;
   function npcIsPregnant(npc: string): boolean;
+  function npcCanHunt(npc: string): boolean;
   const TimeConstants: { secondsPerDay: number; secondsPerHour: number; secondsPerMinute: number; minutesPerHour: number };
 
   function lanSwitch(this: void, ...lanObj: any[]): string;

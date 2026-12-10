@@ -334,30 +334,28 @@
 
 
 
-<<widget 'deadwood-reblooms-transport-vehicle-card' 'container'>>
-  <<set _card_model to _args[0], _card_vehicle to _args[1] ?? null, _card_actions to _contents>>
-  <<set _card_title to _card_vehicle ? maplebirch.get('Transport').label(_card_vehicle) : maplebirch.t(_card_model.name)>>
-  <<deadwood-reblooms-card _card_title _card_title>>
-    <div class='deadwood-reblooms-transport-description'><<icon `'transport/' + _card_model.id + '.png'`>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
-    <div class='deadwood-reblooms-finance-summary'>
-      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<printmoney `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : _card_model.price`>></span>
-      <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<printmoney _card_model.weekly_upkeep>></span>
-      <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
-      <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').travel.minutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
-      <span><<lanSwitch 'Terrain' '通行地形'>></span><span class='deadwood-reblooms-transport-terrain'><<for _card_terrain range _card_model.terrain>><span><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>></span><<if _card_terrain isnot _card_model.terrain.at(-1)>><<lanSwitch ', ' '、'>><</if>><</for>></span>
-      <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').travel.wear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
-      <<if _card_model.kind isnot 'bicycle'>>
-        <span><<lanSwitch 'Passengers' '载客'>></span><span><<print _card_model.seats>> <<lanSwitch 'people' '人'>></span>
-        <span><<lanSwitch 'Fuel tank' '油箱'>></span><span class='blue'><<print _card_model.tank>> L</span>
-        <span><<lanSwitch 'Journey fuel' '行程耗油'>></span><span class='blue'><<print (_card_model.fuel_use * 160).toFixed(2)>> L</span>
-      <</if>>
-      <<if _card_vehicle>>
-        <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _card_vehicle>></span>
-        <<if _card_model.tank gt 0>><span><<lanSwitch 'Fuel remaining' '剩余油量'>></span><span @class="_card_vehicle.fuel >= _card_model.tank / 4 ? 'blue' : 'red'"><<print _card_vehicle.fuel.toFixed(1)>> L</span><</if>>
-      <</if>>
-    </div>
-    <div class='deadwood-reblooms-transport-actions'><<print _card_actions>></div>
-  <</deadwood-reblooms-card>>
+<<widget 'deadwood-reblooms-transport-vehicle-details'>>
+  <<set _card_model to _args[0], _card_vehicle to _args[1], _card_quote to _args[2]>>
+  <div class='deadwood-reblooms-transport-description'><<if _card_quote>><<icon `'transport/' + _card_model.id + '.png'`>><</if>><<= maplebirch.t(_card_model.name.replace(':name', ':description'))>></div>
+  <div class='deadwood-reblooms-finance-summary'>
+    <<if _card_quote or _card_vehicle>>
+      <span><<lanSwitch `_card_vehicle ? 'Buyback offer' : 'Price'` `_card_vehicle ? '回购价' : '售价'`>></span><span><<printmoney `_card_vehicle ? Math.floor(_card_model.price * _card_vehicle.condition / 200) : maplebirch.get('Transport').shop.price(_card_model)`>></span>
+    <</if>>
+    <span><<lanSwitch 'Weekly upkeep' '每周保养'>></span><span><<printmoney _card_model.weekly_upkeep>></span>
+    <span><<lanSwitch 'Road wear' '道路损耗'>></span><span><<= _card_model.wear_per_hour.toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span>
+    <span><<lanSwitch 'To farmland' '至农田'>></span><span class='blue'><<set _card_minutes to maplebirch.get('Transport').travel.minutes(_card_model, 160)>><<print Math.floor(_card_minutes / 60)>>:<<print String(_card_minutes % 60).padStart(2, '0')>></span>
+    <span><<lanSwitch 'Terrain' '通行地形'>></span><span class='deadwood-reblooms-transport-terrain'><<for _card_terrain range _card_model.terrain>><span><<= maplebirch.t('deadwood-reblooms:transport:terrain:' + _card_terrain)>></span><<if _card_terrain isnot _card_model.terrain.at(-1)>><<lanSwitch ', ' '、'>><</if>><</for>></span>
+    <<if _card_model.trail_wear>><span><<lanSwitch 'Trail wear' '小径损耗'>></span><span><<= maplebirch.get('Transport').travel.wear(_card_model, 60, true).toFixed(2)>>% / <<lanSwitch 'hour' '小时'>></span><</if>>
+    <<if _card_model.kind isnot 'bicycle'>>
+      <span><<lanSwitch 'Passengers' '载客'>></span><span><<print _card_model.seats>> <<lanSwitch 'people' '人'>></span>
+      <span><<lanSwitch 'Fuel tank' '油箱'>></span><span class='blue'><<print _card_model.tank>> L</span>
+      <span><<lanSwitch 'Journey fuel' '行程耗油'>></span><span class='blue'><<print (_card_model.fuel_use * 160).toFixed(2)>> L</span>
+    <</if>>
+    <<if _card_vehicle>>
+      <span><<lanSwitch 'Condition' '车况'>></span><span><<deadwood-reblooms-transport-condition _card_vehicle>></span>
+      <<if _card_model.tank gt 0>><span><<lanSwitch 'Fuel remaining' '剩余油量'>></span><span @class="_card_vehicle.fuel >= _card_model.tank / 4 ? 'blue' : 'red'"><<print _card_vehicle.fuel.toFixed(1)>> L</span><</if>>
+    <</if>>
+  </div>
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-repair-shop'>>

@@ -1,7 +1,6 @@
 export default class Payment {
   public static price(amount: number, source?: unknown): number {
-    const { inflation } = setup as typeof setup & { inflation?: { spendPrice(amount: number, source?: unknown): number } };
-    return inflation?.spendPrice(amount, source) ?? amount;
+    return setup.inflation?.spendPrice(amount, source) ?? amount;
   }
 
   public static cashPrice(amount: number, source?: string): number {

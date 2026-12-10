@@ -5,6 +5,7 @@ type RandomState = ReturnType<typeof maplebirch.tool.rand.create>['state'];
 export interface DeadwoodRebloomsState {
   locket: Record<string, { last_day: number; photo: string; familiar: boolean; choice: '' | 'affection' | 'explain' | 'reassure' | 'private' }>;
   daily: {
+    blackwolf: { daily?: 'patrol' | 'groom' };
     blueberries?: { amount: number; seeds: boolean };
     casino: {
       lounge_gossip?: 1;
@@ -15,7 +16,8 @@ export interface DeadwoodRebloomsState {
       sic_bo_streak?: number;
       slot_streak?: number;
     };
-    eden: { range?: 'started' | 'done' };
+    eden: { range?: 'started' | 'done'; evening?: 'stew' | 'patrol' };
+    gwylan: { tea?: true };
     kylar: { study?: 'notes' | 'words' };
     mason: { talk?: boolean; kiss?: true; whisper?: true; expose?: true; hold?: true };
     robin: { bird_reaction?: boolean };

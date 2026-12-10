@@ -34,19 +34,14 @@ export type RobinTempleForm = 'fox' | 'wolf' | 'cat' | 'bird' | 'cow' | 'horse' 
 /** 异教仪式路线只记录实际完成的调查、共同见闻、谈话与选择。 */
 export interface SecretPromiseState {
   stage: 'none' | 'research' | 'travelling' | 'decision' | 'ritual' | 'complete';
-  /** 调查开始时已有的承诺，第二份誓约不改变第一份的归属。 */
+  folio: boolean;
   first: '' | 'Robin' | 'Sydney';
   robin_day: number;
   sydney_day: number;
   survey_day: number;
-  /** 初次同行的共同见闻，后续决定可在当晚谈妥，也可留待私下谈话。 */
   witness_day: number;
-  /** 当晚的诱导及单次诡术检定结果，不因重访重新抽取。 */
-  appeal: '' | 'promise' | 'danger';
-  persuaded: boolean;
-  prepared: boolean;
   night: number;
-  trial: '' | 'burden' | 'exit';
+  trial: '' | 'burden' | 'exit' | 'steady';
   /** 岸边后续同席的进行状态，读档后仍能回到该场景。 */
   rite_active: boolean;
   /** 亵渎仪式阶段。0 未开始，1 下沉，2 触手，3 致幻，4 同席，5 再下潜，6 合唱，7 收束。 */
@@ -55,9 +50,6 @@ export interface SecretPromiseState {
   rite_round: number;
   /** 完成誓约后，由岸上的后日谈消费此标记以免重复结算。 */
   rite_done: boolean;
-  followup: 'none' | 'meal' | 'records' | 'complete' | 'declined';
-  /** 只记录门后异声的实际应对。旧完成记录留空，不推断玩家选择。 */
-  followup_choice: '' | 'listen' | 'hold' | 'leave';
   dream: { active: boolean; day: number; stage: number; round: number; seen: boolean };
 }
 

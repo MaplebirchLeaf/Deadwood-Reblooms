@@ -4,6 +4,7 @@ import ForestLake from './LifeSimulation/ForestLake';
 import Gym from './LifeSimulation/Gym';
 import School from './LifeSimulation/School';
 import SchoolNPCs from './LifeSimulation/School/NPCs';
+import CrossEvents from './LifeSimulation/School/CrossEvents';
 import Casino from './LifeSimulation/Casino';
 import PoolParty from './LifeSimulation/School/PoolParty';
 import PartnerMedicine from './LifeSimulation/PartnerMedicine';
@@ -15,6 +16,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Gym(maplebirch);
   School(maplebirch);
   SchoolNPCs(maplebirch);
+  CrossEvents(maplebirch);
   Casino(maplebirch);
   PoolParty(maplebirch);
   PartnerMedicine(maplebirch);

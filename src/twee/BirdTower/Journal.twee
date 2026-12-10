@@ -31,14 +31,37 @@
   <<elseif $BirdTower.ring.kept gt 0>>
     <li><<lanSwitch 'You left the keepsake ring with the orphan chick at the nest.' '你把纪念戒指留给了巢里的孤儿小鹰。'>></li>
   <</if>>
-  <<if _tower_chicks gt 0 or $BirdTower.seen.subadult or $BirdTower.seen.immature>>
+  <<set _tower_adoptee to _journal_tower.adoptee>>
+  <<if _tower_chicks gt 0 or _journal_tower.falconer or $BirdTower.seen.subadult or $BirdTower.seen.immature>>
     <li>
-      <<if !$BirdTower.seen.subadult>>
-        <<lanSwitch 'First flight: not yet witnessed. Keep caring for the chicks as they grow into subadults.' '初次飞行：尚未见证。继续照料小鹰，等它们长到亚成鸟阶段。'>>
-      <<elseif !$BirdTower.seen.immature>>
-        <<lanSwitch 'First flight witnessed. First hunt: waiting for a young hawk to reach the immature stage.' '已见证初次飞行。初次狩猎：等待小鹰进入离巢前阶段。'>>
-      <<else>>
+      <<if $BirdTower.seen.adopted_hunt>>
+        <<lanSwitch 'You have brought back spoils from a hunt with your adopted chick.' '你和收养的小鹰已经一起出猎，带回过战利品。'>>
+      <<elseif _journal_tower.falconer>>
         <<lanSwitch 'You have witnessed both the chicks’ first flight and their first hunt.' '你已经见证过小鹰的初次飞行，也陪它们完成过初次狩猎。'>>
+      <<elseif _tower_adoptee>>
+        <<if !$bird?.hunts?.unlocked>>
+          <<lanSwitch 'The chick you adopted can already fly. Learn to hunt with the Great Hawk, then you can take it out yourself.' '你领回来的小鹰已经会飞了。跟巨鹰学会狩猎后，就能带它出猎。'>>
+        <<elseif _tower_adoptee.development.location is 'otherNest'>>
+          <<lanSwitch 'Choose to hunt alone from the perch while your adopted chick is at the new nest. Bring back spoils together to earn Falconer.' '收养的小鹰在新巢时，从栖木选择独自狩猎，它就会跟上来。一起带回战利品后可获得「驯鹰人」。'>>
+        <<elseif _tower_adoptee.development.stage isnot 'Immature'>>
+          <<lanSwitch 'Once your adopted chick is old enough to move into the new nest, you can take it hunting.' '等收养的小鹰长到能搬进新巢，就可以带它狩猎。'>>
+        <<elseif _other_nest_level gt 0>>
+          <<lanSwitch 'Return to the tower to settle your adopted chick in the new nest.' '回一趟鹰塔，把收养的小鹰安顿进新巢。'>>
+        <<else>>
+          <<lanSwitch 'Build a new nest at the tower so your adopted chick can come hunting with you.' '在鹰塔搭个新巢，安顿好收养的小鹰之后就能带它出猎。'>>
+        <</if>>
+      <<elseif !$BirdTower.seen.subadult>>
+        <<if _journal_tower.at('tower').some(child => child.development.grow_hint_subadult is 1)>>
+          <<lanSwitch 'A chick is ready to fly. Visit the perch while the Great Hawk is singing or preening on a dry day.' '有只小鹰已经准备好试飞了。找个不下雨的日子，在巨鹰唱歌或理羽时去栖木看看。'>>
+        <<else>>
+          <<lanSwitch 'Keep caring for the chicks until they are ready for their first flight.' '继续照料小鹰，等它们准备好初次试飞。'>>
+        <</if>>
+      <<elseif !$BirdTower.seen.immature>>
+        <<if _journal_tower.at('tower').some(child => child.development.grow_hint_immature is 1)>>
+          <<lanSwitch 'A young hawk is ready for its first hunt. Ask to hunt with the Great Hawk when you can fly and the weather is dry.' '有只小鹰准备好初次狩猎了。学会飞行后，挑个不下雨的日子找巨鹰商量一起狩猎。'>>
+        <<else>>
+          <<lanSwitch 'You have witnessed the chicks’ first flight. Give them time to grow before taking them on their first hunt.' '你已经见证过小鹰初次飞行。再等它们长大些，就能陪它们第一次狩猎。'>>
+        <</if>>
       <</if>>
     </li>
   <</if>>

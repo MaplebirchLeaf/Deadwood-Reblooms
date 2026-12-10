@@ -79,7 +79,6 @@ export default class Scandal {
     const { core, underworld } = this.finance;
     const heist = core.get('StreetLife')?.heist.state;
     const casino = core.get('LifeSimulation')?.casino.state;
-    const vow = core.get('Romance')?.robin.temple.secret.state;
     const { fame } = V;
     const publicBody = (fame?.exhibitionism ?? 0) >= this.terms.public_fame;
     const wings = V.transformationParts?.raven?.wings;
@@ -87,7 +86,6 @@ export default class Scandal {
       ['freight', underworld.state.heat >= underworld.terms.raid_heat],
       ['heist', heist?.identified === true || heist?.campaign?.aftermath.leads.includes('public_record') === true],
       ['casino', (casino?.cheating_caught ?? 0) > 0],
-      ['vow', vow?.rite_done === true && (vow.followup === 'records' || vow.followup === 'complete')],
       ['transformation', publicBody && !!core.get('MoreTransformations') && (V.maplebirch?.transformation?.raven?.level ?? 0) >= 6 && typeof wings === 'string' && window.isPartEnabled(wings)],
       ['exhibitionism', publicBody],
       ['sex', (fame?.sex ?? 0) >= this.terms.public_fame],

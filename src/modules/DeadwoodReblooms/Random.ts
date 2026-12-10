@@ -13,12 +13,11 @@ export default class Random {
     // SugarCube 会恢复当前历史节点的 V，发生器只跟随当前节点的随机状态。
     const state = V.DeadwoodReblooms.rand;
     if (this.saved && this.saved.state === state) return this.saved;
-    state.seed ??= this.seed();
+    state.seed ??= Random.hash(String(this.core.SugarCube.State.prng.seed));
     return (this.saved = this.core.tool.rand.create(state));
   }
 
-  private seed(): number {
-    const seed = String(this.core.SugarCube.State.prng.seed);
+  public static hash(seed: string): number {
     let hash = 2166136261;
     for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
     return hash >>> 0;

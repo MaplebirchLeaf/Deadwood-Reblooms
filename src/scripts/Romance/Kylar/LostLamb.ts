@@ -21,6 +21,10 @@ export default function LostLamb(core: typeof maplebirch): void {
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-lost-lamb-entry', passage: 'Manor Kylar Room' },
+    {
+      widget: 'deadwood-reblooms-kylar-clue-reaction',
+      passage: ['Library Altar Forbidden Temple', 'Library Altar Forbidden Silent 2', 'Temple Scriptorium Altar 2', 'Manor Kylar Secret 4', 'Manor Tape 4']
+    },
     { widget: 'deadwood-reblooms-lost-lamb-bishop-link', passage: ['Temple Confessor Intro Ask', 'Deadwood Reblooms Temple Bishop', 'Deadwood Reblooms Temple Monstrance'] }
   );
 

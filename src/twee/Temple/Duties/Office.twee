@@ -7,7 +7,7 @@
     <<set _dutyOffice to false>>
     <<set _dutyToday to false>>
     <<set _dutyReport to false>>
-    <<set _duty_next_needed to 0, _duty_shifts_left to 0, _duty_case_ready to false, _duty_priest_vigil to false>>
+    <<set _duty_case_ready to false>>
     <<exit>>
   <</if>>
   <<silently>>
@@ -43,18 +43,7 @@
     <!-- 首次如实完成后保留资历，后续回访的退出与失败不撤销。 -->
     <<set _dutyTrained to $Temple.duties.rewards.includes('roots')>>
     <<set _dutyFieldwork to $Temple.duties.rewards.includes('crate')>>
-    <<set _duty_next_needed to _dutyNext is 'roots' ? 2 : _dutyNext is 'crate' ? 4 : _dutyNext is 'ritual' ? 6 : 0>>
-    <<set _duty_shifts_left to _duty_next_needed gt 0 and !$Temple.duties.rewards.includes(_dutyNext) and !$Temple.duties.reports[_dutyNext] ? Math.max(0, _duty_next_needed - $Temple.duties.duties) : 0>>
-    <<set _duty_case_ready to false>>
-    <<if _dutyNext is 'echo'>>
-      <<set _duty_case_ready to true>>
-    <<elseif _dutyNext is 'roots'>>
-      <<set _duty_case_ready to _duty_senior and _duty_shifts_left is 0>>
-    <<elseif _dutyNext is 'crate'>>
-      <<set _duty_case_ready to _duty_senior and _dutyTrained and _duty_shifts_left is 0>>
-    <<elseif _dutyNext is 'ritual'>>
-      <<set _duty_case_ready to _duty_senior and _dutyFieldwork and _duty_shifts_left is 0>>
-    <</if>>
+    <<set _duty_case_ready to Boolean(_dutyNext and (_dutyNext is 'echo' or _duty_senior))>>
     <<set _duty_bishop to _dutySafe and _duty_senior and $temple_cloister_progress gte 1 and $Temple.duties.enrolled and Boolean($per_npc?.bishop)
       and ($temple_confessor_intro or ['accepted', 'reported'].includes($Temple.duties.bishop) or $Temple.duties.manor isnot 'none')>>
   <</silently>>
@@ -223,13 +212,8 @@
         <br>
       <<else>>
         <span class='lblue'>
-          <<if _dutyNext is 'roots' and !_duty_senior and _duty_shifts_left gt 0>>
-            <<lanSwitch `['Jordan expects you to pass the vigil and complete ' + _duty_shifts_left + ' more daily ' + (_duty_shifts_left is 1 ? 'shift' : 'shifts') + ' before entrusting: ', '约旦希望你先通过守夜试炼，并再完成 ' + _duty_shifts_left + ' 次日常值班，之后才会托付：']`>>
-          <<elseif _dutyNext is 'roots' and !_duty_senior>>
-            <<lanSwitch 'Jordan reserves outside investigations for members who have completed the vigil: ' '约旦只把外勤调查托付给已通过守夜试炼的成员：'>>
-          <<else>>
-            <<lanSwitch `['Jordan expects ' + _duty_shifts_left + ' more daily ' + (_duty_shifts_left is 1 ? 'shift' : 'shifts') + ' before entrusting: ', '约旦希望你再完成 ' + _duty_shifts_left + ' 次日常值班，之后才会托付：']`>>
-          <</if>>
+          <<lanSwitch 'Jordan will entrust this investigation to you after you have passed the vigil.' '通过守夜试炼后，约旦会把这件外勤托付给你。'>>
+          <br>
           <<deadwood-reblooms-temple-case-title _dutyNext>>
         </span><br>
       <</if>>
@@ -239,7 +223,7 @@
       <<if _case_available>>
         <<capture _retryId>>
           <<socialiseicon>>
-          <<deadwood-reblooms-temple-duty-action `_case_witness_followup ? ['Follow up with the witness (0:05)', '回访证人 (0:05)'] : ['Retry the assignment (0:05)', '重新接取委托 (0:05)']` 5 'Deadwood Reblooms Temple Case Accepted'>>
+          <<deadwood-reblooms-temple-duty-action `['Retry the assignment (0:05)', '重新接取委托 (0:05)']` 5 'Deadwood Reblooms Temple Case Brief'>>
             <<deadwood-reblooms-temple-case-take _retryId true>>
           <</deadwood-reblooms-temple-duty-action>>
           — <<deadwood-reblooms-temple-case-title _retryId>><br>
@@ -273,14 +257,15 @@
 <<widget 'deadwood-reblooms-temple-case-title'>>
   <<switch _args[0]>>
     <<case 'echo'>>
-      <<lanSwitch 'Knocking after lights-out' '熄灯后的敲击'>>
+      <<set _caseTitle to ['Lower Storeroom Check', '下层储藏室巡查']>>
     <<case 'roots'>>
-      <<lanSwitch 'Roots beneath the records' '卷宗下的根须'>>
+      <<set _caseTitle to ['Old Docks Storehouse', '码头旧仓房查验']>>
     <<case 'crate'>>
-      <<lanSwitch 'The returned donation crate' '退回的捐赠箱'>>
+      <<set _caseTitle to ['The Returned Crate', '异常的捐献货箱']>>
     <<case 'ritual'>>
-      <<lanSwitch 'Chanting beyond the shore' '湖岸外的祷声'>>
+      <<set _caseTitle to ['The Forest Lime Kiln', '林间废弃石灰窑']>>
   <</switch>>
+  <<if !_args[1]>><<lanSwitch _caseTitle>><</if>>
 <</widget>>
 
 :: Deadwood Reblooms Temple Office
@@ -332,6 +317,7 @@
 <</deadwood-reblooms-card>>
 <br>
 <<deadwood-reblooms-temple-spear-account>>
+<<deadwood-reblooms-temple-ordination-desk>>
 <<deadwood-reblooms-temple-duty-rest-link>>
 <<getouticon>><<lanLink ['Back to Jordan', '回到约旦身边'] 'Temple Jordan'>><<endevent>><</lanLink>><br>
 
