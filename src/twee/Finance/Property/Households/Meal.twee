@@ -2,26 +2,9 @@
 <<set _estate to maplebirch.get('Finance').realEstate, _table to _estate.rural.table>>
 <<if _table>>
   <<set _places to _table.diners.length + 1>>
-  <<if _table.diners.includes('Eden')>>
-    <<if _estate.residents.members('lakeside').includes('Gwylan') and !$gwylanSeen?.includes('eden_frenemies')>>
-      <<lanSwitch 'Eden spots Gwylan’s sewing basket on the chair. “Just us?” You nod. Eden takes the chair opposite.' '瞧见椅子上格威岚的针线篮，伊甸在门口停了停。“就咱俩？”你点头，伊甸拉开了对面的椅子。'>>
-    <<else>>
-      <<lanSwitch 'Eden hangs a coat by the door and washes up. “You eating too?”' '伊甸把外套挂在门边，洗了手。“你也吃？”'>>
-    <</if>>
-  <<elseif _table.diners.length gt 1>>
-    <<lanSwitch 'Tsukihan brings the water jug over. Gwylan moves a chair across to make room for all three of you.' '月羽把水壶提过来，格威岚也挪过一把椅子。你们三个刚好坐一桌。'>>
-  <<elseif _table.diners.includes('Tsukihan')>>
-    <<lanSwitch 'Tsukihan slips a bookmark between the pages and looks up as you come in.' '听见你进来，月羽往书里夹了张书签，抬起头。'>>
-  <<else>>
-    <<lanSwitch 'Gwylan puts the sewing basket on the floor and pats the seat beside it.' '格威岚把针线篮放到地上，拍了拍身边腾出来的座位。'>>
+  <<if _table.diners.includes('Eden') and _estate.residents.members('lakeside').includes('Gwylan') and !$gwylanSeen?.includes('eden_frenemies')>>
+    <<lanSwitch 'Eden spots Gwylan’s sewing basket on the chair. “Just us?” You nod. Eden takes the chair opposite.' '瞧见椅子上格威岚的针线篮，伊甸在门口停了停。“就咱俩？”你点头，伊甸坐到了对面。'>><br><br>
   <</if>>
-  <<if _table.afterLunch and _table.diners.includes('Gwylan') and _estate.residents.members('lakeside').includes('Eden')>><br>
-    <<if $gwylanSeen?.includes('eden_frenemies')>>
-      <<lanSwitch 'Gwylan lifts a cup from the sill and holds it to the light. “Spotless. Don’t tell Eden I checked, dear.”' '格威岚从窗台拿了只杯子，对着灯照了照。“洗得真干净。亲爱的，可别告诉伊甸我还特地看了一眼。”'>>
-    <<else>>
-      <<lanSwitch 'Gwylan glances at the two cups drying on the sill. “Has the hunter gone, dear?” You nod.' '格威岚看了眼窗台上倒扣着的两只杯子。“猎人走了吧，亲爱的？”你点点头。'>>
-    <</if>>
-  <</if>><br>
   <<if _table.dishes.length>>
     <<set _lake_dish to _table.dishes[0]>>
     <label><<lanSwitch 'Dish: ' '菜品：'>><<listbox '_lake_dish' autoselect>><<optionsfrom Object.fromEntries(_table.dishes.map(key => [_estate.life.dishName(key) + ' × ' + $foodstuff[key].amount, key]))>><</listbox>></label><br>
@@ -52,54 +35,28 @@
 :: Deadwood Reblooms Lakeside Meal
 <<set _estate to maplebirch.get('Finance').realEstate, _meal to _estate.state.management.lakeside?.meal>>
 <<if _estate.current?.id is 'lakeside' and _estate.canVisit('lakeside') and _meal>>
-  <<lanSwitch 'You bring the ' '你把'>><<= _estate.life.dishName(_meal.dish)>><<lanSwitch ' to the table and take your seat.' '端上桌，也拉开椅子坐下。'>><br><br>
-  <<if _meal.dish is 'pumpkin_drink'>>
-    <<lanSwitch 'The pumpkin spice lingers after the last sip. For a while you keep your hands round the warm cup and listen to the wind off the lake.' '最后一口喝完，香料的味道还留在嘴里。你捧着温热的杯子，听了一会儿从湖面吹来的风。'>>
-  <<elseif _meal.diners.includes('Eden')>>
+  <<lanSwitch 'You set out the ' '你把'>><<= _estate.life.dishName(_meal.dish)>><<lanSwitch ' and sit down.' '摆上桌，坐了下来。'>><br><br>
+  <<if _meal.diners.includes('Eden')>>
     <<if C.npc.Eden.love gte 60 and C.npc.Eden.lust gte 50>>
-      <<lanSwitch 'Eden finishes half the plate quickly, then hooks a boot around your chair leg and pulls you flush against <<his>> side. “You eat slower than a fawn,” Eden mutters, resting a warm, calloused hand over your knee under the table while waiting for you to finish.' '伊甸很快吃掉半盘，随即用靴尖勾住你的椅腿，把你整个人往身边拽近。“吃个饭慢得跟小鹿似的。”伊甸低声咕哝着，一只粗糙温热的大手在桌下搭上你的膝盖，就这么等你吃完。'>>
+      <<lanSwitch 'As you start to get up, Eden hooks a boot around the leg of your chair. “Where are you off to? I’ve only just sat down.”' '你刚要起身，伊甸就用靴尖勾住了椅子腿。“上哪儿去？我才刚坐下来。”'>>
     <<elseif C.npc.Eden.dom gte 30 and C.npc.Eden.love lt 50>>
-      <<lanSwitch 'Eden sets the fork down with a heavy clink and nudges your plate closer. “Finish every bite. You’re too thin to keep up out there.” Eden watches silently until you clear the dish, then rinses both cups at the sill.' '伊甸重重放下叉子，把你面前的盘子往里推了推。“全吃干净。瘦成这样，出去怎么跟得上。”伊甸沉默地盯着你把盘子清光，才起身去窗台边把两只杯子涮了。'>>
+      <<lanSwitch 'Eden glances towards the dark window. “Finish what you took. Then tell me where you mean to go.”' '伊甸朝发黑的窗外瞥了一眼。“先把你那份用完。然后告诉我你还打算去哪儿。”'>>
     <<else>>
-      <<language>>
-        <<option 'EN'>>Eden eats the first few mouthfuls in silence, then hooks a boot around the leg of your chair and draws it a little closer. “I’ve been on my feet since first light. Take your time.” When you’ve finished, Eden rinses both cups and leaves them upside down on the sill.
-        <<option 'CN'>>伊甸埋头吃了几口，用靴尖勾住你的椅腿，把你往身边拉近了点。“我从天亮一直站到现在。慢慢吃，我等你。”等你搁下餐具，伊甸把两只杯子涮了涮，倒扣在窗台上。
-      <</language>>
+      <<lanSwitch 'Eden takes the chair facing the door. “You sit there. I’ve got the draught.”' '伊甸在正对门口的椅子上坐下。“你坐那边。这儿漏风，有我挡着。”'>>
     <</if>>
   <<elseif _meal.diners.includesAll('Tsukihan', 'Gwylan')>>
-    <<language>>
-      <<option 'EN'>>
-        <<if setup.foodstuff[_meal.dish].food?.tags?.includes('sweet')>>
-          “You even eat this with a fork?” Tsukihan asks.<br><br>
-          “I’d like to be able to thread a needle afterwards, dear.” Gwylan glances down at Tsukihan’s sticky fingers. Tsukihan laughs and passes the napkins round.
-        <<else>>
-          Tsukihan reaches for the water jug. Gwylan catches a loose cuff just short of the plate. “Hold still, dear. One more turn ought to do it.”<br><br>
-          “This one too, please.” Tsukihan holds out the other wrist. With both sleeves rolled up, Tsukihan fills Gwylan’s glass first, then passes the jug to you.
-        <</if>>
-      <<option 'CN'>>
-        <<if setup.foodstuff[_meal.dish].food?.tags?.includes('sweet')>>
-          “吃这个也用叉子？”月羽问。<br><br>
-          “亲爱的，我一会儿还得穿针呢。”格威岚瞥了一眼月羽黏糊糊的指尖。月羽也笑了，拿过餐巾，给每个人分了一张。
-        <<else>>
-          月羽伸手去拿水壶，袖口差点扫进盘子里。格威岚一把托住。“先别动，亲爱的。再挽一道就好。”<br><br>
-          “这边也帮我一下。”月羽把另一只手递过去。两边袖子都挽好了，月羽先给格威岚倒了一杯水，才把壶递给你。
-        <</if>>
-    <</language>>
+    <<lanSwitch '“I left the side door unbolted,” Tsukihan says. Gwylan looks up. “For the ravens, dear?” “For you. You take the longer way when you think I’m waiting.”' '“我给侧门留了条缝。”月羽说。格威岚抬头。“给乌鸦留的，亲爱的？”“给你。你一觉得我在等，就爱从远的那边绕。”'>>
   <<elseif _meal.diners.includes('Tsukihan')>>
     <<if C.npc.Tsukihan.love gte 60 and C.npc.Tsukihan.lust gte 50>>
-      <<lanSwitch 'Tsukihan pushes the book aside without bothering with a bookmark, leaning close enough for <<his>> sleeve to brush your arm. “Never mind the pages,” Tsukihan murmurs, eyes lingering on your mouth. “I’d rather have your attention all to myself.”' '月羽连书签也懒得夹，直接把书推到一旁，身子微微倾近，衣袖擦过你的手臂。“书先不看了，”月羽压低声音，目光落在你的唇边，“我更想让你只看着我。”'>>
-    <<elseif C.npc.Tsukihan.dom gte 30 and C.npc.Tsukihan.love lt 50>>
-      <<lanSwitch 'Tsukihan reads another page while you eat, only marking the line and closing the book once your fork is set down. “Finished? Good. Now tell me what you needed.”' '你吃饭时，月羽又静静翻了一页，直到你搁下叉子才合上书本。“吃完了？好，现在说说找我什么事。”'>>
+      <<lanSwitch 'Tsukihan leaves the book closed. “I saw you from the window. By the time I got to the stairs I’d forgotten what I meant to say.”' '月羽没再翻开那本书。“我从窗口就看见你了。走到楼梯那儿，反倒忘了要说什么。”'>>
     <<else>>
-      <<lanSwitch 'Halfway through the meal, Tsukihan notices the bookmark has slipped out onto the floor. You pick it up. “Keep it a little longer,” Tsukihan says, putting the book aside. “I want to hear the rest of what you were saying.”' '吃到一半，书签从桌沿滑了下去。你捡起来，要递还给月羽。“先替我拿一会儿吧。”月羽把书推到一边。“你刚才说到哪儿了？”'>>
+      <<lanSwitch 'Tsukihan shuts the book round a finger. “Can you hear the ravens from this room? I thought I heard one come right up to the glass.”' '月羽把手指夹在书里合上。“这个房间能听见乌鸦吗？我刚才还以为有一只飞到了窗玻璃跟前。”'>>
     <</if>>
   <<elseif _meal.diners.includes('Gwylan')>>
     <<if C.npc.Gwylan.love gte 60 and C.npc.Gwylan.lust gte 50>>
-      <<lanSwitch 'Gwylan reaches for the same glass as you, fingers lingering deliberately over yours before letting go. “Oh, you’re doing that on purpose now, dear,” Gwylan murmurs with a warm, knowing smile.' '格威岚的手和你同时伸向同一只杯子，指尖故意在你手背上多停了片刻才松开。“哦，你现在是故意的吧，亲爱的。”格威岚眼底含笑，语气亲昵。'>>
-    <<elseif C.npc.Gwylan.dom gte 30 and C.npc.Gwylan.love lt 50>>
-      <<lanSwitch 'Gwylan taps the rim of the glass before you can reach it, sliding your own cup back in front of you. “That one is mine, dear. Keep to your own side of the table.”' '你的手还没碰着杯沿，格威岚便轻轻叩了下杯壁，把你自己的那只推回你面前。“那杯是我的，亲爱的。老实守着你自己那半边桌子。”'>>
+      <<lanSwitch 'Gwylan sets the sewing aside and nudges your chair in. “There, dear. Now I won’t have to raise my voice to ask you to stay.”' '格威岚放下手里的针线，把你的椅子往近处挪了挪。“好了，亲爱的。这下叫你留下来，我也不用大声说了。”'>>
     <<else>>
-      <<lanSwitch 'Gwylan moves a glass to the far side of the plate. “There. Now I won’t keep picking up yours, dear.” A little later you reach for the wrong one yourself. Gwylan laughs and lets you have the first sip.' '格威岚把杯子换到盘子另一侧。“这下我就不会老拿错你的杯子了，亲爱的。”过了一会儿，伸手拿错杯子的倒是你。格威岚笑着松开手，让你先喝。'>>
+      <<lanSwitch 'Gwylan untangles a thread caught under the place setting. “It was in the bread yesterday, dear. I was beginning to suspect the kitchen was sewing back.”' '格威岚从餐具底下理出一根线头。“亲爱的，昨天面包里就有一根。我差点以为厨房也学会缝东西了。”'>>
     <</if>>
   <</if>><br><br>
 <</if>>
