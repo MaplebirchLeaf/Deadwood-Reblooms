@@ -1,6 +1,6 @@
 import Random from '../DeadwoodReblooms/Random';
 import templates from '../StateTemplates';
-import type Inventory from './Inventory';
+import type Countryside from '../Countryside';
 import Shop from './Orchard/Shop';
 import Contracts from './Orchard/Contracts';
 import Market from './Orchard/Market';
@@ -39,11 +39,13 @@ export default class Orchard {
   public readonly freight = new Freight(this);
   /** 只用于下一次界面的操作回执，不参与存档或生长结算。 */
   public notice?: OrchardReceipt;
-  public constructor(
-    readonly core: typeof maplebirch,
-    readonly inventory: Inventory
-  ) {
-    this.partnership = new Partnership(core, () => this.state.partnership);
+  public readonly core: typeof maplebirch;
+  public readonly inventory: Countryside['inventory'];
+
+  public constructor(private readonly countryside: Countryside) {
+    this.core = countryside.core;
+    this.inventory = countryside.inventory;
+    this.partnership = new Partnership(this.core, () => this.state.partnership);
   }
 
   public get state(): OrchardState {
@@ -185,7 +187,7 @@ export default class Orchard {
   }
 
   private workIn(dayState: string): boolean {
-    return !V.statFreeze && !V.replayScene && V.combat !== 1 && dayState !== 'night' && V.exposed <= 0 && V.stress < V.stressmax && !window.pcAreArmsBound('both');
+    return V.combat !== 1 && V.exposed <= 0 && this.countryside.canTend(dayState);
   }
 
   public get farmInterrupted(): boolean {

@@ -90,7 +90,7 @@ class GardenBerries extends BerryBed {
   }
 
   public override get canWork(): boolean {
-    return this.available && this.workOpen && this.countryside.core.get('Finance')?.realEstate.current?.id === Gardens.berries[this.site].property;
+    return this.available && this.gardenWorkOpen && this.countryside.core.get('Finance')?.realEstate.current?.id === Gardens.berries[this.site].property;
   }
 
   public harvest(index: number): boolean {

@@ -62,21 +62,7 @@ class WoodlandMushroomBed extends MushroomBed {
   }
 
   public override get canWork(): boolean {
-    return (
-      this.available &&
-      (this.site !== 'lakeside' || this.countryside.core.get('Finance')?.realEstate.current?.id === this.site) &&
-      Weather.dayState !== 'night' &&
-      V.stress < V.stressmax &&
-      !window.pcAreArmsBound('both') &&
-      !V.combat &&
-      !V.possessed &&
-      !V.replayScene &&
-      !V.statFreeze &&
-      !V.frozenValues &&
-      !V.eventforced &&
-      !V.nextPassage &&
-      !V.nextPassageCheck
-    );
+    return this.available && !V.combat && !V.frozenValues && this.workOpen && (this.site !== 'lakeside' || this.countryside.core.get('Finance')?.realEstate.current?.id === this.site);
   }
 
   public get canFillBarrel(): boolean {

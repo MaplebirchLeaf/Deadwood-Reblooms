@@ -9,7 +9,7 @@ import Orchard from './Countryside/Orchard';
 
 export default class Countryside extends Module {
   public readonly inventory = new Inventory();
-  public readonly orchard = new Orchard(this.core, this.inventory);
+  public readonly orchard = new Orchard(this);
   public readonly berries = new Berries(this);
   public readonly mushrooms = new Mushrooms(this);
   public readonly apiary = new Apiary(this);
@@ -26,6 +26,10 @@ export default class Countryside extends Module {
     this.orchard.preInit();
     this.berries.preInit();
     this.mushrooms.preInit();
+  }
+
+  public canTend(dayState: string = Weather.dayState): boolean {
+    return dayState !== 'night' && V.stress < V.stressmax && !window.pcAreArmsBound('both') && !V.replayScene && !V.statFreeze;
   }
 
   public get sluiceOpen(): boolean {

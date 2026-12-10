@@ -31,11 +31,15 @@ export default abstract class Beds<Crop extends string> {
   }
 
   protected get workOpen(): boolean {
-    return this.countryside.orchard.canWork && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
+    return this.countryside.canTend() && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
+  }
+
+  protected get gardenWorkOpen(): boolean {
+    return V.combat !== 1 && V.exposed <= 0 && this.workOpen;
   }
 
   protected get farmWorkOpen(): boolean {
-    return this.workOpen && !this.countryside.orchard.farmInterrupted;
+    return this.gardenWorkOpen && !this.countryside.orchard.farmInterrupted;
   }
 
   public get canWork(): boolean {

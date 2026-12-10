@@ -92,7 +92,7 @@ export default class RuralHousehold {
     return this.shift(name) !== undefined;
   }
 
-  public get table(): (Table & { dishes: string[]; afterLunch: boolean }) | undefined {
+  public get table(): (Table & { dishes: string[] }) | undefined {
     if (V.passage !== 'Deadwood Reblooms Property Reception Room' || this.estate.current?.id !== 'lakeside' || !this.estate.residents.allows('lakeside')) return;
     if (this.interrupted || V.stress >= V.stressmax || V.worn.face.type.includes('gag') || window.pcAreArmsBound('both')) return;
     if (!this.estate.facilities.some(room => room.id === 'reception') || (this.estate.banquet.active && this.estate.banquet.state.property === 'lakeside')) return;
@@ -108,7 +108,7 @@ export default class RuralHousehold {
     const portions = diners.length + 1;
     const dishes = this.estate.life.dishes(portions).filter(key => setup.foodstuff[key].recipe);
     if (V.halloween === 1 && Time.monthDay === 31 && this.estate.life.dishes(portions, true).includes('pumpkin_drink')) dishes.push('pumpkin_drink');
-    return { sitting, diners, dishes, afterLunch: !lunch && previous === `${day}:lunch` };
+    return { sitting, diners, dishes };
   }
 
   public serve(dish: string, shown: Table): HouseholdMeal | undefined {
