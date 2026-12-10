@@ -1,4 +1,4 @@
-Under **Mod Settings → Longer Combat**, adjust how much time passes per combat turn, the chance of another round after an ordinary climax, and the maximum number of encounters in a row.
+Under **Mod Settings → Longer Combat**, set how much time passes per combat turn, the chance of another round after an ordinary climax, and how many encounters can chain in a row.
 
 **Combat pacing and encounter length**
 
@@ -9,11 +9,11 @@ Under **Mod Settings → Longer Combat**, adjust how much time passes per combat
 | Continuation chance  | 50% (adjustable <span class="gold">5%–100%</span>)     | Probability that an eligible climax continues        |
 | Unlimited encounters | Off                                                    | Ignores both the encounter cap and continuation rate |
 
-- **Fixed limits**: Keep **Unlimited encounters** off to respect **Maximum encounters** (the cap includes the final round, though a chain can still end earlier if a roll misses).
-- **Turn pacing**: Lowering **Time per turn** slows the in-game clock during long fights, while <span class="red">raising it makes extended encounters pass more hours</span>.
+- **Fixed limits**: Keep **Unlimited encounters** off to respect **Maximum encounters** (the cap includes the final round, though a chain can still end early if a roll misses).
+- **Turn pacing**: Lowering **Time per turn** slows the in-game clock during long fights, while <span class="red">raising it makes extended encounters eat up more hours</span>.
 
 **Eligible encounters and NPC reactions**
 
 - **What continues**: Ordinary human or beast climaxes can roll into another round with the same participants, holding the story aftermath until the final round finishes.
-- **What ends normally**: Victories, escapes, train encounters, alarmed or rescued situations, and encounters with special story endings <span class="green">finish immediately</span> as usual.
-- **Dialogue and fluid tracking**: During continued rounds, adult and college NPCs as well as supported named characters (such as Sydney, Robin and Whitney) react with stage-based dialogue and state descriptions, while fluid tracking persists for named NPCs.
+- **What ends normally**: Victories, escapes, train encounters, alarmed or rescued situations, and encounters with special story endings finish immediately as usual.
+- **Dialogue and fluid tracking**: During continued rounds, adult and college NPCs plus supported named characters (such as Sydney, Robin, and Whitney) react with stage-based dialogue and state descriptions, while fluid tracking persists for named NPCs.

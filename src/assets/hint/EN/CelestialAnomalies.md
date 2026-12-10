@@ -12,6 +12,6 @@ Enable **Solar Eclipse** and **Meteor Shower** separately under **Mod Settings â
 
 **Linked events and music**
 
-- **<span class="pink">Stargazing with Robin</span> (Romance)**: With Robin Expansion enabled, suggest stargazing in <span class="blue">Robin's room or at the beach</span> on a dry meteor-shower night when Robin is present, free and close enough for a date.
-- **<span class="purple">Trinity</span> (Attribute Breakthroughs)**: With Attribute Breakthroughs and divine transformations enabled, an active solar eclipse is required when praying in the temple prayer room to trigger Trinity (see [Attribute Breakthroughs](#deadwood-reblooms-guide-Breakthroughs)).
+- **Stargazing with Robin (Romance)**: With Robin Expansion enabled, suggest stargazing in <span class="blue">Robin's room or at the beach</span> on a dry meteor-shower night when Robin is present, free and close enough for a date.
+- **Trinity (Attribute Breakthroughs)**: With Attribute Breakthroughs and divine transformations enabled, an active solar eclipse is required when praying in the temple prayer room to trigger Trinity (see [Attribute Breakthroughs](#deadwood-reblooms-guide-Breakthroughs)).
 - **Event music**: Enable **Dynamic Music** and load the separate audio pack to hear dedicated tracks during these events.

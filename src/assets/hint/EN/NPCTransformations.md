@@ -1,4 +1,4 @@
-Enable **NPC Transformations** along with the matching **Animal** or **Divine** toggle under vanilla Transformations settings. Enable [Sidebar portraits](#deadwood-reblooms-guide-NPCSidebarPortrait) to see visible parts in scenes.
+Pair this with the matching **Animal** or **Divine** toggle in vanilla Transformations settings so NPC progress can advance, and use [Sidebar portraits](#deadwood-reblooms-guide-NPCSidebarPortrait) to see visible parts in scenes.
 
 **Settings and decay**
 
@@ -26,4 +26,4 @@ With **Divine** transformations enabled and Sydney met, each passing day updates
 
 **Gwylan (<span class="purple">fox transformation</span>)**
 
-- With **Animal** transformations enabled, watch the descriptions when visiting the <span class="blue">forest shop</span> and follow Gwylan's original story. After the reveal, hallucinations let you see their true <span class="purple">fox ears and tail</span>.
+With **Animal** transformations enabled, watch the descriptions when visiting the <span class="blue">forest shop</span> and follow Gwylan's original story. After the reveal, hallucinations let you see their true <span class="purple">fox ears and tail</span>.

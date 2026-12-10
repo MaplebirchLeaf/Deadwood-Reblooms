@@ -1,14 +1,12 @@
-Enable **More Transformations** for <span class="purple">horse, whale and raven forms</span>, [Darkfeather Shrine](#deadwood-reblooms-guide-DarkfeatherShrine) in the forest, and the <span class="purple">undead storylines</span> at <span class="blue">Coldmoon Harbour</span> and the island cavern.
+<span class="purple">Horse, whale and raven</span> each progress through 6 stages (track in characteristics, style at a mirror, check **Traits → Transformation Traits**); [Darkfeather Shrine](#deadwood-reblooms-guide-DarkfeatherShrine) and the <span class="purple">undead storylines</span> at <span class="blue">Coldmoon Harbour</span> are part of the same module.
 
 **Animal transformations**
 
-Horse, whale and raven each have 6 stages. Track progress under characteristics, choose appearances at a mirror, and view abilities under **Traits → Transformation Traits**.
-
-| Form  | How to start and grow                                                                       | Key abilities                                                                                                                     |
-| ----- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Horse | Start via Remy's riding lessons or the forest fruit event, then groom runaways or ride moor | Stage 2 **<span class="gold">Hooves</span>** boosts kicks, stage 3 **<span class="gold">Sweat Blood</span>** slows temp shifts    |
-| Whale | Start at the far beach rock pool or cooking loft white rice, then swim, dive or cook        | Stage 2 **<span class="gold">Deep Diver</span>** cuts oxygen use, stage 3 **<span class="gold">Finned Limbs</span>** swims        |
-| Raven | Find the flock at the churchyard, park bench or forest, then feed, mimic or preen daily     | Stage 2 **<span class="gold">Sharp Eyes</span>** boosts skulduggery, stage 4 **<span class="gold">Dark Plumage</span>** cuts pain |
+| Form  | How to start and grow                                                                       | Key abilities                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Horse | Start via Remy's riding lessons or the forest fruit event, then groom runaways or ride moor | Stage 2 **Hooves** boosts kicks, stage 3 **Sweat Blood** slows temp shifts                           |
+| Whale | Start at the far beach rock pool or cooking loft white rice, then swim, dive or cook        | Stage 2 **Deep Diver** cuts oxygen use, stage 3 **Finned Limbs** boosts swim, stage 6 cuts time      |
+| Raven | Find the flock at the churchyard, park bench or forest, then feed, mimic or preen daily     | Stage 2 **Sharp Eyes** boosts skulduggery, stage 4 **Dark Plumage** cuts pain, stage 6 boosts speech |
 
 - **Preservation gear**: Buy horse and whale accessories <span class="blue">upstairs in the shopping centre</span>, and unlock the raven feather necklace in the <span class="blue">forest shop</span> via [Darkfeather Shrine](#deadwood-reblooms-guide-DarkfeatherShrine).
 - **Blends and synergies**: Paired horse/demon tails and raven/divine wings gain blended mirror options. Full raven + fallen angel **Disparage** unlocks **<span class="purple">Ominous Prophecy</span>**, while full angel + full fox unlocks **<span class="purple">Foxfire</span>**.

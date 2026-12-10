@@ -1,4 +1,4 @@
-Earn the Great Hawk's trust to hatch and raise chicks at the hawk tower. **Bird Tower Expansion** adds growth events, personalities, feeding, a second nest and moor hunting parties. Visit the tower or perch to trigger the next stage.
+Once you earn the Great Hawk's trust and hatch a chick, return to the tower or step onto the perch to advance growth stages, build a windbreak, open a second nest, and take chicks hunting on the moor.
 
 **Growth stages**
 
@@ -19,12 +19,12 @@ Earn the Great Hawk's trust to hatch and raise chicks at the hawk tower. **Bird 
 **Personality, first flight, first hunt and second nest**
 
 - **Personality (at <span class="gold">65 days</span>)**: Shapes dialogue and hunting reactions across Clumsy (rubbish), Sympathetic (exploration), Clever (valuables) and Dominant (lurkers).
-- **First flight and first hunt**: Moult, first flight and first hunt follow age (return another day if weather or the Great Hawk's state delays them). Guiding chicks through both grants **<span class="gold">Falconer</span>** (<span class="green">+1 loot capacity when a chick joins you</span>).
+- **First flight and first hunt**: Moult, first flight and first hunt follow age (return another day if weather or the Great Hawk's state delays them). Guiding chicks through both grants **Falconer** (<span class="green">+1 loot capacity when a chick joins you</span>).
 - **Second nest**: Build and upgrade the new nest from the upgrade menu once offered at <span class="gold">90+ days</span>, giving older chicks their own roost for hunts.
 
 **Moor hunts and feats**
 
 - **Solo hunts**: Independent chicks hunt on the moor (solo-hunt timers advance only while you are at the <span class="blue">tower, moor or castle</span>), and you may run into them deep on the moor.
-- **Hunting parties**: <span class="red">Outside a blood moon</span>, chicks at the second nest may ask to join when you set out alone. If the chick you adopted was already old enough to fly, it will ask to join when available. Bring back spoils together to earn **<span class="gold">Falconer</span>** if you do not already have it.
+- **Hunting parties**: <span class="red">Outside a blood moon</span>, chicks at the second nest may ask to join when you set out alone. If the chick you adopted was already old enough to fly, it will ask to join when available. Bring back spoils together to earn **Falconer** if you do not already have it.
 - **Orphan ring**: Once you have found the orphan nest and have the orphan chick in your party, a gold ring event can trigger in hunt loot. Claim it as a museum antique for <span class="gold">£3,000</span>, or gift it to the chick as a toy.
-- **Stats and feats**: Check **Statistics → Mod statistics → Bird Tower** for progress. Feats are **<span class="gold">Our First Flight</span>** (witness first flight), **<span class="gold">Wild Animals</span>** (drive off a wild animal together) and **<span class="gold">Dances with Fox</span>** (witness chick and fox friendship).
+- **Stats and feats**: Check **Statistics → Mod statistics → Bird Tower** for progress. Feats are **Our First Flight** (witness first flight), **Wild Animals** (drive off a wild animal together) and **Dances with Fox** (witness chick and fox friendship).

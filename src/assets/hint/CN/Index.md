@@ -1,3 +1,3 @@
-第一次玩可以从<span class="gold">「基础功能」</span>看起，并在<span class="blue">指南目录</span>按需<span class="green">勾选模块</span>后<span class="red">保存重载</span>。
+第一次玩可以先看 **基础功能**，在 **指南目录** 按需勾选模块后<span class="red">保存并重载</span>。
 
-找不到某个选项时，可以搜索名字、人物或地点，例如「换班」「果园」「续保」。<span class="red">部分章节含剧情剧透</span>。
+找不到某个选项时，直接搜名字、人物或地点就行，比如「换班」「果园」「续保」。<span class="red">部分章节含剧情剧透。</span>
