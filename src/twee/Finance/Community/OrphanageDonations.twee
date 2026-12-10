@@ -14,11 +14,8 @@
   <<if _aid.canAudit('orphanage')>>
     <<icon 'school/procurement-audit.png'>><<lanLink ['Review the procurement records', '核对采购记录'] 'Deadwood Reblooms Orphanage Donation Accounts'>><</lanLink>><br>
   <</if>>
-  <<if _aid.canInspect('orphanage')>>
-    <<icon 'finance/bedding-supplies.png'>><<lanLink ['Check the delivered bedding and supplies', '检查送来的床品和用品'] 'Deadwood Reblooms Orphanage Donation Inspection'>><</lanLink>><br>
-  <</if>>
-  <<if _aid.canSign('orphanage')>>
-    <<icon 'school/delivery-receipt.png'>><<lanLink ['Finish the delivery paperwork', '完成物资签收手续'] 'Deadwood Reblooms Orphanage Donation Receipt'>><</lanLink>><br>
+  <<if _aid.canInspect('orphanage') or _aid.canSign('orphanage')>>
+    <<icon 'finance/bedding-supplies.png'>><<lanLink ['Check and sign for the supplies', '点验并签收物资'] 'Deadwood Reblooms Orphanage Donation Inspection'>><</lanLink>><br>
   <</if>>
 <</if>><</widget>>
 
@@ -36,28 +33,71 @@
   <<deadwood-reblooms-orphanage-donation-benefits>>
 <</if>><</widget>>
 
-<<widget 'deadwood-reblooms-orphanage-donation-hall'>><<silently>>
-  <<set _aid to maplebirch.get('Finance').donations.aid>>
-  <<set $_aid_links to new maplebirch.tool.link()>><<run $_aid_links.detect()>>
-  <<set _aid_show to !$combat and !$possessed and !$nextPassageCheck and !$replayScene and !$statFreeze and _aid.ready('orphanage') and $_aid_links.links.some(link => link.getAttribute('data-passage') === 'Garden') and $_aid_links.links.some(link => link.getAttribute('data-passage') === 'Bedroom')>>
-<</silently>><<if _aid_show>>
-  <<language>>
-    <<option 'EN'>>
-      New bedding is stacked beside the laundry basket, still bearing the supplier's labels. The cupboard holds fresh bars of soap and packets of cleaning supplies. <<if V.Romance?.robin?.bailey_defeated>>The staff who remain have received the delivery and put it within reach of the washrooms.<</if>> <<if maplebirch.get('Finance').donations.state.named.orphanage gt 0>>A delivery sheet lists your contribution.<<else>>A note on the sheet thanks the anonymous donors.<</if>>
-    <<option 'CN'>>
-      洗衣篮旁整齐堆着新床品，还贴着供应商的标签。柜里添了新的肥皂和一包包清洁用品。<<if V.Romance?.robin?.bailey_defeated>>留守的工作人员接了货，将用品放在盥洗室旁，方便取用。<</if>><<if maplebirch.get('Finance').donations.state.named.orphanage gt 0>>送货单上记着你的资助。<<else>>单子附了一句对匿名捐赠者的感谢。<</if>>
-  <</language>><br>
-  <<deadwood-reblooms-orphanage-donation-benefits>>
-<</if>><</widget>>
-
 <<widget 'deadwood-reblooms-orphanage-donation-benefits'>><<silently>>
   <<set _aid to maplebirch.get('Finance').donations.aid>>
   <<set _aid_rights to _aid.available('orphanage') and (_aid.canGrant('orphanage') or _aid.has('orphanage'))>>
 <</silently>><<if _aid_rights>>
-  <<if $passage isnot 'Deadwood Reblooms Orphanage Donation Privileges'>>
-    <<officeicon>><<lanLink ["Discuss donor terms with Bailey", '商谈资助者条件'] 'Deadwood Reblooms Orphanage Donation Privileges'>><</lanLink>><br>
-  <</if>>
+  <<officeicon>><<lanLink ["Discuss donor terms with Bailey", '商谈资助者条件'] 'Deadwood Reblooms Orphanage Donation Privileges'>><</lanLink>><br>
 <</if>><</widget>>
+
+<<widget 'deadwood-reblooms-orphanage-delivery'>>
+  <<set _aid to maplebirch.get('Finance').donations.aid>>
+  <<set _delivery to _aid.state('orphanage')>>
+  <<if _aid.canInspect('orphanage')>>
+    <<lanSwitch 'Bailey unlocks the cupboard beside the hall and hands you the packing list. “Count them. The supplier’s waiting.”' '贝利打开大厅旁的储物柜，把装箱单递给你。“数吧，供应商还等着呢。”'>><br><br>
+    <<if currentSkillValue('housekeeping') gte 400>>
+      <<lanSwitch 'You unfold a sheet. The seam starts to come apart between your fingers.' '你抖开一条床单，缝边在你手里散开了。'>><br><br>
+      <<if $options.images is 1>><span aria-hidden='true'>[img[img/misc/finance/loose-hem.png]]</span><br><</if>>
+      <<icon 'finance/bedding-supplies.png'>><<lanLink ['Ask for replacement bedding (0:15)', '要求更换床品 (0:15)']>>
+        <<set _aid_source to $passage>>
+        <<if maplebirch.get('Finance').donations.aid.inspect('orphanage', 'replace')>>
+          <<pass 15>>
+          <<if $passage is _aid_source>>
+            <<replace '#deadwood-reblooms-orphanage-delivery'>>
+              <<lanSwitch 'Bailey tugs at the stitching and shuts the box. “I’m not paying for these twice.” <<He>> reads the batch number to the supplier over the phone. “They’ll bring another bundle tomorrow.”' '贝利一扯缝线，把箱子合上。“我可不付两次钱。”<<He>>拿起电话，把批号念给供应商听。“明天再送一包来。”'>>
+            <</replace>><<run updateMoment()>>
+          <</if>>
+        <</if>>
+      <</lanLink>> | <span class='blue'><<lanSwitch 'Housekeeping' '家务'>></span><br>
+    <</if>>
+    <<icon 'finance/report-confirmation.png'>><<lanLink ['Finish checking the supplies (0:15)', '完成物资点验 (0:15)']>>
+      <<set _aid_source to $passage>>
+      <<if maplebirch.get('Finance').donations.aid.inspect('orphanage', 'accept')>>
+        <<pass 15>>
+        <<if $passage is _aid_source>>
+          <<replace '#deadwood-reblooms-orphanage-delivery'>>
+            <<deadwood-reblooms-orphanage-delivery>>
+          <</replace>><<run updateMoment()>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <<elseif _aid.canSign('orphanage')>>
+    <<if _delivery.equipment is 'replaced'>>
+      <<lanSwitch 'You unfold the replacement sheets. This time the seams hold. ' '你展开补送的床单。这次缝边结实多了。'>>
+    <<else>>
+      <<lanSwitch 'The boxes match the packing list. ' '箱子里的东西和装箱单对得上。'>>
+    <</if>>
+    <<lanSwitch 'Bailey turns the delivery sheet towards you. “Name there.”' '贝利把送货单转过来。“名字签这儿。”'>><br><br>
+    <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign for the supplies (0:05)', '签收物资 (0:05)']>>
+      <<set _aid_source to $passage>>
+      <<if maplebirch.get('Finance').donations.aid.sign('orphanage')>>
+        <<pass 5>>
+        <<if $passage is _aid_source>>
+          <<replace '#deadwood-reblooms-orphanage-delivery'>>
+            <<lanSwitch 'Bailey tears off your copy. “Take the soap out of the box before someone thinks it’s for sale.”' '贝利撕下一联递给你。“肥皂拆出来吧，省得有人以为那是拿来卖的。”'>><br><br>
+            <<deadwood-reblooms-orphanage-donation-benefits>>
+          <</replace>><<run updateMoment()>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <<elseif _delivery.signed_at isnot null>>
+    <<lanSwitch 'Your copy of the signed delivery sheet is folded in your pocket.' '签过字的送货单副本折在你的口袋里。'>>
+  <<elseif _delivery.replacement_at isnot null and !_aid.ready('orphanage')>>
+    <<lanSwitch 'The replacement bedding is still on its way.' '补送的床品还没到。'>>
+  <<else>>
+    <<lanSwitch 'There is nothing to sign for here right now.' '现在还没有物资可签收。'>>
+  <</if>>
+<</widget>>
 
 :: Deadwood Reblooms Orphanage Donation Meeting
 <<set $outside to 0>><<set $location to 'home'>><<effects>>
@@ -181,95 +221,10 @@
 
 :: Deadwood Reblooms Orphanage Donation Inspection
 <<set $outside to 0>><<set $location to 'home'>><<effects>>
-<<set _aid to maplebirch.get('Finance').donations.aid>>
-<<if _aid.canInspect('orphanage')>>
-  <<npc Bailey>><<person1>>
-  <div id='deadwood-reblooms-orphanage-donation-inspection'>
-    <<language>>
-      <<option 'EN'>>
-        Bailey unlocks the cupboard beside the hall and gives you the packing list. Sheets and towels fill the open boxes. Bars of soap and cleaning supplies are sealed in another carton. "Count them," <<he>> says. "The supplier's waiting for a signature."
-        <<if currentSkillValue('housekeeping') gte 400>><br><br>You unfold a sheet and examine the hem. One bundle has loose stitching. The edge begins to unravel when you straighten it; a few washes would make it worse.<</if>>
-      <<option 'CN'>>
-        贝利打开大厅旁的储物柜，把装箱单交给你。打开的箱子里装满床单和毛巾，另一箱封着肥皂和清洁用品。“数吧。”<<He>>说。“供应商还等着签字。”
-        <<if currentSkillValue('housekeeping') gte 400>><br><br>你展开床单，检查缝边。一包床品的针脚松散，你把边缘拉平时，就有线头散开。洗过几次，只会更糟。<</if>>
-    <</language>><br><br>
-    <<if currentSkillValue('housekeeping') gte 400>>
-      <<if $options.images is 1>><span aria-hidden='true'>[img[img/misc/finance/loose-hem.png]]</span><br><</if>>
-      <<icon 'finance/bedding-supplies.png'>><<lanLink ['Require a replacement for the poorly stitched bedding (0:15)', '要求更换缝制不牢的床品 (0:15)']>>
-        <<set _aid_source to $passage>>
-        <<if maplebirch.get('Finance').donations.aid.inspect('orphanage', 'replace')>>
-          <<pass 15>>
-          <<if $passage is _aid_source>>
-            <<replace '#deadwood-reblooms-orphanage-donation-inspection'>>
-              <<language>>
-                <<option 'EN'>>
-                  You show Bailey the loose seam. <<He>> runs a finger over it, then closes the box. "I'm not paying to have those replaced twice." <<He>> calls the supplier and reads the batch number from the label. "They'll send another bundle. Check it when it comes."
-                <<option 'CN'>>
-                  你给贝利看松脱的缝线。<<He>>用手指拂过，随即合上箱子。“我可不想付两遍换新的钱。”<<He>>给供应商打电话，照着标签念出批号。“会另送一包来。到了再检查。”
-              <</language>><br><br>
-              <span class='blue'><<lanSwitch 'The replacement bedding is due in one day.' '更换的床品将在一天后送达。'>></span><br><br>
-              <<deadwood-reblooms-orphanage-donation-progress>><<deadwood-reblooms-orphanage-donation-exit>>
-            <</replace>><<run updateMoment()>>
-          <</if>>
-        <</if>>
-      <</lanLink>> | <span class='blue'><<lanSwitch 'Housekeeping' '家务'>></span><br>
-    <</if>>
-    <<icon 'finance/report-confirmation.png'>><<lanLink ['Accept the counted supplies (0:15)', '接受清点过的物资 (0:15)']>>
-      <<set _aid_source to $passage>>
-      <<if maplebirch.get('Finance').donations.aid.inspect('orphanage', 'accept')>>
-        <<pass 15>>
-        <<if $passage is _aid_source>>
-          <<replace '#deadwood-reblooms-orphanage-donation-inspection'>>
-            <<lanSwitch 'You count the packages against the list. Bailey takes it back and marks the inspection complete. "That is the lot. Come and sign for it."' '你按清单数过包裹。贝利收回清单，记下点验已完成。“东西都在这里。过来签收。”'>><br><br>
-            <<deadwood-reblooms-orphanage-donation-progress>><<deadwood-reblooms-orphanage-donation-exit>>
-          <</replace>><<run updateMoment()>>
-        <</if>>
-      <</if>>
-    <</lanLink>><br><br>
-    <<deadwood-reblooms-orphanage-donation-exit>>
-  </div>
-<<else>>
-  <<lanSwitch 'You cannot inspect the supplies now.' '现在无法点验这批物资。'>><br><br>
-  <<deadwood-reblooms-orphanage-donation-exit>>
-<</if>>
-
-:: Deadwood Reblooms Orphanage Donation Receipt
-<<set $outside to 0>><<set $location to 'home'>><<effects>>
-<<set _aid to maplebirch.get('Finance').donations.aid>>
-<<if _aid.canSign('orphanage')>>
-  <<npc Bailey>><<person1>>
-  <div id='deadwood-reblooms-orphanage-donation-receipt'>
-    <<language>>
-      <<option 'EN'>>
-        Bailey sets out the delivery sheet. <<if _aid.state('orphanage').equipment is 'replaced'>>You check the replacement bundle beside it. Its hems hold when you unfold the fabric.<</if>> "Name there," <<he>> says, pointing with <<his>> pen. "Then the supplier gets their copy."
-      <<option 'CN'>>
-        贝利摆好送货单。<<if _aid.state('orphanage').equipment is 'replaced'>>你检查了旁边补送的床品。展开布料时，缝边牢牢地连着。<</if>>“名字签这儿。”<<He>>用笔指出位置。“然后把供应商那份交回去。”
-    <</language>><br><br>
-    <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the itemised delivery sheet (0:05)', '签署逐项送货单 (0:05)']>>
-      <<set _aid_source to $passage>>
-      <<if maplebirch.get('Finance').donations.aid.sign('orphanage')>>
-        <<pass 5>>
-        <<if $passage is _aid_source>>
-          <<replace '#deadwood-reblooms-orphanage-donation-receipt'>>
-            <<language>>
-              <<option 'EN'>>
-                Bailey checks your signature, tears off a copy and hands it to you. "Bedding and supplies. All recorded." <<He>> leaves the boxes beside the laundry cupboard. "If you've more money to put towards this place, you know where I am."
-              <<option 'CN'>>
-                贝利核对了你的签名，撕下副本，交到你手里。“床品和用品，都记好了。”<<He>>把箱子留在洗衣柜旁。“还有钱想投到这里，知道该去哪儿找我。”
-            <</language>><br><br>
-            <span class='green'><<lanSwitch 'The delivery is signed for. You keep a copy of the supply record.' '物资已签收，你留下一份用品记录。'>></span><br><br>
-            <<deadwood-reblooms-orphanage-donation-benefits>>
-            <<deadwood-reblooms-orphanage-donation-exit>>
-          <</replace>><<run updateMoment()>>
-        <</if>>
-      <</if>>
-    <</lanLink>><br><br>
-    <<deadwood-reblooms-orphanage-donation-exit>>
-  </div>
-<<else>>
-  <<lanSwitch 'The delivery paperwork is not ready to be signed now.' '现在还无法签署送货手续。'>><br><br>
-  <<deadwood-reblooms-orphanage-donation-exit>>
-<</if>>
+<<if maplebirch.get('Finance').donations.aid.available('orphanage')>><<npc Bailey>><<person1>><</if>>
+<div id='deadwood-reblooms-orphanage-delivery'><<deadwood-reblooms-orphanage-delivery>></div>
+<br>
+<<deadwood-reblooms-orphanage-donation-exit>>
 
 :: Deadwood Reblooms Orphanage Donation Followup
 <<set $outside to 0>><<set $location to 'home'>><<effects>>
@@ -331,37 +286,24 @@
 <<if _aid.available('orphanage') and (_aid.canGrant('orphanage') or _aid.has('orphanage'))>>
   <<npc Bailey>><<person1>>
   <div id='deadwood-reblooms-orphanage-privileges'>
-    <<language>>
-      <<option 'EN'>>
-        Bailey taps the amount on your donation receipt. "You want something for it. Of course you do." You ask for your business to be heard without being bundled out of the office. <<He>> leans back, weighing the paper in <<his>> hand. "Once a week. Morning, same as always. I'll put the other callers off while we deal with it."
-        <<if !maplebirch.get('Finance').orphanage.pcFree>>"And one extra week to get a rent payment together. Tell me before it's overdue." <<He>> puts the receipt down. "A little breathing room keeps the money coming in."<<else>>"You still have an interest in the place. If there's something worth paying for, I'll hear it."<</if>>
-      <<option 'CN'>>
-        贝利用指头敲了敲捐款收据上的金额。“想换点什么。就知道会这样。”你提出谈正事时，别总三言两语把人打发出去。<<He>>向后靠着，掂了掂手里的纸。“每周一次。早上，还是原来的时间。谈你的事时，其他人先等着。”
-        <<if !maplebirch.get('Finance').orphanage.pcFree>>“再给你一次多筹一周房租的机会。到期之前告诉我。”<<He>>放下收据。“留点余地，钱才会接着来。”<<else>>“你对这儿还上心。只要是值得掏钱的事，我都会听。”<</if>>
-    <</language>><br><br>
-    <<deadwood-reblooms-card "Bailey's agreement" '贝利的约定'>>
-      <<lanSwitch 'Private business: one appointment each week, between 07:00 and 10:00, arranged from the main hall.' '私人事务：每周一次，07:00–10:00，可从大厅安排接待。'>><br>
+    <<if _aid.canGrant('orphanage')>>
+      <<lanSwitch 'Bailey taps the figure on the receipt. “Fine. I’ll hear you out one morning a week.”' '贝利敲了敲收据上的金额。“行。每周挑一个早上，我听你把话说完。”'>>
       <<if !maplebirch.get('Finance').orphanage.pcFree>>
-        <<lanSwitch 'Rent extension: one payment can be deferred by seven days when requested before it is overdue.' '租金延期：到期前可将一次付款延后七天。'>><br>
-      <</if>>
-      <<if _aid.canGrant('orphanage')>>
-        <<icon 'company/agreement.png'>><<lanLink ['Have these terms written down (0:10)', '要求将条件写下来 (0:10)']>>
-          <<set _aid_source to $passage>>
-          <<if maplebirch.get('Finance').donations.aid.grant('orphanage')>>
-            <<control 3>><<pass 10>>
-            <<if $passage is _aid_source>>
-              <<replace '#deadwood-reblooms-orphanage-privileges'>>
-                <<lanSwitch 'Bailey writes the agreement beneath your name. "There. Bring something worth my time." You take the copy before <<he>> can slide it back beneath the other papers.' '贝利在你的名字下面写好约定。“行了。来谈点值得我花时间的事。”你拿走副本，没让<<he>>把它重新压到其他文件下面。'>><<gcontrol>><br><br>
-                <span class='green'><<lanSwitch 'Your private business appointment and rent terms are recorded.' '私人事务接待与租金条件已记入约定。'>></span><br>
-                <<deadwood-reblooms-orphanage-donation-benefits>><<deadwood-reblooms-orphanage-donation-exit>>
-              <</replace>><<run updateMoment()>>
-            <</if>>
+        <<lanSwitch '“And if you need another week to get the rent together, ask me before you’re late. Once.”' '“要是房租得再凑一周，欠租之前来找我。就一次。”'>>
+      <</if>><br><br>
+      <<icon 'company/agreement.png'>><<lanLink ['Have these terms written down (0:10)', '要求将条件写下来 (0:10)']>>
+        <<set _aid_source to $passage>>
+        <<if maplebirch.get('Finance').donations.aid.grant('orphanage')>>
+          <<control 3>><<pass 10>>
+          <<if $passage is _aid_source>>
+            <<replace '#deadwood-reblooms-orphanage-privileges'>>
+              <<lanSwitch 'Bailey writes the agreement beneath your name. "There. Bring something worth my time." You take the copy before <<he>> can slide it back beneath the other papers.' '贝利在你的名字下面写好约定。“行了。来谈点值得我花时间的事。”你拿走副本，没让<<he>>把它重新压到其他文件下面。'>><<gcontrol>><br><br>
+              <<deadwood-reblooms-orphanage-donation-exit>>
+            <</replace>><<run updateMoment()>>
           <</if>>
-        <</lanLink>> | <span class='green'><<lanSwitch 'Control' '自控'>></span><br>
-      <<else>>
-        <span class='green'><<lanSwitch 'These terms are recorded.' '这些条件已经记入约定。'>></span><br>
-      <</if>>
-    <</deadwood-reblooms-card>>
+        <</if>>
+      <</lanLink>> | <span class='green'><<lanSwitch 'Control' '自控'>></span><br>
+    <</if>>
     <<if _aid.canUse('orphanage', 'delay')>>
       <<icon 'finance/rent-extension.png'>><<lanLink ['Use your seven-day rent extension (0:05)', '使用七天租金延期 (0:05)']>>
         <<set _aid_source to $passage>>
@@ -369,8 +311,7 @@
           <<pass 5>>
           <<if $passage is _aid_source>>
             <<replace '#deadwood-reblooms-orphanage-privileges'>>
-              <<lanSwitch 'Bailey crosses out the collection date and writes a new one seven days later. "Once. As agreed." <<He>> closes the ledger. You have the extra time in writing.' '贝利划掉收租日期，重写到七天之后。“一次，照约定来。”<<He>>合上账本。多出来的时间，已经写在纸上。'>><br><br>
-              <span class='green'><<lanSwitch 'Rent collection has been deferred by seven days.' '收租时间已延后七天。'>></span><br><br>
+              <<lanSwitch 'Bailey crosses out the date. “You’ve got another week. I expect the money then.”' '贝利划掉原来的日期。“再给你一周。到时候钱得在你手上。”'>><br><br>
               <<deadwood-reblooms-orphanage-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
@@ -378,7 +319,7 @@
       <</lanLink>><br>
     <</if>>
     <<if _aid.canUse('orphanage', 'visit')>>
-      <<socialiseicon 'ask'>><<lanLink ['Use your private business appointment (0:20)', '按约定私下谈正事 (0:20)']>>
+      <<socialiseicon 'ask'>><<lanLink ['Take your weekly private appointment (0:20)', '使用本周的私人面谈 (0:20)']>>
         <<set _aid_source to $passage>>
         <<if maplebirch.get('Finance').donations.aid.use('orphanage', 'visit')>>
           <<pass 20>>

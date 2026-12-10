@@ -91,6 +91,7 @@ export default class DonationAid {
 
   private deliveryScene(fund: AidFund, step: 'Accounts' | 'Inspection' | 'Receipt'): boolean {
     if (fund === 'hospital') return ['Accounts', 'Inspection', 'Receipt'].some(name => this.scene(fund, name));
+    if (fund === 'orphanage' && step === 'Receipt') return this.scene(fund, 'Inspection');
     return this.scene(fund, step);
   }
 
@@ -117,8 +118,8 @@ export default class DonationAid {
 
   public canInspect(fund: AidFund): boolean {
     const state = this.state(fund);
-    if (fund === 'hospital' && state.terms === 'accounts' && state.accounts === null) return false;
-    return this.eligible(fund) && state.terms !== null && state.equipment === null && this.ready(fund) && this.free(fund, 15, fund === 'temple');
+    if (fund !== 'temple' && state.terms === 'accounts' && state.accounts === null) return false;
+    return this.eligible(fund) && state.terms !== null && state.equipment === null && this.ready(fund) && this.free(fund, fund === 'orphanage' ? 20 : 15, fund === 'temple');
   }
 
   public inspect(fund: AidFund, choice: 'accept' | 'replace'): boolean {
@@ -226,7 +227,7 @@ export default class DonationAid {
     const state = this.state(fund);
     if (action === 'rest') return fund === 'temple' && state.rest_day !== Math.floor(Time.days) && this.free(fund, 30);
     if (action === 'visit') return state.visit_week !== this.donations.week && this.free(fund, 20);
-    return fund === 'orphanage' && !state.rent_used && !this.donations.finance.orphanage.pcFree && V.rentTime >= 0 && V.rentTime <= 7 && this.free(fund, 5);
+    return fund === 'orphanage' && !state.rent_used && !this.donations.finance.orphanage.pcFree && !V.baileyRefusedToPay && V.rentTime >= 0 && V.rentTime <= 7 && this.free(fund, 5);
   }
 
   public use(fund: AidFund, action: 'rest' | 'visit' | 'delay'): boolean {

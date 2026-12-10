@@ -37,8 +37,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
   });
   for (const [fund, passage, output] of [
     ['temple', ['Temple', 'Soup Kitchen'], 'deadwood-reblooms-temple-donation-supplies'],
-    ['hospital', ['Hospital Foyer'], 'deadwood-reblooms-hospital-donation-supplies'],
-    ['orphanage', ['Orphanage'], 'deadwood-reblooms-orphanage-donation-hall']
+    ['hospital', ['Hospital Foyer'], 'deadwood-reblooms-hospital-donation-supplies']
   ] as const) {
     maplebirch.dynamic.regStateEvent('append', `:deadwood-reblooms-${fund}-donation-supplies`, {
       extra: { passage: [...passage] },

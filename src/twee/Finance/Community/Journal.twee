@@ -63,21 +63,20 @@
           <<if _aid_state.replacement_at isnot null>><<lanSwitch 'The supplier is replacing the unsuitable items.' '供应商正在更换不合用的物资。'>><<else>><<lanSwitch 'The supply order has been placed.' '物资已订购。'>><</if>>
           <<set _aid_delivery to new DateTime(_aid.due(_aid_project.id))>>
           <br><<lanSwitch 'Expected delivery: ' '预计送达：'>><span class='blue'><<deadwood-reblooms-date _aid_delivery>> <<ampm _aid_delivery.hour _aid_delivery.minute>></span>
+        <<elseif _aid_project.id is 'orphanage' and _aid_state.signed_at isnot null>>
+          <span class='green'><<lanSwitch 'The supplies have been signed for.' '孤儿院物资已签收。'>></span>
         <<else>>
           <span class='green'><<lanSwitch 'The supplies have arrived.' '物资已送达。'>></span>
         <</if>>
         <<if _aid.has(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
-          <br><<switch _aid_project.id>>
+          <<switch _aid_project.id>>
             <<case 'temple'>>
-              <<lanSwitch 'Quiet room: once daily, 30 minutes. Private prayer and relief priorities: once weekly, 20 minutes.' '安静房间：每天一次，30 分钟。私人祈祷与救济安排：每周一次，20 分钟。'>>
+              <br><<lanSwitch 'Quiet room: once daily, 30 minutes. Private prayer and relief priorities: once weekly, 20 minutes.' '安静房间：每天一次，30 分钟。私人祈祷与救济安排：每周一次，20 分钟。'>>
               <<if _aid_state.privacy>><br><span class='blue'><<lanSwitch 'Jordan reluctantly tolerates unclothed use of the private residential areas. Keep covered when you speak to ' '约旦勉强容忍你在私人居住区域裸身活动。与'>><<nnpc_him 'Jordan'>><<lanSwitch '.' '交谈时，记得穿好衣服。'>></span><</if>>
             <<case 'hospital'>>
-              <<lanSwitch 'Private parasite treatment: 25% off. Rest and a cold compress: 20 minutes, once a week.' '私密寄生虫治疗：费用减免 25%。休息和冷敷：每周一次，20 分钟。'>>
+              <br><<lanSwitch 'Private parasite treatment: 25% off. Rest and a cold compress: 20 minutes, once a week.' '私密寄生虫治疗：费用减免 25%。休息和冷敷：每周一次，20 分钟。'>>
             <<case 'orphanage'>>
-              <<if !$Romance?.robin?.bailey_defeated>>
-                <<lanSwitch 'Private business appointment: once weekly, 07:00–10:00, arranged from the hall.' '私人事务接待：每周一次，07:00–10:00，可从大厅安排。'>>
-                <<if !_aid_state.rent_used and !maplebirch.get('Finance').orphanage.pcFree>><br><<lanSwitch 'One seven-day rent extension remains; ask before the payment is overdue.' '还可申请一次七天租金延期，需在付款到期前提出。'>><</if>>
-              <</if>>
+              <<if !_aid_state.rent_used and !maplebirch.get('Finance').orphanage.pcFree>><br><<lanSwitch 'One seven-day extension is still available from Bailey before rent falls overdue.' '还可申请一次七天租金延期，欠租前可找贝利。'>><</if>>
           <</switch>>
         <<elseif _aid_state.signed_at isnot null and _aid.eligible(_aid_project.id) and !(_aid_project.id is 'orphanage' and $Romance?.robin?.bailey_defeated)>>
           <br><<lanSwitch 'Ask the recipient to put your benefactor arrangements in writing.' '请受助方把资助者待遇写进书面约定里。'>>
@@ -98,6 +97,12 @@
                 <<lanSwitch 'Jordan has the invoices. Ask to see them during the day.' '发票在约旦那里，白天可以去核账。'>>
               <<else>>
                 <<lanSwitch 'River has the delivery note at the soup kitchen, 18:00–21:00.' '瑞沃在施粥处收货，18:00 至 21:00 可以去找。'>>
+              <</if>>
+            <<elseif _aid_project.id is 'orphanage'>>
+              <<if _aid_state.terms is 'accounts' and _aid_state.accounts is null>>
+                <<lanSwitch "The invoices are at Bailey's office, 07:00–10:00." '07:00–10:00，可到贝利办公室看采购发票。'>>
+              <<else>>
+                <<lanSwitch "Check and sign for the supplies at Bailey's office, 07:00–10:00." '07:00–10:00，可到贝利办公室点验并签收。'>>
               <</if>>
             <<else>>
               <<lanSwitch 'Review the delivery and complete the receipt with the recipient.' '可找受助方核对交付，并完成签收。'>>
