@@ -1,12 +1,16 @@
 # Deadwood Reblooms Audio Pack
 
-The pack contains 24 music tracks, 15 independent ambience loops and 27 voice loops. Music, ambience and voice are selected and played separately. The music and ambience recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) except kurt's `ambience/stream.ogg`, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Voice and intimate effects are credited separately in [SFX-CREDITS.md](SFX-CREDITS.md).
+The pack contains 24 music tracks, 19 independent ambience loops and 27 voice loops. Music, ambience and voice are selected and played separately. The four synthesized loops below are original to this pack. Third-party music and ambience recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) except kurt's `ambience/stream.ogg`, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Voice and intimate effects are credited separately in [SFX-CREDITS.md](SFX-CREDITS.md).
 
 Sources were checked on their original release pages. Musical pieces retain their full loop or song, rather than a repeated 20-second excerpt. The piano and non-looping field recordings have a short end-to-start crossfade. Static gain adjustment keeps music near -20 LUFS and ambience near -29 LUFS where source peaks permit; it does not dynamically pump the volume. Music uses 44.1 kHz stereo OGG Vorbis, ambience 24 kHz mono.
 
 The added moor wind and stream target -33 dBFS RMS with fixed gain. Dripping water preserves its quiet gaps and limits peaks instead of amplifying the silence. Indoor rain and thunder derive from the existing weather loops with a 900 Hz low-pass and -5.19 dB attenuation. Per-file processing and source hashes are recorded in assets.json.
 
 Short effect credits and processing details are listed separately in [SFX-CREDITS.md](SFX-CREDITS.md).
+
+## Original ambience
+
+`ambience/card-table.ogg`, `ambience/scriptorium.ogg`, `ambience/manor-clock.ogg`, `ambience/cabin-water.ogg` — Deadwood Reblooms, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Each is a 48-second mono loop synthesized without external samples.
 
 ## Music
 

@@ -4,7 +4,7 @@ Use Maplebirch Framework 5.4.9 or later and matching main mod and audio pack ver
 
 Enable Dynamic Music in the game settings, then choose Music, Ambience, Sound Effects and Intimate Voice independently. Defaults are 50%, 25%, 35% and 35%. Master volume and mute affect all layers.
 
-The pack provides scene music, place, weather and voice loops, and short effects. Rain can accompany waves or traffic. Voice loops play only during encounters and never mix into the music track. The moor and ruined castle have open-country wind in dry weather, storm drains have flowing water, and old sewers have quieter dripping. Short effects do not stop or replace the music track.
+The pack provides scene music, place, weather and voice loops, and short effects. Rain can accompany waves or traffic. Voice loops play only during encounters and never mix into the music track. The moor and ruined castle have open-country wind in dry weather, storm drains have flowing water, and old sewers have quieter dripping. Listen for cards sliding across the table, pens scratching in the scriptorium and Sirris’s study, a ticking clock at Kylar’s manor and water against the liner’s hull. Short effects do not stop or replace the music track.
 
 The 24 music tracks distinguish daytime and nighttime at home and in the forest, shipboard life and an unfinished undead boarding, underground exploration, active street races, and temple fieldwork. Consensual encounters have their own music. Combat, pursuit and outdoor celestial events retain their higher-priority cues.
 
