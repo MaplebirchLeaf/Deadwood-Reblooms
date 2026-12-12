@@ -1,5 +1,6 @@
 import Travel from './Transport/Travel';
 import Module from './Module';
+import Achievements from './Achievements';
 import Catalog, { type Vehicle, type VehicleModel, type VehicleOutlet } from './Transport/Catalog';
 import Shop from './Transport/Shop';
 import DrivingSchool, { type DrivingSchoolState } from './Transport/DrivingSchool';
@@ -88,6 +89,7 @@ class Transport extends Module {
 
   public override preInit(): void {
     super.preInit();
+    Achievements(this.core, 'Transport');
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-transport-upkeep', { action: () => this.maintenance.settle() });
     this.core.dynamic.regTimeEvent('onTimeTravel', ':deadwood-reblooms-transport-upkeep-travel', {
       cond: data => data.direction === 'forward' && !!V.Transport,

@@ -2,7 +2,7 @@ import definitions from '../assets/achievements.json';
 import boosts from '../assets/breakthroughs/boosts.json';
 import type { BreakthroughsAttribute } from './constants/breakthroughs';
 
-type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple';
+type AchievementModule = 'Finance' | 'BirdTower' | 'LifeSimulation' | 'MoreTransformations' | 'Countryside' | 'Romance' | 'StreetLife' | 'Breakthroughs' | 'Temple' | 'Transport';
 
 function earn(core: typeof maplebirch, feat: string): void {
   if (V.replayScene || V.frozenValues) return;
@@ -63,6 +63,7 @@ export default function Achievements(core: typeof maplebirch, module: Achievemen
       break;
     }
     case 'Finance': {
+      award('finance-chief-executive-feat', 'Deadwood Chief Executive', () => !!V.Finance?.company?.board && core.get('Finance')?.company.executive === true);
       award('finance-board-seat-feat', 'Deadwood Board Seat', () => V.Finance?.company?.shareholders?.board === true);
       award('finance-first-dividend-feat', 'Deadwood First Dividend', () => (V.Finance?.company?.board?.distribution?.last_payment?.total ?? 0) > 0);
       // 控股按当前已交割的股份计算。
