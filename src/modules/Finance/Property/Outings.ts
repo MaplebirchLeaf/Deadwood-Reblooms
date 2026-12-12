@@ -98,10 +98,15 @@ export default class PropertyOutings {
     const date = new DateTime(this.at(day, 18));
     const weekDay = date.weekDay;
     // 原版在午夜扣减演出倒计时，罗宾和悉尼在演出当晚 17:00–21:00 有安排。
-    if (name === 'Robin' && this.core.get('Romance')?.robin && V.Romance?.robin?.shop) return 21;
     if (['Robin', 'Sydney'].includes(name) && V.englishPlay === 'ongoing' && V.englishPlayDays === day - this.day(Time.date.timeStamp)) return null;
-    if (name !== 'Sydney') return 18;
+    if (!['Robin', 'Sydney'].includes(name)) return 18;
     if ((date.month === 10 && date.day === 31) || (date.month === 12 && date.day === 25)) return null;
+    if (name === 'Robin') {
+      const robin = this.core.get('Romance')?.robin;
+      if (robin?.temple.member && weekDay === 1 && robin.temple.state.vigil_result !== 'passed') return null;
+      if (robin?.state.shop) return 21;
+      return robin?.schedule.temple(date) ? 19 : 18;
+    }
     if ((weekDay === 7 && V.adultshopopeningsydney) || (weekDay === 1 && V.sydney.rank === 'initiate')) return null;
     return weekDay === 7 ? 20 : 19;
   }
@@ -134,7 +139,7 @@ export default class PropertyOutings {
     if (hour === null) return [];
     const slots: { activity: OutingActivity; hour: number }[] = [];
     if (this.walksToCafe(name, 'meal')) {
-      if (V.englishPlay !== 'ongoing' || V.englishPlayDays !== day - this.day(Time.date.timeStamp)) slots.push({ activity: 'meal', hour: hour === 21 ? 17 : hour });
+      if (hour !== 21 || !this.core.get('Romance')?.robin.schedule.temple(new DateTime(this.at(day, 18)))) slots.push({ activity: 'meal', hour: hour === 21 ? 17 : hour });
     } else if (hour < 20 && this.core.get('Transport')) {
       slots.push({ activity: 'meal', hour });
     }
@@ -254,7 +259,7 @@ export default class PropertyOutings {
 
   public get canReschedule(): boolean {
     const plan = this.plan;
-    if (!plan || (!['booked', 'postponed'].includes(plan.stage) && !(this.cafeWalk && plan.stage === 'missed')) || this.estate.banquet.active) return false;
+    if (!plan || !['booked', 'postponed', 'missed'].includes(plan.stage) || (!this.cafeWalk && !this.core.get('Transport')) || this.estate.banquet.active) return false;
     return Time.date.timeStamp < plan.at + (plan.stage === 'booked' ? meetingWindow : rebookingWindow) && this.present(plan.name, plan.property);
   }
 
@@ -349,7 +354,7 @@ export default class PropertyOutings {
     const plan = this.plan;
     if (!plan) return false;
     if (name === undefined) {
-      if (!['offered', 'booked', 'postponed'].includes(plan.stage) && !(plan.stage === 'missed' && this.cafeWalk && this.canReschedule)) return false;
+      if (!['offered', 'booked', 'postponed'].includes(plan.stage) && !(plan.stage === 'missed' && this.canReschedule)) return false;
     } else if (!this.canCancel(name)) return false;
     plan.stage = 'cancelled';
     if (name !== undefined) {

@@ -2,18 +2,18 @@ Robin's route adds stall upgrades, Danube Street tutoring, a shared drinks shop,
 
 **Upgrading the two stalls**
 
-- **Progression**: Ask about equipment at the beach lemonade stall or winter park hot chocolate stall, spot the problem, then talk it over in **<span class="blue">Orphanage → Robin's room</span>**. Check the stall again after each upgrade to unlock the next step.
-- **Thresholds and costs**: First upgrade needs **<span class="gold">20 affection</span>** (<span class="gold">£600</span>), second needs **<span class="gold">40</span>** (<span class="gold">£400</span>), totaling <span class="gold">£2,000</span> (<span class="red">Robin pauses purchases at **80+ trauma**</span>).
-- **Funding and work**: Cover it with cash as a loan or let Robin pay from savings left after rent. Upgrades <span class="green">unlock new drinks, rain shelter, tasting, and stall shifts</span>.
+- **Getting started**: Visit Robin’s lemonade stand at the beach, or the hot chocolate stand in the park in winter. Offer help, then talk about the stand in Robin’s room. If rain keeps Robin home at the weekend, you can also suggest a canopy during trading hours.
+- **Upgrades**: At **20 love**, Robin will consider a cart with a canopy (£600). Help again after buying it. At **40 love**, you can discuss a cool box or a second burner (£400). Plans are on hold at 80 trauma or above.
+- **Payment**: Robin sets aside rent first. You can lend Robin the money. Buy one of the new items at the stand to hear Robin’s comments once a day.
 - **Quiet help**: While Robin lives at the orphanage, slip **<span class="gold">£20</span>, <span class="gold">£50</span>, or <span class="gold">£100</span>** under the door while Robin is out or asleep.
 
 **Tutoring and preparing the drinks shop**
 
-- **Tutoring**: After upgrading at least one stall, check the orphanage hall notice after school and talk in Robin's room (needs **<span class="gold">45 confidence</span>**). Runs on **<span class="blue">Danube Street</span>** on term Tuesdays and Thursdays **<span class="blue">17:30–18:30</span>**, adding Fridays after **6** lessons.
+- **Tutoring**: After upgrading at least one stall, check the orphanage hall notice after school and talk in Robin's room (needs **<span class="gold">45 confidence</span>**). Runs on **<span class="blue">Danube Street</span>** on term Tuesdays and Thursdays **<span class="blue">17:30–18:30</span>**, adding Fridays after **6** lessons. Arrive by 18:00 to help.
 - **Where to find Robin**: Once Robin joins the temple and opens the drinks shop, school-free weekdays split between the two. Check the door note or send a text to see where Robin is.
 - **DoLX shifts**: Ocean Breeze shifts take priority over tutoring, so Robin only works one of them on any day. Tutoring pay counts completed lessons.
 - **Player 2 Robin 1.0.0**: When Robin works as a server or cook at the Ocean Breeze, that mod's café branch takes over Gwylan's balcony entrance and changes door notes, stall help hours, and wage/rent handling, taking priority in either load order.
-- **Shop unlock**: Max both stalls, **check the ledger with Robin**, then discuss the shop in the room (needs **<span class="gold">60 affection</span>**). Arrange a same-day meeting on a non-school day when Robin is free, then head to town hall or the vacant Cliff Street shop.
+- **Shop unlock**: Max both stalls, **check the ledger with Robin**, then discuss the shop in the room (needs **<span class="gold">60 affection</span>**). Meet at the town hall or the vacant shop on Cliff Street that day. On school days Robin can meet you at 16:00. Allow 20 minutes to queue and another 20 to apply.
 - **Town hall and loans**: Open **<span class="blue">09:00–17:00</span>** (choose **Wait in line**). Opening costs <span class="gold">£7,400</span> excluding stall upgrades, and you can lend <span class="gold">£2,000</span> from bank savings once during preparations.
 
 | Order | Action                                                     | Cost                             |

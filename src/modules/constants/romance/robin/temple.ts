@@ -120,5 +120,4 @@ export interface RobinTempleState {
   clasp_equipped: boolean;
   clasp_request: '' | 'remove' | 'refit';
   choir?: boolean;
-  choir_practice_day?: number;
 }

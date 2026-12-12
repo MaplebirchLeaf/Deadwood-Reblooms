@@ -6,7 +6,15 @@
     <<deadwood-reblooms-debug-blocked>><<exit>>
   <</if>>
   <<set $id to Math.max($id ?? 0, 1)>>
-  <<if _args[0] is 'cab-ride'>>
+  <<if _args[0] is 'offshore-catch'>>
+    <<deadwood-reblooms-debug-time 12>>
+    <<run Weather.set('clear', true, 3600)>><<generalWear 'handheld' 'fishing rod'>>
+    <<set $Transport.sea.voyage to null, $Transport.sea.liner to { course: 'headland', due: Time.date.timeStamp + 2700 }>>
+    <<set $stress to 0, $bus to 'fishingDeadwoodOffshore'>><<run $fishing.locationsFound.pushUnique($bus)>>
+    <<run fishingMinigameEnd()>><<run rollFishPopulation($bus)>><<set $fishingHookedFish to { type: 'baitfish', size: 12 }>>
+    <<if !canEatFishTf($fishingHookedFish)>><<set $cat to 3, $catbuild to 35>><</if>>
+    <<set _debug_target to 'Deadwood Reblooms Sea Fishing'>>
+  <<elseif _args[0] is 'cab-ride'>>
     <<set _debug_phone to maplebirch.get('Equipment')?.phone>>
     <<if !_debug_phone or maplebirch.get('Finance')?.realEstate.outings.travelling or maplebirch.get('StreetLife')?.bounties.state.active?.stage is 'escort'>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
     <<set _debug_phone.state.owned to true, $money to Math.max($money, 5000), $eventskip to 1, _debug_target to 'Domus Street'>>

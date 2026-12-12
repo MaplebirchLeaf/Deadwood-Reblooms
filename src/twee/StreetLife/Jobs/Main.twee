@@ -64,7 +64,7 @@
         <li><<= _street_job.crew.name>> · <<lanSwitch 'Partner’s share: ' '同伙分成：'>><span class='gold'><<= _street_job.crew.share>>%</span> · <<lanSwitch 'Total fee: ' '总报酬：'>><<printmoney _street_job.crew.gross>></li>
       <</if>>
       <<if _street_job.stage is 'settlement'>>
-        <li class='green'><<if _street_job.id is 'bailey_delivery'>><<if $Romance?.robin?.bailey_defeated>><<lanSwitch 'Delivered. Take the receipt to Bailey—there’s no orphanage office left to keep visiting hours.' '送到了。把签收单带给贝利，不用再等孤儿院的见客时间了。'>><<else>><<lanSwitch 'Delivered. Take the receipt to Bailey during visiting hours.' '送到了。趁贝利能见客时把签收单带去。'>><</if>><<else>><<lanSwitch 'Delivered. Collect your pay from Landry at the Harvest Street pub.' '送到了。回丰收街酒馆找兰德里领钱。'>><</if>></li>
+        <li class='green'><<if _street_job.id is 'bailey_delivery'>><<if $Romance?.robin?.bailey_defeated>><<lanSwitch 'Delivered. Take the receipt to Bailey—there’s no orphanage office left to keep visiting hours.' '送到了。把签收单带给贝利，不用再等孤儿院的见客时间了。'>><<else>><<lanSwitch 'Delivered. Take the receipt to Bailey during visiting hours.' '送到了。趁贝利能见客时把签收单带去。'>><</if>><<elseif _street_contract.target is 'pub'>><<lanSwitch 'Delivered. Landry owes you for the job.' '货已交，找兰德里领钱。'>><<else>><<lanSwitch 'Delivered. Collect your pay from Landry at the Harvest Street pub.' '送到了。回丰收街酒馆找兰德里领钱。'>><</if>></li>
         <li><<lanSwitch 'Payment due to you: ' '待领报酬：'>><<printmoney _street_job.fee>></li>
       <<elseif _street_jobs.suspended>>
         <li class='blue'><<lanSwitch 'You can finish this delivery with Transport enabled, or call it off with Landry.' '启用载具模块后可以继续送货，也可以找兰德里取消。'>></li>
@@ -90,11 +90,11 @@
               <</if>>
             </li>
           <<elseif Time.date.timeStamp gt _street_job.due>>
-            <li class='blue'><<lanSwitch 'The delivery is late. You still have until the same time tomorrow, but you’ll lose a quarter of the fee.' '已经迟了。最晚明天同一时间还能交货，报酬要扣四分之一。'>></li>
+            <li class='blue'><<lanSwitch 'Up to 24 hours late, you’ll get three quarters of the fee.' '逾期不超过 24 小时，报酬扣四分之一。'>></li>
           <</if>>
         <</if>>
         <<if _street_job.stage is 'pickup'>>
-          <li><<lanSwitch 'Not collected yet.' '还没取货。'>></li>
+          <li><<if _street_job.id is 'recovery'>><<lanSwitch 'Look for a handle wrapped in red tape.' '提手上缠着红胶布。'>><<else>><<lanSwitch 'Not collected yet.' '还没取货。'>><</if>></li>
         <<elseif _street_jobs.lost>>
           <li class='red'><<if _street_job.id is 'bailey_delivery'>><<if $Romance?.robin?.bailey_defeated>><<lanSwitch 'The vehicle with the goods is missing. Find it or tell Bailey what happened—even if the old office is gone.' '载货的车不见了。找回车，或去告诉贝利出了什么事，哪怕孤儿院那间旧办公室已经不在了。'>><<else>><<lanSwitch 'The vehicle with the goods is missing. Find it or tell Bailey what happened.' '载货的车不见了。找回车，或去告诉贝利。'>><</if>><<else>><<lanSwitch 'The vehicle with the goods is missing. Find it or tell Landry what happened.' '载货的车不见了。找回车，或去告诉兰德里。'>><</if>></li>
         <<elseif _street_job.vehicle isnot null>>
@@ -110,20 +110,11 @@
         <<else>>
           <<if _street_contract.requires is 'race' and _street_job.stage is 'carrying' and !_street_jobs.expired>>
             <li><<lanSwitch 'Load the spares into a car at the loading doors before you set off.' '出发前，在装货门边把备件装上汽车。'>></li>
+          <<elseif _street_job.id is 'recovery'>>
+            <li><<lanSwitch 'You’ve found the grey case.' '灰箱子找到了。'>></li>
           <<else>>
             <li><<lanSwitch 'You are carrying the goods.' '你正随身携带货物。'>></li>
           <</if>>
-        <</if>>
-        <<if _street_job.handled>>
-          <li>
-            <<switch _street_job.handled>>
-              <<case 'checked'>><<lanSwitch 'The sender checked the shipment against the paperwork.' '发货人已经核对货物与单据。'>>
-              <<case 'waited'>><<lanSwitch 'The delay at collection or delivery has been cleared.' '取货或交接时的等待已经结束。'>>
-              <<case 'negotiated'>><<lanSwitch 'The buyer agreed to honour the original fee.' '买家已同意按原定报酬结算。'>>
-              <<case 'helped'>><<lanSwitch 'Staff helped clear the way to the receiving area.' '工作人员已替你解围，可以继续交接。'>>
-              <<case 'avoided'>><<lanSwitch 'You slipped past the person blocking the receiving area.' '你已经绕开收货处纠缠的人。'>>
-            <</switch>>
-          </li>
         <</if>>
       <</if>>
     </ul>
@@ -139,41 +130,33 @@
     <<set _street_jobs.state.day to Math.floor(Time.days)>>
     <<set _street_jobs.state.board to maplebirch.get('DeadwoodReblooms').random.shuffle(_street_jobs.terms.jobs.filter(item => !['bailey', 'race'].includes(item.requires)).map(item => item.id))>>
   <</if>>
-  <<language>>
-    <<option 'EN'>>
-      Talk from the bar carries between the tables. <<if Weather.isSnow>>People stamp the slush from their boots just inside the door.<<elseif Weather.precipitation is 'rain'>>Wet footprints cross the floor from the door to the bar.<<elseif Time.dayState is 'night'>>Each time the door opens, the sound of a passing lorry joins the voices inside.<<else>>A heavy vehicle passes outside, rattling the glasses behind the bar.<</if>><br><br>
-      Landry moves a glass away from the edge of the table. "Looking for work? Have a look. Take what you can finish."
-    <<option 'CN'>>
-      吧台那边的谈笑声传到桌间。<<if Weather.isSnow>>进门的人跺跺靴子，把雪泥留在门边。<<elseif Weather.precipitation is 'rain'>>湿脚印从门口一路延伸到吧台。<<elseif Time.dayState is 'night'>>每当门打开，路上货车的声音便混进人声里。<<else>>一辆重型货车从外面驶过，吧台后的杯子跟着轻轻震响。<</if>><br><br>
-      兰德里把桌沿的杯子往里挪了挪。“找活干？这儿有几单。挑你能办完的。”
-  <</language>><br><br>
   <<if _street_jobs.state.report?.landry_pending and !_street_jobs.state.active>>
     <<set _street_report to _street_jobs.state.report>>
     <<unset _street_report.landry_pending>>
     <<language>>
       <<option 'EN'>>
         <<if _street_report.outcome is 'paid'>>
-          Landry taps the receipt from your last job. "That's settled. <<if _street_report.late>>Next time, mind the time.<<else>>Good work.<</if>>" You have collected <<printmoney _street_report.fee>>.
+          Landry counts out <<printmoney _street_report.fee>>. "<<if _street_report.late>>Late, I’m afraid. That’s what’s left.<<else>>There you go. Pleasure doing business.<</if>>"
         <<elseif _street_report.outcome is 'lost'>>
-          Landry listens without interrupting. "I'll have to tell them." <<He>> folds the note before putting it away. "Find out what happened to your vehicle before you take anything else."
+          "The vehicle too?" Landry sighs. "I’ll break it to them."
         <<elseif _street_report.outcome is 'returned'>>
-          Landry checks the sender's note. "They've got the goods back. I'll tell the buyer to make other arrangements." <<He>> puts the note away. "There’s no pay for this one."
+          "It’s all gone back, then? Good. I’m afraid there’s no money in it for either of us."
         <<else>>
-          Landry puts the order aside. "All right. I'll find someone else. Tell me sooner next time. No fee for this one."
+          "All right. I’ll find someone else."
         <</if>>
       <<option 'CN'>>
         <<if _street_report.outcome is 'paid'>>
-          兰德里点了点上一份委托的收条。“这笔结清了。<<if _street_report.late>>下次看着点时间。<<else>>干得不错。<</if>>”你已经领到<<printmoney _street_report.fee>>。
+          兰德里数出<<printmoney _street_report.fee>>。“<<if _street_report.late>>晚了点儿。扣完就这些。<<else>>拿好。下回有活儿还找你。<</if>>”
         <<elseif _street_report.outcome is 'lost'>>
-          兰德里没有打断你的话。“我得去跟他们交代。”<<He>>把纸条折起来，收好。“再接货之前，先弄清楚你的车是怎么回事。”
+          “连车也丢了？”兰德里叹了口气。“行吧，我去跟人家说。”
         <<elseif _street_report.outcome is 'returned'>>
-          兰德里核对发货人的退货单。“东西收回去了，我会让买家另作安排。”<<He>>把单子收好。“这单没有报酬。”
+          “全退回去了？那就好。可惜，咱俩这趟都白忙了。”
         <<else>>
-          兰德里把订单搁到一边。“行，我再找个人。下次早点告诉我。这份就没报酬了。”
+          “行，那我另找人。”
         <</if>>
     <</language>>
     <<if _street_report.outcome is 'paid' and _street_report.crew>>
-      <br><<lanSwitch 'Paid to your colleague ' '已付给合作人 '>><<= _street_report.crew.name>>：<<printmoney _street_report.crew.fee>> · <<lanSwitch 'That’s already taken out of your pay.' '这笔已经从你的报酬里扣了。'>>
+      <br><<= _street_report.crew.name>><<lanSwitch '’s share (already deducted): ' '分得（已扣）：'>><<printmoney _street_report.crew.fee>>
     <</if>><br><br>
     <<if _street_report.id is 'bailey_cargo'>><<deadwood-reblooms-street-bailey-landry-response>><</if>>
   <</if>>
@@ -193,8 +176,8 @@
         <</lanLink>><br>
       <</if>>
     <<else>>
-      <span class='blue'><<lanSwitch 'The jobs change each day.' '差事每天换一批。'>></span><br><br>
       <<set _street_offers to _street_jobs.offers>>
+      <<if _street_offers.length and !_street_report>><<lanSwitch '"Looking for work?" Landry asks. "Here’s what I’ve got today."' '“找活儿？”兰德里问。“自己挑吧。”'>><br><br><</if>>
       <<for _street_offer range _street_offers>>
         <<capture _street_offer>>
         <<icon _street_offer.icon>><<lanLink _street_offer.name 'Deadwood Reblooms Street Job Offer'>>
@@ -202,8 +185,8 @@
         <</lanLink>> · <<printmoney _street_offer.fee>><<if _street_offer.illegal>> <span class='red'><<lanSwitch '(illegal goods)' '(非法货物)'>></span><</if>><br>
         <</capture>>
       <</for>>
-      <<if !_street_offers.length>>
-        <<lanSwitch 'Landry has no suitable work for you just now. Check again another day.' '兰德里眼下没有适合你的差事，改天可以再来问问。'>><br>
+      <<if !_street_offers.length and !_street_report>>
+        <<lanSwitch '"Nothing today," Landry says. "Try me tomorrow."' '“今天没活儿了。”兰德里说。“明天再来吧。”'>><br>
       <</if>>
     <</if>>
   <</if>>
@@ -225,7 +208,7 @@
     <</if>>
     <<set _street_return to _street_jobs.terms.sites[_street_offer.return_to].name>>
     <<lanSwitch ' Return goods to: ' '退货地点：'>><<= lanSwitch(_street_return[0], _street_return[1])>><<lanSwitch '. ' '。'>>
-    <<lanSwitch ' Bring Landry the receipt to get paid.' '拿签收单回来找兰德里领钱。'>>
+    <<if _street_offer.target isnot 'pub'>><<lanSwitch ' Bring Landry the receipt to get paid.' '拿收条回来找兰德里领钱。'>><</if>>
   </span><br><br>
   <<if _street_jobs.available>>
     <<icon _street_offer.icon>><<lanLink ['Take the job (0:05)', '接单 (0:05)'] 'Deadwood Reblooms Street Jobs'>>
@@ -243,10 +226,11 @@
 <<set _street_job to _street_jobs.state.active, _street_contract to _street_jobs.contract>>
 <<if _street_job>>
   <<deadwood-reblooms-street-job-status>>
-  <<deadwood-reblooms-street-job-environment>>
   <<if _street_job.stage is 'settlement' and $StreetLife.jobs.site is _street_contract.target>><<deadwood-reblooms-street-job-receipt>><</if>>
   <<if _street_jobs.available and !_street_jobs.suspended and _street_jobs.cargoHere>>
-    <<if _street_job.stage is 'pickup' and $StreetLife.jobs.site is _street_contract.source and !_street_jobs.expired and _street_jobs.receiving
+    <<if $StreetLife.jobs.site is 'tailor' and !_street_jobs.receiving>>
+      <<lanSwitch 'The tailor’s closed.' '裁缝店关门了。'>><br>
+    <<elseif _street_job.stage is 'pickup' and $StreetLife.jobs.site is _street_contract.source and !_street_jobs.expired and _street_jobs.receiving
         and (_street_contract.target isnot 'cafe' or _street_jobs.cafeOpen)>>
       <<if _street_job.id is 'bailey_cargo'>>
         <<deadwood-reblooms-street-bailey-seizure>>
@@ -261,19 +245,28 @@
       <</if>>
     <<elseif _street_job.stage is 'carrying' and $StreetLife.jobs.site is _street_contract.target and !_street_jobs.expired>>
       <<if !_street_jobs.receiving>>
-        <span class='blue'>
-          <<if _street_contract.requires is 'race'>>
-            <<lanSwitch 'Nell takes deliveries from 20:00 to 4:00, when the meet is on.' '赛会照常举办时，内尔会在 20:00 至次日 4:00 收货。'>>
-          <<else>>
-            <<lanSwitch 'They can’t take the goods right now. Come back during opening hours.' '现在收不了货，等营业时再来。'>>
-          <</if>>
-        </span><br>
+        <<switch _street_contract.target>>
+          <<case 'farmroad'>>
+            <<if Weather.isSnow>><<lanSwitch 'There’s no meet in this snow.' '雪天不开赛。'>>
+            <<else>><<lanSwitch 'Nell will be at the lay-by from 20:00 to 4:00.' '内尔在 20:00 到次日 4:00 之间才来停车湾。'>><</if>><br>
+          <<case 'casino'>>
+            <<if $id lte 0>><<lanSwitch 'The bouncer asks for ID.' '门卫要看你的身份证。'>>
+            <<else>><<lanSwitch 'The casino is closed.' '赌馆关门了。'>><</if>><br>
+          <<case 'library'>>
+            <<lanSwitch 'The library takes deliveries on school days, from 7:00 to 17:00.' '图书馆只在上课日的 7:00 到 17:00 收书。'>><br>
+          <<case 'finance'>>
+            <<lanSwitch 'The counter opens on weekdays from 9:00 to 17:00.' '柜台周一到周五 9:00 到 17:00 办公。'>><br>
+          <<case 'docks'>>
+            <<lanSwitch 'The foreman has gone home for the night.' '工头下班了，白天再来吧。'>><br>
+          <<case 'townhall'>>
+            <<lanSwitch 'Reception is closed for the night.' '市政厅前台夜里没人。'>><br>
+          <<case 'cafe'>>
+            <<if _street_jobs.cafeOpen>><<lanSwitch 'The café is closed for the night.' '咖啡馆打烊了。'>><br><</if>>
+        <</switch>>
       <<else>>
         <<deadwood-reblooms-street-job-handover>>
         <<deadwood-reblooms-street-job-resolution>>
-        <<if _street_job.issue is 'queue'>>
-          <span class='blue'><<lanSwitch 'They can’t take the goods yet. Wait here or take them back.' '现在还收不了货。可以等一等，也可以退货。'>></span><br>
-        <<elseif !['hassle', 'label', 'seized'].includes(_street_job.issue)>>
+        <<if !['queue', 'hassle', 'label', 'seized'].includes(_street_job.issue)>>
           <<switch _street_jobs.handoverBlock>>
             <<case 'closed'>>
               <span class='blue'><<lanSwitch 'They close before you can finish the handover.' '快关门了，来不及交货。'>></span><br>
@@ -282,11 +275,11 @@
             <<case 'vehicle'>>
               <span class='blue'><<lanSwitch 'Bring the car you loaded at the industrial doors.' '得把在工业区装好货的汽车开来。'>></span><br>
             <<default>>
-              <<lanSwitch 'Pay for this delivery: ' '现在交货可得：'>><<printmoney _street_jobs.handoverFee>><br>
+              <<lanSwitch 'Payment: ' '报酬：'>><<printmoney _street_jobs.handoverFee>><br>
               <<if _street_job.issue is 'recognised'>>
                 <span class='red'><<lanSwitch 'Handing over the goods now will leave evidence against you.' '现在交货会留下你经手赃物的证据。'>></span><br>
               <</if>>
-              <<icon 'street/cargo-handover.png'>><<lanLink ['Complete the handover (0:10)', '完成交接 (0:10)'] 'Deadwood Reblooms Street Cargo'>>
+              <<icon 'street/cargo-handover.png'>><<lanLink `_street_job.id === 'recovery' ? ['Give Landry the case (0:10)', '把箱子交给兰德里 (0:10)'] : ['Complete the handover (0:10)', '完成交接 (0:10)']` 'Deadwood Reblooms Street Cargo'>>
                 <<if _street_jobs.act('deliver')>><<tiredness _street_contract.cargo>><</if>>
               <</lanLink>><br>
           <</switch>>

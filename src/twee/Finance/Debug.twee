@@ -17,38 +17,38 @@
   <<switch _args[0]>>
     <<case 'company-listing' 'company-supply' 'company-dividend'>>
       <<set _debug_company to _debug_finance.company, _debug_board to _debug_company.board, _debug_business to _debug_company.state>>
-      <<if !_debug_business.name and !_debug_finance.industry.owned.length>>
-        <<set _debug_advanced to _args[0] isnot 'company-listing'>>
-        <<if _debug_advanced and _debug_day lt _debug_board.terms.meeting_interval>>
-          <<run Time.timeTravel(Time.date.addDays(_debug_board.terms.meeting_interval))>>
-          <<if !_debug_finance.open>><<deadwood-reblooms-debug-workday>><</if>>
-          <<set _debug_day to Math.floor(Time.days)>>
-        <</if>>
-        <<set _debug_business.name to lanSwitch('Riverside Supply', '河畔商行'), _debug_business.office to true, _debug_business.rent_day to _debug_day + 7>>
-        <<set $Finance.bank.opened to true, $Finance.brokerage.opened to true, $Finance.bank.balance to Math.max($Finance.bank.balance, _debug_board.terms.fee)>>
-        <<for _debug_role range ['sales', 'accountant']>>
+      <<set _debug_advanced to _args[0] isnot 'company-listing' or _debug_board.listed>>
+      <<if _debug_advanced and _debug_day lt _debug_board.terms.meeting_interval>>
+        <<run Time.timeTravel(Time.date.addDays(_debug_board.terms.meeting_interval))>>
+        <<if !_debug_finance.open>><<deadwood-reblooms-debug-workday>><</if>>
+        <<set _debug_day to Math.floor(Time.days)>>
+      <</if>>
+      <<if !_debug_business.name>><<set _debug_business.name to lanSwitch('Riverside Supply', '河畔商行')>><</if>>
+      <<set _debug_business.office to true, _debug_business.rent_day to Math.max(_debug_business.rent_day, _debug_day + 7)>>
+      <<set $Finance.bank.opened to true, $Finance.brokerage.opened to true, $Finance.bank.balance to Math.max($Finance.bank.balance, _debug_board.terms.fee)>>
+      <<for _debug_role range ['sales', 'accountant']>>
+        <<if !_debug_business.staff[_debug_role].employed>>
           <<run Object.assign(_debug_business.staff[_debug_role], { employed: true, pay_day: _debug_day + 7 })>>
-        <</for>>
-        <<for _debug_site range _debug_finance.industry.terms.sites>>
-          <<set _debug_factory to $Finance.industry.factories[_debug_site.id]>>
+        <</if>>
+      <</for>>
+      <<for _debug_site range _debug_finance.industry.terms.sites>>
+        <<set _debug_factory to $Finance.industry.factories[_debug_site.id]>>
+        <<if !_debug_factory.owned>>
           <<run Object.assign(_debug_factory, { owned:'old', ready_day:_debug_day, last_day:_debug_day, manager:true, workers:6,
             cash:5000000, lines:[_debug_site.programme_line], paid:{HSC:1} })>>
-        <</for>>
-        <<if _debug_advanced>>
-          <<set _debug_board.state.listed_day to _debug_day - _debug_board.terms.meeting_interval, _debug_board.state.appointment_day to _debug_board.state.listed_day,
-            _debug_business.operations.cash to 1000000>>
-          <<run _debug_board.dividends.start()>>
-          <<if _args[0] is 'company-dividend'>>
-            <<set _debug_factory.earned += 2000000, _debug_factory.cash += 2000000>>
-          <</if>>
         <</if>>
-      <</if>>
-      <<if _args[0] is 'company-listing' and _debug_board.eligible and !_debug_board.listed>>
-        <<set _debug_target to 'Deadwood Reblooms Company Listing'>>
-      <<elseif _debug_company.executive and _args[0] isnot 'company-listing'>>
+      <</for>>
+      <<if !_debug_board.paidOrders>><<set _debug_factory.paid ??= {}, _debug_factory.paid.HSC to 1>><</if>>
+      <<if _debug_advanced>>
+        <<set _debug_board.state.listed_day ??= _debug_day - _debug_board.terms.meeting_interval, _debug_board.state.appointment_day ??= _debug_board.state.listed_day>>
+        <<set _debug_business.operations.cash to Math.max(1000000, _debug_business.operations.cash)>>
+        <<run _debug_board.dividends.start()>>
+        <<if _args[0] is 'company-dividend' and _debug_board.dividends.quote.retained lte 0>>
+          <<set _debug_factory.earned += 2000000, _debug_factory.cash += 2000000>>
+        <</if>>
         <<set _debug_target to _args[0] is 'company-supply' ? 'Deadwood Reblooms Company Operations' : 'Deadwood Reblooms Company Boardroom'>>
       <<else>>
-        <<deadwood-reblooms-debug-blocked 'Use a fresh test save to set up the company.' '用新测试档可直接准备这家公司。'>>
+        <<set _debug_target to 'Deadwood Reblooms Company Listing'>>
       <</if>>
     <<case 'manor-purchase'>>
       <<set _debug_estate to _debug_finance.realEstate>>

@@ -12,53 +12,14 @@
   <<if maplebirch.get('Romance')?.robin.temple and $Romance.robin.temple?.stage and $Romance.robin.temple.stage isnot 'none'>>
     <<switch $Romance.robin.temple.stage>>
       <<case 'invited'>>
-        <li>
-        <<language>>
-          <<option 'EN'>>
-            Robin has questions about joining the temple. Find <<nnpc_him 'Robin'>>
-            <<if maplebirch.get('Romance')?.robin.temple.residence>>
-              at your shared home
-            <<else>>
-              in <<nnpc_his 'Robin'>> room
-            <</if>>
-            when <<nnpc_he 'Robin'>> is free, and visit Jordan together during the day, outside the Sunday service.
-          <<option 'CN'>>
-            罗宾对加入神殿还有疑问。等<<nnpc_he 'Robin'>>有空时，去
-            <<if maplebirch.get('Romance')?.robin.temple.residence>>
-              你们同住的自宅
-            <<else>>
-              罗宾房间
-            <</if>>
-            谈谈，再一起于白天、周日弥撒以外的时段拜访约旦。
-        <</language>>
-        </li>
+        <li><<lanSwitch 'Robin wants to ask Jordan about joining the temple. Go together during the day, outside Sunday mass.' '罗宾想问问约旦入教的事。白天一起去，避开周日弥撒。'>></li>
       <<case 'scheduled'>>
-        <li>
-        <<language>>
-          <<option 'EN'>>
-            Robin's purity trial is booked for <span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays($Romance.robin.temple.exam_day))>></span>. If that date has passed, the appointment remains booked.
-          <<option 'CN'>>
-            罗宾的纯洁试炼预约在 <span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays($Romance.robin.temple.exam_day))>></span>。日期已过时，预约仍会保留。
-        <</language>>
-        </li>
-        <<if Time.days lt $Romance.robin.temple.exam_day and $Romance.robin.temple.prepared_day isnot Time.days>>
-          <li>
-          <<language>>
-            <<option 'EN'>>
-              Before the trial, find Robin at home from 17:00 to 19:15 and prepare together. Allow forty-five minutes before the next school, tutoring, shop or other commitment.
-            <<option 'CN'>>
-              试炼日前，17:00 至 19:15 可在家中找有空的罗宾一起准备。下次上学、家教、看店或其他安排前须留足四十五分钟。
-          <</language>>
-          </li>
+        <<set _trial to maplebirch.get('Romance').robin.temple.trial>>
+        <<if _trial.missed>>
+          <li><<lanSwitch 'You missed Robin’s trial. You can pick another morning together at home.' '你错过了罗宾的试炼。回家后可以和罗宾另约一天。'>></li>
+        <<else>>
+          <li><<lanSwitch 'Meet Robin in the temple quarters for the purity trial on ' '你约好陪罗宾参加纯洁试炼。'>><span class='gold'><<= getFormattedDate(_trial.date)>> 8:00–8:30</span><<lanSwitch '.' '，神殿宿舍见。'>></li>
         <</if>>
-        <li>
-        <<language>>
-          <<option 'EN'>>
-            If Robin cannot attend or Jordan is unavailable, the appointment will wait. Attend from 06:00 to before 08:00 on school days, or before 18:00 on days without school, outside the Sunday service.
-          <<option 'CN'>>
-            罗宾无法参加或约旦暂时不能接待时，预约会继续保留。上学日于 06:00 至 08:00 前参加，不上学的日子则可延至 18:00 前，周日弥撒期间需等候。
-        <</language>>
-        </li>
       <<case 'failed'>>
         <li>
         <<language>>

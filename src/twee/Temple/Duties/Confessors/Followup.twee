@@ -43,15 +43,15 @@
     <<option 'EN'>>
       A folded parchment is tucked behind the iron latch. You break the pale wax seal under your thumb.
       <br><br>
-      "Jordan tends the flock in the daylight, <<sister>>. They need not know how long someone has been forging our seals in the ledgers. Trace the mark from that returned crate against the old delivery records. Leave our hand out of what you tell Jordan, then bring the true copy to us in the dark."
+      “<<Sister>>, give Jordan a full account of the returned crate. We should like a copy for ourselves, in your own hand. Check the seal against the old delivery book in the scriptorium. Bring the copy to the side door after dusk. There’s no need to trouble Jordan about this second copy.”
     <<option 'CN'>>
       铁门闩后夹着一张折起的羊皮纸。你用拇指拨开苍白的蜡封。
       <br><br>
-      “约旦在白昼里照看羔羊，<<sister>>，他们不必知道有人拿神殿的印信在账簿里动了多久的手脚。去对照旧交货簿，找出那只退回货箱上的记号。向约旦汇报案情时别提我们的名讳，再把真正的抄本带到暗处交给我们。”
+      “<<sister>>，退回来的那只货箱，查到什么都照实告诉约旦。另抄一份给我们。去抄写室翻翻旧交货簿，核对一下封印。要你亲笔抄，天黑后送到侧门。至于多抄了一份的事，就不必劳烦约旦了。”
   <</language>>
   <br><br>
-  <<socialiseicon>>
-  <<deadwood-reblooms-temple-duty-action `['Accept the confessor’s charge (0:05)', '接下忏悔室的密令 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
+  <<icon 'temple/sealed-note.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Agree to make a second copy (0:05)', '答应另抄一份 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
     <<set $Temple.duties.bishop to 'accepted'>>
     <<set $Temple.duties.note to 'bishop-accepted'>>
   <</deadwood-reblooms-temple-duty-action>>
@@ -63,10 +63,16 @@
   <</deadwood-reblooms-temple-duty-action>>
   <br>
 <<elseif !$Temple.duties.bishop_checked>>
-  <span class='lblue'><<lanSwitch 'Read the old delivery records in the scriptorium, resolve the returned-crate investigation truthfully for Jordan, then compare the two in the scriptorium.' '先去抄写室查阅旧交货记录，完成货箱调查并向约旦如实汇报，再到抄写室比对两份记录，抄出交给主教的副本。'>></span><br>
+  <<if !$Temple.duties.archive.topics.includes('deliveries')>>
+    <<lanSwitch 'The old delivery book should be in the scriptorium.' '旧交货簿应该还在抄写室里。'>>
+  <<elseif !$Temple.duties.rewards.includes('crate')>>
+    <<lanSwitch 'You still owe Jordan a report on the crate.' '那只货箱的事，你还得向约旦交差。'>>
+  <<else>>
+    <<lanSwitch 'You have both records. You can make the copy in the scriptorium.' '两份记录都齐了。你可以去抄写室誊一份了。'>>
+  <</if>><br>
 <<elseif ['dusk', 'night'].includes(Time.dayState)>>
   <<lanSwitch 'A single lamp burns on the other side of the door.' '门缝里透出一盏灯的光。'>><br><br>
-  <<socialiseicon 'ask'>>
+  <<icon 'temple/delivery-records.png'>>
   <<deadwood-reblooms-temple-duty-action `['Hand over the copy (0:05)', '交出副本 (0:05)']` 5 'Deadwood Reblooms Temple Bishop'>>
     <<if _duty_bishop and $Temple.duties.bishop is 'accepted' and $Temple.duties.bishop_checked and ['dusk', 'night'].includes(Time.dayState)>>
       <<set $Temple.duties.bishop to 'reported'>>
@@ -86,22 +92,22 @@
     <<option 'EN'>>
       <<switch $Temple.duties.note>>
         <<case 'bishop-accepted'>>
-          You tuck your answer behind the latch. When the copy is ready, bring it to the side door after dusk.
+          You write “I will” and tuck the slip behind the latch. You’re halfway down the cloister when you realise you signed it.
         <<case 'bishop-refused'>>
-          You write that you will keep to your duties for Jordan, and slide your reply behind the latch.
+          “I won’t do it behind Jordan’s back.” You slip your reply behind the latch.
         <<case 'bishop-checked'>>
-          The old ledger gives the crate's weight and collection date. The line for the collector's signature is blank. You copy the mark, note the missing signature, and seal the page.
-          <<if $temple_calligraphy gte 11>>The stray stroke alongside the weight is the scribe's return mark. It has the same hooked end as the others. You add that to your copy.<</if>>
+          The date and weight are there. Where the collector should have signed, you leave a space the width of the one in the book.
+          <<if $temple_calligraphy gte 11>>You recognise the little hook beside the weight. The scribe used it for returns. You add it to the copy.<</if>> You seal the page.
       <</switch>>
     <<option 'CN'>>
       <<switch $Temple.duties.note>>
         <<case 'bishop-accepted'>>
-          你把回信夹回门闩后。抄好副本后，可以在黄昏后带到侧门。
+          你写了个“好”字，把纸条塞回门闩后。走到回廊中间，你才想起刚才顺手签了名。
         <<case 'bishop-refused'>>
-          你写明只接约旦交办的职务，把回信塞回门闩后。
+          “瞒着约旦的话，我不抄。”你把回信塞回门闩后。
         <<case 'bishop-checked'>>
-          旧账簿记着货箱的重量和提货日期，提货人一栏却没有签字。你抄下记号，注明缺了签字，把副本封好。
-          <<if $temple_calligraphy gte 11>>重量旁那一笔的尾端有个钩，和其他退货记号一模一样。你也把这点补进了副本。<</if>>
+          你抄下日期和重量。账上提货人签字的地方空了多宽，你也跟着空了多宽。
+          <<if $temple_calligraphy gte 11>>你认出了重量旁的小钩。抄写员记退货时总爱勾这么一笔。你也照着勾了一下。<</if>>你把抄本封好。
       <</switch>>
   <</language>>
 <</widget>>
@@ -124,13 +130,13 @@
 <<person1>>
 <<language>>
   <<option 'EN'>>
-    The <<bishop>> draws your copy through the narrow gap, silver hooks glinting faintly beneath <<his>> sleeve. Wax cracks in the dark. "They recorded the date. They recorded the weight. And here, where a name should stand..." <<His>> nail taps the blank line, and <<he>> lets out a low, cold breath.
+    The <<bishop>> takes the copy through the gap. You hear the wax crack. “Your own hand, <<sister>>?”<br><br>“Yes.”<br><br>“Good. If it comes to it, we can call you as a witness.”
     <br><br>
-    "Jordan's mercy is... refreshing, <<sister>>, yet mercy will not catch the smugglers using our seal. Let Jordan tend the storeroom. We shall trace the hand that sent the crate." <<He>> slips the parchment into <<his>> robes. The single lamp gutters out.
+    “Who shall I say I gave the copy to?” you ask.<br><br>The door starts to close. “Leave that line blank.”
   <<option 'CN'>>
-    一只手从门缝里伸出，抽走你的抄本，袖口下隐约闪过银钩的冷光。黑暗里传来蜡封碎裂的轻响。“记了日期，也记了重量。到了该写下名字的地方……”指甲在空白栏上轻叩一声，门后逸出一声冰冷的低笑。
+    <<bishop>>隔着门缝接过抄本。你听见蜡封裂开的声音。“<<sister>>，是你亲手抄的？”<br><br>“是。”<br><br>“很好。日后要找人作证，就找你了。”
     <br><br>
-    “约旦的仁慈真是……令人耳目一新，<<sister>>，可惜仁慈抓不住那些借着神殿印信走私的人。让约旦去安抚圣所吧，送来货箱的那双手，由我们来追查。”羊皮纸滑入袍袖，门缝里的孤灯随之熄灭。
+    “那我把抄本交给了谁，该怎么填？”你问。<br><br>门渐渐合上了。“那一栏空着。”
 <</language>>
 <br><br>
 <<deadwood-reblooms-temple-manor-offer>>

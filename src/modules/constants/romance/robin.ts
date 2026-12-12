@@ -79,7 +79,6 @@ export interface RobinState {
   tutor_week: number[];
   tutor_subject: number;
   market_day: number;
-  market_sales: number;
   wren_stall_talk: boolean;
   shop_day: number;
   stall_taste_day: number;

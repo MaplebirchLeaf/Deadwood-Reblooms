@@ -1,49 +1,93 @@
 :: Deadwood Reblooms Romance Debug Widgets [widget]
 
+<<widget 'deadwood-reblooms-debug-robin'>>
+  <<silently>><<initnpc 'Robin'>><</silently>>
+  <<set C.npc.Robin.state to 'active', C.npc.Robin.trauma to Math.min(C.npc.Robin.trauma, 30)>>
+  <<set $robinmissing to 0, $robin.timer.hurt to 0, $robinbreakupCooldown to 0, $Romance.robin.asylum.status to 'home'>>
+  <<unset $robinlocationoverride>>
+  <<if _args[0] is 'home'>>
+    <<if getRobinLocation() isnot 'orphanage'>><<set $robinlocationoverride to {location: 'orphanage', during: [Time.hour]}>><</if>>
+    <<silently>><<npc 'Robin'>><<person1>><</silently>>
+    <<set _debug_target to 'Robin Options'>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-debug-romance'>>
   <<if !maplebirch.get('Romance') or !$Romance>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+  <<if _args[0] is 'phone-gift' and !maplebirch.get('Equipment')>><<exit>><</if>>
+  <<set _debug_lover to _args[0].startsWith('kylar-') ? 'Kylar' : _args[0].startsWith('sydney-') ? 'Sydney' : null>>
+  <<if _debug_lover and !isLoveInterest(_debug_lover)>>
+    <<set _debug_slot to Object.keys($loveInterest).find(key => $loveInterest[key] === 'None') ?? 'tertiary'>>
+    <<set $loveInterest[_debug_slot] to _debug_lover>>
+  <</if>>
   <<if _args[0] is 'mason-sketch'>>
-    <<if $Romance.dates?.mason?.safety_walk is 'done' or Weather.isFrozen('lake')>><<deadwood-reblooms-debug-blocked 'Try with an unfrozen lake and an unfinished sketch.' '等湖面解冻，选还没核对过草图的测试档。'>><<exit>><</if>>
     <<deadwood-reblooms-debug-time 18>>
+    <<if Weather.isFrozen('lake')>><<set $weatherObj.ice.lake to 0>><</if>>
     <<silently>><<initnpc 'Mason'>><</silently>>
     <<set _debug_dates to $Romance.dates ??= {}, _debug_date_state to _debug_dates.mason ??= { day: -1, together: true }>>
-    <<set _debug_date_state.together to true, _debug_date_state.followup to true, _debug_date_state.safety_walk to 'agreed', $mason_pond to 5>>
+    <<set _debug_date_state.together to true, _debug_date_state.followup to true, _debug_date_state.lake_day to -1, _debug_date_state.safety_walk to 'agreed', $mason_pond to 5>>
     <<set _debug_target to 'Lake Waterfall'>>
   <<elseif _args[0] is 'wren-receipt'>>
-    <<if !maplebirch.get('StreetLife') or $Romance.dates?.wren?.dock_receipt or maplebirch.get('StreetLife').heist.wrenAway>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
+    <<if !maplebirch.get('StreetLife') or maplebirch.get('StreetLife').heist.wrenAway>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
     <<deadwood-reblooms-debug-time 22>>
     <<silently>><<initnpc 'Wren'>><</silently>>
     <<set _debug_dates to $Romance.dates ??= {}, _debug_date_state to _debug_dates.wren ??= { day: -1, together: true }>>
     <<set _debug_date_state.together to true, _debug_date_state.followup to true, C.npc.Wren.trust to Math.max(C.npc.Wren.trust, maplebirch.get('Romance').wren.minTrust)>>
+    <<set _debug_date_state.docks_day to -1>><<unset _debug_date_state.dock_receipt>>
     <<run ($wrenSeen ??= []).pushUnique('heist')>>
     <<set $smuggler_pub_wren to 1, _debug_target to 'Docks'>>
-  <<elseif _args[0] is 'phone-gift'>>
-    <<set _debug_phone to maplebirch.get('Equipment')?.phone>>
-    <<if !_debug_phone?.state or !_debug_phone.contacts.get('Robin')>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-    <<if _debug_phone.has('Robin')>><<deadwood-reblooms-debug-blocked 'You already have Robin’s number.' '你已经有罗宾的号码了。'>><<exit>><</if>>
-    <<if !maplebirch.get('Romance').robin.available or getRobinLocation() isnot 'orphanage'>>
-      <<deadwood-reblooms-debug-blocked 'Try after meeting Robin, while Robin is at the orphanage.' '先认识罗宾，等罗宾在孤儿院时再试。'>><<exit>>
+  <<elseif _args[0] is 'phone-gift' or _args[0] is 'robin-stall'>>
+    <<deadwood-reblooms-debug-time 7>>
+    <<deadwood-reblooms-debug-robin 'home'>>
+    <<if _args[0] is 'phone-gift'>>
+      <<set _debug_phone to maplebirch.get('Equipment').phone.state>>
+      <<set _debug_phone.owned to true, _debug_phone.spare to true>>
+      <<run _debug_phone.contacts.delete('Robin')>>
+    <<else>>
+      <<set $robinlemonadeintro to 1, $Romance.robin.lemonade to 0, $Romance.robin.shop to false>>
+      <<set C.npc.Robin.love to Math.max(C.npc.Robin.love, 20), $money to Math.max($money, 60000)>>
+      <<run maplebirch.get('Romance').robin.market.help('lemonade')>>
     <</if>>
-    <<set _debug_phone.state.owned to true, _debug_phone.state.spare to true>>
-    <<silently>><<npc 'Robin'>><<person1>><</silently>>
-    <<set _debug_target to 'Robin Options'>>
-  <<elseif _args[0] is 'robin-shop'>>
-    <<if $robinmissing or $robin.timer.hurt or $Romance.robin.asylum.status is 'admitted'>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-    <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 19, 0)>>
-    <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
-    <<run Time.timeTravel(_debug_date)>>
-    <<silently>><<initnpc 'Robin'>><</silently>>
-    <<set $Romance.robin.shop to true, $Romance.robin.shop_stock to 0>>
+  <<elseif _args[0] is 'robin-permit' or _args[0] is 'robin-tutor'>>
+    <<deadwood-reblooms-debug-time 16 0 3>>
+    <<if !Time.schoolDay>>
+      <<set _school_date to new DateTime(Time.date)>>
+      <<for !Time.isSchoolDay(_school_date)>><<run _school_date.addDays(7)>><</for>>
+      <<run Time.timeTravel(_school_date)>>
+    <</if>>
+    <<deadwood-reblooms-debug-robin 'home'>>
+    <<set $Romance.robin.tutor to true, $Romance.robin.tutor_week to [], $Romance.robin.tutor_day to Time.days - 1, $Romance.robin.schedule.work_day to -1>>
+    <<set $Romance.robin.lemonade to 2, $Romance.robin.chocolate to 2, $Romance.robin.shop to false, $Romance.robin.shop_stage to 'planning'>>
+    <<set $Romance.robin.reserve to Math.max(5000, $Romance.robin.reserve)>>
+    <<if _args[0] is 'robin-tutor'>>
+      <<deadwood-reblooms-debug-time 17 30>>
+      <<set $maths to Math.max(300, $maths), $english to Math.max(300, $english), $science to Math.max(300, $science)>>
+      <<set _debug_target to 'Deadwood Reblooms Robin Tutoring'>>
+    <</if>>
+  <<elseif _args[0] is 'robin-shop' or _args[0] is 'robin-shift'>>
+    <<deadwood-reblooms-debug-time 19>>
+    <<deadwood-reblooms-debug-robin>>
+    <<if getRobinLocation() isnot 'orphanage' and getRobinLocation() isnot 'shop'>><<set $robinlocationoverride to { location: 'shop', during: [19, 20] }>><</if>>
+    <<set $Romance.robin.shop_taste_day to -1, $Romance.robin.shop_receipt to null>>
+    <<set $Romance.robin.lemonade to 2, $Romance.robin.chocolate to 2, $Romance.robin.shop_stage to 'permitted'>>
+    <<set $Romance.robin.shop to true, $Romance.robin.shop_stock to _args[0] is 'robin-shop' ? 0 : 3, $Romance.robin.shop_day to -1>>
     <<set _debug_partnership to maplebirch.get('Romance').robin.shop.partnership.state>>
     <<set _debug_partnership.agreed to true, _debug_partnership.treasury to Math.max(10000, _debug_partnership.treasury)>>
     <<set _debug_target to 'Deadwood Reblooms Robin Shop'>>
-  <<else>>
+  <<elseif _args[0] is 'kylar-manor' or _args[0] is 'kylar-garden'>>
+    <<if _args[0] is 'kylar-garden'>><<deadwood-reblooms-debug-time 8 0 1>><<else>><<deadwood-reblooms-debug-time 19>><</if>>
+    <<silently>><<initnpc 'Kylar'>><</silently>>
+    <<set C.npc.Kylar.state to 'active', $kylarenglish to 1, $kylar_sleep_abduction to 1>>
+    <<set $Romance.kylar.stay_invited to true, $Romance.kylar.game_day to -1, $Romance.kylar.notes_day to -1, $Romance.kylar.manor_moment_day to -1>>
+    <<set _debug_target to _args[0] is 'kylar-garden' ? 'Manor Garden' : 'Manor Kylar Room'>>
+  <<elseif _args[0] is 'sydney-visit' or _args[0] is 'sydney-late'>>
+    <!-- 周日见习教徒守夜，选周一晚和周二凌晨的同一场家访。 -->
+    <<if _args[0] is 'sydney-late'>><<deadwood-reblooms-debug-time 0 30 3>><<else>><<deadwood-reblooms-debug-time 21 30 2>><</if>>
     <<silently>><<initnpc 'Sydney'>><<initnpc 'Sirris'>><</silently>>
-    <<if !maplebirch.get('Romance').sydney.available>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-    <<set _debug_date to new DateTime(Time.year, Time.month, Time.monthDay, 21, 30)>>
-    <<if _debug_date.timeStamp lt Time.date.timeStamp>><<set _debug_date to _debug_date.addDays(1)>><</if>>
-    <<if _args[0] is 'sydney-late'>><<set _debug_date to new DateTime(_debug_date.timeStamp + 3 * 3600)>><</if>>
-    <<run Time.timeTravel(_debug_date)>>
+    <<set C.npc.Sydney.state to 'active', C.npc.Sirris.state to 'active', $daily.sydney.punish to 0>>
+    <<run $sydneySeen.pushUnique('parent')>>
+    <<unset $Romance.sydney.estate.visit_change>>
+    <<set $Romance.sydney.estate.visit_met_day to -1>>
     <<set $Romance.sydney.estate.invited to true, $Romance.sydney.estate.visit_day to Time.days>>
     <<set _debug_target to 'Deadwood Reblooms Sirris Estate Gate'>>
   <</if>>

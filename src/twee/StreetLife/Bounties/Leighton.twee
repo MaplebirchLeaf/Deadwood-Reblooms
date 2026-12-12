@@ -3,20 +3,21 @@
 <<widget 'deadwood-reblooms-street-leighton-check'>>
   <<set _leighton_street to maplebirch.get('StreetLife'), _leighton_report to $StreetLife?.bounties?.leighton_report, _leighton_next to null>>
   <<if $headpolice isnot 1 or !_leighton_street?.available or _leighton_street.bounties.busy or _leighton_street.heist.busy>><<exit>><</if>>
-  <<if $passage is 'Deadwood Reblooms Street Detective' and !_leighton_report and !_leighton_street.bounties.wanted
+  <<if $passage is 'Deadwood Reblooms Street Detective' and !_leighton_street.bounties.wanted
     and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station'
     and Time.betweenHours(8, 17, _args[0])>>
-    <<set _leighton_next to 'recorded', _leighton_label to ['Ask Grant about your report (0:10)', '问格兰特举报的进展 (0:10)']>>
-  <<elseif $passage is "Head's Office" and _leighton_report is 'recorded' and Time.schoolDay and Time.betweenHours(7, 16, _args[0])
+    <<if !_leighton_report>>
+      <<set _leighton_next to 'recorded', _leighton_label to ['Ask Grant about the flash drive (0:10)', '问问格兰特那个U盘的事 (0:10)']>>
+    <<elseif _leighton_report is 'answered'>>
+      <<set _leighton_next to 'pressured', _leighton_label to ['Tell Grant what Leighton said (0:10)', '把礼顿的话转告格兰特 (0:10)']>>
+    <</if>>
+  <<elseif $passage is "Head's Office" and Time.schoolDay and Time.betweenHours(7, 16, _args[0])
     and $schoolstate isnot 'early' and $schoolstate isnot 'late' and $pillory.tenant.special.name isnot 'Leighton' and C.npc.Leighton.state is 'active'>>
-    <<set _leighton_next to 'answered', _leighton_label to ['Bring up the report with Leighton (0:10)', '和礼顿谈那份举报 (0:10)']>>
-  <<elseif $passage is 'Deadwood Reblooms Street Detective' and _leighton_report is 'answered' and !_leighton_street.bounties.wanted
-    and C.npc.Grant?.init is 1 and C.npc.Grant.state is 'active' and maplebirch.npc.Schedule.get('Grant').location is 'police_station'
-    and Time.betweenHours(8, 17, _args[0])>>
-    <<set _leighton_next to 'pressured', _leighton_label to ['Tell Grant about Leighton’s stall (0:10)', '把礼顿拖延的事告诉格兰特 (0:10)']>>
-  <<elseif $passage is "Head's Office" and _leighton_report is 'pressured' and Time.schoolDay and Time.betweenHours(7, 16, _args[0])
-    and $schoolstate isnot 'early' and $schoolstate isnot 'late' and $pillory.tenant.special.name isnot 'Leighton' and C.npc.Leighton.state is 'active'>>
-    <<set _leighton_next to 'resolved', _leighton_label to ['Follow up on the police notice with Leighton (0:10)', '拿警局的正式跟进找礼顿谈 (0:10)']>>
+    <<if _leighton_report is 'recorded'>>
+      <<set _leighton_next to 'answered', _leighton_label to ['Show Leighton the slip (0:10)', '把编号给礼顿看 (0:10)']>>
+    <<elseif _leighton_report is 'pressured'>>
+      <<set _leighton_next to 'reply', _leighton_label to ['Ask Leighton about the letter (0:10)', '问礼顿收到警察局的信没有 (0:10)']>>
+    <</if>>
   <</if>>
 <</widget>>
 
@@ -25,14 +26,18 @@
   <<if _leighton_next>>
     <<set _leighton_origin to $passage, _leighton_step to _leighton_next>>
     <<capture _leighton_origin _leighton_step>>
-      <<icon 'street/detective-notebook.png'>><<lanLink _leighton_label>>
+      <<if _leighton_origin is "Head's Office">><<socialiseicon 'ask'>><<else>><<icon 'street/detective-notebook.png'>><</if>><<lanLink _leighton_label>>
         <<deadwood-reblooms-street-leighton-check 10>>
         <<if $passage is _leighton_origin and _leighton_next is _leighton_step>>
           <<pass 10>>
           <<deadwood-reblooms-street-leighton-check 0>>
           <<if $passage is _leighton_origin and _leighton_next is _leighton_step>>
-            <<set $StreetLife.bounties.leighton_report to _leighton_step>>
-            <<goto 'Deadwood Reblooms Street Leighton Report'>>
+            <<if _leighton_step is 'reply'>>
+              <<goto 'Deadwood Reblooms Street Leighton Reply'>>
+            <<else>>
+              <<set $StreetLife.bounties.leighton_report to _leighton_step>>
+              <<goto 'Deadwood Reblooms Street Leighton Report'>>
+            <</if>>
           <</if>>
         <</if>>
       <</lanLink>><br>
@@ -51,166 +56,125 @@
     <<endevent>><<npc Grant>><<person1>>
     <<language>>
       <<option 'EN'>>
-        “Did they give you a number when you handed it in?” Grant asks.
+        “When you handed in the flash drive, did they give you a number?” Grant asks.
         <br><br>
         “They said they’d add it to the pile.”
         <br><br>
-        Grant runs a finger down the page for that date. Your name isn’t there. “Tell me when you came in and who was on the desk. I can put that down.” <<He>> tears a strip from a sheet of scrap paper, writes a number on it and pushes it across. “Keep that. If you have to ask again, start with the number.”
+        “Which day?” You tell <<him>>. Grant runs a finger down the page, then turns it over. “Nothing.” <<He>> enters your name on a fresh line and tears off the counterfoil. “Next time someone says it’s on file, ask them to read you that number.”
       <<option 'CN'>>
-        “你交上来的时候，前台给你编号了吗？”格兰特问。
+        “你交U盘的时候，柜台给你编号了吗？”格兰特问。
         <br><br>
-        “说是放那一摞就行。”
+        “说会记到档案库里。”
         <br><br>
-        格兰特顺着你说的日子往下找，那一页没有你的名字。“你哪天来的？当时谁在前台？这两样我能记下来。”<<He>>撕下一条纸，写了个号码推给你。“拿好。下次再来问，先报这个号。”
+        “哪天交的？”你报了个日子。格兰特用手指顺着那页往下找，又翻过来看了看。“没记。”<<He>>另起一行，写下你的名字，撕下回执递给你。“下回谁再说记了，叫那人把这个号念给你听。”
     <</language>>
   <<case 'answered'>>
     <<set _leighton_return to 'Hallways'>><<endevent>><<npc Leighton>><<person1>>
     <<language>>
       <<option 'EN'>>
-        You say the station has given you a number for the report.
-        <<if $headblackmailed is 1>>
-          Leighton eyes the slip without touching it, jaw tight. “Still playing that game? Fine. If they want to ask me anything, they can write to the school.”
-        <<elseif C.npc.Leighton.love gte 10>>
-          Leighton looks at the slip for a beat longer than usual, expression unreadable. “I expected better judgement from you than running to the station. If they want to ask me anything, they can write to the school.”
-        <<else>>
-          Leighton leaves the slip where you put it.
-          <br><br>
-          “If they want to ask me anything, they can write to the school.”
-        <</if>>
+        You put the slip on Leighton’s desk. “The police gave me a number.”
+        <br><br>
+        <<if $headblackmailed is 1>>“We’ve been through this.” <<He>> pushes it back with the end of <<his>> pen.
+        <<elseif C.npc.Leighton.love gte 10>>“You went to the police? I thought you’d have come to me first.”
+        <<else>>Leighton reads the number and turns the slip face down.<</if>>
+        “If they have any questions, they can write to the school.”
         <br><br>
         “I’m asking you now.”
         <br><br>
-        Leighton pulls the attendance book closer. “Then you know where to find me. And I know where you’re meant to be.”
-        <<if $delinquency gte 400>>
-          <<He>> rests a finger on today’s date, glancing over the marks already beside your name. “Your record here is already thick enough. Take your paper and go to class.”
-        <<else>>
-          <<He>> rests a finger on today’s date. “Take your paper and go to class.”
-        <</if>>
+        Leighton opens the attendance book. “And where should you be just now?” <<if $delinquency gte 400>><<He>> runs a finger down the page. “Shall I put you down as absent again?”<<else>><<He>> uncaps <<his>> pen. “I’ll give you a minute.”<</if>>
       <<option 'CN'>>
-        你说警局已经给那份举报编了号。
-        <<if $headblackmailed is 1>>
-          礼顿盯着那张纸条，没有伸手去碰，下颌绷紧。“还在玩这套把戏？随你。他们有什么想问的，可以写信给学校。”
-        <<elseif C.npc.Leighton.love gte 10>>
-          礼顿盯着那张纸条看了比平时更久，神色难辨。“我原以为你比跑去警局告状更懂分寸。他们有什么想问的，可以写信给学校。”
-        <<else>>
-          礼顿看着你把纸条放下，没伸手接。
-          <br><br>
-          “他们有什么想问的，可以写信给学校。”
-        <</if>>
+        你把回执放在礼顿桌上。“警察局给了我一个编号。”
+        <br><br>
+        <<if $headblackmailed is 1>>“又来这套？”<<He>>用笔杆把回执推了回来。
+        <<elseif C.npc.Leighton.love gte 10>>“你跑去报警了？我还以为你有事会先来找我。”
+        <<else>>礼顿看了一眼编号，把回执翻了个面。<</if>>
+        “他们有什么要问的，可以写信来学校。”
         <br><br>
         “我现在就在问您。”
         <br><br>
-        礼顿把点名册拉近了些。“你知道在哪儿找我。我也知道你这会儿该在哪儿。”
-        <<if $delinquency gte 400>>
-          <<He>>的手指按在今天那一栏上，视线扫过你名字后面记着的那一串处分。“你在这里的案底已经够厚了。把纸条拿走。去上课。”
-        <<else>>
-          <<He>>的手指按在今天那一栏上。“把纸条拿走。去上课。”
-        <</if>>
+        礼顿翻开点名册。“这个点，你该在哪儿？”<<if $delinquency gte 400>><<He>>的手指沿着那一页往下移。“要我再给你记一次缺勤吗？”<<else>><<He>>拔下笔帽。“给你一分钟。”<</if>>
     <</language>>
   <<case 'pressured'>>
     <<endevent>><<npc Grant>><<person1>>
     <<language>>
       <<option 'EN'>>
-        You tell Grant that Leighton told you to have the station write to the school, then sent you back to class. Grant doesn’t look surprised.
+        “Leighton says you can write to the school if you’ve got any questions,” you tell Grant.
         <br><br>
-        “He’s hoping it sits on a shelf until you drop it.” Grant pulls your numbered folder back out and opens it. “Did you write down any dates?”
+        “Glad to hear it.” Grant slips some carbon paper between two sheets of police stationery. “One for our lot first. Who took your statement?”
         <br><br>
-        You lay out the folded notes you’ve been keeping: the afternoons kept back in detention without a slip, the times Leighton cornered you in an empty corridor, and who was in the hallway nearby. Grant reads each line slowly, checking the dates against the desk log.
+        “Nobody. They just took the drive.”
         <br><br>
-        “That’s enough to stop him calling it a misunderstanding.” Grant clips your notes inside the folder and stamps a formal follow-up notice, marking a copy for the school board. “I’ll have this sent over under the station’s seal. Next time you walk into that office, he won’t be able to wave you out the door.”
+        Grant takes the paper out again. “Right. Let’s start there.” <<He>> writes down your account, then shows you the letter. “One copy to the head. One to the governors. Have I got your name right?”
       <<option 'CN'>>
-        你告诉格兰特，礼顿让你叫警局给学校写信，转头就把你打发回教室了。格兰特听完倒没觉得意外。
+        “礼顿说，警察局有什么想问的，写信去学校就行。”
         <br><br>
-        “他是指望这事拖到你自己放弃。”格兰特把你那份带编号的卷宗抽出来摊开，“你手里有记下来的日期吗？”
+        “好啊。”格兰特往两张印着警徽的信纸中间垫了张复写纸。“我倒想先问问我们自己人。那天谁给你做的笔录？”
         <br><br>
-        你把一直攒着的几张折页摊在桌上。上面记着哪几个下午被无故留堂、礼顿在空走廊里拦住你的时间，还有当时附近经过的同学。格兰特一行行看过去，顺手核对了警局的值班日志。
+        “没人。只收了U盘。”
         <br><br>
-        “有这些，他就没法拿误会两个字敷衍过去。”格兰特把你的记录夹进卷宗，取出一份正式跟进通知盖上警局的印章，又在抄送栏勾上了校董会。“我会按公事流程发过去。下次你再进那间办公室，他没法再随便把你打发出来了。”
+        格兰特又把纸抽了出来。“那就先补上。”<<He>>记下你说的经过，写好信，转过来让你看。“一份给校长，一份给校董会。你的名字没写错吧？”
     <</language>>
-  <<case 'resolved'>>
-    <<set _leighton_return to 'Hallways'>><<endevent>><<npc Leighton>><<person1>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] _leighton_return>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Leighton Reply
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<endevent>><<npc Leighton>><<person1>>
+<<switch $StreetLife?.bounties?.leighton_report>>
+  <<case 'pressured'>>
+    <<set _corrected to maplebirch.get('Finance')?.donations.school.state.accounts is 'corrected'>>
     <<language>>
       <<option 'EN'>>
-        A stamped envelope from the police station sits right on top of Leighton’s attendance book, alongside a school-board reference slip. Leighton doesn’t tell you to go to class this time. <<He>> shuts the door firmly and leans back against the desk, expression tight.
+        “You told them to write.” You nod at the letter on Leighton’s desk.
         <br><br>
-        “Grant’s office sent this over with a board copy attached.” Leighton taps the corner of the paper once.
-        <<if $headblackmailed is 1>>
-          “As if one file wasn’t enough for you,” <<he>> mutters. “Tell me what it takes to close this one too.”
-        <<elseif C.npc.Leighton.love gte 10>>
-          “We’ve worked together before, so let’s not pretend this needs to go through committees. Tell me what it takes to close the file.”
-        <<elseif $delinquency gte 400>>
-          “Your own record isn’t spotless either. If this keeps moving through the committees, neither of us gets anything useful out of the mess. Tell me what it takes to close the file.”
-        <<else>>
-          “You’ve made your point. If this keeps moving through the committees, neither of us gets anything useful out of the mess. Tell me what it takes to close the file.”
-        <</if>>
+        “I told them to write to <i>me</i>.” <<He>> taps the line at the bottom. <i>Copy to the governors.</i>
+        <br><br>
+        <<if $headblackmailed is 1>>“I take it our last arrangement no longer suits you?”
+        <<elseif _corrected>>“When you found that thousand pounds in the accounts, we sorted it out between us. I rather liked that about you.”
+        <<elseif C.npc.Leighton.love gte 10>>“I thought you and I could speak in confidence.”
+        <<elseif $delinquency gte 400>>“If the governors ask to see your record, I shall have to show them the whole thing.”
+        <<else>>“The governors won’t meet for a while.”<</if>>
+        <br><br>
+        <<He>> draws a sheet of school notepaper towards <<him>>. “An apology, perhaps? I could stretch to <<printmoney 15000>>.”
       <<option 'CN'>>
-        一只盖着警局印章的信封就压在礼顿的点名册上，旁边还有一张校董会抄送回执。这回礼顿没有让你去上课。<<He>>反手关紧办公室的门，靠回桌边，脸色绷得很紧。
+        “是您叫他们写信的。”你指了指桌上的信。
         <br><br>
-        “格兰特那边把文件发过来了，还附了校董会的抄送件。”礼顿用指节敲了敲纸角，
-        <<if $headblackmailed is 1>>
-          “好像你手里压着一份还不够似的，”<<He>>低声道。“直说吧，你要怎样才肯把这份案子也结掉。”
-        <<elseif C.npc.Leighton.love gte 10>>
-          “我们之前好歹也算共事过，没必要真闹到委员会去。直说吧，你要怎样才肯把这份案子结掉。”
-        <<elseif $delinquency gte 400>>
-          “你自己的记录也谈不上干净。真把事情捅到委员会去，对谁都没好处。直说吧，你要怎样才肯把这份案子结掉。”
-        <<else>>
-          “你闹到这一步，意思我已经明白了。真把事情捅到委员会去，对谁都没好处。直说吧，你要怎样才肯把这份案子结掉。”
-        <</if>>
-    <</language>>
-    <br><br>
-    <div id='deadwood-reblooms-leighton-resolve'>
-      <<socialiseicon 'ask'>><<lanLink ['Accept the formal apology and restitution (0:05)', '接受正式道歉和赔偿 (0:05)']>>
-        <<pass 5>>
-        <<money 15000 'police'>>
-        <<famegood 15 null true>>
-        <<npcincr Leighton love -10>>
-        <<replace '#deadwood-reblooms-leighton-resolve'>>
-          <<language>>
-            <<option 'EN'>>
-              “Put it in writing that the complaint was upheld, and pay the restitution.”
-              <br><br>
-              Leighton’s jaw tightens, but <<he>> doesn’t argue. <<He>> signs the acknowledgement form at the bottom of the station notice, slides it across with the official seal still drying, and counts out <<printmoney 15000>> onto the blotter. “There. Don’t expect me to smile when we pass in the corridor.”
-              <br><br>
-              You pocket the money and fold the signed copy away. Word of the headteacher backing down won’t stay quiet for long.
-            <<option 'CN'>>
-              “把认错书签了，赔偿也照付。”
-              <br><br>
-              礼顿咬了咬牙，到底没再顶嘴。<<He>>在警局通知底部的回执栏签下名字，连同还没干透的印章一起推过来，又从抽屉里数出<<printmoney 15000>>拍在桌垫上。“拿走。以后在走廊碰见，别指望我给你好脸色。”
-              <br><br>
-              你收好钱，把签过字的回执折进兜里。校长低头认栽的风声，用不了多久就会在镇上传开。
-          <</language>>
-          <br><br>
-          <<getouticon>><<lanLink ['Leave', '离开'] 'Hallways'>><<endevent>><</lanLink>>
-        <</replace>>
-      <</lanLink>><br>
-      <<socialiseicon 'ask'>><<lanLink ['Keep the file open as quiet leverage (0:05)', '把档案留着当作筹码 (0:05)']>>
-        <<pass 5>>
-        <<set $headblackmailed to 1>>
-        <<if $detention gt 0>><<set $detention to 0>><</if>>
-        <<famegood 15 null true>>
-        <<npcincr Leighton love -10>>
-        <<replace '#deadwood-reblooms-leighton-resolve'>>
-          <<language>>
-            <<option 'EN'>>
-              “Keep your money. Just remember Grant still has the dates on file, and so do I.”
-              <br><br>
-              Leighton goes very still. After a moment, <<he>> picks up a pen and draws a clean line through the pending detention marks next to your name. “So we understand each other,” <<he>> says flatly. “No more stray detentions, and no more trouble at the door. Now get out of my office.”
-              <br><br>
-              You leave the signed notice on <<his>> desk. Having Grant’s stamp on the record gives you all the room you need at school.
-            <<option 'CN'>>
-              “钱你自己留着。记住格兰特手里还压着那些日期，我这边也有备份。”
-              <br><br>
-              礼顿僵在原地。过了几秒，<<He>>拿起钢笔，把你名字后面挂着的留堂记录划得干干净净。“算你狠。”<<He>>压着火气开口，“以后不会再有莫名其妙的留堂，也不会有人再拦你的路。现在出去。”
-              <br><br>
-              你把那份带章的通知留在<<his>>桌上。有警局的档案压着，以后在学校里好说话多了。
-          <</language>>
-          <br><br>
-          <<getouticon>><<lanLink ['Leave', '离开'] 'Hallways'>><<endevent>><</lanLink>>
-        <</replace>>
-      <</lanLink>>
-    </div>
+        “我叫他们写给<i>我</i>。”礼顿敲了敲信末那行小字。<i>抄送校董会。</i>
+        <br><br>
+        <<if $headblackmailed is 1>>“怎么，上回谈好的条件，你又不满意了？”
+        <<elseif _corrected>>“上回你查出账上那一千镑，咱们两个就把事情办妥了。我当时还挺欣赏你这一点的。”
+        <<elseif C.npc.Leighton.love gte 10>>“我还以为咱们俩说的话，能留在这间办公室里。”
+        <<elseif $delinquency gte 400>>“校董会要是来调你的档案，我可得一页不少地给他们。”
+        <<else>>“离校董会开会还有些日子。”<</if>>
+        <br><br>
+        <<He>>拉过一张印着校名的信纸。“给你写封道歉信，怎么样？再加上<<printmoney 15000>>。”
+    <</language>><br><br>
+    <<for _answer range ['resolved', 'leverage']>>
+      <<capture _answer>>
+        <<lanLink `_answer is 'resolved' ? ['Take the letter and the money (0:05)', '收下道歉信和钱 (0:05)'] : ['Hold it over Leighton (0:05)', '拿这事要挟礼顿 (0:05)']`>>
+          <<if $StreetLife.bounties.leighton_report is 'pressured'>>
+            <<pass 5>>
+            <<if !$nextPassage and !$nextPassageCheck and !$eventforced and $StreetLife.bounties.leighton_report is 'pressured'>>
+              <<set $StreetLife.bounties.leighton_report to _answer>>
+              <<if _answer is 'resolved'>>
+                <<money 15000 'police'>>
+              <<else>>
+                <<set $headblackmailed to 1>><<if $detention gt 0>><<set $detention to 0>><</if>>
+              <</if>>
+              <<famegood 15 null true>><<npcincr Leighton love -10>>
+            <</if>>
+            <<goto 'Deadwood Reblooms Street Leighton Reply'>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</for>>
+  <<case 'resolved'>>
+    <<lanSwitch '“Sign it.” Leighton puts down the money. You leave it there until <<he>> signs. <<He>> blots the ink twice before handing you the letter.' '“签上名字。”礼顿把钱放到桌上。你没去拿。等<<he>>签了字，你才把钱收好。<<He>>拿吸墨纸按了两遍，才把信递给你。'>>
+  <<case 'leverage'>>
+    <<lanSwitch '“Keep it. Next time you send for me, I’ll bring Grant.” Leighton shuts the register. “Then I shan’t send for you. Get out.”' '“钱您留着。下回再叫我来，我就带格兰特一起。”礼顿合上点名册。“那我就不叫你来了。出去。”'>>
 <</switch>>
-<<if $StreetLife?.bounties?.leighton_report isnot 'resolved'>>
-  <br><br>
-  <<getouticon>><<lanLink ['Leave', '离开'] _leighton_return>><<endevent>><</lanLink>>
-<</if>>
+<<if $StreetLife.bounties.leighton_report isnot 'pressured'>><br><</if>>
+<br><<getouticon>><<lanLink ['Leave', '离开'] 'Hallways'>><<endevent>><</lanLink>>

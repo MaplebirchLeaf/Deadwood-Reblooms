@@ -23,7 +23,7 @@
       <<else>>
         <span class='grey'><<lanSwitch 'You do not have enough cash to clear the upkeep.' '随身现金不足以结清保养欠费。'>></span><br>
       <</if>>
-      <<if maplebirch.get('Finance')?.state.bank.opened and maplebirch.get('Finance').state.bank.balance gte _menu_vehicle.arrears>>
+      <<if maplebirch.get('Finance')?.state.bank.opened and maplebirch.get('Finance').availableBank gte _menu_vehicle.arrears>>
         <<icon 'finance/bank-withdraw.png'>><<lanLink ['Pay from your bank account', '从银行账户补缴']>>
           <<if maplebirch.get('Transport').maintenance.pay('bank')>><<updatesidebarmoney>><<run Dynamic.render('deadwood-reblooms-transport-menu')>><</if>>
         <</lanLink>><br>
@@ -175,7 +175,6 @@
   <<elseif _transport.events.combatPending or _transport.events.inCombat>>
     <<icon 'alert.png'>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Transport Road Fight'>><</lanLink>>
   <<elseif _transport.events.atHazard>>
-    <<deadwood-reblooms-street-cargo-travel>>
     <<deadwood-reblooms-transport-hazard>>
   <<elseif !$Transport.trip or !$Transport.trip.settled or $Transport.trip.interrupted>>
     <<deadwood-reblooms-transport-hazard-result>>
@@ -189,84 +188,9 @@
     <</lanLink>>
   <<else>>
     <<deadwood-reblooms-transport-hazard-result>>
-    <<language>>
-      <<option 'EN'>>
-        <<if _transport.model.kind is 'bicycle'>>
-          <<if $Transport.trip.event?.point>>You grip the handlebars and set off again.<<else>>You grip the handlebars and pedal away.<</if>>
-          <<if $Transport.trip.to.startsWith('forest:')>>
-            You duck under a low branch. The tyres bump over roots before finding a clear stretch of path.
-          <<elseif $Transport.trip.to.startsWith('moor:')>>
-            You follow the wheel ruts through the heather, easing around stones that jut from the ground.
-          <<elseif $Transport.trip.to is 'farmland'>>
-            Houses give way to trees, then open fields. The wind catches your clothes as you crest a hill.
-          <<elseif $Transport.trip.from is 'farmland'>>
-            The fields fall behind you. You climb the hill, then follow the road down towards the town.
-          <<else>>
-            You keep close to the kerb, slowing where pedestrians cross.
-          <</if>>
-        <<elseif _transport.model.kind is 'motorcycle'>>
-          <<if $Transport.trip.event?.point>>You pull away again.<<else>>You start the engine and pull away.<</if>>
-          <<if $Transport.trip.to.startsWith('moor:')>>
-            The tyres follow the ruts through the heather. You ease off the throttle where stones break through the track.
-          <<else>>
-            You pull into the road. The engine hums beneath you, rising as the traffic thins.
-          <</if>>
-        <<else>>
-          <<if $Transport.trip.event?.point>>You check the road and pull away again.<<else>>You buckle your seat belt and pull away from the kerb.<</if>>
-          <<if $Transport.trip.to is 'farmland'>>
-            You leave the houses behind. The road climbs between the trees before dropping towards the fields.
-          <<elseif $Transport.trip.from is 'farmland'>>
-            You leave the fields behind. Beyond the hill, the first houses appear between the trees.
-          <<else>>
-            You wait at a crossing, then join the traffic on the other side.
-          <</if>>
-        <</if>>
-        <<if Weather.isSnow>>
-          Snow clings to the road. You take the bends slowly.
-        <<elseif Weather.precipitation is 'rain'>>
-          The wet surface gleams beneath you. You leave extra room to brake.
-        <</if>>
-        <<deadwood-reblooms-transport-road-scene>>
-        You stop at <<print _transport.catalog.name($Transport.trip.to)>> and leave your vehicle at the side.
-      <<option 'CN'>>
-        <<if _transport.model.kind is 'bicycle'>>
-          <<if $Transport.trip.event?.point>>你握紧车把，重新出发。<<else>>你握住车把，踩着脚踏板出发。<</if>>
-          <<if $Transport.trip.to.startsWith('forest:')>>
-            你低头躲过垂下的树枝。车轮颠过几段树根，才重新找到平整的小径。
-          <<elseif $Transport.trip.to.startsWith('moor:')>>
-            你沿着石楠间的车辙前行，绕开凸出地面的石块。
-          <<elseif $Transport.trip.to is 'farmland'>>
-            房屋渐渐被树林和田野取代。越过山丘时，风吹得你的衣服贴在身上。
-          <<elseif $Transport.trip.from is 'farmland'>>
-            田野渐渐落在身后。你爬上山丘，再沿公路向小镇骑去。
-          <<else>>
-            你贴着路边骑行，在行人过街时放慢速度。
-          <</if>>
-        <<elseif _transport.model.kind is 'motorcycle'>>
-          <<if $Transport.trip.event?.point>>你重新上路。<<else>>你发动摩托车，骑了出去。<</if>>
-          <<if $Transport.trip.to.startsWith('moor:')>>
-            轮胎压着石楠间的车辙前行。碰上露出地面的石块，你松开油门，慢慢绕过。
-          <<else>>
-            你驶入道路。发动机在身下嗡嗡作响，等车流稀疏下来，声音才逐渐变高。
-          <</if>>
-        <<else>>
-          <<if $Transport.trip.event?.point>>你看了看路面，重新驶上公路。<<else>>你系上安全带，把车驶离路边。<</if>>
-          <<if $Transport.trip.to is 'farmland'>>
-            房屋被甩在身后。公路穿过树林，爬上山丘，又向田野延伸。
-          <<elseif $Transport.trip.from is 'farmland'>>
-            田野被甩在身后。越过山丘，最先一排房屋从树木间露了出来。
-          <<else>>
-            你在路口等了一会儿，随后汇入对面的车流。
-          <</if>>
-        <</if>>
-        <<if Weather.isSnow>>
-          路面上积着雪。你放慢速度，小心转过弯道。
-        <<elseif Weather.precipitation is 'rain'>>
-          湿漉漉的路面泛着光。你留出更长的距离，免得来不及刹车。
-        <</if>>
-        <<deadwood-reblooms-transport-road-scene>>
-        到了<<print _transport.catalog.name($Transport.trip.to)>>，你停下车，把它留在路边。
-    <</language>><<deadwood-reblooms-street-bounty-transit _transport.vehicle.id>><br><br>
+    <<deadwood-reblooms-transport-road-scene>>
+    <<lanSwitch 'You park at ' '你把车停在'>><<print _transport.catalog.name($Transport.trip.to)>><<lanSwitch '.' '。'>>
+    <<deadwood-reblooms-street-bounty-transit _transport.vehicle.id>><br><br>
     <<deadwood-reblooms-street-cargo-travel>>
     <<if $Transport.trip.taxi>>
       <<deadwood-reblooms-taxi-arrival>>

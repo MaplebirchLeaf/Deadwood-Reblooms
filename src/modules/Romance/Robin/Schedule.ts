@@ -15,7 +15,7 @@ export default class Schedule {
     return this.robin.state.schedule;
   }
 
-  private get ready(): boolean {
+  public get ready(): boolean {
     return !!V.Romance?.robin && this.robin.available && C.npc.Robin.trauma < 80 && !V.robinbreakupCooldown && !V.replayScene && !V.statFreeze && !V.frozenValues;
   }
 
@@ -128,6 +128,7 @@ export default class Schedule {
     const residents = this.robin.core.get('Finance')?.realEstate.residents;
     const home = residents?.location('Robin', original) ?? original;
     if (!this.ready || (home !== original && home !== 'deadwood_home')) return home;
+    if (original === 'orphanage' && Time.hour === 8 && this.robin.temple.trial.due) return 'temple';
     if (original === 'cafe') return this.attend('cafe');
     if (original === 'orphanage' && this.robin.tutoring.window(Time.date)) {
       const work = this.work();
@@ -135,8 +136,10 @@ export default class Schedule {
     }
     if (this.vigil(Time.date)) return 'temple';
 
-    if (original === 'orphanage' && Time.isWeekEnd() && Weather.precipitation === 'rain' && Time.hour >= 9 && (Time.hour < 16 || (Time.hour === 16 && Time.minute >= 30))) {
-      if (Time.season === 'winter' ? this.robin.state.chocolate >= 1 : this.robin.state.lemonade >= 1) return Time.season === 'winter' ? 'park' : 'beach';
+    if (original === 'orphanage' && this.robin.market.rain) {
+      if (Time.season === 'winter') {
+        if (this.robin.state.chocolate) return 'park';
+      } else if (this.robin.state.lemonade && V.balloonStand?.robin?.status !== 'closed') return 'beach';
     }
     if ((original === 'orphanage' || (original === 'sleep' && home === original)) && this.temple()) return 'temple';
     if (original === 'orphanage' && this.shop()) return 'shop';

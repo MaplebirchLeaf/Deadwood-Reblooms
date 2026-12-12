@@ -4,25 +4,25 @@
 <<widget 'deadwood-reblooms-kylar-bedroom-links'>>
   <<set _kylar_expansion to maplebirch.get('Romance')?.kylar>>
   <<if _kylar_expansion and $kylar_sleep_abduction is 1 and $Romance?.kylar>>
-    <<set _kylar_at_manor to _kylar_expansion.atManor>>
-    <<if !$Romance.kylar.stay_invited and isLoveInterest('Kylar') and _kylar_at_manor>>
+    <<set _kylar_awake to _kylar_expansion.awake>>
+    <<if !$Romance.kylar.stay_invited and isLoveInterest('Kylar') and _kylar_awake>>
       <<socialiseicon 'ask'>><<lanLink ['Ask Kylar if you can stay again', '问凯拉尔以后能否留宿'] 'Deadwood Reblooms Kylar Stay Invitation'>><</lanLink>><br><br>
     <<elseif $Romance.kylar.stay_invited>>
-      <<deadwood-reblooms-phone-exchange 'Kylar'>>
+      <<if _kylar_awake>><<deadwood-reblooms-phone-exchange 'Kylar'>><</if>>
       <<language>>
         <<option 'EN'>>
           <<if $Romance.kylar.manor_visits gte 5>>
-            Beside Kylar's bed, a whole shelf and drawer have quietly become yours, with a spare pair of slippers tucked neatly under the frame and an extra mug waiting by the desk.
+            Your slippers are under the bed. There’s a mug on the desk with your name on it. Kylar’s written it on the bottom as well.
           <<elseif $Romance.kylar.manor_visits gte 2>>
-            A corner beside Kylar's bed holds a folded spare hoodie and a cleared shelf where your things have started to stay.
+            Kylar’s cleared a shelf for you. There’s already a hoodie on it, folded with the sleeves tucked in.
           <<else>>
             A space beside Kylar's bed has been cleared for your things. Kylar left a folded blanket there.
           <</if>>
         <<option 'CN'>>
           <<if $Romance.kylar.manor_visits gte 5>>
-            凯拉尔床边整整一格抽屉和架子已经不知不觉成了你的地方，床脚摆着一双备好的拖鞋，书桌角上也多了一只留给你的杯子。
+            你的拖鞋还在床底下。桌上多了个写着你名字的杯子。翻过来一看，凯拉尔在杯底也写了一遍。
           <<elseif $Romance.kylar.manor_visits gte 2>>
-            凯拉尔床边空出的角落里放着一件叠好的备用连帽衫，架子上也留出了能放下你随身物品的位置。
+            凯拉尔给你腾出了一层架子。上面已经放了件叠好的连帽衫，两只袖子都仔细地塞在里面。
           <<else>>
             凯拉尔在床边为你的东西腾出了地方，还放了一条叠好的毯子。
           <</if>>
@@ -50,17 +50,17 @@
       <</if>>
       <<wardrobeicon>><<lanLink ['Your clothes', '你的衣物'] 'Deadwood Reblooms Kylar Wardrobe'>><</lanLink>><br>
       <<mirroricon>><<lanLink ['Mirror', '镜子'] 'Deadwood Reblooms Kylar Mirror'>><<preMirror>><</lanLink>><br>
-      <<if _kylar_at_manor and isLoveInterest('Kylar') and !pcAreArmsBound('both') and $Romance.kylar.game_day isnot Time.days>>
+      <<if _kylar_awake and isLoveInterest('Kylar') and !pcAreArmsBound('both') and $Romance.kylar.game_day isnot Time.days>>
         <<set _game_date to Time.hour gte 18 and Time.hour lt 22 and maplebirch.get('Equipment')?.phone.sms.dateToday('Kylar', 'game_night')>>
         <<icon 'robin-controller.png'>><<lanLink `_game_date ? ['Take the controller Kylar saved for you (0:20)', '接过凯拉尔留给你的手柄 (0:20)'] : ['Play a game with Kylar (0:20)', '和凯拉尔玩游戏 (0:20)']` 'Deadwood Reblooms Kylar Game'>><</lanLink>><br>
       <</if>>
-      <<if _kylar_at_manor and isLoveInterest('Kylar') and $Romance.kylar.notes_day isnot Time.days>>
+      <<if _kylar_awake and isLoveInterest('Kylar') and $Romance.kylar.notes_day isnot Time.days>>
         <<schoolicon 'library'>><<lanLink ["Sort through Kylar's notes (0:20)", '陪凯拉尔整理笔记 (0:20)'] 'Deadwood Reblooms Kylar Notes'>><</lanLink>><br>
       <</if>>
-      <<if _kylar_at_manor and isLoveInterest('Kylar') and $Romance.kylar.manor_moment_day isnot Time.days>>
+      <<if _kylar_awake and isLoveInterest('Kylar') and $Romance.kylar.manor_moment_day isnot Time.days>>
         <<socialiseicon>><<lanLink ['Spend a quiet moment in the manor with Kylar (0:15)', '在庄园里和凯拉尔待一会儿 (0:15)'] 'Deadwood Reblooms Kylar Manor Moment'>><</lanLink>><br>
       <</if>>
-      <<if _kylar_at_manor and isLoveInterest('Kylar') and !pcAreArmsBound('both') and $Romance.kylar.sketch_model_day isnot Time.days>>
+      <<if _kylar_awake and isLoveInterest('Kylar') and !pcAreArmsBound('both') and $Romance.kylar.sketch_model_day isnot Time.days>>
         <<icon 'kylar/sketchbook.png'>><<lanLink ['Pose for Kylar—or sketch Kylar back (0:20)', '和凯拉尔轮流当写生模特 (0:20)'] 'Deadwood Reblooms Kylar Sketch Model'>><</lanLink>><br>
       <</if>>
       <<roomoptions>>
@@ -98,9 +98,8 @@
 
 :: Deadwood Reblooms Kylar Stay Invitation
 <<set $outside to 0>><<location 'kylarmanor'>><<effects>>
-<<set _kylar_at_manor to maplebirch.get('Romance').kylar.atManor>>
-<<if $kylar_sleep_abduction isnot 1 or !isLoveInterest('Kylar') or !_kylar_at_manor>>
-  <<lanSwitch 'Kylar is not in the room. You can ask another time.' '凯拉尔不在房间里。你可以改天再问。'>>
+<<if $kylar_sleep_abduction isnot 1 or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake>>
+  <<lanSwitch 'You’ll have to ask Kylar another time.' '只好改天再问凯拉尔了。'>>
 <<elseif $Romance.kylar.stay_invited>>
   <<lanSwitch 'Kylar has already made room for you.' '凯拉尔已经为你腾出地方了。'>>
 <<else>>
@@ -420,7 +419,7 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if $combat or $replayScene or $statFreeze or $frozenValues or !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor or $Romance.kylar.manor_moment_day is Time.days>>
+<<if $combat or $replayScene or $statFreeze or $frozenValues or !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake or $Romance.kylar.manor_moment_day is Time.days>>
   <<lanSwitch 'Kylar is not here right now.' '凯拉尔这会儿不在屋里。'>><br><br>
   <<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>>
 <</if>>
@@ -431,60 +430,35 @@
 <<if !maplebirch.get('Romance').kylar.atManor>><<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>><</if>>
 <<set $Romance.kylar.manor_moment_day to Time.days, $Romance.kylar.manor_visits += 1>>
 <<npc Kylar>><<person1>>
-<<set _manor_slice to Math.floor(Time.days) % 3>>
-<<language>>
-  <<option 'EN'>>
-    <<switch _manor_slice>>
-      <<case 0>>
-        Kylar has left a sketchbook open on the corner of the desk instead of locking it in the drawer. A half-finished charcoal study shows the skylights at dusk and someone curled beneath the blanket—only the curve of a shoulder and a mess of hair.
-        <br><br>
-        When <<he>> notices you looking, Kylar starts to reach for the page, then stops <<himself>>.
-        <<if $Romance.kylar.manor_visits gte 3>>
-          "You're allowed to see it," <<he>> mutters, staring at <<his>> shoes. "Just... don't laugh at the shading."
-        <<else>>
-          "I didn't finish it," <<he>> says quickly, ear tips pink as <<he>> leans against the desk beside you.
-        <</if>>
-      <<case 1>>
-        Halfway through putting things away, an old floorboard in the empty wing upstairs gives a sharp, sudden creak.
-        <br><br>
-        Kylar goes rigid at once, stepping between you and the bedroom doorway before <<he>> even thinks about it, <<his>> knuckles white on the doorframe. When nothing follows except the wind rattling the eaves, <<he>> exhales slowly and looks back at you. "Old house," <<he>> says, trying to sound unbothered. "Just settles when the temperature drops."
-      <<default>>
-        Mist hangs low over the overgrown manor grounds outside the skylight and tall hall window. Kylar sits on the floor beside the radiator with <<his>> knees drawn up, making room beside <<him>> the moment you step close.
-        <br><br>
-        Neither of you says much for a few minutes. It is quiet enough to hear the radiator tick and Kylar's breathing slow down against your shoulder.
-    <</switch>>
-  <<option 'CN'>>
-    <<switch _manor_slice>>
-      <<case 0>>
-        凯拉尔这次没有把素描本锁进抽屉，而是摊开放在书桌一角。画纸上是一幅没画完的炭笔草稿，画着暮色下的天窗，还有被子底下露出一角肩膀与乱发的身影。
-        <br><br>
-        发现你在看时，凯拉尔伸手想去合上本子，手抬到一半又停住了。
-        <<if $Romance.kylar.manor_visits gte 3>>
-          “你可以看。”<<he>>低头盯着自己的鞋尖嘟囔，“就是……别笑我阴影打得不好。”
-        <<else>>
-          “还没画完呢。”<<he>>飞快地说了一句，耳尖发红地靠在你身边的桌沿旁。
-        <</if>>
-      <<case 1>>
-        东西收拾到一半时，楼上空置的那一侧走廊突然传来一声清晰的木板吱呀响。
-        <br><br>
-        凯拉尔浑身一僵，没等过脑子便一步挡在你和房门之间，攥着门框的指节泛白。等了片刻，外头只剩风刮过屋檐的动静，<<he>>才吐出一口气回头看你。“老房子都这样，”<<he>>强作镇定地说，“一降温木头就爱响。”
-      <<default>>
-        窗外荒草漫漫的庄园庭院笼在薄雾里。凯拉尔抱膝坐在暖气片旁的地板上，你一走近，<<he>>便立刻往旁边挪出半个位置。
-        <br><br>
-        接下来的几分钟里你们谁也没多说话，屋里安静得只剩暖气片细碎的响声，还有凯拉尔靠在你肩头渐渐放慢的呼吸。
-    <</switch>>
-<</language>>
-<<npcincr Kylar love 1>><<glove>><<stress -2>><<lstress>>
+<<if $daily.manorParents is 1>>
+  <<lanSwitch '“They’ve gone quiet.” Kylar has an ear to the door. “It takes me ages to get them to settle down. How did you do it?”' '“他们安静下来了。”凯拉尔把耳朵贴在门上。“我每次都得哄好久。你怎么做到的？”'>><br><br>
+  <<if C.npc.Kylar.rage gte 50>>
+    <<lanSwitch 'You start to tell <<him>>. “A whole hour, though,” <<he>> interrupts. “I was here the whole time. You did come to see me, didn’t you?”' '你刚开口，<<he>>就打断了你。“可你陪了他们整整一个小时。我一直都在这儿。你……你是来看我的，对吧？”'>>
+  <<else>>
+    <<lanSwitch '“I think they like you.” <<He>> looks pleased, then worried. “You didn’t tell them about the drawings, did you?”' '“我觉得他们挺喜欢你的。”<<He>>笑了一下，忽然又紧张起来。“你没跟他们说那些画的事吧？”'>>
+  <</if>>
+<<elseif $daily.manorGarden is 1>>
+  <<lanSwitch 'Kylar picks a leaf out of your hair. “I could see you from upstairs, doing the hedge. You kept stopping to look up.”<br><br>You ask why <<he>> didn’t wave.<br><br>“I did.” <<He>> turns the leaf over between <<his>> fingers. “You’d looked away by then.”' '凯拉尔从你头发里摘下一片叶子。“你修树篱的时候，我在楼上看得见你。你老是停下来往上看。”<br><br>你问<<him>>怎么不招招手。<br><br>“我招了。”<<He>>捻着叶柄，手里的叶子转了个圈。“你已经低头了。”'>>
+<<elseif Weather.precipitation is 'rain'>>
+  <<lanSwitch 'Rain drums on the skylight. Kylar switches off all six monitors. You can still hear the computer whirring under the desk.<br><br>“Can you hear them?” <<he>> asks. All you can hear is the rain.<br><br>“Good.” Kylar takes your hand. “I like it when it rains.”' '雨点敲打着天窗。凯拉尔依次关掉六台显示器，桌底下的主机还在嗡嗡响。<br><br>“听得见他们吗？”<<he>>问。你只听得见雨声。<br><br>“那就好。”凯拉尔牵住你的手。“我喜欢下雨。”'>>
+<<else>>
+  <<lanSwitch 'There’s a drawing of you on the desk. You’re sitting on the edge of Kylar’s bed, one shoe on, the other in your hand.' '桌上有张你的画像。画里的你坐在凯拉尔床边，一只脚穿着鞋，另一只鞋拿在手里。'>><br><br>
+  <<if $Romance.kylar.manor_visits gte 3>>
+    <<lanSwitch 'You ask if you’re putting it on or taking it off.<br><br>“Taking it off.” Kylar sounds quite certain. <<He>> lifts the page. There are three more just like it underneath.' '你问<<him>>，你这是在穿鞋还是脱鞋。<br><br>“脱鞋。”凯拉尔答得很快。<<He>>掀起那张纸，底下还压着三张，画的全是你在脱鞋。'>>
+  <<else>>
+    <<lanSwitch '“I haven’t finished the hands.” Kylar sits beside you. “Could you hold your shoe for a bit? Just till I get the fingers right.”' '“手还没画完。”凯拉尔在你身边坐下。“你能拿着鞋让我画一会儿吗？画好手指就行。”'>>
+  <</if>>
+<</if>>
+<<npcincr Kylar love 1>><<glove>><<stress -2>><<lstress>><br><br>
 <<if hasSexStat('promiscuity', 2) or hasSexStat('exhibitionism', 2)>>
-  <br><br>
   <<if hasSexStat('promiscuity', 2)>>
     <<loveicon 'kiss'>><<lanLink ['Pull Kylar onto your lap and kiss Kylar (0:10)', '把凯拉尔拉到腿上亲吻 (0:10)'] 'Deadwood Reblooms Kylar Manor Moment Intimacy'>><<set $phase to 'kylar_moment_lap'>><</lanLink>><<promiscuous2>><<kissvirginitywarning>><<NPCvirginitywarning 'Kylar' 'kiss'>><br>
   <</if>>
   <<if hasSexStat('exhibitionism', 2)>>
     <<loveicon>><<lanLink ['Tease Kylar by the uncurtained window (0:10)', '拉着凯拉尔在没拉窗帘的窗边亲昵 (0:10)'] 'Deadwood Reblooms Kylar Manor Moment Intimacy'>><<set $phase to 'kylar_moment_window'>><</lanLink>><<exhibitionist2>><br>
   <</if>>
+  <br>
 <</if>>
-<br>
 <<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
 
 :: Deadwood Reblooms Kylar Manor Moment Intimacy
@@ -545,7 +519,7 @@
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kitchen'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
-  <<set $Romance.kylar.kitchen_cook_day to Time.days, _kylar_cook_together to maplebirch.get('Romance').kylar.atManor>>
+  <<set $Romance.kylar.kitchen_cook_day to Time.days, _kylar_cook_together to maplebirch.get('Romance').kylar.awake>>
   <<if _kylar_cook_together>>
     <<npc Kylar>><<person1>>
   <</if>>

@@ -1,280 +1,64 @@
 :: Deadwood Reblooms Street Job Scene Widgets [widget]
 
-<!-- 环境只读取当前地点、天气和载货状态，委托随机项在接单时确定。 -->
-<<widget 'deadwood-reblooms-street-job-environment'>>
-  <<language>>
-    <<option 'EN'>>
-      <<switch $StreetLife.jobs.site>>
-        <<case 'pub'>>
-          A glass scrapes across a table as someone makes room for another drink. Behind the bar, empty bottles wait to be carried away. <<if Time.dayState is 'night'>>The light above the back door picks out muddy marks on the floor.<<else>>Daylight reaches the back door whenever someone opens it.<</if>>
-        <<case 'alley'>>
-          <<if Time.dayState is 'night'>>A strip of light lies beneath one of the loading doors. An engine idles out of sight.<<else>>Machinery hums beyond the loading doors. A worker wheels an empty trolley along the wall.<</if>> <<if Weather.precipitation is 'rain'>>Water trickles between the uneven paving stones. The pallets nearest the wall are dry beneath a narrow overhang.<<elseif Weather.isSnow>>Wheel tracks cut through the slush beside the loading doors.<<else>>Old tyre marks cross the paving between stacks of empty pallets.<</if>>
-        <<case 'farmroad'>>
-          <<if _street_jobs.receiving>>Nell has left a space at the edge of the lay-by. One of the cars behind her has its bonnet up.<<else>>The lay-by is empty. A car goes by without slowing.<</if>>
-        <<case 'casino'>>
-          <<if !maplebirch.get('LifeSimulation')?.casino.open>>
-            The door upstairs is closed. No one comes down to collect the delivery.
-          <<elseif $id lte 0>>
-            Chips click beyond the upstairs door, but you have not been admitted. You will need legal ID before taking the goods inside.
-          <<else>>
-            Chips click against the tables upstairs. A server picks a way between chairs with a tray held above the seated players. The stairwell is narrow enough that someone carrying a crate would have to let others pass.
-          <</if>>
-        <<case 'smuggler'>>
-          Footsteps knock against the wooden platforms. A drink slides across a table behind a partition; the conversation there lowers as you pass. Goods have to be carried through on foot; there is nowhere to bring a vehicle.
-        <<case 'hospital'>>
-          <<if Time.dayState is 'night'>>The foyer lights remain bright. Someone sleeps upright in a waiting chair while a trolley rattles past the reception desk.<<else>>People stop at the reception desk, unfold letters, and ask which way to go. A member of staff pushes a trolley through the crowd.<</if>> <<if Weather.precipitation is 'rain'>>Wet footprints lead from the entrance to the mats.<<elseif Weather.isSnow>>A damp coat hangs over the back of a waiting chair.<</if>>
-        <<case 'library'>>
-          <<if !_street_jobs.receiving>>
-            The desks are empty, and nobody is at the counter to check a delivery. Returned books wait in the basket beside a shelf, still to be sorted.
-          <<else>>
-            Pages turn at the study desks. Beside a shelf, a basket holds returned books waiting to be sorted. You lower your voice before asking about the delivery.
-          <</if>>
-        <<case 'cafe'>>
-          <<if !_street_jobs.receiving>>
-            <<if $chef_state is 8 or ($chef_state is 7 and $chef_rework lte 30)>>The cafe is preparing to reopen. Nobody is accepting ordinary deliveries at the counter.<<else>>The cafe is closed. The tables are quiet, and there is nobody at the counter to sign for the goods.<</if>>
-          <<else>>
-            Cups clink behind the counter. A server wipes the last crumbs from a vacated table before taking another order. <<if Weather.precipitation is 'rain' or Weather.isFreezing>>The outdoor tables are empty, but the tables inside are busy.<<else>>Through the windows, you can see the sea beyond the outdoor tables.<</if>>
-          <</if>>
-        <<case 'docks'>>
-          <<if !_street_jobs.receiving>>
-            The cargo stacks are lit by passing security patrols. The working day is over; no one is there to take your delivery.
-          <<else>>
-            <<if Time.dayState is 'dawn'>>Vehicles arrive with cargo as the first workers gather by the ships.<<elseif Time.dayState is 'dusk'>>The last ships are leaving. A worker coils a rope beside the moored vessels.<<else>>Dockers move between the moored ships and the stacked cargo. A manager checks a clipboard on a raised platform.<</if>> <<if Weather.precipitation is 'rain'>>Rain shines on the paving, and workers pull their collars up as they pass.<<else>>Footsteps and the knock of cargo carry over the water.<</if>>
-          <</if>>
-        <<case 'townhall'>>
-          <<if !_street_jobs.receiving>>
-            The daytime queue has gone. The front desk is not accepting deliveries now; the forms have been gathered into a neat stack behind the counter.
-          <<else>>
-            A pen scratches across a form at the front desk. Along the waiting room, wooden doors open and shut as people are called through. You keep the envelope clear of the paperwork spread across the counter.
-          <</if>>
-        <<case 'tailor'>>
-          <<if !_street_jobs.receiving>>
-            The tailor's counter is unattended. The bundle will have to wait until the staff return.
-          <<else>>
-            A shop assistant straightens a folded garment while another customer compares fabrics. Behind the counter, finished orders wait with tags attached.
-          <</if>>
-        <<case 'finance'>>
-          <<if !_street_jobs.receiving>>
-            The financial centre's counter is closed. There is nobody to accept or sign for the envelope.
-          <<else>>
-            Forms and folders lie neatly on the counter. A staff member finishes a line of figures before looking up to see who is waiting.
-          <</if>>
-      <</switch>>
-    <<option 'CN'>>
-      <<switch $StreetLife.jobs.site>>
-        <<case 'pub'>>
-          有人挪动酒杯，杯底擦过桌面，腾出另一个位置。吧台后堆着等人搬走的空瓶。<<if Time.dayState is 'night'>>后门上方的灯照出地板上的泥脚印。<<else>>每当后门打开，日光就会照进来。<</if>>
-        <<case 'alley'>>
-          <<if Time.dayState is 'night'>>一扇装货门底下透着光，看不见的地方有引擎怠速运转。<<else>>机器声穿过装货门，一名工人沿墙推着空板车。<</if>><<if Weather.precipitation is 'rain'>>雨水沿着不平的铺路石往下流，紧贴墙壁的托盘躲在窄窄的雨棚下，还是干的。<<elseif Weather.isSnow>>装货门边的雪泥上压着车轮印。<<else>>托盘之间的地面交错着旧轮胎印。<</if>>
-        <<case 'farmroad'>>
-          <<if _street_jobs.receiving>>内尔在停车处边上给你留了个位子。她身后有辆车掀着引擎盖。<<else>>停车处空着，一辆汽车没减速就开了过去。<</if>>
-        <<case 'casino'>>
-          <<if !maplebirch.get('LifeSimulation')?.casino.open>>
-            楼上的门关着，也没人下来接货。
-          <<elseif $id lte 0>>
-            楼上的门里传来筹码相碰的声音，你却还没获准进去。把货送进去之前，需要出示合法身份证。
-          <<else>>
-            楼上传来筹码相碰的声音。一名服务员举着托盘，从牌手的椅背之间穿过。楼梯间很窄，搬着货箱上楼的人得停下来，让旁人先过。
-          <</if>>
-        <<case 'smuggler'>>
-          脚步敲响木头平台。隔板后有人把酒杯推过桌面。你经过时，那边的谈话声低了下去。货物得靠人搬进去，车开不到这里。
-        <<case 'hospital'>>
-          <<if Time.dayState is 'night'>>大厅的灯依然明亮。有人靠在候诊椅上睡着了，一辆推车哐啷哐啷地经过接待台。<<else>>人们在接待台前停下，展开信件，询问该往哪边走。一名工作人员推着小车穿过人群。<</if>><<if Weather.precipitation is 'rain'>>湿脚印从入口一路延伸到地垫上。<<elseif Weather.isSnow>>候诊椅背上搭着一件潮湿的外套。<</if>>
-        <<case 'library'>>
-          <<if !_street_jobs.receiving>>
-            书桌空着，柜台也没有人在岗，无法核对送来的书。书架旁的还书篮里，还放着几本没来得及整理的书。
-          <<else>>
-            自习桌那边传来翻书声。书架旁的篮子里放着归还后尚未整理的书。询问送书事宜之前，你先压低声音。
-          <</if>>
-        <<case 'cafe'>>
-          <<if !_street_jobs.receiving>>
-            <<if $chef_state is 8 or ($chef_state is 7 and $chef_rework lte 30)>>咖啡馆正在准备重新开张，柜台暂时不接收日常送货。<<else>>咖啡馆已经关门，餐桌那边静悄悄的，也没人来柜台签收货物。<</if>>
-          <<else>>
-            柜台后传来杯子相碰的声音。服务员擦掉刚空出来那张桌子上的碎屑，又去接下一份订单。<<if Weather.precipitation is 'rain' or Weather.isFreezing>>外头的桌子空着，室内却很忙。<<else>>透过窗户，可以望见露天餐桌那边的海面。<</if>>
-          <</if>>
-        <<case 'docks'>>
-          <<if !_street_jobs.receiving>>
-            巡逻保安的灯光扫过堆起的货物。装卸的工人已经下班，眼下没人接收你的送货。
-          <<else>>
-            <<if Time.dayState is 'dawn'>>车辆带着货物陆续抵达，第一批工人正在船边集合。<<elseif Time.dayState is 'dusk'>>最后几艘船正要离开，一名工人在停泊的船边盘起绳索。<<else>>码头工人来往于停泊的船只和堆放的货物之间，高台上的管理员翻看着写字板。<</if>><<if Weather.precipitation is 'rain'>>地面被雨水淋得发亮，经过的工人拉高了衣领。<<else>>脚步声和货物相碰的声音传向水面。<</if>>
-          <</if>>
-        <<case 'townhall'>>
-          <<if !_street_jobs.receiving>>
-            白天排队的人已经散去，前台眼下不接收送件。柜台后，表格已经收成整齐的一摞。
-          <<else>>
-            前台的笔尖划过表格。等待室里的木门开了又关，有人被叫进去。你拿着信封，没有把它压在柜台上摊开的材料里。
-          <</if>>
-        <<case 'tailor'>>
-          <<if !_street_jobs.receiving>>
-            裁缝店柜台没有人在岗，那捆衣服得等工作人员回来再取。
-          <<else>>
-            一名店员理好折起的衣物，旁边的客人还在比较布料。柜台后放着几份做完的订单，都附着标签。
-          <</if>>
-        <<case 'finance'>>
-          <<if !_street_jobs.receiving>>
-            金融中心的柜台已经关闭，没有人来接收文件袋或签字。
-          <<else>>
-            表格和文件夹整齐地摆在柜台上。一名工作人员写完一行数字，抬头看看是谁在等候。
-          <</if>>
-      <</switch>>
-  <</language>><br><br>
-  <<if _street_job and ['carrying', 'return'].includes(_street_job.stage) and _street_jobs.cargoHere>>
-    <<language>>
-      <<option 'EN'>>
-        <<if _street_job.vehicle isnot null>>
-          The goods are still in the vehicle parked nearby. You will need to bring them over for the handover.
-        <<elseif _street_contract.id is 'fence'>>
-          You keep the little pouch close, its contents tapping together when you move.
-        <<elseif _street_contract.id is 'recovery'>>
-          The case's handle presses against your fingers. You set it down without letting go.
-        <<elseif ['parts', 'stolen_tools'].includes(_street_contract.id)>>
-          The tools shift against one another beneath the closed lid. You steady the box by its handle.
-        <<elseif ['documents', 'bankpapers'].includes(_street_contract.id)>>
-          You keep the document envelope flat beneath your arm, with the receipt still clipped to it.
-        <<elseif _street_contract.id is 'uniforms'>>
-          The clothes are light, but the wrapped bundle is awkward to hold. You tuck it more securely against your side.
-        <<elseif _street_contract.id is 'drugs'>>
-          The parcel remains closed in your hands. You keep hold of the sender's note.
-        <<elseif _street_contract.id is 'books'>>
-          You hold the tied stack against your chest, keeping the list tucked beneath the string.
-        <<else>>
-          You shift your grip beneath the carton, keeping it clear of the floor.
-        <</if>>
-      <<option 'CN'>>
-        <<if _street_job.vehicle isnot null>>
-          货物还在停在附近的车里，交接时需要搬过来。
-        <<elseif _street_contract.id is 'fence'>>
-          你把小袋子放在身边，走动时，里面的东西轻轻碰在一起。
-        <<elseif _street_contract.id is 'recovery'>>
-          手提箱的把手压着手指。你把箱子放下，手却没松开。
-        <<elseif ['parts', 'stolen_tools'].includes(_street_contract.id)>>
-          盖子下面的工具互相碰撞。你抓紧把手，稳住箱子。
-        <<elseif ['documents', 'bankpapers'].includes(_street_contract.id)>>
-          你把文件袋平整地夹在手臂下，收条还夹在上面。
-        <<elseif _street_contract.id is 'uniforms'>>
-          衣服不重，包好的这一捆却不太好拿。你把它往身侧托稳了一些。
-        <<elseif _street_contract.id is 'drugs'>>
-          包裹在你手里，封口还在。发货人的纸条也没有丢。
-        <<elseif _street_contract.id is 'books'>>
-          你把捆好的书托在胸前，书单还夹在绳子下面。
-        <<else>>
-          你重新托稳纸箱底部，没有把它放在地上。
-        <</if>>
-    <</language>><br><br>
-  <</if>>
-<</widget>>
-
-<!-- 报价页说明来路、交接对象与退货去处，期限及金额由调用页列出。 -->
 <<widget 'deadwood-reblooms-street-job-pitch'>>
-  <<set $_last_delivery to _street_jobs.state.report>>
-  <<if $_last_delivery?.id is _street_contract.id>>
-    <<capture $_last_delivery>><<language>>
-      <<option 'EN'>>
-        <<if $_last_delivery.outcome is 'paid'>>
-          Landry takes a fresh delivery slip from the folder. "Same sort of work. <<if $_last_delivery.late>>Give yourself more time this round. They won't keep waiting.<<else>>You know the route. Check this order before you set off.<</if>>"
-        <<elseif $_last_delivery.outcome is 'returned'>>
-          "Another delivery," Landry says. "Last time, the goods came back. Check when they can take this lot before you collect it."
-        <<elseif $_last_delivery.outcome is 'lost'>>
-          Landry keeps a hand on the new slip. "The last shipment never arrived. Make sure you've got a way to get this one there. Signing for a crate doesn't deliver it."
-        <<else>>
-          "You let the last one go." Landry lays a fresh slip on the table. "Tell me early if you don’t want this one."
-        <</if>>
-      <<option 'CN'>>
-        <<if $_last_delivery.outcome is 'paid'>>
-          兰德里从文件夹里抽出新的送货单。“还是这种活。<<if $_last_delivery.late>>这次多留点时间，他们不会一直等。<<else>>路你熟了。出发前，把这份订单看清楚。<</if>>”
-        <<elseif $_last_delivery.outcome is 'returned'>>
-          “又有一批要送。”兰德里说。“上次货退回去了。这回先问清楚，他们什么时候能收。”
-        <<elseif $_last_delivery.outcome is 'lost'>>
-          兰德里用手按着新的送货单。“上次的货没到。这回先想好怎么运。签字接了箱子，可不算送到了。”
-        <<else>>
-          “上次那单没接着做。”兰德里把新的送货单放到桌上。“这单要是不想做，早点告诉我。”
-        <</if>>
-    <</language>><</capture>><br><br>
-  <</if>>
   <<language>>
     <<option 'EN'>>
       <<switch _street_contract.id>>
         <<case 'supplies'>>
-          "Someone needs a crate taken to the gambling room above the bar on Connudatus Street," Landry says. "Bottled drinks. Paid for already. Ask at the bar here for the delivery, then take it upstairs when they're open. Get a receipt and bring it back to me."<br><br>
-          "Count it before you leave. If there's a bottle missing, have them put it right here. Otherwise the person at the other end may cut your fee. You can bring it back if you don't agree."
+          "The casino on Connudatus Street wants a crate of spirits. Ask at the bar here. Count the bottles, mind. Last time they were one short, the poor sod who carried them paid for it."
         <<case 'recovery'>>
-          "A contact left a grey equipment case in the industrial alleyways. As far as I know, it's still there." Landry traces a short line on the table. "Near the loading doors, on this side of the road. You'll have to look around. Bring the case to me."<br><br>
-          "Don't go climbing into somebody's workshop. And if they're moving pallets, let them finish before you get underneath anything."
+          "A friend of mine left a case by the loading doors in the industrial estate. Grey, with red tape round the handle. Bring it here, would you?"<<if $pub_task_stat gt 0>><br><br>"Yes, grey," Landry adds. "They can’t all be black."<</if>>
         <<case 'fence'>>
-          Landry rests a hand over a small pouch. "Watches. Stolen. I'd rather you knew that before saying yes." <<He>> watches your expression.<br><br>
-          "There's a buyer in the smuggler's pub. They know what they're buying. If they change the offer, you can try talking them round, or bring the watches back. If someone recognises the goods, decide whether the fee is worth the trouble. I'll pay you when the buyer confirms the handover."
+          "Know the smugglers’ pub? I’ve got a buyer there for these." Landry tips a watch out of a pouch. "Stolen, of course. Still interested?"
         <<case 'medical' 'crew_warehouse'>>
-          Landry unfolds a delivery slip. "A supplier’s short of hands. One sealed box for the hospital: contraceptive pills, anti-parasite cream and pregnancy tests. Bring me the receipt."<br><br>
-          "Collect it by the loading doors in the industrial alleyways. Show the delivery slip at the hospital reception desk; they'll call someone to check it. Keep the packets sealed. If the label doesn't match, have the sender sort it out before you leave."<br><br>
-          "Keep this one moving. If they won't take it, return it to the supplier, untouched. Don't leave it with me."
+          "The hospital’s short of a few things. The supplier’s got the whole lot packed up in the industrial estate. Take it to reception and get a nurse to sign for it."
         <<case 'books'>>
-          Landry nudges a tied stack of books out from under the table. "Someone cleared out a cupboard and found these. School books. They want them back where they belong." The uppermost book has a library stamp inside its cover.<br><br>
-          "Take them to the school library while somebody's there. Ask the librarian to check the list before putting them in the returns basket. Get a note to say they've arrived. If there's nobody to take them, keep hold of them."
+          "I was promised a box of rare books." Landry shows you the school stamp inside a cover. "Do me a favour and take them back to the library."
         <<case 'cafe'>>
-          "A supplier has a carton for the Ocean Breeze," Landry says. "Paper takeaway cartons and sealed bags of coffee beans. Collect it from the loading doors, and take it to the counter while they're open."<br><br>
-          "Check the label with the sender. It’s already paid for. If they can’t take it, bring it back to the supplier."
+          "Ocean Breeze needs more takeaway cartons. Pick them up at the loading bay in the industrial estate. There’s some coffee going the same way. Might as well take both."
         <<case 'race_parts'>>
-          Landry slides a slip across the table. "Nell needs a box of spares. Take your car to the loading doors in the industrial alleys. She'll be in the first lay-by out of town from 20:00 tonight until 4:00 tomorrow, if the meet goes ahead. Get her to sign here."
+          "Got room in the boot? Nell wants a box of spares from the industrial estate. Drive round to the loading bay. She’ll be at the first lay-by out of town between 20:00 and 4:00."
         <<case 'parts' 'crew_delivery'>>
-          Landry unfolds a note bearing a ship's name. "A crew needs replacement tools. The supplier's packed them up by the industrial loading doors. Show this note to a manager at the docks. They'll find the person who ordered them."<br><br>
-          "Go while the dockers are working. You'll need a signature before the box goes aboard. If the numbers don't match, sort that out with the sender first. The supplier takes returns."
+          "Take this to the loading bay in the industrial estate." Landry hands you a slip with a ship’s name on it. "They’ve got a case of tools for the crew. Ask the foreman at the docks for the ship. Go while it’s light."
         <<case 'stolen_tools'>>
-          Landry lowers the note onto the table. "Tools from a building site. Taken, not bought." <<He>> leaves it where you can read it. "A contact has the box in the industrial alleyways. There's a buyer down at the smuggler's pub."<br><br>
-          "I'm telling you now so you can leave it alone. If you take the job and the buyer changes the offer, talk it over or bring the box back to the contact. If somebody recognises it, you decide whether to finish."
+          "Someone’s helped themselves to a toolbox off a building site. They’re waiting in the alley in the industrial estate. The buyer’s at the smugglers’ pub. If they offer you less than we agreed, you can take it straight back."
         <<case 'documents'>>
-          Landry sets an envelope on the table. "Application papers for the town hall. The person who filled them in can't get away from work. They want the envelope delivered to the front desk, with a receipt brought back."<br><br>
-          "The names are on the outside. Leave it sealed. You may have to wait your turn, like everybody else."
+          "Ever had to queue at the town hall?" Landry holds up an envelope. "Well, someone’s willing to pay you to do it for them."
         <<case 'uniforms'>>
-          "The pub's ordered a few shirts and aprons from the tailor," Landry says. "They've been paid for. Collect the wrapped bundle, bring it here, and have the bartender check it against the order."<br><br>
-          "If the name on the bundle is wrong, ask before taking it away."
+          "The tailor’s finished mending our shirts and aprons. Bring them back to the bar, would you? I’ve already paid."
         <<case 'bankpapers'>>
-          Landry holds out a thick document envelope. "A customer's signed forms for the financial centre. Copies of some invoices as well. All they need is someone to put it in the right hands and bring back a receipt."<br><br>
-          "Show the name on the envelope at the counter. If they can’t take it, bring it back unopened."
+          "Signed forms, copies of invoices, all that lovely stuff. Take the envelope to the financial centre. Ask for the name on the front and get a receipt."
         <<case 'drugs'>>
-          Landry keeps the parcel note flat beneath one hand. "A stolen consignment of illicit drugs. That's what you'd be carrying." <<He>> pauses to let you answer.<br><br>
-          "The parcel's in the industrial alleyways. The buyer is at the smuggler's pub. Your job is to take the parcel to them. If they change the offer, or somebody takes an interest, you can leave with the parcel and return it to the sender. You don't have to take this one."
+          "I’ve got a parcel going from the industrial estate to the smugglers’ pub. Drugs," Landry says. "Illegal. And whoever they belonged to is going to want them back."
       <</switch>>
     <<option 'CN'>>
       <<switch _street_contract.id>>
         <<case 'supplies'>>
-          “有人要把一箱货送到康努达塔斯街酒吧楼上的赌馆。”兰德里说。“瓶装酒水，货钱已经付了。去这里的吧台取货，等赌馆开门后送上楼。让人签个收条，再拿回来给我。”<br><br>
-          “出发前点清。少了酒就让他们当场补齐，不然收货方可能扣钱。谈不拢就把货带回来。”
+          “康努达塔斯街的赌馆要一箱酒。去吧台拿，先数数。”兰德里说。“上回少了一瓶，算在跑腿的账上了。”
         <<case 'recovery'>>
-          “一个联系人把灰色器材箱落在工业区巷道了。据我所知，箱子还在那里。”兰德里在桌上划了一小段。“装货门附近，路的这一侧。你得过去找找，找到就带给我。”<br><br>
-          “别往人家车间里钻。他们要是在搬托盘，等搬完了再过去，别往货堆底下凑。”
+          “我有个朋友把手提箱落在工业区了，就在装卸门旁边。灰的，提手上缠着红胶布。帮我拿回来吧。”<<if $pub_task_stat gt 0>><br><br>“对，灰的。”兰德里又说。“总不能回回都是黑的吧。”<</if>>
         <<case 'fence'>>
-          兰德里把手搭在一个小袋子上。“手表，偷来的。答应之前，你得先知道这点。”<<He>>观察着你的表情。<br><br>
-          “走私者酒吧有个买家，心里有数。对方要是临时压价，你可以试着讲讲，也可以把表带回来。万一有人认出了货，自己掂量掂量，这笔钱值不值得惹这麻烦。买家确认交接后，我给你结账。”
+          “知道走私者酒吧吧？那儿有人要这几块表。”兰德里从布袋里倒出一块给你看。“偷来的。还接吗？”
         <<case 'medical' 'crew_warehouse'>>
-          兰德里展开一张送货单。“有家供应商缺人。送一箱货到医院，里面是避孕药、驱虫乳膏和验孕棒。收条给我带回来。”<br><br>
-          “去工业区巷道的装货门取货，到医院接待台亮出送货单，他们会叫人核对。里面的包装别拆，外头的标签要是核对不上，出发前让发货的改过来。”<br><br>
-          “这单得抓紧送。医院不收，就原封不动退给供应商，别把它留在我这里。”
+          “医院等着用这批药。去工业区的货场拿，送到医院前台就行。记得让护士签个字。”
         <<case 'books'>>
-          兰德里从桌底下推出来一摞捆好的书。“有人清理柜子，翻出了这些。学校的书，想还回该在的地方。”最上面那本的封面内侧盖着图书馆的章。<br><br>
-          “学校图书馆有人在的时候送过去。先让图书管理员对照书单，再放进归还书篮，让对方写张收到的凭据。没人接就先带着。”
+          “人家跟我说，这箱里全是珍本。”兰德里翻开一本，指给你看扉页上的校印。“劳驾，替我还给学校图书馆吧。”
         <<case 'cafe'>>
-          “供应商有一箱货要送海风咖啡馆。”兰德里说。“外带纸盒，还有封好的咖啡豆。去装货门边取，营业的时候送到柜台。”<br><br>
-          “跟发货的核对好标签。货钱已经付过了，店里不收就退回供应商。”
+          “海风咖啡馆的外带盒快用完了。你去工业区的货场取一趟，顺便把他们订的咖啡豆也捎过去。”
         <<case 'race_parts'>>
-          兰德里把一张单子推到你面前。“内尔订了一箱备件。开车去工业区巷道的装货门取。今晚照常跑的话，20:00 至次日 4:00，她都在刚出镇的停车处。让她在这儿签个字。”
+          “后备厢空着吗？内尔订了箱备件，得开车去工业区装货。20:00 到次日 4:00，出镇头一个停车湾就能找到她。”
         <<case 'parts' 'crew_delivery'>>
-          兰德里展开一张写着船名的纸条。“有船员要换一批工具。供应商已经装好了，在工业区装货门边。去码头找管理员，出示这张纸，对方会找下单的人来。”<br><br>
-          “码头工人上班的时候去。工具箱上船之前，让人签字。箱号不对，就先找发货的人弄清楚。退货也交给供应商。”
+          “拿这张条子去工业区的货场，取一箱工具。”兰德里递给你一张写着船名的纸条。“趁天亮送到码头，找工头问这条船停在哪儿。”
         <<case 'stolen_tools'>>
-          兰德里把纸条放在桌上。“工地来的工具。偷出来的，没付钱买。”<<He>>把纸留在你看得见的位置。“一个联系人在工业区巷道存着箱子，走私者酒吧有买家。”<br><br>
-          “话先说在前头，这单你可以不接。接了以后，买家要是变卦，要么谈拢，要么把箱子退给联系人。要真被人认出来，送不送下去你自己拿主意。”
+          “有人从工地上顺了箱工具，在工业区的巷子里等着呢。买家在走私者酒吧。要是嫌价钱高，就让他自个儿上工地拿去。”
         <<case 'documents'>>
-          兰德里把一个信封放在桌上。“交市政厅的申请材料。填表的人抽不开身，要找人送到前台，再把收到的凭据带回来。”<br><br>
-          “外头写了名字，封口留着。可能得跟别人一样，排队等叫到。”
+          “去市政厅排过队吗？”兰德里举起一个信封。“这回有人出钱请你替他排。”
         <<case 'uniforms'>>
-          “酒馆在裁缝店订了几件衬衫和围裙。”兰德里说。“钱付过了。去取包好的那一捆，带回这里，让酒保对着订单看看。”<br><br>
-          “包上名字不对就先问清楚再拿。”
+          “我们那几件衬衫和围裙，裁缝店都补好了。钱付过了，你帮忙取回来，交给酒保就行。”
         <<case 'bankpapers'>>
-          兰德里递来一个厚厚的文件袋。“有位客户签好了表格，要交金融中心，还有一些发票复印件。找个人送到对的地方，把收条带回来就行。”<br><br>
-          “到了柜台让人核对袋上的名字，收不了就原封不动带回来。”
+          “几张签过字的表，还有些发票。”兰德里把信封翻到正面。“送到金融中心，找这个人要张收条。”
         <<case 'drugs'>>
-          兰德里用一只手按住取货的纸条。“一包偷来的违禁药物。你要送的是这个。”<<He>>停下来，等你回答。<br><br>
-          “包裹在工业区巷道，买家在走私者酒吧。你的活就是把包裹送过去。对方变卦，或者有人盯上这单，你可以带着包裹离开，退给发货的人。这单可以不接。”
+          “有个包裹要从工业区送到走私者酒吧。”兰德里说。“里面是违禁药。还有件事得让你知道，这包药是偷来的。”
       <</switch>>
   <</language>><br><br>
 <</widget>>
@@ -285,145 +69,145 @@
       <<switch _street_contract.id>>
         <<case 'recovery'>>
           <<if _street_job.issue is 'queue'>>
-            Two workers are moving a stack of pallets away from a loading door. One raises a hand when you approach. "Hang on. Give us a minute to clear this."
+            A man backs out of the loading bay dragging a pallet. "Mind your toes! We’ve got a few more to shift."
           <<elseif _street_job.searches gt 0>>
-            You have checked the open stretch of alley. Scrape marks beside a loading door lead behind a stack of empty pallets. Something grey shows through a gap near the wall.
+            No case. Then you notice a strip of red tape caught on a nail behind the pallets.
           <<else>>
-            The loading doors are shut. Empty pallets stand along the wall. There is plenty of room for a case to have slipped out of sight. <<if _street_job.handled is 'waited'>>The workers have left a clear stretch for you to check.<</if>>
+            <<if _street_job.handled is 'waited'>>The men have moved on. You can get behind the pallets now.<<else>>A row of empty pallets leans against the wall by the loading doors. There’s just enough room to squeeze behind them.<</if>>
           <</if>>
         <<case 'supplies'>>
-          The bartender checks Landry's note and points to a crate beside the back door. "That one. The order's under the lid. Mind the bottles on the stairs."<br><br>
+          The bartender points you to a crate by the back door.
           <<if _street_job.issue is 'shortage'>>
-            One of the spaces beneath the lid is empty. The order lists a full crate. The bartender glances at the shelf behind the bar; you could ask to count it together before taking it away.
+            One slot is empty. "Full crate," the docket says.
           <<elseif _street_job.handled is 'checked'>>
-            The bartender has fetched the missing bottle. The crate now matches the order.
+            "There it is." The bartender fishes a bottle out from under the till.
           <<else>>
-            The bottles sit snugly in their dividers. The order is folded beneath the lid.
+            A bottle in every slot.
           <</if>>
         <<case 'fence'>>
-          Landry slides the pouch across the table. "Count them when you hand them over. Bring the pouch back if you can't agree." The watches knock softly against one another. The clasp on one still bears a small jeweller's sticker.
+          Landry ties the pouch shut. Something inside is ticking.
         <<case 'medical' 'crew_warehouse'>>
-          A worker brings a sealed carton out to the loading door. A second copy of the delivery slip is tucked into a plastic sleeve on its side.<br><br>
+          A porter wheels out a trolley of identical cartons.
           <<if _street_job.issue is 'label'>>
-            The carton number on the exterior label differs from the one on your slip. The worker reaches for it, then hesitates. "Let me check with the office. Don't take that yet."
+            "Hang on. You want the hospital order, don’t you?" The numbers don’t match.
           <<elseif _street_job.handled is 'checked'>>
-            The worker has returned with the correct dispatch label and a matching slip. The inner packets remain sealed. "There. The office mixed up the labels, not the stock."
+            "Right box, wrong label." The porter sticks a fresh one on.
           <<else>>
-            The carton number matches your slip. "Keep it sealed," the worker says. "Get the signature against that number. If they won't take it, bring it back here."
+            "Top one. Leave the seal on for the nurse."
           <</if>>
         <<case 'books'>>
-          The books are tied together beside the bar, with a list tucked beneath the string. A few have worn corners; the library stamps are still legible. The bartender moves a drink away from the stack. "Those are the ones. Keep that list with them."
+          There’s a list of titles in the box. Someone’s used a detention slip as a bookmark.
         <<case 'cafe'>>
-          A worker sets a carton of flat takeaway boxes and sealed coffee bags on a dry pallet. The supplier's slip is attached to its side.<br><br>
+          The loading bay smells of coffee.
           <<if _street_job.issue is 'label'>>
-            The recipient on the label is a different business. "That's not right," the worker says, comparing it with your note. "Give me a moment to check which dispatch slip belongs here."
+            The address on the carton is for a different café.
           <<elseif _street_job.handled is 'checked'>>
-            The worker has checked the order and attached the correct dispatch slip. "Ocean Breeze. There we are."
+            "Ocean Breeze. Here you go." The porter smooths down the new label.
           <<else>>
-            "Ocean Breeze," the worker reads from the label. "They'll be glad to see the boxes. Bring this copy back signed."
+            "Ocean Breeze? They’ve rung twice about those cartons already."
           <</if>>
         <<case 'bailey_delivery'>>
-          <<if $Romance?.robin?.bailey_defeated>>The worker eyes Bailey's name on the note for a beat longer, as if surprised it still turns up on dockside orders, then hauls<<else>>A worker checks the name on Bailey's note, then hauls<</if>> a heavy, sealed crate of rough pine out of the loading door. "Spare parts. The box number's on your copy." You check the black stencilled digits on the side before taking the rope handles; the weight settles into your arms as the numbers match.
+          <<if $Romance?.robin?.bailey_defeated>>"Bailey? Still in business, then?"<<else>>"Bailey’s order?"<</if>> The man rolls out a crate of spare parts. The number on the side matches your slip.
         <<case 'race_parts'>>
-          A worker checks Landry's slip and lifts a box onto the step. "Nell's order. Mind the bottom, it's been sitting in a puddle."
+          "Nell’s spares? Pull up here and I’ll give you a hand."
         <<case 'parts' 'crew_delivery'>>
-          A tool box waits on the low step beside the loading door. The handle is tied down for transport; a delivery slip bears the name of a moored ship.<br><br>
+          A crate marked with the ship’s name stands by the loading doors.
           <<if _street_job.issue is 'label'>>
-            Your note names a different box number. The worker runs a thumb over the label. "Hold on. I'll check the packing list before you take that."
+            The name’s right but the number on the label is wrong.
           <<elseif _street_job.handled is 'checked'>>
-            The worker returns with the dispatch record and a corrected label. Both now match the number on your note.
+            The porter checks the manifest and replaces the label.
           <<else>>
-            The number matches your note. "Take it to a manager, then get the crew's signature," the worker says.
+            "You’ll need someone from the ship to sign for that."
           <</if>>
         <<case 'stolen_tools'>>
-          A contact waits beside the loading door with a closed tool box. There are old paint marks on its side, and a company name partly worn away. "That's the box Landry meant." The contact keeps a hand on the lid until you show the note.
+          A man waits by the loading doors. There’s dried cement on the toolbox at his feet.
         <<case 'documents'>>
-          The bartender brings a sealed envelope from behind the bar. The recipient's name and the words "Town Hall" are written across the front. A blank receipt is clipped to the back. "That's everything they left. Don't lose the little bit of paper."
+          The bartender has an envelope for you, addressed to the town hall.
         <<case 'uniforms'>>
-          A wrapped bundle sits beside the tailor's counter. Folded collars show through the clear wrapping; the aprons are underneath.<br><br>
+          Several garment bags hang behind the counter.
           <<if _street_job.issue is 'label'>>
-            The name on the tag differs from the pub's order. A shop assistant compares the two slips. "Let me check that before you take it."
+            "You’re from the pub? These are for the hairdresser."
           <<elseif _street_job.handled is 'checked'>>
-            The shop assistant has checked the order and replaced the mistaken tag. The pub's name is now written beside the list of garments.
+            "Sorry about that. I got the tags mixed up."
           <<else>>
-            A shop assistant checks the pub's name against the tag. "All paid for. Have them sign for the bundle when it arrives."
+            "Shirts and aprons, all mended. Tell them to empty the pockets next time."
           <</if>>
         <<case 'bankpapers'>>
-          Landry places the document envelope flat on the table. It is sealed, with a customer's name and a receipt clipped to the outside. "That goes to the counter. They know who sent it."
+          Landry passes you a sealed envelope. The name on the front is underlined twice.
         <<case 'drugs'>>
-          A contact hands you a closed parcel beside a loading door. A consignment seal remains on its side. "Landry told you what it is?" The contact waits for your answer before letting go. "If the buyer won't take it, bring it back here."
+          The man by the loading doors has a parcel wrapped in several layers of tape.
       <</switch>>
     <<option 'CN'>>
       <<switch _street_contract.id>>
         <<case 'recovery'>>
           <<if _street_job.issue is 'queue'>>
-            两名工人正在从装货门前移走一堆托盘。你靠近时，其中一人抬起手。“先等等，给我们点时间清开。”
+            一个工人拖着托盘倒退出来。“当心脚！后头还有几个，等会儿再过来。”
           <<elseif _street_job.searches gt 0>>
-            你已经找过巷道里开阔的地方。装货门旁有一道拖擦痕迹，延伸到堆起的空托盘后面。墙边的一条缝里露出一点灰色。
+            哪儿都没找到箱子。你起身时，瞥见托盘后头有颗钉子，上面挂着一小截红胶布。
           <<else>>
-            装货门关着，空托盘沿墙堆放。手提箱可能滑到不少看不见的角落里。<<if _street_job.handled is 'waited'>>工人已经清出一片地方，可以过去查看了。<</if>>
+            <<if _street_job.handled is 'waited'>>工人让开了。现在能挤到托盘后头看看了。<<else>>装卸门旁靠墙立着一排空托盘，后头勉强能挤进一个人。<</if>>
           <</if>>
         <<case 'supplies'>>
-          酒保核对兰德里的纸条，指向后门旁的一箱货。“就是那箱，订单在盖子底下。上楼的时候，小心瓶子。”<br><br>
+          酒保指了指后门边的酒箱。
           <<if _street_job.issue is 'shortage'>>
-            箱盖底下有一个空位，订单写的却是满箱。酒保往身后的酒架瞥了一眼。你可以在拿走之前，要求一起点清。
+            单子上写着“整箱”，箱里却空了一格。
           <<elseif _street_job.handled is 'checked'>>
-            酒保已经取来缺少的那瓶酒。箱里的数量和订单对上了。
+            “找着了。”酒保从收银机底下摸出一瓶酒，补进空格。
           <<else>>
-            瓶子稳稳地卡在隔板之间，折好的订单夹在箱盖底下。
+            一格一瓶，正好。
           <</if>>
         <<case 'fence'>>
-          兰德里把小袋子推过桌面。“交货时点清。谈不拢，就把袋子带回来。”里面的手表轻轻碰在一起，一块表的搭扣上还留着珠宝店的小标签。
+          兰德里系紧袋口。隔着布料，你还能听见细细的滴答声。
         <<case 'medical' 'crew_warehouse'>>
-          一名工人把封好的纸箱搬到装货门边。箱侧的塑料套里插着另一份送货单。<br><br>
+          工人推来一车一模一样的纸箱。
           <<if _street_job.issue is 'label'>>
-            外箱标签上的箱号和你手里的单据对不上。工人伸手要递过来，又停住了。“我去办公室核对一下。先别拿走。”
+            “等等，你要的是医院那箱吧？”箱号跟单子上的对不上。
           <<elseif _street_job.handled is 'checked'>>
-            工人带着正确的发货标签和对应的送货单回来了，里面的包装依然封着。“好了。办公室把标签弄混了，货没错。”
+            “货没错，签贴错了。”工人换了张标签。
           <<else>>
-            箱号和你手里的送货单一致。“别拆封，”工人说，“让他们核对这个号码，再签字。不收就送回这里。”
+            “最上面那箱。留给护士拆。”
           <</if>>
         <<case 'books'>>
-          书已经捆好，放在吧台旁边，绳子下面夹着书单。几本书的角磨旧了，图书馆的印章还看得清。酒保挪开附近的酒杯。“就是这些，书单也一起带着。”
+          书单就在箱子里。有人拿留堂通知当了书签。
         <<case 'cafe'>>
-          一名工人把装着折平外带纸盒和密封咖啡豆的箱子放在干燥的托盘上，供应商的单据贴在箱侧。<br><br>
+          装卸门边一股咖啡味。
           <<if _street_job.issue is 'label'>>
-            标签上写的收货方却是另一家店。“不对啊，”工人对照你手里的纸条，“等我看看，这里的发货单是哪张。”
+            箱子上写的是另一家咖啡馆的地址。
           <<elseif _street_job.handled is 'checked'>>
-            工人核对过订单，贴好了正确的发货单。“海风咖啡馆，这就对了。”
+            “海风咖啡馆。这回对了。”工人抹平新贴的标签。
           <<else>>
-            “海风咖啡馆。”工人读出标签。“他们正缺纸盒呢。让人签好，再把这份带回来。”
+            “海风咖啡馆的？光是催这些纸盒，他们就打了两回电话。”
           <</if>>
         <<case 'bailey_delivery'>>
-          <<if $Romance?.robin?.bailey_defeated>>工人盯着单子上贝利的名字多看了一眼，像是没想到这名字还在码头货单上走动，随后才<<else>>工人核对贝利单子上的名字，<</if>>从装卸门里拖出一只沉甸甸的封口木箱，粗糙的松木板棱角扎手。“替换零件。你那联上写了箱号。”你先核对过箱侧刷着的黑色编号，再攥紧绳把手把箱子拎起来，分量沉得压手，号码分毫不差。
+          <<if $Romance?.robin?.bailey_defeated>>“贝利？还做着生意呢？”<<else>>“贝利订的？”<</if>>工人推出一箱零件。箱侧的号码和你手里的单子对得上。
         <<case 'race_parts'>>
-          工人看了眼兰德里给的单子，把一只箱子搬到台阶上。“内尔那箱。托稳了，箱底刚泡过水。”
+          “内尔的备件？把车开过来，我帮你抬。”
         <<case 'parts' 'crew_delivery'>>
-          装货门边的低台阶上放着一个工具箱，把手为了运输已经绑好，送货单上写着一艘停泊船只的名字。<br><br>
+          装卸门旁有只箱子，箱盖上印着船名。
           <<if _street_job.issue is 'label'>>
-            你的纸条写着另一个箱号。工人用拇指蹭了下标签。“等等，拿走之前，我去核对装箱单。”
+            船名没错，标签上的号码却不对。
           <<elseif _street_job.handled is 'checked'>>
-            工人带着发货记录和更正后的标签回来了，两边的箱号都和纸条一致。
+            工人查过货单，换了张标签。
           <<else>>
-            箱号与纸条一致。“拿去找管理员，再让船员签收。”工人说。
+            “得找船上的人签字。”
           <</if>>
         <<case 'stolen_tools'>>
-          联系人带着合上的工具箱，等在装货门边。箱侧有旧油漆印，还有一个磨掉了一部分的公司名字。“就是兰德里说的那个箱子。”你出示纸条之前，对方一直把手按在箱盖上。
+          有人在装卸门旁等你。脚边的工具箱上还沾着水泥。
         <<case 'documents'>>
-          酒保从吧台后取出封好的信封，正面写着收件人的名字和“市政厅”，背面夹着一张空白收条。“留下的都在这里。那张小纸别丢了。”
+          酒保替你留了个信封，抬头写着市政厅。
         <<case 'uniforms'>>
-          包好的衣服放在裁缝店柜台旁，透明包装里露着折好的衣领，围裙垫在下面。<br><br>
+          柜台后挂着好几袋衣服。
           <<if _street_job.issue is 'label'>>
-            标签上的名字却和酒馆的订单对不上。店员对照两张单据。“拿走之前，我先核对一下。”
+            “酒馆的？这袋上写的是理发店啊。”
           <<elseif _street_job.handled is 'checked'>>
-            店员已经核对订单，换掉了写错的标签。酒馆的名字旁列着衣物数量。
+            “对不住，吊牌挂反了。”
           <<else>>
-            店员核对标签上的酒馆名字。“钱付清了。送到的时候，让对方签收这捆衣服。”
+            “衬衫和围裙都补好了。跟他们说一声，下回记得先掏口袋。”
           <</if>>
         <<case 'bankpapers'>>
-          兰德里把文件袋平放在桌上。封口还在，客户的名字和收条都夹在外侧。“送去柜台，对方知道是谁寄的。”
+          兰德里递给你一个封好的信封。收件人的名字底下画了两道线。
         <<case 'drugs'>>
-          联系人在装货门边把封好的包裹递给你，侧面还留着货运封签。“兰德里告诉你是什么了？”对方等你回答之后，才松开手。“买家不收，就退回这里。”
+          装卸门边那人脚下有个包裹，胶带缠了好几层。
       <</switch>>
   <</language>><br><br>
 <</widget>>
@@ -434,199 +218,208 @@
       <<option 'EN'>>
         <<switch $StreetLife.jobs.site>>
           <<case 'casino'>>
-            A patron stops halfway up the narrow stairs, one hand on the rail. "What's the hurry? Put that down and keep me company." When you move to pass, the patron shifts across your path again. The crate is getting heavy.
+            A punter plants himself halfway up the narrow stairs with one hand on the bannister. "What's the rush? Set that down and keep me company." Every time you try to squeeze past, he shifts his weight to block the step. The crate feels heavier by the second.
           <<case 'pub'>>
-            A customer pushes a chair into your path and pats the seat. "Have a drink first. Work can wait." You move the garment bag clear of a wet glass; the customer leans across the gap, still asking where you are going after this.
+            A drunk shoves a chair into your path and slaps the seat. "Have a drink first. Work'll wait." You swing the garment bag clear of a slopped pint while he leans across, still fishing to know where you're headed next.
           <<case 'cafe'>>
-            A customer by the window keeps calling you over, ignoring the order slip in your hand. "You can take mine next. Give me your number." The chair scrapes back, leaving you little room to carry the cartons through.
+            A bloke by the window keeps snapping his fingers at you, ignoring the delivery slip in your hand. "Take mine next, sweetheart. Leave us your number." His chair scrapes back, pinching off the gap you need to get the cartons past.
           <<case 'docks'>>
-            Someone steps out beside the stacked crates and taps your tool case. "Handling charge. Everyone pays." There is no clipboard or badge to be seen. When you look towards the receiving platform, the stranger moves to block your way.
+            Someone steps out from behind a container stack and raps his knuckles on your tool case. "Handling fee. Everybody pays." No clipboard, no badge—and when you glance toward the receiving gantry, he sidesteps right into your path.
         <</switch>>
       <<option 'CN'>>
         <<switch $StreetLife.jobs.site>>
           <<case 'casino'>>
-            一名客人在狭窄的楼梯上停下，一只手搭着扶栏。“急什么？放下来，陪我一会儿。”你想从旁边过去，对方又挪过来挡住。怀里的货箱越来越沉。
+            有个赌客一只手搭在窄楼梯的扶手上，硬生生堵在半道。“急什么？搁下来陪我聊两句。”你想侧身绕过去，他又挪过来卡住台阶。怀里的货箱越拎越沉。
           <<case 'pub'>>
-            一名客人把椅子推到你面前，拍拍椅面。“先喝一杯嘛，活儿又跑不了。”你把衣物袋挪开，免得碰到湿漉漉的酒杯。对方又探过身来，追着问你送完这趟还去哪儿。
+            醉醺醺的客人把椅子一横，啪啪拍着椅面。“先喝一杯嘛，活儿又跑不了。”你赶紧把衣物袋拎高，免得蹭到桌上的酒渍，那人还在探头追问你送完这趟上哪儿去。
           <<case 'cafe'>>
-            窗边的客人一再招呼你过去，根本不看你手里的送货单。“下一趟给我送吧，把号码留下。”椅子往后一挪，搬着纸箱的你几乎没了通过的空隙。
+            窗边坐着个男的，压根不看你手里的送货单，冲你招个不停。“下回给我送呗，留个号码。”他往后一推椅子，搬着纸箱的你差点连身都过不去。
           <<case 'docks'>>
-            有人从货堆旁走出来，敲敲你的工具箱。“搬运费，谁来都得交。”对方既没拿写字板，也没戴工牌。你往收货平台那边看，对方又挪过来挡住了路。
+            货堆后头闪出个人，伸手敲了敲你的工具箱。“过路费，谁走这儿都得掏。”身上既没工牌也没拿写字板。你往收货高台那头瞄了一眼，他立马横跨一步把路堵死。
         <</switch>>
     <</language>><br><br>
     <<exit>>
   <</if>>
-  <<if _street_job.handled is 'helped'>>
-    <<lanSwitch 'You keep the goods beside the counter, where the staff can see you. Eventually someone comes over, hears what is happening and calls the stranger aside. You have room to carry on with the delivery.' '你把货物留在柜台旁、工作人员看得见的地方。终于有人过来问清情况，把纠缠你的人叫到一边。你总算能继续交货了。'>><br><br>
-  <<elseif _street_job.handled is 'avoided'>>
-    <<lanSwitch 'You watch the gaps between the people passing by. When a group crosses in front of you, you follow close behind with the goods and reach the receiving area before the stranger notices.' '你留意着来往的人群。等一伙人从面前经过，你便带着货跟在后面，赶在对方留意以前到了收货处。'>><br><br>
-  <</if>>
-  <<if ['medical', 'books'].includes(_street_contract.id) and _street_job.issue isnot 'queue' and maplebirch.get('LifeSimulation')?.gym.regular>>
-    <<lanSwitch 'Your arms are tired, but your grip holds as you set the load down. A few weeks ago you would have had to stop on the way.' '你的胳膊已经发酸，放下货时手上却还稳。换作前几个星期，你半路就得歇一回。'>><br><br>
+  <<if ['medical', 'books'].includes(_street_contract.id) and _street_job.vehicle is null and _street_job.issue isnot 'queue' and maplebirch.get('LifeSimulation')?.gym.regular>>
+    <<lanSwitch 'The box feels light after all that lifting at the gym.' '这趟一口气就搬过来了。健身房没白去。'>><br><br>
   <</if>>
   <<language>>
     <<option 'EN'>>
       <<switch _street_contract.id>>
         <<case 'supplies'>>
           <<if _street_job.issue is 'queue'>>
-            The server looks at your delivery slip while balancing a tray on one arm. "Give me a moment to get these out. I'll clear a table for you." There is no space to check the order yet.
+            "One minute!" The server has a full tray balanced on one hand.
+          <<elseif _street_job.issue is 'shortage'>>
+            "One bottle short. I can sign for the rest, but that’s a quarter off your pay."
           <<else>>
-            A server makes room on a side table and checks the order. <<if _street_job.issue is 'shortage'>>"There's a bottle missing. I can sign for the rest, but the fee is a quarter less. Or you can take it back."<<else>>"This is the one. I'll count it with you, then sign."<</if>>
+            "Over here, please. Let’s count them."
           <</if>>
         <<case 'recovery'>>
-          Landry checks the case's catches. "That's it. Let's make sure nothing's gone missing." The case fits neatly in the space beside the table, away from passing feet.
+          <<if _street_job.vehicle is null>>"That’s the one." Landry clears a space on the table. "Let’s have a look."<<else>>"You’ve got it in the car? Go on then, bring it in."<</if>>
         <<case 'fence'>>
           <<if _street_job.issue is 'queue'>>
-            The buyer is still examining something wrapped in cloth. They cover it as you approach. "Not yet. Wait over there. I'll call you." A chair stands empty beside the partition.
+            The buyer is still haggling with someone else.
+          <<elseif _street_job.issue is 'recognised'>>
+            Someone at the next table leans over. "That strap’s been mended. I’d know my watch anywhere."
+          <<elseif _street_job.issue is 'price'>>
+            "I’ll take them. Three quarters of your usual cut."
+          <<elseif _street_job.handled is 'negotiated'>>
+            "Oh, all right. Full price."
           <<else>>
-            The buyer opens a space beside their drink. <<if _street_job.issue is 'recognised'>>Someone at the next table points at a watch. "That one was taken from a car yesterday." The buyer looks at you. "You still want to finish this?"<<elseif _street_job.issue is 'price'>>"I'll take them. But your fee's a quarter less. Tell Landry that's my offer." The buyer leaves the pouch in front of you.<<elseif _street_job.handled is 'negotiated'>>"All right. What Landry agreed." The buyer pushes the empty glass aside. "Let's count them."<<else>>"Landry sent you? Let's see them."<</if>>
+            "Let’s see the watches, then."
           <</if>>
         <<case 'medical' 'crew_warehouse'>>
           <<if _street_job.issue is 'queue'>>
-            The receptionist checks the delivery slip, then calls through a side door. A nurse looks out but is already pushing a trolley. "I have to finish this first. Keep the carton with you; I'll be back to check it."
+            "She’s on the ward," the receptionist tells you. "She won’t be long."
           <<else>>
-            The receptionist calls a nurse over to check the delivery slip. The nurse compares the carton number with a list and runs a finger along the sealed edge. "This is the one. Put it on the trolley, please. I'll sign your copy."<br><br>
-            The nurse rests the clipboard on the trolley, leaving the receipt facing you.
+            A nurse comes down with a trolley. "For the pharmacy? Pop it on here."
           <</if>>
         <<case 'books'>>
           <<if _street_job.issue is 'queue'>>
-            The librarian is helping someone find a book on the shelves. "Please wait a moment. I'll check your list when I'm done here. Keep the stack with you until then."
+            The librarian is up a ladder helping a student. "I’ll be right down."
           <<else>>
-            The librarian compares the list with the titles and opens the covers to check the stamps. "These belong here. Put them beside the returns basket; I'll make sure they're sorted." A pen waits beside the receipt.
+            "Returns? How many have you got there?"
           <</if>>
         <<case 'cafe'>>
           <<if _street_job.issue is 'queue'>>
-            A server reaches the counter with an armful of empty cups. "The delivery? Give me a moment to put these down and find the order." Another customer is already calling from a table.
+            The server elbows the kitchen door open, arms full of dirty cups. "Be right back!"
           <<else>>
-            A server reads the label, then calls to someone behind the counter. "Boxes and coffee. Here's the order." A dry space is cleared beneath the counter for the carton.
+            "Oh, thank goodness. We’re down to our last two cartons."
           <</if>>
         <<case 'parts' 'bailey_cargo' 'bailey_delivery' 'crew_delivery'>>
           <<if _street_job.issue is 'queue'>>
-            The manager glances at the ship's name on your note and points along the quay. "They're finishing a load. Wait here and I'll send someone over to sign for it."
+            "You’ll have to wait for the crew. They’re still unloading."
           <<else>>
-            A manager checks the ship's name and calls a crew member over. The crew member compares the box number with the order. "That's ours. Set it here a moment, before it goes aboard."
+            The foreman calls over a crew member. "This one for you?"
           <</if>>
         <<case 'race_parts'>>
-          Nell wipes her hands on a rag. "The spares from Landry? I'll check them against the slip."
+          Nell wipes her hands on a rag. "Go on, pop the boot."
         <<case 'stolen_tools'>>
           <<if _street_job.issue is 'queue'>>
-            The buyer is speaking quietly to someone behind a partition. They glance at the tool box and hold up a hand. "In a moment. Keep it beside you."
+            The buyer has their head bent close to someone behind a partition. They clock the tool box and hold up a palm. "Minute. Keep it by your boots."
           <<elseif _street_job.issue is 'recognised'>>
-            Someone passing the table stops at the name on the box. "Those went missing from our site." The buyer leaves the lid alone and looks at you. "Are we still doing this?"
+            A bloke walking past freezes at the faded name on the box. "Hang on—that's the kit went missing off our site." The buyer takes their hand off the lid and looks at you. "Still going through with this?"
           <<elseif _street_job.issue is 'price'>>
-            The buyer touches the worn name on the box. "More trouble than I was told. I'll take it, but your fee's a quarter less." The box remains on your side of the table.
+            The buyer taps the scraped-off logo on the lid. "Hotter than I was told. I'll take it, but you're losing a quarter off your cut." The box stays on your side of the table.
           <<elseif _street_job.handled is 'negotiated'>>
-            "Fine. What we agreed," the buyer says, pulling a chair aside. "Let's check the tools before I sign."
+            "Right, agreed price then," the buyer grunts, kicking a chair out of the way. "Let's check the gear before I sign."
           <<else>>
-            The buyer looks from the box to your note. "Landry's contact? Put it here. I'll check the tools against the list."
+            The buyer glances from the box to your note. "Landry's man sent you? Put it up here—let's see if everything's inside."
           <</if>>
         <<case 'documents'>>
           <<if _street_job.issue is 'queue'>>
-            Someone at the front desk is spreading photographs across the counter. The receptionist holds up one finger when you show the envelope. You'll have to wait until the current visitor is finished.
+            The person ahead of you has spread a dozen photos across the desk.
           <<else>>
-            The receptionist runs a pencil down the intake register, tapping the margin beside the name. "Application papers? They'll go up in the afternoon post tray. My receipt only logs that they reached the desk—the committee writes to the applicant directly."
+            "Applications? I can take those here."
           <</if>>
         <<case 'uniforms'>>
-          The bartender dries both hands before taking the order slip. "Shirts and aprons. Good, we've been waiting for those." A clean patch of the bar is cleared to count the bundle.
+          "Please tell me those are our aprons." The bartender has a tea towel tucked into the waistband of their trousers.
         <<case 'bankpapers'>>
           <<if _street_job.issue is 'queue'>>
-            The counter clerk is reading another customer's forms. A small stack of folders lies beside the pen. You are asked to wait until the clerk has finished with that customer.
+            The clerk is going through a stack of forms with the customer ahead of you.
           <<else>>
-            The counter clerk peers over their spectacles, turning the envelope to check that the wax seal is unbroken before ticking a column in the ledger. "Acceptable. Sign here—our receipt covers the sealed packet only. Any discrepancy inside is between us and the sender."
+            "Who’s it addressed to?" The clerk leans forward to read the name.
           <</if>>
         <<case 'drugs'>>
           <<if _street_job.issue is 'queue'>>
-            The buyer is occupied at another table. They look at the parcel, then point to an empty chair. "Wait. I haven't finished here."
+            The buyer's tied up at another table. They glance at your parcel and nod toward an empty chair. "Wait there. Not done here yet."
           <<elseif _street_job.issue is 'recognised'>>
-            A customer notices the parcel as you bring it towards the table. "That's the seal from the consignment that went missing." The buyer falls quiet, then asks whether you still mean to hand it over.
+            A regular spots the haulage seal as you cross the floor. "Wait a minute—that's the seal off that shipment that went missing." The buyer goes dead quiet, then asks if you're still handing it over.
           <<elseif _street_job.issue is 'price'>>
-            "I'll take the parcel," the buyer says. "But your share is a quarter less." The buyer has not reached for it. The parcel remains with you; you have not handed it over.
+            "I'll take it," the buyer says, "for a quarter less off your end." They haven't reached for it yet; the parcel's still tucked under your arm.
           <<elseif _street_job.handled is 'negotiated'>>
-            The buyer looks at the note again. "All right. Keep the fee Landry gave you." A space is cleared for the parcel.
+            The buyer reads the note a second time. "All right. Full cut, like Landry said." They clear a space on the wood.
           <<else>>
-            "You brought Landry's parcel?" The buyer checks your note and clears a space away from the drink. "Put it here. I'll give you the receipt."
+            "Got Landry's drop?" The buyer checks the slip and shoves a wet glass aside. "Put it down. I'll write you the receipt."
           <</if>>
       <</switch>>
     <<option 'CN'>>
       <<switch _street_contract.id>>
         <<case 'supplies'>>
           <<if _street_job.issue is 'queue'>>
-            服务员托着一盘酒，看了眼你的送货单。“等我把这盘送过去，给你清张桌子。”眼下还没有地方清点货物。
+            “等我送完这桌！”服务生单手托着满满一盘酒。
+          <<elseif _street_job.issue is 'shortage'>>
+            “少一瓶。我可以照实签，你的工钱得扣四分之一。”
           <<else>>
-            一名服务员在边桌上腾出位置，核对订单。<<if _street_job.issue is 'shortage'>>“少了一瓶。剩下的可以签收，不过报酬得少四分之一。或者，你把它带回去。”<<else>>“就是这箱。跟你一起点完，我就签字。”<</if>>
+            “麻烦放这儿，我点点。”
           <</if>>
         <<case 'recovery'>>
-          兰德里检查手提箱的锁扣。“就是它。看看里面有没有少东西。”桌边正好放得下这个箱子，不会挡住经过的人。
+          <<if _street_job.vehicle is null>>“就是这只。”兰德里在桌上腾了块地方。“来，给我瞧瞧。”<<else>>“在车上？那就劳驾你把它拿进来吧。”<</if>>
         <<case 'fence'>>
           <<if _street_job.issue is 'queue'>>
-            买家还在查看一件用布包住的东西。见你靠近，对方把布盖了回去。“还没好。去那边等着，待会叫你。”隔板旁有一张空椅子。
+            买家还在跟别人讨价还价。
+          <<elseif _street_job.issue is 'recognised'>>
+            邻桌有人凑了过来。“这表带我补过。我的表怎么在你这儿？”
+          <<elseif _street_job.issue is 'price'>>
+            “表我收，跑腿费得扣四分之一。”
+          <<elseif _street_job.handled is 'negotiated'>>
+            “行行行，就按原价。”
           <<else>>
-            买家在酒杯旁清出一块地方。<<if _street_job.issue is 'recognised'>>邻桌有人指着一块手表。“这块表昨天刚从车里被偷走。”买家看着你。“还要继续交货吗？”<<elseif _street_job.issue is 'price'>>“货我收。不过，你的报酬得少四分之一。就跟兰德里说，这是我的报价。”买家把小袋子留在你面前。<<elseif _street_job.handled is 'negotiated'>>“行，就按跟兰德里约好的。”买家推开空酒杯。“点清吧。”<<else>>“兰德里让你来的？拿出来看看。”<</if>>
+            “表呢？拿来瞧瞧。”
           <</if>>
         <<case 'medical' 'crew_warehouse'>>
           <<if _street_job.issue is 'queue'>>
-            接待员看过送货单，朝侧门里招呼了一声。一名护士探出头，却已经推着一辆小车。“我得先把这边忙完。箱子先留在你身边，我一会儿回来核对。”
+            “护士还在病房里。”接待员说。“一会儿就来。”
           <<else>>
-            接待员叫来一名护士核对送货单。护士对照清单查看箱号，又沿着封口摸了一遍。“是这一箱。请放到推车上，我给你这份单据签字。”<br><br>
-            护士把写字板放在推车上，收条朝向你这一侧。
+            护士推着小车过来了。“药房的货？放这儿吧。”
           <</if>>
         <<case 'books'>>
           <<if _street_job.issue is 'queue'>>
-            图书管理员正在书架间帮人找书。“请等一下，我得先看看你的书单。先把那摞书留在身边。”
+            图书管理员正踩着梯子帮学生找书。“我马上下来。”
           <<else>>
-            图书管理员对照书单查看书名，再翻开封面检查印章。“是这里的书。放在归还书篮旁边，我会整理上架。”收条旁已经摆好一支笔。
+            “还书？你这儿有多少本？”
           <</if>>
         <<case 'cafe'>>
           <<if _street_job.issue is 'queue'>>
-            服务员抱着一摞空杯来到柜台。“送货的？等我放下这些，再找找订单。”另一张桌子的客人又开始招呼服务员了。
+            服务生抱着一摞脏杯子，用胳膊肘顶开后厨的门。“马上回来！”
           <<else>>
-            服务员读过标签，朝柜台后招呼一声。“纸盒和咖啡豆，订单在这里。”柜台下清出了一块干燥的地方，用来放货箱。
+            “谢天谢地，就剩两个外带盒了。”
           <</if>>
         <<case 'parts' 'bailey_cargo' 'bailey_delivery' 'crew_delivery'>>
           <<if _street_job.issue is 'queue'>>
-            管理员看了眼纸条上的船名，往码头另一头指了指。“那边还有一批货没装完。你在这里等着，我叫人过来签收。”
+            “船上还在卸货，得等一会儿。”
           <<else>>
-            管理员核对船名，叫来一名船员。船员对照订单查看箱号。“是我们的。先放在这里，等会搬上船。”
+            工头喊来一个船员。“你们船上的货？”
           <</if>>
         <<case 'race_parts'>>
-          内尔拿抹布擦了擦手。“兰德里送来的备件？我对一下单子。”
+          “后备厢开一下。”内尔擦了擦手。
         <<case 'stolen_tools'>>
           <<if _street_job.issue is 'queue'>>
-            买家还在隔板后低声跟人说话，瞥见工具箱时，抬起一只手。“稍等，先留在你旁边。”
+            买家正凑在隔板后头跟人低声嘀咕，瞄见工具箱，抬手朝你摆了摆。“等会，箱子先放脚边。”
           <<elseif _street_job.issue is 'recognised'>>
-            经过桌边的人看见箱上的名字，停了下来。“这些工具是我们工地丢的。”买家没有碰箱盖，看向你。“这单还做吗？”
+            路过桌边的人盯着箱壳上磨花的名字猛地刹住脚。“等等，这批家伙事不是我们工地丢的吗？”买家立马缩回手，抬眼看你。“还要往下交吗？”
           <<elseif _street_job.issue is 'price'>>
-            买家摸了摸箱上磨损的名字。“比原先说的麻烦。箱子我收，不过你的报酬得少四分之一。”工具箱还留在桌子靠你这一侧。
+            买家指尖敲了敲箱盖上蹭花的字样。“这货比跟我说的烫手。箱子我收，你的跑腿费扣四分之一。”箱子还停在桌子靠你这头。
           <<elseif _street_job.handled is 'negotiated'>>
-            “行，按约好的来。”买家挪开一张椅子。“签字之前，先点清工具。”
+            “行，就按说好的价。”买家踢开一把椅子，“签字前先点清里头的家伙。”
           <<else>>
-            买家看了看工具箱和纸条。“兰德里那个联系人来的？放这里，我对着清单看看。”
+            买家从工具箱扫到你手里的条子。“兰德里那头派来的？放这儿，我对着清单验验货。”
           <</if>>
         <<case 'documents'>>
           <<if _street_job.issue is 'queue'>>
-            前台有人正在柜台上摊开照片。你出示信封时，接待员竖起一根手指，示意先等当前这位办完。
+            排在你前头的人把十几张照片摊了一桌子。
           <<else>>
-            接待员用铅笔顺着收件登记簿往下点，在那个名字旁的空白处轻敲了一下。“申请材料？下午那批会一并送去楼上。我这张收条只证明送到了前台，审批结果由委员会直接通知申请人。”
+            “交申请表？给我就行。”
           <</if>>
         <<case 'uniforms'>>
-          酒保擦干双手，接过订单。“衬衫和围裙，好，等这些等了好一阵。”吧台上清出一片干净的地方，准备清点衣物。
+          “你带围裙来了吧？”酒保腰间塞着一块擦杯布。
         <<case 'bankpapers'>>
           <<if _street_job.issue is 'queue'>>
-            柜台工作人员还在看另一位客户的表格，笔旁边堆着几个文件夹。对方请你等当前这位客户办完。
+            柜员还在帮前头的客人核对那一沓表格。
           <<else>>
-            柜台后的职员从眼镜上方瞥来一眼，把文件袋翻过来检查封蜡是否完好，才在账簿栏里勾上一笔。“可以收下。在这里签字，收条只认这个封好的文件袋，里面若有任何出入，由我们直接同寄件人交涉。”
+            “找哪位？”柜员凑过来看信封上的名字。
           <</if>>
         <<case 'drugs'>>
           <<if _street_job.issue is 'queue'>>
-            买家还在另一张桌子边忙着，看了眼包裹，指向一张空椅子。“等着，我这边还没完。”
+            买家在另一张桌子边脱不开身，朝你的包裹瞥了一眼，点点旁边的空椅。“坐着等会，我这摊还没完。”
           <<elseif _street_job.issue is 'recognised'>>
-            你带着包裹走向桌子时，一名客人注意到了它。“就是丢掉的那批货上的封签。”买家沉默片刻，又问你还要不要交货。
+            你拎着包裹往桌边走时，有个熟客一眼瞅见了上头的封签。“不对啊，这不是前两天丢掉那批货的封签吗？”买家登时闭了嘴，压低声问你还要不要出手。
           <<elseif _street_job.issue is 'price'>>
-            “包裹我收。”买家说。“不过你那份得少四分之一。”对方还没有伸手，包裹仍留在你身边，尚未交给买家。
+            “货我接，”买家说，“不过你那份抽成少四分之一。”对方手都没伸，包裹还严严实实抱在你怀里。
           <<elseif _street_job.handled is 'negotiated'>>
-            买家又看了一遍纸条。“行，你那份就按兰德里说的。”对方清出一个放包裹的位置。
+            买家把纸条又看了一遍。“行吧，就照兰德里给你的价。”对方在桌面上挪出一块空地方。
           <<else>>
-            “兰德里那份货？”买家看过纸条，把酒杯挪远。“放这里，我给你收条。”
+            “兰德里那包货带来了？”买家瞄过条子，把湿漉漉的酒杯推远些。“放这儿，我给你开收条。”
           <</if>>
       <</switch>>
   <</language>><br><br>
@@ -639,64 +432,64 @@
       <<option 'EN'>>
         <<switch _street_contract.id>>
           <<case 'supplies'>>
-            The server signs beside the bottles received and hands you the folded receipt. "Give that to Landry." The crate is carried behind the bar, and the side table is cleared for another tray.
+            The server counts the bottles and signs the docket.
           <<case 'recovery'>>
-            Landry closes the catches and puts the case beside the table. "I'll tell them it's back." A mark goes beside your name on the collection note. "That's your part done."
+            Landry opens the case a crack, peers inside and shuts it again. "All there. I’ll let my friend know."
           <<case 'fence'>>
-            The buyer folds the watches into the pouch and keeps it on their side of the table. They hand you a short receipt. "Landry will know what it is." <<if _street_job.issue is 'recognised'>>The person at the next table is still watching you.<</if>>
+            The buyer holds a watch to their ear. "Give Landry this."<<if _street_job.issue is 'recognised'>> The customer who recognised the goods saw the whole thing.<</if>>
           <<case 'medical' 'crew_warehouse'>>
-            The nurse signs your copy and wheels the sealed carton through the side door.
+            The nurse signs for the carton and wheels it away.
           <<case 'books'>>
-            The librarian signs the list and slides your copy back across the desk. The books are stacked beside the basket, ready to be sorted. "Thank you for bringing them back."
+            The librarian signs your list. "Goodness. Some of these were due back before I started here."
           <<case 'cafe'>>
-            The server signs the supplier's copy and hands it back. The coffee is taken behind the counter; another member of staff reaches for a stack of the takeaway boxes.
+            By the time the server hands you the receipt, someone’s already packing a sandwich into one of the cartons.
           <<case 'bailey_delivery'>>
-            The crew member signs beside the box number and passes your copy back. The crate is taken aboard. You fold the receipt along its old crease, with the signature inside.
+            The deckhand signs beside the crate number. You keep the copy for Bailey.
           <<case 'parts' 'bailey_cargo' 'crew_delivery'>>
-            The crew member signs the delivery slip and lifts the box towards the ship. "That's what we needed." The manager checks the name once more before giving you back your copy.
+            The deckhand signs the slip and calls for a hand getting the crate aboard.
           <<case 'race_parts'>>
-            Nell lifts the box out of the boot and signs the slip against the lid. "Just in time. If you're running tonight, tell them I've got the bits."
+            Nell props the slip on the lid to sign it. "Right. Who’s got a spanner?"
           <<case 'stolen_tools'>>
-            The buyer checks the tools, shuts the box, and draws it towards their chair. A short receipt is pushed across the table. <<if _street_job.issue is 'recognised'>>The person who recognised the box looks from the buyer back to you.<</if>>
+            The buyer checks the tools and scrawls a receipt on the back of a beer mat.<<if _street_job.issue is 'recognised'>> The customer who recognised the goods saw the whole thing.<</if>>
           <<case 'documents'>>
-            The receptionist stamps the receipt and gives it back. Your envelope is placed in an intake tray, beneath a small sign bearing the department's name. Another visitor steps forward with a folder.
+            The receptionist stamps your receipt. "Next!"
           <<case 'uniforms'>>
-            The bartender checks the clothes against the order and hands you the signed slip.
+            The bartender signs your slip and puts on a clean apron.
           <<case 'bankpapers'>>
-            The clerk files the sealed envelope and hands you a signed receipt.
+            The clerk hands you a receipt for the envelope.
           <<case 'drugs'>>
-            The buyer takes the parcel and hands you a receipt for Landry. The parcel disappears behind the partition. <<if _street_job.issue is 'recognised'>>The customer who recognised the seal has watched the whole exchange.<</if>>
+            The parcel disappears under the table. The buyer hands you a folded note for Landry.<<if _street_job.issue is 'recognised'>> The customer who recognised the goods saw the whole thing.<</if>>
         <</switch>>
       <<option 'CN'>>
         <<switch _street_contract.id>>
           <<case 'supplies'>>
-            服务员在实收数量旁签下名字，把折好的收条递给你。“给兰德里就行。”货箱被搬到吧台后，边桌又空出来，准备接下一盘酒。
+            服务生点完酒瓶，在单子上签了字。
           <<case 'recovery'>>
-            兰德里合上锁扣，把箱子放在桌边。“我会告诉他们，箱子拿回来了。”交接单上，你的名字旁多了一个勾。“你这边做完了。”
+            兰德里把箱盖掀开一条缝，往里瞧了一眼就合上了。“东西都在。我这就给朋友捎个信。”
           <<case 'fence'>>
-            买家把表收进袋子，放在桌子另一侧，然后递给你一张简短的收条。“兰德里知道这是哪笔。”<<if _street_job.issue is 'recognised'>>邻桌那人还在盯着你。<</if>>
+            买家拿起一块表，贴在耳边听了听。“行。把这张条子给兰德里。”<<if _street_job.issue is 'recognised'>>刚才认出这批货的客人把这一切都看在眼里。<</if>>
           <<case 'medical' 'crew_warehouse'>>
-            护士签好收条还给你，推着药箱进了侧门。
+            护士签了字，推着那箱东西走了。
           <<case 'books'>>
-            图书管理员在书单上签字，把签给你的那份推回你面前。书已经叠在篮子旁，准备整理。“谢谢你把它们送回来。”
+            管理员在书单上签了字。“天哪，有几本在我来这儿上班之前就该还了。”
           <<case 'cafe'>>
-            服务员在供应商的单据上签好字，递还给你。咖啡豆被搬到柜台后，另一名工作人员已经伸手拿走一摞外带纸盒。
+            你拿到收条时，店里已经有人在用新送来的纸盒装三明治了。
           <<case 'bailey_delivery'>>
-            船员在箱号旁签名，把你那联递回来。木箱被搬上了船。你沿着旧折痕把凭据折好，将签名收在里面。
+            船员在箱号旁签了字。你收好要交给贝利的那一联。
           <<case 'parts' 'bailey_cargo' 'crew_delivery'>>
-            船员在送货单上签字，提起工具箱往船边走。“正缺这些。”管理员又核对一遍名字，把签好的送货单递还给你。
+            船员签了收条，回头喊人来帮忙抬箱子上船。
           <<case 'race_parts'>>
-            内尔从后备厢提走箱子，把单子垫在箱盖上签了字。“来得正好。你今晚要跑的话，帮我跟他们说一声，备件到了。”
+            内尔把单子垫在箱盖上签了字。“好了，谁有扳手？”
           <<case 'stolen_tools'>>
-            买家点过工具，合上箱子，拉到自己的椅子旁，再把简短的收条推过桌面。<<if _street_job.issue is 'recognised'>>认出工具箱的那人看过买家，又转头看向你。<</if>>
+            买家点完工具，在杯垫背面给你写了张收条。<<if _street_job.issue is 'recognised'>>刚才认出这批货的客人把这一切都看在眼里。<</if>>
           <<case 'documents'>>
-            接待员在收条上盖章，递还给你。信封被放进收件托盘，小牌子上写着对应部门的名字。下一位来访者带着文件夹走上前。
+            接待员往回执上盖了个章。“下一位！”
           <<case 'uniforms'>>
-            酒保照单子点了点衣服，签好收条递给你。
+            酒保签了字，当即挑了条干净围裙系上。
           <<case 'bankpapers'>>
-            柜台的人把封好的文件袋收起来，把签好的收条递给你。
+            柜员收下信封，给你开了张收条。
           <<case 'drugs'>>
-            买家接过包裹，递给你一张交给兰德里的收条。包裹被收进隔板后面。<<if _street_job.issue is 'recognised'>>认出封签的客人看完了整场交接。<</if>>
+            买家把包裹收进桌下，递给你一张折好的纸条，让你带给兰德里。<<if _street_job.issue is 'recognised'>>刚才认出这批货的客人把这一切都看在眼里。<</if>>
         <</switch>>
     <</language>><br><br>
   <</if>>

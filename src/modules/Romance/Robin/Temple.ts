@@ -1,8 +1,10 @@
+import Trial from './Temple/Trial';
 import SecretPromise from './Temple/SecretPromise';
 import type { RobinTempleForm, RobinTemplePunishment, RobinTempleState } from '../../constants/romance/robin/temple';
 import type Robin from '../Robin';
 
 class RobinTemple {
+  public readonly trial = new Trial(this);
   public readonly secret = new SecretPromise(this);
   private readonly dailyHurt = new WeakMap<DateTime, number>();
 
@@ -167,7 +169,7 @@ class RobinTemple {
     return this.robin.available && C.npc.Robin.state === 'active' && C.npc.Robin.trauma < 80;
   }
 
-  private get playerReady(): boolean {
+  public get playerReady(): boolean {
     return (
       ['initiate', 'monk', 'priest'].includes(V.temple_rank) &&
       V.exposed <= 0 &&
@@ -205,12 +207,15 @@ class RobinTemple {
     return this.member && this.playerReady && this.available && window.getRobinLocation() === 'temple' && Time.hour >= 11 && Time.hour < 20 && !(Time.weekDay === 1 && Time.hour < 13);
   }
 
-  public get canJoinChoir(): boolean {
-    return this.member && this.available && C.npc.Robin.love >= 20 && Boolean(V.Temple?.choir?.joined) && !this.state.choir;
+  public canJoinChoir(minutes: number): boolean {
+    if (!this.member || !this.available || this.state.choir || this.state.punish || C.npc.Robin.love < 20) return false;
+    if (!this.core.get('Temple')?.choir.member || !V.Temple.choir.joined || window.getRobinLocation() !== 'temple') return false;
+    const end = new DateTime(Time.date).addMinutes(minutes);
+    return Time.hour >= 7 && end.hour < 20 && this.jordanFree(end) && (!minutes || (this.fits(minutes) && this.robin.schedule.temple(end)));
   }
 
   public get canPractiseChoir(): boolean {
-    return this.member && this.available && Boolean(this.state.choir) && this.state.choir_practice_day !== Time.days && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
+    return this.member && this.available && !!this.state.choir && !this.state.punish && !!this.core.get('Temple')?.choir.rehearsal;
   }
 
   public get choirMassActive(): boolean {
@@ -219,13 +224,16 @@ class RobinTemple {
 
   /** 只预测行程是否撞上既有事务，员工不自动替罗宾取消看店日程。 */
   public free(minutes: number): boolean {
-    if (!(this.canTalk || this.canPray) || !Number.isFinite(minutes) || minutes <= 0) return false;
+    return (this.canTalk || this.canPray) && minutes > 0 && this.fits(minutes);
+  }
+
+  private fits(minutes: number): boolean {
     const start = Time.hour * 60 + Time.minute;
     const end = start + minutes;
     if (end > 21 * 60 || (Time.schoolDay && start < 16 * 60 && end >= 8 * 60)) return false;
     const robin = this.robin;
     if (robin.schedule.cafe?.(start, end)) return false;
-    if (robin.state.tutor && Time.schoolDay && robin.tutoring.lessonDays.includes(Time.weekDay) && start < 18 * 60 + 30 && end >= 17 * 60 + 30) return false;
+    if (robin.tutoring.overlaps(start, end)) return false;
     if (robin.schedule.shop(new DateTime(Time.date).addMinutes(minutes))) return false;
     const rainStall = Time.season === 'winter' ? robin.state.chocolate >= 1 : robin.state.lemonade >= 1;
     if (Time.isWeekEnd() && start < 9 * 60 && end >= 9 * 60 && (Weather.precipitation !== 'rain' || rainStall)) return false;
@@ -249,13 +257,12 @@ class RobinTemple {
     return C.npc.Jordan?.init === 1 && V.daily.jordanMissing !== 1 && !['night', 'dusk'].includes(Time.dayState) && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
   }
 
-  /** 同行和问询共需二十分钟，预留原版日程边界，预测只修改日期副本。 */
+  private jordanFree(end: DateTime): boolean {
+    return this.jordanAvailable && !['night', 'dusk'].includes(end.dayState) && !(Time.weekDay === 1 && Time.hour < 11 && end.hour >= 11);
+  }
+
   public get canMeetJordan(): boolean {
-    if (!this.free(20) || !this.jordanAvailable) return false;
-    const end = new DateTime(Time.date).addMinutes(20);
-    if (['night', 'dusk'].includes(end.dayState)) return false;
-    if (Time.weekDay === 1 && Time.hour < 11 && end.hour >= 11) return false;
-    return true;
+    return this.free(20) && this.jordanFree(new DateTime(Time.date).addMinutes(20));
   }
 
   /** 同行时借用原版地点覆盖，结束后恢复出发前的安排，零分钟表示结束。 */
@@ -270,21 +277,6 @@ class RobinTemple {
       if (V.robinlocationoverride?.location === 'temple') V.robinlocationoverride = state.visit_override;
       state.visit_override = null;
     }
-  }
-
-  /** 预约到期后保留至实际参加，健康、约旦缺席或时段不符都不结算。 */
-  public get assessmentReady(): boolean {
-    return (
-      this.state.stage === 'scheduled' &&
-      Time.days >= this.state.exam_day &&
-      this.playerReady &&
-      this.available &&
-      window.getRobinLocation() !== 'deadwood_outing' &&
-      (!V.robinlocationoverride?.during?.includes(Time.hour) || V.robinlocationoverride.location === 'temple') &&
-      this.jordanAvailable &&
-      Time.hour >= 6 &&
-      (Time.hour < 8 || (!Time.schoolDay && Time.hour < 18))
-    );
   }
 
   /** 互动只使用未隐藏的部位，更多转化停用后不读取残留的转化等级。 */
@@ -347,24 +339,6 @@ class RobinTemple {
     if (this.core.get('DeadwoodReblooms')!.rng > 35) return;
     state.faith_band = band;
     state.faith_transition = band;
-  }
-
-  /** 每次预约只结算一次，避免重访结果页面时重新抽取火焰考验结果。 */
-  public assess(): boolean {
-    const state = this.state;
-    const robin = C.npc.Robin;
-    if (!this.assessmentReady) return false;
-    this.visit(1);
-    if (state.assessment_day === state.exam_day) return true;
-    state.assessment_day = state.exam_day;
-    state.assessment_fire = robin.virginity.vaginal !== true || robin.virginity.penile !== true;
-    if (!state.assessment_fire) {
-      state.assessment_passed = true;
-      return true;
-    }
-    const threshold = robin.dom >= 100 ? 35 : robin.dom >= 90 ? 55 : robin.dom >= 80 ? 75 : 95;
-    state.assessment_passed = this.core.get('DeadwoodReblooms')!.rng + state.assessment_bonus >= threshold;
-    return true;
   }
 
   /** 沿用原版规则：拒绝、坦白和检查失败均立即进入共同净化。 */

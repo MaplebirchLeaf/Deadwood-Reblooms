@@ -4,12 +4,12 @@
   <<if !maplebirch.get('MoreTransformations') or _harbour_claim?.memorial isnot 'spoken' or $museumAntiques.antiques.antiquebrasscrewtag isnot 'notFound'
     or Time.hour lt 7 or Time.hour gte 21 or $combat or $possessed or $nextPassage or $nextPassageCheck or $eventforced or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
   <<if _harbour_claim.claim_day is Math.floor(Time.days)>>
-    <<lanSwitch 'The pier keeper has left your slip for the next shift.' '码头管理员把你的纸条留给下一班了。'>><br>
+    <<lanSwitch 'The pier keeper has left your slip for the next shift.' '码头管理员把你的纸条留给下一班了。'>><br><br>
     <<exit>>
   <</if>>
   <div id='deadwood-reblooms-harbour-claim'>
     <<if _harbour_claim.claim_day isnot undefined>>
-      <<lanSwitch 'The pier keeper lifts an envelope from the drawer. Your slip is pinned to the front. Someone has pencilled in <i>ask about the initials</i>.' '码头管理员从抽屉里拿出一个信封。你的纸条别在正面，上头有人用铅笔添了一句：<i>问问那两个字母</i>。'>><br>
+      <<lanSwitch 'The pier keeper lifts an envelope from the drawer. Your slip is pinned to the front. Someone has pencilled in <i>ask about the initials</i>.' '码头管理员从抽屉里拿出一个信封。你的纸条别在正面，上头有人用铅笔添了一句：<i>问问那两个字母</i>。'>><br><br>
       <<icon 'antiques/antique-brass-crew-tag.png'>><<lanLink ['Give Elin’s initials', '报上艾琳姓名的首字母']>>
         <<deadwood-reblooms-harbour-claim-tag>>
       <</lanLink>><br>
@@ -23,7 +23,7 @@
           窗台底下放着几册旧的打捞簿。标着「寒月」的那册里，每只木桶都有编号。船员名单是另外夹进去的，折痕已经磨得发白。
           <br><br>
           你报上艾琳·肖的名字。管理员从绑着册子的细绳下面抽出张单子。“船员随身的东西另搁了个抽屉。你有空，咱们就翻翻看。赶时间的话，把名字留下也行。”
-      <</language>><br>
+      <</language>><br><br>
       <<if Time.hour * 60 + Time.minute lte 20 * 60 + 50>>
         <<icon 'coldmoon-harbour/salvage-register.png'>><<lanLink ['Check the old register (0:10)', '核对旧名册 (0:10)']>>
           <<if _harbour_claim.claim_day is undefined and $museumAntiques.antiques.antiquebrasscrewtag is 'notFound'>>
@@ -48,13 +48,13 @@
   <<replace '#deadwood-reblooms-harbour-claim'>>
     <<language>>
       <<option 'EN'>>
-        The keeper unfolds a piece of sailcloth. A brass name tag lies inside, with E. S. scratched into it and a piece of red thread still caught in the hole. "This came in with some clothes from the wreck. There’s a number for it in the book. No name."
+        <<if _harbour_claim.claim_day is undefined>>Under a bundle of old clothes you find a brass tag wrapped in sailcloth.<<else>>“E. S.” The keeper tips a brass tag out of the envelope. “That’s the one.”<</if>> A strand of red thread hangs from the hole. You can just make out the initials under the tarnish.
         <br><br>
-        You write Elin’s name beside the tag’s number. The keeper reads it back to you, then slides the tag through the window.
+        “Sign here.” The keeper points to a line marked <i>Owner</i>.<br><br>“I can’t. She drowned.”<br><br>The keeper looks from you to the book, crosses out <i>Owner</i> and writes <i>Received by</i>. “Can you sign it now?”<br><br>You sign. Beside the number in the book, you write Elin Shaw.
       <<option 'CN'>>
-        管理员解开一块帆布。里面是一枚刻着 E. S. 的铜名牌，穿绳的孔里还挂着一截红线。“和几件衣服一块儿捞上来的。册子上给它编了个号，没写名字。”
+        <<if _harbour_claim.claim_day is undefined>>你在一捆旧衣服底下翻出块帆布，里面裹着一枚铜牌。<<else>>“E. S.”管理员从信封里倒出一枚铜牌。“对，就是这块。”<</if>>穿绳的孔里还挂着一截红线。隔着一层铜绿，隐约能看清那两个字母。
         <br><br>
-        你在铜牌的编号旁写下艾琳的名字。管理员照着念了一遍，把铜牌从窗口推给你。
+        “签这儿。”管理员指了指「失主」那一栏。<br><br>“签不了。她淹死了。”<br><br>管理员看看你，又看看簿子，提笔把「失主」划掉，改成「领取人」。“这下能签了吧？”<br><br>你签了字，又在铜牌的编号旁写上艾琳·肖。
     <</language>><br><br>
     <<if $options.images is 1>><span aria-hidden='true'>[img[img/misc/coldmoon-harbour/crew-tag.png]]</span><br><</if>>
   <</replace>>
@@ -63,7 +63,7 @@
 
 <<widget 'deadwood-reblooms-harbour-museum-tag'>>
   <<if maplebirch.get('MoreTransformations') and $museumAntiques.antiques.antiquebrasscrewtag is 'found' and !$replayScene and !$statFreeze and !$frozenValues>>
-    <<icon 'antiques/antique-brass-crew-tag.png'>><<lanLink ['Leave the crew tag with Winter', '把船员名牌交给温特'] 'Museum Old Crew Tag'>>
+    <<icon 'antiques/antique-brass-crew-tag.png'>><<lanLink ['Give the old crew tag to Winter', '把旧船员名牌交给温特'] 'Museum Old Crew Tag'>>
       <<if $museumAntiques.antiques.antiquebrasscrewtag is 'found'>>
         <<museumAntiqueStatus 'antiquebrasscrewtag' 'talk'>><<museumAntiqueStatus 'antiquebrasscrewtag' 'museum'>><<npcincr Winter love 1>>
       <</if>>
@@ -76,12 +76,12 @@
 <<npc Winter>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Winter studies the initials under a lens. "A work tag. You’d hang it on a board when you came on watch. This hole’s been worn right through. It saw plenty of use."
+    “See how the hole’s worn on one side?” Winter passes you the lens. “She’d have hung it on a peg every time she came on watch. What was the name of the ship?”
     <br><br>
-    "What was the vessel called?" You only know where it went down. Winter leaves that line blank. You give <<him>> the owner’s name instead. Beside <i>Crew</i>, <<he>> writes <i>Elin Shaw</i>.
+    You can only tell <<him>> where it sank. “Then we’ll leave that out.” <<He>> starts to write <i>Brass crew tag</i>.<br><br>“I know her name, though.”<br><br>Winter turns the card over. “Well, let’s start with that. How do you spell it?”<br><br>At the top of the card, <<he>> writes <i>Elin Shaw</i>.
   <<option 'CN'>>
-    温特用放大镜看了看那两个字母。“值班用的。上岗时，把自己的牌子挂到板上。你瞧，穿绳的孔都磨豁了。用了不少年吧。”
+    “看见没？这孔只磨豁了一边。”温特把放大镜递给你。“她每次上岗都得把牌子挂在钉子上。那艘船叫什么？”
     <br><br>
-    “船叫什么名字？”你只知道它沉在了哪儿。温特把卡片上那一栏空着。你报上失主的名字，<<he>>在「船员」后面写下「艾琳·肖」。
+    你只知道船沉在了哪儿。“那就先不写船名。”温特在卡片上写下「旧船员名牌」。<br><br>“不过我知道她叫什么。”<br><br>温特把卡片翻了个面。“那就先写她的名字。怎么拼？”<br><br>卡片头一行写着「艾琳·肖」。
 <</language>><br><br>
 <<museumicon>><<lanLink ['Return to the museum', '回博物馆大厅'] 'Museum'>><<endevent>><</lanLink>><br>

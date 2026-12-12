@@ -164,15 +164,10 @@ export default class SchoolDonations {
     return this.eligible && this.state.signed_at !== null && this.state.meeting_week !== this.donations.week && this.available && Time.hour * 60 + Time.minute + 20 <= 17 * 60;
   }
 
-  public visit(choice: 'access' | 'review' | 'project'): boolean {
-    if (V.passage !== 'Deadwood Reblooms School Donation Visit' || !this.canVisit || !['access', 'review', 'project'].includes(choice)) return false;
-    if (choice === 'review' && (this.state.favour_used || V.detention <= 0 || V.detention > 10 || V.daily.school.detentionAttended === 1 || V.headnodetention === 1)) return false;
+  public visit(choice: 'access' | 'project'): boolean {
+    if (V.passage !== 'Deadwood Reblooms School Donation Visit' || !this.canVisit || !['access', 'project'].includes(choice)) return false;
     this.state.meeting_week = this.donations.week;
     if (choice === 'access') this.state.terms = 'access';
-    if (choice === 'review') {
-      this.state.favour_used = true;
-      V.detention = 0;
-    }
     return true;
   }
 }

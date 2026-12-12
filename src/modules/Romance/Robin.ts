@@ -102,31 +102,6 @@ class Robin {
     return true;
   }
 
-  /** 把柠檬水或巧克力摊位升一级。usePcMoney 为真时改由 PC 的现金垫付并记入 pc_loan。 */
-  public upgrade(kind: 'lemonade' | 'chocolate', usePcMoney = false): boolean {
-    const state = this.state;
-    const introduced = kind === 'lemonade' ? V.robinlemonadeintro === 1 : V.robinchocolateintro === 1;
-    if (
-      !this.available ||
-      V.replayScene ||
-      V.statFreeze ||
-      C.npc.Robin.love < (state[kind] === 0 ? 20 : 40) ||
-      C.npc.Robin.trauma >= 80 ||
-      (!introduced && state[kind] === 0) ||
-      state[kind] >= 2 ||
-      state.topics[kind] <= state[kind]
-    )
-      return false;
-    const cost = state[kind] === 0 ? 600 : 400;
-    if (usePcMoney) {
-      if ((Number(V.money) || 0) < cost * 100) return false;
-      V.money -= cost * 100;
-      state.pc_loan += cost;
-    } else if (!this.spend(cost)) return false;
-    state[kind]++;
-    return true;
-  }
-
   /** 把 PC 垫付的钱还给玩家，清空 pc_loan。 */
   public repayPcLoan(): boolean {
     const amount = this.state.pc_loan;
@@ -234,7 +209,15 @@ class Robin {
 
   public preInit(): void {
     this.core.npc.Pregnancy.add('Robin', { canBePregnant: true });
-    this.core.on(':passagestart', () => this.sync(), 'Robin Expansion');
+    this.core.on(
+      ':passagestart',
+      passage => {
+        this.sync();
+        if (passage.title === "Robin's Lemonade Help") this.market.help('lemonade');
+        if (passage.title === 'Robin Chocolate Help') this.market.help('chocolate');
+      },
+      'Robin Expansion'
+    );
     this.core.dynamic.regTimeEvent('onDay', ':deadwood-reblooms-robin-asylum-daily', {
       action: () => {
         this.sync();

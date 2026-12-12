@@ -60,15 +60,13 @@
         <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the temple', '和罗宾谈谈神殿'] 'Deadwood Reblooms Robin Temple Invitation'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
       <<elseif $Romance.robin.temple.stage is 'invited'>>
         <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the purity trial', '问罗宾纯洁试炼的事'] 'Deadwood Reblooms Robin Temple Schedule'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
-      <<elseif maplebirch.get('Romance').robin.temple.assessmentReady
-        and maplebirch.get('Romance').robin.temple.canMeetJordan
-        and (Time.hour lt 17 or Time.minute lt 40)>>
+      <<elseif maplebirch.get('Romance').robin.temple.trial.due and Time.hour is 7 and maplebirch.get('Romance').robin.temple.canMeetJordan>>
         <<templeicon 'altar'>><<lanLink ["Accompany Robin to the purity trial (0:20)", '陪罗宾参加纯洁试炼 (0:20)'] 'Temple Quarters'>>
           <<run maplebirch.get('Romance').robin.temple.visit(20)>>
           <<pass 20>>
         <</lanLink>><br>
       <<elseif $Romance.robin.temple.stage is 'scheduled'
-        and Time.days lt $Romance.robin.temple.exam_day
+        and maplebirch.get('Romance').robin.temple.trial.today lt $Romance.robin.temple.exam_day
         and $Romance.robin.temple.prepared_day isnot Time.days
         and Time.hour gte 17
         and (Time.hour lt 19 or Time.hour is 19 and Time.minute lte 15)
@@ -86,6 +84,9 @@
         and (Time.hour lt 15 or Time.hour is 15 and Time.minute lt 45)))>>
         <<templeicon 'altar'>><<lanLink ['Go to the temple with Robin (0:15)', '和罗宾一起去神殿 (0:15)'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(15)>><<pass 15>><</lanLink>><br>
       <</if>>
+      <<if $Romance.robin.temple.stage is 'scheduled' and $Romance.robin.temple.assessment_day isnot $Romance.robin.temple.exam_day>>
+        <<socialiseicon 'ask'>><<lanLink ["Pick another morning for Robin's trial", '和罗宾另约一天去试炼'] 'Deadwood Reblooms Robin Temple Reschedule'>><<set $Romance.robin.temple.talk_home to _robinTalkHome>><</lanLink>><br>
+      <</if>>
     <</capture>>
   <</if>>
 <</widget>>
@@ -94,7 +95,7 @@
   <<if $exposed lte 0 and $stress lt $stressmax and C.npc.Robin.init is 1
     and !$robinmissing and getRobinLocation() isnot 'asylum'>>
     <<if $Romance.robin.temple.stage is 'scheduled'>>
-      <<if maplebirch.get('Romance').robin.temple.assessmentReady>>
+      <<if maplebirch.get('Romance').robin.temple.trial.ready>>
         <<templeicon 'altar'>><<lanLink ["Attend Robin's purity trial", '陪罗宾参加纯洁试炼'] 'Deadwood Reblooms Robin Temple Assessment'>><</lanLink>><br>
       <</if>>
     <<elseif maplebirch.get('Romance').robin.temple.member>>

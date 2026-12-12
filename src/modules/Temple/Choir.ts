@@ -17,6 +17,19 @@ class Choir {
     return ['initiate', 'monk', 'priest'].includes(V.temple_rank) && V.exposed <= 0 && C.npc.Jordan.init === 1;
   }
 
+  public audition(minutes = 0): boolean {
+    const end = new DateTime(Time.date).addMinutes(minutes);
+    return (
+      this.member &&
+      !V.Temple.choir.joined &&
+      V.daily.jordanMissing !== 1 &&
+      !V.worn.face.type.includes('gag') &&
+      !['night', 'dusk'].includes(Time.dayState) &&
+      !['night', 'dusk'].includes(end.dayState) &&
+      !(Time.weekDay === 1 && Time.hour < 13 && end.hour >= 11)
+    );
+  }
+
   private get canSing(): boolean {
     return this.member && V.Temple.choir.joined && !V.frozenValues && !V.worn.face.type.includes('gag');
   }
@@ -27,8 +40,21 @@ class Choir {
     return day >= 0 && age >= 0 && age <= 2;
   }
 
+  /** 唱诗班和私下合练共用每天一次的练习，宿舍不受公开排练时间限制。 */
+  public get rehearsal(): boolean {
+    return this.canSing && V.Temple.choir.practice_day !== Time.days && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
+  }
+
   public get practice(): boolean {
-    return this.canSing && V.Temple.choir.practice_day !== Time.days && Time.hour >= 9 && Time.hour < 18 && !(Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13);
+    const end = Time.hour * 60 + Time.minute + 30;
+    return this.rehearsal && Time.hour >= 9 && end <= 18 * 60 && !(Time.weekDay === 1 && Time.hour < 11 && end > 11 * 60);
+  }
+
+  public rehearse(exercise: string): void {
+    const choir = V.Temple.choir;
+    choir.practice_day = Time.days;
+    choir.exercise = exercise;
+    choir.practices++;
   }
 
   public get service(): boolean {

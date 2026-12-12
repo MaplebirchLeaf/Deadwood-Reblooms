@@ -25,6 +25,11 @@ class Kylar {
     return area === 'manor_bedroom' || (area === 'unknown' && Time.hour >= 18 && (!this.showNight || Time.hour >= 21));
   }
 
+  /** 卧室里也能遇上睡着的凯拉尔。原版从 18:00 起才可在电脑前搭话。 */
+  public get awake(): boolean {
+    return Time.hour >= 18 && this.atManor;
+  }
+
   public get gameTonight(): boolean {
     return this.available && !this.showNight && V.kylar_sleep_abduction === 1 && V.Romance.kylar.stay_invited && window.isLoveInterest('Kylar') && V.Romance.kylar.game_day !== Time.days;
   }

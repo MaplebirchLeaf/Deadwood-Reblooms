@@ -19,7 +19,11 @@ export default class RobinTutoring extends Shared {
 
   public window(date: DateTime): boolean {
     const minutes = date.hour * 60 + date.minute;
-    return this.state.tutor && Time.isSchoolDay(date) && this.lessonDays.includes(date.weekDay) && minutes >= this.lessonStart && minutes < this.lessonEnd;
+    return this.overlaps(minutes, minutes + 1, date);
+  }
+
+  public overlaps(start: number, end: number, date = Time.date): boolean {
+    return this.state.tutor && Time.isSchoolDay(date) && this.lessonDays.includes(date.weekDay) && start < this.lessonEnd && end > this.lessonStart;
   }
 
   public get remaining(): number {
@@ -73,10 +77,11 @@ export default class RobinTutoring extends Shared {
     return true;
   }
 
-  /** 今天是否还能与罗宾共同授课：约定的上学日 17:30–18:30，且当日尚未授课。 */
+  /** 今天是否还能与罗宾共同授课：约定的上学日 至少还能一起上半小时课。 */
   public get canTeach(): boolean {
     return (
       this.scheduled &&
+      this.remaining >= 30 &&
       !V.replayScene &&
       !V.statFreeze &&
       V.combat !== 1 &&

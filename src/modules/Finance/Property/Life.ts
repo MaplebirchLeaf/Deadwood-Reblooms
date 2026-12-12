@@ -191,6 +191,7 @@ export default class PropertyLife {
   }
 
   public free(name: string, duration: number): boolean {
+    if (this.estate.residents.config.rural[name]) return this.estate.rural.present(name, duration);
     const until = Time.date.timeStamp + duration * 60;
     const outings = this.estate.outings;
     const visit = outings.state.visits[name];

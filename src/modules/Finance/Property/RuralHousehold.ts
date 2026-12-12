@@ -59,37 +59,54 @@ export default class RuralHousehold {
   }
 
   /** 歇脚跨过 0:00，仍算在到家的那一晚。 */
-  private shift(name: string): number | undefined {
+  private shift(name: string, minutes = 0): number | undefined {
     const hour = Time.hour;
     const day = Math.floor(Time.date.timeStamp / 86400);
+    const before = (end: number) => minutes < ((end - hour + 24) % 24) * 60 - Time.minute;
     switch (name) {
       case 'Remy':
-        if (this.core.get('Romance')?.remy.inLabour === false && !this.farmBusy && (hour >= 23 || hour < 5)) return day - Number(hour < 5);
+        if (this.core.get('Romance')?.remy.inLabour === false && !this.farmBusy && (hour >= 23 || hour < 5) && before(5)) return day - Number(hour < 5);
         break;
       case 'Alex':
-        if (!this.farmBusy && C.npc.Alex.state === 'active' && (hour >= 22 || hour < 5)) return day - Number(hour < 5);
+        if (!this.farmBusy && C.npc.Alex.state === 'active' && (hour >= 22 || hour < 5) && before(5)) return day - Number(hour < 5);
         break;
       case 'Great Hawk':
-        if (V.bird?.state === 'hunting' && !V.bird.override && (V.bird.injured ?? 0) <= 1 && V.bird.timer > 0 && Time.dayState !== 'night') return day;
+        if (
+          V.bird?.state === 'hunting' &&
+          !V.bird.override &&
+          (V.bird.injured ?? 0) <= 1 &&
+          V.bird.timer > minutes &&
+          Time.dayState !== 'night' &&
+          new DateTime(Time.date).addMinutes(minutes).dayState !== 'night'
+        )
+          return day;
         break;
       case 'Eden':
-        if (this.canVisitEden && V.daily.eden.hunting === 1 && hour >= 11 && hour < 15) return day;
+        if (this.canVisitEden && V.daily.eden.hunting === 1 && hour >= 11 && hour < 15 && before(15)) return day;
         break;
       case 'Tsukihan':
-        if (this.core.get('MoreTransformations') && C.npc.Tsukihan?.state === 'active' && (hour >= 21 || hour < 7)) return day - Number(hour < 7);
+        if (this.core.get('MoreTransformations') && C.npc.Tsukihan?.state === 'active' && (hour >= 21 || hour < 7) && before(7)) return day - Number(hour < 7);
         break;
       case 'Gwylan':
-        if (C.npc.Gwylan.state === 'active' && !V.gwylan?.punishment && !V.gwylan?.hunting && !V.gwylan?.taken && window.gwylanSchedule() === 'sleep') return day - Number(hour < 6);
+        if (C.npc.Gwylan.state === 'active' && !V.gwylan?.punishment && !V.gwylan?.hunting && !V.gwylan?.taken && window.gwylanSchedule() === 'sleep' && before(5)) return day - Number(hour < 6);
         break;
       case 'Black Wolf':
-        if (V.wolfstate === 'cave' && V.huntstate === 'finished' && !V.blackWolfNotHunting && !V.wolfcavepatrolchance && Time.dayState === 'night') return day - Number(hour < 6);
+        if (
+          V.wolfstate === 'cave' &&
+          V.huntstate === 'finished' &&
+          !V.blackWolfNotHunting &&
+          !V.wolfcavepatrolchance &&
+          Time.dayState === 'night' &&
+          new DateTime(Time.date).addMinutes(minutes).dayState === 'night'
+        )
+          return day - Number(hour < 6);
     }
   }
 
-  public present(name: string): boolean {
+  public present(name: string, minutes = 0): boolean {
     const home = this.estate.residents.config.rural[name]?.homes[0];
     if (!V.Finance?.real_estate || !home || !this.estate.residents.allows(home) || !this.estate.residents.members(home).includes(name)) return false;
-    return this.shift(name) !== undefined;
+    return this.shift(name, minutes) !== undefined;
   }
 
   public get table(): (Table & { dishes: string[] }) | undefined {
@@ -98,7 +115,7 @@ export default class RuralHousehold {
     if (!this.estate.facilities.some(room => room.id === 'reception') || (this.estate.banquet.active && this.estate.banquet.state.property === 'lakeside')) return;
 
     const diners = this.estate.residents.occupants('lakeside').filter(name => this.shift(name) !== undefined);
-    if (!diners.length) return;
+    if (!diners.length || diners.some(name => this.shift(name, 20) === undefined)) return;
     const lunch = diners.includes('Eden');
     // 夜宵跟随住户回家的那一晚。伊甸与木屋共用原版的午饭记录。
     const day = this.shift(diners[0]);
@@ -122,14 +139,16 @@ export default class RuralHousehold {
 
   public available(name: string): boolean {
     const guest = this.estate.residents.config.rural[name];
-    if (!guest || this.interrupted || this.estate.current?.id !== guest.homes[0] || !this.present(name)) return false;
+    if (!guest || this.interrupted || this.estate.current?.id !== guest.homes[0] || !this.present(name, 10)) return false;
     const room = guest.visit.rest ? 'Deadwood Reblooms Property Outdoor' : 'Deadwood Reblooms Property Home';
     return V.passage === room && this.estate.managementFor(guest.homes[0]).affection_days[name] !== this.shift(name);
   }
 
   public spend(name: string): boolean {
     if (!this.available(name)) return false;
-    this.estate.managementFor(this.estate.residents.config.rural[name].homes[0]).affection_days[name] = this.shift(name)!;
+    const guest = this.estate.residents.config.rural[name];
+    this.estate.managementFor(guest.homes[0]).affection_days[name] = this.shift(name)!;
+    if (!guest.visit.rest) this.estate.residents.bond(name);
     return true;
   }
 }

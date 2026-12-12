@@ -13,6 +13,33 @@
   <</if>>
 <</widget>>
 
+<!-- 旧闸口和近海共用收鱼选项。渔获记录在起竿时登记，只有收进鱼篓才算备好委托。 -->
+<<widget 'deadwood-reblooms-fishing-catch'>>
+  <<set _catch to $fishingHookedFish>>
+  <<wearProp `'caught-' + _catch.type`>>
+  <<icon setup.fishing.lootTables.fish[_catch.type].icon>><<recipe_name _catch.type 'cap'>> · <<= _catch.size>> cm<br><br>
+  <<capture _catch>>
+    <<icon 'countryside/creel.png'>><<lanLink ['Keep the fish', '收好鱼']>>
+      <<if $fishingHookedFish is _catch>>
+        <<tending_give _catch.type 1>>
+        <<if baitShopWants(_catch.type)>><<set $daily.fishing.baitShopRequest to 'ready'>><</if>>
+        <<run resetFishingCatchState()>><<goto $passage>>
+      <</if>>
+    <</lanLink>><br>
+    <<icon 'countryside/release-fish.png'>><<lanLink ['Put it back', '把鱼放回去']>>
+      <<if $fishingHookedFish is _catch>><<run resetFishingCatchState()>><<goto $passage>><</if>>
+    <</lanLink>><br>
+    <<if canEatFishTf(_catch) and !$worn.face.type.includes('gag')>>
+      <<foodstufficon _catch.type>><<lanLink ['Eat the fish', '吃掉这条鱼']>>
+        <<if $fishingHookedFish is _catch and canEatFishTf(_catch) and !$worn.face.type.includes('gag')>>
+          <<run resetFishingCatchState()>><<fishingEatFishTfProgress>><<stress -6>>
+          <<deadwood-reblooms-nutrition-meal-portion 'small_catch'>><<goto $passage>>
+        <</if>>
+      <</lanLink>><<fishEatingTf>><<lstress>><br>
+    <</if>>
+  <</capture>>
+<</widget>>
+
 :: Deadwood Reblooms Farm Sluice
 <<set $location to 'farm', $outside to 1>><<effects>>
 <<if $nextPassage or $nextPassageCheck>>
@@ -24,20 +51,8 @@
 <</if>>
 <<set _sluice to maplebirch.get('Countryside')>>
 <<if $fishingHookedFish>>
-  <<set _sluice_fish to $fishingHookedFish.type, _sluice_name to setup.foodstuff[_sluice_fish].name>>
-  <<wearProp `'caught-' + _sluice_fish`>>
   <<lanSwitch 'Your float dips under. You lift the fish out over the bank.' '浮漂猛地一沉。你提起竿，把鱼甩到岸上。'>><br>
-  <<icon setup.fishing.lootTables.fish[_sluice_fish].icon>><<= _sluice_name>> · <<= $fishingHookedFish.size>> cm<br><br>
-  <<capture _sluice_fish>>
-    <<icon 'countryside/creel.png'>><<lanLink ['Keep the fish', '收好鱼']>>
-      <<if $passage is 'Deadwood Reblooms Farm Sluice' and $fishingHookedFish?.type is _sluice_fish>>
-        <<tending_give _sluice_fish 1>><<run resetFishingCatchState()>><<goto 'Deadwood Reblooms Farm Sluice'>>
-      <</if>>
-    <</lanLink>><br>
-  <</capture>>
-  <<icon 'countryside/release-fish.png'>><<lanLink ['Put it back', '把鱼放回去']>>
-    <<if $passage is 'Deadwood Reblooms Farm Sluice' and $fishingHookedFish>><<run resetFishingCatchState()>><<goto 'Deadwood Reblooms Farm Sluice'>><</if>>
-  <</lanLink>><br>
+  <<deadwood-reblooms-fishing-catch>>
 <<elseif _sluice?.sluiceOpen>>
   <<run V.fishing.locationsFound.pushUnique($bus)>>
   <<lanSwitch 'Water slips under the old gate and curls back between the reeds. You can see small shadows holding just out of the current.' '水从老闸门底下淌过，在芦苇间打了个转。水流旁停着几道小小的鱼影。'>><br><br>

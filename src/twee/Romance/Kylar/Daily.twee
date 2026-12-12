@@ -2,7 +2,7 @@
 <<set $outside to 0>><<location 'kylarmanor'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
 <<if !$Romance.kylar.stay_invited or !isLoveInterest('Kylar')
-  or !maplebirch.get('Romance').kylar.atManor or pcAreArmsBound('both') or $Romance.kylar.game_day is Time.days>>
+  or !maplebirch.get('Romance').kylar.awake or pcAreArmsBound('both') or $Romance.kylar.game_day is Time.days>>
   <<lanSwitch 'You can play together another time.' '这会儿玩不了。'>>
 <<else>>
   <<set _kylar_played_before to $Romance.kylar.game_day gte 0, _game_date to Time.hour gte 18 and Time.hour lt 22 and maplebirch.get('Equipment')?.phone.sms.dateToday('Kylar', 'game_night')>>
@@ -94,7 +94,7 @@
 :: Deadwood Reblooms Kylar Notes
 <<set $outside to 0>><<location 'kylarmanor'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-<<if !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor
+<<if !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake
   or $Romance.kylar.notes_day is Time.days>>
   <<lanSwitch 'Kylar has put the books away.' '凯拉尔已经把书收起来了。'>><br><br>
 <<else>>
@@ -132,7 +132,7 @@
 :: Deadwood Reblooms Kylar Notes Answer
 <<set $outside to 0>><<location 'kylarmanor'>><<effects>>
 <<if !(!['kylar-notes-repair', 'kylar-notes-listen'].includes($phase)
-  or !maplebirch.get('Romance').kylar.atManor or !isLoveInterest('Kylar')
+  or !maplebirch.get('Romance').kylar.awake or !isLoveInterest('Kylar')
   or ($phase is 'kylar-notes-repair' and (currentSkillValue('english') lt 400 or pcAreArmsBound('both'))))>>
   <<npc Kylar>><<person1>>
   <<if $phase is 'kylar-notes-repair' and currentSkillValue('english') gte 400>>
@@ -253,11 +253,11 @@
   <<npc Kylar>><<person1>>
   <<language>>
     <<option 'EN'>>
-      You ask what it was supposed to be. Kylar stares at the jagged thorns for a long moment. "Nothing. It doesn't matter now that you've seen it half done, <<kylar_pet_name>>." <<He>> snips one stem crookedly. "You should go inside. <<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>The sun is strong.<<else>>It's cold out here.<</if>>"
-      <<if C.npc.Kylar.rage gte 50>><<He>> grips the shears tighter, knuckles white, before forcing <<himself>> to look back at the hedge. "Don't— don't stare at it when it's like this."<<elseif C.npc.Kylar.love gte 50>>Still, <<his>> voice softens at the end, and <<he>> reaches out briefly to brush a stray leaf from your sleeve.<</if>>
+      You ask what the hedge is meant to be. "You can’t tell?" Kylar steps back to look. "Oh." <<He>> cuts off a sprig and tries to put it back. "Go inside for a bit, <<kylar_pet_name>>. <<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>You’ll burn.<<else>>You’ll get cold.<</if>>"
+      <<if C.npc.Kylar.rage gte 50>>"D-don’t laugh. I can fix it."<<elseif C.npc.Kylar.love gte 50>><<He>> picks a leaf off your sleeve. "I wanted you to be the first to see it. Just… not yet."<</if>>
     <<option 'CN'>>
-      你问这本来是打算修成什么样。凯拉尔盯着那些参差不齐的荆棘看了很久。“没什么，<<kylar_pet_name>>。既然都被你看见没弄完的样子了，那也无所谓了。”<<He>>胡乱剪了一枝，剪歪了。“你进屋去吧。<<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>外头晒。<<else>>外头冷。<</if>>”
-      <<if C.npc.Kylar.rage gte 50>><<He>>猛地攥紧修枝剪，指节发白，好一会儿才强迫自己把视线转回树篱。“别、别看它现在这副样子。”<<elseif C.npc.Kylar.love gte 50>>话虽这么说，<<his>>尾音却软了下来，伸手轻轻替你拂掉袖口沾上的一片碎叶。<</if>>
+      你问凯拉尔打算把树篱剪成什么样。“你看不出来吗？”凯拉尔退后两步。“啊。”<<He>>剪掉一小枝，又试着把它插回去。“<<kylar_pet_name>>，你先进屋等我吧。<<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>当心晒伤。<<else>>外头冷。<</if>>”
+      <<if C.npc.Kylar.rage gte 50>>“不、不许笑。我能修好。”<<elseif C.npc.Kylar.love gte 50>><<He>>摘掉你袖子上的叶子。“我是想让你第一个看的。可、可我还没剪好呢。”<</if>>
   <</language>>
   <<npcincr Kylar love 1>><<glove>>
   <<unset $phase>>
@@ -269,7 +269,7 @@
 <<set $outside to 1>><<location 'kylarmanor_outside'>><<effects>>
 <<if $phase is 'kylar-yard-jealousy' and C.npc.Kylar.state is 'active' and isLoveInterest('Kylar') and !(C.npc.Kylar.rage lt 50)>>
   <<npc Kylar>><<person1>>
-  <<lanSwitch 'You ask why Kylar keeps glancing toward the path. <<He>> catches hold of your wrist before <<he>> answers, and does not let go straight away. "I thought someone else might come looking for you." You stay beside <<him>>. <<He>> loosens <<his>> grip, one finger at a time, but still glances toward the path.' '你问凯拉尔为什么一直朝小路张望。<<He>>先攥住你的手腕才开口，没有立刻松开。“我以为会有别人来找你。”你留在<<him>>身旁。<<He>>一根手指一根手指地松开，偶尔仍往小路看一眼。'>>
+  <<lanSwitch 'You ask who <<he>> keeps looking out for. "Nobody. You didn’t tell anyone where you were going, did you?" A twig snaps down the path. Kylar turns again.' '你问凯拉尔在等谁。“没、没等谁。你出门的时候，没告诉别人你要去哪儿吧？”小路那头有根树枝响了一声，凯拉尔又转过头去。'>>
   <<npcincr Kylar rage -2>><<npcincr Kylar love 1>><<lksuspicion>><<glove>>
   <<unset $phase>>
 <</if>>
@@ -349,7 +349,7 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor or pcAreArmsBound('both') or $Romance.kylar.sketch_model_day is Time.days>>
+<<if !$Romance.kylar.stay_invited or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake or pcAreArmsBound('both') or $Romance.kylar.sketch_model_day is Time.days>>
   <<lanSwitch 'Not right now.' '这会儿不太方便。'>><br><br>
   <<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>>
 <</if>>

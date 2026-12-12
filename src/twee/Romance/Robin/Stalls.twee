@@ -1,0 +1,278 @@
+:: Deadwood Reblooms Robin Stall Plans
+<<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<set _robin to maplebirch.get('Romance').robin, _plan to _robin.market.plan(_stand)>>
+<<if _plan>>
+  <<set _price to _robin.market.cost(_stand), _equipment to _stand is 'lemonade' ? 'robin/lemonade-equipment.png' : 'robin/cocoa-equipment.png'>>
+  <<set $Romance.robin.topics[_stand] to $Romance.robin[_stand] + 1>>
+  <<if _plan is 'rain'>>
+    <<lanSwitch 'Robin sits on the bed, watching the rain. "It was sunny when I got up. I had everything ready, too."' '罗宾坐在床上看着窗外的雨。“早上起来的时候还出着太阳呢。我东西都备好了。”'>><br><br>
+  <</if>>
+  <<if _stand is 'lemonade'>>
+    <<if $Romance.robin.lemonade is 0>>
+      <<language>>
+        <<option 'EN'>>
+          "Look what I found." Robin shows you a picture of a cart. "See those big wheels? I could get it across the sand on my own. And look, the roof folds out."<br><br>
+          <<He>> turns the page. "I was going to get a lemon squeezer, too. My hands sting by the time I get home."
+        <<option 'CN'>>
+          “给你看个东西。”罗宾指着图片上的推车。“你看这轮子，这么宽，走沙地我一个人就推得动。上头还能撑开个雨棚。”<br><br>
+          <<He>>翻了一页。“我还想买个榨汁器。每次挤完那么多柠檬，回到家手还疼呢。”
+      <</language>>
+    <<else>>
+      <<lanSwitch '"Someone asked if they could buy the fruit I put in the drinks. Just the fruit." Robin laughs. "Do you think anyone else would? I could fit a cool box under the counter."' '“有人问我，柠檬水里的水果能不能单卖。连柠檬水都不要。”罗宾笑了。“你说还会有人买吗？柜台底下刚好能塞个冷藏箱。”'>>
+    <</if>>
+  <<elseif $Romance.robin.chocolate is 0>>
+    <<lanSwitch '"I burnt my tongue on the first mug and had to apologise for the last one being cold." Robin shows you a cart in a catalogue. "This one keeps the pot hot. It’s even got a roof."' '“刚煮好那会儿烫得我舌头疼。可卖到最后一杯，人家又嫌凉了。”罗宾把商品目录递给你。“这辆车能给锅保温。你看，还有个雨棚。”'>>
+  <<else>>
+    <<lanSwitch '"You know how everyone has to wait while I boil more milk? What if I had another burner?" Robin turns the catalogue over. There’s a biscuit tin circled on the back. "Oh. That’s just something I liked."' '“每回牛奶用完了，大家都得等我再煮一锅。你说，我再添个炉子怎么样？”罗宾把目录翻到背面。上头还圈了个饼干盒。“啊，那个……那个是我自己喜欢。”'>>
+  <</if>>
+  <br><br><<lanSwitch 'It comes to ' '加起来要花'>><<printmoney `_price * 100`>><<lanSwitch '.' '。'>><br><br>
+  <<if _robin.affords(_price)>>
+    <<icon _equipment>><<lanLink ["Use Robin’s savings (3:00)", '用罗宾的积蓄去买 (3:00)'] `passage() + ' Result'`>><</lanLink>><br>
+    <<if C.npc.Robin.dom gte 50 and C.npc.Robin.trauma lt 60>>
+      <<icon _equipment>><<lanLink ['Let Robin go alone (3:00)', '让罗宾自己去买 (3:00)'] `passage() + ' Solo'`>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<lanSwitch '"I’m still a bit short," Robin says.' '“还差一点。”罗宾说。'>><br>
+  <</if>>
+  <<if $money gte _price * 100>>
+    <<icon _equipment>><<lanLink ['Lend Robin the money (3:00)', '借钱给罗宾 (3:00)'] `passage() + ' Loan'`>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch '"Can we talk about it later?" Robin asks.' '“我们晚点再说，好吗？”罗宾问。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ["Return to Robin’s room", '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Upgrade Lemonade
+<<set _stand to 'lemonade'>><<include 'Deadwood Reblooms Robin Stall Plans'>>
+
+:: Deadwood Reblooms Robin Upgrade Lemonade Result
+<<set _robin_upgrade_pc to false>><<include 'Deadwood Reblooms Robin Upgrade Lemonade Finish'>>
+
+:: Deadwood Reblooms Robin Upgrade Lemonade Loan
+<<set _robin_upgrade_pc to true>><<include 'Deadwood Reblooms Robin Upgrade Lemonade Finish'>>
+
+:: Deadwood Reblooms Robin Upgrade Lemonade Solo
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if C.npc.Robin.dom gte 50 and C.npc.Robin.trauma lt 60
+  and maplebirch.get('Romance').robin.market.upgrade('lemonade')>>
+  <<if $Romance.robin.lemonade is 1>>
+    <<lanSwitch 'Robin takes the list to the shopping centre alone. Two younger orphans help roll the sturdier cart into the yard when Robin returns. Robin shows you the receipt before testing the press and asks the children where their drawings should go on the sign.' '罗宾独自带着清单去了购物中心。回来时，两个年幼的孩子帮罗宾把新推车推进院子。罗宾先给你看收据，再试了试榨汁机，还问孩子们想把画添在招牌的什么地方。'>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Robin returns with a cooler strapped to the cart. <<He>> opens it to show you the fruit packed inside.
+        "I checked the lid in the shop," <<he>> says. "The sand shouldn't get in."
+        <<He>> has already added fruit cups to the menu, with a little space left for the price.
+      <<option 'CN'>>
+        罗宾回来时，车上已经绑好了冷藏箱。<<He>>打开箱盖，让你看里面码好的水果。
+        “我在店里试过了，沙子应该进不来。”<<he>>说。
+        菜单上已经多了水果杯一项，后面留着一小块空白，准备填价钱。
+    <</language>>
+  <</if>>
+  <<npcincr Robin dom 3>><<gdom>><<pass 180>>
+<<else>>
+  <<lanSwitch 'Robin puts the list away for now.' '罗宾把清单收了起来。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Upgrade Lemonade Finish
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.market.upgrade('lemonade', _robin_upgrade_pc)>>
+  <<if $Romance.robin.lemonade is 1>>
+    <<language>>
+      <<option 'EN'>>
+        At the shopping centre, Robin checks each price against the list. You help <<him>> bring the cart home
+        and fasten the awning. <<He>> pushes it across the yard, watching the empty cups rattle in their rack.
+        "They're still standing," <<he>> says with a grin. "That used to be the hard part."
+        A few younger orphans come over to paint the sign, and <<he>> makes room for their drawings.
+      <<option 'CN'>>
+        罗宾在购物中心里转了一圈，挨个比了价。你帮<<him>>把推车带回孤儿院，装好雨棚。
+        <<He>>推着车在院子里走了一圈，盯着杯架里晃动的空杯子。
+        “一个也没倒。”<<he>>笑了，“以前光是推过去，就要洒掉不少。”
+        几个年幼的孩子凑过来画招牌，<<he>>在字旁给他们留出位置。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        You hold the cooler steady while Robin straps it to the cart. <<He>> puts the fruit inside, then checks
+        the lid twice. "I had to turn people away before," <<he>> says. "I could try selling this, too."
+        <<He>> cuts a little fruit into a paper cup and passes it to you, keeping the pencil poised over <<his>> list.
+      <<option 'CN'>>
+        你扶稳冷藏箱，让罗宾把它绑在车上。<<He>>放好水果，又试着开合了两次箱盖。
+        “以前客人想买，我也拿不出来。”<<he>>说，“现在可以试着卖这个了。”
+        <<He>>切了些水果放进纸杯，递给你尝尝，手里的铅笔还停在清单上，等着听你的意见。
+    <</language>>
+  <</if>>
+  <<if _robin_upgrade_pc>>
+    <br><br><<lanSwitch 'Robin writes the amount on the receipt. "I’ll pay you back. Here, you keep this."' '罗宾把借了多少钱写在收据背面。“说好了要还你的。喏，这张你拿着。”'>>
+  <</if>>
+  <<npcincr Robin dom 3>><<npcincr Robin love 2>><<hope 1>><<gdom>><<glove>><<ghope>><<pass 180>>
+<<else>>
+  <<lanSwitch 'You and Robin decide to wait.' '你和罗宾商量好，过阵子再买。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Upgrade Chocolate
+<<set _stand to 'chocolate'>><<include 'Deadwood Reblooms Robin Stall Plans'>>
+
+:: Deadwood Reblooms Robin Upgrade Chocolate Result
+<<set _robin_upgrade_pc to false>><<include 'Deadwood Reblooms Robin Upgrade Chocolate Finish'>>
+
+:: Deadwood Reblooms Robin Upgrade Chocolate Loan
+<<set _robin_upgrade_pc to true>><<include 'Deadwood Reblooms Robin Upgrade Chocolate Finish'>>
+
+:: Deadwood Reblooms Robin Upgrade Chocolate Solo
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if C.npc.Robin.dom gte 50 and C.npc.Robin.trauma lt 60
+  and maplebirch.get('Romance').robin.market.upgrade('chocolate')>>
+  <<if $Romance.robin.chocolate is 1>>
+    <<language>>
+      <<option 'EN'>>
+        Robin wheels the insulated cart into the yard and spreads its canopy. <<He>> shows you how it folds away,
+        then puts a small pot of cocoa on to warm. "I tried the lid before I bought it. It keeps the heat in."
+        <<He>> sets a cup beside your hand and goes back to adjusting the canopy.
+      <<option 'CN'>>
+        罗宾把保温推车推进院子，撑开顶棚，给你看它怎样折起来收好，才热上一小锅可可。
+        “买之前试过盖子了。这样能多保一会儿温。”
+        <<He>>把一杯可可放到你手边，又回去调整顶棚。
+    <</language>>
+  <<else>>
+    <<lanSwitch 'Robin sets the new burner down on the kitchen table. You recognise the tin tucked under <<his>> arm. "It came with the biscuits," <<he>> says, before you can ask.' '罗宾把新炉子放在厨房桌上。你一眼就认出了那个饼干盒。“买饼干送的。”还没等你开口，<<he>>就说。'>>
+  <</if>>
+  <<npcincr Robin dom 3>><<gdom>><<pass 180>>
+<<else>>
+  <<lanSwitch 'Robin puts the list away for now.' '罗宾把清单收了起来。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Upgrade Chocolate Finish
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.market.upgrade('chocolate', _robin_upgrade_pc)>>
+  <<if $Romance.robin.chocolate is 1>>
+    <<language>>
+      <<option 'EN'>>
+        You help Robin fit the canopy over the new cart. <<He>> fills a mug with cocoa and hands it to you.
+        By the time the younger orphans have all had some, there's just enough left for Robin.
+        "Ow!" <<He>> pulls the mug away from <<his>> lips, then starts to laugh. "It's still hot!"
+      <<option 'CN'>>
+        你帮罗宾把雨棚装到推车上。<<He>>煮了一锅热可可，先给你倒了一杯。
+        闻着味儿跑来的孩子一人分去一杯。轮到罗宾，锅里正好剩个底。
+        “嘶！”<<He>>赶紧把杯子挪开，又笑了起来。“最后这点儿还烫嘴呢！”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Robin sets the two burners side by side and lines up the labelled jars between them.
+        "I can make the next pot while I'm serving this one." <<He>> sets the tin from the catalogue beside the cups,
+        then offers you a biscuit. "The baker let me have a few to try. Go on, dunk it."
+      <<option 'CN'>>
+        罗宾把两个炉头并排放好，又把贴了标签的原料罐排在中间。
+        “倒这一锅的时候，就能煮下一锅了。”<<He>>拿出目录上那个饼干盒，打开盖子，先递给你一块。
+        “面包师傅给了我几块尝尝。你蘸着热可可试试？”
+    <</language>>
+  <</if>>
+  <<if _robin_upgrade_pc>>
+    <br><br><<lanSwitch 'Robin writes the amount on the receipt. "I’ll pay you back. Here, you keep this."' '罗宾把借了多少钱写在收据背面。“说好了要还你的。喏，这张你拿着。”'>>
+  <</if>>
+  <<npcincr Robin dom 3>><<npcincr Robin love 2>><<hope 1>><<gdom>><<glove>><<ghope>><<pass 180>>
+<<else>>
+  <<lanSwitch 'You and Robin decide to wait.' '你和罗宾商量好，过阵子再买。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Buy Mint Lemonade
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop_purchase_turn is State.turns>>
+  <<lanSwitch 'You’ve already been served.' '你已经拿到那份了。'>>
+<<elseif Time.season isnot 'winter' and getRobinLocation() is 'beach' and $Romance.robin.lemonade gte 1 and $money gte 200>>
+  <<set $Romance.robin.shop_purchase_turn to State.turns>>
+  <<if $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
+    <<set $daily.robin.freeDrink to 1>>
+    <<lanSwitch 'Robin pushes your coins back. "You already help me with Bailey. Let me get this one."' '罗宾把你的钱推回来。“你已经帮我应付贝利了。这杯让我请你。”'>>
+  <<else>>
+    <<money -200>><<deadwood-reblooms-robin-sale 2>>
+    <<lanSwitch 'You pay £2 for Robin\'s mint lemonade.' '你付了 £2，买下罗宾的薄荷柠檬水。'>>
+  <</if>>
+  <<pass 15>><<wearProp 'lemonade'>><<deadwood-reblooms-taste>><<stress -6>><<trauma -1>><<lstress>><<ltrauma>><</deadwood-reblooms-taste>><<deadwood-reblooms-nutrition-meal-portion 'lemonade'>>
+  <<if Weather.bodyTemperature gte 36.5>>
+    <<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1, 36.5)>>
+  <</if>>
+  <br><br><<lanSwitch 'Robin crushes the mint against the glass.' '罗宾把薄荷压在杯壁上。'>><<deadwood-reblooms-taste>><<lanSwitch 'The drink is still sweet, but fresher than the old recipe.' '柠檬水依旧甜，却比旧配方清爽许多。'>><</deadwood-reblooms-taste>>
+  <<if maplebirch.get('MoreTransformations')?.Undead.active>><br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>><</if>>
+  <<deadwood-reblooms-robin-sale-event 'mint'>>
+<<else>>
+  <<lanSwitch 'Robin cannot serve that drink right now.' '罗宾现在没法卖这杯饮料。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the lemonade stand', '返回柠檬水摊'] "Robin's Lemonade">><</lanLink>>
+
+:: Deadwood Reblooms Robin Buy Chilled Fruit
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop_purchase_turn is State.turns>>
+  <<lanSwitch 'You’ve already been served.' '你已经拿到那份了。'>>
+<<elseif Time.season isnot 'winter' and getRobinLocation() is 'beach' and $Romance.robin.lemonade gte 2 and $money gte 300>>
+  <<set $Romance.robin.shop_purchase_turn to State.turns>>
+  <<if $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
+    <<set $daily.robin.freeDrink to 1>>
+    <<lanSwitch 'Robin refuses your coins this time. "I can spare one cup for you."' '罗宾这回不肯收钱。“给你留一杯，我还是做得到的。”'>>
+  <<else>>
+    <<money -300>><<deadwood-reblooms-robin-sale 3>>
+    <<lanSwitch 'You pay £3 for a cup of chilled fruit.' '你付了 £3，买了一杯冰镇水果。'>>
+  <</if>>
+  <<pass 15>><<deadwood-reblooms-taste>><<stress -6>><<trauma -1>><<lstress>><<ltrauma>><</deadwood-reblooms-taste>><<deadwood-reblooms-nutrition-meal-portion 'fruit_salad'>>
+  <<if Weather.bodyTemperature gte 36.5>>
+    <<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1, 36.5)>>
+  <</if>>
+  <br><br><<lanSwitch 'Robin cuts the fruit under the awning and adds a little lemonade syrup. The paper cup is cold against your fingers.' '罗宾在遮雨棚下切好水果，淋上一点柠檬糖浆。纸杯握在手里冰凉冰凉的。'>>
+  <<if maplebirch.get('MoreTransformations')?.Undead.active>><br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>><</if>>
+  <<deadwood-reblooms-robin-sale-event 'fruit'>>
+<<else>>
+  <<lanSwitch 'Robin cannot serve the fruit right now.' '罗宾现在没法卖冰镇水果。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the lemonade stand', '返回柠檬水摊'] "Robin's Lemonade">><</lanLink>>
+
+:: Deadwood Reblooms Robin Buy Spiced Cocoa
+<<set $outside to 1>><<set $location to 'park'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop_purchase_turn is State.turns>>
+  <<lanSwitch 'You’ve already been served.' '你已经拿到那份了。'>>
+<<elseif Time.season is 'winter' and getRobinLocation() is 'park' and $Romance.robin.chocolate gte 1 and $money gte 300>>
+  <<set $Romance.robin.shop_purchase_turn to State.turns>>
+  <<if $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
+    <<set $daily.robin.freeDrink to 1>>
+    <<lanSwitch 'Robin slides your coins back. "You have already done enough for me today."' '罗宾把钱推回来。“你今天已经帮我够多了。”'>>
+  <<else>>
+    <<money -300>><<deadwood-reblooms-robin-sale 3>>
+    <<lanSwitch 'You pay £3 for spiced cocoa.' '你付了 £3，买了一杯香料可可。'>>
+  <</if>>
+  <<pass 15>><<wearProp 'hot cocoa'>><<deadwood-reblooms-taste>><<stress -6>><<trauma -1>><<lstress>><<ltrauma>><</deadwood-reblooms-taste>><<deadwood-reblooms-nutrition-meal-portion 'hot_cocoa'>>
+  <<if Weather.bodyTemperature lte 39>>
+    <<set Weather.bodyTemperature to Weather.bodyTemperature + 1>>
+  <</if>>
+  <br><br><<lanSwitch 'Robin warms the milk beneath the insulated cover, then stirs in cocoa and a little cinnamon.' '罗宾在保温棚下热好牛奶，搅进可可粉和少许肉桂。'>>
+  <<if maplebirch.get('MoreTransformations')?.Undead.active>><br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>><</if>>
+  <<deadwood-reblooms-robin-sale-event 'cocoa'>>
+<<else>>
+  <<lanSwitch 'Robin cannot serve cocoa right now.' '罗宾现在没法卖可可。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the cocoa stand', '返回热巧克力摊'] 'Robin Chocolate'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Buy Cocoa Biscuit
+<<set $outside to 1>><<set $location to 'park'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop_purchase_turn is State.turns>>
+  <<lanSwitch 'You’ve already been served.' '你已经拿到那份了。'>>
+<<elseif Time.season is 'winter' and getRobinLocation() is 'park' and $Romance.robin.chocolate gte 2 and $money gte 400>>
+  <<set $Romance.robin.shop_purchase_turn to State.turns>>
+  <<if $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
+    <<set $daily.robin.freeDrink to 1>>
+    <<lanSwitch 'Robin gives you the biscuit and waves away your money. "This batch turned out well. Try it."' '罗宾把饼干递给你，摆手不收钱。“这一炉做得不错，你尝尝。”'>>
+  <<else>>
+    <<money -400>><<deadwood-reblooms-robin-sale 4>>
+    <<lanSwitch 'You pay £4 for a cocoa biscuit.' '你付了 £4，买下一块可可饼干。'>>
+  <</if>>
+  <<pass 15>><<deadwood-reblooms-taste>><<stress -6>><<trauma -1>><<lstress>><<ltrauma>><</deadwood-reblooms-taste>><<deadwood-reblooms-nutrition-meal-portion 'choc_chip_cookie'>>
+  <<lanSwitch 'Robin prises two biscuits apart. A string of melted chocolate stretches between them.' '罗宾掰开两块粘在一起的饼干，中间的巧克力还拉着丝。'>>
+  <<if maplebirch.get('MoreTransformations')?.Undead.active>><br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>><</if>>
+  <<deadwood-reblooms-robin-sale-event 'biscuit'>>
+<<else>>
+  <<lanSwitch 'Robin cannot sell that biscuit right now.' '罗宾现在没法卖这块饼干。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the cocoa stand', '返回热巧克力摊'] 'Robin Chocolate'>><</lanLink>>

@@ -4,9 +4,9 @@ Invite Robin to join the temple, share trials, work, and prayer, or work toward 
 
 You need to be an initiate, monk, or nun, suitably dressed and below max stress. Robin needs **<span class="gold">100+ love, trauma below 80</span>**, and good health. When Robin is free in the room (or at home after moving in), choose **Ask Robin about the temple**.
 
-1. **Booking**: Go with Robin to ask Jordan during daylight and book the trial **2 days ahead**.
+1. **Booking**: Ask Jordan together during daylight. Allow two days to prepare, then meet on the first morning without school.
 2. **Preparation**: Prepare from home **<span class="blue">17:00–19:15</span>** once daily, or give Robin a **holy or stone pendant** you are wearing.
-3. **Trial**: Attend in the quarters or accompany from home (**<span class="blue">06:00–08:00 on school days, 06:00–18:00 without school</span>**). <span class="purple">Intact first virginity</span> passes outright; otherwise a fire trial follows. If it fails, comfort Robin and retry after **<span class="red">7 days</span>**.
+3. **Trial**: Leave home together at **7:00–7:59**, or meet in the temple quarters at **8:00–8:30**. If you miss it, arrange another morning at home. Your preparation carries over. After a failed trial, comfort Robin and wait **7 days** to rebook.
 
 Once Robin joins, talk at the long table in the shared quarters and use the changing area. Passing the Trial of Anguish makes Robin a monk or nun with a bunk.
 

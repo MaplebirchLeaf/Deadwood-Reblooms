@@ -39,10 +39,6 @@ const destinations = {
     ['Farm Upgrades', 'Farm upgrades and accounts', '农场工程与账目', true],
     ['Remy Estate', 'Remy’s estate', '雷米庄园']
   ],
-  Romance: [
-    ['Robin Shop', 'Cliff Street Drinks Shop', '峭壁街饮品店'],
-    ['Sirris Estate Gate', 'Sirris’s house', '西里斯家']
-  ],
   Resolve: [
     ['Ocean Breeze', 'Ocean Breeze', '海风咖啡馆', true],
     ['Canteen', 'School canteen', '学校食堂', true]
@@ -62,7 +58,7 @@ const views = [
   ['statistics', 'Show mod statistics', '查看模组统计']
 ] as const;
 
-type Sample = readonly [id: string, english: string, chinese: string, ...modules: (keyof typeof destinations | 'Equipment' | 'Temple')[]];
+type Sample = readonly [id: string, english: string, chinese: string, ...modules: (keyof typeof destinations | 'Equipment' | 'Temple' | 'Romance')[]];
 const samples: readonly Sample[] = [
   ['food', 'Give food samples', '添加食物样品', 'Resolve'],
   ['equipment', 'Give equipment samples', '添加装备样品', 'Equipment'],
@@ -108,9 +104,21 @@ const samples: readonly Sample[] = [
   ['gym-partner', 'Gym: train with Whitney', '健身房·与惠特尼同练', 'LifeSimulation'],
   ['temple-archive', 'Temple: the scriptorium records', '神殿·抄写室查档', 'Temple'],
   ['temple-witness', 'Temple: the spear of Virgo', '神殿·为维戈之矛作证', 'Temple'],
+  ['offshore-catch', 'Liner: a small catch with animal traits', '邮轮·转化后钓到小鱼', 'Transport'],
   ['road-test', 'Driving school: road test', '驾校·汽车路考', 'Transport'],
   ['moor-bike', 'Transport: off-road motorcycle', '交通·越野摩托', 'Transport'],
+  ['robin-stall', 'Robin: after helping with the lemonade stand', '罗宾·帮过柠檬水摊后', 'Romance'],
+  ['robin-permit', 'Robin: town hall after school', '罗宾·放学后办证', 'Romance'],
+  ['robin-tutor', 'Robin: an evening lesson', '罗宾·放学后做家教', 'Romance'],
+  ['robin-shift', "Robin's shop: work together", '罗宾饮品店·一起看店', 'Romance'],
   ['robin-shop', "Robin's shop: restocking", '罗宾饮品店·补货', 'Romance'],
+  ['robin-temple', 'Robin: talk about the temple', '罗宾·谈谈神殿', 'Romance', 'Temple'],
+  ['robin-trial', 'Robin: morning of the trial', '罗宾·试炼当天', 'Romance', 'Temple'],
+  ['robin-rebook', 'Robin: missed the trial', '罗宾·错过试炼后改约', 'Romance', 'Temple'],
+  ['choir-practice', 'Choir: rehearse with Robin', '唱诗班·和罗宾合练', 'Temple', 'Romance'],
+  ['choir-mass', 'Choir: Sunday mass with Robin', '唱诗班·周日弥撒', 'Temple', 'Romance'],
+  ['kylar-manor', 'Kylar: evening at the manor', '凯拉尔·庄园的傍晚', 'Romance'],
+  ['kylar-garden', 'Kylar: morning in the garden', '凯拉尔·清晨的花园', 'Romance'],
   ['sydney-visit', "Sydney's visit: before midnight", '悉尼家访·午夜前', 'Romance'],
   ['sydney-late', "Sydney's visit: after midnight", '悉尼家访·午夜后', 'Romance'],
   ['coin-cave', 'Island: coin cavern discovered', '海岛·藏金石窟', 'MoreTransformations'],

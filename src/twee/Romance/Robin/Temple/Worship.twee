@@ -76,7 +76,7 @@
       day: Time.days,
       robin: _mass_ready and maplebirch.get('Romance').robin.temple.member and maplebirch.get('Romance').robin.temple.available
         and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and getRobinLocation() is 'temple',
-      sydney: _mass_ready and $sydneySeen?.includes('mass') and C.npc.Sydney.init is 1
+      sydney: _mass_ready and !!$sydneySeen?.includes('mass') and C.npc.Sydney.init is 1
         and !['prison', 'dungeon'].includes(C.npc.Sydney.state) and $daily.sydney?.punish isnot 1 and _sydney_location is 'temple',
       replied: $Romance.robin.temple.mass.day is Time.days and $Romance.robin.temple.mass.replied
     }>>
@@ -118,6 +118,15 @@
           <<npcincr Robin love 1>>
         <</if>>
       <</linkreplace>><<glove 'Robin'>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-choir-link'>>
+  <<if maplebirch.get('Romance').robin.temple.canPractiseChoir>>
+    <<deadwood-reblooms-robin-temple-prayer-time 30>>
+    <<if _robinPrayerTime>>
+      <<icon 'temple/choir.png'>><<lanLink ['Practise with Robin (0:30)', '和罗宾合练 (0:30)'] 'Deadwood Reblooms Robin Temple Choir Practice'>><<set $phase to 'prayer'>><</lanLink>><<deadwood-reblooms-singing-gain>><<glove 'Robin'>><<gconviction 'Robin'>><<lstress>><br>
     <</if>>
   <</if>>
 <</widget>>
@@ -227,16 +236,11 @@
   <<if $Romance.robin.temple.donation_day isnot Time.days>>
     <<skinicon 'give'>><<lanLink ['Make a donation with Robin', '和罗宾一起为神殿捐赠'] 'Deadwood Reblooms Robin Temple Donation'>><</lanLink>><br>
   <</if>>
-  <<deadwood-reblooms-robin-temple-prayer-time 15>>
-  <<if _robinPrayerTime and maplebirch.get('Romance').robin.temple.canJoinChoir
-    and maplebirch.get('Romance').robin.temple.jordanAvailable>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<if _robinWork and maplebirch.get('Romance').robin.temple.canPray and maplebirch.get('Romance').robin.temple.canJoinChoir(15)>>
     <<icon 'temple/hymnbook.png'>><<lanLink ['Invite Robin to join the choir (0:15)', '邀请罗宾加入唱诗班 (0:15)'] 'Deadwood Reblooms Robin Temple Choir Join'>><<set $phase to 'prayer'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><br>
   <</if>>
-  <<deadwood-reblooms-robin-temple-prayer-time 30>>
-  <<if _robinPrayerTime and maplebirch.get('Romance').robin.temple.canPractiseChoir
-    and !$worn.face.type.includes('gag')>>
-    <<icon 'temple/choir.png'>><<lanLink ['Practise choir hymns with Robin (0:30)', '和罗宾练习唱诗班圣歌 (0:30)'] 'Deadwood Reblooms Robin Temple Choir Practice'>><<set $phase to 'prayer'>><</lanLink>><<deadwood-reblooms-singing-gain>><<glove 'Robin'>><<gconviction 'Robin'>><<lstress>><br>
-  <</if>>
+  <<deadwood-reblooms-robin-choir-link>>
   <<if $Romance.robin.temple.transformation_day isnot Time.days>>
     <<set $Romance.robin.temple.transformation_count to 0>>
   <</if>>
@@ -923,18 +927,13 @@
 :: Deadwood Reblooms Robin Temple Choir Join
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<set _choirJoinSource to $phase is 'quarters' ? 'quarters' : 'prayer'>>
-<<set _choirJoinReady to maplebirch.get('Romance')?.robin.temple?.canJoinChoir
-  and maplebirch.get('Romance').robin.temple.jordanAvailable
-  and getRobinLocation() is 'temple'
-  and !$Romance.robin.temple.punish
+<<set _choirJoinReady to maplebirch.get('Romance')?.robin.temple.canJoinChoir(15)
   and $exposed lte 0 and $stress lt $stressmax
   and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
   and !$replayScene and !$statFreeze>>
 <<if _choirJoinReady>>
-  <<run maplebirch.get('Romance').robin.temple.visit(15)>>
   <<pass 15>>
-  <<if maplebirch.get('Romance')?.robin.temple?.canJoinChoir
-    and !$Romance.robin.temple.punish
+  <<if maplebirch.get('Romance')?.robin.temple.canJoinChoir(0)
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
     and !$replayScene and !$statFreeze and $stress lt $stressmax>>
     <<set $Romance.robin.temple.choir to true>>
@@ -942,13 +941,13 @@
     <<set maplebirch.get('Romance').robin.temple.faith += 2>>
     <<language>>
       <<option 'EN'>>
-        You ask Robin whether <<he>> would like to join the temple choir with you. Robin hesitates for a moment, glancing towards the choir loft. "I know some of the hymns, though I still worry about missing a note," <<he>> says. When you offer to stand beside <<him>>, <<his>> shoulders relax and <<he>> nods.
+        "With you? I’d like that." Robin hums the first few notes of a hymn. A pair of footsteps echoes down the aisle. <<He>> falls silent. "You’ll stand next to me, won’t you? If I lose my place, just give me a nudge."
         <br><br>
-        You bring <<him>> to Jordan near the altar. Jordan listens patiently while Robin hums a short line from the hymnbook, then gives a quiet nod of approval. <<nnpc_He 'Jordan'>> hands Robin a spare hymnbook and welcomes <<him>> into the choir, reminding both of you to be punctual for Sunday service.
+        You find Jordan by the altar. "Let’s have the rest of it, then." Robin looks at you. You nudge <<him>>. By the end of the verse, Jordan has found <<him>> a hymnbook. "Sunday, before mass. I’ll want the two of you here early."
       <<option 'CN'>>
-        你问罗宾愿不愿意和你一起加入神殿唱诗班。罗宾顿了一下，朝唱诗席的方向看了一眼。“有几首圣歌我听熟了，只是怕自己会唱错音。”<<he>>说。你告诉<<him>>可以站在你身边，<<he>>才松了口气，点点头答应下来。
+        “跟你一起唱？好呀。”罗宾哼了几句圣歌。过道里响起脚步声，<<he>>立刻住了口。“到时候你站我旁边，好不好？我要是跟丢了，你就碰我一下。”
         <br><br>
-        你带<<him>>去祭坛旁见约旦。约旦安静听完罗宾照着诗集哼出的一小段旋律，随后微微颔首。<<nnpc_He 'Jordan'>>递给罗宾一本备用的赞美诗集，欢迎<<him>>加入唱诗班，也叮嘱你们周日弥撒要准时到席。
+        你们在祭坛旁找到了约旦。“怎么不往下唱了？”罗宾扭头看你。你用胳膊肘轻轻碰了碰<<him>>。一节唱完，约旦已经替<<him>>找了本赞美诗集。“周日弥撒前，你们俩早点来。”
     <</language>>
     <br><br><<gglove 'Robin'>><<gconviction 'Robin'>>
   <<else>>
@@ -990,22 +989,18 @@
     and !$worn.face.type.includes('gag')>>
 <</if>>
 <<if _choirPracticeReady>>
+  <<set _choir_started to Time.date.timeStamp>>
   <<if _choirPracticeSource is 'prayer'>>
     <<run maplebirch.get('Romance').robin.temple.visit(30)>>
   <</if>>
   <<pass 30>>
   <<if maplebirch.get('Romance')?.robin.temple?.canPractiseChoir
-    and Time.days is _choirPracticeDay
+    and Time.days is _choirPracticeDay and Time.date.timeStamp gte _choir_started + 1800
     and !$worn.face.type.includes('gag')
     and !$Romance.robin.temple.punish
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
     and !$replayScene and !$statFreeze and $stress lt $stressmax>>
-    <<set $Romance.robin.temple.choir_practice_day to Time.days>>
-    <<if $Temple?.choir and $Temple.choir.practice_day isnot Time.days>>
-      <<set $Temple.choir.practice_day to Time.days>>
-      <<set $Temple.choir.practices += 1>>
-      <<if !$Temple.choir.exercise>><<set $Temple.choir.exercise to 'choir'>><</if>>
-    <</if>>
+    <<run maplebirch.get('Temple').choir.rehearse('choir')>>
     <<deadwood-reblooms-singing-skill 15>>
     <<npcincr Robin love 1>>
     <<set maplebirch.get('Romance').robin.temple.faith += 2>>
@@ -1014,16 +1009,16 @@
     <<if _choirPracticeSource is 'bunk'>>
       <<language>>
         <<option 'EN'>>
-          You sit beside Robin on the bunk and open the hymnbook between you. Keeping your voices low so the other initiates can sleep, you trade the opening lines for Sunday's service until the breathing points feel natural. By the time you close the book, Robin's shoulders have eased and <<he>> gives you a quiet smile.
+          Robin shuffles over to make room for you on the bunk. "From here," <<he>> whispers, pointing halfway down the page. You sing under your breath. A bunk creaks nearby, and you both go quiet until the snoring starts again.
         <<option 'CN'>>
-          你在床边坐下，和罗宾把赞美诗集摊在两人之间。为了不吵醒其他休息的见习教徒，你们一直压低声音，把周日弥撒要唱的段落反复顺了几遍，直到换气的位置自然记熟。合上书时，罗宾放松了肩膀，朝你轻轻笑了笑。
+          罗宾往床里挪了挪，指着半页往下的地方。“从这儿开始。”你们压低嗓子唱起来。旁边的床板吱呀一响，你们赶紧住了口。等鼾声又响起来，罗宾才点了点下一行。
       <</language>>
     <<else>>
       <<language>>
         <<option 'EN'>>
-          You and Robin share a hymnbook on the bench, taking turns on the melody and the harmony. Whenever one of you wavers on a higher phrase, the other holds the note steady until both voices settle together. By the end of the half hour, the final verse flows cleanly from start to finish.
+          You both take a breath. Neither of you sings. "I thought you were doing the high bit," Robin whispers. You thought <<he>> was. Robin starts to giggle, and you miss your cue again. The third time, <<he>> nudges you with <<his>> elbow and you come in together.
         <<option 'CN'>>
-          你和罗宾共看一本赞美诗集，在长椅上轮流练着主旋律与和声。每当高音那一句有些晃动，另一人就先稳住音准，等两道声音重新合到一起。半小时过去，最后一段已经能从头到尾顺畅唱完。
+          你们一起吸了口气。谁也没唱。“我还以为高的那句归你呢。”罗宾小声说。你还以为归<<him>>呢。罗宾噗嗤一笑，这下又没赶上。第三回，<<he>>拿胳膊肘碰了碰你，你们总算一齐唱出了声。
       <</language>>
     <</if>>
     <br><br><<deadwood-reblooms-singing-gain>><<glove 'Robin'>><<gconviction 'Robin'>><<lstress>>
@@ -1034,7 +1029,9 @@
     <</language>>
   <</if>>
 <<else>>
-  <<if $worn.face.type.includes('gag')>>
+  <<if $Temple?.choir.practice_day is Time.days>>
+    <<lanSwitch 'You’ve already practised today.' '你今天已经练过了。'>>
+  <<elseif $worn.face.type.includes('gag')>>
     <<language>>
       <<option 'EN'>>You cannot sing with your mouth covered.
       <<option 'CN'>>嘴被堵着，你没法开口唱歌。

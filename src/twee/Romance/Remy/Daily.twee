@@ -4,9 +4,9 @@
   <<npc Remy>><<person1>>
   <<language>>
     <<option 'EN'>>
-      The next group is still gathering their helmets. Remy puts a pencil across the register. "What did you have in mind?"
+      "You've got until that lot find helmets that fit." Remy lays a pencil across the register. "Well?"
     <<option 'CN'>>
-      下一批学员还在拿头盔。雷米把铅笔横放在登记簿上。“你想做什么？”
+      “等那帮人挑好头盔，我就得走了。”雷米把铅笔往登记簿上一搁。“说吧。”
   <</language>><br><br>
   <<if maplebirch.get('Finance')>><<deadwood-reblooms-rural-invite 'Remy'>><</if>>
   <<set _remy_daily_state to _remy.state>>
@@ -28,9 +28,9 @@
 <<else>>
   <<language>>
     <<option 'EN'>>
-      The break is over. You can arrange another visit when there is time between lessons.
+      A whistle blows out in the yard. The next lesson's begun.
     <<option 'CN'>>
-      课间休息已经结束。下次课程之间有空时，可以再来相处。
+      院子里响起一声哨子。下一堂课开始了。
   <</language>>
 <</if>>
 <<deadwood-reblooms-remy-evening-plan>>
@@ -57,7 +57,8 @@
       and $_daily_remy.available and Time.days is $_daily_day and Time.date.timeStamp gte $_daily_end
       and !$frozenValues and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<if $_daily_action isnot 'relationship' or !$_daily_state.ended>><<npcincr Remy love 1>><</if>>
-    <<if $_daily_action is 'rest'>><<stress -4>><<tiredness -20>><</if>>
+    <<if $_daily_action is 'rest'>><<stress -4>><<tiredness -20>>
+    <<elseif $_daily_action is 'tack'>><<earnFeat 'Deadwood Reblooms Remy Tack'>><</if>>
     <<replace '#deadwood-reblooms-remy-daily'>><<deadwood-reblooms-remy-daily-response $_daily_action>><</replace>>
   <<elseif $passage is 'Deadwood Reblooms Remy Daily' and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced and !$nextPassage and !$nextPassageCheck>>
     <<replace '#deadwood-reblooms-remy-daily'>><<lanSwitch 'The break is over. Remy returns to the lessons.' '课间休息结束了。雷米回去照看课程。'>><</replace>>
@@ -129,11 +130,11 @@
         <<option 'EN'>>
           You sit beside the office window. <<if Weather.precipitation is 'rain'>>Rain drums on the sill. A muddy pupil stops outside and thinks better of bringing their boots indoors. Remy points them towards the scraper.<<elseif Time.season is 'winter'>>The glass has misted over. Remy clears a circle with <<his>> glove to check the track, then turns back to you.<<else>>Someone drops a bucket in the yard. Remy listens for a moment, then leaves the worker to pick it up.<</if>>
           <br><br>
-          <<if _remy.stage is 'close'>>"You can stop watching the clock. That's my job." <<He>> leaves the pencil down until a knock finally calls <<him>> away.<<elseif _remy.stage is 'former'>>You talk about the yard rather than the evenings you used to spend together. Remy lets the silences stand.<<else>>"A quiet visitor. That makes a change." You ask whether <<he>> would prefer another complaint about the horses. "Not particularly."<</if>>
+          <<if _remy.stage is 'close'>>"If you keep looking at that clock I'll put you to work." <<He>> sets the pencil aside. It takes two knocks at the door to get <<him>> out of the chair.<<elseif _remy.stage is 'former'>>For a while you talk about the horses. When you run out of horses, Remy goes back to the register.<<else>>"A whole visit without a complaint. How refreshing." You offer to make one. "Don't."<</if>>
         <<option 'CN'>>
           你坐在办公室窗边。<<if Weather.precipitation is 'rain'>>雨点敲着窗台。一名满身泥的学员停在门外，没有把靴子带进屋。雷米指了指刮泥的地方。<<elseif Time.season is 'winter'>>玻璃上起了一层雾。雷米用手套擦出一个圈，看看跑道，再转回你这里。<<else>>有人在庭院里弄翻了桶。雷米听了一会儿，把捡拾的事留给工人。<</if>>
           <br><br>
-          <<if _remy.stage is 'close'>>“你可以不盯着钟。那是我的活。”<<He>>没再拿起铅笔，直到敲门声终于把<<him>>叫走。<<elseif _remy.stage is 'former'>>你们谈着庭院里的事，没有提起从前一起度过的晚上。雷米任由话间的沉默留着。<<else>>“安静的客人。倒挺难得。”你问难道<<he>>更想再听人抱怨马吗。“倒也没有。”<</if>>
+          <<if _remy.stage is 'close'>>“再盯着钟看，我可要给你派活了。”<<He>>搁下了铅笔。直到门外的人敲了第二遍门，<<he>>才起身。<<elseif _remy.stage is 'former'>>你们聊了会儿马。等把马厩里的马挨个聊了个遍，雷米又翻开了登记簿。<<else>>“难得有人来我这儿坐了半天，一句牢骚也没发。”你说现在补上也来得及。“免了。”<</if>>
       <</language>>
       <<lstress>><<ltiredness>>
     <<case 'tack'>>
@@ -150,13 +151,13 @@
     <<case 'rota'>>
       <<language>>
         <<option 'EN'>>
-          Remy turns the timetable towards you. There is an empty space between two group lessons. <<if $maths gte 400>>You compare the numbers of riders and horses and point out that the apparent gap includes a change of tack. Remy moves an entry instead of filling it. "That's why I leave margins."<<else>>You suggest filling the gap. Remy asks which horses will be ready. When you look again, the break no longer seems so empty.<</if>>
+          Remy slides the timetable across the desk. There's a gap between two group lessons. <<if $maths gte 400>>You count the horses twice. "You'll need the same ones for both lessons. Who's going to change all those saddles in time?" Remy rubs out the start of the second lesson. "You, if you keep volunteering."<<else>>You suggest fitting in a private lesson. "On which horse?" You run a finger down the list again.<</if>>
           <br><br>
-          <<if _remy.stage is 'close'>>At the edge of the page, <<he>> leaves another gap. "That one is for us. Tell me before I put somebody else in it."<<elseif _remy.state.romance>>"Ask before turning up," <<he>> says. "It's easier to make time while the page is still blank."<<else>>Remy folds the timetable and returns it to the register. "You can see why I don't promise an afternoon at a moment's notice."<</if>>
+          <<if _remy.stage is 'close'>>You point to another gap. "What about this one?" <<He>> takes the pencil out of your hand. "I thought you might like to see me."<<elseif _remy.state.romance>>"If you want an afternoon with me," <<he>> says, "ask before I fill this in."<<else>>Remy folds the timetable away. "And people wonder why I want a little notice."<</if>>
         <<option 'CN'>>
-          雷米把时间表转向你。两节团体课之间留着一处空白。<<if $maths gte 400>>你对照学员和马的数量，指出这段看似空着的时间还得换马具。雷米挪动了一项，没有把空白填满。“所以才要留余地。”<<else>>你提议把空档填上。雷米问哪几匹马到时能准备好。你再看一遍，才发现这段休息没那么空。<</if>>
+          雷米把课表推到你面前。两堂团体课之间空了一格。<<if $maths gte 400>>你把马数了两遍。“两堂课用的都是这几匹马。谁来得及换这么多副鞍子？”雷米擦掉第二堂课的开课时间。“你要是这么热心，下回就你来。”<<else>>你说这里还能排一节私教课。“骑哪匹？”你顺着名单又找了一遍。<</if>>
           <br><br>
-          <<if _remy.stage is 'close'>>在纸页边上，<<he>>又留了一处空档。“这个留给我们。别等我填了别人，再来告诉我。”<<elseif _remy.state.romance>>“过来之前，先问问。”<<he>>说。“纸上还空着时，比较容易腾出时间。”<<else>>雷米折好时间表，放回登记簿。“现在你该知道，为什么我不能让人临时叫走一下午了。”<</if>>
+          <<if _remy.stage is 'close'>>你又指了个空格。“这儿呢？”<<He>>从你手里抽走铅笔。“我还以为你想见我呢。”<<elseif _remy.state.romance>>“想让我空出一个下午陪你，”<<he>>说，“趁我还没排完课，早点开口。”<<else>>雷米收起课表。“现在知道我为什么要人提前打招呼了吧？”<</if>>
       <</language>>
     <<case 'relationship'>>
       <<if _remy.state.ended>>

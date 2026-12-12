@@ -1,3 +1,4 @@
+import Random from '../../DeadwoodReblooms/Random';
 import Wren from '../../Romance/Wren';
 import type { Property } from './Catalog';
 import type { LocalizedText } from '../../DeadwoodReblooms/Dialogue';
@@ -236,6 +237,30 @@ export default class Residents {
 
   public night({ id, night }: ResidentProfile): NightDialogue {
     return night.uneasy && this.guarded(id) ? night.uneasy : night;
+  }
+
+  public canBathe(id: string): boolean {
+    return (
+      this.estate.life.available &&
+      !window.pcAreArmsBound('any') &&
+      !this.guarded(id) &&
+      this.stage(id) >= 2 &&
+      this.estate.life.free(id, 20) &&
+      this.estate.canIntimate(id, this.estate.current?.id, 'bath')
+    );
+  }
+
+  public get robinBath(): 'quiet' | 'late' | 'shy' | 'fractions' | 'close' {
+    if (C.npc.Robin.trauma >= 10) return 'quiet';
+    if (Time.hour >= 23 || Time.hour < 6) return 'late';
+    if ((this.estate.state.life.bonds.Robin ?? 0) < 5 || C.npc.Robin.love < 60) return 'shy';
+    const robin = this.core.get('Romance')?.robin;
+    if (Time.hour >= 19 && robin?.tutoring.taught && robin.state.tutor_subject === 0) {
+      // 同一次入浴读档不重抽，也不推进玩法随机序列。
+      const seed = Random.hash(`bath:${this.core.SugarCube.State.prng.seed}:${Time.date.timeStamp}`);
+      if (Random.current.visual(seed) < 0.02) return 'fractions';
+    }
+    return 'close';
   }
 
   public canFlirt(id: string): boolean {

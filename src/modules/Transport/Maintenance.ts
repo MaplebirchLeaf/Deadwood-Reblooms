@@ -5,7 +5,7 @@ export default class Maintenance {
 
   public settle(day = Math.floor(Time.days)): void {
     if (V.replayScene || V.statFreeze) return;
-    const bank = this.transport.core.get('Finance')?.state.bank;
+    const finance = this.transport.core.get('Finance');
     for (const vehicle of this.transport.state.vehicles) {
       const model = this.transport.catalog.model(vehicle.model);
       if (!model) continue;
@@ -14,15 +14,13 @@ export default class Maintenance {
       if (!weeks) continue;
       vehicle.upkeep_day += weeks * 7;
       vehicle.arrears = (vehicle.arrears ?? 0) + weeks * model.weekly_upkeep;
-      const payment = bank?.opened ? Math.clamp(bank.balance, 0, vehicle.arrears) : 0;
-      if (bank) bank.balance -= payment;
-      vehicle.arrears -= payment;
+      if (finance?.state.bank.opened) vehicle.arrears -= finance.collectBankPennies(vehicle.arrears, day);
     }
   }
 
   public pay(method: 'cash' | 'bank' = 'bank'): boolean {
     const vehicle = this.transport.vehicle;
-    const bank = this.transport.core.get('Finance')?.state.bank;
+    const finance = this.transport.core.get('Finance');
     if (
       !['Deadwood Reblooms Transport Menu', 'Deadwood Reblooms Transport Sell'].includes(this.transport.core.passage.title) ||
       (this.transport.core.passage.title === 'Deadwood Reblooms Transport Sell' && !this.transport.shop.dealerOpen) ||
@@ -36,7 +34,7 @@ export default class Maintenance {
     if (method === 'cash') {
       if (V.money < amount) return false;
       V.money -= amount;
-    } else if (method === 'bank' && bank?.opened && bank.balance >= amount) bank.balance -= amount;
+    } else if (method === 'bank' && finance?.state.bank.opened && finance.availableBank >= amount) finance.state.bank.balance -= amount;
     else return false;
     vehicle.arrears = 0;
     return true;

@@ -37,7 +37,8 @@ class Promiscuity {
       const name = V.npc?.[V.npcrow?.indexOf(Number(index))] ?? npc.fullDescription;
       return name?.trim() && V.settings.transformAnimalEnabled && this.breakthroughs.core.npc.Transformation.level(name, 'fox') > 0 ? ['promiscuity', 'deviancy'] : ['promiscuity'];
     }
-    if (V.enemytype !== 'beast') return [];
+    // 缺少原版分物种开关时不增加选项，保留原版行动菜单。
+    if (V.enemytype !== 'beast' || typeof window.beastSexEnabledForType !== 'function') return [];
     // 原版生成兽人后会改写物种名称，设置仍按基础物种保存。
     const type = npc.type.replace(/(?:boy|girl)$/, '');
     const settingType = ({ bull: 'cow', centaur: 'horse', harpy: 'hawk', creature: 'wolf' } as Record<string, string>)[type] ?? type;

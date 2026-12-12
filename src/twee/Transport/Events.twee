@@ -467,71 +467,45 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-road-scene'>>
-  <<set $_road_scene to $Transport.trip.scene ?? 0>>
-  <<capture $_road_scene>><<language>>
-    <<option 'EN'>>
-      <<if [$Transport.trip.from, $Transport.trip.to].includes('farmland')>>
-        <<switch $_road_scene>>
-          <<case 0>>A lorry loaded with crates passes on the other side. Beyond it, rows of crops run down towards a hedgerow.
-          <<case 1>>A tractor waits at a field entrance. You give it room as it turns onto the road, leaving clods of mud behind its tyres.
-          <<case 2>>The hedges rise above the road for a stretch, then fall away to reveal the fields. A farm gate rattles as you pass.
-        <</switch>>
-      <<elseif $Transport.trip.to.startsWith('forest:')>>
-        <<switch $_road_scene>>
-          <<case 0>>A bird bursts from a bush beside the path. You steady the handlebars as it vanishes between the trunks.
-          <<case 1>>Fallen leaves hide a shallow rut. You ease over it, feeling the bump through the saddle.
-          <<case 2>>The trees close over the path. For a while, the tyres and your breathing are the only sounds nearby.
-        <</switch>>
-      <<elseif $Transport.trip.to.startsWith('moor:')>>
-        The track bends around a patch of dark, wet ground. You follow the older wheel marks where the earth is firmer.
-      <<elseif ['cliff', 'starfish'].includes($Transport.trip.to)>>
-        <<if Time.dayState is 'night'>>The seafront lights pass one by one. Between the buildings, the sea is a dark gap beyond the railings.
-        <<else>>A gap between the buildings reveals the sea. A gull rides the wind above the promenade, keeping pace with you for a moment.<</if>>
-      <<elseif [$Transport.trip.from, $Transport.trip.to].includes('harvest')>>
-        <<switch $_road_scene>>
-          <<case 0>>A delivery lorry takes a wide turn across the junction. You wait for its trailer to clear before moving on.
-          <<case 1>>A worker wheels a stack of produce crates towards a waiting van. You slow as the trolley bumps over the kerb.
-          <<case 2>>Two lorries squeeze past each other. You keep back from their mirrors until the road opens again.
-        <</switch>>
-      <<else>>
-        <<switch $_road_scene>>
-          <<case 0>>A delivery van has stopped beside the kerb. Its driver waves you past while carrying a stack of boxes towards a doorway.
-          <<case 1>>Cones narrow one lane. You leave space for the traffic coming the other way, then pass the repair crew.
-          <<case 2>>A pedestrian hesitates at a crossing. You slow down, and they give you a small nod before crossing.
-        <</switch>>
-      <</if>>
-    <<option 'CN'>>
-      <<if [$Transport.trip.from, $Transport.trip.to].includes('farmland')>>
-        <<switch $_road_scene>>
-          <<case 0>>一辆装着货箱的卡车从对面驶过。车身后，一排排作物延伸到田边的树篱。
-          <<case 1>>田地入口停着一辆拖拉机。你让出位置，等它拐上公路。轮胎在身后留下几块泥土。
-          <<case 2>>有一段路的两旁都是高高的树篱，接着田野又露了出来。经过农场大门时，门闩被风吹得轻响。
-        <</switch>>
-      <<elseif $Transport.trip.to.startsWith('forest:')>>
-        <<switch $_road_scene>>
-          <<case 0>>路旁的灌木里突然飞出一只鸟。你稳住车把，看着它消失在树干之间。
-          <<case 1>>落叶遮住了一道浅沟。你放慢速度越过去，坐垫还是颠了一下。
-          <<case 2>>树冠在小径上方合拢。有一阵，附近只听得见车轮和你的呼吸声。
-        <</switch>>
-      <<elseif $Transport.trip.to.startsWith('moor:')>>
-        车辙绕过一片发黑的湿地。你沿着旧轮印走，挑着较硬的地面前进。
-      <<elseif ['cliff', 'starfish'].includes($Transport.trip.to)>>
-        <<if Time.dayState is 'night'>>海滨的灯一盏盏从身边过去。楼房之间，栏杆外的海面只剩下一片深黑。
-        <<else>>楼房间的空隙露出海面。一只海鸥乘着风掠过栈道，在你身旁跟了一小段。<</if>>
-      <<elseif [$Transport.trip.from, $Transport.trip.to].includes('harvest')>>
-        <<switch $_road_scene>>
-          <<case 0>>一辆送货卡车在路口拐了个大弯。你等拖车尾部完全过去，才继续前进。
-          <<case 1>>工人推着一摞农产品货箱走向面包车。小推车颠下路缘，你也跟着放慢了速度。
-          <<case 2>>两辆卡车贴着身挤过去。你避开它们伸出的后视镜，等道路重新腾出空位。
-        <</switch>>
-      <<else>>
-        <<switch $_road_scene>>
-          <<case 0>>一辆送货面包车停在路边。司机抱着一摞纸箱走向店门，腾出一只手示意你先走。
-          <<case 1>>锥桶围窄了一条车道。你给对面的车辆留出位置，随后从维修工人身旁驶过。
-          <<case 2>>有人在人行横道旁犹豫着。你放慢速度，对方朝你点点头，走过了马路。
-        <</switch>>
-      <</if>>
-  <</language>><</capture>>
+  <<set _road_trip to $Transport.trip>>
+  <<if _road_trip.event?.point>><<exit>><</if>>
+  <<if Weather.isSnow>>
+    <<lanSwitch 'You take it slowly on the snow.' '路面积雪，你放慢了速度。'>>
+  <<elseif Weather.precipitation is 'rain'>>
+    <<lanSwitch 'You slow down for a flooded bend.' '弯道上积了水，你放慢了速度。'>>
+  <<elseif [_road_trip.from, _road_trip.to].includes('farmland')>>
+    <<switch _road_trip.scene>>
+      <<case 0>><<lanSwitch 'A lorry laden with crates passes you on its way into town.' '一辆满载货箱的卡车往镇上开去。'>>
+      <<case 1>><<lanSwitch 'You let a tractor pull out of a field.' '你停下来，让一辆拖拉机先从田里开出来。'>>
+      <<case 2>><<lanSwitch 'You catch a glimpse of the farmhouse through a gap in the hedge.' '透过树篱的缺口，你瞥见了农舍。'>>
+    <</switch>>
+  <<elseif _road_trip.to.startsWith('forest:')>>
+    <<switch _road_trip.scene>>
+      <<case 0>><<lanSwitch 'A bird flies out of the bushes right in front of you.' '一只鸟从灌木里飞出来，差点撞上你。'>>
+      <<case 1>><<lanSwitch 'You hit a rut hidden under the leaves.' '车轮陷进落叶下的浅沟，颠了一下。'>>
+      <<case 2>><<lanSwitch 'You duck under a low branch.' '你低头避开一根树枝。'>>
+    <</switch>>
+  <<elseif _road_trip.to.startsWith('moor:')>>
+    <<lanSwitch 'You follow the tyre tracks round a patch of bog.' '你沿着车辙绕过一片泥沼。'>>
+  <<elseif ['cliff', 'starfish'].includes(_road_trip.to)>>
+    <<if Time.dayState is 'night'>>
+      <<lanSwitch 'The lights along the promenade come into view.' '你看见了海滨步道上的灯。'>>
+    <<else>>
+      <<lanSwitch 'For a stretch, a gull keeps pace with you.' '一只海鸥跟着你飞了一段路。'>>
+    <</if>>
+  <<elseif [_road_trip.from, _road_trip.to].includes('harvest')>>
+    <<switch _road_trip.scene>>
+      <<case 0>><<lanSwitch 'A turning lorry holds up the junction.' '一辆卡车在路口转弯，堵住了整条街。'>>
+      <<case 1>><<lanSwitch 'You stop to let a worker wheel a stack of crates across the road.' '你让推着一车货箱的工人先过了马路。'>>
+      <<case 2>><<lanSwitch 'You pass a queue of vans outside the warehouse.' '仓库门口等着卸货的车排成了长队。'>>
+    <</switch>>
+  <<else>>
+    <<switch _road_trip.scene>>
+      <<case 0>><<lanSwitch 'A delivery driver waves you past.' '送货司机招手让你先过。'>>
+      <<case 1>><<lanSwitch 'Roadworks have closed one lane.' '前面修路，只剩一条车道能走。'>>
+      <<case 2>><<lanSwitch 'You stop for a pedestrian at the crossing.' '你停在人行横道前，等行人过去。'>>
+    <</switch>>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-transport-roadside-event'>>

@@ -280,12 +280,19 @@
         <<pass 10>><<stress -3>><<set $hygiene to 0, $Finance.real_estate.solo_room to null>>
       <</lanLink>><<lstress>><br>
     <</if>>
-    <<set _bath_companion to maplebirch.get("Finance").realEstate.residents.home(_property.id).find(profile => maplebirch.get("Finance").realEstate.canIntimate(profile.id, _property.id, 'bath'))>>
-    <<if _bath_companion>>
-      <<loveicon>><<lanLink ['Bathe with your lover (0:20)', '和恋人一起泡澡 (0:20)'] 'Deadwood Reblooms Property Bath Together'>>
-        <<run maplebirch.get("Finance").realEstate.meetResident(_bath_companion.id, _property.id)>><<pass 20>>
-      <</lanLink>><<promiscuous1>><br>
-    <</if>>
+    <<set _estate to maplebirch.get('Finance').realEstate>>
+    <<for _resident range _estate.household.home>>
+      <<set _partner to _resident.id>>
+      <<if _estate.residents.canBathe(_partner)>>
+        <<capture _partner _estate>>
+          <<bathroomicon 'bath'>><<lanLink ['Have a bath with ' + _partner + ' (0:20)', '和' + maplebirch.auto(_partner) + '一起泡澡 (0:20)']>>
+            <<if _estate.residents.canBathe(_partner) and _estate.meetResident(_partner, _estate.current.id)>>
+              <<pass 20>><<goto 'Deadwood Reblooms Property Bath Together'>>
+            <</if>>
+          <</lanLink>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
     <<personalUpkeep>>
     <<pregnancyTest 'Deadwood Reblooms Property Bathroom'>>
     <br>
@@ -318,35 +325,51 @@
   <<set _bath_exposed to $exposed>>
   <<strip>>
   <<npc _companion.id>><<person1>>
-  <<language>>
-    <<option 'EN'>>
-      "Get in with me," you say. <<He>> strips off without needing to be told twice.
-      <br><br>
-      The bath is not made for two, and it takes a little shifting before both of you fit. <<He>> works <<himself>> into the corner and pulls your head back against <<his>> knee, then starts on your hair.
-      <br><br>
-      <span class='lewd'>By the time the soap reaches your chest <<his>> hands have stopped pretending it is about washing. <<He>> drags a palm down your stomach, slow enough to feel every inch of it, and presses a knee up between your legs from behind. "Here, or the bedroom," <<he>> says into your ear, still working the soap in circles. "Pick one."</span>
-    <<option 'CN'>>
-      “你和我一起洗吧。”你说。<<He>>不用再说第二遍，就把衣服脱了。
-      <br><br>
-      浴缸不是双人用的，挤下两个人有些勉强。<<He>>往角落里挪了挪，把你的头拢到<<his>>膝盖上，先替你洗起头发。
-      <br><br>
-      <span class='lewd'>等到肥皂抹到胸口，<<his>>手就已经不打算再装作只是洗澡了。<<His>>手掌压着你的小腹一路往下抹，慢得每一寸都摸得清楚，同时从身后用膝盖顶进你两腿之间。“在这儿，还是回卧室。”<<he>>贴着你的耳朵说，手上仍在打着圈，“挑一个。”</span>
-  <</language>><br><br>
-  <<loveicon 'kiss'>><<lanLink ['Do it here', '就在这里做'] 'Deadwood Reblooms Property Intimacy'>>
-    <<if maplebirch.get("Finance").realEstate.requestIntimacy(_companion.id, 'bath')>>
-      <<set $sexstart to 1>>
+  <<switch _companion.id>>
+    <<case 'Robin'>>
+      <<switch maplebirch.get('Finance').realEstate.residents.robinBath>>
+        <<case 'quiet'>>
+          <<lanSwitch '“Can we just sit here for a bit?” You nod. Robin finds your hand under the water and holds on to it.' '“咱们就这么待一会儿，好吗？”你点点头。罗宾在水下摸到你的手，握住了。'>>
+        <<case 'late'>>
+          <<lanSwitch 'Robin yawns against your shoulder. “Give me a nudge if I fall asleep.”' '罗宾靠着你的肩膀打了个哈欠。“我要是睡着了，你就推我一下。”'>>
+        <<case 'fractions'>>
+          <<lanSwitch '“I gave the kids this one today. If a bath’s three quarters full, and two people get in…” Water spills over the edge. “Oh.”' '“今天我给他们出了道题。浴缸里的水有四分之三满，两个人坐进来……”水漫过缸沿，淌了一地。“啊。”'>>
+        <<case 'close'>>
+          <<lanSwitch 'You finish rinsing the suds out of Robin’s hair. “Done?” <<he>> asks. “Could you do that bit behind my ears again?”' '你冲干净罗宾头发上的泡沫。“洗好了？”<<he>>偏过头来。“耳朵后面，能再帮我揉揉吗？”'>>
+        <<case 'shy'>>
+          <<lanSwitch '“Is it too hot?” Robin keeps a hand on the cold tap until you shake your head.' '“烫不烫？”见你摇头，罗宾才松开凉水龙头。'>>
+      <</switch>>
+    <<case 'Sydney'>>
+      <<lanSwitch '“Hold still. You’ve got soap in your eyes.” Sydney wets a corner of the flannel and gently wipes your eyelids.' '“别动，肥皂沫进眼睛了。”悉尼沾湿毛巾的一角，轻轻替你擦了擦眼皮。'>>
+    <<case 'Kylar'>>
+      <<lanSwitch 'Kylar sits with <<his>> knees drawn up. “I can move if you want.” You slide your feet past <<his>>. “Oh. This is nice.”' '凯拉尔抱着膝盖坐在缸里。“要不，我再往那边挪挪？”你把脚伸到<<his>>脚边。“哦。这样就挺好的。”'>>
+    <<case 'Whitney'>>
+      <<lanSwitch '“Oi. Cold feet.” Whitney splashes you in the face. You splash <<him>> back. By the time you call a truce, both towels are soaked.' '“喂，你脚怎么这么凉？”惠特尼泼了你一脸水。你也泼了回去。等你俩肯罢手，两条浴巾都湿透了。'>>
+    <<case 'Wren'>>
+      <<lanSwitch 'Wren checks the lock before getting in. “I know, I know. You just locked it.” <<He>> settles back against you. “Force of habit.”' '进浴缸前，伦恩又试了试门闩。“知道，知道，刚看着你锁的。”<<He>>往你身上一靠。“习惯了。”'>>
+    <<case 'Mason'>>
+      <<lanSwitch 'Mason rolls <<his>> shoulder. “Been aching all day.” You work your thumb into the knot. “A little to the left… there.”' '梅森转了转肩膀。“这儿酸了一天了。”你用拇指帮<<him>>按了按。“再往左一点儿……对，就那儿。”'>>
+    <<case 'Avery'>>
+      <<lanSwitch 'Avery reaches for a towel to put behind your head. “There. Now tell me about your day.”' '艾弗里拿了条毛巾，叠好垫在你脑后。“好了。跟我说说，你今天过得怎么样？”'>>
+  <</switch>><br><br>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
+  <<if _estate.residents.canFlirt(_companion.id) and _estate.residents.stage(_companion.id) is 3>>
+    <<loveicon 'kiss'>><<lanLink ['Do it here', '就在这里做'] 'Deadwood Reblooms Property Intimacy'>>
+      <<if maplebirch.get("Finance").realEstate.requestIntimacy(_companion.id, 'bath')>>
+        <<set $sexstart to 1>>
+      <</if>>
+    <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _companion.id 'kiss'>><br>
+    <<set _bath_residents to maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id)>>
+    <<set _bath_pair to maplebirch.get("Finance").realEstate.pairEligible(_bath_residents, 'bath') ? _bath_residents.slice().sort() : []>>
+    <<if _bath_pair.length is 2 and _bath_pair.every(name => _estate.residents.stage(name) is 3 and _estate.residents.canFlirt(name))>>
+      <<capture _bath_pair>>
+        <<loveicon>><<lanLink ['Invite the other one in', '请另一个人也进来'] 'Deadwood Reblooms Property Pair Intimacy'>>
+          <<if maplebirch.get("Finance").realEstate.requestPair(_bath_pair, 'bath')>>
+            <<set $sexstart to 1>>
+          <</if>>
+        <</lanLink>><<promiscuous2>><<for _bath_name range _bath_pair>><<NPCvirginitywarning _bath_name 'kiss'>><</for>><br><br>
+      <</capture>>
     <</if>>
-  <</lanLink>><<promiscuous1>><<kissvirginitywarning>><<NPCvirginitywarning _companion.id 'kiss'>><br>
-  <<set _bath_residents to maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id)>>
-  <<set _bath_pair to maplebirch.get("Finance").realEstate.pairEligible(_bath_residents, 'bath') ? _bath_residents.slice().sort() : []>>
-  <<if _bath_pair.length is 2>>
-    <<capture _bath_pair>>
-      <<loveicon>><<lanLink ['Call the other two in', '把另外两人叫进来'] 'Deadwood Reblooms Property Pair Intimacy'>>
-        <<if maplebirch.get("Finance").realEstate.requestPair(_bath_pair, 'bath')>>
-          <<set $sexstart to 1>>
-        <</if>>
-      <</lanLink>><<promiscuous2>><<for _bath_name range _bath_pair>><<NPCvirginitywarning _bath_name 'kiss'>><</for>><br><br>
-    <</capture>>
   <</if>>
   <<towelicon>><<lanLink ['Get out and dry off', '起身擦干'] 'Deadwood Reblooms Property Bath Finish'>><<clotheson>>
     <<set $exposed to _bath_exposed>>

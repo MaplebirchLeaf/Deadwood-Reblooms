@@ -59,7 +59,7 @@
       <<socialiseicon>><<lanLink ['Ask how the new supplies are being used', '问问新物资的使用情况'] 'Deadwood Reblooms School Donation Followup'>><</lanLink>><br>
     <</if>>
     <<if _school_donation.canFavour>>
-      <<icon 'school/detention-record.png'>><<lanLink ['Ask Leighton to review your detention', '请礼顿复核你的留堂记录'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Ask about your detention', '提起留堂的事'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
     <</if>>
     <<deadwood-reblooms-school-donation-practice-link>>
 <</if>><</widget>>
@@ -68,7 +68,7 @@
   <<set _school_links to new maplebirch.tool.link()>><<run _school_links.detect()>>
   <<set _school_show to _school_links.links.some(link => link.getAttribute('data-passage') === 'School Detention') and maplebirch.get('Finance').donations.school.canFavour and Time.hour * 60 + Time.minute + 6 lte 17 * 60>>
 <</silently>><<if _school_show>>
-    <<icon 'school/detention-record.png'>><<lanLink ['Ask the head to review your detention (0:01)', '请校长复核你的留堂记录 (0:01)']>>
+    <<icon 'school/detention-record.png'>><<lanLink ['Ask Leighton about your detention (0:01)', '找礼顿谈谈留堂的事 (0:01)']>>
       <<if maplebirch.get('Finance').donations.school.canFavour and Time.hour * 60 + Time.minute + 6 lte 17 * 60>>
         <<set _school_source to $passage>><<endevent>><<pass 1>>
         <<if $passage is _school_source>><<goto 'Deadwood Reblooms School Donation Review'>><</if>>
@@ -100,7 +100,8 @@
   <<set _school_links to new maplebirch.tool.link()>><<run _school_links.detect()>>
   <<set _school_visit to _school_donation.canVisit and ($passage isnot 'Hallways' or _school_links.links.some(link => link.getAttribute('data-passage') === "Head's Office"))>>
 <</silently>><<if _school_visit>>
-  <<officeicon>><<lanLink ['Arrange weekly benefactor meeting', '安排每周资助者会面'] 'Deadwood Reblooms School Donation Visit'>><</lanLink>><br>
+  <<officeicon>><<lanLink ['Discuss the school fund', '谈谈学校的经费'] 'Deadwood Reblooms School Donation Visit'>><</lanLink>><br>
+  <<if $passage isnot 'Hallways'>><br><</if>>
 <</if>><</widget>>
 
 :: Deadwood Reblooms School Donation Meeting
@@ -111,56 +112,54 @@
   <div id='deadwood-reblooms-school-meeting'>
     <<language>>
       <<option 'EN'>>
-        Leighton brings your donation receipt out from beneath a pile of correspondence. "A substantial contribution. I would have been happy to discuss it sooner."
-        <<if $headblackmailed is 1>><<His>> smile tightens as <<he>> looks at you. "Perhaps we can conduct this meeting on rather better terms."<<else>><<He>> draws a chair closer to the desk. "Please. Sit down."<</if>>
+        Leighton finds your receipt at the bottom of the pile. “Oh. This much?” <<He>> turns it round to check the name.
+        <<if $headblackmailed is 1>>“I wish you’d come to me with this in the first place.”<<elseif maplebirch.get('StreetLife') and $StreetLife.bounties.leighton_report is 'resolved'>>“I take it you’ll want a signature.”<<else>>“Please, sit down.” <<He>> pulls up a chair.<</if>>
         <br><br>
-        "The laboratory and teaching supplies are being funded together. We should settle how you would like to be kept involved." <<He>> taps the receipt. "The school will oversee their use. Further support would be very welcome."
+        “The money’s for the lab and the classrooms. Most donors like to see the accounts.” <<He>> glances at your uniform. “You might prefer the use of the lab after school.”
       <<option 'CN'>>
-        礼顿从一摞信件下面取出你的捐款收据。“这是一笔可观的资助。我很乐意早些和你谈谈。”
-        <<if $headblackmailed is 1>><<He>>望着你，笑容绷紧了些。“也许这次，我们可以换种更好的方式谈。”<<else>><<He>>把椅子拉近办公桌。“请，坐吧。”<</if>>
+        礼顿从那摞信件底下翻出你的收据。“哦？这么多？”<<He>>把收据转了个方向，又看了一遍名字。
+        <<if $headblackmailed is 1>>“要是你头一回来找我，谈的就是这个，该多好。”<<elseif maplebirch.get('StreetLife') and $StreetLife.bounties.leighton_report is 'resolved'>>“我猜你又要我签字了。”<<else>>“来，请坐。”<<He>>拉过一把椅子。<</if>>
         <br><br>
-        “这次募款用于实验器材和教学用品。我们该商量一下，你希望怎样参与。”<<He>>敲了敲收据。“使用安排由学校负责。后续资助，我们也很欢迎。”
+        “这笔钱是给实验室和各班添东西的。捐钱的人大都想看看账。”<<He>>看了一眼你的校服。“你呢？也许你更想放学后用用实验室？”
     <</language>><br><br>
-    <<deadwood-reblooms-card 'Terms of support' '资助条件'>>
-      <<icon 'school/procurement-audit.png'>><<lanLink ['Request an account of the purchases (0:10)', '要求提供采购账目 (0:10)']>>
-        <<set _school_source to $passage>>
-        <<if maplebirch.get('Finance').donations.school.agree('accounts')>>
-          <<pass 10>>
-          <<if $passage is _school_source>>
-            <<replace '#deadwood-reblooms-school-meeting'>>
-              <<language>>
-                <<option 'EN'>>
-                  "The invoices, as well?" Leighton pauses, then writes your request beside the receipt. "Very well. You can review the accounts with me once the delivery arrives." <<He>> folds the document into a file. "I hope a well-run project will encourage you to support the next one."
-                <<option 'CN'>>
-                  “连发票也要看？”礼顿停顿了一下，把你的要求写在收据旁。“好吧。物资到货后，你可以和我一起查看账目。”<<He>>把文件收进档案夹。“希望项目办得好，能让你愿意继续支持下一次。”
-              <</language>><br><br>
-              <span class='gold'><<lanSwitch 'Agreed: procurement accounts and supplier invoices.' '已谈妥：采购账目与供应商发票。'>></span><br><br>
-              <<deadwood-reblooms-school-donation-progress>>
-              <<deadwood-reblooms-school-donation-exit>>
-            <</replace>><<run updateMoment()>>
-          <</if>>
+    <<icon 'school/procurement-audit.png'>><<lanLink ['Request an account of the purchases (0:10)', '要求提供采购账目 (0:10)']>>
+      <<set _school_source to $passage>>
+      <<if maplebirch.get('Finance').donations.school.agree('accounts')>>
+        <<pass 10>>
+        <<if $passage is _school_source>>
+          <<replace '#deadwood-reblooms-school-meeting'>>
+            <<language>>
+              <<option 'EN'>>
+                "The invoices, as well?" Leighton pauses, then writes your request beside the receipt. "Very well. You can review the accounts with me once the delivery arrives." <<He>> folds the document into a file. "I hope a well-run project will encourage you to support the next one."
+              <<option 'CN'>>
+                “连发票也要看？”礼顿停顿了一下，把你的要求写在收据旁。“好吧。物资到货后，你可以和我一起查看账目。”<<He>>把文件收进档案夹。“希望项目办得好，能让你愿意继续支持下一次。”
+            <</language>><br><br>
+            <span class='gold'><<lanSwitch 'Agreed: procurement accounts and supplier invoices.' '已谈妥：采购账目与供应商发票。'>></span><br><br>
+            <<deadwood-reblooms-school-donation-progress>>
+            <<deadwood-reblooms-school-donation-exit>>
+          <</replace>><<run updateMoment()>>
         <</if>>
-      <</lanLink>> | <span class='blue'><<lanSwitch 'Review how the fund is spent' '核对款项用途'>></span><br>
-      <<icon 'school/teaching-practice.png'>><<lanLink ['Request an after-school equipment session (0:10)', '商定课后使用器材的时段 (0:10)']>>
-        <<set _school_source to $passage>>
-        <<if maplebirch.get('Finance').donations.school.agree('access')>>
-          <<pass 10>>
-          <<if $passage is _school_source>>
-            <<replace '#deadwood-reblooms-school-meeting'>>
-              <<language>>
-                <<option 'EN'>>
-                  Leighton checks a timetable. "A short session after lessons, under staff supervision. That can be arranged." <<He>> writes your name beside the laboratory booking. "Come between 15:00 and 17:00, once the supplies have been signed in. Leave time to put everything away."
-                <<option 'CN'>>
-                  礼顿查看了课程表。“课后安排一小段时间，由值班教师监督。可以商量。”<<He>>把你的名字记在实验室预约旁。“等物资签收后，15:00 至 17:00 之间来，留好收拾器材的时间。”
-              <</language>><br><br>
-              <span class='gold'><<lanSwitch 'Agreed: one supervised fifteen-minute session each school day, finishing by 17:00.' '已谈妥：上学日可进行一次有教师监督的十五分钟练习，17:00 前结束。'>></span><br><br>
-              <<deadwood-reblooms-school-donation-progress>>
-              <<deadwood-reblooms-school-donation-exit>>
-            <</replace>><<run updateMoment()>>
-          <</if>>
+      <</if>>
+    <</lanLink>><br>
+    <<icon 'school/teaching-practice.png'>><<lanLink ['Request an after-school equipment session (0:10)', '商定课后使用器材的时段 (0:10)']>>
+      <<set _school_source to $passage>>
+      <<if maplebirch.get('Finance').donations.school.agree('access')>>
+        <<pass 10>>
+        <<if $passage is _school_source>>
+          <<replace '#deadwood-reblooms-school-meeting'>>
+            <<language>>
+              <<option 'EN'>>
+                Leighton checks a timetable. "A quarter of an hour after lessons, then. I’ll have to find someone to keep an eye on you." <<He>> writes your name beside the laboratory booking. "Come between 15:00 and 17:00, once the supplies have been signed in. Leave time to put everything away."
+              <<option 'CN'>>
+                礼顿查看了课程表。“那就放学后用一刻钟吧。我得找个老师看着你。”<<He>>把你的名字记在实验室预约旁。“等物资签收后，15:00 至 17:00 之间来，留好收拾器材的时间。”
+            <</language>><br><br>
+            <span class='gold'><<lanSwitch 'Agreed: one supervised fifteen-minute session each school day, finishing by 17:00.' '已谈妥：上学日可进行一次有教师监督的十五分钟练习，17:00 前结束。'>></span><br><br>
+            <<deadwood-reblooms-school-donation-progress>>
+            <<deadwood-reblooms-school-donation-exit>>
+          <</replace>><<run updateMoment()>>
         <</if>>
-      <</lanLink>> | <span class='blue'><<lanSwitch 'A supervised fifteen-minute practice session' '有教师监督的十五分钟练习'>></span><br>
-    <</deadwood-reblooms-card>>
+      <</if>>
+    <</lanLink>><br><br>
     <<deadwood-reblooms-school-donation-exit>>
   </div>
 <<else>>
@@ -176,18 +175,18 @@
   <div id='deadwood-reblooms-school-accounts'>
     <<language>>
       <<option 'EN'>>
-        Leighton lays a typed report on the desk. "The full fifteen thousand has been allocated." Supplier invoices are clipped behind it. The delivery note lists a transport charge of <span class='gold'>£500</span>.
+        Leighton slides the report across the desk. “Fifteen thousand pounds. Every penny accounted for.” Clipped to the invoices at the back is a delivery note. The charge for carriage is <span class='gold'>£500</span>.
       <<option 'CN'>>
-        礼顿把打印好的报告铺在桌上。“一万五千镑已经全部列出用途。”供应商发票夹在后面。送货附页列出的实际运费是<span class='gold'>£500</span>。
+        礼顿把报告推给你。“一万五千镑，去向都在这儿。”你翻到后面，送货单和发票订在一起。运费一栏写着<span class='gold'>£500</span>。
     <</language>><br><br>
     <<deadwood-reblooms-card 'Procurement report' '采购报告'>>
       <<lanSwitch 'Laboratory equipment' '实验器材'>>：<span class='gold'>£9,000</span><br>
       <<lanSwitch 'Teaching supplies' '教学用品'>>：<span class='gold'>£4,500</span><br>
-      <<lanSwitch 'Transport' '运输'>>：<span class='gold'>£1,500</span><br>
+      <<lanSwitch 'Delivery' '运费'>>：<span class='gold'>£1,500</span><br>
       <<lanSwitch 'Total' '合计'>>：<span class='gold'>£15,000</span><br>
     <</deadwood-reblooms-card>>
     <<if currentSkillValue('maths') gte 400>>
-      <<icon 'finance/supplies-adjustment.png'>><<lanLink ['Direct £1,000 difference to supplies (0:10)', '将差额增购教学用品 (0:10)']>>
+      <<icon 'finance/supplies-adjustment.png'>><<lanLink ['Query the extra £1,000 (0:10)', '追问多出的 £1,000 (0:10)']>>
         <<set _school_source to $passage>>
         <<if maplebirch.get('Finance').donations.school.audit(true)>>
           <<pass 10>>
@@ -195,11 +194,11 @@
             <<replace '#deadwood-reblooms-school-accounts'>>
               <<language>>
                 <<option 'EN'>>
-                  You put the delivery note beside the report and show Leighton the difference. "A provision for incidental costs," <<he>> says. You ask for it to be listed separately, or spent on the supplies the fund was raised for. <<He>> studies you for a moment, then crosses out two figures. "Another thousand for replenishing teaching supplies. I will revise the allocation."
+                  “What did the other thousand pay for?” You put the two sheets side by side.<br><br>“Incidental expenses.”<br><br>“Could I see the receipts?”<br><br>Leighton holds out a hand for the report. “You know, we could do with another thousand pounds’ worth of exercise books.”
                 <<option 'CN'>>
-                  你把送货附页放在报告旁，给礼顿看两者的差额。“那是预留的杂项费用。”<<He>>说。你请<<him>>另列用途，或用于募款原本要购买的用品。<<He>>打量了你片刻，划掉两处数字。“再拨一千镑，用于补充教学用品。我会重新列项。”
+                  “那另外一千镑花在哪儿了？”你把两张纸并排摆好。<br><br>“杂费。”<br><br>“能看看收据吗？”<br><br>礼顿伸手要回报告。“说起来，各班还缺一千镑的练习本。”
               <</language>><br><br>
-              <span class='green'><<lanSwitch 'The report now lists £5,500 for teaching supplies and £500 for transport.' '报告已改为教学用品 £5,500、运输 £500。'>></span><br><br>
+              <span class='green'><<lanSwitch 'The report now lists £5,500 for teaching supplies and £500 for delivery.' '报告已改为教学用品 £5,500、运费 £500。'>></span><br><br>
               <<deadwood-reblooms-school-donation-progress>>
               <<deadwood-reblooms-school-donation-exit>>
             <</replace>><<run updateMoment()>>
@@ -302,13 +301,13 @@
           <<replace '#deadwood-reblooms-school-receipt'>>
             <<language>>
               <<option 'EN'>>
-                Leighton stamps the receipt and puts a copy in your hands. "A useful contribution. We have several more projects that could benefit from this sort of support."
-                <<if maplebirch.get('Finance').donations.school.state.terms is 'access'>><br><br>"Your after-school slot is recorded. Ask at the library desk when you want to use it."<</if>>
-                <<if $headnodetention isnot 1>><br><br>"Should a minor disciplinary matter arise, bring the record to me. I can review it on one occasion." <<He>> closes the file.<</if>>
+                Leighton stamps the receipt. <<if _school_donation.state.accounts is 'corrected'>>“Your exercise books are on the second page.” <<He>> waits for you to check before putting the stamp away.<<else>>“Keep your copy. We’ll be in touch when the pupils have had a chance to use it all.”<</if>>
+                <<if _school_donation.state.terms is 'access'>><br><br>"Your after-school slot is recorded. Ask at the library desk when you want to use it."<</if>>
+                <<if $headnodetention isnot 1>><br><br>"If you get detention, come and see me. Just this once, mind. And nothing serious." <<He>> closes the file.<</if>>
               <<option 'CN'>>
-                礼顿在收据上盖章，把副本交到你手里。“这笔资助很有用。学校还有几个项目，也能受益于这样的支持。”
-                <<if maplebirch.get('Finance').donations.school.state.terms is 'access'>><br><br>“课后时段已经记好了。想用的时候，到图书馆柜台问一声。”<</if>>
-                <<if $headnodetention isnot 1>><br><br>“以后遇到轻微的纪律问题，把记录拿来给我。我可以为你复核一次。”<<He>>合上档案夹。<</if>>
+                礼顿在收据上盖了章。<<if _school_donation.state.accounts is 'corrected'>>“你要的练习本，在第二页。”<<He>>等你看完才收起印章。<<else>>“这份你留着。等学生们用上了，我再跟你说。”<</if>>
+                <<if _school_donation.state.terms is 'access'>><br><br>“课后时段已经记好了。想用的时候，到图书馆柜台问一声。”<</if>>
+                <<if $headnodetention isnot 1>><br><br>“哪天被罚留堂了，来找我。小事我能帮你一回。就一回。”<<He>>合上档案夹。<</if>>
             <</language>><br><br>
             <span class='green'><<lanSwitch 'The donated supplies have been signed into use.' '捐赠物资已签收入库，开始投入使用。'>></span><br><br>
             <<deadwood-reblooms-school-donation-visit-link>>
@@ -331,7 +330,7 @@
   <<npc Leighton>><<person1>>
   <div id='deadwood-reblooms-school-followup'>
     <<lanSwitch 'A marked lesson plan rests beside the donation file. Leighton looks from it to you. "You wanted to hear how the supplies are being used?"' '捐款档案旁放着一份做过批注的教案。礼顿看了看教案，又望向你。“你想了解那些物资的使用情况？”'>><br><br>
-    <<socialiseicon>><<lanLink ['Ask about new equipment use (0:05)', '了解新器材使用情况 (0:05)']>>
+    <<socialiseicon>><<lanLink ['Ask about the new equipment (0:05)', '问问新器材好不好用 (0:05)']>>
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.follow()>>
         <<pass 5>>
@@ -340,18 +339,12 @@
             <<language>>
               <<option 'EN'>>
                 "We've always offered practical science," Leighton says. "Rather more pupils get to do the practical part now." In the science teacher's note, one line is underlined. This time everyone drew what they saw down the microscope.
-                <<if maplebirch.get('Finance').donations.school.state.accounts is 'corrected' or maplebirch.get('Finance').donations.school.state.equipment is 'replaced'>><br><br>"The changes you requested have been dealt with." <<He>> puts the note away rather precisely. "I trust that meets your expectations."<<else>><br><br>"It has been well received." <<He>> closes the file with a smile. "A project worth continuing, I think."<</if>>
-                <<if $headblackmailed is 1>><br><br>"This arrangement is working," <<he>> adds. "I suggest we keep our dealings on this footing."<<else>><br><br>"If you hear of anyone else interested in supporting the school, do send them to me."<</if>>
+                <<if _school_donation.state.accounts is 'corrected'>><br><br>There’s a sketch of an onion cell on a page torn from a new exercise book. Across the top, in pencil, someone has written <i>Don’t copy mine. Mine’s wrong.</i><</if>><<if _school_donation.state.equipment is 'replaced'>><br><br>The teacher has signed for the replacement part.<</if>>
+                <<if $headblackmailed is 1>><br><br>“I’d sooner have you come to me with this sort of thing,” <<he>> says.<<else>><br><br>“Do show that to anyone else thinking of making a donation.”<</if>>
               <<option 'CN'>>
                 “我们一直开实验课。”礼顿说，“现在能动手的学生多了些。”科学老师的便条上有一行画了线。这回，每个人画的都是自己在显微镜里看到的东西。
-                <<if maplebirch.get('Finance').donations.school.state.accounts is 'corrected' or maplebirch.get('Finance').donations.school.state.equipment is 'replaced'>><br><br>“你要求修改的地方已经处理好了。”<<He>>把简报收得格外整齐。“想必达到了你的要求。”<<else>><br><br>“反响不错。”<<He>>笑着合上档案夹。“我想，这是个值得继续做的项目。”<</if>>
-                <<if $headblackmailed is 1>><br><br>“这样的安排行得通。”<<He>>又说。“我建议，以后的往来也按这个方式来。”<<else>><br><br>“如果你听说还有人愿意支持学校，请让他们来找我。”<</if>>
-            <</language>><br><br>
-            <<language>>
-              <<option 'EN'>>
-                Leighton has included your named contribution in the school's funding notice for staff and other benefactors. "A factory supplying suitable storage goods can receive enquiries through our usual purchasing process."
-              <<option 'CN'>>
-                礼顿已将你的具名资助写进发给教职员和其他资助者的项目简报。“供应合适储物用品的工厂，可以按正常采购流程收到询价。”
+                <<if _school_donation.state.accounts is 'corrected'>><br><br>便条里夹着一页从新练习本上撕下来的纸，画的是洋葱细胞。顶上还有一行铅笔字。<i>别抄我的，我画错了。</i><</if>><<if _school_donation.state.equipment is 'replaced'>><br><br>补送的零件也有了老师的签收单。<</if>>
+                <<if $headblackmailed is 1>><br><br>“我倒希望你每次来找我，都是为了这种事。”<<He>>说。<<else>><br><br>“要是还有人想给学校捐钱，记得让他们也看看。”<</if>>
             <</language>><br><br>
             <<deadwood-reblooms-school-donation-visit-link>>
             <<deadwood-reblooms-school-donation-exit>>
@@ -372,8 +365,8 @@
 <<if _school_donation.canFavour>>
   <<npc Leighton>><<person1>>
   <div id='deadwood-reblooms-school-review'>
-    <<lanSwitch 'You place your detention record beside the signed donation receipt. Leighton reads both. "I said I would review a minor matter. Let me see."' '你把留堂记录放在签好的捐款收据旁。礼顿看过两份文件。“我说过可以复核一次轻微的问题。让我看看。”'>><br><br>
-    <<icon 'school/detention-record.png'>><<lanLink ['Request the promised review (0:05)', '请礼顿按约定复核 (0:05)']>>
+    <<lanSwitch 'You put the detention slip on the desk. Leighton pushes it back. Then you put the receipt beside it.<br><br>“Ah. Yes. I did say I’d take a look.”' '你把留堂通知放在桌上，礼顿推了回来。你又把捐款收据放在旁边。<br><br>“哦。对，我是说过可以帮你看看。”'>><br><br>
+    <<icon 'school/detention-record.png'>><<lanLink ['Remind Leighton of the favour (0:05)', '请礼顿帮这一次 (0:05)']>>
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.favour()>>
         <<pass 5>>
@@ -381,11 +374,10 @@
           <<replace '#deadwood-reblooms-school-review'>>
             <<language>>
               <<option 'EN'>>
-                Leighton draws a line through the pending detention. "I will settle this one administratively." <<if $headblackmailed is 1>><<He>> holds your gaze before putting the pen down. "You have your answer."<<else>><<He>> sets the record aside. "Put your time to better use."<</if>>
+                Leighton crosses your name off the list. <<if $headblackmailed is 1>>“And if anyone asks, I made a mistake.” <<He>> looks up. “I seem to make quite a few where you’re concerned.”<<else>>“Off you go. And take that receipt with you.”<</if>>
               <<option 'CN'>>
-                礼顿划掉待执行的留堂。“这次我会按行政程序处理。”<<if $headblackmailed is 1>><<He>>盯着你看了一会儿，才放下笔。“你已经得到答复了。”<<else>><<He>>把记录放到一旁。“把时间用在更有价值的事上。”<</if>>
+                礼顿从名单上划掉了你的名字。<<if $headblackmailed is 1>>“有人问，就说我弄错了。”<<He>>抬起头。“碰上你的事，我倒是常常弄错。”<<else>>“行了，走吧。那张收据也带走。”<</if>>
             <</language>><br><br>
-            <span class='green'><<lanSwitch 'Your pending minor detention has been cleared.' '待执行的轻微留堂已撤销。'>></span><br><br>
             <<deadwood-reblooms-school-donation-exit>>
           <</replace>><<run updateMoment()>>
         <</if>>
@@ -394,7 +386,7 @@
     <<deadwood-reblooms-school-donation-exit>>
   </div>
 <<else>>
-  <<lanSwitch 'There is no suitable detention record for Leighton to review now.' '现在没有适合请礼顿复核的留堂记录。'>><br><br>
+  <<lanSwitch 'Leighton hands the slip back.' '礼顿把通知还给了你。'>><br><br>
   <<deadwood-reblooms-school-donation-exit>>
 <</if>>
 
@@ -450,63 +442,49 @@
   <div id='deadwood-reblooms-school-visit'>
     <<language>>
       <<option 'EN'>>
-        The office assistant finds your name in the funding file and asks you to wait. Leighton opens the door a little later. "For the benefactor appointment? Come in." <<He>> leaves the file on the desk, facing you. "You have helped the school. It is reasonable for us to set aside time to hear you. What would you like to discuss?"
-        <<if $headblackmailed is 1>> <<His>> eyes narrow slightly. "I trust we can keep this meeting productive."<</if>>
+        Your name is down in Leighton’s diary for twenty minutes. <<He>> closes the book as you sit down.
+        <<if $headblackmailed is 1>>“What is it this time?”<<elseif _school_donation.state.accounts is 'corrected'>>“I’ve had the figures checked.” <<He>> pauses. “Twice.”<<else>>“Well? What can the school do for you?”<</if>>
       <<option 'CN'>>
-        办公室助理在资助档案中找到你的名字，请你稍等。过了一会儿，礼顿打开门。“资助者预约？进来吧。”<<He>>将档案放在桌上，朝向你。“你帮助了学校。我们留出时间听听你的意见，也是合理的。想谈些什么？”
-        <<if $headblackmailed is 1>> <<His>>眼睛微微眯起。“希望这次会谈能谈出点实际的东西。”<</if>>
+        礼顿的日程簿上，你名字底下划出了二十分钟。你一坐下，<<he>>就把本子合上了。
+        <<if $headblackmailed is 1>>“这回又有什么事？”<<elseif _school_donation.state.accounts is 'corrected'>>“我已经叫人对过账了。”<<He>>顿了一下。“对了两遍。”<<else>>“说吧，学校能为你做点什么？”<</if>>
     <</language>><br><br>
-    <<deadwood-reblooms-card 'School benefactor appointment' '学校资助者接见'>>
-      <<lanSwitch 'One 20-minute meeting each week during the school day. This appointment has its own place in the head\'s diary.' '上学日每周可会面一次，20 分钟。这次接见在校长的日程里单独留有时间。'>><br>
-      <<if _school_donation.state.terms isnot 'access'>>
-        <<scienceicon>><<lanLink ['Request after-school access (0:20)', '申请放学后使用器材 (0:20)']>>
-          <<set _school_source to $passage>>
-          <<if maplebirch.get('Finance').donations.school.visit('access')>>
-            <<pass 20>>
-            <<if $passage is _school_source>>
-              <<replace '#deadwood-reblooms-school-visit'>>
-                <<lanSwitch 'Leighton reads the signed delivery record, then adds your name to the equipment booking sheet. "One short session after classes. Maths or science. Ask at the library desk." You keep a copy of the agreed hours.' '礼顿看过签好的交货记录，把你的名字添到器材预约表上。“放学后短时间使用，每天一次。数学或科学，到图书馆柜台询问。”你留下一份商定开放时间的副本。'>><br><br>
-                <span class='green'><<lanSwitch 'After-school equipment access is active: 15:00–16:44, one session daily.' '课后器材使用已生效：15:00–16:44，每天一次。'>></span><br>
-                <<deadwood-reblooms-school-donation-practice-link>><<deadwood-reblooms-school-donation-exit>>
-              <</replace>><<run updateMoment()>>
-            <</if>>
-          <</if>>
-        <</lanLink>><br>
-      <</if>>
-      <<if !_school_donation.state.favour_used and $detention gt 0 and $detention lte 10 and $daily.school.detentionAttended isnot 1 and $headnodetention isnot 1>>
-        <<icon 'school/detention-record.png'>><<lanLink ['Use the promised minor detention review (0:20)', '使用约定的轻微留堂复核 (0:20)']>>
-          <<set _school_source to $passage>>
-          <<if maplebirch.get('Finance').donations.school.visit('review')>>
-            <<pass 20>>
-            <<if $passage is _school_source>>
-              <<replace '#deadwood-reblooms-school-visit'>>
-                <<lanSwitch 'Leighton reads your record, then draws a line through the pending detention. "I agreed to look at one minor matter. This will be settled administratively." <<He>> signs the amendment and slides your copy across the desk.' '礼顿看过记录，划掉待执行的留堂。“我答应过复核一次轻微的问题。这次按行政程序处理。”<<He>>在更正处签名，将你的副本推过桌面。'>><br><br>
-                <span class='green'><<lanSwitch 'Your pending minor detention has been cleared. The agreed review has been used.' '待执行的轻微留堂已撤销，约定的复核机会已使用。'>></span><br><br>
-                <<deadwood-reblooms-school-donation-exit>>
-              <</replace>><<run updateMoment()>>
-            <</if>>
-          <</if>>
-        <</lanLink>><br>
-      <</if>>
-      <<assignmenticon>><<lanLink ['Discuss the school’s supply needs (0:20)', '商谈学校的物资需求 (0:20)']>>
+    <<if _school_donation.state.terms isnot 'access'>>
+      <<scienceicon>><<lanLink ['Request after-school access (0:20)', '申请放学后使用器材 (0:20)']>>
         <<set _school_source to $passage>>
-        <<if maplebirch.get('Finance').donations.school.visit('project')>>
+        <<if maplebirch.get('Finance').donations.school.visit('access')>>
           <<pass 20>>
           <<if $passage is _school_source>>
-            <<stress -6>>
             <<replace '#deadwood-reblooms-school-visit'>>
-              <<language>>
-                <<option 'EN'>>
-                  Leighton shows you the departments' requests. <<if currentSkillValue('maths') gte 400>>You compare the quantities and question a duplicated request. <<He>> takes a pen to the list. "I'll have that checked before it is ordered."<<else>>You ask which supplies are needed most urgently. Leighton marks the requests the school can use first.<</if>> "If your business handles suitable goods, we can send an enquiry through the usual purchasing arrangements." For once, you leave with your questions answered rather than dismissed.
-                <<option 'CN'>>
-                  礼顿给你看各教研组提交的申请。<<if currentSkillValue('maths') gte 400>>你对照数量，问起一项重复的申请。<<He>>拿起笔，在清单上做了标记。“下单前，我会让人核实。”<<else>>你问起哪些物资最为急需。礼顿标出学校能优先使用的几项。<</if>>“要是你的企业经营合适的货品，我们可以按正常采购流程发询价。”这次，你的疑问得到了答复，没再被几句话打发走。
-              <</language>><<lstress>><br><br>
-              <<deadwood-reblooms-school-donation-exit>>
+              <<lanSwitch 'Leighton reads the signed delivery record, then adds your name to the equipment booking sheet. "One short session after classes. Maths or science. Ask at the library desk." You keep a copy of the agreed hours.' '礼顿看过签好的交货记录，把你的名字添到器材预约表上。“放学后短时间使用，每天一次。数学或科学，到图书馆柜台询问。”你留下一份商定开放时间的副本。'>><br><br>
+              <span class='green'><<lanSwitch 'After-school equipment access is active: 15:00–16:44, one session daily.' '课后器材使用已生效：15:00–16:44，每天一次。'>></span><br>
+              <<deadwood-reblooms-school-donation-practice-link>><<deadwood-reblooms-school-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
-      <</lanLink>> | <span class='green'><<lanSwitch '− Stress' '− 压力'>></span><br>
-    <</deadwood-reblooms-card>>
+      <</lanLink>><br>
+    <</if>>
+    <<if _school_donation.canFavour>>
+      <<icon 'school/detention-record.png'>><<lanLink ['Ask about your detention', '提起留堂的事'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
+    <</if>>
+    <<assignmenticon>><<lanLink ['Discuss the school’s supply needs (0:20)', '商谈学校的物资需求 (0:20)']>>
+      <<set _school_source to $passage>>
+      <<if maplebirch.get('Finance').donations.school.visit('project')>>
+        <<pass 20>>
+        <<if $passage is _school_source>>
+          <<stress -6>>
+          <<replace '#deadwood-reblooms-school-visit'>>
+            <<language>>
+              <<option 'EN'>>
+                Leighton hands you the order sheets. <<if currentSkillValue('maths') gte 400>>You point out that two departments have ordered the same set of scales for the same room. “Leave those with me.” <<He>> takes both sheets back.<<else>>“Glassware, mostly. I wish I knew what they did with all those beakers.”<</if>>
+              <<option 'CN'>>
+                礼顿把各科的订货单递给你。<<if currentSkillValue('maths') gte 400>>你指给<<him>>看，两张单子上订的天平连放在哪间教室都一样。“这两张留给我。”<<He>>把单子抽了回去。<<else>>“主要缺玻璃器皿。我倒想知道，他们拿那么多烧杯干什么去了。”<</if>>
+            <</language>><<lstress>><br><br>
+            <<deadwood-reblooms-school-donation-exit>>
+          <</replace>><<run updateMoment()>>
+        <</if>>
+      <</if>>
+    <</lanLink>> | <span class='green'><<lanSwitch '− Stress' '− 压力'>></span><br>
+    <br>
     <<deadwood-reblooms-school-donation-exit>>
   </div>
 <<else>>

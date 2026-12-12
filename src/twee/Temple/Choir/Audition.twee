@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Temple Choir Widgets [widget]
 <<widget "deadwood-reblooms-temple-choir-hall-link">>
   <<if _temple_menu is 'pray' and maplebirch.get('Temple')?.choir?.member>>
-    <<if !$Temple.choir.joined and $daily.jordanMissing isnot 1 and !['night', 'dusk'].includes(Time.dayState)>>
+    <<if maplebirch.get('Temple').choir.audition(10)>>
       <<icon 'temple/hymnbook.png'>><<lanLink ['Ask about the choir (0:10)', '询问唱诗班 (0:10)'] 'Deadwood Reblooms Temple Choir Audition'>><<pass 10>><</lanLink>><br>
     <<elseif maplebirch.get('Temple')?.choir.practice>>
       <<icon 'temple/hymnbook.png'>><<lanLink ['Choose a choir exercise', '选择唱诗练习'] 'Deadwood Reblooms Temple Choir Practice'>><</lanLink>><br>
@@ -78,7 +78,7 @@
       你已经加入唱诗班。练习与唱诗的时间安排记在日志里。
   <</language>><br><br>
   <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><</lanLink>><br>
-<<elseif $daily.jordanMissing is 1 or ['night', 'dusk'].includes(Time.dayState)>>
+<<elseif !maplebirch.get('Temple').choir.audition()>>
   <<language>>
     <<option 'EN'>>
       Jordan is not in the hall. You can ask about the choir when <<nnpc_he 'Jordan'>> returns.
@@ -110,37 +110,21 @@
         “换气时音容易跑掉，”<<he>>说，语气并不严厉，“多练习就好了。先跟着大家唱，把旋律记熟。”
     <</language>>
   <</if>>
-  <<if $angel gte 4 or $fallenangel gte 2 or $demon gte 4>>
-    <br><br>
-    <<language>>
-      <<option 'EN'>>
-        <<if $angel gte 4>>
-          Jordan's gaze rests softly on your halo. "There is a rare clarity in your voice today. The choir will be glad of it."
-        <<elseif $fallenangel gte 2>>
-          Jordan notices the strain behind your breath and lowers <<his>> voice. "Do not force the high notes if your throat aches. Steady singing is enough."
-        <<else>>
-          Jordan studies you calmly for a moment. "The hymns ask for discipline, <<sister>>. Keep your breath measured and follow the melody."
-        <</if>>
-      <<option 'CN'>>
-        <<if $angel gte 4>>
-          约旦的目光柔和地落在你的光环上。“你今天的嗓音格外清澈。唱诗班有你加入，会安心许多。”
-        <<elseif $fallenangel gte 2>>
-          约旦察觉到你换气时的滞涩，放轻了声音。“嗓子若觉得紧，高音不必硬撑。稳稳跟着唱就好。”
-        <<else>>
-          约旦平静地端详了你片刻。“圣歌讲究克制与规矩，孩子。稳住气息，跟着旋律唱便是。”
-        <</if>>
-    <</language>>
+  <<if $harpy gte 3>>
+    <br><br><<lanSwitch 'Jordan shuts the book. You catch yourself singing the next line. “Yes,” <<he>> says, smiling. “That one too.”' '约旦合上祈祷书。你没留神，又往下唱了一句。“对，”<<he>>笑道，“下一句也是这么唱。”'>>
+  <<elseif $angel gte 4>>
+    <br><br><<lanSwitch 'Jordan glances up at your halo. “The smaller ones will want to stand beside you. Go easy on their ears.”' '约旦抬眼望了望你的光环。“小个子们准要抢着站你旁边。唱的时候可得轻些。”'>>
+  <<elseif $fallenangel gte 2 or $demon gte 4>>
+    <br><br><<lanSwitch '“And if anyone takes issue with where I’ve seated you, <<sister>>, send them to me.”' '“还有，<<sister>>，要是有人对我给你排的座位有意见，叫他们来找我。”'>>
   <</if>>
   <<set $Temple.choir.joined to true>>
   <<deadwood-reblooms-singing-skill 20>><<grace 1>><<deadwood-reblooms-singing-gain>><<ggrace>>
   <br><br>
   <<language>>
     <<option 'EN'>>
-      Jordan shows you where the prayer books are kept. "You may practice here during the day. Join us in the choir on Sundays between 11:00 and 13:00, if you are able—the opening hymn, the response, and the final hymn. Those who serve the whole service receive a little more in their monthly allowance."<br><br>
-      Practice takes thirty minutes. A full service takes one hour and adds <span class='gold'>£70–£250</span> to your monthly temple allowance. The money is collected after your monthly examination. Your journal records the schedule.
+      Jordan hands you the book. "Put it back here after practice. We sing at Sunday mass, from 11:00 to 13:00. Stay to the end and I’ll see it goes on your allowance."
     <<option 'CN'>>
-      约旦指给你看祈祷书放在哪里。“白天都可以来这里练习。周日 11:00 至 13:00 之间来唱诗班吧：开场赞美诗、答唱和结束赞美诗。全程侍奉完，神殿也会在每月的津贴里多添上一份。”<br><br>
-      练习耗时三十分钟。完整唱诗耗时一小时，为月度神殿津贴增加 <span class='gold'>£70–£250</span>。加款在月度检查后领取。时间安排已记入日志。
+      约旦把祈祷书递给你。“练完放回这儿。周日弥撒，11:00 到 13:00，记得来。唱完全场，我会给你多记一份津贴。”
   <</language>><br><br>
   <<templeicon "altar">><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><<endevent>><</lanLink>><br>
 <</if>>
