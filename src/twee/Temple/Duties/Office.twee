@@ -97,7 +97,7 @@
             and !$nextPassageCheck and _dutySafe and $_dutyGuests>>
           <<print $_dutyBody>>
           <<if $_dutyTarget is undefined>><<set $Temple.duties.feedback to $_dutySource>><</if>>
-          <<if ['Soup Kitchen', 'Temple Scriptorium', 'Temple Quarters'].includes($_dutySource)>><<endevent>><</if>>
+          <<if ['Soup Kitchen', 'Temple Scriptorium'].includes($_dutySource)>><<endevent>><</if>>
           <<deadwood-reblooms-passage-after-action $_dutySource $_dutyTarget>>
         <<else>>
           <<deadwood-reblooms-passage-after-action $_dutySource>>
@@ -125,11 +125,11 @@
 
 <<widget 'deadwood-reblooms-temple-duty-link'>>
   <<deadwood-reblooms-temple-duty-check>>
-  <<if _dutyOffice>>
+  <<if _dutyOffice and maplebirch.get('DeadwoodReblooms').link('Temple Chastity')>>
     <<icon 'temple/duties-book.png'>>
     <<lanLink ['Check the temple duties book', '查看神殿职务簿'] 'Deadwood Reblooms Temple Office'>><<endevent>>
     <</lanLink>>
-    <br>
+    <br><br>
   <</if>>
 <</widget>>
 
@@ -234,27 +234,6 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-temple-duty-rest-link'>>
-  <<deadwood-reblooms-temple-duty-check>>
-  <<if _dutySafe and $Temple.duties.enrolled and $location is 'temple'
-      and $Temple.duties.rest_day isnot Math.floor(Time.days)
-      and ($pain gt 0 or $tiredness gt 0 or $stress gt 0)>>
-    <<bedicon>>
-    <<deadwood-reblooms-temple-duty-action `['Warm up and have your cuts dressed (0:30)', '暖一暖身子，包扎伤口 (0:30)']` 30 'Deadwood Reblooms Temple Rest'>>
-      <<if $Temple.duties.rest_day isnot Math.floor(Time.days)>>
-        <<set $Temple.duties.rest_day to Math.floor(Time.days)>>
-        <<set $Temple.duties.note to 'rested'>>
-        <<pain -8>>
-        <<tiredness -12>>
-        <<stress -6>>
-      <</if>>
-    <</deadwood-reblooms-temple-duty-action>>
-    <<lpain>>
-    <<ltiredness>>
-    <<lstress>><br><br>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-temple-case-title'>>
   <<switch _args[0]>>
     <<case 'echo'>>
@@ -286,7 +265,7 @@
 <<deadwood-reblooms-temple-spear-account>>
 <<deadwood-reblooms-temple-ordination-desk>>
 <<deadwood-reblooms-temple-sydney-ordination>>
-<<deadwood-reblooms-temple-duty-rest-link>>
+<br>
 <<getouticon>><<lanLink ['Back to Jordan', '回到约旦身边'] 'Temple Jordan'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Temple Shift
@@ -296,16 +275,15 @@
   <<deadwood-reblooms-temple-duty-back>>
   <<exit>>
 <</if>>
-<<set $soup_kitchen_known to 1>>
 <<language>>
   <<option 'EN'>>
-    Jordan's fingers trace two lines on the page. "The blankets in the <b>Temple Quarters</b> upstairs still need airing before evening (before 18:00), <<sister>>. And River could use a steady pair of hands counting bowls at the <b>Soup Kitchen</b> once it opens between 18:00 and 20:15." <<nnpc_He 'Jordan'>> glances at a tray of sooty vigil lamps waiting beside the hearth. "Or, if you'd rather stay close to the hall, these lamps keep the sanctuary lit through the night."
+    Jordan runs a finger down the rota. <<if $temple_quarters lt 100>>"If you're cleaning the quarters before 18:00, air the blankets while you're up there." <</if>><<if $soup_kitchen_known is 1>>"River could use a hand at the soup kitchen tonight. Get there between 18:00 and 20:00." <</if>><<nnpc_He 'Jordan'>> pushes a tray of sooty lamps towards you. "These need seeing to, <<sister>>. Mind the oil."
   <<option 'CN'>>
-    约旦的手指停在纸页的两行字上。“楼上<b>神殿宿舍</b>的毯子还得在傍晚前（18:00 前）晾一晾，孩子。等傍晚 18:00 至 20:15 开门时，<b>施粥处</b>的瑞沃也需要个细心的人帮忙清点碗碟。”<<nnpc_He 'Jordan'>>又看了一眼炉边那盘熏黑的守夜灯。“或者你愿意留在厅里搭把手，替圣所添满夜里的灯火。”
+    约旦用手指沿着轮值表往下划。<<if $temple_quarters lt 100>>“18:00 前要是上楼打扫房间，顺手把毯子晾一晾。”<</if>><<if $soup_kitchen_known is 1>>“今晚瑞沃那儿缺人手。18:00 到 20:00 之间去施粥所就行。”<</if>><<nnpc_He 'Jordan'>>把一盘熏黑的灯推到你面前。“孩子，这几盏灯也该擦擦了。小心灯油。”
 <</language>>
 <br><br>
 <<templeicon 'altar'>>
-<<deadwood-reblooms-temple-duty-action `['Clean and refill the vigil lamps (0:35)', '清理并添满守夜用灯 (0:35)']` 35>>
+<<deadwood-reblooms-temple-duty-action `['Tend the lamps (0:35)', '擦灯添油 (0:35)']` 35>>
   <<deadwood-reblooms-temple-duty-finish 'lamps' 3 1800>>
   <<if _shift_complete>><<housekeeping 1>><</if>>
 <</deadwood-reblooms-temple-duty-action>><<ghousekeeping>><<ggggrace>><br><br>
@@ -314,91 +292,61 @@
 :: Deadwood Reblooms Temple Task Done Widgets [widget]
 <<widget 'deadwood-reblooms-temple-duty-shift'>>
   <<deadwood-reblooms-temple-duty-check>>
-  <<if !_dutySafe>><<exit>><</if>>
-  <<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>
   <<if !_dutyToday>><<exit>><</if>>
-  <<if _args[0] is 'accounts' and Time.hour gte 18 and Time.hour * 60 + Time.minute lte 20 * 60 + 15>>
-    <<icon 'temple/delivery-records.png'>>
-    <<deadwood-reblooms-temple-duty-action `['Count the bowls and trace the receipt (0:45)', '清点碗并核对收据 (0:45)']` 45>>
-      <<deadwood-reblooms-temple-duty-finish 'accounts' 2 2500>>
-      <<if _shift_complete>>
-        <<mathsskill 2>>
-      <</if>>
-    <</deadwood-reblooms-temple-duty-action>>
-    <<gmaths>>
-    <<gggrace>><br>
-  <<elseif _args[0] is 'blankets' and !['dusk', 'night'].includes(Time.dayState) and Time.hour lt 18>>
-    <<templeicon 'quarters'>>
-    <<deadwood-reblooms-temple-duty-action `['Air the blankets and leave a handover (1:00)', '晾开毯子，留下交接记录 (1:00)']` 60>>
-      <<deadwood-reblooms-temple-duty-finish 'blankets' 2 3000>>
-      <<if _shift_complete>>
-        <<housekeeping 2>>
-        <<tiredness 3>>
-      <</if>>
-    <</deadwood-reblooms-temple-duty-action>>
-    <<ghousekeeping>>
-    <<gggrace>>
-    <<gtiredness>><br>
+  <<if maplebirch.passage.title is 'Soup Kitchen Work'>>
+    <<deadwood-reblooms-temple-duty-finish 'accounts' 2 2500>>
+  <<else>>
+    <<deadwood-reblooms-temple-duty-finish 'blankets' 1 3000>>
   <</if>>
+  <<set $Temple.duties.feedback to maplebirch.passage.title>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-duty-task-note'>>
-  <<set _dutyAid to maplebirch.get('Finance')?.donations?.state.aid?.temple>>
   <<language>>
     <<option 'EN'>>
       <<switch $Temple.duties.note>>
         <<case 'joined'>>
           Jordan writes your name carefully in the book and folds <<nnpc_his 'Jordan'>> hands. "Come only when your studies and other duties allow, <<sister>>. We would never wish to overburden you." <<nnpc_He 'Jordan'>> smiles gently. "The scriptorium holds our older plans and ledgers if you ever need them, and the attendants will show you the daily chores."
         <<case 'accounts'>>
-          <<if _dutyAid?.signed_at != null>>
-            The signed relief receipt is clipped to the kitchen list. You keep the food and blanket entries separate from the kitchenware count, then check the bowls still wrapped beside the door. The delivery is complete; some of it has not been shelved.
-          <<elseif $Temple.duties.duties gte 6>>
-            You check the kitchen doorway before starting the count. The missing bowls are still wrapped there. You enter the delivered and stored amounts in separate columns so the next shift can find them.
-          <<else>>
-            The missing bowls are still wrapped beside the kitchen door. You count them twice before correcting the receipt. The clerk shows you where the handover is kept.
-          <</if>>
-          River counts the last stack with you and signs the receipt. Your pay is tucked under the clipboard.
+          "Over here. Dirty bowls go here." River points to the sink with an elbow, still ladling out soup. When you clear the last table, River dries <<nnpc_his 'River'>> hands and pays you.
         <<case 'blankets'>>
-          <<if Weather.precipitation is 'rain'>>
-            Rain keeps you from using the outside line. You spread the blankets over the empty bunks and leave space between them. The next clerk checks your note before setting aside the dry bundles for visitors.
+          <<if $passage isnot 'Temple Quarters Clean'>>
+            An attendant strikes your name off the rota and pays you.
+          <<elseif Weather.precipitation is 'rain'>>
+            It’s raining, so you drape the damp blankets over the empty bunks.
           <<else>>
-            You carry the damp blankets to the line, then mark the shelf so they will not be mixed with the dry bundles. By the time the next clerk arrives, the outer folds are already drying.
+            You hang the damp blankets out on the line.
           <</if>>
-          The attendant pays you and hangs the list by the linen cupboard.
-      <<case 'lamps'>>
-        Soot comes away in strips. You trim the wicks and set a lamp aside when its base rocks on the table. Jordan strikes a match and watches the nearest flame catch. "A small light pushes back a great deal of dark, <<sister>>. Bless you." <<nnpc_He 'Jordan'>> tucks a modest stipend into your palm.
+          <<if $passage is 'Temple Quarters Clean'>>An attendant hands you your pay on the way out.<</if>>
+        <<case 'lamps'>>
+          Soot comes away in strips. You trim the wicks and set a lamp aside when its base rocks on the table. Jordan strikes a match and watches the nearest flame catch. "A small light pushes back a great deal of dark, <<sister>>. Bless you." <<nnpc_He 'Jordan'>> tucks a modest stipend into your palm.
       <</switch>>
     <<option 'CN'>>
       <<switch $Temple.duties.note>>
         <<case 'joined'>>
           约旦认真地在簿上写下你的名字，合起双手。“等学业和其他事务都安顿好了再来，孩子。我们绝不愿让你太过劳累。”<<nnpc_He 'Jordan'>>温柔地笑了笑。“若要查旧图纸或旧账册，抄写室都收着。日常的杂务，侍从们也会领你上手。”
         <<case 'accounts'>>
-          <<if _dutyAid?.signed_at != null>>
-            签过字的救济收据夹在厨房清单上。你把食物、毯子与餐具的数量分栏核对，再清点仍包在门边的碗。东西已经送齐，只是有一部分还没入架。
-          <<elseif $Temple.duties.duties gte 6>>
-            开始清点前，你先去看了厨房门边。少的碗果然还包在那里。你把送到的数量与入库的数量分栏写下，方便下一班查找。
-          <<else>>
-            少的碗还包在厨房门边。你数了两遍，才更正收据。侍从给你指出交接簿放在哪里。
-          <</if>>
-          瑞沃和你一道数完最后一摞，在收据上签了字。你的工钱就压在夹板底下。
+          “这儿，孩子。脏碗搁这儿。”瑞沃忙着盛汤，用胳膊肘指了指水槽。等你收完最后一桌，瑞沃擦干手，把工钱递给你。
         <<case 'blankets'>>
-          <<if Weather.precipitation is 'rain'>>
-            外面还在下雨，没法用晾衣绳。你把毯子铺在空床上，彼此留出空隙。下一班先看过便条，再把干燥的捆包留给访客。
+          <<if $passage isnot 'Temple Quarters Clean'>>
+            侍从在轮值表上勾掉了你的名字，把工钱递给你。
+          <<elseif Weather.precipitation is 'rain'>>
+            外面下着雨，你把潮毯子搭在几张空床的床架上。
           <<else>>
-            你把湿毯子搬到晾衣绳上，在货架做了标记，免得与干毯子混在一起。下一班来时，外面的几层已经开始干了。
+            你把潮毯子抱到外面，一条条搭上晾衣绳。
           <</if>>
-          侍从付清工钱，将清单挂在毯柜旁。
-      <<case 'lamps'>>
-        黑灰一片片擦了下来。你剪齐灯芯，又挑出一盏底座不稳的灯。约旦划了根火柴，看着最近的火苗亮起。“一点微光，也能替人挡去不少夜里的寒意，孩子。愿主佑护你。”<<nnpc_He 'Jordan'>>将微薄的酬劳放进你掌心。
+          <<if $passage is 'Temple Quarters Clean'>>出门时，侍从把工钱递给你。<</if>>
+        <<case 'lamps'>>
+          黑灰一片片擦了下来。你剪齐灯芯，又挑出一盏底座不稳的灯。约旦划了根火柴，看着最近的火苗亮起。“一点微光，也能替人挡去不少夜里的寒意，孩子。愿主佑护你。”<<nnpc_He 'Jordan'>>将微薄的酬劳放进你掌心。
       <</switch>>
   <</language>>
   <<if ['accounts', 'blankets', 'lamps'].includes($Temple.duties.note) and $Temple.duties.duties is 1 and !$Temple.duties.reports.echo>>
     <br><br>
     <<language>>
       <<option 'EN'>>
-        As you hand over the book, the attendant points to a note in the margin. "The night shift keeps hearing knocking downstairs. Could you have a look?" "Ask Jordan about it when you next see the duties book."
+        An attendant catches you on the way out. "There’s a knocking downstairs at the temple every night. If you’re willing to take a look, speak to Jordan."
       <<option 'CN'>>
-        交回簿子时，侍从指给你看页边的便条。“夜班总听见楼下有敲击声。你能去看看吗？”侍从又指了指落款。“下次见到约旦，可以问问这件事。”
+        临走时，一名侍从叫住你。“最近一到晚上，神殿楼下就有东西在敲。你要是愿意去看看，就跟约旦说一声。”
     <</language>>
   <</if>>
 <</widget>>
@@ -407,25 +355,5 @@
 <<deadwood-reblooms-temple-duty-place>>
 <<deadwood-reblooms-temple-duty-task-note>>
 
-<br><br>
-<<deadwood-reblooms-temple-duty-back>>
-
-:: Deadwood Reblooms Temple Rest
-<<deadwood-reblooms-temple-duty-place>>
-<<if $Temple.duties.rest_day is Math.floor(Time.days) and $Temple.duties.note is 'rested'>>
-  <<npc Jordan>>
-  <<person1>>
-  <<language>>
-    <<option 'EN'>>
-      Jordan draws a chair towards the fire. "Half an hour, child. I'll come if I need you." After <<he>> leaves, you hear <<him>> ask the next person through the door to keep their voice down.
-    <<option 'CN'>>
-      约旦把椅子朝炉火推近了些。“孩子，歇半个钟头。有事我会来叫你。”约旦出了门，你听见外头有人说话，随即放轻了声音。
-  <</language>>
-  <<lpain>>
-  <<ltiredness>>
-  <<lstress>>
-<<else>>
-  <<lanSwitch 'The clerk has cleared the place beside the fire. Ask about resting when you next return.' '侍从已经收拾好炉边的位置。下次回来时，可以再问休息的事。'>>
-<</if>>
 <br><br>
 <<deadwood-reblooms-temple-duty-back>>

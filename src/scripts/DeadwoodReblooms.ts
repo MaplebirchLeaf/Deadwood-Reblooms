@@ -19,6 +19,17 @@ export default function (maplebirch: MaplebirchCore) {
   Relationships.init(maplebirch);
   maplebirch.get('DeadwoodReblooms')?.rent.init(maplebirch);
 
+  const office = [maplebirch.get('LifeSimulation') && '<<deadwood-reblooms-life-simulation-school-office-options>>', maplebirch.get('Finance') && '<<deadwood-reblooms-school-donation-office>>']
+    .filter(Boolean)
+    .join('');
+  if (office) {
+    maplebirch.tool.inject({
+      locationPassage: {
+        "Head's Office": [{ srcmatch: /<br>(?=\s*<<getouticon>>[^\n]*\$daily\.school\.headInterrupted to 1>>)/, applybefore: office, expected: 1 }]
+      }
+    });
+  }
+
   if (maplebirch.get('LifeSimulation') || maplebirch.get('Temple')) {
     // 格威岚的保护反噬按原版扣血，不消耗共生或神殿的主动攻击效果。
     maplebirch.tool.inject({

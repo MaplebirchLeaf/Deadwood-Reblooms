@@ -2,8 +2,6 @@ import Vows from './Temple/Vows';
 export default function RobinTemple(core: typeof maplebirch): void {
   Vows(core);
   const { tool } = core;
-  // 罗宾的反应在末段前，两条路线都在此收束到同一个原版出口。
-  const vigilLastParagraph = /^[^\r\n]+(?=\r?\n<br><br>\s*<<link \[\[[^|\]\r\n]+\|Temple Vigil 14\]\]>>)/m;
   const nativePenance = ['Temple Arcade End', 'Sydney Temple Punish End', 'Ambulance Sydney'];
 
   core.once(':sugarcube', () => {
@@ -22,19 +20,31 @@ export default function RobinTemple(core: typeof maplebirch): void {
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-robin-temple-hospital-followup', passage: 'Hospital front' },
+    { widget: 'deadwood-reblooms-robin-temple-cleaning-link', passage: 'Temple Quarters' },
     { widget: 'deadwood-reblooms-robin-temple-vigil-reminder', passage: 'Temple' },
     // widget 要求正常房屋菜单的街道出口，贝利堵门时没有这个入口。
     { widget: 'deadwood-reblooms-robin-temple-home-link', passage: 'Deadwood Reblooms Property Home' },
-    // 结果补充放在原版选择前，试炼中的反应在正文对应位置注入。
+    { widget: 'deadwood-reblooms-robin-temple-admission', passage: 'Temple Jordan' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-init', passage: 'Temple Vigil' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-arrival', passage: 'Temple Vigil 3' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-cold', passage: 'Temple Vigil 7' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-whisper', passage: 'Temple Vigil 8' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-focus', passage: 'Temple Vigil Focus' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-yield', passage: 'Temple Vigil Yield' },
     { widget: 'deadwood-reblooms-robin-temple-vigil-bell', passage: 'Temple Vigil 9' },
     { widget: 'deadwood-reblooms-robin-temple-vigil-pyre', passage: 'Temple Vigil 10' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-failed', passage: 'Temple Vigil Refuse 2' },
+    { widget: 'deadwood-reblooms-robin-temple-vigil-failed', passage: ['Temple Vigil Refuse 2', 'Temple Vigil Undress Refuse 2'] },
     { widget: 'deadwood-reblooms-robin-temple-vigil-failure', passage: ['Temple Vigil End', 'Temple Vigil End Sydney'] },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-return', passage: ['Temple Vigil Refuse 2', 'Temple Vigil 15', 'Temple Vigil 15 Sydney', 'Temple Vigil End 2', 'Temple Vigil End Sydney 2'] }
+    {
+      widget: 'deadwood-reblooms-robin-temple-vigil-return',
+      passage: ['Temple Vigil Refuse 2', 'Temple Vigil Undress Refuse 2', 'Temple Vigil 15', 'Temple Vigil 15 Sydney', 'Temple Vigil End 2', 'Temple Vigil End Sydney 2']
+    }
   );
   tool.addTo(
     'CustomLinkZone',
     { widget: [1, 'deadwood-reblooms-robin-temple-cleaning-link "garden"'], passage: 'Temple Garden' },
+    { widget: [-1, 'deadwood-reblooms-robin-temple-links'], passage: 'Temple Quarters' },
+    { widget: [-1, 'deadwood-reblooms-robin-temple-mass-presence'], passage: ['Temple Mass', 'Temple Mass Angel', 'Temple Mass Fallen Angel', 'Temple Mass Demon'] },
     // 从末尾定位拒绝选项，悉尼的牵手选择出现时不改变插入位置。
     { widget: [-1, 'deadwood-reblooms-robin-temple-vigil-options 8'], passage: 'Temple Vigil 10' },
     { widget: [-1, 'deadwood-reblooms-robin-temple-vigil-options'], passage: 'Temple Vigil Refuse' }
@@ -65,20 +75,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      ...Object.fromEntries(
-        ['Temple Mass', 'Temple Mass Angel', 'Temple Mass Fallen Angel', 'Temple Mass Demon'].map(passage => [
-          passage,
-          [
-            {
-              // 追加在原版弥撒与悉尼互动之后，继续链接保留原样。
-              srcmatch: /<<endevent>>(?=\s*<<link \[\[[^\n]+\|Temple\]\]>>)/,
-              applybefore: '<<deadwood-reblooms-robin-temple-mass-presence>>\n',
-              expected: 1
-            }
-          ]
-        ])
-      ),
-      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-robin-temple-links>>', expected: 1 }],
       'Temple Scriptorium': [{ src: '<<temple_scriptorium_options>>', applyafter: '\n<<deadwood-reblooms-secret-promise-folio>>', expected: 1 }],
       'Sydney Temple Pure': [
         // 神殿不主持第二份誓约，亵渎仪式独立结算。
@@ -104,23 +100,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      'Temple Vigil': [
-        {
-          src: '<<effects>>',
-          applyafter: '<<deadwood-reblooms-robin-temple-vigil-init>>',
-          expected: 1
-        }
-      ],
-      'Temple Vigil 3': [{ src: '<<stress 2>><<gstress>>', applyafter: '<<deadwood-reblooms-robin-temple-vigil-arrival>>', expected: 1 }],
-      'Temple Vigil 7': [
-        {
-          src: "<<if (currentSkillValue('willpower') / 10) gte ($pain + random(0, 10))>>",
-          applybefore: '<<deadwood-reblooms-robin-temple-vigil-cold>>',
-          expected: 1
-        }
-      ],
       'Temple Vigil 8': [
-        { src: '<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>', applyafter: '<<deadwood-reblooms-robin-temple-vigil-whisper>>', expected: 1 },
         {
           srcmatch: /The four of you|你们四人/,
           to: '<<deadwood-reblooms-robin-temple-vigil-group>>',
@@ -166,8 +146,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
           expected: 2
         }
       ],
-      'Temple Vigil Focus': [{ srcmatch: vigilLastParagraph, applybefore: '<<deadwood-reblooms-robin-temple-vigil-focus>>', expected: 1 }],
-      'Temple Vigil Yield': [{ srcmatch: vigilLastParagraph, applybefore: '<<deadwood-reblooms-robin-temple-vigil-yield>>', expected: 1 }],
       'Temple Confess': [
         // 在怨灵清空事件池之前添加罗宾告解事件。
         {
@@ -184,6 +162,8 @@ export default function RobinTemple(core: typeof maplebirch): void {
         { srcmatch: /\$temple_chastity_timer/g, to: '_templeExamDays', expected: 3 }
       ],
       'Widgets Temple': [
+        { src: '<<set _prayPassage to "Temple Pray">>', to: '<<set _prayPassage to _args[0] is "Robin" ? "Deadwood Reblooms Robin Temple Pray" : "Temple Pray">>', expected: 1 },
+        { src: '<<if !_sydneyPray>>', to: '<<if !_sydneyPray and _args[0] isnot "Robin">>', expected: 1 },
         {
           // 只添加 Robin 分支，PC、Sydney 与 dark 分支保留原版。
           src: '<<widget "temple_title">><<silently>>\n\t<<if _args[0] is "Sydney">>',

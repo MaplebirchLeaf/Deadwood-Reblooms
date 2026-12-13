@@ -2,11 +2,13 @@
 
 <<widget 'deadwood-reblooms-debug-temple'>>
   <<if !maplebirch.get('Temple') or !$Temple>><<deadwood-reblooms-debug-blocked>><<exit>><</if>>
-  <<if _args[0] isnot 'temple-witness' and _args[0] isnot 'temple-archive' and !maplebirch.get('Romance')>><<exit>><</if>>
+  <<if !_args[0].startsWith('temple-') and !maplebirch.get('Romance')>><<exit>><</if>>
   <<switch _args[0]>>
     <<case 'robin-trial' 'robin-rebook'>><<deadwood-reblooms-debug-time 7 0 7>>
+    <<case 'robin-vigil'>><<deadwood-reblooms-debug-time 20 0 1>>
     <<case 'robin-temple'>><<deadwood-reblooms-debug-time 7>>
-    <<case 'choir-practice'>><<deadwood-reblooms-debug-time 13 0 1>>
+    <<case 'temple-kitchen'>><<deadwood-reblooms-debug-time 18>>
+    <<case 'robin-pew' 'robin-belief' 'robin-doubt' 'choir-practice'>><<deadwood-reblooms-debug-time 13 0 1>>
     <<case 'choir-mass'>><<deadwood-reblooms-debug-time 11 0 1>>
     <<default>><<deadwood-reblooms-debug-time 14>>
   <</switch>>
@@ -15,19 +17,43 @@
   <<if !['monk', 'priest', 'bishop'].includes($temple_rank)>><<set $temple_rank to 'monk'>><</if>>
   <<if _args[0] is 'robin-trial' or _args[0] is 'robin-rebook'>>
     <<deadwood-reblooms-debug-robin 'home'>>
-    <<set $daily.jordanMissing to 0, $Romance.robin.temple.stage to 'scheduled', $Romance.robin.temple.assessment_day to -1>>
+    <<set $daily.jordanMissing to 0, $Romance.robin.temple.stage to 'scheduled', $Romance.robin.temple.assessment_day to -1, $Romance.robin.temple.assessment_fire to false, $Romance.robin.temple.assessment_passed to false>>
     <<set $Romance.robin.temple.exam_day to maplebirch.get('Romance').robin.temple.trial.today - (_args[0] is 'robin-rebook' ? 6 : 0)>>
+  <<elseif _args[0] is 'robin-vigil'>>
+    <<deadwood-reblooms-debug-robin>>
+    <<set $temple_rank to 'initiate', $temple_vigil_asked to 1, $grace to 100, $daily.jordanMissing to 0, $weekly.templeVigil to false>>
+    <<unset $weekly.trialFailed>>
+    <<set _vigil to $Romance.robin.temple, _vigil.stage to 'member', _vigil.punish to null, _vigil.vigil_attempt_day to -1, _vigil.vigil_result to '', _vigil.vigil_attending to false>>
+    <<set C.npc.Robin.love to Math.max(90, C.npc.Robin.love), _debug_target to 'Temple Vigil Inquire'>>
   <<elseif _args[0] is 'robin-temple'>>
     <<deadwood-reblooms-debug-robin 'home'>>
     <<set C.npc.Robin.love to Math.max(100, C.npc.Robin.love), $Romance.robin.temple.stage to 'none'>>
+  <<elseif ['robin-pew', 'robin-belief', 'robin-doubt'].includes(_args[0])>>
+    <<deadwood-reblooms-debug-robin>>
+    <<set $temple_rank to 'monk', $temple_chastity_timer to 30, $temple_event to 0, $daily.jordanMissing to 0>>
+    <<set _pew to $Romance.robin.temple, _pew.stage to 'member', _pew.punish to null, _pew.prayer_day to -1, _pew.walk_day to -1>>
+    <<set _pew.prayer_event_day to Time.days, _pew.prayer_event to 2, _pew.prayer_event_done to _args[0] isnot 'robin-pew', _pew.prayer_event_resolved to false>>
+    <<set C.npc.Robin.love to Math.max(30, C.npc.Robin.love)>>
+    <<set _pew.faith_transition to _args[0] is 'robin-pew' ? '' : _args[0].slice(6), _pew.faith_band to _pew.faith_transition || 'steady'>>
+    <<set maplebirch.get('Romance').robin.temple.faith to _pew.faith_transition is 'belief' ? 20 : _pew.faith_transition is 'doubt' ? -20 : 0>>
+    <<run setRobinLocationOverride('temple', [13, 14])>>
+    <<set _debug_target to _args[0] is 'robin-pew' ? 'Temple' : 'Deadwood Reblooms Robin Temple Prayer'>>
   <<elseif _args[0] is 'choir-practice' or _args[0] is 'choir-mass'>>
     <<deadwood-reblooms-debug-robin>>
     <<set $Temple.choir.joined to true, $Temple.choir.practice_day to -1, $Temple.choir.service_day to -1, $daily.massAttended to 0>>
     <<set C.npc.Robin.love to Math.max(100, C.npc.Robin.love), $Romance.robin.temple.mass.day to -1>>
     <<set $Romance.robin.temple.stage to 'member', $Romance.robin.temple.choir to true, $Romance.robin.temple.punish to null>>
     <<set _debug_target to _args[0] is 'choir-mass' ? 'Temple' : 'Deadwood Reblooms Temple Choir Practice'>>
-  <<elseif _args[0] is 'temple-archive'>>
-    <<set _debug_target to 'Temple Scriptorium'>>
+  <<elseif ['temple-quarters', 'temple-kitchen', 'temple-archive'].includes(_args[0])>>
+    <<set $Temple.duties.duty_day to -1, $daily.jordanMissing to 0>>
+    <<if _args[0] is 'temple-kitchen'>>
+      <<silently>><<initnpc 'River'>><</silently>>
+      <<set $soup_kitchen_known to 1, $soup_kitchen_init to 1, _debug_target to 'Soup Kitchen'>>
+    <<elseif _args[0] is 'temple-quarters'>>
+      <<set $temple_quarters to 50, _debug_target to 'Temple Quarters'>>
+    <<else>>
+      <<set _debug_target to 'Temple Scriptorium'>>
+    <</if>>
   <<else>>
     <<if !$per_npc?.bishop>><<silently>><<generateConfessor 1>><<saveNPC 0 'bishop'>><<endevent>><</silently>><</if>>
     <<set $Temple.duties.spear_questioned to false, $spear_vessel to 'temple', $temple_confessor_intro to 1>>

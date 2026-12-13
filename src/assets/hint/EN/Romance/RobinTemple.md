@@ -6,7 +6,7 @@ You need to be an initiate, monk, or nun, suitably dressed and below max stress.
 
 1. **Booking**: Ask Jordan together during daylight. Allow two days to prepare, then meet on the first morning without school.
 2. **Preparation**: Prepare from home **<span class="blue">17:00–19:15</span>** once daily, or give Robin a **holy or stone pendant** you are wearing.
-3. **Trial**: Leave home together at **7:00–7:59**, or meet in the temple quarters at **8:00–8:30**. If you miss it, arrange another morning at home. Your preparation carries over. After a failed trial, comfort Robin and wait **7 days** to rebook.
+3. **Trial**: Leave home together at **7:00–7:59**, or choose **Approach the figure** in the temple hall at **8:00–8:30**. If you miss it, arrange another morning at home. Your preparation carries over. Robin can take the virginity test or go straight to the trial by fire (1:00). A failed examination still leaves the coals open that morning. After a failed firewalk, you can ask again from Sunday. Your own weekly attempt is separate.
 
 Once Robin joins, talk at the long table in the shared quarters and use the changing area. Passing the Trial of Anguish makes Robin a monk or nun with a bunk.
 
@@ -18,7 +18,7 @@ Once Robin joins, talk at the long table in the shared quarters and use the chan
 | 17:00–19:45                       | Invite Robin to the temple from home if free before the next commitment                   |
 | Sunday 10:00–14:00                | Stays at the temple and helps with mass 11:00–13:00                                       |
 | Saturday 21:00 to Sunday 07:00    | After passing the shared vigil, stays overnight in the quarters (cohabiting returns home) |
-| Sunday night to Monday morning    | May attend the Trial of Anguish until passing                                             |
+| Sunday 20:00 to Monday 7:00       | May attend the Trial of Anguish. Afterwards Robin goes home and attends school as usual.  |
 
 Check Robin's door note, text, or ask the quarters attendant. Once the drinks shop is open, Robin also spends days there.
 
@@ -31,9 +31,11 @@ Check Robin's door note, text, or ask the quarters attendant. Once the drinks sh
 | Sort supplies      | Weekdays 13:00–15:00, or before 19:00 during an arranged evening visit | Faith, confidence, and grace                      |
 | Prepare mass       | Sunday 11:00–11:30                                                     | Faith, love, and grace                            |
 
-- **Prayer and attitude**: Meet Robin in the hall **<span class="blue">11:00–20:00</span>** outside mass to talk at the pew or pray once daily. **Faith, Doubt**, and shared work shape attitudes.
+Robin earns 1 point of temple contribution for an errand, 2 for a shift or 3 for assisting at mass. Only the highest counts each day. Passing the Trial of Anguish earns another 3 points. The pendant doubles these gains. Missing a shift or going to school costs nothing.
+
+- **Prayer and attitude**: Meet Robin in the hall **<span class="blue">11:00–20:00</span>** outside mass and dormitory duty. Pray together or talk about your doubts once a day. **Faith, Doubt**, and shared work shape attitudes.
 - **Gifts and offerings**: Below **<span class="gold">40</span>** trauma, give food once daily (sticky toffee pudding is a favourite) and make one shared cash offering daily.
-- **Walks and transformations**: Take one walk daily (forest walks and the **<span class="gold">£15</span>** cinema trip require today's shared work). <span class="purple">Full transformations</span> unlock tail, ear, wing, or horn interactions, and high stress lets you rest at the pew.
+- **Walks and transformations**: At 30 Love, take one walk daily (forest walks and the **<span class="gold">£15</span>** cinema trip require today's shared work). <span class="purple">Full transformations</span> unlock tail, ear, wing, or horn interactions, and high stress lets you rest at the pew.
 
 **Trial of Anguish, bunk, and confession**
 

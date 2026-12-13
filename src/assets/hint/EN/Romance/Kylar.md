@@ -1,5 +1,7 @@
 After the original first manor overnight event, you can ask Kylar to stay regularly, unlocking manor routines, game nights, and stalking follow-ups.
 
+Chat with Kylar at lunch or after school. If there’s time, compare English notes or play a word game together for ten minutes, once a day.
+
 **Overnight stays and night events**
 
 - **Unlock**: Finish the original first manor overnight stay and select Kylar on Attitudes. Visit the manor bedroom after **<span class="blue">18:00</span>** (or during the day while Kylar is there) and ask to stay again.

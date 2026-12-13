@@ -6,6 +6,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-donation-progress'>><<silently>>
+  <<if $passage is 'Soup Kitchen' and !maplebirch.get('DeadwoodReblooms').link('Soup Kitchen Work')>><<exit>><</if>>
   <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
 <</silently>><<if ['Soup Kitchen', 'Deadwood Reblooms Temple Donation Inspection', 'Deadwood Reblooms Temple Donation Receipt'].includes($passage)>>
   <<if _temple_aid.canInspect('temple')>>
@@ -18,12 +19,12 @@
     <<icon 'temple/relief-supplies.png'>><<lanLink ['Help serve the evening meal', '帮忙给大家打汤'] 'Deadwood Reblooms Temple Donation Service'>><<endevent>><</lanLink>><br>
   <</if>>
 <<elseif _temple_aid.canAudit('temple')>>
-  <<icon 'school/procurement-audit.png'>><<lanLink ['Review the relief purchases', '核对救济物资的采购账目'] 'Deadwood Reblooms Temple Donation Accounts'>><</lanLink>><br>
+  <<icon 'school/procurement-audit.png'>><<lanLink ['Review the relief purchases', '查看救济开支'] 'Deadwood Reblooms Temple Donation Accounts'>><</lanLink>><br>
 <</if>><</widget>>
 
 <<widget 'deadwood-reblooms-temple-donation-links'>><<silently>>
   <<set _temple_aid to maplebirch.get('Finance').donations.aid>>
-  <<set _temple_show to $passage is 'Temple Jordan' and _temple_aid.available('temple') and (_temple_aid.canMeet('temple') or _temple_aid.canAudit('temple') or (_temple_aid.state('temple').terms and !$soup_kitchen_known) or _temple_aid.canFollow('temple') or _temple_aid.canGrant('temple') or _temple_aid.has('temple'))>>
+  <<set _temple_show to maplebirch.get('DeadwoodReblooms').link('Temple Chastity') and _temple_aid.available('temple') and (_temple_aid.canMeet('temple') or _temple_aid.canAudit('temple') or (_temple_aid.state('temple').terms and !$soup_kitchen_known) or _temple_aid.canFollow('temple') or _temple_aid.canGrant('temple') or _temple_aid.has('temple'))>>
 <</silently>><<if _temple_show>>
   <<if _temple_aid.canMeet('temple')>>
     <<socialiseicon 'ask'>><<lanLink ['Discuss the relief fund with Jordan', '和约旦商谈救济资助'] 'Deadwood Reblooms Temple Donation Meeting'>><<endevent>><</lanLink>><br>
@@ -165,7 +166,7 @@
         约旦看过你递来的收据，展开救济基金的物资清单。“谢谢你，我的孩子。有了食物和毯子，难熬的一周也能好过一些。”
         <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>><<if $grace gte 80>><<He>>抬头看向你。“你已经为这里付出过时间。这笔资助，我们也会用好。”<<else>><<He>>把手指放在清单上。“也许你已经见过，物资用起来有多快。”<</if>><<else>>“你可以看看它们送去了哪里。”<<he>>接着说，将收据放在清单旁。<</if>>
         <br><br>
-        “瑞沃会在施粥处使用这些食物。毯子由我们的成员分发。”<<He>>拉过一张空白表格。“你想查看采购情况，还是参与安排交货？”
+        “瑞沃会在施粥所使用这些食物。毯子由我们的成员分发。”<<He>>拉过一张空白表格。“你想查看采购情况，还是参与安排交货？”
     <</language>><br><br>
     <<deadwood-reblooms-card 'Relief arrangements' '救济安排'>>
       <<icon 'school/procurement-audit.png'>><<lanLink ['Request the procurement records (0:10)', '要求提供采购记录 (0:10)']>>
@@ -198,7 +199,7 @@
                 <<option 'EN'>>
                   You ask for the food to be set aside for the kitchen before the blankets are sorted for distribution. Jordan adds the arrangement to the delivery sheet. "Then River can check the food before the evening service. Check the delivery with River when it arrives."
                 <<option 'CN'>>
-                  你提议先分出送往施粥处的食物，再整理待分发的毯子。约旦把安排添到交货单上。“这样，瑞沃就能在晚间开饭前检查食物。等东西到了，你去找瑞沃一起点数。”
+                  你提议先分出送往施粥所的食物，再整理待分发的毯子。约旦把安排添到交货单上。“这样，瑞沃就能在晚间开饭前检查食物。等东西到了，你去找瑞沃一起点数。”
               <</language>><br><br>
               <<deadwood-reblooms-temple-donation-address>><br><br>
               <span class='gold'><<lanSwitch 'Agreed: check and separate the supplies before distribution.' '已谈妥：分发前点验物资，并按去向分装。'>></span><br><br>
@@ -207,7 +208,7 @@
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
-      <</lanLink>> | <span class='blue'><<lanSwitch 'Food for the kitchen and blankets for relief' '食物送往施粥处，毯子用于救济'>></span><br>
+      <</lanLink>> | <span class='blue'><<lanSwitch 'Food for the kitchen and blankets for relief' '食物送往施粥所，毯子用于救济'>></span><br>
     <</deadwood-reblooms-card>>
     <<deadwood-reblooms-temple-donation-exit>>
   </div>
@@ -342,7 +343,7 @@
         <<pass 5>>
         <<if $passage is _temple_source>>
           <<replace '#deadwood-reblooms-temple-receipt'>>
-            <<lanSwitch 'You sign next to the quantities. River tears off the kitchen’s copy and slips it into the ledger.' '你在数量旁签了名。瑞沃撕下施粥处那一联，收进账簿。'>><br><br>
+            <<lanSwitch 'You sign next to the quantities. River tears off the kitchen’s copy and slips it into the ledger.' '你在数量旁签了名。瑞沃撕下施粥所那一联，收进账簿。'>><br><br>
             <span class='green'><<lanSwitch 'The relief supplies have been signed in.' '救济物资已完成签收。'>></span><br><br>
             <<deadwood-reblooms-temple-donation-benefits>>
             <<deadwood-reblooms-temple-donation-exit>>

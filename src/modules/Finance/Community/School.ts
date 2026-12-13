@@ -53,13 +53,14 @@ export default class SchoolDonations {
       C.npc.Leighton?.init === 1 &&
       C.npc.Leighton.state === 'active' &&
       V.pillory?.tenant?.special?.name !== 'Leighton' &&
-      window.wearingSchoolOutfit?.() === true &&
+      (window.wearingSchoolOutfit?.() === true || ['fifth', 'afternoon'].includes(V.schoolstate)) &&
       !window.pcAreArmsBound('any') &&
       !V.worn.feet.type.includes('shackle') &&
       (V.exposed <= 0 || this.donations.finance.core.get('LifeSimulation')?.school.allowsNudity === true) &&
       V.stress < V.stressmax &&
       !V.combat &&
       !V.possessed &&
+      !V.nextPassage &&
       !V.nextPassageCheck &&
       !V.replayScene &&
       !V.statFreeze &&
@@ -161,11 +162,12 @@ export default class SchoolDonations {
   }
 
   public get canVisit(): boolean {
-    return this.eligible && this.state.signed_at !== null && this.state.meeting_week !== this.donations.week && this.available && Time.hour * 60 + Time.minute + 20 <= 17 * 60;
+    return this.eligible && this.state.signed_at !== null && this.state.meeting_week !== this.donations.week && this.free(20);
   }
 
   public visit(choice: 'access' | 'project'): boolean {
     if (V.passage !== 'Deadwood Reblooms School Donation Visit' || !this.canVisit || !['access', 'project'].includes(choice)) return false;
+    if (choice === 'access' && this.state.terms === 'access') return false;
     this.state.meeting_week = this.donations.week;
     if (choice === 'access') this.state.terms = 'access';
     return true;

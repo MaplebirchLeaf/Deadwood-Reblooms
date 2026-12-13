@@ -22,18 +22,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     { widget: [-1, 'deadwood-reblooms-orchard-regular-link'], passage: 'Stall Manage' }
   );
 
-  // 在原版普通菜单分支调用入口，昏倒、袭击和强制剧情不会执行这些宏。
   maplebirch.tool.inject({
-    locationPassage: {
-      'Temple Garden': [
-        // 在神殿花园的普通离开选项前追加果园入口。
-        {
-          srcmatch: /<<wolficon>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Temple\]\]>>)/,
-          applybefore: '<<deadwood-reblooms-planting-links>>',
-          expected: 1
-        }
-      ]
-    },
     widgetPassage: {
       'Widgets Market': [
         { src: '<<set $foodstuff_inventory to []>>', applyafter: '<<unset $stall_expensive>>', expected: 1 },

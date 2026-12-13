@@ -51,18 +51,15 @@
 
 <!-- 原留堂由玩家自选。协助整理记录与原版留堂共用当天记录，不伪造处分。 -->
 <<widget 'deadwood-reblooms-school-voluntary-detention'>>
-  <<if ['prefect', 'president'].includes($LifeSimulation.school.role) and Time.schoolDay and $schoolstate is 'afternoon' and $daily.school.detentionAttended isnot 1 and $pillory.tenant.special.name isnot 'Leighton' and !$combat and !$replayScene and !$statFreeze and !$nextPassage and !$nextPassageCheck>>
+  <<if ['prefect', 'president'].includes($LifeSimulation.school.role) and Time.schoolDay and $schoolstate is 'afternoon' and Time.hour * 60 + Time.minute + 20 lte 17 * 60 and $daily.school.detentionAttended isnot 1 and $pillory.tenant.special.name isnot 'Leighton' and !$combat and !$replayScene and !$statFreeze and !$nextPassage and !$nextPassageCheck>>
     <<if _args[0] is 'help'>>
-      <<set $phase to 0, $daily.school.detentionAttended to 1>>
+      <<set _duty_day to Time.days>>
       <<pass 20>>
-      <<if !$nextPassage and !$nextPassageCheck and !$combat>>
-        <<set $phase to 1>>
+      <<if $passage is 'Hallways' and _duty_day is Time.days and !$nextPassage and !$nextPassageCheck and !$combat>>
+        <<set $phase to 1, $daily.school.detentionAttended to 1>>
       <</if>>
     <<else>>
-      <<if $detention gte 1>>
-        <<schoolicon 'headdesk'>><<lanLink ['Go to detention anyway', '自愿去留堂'] 'School Detention'>><</lanLink>><br>
-      <</if>>
-      <<icon 'company/project-files.png'>><<lanLink ['Help Leighton with the detention records (0:20)', '协助礼顿整理留堂记录 (0:20)'] 'Deadwood Reblooms School Detention Help'>>
+      <<icon 'school/detention-record.png'>><<lanLink ['Help Leighton with the detention records (0:20)', '帮礼顿整理留堂记录 (0:20)'] 'Deadwood Reblooms School Detention Help'>>
         <<set $phase to 0>><<deadwood-reblooms-school-voluntary-detention 'help'>>
       <</lanLink>><br><br>
     <</if>>
@@ -106,28 +103,27 @@
 
 <!-- 职位申请与新校规提案都必须当面向礼顿提出。 -->
 <<widget 'deadwood-reblooms-life-simulation-school-office-options'>>
-  <<if Time.schoolDay and $schoolstate isnot 'early' and $schoolstate isnot 'late' and $pillory.tenant.special.name isnot 'Leighton' and (wearingSchoolOutfit() or Time.hour gte 14)>>
-    <<if !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
-      <<icon 'school/exemption.png'>><<lanLink ['Apply to Leighton for class exemption', '向礼顿申请免听凭证'] 'Deadwood Reblooms Life Simulation Attendance Application'>><</lanLink>><br>
-    <</if>>
-    <<if $LifeSimulation.school.bailey_signed and !$LifeSimulation.school.attendance_exempt>>
-      <<icon 'school/exemption.png'>><<lanLink ['Return the signed exemption form', '交回签好的免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
-    <</if>>
-    <<if $LifeSimulation.school.role is 'student'>>
-      <<icon 'school/prefect.png'>><<lanLink ['Apply to become a prefect', '申请担任风纪委员'] 'Deadwood Reblooms Life Simulation Prefect Appointment'>><</lanLink>><br>
-    <</if>>
-    <<if $LifeSimulation.school.role is 'prefect'>>
-      <<icon 'school/council.png'>><<lanLink ['Apply to be student council president', '申请担任学生会长'] 'Deadwood Reblooms Life Simulation President Appointment'>><</lanLink>><br>
-    <</if>>
-    <<if maplebirch.get("LifeSimulation").school.canProposePolicy>>
-      <<icon 'school/dress-policy.png'>><<lanLink ['Propose the next dress policy', '提出下一项着装规范'] 'Deadwood Reblooms Life Simulation Dress Proposal'>><</lanLink>><br>
-    <</if>>
-    <<if $LifeSimulation.school.dress.proposal>>
-      <<icon 'school/dress-policy.png'>><<lanLink ['Discuss the dress policy with Leighton', '与礼顿讨论着装规范'] 'Deadwood Reblooms Life Simulation Dress Approval'>><</lanLink>><br>
-    <</if>>
-    <<if maplebirch.get("LifeSimulation").school.canReviewPolicy>>
-      <<icon 'school/dress-policy.png'>><<lanLink ['Review the dress policy with Leighton', '与礼顿复核着装规范'] 'Deadwood Reblooms Life Simulation Dress Review'>><</lanLink>><br>
-    <</if>>
+  <<set _office to maplebirch.get('LifeSimulation').school>>
+  <<if _office.attendance.meetsAcademicRequirement and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
+    <<icon 'school/exemption.png'>><<lanLink ['Apply for a class exemption', '申请免听'] 'Deadwood Reblooms Life Simulation Attendance Application'>><</lanLink>><br>
+  <</if>>
+  <<if _office.attendance.canFile>>
+    <<icon 'school/exemption.png'>><<lanLink ['Return the signed exemption form', '交回签好的免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canRequestPrefect>>
+    <<icon 'school/prefect.png'>><<lanLink ['Apply to become a prefect', '申请担任风纪委员'] 'Deadwood Reblooms Life Simulation Prefect Appointment'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canAppointPresident>>
+    <<icon 'school/council.png'>><<lanLink ['Apply to be student council president', '申请担任学生会长'] 'Deadwood Reblooms Life Simulation President Appointment'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canProposePolicy>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Propose the next dress policy', '提出下一项着装规范'] 'Deadwood Reblooms Life Simulation Dress Proposal'>><</lanLink>><br>
+  <</if>>
+  <<if $LifeSimulation.school.dress.proposal>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Discuss the dress policy with Leighton', '与礼顿讨论着装规范'] 'Deadwood Reblooms Life Simulation Dress Approval'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canReviewPolicy>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Review the dress policy with Leighton', '与礼顿复核着装规范'] 'Deadwood Reblooms Life Simulation Dress Review'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -303,66 +299,31 @@
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
 <<if $phase is 1 and $daily.school.detentionAttended is 1>>
-  <<set _detention_is_president to $LifeSimulation.school.role is 'president'>>
-  <<set _detention_student to ['Whitney', 'Kylar', 'Robin', 'Sydney'][Time.days % 4]>>
-  <<if _detention_is_president>>
-    <<language>>
-      <<option 'EN'>>
-        Leighton nods at your student council president badge and hands you the master discipline ledger. "You know the standard better than most of the staff. Keep the room quiet, check the slips, and sign off on the afternoon log."
-      <<option 'CN'>>
-        礼顿看着你的学生会长徽章，把纪律总簿递了过来。“你比多数老师都清楚规矩。盯紧教室秩序，核对好留堂条，再把下午的记录签完。”
-    <</language>>
+  <<set _detention_student to maplebirch.get('LifeSimulation').school.guest>>
+  <<if $LifeSimulation.school.role is 'president'>>
+    <<lanSwitch 'Leighton leaves the register open at the last page. "Sign at the bottom. And if anyone gets out early, it’s your name on there."' '礼顿把登记簿翻到最后一页。“签在下面。谁要是提前走了，上头写的可是你的名字。”'>>
   <<else>>
-    <<language>>
-      <<option 'EN'>>
-        Leighton glances at your prefect badge, then slides a stack of detention slips across the desk. "You aren't here to be punished. Sort these by name, date, and teacher's note while I finish up."
-      <<option 'CN'>>
-        礼顿看了眼你的风纪委员徽章，把一叠留堂条推过桌面。“不是来受罚的？趁我处理别的事，把这些按姓名、日期和老师的批注理好。”
-    <</language>>
-  <</if>>
-  <br><br>
+    <<lanSwitch 'Leighton slides a pile of detention slips across the desk. "Alphabetical order. Put the ones without a signature over here."' '礼顿推来一摞留堂条。“按姓氏排好。没签字的放我这边。”'>>
+  <</if>><br><br>
   <<switch _detention_student>>
     <<case 'Whitney'>>
-      <<language>>
-        <<option 'EN'>>
-          Halfway through the stack, you hear a chair creak. Whitney is lounging at a back desk with both boots propped up, tossing crumpled scraps toward the bin instead of copying lines. When your eyes meet, Whitney smirks and flicks a half-blank sheet toward your tray.
-        <<option 'CN'>>
-          理到一半时，后排传来椅子吱呀一响。惠特尼把靴子架在桌沿上晃着，非但不抄写罚单，还把揉皱的纸团往废纸篓里弹。见你看过来，惠特尼咧嘴一笑，把那张只写了几笔的纸朝你的托盘推了推。
-      <</language>><br><br>
-      <<icon 'school/duty.png'>><<lanLink `_detention_is_president ? ['Sign Whitney off early and clear the sheet', '以会长权限直接签字放惠特尼走'] : ["Slip Whitney's sheet under the cleared pile", '趁礼顿不注意把惠特尼的纸压进已核对那叠']` 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'whitney_cover'>><</lanLink>><br>
-      <<icon 'company/project-files.png'>><<lanLink ['File a quiet conduct note in the folder', '悄悄夹进一张简短的违纪备注'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'whitney_note'>><</lanLink>><br>
-      <<schoolicon 'headdesk'>><<lanLink ['Ignore the antics and finish the stack briskly', '不理会挑衅，利落整理完所有记录'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'whitney_brisk'>><</lanLink>>
+      <<lanSwitch 'A paper ball bounces off your wrist. Whitney grins from the back row. “Missed the bin. Mind chucking that in for me?” It’s <<nnpc_his "Whitney">> detention slip.' '一个纸团砸在你手腕上。“没扔准，帮我丢一下呗？”惠特尼在后排冲你笑。你展开一看，是<<nnpc_his "Whitney">>的留堂条。'>><br><br>
+      <<icon 'school/duty.png'>><<lanLink ['Let Whitney go early', '提前放惠特尼走'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'whitney_cover'>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Report Whitney', '记下惠特尼捣乱的事'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'whitney_note'>><</lanLink>><br>
     <<case 'Kylar'>>
-      <<language>>
-        <<option 'EN'>>
-          In the far corner, Kylar sits hunched over a notebook, pencil moving in quick, silent strokes. Instead of writing the detention essay, <<nnpc_he 'Kylar'>> is sketching in the margins, glancing up nervously whenever Leighton turns a page.
-        <<option 'CN'>>
-          在最里头的角落，凯拉尔低着头伏在笔记本上，铅笔尖沙沙走个不停。<<nnpc_He 'Kylar'>>没写留堂检讨，而是在页边静静画着素描，每当礼顿翻动纸页时就紧张地抬眼看一眼。
-      <</language>><br><br>
-      <<icon 'school/duty.png'>><<lanLink ['Leave Kylar\'s name off the late-work tally', '把凯拉尔的名字从拖欠名单里漏过去'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'kylar_cover'>><</lanLink>><br>
-      <<icon 'company/project-files.png'>><<lanLink ['Note quietly that Kylar kept to the corner', '只记上一笔凯拉尔在角落安静守纪'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'kylar_note'>><</lanLink>><br>
-      <<schoolicon 'headdesk'>><<lanLink ['Keep your head down and clear the whole stack', '专心把整叠记录核对完'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'kylar_brisk'>><</lanLink>>
+      <<lanSwitch 'Kylar folds a sheet of paper over the drawing in the margin. “I’m nearly done.” The rest of the page is blank.' '凯拉尔折起纸边，盖住页边的小画。“快、快写完了。”剩下那一整页还是空白。'>><br><br>
+      <<icon 'school/duty.png'>><<lanLink ['Leave Kylar off the list', '略过凯拉尔的名字'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'kylar_cover'>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Note that Kylar kept quiet', '写下凯拉尔表现安静'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'kylar_note'>><</lanLink>><br>
     <<case 'Robin'>>
-      <<language>>
-        <<option 'EN'>>
-          Robin sits near the front, fingers drumming silently against the desk as <<nnpc_he 'Robin'>> watches the wall clock. Every minute wasted here cuts into the afternoon shift at the lemonade stand, and Robin catches your eye with a quiet, worried look.
-        <<option 'CN'>>
-          罗宾坐在前排，手指无声地轻敲桌面，目光一次次瞟向墙上的挂钟。再耗下去就要赶不上柠檬水摊的下午时段了，罗宾朝你投来焦急又克制的一瞥。
-      <</language>><br><br>
-      <<icon 'school/duty.png'>><<lanLink `_detention_is_president ? ["Initial Robin's early-release box", '在罗宾的提前离场栏签字放行'] : ["Move Robin's slip to the cleared tray early", '提前把罗宾的留堂条放进已核对托盘']` 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'robin_cover'>><</lanLink>><br>
-      <<icon 'company/project-files.png'>><<lanLink ['Note that Robin helped tidy the front desks', '备注罗宾顺手整理了前排桌面'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'robin_note'>><</lanLink>><br>
-      <<schoolicon 'headdesk'>><<lanLink ['Work through the slips briskly so the room wraps up on time', '麻利理完记录，好让礼顿准时解散'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'robin_brisk'>><</lanLink>>
-    <<default>>
-      <<language>>
-        <<option 'EN'>>
-          Sydney has already finished the assigned lines and neatly stacked the pens. Seeing the loose slips piled beside you, Sydney steps over and offers to sort the forms by date while you check the names.
-        <<option 'CN'>>
-          悉尼已经写完罚抄，把笔摆得整整齐齐。见你手边散着一叠留堂条，悉尼轻声走过来，提议由你核对姓名，自己按日期把表格分出来。
-      <</language>><br><br>
-      <<socialiseicon>><<lanLink ['Accept Sydney\'s help and share the credit', '接受悉尼帮忙并一并记功'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'sydney_cover'>><</lanLink>><br>
-      <<icon 'company/project-files.png'>><<lanLink ['File a neat note praising Sydney\'s orderliness', '在记录里添上一笔称赞悉尼守序有礼'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'sydney_note'>><</lanLink>><br>
-      <<schoolicon 'headdesk'>><<lanLink ['Thank Sydney politely and finish the stack yourself', '礼貌谢过悉尼，自己利落理完整叠'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'sydney_brisk'>><</lanLink>>
+      <<lanSwitch 'Robin has straightened all the desks in the front row. “Do you think I could go now?” <<nnpc_he "Robin">> whispers, glancing at the clock.' '罗宾把前排的课桌都摆齐了。<<nnpc_He "Robin">>瞄了一眼钟，小声问你：“我现在能走了吗？”'>><br><br>
+      <<icon 'school/duty.png'>><<lanLink ['Let Robin go early', '让罗宾先走'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'robin_cover'>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Mention the desks', '记下罗宾帮忙摆了桌椅'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'robin_note'>><</lanLink>><br>
+    <<case 'Sydney'>>
+      <<lanSwitch '“You’ve got two stuck together there.” Sydney peels the slips apart. “Shall I do the dates while you sort the names?”' '“这儿有两张粘一起了。”悉尼把两张留堂条揭开。“你按名字排，我来填日期，好吗？”'>><br><br>
+      <<icon 'school/duty.png'>><<lanLink ['Accept Sydney’s help', '和悉尼一起整理'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'sydney_cover'>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Put in a good word for Sydney', '替悉尼说句好话'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'sydney_note'>><</lanLink>><br>
   <</switch>>
+  <<schoolicon 'headdesk'>><<lanLink ['Finish sorting the slips', '整理完留堂条'] 'Deadwood Reblooms School Detention Help Result'>><<set $phase to 'file'>><</lanLink>><br>
 <<else>>
   <<lanSwitch 'There is no work waiting for you here right now.' '现在没有需要你帮忙的事。'>><br><br>
   <<getouticon>><<lanLink ['Return to the hallways', '返回走廊'] 'Hallways'>><</lanLink>>
@@ -371,110 +332,27 @@
 :: Deadwood Reblooms School Detention Help Result
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
-<<set _detention_is_president to $LifeSimulation.school.role is 'president'>>
 <!-- 段落入口保存所选处理方式，重绘时仍可显示结果，结算只消耗当前的 phase。 -->
 <<set _detention_action to State.current.variables.phase>>
 <<switch _detention_action>>
   <<case 'whitney_cover'>>
-    <<language>>
-      <<option 'EN'>>
-        <<if _detention_is_president>>
-          You draw a crisp line through Whitney's name on the master sheet and tap the door. Whitney saunters past with a knowing grin, leaving Leighton none the wiser.
-        <<else>>
-          You tuck Whitney's half-empty sheet beneath the finished pile before Leighton looks up. Whitney catches the move, gives a lazy two-finger salute, and slips out with the rest.
-        <</if>>
-      <<option 'CN'>>
-        <<if _detention_is_president>>
-          你在总表上利落地划掉惠特尼的名字，朝门口抬了抬下巴。惠特尼心照不宣地咧嘴一笑，大摇大摆地走出教室，礼顿丝毫没有察觉。
-        <<else>>
-          趁礼顿还没抬头，你把惠特尼那张只写了一半的纸压进已完成的档案里。惠特尼看在眼里，懒洋洋地朝你比了个手势，顺着人流溜了出去。
-        <</if>>
-    <</language>>
+    <<lanSwitch 'You put the crumpled slip on the finished pile. “Knew you’d do it.” Whitney flicks another ball of paper at you on the way out.' '你把揉皱的留堂条放进办完的那一摞。“就知道你会帮我。”惠特尼走到门口，又朝你弹了个纸团。'>>
   <<case 'whitney_note'>>
-    <<language>>
-      <<option 'EN'>>
-        You slip a brief conduct note into the folder without raising your voice. Leighton spots the neat annotation when locking the drawer and gives a curt, approving nod. Word of how calmly you handle the room spreads faster than a shout ever could.
-      <<option 'CN'>>
-        你没有当场发作，只是在档案袋里夹了一张简短的违纪备注。礼顿锁抽屉时瞥见那行工整的字迹，点了点头。你不动声色压住场面的本事，很快就在同学间传开了。
-    <</language>>
-  <<case 'whitney_brisk'>>
-    <<language>>
-      <<option 'EN'>>
-        You ignore the crumpled paper entirely and work through the stack with practiced speed. Leighton checks the tidy pile and locks it away. "Clean work. That saves me half an hour."
-      <<option 'CN'>>
-        你全当没看见那些纸团，手脚麻利地把整叠记录理得清清楚楚。礼顿翻看一遍后锁进抽屉。“干得利落，替我省了半小时工夫。”
-    <</language>>
+    <<lanSwitch 'You smooth the slip out and write down where it landed. “Oh, very funny,” Whitney mutters.' '你把纸抹平，在背面写上它是怎么飞到你手里的。“真有意思。”惠特尼嘟囔道。'>>
   <<case 'kylar_cover'>>
-    <<language>>
-      <<option 'EN'>>
-        You leave Kylar's name off the incomplete-work tally and close the ledger over it. When the bell rings, Kylar clutches the sketchbook close and mouths a quiet thank you before hurrying out.
-      <<option 'CN'>>
-        你把凯拉尔的名字从缺交名单里略了过去，合上总簿。下课铃响时，凯拉尔把素描本抱在胸前，朝你无声地道了声谢，匆匆离开教室。
-    <</language>>
+    <<lanSwitch 'You skip a line. Kylar watches your pen move on to the next name. A moment later, a little pencil sketch slides under your elbow.' '你空了一行。凯拉尔看着你写下下一个名字。过了一会儿，一张铅笔画悄悄滑到了你肘边。'>>
   <<case 'kylar_note'>>
-    <<language>>
-      <<option 'EN'>>
-        You add a quiet note beside Kylar's name stating that <<nnpc_he 'Kylar'>> stayed silent in the back row. Leighton glances over the entry and sets it aside without further fuss.
-      <<option 'CN'>>
-        你在凯拉尔的名字旁顺手记下一笔，写明<<nnpc_he 'Kylar'>>在后排始终保持安静。礼顿扫了一眼记录，没有多问，直接收进了抽屉。
-    <</language>>
-  <<case 'kylar_brisk'>>
-    <<language>>
-      <<option 'EN'>>
-        You keep your focus on the paperwork, sorting every slip by date and teacher before the bell. Leighton appreciates the orderliness and tucks the bundle into the cabinet.
-      <<option 'CN'>>
-        你专注着手头的文书，在铃响前把每张留堂条按日期和任课老师排得整整齐齐。礼顿很满意这份效率，把档案妥善收进柜中。
-    <</language>>
+    <<lanSwitch '“Quiet throughout,” you write. Leighton glances at the back row and lets it stand.' '你写下“全程安静”。礼顿朝后排看了一眼，没改。'>>
   <<case 'robin_cover'>>
-    <<language>>
-      <<option 'EN'>>
-        <<if _detention_is_president>>
-          You initial the early-release box on Robin's slip and nod toward the door. Robin exhales in relief, mouths a grateful thanks, and dashes out in time for the stand.
-        <<else>>
-          You move Robin's slip into the cleared tray and signal that <<nnpc_he 'Robin'>> can go. Robin lets out a breath, smiles warmly at you, and hurries off to open the lemonade stand.
-        <</if>>
-      <<option 'CN'>>
-        <<if _detention_is_president>>
-          你在罗宾留堂条的提前离场栏签下名字，朝门口点点头。罗宾长舒一口气，朝你感激地笑笑，赶在出摊前跑出了教室。
-        <<else>>
-          你悄悄把罗宾的留堂条挪进已核对的托盘，示意<<nnpc_he 'Robin'>>可以先走。罗宾松了口气，朝你露出温暖的笑容，急忙赶去照看柠檬水摊。
-        <</if>>
-    <</language>>
+    <<lanSwitch 'You nod towards the door. Robin mouths a thank you and lifts <<nnpc_his "Robin">> chair carefully so it won’t scrape the floor.' '你朝门口点了点头。罗宾无声地说了句“谢谢”，小心地抬起椅子，免得椅脚刮响地板。'>>
   <<case 'robin_note'>>
-    <<language>>
-      <<option 'EN'>>
-        You jot down that Robin helped straighten the front desks before dismissal. The extra grace buys Robin a little goodwill, and people notice how fairly you run the room.
-      <<option 'CN'>>
-        你在记录里写明罗宾在离场前顺手整理了前排桌椅。这份照拂替罗宾挣了些好感，周围的人也看得出你处事公道。
-    <</language>>
-  <<case 'robin_brisk'>>
-    <<language>>
-      <<option 'EN'>>
-        You clear the stack swiftly so Leighton wraps up detention right on the bell. Leighton nods in approval as the room empties without delay.
-      <<option 'CN'>>
-        你飞快理完整叠记录，礼顿得以准时按铃解散教室。见一切井井有条，礼顿满意地点了点头。
-    <</language>>
+    <<lanSwitch 'You add a line about the desks. “Good,” Leighton says. “The back row needs doing too.” Robin gives you a rueful smile.' '你添了一行，写明罗宾摆好了课桌。“很好，”礼顿说，“后排也要摆。”罗宾朝你苦笑了一下。'>>
   <<case 'sydney_cover'>>
-    <<language>>
-      <<option 'EN'>>
-        Working together, the two of you sort the entire stack in half the time. You make sure Sydney's helpfulness is noted at the top of the sheet, earning a soft, grateful smile.
-      <<option 'CN'>>
-        两人搭手合作，只用了一半时间就把整叠记录理得一干二净。你特意在表头记上悉尼的协助，换来悉尼轻柔又感激的一笑。
-    <</language>>
+    <<lanSwitch 'You hand the pile in together. “We’d have been here till tea if you’d done both,” Sydney whispers on the way back.' '你们一起把留堂条交上去。“要是全让你一个人干，”悉尼回来时小声说，“晚饭都得在这儿吃了。”'>>
   <<case 'sydney_note'>>
-    <<language>>
-      <<option 'EN'>>
-        You file a concise note commending Sydney's orderliness and hand the finished ledger to Leighton. Leighton reads the summary and nods at your attention to detail.
-      <<option 'CN'>>
-        你附上一则简短的嘉许，夸奖悉尼守序有礼，随后把整理好的总簿交给礼顿。礼顿看过摘要，对你的细致点了点头。
-    <</language>>
-  <<case 'sydney_brisk'>>
-    <<language>>
-      <<option 'EN'>>
-        You thank Sydney politely and finish sorting the records yourself. Leighton checks the finished pile and locks it into the drawer. "That will save me some trouble. Same time another day, if you have nothing better to do."
-      <<option 'CN'>>
-        你礼貌谢过悉尼，自己把记录分门别类理好。礼顿翻看后收进抽屉。“省了我不少事。哪天还有空，可以再来。”
-    <</language>>
+    <<lanSwitch 'You tell Leighton who spotted the extra slip. “I’d have missed that,” <<he>> admits. Sydney looks pleased.' '你告诉礼顿，是悉尼发现多夹了一张。“我倒是没看出来。”<<he>>承认道。悉尼听了很高兴。'>>
+  <<case 'file'>>
+    <<lanSwitch 'You hand Leighton the last slip. <<He>> runs a thumb down the pile. “Good. That’s me done for the day.”' '你把最后一张留堂条递给礼顿。<<He>>用拇指翻了翻那摞纸。“行，我今天的活儿算干完了。”'>>
   <<default>>
     <<lanSwitch 'There is no work waiting for you here right now.' '现在没有需要你帮忙的事。'>>
 <</switch>>
@@ -489,7 +367,7 @@
       <<famesocial 1>><<control 1>><<gcontrol>>
     <<case 'kylar_note' 'sydney_note'>>
       <<npcincr Leighton love 1>><<glove>><<control 1>><<gcontrol>>
-    <<case 'whitney_brisk' 'kylar_brisk' 'robin_brisk' 'sydney_brisk'>>
+    <<case 'file'>>
       <<npcincr Leighton love 1>><<glove>><<famesocial 1>>
   <</switch>>
 <</if>><br><br>
@@ -654,13 +532,13 @@
   <<set $LifeSimulation.school.attendance_exempt to true>>
   <<set $LifeSimulation.school.attendance_day to Time.days>>
   <<if $headblackmailed is 1>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form with barely concealed resentment, and files it away. "Keep out of my sight unless an exam requires you."' '礼顿核对贝利的签名，脸色阴沉地在表格上盖章归档。“除了考试，别让我看见你。”'>><br><br>
+    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form with barely concealed resentment, and files it away. "Keep out of my sight unless an exam requires you."' '礼顿看了眼贝利的签名，脸色阴沉地在表格上盖章归档。“除了考试，别让我看见你。”'>><br><br>
   <<elseif C.npc.Leighton.love gte 20>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form neatly, and files it. "You have earned the leeway. Just remember that the exams are not going away."' '礼顿核对贝利的签名，工整地盖章归档。“你担得起这份宽限。别忘了考试还在后头。”'>><br><br>
+    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form neatly, and files it. "You have earned the leeway. Just remember that the exams are not going away."' '礼顿看了眼贝利的签名，工整地盖章归档。“你担得起这份宽限。别忘了考试还在后头。”'>><br><br>
   <<elseif $delinquency gte 200>>
     <<lanSwitch 'Leighton verifies Bailey\'s signature, stamps the form with a sharp click, and locks it in the cabinet. "Missing lessons will not excuse any further trouble on school grounds."' '礼顿核验过贝利的签名，重重盖下印章并锁进文件柜。“免听可不代表你在校内惹事能网开一面。”'>><br><br>
   <<else>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form, and files it. "The choice to attend is yours now. The exams are not going away."' '礼顿核对贝利的签名，在表格上盖章并归档。“来不来上课由你决定，考试可不会因此取消。”'>><br><br>
+    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form, and files it. "The choice to attend is yours now. The exams are not going away."' '礼顿看了眼贝利的签名，在表格上盖章并归档。“来不来上课由你决定，考试可不会因此取消。”'>><br><br>
   <</if>>
   <span class='green'><<lanSwitch 'Missing lessons will no longer count as truancy.' '缺课不再记作旷课。'>></span><br>
   <<lanSwitch 'Your exemption remains separate from any student council position.' '免听凭证与学生会职务分别办理。'>><br>
@@ -955,7 +833,7 @@
         才把说明耽搁原因的条子递给你。罗宾的目光在你的徽章和记录簿之间来回游移。
     <</language>>
     <br><br><<icon 'school/duty.png'>><<lanLink ["Record Robin's delay", '记下罗宾耽搁的原因'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'enforce'>><</lanLink>><br>
-    <<socialiseicon>><<lanLink ['Speak to Robin privately', '私下与罗宾谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Speak to Robin privately', '私下与罗宾谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br><br>
     <<getouticon>><<lanLink ['Wave Robin through', '免检放罗宾入内'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'overlook'>><</lanLink>>
   <<elseif _student is 'Sydney'>>
     <<language>>
@@ -968,7 +846,7 @@
         悉尼平静地说明原委，等你决定是否记入值勤簿。
     <</language>>
     <br><br><<icon 'school/duty.png'>><<lanLink ["Record Sydney's reason", '记下悉尼的缘由'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'enforce'>><</lanLink>><br>
-    <<socialiseicon>><<lanLink ['Speak to Sydney privately', '私下与悉尼谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Speak to Sydney privately', '私下与悉尼谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br><br>
     <<getouticon>><<lanLink ['Let Sydney pass without checking', '不查记录，放悉尼过去'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'overlook'>><</lanLink>>
   <<elseif _student is 'Kylar'>>
     <<language>>
@@ -983,7 +861,7 @@
         最上面那本书的封面被人写了难听的话。
     <</language>>
     <br><br><<schoolicon 'building'>><<lanLink ['Order Kylar straight to class', '命令凯拉尔马上去上课'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'enforce'>><</lanLink>><br>
-    <<socialiseicon>><<lanLink ['Speak to Kylar privately', '私下与凯拉尔谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Speak to Kylar privately', '私下与凯拉尔谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br><br>
     <<getouticon>><<lanLink ['Leave Kylar at the gate', '任由凯拉尔留在校门口'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'overlook'>><</lanLink>>
   <<else>>
     <<language>>
@@ -996,7 +874,7 @@
         惠特尼瞥见你的徽章，咧嘴一笑，摆明了挑衅你当众发难。
     <</language>>
     <br><br><<icon 'school/duty.png'>><<lanLink ["Write up Whitney's obstruction", '记录惠特尼堵门的行为'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'enforce'>><</lanLink>><br>
-    <<socialiseicon>><<lanLink ['Speak to Whitney privately', '私下与惠特尼谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Speak to Whitney privately', '私下与惠特尼谈谈'] 'Deadwood Reblooms Life Simulation Morning Duty Private Talk'>><</lanLink>><br><br>
     <<getouticon>><<lanLink ['Ignore Whitney', '不理会惠特尼'] 'Deadwood Reblooms Life Simulation Morning Duty Result'>><<set $phase to 'overlook'>><</lanLink>>
   <</if>>
 <<else>>

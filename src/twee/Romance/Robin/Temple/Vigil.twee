@@ -1,12 +1,9 @@
 :: Deadwood Reblooms Robin Temple Vigil Widgets [widget]
 <<widget 'deadwood-reblooms-robin-temple-vigil-init'>>
-  <<set $Romance.robin.temple.vigil_attending to maplebirch.get('Romance').robin.temple.available
-    and maplebirch.get('Romance').robin.temple.member
-    and $Romance.robin.temple.vigil_result isnot 'passed'
-    and ['temple', 'shop', 'orphanage', 'sleep', 'deadwood_home'].includes(getRobinLocation())
-    and (!$robinlocationoverride?.during?.includes(Time.hour) or $robinlocationoverride.location is 'temple')>>
+  <<set $Romance.robin.temple.vigil_attending to maplebirch.get('Romance').robin.schedule.vigil() and getRobinLocation() is 'temple'>>
   <<set $Romance.robin.temple.vigil_with_robin to false>>
   <<if $Romance.robin.temple.vigil_attending>>
+    <<set $Romance.robin.temple.vigil_attempt_day to maplebirch.get('Romance').robin.temple.trial.today>>
     <<set $Romance.robin.temple.vigil_result to ''>>
     <<set $Romance.robin.temple.vigil_followup to false>>
   <</if>>
@@ -14,7 +11,6 @@
 
 <<widget 'deadwood-reblooms-robin-temple-vigil-arrival'>>
   <<if $Romance.robin.temple.vigil_attending>>
-    <br><br>
     <<if C.npc.Robin.trauma gte 40>>
       <<language>>
         <<option 'EN'>>
@@ -37,6 +33,7 @@
           看见你也在见习教徒中，罗宾松了口气。第二次钟声响起前，<<nnpc_he 'Robin'>>往你这边挪了挪。
       <</language>>
     <</if>>
+    <br><br>
   <</if>>
 <</widget>>
 
@@ -60,13 +57,13 @@
 
 <<widget 'deadwood-reblooms-robin-temple-vigil-whisper'>>
   <<if $Romance.robin.temple.vigil_attending>>
-    <br><br>
     <<language>>
       <<option 'EN'>>
         Robin covers <<nnpc_his 'Robin'>> ears. <<nnpc_He 'Robin'>> looks towards you, wide-eyed, but says nothing.
       <<option 'CN'>>
         罗宾捂住了耳朵，睁大眼睛朝你望来，却没有说话。
     <</language>>
+    <br><br>
   <</if>>
 <</widget>>
 
@@ -196,7 +193,6 @@
 <<widget 'deadwood-reblooms-robin-temple-vigil-failed'>>
   <<if $Romance.robin.temple.vigil_attending and $Romance.robin.temple.vigil_result isnot 'passed'>>
     <<set $Romance.robin.temple.vigil_result to 'failed'>>
-    <<set $Romance.robin.temple.vigil_attempt_day to Time.days>>
     <<set $Romance.robin.temple.vigil_followup to false>>
   <</if>>
 <</widget>>
@@ -215,19 +211,20 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-vigil-success'>>
+  <<set _promote to $Romance.robin.temple.vigil_result isnot 'passed'>>
   <<language>>
     <<option 'EN'>>
       There is no sign of the fire. An unlit pyre lies beneath you; dawn shines above the temple. The bell rings three times. Jordan hurries over and wraps you<<if $phase is 2>> and Sydney<</if>> and Robin in a warm cloth.
     <<option 'CN'>>
-      当火焰无迹可寻，仅剩你脚边将熄的余烬时，耀日点亮了神殿之顶，圣洁的黎明驱散了黑夜。三道钟声连鸣。约旦急匆匆地跑来，将钟铃放下。一块温暖的布料盖在你<<if $phase is 2>>、悉尼<</if>>和罗宾身上，遮住了你们的胴体。
+      火不见了。脚下的柴堆连一点烧过的痕迹也没有。晨光照进神殿，钟响了三声。约旦匆匆赶来，拿一块暖烘烘的布裹住你<<if $phase is 2>>、悉尼<</if>>和罗宾。
   <</language>>
-  <<npcincr Jordan love 5>><<gglove 'Jordan'>><br><br>
+  <<if _promote>><<npcincr Jordan love 5>><</if>><<gglove 'Jordan'>><br><br>
   <<if $phase is 2>>
     <<language>>
       <<option 'EN'>>
         Sydney is still holding your other hand. Jordan draws the cloth around all three of you. "Normally only one initiate may succeed," <<nnpc_he 'Jordan'>> says. "But you entered the pyre as one. You haven't disobeyed the scripture. Congratulations!"
       <<option 'CN'>>
-        悉尼仍握着你的另一只手。约旦把布料拉过来，盖住你们三人。“通常我们仅允许一位见习教徒通过试炼，”<<nnpc_he 'Jordan'>>庆贺道，“但你们如若一体般进入了火堆。这没有违背圣典。祝贺你们！”
+        悉尼仍握着你的另一只手。约旦把布料拉过来，盖住你们三人。“照规矩，只有一名见习教徒能通过试炼。”约旦说，“可你们走进火里时，三个人就像一个人。圣典可没说这样不行。恭喜你们！”
     <</language>>
     <br><br>
     <<run statusCheck('Sydney')>>
@@ -252,10 +249,13 @@
       <<option 'CN'>>
         “要是没有你陪着，我肯定做不到的。”
     <</language>>
-    <<arousal 10>><<garousal>>
-    <<if $sydney.rank isnot 'priest'>><<set $sydney.rank to 'monk'>><</if>>
-    <<set $sydneySeen ??= []>><<run $sydneySeen.pushUnique('initiate', 'monk')>>
-    <<npcincr Sydney love 10>><<gglove 'Sydney'>>
+    <<if _promote>>
+      <<arousal 10>>
+      <<if $sydney.rank isnot 'priest'>><<set $sydney.rank to 'monk'>><</if>>
+      <<set $sydneySeen ??= []>><<run $sydneySeen.pushUnique('initiate', 'monk')>>
+      <<npcincr Sydney love 10>>
+    <</if>>
+    <<garousal>><<gglove 'Sydney'>>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -263,7 +263,7 @@
       <<option 'CN'>>
         “我就知道你能做到！”约旦庆贺道，“通常我们仅允许一位见习教徒通过试炼，但你们如若一体般进入了火堆。这没有违背圣典。祝贺你们！”悉尼冲过来抱住你，结结巴巴地吐露着自己的自豪与幸福。
     <</language>>
-    <<npcincr Sydney love 5>><<glove 'Sydney'>>
+    <<if _promote>><<npcincr Sydney love 5>><</if>><<glove 'Sydney'>>
   <</if>>
   <br><br>
   <<if C.npc.Robin.trauma gte 40>>
@@ -288,17 +288,19 @@
         罗宾抱住你，眼里含着泪，脸上却带着笑。“要是没有你，我肯定做不到的。”
     <</language>>
   <</if>>
-  <<npcincr Robin love 10>><<gglove 'Robin'>>
-  <<if C.npc.Robin.trauma gt 0>><<npcincr Robin trauma -10>><<llrtrauma>><</if>>
-  <<npcincr Robin dom 5>><<gdom 'Robin'>><<stress -20>><<lstress>><br><br>
-  <<set $Romance.robin.temple.vigil_result to 'passed'>>
-  <<set $Romance.robin.temple.vigil_attempt_day to Time.days>>
-  <<set $Romance.robin.temple.vigil_followup to false>>
-  <<run $robinSeen.pushUnique('initiate')>><<run $robinSeen.pushUnique('monk')>>
-  <!-- 晋升与奖励沿用原版 Temple Vigil 14，不另加信仰奖励或单独面试。 -->
-  <<set $grace to 0>><<set $temple_rank to 'monk'>>
-  <<set $temple_monk_days to 0>><<set $wardrobes.temple.unlocked to true>>
-  <<earnFeat 'Defy the Night'>><<specialClothesUnlock 'set' 'temple_monk_and_nun'>>
+  <<if _promote>>
+    <<npcincr Robin love 10>><<gglove 'Robin'>>
+    <<if C.npc.Robin.trauma gt 0>><<npcincr Robin trauma -10>><<llrtrauma>><</if>>
+    <<npcincr Robin dom 5>><<gdom 'Robin'>><<stress -20>><<lstress>><br><br>
+    <<set $Romance.robin.temple.vigil_result to 'passed'>>
+    <<set $Romance.robin.temple.vigil_followup to false>>
+    <<run $robinSeen.pushUnique('initiate')>><<run $robinSeen.pushUnique('monk')>>
+    <!-- 晋升与奖励沿用原版 Temple Vigil 14，不另加信仰奖励或单独面试。 -->
+    <<set $grace to 0>><<set $temple_rank to 'monk'>>
+    <<set $temple_monk_days to 0>><<set $wardrobes.temple.unlocked to true>>
+    <<earnFeat 'Defy the Night'>><<specialClothesUnlock 'set' 'temple_monk_and_nun'>>
+    <<run maplebirch.get('Romance').robin.temple.duty.award(3)>>
+  <</if>>
   <<if $phase is 2>>
     <<lanLink ['Continue', '继续'] 'Temple Vigil 15 Sydney'>><<clotheson>><<endevent>><</lanLink>><br>
   <<else>>
@@ -313,7 +315,7 @@
       <<option 'EN'>>
         Robin rushes over with the other initiates and hugs you. "You did it!" <<nnpc_he 'Robin'>> says. For the moment, <<nnpc_he 'Robin'>> seems to have forgotten <<nnpc_his 'Robin'>> own failure.
       <<option 'CN'>>
-        罗宾与其他见习教徒一起冲过来抱住你。“你做到了！”<<nnpc_he 'Robin'>>说。<<nnpc_He 'Robin'>>似乎并不在意自己的失败，也不在意你的赤裸。
+        “你做到了！”罗宾跟着其他见习教徒跑过来，一把抱住你。那一刻，<<nnpc_he 'Robin'>>好像忘了自己没能通过。
       <</language>>
     <br><br>
   <</if>>
@@ -333,29 +335,9 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-vigil-reminder'>>
-  <<if _temple_menu is 'pray' and ['monk', 'priest'].includes($temple_rank)
-    and (Time.weekDay is 1 and Time.hour gte 20 or Time.weekDay is 2 and Time.hour lt 7)>>
-    <<if maplebirch.get('Romance').robin.temple.member
-      and $Romance.robin.temple.vigil_result isnot 'passed'
-      and !$robinmissing and $robin.timer.hurt is 0 and C.npc.Robin.trauma lt 80
-      and getRobinLocation() is 'temple'>>
-      <<language>>
-        <<option 'EN'>>
-          <span class='lblue'>Robin is taking part in tonight's trial of anguish.</span>
-        <<option 'CN'>>
-          <span class='lblue'>罗宾正在参加今晚的苦难审判。</span>
-      <</language>>
-      <br>
-    <</if>>
-    <<if C.npc.Sydney.init is 1 and $sydney.rank is 'initiate'>>
-      <<language>>
-        <<option 'EN'>>
-          <span class='lblue'>Sydney is taking part in tonight's trial of anguish.</span>
-        <<option 'CN'>>
-          <span class='lblue'>悉尼正在参加今晚的苦难审判。</span>
-      <</language>>
-      <br>
-    <</if>>
+  <<if ['monk', 'priest'].includes($temple_rank) and maplebirch.get('Romance').robin.schedule.vigil()
+    and getRobinLocation() is 'temple' and maplebirch.get('DeadwoodReblooms').link('Wolf Street')>>
+    <span class='lblue'><<lanSwitch 'Robin is taking part in the trial of anguish.' '罗宾正在参加苦难审判。'>></span><br><br>
   <</if>>
 <</widget>>
 

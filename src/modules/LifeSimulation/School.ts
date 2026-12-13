@@ -209,14 +209,14 @@ class School {
     return Time.schoolDay && Time.hour >= 7 && Time.hour < 17;
   }
 
-  public get councilGuest(): SchoolStudent | null {
+  public get guest(): SchoolStudent | null {
     if (!this.councilOpen || (Time.hour >= 9 && Time.hour !== 12 && Time.hour < 15)) return null;
     const students = SCHOOL_STUDENT_ROSTER.filter(student => this.isStudentAvailable(student));
     return students.length ? students[Time.days % students.length] : null;
   }
 
   public get canPrivateMeeting(): boolean {
-    const guest = this.councilGuest;
+    const guest = this.guest;
     if (!guest || !this.councilOpen || this.state.role === 'student') return false;
     if (V.combat === 1 || V.statFreeze) return false;
     if (this.state.council.private_day === Time.days) return false;
@@ -224,7 +224,7 @@ class School {
   }
 
   public recordPrivateMeeting(guest: SchoolStudent): boolean {
-    if (!this.canPrivateMeeting || this.councilGuest !== guest) return false;
+    if (!this.canPrivateMeeting || this.guest !== guest) return false;
     this.state.council.private_day = Time.days;
     this.state.council.private_with = guest;
     return true;

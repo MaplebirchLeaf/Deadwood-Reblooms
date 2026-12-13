@@ -6,7 +6,7 @@ import BedView from './Planting/View';
 export default function Planting(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'CustomLinkZone',
-    { widget: [-1, 'deadwood-reblooms-planting-links'], passage: 'Farm Woodland' },
+    { widget: [-1, 'deadwood-reblooms-planting-links'], passage: ['Farm Woodland', 'Temple Garden'] },
     { widget: [-1, 'deadwood-reblooms-forest-mushroom-bed'], passage: ['Eden Plots', 'Wolf Cave Plots'] },
     { widget: [-1, 'deadwood-reblooms-lake-blueberries'], passage: 'Lake Waterfall' }
   );

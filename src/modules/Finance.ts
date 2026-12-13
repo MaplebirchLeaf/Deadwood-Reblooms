@@ -234,8 +234,9 @@ class Finance extends Module {
       priority: 1
     });
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-household-wages', {
-      action: () => {
-        this.advance();
+      action: ({ exactPoints }) => {
+        // 框架先派发 onDay。跨午夜时保留欠薪重试，房产无需再巡检一次。
+        if (!exactPoints?.day) this.advance();
         this.realEstate.staff.advance(Finance.day);
       },
       exact: true,

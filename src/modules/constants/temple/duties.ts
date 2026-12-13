@@ -10,7 +10,6 @@ export interface TempleDutiesState {
   enrolled: boolean;
   duties: number;
   duty_day: number;
-  rest_day: number;
   archive: {
     topics: string[];
   };

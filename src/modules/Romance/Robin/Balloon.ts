@@ -11,41 +11,34 @@ export default class RobinBalloon extends Shared {
     return this.state.balloon === 'cooperate' ? 50 : this.state.balloon === 'resolved' ? 25 : 0;
   }
 
-  /** 是否处在竞争路线且尚未赢满。 */
-  public get inContest(): boolean {
-    return this.state.balloon === 'compete' && this.state.balloon_wins < BALLOON_WINS_REQUIRED && this.state.balloon_day !== Time.days;
+  private get open(): boolean {
+    return (
+      this.robin.available &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.frozenValues &&
+      V.balloonStand?.robin?.status === 'helped' &&
+      V.balloonStand.robin.talked === true &&
+      Time.season !== 'winter' &&
+      Time.hour < 17 &&
+      Weather.precipitation !== 'rain' &&
+      window.getRobinLocation() === 'beach'
+    );
   }
 
-  /** 选择支线走向。两条路线都只选一次，选定后不可更改。 */
+  public get ready(): boolean {
+    return this.state.balloon === 'none' && this.state.lemonade >= 1 && C.npc.Robin.dom >= 60 && this.open;
+  }
+
   public choose(route: BalloonRoute): boolean {
-    if (
-      !this.robin.available ||
-      this.state.balloon !== 'none' ||
-      this.state.lemonade < 1 ||
-      V.balloonStand?.robin?.status !== 'helped' ||
-      V.balloonStand.robin.talked !== true ||
-      C.npc.Robin.dom < 60 ||
-      Time.season === 'winter' ||
-      window.getRobinLocation() !== 'beach' ||
-      Weather.precipitation === 'rain'
-    )
-      return false;
+    if (!this.ready) return false;
     this.state.balloon = route;
     return true;
   }
 
-  /** 竞争营业日赢一场。赢满三场后支线收束为 resolved。 */
+  /** 一天只比一场，时间与好感由原版「提供帮助」结算。 */
   public compete(): boolean {
-    if (
-      !this.robin.available ||
-      this.state.balloon !== 'compete' ||
-      this.state.balloon_wins >= BALLOON_WINS_REQUIRED ||
-      this.state.balloon_day === Time.days ||
-      V.balloonStand?.robin?.status !== 'helped' ||
-      window.getRobinLocation() !== 'beach' ||
-      Weather.precipitation === 'rain'
-    )
-      return false;
+    if (this.state.balloon !== 'compete' || this.state.balloon_day === Time.days || !this.open) return false;
     this.state.balloon_day = Time.days;
     this.state.balloon_wins++;
     if (this.state.balloon_wins >= BALLOON_WINS_REQUIRED) this.state.balloon = 'resolved';

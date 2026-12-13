@@ -1,7 +1,7 @@
 export default function Kylar(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-kylar-school-link', passage: ['Kylar Courtyard', 'Kylar Library'] },
+    { widget: 'deadwood-reblooms-kylar-school-link', passage: 'Kylar Chat' },
     { widget: 'deadwood-reblooms-kylar-bedroom-links', passage: 'Manor Kylar Room' },
     { widget: 'deadwood-reblooms-kylar-kitchen-link', passage: 'Manor Kitchen' },
     { widget: 'deadwood-reblooms-kylar-bathroom-link', passage: 'Manor Hall' },

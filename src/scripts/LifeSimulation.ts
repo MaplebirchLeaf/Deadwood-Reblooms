@@ -20,10 +20,5 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   Casino(maplebirch);
   PoolParty(maplebirch);
   PartnerMedicine(maplebirch);
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-body-growth-clinic-link'], passage: 'Hospital Foyer' });
-  maplebirch.tool.inject({
-    locationPassage: {
-      'Hospital Foyer': [{ src: '<<pillicon>>', applybefore: '<<deadwood-reblooms-virginity-restoration-link>>\n\t\t', expected: 1 }]
-    }
-  });
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-clinic-links'], passage: 'Hospital Foyer' });
 }

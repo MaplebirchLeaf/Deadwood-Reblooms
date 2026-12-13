@@ -63,9 +63,8 @@
 <</if>><</widget>>
 
 <<widget 'deadwood-reblooms-sydney-temple-links'>>
-  <<if !maplebirch.get('Romance')?.sydney.available>><<exit>><</if>>
+  <<if !maplebirch.get('Romance')?.sydney.available or !maplebirch.get('DeadwoodReblooms').link('Wolf Street')>><<exit>><</if>>
   <<if _sydney_location is 'late' and Time.schoolDay and $sydneyScience is 1 and !$sydneySeen.includes('science') and $exposed lte 0>>
-    <br>
     <<language>>
       <<option 'EN'>>
         You find Sydney asleep on a pew, with <<nnpc_his 'Sydney'>> neatly folded school clothes beside <<nnpc_him 'Sydney'>>.
@@ -83,10 +82,10 @@
         <</if>>
     <</language>><br>
     <<set _wake_scene to Time.hour is 9 ? 'Deadwood Reblooms Sydney Science Late Wake' : 'Temple Sydney Wakeup'>>
-    <<templeicon 'pew'>><<lanLink ['Wake Sydney', '叫醒悉尼'] _wake_scene>><<endevent>><<npcincr Sydney love 1>><</lanLink>><<glove 'Sydney'>><br>
+    <<templeicon 'pew'>><<lanLink ['Wake Sydney', '叫醒悉尼'] _wake_scene>><<endevent>><<npcincr Sydney love 1>><</lanLink>><<glove 'Sydney'>><br><br>
   <<elseif _sydney_available>>
-    <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour lt 20 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
-      <<templeicon 'pew'>><<lanLink ['Sit with Sydney by the pew (0:10)', '在长椅旁陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>>
+    <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour * 60 + Time.minute lte 1190 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
+      <<templeicon 'pew'>><<lanLink ['Sit with Sydney (0:10)', '陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>>
         <<set $Romance.sydney.trial_talk_day to Time.days, $phase to 'sydney-trial-talk'>><<pass 10>>
       <</lanLink>><br>
     <</if>>
@@ -201,6 +200,10 @@
 <</if>>
 <<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>
 <<if $phase is 'sydney-quarters-work' and _work_together>>
+  <<if $Temple?.duties?.feedback is $passage>>
+    <<unset $Temple.duties.feedback>>
+    <br><br><<deadwood-reblooms-temple-duty-task-note>>
+  <</if>>
   <<unset $phase>>
   <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
   <<language>>

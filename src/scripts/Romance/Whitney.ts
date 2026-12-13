@@ -1,6 +1,7 @@
 export default function (maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-whitney-aftercare-link', passage: 'School Front Courtyard' },
     { widget: 'deadwood-reblooms-whitney-pier-link', passage: 'Docks' },
     { widget: 'deadwood-reblooms-whitney-flats-link', passage: 'Whitney Home Knock' },
     { widget: 'deadwood-reblooms-whitney-breakfast', passage: 'Whitney Home Dawn Breakfast' },
@@ -19,9 +20,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
   );
 
   maplebirch.tool.inject({
-    locationPassage: {
-      'School Front Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-whitney-aftercare-link>>\n\t\t\t', expected: 1 }]
-    },
     widgetPassage: {
       // 学校、早餐和朋友来访由原版先处理，自由行动分支才显示模组的相处选项。
       'Widgets Whitney': [{ srcmatch: /<<whitneyOptionsLeave>>(?=\s*<<\/if>>)/, applybefore: '<<deadwood-reblooms-whitney-links>>\n\t\t\t', expected: 1 }],

@@ -24,7 +24,7 @@ As an initiate at **<span class="gold">50 cleanliness</span>**, speak to Jordan 
 **Records room, daily shifts and private requests**
 
 - **Records room & gear**: Joining the rota opens the <span class="blue">records room</span> for History and copying ward patterns in the <span class="blue">scriptorium</span> after the vigil (cuts tentacles and speeds checks). Roof repairs, damp-proof shelves, and sorting folios reduce reading to **<span class="green">15 minutes</span>**; borrow a lamp, rope, and gloves from Jordan before heading out.
-- **Daily shifts & warm room**: Take one paid shift daily: clean lamps before <span class="blue">17:00</span>, air blankets before <span class="blue">18:00</span>, or count bowls at the <span class="blue">Wolf Street soup kitchen</span> (<span class="blue">18:00–20:15</span>). Rest by the desk for **30 minutes** to ease pain, tiredness, and stress.
+- **Daily shifts**: Take one paid shift a day. Tend the lamps with Jordan by 17:00 or choose “Clean rooms” in the temple quarters before 18:00. Once you know where the soup kitchen is on Wolf Street, you can also choose “Help River” between 18:00 and 20:00.
 - **Confessor requests**: Once introduced, check the sealed note at the cloister side door and deliver the crate-case copy after dusk. Ask the bishop about the monstrance after hearing the manor's history (or take up the kiln drawing after your report). After reading the old drawing in the scriptorium and seeing the piece at the manor, visit Kylar **<span class="blue">18:00–23:00</span>** with **<span class="gold">jealousy below 30</span>**, then deliver the agreed description (**<span class="gold">£60</span> and <span class="green">2 History</span>**) or keep it private.
 
 **Temple choir and singing**

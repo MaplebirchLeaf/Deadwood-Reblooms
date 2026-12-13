@@ -1,20 +1,16 @@
 export default function Donations(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-temple-donation-links'], passage: 'Temple Jordan' },
+    { widget: [-1, 'deadwood-reblooms-temple-donation-progress'], passage: 'Soup Kitchen' },
     { widget: [-1, 'deadwood-reblooms-finance-donations-link'], passage: 'Town Hall Wait' },
-    { widget: [-1, 'deadwood-reblooms-school-donation-review-link'], passage: 'Hallways' },
-    { widget: [-1, 'deadwood-reblooms-school-donation-visit-link'], passage: 'Hallways' },
     { widget: [-1, 'deadwood-reblooms-hospital-donation-link'], passage: 'Hospital Foyer' }
   );
-  // 只接入校长正常办公的离开选项，不依赖其余分支的图标数量。
   maplebirch.tool.inject({
     locationPassage: {
-      "Head's Office": [
-        {
-          srcmatch: /<<getouticon>><<link \[\[[^\]\n]+\|Hallways]]>>(?=<<endevent>><<pass 1>><<set \$daily\.school\.headInterrupted to 1>>)/,
-          applybefore: '<<deadwood-reblooms-school-donation-office>>',
-          expected: 1
-        }
+      Hallways: [
+        // 放学后有留堂时，普通学生看不到办公室入口。
+        { srcmatch: /<<schoolicon "headdesk">>(?=<<link \[\[[^|\n]+\|School Detention\]\]>>)/, applybefore: '<<deadwood-reblooms-school-donation-review-link>>', expected: 1 }
       ],
       'Science Lesson': [
         {
@@ -30,9 +26,7 @@ export default function Donations(maplebirch: typeof window.maplebirch): void {
           applybefore: '<<deadwood-reblooms-harper-revisit>>',
           expected: 1
         }
-      ],
-      'Soup Kitchen': [{ src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-donation-progress>>', expected: 1 }],
-      'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-donation-links>>', expected: 1 }]
+      ]
     }
   });
   for (const [fund, passage, output] of [

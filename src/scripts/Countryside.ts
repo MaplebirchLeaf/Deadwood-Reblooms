@@ -16,6 +16,7 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
     { widget: 'deadwood-reblooms-eden-range-link', passage: ['Eden Shoot', 'Eden Shoot First Focus', 'Eden Shoot Focus'] },
     { widget: 'deadwood-reblooms-eden-hunt-return', passage: 'Eden Hunt 3' }
   );
+  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-eden-cabin-acts'], passage: 'Cabin Eden Actions' });
   maplebirch.tool.inject({
     locationPassage: {
       'Ocean Breeze': [
@@ -29,13 +30,6 @@ export default function Countryside(maplebirch: typeof window.maplebirch): void 
         {
           srcmatch: /<<gardenicon\s+["']plot["']>>(?=\s*<<link\s+\[\[[^\]\r\n]*\|Farm Fields\]\]>>)/,
           applybefore: '<<deadwood-reblooms-planting-links>>',
-          expected: 1
-        }
-      ],
-      'Cabin Eden Actions': [
-        {
-          srcmatch: /<<getouticon>><<link \[\[[^\]\r\n]+\|Eden Cabin\]\]>>(?=<<endevent>>)/,
-          applybefore: '<<deadwood-reblooms-eden-cabin-acts>>\n',
           expected: 1
         }
       ]

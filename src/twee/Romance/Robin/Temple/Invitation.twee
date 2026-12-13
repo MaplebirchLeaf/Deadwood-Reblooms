@@ -94,7 +94,7 @@
 <</if>>
 <br><br>
 <<deadwood-reblooms-robin-temple-talk-exit `['Give Robin time to decide', '让罗宾慢慢考虑']` 'hug'>><<set $Romance.robin.temple.stage to 'invited'>><<npcincr Robin love 1>><</deadwood-reblooms-robin-temple-talk-exit>><<glove>><br>
-<<socialiseicon 'ask'>><<lanLink ['Offer to ask Jordan together', '提议一起去问约旦'] 'Deadwood Reblooms Robin Temple Schedule'>><<set $Romance.robin.temple.stage to 'invited'>><</lanLink>><br>
+<<socialiseicon 'ask'>><<lanLink ['Offer to ask Jordan together', '提议一起去问约旦'] 'Deadwood Reblooms Robin Temple Schedule'>><<set $Romance.robin.temple.stage to 'invited'>><</lanLink>><br><br>
 <<deadwood-reblooms-robin-temple-talk-exit `['Leave the subject alone', '暂时不提这件事']`>><</deadwood-reblooms-robin-temple-talk-exit>><br>
 
 :: Deadwood Reblooms Robin Temple Schedule
@@ -115,10 +115,10 @@
   <</language>>
   <br><br>
   <<if maplebirch.get('Romance').robin.temple.canMeetJordan>>
-    <<templeicon 'altar'>><<lanLink ['Meet Jordan with Robin (0:10)', '陪罗宾去见约旦 (0:10)'] 'Deadwood Reblooms Robin Temple Jordan Introduction'>>
+    <<templeicon 'altar'>><<lanLink ['Meet Jordan with Robin (0:10)', '陪罗宾去见约旦 (0:10)'] 'Temple Jordan'>>
       <<run maplebirch.get('Romance').robin.temple.visit(20)>>
       <<pass 10>>
-    <</lanLink>><br>
+    <</lanLink>><br><br>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -150,26 +150,21 @@
 
 :: Deadwood Reblooms Robin Temple Jordan Introduction
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
-<<if $Romance.robin.temple.stage is 'invited' and maplebirch.get('Romance').robin.temple.available
-  and $exposed lte 0 and $stress lt $stressmax and ['initiate', 'monk', 'priest'].includes($temple_rank)
-  and maplebirch.get('Romance').robin.temple.jordanAvailable and getRobinLocation() is 'temple'>>
+<<if maplebirch.get('Romance').robin.temple.trial.introduction>>
   <<language>>
     <<option 'EN'>>
-      You bring Robin to Jordan. Robin reads the first question from <<his>> notes. <<He>> trips over a word, starts again and gets all the way through it. Jordan waits.
+      Robin unfolds a scrap of paper. "Would I have to live here? Only I’ve got school, and…" <<He>> glances down. "Oh. That was my other question."
     <<option 'CN'>>
-      你陪罗宾见到约旦。罗宾照着笔记念了第一个问题，中间卡了一下，又从头念完。约旦等着，没有打断。
-  <</language>>
-  <br><br>
+      罗宾摊开纸条。“加入神殿就得住在这儿吗？我还要上学，还有……”<<He>>低头看了看。“哦，我第二个想问的就是上学。”
+  <</language>><br><br>
   <<language>>
     <<option 'EN'>>
-      "You may keep going to school and working," Jordan says. "You'll also have duties here. First you must pass the chastity assessment." Robin asks for two days to prepare. Jordan agrees.
+      "You may go home, my child. We can fit your duties around school and work." "There’s a choice. You can be examined, or you can walk across a bed of hot coals."<br><br>Robin looks down at <<his>> shoes. "Could I have a day or two to think about it?"
     <<option 'CN'>>
-      “你可以继续上学和工作，”约旦说，“神殿也会分给你一些事务。首先，你得通过纯洁试炼。”罗宾说想先花两天准备。约旦答应了。
+      “当然可以，孩子。上学、干活的时间都能错开。”约旦说，“入教前要做一次贞洁测验。你也可以从烧红的炭上走过去。”<br><br>罗宾低头看了看自己的鞋。“能让我想两天吗？”
   <</language>>
   <br><br>
-  <<deadwood-reblooms-robin-temple-relief-status 'Jordan'>>
-  <<deadwood-reblooms-robin-temple-relief-links>>
-  <<templeicon 'altar'>><<lanLink ['Arrange a trial date with Robin', '与罗宾约定试炼日期'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><<pass 10>><</lanLink>><br>
+  <<templeicon 'trial'>><<lanLink ['Arrange a date (0:10)', '约定日期 (0:10)'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><<pass 10>><</lanLink>><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -190,7 +185,7 @@
     <<lanSwitch '"Another day?" Robin turns back a few pages in <<his>> exercise book. "All right. How about the next morning we haven’t got school?"' '“换一天？”罗宾把练习册往前翻了几页。“好啊。再往后看看，哪天不用上课？”'>>
   <</if>>
   <br><br>
-  <<socialiseicon 'ask'>><<lanLink ['Go with Robin the next morning off school', '下个休息日陪罗宾去'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Go with Robin the next morning off school', '下个休息日陪罗宾去'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><</lanLink>><br><br>
 <</if>>
 <<deadwood-reblooms-robin-temple-talk-exit `["Leave it for now", '先不改了']`>><</deadwood-reblooms-robin-temple-talk-exit>><br>
 
@@ -199,22 +194,16 @@
 <<set _trial_date to getFormattedDate(maplebirch.get('Romance').robin.temple.trial.date)>>
 <<language>>
   <<option 'EN'>>
-    Robin writes <span class="gold"><<= _trial_date>></span> on the back of <<his>> exercise book. "I’ll be in the temple quarters at 8:00. If you want to walk over together, come and get me before then."
+    Robin writes <span class="gold"><<= _trial_date>></span> on the back of <<his>> exercise book. "I’ll meet you by the altar at 8:00. If you want to walk over together, come and get me before then."
   <<option 'CN'>>
-    罗宾在练习册封底写下<span class="gold"><<= _trial_date>></span>。“那天我 8:00 到神殿宿舍。你要是想跟我一起走，就早点来找我，好吗？”
+    罗宾在练习册封底写下<span class="gold"><<= _trial_date>></span>。“那天 8:00，我们在祭坛旁边见。你要是想跟我一起走，就早点来找我，好吗？”
 <</language>>
 <br><br>
 <<if !$Romance.robin.temple.pendant and ['holy pendant', 'stone pendant'].includes($worn.neck.name)>>
-  <<skinicon 'give'>><<lanLink ['Give Robin your pendant', '把吊坠送给罗宾'] 'Deadwood Reblooms Robin Temple Pendant'>><</lanLink>><br>
+  <<skinicon 'give'>><<lanLink ['Give Robin your pendant', '把吊坠送给罗宾'] 'Deadwood Reblooms Robin Temple Pendant'>><</lanLink>><br><br>
 <</if>>
 <<if $location is 'temple'>>
-  <<language>>
-    <<option 'EN'>>
-      Robin says goodbye and leaves the quarters.
-    <<option 'CN'>>
-      罗宾向你道别，走出宿舍。
-  <</language>><br><br>
-  <<templeicon 'quarters'>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 <<else>>
   <<deadwood-reblooms-robin-temple-talk-exit `["Return to Robin's room", '返回罗宾的房间']`>><</deadwood-reblooms-robin-temple-talk-exit>><br>
 <</if>>
@@ -242,30 +231,20 @@
   <</language>>
 <</if>>
 <br><br>
-<<templeicon 'quarters'>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Assessment
 <<if !maplebirch.get('Romance')>>
-  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><<exit>>
 <</if>>
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Romance').robin.temple.trial.assess()>>
-  <<language>>
-    <<option 'EN'>>
-      Robin goes with Jordan for the temple's chastity assessment. You wait in the hall. When the door opens again, you get up to meet <<him>>.
-    <<option 'CN'>>
-      罗宾跟着约旦去参加神殿的纯洁试炼。你留在大厅等候。门再次打开时，你起身朝<<him>>走去。
-  <</language>>
-  <br><br>
+<<if $Romance.robin.temple.stage is 'scheduled' and $Romance.robin.temple.assessment_day is $Romance.robin.temple.exam_day>>
   <<if $Romance.robin.temple.assessment_fire>>
-    <<language>>
-      <<option 'EN'>>
-        The ordinary examination was not enough to confirm Robin's vow. <<He>> chose to face the fire trial as well. You notice marks from the flames on <<his>> feet.
-      <<option 'CN'>>
-        普通检查未能确认罗宾的誓言，<<he>>便选择继续接受火焰试炼。你注意到<<his>>脚上留下了火焰灼烧的痕迹。
-    <</language>>
-    <br><br>
+    <<lanSwitch 'It takes the initiates an hour to get the coals glowing. Robin gives you a little wave before Jordan shuts the door.' '见习教徒花了一个小时才把炭烧红。约旦关门前，罗宾朝你挥了挥手。'>>
+  <<else>>
+    <<lanSwitch 'Robin asks you to wait outside. A few minutes later Jordan opens the door and calls you in.' '罗宾请你在门外等一会儿。几分钟后，约旦开门叫你进去。'>>
   <</if>>
+  <br><br>
   <<if $Romance.robin.temple.assessment_passed>>
     <<language>>
       <<option 'EN'>>
@@ -285,6 +264,13 @@
     <br><br>
     <<templeicon 'altar'>><<lanLink ["Hear Jordan's decision", '听约旦宣布结果'] 'Deadwood Reblooms Robin Temple Fail'>><</lanLink>><br>
   <</if>>
+<<elseif maplebirch.get('Romance').robin.temple.trial.ready and $Romance.robin.temple.assessment_fire>>
+  <<lanSwitch 'Jordan steps out alone. "I can’t admit Robin on the strength of the examination, child." From behind the door you hear Robin ask, "Could I still try the coals?"' '约旦独自出来了。“孩子，罗宾没能通过检查。”门后传来罗宾的声音。“那……我还能试试走炭火吗？”'>>
+  <br><br>
+  <<lanSwitch '“Of course.” Jordan stands aside. Robin looks at you. “Will you wait for me?”' '“当然可以。”约旦让开了门。罗宾望向你。“你能等我吗？”'>>
+  <br><br>
+  <<deadwood-reblooms-robin-temple-fire>><br>
+  <<getouticon>><<lanLink ['Come back another day', '改天再来'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><</lanLink>>
 <<else>>
   <<if $Romance.robin.temple.stage is 'scheduled'>>
     <<language>>
@@ -296,18 +282,18 @@
   <<else>>
     <<language>>
       <<option 'EN'>>
-        The assessment is no longer scheduled.
+        Robin no longer has an appointment with Jordan.
       <<option 'CN'>>
         试炼已经不在日程上了。
     <</language>>
   <</if>>
   <br><br>
-  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 <</if>>
 
 :: Deadwood Reblooms Robin Temple Pass
 <<if !maplebirch.get('Romance')>>
-  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><<exit>>
 <</if>>
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<if $Romance.robin.temple.stage is 'scheduled' and $Romance.robin.temple.assessment_day is $Romance.robin.temple.exam_day and $Romance.robin.temple.assessment_passed>>
@@ -367,21 +353,20 @@
   <</language>>
 <</if>>
 <br><br>
-<<templeicon 'quarters'>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+<<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 
 :: Deadwood Reblooms Robin Temple Fail
 <<if !maplebirch.get('Romance')>>
-  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><</lanLink>><<exit>>
 <</if>>
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<if $Romance.robin.temple.stage is 'scheduled' and $Romance.robin.temple.assessment_day is $Romance.robin.temple.exam_day and !$Romance.robin.temple.assessment_passed>>
   <<set $Romance.robin.temple.stage to 'failed'>>
-  <<set $Romance.robin.temple.exam_day to Time.days>>
   <<language>>
     <<option 'EN'>>
-      "Robin." Jordan waits until Robin looks up. "If you’re afraid to say no, I can’t take your vows. Go home. You can come back."
+      "You jumped off, child. Both feet left the coals." Jordan hands Robin <<his>> shoes. "You may try again next week."
     <<option 'CN'>>
-      “罗宾。”约旦等罗宾抬起头。“要是你连‘不愿意’都不敢说，我怎么能让你立誓呢？今天先回去吧。你还可以再来。”
+      “孩子，你跳开了。两只脚都离开了炭火。”约旦把鞋递给罗宾。“下周可以再试一次。”
   <</language>>
   <br><br>
   <<language>>
@@ -391,10 +376,10 @@
       罗宾刚要向约旦道谢，就看见了你。“啊……你听见多少？”<<He>>攥住了你的袖口。
   <</language>>
   <br><br>
-  <<loveicon 'hug'>><<lanLink ['Stay with Robin', '陪罗宾待一会儿'] 'Deadwood Reblooms Robin Temple Comfort'>><<npcincr Robin love 1>><<npcincr Robin trauma -3>><</lanLink>><<glove 'Robin'>><<lrtrauma>><br>
+  <<loveicon 'hug'>><<lanLink ['Stay with Robin', '陪罗宾待一会儿'] 'Deadwood Reblooms Robin Temple Comfort'>><<npcincr Robin love 1>><<npcincr Robin trauma -3>><</lanLink>><<glove 'Robin'>><<lrtrauma>><br><br>
   <<getouticon>><<lanLink ['Push Robin away and leave alone', '推开罗宾，独自离开'] 'Deadwood Reblooms Robin Temple Abandon'>><<set $Romance.robin.temple.abandoned to true>><<npcincr Robin love -5>><<npcincr Robin dom -10>><<npcincr Robin trauma 5>><</lanLink>><<llove>><<ldom>><<grtrauma>><br>
 <<else>>
-  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 <</if>>
 
 :: Deadwood Reblooms Robin Temple Comfort
@@ -408,24 +393,24 @@
 <br><br>
 <<language>>
   <<option 'EN'>>
-    "I’m pleased you told me," you say. You sit together until the hall empties. On the way home Robin points out the damp patch on your shirt. "Sorry. I’ll wash that."
+    "I know. Let’s sit here for a bit," you say. After a while Robin points to the damp patch on your shoulder. "Sorry. I’ll wash that."
   <<option 'CN'>>
-    “你肯跟我说，我就挺高兴的。”你说。你们一直坐到厅里的人都走光了。回家路上，罗宾指了指你肩头湿掉的那块。“对不起。衣服我来洗吧。”
+    “我知道。先歇会儿吧。”你说。你们坐了一会儿。罗宾指了指你肩头湿掉的那块。“对不起，衣服我来洗吧。”
 <</language>>
 <br><br>
 <<deadwood-reblooms-robin-temple-return-home 25>>
 
 :: Deadwood Reblooms Robin Temple Retry
 <<set $outside to 0>><<deadwood-reblooms-robin-temple-talk-place>><<effects>><<npc Robin>><<person1>>
-<<if $Romance.robin.temple.stage is 'failed' and Time.days gte $Romance.robin.temple.exam_day + 7 and maplebirch.get('Romance').robin.temple.canTalk>>
+<<if $Romance.robin.temple.stage is 'failed' and maplebirch.get('Romance').robin.temple.trial.today gte maplebirch.get('Romance').robin.temple.trial.retry and maplebirch.get('Romance').robin.temple.canTalk>>
   <<if !$Romance.robin.temple.abandoned or C.npc.Robin.dom gt 70 and C.npc.Robin.trauma lt 10 and C.npc.Robin.love gte 95>>
     <<language>>
       <<option 'EN'>>
-        <<if $Romance.robin.temple.abandoned>>"I went as far as the door on my own. I thought you might walk out on me again."<<else>>"I walked past the temple yesterday. Well, I say past. I went all the way up the steps."<</if>> Robin looks you in the eye. "I’d like to go back. Will you come with me?"
+        <<if $Romance.robin.temple.abandoned>>"I went as far as the door on my own. I thought you might walk out on me again."<<else>>"I kept thinking about the last step. I could see the floor on the other side."<</if>> Robin looks you in the eye. "I’d like to go back. Will you come with me?"
       <<option 'CN'>>
-        <<if $Romance.robin.temple.abandoned>>“我自己走到门口了。我怕你又丢下我走了。”<<else>>“我昨天路过神殿。说是路过……其实我连台阶都爬完了。”<</if>>罗宾看着你的眼睛。“我想再去一次。你陪我去吗？”
+        <<if $Romance.robin.temple.abandoned>>“我自己走到门口了。我怕你又丢下我走了。”<<else>>“我老是想起最后那一步。我都看见对面的地了。”<</if>>罗宾看着你的眼睛。“我想再去一次。你陪我去吗？”
     <</language>><br><br>
-    <<socialiseicon 'ask'>><<lanLink ['Pick a morning to try again', '约个早上再去一次'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Pick a morning to try again', '约个早上再去一次'] 'Deadwood Reblooms Robin Temple Scheduled'>><<run maplebirch.get('Romance').robin.temple.trial.book()>><</lanLink>><br><br>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -475,7 +460,7 @@
 <</if>>
 <br><br>
 <<if $location is 'temple'>>
-  <<templeicon 'quarters'>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
+  <<getouticon>><<lanLink ['Return to the temple hall', '返回神殿大厅'] 'Temple'>><<run maplebirch.get('Romance').robin.temple.visit(0)>><</lanLink>><br>
 <<else>>
   <<deadwood-reblooms-robin-temple-talk-exit `["Return to Robin's room", '返回罗宾的房间']`>><</deadwood-reblooms-robin-temple-talk-exit>><br>
 <</if>>

@@ -59,6 +59,7 @@ export default class Schedule {
 
   public hour(): void {
     if (!V.Romance?.robin || C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze || V.frozenValues) return;
+    this.robin.temple.duty.hour();
     if (Time.hour === 17 || Time.hour === 18) window.getRobinLocation();
     else if (Time.hour === 19) {
       if (!this.work()) this.attend('off');
@@ -84,11 +85,16 @@ export default class Schedule {
   }
 
   private mass(date: DateTime): boolean {
-    return this.robin.temple.member && date.weekDay === 1 && date.hour >= 10 && date.hour < 14;
+    return date.weekDay === 1 && date.hour >= 10 && date.hour < 14 && this.robin.temple.member && this.robin.temple.available;
   }
 
-  private vigil(date: DateTime): boolean {
-    return this.robin.temple.member && this.robin.temple.state.vigil_result !== 'passed' && ((date.weekDay === 1 && date.hour >= 20) || (date.weekDay === 2 && date.hour < 7));
+  /** 以守夜开始的周日为准，跨午夜仍是同一场。结束后不再把罗宾送回去。 */
+  public vigil(date = Time.date): boolean {
+    if (!((date.weekDay === 1 && date.hour >= 20) || (date.weekDay === 2 && date.hour < 7))) return false;
+    const { temple } = this.robin;
+    if (!temple.member || !temple.available || temple.state.punish) return false;
+    const sunday = Time.startDate.dayDifference(date) - (date.weekDay - 1);
+    return temple.state.vigil_attending || (temple.state.vigil_result !== 'passed' && temple.state.vigil_attempt_day !== sunday);
   }
 
   /** 用日期的独立随机序列确定空档，不推进游戏或模组的随机数。 */
@@ -123,18 +129,16 @@ export default class Schedule {
     if (!V.Romance?.robin) return original;
     if (this.robin.state.asylum.status === 'admitted') return 'asylum';
     if (!original || this.override(Time.date) || ['school', 'halloween', 'englishPlay'].includes(original)) return original;
-    if (this.ready && this.mass(Time.date)) return 'temple';
-
     const residents = this.robin.core.get('Finance')?.realEstate.residents;
     const home = residents?.location('Robin', original) ?? original;
     if (!this.ready || (home !== original && home !== 'deadwood_home')) return home;
+    if (this.mass(Time.date) || this.vigil()) return 'temple';
     if (original === 'orphanage' && Time.hour === 8 && this.robin.temple.trial.due) return 'temple';
     if (original === 'cafe') return this.attend('cafe');
     if (original === 'orphanage' && this.robin.tutoring.window(Time.date)) {
       const work = this.work();
       if (!work || work === 'tutor') return this.attend('tutor');
     }
-    if (this.vigil(Time.date)) return 'temple';
 
     if (original === 'orphanage' && this.robin.market.rain) {
       if (Time.season === 'winter') {

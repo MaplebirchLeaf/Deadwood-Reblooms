@@ -87,10 +87,7 @@ export default function Tips(core: typeof maplebirch): void {
       ['Once both stalls are upgraded, ask Robin about opening a shop. The first application goes through the town hall.', '两处摊位都改造完后，可以和罗宾商量开店。第一份申请要去市政厅办。'],
       ['A substitute can keep Robin’s shop open while Robin is elsewhere.', '罗宾有别的安排时，可以请人照看店铺。'],
       ['After joining the temple, you can talk about it in Robin’s room when Robin is free.', '加入神殿后，可以趁罗宾有空时，在房间里聊聊神殿。'],
-      [
-        'Robin’s trial needs an appointment with Jordan. Check your journal for the date before returning to the temple quarters.',
-        '罗宾的试炼需要先向约旦预约。前往神殿宿舍前，可以在日志里确认日期。'
-      ],
+      ['Robin’s trial needs an appointment with Jordan. Check your journal for the date before meeting Robin by the altar.', '罗宾的试炼需要先向约旦预约。去祭坛见约旦前，可以在日志里确认日期。'],
       [
         'Before Robin’s trial, an evening visit to the temple can help with preparation. School, tutoring and work may leave less time for it.',
         '罗宾参加试炼前，傍晚可以陪同去神殿准备。上学、家教和工作可能会占用这段时间。'

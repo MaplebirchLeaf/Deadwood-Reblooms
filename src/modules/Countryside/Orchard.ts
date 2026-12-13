@@ -55,9 +55,13 @@ export default class Orchard {
   public preInit(): void {
     // 天气变化时及时补水。再次读入同一雨天存档不会重触发 onEnter，推进前仍需核对。
     this.core.dynamic.regWeatherEvent(':deadwood-reblooms-orchard-rain', {
-      condition: () => !!V.Countryside?.orchard && !V.statFreeze,
+      condition: () => !!V.Countryside?.orchard && !V.statFreeze && !V.replayScene && !V.frozenValues,
       precip: 'rain',
-      onEnter: () => this.advance()
+      onEnter: () => {
+        // 跨日先算完昨天的生长。同一天的阵雨只浇水，不再结算雇工和订单。
+        if (this.state.day !== Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)) return this.advance();
+        for (const site of Object.keys(orchard_sites) as OrchardSite[]) this.water(site);
+      }
     });
     this.core.dynamic.regTimeEvent('onBefore', ':deadwood-reblooms-orchard-sync', {
       action: () => this.advance()
@@ -73,8 +77,8 @@ export default class Orchard {
     });
     this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-orchard-worker', {
       exact: true,
-      action: () => {
-        this.advance();
+      action: ({ exactPoints }) => {
+        if (!exactPoints?.day) this.advance();
         const account = V.Countryside?.orchard?.partnership;
         if (!account?.agreed || Time.days < account.next_settlement) return;
         const committed = this.state.projects.queue.reduce((total, job) => {
@@ -414,19 +418,15 @@ export default class Orchard {
     this.staff.advance(day);
     // 只应用当前已知的雨水，不捏造原版未保存的历史降雨。
     if (state.day !== current) return;
+    const rain = Weather.precipitation === 'rain';
     for (const site of Object.keys(orchard_sites) as OrchardSite[]) {
-      if (
-        Weather.precipitation !== 'rain' &&
-        !(site === 'farm' && this.irrigated) &&
-        !(site === 'shrine' && shrineTended && Time.hour >= 17) &&
-        !(orchard_sites[site].home_passage && staff?.canTend(site, Time.date))
-      )
-        continue;
-      for (const tree of state[site]) {
-        if (!tree) continue;
-        tree.moisture = moisture_days;
-      }
+      if (!rain && !(site === 'farm' && this.irrigated) && !(site === 'shrine' && shrineTended && Time.hour >= 17) && !(orchard_sites[site].home_passage && staff?.canTend(site, Time.date))) continue;
+      this.water(site);
     }
+  }
+
+  private water(site: OrchardSite): void {
+    for (const tree of this.state[site]) if (tree) tree.moisture = moisture_days;
   }
 
   /** 普通雇员直接照料果树，不载入战斗 NPC 槽，也不消耗玩家时间或授予玩家经验。 */

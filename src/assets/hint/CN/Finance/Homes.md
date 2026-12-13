@@ -50,4 +50,4 @@
 - **住宅雇员**：保洁员上门打扫，有苗圃的家能请园丁早上浇水，有雇员房时还能雇厨师、管家和门卫。周薪从银行自动扣，欠薪会停工。
 - **买断房租**：早上 **<span class="blue">07:00–09:45</span>** 去贝利办公室当天就能签。每人按 260 周基础房租开价，最低 <span class="gold">£250,000</span>，欠租另算。你自己的那份可直接付，罗宾那份得先征得本人同意，可用现金和借记卡未预留存款。
 - **收养**：早上 **<span class="blue">09:55</span>** 前可问贝利关于艾弗里的收养安排，买断自己的房租也能挡掉强制收养。
-- **市政厅募捐与成就**：<span class="blue">工作日 08:00–18:00</span> 可向学校、神殿（开启 <span class="blue">18:00–21:00</span> 施粥处帮厨）、医院或孤儿院捐款，实名捐满 <span class="gold">£5,000</span> 开机构采购订单。买房得**<span class="gold">一把自己的钥匙</span>**，家具配齐得**<span class="gold">终于像个家</span>**，建成森林湖玻璃花房得**<span class="gold">生根发芽</span>**，办成体面宴会得**<span class="gold">高朋满座</span>**，完成陪伴谈话得**<span class="gold">留一盏灯</span>**，滑翔落到另一条街得**<span class="gold">顺风而行</span>**。
+- **市政厅募捐与成就**：<span class="blue">工作日 08:00–18:00</span> 可向学校、神殿（开启 <span class="blue">18:00–21:00</span> 施粥所帮厨）、医院或孤儿院捐款，实名捐满 <span class="gold">£5,000</span> 开机构采购订单。买房得**<span class="gold">一把自己的钥匙</span>**，家具配齐得**<span class="gold">终于像个家</span>**，建成森林湖玻璃花房得**<span class="gold">生根发芽</span>**，办成体面宴会得**<span class="gold">高朋满座</span>**，完成陪伴谈话得**<span class="gold">留一盏灯</span>**，滑翔落到另一条街得**<span class="gold">顺风而行</span>**。

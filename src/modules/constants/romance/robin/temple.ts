@@ -67,6 +67,7 @@ export interface RobinTempleState {
   /** 弥撒入场时的实际同场者与每日一次的无耗时回应，不计共同职务。 */
   mass: { day: number; robin: boolean; sydney: boolean; replied: boolean };
   service: number;
+  attendance?: { day: number; points: number };
   grace: number;
   pendant: boolean;
   faith_band: 'steady' | 'belief' | 'doubt';

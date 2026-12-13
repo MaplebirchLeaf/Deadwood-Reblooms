@@ -59,6 +59,11 @@ class DeadwoodReblooms extends Module {
     return this.random.source.percent();
   }
 
+  /** 链接区只跟随当前菜单已有的目的地，不匹配翻译后的链接文字。 */
+  public link(passage: string): boolean {
+    return !!document.querySelector(`#passage-content a[data-passage="${CSS.escape(passage)}"]`);
+  }
+
   public open(): void {
     this.core.SugarCube.Wikifier.wikifyEval("<<maplebirchReplace 'deadwood-reblooms-hint' 'title'>>");
   }

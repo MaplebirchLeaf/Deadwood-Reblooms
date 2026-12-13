@@ -195,7 +195,7 @@ export default class SecretPromise {
     if (day >= 0 || V.combat || !this.eligible || !['none', 'research'].includes(this.state.stage)) return false;
     if (name === 'Robin') {
       if (this.temple.canTalk) return true;
-      return V.location === 'temple' && V.exposed <= 0 && (this.temple.canPray || Boolean(this.temple.templeWork));
+      return V.location === 'temple' && V.exposed <= 0 && (this.temple.canPray || Boolean(this.temple.duty.shift));
     }
     if (V.location === 'deadwood_home') {
       const estate = this.temple.core.get('Finance')?.realEstate;

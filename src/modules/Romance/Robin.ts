@@ -213,6 +213,13 @@ class Robin {
       ':passagestart',
       passage => {
         this.sync();
+        const temple = this.state?.temple;
+        if (!temple) return;
+        if (temple.vigil_attending && !passage.title.startsWith('Temple Vigil')) {
+          temple.vigil_attending = false;
+          temple.vigil_with_robin = false;
+        }
+        if (temple.visit_override && !this.temple.member && passage.title !== 'Temple Jordan' && !passage.title.startsWith('Deadwood Reblooms Robin Temple ')) this.temple.visit(0);
         if (passage.title === "Robin's Lemonade Help") this.market.help('lemonade');
         if (passage.title === 'Robin Chocolate Help') this.market.help('chocolate');
       },
@@ -226,6 +233,14 @@ class Robin {
       },
       exact: true
     });
+    // 天气在同一段耗时中改变时，刷新原版已查过的摊位地点，不另存一套出摊状态。
+    this.core.on(
+      ':onWeather',
+      () => {
+        if (Time.isWeekEnd() && Time.hour >= 9 && Time.hour <= 16 && ['beach', 'park', 'orphanage', 'deadwood_home'].includes(T.robin_location)) window.getRobinLocation();
+      },
+      'Robin Expansion'
+    );
     this.temple.preInit();
   }
 }

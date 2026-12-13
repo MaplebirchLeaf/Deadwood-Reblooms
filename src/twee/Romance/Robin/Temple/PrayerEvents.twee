@@ -13,14 +13,14 @@
       <<option 'EN'>>
         <<if $soup_kitchen_known>>You recognise the address on the visitor's note: the kitchen on Wolf Street. Robin reads through the request.<<else>>The visitor has come from Wolf Street. The soup kitchen needs clean bowls before evening.<</if>> <<if $Romance.robin.temple.service gte 10>>Robin checks how many bowls are needed before taking a box from the shelves.<<else>>Robin offers to carry a box from the shelves.<</if>>
       <<option 'CN'>>
-        <<if $soup_kitchen_known>>你认出访客便条上的地址，是狼街的厨房。罗宾读过物资请求。<<else>>那名访客从狼街来。施粥所在开门前缺一批干净的碗。<</if>><<if $Romance.robin.temple.service gte 10>>罗宾先问清需要多少只碗，才从架上搬下一箱。<<else>>罗宾提出从架上搬一箱过去。<</if>>
+        <<if $soup_kitchen_known>>你认出访客便条上的地址，是狼街的施粥所。罗宾读过物资请求。<<else>>那名访客从狼街来。施粥所在开门前缺一批干净的碗。<</if>><<if $Romance.robin.temple.service gte 10>>罗宾先问清需要多少只碗，才从架上搬下一箱。<<else>>罗宾提出从架上搬一箱过去。<</if>>
     <</language>>
     <br><br>
     <<deadwood-reblooms-robin-temple-prayer-time 30>>
     <<if _robinPrayerTime>>
       <<templeicon 'quarters'>><<lanLink ['Help deliver bowls (0:30)', '帮忙送碗 (0:30)'] 'Deadwood Reblooms Robin Temple Prayer Bowls'>><</lanLink>><br>
     <</if>>
-    <<socialiseicon 'ask'>><<lanLink ['Make a note of what the soup kitchen needs', '记下施粥所需要什么'] 'Deadwood Reblooms Robin Temple Prayer Note'>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Note down the supplies', '记下缺的东西'] 'Deadwood Reblooms Robin Temple Prayer Note'>><</lanLink>><br>
   <<case 2>>
     <<language>>
       <<option 'EN'>>
@@ -31,9 +31,9 @@
     <br><br>
     <<deadwood-reblooms-robin-temple-prayer-time 15>>
     <<if _robinPrayerTime>>
-      <<socialiseicon 'ask'>><<lanLink ['Check the list with Robin (0:15)', '和罗宾一起核对清单 (0:15)'] 'Deadwood Reblooms Robin Temple Prayer List'>><</lanLink>><<ggrace>><<gconviction 'Robin'>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Count the linen (0:15)', '帮忙清点布巾 (0:15)'] 'Deadwood Reblooms Robin Temple Prayer List'>><</lanLink>><<ggrace>><<gconviction 'Robin'>><br>
     <</if>>
-    <<loveicon 'hug'>><<lanLink ['Ask Robin to comfort the initiate first', '请罗宾先安慰见习教徒'] 'Deadwood Reblooms Robin Temple Prayer Comfort'>><</lanLink>><<glove>><<ggconviction 'Robin'>><br>
+    <<loveicon 'hug'>><<lanLink ['Ask Robin to comfort the initiate first', '让罗宾安慰对方'] 'Deadwood Reblooms Robin Temple Prayer Comfort'>><</lanLink>><<glove>><<ggconviction 'Robin'>><br>
   <<case 3>>
     <<language>>
       <<option 'EN'>>
@@ -44,7 +44,7 @@
     <br><br>
     <<deadwood-reblooms-robin-temple-prayer-time 15>>
     <<if _robinPrayerTime and maplebirch.get('Romance').robin.temple.jordanAvailable>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask Jordan with Robin (0:15)', '帮罗宾去问约旦 (0:15)'] 'Deadwood Reblooms Robin Temple Prayer Shelter'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask Jordan with Robin (0:15)', '一起去问约旦 (0:15)'] 'Deadwood Reblooms Robin Temple Prayer Shelter'>><</lanLink>><br>
     <</if>>
     <<if maplebirch.get('Romance').robin.temple.jordanAvailable>>
       <<templeicon 'altar'>><<lanLink ['Stay with the visitor', '留下来陪访客等候'] 'Deadwood Reblooms Robin Temple Prayer Wait'>><</lanLink>><br>
@@ -98,9 +98,9 @@
     <<option 'EN'>>
       You and Robin wrap the bowls in linen and carry them to the kitchen on Wolf Street. <<if _kitchenKnown>>The cook clears an end of the table and checks the delivery against the request Robin has brought.<<else>>The cook shows you where to set the box, then counts the bowls before setting a pot on the stove.<</if>> <<if _prayerService gte 10>>Robin folds the empty wrapping while you wait for the receipt. "That's everything on the list?" <<he>> asks before you leave.<</if>>
     <<option 'CN'>>
-      你和罗宾用布巾包好碗，送到狼街的厨房。<<if _kitchenKnown>>厨师腾出桌子的一角，对照罗宾带来的便条，清点这次送来的碗。<<else>>厨师告诉你把箱子放在哪里，数过碗，才把锅架上炉灶。<</if>><<if _prayerService gte 10>>你等收条时，罗宾叠好空布巾。“清单上的都齐了吧？”离开前，<<he>>又问了一遍。<</if>>
+      你和罗宾用布巾包好碗，送到狼街的施粥所。<<if _kitchenKnown>>厨师腾出桌子的一角，对照罗宾带来的便条，清点这次送来的碗。<<else>>厨师告诉你把箱子放在哪里，数过碗，才把锅架上炉灶。<</if>><<if _prayerService gte 10>>你等收条时，罗宾叠好空布巾。“清单上的都齐了吧？”离开前，<<he>>又问了一遍。<</if>>
   <</language>>
-  <<set $soup_kitchen_known to 1>><<set $Romance.robin.temple.service += 1>>
+  <<set $soup_kitchen_known to 1>><<run maplebirch.get('Romance').robin.temple.duty.share()>>
   <<grace 2>><<npcincr Robin love 1>><<ggrace>><<glove>>
 <<else>>
   <<language>>
@@ -171,7 +171,7 @@
     <<option 'CN'>>
       <<if _prayerService gte 10>>罗宾问清最后数到哪个架子，带你去隔壁看。漏记的捆包就放在上一班留下的位置。<<He>>等见习教徒自己数过，没有直接报出数量。<<else>>你和罗宾逐捆清点。漏记的布巾就放在隔壁的架子上。<</if>>你扶住纸页，让见习教徒把数字改好。
   <</language>>
-  <<set $Romance.robin.temple.service += 1>>
+  <<run maplebirch.get('Romance').robin.temple.duty.share()>>
   <<set maplebirch.get('Romance').robin.temple.faith += 2>><<gconviction 'Robin'>>
   <<grace 1>><<ggrace>>
 <<else>>
@@ -227,7 +227,7 @@
     <<option 'CN'>>
       约旦听完访客的情况，同意让对方留到天亮。<<if _prayerService gte 10>>罗宾和侍从核过空床，在床脚放好水和干净的毯子。“我带你去放东西。”<<else>>罗宾端来水和干净的毯子，又问还有没有别的需要。<</if>>
   <</language>>
-  <<set $Romance.robin.temple.service += 1>>
+  <<run maplebirch.get('Romance').robin.temple.duty.share()>>
   <<grace 2>><<npcincr Robin love 1>><<ggrace>><<glove>>
 <<else>>
   <<language>>

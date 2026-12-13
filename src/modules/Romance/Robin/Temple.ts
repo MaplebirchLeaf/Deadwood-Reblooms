@@ -1,9 +1,11 @@
+import Duty from './Temple/Duty';
 import Trial from './Temple/Trial';
 import SecretPromise from './Temple/SecretPromise';
 import type { RobinTempleForm, RobinTemplePunishment, RobinTempleState } from '../../constants/romance/robin/temple';
 import type Robin from '../Robin';
 
 class RobinTemple {
+  public readonly duty = new Duty(this);
   public readonly trial = new Trial(this);
   public readonly secret = new SecretPromise(this);
   private readonly dailyHurt = new WeakMap<DateTime, number>();
@@ -59,6 +61,14 @@ class RobinTemple {
       });
     });
     const daily = () => this.core.get('Romance')?.robin.temple === this && !V.statFreeze && !V.frozenValues && !V.replayScene;
+    // 原版在午夜清除地点覆盖。同行结束时也别恢复昨天的安排。
+    this.core.dynamic.regTimeEvent('onHour', ':deadwood-reblooms-robin-temple-visit', {
+      exact: true,
+      cond: () => daily() && !!this.state.visit_override && !V.robinlocationoverride?.during.includes(Time.hour),
+      action: () => {
+        this.state.visit_override = null;
+      }
+    });
     // 框架在本次耗时前后共用 prevDate，临时计时也能区分嵌套耗时，不写入存档。
     this.core.dynamic.regTimeEvent('onBefore', ':deadwood-reblooms-robin-temple-start', {
       cond: daily,
@@ -73,13 +83,12 @@ class RobinTemple {
         const seconds = TimeConstants.secondsPerDay;
         const days = Math.floor(currentDate!.timeStamp / seconds) - Math.floor(prevDate!.timeStamp / seconds);
         if (this.state.chastity_timer > 0) this.state.chastity_timer = Math.max(0, this.state.chastity_timer - days);
-        // onDay 跨多日只通知一次，各日贡献按日期副本结算，不改动全局时间。
-        const date = new DateTime(currentDate!).addDays(1 - days);
+        // onDay 跨多日只通知一次，按跨过的天数结算信仰和试炼准备。
         const hurt = this.dailyHurt.get(prevDate!);
         this.dailyHurt.delete(prevDate!);
-        for (let offset = 1; offset <= days; offset++, date.addDays(1)) {
-          // 原版每天先减少一次伤病计时，恢复前的日子不补算贡献与信仰。
-          if (hurt !== undefined && hurt <= offset) this.dailyUpdate(date, Time.days - days + offset);
+        for (let offset = 1; offset <= days; offset++) {
+          // 原版每天先减少一次伤病计时，恢复前不补算信仰。
+          if (hurt !== undefined && hurt <= offset) this.dailyUpdate(Time.days - days + offset);
         }
       }
     });
@@ -87,22 +96,6 @@ class RobinTemple {
 
   public get member(): boolean {
     return ['member', 'approved', 'promised'].includes(V.Romance?.robin?.temple?.stage ?? 'none');
-  }
-
-  /** 宿舍工作表中的实际劳动，祈祷、守夜、上课和同行期间不代做清扫。 */
-  public get templeWork(): 'garden' | 'quarters' | '' {
-    if (!this.member || !this.available || this.state.punish || V.replayScene || V.statFreeze || T.robinTempleWork) return '';
-    if (Time.schoolDay || Time.isWeekEnd() || window.getRobinLocation() !== 'temple') return '';
-    if (Time.hour >= 9 && Time.hour < 11) return 'garden';
-    return Time.hour >= 13 && Time.hour < 16 ? 'quarters' : '';
-  }
-
-  /** 在原版逐小时循环中执行，不因重绘或重返宿舍补算。 */
-  public maintain(): void {
-    const work = this.templeWork;
-    if (!work) return;
-    const field = work === 'garden' ? 'temple_garden' : 'temple_quarters';
-    if (Number.isFinite(V[field])) V[field] = Math.min(100, V[field] + 1);
   }
 
   /** 当前路线的身份来自入殿与晋升结果，不另存一份等级。 */
@@ -204,7 +197,7 @@ class RobinTemple {
   }
 
   public get canPray(): boolean {
-    return this.member && this.playerReady && this.available && window.getRobinLocation() === 'temple' && Time.hour >= 11 && Time.hour < 20 && !(Time.weekDay === 1 && Time.hour < 13);
+    return Time.hour >= 11 && Time.hour < 20 && !(Time.weekDay === 1 && Time.hour < 13) && this.playerReady && !this.duty.shift && this.duty.present;
   }
 
   public canJoinChoir(minutes: number): boolean {
@@ -224,7 +217,7 @@ class RobinTemple {
 
   /** 只预测行程是否撞上既有事务，员工不自动替罗宾取消看店日程。 */
   public free(minutes: number): boolean {
-    return (this.canTalk || this.canPray) && minutes > 0 && this.fits(minutes);
+    return (this.canTalk || this.canPray || this.duty.shift === 'quarters') && minutes > 0 && this.fits(minutes);
   }
 
   private fits(minutes: number): boolean {
@@ -232,9 +225,10 @@ class RobinTemple {
     const end = start + minutes;
     if (end > 21 * 60 || (Time.schoolDay && start < 16 * 60 && end >= 8 * 60)) return false;
     const robin = this.robin;
-    if (robin.schedule.cafe?.(start, end)) return false;
+    const finish = new DateTime(Time.date).addMinutes(minutes);
+    if (robin.schedule.vigil(finish) || robin.schedule.cafe?.(start, end)) return false;
     if (robin.tutoring.overlaps(start, end)) return false;
-    if (robin.schedule.shop(new DateTime(Time.date).addMinutes(minutes))) return false;
+    if (robin.schedule.shop(finish)) return false;
     const rainStall = Time.season === 'winter' ? robin.state.chocolate >= 1 : robin.state.lemonade >= 1;
     if (Time.isWeekEnd() && start < 9 * 60 && end >= 9 * 60 && (Weather.precipitation !== 'rain' || rainStall)) return false;
     if (start < 16 * 60 + 30 && end >= 16 * 60 + 30) {
@@ -301,7 +295,7 @@ class RobinTemple {
     return forms;
   }
 
-  private dailyUpdate(date: DateTime, day: number): void {
+  private dailyUpdate(day: number): void {
     const state = this.state;
     if (!state || !this.available) return;
     if (state.stage === 'scheduled' || state.stage === 'failed') {
@@ -309,14 +303,11 @@ class RobinTemple {
       return;
     }
     if (!this.member) return;
-    // 罗宾的信仰在中立区间之外逐日变化，贡献按上学与休息日增减。
+    // 罗宾的信仰在中立区间之外逐日变化。
     const faith = this.faith;
     if (faith >= 20) this.faith++;
     else if (faith <= -20) this.faith--;
     this.reviewFaith(day);
-    const schoolDay = Time.isSchoolDay(date);
-    const increment = date.weekDay === 1 ? 3 : !schoolDay && !date.weekEnd ? 2 : !schoolDay ? 1 : -1;
-    state.grace = Math.max(0, Math.min(100, state.grace + increment * (state.pendant && increment >= 0 ? 2 : 1)));
   }
 
   /** 信仰或动摇达到 20 时以 35% 概率触发转折，同一天只抽取一次。 */

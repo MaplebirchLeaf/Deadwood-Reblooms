@@ -4,6 +4,7 @@ export default function TempleDuties(core: typeof maplebirch): void {
   const { tool } = core;
 
   Combat(core);
+  tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-temple-duty-link'], passage: 'Temple Jordan' });
 
   tool.addTo(
     'BeforeLinkZone',
@@ -12,6 +13,25 @@ export default function TempleDuties(core: typeof maplebirch): void {
     // widget 要求原版 Chat 菜单或宅邸内有空闲的凯拉尔，礼物和离场分支不接入。
     { widget: 'deadwood-reblooms-temple-manor-link', passage: ['Manor Kylar', 'Deadwood Reblooms Property Home', 'Deadwood Reblooms Property Bedroom'] }
   );
+
+  // 原版帮工整行参与汉化。只认实际做满一小时、紧接着进入对应结果页的那次劳动。
+  core.dynamic.regTimeEvent('onAfter', 'deadwood-reblooms-temple-shift', {
+    cond: ({ passed }) => passed === 3600 && (V.passage === 'Temple Quarters' || V.passage === 'Soup Kitchen') && V.Temple?.duties.enrolled && V.Temple.duties.duty_day !== Time.days,
+    action: ({ prevDate }) => {
+      const kitchen = V.passage === 'Soup Kitchen';
+      const start = prevDate!.hour * 60 + prevDate!.minute;
+      if (kitchen ? V.soup_kitchen_known !== 1 || V.soup_kitchen_init !== 1 || start < 18 * 60 || start > 20 * 60 : start >= 18 * 60) return;
+      core.once(':passageinit', ({ title }) => {
+        const cleaned =
+          title === 'Temple Quarters Clean' ||
+          (title === 'Deadwood Reblooms Robin Temple Cleaning' && V.phase === 'deadwood-reblooms-robin-temple-cleaning') ||
+          (title === 'Deadwood Reblooms Sydney Quarters Work' && V.phase === 'sydney-quarters-work');
+        if (kitchen ? title !== 'Soup Kitchen Work' : !cleaned) return;
+        core.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-temple-duty-shift>>');
+      });
+    }
+  });
+  const pay = '<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>';
 
   tool.inject({
     widgetPassage: {
@@ -82,19 +102,11 @@ export default function TempleDuties(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      'Temple Jordan': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-link>>', expected: 1 }],
-      'Soup Kitchen': [
-        { src: '<<kitchenicon "pot-clean">>', applybefore: '<<deadwood-reblooms-temple-duty-shift "accounts">>', expected: 1 },
-        // 最后一班可在打烊时点完碗，先显示交接结果再走原版逐客分支。
-        {
-          src: '<<elseif Time.hour gte 21>>',
-          applyafter: '<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>',
-          expected: 1
-        }
-      ],
+      'Soup Kitchen': [{ src: '<<wolficon>>', applybefore: '<br>', expected: 1 }],
+      'Soup Kitchen Work': [{ src: '<<pubfameComplete "river">>', applyafter: pay, expected: 1 }],
+      'Temple Quarters Clean': [{ src: '<<effects>>', applyafter: pay, expected: 1 }],
       'Temple Scriptorium': [{ src: '<<temple_scriptorium_leave_options>>', applybefore: '<<deadwood-reblooms-temple-archive-reading "scriptorium">>', expected: 1 }],
       'Temple Prayer Entrance': [{ src: '<<if $historytrait gte 3>>', applybefore: '<<deadwood-reblooms-temple-priest-prayer>>', expected: 1 }],
-      'Temple Quarters': [{ src: '<<getouticon>>', applybefore: '<<deadwood-reblooms-temple-duty-shift "blankets">>\n', expected: 1 }],
       'School Library': [
         {
           src: '<<projectoptions>>',

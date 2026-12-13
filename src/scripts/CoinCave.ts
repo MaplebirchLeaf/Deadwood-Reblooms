@@ -1,12 +1,17 @@
 export default function CoinCave(maplebirch: typeof window.maplebirch): void {
-  // 古董原物采用借展，归还时由温特留下翻模，普通出售不接管任务金币。
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-coin-cave-link', passage: 'Island' });
+  maplebirch.dynamic.regStateEvent('append', 'deadwood-reblooms-coin-voyage-cancel', {
+    extra: { passage: ['Pirate Return', 'Pirate Zephyr Island Ask'] },
+    cond: () => !V.replayScene && !V.statFreeze && !V.frozenValues && !V.possessed && !V.combat && !V.nextPassage && !V.nextPassageCheck,
+    action: () => {
+      const cave = V.MoreTransformations?.treasure;
+      if (cave?.voyage && !cave.together) cave.voyage = false;
+    }
+  });
   maplebirch.tool.inject({
     locationPassage: {
       'Island Explore': [{ src: '<<if $island.explore_count gte 100', applybefore: '<<deadwood-reblooms-coin-cave-discover>><<if _coin_discovered>><<exit>><</if>>\n', expected: 1 }],
-      Island: [{ src: '<<islandicon "explore">>', applybefore: '<<deadwood-reblooms-coin-cave-link>>\n', expected: 1 }],
       Museum: [{ src: '<<museumtalk>>', applybefore: '<<deadwood-reblooms-coin-museum-link>>\n', expected: 1 }],
-      'Pirate Return': [{ src: '<<effects>>', applyafter: '<<deadwood-reblooms-coin-voyage-cancel>>', expected: 1 }],
-      'Pirate Zephyr Island Ask': [{ src: '<<set $pirate_journey to 7>>', applybefore: '<<deadwood-reblooms-coin-voyage-cancel>>', expected: 1 }],
       'Pirate Deck': [
         {
           srcmatch: /<<link \[\[([^\]|]+)\|Pirate End\]\]>>([\s\S]*?)<<\/link>>/,

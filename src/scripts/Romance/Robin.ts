@@ -34,8 +34,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
   // 这些入口补充当前场景，各 widget 按人物日程和剧情状态限制显示。
   maplebirch.tool.addTo(
     'BeforeLinkZone',
-    { widget: 'deadwood-reblooms-robin-lemonade-links', passage: "Robin's Lemonade" },
-    { widget: 'deadwood-reblooms-robin-beach-links', passage: "Robin's Lemonade" },
     { widget: 'deadwood-reblooms-robin-wren-close', passage: "Robin's Lemonade Help" },
     { widget: 'deadwood-reblooms-robin-chocolate-links', passage: 'Robin Chocolate' },
     { widget: 'deadwood-reblooms-robin-balloon-links', passage: 'Balloon Stand' },
@@ -92,6 +90,10 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.inject({
     widgetPassage: {
+      'Widgets Robin': [
+        // 放在原版购买和帮忙之间，避开气球摊的强制对话。
+        { src: '<<robinicon "lemonade">>', applybefore: '<<if $passage is "Robin\'s Lemonade">><<deadwood-reblooms-robin-lemonade-links>><</if>>', expected: 1 }
+      ],
       'Widgets Journal': [
         // 原版房租日志先展示罗宾的共同承诺，再保留贝利追租的两种状态。
         {
@@ -132,6 +134,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
       ]
     },
     locationPassage: {
+      // 趁玩家仍在摊前报出结果，原版后续可能让玩家离开海滩。
+      "Robin's Lemonade Help": [{ src: '<<if Time.hour gte 17>>', applybefore: '<<deadwood-reblooms-robin-lemonade-help>>', expected: 1 }],
       'Rent Fight': [
         {
           src: '<<maninit>>',
@@ -155,7 +159,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      Orphanage: [{ src: '<<gardenicon>>', applybefore: '<<deadwood-reblooms-robin-tutor-clue>><<deadwood-reblooms-robin-meteor-hall-link>>\n\t', expected: 1 }],
+      Orphanage: [{ src: '<<gardenicon>>', applybefore: '<<deadwood-reblooms-robin-tutor-clue>><<deadwood-reblooms-robin-meteor-link "orphanage">>\n\t', expected: 1 }],
       // 钓鱼陪伴只接普通等待分支，约会结算只接海滩普通菜单。
       'Fishing Beach Wait': [{ src: '<<fishingBeachWaitAmbient>>', applyafter: '<<deadwood-reblooms-robin-fishing-wait>>', expected: 1 }],
       Beach: [{ src: '<<if Time.weekDay is 1 and Time.hour is 9 and !Weather.isOvercast>>', applybefore: '<<deadwood-reblooms-robin-fishing-return>>\n\t\t', expected: 1 }],

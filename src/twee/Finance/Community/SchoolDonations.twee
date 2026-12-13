@@ -5,7 +5,7 @@
     <<set _school_source to $passage>>
     <<if $passage isnot 'Deadwood Reblooms School Donation Practice'>><<set $daily.school.headInterrupted to 1>><</if>>
     <<endevent>><<pass 1>>
-    <<if $passage is _school_source>><<goto 'Hallways'>><</if>>
+    <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>><<goto 'Hallways'>><</if>>
   <</lanLink>><br>
 <</widget>>
 
@@ -13,68 +13,49 @@
   <<set _school_donation to maplebirch.get('Finance').donations.school>>
   <<set _school_show to _school_donation.canPractice and Time.hour * 60 + Time.minute + 16 lte 17 * 60>>
 <</silently>><<if _school_show>>
-    <<icon 'school/teaching-practice.png'>><<lanLink ['Use the donated teaching equipment (0:01)', '去使用捐赠的教学器材 (0:01)']>>
+    <<icon 'school/teaching-practice.png'>><<lanLink ['Use the equipment (0:01)', '使用教学器材 (0:01)']>>
       <<if maplebirch.get('Finance').donations.school.canPractice and Time.hour * 60 + Time.minute + 16 lte 17 * 60>>
         <<set _school_source to $passage>>
-        <<if $passage is "Head's Office">><<set $daily.school.headInterrupted to 1>><</if>>
         <<endevent>><<pass 1>>
-        <<if $passage is _school_source>><<goto 'Deadwood Reblooms School Donation Practice'>><</if>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms School Donation Practice'>><</if>>
       <</if>>
     <</lanLink>><br>
 <</if>><</widget>>
 
-<<widget 'deadwood-reblooms-school-donation-progress'>><<silently>>
+<<widget 'deadwood-reblooms-school-donation-progress'>>
   <<set _school_donation to maplebirch.get('Finance').donations.school>>
-  <<set _school_show to _school_donation.canAudit or _school_donation.canInspect or _school_donation.canSign>>
-<</silently>><<if _school_show>>
   <<if _school_donation.canAudit>>
-    <<icon 'school/procurement-audit.png'>><<lanLink ['Review the procurement accounts', '继续核对采购账目'] 'Deadwood Reblooms School Donation Accounts'>><</lanLink>><br>
+    <<icon 'school/procurement-audit.png'>><<lanLink ['Look at the accounts', '查看采购账'] 'Deadwood Reblooms School Donation Accounts'>><</lanLink>><br>
   <</if>>
   <<if _school_donation.canInspect>>
-    <<icon 'school/equipment-inspection.png'>><<lanLink ['Inspect the equipment with Leighton', '和礼顿一起检查器材'] 'Deadwood Reblooms School Donation Inspection'>><</lanLink>><br>
+    <<icon 'school/equipment-inspection.png'>><<lanLink ['Inspect the equipment', '验收器材'] 'Deadwood Reblooms School Donation Inspection'>><</lanLink>><br>
   <</if>>
   <<if _school_donation.canSign>>
-    <<icon 'school/delivery-receipt.png'>><<lanLink ['Finish the delivery paperwork in the office', '到办公室完成签收手续'] 'Deadwood Reblooms School Donation Receipt'>><</lanLink>><br>
+    <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the receipt', '签收物资'] 'Deadwood Reblooms School Donation Receipt'>><</lanLink>><br>
   <</if>>
-<</if>><</widget>>
+<</widget>>
 
-<<widget 'deadwood-reblooms-school-donation-office'>><<silently>>
+<<widget 'deadwood-reblooms-school-donation-office'>>
   <<set _school_donation to maplebirch.get('Finance').donations.school>>
-  <<set _school_practice to _school_donation.canPractice and Time.hour * 60 + Time.minute + 16 lte 17 * 60>>
-  <<set _school_show to $passage is "Head's Office" and _school_donation.available and $daily.school.headInterrupted isnot 1 and (_school_donation.canMeet or _school_donation.canAudit or _school_donation.canInspect or _school_donation.canSign or _school_donation.canFollow or _school_donation.canFavour or _school_practice)>>
-<</silently>><<if _school_show>>
-    <<if _school_donation.canMeet>>
-      <<icon 'school/supplies-donation.png'>><<lanLink ['Discuss your support for the school', '谈谈你对学校的资助'] 'Deadwood Reblooms School Donation Meeting'>><</lanLink>><br>
-    <</if>>
-    <<if _school_donation.canAudit>>
-      <<icon 'school/procurement-audit.png'>><<lanLink ['Ask for the procurement accounts', '索取采购账目'] 'Deadwood Reblooms School Donation Accounts'>><</lanLink>><br>
-    <</if>>
-    <<if _school_donation.canInspect>>
-      <<icon 'school/equipment-inspection.png'>><<lanLink ['Check the donated equipment', '检查捐赠的器材'] 'Deadwood Reblooms School Donation Inspection'>><</lanLink>><br>
-    <</if>>
-    <<if _school_donation.canSign>>
-      <<icon 'school/delivery-receipt.png'>><<lanLink ['Sign the delivery receipt', '签署物资收据'] 'Deadwood Reblooms School Donation Receipt'>><</lanLink>><br>
-    <</if>>
-    <<if _school_donation.canFollow>>
-      <<socialiseicon>><<lanLink ['Ask how the new supplies are being used', '问问新物资的使用情况'] 'Deadwood Reblooms School Donation Followup'>><</lanLink>><br>
-    <</if>>
-    <<if _school_donation.canFavour>>
-      <<icon 'school/detention-record.png'>><<lanLink ['Ask about your detention', '提起留堂的事'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
-    <</if>>
-    <<deadwood-reblooms-school-donation-practice-link>>
-<</if>><</widget>>
+  <<if !_school_donation.eligible>><<exit>><</if>>
+  <<if _school_donation.canMeet>>
+    <<icon 'school/supplies-donation.png'>><<lanLink ['Discuss your donation', '谈谈学校资助'] 'Deadwood Reblooms School Donation Meeting'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-school-donation-progress>>
+  <<if _school_donation.canFollow>>
+    <<socialiseicon>><<lanLink ['Ask about the new supplies', '问问新器材用得怎么样'] 'Deadwood Reblooms School Donation Followup'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-school-donation-visit-link>>
+  <<if _school_donation.canFavour>>
+    <<icon 'school/detention-record.png'>><<lanLink ['Ask about your detention', '提起留堂的事'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
+  <</if>>
+<</widget>>
 
-<<widget 'deadwood-reblooms-school-donation-review-link'>><<silently>>
-  <<set _school_links to new maplebirch.tool.link()>><<run _school_links.detect()>>
-  <<set _school_show to _school_links.links.some(link => link.getAttribute('data-passage') === 'School Detention') and maplebirch.get('Finance').donations.school.canFavour and Time.hour * 60 + Time.minute + 6 lte 17 * 60>>
-<</silently>><<if _school_show>>
-    <<icon 'school/detention-record.png'>><<lanLink ['Ask Leighton about your detention (0:01)', '找礼顿谈谈留堂的事 (0:01)']>>
-      <<if maplebirch.get('Finance').donations.school.canFavour and Time.hour * 60 + Time.minute + 6 lte 17 * 60>>
-        <<set _school_source to $passage>><<endevent>><<pass 1>>
-        <<if $passage is _school_source>><<goto 'Deadwood Reblooms School Donation Review'>><</if>>
-      <</if>>
-    <</lanLink>><br>
-<</if>><</widget>>
+<<widget 'deadwood-reblooms-school-donation-review-link'>>
+  <<if (!maplebirch.get('LifeSimulation') or $LifeSimulation.school.role is 'student') and maplebirch.get('Finance').donations.school.canFavour and Time.hour * 60 + Time.minute + 6 lte 17 * 60>>
+    <<icon 'school/detention-record.png'>><<lanLink ['Ask Leighton about detention (0:01)', '找礼顿谈谈留堂 (0:01)'] 'Deadwood Reblooms School Donation Review'>><<endevent>><<pass 1>><</lanLink>><br>
+  <</if>>
+<</widget>>
 
 <<widget 'deadwood-reblooms-school-donation-school'>><<silently>>
   <<set _school_donation to maplebirch.get('Finance').donations.school>>
@@ -95,14 +76,12 @@
     <<deadwood-reblooms-school-donation-practice-link>>
 <</if>><</widget>>
 
-<<widget 'deadwood-reblooms-school-donation-visit-link'>><<silently>>
-  <<set _school_donation to maplebirch.get('Finance').donations.school>>
-  <<set _school_links to new maplebirch.tool.link()>><<run _school_links.detect()>>
-  <<set _school_visit to _school_donation.canVisit and ($passage isnot 'Hallways' or _school_links.links.some(link => link.getAttribute('data-passage') === "Head's Office"))>>
-<</silently>><<if _school_visit>>
-  <<officeicon>><<lanLink ['Discuss the school fund', '谈谈学校的经费'] 'Deadwood Reblooms School Donation Visit'>><</lanLink>><br>
-  <<if $passage isnot 'Hallways'>><br><</if>>
-<</if>><</widget>>
+<<widget 'deadwood-reblooms-school-donation-visit-link'>>
+  <<if maplebirch.get('Finance').donations.school.canVisit>>
+    <<icon 'school/supplies-donation.png'>><<lanLink ['Discuss the school fund', '谈谈学校经费'] 'Deadwood Reblooms School Donation Visit'>><</lanLink>><br>
+    <<if $passage isnot "Head's Office">><br><</if>>
+  <</if>>
+<</widget>>
 
 :: Deadwood Reblooms School Donation Meeting
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
@@ -126,7 +105,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.agree('accounts')>>
         <<pass 10>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-meeting'>>
             <<language>>
               <<option 'EN'>>
@@ -145,7 +124,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.agree('access')>>
         <<pass 10>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-meeting'>>
             <<language>>
               <<option 'EN'>>
@@ -190,7 +169,7 @@
         <<set _school_source to $passage>>
         <<if maplebirch.get('Finance').donations.school.audit(true)>>
           <<pass 10>>
-          <<if $passage is _school_source>>
+          <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
             <<replace '#deadwood-reblooms-school-accounts'>>
               <<language>>
                 <<option 'EN'>>
@@ -210,7 +189,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.audit(false)>>
         <<pass 10>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-accounts'>>
             <<lanSwitch 'You read the report and return it. Leighton clips your acknowledgement to the file. "That settles the accounts. You may inspect the delivery as well."' '你读过报告，把它递了回去。礼顿将你的确认附在档案里。“账目就这样了。你还可以检查送来的物资。”'>><br><br>
             <<deadwood-reblooms-school-donation-progress>>
@@ -245,7 +224,7 @@
         <<set _school_source to $passage>>
         <<if maplebirch.get('Finance').donations.school.inspect('replace')>>
           <<pass 15>>
-          <<if $passage is _school_source>>
+          <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
             <<replace '#deadwood-reblooms-school-inspection'>>
               <<language>>
                 <<option 'EN'>>
@@ -265,7 +244,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.inspect('accept')>>
         <<pass 15>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-inspection'>>
             <<lanSwitch 'You finish checking the boxes against the list. Leighton takes the list back and marks the inspection complete. "Good. We can finish the paperwork in my office."' '你检查完箱子和清单。礼顿收回装箱单，记下检查已完成。“很好。剩下的手续回办公室办。”'>><br><br>
             <<deadwood-reblooms-school-donation-progress>>
@@ -297,7 +276,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.sign()>>
         <<pass 5>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-receipt'>>
             <<language>>
               <<option 'EN'>>
@@ -334,7 +313,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.follow()>>
         <<pass 5>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-followup'>>
             <<language>>
               <<option 'EN'>>
@@ -370,7 +349,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.favour()>>
         <<pass 5>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-review'>>
             <<language>>
               <<option 'EN'>>
@@ -405,7 +384,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.practice('science')>>
         <<scienceskill `_school_donation.state.equipment === 'replaced' ? 5 : 3` 'no_star'>><<pass 15>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-practice'>>
             <<lanSwitch 'You adjust the focus, compare the samples and write down what changes between them. The supervising teacher checks your notes before you clean the slides and return the microscope.' '你调整焦距，对比标本，记下它们之间的差异。值班教师看过你的记录后，你清洁载玻片，把显微镜放回柜子。'>><br><br>
             <span class='green'><<lanSwitch 'You have practised your science.' '你练习了科学。'>></span><br><br>
@@ -418,7 +397,7 @@
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.practice('maths')>>
         <<mathsskill 3 'no_star'>><<pass 15>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-practice'>>
             <<lanSwitch 'You measure out volumes, check the scale divisions and work through the proportions in your notebook. The supervising teacher checks your unit conversions. You finish the calculation and put the apparatus away.' '你量出体积，核对刻度，在笔记本上计算比例。值班教师核对了你的单位换算。你算完后，把器材收好。'>><br><br>
             <span class='green'><<lanSwitch 'You have practised your maths.' '你练习了数学。'>></span><br><br>
@@ -442,10 +421,10 @@
   <div id='deadwood-reblooms-school-visit'>
     <<language>>
       <<option 'EN'>>
-        Your name is down in Leighton’s diary for twenty minutes. <<He>> closes the book as you sit down.
+        Leighton checks the clock. "I can spare twenty minutes."
         <<if $headblackmailed is 1>>“What is it this time?”<<elseif _school_donation.state.accounts is 'corrected'>>“I’ve had the figures checked.” <<He>> pauses. “Twice.”<<else>>“Well? What can the school do for you?”<</if>>
       <<option 'CN'>>
-        礼顿的日程簿上，你名字底下划出了二十分钟。你一坐下，<<he>>就把本子合上了。
+        礼顿看了一眼钟。“我有二十分钟。”
         <<if $headblackmailed is 1>>“这回又有什么事？”<<elseif _school_donation.state.accounts is 'corrected'>>“我已经叫人对过账了。”<<He>>顿了一下。“对了两遍。”<<else>>“说吧，学校能为你做点什么？”<</if>>
     <</language>><br><br>
     <<if _school_donation.state.terms isnot 'access'>>
@@ -453,24 +432,21 @@
         <<set _school_source to $passage>>
         <<if maplebirch.get('Finance').donations.school.visit('access')>>
           <<pass 20>>
-          <<if $passage is _school_source>>
+          <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
             <<replace '#deadwood-reblooms-school-visit'>>
-              <<lanSwitch 'Leighton reads the signed delivery record, then adds your name to the equipment booking sheet. "One short session after classes. Maths or science. Ask at the library desk." You keep a copy of the agreed hours.' '礼顿看过签好的交货记录，把你的名字添到器材预约表上。“放学后短时间使用，每天一次。数学或科学，到图书馆柜台询问。”你留下一份商定开放时间的副本。'>><br><br>
-              <span class='green'><<lanSwitch 'After-school equipment access is active: 15:00–16:44, one session daily.' '课后器材使用已生效：15:00–16:44，每天一次。'>></span><br>
-              <<deadwood-reblooms-school-donation-practice-link>><<deadwood-reblooms-school-donation-exit>>
+              <<lanSwitch 'Leighton adds your name to the list. "Maths or science. You get fifteen minutes. Ask at the library desk."' '礼顿在名单上添了你的名字。“数学、科学，随你选。给你十五分钟，去图书馆柜台登记。”'>><br><br>
+              <span class='green'><<lanSwitch 'You can use the equipment in the library once a day from 15:00 to 16:44.' '每天 15:00–16:44 可以去图书馆使用一次器材。'>></span><br><br>
+              <<deadwood-reblooms-school-donation-exit>>
             <</replace>><<run updateMoment()>>
           <</if>>
         <</if>>
       <</lanLink>><br>
     <</if>>
-    <<if _school_donation.canFavour>>
-      <<icon 'school/detention-record.png'>><<lanLink ['Ask about your detention', '提起留堂的事'] 'Deadwood Reblooms School Donation Review'>><</lanLink>><br>
-    <</if>>
-    <<assignmenticon>><<lanLink ['Discuss the school’s supply needs (0:20)', '商谈学校的物资需求 (0:20)']>>
+    <<assignmenticon>><<lanLink ['Ask what the school needs (0:20)', '问问学校还缺什么 (0:20)']>>
       <<set _school_source to $passage>>
       <<if maplebirch.get('Finance').donations.school.visit('project')>>
         <<pass 20>>
-        <<if $passage is _school_source>>
+        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
           <<stress -6>>
           <<replace '#deadwood-reblooms-school-visit'>>
             <<language>>

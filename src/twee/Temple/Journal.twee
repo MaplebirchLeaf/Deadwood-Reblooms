@@ -38,6 +38,13 @@
         <li><<lanSwitch 'Jordan keeps the rota. You can take one paid shift a day.' '轮值表在约旦那里。每天可以领一班工钱。'>></li>
         <<if $Temple.duties.duty_day is Math.floor(Time.days)>>
           <li><<lanSwitch 'Today\'s shift is complete.' '今日已完成值班。'>></li>
+        <<else>>
+          <<if $temple_quarters lt 100 and Time.hour lt 18 and Time.dayState isnot 'night'>>
+            <li><<lanSwitch 'Air the blankets while cleaning the quarters before 18:00.' '18:00 前打扫宿舍时，顺手把毯子晾好。'>></li>
+          <</if>>
+          <<if $soup_kitchen_known is 1 and Time.hour * 60 + Time.minute lte 1200>>
+            <li><<lanSwitch 'Help River at the soup kitchen. Start between 18:00 and 20:00.' '去施粥所帮助瑞沃，18:00 到 20:00 之间开工。'>></li>
+          <</if>>
         <</if>>
         <<if $temple_rank is 'monk' and $Temple.duties.rewards.includes('ritual')>>
           <li>
@@ -53,9 +60,7 @@
           </li>
         <</if>>
         <<if !$Temple.duties.case>>
-          <<if $Temple.duties.duties is 0 and !Object.keys($Temple.duties.reports).length>>
-            <li><<lanSwitch 'Ask Jordan for the rota. Blankets go upstairs and the soup kitchen counts bowls in the evening.' '找约旦看轮值表。楼上宿舍收毯子，傍晚隔壁施粥处要点碗。'>></li>
-          <<elseif _dutyNext>>
+          <<if _dutyNext>>
             <li>
               <<if $Temple.duties.reports[_dutyNext]>>
                 <<lanSwitch 'The last assignment is unfinished. Ask Jordan to investigate again: ' '上次委托尚未办妥，可以向约旦重新接取：'>>

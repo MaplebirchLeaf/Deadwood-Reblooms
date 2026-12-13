@@ -226,13 +226,6 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 两个练习入口插在 Focus／Socialise 之后、Daydream 之前，和原版课程选项排在一起。
         { src: '<<daydreamicon>>', applybefore: '<<deadwood-reblooms-swimming-lesson-link>>', expected: 1 }
       ],
-      "Head's Office": [
-        {
-          srcmatch: /<<getouticon>><<link \[\[[^\]\n]+\|Hallways]]>>(?=<<endevent>><<pass 1>><<set \$daily\.school\.headInterrupted to 1>>)/,
-          applybefore: '<<deadwood-reblooms-life-simulation-school-office-options>>\n\t\t\t',
-          expected: 1
-        }
-      ],
       "Bailey's Office": [
         // 贝利只有 7–9 点在办公室，入口仍受原版 _options 限制，避免打断惩罚场景。
         {
@@ -281,7 +274,8 @@ export default function School(maplebirch: typeof window.maplebirch): void {
           applybefore: '<<deadwood-reblooms-school-voluntary-detention>>',
           expected: 1
         },
-        { ...studentDetention },
+        // 原版仍显示留堂和勒索。只解除学生干部进办公室的限制。
+        { srcmatch: /\$detention gte 1(?= and \$daily\.school\.detentionAttended isnot 1>>)/, applyafter: studentDetention.applyafter, expected: 1 },
         // 储物柜前的链接数随留堂和特殊事件变化，按原版储物柜定位公告栏。
         {
           srcmatch: /<<lockericon>><<link \[\[[^\]\n]+\|School Lockers]]>/,
