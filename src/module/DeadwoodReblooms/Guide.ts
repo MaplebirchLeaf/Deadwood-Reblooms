@@ -48,7 +48,7 @@ export default class Guide {
     }
     const noResult = document.createElement('div');
     noResult.className = 'gold deadwood-reblooms-no-search-result';
-    noResult.textContent = lanSwitch('No results', '无结果');
+    noResult.textContent = this.core.t('deadwood-reblooms:search.noResults');
     this.content.before(noResult);
   }
 

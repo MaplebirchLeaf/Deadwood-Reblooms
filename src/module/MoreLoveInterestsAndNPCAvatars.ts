@@ -89,10 +89,7 @@ class MoreLoveInterests {
     if (V.LIChanged) {
       const warning = document.createElement('div');
       warning.className = 'red';
-      warning.textContent = lanSwitch(
-        'Changing partners goes against your instinct to mate for life. It will take a toll on your mental state.',
-        '更换伴侣违背了你终身相伴的本能，这会损伤你的精神状态。'
-      );
+      warning.textContent = this.core.t('deadwood-reblooms:loveInterests:mateForLife');
       panel.append(warning);
     }
     return panel;
