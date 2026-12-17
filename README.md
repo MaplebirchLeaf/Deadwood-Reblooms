@@ -2,11 +2,17 @@
 
 `dev` 用于审核 **4.0.0-dev**，面向 DoL 0.5.14.x，当前用原版 `0.5.14.4` 联调。
 
-- [DeadwoodReblooms](src/module/DeadwoodReblooms.ts) 提供模组介绍、模组内容、独立随机数、[四项设置](src/twee/DeadwoodReblooms/Options.twee)和 DEBUG 测试项注册。
+- [DeadwoodReblooms](src/module/DeadwoodReblooms.ts) 提供模组介绍、模组内容、[模组统计](src/twee/DeadwoodReblooms/Statistics.twee)、独立随机数、[四项设置](src/twee/DeadwoodReblooms/Options.twee)和 DEBUG 测试项注册。
 - [UnLockCheatAndCombatStatusDisplay](src/module/UnLockCheatAndCombatStatusDisplay.ts) 允许未开启作弊时从侧栏打开原版作弊菜单，保留战斗、跳舞和开局限制。在原版遭遇战的状态描述旁显示生命、性奋、怒气和信任数值。
 - [MoreLoveInterestsAndNPCAvatars](src/module/MoreLoveInterestsAndNPCAvatars.ts) 在卧室的「态度」中选择和排序恋人，前三位同步到原版栏位。社交栏和同心吊坠也识别后续恋人。动态头像和卧室海报通过 BeautySelectorAddon 2.0.0 及以上版本加载。
 - [IncantationCheatCollection](src/module/IncantationCheatCollection.ts) 在「枯木逢春 → 模组内容 → 作弊集」中管理和执行 Twine 宏与 JavaScript 命令。命令库由当前浏览器的各存档共用。清除会保留星标，导入有效的 `.cheat` 文件会替换整个命令库。
 - [LongerCombat](src/module/LongerCombat.ts) 在「模组设置 → 更长遭遇战」中调整回合时间、场数上限和延续概率。无限遭遇只跳过上限与概率判定，战胜、逃脱、救援和特殊剧情仍由原版结算。
+- [CelestialAnomalies](src/module/CelestialAnomalies.ts) 在「模组设置 → 天体异象」中分别开关日蚀、流星雨、彩虹和极光。天气图标和提示依赖 ReplacePatcher 1.0.0 及以上版本。
+  - 日蚀、流星雨和极光共用核心存档种子，各保存最多四次排期。彩虹只在原版已有的天气预报范围内推算，最多保留四个候选时段。
+  - 小雨、小雪或雨停后 90 分钟内，日照和能见度合适时可能出现彩虹。雨雪转大、云层遮住阳光或雾气变浓时，彩虹会提前消失。观测日历只列出预计连续可见至少 30 分钟的时段，短暂的彩虹仍会按实况显示。
+  - 极光出现在冬季 21:00 至次日 04:00。排除血月和流星雨后，每晚按核心存档种子以 1/8 的概率选中，晴朗或少云、没有浓雾时可见。跨午夜和回溯沿用同一晚的结果。
+  - 「统计 → 模组统计 → 观测日历」按开始时间排列各天象的下一次观测时段。极光和彩虹标为预计，到时按实际天气显示是否可见。没有合适的彩虹时段时不列出彩虹。
+  - 「DEBUG → 枯木逢春 → 天体异象」预览会调整游戏时间和天气并跳到湖岸。「预览极光」会跳至符合条件的冬夜 23:00，可能跨越数月。
 
 ## 本地构建
 

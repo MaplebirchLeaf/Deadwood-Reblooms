@@ -42,8 +42,8 @@ export default class Debug {
       }
       next();
       const menu = $(this.output);
-      menu.find('.overlayMenu ul').addClass('flex-wrap');
-      menu.find('#debugEventsButton').parent().after($('<li class="d-grid">').wiki('<<deadwood-reblooms-debug-tab>>'));
+      menu.find('#debugEventsButton').parent().after($('<li>').wiki('<<deadwood-reblooms-debug-tab>>'));
+      menu.find('.overlayMenu ul').addClass('flex-wrap').children('li').addClass('d-flex');
       menu.wiki('<<deadwood-reblooms-debug-panel>>');
       menu.find(`#${tab} section a`).text(index => labels[index]);
       $(() => Debug.filter(document.getElementById(tab)!));

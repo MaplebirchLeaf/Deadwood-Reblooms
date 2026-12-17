@@ -2,6 +2,7 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 export default function (maplebirch: MaplebirchCore): void {
   maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
+  maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');
   maplebirch.tool.addTo('MenuBig', () =>
     V.options.maplebirch.modhint === 'desktop' ? "<<lanButton 'Deadwood Reblooms' 'upper'>><<run maplebirch.get(\"DeadwoodReblooms\").open()>><</lanButton>>" : ''
   );

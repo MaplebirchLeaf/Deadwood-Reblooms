@@ -15,10 +15,14 @@ class DeadwoodReblooms implements Module {
     this.guide = new Guide(core);
   }
 
+  public get seed(): number {
+    return this.core.tool.rand.seedOf(String(this.core.SugarCube.State.prng.seed));
+  }
+
   public get random(): Random {
     const { rand } = V.DeadwoodReblooms;
     if (this.generator?.state !== rand) {
-      rand.seed ??= this.core.tool.rand.seedOf(String(this.core.SugarCube.State.prng.seed));
+      rand.seed ??= this.seed;
       this.generator = this.core.tool.rand.create(rand);
     }
     return this.generator;
