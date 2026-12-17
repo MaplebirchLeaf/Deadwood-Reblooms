@@ -1,6 +1,8 @@
 # 枯木逢春 · Deadwood Reblooms
 
-`dev` 用于审核 **4.0.0-dev**，面向 DoL 0.5.14.x，当前用原版 `0.5.14.4` 联调。仅注册 [DeadwoodReblooms](src/module/DeadwoodReblooms.ts)，保留模组介绍、模组内容、独立随机数和[四项设置](src/twee/DeadwoodReblooms/Main.twee)。
+`dev` 用于审核 **4.0.0-dev**，面向 DoL 0.5.14.x，当前用原版 `0.5.14.4` 联调。
+
+- [DeadwoodReblooms](src/module/DeadwoodReblooms.ts) 提供模组介绍、模组内容、独立随机数、[四项设置](src/twee/DeadwoodReblooms/Options.twee)和 DEBUG 测试项注册。
 
 ## 本地构建
 

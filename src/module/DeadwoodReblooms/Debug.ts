@@ -75,7 +75,6 @@ export default class Debug {
   }
 
   private static bind(maplebirch: MaplebirchCore): void {
-    // 原版只认识固定的五个页签，切换和搜索共用此入口。
     const toggle = window.toggleClassDebug;
     window.toggleClassDebug = (selected, mode) => {
       toggle(selected, mode);
@@ -90,7 +89,6 @@ export default class Debug {
         Debug.filter(panel);
       });
     };
-    // 原版跨段落缓存 outerHTML，委托到 document 才能在恢复后继续切换。
     $(document).on('click', `#${tab} button[data-module]`, function () {
       Debug.active = this.dataset.module!;
       if (V.debugMenu[2]) window.researchEvents('');
