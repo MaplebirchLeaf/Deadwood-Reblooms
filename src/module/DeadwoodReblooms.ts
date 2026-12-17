@@ -1,0 +1,54 @@
+import type { Module } from '@scml-dol-maplebirch/types';
+import yaml from '@/assets/State/DeadwoodReblooms.yaml';
+import Debug from './DeadwoodReblooms/Debug';
+import Guide from './DeadwoodReblooms/Guide';
+
+type Random = InstanceType<typeof maplebirch.tool.rand>;
+
+class DeadwoodReblooms implements Module {
+  public readonly protected = true;
+  public readonly guide: Guide;
+  public readonly debug = Debug;
+  private generator?: Random;
+
+  public constructor(private readonly core: typeof maplebirch) {
+    this.guide = new Guide(core);
+  }
+
+  public get random(): Random {
+    const { rand } = V.DeadwoodReblooms;
+    if (this.generator?.state !== rand) {
+      rand.seed ??= this.core.tool.rand.seedOf(String(this.core.SugarCube.State.prng.seed));
+      this.generator = this.core.tool.rand.create(rand);
+    }
+    return this.generator;
+  }
+
+  public open(): void {
+    this.core.tool.overlay.replace('deadwood-reblooms', { title: true });
+  }
+
+  public preInit(): void {
+    const defaults = this.core.yaml.load(yaml) as { state: typeof V.DeadwoodReblooms; options: Record<string, string | boolean> };
+    this.core.on(':variable', () => this.core.utils.fill(V, { DeadwoodReblooms: defaults.state }));
+    this.core.var.options.define(defaults.options);
+    Debug.init(this.core);
+    this.core.tool.onInit(() => {
+      setup.maplebirch.hint ??= new this.core.tool.text.Store();
+      setup.maplebirch.content ??= new this.core.tool.text.Store();
+      setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").guide.render()>>');
+    });
+    this.core.tool.wrap(
+      'rng',
+      function (next) {
+        if (this.args.at(-1) !== 'deadwood' || (V.debug && typeof V.rngOverride === 'number')) return next();
+        const { random } = maplebirch.get('DeadwoodReblooms')!;
+        const [first, last] = this.args.slice(0, -1);
+        V.rng = last === undefined ? random.int(1, first ?? 100) : random.int(first, last);
+      },
+      ':storyinit'
+    );
+  }
+}
+
+export default DeadwoodReblooms;

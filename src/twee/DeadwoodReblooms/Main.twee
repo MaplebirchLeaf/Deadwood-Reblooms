@@ -1,0 +1,59 @@
+:: Deadwood Reblooms Widgets [widget]
+
+<!-- 模组设置 -->
+<<widget 'deadwood-reblooms-options'>>
+  <details open>
+    <summary class='settingsHeader options'><span class='gold'><<lanSwitch 'Deadwood Reblooms' '枯木逢春'>></span></summary>
+    <div class='settingsGrid'>
+      <div class='settingsToggleItem'>
+        <span class='tooltip-anchor gold' tooltip-style='teal' tooltip="<<= maplebirch.t('deadwood-reblooms:settings.sidebar.hint')>>"><<lanSwitch 'deadwood-reblooms:settings.sidebar'>></span>
+        <<lanListbox '$options.maplebirch.modhint' autoselect>>
+          <<option 'disable' 'disable'>>
+          <<option 'desktop client' 'desktop'>>
+          <<option 'mobile client' 'mobile'>>
+        <</lanListbox>>
+      </div>
+      <div class='settingsToggleItem'>
+        <label><<checkbox '$options.maplebirch.mobile_status_bars' false true autocheck>><<lanSwitch 'deadwood-reblooms:settings.bars'>></label>
+        <span class='tooltip-anchor linkBlue' tooltip-style='teal' tooltip="<<= maplebirch.t('deadwood-reblooms:settings.bars.hint')>>">(?)</span>
+      </div>
+      <div class='settingsToggleItem'>
+        <label><<checkbox '$options.maplebirch.mobile_history' false true autocheck>><<lanSwitch 'deadwood-reblooms:settings.undo'>></label>
+        <span class='tooltip-anchor linkBlue' tooltip-style='teal' tooltip="<<= maplebirch.t('deadwood-reblooms:settings.undo.hint')>>">(?)</span>
+      </div>
+      <div class='settingsToggleItem'>
+        <label><<checkbox '$options.maplebirch.hideEarSlimeParasites' false true autocheck>><<lanSwitch 'deadwood-reblooms:settings.parasites'>></label>
+        <span class='tooltip-anchor linkBlue' tooltip-style='teal' tooltip="<<= maplebirch.t('deadwood-reblooms:settings.parasites.hint')>>">(?)</span>
+      </div>
+    </div>
+  </details><hr>
+<</widget>>
+
+<<widget 'deadwood-reblooms'>>
+  <<if $DeadwoodReblooms.active_tab is 'Content'>>
+    <<= setup.maplebirch.content.play>>
+  <<else>>
+    <span id='deadwood-reblooms-search' class='d-flex'>
+      <<textbox '_deadwood_reblooms_hint_textbox' ''>>
+      <<lanButton 'search' 'title'>><<run maplebirch.get("DeadwoodReblooms").guide.search(_deadwood_reblooms_hint_textbox)>><</lanButton>>
+      <<lanButton 'clear' 'title'>><<run maplebirch.get("DeadwoodReblooms").guide.clear()>><</lanButton>>
+    </span>
+    <div id='deadwood-reblooms-content'><<= setup.maplebirch.hint.play>></div>
+  <</if>>
+<</widget>>
+
+<<widget 'title-deadwood-reblooms'>>
+  <<setupTabs `$DeadwoodReblooms.active_tab is 'Content' ? 1 : 0`>>
+  <div id='overlayTabs' class='tab'>
+    <<closeButtonMobile>>
+    <<lanButton ['Mod Introduction', '模组介绍']>>
+      <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Hint'>>
+      <<replace #customOverlayContent>><<deadwood-reblooms>><</replace>>
+    <</lanButton>>
+    <<lanButton ['Mod Contents', '模组内容']>>
+      <<toggleTab>><<set $DeadwoodReblooms.active_tab to 'Content'>>
+      <<replace #customOverlayContent>><<deadwood-reblooms>><</replace>>
+    <</lanButton>>
+  </div>
+  <<closeButton>>
+<</widget>>

@@ -1,7 +1,32 @@
 # 枯木逢春 · Deadwood Reblooms
 
-`dev` 用于设计 DoL 0.5.14.x 版本。当前没有接入任何模块，也没有可安装的构建包。
+`dev` 用于审核 **4.0.0-dev**，面向 DoL 0.5.14.x，当前用原版 `0.5.14.4` 联调。仅注册 [DeadwoodReblooms](src/module/DeadwoodReblooms.ts)，保留模组介绍、模组内容、独立随机数和[四项设置](src/twee/DeadwoodReblooms/Main.twee)。
 
-每次只引入一个模块，单独说明它的功能、依赖、存档影响和验证方法。审核通过后再引入下一个。
+## 本地构建
 
-旧版代码和资源保留在 `main`。
+使用 Bun 1.4.5。将下列三个仓库放在同一目录下，首次安装时依次执行各行的命令。
+
+| 仓库                                             | 命令                                                   |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| `SCML-DOL-maplebirchFramework` 5.7.0             | `bun install --frozen-lockfile` 和 `bun run build:all` |
+| `Dol-Mod-Protection-Tools` 1.1.0（仅加密时需要） | `bun install --frozen-lockfile`                        |
+| `Deadwood-Reblooms` 的 `dev` 分支                | `bun install --frozen-lockfile` 和 `bun run check`     |
+
+- `bun run build:all` 清理 `dist/` 和 `package/`，编译后生成普通 ZIP。
+- 分步构建时先用 `bun run build` 或 `bun run build:dev` 编译到 `dist/`，再用 `bun run package` 打包 ZIP。
+- `bun run package:modpack` 将当前编译结果打成未加密的 `.modpack`，放在 `package/plain/`。
+- `bun run package:encrypted` 重新构建 ZIP 并生成同版本的免凭证 `.modpack`。密码随包分发。
+
+框架更新后，在框架仓库重新执行 `bun run build:all`。开发期通过 Bun 的 `link:` 将 `@scml-dol-maplebirch/types` 链接到同级框架的 `dist`。框架发布类型包后，将开发依赖切换到对应的 npm 版本并更新锁文件即可。文件名中的 `0.5.14.0` 是依赖下限。先加载框架，再从当前版本的 ZIP 和 `.modpack` 中选一个加载。
+
+## 模块审核
+
+`src/` 下按用途或加载阶段分目录，目录内按模块名分类，如 `module/DeadwoodReblooms/`、`twee/DeadwoodReblooms/`。各加载阶段通过各自的 `main.ts` 接入，空目录不会生成脚本。
+
+[存档变量和设置默认值](src/assets/State/DeadwoodReblooms.yaml) 按模块写入 YAML，用 `#` 逐项说明用途。[脚本入口](src/script/main.ts) 负责接入[设置控件和侧边栏](src/script/DeadwoodReblooms/Options.ts)。
+
+从[模块入口](src/module/main.ts)每次只接入一个模块，说明它的功能、依赖、存档影响和验证方法。审核通过后再引入下一个。
+
+需要游戏内测试的模块在依赖中声明 `DeadwoodReblooms`，在自己的 `preInit()` 中调用 [Debug.register](src/module/DeadwoodReblooms/Debug.ts)。注册名与 `maplebirch.define` 一致，`title` 为 `[英文页签名, 中文页签名]`，`tests` 每项为 `[英文名称, 中文名称, Twee 调用]`。
+
+在 **DEBUG → 枯木逢春** 中按模块切换，也可以搜索模块名或测试名。没有测试项时隐藏页签。
