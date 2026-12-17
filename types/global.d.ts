@@ -1,5 +1,6 @@
 import type DeadwoodReblooms from '../src/module/DeadwoodReblooms';
 import type MoreLoveInterestsAndNPCAvatars from '../src/module/MoreLoveInterestsAndNPCAvatars';
+import type IncantationCheatCollection from '../src/module/IncantationCheatCollection';
 
 type DebugEvent = { link: [string, string]; widgets: string[] };
 
@@ -24,6 +25,11 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  const LZString: {
+    compressToBase64(input: string): string;
+    decompressFromBase64(input: string): string | null;
+  };
+
   interface Window {
     isLoveInterest(name: string): boolean;
     isPossibleLoveInterest(name: string): boolean;
@@ -40,5 +46,6 @@ declare module '@scml-dol-maplebirch/types' {
   interface Extensions {
     readonly DeadwoodReblooms: DeadwoodReblooms;
     readonly MoreLoveInterestsAndNPCAvatars: MoreLoveInterestsAndNPCAvatars;
+    readonly IncantationCheatCollection: IncantationCheatCollection;
   }
 }
