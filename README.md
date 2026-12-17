@@ -3,6 +3,7 @@
 `dev` 用于审核 **4.0.0-dev**，面向 DoL 0.5.14.x，当前用原版 `0.5.14.4` 联调。
 
 - [DeadwoodReblooms](src/module/DeadwoodReblooms.ts) 提供模组介绍、模组内容、独立随机数、[四项设置](src/twee/DeadwoodReblooms/Options.twee)和 DEBUG 测试项注册。
+- [UnLockCheatAndCombatStatusDisplay](src/module/UnLockCheatAndCombatStatusDisplay.ts) 允许未开启作弊时从侧栏打开原版作弊菜单，保留战斗、跳舞和开局限制。在原版遭遇战的状态描述旁显示生命、性奋、怒气和信任数值。
 
 ## 本地构建
 
