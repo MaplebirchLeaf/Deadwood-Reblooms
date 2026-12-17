@@ -25,6 +25,11 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  function condomState(who: number | 'player'): 'none' | 'worn' | 'defective' | 'sabotaged';
+  function npcHasStrapon(index: number): boolean;
+  function playerHasStrapon(): boolean;
+  function playerChastity(slot: 'penis' | 'vagina' | 'anus'): boolean;
+
   const LZString: {
     compressToBase64(input: string): string;
     decompressFromBase64(input: string): string | null;
