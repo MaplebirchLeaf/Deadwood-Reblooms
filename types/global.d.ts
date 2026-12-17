@@ -1,4 +1,5 @@
 import type DeadwoodReblooms from '../src/module/DeadwoodReblooms';
+import type MoreLoveInterestsAndNPCAvatars from '../src/module/MoreLoveInterestsAndNPCAvatars';
 
 type DebugEvent = { link: [string, string]; widgets: string[] };
 
@@ -11,6 +12,8 @@ declare module 'twine-sugarcube/userdata' {
   }
 
   interface SugarCubeStoryVariables {
+    loveInterestList: string[];
+    moreLoveInterest_message: boolean;
     DeadwoodReblooms: {
       active_tab: 'Hint' | 'Content';
       rand: DeadwoodReblooms['random']['state'];
@@ -22,6 +25,11 @@ declare module 'twine-sugarcube/userdata' {
 
 declare global {
   interface Window {
+    isLoveInterest(name: string): boolean;
+    isPossibleLoveInterest(name: string): boolean;
+    isRobinTooHurtToSeePc(): boolean;
+    isGwylanAbsent(): 'nobody' | 'absent' | false;
+    Memories: { Gwylan: { has(key: string): boolean } };
     toggleClassDebug(selected: string, mode: string): void;
     researchEvents(filter: string): void;
     cacheDebugDiv(): void;
@@ -31,5 +39,6 @@ declare global {
 declare module '@scml-dol-maplebirch/types' {
   interface Extensions {
     readonly DeadwoodReblooms: DeadwoodReblooms;
+    readonly MoreLoveInterestsAndNPCAvatars: MoreLoveInterestsAndNPCAvatars;
   }
 }

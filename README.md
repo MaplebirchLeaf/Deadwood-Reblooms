@@ -4,6 +4,7 @@
 
 - [DeadwoodReblooms](src/module/DeadwoodReblooms.ts) 提供模组介绍、模组内容、独立随机数、[四项设置](src/twee/DeadwoodReblooms/Options.twee)和 DEBUG 测试项注册。
 - [UnLockCheatAndCombatStatusDisplay](src/module/UnLockCheatAndCombatStatusDisplay.ts) 允许未开启作弊时从侧栏打开原版作弊菜单，保留战斗、跳舞和开局限制。在原版遭遇战的状态描述旁显示生命、性奋、怒气和信任数值。
+- [MoreLoveInterestsAndNPCAvatars](src/module/MoreLoveInterestsAndNPCAvatars.ts) 在卧室的「态度」中选择和排序恋人，前三位同步到原版栏位。社交栏和同心吊坠也识别后续恋人。动态头像和卧室海报通过 BeautySelectorAddon 2.0.0 及以上版本加载。
 
 ## 本地构建
 
