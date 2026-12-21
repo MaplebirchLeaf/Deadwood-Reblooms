@@ -10,18 +10,23 @@ export default class Rainbow {
       sky.rain = Weather.isFreezing ? null : now;
       return;
     }
-    if (!previous || Weather.isFreezing) return;
+    if (previous && !Weather.isFreezing) sky.rain = this.lastRain(previous.timeStamp) ?? sky.rain;
+  }
 
+  private static lastRain(previous: number): number | null {
+    const now = Time.date.timeStamp;
     const points = V.weatherObj.keypointsArr;
-    const since = Math.max(previous.timeStamp, now - afterRain);
+    const since = Math.max(previous, now - afterRain);
+    let rain = null;
     const threshold = Weather.genSettings.weatherTypes.find((type: { precipitationIntensity: number }) => type.precipitationIntensity > 0).value - 0.5;
     for (let i = 1; i < points.length && points[i - 1].timestamp < now; i++) {
       const start = points[i - 1];
       const end = points[i];
       if (end.timestamp < since || start.value < threshold || end.value > threshold) continue;
       const stop = start.timestamp + ((start.value - threshold) / (start.value - end.value)) * (end.timestamp - start.timestamp);
-      if (stop >= since && stop <= now) sky.rain = Math.floor(stop);
+      if (stop >= since && stop <= now) rain = Math.floor(stop);
     }
+    return rain;
   }
 
   private static visible(date: DateTime, weather: { name: string; precipitationIntensity: number; overcast: number }, overcast: number, rain: number | null): boolean {
@@ -32,13 +37,14 @@ export default class Rainbow {
       const elapsed = date.timeStamp - rain;
       if (elapsed < 0 || elapsed >= afterRain || overcast >= 0.7) return false;
     }
-    const sun = Weather.sidebar.orbitals.sun.getFactor(date);
+    const sun = (Weather.banner ?? Weather.sidebar).orbitals.sun?.getFactor(date);
     return sun > 0.15 && sun < 0.97 && Weather.FogGeneration.getFog(date) < 0.6;
   }
 
   public static get active(): boolean {
     if (!V.options?.maplebirch?.CelestialAnomalies?.Rainbow || Weather.sidebar.sidebarSkyDisabled || Weather.solarEclipse || Weather.bloodMoon) return false;
-    return this.visible(Time.date, Weather.current, Weather.overcast, V.CelestialAnomalies.rain);
+    const rain = Weather.banner && !Weather.isFreezing ? this.lastRain(0) : V.CelestialAnomalies.rain;
+    return this.visible(Time.date, Weather.current, Weather.overcast, rain);
   }
 
   public static refresh(): void {
@@ -59,10 +65,8 @@ export default class Rainbow {
     });
     const step = 300;
     let time = Math.ceil(now / step) * step;
-    // 重算时保留这场彩虹的起点，避免临近结束时因剩余时间不足而从日历消失。
     let span = { start: ongoing?.start ?? time, end: time };
     let rain = sky.rain;
-    // 原版 Weather.get 会取天气随机数，getOvercast 则只返回当前云量。按预报节点插值，不推进天气。
     for (let i = 1; i < points.length && time < horizon; i++) {
       const start = points[i - 1];
       const end = points[i];
@@ -97,6 +101,13 @@ export default class Rainbow {
   public static init(): void {
     const native = Weather.Renderer.Layers.layers.get('rainbow');
     if (!native) return;
+    void native.loadPromises[0].then(() => {
+      const [bow] = native.effects;
+      const original = bow.drawCondition;
+      bow.drawCondition = function () {
+        return !Weather.solarEclipse && (Weather.rainbow || original.call(this));
+      };
+    });
     const layer = new Weather.Renderer.Layer(native.name, native.blur, native.zIndex);
     layer.addEffect(
       'rainbow',

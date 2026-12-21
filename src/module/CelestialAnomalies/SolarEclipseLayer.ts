@@ -4,7 +4,7 @@ type SkyColors = {
   colorMax: { close: string; far: string };
 };
 
-function skyColors(): SkyColors {
+export function skyColors(strength: number): SkyColors {
   const normal: SkyColors = {
     colorMin: { close: '#14145200', far: '#00001c00' },
     colorMed: { close: '#d47d12', far: '#6c6d94' },
@@ -16,8 +16,6 @@ function skyColors(): SkyColors {
     colorMed: { close: '#2d1f00', far: '#1a1200' },
     colorMax: { close: '#2d1f00', far: '#1a1200' }
   };
-
-  const strength = maplebirch.get('CelestialAnomalies')!.eclipse.strength;
 
   return {
     colorMin: {
@@ -110,7 +108,7 @@ function applySolarEclipseLayer(): void {
       radius: 384
     },
     bindings: {
-      color: skyColors,
+      color: () => skyColors(maplebirch.get('CelestialAnomalies')!.eclipse.strength),
       position(this: any): any {
         return this.renderInstance.orbitals.sun.position;
       },

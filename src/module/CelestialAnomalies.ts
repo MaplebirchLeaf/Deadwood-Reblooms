@@ -4,6 +4,7 @@ import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';
 import Rainbow from './CelestialAnomalies/Rainbow';
 import Aurora from './CelestialAnomalies/Aurora';
+import Banner from './CelestialAnomalies/Banner';
 import applySolarEclipseLayer from './CelestialAnomalies/SolarEclipseLayer';
 import applyMeteorShowerLayer from './CelestialAnomalies/MeteorShowerLayer';
 
@@ -31,6 +32,7 @@ export default class CelestialAnomalies implements Module {
     return events;
   }
 
+  public readonly banner = Banner;
   public readonly eclipse = new SolarEclipse(CelestialAnomalies);
   public readonly meteor = new MeteorShower(CelestialAnomalies);
   public readonly aurora = new Aurora(CelestialAnomalies);
@@ -91,7 +93,8 @@ export default class CelestialAnomalies implements Module {
         ['Preview a solar eclipse', '预览日蚀', "<<deadwood-reblooms-debug-sky 'eclipse'>>"],
         ['Preview a meteor shower', '预览流星雨', "<<deadwood-reblooms-debug-sky 'meteor'>>"],
         ['Preview a rainbow', '预览彩虹', "<<deadwood-reblooms-debug-sky 'rainbow'>>"],
-        ['Preview an aurora', '预览极光', "<<deadwood-reblooms-debug-sky 'aurora'>>"]
+        ['Preview an aurora', '预览极光', "<<deadwood-reblooms-debug-sky 'aurora'>>"],
+        ['Preview banners', '横幅预览', "<<run maplebirch.get('CelestialAnomalies').banner.open()>>"]
       ]
     });
     applySolarEclipseLayer();
