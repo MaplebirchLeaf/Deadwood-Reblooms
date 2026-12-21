@@ -18,7 +18,7 @@ export default function Achievements(breakthroughs: Breakthroughs): void {
     action: () => {
       for (const id of attributes) {
         const { reward } = progress[id];
-        if (!V.feats.currentSave[reward] && breakthroughs.max(id)) earn(reward);
+        if (!V.feats.currentSave[reward] && breakthroughs.atLimit(id)) earn(reward);
       }
       if (V.Breakthroughs.traits.incorrigible && !V.feats.currentSave['Every Limit Broken']) earn('Every Limit Broken');
     }

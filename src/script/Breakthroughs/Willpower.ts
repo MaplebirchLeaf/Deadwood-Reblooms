@@ -1,7 +1,18 @@
 export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-willpower-unlock', passage: 'Lake Ruin Prison' });
 
-  const SLIME_DEFY_PASSAGES = [
+  const { willpower } = maplebirch.get('Breakthroughs')!;
+  maplebirch.tool.macro.wrap(
+    'willpowerpain',
+    next => {
+      willpower.absorbPain(Math.min(V.pain, 200));
+      if (!V.Breakthroughs.willpower.pain_shield.remaining) return next();
+      delete V.willpowerpain;
+    },
+    ':storyinit'
+  );
+
+  const passages = [
     'Asylum Mundane Slime Defy',
     'Asylum Patient Slime Defy',
     'Farm Slime Strip Defy',
@@ -16,6 +27,12 @@ export default function (maplebirch: typeof window.maplebirch) {
     'Meadow Relax Slime Defy',
     'Ocean Breeze Slime Defy',
     'Pound Food Event Slime Defy',
+    'Pound Work',
+    'English Exam',
+    'History Exam',
+    'Maths Exam',
+    'Science Exam',
+    'Moor Phallus Plant Masturbation',
     'School Lesson Slime',
     'School Lesson 2 Slime',
     'Sea Slime Dolphins Defy',
@@ -23,35 +40,28 @@ export default function (maplebirch: typeof window.maplebirch) {
     'Street Bind Slime Defy',
     'Street Car Slime Defy',
     'Street Exhibitionism Fame Flaunt Slime Defy',
+    'Street Footbridge Defy',
     'Street Slime Defy',
     'Street Slime Extreme Defy',
     'Tentacle Plains Ear Slime Defy',
     'Trash Slime Defy'
   ] as const;
 
-  const slimeDefyInjections = Object.fromEntries(
-    SLIME_DEFY_PASSAGES.map(passage => [
-      passage,
-      [
-        // 仅跳过这次腐化检定，保留原版冷却和后续分支。
-        {
-          srcmatch: /\$earSlime\.corruption(?: \+ \$earSlime\.growth)? gte \(currentSkillValue\('willpower'\)/,
-          applybefore: '!$Breakthroughs.traits.willpower and ',
-          expected: 1
-        }
-      ]
-    ])
-  );
-
-  // 扩展意志上限、疼痛承伤与耳液抵抗，保留原版结算。
+  // 只跳过原版的腐化对抗检定，保留玩家主动服从、冷却和时间消耗。
+  const resist = {
+    srcmatch: /\$earSlime\.corruption(?: \+ \$earSlime\.growth)? gte? \(currentSkillValue\('willpower'\)/g,
+    applybefore: '!$Breakthroughs.traits.willpower and ',
+    expected: 1
+  };
   maplebirch.tool.inject({
-    locationPassage: slimeDefyInjections,
+    locationPassage: Object.fromEntries(passages.map(passage => [passage, [resist]])),
     widgetPassage: {
-      Widgets: [
-        // 承伤层耗尽后继续执行原版意志检定、文本与失能结算。
+      'Widgets Effects Man': [{ ...resist, expected: 4 }],
+      'Widgets Masturbation': [resist],
+      'Widgets Street': [
         {
-          src: '$pain gte 100 and $willpowerpain is undefined',
-          applybefore: 'maplebirch.get("Breakthroughs").willpower.checkPain($pain) and ',
+          src: "$earSlime.defyCooldown or $earSlime.corruption lt (currentSkillValue('willpower')",
+          applybefore: '$Breakthroughs.traits.willpower or ',
           expected: 1
         }
       ]

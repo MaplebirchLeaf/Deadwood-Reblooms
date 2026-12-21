@@ -63,11 +63,11 @@ export default class Kylar {
   public static register(wardrobe: Wardrobe): void {
     englishPlay(wardrobe, 'Kylar');
     maplebirch.tool.macro.before('halloweenkylar', () => {
-      T.deadwoodKylarHalloween = true;
+      T.deadwood_reblooms_kylar_halloween = true;
     });
     const gothic = () => {
       const title = maplebirch.passage.title;
-      if (T.deadwoodKylarHalloween || title.startsWith('Kylar Halloween')) return true;
+      if (T.deadwood_reblooms_kylar_halloween || title.startsWith('Kylar Halloween')) return true;
       return /^Kylar Abduction Stockholm (?:Dress$|[4-8]|Tease 2|Ignore|Refuse|Agree|Leave|Suggest|Tell|Kiss|End)/.test(title);
     };
     temporary(wardrobe, 'Kylar', gothic, Kylar.outfits.maleFormalRare, Kylar.outfits.femaleFormalRare);

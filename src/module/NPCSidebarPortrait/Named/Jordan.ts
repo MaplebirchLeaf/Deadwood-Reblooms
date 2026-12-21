@@ -4,13 +4,13 @@ export default class Jordan {
       const title = maplebirch.passage.title;
       if (['Temple Jordan Stay', 'Temple Jordan Sneak', 'Temple Jordan Masturbation Finish'].includes(title)) return 'naked';
       if (['Temple Jordan Apologise', 'Temple Jordan Flirt', 'Temple Jordan Run'].includes(title)) return 'deadwood-reblooms:towel';
-      if (T.deadwoodJordanCowl || ['Temple', 'Temple Cloister Explore 2', 'Temple Chastity Replace'].includes(title)) return 'deadwood-reblooms:jordan-hood';
+      if (T.deadwood_reblooms_jordan_cowl || ['Temple', 'Temple Cloister Explore 2', 'Temple Chastity Replace'].includes(title)) return 'deadwood-reblooms:jordan-hood';
       return 'deadwood-reblooms:jordan';
     }
   };
 
   public static init(): void {
-    if (maplebirch.passage.title === 'Temple Jordan') T.deadwoodJordanCowl = true;
+    if (maplebirch.passage.title === 'Temple Jordan') T.deadwood_reblooms_jordan_cowl = true;
   }
 
   public static style(npc: typeof C.npc.Jordan): void {

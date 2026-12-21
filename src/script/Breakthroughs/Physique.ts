@@ -1,15 +1,19 @@
 export default function Physique(core: typeof maplebirch) {
   const { physique } = core.get('Breakthroughs')!;
-  for (const [part, actionType, bound] of [
-    ['Arms', 'leftaction', () => pcAreArmsBound()],
-    ['Legs', 'feetaction', () => V.feetuse === 'bound' || V.leftleg === 'bound' || V.rightleg === 'bound'],
-    ['Head', 'mouthaction', () => V.head === 'bound']
+  core.dynamic.State.add('gate', 'physique-break-bindings', {
+    output: 'deadwood-reblooms-physique-break-bindings',
+    cond: () => V.combat !== 1 && !!V.Breakthroughs?.traits.physique && window.breakableSoftBinding()
+  });
+  for (const [key, actionType] of [
+    ['arms', 'leftaction'],
+    ['legs', 'feetaction'],
+    ['head', 'mouthaction']
   ] as const) {
-    const key = part.toLowerCase();
+    const part = key.toUpperFirst();
     core.combat.actions.reg({
       id: `physique-break-${key}`,
       actionType,
-      cond: () => V.combat === 1 && physique.canBreakBindings && bound(),
+      cond: () => physique.canBreak(key),
       display: () => core.t(`deadwood-reblooms:Breakthroughs:physique:action:break${part}`),
       value: () => `BreakthroughsPhysiqueBreak${part}`,
       color: 'def',

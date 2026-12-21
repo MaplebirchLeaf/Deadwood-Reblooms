@@ -17,19 +17,14 @@ export default class Breakthroughs implements Module {
   public readonly progress = progress;
   public readonly attributes = Object.keys(this.progress) as Attribute[];
   public readonly beauty = new Beauty(this);
-  public readonly mirrors: Mirrors;
+  public readonly mirrors = new Mirrors(this);
   public readonly trinity = new Trinity();
   public readonly exhibitionism = new Exhibitionism();
-  public readonly physique: Physique;
-  public readonly promiscuity: Promiscuity;
-  public readonly willpower: Willpower;
+  public readonly physique = new Physique();
+  public readonly promiscuity = new Promiscuity(this);
+  public readonly willpower = new Willpower(this);
 
-  public constructor(public readonly core: typeof maplebirch) {
-    this.mirrors = new Mirrors(core);
-    this.physique = new Physique(this);
-    this.promiscuity = new Promiscuity(this);
-    this.willpower = new Willpower(this);
-  }
+  public constructor(public readonly core: typeof maplebirch) {}
 
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as typeof V.Breakthroughs;
@@ -44,8 +39,11 @@ export default class Breakthroughs implements Module {
       ]
     });
     this.mirrors.preInit();
-    this.trinity.preInit(this.core);
-    this.physique.preInit();
+    this.core.dynamic.State.add('gate', 'deadwood-reblooms-trinity', {
+      priority: 100,
+      cond: () => V.Breakthroughs != null,
+      action: () => this.trinity.update()
+    });
 
     for (const id of this.attributes) {
       if (id === 'willpower') continue;
@@ -57,7 +55,7 @@ export default class Breakthroughs implements Module {
 
     for (const id of [...this.attributes, 'incorrigible'] as const) {
       this.core.dynamic.State.add('gate', `deadwood-reblooms-trait-${id}`, {
-        cond: () => this.canProgress && !V.Breakthroughs.traits[id] && this.max(id),
+        cond: () => this.canProgress && !V.Breakthroughs.traits[id] && this.atLimit(id),
         output: `deadwood-reblooms-breakthrough-trait "${id}"`
       });
     }
@@ -86,7 +84,7 @@ export default class Breakthroughs implements Module {
 
   /** 五级行动在原版封顶后每四次增长一点。各场景自行判断行动是否成立。 */
   public advance(id: 'deviancy' | 'promiscuity' | 'exhibitionism'): void {
-    if (!this.canProgress || V[id] < this.normalCeiling(id) || V[id] >= this.limit(id)) return;
+    if (!this.canProgress || !V.Breakthroughs.lock[id] || V[id] < this.normalCeiling(id) || V[id] >= this.ceiling(id)) return;
     const progress = V.Breakthroughs[id];
     if (++progress.level_five === 4) {
       progress.level_five = 0;
@@ -105,8 +103,8 @@ export default class Breakthroughs implements Module {
     return Math.clamp(V[id] + amount, floor, this.limit(id));
   }
 
-  public max(id: Trait): boolean {
-    if (id === 'incorrigible') return this.attributes.every(attribute => this.max(attribute));
+  public atLimit(id: Trait): boolean {
+    if (id === 'incorrigible') return this.attributes.every(attribute => this.atLimit(attribute));
     return V.Breakthroughs.lock[id] && V[id] >= this.ceiling(id);
   }
 

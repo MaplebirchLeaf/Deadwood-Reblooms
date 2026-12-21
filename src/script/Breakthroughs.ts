@@ -21,6 +21,16 @@ export default function (maplebirch: typeof window.maplebirch) {
   }
 
   const breakthroughs = maplebirch.get('Breakthroughs')!;
+  macro.before(
+    'endcombat',
+    () => {
+      const { grip, doublePenetration } = breakthroughs.promiscuity;
+      grip.clear('left');
+      grip.clear('right');
+      doublePenetration.clear();
+    },
+    ':storyinit'
+  );
   macro.after(
     'endcombat',
     () => {

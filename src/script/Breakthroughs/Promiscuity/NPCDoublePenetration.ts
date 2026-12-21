@@ -12,8 +12,7 @@ const doubleSize = (size: number) => Math.clamp(size || 2, 2, 4);
 
 export default function (maplebirch: typeof window.maplebirch) {
   const { doublePenetration } = maplebirch.get('Breakthroughs')!.promiscuity;
-  maplebirch.tool.macro.before('effectsman', () => doublePenetration.update(), ':storyinit');
-  maplebirch.tool.macro.before('endcombat', () => doublePenetration.clear(), ':storyinit');
+  for (const widget of ['effectsman', 'combatLewdityMessage']) maplebirch.tool.macro.before(widget, () => doublePenetration.update(), ':storyinit');
   const native = () => (Renderer.CanvasModels as Record<string, CanvasModelOptions>).combatXrayPenis.layers;
   const playerVisual = (options: any): PenetratorVisual => {
     const [filter] = native().playerPenis.filtersfn!(options) as string[];
@@ -41,24 +40,10 @@ export default function (maplebirch: typeof window.maplebirch) {
     };
   };
 
-  const canUsePleasure = () => {
-    const trait = V.Breakthroughs.traits.promiscuity;
-    const stat = V.enemytype === 'man' ? 'promiscuity' : 'deviancy';
-    return trait || (V.consensual === 1 && (V.promiscuityIgnore || (V.awareness >= 300 && window.hasSexStat(stat, 5))) && window.currentSkillValue('penileskill') >= 800);
-  };
-
-  const legLockAllowed = () => {
-    const stat = V.enemytype === 'man' ? 'promiscuity' : 'deviancy';
-    return V.Breakthroughs.traits.promiscuity || V.promiscuityIgnore || window.hasSexStat(stat, 6);
-  };
   const doublePenetratorNames = () => {
     const names = doublePenetration.playerPenetrators().map(targetName);
     if (names.length < 2) return { names: names[0] || '' };
     return { names: lanSwitch(`${names.slice(0, -1).join(', ')} and ${names.at(-1)}`, names.join('、')) };
-  };
-  const canStartLegLock = (orifice: 'vagina' | 'anus') => {
-    const penetrators = doublePenetration.playerPenetrators(orifice);
-    return V.combat === 1 && T.feetOptions === 'free' && V.leglocktarget == null && V.feetuse === 0 && legLockAllowed() && penetrators.length >= 2 && penetrators.includes(V.feettarget);
   };
   const canContinueLegLock = () => V.combat === 1 && V.feetuse === 'legLock' && V.Breakthroughs.promiscuity.leg_lock.length > 0;
 
@@ -67,7 +52,7 @@ export default function (maplebirch: typeof window.maplebirch) {
     {
       id: 'NPCDouble-pleasure',
       actionType: 'penisaction',
-      cond: () => V.combat === 1 && doublePenetration.visible && canUsePleasure(),
+      cond: () => doublePenetration.canUsePleasure,
       display: () => text('doublePenetration:action:pleasure'),
       value: () => 'NPCDoublePleasure',
       color: 'sub',
@@ -76,24 +61,14 @@ export default function (maplebirch: typeof window.maplebirch) {
       effect: '<<deadwood-reblooms-double-pleasure>>'
     },
     {
-      id: 'NPCDouble-leg-lock-vagina',
+      id: 'NPCDouble-leg-lock',
       actionType: 'feetaction',
-      cond: () => canStartLegLock('vagina'),
-      display: () => text('doublePenetration:action:legLockVagina', doublePenetratorNames()),
-      value: () => 'NPCDoubleLegLockVagina',
+      cond: () => T.feetOptions === 'free' && doublePenetration.canLock,
+      display: () => text('doublePenetration:action:legLock', doublePenetratorNames()),
+      value: () => 'NPCDoubleLegLock',
       color: 'brat',
       difficulty: '<<thighdifficulty>> <<combatPromiscuityLabel 6>>',
-      effect: '<<deadwood-reblooms-double-leglock "NPCDoubleLegLockVagina">>'
-    },
-    {
-      id: 'NPCDouble-leg-lock-anus',
-      actionType: 'feetaction',
-      cond: () => canStartLegLock('anus'),
-      display: () => text('doublePenetration:action:legLockAnus', doublePenetratorNames()),
-      value: () => 'NPCDoubleLegLockAnus',
-      color: 'brat',
-      difficulty: '<<thighdifficulty>> <<combatPromiscuityLabel 6>>',
-      effect: '<<deadwood-reblooms-double-leglock "NPCDoubleLegLockAnus">>'
+      effect: '<<deadwood-reblooms-double-leglock "NPCDoubleLegLock">>'
     },
     {
       id: 'NPCDouble-leg-lock-keep',

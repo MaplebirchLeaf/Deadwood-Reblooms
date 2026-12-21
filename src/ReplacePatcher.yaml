@@ -72,13 +72,11 @@
 
 - comment: '神圣转化作用于有效技能，保留原值查询与原版修正。'
   fileName: 'ingame.js'
-  from: 'window.currentSkillValue = currentSkillValue;'
-  to: |
-    window.currentSkillValue = currentSkillValue = ((original) => function (skill, ...args) {
-      const result = original.call(this, skill, ...args);
-      if (args[0] >= 2) return result;
-      return maplebirch.get('Breakthroughs')?.trinity.skillValue(skill, result) ?? result;
-    })(currentSkillValue);
+  from: "return result;\n}\nwindow.currentSkillValue = currentSkillValue;"
+  before: |
+    if (skill === "physique" || skill === "willpower" || skill === "beauty") {
+        result = maplebirch.get('Breakthroughs')?.trinity.skillValue(skill, result) ?? result;
+    }
 
 - comment: '神圣转化对精液变化生效。'
   fileName: 'stat-changes.js'

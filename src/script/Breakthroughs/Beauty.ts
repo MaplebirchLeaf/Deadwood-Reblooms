@@ -31,10 +31,10 @@ export default function (maplebirch: typeof window.maplebirch) {
       const ally = maplebirch.combat.companions.get(npc);
       const index = Number(this.args[0]);
       const attacker = beauty.opponent(index);
-      if (!ally?.active || !attacker || T.deadwood_charm_hit?.[0] >= ally.health) return next();
+      if (!ally?.active || !attacker || T.deadwood_reblooms_charm_hit?.[0] >= ally.health) return next();
       const roll = maplebirch.get('DeadwoodReblooms')!.random.percent();
       if (roll > 25) return next();
-      const hit = (T.deadwood_charm_hit ??= [0, 0]);
+      const hit = (T.deadwood_reblooms_charm_hit ??= [0, 0]);
       hit[0] += beauty.damage(attacker, V.enemyno === 1 ? V.enemyhealth : attacker.health);
       if (roll <= 5) hit[1] = 1;
       $(this.output).wiki(`<<personSelect ${index}>><<combatPerson>><<lanSwitch ' turns on your ally.' '转而攻击了你的同伴。'>>`);

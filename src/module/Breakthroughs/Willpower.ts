@@ -31,13 +31,6 @@ export default class Willpower {
     return value;
   }
 
-  public checkPain(value: number): boolean {
-    this.absorbPain(Math.min(value, 200));
-    if (!V.Breakthroughs.willpower.pain_shield.remaining) return true;
-    delete V.willpowerpain;
-    return false;
-  }
-
   public reset(): void {
     const shield = V.Breakthroughs.willpower.pain_shield;
     shield.remaining = 0;

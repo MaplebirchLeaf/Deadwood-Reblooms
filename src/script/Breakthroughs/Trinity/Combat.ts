@@ -24,12 +24,12 @@ export default function (maplebirch: typeof window.maplebirch) {
         // 沿用原版放逐的命中、双手与满纯洁倍率，只把每层固定伤害扩展为固定值加初始生命百分比。
         {
           src: '<<if $rng lte ($purity / 20)>>',
-          applybefore: '<<set _banish_damage to 10 + Math.floor(_tentacle.tentaclehealthstart * 0.1)>>',
+          applybefore: '<<set _deadwood_reblooms_banish_damage to 10 + Math.floor(_tentacle.tentaclehealthstart * 0.1)>>',
           expected: 1
         },
         {
           srcmatch: /<<set _tentacle\.tentaclehealth -= 10 \* _multi>><<tentacle_record "banish" `?10 \* _multi`?>>/g,
-          to: '<<set _tentacle.tentaclehealth -= _banish_damage * _multi>><<tentacle_record "banish" `_banish_damage * _multi`>>',
+          to: '<<set _tentacle.tentaclehealth -= _deadwood_reblooms_banish_damage * _multi>><<tentacle_record "banish" `_deadwood_reblooms_banish_damage * _multi`>>',
           expected: 2
         }
       ]

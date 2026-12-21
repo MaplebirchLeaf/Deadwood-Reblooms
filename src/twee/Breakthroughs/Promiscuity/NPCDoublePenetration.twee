@@ -54,12 +54,14 @@
 <!-- 双腿锁定、持续和解除操作全部插入者，并沿用原版腿部技能与性行为控制判定。 -->
 <<widget 'deadwood-reblooms-double-leglock'>>
   <<set $_npc_double_leg_lock_action to _args[0]>>
-  <<if ['NPCDoubleLegLockVagina', 'NPCDoubleLegLockAnus', 'NPCDoubleLegLockKeep'].includes($_npc_double_leg_lock_action)>>
+  <<set $_double to maplebirch.get('Breakthroughs').promiscuity.doublePenetration>>
+  <<if $_npc_double_leg_lock_action is 'NPCDoubleLegLock' and !$_double.canLock>><<exit>><</if>>
+  <<if ['NPCDoubleLegLock', 'NPCDoubleLegLockKeep'].includes($_npc_double_leg_lock_action)>>
     <<set $_npc_double_leg_lock_keep to $_npc_double_leg_lock_action is 'NPCDoubleLegLockKeep'>>
     <<thighskilluse>><<set $feetactiondefault to $_npc_double_leg_lock_action>>
     <<if $_npc_double_leg_lock_keep is false>>
       <<combatPromiscuityStatChange 6>>
-      <<set _npc_double_leg_lock_targets to maplebirch.get("Breakthroughs").promiscuity.doublePenetration.playerPenetrators()>>
+      <<set _npc_double_leg_lock_targets to $_double.playerPenetrators()>>
     <<else>>
       <<set _npc_double_leg_lock_targets to $Breakthroughs.promiscuity.leg_lock>>
     <</if>>
@@ -128,12 +130,7 @@
 <!-- PC 主动控制双插同伴和自己一同享受，技能、淫乱与意识门槛显示在动作栏。 -->
 <<widget 'deadwood-reblooms-double-pleasure'>>
   <<set $_npc_double to $Breakthroughs.promiscuity.double_penetration>>
-  <!-- 人类与非人战斗分别读取淫乱和异种癖等级，再组合意识及自愿条件。 -->
-  <<set $_npc_double_pleasure_stat to $enemytype is 'man' ? 'promiscuity' : 'deviancy'>>
-  <<set $_npc_double_pleasure_stat_ready to hasSexStat($_npc_double_pleasure_stat, 5)>>
-  <<set $_npc_double_pleasure_aware to $promiscuityIgnore or ($awareness gte 300 and $_npc_double_pleasure_stat_ready)>>
-  <<set $_npc_double_can_use_pleasure to $Breakthroughs.traits.promiscuity or ($consensual is 1 and $_npc_double_pleasure_aware)>>
-  <<if maplebirch.get("Breakthroughs").promiscuity.doublePenetration.visible and $_npc_double and $_npc_double_can_use_pleasure and ($Breakthroughs.traits.promiscuity or currentSkillValue('penileskill') gte 800)>>
+  <<if maplebirch.get('Breakthroughs').promiscuity.doublePenetration.canUsePleasure>>
     <<set $penisactiondefault to 'NPCDoublePleasure'>>
     <<combatPromiscuityStatChange 5>>
     <<set $_npc_double_recipient to $NPCList[$_npc_double.recipient]>>
@@ -215,7 +212,7 @@
 <<widget 'deadwood-reblooms-double-npc'>>
   <<set $_npc_double_orifice to _args[0]>>
   <<set $_npc_double_partner to _args[1]>>
-  <<set $_npc_double_started to maplebirch.get("Breakthroughs").promiscuity.doublePenetration.begin($penistarget, $_npc_double_partner, $_npc_double_orifice)>>
+  <<set $_npc_double_started to maplebirch.get("Breakthroughs").promiscuity.doublePenetration.begin($_npc_double_partner, $_npc_double_orifice)>>
   <<if $_npc_double_started>>
     <<personSelect $_npc_double_partner>>
     <<set $_npc_double_recipient to $NPCList[$Breakthroughs.promiscuity.double_penetration.recipient]>>

@@ -37,27 +37,19 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
         {
           // 重复使用原版整张形态卡，保留每种部件的样式、颜色与隐藏选项。
           srcmatch: /<<if _divine>>(?=\s*<div @class="_animal)/,
-          applybefore: '<<set _trinity_divine to _divine>>' + '<<for _divine range ($Breakthroughs.trinity.unlocked ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
+          applybefore:
+            '<<set _deadwood_reblooms_trinity_divine to _divine>>' +
+            '<<for _divine range ($Breakthroughs.trinity.unlocked ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
           expected: 1
         },
         {
-          src: '<<if $angel gt 1',
-          applyafter: ' and _divine is "angel"',
-          expected: 1
-        },
-        {
-          src: '<<elseif $fallenangel gt 1',
-          applyafter: ' and _divine is "fallenangel"',
-          expected: 1
-        },
-        {
-          src: '<<elseif $demon gt 1',
-          applyafter: ' and _divine is "demon"',
-          expected: 1
+          srcmatchgroup: /<<(?:if|elseif) \$(angel|fallenangel|demon) gt 1(?=>>)/g,
+          to: '$& and _divine is "$1"',
+          expected: 3
         },
         {
           src: '<<if _animal>>',
-          applybefore: '<</for>><<set _divine to _trinity_divine>>',
+          applybefore: '<</for>><<set _divine to _deadwood_reblooms_trinity_divine>>',
           expected: 1
         }
       ],
@@ -82,14 +74,9 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
           expected: 1
         },
         {
-          src: '<<elseif $rng is 99 or $rng gte 91 and $worn.neck.name is "stone pendant">>',
-          applyafter: '<<set $Breakthroughs.trinity.prayer.stone to true>>',
-          expected: 1
-        },
-        {
-          src: '<<elseif $rng is 98 or $rng gte 91 and $worn.neck.name is "dark pendant">>',
-          applyafter: '<<set $Breakthroughs.trinity.prayer.dark to true>>',
-          expected: 1
+          srcmatchgroup: /<<elseif \$rng is (?:99|98) or \$rng gte 91 and \$worn.neck.name is "(stone|dark) pendant">>/g,
+          to: '$&<<set $Breakthroughs.trinity.prayer.$1 to true>>',
+          expected: 2
         }
       ]
     }

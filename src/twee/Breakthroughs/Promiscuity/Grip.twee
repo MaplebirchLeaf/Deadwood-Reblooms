@@ -20,14 +20,10 @@
 <<widget 'deadwood-reblooms-grip'>>
   <<set _grip_hand to _args[0]>>
   <<set $_grip_action to _args[1]>>
-  <<set _grip_target to $_grip_action is 'start' ? (_grip_hand is 'left' ? $lefttarget : $righttarget) : maplebirch.get("Breakthroughs").promiscuity.grip.target(_grip_hand)>>
+  <<set _grip_target to $_grip_action is 'start' ? V[_grip_hand + 'target'] : maplebirch.get("Breakthroughs").promiscuity.grip.target(_grip_hand)>>
   <<if $_grip_action is 'release'>>
     <<run maplebirch.get("Breakthroughs").promiscuity.grip.clear(_grip_hand)>>
-    <<if _grip_hand is 'left'>>
-      <<set $leftactiondefault to 'rest'>>
-    <<else>>
-      <<set $rightactiondefault to 'rest'>>
-    <</if>>
+    <<set V[_grip_hand + 'actiondefault'] to 'rest'>>
     <<lanSwitch 'You release your grip.' '你松开了手。'>>
   <<elseif _grip_target isnot undefined>>
     <<set $_grip_success to $orgasmdown gte 1 or $Breakthroughs.traits.promiscuity or $gamemode is 'soft' or $gloryhole>>
@@ -36,11 +32,7 @@
     <</if>>
     <<handstat>><<handskilluse>>
     <<if $_grip_success and maplebirch.get("Breakthroughs").promiscuity.grip.set(_grip_hand, _grip_target)>>
-      <<if _grip_hand is 'left'>>
-        <<set $leftactiondefault to 'BreakthroughsGripLeftKeep'>>
-      <<else>>
-        <<set $rightactiondefault to 'BreakthroughsGripRightKeep'>>
-      <</if>>
+      <<set V[_grip_hand + 'actiondefault'] to 'BreakthroughsGrip' + _grip_hand.toUpperFirst() + 'Keep'>>
       <<submission 5>><<sexControl 5 `currentSkillValue('handskill')` _grip_target>>
       <<if $consensual is 0>>
         <<combatPromiscuityStatChange 6>>
@@ -65,11 +57,7 @@
       </span>
     <<else>>
       <<run maplebirch.get("Breakthroughs").promiscuity.grip.clear(_grip_hand)>><<personSelect _grip_target>>
-      <<if _grip_hand is 'left'>>
-        <<set $leftactiondefault to 'rest'>>
-      <<else>>
-        <<set $rightactiondefault to 'rest'>>
-      <</if>>
+      <<set V[_grip_hand + 'actiondefault'] to 'rest'>>
       <<if $_grip_action is 'keep'>>
         <<lanSwitch 'You try to keep hold of ' '你试图继续抓住'>>
       <<else>>

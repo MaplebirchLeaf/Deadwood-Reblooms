@@ -1,4 +1,4 @@
-import { activeNPC, hasPenis, penisAvailable } from './Target';
+import { activeNPC, hasPenis } from './Target';
 
 export type NPCDoubleOrifice = 'vagina' | 'anus';
 type NPCDoubleStage = 'entrance' | 'imminent' | 'penetrated';
@@ -50,17 +50,31 @@ export default class NPCDoublePenetration {
   }
 
   // 阴道与肛门双插可以同时存在，锁腿需要得到当前所有实际插入 PC 的 NPC。
-  public playerPenetrators(orifice?: NPCDoubleOrifice): number[] {
-    const targets: number[] = [];
+  public playerPenetrators(): number[] {
+    const targets = new Set<number>();
     for (const part of ['vagina', 'anus'] as const) {
-      if (orifice && orifice !== part) continue;
-      if (V[`${part}use`] === 'penisdouble' && V[`${part}state`] === 'doublepenetrated') targets.push(V[`${part}target`], V[`${part}doubletarget`]);
+      if (V[`${part}use`] !== 'penisdouble' || V[`${part}state`] !== 'doublepenetrated') continue;
+      const first = V[`${part}target`],
+        second = V[`${part}doubletarget`];
+      if (first !== second && activeNPC(first) && activeNPC(second)) targets.add(first).add(second);
     }
-    return [...new Set(targets)].filter(activeNPC);
+    return [...targets];
+  }
+
+  public get canLock(): boolean {
+    if (V.combat !== 1 || V.leglocktarget != null || V.feetuse !== 0) return false;
+    const stat = V.enemytype === 'man' ? 'promiscuity' : 'deviancy';
+    return (V.Breakthroughs.traits.promiscuity || V.promiscuityIgnore || window.hasSexStat(stat, 6)) && this.playerPenetrators().includes(V.feettarget);
+  }
+
+  public get canUsePleasure(): boolean {
+    if (!this.visible) return false;
+    const stat = V.enemytype === 'man' ? 'promiscuity' : 'deviancy';
+    return V.Breakthroughs.traits.promiscuity || (V.consensual === 1 && (V.promiscuityIgnore || (V.awareness >= 300 && window.hasSexStat(stat, 5))) && currentSkillValue('penileskill') >= 800);
   }
 
   public get visible(): boolean {
-    return V.Breakthroughs.promiscuity.double_penetration?.stage === 'penetrated' && !!this.activeStage;
+    return this.activeStage === 'penetrated';
   }
 
   public isPartner(index: number): boolean {
@@ -94,19 +108,18 @@ export default class NPCDoublePenetration {
   }
 
   // 记录目标和第二名插入者，PC 仍沿用原版 $penis* 状态。
-  public begin(recipient: number, partner: number, orifice: NPCDoubleOrifice): boolean {
-    const stage = this.stage(orifice);
-    if (!stage || recipient === partner || !activeNPC(recipient) || !penisAvailable(partner)) return false;
+  public begin(partner: number, orifice: NPCDoubleOrifice): boolean {
+    if (!this.canJoinNPC(partner, orifice) || V.NPCList[partner].penis !== 0) return false;
     const partnerNPC = V.NPCList[partner];
     this.clear();
 
     V.Breakthroughs.promiscuity.double_penetration = {
-      recipient,
+      recipient: V.penistarget,
       partner,
       partner_location: partnerNPC.location.genitals,
       partner_vagina: partnerNPC.vagina,
       orifice,
-      stage
+      stage: this.stage(orifice)!
     };
     partnerNPC.location.genitals = 'genitals';
     return this.update();

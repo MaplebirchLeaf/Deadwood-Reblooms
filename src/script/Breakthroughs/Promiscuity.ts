@@ -12,18 +12,10 @@ export default function (maplebirch: typeof window.maplebirch) {
   const { promiscuity } = maplebirch.get('Breakthroughs')!;
   type GuideHand = 'left' | 'right';
 
-  const direct = (destination: 'vagina' | 'anus', changePosition = false) => {
-    const prepare = changePosition ? `switchTo("${destination}", $penistarget)` : `canDirect("offer-${destination}-to-penis", $penistarget)`;
-    return `<<if maplebirch.get("Breakthroughs").promiscuity.canAct($penistarget) and maplebirch.get("Breakthroughs").promiscuity.${prepare}>>
-      <<set _deadwood_direct to "penis-${destination}", _deadwood_direct_ignore to $promiscuityIgnore, _deadwood_direct_target to $penistarget>>
-      <<set $promiscuityIgnore to true, $penisaction to "penisto${destination}">>
-    <</if>>`;
-  };
-  const needsExtraAction = (index: number) => {
-    const npc = V.NPCList[index];
-    if (!npc || npc.stance === 'topface') return false;
-    return ![0, undefined].includes(npc.location?.genitals) || npc.location?.head === 'genitals';
-  };
+  const direct = (part: 'vagina' | 'anus', changePosition = false) =>
+    `<<if maplebirch.get("Breakthroughs").promiscuity.${changePosition ? 'switchTo' : 'canPress'}("${part}")>>
+       <<set _deadwood_reblooms_direct_target to $penistarget, $penisaction to "penisto${part}">>
+     <</if>>`;
   const distinctDoubleTargets = (first: number, second: number) => first !== second && !!activeNPC(first) && !!activeNPC(second);
   const handTarget = (hand: GuideHand) => V[`${hand}target`];
   const guideLabel = (hand: GuideHand, destination: GuideDestination) => {
@@ -40,6 +32,28 @@ export default function (maplebirch: typeof window.maplebirch) {
     ['anus', 'Anus', 'Anal']
   ] as const) {
     const key = skill.toLowerCase();
+    // 仅在本次原版动作执行期间暂停原版成长，成功后按实际目标结算一次。
+    maplebirch.tool.macro.wrap(
+      `effectspenisto${part}`,
+      function (next) {
+        const target = T.deadwood_reblooms_direct_target;
+        if (target == null || V.penisaction !== `penisto${part}`) return next();
+        delete T.deadwood_reblooms_direct_target;
+        if (target !== V.penistarget) {
+          V.penisaction = 'rest';
+          return;
+        }
+        const ignore = V.promiscuityIgnore;
+        V.promiscuityIgnore = true;
+        try {
+          next();
+        } finally {
+          V.promiscuityIgnore = ignore;
+        }
+        if (promiscuity.doublePenetration.stage(part) === 'entrance') $(this.output).wiki(`<<deadwood-reblooms-promiscuity-settle ${target} 5>>`);
+      },
+      ':storyinit'
+    );
     maplebirch.combat.actions.reg(
       {
         id: `promiscuity-receive-${key}`,
@@ -55,7 +69,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       {
         id: `promiscuity-press-${key}`,
         actionType: 'penisaction',
-        cond: () => promiscuity.canAct(V.penistarget) && needsExtraAction(V.penistarget) && promiscuity.canDirect(`offer-${part}-to-penis`, V.penistarget),
+        cond: () => promiscuity.canPress(part),
         display: () => text(`action:press${label}`, { name: targetName(V.penistarget) }),
         value: () => `BreakthroughsPromiscuityPress${skill}`,
         color: 'lustful',
@@ -66,7 +80,7 @@ export default function (maplebirch: typeof window.maplebirch) {
       {
         id: `promiscuity-switch-to-${key}`,
         actionType: 'penisaction',
-        cond: () => promiscuity.canAct(V.penistarget) && promiscuity.canSwitch(part, V.penistarget),
+        cond: () => promiscuity.canSwitch(part),
         display: () => text(`action:switch${label}`, { name: targetName(V.penistarget) }),
         value: () => `BreakthroughsPromiscuitySwitch${skill}`,
         color: 'sub',
@@ -128,28 +142,11 @@ export default function (maplebirch: typeof window.maplebirch) {
   maplebirch.tool.inject({
     widgetPassage: {
       'Widgets Effects Man': [
-        // 男性战斗的全部部位效果结算后再次同步双插，令本回合的插入、拔出和换目标立即反映到状态与 X-ray。
-        {
-          src: '<<combatLewdityMessage>>',
-          applybefore: '<<run maplebirch.get("Breakthroughs").promiscuity.doublePenetration.update()>>\n\n\t\t',
-          expected: 1
-        },
         // 在原版 Ask 效果入口结算扩展请求，请求对象仍由原版 mouthtarget 选择。
         {
           src: '<<if $mouthaction is "ask" and $askAction is "askchoke" and $askedtochoke isnot 1>>',
           applybefore: '<<deadwood-reblooms-promiscuity-request>>\n\t\t',
           expected: 1
-        },
-        // 对应动作执行后核对最终目标，再结算成长。
-        {
-          srcmatchgroup: /<<effects(vagina|anus)topenis>>/g,
-          to: '$&<<deadwood-reblooms-promiscuity-result "$1">>',
-          expected: 2
-        },
-        {
-          srcmatchgroup: /<<effectspenisto(vagina|anus)>>/g,
-          to: '$&<<deadwood-reblooms-promiscuity-result "penis-$1">>',
-          expected: 2
         },
         {
           srcmatchgroup: /<<set \$(?:anusdoubletarget to (\$(?:penis|vagina)target)|vaginadoubletarget to (_npcA))>>/g,
@@ -213,17 +210,11 @@ export default function (maplebirch: typeof window.maplebirch) {
           to: '$1<<if $2$Breakthroughs.traits.promiscuity or combatSkillCheck("vaginal", $vaginatarget, $NPCList[$vaginatarget].fullDescription)>>',
           expected: 1
         },
-        // 双重动作移到成功分支结算，失败不再获得原版五级或模组六级成长。
+        // 延后到动作成功时结算，避免失败也成长。
         {
-          src: '<<set $vaginaaction to 0>><<submission 10>><<vaginalskilluse>><<set $vaginaactiondefault to "vaginatopenisdouble">><<combatPromiscuityStatChange 5>>',
-          to: '<<set $vaginaaction to 0>><<submission 10>><<vaginalskilluse>><<set $vaginaactiondefault to "vaginatopenisdouble">>',
-          expected: 1
-        },
-        // PC 主动维持阴道双插时持续按六级动作成长，不再按原版五级结算。
-        {
-          src: '<<set $vaginaaction to 0>><<submission 20>><<vaginalskilluse>><<set $vaginaactiondefault to "vaginapenisdoublefuck">><<combatPromiscuityStatChange 5>>',
-          to: '<<set $vaginaaction to 0>><<submission 20>><<vaginalskilluse>><<set $vaginaactiondefault to "vaginapenisdoublefuck">>',
-          expected: 1
+          srcmatchgroup: /(<<set \$vaginaactiondefault to "vagina(?:topenisdouble|penisdoublefuck)">>)<<combatPromiscuityStatChange 5>>/g,
+          to: '$1',
+          expected: 2
         },
         {
           src: '<<if $enemytype is "beast">><<set $NPCList[$vaginadoubletarget].stance to "top">><</if>>',
@@ -243,18 +234,11 @@ export default function (maplebirch: typeof window.maplebirch) {
           to: '<<if $1$Breakthroughs.traits.promiscuity or combatSkillCheck("anal", $anustarget)>>',
           expected: 1
         },
-        // PC 成功跨坐第二根阴茎、形成肛门双插时，将原版五级成长提升为六级成长。
         {
-          srcmatch:
-            /<<set \$anusaction to 0>><<submission 10>><<analskilluse>><<combatPromiscuityStatChange 5>>(?=\s*<<if (?:\$combatExtended\.reverseRapeStart is 1 or )?combatSkillCheck\("anal", \$anusdoubletarget\)>>)/,
-          to: '<<set $anusaction to 0>><<submission 10>><<analskilluse>>',
-          expected: 1
-        },
-        // PC 主动维持肛门双插时持续按六级动作成长，不再按原版五级结算。
-        {
-          srcmatch: /<<set \$anusaction to 0>><<submission 20>><<analskilluse>><<combatPromiscuityStatChange 5>>(?=\s*\/\* Ensure combined)/,
-          to: '<<set $anusaction to 0>><<submission 20>><<analskilluse>>',
-          expected: 1
+          srcmatchgroup:
+            /(<<set \$anusaction to 0>><<submission (?:10|20)>><<analskilluse>>)<<combatPromiscuityStatChange 5>>(?=\s*(?:<<if (?:\$combatExtended\.reverseRapeStart is 1 or )?combatSkillCheck\("anal", \$anusdoubletarget\)>>|\/\* Ensure combined))/g,
+          to: '$1',
+          expected: 2
         },
         {
           src: '<<if $enemytype is "beast">><<set $NPCList[$anusdoubletarget].stance to "top">><</if>>',

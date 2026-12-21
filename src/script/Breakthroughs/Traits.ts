@@ -3,7 +3,8 @@ type Trait = Omit<Parameters<MaplebirchCore['tool']['patch']['traits']['add']>[n
 
 export default function Traits(maplebirch: MaplebirchCore): void {
   const add = (title: string, ...traits: Trait[]) => maplebirch.tool.patch.traits.add(...traits.map(trait => ({ ...trait, title })));
-  const t = (key: string) => maplebirch.t(`deadwood-reblooms:${key}`);
+  const prefix = 'deadwood-reblooms:Breakthroughs:traits';
+  const t = (key: string) => maplebirch.t(`${prefix}:${key}`);
   const translated = (key: string, colour: Trait['colour'], has: Trait['has']): Trait => ({
     name: () => t(`${key}:name`),
     colour,
@@ -11,19 +12,18 @@ export default function Traits(maplebirch: MaplebirchCore): void {
     text: () => t(`${key}:text`)
   });
   const breakthroughs = maplebirch.get('Breakthroughs')!;
-  const prefix = 'Breakthroughs:traits';
   const title = 'Transformation Traits';
   maplebirch.tool.inject({
     widgetPassage: {
       Traits: [
         {
           srcmatch: /has: (?=[^\r\n]*\$(?:transformationParts|wolfgirl|cat|cow|harpy|fox|heterochromia|fallenangel|angel|demon)\b)/g,
-          applybefore: 'deadwoodTransformation: true, ',
+          applybefore: '"_deadwood_reblooms_transformation": true, ',
           expected: 21
         },
         {
           srcmatch: /has: \$(?:wolfgirl|cat|cow|harpy|fox|demon) gte 6,/g,
-          applybefore: 'deadwoodForm: true, ',
+          applybefore: '"_deadwood_reblooms_form": true, ',
           expected: 6
         },
         {
@@ -33,7 +33,7 @@ export default function Traits(maplebirch: MaplebirchCore): void {
         },
         {
           srcmatch: /(has: \$demon gte 6,\s*text: )[^\r\n]+/,
-          to: `$1maplebirch.t("deadwood-reblooms:${prefix}:demon:text") + ($Breakthroughs.trinity.unlocked ? "" : maplebirch.t("deadwood-reblooms:${prefix}:demon:warning", true)),`,
+          to: `$1maplebirch.t("${prefix}:demon:text") + ($Breakthroughs.trinity.unlocked ? "" : maplebirch.t("${prefix}:demon:warning", true)),`,
           expected: 1
         }
       ]
@@ -43,22 +43,22 @@ export default function Traits(maplebirch: MaplebirchCore): void {
   add(
     title,
     {
-      ...translated(`${prefix}:angel`, 'gold', () => V.angel >= 6),
+      ...translated('angel', 'gold', () => V.angel >= 6),
       replace: /^(?:Angel|天使)$/,
-      text: () => t(`${prefix}:angel:text`) + (V.Breakthroughs.trinity.unlocked ? '' : maplebirch.t(`deadwood-reblooms:${prefix}:angel:warning`, true))
+      text: () => t('angel:text') + (V.Breakthroughs.trinity.unlocked ? '' : maplebirch.t(`${prefix}:angel:warning`, true))
     },
-    { ...translated(`${prefix}:fallenAngel`, 'black', () => V.fallenangel >= 4), replace: /^(?:Fallen Angel|堕天使)$/ },
-    { ...translated(`${prefix}:ironWill`, 'silver', () => V.fallenangel >= 4), replace: /^(?:Iron Will|钢铁意志)$/ },
+    { ...translated('fallenAngel', 'black', () => V.fallenangel >= 4), replace: /^(?:Fallen Angel|堕天使)$/ },
+    { ...translated('ironWill', 'silver', () => V.fallenangel >= 4), replace: /^(?:Iron Will|钢铁意志)$/ },
     translated(
-      `${prefix}:trinity`,
+      'trinity',
       () => `deadwood-reblooms-trinity${V.options.textAnimsAll ? ' deadwood-reblooms-trinity-animated' : ''}`,
       () => V.Breakthroughs.trinity.unlocked
     )
   );
   add(
     'Special Traits',
-    translated('Breakthroughs:traits:sadomasochist', 'def', () => breakthroughs.sadomasochist),
-    ...breakthroughs.attributes.map(id => translated(`Breakthroughs:traits:${id}`, breakthroughs.progress[id].colour, () => V.Breakthroughs.traits[id])),
-    translated('Breakthroughs:traits:incorrigible', 'silver', () => V.Breakthroughs.traits.incorrigible)
+    translated('sadomasochist', 'def', () => breakthroughs.sadomasochist),
+    ...breakthroughs.attributes.map(id => translated(id, breakthroughs.progress[id].colour, () => V.Breakthroughs.traits[id])),
+    translated('incorrigible', 'silver', () => V.Breakthroughs.traits.incorrigible)
   );
 }

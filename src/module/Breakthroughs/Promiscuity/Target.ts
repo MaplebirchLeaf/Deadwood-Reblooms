@@ -6,10 +6,9 @@ export function activeNPC(index: number) {
 
 export function hasPenis(index: number): boolean {
   const npc = activeNPC(index);
-  return !!npc && ((npc.penis !== 'none' && npc.penissize > 0) || npcHasStrapon(index));
+  return !!npc && npc.penis !== 'clothed' && !npc.chastity.penis.includes('chastity') && ((npc.penis !== 'none' && npc.penissize > 0) || npcHasStrapon(index));
 }
 
 export function penisAvailable(index: number): boolean {
-  const npc = activeNPC(index);
-  return npc?.penis === 0 && (npc.penissize > 0 || npcHasStrapon(index));
+  return V.NPCList[index]?.penis === 0 && hasPenis(index);
 }

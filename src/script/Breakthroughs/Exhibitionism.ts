@@ -18,7 +18,9 @@ export default function Exhibitionism(core: typeof maplebirch) {
       if (links.some((link: string) => link.includes(`|${destination}]]`))) continue;
       const widget = `<<${destination.split(' ')[0].toLowerCase()}>>`;
       if (!text.includes(widget)) continue;
+      const index = links.length;
       core.SugarCube.Wikifier.wikifyEval(widget);
+      if (links.length !== index + 1 || !links[index].includes(`|${destination}]]`)) continue;
       const route = links.pop().replace('<</link>>', `${cost}<</link>><<exhibitionismLabel 6>>`);
       if (hide) map.hideLinksCheck.pop();
       (destination.endsWith(' Street') ? streets : alternatives).push(route);

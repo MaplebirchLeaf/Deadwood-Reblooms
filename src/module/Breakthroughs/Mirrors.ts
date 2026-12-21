@@ -1,3 +1,5 @@
+import type Breakthroughs from '../Breakthroughs';
+
 type Mirror = {
   source?: string;
   before?: string;
@@ -11,18 +13,18 @@ type Mirror = {
 export default class Mirrors {
   private readonly entries = new Map<string, Mirror>();
 
-  public constructor(private readonly core: typeof maplebirch) {}
+  public constructor(private readonly breakthroughs: Breakthroughs) {}
 
   public register(id: string, mirror: Mirror): void {
     this.entries.set(id, mirror);
     const { source, before = '<<mirror>>', discover = [] } = mirror;
     if (!source) return;
-    this.core.tool.inject({
+    this.breakthroughs.core.tool.inject({
       locationPassage: {
         [source]: [{ src: before, applybefore: `<<deadwood-reblooms-mirror-enter '${id}'>>\n`, expected: 1 }]
       }
     });
-    this.core.dynamic.State.add('gate', `deadwood-reblooms-mirror-${id}`, {
+    this.breakthroughs.core.dynamic.State.add('gate', `deadwood-reblooms-mirror-${id}`, {
       extra: { passage: [source, ...discover] },
       action: () => {
         V.Breakthroughs.deviancy.mirrors[id] = true;
@@ -32,6 +34,10 @@ export default class Mirrors {
 
   private available(id: string, mirror: Mirror): boolean {
     return V.Breakthroughs.deviancy.mirrors[id] && (mirror.available?.() ?? true);
+  }
+
+  public get canTouch(): boolean {
+    return this.breakthroughs.canProgress && !V.Breakthroughs.orphan_events.mirror_done && V.settings.tentaclesEnabled && !playerChastity() && V.daily.mirrorTentacles !== 1 && !V.nextPassageCheck;
   }
 
   public open(id: string): boolean {
@@ -46,9 +52,7 @@ export default class Mirrors {
       !V.combat &&
       !V.possessed &&
       !V.eventforced &&
-      !V.replayScene &&
-      !V.statFreeze &&
-      !V.frozenValues &&
+      this.breakthroughs.canProgress &&
       !V.nextPassage &&
       !V.nextPassageCheck
     );
@@ -56,7 +60,7 @@ export default class Mirrors {
 
   /** 只在穿镜时抽取坐标，回溯和重绘使用同一组出口。 */
   public enter(id: string): void {
-    const { random } = this.core.get('DeadwoodReblooms')!;
+    const { random } = this.breakthroughs.core.get('DeadwoodReblooms')!;
     const { deviancy } = V.Breakthroughs;
     deviancy.mirror = id;
     deviancy.mirror_locations = {};
@@ -95,11 +99,20 @@ export default class Mirrors {
   }
 
   public preInit(): void {
-    const { State } = this.core.dynamic;
+    const { State } = this.breakthroughs.core.dynamic;
+    State.add('gate', 'deadwood-reblooms-ominous-mirror', {
+      extra: { passage: ['Mirror'] },
+      output: 'deadwood-reblooms-ominous-mirror-entry',
+      cond: () => this.canTouch && V.Breakthroughs.orphan_events.mirror_day !== Math.floor(Time.days) && this.breakthroughs.core.SugarCube.State.peek(1)?.title === 'Bedroom',
+      action: () => {
+        V.Breakthroughs.orphan_events.mirror_day = Math.floor(Time.days);
+      }
+    });
     State.add('gate', 'deviancy-mirror-native-entry', {
       extra: { passage: ['Eerie Mirror Tentacle Plains'] },
       action: () => {
         V.Breakthroughs.deviancy.mirror = '';
+        V.Breakthroughs.deviancy.mirror_locations = {};
       }
     });
     for (const [passage, arrival] of [

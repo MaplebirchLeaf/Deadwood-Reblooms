@@ -5,27 +5,33 @@ import type Breakthroughs from '../Breakthroughs';
 
 export type GuideDestination = `${'player' | 'NPC'}-${PenisDestination}`;
 
-type PromiscuityAction =
-  | 'hand-vagina'
-  | 'hand-penis'
-  | 'hand-anus'
-  | 'mouth-kiss'
-  | 'mouth-chest'
-  | 'mouth-thigh'
-  | 'mouth-bottom'
-  | 'mouth-vagina'
-  | 'mouth-penis'
-  | 'mouth-anus'
-  | 'offer-penis-to-mouth'
-  | 'offer-vagina-to-mouth'
-  | 'offer-anus-to-mouth'
-  | 'penetrate-vagina'
-  | 'penetrate-anus'
-  | 'offer-vagina-to-penis'
-  | 'offer-anus-to-penis';
+const requests = {
+  'hand-vagina': ['hand', 'vagina'],
+  'hand-penis': ['hand', 'penis'],
+  'hand-anus': ['hand', 'anus'],
+  'mouth-kiss': ['mouth', 'mouth'],
+  'mouth-chest': ['mouth', 'chest'],
+  'mouth-thigh': ['mouth', 'thigh'],
+  'mouth-bottom': ['mouth', 'bottom'],
+  'mouth-vagina': ['mouth', 'vagina'],
+  'mouth-penis': ['mouth', 'penis'],
+  'mouth-anus': ['mouth', 'anus'],
+  'offer-penis-to-mouth': ['penis', 'mouth'],
+  'offer-vagina-to-mouth': ['vagina', 'mouth'],
+  'offer-anus-to-mouth': ['anus', 'mouth'],
+  'penetrate-vagina': ['penis', 'vagina'],
+  'penetrate-anus': ['penis', 'anus'],
+  'penetrate-player-vagina-double': ['player', 'vagina'],
+  'penetrate-player-anus-double': ['player', 'anus'],
+  'penetrate-npc-vagina-double': ['npc', 'vagina'],
+  'penetrate-npc-anus-double': ['npc', 'anus']
+} as const;
+type Request = keyof typeof requests;
+type Part = (typeof requests)[Request][1];
+type Source = Exclude<(typeof requests)[Request][0], 'player' | 'npc'>;
 
-class Promiscuity {
-  public readonly hasPenis = hasPenis;
+export default class Promiscuity {
+  public readonly requests = requests;
   public readonly penisAvailable = penisAvailable;
   public readonly grip = new Grip();
   public readonly doublePenetration = new NPCDoublePenetration();
@@ -74,12 +80,11 @@ class Promiscuity {
   }
 
   public canGuide(target: number, destination: GuideDestination): boolean {
-    const npc = V.NPCList[target];
-    if (!this.canAct(target) || !hasPenis(target) || npc.penis === 'clothed' || npc.chastity.penis.includes('chastity')) return false;
+    if (!this.canAct(target)) return false;
     const part = destination.endsWith('vagina') ? 'vagina' : 'anus';
     if (destination.startsWith('NPC-')) return this.doublePenetration.canJoinNPC(target, part);
     if (V[`${part}use`] === 'penis') return this.doublePenetration.canInvite(target, part);
-    return !playerChastity(part) && this.canAsk(`penetrate-${part}`, target);
+    return this.canAsk(`penetrate-${part}`, target);
   }
 
   public canReceive(part: PenisDestination): boolean {
@@ -94,228 +99,146 @@ class Promiscuity {
     return !occupied && (npc.penis === 0 || npc.vagina === 0);
   }
 
-  // PC 已对准当前 NPC 的一个穴位时，可以主动移向同一人的另一个穴位。
-  public canSwitch(destination: PenisDestination, target: number): boolean {
-    const npc = activeNPC(target);
-    if (V.position === 'stalk' || !npc || V.penistarget !== target || window.playerChastity('penis')) return false;
+  // 仅补充原版因目标正在做其他动作而省略的入口。
+  public canPress(part: PenisDestination): boolean {
+    const target = V.penistarget;
+    if (!this.canAct(target) || !V.player.penisExist || V.penisuse || V.penisstate === 'clothed' || playerChastity('penis')) return false;
+    const npc = V.NPCList[target];
+    if (npc.stance === 'topface' || (!npc.location.genitals && npc.location.head !== 'genitals') || npc.chastity[part].includes('chastity')) return false;
+    return part === 'vagina' ? npc.vagina === 0 : V.settings.analEnabled && this.anusAvailable(target);
+  }
 
-    if (destination === 'vagina') {
-      if (npc.chastity.vagina.includes('chastity')) return false;
-      if (!this.doublePenetration.stage('anus')) return false;
-      return npc.vagina === 0 || (typeof npc.vagina === 'string' && npc.vagina.includes('otheranus'));
+  public canSwitch(part: PenisDestination): boolean {
+    const target = V.penistarget;
+    if (!this.canAct(target) || !V.player.penisExist || playerChastity('penis')) return false;
+    const npc = V.NPCList[target];
+    if (npc.chastity[part].includes('chastity')) return false;
+    if (part === 'vagina') return !!this.doublePenetration.stage('anus') && (npc.vagina === 0 || String(npc.vagina).includes('otheranus'));
+    return V.settings.analEnabled && !!this.doublePenetration.stage('vagina') && !String(npc.penis).includes('otheranus') && ['penisentrance', 'penisimminent', 'penis'].includes(npc.vagina);
+  }
+
+  public switchTo(part: PenisDestination): boolean {
+    if (!this.canSwitch(part)) return false;
+    this.releasePart(part === 'vagina' ? 'anus' : 'vagina', V.penistarget);
+    return true;
+  }
+
+  public get exposed(): boolean {
+    const { over_lower, lower, under_lower, genitals } = V.worn;
+    return (
+      over_lower.vagina_exposed >= 1 && under_lower.vagina_exposed >= 1 && genitals.vagina_exposed >= 1 && (lower.vagina_exposed >= 1 || setup.clothes.lower[clothesIndex('lower', lower)].skirt >= 1)
+    );
+  }
+
+  public canRequest(target: number): boolean {
+    return V.combat === 1 && V.enemytype === 'man' && V.position !== 'stalk' && this.hasAccess(target);
+  }
+
+  // 请求可以调整同一人的位置，不能挤掉另一名参与者。
+  public canAsk(action: Request, target: number, exposed = this.exposed): boolean {
+    const npc = activeNPC(target);
+    if (!npc || !requests[action]) return false;
+    const [source, part] = requests[action];
+    const behind = V.walltype !== 'front';
+    if (source === 'npc') return this.doublePenetration.canJoinNPC(target, part);
+    if (source === 'player') return behind && exposed && this.doublePenetration.canInvite(target, part);
+    if (V[`${part}state`] === 'clothed') return false;
+    if (part === 'mouth' || part === 'chest') {
+      if ((V.position === 'wall' && behind) || V.gloryhole) return false;
+      if (part === 'mouth' && (V.head === 'bound' || V.worn.face.type.includes('face_covering') || V.worn.face.type.includes('gag'))) return false;
+    } else {
+      if (!behind) return false;
+      if (part !== 'thigh' && part !== 'bottom') {
+        if (!exposed || playerChastity(part)) return false;
+        if (part === 'anus' ? !V.settings.analEnabled : !V.player[`${part}Exist`]) return false;
+      }
     }
-
-    if (!V.settings.analEnabled || npc.chastity.anus.includes('chastity') || !this.doublePenetration.stage('vagina')) return false;
-    const anusOccupied = [npc.penis, npc.vagina].some(value => typeof value === 'string' && value.includes('otheranus'));
-    const vaginaOccupiedByPlayer = ['penisentrance', 'penisimminent', 'penis'].includes(String(npc.vagina));
-    return !anusOccupied && (npc.penis === 0 || vaginaOccupiedByPlayer);
-  }
-
-  // 先释放旧穴位，再交给原版 penistovagina/penistoanus 效果完成新姿势及技能检定。
-  public switchTo(destination: PenisDestination, target: number): boolean {
-    if (!this.canSwitch(destination, target)) return false;
-    if (destination === 'vagina') this.releaseAnus(target);
-    else this.releaseVagina(target);
-    return this.canDirect(destination === 'vagina' ? 'offer-vagina-to-penis' : 'offer-anus-to-penis', target);
-  }
-
-  // 动作栏绘制与回合结算共用占用规则，避免覆盖另一名 NPC 正在使用的部位。
-  public canDirect(action: PromiscuityAction, target: number): boolean {
-    const npc = activeNPC(target);
-    if (V.position === 'stalk' || !npc) return false;
-    if (action.includes('anus') && !V.settings.analEnabled) return false;
-    if (action.endsWith('-to-penis') && (V.penisstate === 'clothed' || window.playerChastity('penis'))) return false;
-
-    const handAvailable = npc.lefthand === 0 || npc.righthand === 0;
-    const mouthAvailable = npc.mouth === 0;
-    switch (action) {
-      case 'hand-vagina':
-        return handAvailable && !!V.player.vaginaExist && !V.vaginause;
-      case 'hand-penis':
-        return handAvailable && !!V.player.penisExist && !V.penisuse;
-      case 'hand-anus':
-        return handAvailable && !V.anususe;
-      case 'mouth-kiss':
-        return mouthAvailable && !V.mouthuse;
-      case 'mouth-chest':
-        return mouthAvailable && !V.chestuse;
-      case 'mouth-thigh':
-        return mouthAvailable && !V.thighuse;
-      case 'mouth-bottom':
-        return mouthAvailable && !V.bottomuse;
-      case 'mouth-vagina':
-        return mouthAvailable && !!V.player.vaginaExist && !V.vaginause;
-      case 'mouth-penis':
-        return mouthAvailable && !!V.player.penisExist && !V.penisuse;
-      case 'mouth-anus':
-        return mouthAvailable && !V.anususe;
-      case 'offer-penis-to-mouth':
-        return !V.mouthuse && this.penisAvailable(target);
-      case 'offer-vagina-to-mouth':
-        return !V.mouthuse && npc.vagina === 0;
-      case 'offer-anus-to-mouth':
-        return !V.mouthuse && this.anusAvailable(target) && npc.vagina === 0;
-      case 'penetrate-vagina':
-        return !!V.player.vaginaExist && !V.vaginause && this.penisAvailable(target);
-      case 'penetrate-anus':
-        return !V.anususe && this.penisAvailable(target);
-      case 'offer-vagina-to-penis':
-        return !!V.player.penisExist && !V.penisuse && npc.vagina === 0;
-      case 'offer-anus-to-penis':
-        return !!V.player.penisExist && !V.penisuse && this.anusAvailable(target);
+    if (V[`${part}use`]) {
+      const occupied = this.occupiedBy(part);
+      if (this.owner(part) !== target || !occupied || occupied === source) return false;
     }
-  }
-
-  // Ask 可以把同一名 NPC 从旧动作移到新动作，这里只检查身体条件与目标位置，不要求其当前部位空闲。
-  public canAsk(action: PromiscuityAction, target: number): boolean {
-    const npc = activeNPC(target);
-    if (V.position === 'stalk' || !npc) return false;
-    if (action.includes('anus') && !V.settings.analEnabled) return false;
-    if (action.startsWith('hand-') && npc.lefthand === 'none' && npc.righthand === 'none') return false;
-    if (action.startsWith('mouth-') && npc.mouth === 'none') return false;
-    if ((action === 'penetrate-vagina' || action === 'penetrate-anus' || action === 'offer-penis-to-mouth') && (npc.penis === 'clothed' || npc.chastity.penis.includes('chastity'))) return false;
-    if (action === 'offer-vagina-to-mouth' && (!V.settings.facesitEnabled || npc.vagina === 'clothed' || npc.chastity.vagina.includes('chastity'))) return false;
-    if (action === 'offer-anus-to-mouth' && (!V.settings.analingusGivingEnabled || npc.penis === 'clothed' || npc.vagina === 'clothed' || npc.chastity.anus.includes('chastity'))) return false;
-
-    const destinationAvailable = (part: 'mouth' | 'vagina' | 'penis' | 'anus' | 'chest' | 'thigh' | 'bottom', sameAction: boolean) => {
-      if (V[`${part}state`] === 'clothed') return false;
-      const use = V[`${part}use`];
-      return !use || ((part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : V[`${part}target`]) === target && !sameAction);
-    };
-    const hasVagina = npc.vagina !== 'none';
-
-    switch (action) {
-      case 'hand-vagina':
-        return !!V.player.vaginaExist && destinationAvailable('vagina', V.vaginause === 1 || String(V.vaginause).includes('hand'));
-      case 'hand-penis':
-        return !!V.player.penisExist && destinationAvailable('penis', V.penisuse === 1 || String(V.penisuse).includes('hand'));
-      case 'hand-anus':
-        return destinationAvailable('anus', String(V.anususe).includes('hand'));
-      case 'mouth-kiss':
-        return destinationAvailable('mouth', V.mouthuse === 'kiss');
-      case 'mouth-chest':
-        return destinationAvailable('chest', V.chestuse === 'mouth');
-      case 'mouth-thigh':
-        return destinationAvailable('thigh', V.thighuse === 'mouth');
-      case 'mouth-bottom':
-        return destinationAvailable('bottom', V.bottomuse === 'mouth');
-      case 'mouth-vagina':
-        return !!V.player.vaginaExist && destinationAvailable('vagina', V.vaginause === 'othermouth');
-      case 'mouth-penis':
-        return !!V.player.penisExist && destinationAvailable('penis', V.penisuse === 'othermouth');
-      case 'mouth-anus':
-        return destinationAvailable('anus', V.anususe === 'othermouth');
-      case 'offer-penis-to-mouth':
-        return destinationAvailable('mouth', V.mouthuse === 'penis') && this.hasPenis(target);
-      case 'offer-vagina-to-mouth':
-        return destinationAvailable('mouth', V.mouthuse === 'facesit' && V.mouthstate === 'vagina') && hasVagina;
-      case 'offer-anus-to-mouth':
-        return destinationAvailable('mouth', V.mouthuse === 'facesit' && V.mouthstate === 'anal') && (npc.vagina === 0 || String(npc.vagina).includes('otheranus'));
-      case 'penetrate-vagina':
-        return !!V.player.vaginaExist && destinationAvailable('vagina', String(V.vaginause).includes('penis')) && this.hasPenis(target);
-      case 'penetrate-anus':
-        return destinationAvailable('anus', String(V.anususe).includes('penis')) && this.hasPenis(target);
-      case 'offer-vagina-to-penis':
-      case 'offer-anus-to-penis':
-        return this.canDirect(action, target);
+    switch (source) {
+      case 'hand':
+        return npc.lefthand !== 'none' || npc.righthand !== 'none';
+      case 'mouth':
+        return npc.mouth !== 'none';
+      case 'penis':
+        return hasPenis(target);
+      case 'vagina':
+        return V.settings.facesitEnabled && npc.vagina !== 'none' && npc.vagina !== 'clothed' && !npc.chastity.vagina.includes('chastity');
+      case 'anus':
+        return (
+          V.settings.analEnabled &&
+          V.settings.analingusGivingEnabled &&
+          npc.penis !== 'clothed' &&
+          !npc.chastity.anus.includes('chastity') &&
+          (npc.vagina === 0 || String(npc.vagina).includes('otheranus'))
+        );
     }
   }
 
-  // Ask 成功后才换位：先收回 NPC 要用的部位，再解除他对目标位置的旧占用。
-  public move(action: PromiscuityAction, target: number): boolean {
-    if (!this.canAsk(action, target)) return false;
-    if (action.includes('hand-')) this.releaseHands(target);
-    else if (action.includes('mouth-')) this.releaseMouth(target);
-    else if (action === 'offer-vagina-to-mouth') this.releaseVagina(target);
-    else if (action === 'offer-anus-to-mouth') this.releaseAnus(target);
-    else this.releasePenis(target);
-    this.releaseDestination(action, target);
-    return this.canDirect(action, target);
+  private owner(part: Part): number | null {
+    return part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : V[`${part}target`];
   }
 
-  private releaseDestination(action: PromiscuityAction, target: number): void {
-    const part = action === 'mouth-kiss' ? 'mouth' : action.split('-').at(-1)!;
-    if ((part === 'bottom' ? V.Breakthroughs.promiscuity.bottom_target : V[`${part}target`]) !== target) return;
+  private occupiedBy(part: Part): Source | undefined {
     const use = String(V[`${part}use`]);
-    if (use === '1' || use.includes('hand')) this.releaseHands(target);
-    else if (use.includes('mouth') || use === 'kiss') this.releaseMouth(target);
-    else if (use.includes('penis')) this.releasePenis(target);
-    else if (use === 'facesit') {
-      if (V.mouthstate === 'anal') this.releaseAnus(target);
-      else this.releaseVagina(target);
-    } else if (use.includes('vagina')) this.releaseVagina(target);
-    else if (use.includes('anus')) this.releaseAnus(target);
+    if (use === 'penisdouble') return;
+    if (use === '1' || use.includes('hand')) return 'hand';
+    if (use.includes('mouth') || use === 'kiss') return 'mouth';
+    if (use.includes('penis')) return 'penis';
+    if (use === 'facesit') return V.mouthstate === 'anal' ? 'anus' : 'vagina';
+    if (use.includes('vagina')) return 'vagina';
+    if (use.includes('anus')) return 'anus';
   }
 
-  public releasePenis(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc) return;
-
-    if (this.doublePenetration.isPartner(target)) this.doublePenetration.clear();
-    if (V.mouthuse === 'penis' && V.mouthtarget === target) this.clear('mouth');
-    if (V.penisuse === 'otherpenis' && V.penistarget === target) this.clear('penis');
-    this.release('vagina', target);
-    this.release('anus', target);
-    npc.penis = 0;
-    this.resetGenitals(target);
+  // 只在检定通过后换位。
+  public move(action: Request, target: number): boolean {
+    const [source, part] = requests[action];
+    if (source === 'player' || source === 'npc') {
+      this.releasePart('penis', target);
+      return source === 'player' ? this.doublePenetration.canJoinPlayer(target, part) : penisAvailable(target);
+    }
+    const occupied = this.occupiedBy(part);
+    if (occupied && occupied !== source) this.releasePart(occupied, target);
+    this.releasePart(source, target);
+    return !V[`${part}use`];
   }
 
-  private releaseHands(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc) return;
-    if (V.vaginatarget === target && (V.vaginause === 1 || String(V.vaginause).includes('hand'))) this.clear('vagina');
-    if (V.penistarget === target && (V.penisuse === 1 || String(V.penisuse).includes('hand'))) this.clear('penis');
-    if (V.anustarget === target && String(V.anususe).includes('hand')) this.clear('anus');
-    if (V.mouthtarget === target && ['lefthand', 'righthand'].includes(String(V.mouthuse))) this.clear('mouth');
-    npc.lefthand = 0;
-    npc.righthand = 0;
+  public releasePart(source: Source, target: number): void {
+    const npc = V.NPCList[target];
+    for (const part of ['mouth', 'chest', 'thigh', 'bottom', 'penis', 'vagina', 'anus'] as const) {
+      if (this.owner(part) === target && this.occupiedBy(part) === source) this.clear(part);
+    }
+    switch (source) {
+      case 'hand':
+        if (npc.lefthand !== 'none') npc.lefthand = 0;
+        if (npc.righthand !== 'none') npc.righthand = 0;
+        return;
+      case 'mouth':
+        npc.mouth = 0;
+        npc.location.head = 0;
+        return;
+      case 'penis':
+        if (this.doublePenetration.isPartner(target)) this.doublePenetration.clear();
+        this.leavePair('vagina', target);
+        this.leavePair('anus', target);
+        npc.penis = 0;
+        break;
+      case 'vagina':
+        npc.vagina = 0;
+        break;
+      case 'anus':
+        if (String(npc.vagina).includes('otheranus')) npc.vagina = 0;
+        if (String(npc.penis).includes('otheranus')) npc.penis = 0;
+        break;
+    }
+    if ([0, 'none'].includes(npc.penis) && [0, 'none'].includes(npc.vagina)) npc.location.genitals = 0;
   }
 
-  private releaseMouth(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc) return;
-    if (V.mouthtarget === target && V.mouthuse === 'kiss') this.clear('mouth');
-    if (V.vaginatarget === target && V.vaginause === 'othermouth') this.clear('vagina');
-    if (V.penistarget === target && V.penisuse === 'othermouth') this.clear('penis');
-    if (V.anustarget === target && V.anususe === 'othermouth') this.clear('anus');
-    if (V.chesttarget === target && V.chestuse === 'mouth') this.clear('chest');
-    if (V.thightarget === target && V.thighuse === 'mouth') this.clear('thigh');
-    if (V.Breakthroughs.promiscuity.bottom_target === target && V.bottomuse === 'mouth') this.clear('bottom');
-    npc.mouth = 0;
-    npc.location.head = 0;
-  }
-
-  private releaseVagina(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc) return;
-    if (V.mouthtarget === target && V.mouthuse === 'facesit' && V.mouthstate === 'vagina') this.clear('mouth');
-    if (V.penistarget === target && V.penisuse === 'othervagina') this.clear('penis');
-    if (V.vaginatarget === target && V.vaginause === 'othervagina') this.clear('vagina');
-    npc.vagina = 0;
-    this.resetGenitals(target);
-  }
-
-  private releaseAnus(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc) return;
-    if (V.mouthtarget === target && V.mouthuse === 'facesit' && V.mouthstate === 'anal') this.clear('mouth');
-    if (V.penistarget === target && V.penisuse === 'otheranus') this.clear('penis');
-    if (typeof npc.vagina === 'string' && npc.vagina.includes('otheranus')) npc.vagina = 0;
-    if (typeof npc.penis === 'string' && npc.penis.includes('otheranus')) npc.penis = 0;
-    this.resetGenitals(target);
-  }
-
-  private resetGenitals(target: number): void {
-    const npc = activeNPC(target);
-    if (!npc || ![0, 'none'].includes(npc.penis) || ![0, 'none'].includes(npc.vagina)) return;
-    npc.location.genitals = 0;
-  }
-
-  private release(part: PenisDestination, target: number): void {
-    const use = V[`${part}use`];
+  private leavePair(part: PenisDestination, target: number): void {
+    if (V[`${part}use`] !== 'penisdouble') return;
     const primary = V[`${part}target`];
-    if (use === 'penis' && primary === target) return this.clear(part);
-    if (use !== 'penisdouble') return;
     const secondary = V[`${part}doubletarget`];
     if (target !== primary && target !== secondary) return;
     const remaining = target === primary ? secondary : primary;
@@ -327,12 +250,10 @@ class Promiscuity {
     if (npc) npc.penis = String(npc.penis).replace('double', '');
   }
 
-  private clear(part: 'mouth' | 'vagina' | 'penis' | 'anus' | 'chest' | 'thigh' | 'bottom'): void {
+  private clear(part: Part): void {
     if (part === 'bottom') V.Breakthroughs.promiscuity.bottom_target = null;
     V[`${part}use`] = 0;
     V[`${part}state`] = 0;
     V[`${part}actiondefault`] = 'rest';
   }
 }
-
-export default Promiscuity;

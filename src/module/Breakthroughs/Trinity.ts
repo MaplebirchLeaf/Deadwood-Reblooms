@@ -30,7 +30,7 @@ export default class Trinity {
     return V.demon >= 6 && V.combat === 1 && amount < 0 ? 0 : amount;
   }
 
-  private update(): void {
+  public update(): void {
     if (V.demon >= 6 && V.combat === 1) {
       if (V.player.penisExist) V.semen_amount = V.semen_volume;
       if (V.lactating >= 1) V.milk_amount = V.milk_volume;
@@ -66,13 +66,5 @@ export default class Trinity {
 
     V.Breakthroughs.trinity.expunge_used = true;
     return true;
-  }
-
-  public preInit(core: typeof maplebirch): void {
-    core.dynamic.State.add('gate', 'deadwood-reblooms-trinity', {
-      priority: 100,
-      cond: () => V.Breakthroughs != null,
-      action: () => this.update()
-    });
   }
 }

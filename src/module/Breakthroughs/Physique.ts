@@ -1,18 +1,13 @@
-import type Breakthroughs from '../Breakthroughs';
-
-class Physique {
-  public constructor(private readonly breakthroughs: Breakthroughs) {}
-
-  public get canBreakBindings(): boolean {
-    return V.Breakthroughs.traits.physique && !V.Breakthroughs.physique.break_used;
-  }
-
-  public preInit(): void {
-    this.breakthroughs.core.dynamic.State.add('gate', 'physique-break-bindings', {
-      output: 'deadwood-reblooms-physique-break-bindings',
-      cond: () => V.Breakthroughs != null && V.combat !== 1 && V.Breakthroughs.traits.physique && window.breakableSoftBinding()
-    });
+export default class Physique {
+  public canBreak(part: 'arms' | 'legs' | 'head'): boolean {
+    if (V.combat !== 1 || !V.Breakthroughs.traits.physique || V.Breakthroughs.physique.break_used) return false;
+    switch (part) {
+      case 'arms':
+        return pcAreArmsBound();
+      case 'legs':
+        return V.feetuse === 'bound' || V.leftleg === 'bound' || V.rightleg === 'bound';
+      case 'head':
+        return V.head === 'bound';
+    }
   }
 }
-
-export default Physique;

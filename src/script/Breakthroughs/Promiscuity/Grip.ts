@@ -50,14 +50,6 @@ export default function Grip(maplebirch: typeof window.maplebirch) {
     );
   }
   maplebirch.tool.macro.before('generateActionsMan', () => grip.restore(), ':storyinit');
-  maplebirch.tool.macro.before(
-    'endcombat',
-    () => {
-      grip.clear('left');
-      grip.clear('right');
-    },
-    ':storyinit'
-  );
 
   // 隐藏右臂时跳过资源预解析，其余情况保留游戏原生的体型映射与选图。
   maplebirch.char.use(

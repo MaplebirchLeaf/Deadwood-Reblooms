@@ -40,11 +40,11 @@ export default class Whitney {
 
   public static register(wardrobe: Wardrobe): void {
     maplebirch.tool.macro.before('halloweenwhitney', () => {
-      T.deadwoodWhitneyHalloween = true;
+      T.deadwood_reblooms_whitney_halloween = true;
     });
     wardrobe.wear('Whitney', '*', 'deadwood-reblooms:whitney-halloween', {
       temporary: true,
-      when: () => T.deadwoodWhitneyHalloween || /^(Whitney Trick|Kylar Halloween)\b/.test(maplebirch.passage.title)
+      when: () => T.deadwood_reblooms_whitney_halloween || /^(Whitney Trick|Kylar Halloween)\b/.test(maplebirch.passage.title)
     });
     temporary(wardrobe, 'Whitney', () => Time.season !== 'winter' && maplebirch.passage.title.startsWith('Whitney Beach'), Whitney.outfits.maleSchoolSwim, Whitney.outfits.femaleSchoolSwim);
     wardrobe.wear('Whitney', '*', 'naked', {
