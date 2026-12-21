@@ -1,0 +1,43 @@
+:: Deadwood Reblooms Beauty Widgets [widget]
+
+<<widget 'deadwood-reblooms-beauty-charm'>>
+  <<set $mouthactiondefault to 'rest', $_beauty to maplebirch.get('Breakthroughs').beauty>>
+  <<if !$_beauty.canCharm>><<exit>><</if>>
+  <<set $_target to $mouthtarget, $_key to $_beauty.companion>>
+  <<personSelect $_target>><<set _sound to 1>><<rng>>
+  <<set $_success to $rng lte $_beauty.chance>>
+  <<if $gamemode isnot 'soft'>><<seductionskillusecombat>><</if>>
+  <<if !$_success>>
+    <<combatPerson>><<lanSwitch ' ignores your offer.' '没有理会你的诱惑。'>><br>
+    <<exit>>
+  <</if>>
+  <<saveNPC $_target $_key>>
+  <<if !maplebirch.combat.companions.add($per_npc[$_key], 'deadwood-reblooms-beauty-ally', $per_npc[$_key].health)>>
+    <<clearNPC $_key>><<exit>>
+  <</if>>
+  <span class="gold"><<combatPerson>><<lanSwitch ' switches sides to fight for you.' '被你打动，转身站到了你这边。'>></span><br>
+  <<silently>>
+    <<set _thedamage to 0>>
+    <<defeatnpc $_target 'deadwood-reblooms-charm'>><<setnewtarget>>
+    <<set $enemyhealth -= _thedamage>>
+  <</silently>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-beauty-ally'>>
+  <<set $_ally to _args[0]>>
+  <<switch $_ally.event>>
+    <<case 'assist'>>
+      <<set _thedamage to Math.min($enemyhealth, maplebirch.get('Breakthroughs').beauty.damage($_ally.npc, $_ally.health))>>
+      <<if $enemyno gte 2>><<npcdamage>><</if>>
+      <<set $enemyhealth -= _thedamage>>
+      <span class='green'><<lanSwitch 'Your ally strikes your opponents.' '同伴替你发起了攻击。'>></span><br>
+    <<case 'update'>>
+      <<if _deadwood_charm_hit>><<set $_ally.hit to _deadwood_charm_hit>><<unset _deadwood_charm_hit>><</if>>
+    <<case 'hit'>>
+      <<lanSwitch 'Your ally takes ' '同伴受到 '>><span class='red'><<= $_ally.damage>></span><<lanSwitch ' damage.' ' 点伤害。'>> (<<= $_ally.health>> / <<= $_ally.healthmax>>)<br>
+    <<case 'stun'>>
+      <<lanSwitch 'Your ally is stunned and misses a turn.' '同伴被击晕了，本回合无法行动。'>><br>
+    <<case 'defeat'>>
+      <span class='red'><<lanSwitch 'Your ally collapses and can no longer fight.' '同伴倒下了，无法继续战斗。'>></span><br>
+  <</switch>>
+<</widget>>

@@ -1,0 +1,25 @@
+:: Deadwood Reblooms Attribute Breakthrough Statistics Widgets [widget]
+
+<<widget 'deadwood-reblooms-breakthrough-statistics'>>
+  <<set _breakthroughs to maplebirch.get('Breakthroughs')>>
+  <<if _breakthroughs and $Breakthroughs>>
+    <<set _traits to Object.values($Breakthroughs.traits)>>
+    <<foldout false '_deadwood_attributes_foldout'>>
+      <span class='gold'><<lanSwitch 'Attribute breakthroughs' '属性突破'>></span>
+      <<lanSwitch 'Breakthrough traits: ' '突破特质：'>>
+      <span class='green'><<= _traits.filter(Boolean).length>> / <<= _traits.length>></span>
+      <<for _id, _attribute range _breakthroughs.progress>>
+        <<foldout false `'_deadwood_attribute_' + _id`>>
+          <span class='gold'><<lanSwitch _attribute.name>></span>
+          <<for _feat range _attribute.feats>>
+            <<set _earned to $feats.currentSave[_feat]>>
+            <span @class="_earned ? 'green' : 'red'"><<= _earned ? '✓' : '○'>> <<= setup.feats[_feat].title>></span><br>
+          <</for>>
+          <<if _id is 'willpower' and !$Breakthroughs.lock.willpower>>
+            <i class='lblue'><<lanSwitch 'With a slime in each ear, dive towards the rune several times.' '被两只耳朵史莱姆寄生后多次潜向符文'>></i><br>
+          <</if>>
+        <</foldout>>
+      <</for>>
+    <</foldout>>
+  <</if>>
+<</widget>>

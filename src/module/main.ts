@@ -5,6 +5,7 @@ import IncantationCheatCollection from './IncantationCheatCollection';
 import LongerCombat from './LongerCombat';
 import CelestialAnomalies from './CelestialAnomalies';
 import NPCSidebarPortrait from './NPCSidebarPortrait';
+import Breakthroughs from './Breakthroughs';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
 maplebirch.define('UnLockCheatAndCombatStatusDisplay', new UnLockCheatAndCombatStatusDisplay(maplebirch), ['DeadwoodReblooms', 'tool']);
@@ -13,3 +14,4 @@ maplebirch.define('IncantationCheatCollection', new IncantationCheatCollection(m
 maplebirch.define('LongerCombat', new LongerCombat(maplebirch), ['DeadwoodReblooms', 'var', 'combat', 'tool', 'dynamic']);
 maplebirch.define('CelestialAnomalies', new CelestialAnomalies(maplebirch), ['DeadwoodReblooms', 'var', 'dynamic', 'tool']);
 maplebirch.define('NPCSidebarPortrait', new NPCSidebarPortrait(maplebirch), ['DeadwoodReblooms', 'npc']);
+maplebirch.define('Breakthroughs', new Breakthroughs(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);

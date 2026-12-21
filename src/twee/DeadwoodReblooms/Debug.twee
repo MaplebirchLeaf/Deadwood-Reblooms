@@ -8,6 +8,29 @@
     onclick='overlayMenu("deadwood-reblooms-debug", "debug")'>
 <</widget>>
 
+<<widget 'deadwood-reblooms-debug-end-scene'>>
+  <<replace '#deadwood-reblooms-debug-notice'>><</replace>>
+  <<if $debugMenu[0]>><<run window.overlayShowHide('debugOverlay')>><</if>>
+  <<if $replayScene or $statFreeze or $frozenValues>>
+    <<unset $replayScene>><<unfreezePlayerStats>>
+  <</if>>
+  <<if $masturbating>><<endmasturbation>><</if>>
+  <<if $tentacleEntrance is 'mirror' and $Breakthroughs?.deviancy.mirror>>
+    <<deadwood-reblooms-mirror-exit>>
+  <</if>>
+  <<if $passage.startsWith('Deadwood Reblooms Ominous Mirror')>>
+    <<clotheson>><<onMirrorExit>>
+    <<set $Breakthroughs.orphan_events.mirror_stage to 0>>
+  <</if>>
+  <<set $_wraith to $possessed or $nextPassageCheck or $ivoryWraith.fight.combatType>>
+  <<if $combat>><<endcombat>><<elseif !$_wraith>><<endevent>><</if>>
+  <<if $_wraith>>
+    <<endWraith>>
+  <<else>>
+    <<unset $nextPassage $nextPassageIntended>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-debug-panel'>>
   <<set _groups to maplebirch.get('DeadwoodReblooms').debug.groups>>
   <div id='deadwood-reblooms-debug' @class='"overlayItem" + ($debugMenu[1] is "deadwood-reblooms-debug" ? "" : " hidden")'>

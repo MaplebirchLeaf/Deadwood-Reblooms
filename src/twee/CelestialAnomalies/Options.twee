@@ -55,15 +55,12 @@
 
 <<widget 'deadwood-reblooms-debug-sky'>>
   <<if !$debug>><<exit>><</if>>
-  <<if $combat or $statFreeze or $frozenValues or $replayScene or $possessed or $eventforced or $nextPassage or $nextPassageCheck>>
-    <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'Finish the current scene first.' '请先结束当前场景。'>><</replace>><<exit>>
-  <</if>>
   <<set _sky_calendar to maplebirch.get('CelestialAnomalies').calendar>>
   <<set _sky_event to _args[0] is 'rainbow' ? $options.maplebirch.CelestialAnomalies.Rainbow : _sky_calendar.find(event => event.kind === _args[0])>>
   <<if !_sky_event>>
     <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'Enable this event in Mod Settings first.' '请先在模组设置中启用该天象。'>><</replace>><<exit>>
   <</if>>
-  <<replace '#deadwood-reblooms-debug-notice'>><</replace>>
+  <<deadwood-reblooms-debug-end-scene>>
   <<if _args[0] is 'rainbow'>>
     <<set _sky_date to Time.date.midnight.addHours(16).addMinutes(30)>>
     <<if _sky_date.timeStamp lt Time.date.timeStamp>><<run _sky_date.addDays(1)>><</if>>
@@ -81,6 +78,5 @@
   <<else>>
     <<run Weather.set('clear', true, 3600)>>
   <</if>>
-  <<if $debugMenu[0]>><<run window.overlayShowHide('debugOverlay')>><</if>>
   <<goto 'Lake Shore'>>
 <</widget>>

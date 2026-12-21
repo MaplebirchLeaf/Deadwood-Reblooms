@@ -11,3 +11,114 @@
   fileName: '03-macros.js'
   from: '${dayState}-'
   to: '${Weather.solarEclipse ? "solar-eclipse" : Weather.meteorShower ? "meteor-shower" : Weather.rainbow ? "rainbow" : Weather.aurora ? "aurora" : dayState}-'
+
+- comment: '三位一体只补堕天使原本排除的自然增长，仍由原版每日结算与阶段更新处理。'
+  fileName: 'time.js'
+  from: 'function dailyTransformationEffects() {'
+  after: |
+
+    const trinity = V.settings.transformDivineEnabled && maplebirch.get('Breakthroughs') && V.Breakthroughs.trinity.unlocked;
+    if (trinity && V.purity >= 900 && V.fallenangel >= 4) wikifier("transform", "fallen", 1);
+
+- comment: '三位一体免除堕天使每日纯洁流失，其余纯洁来源与天使增长沿用原版。'
+  fileName: 'time.js'
+  from: 'dailyPurity -= 10;'
+  before: 'if (!trinity) '
+
+- comment: '三位一体允许三种神圣形态共存，不再触发堕天使与低纯洁的互斥惩罚。'
+  fileName: 'time.js'
+  from: 'if (V.fallenangel >= 4) {'
+  to: 'if (trinity) wikifier("transform", "demon", 1); else if (V.fallenangel >= 4) {'
+
+- comment: '三位一体的恶魔形态不再因高于零的纯洁每天承受满额压力。'
+  fileName: 'time.js'
+  from: 'if (V.purity >= 1 && (V.demon'
+  to: 'if (!trinity && V.purity >= 1 && (V.demon'
+
+- comment: '意志突破后允许正常增益继续填充扩展后的六级上限。'
+  fileName: 'stat-changes.js'
+  from: 'V.willpower = Math.clamp(V.willpower + amount * 2, 0, V.willpowermax);'
+  to: "V.willpower = maplebirch.get('Breakthroughs')?.clamp('willpower', amount * 2) ?? Math.clamp(V.willpower + amount * 2, 0, V.willpowermax);"
+
+- comment: '美容和创伤只改变基础容貌，转化加成在计算吸引力时生效。'
+  fileName: 'stat-changes.js'
+  from: 'maxValue = V.beautymax;'
+  before: |
+    const breakthroughs = maplebirch.get('Breakthroughs');
+    if (breakthroughs) {
+      V.beauty = breakthroughs.clamp(type, amount);
+      return;
+    }
+
+- comment: '创伤溢出保留容貌下限。'
+  fileName: 'stat-changes.js'
+  from: 'V.beauty -= overflow * 0.2;'
+  to: "V.beauty = maplebirch.get('Breakthroughs')?.clamp('beauty', -overflow * 0.2) ?? V.beauty - overflow * 0.2;"
+
+- comment: '与体能和意志共用有效属性判定。'
+  fileName: 'widgets.js'
+  from: 'V.beauty / 3 + V.hairlength / 4'
+  to: 'currentSkillValue("beauty") / 3 + V.hairlength / 4'
+
+- comment: '嗜虐仅阻止每日受虐倾向衰减，后续等级与提示仍由原版结算。'
+  fileName: 'time.js'
+  from: 'V.masochism *='
+  before: &decay "if (!maplebirch.get('Breakthroughs')?.sadomasochist || !V.Breakthroughs.attitudes.sadomasochist) "
+
+- comment: '嗜虐仅阻止每日施虐倾向衰减，保留 DoLP 条件、成就增益与其他变化。'
+  fileName: 'time.js'
+  from: 'V.sadism *='
+  before: *decay
+
+- comment: '神圣转化作用于有效技能，保留原值查询与原版修正。'
+  fileName: 'ingame.js'
+  from: 'window.currentSkillValue = currentSkillValue;'
+  to: |
+    window.currentSkillValue = currentSkillValue = ((original) => function (skill, ...args) {
+      const result = original.call(this, skill, ...args);
+      if (args[0] >= 2) return result;
+      return maplebirch.get('Breakthroughs')?.trinity.skillValue(skill, result) ?? result;
+    })(currentSkillValue);
+
+- comment: '神圣转化对精液变化生效。'
+  fileName: 'stat-changes.js'
+  from: 'V.semen_amount + amount'
+  to: 'V.semen_amount + (maplebirch.get("Breakthroughs")?.trinity.fluidChange(amount) ?? amount)'
+
+- comment: '神圣转化对乳汁变化生效。'
+  fileName: 'stat-changes.js'
+  from: 'V.milk_amount + amount'
+  to: 'V.milk_amount + (maplebirch.get("Breakthroughs")?.trinity.fluidChange(amount) ?? amount)'
+
+- comment: '钢铁意志限制非战斗性奋，共用原版钳制，战斗上限与主动剧情结算照常。'
+  fileName: 'stat-changes.js'
+  from: 'minArousal(), '
+  after: 'maplebirch.get("Breakthroughs")?.trinity.arousalLimit ?? '
+
+- comment: '意志承伤层在疼痛钳制前吸收伤害。'
+  fileName: 'stat-changes.js'
+  from: 'V.pain, minPain()'
+  before: 'maplebirch.get("Breakthroughs")?.willpower.absorbPain(V.pain) ?? '
+
+# 尺寸扩展：PC 新增第 7 档，NPC 新增第 5 档，沿用原版接受度及体液分类。
+- comment: '阴囊名称保留实际第七档，动作强度沿用原版最大档，避免落入不可达分支。'
+  fileName: 'effects.js'
+  from: 'switch (V.ballssize) {'
+  to: 'switch (maplebirch.get("Breakthroughs") ? Math.min(V.ballssize, 6) : V.ballssize) {'
+  all: true
+
+- comment: '不安与接受度沿用原版第六档。'
+  fileName: 'stat-changes.js'
+  from: 'switch (V.player.penissize) {'
+  to: 'switch (maplebirch.get("Breakthroughs") ? Math.min(V.player.penissize, 6) : V.player.penissize) {'
+  all: true
+
+- comment: 'PC 第七档围观反应使用独立条目，不额外结算不安。'
+  fileName: 'audience.js'
+  from: "\t\tcase \"penisSize6\":\n"
+  before: "\t\tcase \"penisSize7\":\n\t\t\tif (!maplebirch.get('Breakthroughs')) break;\n\t\t\treturn '<<deadwood-reblooms-size-seven-masturbation>>';\n"
+
+- comment: 'NPC 第五档沿用原版 large 体液分类，避免落入默认档。'
+  fileName: 'ingame.js'
+  from: 'function npcSemenMod(penisSize) {'
+  after: 'if (penisSize === 5 && maplebirch.get("Breakthroughs")) return "large";'

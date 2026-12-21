@@ -1,0 +1,35 @@
+:: Deadwood Reblooms Breakthrough Physique Widgets [widget]
+
+<!-- 日常挣脱入口：体能足够时允许玩家挣断可破坏的束缚。 -->
+<<widget 'deadwood-reblooms-physique-break-bindings'>>
+  <<undobindingsicon>><<lanLink ['Break your bindings', '挣断束缚'] $passage>>
+    <<if pcAreArmsBound('any')>>
+      <<if pcAreArmsBound('right') and $worn.handheld.name isnot 'naked'>>
+        <<handheldruined>>
+      <</if>>
+      <<arm_unbind>>
+    <</if>>
+    <<if breakableSoftBinding()>><<leg_unbind>><</if>>
+    <<if $head is 'bound'>>
+      <<set $head to 0>>
+    <</if>>
+  <</lanLink>> <<note `lanSwitch('Physique', '体能')` 'gold'>>
+  <br>
+<</widget>>
+
+<!-- 战斗挣脱结算：消耗体能突破效果并解除指定部位束缚。 -->
+<<widget 'deadwood-reblooms-physique-combat-break'>>
+  <<if !maplebirch.get('Breakthroughs').physique.canBreakBindings>><<exit>><</if>>
+  <<set $Breakthroughs.physique.break_used to true>>
+  <<switch _args[0]>>
+    <<case 'arms'>>
+      <<arm_unbind>>
+      <span class="teal"><<lanSwitch 'You flex hard. The bindings bite into your skin, then snap.' '你猛然发力。束缚勒进皮肤，随后应声断裂。'>></span>
+    <<case 'legs'>>
+      <<leg_unbind>>
+      <span class="teal"><<lanSwitch 'You spread your legs with all your strength. The bindings strain, then tear apart.' '你用尽力气分开双腿。束缚被拉紧，随即撕裂。'>></span>
+    <<case 'head'>>
+      <<set $head to 0>>
+      <span class="teal"><<lanSwitch 'You wrench your head back and rip yourself free.' '你猛地向后仰头，从束缚中挣脱出来。'>></span>
+  <</switch>>
+<</widget>>

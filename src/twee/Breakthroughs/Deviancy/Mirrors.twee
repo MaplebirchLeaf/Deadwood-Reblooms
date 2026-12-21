@@ -1,0 +1,129 @@
+:: Deadwood Reblooms Mirror Widgets [widget]
+
+<<widget 'deadwood-reblooms-mirror-enter'>>
+  <<set $_mirror to _args[0], $_source to $passage>>
+  <<if maplebirch.get('Breakthroughs').mirrors.open($_mirror)>>
+    <<capture $_mirror $_source>>
+      <<mirroricon 'blood'>><<lanLink ['Step through the eerie mirror', '穿过诡异镜面']>>
+        <<if $passage is $_source and maplebirch.get('Breakthroughs').mirrors.open($_mirror)>>
+          <<onMirrorExit>>
+          <<run maplebirch.get('Breakthroughs').mirrors.enter($_mirror)>>
+          <<goto 'Deadwood Reblooms Deviancy Mirror Enter'>>
+        <</if>>
+      <</lanLink>>
+    <</capture>>
+    <<note `lanSwitch('Deviancy', '异种癖')` 'red'>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mirror-exits'>>
+  <<if $tentacleEntrance is 'mirror' and $Breakthroughs.deviancy.mirror>>
+    <<set $_routes to maplebirch.get('Breakthroughs').mirrors.routes>>
+    <<if $_routes.nearest>>
+      <span class='purple'>
+        <<language>>
+          <<option 'EN'>>You feel a faint pull from <<= $_routes.nearest.name[0]>> to the <<= $_routes.direction[0]>>.
+          <<option 'CN'>>你隐约感到<<= $_routes.nearest.name[1]>>在<<= $_routes.direction[1]>>方牵引着你。
+        <</language>>
+      </span><br><br>
+    <</if>>
+    <<for $_mirror range $_routes.exits>>
+      <<mirroricon 'blood'>><<lanLink $_mirror.link $_mirror.exit>><</lanLink>><br>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<!-- 主动返回或昏厥后回到来处。 -->
+<<widget 'deadwood-reblooms-mirror-return'>>
+  <<set $outside to 0>><<set $location to 'tentworld'>><<effects>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _args[0] is 'passout'>>
+        You wake on the floor. The mirror above you is still, and the plain is gone.
+      <<else>>
+        You step through the mirror. The plain falls away behind the glass.
+      <</if>>
+    <<option 'CN'>>
+      <<if _args[0] is 'passout'>>
+        你在地板上醒来。头顶的镜面纹丝不动，平原已经消失。
+      <<else>>
+        你穿过镜面。平原在镜后褪去。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<lanLink ['Continue', '继续'] `maplebirch.get('Breakthroughs').mirrors.origin`>><</lanLink>>
+<</widget>>
+
+<!-- 镜子出口统一结束触手世界，并按实际出口结算成就。未指定出口时只清理状态。 -->
+<<widget 'deadwood-reblooms-mirror-exit'>>
+  <<if _args[0]>><<effects>><</if>>
+  <<tentacleworldend>>
+  <<if _args[0] and $Breakthroughs.deviancy.mirror and $Breakthroughs.deviancy.mirror isnot _args[0]>>
+    <<earnFeat 'Beyond the Mirror'>>
+  <</if>>
+  <<set $Breakthroughs.deviancy.mirror to '', $Breakthroughs.deviancy.mirror_locations to {}>>
+<</widget>>
+
+:: Deadwood Reblooms Deviancy Mirror Enter
+<<location 'tentworld'>><<set $outside to 0>><<effects>><<tentacleworldintro>><<set $tentacleEntrance to 'mirror'>>
+<<set _mirror_arrival to $Breakthroughs.deviancy.mirror_locations[$Breakthroughs.deviancy.mirror]>>
+<<if _mirror_arrival>>
+  <<set $tentnorth to _mirror_arrival.north>>
+  <<set $tenteast to _mirror_arrival.east>>
+<</if>>
+<<if $Breakthroughs.deviancy.mirror_day isnot Time.days>>
+  <<set $Breakthroughs.deviancy.mirror_day to Time.days>><<deviancyMessage 6>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    The glass clings to your skin like a <span class="purple">wet membrane</span>. You force your body through and spill out beneath the
+    alien sky of the tentacle plains.
+  <<option 'CN'>>
+    镜面如<span class="purple">湿润的薄膜</span>般贴紧你的皮肤。你用力挤过镜面，跌落在触手平原上。头顶是陌生的天空。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Tentacle Plains'>><</lanLink>>
+
+:: Deadwood Reblooms Deviancy Mirror Home
+<<set $location to 'home'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'home'>>
+<<language>>
+  <<option 'EN'>>
+    You force yourself through the rippling surface and tumble <span class="green">back into your bedroom</span>. The familiar quiet of the orphanage settles around you.
+  <<option 'CN'>>
+    你挤过荡漾的镜面，<span class="green">跌回自己的卧室</span>。孤儿院熟悉的安静重新落回耳边。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Bedroom'>><</lanLink>>
+
+:: Deadwood Reblooms Deviancy Mirror Farm
+<<set $location to 'farm'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'farm'>>
+<<language>>
+  <<option 'EN'>>
+    You force yourself through the rippling surface and stumble <span class="green">into your room at the farm</span>, catching the scent of hay and damp earth.
+  <<option 'CN'>>
+    你挤过荡漾的镜面，踉跄着<span class="green">落进农场的房间</span>，鼻尖立刻闻到干草与湿润泥土的气息。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Farm Bedroom'>><</lanLink>>
+
+:: Deadwood Reblooms Deviancy Mirror Tower
+<<set $location to 'tower'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'tower'>>
+<<language>>
+  <<option 'EN'>>
+    You force yourself through the rippling surface and spill <span class="green">onto the tower floor</span>, met by the chill of high wind through the stone.
+  <<option 'CN'>>
+    你挤过荡漾的镜面，<span class="green">摔落在高塔的地面上</span>，高处掠过石壁的冷风迎面吹来。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Bird Tower'>><</lanLink>>
+
+:: Deadwood Reblooms Deviancy Mirror Temple
+<<set $location to 'temple'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'temple'>>
+<<language>>
+  <<option 'EN'>>
+    You force yourself through the rippling surface and stumble <span class="green">back beside your bunk</span> in the temple quarters. Faint incense lingers in the still air.
+  <<option 'CN'>>
+    你挤过荡漾的镜面，踉跄着<span class="green">回到神殿宿舍的床铺旁</span>，寂静的空气里还留着淡淡的熏香。
+<</language>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Temple Bunk'>><</lanLink>>

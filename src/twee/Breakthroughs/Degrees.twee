@@ -1,0 +1,62 @@
+:: Deadwood Reblooms Breakthrough Widgets [widget]
+
+<<widget 'deadwood-reblooms-transformation-traits'>>
+  <<set $_traits to _traitLists[0].traits.deleteWith(trait => trait.deadwoodTransformation)>>
+  <<set $_sex to $player.penisExist and $player.vaginaExist ? 'h' : $player.sex>>
+  <<set $_mark to ({ m: ' (♂)', f: ' (♀)', h: ' (⚥)' })[$_sex] ?? ''>>
+  <<for $_trait range $_traits>>
+    <<if $_trait.deadwoodForm and $_trait.has>>
+      <<set $_trait.name to $_trait.name().replace(/\s*\((?:male|female|♂|♀)\)$/, '') + $_mark>>
+    <</if>>
+  <</for>>
+  <<run _traitLists.splice(1, 0, { title: _args[0], traits: $_traits })>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-breakthrough-trait'>>
+  <<set $_trait to _args[0], $Breakthroughs.traits[$_trait] to true>>
+  <<set $_name to maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + $_trait + ':name')>>
+  <span @class="$_trait is 'incorrigible' ? 'silver' : maplebirch.get('Breakthroughs').progress[$_trait].colour"><<= maplebirch.t('deadwood-reblooms:Breakthroughs:traits:unlocked').replace('{name}', $_name)>></span><br>
+<</widget>>
+
+<!-- 属性突破结算：解锁上限并显示提示。 -->
+<<widget 'deadwood-reblooms-breakthrough-unlock'>>
+  <<set $Breakthroughs.lock[_args[0]] to true>>
+  <<set $_unlock_name to maplebirch.get('Breakthroughs').progress[_args[0]].name>>
+  <span class="gold"><<= maplebirch.t('deadwood-reblooms:Breakthroughs:unlock').replace('{name}', window.lanSwitch($_unlock_name))>></span><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-breakthrough-attitudes'>>
+  <<if maplebirch.get('Breakthroughs').sadomasochist>>
+    <label><<checkbox '$Breakthroughs.attitudes.sadomasochist' true false autocheck>><<lanSwitch 'Reflecting on the pain you have given and received' '反思你施加和承受过的折磨'>><br>
+    <span class='black small-description'><i><<lanSwitch 'If unchecked, your taste for giving and receiving pain will no longer fade with time.' '取消勾选此项，你对施加和承受折磨的兴趣就不会随着日子过去而减退。'>></i></span></label><br>
+  <</if>>
+  <<if $fallenangel gte 4>>
+    <label><<checkbox '$Breakthroughs.attitudes.iron_will' false true autocheck>><<lanSwitch 'Suppress involuntary orgasms' '抑制意外高潮'>><br>
+    <span class='black small-description'><i><<lanSwitch 'When checked, arousal alone cannot make you climax outside combat, masturbation or Gwylan\'s ritual.' '勾选后，日常积累的性奋不会引发高潮。自慰、战斗与格威岚的仪式不受影响。'>></i></span></label><br>
+  <</if>>
+<</widget>>
+
+<!-- 属性面板扩展：突破后追加第七档，拉满时统一显示 7/7。 -->
+<<widget 'deadwood-reblooms-breakthrough-degrees'>>
+  <<set $_limits to maplebirch.get('Breakthroughs')>>
+  <<set $_descriptions to {
+    physique: [`Your body is ${$player.bodyshape === 'soft' ? 'powerful' : 'perfectly conditioned'} and at its peak.`, `你的身体${$player.bodyshape === 'soft' ? '强壮' : '健美'}且已臻巅峰。`],
+    willpower: ['Your will is unshakable.', '你坚毅不可撼动。'],
+    beauty: ['Your beauty is transcendent.', '你的容貌超凡脱俗。'],
+    promiscuity: ['You are consumed by your lust.', '你已被欲望吞噬。'],
+    exhibitionism: ['The pleasure of nakedness drives you to rapture.', '赤裸之欢愉教你神魂颠倒。'],
+    deviancy: ['Taboo instincts now rule you.', '禁忌本能正在主宰你。']
+  }>>
+  <<for $_id, $_text range $_descriptions>>
+    <<if $Breakthroughs.lock[$_id]>>
+      <<set $_config to T[$_id + 'Config']>>
+      <<set $_config.maxValue to $_limits.limit($_id)>>
+      <<run $_config.states.push({
+        requiredValue: $_config.maxValue, level: 7,
+        color: $_limits.progress[$_id].colour,
+        description: lanSwitch($_text)
+      })>>
+      <<if V[$_id] gte $_config.maxValue>><<set $_config.percent to 100>><</if>>
+    <</if>>
+  <</for>>
+<</widget>>

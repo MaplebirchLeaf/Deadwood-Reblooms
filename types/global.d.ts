@@ -1,3 +1,5 @@
+import type { default as Breakthroughs, Attribute, Trait } from '../src/module/Breakthroughs';
+import type { NPCDoublePenetrationData } from '../src/module/Breakthroughs/Promiscuity/NPCDoublePenetration';
 import type DeadwoodReblooms from '../src/module/DeadwoodReblooms';
 import type MoreLoveInterestsAndNPCAvatars from '../src/module/MoreLoveInterestsAndNPCAvatars';
 import type IncantationCheatCollection from '../src/module/IncantationCheatCollection';
@@ -17,6 +19,45 @@ declare module 'twine-sugarcube/userdata' {
   }
 
   interface SugarCubeStoryVariables {
+    Breakthroughs: {
+      attitudes: { iron_will: boolean; sadomasochist: boolean };
+      orphan_events: {
+        mirror_day: number;
+        mirror_done: boolean;
+        mirror_stage: number;
+      };
+      lock: Record<Attribute, boolean>;
+      traits: Record<Trait, boolean>;
+      trinity: {
+        expunge_used: boolean;
+        prayer: Record<'holy' | 'stone' | 'dark', boolean>;
+        unlocked: boolean;
+        contact: 'none' | 'held' | 'shaken' | 'success' | 'failure' | 'escape';
+      };
+      physique: { break_used: boolean };
+      exhibitionism: { level_five: number };
+      deviancy: {
+        level_five: number;
+        mirror: string;
+        mirror_day: number;
+        mirror_locations: Record<string, { north: number; east: number }>;
+        mirrors: Record<string, boolean>;
+      };
+      promiscuity: {
+        bottom_target: number | null;
+        level_five: number;
+        grip: Record<'left' | 'right', number | null>;
+        double_penetration: NPCDoublePenetrationData | null;
+        leg_lock: number[];
+      };
+      willpower: {
+        pain_shield: {
+          remaining: number;
+          ready: boolean;
+        };
+      };
+    };
+    AMCTraits?: Partial<Record<Attribute, number>>;
     loveInterestList: string[];
     moreLoveInterest_message: boolean;
     DeadwoodReblooms: {
@@ -38,14 +79,16 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  function numberOfEarSlime(ignoreHypnoticSilence?: boolean): number;
   function currentSkillValue(skill: string): number;
   function condomState(who: number | 'player'): 'none' | 'worn' | 'defective' | 'sabotaged';
   function npcHasStrapon(index: number): boolean;
   function playerHasStrapon(): boolean;
-  function playerChastity(slot: 'penis' | 'vagina' | 'anus'): boolean;
+  function playerChastity(slot?: 'penis' | 'vagina' | 'anus'): boolean;
 
   const ColourUtils: {
     interpolateColor(from: string, to: string, factor: number): string;
+    interpolateMultiple(colors: string[], factor: number): string;
   };
 
   const LZString: {
@@ -53,7 +96,30 @@ declare global {
     decompressFromBase64(input: string): string | null;
   };
 
+  function pcAreArmsBound(arm?: 'any' | 'both' | 'left' | 'right'): boolean;
+  function wearingCondom(who: number | 'player'): boolean;
+  interface CombatRenderer extends Readonly<Window['CombatRenderer']> {
+    indices: { xrayPenetrator2: number; xrayCondom2: number };
+  }
+
   interface Window {
+    settingValueNameFromValue: (name: string, value: unknown) => unknown;
+    mapMove(destination: string): void;
+    breakableSoftBinding(): boolean;
+    playerPenisSize(): number;
+    beastSexEnabledForType(type: string, beastAlreadyGeneratedAsMonster: boolean): boolean;
+    XrayCombatMapper: {
+      mapXrayPlayerPenis(options: unknown, penetrator: unknown): void;
+      mapXrayHumanPenis(
+        npc: 'npc',
+        slot: 'penis',
+        options: { penis: { npc: number; doublePen: true }; filters: Record<string, unknown> }
+      ): {
+        penetratorSprite: string;
+        size: number;
+        npcStrapon?: boolean;
+      };
+    };
     ObservableValue: new (value: unknown) => unknown;
     isLoveInterest(name: string): boolean;
     isPossibleLoveInterest(name: string): boolean;
@@ -70,6 +136,7 @@ declare global {
 
 declare module '@scml-dol-maplebirch/types' {
   interface Extensions {
+    readonly Breakthroughs: Breakthroughs;
     readonly DeadwoodReblooms: DeadwoodReblooms;
     readonly MoreLoveInterestsAndNPCAvatars: MoreLoveInterestsAndNPCAvatars;
     readonly IncantationCheatCollection: IncantationCheatCollection;

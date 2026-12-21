@@ -1,0 +1,56 @@
+:: Deadwood Reblooms Breakthrough Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-breakthroughs'>>
+  <<if !$debug>><<exit>><</if>>
+  <<set $_leave to _args[0] isnot 'all'
+    or $combat or $masturbating or $enemyno or $eventforced or $phase
+    or $statFreeze or $frozenValues or $replayScene
+    or $possessed or $nextPassage or $nextPassageCheck or $ivoryWraith.fight.combatType
+    or $tentacleEntrance is 'mirror' or $passage.startsWith('Deadwood Reblooms Ominous Mirror')>>
+  <<if $_leave>><<deadwood-reblooms-debug-end-scene>><</if>>
+  <<if _args[0] is 'mirror'>>
+    <<set $stress to Math.min($stress, $stressmax / 2), $arousal to Math.min($arousal, $arousalmax / 2)>>
+    <<set $Breakthroughs.deviancy.mirror to 'home'>>
+    <<set $Breakthroughs.deviancy.mirror_locations to {
+      home: { north: 2, east: 2 },
+      farm: { north: 3, east: 2 },
+      tower: { north: 2, east: 3 },
+      temple: { north: 1, east: 2 }
+    }>>
+    <<goto 'Deadwood Reblooms Deviancy Mirror Enter'>><<exit>>
+  <</if>>
+
+  <<set $masochism to 1000, $sadism to 1000, $masochism_level to 4, $sadism_level to 4>>
+  <<set $Breakthroughs.attitudes.sadomasochist to true>>
+  <<set $Breakthroughs.trinity.unlocked to true, $Breakthroughs.attitudes.iron_will to true>>
+  <<set $specialTransform to 1, $angel to 6, $fallenangel to 4, $demon to 6>>
+  <<set $angelbuild to Math.max($angelbuild, 50), $fallenbuild to Math.max($fallenbuild, 30), $demonbuild to Math.max($demonbuild, 30)>>
+  <<for _form range ['angel', 'fallenAngel', 'demon']>>
+    <<for _part, _style range $transformationParts[_form]>>
+      <<if _style is 'disabled'>><<set $transformationParts[_form][_part] to (_form is 'fallenAngel' and _part is 'wings' ? 'fallenplus' : 'default')>><</if>>
+    <</for>>
+  <</for>>
+  <<set _breakthroughs to maplebirch.get('Breakthroughs')>>
+  <<for _id range _breakthroughs.attributes>>
+    <<set $Breakthroughs.lock[_id] to true, V[_id] to _breakthroughs.ceiling(_id), $Breakthroughs.traits[_id] to true>>
+  <</for>>
+  <<set $Breakthroughs.traits.incorrigible to true>>
+  <<if _args[0] is 'combat'>>
+    <<goto 'Deadwood Reblooms Breakthrough Combat'>><<exit>>
+  <<elseif $_leave>>
+    <<goto 'Bedroom'>><<exit>>
+  <</if>>
+  <<updatesidebarimg>>
+  <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'All breakthrough traits gained.' '已获得全部特质。'>><</replace>>
+<</widget>>
+
+:: Deadwood Reblooms Breakthrough Combat
+<<if $debug>>
+  <!-- 首回合由玩家先手，随后沿用原版多人测试战。 -->
+  <<set $molestationstart to 0>>
+  <<for _slot to 1; _slot lte 6; _slot++>><<generateNPC _slot 'a'>><</for>>
+  <<person1>><<maninit>><<stateman>><<actionsman>>
+  <span id="next"><<lanLink ['Next', '下一步'] 'The Pod'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <<goto 'Bedroom'>>
+<</if>>
