@@ -74,6 +74,7 @@ interface BeautySelectorParams {
   }>;
 }
 
+const FEM_GOOSE = 'Fem Goose Compilation';
 const SIDEBAR_CLOTHES_DIR = 'named-npc-clothes';
 
 const scriptFileLists = {
@@ -438,13 +439,12 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   if (!Bun.semver.satisfies(version, framework.version)) throw new Error(`Expected @scml-dol-maplebirch/types ${framework.version}, got ${version}`);
 
   const distDir = path.join(rootDir, 'dist');
-  const optionalFiles = (dir: string) => (existsSync(dir) ? scan(dir) : new Map<string, Buffer>());
   const optionalRules = (name: string) => {
     const file = path.join(rootDir, 'src', name);
     return existsSync(file) ? readFile(file, 'utf8') : '[]';
   };
   const [publicFiles, sourceTweeFiles, sourceStyleFiles, distFiles, tweePatcherRulesRaw, replacePatcherRaw] = await Promise.all([
-    optionalFiles(path.join(rootDir, 'public')),
+    scan(path.join(rootDir, 'public'), { excludes: [FEM_GOOSE] }),
     scan(path.join(rootDir, 'src', 'twee'), { extensions: ['.twee'] }),
     scan(path.join(rootDir, 'src', 'styles'), { extensions: ['.css'] }),
     scan(distDir, { prefix: 'dist', excludes: ['types'] }),
@@ -530,4 +530,39 @@ export async function createZipPackage(rootDir: string): Promise<PackageAsset> {
     fileName: `${info.baseName}.mod.zip`,
     buffer: await createZip(rootDir)
   };
+}
+
+export async function createFemGoosePackage(rootDir: string): Promise<PackageAsset> {
+  const { name, version, gameVersion } = await modPackageInfo(rootDir);
+  const files = await scan(path.join(rootDir, 'public', FEM_GOOSE, 'img'), { prefix: `${FEM_GOOSE}/img`, extensions: ['.png'] });
+  if (!files.size) throw new Error('Fem Goose image pack is empty');
+  const zip = new AdmZip();
+  for (const [file, data] of files) zip.addFile(file, data);
+  const boot = {
+    name: `${name}-fem-goose`,
+    nickName: { en: 'Deadwood Reblooms · Fem Goose', cn: '枯木逢春 · Fem Goose 兼容图片' },
+    version,
+    ...BootFileLists([]),
+    imgFileList: [],
+    scriptFileList: [],
+    scriptFileList_preload: [],
+    scriptFileList_earlyload: [],
+    scriptFileList_inject_early: [],
+    additionDir: [FEM_GOOSE],
+    additionBinaryFile: [],
+    addonPlugin: [
+      {
+        modName: 'BeautySelectorAddon',
+        addonName: 'BeautySelectorAddon',
+        modVersion: '^2.0.0',
+        params: { types: [{ type: 'Deadwood-Reblooms-Fem-Goose-Compilation', imgDir: FEM_GOOSE }] }
+      }
+    ],
+    dependenceInfo: [
+      { modName: name, version: `>=${version}` },
+      { modName: 'BeautySelectorAddon', version: '>=2.0.0' }
+    ]
+  };
+  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
+  return { fileName: `${name}-fem-goose-${gameVersion}-v${version}.mod.zip`, buffer: zip.toBuffer() };
 }

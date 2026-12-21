@@ -15,7 +15,28 @@ export default class Debug {
     if (group.tests.length && maplebirch.get(name)) this.groups.set(name, group);
   }
 
+  public static preview(key: string, width: string, stop?: () => void): JQuery | undefined {
+    maplebirch.tool.overlay.replace(key, { title: true, width });
+    if (T.currentOverlay !== key) return;
+
+    const menu = $('#debugOverlay:not(.hidden)').addClass('hidden');
+    const panel = $('#' + key);
+    const close = () => {
+      $(document).off(':oncloseoverlay :passageinit', close);
+      stop?.();
+      panel.remove();
+      menu.removeClass('hidden');
+    };
+    $(document).on(':oncloseoverlay :passageinit', close);
+    return panel;
+  }
+
   public static init(maplebirch: MaplebirchCore): void {
+    maplebirch.tool.macro.before('debug', () => {
+      const cache = setup.debugMenu.cacheDebugDiv;
+      const html = cache.debugOverlay;
+      if (V.debug && Debug.groups.size && html && (!Debug.active || !html.includes(`id="${tab}Button"`) || !html.includes(`id="${tab}"`))) delete cache.debugOverlay;
+    });
     maplebirch.tool.wrap('debugContents', function (next) {
       if (!V.debug) return next();
       if (!Debug.groups.size) {
@@ -45,8 +66,9 @@ export default class Debug {
       menu.find('#debugEventsButton').parent().after($('<li>').wiki('<<deadwood-reblooms-debug-tab>>'));
       menu.find('.overlayMenu ul').addClass('flex-wrap').children('li').addClass('d-flex');
       menu.wiki('<<deadwood-reblooms-debug-panel>>');
-      menu.find(`#${tab} section a`).text(index => labels[index]);
-      $(() => Debug.filter(document.getElementById(tab)!));
+      const panel = menu.find(`#${tab}`);
+      panel.find('section a').text(index => labels[index]);
+      Debug.filter(panel[0]);
     });
   }
 
@@ -63,7 +85,7 @@ export default class Debug {
       group.querySelector('h4')!.hidden = !query;
       let visible = false;
       for (const [index, item] of setup.debugMenu.eventList[group.id].entries()) {
-        const row = document.getElementById(`${group.id}-${index}`)!;
+        const row = group.querySelector<HTMLElement>(`#${group.id}-${index}`)!;
         row.hidden = !item.link[0].toLowerCase().includes(query);
         row.querySelector('.heart')?.classList.toggle('liked', favourites.has(item.widgets[0]));
         visible ||= !row.hidden;
@@ -75,6 +97,12 @@ export default class Debug {
   }
 
   private static bind(maplebirch: MaplebirchCore): void {
+    const patch = window.patchDebugMenu;
+    window.patchDebugMenu = () => {
+      patch();
+      const info = document.getElementById('MainDebugInfo');
+      if (info && V.danger == null) info.innerHTML = info.innerHTML.replace(/<br>[^<]*(?:undefined|null)(?=<br>)/, '');
+    };
     const toggle = window.toggleClassDebug;
     window.toggleClassDebug = (selected, mode) => {
       toggle(selected, mode);

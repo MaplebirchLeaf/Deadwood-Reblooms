@@ -4,6 +4,7 @@ import MoreLoveInterestsAndNPCAvatars from './MoreLoveInterestsAndNPCAvatars';
 import IncantationCheatCollection from './IncantationCheatCollection';
 import LongerCombat from './LongerCombat';
 import CelestialAnomalies from './CelestialAnomalies';
+import NPCSidebarPortrait from './NPCSidebarPortrait';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
 maplebirch.define('UnLockCheatAndCombatStatusDisplay', new UnLockCheatAndCombatStatusDisplay(maplebirch), ['DeadwoodReblooms', 'tool']);
@@ -11,3 +12,4 @@ maplebirch.define('MoreLoveInterestsAndNPCAvatars', new MoreLoveInterestsAndNPCA
 maplebirch.define('IncantationCheatCollection', new IncantationCheatCollection(maplebirch), ['DeadwoodReblooms', 'tool']);
 maplebirch.define('LongerCombat', new LongerCombat(maplebirch), ['DeadwoodReblooms', 'var', 'combat', 'tool', 'dynamic']);
 maplebirch.define('CelestialAnomalies', new CelestialAnomalies(maplebirch), ['DeadwoodReblooms', 'var', 'dynamic', 'tool']);
+maplebirch.define('NPCSidebarPortrait', new NPCSidebarPortrait(maplebirch), ['DeadwoodReblooms', 'npc']);

@@ -1,0 +1,54 @@
+:: Deadwood Reblooms Priest Robe Widgets [widget]
+
+<<widget 'deadwood-reblooms-priest-robe'>>
+  <<if _args[0] is 'stolen'>>
+    <<if $skulduggerydifficulty is 700 and maplebirch.npc.memory('Jordan').add('deadwood-reblooms:stolePriestRobe')>>
+      <<uppersend "priest's robe" 'wardrobe'>>
+      <<lanSwitch 'You tuck the white robe under your arm.' '你将白色长袍夹在腋下。'>>
+      <span class='blue'><<lanSwitch "The priest's robe has been sent to your wardrobe." '司祭长袍已送至你的衣柜。'>></span><br><br>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<if !getUnlockedSpecialSets().includes('priest_robe')>>
+    <<specialClothesRefresh>>
+    <<if Memories.Gwylan.has('forestShopIntro')>>
+      <<shopicon 'forest'>><span class='teal'><<= setup.specialClothesSets.priest_robe.text.toUpperFirst()>></span><span class='gold'><<lanSwitch ' is now available at the forest shop!' '已在森林商店解锁！'>></span><br><br>
+    <</if>>
+  <</if>>
+  <<if !maplebirch.npc.memory('Jordan').has('deadwood-reblooms:stolePriestRobe')>>
+    <<set $skulduggerydifficulty to 700>>
+    <<lanLink ["Steal the white robe and sneak out", '偷走白色长袍并溜出去'] 'Temple Jordan Sneak'>>
+      <<set $skulduggerydifficulty to 700>><<crimeUp 50 'thievery'>>
+    <</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
+  <</if>>
+<</widget>>
+
+:: Gwylan Talk Clothes Priest Robe
+<<effects>>
+<<set $daily.gwylan.clothesTalk++>>
+<<run $gwylan.clothesTalkedAbout.pushUnique('priest_robe')>>
+<<lanSwitch "You show Gwylan the priest's robe." '你把司祭长袍拿给格威岚看。'>><br><br>
+<<if maplebirch.npc.memory('Jordan').has('deadwood-reblooms:stolePriestRobe')>>
+  <<language>>
+    <<option 'EN'>>
+      Gwylan runs a finger along the gold trim of the hood and chuckles. "I don't recall the temple ordaining anyone lately, dear."<br><br>
+      You tell Gwylan what happened.<br><br>
+      <<He>> blinks. "What did Jordan wear on the way out, then?"
+    <<option 'CN'>>
+      格威岚抚过兜帽上的金边，忍不住轻笑起来。“亲爱的，我可不记得神殿最近任命了新的司祭。”<br><br>
+      你告诉了格威岚事情的经过。<br><br>
+      <<He>>眨了眨眼。“那约旦后来穿什么出去的？”
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      "Pretty, isn't it?" Gwylan turns back the hood. "Jordan wears one just like it. Where did you get such a good look at it?"<br><br>
+      "It was lying on the floor," you say.<br><br>
+      "On the floor?" <<He>> raises an eyebrow. "I'll spare you the next question, dear."
+    <<option 'CN'>>
+      “挺漂亮的，对吧？”格威岚翻开兜帽。“约旦也有一件。你在哪儿看得这么仔细？”<br><br>
+      “当时就扔在地上。”你说。<br><br>
+      “地上？”<<He>>挑了挑眉。“亲爱的，接下来那句我就不问了。”
+  <</language>>
+<</if>><br><br>
+<<gwylanOptions>>

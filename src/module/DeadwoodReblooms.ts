@@ -19,6 +19,11 @@ class DeadwoodReblooms implements Module {
     return this.core.tool.rand.seedOf(String(this.core.SugarCube.State.prng.seed));
   }
 
+  public rand(key: string): Random {
+    const { rand } = this.core.tool;
+    return rand.create({ seed: rand.seedOf(`${this.seed}:${key}`) });
+  }
+
   public get random(): Random {
     const { rand } = V.DeadwoodReblooms;
     if (this.generator?.state !== rand) {

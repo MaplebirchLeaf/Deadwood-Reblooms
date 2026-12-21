@@ -38,6 +38,7 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  function currentSkillValue(skill: string): number;
   function condomState(who: number | 'player'): 'none' | 'worn' | 'defective' | 'sabotaged';
   function npcHasStrapon(index: number): boolean;
   function playerHasStrapon(): boolean;
@@ -62,6 +63,8 @@ declare global {
     toggleClassDebug(selected: string, mode: string): void;
     researchEvents(filter: string): void;
     cacheDebugDiv(): void;
+    patchDebugMenu(): void;
+    getHalloweenCostume(): string;
   }
 }
 

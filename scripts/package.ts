@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { mkdir, readFile } from 'node:fs/promises';
-import { createZipPackage, type PackageAsset } from './zip';
+import { createFemGoosePackage, createZipPackage, type PackageAsset } from './zip';
 
 async function isSameFile(filePath: string, buffer: Buffer): Promise<boolean> {
   try {
@@ -24,4 +24,6 @@ async function writeChanged(packageDir: string, asset: PackageAsset, force: bool
 const rootDir = path.join(import.meta.dir, '..');
 const packageDir = path.join(rootDir, 'package');
 await mkdir(packageDir, { recursive: true });
-await writeChanged(packageDir, await createZipPackage(rootDir), Bun.argv.includes('--force'));
+const force = Bun.argv.includes('--force');
+await writeChanged(packageDir, await createZipPackage(rootDir), force);
+await writeChanged(packageDir, await createFemGoosePackage(rootDir), force);
