@@ -218,8 +218,10 @@
             <</language>>
           <</if>><br><br>
       <</switch>>
-      <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
     <</capture>>
+  <</for>>
+  <<for _resident range _household.common>>
+    <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
   <</for>>
   <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
   <<if _household.home.length is 2>>
@@ -291,7 +293,13 @@
       <</switch>><<npcincr _companion.id lust 2>><<glust _companion.id>><<arousal 200>><<garousal>>
     <</if>>
   <</if>><br><br>
-  <<if _companion.id is 'Robin' and maplebirch.get('Romance')?.robin and $Romance.robin.shop and C.npc.Robin.trauma lt 20>>
+  <<if _companion.id is 'Robin' and $Romance?.robin.loan and C.npc.Robin.trauma lt 20>>
+    <<if maplebirch.get('Romance').robin.spare gte $Romance.robin.loan>>
+      <<lanSwitch '“I’ve put the rent aside. There’s enough left to pay you back.”' '“房租我留好了。剩下的够还你了。”'>>
+    <<else>>
+      <<lanSwitch '“I still owe you for the stand. I haven’t forgotten.”' '“摊子那笔钱还欠着你呢。我没忘。”'>>
+    <</if>><br><br>
+  <<elseif _companion.id is 'Robin' and $Romance?.robin.shop?.open and C.npc.Robin.trauma lt 20>>
     <<language>>
       <<option 'EN'>>
         Robin sets a paper bag from the shop on the table. “I put the last one aside for you. If you’re keeping it for tomorrow, at least shut the bag. I nearly ate it on the way home.”
@@ -324,6 +332,7 @@
         悉尼给你看从庄园带回来的食谱，是<<nnpc_Mum 'Sirris'>>写的。<<if _sydneyStatus.includes('corrupt')>>“做好以后要晾半个小时。想好怎么打发这半个小时了吗？”<<elseif _sydneyStatus.includes('pure')>>“能多做一点吗？我想带些去神殿。”<<else>>“咱们这儿材料够吗？”<</if>>
     <</language>><br><br>
   <</if>>
+  <<if _companion.id is 'Robin' and maplebirch.get('Romance')>><<deadwood-reblooms-robin-plans>><</if>>
   <<deadwood-reblooms-home-resident-flirt _companion>>
   <<deadwood-reblooms-home-actions _companion>>
   <<if _estate.canIntimate(_companion.id, _property.id)>>

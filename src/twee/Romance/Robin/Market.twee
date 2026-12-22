@@ -1,0 +1,65 @@
+:: Deadwood Reblooms Robin Market Widgets [widget]
+
+<<widget 'deadwood-reblooms-robin-menu'>>
+  <<set _deadwood_reblooms_stand to _args[0]>>
+  <<if !$Romance.robin[_deadwood_reblooms_stand] or !maplebirch.get('Romance').robin.serving>><<exit>><</if>>
+  <<if _deadwood_reblooms_stand is 'lemonade'>>
+    <<if $passage isnot "Robin's Lemonade">><<exit>><</if>>
+    <<if Weather.precipitation is 'rain'>><<lanSwitch 'Robin shuffles along the cart to make room for you under the awning.' '罗宾往旁边挪了挪，给你让出个躲雨的地方。'>><br><br><</if>>
+    <<deadwood-reblooms-robin-sale 'mintlemonade' 2 'Mint lemonade' '薄荷柠檬水'>>
+    <<if $Romance.robin.lemonade is 2>><<deadwood-reblooms-robin-sale 'chilledfruit' 3 'Chilled fruit' '冰镇水果'>><</if>>
+  <<else>>
+    <<if $passage isnot 'Robin Chocolate'>><<exit>><</if>>
+    <<if Weather.precipitation is 'rain'>><<lanSwitch 'Rain drums on the canvas. Robin holds out a hand to check for drips over the milk.' '雨点打在棚布上。罗宾把手伸到奶锅上方，试了试漏不漏雨。'>><br><br><</if>>
+    <<deadwood-reblooms-robin-sale 'spicedcocoa' 3 'Spiced hot chocolate' '香料热巧克力'>>
+    <<if $Romance.robin.chocolate is 2>><<deadwood-reblooms-robin-sale 'cocoabiscuit' 4 'Chocolate biscuits' '可可饼干'>><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-sale'>>
+  <<set _deadwood_reblooms_item to _args[0], _deadwood_reblooms_price to _args[1]>>
+  <<if $money lt _deadwood_reblooms_price * 100>><<exit>><</if>>
+  <<set _deadwood_reblooms_price_label to ' (0:15 £' + _deadwood_reblooms_price + ')'>>
+  <<capture _deadwood_reblooms_item _deadwood_reblooms_price>>
+    <<icon `'food/' + _deadwood_reblooms_item + '.png'`>>
+    <<lanLink ['Buy ' + _args[2].toLowerCase() + _deadwood_reblooms_price_label, '买' + _args[3] + _deadwood_reblooms_price_label] 'Deadwood Reblooms Robin Counter'>>
+      <<endevent>><<set $phase to _deadwood_reblooms_item>>
+      <<if $robin.rent.pcPaysForRobin and !$daily.robin.gavePcFreeDrink and ['mintlemonade', 'spicedcocoa'].includes($phase)>>
+        <<set $daily.robin.gavePcFreeDrink to true, $phase2 to 'free'>>
+      <<else>>
+        <<money `-_deadwood_reblooms_price * 100` 'robin'>><<set $robin.money.savings += _deadwood_reblooms_price>>
+      <</if>>
+      <<stress -6>><<trauma -1>><<pass 15>>
+    <</lanLink>><<lstress>><<ltrauma>><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-robin'>>
+  <<deadwood-reblooms-debug-end-scene>>
+  <<set _deadwood_reblooms_destination to maplebirch.get('Romance').preview(_args[0])>><<goto _deadwood_reblooms_destination>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Counter
+<<set _deadwood_reblooms_beach to ['mintlemonade','chilledfruit'].includes($phase)>>
+<<set $location to _deadwood_reblooms_beach ? 'beach' : 'park', $outside to _deadwood_reblooms_beach ? 1 : 0>><<effects>>
+<<npc Robin>><<person1>>
+<<if $phase2 is 'free'>>
+  <<lanSwitch 'Robin pushes your money back. “You’re paying my rent. I can afford to buy you a drink.”' '罗宾把钱推了回来。“你都替我交房租了，请你喝一杯我还是请得起的。”'>><br><br>
+<</if>>
+<<switch $phase>>
+  <<case 'mintlemonade'>>
+    <<lanSwitch 'Robin crushes a sprig of mint against the glass. You take a sip. “Too sour?” You shake your head and finish the rest.' '罗宾把薄荷叶抵在杯壁上碾了碾。你抿了一口。“太酸了？”你摇摇头，一口气喝完了。'>>
+  <<case 'chilledfruit'>>
+    <<lanSwitch 'Robin fishes a cup out of the ice. There’s a little wooden fork stuck in the biggest piece of melon. “I saved you that one.”' '罗宾从冰里取出一杯水果。小木叉插在最大的一块瓜上。“这块给你留的。”'>>
+  <<case 'spicedcocoa'>>
+    <<lanSwitch 'The first mouthful tastes of cinnamon. The second makes you cough. “Too much ginger,” Robin admits, and tops up your mug with milk.' '头一口是肉桂味。第二口呛得你咳了起来。“姜放多了。”罗宾又给你添了点牛奶。'>>
+  <<case 'cocoabiscuit'>>
+    <<lanSwitch '“Try dipping one.” Robin lends you <<his>> mug. The biscuit breaks in half. “That’s why I keep a spoon in there.”' '“蘸一下试试。”罗宾把自己的杯子递给你。饼干当场断成两截。“所以我才在里面放了把勺子。”'>>
+<</switch>><br><br>
+<<if _deadwood_reblooms_beach and getRobinLocation() is 'beach'>>
+  <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] "Robin's Lemonade">><<endevent>><</lanLink>>
+<<elseif !_deadwood_reblooms_beach and getRobinLocation() is 'park'>>
+  <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] 'Robin Chocolate'>><<endevent>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Leave', '离开'] `_deadwood_reblooms_beach ? 'Beach' : 'Park'`>><<endevent>><</lanLink>>
+<</if>>

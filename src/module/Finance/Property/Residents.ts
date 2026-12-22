@@ -22,6 +22,7 @@ export default class Residents {
   }
 
   public partner(name: string): boolean {
+    if (Debug.testing('RobinHome') && (name === 'Robin' || name === 'Adrian')) return true;
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
     if (name === 'Remy') return V.Romance?.remy?.romance === true;
     if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
@@ -99,7 +100,7 @@ export default class Residents {
         case 'Sydney':
           return this.sydneyNight;
         case 'Adrian':
-          return Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
+          return Debug.testing('RobinHome') || Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
         case 'Mason':
           return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
         case 'Wren': {

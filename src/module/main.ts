@@ -1,4 +1,5 @@
 import LifeSimulation from './LifeSimulation';
+import Romance from './Romance';
 import DeadwoodReblooms from './DeadwoodReblooms';
 import UnLockCheatAndCombatStatusDisplay from './UnLockCheatAndCombatStatusDisplay';
 import MoreLoveInterestsAndNPCAvatars from './MoreLoveInterestsAndNPCAvatars';
@@ -19,3 +20,4 @@ maplebirch.define('NPCSidebarPortrait', new NPCSidebarPortrait(maplebirch), ['De
 maplebirch.define('Breakthroughs', new Breakthroughs(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);
 maplebirch.define('Finance', new Finance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('LifeSimulation', new LifeSimulation(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
+maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);

@@ -94,15 +94,7 @@ export default class Orphanage {
   }
 
   public get canTalkRobin(): boolean {
-    return (
-      C.npc.Robin.init === 1 &&
-      V.robin.punishment.current === 'none' &&
-      V.robin.hurt.daysLeft === 0 &&
-      V.Romance?.robin?.asylum.status !== 'admitted' &&
-      window.getRobinLocation() === 'orphanage' &&
-      !V.replayScene &&
-      !V.statFreeze
-    );
+    return C.npc.Robin.init === 1 && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && window.getRobinLocation() === 'orphanage' && !V.replayScene && !V.statFreeze;
   }
 
   public buyout(choice: Buyout | null): boolean {
