@@ -1,0 +1,59 @@
+:: Deadwood Reblooms Household Agreement Widgets [widget]
+<!-- 面谈前后复用原版地点，不把十分钟讨论延伸到下一堂课或下一项职责。 -->
+<<widget 'deadwood-reblooms-home-sharing-ready'>><<silently>>
+  <<set $_name to _args[0], $_origin to _args[2]>>
+  <<set _home_sharing_ready to maplebirch.get('Finance').realEstate.residents.canDiscuss($_name, _args[1])>>
+  <<if _home_sharing_ready>>
+    <<schooleffects>>
+    <<if $_name is 'Sydney'>>
+      <<sydneySchedule>>
+      <<set _home_sharing_ready to ($_origin is 'Temple Sydney' and _sydney_location is 'temple' and ['pray', 'quarters'].includes($sydney_templeWork))
+        or ($_origin is 'Library Rental Counter' and _sydney_location is 'library')
+        or ($_origin is 'English Classroom' and _sydney_location is 'rehearsal' and !$englishPlayLate)>>
+    <<else>>
+      <<set $_area to getKylarLocation().area>>
+      <<set _home_sharing_ready to ({'Kylar Library': 'library', 'Kylar Courtyard': 'rear_courtyard', 'Kylar Park': 'park', 'English Classroom': 'english'})[$_origin] is $_area>>
+    <</if>>
+  <</if>>
+<</silently>><</widget>>
+
+<!-- 特殊同住路线分别与本人面谈。原版特质不替另一位恋人作决定，也不开放三人亲密。 -->
+<<widget 'deadwood-reblooms-home-sharing'>>
+  <<set $_estate to maplebirch.get('Finance').realEstate, $_name to _args[0], $_home to _args[1], $_return to _args[2], $_origin to _args[3]>>
+  <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
+  <<if !_home_sharing_ready>><<exit>><</if>>
+  <<set $_living to $_estate.residents.town($_home).some(profile => profile.id === $_name)>>
+  <<if $_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+  <<if $_estate.managementFor($_home).sharing?.includes($_name)>>
+    <<capture $_name>><<language>>
+      <<option 'EN'>>
+        <<if $_name is 'Kylar'>>“Fine. Sydney can stay. I didn’t say I liked it.”<<elseif _sydneyStatus.includes('corrupt')>>“I agreed to share a house. You’ll have to tell Kylar where that ends.”<<else>>“I gave you my word. I’ll make sure Kylar knows that too.”<</if>>
+      <<option 'CN'>>
+        <<if $_name is 'Kylar'>>“行，悉尼可以住。我可没说我喜欢这样。”<<elseif _sydneyStatus.includes('corrupt')>>“我答应的是合住。还有什么能分，什么不能分，你去跟凯拉尔解释。”<<else>>“我既然答应你了，就会跟凯拉尔好好相处。”<</if>>
+    <</language>><</capture>><br><br>
+  <<else>>
+    <<capture $_living $_name>><<language>>
+      <<option 'EN'>>
+        <<if $_name is 'Kylar'>>
+          <<if C.npc.Kylar.rage gte 50>>“Sydney asked for the room next to yours, didn’t <<nnpc_he 'Sydney'>>? I knew it. Which side?”<<elseif $_living>>“You’re not moving me out for Sydney, are you?”<<else>>“You said I could live with you. You never said anything about Sydney.”<</if>>
+        <<else>>
+          <<if _sydneyStatus.includes('corrupt')>>“Does Kylar know? I’d rather not find out by having someone try my door at midnight.”<<else>>“I get up before dawn to pray. If Kylar sees me leaving your room at that hour... I’ll need my own.”<</if>>
+        <</if>>
+      <<option 'CN'>>
+        <<if $_name is 'Kylar'>>
+          <<if C.npc.Kylar.rage gte 50>>“悉尼要住你隔壁，对不对？我就知道。哪一边？”<<elseif $_living>>“你不会为了让悉尼搬进来，就赶我走吧？”<<else>>“你说让我跟你住。你可没提过悉尼。”<</if>>
+        <<else>>
+          <<if _sydneyStatus.includes('corrupt')>>“凯拉尔知道吗？我可不想等到半夜有人拧我的门把手，才知道你没说。”<<else>>“我天不亮就得起来祷告。要是让凯拉尔撞见我那时候从你房里出来……还是给我单独留一间吧。”<</if>>
+        <</if>>
+    <</language>><</capture>><br><br>
+    <<capture $_name $_home $_return $_origin>>
+      <<icon 'property/household-agreement.png'>><<lanLink ['Talk about who sleeps where (0:10)', '商量谁睡哪间房 (0:10)'] $_return>>
+        <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
+        <<if _home_sharing_ready and !maplebirch.get('Finance').realEstate.managementFor($_home).sharing?.includes($_name)>>
+          <<pass 10>><<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
+          <<if _home_sharing_ready>><<run maplebirch.get('Finance').realEstate.residents.agree($_name, $_home)>><</if>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>

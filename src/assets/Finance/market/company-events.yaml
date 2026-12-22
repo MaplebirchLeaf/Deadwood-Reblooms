@@ -1,0 +1,325 @@
+# 行情消息按 signal 的阈值触发。moves 为受影响证券的涨跌百分比，正涨负跌。公司代码沿用证券表。
+native:
+  - id: orphanage_supplies
+    signal: orphanage_supplies
+    threshold: 1
+    symbol: MSO
+    moves:
+      MSO: 5
+  - id: orphanage_buyout
+    signal: orphanage_buyout
+    threshold: 1
+    symbol: MSO
+    moves:
+      MSO: 8
+  - id: orphanage_dispute
+    signal: orphanage_dispute
+    threshold: 1
+    symbol: MSO
+    moves:
+      MSO: -15
+  - id: cafe_rumours
+    signal: suspicion
+    threshold: 60
+    symbol: OBC
+    moves:
+      OBC: -3
+  - id: cafe_concern
+    signal: suspicion
+    threshold: 80
+    symbol: OBC
+    moves:
+      OBC: -5
+  - id: cafe_adverts
+    signal: cafe
+    threshold: 6
+    symbol: OBC
+    moves:
+      OBC: 4
+      NPS: 3
+  - id: cafe_closed
+    signal: closed
+    threshold: 1
+    symbol: OBC
+    moves:
+      OBC: -12
+  - id: cafe_truth
+    signal: truth
+    threshold: 1
+    symbol: OBC
+    moves:
+      OBC: -18
+  - id: photo_recognition
+    signal: model
+    threshold: 100
+    symbol: NPS
+    moves:
+      NPS: 2
+  - id: photo_demand
+    signal: model
+    threshold: 400
+    symbol: NPS
+    moves:
+      NPS: 3
+  - id: photo_prominent
+    signal: model
+    threshold: 1000
+    symbol: NPS
+    moves:
+      NPS: 4
+# 联动事件，仅来源机制存在时生效。
+linked:
+  - id: heist_dock_incident
+    module: StreetLife
+    signal: heist_dock_incident
+    threshold: 1
+    symbol: MER
+    moves:
+      MER: -2
+  - id: bank_incident
+    module: StreetLife
+    signal: bank_incident
+    threshold: 1
+    symbol: HSC
+    moves:
+      HSC: -4
+  - id: bank_reopened
+    module: StreetLife
+    signal: bank_reopened
+    threshold: 1
+    symbol: HSC
+    moves:
+      HSC: 2
+  - id: heist_account_disclosure
+    module: StreetLife
+    signal: heist_account_disclosure
+    threshold: 1
+    symbol: HSC
+    moves:
+      HSC: -2
+  - id: cargo_arrest
+    module: StreetLife
+    signal: cargo_arrest
+    threshold: 1
+    symbol: MER
+    moves:
+      MER: 2
+  - id: casino_cash_loss
+    module: StreetLife
+    signal: casino_cash_loss
+    threshold: 1
+    symbol: CSN
+    moves:
+      CSN: -4
+  - id: casino_arrest
+    module: StreetLife
+    signal: casino_arrest
+    threshold: 1
+    symbol: CSN
+    moves:
+      CSN: 2
+  - id: cafe_arrest
+    module: StreetLife
+    signal: cafe_arrest
+    threshold: 1
+    symbol: OBC
+    moves:
+      OBC: 1
+  - id: taxi_regular
+    module: Transport
+    signal: taxi
+    threshold: 25
+    symbol: HSG
+    moves:
+      HSG: 1
+  - id: taxi_established
+    module: Transport
+    signal: taxi
+    threshold: 100
+    symbol: HSG
+    moves:
+      HSG: 1
+# 各供应渠道累计交货至指定里程碑时触发的行情变化。
+supplies:
+  street:
+    targets:
+      cafe: OBC
+      docks: MER
+      casino: CSN
+    milestones:
+      - 3
+      - 10
+      - 25
+    move: 1
+  factory:
+    default_move: -2
+    targets:
+      OBC: OBC
+      HSF: HSF
+      RDS: RDS
+      ALF: ALF
+      RMY: RMY
+      MER: MER
+      HSC: HSC
+      SCB: SCB
+      NPS: NPS
+      AVY: AVY
+    milestones:
+      - 1
+      - 5
+      - 10
+    move: 1
+# 每家公司的随机消息和涨跌区间。
+companies:
+  MSO:
+    - id: mso_donation
+      move: [1, 3]
+    - id: mso_grant
+      move: [2, 4]
+    - id: mso_repairs
+      move: [-4, -2]
+    - id: mso_arrears
+      move: [-3, -1]
+  AVY:
+    - id: avy_contract
+      move: [1, 3]
+    - id: avy_funding
+      move: [2, 4]
+    - id: avy_delay
+      move: [-4, -2]
+    - id: avy_costs
+      move: [-3, -1]
+  RMY:
+    - id: rmy_orders
+      move: [1, 3]
+    - id: rmy_land
+      move: [2, 4]
+    - id: rmy_shipment
+      move: [-4, -2]
+    - id: rmy_repairs
+      move: [-3, -1]
+  ALF:
+    - id: alf_orders
+      move: [1, 3]
+    - id: alf_harvest
+      move: [2, 4]
+    - id: alf_spoiled
+      move: [-4, -2]
+    - id: alf_equipment
+      move: [-3, -1]
+  OBC:
+    - id: obc_bookings
+      move: [1, 3]
+    - id: obc_menu
+      move: [2, 4]
+    - id: obc_supplier
+      move: [-4, -2]
+    - id: obc_cancellations
+      move: [-3, -1]
+  HSF:
+    - id: hsf_crowds
+      move: [1, 3]
+    - id: hsf_supplier
+      move: [2, 4]
+    - id: hsf_damage
+      move: [-4, -2]
+    - id: hsf_quiet
+      move: [-3, -1]
+  HSB:
+    - id: hsb_bookings
+      move: [1, 3]
+    - id: hsb_rooms
+      move: [2, 4]
+    - id: hsb_damage
+      move: [-4, -2]
+    - id: hsb_quiet
+      move: [-3, -1]
+  HSG:
+    - id: hsg_contract
+      move: [1, 3]
+    - id: hsg_parts
+      move: [2, 4]
+    - id: hsg_equipment
+      move: [-4, -2]
+    - id: hsg_delays
+      move: [-3, -1]
+    - id: hsg_traffic
+      move: [1, 3]
+    - id: hsg_supply
+      move: [2, 4]
+    - id: hsg_delivery
+      move: [-4, -2]
+    - id: hsg_pumps
+      move: [-3, -1]
+  MER:
+    - id: mer_cargo
+      move: [1, 3]
+    - id: mer_turnaround
+      move: [2, 4]
+    - id: mer_delay
+      move: [-4, -2]
+    - id: mer_insurance
+      move: [-3, -1]
+  HSC:
+    - id: hsc_leases
+      move: [1, 3]
+    - id: hsc_trade
+      move: [2, 4]
+    - id: hsc_vacancies
+      move: [-4, -2]
+    - id: hsc_maintenance
+      move: [-3, -1]
+  DSP:
+    - id: dsp_bookings
+      move: [1, 3]
+    - id: dsp_treatments
+      move: [2, 4]
+    - id: dsp_repairs
+      move: [-4, -2]
+    - id: dsp_refunds
+      move: [-3, -1]
+  ELK:
+    - id: elk_orders
+      move: [1, 3]
+    - id: elk_output
+      move: [2, 4]
+    - id: elk_breakdown
+      move: [-4, -2]
+    - id: elk_materials
+      move: [-3, -1]
+  RDS:
+    - id: rds_customers
+      move: [1, 3]
+    - id: rds_supply
+      move: [2, 4]
+    - id: rds_spoiled
+      move: [-4, -2]
+    - id: rds_repairs
+      move: [-3, -1]
+  CSN:
+    - id: csn_visitors
+      move: [1, 3]
+    - id: csn_bookings
+      move: [2, 4]
+    - id: csn_costs
+      move: [-4, -2]
+    - id: csn_takings
+      move: [-3, -1]
+  SCB:
+    - id: scb_tickets
+      move: [1, 3]
+    - id: scb_bookings
+      move: [2, 4]
+    - id: scb_cancelled
+      move: [-4, -2]
+    - id: scb_equipment
+      move: [-3, -1]
+  NPS:
+    - id: nps_commission
+      move: [1, 3]
+    - id: nps_prints
+      move: [2, 4]
+    - id: nps_cancelled
+      move: [-4, -2]
+    - id: nps_equipment
+      move: [-3, -1]

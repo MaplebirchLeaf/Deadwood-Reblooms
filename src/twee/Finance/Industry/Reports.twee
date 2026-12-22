@@ -1,0 +1,179 @@
+:: Deadwood Reblooms Factory Report Widgets [widget]
+
+<<widget 'deadwood-reblooms-industry-report'>>
+  <<set _industry_report_state to maplebirch.get('Finance').industry.state>>
+  <<set _industry_reports to (_industry_report_state.reports ?? []).concat(_industry_report_state.report ? [_industry_report_state.report] : [])>>
+  <<set $_factory_readable to _factory.available and _factory.open, $_report_stress to false, $_report_trauma to false>>
+  <!-- 首次阅读的结算先完成，切换语言只重绘报告正文。 -->
+  <<for $_factory_report range _industry_reports>>
+    <<if !$_factory_report.seen and $_factory_readable>>
+      <<set $_factory_report.seen to true>>
+      <<if $_factory_report.event is 'default'>><<stress 12>><<trauma 4>><<set $_report_stress to true, $_report_trauma to true>>
+      <<elseif ['late', 'overdue'].includes($_factory_report.event)>><<stress 4>><<set $_report_stress to true>><</if>>
+    <</if>>
+  <</for>>
+  <<if $_factory_readable>><<set _industry_report_state.reports to []>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      <<for _industry_report_entry range _industry_reports>>
+        <<if _industry_report_entry.customer>>
+          <span class='gold'>
+            <<switch _industry_report_entry.customer>>
+              <<case 'Adult shop'>>Adult shop
+              <<case 'Elk compound'>>Elk compound
+              <<case 'Private buyer'>>Private buyer
+              <<default>><<print maplebirch.get('Finance').donations.customer(_industry_report_entry.customer)>>
+            <</switch>>
+          </span>:
+        <</if>>
+        <<if _industry_report_entry.event is 'delivered'>>The goods have left the yard. <<if _industry_report_entry.amount lt 0>>The delivery deduction exceeds the balance. <span class='red'>You must return <<deadwood-reblooms-finance-money `-_industry_report_entry.amount`>> of the advance.</span><<else>>The invoice is for <<deadwood-reblooms-finance-money _industry_report_entry.amount>>, <span class='blue'>the payment has not arrived yet</span>.<</if>>
+        <<elseif _industry_report_entry.event is 'refunded'>>The factory has returned <<deadwood-reblooms-finance-money _industry_report_entry.amount>> of the advance. A worker files the transfer slip with the late-delivery notice.
+        <<elseif _industry_report_entry.event is 'default'>>The buyer's promised transfer has not arrived. The debt-recovery agent has returned the file marked <span class='red'>unrecoverable</span>. An invoice for <<deadwood-reblooms-finance-money _industry_report_entry.amount>> is written off.
+          <<if _industry_report_entry.insurance_paid>>
+            A worker clips the insurer's receipt to the closed invoice. The payment of <<deadwood-reblooms-finance-money _industry_report_entry.insurance_paid 'green'>> went into the factory account.
+          <</if>>
+        <<elseif _industry_report_entry.event is 'overdue'>>
+          Robin's drinks shop has not covered the invoice for <<deadwood-reblooms-finance-money _industry_report_entry.amount>>. A worker clips the delivery receipt to it. "They've asked for another week. That doesn't pay our crew." The money remains owed; nothing has reached the factory account.
+        <<elseif _industry_report_entry.event is 'resigned'>>
+          <span class='red'>The crew has left after two weeks of unpaid wages.</span> The machines are idle; automatic production has stopped. The unpaid <<deadwood-reblooms-finance-money _industry_report_entry.amount>> is still owed.
+        <<elseif _industry_report_entry.event is 'cancelled'>>You cancel the job. The supplier will not take back the cut material. The <<deadwood-reblooms-finance-money _industry_report_entry.amount>> already spent remains a cost. The cancellation fee has also been paid.
+        <<else>>A payment of <<deadwood-reblooms-finance-money _industry_report_entry.amount>> has arrived in the <span class='gold'>factory account</span>.<<if _industry_report_entry.event is 'late'>> It came later than promised.<</if>><<if (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gte 3>> a worker puts the receipt beside the earlier paid invoices. "They know the work now. Check the price and dates anyway. A familiar name doesn't pay the wages."<<elseif (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) is 1>> The buyer has signed off your first paid job. A worker files the receipt behind the enquiry.<<elseif (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gt 1>> A familiar purchasing clerk has attached next week's requirements. A worker sets them beside the order book.<</if>>
+        <</if>>
+        <<if ['paid', 'late'].includes(_industry_report_entry.event)>>
+          <<switch _industry_report_entry.customer>>
+            <<case 'RDS'>>
+              <<if (_industry_report_state.paid?.RDS ?? 0) gte 3>>
+                The shop's receipt has an old carton flap clipped to it, with the folds marked in pencil. A worker keeps the sample with the cutting measurements. "Same size. Check it against this before the next run."
+              <<else>>
+                The shop has returned a signed receipt for the packaging. A note beside the measurements asks for the cartons to stack flat behind the counter.
+              <</if>>
+            <<case 'ALF' 'RMY'>>
+              <<if (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gte 3>>
+                The farm's receipt carries a familiar sketch of the fruit crates. A worker runs a thumb along a sample edge. "Smooth here. A splinter can spoil the fruit before anyone buys it."
+              <<else>>
+                A note from the farm is folded around the receipt. The crates need smooth edges and room between the slats for air. A worker underlines both points on the workshop copy.
+              <</if>>
+            <<case 'MER'>>
+              <<if (_industry_report_state.paid?.MER ?? 0) gte 3>>
+                The shipping clerk has used the same crate measurements as before. A worker checks the spaces for the lifting ropes against the old drawing. "They'll be stacking these. No guessing."
+              <<else>>
+                A cargo label is attached to the shipping receipt. A worker copies its crate measurements into the order book, leaving room for the lifting ropes on the drawing.
+              <</if>>
+          <</switch>>
+        <</if>><br>
+      <</for>>
+    <<option 'CN'>>
+      <<for _industry_report_entry range _industry_reports>>
+        <<if _industry_report_entry.customer>>
+          <span class='gold'>
+            <<switch _industry_report_entry.customer>>
+              <<case 'Adult shop'>>成人商店
+              <<case 'Elk compound'>>麋鹿街大院
+              <<case 'Private buyer'>>私人买家
+              <<default>><<print maplebirch.get('Finance').donations.customer(_industry_report_entry.customer)>>
+            <</switch>>
+          </span>:
+        <</if>>
+        <<if _industry_report_entry.event is 'delivered'>>货物已经离开院子。<<if _industry_report_entry.amount lt 0>>迟交扣款超过尾款，<span class='red'>须退回<<deadwood-reblooms-finance-money `-_industry_report_entry.amount`>>预付款。</span><<else>>货款为<<deadwood-reblooms-finance-money _industry_report_entry.amount>>，<span class='blue'>尚未到账</span>。<</if>>
+        <<elseif _industry_report_entry.event is 'refunded'>>工厂已退回<<deadwood-reblooms-finance-money _industry_report_entry.amount>>预付款。工人把转账回执和迟交通知夹在一起。
+        <<elseif _industry_report_entry.event is 'default'>>采购方承诺的转账没有到账。收账的人退回了档案，上面写着<span class='red'>无法追回</span>。<<deadwood-reblooms-finance-money _industry_report_entry.amount>>的应收货款被记作坏账。
+          <<if _industry_report_entry.insurance_paid>>
+            工人把保险回执夹进已结案的发票。<<deadwood-reblooms-finance-money _industry_report_entry.insurance_paid 'green'>>赔款已经转入工厂账户。
+          <</if>>
+        <<elseif _industry_report_entry.event is 'overdue'>>
+          罗宾的饮品店尚未结清<<deadwood-reblooms-finance-money _industry_report_entry.amount>>货款。工人把收货回执夹在账单上。“那边想再缓一周。可我们的工人也得拿工资。”这笔钱仍记在应收账里，工厂账户尚未到账。
+        <<elseif _industry_report_entry.event is 'resigned'>>
+          <span class='red'>欠薪持续两周，厂里的雇工已经离职。</span>机器停了，自动生产也已停止。欠下的<<deadwood-reblooms-finance-money _industry_report_entry.amount>>仍需结清。
+        <<elseif _industry_report_entry.event is 'cancelled'>>你取消了订单。供货商不肯收回已经裁切的材料，先前投入的<<deadwood-reblooms-finance-money _industry_report_entry.amount>>仍是成本，解约费也已支付。
+        <<else>><<deadwood-reblooms-finance-money _industry_report_entry.amount>>货款已存入<span class='gold'>工厂账户</span>。<<if _industry_report_entry.event is 'late'>>这笔钱比约定的时间来得晚。<</if>><<if (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gte 3>>工人把回执放到之前结清的账单旁。“他们认得咱们的活了。价格和日期还是得看，老交情不能拿来发工资。”<<elseif (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) is 1>>采购方签清了你们之间的第一笔货款。工人把回执收在询价单后。<<elseif (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gt 1>>熟识的采购人员附上了下周的用货要求。工人把纸放到订单簿旁。<</if>>
+        <</if>>
+        <<if ['paid', 'late'].includes(_industry_report_entry.event)>>
+          <<switch _industry_report_entry.customer>>
+            <<case 'RDS'>>
+              <<if (_industry_report_state.paid?.RDS ?? 0) gte 3>>
+                店里的回执上夹着一片旧纸盒，折口被铅笔描了出来。工人把样品与裁切尺寸收在一起。“还是这个大小。下次开机前，拿它比一比。”
+              <<else>>
+                店里送回了签好的包装收据。尺寸旁边留着一行字，希望纸盒折平后能摞在柜台后面。
+              <</if>>
+            <<case 'ALF' 'RMY'>>
+              <<if (_industry_report_state.paid?.[_industry_report_entry.customer] ?? 0) gte 3>>
+                农场的回执上画着熟悉的果筐。工人用拇指沿样品边缘摸了一圈。“这里得磨平。扎破了果皮，还没卖出去就坏了。”
+              <<else>>
+                农场的便条包在回执外面，要求磨平果筐边缘，板条之间留出透气的缝。工人在车间留的副本上划出了这两处。
+              <</if>>
+            <<case 'MER'>>
+              <<if (_industry_report_state.paid?.MER ?? 0) gte 3>>
+                航运公司的职员又附上了同样的货箱尺寸。工人拿旧图对了对穿吊绳的位置。“这些要摞起来。别凭眼睛估。”
+              <<else>>
+                航运公司的收据上别着一张货签。工人把货箱尺寸抄进订单簿，在图上留出穿吊绳的位置。
+              <</if>>
+          <</switch>>
+        <</if>><br>
+      <</for>>
+  <</language>>
+  <<if $_report_stress>><<gstress>><</if>><<if $_report_trauma>><<gtrauma>><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-industry-status'>>
+  <<if !_factory.ready>>
+    <<language>>
+      <<option 'EN'>>
+        Builders have taped off the work area. Production waits until <<deadwood-reblooms-finance-date _factory_state.ready_day>>. Wages and site bills still need paying.
+      <<option 'CN'>>
+        工人用胶带划出了施工范围。工程预计完成于<<deadwood-reblooms-finance-date _factory_state.ready_day>>，期间停产，工资与厂房费用照付。
+    <</language>>
+  <<elseif !_factory.open>>
+    <<lanSwitch 'The yard is empty. The office opens again at 08:00.' '院子里空无一人，办公室在 8:00 重新开门。'>>
+  <<elseif _factory_state.wage_arrears gt 0 or _factory_state.overhead_arrears gt 0>>
+    <span class='red'><<language>>
+      <<option 'EN'>>
+        The floor is stopped. Wages owed: <<deadwood-reblooms-finance-money _factory_state.wage_arrears>>. Unpaid site bills: <<deadwood-reblooms-finance-money _factory_state.overhead_arrears>>. Putting money into the factory account does not settle these old bills. A worker has left them in the stoppage file.
+      <<option 'CN'>>
+        车间停了。欠薪为<<deadwood-reblooms-finance-money _factory_state.wage_arrears>>，未付厂房费用为<<deadwood-reblooms-finance-money _factory_state.overhead_arrears>>。只往周转金里存钱，不会结清旧账。工人把账单留在了停工档案里。
+    <</language>></span>
+  <<elseif _factory_state.workers lt 2>>
+    <<lanSwitch 'The machines are still. At least two workers are needed to run the floor safely.' '机器静静停着。车间至少需要两名工人，才能安全开工。'>>
+  <<elseif _factory_state.morale lt 20>>
+    <<language>>
+      <<option 'EN'>>
+        A worker sits beneath the clock, too tired to get up. A worker takes the overtime sheet down. "They're done. Give them shorter shifts and pay what you owe before someone gets hurt."
+      <<option 'CN'>>
+        一名工人坐在时钟下面，累得不想起来。工人摘下加班表。“干不动了。先缩短工时，把欠的工资发了。别等到有人受伤。”
+    <</language>>
+  <<elseif _factory_state.issue and _factory_state.issue.type isnot 'haul'>>
+    <span class='red'><<lanSwitch 'a worker has stopped the floor. The incident in the stoppage file needs your decision.' '工人已经叫停车间，停工档案里的事情还等着你处理。'>></span>
+  <<elseif Number(Time.weekDay) is 1 or Number(Time.weekDay) is 7>>
+    <span class='blue'><<lanSwitch 'The crew is off for the weekend. Production runs Monday to Friday. The office is open, and wages and site bills continue.' '周末工人休息，生产安排在周一至周五。办公室仍有人，工资与厂房费用照付。'>></span>
+  <<elseif _factory_state.laboratory.job>>
+    <<if !_factory_state.laboratory.technician>>
+      <span class='red'><<lanSwitch 'The processing batch is waiting for a technician. Arrange one in the processing room, or cancel the unfinished batch before taking another job.' '加工批次还在等技师。先在加工间安排人手，或取消未完工的批次，再接下一笔活。'>></span>
+    <<else>>
+      <<lanSwitch 'The crew is working in the processing room. The ordinary line waits until that batch is finished.' '工人正在加工间忙碌，普通产线要等这批做完。'>>
+    <</if>>
+  <<elseif _factory_state.order>>
+    <<if _factory_state.order.progress gte _factory_state.order.batches>>
+      <<lanSwitch 'Finished goods stand beside the loading door, waiting for dispatch.' '成品堆在装货门旁，正等着安排交付。'>>
+    <<else>>
+      <<lanSwitch 'Fresh material is stacked by the loading door. A handwritten delivery date hangs above the clock.' '新材料堆在装货门旁，时钟上方挂着手写的交货日期。'>>
+    <</if>>
+  <<elseif _factory_state.automatic and _factory_state.manager>>
+    <<set _industry_candidates to _factory.quotes(_factory_state)>>
+    <<set _industry_quotes to _industry_candidates.filter(quote => quote.estimate and quote.estimate.profit gt 0)>>
+    <span class='blue'><<language>>
+      <<option 'EN'>>
+        <<if !_industry_candidates.length>>The shift manager has found no current enquiry within your production lines, order limit and delivery dates.
+        <<elseif !_industry_quotes.length>>The manager has put the enquiries aside. After materials, wages, site bills and expected delivery deductions, none leaves a surplus.
+        <<elseif _industry_quotes.every(quote => _factory_state.cash lt _factory_state.reserve + quote.needed)>>The manager is waiting for working funds. Buying materials must leave your reserve and enough wages and bills through the expected payment date, with at least three days covered.
+        <<else>>The manager has an enquiry ready for the next working day. A delay or a buyer's failure to pay can still upset the figures.
+        <</if>>
+      <<option 'CN'>>
+        <<if !_industry_candidates.length>>值班经理还没找到同时符合生产线、金额上限和交期的有效询价。
+        <<elseif !_industry_quotes.length>>经理把询价单放在一边。扣去原料、工资、厂房费用与预计迟交扣款，没有一笔能留下盈余。
+        <<elseif _industry_quotes.every(quote => _factory_state.cash lt _factory_state.reserve + quote.needed)>>经理在等周转金。采购后须留出最低储备，以及预计回款前的工资与费用，至少留足三天。
+        <<else>>经理已把一份询价排到下一个工作日。停工或客户不给钱，仍会打乱这笔账。
+        <</if>>
+    <</language>></span>
+  <<else>>
+    <<lanSwitch 'The workshop is quiet. A worker sweeps around an idle machine. Wages and site bills continue while you wait for an order.' '车间安静下来。一名工人绕着闲置机器扫地。等订单的日子里，工资与厂房费用照付。'>>
+  <</if>><br><br>
+<</widget>>

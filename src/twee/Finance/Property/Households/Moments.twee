@@ -1,0 +1,278 @@
+:: Deadwood Reblooms Property Moments Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-resident-spend'>>
+  <<set _sit_home to _args[0], _sit_name to _args[1], _sit_source to $passage, _sit_used to false>>
+  <<set _sit_estate to maplebirch.get('Finance').realEstate>>
+  <<if _sit_estate.life.canSit(_sit_name, _sit_home)>>
+    <<set _sit_label to _sit_estate.residents.config.town[_sit_name].activity.label>>
+    <<capture _sit_home _sit_name _sit_source _sit_used>>
+      <<socialiseicon>><<lanLink [_sit_label.EN + ' (0:20)', _sit_label.CN + ' (0:20)']>>
+        <<set _sit_estate to maplebirch.get('Finance').realEstate>>
+        <<if !_sit_used and _sit_estate.life.canSit(_sit_name, _sit_home) and _sit_estate.meetResident(_sit_name, _sit_home)>>
+          <<set _sit_used to true>><<pass 20>>
+          <<deadwood-reblooms-passage-after-action _sit_source `$nextPassageCheck ? _sit_source : 'Deadwood Reblooms Property Evening Together'`>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-resident-flirt'>>
+  <<set _flirt_estate to maplebirch.get('Finance').realEstate, _flirt_profile to _args[0], _flirt_home to _flirt_estate.current?.id>>
+  <<set _flirt_option to _flirt_profile.activity.flirt>>
+  <<if _flirt_option and _flirt_estate.residents.canFlirt(_flirt_profile.id)>>
+    <<capture _flirt_profile _flirt_home _flirt_option>>
+      <<loveicon 'kiss'>><<linkreplace `lanSwitch(_flirt_option.label.EN, _flirt_option.label.CN)`>>
+        <<set _flirt_estate to maplebirch.get('Finance').realEstate>>
+        <<if _flirt_estate.current?.id is _flirt_home and _flirt_estate.residents.canFlirt(_flirt_profile.id)>>
+          <<capture $pronoun>>
+            <<set $pronoun to C.npc[_flirt_profile.id].pronoun>><<= lanSwitch(_flirt_option.EN, _flirt_option.CN)>>
+          <</capture>>
+        <<else>>
+          <<lanSwitch 'You let the moment pass.' '你没再往下说。'>>
+        <</if>>
+      <</linkreplace>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<!-- 只在接受或明确拒绝后记下事实，暂时离开不作承诺，也不算拒绝。 -->
+<<widget 'deadwood-reblooms-home-meal-memory'>>
+  <<set _moment_estate to maplebirch.get('Finance').realEstate>>
+  <<set _meal_companion to $Finance.real_estate.room_companion>>
+  <<if _moment_estate.current and ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion)>>
+    <<set $Finance.real_estate.life.recollections[_meal_companion] to { property_id: _moment_estate.current.id, day: Time.days, choice: _args[0] }>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-meal-invitation'>>
+  <<set _meal_estate to maplebirch.get('Finance').realEstate>>
+  <<set _meal_companion to $Finance.real_estate.room_companion>>
+  <<if !['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion) or !_meal_estate.life.ready('meal')>><<exit>><</if>>
+  <<set _meal_memory to $Finance.real_estate.life.recollections[_meal_companion]>>
+  <<if _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'join'>><<exit>><</if>>
+  <<set _meal_returned to _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'leave'>>
+  <<if _meal_companion is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch _meal_companion>>
+        <<case 'Robin'>>
+          <<if _meal_returned>>
+            Robin glances up from the table. "You can sit down if you've finished. I haven't put everything away yet."
+          <<elseif C.npc.Robin.trauma gte 40>>
+            Robin follows you to the table, then stops behind a chair. "Are you eating here?" <<nnpc_He 'Robin'>> looks at the other place. "I could stay."
+          <<elseif C.npc.Robin.trauma gte 20>>
+            Robin sets a fork down beside the second plate. A noise in the hall makes <<nnpc_him 'Robin'>> pause. "Will you eat with me?"
+          <<elseif C.npc.Robin.dom gte 40>>
+            Robin brings the cutlery over. "I'll do these. Can you bring the food?" <<nnpc_He 'Robin'>> pulls out a chair, then waits to see whether you are joining <<nnpc_him 'Robin'>>.
+          <<else>>
+            Robin counts out two forks, then looks at you. "Do you want to eat together?" <<nnpc_He 'Robin'>> smiles. "I can set the table."
+          <</if>>
+        <<case 'Whitney'>>
+          <<if _meal_returned>>
+            Whitney leans back in <<nnpc_his 'Whitney'>> chair and clicks <<nnpc_his 'Whitney'>> tongue. "Took you long enough. Sit down before I eat yours too."
+          <<elseif C.npc.Whitney.dom gte 15>>
+            Whitney drops two forks onto the table with a clatter and hooks a foot around the spare chair, dragging it out for you. "Sit. I'm not eating by myself like an idiot."
+          <<else>>
+            Whitney leans against the counter, eyeing the plates. "You're making enough for two, right? Come on, sit down before it goes cold."
+          <</if>>
+        <<case 'Kylar'>>
+          <<if _meal_returned>>
+            Kylar looks up quickly from the table, clutching <<nnpc_his 'Kylar'>> sleeve. "Y-you came back. The chair is still right here for you."
+          <<elseif C.npc.Kylar.rage gte 50>>
+            Kylar stands beside the second chair, <<nnpc_his 'Kylar'>> eyes fixed on you. "You're eating here with me, aren't you? You don't need to go anywhere else."
+          <<else>>
+            Kylar quietly sets two plates on the table, keeping them close together. "I... I can help carry the rest, if you want to eat together."
+          <</if>>
+        <<case 'Sydney'>>
+          <<if _meal_returned>>
+            Sydney marks <<nnpc_his 'Sydney'>> page and smiles. "Back already? I kept the other seat clear just in case."
+          <<elseif _sydneyStatus.includes('corrupt')>>
+            Sydney leans <<nnpc_his 'Sydney'>> chin in one hand, watching you from across the table. "Are you going to make me wait, or are we sharing a meal?"
+          <<else>>
+            Sydney straightens the napkins neatly beside both plates. "Everything smells wonderful. Would you like to say grace and eat together?"
+          <</if>>
+        <<case 'Mason'>>
+          <<if _meal_returned>>
+            Mason looks up from the sink and dries <<nnpc_his 'Mason'>> hands on a towel. "Finished what you needed? There's still plenty of time to sit and eat."
+          <<elseif C.npc.Mason.love gte 40>>
+            Mason steps over to help clear a spot on the table, <<nnpc_his 'Mason'>> ears slightly pink. "I'll grab the water. Come sit with me when you're ready."
+          <<else>>
+            Mason sets two bowls near the edge of the counter. "Looks like there's enough for both of us. Want to sit down and eat?"
+          <</if>>
+        <<case 'Wren'>>
+          <<if _meal_returned>>
+            Wren glances up over the rim of <<nnpc_his 'Wren'>> glass with a faint smirk. "Changed your mind? Good. The other chair was starting to look lonely."
+          <<elseif C.npc.Wren.love gte 50>>
+            Wren taps two fingers against the table, gesturing to the seat beside <<nnpc_him 'Wren'>>. "Come on, take a break. Let's eat together before the evening gets away from us."
+          <<else>>
+            Wren inspects the two places on the table and raises an eyebrow. "Two portions, two chairs. Seems a waste not to share."
+          <</if>>
+        <<case 'Adrian'>>
+          Adrian sets two plates down. “You cooked, so I’ll wash up. If you see me heading for the sofa, trip me.”
+        <<case 'Avery'>>
+          <<if _meal_returned>>
+            Avery folds <<nnpc_his 'Avery'>> hands beside the table setting. "You've returned. Please, take your seat while the food is still warm."
+          <<elseif C.npc.Avery.love gte 50>>
+            Avery pulls out the chair beside <<nnpc_his 'Avery'>> own with practiced grace. "Come sit with me. I'd much rather share dinner than eat in silence."
+          <<else>>
+            Avery adjusts the cutlery beside both plates to an exact line. "Dinner looks ready. Shall we sit down together?"
+          <</if>>
+      <</switch>>
+    <<option 'CN'>>
+      <<switch _meal_companion>>
+        <<case 'Robin'>>
+          <<if _meal_returned>>
+            罗宾从桌边抬起头。“忙完了就过来坐吧。东西还没全收起来。”
+          <<elseif C.npc.Robin.trauma gte 40>>
+            罗宾跟到桌边，停在椅背后。“你在这里吃吗？”<<nnpc_he 'Robin'>>看了看另一个位置。“我可以留下。”
+          <<elseif C.npc.Robin.trauma gte 20>>
+            罗宾把叉子放在第二只盘子旁。走廊里传来的响动让<<nnpc_him 'Robin'>>停了一下。“你会陪我吃吗？”
+          <<elseif C.npc.Robin.dom gte 40>>
+            罗宾拿来餐具。“这些我来摆，你端吃的好吗？”<<nnpc_he 'Robin'>>拉开椅子，等着看你是否也要坐下。
+          <<else>>
+            罗宾数出两把叉子，又看向你。“一起吃吗？”<<nnpc_he 'Robin'>>笑了笑。“我来摆桌子。”
+          <</if>>
+        <<case 'Whitney'>>
+          <<if _meal_returned>>
+            惠特尼靠在椅背上啧了一声。“磨蹭够了吧。快坐下，再不吃我连你的那份也吃了。”
+          <<elseif C.npc.Whitney.dom gte 15>>
+            惠特尼啪地把两把叉子丢在桌上，用脚勾出旁边的椅子。“坐下。我可不想像个傻子一样一个人吃。”
+          <<else>>
+            惠特尼靠在料理台边瞥了眼餐盘。“做的是两份吧？赶紧坐下，别等凉了。”
+          <</if>>
+        <<case 'Kylar'>>
+          <<if _meal_returned>>
+            凯拉尔连忙从桌边抬起头，手指攥着袖口。“你、你回来了。椅子我还给你留在这里。”
+          <<elseif C.npc.Kylar.rage gte 50>>
+            凯拉尔站在第二把椅子旁，目光紧盯着你。“你会留在这里陪我吃的，对吧？没必要再去别的地方。”
+          <<else>>
+            凯拉尔安静地把两只餐盘并排摆上桌。“我……我可以帮忙端剩下的，要是你想一起吃的话。”
+          <</if>>
+        <<case 'Sydney'>>
+          <<if _meal_returned>>
+            悉尼夹好书签，朝你笑了笑。“忙完了吗？我一直把旁边的位子给你空着呢。”
+          <<elseif _sydneyStatus.includes('corrupt')>>
+            悉尼单手托着下巴，隔着桌子望向你。“还要让我继续等吗，还是一起吃顿饭？”
+          <<else>>
+            悉尼把两只盘子旁的餐巾整整齐齐叠好。“闻起来真香。要不要一起坐下来吃？”
+          <</if>>
+        <<case 'Mason'>>
+          <<if _meal_returned>>
+            梅森从水池边抬起头，拿毛巾擦干手。“事情忙完了？现在坐下来吃也还来得及。”
+          <<elseif C.npc.Mason.love gte 40>>
+            梅森走过来帮忙清出一块桌面，耳根泛红。“我去倒水。你准备好了就过来坐。”
+          <<else>>
+            梅森把两只碗放到台边。“看着够我们两个人吃。要不要坐下来一起吃？”
+          <</if>>
+        <<case 'Wren'>>
+          <<if _meal_returned>>
+            伦恩隔着杯沿抬眼看你，嘴角带着一丝笑意。“改主意了？正好，对面那把椅子都快显得冷清了。”
+          <<elseif C.npc.Wren.love gte 50>>
+            伦恩用指尖轻叩两下桌面，示意你坐到身边来。“歇会儿吧。趁夜色还没深，一起吃顿饭。”
+          <<else>>
+            伦恩扫了眼桌上的两副餐具，挑了挑眉。“两份餐点，两把椅子。不一起吃倒显得浪费了。”
+          <</if>>
+        <<case 'Adrian'>>
+          阿德里安摆好两只盘子。“你做饭，我洗碗。等会儿我要是往沙发那边走，记得绊我一脚。”
+        <<case 'Avery'>>
+          <<if _meal_returned>>
+            艾弗里将双手交叠放在餐桌旁。“回来了。请坐吧，趁热吃才好。”
+          <<elseif C.npc.Avery.love gte 50>>
+            艾弗里从容地拉开身旁的椅子。“过来坐吧。比起一个人安静用餐，我更想和你一起吃。”
+          <<else>>
+            艾弗里把两只盘子旁的餐具摆得一丝不苟。“晚饭差不多好了。我们一起入座吧？”
+          <</if>>
+      <</switch>>
+  <</language>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-meal-decline'>>
+  <<set _meal_estate to maplebirch.get('Finance').realEstate>>
+  <<if ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes($Finance.real_estate.room_companion) and _meal_estate.life.ready('meal')
+      and Object.keys(setup.foodstuff).some(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.some(tag => ['drink', 'tainted'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
+    <<deadwood-reblooms-home-meal-memory 'leave'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-actions'>>
+  <<set _profile to _args[0], _estate to maplebirch.get('Finance').realEstate, _home to _estate.current?.id, _source to $passage>>
+  <<if !_home or !_profile or !_estate.life.available>><<exit>><</if>>
+  <<set _id to _profile.id>>
+  <<set _daily_label to ['rain', 'snow'].includes(Weather.precipitation) ? ['Watch the weather together', '一起看着窗外歇会儿'] : (Time.hour gte 20 or Time.hour lt 6) ? ['Wind down together', '睡前靠在一起待会儿'] : ['Spend a quiet moment together', '一起清闲待一会儿']>>
+  <<set _labels to {
+    daily: _daily_label,
+    kiss: ['Steal a kiss by the doorway', '在门边亲一下'],
+    stash: ['Check the drawer Wren uses', '看看伦恩用的抽屉'],
+    tease: ['Tease them', '逗逗对方'],
+    expose: ['Walk past them barely dressed', '衣衫不整地从对方身边经过']
+  }>>
+  <<for _action range Object.keys(_labels)>>
+    <<if !_estate.residents.canAct(_id, _action)>><<continue>><</if>>
+    <<set _minutes to _estate.residents.minutes[_action]>>
+    <<capture _id _action _home _source _minutes>>
+      <<switch _action>>
+        <<case 'daily'>><<socialiseicon>>
+        <<case 'stash'>><<icon 'wren/key-drawer.png'>>
+        <<case 'kiss'>><<loveicon 'kiss'>>
+        <<default>><<loveicon>>
+      <</switch>>
+      <<linkreplace `lanSwitch(_labels[_action]) + ' ' + printTime(_minutes, true)`>>
+        <<set _estate to maplebirch.get('Finance').realEstate>>
+        <<if $passage is _source and _estate.residents.act(_id, _action, _home)>>
+          <<pass _minutes>>
+          <<if $nextPassage or $nextPassageCheck>>
+            <<goto _source>>
+          <<elseif $passage is _source and _estate.current?.id is _home and _estate.life.available and _estate.residents.here(_id)>>
+            <<deadwood-reblooms-home-action _id _action>>
+            <<run updateMoment()>>
+          <</if>>
+        <</if>>
+      <</linkreplace>>
+      <<switch _action>>
+        <<case 'kiss'>><<NPCVirginityWarning _id 'kiss'>><<promiscuityLabel 2>>
+        <<case 'tease'>><<promiscuityLabel 3>>
+        <<case 'expose'>><<exhibitionismLabel 3>>
+      <</switch>><br>
+    <</capture>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-action'>>
+  <<set _resident_id to _args[0], _action to _args[1], _estate to maplebirch.get('Finance').realEstate>>
+  <<if _resident_id is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+  <<switch _action>>
+    <<case 'daily'>>
+      <<run _estate.residents.bond(_resident_id)>><<npcincr _resident_id love 1>><<stress -4>>
+      <<if _resident_id is 'Kylar'>><<npcincr Kylar rage -2>><</if>>
+      <<set _company to _estate.household.home.some(resident => resident.id !== _resident_id)>>
+      <<set _lines to (_estate.residents.config.town[_resident_id] ?? _estate.residents.config.rural[_resident_id]).activity.moments>>
+      <<set _line to _lines[(Time.days + _resident_id.charCodeAt(0)) % _lines.length]>>
+      <<= lanSwitch(_line.EN, _line.CN)>><<glove _resident_id>><<lstress>>
+    <<case 'kiss'>>
+      <<promiscuityMessage 2>><<npcincr _resident_id love 1>><<npcincr _resident_id lust 2>><<arousal 200>><<takeKissVirginity _resident_id 'loveInterest'>>
+      <<language>>
+        <<option 'EN'>>
+          You catch <<nnpc_him _resident_id>> near the doorway where no one else is looking and pull <<nnpc_him _resident_id>> into a quick, warm kiss. <<if ['Robin', 'Sydney', 'Mason'].includes(_resident_id)>><<nnpc_He _resident_id>> flushes brightly, glancing down the hall before smiling back softly.<<elseif ['Whitney', 'Wren'].includes(_resident_id)>><<nnpc_He _resident_id>> smirks against your mouth and hooks a finger in your collar to hold you a beat longer.<<else>><<nnpc_He _resident_id>> pauses in quiet surprise, then answers your kiss before stepping back.<</if>>
+        <<option 'CN'>>
+          趁着门边没人留意，你拉住<<nnpc_him _resident_id>>偏头亲了上去。<<if ['Robin', 'Sydney', 'Mason'].includes(_resident_id)>><<nnpc_he _resident_id>>耳根一下子泛红，飞快往走廊看了一眼才温柔地笑起来。<<elseif ['Whitney', 'Wren'].includes(_resident_id)>><<nnpc_he _resident_id>>贴着你的唇低笑一声，顺势勾住你的领口多留了半拍。<<else>><<nnpc_he _resident_id>>略微一怔，随即静静回吻过来才松开。<</if>>
+      <</language>><<glove _resident_id>><<glust _resident_id>><<garousal>>
+    <<case 'stash'>>
+      <<set _cash to maplebirch.get('Romance').wren.stash>>
+      <<money _cash>>
+      <<language>>
+        <<option 'EN'>>
+          There's an envelope under the spare key with <span class='gold'><<printmoney _cash>></span> inside. Wren's written on the back. <i>“Take what you need. Shut the drawer.”</i>
+        <<option 'CN'>>
+          备用钥匙底下压着个信封，里面有<span class='gold'><<printmoney _cash>></span>。伦恩在背面留了一行字。<i>“用多少拿多少。记得把抽屉合上。”</i>
+      <</language>>
+    <<case 'tease' 'expose'>>
+      <<if _action is 'tease'>><<promiscuityMessage 3>><<else>><<exhibitionismMessage 3>><</if>>
+      <<npcincr _resident_id lust 3>><<arousal 350>>
+      <<set _line to (_estate.residents.config.town[_resident_id] ?? _estate.residents.config.rural[_resident_id])?.activity[_action]>>
+      <<if _line>><<lanSwitch _line>><</if>><<glust _resident_id>><<garousal>>
+      <<if _estate.current and _estate.canIntimate(_resident_id, _estate.current.id, 'bedroom') and hasSexStat('promiscuity', 3)>>
+        <br><<bedicon>><<lanLink ['Pull them into the bedroom for intimacy (0:01)', '顺势把人拉回卧室亲密 (0:01)'] 'Deadwood Reblooms Property Intimacy'>><<run _estate.requestIntimacy(_resident_id, 'bedroom')>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 3>><<kissvirginitywarning>><<NPCVirginityWarning _resident_id 'kiss'>>
+      <</if>>
+  <</switch>><br>
+<</widget>>

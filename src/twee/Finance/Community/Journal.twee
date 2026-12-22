@@ -1,0 +1,41 @@
+:: Deadwood Reblooms Finance Community Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-community-journal'>>
+  <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
+  <<for _deadwood_reblooms_project range _deadwood_reblooms_gifts.projects>>
+    <<if !_deadwood_reblooms_project.donated>><<continue>><</if>>
+    <<set _deadwood_reblooms_fund to _deadwood_reblooms_project.id, _deadwood_reblooms_delivery to _deadwood_reblooms_gifts.delivery(_deadwood_reblooms_fund)>>
+    <li><span class='gold'><<= maplebirch.t(_deadwood_reblooms_project.name)>></span> ·
+      <<if !_deadwood_reblooms_project.funded>>
+        <<lanSwitch 'Still needed: ' '还差'>><<deadwood-reblooms-finance-money `_deadwood_reblooms_project.goal - _deadwood_reblooms_project.donated`>>
+      <<elseif !_deadwood_reblooms_gifts.ready(_deadwood_reblooms_fund)>>
+        <<lanSwitch 'Delivery due ' '预计送达时间为'>>
+        <<set _deadwood_reblooms_due to new DateTime(_deadwood_reblooms_gifts.due(_deadwood_reblooms_fund))>>
+        <span class='blue'><<deadwood-reblooms-date _deadwood_reblooms_due>> <<ampm _deadwood_reblooms_due.hour _deadwood_reblooms_due.minute>></span>
+      <<else>>
+        <<switch _deadwood_reblooms_fund>>
+          <<case 'school'>>
+            <<if !_deadwood_reblooms_delivery.classroom>>
+              <<lanSwitch 'Sirris has the microscope for science class.' '科学课上能用到西里斯领来的显微镜了。'>>
+            <<elseif !_deadwood_reblooms_delivery.classroom_note>>
+              <<lanSwitch 'Sydney is working on a drawing of the slide in the school library.' '悉尼在学校图书馆画那张玻片上的东西。'>>
+            <<else>><<lanSwitch 'The drawing is in the library.' '画好的图留在了图书馆。'>><</if>>
+          <<case 'hospital'>><<lanSwitch 'The ward has its new monitors.' '病房用上了新监护仪。'>>
+          <<case 'orphanage'>><<lanSwitch 'The new towels are in the bathroom.' '新毛巾已经送到浴室。'>>
+          <<case 'temple'>><<lanSwitch 'The soup kitchen has the supplies.' '施粥所收到物资了。'>>
+        <</switch>>
+      <</if>>
+      <<if _deadwood_reblooms_gifts.sponsor(_deadwood_reblooms_fund)>>
+        <<switch _deadwood_reblooms_fund>>
+          <<case 'school'>>
+            <<lanSwitch ' I can practise after school in the library.' '放学后可以去图书馆练习。'>>
+            <<if !_deadwood_reblooms_delivery.favour_used>><<lanSwitch ' Leighton might overlook a minor detention.' '小过错，礼顿或许肯免一次留堂。'>><</if>>
+          <<case 'hospital'>><<lanSwitch ' Treatment costs less. I can ask the nurse for a cold pack.' '治疗有折扣，还可以去找护士冷敷。'>>
+          <<case 'temple'>><<lanSwitch ' I can ask Jordan for a quiet room. River serves supper in the evening.' '可以找约旦借间静室，傍晚去施粥所帮瑞沃打汤。'>>
+          <<case 'orphanage'>><<if !_deadwood_reblooms_delivery.rent_used and !maplebirch.get('Finance').orphanage.pcFree and !$Romance?.robin?.bailey_defeated>><<lanSwitch ' Bailey might let me pay a week late, just once.' '早上去找贝利，房租能宽限一周，只有一次。'>><</if>>
+        <</switch>>
+        <<if _deadwood_reblooms_delivery.followed>><<lanSwitch ' My factory can now supply them.' '往后可以由我的工厂供货。'>><</if>>
+      <</if>>
+    </li>
+  <</for>>
+<</widget>>

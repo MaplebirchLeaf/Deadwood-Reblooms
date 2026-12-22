@@ -1,0 +1,143 @@
+import { earn } from '../Achievements';
+import { donations as rules } from '../Rules';
+import Debug from '../../DeadwoodReblooms/Debug';
+import type Finance from '../../Finance';
+import DonationAid, { type AidFund, type AidState } from './Aid';
+import SchoolDonations, { type SchoolDonationState } from './School';
+
+export type Fund = 'orphanage' | 'hospital' | 'school' | 'temple';
+
+const { projects, reputation } = rules;
+const funds = Object.keys(projects) as Fund[];
+
+export interface DonationsState {
+  total: Record<Fund, number>;
+  named: Record<Fund, number>;
+  receipts: { fund: Fund; amount: number; anonymous: boolean; day: number }[];
+  school: SchoolDonationState;
+  aid: Record<AidFund, AidState>;
+}
+
+export default class Donations {
+  public readonly rules = rules;
+  public readonly school = new SchoolDonations(this);
+  public readonly aid = new DonationAid(this);
+
+  public constructor(public readonly finance: Finance) {}
+
+  public get state(): DonationsState {
+    return V.Finance.donations;
+  }
+
+  public get week(): number {
+    return Math.floor((new DateTime(Time.year, Time.month, Time.monthDay).timeStamp / 86400 - Time.weekDay + 1) / 7);
+  }
+
+  public get available(): boolean {
+    return (
+      Time.hour >= rules.desk.opens &&
+      Time.hour < rules.desk.closes &&
+      !Time.isWeekEnd() &&
+      V.combat !== 1 &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.possessed &&
+      V.exposed <= 0 &&
+      V.stress < V.stressmax &&
+      (V.location !== 'townhall' || this.finance.politics.civicOpen)
+    );
+  }
+
+  public get onSite(): boolean {
+    return this.testing || (!V.combat && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.replayScene && !V.statFreeze && !V.frozenValues);
+  }
+
+  public get testing(): boolean {
+    return Debug.testing('Donations');
+  }
+
+  public delivery(fund: Fund) {
+    return fund === 'school' ? this.state.school : this.state.aid[fund];
+  }
+
+  public eligible(fund: Fund): boolean {
+    return this.state.named[fund] >= rules.named_minimum;
+  }
+
+  public due(fund: Fund): number | null {
+    const { ordered_at } = this.delivery(fund);
+    return ordered_at === null ? null : ordered_at + projects[fund].days * TimeConstants.secondsPerDay;
+  }
+
+  public ready(fund: Fund): boolean {
+    const due = this.due(fund);
+    return due !== null && Time.date.timeStamp >= due;
+  }
+
+  public sponsor(fund: Fund): boolean {
+    return this.ready(fund) && this.eligible(fund);
+  }
+
+  public get projects() {
+    return funds.map(id => {
+      const name = `deadwood-reblooms:donations:${id}`;
+      const donated = this.state.total[id];
+      return { id, name, project: `${name}:project`, ...projects[id], donated, funded: donated >= projects[id].goal };
+    });
+  }
+
+  public pending(fund: Fund): boolean {
+    return this.ready(fund) && !this.delivery(fund).followed;
+  }
+
+  public follow(fund: Fund): boolean {
+    if (!this.pending(fund) || (!this.testing && (V.replayScene || V.statFreeze || V.frozenValues))) return false;
+    this.delivery(fund).followed = true;
+    if (this.eligible(fund) && !this.testing) {
+      this.finance.recognition.award('good', `donation-${fund}-help`, reputation.help, 0);
+      this.finance.recognition.award('social', `donation-${fund}-followed`, reputation.followed, 0);
+    }
+    return true;
+  }
+
+  public customer(name: string): string {
+    return this.finance.core.t(funds.includes(name as Fund) ? `deadwood-reblooms:donations:${name}` : `deadwood-reblooms:finance:security:${name}`);
+  }
+
+  public get customers(): Fund[] {
+    return funds.filter(fund => this.eligible(fund) && this.delivery(fund).followed);
+  }
+
+  public donate(fund: Fund, pounds: number, anonymous: boolean): boolean {
+    const amount = Math.round(pounds * 100);
+    if (!this.available || !funds.includes(fund) || !Number.isSafeInteger(amount) || amount <= 0 || typeof anonymous !== 'boolean') return false;
+    const before = this.state.total[fund];
+    if (!Number.isSafeInteger(before + amount) || !this.pay(amount)) return false;
+    const { goal } = projects[fund];
+    this.state.total[fund] += amount;
+    if (before < goal && this.state.total[fund] >= goal) {
+      this.delivery(fund).ordered_at = Time.date.timeStamp;
+      if ((fund === 'hospital' || fund === 'orphanage') && this.state.total.hospital >= projects.hospital.goal && this.state.total.orphanage >= projects.orphanage.goal)
+        earn(this.finance.core, 'Deadwood Reblooms Deep Pockets');
+    }
+    if (!anonymous) {
+      const tiers = (paid: number) => Math.floor(Math.min(paid, goal) / reputation.step);
+      const previous = tiers(this.state.named[fund]);
+      this.state.named[fund] += amount;
+      const earned = tiers(this.state.named[fund]) - previous;
+      if (earned) this.finance.recognition.award('good', `donation-${fund}-named`, earned * reputation.points, 0);
+    }
+    this.state.receipts.push({ fund, amount, anonymous, day: Math.floor(Time.days) });
+    this.state.receipts = this.state.receipts.slice(-4);
+    return true;
+  }
+
+  private pay(amount: number): boolean {
+    const cash = Math.min(V.money, amount);
+    const bank = amount - cash;
+    if (bank > 0 && this.finance.payFromBankPennies(bank) !== 'ok') return false;
+    V.money -= cash;
+    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-amount} 'deadwoodRebloomsDonation' \`{recordOnly: true}\`>>`);
+    return true;
+  }
+}

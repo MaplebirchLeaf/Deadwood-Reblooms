@@ -1,0 +1,552 @@
+:: Deadwood Reblooms Real Estate Widgets [widget]
+<<widget 'deadwood-reblooms-property-management'>>
+  <<set $_estate to maplebirch.get('Finance').realEstate>>
+  <<set $_management to $_estate.managementFor(_args[0])>>
+  <<if $_management.managed or ($_estate.rental.manager and !$_estate.isFrozen(_args[0]) and $_management.auction_day is null)>>
+    <<set $_managed_id to _args[0]>>
+    <<capture $_managed_id>>
+      <<icon 'property/management.png'>>
+      <<lanLink `$_management.managed ? ['Cancel property management', '取消物业管理'] : ['Arrange property management', '委托物业管理']`>>
+        <<run maplebirch.get('Finance').realEstate.rental.manage($_managed_id, !maplebirch.get('Finance').realEstate.managementFor($_managed_id).managed)>>
+        <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+  <<if $_management.managed>>
+    <<if $_estate.rental.manager>><span class='gold'><<print $_estate.rental.manager.name>></span><<lanSwitch ' manages this property.' '负责管理这处房产。'>><br>
+    <<else>><span class='red'><<lanSwitch 'No property manager is available. Work is suspended.' '没有在职管理员，物业管理工作暂停。'>></span><br><</if>>
+    <<capture $_estate>><<language>>
+      <<option 'EN'>>
+        The agent charges <span class='gold'><<= ($_estate.rental.terms.management_fee_rate * 100).toFixed(0)>>% of the assessed weekly rent</span>, at least <<printmoney $_estate.rental.terms.management_minimum_pennies>>. Repairs are billed separately. They follow up late rent, arrange leak repairs and restore the house when condition falls to <<= $_estate.rental.terms.repair_condition>>. They cannot spend money you do not have.
+      <<option 'CN'>>
+        物业管理员每周收取<span class='gold'>当时应收周租金的 <<= ($_estate.rental.terms.management_fee_rate * 100).toFixed(0)>>%</span>，至少<<printmoney $_estate.rental.terms.management_minimum_pennies>>，维修费用另计。物业管理员会催收迟付租金、修补漏水，并在房况降至 <<= $_estate.rental.terms.repair_condition>> 时安排修缮。银行余额不足时，相应工作暂停。
+    <</language>><</capture>><br>
+    <<if $_management.management_report>>
+      <<set $_report to $_management.management_report>>
+      <<lanSwitch 'Last statement: ' '上次物业管理账单：'>><<deadwood-reblooms-finance-date $_report.day 'date'>> · <<lanSwitch 'Fee / repairs / recovered rent: ' '服务费／维修／追回租金：'>><<printmoney $_report.fee>> / <<printmoney $_report.repairs>> / <<printmoney $_report.recovered>><br>
+      <<if $_report.blocked>><span class='red'><<lanSwitch 'Some work could not be completed. Check staffing, your debit card and bank balance.' '部分物业管理工作未能完成，请检查雇佣合同、借记卡与银行余额。'>></span><br><</if>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 离开住宅时沿用原版街道图标。 -->
+<<widget 'deadwood-reblooms-property-street-icon'>>
+  <<switch _args[0]>>
+    <<case 'domus'>><<domusicon>>
+    <<case 'barb'>><<barbicon>>
+    <<case 'high'>><<highicon>>
+    <<case 'cliff'>><<clifficon>>
+    <<case 'danube'>><<danubeicon>>
+    <<case 'penthouse'>><<elkicon>>
+    <<case 'sluice'>><<icon 'property/sluice-wheel.png'>>
+    <<case 'lakeside'>><<icon 'property/lakeside-jetty.png'>>
+  <</switch>>
+<</widget>>
+
+<!-- 住宅入口与房源列表使用专用建筑图标，离开时仍使用街道图标。 -->
+<<widget 'deadwood-reblooms-property-icon'>>
+  <<if maplebirch.get('Finance').realEstate.config(_args[0])>><<icon `'property/home-' + _args[0] + '.png'`>><<else>><<homeicon>><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-outdoor-icon'>>
+  <<switch _args[0]>>
+    <<case 'domus' 'danube' 'penthouse'>><<gardenicon>>
+    <<case 'barb'>><<icon 'property/barb-balcony.png'>>
+    <<case 'high'>><<icon 'property/high-roof-terrace.png'>>
+    <<case 'cliff'>><<icon 'property/cliff-sea-balcony.png'>>
+    <<case 'sluice'>><<icon 'property/sluice-wheel.png'>>
+    <<case 'lakeside'>><<icon 'property/lakeside-jetty.png'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-street'>>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
+  <<set _property to _args[0] ? _estate.config(_args[0]) : _estate.properties.find(item => item.street === $passage)>>
+  <<if _property and _estate.canVisit(_property.id)>>
+    <<deadwood-reblooms-property-icon _property.id>><<lanLink [_property.entry_label.EN, _property.entry_label.CN] 'Deadwood Reblooms Property Home'>><<run maplebirch.get("Finance").realEstate.visit(_property.id)>><<pass 2>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-furnishings-link'>>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
+  <<if $exposed lte 0 and Time.dayState isnot 'night' and Time.hour isnot 21 and $stress lt $stressmax
+    and _estate.properties.some(property => _estate.owns(property.id) and !_estate.restoring(property.id))>>
+    <<furnitureicon 'catalogue'>><<lanLink ['Shop for furniture for your homes', '为自住房选购家具'] 'Deadwood Reblooms Property Furnishings'>><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+<!-- 邀请和分开居住都从与 NPC 面对面交谈的原版 Passage 进入。 -->
+<<widget 'deadwood-reblooms-property-invitation-menu'>>
+  <<set $_invite_menu to {
+    'Whitney Home Enter': 'Whitney',
+    'Kylar Library': 'Kylar',
+    'Kylar Courtyard': 'Kylar',
+    'Kylar Park': 'Kylar',
+    'Temple Sydney': 'Sydney',
+    'Library Rental Counter': 'Sydney'
+  }[$passage]>>
+  <<if $_invite_menu and maplebirch.get('Finance') and $Finance>>
+    <<deadwood-reblooms-property-invitation-link $_invite_menu>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-invitation-link'>>
+  <<set $_invite_name to _args[0]>>
+  <<set $_invite_from to _args[1] or $passage>>
+  <<set _invite_estate to maplebirch.get('Finance').realEstate>>
+  <<if C.npc[$_invite_name]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_invite_name].state)>><<exit>><</if>>
+  <<if ['Orphanage Bedroom', 'Robin Room', 'Whitney Home Enter', 'Kylar Library', 'Kylar Courtyard', 'Kylar Park', 'Temple Sydney', 'Library Rental Counter'].includes($passage)>>
+    <<deadwood-reblooms-banquet-followup $_invite_name>>
+  <</if>>
+  <!-- 是否能当面邀请由原版日程决定，关闭立绘后也照常显示。 -->
+  <<if $_invite_name is 'Sydney' and ['Library Rental Counter', 'Science Lesson'].includes($passage)>>
+    <<silently>><<sydneySchedule>><</silently>>
+  <</if>>
+  <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
+  <<if _invite_estate.residents.partner($_invite_name)
+    and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
+    and ($_invite_name isnot 'Wren' or maplebirch.get('Romance')?.wren.atBar isnot false)
+    and _invite_estate.properties.some(property => _invite_estate.residents.allows(property.id, $_invite_name) || _invite_estate.residents.members(property.id).includes($_invite_name))
+    and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
+    and ($passage isnot 'Maths Lesson' or ($schoolstate is 'second' and $whitneymaths is 'seat'
+      and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
+    and ($passage isnot 'English Lesson' or ($schoolstate is 'third' and $kylarenglishstate is 'active'
+      and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
+    and ($passage isnot 'Science Lesson' or ($schoolstate is 'first' and $sydneyScience is 1
+      and _sydney_location is 'science'
+      and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)
+      and !($schooleventtimer is 14 and [1, 2, 3].includes($schoolevent))
+      and !($stress gte $stressmax and isPregnancyEnding())))
+    and ($passage isnot 'History Lesson' or ($schoolstate is 'fourth' and $robin.school.historyClassStatus is 'nextToPc'
+      and Time.minute lt 59 and (Time.weekDay isnot 6 or Time.minute lt 37)))
+    and ($passage isnot 'History Classroom' or ($schoolstate is 'lunch' and $robin.school.historyClassStatus is 'nextToPc'))
+    and ($passage isnot 'English Classroom' or ($schoolstate is 'afternoon' and $englishPlay is 'ongoing' and !$englishPlayLate
+      and ($_invite_name is 'Sydney' or (getKylarLocation().area is 'english' and ['rehearsal', 'dual_rehearsal'].includes(getKylarLocation().state)))))>>
+    <<capture $_invite_name $_invite_from>>
+      <<loveicon>><<lanLink ['Talk about living together', '谈谈同住的事'] 'Deadwood Reblooms Property Invitation'>>
+        <<set $Finance.real_estate.invitation to {name: $_invite_name, origin: $_invite_from}>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-invitation'>>
+  <<set $_invite_name to _args[0]>>
+  <<set $_invite_return to _args[1]>>
+  <<set $_invite_passage to $passage>>
+  <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
+  <<set _invite_estate to maplebirch.get('Finance').realEstate, _invite_residents to _invite_estate.residents>>
+  <<set $_invite_profile to _invite_residents.config.town[$_invite_name]>>
+  <<set $_invite_message to $Finance.real_estate.household_message, $Finance.real_estate.household_message to null>>
+  <<if $_invite_message && $_invite_message.name is $_invite_name>>
+    <<switch $_invite_message.result>>
+      <<case 'joined'>>
+        <span class='green'><<if $_invite_name is 'Wren' and $_invite_message.property is 'sluice'>>
+          <<lanSwitch '“The old house by the sluice? I know the way. Don’t wait up.” Wren closes a hand over the key. A moment later the hand is empty.' '“水闸边上那栋？路我认得。晚上别等我。”伦恩合手扣住钥匙，再摊开手掌时，钥匙已经不见了。'>>
+        <<else>><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>><</if>></span><br><br>
+        <<set $_joined_home to _invite_residents.address($_invite_name)>>
+        <<if $_joined_home>>
+          <<set $_other_residents to _invite_residents.town($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
+          <<if $_other_residents.length gt 0>>
+            <<language>>
+              <<option 'EN'>>
+                You explain who else lives there and show which room is available. Living under the same roof does not mean sharing a bed or entering someone else's room without asking.
+              <<option 'CN'>>
+                你说明还有谁住在这里，以及哪间房可以使用。同住不等于同床，进别人的房间之前，也要先问一声。
+            <</language>><br><br>
+            <<switch $_invite_name>>
+              <<case 'Robin'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Robin asks whether there will still be somewhere to sit with you alone. You point out the guest room and promise to knock.
+                  <<option 'CN'>>
+                    罗宾问，还能不能找个地方单独和你坐一会儿。你指出客房的位置，答应进门前会敲门。
+                <</language>><br>
+              <<case 'Whitney'>>
+                <<language>>
+                  <<option 'EN'>>
+                    "Keep them out of my things," Whitney says. Whitney checks the room before putting the key away.
+                  <<option 'CN'>>
+                    惠特尼问清房间在哪儿，才把钥匙揣进兜里。“别让人乱翻我的东西。”
+                <</language>><br>
+              <<case 'Kylar'>>
+                <<capture $_other_residents>><<language>>
+                  <<option 'EN'>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>Kylar slips the key into a pocket. "I know which room is mine. You showed me." <<nnpc_He 'Kylar'>> smiles at you, then checks that the key is still there.<<else>>Kylar's smile falters at the other name. "I thought this was for us." You go over the rooms again. Kylar listens, still holding the key.<</if>>
+                  <<option 'CN'>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>凯拉尔把钥匙收进口袋。“我知道住哪间。你给我看过了。”<<nnpc_He 'Kylar'>>朝你笑了，又确认了一下钥匙还在。<<else>>听到另一个名字，凯拉尔的笑容僵了一下。“我以为这是给我们的。”你又说了一遍房间的安排。凯拉尔听着，仍把钥匙攥在手里。<</if>>
+                <</language>><</capture>><br>
+              <<case 'Sydney'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Sydney asks about privacy and the early morning routine. "Please tell me before changing the arrangement," Sydney says, looking at you rather than the spare key.
+                  <<option 'CN'>>
+                    悉尼问起私人空间和清晨的作息。“以后要改安排，先告诉我，好吗？”悉尼看着你，没有去看那把备用钥匙。
+                <</language>><br>
+              <<case 'Mason'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Mason nods when you point out the spare room. "I'll keep my swimming gear out of the way. Just tell me if the early hours bother anyone."
+                  <<option 'CN'>>
+                    你指出客房的位置时，梅森点了点头。“我会把游泳装备收好，不碍事的。要是早晚进出吵到谁，记得跟我说。”
+                <</language>><br>
+              <<case 'Wren'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Wren glances down the hall and nods once. "Fair enough. Keep their doors shut and I'll keep mine."
+                  <<option 'CN'>>
+                    伦恩朝走廊那头看了一眼，点点头。“行。各管各的门，互不打扰。”
+                <</language>><br>
+              <<case 'Avery'>>
+                <<language>>
+                  <<option 'EN'>>
+                    Avery listens without interrupting, then checks the lock on the guest-room door. "See that they respect the arrangement, and there won't be an issue."
+                  <<option 'CN'>>
+                    艾弗里静静听完，伸手试了试客房的门锁。“只要他们懂得分寸，我这边不会有问题。”
+                <</language>><br>
+            <</switch>><br>
+          <</if>>
+        <</if>>
+      <<case 'full'>><span class='red'><<lanSwitch 'There is no room for another person to live there.' '那处房子住不下更多人了。'>></span><br><br>
+      <<case 'bed'>><span class='red'><<language>>
+        <<option 'EN'>>
+          You need a double bed before you can live together there.
+        <<option 'CN'>>
+          你们需要一张双人床，才能住在一起。
+      <</language>></span><br><br>
+      <<case 'conflict'>>
+        <<set $_refused_pair to [..._invite_residents.town($_invite_message.property).map(profile => profile.id), $_invite_name]>>
+        <<set $_other_name to $_refused_pair.find(name => name !== $_invite_name) ?? ''>>
+        <<if $_refused_pair.includes('Kylar') and $_refused_pair.includes('Sydney')>>
+          <<capture $_invite_name>><<language>>
+            <<option 'EN'>>
+              <<if !($syndromekylar gte 1) or C.npc.Kylar.rage gte 60>>
+                <<if $_invite_name is 'Kylar'>>Kylar shakes <<nnpc_his 'Kylar'>> head. "I thought we were going to live together. You and me."<<else>>"You should ask Kylar first," Sydney says. "I don't think this is what <<nnpc_he 'Kylar'>> had in mind."<</if>> You put the spare key away.
+              <<else>>
+                You have not settled the arrangement with both of them yet. You leave the spare key where it is.
+              <</if>>
+            <<option 'CN'>>
+              <<if !($syndromekylar gte 1) or C.npc.Kylar.rage gte 60>>
+                <<if $_invite_name is 'Kylar'>>凯拉尔摇了摇头。“我以为是我们一起住。你和我。”<<else>>悉尼有些迟疑。“你还是先问问凯拉尔吧。我想，<<nnpc_he 'Kylar'>>原本不是这样打算的。”<</if>>你收起了备用钥匙。
+              <<else>>
+                这件事还没和两个人都谈妥。你没有把备用钥匙交出去。
+              <</if>>
+          <</language>><</capture>><br><br>
+        <<elseif $_invite_message.refused_by isnot $_invite_name>>
+          <<if $_invite_message.refused_by is 'Robin'>>
+            <<language>>
+              <<option 'EN'>>
+                You think of Robin returning home to find <<= $_invite_name>> there. You put the spare key away rather than offer Robin's home without agreement.
+              <<option 'CN'>>
+                你想到罗宾回家后发现<<= maplebirch.auto($_invite_name)>>也住在那里。你收起备用钥匙，没有替罗宾答应这项安排。
+            <</language>><br>
+          <<elseif $_invite_message.refused_by is 'Avery'>>
+            <<language>>
+              <<option 'EN'>>
+                Avery would never tolerate sharing a roof with <<= $_invite_name>>. You put the spare key away before making an offer Avery would reject out of hand.
+              <<option 'CN'>>
+                艾弗里绝不会同意和<<= maplebirch.auto($_invite_name)>>住在一个屋檐下。你收起备用钥匙，没提这桩肯定会被一口回绝的安排。
+            <</language>><br>
+          <<elseif $_invite_message.refused_by is 'Mason'>>
+            <<language>>
+              <<option 'EN'>>
+                You picture Mason coming home after a long day to run into <<= $_invite_name>> in the hall. You put the spare key away.
+              <<option 'CN'>>
+                你想到梅森累了一天回来，还得在走廊里撞见<<= maplebirch.auto($_invite_name)>>，便把备用钥匙收了回去。
+            <</language>><br>
+          <<elseif C.npc.Kylar.rage gte 60>>
+            <<language>>
+              <<option 'EN'>>
+                You know how Kylar reacts when someone else gets close to you. You withdraw this offer rather than promise a shared address Kylar will refuse.
+              <<option 'CN'>>
+                你知道凯拉尔看见别人靠近你时会有什么反应。你收回这次提议，没有许下凯拉尔不会接受的共同住址。
+            <</language>><br>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                You cannot offer <<= $_invite_name>> a place in Kylar's home as though their hostility ended at the door. You put the spare key away.
+              <<option 'CN'>>
+                你没法把凯拉尔的住处也交给<<= maplebirch.auto($_invite_name)>>，装作两人的敌意到了门口就会消失。你收起备用钥匙。
+            <</language>><br>
+          <</if>>
+          <<if $_invite_name is 'Whitney'>>
+            <<language>>
+              <<option 'EN'>>
+                Whitney laughs through the nose. "So find me somewhere better." You leave the occupied house out of the offer.
+              <<option 'CN'>>
+                惠特尼从鼻子里笑了一声。“那就给我找个更好的。”你没有把已经有人住的房子重新提出。
+            <</language>><br><br>
+          <<elseif $_invite_name is 'Wren'>>
+            <<language>>
+              <<option 'EN'>>
+                Wren shrugs without much concern. "Too crowded there anyway. Find us somewhere quieter."
+              <<option 'CN'>>
+                伦恩耸了耸肩，倒也不太在意。“那儿本来也嫌挤。再找个清静点的吧。”
+            <</language>><br><br>
+          <</if>>
+        <<elseif $_invite_message.refused_by is 'Robin'>>
+          <<if C.npc.Robin.dom gte 80 and C.npc.Robin.trauma lt 20>>
+            <<language>>
+              <<option 'EN'>>
+                Robin puts the key down. "I'm not living with <<= $_other_name>>. Find somewhere else." The answer is directed at you, and Robin waits until you acknowledge it.
+              <<option 'CN'>>
+                罗宾把钥匙放下。“我不和<<= maplebirch.auto($_other_name)>>住。换个地方吧。”这句话是对你说的，罗宾等着你回应，没有让你略过。
+            <</language>><br><br>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Robin stops smiling when you mention who already lives there. "They'll be there too? Then I don't want to." You put the spare key away.
+              <<option 'CN'>>
+                听见那边已经住着的人，罗宾脸上的笑容消失了。“还要一起住？那我不想去。”你收起了备用钥匙。
+            <</language>><br><br>
+          <</if>>
+        <<elseif $_invite_message.refused_by is 'Kylar'>>
+          <<if C.npc.Kylar.rage gte 60>>
+            <<language>>
+              <<option 'EN'>>
+                Kylar grips the key until the knuckles whiten. "So this isn't just for us." You start to answer, but Kylar turns away and ends the conversation.
+              <<option 'CN'>>
+                凯拉尔攥着钥匙，指节渐渐发白。“所以，这里不只是给我们的。”你刚要回答，凯拉尔便转身离开，结束了这场谈话。
+            <</language>><br><br>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Kylar pulls back before taking the spare key. "No. Somewhere else." The suggestion of a separate room does not change the answer.
+              <<option 'CN'>>
+                凯拉尔在接过备用钥匙前退了一步。“不要。换个地方。”你提到还有单独的房间，也没有改变这个回答。
+            <</language>><br><br>
+          <</if>>
+        <<elseif $_invite_message.refused_by is 'Mason'>>
+          <<language>>
+            <<option 'EN'>>
+              Mason hesitates when you mention Whitney. "I'd rather not bring school trouble home with me. Let's look at another place."
+            <<option 'CN'>>
+              听见惠特尼的名字，梅森犹豫了一下。“我不想把学校里的麻烦带回家里。我们换一处看看吧。”
+          <</language>><br><br>
+        <<elseif $_invite_message.refused_by is 'Avery'>>
+          <<language>>
+            <<option 'EN'>>
+              Avery sets the key back down without hesitation. "I'm not sharing an address with them. Offer me somewhere else."
+            <<option 'CN'>>
+              艾弗里毫不犹豫地把钥匙放了回去。“我不会和那种人住在同一处。另找地方吧。”
+          <</language>><br><br>
+        <</if>>
+        <span class='red'><i><<language>>
+          <<option 'EN'>>
+            The shared arrangement was refused. You can offer a separate home.
+          <<option 'CN'>>
+            共同入住的安排被拒绝了，你可以另找一处住所。
+        <</language>></i></span><br><br>
+      <<case 'left'>><<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>><br><br>
+    <</switch>>
+  <</if>>
+  <<if !_invite_residents.partner($_invite_name)>>
+    <span class='blue'><i><<language>>
+      <<option 'EN'>>
+        You need to speak as lovers before making such a promise.
+      <<option 'CN'>>
+        你们还不是恋人，没法谈这件事。
+    <</language>></i></span><br><br>
+  <<else>>
+    <<if $_in_lesson>>
+      <<language>>
+        <<option 'EN'>>
+          You lean close and keep your voice low so the teacher cannot hear.
+        <<option 'CN'>>
+          你凑近对方，压低声音，免得被老师听见。
+      <</language>><br><br>
+    <</if>>
+    <<set $_current_home to _invite_residents.address($_invite_name, true)>>
+    <<if $_current_home>>
+      <<capture $_current_home $_invite_name>><<language>>
+        <<option 'EN'>>
+        You mention the keys to <<= $_current_home.name.EN>>. <<= $_invite_name>> already has one, tucked safely away.
+        <br><br>
+        <span class='blue'><i>You can ask <<= $_invite_name>> to live separately again, or offer a different home.</i></span>
+        <<option 'CN'>>
+        你提起<<= $_current_home.name.CN>>的钥匙。<<= maplebirch.auto($_invite_name)>>已经收好了一把。
+        <br><br>
+        <span class='blue'><i>你可以和<<= maplebirch.auto($_invite_name)>>商量重新分开住，或是搬去另一处房子。</i></span>
+      <</language>><</capture>><br><br>
+      <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
+      <<capture $_invite_name $_current_home _invite_residents>>
+        <<lanLink ['Discuss living separately', '商量分开居住'] $_invite_passage>>
+          <<run _invite_residents.leave($_invite_name, $_current_home.id)>>
+        <</lanLink>><br>
+      <</capture>>
+    <<else>>
+      <<switch $_invite_name>>
+        <<case 'Robin'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Robin whether they would like a key of their own, while still helping at the orphanage.
+            <<option 'CN'>>
+              你问罗宾，愿不愿意收下一把钥匙。白天还可以照常照顾孤儿院。
+          <</language>><br><br>
+        <<case 'Whitney'>>
+          <<language>>
+            <<option 'EN'>>
+              You suggest sharing a place. Whitney folds their arms, waiting for you to say where.
+            <<option 'CN'>>
+              你提出一起住。惠特尼抱起胳膊，等你说出住处。
+          <</language>><br><br>
+        <<case 'Kylar'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Kylar whether they would like somewhere to come home to with you.
+            <<option 'CN'>>
+              你问凯拉尔，愿不愿意和你一起有个回去的地方。
+          <</language>><br><br>
+        <<case 'Sydney'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Sydney whether they could come home to you after their temple duties.
+            <<option 'CN'>>
+              你问悉尼，忙完神殿的事后，愿不愿意回到你们共同的家。
+          <</language>><br><br>
+        <<case 'Mason'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Mason whether they would like a key to your place, somewhere warm to come back to after the lake.
+            <<option 'CN'>>
+              你问梅森，愿不愿意收下一把钥匙，游完泳后也有个暖和的地方回去。
+          <</language>><br><br>
+        <<case 'Wren'>>
+          <<language>>
+            <<option 'EN'>>
+              You offer Wren a spare key. “Where to?”
+            <<option 'CN'>>
+              你问伦恩要不要拿把备用钥匙。“哪儿的？”
+          <</language>><br><br>
+        <<case 'Adrian'>>
+          <<lanSwitch '“Let me see the place first. Can I walk to work? And which morning do the bins go out?” Adrian catches your eye. “Yes. Obviously yes. I’m trying to look as though I’ve thought it through.”' '“先带我去看看吧。走路上班远吗？星期几收垃圾？”见你望着自己，阿德里安笑了。“愿意，当然愿意。我总得装作认真考虑过吧。”'>><br><br>
+        <<case 'Avery'>>
+          <<language>>
+            <<option 'EN'>>
+              You ask Avery whether they would like a key to one of your town residences for when business keeps them late.
+            <<option 'CN'>>
+              你问艾弗里，愿不愿意收下一处城镇住宅的钥匙，忙完公事太晚时可以过来住。
+          <</language>><br><br>
+      <</switch>>
+    <</if>>
+    <<for $_invite_property range _invite_estate.properties>>
+      <<capture $_invite_property $_invite_name $_in_lesson _invite_residents>>
+        <<set _invite_offer to _invite_residents.offer($_invite_name, $_invite_property.id)>>
+        <<if _invite_offer>>
+          <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_invite_property.id $_invite_passage $_invite_return>><</if>>
+          <<if _invite_offer.result is 'full'>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'No room for another resident' '住不下更多人'>></span><br>
+          <<elseif _invite_offer.result is 'bed'>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>><span class='red'><<= lanSwitch($_invite_property.name.EN, $_invite_property.name.CN)>> · <<lanSwitch 'Needs a double bed' '需要双人床'>></span><br>
+          <<else>>
+            <<if _invite_offer.result is 'conflict'>>
+              <span class='red'><i><<language>>
+                <<option 'EN'>>
+                  You cannot assume these two will agree to live together. They can stay in separate homes.
+                <<option 'CN'>>
+                  你不能指望这两个人会同意一起住。可以让他们分别住在不同的房子里。
+              <</language>></i></span><br>
+            <</if>>
+            <<set _invite_members to _invite_residents.occupants($_invite_property.id)>>
+            <<if _invite_members.length>>
+              <span class='blue'><i><<lanSwitch 'Already living here: ' '这里已有同住者：'>><<= _invite_members.map(name => maplebirch.auto(name)).join(lanSwitch(', ', '、'))>><<lanSwitch '. ' '。'>><<lanSwitch 'You explain this before offering the spare key.' '你先说明这一点，再提出交付备用钥匙。'>></i></span><br>
+            <</if>>
+            <<deadwood-reblooms-property-icon $_invite_property.id>>
+            <<lanLink `[ $_invite_property.name.EN + ($_in_lesson ? ' (0:01)' : ' (0:30)'), $_invite_property.name.CN + ($_in_lesson ? ' (0:01)' : ' (0:30)') ]` $_invite_passage>>
+              <<if _invite_residents.offer($_invite_name, $_invite_property.id) and ($_invite_name isnot 'Wren' or maplebirch.get('Romance')?.wren.atBar isnot false)>>
+                <<pass `$_in_lesson ? 1 : 30`>>
+                <<if !$nextPassage and !$nextPassageCheck>><<run _invite_residents.invite($_invite_name, $_invite_property.id)>><</if>>
+              <</if>>
+            <</lanLink>><br>
+          <</if>>
+        <</if>>
+      <</capture>>
+    <</for>>
+  <</if>>
+  <br><<lanLink ['Continue talking', '继续交谈'] $_invite_return>><<set $Finance.real_estate.invitation to null>><</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-facilities'>>
+  <<for _facility range maplebirch.get('Finance').realEstate.facilities>>
+    <<if _facility.access is _args[0] and _facility.floor is _args[1] and _facility.id isnot 'pool_heating' and !_facility.inline>>
+      <<capture _facility>>
+        <<icon _facility.icon>>
+        <<switch _facility.id>>
+          <<case 'lounge'>><<set _room_passage to 'Deadwood Reblooms Property Lounge'>>
+          <<case 'study'>><<set _room_passage to 'Deadwood Reblooms Property Desk'>>
+          <<case 'pool'>><<set _room_passage to 'Deadwood Reblooms Property Pool'>>
+          <<case 'garage'>><<set _room_passage to 'Deadwood Reblooms Property Garage'>>
+          <<case 'greenhouse'>><<set _room_passage to 'Deadwood Reblooms Property Greenhouse'>>
+          <<case 'wine_cellar'>><<set _room_passage to 'Deadwood Reblooms Property Wine Cellar'>>
+          <<case 'cinema'>><<set _room_passage to 'Deadwood Reblooms Property Screening Room'>>
+          <<case 'reception'>><<set _room_passage to 'Deadwood Reblooms Property Reception Room'>>
+          <<case 'staff_room'>><<set _room_passage to 'Deadwood Reblooms Property Staff Quarters'>>
+        <</switch>>
+        <<lanLink `[_facility.name.EN + ' (0:01)', _facility.name.CN + ' (0:01)']` _room_passage>><<pass 1>><</lanLink>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-floor-rooms'>>
+  <<set _room_estate to maplebirch.get('Finance').realEstate>>
+  <<set _room_property to _room_estate.current>>
+  <<set _room_access to _args[0] === 1 ? 'sitting' : 'landing'>>
+  <<if _room_property.rooms.bedroom is _args[0]>>
+    <<bedicon>><<lanLink [_room_property.interior.bedroom_label.EN, _room_property.interior.bedroom_label.CN] 'Deadwood Reblooms Property Bedroom'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.bathroom is _args[0]>>
+    <<bathroomicon 'bath'>><<lanLink ['Bathroom (0:01)', '浴室 (0:01)'] 'Deadwood Reblooms Property Bathroom'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.kitchen is _args[0]>>
+    <<kitchenicon 'stove'>><<lanLink [_room_property.interior.kitchen_label.EN, _room_property.interior.kitchen_label.CN] 'Deadwood Reblooms Property Kitchen'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.guest is _args[0]>>
+    <<icon 'property/guest-bedroom.png'>><<lanLink `[_room_property.guest_rooms > 1 ? 'Guest rooms (0:01)' : 'Guest bedroom (0:01)', '客房 (0:01)']` 'Deadwood Reblooms Property Guest Bedroom'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.outdoor is _args[0] and _room_property.outdoor_access is _room_access>>
+    <<deadwood-reblooms-property-outdoor-icon _room_property.id>>
+    <<lanLink [_room_property.interior.outdoor_label.EN, _room_property.interior.outdoor_label.CN] 'Deadwood Reblooms Property Outdoor'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.balcony is _args[0]>>
+    <<icon 'property/danube-balcony.png'>><<lanLink [_room_property.interior.balcony_label.EN, _room_property.interior.balcony_label.CN] 'Deadwood Reblooms Property Balcony'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if _room_property.rooms.desk is _args[0]
+    and _room_property.rooms.desk isnot _room_property.rooms.bedroom
+    and !_room_estate.facilities.some(facility => facility.id === 'study')>>
+    <<deskchairicon>><<lanLink ['Writing desk', '书桌'] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-home-facilities _room_access _args[0]>>
+  <<deadwood-reblooms-home-lounge _room_access _args[0]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-wardrobe-exit'>>
+  <<if $passage is 'Deadwood Reblooms Company Suite Storage'>>
+    <<lanLink ['Close the storage boxes', '合上寄存箱'] 'Deadwood Reblooms Company Suite'>><<cleanupOnWardrobeExit>><</lanLink>>
+  <<else>>
+    <<lanLink ["Close the wardrobe", "关上衣柜"] 'Deadwood Reblooms Property Bedroom'>><<cleanupOnWardrobeExit>><</lanLink>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-sleep-outfits'>>
+  <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>><<wardrobeSelection true>>
+  <<set $storeLocation to 'Deadwood Reblooms Property Bed'>>
+  <<set _sleep_bed to maplebirch.get("Finance").realEstate.furniture.get(maplebirch.get("Finance").realEstate.current.id, 'bed')>>
+  <<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
+    <<for _index, _outfit range $outfit>>
+      <<if _outfit.type.includes('sleep')>>
+        <<capture _index _outfit>>
+          <<set _outfitname to _outfit.name + (_outfit.colors is false ? '' : ' [C]')>>
+          <<furnitureicon _sleep_bed.iconFile>><<lanLink `['Wear ' + _outfitname + ' and climb in bed', '穿上' + _outfitname + '并爬到床上']` 'Deadwood Reblooms Property Bed'>><<set $wear_outfit to _index>><<saveTempHairStyle>><</lanLink>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-clothes-on'>>
+  <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
+  <<storeon 'Deadwood Reblooms Property Bed'>><<loadTempHairStyle>>
+  <<updateWornClothingLocation $wardrobe_location>>
+  <<set $wear_outfit to 'none'>>
+<</widget>>

@@ -1,0 +1,304 @@
+:: Deadwood Reblooms Property Management
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-management-list'>>
+<<set _estate to maplebirch.get('Finance').realEstate, _property_rental to _estate.rental>>
+<<icon 'property/management.png'>><<lanLink ['Property manager', '物业管理员'] 'Deadwood Reblooms Property Manager'>><</lanLink>><br><br>
+<<if $Finance.real_estate.mortgage>>
+  <<set _loan to _estate.mortgage.current>>
+  <<language>>
+    <<option 'EN'>>
+      The agent can arrange an early repayment.
+    <<option 'CN'>>
+      中介可以替你办理提前还款。
+  <</language>><br>
+  <<if _loan.arrears gt 0>>
+    <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _loan.arrears>>
+      <<icon 'finance/repayment.png'>><<lanLink ['Pay overdue balance', '补缴逾期款'] 'Deadwood Reblooms Property Mortgage Result'>>
+        <<set $Finance.last_result to _estate.mortgage.repay('arrears')>>
+      <</lanLink>>
+    <<else>><<icon 'finance/repayment.png'>><<lanSwitch 'Pay overdue balance' '补缴逾期款'>><</if>>：<<deadwood-reblooms-finance-money _loan.arrears>><br>
+  <</if>>
+  <<set _mortgage_payoff to _estate.mortgage.payoff>>
+  <<if $Finance.bank.opened and $Finance.bank.debit_card and $Finance.bank.balance gte _mortgage_payoff>>
+    <<icon 'finance/repayment.png'>><<lanLink ['Pay off mortgage', '还清房贷'] 'Deadwood Reblooms Property Mortgage Result'>>
+      <<set $Finance.last_result to _estate.mortgage.repay('all')>>
+    <</lanLink>>
+  <<else>><<icon 'finance/repayment.png'>><<lanSwitch 'Pay off mortgage' '还清房贷'>><</if>>：<<deadwood-reblooms-finance-money _mortgage_payoff>><br>
+  <<if _loan.stage is 'notice' and _loan.bailey_pending>>
+    <<walkicon>><<lanLink ['Go outside to meet Bailey', '去门外见贝利'] 'Deadwood Reblooms Mortgage Bailey'>><</lanLink>><br>
+  <</if>>
+<</if>>
+<div class='deadwood-reblooms-card-grid'>
+<<for _property range _estate.properties.filter(property => !property.tenure && (_estate.owns(property.id) || $Finance.real_estate.management[property.id]?.rental_issue))>>
+  <<capture _property>>
+    <<deadwood-reblooms-card _property.name.EN _property.name.CN>>
+      <<set _management to $Finance.real_estate.management[_property.id]>>
+      <<if _management?.rental_issue and ((_management.rented and _estate.owns(_property.id)) or _management.rental_issue.type is 'arrears')>>
+        <span class='red'><<lanSwitch `_management.rented ? 'The tenant has left a message.' : 'The former tenant still owes rent.'` `_management.rented ? '租客留下了消息。' : '原租客仍有欠租未付。'`>></span> · <<lanLink `[_management.rented ? 'Contact the tenant' : 'Contact the former tenant', _management.rented ? '联系租客' : '联系原租客']` 'Deadwood Reblooms Property Tenant'>><<set $Finance.real_estate.tenant_property to _property.id>><</lanLink>><br>
+      <</if>>
+      <<set _ready_day to _estate.restoring(_property.id)>>
+      <<if _ready_day and _estate.owns(_property.id)>>
+        <<lanSwitch 'Under restoration. You can move in on ' '正在修缮，可入住日期：'>><<deadwood-reblooms-finance-date _ready_day 'date'>>
+      <<elseif _estate.owns(_property.id)>>
+        <<set _management to _estate.managementFor(_property.id)>>
+        <<set _upkeep to _estate.maintenanceCost(_property.id)>>
+        <<if _estate.collateralLimit(_property.id) gt 0>>
+          <<icon 'property/collateral.png'>><<lanLink ['Borrow against the property', '用房产抵押借款'] 'Deadwood Reblooms Property Collateral'>><<set $Finance.real_estate.collateral_property to _property.id>><</lanLink>><br>
+        <</if>>
+        <div class='deadwood-reblooms-finance-summary'>
+          <span><<lanSwitch 'Condition' '房屋状况'>></span><span><<= _management.condition>>/100</span>
+          <span><<lanSwitch 'Renovation' '装修等级'>></span><span><<= _management.renovation>>/<<= _property_rental.terms.max_renovation_level>></span>
+          <span><<lanSwitch 'Weekly upkeep' '每周维护费'>></span><span><<deadwood-reblooms-finance-money _upkeep>></span>
+        </div>
+        <<deadwood-reblooms-property-management _property.id>>
+        <<icon 'property/improvements.png'>><<lanLink ['Expand the house', '房屋扩建'] 'Deadwood Reblooms Property Extensions'>><<set $Finance.real_estate.furniture_property to _property.id>><</lanLink>><br>
+        <<if _management.rented>>
+          <<if Time.days lt _management.vacancy_until>>
+            <span class='blue'><<lanSwitch 'Finding a tenant until day ' '寻找租客，预计入住日：'>><<= _management.vacancy_until>></span><br>
+          <</if>>
+          <<set _weekly_rent to _property_rental.weekly(_property.id)>>
+          <<lanSwitch 'Rented out; weekly rent before upkeep' '已出租。未扣维护费的周租金'>>：<<deadwood-reblooms-finance-money _weekly_rent>><br>
+          <<if _management.lease_end_day is null>>
+            <<lanLink ['Give tenant seven days notice', '通知租客七天后退租']>>
+              <<if _estate.rental.notice(_property.id)>><<run updateMoment()>><</if>>
+              <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+            <</lanLink>><br>
+          <</if>>
+        <<elseif _management.auction_day isnot null>>
+          <<lanSwitch 'Auction closes on day' '拍卖结束日'>> <<=_management.auction_day>> · <<lanLink ['Withdraw listing', '取消拍卖']>><<if _estate.cancelAuction(_property.id)>><<run updateMoment()>><</if>><<run Dynamic.render('deadwood-reblooms-property-management-list')>><</lanLink>><br>
+        <<else>>
+          <<if _management.renovation lt _property_rental.terms.max_renovation_level && !_estate.isFrozen(_property.id)>>
+            <<set _renovation_cost to _estate.renovationCost(_property.id)>>
+            <<if $Finance.bank.opened and $Finance.bank.debit_card and maplebirch.get('Finance').availableBank gte _renovation_cost>>
+              <<icon 'property/renovate.png'>><<lanLink ["Renovate", "装修"]>>
+                <<if _estate.renovate(_property.id) is 'ok'>><<run updateMoment()>><</if>>
+                <<run maplebirch.get('Finance').refresh()>>
+                <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+              <</lanLink>>
+            <<else>>
+              <<icon 'property/renovate.png'>><<lanSwitch 'Renovate' '装修'>>
+            <</if>>
+            ：<<deadwood-reblooms-finance-money _renovation_cost>><br>
+          <</if>>
+          <<if _management.condition lt 100 && !_estate.isFrozen(_property.id)>>
+            <<set _furniture_repair_cost to _estate.repairCost(_property.id)>>
+            <<if $Finance.bank.opened and $Finance.bank.debit_card and maplebirch.get('Finance').availableBank gte _furniture_repair_cost>>
+              <<icon 'property/repair.png'>><<lanLink ["Repair", "维修"]>>
+                <<if _estate.repair(_property.id) is 'ok'>><<run updateMoment()>><</if>>
+                <<run maplebirch.get('Finance').refresh()>>
+                <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+              <</lanLink>>
+            <<else>>
+              <<icon 'property/repair.png'>><<lanSwitch 'Repair' '维修'>>
+            <</if>>
+            ：<<deadwood-reblooms-finance-money _furniture_repair_cost>><br>
+          <</if>>
+          <<if _estate.residents.occupants(_property.id).length is 0 && !_estate.isFrozen(_property.id)>>
+            <<if _management.rental_issue?.type is 'arrears'>>
+              <span class='red'><<lanSwitch 'Settle the former tenant\'s unpaid rent before arranging a new tenancy.' '先结清原租客的欠租，再安排新的租约。'>></span><br>
+            <<elseif _management.condition gte _property_rental.terms.minimum_condition>>
+              <<icon 'company/lease.png'>><<lanLink ["Rent out", "出租"]>>
+                <<if _estate.rental.start(_property.id)>><<run updateMoment()>><</if>>
+                <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+              <</lanLink>><br>
+            <</if>>
+            <<if !$Finance.real_estate.mortgage || $Finance.real_estate.mortgage.property_id isnot _property.id>>
+              <<set _auction_days to _estate.sales.auction_days>>
+              <<icon 'property/auction.png'>><<lanLink `['List for auction (' + _auction_days + ' days)', '委托拍卖（' + _auction_days + '天）']`>>
+                <<if _estate.listAuction(_property.id)>><<run updateMoment()>><</if>>
+                <<run Dynamic.render('deadwood-reblooms-property-management-list')>>
+              <</lanLink>><br>
+            <</if>>
+          <</if>>
+        <</if>>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</capture>>
+<</for>>
+</div>
+<<deadwood-reblooms-finance-risk-summary>><br>
+<</deadwood-reblooms-dynamicblock>>
+<br><<getouticon>><<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>>
+
+:: Deadwood Reblooms Property Manager
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>><<endevent>>
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<if !_estate.properties.some(property => _estate.owns(property.id)) or !maplebirch.get("Finance").company.canAct>>
+  <<getouticon>><<lanLink ['Return to property management', '返回物业管理'] 'Deadwood Reblooms Property Management'>><</lanLink>><<exit>>
+<</if>>
+<<if $per_npc.deadwood_reblooms_property_manager>>
+  <<loadNPC 0 'deadwood_reblooms_property_manager'>>
+<<else>>
+  <<generateNPC 1 a>>
+<</if>><<person1>>
+<<set _manager_met to $NPCList[0].name_known is 1>>
+<<language>>
+  <<option 'EN'>>
+    <<if _manager_met>>
+      <<print $NPCList[0].name>> recognises you.
+    <<else>>
+      The agent introduces you to <<print $NPCList[0].name>>.
+    <</if>><br><br>
+    <<if _estate.rental.manager>>
+      "Which house is it?" <<he>> asks. "If it's the rent, I can chase it. If it's the roof, I need to book a contractor. They won't come just because I ask nicely."
+    <<else>>
+      "I manage houses for several owners," <<he>> says. "I can inspect yours, chase late rent and book repairs. You choose which ones I look after. You can keep a spare key."
+    <</if>><br><br>
+    <<He>> gets straight to the fees. "Each house costs <span class='gold'><<= (_estate.rental.terms.management_fee_rate * 100).toFixed(0)>>% of its assessed weekly rent</span>, at least <<printmoney _estate.rental.terms.management_minimum_pennies>> a week. That's charged even if you live there yourself. <span class='gold'>Repairs cost extra.</span> Leave enough in the bank. I don't cover your bills on credit."
+  <<option 'CN'>>
+    <<if _manager_met>>
+      <<print $NPCList[0].name>>认出了你。
+    <<else>>
+      中介把你介绍给了<<print $NPCList[0].name>>。
+    <</if>><br><br>
+    <<if _estate.rental.manager>>
+      “哪套房子？”<<he>>问，“催租我能跑，修屋顶就得约人。光靠好声好气说，维修工可不会上门。”
+    <<else>>
+      “我替好几位房东管房子。”<<he>>说，“查房、催租、找维修都能办。哪些交给我，你来定，备用钥匙自己留着就行。”
+    <</if>><br><br>
+    <<He>>直接点明价钱。“每套房子每周收<span class='gold'>当时应收周租金的 <<= (_estate.rental.terms.management_fee_rate * 100).toFixed(0)>>%</span>，至少<<printmoney _estate.rental.terms.management_minimum_pennies>>，自己住也照收。<span class='gold'>维修另算。</span>银行里留够钱，我可不替你垫。”
+<</language>>
+<<set $NPCList[0].name_known to 1>><<saveNPC 0 'deadwood_reblooms_property_manager'>><br><br>
+<<language>>
+  <<option 'EN'>>
+    The agreement authorises routine repairs when condition falls to <<= _estate.rental.terms.repair_condition>>, leak repairs, and following up rent after a week. It does not authorise renovations, new tenancies or purchases. <span class='red'>Unfunded work waits; frozen houses and houses awaiting auction are excluded.</span>
+  <<option 'CN'>>
+    协议允许管理员在房况降至 <<= _estate.rental.terms.repair_condition>> 时安排修缮、修补漏水，并在租金迟付一周后催收。不包括装修、另找租客或买房。<span class='red'>钱不够，工作就得等。被冻结或等待拍卖的房子暂停管理。</span>
+<</language>><br><br>
+<<if _estate.rental.manager>>
+  <<refuseicon>><<lanLink ['End the management agreement', '解除物业管理协议'] 'Deadwood Reblooms Property Management'>>
+    <<run maplebirch.get('Finance').realEstate.rental.employ(false)>><<endevent>>
+  <</lanLink>><br>
+<<elseif $Finance.bank.debit_card>>
+  <<icon 'property/management.png'>><<lanLink ['Hire the manager', '聘请管理员'] 'Deadwood Reblooms Property Management'>>
+    <<run maplebirch.get('Finance').realEstate.rental.employ(true)>><<endevent>>
+  <</lanLink>><br>
+  <<lanSwitch 'After signing, assign individual houses at the property desk. Fees begin with their next weekly settlement.' '签约后，在房产柜台逐套指定房源。服务费从各房源的下一次周结算开始收取。'>><br>
+<<else>>
+  <span class='red'><<lanSwitch 'A debit card is required to authorise bank payments.' '得有借记卡才能开银行扣款。'>></span><br>
+<</if>>
+<<deadwood-reblooms-adrian-counter-link>>
+<<getouticon>><<lanLink ['Return to property management', '返回物业管理'] 'Deadwood Reblooms Property Management'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Property Small Repair Widgets [widget]
+<<widget 'deadwood-reblooms-home-repair-check'>>
+  <<set _home_repair_finance to maplebirch.get('Finance'), _home_repair_estate to _home_repair_finance?.realEstate>>
+  <<set _home_repair_property to _home_repair_estate?.current>>
+  <<set _home_repair_management to _home_repair_property ? _home_repair_estate.managementFor(_home_repair_property.id) : null>>
+  <<set _home_repair_safe to _home_repair_property and !_home_repair_property.tenure
+    and !_home_repair_management.rented and _home_repair_management.auction_day is null
+    and $location is 'deadwood_reblooms_home' and !$combat and !$possessed and !$eventforced
+    and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and !$frozenValues
+    and $stress lt $stressmax and !isPregnancyEnding()>>
+  <<set _home_repair_condition to _home_repair_management?.condition ?? 100>>
+  <<set _home_repair_mode to _args[0] ?? 'seal', _home_repair_minutes to _home_repair_mode is 'frame' ? 30 : 45>>
+  <<set _home_repair_gain to Math.max(0, Math.min(90 - _home_repair_condition, _home_repair_mode is 'frame' ? 5 : 3))>>
+  <!-- 材料按原整修单价估算，只处理门窗小毛病，不代替整体修缮。 -->
+  <<set _home_repair_cost to _home_repair_gain gt 0 and _home_repair_property
+    ? Math.max(500, Math.ceil(_home_repair_estate.repairCost(_home_repair_property.id) / (100 - _home_repair_condition) * _home_repair_gain * 0.4)) : 0>>
+  <<set _home_repair_ready to _home_repair_safe and ['seal', 'frame'].includes(_home_repair_mode)
+    and _home_repair_condition gte 60 and _home_repair_condition lt 90
+    and !pcAreArmsBound('any') and $tiredness lt (_args[1] ? C.tiredness.max : C.tiredness.max / 2)
+    and currentSkillValue('housekeeping') gte (_home_repair_mode is 'frame' ? 600 : 300)
+    and (_home_repair_mode isnot 'frame' or currentSkillValue('physique') gte $physiquesize * 4 / 7)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-repair-option'>>
+  <<deadwood-reblooms-home-repair-check _args[0]>>
+  <<if !_home_repair_ready>><<exit>><</if>>
+  <<capture _home_repair_mode _home_repair_property _home_repair_management _home_repair_condition>>
+    <<if $Finance.bank.opened and $Finance.bank.debit_card and _home_repair_finance.availableBank gte _home_repair_cost>>
+      <<lanLink `[_home_repair_mode is 'frame' ? 'Steady the door (0:30)' : 'Replace the seals (0:45)', _home_repair_mode is 'frame' ? '扶正门扇 (0:30)' : '更换密封条 (0:45)']`>>
+        <<deadwood-reblooms-home-repair-act _home_repair_mode _home_repair_property _home_repair_management _home_repair_condition>>
+      <</lanLink>>
+    <<else>>
+      <<lanSwitch `_home_repair_mode is 'frame' ? ['Steady the door (0:30)', '扶正门扇 (0:30)'] : ['Replace the seals (0:45)', '更换密封条 (0:45)']`>>
+    <</if>>
+    — <<printmoney _home_repair_cost>> · <span class='green'><<lanSwitch 'Condition +' '房况 +'>><<print _home_repair_gain>></span><<gtiredness>>
+    <<if $Finance.bank.opened and $Finance.bank.debit_card and _home_repair_finance.availableBank lt _home_repair_cost>> · <span class='purple'><<lanSwitch 'Not enough available funds' '可用余额不足'>></span><</if>><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-repair-act'>>
+  <<set $_repair_mode to _args[0], $_repair_property to _args[1], $_repair_management to _args[2], $_repair_condition to _args[3]>>
+  <<deadwood-reblooms-home-repair-check $_repair_mode>>
+  <<if !_home_repair_ready or $passage isnot 'Deadwood Reblooms Property Small Repair'
+      or _home_repair_property isnot $_repair_property or _home_repair_management isnot $_repair_management
+      or _home_repair_condition isnot $_repair_condition
+      or !$Finance.bank.opened or !$Finance.bank.debit_card or _home_repair_finance.availableBank lt _home_repair_cost>><<exit>><</if>>
+  <<set $_repair_source to $passage, $_repair_cost to _home_repair_cost, $_repair_gain to _home_repair_gain,
+    $_repair_minutes to _home_repair_minutes, $_repair_end to Time.date.timeStamp + _home_repair_minutes * 60>>
+  <<pass $_repair_minutes>>
+  <!-- 开工须精神充足，正常劳作后越过半量疲劳，不因此白做。 -->
+  <<deadwood-reblooms-home-repair-check $_repair_mode true>>
+  <!-- 完整耗时与现场复核后才付材料费、恢复房况，旧链接不能修另一套房。 -->
+  <<if _home_repair_ready and $passage is $_repair_source and Time.date.timeStamp gte $_repair_end
+      and _home_repair_property is $_repair_property and _home_repair_management is $_repair_management
+      and _home_repair_condition is $_repair_condition
+      and _home_repair_finance.payFromBankPennies($_repair_cost) is 'ok'>>
+    <<set $_repair_management.condition to $_repair_condition + $_repair_gain>>
+    <<tiredness `$_repair_mode is 'frame' ? 8 : 6`>>
+    <<goto 'Deadwood Reblooms Property Small Repair Finish'>>
+  <<elseif $passage is $_repair_source and maplebirch.passage.title is $passage
+      and !$replayScene and !$statFreeze and !$frozenValues and ($nextPassage or $nextPassageCheck or $eventforced)>>
+    <<replace '#deadwood-reblooms-home-repair-message'>><<lanLink ['Next', '继续'] $_repair_source>><</lanLink>><</replace>>
+    <<run updateMoment()>>
+  <<elseif $passage is $_repair_source and !$eventforced and !$frozenValues and !$nextPassage and !$nextPassageCheck and !$combat and !$possessed and !$replayScene and !$statFreeze>>
+    <<replace '#deadwood-reblooms-home-repair-message'>>
+      <span class='purple'><<lanSwitch 'You stop before fitting the new materials. The work is unfinished, and no material payment has been taken.' '你没继续装新材料，小修中止，材料费也没扣。'>></span><br>
+    <</replace>>
+    <<run updateMoment()>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Property Small Repair
+<<set _home_repair_estate to maplebirch.get('Finance').realEstate>>
+<<if !_home_repair_estate?.current>>
+  <<getouticon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><<exit>>
+<</if>>
+<<run _home_repair_estate.setFloor(1)>><<run _home_repair_estate.enter()>><<home_effects>><<effects>>
+<<deadwood-reblooms-home-repair-check>>
+<span class='gold'><<lanSwitch 'Small repairs' '门窗小修'>></span><br><br>
+<<lanSwitch 'Condition: ' '房屋状况：'>><<print _home_repair_condition>> / 100<br><br>
+<<language>>
+  <<option 'EN'>>
+    You check the window seals and the way the door sits in its frame. Replacing small worn pieces could keep the draught out. It will not mend a roof or put damaged walls right. Materials must be paid for from your bank account.
+  <<option 'CN'>>
+    你检查了窗边密封条，又试了试房门。换掉磨损的小零件能让门窗关严实些，却修不好屋顶和墙里的毛病。材料费从银行账户扣。
+<</language>><br><br>
+<<if _home_repair_safe and _home_repair_condition gte 60 and _home_repair_condition lt 90>>
+  <<deadwood-reblooms-home-repair-option 'seal'>>
+  <<deadwood-reblooms-home-repair-option 'frame'>>
+  <<if pcAreArmsBound('any')>>
+    <span class='purple'><<lanSwitch 'You need both hands free to work on the fittings.' '双手得先腾出来才能修。'>></span><br>
+  <<elseif $tiredness gte C.tiredness.max / 2>>
+    <span class='purple'><<lanSwitch 'You are too tired to steady the pieces safely. Rest first.' '你累得有些扶不稳零件，先歇一歇吧。'>></span><br>
+  <<elseif currentSkillValue('housekeeping') lt 300>>
+    <span class='purple'><<lanSwitch 'You need more practice with household work before attempting the repairs.' '你还需要多练练家务，再试着自己修理。'>></span><br>
+  <</if>>
+  <<lanSwitch 'Replacing seals needs practised housekeeping. Steadying the door needs greater skill and strength. Small repairs can bring the condition up to 90; the rest needs professional work.' '换密封条得懂家务，扶正门扇还得更有经验、更有力气。小修最多修到 90，再往上得请维修工。'>><br>
+  <<if !$Finance.bank.opened or !$Finance.bank.debit_card>>
+    <span class='purple'><<lanSwitch 'You need an open bank account and a debit card to pay for materials.' '买材料得有银行账户和借记卡。'>></span><br>
+  <</if>>
+<<elseif _home_repair_condition lt 60>>
+  <span class='purple'><<lanSwitch 'The damage is beyond small repairs. You need a professional to put the house right.' '这里的损坏已经不是换些小零件能解决的了，得找维修工。'>></span><br>
+<<elseif _home_repair_condition gte 90>>
+  <<lanSwitch 'The fittings do not need further small repairs. Restoring the rest of the house is a job for a professional.' '能自己处理的小毛病已经不多了。想把房子完全修好，还是得请维修工。'>><br>
+<</if>>
+<br><span id='deadwood-reblooms-home-repair-message'></span>
+<<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><br>
+
+:: Deadwood Reblooms Property Small Repair Finish
+<<set _home_repair_estate to maplebirch.get('Finance').realEstate>>
+<<if !_home_repair_estate?.current>>
+  <<getouticon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><</lanLink>><<exit>>
+<</if>>
+<<run _home_repair_estate.enter()>><<home_effects>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You test the fittings you have worked on, then gather the old pieces and put the leftover materials away. The door closes more neatly. The materials are paid for; the worn parts you could not reach still need proper repairs.
+  <<option 'CN'>>
+    你试了试修好的地方，清掉旧零件，收起剩下的材料。门关严实了些，钱也付过了。碰不到的磨损还是得请人整修。
+<</language>><<gtiredness>><br><br>
+<<lanSwitch 'Condition: ' '房屋状况：'>><<print _home_repair_estate.managementFor(_home_repair_estate.current.id).condition>> / 100<br><br>
+<<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><br>

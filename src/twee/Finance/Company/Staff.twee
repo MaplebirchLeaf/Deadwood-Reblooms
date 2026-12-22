@@ -1,0 +1,202 @@
+:: Deadwood Reblooms Company Staff Widgets [widget]
+
+<<widget 'deadwood-reblooms-company-staff-environment'>>
+  <<set _staff to _company.staff>>
+  <<if !_company.open>>
+    <<lanSwitch 'The office is closed.' '办公室已经下班了。'>>
+  <<elseif !_staff.working>>
+    <<lanSwitch 'Work is on hold until the office reopens.' '办公室恢复营业前，职员没法开工。'>>
+  <<else>>
+    <<if _staff.arrears gt 0>><span class='red'><<lanSwitch 'Staff are still owed wages.' '还有工资没发。'>></span><br><</if>>
+    <<if _staff.accountant and $per_npc.deadwood_reblooms_company_accountant>>
+      <<lanSwitch 'Accounts' '会计'>> · <<= $per_npc.deadwood_reblooms_company_accountant.name>><br>
+    <</if>>
+    <<if _staff.sales and $per_npc.deadwood_reblooms_company_sales>>
+      <<lanSwitch 'Sales' '业务员'>> · <<= $per_npc.deadwood_reblooms_company_sales.name>><br>
+    <</if>>
+    <<if !_staff.employed and _staff.arrears is 0>>
+      <<lanSwitch 'There’s nobody to take orders while you’re away.' '你一走，办公室就没人接单了。'>>
+    <</if>>
+  <</if>><br>
+<</widget>>
+
+:: Deadwood Reblooms Company Staff
+<<deadwood-reblooms-company-header>><<endevent>>
+<<set _staff to _company.staff>>
+<<if !_company.available or !_company.open or !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
+<span class='gold bold'><<lanSwitch 'Office staff' '办公室职员'>></span><br><br>
+<<language>>
+  <<option 'EN'>>
+    Factory workers and managers are paid separately by each factory.
+  <<option 'CN'>>
+    工人和值班经理的工资仍由各自的工厂支付。
+<</language>><br><br>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-company-staff-payroll'>>
+<<set _staff to _company.staff>>
+<<if _company_state.result>>
+  <<if _company_state.result is 'staff-paid'>>
+    <<language>>
+      <<option 'EN'>>
+        <span class='green'>The overdue wages are paid.</span>
+      <<option 'CN'>>
+        <span class='green'>欠薪已经付清。</span>
+    <</language>>
+  <<elseif _company_state.result is 'staff-ok'>>
+    <span class='green'><<lanSwitch 'The paperwork is signed.' '手续已经办妥。'>></span>
+  <<else>>
+    <span class='red'><<lanSwitch 'You cannot complete the arrangement. Check the balance and outstanding bills.' '手续没有办成。请检查余额与未付账款。'>></span>
+  <</if>><br><br>
+  <<set _company_state.result to null>>
+<</if>>
+<<for _role range _staff.roles>>
+  <<capture _role>>
+    <<deadwood-reblooms-card `_role === 'accountant' ? 'Accountant' : 'Sales representative'` `_role === 'accountant' ? '会计' : '业务员'`>>
+      <<if _staff.state[_role].employed>>
+        <<print $per_npc['deadwood_reblooms_company_' + _role].name>> · <<lanSwitch 'Employed' '已聘用'>><br>
+        <<lanSwitch 'Next payday: ' '下次发薪：'>><<deadwood-reblooms-finance-date _staff.state[_role].pay_day>><br>
+      <<else>>
+        <<lanSwitch 'Vacant' '空缺'>><br>
+      <</if>>
+      <<lanSwitch 'Weekly wage: ' '周薪：'>><<deadwood-reblooms-finance-money `_company.terms.staff[_role].weekly_wage`>><br>
+      <<if _staff.state[_role].quit>>
+        <span class='red'>
+          <<language>>
+            <<option 'EN'>>
+              Resigned after two weeks of unpaid wages. The outstanding wages are still owed.
+            <<option 'CN'>>
+              欠薪持续两周，职员已经辞职。未付的工资仍需结清。
+          <</language>>
+        </span><br>
+      <</if>>
+      <<if _staff.state[_role].arrears gt 0>>
+        <span class='red'><<lanSwitch 'Unpaid wages: ' '欠薪：'>></span><<deadwood-reblooms-finance-money _staff.state[_role].arrears 'red'>><br>
+      <</if>>
+      <<icon `'company/' + _role + '.png'`>>
+      <<lanLink [`${_staff.state[_role].employed ? 'Talk about the work' : 'Meet the applicant'} (0:05)`, `${_staff.state[_role].employed ? '谈谈工作' : '见见应聘者'} (0:05)`] 'Deadwood Reblooms Company Employee'>>
+        <<set $Finance.company.staff.selected to _role>><<pass 5>>
+      <</lanLink>><br>
+    <</deadwood-reblooms-card>>
+  <</capture>>
+<</for>>
+<<language>>
+  <<option 'EN'>>
+    Wages are paid from the bank, one week in advance. Unpaid staff suspend their work and resign after two weeks. Wages stop accruing on resignation; existing arrears remain payable. Dismissal requires all overdue wages and one additional week's pay. Paid weeks are not refunded.
+  <<option 'CN'>>
+    工资从银行预付，每次一周。欠薪时职员暂停工作，两周后辞职。辞职后不再新增工资，之前的欠薪仍需结清。解雇须付清欠薪，并另付一周工资。已经支付的周薪不退还。
+<</language>><br><br>
+<<if _staff.arrears gt 0>>
+  <<icon 'industry/payroll.png'>><<lanLink ['Pay all overdue wages', '付清职员欠薪']>>
+    <<set $Finance.company.result to maplebirch.get('Finance').company.staff.pay() ? 'staff-paid' : 'staff-failed'>>
+    <<run maplebirch.get('Finance').refresh()>>
+    <<run Dynamic.render('deadwood-reblooms-company-staff-payroll')>>
+  <</lanLink>><br>
+<</if>>
+<</deadwood-reblooms-dynamicblock>>
+<<deadwood-reblooms-company-return>>
+
+:: Deadwood Reblooms Company Employee
+<<deadwood-reblooms-company-header>><<endevent>>
+<<set _staff to _company.staff>>
+<<set _role to _staff.state.selected>>
+<<if !_company.available or !_company.open or !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
+<<set _employee_key to _staff.key>>
+<<if $per_npc[_employee_key]>>
+  <<loadNPC 0 _employee_key>>
+<<else>>
+  <<generateNPC 1 a>><<saveNPC 0 _employee_key>>
+<</if>>
+<<person1>>
+<span class='gold bold'><<lanSwitch `_role === 'accountant' ? 'Accountant' : 'Sales representative'` `_role === 'accountant' ? '会计' : '业务员'`>></span><br><br>
+<<= $NPCList[0].name>><br>
+<<set _employee to _staff.state[_role]>>
+<<if _employee.arrears gt 0>>
+  <<lanSwitch '“Next week? I haven’t been paid for the last one yet.”' '“下周的活？我上周的工钱还没拿到呢。”'>>
+<<elseif _employee.quit>>
+  <<lanSwitch '“I quit. Want me back? Make me an offer.”' '“我早辞了。想请我回来，开个价吧。”'>>
+<<elseif !_employee.employed>>
+  <<if _role is 'accountant'>>
+    <<lanSwitch '“I’ll chase the money. Anyone wants a discount, I send them to you.”' '“欠款我去催。谁想打折，叫他找你。我可不拿你的钱做人情。”'>>
+  <<else>>
+    <<lanSwitch '“How much can you turn out a week? Give me a number I can sell.”' '“一星期能出多少货？给个准数，我好去拉生意。”'>>
+  <</if>>
+<<elseif !_staff.working>>
+  <<lanSwitch '“Tell me when we’re back in business.”' '“什么时候能开工，记得通知我。”'>>
+<<elseif _role is 'accountant'>>
+  <<set _deadwood_reblooms_invoice to _company.disputed ?? _company.contracts.find(item => item.stage !== 'production')>>
+  <<switch _deadwood_reblooms_invoice?.stage>>
+    <<case 'invoice'>>
+      <<if _deadwood_reblooms_invoice.due lt 0>>
+        <<lanSwitch '“We came in late. The advance covers more than they owe. We’ll have to pay the difference back.”' '“交货晚了，扣完违约金，预付款还得退人家一截。”'>>
+      <<else>>
+        <<lanSwitch '“They’ve taken delivery. I’d hold off spending the money till they pay us.”' '“货倒是签收了。钱嘛，等他们真给了再花吧。”'>>
+      <</if>>
+    <<case 'disputed'>><<lanSwitch '“They signed for it. Want me to chase them up?”' '“白纸黑字，货是他们收的。要我去催吗？”'>>
+    <<case 'waiting'>><<lanSwitch '“I’ve chased them up. They promised to pay in three days.”' '“催过了，答应三天内付款。”'>>
+    <<default>>
+      <<if _company_state.shareholders.project>>
+        <<lanSwitch '“That’s Avery’s building money. We still have to find wages.”' '“那笔钱是给艾弗里盖楼的。咱们的工资还得另想办法。”'>>
+      <<else>>
+        <<lanSwitch '“Take off wages and materials first. What’s left is yours.”' '“先扣掉工钱和材料费。剩下的才是你赚的。”'>>
+      <</if>>
+  <</switch>>
+<<elseif _company_state.contract?.stage is 'production'>>
+  <<lanSwitch '“They’re asking for a delivery date again. I gave them the one they signed for.”' '“又打电话来催了。我把合同上那天念给他们听了。”'>>
+<<elseif _company.contracts.length>>
+  <<lanSwitch '“They want another order. I’d like them to pay for the last one first.”' '“他们还想订。我倒想让他们先把上回的货款结了。”'>>
+<<elseif _company.partner and _company_state.shareholders.policy is 'expansion'>>
+  <<language>><<option 'EN'>>“<<= _company.quote.batches>> batches. They put the order up a quarter and didn’t give us an extra day.”<<option 'CN'>>“这次要 <<= _company.quote.batches>> 批。货多了四分之一，交期一天都没宽限。”<</language>>
+<<elseif _company.partner and _company_state.policy is 'volume'>>
+  <<lanSwitch '“They want more in the same time. Can the factory fit it in?”' '“还得按老日子交货。多出来的量，厂里接得下吗？”'>>
+<<elseif _company.partner and _company_state.policy is 'price'>>
+  <<lanSwitch '“At that price they’ll be back sooner. Are we still making anything?”' '“这价钱他们肯定回头。咱们还有得赚吗？”'>>
+<<else>>
+  <<lanSwitch '“I’ll get you a quote. You tell me which factory can do it.”' '“我去谈价。你看看哪家厂腾得出手。”'>>
+<</if>><br><br>
+<<set $NPCList[0].name_known to 1>><<saveNPC 0 _employee_key>>
+<<lanSwitch 'Weekly wage: ' '周薪：'>><<deadwood-reblooms-finance-money `_company.terms.staff[_role].weekly_wage`>><br>
+<<if _role is 'accountant'>>
+  <<language>>
+    <<option 'EN'>>
+      While paid and working, the accountant can help you compare supply quotations with factory costs before you sign. With your authorisation, the accountant submits a reminder on a working day when a company invoice is overdue. The full payment follows three days later. This does not collect the factory's other invoices.
+    <<option 'CN'>>
+      正常领薪、在岗工作的会计，可以在签约前陪你核算供货报价与工厂费用。授权后，会计会在公司货款逾期后的工作日递交催款单，三天后收回全款。不包括工厂的其他账单。
+  <</language>><br>
+  <<if _staff.accountant>>
+    <<if _company.disputed>>
+      <<icon 'company/invoice.png'>><<lanLink ['Ask the accountant to submit this reminder now (0:10)', '请会计现在递交这笔催款单 (0:10)'] 'Deadwood Reblooms Company Staff'>>
+        <<set $Finance.company.result to 'staff-failed'>>
+        <<if maplebirch.get('Finance').company.staff.accountant and maplebirch.get('Finance').company.collect(false)>>
+          <<set $Finance.company.result to 'staff-ok'>><<pass 10>>
+        <</if>><<endevent>>
+      <</lanLink>><br>
+    <</if>>
+    <<icon 'company/invoice.png'>><<lanLink [`${_staff.state.collection ? 'Handle reminders yourself' : 'Authorise invoice reminders'}`, `${_staff.state.collection ? '自己处理催款' : '授权催收货款'}`] 'Deadwood Reblooms Company Staff'>>
+      <<set $Finance.company.result to 'staff-failed'>>
+      <<if maplebirch.get('Finance').company.dealing and maplebirch.get('Finance').company.staff.accountant>>
+        <<set $Finance.company.staff.collection to !$Finance.company.staff.collection, $Finance.company.result to 'staff-ok'>>
+      <</if>>
+      <<endevent>>
+    <</lanLink>><br>
+  <</if>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      A paid sales representative prepares the next company quotation after <span class='blue'><<= _company.terms.sales_cooldown>> days</span>, instead of <<= _company.terms.order_cooldown>>. Signed prices and delivery deadlines remain binding.
+    <<option 'CN'>>
+      按时领薪的业务员让下次公司询价的间隔从 <<= _company.terms.order_cooldown>> 天缩短至<span class='blue'><<= _company.terms.sales_cooldown>> 天</span>。已经签下的价格与交货期限仍须遵守。
+  <</language>><br>
+<</if>>
+<<capture _role>>
+  <<if _staff.state[_role].employed>>
+    <<refuseicon>><<lanLink ['End the employment and settle the wages (0:10)', '解雇并结清工资 (0:10)'] 'Deadwood Reblooms Company Staff'>>
+      <<set $Finance.company.result to maplebirch.get('Finance').company.staff.employ(_role, false) ? 'staff-ok' : 'staff-failed'>>
+      <<if $Finance.company.result is 'staff-ok'>><<pass 10>><</if>><<endevent>>
+    <</lanLink>><br><br>
+  <<elseif _company.dealing>>
+    <<icon 'company/staff.png'>><<lanLink ['Hire and pay the first week (0:10)', '聘用并支付首周工资 (0:10)'] 'Deadwood Reblooms Company Staff'>>
+      <<set $Finance.company.result to maplebirch.get('Finance').company.staff.employ(_role, true) ? 'staff-ok' : 'staff-failed'>>
+      <<if $Finance.company.result is 'staff-ok'>><<pass 10>><</if>><<endevent>>
+    <</lanLink>><br><br>
+  <</if>>
+<</capture>>
+<<getouticon>><<lanLink ['Return to the staff list', '返回职员名单'] 'Deadwood Reblooms Company Staff'>><<endevent>><</lanLink>><br>

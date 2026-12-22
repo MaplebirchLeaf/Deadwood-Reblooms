@@ -1,0 +1,128 @@
+:: Deadwood Reblooms Insurance Widgets [widget]
+
+<<widget 'deadwood-reblooms-insurance-bill'>>
+  <<if _args[1] lt _args[0]>>
+    <<lanSwitch 'Covered by insurance: ' '保险承担：'>><<deadwood-reblooms-finance-money `_args[0] - _args[1]` 'green'>><br>
+    <<lanSwitch 'You pay: ' '实付：'>><<deadwood-reblooms-finance-money _args[1]>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-insurance-result'>>
+  <<switch _args[0]>>
+    <<case 'bought'>><span class='green'><<lanSwitch 'The clerk circles the date your cover starts.' '柜员圈出了保险生效的那天。'>></span>
+    <<case 'cancelled'>><span class='green'><<lanSwitch 'Your premium has been refunded.' '保费已全额退还。'>></span>
+    <<case 'known-risk'>><span class='red'><<lanSwitch 'You will need to deal with the existing problem before taking out cover.' '先处理眼下的问题，再来投保。'>></span>
+    <<case 'insufficient-factory'>><span class='red'><<lanSwitch 'The factory account cannot cover the premium.' '工厂周转金不够交这笔保费。'>></span>
+    <<case 'covered'>><span class='red'><<lanSwitch 'This policy is already in place.' '这份保单已经办好了。'>></span>
+    <<case 'unavailable'>><span class='red'><<lanSwitch 'The clerk cannot process this policy right now.' '柜员现在办不了这份保单。'>></span>
+    <<default>><<deadwood-reblooms-finance-result _args[0]>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-insurance-date'>>
+  <<deadwood-reblooms-finance-date _args[0] 'date'>>
+  <<= String(Time.startDate.hour).padStart(2, '0') + ':' + String(Time.startDate.minute).padStart(2, '0')>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-insurance-name'>>
+  <<switch _args[0]>>
+    <<case 'rental'>><<lanSwitch 'Home insurance' '房屋险'>>
+    <<case 'factory'>><<lanSwitch 'Factory insurance' '工厂险'>>
+    <<case 'medical'>><<lanSwitch 'Medical cover' '医疗险'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-insurance-offer'>>
+  <<set _insurance_product to _args[0], _insurance_subject to _args[1]>>
+  <<set _insurance to maplebirch.get('Finance').insurance>>
+  <<set _insurance_config to _insurance.terms.products[_insurance_product]>>
+  <<capture _insurance_product _insurance_subject>>
+    <<deadwood-reblooms-insurance-name _insurance_product>><br>
+    <<switch _insurance_product>>
+      <<case 'rental'>>
+        <<lanSwitch 'If a tenant reports a leak, the insurer pays part of the repair bill.' '租客报修漏水时，保险替你付一部分维修费。'>>
+      <<case 'factory'>>
+        <<lanSwitch 'Covers breakdowns, injuries and damaged goods on regular shifts, plus unpaid orders from ordinary customers. The factory pays the premium.' '保日常生产中的设备故障、工伤、货损和普通客户赖账。赶工时出了事故不赔。保费从厂里扣。'>>
+      <<case 'medical'>>
+        <<lanSwitch 'Covers one private parasite treatment at the hospital if symptoms start after your cover begins.' '生效后出现寄生症状，医院自费治疗可报销一次。'>>
+    <</switch>><br>
+    <<lanSwitch 'Premium: ' '保费：'>><<deadwood-reblooms-finance-money `_insurance.premium(_insurance_product, _insurance_subject)`>>
+    | <<lanSwitch 'Covers ' '赔付 '>><<= _insurance_config.percent>>%
+    | <<lanSwitch 'Limit per term: ' '每期赔付上限：'>><<deadwood-reblooms-finance-money _insurance_config.limit>><br>
+    <<set _insurance_periods to _insurance.periods(_insurance_product, _insurance_subject)>>
+    <<set _insurance_latest to _insurance_periods.at(-1)>>
+    <<for _insurance_period range _insurance_periods>>
+      <<if _insurance_period.start_day gt Math.floor(Time.days)>>
+        <<lanSwitch 'Starts: ' '生效：'>>
+        <<deadwood-reblooms-insurance-date _insurance_period.start_day>>
+        | <<lanSwitch 'Expires: ' '到期：'>><<deadwood-reblooms-insurance-date _insurance_period.end_day>><br>
+      <<elseif _insurance_period.end_day lte Math.floor(Time.days)>>
+        <<lanSwitch 'Expired: ' '已到期：'>>
+        <<deadwood-reblooms-insurance-date _insurance_period.end_day>>
+        | <<lanSwitch 'Settle before: ' '理赔截止：'>>
+        <<deadwood-reblooms-insurance-date `_insurance_period.end_day + _insurance.terms.report_days`>><br>
+      <<else>>
+        <<lanSwitch 'Expires: ' '到期：'>>
+        <<deadwood-reblooms-insurance-date _insurance_period.end_day>>
+        | <<lanSwitch 'Paid out: ' '已赔：'>><<deadwood-reblooms-finance-money _insurance_period.paid>><br>
+      <</if>>
+    <</for>>
+    <<if maplebirch.get('Finance').open>>
+      <<set _insurance_status to _insurance.status(_insurance_product, _insurance_subject)>>
+      <<if _insurance_status is 'ok'>>
+        <<lanLink `_insurance_latest?.end_day > Math.floor(Time.days) ? ['Renew cover', '续保'] : ['Take out cover', '投保']` 'Deadwood Reblooms Insurance Receipt'>>
+          <<set _insurance_result to maplebirch.get('Finance').insurance.buy(_insurance_product, _insurance_subject)>>
+          <<set $Finance.last_result to _insurance_result is 'ok' ? 'bought' : _insurance_result>>
+        <</lanLink>><br>
+      <<elseif _insurance_status is 'known-risk'>>
+        <i><<lanSwitch 'Deal with the existing problem before taking out cover.' '已有的损失不赔，处理完再来投保。'>></i><br>
+      <</if>>
+      <<if _insurance_latest?.start_day gt Math.floor(Time.days)>>
+        <<lanLink ['Cancel pending cover', '取消未生效保单'] 'Deadwood Reblooms Insurance Receipt'>>
+          <<set $Finance.last_result to maplebirch.get('Finance').insurance.cancel(_insurance_product, _insurance_subject) ? 'cancelled' : 'unavailable'>>
+        <</lanLink>><br>
+      <</if>>
+    <</if>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Insurance Office
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<set _insurance_finance to maplebirch.get('Finance')>>
+<<if _insurance_finance.open>>
+  <<deadwood-reblooms-adrian-greeting>>
+<<else>>
+  <<lanSwitch 'The insurance desk opens on weekdays from 09:00 to 17:00.' '保险窗口在工作日 09:00 至 17:00 营业。'>><br><br>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    Cover starts in <<= _insurance_finance.insurance.terms.waiting_days>> days and lasts <<= _insurance_finance.insurance.terms.term_days>> days.
+    You can cancel for a full refund before it starts or renew in the final <<= _insurance_finance.insurance.terms.renewal_days>> days.
+  <<option 'CN'>>
+    投保后 <<= _insurance_finance.insurance.terms.waiting_days>> 天生效，保 <<= _insurance_finance.insurance.terms.term_days>> 天。生效前可全额退款，最后 <<= _insurance_finance.insurance.terms.renewal_days>> 天可续保。
+<</language>><br><br>
+<<deadwood-reblooms-card 'Personal cover' '个人保险'>>
+  <<deadwood-reblooms-insurance-offer 'medical' 'player'>>
+<</deadwood-reblooms-card>>
+<<for _insurance_property range _insurance_finance.realEstate.properties>>
+  <<if !_insurance_property.tenure and _insurance_finance.realEstate.owns(_insurance_property.id)>>
+    <<deadwood-reblooms-card _insurance_property.name.EN _insurance_property.name.CN>>
+      <<deadwood-reblooms-insurance-offer 'rental' _insurance_property.id>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</for>>
+<<for _insurance_factory range _insurance_finance.industry.owned>>
+  <<set _insurance_factory_name to maplebirch.t(_insurance_finance.industry.terms.sites[_insurance_factory.site].name)>>
+  <<deadwood-reblooms-card _insurance_factory_name _insurance_factory_name>>
+    <<deadwood-reblooms-insurance-offer 'factory' `String(_insurance_factory.site)`>>
+  <</deadwood-reblooms-card>>
+<</for>>
+<<deadwood-reblooms-adrian-counter-link>>
+<<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
+
+:: Deadwood Reblooms Insurance Receipt
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<if $Finance.last_result>><<deadwood-reblooms-insurance-result $Finance.last_result>><br><br><</if>>
+<<getouticon>><<lanLink ['Back to insurance', '返回保险窗口'] 'Deadwood Reblooms Insurance Office'>>
+  <<set $Finance.last_result to null>>
+<</lanLink>>

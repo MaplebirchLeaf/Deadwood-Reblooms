@@ -1,0 +1,272 @@
+:: Deadwood Reblooms Adrian Widgets [widget]
+
+<<widget 'deadwood-reblooms-adrian-introduction'>>
+  <<if _nam is 'Adrian'>>
+    <<language>>
+      <<option 'EN'>>
+        The sales adviser's <span class='blue'>black single-breasted jacket</span> is neatly pressed. Brown hair is brushed away from attentive grey eyes. A small badge reads <span class='blue'>Adrian</span>.
+      <<option 'CN'>>
+        销售专员穿着熨得平整的<span class='blue'>黑色单排扣夹克</span>，棕色头发整齐地拨开，灰色眼睛留意着周围的人。小小的名牌上写着<span class='blue'>阿德里安</span>。
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'Adrianrelationshiptext'>>
+  <<if C.npc.Adrian.rage gte 10 and C.npc.Adrian.love gte 40>>
+    <span class='purple'><<lanSwitch 'risks too much for you.' '怕惹麻烦，还是偏向你。'>></span>
+  <<elseif C.npc.Adrian.rage gte 10>>
+    <span class='red'><<lanSwitch 'fears you’ll bring trouble.' '怕被你拖下水。'>></span>
+  <<elseif C.npc.Adrian.rage gte 5>>
+    <span class='purple'><<lanSwitch 'is on edge around you.' '跟你在一起有些紧张。'>></span>
+  <<elseif Memories.Adrian.has('romance')>>
+    <span class='green'><<lanSwitch 'is in love with you.' '爱着你。'>></span>
+  <<elseif C.npc.Adrian.love gte 20>>
+    <span class='teal'><<lanSwitch 'trusts you.' '对你放下了戒心。'>></span>
+  <<elseif C.npc.Adrian.love gte 10>>
+    <span class='blue'><<lanSwitch 'likes talking to you.' '乐意跟你多聊两句。'>></span>
+  <<else>>
+    <span class='grey'><<lanSwitch 'sees you as a customer.' '把你当普通客户。'>></span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-context'>>
+  <<set $_state to $Finance.adrian>>
+  <<set $_bank to $Finance.bank>>
+  <<set $_location to maplebirch.npc.Schedule.get('Adrian').location>>
+  <<set $_service to {
+    'Deadwood Reblooms Property Office': 'financial_centre_property',
+    'Deadwood Reblooms Property Manager': 'financial_centre_property',
+    'Deadwood Reblooms Property Collateral': 'financial_centre_property',
+    'Deadwood Reblooms Financial Centre Securities': 'financial_centre_securities',
+    'Deadwood Reblooms Financial Centre Securities Account': 'financial_centre_securities',
+    'Deadwood Reblooms Financial Centre Securities Trading': 'financial_centre_securities',
+    'Deadwood Reblooms Financial Centre Margin': 'financial_centre_securities',
+    'Deadwood Reblooms Insurance Office': 'financial_centre_insurance',
+    'Deadwood Reblooms Business Loan': 'financial_centre',
+    'Deadwood Reblooms Financial Centre Bank': 'financial_centre'
+  }[$passage]>>
+  <<set $_working to ['financial_centre', 'financial_centre_property', 'financial_centre_securities', 'financial_centre_insurance'].includes($_location)>>
+  <<if $_working and $_service and (($_service is 'financial_centre_insurance') is ($_location is 'financial_centre_insurance'))>>
+    <<set $_state.service_location to $_service>>
+    <<set $_location to $_service>>
+  <<elseif $_working and $passage is 'Deadwood Reblooms Adrian Conversation'>>
+    <<set $_location to (($_state.service_location is 'financial_centre_insurance') is ($_location is 'financial_centre_insurance')) ? $_state.service_location : ''>>
+  <<elseif $_service and ($_service is 'financial_centre_insurance' or $_location is 'financial_centre_insurance')>>
+    <<set $_location to ''>>
+  <</if>>
+  <<set _adrian_context to {
+    state: $_state,
+    bank: $_bank,
+    location: $_location,
+    desk: {
+      financial_centre: 'Deadwood Reblooms Financial Centre Bank',
+      financial_centre_property: 'Deadwood Reblooms Property Office',
+      financial_centre_insurance: 'Deadwood Reblooms Insurance Office',
+      financial_centre_securities: 'Deadwood Reblooms Financial Centre Securities'
+    }[$_location] or '',
+    netDeposit: maplebirch.get('Finance').netDeposit,
+    goodAccount: $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0
+  }>>
+  <<set _adrian_context.present to (C.npc.Adrian.init is 0 or C.npc.Adrian.state is 'active') and (Boolean(_adrian_context.desk) or $_location is 'financial_centre_break')>>
+  <<if $_working and $_service and $_location is $_service>><<set _adrian_context.desk to $passage>><</if>>
+  <<set _adrian_context.canChat to _adrian_context.present and $_state.last_chat isnot Time.days and $combat isnot 1 and $exposed lte 0 and !$worn.face.type.includes('gag')>>
+  <<set _adrian_context.careerAvailable to _adrian_context.present and C.npc.Adrian.init is 1 and ($_state.career gt 0 or ($_state.visits gte 3 and $_bank.opened))>>
+  <<set _adrian_context.businessReady to _adrian_context.goodAccount and _adrian_context.netDeposit gte 2500000>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-business-day'>>
+  <<set $_state to $Finance.adrian>>
+  <<set $_bank to $Finance.bank>>
+  <<set $_day to _args[0]>>
+  <<if Number.isInteger($_day) and $_day lte Time.days and $_day gt $_state.business_day>>
+    <<set $_state.business_day to $_day>>
+    <<set $_net_deposit to maplebirch.get('Finance').netDeposit>>
+    <<set $_good_account to $_bank.opened and $_bank.debit_card and $_bank.credit_missed_payments is 0 and $_bank.loan_missed_payments is 0 and $Finance.collection.amount is 0>>
+    <<if $_state.career is 1 or $_state.career is 2>>
+      <<set $_target to $_state.career is 1 ? 500000 : 2500000>>
+      <<set $_state.business_days to $_good_account and $_net_deposit gte $_target ? $_state.business_days + 1 : 0>>
+      <<if $_state.business_days gte ($_state.career is 1 ? 7 : 14)>>
+        <<set $_state.career += 1>>
+        <<set $_state.business_days to 0>>
+        <<set C.npc.Adrian.title to 'senior bank adviser'>>
+        <<set C.npc.Adrian.description to 'senior bank adviser'>>
+      <</if>>
+    <</if>>
+    <<if $_state.career is 4 and (!$_good_account or $_net_deposit lt 2500000)>>
+      <<set $_state.career_ready_day to $_day + 7>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-greeting'>>
+  <<deadwood-reblooms-adrian-context>>
+  <<if _adrian_context.present and _adrian_context.location isnot 'financial_centre_break'>>
+    <<initnpc 'Adrian'>>
+    <<if _adrian_context.state.last_visit isnot Time.days>>
+      <<if Memories.Adrian.has('romance') and ($exposed gt 0 or $fame.exhibitionism gte 400 or $fame.prostitution gte 400)>>
+        <<deadwood-reblooms-adrian-unease 2>>
+      <</if>>
+      <<set _adrian_context.state.last_visit to Time.days>>
+      <<set _adrian_context.state.visits += 1>>
+    <</if>>
+    <<npc 'Adrian'>><<person1>>
+    <<if C.npc.Adrian.rage gte 10 and C.npc.Adrian.love gte 40>>
+      <<lanSwitch '“I’ll take this one.” Adrian waits for a colleague to leave. “Please don’t ask me to do that again.”' '“这位我来接待。”等同事走远，阿德里安才说：“上回那种事，别再找我了。”'>>
+    <<elseif C.npc.Adrian.rage gte 5>>
+      <<lanSwitch '“Tell me what you need. My colleague will stay.”' '“办什么业务？当着我同事的面说吧。”'>>
+    <<elseif Memories.Adrian.has('romance')>>
+      <<lanSwitch '“Can I help you?” You start to answer. “No, I mean it. Is something wrong?”' '“有什么能帮您的吗？”你刚要接话，阿德里安又问了一遍。“我说真的。出什么事了？”'>>
+    <<elseif _adrian_context.location is 'financial_centre_insurance'>>
+      <<lanSwitch '“Before you pay, when did it happen?”' '“先别急着交钱。什么时候出的事？”'>>
+    <<elseif _adrian_context.state.career is 5>>
+      <<lanSwitch '“Asked to speak to the manager? Bad luck. Still me.”' '“要找经理？真不巧，还是我。”'>>
+    <<else>>
+      <<lanSwitch '“What can I do for you?”' '“想办点什么？”'>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-counter-link'>>
+  <<deadwood-reblooms-adrian-context>>
+  <<if C.npc.Adrian.init is 1 and _adrian_context.desk and $passage is _adrian_context.desk and _adrian_context.canChat>>
+    <<socialiseicon 'ask'>><<lanLink ['Talk to Adrian (0:05)', '与阿德里安聊聊 (0:05)'] 'Deadwood Reblooms Adrian Conversation'>><</lanLink>><br>
+  <</if>>
+  <<if _adrian_context.desk and $passage is _adrian_context.desk>>
+    <<deadwood-reblooms-adrian-career-link>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-break-link'>>
+  <<deadwood-reblooms-adrian-context>>
+  <<if _adrian_context.present and _adrian_context.location is 'financial_centre_break'>>
+    <<lanSwitch 'The sales adviser is on a lunch break.' '销售专员正在吃午饭。'>><br>
+    <<if _adrian_context.canChat>>
+      <<socialiseicon>><<lanLink `C.npc.Adrian.init === 1 ? ['Join Adrian for a moment (0:05)', '和阿德里安坐一会儿 (0:05)'] : ['Ask to join the sales adviser (0:05)', '问销售专员能否坐一会儿 (0:05)']` 'Deadwood Reblooms Adrian Conversation'>><</lanLink>><br>
+    <</if>>
+    <<deadwood-reblooms-adrian-career-link>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-career-link'>>
+  <<deadwood-reblooms-adrian-context>>
+  <<if _adrian_context.careerAvailable>>
+    <<icon 'assignment.png'>><<lanLink ["Ask about Adrian's work", '聊聊工作'] 'Deadwood Reblooms Adrian Career'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Adrian Conversation
+<<set $outside to 0>>
+<<set $location to 'financial_centre'>>
+<<effects>>
+<<deadwood-reblooms-adrian-context>>
+<<if _adrian_context.present>>
+  <<initnpc 'Adrian'>>
+<</if>>
+
+<<set _adrian_conversation to { topic: '', ownsHome: false, responseUsed: false }>>
+<<if _adrian_context.canChat>>
+  <<set _adrian_context.state.last_chat to Time.days>>
+  <<for _adrian_property range maplebirch.get('Finance').realEstate.properties>>
+    <<if maplebirch.get('Finance').realEstate.owns(_adrian_property.id)>>
+      <<set _adrian_conversation.ownsHome to true>><<break>>
+    <</if>>
+  <</for>>
+  <<if _adrian_context.bank.credit_missed_payments gt 0 or _adrian_context.bank.loan_missed_payments gt 0 or ($Finance.collection.amount gt 0 and $Finance.collection.source isnot 'margin')>>
+    <<set _adrian_conversation.topic to 'overdue'>>
+  <<elseif $pain gte 50 or $stress gte 600>>
+    <<set _adrian_conversation.topic to 'concern'>>
+  <<elseif $Finance.collection.amount gt 0>>
+    <<set _adrian_conversation.topic to 'margin_debt'>>
+  <<elseif _adrian_context.location is 'financial_centre' and $Finance.casino.statistics.bank_day gte 0 and $Finance.casino.statistics.bank_day gte Time.days - 1>>
+    <<set _adrian_conversation.topic to 'casino_transfer'>>
+  <<elseif _adrian_context.location is 'financial_centre' and $Finance.bank.factory_funding>>
+    <<set _adrian_conversation.topic to 'business_loan'>>
+  <<elseif _adrian_context.location is 'financial_centre_insurance'>>
+    <<set _adrian_conversation.topic to 'insurance'>>
+  <<elseif _adrian_context.location is 'financial_centre_property' and maplebirch.get('Finance').realEstate.rental.manager>>
+    <<set _adrian_conversation.topic to 'management'>>
+  <<elseif (_adrian_context.location is 'financial_centre_property')>>
+    <<set _adrian_conversation.topic to 'property'>>
+  <<elseif (_adrian_context.location is 'financial_centre_securities')>>
+    <<set _adrian_conversation.topic to 'securities'>>
+  <<elseif !_adrian_context.state.home_discussed and _adrian_conversation.ownsHome>>
+    <<set _adrian_conversation.topic to 'home'>><<set _adrian_context.state.home_discussed to true>>
+  <<elseif _adrian_context.bank.opened and !_adrian_context.state.account_discussed>>
+    <<set _adrian_conversation.topic to 'account'>><<set _adrian_context.state.account_discussed to true>>
+  <<else>>
+    <<set _adrian_conversation.topic to (_adrian_context.location is 'financial_centre_break') ? 'break' : 'work'>>
+  <</if>>
+<</if>>
+<<if _adrian_conversation.topic>>
+  <<npc 'Adrian'>><<person1>>
+  <<pass 5>>
+  <<switch _adrian_conversation.topic>>
+    <<case 'margin_debt'>>
+      <<lanSwitch '“Selling the shares didn’t cover it. Don’t let them charge you interest on money you’ve already paid.”' '“股票卖光了还不够。还过的那部分可别再让他们收利息了。”'>>
+    <<case 'casino_transfer'>>
+      <<lanSwitch '“I recognise that transfer. If anyone asks, tell them where you won it. I can’t put it down as wages.”' '“我认得这笔转账。有人问你，就直说在哪儿赢的。可别让我给你写成工资。”'>>
+    <<case 'business_loan'>>
+      <<lanSwitch '“What comes first, payday or the next instalment? You can ask us to wait. Try asking a whole shift.”' '“先发工资还是先还贷？让我们等几天还能商量。你让一车间的人等试试。”'>>
+    <<case 'management'>>
+      <<lanSwitch '“The agent gets paid even when the flat’s empty. Did they mention that on the tour?”' '“房子空着，中介可照样收费。带你看房的时候提了这茬吗？”'>>
+    <<case 'overdue'>>
+      <<lanSwitch '“You missed a payment. Pay what you can today. If you can’t, don’t promise them Friday.”' '“有一笔过期了。今天能还多少就还多少。拿不出钱，千万别随口答应他们周五还。”'>>
+    <<case 'concern'>>
+      <<lanSwitch '“Sit down. I’ll call the next number. You won’t lose your place.”' '“坐会儿吧。我先叫下一位，给你留着号。”'>>
+    <<case 'home'>>
+      <<lanSwitch '“How’s the new place? I only ever hear from people when the roof goes.”' '“新家住得怎么样？平常得等房顶塌了，客户才想得起来找我。”'>>
+    <<case 'account'>>
+      <<lanSwitch '“If someone asks for your PIN, tell them you’ve forgotten it. Even if they work here. Especially if they work here.”' '“有人问你密码，就说忘了。哪怕是我们行里的人。尤其是我们行里的人。”'>>
+    <<case 'property'>>
+      <<lanSwitch '“Ask why the last tenant left. Ask the neighbours, mind.”' '“打听打听上一家怎么搬走的。记得问邻居。”'>>
+    <<case 'insurance'>>
+      <<lanSwitch '“If the roof went yesterday, a policy you buy today won’t pay for it.”' '“房顶昨天就漏了，今天才投保可不赔。”'>>
+    <<case 'securities'>>
+      <<lanSwitch '“Leave enough in the bank to cover your payments. We can’t collect them from a trading account.”' '“记得把要还的钱留在银行。转到证券账户里，我们可扣不着。”'>>
+    <<case 'break'>>
+      <<lanSwitch '“Twelve minutes for lunch. They tell me I get half an hour. I’d love to know who gets the other eighteen.”' '“午休十二分钟。合同上写的半小时。剩下十八分钟也不知道算谁的。”'>>
+    <<default>>
+      <<lanSwitch '“Sold my quota before lunch. They’ve just told me what my quota is tomorrow. Go on, guess.”' '“午饭前就把今天的指标做完了。刚通知我明天的指标。你猜涨了多少？”'>>
+  <</switch>>
+  <br><br>
+  <div id='deadwood-reblooms-adrian-response'>
+    <<if _adrian_conversation.topic is 'concern'>>
+      <<lanLink ['Catch your breath', '坐下缓口气']>><<deadwood-reblooms-adrian-boundary 'rest'>><</lanLink>><br>
+    <<elseif _adrian_conversation.topic is 'casino_transfer'>>
+      <<lanLink ['Tell the truth about the winnings', '如实交代赌金来源']>><<deadwood-reblooms-adrian-boundary 'declare'>><</lanLink>><br>
+      <<lanLink ['Call it wages', '让阿德里安写成工资']>><<deadwood-reblooms-adrian-boundary 'pressure'>><</lanLink>><br>
+    <<elseif _adrian_context.location is 'financial_centre_break' and $money gte 200>>
+      <<lanLink ['Buy Adrian tea (£2)', '请阿德里安喝茶 (£2)']>><<deadwood-reblooms-adrian-boundary 'tea'>><</lanLink>><br>
+    <</if>>
+    <<lanLink ['Thank Adrian', '道谢']>><<deadwood-reblooms-adrian-boundary 'thanks'>><</lanLink>><br>
+    <<if C.npc.Adrian.rage gt 0 and _adrian_context.state.last_offence>>
+      <<lanLink ['Apologise', '为上次道歉']>><<deadwood-reblooms-adrian-boundary 'apologise'>><</lanLink>>
+    <<elseif _adrian_conversation.topic isnot 'casino_transfer'>>
+      <<if _adrian_conversation.topic is 'overdue'>>
+        <<lanLink ['Demand the late record be erased', '要求抹掉逾期记录']>><<deadwood-reblooms-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
+      <<elseif _adrian_context.location is 'financial_centre_break'>>
+        <<lanLink ['Mock other clients', '嘲笑其他客户']>><<deadwood-reblooms-adrian-boundary 'insult'>><</lanLink>><<llove 'Adrian'>>
+      <<elseif ['account', 'securities', 'property', 'home'].includes(_adrian_conversation.topic)>>
+        <<lanLink ['Demand VIP treatment', '要求优待']>><<deadwood-reblooms-adrian-boundary 'pressure'>><</lanLink>><<llove 'Adrian'>>
+      <<else>>
+        <<lanLink ['Demand to go first', '要求插队']>><<deadwood-reblooms-adrian-boundary 'queue'>><</lanLink>><<llove 'Adrian'>>
+      <</if>>
+    <</if>>
+  </div><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Adrian isn’t free. You can talk another time.
+    <<option 'CN'>>
+      阿德里安这会儿没空。改天再聊吧。
+  <</language>><br><br>
+<</if>>
+<<if _adrian_context.state.last_chat is Time.days and C.npc.Adrian.love gte 10 and !$Finance.adrian.till and !C.npc.Adrian.rage>>
+  <<lanSwitch '“I get off at five. Café opposite, if you fancy it. Weekends I’m there from ten.”' '“我五点下班。想聊聊就去对街的咖啡馆，周末十点我就在。”'>><br><br>
+<</if>>
+<<if _adrian_context.desk>>
+  <<getouticon>><<lanLink ['Return to the desk', '返回柜台'] _adrian_context.desk>><</lanLink>><br>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the banking hall', '返回银行大厅'] 'Deadwood Reblooms Financial Centre'>><</lanLink>><br>
+<</if>>

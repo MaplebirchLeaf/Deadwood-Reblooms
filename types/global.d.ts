@@ -1,3 +1,5 @@
+import type { default as Finance, FinanceState } from '../src/module/Finance';
+import type { PlayingCard } from '../src/module/Finance/Casino/Blackjack';
 import type { default as Breakthroughs, Attribute, Trait } from '../src/module/Breakthroughs';
 import type { NPCDoublePenetrationData } from '../src/module/Breakthroughs/Promiscuity/NPCDoublePenetration';
 import type DeadwoodReblooms from '../src/module/DeadwoodReblooms';
@@ -19,6 +21,7 @@ declare module 'twine-sugarcube/userdata' {
   }
 
   interface SugarCubeStoryVariables {
+    Finance: FinanceState;
     Breakthroughs: {
       attitudes: { iron_will: boolean; sadomasochist: boolean };
       orphan_events: {
@@ -79,6 +82,7 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  const TimeConstants: { secondsPerDay: number; secondsPerHour: number; secondsPerMinute: number; minutesPerHour: number };
   function numberOfEarSlime(ignoreHypnoticSilence?: boolean): number;
   function currentSkillValue(skill: string): number;
   function condomState(who: number | 'player'): 'none' | 'worn' | 'defective' | 'sabotaged';
@@ -103,6 +107,25 @@ declare global {
   }
 
   interface Window {
+    edenFreedomStatus(): -1 | 0 | 1 | 2;
+    sexShopOnBuyClick(index: number, inSexShop?: boolean, colour?: string, costsMoney?: boolean): void;
+    statusCheck(name: string): (typeof C.npc)[string] | undefined;
+    averyMansionScore?: () => number;
+    isPregnancyEnding(): boolean | null;
+    wearingSchoolOutfit?: () => boolean;
+    Furniture: {
+      get(id: string, onlySetup: true): { name: string; nameCap: string; cost: number; type: string[]; iconFile: string } | null;
+      setPrice(pounds: number): number;
+    };
+    statChange: {
+      money(amount: number, source?: string, options?: { recordOnly?: boolean }): void;
+      stress(amount: number, multiplierOverride?: number): void;
+      tiredness(amount: number, source?: string): void;
+    };
+
+    deck(): PlayingCard[];
+    formatMoney(amount: number): string;
+    printTime(minutes: number, numbersOnly?: boolean): string;
     settingValueNameFromValue: (name: string, value: unknown) => unknown;
     mapMove(destination: string): void;
     breakableSoftBinding(): boolean;
@@ -125,7 +148,7 @@ declare global {
     isPossibleLoveInterest(name: string): boolean;
     isRobinTooHurtToSeePc(): boolean;
     isGwylanAbsent(): 'nobody' | 'absent' | false;
-    Memories: { Gwylan: { has(key: string): boolean } };
+    Memories: Record<'Gwylan' | 'Harper', { has(key: string): boolean }>;
     toggleClassDebug(selected: string, mode: string): void;
     researchEvents(filter: string): void;
     cacheDebugDiv(): void;
@@ -136,6 +159,7 @@ declare global {
 
 declare module '@scml-dol-maplebirch/types' {
   interface Extensions {
+    readonly Finance: Finance;
     readonly Breakthroughs: Breakthroughs;
     readonly DeadwoodReblooms: DeadwoodReblooms;
     readonly MoreLoveInterestsAndNPCAvatars: MoreLoveInterestsAndNPCAvatars;

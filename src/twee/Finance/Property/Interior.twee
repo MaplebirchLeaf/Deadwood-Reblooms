@@ -1,0 +1,764 @@
+:: Deadwood Reblooms Property Bedroom
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<home_effects>><<effects>>
+  <<= lanSwitch(_property.interior.bedroom.EN, _property.interior.bedroom.CN)>><br><br>
+  <<for _paper_kind range ['wallpaper', 'poster']>>
+    <<set _hanging to maplebirch.get("Finance").realEstate.furniture.get(_property.id, _paper_kind)>>
+    <<if _hanging>>
+      <<furnitureicon _hanging.iconFile>>
+      <<if _paper_kind is 'poster'>>
+        <<lanSwitch 'A poster hangs on the wall:' '墙上挂着一张海报：'>>
+      <<else>>
+        <<lanSwitch 'The walls are covered with wallpaper:' '墙上贴着壁纸：'>>
+      <</if>>
+      <<= _hanging.nameCap>><<lanSwitch '.' '。'>><br>
+    <</if>>
+  <</for>>
+  <<if maplebirch.get("Finance").realEstate.managementFor(_property.id).paperhangings>>
+    <br>
+  <</if>>
+  <<lanSwitch 'The thermometer outside your window reads' '窗外的温度计显示'>> <span class='teal'><<= Weather.toSelectedString(Weather.temperature, 0)>></span><<lanSwitch '.' '。'>><br><br>
+  <<set _bedroom_companion to maplebirch.get('Finance').realEstate.household.bedroom[0]>>
+  <<if _bedroom_companion>>
+    <<npc _bedroom_companion.id>><<person1>>
+    <<switch _bedroom_companion.id>>
+      <<case 'Adrian'>>
+        <<if Time.hour lt 8>>
+          <<lanSwitch 'One hand reaches out from under the duvet to silence the alarm. “Five minutes. I can skip the bit where I stand in front of the wardrobe.”' '被窝里伸出一只手，按掉了闹钟。“再睡五分钟。今天省掉站在衣柜前发呆那一步。”'>>
+        <<elseif Time.isWeekEnd()>>
+          <<lanSwitch 'Adrian has spread the Sunday supplements across the bed. A square has been cut out of the travel section. It’s a voucher for two cheap cinema tickets.' '床上摊着一沓周末特刊。旅游版上缺了个方块，阿德里安正把剪下来的双人电影优惠券夹进钱包。'>>
+        <<else>>
+          <<lanSwitch 'A white shirt hangs on the wardrobe door, ironed and ready for tomorrow. Adrian is sewing a loose button back onto the cuff.' '熨好的白衬衫挂在衣柜门上，留着明天穿。阿德里安正在缝袖口那颗快掉的扣子。'>>
+        <</if>>
+      <<case 'Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin has folded a spare blanket at the foot of the bed. <<if C.npc.Robin.trauma gte 20>><<He>> looks up when you come in, <span class='teal'>loosening <<his>> hold on the blanket</span>.<<else>><<He>> <span class='teal'>pats the space beside <<him>></span> when you come in.<</if>>
+          <<option 'CN'>>
+            罗宾把备用毯子叠在床尾。<<if C.npc.Robin.trauma gte 20>>见你进来，<<he>>抬起头，<span class='teal'>抓着毯子的手终于松了些</span>。<<else>><<He>><span class='teal'>拍拍身旁的位置</span>。<</if>>
+        <</language>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney's bag lies where <<he>> dropped it. <<He>> has <span class='teal'>pulled the second pillow close to yours</span>.
+          <<option 'CN'>>
+            惠特尼的包还丢在原处。<<He>>倒是<span class='teal'>把第二只枕头挪到了你的枕边</span>。
+        <</language>>
+      <<case 'Kylar'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar has stacked <<his>> things beside the wardrobe. <<He>> looks up from the bed when you enter, then <span class='teal'>sets the second pillow straight</span>. "Right here. Beside me."
+          <<option 'CN'>>
+            凯拉尔把东西叠在衣柜旁。你走进来时，<<he>>从床上抬起头，<span class='teal'>将旁边的枕头摆正</span>。“这里。就睡在我旁边。”
+        <</language>>
+        <br>
+      <<case 'Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney marks <<his>> place in the book and sets it on the bedside table. <<He>> <span class='teal'>makes room for you on the bed</span>, smoothing the covers as <<he>> moves.
+          <<option 'CN'>>
+            悉尼夹好书签，将书放在床头。<<He>><span class='teal'>在床上给你让出位置</span>，又随手抚平了被角。
+        <</language>>
+    <</switch>><br><br>
+    <<deadwood-reblooms-home-resident-spend _property.id _bedroom_companion.id>>
+  <</if>>
+  <<set _bed to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'bed')>>
+  <<if $earSlime.event and $earSlime.noSleep>>
+    <span class='red'><<lanSwitch 'The slime will not let you sleep yet.' '史莱姆现在不让你睡觉。'>></span><br>
+  <<elseif _bed>>
+    <<if maplebirch.get("Finance").realEstate.furniture.doubleBed(_property.id)>>
+      <<lanSwitch 'The bed is made up for two. There is room to turn over without disturbing the other side.' '双人床铺好了被褥。即使翻身，也不会碰到另一侧的人。'>>
+    <<else>>
+      <<lanSwitch 'You smooth the sheets across the narrow mattress. There is room for only one person.' '你抚平窄床垫上的被褥。这里仅够一个人睡下。'>>
+    <</if>><br>
+    <<furnitureicon _bed.iconFile>>
+    <<lanLink ["Undress and get into bed", "脱衣上床"] 'Deadwood Reblooms Property Bed'>>
+      <<undressSleep 'Deadwood Reblooms Property Bed'>>
+    <</lanLink>><br>
+  <</if>>
+  <<if !($earSlime.event and $earSlime.noSleep)>>
+    <<deadwood-reblooms-property-sleep-outfits>>
+  <</if>>
+  <<if _bed?.type.includes('comfy')>>
+    <<skinicon 'masturbate'>><<lanLink ['Masturbate in bed', '在床上自慰'] 'Deadwood Reblooms Property Masturbation'>>
+      <<set $Finance.real_estate.solo_room to 'bedroom', $masturbationstart to 1>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _bedroom_companion && maplebirch.get("Finance").realEstate.canIntimate(_bedroom_companion.id, _property.id)>>
+    <<loveicon 'kiss'>>
+    <<lanLink ['Invite your lover into bed for intimacy', '邀恋人上床亲密'] 'Deadwood Reblooms Property Intimacy'>>
+      <<run maplebirch.get("Finance").realEstate.requestIntimacy(_bedroom_companion.id, 'bedroom')>>
+      <<set $sexstart to 1>>
+    <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning _bedroom_companion.id 'kiss'>><br>
+  <</if>>
+  <br>
+  <<set _wardrobe to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'wardrobe')>>
+  <<if _wardrobe>>
+    <<if _wardrobe.type.includes('organiser')>>
+      <<lanSwitch 'The wardrobe has drawers for smaller things and a rail for your clothes.' '衣柜里有收纳小物的抽屉，也有挂衣服的横杆。'>>
+    <<elseif _wardrobe.type.includes('spacious')>>
+      <<lanSwitch 'Your clothes have room to hang without being pressed together.' '衣服能宽松地挂在衣柜里，不必挤作一团。'>>
+    <<else>>
+      <<lanSwitch 'The narrow wardrobe creaks when you open it. Your clothes just fit inside.' '打开狭窄的衣柜时，柜门吱呀作响。里面勉强放得下你的衣服。'>>
+    <</if>><br>
+    <<furnitureicon _wardrobe.iconFile>><<lanLink ["Wardrobe", "衣柜"] 'Deadwood Reblooms Property Wardrobe'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-blackjack-home-entry 'Deadwood Reblooms Property Bedroom'>>
+  <<set _study to maplebirch.get('Finance').realEstate.facilities.find(facility => facility.id === 'study')>>
+  <<set _desk_in_bedroom to _study ? _study.access === 'bedroom' : _property.rooms.desk === _property.rooms.bedroom>>
+  <<deadwood-reblooms-room-furniture 'bedroom' `['decoration', 'windowsill']`>>
+  <<icon `'property/' + _property.id + '-mirror.png'`>><<lanLink ["Mirror", "镜子"] 'Deadwood Reblooms Property Mirror'>><<preMirror>><</lanLink>><br>
+  <<roomoptions>>
+  <<if playerHasSexToys()>>
+    <<sextoysicon>><<lanLink ["Sex toys", "性玩具"] 'Sextoys Inventory'>><<set $sextoyInvReturnLink to 'Deadwood Reblooms Property Bedroom'>><</lanLink>><br>
+  <</if>>
+  <<if _desk_in_bedroom>>
+    <<if _study>>
+      <<icon _study.icon>><<lanLink [_study.name.EN, _study.name.CN] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
+    <<else>>
+      <<deskchairicon>><<lanLink ["Writing desk", "书桌"] 'Deadwood Reblooms Property Desk'>><</lanLink>><br>
+    <</if>>
+    <<if maplebirch.get('Finance').realEstate.furniture.get(_property.id, 'desk')>>
+      <<deadwood-reblooms-home-unbind>>
+    <</if>>
+  <</if>>
+  <br>
+  <<deadwood-reblooms-home-exit 'bedroom'>>
+  <br><br>
+  <<lanLink ['Gameplay Settings', '游戏设置'] 'Settings'>><<set $settingsExitPassage to 'Deadwood Reblooms Property Bedroom'>><</lanLink>><br>
+  <<attitudesControlCheck>>
+  <<if $attitudesControl.showGoldLink is true>>
+    <span class='goldLink'><<lanLink ["Attitudes", "态度"] 'Attitudes'>><<set $attitudesExitPassage to 'Deadwood Reblooms Property Bedroom'>><</lanLink>></span> <span class='red'>!!</span><br>
+  <<else>>
+    <<lanLink ["Attitudes", "态度"] 'Attitudes'>><<set $attitudesExitPassage to 'Deadwood Reblooms Property Bedroom'>><</lanLink>><br>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Property Desk
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<set _study to maplebirch.get('Finance').realEstate.facilities.find(facility => facility.id === 'study')>>
+<<if !_property || !maplebirch.get('Finance').realEstate.floorOf('desk')>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('desk')>><<effects>>
+  <<set _desk_furniture to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'desk')>>
+  <<set _desk_chair to maplebirch.get("Finance").realEstate.furniture.get(_property.id, 'chair')>>
+  <<set _desk to _desk_furniture>>
+  <<if _study>>
+    <<= lanSwitch(_study.description.EN, _study.description.CN)>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        You sit at the desk. There is enough room to spread out a book beneath the lamp.
+      <<option 'CN'>>
+        你在书桌前坐下。灯下有足够的地方摊开一本书。
+    <</language>>
+  <</if>><br><br>
+  <<deadwood-reblooms-room-furniture 'study'>>
+  <br>
+  <<if _desk_furniture>><<deadwood-reblooms-home-unbind>><</if>>
+  <<if $studyBooks is undefined>>
+    <<set $studyBooks to {rented: 'none', stolen: 'none'}>>
+  <</if>>
+  <<homeStudyOptions>>
+  <<deadwood-reblooms-home-study-gain>>
+  <<set _home_rehearsal to $englishPlay is 'ongoing' and !$englishPlayLate and ['Cass', 'Taylor', 'Sterling'].includes($englishPlayRoles?.Player)>>
+  <<if _study or _home_rehearsal>>
+    <<set _desk_household to maplebirch.get('Finance').realEstate.household>>
+    <br><<deadwood-reblooms-home-company _desk_household.home>>
+  <</if>>
+  <<deadwood-reblooms-home-rehearsal-menu>>
+  <<if _study>>
+    <br><<deadwood-reblooms-home-study>>
+  <</if>>
+  <br>
+  <<deadwood-reblooms-home-exit 'desk'>>
+<</if>>
+
+
+:: Deadwood Reblooms Property Mirror
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bedroom')>><<effects>>
+  <<getouticon>><<lanLink ["Step away", "走开"] 'Deadwood Reblooms Property Bedroom'>><<unset $mirrorMenu>><<unset $bodywritingSet>><<onMirrorExit>><</lanLink>><br>
+  <<if maplebirch.get("Breakthroughs")>>
+    <<set _deadwood_reblooms_mirror to 'property_' + _property.id>>
+    <<set $Breakthroughs.deviancy.mirrors[_deadwood_reblooms_mirror] to true>>
+    <<deadwood-reblooms-mirror-enter _deadwood_reblooms_mirror>>
+  <</if>>
+  <<mirror>><br><br>
+<</if>>
+
+:: Deadwood Reblooms Property Bathroom
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<set $Finance.real_estate.solo_room to null>>
+  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
+  <<= lanSwitch(_property.interior.bathroom.EN, _property.interior.bathroom.CN)>><br><br>
+  <<if maplebirch.get('Finance').realEstate.life.bathing>>
+    <<deadwood-reblooms-home-bath-occupied>>
+  <<else>>
+    <<bathroomicon 'bath'>><<lanLink ['Have a bath (0:30)', '泡澡 (0:30)'] 'Deadwood Reblooms Property Bath'>>
+      <<if pcAreArmsBound('both')>><<water>><<else>><<strip>><</if>>
+      <<pass 30>><<stress -6>><<set $hygiene to 0, $Finance.real_estate.solo_room to 'bathroom'>>
+    <</lanLink>><<lstress>><br>
+    <<if !pcAreArmsBound('both')>>
+      <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个淋浴 (0:10)'] 'Deadwood Reblooms Property Bath'>>
+        <<pass 10>><<stress -3>><<set $hygiene to 0, $Finance.real_estate.solo_room to null>>
+      <</lanLink>><<lstress>><br>
+    <</if>>
+    <<set _estate to maplebirch.get('Finance').realEstate>>
+    <<for _resident range _estate.household.home>>
+      <<set _partner to _resident.id>>
+      <<if _estate.residents.canBathe(_partner)>>
+        <<capture _partner _estate>>
+          <<bathroomicon 'bath'>><<lanLink ['Have a bath with ' + _partner + ' (0:20)', '和' + maplebirch.auto(_partner) + '一起泡澡 (0:20)']>>
+            <<if _estate.residents.canBathe(_partner) and _estate.meetResident(_partner, _estate.current.id)>>
+              <<pass 20>><<goto 'Deadwood Reblooms Property Bath Together'>>
+            <</if>>
+          <</lanLink>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+    <<personalUpkeep>>
+    <<pregnancyTest 'Deadwood Reblooms Property Bathroom'>>
+    <br>
+    <<deadwood-reblooms-home-exit 'bathroom'>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Property Bath
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<if !_estate.current>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run _estate.enter('bathroom')>><<effects>><<wash>>
+  <<language>>
+    <<option 'EN'>>
+      You wash in the privacy of your own bathroom. Warm water runs down the drain, <span class='teal'>taking the grime of the day with it</span>.
+    <<option 'CN'>>
+      你在自己的浴室里洗了个澡。温水流进下水道，<span class='teal'>也带走了身上的污垢</span>。
+  <</language>><br>
+  <<deadwood-reblooms-home-after-bath `$Finance.real_estate.solo_room is 'bathroom'`>>
+<</if>>
+
+:: Deadwood Reblooms Property Bath Together
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<set _companion to maplebirch.get("Finance").realEstate.currentCompanion>>
+<<if !_property or !_companion or !maplebirch.get("Finance").realEstate.owns(_property.id) or maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>><<wash>>
+  <<set _bath_exposed to $exposed>>
+  <<strip>>
+  <<npc _companion.id>><<person1>>
+  <<switch _companion.id>>
+    <<case 'Robin'>>
+      <<switch maplebirch.get('Finance').realEstate.residents.robinBath>>
+        <<case 'quiet'>>
+          <<lanSwitch '“Can we just sit here for a bit?” You nod. Robin finds your hand under the water and holds on to it.' '“咱们就这么待一会儿，好吗？”你点点头。罗宾在水下摸到你的手，握住了。'>>
+        <<case 'late'>>
+          <<lanSwitch 'Robin yawns against your shoulder. “Give me a nudge if I fall asleep.”' '罗宾靠着你的肩膀打了个哈欠。“我要是睡着了，你就推我一下。”'>>
+        <<case 'fractions'>>
+          <<lanSwitch '“I gave the kids this one today. If a bath’s three quarters full, and two people get in…” Water spills over the edge. “Oh.”' '“今天我给他们出了道题。浴缸里的水有四分之三满，两个人坐进来……”水漫过缸沿，淌了一地。“啊。”'>>
+        <<case 'close'>>
+          <<lanSwitch 'You finish rinsing the suds out of Robin’s hair. “Done?” <<he>> asks. “Could you do that bit behind my ears again?”' '你冲干净罗宾头发上的泡沫。“洗好了？”<<he>>偏过头来。“耳朵后面，能再帮我揉揉吗？”'>>
+        <<case 'shy'>>
+          <<lanSwitch '“Is it too hot?” Robin keeps a hand on the cold tap until you shake your head.' '“烫不烫？”见你摇头，罗宾才松开凉水龙头。'>>
+      <</switch>>
+    <<case 'Sydney'>>
+      <<lanSwitch '“Hold still. You’ve got soap in your eyes.” Sydney wets a corner of the flannel and gently wipes your eyelids.' '“别动，肥皂沫进眼睛了。”悉尼沾湿毛巾的一角，替你擦了擦眼皮。'>>
+    <<case 'Kylar'>>
+      <<lanSwitch 'Kylar sits with <<his>> knees drawn up. “I can move if you want.” You slide your feet past <<his>>. “Oh. This is nice.”' '凯拉尔抱着膝盖坐在缸里。“要不，我再往那边挪挪？”你把脚伸到<<his>>脚边。“哦。这样就挺好的。”'>>
+    <<case 'Whitney'>>
+      <<lanSwitch '“Oi. Cold feet.” Whitney splashes you in the face. You splash <<him>> back. By the time you call a truce, both towels are soaked.' '“喂，你脚怎么这么凉？”惠特尼泼了你一脸水。你也泼了回去。等你俩肯罢手，两条浴巾都湿透了。'>>
+    <<case 'Wren'>>
+      <<lanSwitch 'Wren checks the lock before getting in. “I know, I know. You just locked it.” <<He>> settles back against you. “Force of habit.”' '进浴缸前，伦恩又试了试门闩。“知道，知道，刚看着你锁的。”<<He>>往你身上一靠。“习惯了。”'>>
+    <<case 'Mason'>>
+      <<lanSwitch 'Mason rolls <<his>> shoulder. “Been aching all day.” You work your thumb into the knot. “A little to the left… there.”' '梅森转了转肩膀。“这儿酸了一天了。”你用拇指帮<<him>>按了按。“再往左一点儿……对，就那儿。”'>>
+    <<case 'Avery'>>
+      <<lanSwitch 'Avery reaches for a towel to put behind your head. “There. Now tell me about your day.”' '艾弗里拿了条毛巾，叠好垫在你脑后。“好了。跟我说说，你今天过得怎么样？”'>>
+  <</switch>><br><br>
+  <<set _estate to maplebirch.get('Finance').realEstate>>
+  <<if _estate.residents.canFlirt(_companion.id) and _estate.residents.stage(_companion.id) is 3>>
+    <<loveicon 'kiss'>><<lanLink ['Do it here', '就在这里做'] 'Deadwood Reblooms Property Intimacy'>>
+      <<if maplebirch.get("Finance").realEstate.requestIntimacy(_companion.id, 'bath')>>
+        <<set $sexstart to 1>>
+      <</if>>
+    <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning _companion.id 'kiss'>><br>
+    <<set _bath_residents to maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id)>>
+    <<set _bath_pair to maplebirch.get("Finance").realEstate.pairEligible(_bath_residents, 'bath') ? _bath_residents.slice().sort() : []>>
+    <<if _bath_pair.length is 2 and _bath_pair.every(name => _estate.residents.stage(name) is 3 and _estate.residents.canFlirt(name))>>
+      <<capture _bath_pair>>
+        <<loveicon>><<lanLink ['Invite the other one in', '请另一个人也进来'] 'Deadwood Reblooms Property Pair Intimacy'>>
+          <<if maplebirch.get("Finance").realEstate.requestPair(_bath_pair, 'bath')>>
+            <<set $sexstart to 1>>
+          <</if>>
+        <</lanLink>><<promiscuityLabel 2>><<for _bath_name range _bath_pair>><<NPCVirginityWarning _bath_name 'kiss'>><</for>><br><br>
+      <</capture>>
+    <</if>>
+  <</if>>
+  <<towelicon>><<lanLink ['Get out and dry off', '起身擦干'] 'Deadwood Reblooms Property Bath Finish'>><<clotheson>>
+    <<set $exposed to _bath_exposed>>
+  <</lanLink>><br><br>
+  <<getouticon>><<lanLink ['Return to the bathroom', '返回浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Bath Finish
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('bathroom')>><<effects>>
+  <<deadwood-reblooms-home-after-bath>>
+<</if>>
+
+:: Deadwood Reblooms Property Interior Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-unbind'>>
+  <<if $unbind is 1>>
+    <<unset $unbind>>
+    <span class='green'><<lanSwitch 'The bindings give way.' '束缚终于松开了。'>></span><br>
+  <<elseif breakableSoftBinding()>>
+    <<undobindingsicon>><<lanLink ['Undo your bindings (0:10)', '解开束缚 (0:10)'] $passage>>
+      <<if breakableSoftBinding()>>
+        <<pass 10>><<unbind>>
+        <<if $worn.feet.name is 'ropes'>><<generalRuined 'feet' false 'worn'>><</if>>
+        <<if !$nextPassage and !$nextPassageCheck>><<set $unbind to 1>><</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-after-bath'>>
+  <<if Weather.wetness gt 0.5>>
+    <<lanSwitch 'Your clothes are drenched. Water drips from you onto the floor.' '衣服湿透了，水还在往地板上滴。'>>
+  <<else>>
+    <<lanSwitch 'Your skin is still damp.' '你的皮肤还湿着。'>>
+  <</if>><br><br>
+  <<if _args[0]>>
+    <<skinicon 'masturbate'>><<lanLink ['Masturbate', '自慰'] 'Deadwood Reblooms Property Masturbation'>><<set $masturbationstart to 1>><</lanLink>><br>
+  <</if>>
+  <<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>>
+  <<if pcAreArmsBound('both')>>
+    <<getouticon>><<lanLink ['Return to the bathroom', '返回浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
+  <<else>>
+    <<dressasyouwereicon>><<lanLink ['Dress as you were', '穿回原来的衣服'] 'Deadwood Reblooms Property Bathroom'>><<clotheson>><</lanLink>><br>
+    <<towelicon>><<lanLink ['Wrap yourself in a towel', '裹上浴巾'] 'Deadwood Reblooms Property Bathroom'>>
+      <<returnCarried>>
+      <<if $player.gender is 'f' or $player.breastsize gt 0>><<wardrobeWearLargeTowel>><<else>><<wardrobeWearTowel>><</if>>
+      <<for _bath_slot range ['upper', 'lower']>>
+        <<if ['towel top', 'towel skirt', 'large towel', 'large towel bottom'].includes($worn[_bath_slot].name)>>
+          <<set $worn[_bath_slot].lastTaken to $wardrobe_location>>
+        <</if>>
+      <</for>>
+    <</lanLink>>
+    <<if selectWardrobe().upper.some(item => item.name === 'bathrobe') or $carried.upper.name is 'bathrobe'>>
+      <br><<bathroomicon 'robe'>><<lanLink ['Put on a bathrobe', '穿上浴袍'] 'Deadwood Reblooms Property Bathroom'>>
+        <<if $carried.upper.name is 'bathrobe'>>
+          <<set $carried.upper.lastTaken to $wardrobe_location>>
+        <</if>>
+        <<returnCarried>><<wardrobeWearItem `selectWardrobe().upper.find(item => item.name === 'bathrobe')`>>
+      <</lanLink>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Property Kitchen
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('kitchen')>><<effects>>
+  <<if $nextPassage>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
+  <<= lanSwitch(_property.interior.kitchen.EN, _property.interior.kitchen.CN)>><br><br>
+  <<for _resident range maplebirch.get('Finance').realEstate.household.kitchen>>
+    <<switch _resident.id>>
+      <<case 'Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin sets a cup in the dish rack and looks up as you come in.
+          <<option 'CN'>>
+            罗宾把杯子放上沥水架，听见你进来，便抬起了头。
+        <</language>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney stands at the sink, trying to pick the cleanest mug from the pile.
+          <<option 'CN'>>
+            惠特尼站在水槽边，试着从一堆杯子里挑出最干净的那只。
+        <</language>>
+      <<case 'Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney pushes up <<nnpc_his 'Sydney'>> sleeves and runs the tap.
+          <<option 'CN'>>
+            悉尼卷起袖子，拧开了水龙头。
+        <</language>>
+    <</switch>><br><br>
+  <</for>>
+  <!-- 与原版厨房共用食材、菜谱和烹饪时间。房产不免费提供食材。 -->
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-kitchen-company'>>
+    <<deadwood-reblooms-home-life-menu 'kitchen'>>
+  <</deadwood-reblooms-dynamicblock>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-cook'>>
+    <<deadwood-reblooms-property-cook-menu>>
+  <</deadwood-reblooms-dynamicblock>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-kitchen-cooking'>>
+    <<ingredientsSupplied>><<allowLewdIngredients>><<kitchenDisplay>>
+  <</deadwood-reblooms-dynamicblock>>
+  <<deadwood-reblooms-home-exit 'kitchen'>>
+<</if>>
+
+:: Deadwood Reblooms Property Outdoor
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property or !maplebirch.get('Finance').realEstate.canVisit(_property.id)>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_property.interior.outdoor.EN, _property.interior.outdoor.CN)>><br><br>
+  <<if ['lakeside', 'sluice'].includes(_property.id) and maplebirch.get('BirdTower') and $BirdTower?.seen?.subadult and Time.dayState is 'day' and Weather.precipitation is 'none'>>
+    <<lanSwitch 'A hawk holds one wing lower as it rises over the trees. You remember the first time the young hawk did that.' '一只鹰倾了倾翅膀，顺着风升过树梢。你想起小鹰第一次学会这样飞的时候。'>><br><br>
+  <</if>>
+  <<deadwood-reblooms-room-furniture 'outdoor'>>
+  <<if maplebirch.get('Finance').realEstate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
+  <<for _resident range maplebirch.get('Finance').realEstate.household.common>>
+    <<npc _resident.id>><<person1>>
+    <<switch _resident.id>>
+      <<case 'Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin follows you outside. <<if C.npc.Robin.trauma gte 20>><<He>> stays close to the door, <span class='teal'>holding your hand while you look out</span>.<<else>>"<span class='teal'>It's different when it's our place, isn't it?</span>" <<He>> lingers beside you, with no orphanage lights to signal that it's time to go back.<</if>>
+          <<option 'CN'>>
+            罗宾跟着你出来。<<if C.npc.Robin.trauma gte 20>><<He>>留在门边，<span class='teal'>握着你的手，陪你望向外面</span>。<<else>>“<span class='teal'>是我们自己的地方，感觉就不一样了，对吧？</span>”<<He>>在你身边多站了一会儿。不用看着孤儿院的灯，猜该什么时候回去了。<</if>>
+        <</language>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney follows you as far as the doorway. "Taking in the fucking scenery?" <<He>> comes closer anyway, <span class='teal'>nudging your shoulder with <<his>></span>.
+          <<option 'CN'>>
+            惠特尼跟到门口。“看这破风景？”<<He>>还是靠了过来，<span class='teal'>用肩膀撞你一下</span>。
+        <</language>>
+      <<case 'Kylar'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar steps outside after you and <span class='teal'>takes hold of your sleeve</span>. <<if C.npc.Kylar.rage gte 60>><<His>> gaze moves past you to the street. "You aren't waiting for anyone, are you?"<<else>>"I like it here," <<he>> says, looking at you rather than the view.<</if>>
+          <<option 'CN'>>
+            凯拉尔跟着你出来，<span class='teal'>拉住你的衣袖</span>。<<if C.npc.Kylar.rage gte 60>><<His>>目光越过你，落在街上。“你不是在等什么人吧？”<<else>>“我喜欢这里。”<<He>>说着，看的是你，而不是外面的景色。<</if>>
+        <</language>>
+      <<case 'Sydney'>>
+        <<run statusCheck('Sydney')>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney comes out for a breath of air. <<if _sydneyStatus.includes('corrupt')>>"Found you." <span class='teal'><<He>> slips <<his>> hand into yours</span>, smiling as though you've been caught.<<else>>"Mind some company?" When you nod, <span class='teal'><<his>> hand finds yours</span>.<</if>>
+          <<option 'CN'>>
+            悉尼出来透了口气。<<if _sydneyStatus.includes('corrupt')>>“找到你了。”<span class='teal'><<He>>握住你的手</span>，笑得像是捉住了躲起来的你。<<else>>“我可以陪你吗？”你点了点头，<span class='teal'><<he>>便牵住你的手</span>。<</if>>
+        <</language>>
+    <</switch>><br><br>
+  <</for>>
+  <<if Weather.precipitation is 'rain'>>
+    <<if _property.id is 'domus' or _property.id is 'danube'>>
+      <<lanSwitch 'Rain darkens the garden path.' '雨水浸湿了花园的小径。'>><br><br>
+    <<else>>
+      <<lanSwitch 'Rain patters against the railing and dampens the ground.' '雨滴敲在栏杆上，打湿了地面。'>><br><br>
+    <</if>>
+  <<elseif Weather.isSnow>>
+    <<if _property.id is 'domus' or _property.id is 'danube'>>
+      <<lanSwitch 'Snow settles along the garden path.' '花园小径上落了一层雪。'>><br><br>
+    <<else>>
+      <<lanSwitch 'Snow settles on the rail and the path below.' '雪落在栏杆和下方的小径上。'>><br><br>
+    <</if>>
+  <<elseif Time.dayState is 'night'>>
+    <<lanSwitch 'The lights beyond your home stand out against the dark.' '夜色里，屋外的灯光格外显眼。'>><br><br>
+  <<else>>
+    <<lanSwitch 'The air is clear enough to linger outside.' '空气清朗，适合在外面待一会儿。'>><br><br>
+  <</if>>
+  <<set _garden to maplebirch.get('Finance').realEstate.garden>>
+  <<if _garden?.description>>
+    <<gardenicon>><<lanLink ['Garden (0:01)', '花园 (0:01)'] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>><br><br>
+  <<elseif _garden>>
+    <<deadwood-reblooms-property-planting _property.id _garden>>
+  <</if>>
+  <<deadwood-reblooms-home-facilities 'outdoor' `maplebirch.get('Finance').realEstate.floorOf('outdoor')`>>
+  <<if !_garden?.description>>
+    <<deadwood-reblooms-property-outdoor-icon _property.id>>
+    <<lanLink ['Look outside (0:10)', '看看外面 (0:10)'] 'Deadwood Reblooms Property Outdoor View'>><<pass 10>><</lanLink>><br><br>
+  <</if>>
+  <<deadwood-reblooms-home-exit 'outdoor'>>
+<</if>>
+
+:: Deadwood Reblooms Property Garden
+<<set _garden_estate to maplebirch.get('Finance').realEstate, _property to _garden_estate?.current, _garden to _garden_estate?.garden>>
+<<if !_property or !_garden?.description or !_garden_estate.canVisit(_property.id)>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run _garden_estate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_garden.description.EN, _garden.description.CN)>><br><br>
+  <<deadwood-reblooms-property-planting _property.id _garden>>
+  <<getouticon>><<lanLink [_property.interior.outdoor_label.EN, _property.interior.outdoor_label.CN] 'Deadwood Reblooms Property Outdoor'>><<pass 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Gardening Widgets [widget]
+<<widget 'deadwood-reblooms-property-planting'>>
+  <<set _garden_id to _args[0], _layout to _args[1]>>
+  <<if !maplebirch.get('Finance').realEstate.canVisit(_garden_id)>><<exit>><</if>>
+  <<if !$plots[_garden_id]>>
+    <<plots_init _garden_id _layout.plots 'earth' _layout.quality _layout.size>>
+  <<else>>
+    <<for _planting_index to $plots[_garden_id].length; _planting_index lt _layout.plots; _planting_index++>>
+      <<add_plot _garden_id 'earth' _layout.quality _layout.size>>
+    <</for>>
+  <</if>>
+  <<plot_effects>><<display_plot _garden_id>>
+<</widget>>
+
+:: Deadwood Reblooms Property Balcony
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('balcony')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_property.interior.balcony.EN, _property.interior.balcony.CN)>><br><br>
+  <<if Weather.precipitation is 'rain'>>
+    <<lanSwitch 'Rain runs along the stone rail.' '雨水沿着石栏杆流下。'>><br><br>
+  <<elseif Weather.isSnow>>
+    <<lanSwitch 'Snow gathers on the rail and the garden below.' '栏杆和下方花园都覆着雪。'>><br><br>
+  <<elseif Time.dayState is 'night'>>
+    <<lanSwitch 'The garden paths are pale in the moonlight.' '花园的小径在月色里泛着微光。'>><br><br>
+  <</if>>
+  <<gardenicon>><<lanLink ['Look down on the garden (0:10)', '俯瞰花园 (0:10)'] 'Deadwood Reblooms Property Balcony View'>><<pass 10>><</lanLink>><br>
+  <!-- 原版翅膀特质本身就允许从高处下降。鸟翼即使被拔羽仍能滑翔。 -->
+  <<if $harpy gte 6>>
+    <<glideicon>><<lanLink ["Glide into the garden (0:02)", "滑翔到花园 (0:02)"] 'Deadwood Reblooms Property Balcony Glide'>><<bird_pass 2>><<endevent>><</lanLink>><br>
+  <<elseif $angel gte 6 or $demon gte 6 or $fallenangel gte 2>>
+    <<if $pain gte 21>>
+      <span class='purple'><<lanSwitch 'Your wings could carry you down, but you are too injured to jump.' '翅膀本可以带你滑下去，但你伤得太重，不能冒险跃出阳台。'>></span><br>
+    <<elseif $birdFly is 1 or $birdGlide is 1>>
+      <<glideicon>><<lanLink ["Glide into the garden (0:02)", "滑翔到花园 (0:02)"] 'Deadwood Reblooms Property Balcony Glide'>><<bird_pass 2>><<endevent>><</lanLink>><br>
+    <<elseif currentSkillValue('willpower') lt 250>>
+      <span class='red'><<lanSwitch 'You cannot bring yourself to jump from the balcony.' '你鼓不起勇气从阳台跃下。'>></span><br>
+    <<elseif $Finance.real_estate.glide_scared_day is Time.days>>
+      <span class='red'><<lanSwitch 'You are still too frightened to try again today.' '今天你仍不敢再试一次。'>></span><br>
+    <<else>>
+      <<glideicon>>
+      <<lanLink ['Attempt to glide into the garden (0:02)', '尝试滑翔到花园 (0:02)'] 'Deadwood Reblooms Property Balcony Glide Attempt'>>
+        <<bird_pass 2>><<endevent>>
+      <</lanLink>><<willpowerdifficulty 250 1100>><br>
+    <</if>>
+  <</if>>
+  <<if $harpy gte 6 or (($angel gte 6 or $demon gte 6 or $fallenangel gte 2) and $pain lt 21 and ($birdFly is 1 or $birdGlide is 1))>>
+    <<glideicon>><<lanLink ['Glide to another street', '滑翔到小镇其他街道'] 'Deadwood Reblooms Property Flight'>><</lanLink>><br>
+  <</if>>
+  <br>
+  <<deadwood-reblooms-home-exit 'balcony'>>
+<</if>>
+
+:: Deadwood Reblooms Property Balcony View
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('balcony')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_property.interior.balcony_view.EN, _property.interior.balcony_view.CN)>><br><br>
+  <<lanSwitch 'The wall hides the street, but not its faint noise. From this height the conservatory glass catches the light while the paths below meet at the garden gate.' '围墙遮住街道，却挡不住隐约传来的声音。这个高度看去，温室的玻璃映着天光，下面的小径在花园门边汇合。'>><br><br>
+  <<if Weather.precipitation is 'rain'>>
+    <span class='blue'><<lanSwitch 'Rain stipples the conservatory roof and darkens the paths between the beds.' '雨点敲着温室屋顶，苗圃间的小径也渐渐变深。'>></span><br><br>
+  <<elseif Time.dayState is 'night'>>
+    <<lanSwitch 'A few lit windows mark the edge of the garden. Beyond the wall, the rest of the town is mostly shadow.' '几扇亮着灯的窗标出花园的边界。围墙之外，小镇的大半景物隐入夜色。'>><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Return to the upstairs balcony', '返回二层阳台'] 'Deadwood Reblooms Property Balcony'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Balcony Glide
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<language>>
+    <<option 'EN'>>
+      You spread your wings and glide across the garden. <span class='green'>Your feet find the path between the planting beds.</span>
+    <<option 'CN'>>
+      你展开翅膀，从花园上方滑过，<span class='green'>落在苗圃之间的小径上。</span>
+  <</language>>
+  <<if maplebirch.get('BirdTower') and $BirdTower?.seen?.subadult>>
+    <<lanSwitch 'For a moment you remember watching the young hawk land, both feet out before the wings folded.' '你想起小鹰落地的样子。总是先伸出两只脚，再收起翅膀。'>>
+  <</if>>
+  <br><br>
+  <<gardenicon>><<lanLink ['Garden (0:01)', '花园 (0:01)'] 'Deadwood Reblooms Property Garden'>><<pass 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Balcony Glide Attempt
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || _property.id isnot 'danube' || !maplebirch.get("Finance").realEstate.owns('danube') || maplebirch.get("Finance").realEstate.managementFor('danube').rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('balcony')>><<set $outside to 1>><<effects>>
+  <<lanSwitch 'You step up to the stone rail and spread your wings.' '你走到石栏杆前，展开翅膀。'>><br><br>
+  <<if $willpowerSuccess>>
+    <<set $birdGlide to 1>>
+    <span class='green'><<lanSwitch 'You steady yourself. The garden waits below.' '你稳住心神。花园就在下方。'>></span><<gwillpower>><<willpower 1>><br><br>
+    <<glideicon>><<lanLink ["Glide into the garden", "滑翔到花园"] 'Deadwood Reblooms Property Balcony Glide'>><<endevent>><</lanLink>><br>
+  <<else>>
+    <<set $Finance.real_estate.glide_scared_day to Time.days>>
+    <span class='red'><<lanSwitch 'You draw back from the edge. You cannot make yourself jump.' '你从阳台边退开，终究没能跳下去。'>></span><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Return to the upstairs balcony', '返回二层阳台'] 'Deadwood Reblooms Property Balcony'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Flight Widgets [widget]
+<<widget 'deadwood-reblooms-property-flight'>>
+  <!-- 原版高处下降条件，从这些屋顶也可滑翔到小镇的其他街道。 -->
+  <<if $harpy gte 6>>
+    <<glideicon>><<lanLink ['Glide down to the street (0:02)', '滑翔到楼下 (0:02)'] 'Deadwood Reblooms Property Street Glide'>><<bird_pass 2>><<endevent>><</lanLink>><br>
+  <<elseif $angel gte 6 or $demon gte 6 or $fallenangel gte 2>>
+    <<if $pain gte 21>>
+      <span class='purple'><<lanSwitch 'You are too injured to jump from here.' '你伤得太重，不能从这里跃下。'>></span><br>
+    <<elseif $birdFly is 1 or $birdGlide is 1>>
+      <<glideicon>><<lanLink ['Glide down to the street (0:02)', '滑翔到楼下 (0:02)'] 'Deadwood Reblooms Property Street Glide'>><<bird_pass 2>><<endevent>><</lanLink>><br>
+    <<elseif currentSkillValue('willpower') gte 250 and $Finance.real_estate.glide_scared_day isnot Time.days>>
+      <<glideicon>><<lanLink ['Attempt to glide down to the street (0:02)', '尝试滑翔到楼下 (0:02)'] 'Deadwood Reblooms Property Street Glide Attempt'>><<bird_pass 2>><<endevent>><</lanLink>><<willpowerdifficulty 250 1100>><br>
+    <</if>>
+  <</if>>
+  <<if $harpy gte 6 or (($angel gte 6 or $demon gte 6 or $fallenangel gte 2) and $pain lt 21 and ($birdFly is 1 or $birdGlide is 1))>>
+    <<glideicon>><<lanLink ['Glide to another street', '滑翔到小镇其他街道'] 'Deadwood Reblooms Property Flight'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Property Street Glide Attempt
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !['barb', 'high', 'cliff'].includes(_property.id) || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented || maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<if $willpowerSuccess>>
+    <<set $birdGlide to 1>>
+    <span class='green'><<lanSwitch 'The wind catches your wings as you step over the rail.' '你越过栏杆，风托住了展开的翅膀。'>></span><<gwillpower>><<willpower 1>><br><br>
+    <<glideicon>><<lanLink ['Glide down to the street', '滑翔到楼下'] 'Deadwood Reblooms Property Street Glide'>><<endevent>><</lanLink>><br>
+  <<else>>
+    <<set $Finance.real_estate.glide_scared_day to Time.days>>
+    <span class='red'><<lanSwitch 'You step back from the edge.' '你从边缘退了回来。'>></span><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Return to the terrace or balcony', '返回露台或阳台'] 'Deadwood Reblooms Property Outdoor'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Street Glide
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !['barb', 'high', 'cliff'].includes(_property.id) || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented || maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<set $outside to 1>><<effects>>
+  <<lanSwitch 'You spread your wings, cross the short distance from the roof and land on a clear stretch of pavement.' '你展开翅膀，从屋顶滑过一小段距离，落在街边一处空地上。'>><br><br>
+  <<getouticon>><<lanLink [_property.street_name.EN, _property.street_name.CN] _property.street>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Flight
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented || maplebirch.get("Finance").realEstate.isFrozen(_property.id) || !(($harpy gte 6) or (($angel gte 6 or $demon gte 6 or $fallenangel gte 2) and $pain lt 21 and ($birdFly is 1 or $birdGlide is 1)))>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter(_property.id === 'danube' ? 'balcony' : 'outdoor')>><<set $outside to 1>><<effects>>
+  <<lanSwitch 'The rooftops and the slope of the streets leave room for a long glide. Where will you land?' '屋顶与街道的落差足以让你滑翔一程。你要落在哪里？'>><br><br>
+  <<if $exposed gte 2 and !hasSexStat('exhibitionism', 4)>>
+    <span class='red'><<lanSwitch 'You cannot bring yourself to glide exposed above town.' '你不敢这样光着身子从镇子上空滑翔过去。'>></span><br>
+  <<else>>
+    <<set _destinations to [
+      { passage: 'Domus Street', EN: 'Domus Street', CN: '宅邸街' },
+      { passage: 'Barb Street', EN: 'Barb Street', CN: '倒钩街' },
+      { passage: 'High Street', EN: 'High Street', CN: '商业街' },
+      { passage: 'Cliff Street', EN: 'Cliff Street', CN: '峭壁街' },
+      { passage: 'Danube Street', EN: 'Danube Street', CN: '多瑙河街' }
+    ]>>
+    <<for _destination range _destinations>>
+      <<capture _destination>>
+        <<glideicon>><<lanLink [_destination.EN + ' (0:10)', _destination.CN + ' (0:10)'] 'Deadwood Reblooms Property Flight Land'>><<set $Finance.real_estate.flight_street to _destination.passage>><<bird_pass 10>><<endevent>><</lanLink>><br>
+      <</capture>>
+    <</for>>
+  <</if>>
+  <<set _return_passage to _property.id is 'danube' ? 'Deadwood Reblooms Property Balcony' : 'Deadwood Reblooms Property Outdoor View'>>
+  <br><<getouticon>><<lanLink ['Return home', '返回住处'] _return_passage>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Flight Land
+<<set $outside to 1>><<effects>>
+<<if !['Domus Street', 'Barb Street', 'High Street', 'Cliff Street', 'Danube Street'].includes($Finance.real_estate.flight_street)>>
+  <<set $Finance.real_estate.flight_street to 'High Street'>>
+<</if>>
+<<lanSwitch 'You hold your wings open, ride the air over the roofs and descend toward a clear place on the street.' '你展开翅膀，乘着气流滑过屋顶，朝街上一处空地降下。'>><br><br>
+<<switch $Finance.real_estate.flight_street>>
+  <<case 'Domus Street'>><<lanSwitch 'The orphanage roof comes into view beyond the garden fences.' '花园围栏后，孤儿院的屋顶映入眼帘。'>><br>
+  <<case 'Barb Street'>><<lanSwitch 'The dry canal and the passing traffic guide you down.' '干涸的运河和往来的车流为你指明了落点。'>><br>
+  <<case 'High Street'>><<lanSwitch 'Shop signs and the moving crowd spread beneath you.' '店铺招牌与往来的人群在你脚下铺开。'>><br>
+  <<case 'Cliff Street'>><<lanSwitch 'The sea wind follows you as you turn back toward the street.' '你转向街道时，海风仍追在身后。'>><br>
+  <<case 'Danube Street'>><<lanSwitch 'You keep clear of the garden walls and land by the road.' '你避开花园的围墙，落在路边。'>><br>
+<</switch>>
+<br><<getouticon>><<lanLink ['Land on the street', '落到街上'] $Finance.real_estate.flight_street>>
+  <<if maplebirch.get("Finance").realEstate.current and $Finance.real_estate.flight_street isnot maplebirch.get("Finance").realEstate.current.street>>
+    <<earnFeat 'Deadwood Reblooms Ride the Wind'>>
+  <</if>>
+<</lanLink>>
+
+:: Deadwood Reblooms Property Outdoor View
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('outdoor')>><<set $outside to 1>><<effects>>
+  <<= lanSwitch(_property.interior.outdoor_view.EN, _property.interior.outdoor_view.CN)>><br><br>
+  <<switch _property.id>>
+    <<case 'domus'>><<lanSwitch 'Beyond the fence, footsteps pass the orphanage road. You can hear its gate open and close, but the little garden stays out of sight.' '围栏外的脚步声沿着孤儿院那条路渐近又远去。大门开了又关，这片小庭院仍藏在路人视线之外。'>><br><br>
+    <<case 'barb'>><<lanSwitch 'The canal bed draws a long pale line between the buildings. A vehicle crosses the bridge, its sound briefly filling the space below your balcony.' '干涸的河床在楼宇之间划出一道浅色的长线。一辆车驶过桥面，声响短暂地填满阳台下的空间。'>><br><br>
+    <<case 'high'>><<lanSwitch 'The shop fronts hide part of the pavement, but you can follow the crowd by its shifting voices. A stallholder folds away a sign when trade slows.' '店面的檐篷遮住部分人行道，你仍能循着起伏的人声辨认人群的去向。生意渐淡时，一名摊主收起了招牌。'>><br><br>
+    <<case 'cliff'>><<lanSwitch 'A gust carries salt spray up from the rocks. Farther along the street, people keep close to the buildings to avoid the exposed edge.' '一阵风把礁石间的盐雾送了上来。街道另一头，行人贴着房屋走，避开无遮拦的崖边。'>><br><br>
+    <<case 'danube'>><<lanSwitch 'The high wall muffles the road. You can make out the paths between the beds and the upper balcony looking down on them.' '高墙隔远了马路的声音。你能看清苗圃之间的小径，以及俯瞰这片花园的二层阳台。'>><br><br>
+  <</switch>>
+  <<if Weather.precipitation is 'rain'>>
+    <span class='blue'><<lanSwitch 'Rain softens the distant sounds and beads along the edge beside you.' '雨声压低了远处的动静，也在你身旁的边沿聚成水珠。'>></span><br><br>
+  <<elseif Weather.isSnow>>
+    <span class='blue'><<lanSwitch 'Snow makes the familiar view quieter; fresh tracks show where someone passed recently.' '雪让熟悉的景象安静下来。新留下的脚印说明不久前还有人经过。'>></span><br><br>
+  <<elseif Time.dayState is 'night'>>
+    <<lanSwitch 'One light goes out, then another. You stay a little longer before turning back inside.' '一盏灯熄了，又有一盏暗下去。你多待了一会儿，才转身回屋。'>><br><br>
+  <<else>>
+    <<lanSwitch 'The air changes as you stand still. You take one last look before heading back.' '站得久了，风向也有了变化。你又看了一眼，才准备回去。'>><br><br>
+  <</if>>
+  <<if ['barb', 'high', 'cliff'].includes(_property.id)>>
+    <<deadwood-reblooms-property-flight>>
+  <</if>>
+  <<getouticon>><<lanLink ['Turn away', '收回视线'] 'Deadwood Reblooms Property Outdoor'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Property Guest Bedroom
+<<set _property to maplebirch.get("Finance").realEstate.current>>
+<<if !_property || !maplebirch.get("Finance").realEstate.owns(_property.id) || maplebirch.get("Finance").realEstate.managementFor(_property.id).rented || !_property.interior.guest>>
+  <<deadwood-reblooms-agency-return>>
+<<else>>
+  <<run maplebirch.get("Finance").realEstate.enter('guest')>><<effects>>
+  <<= lanSwitch(_property.interior.guest.EN, _property.interior.guest.CN)>><br><br>
+  <<deadwood-reblooms-room-furniture 'guest'>>
+  <<set _guests to maplebirch.get('Finance').realEstate.household.guest>>
+  <<if _guests.length gt 0>>
+    <<for _guest_resident range _guests>>
+      <<capture _guest_resident>>
+        <<npc _guest_resident.id>><<person1>>
+        <<= maplebirch.auto(_guest_resident.id)>> <<lanSwitch 'looks up from the guest bed as you enter.' '见你进来，从客房的床上抬起头。'>><br><br>
+        <<deadwood-reblooms-home-resident-spend _property.id _guest_resident.id>>
+        <<loveicon 'kiss'>><<lanLink ['Take your lover through to the bedroom (0:05)', '带恋人回主卧 (0:05)'] 'Deadwood Reblooms Property Bedroom'>>
+          <<run maplebirch.get("Finance").realEstate.meetResident(_guest_resident.id, _property.id)>><<pass 5>>
+        <</lanLink>><br><br>
+      <</capture>>
+    <</for>>
+  <<elseif maplebirch.get("Finance").realEstate.residents.town(_property.id).length gt 1>>
+    <<set _guest_resident to maplebirch.get("Finance").realEstate.residents.town(_property.id)[1]>>
+    <<= maplebirch.auto(_guest_resident.id)>> <<lanSwitch 'keeps their things here, but is not in the guest room now.' '把自己的东西放在这里，但现在不在客房。'>><br><br>
+  <</if>>
+  <<deadwood-reblooms-home-exit 'guest'>>
+<</if>>

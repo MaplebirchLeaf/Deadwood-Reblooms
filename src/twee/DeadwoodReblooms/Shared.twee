@@ -1,0 +1,35 @@
+:: Deadwood Reblooms Shared Widgets [widget]
+
+<<widget 'deadwood-reblooms-date'>>
+  <<set _display_date to _args[0]>>
+  <<if _args[1] is 'year'>>
+    <<= lanSwitch(`${_display_date.day} ${_display_date.monthName} ${_display_date.year}`, `${_display_date.year}年${_display_date.month}月${_display_date.day}日`)>>
+  <<else>>
+    <<= lanSwitch(getFormattedDate(_display_date), `${_display_date.month}月${_display_date.day}日`)>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-journal-date'>>
+  <<deadwood-reblooms-date `Time.startDate.addDays(_args[0])`>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-passage-after-action'>>
+  <<if $passage isnot _args[0] or maplebirch.passage.title isnot _args[0] or $statFreeze or $frozenValues or $replayScene>><<exit>><</if>>
+  <<set _action_destination to $nextPassage or _args[1] or _args[0]>>
+  <<if $nextPassage>>
+    <<set $nextPassageIntended to _args[1] or _args[0]>>
+    <<unset $nextPassage>>
+  <</if>>
+  <<goto _action_destination>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-dynamicblock' 'container'>>
+  <<run Dynamic.bindTo(_args[0], _contents)>>
+  <div @id='_args[0]'><<print _contents>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-progress-check'>>
+  <<if _args[0]>><span class='green'>✓ <<lanSwitch _args[1]>></span>
+  <<else>><span class='red'>○ <<lanSwitch _args[1]>></span><</if>><br>
+  <<if _args[2]>><span class='small-description'><i><<lanSwitch _args[2]>></i></span><br><</if>>
+<</widget>>

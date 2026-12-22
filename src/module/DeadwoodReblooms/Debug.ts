@@ -10,6 +10,20 @@ const tab = 'deadwood-reblooms-debug';
 export default class Debug {
   public static readonly groups = new Map<string, DebugGroup>();
   private static active: string;
+  private static scene?: { module: string; passages: RegExp; restore?: () => void };
+
+  public static start(module: string, passages: RegExp, restore?: () => void): void {
+    this.scene = { module, passages, restore };
+  }
+
+  public static stop(): void {
+    this.scene?.restore?.();
+    this.scene = undefined;
+  }
+
+  public static testing(module: string): boolean {
+    return !!V.debug && this.scene?.module === module;
+  }
 
   public static register(name: string, group: DebugGroup): void {
     if (group.tests.length && maplebirch.get(name)) this.groups.set(name, group);
@@ -32,6 +46,13 @@ export default class Debug {
   }
 
   public static init(maplebirch: MaplebirchCore): void {
+    // 测试范围只跟随当前场景，不写进存档。
+    $(document).on(':passagestart.deadwood-reblooms-debug', () => {
+      if (this.scene && (!V.debug || !this.scene.passages.test(maplebirch.SugarCube.State.passage))) this.stop();
+    });
+    maplebirch.on(':onLoad', () => {
+      this.scene = undefined;
+    });
     maplebirch.tool.macro.before('debug', () => {
       const cache = setup.debugMenu.cacheDebugDiv;
       const html = cache.debugOverlay;

@@ -1,0 +1,455 @@
+:: Deadwood Reblooms Company Ascension Widgets [widget]
+
+<<widget 'deadwood-reblooms-ascension-header'>>
+  <<set _ascension to maplebirch.get('Finance').company.ascension>>
+  <<set _ascension_state to _ascension.state>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-return'>>
+  <br><<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><<endevent>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-preparation-link'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canPrepare>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask to share in the ceremony (0:10)', '要求一同参与仪式 (0:10)'] 'Deadwood Reblooms Company Ascension Preparation'>>
+      <<if maplebirch.get('Finance').company.ascension.prepare()>><<pass 10>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-proposal-link'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canPropose>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Harper for an answer (0:05)', '问哈珀有何答复 (0:05)'] 'Deadwood Reblooms Company Ascension Proposal'>>
+      <<if maplebirch.get('Finance').company.ascension.canPropose>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-terms-room'>>
+  <<deadwood-reblooms-avery-ceremony-header>><<deadwood-reblooms-ascension-header>>
+  <<set _temple_vow to $player.virginity.temple and ($templePromised or $Romance?.robin?.temple?.temple_promised)>>
+  <<language>>
+    <<option 'EN'>>
+      The lift opens. Below the skylight, a dozen pairs of antlers cast a single shadow. Remy raises the knife.
+      <br><br>
+      “You who would complete our triumvirate…”
+      <br><br>
+      Avery drags you into the light. “The fox comes with me.”
+      <br>
+      “The fox brings the stones.” Remy turns the blade on you. “What else have you brought?”
+    <<option 'CN'>>
+      电梯门开了。天窗下，十几对鹿角的影子叠成了一团。雷米举起刀。
+      <br><br>
+      “你将成为我们三人执政团的最后一员……”
+      <br><br>
+      艾弗里一把将你拽进月光里。“狐狸跟我一起。”
+      <br>
+      “狐狸负责献石。”雷米把刀尖转向你。“你还带了什么来？”
+  <</language>><br><br>
+  <<if _ascension.informed>>
+    <<if _ascension_state.clues.includes('road')>>
+      <<lanSwitch '“Remy wanted the road clear after dark.”' '“雷米要我天黑以后把路让出来。”'>>
+    <<else>>
+      <<lanSwitch '“Bailey could tell you what it cost me to keep my name off Remy’s list.”' '“为了从雷米的名单上划掉我的名字，我花了多少钱，问贝利就知道。”'>>
+    <</if>>
+    <<if _ascension_state.clues.includes('incense')>>
+      <<lanSwitch '“My technician knows what Harper burns up here.”' '“哈珀在这儿烧的什么，我厂里的技术员清楚得很。”'>>
+    <<else>>
+      <<lanSwitch '“The hospital and the estate paid for a floor neither of them uses.”' '“医院和庄园合伙出钱盖了这一层，谁也没搬进来。”'>>
+    <</if>>
+    <<if _ascension_state.clues.includes('salon')>>
+      <<lanSwitch '“Down at the tables they call Avery the hound. How many of them know your names?”' '“牌桌上那帮人管艾弗里叫猎犬。你们俩的名号，又有多少人知道？”'>>
+    <<elseif _ascension_state.clues.includes('bank')>>
+      <<lanSwitch '“Your lift attendant gets a full night’s pay for one trip. How much to tell me who took it?”' '“电梯工跑一趟就能拿一整晚的工钱。再给多少，能让人说出乘客的名字？”'>>
+    <<else>>
+      <<lanSwitch '“My workers made the crates. Shall I ask them what was in them?”' '“箱子是我厂里做的。要不要我回去问问工人，里面装了什么？”'>>
+    <</if>><br>
+    <<lanSwitch 'Harper looks straight at Remy. For the first time tonight, the hand holding the knife shakes.' '哈珀望向雷米。今晚头一回，那只握刀的手抖了一下。'>>
+  <<elseif _ascension_state.clues.length gte 2>>
+    <<lanSwitch '“Witnesses.”' '“证人。”'>>
+    <<if _ascension_state.clues.includes('freight')>>
+      <<lanSwitch '“The men who made the crates could tell you how many went upstairs. Ask them how many came down.”' '“做箱子的工人知道有几只送上了顶楼。你猜他们记不记得，有几只运了下来？”'>>
+    <<elseif _ascension_state.clues.includes('bank')>>
+      <<lanSwitch '“Ask the bank who pays to keep the lift running after midnight.”' '“过了午夜，谁还在出钱让这部电梯运转？银行有人知道。”'>>
+    <<elseif _ascension_state.clues.includes('road')>>
+      <<lanSwitch '“Your drivers know where the lorries go on the nights we keep the road clear.”' '“咱们约好让路的那些晚上，车是往哪儿开的，你的司机可都知道。”'>>
+    <<elseif _ascension_state.clues.includes('incense')>>
+      <<lanSwitch '“My technician could tell the hospital what Harper puts in the burners.”' '“我的技术员可以跟医院说说，哈珀往香炉里放了什么。”'>>
+    <<elseif _ascension_state.clues.includes('salon')>>
+      <<lanSwitch '“Your guests put their masks on a little late. Ask the dealer.”' '“你的客人面具戴晚了。问问发牌的就知道。”'>>
+    <<else>>
+      <<lanSwitch '“The orphanage gets calls from your estate. Someone there will remember my name.”' '“你庄园里的电话打到过孤儿院。那儿有人记得我的名字。”'>>
+    <</if>><br>
+    <<lanSwitch 'One of the kneeling guests starts to rise. Remy points the knife at the floor. The guest sinks back down.' '跪着的宾客里，有人刚要起身。雷米的刀尖往下一点，那人又跪了回去。'>>
+  <<else>>
+    <<lanSwitch '“Three factories. Every floor you climbed to get here. If I don’t come down, who do you think they’ll come looking for?”' '“三家厂。你们脚下这栋楼，从打地基到封顶，我都出了钱。我要是下不去，你猜他们会上来找谁？”'>>
+  <</if>><br><br>
+  <<language>>
+    <<option 'EN'>>
+      “And when I send for you?” Remy asks.
+      <br>
+      “I’ll come.”
+      <br><br>
+      Harper holds the open box under your nose. “If it takes you both, the wound may never close.”
+      <br>
+      “Say my name first,” Avery mutters. The grip on your wrist tightens.
+      <br><br>
+      Remy tilts your chin up with the flat of the blade. “A fourth, then. If it sees you.”
+    <<option 'CN'>>
+      “往后我叫你来的时候呢？”
+      <br>
+      “我来。”
+      <br><br>
+      哈珀把敞开的紫盒子递到你面前。“要是它把你们两个都收下了，伤口可能一辈子都好不了。”
+      <br>
+      “先念我的名字。”艾弗里压低声音，攥得你手腕生疼。
+      <br><br>
+      雷米用刀面托起你的下巴。“那就再添一个。看它肯不肯瞧你了。”
+  <</language>><br><br>
+  <<if !_ascension.steady>>
+    <<lanSwitch 'You try to count the stones in the box. You keep losing track.' '你试着数清盒里的石头，却总数到一半就忘了数到哪儿。'>> | <span class="red"><<lanSwitch 'Willpower 75%' '意志 75%'>></span><br><br>
+  <<elseif !_ascension.backing>>
+    <<lanSwitch '“You can’t promise what you no longer control.” Avery lets go.' '“你已经做不了主了，拿什么许诺？”艾弗里松开了手。'>><br>
+  <<else>>
+    <<if _temple_vow>>
+      <<lanSwitch 'You remember how the temple went quiet when you took your vow. No one in this room asks what you promised.' '你想起许诺时神殿里的安静。这里没人问你曾答应过什么。'>><br><br>
+    <</if>>
+    <<templeicon>><<lanLink [_temple_vow ? 'Accept anyway' : 'Offer yourself as the fourth', _temple_vow ? '仍然献上自己' : '献上自己，争取第四席']>>
+      <<if maplebirch.get('Finance').company.ascension.accept()>><<goto 'Skyscraper Party 14'>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<refuseicon>><<lanLink [_temple_vow ? 'Keep to your vow and withdraw' : 'Withdraw your terms', _temple_vow ? '恪守誓约，撤回要求' : '撤回要求，照旧参与'] 'Skyscraper Party 13'>>
+    <<run maplebirch.get('Finance').company.ascension.withdraw()>>
+  <</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-dream'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension_state.accepted and $fake_artefact isnot 'Avery' and !$replayScene and !$statFreeze>>
+    <<language>>
+      <<option 'EN'>>
+        As the garden fades, something black alights on the wall. A bird. Its claws close around the stone, and its head turns towards you.
+        You try to see its face. For a moment, you're looking back at yourself from above.
+        <br><br>
+        The roofs stretch away below. Little shapes move between them. Your chest tightens. Somewhere beneath your feet, something hungry shifts.
+        You fall towards the skylight. The bird is gone before you can decide if it was there at all.
+      <<option 'CN'>>
+        花园消退时，有团黑影落在围墙上。一只鸟。它的爪子扣住石沿，转头望向你。
+        你想看清它的脸，却从高处看见了自己的脸。
+        <br><br>
+        屋顶在下方铺开，小小的身影穿行其间。你的胸口一紧。脚下某处，有个饥饿的东西动了一下。
+        你朝天窗坠去。还没来得及确定那只鸟是否真的存在，它便消失了。
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-awakening'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canAwaken>>
+    <<if _ascension_state.clues.includes('incense')>>
+      <<lanSwitch 'Your technician got the colour right. The purple flakes are ash now. You can still taste the aphrodisiac.' '技术员说的颜色分毫不差。那撮紫色薄片早烧成了灰，你舌根却还泛着催情剂的甜味。'>>
+    <<else>>
+      <<lanSwitch 'The incense has burnt out. The sickly sweetness stays on your tongue.' '熏香燃尽了。那股甜得发腻的味道还黏在舌头上。'>>
+    <</if>><br>
+    <<if $confessorQuestions?.includes('auriga')>>
+      <<lanSwitch 'The bishop called it the Dark Elk. The Children of Auriga are on their knees below you. You can hear their prayer from both sides of the skylight.' '主教叫它黑麋鹿。奥利加之子跪伏在你脚下。隔着天窗，你竟能同时听到楼里和天上响起的祷声。'>>
+    <<elseif $fallenangel gte 4>>
+      <<lanSwitch 'Once you knew what it felt like to fall. Now, as the chanting rises, the same hollow opens beneath you.' '你记得堕落时的失重感。祷声越高，你脚下的空洞就越深。'>>
+    <<elseif hasSexStat('promiscuity', 4)>>
+      <<lanSwitch 'You know desire well enough to tell when it isn’t yours. It’s looking down through the skylight.' '你对欲望再熟悉不过，分得清哪一份不属于自己。它正透过天窗往下看。'>>
+    <<else>>
+      <<lanSwitch 'For a moment you want to open the skylight. You have no idea whose wish that was.' '有那么一刻，你很想把天窗打开。你不知道这是谁许的愿。'>>
+    <</if>><br>
+    <<language>>
+      <<option 'EN'>>
+        The wound pulls at your heart. Then the pull stops, leaving a steady pressure beneath it. You gasp. Your limbs have gone cold.
+        <br><br>
+        A black shape spreads across the ceiling, where no shadow should fall. You blink, and find only moonlight.
+        The ache is still there. You can breathe around it now.
+        <br><br>
+        Harper turns towards you. Remy follows <<nnpc_his 'Harper'>> gaze.
+        You grip the edge of the table and sit up. For a moment you feel a second pulse under your palm.
+      <<option 'CN'>>
+        那道伤口牵扯着你的心脏。接着，拉扯停了，留下胸腔深处持续的压迫。你猛地吸气，四肢冷得发僵。
+        <br><br>
+        天花板上掠开一团黑影，那里本不该有影子。你眨眨眼，只剩月光。
+        伤口仍然疼。现在，你能顺着它呼吸了。
+        <br><br>
+        哈珀转过头，雷米也跟着看向你。
+        你撑着桌沿坐了起来。掌心下，有另一颗心脏跳了一下。
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-recognition'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.active>>
+    <<language>>
+      <<option 'EN'>>
+        Remy stops beside you as the congratulations begin. Harper is still watching the place above your heart.
+        <br><br>
+        "The Crimson Hound. The Silver Fox. The High Elk," Remy says. <<nnpc_He 'Remy'>> looks from Avery to Harper, then to you.
+        "And the Night Raven. Auriga has received you."
+        <br><br>
+        Harper bows <<nnpc_his 'Harper'>> head. "We'll need to speak about what you felt. Soon."
+        Avery lifts <<nnpc_his 'Avery'>> mask. "Keep the name upstairs. I have enough questions to answer tomorrow."
+        <br><br>
+        Remy holds out a hand. "We'll see what you make of it."
+        You take it. The grip is firm, and slow to release. The nearest guests lower their heads.
+      <<option 'CN'>>
+        宾客上前道贺时，雷米在你身旁停下。哈珀仍盯着你心口的位置。
+        <br><br>
+        “猩红猎犬。银狐狸。高麋鹿。”雷米看过艾弗里，又看过哈珀，最后望向你。
+        “还有夜渡鸦。奥利加收下了你。”
+        <br><br>
+        哈珀俯下身来。“尽快来找我。趁你还记得刚才的感觉。”
+        艾弗里掀起面具。“这名字留在楼上。明天要回答的问题，已经够多了。”
+        <br><br>
+        雷米伸出手。“看看你能做成什么。”
+        你握住它。那只手握得很紧，迟迟没有松开。站在近处的宾客都垂下了头。
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-audience-link'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canAudience>>
+    <<socialiseicon 'ask'>><<lanLink ['Discuss your place among them', '谈谈你在他们之中的位置'] 'Deadwood Reblooms Company Ascension Audience'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-jordan-link'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canTellJordan>>
+    <<socialiseicon 'ask'>><<lanLink ['Tell Jordan about the tower (0:10)', '向约旦讲述塔楼里的事 (0:10)'] 'Deadwood Reblooms Company Ascension Jordan'>>
+      <<if maplebirch.get('Finance').company.ascension.tellJordan()>><<pass 10>><</if>>
+    <</lanLink>><br>
+  <<elseif _ascension.canLeaveAccount>>
+    <<socialiseicon 'ask'>><<lanLink ['Speak to Jordan about your account', '问约旦如何处置那份记录'] 'Deadwood Reblooms Company Ascension Jordan'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ascension-gwylan'>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension_state.ascended and $auriga_scar and $demon lt 6 and $gwylan>>
+    <<language>>
+      <<option 'EN'>>
+        "The wound doesn't drag me back into it now," you say. "They called me the Night Raven."
+        <br><br>
+        Gwylan studies your face. "And now you're looking down on the hunt?"
+        <<nnpc_He 'Gwylan'>> glances towards the sea. "Take care when you land. They have snares for birds, too."
+        <br><br>
+        <<nnpc_His 'Gwylan'>> hand settles on your shoulder. "You can still come here. Whatever they've called you."
+      <<option 'CN'>>
+        “伤口还在，可那股把我往里拽的劲儿没了。他们叫我夜渡鸦。”
+        <br><br>
+        格威岚端详着你的脸。“现在，你在天上俯看他们狩猎了？”
+        <<nnpc_He 'Gwylan'>>望了一眼海面。“落地时小心些。他们也有捕鸟的网。”
+        <br><br>
+        <<nnpc_His 'Gwylan'>>手搭上你的肩。“你还是可以来这里。无论他们管你叫什么。”
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Company Ascension Preparation
+<<deadwood-reblooms-company-header>><<endevent>><<deadwood-reblooms-ascension-header>>
+<<if _ascension_state.prepared_day lt 0>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<npc Avery>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    “I want what you’re going up there for.”
+    <br><br>
+    Avery laughs. “You already own more of my company than I do.”
+    <br>
+    “Then why do I still need an invitation?”
+  <<option 'CN'>>
+    “你上顶楼去求的那样东西，我也要。”
+    <br><br>
+    艾弗里笑出声来。“我那家公司，你手里的股份比我还多。”
+    <br>
+    “那我上楼，怎么还得等你来请？”
+<</language>><br><br>
+<<if _ascension_state.clues.includes('bank')>>
+  <<lanSwitch '“You paid for a lift attendant till dawn. The party finishes at midnight.”' '“宴会到午夜就散了。你给电梯工的工钱，怎么付到了天亮？”'>>
+<<elseif _ascension_state.clues.includes('paper')>>
+  <<lanSwitch '“The hospital and the estate both paid for the top floor. Neither is moving in.”' '“医院和庄园都给顶楼出了钱。可谁也不打算搬进去。”'>>
+<<elseif _ascension_state.clues.includes('salon')>>
+  <<lanSwitch '“At the tables they call you the hound. What does that make me?”' '“牌桌上有人叫你猎犬。那我算什么？”'>>
+<<elseif _ascension_state.clues.includes('road')>>
+  <<lanSwitch '“I’ve kept the road clear for Remy. I want to see where it ends.”' '“雷米要的路我让了。我想看看，路的尽头有什么。”'>>
+<<elseif _ascension_state.clues.includes('freight')>>
+  <<lanSwitch '“I made the crates. I’d like to see what goes in them.”' '“箱子是我的厂做的。我想看看里面装的是什么。”'>>
+<<elseif _ascension_state.clues.includes('incense')>>
+  <<lanSwitch '“I’ve seen what Harper orders for the burners. Who’s going to breathe it in?”' '“哈珀订的那批熏香我见过。是给谁闻的？”'>>
+<<elseif _ascension_state.clues.includes('bailey')>>
+  <<lanSwitch '“I paid Bailey once to keep my name out of Remy’s hands. Why does Remy want me here now?”' '“我给过贝利一大笔钱，才没让我的名字落到雷米手里。怎么现在雷米又要我来？”'>>
+<<else>>
+  <<lanSwitch '“I’ve seen the plans. There’s no office under that skylight.”' '“我看过图纸。天窗底下压根没设办公室。”'>>
+<</if>><br><br>
+<<lanSwitch 'Avery stops laughing. “I’ll ask Harper. Give me a day. If you think I’m giving up my place for you, think again.”' '艾弗里不笑了。“给我一天，我去问哈珀。你可别指望我把自己的位置让给你。”'>><br><br>
+<<deadwood-reblooms-shareholder-return>>
+
+:: Deadwood Reblooms Company Ascension Proposal
+<<deadwood-reblooms-avery-ceremony-header>><<deadwood-reblooms-ascension-header>>
+<<if !_ascension.canPropose>><<lanLink ['Continue with them', '继续跟着他们'] 'Skyscraper Party 12'>><</lanLink>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    You remain outside the lift. "What did Harper say?"
+    Avery turns towards the last of the guests. They are already on their way up.
+    <br><br>
+    "Your request is possible," Harper says. "Possible isn't certain."
+    <br>
+    "Explain."
+    <br><br>
+    Harper keeps <<nnpc_his 'Harper'>> voice low. "You still bring the stones. You still take the fox's part. Avery still receives the mask. There is a point at which the two of you might be received together."
+    <br><br>
+    "Might?"
+    <br>
+    "The others have to agree. And even if they do, what hears us may not." <<nnpc_He 'Harper'>> glances up the lift shaft. "A second fox has a precedent. What you're asking for goes further."
+    <br><br>
+    Avery's gaze settles on you. "If we go up with this, Remy hears it from us. You don't turn the ceremony into an argument in front of the room."
+    Harper reaches towards the lift's controls. "You'll hear the terms before it starts. You can keep the role you were given instead."
+    <br><br>
+    The lift returns. The doors open without a sound.
+  <<option 'CN'>>
+    你留在电梯外。“哈珀怎么说？”
+    艾弗里看向最后一批宾客。他们已经上去了。
+    <br><br>
+    “有办法能试试。”哈珀看着你。“结果我可保证不了。”
+    <br>
+    “说清楚。”
+    <br><br>
+    哈珀压低了声音。“你当狐狸，负责献石。艾弗里戴面具。等到那一刻，也许它会把你们两个一起收下。”
+    <br><br>
+    “也许？”
+    <br>
+    “得先问过其他人。他们肯，听见我们祈求的那位未必肯。”<<nnpc_he 'Harper'>>往电梯井上方望了一眼。“从前倒也有过两只狐狸。你要的可比那多。”
+    <br><br>
+    艾弗里盯住你。“上了楼，我们来跟雷米说。别当着满屋子人的面跟我吵起来。”
+    哈珀把手伸向电梯按钮。“开始前会把条件告诉你。到时候改主意，照原先说好的做也来得及。”
+    <br><br>
+    电梯回来了，门悄无声息地打开。
+<</language>><br><br>
+<<socialiseicon 'agree'>><<lanLink ['Face Remy upstairs', '上楼见雷米'] 'Skyscraper Party 12'>>
+  <<run maplebirch.get('Finance').company.ascension.propose()>>
+<</lanLink>><br>
+<<refuseicon>><<lanLink ['Keep the original arrangement', '按原来的安排参与'] 'Skyscraper Party 12'>>
+  <<run maplebirch.get('Finance').company.ascension.withdraw()>>
+<</lanLink>><br><br>
+<<getouticon>><<lanLink ['Leave before lift rises', '趁电梯上升前离开'] 'Deadwood Reblooms Company Avery Ceremony Leave'>>
+  <<run maplebirch.get('Finance').company.ascension.withdraw()>><<set $Finance.company.avery.decision to 'leave'>><<npcincr Avery rage 3>>
+<</lanLink>><<garage>><br>
+
+:: Deadwood Reblooms Company Ascension Audience
+<<deadwood-reblooms-company-header>><<endevent>><<deadwood-reblooms-ascension-header>>
+<<if !_ascension.active or !_ascension_state.recognized>><<deadwood-reblooms-ascension-return>><<exit>><</if>>
+<<lanSwitch '“They’re expecting you.” The receptionist waves you past the queue.' '“几位都在等您。”接待员让排在前面的人给你让路。'>><br><br>
+<<if _ascension.canAudience>>
+  <<if C.npc.Avery.state is 'active' and !$avery_injury and $avery_mansion.schedule isnot 'away'>>
+    <<socialiseicon>><<lanLink ['Ask Avery about the fourth seat (0:15)', '问艾弗里第四席的事 (0:15)'] 'Deadwood Reblooms Company Ascension Audience Result'>>
+      <<if maplebirch.get('Finance').company.ascension.audience('avery')>><<pass 15>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if C.npc.Harper.state is 'active'>>
+    <<icon 'company/telephone.png'>><<lanLink ['Call Harper about changes (0:15)', '致电哈珀询问变化 (0:15)'] 'Deadwood Reblooms Company Ascension Audience Result'>>
+      <<if maplebirch.get('Finance').company.ascension.audience('harper')>><<pass 15>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if C.npc.Remy.state is 'active'>>
+    <<icon 'company/telephone.png'>><<lanLink ['Ask what Remy wants (0:15)', '问雷米要你做什么 (0:15)'] 'Deadwood Reblooms Company Ascension Audience Result'>>
+      <<if maplebirch.get('Finance').company.ascension.audience('remy')>><<pass 15>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      No further conversation can be arranged today.
+    <<option 'CN'>>
+      今天没能再安排谈话。
+  <</language>><br><br>
+<</if>>
+<<deadwood-reblooms-ascension-return>>
+
+:: Deadwood Reblooms Company Ascension Audience Result
+<<deadwood-reblooms-company-header>><<endevent>><<deadwood-reblooms-ascension-header>>
+<<if !_ascension.active or !_ascension_state.recognized or _ascension_state.audience_day isnot Math.floor(Time.days)>><<deadwood-reblooms-ascension-return>><<exit>><</if>>
+<<switch _ascension_state.audience>>
+  <<case 'avery'>>
+    <<if $speech_attitude is 'meek' or $speech_attitude_avery>>
+      <<lanSwitch '“Do I still have to do what you tell me?”' '“以后我还得听你的吗？”'>>
+    <<elseif $speech_attitude is 'bratty'>>
+      <<lanSwitch '“Does the hound come when the raven whistles?”' '“夜渡鸦吹声口哨，猎犬就会过来吗？”'>>
+    <<else>>
+      <<lanSwitch '“What did it cost you to get me a place up there?”' '“为了让我坐上那个位子，你出了什么价？”'>>
+    <</if>><br><br>
+    <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
+      <<lanSwitch '“Careful.” Avery’s jaw tightens. “Remy gave you a name. Try giving me an order and see how far it gets you.”' '“当心点。”艾弗里咬紧了牙。“雷米赏了你个名号。你倒是给我下个命令试试。”'>>
+    <<elseif $Finance.company.avery.business_only or C.npc.Avery.love lt 20>>
+      <<lanSwitch '“I took a risk bringing you. Now when the others ask me for a favour, I have someone to say no for me.”' '“带你上去，风险可不小。往后那两位再来求我办事，总算有人替我唱黑脸了。”'>>
+    <<elseif C.npc.Avery.love gte 60 and $dateCount.Avery gt 0>>
+      <<lanSwitch '“I wanted you beside me. I thought I knew what I was asking for.” Avery studies your face. “When I took off my mask, did you recognise me?”' '“我想让你站在我身边。我以为自己想清楚了。”艾弗里端详着你。“我摘下面具的时候，你认出我了吗？”'>>
+    <<else>>
+      <<lanSwitch '“Do you remember being afraid I’d leave you up there? For a moment I was afraid you’d leave me.”' '“你当时怕我把你扔在上面，对吧？有那么一会儿，我倒怕你把我给扔下了。”'>>
+    <</if>>
+    <<if maplebirch.get('Finance').industry.owned.some(factory => factory.wage_arrears > 0)>>
+      <br><<lanSwitch '“Now pay your workers. I’d rather they didn’t go selling stories about what goes up in that lift.”' '“现在，回去把工钱发了。别逼得工人靠兜售那部电梯的见闻过活。”'>>
+    <</if>>
+  <<case 'harper'>>
+    <<lanSwitch '“Does the wound still hurt?” Harper asks. You say it does, but you can sleep through it now. “Interesting. Which one of you falls asleep first?”' '“伤口还疼吗？”你告诉哈珀，还疼，不过现在能睡着了。“有意思。你们两个，谁先睡着？”'>><br><br>
+    <<if _ascension_state.clues.includes('incense')>>
+      <<lanSwitch 'You ask how long the aphrodisiac lasts. “A few hours. If you still feel something looking through your eyes, we can rule that out.”' '你问催情剂的药效能维持多久。“几个小时。要是你至今还觉得有什么借你的眼睛往外看，那就能排除药物的影响了。”'>>
+    <<elseif $Breakthroughs?.trinity?.unlocked>>
+      <<lanSwitch '“You’ve learnt to live with three conflicting impulses. Do tell me if a fourth begins to feel familiar.”' '“三种相冲的本能，你早就习惯了。等第四种也变得熟悉，记得来告诉我。”'>>
+    <<elseif hasSexStat('promiscuity', 4)>>
+      <<lanSwitch '“You know your own appetites. Next time you want something, try to remember when you first wanted it. Before the tower, or after?”' '“你最清楚自己的喜好。下回起了念头，想想头一回是什么时候。上塔之前，还是之后？”'>>
+    <<else>>
+      <<lanSwitch 'You ask what Harper means by two. “You’ve just told me the pain goes to sleep.”' '你问哪来的两个。“你刚才告诉我，那疼痛也会睡着。”'>>
+    <</if>>
+  <<case 'remy'>>
+    <<lanSwitch '“Come to my land in daylight and you’ll use the front gate like everybody else.”' '“白天到我的地盘，就跟其他人一样，走正门。”'>><br>
+    <<if $Finance.politics.rural_clash_state.resolution is 'alex'>>
+      <<lanSwitch '“And don’t imagine I’ve forgotten whose farm you chose.”' '“还有，你选了谁家的农场，我可没忘。”'>>
+    <<elseif _ascension_state.clues.includes('road')>>
+      <<lanSwitch '“At night, keep the road clear. If you hear hooves behind you, don’t turn round to count them.”' '“夜里，照旧把路让出来。要是听见背后有蹄子响，别回头数。”'>>
+    <<else>>
+      <<lanSwitch '“You can have the sky. Keep your hands off the land.”' '“天上随你折腾。地上的东西，少伸手。”'>>
+    <</if>>
+<</switch>><br><br>
+<<deadwood-reblooms-ascension-return>>
+
+:: Deadwood Reblooms Company Ascension Jordan
+<<set $outside to 0>><<location 'temple'>><<temple_effects>><<effects>><<deadwood-reblooms-ascension-header>>
+<<if !_ascension_state.ascended or !_ascension_state.jordan_told>>
+  <<getouticon>><<lanLink ['Step away', '走开'] 'Temple'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<npc Jordan>><<person1>>
+<<if _ascension_state.jordan_account is 'recorded'>>
+  <<lanSwitch '“The bishop wants to know why you signed your own name.” Jordan hesitates. “I hadn’t told anyone you’d signed it.”' '“主教问我，你为什么签了自己的真名。”约旦迟疑了一下。“我明明没告诉过任何人，你签了字。”'>>
+<<elseif _ascension_state.jordan_account is 'private'>>
+  <<lanSwitch '“You have my word. No one will hear it from me.”' '“我答应过你。谁也别想从我嘴里听到这件事。”'>>
+<<else>>
+  <<lanSwitch 'You tell Jordan about the blood moon and the wound no one can see. “When the others knelt, did you kneel with them?”' '你讲起血月和那道谁也看不见的伤口。约旦只问了一句。“他们跪下时，你也跪了吗？”'>><br><br>
+  <<if $confessorQuestions?.includes('auriga')>>
+    <<lanSwitch '“The bishop told me about the Dark Elk.” At the name, Jordan lowers <<his>> voice. “Then you know what the Children of Auriga ask for. What did you ask for?”' '“主教跟我提过黑麋鹿。”听到这个名字，约旦压低了声音。“那你知道奥利加之子求的是什么。你求的又是什么？”'>>
+  <<elseif $fallenangel gte 4>>
+    <<lanSwitch '“I thought I knew what it meant to fall.” Jordan waits. “This time I wanted to.”' '“我以为自己尝过堕落的滋味了。”约旦等你继续说下去。“这回是我自己想的。”'>>
+  <<else>>
+    <<lanSwitch '“They knelt to me.” You hear how proud you sound. So does Jordan.' '“他们跪的是我。”你听出了自己话里的得意。约旦也听出来了。'>>
+  <</if>><br><br>
+  <<if _ascension.canLeaveAccount>>
+    <<lanSwitch '“If I put this in writing, the bishop may read it. Do you want that?”' '“要是把这些话记下来，主教也可能看见。你想清楚了吗？”'>><br><br>
+    <<icon 'temple/duties-book.png'>><<lanLink ['Sign an account of the ritual', '在仪式记录上署名'] 'Deadwood Reblooms Company Ascension Jordan'>>
+      <<if maplebirch.get('Finance').company.ascension.canLeaveAccount>>
+        <<set $Finance.company.ascension.jordan_account to 'recorded'>><<grace 4>>
+      <</if>>
+    <</lanLink>><br>
+    <<socialiseicon>><<lanLink ['Keep this between you and Jordan', '把这件事留在你和约旦之间'] 'Deadwood Reblooms Company Ascension Jordan'>>
+      <<if maplebirch.get('Finance').company.ascension.canLeaveAccount>>
+        <<set $Finance.company.ascension.jordan_account to 'private'>>
+      <</if>>
+    <</lanLink>><br><br>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Step away', '走开'] 'Temple'>><<endevent>><</lanLink>><br>

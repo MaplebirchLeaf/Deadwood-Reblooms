@@ -1,0 +1,669 @@
+:: Deadwood Reblooms Property Intimacy
+<!-- 入口已从当晚在家的同住者中选人。战斗回合跨过起床时间后，继续使用当前存档里选中的同一人。 -->
+<<set _estate to maplebirch.get("Finance").realEstate>>
+<<set _property to _estate.current>>
+<<set _partner to _estate.currentCompanion>>
+<<set _place_info to _estate.intimacy()>>
+<<set _place to _place_info.id>>
+<<set _place_room to _place is 'bath' ? 'bathroom' : _place>>
+<<set _place_back to _place_info.passage>>
+<<set _place_return to _place_info.return_label>>
+<<if !_property || !_partner || !_estate.owns(_property.id) || _estate.managementFor(_property.id).rented
+  || !_estate.placeOpen(_place)
+  || ($sexstart is 1 && !_estate.canIntimate(_partner.id, _property.id, _place))>>
+  <<set $sexstart to 0>>
+  <<run _estate.enter(_place_room)>>
+  <<getouticon>><<lanLink _place_return _place_back>><</lanLink>>
+<<else>>
+  <<run _estate.enter(_place_room)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>>
+  <!-- 悉尼的临时状态每回合重建，沿用原版 Sydney Shopping Sex 的战斗标记。 -->
+  <<if _partner.id is 'Sydney'>>
+    <<run statusCheck('Sydney')>><<set $corruptionEvent to 1>>
+  <</if>>
+  <<if $sexstart is 1>>
+    <<set $sexstart to 0>>
+    <<clearnpc>>
+    <<npc _partner.id>><<person1>>
+    <<if _partner.id isnot 'Sydney'>>
+      <<run statusCheck(_partner.id)>>
+    <</if>>
+    <<if _partner.id is 'Sydney'>>
+      <<set $daily.sydney.sex to ($daily.sydney.sex || 0) + 1>>
+      <<set $sydney.sexTotal += 1>>
+    <</if>>
+    <<consensual>>
+    <<set $consensual to 1>>
+    <<run _estate.residents.bond(_partner.id)>>
+    <<neutral 1>>
+    <<if _place is 'pool'>>
+      <<if $Finance.real_estate.pool_clothing is 'nude'>><<strip>><</if>>
+    <<elseif _place is 'bath'>>
+      <span class='lewd'><<lanSwitch 'You strip off and step in together.' '你把衣服脱在缸边，两个人一起沉进水里。'>></span><<strip>><br><br>
+    <<elseif _place is 'cinema'>>
+      <span class='lewd'><<lanSwitch 'In the dim shadows of the screening room, clothes are quickly shed onto the carpeted floor.' '在放映室昏暗的光影中，衣物很快被褪落在地毯上。'>></span><<strip>><br><br>
+    <<elseif $exposed lt 2>>
+      <span class='lewd'><<lanSwitch 'You slip out of your clothes.' '你脱下衣服。'>></span><<strip>><br><br>
+    <</if>>
+    <<if _place is 'cinema'>>
+      <<promiscuityMessage 2>>
+    <<else>>
+      <<promiscuityMessage 1>>
+    <</if>>
+    <<maninit>>
+    <<set $enemyarousalmax to 600>>
+    <<if _partner.id is 'Sydney'>>
+      <!-- 贞操带尚在时保留遮挡，裸体初始化会把 NPC 的生殖器展示状态改为裸露。 -->
+      <<if _sydneyStatus.includes('corrupt') and !_sydneyChastity>>
+        <<npcexpose>>
+        <<set $enemyarousalmax += 100>>
+      <<else>>
+        <<npcClothesType $NPCList[0] 'undies'>>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<set $enemyarousalmax += 100>>
+        <</if>>
+        <<if _sydneyStatus.includes('pure')>>
+          <<set $enemyarousalmax -= 100>>
+        <</if>>
+      <</if>>
+      <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
+        <<set $enemyarousalmax -= 100>>
+      <</if>>
+    <</if>>
+    <<set $enemytrust += 500>>
+    <<npckiss>>
+    <<if _place is 'pool'>>
+      <<water>>
+      <span class='lewd'><<lanSwitch 'You step down into the water without reaching for a towel. It carries the two of you back against the tiles.' '你没有去拿毛巾，而是踏进水里。池水把你们两个推向瓷砖池壁。'>></span>
+    <<elseif _place is 'bath'>>
+      <<water>>
+      <span class='lewd'><<lanSwitch 'The water comes up over your knees and you sit back against the slope of the tub. <<He>> follows you down, and there is barely room for the two of you to move at all.' '水面没到膝盖，你靠上浴缸的斜面坐下。<<He>>跟着你往下沉，两个人在里面几乎转不开身。'>></span>
+    <<elseif _place is 'cinema'>>
+      <span class='lewd'><<lanSwitch 'The faint glow from the blank screen washes over the plush seats. You pull your lover down onto the wide, padded sofa, the deep cushions sinking under your weight as hands eagerly seek warmth in the dark.' '荧幕暗淡的余光洒在宽大的软椅上。你将恋人拉倒在柔软的沙发深处，两人的重量让软垫深深下陷，双手在幽暗中摸索上彼此温暖的体温。'>></span>
+    <<elseif $passagePrev is 'Deadwood Reblooms Property Night Wake'>>
+      <<lanSwitch 'You turn towards each other under the covers. Neither of you is in any hurry.' '你们在被子底下转过身，朝着彼此。谁也不着急。'>>
+    <<else>>
+      <<lanSwitch 'You close the bedroom door and turn to them.' '你关上卧室门，转身看向对方。'>>
+    <</if>>
+    <br><br>
+    <<switch _partner.id>>
+      <<case 'Adrian'>>
+        <<lanSwitch '“I thought I’d still be worrying about work. I’m not.”' '“我还以为到了家也得惦记行里那点事。现在顾不上了。”'>>
+      <<case 'Robin'>>
+        <<if C.npc.Robin.trauma gte 20>>
+          <<language>>
+            <<option 'EN'>>
+              "We can take our time," Robin says. <<He>> waits for you to come closer before <span class='lewd'>kissing you</span>.
+            <<option 'CN'>>
+              “我们可以慢慢来。”罗宾等你靠近，才<span class='lewd'>吻了你</span>。
+          <</language>>
+        <<elseif C.npc.Robin.lust gte 60 and C.npc.Robin.love gte 50>>
+          <<language>>
+            <<option 'EN'>>
+              Robin's breath hitches as <<he>> pulls you close, cheeks flushed. "<span class='lewd'>I couldn't stop thinking about you today,</span>" <<he>> whispers before kissing you eagerly.
+            <<option 'CN'>>
+              罗宾呼吸一滞，红着脸把你拉近。“<span class='lewd'>我今天满脑子都是你，</span>”<<he>>低声说着，急切地吻了上来。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Robin smiles and pulls you down beside <<him>>. "<span class='lewd'>I've been waiting for you.</span>"
+            <<option 'CN'>>
+              罗宾笑着把你拉到身边。“<span class='lewd'>我一直在等你。</span>”
+          <</language>>
+        <</if>>
+      <<case 'Whitney'>>
+        <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+          <<language>>
+            <<option 'EN'>>
+              Whitney grabs your chin and forces your gaze up. "<span class='lewd'>Don't waste my time,</span>" <<he>> sneers, shoving you down first.
+            <<option 'CN'>>
+              惠特尼一把捏住你的下巴抬起来。“<span class='lewd'>别浪费我时间，</span>”<<he>>冷笑一声，先把你按倒。
+          <</language>>
+        <<elseif C.npc.Whitney.dom gte 10>>
+          <<language>>
+            <<option 'EN'>>
+              "About time," Whitney says, tugging you onto the bed. <<He>> <span class='lewd'>kisses you before you can reply</span>.
+            <<option 'CN'>>
+              “早该这样了。”惠特尼把你拉到床上，<span class='lewd'>没等你回答便吻了过来</span>。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Whitney drops onto the bed without asking and waits for you to follow. "<span class='teal'>Well?</span>" <<He>> does not reach for you first.
+            <<option 'CN'>>
+              惠特尼没问一声就坐到床上，等着你跟上来。“<span class='teal'>怎么？</span>”<<he>>没有先伸手碰你。
+          <</language>>
+        <</if>>
+      <<case 'Kylar'>>
+        <<if C.npc.Kylar.rage gte 50>>
+          <<language>>
+            <<option 'EN'>>
+              Kylar's fingers dig into your hips as <<he>> pulls you flush against <<him>>. "<span class='lewd'>You're mine right now. Don't think about anyone else.</span>"
+            <<option 'CN'>>
+              凯拉尔指尖用力攥住你的腰侧，把你死死按向自己。“<span class='lewd'>你现在只属于我。不准想别人。</span>”
+          <</language>>
+        <<elseif C.npc.Kylar.love gte 60>>
+          <<language>>
+            <<option 'EN'>>
+              Kylar draws you close. "<span class='teal'>I want to stay like this,</span>" <<he>> says, pressing a kiss to your cheek.
+            <<option 'CN'>>
+              凯拉尔把你拉近。“<span class='teal'>我想一直这样待着。</span>”<<he>>说着吻了吻你的脸颊。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              "<span class='teal'>With me?</span>" Kylar asks. You take <<his>> hand, and <<he>> follows you onto the bed.
+            <<option 'CN'>>
+              “<span class='teal'>和我一起？</span>”凯拉尔问。你握住<<his>>手，<<he>>才跟着你坐到床上。
+          <</language>>
+        <</if>>
+      <<case 'Sydney'>>
+        <<if _sydneyStatus.includes('corruptLust')>>
+          <<language>>
+            <<option 'EN'>>
+              Sydney sets <<his>> temple pendant aside. "<span class='lewd'>Now I can have you to myself,</span>" <<he>> murmurs, drawing you close.
+            <<option 'CN'>>
+              悉尼把神殿吊坠放到一旁。“<span class='lewd'>现在你只属于我了。</span>”<<he>>低声说着，把你拉近。
+          <</language>>
+        <<elseif _sydneyStatus.includes('corrupt')>>
+          <<language>>
+            <<option 'EN'>>
+              Sydney slips <<his>> pendant off with a quiet smile. "<span class='lewd'>Come here,</span>" <<he>> says, leaning in to kiss you first.
+            <<option 'CN'>>
+              悉尼摘下吊坠，唇角带着浅笑。“<span class='lewd'>过来。</span>”<<he>>主动迎上来吻住了你。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Sydney sets <<his>> temple pendant aside. "<span class='teal'>Is this all right?</span>" <<he>> asks, waiting for your answer before kissing you.
+            <<option 'CN'>>
+              悉尼把神殿吊坠放到一旁。“<span class='teal'>这样可以吗？</span>”<<He>>等你回答，才吻了你。
+          <</language>>
+        <</if>>
+      <<case 'Mason'>>
+        <<if C.npc.Mason.lust gte 50 and C.npc.Mason.love gte 50>>
+          <<language>>
+            <<option 'EN'>>
+              Mason exhales shakily and wraps <<his>> arms around your waist, pulling you down. "<span class='lewd'>I've been hoping you'd come over,</span>" <<he>> whispers against your mouth.
+            <<option 'CN'>>
+              梅森气息微颤地揽住你的腰，把你带进怀里。“<span class='lewd'>我一直在盼着你过来……</span>”<<he>>贴着你的唇低声说。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Mason's ears turn pink as you close the door. "<span class='teal'>Are you sure?</span>" <<he>> asks softly, then leans in to meet your kiss.
+            <<option 'CN'>>
+              门一关上，梅森的耳根便红了。“<span class='teal'>你确定吗？</span>”<<he>>轻声问着，还是迎上来吻住了你。
+          <</language>>
+        <</if>>
+      <<case 'Wren'>>
+        <<if C.npc.Wren.dom gte 30 and C.npc.Wren.love lt 40>>
+          <<language>>
+            <<option 'EN'>>
+              Wren smirks and hooks a finger under your collar, tugging you close. "<span class='lewd'>Let's see if you can keep up.</span>"
+            <<option 'CN'>>
+              伦恩勾起嘴角，用手指勾住你的衣领把你拽近。“<span class='lewd'>让我看看你跟不跟得上。</span>”
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Wren catches you by the waist before you even reach the bed. "<span class='lewd'>Finally taking the hint?</span>" <<he>> murmurs, grinning against your lips.
+            <<option 'CN'>>
+              还没走到床边，伦恩便一把揽住你的腰。“<span class='lewd'>终于开窍了？</span>”<<he>>贴着你的唇笑了一声。
+          <</language>>
+        <</if>>
+      <<case 'Avery'>>
+        <<if C.npc.Avery.love gte 60 and C.npc.Avery.lust gte 50>>
+          <<language>>
+            <<option 'EN'>>
+              Avery loosens <<his>> collar and draws you close by the waist, <<his>> gaze surprisingly warm. "<span class='lewd'>I've been waiting all evening for this.</span>"
+            <<option 'CN'>>
+              艾弗里松开领口，揽住你的腰将你带近，眼神出奇地温和。“<span class='lewd'>我等这一刻等了一整晚。</span>”
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              Avery loosens <<his>> collar and draws you close by the chin. "<span class='lewd'>Let's see how you've been missing me.</span>"
+            <<option 'CN'>>
+              艾弗里松开领口，挑起你的下巴拉近。“<span class='lewd'>让我看看你有多想我。</span>”
+          <</language>>
+        <</if>>
+    <</switch>>
+    <<if _partner.id is 'Sydney'>>
+      <<if _sydneyChastity and $sydneyChastityKnown>>
+        <br><br><span class='teal'>
+          <<lanSwitch "Your hand finds the familiar lock at Sydney's waist. Sydney leaves it there." '你的手碰到悉尼腰间熟悉的锁扣。悉尼没有移开你的手。'>>
+        </span>
+      <<elseif _sydneyChastity>>
+        <br><br><span class='lewd'>
+          <<lanSwitch "Your fingers brush a hard clasp beneath Sydney's clothes. Sydney catches your hand and waits for you to look up." '你的指尖隔着悉尼的衣服碰到一枚硬质搭扣。悉尼握住你的手，等你抬头看过来。'>>
+        </span>
+      <<elseif $sydneyChastityKnown>>
+        <br><br><span class='teal'>
+          <<lanSwitch "The lock you remember is gone. Sydney draws you closer." '你记得的锁扣已经不在了。悉尼把你拉近。'>>
+        </span>
+      <</if>>
+    <</if>>
+    <br><br>
+  <</if>>
+  <<if _partner.id is 'Sydney'>>
+    <<set $enemyanger to -10>>
+  <</if>>
+  <<effects>>
+  <<effectsman>>
+  <<man>>
+  <<stateman>>
+  <br><br>
+  <<actionsman>>
+  <<if _combatend or _controlRegain is 1>>
+    <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Property Intimacy Finish'>><</lanLink>></span><<nexttext>>
+  <<else>>
+    <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Property Intimacy'>><</lanLink>></span><<nexttext>>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Property Intimacy Finish
+<<set _estate to maplebirch.get("Finance").realEstate>>
+<<set _partner to _estate.currentCompanion>>
+<<set _place_info to _estate.intimacy()>>
+<<set _place to _place_info.id>>
+<<set _place_back to _place_info.passage>>
+<<set _place_exit to _place_info.exit_label>>
+<<run _estate.enter(_place is 'bath' ? 'bathroom' : _place)>><<set $outside to _estate.intimacyOutside(_place) ? 1 : 0>><<effects>>
+<<if _partner and $combat is 1>>
+  <<person1>>
+  <<if _partner.id is 'Sydney' and maplebirch.combat.climax>>
+    <<person1>><<run statusCheck('Sydney')>>
+    <<ejaculation>>
+    <<if _sydneyChastity and $sydneyChastityKnown>>
+      <<sydneyChastityMessage>><<npcincr Sydney lust 3>><<ggslust>>
+    <<else>>
+      <<npcincr Sydney lust -20>><<lllslust>>
+    <</if>>
+    <<npcincr Sydney purity -2>><<lspurity>>
+    <<npcincr Sydney love 1>><<glove>><<sydneyFinish>>
+    <br><br>
+    <<if _place is 'pool'>><<lanSwitch 'Sydney keeps one hand on the rail and stays close until your breathing evens out.' '悉尼一只手扶着栏杆，一直贴着你，直到你的呼吸平复。'>>
+    <<elseif _place is 'bath'>><<lanSwitch 'Sydney stays where <<he>> is until your breathing settles, letting the water run over the both of you.' '悉尼没有动，任水从你们两人身上漫过，直到你的呼吸平复。'>>
+    <<elseif _place is 'cinema'>><<lanSwitch 'Sydney stays curled against you on the deep cinema sofa, breathing softly against your shoulder as the screen fades to black.' '悉尼蜷在深陷的放映室沙发里依偎着你，屏幕彻底暗去，<<he>>枕着你的肩膀轻声喘息，迟迟没有松手。'>>
+    <<else>><<lanSwitch 'Sydney stays beside you and pulls the blanket back over the bed.' '悉尼仍挨着你，把毯子重新拉好。'>><</if>>
+  <<elseif !maplebirch.combat.climax and $enemyhealth gt 0>>
+    <<if _partner.id is 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        <<npcincr Sydney lust 5>><<ggslust>>
+        <<lanSwitch 'Sydney bites <<his>> lower lip with a frustrated breath, eyes lingering with unspent heat. "Stopping now? You certainly know how to test someone..."' '悉尼咬了咬下唇，有些不甘地吐出一口热气，眼角带着未消的燥意。“停下了？……你可真懂得怎么考验人……”'>>
+      <<else>>
+        <<npcincr Sydney lust 5>><<npcincr Sydney purity 2>><<ggslust>><<gspurity>>
+        <<lanSwitch 'Sydney pulls <<his>> garments close with trembling fingers, face burning crimson. <<He>> closes <<his>> eyes and quietly murmurs a prayer to steady <<his>> rapid breathing.' '悉尼指尖发颤地拉拢凌乱的衣物，整张脸烧得通红。<<He>>闭起双眼，低声默念祷文以平复急促的喘息。'>>
+      <</if>>
+    <<elseif _partner.id is 'Robin'>>
+      <<npcincr Robin lust 5>><<glust 'Robin'>>
+      <<if C.npc.Robin.trauma gte 30>>
+        <<lanSwitch 'Robin nods quickly and pulls the blanket up to <<his>> chin, breath still unsteady. "O-okay. Let\'s just rest for a bit."' '罗宾连忙点头，把毯子拉到下巴处，呼吸还有些乱。“好、好的。我们休息一会儿吧。”'>>
+      <<else>>
+        <<lanSwitch 'Robin blushes furiously and clutches the fabric, breath catching in <<his>> throat. "Did... did I do something wrong?" <<he>> stammers softly.' '罗宾面颊通红，手指局促地抓紧身旁的布料，呼吸微乱。“我……是我哪里没做好吗？”<<he>>结结巴巴地小声问。'>>
+      <</if>>
+    <<elseif _partner.id is 'Whitney'>>
+      <<npcincr Whitney lust 5>><<npcincr Whitney dom 1>><<glust 'Whitney'>><<gdom 'Whitney'>>
+      <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+        <<lanSwitch 'Whitney scoffs and shoves your shoulder away, chest heaving. "Teasing me and then bailing? You\'ve got nerve."' '惠特尼嗤笑一声，粗鲁地把你推开，胸口还在剧烈起伏。“把我撩起来就跑？你胆子可真不小。”'>>
+      <<else>>
+        <<lanSwitch 'Whitney clicks <<his>> tongue, eyes darkening with a rough grin. "Riling me up and then backing off? You like playing games, don\'t you?"' '惠特尼咂了咂舌，带着坏笑磨了磨牙，眼神微沉。“把我的火挑起来就想撤？你挺会玩嘛。”'>>
+      <</if>>
+    <<elseif _partner.id is 'Kylar'>>
+      <<npcincr Kylar lust 5>><<glust 'Kylar'>>
+      <<if C.npc.Kylar.rage gte 50>>
+        <<lanSwitch 'Kylar freezes, staring at you with hurt, wide eyes before gripping your sleeve. "Why did you stop? Did I... did I scare you?"' '凯拉尔僵住了，睁大眼睛又委屈又紧张地盯着你，随即攥住你的衣袖。“为什么要停下？是我……吓到你了吗？”'>>
+      <<else>>
+        <<lanSwitch 'Kylar shivers and grips your fingers tightly, eyes dilated. "Don\'t go... please stay close to me..." <<he>> whispers with a trembling voice.' '凯拉尔身体轻颤，紧紧抓着你的手指，双眼蒙着湿意。“别走……求你再多陪陪我……”<<he>>颤声低语。'>>
+      <</if>>
+    <<elseif _partner.id is 'Mason'>>
+      <<npcincr Mason lust 5>><<glust 'Mason'>>
+      <<lanSwitch 'Mason exhales slowly and rubs the back of <<his>> neck, ears still bright red. "Ah, sorry... we can stop whenever you want. Are you okay?"' '梅森吐了口长气，耳根还红着，不好意思地摸了摸后颈。“啊，抱歉……你想停随时都可以。你还好吗？”'>>
+    <<elseif _partner.id is 'Wren'>>
+      <<npcincr Wren lust 5>><<glust 'Wren'>>
+      <<if C.npc.Wren.dom gte 30 and C.npc.Wren.love lt 40>>
+        <<lanSwitch 'Wren lets out a short, dry laugh, leaning back. "Changing your mind halfway? Should\'ve figured."' '伦恩短促地冷笑一声，往后靠去。“半道反悔？早该料到的。”'>>
+      <<else>>
+        <<lanSwitch 'Wren groans softly and leans back with a wry grin. "Stopping right there? You\'re cruel, you know that?"' '伦恩低哼一声，无奈地笑着往后仰去。“停在这种时候？你可真够狠心的。”'>>
+      <</if>>
+    <<elseif _partner.id is 'Avery'>>
+      <<npcincr Avery lust 5>><<glust 'Avery'>>
+      <<if C.npc.Avery.dom gte 30 and C.npc.Avery.love lt 40>>
+        <<lanSwitch 'Avery straightens <<his>> cuffs with a cool, unreadable expression. "Very well. Compose yourself."' '艾弗里神色冷淡地整了整袖口，看不出喜怒。“好吧。收拾一下。”'>>
+      <<else>>
+        <<lanSwitch 'Avery pauses, breathing deeply before smoothing <<his>> hair back. "We\'ll finish this another time," <<he>> murmurs, reluctant to let go.' '艾弗里停下动作，深吸一口气后将头发拢好。“下次再继续吧，”<<he>>低声说着，眼神仍有些不舍。'>>
+      <</if>>
+    <<else>>
+      <<lanSwitch 'You stop and give your lover some room.' '你停下来，给恋人留出一些空间。'>>
+    <</if>>
+  <<else>>
+    <<if maplebirch.combat.climax>>
+      <<ejaculation>>
+      <<npcincr _partner.id lust -20>><<lllust _partner.id>><br>
+    <</if>>
+      <<if $enemyhealth lte 0 and !maplebirch.combat.climax>>
+        <<npcincr _partner.id love -1>><<llove _partner.id>>
+        <<language>>
+          <<option 'EN'>>
+            <<= _partner.id>> <span class='red'>pulls away</span>, breath ragged and skin flushed from too much sensation. You give <<him>> room to recover before reaching for <<him>> again.
+          <<option 'CN'>>
+            <<= maplebirch.auto(_partner.id)>><span class='red'>躲开了</span>，呼吸乱得厉害，皮肤也被过量的快感烧得发红。你留出地方，让<<him>>缓一缓，才再次伸手。
+        <</language>>
+      <<else>>
+        <<npcincr _partner.id love 1>><<glove _partner.id>>
+        <<if _partner.id is 'Robin'>>
+          <<npcincr Robin trauma -1>><<lrtrauma>>
+        <</if>>
+        <<if _partner.id is 'Kylar'>>
+          <<npcincr Kylar rage -2>><<lksuspicion>>
+        <</if>>
+        <<if _partner.id is 'Whitney'>>
+          <<npcincr Whitney dom 1>><<gdom 'Whitney'>>
+        <</if>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _place is 'bath'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    Robin leans against your chest, breathing slowly in the cooling water. "<span class='green'>Thank you for being gentle,</span>" <<he>> whispers against your collarbone.
+                  <<else>>
+                    Robin is folded up against the taps with nowhere to put <<his>> legs, still catching <<his>> breath. "<span class='green'>The water is going cold. I don't mind.</span>" <<he>> says, close to your ear.
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    Whitney pins your shoulder back against the porcelain with one hand, smirking down at you as the water laps at your ribs. "Don't move until I say so."
+                  <<else>>
+                    Whitney has one foot up on the rim of the tub and does not move it when you try to sit up. "Where do you think you're going?" <<He>> <span class='green'>pushes your shoulder back against the porcelain</span>, smug and still warm against you.
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    Kylar clings to your wrist under the water, eyes wide and intense. "<span class='teal'>You won't leave me, right?</span>" <<he>> whispers, refusing to let go.
+                  <<else>>
+                    Kylar holds on to the edge of the tub and to you, <<his>> fingers curled around yours. "<span class='teal'>You really meant it,</span>" <<he>> says, quieter than the water draining away.
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    Sydney traces a lazy finger down your collarbone, smiling through the fading steam. "<span class='green'>We could stay here all morning,</span>" <<he>> murmurs.
+                  <<else>>
+                    Sydney looks at <<his>> robe where it slid down the tiles, then leaves it there. "<span class='green'>Morning can wait a little longer,</span>" <<he>> says, keeping you between <<him>> and the cold end of the tub.
+                  <</if>>
+                <<case 'Mason'>>
+                  Mason rests <<his>> forehead lightly against your shoulder, still catching <<his>> breath in the cooling water. "<span class='green'>Let me grab the towel for you in a minute,</span>" <<he>> murmurs softly.
+                <<case 'Wren'>>
+                  Wren drapes an arm across the rim of the tub, keeping you tucked close against <<his>> side. "<span class='green'>Not a bad way to spend the morning,</span>" <<he>> grins, water dripping from <<his>> hair.
+                <<case 'Avery'>>
+                  Avery leans back against the tub with eyes half-closed, keeping one hand resting steadily at your waist. "<span class='green'>Stay a moment longer before the water cools,</span>" <<he>> says quietly.
+                <<default>>
+                  <<nnpc_He _partner.id>> rests against the rim of the tub, keeping an arm around you while the water cools.
+              <</switch>>
+            <<elseif _place is 'pool'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    Robin holds onto you tightly by the pool wall, letting the warm water steady <<his>> breathing. "<span class='green'>I feel safe when you're holding me,</span>" <<he>> murmurs.
+                  <<else>>
+                    Robin keeps hold of the rail with one hand and you with the other, still catching <<his>> breath. "<span class='green'>The water is warm. Can we stay in a little longer?</span>" <<he>> asks, close to your ear.
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    Whitney catches your chin before you can swim back to the steps. "Who said we were done?" <<He>> smirks, keeping you pinned against the tiles.
+                  <<else>>
+                    Whitney does not let go of your wrist while you find the steps again. "Where do you think you're going?" <<He>> <span class='green'>pulls you back into the deep end</span>, smug and still warm against you.
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    Kylar wraps both arms around your waist in the shallow end, burying <<his>> face in your shoulder. "<span class='teal'>Stay in the water with me. Nobody can see us here.</span>"
+                  <<else>>
+                    Kylar holds on to you at the shallow end, <<his>> fingers curled around yours. "<span class='teal'>You really meant it,</span>" <<he>> says, quieter now than the water.
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    Sydney floats close against you, fingers hooked into your hip. "<span class='green'>You're not getting out yet,</span>" <<he>> whispers with a teasing smile.
+                  <<else>>
+                    Sydney looks toward <<his>> clothes folded by the steps, then leaves them where they are. "<span class='green'>Morning can wait a little longer,</span>" <<he>> says, keeping you between <<him>> and the pool wall.
+                  <</if>>
+                <<case 'Mason'>>
+                  Mason keeps a supportive arm around your waist near the steps, smiling sheepishly as the water laps around your shoulders. "<span class='green'>That was... intense,</span>" <<he>> admits, cheeks still pink.
+                <<case 'Wren'>>
+                  Wren rests <<his>> elbows on the pool edge behind you, trapping you gently between <<his>> arms. "<span class='green'>Ready for another round, or do you need a breather?</span>" <<he>> teases.
+                <<case 'Avery'>>
+                  Avery smooths wet hair back from <<his>> forehead and rests a hand over yours on the steps. "<span class='green'>Take your time catching your breath,</span>" <<he>> says, voice low and calm.
+                <<default>>
+                  <<nnpc_He _partner.id>> keeps a hand at your waist by the steps, letting the warm water settle around you both.
+              <</switch>>
+            <<elseif _place is 'cinema'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    Robin tucks <<himself>> under your arm beneath the blanket, listening to your heartbeat in the dark. "<span class='green'>Don't let go yet,</span>" <<he>> whispers.
+                  <<else>>
+                    Robin curls against you beneath the cinema blanket, holding your hand in the dark. "<span class='green'>I'm glad we're the only ones here,</span>" <<he>> whispers, resting <<his>> warm forehead against your shoulder.
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    Whitney sprawls across the cushions and pulls you across <<his>> lap by the hip. "Sit still. I'm not letting you up yet."
+                  <<else>>
+                    Whitney lounges back into the padded seat, a heavy arm slung comfortably across your shoulders. "Told you this room was good for more than just movies," <<he>> smirks, breathing slow and warm.
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    Kylar pulls the blanket over both your heads, clutching your shirt in the dark. "<span class='teal'>Only me, right? You only look at me in here.</span>"
+                  <<else>>
+                    Kylar clings close to you on the dark sofa, fingers interlaced with yours. "<span class='teal'>Stay here with me in the dark,</span>" <<he>> whispers against your ear.
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    Sydney leans against you on the sofa, tracing lazy patterns on your thigh in the dim projector glow. "<span class='green'>Should we put something on, or stay like this?</span>" <<he>> murmurs.
+                  <<else>>
+                    Sydney rests against the padded seat with eyes half-closed, chest slowly settling. "<span class='green'>Don't turn the lights on yet,</span>" <<he>> murmurs softly. "<span class='green'>Just a little longer...</span>"
+                  <</if>>
+                <<case 'Mason'>>
+                  Mason pulls the cinema throw over your shoulders, blushing in the faint screen glow. "<span class='green'>I didn't even notice when the credits finished,</span>" <<he>> laughs softly.
+                <<case 'Wren'>>
+                  Wren leans back into the deep cushions, pulling you flush against <<his>> chest while the projector hums. "<span class='green'>Best seat in the house,</span>" <<he>> murmurs against your hair.
+                <<case 'Avery'>>
+                  Avery adjusts <<his>> collar in the dim light, keeping an arm draped over the sofa behind you. "<span class='green'>A quiet hour well spent,</span>" <<he>> says, brushing a thumb over your shoulder.
+                <<default>>
+                  <<nnpc_He _partner.id>> leans back into the dark sofa, keeping you close while the projector hums quietly.
+              <</switch>>
+            <<else>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    Robin holds onto your shirt beneath the covers, waiting until <<his>> heartbeat slows. "<span class='green'>You're still here,</span>" <<he>> whispers, relieved.
+                  <<else>>
+                    Robin curls against you beneath the damp, tangled covers, still trembling whenever your thigh brushes <<his>>. "<span class='green'>Can we stay here a little longer?</span>" <<he>> whispers, hiding <<his>> flushed face against your neck.
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    Whitney shoves the pillows aside and pins your wrist to the mattress, smirking. "Don't even think about getting up until I say you can."
+                  <<else>>
+                    Whitney catches your hand as you sit up, thumb dragging over the marks <<he>> left there. "Where are you going?" <<He>> <span class='green'>moves over to make room for you again</span>, smug and still warm enough to pull you back down.
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    Kylar hooks a leg over yours, refusing to let any space open between you. "<span class='teal'>Don't move away. Stay right here where I can feel you.</span>"
+                  <<else>>
+                    Kylar stays pressed close, <<his>> fingers curled around yours while <<his>> breathing slowly steadies. "<span class='teal'>You really want me here?</span>" <<he>> asks, dazed by how thoroughly you answered that already.
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    Sydney tucks the sheet around your waist and rests <<his>> chin on your chest, smiling wickedly. "<span class='green'>You're mine for the rest of the night,</span>" <<he>> whispers.
+                  <<else>>
+                    Sydney finds <<his>> pendant on the bedside table and leaves it there, chest still rising fast beneath your hand. "<span class='green'>The temple can wait until morning.</span>" <<he>> says, drawing the blanket over the heat between you.
+                  <</if>>
+                <<case 'Mason'>>
+                  Mason pulls the quilt over both your shoulders and rests <<his>> head on your arm, still flushed. "<span class='green'>Stay and rest with me for a bit,</span>" <<he>> murmurs sleepily.
+                <<case 'Wren'>>
+                  Wren flops back onto the pillows and drags you down onto <<his>> chest with a lazy grin. "<span class='green'>Nowhere to be for a while, right?</span>" <<he>> whispers.
+                <<case 'Avery'>>
+                  Avery draws the sheet up neatly over you both, fingers lingering along your spine. "<span class='green'>Get some rest,</span>" <<he>> murmurs, voice unusually gentle in the quiet room.
+                <<default>>
+                  <<nnpc_He _partner.id>> pulls the blanket up over both of you, keeping you close until your breathing slows.
+              <</switch>>
+            <</if>>
+          <<option 'CN'>>
+            <<if _place is 'bath'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    罗宾靠在你胸前，在渐渐凉下来的水里慢慢平复呼吸。“<span class='green'>谢谢你这么温柔，</span>”<<he>>贴着你的锁骨轻声说。
+                  <<else>>
+                    罗宾缩在水龙头那一侧，两条腿没处放，喘息还没平下来。“<span class='green'>水要凉了。我不介意。</span>”<<he>>凑在你耳边说。
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    惠特尼单手把你的肩膀按回瓷壁上，水波拍打着你的肋侧，<<he>>居高临下地勾起嘴角。“没我点头，别乱动。”
+                  <<else>>
+                    惠特尼一只脚搭在浴缸边缘，你要坐起来时，<<he>>也没挪开。“你打算去哪儿？”<<He>><span class='green'>按住你的肩膀，把你推回瓷壁上</span>，得意得很，身上仍贴着你。
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    凯拉尔在水下死死攥住你的手腕，眼神紧绷又炽热。“<span class='teal'>你不会离开我的，对吧？</span>”<<he>>低声问，怎么也不肯松手。
+                  <<else>>
+                    凯拉尔一只手撑着缸沿，另一只手扣着你的手。“<span class='teal'>你是认真的。</span>”<<he>>说，比水流走的声音还轻。
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    悉尼指尖懒洋洋地顺着你的锁骨滑下，隔着渐渐散去的水汽冲你一笑。“<span class='green'>我们可以在这儿待上一整早呢，</span>”<<he>>轻声说。
+                  <<else>>
+                    悉尼看了看顺着瓷砖滑下去的修道袍，没有去捡。“<span class='green'>早晨还可以再等一会儿。</span>”<<he>>说着，把你留在<<him>>和浴缸偏冷的那一头之间。
+                  <</if>>
+                <<case 'Mason'>>
+                  梅森把额头抵在你肩上，在渐渐变凉的水里缓着呼吸。“<span class='green'>等一下我替你拿浴巾，</span>”<<he>>轻声喃喃。
+                <<case 'Wren'>>
+                  伦恩把一条手臂搭在浴缸沿上，把你稳稳揽在身侧。“<span class='green'>这早晨过得可真不赖，</span>”<<he>>笑着说，发梢还在往下滴水。
+                <<case 'Avery'>>
+                  艾弗里半闭着眼靠回浴缸壁，一只手稳稳地搭在你腰间。“<span class='green'>趁水还没彻底凉透，再多待一会儿吧，</span>”<<he>>低声说。
+                <<default>>
+                  <<nnpc_He _partner.id>>靠在浴缸边沿，一只手仍揽着你，任由热水渐渐凉下来。
+              <</switch>>
+            <<elseif _place is 'pool'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    罗宾在池壁边紧紧抱住你，任由温热的池水帮自己平复呼吸。“<span class='green'>被你抱着的时候，我觉得很安心，</span>”<<he>>轻声说。
+                  <<else>>
+                    罗宾一只手抓着栏杆，另一只手还揽着你，喘息没有平下来。“<span class='green'>水是暖的，我们再待一会儿好吗？</span>”<<he>>凑在你耳边问。
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    你刚想往台阶那边游，惠特尼就一把扣住你的下巴。“谁准你走了？”<<He>>冷笑一声，把你按回池壁。
+                  <<else>>
+                    你去找台阶时，惠特尼攥着你的手腕不放。“你打算去哪儿？”<<He>><span class='green'>又把你拽回深水区</span>，得意得很，身上仍贴着你。
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    凯拉尔在浅水区用双臂环住你的腰，把脸埋进你肩窝。“<span class='teal'>留在水里陪我。这里谁也看不见我们。</span>”
+                  <<else>>
+                    凯拉尔在浅水处抓着你，手指扣着你的手。“<span class='teal'>你是认真的。</span>”<<he>>说，比水声还轻。
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    悉尼浮在你身侧，手指勾着你的腰际。“<span class='green'>现在还不许上岸呢，</span>”<<he>>带着笑意低声说。
+                  <<else>>
+                    悉尼朝台阶旁叠好的衣服看了一眼，却没有去拿。“<span class='green'>早晨还可以再等一会儿。</span>”<<he>>说着，把你留在<<him>>和池壁之间。
+                  <</if>>
+                <<case 'Mason'>>
+                  梅森在台阶旁扶着你的腰，池水漫过肩头，<<he>>有些不好意思地笑了。“<span class='green'>刚才……真够呛的，</span>”<<he>>说着，脸颊还泛着红。
+                <<case 'Wren'>>
+                  伦恩把双肘撑在你身后的池沿上，把你圈在双臂之间。“<span class='green'>再来一轮，还是得歇口气？</span>”<<he>>打趣道。
+                <<case 'Avery'>>
+                  艾弗里把额前的湿发往后一拢，在台阶边把手覆在你手背上。“<span class='green'>慢慢喘口气，不急，</span>”<<he>>声音低而沉稳。
+                <<default>>
+                  <<nnpc_He _partner.id>>扶着你的腰停在台阶边，任由温热的水面在你们身周慢慢平复。
+              <</switch>>
+            <<elseif _place is 'cinema'>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    罗宾缩在毯子下你怀里，在黑暗中听着你的心跳。“<span class='green'>先别松手好吗，</span>”<<he>>轻声恳求。
+                  <<else>>
+                    罗宾裹着放映室的毛毯紧挨着你，在昏暗中握紧你的手。“<span class='green'>还好这里只有我们两个……</span>”<<he>>轻声低语，把发烫的额头抵在你的肩上。
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    惠特尼大马金刀地陷在软垫里，一把搂过你的腰把你按在腿上。“老实坐着，我还没让你起来呢。”
+                  <<else>>
+                    惠特尼大咧咧地靠在软椅里，一条胳膊懒洋洋地搭在你肩头。“早说了这屋子除了看片子还有别的用处，”<<he>>得意地扯了扯嘴角，气息平稳温热。
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    凯拉尔扯过毛毯蒙住你们两人的头，在黑暗里攥紧你的衣襟。“<span class='teal'>只能有我，对不对？在这里面你只能看着我。</span>”
+                  <<else>>
+                    凯拉尔在幽暗的沙发上依偎着你，手指与你十指交扣。“<span class='teal'>在黑暗里……一直陪着我……</span>”<<he>>贴在你耳边轻声低喃。
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    悉尼靠在你身旁，借着微弱的银幕光影在你腿上用指尖画着圈。“<span class='green'>要放部片子吗，还是就这样待着？</span>”<<he>>低声问。
+                  <<else>>
+                    悉尼半闭着眼靠在软垫上，胸口起伏渐渐平复。“<span class='green'>先别开灯……</span>”<<he>>轻声说着，“<span class='green'>再多坐一会儿……</span>”
+                  <</if>>
+                <<case 'Mason'>>
+                  梅森拉过放映室的薄毯披在你们肩上，在微暗的余光里红着脸。“<span class='green'>片尾字幕什么时候放完的我都没注意，</span>”<<he>>低声笑了。
+                <<case 'Wren'>>
+                  伦恩仰靠进深陷的沙发里，听着放映机低鸣，把你往怀里带紧。“<span class='green'>全场最好的座位，</span>”<<he>>贴着你的发丝低语。
+                <<case 'Avery'>>
+                  艾弗里在昏暗中整了整领口，一条手臂仍搭在你身后的椅背上。“<span class='green'>这一个钟头倒没白费，</span>”<<he>>说着，拇指摩挲过你的肩头。
+                <<default>>
+                  <<nnpc_He _partner.id>>靠进昏暗的沙发里，仍把你揽在怀中，听着放映机低低地转着。
+              <</switch>>
+            <<else>>
+              <<switch _partner.id>>
+                <<case 'Robin'>>
+                  <<if C.npc.Robin.trauma gte 40>>
+                    罗宾在被窝里紧紧抓着你的衣角，直到心跳慢慢平稳。“<span class='green'>你还在呢，</span>”<<he>>如释重负地轻声说。
+                  <<else>>
+                    罗宾缩进凌乱潮热的被窝，贴在你身边，你的腿只是蹭到<<him>>，<<he>>还会止不住发抖。“<span class='green'>我们能再躺一会儿吗？</span>”<<he>>把发烫的脸藏进你颈侧，小声问。
+                  <</if>>
+                <<case 'Whitney'>>
+                  <<if C.npc.Whitney.dom gte 30 and C.npc.Whitney.love lt 50>>
+                    惠特尼把枕头拨到一边，反手将你的手腕按在床垫上，嗤笑一声。“没我准许，别想着下床。”
+                  <<else>>
+                    你坐起来时，惠特尼拉住你的手，拇指擦过<<he>>刚才留下的痕迹。“你要去哪儿？”<<He>><span class='green'>挪了挪，让你重新躺下</span>，得意得很，身上仍热得能把你重新拽回去。
+                  <</if>>
+                <<case 'Kylar'>>
+                  <<if C.npc.Kylar.rage gte 50>>
+                    凯拉尔用腿压住你的腿，不让两人之间留出半分空隙。“<span class='teal'>别躲开。就待在这儿让我碰着。</span>”
+                  <<else>>
+                    凯拉尔紧紧挨着你，手指扣住你的手，呼吸过了好一会儿才慢慢平稳。“<span class='teal'>你真的愿意我住在这里？</span>”<<he>>问，像是刚才已经被你用身体彻底回答过，却仍不敢完全相信。
+                  <</if>>
+                <<case 'Sydney'>>
+                  <<if _sydneyStatus.includes('corrupt')>>
+                    悉尼把床单扯过你的腰际，下巴搁在你胸口，笑得有些狡黠。“<span class='green'>今晚剩下的时间，你都归我了，</span>”<<he>>轻声说。
+                  <<else>>
+                    悉尼看了看床边的吊坠，没有去拿。你的手还贴在<<his>>起伏很快的胸口。“<span class='green'>神殿的事，明早再说吧。</span>”<<he>>说着，把毯子拉过你们之间尚未散去的热意。
+                  <</if>>
+                <<case 'Mason'>>
+                  梅森拉过棉被盖住你们的肩膀，脸还红着，把头枕在你手臂上。“<span class='green'>陪我再歇一会儿吧，</span>”<<he>>带着困意低声说。
+                <<case 'Wren'>>
+                  伦恩仰面倒回枕头里，坏笑着一把把你拽到自己胸口。“<span class='green'>接下来也没别的事要忙，对吧？</span>”<<he>>低声问。
+                <<case 'Avery'>>
+                  艾弗里把被单仔细拉好，指尖顺着你的脊背慢慢抚过。“<span class='green'>好好休息吧，</span>”<<he>>在安静的房间里难得放轻了声音。
+                <<default>>
+                  <<nnpc_He _partner.id>>把毯子拉过你们两人身上，紧紧抱着你，直到呼吸慢慢平复下来。
+              <</switch>>
+            <</if>>
+        <</language>>
+      <</if>>
+    <</if>>
+    <br><br>
+  <</if>>
+<<if _place is 'pool'>>
+  <<dry>>
+  <<if $Finance.real_estate.pool_clothing is 'nude'>><<clotheson>>
+  <<elseif $Finance.real_estate.pool_clothing is 'swimwear'>><<run maplebirch.get("Finance").realEstate.furniture.openWardrobe()>><<storeon 'Deadwood Reblooms Property Pool'>><<set $wear_outfit to 'none'>><</if>>
+<<elseif _place is 'bath'>>
+  <<dry>><<clotheson>>
+<<else>>
+  <<clotheson>>
+<</if>>
+<<endcombat>>
+<!-- 夜里从床上进入遭遇战时，脱下的睡前衣物仍留在这张床边。 -->
+<<if setup.clothingLayer.all.some(slot => $store[slot]?.some(item => item.location === 'Deadwood Reblooms Property Bed'))>>
+  <<deadwood-reblooms-property-clothes-on>>
+<</if>>
+<<getouticon>><<lanLink _place_exit _place_back>><</lanLink>>

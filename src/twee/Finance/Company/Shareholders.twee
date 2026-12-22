@@ -1,0 +1,430 @@
+:: Deadwood Reblooms Shareholder Widgets [widget]
+
+<<widget 'deadwood-reblooms-shareholder-lobby-link'>>
+  <<set _shareholders to maplebirch.get('Finance').company.shareholders>>
+  <<if _shareholders.available and maplebirch.get('Finance').company.share gte _shareholders.terms.meeting_share and $officecomplaints lt 10 and !($managerLove gte 10 and _avery_available is 'office unlock')>>
+    <<icon 'company/shareholder-reception.png'>><<lanLink ['Shareholder reception (0:05)', '股东接待处 (0:05)'] 'Deadwood Reblooms Shareholder Office'>><<pass 5>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-company-identity'>>
+  <<set $_identity_finance to maplebirch.get('Finance')>>
+  <<if $_identity_finance and $Finance>>
+    <<set $_identity_company to $_identity_finance.company>>
+    <<set $_identity_board to $_identity_company.shareholders>>
+    <<set $_identity_factory to $_identity_finance.industry.owned.length gt 0>>
+    <<if $_identity_company.ascension.state.recognized>>
+      <<lanSwitch ', known to a few as the ' '，少数人称你为'>><span class='red'><<= maplebirch.t('deadwood-reblooms:finance:title:black_raven')>></span>
+    <<elseif $_identity_company.executive>>
+      <<lanSwitch ', chief executive of ' '，也是'>><span class='gold'><<= $_identity_company.state.name>><<lanSwitch '' '的首席执行官'>></span>
+    <<elseif $_identity_board.controller>>
+      <<lanSwitch ', the ' '，也是'>><span class='green'><<lanSwitch "controlling shareholder of Avery’s company" '艾弗里公司的控股股东'>></span>
+    <<elseif $_identity_board.director>>
+      <<lanSwitch ', a ' '，也是'>><span class='teal'><<lanSwitch "director of Avery’s company" '艾弗里公司的董事'>></span>
+    <<elseif $_identity_company.share gte $_identity_board.terms.meeting_share>>
+      <<lanSwitch ', a ' '，也是'>><span class='blue'><<lanSwitch "shareholder of Avery’s company" '艾弗里公司的股东'>></span>
+    <<elseif $_identity_company.state.name and ($_identity_company.state.office or $_identity_factory)>>
+      <<lanSwitch ', the owner of ' '，也经营着'>><span class='blue'><<= $_identity_company.state.name>></span>
+    <<elseif $_identity_factory>>
+      <<lanSwitch ', a ' '，也是'>><span class='blue'><<lanSwitch 'factory owner' '厂主'>></span>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-shareholder-header'>>
+  <<deadwood-reblooms-company-header>><<endevent>>
+  <<set _shareholders to _company.shareholders>>
+  <<set _board_state to _shareholders.state>>
+  <<set _shareholder_access to _shareholders.available and _company.share gte _shareholders.terms.meeting_share>>
+  <<deadwood-reblooms-avery-controller-access>>
+  <<if !_shareholder_access>>
+    <<language>>
+      <<option 'EN'>>
+        <<if !_company.open>>
+          Reception is closed.
+        <<else>>
+          “No appointments today.”
+        <</if>>
+      <<option 'CN'>>
+        <<if !_company.open>>
+          接待处已经关门了。
+        <<else>>
+          “今天排不进去了。”
+        <</if>>
+    <</language>><br><br>
+    <<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-shareholder-return'>>
+  <br><<getouticon>><<lanLink ['Return to the reception desk', '返回股东接待处'] 'Deadwood Reblooms Shareholder Office'>><<endevent>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-shareholder-result'>>
+  <<if _company_state.result>>
+    <span @class='_company_state.result === "corporate-ok" ? "green" : "red"'>
+      <<if _company_state.result is 'corporate-ok'>>
+        <<lanSwitch 'The signed documents have been entered in the register.' '签好字的文件已经入册。'>>
+      <<else>>
+        <<lanSwitch 'The transaction could not be completed. Check your funds, approval and current share count.' '这笔手续没能办下来，请核对资金、授权和当前股数。'>>
+      <</if>>
+    </span><br><br>
+    <<set _company_state.result to null>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Shareholder Office
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<h3><<lanSwitch 'Shareholder reception' '股东接待处'>></h3>
+<<language>>
+  <<option 'EN'>>
+    The clerk checks your holding before letting you through.
+    <<if _shareholders.controller>>
+      The clerk leaves the budget sheet ready for your signature. "The chair has been told you've arrived."
+    <<elseif _shareholders.director>>
+      Your name is on the circulation list for the board papers. The clerk hands you a numbered copy.
+    <</if>>
+  <<option 'CN'>>
+    职员确认你持有股份，才让你进去。
+    <<if _shareholders.controller>>
+      职员把预算单备好，留出签字的位置。“已经通知董事长，您到了。”
+    <<elseif _shareholders.director>>
+      你的名字在董事会文件的传阅名单上。职员递给你一份标着编号的副本。
+    <</if>>
+<</language>><br><br>
+<<deadwood-reblooms-shareholder-result>>
+<<deadwood-reblooms-card 'Share register' '股东登记簿'>>
+  <<lanSwitch 'Settled shares: ' '已结算持股：'>><span class='blue'><<= _shareholders.held.toLocaleString()>></span><br>
+  <<lanSwitch 'Current total shares: ' '当前总股本：'>><<= _shareholders.stock.total.toLocaleString()>><br>
+  <<lanSwitch 'Voting share: ' '表决权比例：'>><span class='teal'><<= (_company.share * 100).toFixed(2)>>%</span><br>
+  <<lanSwitch 'Company funds: ' '公司资金：'>><<deadwood-reblooms-finance-money _board_state.treasury>><br>
+  <<language>>
+    <<option 'EN'>>
+      Each ordinary share carries one vote. Borrowed shares and margin positions do not give you votes. Newly acquired shares enter the voting register on the next working day.
+      Paid supply contracts can secure a supply agreement with Avery through your office.
+    <<option 'CN'>>
+      每股普通股有一票。借来的股票与保证金仓位不计入你的表决权，新取得的股份在下一工作日结算后才计入。
+      供货订单收到货款后，可以通过自己的办公室与艾弗里商谈供货合作。
+  <</language>>
+<</deadwood-reblooms-card>>
+<<if _shareholders.canMeet>>
+  <<icon 'company/shareholder-meeting.png'>><<lanLink ['Attend the shareholder meeting', '参加股东大会'] 'Deadwood Reblooms Shareholder Meeting'>><</lanLink>><br>
+<<else>>
+  <<lanSwitch 'Next meeting can be arranged on ' '下一次可安排会议的日期：'>><<deadwood-reblooms-finance-date _board_state.next_meeting_day 'date'>><br>
+<</if>>
+<<if _board_state.minutes>>
+  <<icon 'company/minutes.png'>><<lanLink ['Read the last meeting minutes', '查看上次会议记录'] 'Deadwood Reblooms Shareholder Minutes'>><</lanLink>><br>
+<</if>>
+<<if _shareholders.canSubscribe>>
+  <<icon 'company/share-subscription.png'>><<lanLink ['Subscribe for new shares', '认购增发股份'] 'Deadwood Reblooms Shareholder Subscription'>><</lanLink>><br>
+<</if>>
+<<if _shareholders.director or _shareholders.controller>>
+  <<icon 'company/tower-budget.png'>><<lanLink ['Skyscraper project budget', '摩天大楼工程预算'] 'Deadwood Reblooms Shareholder Tower'>><</lanLink>><br>
+<</if>>
+<<if _shareholders.canNegotiate>>
+  <<icon 'company/share-transfer.png'>><<lanLink ['Negotiate a share transfer', '洽谈股份转让'] 'Deadwood Reblooms Shareholder Negotiation'>><</lanLink>><br>
+<</if>>
+<<if _company.avery.available>>
+  <<socialiseicon 'ask'>><<lanLink ['Arrange a private word with Avery', '约艾弗里单独谈谈'] 'Deadwood Reblooms Company Avery'>><</lanLink>><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>><br>
+
+:: Deadwood Reblooms Shareholder Meeting
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<if !_shareholders.canMeet>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<set _first_meeting to C.npc.Avery.init isnot 1>>
+<<npc Avery>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    The clerk calls the roll. Avery waits until everyone has answered.
+    <<if _first_meeting>>
+      “Avery. I hear you’ve taken an interest in my company.”
+    <</if>>
+    “Page one, please. Why does everyone turn straight to the dividend?”
+    <br><br>
+    <<if _shareholders.controller>>
+      <<He>> glances at the register. "I shan't waste your time calling for a show of hands. Shall I have someone take down your proposal?"
+    <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
+      Avery lays your delivery record beside the register. "I believe we can find you a seat on the board. I trust you'll come better prepared than the last fellow."
+    <<else>>
+      "Questions about the accounts?" Avery asks. "By all means. If it's a change of policy you're after, you'll have to persuade the others."
+    <</if>>
+  <<option 'CN'>>
+    职员点名。等最后一人应声，艾弗里才开口。
+    <<if _first_meeting>>
+      “艾弗里。听说你对我的公司感兴趣。”
+    <</if>>
+    “劳驾，从第一页看起。怎么一个个上来就翻到分红那页？”
+    <br><br>
+    <<if _shareholders.controller>>
+      <<He>>瞥了一眼股东名册。“举手表决就不耽误你的时间了。我叫人来记一下你的提案？”
+    <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
+      艾弗里把你的交货记录放在名册旁。“董事会里可以给你留个位置。希望你来开会前肯翻翻账本。上一位就没这个习惯。”
+    <<else>>
+      艾弗里朝在座的人摊开手。“账上有什么不懂的，尽管问。至于公司往后怎么走，你恐怕还得说服这几位。”
+    <</if>>
+<</language>><br><br>
+<<deadwood-reblooms-card 'Profit and financing proposals' '利润与融资提案'>>
+  <<language>>
+    <<option 'EN'>>
+      The clerk has set out three proposals using the same weekly dividend basis. Purchasing will follow the resolution; signed orders stay as agreed.
+      A passed resolution also permits one new-share subscription before the next meeting. The issue is limited to 25% of the current total shares, priced at 110% of the current market quote.
+      <br><br>Avery supports keeping funds for construction. While the unfinished project needs funding, the other represented votes oppose a return to full dividends. A majority holding lets you pass that proposal yourself.
+    <<option 'CN'>>
+      职员按同一份每周分红基准，列出了三份提案。采购部门会按决议调整，已经签下的订单照旧。
+      通过决议后，下次会议前可认购一次新股。增发上限为当时总股本的 25%，认购价为当前行情的 110%。
+      <br><br>艾弗里支持为施工留钱。工程尚未完成、仍需筹款时，其余出席股东反对恢复全额分红。取得多数表决权后，你可以让自己的提案通过。
+  <</language>><br><br>
+  <<for _policy range ['reserve', 'expansion', 'income']>>
+    <<capture _policy>>
+      <<icon `_policy === 'expansion' ? 'company/tower-budget.png' : _policy === 'reserve' ? 'industry/funds.png' : 'company/dividend.png'`>><<lanLink [`Propose ${_policy === 'reserve' ? 'reserves' : _policy === 'expansion' ? 'expansion funding' : 'full dividends'} (0:30)`, `提出${_policy === 'reserve' ? '储备' : _policy === 'expansion' ? '扩张筹资' : '全额分红'}方案 (0:30)`] 'Deadwood Reblooms Shareholder Minutes'>>
+        <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.meeting(_policy) ? 'corporate-ok' : 'corporate-failed'>>
+        <<if $Finance.company.result is 'corporate-ok'>><<pass 30>><</if>><<endevent>>
+      <</lanLink>><br>
+      <span class='blue'><<language>>
+        <<option 'EN'>>
+          <<switch _policy>>
+            <<case 'reserve'>>Pay <<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>% of the usual dividend and retain the rest. Supply partners receive an extra <<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>> percentage points in advance.
+            <<case 'expansion'>>Retain the whole dividend. New supply orders require <<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>% more goods at the same unit price and deadline.
+            <<case 'income'>>Pay the full dividend. New supply orders return to the ordinary quantities and advances.
+          <</switch>>
+        <<option 'CN'>>
+          <<switch _policy>>
+            <<case 'reserve'>>派发原分红的<<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>%，余下留存。合作供货商的预付款比例提高<<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>>个百分点。
+            <<case 'expansion'>>分红全部留存。新供货订单增加<<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>%货物，单价与交期不变。
+            <<case 'income'>>全额派发分红。新供货订单恢复普通的数量与预付款安排。
+          <</switch>>
+      <</language>></span><br><br>
+    <</capture>>
+  <</for>>
+<</deadwood-reblooms-card>>
+<<deadwood-reblooms-shareholder-return>>
+
+:: Deadwood Reblooms Shareholder Minutes
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<deadwood-reblooms-shareholder-result>>
+<<if _board_state.minutes>>
+  <<set _minutes to _board_state.minutes>>
+  <<lanSwitch 'Meeting date: ' '会议日期：'>><<deadwood-reblooms-finance-date _minutes.day 'date'>><br>
+  <<lanSwitch 'Recorded voting share: ' '登记的表决权比例：'>><span class='teal'><<= (_minutes.held / _minutes.total * 100).toFixed(2)>>%</span><br><br>
+  <<lanSwitch 'Proposal: ' '提案：'>>
+  <<if _minutes.policy is 'income'>>
+    <<lanSwitch 'Full dividends' '全额分红'>>
+  <<elseif _minutes.policy is 'reserve'>>
+    <<lanSwitch 'Reserves' '储备'>>
+  <<else>>
+    <<lanSwitch 'Expansion funding' '扩张筹资'>>
+  <</if>><br><br>
+  <<language>>
+    <<option 'EN'>>
+      <<if _minutes.passed>>
+        The clerk has marked the resolution as passed. The finance department will apply it at the next dividend settlement. The new-share subscription authority is attached.
+        <br><br>
+        <<if _minutes.policy is 'expansion'>>
+          The purchasing clerk stops at the doorway with a list of new premises. Avery takes it and adds a note beneath the resolution. "Send the larger orders to suppliers who've signed an agreement. The delivery dates stay."
+        <<elseif _minutes.policy is 'reserve'>>
+          The accounts clerk checks the retained funds, then turns to the purchasing representative. "We can raise the advances on agreed supply orders. Mark the extra five percent against the balance, so it isn't paid twice."
+        <<else>>
+          A shareholder folds the dividend sheet into a coat pocket. Purchasing crosses out the additional quantities on its next schedule. Avery checks the totals once, expression unreadable. "Existing orders stay signed."
+        <</if>>
+      <<else>>
+        The votes are recorded beneath your proposal. It did not pass. The previous dividend policy remains in force.
+        The project manager retrieves the unpaid construction estimates. "These still have to be covered." Avery places them beneath the retained-funds proposal for the next meeting.
+      <</if>>
+      <<if _shareholders.director>>
+        Your appointment to the board appears in the register. You may review the project budget and negotiate private share transfers while your settled holding remains at least 20%.
+      <</if>>
+      <<if _minutes.passed and _company.partner>>
+        <br><br>
+        <<if _company.contracts.length>>
+          The purchasing clerk checks the signed contract. "These quantities and payment terms stay. The resolution applies to the next quotation."
+        <<else>>
+          The purchasing clerk brings you the revised supply sheet: <<= _company.quote.batches>> batches, due in <<= _company.terms.delivery_days>> days, with <<deadwood-reblooms-finance-money _company.quote.advance>> payable in advance if you accept those terms. The signature line is still blank.
+        <</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if _minutes.passed>>
+        职员把决议标为通过。财务处会在下次分红结算时执行，后面附着新股认购授权。
+        <br><br>
+        <<if _minutes.policy is 'expansion'>>
+          采购员拿着新场地的清单停在门边。艾弗里接过清单，在决议下补了一行。“加量的订单交给签过合作协议的供货商，交期照旧。”
+        <<elseif _minutes.policy is 'reserve'>>
+          财务员核对留存资金，转向采购代表。“合作供货商的预付款可以提高了。多给的百分之五记在尾款上，别付两遍。”
+        <<else>>
+          一位股东折好分红表，收进外套口袋。采购员划去了下一份计划表上追加的数量。艾弗里只核了一遍总额，神色看不出喜怒。“签过的订单照旧。”
+        <</if>>
+      <<else>>
+        你的提案下面记着表决结果。提案没有通过，继续执行原先的分红方案。
+        工程经理收回尚未支付的施工报价。“这几笔还得留钱。”艾弗里把它们压在下次会议的留存资金提案下面。
+      <</if>>
+      <<if _shareholders.director>>
+        董事任命已经记入登记簿。已结算持股保持在 20% 以上时，你可以审阅工程预算、洽谈非流通股份转让。
+      <</if>>
+      <<if _minutes.passed and _company.partner>>
+        <br><br>
+        <<if _company.contracts.length>>
+          采购员核对过签好的合同。“这一份的数量和付款条件照旧。决议从下一次报价开始算。”
+        <<else>>
+          采购员送来改过的供货单：共 <<= _company.quote.batches>> 批，交期 <<= _company.terms.delivery_days>> 天，按预付条件签约可先收<<deadwood-reblooms-finance-money _company.quote.advance>>。签字栏还空着。
+        <</if>>
+      <</if>>
+  <</language>><br>
+<</if>>
+<<deadwood-reblooms-shareholder-return>>
+
+:: Deadwood Reblooms Shareholder Subscription
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<deadwood-reblooms-shareholder-result>>
+<<if !_shareholders.canSubscribe>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<set _issue_price to _shareholders.placementPrice>>
+<<set _subscription_amount to 100000>>
+<<language>>
+  <<option 'EN'>>
+    The clerk brings out the subscription form. "This money goes into the company. It doesn't buy somebody else's holding. The total number of shares increases, so every existing percentage changes."
+  <<option 'CN'>>
+    职员取出认购表。“这笔钱进公司，不是买走谁手里的股份。总股本会增加，原有持股的比例都会变。”
+<</language>><br><br>
+<<lanSwitch 'Price per new share: ' '每股认购价：'>><<deadwood-reblooms-finance-money _issue_price>><br>
+<<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor(_shareholders.stock.total * _shareholders.terms.placement_limit).toLocaleString()>></span><br>
+<label><<lanSwitch 'Maximum subscription £: ' '认购金额上限 £：'>><<numberbox '_subscription_amount' _subscription_amount>></label><br>
+<<language>>
+  <<option 'EN'>>
+    Payment comes from your bank. Only whole shares are allotted. Any amount insufficient to buy another share stays in your bank. These shares follow the ordinary next-working-day settlement rule.
+  <<option 'CN'>>
+    认购款从你的银行账户支付，只配发整数股。凑不够下一股的零头仍留在银行。股份按普通股票规则，在下一工作日结算。
+<</language>><br><br>
+<<capture _issue_price>>
+  <<icon 'company/share-subscription.png'>><<lanLink ['Sign the subscription (0:15)', '签署认购书 (0:15)'] 'Deadwood Reblooms Shareholder Office'>>
+    <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.subscribe(Number(_subscription_amount), _issue_price) ? 'corporate-ok' : 'corporate-failed'>>
+    <<if $Finance.company.result is 'corporate-ok'>><<pass 15>><</if>>
+  <</lanLink>><br>
+<</capture>>
+<<deadwood-reblooms-shareholder-return>>
+
+:: Deadwood Reblooms Shareholder Negotiation
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<if !_shareholders.canNegotiate>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<npc Avery>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    “You won’t find unlisted shares on the market. I can ask around, but nobody’s obliged to sell at the quoted price.”
+    "The voting rights are inside. Read every clause before you sign."
+  <<option 'CN'>>
+    “没挂牌的股份，你在市场上买不到。我可以问问谁肯卖。至于开价，那就由不得你了。”
+    “表决权写在这儿，签字前把条款看仔细。”
+<</language>><br><br>
+<<if _board_state.offer and Math.floor(Time.days) lte _board_state.offer.expires and _board_state.offer.total is _shareholders.stock.total and _board_state.offer.shares lte _shareholders.stock.total - _shareholders.stock.listed>>
+  <<lanSwitch 'Shares offered: ' '拟转让股份：'>><span class='blue'><<= _board_state.offer.shares.toLocaleString()>></span><br>
+  <<lanSwitch 'Agreed price per share: ' '约定每股价格：'>><<deadwood-reblooms-finance-money _board_state.offer.price>><br>
+  <<lanSwitch 'Purchase price: ' '转让价款：'>><<deadwood-reblooms-finance-money `_board_state.offer.shares * _board_state.offer.price`>><br>
+  <<lanSwitch 'Offer valid through ' '报价有效至：'>><<deadwood-reblooms-finance-date _board_state.offer.expires>><br>
+  <<icon 'company/share-transfer.png'>><<lanLink ['Sign and pay from your bank (0:20)', '签约并从银行付款 (0:20)'] 'Deadwood Reblooms Shareholder Office'>>
+    <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.accept() ? 'corporate-ok' : 'corporate-failed'>>
+    <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>><<endevent>>
+  <</lanLink>><br>
+<<elseif _board_state.offer>>
+  <span class='red'><<lanSwitch 'This offer has expired or the share register has changed. Request a fresh offer.' '报价已过期，或股东登记簿已有变动。请重新询价。'>></span><br>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    Each offer covers up to 10% of the current total, limited by the remaining unlisted shares and the amount needed for a majority. The price is fixed at 125% of today's quote for seven days. A change in total shares requires a fresh offer.
+    Payment goes to the sellers. The company's total capital and funds do not increase. The shares become transferable after settlement. Selling them later can cost you your majority or board seat.
+  <<option 'CN'>>
+    每次报价最多涉及当前总股本的 10%，受剩余非流通股份与取得多数所需股数限制。价格为当日行情的 125%，固定七天。总股本变化后须重新报价。
+    价款付给卖方，公司的总股本与资金不增加。结算后才能转卖。日后卖出股份，也可能失去控股地位或董事资格。
+<</language>><br><br>
+<<socialiseicon 'ask'>><<lanLink ['Request a written offer (0:15)', '要求书面报价 (0:15)'] 'Deadwood Reblooms Shareholder Negotiation'>><<endevent>>
+  <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.negotiate() ? 'corporate-ok' : 'corporate-failed'>>
+  <<if $Finance.company.result is 'corporate-ok'>><<pass 15>><</if>>
+<</lanLink>><br>
+<<deadwood-reblooms-shareholder-result>>
+<<deadwood-reblooms-shareholder-return>>
+
+:: Deadwood Reblooms Shareholder Tower
+<<deadwood-reblooms-shareholder-header>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<deadwood-reblooms-shareholder-result>>
+<<if !_shareholders.director and !_shareholders.controller>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    <<if !$avery_tower>>
+      The clerk leaves the allocation form in its tray. There is no current construction estimate to sign.
+    <<elseif $avery_tower.progress gte 100>>
+      The finished tower fills the photograph. The last page lists the construction costs, with the earlier estimates filed behind it. There are no further construction allocations to approve.
+    <<elseif ['fallen', 'kicked', 'saved', 'ascended'].includes($avery_fate)>>
+      The construction estimates have been set aside. The clerk is checking the payments already made and any money still reserved for the site.
+    <<elseif $avery_tower.progress gte 80>>
+      The building's frame is complete. Bare openings remain where the windows will go. The glazing crew's measurements sit on top of the stack, next to the finishing estimates.
+    <<elseif $avery_tower.progress gte 60>>
+      The tower rises above the neighbouring roofs. The project manager has marked the exposed steel in the photograph and attached the next delivery schedule.
+    <<elseif $avery_tower.progress gte 40>>
+      The first floors stand above the foundations. Concrete deliveries and steelwork occupy separate columns, with the dates underlined where the crews will share the site.
+    <<elseif $avery_tower.progress gte 20>>
+      The foundations are in place. The project manager has put the groundworks photographs behind the plans for the building itself.
+    <<else>>
+      Mud clings to the sides of the excavation. A pump hose crosses the foreground of the photograph. The first estimates cover digging, concrete and getting the foundations in place.
+    <</if>>
+  <<option 'CN'>>
+    <<if !$avery_tower>>
+      职员把拨款表留在托盘里，目前没有待签的施工报价。
+    <<elseif $avery_tower.progress gte 100>>
+      完工的大楼占满了照片。最后一页列着施工支出，之前的报价依次归在后面。已经没有需要审批的施工拨款了。
+    <<elseif ['fallen', 'kicked', 'saved', 'ascended'].includes($avery_fate)>>
+      施工报价搁在一旁。职员正核对已经付出的款项，以及仍为工地留着的钱。
+    <<elseif $avery_tower.progress gte 80>>
+      大楼的主体框架已经完工，窗户的位置还空着。玻璃安装的尺寸单压在文件最上面，旁边是收尾工程的报价。
+    <<elseif $avery_tower.progress gte 60>>
+      大楼已经高过周围的屋顶。工程经理在照片上标出了裸露的钢架，附上下一批材料的到货日期。
+    <<elseif $avery_tower.progress gte 40>>
+      地基上方已经立起几层楼。混凝土与钢材各占一栏，两班工人得共用工地的日期，已经用笔圈出来了。
+    <<elseif $avery_tower.progress gte 20>>
+      地基已经就位。工程经理把挖掘时的照片收在后面，翻出了大楼主体的图纸。
+    <<else>>
+      挖开的土坑边缘沾着泥，抽水的软管横在照片近处。最早的几份报价列着挖掘、混凝土与铺设地基的费用。
+    <</if>>
+<</language>><br><br>
+<<lanSwitch 'Company funds available: ' '公司可用资金：'>><<deadwood-reblooms-finance-money _board_state.treasury>><br>
+<<lanSwitch 'Project expenditure to date: ' '累计工程拨款支出：'>><<deadwood-reblooms-finance-money _board_state.project_spent>><br>
+<<if $avery_tower>>
+  <<lanSwitch 'Construction progress: ' '施工进度：'>><span class='blue'><<= $avery_tower.progress>>%</span><br>
+<</if>>
+<<if _board_state.project>>
+  <<lanSwitch 'Overtime budget remaining: ' '赶工费余额：'>><<printmoney _board_state.project.remaining>><br>
+<<elseif _shareholders.towerStage>>
+  <<set _tower_stage to _shareholders.towerStage>>
+  <<lanSwitch 'Fund before progress reaches ' '须在施工进度达到 '>><<= _tower_stage.limit>>%<<lanSwitch '.' ' 前出资。'>><br>
+  <<lanSwitch 'Current allocation: ' '本阶段拨款：'>><<deadwood-reblooms-finance-money _tower_stage.budget>><br>
+  <<if _shareholders.canFund>>
+    <<icon 'company/tower-budget.png'>><<lanLink ['Approve the project allocation (0:20)', '签署工程拨款 (0:20)'] 'Deadwood Reblooms Shareholder Tower'>>
+      <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund() ? 'corporate-ok' : 'corporate-failed'>>
+      <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
+    <</lanLink>><br>
+    <<set _deadwood_reblooms_rush to Math.round(_tower_stage.budget * _shareholders.terms.rush_rate)>>
+    <<if _board_state.treasury gte _tower_stage.budget + _deadwood_reblooms_rush>>
+      <<icon 'company/tower-budget.png'>><<lanLink ['Fund construction and overtime (0:20)', '拨款并安排赶工 (0:20)'] 'Deadwood Reblooms Shareholder Tower'>>
+        <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund(true) ? 'corporate-ok' : 'corporate-failed'>>
+        <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
+      <</lanLink>> · + <<printmoney _deadwood_reblooms_rush>><br>
+    <</if>>
+  <<elseif _board_state.funded_stages.includes(_tower_stage.stage)>>
+    <span class='blue'><<lanSwitch 'This stage has already received its allocation. The payment record is filed with the construction estimates.' '这个施工阶段已经拨过款，支出记录与施工报价一并归档。'>></span><br>
+  <<elseif _board_state.treasury lt _tower_stage.budget>>
+    <span class='red'><<lanSwitch 'Company funds are short by ' '公司资金还差 '>><<deadwood-reblooms-finance-money `_tower_stage.budget - _board_state.treasury`>></span><br>
+  <</if>>
+<<else>>
+  <span class='blue'><<lanSwitch 'There is no eligible construction stage awaiting an allocation.' '目前没有可拨款的施工阶段。'>></span><br>
+<</if>>
+<br>
+<<language>>
+  <<option 'EN'>>
+    Each stage must be paid in full from subscriptions or retained profits. Overtime buys one extra point per working day, up to ten. Only unused overtime money comes back.
+  <<option 'CN'>>
+    每期工程款从认购款或留存利润里一次付清。另付赶工费，每个工作日多推进一点，最多十点。完工后只退没用完的赶工费。
+<</language>>
+<br>
+<<deadwood-reblooms-shareholder-return>>

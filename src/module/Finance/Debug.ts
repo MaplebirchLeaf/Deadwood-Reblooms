@@ -1,0 +1,373 @@
+import type { Fund } from './Community/Donations';
+import type Finance from '../Finance';
+import Debug from '../DeadwoodReblooms/Debug';
+import defaults from './Defaults';
+import type { Product } from './Industry/Industry';
+
+const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Company|Factory|Property|Farm Sluice|Forest Lake|Insurance|Business Loan|Mortgage)/;
+
+export default class FinanceDebug {
+  public constructor(private readonly finance: Finance) {}
+
+  // 只在原版日志内容渲染期间使用示例数据，不触发时间、成就或付款。
+  public journal(): void {
+    if (!V.debug) return;
+    const original = V.Finance;
+    const day = Math.floor(Time.days);
+    try {
+      const sample = structuredClone(defaults);
+      V.Finance = sample;
+      Object.assign(sample.bank, {
+        opened: true,
+        credit_debt: 6500,
+        credit_due_day: day + 2,
+        loan_debt: 50000,
+        loan_payment: 10000,
+        loan_next_payment_day: day + 4,
+        loan_due_day: day + 30,
+        loan_interest_last_day: day
+      });
+      sample.collection.advance = { source: 'casino', amount: 60000, due_day: day + 3 };
+      sample.orphanage.offer = this.finance.orphanage.prices;
+      sample.adrian.career = 3;
+      sample.adrian.till = 'covered';
+      Object.assign(sample.company, { name: lanSwitch('Riverside Supply', '河畔商行'), office: true, rent_day: day + 4, agreement: true });
+      Object.assign(sample.company.avery, { invited: true, date_state: 'scheduled', date_day: day + 1 });
+      sample.company.ascension.ascended = true;
+      sample.company.suite.signed = true;
+      for (const site of this.finance.industry.terms.sites) {
+        const factory = sample.industry.factories[site.id];
+        factory.owned = 'old';
+        factory.ready_day = day + site.id;
+        if (!site.id) factory.wage_arrears = this.finance.industry.terms.wage * 3;
+      }
+      for (const { id } of this.finance.realEstate.properties) {
+        sample.real_estate.owned[id] = true;
+        this.finance.realEstate.managementFor(id);
+      }
+      sample.real_estate.management.cliff.rented = true;
+      sample.real_estate.management.sluice.ready_day = day + 2;
+      sample.real_estate.management.barb.auction_day = day + 3;
+      sample.real_estate.mortgage = {
+        purpose: 'purchase',
+        property_id: 'domus',
+        outstanding: 6400000,
+        arrears: 0,
+        weekly_payment: 400000,
+        weekly_rate: 0.0025,
+        next_payment_day: day + 5,
+        last_interest_day: day,
+        last_day: day,
+        maturity_day: day + 90,
+        stage: 'current',
+        notice_day: null,
+        frozen_day: null,
+        bailey_pending: false,
+        fight_used: false
+      };
+      Object.assign(sample.donations.total, { school: 10000, hospital: 10000, orphanage: 10000, temple: 10000 });
+      Debug.preview('deadwood-reblooms-finance-journal', '52rem');
+    } finally {
+      V.Finance = original;
+    }
+  }
+
+  public start(test: string): string | undefined {
+    Debug.stop();
+    if (test.startsWith('donation-')) {
+      const fund = test.slice('donation-'.length) as Fund;
+      const { donations } = this.finance;
+      const original = V.Finance.donations;
+      Debug.start('Donations', /^Deadwood Reblooms (?:Donation |Temple Donation Service$)/, () => {
+        V.Finance.donations = original;
+      });
+      V.Finance.donations = structuredClone(defaults.donations);
+      const project = donations.rules.projects[fund];
+      donations.state.total[fund] = donations.state.named[fund] = project.goal;
+      donations.delivery(fund).ordered_at = Time.date.timeStamp - project.days * TimeConstants.secondsPerDay;
+      if (fund === 'temple') return 'Deadwood Reblooms Temple Donation Service';
+      return 'Deadwood Reblooms Donation Visit';
+    }
+    const day = Math.floor(Time.days);
+    const { realEstate, industry, company, insurance } = this.finance;
+    const homes = test === 'purchase' || test === 'management' ? realEstate.properties.filter(house => !house.tenure) : [];
+    if (test.startsWith('company-') || test.startsWith('factory-')) {
+      const { Finance, avery_tower, avery_mansion, avery_fate, id } = V;
+      const tower = test === 'company-tower';
+      V.Finance = structuredClone(defaults);
+      Debug.start('Finance', /^Deadwood Reblooms (?:Company |Factory(?: |$)|Shareholder |Financial Centre Securities)/, () => {
+        Object.assign(V, { Finance, id, avery_fate });
+        if (tower) Object.assign(V, { avery_tower, avery_mansion });
+      });
+      if (test.startsWith('company-')) V.avery_fate = '';
+      if (tower) Object.assign(V, { avery_tower: { stage: 0, progress: 24, intro: 1 }, avery_mansion: {} });
+      this.finance.market.advance(day);
+    } else if (test === 'purchase' && homes.every(house => realEstate.owns(house.id))) {
+      const original = V.Finance;
+      V.Finance = structuredClone(defaults);
+      this.finance.market.advance(day);
+      Debug.start('Finance', /^Deadwood Reblooms Property Sales$/, () => {
+        V.Finance = original;
+      });
+    } else if (test !== 'traits') {
+      Debug.start('Finance', scenes);
+    }
+    const { bank, brokerage, casino, orphanage, real_estate: estate } = V.Finance;
+    V.id = Math.max(1, V.id);
+    if (test === 'traits') {
+      const { board, shareholders } = company;
+      company.state.name ||= lanSwitch('Riverside Supply', '河畔商行');
+      company.state.office = true;
+      company.state.rent_day = Math.max(day + 7, company.state.rent_day);
+      company.state.rent_arrears = 0;
+      V.Finance.collection.amount = 0;
+      board.state.listed_day ??= day;
+      board.state.appointment_day ??= day;
+      board.dividends.start();
+      company.state.ascension.ascended = true;
+      shareholders.state.board = true;
+      brokerage.opened = bank.opened = true;
+      brokerage.holdings.AVY = (brokerage.holdings.AVY ?? 0) + Math.max(0, Math.floor(shareholders.stock.total / 2) + 1 - shareholders.held);
+      orphanage.pc_bought_out = true;
+      return;
+    }
+    if (test.startsWith('adrian-')) {
+      this.finance.core.SugarCube.Wikifier.wikifyEval("<<initnpc 'Adrian'>>");
+      Object.assign(C.npc.Adrian, { state: 'active', rage: 0, love: 60, lust: 35 });
+      Object.assign(V.Finance.adrian, { last_offence: '', last_date: -1, till: 'reported' });
+      if (test === 'adrian-till') {
+        V.Finance.adrian.till = '';
+        V.money = Math.max(V.money, 5000);
+        return 'Deadwood Reblooms Adrian';
+      }
+      if (test === 'adrian-risk') {
+        C.npc.Adrian.rage = 15;
+        V.Finance.adrian.last_offence = 'pressure';
+        return 'Deadwood Reblooms Adrian';
+      }
+      if (test === 'adrian-flat') {
+        V.sexstart = 1;
+        return 'Deadwood Reblooms Adrian Flat';
+      }
+      if (test === 'adrian-date') {
+        this.finance.core.SugarCube.Wikifier.wikifyEval("<<tending_give 'bread' 1>>");
+        return 'Deadwood Reblooms Adrian';
+      }
+      const original = estate;
+      Debug.start('Adrian', /^Deadwood Reblooms Property /, () => {
+        V.Finance.real_estate = original;
+      });
+      V.Finance.real_estate = structuredClone(defaults.real_estate);
+      realEstate.state.owned.high = true;
+      realEstate.state.residents.high = ['Adrian'];
+      realEstate.state.life.days['bath-finished:high:Adrian'] = day;
+      realEstate.visit('high');
+      realEstate.meetResident('Adrian', 'high');
+      return 'Deadwood Reblooms Property Evening Together';
+    }
+    if (test === 'casino') {
+      V.money = Math.max(100000, V.money);
+      casino.chips = Math.max(100000, casino.chips);
+      return 'Deadwood Reblooms Finance Casino';
+    }
+    if (test === 'sluice' || test === 'lakeside') {
+      estate.owned[test] = true;
+      const house = realEstate.managementFor(test);
+      if (test === 'lakeside' && !house.upgrades.includes('greenhouse')) house.upgrades.push('greenhouse');
+      realEstate.visit(test);
+      return 'Deadwood Reblooms Property Home';
+    }
+    if (test === 'centre') return 'Deadwood Reblooms Financial Centre';
+    bank.opened = bank.debit_card = true;
+    const funds = (amount: number) => {
+      bank.balance += Math.max(0, amount - this.finance.availableBank);
+    };
+    switch (test) {
+      case 'purchase':
+      case 'management': {
+        funds(homes.reduce((sum, house) => sum + house.price, 0));
+        if (test === 'purchase') return 'Deadwood Reblooms Property Sales';
+        for (const home of homes) {
+          estate.owned[home.id] = true;
+          delete realEstate.managementFor(home.id).ready_day;
+        }
+        return 'Deadwood Reblooms Property Management';
+      }
+      case 'bank-payment':
+        bank.credit_card = true;
+        bank.credit_debt ||= 6500;
+        bank.credit_due_day = day + 1;
+        funds(bank.credit_debt);
+        return 'Deadwood Reblooms Financial Centre Bank Credit';
+      case 'securities-order':
+        brokerage.opened = true;
+        brokerage.cash = Math.max(brokerage.cash, 1000000);
+        V.money = Math.max(50000, V.money);
+        return 'Deadwood Reblooms Financial Centre Securities Orders';
+      case 'rental-leak': {
+        const house = realEstate.managementFor('cliff');
+        estate.owned.cliff = house.rented = true;
+        estate.tenant_property = 'cliff';
+        house.rental_issue = { type: 'leak', day, rent: realEstate.rental.weekly('cliff') };
+        V.Finance.insurance.policies['rental:cliff'] = [{ start_day: day, end_day: day + insurance.terms.term_days, paid: 0 }];
+        funds(100000);
+        return 'Deadwood Reblooms Property Tenant';
+      }
+      case 'factory-purchase':
+        funds(industry.purchasePrice.new + industry.terms.reserve * 5);
+        V.Finance.industry.worked = true;
+        return 'Deadwood Reblooms Factory Purchase';
+      case 'factory-orders':
+      case 'factory-lab': {
+        const plant = industry.state;
+        Object.assign(plant, {
+          owned: 'new',
+          purchase_price: industry.purchasePrice.new,
+          workers: 8,
+          manager: true,
+          line_limit: 3,
+          lines: ['packaging', 'metalwork'],
+          cash: 5000000,
+          ready_day: day,
+          last_day: day
+        });
+        if (test === 'factory-lab') {
+          Object.assign(plant.laboratory, {
+            installed: true,
+            technician: true,
+            raw: { flower: 10, phial: 8 },
+            batches: [{ expires_day: day + 28, units: 140, taint: 0 }],
+            offers: [{ id: plant.next_id++, buyer: 'compound', units: 80, price: industry.laboratory.terms.compound_price, deadline: day + 6, pay_day: 0, outcome: 'paid', total: 0 }]
+          });
+          return 'Deadwood Reblooms Factory Laboratory';
+        }
+        plant.offers = industry.terms.products
+          .filter(p => p.id !== 'crates')
+          .map(p => ({
+            id: plant.next_id++,
+            product: p.id as Product,
+            customer: p.customers[0],
+            batches: 14,
+            materials: p.materials * 14,
+            total: p.price * 14,
+            deadline: day + 7,
+            outcome: 'paid',
+            progress: 0
+          }));
+        plant.offer_week = Math.floor(day / 7);
+        return 'Deadwood Reblooms Factory Orders';
+      }
+      case 'factory-work':
+      case 'factory-repair':
+      case 'factory-payroll': {
+        const factory = industry.state;
+        factory.owned = 'old';
+        factory.lines = ['packaging'];
+        factory.purchase_price = industry.purchasePrice.old;
+        factory.ready_day = factory.last_day = day;
+        factory.workers = Math.max(3, factory.workers);
+        factory.cash = Math.max(1000000, factory.cash, factory.overhead_arrears + factory.wage_arrears);
+        factory.issue = null;
+        if (test === 'factory-payroll') {
+          factory.wage_arrears ||= industry.terms.wage * 3;
+        } else {
+          factory.wage_arrears = factory.overhead_arrears = 0;
+          if (test === 'factory-work') {
+            factory.morale = 60;
+            factory.lunch_day = -1;
+            if (!factory.order || factory.order.progress >= factory.order.batches) {
+              const product = industry.terms.products.find(item => item.id === factory.lines[0]) ?? industry.terms.products[0];
+              if (!factory.lines.length) factory.lines.push(product.id as Product);
+              const batches = 6;
+              factory.order = {
+                id: factory.next_id++,
+                product: product.id as Product,
+                customer: product.customers[0],
+                batches,
+                progress: 0,
+                materials: batches * product.materials,
+                total: batches * product.price,
+                deadline: day + 5,
+                outcome: 'paid'
+              };
+            }
+            return 'Deadwood Reblooms Factory Floor';
+          }
+          V.Finance.insurance.policies['factory:' + factory.site] = [{ start_day: day, end_day: day + insurance.terms.term_days, paid: 0 }];
+          factory.issue = { type: 'machine', origin: 'routine', day, cost: industry.terms.risks.machine, seen: false };
+        }
+        return 'Deadwood Reblooms Factory Trouble';
+      }
+      default:
+        funds(company.board.terms.fee);
+        return this.company(test, day);
+    }
+  }
+
+  private company(test: string, day: number): string {
+    const { company, industry } = this.finance;
+    const { board, state } = company;
+    state.name ||= lanSwitch('Riverside Supply', '河畔商行');
+    state.office = V.Finance.brokerage.opened = true;
+    state.rent_day = Math.max(state.rent_day, day + 7);
+    for (const role of [state.staff.sales, state.staff.accountant]) {
+      Object.assign(role, { employed: true, arrears: 0, unpaid_since: -1, quit: false, pay_day: day + 7 });
+    }
+    const single = test === 'company-listing' || test === 'company-expansion';
+    for (const site of industry.terms.sites) {
+      const factory = V.Finance.industry.factories[site.id];
+      if (single && site.id) continue;
+      Object.assign(factory, {
+        owned: 'old',
+        purchase_price: industry.terms.purchase.old * site.multiplier,
+        ready_day: day,
+        last_day: day,
+        manager: true,
+        workers: site.workers,
+        cash: 5000000,
+        lines: [site.programme_line],
+        paid: { HSC: 1 }
+      });
+    }
+    state.completed = company.terms.partner_contracts;
+    if (test === 'company-contract') {
+      state.agreement = true;
+      state.policy = 'price';
+      state.contract = { site: 2, id: 0, stage: 'disputed', credit: true, due: company.quote.total, pay_day: day, advance: 0 };
+      return 'Deadwood Reblooms Company Office';
+    }
+    if (test === 'company-listing') return 'Deadwood Reblooms Company Listing';
+    const last = day - board.terms.meeting_interval;
+    board.state.issue_price = board.issuePrice;
+    board.state.listed_day = last;
+    this.finance.market.advance(day);
+    if (test === 'company-expansion') {
+      board.state.capital = industry.terms.purchase.new * 2;
+      return 'Deadwood Reblooms Company Operations';
+    }
+    if (test === 'company-appointment') {
+      board.state.next_meeting_day = day;
+      return 'Deadwood Reblooms Company Boardroom';
+    }
+    if (test === 'company-tower') {
+      V.Finance.brokerage.holdings.AVY = Math.floor(company.shareholders.stock.total / 2) + 1;
+      company.shareholders.state.treasury = company.shareholders.terms.tower_stages[0].budget * 2;
+      return 'Deadwood Reblooms Shareholder Tower';
+    }
+    board.state.appointment_day = last;
+    state.operations.cash = Math.max(10000000, state.operations.cash);
+    board.dividends.start();
+    if (test === 'company-supply' || test === 'company-reserve') {
+      if (test === 'company-reserve') {
+        for (const factory of industry.owned) factory.automatic = true;
+        company.take(2, false);
+      }
+      return 'Deadwood Reblooms Company Operations';
+    }
+    const gain = board.shares.total * 800;
+    const [plant] = industry.owned;
+    plant.earned += gain;
+    plant.cash += gain;
+    return 'Deadwood Reblooms Company Boardroom';
+  }
+}

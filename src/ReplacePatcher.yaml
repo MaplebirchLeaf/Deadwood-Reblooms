@@ -120,3 +120,49 @@
   fileName: 'ingame.js'
   from: 'function npcSemenMod(penisSize) {'
   after: 'if (penisSize === 5 && maplebirch.get("Breakthroughs")) return "large";'
+
+- comment: '买断本人租金后停止计租。'
+  fileName: 'time.js'
+  from: 'function passRentTick() {'
+  after: |
+    if (maplebirch.get('Finance')?.orphanage.pcFree) return;
+
+- comment: '买断罗宾租金后跳过每周扣款，保留收入和玩家代付周数的原版判定。'
+  fileName: 'time.js'
+  from: "} else {\n\t\tV.robin.money.savings -= 400;"
+  to: "} else if (!maplebirch.get('Finance')?.orphanage.robinFree) {\n\t\tV.robin.money.savings -= 400;"
+
+- comment: '大厦来宾仍自行交租。'
+  fileName: 'time.js'
+  from: 'function isAveryPayingBailey() {'
+  after: |
+    if (maplebirch.get('Finance') && V.Finance?.company.avery.mansion_guest) return 0;
+
+- comment: '原版确认日程后处理同住与外出。'
+  fileName: 'robin-functions.js'
+  from: 'return T.robin_location;'
+  before: |
+    T.robin_location = maplebirch.get('Finance')?.realEstate.residents.location('Robin', T.robin_location) ?? T.robin_location;
+
+- fileName: 'kylar-functions.js'
+  from: 'return location;'
+  before: |
+    const arranged = maplebirch.get('Finance')?.realEstate.residents.location('Kylar', location.area) ?? location.area;
+    if (arranged !== location.area) location = { area: arranged, state: arranged === 'deadwood_reblooms_home' && location.state === 'sleeping' ? 'sleeping' : 'visiting' };
+
+- fileName: 'named-npc.js'
+  from: |
+    }
+    window.sydneySchedule = sydneySchedule;
+  before: |
+    T.sydney_location = maplebirch.get('Finance')?.realEstate.residents.location('Sydney', T.sydney_location) ?? T.sydney_location;
+
+- comment: '原版浇水时由园丁照料任职房产。'
+  fileName: 'time.js'
+  from: 'waterPlotsIfRaining();'
+  after: "maplebirch.get('Finance')?.realEstate.staff.tend();"
+
+- comment: '飞升后每道麋鹿疤痕的每日创伤由 25 降至 15，其余结算沿用原版。'
+  fileName: 'time.js'
+  from: 'const scarTrauma = V.auriga_scar * 25;'
+  to: "const scarTrauma = V.auriga_scar * (maplebirch.get('Finance')?.company.ascension.active ? 15 : 25);"

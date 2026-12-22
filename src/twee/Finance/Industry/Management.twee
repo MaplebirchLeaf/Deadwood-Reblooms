@@ -1,0 +1,81 @@
+:: Deadwood Reblooms Factory Management
+<<deadwood-reblooms-industry-header>>
+<<if !_factory.available or !_factory_state.owned>><<exit>><</if>>
+<<if !_factory.open or !_factory.ready>><<deadwood-reblooms-industry-return>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    A worker has pencilled the shift plan beside the clock. "At least two people on the floor. One person can't run the machine and carry the load safely." They point to the payroll. "<<printmoney 4500>> per worker, every day. If you want longer shifts, pay the extra. Letting someone go costs three days' wages."
+  <<option 'CN'>>
+    工人把铅笔写的班表贴在时钟旁。“车间至少两个人。一个人顾机器，又搬货，不安全。”对方指指工资表。“每人每天 <<printmoney 4500>>。要加班，就付加班的钱。辞退一个人，要付三天工资。”
+<</language>><br><br>
+<<deadwood-reblooms-industry-result>>
+<<deadwood-reblooms-industry-status>>
+<<set _factory_workers to _factory_state.workers>><<set _factory_rush to _factory_state.rush>><<set _factory_auto to _factory_state.automatic>>
+<<set _factory_reserve to _factory_state.reserve / 100>><<set _factory_limit to _factory_state.maximum_order / 100>>
+<<deadwood-reblooms-card 'Shift plan' '排班与代管'>>
+  <label><<language>>
+    <<option 'EN'>>
+      Workers (up to <<= _factory.terms.sites[$Finance.industry.selected].workers>>):
+    <<option 'CN'>>
+      工人数（最多 <<= _factory.terms.sites[$Finance.industry.selected].workers>> 人）：
+  <</language>><<numberbox '_factory_workers' _factory_workers>></label><br>
+    <label><<checkbox '_factory_rush' false true autocheck>><<lanSwitch "Overtime: 50% more wages and output; higher accident risk" "加班：工资与产量增加 50%，事故风险提高">></label><br>
+    <span class='blue'><<language>>
+      <<option 'EN'>>
+        Long shifts wear the crew down. Below 20 morale, production stops; shorter shifts with wages paid restore morale gradually.
+      <<option 'CN'>>
+        长期加班会拖垮工人。士气低于 20 就会停产，取消加班并按时发薪，士气会逐日恢复。
+    <</language>></span><br>
+  <<if _factory_state.manager>>
+    <label><<checkbox '_factory_auto' false true autocheck>><<lanSwitch "Let the shift manager accept orders and dispatch goods" "让值班经理接单并安排交货">></label><br>
+    <label><<lanSwitch "Minimum cash reserve £" "最低现金储备 £">><<numberbox '_factory_reserve' _factory_reserve>></label><br>
+    <label><<lanSwitch "Order limit (0 for none) £" "单笔上限（0 不限）£">><<numberbox '_factory_limit' _factory_limit>></label><br>
+    <<language>>
+      <<option 'EN'>>
+        The shift manager compares the price with materials, payroll, site bills, weekends and expected delivery deductions before taking a job. Buying materials must leave your reserve and enough expenses through the expected payment date, with at least three days covered. Unexpected delays or bad debts still cost money. Management costs <<printmoney 8000>> per day.
+      <<option 'CN'>>
+        值班经理接单前，会算上原料、工资、厂房费用、周末与预计迟交扣款。采购后会留出最低储备，以及预计回款前的开支，至少留足三天。意外停工或坏账仍会亏钱。代管每天另付 <<printmoney 8000>>。
+    <</language>><br>
+  <</if>>
+  <<icon 'industry/shift-rota.png'>><<lanLink ['Agree the shift plan (0:15)', '确认排班 (0:15)'] 'Deadwood Reblooms Factory Management'>>
+    <<set $Finance.industry.result to maplebirch.get('Finance').industry.configure(Number(_factory_workers), _factory_rush, _factory_auto, Math.round(Number(_factory_reserve) * 100), Math.round(Number(_factory_limit) * 100)) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 15>><</if>>
+  <</lanLink>>
+<</deadwood-reblooms-card>>
+<<if !_factory_state.manager>>
+  <<language>>
+    <<option 'EN'>>
+      A shift manager can take orders and arrange deliveries while you are away.
+    <<option 'CN'>>
+      值班经理能在你不在时接单、安排发货。
+  <</language>><br>
+  <<deadwood-reblooms-finance-money _factory.terms.manager_fee>><br>
+    <<icon 'industry/management.png'>><<lanLink ['Appoint a shift manager (0:30)', '聘请值班经理 (0:30)'] 'Deadwood Reblooms Factory Management'>>
+      <<set $Finance.industry.result to maplebirch.get('Finance').industry.upgrade('manager') ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
+    <</lanLink>><br>
+<</if>><br>
+<<deadwood-reblooms-industry-security-management>>
+<<if _factory_state.owned isnot 'lease'>>
+  <<deadwood-reblooms-card 'Equipment and building' '设备与厂房'>>
+    <<language>>
+      <<option 'EN'>>
+        Each extra production line costs <<deadwood-reblooms-finance-money _factory.terms.line_cost>> and takes two days to install. Another bay costs <<deadwood-reblooms-finance-money _factory.terms.expansion_cost>> and takes five days. Work stops during installation; wages and bills continue. No changes can begin while an order is on the floor. The same workers serve all lines.
+      <<option 'CN'>>
+        每添一条产线需要<<deadwood-reblooms-finance-money _factory.terms.line_cost>>，安装两天。扩建一个厂房间需要<<deadwood-reblooms-finance-money _factory.terms.expansion_cost>>，工期五天。施工期间停产，工资与费用照付。有订单在做时不能开工改建。各条产线共用工人。
+    <</language>><br><br>
+    <<if _factory_state.line_limit lt _factory.terms.maximum_lines>>
+      <<icon 'industry/construction.png'>><<lanLink ['Add another workshop bay (0:30)', '扩建厂房空间 (0:30)'] 'Deadwood Reblooms Factory'>>
+        <<set $Finance.industry.result to maplebirch.get('Finance').industry.upgrade('space') ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
+      <</lanLink>><br>
+    <</if>>
+    <<for _factory_product range _factory.terms.products>>
+      <<capture _factory_product>>
+        <<if !_factory_state.lines.includes(_factory_product.id) and _factory_state.lines.length + Number(_factory_state.laboratory.installed) lt _factory_state.line_limit>>
+          <<icon `'industry/line-' + _factory_product.id + '.png'`>><<lanLink [`Install ${maplebirch.t(_factory_product.name)} (0:30)`, `安装${maplebirch.t(_factory_product.name)}产线 (0:30)`] 'Deadwood Reblooms Factory'>>
+            <<set $Finance.industry.result to maplebirch.get('Finance').industry.upgrade(_factory_product.id) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
+          <</lanLink>><br>
+        <</if>>
+      <</capture>>
+    <</for>>
+  <</deadwood-reblooms-card>>
+<</if>>
+<<deadwood-reblooms-industry-return>>

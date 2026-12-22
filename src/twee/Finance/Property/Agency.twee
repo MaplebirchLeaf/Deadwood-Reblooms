@@ -1,0 +1,117 @@
+:: Deadwood Reblooms Property Office
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<deadwood-reblooms-adrian-greeting 'financial_centre_property'>>
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<lanSwitch 'The agent sets a folder of floor plans on the counter.' '中介把一叠房屋平面图摊在柜台上。'>><br><br>
+<<icon 'property/purchase.png'>><<lanLink ['Buy a property', '购买房产'] 'Deadwood Reblooms Property Sales'>><</lanLink>><br>
+<<if _estate.properties.some(house => !house.tenure && (_estate.owns(house.id) || $Finance.real_estate.management[house.id]?.rental_issue))>>
+  <<icon 'property/management.png'>><<lanLink ['Property management', '物业管理'] 'Deadwood Reblooms Property Management'>><</lanLink>><br>
+<</if>>
+<br>
+<<deadwood-reblooms-adrian-counter-link>>
+<<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
+
+:: Deadwood Reblooms Property Sales
+<<set $outside to 0, $location to 'financial_centre'>><<effects>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-sales'>>
+<<set _estate to maplebirch.get('Finance').realEstate, _listings to _estate.properties.filter(house => !house.tenure && !_estate.owns(house.id))>>
+<<if !_listings.length>>
+  <<lanSwitch '“Nothing else for sale at the moment.”' '“眼下没别的房子卖了。”'>><br>
+<<else>>
+<<if !_estate.mortgage.terms.available_terms.includes($Finance.real_estate.mortgage_term)>>
+  <<set $Finance.real_estate.mortgage_term to _estate.mortgage.terms.term_days>>
+<</if>>
+<<if $Finance.bank.opened and !$Finance.bank.debit_card>>
+  <i class='lblue'><<lanSwitch 'Pick up a debit card at the bank to pay the agent from your account.' '想用账户里的钱付给中介，先到银行办张借记卡。'>></i><br><br>
+<</if>>
+<<if !$Finance.real_estate.mortgage>>
+  <<deadwood-reblooms-card 'Mortgage terms' '房贷期限'>>
+    <<language>>
+      <<option 'EN'>>
+        Choose a term to see the down payment and weekly instalment for each property.
+      <<option 'CN'>>
+        选择期限，即可查看各处房产的首付和每周应还金额。
+    <</language>>
+    <div class='deadwood-reblooms-finance-actions'>
+      <<for _term range _estate.mortgage.terms.available_terms>>
+        <<capture _term>>
+          <<set _rate to (_estate.mortgage.rate(_term) * 100).toFixed(2)>>
+          <<if _term is $Finance.real_estate.mortgage_term>>
+            <span class='teal'><<= lanSwitch(`${_term} days · ${_rate}% weekly`, `${_term}天 · 周利率${_rate}%`)>></span>
+          <<else>>
+            <<lanLink `[_term + ' days · ' + _rate + '% weekly', _term + '天 · 周利率' + _rate + '%']`>>
+              <<set $Finance.real_estate.mortgage_term to _term>>
+              <<run Dynamic.render('deadwood-reblooms-property-sales')>>
+            <</lanLink>>
+          <</if>>
+        <</capture>>
+      <</for>>
+    </div>
+  <</deadwood-reblooms-card>>
+<</if>>
+<div class='deadwood-reblooms-card-grid'>
+<<for _property range _listings>>
+  <<capture _property>>
+    <<set _asking_price to _property.price>>
+    <<set _base_weekly_rent to _estate.rental.base(_property.id)>>
+    <<deadwood-reblooms-card _property.name.EN _property.name.CN>>
+      <div class='deadwood-reblooms-finance-summary'>
+        <span><<lanSwitch 'Asking price' '售价'>></span><span><<deadwood-reblooms-finance-money _asking_price>></span>
+        <span><<lanSwitch 'Floors' '楼层数'>></span><span><<= _property.floors.length>></span>
+        <span><<lanSwitch 'Room for other residents' '额外住户名额'>></span><span><<= _property.resident_capacity>></span>
+        <span><<lanSwitch 'Weekly rent less upkeep' '扣除维护费后周租金'>></span><span><<deadwood-reblooms-finance-money `_base_weekly_rent - _estate.maintenanceCost(_property.id)`>></span>
+        <span><<lanSwitch 'Base weekly rent' '基础周租金'>></span><span><<deadwood-reblooms-finance-money _base_weekly_rent>></span>
+      </div>
+      <p><<= lanSwitch(_property.description.EN, _property.description.CN)>></p>
+      <<if _property.restoration_days and $Finance.real_estate.owned[_property.id] is undefined>>
+        <<lanSwitch `'The price includes restoration. The house will be ready in ' + _property.restoration_days + ' days.'` `'房价含修缮费用，签约后 ' + _property.restoration_days + ' 天可入住。'`>><br>
+      <</if>>
+      <<if !$Finance.bank.opened>>
+        <i class='lblue'><<lanSwitch 'Open a bank account before buying.' '先开户再买房。'>></i><br>
+      <<else>>
+        <<if $Finance.bank.debit_card and maplebirch.get('Finance').availableBank gte _asking_price>>
+          <<icon 'property/purchase.png'>><<lanLink ['Buy outright', '全款购买']>>
+            <<if _estate.buy(_property.id) is 'ok'>><<run updateMoment()>><</if>>
+            <<run maplebirch.get('Finance').refresh()>>
+            <<run Dynamic.render('deadwood-reblooms-property-sales')>>
+          <</lanLink>><br>
+        <</if>>
+        <<if !$Finance.real_estate.mortgage>>
+          <<set _mortgage_costs to _estate.mortgage.purchaseCosts(_asking_price, $Finance.real_estate.mortgage_term)>>
+          <<set _down_payment to _mortgage_costs.deposit>>
+          <<set _closing_fee to _mortgage_costs.fee>>
+          <<set _reserve to _mortgage_costs.reserve>>
+          <div class='deadwood-reblooms-finance-summary'>
+            <span><<lanSwitch 'Mortgage down payment' '房贷首付'>></span><span><<deadwood-reblooms-finance-money _down_payment>></span>
+            <span><<lanSwitch 'Weekly instalment' '每周应还'>></span><span><<deadwood-reblooms-finance-money _mortgage_costs.weekly_payment>></span>
+            <span><<lanSwitch 'Fee paid from bank funds' '手续费（银行扣款）'>></span><span><<deadwood-reblooms-finance-money _closing_fee>></span>
+            <span><<lanSwitch 'Required bank reserve (at most 5% of the price)' '银行准备金（不超过房价的 5%）'>></span><span><<deadwood-reblooms-finance-money _reserve>></span>
+          </div>
+          <<if _estate.mortgage.canStart(_asking_price, false, $Finance.real_estate.mortgage_term)>>
+            <<icon 'property/collateral.png'>><<lanLink ['Buy with mortgage', '贷款买房']>>
+              <<if _estate.buyWithMortgage(_property.id, false, $Finance.real_estate.mortgage_term) is 'ok'>><<run updateMoment()>><</if>>
+              <<run maplebirch.get('Finance').refresh()>>
+              <<run Dynamic.render('deadwood-reblooms-property-sales')>>
+            <</lanLink>><br>
+          <<elseif _estate.mortgage.canStart(_asking_price, true, $Finance.real_estate.mortgage_term)>>
+            <<icon 'finance/bank-credit-card.png'>><<lanLink ['Use a cash advance for the deposit', '信用卡取现凑首付']>>
+              <<if _estate.buyWithMortgage(_property.id, true, $Finance.real_estate.mortgage_term) is 'ok'>><<run updateMoment()>><</if>>
+              <<run maplebirch.get('Finance').refresh()>>
+              <<run Dynamic.render('deadwood-reblooms-property-sales')>>
+            <</lanLink>><br>
+          <<elseif $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0 or $Finance.collection.amount gt 0>>
+            <span class='red'><<lanSwitch 'Clear your overdue debts before applying for a mortgage.' '请先清偿逾期债务，再申请房贷。'>></span><br>
+          <<elseif maplebirch.get('Finance').availableBank lt _closing_fee + _reserve>>
+            <span class='red'><<lanSwitch 'The available balance must cover the fee and required reserve.' '余额不够付手续费和留足准备金。'>></span><br>
+          <<elseif $Finance.bank.debit_card>>
+            <span class='red'><<lanSwitch 'The down payment or available credit is insufficient.' '首付或可用信用额度不足。'>></span><br>
+          <</if>>
+        <</if>>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</capture>>
+<</for>>
+</div>
+<</if>>
+<</deadwood-reblooms-dynamicblock>>
+<br><<getouticon>><<lanLink ['Return to the property desk', '返回房产柜台'] 'Deadwood Reblooms Property Office'>><</lanLink>>

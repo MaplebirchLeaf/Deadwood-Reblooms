@@ -1,0 +1,145 @@
+:: Deadwood Reblooms Temple Donation Widgets [widget]
+
+<<widget 'deadwood-reblooms-temple-donation-progress'>>
+  <<set $_menu to document.querySelector('#passage-content a[data-passage="Soup Kitchen Work"]')>>
+  <<if maplebirch.get('Finance').donations.aid.shift('steps') and $_menu>>
+    <<lanSwitch 'A woman in a laundry apron keeps losing her place in the queue to check the time.' '一个系着洗衣房围裙的女人老往外跑着看钟。每回来一趟，前头就多几个人。'>><br>
+    <<icon 'temple/relief-supplies.png'>><<lanLink ['Help serve the evening meal', '帮忙给大家打汤'] 'Deadwood Reblooms Temple Donation Service'>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-donation-links'>>
+  <<set _deadwood_reblooms_relief to maplebirch.get('Finance').donations>>
+  <<set $_menu to document.querySelector('#passage-content a[data-passage="Temple Chastity"]')>>
+  <<if !_deadwood_reblooms_relief.ready('temple') or !_deadwood_reblooms_relief.aid.available('temple') or !$_menu>><<exit>><</if>>
+  <<if !$soup_kitchen_known>>
+    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the soup kitchen', '打听施粥所的位置')`>>
+  <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。傍晚六点开饭，瑞沃在那儿。九点一过就关门了。”'>>
+    <</linkreplace>><br>
+  <</if>>
+  <<if _deadwood_reblooms_relief.aid.canRest>>
+    <<icon 'temple/quiet-room.png'>><<linkreplace `lanSwitch('Rest in the quiet room (0:30)', '去静室休息 (0:30)')`>>
+      <<if _deadwood_reblooms_relief.aid.canRest>>
+        <<set $Finance.donations.aid.temple.rest_day to Math.floor(Time.days)>>
+        <<pass 30>><<stress -6>><<tiredness -12>>
+        <<lanSwitch 'You wake to the bells. For half an hour nobody has asked anything of you.' '钟声把你叫醒。这半个钟头，谁也没来找你要东西。'>><<lstress>><<ltiredness>>
+        <<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+  <<if _deadwood_reblooms_relief.aid.canVisit('temple')>>
+    <<templeicon 'pray'>><<linkreplace `lanSwitch('Pray with Jordan', '和约旦一同祈祷')`>>
+      <<lanSwitch '“There’s a little left over. What did they need most?”' '“还剩下一点钱。你看他们最缺什么？”'>><br>
+      <span id='deadwood-reblooms-temple-gift'>
+        <<for _deadwood_reblooms_priority range ['food', 'blankets']>>
+          <<capture _deadwood_reblooms_priority>>
+            <<lanLink `_deadwood_reblooms_priority === 'food' ? ['Food (0:20)', '吃的 (0:20)'] : ['Blankets (0:20)', '毯子 (0:20)']`>>
+              <<if maplebirch.get('Finance').donations.aid.canVisit('temple')>>
+                <<set $Finance.donations.aid.temple.priority to _deadwood_reblooms_priority, $Finance.donations.aid.temple.visit_week to maplebirch.get('Finance').donations.week>>
+                <<pass 20>><<stress -12>><<trauma -6>>
+                <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>><<grace 1>><</if>>
+                <<replace '#deadwood-reblooms-temple-gift'>>
+                  <<if _deadwood_reblooms_priority is 'food'>>
+                    <<lanSwitch '“I’ll tell River to cook enough for the late shift.”' '“我去告诉瑞沃，晚班那份也煮上。”'>>
+                  <<else>>
+                    <<lanSwitch '“Then we’ll take them to the kitchen. Some won’t come to the temple.”' '“那就送去施粥所吧。有些人不肯进神殿。”'>>
+                  <</if>>
+                  <<lanSwitch ' Jordan kneels to pray with you.' '约旦和你一同跪下祈祷。'>><<llstress>><<ltrauma>>
+                <</replace>><<run updateMoment()>>
+              <</if>>
+            <</lanLink>><br>
+          <</capture>>
+        <</for>>
+      </span>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-shift'>>
+  <<set _deadwood_reblooms_relief to $Finance.donations.aid.temple>>
+  <<if !maplebirch.get('Finance').donations.onSite or !maplebirch.get('Finance').donations.ready('temple')>><<exit>><</if>>
+  <<if _deadwood_reblooms_relief.service is 'steps' and _deadwood_reblooms_relief.service_day lt Math.floor(Time.days)>>
+    <<lanSwitch 'The woman from the laundry brings back a clean bowl. “Do you need my name?” River shakes <<his>> head. “I need the bowl. We’re one short.”' '洗衣房的女人送回来一只洗干净的碗。“要记我的名字吗？”瑞沃摇了摇头。“我要的是碗。正好少一只。”'>>
+  <<elseif _deadwood_reblooms_relief.service is 'tables'>>
+    <<lanSwitch 'You start to stack the spare chairs. “Leave that one.” River nods towards the door. The laundry shift is getting out.' '你正要把空椅子摞起来。“那把留着。”瑞沃朝门口示意。洗衣房下班了。'>>
+  <<elseif $loft_river is 1>>
+    <<lanSwitch 'River catches you looking for a ladle. “We gave you that one for the loft, remember?” You make do with a mug.' '瑞沃见你四处找汤勺。“那把给你们阁楼了，忘啦？”你只好拿个杯子舀汤。'>>
+  <<else>>
+    <<lanSwitch 'You tip rice from the new sack into the pot. For once River has to fetch a second pot instead of more water.' '你拆开新送来的米倒进锅里。这回瑞沃去取了第二口锅，没再往头一锅里兑水。'>>
+  <</if>>
+  <<if _deadwood_reblooms_relief.priority is 'blankets'>>
+    <<lanSwitch ' By the door, families are choosing blankets by length.' '门口有几家人正比着身高挑毯子。'>>
+  <<elseif _deadwood_reblooms_relief.priority is 'food'>>
+    <<lanSwitch ' There’s enough left for seconds.' '吃完还能再添一碗。'>>
+  <</if>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-donation-service-result'>>
+  <<set _relief_shift to maplebirch.get('Finance').donations.aid.state('temple')>>
+  <<if _relief_shift.service is 'tables'>>
+    <<language>>
+      <<option 'EN'>>
+        You set out a second row of bowls. The queue starts to move. By the time the woman reaches the hatch, someone has pulled out a chair for her. She sits, still in her wet apron, and eats without taking her eyes off the clock.
+        <br><br>
+        She tucks the chair back in when she leaves. River pulls it out again.
+      <<option 'CN'>>
+        你又摆出一排碗，队伍往前挪了起来。女人排到窗口时，有人替她拉出了椅子。她围着湿漉漉的围裙坐下，一面喝汤，一面盯着钟。
+        <br><br>
+        临走时她把椅子推了回去。瑞沃又把它拉了出来。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        The woman is already halfway down the steps. "Bell's gone," she calls over her shoulder. "I can come back when they shut the laundry."
+        <br><br>
+        You put a lid over her bowl. River moves it away from the dirty dishes. "I'll tell the next shift. If they ask, say it's still out. They've a way of counting a bowl as washed once they can't see it."
+      <<option 'CN'>>
+        女人已经走到台阶半截。“铃响了。”她回头说，“洗衣房关门我再来。”
+        <br><br>
+        你给她的汤碗盖上盖子。瑞沃把碗挪远了些。“我跟接班的说。要是问起来，就说这只还没收。碗一看不见，他们就当洗过了。”
+    <</language>>
+  <</if>><br><br>
+  <<if maplebirch.get('Finance').donations.testing>>
+    <<lanLink ['Next shift', '下一班'] 'Deadwood Reblooms Donation Shift'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Donation Service
+<<set $outside to 0>><<location 'temple'>><<effects>>
+<<set _temple_aid to maplebirch.get('Finance').donations.aid>>
+<<if _temple_aid.state('temple').service>>
+  <<deadwood-reblooms-temple-donation-service-result>>
+<<elseif _temple_aid.shift('steps')>>
+  <<npc River>><<person1>>
+  <div id='deadwood-reblooms-temple-service'>
+    <<language>>
+      <<option 'EN'>>
+        A woman stands by the door in a damp work apron, with soap dried to a crust on her cuffs. She keeps looking from the queue to the clock. "I have to be back when the bell goes," she tells River. "They take it out of my pay."
+        <br><br>
+        A card arrived with the rice. In gold letters it reads, <i>May no one go hungry or cold.</i> River turns it over and marks how many clean bowls are left. "There's more in the second pot. Give me a hand, will you?"
+      <<option 'CN'>>
+        一个女人系着湿围裙站在门边，袖口还结着一层干透的皂沫。她一会儿看队伍，一会儿看钟。“铃响前我得赶回去。”她对瑞沃说，“晚了要扣工钱。”
+        <br><br>
+        随米一同送来的卡片上印着一行金字。<i>愿无人挨饿受冻。</i>瑞沃把它翻过来，记下还剩几只干净的碗。“第二锅还有汤。搭把手？”
+    <</language>><br><br>
+    <<for _temple_service range ['tables', 'steps']>>
+      <<if !_temple_aid.shift(_temple_service)>><<continue>><</if>>
+      <<capture _temple_service>>
+        <<kitchenicon `_temple_service is 'tables' ? 'pot-clean' : 'soup'`>><<lanLink [_temple_service is 'tables' ? 'Stay and set out more bowls (0:20)' : 'Leave a bowl for her (0:05)', _temple_service is 'tables' ? '留下来再摆几只碗 (0:20)' : '给她留一碗汤 (0:05)']>>
+          <<set _temple_source to $passage>>
+          <<set _temple_minutes to maplebirch.get('Finance').donations.aid.serve(_temple_service)>>
+          <<if _temple_minutes>>
+            <<pass _temple_minutes>>
+            <<if $passage is _temple_source>>
+              <<replace '#deadwood-reblooms-temple-service'>><<deadwood-reblooms-temple-donation-service-result>><</replace>>
+              <<run updateMoment()>>
+            <</if>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</for>>
+  </div>
+<<else>>
+  <<lanSwitch 'River doesn’t need another pair of hands right now.' '瑞沃这会儿不用人搭手。'>><br><br>
+<</if>>
+<<if maplebirch.get('Finance').donations.testing>><<deadwood-reblooms-donation-end>><<else>><<getouticon>><<lanLink ['Step away', '走开'] 'Soup Kitchen'>><<endevent>><</lanLink>><</if>>

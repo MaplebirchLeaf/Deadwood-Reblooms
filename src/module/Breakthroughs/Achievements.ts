@@ -20,7 +20,7 @@ export default function Achievements(breakthroughs: Breakthroughs): void {
         const { reward } = progress[id];
         if (!V.feats.currentSave[reward] && breakthroughs.atLimit(id)) earn(reward);
       }
-      if (V.Breakthroughs.traits.incorrigible && !V.feats.currentSave['Every Limit Broken']) earn('Every Limit Broken');
+      if (V.Breakthroughs.traits.incorrigible && !V.feats.currentSave['Deadwood Reblooms Every Limit Broken']) earn('Deadwood Reblooms Every Limit Broken');
     }
   });
 }

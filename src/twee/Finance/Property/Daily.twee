@@ -1,0 +1,178 @@
+:: Deadwood Reblooms Property Daily Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-daily-link'>>
+  <<set _day_life to maplebirch.get('Finance').realEstate.life>>
+  <<if _day_life.pending>>
+    <<switch _day_life.daily.kind>>
+      <<case 'resident'>>
+        <<set _day_name to maplebirch.auto(_day_life.daily.partner)>>
+        <<socialiseicon>><<set _day_label to ['See what ' + _day_name + ' wants', '听听' + _day_name + '想说什么']>>
+      <<case 'staff'>>
+        <<icon 'property/handover.png'>><<set _day_label to ['Speak to your staff', '和雇员说几句话']>>
+      <<case 'house'>>
+        <<set _chore to _day_life.events.chore(_day_life.daily.variant)>>
+        <<icon _chore.icon>><<set _day_label to [_chore.entry.EN, _chore.entry.CN]>>
+    <</switch>>
+    <<lanLink _day_label 'Deadwood Reblooms Property Daily'>><</lanLink>><br>
+  <<elseif _day_life.daily?.kind is 'resident' and _day_life.daily.choice is 'leave'
+      and _day_life.daily.day is Math.floor(Time.days) and _day_life.daily.property is maplebirch.get('Finance').realEstate.current?.id
+      and maplebirch.get('Finance').realEstate.household.home.some(resident => resident.id === _day_life.daily.partner)>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask if the invitation still stands', '问问刚才的邀约还算不算'] 'Deadwood Reblooms Property Daily Recall'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-daily-act'>>
+  <<set $_day_estate to maplebirch.get('Finance').realEstate>>
+  <<set $_day_event to $_day_estate.life.daily, $_day_action to _args[0], $_day_origin to $passage, $_day_location to $location>>
+  <<if !$_day_estate.life.pending or $passage isnot 'Deadwood Reblooms Property Daily'>><<exit>><</if>>
+  <<if _args[0] is 'read' and $NPCList[0]?.per isnot $_day_estate.staff.key($_day_estate.life.daily?.role)>><<exit>><</if>>
+  <<if !['join', 'help', 'read', 'leave'].includes($_day_action)
+      or ($_day_action isnot 'leave' and $_day_action isnot ({ resident: 'join', staff: 'read', house: 'help' })[$_day_event.kind])
+      or ($_day_action is 'help' and pcAreArmsBound('both'))>><<exit>><</if>>
+  <!-- 耗时后才登记完成和发放收益。强制转场或日程变化保留已耗时间，不算做完。 -->
+  <<if $_day_action isnot 'leave'>><<pass `$_day_action is 'read' ? 5 : 10`>><</if>>
+  <<if $_day_estate.life.daily isnot $_day_event or $passage isnot $_day_origin or $location isnot $_day_location
+      or ($_day_action is 'read' and $NPCList[0]?.per isnot $_day_estate.staff.key($_day_event.role))
+      or !$_day_estate.life.finish($_day_action)>><<exit>><</if>>
+  <<switch $_day_event.choice>>
+    <<case 'join'>>
+      <<run $_day_estate.residents.bond($_day_event.partner)>>
+      <<npcincr $_day_event.partner love 1>><<stress -2>>
+    <<case 'help'>>
+      <<housekeeping 1 600>><<tiredness 1>>
+      <<set _relief to $_day_estate.life.events.chore($_day_event.variant).stress>>
+      <<if _relief lt 0>><<stress _relief>><</if>>
+    <<case 'read'>>
+      <<set $_day_key to $_day_estate.staff.key($_day_event.role)>>
+      <<set $NPCList[0].deadwood_reblooms_work to $NPCList[0].deadwood_reblooms_work ?? { chats: 0, last: null, day: -1 }>>
+      <<set $NPCList[0].deadwood_reblooms_work.last to 'handover', $NPCList[0].deadwood_reblooms_work.day to $_day_event.day>>
+      <<set $NPCList[0].deadwood_reblooms_work.chats += 1>><<saveNPC 0 $_day_key>>
+  <</switch>>
+<</widget>>
+
+:: Deadwood Reblooms Property Daily
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<set _day_event to _estate.life.daily>>
+<<if !_estate.life.pending>>
+  <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
+<</if>>
+<<run _estate.setFloor(1)>><<run _estate.enter()>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Daily'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<switch _day_event.kind>>
+  <<case 'staff'>>
+    <<endevent>><<loadNPC 0 `_estate.staff.key(_day_event.role)`>><<person1>>
+    <<print $NPCList[0].name>><<lanSwitch ' wants a word. ' '有事找你。'>>
+    <<if $NPCList[0].deadwood_reblooms_work?.private>>
+      <<lanSwitch '“Just between us, as usual.” ' '“老规矩，这事我不跟别人说。”'>>
+    <</if>>
+    <<switch _day_event.role>>
+      <<case 'gardener'>><<lanSwitch '“Want me to wake you for the watering? Last place I worked, the owner liked to watch.”' '“浇水的时候要叫醒您吗？我上个东家非得看着我浇。”'>>
+      <<case 'housekeeper'>><<lanSwitch '“Fresh sheets tonight? I can have the bed made by the time you get out of the bath.”' '“今晚换床新床单？您洗完澡出来就能睡。”'>>
+      <<case 'cook'>><<lanSwitch '“How many for supper? I’d rather make too much than have to stretch one helping between two.”' '“晚饭做几人份？宁可多炒俩菜，也别两个人分一碗饭。”'>>
+      <<case 'steward'>>
+        <<if $Finance.company.name>><<lanSwitch '“Someone from the office wants to see you. Shall I tell them you’ve gone out?”' '“公司有人找您。要我说您出门了吗？”'>>
+        <<else>><<lanSwitch '“If anyone comes calling tonight, shall I say you’re out?”' '“今晚要是有人来找，我就说您出门了？”'>><</if>>
+      <<case 'guard'>>
+        <<if _estate.current.id is 'penthouse'>><<lanSwitch '“I can keep the lift locked all evening. Anyone you want me to let up?”' '“今晚我把电梯锁上。您要等谁上来吗？”'>>
+        <<else>><<lanSwitch '“I’m locking up. Expecting anyone?”' '“我这就锁门了。您还等人吗？”'>><</if>>
+    <</switch>><br><br>
+    <<icon 'property/handover.png'>><<lanLink ['Have a word (0:05)', '交代几句 (0:05)'] 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'read'>><</lanLink>><br><br>
+  <<case 'resident'>>
+    <<if _day_event.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+    <<set _lines to _estate.life.events.resident(_day_event.partner)>>
+    <<lanSwitch _lines.prompt>><br><br>
+    <<set _label to _estate.life.events.residents.default.label>>
+    <<if _day_event.variant is 2 and _lines.label and (_day_event.partner isnot 'Robin' or C.npc.Robin.trauma lt 20)
+        and (_day_event.partner isnot 'Kylar' or C.npc.Kylar.rage lt 50)>>
+      <<set _label to _lines.label>>
+    <</if>>
+    <<socialiseicon>><<lanLink `[_label.EN, _label.CN]` 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'join'>><</lanLink>><<glove _day_event.partner>><<lstress>><br>
+  <<case 'house'>>
+    <<set _chore to _estate.life.events.chore(_day_event.variant)>>
+    <<lanSwitch _chore.prompt>><br><br>
+    <<if !pcAreArmsBound('both')>>
+      <<icon _chore.icon>><<lanLink `[_chore.label.EN + ' (0:10)', _chore.label.CN + ' (0:10)']` 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'help'>><</lanLink>><<ghousekeeping>><<gtiredness>><<if _chore.stress lt 0>><<lstress>><</if>><br><br>
+    <</if>>
+<</switch>>
+<<if _day_event.kind is 'resident'>>
+  <<refuseicon>><<lanLink ['Decline the invitation', '婉拒邀请'] 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'leave'>><</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Leave it for now', '稍后再来'] 'Deadwood Reblooms Property Home'>><</lanLink>>
+
+:: Deadwood Reblooms Property Daily Finish
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<set _day_event to _estate.life.daily>>
+<<if !_estate.current or !_day_event?.choice or _day_event.property isnot _estate.current.id>>
+  <<lanSwitch 'You were unable to finish before you had to stop.' '你还没处理完，就不得不停了下来。'>><br><br>
+  <<getouticon>><<lanLink `_estate.current ? ['Return to the sitting room', '返回起居室'] : ['Return to the agency', '返回房产中介']` `_estate.current ? 'Deadwood Reblooms Property Home' : 'Deadwood Reblooms Property Office'`>><</lanLink>><<exit>>
+<</if>>
+<<run _estate.enter()>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Daily Finish'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if _day_event.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+<<switch _day_event.choice>>
+  <<case 'leave'>>
+    <<if _day_event.kind is 'resident'>>
+      <<lanSwitch 'You say you cannot stay just now.' '你说自己现在没法留下。'>>
+      <<set _line to _estate.life.events.resident(_day_event.partner).decline>>
+      <<lanSwitch _line>>
+    <<else>>
+      <<lanSwitch 'You leave the matter for another time.' '你把这件事留到稍后。'>>
+    <</if>>
+  <<case 'read'>>
+    <<switch _day_event.role>>
+      <<case 'gardener'>><<lanSwitch '“If I wanted to be up at dawn, I’d do it myself.”' '“我要是起得来那么早，干脆就自己浇了。”'>>
+      <<case 'housekeeper'>><<lanSwitch '“Please.” You could get used to sleeping in clean sheets every night.' '“换吧。”每晚都能睡上干净床单，这习惯倒是好养。'>>
+      <<case 'cook'>><<lanSwitch '“Make enough for two.” If nobody joins you, all the more for breakfast.' '“做两份吧。”没人来正好，明早还有得吃。'>>
+      <<case 'steward'>><<lanSwitch '“Tell them I’m out.” You settle in for a quiet evening at home.' '“就说我不在。”你打算舒舒服服地在家待上一晚。'>>
+      <<case 'guard'>><<lanSwitch '“Whoever it is, ask me first.”' '“不管谁来了，都得先问过我。”'>>
+    <</switch>>
+  <<case 'help'>>
+    <<set _chore to _estate.life.events.chore(_day_event.variant)>>
+    <<lanSwitch _chore.finish>><<if _chore.stress lt 0>><<lstress>><</if>>
+  <<case 'join'>>
+    <<set _line to _estate.life.events.resident(_day_event.partner).join>>
+    <<lanSwitch _line>>
+<</switch>><br><br>
+<<if _day_event.kind is 'resident' and _day_event.choice is 'join' and _estate.canIntimate(_day_event.partner, _estate.current.id, 'bedroom') and hasSexStat('promiscuity', 2)>>
+  <<bedicon>><<lanLink ['Pull them into the bedroom for intimacy (0:01)', '顺势把人拉回卧室继续 (0:01)'] 'Deadwood Reblooms Property Intimacy'>><<run _estate.requestIntimacy(_day_event.partner, 'bedroom')>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning _day_event.partner 'kiss'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Property Daily Recall
+<<set _estate to maplebirch.get('Finance').realEstate, _day_event to _estate.life.daily>>
+<<if $location isnot 'deadwood_reblooms_home' or !_estate.current or _day_event?.kind isnot 'resident'
+    or _day_event.choice isnot 'leave' or _day_event.day isnot Math.floor(Time.days)
+    or _day_event.property isnot _estate.current.id
+    or !_estate.household.home.some(resident => resident.id === _day_event.partner)>>
+  <<lanSwitch 'There is no one here to continue that conversation.' '这里没有能接着刚才的话说下去的人。'>><br><br>
+<<else>>
+  <<effects>>
+  <<if $nextPassage or $nextPassageCheck>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Daily Recall'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
+  <<lanSwitch 'You ask if there is still time to sit together.' '你问现在还能不能一起坐一会儿。'>><br><br>
+  <<if _estate.life.free(_day_event.partner, 10) and !$replayScene and !$statFreeze and !$frozenValues
+      and !$combat and !$possessed and !$eventforced and $stress lt $stressmax>>
+    <<capture _estate _day_event>>
+      <<socialiseicon 'agree'>><<lanLink ['Accept the invitation', '应邀留下']>>
+        <<if $passage is 'Deadwood Reblooms Property Daily Recall' and $location is 'deadwood_reblooms_home'
+            and _estate.life.daily is _day_event and _day_event.choice is 'leave'
+            and _day_event.day is Math.floor(Time.days) and _day_event.property is _estate.current?.id
+            and _estate.household.home.some(resident => resident.id is _day_event.partner) and _estate.life.free(_day_event.partner, 10)>>
+          <!-- 先复核原入口全部条件，未能重新赴约时保留婉拒，不耗时也不发收益。 -->
+          <<set _day_event.choice to null>>
+          <<if _estate.life.pending>>
+            <<goto 'Deadwood Reblooms Property Daily'>>
+          <<else>>
+            <<set _day_event.choice to 'leave'>>
+          <</if>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</capture>>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><br>

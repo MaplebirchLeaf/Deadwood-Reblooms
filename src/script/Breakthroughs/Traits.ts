@@ -48,15 +48,15 @@ export default function Traits(maplebirch: MaplebirchCore): void {
       text: () => t('angel:text') + (V.Breakthroughs.trinity.unlocked ? '' : maplebirch.t(`${prefix}:angel:warning`, true))
     },
     { ...translated('fallenAngel', 'black', () => V.fallenangel >= 4), replace: /^(?:Fallen Angel|堕天使)$/ },
-    { ...translated('ironWill', 'silver', () => V.fallenangel >= 4), replace: /^(?:Iron Will|钢铁意志)$/ },
+    { ...translated('ironWill', 'silver', () => V.fallenangel >= 4), replace: /^(?:Iron Will|钢铁意志)$/ }
+  );
+  add(
+    'Special Traits',
     translated(
       'trinity',
       () => `deadwood-reblooms-trinity${V.options.textAnimsAll ? ' deadwood-reblooms-trinity-animated' : ''}`,
       () => V.Breakthroughs.trinity.unlocked
-    )
-  );
-  add(
-    'Special Traits',
+    ),
     translated('sadomasochist', 'def', () => breakthroughs.sadomasochist),
     ...breakthroughs.attributes.map(id => translated(id, breakthroughs.progress[id].colour, () => V.Breakthroughs.traits[id])),
     translated('incorrigible', 'silver', () => V.Breakthroughs.traits.incorrigible)

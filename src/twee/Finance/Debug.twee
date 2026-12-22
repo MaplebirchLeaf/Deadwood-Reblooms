@@ -1,0 +1,62 @@
+:: Deadwood Reblooms Finance Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-finance'>>
+  <<if !$debug>><<exit>><</if>>
+  <<deadwood-reblooms-debug-end-scene>>
+  <<set _deadwood_reblooms_debug_target to maplebirch.get('Finance').debug.start(_args[0])>>
+  <<if _deadwood_reblooms_debug_target>>
+    <<if _args[0].startsWith('company-')>>
+      <<for $_role range maplebirch.get('Finance').company.staff.roles>>
+        <<set $_key to 'deadwood_reblooms_company_' + $_role>>
+        <<if !$per_npc[$_key]>>
+          <<generateNPC 1 a>><<set $NPCList[0].name_known to 1>><<saveNPC 0 $_key>><<clearnpc>>
+        <</if>>
+      <</for>>
+    <</if>>
+    <<goto _deadwood_reblooms_debug_target>>
+  <<else>>
+    <<run updateMoment()>><<run maplebirch.SugarCube.Engine.show()>>
+  <</if>>
+<</widget>>
+
+<<widget 'title-deadwood-reblooms-finance-journal'>>
+  <div id='overlayTabs' class='tab'>
+    <<closeButtonMobile>>
+    <button type='button' class='tab-selected' disabled><<lanSwitch 'Finances' '财务'>></button>
+  </div>
+  <<closeButton>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-finance-journal'>>
+  <div id='deadwood-reblooms-finance-journal'><<deadwood-reblooms-finance-notes>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-donation-end'>>
+  <br><<getouticon>><<lanLink ['Leave', '离开'] 'Bedroom'>><<endevent>><</lanLink>>
+<</widget>>
+
+:: Deadwood Reblooms Donation Visit
+<<if maplebirch.get('Finance').donations.testing>>
+  <<if $Finance.donations.total.school>>
+    <<deadwood-reblooms-school-donation-classroom>>
+    <<if $Finance.donations.school.classroom>><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><</if>>
+  <<elseif $Finance.donations.total.hospital>>
+    <<deadwood-reblooms-hospital-monitor>>
+  <<else>>
+    <<deadwood-reblooms-orphanage-towels>>
+  <</if>>
+<</if>>
+<<deadwood-reblooms-donation-end>>
+
+:: Deadwood Reblooms Donation Library
+<<if maplebirch.get('Finance').donations.testing>>
+  <<initnpc 'Sydney'>><<deadwood-reblooms-school-donation-slide>>
+<</if>>
+<<deadwood-reblooms-donation-end>>
+
+:: Deadwood Reblooms Donation Shift
+<<if maplebirch.get('Finance').donations.testing>>
+  <<set $Finance.donations.aid.temple.service_day to Math.floor(Time.days) - 1>>
+  <<npc River>><<person1>><<deadwood-reblooms-temple-shift>>
+<</if>>
+<<deadwood-reblooms-donation-end>>

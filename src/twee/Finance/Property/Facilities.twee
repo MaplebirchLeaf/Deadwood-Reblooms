@@ -1,0 +1,71 @@
+:: Deadwood Reblooms Property Facilities Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-reception-room'>>
+  <<set $_reception_property to maplebirch.get('Finance').realEstate.current>>
+  <<if !$_reception_property>><<exit>><</if>>
+  <<if $_reception_property.id is 'lakeside'>>
+    <<set _dining_room to $_reception_property.extensions.find(room => room.id === 'reception')>>
+    <<= lanSwitch(_dining_room.description.EN, _dining_room.description.CN)>><<exit>>
+  <</if>>
+  <<if $_reception_property.id is 'danube'>>
+    <<lanSwitch 'The oak table is as long as the one at the orphanage. Back there you had to keep your elbows in. Here you can put your feet up. The thick carpet swallows the sound of the chair as you push back.' '这张橡木长桌跟孤儿院那张差不多大。在那儿吃饭，胳膊肘得死死夹着。现在你往后一蹬，厚地毯连点响动都没漏，翘起脚来也没人管。'>>
+  <<else>>
+    <<lanSwitch 'From the head of the table you can pick out the alleys where you used to duck out of sight. All of them would fit under your thumb. Up here you decide who gets in, and who stays for breakfast.' '你坐在主位上，伸出拇指就能盖住从前躲过人的那几条巷子。如今谁能上来，谁能留下吃早饭，都由你说了算。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-staff-room'>>
+  <<set $_estate to maplebirch.get('Finance').realEstate>>
+  <<switch $_estate.current.id>>
+    <<case 'cliff'>>
+      <<lanSwitch 'Even in here the air tastes of salt. You can hear the surf and, for once, nobody else.' '海风把咸味送到了屋里。难得这么清静，耳边只剩下浪声。'>>
+    <<case 'danube'>>
+      <<lanSwitch 'An entire room for the help to put their feet up in. Bailey would have got six beds in here.' '这么大一间屋子，光留给雇员歇脚。换作贝利，少说也能塞进六张床。'>>
+    <<default>>
+      <<lanSwitch 'The staff have the same view of the town as you do. They get it for free.' '从员工室也能俯瞰全镇。你花了大价钱才买到的景致，在这儿上班就能白看。'>>
+  <</switch>>
+  <<if $_estate.staff.active('housekeeper')>>
+    <<lanSwitch 'You hear the washing up being done. You could get used to that sound.' '厨房里传来洗碗的声音。原来躺着听别人洗碗这么舒坦。'>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Property Wine Cellar
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<set _facility to _estate.facilities.find(facility => facility.id === 'wine_cellar')>>
+<<if !_estate.current or !_facility>>
+  <<deadwood-reblooms-agency-return>><<exit>>
+<</if>>
+<<run _estate.enter('wine_cellar')>><<effects>>
+<<if _estate.current.id is 'sluice'>><<= lanSwitch(_facility.description.EN, _facility.description.CN)>>
+<<else>>
+  <<lanSwitch 'A few steps down and the cool air raises goosebumps on your arms. It smells of oak and wine. Beyond the last barrel the lamplight barely reaches the two seats. Down here you could miss a whole party upstairs. With the right company you might want to.' '才下几级台阶，胳膊上就起了一层鸡皮疙瘩。橡木桶里渗出酒香，暗黄的灯光勉强照见最里头的两个座位。楼上闹得再欢，这里也听不见。要是有个合意的人陪着，谁还舍得上去。'>>
+<</if>><br><br>
+<<deadwood-reblooms-home-company>>
+<<deadwood-reblooms-home-wine-menu>>
+<br><<deadwood-reblooms-home-exit 'wine_cellar'>>
+
+:: Deadwood Reblooms Property Screening Room
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<set _facility to _estate.facilities.find(facility => facility.id === 'cinema')>>
+<<if !_estate.current or !_facility>>
+  <<deadwood-reblooms-agency-return>><<exit>>
+<</if>>
+<<run _estate.enter('cinema')>><<effects>>
+<<if _estate.current.id is 'cliff'>>
+  <<lanSwitch 'Draw the curtains and the sea goes dark. You can still hear it between reels.' '帘子一拉，整片海都暗了。换片的间隙，潮声又涌了进来。'>>
+<<else>>
+  <<lanSwitch 'The lights of the town go out at the touch of a button. You have the whole cinema to yourself.' '按一下开关，满镇灯火就被挡在帘外。整间影院归你包场。'>>
+<</if>><br><br>
+<<deadwood-reblooms-home-company>>
+<<if _estate.life.ready('film')>>
+  <<icon 'property/short-film.png'>><<lanLink ['Watch a comedy short (0:45)', '看一部喜剧短片 (0:45)'] 'Deadwood Reblooms Property Life Finish'>>
+    <<deadwood-reblooms-home-life-act 'film' 'comedy'>>
+  <</lanLink>><<lstress>><br>
+  <<icon 'property/mystery-film.png'>><<lanLink ['Watch a mystery short (0:45)', '看一部悬疑短片 (0:45)'] 'Deadwood Reblooms Property Life Finish'>>
+    <<deadwood-reblooms-home-life-act 'film' 'mystery'>>
+  <</lanLink>><<lstress>><br>
+  <<icon 'property/erotic-film.png'>><<lanLink ['Watch an adult tape (0:45)', '看一部成人录像 (0:45)'] 'Deadwood Reblooms Property Life Finish'>>
+    <<deadwood-reblooms-home-life-act 'film' 'erotic'>>
+  <</lanLink>><<promiscuityLabel 1>><<garousal>><<lstress>><br>
+<</if>>
+<br><<deadwood-reblooms-home-exit 'cinema'>>

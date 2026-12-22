@@ -1,0 +1,84 @@
+:: Deadwood Reblooms Donations Widgets [widget]
+
+<<widget 'deadwood-reblooms-finance-donations-link'>>
+  <<if maplebirch.get('Finance').donations.available>>
+    <<icon 'finance/donations.png'>><<lanLink ['Ask about the donations desk', '询问募捐处'] 'Deadwood Reblooms Donations'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-finance-donations-projects'>>
+  <<set _donations to maplebirch.get('Finance').donations>>
+  <<for _donation_project range _donations.projects>>
+    <<deadwood-reblooms-card `maplebirch.t(_donation_project.name)` `maplebirch.t(_donation_project.name)`>>
+      <<icon _donation_project.icon>><<print maplebirch.t(_donation_project.project)>><br>
+      <<lanSwitch 'Donated: ' '累计捐款：'>><<deadwood-reblooms-finance-money _donation_project.donated>><br>
+      <<lanSwitch 'Target: ' '目标：'>><<deadwood-reblooms-finance-money _donation_project.goal>><br>
+      <<if _donation_project.funded>>
+        <<if _donations.ready(_donation_project.id)>>
+          <span class='green'><<lanSwitch 'Delivered' '已送达'>></span><br>
+        <<else>>
+          <<set _deadwood_reblooms_delivery to new DateTime(_donations.due(_donation_project.id))>>
+          <<lanSwitch 'Due ' '预计送达：'>><span class='blue'><<deadwood-reblooms-date _deadwood_reblooms_delivery>> <<ampm _deadwood_reblooms_delivery.hour _deadwood_reblooms_delivery.minute>></span><br>
+        <</if>>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  <</for>>
+<</widget>>
+
+:: Deadwood Reblooms Donations
+<<set $outside to 0>><<set $location to 'townhall'>><<effects>>
+<<if maplebirch.get('Finance').donations.available>>
+  <<language>>
+    <<option 'EN'>>
+      A notice above the little window thanks the town's benefactors. A smaller one asks anyone waiting for help to keep the doorway clear.
+      "Name for the noticeboard? You can leave it blank. It goes in the same tin."
+    <<option 'CN'>>
+      小窗口上方贴着感谢捐款人的告示。旁边还有张小的，请等候救济的人别堵着门。
+      “名字要登在告示上吗？空着也行。钱照收。”
+  <</language>>
+  <br><br>
+  <div id='deadwood-reblooms-donation-projects'><<deadwood-reblooms-finance-donations-projects>></div>
+  <br>
+  <<set _donation_fund to 'orphanage'>><<set _donation_amount to 100>><<set _donation_anonymous to false>>
+  <label><<lanSwitch 'Fund: ' '捐往：'>>
+    <<listbox '_donation_fund' autoselect>>
+      <<optionsfrom Object.fromEntries(maplebirch.get('Finance').donations.projects.map(project => [maplebirch.t(project.name), project.id]))>>
+    <</listbox>>
+  </label><br>
+  <label><<lanSwitch 'Amount (£): ' '金额 (£)：'>><<numberbox '_donation_amount' 100>></label><br>
+  <label><<checkbox '_donation_anonymous' false true>> <<lanSwitch 'Donate anonymously' '匿名捐款'>></label><br>
+  <i class='teal'>
+    <<lanSwitch 'Cash first, then debit card. Minimum named gift per project for sponsor benefits' '先扣现金，再用借记卡。单项署名捐款达到以下金额，物资送达后可享受资助者待遇'>> · <<printmoney `maplebirch.get('Finance').donations.rules.named_minimum`>>
+  </i><br><br>
+  <<icon 'finance/donations.png'>><<lanLink ['Donate (0:05)', '捐款 (0:05)']>>
+    <<set _donation_source to $passage>>
+    <<replace '#deadwood-reblooms-donation-receipt'>>
+      <<if maplebirch.get('Finance').donations.donate(_donation_fund, _donation_amount, _donation_anonymous)>>
+        <<pass 5>>
+        <<run maplebirch.get('Finance').refresh()>>
+        <<if $passage is _donation_source>>
+          <<replace '#deadwood-reblooms-donation-projects'>><<deadwood-reblooms-finance-donations-projects>><</replace>>
+          <<if _donation_anonymous>>
+            <<lanSwitch 'Your donation is anonymous.' '这笔钱记在了「匿名」名下。'>>
+          <<else>>
+            <<lanSwitch 'Your name goes on the noticeboard at the next update.' '下次换告示时，你的名字也会贴上去。'>>
+          <</if>><br>
+          <span class='green'><<print maplebirch.t('deadwood-reblooms:donations:' + _donation_fund)>>: <<deadwood-reblooms-finance-money `Math.round(_donation_amount * 100)`>></span>
+          <<run updateMoment()>>
+        <</if>>
+      <<else>>
+        <span class='red'><<lanSwitch 'No money was taken. Try a smaller amount during opening hours.' '钱还在你手里。营业时再来，或是少捐些。'>></span>
+      <</if>>
+    <</replace>>
+  <</lanLink>><br>
+  <div id='deadwood-reblooms-donation-receipt'></div><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You cannot use the donations window now. A notice gives the opening hours: weekdays, 8:00 to 18:00.
+    <<option 'CN'>>
+      你现在无法在募捐窗口办事。告示上写着开放时间：工作日，8:00 至 18:00。
+  <</language>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the front desk', '返回前台'] 'Town Hall Wait'>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Cliff Street'>><<endevent>><</lanLink>><br>

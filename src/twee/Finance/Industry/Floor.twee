@@ -1,0 +1,90 @@
+:: Deadwood Reblooms Factory Floor
+<<set $outside to 0, $location to 'deadwood_reblooms_factory'>><<effects>>
+<<set _factory to maplebirch.get('Finance').industry, _plant to _factory.state>>
+<div id='deadwood-reblooms-factory-floor'>
+  <<if !_factory.available or !_factory.open or (_plant.owned and !_factory.ready)>>
+    <<lanSwitch 'The shutter is down.' '卷闸门落着。'>>
+  <<elseif _plant.owned and !_factory.capacity and !maplebirch.get('Finance').testing>>
+    <<if _plant.wage_arrears or _plant.overhead_arrears or _plant.issue>>
+      <<lanSwitch 'The foreman points you back to the office. Nobody is going near the machines.' '工头往办公室一指。谁也不肯去开机器。'>><br>
+      <<icon 'industry/repairs.png'>><<lanLink ['Deal with the stoppage', '处理停工问题'] 'Deadwood Reblooms Factory Trouble'>><</lanLink>>
+    <<else>>
+      <<lanSwitch 'The line stands idle. You find the foreman in the office.' '传送带停着。你在办公室找到了工头。'>><br>
+      <<icon 'industry/management.png'>><<lanLink ['See to the workshop', '安排车间人手'] 'Deadwood Reblooms Factory Management'>><</lanLink>>
+    <</if>>
+  <<elseif _plant.owned and (!_plant.order or _plant.order.progress gte _plant.order.batches)>>
+    <<if _plant.order>>
+      <<lanSwitch 'The last crate is by the shutter, ready for collection.' '最后一只箱子已经码在卷闸门边，随时能发车。'>>
+    <<else>>
+      <<lanSwitch 'A worker wipes yesterday’s figures off the board. “What’s coming in today?”' '工人擦去黑板上昨天的数目。“今天有活儿吗？”'>>
+    <</if>><br>
+    <<icon 'industry/orders.png'>><<lanLink ['Order book', '订单簿'] 'Deadwood Reblooms Factory Orders'>><</lanLink>>
+  <<else>>
+    <<if _plant.owned>>
+      <<lanSwitch 'The trolley rattles over a crack in the concrete. Someone calls out the count over the din.' '手推车碾过水泥地上的裂缝，哐当一响。有人扯着嗓子在报数。'>>
+      <span class='teal'><<= _plant.order.progress>> / <<= _plant.order.batches>></span>
+    <<else>>
+      <<lanSwitch 'A lorry backs up to the shutter. “Got an hour? Six quid. Eight if you finish before the driver gets back.”' '货车倒到了卷闸门口。“有空干个钟头吗？六镑。司机回来前干完，再给两镑。”'>>
+    <</if>><br><br>
+    <<if maplebirch.get('Finance').testing or ((Time.hour lt 17 or Time.minute is 0) and !pcAreArmsBound('any'))>>
+      <<icon 'industry/trolley.png'>><<lanLink `['Wheel in the crates (1:00)', '推车搬货 (1:00)']`>><<deadwood-reblooms-factory-shift 'lift'>><</lanLink>><<physiquedifficulty>><<gtiredness>><br>
+      <<icon 'industry/line-packaging.png'>><<lanLink `['Sort and pack the goods (1:00)', '分拣装箱 (1:00)']`>><<deadwood-reblooms-factory-shift 'pack'>><</lanLink>><<housekeepingdifficulty 1 600>><<gtiredness>><br>
+    <<elseif Time.hour is 17 and Time.minute gt 0>>
+      <<lanSwitch 'The last shift has already started.' '最后一班已经开工了。'>><br>
+    <<else>>
+      <<lanSwitch 'You need both hands free.' '你得先腾出双手。'>><br>
+    <</if>>
+    <<if _plant.owned and _plant.morale lt 100 and _plant.lunch_day isnot Math.floor(Time.days) and (Time.hour lt 17 or Time.minute lte 40 or maplebirch.get('Finance').testing)>>
+      <<set _kitchen to maplebirch.get('Finance').realEstate.life>>
+      <<for _dish range _kitchen.dishes(_plant.workers)>>
+        <<capture _dish>>
+          <<lanLink `['Share ' + _kitchen.dishName(_dish) + ' with the crew (0:20)', '给工人分' + _kitchen.dishName(_dish) + ' (0:20)']`>>
+            <<replace '#deadwood-reblooms-factory-floor'>>
+              <<tending_give _dish `-_plant.workers`>>
+              <<set _plant.lunch_day to Math.floor(Time.days)>>
+              <<set _plant.morale to Math.min(100, _plant.morale + 5)>>
+              <<pass 20>><<run updateMoment()>>
+              <<lanSwitch 'The crew drag a pair of crates together for a table. For once the radio is louder than the machines.' '工人拖来两只木箱拼了张桌子。机器一停，你才听清收音机里放的歌。'>>
+            <</replace>>
+          <</lanLink>> | −<<= _plant.workers>> <<lanSwitch 'portions' '份'>> | <span class='green'>+ <<lanSwitch 'Morale' '士气'>></span><br>
+        <</capture>>
+      <</for>>
+    <</if>>
+  <</if>>
+</div>
+<<deadwood-reblooms-industry-return>>
+
+:: Deadwood Reblooms Factory Floor Widgets [widget]
+<<widget 'deadwood-reblooms-factory-shift'>>
+  <<replace '#deadwood-reblooms-factory-floor'>>
+    <<if _args[0] is 'lift'>>
+      <<set _quick to $physiqueSuccess>>
+      <<physique 1>>
+      <<if _quick>>
+        <<lanSwitch 'You lean into the trolley and clear the ramp in a single run.' '你压低肩膀，一口气把整车货推上了坡。'>>
+      <<else>>
+        <<lanSwitch 'The wheels slip halfway up. You unload half the crates and make a second trip.' '车轮在坡上打滑。你只好卸下一半箱子，多跑一趟。'>>
+      <</if>>
+    <<else>>
+      <<set _quick to $housekeepingSuccess>>
+      <<housekeeping 1 600>>
+      <<if _quick>>
+        <<lanSwitch 'You sort the labels by colour. The last box is sealed before the lorry door slams.' '你把标签按颜色排开。最后一箱封好，外面才响起车门声。'>>
+      <<else>>
+        <<lanSwitch 'Two addresses are almost identical. You have to cut the tape and start again.' '两张货单的地址只差一个门牌号。你割开胶带，重新装了一遍。'>>
+      <</if>>
+    <</if>><br>
+    <<if _plant.owned>>
+      <<run _factory.produce(_plant.order, _quick ? 2 : 1)>>
+      <<lanSwitch 'Batches ready' '已完工'>> <span class='teal'><<= _plant.order.progress>> / <<= _plant.order.batches>></span>
+    <<else>>
+      <<if !$Finance.industry.worked>>
+        <<set $Finance.industry.worked to true>>
+        <<lanSwitch '“Want a bigger cut? The street-side workshop has a line for hire. Ask in the yard.”' '“想多挣点？临街那家厂有条线空着，去院里问问，能包下来。”'>><br>
+      <</if>>
+      <<set _pay to _factory.terms.shift_pay + (_quick ? _factory.terms.shift_bonus : 0)>>
+      <<money _pay>><<lanSwitch 'The foreman pays you ' '工头付给你'>><<printmoney _pay>><<lanSwitch '.' '。'>>
+    <</if>>
+    <<tiredness 6>><<pass 60>><<run updateMoment()>>
+  <</replace>>
+<</widget>>

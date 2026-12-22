@@ -1,0 +1,65 @@
+:: Deadwood Reblooms Property Banquet Memory Widgets [widget]
+
+<<widget 'deadwood-reblooms-banquet-followup'>>
+  <<if !$Finance or !maplebirch.get('Finance')>><<exit>><</if>>
+  <<set _memory_name to _args[0]>>
+  <<set _memory_banquet to maplebirch.get('Finance').realEstate.banquet>>
+  <<if !_memory_banquet.recall(_memory_name)>><<exit>><</if>>
+  <<capture _memory_name>>
+    <span @id="'deadwood-reblooms-banquet-memory-' + _memory_name">
+      <<socialiseicon>><<lanLink ['Mention the last dinner party (0:05)', '聊聊上次的晚宴 (0:05)']>>
+        <<set _banquet_memory to maplebirch.get('Finance').realEstate.banquet.take(_memory_name)>>
+        <<replace `'#deadwood-reblooms-banquet-memory-' + _memory_name`>>
+          <<if _banquet_memory>>
+            <<deadwood-reblooms-banquet-memory-reply _memory_name _banquet_memory>><<pass 5>>
+          <<else>>
+            <<lanSwitch 'You leave the subject for another time.' '你把这个话题留到下次。'>>
+          <</if>>
+        <</replace>>
+      <</lanLink>>
+    </span><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-banquet-memory-reply'>>
+  <<set _memory_name to _args[0], _memory to _args[1]>>
+  <<switch _memory_name>>
+    <<case 'Robin'>>
+      <<if _memory.result is 'good'>>
+        <<lanSwitch '“I thought you’d want me to help serve. Then you saved me a place next to you.”' '“我以为你叫我去帮忙端菜呢。结果你还给我留了座，就在你旁边。”'>>
+      <<else>>
+        <<lanSwitch '“I was going to ask if you needed a hand. I didn’t know if you wanted me to stay.”' '“我本来想留下来帮你的。又怕你是想让我也走。”'>>
+      <</if>>
+    <<case 'Whitney'>>
+      <<if _memory.result is 'good'>>
+        <<lanSwitch '“You feed everyone that well, slut? Up till now I’ve been nicking your lunch for nothing.”' '“平时都吃这么好啊，骚货？亏我还天天抢你那份破午饭。”'>>
+      <<else>>
+        <<lanSwitch '“Next time I’m eating first. You can watch.”' '“下次老子先吃。你看着。”'>>
+      <</if>>
+    <<case 'Kylar'>>
+      <<if C.npc.Kylar.rage gte 50>>
+        <<lanSwitch '“You laughed like that with everyone. I counted.”' '“你跟谁都笑得那么开心。我数过了。”'>>
+      <<else>>
+        <<lanSwitch '“Could I come early next time? Before anyone else gets there.”' '“下回我能早点来吗？趁别人都还没到。”'>>
+      <</if>>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch '“Next time, sit beside me. I want to see how well you can keep a straight face.”' '“下回坐我旁边。我想试试看，你当着那么多人的面能忍多久不笑。”'>>
+      <<else>>
+        <<lanSwitch '“I nearly said grace out loud. I’m so used to everyone waiting for me to start.”' '“我差点就把餐前祷告念出声了。在神殿，大家都等我起头。”'>>
+      <</if>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-banquet-departure'>>
+  <<set $_depart_name to _args[0]>>
+  <<set $_depart_memory to maplebirch.get('Finance').realEstate.banquet.state.memories[$_depart_name]>>
+  <<if !$_depart_memory or $_depart_memory.day isnot Math.floor(Time.days)>><<exit>><</if>>
+  <<switch $_depart_name>>
+    <<case 'Robin'>><<lanSwitch '“Need a hand washing up?” Robin is already halfway to the kitchen.' '“碗要我帮忙洗吗？”罗宾已经往厨房去了。'>>
+    <<case 'Whitney'>><<lanSwitch '“Bet you thought I’d do the dishes.” Whitney grins. “Keep dreaming.”' '“还等着我给你洗碗呢？”惠特尼咧嘴一笑。“想得美。”'>>
+    <<case 'Kylar'>><<lanSwitch 'Kylar waits until you’re alone. “Now can I have you to myself?”' '凯拉尔一直等到你落单。“现在你归我了吧？”'>>
+    <<case 'Sydney'>><<lanSwitch '“I said grace twice. I don’t think I’ve ever had seconds before.”' '“我念了两遍餐前祷词。以前好像从没添过第二份。”'>>
+  <</switch>><br><br>
+<</widget>>

@@ -1,0 +1,45 @@
+:: Deadwood Reblooms Business Loan
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<if !maplebirch.get('Finance').open>>
+  <<deadwood-reblooms-finance-counter-closed>>
+  <<getouticon>><<lanLink ['Return to the bank', '返回银行'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><<exit>>
+<</if>>
+<<deadwood-reblooms-adrian-greeting 'financial_centre_bank'>>
+<<lanSwitch '“We send the money straight to the factory. The loan is yours. You have thirty days to pay it back.”' '“钱直接打给工厂。借钱的是你，分期从你卡里扣，三十天还清。”'>><br><br>
+<<set _business_finance to maplebirch.get('Finance')>>
+<<set _business_loan to _business_finance.bank.loan, _business_product to _business_loan.products.find(item => item.days === 30)>>
+<<set _factory_limit to _business_loan.limit(true)>>
+<<lanSwitch 'Weekly interest: ' '周利率：'>><<= (_business_product.weekly_rate * 100).toFixed(3)>>% · <<lanSwitch 'Borrowing limit: ' '贷款额度：'>><<deadwood-reblooms-finance-money _factory_limit>><br>
+<<if $Finance.bank.loan_debt gt 0>>
+  <<lanSwitch 'Pay off your loan first.' '先还清手头的贷款。'>><br>
+<<elseif !_business_loan.factories.length>>
+  <<lanSwitch 'You need to own a factory and pay any overdue wages first.' '得有自己的工厂。要是还欠着工钱，先把工资发了。'>><br>
+<<else>>
+  <<set _business_amount to 2000>>
+  <label><<lanSwitch 'Borrow £' '借款 £'>><<numberbox '_business_amount' 2000>></label><br><br>
+  <<capture _factory_limit>>
+    <<lanLink ['Calculate repayments', '计算还款']>><<replace '#deadwood-reblooms-business-loan-quote'>><<deadwood-reblooms-finance-loan-quote _business_amount 30 _factory_limit>><</replace>><</lanLink>>
+    <div id='deadwood-reblooms-business-loan-quote'><<deadwood-reblooms-finance-loan-quote _business_amount 30 _factory_limit>></div>
+  <</capture>>
+  <<lanSwitch 'Unspent loan money stays in the factory until you repay the loan.' '贷款没还清前，没用完的专款只能留在厂里。'>><br><br>
+  <<for _business_factory range _business_loan.factories>>
+    <b><<= maplebirch.t(_business_finance.industry.terms.sites[_business_factory.site].name)>></b><br>
+    <<lanSwitch 'Working funds: ' '周转金：'>><<deadwood-reblooms-finance-money _business_factory.cash>> ·
+    <<lanSwitch 'Three days of wages and site bills: ' '三天工资与厂房费用：'>><<deadwood-reblooms-finance-money `_business_finance.industry.dailyCosts[_business_factory.site] * 3`>><br>
+    <<capture _business_factory>>
+      <<icon 'industry/workshop.png'>><<lanLink ['Fund this factory', '拨给工厂'] 'Deadwood Reblooms Business Loan Result'>>
+        <<set $Finance.last_result to maplebirch.get('Finance').bank.loan.open(_business_amount, 30, _business_factory.site)>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
+<</if>><br>
+<<deadwood-reblooms-adrian-counter-link>>
+<<getouticon>><<lanLink ['Return to the bank', '返回银行'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>>
+
+:: Deadwood Reblooms Business Loan Result
+<<set $outside to 0>><<set $location to 'financial_centre'>><<effects>>
+<<deadwood-reblooms-finance-result $Finance.last_result>><br><br>
+<<if $Finance.last_result is 'ok'>>
+  <<lanSwitch 'The factory can use the money now. Keep enough in your bank account for the first instalment.' '钱已到厂里。记得在银行留够第一期还款。'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre Bank Loan'>><</lanLink>>

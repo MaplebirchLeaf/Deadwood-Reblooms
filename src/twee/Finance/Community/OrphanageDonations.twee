@@ -1,0 +1,50 @@
+:: Deadwood Reblooms Orphanage Donation Widgets [widget]
+
+<<widget 'deadwood-reblooms-orphanage-towels'>>
+  <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
+  <<if !_deadwood_reblooms_gifts.onSite or !_deadwood_reblooms_gifts.ready('orphanage') or (!_deadwood_reblooms_gifts.testing and $stress gte $stressmax)>><<exit>><</if>>
+  <<if $passage is 'Bath Finish'>>
+    <<if $Finance.donations.aid.orphanage.followed>>
+      <<lanSwitch 'The towels have all been through the wash. The names have faded. The coloured loops haven’t.' '毛巾都洗过一遍了。名字褪了色，挂绳还认得出来。'>>
+    <<elseif Weather.wetness gt 0.5>>
+      <<lanSwitch 'For once there’s a dry towel left after everyone else has had a bath.' '难得排在别人后面洗澡，还能剩一条干毛巾。'>>
+    <<else>>
+      <<lanSwitch 'Someone has written a name on every new towel. Several have been crossed out twice.' '新毛巾上都写了名字。有几条已经改过两回了。'>>
+    <</if>><br><br>
+  <<elseif _deadwood_reblooms_gifts.pending('orphanage') and (_deadwood_reblooms_gifts.testing or (!pcAreArmsBound('both') and $exposed lte 0))>>
+    <<towelicon>><<linkreplace `lanSwitch('Sort out the towels (0:10)', '帮忙分毛巾 (0:10)')`>>
+      <<if _deadwood_reblooms_gifts.follow('orphanage')>>
+        <<pass 10>>
+        <<lanSwitch '“Bailey said one each.” Two orphans are tugging at the same towel. The ink has run. Both names look like a spider.' '“贝利说一人一条。”两个孩子拽着同一条毛巾不放。墨水洇开了，谁的名字看着都像只蜘蛛。'>><br><br>
+        <<if currentSkillValue('housekeeping') gte _deadwood_reblooms_gifts.rules.skill_minimum>>
+          <<lanSwitch 'You sew a different coloured loop onto each towel. By the third one, they’re taking orders for you.' '你给每条毛巾缝上不同颜色的挂绳。才缝到第三条，两个孩子就替你揽起活来。'>>
+        <<else>>
+          <<lanSwitch 'You show them how to tie scraps of coloured cloth through the loops. They both want red. You cut the red strip in half.' '你教他们把彩布条系在挂绳上。两个都要红的。你把红布条剪成两半。'>>
+        <</if>>
+        <<housekeeping 1 300>>
+        <<if C.npc.Robin.init is 1 and C.npc.Robin.state is 'active' and $robin.punishment.current is 'none' and !$robin.hurt.daysLeft and getRobinLocation() is 'orphanage'>>
+          <br><br><<if C.npc.Robin.trauma gte 40>>
+            <<lanSwitch 'Robin waits in the hall until the others leave. “Could you do mine too? I keep losing it.”' '罗宾等到其他人都走了才在门口问你。“能帮我也弄一条吗？我的老是丢。”'>>
+          <<elseif C.npc.Robin.dom gte 60>>
+            <<lanSwitch '“Right, who wants to learn?” Robin calls down the hall. “You can do the rest yourselves.”' '“想学的过来！”罗宾朝走廊里喊了一声。“剩下的自己动手。”'>>
+          <<else>>
+            <<lanSwitch 'Robin offers you a strip of blue. “Better do yours before they use it all up.”' '罗宾递给你一截蓝布。“先把你的系上吧。等会儿就没了。”'>>
+          <</if>>
+        <</if>>
+        <<run updateMoment()>>
+      <</if>>
+    <</linkreplace>> | <<ghousekeeping 300>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orphanage-donation-office'>>
+  <<if _options is 1 and maplebirch.get('Finance').donations.aid.canDelay>>
+    <<icon 'finance/rent-extension.png'>><<linkreplace `lanSwitch('Ask for another week (0:05)', '请贝利宽限一周 (0:05)')`>>
+      <<if maplebirch.get('Finance').donations.aid.canDelay>>
+        <<set $Finance.donations.aid.orphanage.rent_used to true, $bailey.rent.daysUntilDue += 7>><<pass 5>>
+        <<lanSwitch '“You paid for the bedding. Fine. Seven days. Try paying for your own bed next time.”' '“被褥是你掏的钱，行。七天。下回先把自己那张床的钱交了。”'>>
+        <<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>

@@ -1,0 +1,516 @@
+:: Deadwood Reblooms Property Life Widgets [widget]
+
+<<widget 'deadwood-reblooms-home-life-menu'>>
+  <<set _life_estate to maplebirch.get('Finance').realEstate>>
+  <<set _home_life to _life_estate.life>>
+  <<if !_life_estate.current>><<exit>><</if>>
+  <<if _args[0] is 'kitchen'>>
+    <<set _life_cook to $per_npc[_life_estate.staff.key('cook')]>>
+    <<if _life_estate.staff.active('cook') and _life_cook>>
+      <<language>>
+        <<option 'EN'>>
+          <<print _life_cook.name>> clears a place beside the hob and sets out clean dishes for you. "Let me know when you're ready to serve."
+        <<option 'CN'>>
+          厨师<<print _life_cook.name>>在灶旁清出一块地方，替你备好干净的餐具。“准备上桌的时候，叫我一声。”
+      <</language>><br><br>
+    <</if>>
+    <<for _wash_resident range _life_estate.household.kitchen>>
+      <<if _home_life.ready('wash', 10, _wash_resident.id)>>
+        <<capture _wash_resident>>
+          <<set _wash_name_cn to maplebirch.services.translator.get(_wash_resident.id)?.CN ?? _wash_resident.id>>
+          <<icon 'broom-dustpan.png'>><<lanLink `['Help ' + _wash_resident.id + ' with the washing-up (0:10)', '帮' + _wash_name_cn + '洗餐具 (0:10)']` 'Deadwood Reblooms Property Life Finish'>>
+            <<deadwood-reblooms-home-life-act 'wash' null _wash_resident.id>>
+          <</lanLink>><<ghousekeeping 600>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+    <<deadwood-reblooms-home-company>>
+    <<set _home_dishes to _home_life.dishes(2), _home_drinks to _home_life.dishes(2, true)>>
+    <<if _home_life.ready('meal') and _home_dishes.length>>
+      <<deadwood-reblooms-home-meal-invitation>>
+      <<set _home_meal_options to {}>>
+      <<for _food range _home_dishes>>
+        <<set _home_meal_options[_home_life.dishName(_food)] to _food>>
+      <</for>>
+      <label><<lanSwitch 'Meal: ' '餐点：'>><<listbox '_home_meal' autoselect>><<optionsfrom _home_meal_options>><</listbox>></label><br>
+      <<icon 'property/shared-meal.png'>><<lanLink ['Share a homemade meal (0:20)', '一起吃做好的餐点 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
+        <<deadwood-reblooms-home-life-act 'meal' _home_meal>>
+      <</lanLink>><<lstress>><span class='blue'> | <<lanSwitch 'Two portions' '两份餐点'>></span><br>
+      <<if ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes($Finance.real_estate.room_companion)
+          and !($Finance.real_estate.life.recollections[$Finance.real_estate.room_companion]?.day is Math.floor(Time.days)
+            and $Finance.real_estate.life.recollections[$Finance.real_estate.room_companion].property_id is _life_estate.current.id)>>
+        <<refuseicon>><<lanLink ['Not just now', '现在先不吃'] 'Deadwood Reblooms Property Kitchen'>><<deadwood-reblooms-home-meal-decline>><</lanLink>><br>
+      <</if>>
+    <</if>>
+    <<if _home_life.ready('tea') and _home_drinks.length>>
+      <<set _home_drink_options to {}>>
+      <<for _food range _home_drinks>>
+        <<set _home_drink_options[_home_life.dishName(_food)] to _food>>
+      <</for>>
+      <label><<lanSwitch 'Drink: ' '饮品：'>><<listbox '_home_drink' autoselect>><<optionsfrom _home_drink_options>><</listbox>></label><br>
+      <<icon 'property/shared-drinks.png'>><<lanLink ['Sit together over a drink (0:15)', '喝点东西，坐一会儿 (0:15)'] 'Deadwood Reblooms Property Life Finish'>>
+        <<deadwood-reblooms-home-life-act 'tea' _home_drink>>
+      <</lanLink>><<lstress>><span class='blue'> | <<lanSwitch 'Two portions' '两份饮品'>></span><br>
+    <</if>>
+    <<if $Finance.real_estate.room_companion and !_home_dishes.length and !_home_drinks.length>>
+      <span class='blue'><<lanSwitch 'You can prepare two portions in the kitchen to share.' '在厨房准备两份餐点或饮品，就能一起享用。'>></span><br>
+    <</if>>
+  <<else>>
+    <<set _life_housekeeper to $per_npc[_life_estate.staff.key('housekeeper')]>>
+    <<if _life_estate.staff.active('housekeeper') and _life_housekeeper>>
+      <<language>>
+        <<option 'EN'>>
+          <<print _life_housekeeper.name>> has already finished the cleaning. You can put your feet up.
+        <<option 'CN'>>
+          保洁员<<print _life_housekeeper.name>>已经打扫完了。你尽管歇着。
+      <</language>><br><br>
+    <</if>>
+    <<if !_args[1]>><<deadwood-reblooms-home-company>><</if>>
+    <<if _home_life.ready('music')>>
+      <<icon 'radio.png'>><<lanLink ['Listen to music (0:20)', '听会儿音乐 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
+        <<deadwood-reblooms-home-life-act 'music'>>
+      <</lanLink>><<lstress>><br>
+    <</if>>
+    <<if _home_life.ready('tidy')>>
+      <<icon 'broom-dustpan.png'>><<lanLink ['Put the room in order (0:20)', '收拾房间 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
+        <<deadwood-reblooms-home-life-act 'tidy'>>
+      <</lanLink>><<ghousekeeping 600>><<gtiredness>><br>
+    <</if>>
+  <</if>>
+  <<deadwood-reblooms-home-wine-menu>>
+<</widget>>
+
+<!-- 开始时消耗食物与酒，完成活动后才结算陪伴收益。 -->
+<<widget 'deadwood-reblooms-home-life-act'>>
+  <<set $_life_estate to maplebirch.get('Finance').realEstate>>
+  <<if (_args[0] isnot 'wine' or !(playerIsPregnant() and playerAwareTheyArePregnant())) and $_life_estate.life.begin(_args[0], _args[1], _args[2])>>
+    <<set $_life_scene to $_life_estate.life.scene, $_life_day to Time.days, $_life_origin to $passage, $_life_location to $location>>
+    <<set $_life_duration to 20>>
+    <<switch $_life_scene.action>>
+      <<case 'meal' 'tea'>>
+        <<tending_give $_life_scene.item -2>>
+        <<if $_life_scene.action is 'tea'>><<set $_life_duration to 15>><</if>>
+      <<case 'wash'>>
+        <<set $_life_duration to 10>>
+      <<case 'film'>>
+        <<set $_life_duration to 45>>
+      <<case 'wine'>>
+        <<set _wine to $_life_estate.life.wine($_life_scene.item)>>
+        <<drunk _wine.drunk>>
+
+    <</switch>>
+    <<pass $_life_duration>>
+    <<if $_life_estate.life.scene isnot $_life_scene or $_life_estate.current?.id isnot $_life_scene.property_id
+        or $passage isnot $_life_origin or maplebirch.passage.title isnot $_life_scene.origin or $location isnot $_life_location
+        or ($_life_scene.action isnot 'wash' and $Finance.real_estate.room_companion isnot $_life_scene.partner)
+        or !$_life_estate.life.ready($_life_scene.action, 0, $_life_scene.partner)>>
+      <<if $_life_estate.life.scene is $_life_scene>><<set $Finance.real_estate.life.scene to null>><</if>>
+      <<exit>>
+    <</if>>
+    <<set $Finance.real_estate.life.days[($_life_scene.partner ?? 'pc') + ':' + $_life_scene.action] to $_life_day>>
+    <<switch $_life_scene.action>>
+      <<case 'meal' 'tea'>>
+        <<stress `$_life_scene.action is 'meal' ? -3 : -2`>>
+        <<if $_life_scene.first and $_life_scene.quality gte 2>><<stress -1>><</if>>
+      <<case 'wash'>>
+        <<housekeeping 1 600>>
+      <<case 'tidy'>>
+        <<housekeeping 1 600>><<tiredness `$_life_scene.quality >= 2 || currentSkillValue('housekeeping') >= 500 ? 1 : 2`>>
+      <<case 'music'>>
+        <<stress -2>>
+      <<case 'film'>>
+        <<stress -4>>
+        <<if $_life_scene.item is 'erotic'>>
+          <<promiscuityMessage 1>>
+          <<arousal 1000>>
+        <</if>>
+      <<case 'wine'>>
+        <<stress -3>>
+    <</switch>>
+    <<if $_life_scene.partner and $_life_scene.first and $_life_scene.action isnot 'wash'>>
+      <<run $_life_estate.residents.bond($_life_scene.partner)>>
+      <<npcincr $_life_scene.partner love 1>>
+      <<if $_life_scene.partner is 'Robin'>>
+        <<npcincr Robin trauma -1>>
+      <</if>>
+      <<if $_life_scene.partner is 'Kylar'>>
+        <<npcincr Kylar rage -1>>
+      <</if>>
+    <</if>>
+    <<if $_life_scene.action is 'film' and $_life_scene.item is 'erotic' and $_life_scene.partner>>
+      <<npcincr $_life_scene.partner lust 5>>
+      <<if $_life_scene.partner is 'Sydney' and C.npc.Sydney.purity gte 1>>
+        <<npcincr Sydney purity -1>>
+      <</if>>
+    <</if>>
+    <<if $_life_scene.first and ['meal', 'tea', 'music', 'film'].includes($_life_scene.action)>>
+
+    <</if>>
+    <<if $_life_scene.action is 'meal' and $_life_scene.partner is 'Robin'>>
+      <<deadwood-reblooms-home-meal-memory 'join'>>
+    <</if>>
+    <<if $_life_scene.action is 'wine'>>
+      <<goto 'Deadwood Reblooms Property Life Finish'>>
+    <</if>>
+  <<elseif _args[0] is 'wine'>>
+    <<replace '#deadwood-reblooms-home-wine-message'>>
+      <span class='blue'><<lanSwitch 'You cannot open that bottle right now.' '现在没法打开这瓶酒。'>></span>
+    <</replace>>
+  <<elseif !$nextPassage and !$nextPassageCheck>>
+    <<set $nextPassage to maplebirch.passage.title>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-life-reaction'>>
+  <<set _life_scene to maplebirch.get('Finance').realEstate.life.scene>>
+  <<if !_life_scene?.partner>><<exit>><</if>>
+  <<npc _life_scene.partner>><<person1>>
+  <<if _life_scene.action is 'wine' and knowsAboutPregnancy(_life_scene.partner, 'pc')>>
+    <<if _life_scene.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+    <<language>>
+      <<option 'EN'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>Robin takes the water instead. <<if C.npc.Robin.trauma gte 20>>"I'll just stay right here with you." <<He>> gives a relieved nod as you sit down.<<elseif C.npc.Robin.dom gte 40>>"Don't worry about me, I'd rather just sit with you anyway." <<He>> smiles as you sit.<<else>>"I'll keep you company." <<He>> smiles when you sit down.<</if>>
+          <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>"Your funeral if you drink that whole bottle, <<bitch>>." Whitney grabs the water and leans back with a scoff.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"That bottle's yours, then." Whitney takes the water, eyeing you with a smirk. "Let's see how long it takes to go to your head."<<else>>"That bottle's yours, then." Whitney takes the water and leans back. "Don't finish the whole fucking thing just to impress me."<</if>>
+          <<case 'Kylar'>>Kylar goes for the water. <<if C.npc.Kylar.rage gte 50>>"I'm staying right here." <<He>> watches your face closely. "You wouldn't share this with anyone else, would you?"<<else>>"I'm still staying here with you." <<He>> asks what the drink tastes like.<</if>>
+          <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>“I want to remember what you say after that.”<<else>>“Just water, please. I’m due at the temple.”<</if>>
+        <</switch>>
+      <<option 'CN'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>罗宾选了水。<<if C.npc.Robin.trauma gte 20>>“我就在这儿陪着你。”你坐下时，<<he>>点点头，紧绷的肩膀松了下来。<<elseif C.npc.Robin.dom gte 40>>“不用管我，我本来就只想陪你坐坐。”你坐下时，<<he>>朝你笑了笑。<<else>>“我陪你就好。”你坐下时，<<he>>朝你笑了笑。<</if>>
+          <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>“要把整瓶灌下去随你的便，骚货。”惠特尼抓起水，嗤笑一声往椅背上一靠。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“那瓶归你了。”惠特尼拿起水，上下打量着你，“我倒要看看几杯能把你灌醉。”<<else>>“那瓶归你了。”惠特尼往椅背上一靠，“别为了逞能把整瓶都他妈喝了。”<</if>>
+          <<case 'Kylar'>>凯拉尔选了水。<<if C.npc.Kylar.rage gte 50>>“我就坐这儿。”<<He>>盯着你的眼睛，“你不会拿这种酒请别人喝吧？”<<else>>“我还是陪着你。”<<He>>凑过来，问这酒是什么味道。<</if>>
+          <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>“我得清醒着，才记得住你喝完说了什么。”<<else>>“给我水就好。我还得去神殿。”<</if>>
+        <</switch>>
+    <</language>>
+  <<else>>
+  <<switch _life_scene.partner>>
+    <<case 'Robin'>>
+      <<if C.npc.Robin.trauma gte 20>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _life_scene.action is 'meal' or _life_scene.action is 'tea'>>Robin eats slowly while you talk, glancing towards the hallway whenever the house creaks before looking back at you. "Can we take our time?" You stay right where you are.
+            <<elseif _life_scene.action is 'film'>><<if _life_scene.item is 'erotic'>>Robin gasps as the tape begins, pulling a cushion up to hide <<his>> face. <<He>> peeks out between parted fingers with burning red cheeks, pressed close against your side.<<else>>Robin asks you to turn the sound down. You leave a small light on beside the seats. <<He>> follows the story in silence, gradually letting go of the cushion.<</if>>
+            <<elseif _life_scene.action is 'tidy'>>Robin folds the same blanket twice. You take the next one and let <<him>> work at <<his>> own pace. "Is this all right?" <<he>> asks, looking up.
+            <<elseif _life_scene.action is 'wine'>>Robin leaves most of <<his>> drink untouched.  You talk for a while, and <<he>> scoots closer when you ask if <<he>> wants to stay.
+            <<else>>Robin asks for something quiet. You lower the volume, and <<he>> settles back beside you. Neither of you has to fill the silence.<</if>>
+          <<option 'CN'>>
+            <<if _life_scene.action is 'meal' or _life_scene.action is 'tea'>>罗宾一边听你说话一边小口吃着，走廊有动静就抬头看一眼，很快又转回来。“我们能慢点吃吗？”你没起身，陪<<he>>坐着。
+            <<elseif _life_scene.action is 'film'>><<if _life_scene.item is 'erotic'>>录像一播，罗宾就吸了口气，抱起靠垫挡在脸前。<<He>>从指缝间偷偷看屏幕，脸颊红得发烫，紧挨着你缩成一团。<<else>>罗宾请你把声音调小，你留了座椅旁的小灯。<<He>>安静看着剧情，抓着靠垫的手渐渐松了。<</if>>
+            <<elseif _life_scene.action is 'tidy'>>罗宾把同一条毯子叠了两遍。你拿起下一条，让<<he>>按自己的节奏来。“这样叠行吗？”<<He>>抬头问你。
+            <<elseif _life_scene.action is 'wine'>>罗宾那杯几乎没动。你们聊了会儿，你问<<he>>要不要再待会儿，<<he>>就往你这边凑近了些。
+            <<else>>罗宾想听点安静的歌。你调低音量，<<he>>在你身旁靠好。谁也没急着找话。<</if>>
+        <</language>>
+      <<elseif _life_scene.action is 'meal' or _life_scene.action is 'tea'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin pulls the second chair out before sitting down. <<if C.npc.Robin.dom gte 40>>"You've been on your feet enough. Sit." <<He>> pushes your portion within reach, then starts telling you about the day.<<elseif C.npc.Robin.lust gte 30>>"I was hoping we could sit like this." <<He>> scoots <<his>> chair a little closer than needed, cheeks warm as <<he>> watches you taste it.<<else>>"I like doing this," <<he>> says, smiling over the table. "Just the two of us." <<He>> pauses to ask how your day went.<</if>>
+          <<option 'CN'>>
+            罗宾先替你拉开椅子，才坐了下来。<<if C.npc.Robin.dom gte 40>>“你站够久了，坐吧。”<<He>>把你那份推过来，讲起今天的事。<<elseif C.npc.Robin.lust gte 30>>“我还一直想这样和你坐着。”<<He>>把椅子挪得比平时更近，脸有点发烫，目光一直落在你身上。<<else>>“我喜欢这样，”<<he>>冲你笑了笑，“就我们两个。”<<He>>停了停，问你今天过得怎么样。<</if>>
+        <</language>>
+      <<elseif _life_scene.action is 'film'>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _life_scene.item is 'comedy'>>Robin laughs at a joke just after you do, then explains the part that made <<him>> laugh.<<elseif _life_scene.item is 'erotic'>><<if C.npc.Robin.lust gte 30>>Robin's breath catches as the scene unfolds. <<He>> presses against your shoulder, <<his>> fingers lacing through yours instead of hiding. "I didn't think we'd watch something like this together..." <<he>> whispers, not looking away.<<else>>Robin's eyes widen as <<he>> realizes what is playing. <<His>> face turns bright pink and <<he>> nervously clutches your sleeve, resting <<his>> forehead against your shoulder. "I didn't know you had a tape like this..." <<he>> stammers, unable to look away from the screen for long.<</if>><<elseif C.npc.Robin.dom gte 40>>Robin drapes an arm across the back of your seat, leaning in to whisper, "Watch. That's definitely a trap." <<He>> grins when you glance over.<<else>>Robin shifts forward whenever the hero gets into trouble. "That was obviously a trap," <<he>> whispers, then laughs when you remind <<him>> to keep watching.<</if>> When the credits start, <<he>> asks which one you would like to watch next time.
+          <<option 'CN'>>
+            <<if _life_scene.item is 'comedy'>>你刚笑出声，罗宾就跟着笑了起来，还指着刚才那段跟你解释笑点。<<elseif _life_scene.item is 'erotic'>><<if C.npc.Robin.lust gte 30>>画面展开时，罗宾屏住了呼吸。<<He>>没躲开，反而靠紧你的肩头，手指扣进你的指缝。“我没想到……我们会一起看这种片子……”<<he>>低声说着，眼神没从屏幕上移开。<<else>>看清屏幕上的画面，罗宾眼睛一下睁大了，脸瞬间通红。<<He>>紧张地攥住你的袖子，把发烫的额头抵在你肩上。“我不知道……你还有这种录像……”<<He>>结结巴巴地说完，目光还是忍不住往屏幕上瞟。<</if>><<elseif C.npc.Robin.dom gte 40>>罗宾把手臂搭在你椅背上，凑近低声说：“看着吧，肯定是个陷阱。”你转头时，<<he>>冲你笑了笑。<<else>>主角一遇险，罗宾就往前倾身。“明显是陷阱嘛。”<<He>>小声嘀咕，被你提醒专心看片后又笑了起来。<</if>>字幕滚起来时，<<he>>问你下次想看哪部。
+        <</language>>
+      <<elseif _life_scene.action is 'tidy'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin collects the cups while you clear the table. <<if C.npc.Robin.dom gte 40>>"Leave the heavy stack to me," <<he>> says, taking the tray before you can lift it. "You've already done enough."<<else>>"There's less to wash than at the orphanage," <<he>> says. You take half the stack before <<he>> can carry it all away. <<He>> smiles, looking relieved.<</if>>
+          <<option 'CN'>>
+            你擦桌子，罗宾收杯子。<<if C.npc.Robin.dom gte 40>>“重的这摞交给我。”你还没端起托盘，<<he>>就已经先接过去了，“你够累了。”<<else>>“比孤儿院要洗的少多了。”<<He>>说。你在<<he>>全端走前分走一半，<<he>>冲你笑了笑，看起来轻松不少。<</if>>
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            <<if _life_scene.action is 'wine'>>"People do this in films," Robin says, eyeing the bottle. <<if C.npc.Robin.lust gte 30>>After a couple of sips, <<his>> cheeks flush and <<he>> leans closer across the table.<<else>>"Do we have to talk about something important?" <<He>> smiles when you bring up something that happened today.<</if>>
+            <<else>>Robin taps out the rhythm with a finger. "I know this one." <<if C.npc.Robin.lust gte 30>><<He>> rests <<his>> head against your shoulder, humming along until the track ends.<<else>><<He>> hums a few notes, then laughs at <<himself>>. You stay until the music ends.<</if>><</if>>
+          <<option 'CN'>>
+            <<if _life_scene.action is 'wine'>>“电影里的人会这样。”罗宾盯着酒瓶说。<<if C.npc.Robin.lust gte 30>>才喝了两口，<<his>>脸就泛了红，隔着桌子往你这边倾过来。<<else>>“一定要聊正事吗？”你说起今天碰上的一件小事，<<he>>便笑了起来。<</if>>
+            <<else>>罗宾用指尖打着节拍。“这首我听过。”<<if C.npc.Robin.lust gte 30>><<He>>把头靠在你肩上，一直哼到曲子放完。<<else>><<He>>哼了两句，自己先笑了。你们一直坐到歌放完。<</if>><</if>>
+        <</language>>
+      <</if>>
+    <<case 'Whitney'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _life_scene.action is 'meal'>>Whitney grabs a bite before you finish setting the table. <<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>><<He>> pulls the best plate toward <<himself>> without asking. "Passable. Fetch me a drink."<<elseif _life_scene.item is 'pizza'>>"Now that's what I'm talking about." <<He>> tosses a slice on your plate, then takes a larger one for <<himself>>.<<elseif setup.foodstuff[_life_scene.item].food?.tags?.includes('spicy')>>"Smells like you know what you're doing, <<bitch>>." <<He>> grabs the sauce, eyeing your portion with a grin.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"Not bad," <<he>> murmurs, hooking an ankle around yours under the table. "Keep feeding me like this and I might keep you around."<<else>>"You made all this?" <<He>> takes another bite. "It's good. Don't let it go to your head."<</if>>
+          <<elseif _life_scene.action is 'tea' or _life_scene.action is 'wine'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>Whitney takes a sip and slams <<if _life_scene.action is 'wine'>>the glass<<else>>the cup<</if>> down. "Took you long enough to pour it."<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>Whitney raises <<if _life_scene.action is 'wine'>>the glass<<else>>the cup<</if>> in a slow toast, eyes trailing over you. "To my talented <<bitch>>. Let's see how you look after another round."<<else>>Whitney raises <<if _life_scene.action is 'wine'>>the glass<<else>>the cup<</if>> in a mocking toast. "To my talented slut." <<He>> takes a drink, then catches you staring. "What? I'm being nice."<</if>> <<if _life_scene.action is 'wine'>><<He>> shoves the bottle between you.<<else>><<He>> leans back, eyeing you.<</if>>
+          <<elseif _life_scene.action is 'film'>>Whitney sprawls in the next seat. <<if _life_scene.item is 'comedy'>>"Fucking idiot." <<He>> points at the screen, laughing loudly.<<elseif _life_scene.item is 'erotic'>><<if C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>Whitney lets out a low whistle as the couple on screen starts undressing, then hauls you flush against <<him>>, <<his>> hand sliding high up your thigh. "Forget the screen, <<bitch>>. You're already wet just sitting next to me, aren't you?"<<else>>Whitney lets out a low whistle as the couple on screen starts undressing. <<He>> leans across the armrest and drops a hand onto your thigh. "Didn't know you were in that kind of mood, <<bitch>>. Getting worked up just watching?"<</if>><<else>>"That idiot's going to get killed," <<he>> says, pointing at the screen.<</if>> <<if _life_scene.item isnot 'erotic'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>><<He>> hogs the armrest and shoots you a glare when your elbow brushes <<his>>.<<elseif C.npc.Whitney.dom gte 10>><<He>> claims the armrest, then grudgingly shifts an inch when you nudge <<him>>.<<else>><<He>> shifts <<his>> elbow aside before yours touches it.<</if>> <<He>> finally shuts up long enough to see whether <<he>> was right.<</if>>
+          <<elseif _life_scene.action is 'tidy'>><<if C.npc.Whitney.dom gte 10 and C.npc.Whitney.love lt 60>>"I've seen worse," Whitney says, kicking <<his>> feet up instead of moving. When you hold out the mess <<he>> left beside the chair, <<he>> scoffs. "You're the one who cares. Put it away yourself, <<bitch>>."<<elseif C.npc.Whitney.love gte 60 or C.npc.Whitney.lust gte 35>>"I've seen worse," Whitney mutters. You shove the pile <<he>> left straight into <<his>> arms. <<He>> swears under <<his>> breath, glaring at you, then dumps it onto the shelf anyway.<<else>>"I've seen worse," Whitney says, looking around. You hand <<him>> the mess <<he>> left behind. <<He>> complains, but puts it away while you finish the table.<</if>>
+          <<else>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>Whitney cranks the volume up and catches your wrist when you reach for the control. "Leave it. My house, my rules."<<else>>Whitney turns the volume up, then watches your hand reach for the control. "Fine. Don't want to wake the whole fucking street." <<He>> leaves it lower, tapping <<his>> heel against the chair.<</if>><</if>>
+        <<option 'CN'>>
+          <<if _life_scene.action is 'meal'>>你还没摆好桌子，惠特尼已经偷尝了一口。<<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>><<He>>二话不说把最好看的那盘拽到自己面前。“还算能吃。去给我拿杯喝的。”<<elseif _life_scene.item is 'pizza'>>“这才像样。”<<He>>往你盘子里甩了一片，自己挑了块更大的。<<elseif setup.foodstuff[_life_scene.item].food?.tags?.includes('spicy')>>“闻着不错，挺会嘛，骚货。”<<He>>捞起酱料，笑着瞟向你那份。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“手艺不错。”<<he>>低声说着，在桌下用脚踝勾住你的小腿，“一直这么喂我，我倒可以考虑留着你。”<<else>>“都是你做的？”<<He>>又咬了一口，“不错，别得意。”<</if>>
+          <<elseif _life_scene.action is 'tea' or _life_scene.action is 'wine'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>惠特尼喝了一口，重重放下杯子。“倒杯东西都磨磨蹭蹭。”<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>惠特尼慢悠悠举杯，目光在你身上打转。“敬我能干的小骚货。真想看你再喝一轮会是什么样。”<<else>>惠特尼举杯，装模作样敬了敬你。“敬我能干的小骚货。”<<He>>喝完发现你在看<<him>>，“干嘛？我在夸你。”<</if>><<if _life_scene.action is 'wine'>><<He>>把酒瓶推到中间。<<else>><<He>>往椅背上一靠，懒洋洋地看着你。<</if>>
+          <<elseif _life_scene.action is 'film'>>惠特尼瘫在旁边的座位里。<<if _life_scene.item is 'comedy'>>“真他妈蠢。”<<He>>指着屏幕大笑。<<elseif _life_scene.item is 'erotic'>><<if C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>屏幕上两人脱衣抱在一起时，惠特尼吹了声口哨，一把将你拽进怀里，手直接探上你的大腿内侧。“还看什么屏幕，骚货……光挨着我坐着就湿了吧？”<<else>>屏幕上两人抱在一起时，惠特尼吹了声口哨，越过扶手一把按住你的大腿。“没看出来你还有这兴致，骚货……光看着就受不了了？”<</if>><<else>>“那傻子肯定要死。”<<He>>指着屏幕说。<</if>><<if _life_scene.item isnot 'erotic'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>><<He>>霸占着扶手，你胳膊刚碰过去就被瞪了回来。<<elseif C.npc.Whitney.dom gte 10>><<He>>占着扶手，被你推了一把才不情不愿挪开一寸。<<else>>你手肘还没碰到，<<he>>就先让开了。<</if>><<He>>难得闭嘴看了一会儿，等着看自己猜没猜中。<</if>>
+          <<elseif _life_scene.action is 'tidy'>><<if C.npc.Whitney.dom gte 10 and C.npc.Whitney.love lt 60>>“我见过更乱的。”惠特尼把脚翘了起来。你把<<he>>乱丢的东西塞过去，<<he>>嗤笑一声，“谁嫌乱谁收拾。自己放好，骚货。”<<elseif C.npc.Whitney.love gte 60 or C.npc.Whitney.lust gte 35>>“我见过更乱的。”惠特尼嘟囔着。你把东西直接塞进<<he>>怀里，<<he>>骂了句脏话，瞪着你还是粗暴地全塞进了架子。<<else>>“我见过更乱的。”惠特尼扫了眼屋子。你把<<he>>落下的东西塞过去，<<he>>嘴上抱怨，还是赶在你擦完桌子前收好了。<</if>>
+          <<else>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>惠特尼把音量拧得震天响，见你伸手就一把攥住手腕。“别动。这儿我说了算。”<<else>>惠特尼调高音量，又盯着你伸向开关的手。“行吧，省得把整条街都他妈吵醒。”<<He>>没再拧回去，脚跟一下下敲着椅腿。<</if>><</if>>
+      <</language>>
+    <<case 'Kylar'>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _life_scene.action is 'meal'>>Kylar waits for you to sit before touching <<his>> portion. <<if C.npc.Kylar.rage gte 50>><<He>> watches your hands closely before eating. "Did anyone else try to feed you today?"<<elseif _life_scene.item is 'chilli_con_carne'>>"You remembered." <<He>> takes the first spoonful too quickly, then slows down to match you.<<elseif C.npc.Kylar.love gte 60>>"You made this for us?" <<He>> smiles, watching you take the first bite before eating.<<else>>"You kept some for me?" <<He>> looks from the plate to you, then takes a bite. "Thank you."<</if>>
+          <<elseif _life_scene.action is 'tea'>><<if C.npc.Kylar.rage gte 50>>Kylar stares at you over the rim without blinking. "You're not going anywhere else tonight, are you?"<<elseif C.npc.Kylar.lust gte 35>>Kylar's fingers brush yours, <<his>> gaze lingering on your mouth. "We could stay here all night," <<he>> whispers.<<else>>Kylar looks up at you. "We could do this again," <<he>> says quietly, waiting for your answer.<</if>>
+          <<elseif _life_scene.action is 'film'>>Kylar chooses the seat nearest you, though the rest of the room is empty. <<if _life_scene.item is 'erotic'>><<if C.npc.Kylar.rage gte 50>>Kylar catches <<his>> breath. <<He>> presses tight against your side, <<his>> fingers trembling in yours. "Are you watching them, or thinking of me? Only look at me, <<kylar_pet_name>>..."<<elseif C.npc.Kylar.lust gte 35>>Kylar's breathing turns ragged. <<He>> leans close against your shoulder, <<his>> hand sliding tightly over yours. "Is this what you want? You don't have to watch them... I'm right here."<<else>>Kylar's face goes bright red. <<He>> leans against your shoulder and whispers, "Is this... what you like? We can do whatever you want..."<</if>><<elseif C.npc.Kylar.rage gte 50>>Whenever the lead kisses someone on screen, <<he>> looks at you. "You aren't thinking about anyone else, are you?"<<else>>"You can choose next time too." <<He>> smiles, looking at you when the screen lights up.<</if>>
+          <<elseif _life_scene.action is 'wine'>>Kylar eyes the bottle before tasting. "This one's from a shop?" <<if C.npc.Kylar.rage gte 50>><<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>"Who else have you brought down here?"<<else>>"Who else have you brought here?"<</if>> <<He>> studies your face while you answer.<<elseif C.npc.Kylar.lust gte 35>><<He>> shifts <<his>> chair until <<his>> knee presses against yours. "You look nice like this."<<else>><<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>"It's nice down here."<<else>>"It's nice here."<</if>> <<He>> stays close beside you.<</if>>
+          <<elseif _life_scene.action is 'tidy'>>Kylar clears the table, then stops over a scrap of paper. <<if C.npc.Kylar.rage gte 50>>"Whose handwriting is this?" <<he>> asks sharply, holding it up until you explain and toss it.<<else>>"Do you still want this?" <<He>> waits for your answer before throwing it out.<</if>>
+          <<else>>Kylar recognises the melody halfway through. <<if C.npc.Kylar.rage gte 50>>"Does this remind you of someone?" <<He>> falls quiet when you tell <<him>> why you chose it.<<elseif C.npc.Kylar.love gte 60>><<He>> hums beneath <<his>> breath, resting <<his>> hand near yours.<<else>><<He>> hums beneath <<his>> breath, only loud enough for you to hear.<</if>><</if>>
+        <<option 'CN'>>
+          <<if _life_scene.action is 'meal'>>凯拉尔等你坐下，才动了自己那份。<<if C.npc.Kylar.rage gte 50>>动筷前，<<he>>紧盯着你的手。“今天还有别人给你做饭吗？”<<elseif _life_scene.item is 'chilli_con_carne'>>“你记得。”<<He>>第一勺吃得太急，又放慢速度跟着你吃。<<elseif C.npc.Kylar.love gte 60>>“这是为我们做的吗？”<<He>>笑了笑，先看你吃了一口才动筷。<<else>>“你给我留了？”<<He>>看看盘子又看看你，尝了一口，“谢谢。”<</if>>
+          <<elseif _life_scene.action is 'tea'>><<if C.npc.Kylar.rage gte 50>>凯拉尔一眨不眨地盯着你。“你今晚还要出去吗？去哪儿？”<<elseif C.npc.Kylar.lust gte 35>>凯拉尔的指尖擦过你的手背，目光停在你唇上。“我们可以整晚都待在这儿。”<<he>>低声说。<<else>>凯拉尔抬头看你。“下次也一起喝，好吗？”<<He>>等着你点头。<</if>>
+          <<elseif _life_scene.action is 'film'>>放映室其他座位全空着，凯拉尔仍挑了最贴近你的那个。<<if _life_scene.item is 'erotic'>><<if C.npc.Kylar.rage gte 50>>凯拉尔呼吸一滞，紧贴到你身旁，手指发抖地攥住你的手。“你在看他们，还是在想我？只能看我，<<kylar_pet_name>>……”<<elseif C.npc.Kylar.lust gte 35>>凯拉尔呼吸变急，贴着你的肩头用力覆住你的手。“你想要这种吗？不用看他们……我就在这儿。”<<else>>凯拉尔整张脸一下涨红了。<<He>>靠在你肩上，低声问：“你……喜欢这种吗？你想怎么做……我都行……”<</if>><<elseif C.npc.Kylar.rage gte 50>>屏幕上的主角一亲吻，<<he>>就转头盯着你。“你没在想别人吧？”<<else>>“下次也让你挑。”<<He>>笑着说。屏幕亮起时，<<he>>仍在看你。<</if>>
+          <<elseif _life_scene.action is 'wine'>>凯拉尔先盯了会儿酒瓶，才尝了一口。“店里买的？”<<if C.npc.Kylar.rage gte 50>><<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>“你还带谁下来过？”<<else>>“你还带谁来过这儿？”<</if>><<He>>盯着你的脸，等你回答。<<elseif C.npc.Kylar.lust gte 35>><<He>>把椅子挪近，膝盖贴上你的。“你这样真好看。”<<else>><<if _life_scene.origin is 'Deadwood Reblooms Property Wine Cellar'>>“下面挺安静的。”<<else>>“这里挺好。”<</if>><<He>>挨着你坐着没挪开。<</if>>
+          <<elseif _life_scene.action is 'tidy'>>凯拉尔收着桌上的东西，却盯着一张字条停住了。<<if C.npc.Kylar.rage gte 50>>“这是谁的字？”<<he>>绷着脸捏着字条，等你解释完才扔进垃圾桶。<<else>>“这个还要吗？”等你点头，<<he>>才扔掉。<</if>>
+          <<else>>曲子放到一半，凯拉尔认出了旋律。<<if C.npc.Kylar.rage gte 50>>“听这个会想起谁？”你说明白原因，<<he>>才安静下来。<<elseif C.npc.Kylar.love gte 60>><<He>>低声哼着，手搭在离你不远的地方。<<else>><<He>>低声哼着，只够你听见。<</if>><</if>>
+      <</language>>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _life_scene.action is 'meal'>><<if _life_scene.item is 'apple_crumble'>>"Oh, you made crumble!" Sydney catches <<himself>> saying it too loudly, then digs in. Before long, <<he>> has to brush crumbs from <<his>> sleeve.<<elseif setup.foodstuff[_life_scene.item].food?.tags?.includes('spicy')>>Sydney takes a careful bite, then reaches for <<his>> drink with watering eyes. "It's good. I just wasn't ready for that."<<elseif _sydneyStatus.includes('corrupt')>>Sydney tastes it, then leans across the table with a playful grin. "Better than the temple kitchen, anyway."<<elseif _sydneyStatus.includes('pure')>>Sydney thanks you quietly before tasting, clearly touched that you cooked.<<else>>Sydney thanks you before tasting, then asks how you made it. <<He>> listens closely enough to forget the last mouthful on <<his>> fork.<</if>>
+          <<elseif _life_scene.action is 'tea'>>Sydney pushes the book aside. <<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>"There. Forget the books." <<He>> grins, reaching across to trace <<his>> fingers over your knuckles.<<elseif _sydneyStatus.includes('corrupt')>>"There. Now I can give you all my attention." <<He>> grins, leaving it shut.<<elseif _sydneyStatus.includes('pure')>>"Thank you. I needed a break." <<He>> slips the bookmark in and shuts it.<<else>>"Thank you. Let's talk for a bit."<</if>>
+          <<elseif _life_scene.action is 'film'>>Sydney checks the running time before sitting down. <<if _life_scene.item is 'erotic'>><<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>Sydney doesn't look away from the screen, sliding a hand onto your knee. "Did you pick this just to test me? I could show you much better than that, right here."<<elseif _sydneyStatus.includes('corrupt')>>Sydney doesn't look away from the screen, leaning in close. "Did you pick this just to test me? They aren't doing it very well. I could show you better."<<elseif _sydneyStatus.includes('pure')>>Sydney gasps, <<his>> face turning bright red. "Th-this is shameless!" <<He>> covers <<his>> eyes with both hands, though <<his>> fingers soon part just enough to peek.<<else>>Sydney coughs, <<his>> ears turning pink. "Um. Well, I suppose it's... educational in a way?" <<He>> watches stiffly, refusing to admit <<he>> is flustered.<</if>><<elseif _sydneyStatus.includes('corrupt')>>"If I fall asleep, you can tell me the ending." <<He>> smiles, then spends the next scene pointing out what the characters have missed.<<elseif _sydneyStatus.includes('pure')>>"Just this one." <<He>> follows the story closely, whispering a question when a familiar line comes up.<<else>>Sydney settles in comfortably, asking what you thought of the opening.<</if>>
+          <<elseif _life_scene.action is 'wine'>>Sydney eyes the wine.  <<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>"Are you trying to get me drunk?" <<He>> laughs, leaning closer for another sip.<<elseif _sydneyStatus.includes('corrupt')>>"Am I meant to say something about the bouquet?" <<He>> tries a solemn face, but can't keep it.<<elseif _sydneyStatus.includes('pure')>>Sydney takes a small taste and sets it aside. "That's enough for me." <<He>> stays to talk.<<else>>Sydney takes a sip and nods. "It's pleasant. Not too strong."<</if>>
+          <<elseif _life_scene.action is 'tidy'>>“There’s my library book. I was about to fine myself.”
+          <<else>>Sydney recognises a phrase in the song and quietly follows the next line. <<if _sydneyStatus.includes('corrupt')>>"You heard that?" <<He>> laughs, and sings the next bit louder.<<elseif _sydneyStatus.includes('pure')>><<He>> looks away when you notice, but keeps tapping the rhythm.<<else>><<He>> smiles when you catch <<him>> humming along.<</if>><</if>>
+        <<option 'CN'>>
+          <<if _life_scene.action is 'meal'>><<if _life_scene.item is 'apple_crumble'>>“啊，你做了苹果酥！”悉尼脱口喊出声，意识到音量后埋头就吃，没多久就得拍掉袖子上的碎屑。<<elseif setup.foodstuff[_life_scene.item].food?.tags?.includes('spicy')>>悉尼尝了一口，眼睛一下湿了，忙抓过水喝。“很好吃，只是没想到这么辣。”<<elseif _sydneyStatus.includes('corrupt')>>悉尼尝完隔着桌子凑过来坏笑，“比神殿厨房强多了。”<<elseif _sydneyStatus.includes('pure')>>悉尼小声道了谢才动叉子，显然很珍惜你亲手做的饭。<<else>>悉尼道过谢尝了一口，问起做法，听得太认真，忘了叉子上还留着最后一口。<</if>>
+          <<elseif _life_scene.action is 'tea'>>悉尼把书往旁边一推。<<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>“好了，别管书了。”<<He>>笑着伸手，指尖摩挲着你的手背。<<elseif _sydneyStatus.includes('corrupt')>>“好了，现在专心看你。”<<He>>笑着没再翻开书。<<elseif _sydneyStatus.includes('pure')>>“谢谢，正好歇会儿。”<<He>>夹好书签合上书。<<else>>“谢谢，咱们聊会儿天吧。”<</if>>
+          <<elseif _life_scene.action is 'film'>>悉尼扫了眼时长才坐下。<<if _life_scene.item is 'erotic'>><<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>悉尼目光没离开屏幕，手直接搭上你的膝盖。“特意挑这部来试探我吗？就在这儿，我可以给你看更好的。”<<elseif _sydneyStatus.includes('corrupt')>>悉尼目光没离开屏幕，反而凑近过来。“特意挑这部来试探我吗？他们演得不怎么样……我可以教你更好的。”<<elseif _sydneyStatus.includes('pure')>>悉尼低呼一声，脸红到耳根。“这、这也太不知羞耻了！”<<He>>慌忙捂住眼睛，指缝却悄悄张开往外看。<<else>>悉尼干咳一声，耳尖发红。“嗯……姑且也算做点研究吧？”<<He>>坐得笔直，硬撑着不肯承认自己慌了。<</if>><<elseif _sydneyStatus.includes('corrupt')>>“我要是睡着了，你得告诉我结局。”<<He>>笑着说，下一幕就指出了角色漏掉的线索。<<elseif _sydneyStatus.includes('pure')>>“就这一部。”<<He>>认真看着，听到熟悉的台词便小声问你一句。<<else>>悉尼靠回椅背，问你觉得开头怎么样。<</if>>
+          <<elseif _life_scene.action is 'wine'>>悉尼端详着酒杯。<<if _sydneyStatus.includes('corruptLust') or (_sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 40)>>“想把我灌醉？”<<He>>笑了一声，又抿一口，往你这边靠了靠。<<elseif _sydneyStatus.includes('corrupt')>>“是不是该夸句酒香？”<<He>>想装出一本正经，很快自己先笑了。<<elseif _sydneyStatus.includes('pure')>>悉尼只抿了一小口就放下了。“我这样就够了。”<<He>>留下来陪你说话。<<else>>悉尼抿了一口，点点头。“味道不错，也不冲。”<</if>>
+          <<elseif _life_scene.action is 'tidy'>>“原来这本书在这儿。再找不到，我都得给自己开罚单了。”
+          <<else>>悉尼认出歌里的一句，跟着哼起下一行。<<if _sydneyStatus.includes('corrupt')>>“被你听见了？”<<He>>笑起来，唱得更响了。<<elseif _sydneyStatus.includes('pure')>>发现你在看，<<he>>避开目光，指尖仍打着拍子。<<else>>被你抓到哼歌，<<he>>不好意思地笑了。<</if>><</if>>
+      <</language>>
+  <</switch>>
+  <</if>>
+<</widget>>
+
+<!-- 复用本次活动的时间与回应记录，不延长人物在家日程。 -->
+<<widget 'deadwood-reblooms-home-life-followup-ready'>>
+  <<set _home_estate to maplebirch.get('Finance').realEstate, _home_scene to _home_estate.life.scene>>
+  <<set $_followup_duration to _args[0] ?? 10>>
+  <<set _home_followup_ready to maplebirch.passage.title is 'Deadwood Reblooms Property Life Finish'
+    and _home_scene?.action isnot 'wine' and _home_scene?.first and !_home_scene.followup
+    and _home_estate.current?.id is _home_scene.property_id and _home_scene.partner
+    and Number.isFinite(_home_scene.at) and Time.date.timeStamp gte _home_scene.at
+    and ($_followup_duration is 0 or Time.date.timeStamp lte _home_scene.at + 3600)
+    and isLoveInterest(_home_scene.partner) and _home_estate.life.bathing?.partner isnot _home_scene.partner
+    and _home_estate.residents.home(_home_scene.property_id).some(resident => resident.id === _home_scene.partner)
+    and _home_estate.life.free(_home_scene.partner, $_followup_duration)
+    and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$eventforced
+    and !$nextPassage and !$nextPassageCheck and $stress lt $stressmax>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-life-followup-act'>>
+  <<deadwood-reblooms-home-life-followup-ready>>
+  <<if !_home_followup_ready or _home_scene isnot _args[1] or !['talk', 'close'].includes(_args[0])>><<exit>><</if>>
+  <<if _args[0] is 'talk' and $worn.face.type.includes('gag')>><<exit>><</if>>
+  <<set $_followup_scene to _home_scene, $_followup_choice to _args[0], $_followup_origin to $passage, $_followup_location to $location>>
+  <<pass 10>>
+  <!-- 完成后不再预留十分钟，只确认这次交谈仍在原处、对方仍在。 -->
+  <<deadwood-reblooms-home-life-followup-ready 0>>
+  <<if !_home_followup_ready or _home_scene isnot $_followup_scene or $passage isnot $_followup_origin or $location isnot $_followup_location
+      or ($_followup_choice is 'talk' and $worn.face.type.includes('gag'))>><<exit>><</if>>
+  <<set $_followup_scene.followup to $_followup_choice>>
+  <<if $_followup_scene.partner>>
+    <<npcincr $_followup_scene.partner love 1>>
+    <<if $_followup_scene.partner is 'Robin'>>
+      <<npcincr Robin trauma -1>>
+    <</if>>
+    <<if $_followup_scene.partner is 'Kylar'>>
+      <<npcincr Kylar rage -1>>
+    <</if>>
+  <</if>>
+  <<if $_followup_choice is 'talk'>>
+    <<stress -2>>
+  <<else>>
+    <<stress -1>><<tiredness -1>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-life-followup'>>
+  <<deadwood-reblooms-home-life-followup-ready>>
+  <<if _home_scene.followup>>
+    <<if _home_scene.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _home_scene.followup is 'talk'>>
+          <<if $flashbacks gte 1 and $controlled is 0>>You try to explain how things that have already happened keep coming back when you do not want them to.
+          <<elseif $anxiety gte 1 and $controlled is 0>>You talk about the small things you cannot stop worrying about, even after coming home.
+          <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>You talk about lying awake when all you want is to sleep.
+          <<elseif currentSkillValue('english') gte 500>>You find the words for something that has been bothering you.<<else>>You pause a few times, trying to explain the part that has stayed with you.<</if>>
+          <<switch _home_scene.partner>>
+            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>Robin listens with both feet tucked beneath the chair. "I'm glad you told me." <<nnpc_He 'Robin'>> asks you to stay a little longer.<<elseif C.npc.Robin.dom gte 40>>"You could have told me sooner." Robin leans forward and listens until you finish.<<elseif C.npc.Robin.lust gte 30>>Robin listens closely, leaning near enough for <<nnpc_his 'Robin'>> hand to cover yours on the table. "Thank you for telling me."<<else>>Robin listens without interrupting. <<if $Romance?.robin?.shop?.open>>"The shop kept me busy today," <<nnpc_he 'Robin'>> adds, smiling when you nod.<<if maplebirch.get('Countryside')?.orchard.unlocked>> "The orchard fruit arrived fresh this morning, too."<</if>><<else>>"Want to hear about mine?" <<nnpc_He 'Robin'>> smiles when you nod.<</if>><</if>>
+            <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>Whitney scoffs. "Quit whining and deal with it." Still, <<nnpc_he 'Whitney'>> doesn't get up until you're done talking.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"What a fucking day." Whitney drapes an arm over the back of your chair, pulling you closer. "Go on. Who do I need to hit?"<<else>>"What a fucking day." Whitney leans back, then looks at you when you stop talking. "Go on. I'm listening." <<nnpc_He 'Whitney'>> lets you finish before telling you about the walk home.<</if>>
+            <<case 'Kylar'>><<if C.npc.Kylar.rage gte 50>>Kylar wants to know who was there. You finish explaining what happened before answering. <<nnpc_He 'Kylar'>> listens, though <<nnpc_his 'Kylar'>> fingers keep turning against the edge of the seat.<<else>>Kylar remembers a detail you mentioned earlier and asks about it. "You can tell me these things." <<nnpc_He 'Kylar'>> sounds pleased that you did.<</if>>
+            <<case 'Sydney'>>Sydney puts the book out of reach. <<if _sydneyStatus.includes('corrupt')>>"Tell me who annoyed you," <<nnpc_he 'Sydney'>> says with a sharp little smile, leaning in to listen.<<elseif _sydneyStatus.includes('pure')>>"Which part is still bothering you?" <<nnpc_He 'Sydney'>> leaves you time to answer gently, then tells you about <<if $sydneyScience is 1>>Sirris keeping <<nnpc_him 'Sydney'>> behind to check notes in science today<<else>>something that went wrong at the library<</if>>.<<else>>"Which part is still bothering you?" <<nnpc_He 'Sydney'>> listens quietly, then shares a small moment from <<nnpc_his 'Sydney'>> own day.<</if>>
+          <</switch>>
+        <<else>>
+          <<if $flashbacks gte 1 and $controlled is 0>>You leave the story untold. The seat beneath you and the familiar voice beside you help you keep your attention on this room.
+          <<elseif $anxiety gte 1 and $controlled is 0>>You still glance towards the door now and then, but leave the conversation for another time. There is someone sitting beside you.
+          <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>You settle back without trying to make yourself sleep. Sitting together will do for now.
+          <<else>>You stay where you are, leaving the conversation for another time.<</if>>
+          <<switch _home_scene.partner>>
+            <<case 'Robin'>>Robin draws the other chair nearer. <<if C.npc.Robin.trauma gte 20>><<nnpc_His 'Robin'>> eyes follow a sound in the hallway, then return to you.<<elseif C.npc.Robin.lust gte 30>><<nnpc_He 'Robin'>> rests <<nnpc_his 'Robin'>> head against your shoulder, letting the silence settle.<<else>><<nnpc_He 'Robin'>> smiles when you glance over.<</if>> Neither of you gets up yet.
+            <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>"Good. Quiet's better." Whitney puts <<nnpc_his 'Whitney'>> boots back up on the spare seat without another word.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"Tired?" Whitney pulls your chair closer by the arm and tucks you against <<nnpc_his 'Whitney'>> side. "Then shut up and sit."<<else>>"Tired?" Whitney moves <<nnpc_his 'Whitney'>> feet off the spare seat. "Sit, then." <<nnpc_He 'Whitney'>> leans back beside you, letting the conversation drop.<</if>>
+            <<case 'Kylar'>>Kylar watches you settle back. <<if C.npc.Kylar.rage gte 50>>"You're staying?" <<nnpc_He 'Kylar'>> waits for your nod before sitting still.<<elseif C.npc.Kylar.lust gte 35>><<nnpc_He 'Kylar'>> links <<nnpc_his 'Kylar'>> fingers tightly through yours, leaning warm against your arm.<<else>><<nnpc_He 'Kylar'>> sits close enough for your sleeves to touch, smiling to <<nnpc_himself 'Kylar'>>.<</if>>
+            <<case 'Sydney'>>Sydney leaves the bookmark in place. <<if _sydneyStatus.includes('corrupt')>>"We don't have to talk." <<nnpc_He 'Sydney'>> grins, resting <<nnpc_his 'Sydney'>> knee against yours.<<elseif _sydneyStatus.includes('pure')>>"We don't have to talk." <<nnpc_He 'Sydney'>> settles into the next chair, letting <<nnpc_his 'Sydney'>> shoulders drop.<<else>>"Just sitting here is fine." <<nnpc_He 'Sydney'>> leans back beside you in comfortable quiet.<</if>>
+          <</switch>>
+        <</if>>
+      <<option 'CN'>>
+        <<if _home_scene.followup is 'talk'>>
+          <<if $flashbacks gte 1 and $controlled is 0>>你试着说清，为什么那些已经过去的事，总会在你不愿想起时闯回脑海。
+          <<elseif $anxiety gte 1 and $controlled is 0>>你说起那些放不下的小事。即使回到家，它们也还在脑海里打转。
+          <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>你说起那些睡不着的时候。明明只想睡一觉，却只能睁着眼睛。
+          <<elseif currentSkillValue('english') gte 500>>你总算想好该怎么说起那件烦心事。<<else>>你停顿了几次，试着说清憋在心里的那件事。<</if>>
+          <<switch _home_scene.partner>>
+            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>罗宾缩着脚坐在椅子上，等你说完才抬头。“谢谢你肯告诉我。”<<nnpc_he 'Robin'>>问你能不能再待一会儿。<<elseif C.npc.Robin.dom gte 40>>“早点告诉我就好了。”罗宾倾过身，认真听你说完。<<elseif C.npc.Robin.lust gte 30>>罗宾认真听着，凑近过来把手覆在你手背上。“谢谢你愿意告诉我。”<<else>>罗宾没有打断你。<<if $Romance?.robin?.shop?.open>>“今天店里忙了一阵。”<<nnpc_he 'Robin'>>笑着说。<<if maplebirch.get('Countryside')?.orchard.unlocked>>“今早果园送来的果子也挺新鲜。”<</if>><<else>>“想听听我今天的事吗？”你点头时，<<nnpc_he 'Robin'>>便笑了。<</if>><</if>>
+            <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>惠特尼嗤笑一声。“少抱怨，自己扛着。”不过等你说完，<<nnpc_he 'Whitney'>>也没急着起身。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“真他妈够呛。”惠特尼把手臂搭到你椅背上，顺势把你往怀里带了带。“说吧。要我去收拾谁？”<<else>>“真他妈够呛。”惠特尼往后一靠，见你不说了，又望过来。“接着说，我听着呢。”等你说完，<<nnpc_he 'Whitney'>>才讲起回家路上的事。<</if>>
+            <<case 'Kylar'>><<if C.npc.Kylar.rage gte 50>>凯拉尔想知道当时还有谁。你先讲清经过才回答，<<nnpc_he 'Kylar'>>听着，手指不住拧着椅边。<<else>>凯拉尔记得你先前提过的细节，又追问了一句。“这些事，你可以告诉我。”听起来<<nnpc_he 'Kylar'>>很高兴你肯开口。<</if>>
+            <<case 'Sydney'>>悉尼合上书。<<if _sydneyStatus.includes('corrupt')>>“跟我说说，是谁惹你不高兴了？”<<nnpc_he 'Sydney'>>坏笑着凑近听你说。<<elseif _sydneyStatus.includes('pure')>>“哪一件事还让你放不下？”<<nnpc_he 'Sydney'>>等你慢慢说完，随后也提起今天<<if $sydneyScience is 1>>在科学课上被西里斯留下来核对笔记的事<<else>>在图书馆犯的一点小错<</if>>。<<else>>“哪一件事还让你放不下？”<<nnpc_he 'Sydney'>>安静听完，也同你说起今天的一点琐事。<</if>>
+          <</switch>>
+        <<else>>
+          <<if $flashbacks gte 1 and $controlled is 0>>你没说起那些事。身下的椅子和身旁熟悉的声音把你拉回了这间屋子。
+          <<elseif $anxiety gte 1 and $controlled is 0>>你仍不时望向门口，把想说的话留到稍后。至少现在有人坐在你身旁。
+          <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>你靠回椅背，没再硬逼自己睡。先这么坐着就好。
+          <<else>>你没有起身，把想说的话留到稍后。<</if>>
+          <<switch _home_scene.partner>>
+            <<case 'Robin'>>罗宾将另一把椅子挪近了些。<<if C.npc.Robin.trauma gte 20>><<nnpc_his 'Robin'>>视线跟着走廊里的声响转了转，又回到你身上。<<elseif C.npc.Robin.lust gte 30>><<nnpc_He 'Robin'>>把头靠在你肩上，任由屋里安静下来。<<else>>你望过去时，<<nnpc_he 'Robin'>>便朝你笑。<</if>>谁也没有急着离开。
+            <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>“正好。安静点更好。”惠特尼二话不说又把靴子搭回空座上。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“累了？”惠特尼拽过你的椅背，把你按到自己身侧。“那就闭嘴坐着。”<<else>>“累了？”惠特尼把脚从空座上挪开。“那就坐着。”<<nnpc_he 'Whitney'>>在你身旁靠回椅背，没有再催你说话。<</if>>
+            <<case 'Kylar'>>凯拉尔看着你靠回椅背。<<if C.npc.Kylar.rage gte 50>>“你不走了？”等你点头，<<nnpc_he 'Kylar'>>才坐稳。<<elseif C.npc.Kylar.lust gte 35>><<nnpc_He 'Kylar'>>十指扣紧你的手，整个人贴在你胳膊上。<<else>><<nnpc_he 'Kylar'>>挨着你坐下，衣袖贴在一起，嘴角带着笑。<</if>>
+            <<case 'Sydney'>>悉尼没抽出书签。<<if _sydneyStatus.includes('corrupt')>>“不说话也可以。”<<nnpc_he 'Sydney'>>笑着，用膝盖碰了碰你的。<<elseif _sydneyStatus.includes('pure')>>“不说话也可以。”<<nnpc_he 'Sydney'>>在旁边的椅子里坐稳，肩膀松了下来。<<else>>“就这样坐着也挺好。”<<nnpc_he 'Sydney'>>靠回椅背，屋里安静下来。<</if>>
+          <</switch>>
+        <</if>>
+    <</language>>
+    <<if _home_scene.partner>>
+      <br><br><<glove _home_scene.partner>>
+      <<if _home_scene.partner is 'Robin'>><<lrtrauma>><</if>>
+      <<if _home_scene.partner is 'Kylar'>><<lksuspicion>><</if>>
+    <</if>><br><br>
+  <<elseif _home_followup_ready>>
+    <<capture _home_scene>>
+      <<if !$worn.face.type.includes('gag')>>
+        <<socialiseicon>><<lanLink ['Talk about your day (0:10)', '聊聊今天的事 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-reblooms-home-life-followup-act 'talk' _home_scene>><</lanLink>><<lstress>><br>
+      <</if>>
+      <<relaxicon>><<lanLink ['Sit quietly together (0:10)', '安静坐一会儿 (0:10)'] 'Deadwood Reblooms Property Life Finish'>><<deadwood-reblooms-home-life-followup-act 'close' _home_scene>><</lanLink>><<lstress>><<ltiredness>><br>
+    <</capture>>
+    <br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Property Life Finish
+<<set _estate to maplebirch.get('Finance').realEstate>>
+<<set _life_scene to _estate.life.scene>>
+<<if !_estate.current or !_life_scene or _life_scene.property_id isnot _estate.current.id>>
+  <<lanSwitch 'You had to stop before you could finish.' '还没来得及做完，你就不得不停了下来。'>><br><br>
+  <<getouticon>><<lanLink `_estate.current ? ['Return to the sitting room', '返回起居室'] : ['Return to the agency', '返回房产中介']` `_estate.current ? 'Deadwood Reblooms Property Home' : 'Deadwood Reblooms Property Office'`>><</lanLink>><<exit>>
+<</if>>
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Life Finish'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _life_wine to _life_scene.action is 'wine' ? _estate.life.wine(_life_scene.item) : null>>
+<<if _life_scene.action is 'wine' and _life_scene.followup>>
+  <<deadwood-reblooms-home-wine-aftermath>>
+<<else>>
+<<language>>
+  <<option 'EN'>>
+    <<switch _life_scene.action>>
+      <<case 'meal'>>You set two portions of <<recipe_name _life_scene.item>> on the table. <<if Time.hour lt 11>>The meal gives you a little time together before the day's errands.<<elseif Time.hour gte 21>>You sit down for a late supper, keeping your voices low in the quiet house.<<else>>The kitchen smells of the food you prepared. For a while, the conversation follows the small things that happened today.<</if>><<if _life_scene.quality gte 2>> The cook has cleared the worktop and left you space at the table.<</if>>
+      <<case 'tea'>>You bring two servings of <<recipe_name _life_scene.item>> to the table. You leave the washing-up until later and sit down together.
+      <<case 'wash'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>
+            You hold out a clean dish, and Robin takes it from you. <<if C.npc.Robin.dom gte 40>>"You wash, I'll dry. We'll be done in a minute."<<else>>"I can dry, if you like."<</if>> Soon the rack is empty.
+          <<case 'Whitney'>>
+            Whitney flicks a little water at you when you reach for a mug. "All yours, then." <<nnpc_He 'Whitney'>> takes the tea towel anyway.
+          <<case 'Sydney'>>
+            Sydney hands you a plate to dry and fishes a teaspoon out of the suds. "I wondered where that went." You put it away with the others.
+        <</switch>><<ghousekeeping 600>>
+      <<case 'tidy'>>You clear the table and straighten the room. <<if currentSkillValue('housekeeping') gte 500>>You work from one side of the room to the other, leaving nothing to move twice.<<else>>You have to clear a place before putting the next pile away.<</if>><<if _life_scene.quality gte 2>> The housekeeper takes the cleared cups through to the kitchen while you finish the last pile.<</if>> The room feels easier to move through when you finish.
+      <<case 'music'>>You put on a record. <span class='teal'>You feel a little less tense.</span>
+      <<case 'film'>>
+        <<if _life_scene.item is 'comedy'>>You miss half the jokes laughing at the first one. You wind it back. Nobody here can tell you to shut up.
+        <<elseif _life_scene.item is 'erotic'>><<if hasSexStat('promiscuity', 2)>>You know exactly which scene to skip to.<<else>>You’re glad the room is dark when the actors start undressing.<</if>>
+        <<else>>Something bangs just as the killer comes into view. It takes you a moment to realise the sound came from the film.<</if>>
+        <<if $drunk gte 20 and _life_scene.partner>>The wine has gone to your head. In the dark it’s much easier to follow the warmth of the shoulder next to yours than the plot.<</if>>
+      <<case 'wine'>>You open a bottle of <<= _life_wine.name[0].toLowerCase()>>. <<if _life_scene.item is 'red_wine'>>It leaves your mouth dry and your cheeks warm.<<else>>The first mouthful is sharp enough to make you wince. The second slips down easily.<</if>>
+    <</switch>>
+  <<option 'CN'>>
+    <<switch _life_scene.action>>
+      <<case 'meal'>>你在桌上摆了两份<<recipe_name _life_scene.item>>。<<if Time.hour lt 11>>这顿饭让你们在各自出门忙碌之前，还能一起坐会儿。<<elseif Time.hour gte 21>>夜已经深了，你们放低声音，安静吃着这顿夜宵。<<else>>厨房里仍留着烹调后的香气。你们边吃边聊，说起今天发生的小事。<</if>><<if _life_scene.quality gte 2>>厨师已经收好操作台，把餐桌旁的地方留给你们。<</if>>
+      <<case 'tea'>>你把两份<<recipe_name _life_scene.item>>端到桌上，将洗餐具的事留到稍后，一起坐了下来。
+      <<case 'wash'>>
+        <<switch _life_scene.partner>>
+          <<case 'Robin'>>
+            你递出洗净的盘子，罗宾伸手接过。<<if C.npc.Robin.dom gte 40>>“你洗，我擦。一会儿就好了。”<<else>>“要不，我来擦吧。”<</if>>没过多久，你们就把沥水架上的餐具都收好了。
+          <<case 'Whitney'>>
+            你伸手去拿杯子，惠特尼朝你弹了几滴水。“那就归你了。”<<nnpc_he 'Whitney'>>嘴上这么说，手里倒是拿起了擦杯布。
+          <<case 'Sydney'>>
+            悉尼递给你一只盘子让你擦干，又从泡沫里捞出一把小勺。“原来在这儿。”你把它和其他勺子收在一起。
+        <</switch>><<ghousekeeping 600>>
+      <<case 'tidy'>>你擦净桌子，顺手理好杂物。<<if currentSkillValue('housekeeping') gte 500>>你从屋子这头一路收拾到那头，没白费一步工夫。<<else>>你得先清出一块地方，才放得下下一叠。<</if>><<if _life_scene.quality gte 2>>你收最后一叠时，保洁员顺手把脏杯子端去了厨房。<</if>>收拾完，屋里敞亮多了。
+      <<case 'music'>>你放了张唱片。<span class='teal'>心情放松了些。</span>
+      <<case 'film'>>
+        <<if _life_scene.item is 'comedy'>>第一个笑话就让你笑漏了后面半段。你倒回去重看。反正在这儿，没人敢叫你闭嘴。
+        <<elseif _life_scene.item is 'erotic'>><<if hasSexStat('promiscuity', 2)>>你熟门熟路地快进到了最想看的那段。<<else>>演员开始脱衣服了。幸好屋里够黑。<</if>>
+        <<else>>凶手刚露脸，身后砰的一声。你吓了一跳，过了几秒才反应过来，声音是电影里的。<</if>>
+        <<if $drunk gte 20 and _life_scene.partner>>酒劲上来了。黑暗中，身旁肩头传来的暖意比剧情更让你分心。<</if>>
+      <<case 'wine'>>你开了一瓶<<= _life_wine.name[1]>>。<<if _life_scene.item is 'red_wine'>>舌根发涩，脸颊却热了起来。<<else>>第一口酸得你直皱眉。第二口就顺多了。<</if>>
+    <</switch>>
+<</language>><<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>><<garousal>><</if>><br><br>
+<<if _life_scene.partner and _life_scene.action isnot 'wash'>>
+  <<deadwood-reblooms-home-life-reaction>>
+  <<if _life_scene.first and !_life_scene.followup>>
+    <<glove _life_scene.partner>>
+    <<if _life_scene.partner is 'Robin'>><<lrtrauma>><</if>>
+    <<if _life_scene.partner is 'Kylar'>><<lksuspicion>><</if>>
+  <</if>>
+  <<if _life_scene.action is 'film' and _life_scene.item is 'erotic'>>
+    <<glust _life_scene.partner>>
+    <<if _life_scene.partner is 'Sydney' and !_sydneyStatus.includes('corrupt')>>
+      <<lspurity>>
+    <</if>>
+  <</if>><br><br>
+<</if>>
+<</if>>
+<<if _life_scene.partner and _life_scene.action isnot 'wine' and _life_scene.action isnot 'wash'>><<deadwood-reblooms-home-life-followup>><</if>>
+<<switch _life_scene.action>>
+  <<case 'meal' 'tea'>>
+    <<getouticon>><<lanLink ['Clear the table', '收好餐桌'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><br>
+  <<case 'wash'>>
+    <<getouticon>><<lanLink ['Back to the kitchen', '返回厨房'] 'Deadwood Reblooms Property Kitchen'>><<set $Finance.real_estate.life.scene to null>><</lanLink>><br>
+  <<case 'film'>>
+    <<if _life_scene.partner and (_life_scene.item is 'erotic' or $drunk gte 20) and _estate.residents.reserved(_life_scene.partner) and _estate.canIntimate(_life_scene.partner, _estate.current.id, 'bedroom')>>
+      <span class="blue"><<lanSwitch 'You have only recently moved in together, and they are still a little hesitant outside the bedroom.' '你们刚同住没多久，对方在卧室之外还是有些放不开。'>></span><br>
+    <</if>>
+    <<if _life_scene.partner and (_life_scene.item is 'erotic' or $drunk gte 20) and _estate.canIntimate(_life_scene.partner, _estate.current.id, 'cinema')>>
+      <<if hasSexStat('promiscuity', 2)>>
+        <<loveicon 'kiss'>>
+        <<lanLink ['Pull them onto the sofa for intimacy', '把恋人拉到放映室沙发上亲热'] 'Deadwood Reblooms Property Intimacy'>>
+          <<run _estate.requestIntimacy(_life_scene.partner, 'cinema')>>
+          <<set $sexstart to 1>>
+          <<set $Finance.real_estate.life.scene to null>>
+        <</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning _life_scene.partner 'kiss'>><br>
+      <</if>>
+      <<if hasSexStat('promiscuity', 1) and _estate.canIntimate(_life_scene.partner, _estate.current.id, 'bedroom')>>
+        <<bedicon>>
+        <<lanLink ['Lead them back to the bedroom for intimacy', '把恋人带回卧室亲密'] 'Deadwood Reblooms Property Intimacy'>>
+          <<run _estate.requestIntimacy(_life_scene.partner, 'bedroom')>>
+          <<set $sexstart to 1>>
+          <<set $Finance.real_estate.life.scene to null>>
+        <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning _life_scene.partner 'kiss'>><br>
+      <</if>>
+      <<if !hasSexStat('promiscuity', 1)>>
+        <span class="blue"><<lanSwitch 'The lingering heat in the dark room makes your pulse race, but you lack the promiscuity to take things further.' '昏暗放映室里的燥热气氛让你心跳加速，但你的淫乱度不足以主动挑起亲密。'>></span><br>
+      <<elseif !hasSexStat('promiscuity', 2)>>
+        <span class="blue"><<lanSwitch 'You lack the promiscuity to initiate intimacy right here on the sofa.' '你的淫乱度不足以直接在放映室沙发上亲热。'>></span><br>
+      <</if>>
+    <</if>>
+    <<getouticon>><<lanLink ['Turn the lights up', '开灯'] 'Deadwood Reblooms Property Screening Room'>><<set $Finance.real_estate.life.scene to null>><</lanLink>><br>
+  <<case 'wine'>>
+    <<deadwood-reblooms-home-wine-followups>>
+  <<default>>
+    <<getouticon>><<lanLink ['Stand up', '起身'] _life_scene.origin>><<run _estate.setFloor(_life_scene.floor)>><</lanLink>><br>
+<</switch>>
