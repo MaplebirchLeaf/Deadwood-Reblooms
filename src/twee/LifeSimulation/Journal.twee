@@ -1,0 +1,97 @@
+:: Deadwood Reblooms Life Simulation Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-school-next-step'>>
+  <<set _deadwood_reblooms_school to $LifeSimulation.school, _deadwood_reblooms_rules to maplebirch.get('LifeSimulation').school.dressCode>>
+  <<if _deadwood_reblooms_school.role is 'prefect'>>
+    <<if maplebirch.get('LifeSimulation').school.canAppointPresident>>
+      <<lanSwitch 'Ask Leighton to make you student council president.' '去校长办公室找礼顿，申请担任学生会长。'>>
+    <<else>>
+      <<lanSwitch 'Take morning duty at the school gates between 7 and 9. To run for president, complete five shifts and bring student standing and staff trust up to 25.' '上课日早上 7 点到 9 点可在校门口值勤。值勤满五次，学生声望和教职工信任都达到 25 后，可以申请担任学生会长。'>>
+      <<lanSwitch ' Shifts: ' '值勤次数：'>><span class='gold'><<= _deadwood_reblooms_school.duties.completed>> / 5</span>
+    <</if>>
+  <<elseif _deadwood_reblooms_rules.canReview>>
+    <<lanSwitch 'The trial is over. Speak to Leighton about keeping the rule.' '试行期已满，去校长办公室找礼顿决定是否保留校规。'>>
+  <<elseif _deadwood_reblooms_school.dress.trial_until>>
+    <<lanSwitch 'Days until the review: ' '距离复核还有 '>> <span class='gold'><<= _deadwood_reblooms_school.dress.trial_until - Time.days>></span><<lanSwitch '' ' 天。'>>
+  <<elseif _deadwood_reblooms_school.dress.cooldown_until gt Time.days>>
+    <<lanSwitch 'Days until you can submit another proposal: ' '距离下次提案还有 '>> <span class='gold'><<= _deadwood_reblooms_school.dress.cooldown_until - Time.days>></span><<lanSwitch '' ' 天。'>>
+  <<elseif _deadwood_reblooms_rules.next>>
+    <<if _deadwood_reblooms_school.dress.proposal>>
+      <<lanSwitch 'Discuss your proposal with Leighton: ' '去校长办公室与礼顿商议提案：'>>
+    <<else>>
+      <<lanSwitch 'You can propose a new rule in the head’s office: ' '可以去校长办公室提出新校规：'>>
+    <</if>>
+    <span class='gold'><<= maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _deadwood_reblooms_rules.next)>></span>
+  <<else>>
+    <span class='green'><<lanSwitch 'All six dress codes are available.' '六项着装规范均已通过。'>></span>
+  <</if>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-journal'>>
+  <<set _deadwood_reblooms_school to $LifeSimulation.school>>
+  <<if _deadwood_reblooms_school.role is 'student' and (_deadwood_reblooms_school.attendance_exempt or _deadwood_reblooms_school.leighton_approval_day lt 0)>><<exit>><</if>>
+  <hr>
+  <h1 class='header gold bold'><<lanSwitch 'School affairs' '校园事务'>></h1>
+  <ul class='journal'>
+    <<if _deadwood_reblooms_school.role isnot 'student'>>
+      <li><<deadwood-reblooms-school-next-step>></li>
+    <</if>>
+    <<if !_deadwood_reblooms_school.attendance_exempt and _deadwood_reblooms_school.leighton_approval_day gte 0>>
+      <li>
+        <<if _deadwood_reblooms_school.bailey_signed>>
+          <<lanSwitch 'Return the signed form to Leighton.' '贝利已经签了字，把免听申请交还给礼顿。'>>
+        <<else>>
+          <<lanSwitch 'Pay rent on time three weeks running, then ask Bailey to sign your exemption in the office between 7 and 9 am.' '连续按时交租三周后，早上 7 点到 9 点去办公室找贝利给免听申请签字。'>>
+        <</if>>
+      </li>
+    <</if>>
+  </ul>
+<</widget>>
+
+<<widget 'deadwood-reblooms-history-journal'>>
+  <<set _deadwood_reblooms_history to $LifeSimulation.history_project>>
+  <<if _deadwood_reblooms_history.status isnot 'ongoing'>><<exit>><</if>>
+  <hr>
+  <h1 class='header gold bold'><<lanSwitch 'History exhibition' '历史展览'>></h1>
+  <ul class='journal'>
+    <<if !_deadwood_reblooms_history.draft and Time.days lt _deadwood_reblooms_history.deadline>>
+      <li><<lanSwitch 'I have' '离交展品还有'>> <span class='gold'><<= _deadwood_reblooms_history.deadline - Time.days>></span> <<lanSwitch ¤_deadwood_reblooms_history.deadline - Time.days is 1 ? 'day left to hand in my exhibit.' : 'days left to hand in my exhibit.'¤ '天。'>></li>
+    <</if>>
+    <<switch maplebirch.get('LifeSimulation').school.exhibition.stage>>
+      <<case 'library'>><li><<lanSwitch 'Look up the painting in the school library.' '到学校图书馆查阅画作的记录。'>></li>
+      <<case 'museum'>><li><<lanSwitch 'Compare the records with the painting at the museum.' '去博物馆，把记录和画作对照。'>></li>
+      <<case 'draft'>>
+        <li><<lanSwitch 'Write the exhibition labels at your desk.' '回家在书桌前写展稿。'>></li>
+        <<if !_deadwood_reblooms_history.ruin>>
+          <<if _deadwood_reblooms_history.assistant>><li><<lanSwitch 'If Robin is free, we can go to the lake together.' '罗宾有空时，可以一起去森林湖。'>></li><</if>>
+          <li><<lanSwitch 'If the lake isn’t frozen, allow two hours of daylight to survey the ruins. Record your finds before moving them.' '湖面没结冰时，可以趁白天去勘察遗迹，记得留出两个小时。先记下发现的位置，再移动藏品。'>></li>
+        <</if>>
+      <<case 'present'>><li><<lanSwitch 'Your display is ready. Find Winter at the museum.' '展稿已完成，去博物馆找温特布展。'>></li>
+      <<case 'late'>><li><<lanSwitch 'The deadline has passed. Hand in what you have at the museum.' '已经来不及布展了。把手头的资料交给博物馆的温特吧。'>></li>
+    <</switch>>
+  </ul>
+<</widget>>
+
+<!-- 泳池派对 -->
+<<widget 'deadwood-reblooms-pool-party-journal'>>
+  <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
+  <<if _pool.companions.length gt 0>>
+    <li>
+      <<lanSwitch 'Coming with you to the pool party: ' '陪你去泳池派对：'>>
+      <span class='green'><<for _index, _name range _pool.companions>>
+      <<if _index gt 0>>
+        <<lanSwitch ', ' '、'>>
+      <</if>>
+      <<print maplebirch.auto(_name)>><</for>></span>
+    </li>
+    <<if _pool.companions.includes('Kylar')>>
+      <li>
+        <<if _pool.kylarRage gte _pool.kylarRageLimit * 0.75>>
+          <span class='red'><<lanSwitch 'Kylar keeps glaring at the others. One more scene and you’ll have to send everyone home.' '凯拉尔一直瞪着其他人。再闹下去，你就得送客了。'>></span>
+        <<else>>
+          <<lanSwitch 'Kylar wants you all to yourself tonight.' '凯拉尔今晚只想和你独处。'>>
+        <</if>>
+      </li>
+    <</if>>
+  <</if>>
+<</widget>>

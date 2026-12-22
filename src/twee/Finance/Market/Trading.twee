@@ -33,30 +33,30 @@
       <<deadwood-reblooms-finance-quick-transfers 'brokerage'>>
       <div class='deadwood-reblooms-finance-form'><label><<lanSwitch 'Amount (£)' '金额（£）'>>：<<textbox '_finance_transfer_amount' _finance_transfer_amount>></label></div>
       <div class='deadwood-reblooms-finance-actions'>
-        <<lanLink ['To securities', '转入证券账户']>>
+        <span><<icon 'finance/securities-account.png'>><<lanLink ['To securities', '转入证券账户']>>
           <<set _finance_result to maplebirch.get("Finance").market.transfer('brokerage', _finance_transfer_amount)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
-        <<lanLink ['To bank', '转回银行账户']>>
+        <</lanLink>></span>
+        <span><<icon 'finance/bank-deposit.png'>><<lanLink ['To bank', '转回银行账户']>>
           <<set _finance_result to maplebirch.get("Finance").market.transfer('bank', _finance_transfer_amount)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
-        <<lanLink ['Transfer all from bank', '银行余额全部转入']>>
+        <</lanLink>></span>
+        <span><<icon 'finance/securities-account.png'>><<lanLink ['Transfer all from bank', '银行余额全部转入']>>
           <<set _finance_result to maplebirch.get('Finance').market.transfer('brokerage', maplebirch.get('Finance').availableBank / 100)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
-        <<lanLink ['Transfer all to bank', '证券资金全部转回']>>
+        <</lanLink>></span>
+        <span><<icon 'finance/bank-deposit.png'>><<lanLink ['Transfer all to bank', '证券资金全部转回']>>
           <<set _finance_result to maplebirch.get("Finance").market.transfer('bank', $Finance.brokerage.cash / 100)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
+        <</lanLink>></span>
       </div>
     <</deadwood-reblooms-card>>
   <</if>>
@@ -79,11 +79,11 @@
       <span class='green'><<lanSwitch 'Ocean Breeze has reopened after its expansion.' '海风咖啡馆扩建后重新开业了。'>></span><br>
     <</if>>
     <<if $avery_fate is 'ascended'>>
-      <span class='green'><<lanSwitch 'Avery has emerged from the tower gathering with powerful supporters.' '艾弗里在高楼集会后得到了一群有权势的人支持。'>></span><br>
+      <span class='green'><<lanSwitch 'Avery has emerged from the skyscraper gathering with powerful supporters.' '艾弗里在摩天大楼的聚会后得到了一群有权势的人支持。'>></span><br>
     <<elseif $avery_fate is 'saved'>>
-      <span class='red'><<lanSwitch 'Avery survived the tower fire, but the damage weighs on the company.' '艾弗里从高楼火灾中幸存，公司仍要承担损失。'>></span><br>
+      <span class='red'><<lanSwitch 'Avery survived the skyscraper fire, but the damage weighs on the company.' '艾弗里从摩天大楼火灾中幸存，公司仍要承担损失。'>></span><br>
     <<elseif $avery_fate is 'fallen' or $avery_fate is 'kicked'>>
-      <span class='red'><<lanSwitch 'Avery is gone after the tower fire. The company faces an uncertain future.' '高楼火灾后，艾弗里不在了。公司的前景尚不明朗。'>></span><br>
+      <span class='red'><<lanSwitch 'Avery is gone after the skyscraper fire. The company faces an uncertain future.' '摩天大楼火灾后，艾弗里不在了。公司的前景尚不明朗。'>></span><br>
     <</if>>
     <<if $chef_state gte 7 or ['ascended', 'saved', 'fallen', 'kicked'].includes($avery_fate)>>
       <br>
@@ -163,13 +163,13 @@
       </div>
       <<dynamicblock 'id=deadwood-reblooms-finance-trade-actions' 'class=deadwood-reblooms-finance-actions'>>
         <<if !['ALF', 'RDS'].includes(_finance_symbol)>>
-        <<lanLink ["Buy", "买入"]>>
+        <span><<icon 'company/share-subscription.png'>><<lanLink ["Buy", "买入"]>>
           <<set _finance_result to maplebirch.get("Finance").market.buy(_finance_symbol, _finance_shares)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
-        <<lanLink ['Buy maximum', '买到上限']>>
+        <</lanLink>></span>
+        <span><<icon 'company/share-subscription.png'>><<lanLink ['Buy maximum', '买到上限']>>
           <<set _finance_maximum_shares to maplebirch.get("Finance").market.maxBuy(_finance_symbol)>>
           <<if _finance_maximum_shares gt 0>>
             <<set _finance_result to maplebirch.get('Finance').market.buy(_finance_symbol, _finance_maximum_shares)>>
@@ -181,20 +181,20 @@
           <</if>>
           <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
-        <</lanLink>>
+        <</lanLink>></span>
         <</if>>
-        <<lanLink ["Sell", "卖出"]>>
+        <span><<icon 'company/share-transfer.png'>><<lanLink ["Sell", "卖出"]>>
           <<set _finance_result to maplebirch.get("Finance").market.sell(_finance_symbol, _finance_shares)>>
           <<run maplebirch.get('Finance').refresh()>>
           <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-market-result _finance_result>><</replace>>
-        <</lanLink>>
-        <<lanLink ['Sell all available', '卖出可卖股份']>>
+        <</lanLink>></span>
+        <span><<icon 'company/share-transfer.png'>><<lanLink ['Sell all available', '卖出可卖股份']>>
           <<set _finance_result to maplebirch.get('Finance').market.sell(_finance_symbol)>>
           <<if _finance_result is 'ok'>><<run maplebirch.get('Finance').refresh()>><</if>>
           <<replace '#deadwood-reblooms-finance-exchange-trade-panel'>><<deadwood-reblooms-finance-exchange-trade-panel>><</replace>>
           <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-market-result _finance_result>><</replace>>
-        <</lanLink>>
+        <</lanLink>></span>
       <</dynamicblock>>
     <</deadwood-reblooms-card>>
   <</if>>
@@ -226,10 +226,11 @@
       <</if>>
     <</for>>
     <<if _trading_swing_symbol>>
+      <<set _deadwood_reblooms_change to Math.abs(_trading_swing_pct).toFixed(1) + '%'>>
       <<if _trading_swing_pct gt 0>>
-        <span class='red'><<lanSwitch `Adrian nods toward the ticker board. "Sharp rally on ${_trading_swing_symbol} today (+${_trading_swing_pct.toFixed(1)}%). Keep an eye on your target exits."` `阿德里安朝行情板抬了抬下巴。“今天 ${_trading_swing_symbol} 涨势很急（+${_trading_swing_pct.toFixed(1)}%），留意自己的止盈位。”`>></span><br><br>
+        <span class='red'><<lanSwitch '“_trading_swing_symbol is up _deadwood_reblooms_change today. What price were you going to sell at?” Adrian asks.' '阿德里安指了指行情板。“_trading_swing_symbol 今天涨了 _deadwood_reblooms_change。你原先打算涨到多少就卖？”'>></span><br><br>
       <<else>>
-        <span class='green'><<lanSwitch `Adrian watches the red figures on the board. "${_trading_swing_symbol} slid ${_trading_swing_pct.toFixed(1)}% today. Check your exposure before adding more."` `阿德里安盯着板上跳动的跌势。“今天 ${_trading_swing_symbol} 跌了 ${_trading_swing_pct.toFixed(1)}%，加仓前先核对一下敞口。”`>></span><br><br>
+        <span class='green'><<lanSwitch '“_trading_swing_symbol is down _deadwood_reblooms_change today,” Adrian says. “How much have you got in it already?”' '“_trading_swing_symbol 今天跌了 _deadwood_reblooms_change。”阿德里安问你，“你已经投进去多少钱了？”'>></span><br><br>
       <</if>>
     <</if>>
   <</if>>

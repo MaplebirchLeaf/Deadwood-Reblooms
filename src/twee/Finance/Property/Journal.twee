@@ -1,11 +1,10 @@
 :: Deadwood Reblooms Finance Property Journal Widgets [widget]
 
-<<widget 'deadwood-reblooms-property-journal'>>
+<<widget 'deadwood-reblooms-property-cards'>>
   <<set _finance_mortgage to _journal_finance.realEstate.mortgage.current>>
-  <<for _house range _journal_finance.realEstate.properties>>
-    <<if _house.tenure or !_journal_finance.realEstate.owns(_house.id)>><<continue>><</if>>
+  <<for _house range _deadwood_reblooms_homes>>
     <<set _home to $Finance.real_estate.management[_house.id], _ready_day to _journal_finance.realEstate.restoring(_house.id)>>
-    <li><span class='gold'><<= lanSwitch(_house.name.EN, _house.name.CN)>></span> ·
+    <<deadwood-reblooms-card `lanSwitch(_house.name.EN, _house.name.CN)`>>
       <<if _ready_day>>
         <<lanSwitch 'Move in on ' '交房日期 '>><<deadwood-reblooms-finance-date _ready_day 'date'>>
       <<elseif _home?.rental_issue>>
@@ -43,8 +42,11 @@
           <br><span class='red'><<lanSwitch 'The property is frozen. Foreclosure auction: ' '房产已冻结，强制拍卖日期：'>></span><<deadwood-reblooms-finance-date `_finance_mortgage.frozen_day + _journal_finance.realEstate.mortgage.terms.auction_after_freeze_days`>>
         <</if>>
       <</if>>
-    </li>
+    <</deadwood-reblooms-card>>
   <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-property-journal'>>
   <<set _suite to maplebirch.get('Finance').company.suite>>
   <<if _suite.state.signed>>
     <<if _suite.occupied>>

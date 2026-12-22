@@ -20,7 +20,7 @@ export default function Blackjack(maplebirch: typeof window.maplebirch): void {
   });
 
   maplebirch.on(':passagestart', passage => {
-    if (V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (!V.Finance || V.replayScene || V.statFreeze || V.frozenValues) return;
     const game = maplebirch.get('Finance')?.casino.blackjack;
     if (game?.state.clothing && !['Deadwood Reblooms Finance Blackjack', 'Deadwood Reblooms Finance Blackjack Rules'].includes(passage.title)) game.leave();
   });

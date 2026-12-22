@@ -1,7 +1,6 @@
 :: Deadwood Reblooms Factory Trouble
 <<deadwood-reblooms-industry-header>>
-<<if !_factory.available or !_factory_state.owned>><<exit>><</if>>
-<<if !_factory.available or !_factory.open>><<deadwood-reblooms-industry-return>><<exit>><</if>>
+<<if !_factory.available or !_factory_state.owned or !_factory.open>><<deadwood-reblooms-industry-return>><<exit>><</if>>
 <<if _factory_state.wage_arrears gt 0 or _factory_state.overhead_arrears gt 0>>
   <<language>>
     <<option 'EN'>>
@@ -56,34 +55,33 @@
           另一个仰头看了眼窗户。“玻璃可真多。还有人这么晚才下班。要不要我们帮着照看照看？”
           不等你看清其他名字，对方就把名单折了起来。工人站在门边，手里的扳手还没放下。
       <</language>><br><br>
-      <<lanSwitch 'Payment from factory funds: ' '从工厂周转金支付：'>><<deadwood-reblooms-finance-money _factory_issue.cost>><br>
-      <<lanLink ['Pay them (0:15)', '给他们钱 (0:15)'] 'Deadwood Reblooms Factory Decision'>>
+      <<lanSwitch 'Payment from factory funds: ' '从工厂周转金支付：'>><<deadwood-reblooms-finance-money _factory_issue.cost>><br><br>
+      <<icon 'finance/cash-envelope.png'>><<lanLink ['Pay them (0:15)', '给他们钱 (0:15)'] 'Deadwood Reblooms Factory Decision'>>
         <<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('pay') ? 'ok' : 'failed'>>
         <<if $Finance.industry.result is 'ok'>><<stress 8>><<pass 15>><</if>>
       <</lanLink>><br>
-      <<lanLink ['Tell them to leave (0:15)', '让他们离开 (0:15)'] 'Deadwood Reblooms Factory Decision'>>
+      <<refuseicon>><<lanLink ['Tell them to leave (0:15)', '让他们离开 (0:15)'] 'Deadwood Reblooms Factory Decision'>>
         <<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('refuse') ? 'ok' : 'failed'>>
         <<if $Finance.industry.result is 'ok'>><<stress 12>><<pass 15>><</if>>
       <</lanLink>><br>
     <<case 'haul'>>
+      <<run maplebirch.get('Finance').company.ascension.discover('driver')>>
       <<language>>
         <<option 'EN'>>
           A van with blacked-out windows is parked across the loading bay. The driver hands you an envelope. A large fee is written on the delivery note inside.
           "Store a crate. Let the next driver collect it. No receipt, no questions. You stay to open the gate."
           An antler-shaped pin catches the light beneath the driver's collar. Beyond the fence, a door <<if $compound?.discovered>>in the compound<<else>>in a high-walled building<</if>> slams shut.
-          <<if $confessorQuestions?.includes('auriga')>>You remember the bishop's warning about <span class='tentacle'>the Children of Auriga</span>.<</if>>
         <<option 'CN'>>
           一辆车窗漆黑的面包车横在装货门前。司机递给你一个信封，里面的送货单上写着一笔可观的报酬。
           “存一个箱子。下一位司机来取。不要收据，也别问。你留下开门。”
           司机领口下，一枚鹿角形的别针闪了一下。围栏另一头，<<if $compound?.discovered>>神秘大院里<<else>>高墙后<</if>>的一扇门砰地关上。
-          <<if $confessorQuestions?.includes('auriga')>>你想起主教对<span class='tentacle'>奥利加之子</span>的警告。<</if>>
       <</language>><br><br>
-      <<lanSwitch 'Offered fee (paid into factory funds on collection): ' '报酬（取货后付入工厂周转金）：'>><<deadwood-reblooms-finance-money _factory.terms.risks.haul_fee>><br>
-      <<lanLink ['Agree to stay for the collection (1:00)', '留下等人取货 (1:00)'] 'Deadwood Reblooms Factory Decision'>>
+      <<lanSwitch 'Offered fee (paid into factory funds on collection): ' '报酬（取货后付入工厂周转金）：'>><<deadwood-reblooms-finance-money _factory.terms.risks.haul_fee>><br><br>
+      <<icon 'industry/crates.png'>><<lanLink ['Agree to stay for the collection (1:00)', '留下等人取货 (1:00)'] 'Deadwood Reblooms Factory Decision'>>
         <<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('haul') ? 'ok' : 'failed'>>
         <<if $Finance.industry.result is 'ok'>><<stress 18>><<trauma 25>><<pass 60>><</if>>
       <</lanLink>><br>
-      <<lanLink ['Refuse the job (0:05)', '拒绝这份委托 (0:05)'] 'Deadwood Reblooms Factory Decision'>>
+      <<refuseicon>><<lanLink ['Refuse the job (0:05)', '拒绝这份委托 (0:05)'] 'Deadwood Reblooms Factory Decision'>>
         <<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('decline') ? 'ok' : 'failed'>>
         <<if $Finance.industry.result is 'ok'>><<pass 5>><</if>>
       <</lanLink>><br>
@@ -105,7 +103,7 @@
         <<if $Finance.industry.result is 'ok'>><<scienceskill 2 'no_star'>><<tiredness 6>><<pass 60>><</if>>
       <</lanLink>> | <span class='green'><<lanSwitch 'Science' '科学'>></span> · <<deadwood-reblooms-finance-money `_factory.bill(true).due`>><br>
     <</if>>
-    <<if _factory_issue.type is 'shipment'>><<lanLink ['Cancel the affected order', '取消受影响的订单'] 'Deadwood Reblooms Factory Cancel'>><</lanLink>><br><</if>>
+    <<if _factory_issue.type is 'shipment'>><<refuseicon>><<lanLink ['Cancel the affected order', '取消受影响的订单'] 'Deadwood Reblooms Factory Cancel'>><</lanLink>><br><</if>>
   <</if>>
 <</if>>
 <<deadwood-reblooms-industry-return>>

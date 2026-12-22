@@ -11,7 +11,7 @@
   <<set _night_finance to maplebirch.get('Finance'), _night_work to _night_finance.underworld>>
   <<run _night_work.inspect(_args[0])>>
   <<if _night_work.state.raid>>
-    <span class='red'><<lanSwitch 'An inspector is asking who opened the gate last night.' '有人在厂门口打听，昨晚是谁开的门。'>></span><br>
+    <span class='red'><<lanSwitch 'An inspector is asking who opened the gate last night.' '有人在厂门口打听，昨晚是谁开的门。'>></span><br><br>
     <<icon 'industry/orders.png'>><<lanLink ['Talk to the inspector', '去见稽查员'] 'Deadwood Reblooms Factory Inspection'>><<endevent>><</lanLink>><br>
   <<elseif _args[0] isnot undefined and _night_work.state.stopped_until[_args[0]] gt Math.floor(Time.days)>>
     <span class='red'><<lanSwitch 'The factory is closed by order until ' '厂房停工至 '>><<deadwood-reblooms-finance-date _night_work.state.stopped_until[_args[0]] 'date'>>.</span><br>
@@ -29,7 +29,7 @@
       <<lanSwitch 'Held at the pub ' '留在酒馆的款子 '>><<printmoney _night_work.state.cash>><br>
       <<lanSwitch 'Up to' '最多可取'>><<printmoney _night_account_limit>> · <<lanSwitch 'Handling charge ' '经手费 '>><<= _night_work.terms.accounting_fee_percent>>%<br>
       <label><<lanSwitch 'Amount (£) ' '金额（£） '>><<numberbox '_night_account_amount' `_night_account_limit / 100`>></label><br>
-      <<lanLink ['Send the money to the company', '把钱转给公司'] $passage>>
+      <<icon 'finance/bank-deposit.png'>><<lanLink ['Send the money to the company', '把钱转给公司'] $passage>>
         <<run maplebirch.get('Finance').underworld.account(_night_account_amount)>>
       <</lanLink>><br>
     <</deadwood-reblooms-card>>
@@ -48,7 +48,7 @@
     <<= _night_finance.core.t(_night_finance.industry.terms.sites[_night_site].name)>><br>
     <<for _night_kind, _night_offer range _night_work.terms.jobs>>
       <<capture _night_site _night_kind>>
-        <<lanLink `_night_kind === 'crate' ? ['Take the unmarked crate', '接无标记木箱'] : ['Take the dock consignment', '接码头急件']` $passage>>
+        <<icon `_night_kind === 'crate' ? 'industry/crates.png' : 'industry/dispatch.png'`>><<lanLink `_night_kind === 'crate' ? ['Take the unmarked crate', '接无标记木箱'] : ['Take the dock consignment', '接码头急件']` $passage>>
           <<run maplebirch.get('Finance').underworld.accept(_night_site, _night_kind)>>
         <</lanLink>> · <<printmoney _night_offer.pay>><br>
       <</capture>>
@@ -66,18 +66,18 @@
 <<if _night_work?.state.raid and _night_finance.eventAvailable>>
   <<lanSwitch '“Funny thing,” the inspector says. “Nobody worked last night, but the chap across the road can tell me the colour of the lorry. Do you keep a copy of the gate log?”' '“怪了。你说昨晚厂里没人，对街那位连货车是什么颜色都记得。”稽查员伸出手。“门卫昨晚记的车牌呢？”'>><br><br>
   <<if _night_work.evasion gte _night_work.terms.ledger_skill>>
-    <<lanLink ['Hide the gate log (0:45)', '藏起门卫的登记簿 (0:45)'] $passage>><<run maplebirch.get('Finance').underworld.resolve('ledger')>><</lanLink>><<skill_difficulty `_night_work.evasion` `currentSkillValue('maths') >= currentSkillValue('skulduggery') ? lanSwitch('Maths', '数学') : lanSwitch('Skulduggery', '诡术')` 0 1000>><br>
+    <<icon 'industry/orders.png'>><<lanLink ['Hide the gate log (0:45)', '藏起门卫的登记簿 (0:45)'] $passage>><<run maplebirch.get('Finance').underworld.resolve('ledger')>><</lanLink>><<skill_difficulty `_night_work.evasion` `currentSkillValue('maths') >= currentSkillValue('skulduggery') ? lanSwitch('Maths', '数学') : lanSwitch('Skulduggery', '诡术')` 0 1000>><br>
   <</if>>
   <<if maplebirch.get('StreetLife')>>
-    <<lanSwitch 'If Landry can get you in to see Mickey, you can ask for help at the Harvest Street pub.' '兰德里要是能让你见到米奇，可以去丰收街酒馆请对方出手。'>><br>
+    <<lanSwitch 'If Landry can get you in to see Mickey, you can ask for help at the Harvest Street pub.' '兰德里要是能让你见到米奇，可以去丰收街酒馆请对方出手。'>><br><br>
   <</if>>
   <<if _night_work.avery>>
-    <<lanLink ['Ask Avery to intervene', '请艾弗里出面'] $passage>><<run maplebirch.get('Finance').underworld.resolve('avery')>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Avery to intervene', '请艾弗里出面'] $passage>><<run maplebirch.get('Finance').underworld.resolve('avery')>><</lanLink>><br>
   <</if>>
   <<if _night_finance.politics.canCover>>
-    <<lanLink ['Call in Quinn’s promise', '请奎恩兑现约定'] $passage>><<run maplebirch.get('Finance').underworld.resolve('quinn')>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Call in Quinn’s promise', '请奎恩兑现约定'] $passage>><<run maplebirch.get('Finance').underworld.resolve('quinn')>><</lanLink>><br>
   <</if>>
-  <<lanLink ['Accept the fine and shutdown', '接受罚款和停工'] $passage>><<run maplebirch.get('Finance').underworld.resolve('fine')>><</lanLink>> · <<printmoney _night_work.terms.fine>><br><br>
+  <<icon 'finance/repayment.png'>><<lanLink ['Accept the fine and shutdown', '接受罚款和停工'] $passage>><<run maplebirch.get('Finance').underworld.resolve('fine')>><</lanLink>> · <<printmoney _night_work.terms.fine>><br><br>
 <<elseif _night_work?.state.last_raid>>
   <<switch _night_work.state.last_raid.response>>
     <<case 'fine'>><<lanSwitch 'By lunchtime a notice on the gate says the factory is closed. You still owe the workers their wages.' '厂门贴上了停工通知。工钱还得照付。'>>

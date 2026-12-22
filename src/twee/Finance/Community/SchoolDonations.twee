@@ -3,23 +3,11 @@
 <<widget 'deadwood-reblooms-school-donation-exit'>>
   <<getouticon>><<lanLink ['Return to the corridors (0:01)', '返回走廊 (0:01)']>>
     <<set _school_source to $passage>>
-    <<if $passage isnot 'Deadwood Reblooms School Donation Practice'>><<set $daily.leighton.pcWastedTime to true>><</if>>
+    <<set $daily.leighton.pcWastedTime to true>>
     <<endevent>><<pass 1>>
     <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>><<goto 'Hallways'>><</if>>
   <</lanLink>><br>
 <</widget>>
-
-<<widget 'deadwood-reblooms-school-donation-practice-link'>><<silently>>
-  <<set _school_show to maplebirch.get('Finance').donations.school.canPractice>>
-<</silently>><<if _school_show>>
-    <<icon 'school/teaching-practice.png'>><<lanLink ['Use the equipment (0:01)', '使用教学器材 (0:01)']>>
-      <<if maplebirch.get('Finance').donations.school.canPractice>>
-        <<set _school_source to $passage>>
-        <<endevent>><<pass 1>>
-        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms School Donation Practice'>><</if>>
-      <</if>>
-    <</lanLink>><br>
-<</if>><</widget>>
 
 <<widget 'deadwood-reblooms-school-donation-office'>>
   <<if maplebirch.get('Finance').donations.school.canFavour>>
@@ -33,19 +21,16 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-school-library'>>
-    <<set _school_donation to maplebirch.get('Finance').donations.school>>
-    <<if !maplebirch.get('Finance').donations.ready('school') or !maplebirch.get('Finance').donations.onSite>><<exit>><</if>>
-    <<if !_school_donation.state.classroom>>
-      <<lanSwitch 'The new exercise books are out for collection. A note says to bring one to science.' '柜台在发新练习本。上面压了张字条，提醒大家科学课记得带。'>><br>
-    <</if>>
-    <<switch _school_donation.state.classroom>>
-      <<case 'lab'>>
-        <<if !_school_donation.state.classroom_note>><<lanSwitch 'Someone has pinned up a scrap from a science exercise book. Please focus the lens before you call Sirris over.' '有人从科学练习本上撕了张纸钉在告示板上：请先对好焦，再叫西里斯老师。'>><br><</if>>
-      <<case 'photo'>><<lanSwitch 'Your photograph is up. Someone has written “Has anyone actually seen this microscope?” underneath.' '你的照片贴出来了。底下有人问：“有谁真见过这台显微镜吗？”'>><br>
-    <</switch>>
-    <<deadwood-reblooms-school-donation-slide>>
-    <<deadwood-reblooms-school-donation-practice-link>>
+<<widget 'deadwood-reblooms-school-donation-practice'>>
+  <<if maplebirch.get('Finance').donations.school.practice()>>
+    <<if $phase is 1>>
+      <<scienceskill `currentSkillValue('science') >= maplebirch.get('Finance').donations.rules.skill_minimum ? 5 : 3` 'no_star'>>
+      <<lanSwitch 'You borrow the new microscope. A single drop of pond water keeps you busy until you have to give it back.' '你借来新显微镜。光是一滴池水，你就看到了该还的时候。'>><<gscience>>
+    <<else>>
+      <<mathsskill 3 'no_star'>>
+      <<lanSwitch 'You check your sums with a measuring cylinder. Good thing you tried it with water first. You were out by a factor of ten.' '你借了个量筒，照着算好的比例倒水。幸好先拿水试了试，你多算了个零。'>><<gmaths>>
+    <</if>><br><br>
+  <</if>>
 <</widget>>
 
 :: Deadwood Reblooms School Donation Review
@@ -76,44 +61,5 @@
   </div>
 <<else>>
   <<lanSwitch 'Leighton hands the slip back.' '礼顿把通知还给了你。'>><br><br>
-  <<deadwood-reblooms-school-donation-exit>>
-<</if>>
-
-:: Deadwood Reblooms School Donation Practice
-<<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>><<clearnpc>>
-<<set _school_donation to maplebirch.get('Finance').donations.school>>
-<<if _school_donation.canPractice>>
-  <div id='deadwood-reblooms-school-practice'>
-    <<lanSwitch '“Fifteen minutes,” the teacher says. “And don’t leave the slides in the sink this time.”' '“一刻钟。”值班老师说，“这回可别再有人把载玻片倒进水槽了。”'>><br><br>
-    <<icon 'school/teaching-practice.png'>><<lanLink ['Examine samples and record your observations (0:15)', '观察标本并记录结果 (0:15)']>>
-      <<set _school_source to $passage>>
-      <<if maplebirch.get('Finance').donations.school.practice('science')>>
-        <<scienceskill `currentSkillValue('science') >= maplebirch.get('Finance').donations.rules.skill_minimum ? 5 : 3` 'no_star'>><<pass 15>>
-        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
-          <<replace '#deadwood-reblooms-school-practice'>>
-            <<lanSwitch 'You spend a quarter of an hour watching a single drop of pond water. There’s a lot going on in there.' '你盯着一滴池塘水看了足足一刻钟。里面可真热闹。'>><br><br>
-            <span class='green'><<lanSwitch 'You have practised your science.' '你练习了科学。'>></span><br><br>
-            <<deadwood-reblooms-school-donation-exit>>
-          <</replace>><<run updateMoment()>>
-        <</if>>
-      <</if>>
-    <</lanLink>> | <span class='green'><<lanSwitch '+ Science' '+ 科学'>></span><br>
-    <<icon 'school/volume-measurement.png'>><<lanLink ['Measure the apparatus and calculate ratios (0:15)', '测量器材并计算比例 (0:15)']>>
-      <<set _school_source to $passage>>
-      <<if maplebirch.get('Finance').donations.school.practice('maths')>>
-        <<mathsskill 3 'no_star'>><<pass 15>>
-        <<if $passage is _school_source and !$nextPassage and !$nextPassageCheck>>
-          <<replace '#deadwood-reblooms-school-practice'>>
-            <<lanSwitch 'Your mixture comes out ten times too strong. You spot the extra zero on your second try.' '你调出的溶液浓了十倍。重新算了一遍，才发现多写了个零。'>><br><br>
-            <span class='green'><<lanSwitch 'You have practised your maths.' '你练习了数学。'>></span><br><br>
-            <<deadwood-reblooms-school-donation-exit>>
-          <</replace>><<run updateMoment()>>
-        <</if>>
-      <</if>>
-    <</lanLink>> | <span class='green'><<lanSwitch '+ Maths' '+ 数学'>></span><br><br>
-    <<deadwood-reblooms-school-donation-exit>>
-  </div>
-<<else>>
-  <<lanSwitch 'You can use the equipment another school day.' '器材现在用不了。下个上学日再来吧。'>><br><br>
   <<deadwood-reblooms-school-donation-exit>>
 <</if>>

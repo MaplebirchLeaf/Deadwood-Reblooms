@@ -38,8 +38,12 @@ export default class Orphanage {
     return !V.replayScene && !V.statFreeze && (state.avery_adoption_refused || state.pc_bought_out);
   }
 
+  private get arrears(): number {
+    return V.LifeSimulation?.bailey_rent_debt ?? 0;
+  }
+
   private get weeklyRent(): number {
-    return Math.max(0, V.bailey.rent.amount) / (V.robin.rent.pcPaysForRobin ? 2 : 1);
+    return Math.max(0, V.bailey.rent.amount - this.arrears) / (V.robin.rent.pcPaysForRobin ? 2 : 1);
   }
 
   public get prices(): { pc: number; robin: number } {
@@ -57,7 +61,7 @@ export default class Orphanage {
       .filter(id => (id === 'pc' ? !this.pcFree : id === 'robin' ? !this.robinFree : !this.pcFree && !this.robinFree))
       .map(id => {
         const price = id === 'both' ? quote.pc + quote.robin : quote[id];
-        const arrears = id === 'pc' ? 0 : robinDebt;
+        const arrears = (id === 'robin' ? 0 : this.arrears) + (id === 'pc' ? 0 : robinDebt);
         const total = price + arrears;
         const shortfall = Math.max(0, total - funds);
         const consent = id === 'pc' || (this.state.agreed && C.npc.Robin.init === 1 && V.robin.punishment.current === 'none');
@@ -110,9 +114,10 @@ export default class Orphanage {
     if (bank > 0 && this.finance.payFromBankPennies(bank) !== 'ok') return false;
     V.money -= cash;
     this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-total} 'baileyRent' \`{recordOnly: true}\`>>`);
-    V.bailey.rent.amount = this.weeklyRent;
+    V.bailey.rent.amount = this.weeklyRent + (choice === 'robin' ? this.arrears : 0);
     if (choice !== 'robin') {
       this.state.pc_bought_out = true;
+      if (V.LifeSimulation) V.LifeSimulation.bailey_rent_debt = 0;
       V.bailey.rent.daysUntilDue = Math.max(7, V.bailey.rent.daysUntilDue);
       V.bailey.rent.safehouseRefusals = 0;
       V.bailey.rent.unpaidRentMoney = 0;

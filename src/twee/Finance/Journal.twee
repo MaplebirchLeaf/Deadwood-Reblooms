@@ -3,103 +3,119 @@
 <<widget 'deadwood-reblooms-finance-notes'>>
   <<set _journal_finance to maplebirch.get('Finance'), _journal_bank to $Finance.bank, _journal_company to $Finance.company, _journal_adrian to $Finance.adrian>>
   <<set _finance_offer to $Finance.orphanage.offer isnot null and !_journal_finance.orphanage.boughtOut>>
-  <<if !_finance_offer and !_journal_bank.loan_debt and !_journal_bank.credit_debt and !$Finance.collection.advance and !$Finance.collection.amount
-    and !_journal_company.name and !_journal_company.avery.invited and !_journal_company.avery.date_state and !_journal_adrian.career and !_journal_adrian.till and C.npc.Adrian.love lt 10
-    and !_journal_finance.industry.owned.length and !Object.values($Finance.real_estate.owned).some(Boolean) and !_journal_company.suite.signed
-    and !Object.values($Finance.donations.total).some(Boolean)>><<exit>><</if>>
-  <hr>
-  <h1 class='header gold bold'><<lanSwitch 'Finances' '财务'>></h1>
-  <ul class='journal'>
-    <<set $_due to _journal_finance.billsDue>>
-    <<if $_due gt 0>>
-      <li>
-        <<lanSwitch 'Due in the next seven days ' '未来七天应还 ' >><<deadwood-reblooms-finance-money $_due>>
-        <<if $_due gt $Finance.bank.balance>>
-          · <span class='red'><<lanSwitch 'Short by ' '存款还差 ' >><<deadwood-reblooms-finance-money `$_due - $Finance.bank.balance`>></span>
-        <<elseif $Finance.bank.reserve_bills>>
-          · <span class='green'><<lanSwitch 'Set aside' '已预留'>></span>
-        <</if>>
-      </li>
-    <</if>>
-    <<if $Finance.collection.advance>>
-      <li>
-        <<lanSwitch 'Advance due: ' '借款到期应还：'>><<printmoney $Finance.collection.advance.amount>> · <<deadwood-reblooms-finance-date $Finance.collection.advance.due_day>>
-      </li>
-    <</if>>
-    <<if $Finance.collection.amount gt 0>>
-      <li>
-        <span class='red'><<lanSwitch 'Outstanding recovery debt: ' '待追偿欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>></span>
-        · <<deadwood-reblooms-finance-date $Finance.collection.due_day>>
-        <<lanSwitch 'Visit the financial centre to settle the debt.' '到金融中心结清。'>>
-      </li>
-    <</if>>
-    <<if $Finance.bank.loan_debt gt 0>>
-      <li><<lanSwitch 'Next loan payment due ' '下次还贷：'>><<deadwood-reblooms-finance-date $Finance.bank.loan_next_payment_day>></li>
-    <</if>>
-    <<if $Finance.bank.credit_debt gt 0>>
-      <li><<lanSwitch 'Next minimum credit-card payment: ' '下次信用卡最低还款：'>><<deadwood-reblooms-finance-money _journal_finance.bank.credit.nextPayment>> · <<deadwood-reblooms-finance-date $Finance.bank.credit_due_day>></li>
-    <</if>>
-    <<if $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0>>
-      <li class='red'><<lanSwitch 'You have overdue repayments at the bank.' '你在银行有逾期款项。'>></li>
-      <<if $Finance.adrian.career is 5>>
-        <li class='red'><<lanSwitch 'The loan discount is suspended until you clear the overdue debt.' '结清逾期欠款后，才可恢复贷款优惠。'>></li>
+  <<set _deadwood_reblooms_homes to _journal_finance.realEstate.properties.filter(house => !house.tenure && _journal_finance.realEstate.owns(house.id))>>
+  <<set _deadwood_reblooms_due to _journal_finance.billsDue>>
+  <<if _finance_offer or _journal_bank.loan_debt or _journal_bank.credit_debt or $Finance.collection.advance or $Finance.collection.amount
+    or _journal_company.name or _journal_company.avery.invited or _journal_company.avery.date_state or _journal_company.ascension.recognized
+    or (_journal_adrian.career gt 0 and _journal_adrian.career lt 5) or _journal_adrian.till or C.npc.Adrian.love gte 10 or _deadwood_reblooms_due gt 0>>
+    <hr>
+    <h1 class='header gold bold'><<lanSwitch 'Finances' '财务'>></h1>
+    <ul class='journal'>
+      <<if _deadwood_reblooms_due gt 0>>
+        <li>
+          <<lanSwitch 'Due in the next seven days ' '未来七天应还 ' >><<deadwood-reblooms-finance-money _deadwood_reblooms_due>>
+          <<if _deadwood_reblooms_due gt $Finance.bank.balance>>
+            · <span class='red'><<lanSwitch 'Short by ' '存款还差 ' >><<deadwood-reblooms-finance-money `_deadwood_reblooms_due - $Finance.bank.balance`>></span>
+          <<elseif $Finance.bank.reserve_bills>>
+            · <span class='green'><<lanSwitch 'Set aside' '已预留'>></span>
+          <</if>>
+        </li>
       <</if>>
-    <</if>>
-    <<if _finance_offer>>
-      <li>
-        <<language>>
-          <<option 'EN'>>
-            Bailey has quoted separate buyouts for your rent and Robin's.
-          <<option 'CN'>>
-            贝利已经分别给你和罗宾的房租买断开了价。
-        <</language>>
-        <<if !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
-          <<language>>
-            <<option 'EN'>>
-              To pay for Robin, talk to <<nnpc_him 'Robin'>> in <<nnpc_his 'Robin'>> room first. You can settle your own contract separately.
-            <<option 'CN'>>
-              要结清罗宾那份，先回房间和<<nnpc_him 'Robin'>>谈谈。你自己的那份可以单独办理。
-          <</language>>
-        <<else>>
-          <<language>>
-            <<option 'EN'>>
-              Bailey is in the office from 7:00. Get there by 9:45 to sign and pay.
-            <<option 'CN'>>
-              贝利 7:00 到办公室。要签字付钱，最迟得在 9:45 到。
-          <</language>>
+      <<if $Finance.collection.advance>>
+        <li>
+          <<lanSwitch 'Advance due: ' '借款到期应还：'>><<printmoney $Finance.collection.advance.amount>> · <<deadwood-reblooms-finance-date $Finance.collection.advance.due_day>>
+        </li>
+      <</if>>
+      <<if $Finance.collection.amount gt 0>>
+        <li>
+          <span class='red'><<lanSwitch 'Outstanding recovery debt: ' '待追偿欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>></span>
+          · <<deadwood-reblooms-finance-date $Finance.collection.due_day>>
+          <<lanSwitch 'Visit the financial centre to settle the debt.' '到金融中心结清。'>>
+        </li>
+      <</if>>
+      <<if $Finance.bank.loan_debt gt 0>>
+        <li><<lanSwitch 'Next loan payment due ' '下次还贷：'>><<deadwood-reblooms-finance-date $Finance.bank.loan_next_payment_day>></li>
+      <</if>>
+      <<if $Finance.bank.credit_debt gt 0>>
+        <li><<lanSwitch 'Next minimum credit-card payment: ' '下次信用卡最低还款：'>><<deadwood-reblooms-finance-money _journal_finance.bank.credit.nextPayment>> · <<deadwood-reblooms-finance-date $Finance.bank.credit_due_day>></li>
+      <</if>>
+      <<if $Finance.bank.loan_missed_payments gt 0 or $Finance.bank.credit_missed_payments gt 0>>
+        <li class='red'><<lanSwitch 'You have overdue repayments at the bank.' '你在银行有逾期款项。'>></li>
+        <<if $Finance.adrian.career is 5>>
+          <li class='red'><<lanSwitch 'The loan discount is suspended until you clear the overdue debt.' '结清逾期欠款后，才可恢复贷款优惠。'>></li>
         <</if>>
-      </li>
-    <</if>>
+      <</if>>
+      <<if _finance_offer>>
+        <li>
+          <<language>>
+            <<option 'EN'>>
+              Bailey has quoted separate buyouts for your rent and Robin's.
+            <<option 'CN'>>
+              贝利已经分别给你和罗宾的房租买断开了价。
+          <</language>>
+          <<if !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
+            <<language>>
+              <<option 'EN'>>
+                To pay for Robin, talk to <<nnpc_him 'Robin'>> in <<nnpc_his 'Robin'>> room first. You can settle your own contract separately.
+              <<option 'CN'>>
+                要结清罗宾那份，先回房间和<<nnpc_him 'Robin'>>谈谈。你自己的那份可以单独办理。
+            <</language>>
+          <<else>>
+            <<language>>
+              <<option 'EN'>>
+                Bailey is in the office from 7:00. Get there by 9:45 to sign and pay.
+              <<option 'CN'>>
+                贝利 7:00 到办公室。要签字付钱，最迟得在 9:45 到。
+            <</language>>
+          <</if>>
+        </li>
+      <</if>>
 
-    <<if _journal_adrian.till or C.npc.Adrian.love gte 10>>
-      <li><span class='gold'><<lanSwitch 'Adrian' '阿德里安'>></span> ·
-        <<if _journal_adrian.till is 'covered'>>
-          <<lanSwitch 'Adrian owes me £50. We agreed to meet at the café after work.' '阿德里安欠我五十镑，约好下班后在对街咖啡馆还。'>>
-        <<elseif _journal_adrian.last_offence>>
-          <<lanSwitch 'I owe Adrian an apology. I can catch up at the bank.' '我欠阿德里安一句道歉。上班时去银行找找吧。'>>
-        <<else>>
-          <<lanSwitch 'We meet at the café opposite the financial centre. After five on weekdays, from ten at weekends. It shuts at nine.' '我们约在金融中心对面的咖啡馆见。工作日傍晚五点以后，周末上午十点起。店里晚上九点打烊。'>>
-        <</if>>
-      </li>
+      <<if _journal_adrian.till or C.npc.Adrian.love gte 10>>
+        <li><span class='gold'><<lanSwitch 'Adrian' '阿德里安'>></span> ·
+          <<if _journal_adrian.till is 'covered'>>
+            <<lanSwitch 'Adrian owes me £50. We agreed to meet at the café after work.' '阿德里安欠我五十镑，约好下班后在对街咖啡馆还。'>>
+          <<elseif _journal_adrian.last_offence>>
+            <<lanSwitch 'I owe Adrian an apology. I can catch up at the bank.' '我欠阿德里安一句道歉。上班时去银行找找吧。'>>
+          <<else>>
+            <<lanSwitch 'We meet at the café opposite the financial centre. After five on weekdays, from ten at weekends. It shuts at nine.' '我们约在金融中心对面的咖啡馆见。工作日傍晚五点以后，周末上午十点起。店里晚上九点打烊。'>>
+          <</if>>
+        </li>
+      <</if>>
+      <<if _journal_adrian.career gt 0 and _journal_adrian.career lt 5>>
+        <li><span class='gold'><<lanSwitch 'Adrian’s application' '阿德里安的竞聘'>></span> ·
+          <<switch _journal_adrian.career>>
+            <<case 1 2>>
+              <<lanSwitch 'Keep at least ' '净存款保持在 '>><<printmoney `_journal_adrian.career === 1 ? 500000 : 2500000`>>
+              <<lanSwitch ' in your account and don’t miss any payments.' '以上，别错过还款日。'>>
+              (<<= _journal_adrian.business_days>> / <<= _journal_adrian.career is 1 ? 7 : 14>><<lanSwitch ' days' ' 天'>>)
+            <<case 3>>
+              <<lanSwitch 'Your account qualifies. Authorise Adrian to include it in the application during counter hours.' '账户记录已经达标。柜台办公时，可以授权阿德里安把这份记录放进竞聘材料。'>>
+              <<lanSwitch ' Keep your debit card, stay up to date on repayments and keep at least ' '确认时要有借记卡、还款没有逾期，净存款至少'>><<deadwood-reblooms-finance-money 2500000>><<lanSwitch ' in net deposits.' '。'>>
+            <<case 4>>
+              <<lanSwitch 'Ask at the bank on ' '去银行问问结果，最早可在 '>><<deadwood-reblooms-finance-date _journal_adrian.career_ready_day 'date'>>
+          <</switch>>
+        </li>
+      <</if>>
+      <<deadwood-reblooms-company-journal>>
+    </ul>
+  <</if>>
+  <<if _deadwood_reblooms_homes.length or _journal_company.suite.signed>>
+    <hr>
+    <h1 class='header gold bold'><<lanSwitch 'Homes' '房屋'>></h1>
+    <<if _deadwood_reblooms_homes.length>>
+      <div class='deadwood-reblooms-card-grid'><<deadwood-reblooms-property-cards>></div>
     <</if>>
-    <<if _journal_adrian.career gt 0 and _journal_adrian.career lt 5>>
-      <li><span class='gold'><<lanSwitch 'Adrian’s application' '阿德里安的竞聘'>></span> ·
-        <<switch _journal_adrian.career>>
-          <<case 1 2>>
-            <<lanSwitch 'Keep at least ' '净存款保持在 '>><<printmoney `_journal_adrian.career === 1 ? 500000 : 2500000`>>
-            <<lanSwitch ' in your account and don’t miss any payments.' '以上，别错过还款日。'>>
-            (<<= _journal_adrian.business_days>> / <<= _journal_adrian.career is 1 ? 7 : 14>><<lanSwitch ' days' ' 天'>>)
-          <<case 3>>
-            <<lanSwitch 'Your account qualifies. Authorise Adrian to include it in the application during counter hours.' '账户记录已经达标。柜台办公时，可以授权阿德里安把这份记录放进竞聘材料。'>>
-            <<lanSwitch ' Keep your debit card, stay up to date on repayments and keep at least ' '确认时要有借记卡、还款没有逾期，净存款至少'>><<deadwood-reblooms-finance-money 2500000>><<lanSwitch ' in net deposits.' '。'>>
-          <<case 4>>
-            <<lanSwitch 'Ask at the bank on ' '去银行问问结果，最早可在 '>><<deadwood-reblooms-finance-date _journal_adrian.career_ready_day 'date'>>
-        <</switch>>
-      </li>
-    <</if>>
-    <<deadwood-reblooms-company-journal>>
-    <<deadwood-reblooms-industry-journal>>
-    <<deadwood-reblooms-property-journal>>
-    <<deadwood-reblooms-community-journal>>
-  </ul>
+    <ul class='journal'><<deadwood-reblooms-property-journal>></ul>
+  <</if>>
+  <<if _journal_finance.industry.owned.length>>
+    <hr>
+    <h1 class='header gold bold'><<lanSwitch 'Factories' '工厂'>></h1>
+    <div class='deadwood-reblooms-card-grid'><<deadwood-reblooms-industry-journal>></div>
+  <</if>>
+  <<if Object.values($Finance.donations.total).some(Boolean)>>
+    <hr>
+    <h1 class='header gold bold'><<lanSwitch 'Charity' '慈善'>></h1>
+    <div class='deadwood-reblooms-card-grid'><<deadwood-reblooms-community-journal>></div>
+  <</if>>
 <</widget>>

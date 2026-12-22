@@ -20,6 +20,7 @@ export default function Achievements(breakthroughs: Breakthroughs): void {
         const { reward } = progress[id];
         if (!V.feats.currentSave[reward] && breakthroughs.atLimit(id)) earn(reward);
       }
+      if (V.Breakthroughs.trinity.unlocked && V.angel >= 6 && V.fallenangel >= 4 && V.demon >= 6 && !V.feats.currentSave['Deadwood Reblooms Three in One']) earn('Deadwood Reblooms Three in One');
       if (V.Breakthroughs.traits.incorrigible && !V.feats.currentSave['Deadwood Reblooms Every Limit Broken']) earn('Deadwood Reblooms Every Limit Broken');
     }
   });

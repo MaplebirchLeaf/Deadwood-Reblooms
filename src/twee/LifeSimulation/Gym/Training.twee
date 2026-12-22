@@ -1,0 +1,203 @@
+:: Deadwood Reblooms Gym Training Widgets [widget]
+
+<<widget 'deadwood-reblooms-gym-workout'>>
+  <<set _deadwood_reblooms_workout to _args[0], _deadwood_reblooms_gym to maplebirch.get('LifeSimulation').gym>>
+  <<set _deadwood_reblooms_block to _deadwood_reblooms_gym.blocked(_deadwood_reblooms_workout)>>
+  <<switch _deadwood_reblooms_workout>>
+    <<case 'weights'>><<exerciseicon>><<set _deadwood_reblooms_label to ['Lift weights', '举重']>>
+    <<case 'run'>><<icon 'gym/indoor-track.png'>><<set _deadwood_reblooms_label to ['Run indoors', '室内跑步']>>
+    <<case 'deck-run'>><<runicon>><<set _deadwood_reblooms_label to ['Jog beside the sea', '沿海慢跑']>>
+    <<case 'stretch'>><<icon 'yoga.png'>><<set _deadwood_reblooms_label to ['Stretch with the coach', '跟教练做伸展']>>
+  <</switch>>
+  <<if _deadwood_reblooms_block>>
+    <<lanSwitch _deadwood_reblooms_label[0] _deadwood_reblooms_label[1]>> · <span class='blue'><<= _deadwood_reblooms_block>></span>
+  <<else>>
+    <<capture _deadwood_reblooms_workout>>
+      <<lanLink _deadwood_reblooms_label 'Deadwood Reblooms Life Simulation Gym Training'>>
+        <<set $LifeSimulation.gym.activity to _deadwood_reblooms_workout>>
+      <</lanLink>> <<printTime _deadwood_reblooms_gym.minutes[_deadwood_reblooms_workout] true>>
+    <</capture>>
+    <<if _deadwood_reblooms_workout is 'stretch'>><<lstress>>
+    <<elseif _deadwood_reblooms_workout is 'weights'>><<gtiredness>><<gphysique>>
+    <<else>><<gtiredness>><<gathletics>><</if>>
+  <</if>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-gym-coach'>>
+  <<if $per_npc.deadwood_reblooms_gym_coach>>
+    <<loadNPC 0 'deadwood_reblooms_gym_coach'>>
+  <<else>>
+    <<generateNPC 1 a>><<set $NPCList[0].name_known to 1>><<saveNPC 0 'deadwood_reblooms_gym_coach'>>
+  <</if>><<person1>>
+<</widget>>
+
+:: Deadwood Reblooms Life Simulation Gym Training
+<<set _deadwood_reblooms_gym_activity to $LifeSimulation.gym.activity ?? ''>>
+<<set _deadwood_reblooms_gym to maplebirch.get('LifeSimulation').gym, _deadwood_reblooms_gym_training_minutes to _deadwood_reblooms_gym.minutes[_deadwood_reblooms_gym_activity]>>
+<<if !$statFreeze and !$replayScene and !$frozenValues>><<set $LifeSimulation.gym.activity to ''>><</if>>
+<<set $outside to _deadwood_reblooms_gym_activity is 'deck-run' ? 1 : 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
+<<set _deadwood_reblooms_gym_block to _deadwood_reblooms_gym.blocked(_deadwood_reblooms_gym_activity)>>
+<<if _deadwood_reblooms_gym_block>>
+  <span class='blue'><<= _deadwood_reblooms_gym_block>></span><br><br>
+<<else>>
+  <<endevent>><<set _deadwood_reblooms_gym_coach_met to !!$per_npc.deadwood_reblooms_gym_coach>><<deadwood-reblooms-gym-coach>>
+  <<if !_deadwood_reblooms_gym_coach_met>>
+    <<language>>
+      <<option 'EN'>>
+        The coach, a <<person>>, introduces <<himself>> as <<personName>> and starts a training card for you.
+      <<option 'CN'>>
+        一位<<person>>从器械旁走过来，告诉你<<he>>叫<<personName>>，又替你填好一张训练记录卡。
+    <</language>><br><br>
+  <</if>>
+  <<set _deadwood_reblooms_gym_training_end to Time.date.timeStamp + _deadwood_reblooms_gym_training_minutes * 60>>
+  <<pass _deadwood_reblooms_gym_training_minutes>>
+  <<if $passage isnot 'Deadwood Reblooms Life Simulation Gym Training' or !_deadwood_reblooms_gym.complete(_deadwood_reblooms_gym_activity, _deadwood_reblooms_gym_training_end)>>
+    <<if $passage is 'Deadwood Reblooms Life Simulation Gym Training'>>
+      <span class='blue'><<lanSwitch 'You could not finish the session.' '你没能完成这次训练。'>></span><br><br>
+      <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
+    <</if>><<exit>>
+  <</if>>
+  <<set _deadwood_reblooms_gym_extra_fatigue to $Breakthroughs?.traits.physique ? -1 : 0>>
+  <<switch _deadwood_reblooms_gym_activity>>
+    <<case 'weights'>>
+      <<lanSwitch 'You work through a set of lifts. Your arms shake by the last repetition, but you put the weights back under control.' '你完成一组举重。最后几次抬举时双臂发颤，仍稳稳地把杠铃放回架上。'>>
+      <<physique 6>><<tiredness `6 + _deadwood_reblooms_gym_extra_fatigue`>><<stress -2>><<gphysique>><<gtiredness>><<lstress>>
+    <<case 'run'>>
+      <<lanSwitch 'You keep pace along the indoor track. The sea flashes between the window frames whenever you turn.' '你沿室内跑道来回奔跑。每次转身，都能从窗框间瞥见海面。'>>
+      <<athletics 2>><<physique 2>><<tiredness `3 + _deadwood_reblooms_gym_extra_fatigue`>><<stress -2>><<gathletics>><<gphysique>><<gtiredness>><<lstress>>
+    <<case 'stretch'>>
+      <<lanSwitch '“Hold it there. Don’t bounce.” The coach counts to ten. “Now try breathing.”' '“停，就这样。别来回晃。”教练数到十。“现在可以喘气了。”'>>
+      <<tiredness 1>><<stress -3>><<gtiredness>><<lstress>>
+    <<case 'deck-run'>>
+      <<lanSwitch 'You follow the fenced path at an even pace. Wind comes in from the sea and cools your face before you turn back towards the building.' '你沿着围栏小径匀速慢跑。海风吹凉了脸颊，你转身跑回建筑门前。'>>
+      <<athletics 3>><<tiredness `4 + _deadwood_reblooms_gym_extra_fatigue`>><<stress -2>><<gathletics>><<gtiredness>><<lstress>>
+  <</switch>>
+  <<set _deadwood_reblooms_gym_coach_sessions to maplebirch.get('LifeSimulation').gym.coach.sessions>>
+  <<set _deadwood_reblooms_gym_physique_ratio to $physique / $physiquesize>>
+  <<set _deadwood_reblooms_gym_guided to _deadwood_reblooms_gym.coach.complete(_deadwood_reblooms_gym_activity)>>
+  <<if _deadwood_reblooms_gym_guided>>
+    <br><br>
+    <<language>>
+      <<option 'EN'>>
+        <<if _deadwood_reblooms_gym_activity is 'weights'>>
+          <<if _deadwood_reblooms_gym_physique_ratio gte 0.65>>
+            <<person>> watches your last set and gives a satisfied nod. "Clean lockout. You've got real control over that weight now."
+          <<elseif _deadwood_reblooms_gym_coach_sessions gte 5>>
+            You keep to the tempo <<person>> suggested. Your shoulders still burn, but the bar doesn't wobble like it used to.
+          <<else>>
+            You keep to the routine <<person>> suggested. Taking the weight slower makes it easier to hold your form to the end.
+          <</if>>
+        <<elseif _deadwood_reblooms_gym_activity is 'stretch'>>
+          <<if $tiredness gte C.tiredness.max * 0.6 or $pain gte 40>>
+            <<person>> checks that you aren't forcing the tight spots. "Good. Leave the heavy stuff for when your body stops complaining."
+          <<else>>
+            You follow <<person>>'s breathing cues through each hold. By the last stretch, the stiffness in your back has eased off.
+          <</if>>
+        <<else>>
+          <<if $athletics gte 600>>
+            <<person>> clocks your final lap and taps the clipboard. "Smooth stride all the way through. You barely broke rhythm at the end."
+          <<elseif _deadwood_reblooms_gym_coach_sessions gte 5>>
+            You stick to the pacing <<person>> laid out. Your lungs still work for it, but your legs recover faster between turns.
+          <<else>>
+            You keep to the pace <<person>> suggested. Once you stop sprinting the first minute, the whole set feels manageable.
+          <</if>>
+        <</if>>
+      <<option 'CN'>>
+        <<if _deadwood_reblooms_gym_activity is 'weights'>>
+          <<if _deadwood_reblooms_gym_physique_ratio gte 0.65>>
+            <<person>>看完你最后一组，满意地点了点头。“锁得挺稳，这重量你已经能拿住了。”
+          <<elseif _deadwood_reblooms_gym_coach_sessions gte 5>>
+            你照着<<person>>说的节奏练完。肩膀还是发酸，但杠铃不像头几次那样晃了。
+          <<else>>
+            你按<<person>>的建议放慢动作。不急着发力之后，动作反而能稳稳撑到最后。
+          <</if>>
+        <<elseif _deadwood_reblooms_gym_activity is 'stretch'>>
+          <<if $tiredness gte C.tiredness.max * 0.6 or $pain gte 40>>
+            <<person>>留意着你有没有硬撑。“这就对了，身上还发紧的时候，别去硬扛大重量。”
+          <<else>>
+            你跟着<<person>>的口令调整呼吸，拉到最后，背上那股僵硬劲儿松快了不少。
+          <</if>>
+        <<else>>
+          <<if $athletics gte 600>>
+            <<person>>看了一眼你最后一段的速度，在记录板上敲了敲。“步子从头到尾都没乱，耐力长出来不少。”
+          <<elseif _deadwood_reblooms_gym_coach_sessions gte 5>>
+            你照着<<person>>定下的配速跑完。呼吸还是喘，但转弯时腿脚比以前轻快多了。
+          <<else>>
+            你按<<person>>的建议稳住步频。开头不盲目冲刺，整组跑下来轻松不少。
+          <</if>>
+        <</if>>
+    <</language>>
+    <<if _deadwood_reblooms_gym_activity is 'weights'>><<physique 1>><<gphysique>>
+    <<elseif _deadwood_reblooms_gym_activity is 'stretch'>><<stress -2>><<lstress>>
+    <<else>><<athletics 1>><<gathletics>><</if>>
+  <</if>>
+  <<if $LifeSimulation.body_growth.mode is 'gym' and _deadwood_reblooms_gym_activity isnot 'stretch'>>
+    <br><br><<lanSwitch 'Training days left:' '剩余训练天数：'>> <span class='gold'><<= maplebirch.get('LifeSimulation').bodyGrowth.remaining>></span>
+  <<elseif $LifeSimulation.body_growth.notice is 'grown'>>
+    <br><br><span class='green'><<lanSwitch 'You’ve grown a size.' '你的体型增大了一级。'>></span>
+    <<set $LifeSimulation.body_growth.notice to null>>
+  <</if>><br><br>
+  <<if _deadwood_reblooms_gym.regular and $LifeSimulation.gym.sessions_today is 1 and _deadwood_reblooms_gym_activity isnot 'stretch' and (maplebirch.get('LifeSimulation').testing or Time.hour lt 21 or (Time.hour is 21 and Time.minute lte 55))>>
+    <div id="deadwood-reblooms-gym-extra">
+      <<if $pain gte 40 or $tiredness gte C.tiredness.max * 0.6>>
+        <<lanSwitch '“You’re favouring one side,” the coach says. “Come on. Walk it off with me.”' '“你走路都偏向一边了。”教练朝你招手。“来，陪我走走，缓一缓。”'>><br><br>
+        <<walkicon>><<lanLink ['Cool down with the coach (0:05)', '跟教练慢走放松 (0:05)']>>
+          <<replace '#deadwood-reblooms-gym-extra'>>
+            <<pass 5>><<stress -2>><<lstress>> <<lanSwitch 'By the second lap you’ve stopped limping.' '第二圈走完，你的步子稳当多了。'>>
+          <</replace>>
+        <</lanLink>>
+      <<elseif _deadwood_reblooms_gym_activity is 'weights'>>
+        <<lanSwitch '“I’ll spot you,” the coach offers. “Want to try the next weight up?”' '“要不要再加一片？”教练站到你身后。“我给你护着。”'>><br><br>
+        <<exerciseicon>><<lanLink ['Add a plate (0:05)', '加一片杠铃片 (0:05)']>>
+          <<replace '#deadwood-reblooms-gym-extra'>>
+            <<pass 5>><<tiredness 2>><<gtiredness>>
+            <<if $physiqueSuccess>><<physique 2>><<gphysique>> <<lanSwitch 'The bar clicks back into place. “Didn’t even touch it,” the coach says, showing you both hands.' '杠铃稳稳落回架子上。教练摊开双手。“我可一下都没碰。”'>>
+            <<else>><<lanSwitch 'Halfway up, the coach takes the weight. “That’s your limit for today.”' '举到一半，教练帮你把杠铃放了回去。“今天就到这儿。”'>><</if>>
+          <</replace>>
+        <</lanLink>><<physiquedifficulty 2500 11000>>
+      <<else>>
+        <<lanSwitch 'A regular draws level. “Last one to the turn buys the drinks. Just kidding. I’m skint.”' '一个常客追了上来。“比到前面那个弯，谁输谁请客。说着玩的啊，我可没钱。”'>><br><br>
+        <<runicon>><<lanLink ['Race to the bend (0:05)', '比到下个弯道 (0:05)']>>
+          <<replace '#deadwood-reblooms-gym-extra'>>
+            <<pass 5>><<tiredness 2>><<gtiredness>>
+            <<if $athleticsSuccess>><<athletics 2>><<gathletics>> <<lanSwitch 'You get there first. Your rival points to the drinking fountain. “Help yourself.”' '你抢先一步跑到。对手指了指饮水机。“随便喝。”'>>
+            <<else>><<lanSwitch 'You’re still a yard short when you hear “I’ll have a pint.”' '还差一步，你就听见前面那人喊了声，“我要一品脱！”'>><</if>>
+          <</replace>>
+        <</lanLink>><<athleticsdifficulty 200 900>>
+      <</if>>
+    </div><br>
+  <</if>>
+<</if>>
+<<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
+
+:: Deadwood Reblooms Life Simulation Gym Coach
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
+<<set _deadwood_reblooms_coach to maplebirch.get('LifeSimulation').gym.coach>>
+<<if _deadwood_reblooms_coach.canAdvise>>
+  <<endevent>><<deadwood-reblooms-gym-coach>>
+  <<if _deadwood_reblooms_coach.advise()>>
+    <<pass 5>>
+    <<switch _deadwood_reblooms_coach.npc.gym_plan>>
+      <<case 'stretch'>>
+        <<if $pain gte 40 or $tiredness gte C.tiredness.max * 0.6>>
+          <<lanSwitch '“You winced just sitting down. Leave the weights alone today.”' '“坐下来都疼得直咧嘴，今天就别碰杠铃了。”'>>
+        <<else>>
+          <<lanSwitch '“Been a while. Let’s see if you can still touch your toes.”' '“好些天没见你了。来，看看手还能不能碰到脚尖。”'>>
+        <</if>>
+      <<case 'run'>>
+        <<lanSwitch '“You can lift me, I’ll give you that. Think you could catch me?” The coach points to the track.' '“我信你能把我举起来。追得上我吗？”教练指了指跑道。'>>
+      <<case 'weights'>>
+        <<if _deadwood_reblooms_coach.sessions is 0>>
+          <<lanSwitch '“Start with the bar. No plates yet. Let me see how you hold it.”' '“先拿空杆。别急着加片，让我看看你怎么握的。”'>>
+        <<elseif $physique gte $physiquesize * 0.65>>
+          <<lanSwitch '“Same weight as last time. Take twice as long to lower it. Then tell me it’s too light.”' '“还是上回那个重量。放下来的时候慢一倍，练完再跟我说它轻。”'>>
+        <<else>>
+          <<lanSwitch '“Let’s work on your grip. I’d rather you didn’t put another dent in the floor.”' '“今天练握杠。地上那几个坑，我可不想再多填一个。”'>>
+        <</if>>
+    <</switch>><br><br>
+    <<deadwood-reblooms-gym-workout _deadwood_reblooms_coach.npc.gym_plan>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The coach is with another regular.' '教练正带着另一位常客训练。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>

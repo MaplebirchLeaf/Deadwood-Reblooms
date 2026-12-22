@@ -1,3 +1,4 @@
+import { earn } from '../Achievements';
 import { trading as terms } from '@/module/Finance/Rules';
 import Securities from './Securities';
 import type Finance from '../../Finance';
@@ -45,8 +46,9 @@ export default class MarginTrading {
   }
 
   public get recovered(): boolean {
-    const recovery = V.Finance.brokerage.margin.recovery;
-    return !!recovery && recovery.repaid && V.Finance.collection.amount === 0 && V.Finance.brokerage.margin.realised + V.Finance.brokerage.realised - recovery.profit_base >= recovery.loss;
+    const { margin, realised } = V.Finance.brokerage;
+    const { recovery } = margin;
+    return !!recovery && recovery.repaid && V.Finance.collection.amount === 0 && margin.realised + realised - recovery.profit_base >= recovery.loss;
   }
 
   public get closablePositions(): readonly MarginPosition[] {
@@ -198,12 +200,13 @@ export default class MarginTrading {
     const profit = equity - position.margin - position.opening_fee;
     state.realised += profit;
     state.closed++;
-    if (reason === 'liquidated' && profit < 0 && debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
     if (reason === 'liquidated' && profit < 0) {
+      if (debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
       if (!this.finance.company.executive) this.finance.company.board.state.prior_default = true;
-      this.finance.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Margin Call">>');
+      earn(this.finance.core, 'Deadwood Reblooms Margin Call');
     }
     state.history.push({ day, symbol: position.symbol, kind: position.kind, side: position.side, reason, profit });
     if (state.history.length > terms.history_limit) state.history.shift();
+    if (profit > 0 && state.history.some(trade => trade.symbol === position.symbol && trade.side === -position.side && trade.profit > 0)) earn(this.finance.core, 'Deadwood Reblooms Both Ways');
   }
 }

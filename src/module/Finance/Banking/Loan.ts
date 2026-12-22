@@ -43,7 +43,7 @@ export default class Loan {
 
   public pledge(symbol: string, count: unknown, amount: unknown): FinanceResult {
     if (!V.Finance.brokerage.opened) return 'brokerage-required';
-    if (V.passage !== 'Deadwood Reblooms Financial Centre Share Loan' || V.replayScene || V.statFreeze || V.frozenValues || V.possessed || !this.finance.open) return 'market-closed';
+    if (V.passage !== 'Deadwood Reblooms Financial Centre Share Loan' || V.replayScene || V.statFreeze || V.frozenValues || V.possessed || !this.finance.bank.accessible) return 'market-closed';
     this.finance.market.advance(Finance.day);
     return this.open(amount, 30, undefined, { symbol, shares: Number(count) });
   }

@@ -1,0 +1,124 @@
+:: Deadwood Reblooms Partner Medicine Widgets [widget]
+
+<<widget 'deadwood-reblooms-partner-medicine-links'>>
+  <<set _name to _args[0]>>
+  <<set _medicines to maplebirch.get('LifeSimulation')?.partner_medicine>>
+  <<if _medicines?.present(_name) and (_medicines.stock.length or $LifeSimulation.partner_medicine.doses[_name])>>
+    <div @id="'deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_name)">
+      <<capture _name>>
+        <<icon 'medicine/tablet-information.png'>><<lanLink `['Discuss the tablets with ' + _name, '和' + maplebirch.auto(_name) + '谈谈药片']`>>
+          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_name)`>><<deadwood-reblooms-partner-medicine-menu _name>><</replace>>
+        <</lanLink>>
+      <</capture>>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-partner-medicine-menu'>>
+  <<set _name to _args[0]>>
+  <<set _medicines to maplebirch.get('LifeSimulation')?.partner_medicine>>
+  <<if !_medicines?.present(_name)>><<exit>><</if>>
+  <<switch _medicines.response(_name)>>
+    <<case 'pregnant'>>
+      <<lanSwitch '“Can we leave these until after the baby? I can ask about them at my next check-up.”' '“等生完孩子再说，好吗？下次去检查时，我可以顺便问问。”'>><br><<exit>>
+    <<case 'today'>>
+      <span class='blue'><<lanSwitch 'They have already taken a tablet today.' '对方今天已经服过一粒药片了。'>></span><br><<exit>>
+    <<case 'refused'>>
+      <<deadwood-reblooms-partner-medicine-reply _name false>><<exit>>
+  <</switch>>
+  <<set _deadwood_reblooms_medicine_options to _medicines.stock.filter(dose => _medicines.canTake(_name, dose.part, dose.direction))>>
+  <<if !_deadwood_reblooms_medicine_options.length>>
+    <<lanSwitch 'You have no suitable tablets left.' '你手里没有合适的药片了。'>><br><<exit>>
+  <</if>>
+  <<if !$LifeSimulation.partner_medicine.doses[_name]>>
+    <<deadwood-reblooms-partner-medicine-reply _name true>>
+  <</if>>
+  <<set _deadwood_reblooms_medicine_labels to {
+    'breast growth': ['Offer a breast growth tablet', '询问是否服用丰胸药'],
+    'breast reduction': ['Offer a breast reduction tablet', '询问是否服用缩胸药'],
+    'penis growth': ['Offer a penis growth tablet', '询问是否服用阴茎增长药'],
+    'penis reduction': ['Offer a penis reduction tablet', '询问是否服用阴茎缩小药'],
+    'bottom growth': ['Offer a bottom growth tablet', '询问是否服用丰臀药'],
+    'bottom reduction': ['Offer a bottom reduction tablet', '询问是否服用缩臀药']
+  }>>
+  <<set _deadwood_reblooms_medicine_source to $passage, _deadwood_reblooms_medicine_opened to Time.date.timeStamp>>
+  <<for _dose range _deadwood_reblooms_medicine_options>>
+    <<set _part to _dose.part, _direction to _dose.direction>>
+    <<capture _name _part _direction _deadwood_reblooms_medicine_source _deadwood_reblooms_medicine_opened>>
+      <<pillicon `_part + (_direction === 'growth' ? 'Enlarge' : 'Reduce')`>><<lanLink _deadwood_reblooms_medicine_labels[_dose.id]>>
+        <<set _medicines to maplebirch.get('LifeSimulation')?.partner_medicine>>
+        <<if $passage is _deadwood_reblooms_medicine_source and maplebirch.passage.title is _deadwood_reblooms_medicine_source and _medicines?.present(_name)>>
+          <<set _deadwood_reblooms_medicine_result to 'refused'>>
+          <<if Time.date.timeStamp is _deadwood_reblooms_medicine_opened and _medicines.canTake(_name, _part, _direction)>>
+            <<pass 5>>
+            <<if $passage isnot _deadwood_reblooms_medicine_source or $nextPassage or $nextPassageCheck or $combat or Time.date.timeStamp lt _deadwood_reblooms_medicine_opened + 300>>
+              <<deadwood-reblooms-passage-after-action _deadwood_reblooms_medicine_source>><<exit>>
+            <</if>>
+            <<set _deadwood_reblooms_medicine_result to _medicines.give(_name, _part, _direction)>>
+          <</if>>
+          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_name)`>>
+            <<if _deadwood_reblooms_medicine_result is 'refused'>>
+              <<deadwood-reblooms-partner-medicine-menu _name>>
+            <<else>>
+              <<deadwood-reblooms-partner-medicine-taken _name _deadwood_reblooms_medicine_result>>
+            <</if>>
+          <</replace>>
+          <<if _deadwood_reblooms_medicine_result isnot 'refused'>><<run updateMoment()>><<updatesidebarimg>><</if>>
+        <</if>>
+      <</lanLink>> <<printTime 5 true>><br>
+    <</capture>>
+  <</for>>
+<</widget>>
+
+<!-- 拒绝不扣库存、不改变好感，高好感也不使强制场景变成自愿服药。 -->
+<<widget 'deadwood-reblooms-partner-medicine-reply'>>
+  <<set _name to _args[0]>><<set $_agreed to _args[1]>>
+  <<capture $_agreed>><<language>>
+    <<option 'EN'>>
+      <<switch _name>>
+        <<case 'Robin'>>
+          Robin turns the packet over, lingering on the small print. <<if $_agreed>>"You don't think I need these, do you?" A glance at your face, then a small smile. "If I try them, I want to choose which ones."<<else>>"I'm not sure. Can we leave it for now?" Robin returns the packet without opening it.<</if>>
+        <<case 'Kylar'>>
+          Kylar looks from the packet to you. <<if $_agreed>>"Y-you'd like that?" Fingers tighten around the packaging. "Tell me which one. I want to read it first."<<else>>"D-do you want me to be different?" Kylar pushes the packet back, watching your expression.<</if>>
+        <<case 'Whitney'>>
+          Whitney takes the packet just far enough to read its label. <<if $_agreed>>"Got plans for me, have you?" A grin. "I'll decide what I'm taking."<<else>>"Nice try. Keep your pills." The packet is pressed back into your palm.<</if>>
+        <<case 'Sydney'>>
+          Sydney reads the instructions twice. <<if $_agreed>>"One at a time. And no guessing about what they do." Sydney looks up at you. "Let me see the label."<<else>>"I'd rather ask a doctor first." Sydney folds the instructions neatly and returns them.<</if>>
+        <<case 'Mason'>>
+          Mason takes a moment to answer. <<if $_agreed>>"I've wondered about these before. Could we read the label together?"<<else>>"I think I'd spend the whole swimming lesson worrying about it. I'd rather leave it."<</if>>
+        <<case 'Wren'>>
+          <<if $_agreed>>Wren tilts the packet towards the light. "All right, show me the small print. I'm in the habit of asking who's getting what."<<else>>Wren pushes the packet back. "I've walked away from better offers. Leave it, will you?"<</if>>
+        <<case 'Alex'>>
+          Alex wipes a hand on a trouser leg before examining the packet. <<if $_agreed>>"Not much use taking something without knowing what it does. Let's see."<<else>>"Got enough to worry about right now. Keep those for yourself."<</if>>
+        <<case 'Avery'>>
+          Avery studies you before looking at the packet. <<if $_agreed>>"How enterprising. Show me the instructions."<<else>>"You are getting ahead of yourself." Avery leaves the packet in your hand.<</if>>
+        <<case 'Remy'>>
+          Remy holds out a hand for the packaging. <<if $_agreed>>"The label first. I'll decide what to do with it."<<else>>"That decision is mine. Put it away."<</if>>
+        <<default>>
+          <<if $_agreed>><<print _name>> listens to your explanation and agrees to try a tablet.<<else>><<print _name>> declines. You put the packet away.<</if>>
+      <</switch>>
+    <<option 'CN'>>
+      <<switch _name>>
+        <<case 'Robin'>>
+          罗宾翻过包装，视线停留在小字上。<<if $_agreed>>“你不是觉得我非吃不可吧？”<<nnpc_he _name>>看了看你的脸，才露出一点笑意。“如果要试，我想自己选。”<<else>>“我还没想好。先不谈这个，可以吗？”<<nnpc_he _name>>没有拆开包装，就把药还给你。<</if>>
+        <<case 'Kylar'>>
+          凯拉尔看看药，又看看你。<<if $_agreed>>“你、你会喜欢这样吗？”<<nnpc_he _name>>攥紧了包装。“告诉我是哪一种。我想先读一下。”<<else>>“你、你想让我变得不一样吗？”<<nnpc_he _name>>把药推回来，盯着你的表情。<</if>>
+        <<case 'Whitney'>>
+          惠特尼拿过药，刚好够看清标签。<<if $_agreed>>“还给我安排上了？”<<nnpc_he _name>>咧嘴一笑。“吃什么，由我决定。”<<else>>“想得美。你的药自己留着。”<<nnpc_he _name>>把包装按回你的手心。<</if>>
+        <<case 'Sydney'>>
+          悉尼把说明读了两遍。<<if $_agreed>>“一次一种。也不能凭猜测决定它有什么作用。”<<nnpc_he _name>>抬头看你。“先让我看标签。”<<else>>“我想先问过医生。”<<nnpc_he _name>>把说明折好，还给你。<</if>>
+        <<case 'Mason'>>
+          梅森想了一会儿。<<if $_agreed>>“我以前也想过要不要试。能陪我读一下说明吗？”<<else>>“真吃了，我上游泳课时恐怕满脑子都是这件事。算了吧。”<</if>>
+        <<case 'Wren'>>
+          <<if $_agreed>>伦恩把盒子转到灯下。“行，让我看看那几行小字。我这人习惯先问清楚，谁能拿到什么。”<<else>>伦恩把药推回来。“比这划算的买卖我也推过。这回就听我的，好吗？”<</if>>
+        <<case 'Alex'>>
+          艾利克斯在裤腿上擦了擦手，才拿起药检查。<<if $_agreed>>“不知道有什么用，吃了也没意义。让我看看。”<<else>>“眼下要操心的事够多了。你先留着吧。”<</if>>
+        <<case 'Avery'>>
+          艾弗里先打量了你一番，才看向包装。<<if $_agreed>>“挺有主见。拿说明给我看看。”<<else>>“你想得太远了。”<<nnpc_he _name>>没有接过你手里的药。<</if>>
+        <<case 'Remy'>>
+          雷米伸手示意你递过包装。<<if $_agreed>>“先看标签。该怎么用，由我决定。”<<else>>“这由我决定。收起来。”<</if>>
+        <<default>>
+          <<if $_agreed>><<print maplebirch.auto(_name)>>听完你的说明，点头同意试着吃一粒。<<else>><<print maplebirch.auto(_name)>>拒绝了。你把药收起来。<</if>>
+      <</switch>>
+  <</language>><</capture>><br>
+<</widget>>

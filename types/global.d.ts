@@ -1,3 +1,4 @@
+import type { LifeSimulationState } from '../src/module/LifeSimulation';
 import type { default as Finance, FinanceState } from '../src/module/Finance';
 import type { PlayingCard } from '../src/module/Finance/Casino/Blackjack';
 import type { default as Breakthroughs, Attribute, Trait } from '../src/module/Breakthroughs';
@@ -22,6 +23,7 @@ declare module 'twine-sugarcube/userdata' {
 
   interface SugarCubeStoryVariables {
     Finance: FinanceState;
+    LifeSimulation: LifeSimulationState;
     Breakthroughs: {
       attitudes: { iron_will: boolean; sadomasochist: boolean };
       orphan_events: {
@@ -107,6 +109,11 @@ declare global {
   }
 
   interface Window {
+    orphanagePlotsPlanted(): boolean;
+    orphanagePlotsWatered(): boolean;
+    npcIsPregnant(name: string): boolean;
+    npcBellyVisible(name: string): boolean;
+    knowsPregnancy(pregnancyId: number, who: string): boolean;
     edenFreedomStatus(): -1 | 0 | 1 | 2;
     sexShopOnBuyClick(index: number, inSexShop?: boolean, colour?: string, costsMoney?: boolean): void;
     statusCheck(name: string): (typeof C.npc)[string] | undefined;

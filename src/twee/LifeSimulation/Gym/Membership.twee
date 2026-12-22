@@ -1,0 +1,94 @@
+:: Deadwood Reblooms Gym Entrance [widget]
+
+<<widget 'deadwood-reblooms-gym-street'>>
+  <<if $exposed lte 0>>
+    <<icon 'gym/gym.png'>><<lanLink ['Gym (0:02)', '健身房 (0:02)'] 'Deadwood Reblooms Life Simulation Gym'>><<pass 2>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Life Simulation Gym
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
+<<if Time.hour lt 6 or Time.hour gte 22>>
+  <<lanSwitch 'The gym is locked. A sign on the door reads <span class="blue">“Open daily, 6 am to 10 pm.”</span>' '健身房锁着门。门上贴着张告示，<span class="blue">“每天早六点到晚十点营业。”</span>'>><br>
+<<else>>
+  <<if Time.hour lt 10>>
+    <<lanSwitch 'You enter the gym. A man in a suit is lifting weights. He checks his watch between sets.' '你走进健身房。一个穿西装的男人正举哑铃，每举完一组就看一眼表。'>>
+  <<elseif Time.hour lt 17>>
+    <<lanSwitch 'You enter the gym. Through the glass doors you can see two people arguing over whose turn it is on the bench.' '你走进健身房。隔着玻璃门都能听见两个人在吵，都说该轮到自己卧推了。'>>
+  <<elseif Time.hour gte 21>>
+    <<lanSwitch '“We shut at ten,” the attendant warns you as you enter the gym. “That includes the showers.”' '你刚进健身房，前台就提醒你：“十点关门。淋浴间也一样。”'>>
+  <<else>>
+    <<lanSwitch 'You enter the gym. The evening rush has started. There’s already a queue for the weights.' '你走进健身房。正赶上下班，练举重都得排队。'>>
+  <</if>><br><br>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-gym-admission'>>
+  <<if $exposed gt 0>>
+    <span class='red'><<lanSwitch 'The attendant asks you to dress before entering.' '管理员请你先穿好衣服再进来。'>></span><br>
+  <<else>>
+    <<if maplebirch.get("LifeSimulation").gym.hasPass>>
+      <span class='green'><<lanSwitch 'Your pass is still valid.' '你的票还能用。'>></span><br><br>
+      <<icon 'gym/training-floor.png'>><<lanLink ['Training floor (0:01)', '训练区 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Floor'>><<pass 1>><</lanLink>><br>
+      <<icon 'gym/sea-deck.png'>><<lanLink ['Seafront deck (0:01)', '临海平台 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Deck'>><<pass 1>><</lanLink>><br>
+    <<else>>
+      <<lanSwitch 'A single visit costs' '单次入场费'>> <<printmoney 2000>><<lanSwitch '. No re-entry.' '，离场后需重新购票。'>><br><br>
+      <<if $money gte 2000 or (maplebirch.get('Finance') and maplebirch.get("Finance").payment.canPay(2000, 'shopping'))>>
+        <<icon 'gym/day-pass.png'>><<lanLink ['Buy a single ticket', '买单次票']>>
+          <<money -2000 'shopping'>>
+          <<run maplebirch.get("LifeSimulation").gym.activate('visit')>>
+          <<updatesidebarmoney>>
+          <<run Dynamic.render('deadwood-reblooms-gym-admission')>>
+        <</lanLink>><br>
+      <<else>>
+        <span class='red'><<lanSwitch 'You cannot afford a single visit.' '你付不起单次入场费。'>></span><br><br>
+      <</if>>
+    <</if>>
+    <<icon 'gym/membership.png'>><<lanLink ['Membership rates', '会员价目表'] 'Deadwood Reblooms Life Simulation Gym Membership'>><</lanLink>><br>
+    <<changingroomicon>><<lanLink ['Changing room (0:01)', '更衣室 (0:01)'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><<pass 1>><</lanLink>><br>
+  <</if>>
+<</deadwood-reblooms-dynamicblock>>
+<</if>>
+<br><<clifficon>><<lanLink ['Return to Cliff Street', '回到峭壁街'] 'Cliff Street'>>
+  <<set $LifeSimulation.gym.ticket_day to -1>>
+  <<pass 2>>
+<</lanLink>>
+
+:: Deadwood Reblooms Life Simulation Gym Membership
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
+<<lanSwitch 'Membership covers the training floor, changing room and seafront deck.' '会员可以使用训练区、更衣室和临海平台。'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-gym-membership'>>
+  <<set _deadwood_reblooms_gym to maplebirch.get('LifeSimulation').gym>>
+  <<if $LifeSimulation.gym.membership is 'lifetime'>>
+    <br><br><span class='green'><<lanSwitch 'You have a lifetime membership.' '你是终身会员。'>></span><br><br>
+  <<else>>
+    <<if _deadwood_reblooms_gym.hasMembership>>
+      <br><br><<lanSwitch 'Days left on your membership: ' '会员卡剩余天数：'>><span class='gold'><<= Math.ceil(($LifeSimulation.gym.expires_at - Time.date.timeStamp) / 86400)>></span>
+    <<elseif $LifeSimulation.gym.ticket_day is _deadwood_reblooms_gym.day>>
+      <br><br><span class='green'><<lanSwitch 'Your single ticket is valid until you leave.' '离开前，你的单次票仍然有效。'>></span>
+    <</if>>
+    <<deadwood-reblooms-card 'Membership rates' '会员价目表' 'table'>>
+      <tbody>
+        <<for _deadwood_reblooms_plan, _deadwood_reblooms_fee range _deadwood_reblooms_gym.fees>>
+          <<if _deadwood_reblooms_gym.hasMembership and _deadwood_reblooms_plan isnot 'lifetime'>><<continue>><</if>>
+          <tr>
+            <td>
+              <<icon 'gym/membership.png'>>
+              <<if $money gte _deadwood_reblooms_fee.price or maplebirch.get('Finance')?.payment.canPay(_deadwood_reblooms_fee.price, 'shopping')>>
+                <<capture _deadwood_reblooms_plan _deadwood_reblooms_fee>>
+                  <<lanLink `[ 'Buy ' + _deadwood_reblooms_fee.name[0], '购买' + _deadwood_reblooms_fee.name[1] ]`>>
+                    <<money `-_deadwood_reblooms_fee.price` 'shopping'>>
+                    <<run maplebirch.get('LifeSimulation').gym.activate(_deadwood_reblooms_plan)>>
+                    <<updatesidebarmoney>>
+                    <<run Dynamic.render('deadwood-reblooms-gym-membership')>>
+                  <</lanLink>>
+                <</capture>>
+              <<else>>
+                <<= lanSwitch(..._deadwood_reblooms_fee.name)>>
+              <</if>>
+            </td>
+            <td><<printmoney _deadwood_reblooms_fee.price>></td>
+          </tr>
+        <</for>>
+      </tbody>
+    <</deadwood-reblooms-card>>
+  <</if>>
+<</deadwood-reblooms-dynamicblock>>
+<<getouticon>><<lanLink ['Return to the front desk', '返回前台'] 'Deadwood Reblooms Life Simulation Gym'>><</lanLink>>

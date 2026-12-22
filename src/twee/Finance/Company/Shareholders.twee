@@ -7,30 +7,6 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-company-identity'>>
-  <<set $_identity_finance to maplebirch.get('Finance')>>
-  <<if $_identity_finance and $Finance>>
-    <<set $_identity_company to $_identity_finance.company>>
-    <<set $_identity_board to $_identity_company.shareholders>>
-    <<set $_identity_factory to $_identity_finance.industry.owned.length gt 0>>
-    <<if $_identity_company.ascension.state.recognized>>
-      <<lanSwitch ', known to a few as the ' '，少数人称你为'>><span class='red'><<= maplebirch.t('deadwood-reblooms:finance:title:black_raven')>></span>
-    <<elseif $_identity_company.executive>>
-      <<lanSwitch ', chief executive of ' '，也是'>><span class='gold'><<= $_identity_company.state.name>><<lanSwitch '' '的首席执行官'>></span>
-    <<elseif $_identity_board.controller>>
-      <<lanSwitch ', the ' '，也是'>><span class='green'><<lanSwitch "controlling shareholder of Avery’s company" '艾弗里公司的控股股东'>></span>
-    <<elseif $_identity_board.director>>
-      <<lanSwitch ', a ' '，也是'>><span class='teal'><<lanSwitch "director of Avery’s company" '艾弗里公司的董事'>></span>
-    <<elseif $_identity_company.share gte $_identity_board.terms.meeting_share>>
-      <<lanSwitch ', a ' '，也是'>><span class='blue'><<lanSwitch "shareholder of Avery’s company" '艾弗里公司的股东'>></span>
-    <<elseif $_identity_company.state.name and ($_identity_company.state.office or $_identity_factory)>>
-      <<lanSwitch ', the owner of ' '，也经营着'>><span class='blue'><<= $_identity_company.state.name>></span>
-    <<elseif $_identity_factory>>
-      <<lanSwitch ', a ' '，也是'>><span class='blue'><<lanSwitch 'factory owner' '厂主'>></span>
-    <</if>>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-shareholder-header'>>
   <<deadwood-reblooms-company-header>><<endevent>>
   <<set _shareholders to _company.shareholders>>
@@ -120,7 +96,7 @@
   <<icon 'company/share-subscription.png'>><<lanLink ['Subscribe for new shares', '认购增发股份'] 'Deadwood Reblooms Shareholder Subscription'>><</lanLink>><br>
 <</if>>
 <<if _shareholders.director or _shareholders.controller>>
-  <<icon 'company/tower-budget.png'>><<lanLink ['Skyscraper project budget', '摩天大楼工程预算'] 'Deadwood Reblooms Shareholder Tower'>><</lanLink>><br>
+  <<icon 'company/tower-budget.png'>><<lanLink ['Skyscraper project budget', '摩天大楼工程预算'] 'Deadwood Reblooms Shareholder Skyscraper'>><</lanLink>><br>
 <</if>>
 <<if _shareholders.canNegotiate>>
   <<icon 'company/share-transfer.png'>><<lanLink ['Negotiate a share transfer', '洽谈股份转让'] 'Deadwood Reblooms Shareholder Negotiation'>><</lanLink>><br>
@@ -128,7 +104,7 @@
 <<if _company.avery.available>>
   <<socialiseicon 'ask'>><<lanLink ['Arrange a private word with Avery', '约艾弗里单独谈谈'] 'Deadwood Reblooms Company Avery'>><</lanLink>><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>><br>
+<br><<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>><br>
 
 :: Deadwood Reblooms Shareholder Meeting
 <<deadwood-reblooms-shareholder-header>>
@@ -345,53 +321,30 @@
 <<deadwood-reblooms-shareholder-result>>
 <<deadwood-reblooms-shareholder-return>>
 
-:: Deadwood Reblooms Shareholder Tower
+:: Deadwood Reblooms Shareholder Skyscraper
 <<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
 <<deadwood-reblooms-shareholder-result>>
 <<if !_shareholders.director and !_shareholders.controller>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
-<<language>>
-  <<option 'EN'>>
-    <<if !$avery_tower>>
-      The clerk leaves the allocation form in its tray. There is no current construction estimate to sign.
-    <<elseif $avery_tower.progress gte 100>>
-      The finished tower fills the photograph. The last page lists the construction costs, with the earlier estimates filed behind it. There are no further construction allocations to approve.
-    <<elseif ['fallen', 'kicked', 'saved', 'ascended'].includes($avery_fate)>>
-      The construction estimates have been set aside. The clerk is checking the payments already made and any money still reserved for the site.
-    <<elseif $avery_tower.progress gte 80>>
-      The building's frame is complete. Bare openings remain where the windows will go. The glazing crew's measurements sit on top of the stack, next to the finishing estimates.
-    <<elseif $avery_tower.progress gte 60>>
-      The tower rises above the neighbouring roofs. The project manager has marked the exposed steel in the photograph and attached the next delivery schedule.
-    <<elseif $avery_tower.progress gte 40>>
-      The first floors stand above the foundations. Concrete deliveries and steelwork occupy separate columns, with the dates underlined where the crews will share the site.
-    <<elseif $avery_tower.progress gte 20>>
-      The foundations are in place. The project manager has put the groundworks photographs behind the plans for the building itself.
-    <<else>>
-      Mud clings to the sides of the excavation. A pump hose crosses the foreground of the photograph. The first estimates cover digging, concrete and getting the foundations in place.
-    <</if>>
-  <<option 'CN'>>
-    <<if !$avery_tower>>
-      职员把拨款表留在托盘里，目前没有待签的施工报价。
-    <<elseif $avery_tower.progress gte 100>>
-      完工的大楼占满了照片。最后一页列着施工支出，之前的报价依次归在后面。已经没有需要审批的施工拨款了。
-    <<elseif ['fallen', 'kicked', 'saved', 'ascended'].includes($avery_fate)>>
-      施工报价搁在一旁。职员正核对已经付出的款项，以及仍为工地留着的钱。
-    <<elseif $avery_tower.progress gte 80>>
-      大楼的主体框架已经完工，窗户的位置还空着。玻璃安装的尺寸单压在文件最上面，旁边是收尾工程的报价。
-    <<elseif $avery_tower.progress gte 60>>
-      大楼已经高过周围的屋顶。工程经理在照片上标出了裸露的钢架，附上下一批材料的到货日期。
-    <<elseif $avery_tower.progress gte 40>>
-      地基上方已经立起几层楼。混凝土与钢材各占一栏，两班工人得共用工地的日期，已经用笔圈出来了。
-    <<elseif $avery_tower.progress gte 20>>
-      地基已经就位。工程经理把挖掘时的照片收在后面，翻出了大楼主体的图纸。
-    <<else>>
-      挖开的土坑边缘沾着泥，抽水的软管横在照片近处。最早的几份报价列着挖掘、混凝土与铺设地基的费用。
-    <</if>>
-<</language>><br><br>
+<<set _deadwood_reblooms_debt to _shareholders.outstanding>>
+<<if $avery_tower>>
+  <<lanSwitch 'The plans for the skyscraper on Elk Street take up the whole desk.' '麋鹿街那栋摩天大楼的图纸铺满了整张桌子。'>>
+<<else>>
+  <<lanSwitch 'There’s no work to fund yet.' '工程还没开始。'>>
+<</if>><br><br>
 <<lanSwitch 'Company funds available: ' '公司可用资金：'>><<deadwood-reblooms-finance-money _board_state.treasury>><br>
 <<lanSwitch 'Project expenditure to date: ' '累计工程拨款支出：'>><<deadwood-reblooms-finance-money _board_state.project_spent>><br>
 <<if $avery_tower>>
   <<lanSwitch 'Construction progress: ' '施工进度：'>><span class='blue'><<= $avery_tower.progress>>%</span><br>
+<</if>>
+<<if _deadwood_reblooms_debt>>
+  <br><<lanSwitch 'A lender advanced the money for stage ' '有人垫付了第 '>><<= _deadwood_reblooms_debt.stage + 1>><<lanSwitch '. The fee is ' ' 期工程款，接手要多付 '>><<= Math.round(_shareholders.terms.bridge_rate * 100)>>%<<lanSwitch '.' ' 的手续费。'>><br><br>
+  <<icon 'company/tower-budget.png'>><<if _board_state.treasury gte _deadwood_reblooms_debt.price>>
+    <<lanLink ['Pay off the advance (0:20)', '偿还垫款 (0:20)'] 'Deadwood Reblooms Shareholder Skyscraper'>>
+      <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.cover() ? 'corporate-ok' : 'corporate-failed'>>
+      <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
+    <</lanLink>>
+  <<else>><<lanSwitch 'Amount due' '应付金额'>><</if>> | <<printmoney _deadwood_reblooms_debt.price>><br><br>
 <</if>>
 <<if _board_state.project>>
   <<lanSwitch 'Overtime budget remaining: ' '赶工费余额：'>><<printmoney _board_state.project.remaining>><br>
@@ -400,31 +353,32 @@
   <<lanSwitch 'Fund before progress reaches ' '须在施工进度达到 '>><<= _tower_stage.limit>>%<<lanSwitch '.' ' 前出资。'>><br>
   <<lanSwitch 'Current allocation: ' '本阶段拨款：'>><<deadwood-reblooms-finance-money _tower_stage.budget>><br>
   <<if _shareholders.canFund>>
-    <<icon 'company/tower-budget.png'>><<lanLink ['Approve the project allocation (0:20)', '签署工程拨款 (0:20)'] 'Deadwood Reblooms Shareholder Tower'>>
+    <<icon 'company/tower-budget.png'>><<lanLink ['Approve the project allocation (0:20)', '签署工程拨款 (0:20)'] 'Deadwood Reblooms Shareholder Skyscraper'>>
       <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund() ? 'corporate-ok' : 'corporate-failed'>>
       <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
     <</lanLink>><br>
     <<set _deadwood_reblooms_rush to Math.round(_tower_stage.budget * _shareholders.terms.rush_rate)>>
     <<if _board_state.treasury gte _tower_stage.budget + _deadwood_reblooms_rush>>
-      <<icon 'company/tower-budget.png'>><<lanLink ['Fund construction and overtime (0:20)', '拨款并安排赶工 (0:20)'] 'Deadwood Reblooms Shareholder Tower'>>
+      <<icon 'company/tower-budget.png'>><<lanLink ['Fund construction and overtime (0:20)', '拨款并安排赶工 (0:20)'] 'Deadwood Reblooms Shareholder Skyscraper'>>
         <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund(true) ? 'corporate-ok' : 'corporate-failed'>>
         <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
       <</lanLink>> · + <<printmoney _deadwood_reblooms_rush>><br>
     <</if>>
   <<elseif _board_state.funded_stages.includes(_tower_stage.stage)>>
-    <span class='blue'><<lanSwitch 'This stage has already received its allocation. The payment record is filed with the construction estimates.' '这个施工阶段已经拨过款，支出记录与施工报价一并归档。'>></span><br>
+    <span class='blue'><<lanSwitch 'You’ve already paid for this stage.' '这一期已经拨过款了。'>></span><br>
   <<elseif _board_state.treasury lt _tower_stage.budget>>
     <span class='red'><<lanSwitch 'Company funds are short by ' '公司资金还差 '>><<deadwood-reblooms-finance-money `_tower_stage.budget - _board_state.treasury`>></span><br>
   <</if>>
 <<else>>
-  <span class='blue'><<lanSwitch 'There is no eligible construction stage awaiting an allocation.' '目前没有可拨款的施工阶段。'>></span><br>
+  <<if !_deadwood_reblooms_debt>><<lanSwitch 'No payments are due.' '目前没有待付的工程款。'>><br><</if>>
 <</if>>
 <br>
+<<if _shareholders.towerStage>>
 <<language>>
   <<option 'EN'>>
-    Each stage must be paid in full from subscriptions or retained profits. Overtime buys one extra point per working day, up to ten. Only unused overtime money comes back.
+    Pay each stage in full, or a lender will step in and charge a fee. Overtime buys one extra point per working day, up to ten. Only unused overtime money comes back.
   <<option 'CN'>>
-    每期工程款从认购款或留存利润里一次付清。另付赶工费，每个工作日多推进一点，最多十点。完工后只退没用完的赶工费。
-<</language>>
-<br>
+    每期工程款需一次付清。逾期由别人垫付，接手时另收手续费。另付赶工费，每个工作日多推进一点，最多十点。完工后只退没用完的赶工费。
+<</language>><br><br>
+<</if>>
 <<deadwood-reblooms-shareholder-return>>

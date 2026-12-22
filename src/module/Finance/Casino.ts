@@ -34,6 +34,7 @@ export interface CasinoState {
     paid: number;
     biggest_win: number;
     biggest_loss: number;
+    successful_peeks: number;
     games: Record<string, number>;
     exchanged: number;
     redeemed: number;
@@ -115,6 +116,10 @@ class Casino {
 
   public get canReply(): boolean {
     return this.present && this.state.work_scenario === null && !V.worn.face.type.includes('gag');
+  }
+
+  public get practised(): boolean {
+    return this.state.trained && this.state.good_shifts >= 10;
   }
 
   public get canWork(): boolean {
@@ -229,8 +234,16 @@ class Casino {
     return !!this.table?.canAct && !this.trick!.used && this.distractionTarget > 0 && !V.worn.face.type.includes('gag');
   }
 
+  public get cardsharp(): boolean {
+    return this.state.statistics.successful_peeks >= this.options.cardsharp_peeks;
+  }
+
+  public get peekSuspicion(): number {
+    return this.cardsharp ? 5 : 10;
+  }
+
   public get trickDifficulty(): number {
-    return 400 + Math.floor(this.state.suspicion / 10) * 100 + (['Wren', 'Marlow'].includes(this.opponent) ? 200 : 0);
+    return (this.cardsharp ? 300 : 400) + Math.floor(this.state.suspicion / 10) * 100 + (['Wren', 'Marlow'].includes(this.opponent) ? 200 : 0);
   }
 
   public get distractionDifficulty(): number {
@@ -251,11 +264,13 @@ class Casino {
       if (trick.result === 'distract') trick.distracted = target;
       return true;
     }
-    this.state.suspicion = Math.min(100, this.state.suspicion + (success ? 10 : 25));
+    this.state.suspicion = Math.min(100, this.state.suspicion + (success ? this.peekSuspicion : 25));
     if (this.state.suspicion < 100 && (success || this.state.suspicion < 60)) {
       trick.result = success ? 'peek' : 'noticed';
-      if (success) trick.peeked = target;
-      else this.displease(1);
+      if (success) {
+        trick.peeked = target;
+        this.state.statistics.successful_peeks++;
+      } else this.displease(1);
       return true;
     }
     // 先按原牌桌规则弃牌结算，再设置禁玩，未下注的筹码仍能取回。

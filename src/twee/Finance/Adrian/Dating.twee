@@ -33,7 +33,7 @@
       <<if $trauma gte $traumamax / 2 or $stress gte $stressmax / 2>>
         <<lanSwitch 'You ask for a street with fewer people. Adrian takes you the long way round. Neither of you feels like talking.' '你想挑条人少的路走。阿德里安陪你绕了个远，你们谁也没开口。'>>
       <<elseif C.npc.Adrian.rage gte 5>>
-        <<lanSwitch '“Every time they call me upstairs I wonder who’s told them about us. I still look for you when I get out.”' '“每回楼上叫我去，我都在想，是谁把咱俩的事捅出去了。可一下班，我还是先找你。”'>>
+        <<lanSwitch '“If anyone from work asks, we were talking about your overdraft. You do have one, don’t you?”' '“行里要是有人问，就说咱俩在谈透支额度。你办过透支吧？”'>>
       <<else>>
         <<lanSwitch '“I walk to save the fare. They offered me a loan for a car. Guess who’d have got the commission?”' '“我走路是为了省车钱。他们倒好，劝我贷款买辆车。你猜这单提成算谁的？”'>>
       <</if>><<deadwood-reblooms-adrian-unease -3>><<glove 'Adrian'>><<lstress>>
@@ -51,38 +51,71 @@
       <<else>>
         <<lanSwitch '“I turned down an overdraft today. Then I came home and applied for one.”' '“我今天拒了一个人的透支申请。下了班，回家给自己填了一份。”'>>
       <</if>>
-      <<if Memories.Adrian.has('romance') and C.npc.Adrian.lust gte 35 and $trauma lt $traumamax and !$worn.face.type.includes('gag')>>
-        <br><br><<if hasSexStat('promiscuity', 2)>>
-          <<lanSwitch 'You ask if Adrian wants to go to bed with you. “Yes. If you’re sure.”' '你问阿德里安想不想和你上床。“想。只要你也愿意。”'>>
-        <<else>>
-          <<lanSwitch '“Do you want to stay a little longer? It’s fine if you don’t.”' '“想再留一会儿吗？不想也没关系。”'>>
-        <</if>><br>
-        <<loveicon>><<lanLink ['Go to bed together', '一起上床'] 'Deadwood Reblooms Adrian Flat'>><<set $sexstart to 1>><</lanLink>>
-      <</if>>
   <</switch>><<run updateMoment()>><br><br>
   <<if Memories.Adrian.has('romance')>>
     <<if !$worn.face.type.includes('gag')>>
       <<loveicon>><<linkreplace `lanSwitch('Kiss Adrian', '亲吻阿德里安')`>>
         <<npcincr 'Adrian' lust 4>><<takeKissVirginity 'Adrian' 'loveInterest'>>
         <<lanSwitch 'Adrian kisses you back.' '阿德里安回吻了你。'>><<run updateMoment()>>
-      <</linkreplace>><br>
+      <</linkreplace>><<kissvirginitywarning>><<NPCVirginityWarning 'Adrian' 'kiss'>><br>
+      <<if _args[0] is 'flat' and C.npc.Adrian.lust gte 35 and $trauma lt $traumamax and C.npc.Adrian.rage lt 10>>
+        <<loveicon>><<lanLink ['Go to bed together', '一起上床'] 'Deadwood Reblooms Adrian Flat'>><<set $sexstart to 1>><</lanLink>><br>
+      <</if>>
     <</if>>
     <<deadwood-reblooms-property-invitation-link 'Adrian'>>
-  <<elseif C.npc.Adrian.love gte 20 and $Finance.adrian.till isnot 'covered'>>
-    <<loveicon>><<linkreplace `lanSwitch('Ask if this is a date', '问这算不算约会')`>>
-      <<if C.npc.Adrian.rage gte 10 and C.npc.Adrian.love lt 40>>
-        <<lanSwitch '“I’d like it to be. I need to know you won’t use it against me at work.”' '“我倒是想。可我得知道，往后你不会拿这事逼我给你开后门。”'>>
+  <<elseif ['walk', 'bread', 'flat'].includes(_args[0]) and C.npc.Adrian.love gte 20 and !$worn.face.type.includes('gag')>>
+    <<deadwood-reblooms-adrian-courtship>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-adrian-courtship'>>
+  <<if !Memories.Adrian.has('date')>>
+    <<loveicon>><<linkreplace `lanSwitch('Ask Adrian out', '约阿德里安下班后再见面')`>>
+      <<if $speech_attitude is 'meek'>>
+        <<lanSwitch '“Would you like to do this again? Just the two of us, I mean.”' '“下次……能不能也像今天这样？我是说，就咱们两个。”'>>
+      <<elseif $speech_attitude is 'bratty'>>
+        <<lanSwitch '“I’m free after work. You can leave the loan forms at home.”' '“下了班来找我吧。贷款申请表就不用带了。”'>>
       <<else>>
-        <<if C.npc.Adrian.rage gte 10>>
-          <<if !$Finance.bank.opened>><<lanSwitch '“Yes. Just don’t tell anyone at work.”' '“算。别跟行里的人说。”'>><<else>>
-          <<lanSwitch '“I should hand your account to a colleague first. If anyone asks, we started seeing each other next week.”' '“按规定，我得先把你的户头转给同事。要是有人问，咱俩下星期才开始约会。”'>>
-          <<earnFeat "Deadwood Reblooms Off the Clock">><</if>>
-        <<else>>
-          <<lanSwitch '“I hope so. I’m out of excuses for seeing you after work.”' '“算吧。再找下班后见你的借口，我可编不出来了。”'>>
-        <</if>><br>
-        <<run Memories.Adrian.add('romance')>><<loveInterestAdd 'Adrian'>><<run updateMoment()>>
-      <</if>>
+        <<lanSwitch '“Can I take you out after work?” you ask.' '“下了班一起出去玩吧？”你问。'>>
+      <</if>><br><br>
+      <<if (C.npc.Adrian.rage gte 10 and C.npc.Adrian.love lt 40) or $Finance.adrian.last_offence>>
+        <<lanSwitch '“You’ll be back at my counter tomorrow. What happens the first time I have to tell you no?”' '“明天你还得来我柜台办事。哪天我不肯给你办了，咱俩怎么办？”'>>
+      <<else>>
+        <<run Memories.Adrian.add('date')>>
+        <<lanSwitch '“All right. Meet me across the street when I get off. And if I’m late, come in and ask for me. It’s the only way they’ll let me leave on time.”' '“好啊，下班在对街等我。要是过了点还没见着我，你就进来点名找我。他们一听有客户等着，准放我走。”'>>
+      <</if>><<run updateMoment()>>
     <</linkreplace>><br>
+  <<elseif (C.npc.Adrian.rage gte 10 and C.npc.Adrian.love lt 40) or $Finance.adrian.last_offence>>
+    <<lanSwitch '“I like you. I just don’t like wondering what you’ll ask me for tomorrow.”' '“我喜欢你。可我老在想，明天你又会找我办什么事。”'>><br>
+  <<elseif C.npc.Adrian.love gte 30>>
+    <<lanSwitch '“I nearly called you my <<girlfriend>> at work today.” Adrian pauses. “Would you mind if I did?”' '“今天同事问起你，我差点就说咱俩在交往了。”阿德里安问你，“以后能这么说吗？”'>><br><br>
+    <span id='deadwood-reblooms-adrian-answer'>
+      <<loveicon>><<lanLink ['Become lovers', '答应交往']>>
+        <<replace '#deadwood-reblooms-adrian-answer'>>
+          <<if $speech_attitude is 'meek'>>
+            <<lanSwitch '“I’d like that,” you say, taking <<his>> hand.' '“我想听你这么叫我。”你牵住了<<his>>手。'>>
+          <<elseif $speech_attitude is 'bratty'>>
+            <<lanSwitch '“Only if you say it to me first.” Adrian obliges.' '“那你倒是先叫一声给我听啊。”阿德里安照做了。'>>
+          <<else>>
+            <<lanSwitch '“Of course. What did you tell them today?”' '“当然可以。那你今天怎么说的？”'>>
+          <</if>><br><br>
+          <<if $Finance.bank.opened and C.npc.Adrian.rage gte 10>>
+            <<lanSwitch '“I’ll ask someone else to handle your account. If they ask, our first date’s next week.”' '“我找个同事接手你的户头。要是行里问起来，咱俩下星期才头一回约会。”'>><<earnFeat "Deadwood Reblooms Off the Clock">>
+          <<else>>
+            <<lanSwitch '“I said we were friends. I’ll have to put them right tomorrow.”' '“说咱俩是朋友。明儿上班还得改口。”'>>
+          <</if>><br><br>
+          <<run Memories.Adrian.delete('date')>><<run Memories.Adrian.add('romance')>><<loveInterestAdd 'Adrian'>><<run updateMoment()>>
+        <</replace>>
+      <</lanLink>><br>
+      <<refuseicon>><<lanLink ['Remain friends', '还是做朋友吧']>>
+        <<replace '#deadwood-reblooms-adrian-answer'>>
+          <<run Memories.Adrian.delete('date')>>
+          <<lanSwitch '“Friends, then. I’m glad I asked.”' '“那就做朋友。问清楚了也好。”'>><<run updateMoment()>>
+        <</replace>>
+      <</lanLink>><br>
+    </span>
+  <<else>>
+    <<lanSwitch '“Same time after work? I’ll bring something to eat next time.”' '“下回还是这个点见？我带点吃的来。”'>><br>
   <</if>>
 <</widget>>
 
@@ -95,20 +128,20 @@
     <<set $Finance.adrian.till to 'returned'>><<deadwood-reblooms-adrian-unease -3>><<run updateMoment()>>
     <<lanSwitch 'Adrian pays back the £50. “The next till was fifty over. They only thought to check when I asked for my money back.”' '阿德里安还你五十镑。“隔壁钱箱多了五十。我去讨钱的时候，他们才想起来查。”'>><br><br>
   <</if>>
-  <div id='deadwood-reblooms-adrian-date'>
+  <span id='deadwood-reblooms-adrian-date'>
     <<if !$Finance.adrian.till>>
-      <<lanSwitch '“I’m fifty quid short. They’ll let me make it up before they tell head office. That’s my food money till Friday.”' '“钱箱少了五十镑。他们说趁总行还不知道，我可以自己补上。补了我到周五吃什么？”'>><br><br>
-      <<lanLink ['Ask for a recount (0:20)', '让银行重新点钱 (0:20)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'recount'>><</replace>><</lanLink>><br>
+      <<lanSwitch '“I’m fifty quid short. If I put it back before they ring head office, I keep my bonus. Fifty quid.”' '“钱箱少了五十镑。趁他们还没报给总行，我自己补上，这个月的奖金就保住了。正好五十镑。”'>><br><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask for a recount (0:20)', '让银行重新点钱 (0:20)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'recount'>><</replace>><</lanLink>><br>
       <<if $money gte 5000>>
-        <<lanLink ['Lend Adrian £50 (0:05)', '借给阿德里安 £50 (0:05)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'cover'>><</replace>><</lanLink>><br>
+        <<icon 'finance/cash-envelope.png'>><<lanLink ['Lend Adrian £50 (0:05)', '借给阿德里安 £50 (0:05)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'cover'>><</replace>><</lanLink>><br>
       <</if>>
     <<else>>
       <<if $exposed gt 0 or $fame.exhibitionism gte 400 or $fame.prostitution gte 400>>
-        <<lanSwitch '“They recognise you in there. Walk with me. If I have to explain why I’m meeting a customer after hours, we’ll both be here all night.”' '“里面有人认得你。边走边说吧。要让我解释为什么私下见客户，咱俩今晚都别想走了。”'>><br>
+        <<lanSwitch '“They recognise you in there. Walk with me. If I have to explain why I’m meeting you after hours, we’ll both be here all night.”' '“里面有人认得你。边走边说吧。要让我解释为什么下班后见你，咱俩今晚都别想走了。”'>><br><br>
       <<elseif Memories.Adrian.has('romance') and hasSexStat('promiscuity', 4) and C.npc.Adrian.rage gte 5>>
-        <<lanSwitch '“You can kiss me when we get round the corner. The whole branch saw us last time.”' '“拐过街角再亲我吧。上回全行的人都看见了。”'>><br>
+        <<lanSwitch '“You can kiss me when we get round the corner. They can see us from the counter.”' '“拐过街角再亲我吧。从柜台那儿能看见咱们。”'>><br><br>
       <<elseif $demon gte 6 or $fallenangel gte 4>>
-        <<lanSwitch '“One of the tellers asked if I’d sold my soul. I told him what they pay me.”' '“有个柜员问我是不是把灵魂卖了。我把工资告诉他了。”'>><br>
+        <<lanSwitch '“One of the tellers asked if I’d sold my soul. I told him what they pay me.”' '“有个柜员问我是不是把灵魂卖了。我把工资告诉他了。”'>><br><br>
       <</if>>
       <<socialiseicon>><<lanLink ['Go for a walk (0:20)', '散步 (0:20)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'walk'>><</replace>><</lanLink>><br>
       <<if $foodstuff.bread?.amount gte 1>>
@@ -119,9 +152,9 @@
       <</if>>
     <</if>>
     <<if Memories.Adrian.has('romance')>>
-      <<linkreplace `lanSwitch('Talk about breaking up', '谈谈分手')`>>
-        <<lanSwitch '“You’re sure? All right. I won’t bring it up at work.”' '“想好了？行。上班时我不会提这事。”'>><br>
-        <<lanLink ['End the relationship', '决定分手'] 'Deadwood Reblooms Financial Centre'>>
+      <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Talk about breaking up', '谈谈分手')`>>
+        <<lanSwitch '“You’re sure? All right. I won’t bring it up at work.”' '“想好了？行。上班时我不会提这事。”'>><br><br>
+        <<refuseicon>><<lanLink ['End the relationship', '决定分手'] 'Deadwood Reblooms Financial Centre'>>
           <<run Memories.Adrian.delete('romance')>><<loveInterestRemove 'Adrian'>>
           <<run maplebirch.get('Finance').realEstate.residents.prune()>>
           <<set $Finance.adrian.last_date to Time.days>>
@@ -129,15 +162,15 @@
         <</lanLink>>
       <</linkreplace>><br>
     <</if>>
-  </div>
+  </span>
 <</if>>
-<<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
+<br><<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
 
 :: Deadwood Reblooms Adrian Visit
 <<set $outside to 0, $location to 'adrian_home'>><<effects>>
 <<npc 'Adrian'>><<person1>>
 <<deadwood-reblooms-adrian-outing 'flat'>>
-<<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
+<br><<getouticon>><<lanLink ['Return to the financial centre', '返回金融中心'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
 
 :: Deadwood Reblooms Adrian Flat
 <<if $sexstart is 1>>

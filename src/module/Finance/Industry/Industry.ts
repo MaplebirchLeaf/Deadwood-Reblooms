@@ -186,11 +186,15 @@ export default class Industry {
     order.progress = Math.min(order.batches, order.progress + batches);
   }
 
-  private static deliveryValue(order: Order, day: number): number {
+  public static deliveryValue(order: Pick<Order, 'total' | 'deadline'>, day: number): number {
     return Math.round(order.total * Math.clamp(1 - (day - order.deadline) * 0.05, 0.5, 1));
   }
 
-  public estimate(order: Order, state = this.state, start = Math.floor(Time.days) + 1): { days: number; cost: number; total: number; profit: number } | null {
+  public estimate(
+    order: Pick<Order, 'batches' | 'progress' | 'total' | 'materials' | 'deadline'>,
+    state = this.state,
+    start = Math.floor(Time.days) + 1
+  ): { days: number; cost: number; total: number; profit: number } | null {
     const capacity = Industry.capacity(state);
     if (!capacity) return null;
     let work = Math.ceil((order.batches - order.progress) / capacity);
@@ -583,6 +587,7 @@ export default class Industry {
         state.earned += order.total;
         const paid = (state.paid ??= {});
         paid[order.customer] = (paid[order.customer] ?? 0) + 1;
+        if (Object.hasOwn(this.finance.donations.rules.projects, order.customer)) earn(this.finance.core, 'Deadwood Reblooms Give and Take');
       }
       this.report(state, { day: current, event: order.outcome, amount: order.total, customer: order.customer, ...(insurance_paid > 0 ? { insurance_paid } : {}) });
       this.finance.company.operations.orders.record(state, order, order.outcome === 'default' ? 'unpaid' : 'paid');

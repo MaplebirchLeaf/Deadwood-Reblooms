@@ -90,14 +90,19 @@ export default class Politics {
     return true;
   }
 
+  public get hasPull(): boolean {
+    return this.state.quinn_favours > 0 || this.state.quinn_leverage === 'held';
+  }
+
   public get canCover(): boolean {
-    return this.finance.eventAvailable && C.npc.Quinn?.state === 'active' && (this.state.quinn_favours > 0 || this.state.quinn_leverage === 'held');
+    return this.hasPull && this.finance.eventAvailable && C.npc.Quinn?.state === 'active';
   }
 
   public cover(): boolean {
     if (!this.canCover) return false;
     if (this.state.quinn_leverage === 'held') {
       this.state.quinn_leverage = 'used';
+      earn(this.finance.core, 'Deadwood Reblooms Carbon Copy');
       this.changeLove('Quinn', -12);
     } else this.state.quinn_favours--;
     return true;

@@ -14,7 +14,6 @@ export interface CompanyAveryState {
   papers_read: boolean;
   site_visited: boolean;
   invited: boolean;
-  decision: 'continue' | 'leave' | null;
   dream_seen: boolean;
   cards_guest: boolean;
   cards_refused_drinks: boolean;
@@ -87,7 +86,6 @@ export default class CompanyAvery {
 
   public get peer(): boolean {
     return (
-      this.company.ascension.active ||
       this.company.shareholders.director ||
       this.company.shareholders.controller ||
       this.company.partner ||

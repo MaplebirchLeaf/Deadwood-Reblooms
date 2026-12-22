@@ -70,12 +70,14 @@
   from: 'V.sadism *='
   before: *decay
 
-- comment: '神圣转化作用于有效技能，保留原值查询与原版修正。'
+- comment: '三位一体与 S 级只修正有效值，原值查询仍走原版。'
   fileName: 'ingame.js'
   from: "return result;\n}\nwindow.currentSkillValue = currentSkillValue;"
   before: |
     if (skill === "physique" || skill === "willpower" || skill === "beauty") {
         result = maplebirch.get('Breakthroughs')?.trinity.skillValue(skill, result) ?? result;
+    } else if (V.LifeSimulation?.school.distinctions.includes(skill) && maplebirch.get("LifeSimulation")?.school.grades.level(skill) === 5) {
+        result = Math.floor(result * 1.5);
     }
 
 - comment: '神圣转化对精液变化生效。'
@@ -132,7 +134,7 @@
   from: "} else {\n\t\tV.robin.money.savings -= 400;"
   to: "} else if (!maplebirch.get('Finance')?.orphanage.robinFree) {\n\t\tV.robin.money.savings -= 400;"
 
-- comment: '大厦来宾仍自行交租。'
+- comment: '艾弗里庄园的来宾仍自行交租。'
   fileName: 'time.js'
   from: 'function isAveryPayingBailey() {'
   after: |
@@ -166,3 +168,42 @@
   fileName: 'time.js'
   from: 'const scarTrauma = V.auriga_scar * 25;'
   to: "const scarTrauma = V.auriga_scar * (maplebirch.get('Finance')?.company.ascension.active ? 15 : 25);"
+
+- comment: '四科获奖后保留每周考试分，原版的学期和催眠判断不变。'
+  fileName: 'time.js'
+  from: "V.science_exam = Math.clamp(V.science_exam - 7, -107, 200);\n\t\tV.maths_exam = Math.clamp(V.maths_exam - 7, -107, 200);\n\t\tV.english_exam = Math.clamp(V.english_exam - 7, -107, 200);\n\t\tV.history_exam = Math.clamp(V.history_exam - 7, -107, 200);"
+  to: |
+    for (const subject of ["science", "maths", "english", "history"]) {
+      if (maplebirch.get("LifeSimulation")?.school.grades.honours[subject]()) continue;
+      const exam = subject + "_exam";
+      V[exam] = Math.clamp(V[exam] - 7, -107, 200);
+    }
+
+- comment: '科学 S 的减痛由 40% 提至 60%。'
+  fileName: 'stat-changes.js'
+  from: 'pain *= 1 - V.sciencetrait / 10;'
+  to: 'pain *= 1 - (maplebirch.get("LifeSimulation")?.school.grades.level("science") === 5 ? 0.6 : V.sciencetrait / 10);'
+
+- comment: '语文 S 的表演修正与言语效果一致。'
+  fileName: 'widgets.js'
+  from: 'const actingMultiplier = V.englishtrait + 1;'
+  to: 'const actingMultiplier = maplebirch.get("LifeSimulation")?.school.grades.level("english") === 5 ? 6 : V.englishtrait + 1;'
+
+- comment: '免听许可逐日豁免新增旷课，保留实际出勤收益与原版成绩变化，跨多日也分别结算。'
+  fileName: 'time.js'
+  from: 'dailySchoolEffects();'
+  to: "maplebirch.get('LifeSimulation') ? maplebirch.get('LifeSimulation').school.attendance.settle(dailySchoolEffects) : dailySchoolEffects();"
+
+- comment: '免听时，原版日结不因当天缺课减半违规度衰减。'
+  fileName: 'time.js'
+  from: 'if (V.lessonmissedtext) delinquencyDecay'
+  to: 'if (V.lessonmissedtext && !(maplebirch.get("LifeSimulation") && V.LifeSimulation?.school?.attendance_exempt)) delinquencyDecay'
+
+# 日结的拒付和抵押品到期直接在原版写入处结算。
+- fileName: 'time.js'
+  from: 'V.bailey.rent.unpaidRentMoneyLifetime += V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);'
+  after: ' maplebirch.get("LifeSimulation")?.rent.miss();'
+
+- fileName: 'furniture.js'
+  from: 'V.bailey.rent.pawnedConfiscation = true;'
+  after: ' maplebirch.get("LifeSimulation")?.rent.credit(hold.items);'

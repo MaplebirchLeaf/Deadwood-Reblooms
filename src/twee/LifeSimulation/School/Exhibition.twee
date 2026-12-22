@@ -1,0 +1,325 @@
+:: Deadwood Reblooms History Project Widgets [widget]
+
+<!-- 历史课题开场：由 Winter 布置展览任务并记录线索来源。 -->
+<<widget 'deadwood-reblooms-history-intro'>>
+  <<npc Winter>><<person1>>
+  <<lanSwitch 'Winter holds up a photograph of the painting you brought to the museum. “I’d like some of you to put on an exhibition. Now, what can you tell me about this?”' '温特举起一张照片。上面是你送去博物馆的那幅画。“我想请几位同学到博物馆办个展览。来，谁能讲讲这幅画？”'>><br><br>
+  <<if $LifeSimulation.history_project.source is 'paintingward'>>
+    <<lanSwitch '“The painter could see the future,” someone calls out. Winter looks over the photograph. “Really? I’d be interested to know when that story started.”' '“画家能预知未来！”有人喊道。温特从照片上方看过来。“是吗？我倒想知道，这说法是从什么时候开始的。”'>>
+  <<else>>
+    <<lanSwitch '“A witch,” someone says. “So I’ve heard,” Winter replies. “I wonder what they called her before they locked her up.”' '“是个女巫。”有人说。“我也听过这说法。”温特答道，“不知道在她被关起来之前，人们怎么称呼她？”'>>
+  <</if>><br><br>
+  <<lanSwitch '“You’ll have twenty-five days. Any volunteers?”' '“你们有 25 天时间。谁愿意试试？”'>><br><br>
+  <<historyicon>><<lanLink ['Take the project', '接下项目'] 'Deadwood Reblooms History Project Begin'>>
+    <<run maplebirch.get('LifeSimulation').school.exhibition.begin(false)>>
+  <</lanLink>><<ghistory>><br>
+  <<if maplebirch.get('LifeSimulation').testing or C.npc.Robin.state is 'active' and C.npc.Robin.dom gt 30 and C.npc.Robin.trauma lt 20 and $robin.punishment.current is 'none' and $robin.hurt.daysLeft is 0 and getRobinLocation() is 'school' and ['acrossRoom', 'nextToPc'].includes($robin.school.historyClassStatus) >>
+    <<loveicon>><<lanLink ['Ask Robin to work with you', '邀请罗宾协助'] 'Deadwood Reblooms History Project Begin' >>
+      <<run maplebirch.get('LifeSimulation').school.exhibition.begin(true)>>
+    <</lanLink>><<glove 'Robin'>><br>
+  <</if>>
+  <br>
+  <<if maplebirch.get('LifeSimulation').testing>>
+    <<getouticon>><<lanLink ['Leave the classroom', '离开教室'] 'Hallways'>><<endevent>><</lanLink>>
+  <<else>>
+    <<refuseicon>><<lanLink ['Not yet', '暂时不接'] 'History Lesson'>><<set $LifeSimulation.history_project.available_day to Time.days + 1>><<endevent>><</lanLink>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-history-research'>>
+  <<if $location is 'home' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft'>>
+    <<icon 'history-project/curation.png'>><<lanLink ['Prepare the exhibition (1:00)', '准备展览 (1:00)'] 'Deadwood Reblooms History Project Draft' >><<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(60, 'home')>><<pass 60>><</lanLink>><br>
+  <<elseif passage() is 'School Library' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'library'>>
+    <<icon 'history-project/compare-sources.png'>><<lanLink ['Research the painting (1:00)', '调查画作 (1:00)'] 'Deadwood Reblooms History Project Archive' >><<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(60, 'school')>><<pass 60>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 博物馆入口：处理画作考证与展览入口。草稿完成后随时可以开展，不必等到期限。 -->
+<<widget 'deadwood-reblooms-history-museum-options'>>
+  <<if $LifeSimulation.history_project.status is 'ongoing'>>
+    <<set _deadwood_reblooms_stage to maplebirch.get('LifeSimulation').school.exhibition.stage>>
+    <<if _deadwood_reblooms_stage is 'museum'>>
+      <<museumicon>><<lanLink ['Examine the returned painting (1:00)', '考证交还的画作 (1:00)'] 'Deadwood Reblooms History Project Museum' >><<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(60, 'away')>><<pass 60>><</lanLink>><br>
+    <<elseif _deadwood_reblooms_stage is 'present'>>
+      <<icon 'history-project/exhibition.png'>><<lanLink ['Present the exhibition (2:00)', '举办展览 (2:00)'] 'Deadwood Reblooms History Project Exhibition'>>
+        <<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(120, 'away')>><<pass 2 hours>>
+      <</lanLink>><br>
+    <<elseif _deadwood_reblooms_stage is 'late'>>
+      <<assignmenticon>><<lanLink ['Hand in the unfinished project', '交回未完成的课题'] 'Deadwood Reblooms History Project Result'>><<run maplebirch.get('LifeSimulation').school.exhibition.finish('late')>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 湖区入口：满足条件时开启遗迹调查，并区分是否由 Robin 协助。 -->
+<<widget 'deadwood-reblooms-history-lake-option'>>
+  <<if maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft' and $LifeSimulation.history_project.ruin is 0>>
+    <<if Weather.isFrozen('lake')>>
+      <span class='blue'>
+        <<lanSwitch 'The lake is frozen. Come back when the ice has melted.' '湖面已经结冰，等冰化了再来吧。'>>
+      </span><br><br>
+    <<elseif Time.dayState is 'night' or new DateTime(Time.date).addHours(2).dayState is 'night'>>
+      <span class='blue'>
+        <<lanSwitch 'You’ll need two hours of daylight to survey the ruins.' '勘察需要两个小时，得赶在天黑前上岸。'>>
+      </span><br><br>
+    <<else>>
+      <<if maplebirch.get('LifeSimulation').school.exhibition.canJoin(120, 'away')>>
+        <<loveicon>><<lanLink ['Survey the ruins with Robin (2:00)', '与罗宾勘察湖底废墟 (2:00)'] 'Deadwood Reblooms History Project Lake Preparation'>>
+          <<set $LifeSimulation.history_project.companion to true>><<pass 2 hours>>
+        <</lanLink>><br>
+      <</if>>
+      <<icon 'history-project/field-notes.png'>><<lanLink ['Survey the ruins alone (2:00)', '独自勘察湖底废墟 (2:00)'] 'Deadwood Reblooms History Project Lake Preparation'>>
+        <<set $LifeSimulation.history_project.companion to false>><<pass 2 hours>>
+      <</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- Kylar 街头事件：在调查期间按条件触发跟踪支线。 -->
+<<widget 'deadwood-reblooms-history-kylar-street-event'>>
+  <<if $bus is 'high' and $exposed lte 0 and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft' and $LifeSimulation.history_project.kylar isnot 'none' and !$LifeSimulation.history_project.kylar_street and $LifeSimulation.history_project.ruin is 0 and C.npc.Kylar.state is 'active' >>
+    <<addinlineevent 'deadwoodRebloomsHistoryKylar' 1>>
+      <<deadwood-reblooms-history-kylar>>
+    <</addinlineevent>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-history-kylar'>>
+  <<run statusCheck('Kylar')>>
+  <<language>>
+    <<option 'EN'>>
+      A familiar green hood vanishes behind a shop sign.
+      When you stop, Kylar edges back into view, clutching a folded sheet.
+      <<if $LifeSimulation.history_project.kylar is 'help'>>
+        "I knew you'd notice me," <<he>> says, blushing.
+          <<He>> offers you a pencil rubbing taken from an old foundation stone behind the temple.
+          "You've been looking at old writing, so I looked too. I thought you might need me."
+        <br><br>
+        The ring of letters resembles the forms copied in your project notes.
+          It is a clue, although Kylar's account of where it came from needs checking.
+      <<else>>
+        "Robin dropped these," <<he>> says, thrusting your project folder towards you.
+          "I fixed the order. You shouldn't trust <<nnpc_him 'Robin'>> with important things."
+        <br><br>
+        The copies are almost too neat.
+          Several route arrows have been redrawn in darker pencil,
+          and the page numbers are no longer in your handwriting.
+      <</if>>
+    <<option 'CN'>>
+      一顶熟悉的绿色兜帽消失在商店招牌后。
+      你停下脚步后，凯拉尔才抱着一张折起的纸，小心地重新探出身来。
+      <<if $LifeSimulation.history_project.kylar is 'help'>>
+        “我就知道你会注意到我。”<<he>>红着脸说道。
+          <<He>>递给你一张铅笔拓片，说是从神殿后方一块古老基石上拓下来的。
+          “你最近一直在查古老文字，所以我也去看了。我觉得你可能会需要我。”
+        <br><br>
+        那圈字形和你项目笔记里抄录的很像。
+          这算是一条线索，只是凯拉尔说的出处还得核实。
+      <<else>>
+        “罗宾把这些弄丢了。”<<he>>说道，把你的项目文件夹塞回你怀里，
+          “我替你排好了顺序。重要的东西不能交给<<nnpc_him 'Robin'>>。”
+        <br><br>
+        这些副本整齐得有些过头。
+          几处路线箭头被深色铅笔重新画过，页码也不再是你的笔迹。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<icon 'history-project/compare-sources.png'>><<lanLink ['Check your numbered notes', '整理编号笔记'] 'Deadwood Reblooms History Project Kylar Check' >><</lanLink>><<ghistory>><br>
+  <<loveicon>><<lanLink ['Take Kylar at their word', '相信凯拉尔的话'] 'Deadwood Reblooms History Project Kylar Trust' >><</lanLink>><br>
+<</widget>>
+
+<!-- Robin 幻视片段：按其性格状态随机呈现共同幻觉。 -->
+<<widget 'deadwood-reblooms-history-robin-vision'>>
+  <<rng 'deadwood'>>
+  <<language>>
+    <<option 'EN'>>
+      <span class="purple">
+        <<if C.npc.Robin.dom gte 70>>
+          <<if $rng lte 33>>
+            Robin holds your gaze while purple halos gather around <<his>> face.
+          <<elseif $rng lte 66>>
+            <<His>> hand finds yours through a forest of phantom fingers.
+          <<else>>
+            "Still here," Robin says, grounding you both against the shifting stone.
+          <</if>>
+        <<elseif C.npc.Robin.trauma gte 10>>
+          <<if $rng lte 33>>
+            Robin flinches from a shadow, then relaxes when you touch <<his>> cheek.
+          <<elseif $rng lte 66>>
+            <<He>> whispers your name to separate you from the figures in the water.
+          <<else>>
+            The ruined chamber becomes a cage until Robin presses <<his>> forehead to yours.
+          <</if>>
+        <<else>>
+          <<if $rng lte 33>>
+            Droplets drift like stars between you and Robin.
+          <<elseif $rng lte 66>>
+            Robin laughs as the guide rope curls into a ribbon of golden light.
+          <<else>>
+            Your reflections lean together before either of you moves.
+          <</if>>
+        <</if>>
+      </span>
+    <<option 'CN'>>
+      <span class="purple">
+        <<if C.npc.Robin.dom gte 70>>
+          <<if $rng lte 33>>
+            紫色光晕聚在罗宾脸庞周围，<<he>>始终注视着你的双眼。
+          <<elseif $rng lte 66>>
+            <<His>>手穿过幻觉中层叠的手指，准确地握住了你。
+          <<else>>
+            “还在这里。”罗宾说道，顶着不断变形的石壁稳住你们。
+          <</if>>
+        <<elseif C.npc.Robin.trauma gte 10>>
+          <<if $rng lte 33>>
+            罗宾被一道阴影惊得退缩，直到你触碰<<his>>脸颊才放松下来。
+          <<elseif $rng lte 66>>
+            <<He>>反复低声念着你的名字，把你与水中的人影区分开来。
+          <<else>>
+            废墟在眼前化作囚笼，直到罗宾把额头贴上你的。
+          <</if>>
+        <<else>>
+          <<if $rng lte 33>>
+            水珠如繁星般漂浮在你与罗宾之间。
+          <<elseif $rng lte 66>>
+            导向绳卷成一缕金色光带，惹得罗宾轻笑出声。
+          <<else>>
+            你们尚未动作，水中的倒影便已经依偎在一起。
+          <</if>>
+        <</if>>
+      </span>
+  <</language>>
+  <br>
+<</widget>>
+
+:: Deadwood Reblooms History Project Begin
+<<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
+<<npc Winter>><<person1>>
+<<if $LifeSimulation.history_project.assistant>>
+  <<npc Robin 2>>
+  <<lanSwitch '“Me?” Robin grins. “I’ll check the dates. You get to tell Winter if the museum’s got it wrong.”' '“找我？”罗宾笑了。“我来查日期。博物馆要是写错了，你去告诉温特。”'>><br><br>
+  <<lanSwitch '“I heard that,” Winter says. “By all means, do.”' '“我听见了。”温特说，“要是真错了，务必告诉我。”'>>
+<<else>>
+  <<lanSwitch '“Good.” Winter hands you the photograph. “Don’t let me tell you what to think. Check for yourself.”' '“很好。”温特把照片递给你。“我的话你也别全信。自己去查。”'>>
+<</if>><br><br>
+<<lanSwitch '“Start in the school library. Then come and see the original.”' '“先去学校图书馆。查完了就来博物馆看原画。”'>><br><br>
+<<if maplebirch.get('LifeSimulation').testing>>
+  <<schoolicon 'library'>><<lanLink ['Research in the library', '去图书馆查阅资料'] 'Deadwood Reblooms History Project Archive'>>
+    <<set $LifeSimulation.history_project.companion to $LifeSimulation.history_project.assistant>><<endevent>>
+  <</lanLink>>
+<<else>>
+  <<historyicon>><<lanLink ['Continue the lesson', '继续上课'] 'History Lesson'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms History Project Kylar Check
+<<set $outside to 1>><<set $location to 'town'>><<effects>><<npc Kylar>><<person1>><<run statusCheck('Kylar')>>
+<<set $LifeSimulation.history_project.kylar_street to true>>
+<<set $LifeSimulation.history_project.kylar_prepared to true>>
+<<language>>
+  <<option 'EN'>>
+    <<if $LifeSimulation.history_project.kylar is 'help'>>
+      You compare Kylar's rubbing with the transcriptions in the museum catalogue.
+        The letter forms are similar, but you mark the find as an unverified comparison
+        until its origin can be checked.
+        “You’re keeping it?” Kylar beams. “Then I helped.”
+      <br><br>
+      "I can find more," <<he>> says. "<span class='red'>I know everywhere you go.</span>"
+    <<else>>
+      Your numbered notes reveal two substituted pages.
+        One shifts the lake approach away from the route shown in the old survey;
+        the other removes Robin's initials. You restore the originals.
+      <br><br>
+      "Robin made mistakes," Kylar insists.
+        <<His>> expression hardens when you refuse the altered pages.
+        "<span class='red'>I was helping.</span>" <<He>> snatches the copies back and disappears into the crowd.
+    <</if>>
+  <<option 'CN'>>
+    <<if $LifeSimulation.history_project.kylar is 'help'>>
+      你把凯拉尔的拓片和博物馆目录里抄录的文字比对了一遍。
+        字形确实很像，但在弄清出处之前，
+        你还是把它标为未经核实的对照材料。
+        “你要用这张？”凯拉尔笑了起来。“那我也算帮上忙了。”
+      <br><br>
+      “我还能找到更多。”<<he>>说道，“<span class='red'>你去过的每个地方，我都知道。</span>”
+    <<else>>
+      编好页码的记录暴露出两张被替换的纸。
+        其中一张把通往湖边的路线改偏了旧测绘图标出的方向，
+        另一张则涂掉了罗宾名字的缩写。你把原件放了回去。
+      <br><br>
+      “罗宾弄错了。”凯拉尔坚持道。
+        见你不肯收下改过的纸，<<his>>脸色顿时沉了下来。
+        “<span class='red'>我是在帮忙。</span>”<<He>>抢回那些副本，消失在人群里。
+    <</if>>
+<</language>>
+<<if $LifeSimulation.history_project.kylar is 'help'>>
+  <<npcincr Kylar love 2>><<gglove 'Kylar'>>
+<<else>>
+  <<npcincr Kylar rage 2>><<ggksuspicion>>
+<</if>>
+<br><br>
+<<if maplebirch.get('LifeSimulation').testing>><<deadwood-reblooms-debug-history-fieldwork>><</if>>
+<<highicon>><<lanLink ['Keep going along the high street', '继续沿商业街前进'] 'High Street'>>
+  <<endevent>>
+<</lanLink>><br>
+
+:: Deadwood Reblooms History Project Kylar Trust
+<<set $outside to 1>><<set $location to 'town'>><<effects>><<npc Kylar>><<person1>><<run statusCheck('Kylar')>>
+<<set $LifeSimulation.history_project.kylar_street to true>>
+<<set $LifeSimulation.history_project.kylar_prepared to $LifeSimulation.history_project.kylar is 'help' >>
+<<language>>
+  <<option 'EN'>>
+    <<if $LifeSimulation.history_project.kylar is 'help'>>
+      You accept the rubbing. Kylar presses it into your hands, then folds your fingers over it.
+        "You don't need Robin," <<he>> murmurs.
+        "You can always ask me. Even if you don't see me."
+      <br><br>
+      The copied letters may help you recognise religious markings, although the source still needs checking.
+    <<else>>
+      You decide to use Kylar’s copy.
+        <<He>> hugs it to <<his>> chest for a moment before surrendering it.
+        "Now it only has what you need," <<he>> says, glancing past you for Robin.
+      <br><br>
+      You do not notice that one approach arrow has been reversed.
+    <</if>>
+  <<option 'CN'>>
+    <<if $LifeSimulation.history_project.kylar is 'help'>>
+      你接过拓片。凯拉尔把它按进你手里，又合拢你的手指。
+        “你不需要罗宾。”<<he>>低声说道，
+        “随时都可以找我。哪怕你看不见我。”
+      <br><br>
+      拓下来的文字或许能帮你辨认宗教标记，只是出处还得核实。
+    <<else>>
+      你决定用凯拉尔那份。
+        <<He>>先把它抱在胸前片刻，才终于交给你。
+        “现在里面只剩下你需要的东西了。”<<he>>说道，
+        同时越过你望向街道，寻找罗宾的身影。
+      <br><br>
+      你没有发现，其中一处路线箭头被画反了。
+    <</if>>
+<</language>>
+<<npcincr Kylar love 1>><<glove 'Kylar'>>
+<br><br>
+<<if maplebirch.get('LifeSimulation').testing>><<deadwood-reblooms-debug-history-fieldwork>><</if>>
+<<highicon>><<lanLink ['Keep going along the high street', '继续沿商业街前进'] 'High Street'>>
+  <<endevent>>
+<</lanLink>><br>
+
+:: Museum Golden Priestess Statuette
+<<effects>><<museumClearHint 'antiquegoldpriestess'>><<npc Winter>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Winter studies the statuette's kneeling robes and the script around its base through the glass.
+    "A priestess making an offering," <<he>> says. "Not a soldier."
+    <br><br>
+    "The gold is the least interesting part. Where you found it is the important thing.
+    Same script as the forest sanctuary, same temple. Old, and not originally ours.
+    It still won't tell you why the place went under."
+  <<option 'CN'>>
+    温特隔着玻璃，仔细观察女祭司像跪伏的长袍与底座周围的文字。
+    “正在奉上供物的女祭司。”<<he>>说道，“不是士兵。”
+    <br><br>
+    “黄金是最没意思的部分。你是在哪儿找到它的，这才是要紧事。
+    和森林里那座圣所一样的字形，同一座神殿。年头很老了，本来也不属于我们。
+    不过，它还是不会告诉你那地方为什么会沉下去。”
+<</language>>
+<br><br>
+<<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>><br>

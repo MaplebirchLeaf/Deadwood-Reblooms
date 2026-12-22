@@ -187,7 +187,7 @@
       <<set $_cook_shift to $_cook_estate.staff.terms.cook.shifts.some(([start, end]) => Time.hour * 60 + Time.minute >= start * 60 && Time.hour * 60 + Time.minute + $_cook_minutes < end * 60)>>
       <<capture _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
         <<if Object.entries(_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * _cook_count) and $_cook_shift>>
-          <<lanLink ['Prepare ' + (_cook_formula.servings * _cook_count) + (_cook_formula.servings * _cook_count === 1 ? ' portion' : ' portions') + $_cook_time, '准备' + (_cook_formula.servings * _cook_count) + '份' + $_cook_time]>>
+          <<kitchenicon>><<lanLink ['Prepare ' + (_cook_formula.servings * _cook_count) + (_cook_formula.servings * _cook_count === 1 ? ' portion' : ' portions') + $_cook_time, '准备' + (_cook_formula.servings * _cook_count) + '份' + $_cook_time]>>
             <<deadwood-reblooms-property-cook-order _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
           <</lanLink>>
         <<else>>
@@ -423,7 +423,7 @@
   <<if _contract.employed>>
     <<lanSwitch 'Next payment: ' '下次续付：'>><<deadwood-reblooms-finance-date _contract.paid_until>><br>
     <<if _contract.paid_until lte Math.floor(Time.days)>>
-      <span class='red'><<lanSwitch 'Work is suspended until the next week is paid.' '续付下一周工资后，才能恢复工作。'>></span><br>
+      <span class='red'><<lanSwitch 'Work is suspended until the next week is paid.' '续付下一周工资后，才能恢复工作。'>></span><br><br>
       <<icon 'industry/payroll.png'>><<lanLink ['Pay the next week (0:05)', '续付一周工资 (0:05)']>>
         <<set _staff_result to maplebirch.get('Finance').realEstate.staff.renew(_role) ? 'renew-ok' : 'failed'>>
         <<if _staff_result is 'renew-ok'>><<pass 5>><</if>>

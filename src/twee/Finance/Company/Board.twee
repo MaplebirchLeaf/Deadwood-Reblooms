@@ -37,7 +37,6 @@
 <<if !_board.listed or !_company.working>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<deadwood-reblooms-scandal-entry>>
 <<set _share_register to _board.shares, _board_minutes to _board.state.minutes>>
-<<= _company.state.name>> · <<= _board.terms.symbol>><br><br>
 <<deadwood-reblooms-card 'Share register' '股东名册'>>
   <div class='deadwood-reblooms-finance-summary'>
     <span><<lanSwitch 'Founding shares' '创始股'>></span><span><<= _share_register.founder.toLocaleString()>></span>
@@ -51,33 +50,37 @@
   </div>
 <</deadwood-reblooms-card>>
 <<if _board_minutes>>
-  <<lanSwitch 'Minutes of ' '上次会议：'>><<deadwood-reblooms-finance-date _board_minutes.day 'date'>><br>
-  <<lanSwitch 'Fund director: ' '基金董事：'>><<= _board_minutes.fund ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>> ·
-  <<lanSwitch 'Employees’ director: ' '员工董事：'>><<= _board_minutes.trust ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>><br><br>
+  <<deadwood-reblooms-card 'Last vote' '上次表决'>>
+    <<deadwood-reblooms-finance-date _board_minutes.day 'date'>><br>
+    <<lanSwitch 'Fund director: ' '基金董事：'>><<= _board_minutes.fund ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>> ·
+    <<lanSwitch 'Employees’ director: ' '员工董事：'>><<= _board_minutes.trust ? lanSwitch('For', '赞成') : lanSwitch('Against', '反对')>>
+  <</deadwood-reblooms-card>>
 <</if>>
 <<if _company.executive>>
-  <<lanSwitch 'Your appointment as chief executive is recorded in the minutes. The secretary has filed a copy with the accounts.' '你的首席执行官任命已写入会议纪要。秘书把任命书的副本和账簿放在一起。'>><br><br>
+  <<if _company_state.result is 'appointed'>>
+    <span class='green'><<lanSwitch 'Both directors vote in favour. You’re the new chief executive.' '两位董事都投了赞成票。你当上了首席执行官。'>></span>
+    <<set _company_state.result to null>>
+  <</if>>
   <<deadwood-reblooms-company-dividends _board.dividends>>
-  <<icon 'company/office.png'>><<lanLink ['Operations desk', '集团经营台'] 'Deadwood Reblooms Company Operations'>><</lanLink>>
 <<else>>
   <<language>>
     <<option 'EN'>>
-      The fund director has marked the paid orders in your accounts. The employees' director has brought the payroll. The secretary leaves your ballot face down. You are the candidate, so the other two votes decide the appointment.
+      “You can’t vote for yourself,” the secretary tells you. The fund director wants to know which factories have been paid. The employees’ director asks if the workers have.
     <<option 'CN'>>
-      基金董事在账上圈出了已经回款的订单，员工董事带来的是工资簿。秘书把你的表决票扣在桌上。这次议案是任命你本人，由另外两位董事表决。
-  <</language>><br><br>
+      “你不能给自己投票。”秘书提醒你。基金董事问哪几家厂收到了货款。员工董事只问了一句：“工人拿到工资了吗？”
+  <</language>>
   <<set _candidate to _board.candidate>>
-  <<lanSwitch 'Factories with a paid order: ' '已有订单回款的工厂：'>><<= _candidate.paidSites>> / <<= _candidate.required>><br>
-  <<icon 'company/office.png'>><<lanLink ['Operations desk', '集团经营台'] 'Deadwood Reblooms Company Operations'>><</lanLink>><br>
-  <<lanSwitch 'Factories running with wages and bills paid: ' '正常运作且没有欠费的厂房：'>><<= _candidate.factories>> / <<= _candidate.required>><br>
-  <<if !_candidate.employees>><<lanSwitch 'The office still needs an accountant and a sales clerk on duty.' '办公室还需要在岗的会计和业务员。'>><br><</if>>
-  <<if !_candidate.credit>><<lanSwitch 'The fund will wait until you bring your repayments up to date.' '基金要等你结清逾期款项。'>><br><</if>>
+  <<deadwood-reblooms-card 'Appointment of the chief executive' '首席执行官任命'>>
+    <<lanSwitch 'Factories with a paid order: ' '已收到货款的工厂：'>><<= _candidate.paidSites>> / <<= _candidate.required>><br>
+    <<lanSwitch 'Factories running with wages and bills paid: ' '正常开工的工厂：'>><<= _candidate.factories>> / <<= _candidate.required>>
+    <<if !_candidate.employees>><br><<lanSwitch 'The office still needs an accountant and a sales clerk on duty.' '办公室还需要在岗的会计和业务员。'>><</if>>
+    <<if !_candidate.credit>><br><<lanSwitch 'The fund will wait until you bring your repayments up to date.' '基金要等你结清逾期款项。'>><</if>>
+    <<if !_board.canMeet>><br><<lanSwitch 'Next meeting: ' '下次会议：'>><<deadwood-reblooms-finance-date _board.state.next_meeting_day 'date'>><</if>>
+  <</deadwood-reblooms-card>>
   <<if _candidate.ready and _board.canMeet>>
     <<icon 'company/minutes.png'>><<lanLink ['Put your appointment to a vote', '表决首席执行官任命'] $passage>>
-      <<run maplebirch.get('Finance').company.board.appoint()>>
+      <<if _board.appoint()>><<set $Finance.company.result to 'appointed'>><</if>>
     <</lanLink>><br>
-  <<elseif !_board.canMeet>>
-    <<lanSwitch 'Next meeting: ' '下次会议：'>><<deadwood-reblooms-finance-date _board.state.next_meeting_day 'date'>><br>
   <</if>>
 <</if>>
 <<deadwood-reblooms-company-return>>

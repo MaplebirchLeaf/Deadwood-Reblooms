@@ -52,12 +52,17 @@ export default class Guests {
     const company = this.finance.company;
     const business = !!company.state.name && (company.partner || company.shareholders.director || company.shareholders.controller);
     switch (name) {
+      case 'Robin':
+      case 'Sydney':
+      case 'Whitney':
+      case 'Kylar':
+        return C.npc[name].init === 1 && (window.isLoveInterest(name) || C.npc[name].love >= 40);
       case 'Avery':
         return ((V.averydateattended === 1 || (V.dateCount?.Avery ?? 0) > 0) && window.isLoveInterest('Avery')) || (business && company.avery.state.talk_day >= 0);
       case 'Remy':
         return !!V.remySeen?.includes('riding_school') && V.Romance?.remy?.romance === true;
       case 'Harper':
-        return !!V.harperSeen?.includes('party') && (business || company.ascension.active);
+        return !!V.harperSeen?.includes('party') && business;
       case 'Leighton':
       case 'Quinn':
         return business && V.avery_cards_intro === 1 && C.npc[name]?.init === 1;

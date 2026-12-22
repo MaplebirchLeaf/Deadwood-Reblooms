@@ -1,4 +1,6 @@
 import type Finance from '../../Finance';
+import { earn } from '../Achievements';
+import { rentals } from '../Rules';
 import Guests, { type Guest } from './Banquet/Guests';
 import type RealEstate from './RealEstate';
 
@@ -88,6 +90,12 @@ export default class PropertyBanquet {
 
   public get active(): boolean {
     return ['prepared', 'reception', 'dinner', 'farewell'].includes(this.state.stage);
+  }
+
+  public get housewarming(): boolean {
+    const { property, formal, interrupted, result, accepted } = this.state;
+    if (!property || formal || interrupted || result !== 'good' || accepted.length < 3 || this.guests.seated.length !== accepted.length) return false;
+    return this.estate.managementFor(property).renovation >= rentals.max_renovation_level && accepted.some(name => this.estate.residents.address(name)?.id === property);
   }
 
   public get canPlan(): boolean {
@@ -198,7 +206,9 @@ export default class PropertyBanquet {
       }
     }
     if (this.state.interrupted || this.state.result === 'poor' || !this.state.result) return true;
-    this.finance.recognition.award('social', 'private-banquet', this.state.result === 'good' ? 2 : 1);
+    const housewarming = this.housewarming;
+    if (housewarming) earn(this.core, 'Deadwood Reblooms Housewarming');
+    this.finance.recognition.award('social', 'private-banquet', housewarming ? 5 : this.state.result === 'good' ? 2 : 1);
     if (this.state.formal && present.some(name => ['Avery', 'Harper', 'Leighton', 'Quinn'].includes(name))) this.finance.recognition.award('business', 'private-banquet-business', 1);
     for (const name of present) {
       if (window.isLoveInterest(name)) this.core.SugarCube.Wikifier.wikifyEval(`<<npcincr '${name}' love 1>>`);

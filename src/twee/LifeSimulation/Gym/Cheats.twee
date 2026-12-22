@@ -1,0 +1,20 @@
+:: Deadwood Reblooms Body Growth Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-body-growth-cheats'>>
+  <<set _deadwood_reblooms_growth_plan to maplebirch.get('LifeSimulation')?.bodyGrowth>>
+  <<if !$LifeSimulation?.body_growth or !_deadwood_reblooms_growth_plan?.active or !_deadwood_reblooms_growth_plan.remaining>><<exit>><</if>>
+  <<set _deadwood_reblooms_growth_mode to _deadwood_reblooms_growth_plan.state.mode>>
+  <div class='settingsToggleItem'>
+    <span class='gold'><<lanSwitch 'Body growth programme' '体型成长计划'>></span><br>
+    <<numberStepper `_deadwood_reblooms_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` _deadwood_reblooms_growth_plan.state.progress {
+      min:0, max:_deadwood_reblooms_growth_plan.state.progress + _deadwood_reblooms_growth_plan.remaining - 1, step:1, percentage:false,
+      values:[_deadwood_reblooms_growth_mode, _deadwood_reblooms_growth_plan.state.base],
+      callback:(value, plan) => {
+        const growth = maplebirch.get('LifeSimulation')?.bodyGrowth;
+        if (!growth?.active || growth.state.mode !== plan[0] || growth.state.base !== plan[1] || V.bodysize !== plan[1]) return;
+        if (Number.isSafeInteger(value) && value >= 0 && value < growth.state.progress + growth.remaining) growth.state.progress = value;
+      }
+    }>>
+    <span class='blue'><<lanSwitch 'The final day still needs training or time in treatment.' '最后一天仍须完成训练或等到疗程结算。'>></span><br>
+  </div>
+<</widget>>

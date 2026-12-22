@@ -85,6 +85,22 @@ export default class Shareholders {
       : null;
   }
 
+  public get outstanding() {
+    if (!V.avery_mansion || !V.avery_tower || V.avery_fate) return;
+    const { stage, progress } = V.avery_tower;
+    const missed = this.terms.tower_stages.find(part => !this.state.funded_stages.includes(part.stage) && (part.stage < stage || (part.stage === stage && progress >= part.limit)));
+    if (missed) return { stage: missed.stage, price: Math.round(missed.budget * (1 + this.terms.bridge_rate)) };
+  }
+
+  public cover(): boolean {
+    const debt = this.outstanding;
+    if (!debt || !this.available || (!this.director && !this.controller) || this.state.treasury < debt.price) return false;
+    this.state.treasury -= debt.price;
+    this.state.project_spent += debt.price;
+    this.state.funded_stages.push(debt.stage);
+    return true;
+  }
+
   public get canFund(): boolean {
     const stage = this.towerStage;
     return this.available && (this.director || this.controller) && !!stage && !this.state.project && !this.state.funded_stages.includes(stage.stage) && this.state.treasury >= stage.budget;

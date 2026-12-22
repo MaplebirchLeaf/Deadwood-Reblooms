@@ -32,6 +32,7 @@ export interface CardTrickState {
 export const DEFAULT_CARD_TRICK_STATE = defaults.casino.holdem.trick;
 
 export interface CasinoOptions {
+  cardsharp_peeks: number;
   denominations: readonly number[];
   exchanges: readonly number[];
   blackjack: BlackjackOptions;

@@ -65,12 +65,8 @@ export default class SchoolDonations {
     return true;
   }
 
-  public get canPractice(): boolean {
-    return this.donations.sponsor('school') && this.state.practice_day !== Math.floor(Time.days) && Time.hour >= 15 && this.fits(V.passage === 'School Library' ? 16 : 15);
-  }
-
-  public practice(subject: 'maths' | 'science'): boolean {
-    if (V.passage !== 'Deadwood Reblooms School Donation Practice' || !this.canPractice || !['maths', 'science'].includes(subject)) return false;
+  public practice(): boolean {
+    if (![1, 2].includes(V.phase) || !this.donations.sponsor('school') || this.state.practice_day === Math.floor(Time.days) || Time.hour < 15 || !this.available) return false;
     this.state.practice_day = Math.floor(Time.days);
     return true;
   }

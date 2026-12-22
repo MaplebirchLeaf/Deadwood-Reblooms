@@ -30,8 +30,6 @@ export interface PropertyLifeState {
     floor: number;
     at?: number;
     followup?: 'talk' | 'close';
-    stage?: number;
-    tone?: 'mouth' | 'hands';
     cast?: { name: string; role: string; first: boolean }[];
   } | null;
   daily_day: number;
@@ -47,7 +45,8 @@ export interface PropertyLifeState {
   recollections: Partial<Record<string, { property_id: string; day: number; choice: 'join' | 'leave' }>>;
 }
 
-const rooms = ['Home', 'Landing', 'Lounge', 'Kitchen', 'Reception Room', 'Wine Cellar', 'Screening Room'].map(room => `Deadwood Reblooms Property ${room}`);
+const wineRooms = ['Home', 'Lounge', 'Kitchen', 'Wine Cellar'].map(room => `Deadwood Reblooms Property ${room}`);
+const rooms = [...wineRooms, 'Deadwood Reblooms Property Landing', 'Deadwood Reblooms Property Reception Room', 'Deadwood Reblooms Property Screening Room'];
 const companyRooms: Partial<Record<string, 'common' | 'bedroom' | 'guest'>> = {
   'Deadwood Reblooms Property Home': 'common',
   'Deadwood Reblooms Property Bedroom': 'bedroom',
@@ -224,16 +223,34 @@ export default class PropertyLife {
     return wines.find(wine => wine.key === key);
   }
 
+  public readonly wineRooms = wineRooms;
+
   public get wineOptions() {
     return wines.filter(({ key }) => {
       return V.foodstuff[key]?.amount >= 1;
     });
   }
 
+  public canContinueWine(choice: 'talk' | 'close' | 'bedroom'): boolean {
+    const scene = this.scene;
+    if (this.core.passage.title !== 'Deadwood Reblooms Property Life Finish' || scene?.action !== 'wine' || !scene.partner) return false;
+    if (scene.followup !== (choice === 'bedroom' ? 'close' : undefined)) return false;
+    if (!this.available || scene.property_id !== this.estate.current?.id || !window.isLoveInterest(scene.partner)) return false;
+    if (V.worn.face.type.includes('gag') || V.drugged > 0 || V.hallucinogen > 0) return false;
+    if (choice !== 'talk') {
+      if (V.drunk >= 240 || (choice === 'close' && !V.drunk)) return false;
+      if ((scene.partner === 'Robin' && C.npc.Robin.trauma >= 50) || (scene.partner === 'Kylar' && C.npc.Kylar.rage >= 60)) return false;
+    }
+    if (choice === 'bedroom') return this.estate.canIntimate(scene.partner, scene.property_id) && this.free(scene.partner, 0);
+    return this.present(scene.partner, scene.property_id, choice === 'talk' ? 15 : 30);
+  }
+
   public ready(action: Activity, duration = minutes[action], partner = V.Finance.real_estate.room_companion): boolean {
     if (!this.available || window.pcAreArmsBound('both')) return false;
     const passage = this.core.passage.title;
-    if (action === 'rehearse' ? passage !== 'Deadwood Reblooms Property Desk' : !rooms.includes(passage)) return false;
+    if (action === 'wine') {
+      if (passage !== 'Deadwood Reblooms Property Choose Wine' && !this.wineRooms.includes(passage)) return false;
+    } else if (action === 'rehearse' ? passage !== 'Deadwood Reblooms Property Desk' : !rooms.includes(passage)) return false;
     if (action === 'wash') {
       return (
         passage === 'Deadwood Reblooms Property Kitchen' &&
@@ -256,14 +273,8 @@ export default class PropertyLife {
       );
     }
     if (action === 'meal' || action === 'tea') return !!partner && !V.worn.face.type.includes('gag');
+    if (action === 'wine') return !V.worn.face.type.includes('gag') && (duration === 0 || ((V.drunk ?? 0) < 240 && (V.drugged ?? 0) <= 0 && (V.hallucinogen ?? 0) <= 0));
     if (action === 'film') return this.estate.facilities.some(room => room.id === 'cinema');
-    if (action === 'wine') {
-      return (
-        ['Home', 'Lounge', 'Kitchen', 'Wine Cellar'].some(room => this.core.passage.title === `Deadwood Reblooms Property ${room}`) &&
-        !V.worn.face.type.includes('gag') &&
-        (duration === 0 || ((V.drunk ?? 0) < 240 && (V.drugged ?? 0) <= 0 && (V.hallucinogen ?? 0) <= 0))
-      );
-    }
     return action === 'tidy' || action === 'music';
   }
 

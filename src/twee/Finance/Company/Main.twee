@@ -39,49 +39,47 @@
   <</lanLink>><br>
 <</widget>>
 
-<!-- 签约前按所选厂房估算，复用生产日历与迟交扣款，不写入合同或存档进度。 -->
 <<widget 'deadwood-reblooms-company-estimate'>>
-  <<set $_company to maplebirch.get('Finance').company, $_industry to maplebirch.get('Finance').industry>>
-  <<if currentSkillValue('maths') lt 400 and !($_company.dealing and $_company.staff.accountant)>><<exit>><</if>>
-  <<set $_factory to _args[0], $_quote to _args[1]>>
-  <<set $_today to Math.floor(Time.days), $_deadline to $_today + $_company.terms.delivery_days>>
-  <<set $_order to Object.assign({}, $_quote, { progress: 0, deadline: $_deadline })>>
-  <<set $_advance to $_industry.estimate($_order, $_factory)>>
-  <<set $_credit to $_industry.estimate(Object.assign({}, $_order, { total: Math.round($_quote.total * $_company.terms.credit_premium) }), $_factory)>>
-  <<if !$_advance or !$_credit>><<exit>><</if>>
-  <<set $_finish to $_today + $_advance.days - 2>>
-  <<set $_due to $_finish + $_company.terms.credit_days>>
-  <<set $_plans to [{ name: ['Advance terms', '预付合同'], day: $_finish + 2, total: $_advance.total, balance: $_advance.total - $_quote.advance }]>>
-  <<if $_company.ascension.active>>
-    <<run $_plans.push({ name: ['Credit, paid on time', '赊账，到期付清'], day: $_due, total: $_credit.total, balance: $_credit.total })>>
-  <<else>>
-    <<set $_visit to $_due, $_discount to Math.floor($_credit.total * $_company.terms.settlement_rate)>>
-    <<for new DateTime(Time.startDate).addDays($_visit).weekEnd>><<set $_visit += 1>><</for>>
-    <<run $_plans.push(
-      { name: ['Credit, settle for 85%', '赊账，收取八成五结清'], day: $_visit, total: $_discount, balance: $_discount },
-      { name: ['Credit, chase payment yourself', '赊账，亲自催款'], day: $_visit + $_company.terms.reminder_days, total: $_credit.total, balance: $_credit.total }
-    )>>
-    <<if $_company.staff.accountant and $_company.staff.state.collection>>
-      <<set $_automatic to $_due + 1>>
-      <<for new DateTime(Time.startDate).addDays($_automatic).weekEnd>><<set $_automatic += 1>><</for>>
-      <<run $_plans.push({ name: ['Credit, accountant chases payment', '赊账，会计催款'], day: $_automatic + $_company.terms.reminder_days, total: $_credit.total, balance: $_credit.total })>>
-    <</if>>
+  <<set $_estimate to _company.estimate(_args[0], _company_quote)>>
+  <<if !$_estimate>><<exit>><</if>>
+  <<lanSwitch 'Ready to ship: ' '预计完工：'>><<deadwood-reblooms-finance-date $_estimate.finish 'date'>> ·
+  <<lanSwitch 'Credit due: ' '赊账到期：'>><<deadwood-reblooms-finance-date $_estimate.due 'date'>>
+  <<if $_estimate.late gt 0>>
+    <br><span class='red'><<lanSwitch 'Days late: ' '预计迟交 '>><<= $_estimate.late>><<lanSwitch '. The figures below include the penalty.' ' 天。下表已扣除迟交罚款。'>></span>
   <</if>>
-  <<lanSwitch 'Estimated completion: ' '预计完工：'>><<deadwood-reblooms-finance-date $_finish>><br>
-  <<if $_finish gt $_deadline>>
-    <span class='red'><<lanSwitch 'Expected late delivery: ' '预计迟交：'>><<= $_finish - $_deadline>><<lanSwitch ' days. The figures below include the delivery deduction.' ' 天。以下金额已扣除迟交罚款。'>></span><br>
-  <</if>>
-  <<lanSwitch 'Credit invoice due: ' '赊账货款到期：'>><<deadwood-reblooms-finance-date $_due>><br>
-  <ul class='journal'>
-    <<for $_plan range $_plans>>
-      <<set $_cost to $_advance.cost + ($_plan.day - $_finish - 2) * $_industry.dailyCosts[$_factory.site]>>
-      <<set $_surplus to $_plan.total - $_quote.materials - $_cost>>
-      <li><b><<lanSwitch $_plan.name[0] $_plan.name[1]>></b><br>
-        <<lanSwitch `$_plan.balance < 0 ? 'Advance to return: ' : 'Expected payment: '` `$_plan.balance < 0 ? '应退预付款：' : '预计到账：'`>><<deadwood-reblooms-finance-money `Math.abs($_plan.balance)` `$_plan.balance < 0 ? 'red' : 'gold'`>> · <<deadwood-reblooms-finance-date $_plan.day>><br>
-        <<lanSwitch 'Payroll and site bills: ' '工资与厂房费用：'>><<deadwood-reblooms-finance-money $_cost>> · <<lanSwitch 'Order surplus: ' '订单结余：'>><<deadwood-reblooms-finance-money $_surplus `$_surplus < 0 ? 'red' : 'green'`>>
-      </li>
-    <</for>>
-  </ul>
+  <div class='deadwood-reblooms-table'>
+    <table>
+      <thead><tr>
+        <th><<lanSwitch 'Payment terms' '收款方式'>></th>
+        <th><<lanSwitch 'Pay date' '到账日'>></th>
+        <th><<lanSwitch 'Payment' '到账金额'>></th>
+        <th><<lanSwitch 'Wages and bills' '工资和厂房开支'>></th>
+        <th><<lanSwitch 'Profit or loss' '盈亏'>></th>
+      </tr></thead>
+      <tbody>
+        <<for $_kind, $_plan range $_estimate.plans>>
+          <<if !$_plan>><<continue>><</if>>
+          <tr>
+            <td>
+              <<switch $_kind>>
+                <<case 'advance'>><<lanSwitch 'Balance after advance' '收尾款'>>
+                <<case 'discount'>><<lanSwitch 'Take 85% on the spot' '当场收 85%'>>
+                <<case 'demand'>><<lanSwitch 'Chase it yourself' '自己催款'>>
+                <<case 'accountant'>><<lanSwitch 'Have your accountant chase it' '让会计催款'>>
+              <</switch>>
+            </td>
+            <td><<deadwood-reblooms-finance-date $_plan.day 'date'>></td>
+            <td>
+              <<if $_plan.payment lt 0>><span class='red'><<lanSwitch 'Refund ' '退还 '>></span><</if>>
+              <<deadwood-reblooms-finance-money `Math.abs($_plan.payment)` `$_plan.payment < 0 ? 'red' : 'gold'`>>
+            </td>
+            <td><<deadwood-reblooms-finance-money $_plan.cost>></td>
+            <td><<deadwood-reblooms-finance-money $_plan.profit `$_plan.profit < 0 ? 'red' : 'green'`>></td>
+          </tr>
+        <</for>>
+      </tbody>
+    </table>
+  </div>
 <</widget>>
 
 :: Deadwood Reblooms Company Registration
@@ -182,8 +180,10 @@
 :: Deadwood Reblooms Company Office
 <<deadwood-reblooms-company-header>>
 <<if !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
-<h3><<print _company_state.name>></h3>
 <<deadwood-reblooms-company-staff-environment>>
+<<if _company_state.ascension.recognized and _company.ascension.missing.length>>
+  <<icon 'company/project-files.png'>><<lanLink ['Trace the night deliveries (0:30)', '追查夜间送货记录 (0:30)'] 'Deadwood Reblooms Company Deliveries'>><<pass 30>><</lanLink>><br>
+<</if>>
 <<deadwood-reblooms-underworld-ledger>>
 <<deadwood-reblooms-scandal-entry>>
 <<if !_company.available or !_company.open>>
@@ -284,13 +284,9 @@
   <<if _company.meeting and (_company.eligible or _company_state.agreement)>>
     <<icon 'company/agreement.png'>><<lanLink ['Arrange a business meeting with Avery (0:05)', '约艾弗里商谈合作 (0:05)'] 'Deadwood Reblooms Company Agreement'>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<language>>
-    <<option 'EN'>>
-      After three supply contracts have been paid, you can discuss a supply agreement with Avery. Keep your office account clear and a working metalwork line available. If you have not met Avery, the purchasing clerk can introduce you at this meeting. Avery must be available during working hours.
-    <<option 'CN'>>
-      三笔供货订单收到货款后，就可以与艾弗里商谈供货合作。需要结清办公室账款，备好能接单的金属加工产线。只要艾弗里工作时间在场，采购员也可以在这里为你们初次引见。
-  <</language>>
-  <br><br>
+  <<if !_company_state.agreement and !_company.eligible>>
+    <br><<lanSwitch 'Once you’ve been paid for three orders, clear your office debts and free up a metalwork line to meet Avery on a workday.' '收齐三笔货款、结清办公室欠款，空出一条金属加工产线，就能在工作日约艾弗里谈合作。'>><br>
+  <</if>>
   <<if !_company.contracts.length and !_company.operations.orders.active and !_company.staff.employed and _company.staff.arrears is 0>>
     <<getouticon>><<lanLink ['End the office lease', '退租办公室'] 'Deadwood Reblooms Company Result'>>
       <<set $Finance.company.result to _company.close() ? 'closed' : 'failed'>>
@@ -305,108 +301,62 @@
     </i><br>
   <</if>>
 <</if>>
-<<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>>
+<br><<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>>
 
 :: Deadwood Reblooms Company Contract
 <<deadwood-reblooms-company-header>>
 <<if !_company.canOrder>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<set _company_quote to _company.quote>>
-<<language>>
-  <<option 'EN'>>
-    <<if _company.partner>>
-      “Same fittings as last time. We’d like the holes to line up when we put the shelves together.”
-    <<elseif _company_state.completed gt 0>>
-      The clerk recognises you. "More shelving? Same as last time. Ten days."
-    <<else>>
-      “Shelving and lockers. Can you deliver in ten days?”
-      The clerk runs a finger down the drawing. "The first shipment goes to one store. If the fit is wrong, we find out there, before anybody orders another."
-    <</if>>
-    You ask when the money arrives. The clerk points to two boxes on the form. "An advance, or a higher price on credit. The delivery date is the same."
-  <<option 'CN'>>
-    <<if _company.partner>>
-      “配件照旧。装货架的孔给我对齐了。”
-    <<elseif _company_state.completed gt 0>>
-      采购员一眼就认出了你。“还接货架的单子？跟上次一样，十天。”
-    <<else>>
-      “金属货架和储物柜。十天，交得出来吗？”
-      采购员沿着图纸划了一下。“第一批先送一间店。尺寸不对，在那里就能发现，不会接着订下一批。”
-    <</if>>
-    你问什么时候付款。采购员指了指表上的两个方框。“预付款，或者提高报价、赊账采购。交货日期一样。”
-<</language>>
-<br><br>
-<<if _company.partner>>
-  <<language>>
-    <<option 'EN'>>
-      <<if _company_state.shareholders.policy is 'expansion'>>
-        A second delivery address is clipped to the schedule. "The board wants the new premises fitted out. A quarter more than your agreed quantity, at the same unit price. We still need it within ten days."
-      <<elseif _company_state.shareholders.policy is 'reserve'>>
-        The clerk has amended the advance box. "Accounts approved another five percent up front. The total stays the same. Keep the delivery date."
-      <<else>>
-        "Same quantity, same advance," the clerk says. "That was the deal."
-      <</if>>
-    <<option 'CN'>>
-      <<if _company_state.shareholders.policy is 'expansion'>>
-        计划表上夹着第二个收货地址。“董事会要给新场地添置设备。比约好的数量多四分之一，单价照旧，还是十天内要货。”
-      <<elseif _company_state.shareholders.policy is 'reserve'>>
-        采购员改过了预付款那一栏。“财务处同意多预付总价的百分之五。总价不变，按期交货。”
-      <<else>>
-        “数量照旧，预付款也照旧。”采购员把话挑明，“当初就这么定的。”
-      <</if>>
-  <</language>><br><br>
-<</if>>
-<<deadwood-reblooms-card 'Supply terms' '供货条款'>>
-  <<lanSwitch 'Batches: ' '批次：'>><span class='blue'><<= _company_quote.batches>></span><br>
-  <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date `Math.floor(Time.days) + _company.terms.delivery_days`>><br>
-  <<lanSwitch 'Materials paid at signing: ' '签约时采购原料：'>><<deadwood-reblooms-finance-money _company_quote.materials>><br>
-  <<lanSwitch 'Price with advance: ' '预付方案总价：'>><<deadwood-reblooms-finance-money _company_quote.total>><br>
-  <<lanSwitch 'Advance: ' '预付款：'>><<deadwood-reblooms-finance-money _company_quote.advance>><br>
-  <<lanSwitch 'Credit price: ' '赊账方案总价：'>><<deadwood-reblooms-finance-money `Math.round(_company_quote.total * _company.terms.credit_premium)`>><br>
-  <i class='teal'>
-    <<language>>
-      <<option 'EN'>>
-        The advance goes into the selected factory's working funds. The balance falls due two days after delivery. Credit orders fall due after seven days. Materials, wages and stoppages remain your responsibility. Late delivery reduces the total by 5% per day, up to half.
-      <<option 'CN'>>
-        预付款进入所选工厂的周转金，余款交货后两天到期。赊账订单交货后七天到期。原料、工资和停工损失由你承担。迟交每天扣总价的 5%，最多扣去一半。
-    <</language>>
-  </i><br>
-  <span class='red'><i>
-    <<language>>
-      <<option 'EN'>>
-        Cancelling requires the advance to be returned, as well as the factory's cancellation fee. Materials already bought are not refunded. If late-delivery deductions exceed the unpaid balance, the excess advance must also be returned; that order remains open until it is settled.
-      <<option 'CN'>>
-        取消订单时必须退还预付款，另付工厂的违约金，原料款不退。迟交扣款若超过尾款，多收的预付款也须退回，退清前不能结单。
-    <</language>>
-  </i></span><br>
+<<if _company.partner and _company_state.shareholders.policy is 'expansion'>>
+  <<lanSwitch '“We’ve another shop to fit out,” the buyer says. “Can you manage the extra shelves for the same date?”' '“还有家新店等着装货架，”采购员说，“多订这几批，你来得及吗？”'>>
+<<elseif _company.partner and _company_state.shareholders.policy is 'reserve' and _company_state.policy isnot 'price'>>
+  <<lanSwitch '“I can give you another 5% up front,” the buyer says. “It comes out of the balance, mind.”' '“这回能多预付 5%。”采购员说，“先说好，尾款里得扣掉这笔钱。”'>>
+<<elseif _company_state.completed gt 0>>
+  <<lanSwitch '“More shelves and lockers,” the buyer says. “Want an advance, or can we pay you later?”' '“还是货架和储物柜。”采购员问，“先拿一笔，还是让我们赊账？”'>>
+<<else>>
+  <<lanSwitch '“We need shelving and lockers in ten days,” the buyer says. “Let us buy on credit and I can offer you a better price.”' '“金属货架和储物柜，十天内要货。”采购员说，“肯让我们赊账，价钱还能再高点。”'>>
+<</if>><br><br>
+<<deadwood-reblooms-card 'Supply order' '供货单'>>
+  <div class='deadwood-reblooms-finance-summary'>
+    <span><<lanSwitch 'Batches' '批数'>></span><span><<= _company_quote.batches>></span>
+    <span><<lanSwitch 'Deliver by' '最迟交货日'>></span><span><<deadwood-reblooms-finance-date `Math.floor(Time.days) + _company.terms.delivery_days`>></span>
+    <span><<lanSwitch 'Materials, paid today' '原料费（签约时付）'>></span><span><<deadwood-reblooms-finance-money _company_quote.materials>></span>
+    <span><<lanSwitch 'Price with an advance' '总价（有预付款）'>></span><span><<deadwood-reblooms-finance-money _company_quote.total>></span>
+    <span><<lanSwitch 'Paid up front' '今天先收'>></span><span><<deadwood-reblooms-finance-money _company_quote.advance>></span>
+    <span><<lanSwitch 'Price on credit' '总价（赊账）'>></span><span><<deadwood-reblooms-finance-money _company_quote.credit>></span>
+  </div>
+  <<lanSwitch 'The advance goes straight to the factory. The balance is due two days after delivery. On credit, the full amount is due after seven days.' '预付款直接给工厂，交货 2 天后收尾款。赊账则在交货 7 天后到期。'>><br>
+  <span class='red'><<lanSwitch 'Each day late costs you 5% of the price, up to 50%. You’ll have to pay back any excess advance.' '每迟交 1 天扣总价的 5%，最多扣 50%。尾款不够扣，还得退钱。'>></span><br>
+  <<lanSwitch 'If you cancel, you owe a fee and must return the advance. You can’t get a refund on materials.' '取消订单得退还预付款，另付违约金。买原料的钱也拿不回来。'>>
 <</deadwood-reblooms-card>>
-<<if currentSkillValue('maths') gte 400 or (_company.dealing and _company.staff.accountant)>>
-  <<language>>
-    <<option 'EN'>>
-      <<if currentSkillValue('maths') gte 400>>You compare the payment dates with the factory's bills.<<else>>Your accountant has set out the factory's bills beside the quotation. Together, you work out what must be paid before the invoice clears.<</if>>
-    <<option 'CN'>>
-      <<if currentSkillValue('maths') gte 400>>你把回款日期与工厂账单对着算了一遍。<<else>>会计把工厂账单排在报价旁，陪你逐项算过回款前要付的费用。<</if>>
-  <</language>>
-  <<note `lanSwitch('At the current shift pattern, without stoppages. Production starts tomorrow, with dispatch on completion.', '按现有排班且不停工估算，明天开工，完工即交货。')` 'blue'>><br>
-  <i class='teal'><<lanSwitch 'Factory bills include weekends and the payment day. Office rent and office staff wages are not included. Keep enough factory funds to pay wages before payment arrives.' '工厂费用计入周末与回款当天，不含办公室租金与职员工资。回款前仍须备足工厂周转金。'>></i>
-  <<if _company.ascension.active>>
-    <<lanSwitch '“Yours gets paid in full on the due date. Standing orders from upstairs.”' '“您的货款到期就全额付清。楼上特意交代过的。”'>><br><br>
+<<set _deadwood_reblooms_estimate to currentSkillValue('maths') gte 400 or _company.staff.accountant>>
+<<if _deadwood_reblooms_estimate>>
+  <<if currentSkillValue('maths') gte 400>>
+    <<lanSwitch 'You work out what you’d have left after paying for materials and keeping the factory running until payday.' '你扣掉原料费，再把收到货款前的工资和厂房开支算进去，看看这单能赚多少。'>>
   <<else>>
-    <<note `lanSwitch('Credit assumes the earliest visit to accounts, or the next working day for an authorised accountant. The payment dates include the three-day wait after a reminder.', '赊账按财务处开门后立即催款估算，已授权会计在下个工作日递单。到账日期已计入催款后的三天等待。')` 'blue'>><br><br>
+    <<lanSwitch '“See how much another three days of wages costs you?” your accountant asks. “Sometimes you’re better off taking the cut.”' '“你看，光这三天就得多发多少工资？”会计说，“有时候还真不如少收点，早点拿钱。”'>>
+  <</if>><br><br>
+  <<lanSwitch 'On credit, you can take 85% when you go to collect, or wait another three days for the full amount.' '赊账到期后，你可以当场收 85%，剩下的就不要了。想拿全款，催款后还得等 3 天。'>>
+  <<if _company.staff.accountant and _company.staff.state.collection>>
+    <<lanSwitch 'Your accountant will chase it on the next working day.' '会计会在到期后的第一个工作日替你催款。'>>
   <</if>>
+  <br><i class='teal'><<lanSwitch 'Estimates assume work starts tomorrow, with no stoppages. They include factory costs through the payment date, even at weekends. Office rent and salaries are extra.' '按明天开工、中途不停工估算。工厂开支算到收款当天，周末照算。办公室租金和职员工资另算。'>></i>
 <</if>>
 <<for _company_factory range _company.factories>>
   <<capture _company_factory>>
-    <strong><<print maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_company_factory.site].name)>></strong><br>
-    <<deadwood-reblooms-company-estimate _company_factory _company_quote>>
-    <<icon 'finance/bank-deposit.png'>><<lanLink ['Sign with an advance (0:10)', '签预付款合同 (0:10)'] 'Deadwood Reblooms Company Result'>>
-      <<set $Finance.company.result to _company.take(_company_factory.site, false) ? 'advance' : 'failed'>>
-      <<if $Finance.company.result is 'advance'>><<pass 10>><</if>>
-    <</lanLink>><br>
-    <<if _company.outstanding + Math.round(_company_quote.total * _company.terms.credit_premium) lte _company.terms.credit_limit>>
-    <<icon 'company/supply-contract.png'>><<lanLink ['Accept credit terms (0:10)', '接受赊账合同 (0:10)'] 'Deadwood Reblooms Company Result'>>
-      <<set $Finance.company.result to _company.take(_company_factory.site, true) ? 'credit' : 'failed'>>
-      <<if $Finance.company.result is 'credit'>><<pass 10>><</if>>
-    <</lanLink>><br>
-    <<else>><<lanSwitch 'Collect the earlier invoices before offering credit again.' '先收回旧单的货款才能再赊账。'>><br><</if>><br>
+    <<deadwood-reblooms-card `maplebirch.t(_company.finance.industry.terms.sites[_company_factory.site].name)`>>
+      <<if _deadwood_reblooms_estimate>><<deadwood-reblooms-company-estimate _company_factory>><</if>>
+      <<icon 'finance/bank-deposit.png'>><<lanLink ['Take an advance (0:10)', '先收预付款 (0:10)'] 'Deadwood Reblooms Company Result'>>
+        <<set $Finance.company.result to _company.take(_company_factory.site, false) ? 'advance' : 'failed'>>
+        <<if $Finance.company.result is 'advance'>><<pass 10>><</if>>
+      <</lanLink>><br>
+      <<if _company.outstanding + _company_quote.credit lte _company.terms.credit_limit>>
+        <<icon 'company/supply-contract.png'>><<lanLink ['Sell on credit (0:10)', '同意赊账 (0:10)'] 'Deadwood Reblooms Company Result'>>
+          <<set $Finance.company.result to _company.take(_company_factory.site, true) ? 'credit' : 'failed'>>
+          <<if $Finance.company.result is 'credit'>><<pass 10>><</if>>
+        <</lanLink>>
+      <<else>><<lanSwitch 'Collect what you’re owed before giving them more credit.' '先把旧账收回来，才能再让他们赊账。'>><</if>>
+    <</deadwood-reblooms-card>>
   <</capture>>
 <</for>>
 <<deadwood-reblooms-company-return>>
@@ -416,17 +366,17 @@
 <<if !_company.available or !_company.open or !_company.disputed>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
-    “Oh, the shelves? We’re using them already. Payment needs another signature.” You point out it’s overdue.<br><br>“You can chase it up. Give us three days. Or I can do eighty-five per cent today, in full settlement.”
+    “The shelves? They’re up already.” You ask about the money.<br><br>“I can get you 85% today if you’ll call it even. If you want the lot, give me three days.”
   <<option 'CN'>>
-    “货架？早用上了。货款还差个签字。”你提醒对方，付款日已经过了。<br><br>“要催款就再等三天。想今天拿钱，八五折，两清。”
+    “货架？早就装好了。”你问的是货款。<br><br>“今天能给你 85%，咱们两清。想一分不少地拿走，得再等 3 天。”
 <</language>>
 <br><br>
 <<lanSwitch 'Overdue invoice: ' '逾期货款：'>><<deadwood-reblooms-finance-money _company.disputed.due 'red'>><br><br>
-<<icon 'company/invoice.png'>><<lanLink ['Demand the full payment (0:10)', '要求全额付款 (0:10)'] 'Deadwood Reblooms Company Result'>>
+<<icon 'company/invoice.png'>><<lanLink ['Wait three days for the full amount (0:10)', '催款，3 天后收全款 (0:10)'] 'Deadwood Reblooms Company Result'>>
   <<set $Finance.company.result to _company.collect(false) ? 'demand' : 'failed'>>
   <<if $Finance.company.result is 'demand'>><<pass 10>><<stress 3>><</if>>
 <</lanLink>><br>
-<<icon 'finance/bank-deposit.png'>><<lanLink ['Take 85% and settle (0:05)', '收取八成五并结清 (0:05)'] 'Deadwood Reblooms Company Result'>>
+<<icon 'finance/bank-deposit.png'>><<lanLink ['Take 85% now (0:05)', '当场收 85% (0:05)'] 'Deadwood Reblooms Company Result'>>
   <<set $Finance.company.result to _company.collect(true) ? 'discount' : 'failed'>>
   <<if $Finance.company.result is 'discount'>><<pass 5>><<stress 2>><</if>>
 <</lanLink>><br>
@@ -458,7 +408,7 @@
       Avery cuts straight to the purchasing instructions.
       <<if _company_state.shareholders.policy is 'expansion'>>
         "More premises need fitting out. Purchasing will add a quarter to whatever quantity we agree here. Check your workshop's schedule before signing for more."
-      <<elseif _company_state.shareholders.policy is 'reserve'>>
+      <<elseif _company_state.shareholders.policy is 'reserve' and _company_state.policy isnot 'price'>>
         "Accounts has kept money back. Prepaid orders get another five percent of the total up front. It comes off the balance, of course."
       <<else>>
         "Purchasing is on the ordinary schedule. Any change to your terms still needs both our signatures."
@@ -466,11 +416,11 @@
     <<option 'CN'>>
       艾弗里直接把采购安排推到你面前。
       <<if _company_state.shareholders.policy is 'expansion'>>
-        “还有新场地要添设备。我们在这里定下数量，采购那边再加四分之一。签字之前，先看看你车间的排期。”
-      <<elseif _company_state.shareholders.policy is 'reserve'>>
-        “财务处留了钱。预付订单再多给总价的百分之五，当然，要从尾款里扣。”
+        “新店也得装货架。采购员会多订 25%。你最好先算算能不能按时交货。”
+      <<elseif _company_state.shareholders.policy is 'reserve' and _company_state.policy isnot 'price'>>
+        “先多给你 5%，尾款就少给 5%。总价不变。”
       <<else>>
-        “采购照普通计划执行。你这边的条款要改，还是得我们两个签字。”
+        “照旧。你想改价，得有我的签名。我想改价，也得有你的。”
       <</if>>
   <</language>><br><br>
   <<deadwood-reblooms-card 'Current supply schedule' '当前供货安排'>>
@@ -493,7 +443,7 @@
       <<option 'EN'>>
         The agreement covers the company's shelving and locker supply programme. It gives you joint approval of future supply terms and a 50% advance. Your office must remain paid up, with no debt-recovery claim outstanding. Shareholder votes and board appointments still depend on settled shares.
       <<option 'CN'>>
-        协议范围为公司的金属货架与储物柜供货业务。你取得后续供货条款的共同审批权，预付款提高到五成。办公室不能欠租，也不能有待处理的追偿款。股东表决权与董事任命仍按已结算持股判断。
+        协议范围为公司的金属货架与储物柜供货业务。你取得后续供货条款的共同审批权，预付款提高到 50%。办公室不能欠租，也不能有待处理的追偿款。股东表决权与董事任命仍按已结算持股判断。
     <</language>>
   </i><br><br>
   <<icon 'company/agreement.png'>><<lanLink ['Sign the supply agreement (0:15)', '签订供货合作协议 (0:15)'] 'Deadwood Reblooms Company Result'>>
@@ -505,14 +455,14 @@
     <<option 'EN'>>
       “Half as many again, same price, same deadline. Or knock ten percent off and I’ll guarantee ten batches. Eighty percent up front. Which is it?”
     <<option 'CN'>>
-      “多供一半，单价和交期照旧。或者你让一成，每次我至少订十批，先付八成。挑一个吧。”
+      “我多订 50%，单价和交货日照旧。或者你降价 10%，我每次至少订 10 批，先付 80%。你选。”
   <</language>>
   <br><br>
-  <<icon 'industry/metalwork.png'>><<lanLink ['Approve 50% more volume (0:10)', '同意增加一半供货量 (0:10)'] 'Deadwood Reblooms Company Result'>>
+  <<icon 'industry/metalwork.png'>><<lanLink ['Approve 50% more volume (0:10)', '同意多供货 50% (0:10)'] 'Deadwood Reblooms Company Result'>>
     <<set $Finance.company.result to _company.review('volume') ? 'volume' : 'failed'>>
     <<if $Finance.company.result is 'volume'>><<pass 10>><</if>>
   <</lanLink>><br>
-  <<icon 'company/discount.png'>><<lanLink ['Approve a 10% price cut (0:10)', '同意降价一成 (0:10)'] 'Deadwood Reblooms Company Result'>>
+  <<icon 'company/discount.png'>><<lanLink ['Approve a 10% price cut (0:10)', '同意降价 10% (0:10)'] 'Deadwood Reblooms Company Result'>>
     <<set $Finance.company.result to _company.review('price') ? 'price' : 'failed'>>
     <<if $Finance.company.result is 'price'>><<pass 10>><</if>>
   <</lanLink>><br>
@@ -554,19 +504,19 @@
       <<option 'EN'>>
         The purchasing clerk stamps the order. The advance arrives in the workshop account, and the materials are paid for. You telephone the yard with the delivery date.
       <<option 'CN'>>
-        采购员在订单上盖章。预付款进入工厂账户，原料款已经付出。你打电话到院子里，交代交货日期。
+        采购员盖了章。厂里收到预付款，买好了原料。你打电话告诉工人哪天交货。
     <</language>>
   <<case 'credit'>>
     <<language>>
       <<option 'EN'>>
         You sign beside the higher price. The workshop pays for the materials. Wages will fall due before the invoice does.
       <<option 'CN'>>
-        你在较高的报价旁签字。工厂付出了原料款，工资会比货款更早到期。
+        你签了字。厂里先垫了原料钱。等到发工资那天，货款还没着落。
     <</language>>
   <<case 'demand'>>
     <<lanSwitch '“Three days,” the clerk promises. “You can hold me to that.”' '“三天内付清。要是钱没到，你来找我。”'>>
   <<case 'discount'>>
-    <<lanSwitch 'The factory gets eighty-five pence on the pound. Avery keeps the change.' '每镑货款，厂里只收回八十五便士。零头归了艾弗里。'>><<gstress>>
+    <<lanSwitch 'You take the 85%. The clerk stamps the invoice “PAID IN FULL”.' '你只拿到了 85% 的货款。对方倒是痛快，往单子上盖了个“已付清”。'>><<gstress>>
   <<case 'agreed'>>
     <<language>>
       <<option 'EN'>>
@@ -582,8 +532,8 @@
         <<else>>Avery guarantees ten batches at a ten percent discount, with eighty percent paid up front.<</if>>
       <<option 'CN'>>
         <<if _company_state.result is 'veto'>>“行，那就照旧。”
-        <<elseif _company_state.result is 'volume'>>艾弗里同意多订一半货架，单价和交期照旧。
-        <<else>>单价降了一成。艾弗里答应每次至少订十批，先付八成。<</if>>
+        <<elseif _company_state.result is 'volume'>>艾弗里同意多订 50% 的货架，单价和交期照旧。
+        <<else>>你把单价降了 10%。艾弗里答应每次至少订 10 批，先付 80%。<</if>>
     <</language>>
   <<case 'rent'>>
     <<language>>

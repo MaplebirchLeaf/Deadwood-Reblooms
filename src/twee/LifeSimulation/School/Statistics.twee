@@ -1,0 +1,33 @@
+:: Deadwood Reblooms School Statistics Widgets [widget]
+
+<<widget 'deadwood-reblooms-school-statistics'>>
+  <<if maplebirch.get('LifeSimulation') and $LifeSimulation?.school>>
+    <<foldout false "_deadwood_reblooms_school_foldout">>
+      <span class='gold'><<lanSwitch 'School life' '校园生活'>></span>
+      <<deadwood-reblooms-progress-check `$LifeSimulation.school.attendance_exempt` `["Obtain an attendance pass", "取得免听凭证"]`>>
+      <<deadwood-reblooms-progress-check `['prefect', 'president'].includes($LifeSimulation.school.role)` `["Become a prefect", "担任风纪委员"]`>>
+      <<deadwood-reblooms-progress-check `$LifeSimulation.school.role === 'president'` `["Become student president", "担任学生会长"]`>>
+      <<lanSwitch 'With an A* and the subject award, earn 200 exam points to reach ' '取得 A* 和对应荣誉后，考试分攒满 200 即可升至 '>><span class="gold">S</span><<lanSwitch '. Cheating at the science fair disqualifies you.' '。科学展作弊获奖不计。'>><br>
+      <<for _deadwood_reblooms_subject, _deadwood_reblooms_name range {science:['Science','科学'], maths:['Maths','数学'], english:['English','语文'], history:['History','历史']}>>
+        <<if V[_deadwood_reblooms_subject+'trait'] is 4>>
+          <<lanSwitch _deadwood_reblooms_name[0] _deadwood_reblooms_name[1]>> ·
+          <<if $LifeSimulation.school.distinctions.includes(_deadwood_reblooms_subject)>><span class='gold'>S</span>
+          <<else>>
+            <<= Math.floor(V[_deadwood_reblooms_subject+'_exam'])>> / 200
+            <<if !maplebirch.get('LifeSimulation').school.grades.honours[_deadwood_reblooms_subject]()>><<lanSwitch ' · No award yet' ' · 尚未获奖'>>
+            <<elseif _deadwood_reblooms_subject is 'science' and $LifeSimulation.school.science_unfair>><<lanSwitch ' · Disqualified' ' · 获奖违规'>>
+            <</if>>
+          <</if>><br>
+        <</if>>
+      <</for>>
+      <<if ['won', 'done'].includes($LifeSimulation.history_project?.status)>>
+        <<lanSwitch 'History exhibition: ' '历史展览：'>>
+        <<if $LifeSimulation.history_project.status is 'won'>><span class='green'><<lanSwitch 'First prize' '一等奖'>></span>
+        <<elseif !$LifeSimulation.history_project.draft>><<lanSwitch 'Missed the deadline' '已逾期'>>
+        <<elseif $LifeSimulation.history_project.final gte 75>><<lanSwitch 'Honourable mention' '佳作'>>
+        <<else>><<lanSwitch 'Not placed' '未获奖'>><</if>><br>
+      <</if>>
+      <<lanSwitch 'Morning duties completed: ' '晨间值勤次数：'>><<= $LifeSimulation.school.duties.completed>><br><br>
+    <</foldout>>
+  <</if>>
+<</widget>>

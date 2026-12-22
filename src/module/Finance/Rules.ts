@@ -26,7 +26,6 @@ export const donations = maplebirch.yaml.load(donationsSource) as {
   reputation: Record<'step' | 'points' | 'help' | 'followed', number>;
   desk: { opens: number; closes: number };
   skill_minimum: number;
-  kitchen: Record<'opens' | 'closes' | 'tables' | 'steps', number>;
   treatment: { fee: number; discount: number };
   projects: Record<Fund, { icon: string; goal: number; days: number; npc: string; opens: number; closes: number }>;
 };
@@ -34,7 +33,7 @@ export const donations = maplebirch.yaml.load(donationsSource) as {
 export const orphanage = maplebirch.yaml.load(orphanageSource) as { minimum_buyout: number; rent_weeks: number };
 
 export const company = maplebirch.yaml.load(companySource) as {
-  ascension: { stress_per_hour: number; fatigue_per_hour: number };
+  ascension: { stress_per_hour: number; fatigue_per_hour: number; arousal_bonus: number };
   staff: { accountant: { weekly_wage: number }; sales: { weekly_wage: number } };
   listing: { symbol: string } & Record<
     | 'fee'
@@ -54,6 +53,7 @@ export const company = maplebirch.yaml.load(companySource) as {
   supply_programme: { interval: number; delivery_days: number; projects: Array<{ id: string; customer: string; batches: Record<'packaging' | 'crates' | 'metalwork', number> }> };
   governance: { tower_stages: Array<Record<'stage' | 'limit' | 'budget' | 'points', number>> } & Record<
     | 'rush_rate'
+    | 'bridge_rate'
     | 'meeting_share'
     | 'board_share'
     | 'meeting_interval'
@@ -296,6 +296,6 @@ export const staff = maplebirch.yaml.load(staffSource) as Record<
 export const home = maplebirch.yaml.load(homeSource) as {
   rooms: Record<FurnitureRoom, Room>;
   minutes: Record<Activity, number>;
-  resident_minutes: Record<'daily' | 'kiss' | 'stash' | 'tease' | 'expose', number>;
-  wines: { key: string; name: [string, string]; drunk: number }[];
+  resident_minutes: Record<'daily' | 'kiss' | 'tease' | 'expose', number>;
+  wines: { key: string; icon: string; name: [string, string]; drunk: number }[];
 };

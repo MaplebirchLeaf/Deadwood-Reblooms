@@ -60,10 +60,13 @@
     <<option 'CN'>>
       晚宴可在<span class='lblue'>18:00 至 21:00</span>之间开始。布置房间、接待宾客到送客，共需约<span class='lblue'>两个半小时</span>。他们会按今晚的安排答复。费用由借记卡从银行账户支付。
   <</language>><br><br>
-  <<if $_banquet.state.invited.includes('Sydney')>>
-    <span class='lblue'><<lanSwitch 'Sydney needs to return for prayers at 21:00; begin before 18:30 if you invite Sydney.' '悉尼需要在 21:00 回去晚祷，请在 18:30 前开始晚宴。'>></span><br><br>
+  <<if !$_formal and !$feats.currentSave['Deadwood Reblooms Housewarming']>>
+    <<lanSwitch 'For a housewarming, finish renovating and invite at least three people, including someone who lives here. Give them a good reason to stay for dessert.' '房子装修到顶后，可以办顿暖房宴。请同住的人和至少两位客人吃顿家常饭，让大伙儿尽兴地待到散席。'>><br><br>
   <</if>>
-  <<lanLink `$_formal ? ['Serve a home supper', '家常晚餐'] : ['Arrange a reception supper', '商务晚宴']`>>
+  <<if $_banquet.state.invited.includes('Sydney')>>
+    <span class='lblue'><<lanSwitch 'Sydney needs to return for prayers at 21:00. Begin before 18:30 if you invite Sydney.' '悉尼需要在 21:00 回去晚祷，请在 18:30 前开始晚宴。'>></span><br><br>
+  <</if>>
+  <<icon 'property/shared-meal.png'>><<lanLink `$_formal ? ['Serve a home supper', '家常晚餐'] : ['Arrange a reception supper', '商务晚宴']`>>
     <<set $Finance.real_estate.banquet.formal to !$Finance.real_estate.banquet.formal>>
     <<set _banquet_failed to false>>
     <<run Dynamic.render('deadwood-reblooms-banquet-plan')>>
@@ -491,16 +494,24 @@
 <<if _banquet.state.interrupted>>
   <<language>>
     <<option 'EN'>>
-      You bring the evening to a close. The food has been paid for, and the remaining arrangements wait beside the empty table.
+      You bring the evening to a close. You’ve already paid for the food.
     <<option 'CN'>>
-      你结束了今晚的安排。餐食已经付过钱，剩下的东西留在空餐桌旁。
+      晚宴提前散了。饭钱已经付过了。
   <</language>>
 <<else>>
   <<language>>
     <<option 'EN'>>
-      The last guest collects their coat. You close the door on the street noise and turn back to the used plates. The house is your home again.
+      <<if _banquet.housewarming>>
+        Nobody leaves before dessert. On the doorstep a guest asks which restaurant did the catering. “We ate at home,” comes the reply from behind you. <span class='green'>By tomorrow half the street will want an invitation.</span>
+      <<else>>
+        You see your guests to the door.
+      <</if>>
     <<option 'CN'>>
-      最后一位来客拿起外套。你关上门，将街上的声音留在外面，回头看向用过的餐盘。房子又只是你的家了。
+      <<if _banquet.housewarming>>
+        甜点吃完了，才有人起身告辞。临出门，客人还在打听今晚请了哪家餐厅。身后有人替你答了。“就咱们自家的厨房。”<span class='green'>明天得有半条街的人想来你家蹭饭。</span>
+      <<else>>
+        你把客人送到门口。
+      <</if>>
   <</language>>
 <</if>><br><br>
 <<for _guest range _banquet.guests.seated>>

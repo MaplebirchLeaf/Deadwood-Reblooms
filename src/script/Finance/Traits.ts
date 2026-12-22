@@ -1,27 +1,22 @@
 export default function Traits(core: typeof maplebirch): void {
-  const { company } = core.get('Finance')!;
+  const { company, casino, industry, donations } = core.get('Finance')!;
   const { shareholders } = company;
-  const t = (key: string) => core.t('deadwood-reblooms:finance:trait:' + key);
-  const rank = () => (company.executive ? 'executive' : shareholders.controller ? 'controller' : 'board');
-  const trait = (title: string, id: string, colour: string, has: () => boolean) => ({
+  const trait = (id: string, colour: string, has: () => boolean, title = 'Special Traits') => ({
     title,
-    name: () => t(id + ':name'),
-    text: () => t(id + ':text'),
+    name: () => core.t('deadwood-reblooms:finance:trait:' + id + ':name'),
+    text: () => core.t('deadwood-reblooms:finance:trait:' + id + ':text'),
     colour,
     has
   });
   core.tool.patch.traits.add(
-    trait('???', 'ascended', 'red', () => company.ascension.active),
-    trait('Special Traits', 'buyout', 'gold', () => V.Finance.orphanage.pc_bought_out),
-    {
-      title: 'Special Traits',
-      name: () => t(rank() + ':name'),
-      text: () =>
-        [company.executive && t('executive:text'), shareholders.controller && t('controller:text'), (shareholders.director || shareholders.controller) && t('board:text')]
-          .filter(Boolean)
-          .join(lanSwitch(' ', '')),
-      colour: () => (company.executive ? 'gold' : shareholders.controller ? 'green' : 'teal'),
-      has: () => company.executive || shareholders.controller || shareholders.director
-    }
+    trait('ascended', 'purple', () => company.ascension.active, '???'),
+    trait('buyout', 'lblue', () => V.Finance.orphanage.pc_bought_out),
+    trait('dealer', 'teal', () => casino.practised, 'Knowledge Traits'),
+    trait('cardsharp', 'purple', () => casino.cardsharp, 'Knowledge Traits'),
+    trait('supplier', 'teal', () => industry.reputation > 0),
+    trait('patron', 'green', () => donations.customers.length > 0),
+    trait('board', 'teal', () => shareholders.director && !shareholders.controller),
+    trait('controller', 'green', () => shareholders.controller),
+    trait('executive', 'gold', () => company.executive)
   );
 }

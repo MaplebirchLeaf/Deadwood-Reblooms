@@ -4,56 +4,12 @@
 <<deadwood-reblooms-industry-status>>
 <<set _group_leg to maplebirch.get('Finance').company.operations.orders.leg(_factory_state.site)>>
 <<if _group_leg?.stage is 'production' and _factory_state.order?.id is _group_leg.id>>
-  <<switch _group_leg.product>>
-    <<case 'packaging'>>
-      <<lanSwitch 'a worker presses a sleeve flat against the sample and checks the fold. “This lot is for the joint order. Put it by the street door.”' '工人把纸套按在样品上，沿着折痕捋了一遍。“这批是联合订单的。做好以后放临街门边。”'>>
-    <<case 'crates'>>
-      <<lanSwitch 'The empty crates are lined up by the rail door. A worker sets aside one with a split slat before it can make it onto the loading list.' '空木箱沿铁路一侧的门排开。还没登上装货单，工人便把木条裂开的一只拣了出来。'>>
-    <<case 'metalwork'>>
-      <<lanSwitch 'The first fittings are still warm when they come off the press. A worker weighs a batch and chalks the joint order number on its pan.' '第一批配件下冲压机时还温着。工人称过一盘，在托盘上用粉笔写了联合订单的编号。'>>
-  <</switch>><br><br>
+  <<lanSwitch 'This batch is part of a joint order.' '这批货要和其他厂的货一起交。'>><br><br>
 <<elseif _factory_state.order?.customer is 'RMY'>>
-  <<language>>
-    <<option 'EN'>>
-      The estate's purchase order names a delivery window. The late-delivery deductions are underlined on a separate sheet. The signature line is already waiting for yours.
-    <<option 'CN'>>
-      庄园的采购单指定了送货时段，另附一张扣款表，把迟交的条款画了下划线。签名栏空着，等你填上名字。
-  <</language>><br><br>
+  <<lanSwitch 'The estate deducts a fee for late deliveries.' '给庄园送货，迟了要扣钱。'>><br><br>
 <<elseif _factory_state.order?.customer is 'AVY'>>
-  <<language>>
-    <<option 'EN'>>
-      Avery's purchasing department has stamped the order. There is no personal signature. When you call about payment, the clerk gives you another number. The delivery date stays where it is.
-    <<option 'CN'>>
-      艾弗里公司的采购部门给订单盖了章，没有私人签名。你打电话问付款，对方给了另一个号码。交货日期还是原来那天。
-  <</language>><br><br>
-<<elseif _factory_state.order and ['orphanage', 'temple', 'school', 'hospital'].includes(_factory_state.order.customer)>>
-  <<language>>
-    <<option 'EN'>>
-      A purchasing clerk has left a delivery address beside your name in the supplier book. The order covers ordinary crates or storage fittings. Your earlier contribution got you the introduction; this invoice belongs to the factory.
-    <<option 'CN'>>
-      采购人员在供应商名册里记下了你的名字，旁边附着送货地址。这次订的是日常使用的货箱或储物配件。先前的资助让你有了接洽的机会，这笔货款则记在工厂的账上。
-  <</language>><br><br>
-<<elseif _factory_state.order>>
-  <<language>>
-    <<option 'EN'>>
-      The buyer calls before a worker has put the kettle on. "Still on schedule?" You can hear another telephone ringing behind the voice. No one asks whether the last transfer arrived.
-    <<option 'CN'>>
-      工人还没烧上水，采购方的电话就来了。“还能按时交货吧？”话筒里还能听见另一部电话的铃声。对方没问上笔货款到没到账。
-  <</language>><br><br>
+  <<lanSwitch '“Payment? You’ll have to ring accounts.” The buyer gives you a number you’ve already tried.' '“催款？这事归财务管。”采购员报的号码，你已经打过了。'>><br><br>
 <</if>>
-<<language>>
-  <<option 'EN'>>
-    An order book lies beside the telephone. Paper cups and food sleeves go to the drinks counters; crates go to farms and the shipping offices. Shelving and lockers need heavier material and tie up more money. <span class='blue'>These are enquiries, not money in the bank.</span>
-  <<option 'CN'>>
-    电话旁放着订单簿。纸杯与食品包装送往饮品柜台，货箱卖给农场和航运公司。货架与储物柜需要更重的材料，也占用更多资金。<span class='blue'>这些只是询价，不是已经到账的钱。</span>
-<</language>><br><br>
-<<if _factory.reputation gt 0>>
-  <span class='green'><<lanSwitch 'Your business reputation brings better enquiries and more reliable buyers.' '你的商业名声带来了更好的询价与更可靠的客户。'>></span><br>
-<</if>>
-<<if maplebirch.get('Finance').donations.customers.length gt 0>>
-  <span class='blue'><<lanSwitch 'Institutions you have supported may send routine purchase enquiries to a factory with the right production line.' '你资助过的机构会向具备相应生产线的工厂发出日常采购询价。'>></span><br>
-<</if>>
-<br>
 <<deadwood-reblooms-industry-result>>
 <<if _factory_state.order>>
   <<set _factory_order to _factory_state.order>>
@@ -71,7 +27,7 @@
         Late deliveries lose 5% of the price per day, up to half. Cancelling does not refund materials and costs another 10% of the contracted price.
       <<option 'CN'>>
         迟交每天扣除货款的 5%，最多扣一半。取消订单不退原料款，另付合同金额 10% 的解约费。
-    <</language>><br>
+    <</language>><br><br>
     <<socialiseicon 'ask'>><<lanLink ['Discuss cancelling this job', '商量取消这笔订单'] 'Deadwood Reblooms Factory Cancel'>><</lanLink>>
   <</deadwood-reblooms-card>>
 <<elseif maplebirch.get('Finance').company.operations.state.reservation>>
@@ -164,7 +120,7 @@
     工人把订单放在桌上。“可以停。但已经裁切的材料，供货商不会退钱。”对方等着你作决定。
 <</language>><br><br>
 <<if _factory_state.order>>
-  <<lanSwitch "Cancelling also costs 10% of the contracted price." "解约还须支付合同金额的 10%。">><br>
+  <<lanSwitch "Cancelling also costs 10% of the contracted price." "解约还须支付合同金额的 10%。">><br><br>
   <<refuseicon>><<lanLink ['Cancel the order', '取消订单'] 'Deadwood Reblooms Factory Orders'>><<set $Finance.industry.result to maplebirch.get('Finance').industry.resolve('cancel') ? 'ok' : 'failed'>><</lanLink>><br>
 <</if>>
 <<icon 'industry/orders.png'>><<lanLink ['Keep the job', '继续这笔订单'] 'Deadwood Reblooms Factory Orders'>><</lanLink>><br>

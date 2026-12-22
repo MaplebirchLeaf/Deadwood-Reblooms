@@ -1,0 +1,542 @@
+:: Deadwood Reblooms School Council Widgets [widget]
+
+<<widget 'deadwood-reblooms-school-council-study'>>
+  <<if maplebirch.get('LifeSimulation').school.councilOpen and $location is 'school' and $combat isnot 1 and !$statFreeze and $LifeSimulation.school.role isnot 'student' and $LifeSimulation.school.council.study_day isnot Time.days and [1, 2, 3, 4].includes(_args[0])>>
+    <<set $LifeSimulation.school.council.study_day to Time.days, $phase to _args[0]>>
+    <<switch $phase>>
+      <<case 1>><<scienceskill 2>>
+      <<case 2>><<mathsskill 2>>
+      <<case 3>><<englishskill 2>>
+      <<case 4>><<historyskill 2>>
+    <</switch>><<pass 15>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms School Council
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<lanSwitch 'You are in the student council room.' '你在学生会室里。'>><br>
+<<if !maplebirch.get('LifeSimulation').school.councilOpen>>
+  <<language>>
+    <<option 'EN'>>
+      The ledger has been locked away, and the chairs are stacked against the wall. The council room opens on <span class='blue'>schooldays, from 07:00 to 17:00</span>.
+    <<option 'CN'>>
+      记录簿已经锁进柜子，椅子叠在墙边。学生会室在<span class='blue'>上学日 07:00–17:00</span>开放。
+  <</language>><br><br>
+<<else>>
+  <<set _council to $LifeSimulation.school.council, _deadwood_reblooms_council_guest to maplebirch.get('LifeSimulation').school.guest>>
+  <<if Time.hour lt 9>>
+    <<language>>
+      <<option 'EN'>>
+        A student pins up the morning rota, holding spare drawing pins between their teeth. Someone has left a half-eaten slice of toast beside the register.
+      <<option 'CN'>>
+        一名学生正把晨间值勤表钉上墙，嘴里还含着几枚备用图钉。签到簿旁留着一片吃到一半的吐司。
+    <</language>>
+  <<elseif Time.hour is 12>>
+    <<language>>
+      <<option 'EN'>>
+        Bags hang from the chairs, and two students argue over whose turn it is to wash the mugs. The complaint box has acquired a fresh slip petitioning for a larger complaint box.
+      <<option 'CN'>>
+        椅背上挂着书包，两名学生正争论今天轮到谁洗杯子。申诉箱里又多了张纸条，庄重请愿换一个更大的申诉箱。
+    <</language>>
+  <<elseif Time.hour gte 15>>
+    <<language>>
+      <<option 'EN'>>
+        Chairs scrape across the floor as students collect their things. A damp cloth has been left over the sink. There is still a pile of unsigned forms on the table.
+      <<option 'CN'>>
+        学生们收拾着东西，椅子拖过地板发出声响。水槽上搭着湿抹布，桌上还有一叠没签名的表格。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        The room is quiet while lessons are on. A clock ticks above the noticeboard. Through the wall, you can hear a teacher asking the same question twice.
+      <<option 'CN'>>
+        上课时，这里很安静。公告板上方的钟滴答作响，隔着墙能听见老师把同一个问题问了两遍。
+    <</language>>
+  <</if>><br><br>
+  <<language>>
+    <<option 'EN'>>
+      Duty rotas and requests for classroom supplies cover the noticeboard above a long table. A tray marked <span class='blue'>"Council business"</span> holds the day's paperwork.
+    <<option 'CN'>>
+      长桌上方的公告板贴着值勤表和教室用品申请。标着<span class='blue'>“学生会事务”</span>的托盘里放着今天要处理的文件。
+  <</language>><br><br>
+  <<if _council.work_day gte 0 and _council.work_day lt Time.days>>
+    <<language>>
+      <<option 'EN'>>
+        <<switch _council.work>>
+          <<case 'records'>>
+            The forms you sorted have been filed. A student checks the ledger, then takes the right folder from the shelf without having to ask.
+          <<case 'mediate'>>
+            <<switch _council.work_day % 3>>
+              <<case 0>>The window-seat agreement is pinned beside the classroom rota. Both pupils have put their initials by the dates.
+              <<case 1>>The notebook is back in the tray. The missing exercises have been copied onto fresh pages, with a note from its owner confirming they are all there.
+              <<default>>A note from the lunch supervisor is clipped to your report. The queue stayed clear of the doorway. They have asked the prefects to keep checking it.
+            <</switch>>
+          <<case 'enforce'>>
+            <<switch _council.work_day % 3>>
+              <<case 0>>The teacher has signed the seating report. The window seat stays with its assigned pupil. Someone has written an objection beneath the decision.
+              <<case 1>>A receipt for the replacement notebook has been attached to your report. The borrower has underlined the price twice.
+              <<default>>The lunch supervisor has signed your list of names. Beside it lies a fresh complaint about being reported.
+            <</switch>>
+          <<case 'delegate'>>
+            The prefects you put on gate duty have returned the register. Both entrances are ticked off, with a short report beneath each name.
+        <</switch>>
+      <<option 'CN'>>
+        <<switch _council.work>>
+          <<case 'records'>>
+            你整理过的表格已经归档。一名学生查了查记录簿，直接从架上拿到了所需的文件夹，不用再问人了。
+          <<case 'mediate'>>
+            <<switch _council.work_day % 3>>
+              <<case 0>>轮换窗边座位的约定贴在教室值日表旁，两名学生都在日期旁签了名。
+              <<case 1>>那本笔记又回到了托盘里。缺掉的习题已经抄在新纸上，主人留了字条，确认一页也没少。
+              <<default>>午休值班老师的字条夹在你的报告上。队伍没再堵住门口，老师请风纪委员们继续留意。
+            <</switch>>
+          <<case 'enforce'>>
+            <<switch _council.work_day % 3>>
+              <<case 0>>老师已经在座位纠纷的报告上签了名，窗边的位置仍按座位表分配。有人在处理结果下面写了几句抗议。
+              <<case 1>>赔偿笔记本的收据附在报告后面，借笔记的人在价钱下重重画了两道线。
+              <<default>>午休值班老师已经在名单上签了名，旁边又多了一张申诉表，抱怨自己被记了过。
+            <</switch>>
+          <<case 'delegate'>>
+            你安排值勤的委员已经交回记录簿。两个入口都打了勾，每个人的名字下面还写着几句值勤记录。
+        <</switch>>
+    <</language>><br><br>
+  <</if>>
+  <<if _deadwood_reblooms_council_guest>>
+    <<npc _deadwood_reblooms_council_guest>><<person1>>
+    <<switch _deadwood_reblooms_council_guest>>
+      <<case 'Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin stops at the door with a loose exercise book. "<span class='teal'>Someone left this in the corridor.</span>" <<He>> checks the name inside before setting it on the lost-property shelf, then turns towards the door.
+          <<option 'CN'>>
+            罗宾拿着一本散开的练习册停在门口。“<span class='teal'>有人把它落在走廊了。</span>”<<He>>核对了扉页上的姓名，才放上失物架，随后转身朝门口走去。
+        <</language>>
+      <<case 'Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney checks the date on a book request against the copy <<he>> brought from the library. "<span class='teal'>If it goes in today, I can put the books aside.</span>" <<He>> clips both sheets together before leaving them on the table.
+          <<option 'CN'>>
+            悉尼拿图书馆带来的清单核对借书申请的日期。“<span class='teal'>今天交过去，我就能把书留好。</span>”<<He>>把两张纸夹在一起，留在桌上。
+        <</language>>
+      <<case 'Kylar'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar appears in the doorway and looks past the piled paperwork toward you. "<span class='teal'>Are you staying here long?</span>" <<He>> pretends to read the rota, glancing your way whenever you move.
+          <<option 'CN'>>
+            凯拉尔在门口探出头，越过成堆的文件看向你。“<span class='teal'>你会在这里待很久吗？</span>”<<He>>装作在看值勤表，你一动，<<his>>目光就跟了过来。
+        <</language>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney taps the complaint box with a knuckle. "<span class='pink'>Bet half of these are about me.</span>" <<He>> laughs, almost proud of the tithe, though <<he>> leaves the lid alone when a student at the next desk looks up.
+          <<option 'CN'>>
+            惠特尼用指节敲了敲申诉箱。“<span class='pink'>这里头起码一半是告我的。</span>”<<He>>笑了一声，倒像在清点自己的战绩，见旁边桌上的学生抬起头，才没真去掀盖子。
+        <</language>>
+    <</switch>><br><br>
+  <</if>>
+  <<if maplebirch.get('LifeSimulation').school.canPrivateMeeting>>
+    <<loveicon>><<lanLink ['Ask the visitor to stay (0:20)', '请对方留一会儿 (0:20)'] 'Deadwood Reblooms School Council Private'>><</lanLink>><br>
+    <span class='blue'><i><<lanSwitch 'The door has a lock and you are the one holding the key.' '门上有锁，钥匙在你手里。'>></i></span><br><br>
+  <</if>>
+  <<if _council.work_day isnot Time.days>>
+    <<if $LifeSimulation.school.role is 'student'>>
+      <<language>>
+        <<option 'EN'>>
+          The student behind the ledger offers you a stack of unsorted forms. "You can help with these if you've got a quarter of an hour. <span class='blue'>Anything needing a decision goes to a prefect.</span>"
+        <<option 'CN'>>
+          守着记录簿的学生递来一叠没分类的表格。“有空帮忙整理一下吧，一刻钟就好。<span class='blue'>需要作决定的，交给风纪委员。</span>”
+      <</language>><br><br>
+      <<assignmenticon>><<lanLink ['Help sort the council paperwork (0:15)', '帮学生会整理事务 (0:15)'] 'Deadwood Reblooms School Council Work'>>
+        <<if maplebirch.get('LifeSimulation').school.resolveCouncil('records')>><<status 1>><<delinquency -1>><<pass 15>><</if>>
+      <</lanLink>><<gcool>><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You unfold the complaint at the top of the tray.<br>
+        <<option 'CN'>>
+          你展开托盘最上面的申诉表。<br>
+      <</language>>
+      <<switch Time.days % 3>>
+        <<case 0>>
+          <<language>>
+            <<option 'EN'>>
+              Two pupils both claim the same seat beside a classroom window. Each swears the other moved their bag first. Their written testimonies read like rival gospels that agree on nothing except the other's guilt.
+            <<option 'CN'>>
+              两名学生都咬定教室窗边那个座位归自己，还都发誓是对方先动了自己的书包。两份书面陈述写得像两本互相判对方有罪的经书，越看越对不上。
+          <</language>>
+        <<case 1>>
+          <<language>>
+            <<option 'EN'>>
+              A borrowed notebook has been returned minus several pages. The borrower calls it an act of fate; its owner has circled every missing exercise on the complaint form like an indictment.
+            <<option 'CN'>>
+              一本借出去的笔记本还回来时少了好几页。借书的人推说是天意使然，主人却在申诉表上把缺掉的习题一一圈了出来，活像一份起诉书。
+          <</language>>
+        <<default>>
+          <<language>>
+            <<option 'EN'>>
+              The lunch queue has spilled into the corridor again. A younger pupil says someone keeps shoving them out of line, while the older ones insist they were merely holding space for friends in spirit.
+            <<option 'CN'>>
+              午餐队伍又堵到了走廊。一名低年级学生说总有人把自己挤出队，高年级的几位却一口咬定那是替朋友“精神占位”。
+          <</language>>
+      <</switch>><br><br>
+      <<socialiseicon>><<lanLink ['Hear both sides and find an agreement (0:20)', '听取双方意见并协商解决 (0:20)'] 'Deadwood Reblooms School Council Work'>><<if maplebirch.get('LifeSimulation').school.resolveCouncil('mediate')>><<pass 20>><</if>><</lanLink>><br>
+      <<icon 'school/detention-record.png'>><<lanLink ['Apply the posted rule and file a report (0:15)', '按现行规定处理并写入报告 (0:15)'] 'Deadwood Reblooms School Council Work'>><<if maplebirch.get('LifeSimulation').school.resolveCouncil('enforce')>><<pass 15>><</if>><</lanLink>><br>
+      <<if maplebirch.get('LifeSimulation').school.canDelegate>>
+        <<icon 'school/duty.png'>><<lanLink ['Arrange for other prefects to cover morning duty (0:05)', '安排其他委员接手晨间值勤 (0:05)'] 'Deadwood Reblooms School Council Work'>><<if maplebirch.get('LifeSimulation').school.resolveCouncil('delegate')>><<pass 5>><</if>><</lanLink>><br>
+        <i class='lblue'><<lanSwitch 'This uses your council work slot for today. You will not receive personal duty credit.' '这会占用今日的学生会事务机会，不计个人值勤次数。'>></i><br>
+      <</if>>
+    <</if>>
+  <<else>>
+    <span class='blue'><i><<lanSwitch "You have finished today's council work." '今天的学生会事务已经处理过了。'>></i></span><br>
+  <</if>>
+  <<if $LifeSimulation.school.role isnot 'student'>>
+    <br>
+    <<language>>
+      <<option 'EN'>>
+        A low shelf holds the council's study notes: labelled diagrams, worked sums and exercise books filled in by previous members. A cleared corner of the table gives you somewhere to use them.
+      <<option 'CN'>>
+        矮架上放着学生会的自习资料：标好的示意图、解过的算式，还有往届成员写满的练习册。桌角腾出了一小块地方，可以坐下来翻阅。
+    <</language>><br><br>
+    <<if _council.study_day isnot Time.days>>
+      <<scienceicon>><<lanLink ['Study science (0:15)', '自习科学 (0:15)'] 'Deadwood Reblooms School Council Study'>><<deadwood-reblooms-school-council-study 1>><</lanLink>><<gscience>><br>
+      <<mathicon>><<lanLink ['Study maths (0:15)', '自习数学 (0:15)'] 'Deadwood Reblooms School Council Study'>><<deadwood-reblooms-school-council-study 2>><</lanLink>><<gmaths>><br>
+      <<englishicon>><<lanLink ['Study English (0:15)', '自习语文 (0:15)'] 'Deadwood Reblooms School Council Study'>><<deadwood-reblooms-school-council-study 3>><</lanLink>><<genglish>><br>
+      <<historyicon>><<lanLink ['Study history (0:15)', '自习历史 (0:15)'] 'Deadwood Reblooms School Council Study'>><<deadwood-reblooms-school-council-study 4>><</lanLink>><<ghistory>><br>
+      <i class='lblue'><<lanSwitch 'You can use the notes once a day. This does not count as attending a lesson.' '每天可借资料自习一次，不算正式上课。'>></i><br>
+    <<else>>
+      <<lanSwitch 'You have already worked through the notes today.' '你今天已经用这些资料自习过了。'>><br>
+    <</if>>
+    <br>
+    <<language>>
+      <<option 'EN'>>
+        Two worn armchairs stand beside a kettle. Above the sink, someone has taped a single commandment: <span class='blue'>"Wash your own mug"</span>.
+      <<option 'CN'>>
+        水壶旁摆着两张旧扶手椅，水槽上方像贴戒律似的贴着一张纸条：<span class='blue'>“自己的杯子自己洗”</span>。
+    <</language>><br><br>
+    <<if _council.rest_day isnot Time.days>>
+      <<relaxicon>><<lanLink ['Take a break (0:15)', '休息一会儿 (0:15)'] 'Deadwood Reblooms School Council Rest'>>
+        <<if maplebirch.get('LifeSimulation').school.councilOpen and $location is 'school' and $combat isnot 1 and !$statFreeze and $LifeSimulation.school.role isnot 'student' and $LifeSimulation.school.council.rest_day isnot Time.days>>
+          <<set $LifeSimulation.school.council.rest_day to Time.days>><<tiredness -150>><<stress -25>><<pass 15>>
+        <</if>>
+      <</lanLink>><<ltiredness>><<lstress>><br>
+    <<else>>
+      <<lanSwitch 'You have taken your break here today. The commandment above the sink remains unfulfilled.' '你今天已经在这里休息过了。水槽上那条戒律照旧没人遵守。'>><br>
+    <</if>>
+  <</if>>
+  <br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the hallways', '返回走廊'] 'Hallways'>><</lanLink>>
+
+:: Deadwood Reblooms School Council Work
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<if $LifeSimulation.school.council.work_day is Time.days>>
+  <<switch $LifeSimulation.school.council.work>>
+    <<case 'records'>>
+      <<language>>
+        <<option 'EN'>>
+          You separate requests from complaints, copy the dates onto the ledger and find a form that had slipped between two folders. The student at the desk checks your pile before initialling it. "<span class='green'>That'll save us chasing the wrong people.</span>" Your name goes beside the completed work, where the staff will see it.
+        <<option 'CN'>>
+          你把申请和申诉分开，抄好日期，又从两个文件夹之间找出一张漏掉的表格。桌后的学生核对了你的那一叠，才签上名字。“<span class='green'>这下不用追着问错人了。</span>”你的名字写在办完的事务旁，老师翻记录时也能看见。
+      <</language>>
+    <<case 'mediate'>>
+      <<language>>
+        <<option 'EN'>>
+          You ask each pupil to explain without interrupting the other. It takes longer than reading the rule aloud, and neither gets everything they wanted. Eventually they agree on what happens next. <span class='teal'>You write down the agreement, not just their names.</span>
+        <<option 'CN'>>
+          你请双方轮流说明，不许在对方说话时插嘴。这比照着规定念一遍费时，最后也没人完全如愿，但总算对接下来怎么办达成了一致。<span class='teal'>你记下了商议的结果，不只是两个人的名字。</span>
+      <</language>><br><br>
+      <<switch Time.days % 3>>
+        <<case 0>>
+          <<language>>
+            <<option 'EN'>>
+              You suggest alternating the window seat by week. One pupil asks who gets this week; the other immediately points at the calendar. You mark both names against the dates, leaving them with less room to argue tomorrow.
+            <<option 'CN'>>
+              你提议按周轮换窗边的座位。一人立刻问这周归谁，另一人马上指向日历。你把两个人的名字写在对应日期旁，至少明天少了一件可争的事。
+          <</language>>
+        <<case 1>>
+          <<language>>
+            <<option 'EN'>>
+              The borrower agrees to copy the missing exercises before tomorrow's class. The owner insists on keeping the notebook until then. You record both promises and tell them to bring it back if the work is still missing.
+            <<option 'CN'>>
+              借笔记的人答应在明天上课前补抄缺掉的习题，主人坚持在这之前把本子留在自己手里。你记下双方的承诺，交代如果还是没补好，再来找你。
+          <</language>>
+        <<default>>
+          <<language>>
+            <<option 'EN'>>
+              You make it clear that saving a place does not mean pushing someone else out. The group agrees to join at the back next time. The younger pupil asks you to check the queue at lunch; you add it to the rota before they leave.
+            <<option 'CN'>>
+              你说明，替朋友占位不是把别人挤出去的理由。几个人答应下次从队尾排起，那名低年级学生请你们午休时去队伍旁看看。你在值勤表上添了一笔，才让他们离开。
+          <</language>>
+      <</switch>>
+    <<case 'enforce'>>
+      <<language>>
+        <<option 'EN'>>
+          You open the rulebook beside the complaint and write a spotless report for the staff. <span class='green'>The letter of the law is satisfied</span>, though one pupil folds their arms before you even finish reciting it.
+        <<option 'CN'>>
+          你把校规摊在申诉表旁，给老师写了一份滴水不漏的报告。<span class='green'>条文的体面算是保住了</span>，可你还没念完，就有学生抱起了胳膊。
+      <</language>><br><br>
+      <<switch Time.days % 3>>
+        <<case 0>>
+          <<language>>
+            <<option 'EN'>>
+              The classroom seating plan assigns the window seat to one of them. You send the other back to their appointed desk. They insist the teacher allowed a swap last week, but without a signed slip, verbal grace carries no weight here.
+            <<option 'CN'>>
+              教室座位表把窗边的位置分给了其中一人，你让另一人回到自己的原位。对方说老师上周口头准过调换，但没有白纸黑字的批条，口头宽容在这里不算数。
+          <</language>>
+        <<case 1>>
+          <<language>>
+            <<option 'EN'>>
+              The borrower must buy a new notebook and copy every missing page. They protest that you haven't even looked at how loose the binding already was. You dutifully staple their objection to the back of the report, where it changes nothing at all.
+            <<option 'CN'>>
+              借笔记的人必须赔一本新本子，并补抄缺掉的每一页。对方抗议你连原本散架的装订线都没看一眼。你尽职地把异议钉在报告背面，结果该赔的照样一分不少。
+          <</language>>
+        <<default>>
+          <<language>>
+            <<option 'EN'>>
+              You copy the named culprit onto the form and pass it to the lunch supervisor. One pupil asks why their friends' names were left off the scroll. The younger pupil stares at the floor until the righteous have gone.
+            <<option 'CN'>>
+              你把申诉里点到的名字抄上表格，转交给午休值班老师。有人问为什么同伙的名字没一起写进卷宗。那名低年级学生一直盯着地板，直到这群讲规矩的人全都离开。
+          <</language>>
+      <</switch>>
+    <<case 'delegate'>>
+      <<language>>
+        <<option 'EN'>>
+          You check the rota, divide the gate and side entrance between two other prefects, and leave space for their reports. They take the register with them. <span class='teal'>The morning duty is covered</span>, leaving you free to attend class or handle another part of the day yourself.
+        <<option 'CN'>>
+          你核对值勤表，把正门和侧门分给另外两名委员，留好填写报告的位置。两人带着记录簿出去了，<span class='teal'>今天的晨间值勤已经有人接手</span>，你可以照常去上课，或自行安排余下的时间。
+      <</language>>
+  <</switch>><<deadwood-reblooms-school-feedback>>
+<<else>>
+  <span class='blue'><<lanSwitch 'There is no completed council work to report.' '目前没有已完成的学生会事务。'>></span>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+
+:: Deadwood Reblooms School Council Rest
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<language>>
+  <<option 'EN'>>
+    You settle into the worn armchair and let the noise of the corridor stay beyond the door. A cup of hot water warms your hands. For a quarter of an hour, the loose papers on the table can wait.
+  <<option 'CN'>>
+    你坐进旧扶手椅，让走廊里的嘈杂留在门外。杯中的热水暖着双手。这一刻钟，桌上那些没理好的纸可以先放着。
+<</language>><<ltiredness>><<lstress>><br><br>
+<<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+
+:: Deadwood Reblooms School Council Study
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<switch $phase>>
+  <<case 1>>
+    <<language>>
+      <<option 'EN'>>
+        You spread a labelled diagram beside your exercise book. Several arrows have been rubbed out and redrawn. Following them back to the notes helps you spot where your own answer went wrong. You correct it before putting the sheets away.
+      <<option 'CN'>>
+        你把标好的示意图摊在练习册旁。有几根箭头擦掉重画过，沿着它们核对笔记，你找到了自己答错的地方。你改好答案，才把资料收回去。
+    <</language>><<gscience>>
+  <<case 2>>
+    <<language>>
+      <<option 'EN'>>
+        Someone has circled a sign error in the worked sums. You cover the answers and try the calculations yourself. Your first attempt ends in the same mistake. The second matches the answer written beneath it.
+      <<option 'CN'>>
+        有人在解题步骤里圈出了一个写错的符号。你遮住答案，自己试着算了一遍，第一次竟犯了同样的错。再算一次，总算和下面写的答案对上了。
+    <</language>><<gmaths>>
+  <<case 3>>
+    <<language>>
+      <<option 'EN'>>
+        An old exercise book pairs a passage with two very different interpretations. You read it again, underlining the words each answer relies on. By the time you close the book, you can explain why one has more to support it.
+      <<option 'CN'>>
+        旧练习册里，同一段课文后写着两种截然不同的解读。你重读一遍，把各自依据的词句画出来。合上本子时，你已经能说明哪一种更有根据。
+    <</language>><<genglish>>
+  <<case 4>>
+    <<language>>
+      <<option 'EN'>>
+        You compare a timeline with the account written on the next sheet. The dates fit, but the account leaves out a defeat. You add a note in your own book and check the rest against the textbook before returning the papers.
+      <<option 'CN'>>
+        你把年表和下一页的记述对照着看。日期都对得上，记述却漏掉了一次败仗。你在自己的本子里添了笔记，又拿课本核对余下的内容，才把资料放回去。
+    <</language>><<ghistory>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+
+:: Deadwood Reblooms School Council Private
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set _school to maplebirch.get('LifeSimulation').school>>
+<<set _guest to _school.guest>>
+<<set _room to $LifeSimulation.school.council>>
+<<if !_school.canPrivateMeeting or !_guest>>
+  <span class='blue'><i><<lanSwitch 'There is no chance for that just now.' '现在没有这样的机会。'>></i></span>
+<<elseif !_school.recordPrivateMeeting(_guest)>>
+  <span class='blue'><i><<lanSwitch 'The room is not yours to close today.' '今天这间屋子还轮不到你来关门。'>></i></span>
+<<else>>
+  <<run statusCheck(_guest)>>
+  <<npc _guest>><<person1>>
+  <<if _room.work_day isnot Time.days>>
+    <<language>>
+      <<option 'EN'>>
+        The tray still holds today's paperwork. You set it on the shelf, out of the way, and the room finally stops being a room you work in.
+      <<option 'CN'>>
+        托盘里还是今天那叠文件。你把它放到架子上，腾出桌面，这间屋子总算不再只是办公的地方了。
+    <</language>><br><br>
+  <</if>>
+  <<switch _guest>>
+    <<case 'Robin'>>
+      <<language>>
+        <<option 'EN'>>
+          Robin stops in the doorway with the exercise book <<he>> came to return. "<span class='teal'>You're still here,</span>" <<he>> says — and then takes in the closed door, and the desk with nothing on it, and stops mid-step.
+          <br><br>
+          <<He>> sets the book down on the nearest desk instead of on the lost-property shelf, which stands closer. "<span class='pink'>I didn't come up here for that,</span>" <<he>> says, hears how it sounds, and does not take it back.
+        <<option 'CN'>>
+          罗宾拿着要还的练习册停在门口。“<span class='teal'>你还在啊。</span>”<<he>>说着，随即看见门是关着的、桌面也是空的，脚步一下子顿在了半路。
+          <br><br>
+          <<He>>把册子放在最近的课桌上，没放失物架，尽管失物架明明更近些。“<span class='pink'>我不是来送这个的。</span>”<<he>>说完，自己也听出了话里的意思，却没有改口。
+      <</language>>
+    <<case 'Sydney'>>
+      <<language>>
+        <<option 'EN'>>
+          Sydney has the library slips in one hand and stops when <<he>> sees the door shut. "<span class='teal'>The request is dated today,</span>" <<he>> says, as though the date were the part that needed explaining.
+          <br><br>
+          Then, quieter: "<span class='pink'>The library closes at 17:00. I've been standing in this corridor for twenty minutes.</span>" <<He>> looks at the shelf where the council files go, then at you. The slips stay in <<his>> hand.
+        <<option 'CN'>>
+          悉尼一手拿着图书馆的申请单，看见门关着就停住了。“<span class='teal'>这份申请是今天的日期。</span>”<<he>>说，仿佛真正需要解释的是日期一样。
+          <br><br>
+          随后压低了声音：“<span class='pink'>图书馆 17:00 关门。我在这条走廊上站了二十分钟了。</span>”<<He>>看了看放学生会档案的架子，又看了看你。申请单还在<<his>>手里。
+      <</language>>
+    <<case 'Kylar'>>
+      <<language>>
+        <<option 'EN'>>
+          Kylar is already inside before you decide anything — slipped through the door the way <<he>> does everywhere. "<span class='teal'>Third period is maths for everyone but us,</span>" <<he>> says. "<span class='teal'>I checked.</span>"
+          <br><br>
+          <<He>> stands close enough to read your notes upside down, and keeps <<his>> hands off the desk, watching to see whether you will send <<him>> out. "<span class='pink'>The key is yours. Nobody comes in unless you say so.</span>"
+        <<option 'CN'>>
+          还没等你开口决定，凯拉尔就已经进来了，<<he>>到哪里都是这么从门缝溜进来的。“<span class='teal'>第三节大家都是数学课，除了我们两个。</span>”<<he>>说，“<span class='teal'>我查过了。</span>”
+          <br><br>
+          <<He>>站得近到能把你的笔记倒着读出来，手却一直没碰桌子，看着你会不会把<<him>>赶出去。“<span class='pink'>钥匙在你手里。你不让人进来，就没人会进来。</span>”
+      <</language>>
+    <<case 'Whitney'>>
+      <<language>>
+        <<option 'EN'>>
+          Whitney leans in the doorway for a moment, checking the corridor both ways, then shuts the door without being asked. "<span class='pink'>Half the box is my sins,</span>" <<he>> says, tapping the lid.
+          <br><br>
+          "<span class='pink'>Go on then, president. Pass judgment.</span>"
+        <<option 'CN'>>
+          惠特尼靠在门框上停了一会儿，往走廊两头各扫了一眼，没等你说就把门关上了。“<span class='pink'>这箱子里一半都是我的罪状。</span>”<<he>>敲了敲盖子说。
+          <br><br>
+          “<span class='pink'>来吧会长，给个裁决啊。</span>”
+      <</language>>
+  <</switch>>
+  <br><br>
+  <<loveicon>><<lanLink ['Let it stop being council business', '不当公事了'] 'Deadwood Reblooms School Council Private Sex'>>
+    <<set $sexstart to 1>>
+  <</lanLink>><<promiscuityLabel 2>><br>
+  <<assignmenticon>><<lanLink ['Let it stay as work for today', '今天还是当工作吧'] 'Deadwood Reblooms School Council'>>
+    <<set $LifeSimulation.school.council.private_day to Time.days>><<set $LifeSimulation.school.council.private_with to null>>
+  <</lanLink>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+
+:: Deadwood Reblooms School Council Private Sex
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set _guest to $LifeSimulation.school.council.private_with>>
+<<if !_guest>>
+  <span class='blue'><<lanSwitch 'There is nobody here.' '这里没有人。'>></span><br><br>
+  <<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+<<else>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>>
+  <<clearnpc>><<npc _guest>><<person1>>
+  <<run statusCheck(_guest)>>
+  <<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<maninit>><<set $enemytrust += 500>>
+  <<set $enemyarousalmax to 600>>
+  <<strip>><<npcexpose>>
+  <span class='lewd'><<lanSwitch 'The door has a lock and you use it. Everything else on the table can wait until after.' '门上有锁，你把它锁上了。桌上其他东西可以先放着。'>></span>
+  <br><br>
+  <<if $LifeSimulation.school.role is 'president'>>
+    <<lanSwitch 'The armchairs are worn and close together, and neither of you makes it that far once the decision is made.' '那两张旧扶手椅挨得很近，可既然已经决定了，你们谁也没走到那边去。'>>
+    <br><br>
+  <</if>>
+  <<switch _guest>>
+    <<case 'Robin'>>
+      <<lanSwitch '<span class="pink">"This isn\'t what the rota is for,"</span> Robin says, and then stops talking for a long while.' '<span class="pink">“值勤表不是干这个用的。”</span>罗宾说，之后好一阵子没再开口。'>>
+    <<case 'Sydney'>>
+      <<lanSwitch 'The library slips end up under your elbow and stay there. <span class="pink">"I\'ll enter it in the log as submitted on time,"</span> Sydney murmurs, granting <<himself>> a neat little dispensation <<he>> has clearly decided to live with.' '图书馆的申请单被压在胳膊底下，就那么放着。<span class="pink">“我会在登记簿上写它按时交上去了。”</span>悉尼低声说道，顺手给自己批了张显然打算认账的小小赦免券。'>>
+    <<case 'Kylar'>>
+      <<lanSwitch 'Kylar keeps one hand flat on the desk the whole time, as though the room might take this away if <<he>> forgets which way the door is.' '凯拉尔一只手始终平按在桌上，像是怕一忘了门在哪儿，这间屋子就会把此刻收回去。'>>
+    <<case 'Whitney'>>
+      <<lanSwitch '<span class="pink">"Took you long enough,"</span> Whitney says, and then there is no more talking out of <<him>> for a while.' '<span class="pink">“可算等到你了。”</span>惠特尼说，随后好一阵子没再出声。'>>
+  <</switch>>
+  <br><br>
+  <<promiscuityLabel 3>>
+  <br><br>
+<<elseif $combat isnot 1 or $NPCList[0]?.fullDescription isnot _guest>>
+  <<lanSwitch 'There is nothing left to continue here.' '这里已经没有可继续的事了。'>><br><br>
+  <<set $LifeSimulation.school.council.private_with to null>>
+  <<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
+  <<exit>>
+<</if>>
+<<person1>>
+<<set $enemyanger to 0>>
+<<effects>><<effectsman>><<man>><<stateman>>
+<br><br><<actionsman>>
+<<if _combatend or $consensual isnot 1>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms School Council Private Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms School Council Private Sex'>><</lanLink>></span><<nexttext>>
+<</if>>
+<</if>>
+
+:: Deadwood Reblooms School Council Private Finish
+<<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
+<<set _guest to $LifeSimulation.school.council.private_with>>
+<<if _guest and $combat is 1 and $NPCList[0]?.fullDescription is _guest>>
+  <<person1>>
+  <<if maplebirch.combat.climax>>
+    <<ejaculation>><<npcincr _guest lust -20>><<llust _guest>><<npcincr _guest love 1>><<glove _guest>>
+  <<elseif $enemyhealth lte 0>>
+    <<npcincr _guest love -1>><<llove _guest>>
+  <<else>>
+    <<npcincr _guest love 1>><<glove _guest>>
+  <</if>>
+  <<if $consensual isnot 1>>
+    <<lanSwitch 'You both step back. The paperwork is still on the shelf, and neither of you reaches for it.' '你们各自退开。文件还在架子上，谁也没去拿。'>>
+  <<else>>
+    <<switch _guest>>
+      <<case 'Robin'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin is the one who checks the corridor first, opening the door a hand's width before letting <<himself>> look relieved. "<span class='pink'>The bell goes in ten minutes,</span>" <<he>> says.
+            <br><br>
+            <<He>> picks the exercise book back up from the desk, and then does not leave, standing in the doorway with it while <<he>> works out what to say. "<span class='pink'>Same time tomorrow?</span>"
+          <<option 'CN'>>
+            是罗宾先去查看走廊的，把门开了一条缝确认过，才敢露出松了口气的样子。“<span class='pink'>还有十分钟就打铃了。</span>”<<he>>说。
+            <br><br>
+            <<He>>把桌上的练习册拿回来，却没有走，就站在门口拿着它，想了很久才开口。“<span class='pink'>明天还是这个点？</span>”
+        <</language>>
+      <<case 'Sydney'>>
+        <<language>>
+          <<option 'EN'>>
+            Sydney rescues <<his>> slips from the floor, blows the dust off them, and checks that the timestamp still looks pious enough. "<span class='teal'>It went in on time,</span>" <<he>> says again, and this time the casuistry sounds almost like a vow rather than a lie.
+          <<option 'CN'>>
+            悉尼把掉在地上的申请单捡起来，吹掉灰，确认上面的时间戳还算体面。“<span class='teal'>是按时交上去的。</span>”<<he>>又说了一遍。这一次，那套曲解条文的说辞听起来几乎像誓言，而不像谎话。
+        <</language>>
+      <<case 'Kylar'>>
+        <<language>>
+          <<option 'EN'>>
+            Kylar takes <<his>> hand off the desk only when the door is shut again. "<span class='pink'>I like this room,</span>" <<he>> says, and waits to be told whether that is allowed.
+          <<option 'CN'>>
+            直到门重新关上，凯拉尔才把手从桌上移开。“<span class='pink'>我喜欢这间屋子。</span>”<<he>>说，然后等着你告诉<<him>>这句话能不能说。
+        <</language>>
+      <<case 'Whitney'>>
+        <<language>>
+          <<option 'EN'>>
+            Whitney is already up and adjusting <<his>> collar in the noticeboard glass. "<span class='pink'>Next time, file it as a complaint,</span>" <<he>> says, and is out of the door before you can answer.
+          <<option 'CN'>>
+            惠特尼已经站起来，对着公告板玻璃整理领子。“<span class='pink'>下回记得把它记成申诉。</span>”<<he>>说，你还没来得及答话，人已经出了门。
+        <</language>>
+    <</switch>>
+  <</if>>
+  <<clotheson>><<endcombat>>
+<<else>>
+  <<lanSwitch 'The private meeting has ended.' '这次私下约见已经结束。'>>
+<</if>>
+<br><br>
+<<set $LifeSimulation.school.council.private_with to null>>
+<<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>

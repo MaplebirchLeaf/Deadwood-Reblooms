@@ -28,7 +28,7 @@
   <<language>>
     <<option 'EN'>>
       <span class='blue'>You can make one attempt this hand.</span> If caught, <span class='red'>you forfeit the chips already bet</span>.
-      <<if $Finance.casino.suspicion gte 90>><span class='red'>Marlow is watching too closely for another peek to go unnoticed.</span>
+      <<if $Finance.casino.suspicion + $_casino.peekSuspicion gte 100>><span class='red'>Marlow is watching too closely for another peek to go unnoticed.</span>
       <<elseif $Finance.casino.suspicion gte 35>><span class='purple'>Marlow is watching your hands. Another clumsy attempt could cost you the hand.</span>
       <<elseif $Finance.casino.suspicion gt 0>>Marlow looks towards you whenever the cards move.<</if>>
       <<if $Finance.casino.cheating_caught gt 0>>
@@ -36,7 +36,7 @@
       <</if>>
     <<option 'CN'>>
       <span class='blue'>这局只能尝试一次。</span>作弊被抓，<span class='red'>已下注的筹码不会退还</span>。
-      <<if $Finance.casino.suspicion gte 90>><span class='red'>马洛盯得很紧，再偷看就会被当场抓住。</span>
+      <<if $Finance.casino.suspicion + $_casino.peekSuspicion gte 100>><span class='red'>马洛盯得很紧，再偷看就会被当场抓住。</span>
       <<elseif $Finance.casino.suspicion gte 35>><span class='purple'>马洛正盯着你的手。再露出破绽，这局就要算你弃牌了。</span>
       <<elseif $Finance.casino.suspicion gt 0>>桌上的牌一动，马洛就朝你这边看。<</if>>
       <<if $Finance.casino.cheating_caught gt 0>>
@@ -45,10 +45,10 @@
   <</language>><br><br>
   <<if $_casino.canPeek>>
     <<set $skulduggerydifficulty to $_casino.trickDifficulty>>
-    <<icon 'casino/card-trick.png'>><<lanLink ['Try to glimpse a hidden hand (0:01)', '趁机偷看暗牌 (0:01)']>><<deadwood-reblooms-casino-trick 'peek'>><</lanLink>><<skulduggerydifficulty>><br>
+    <<icon 'casino/peek.png'>><<lanLink ['Try to glimpse a hidden hand (0:01)', '趁机偷看暗牌 (0:01)']>><<deadwood-reblooms-casino-trick 'peek'>><</lanLink>><<skulduggerydifficulty>><br>
   <</if>>
   <<if $_casino.canDistract>>
-    <<brothelicon>><<lanLink ['Flirt across the table (0:01)', '朝对面调情 (0:01)']>><<deadwood-reblooms-casino-trick 'distract'>><</lanLink>>
+    <<distracticon>><<lanLink ['Flirt across the table (0:01)', '朝对面调情 (0:01)']>><<deadwood-reblooms-casino-trick 'distract'>><</lanLink>>
     <<if $_casino.opponent isnot 'Marlow' and !$settings.blindStatsEnabled>>
       | <span class='lewd'><<lanSwitch 'Seduction' '诱惑'>></span>
       <<if $settings.skillCheckStyle isnot 'skillname'>>

@@ -6,6 +6,7 @@ import CompanyAvery, { type CompanyAveryState } from './Avery';
 import CompanySuite, { type CompanySuiteState } from './Suite';
 import CompanyAscension, { type CompanyAscensionState } from './Ascension';
 import Board, { type BoardState } from './Board';
+import Securities from '../Market/Securities';
 import Operations, { type OperationsState } from './Operations';
 import Industry, { type FactoryState, type Order } from '../Industry/Industry';
 
@@ -122,7 +123,7 @@ export default class Company {
     );
   }
 
-  public get quote(): { batches: number; materials: number; total: number; advance: number } {
+  public get quote() {
     const product = this.finance.industry.terms.products.find(item => item.id === 'metalwork')!;
     const policy = this.partner ? this.state.policy : 'standard';
     const boardPolicy = this.shareholders.state.policy;
@@ -135,7 +136,31 @@ export default class Company {
     // 采购政策只影响新签订单，不改已经约定的数量、货款或预付款。
     const advanceRate =
       policy === 'price' ? terms.guaranteed_advance : this.partner ? terms.partner_advance_rate + (boardPolicy === 'reserve' ? terms.governance.supply_reserve_advance : 0) : terms.advance_rate;
-    return { batches, materials: product.materials * batches, total, advance: Math.floor(total * advanceRate) };
+    return { batches, materials: product.materials * batches, total, advance: Math.floor(total * advanceRate), credit: Math.round(total * terms.credit_premium) };
+  }
+
+  public estimate(factory: FactoryState, quote: Company['quote']) {
+    const today = Math.floor(Time.days);
+    const deadline = today + terms.delivery_days;
+    const production = this.finance.industry.estimate({ ...quote, progress: 0, deadline }, factory);
+    if (!production) return;
+
+    const finish = today + production.days - 2;
+    const due = finish + terms.credit_days;
+    const credit = Industry.deliveryValue({ total: quote.credit, deadline }, finish);
+    const visit = Securities.tradingDay(due) ? due : Securities.nextTradingDay(due);
+    const daily = Industry.dailyCost(factory);
+    const plan = (day: number, total: number, advance = 0) => {
+      const cost = daily * (day - today);
+      return { day, payment: total - advance, cost, profit: total - quote.materials - cost };
+    };
+    const plans = {
+      advance: plan(finish + 2, production.total, quote.advance),
+      discount: plan(visit, Math.floor(credit * terms.settlement_rate)),
+      demand: plan(visit + terms.reminder_days, credit),
+      accountant: this.staff.accountant && this.staff.state.collection ? plan(Securities.nextTradingDay(due) + terms.reminder_days, credit) : null
+    };
+    return { finish, due, late: finish - deadline, plans };
   }
 
   public get contracts(): Contract[] {
@@ -222,7 +247,7 @@ export default class Company {
     if (!this.canOrder || !factory || typeof credit !== 'boolean') return false;
     const quote = this.quote;
     const advance = credit ? 0 : quote.advance;
-    const total = credit ? Math.round(quote.total * terms.credit_premium) : quote.total;
+    const total = credit ? quote.credit : quote.total;
     if (factory.cash + advance < quote.materials || !Number.isSafeInteger(factory.cash + advance)) return false;
     const day = Math.floor(Time.days);
     if (this.outstanding + total - advance > terms.credit_limit) return false;
@@ -264,7 +289,7 @@ export default class Company {
       } else contract.pay_day = day + 1;
       return true;
     }
-    if (contract.credit && !this.ascension.active) {
+    if (contract.credit) {
       contract.stage = 'disputed';
       return true;
     }

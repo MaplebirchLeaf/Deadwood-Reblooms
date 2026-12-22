@@ -1,0 +1,129 @@
+:: Deadwood Reblooms School Dress Code Widgets [widget]
+
+<<widget 'deadwood-reblooms-school-threshold'>>
+  <span @class="_args[0] gte _args[1] ? 'green' : 'red'"><<= _args[0]>> / <<= _args[1]>></span>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-policy-status'>>
+  <<set _deadwood_reblooms_need to maplebirch.get('LifeSimulation').school.dressCode.requirements(_args[0], _args[1])>>
+  <<if _args[1]>>
+    <<lanSwitch 'To keep the rule, you need both:' '正式推行需要双方支持。'>>
+    <br><<lanSwitch 'Student standing: ' '学生声望：'>><<deadwood-reblooms-school-threshold $LifeSimulation.school.student_support _deadwood_reblooms_need.students>>
+    <br><<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-school-threshold $LifeSimulation.school.staff_support _deadwood_reblooms_need.staff>>
+  <<else>>
+    <<if _deadwood_reblooms_need.corruption>>
+      <<lanSwitch 'School corruption: ' '校内腐化：'>><<deadwood-reblooms-school-threshold $LifeSimulation.school.corruption _deadwood_reblooms_need.corruption>> |
+      <<lanSwitch 'Town corruption: ' '城镇腐化：'>><<deadwood-reblooms-school-threshold $world_corruption_soft _deadwood_reblooms_need.corruption>><br>
+    <</if>>
+    <<lanSwitch 'Ways to secure a trial:' '试行条件，满足一项即可。'>>
+    <br><<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-school-threshold $LifeSimulation.school.staff_support _deadwood_reblooms_need.staff>> |
+        <<lanSwitch 'Leighton’s affection: ' '礼顿好感：'>><<deadwood-reblooms-school-threshold `C.npc.Leighton.love` _deadwood_reblooms_need.love>>
+    <br><<lanSwitch 'Student petition: ' '学生联署所需声望：'>><<deadwood-reblooms-school-threshold $LifeSimulation.school.student_support _deadwood_reblooms_need.students>>
+    <br><span @class="$headdrive is 1 or $headblackmailed is 1 ? 'green' : 'red'"><<lanSwitch 'Leverage over Leighton' '掌握礼顿的把柄'>></span>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Life Simulation School Board
+<<set $outside to 0, $location to 'school'>>
+<<schooleffects>><<effects>>
+<<set _deadwood_reblooms_school to $LifeSimulation.school, _deadwood_reblooms_rules to maplebirch.get('LifeSimulation').school.dressCode>>
+<h1 class='header gold bold'><<lanSwitch 'Student noticeboard' '学生事务公告栏'>></h1>
+<div class='deadwood-reblooms-card-grid'>
+  <<deadwood-reblooms-card 'Student council' '学生会'>>
+    <<lanSwitch 'School role: ' '校内身份：'>>
+    <<if _deadwood_reblooms_school.role is 'student'>>
+      <<lanSwitch 'Student' '学生'>>
+    <<else>>
+      <span class='green'><<print maplebirch.t('deadwood-reblooms:LifeSimulation:school:trait:' + _deadwood_reblooms_school.role + ':name')>></span>
+    <</if>>
+    <<if _deadwood_reblooms_school.role is 'president'>>
+      <br><<lanSwitch 'Duties completed: ' '已完成值勤：'>><span class='teal'><<= _deadwood_reblooms_school.duties.completed>></span>
+    <</if>>
+    <br><<lanSwitch 'Student standing: ' '学生声望：'>><<deadwood-reblooms-school-standing _deadwood_reblooms_school.student_support>>
+    <br><<lanSwitch 'Staff trust: ' '教职工信任：'>><<deadwood-reblooms-school-standing _deadwood_reblooms_school.staff_support>>
+    <br><<lanSwitch 'School corruption: ' '校内腐化：'>><<deadwood-reblooms-school-standing _deadwood_reblooms_school.corruption true>>
+    <<if _deadwood_reblooms_school.attendance_exempt>>
+      <br><span class='green'><<lanSwitch 'Excused from classes.' '已获准免听。'>></span>
+    <</if>>
+    <<if maplebirch.get('LifeSimulation').school.locker.occupied>>
+      <br><<lanSwitch 'Your clothes are in your locker.' '衣物已存入储物柜。'>>
+    <</if>>
+    <<if _deadwood_reblooms_school.role is 'student'>>
+      <br><br><<lanSwitch 'To apply for prefect, keep delinquency below 10 and raise your school status to 160. Speak to Leighton in the office.' '校内地位达到 160、违纪低于 10 后，可以去校长办公室申请担任风纪委员。'>>
+    <<elseif _deadwood_reblooms_school.role is 'prefect'>>
+      <br><br><<deadwood-reblooms-school-next-step>>
+    <</if>>
+  <</deadwood-reblooms-card>>
+  <<deadwood-reblooms-card 'Dress code' '着装规范'>>
+    <<lanSwitch 'In force: ' '现行校规：'>><span class='blue'><<print maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _deadwood_reblooms_school.dress.active)>></span><<deadwood-reblooms-school-feedback>><br>
+    <<if _deadwood_reblooms_school.dress.active is 'nudeDay'>>
+      <<lanSwitch 'This rule applies on Fridays.' '这条校规只在周五生效。'>><br>
+    <</if>>
+    <<if _deadwood_reblooms_school.role is 'president'>>
+      <<deadwood-reblooms-school-next-step>>
+      <<if _deadwood_reblooms_school.dress.trial_until>>
+        <<deadwood-reblooms-school-policy-status _deadwood_reblooms_school.dress.active true>>
+      <<elseif _deadwood_reblooms_rules.next>>
+        <<deadwood-reblooms-school-policy-status _deadwood_reblooms_rules.next>>
+      <</if>>
+    <</if>>
+  <</deadwood-reblooms-card>>
+</div>
+<<if _deadwood_reblooms_rules.choices.length>>
+  <<lanSwitch 'Reinstate an approved rule' '恢复已通过的校规'>><br><br>
+  <<for _deadwood_reblooms_rule range _deadwood_reblooms_rules.choices>>
+    <<capture _deadwood_reblooms_rule>>
+      <<assignmenticon>><<lanLink `maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + _deadwood_reblooms_rule)` 'Deadwood Reblooms Life Simulation School Board'>><<run _deadwood_reblooms_rules.select(_deadwood_reblooms_rule)>><</lanLink>><br>
+    <</capture>>
+  <</for>>
+  <br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the hallways', '返回走廊'] 'Hallways'>><</lanLink>>
+
+:: Deadwood Reblooms Life Simulation Dress Approval
+<<set $outside to 0, $location to 'school'>>
+<<effects>><<npc Leighton>><<person1>>
+<<set _deadwood_reblooms_rules to maplebirch.get('LifeSimulation').school.dressCode, _deadwood_reblooms_routes to _deadwood_reblooms_rules.routes>>
+<<if $LifeSimulation.school.dress.proposal>>
+  <<lanSwitch '“A week,” Leighton says. “If the staff and students can live with it, we’ll keep it. Whose backing have you got?”' '礼顿问道：“谁肯替你说话？我可以给你一星期。到时候老师和学生都点头，这条就定下来。”'>><br><br>
+  <<deadwood-reblooms-card `maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + $LifeSimulation.school.dress.proposal)`>>
+    <<deadwood-reblooms-school-policy-status $LifeSimulation.school.dress.proposal>>
+  <</deadwood-reblooms-card>>
+  <<if _deadwood_reblooms_routes.includes('formal')>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Cite staff support', '请教职工出面'] 'Deadwood Reblooms Life Simulation School Board'>><<run _deadwood_reblooms_rules.approve('formal')>><</lanLink>><br>
+  <</if>>
+  <<if _deadwood_reblooms_routes.includes('petition')>>
+    <<icon 'school/student-petition.png'>><<lanLink ['Hand over the petition', '递交学生联署'] 'Deadwood Reblooms Life Simulation School Board'>><<run _deadwood_reblooms_rules.approve('petition')>><</lanLink>><br>
+  <</if>>
+  <<if _deadwood_reblooms_routes.includes('pressure')>>
+    <<crimeicon>><<lanLink ['Blackmail Leighton', '要挟礼顿'] 'Deadwood Reblooms Life Simulation School Board'>><<run _deadwood_reblooms_rules.approve('pressure')>><</lanLink>><br>
+  <</if>>
+  <<refuseicon>><<lanLink ['Withdraw the proposal', '撤回提案'] "Head's Office">><<set $LifeSimulation.school.dress.proposal to null>><</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the office', '返回校长办公室'] "Head's Office">><</lanLink>>
+
+:: Deadwood Reblooms Life Simulation Dress Review
+<<set $outside to 0, $location to 'school'>>
+<<effects>><<npc Leighton>><<person1>>
+<<set _deadwood_reblooms_rules to maplebirch.get('LifeSimulation').school.dressCode>>
+<<if _deadwood_reblooms_rules.canReview>>
+  <span class='gold'><<= maplebirch.t('deadwood-reblooms:LifeSimulation:school:policy:' + $LifeSimulation.school.dress.active)>></span><br>
+  <<if _deadwood_reblooms_rules.canKeep>>
+    <<if $LifeSimulation.school.dress.active is 'mandatoryNudity'>>
+      <<lanSwitch '“I used to send students home for forgetting their ties,” Leighton says. “I suppose we can strike that one out.”' '“以前学生忘了打领带，我就让他们回家去拿。”礼顿说，“看来这条也能划掉了。”'>>
+    <<else>>
+      <<lanSwitch '“A week and hardly a complaint. Shall we make it permanent?”' '“一星期过去了，没几个人来找我抱怨。就这么定了？”'>>
+    <</if>><br><br>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Make the rule permanent', '正式推行'] 'Deadwood Reblooms Life Simulation School Board'>>
+      <<run _deadwood_reblooms_rules.review(true)>>
+      <<if $LifeSimulation.school.dress.highest is 'mandatoryNudity'>><<earnFeat 'Deadwood Reblooms Naked School'>><</if>>
+    <</lanLink>><br>
+  <<else>>
+    <<lanSwitch '“Settle the complaints first. Otherwise we go back to the old rule.”' '“先去把反对的人说服。办不到，就恢复原来的规定。”'>><br><br>
+    <<deadwood-reblooms-card 'Review' '校规复核'>>
+      <<deadwood-reblooms-school-policy-status $LifeSimulation.school.dress.active true>>
+    <</deadwood-reblooms-card>>
+  <</if>>
+  <<refuseicon>><<lanLink ['Revoke the rule', '撤销校规'] 'Deadwood Reblooms Life Simulation School Board'>><<run _deadwood_reblooms_rules.review(false)>><</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the office', '返回校长办公室'] "Head's Office">><</lanLink>>

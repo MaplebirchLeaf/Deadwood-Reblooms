@@ -4,7 +4,6 @@
 <<widget 'deadwood-reblooms-company-journal'>>
   <<if $Finance.company.name>>
     <li>
-      <b><<= $Finance.company.name>></b> ·
       <<if $Finance.company.office>>
         <<lanSwitch 'Office rent: ' '办公室周租：'>><<deadwood-reblooms-finance-money `maplebirch.get('Finance').company.terms.weekly_rent`>>
         · <<deadwood-reblooms-finance-date $Finance.company.rent_day>>
@@ -76,22 +75,55 @@
 <!-- 飞升仪式 -->
   <<deadwood-reblooms-ascension-header>>
   <<if _ascension_state.recognized>>
-    <li><<lanSwitch 'They called you the Night Raven. The fourth seat is yours.' '他们称你为夜渡鸦。第四席归你了。'>><<if !_ascension_state.jordan_told>> <<lanSwitch 'You could tell Jordan.' '你可以向约旦坦白。'>><</if>></li>
-  <<elseif !_ascension_state.ascended and !$avery_fate and _ascension_state.clues.length>>
-    <li><<if _ascension.informed>><<lanSwitch 'The deliveries, the payments and the guests all lead to the same floor on Elk Street.' '货往哪送，钱由谁付，客人在哪儿下电梯。线索都指向麋鹿街同一层楼。'>><<else>><<lanSwitch 'There’s more to the business on Elk Street than meets the eye.' '麋鹿街那桩生意似乎还有隐情。'>><</if>></li>
+    <li><<lanSwitch 'You joined the Children of Auriga. They call you the Night Raven.' '你加入了奥利加之子。他们称你为夜渡鸦。'>></li>
+    <<if _ascension.missing.length and _journal_company.office>>
+      <li><<lanSwitch 'You have access to the old delivery records in your office.' '你现在能在自己的办公室查阅当年的送货记录了。'>></li>
+    <</if>>
+  <<elseif !_ascension_state.ascended and !$avery_fate and (_ascension_state.clues.length or _journal_company.avery.invited)>>
+    <li>
+      <<if !_ascension.missing.length>>
+        <<lanSwitch 'You’ve pieced together how Avery, Harper and Remy do business.' '你弄清了艾弗里、哈珀和雷米之间的生意往来。'>>
+      <<else>>
+        <<if _journal_company.avery.invited>>
+          <<if _ascension.missing.includes('road')>><<lanSwitch 'Where do the lorries go when they leave Remy’s estate?' '雷米庄园的货车开去了哪里？'>>
+          <<elseif _ascension.missing.includes('paper')>><<lanSwitch 'The papers named the sponsors of the skylight.' '报纸上登过出资修建天窗的单位。'>>
+          <<else>><<lanSwitch 'The lift attendant banks at the financial centre.' '电梯工在金融中心领工资。'>><</if>>
+        <<else>>
+        <<switch _ascension_state.clues.at(-1)>>
+          <<case 'bank'>><<lanSwitch 'Once a month the lift attendant earns a night’s wages for a single trip.' '每月有一晚，电梯工只跑一趟就能领整晚的工钱。'>>
+          <<case 'salon'>><<lanSwitch 'The regulars at the tables keep a seat for the hound.' '牌桌上的熟客总给猎犬留个位子。'>>
+          <<case 'freight'>><<lanSwitch 'The empty crates went straight to the top floor.' '空货箱全送上了顶楼。'>>
+          <<case 'driver'>><<lanSwitch 'The driver at the loading bay wore an antler pin.' '来厂里寄存货箱的司机戴着一枚鹿角领针。'>>
+          <<case 'road'>><<lanSwitch 'The night lorries from Remy’s estate all turn down Elk Street.' '雷米庄园的夜班车全都拐进了麋鹿街。'>>
+          <<case 'bailey'>><<lanSwitch 'Bailey asked Remy to cross a name off once the money came through.' '贝利收了钱，叫雷米划掉一个名字。'>>
+          <<case 'incense'>><<lanSwitch 'Harper ordered an aphrodisiac to burn as incense.' '哈珀订了一批催情剂，要当熏香烧。'>>
+          <<case 'equipment'>><<lanSwitch 'Remy paid for the machines. The hospital supplied the tubing.' '雷米出钱买机器，医院提供管子。'>>
+          <<case 'paper'>><<lanSwitch 'The estate and the hospital paid for the skylight. Neither rents a room in the skyscraper.' '庄园和医院出钱装了天窗，却都没在楼里租房。'>>
+        <</switch>>
+        <</if>>
+      <</if>>
+    </li>
   <</if>>
   <<if $avery_mansion and $avery_tower and !$avery_fate>>
-    <<set _deadwood_reblooms_shares to maplebirch.get('Finance').company.shareholders, _deadwood_reblooms_stage to _deadwood_reblooms_shares.towerStage>>
+    <<set _deadwood_reblooms_shares to maplebirch.get('Finance').company.shareholders, _deadwood_reblooms_stage to _deadwood_reblooms_shares.towerStage, _deadwood_reblooms_debt to _deadwood_reblooms_shares.outstanding>>
     <<if _deadwood_reblooms_stage and !_deadwood_reblooms_shares.state.funded_stages.includes(_deadwood_reblooms_stage.stage)>>
-      <li><<lanSwitch 'Fund the tower before progress reaches ' '在高塔进度达到 '>><<= _deadwood_reblooms_stage.limit>>%<<lanSwitch '. AVY needs ' ' 前拨款。艾弗里公司还差 '>><<printmoney `Math.max(0, _deadwood_reblooms_stage.budget - _deadwood_reblooms_shares.state.treasury)`>><<lanSwitch '. Subscribe to new shares or retain profits.' '。可认购新股或留存利润。'>></li>
+      <li><<lanSwitch 'Fund the skyscraper before construction reaches ' '在摩天大楼施工进度达到 '>><<= _deadwood_reblooms_stage.limit>>%<<lanSwitch '. ' ' 前拨款。'>>
+        <<if _deadwood_reblooms_shares.state.treasury lt _deadwood_reblooms_stage.budget>>
+          <<lanSwitch 'Avery’s company needs another ' '艾弗里的公司还差 '>><<printmoney `_deadwood_reblooms_stage.budget - _deadwood_reblooms_shares.state.treasury`>><<lanSwitch '. Subscribe to new shares or retain profits.' '。可认购新股或留存利润。'>>
+        <<elseif _deadwood_reblooms_shares.director or _deadwood_reblooms_shares.controller>>
+          <<lanSwitch 'The money is there. Approve the payment at shareholder reception.' '资金已备齐。去股东接待处签署拨款。'>>
+        <<else>>
+          <<lanSwitch 'Only a director or the controlling shareholder can approve payment.' '只有董事或控股股东能签署拨款。'>>
+        <</if>>
+      </li>
+    <</if>>
+    <<if _deadwood_reblooms_debt>>
+      <li><<lanSwitch 'A lender covered one stage of the skyscraper. Pay them back at the shareholder reception desk. You owe ' '有人替你垫了一期摩天大楼的工程款。去股东接待处还清需付 '>><<printmoney _deadwood_reblooms_debt.price>><<lanSwitch ', including the fee.' '，含手续费。'>></li>
     <</if>>
   <</if>>
   <<if !$avery_fate and $Finance.company.avery.invited and $avery_tower and !_ascension_state.ascended and _ascension_state.prepared_day lt 0>>
-    <<set $_shares to maplebirch.get('Finance').company.shareholders>>
-    <<if $_shares.terms.tower_stages.some(stage => !$_shares.state.funded_stages.includes(stage.stage) && (stage.stage < $avery_tower.stage || (stage.stage === $avery_tower.stage && $avery_tower.progress >= stage.limit)))>>
-      <li><<lanSwitch 'You missed a round of funding. Avery can still take you upstairs, but you won’t get a seat of your own.' '你错过了一轮出资。艾弗里还能带你上楼，可那里不会有你的席位。'>></li>
-    <<elseif !_ascension.backing>>
-      <li><<lanSwitch 'To claim a seat you need the chief executive’s job, three working factories, control of Avery’s company and a stake in every stage of construction.' '想在顶楼占一席，得当上首席执行官，让三家工厂开工，控股艾弗里的公司，并参与高塔每一期建设。'>></li>
+    <<if !_ascension.backing>>
+      <li><<lanSwitch 'Before Avery will hear you out, you need to run your own company as chief executive, keep three factories open, control Avery’s company and fund all three stages of the skyscraper.' '要让艾弗里听你开口，得当上首席执行官，让三家工厂开工，控股艾弗里的公司，还得出齐摩天大楼三期的工程款。'>></li>
     <</if>>
   <<elseif !_ascension_state.ascended and _ascension_state.prepared_day gte 0 and !$avery_fate>>
     <li>
@@ -100,7 +132,7 @@
       <<elseif _ascension_state.prepared_day is Math.floor(Time.days)>>
         <<lanSwitch 'Avery needs a day to reach Harper.' '艾弗里要一天时间去找哈珀。'>>
       <<else>>
-        <<lanSwitch 'At the blood moon gathering, ask Harper for an answer before taking the lift. Keep your willpower at 75% or higher.' '血月聚会那晚，进电梯前问哈珀有何答复。意志要保持在 75% 以上。'>>
+        <<lanSwitch 'At the blood moon gathering, press Harper for an answer before taking the lift. Keep your willpower at 75% or higher.' '血月聚会那晚，进电梯前追问哈珀是否同意。意志要保持在 75% 以上。'>>
       <</if>>
     </li>
   <</if>>
@@ -116,27 +148,18 @@
           <<if $avery_mansion>>in the mansion garage<<else>>on Domus Street<</if>>. Wear something formal.
         <<option 'CN'>>
           请在<<ampm 20 00>>到<<ampm 21 00>>之间，
-          <<if $avery_mansion>>到宅邸的车库<<else>>到宅邸街<</if>>见艾弗里。穿正式些。
+          <<if $avery_mansion>>到庄园的车库<<else>>到宅邸街<</if>>见艾弗里。穿正式些。
       <</language>>
     </li>
   <<elseif _avery_notes.date_state is 'cancelled' and _avery_notes.date_day gte Math.floor(Time.days)>>
     <li><<lanSwitch 'The booking made through the office wasn’t confirmed, so your previous arrangement with Avery still stands.' '接待处帮你约的这趟没能定下来，还是照你和艾弗里原来的安排走。'>></li>
   <</if>>
   <<if !$avery_fate and !_avery_notes.dream_seen and (_avery_notes.papers_read or _avery_notes.site_visited)>>
-    <<if _avery_notes.decision is 'leave'>>
-      <li>
-        <<language>>
-          <<option 'EN'>>
-            You left before going upstairs. Avery said you would discuss it later. The ceremony has not taken place.
-          <<option 'CN'>>
-            你在上楼前离开了。艾弗里说，这件事以后再谈。仪式还没有举行。
-        <</language>>
-      </li>
-    <<elseif _avery_notes.invited>>
+    <<if _avery_notes.invited>>
       <<if _ascension_state.prepared_day lt 0 and _ascension.backing>>
         <li><<lanSwitch 'Ask Avery at the shareholder reception desk for a place in the ceremony. Allow at least a day before the gathering.' '去股东接待处找艾弗里，要求参加仪式。至少要比聚会早一天。'>></li>
       <</if>>
-      <li><<lanSwitch 'Meet Avery at the mansion on the blood moon.' '血月那天，去宅邸找艾弗里。'>></li>
+      <li><<lanSwitch 'Meet Avery at the mansion on the blood moon.' '血月那天，去庄园找艾弗里。'>></li>
     <<else>>
       <<if !_avery_notes.papers_read>>
         <li><<lanSwitch 'The construction and opening files can be reviewed through the shareholder reception desk.' '可以去股东接待处看看施工和开幕的安排。'>></li>

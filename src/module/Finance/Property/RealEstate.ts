@@ -270,8 +270,7 @@ class RealEstate {
   public pairEligible(names: readonly string[], place: IntimacyPlace = 'bedroom'): boolean {
     const pair = [...names].sort();
     if (pair.length !== 2 || pair[0] === pair[1]) return false;
-    if (this.residents.refusal(pair)) return false;
-    if (!['Robin:Sydney'].some(entry => entry === pair.join(':'))) return false;
+    if (pair.join(':') !== 'Robin:Sydney' || this.residents.refusal(pair, this.current?.id)) return false;
     return pair.every(name => this.canIntimate(name, this.current?.id, place));
   }
 

@@ -63,6 +63,7 @@
       <span><<lanSwitch 'Account tier' '账户等级'>></span>
       <span>
         <<switch $Finance.bank.account_tier>>
+          <<case 'private'>><i class='gold'><<lanSwitch 'Elite' '至臻'>></i>
           <<case 'premier'>><i class='green'><<lanSwitch 'Premier' '尊享'>></i>
           <<case 'preferred'>><i class='lblue'><<lanSwitch 'Preferred' '优选'>></i>
           <<default>><i class='white'><<lanSwitch 'Current' '普通'>></i>
@@ -266,20 +267,23 @@
   <</if>>
 <</widget>>
 
-<!-- 银行、证券和保险使用相同营业时段。 -->
+<<widget 'deadwood-reblooms-finance-cash-access'>>
+  <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
+<</widget>>
 <<widget 'deadwood-reblooms-finance-navigation'>>
-  <<if maplebirch.get('Finance').open>>
+  <<if maplebirch.get('Finance').bank.accessible>>
     <<icon 'finance/bank-counter.png'>><<lanLink ["Banking", "银行业务"] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
+  <<else>>
+    <span class='blue'><<lanSwitch 'The counters are closed. They open weekdays from 9 am to 5 pm.' '柜台已关闭，营业时间为周一至周五 09:00 至 17:00。'>></span><br><br>
+  <</if>>
+  <<if maplebirch.get('Finance').open>>
     <<icon 'finance/securities-desk.png'>><<lanLink ["Securities trading", "证券交易"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
     <<icon 'finance/insurance-desk.png'>><<lanLink ['Insurance', '保险服务'] 'Deadwood Reblooms Insurance Office'>><</lanLink>><br>
-  <<else>>
-    <span class='blue'><<lanSwitch 'Banking, securities trading and insurance are closed for now.' '银行、证券和保险业务暂不办理。'>></span><br>
   <</if>>
-  <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
+  <<deadwood-reblooms-finance-cash-access>>
   <<icon 'property/estate-agency.png'>><<lanLink ["Estate agency", "房产中介"] 'Deadwood Reblooms Property Office'>><</lanLink>><br>
 <</widget>>
 
-<!-- 非营业时间：柜台关闭，只保留全天开放的 ATM。 -->
 <<widget 'deadwood-reblooms-finance-counter-closed'>>
   <<if Time.isWeekEnd()>>
     <<lanSwitch 'The blinds are down. The ATM beside the entrance is still on.' '柜台拉着百叶帘。门口的自助取款机还亮着。'>>
@@ -289,16 +293,13 @@
     <<lanSwitch 'The banking windows have shut for the day.' '银行柜台今天已经关门了。'>>
   <</if>><br><br>
   <span class='blue'><<lanSwitch 'The counters open from 9:00 to 17:00, Monday to Friday.' '柜台营业时间为周一至周五 09:00–17:00。'>></span><br><br>
-  <<icon 'finance/atm.png'>><<lanLink ["ATM", "自助取款机"] 'Deadwood Reblooms Financial Centre ATM'>><</lanLink>><br>
+  <<deadwood-reblooms-finance-cash-access>>
 <</widget>>
 
 :: Deadwood Reblooms Financial Centre
 <<set $outside to 0>>
 <<set $location to 'financial_centre'>>
 <<effects>>
-<<if !maplebirch.get('Finance').open>>
-  <<lanSwitch 'The counters are closed. The ATM is still working.' '柜台没开，自助取款机还能用。'>><br><br>
-<</if>>
 <<deadwood-reblooms-finance-navigation>>
 <br>
 <<deadwood-reblooms-adrian-break-link>>

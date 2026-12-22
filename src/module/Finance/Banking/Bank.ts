@@ -12,6 +12,11 @@ export default class Bank {
     this.credit = new Credit(finance);
   }
 
+  public get accessible(): boolean {
+    const { bank } = V.Finance;
+    return this.finance.open || (bank.opened && bank.account_tier === 'private');
+  }
+
   public get limits(): { credit: number; loan: number; atm: number } {
     const tier = terms.account_tiers[V.Finance.bank.account_tier] ?? terms.account_tiers.current;
     return {
@@ -89,7 +94,7 @@ export default class Bank {
     const cleanRecord = bank.credit_missed_payments === 0 && bank.loan_missed_payments === 0 && recoveryDebt === 0;
     if (!Object.hasOwn(terms.account_tiers, bank.account_tier)) bank.account_tier = 'current';
     if (cleanRecord) {
-      for (const id of ['preferred', 'premier'] as const) {
+      for (const id of ['preferred', 'premier', 'private'] as const) {
         const tier = terms.account_tiers[id];
         if (tier.days > terms.account_tiers[bank.account_tier].days && age >= tier.days && bank.peak_balance >= tier.balance * 100) bank.account_tier = id;
       }

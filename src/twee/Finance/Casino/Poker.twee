@@ -20,7 +20,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-poker-log'>>
-  <<set $_poker_log_game to _args[0] is 'pub' ? maplebirch.get('StreetLife').smugglerPub.cards.holdem : _args[0] is 'private' ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : _args[0] is 'holdem' ? maplebirch.get('Finance').casino.holdem : maplebirch.get('Finance').casino.threeCard>>
+  <<set $_poker_log_game to _args[0] is 'pub' ? maplebirch.get('StreetLife')?.smugglerPub?.cards?.holdem : _args[0] is 'private' ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : _args[0] is 'holdem' ? maplebirch.get('Finance').casino.holdem : maplebirch.get('Finance').casino.threeCard>>
+  <<if !$_poker_log_game>><<exit>><</if>>
   <div class='poker-log' role='log'>
     <<for $_poker_entry range $_poker_log_game.state.log.slice(-6)>>
       <p><<deadwood-reblooms-poker-name `$_poker_log_game.state.seats[$_poker_entry.seat].name`>>
@@ -47,7 +48,9 @@
   <<set $_holdem_hand_names to [['High card', '高牌'], ['One pair', '一对'], ['Two pair', '两对'], ['Three of a kind', '三条'], ['Straight', '顺子'], ['Flush', '同花'], ['Full house', '葫芦'], ['Four of a kind', '四条'], ['Straight flush', '同花顺']]>>
   <<set $_holdem_private to _args[0] is 'private'>>
   <<set $_holdem_pub to _args[0] is 'pub'>>
-  <<set $_holdem to $_holdem_pub ? maplebirch.get('StreetLife').smugglerPub.cards.holdem : $_holdem_private ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : maplebirch.get('Finance').casino.holdem>><<set $_holdem_state to $_holdem.state>>
+  <<set $_holdem to $_holdem_pub ? maplebirch.get('StreetLife')?.smugglerPub?.cards?.holdem : $_holdem_private ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : maplebirch.get('Finance').casino.holdem>>
+  <<if !$_holdem>><<exit>><</if>>
+  <<set $_holdem_state to $_holdem.state>>
   <<set $_holdem_watching to $_holdem.watching>>
   <p><<lanSwitch 'Seats: ' '本桌人数：'>><<= $_holdem.tableSize>><<if $_holdem_private>> · <<lanSwitch 'Hands: ' '已打局数：'>><<= $_holdem.session.hands>>/1<</if>></p>
   <div class='poker-table'>

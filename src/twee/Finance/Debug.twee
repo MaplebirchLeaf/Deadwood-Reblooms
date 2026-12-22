@@ -5,7 +5,10 @@
   <<deadwood-reblooms-debug-end-scene>>
   <<set _deadwood_reblooms_debug_target to maplebirch.get('Finance').debug.start(_args[0])>>
   <<if _deadwood_reblooms_debug_target>>
-    <<if _args[0].startsWith('company-')>>
+    <<if _args[0] is 'ritual'>>
+      <<initnpc "Gwylan">>
+      <<npc Avery 1>><<npc Remy 2>><<npc Harper 3>><<npc Quinn 4>><<generate5>><<generate6>><<person1>>
+    <<elseif _args[0].startsWith('company-')>>
       <<for $_role range maplebirch.get('Finance').company.staff.roles>>
         <<set $_key to 'deadwood_reblooms_company_' + $_role>>
         <<if !$per_npc[$_key]>>
@@ -17,6 +20,10 @@
   <<else>>
     <<run updateMoment()>><<run maplebirch.SugarCube.Engine.show()>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-ritual-exit'>>
+  <<endevent>><<getouticon>><<lanLink ['Finish the test', '结束测试'] 'Bedroom'>><</lanLink>>
 <</widget>>
 
 <<widget 'title-deadwood-reblooms-finance-journal'>>
@@ -39,9 +46,11 @@
 <<if maplebirch.get('Finance').donations.testing>>
   <<if $Finance.donations.total.school>>
     <<deadwood-reblooms-school-donation-classroom>>
-    <<if $Finance.donations.school.classroom>><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><</if>>
+    <<if $Finance.donations.school.classroom>><<icon 'library.png'>><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><br><</if>>
   <<elseif $Finance.donations.total.hospital>>
     <<deadwood-reblooms-hospital-monitor>>
+  <<elseif $Finance.donations.total.temple>>
+    <<deadwood-reblooms-temple-service>>
   <<else>>
     <<deadwood-reblooms-orphanage-towels>>
   <</if>>
@@ -56,7 +65,6 @@
 
 :: Deadwood Reblooms Donation Shift
 <<if maplebirch.get('Finance').donations.testing>>
-  <<set $Finance.donations.aid.temple.service_day to Math.floor(Time.days) - 1>>
-  <<npc River>><<person1>><<deadwood-reblooms-temple-shift>>
+  <<deadwood-reblooms-temple-shift>>
 <</if>>
 <<deadwood-reblooms-donation-end>>

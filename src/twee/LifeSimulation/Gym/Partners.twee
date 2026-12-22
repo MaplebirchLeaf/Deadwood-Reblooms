@@ -1,0 +1,92 @@
+:: Deadwood Reblooms Gym Partner Widgets [widget]
+
+<<widget 'deadwood-reblooms-gym-partner'>>
+  <<set _deadwood_reblooms_partners to maplebirch.get('LifeSimulation').gym.partners>>
+  <<set _deadwood_reblooms_visitors to maplebirch.get('LifeSimulation').testing ? ['Whitney', 'Mason', 'Robin'] : [_deadwood_reblooms_partners.find()]>>
+  <<set _deadwood_reblooms_start to Time.date.timeStamp>>
+  <<for _deadwood_reblooms_partner range _deadwood_reblooms_visitors>>
+    <<if !_deadwood_reblooms_partner>><<exit>><</if>>
+    <<switch _deadwood_reblooms_partner>>
+      <<case 'Whitney'>>
+        <<lanSwitch 'Whitney cuts in front of you on the track. “See that line? Loser carries both bags.”' '惠特尼抄近路挡在你前面。“瞧见那条线没？谁最后到，谁给对方拎包。”'>>
+        <<set _deadwood_reblooms_choices to [['Race Whitney', '和惠特尼赛跑'], ['Stretch with Whitney', '和惠特尼一起拉伸']]>>
+      <<case 'Mason'>>
+        <<lanSwitch 'Mason is jogging round the track. “Come along if you like. Just don’t expect me to keep count. Last time I ran an extra mile.”' '梅森正在绕场慢跑。“想跑就一起吧。可别指望我数圈，上回我多跑了一英里。”'>>
+        <<set _deadwood_reblooms_choices to [['Run with Mason', '陪梅森跑步'], ['Ask Mason to check your stretches', '请梅森帮你纠正拉伸动作']]>>
+      <<case 'Robin'>>
+        <<if C.npc.Robin.trauma gte 40>>
+          <<lanSwitch 'Robin is waiting for the others to leave the weights alone. “Would you mind staying with me?”' '罗宾等着哑铃架旁的人走开。“你能陪我一会儿吗？”'>>
+        <<elseif C.npc.Robin.dom gte 30>>
+          <<lanSwitch 'Robin waves you over. “I’ll count yours if you count mine. No cheating.”' '罗宾招手叫你过去。“你帮我数，我帮你数。谁也不许耍赖。”'>>
+        <<else>>
+          <<lanSwitch 'Robin puts down a pair of dumbbells. “Does it count as one if I only get halfway up?”' '罗宾放下哑铃。“只举到一半也算一下吗？”'>>
+        <</if>>
+        <<set _deadwood_reblooms_choices to [['Lift with Robin', '和罗宾一起练哑铃'], ['Stretch with Robin', '和罗宾一起做拉伸']]>>
+    <</switch>><br><br>
+    <<for _deadwood_reblooms_stretch, _deadwood_reblooms_choice range _deadwood_reblooms_choices>>
+      <<capture _deadwood_reblooms_partner _deadwood_reblooms_stretch _deadwood_reblooms_start>>
+        <<exerciseicon>><<lanLink _deadwood_reblooms_choice>>
+          <<set _deadwood_reblooms_partners to maplebirch.get('LifeSimulation').gym.partners>>
+          <<set _deadwood_reblooms_test to maplebirch.get('LifeSimulation').testing>>
+          <<if $passage is 'Deadwood Reblooms Life Simulation Gym Floor' and maplebirch.passage.title is $passage
+              and Time.date.timeStamp is _deadwood_reblooms_start and (_deadwood_reblooms_test or _deadwood_reblooms_partners.find() is _deadwood_reblooms_partner)>>
+            <<if !_deadwood_reblooms_test>><<pass _deadwood_reblooms_partners.minutes>><</if>>
+            <<if _deadwood_reblooms_test or ($passage is 'Deadwood Reblooms Life Simulation Gym Floor' and _deadwood_reblooms_partners.train(_deadwood_reblooms_partner, _deadwood_reblooms_start, !!_deadwood_reblooms_stretch))>>
+              <<set $phase to _deadwood_reblooms_stretch ? 'stretch' : (_deadwood_reblooms_partner is 'Whitney' and !$athleticsSuccess ? 'lost' : 'train')>>
+              <<if _deadwood_reblooms_test>>
+                <<set $LifeSimulation.gym.partners.visitor to _deadwood_reblooms_partner>>
+              <<else>>
+                <<if _deadwood_reblooms_stretch>><<stress -4>><<tiredness 1>>
+                <<else>>
+                  <<if _deadwood_reblooms_partner is 'Robin'>><<physique 2>><<else>><<athletics 2>><</if>>
+                  <<tiredness 2>><<stress -2>>
+                  <<if _deadwood_reblooms_partner is 'Whitney' and $phase is 'train'>><<status 1>><</if>>
+                <</if>>
+                <<npcincr _deadwood_reblooms_partner love 1>>
+              <</if>>
+              <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Life Simulation Gym Floor' 'Deadwood Reblooms Life Simulation Gym Partner Training'>>
+            <<else>>
+              <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Life Simulation Gym Floor'>>
+            <</if>>
+          <</if>>
+        <</lanLink>> <<printTime _deadwood_reblooms_partners.minutes true>><<if !_deadwood_reblooms_stretch and _deadwood_reblooms_partner is 'Whitney'>><<athleticsdifficulty 200 900>><</if>><<gtiredness>><<glove _deadwood_reblooms_partner>><br>
+      <</capture>>
+    <</for>><br>
+  <</for>>
+<</widget>>
+
+:: Deadwood Reblooms Life Simulation Gym Partner Training
+<<effects>>
+<<if maplebirch.get('LifeSimulation').testing or $LifeSimulation.gym.partners.trained_day is maplebirch.get('LifeSimulation').gym.day>>
+  <<switch $LifeSimulation.gym.partners.visitor>>
+    <<case 'Whitney'>>
+      <<if $phase is 'stretch'>>
+        <<lanSwitch '“Fine. Touch your toes.” Whitney gets as far as the shins. “If you tell anyone, I’ll deny it.”' '“行啊。手碰脚尖。”惠特尼只够到小腿。“敢说出去我就说你瞎编的。”'>>
+      <<elseif $phase is 'lost'>>
+        <<lanSwitch 'Whitney crosses the line backwards just to watch you lose. You take both bags back to the changing room.' '惠特尼特意倒着跑过终点，好看清你输掉的样子。你只好拎着两人的包回更衣室。'>><<gathletics>>
+      <<else>>
+        <<lanSwitch 'Whitney lunges for the line a second too late. “You heard wrong. I said best of three.” A couple of students laugh as you hand Whitney your bag.' '惠特尼扑过终点，晚了一步。“你听错了，我说的是三局两胜。”你把包往惠特尼怀里一塞，旁边几个学生笑了起来。'>><<gathletics>><<gcool>>
+      <</if>>
+    <<case 'Mason'>>
+      <<if $phase is 'stretch'>>
+        <<lanSwitch '“Let me know when you feel a pull.” You barely move before you do. Mason nods. “That’s where you stop. Nobody gets a medal for pulling a muscle.”' '“觉得绷紧了就告诉我。”你刚弯下腰就有感觉了。梅森点点头。“到这儿就行。拉伤了可没人给你发奖牌。”'>>
+      <<elseif $tiredness gte C.tiredness.max * 0.6>>
+        <<lanSwitch 'You fall behind. Mason turns back and walks the last lap with you. “Next time, save some for the way home.”' '你渐渐跟不上了。梅森折回来，陪你走完最后一圈。“下回记得留点力气走回家。”'>><<gathletics>>
+      <<else>>
+        <<lanSwitch '“Twelve,” you call out. Mason slows to a walk. “I was sure that was ten. You’ve just saved me two laps.”' '“十二圈。”你喊道。梅森放慢脚步。“我还以为才十圈呢。多亏你，少跑两圈。”'>><<gathletics>>
+      <</if>>
+    <<case 'Robin'>>
+      <<if $phase is 'stretch'>>
+        <<if C.npc.Robin.trauma gte 40>>
+          <<lanSwitch 'You find two mats away from the crowd. Halfway through the stretches Robin stops checking who’s coming in.' '你在人少的角落找到两张垫子。练到一半，罗宾总算不再盯着门口看了。'>>
+        <<else>>
+          <<lanSwitch 'You sit facing each other, feet together. <<if $robin.romance>>Robin holds your hands long after you’ve both sat up.<<else>>Robin starts laughing when you both try to lean back at once.<</if>>' '你们面对面坐下，脚掌相抵。<<if $robin.romance>>两人都坐直了，罗宾还牵着你的手。<<else>>你俩同时往后仰，谁也拉不动谁。罗宾笑出了声。<</if>>'>>
+        <</if>>
+      <<elseif C.npc.Robin.dom gte 30 and C.npc.Robin.trauma lt 40>>
+        <<lanSwitch '“Eight. Nine. Nine.” You give Robin a look. “What? You didn’t lift it all the way.”' '“八、九、九。”你瞪了罗宾一眼。“怎么啦？刚才那下你没举到顶。”'>><<gphysique>>
+      <<else>>
+        <<lanSwitch 'You count out the last set for Robin. When it’s your turn, you hear a quiet “You can do it” between each number.' '你帮罗宾数完最后一组。轮到你时，罗宾每数一下，都小声说一句“加油”。'>><<gphysique>>
+      <</if>>
+  <</switch>><<lstress>><br><br>
+<</if>>
+<<endevent>><<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>

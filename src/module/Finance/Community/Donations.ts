@@ -52,6 +52,22 @@ export default class Donations {
     return this.testing || (!V.combat && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.replayScene && !V.statFreeze && !V.frozenValues);
   }
 
+  public get canEncounter(): boolean {
+    if (!this.onSite || V.exposed > 0 || V.stress >= V.stressmax || V.arousal >= V.arousalmax || this.finance.core.SugarCube.State.peek(1)?.title === V.passage) return false;
+    switch (V.passage) {
+      case 'Science Lesson':
+        return this.pending('school');
+      case 'School Library':
+        return !!this.state.school.classroom && !this.state.school.classroom_note && T.sydney_location === 'library' && C.npc.Sydney.state === 'active' && V.sydneySeen?.includes('library');
+      case 'Hospital Foyer':
+        return this.aid.canMonitor;
+      case 'Orphanage':
+        return this.pending('orphanage') && !window.pcAreArmsBound('both');
+      default:
+        return false;
+    }
+  }
+
   public get testing(): boolean {
     return Debug.testing('Donations');
   }
@@ -117,6 +133,7 @@ export default class Donations {
     this.state.total[fund] += amount;
     if (before < goal && this.state.total[fund] >= goal) {
       this.delivery(fund).ordered_at = Time.date.timeStamp;
+      if (anonymous && !this.state.named[fund]) earn(this.finance.core, 'Deadwood Reblooms Anonymous');
       if ((fund === 'hospital' || fund === 'orphanage') && this.state.total.hospital >= projects.hospital.goal && this.state.total.orphanage >= projects.orphanage.goal)
         earn(this.finance.core, 'Deadwood Reblooms Deep Pockets');
     }

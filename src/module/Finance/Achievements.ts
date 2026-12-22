@@ -21,7 +21,7 @@ export default function Achievements(core: typeof maplebirch): void {
   core.tool.macro.after(
     'awardVirginityFeat',
     function () {
-      if (this.args[0] === 'Adrian') earn(core, 'Deadwood Reblooms Adrian the Honest');
+      if (this.args[0] === 'Adrian') earn(core, 'Deadwood Reblooms Adrian the Cautious');
     },
     ':storyinit'
   );
@@ -39,7 +39,8 @@ export default function Achievements(core: typeof maplebirch): void {
   award('finance-board-seat-feat', 'Deadwood Reblooms Board Seat', () => V.Finance.company.shareholders.board);
   // 控股按当前已交割的股份计算。
   award('finance-controlling-stake-feat', 'Deadwood Reblooms Controlling Stake', () => finance.company.shareholders.controller);
-  award('finance-black-raven-feat', 'Deadwood Reblooms Black Raven', () => V.Finance.company.ascension.recognized);
+  award('finance-one-of-us-feat', 'Deadwood Reblooms One of Us', () => V.Finance.company.ascension.recognized);
+  award('finance-follow-the-money-feat', 'Deadwood Reblooms Follow the Money', () => finance.company.ascension.state.recognized && finance.company.ascension.missing.length === 0);
   award('finance-comeback-feat', 'Deadwood Reblooms Comeback', () => finance.margin.recovered);
   award('finance-right-of-way-feat', 'Deadwood Reblooms Right of Way', () => V.Finance.politics.rural_clash_state.resolution === 'settlement');
   award('finance-on-the-record-feat', 'Deadwood Reblooms On the Record', () => V.Finance.scandal.resolved_tags.some(tag => tag.startsWith('public:')));
@@ -69,5 +70,5 @@ export default function Achievements(core: typeof maplebirch): void {
 
   award('finance-casino-streak-feat', 'Deadwood Reblooms Winning Streak', () => V.Finance.casino.statistics.best_streak >= 5);
   award('finance-casino-profit-feat', 'Deadwood Reblooms Big Night', () => V.Finance.casino.statistics.best_night_profit >= 1000000);
-  award('finance-casino-dealer-feat', 'Deadwood Reblooms Steady Dealer', () => V.Finance.casino.good_shifts >= 10);
+  award('finance-casino-dealer-feat', 'Deadwood Reblooms Steady Dealer', () => finance.casino.practised);
 }

@@ -15,12 +15,13 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Traits(maplebirch);
   Portraits(maplebirch);
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-notes');
-  maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-finance-cheats');
   maplebirch.get('DeadwoodReblooms')!.debug.register('Finance', {
     title: ['Finance', '金融'],
     tests: [
       ['Preview all journal entries', '全日志预览', "<<run maplebirch.get('Finance').debug.journal()>>"],
       ['Grant all traits', '一键获取全部特质', "<<deadwood-reblooms-debug-finance 'traits'>>"],
+      ['Rebuke tentacles', '呵斥触手', "<<deadwood-reblooms-debug-finance 'rebuke'>>"],
+      ['Elite account', '至臻账户', "<<deadwood-reblooms-debug-finance 'private'>>"],
       ['Financial centre', '金融中心', "<<deadwood-reblooms-debug-finance 'centre'>>"],
       ['Adrian’s missing £50', '阿德里安的五十镑差额', "<<deadwood-reblooms-debug-finance 'adrian-till'>>"],
       ['Adrian’s unease', '阿德里安的顾虑', "<<deadwood-reblooms-debug-finance 'adrian-risk'>>"],
@@ -51,7 +52,8 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       ['Appoint the CEO', '首席执行官任命', "<<deadwood-reblooms-debug-finance 'company-appointment'>>"],
       ['Reserve a joint order', '预约联合供货', "<<deadwood-reblooms-debug-finance 'company-reserve'>>"],
       ['Supply order', '联合供货', "<<deadwood-reblooms-debug-finance 'company-supply'>>"],
-      ['Tower funding', '高塔出资与赶工', "<<deadwood-reblooms-debug-finance 'company-tower'>>"],
+      ['Skyscraper funding', '摩天大楼出资与赶工', "<<deadwood-reblooms-debug-finance 'company-tower'>>"],
+      ['Skyscraper ceremony', '摩天大楼仪式', "<<deadwood-reblooms-debug-finance 'ritual'>>"],
       ['Vote on a dividend', '董事会分红', "<<deadwood-reblooms-debug-finance 'company-dividend'>>"]
     ]
   });

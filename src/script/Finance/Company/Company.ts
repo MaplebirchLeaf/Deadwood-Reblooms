@@ -10,15 +10,4 @@ export default function Company(maplebirch: typeof window.maplebirch): void {
     { widget: [-1, 'deadwood-reblooms-company-office-link'], passage: 'Office Lobby' },
     { widget: [-1, 'deadwood-reblooms-shareholder-lobby-link'], passage: 'Office Lobby' }
   );
-  maplebirch.tool.inject({
-    widgetPassage: {
-      Characteristics: [
-        {
-          src: '<<pcGender>>',
-          applyafter: '<<deadwood-reblooms-company-identity>>',
-          expected: 1
-        }
-      ]
-    }
-  });
 }

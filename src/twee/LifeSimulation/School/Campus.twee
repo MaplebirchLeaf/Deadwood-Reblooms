@@ -1,0 +1,111 @@
+:: Deadwood Reblooms School Campus [widget]
+
+<!-- 礼顿先审成绩，贝利只签监护人许可。原版连续交租次数作为贝利的条件。 -->
+<<widget 'deadwood-reblooms-school-attendance-link'>>
+  <<if !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed and $LifeSimulation.school.leighton_approval_day gte 0 and Time.hour gte 7 and Time.hour lte 9>>
+    <<icon 'school/exemption.png'>><<lanLink ['Ask Bailey for a class exemption', '请贝利批准免听凭证'] 'Deadwood Reblooms Life Simulation Attendance Approval'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+
+<<widget 'deadwood-reblooms-school-feedback'>>
+  <<script>>
+    const school = V.LifeSimulation.school;
+    if (school.feedback) {
+      const names = [lanSwitch('Student standing', '学生声望'), lanSwitch('Staff trust', '教职工信任'), lanSwitch('School corruption', '校内腐化')];
+      school.feedback.forEach((change, index) => {
+        if (!change) return;
+        const good = index === 2 ? change < 0 : change > 0;
+        output.append(statDisplay.statChange(names[index], Math.sign(change), good ? 'green' : 'red'));
+      });
+      school.feedback = null;
+    }
+  <</script>>
+<</widget>>
+
+<!-- 学校公告栏入口：身份、校园状态与校规集中在同一个面板。 -->
+<<widget 'deadwood-reblooms-school-hallway-links'>>
+  <<deadwood-reblooms-school-encounters>>
+  <<icon 'school/noticeboard.png'>><<lanLink ['Check the student affairs noticeboard', '查看学生事务公告栏'] 'Deadwood Reblooms Life Simulation School Board'>><</lanLink>><br>
+  <<if maplebirch.get('LifeSimulation').school.councilOpen>>
+    <<icon 'school/council.png'>><<lanLink ['Visit the student council room (0:01)', '前往学生会室 (0:01)'] 'Deadwood Reblooms School Council'>><<pass 1>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 原留堂由玩家自选。协助整理记录与原版留堂共用当天记录，不伪造处分。 -->
+<<widget 'deadwood-reblooms-school-voluntary-detention'>>
+  <<if ['prefect', 'president'].includes($LifeSimulation.school.role) and Time.schoolDay and $schoolstate is 'afternoon' and Time.hour * 60 + Time.minute + 20 lte 17 * 60 and $daily.school.detentionAttended isnot 1 and $pillory.tenant.special.name isnot 'Leighton' and !$combat and !$replayScene and !$statFreeze and !$nextPassage and !$nextPassageCheck>>
+    <<if _args[0] is 'help'>>
+      <<set _duty_day to Time.days>>
+      <<pass 20>>
+      <<if $passage is 'Hallways' and _duty_day is Time.days and !$nextPassage and !$nextPassageCheck and !$combat>>
+        <<set $phase to 1, $daily.school.detentionAttended to 1>>
+      <</if>>
+    <<else>>
+      <<icon 'school/detention-record.png'>><<lanLink ['Help Leighton with the detention records (0:20)', '帮礼顿整理留堂记录 (0:20)'] 'Deadwood Reblooms School Detention Help'>>
+        <<set $phase to 0>><<deadwood-reblooms-school-voluntary-detention 'help'>>
+      <</lanLink>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 仅在没有下装可脱、可穿时替换动作短句，检查过程与原版结算不变。 -->
+<<widget 'deadwood-reblooms-school-inspection-posture'>>
+  <<switch _args[0]>>
+    <<case 'stand'>>
+      <<if $worn.under_lower.name isnot 'naked'>><<lanSwitch 'You pull down your underwear, ' '你拉下内裤，'>>
+      <<else>><<lanSwitch 'You stand as instructed, ' '你按指示站到讲台前，'>><</if>>
+    <<case 'flaunt'>>
+      <<if $worn.under_lower.name isnot 'naked'>><<lanSwitch 'Confident, you pull down your underwear, ' '你自信满满地拉下内裤，'>>
+      <<else>><<lanSwitch 'Confident, you ' '你自信满满，'>><</if>>
+    <<case 'raise'>>
+      <<if $worn.under_lower.name isnot 'naked'>><<lanSwitch ' and you pull your underwear back up' '，你把内裤拉回原位'>><</if>>
+    <<case 'seat'>>
+      <<if $worn.under_lower.name isnot 'naked'>><<lanSwitch 'You pull your underwear back up and ' '你把内裤拉回原位，'>>
+      <<else>><<lanSwitch 'You ' '你'>><</if>>
+    <<case 'desk'>>
+      <<if $worn.under_lower.name isnot 'naked'>>
+        <<lanSwitch 'You pull down your underwear' '你拉下内裤'>>\
+        <<if _args[1] is 'give'>>
+          <<lanSwitch ' and hand it to Leighton.' '，脱下来交给礼顿。'>><<underlowerruined undefined 'given'>>
+        <<else>>
+          <<lanSwitch '.' '。'>>
+        <</if>>
+      <</if>>
+      <<lanSwitch 'You climb onto the desk and face the class.' '你爬到讲台上，面向全班。'>>
+    <<case 'defiant'>>
+      <<if _args[1]>><<lanSwitch 'you ' '你'>><</if>>\
+      <<if $worn.under_lower.name isnot 'naked'>>
+        <<lanSwitch 'pull your underwear aside and face the class.' '拉开内裤，面向全班。'>>
+      <<else>>
+        <<lanSwitch 'turn to face the class without covering yourself.' '转身面向全班，没有再遮挡自己。'>>
+      <</if>>
+    <<case 'notice'>><<lanSwitch "Your face grows warm under your classmates' attention." '同学们的目光让你脸上发烫。'>>
+  <</switch>>
+<</widget>>
+
+<!-- 职位申请与新校规提案都必须当面向礼顿提出。 -->
+<<widget 'deadwood-reblooms-school-office-options'>>
+  <<set _office to maplebirch.get('LifeSimulation').school>>
+  <<if _office.attendance.meetsAcademicRequirement and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
+    <<icon 'school/exemption.png'>><<lanLink ['Apply for a class exemption', '申请免听'] 'Deadwood Reblooms Life Simulation Attendance Application'>><</lanLink>><br>
+  <</if>>
+  <<if _office.attendance.canFile>>
+    <<icon 'school/exemption.png'>><<lanLink ['Return the signed exemption form', '交回签好的免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canRequestPrefect>>
+    <<icon 'school/prefect.png'>><<lanLink ['Apply to become a prefect', '申请担任风纪委员'] 'Deadwood Reblooms Life Simulation Prefect Appointment'>><</lanLink>><br>
+  <</if>>
+  <<if _office.canAppointPresident>>
+    <<icon 'school/council.png'>><<lanLink ['Apply to be student council president', '申请担任学生会长'] 'Deadwood Reblooms Life Simulation President Appointment'>><</lanLink>><br>
+  <</if>>
+  <<if _office.dressCode.canPropose>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Propose the next dress policy', '提出下一项着装规范'] 'Deadwood Reblooms Life Simulation Dress Approval'>><<run _office.dressCode.propose()>><</lanLink>><br>
+  <</if>>
+  <<if $LifeSimulation.school.dress.proposal>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Discuss the dress policy with Leighton', '与礼顿讨论着装规范'] 'Deadwood Reblooms Life Simulation Dress Approval'>><</lanLink>><br>
+  <</if>>
+  <<if _office.dressCode.canReview>>
+    <<icon 'school/dress-policy.png'>><<lanLink ['Review the dress policy with Leighton', '与礼顿复核着装规范'] 'Deadwood Reblooms Life Simulation Dress Review'>><</lanLink>><br>
+  <</if>>
+<</widget>>

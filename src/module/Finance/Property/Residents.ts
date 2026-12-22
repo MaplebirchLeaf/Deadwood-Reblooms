@@ -136,8 +136,9 @@ export default class Residents {
   public refusal(names: readonly string[], id?: string): string | null {
     if (names.length < 2) return null;
     if (names.includes('Whitney')) {
-      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery']) if (names.includes(name)) return name;
+      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery', 'Adrian']) if (names.includes(name)) return name;
     }
+    if (names.includes('Adrian') && (C.npc.Adrian.rage >= 10 || V.Finance.adrian.last_offence)) return 'Adrian';
     if (names.includes('Wren') && names.includes('Kylar')) return 'Kylar';
     if (names.includes('Avery')) {
       if (names.includes('Robin')) return 'Avery';
@@ -309,7 +310,6 @@ export default class Residents {
   public canAct(id: string, action: Action): boolean {
     if (!this.estate.life.available || !this.here(id) || !this.estate.life.free(id, minutes[action])) return false;
     const day = this.estate.state.life.days[`${id}:${action}`];
-    if (action === 'stash') return false;
     if (day === Time.days || window.pcAreArmsBound('both')) return false;
     const stage = this.stage(id);
     if (action === 'daily') return stage >= 2 && !!(this.config.town[id] ?? this.config.rural[id])?.activity.moments?.length;

@@ -6,8 +6,8 @@ import Sydney from './Named/Sydney';
 export type Look = [english: string, chinese: string, male: string | typeof uniform, female?: string, accessory?: string];
 
 const formal: Look = ['Formal', '晚礼服', 'tuxedo', 'evening-gown'];
-const taylor: Look = ['English play · Taylor', '英语剧 · 泰勒', 'play-taylor'];
-const sterling: Look = ['English play · Sterling', '英语剧 · 斯特林', 'play-sterling'];
+const taylor: Look = ['English play · Taylor', '语文课话剧 · 泰勒', 'play-taylor'];
+const sterling: Look = ['English play · Sterling', '语文课话剧 · 斯特林', 'play-sterling'];
 const camo: Look = ['Camouflage', '迷彩装', 'forest-camo'];
 const teacher: Look = ['Teaching', '授课', 'teacher'];
 const schoolSwim: Look = ['School swimwear', '学校泳装', 'swim-school-shorts', 'swim-school-suit'];
@@ -29,7 +29,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     '艾弗里',
     ['Business', '商务装', 'business-suit', 'avery-skirt-suit'],
     ['Formal', '晚礼服', 'tuxedo', 'split-evening-gown'],
-    ['Skyscraper', '大厦仪式', 'tuxedo', 'split-evening-gown', 'avery-hound'],
+    ['Skyscraper ceremony', '摩天大楼仪式', 'tuxedo', 'split-evening-gown', 'avery-hound'],
     ['Pyjamas', '睡衣', 'pyjamas'],
     ['Mansion', '大宅就寝', 'pyjamas', 'avery-nightgown'],
     ['Bathrobe', '浴袍', 'avery-bathrobe'],
@@ -120,7 +120,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     ['Formal gift', '礼物 · 正装', 'tuxedo', 'gothic-gown'],
     ['Kimono', '礼物 · 和服', 'robin-kimono'],
     ['Christmas', '礼物 · 圣诞装', 'christmas'],
-    ['English play', '英语剧 · 圣诞树', 'robin-tree']
+    ['English play', '语文课话剧 · 圣诞树', 'robin-tree']
   ],
   Sam: ['萨姆', ['Everyday', '日常', 'sam-cardigan'], ['Kitchen', '厨师服', 'sam-chef'], ['Opening', '开业典礼', 'business-suit', 'evening-gown']],
   Sirris: ['西里斯', ['Teaching', '授课', 'sirris-teacher'], ['Turtleneck', '高领毛衣', 'sirris-turtleneck'], ['Summer', '夏装', 'sirris-sleeveless'], ['Shirt', '扣领衬衫', 'sirris-shirt'], camo],
@@ -135,7 +135,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     ['Beach swimwear', '海滩泳装', 'swim-board-shorts', 'swim-bikini'],
     ['Speedo / Microkini', '紧身泳裤 / 暴露式比基尼', 'swim-speedo', 'swim-microkini'],
     ['Swapped swimwear', '互换泳装', 'swim-bikini', 'swim-board-shorts'],
-    ['English play · Cass', '英语剧 · 卡斯', 'play-cass'],
+    ['English play · Cass', '语文课话剧 · 卡斯', 'play-cass'],
     taylor,
     sterling,
     ['Shop shift', '商店帮工', Sydney.shop]

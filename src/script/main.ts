@@ -1,3 +1,4 @@
+import LifeSimulation from './LifeSimulation';
 import CelestialAnomalies from './CelestialAnomalies';
 import DeadwoodReblooms from './DeadwoodReblooms/Options';
 import Breakthroughs from './Breakthroughs';
@@ -8,3 +9,4 @@ if (maplebirch.get('LongerCombat')) maplebirch.tool.addTo('Options', 'deadwood-r
 if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
 if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);
 if (maplebirch.get('Finance')) Finance(maplebirch);
+if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);

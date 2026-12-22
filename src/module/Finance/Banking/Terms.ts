@@ -3,7 +3,7 @@ import source from '../../../assets/Finance/banking.yaml';
 type AdvanceOffer = { principal: number; repayment: number };
 
 interface BankingTerms {
-  account_tiers: Record<'current' | 'preferred' | 'premier', { days: number; balance: number; credit: number; loan: number; atm: number }>;
+  account_tiers: Record<'current' | 'preferred' | 'premier' | 'private', { days: number; balance: number; credit: number; loan: number; atm: number }>;
   merchants: { locations: string[]; sources: string[] };
   loan_products: { days: number; weekly_rate: number }[];
   deposit_weekly_rate: number;

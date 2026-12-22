@@ -20,6 +20,7 @@ export default function Adrian(maplebirch: typeof window.maplebirch): void {
       love: { maxValue: 100 },
       lust: { maxValue: 100 },
       rage: { name: 'Unease', maxValue: 30, activeIcon: 'img/ui/sym-unease.png', inactiveIcon: 'img/ui/sym-unease-empty.png' },
+      memories: ['date'],
       loveInterest: true
     },
     {

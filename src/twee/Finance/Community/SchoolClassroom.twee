@@ -1,41 +1,41 @@
 :: Deadwood Reblooms School Classroom Widgets [widget]
 <<widget 'deadwood-reblooms-school-donation-classroom'>>
-  <<set _lab_donation to maplebirch.get('Finance').donations.school>>
-  <<if _lab_donation.state.classroom or !maplebirch.get('Finance').donations.ready('school') or !maplebirch.get('Finance').donations.onSite>><<exit>><</if>>
   <div id='deadwood-reblooms-science-bench'>
     <<language>>
       <<option 'EN'>>
-        The new microscope still has a card tied round its base. <i>Hold here for photograph.</i> Sirris unties the string. "If anyone wants to see what's in the pond water, now would be a good time. The office wants it back before the bell."
+        Sirris sets a brand new microscope on your desk. There’s a label on the base. <i>Hold here for photograph.</i>
+        <br><br>
+        "If anyone wants to see what lives in the pond, now’s your chance. The office wants this back as soon as they’ve taken the picture."
       <<option 'CN'>>
-        新显微镜的底座上还系着一张卡片。<i>拍照时请握此处。</i>西里斯解开细绳。“想看看池水里有什么，现在正好。办公室说下课前得把它送回去。”
-    <</language>><br>
-    <<icon 'finance/classroom-microscope.png'>><<lanLink ['Share the microscope', '让大家轮流看']>>
-      <<if !_lab_donation.state.classroom>>
-        <<run maplebirch.get('Finance').donations.follow('school')>><<set _lab_donation.state.classroom to 'lab'>><<scienceskill 2>>
-        <<replace '#deadwood-reblooms-science-bench'>><<lanSwitch 'You draw up another stool. The first student to look says the whole pond is moving. Sirris leans in. "That would be your hand. Rest it here. Now try again."' '你拉来一张凳子。第一个凑过去的同学说，整个池塘都在动。西里斯俯下身。“在动的是你的手。搁这儿，再看看。”'>><<gscience>><br><br><<if maplebirch.get('Finance').donations.testing>><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><br><</if>><</replace>>
-        <<run updateMoment()>>
-      <</if>>
-    <</lanLink>><br>
-    <<icon 'camera.png'>><<lanLink ['Pose for the school notice', '给学校告示拍张照']>>
-      <<if !_lab_donation.state.classroom>>
-        <<run maplebirch.get('Finance').donations.follow('school')>><<set _lab_donation.state.classroom to 'photo'>><<famesocial 1>>
-        <<replace '#deadwood-reblooms-science-bench'>><<lanSwitch 'You put your hands where the card says. The office assistant takes two photographs and leaves with the microscope. Sirris picks up the slide you were about to use. "Well. At least we know which end of it goes in the picture."' '你把双手放在卡片指定的位置。办公室的助手拍了两张，就把显微镜带走了。西里斯捡起刚要用的玻片。“好吧。至少现在知道它哪一面上相了。”'>><br><br><<if maplebirch.get('Finance').donations.testing>><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><br><</if>><</replace>>
-        <<run updateMoment()>>
-      <</if>>
-    <</lanLink>><br><br>
+        西里斯把一台崭新的显微镜放到你桌上。底座上贴着一张标签。<i>拍照时请握住此处。</i>
+        <br><br>
+        “想看池水里有什么，就趁现在。办公室说拍完照就得还回去。”
+    <</language>><br><br>
+    <<lanLink ['Share the microscope', '让大家轮流看']>><<deadwood-reblooms-school-microscope 'lab'>><</lanLink>><<gscience>><<gcool>><br>
+    <<lanLink ['Pose for the school noticeboard', '为学校布告栏拍张照']>><<deadwood-reblooms-school-microscope 'photo'>><</lanLink>><<gcool>><br>
   </div>
+  <<deadwood-reblooms-donation-next>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-microscope'>>
+  <<if !maplebirch.get('Finance').donations.follow('school')>><<exit>><</if>>
+  <<set $Finance.donations.school.classroom to _args[0]>><<status 1>>
+  <<replace '#deadwood-reblooms-science-bench'>>
+    <<if $Finance.donations.school.classroom is 'lab'>>
+      <<scienceskill 2>>
+      <<lanSwitch 'You make room for a classmate. "The whole pond’s moving!" "That’s your hand," Sirris says. "Rest it here. Try again."' '你往旁边挪了挪。第一个凑上来的同学叫道：“整个池塘都在动！”西里斯说：“动的是你的手。搁这儿，再看看。”'>><<gscience>>
+    <<else>>
+      <<famesocial 1>>
+      <<lanSwitch 'You grip the microscope as instructed. Two photographs later, it’s gone. Sirris is still holding the slide. "Well. At least we know it photographs well."' '你照着标签握住显微镜。才拍了两张，仪器就被人搬走了。西里斯手里还捏着玻片。“嗯，至少知道它挺上相的。”'>>
+    <</if>><<gcool>><br>
+    <<if maplebirch.get('Finance').donations.testing>><br><<lanLink ['School library', '学校图书馆'] 'Deadwood Reblooms Donation Library'>><</lanLink>><br><</if>>
+  <</replace>>
+  <<run updateMoment()>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-school-donation-slide'>>
-  <<set _slide_school to maplebirch.get('Finance').donations.school.state>>
-  <<if !_slide_school.classroom>><<exit>><</if>>
-  <<if _slide_school.classroom_note>>
-    <<lanSwitch 'A small card beside the school notice shows what was in the drop of pond water.' '学校告示旁多了张小卡片，上面画着那滴池水里的东西。'>>
-    <<if _slide_school.classroom_note is 'joint'>><<lanSwitch ' Your name is written beside Sydney’s.' '你的名字写在悉尼旁边。'>><<else>><<lanSwitch ' Sydney has signed it.' '悉尼在底下署了名。'>><</if>><br>
-    <<exit>>
-  <</if>>
-  <<set _deadwood_reblooms_trial to maplebirch.get('Finance').donations.testing>>
-  <<if !_deadwood_reblooms_trial and (!$sydneySeen?.includes('library') or C.npc.Sydney.state isnot 'active' or $exposed gt 0 or _sydney_location isnot 'library')>><<exit>><</if>>
+  <<set _slide_school to $Finance.donations.school>>
+  <<if !_slide_school.classroom or _slide_school.classroom_note>><<exit>><</if>>
   <div id='deadwood-reblooms-school-slide'>
     <<run statusCheck('Sydney')>>
     <<if _slide_school.classroom is 'photo'>>
@@ -45,36 +45,37 @@
     <</if>>
     <<language>>
       <<option 'EN'>>
-        Sydney smooths a drawing on the rental desk. "Sirris left the slide out. I think this one keeps trying to turn round. I can’t get that part right."
+        Sydney shows you a drawing. "I had a look before they took the microscope away. This one kept turning round. How do you draw that?"
         <<if _sydneyStatus.includes('corrupt')>> "Mind you, it’s the only thing on the noticeboard with enough sense to get out of the picture."
         <<else>> "Sirris said I could leave it beside the notice. I’d like to get it right first."<</if>>
       <<option 'CN'>>
-        悉尼在租借柜台上抚平一张画。“西里斯还没收玻片。我觉得这只一直想掉头，可那一段我怎么都画不对。”
+        悉尼把画递给你。“趁他们搬走显微镜之前，我也看了一眼。这只老是掉头。你说这要怎么画？”
         <<if _sydneyStatus.includes('corrupt')>>“不过告示板上就它够聪明，知道要从画里溜走。”
         <<else>>“西里斯说可以贴在告示旁边。我想先把它画对。”<</if>>
-    <</language>><br>
-    <<icon 'finance/pond-slide-drawing.png'>><<lanLink ['Help Sydney finish the drawing (0:05)', '陪悉尼把画补完 (0:05)']>>
+    <</language>><br><br>
+    <<lanLink ['Help Sydney finish the drawing (0:05)', '陪悉尼把画补完 (0:05)']>>
       <<if !_slide_school.classroom_note>>
         <<pass 5>><<sydneySchedule>>
-        <<if _deadwood_reblooms_trial or ($passage is 'School Library' and _sydney_location is 'library' and !$nextPassage and !$nextPassageCheck)>>
+        <<if maplebirch.get('Finance').donations.testing or ($passage is 'School Library' and _sydney_location is 'library' and !$nextPassage and !$nextPassageCheck)>>
           <<set _slide_school.classroom_note to 'joint'>><<npcincr Sydney love 1>>
           <<deadwood-reblooms-school-donation-slide-result>>
         <<elseif $passage is 'School Library' and !$nextPassage and !$nextPassageCheck>>
           <<replace '#deadwood-reblooms-school-slide'>><<lanSwitch 'Sydney folds the drawing away. “I’ve got to go. I’ll leave it here for next time.”' '悉尼把画折起来收好。“我得走了。画先留在这儿，下次再接着弄。”'>><br><</replace>>
         <</if>>
       <</if>>
-    <</lanLink>><br>
-    <<assignmenticon>><<lanLink ['Encourage Sydney to sign it', '鼓励悉尼自己署名']>>
+    <</lanLink>><<gcool>><br>
+    <<lanLink ['Encourage Sydney to sign it', '鼓励悉尼自己署名']>>
       <<if !_slide_school.classroom_note>>
         <<set _slide_school.classroom_note to 'sydney'>>
         <<deadwood-reblooms-school-donation-slide-result>>
       <</if>>
-    <</lanLink>><br>
+    <</lanLink>><<gcool>><br>
   </div>
+  <<deadwood-reblooms-donation-next>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-school-donation-slide-result'>>
-  <<run maplebirch.get('Finance').donations.follow('school')>>
+  <<status 1>>
   <<set _slide_joint to $Finance.donations.school.classroom_note is 'joint'>>
   <<set _slide_kylar to getKylarLocation()>>
   <<set _slide_kylar_here to C.npc.Sydney.love gte 75 and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and _slide_kylar.area is 'library' and ['library', 'stalking'].includes(_slide_kylar.state)>>
@@ -85,7 +86,7 @@
         <<else>>"I drew it," Sydney says. "I suppose I can own up to it." Sydney signs in the space below the arrow.<</if>>
         <<if _slide_kylar_here>>
           <br><br>
-          <<if _slide_joint>>A chair scrapes. Kylar is looking at the names. "Did you have to put them so close?" "I left room for the drawing. If you want to look at it, you can come over."
+          <<if _slide_joint>>A chair scrapes. Kylar is looking at the names. "Did you have to put them so close?" Sydney turns the drawing round. "Where else would the picture go? Come and see."
           <<else>>Kylar leans across the next desk. "Can I… can I see where it turns?" Sydney swings the paper round so all three of you can see.<</if>>
         <</if>>
       <<option 'CN'>>
@@ -93,10 +94,10 @@
         <<else>>“既然是我画的，”悉尼说，“认下来也没什么。”悉尼在箭头下面签了名。<</if>>
         <<if _slide_kylar_here>>
           <br><br>
-          <<if _slide_joint>>椅子擦过地面。凯拉尔盯着两个名字。“非得写得那么近吗？”“地方得留给画。你想看的话，可以过来。”
+          <<if _slide_joint>>椅子擦过地面。凯拉尔盯着两个名字。“非得写得那么近吗？”悉尼把画转了过去。“不然画在哪儿？你也来看看吧。”
           <<else>>凯拉尔从隔壁桌探过身来。“我……我能看看它在哪儿掉头吗？”悉尼把纸转过来，让你们三个都能看清。<</if>>
         <</if>>
-    <</language>><br><br>
+    <</language>><<gcool>><br>
   <</replace>>
   <<run updateMoment()>>
 <</widget>>

@@ -6,7 +6,6 @@
 <</silently>>
   <<set $_menu to document.querySelector('#passage-content a[data-passage="Pharmacy"]')>>
   <<if !_deadwood_reblooms_gifts.onSite or !$_menu>><<exit>><</if>>
-  <<if _hospital_aid.canMonitor>><<deadwood-reblooms-hospital-monitor>><</if>>
   <<if _hospital_aid.canVisit('hospital')>>
     <<icon 'medicine/routine-consultation.png'>><<linkreplace `lanSwitch('Ask for a cold pack (0:20)', '找护士冷敷 (0:20)')`>>
       <<if _hospital_aid.canVisit('hospital')>>
@@ -19,38 +18,27 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-harper-revisit'>>
-  <<if maplebirch.get('Finance').donations.aid.harperRevisit>><<deadwood-reblooms-hospital-monitor>><</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-hospital-monitor'>>
   <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
   <<if !_deadwood_reblooms_gifts.onSite or !_deadwood_reblooms_gifts.ready('hospital')>><<exit>><</if>>
   <<if $passage is 'Hospital Bed'>>
     <<lanSwitch 'The bed number covers half the donor sticker on the monitor. Today it’s your bed.' '监护仪上的捐赠标签让床号盖住了一半。今天轮到你睡这张床。'>><br><br>
   <<elseif _deadwood_reblooms_gifts.pending('hospital')>>
-    <<if $passage is "Doctor Harper's Office">>
-      <<linkreplace `lanSwitch('Ask about the monitors', '问问那批监护仪')`>>
-        <<if _deadwood_reblooms_gifts.follow('hospital')>>
-          <<lanSwitch '“They used to call me upstairs to take a pulse. Now they ring to ask what the number means.” Harper checks your wrist. “Humour me.”' '“以前楼上叫我去数脉搏。现在打电话来，问我屏幕上的数是什么意思。”哈珀按住你的手腕。“陪我温习一下。”'>>
-          <<run updateMoment()>>
+    <<lanSwitch 'A nurse holds out a clip. "Got five minutes? I’ve tried this on three nurses and apparently we all need to lie down."' '护士朝你递来个指夹。“有五分钟吗？试了三个护士，这机器说我们都该躺下歇歇。”'>><br><br>
+    <<linkreplace `lanSwitch('Help the nurse test the monitor (0:05)', '帮护士试试监护仪 (0:05)')`>>
+      <<if _deadwood_reblooms_gifts.follow('hospital')>>
+        <<famegood 1>><<pass 5>>
+        <<if $pain gt 0>>
+          <<lanSwitch '“Does that hurt?” You nod. The nurse takes the clip off your sore hand. “Other one, then. I’m testing the machine, not you.”' '“疼？”你点头。护士把夹子换到了另一只手上。“早说嘛。要试的是机器，又不是你。”'>>
+        <<elseif $stress gte $stressmax / 2>>
+          <<lanSwitch '“That’s a bit quick.” The nurse counts your pulse by hand and gets the same result. “All right, the machine can go upstairs. You can sit here a bit.”' '“有点快啊。”护士又用手数了一遍，结果一样。“行，机器可以上楼了。你留下来坐会儿。”'>>
+        <<else>>
+          <<lanSwitch 'The nurse counts your pulse. “Spot on. Now all I need is six nurses. One for each alarm.”' '护士数完你的脉搏。“一下不差。再给我配六个护士，正好一人守一台。”'>>
         <</if>>
-      <</linkreplace>><br>
-    <<else>>
-      <<icon 'medicine/emergency-supplies.png'>><<linkreplace `lanSwitch('Let the nurse try the monitor (0:05)', '帮护士试试监护仪 (0:05)')`>>
-        <<if _deadwood_reblooms_gifts.follow('hospital')>>
-          <<pass 5>>
-          <<if $pain gt 0>>
-            <<lanSwitch '“Does that hurt?” You nod. The nurse takes the clip off your sore hand. “Other one, then. I’m testing the machine, not you.”' '“疼？”你点头。护士把夹子换到了另一只手上。“早说嘛。要试的是机器，又不是你。”'>>
-          <<elseif $stress gte $stressmax / 2>>
-            <<lanSwitch '“That’s a bit quick.” The nurse counts your pulse by hand and gets the same result. “All right, the machine can go upstairs. You can sit here a bit.”' '“有点快啊。”护士又用手数了一遍，结果一样。“行，机器可以上楼了。你留下来坐会儿。”'>>
-          <<else>>
-            <<lanSwitch 'The nurse counts your pulse. “Spot on. Now I just need another six of me to answer the alarms.”' '护士数完你的脉搏。“一下不差。现在就缺六个我，去听这六台机器响。”'>>
-          <</if>>
-          <<if $Finance.donations.aid.hospital.accounts is 'corrected'>><<lanSwitch ' The £800 you saved bought spare leads.' '省下的八百镑买了备用导线。'>><</if>>
-          <<run updateMoment()>>
-        <</if>>
-      <</linkreplace>><br>
-    <</if>>
+        <<if $Finance.donations.aid.hospital.accounts is 'corrected'>><<lanSwitch ' The £800 you saved bought spare leads.' '省下的八百镑买了备用导线。'>><</if>>
+        <<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+    <<deadwood-reblooms-donation-next>>
   <</if>>
 <</widget>>

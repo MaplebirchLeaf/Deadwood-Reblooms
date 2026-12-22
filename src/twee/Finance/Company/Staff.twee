@@ -7,17 +7,22 @@
   <<elseif !_staff.working>>
     <<lanSwitch 'Work is on hold until the office reopens.' '办公室恢复营业前，职员没法开工。'>>
   <<else>>
-    <<if _staff.arrears gt 0>><span class='red'><<lanSwitch 'Staff are still owed wages.' '还有工资没发。'>></span><br><</if>>
-    <<if _staff.accountant and $per_npc.deadwood_reblooms_company_accountant>>
-      <<lanSwitch 'Accounts' '会计'>> · <<= $per_npc.deadwood_reblooms_company_accountant.name>><br>
+    <<if _staff.employed or _staff.arrears>>
+      <<deadwood-reblooms-card 'On duty' '当班职员'>>
+        <<if _staff.accountant>><<lanSwitch 'Accounts' '会计'>><<if $per_npc.deadwood_reblooms_company_accountant>> · <<= $per_npc.deadwood_reblooms_company_accountant.name>><</if>><</if>>
+        <<if _staff.sales>>
+          <<if _staff.accountant>><br><</if>>
+          <<lanSwitch 'Sales' '业务员'>><<if $per_npc.deadwood_reblooms_company_sales>> · <<= $per_npc.deadwood_reblooms_company_sales.name>><</if>>
+        <</if>>
+        <<if _staff.arrears gt 0>>
+          <<if _staff.accountant or _staff.sales>><br><</if>>
+          <span class='red'><<lanSwitch 'Unpaid wages: ' '欠薪：'>></span><<deadwood-reblooms-finance-money _staff.arrears 'red'>>
+        <</if>>
+      <</deadwood-reblooms-card>>
+    <<else>>
+      <<lanSwitch 'There’s nobody to take orders while you’re away.' '你一走，办公室就没人接单了。'>><br><br>
     <</if>>
-    <<if _staff.sales and $per_npc.deadwood_reblooms_company_sales>>
-      <<lanSwitch 'Sales' '业务员'>> · <<= $per_npc.deadwood_reblooms_company_sales.name>><br>
-    <</if>>
-    <<if !_staff.employed and _staff.arrears is 0>>
-      <<lanSwitch 'There’s nobody to take orders while you’re away.' '你一走，办公室就没人接单了。'>>
-    <</if>>
-  <</if>><br>
+  <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Company Staff
@@ -160,7 +165,7 @@
       While paid and working, the accountant can help you compare supply quotations with factory costs before you sign. With your authorisation, the accountant submits a reminder on a working day when a company invoice is overdue. The full payment follows three days later. This does not collect the factory's other invoices.
     <<option 'CN'>>
       正常领薪、在岗工作的会计，可以在签约前陪你核算供货报价与工厂费用。授权后，会计会在公司货款逾期后的工作日递交催款单，三天后收回全款。不包括工厂的其他账单。
-  <</language>><br>
+  <</language>><br><br>
   <<if _staff.accountant>>
     <<if _company.disputed>>
       <<icon 'company/invoice.png'>><<lanLink ['Ask the accountant to submit this reminder now (0:10)', '请会计现在递交这笔催款单 (0:10)'] 'Deadwood Reblooms Company Staff'>>

@@ -25,7 +25,7 @@
           <<option 'CN'>>
             你看看药剂，又看看艾利克斯的装置。分装可以放到自己的厂房里做，不过，紫色原液仍得从这里取出。
         <</language>>
-        <br>
+        <br><br>
         <<icon 'industry/laboratory.png'>><<lanLink ['Review the factory laboratory', '查看工厂加工间'] 'Deadwood Reblooms Laboratory Farm'>><</lanLink>><br>
       <</if>>
     <<case 'Riding School'>>
@@ -179,13 +179,6 @@
 <<if !_lab.unlocked or !_factory_state.owned>>
   <<deadwood-reblooms-industry-return>><<exit>>
 <</if>>
-  <<language>>
-    <<option 'EN'>>
-      A clipboard hangs beside the door to the tiled room. The packing instructions and wage sheet are clipped apart, leaving a space for the next batch number. Through the doorway, the workbenches stand in separate rows.
-    <<option 'CN'>>
-      通往瓷砖房间的门旁挂着写字板。分装说明和工资表分别夹好，还留着填写下一批批号的位置。透过门口，能看见分列的工作台。
-  <</language>>
-<br><br>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-factory-laboratory'>>
 <<deadwood-reblooms-laboratory-result>>
 <<if !_factory.ready>>
@@ -229,26 +222,6 @@
       标签上写着批号和日期。成人商店的一包三片催情药售价<span class='gold'><<printmoney 4000>></span>，买家给你的则是批发价。工资、加工、过期库存和收不回来的货款，都要从差价里扣。
   <</language>>
   <br><br>
-  <<if $temple_rank is 'monk' or $temple_rank is 'priest'>>
-    <span class='purple'>
-      <<language>>
-        <<option 'EN'>>
-          You wonder if Jordan would bless the first batch. You could ask. You'd have to tell <<nnpc_him 'Jordan'>> what's in it first.
-        <<option 'CN'>>
-          你想，约旦会愿意给第一批货祝福吗？倒也可以问问。只不过得先告诉约旦，里面装的是什么。
-      <</language>>
-    </span><br><br>
-  <</if>>
-  <<if $wraith?.seen gte 5 and $compound?.wraithSeen>>
-    <span class='wraith'>
-      <<language>>
-        <<option 'EN'>>
-          Your face catches in the glass of the cupboard door. You remember the puddle at the compound and flex your fingers. This time they move when you want them to.
-        <<option 'CN'>>
-          柜门玻璃上映出你的脸。你想起大院里那摊水，试着屈了屈手指。这回它们听你的。
-      <</language>>
-    </span><br><br>
-  <</if>>
   <<deadwood-reblooms-card>>
     <div class='deadwood-reblooms-finance-summary'>
       <span>
@@ -339,7 +312,7 @@
       <<option 'CN'>>
         技术员要求<<deadwood-reblooms-finance-money _lab.terms.technician_fee>>的聘用费用，每天另付<<deadwood-reblooms-finance-money _lab.terms.technician_wage>>。
     <</language>>
-    <br>
+    <br><br>
     <<if _lab.available>>
       <<icon 'industry/technician.png'>><<lanLink ['Hire the technician (0:15)', '聘请技术员 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
         <<if _lab.act('technician')>>
@@ -400,7 +373,7 @@
         <<option 'CN'>>
           加工材料费每份药剂起价 <<printmoney 42000>>，每份花料起价 <<printmoney 8000>>。批次每增加一份，单位材料费降低 3%，最多减价 25%。工资和厂房费用另计。
       <</language>>
-      <br>
+      <br><br>
       <<icon 'industry/phials.png'>><<lanLink ['Process the phials (0:15)', '加工原装药剂 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
         <<if _lab.act('produce_phial', Number(_lab_amount))>>
           <<pass 15>>
@@ -494,7 +467,7 @@
       <<option 'CN'>>
         你已经答应把新货都交给大院，小买家不再来询价。
     <</language>>
-    <br>
+    <br><br>
     <<if _lab.available>>
       <<icon 'company/sales.png'>><<lanLink ['Resume independent sales', '恢复独立销售']>>
         <<deadwood-reblooms-laboratory-instruction 'independent'>>
@@ -566,7 +539,7 @@
             <<option 'CN'>>
               约定账期：<span class='blue'><<= _lab_offer.buyer is 'compound' ? 2 : 5>></span>天。私人批发商可能延期，甚至不付款。
           <</language>>
-          <br>
+          <br><br>
           <<if _lab.available>>
           <<if _lab_offer.units lte (_lab_offer.buyer is 'shop' ? _lab.shopStock : _lab.stock) and (_lab_offer.buyer is 'compound' or (!_lab.trade.exclusive and !_lab.competition))>>
             <<icon 'industry/dispatch.png'>><<lanLink ['Approve collection (0:15)', '批准取货 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
@@ -598,7 +571,7 @@
         <<option 'CN'>>
           还没有报价，买家每周联系厂房。
       <</language>>
-    </span><br>
+    </span><br><br>
   <</if>>
   <<if _lab.available and _lab.stock gt 0 and !_lab_state.job and !_lab_state.invoices.length>>
     <<refuseicon>><<lanLink ['Discard the finished stock', '丢弃成品库存']>>
@@ -608,6 +581,9 @@
   <</if>>
 <</if>>
 <</deadwood-reblooms-dynamicblock>>
+<<if maplebirch.get('Finance').testing>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask Harper about production checks', '向哈珀询问生产检验'] 'Deadwood Reblooms Harper Laboratory'>><</lanLink>><br>
+<</if>>
 <<deadwood-reblooms-industry-return>>
 
 :: Deadwood Reblooms Laboratory Farm
@@ -640,16 +616,6 @@
     原装药剂仍从实验室原有的取货入口领取，下次进城时再交给工厂。诡异的花则留在原有农产库存里，交料时才扣除。
 <</language>>
 <br><br>
-<<if $temple_rank is 'monk' or $temple_rank is 'priest'>>
-  <span class='purple'>
-    <<language>>
-      <<option 'EN'>>
-        The purple light touches the box's rim. You remember the temple's warnings, even as Alex starts calculating the next delivery.
-      <<option 'CN'>>
-        紫光映在盒沿上。艾利克斯开始算下一次交货的收入，你却想起了神殿的警告。
-    <</language>>
-  </span><br><br>
-<</if>>
 <<getouticon>><<lanLink ['Return to the lab', '返回实验室'] 'Farm Still'>><</lanLink>>
 
 :: Deadwood Reblooms Remy Laboratory
@@ -669,12 +635,12 @@
   <<language>>
     <<option 'EN'>>
       "Well, I hope you've found a buyer." <<He>> squares the register with the edge of the desk.
-      <<if maplebirch.get('Romance').remy.farmConflict>>
+      <<if maplebirch.get('Romance')?.remy?.farmConflict>>
         "If this was Alex's idea, ask <<nnpc_him 'Alex'>> how many of my customers have gone over to the farm." <<He>> smiles. "Go on. Ask."
       <<else>>
         "My customers are quite happy with the arrangements we have."
       <</if>>
-      <<if $Romance.remy.romance>>
+      <<if $Romance?.remy?.romance>>
         <br><br>"Next time, tell me first." Remy straightens your cuff. "If you want to talk prices, make an appointment."
       <</if>>
       <br><br>
@@ -685,12 +651,12 @@
       <</if>>
     <<option 'CN'>>
       “但愿你已经找好买主了。”<<He>>把课簿沿着桌边摆齐。
-      <<if maplebirch.get('Romance').remy.farmConflict>>
+      <<if maplebirch.get('Romance')?.remy?.farmConflict>>
         “要是艾利克斯出的主意，你就问问<<nnpc_him 'Alex'>>，我的客人有几个肯上那农场去买货。”<<He>>笑了笑。“尽管去问。”
       <<else>>
         “我的客人跟我做惯了生意，未必肯换人。”
       <</if>>
-      <<if $Romance.remy.romance>>
+      <<if $Romance?.remy?.romance>>
         <br><br>“下回有这样的事，先来告诉我。”雷米替你理了理袖口。“要是想谈价钱，另约个时间。”
       <</if>>
       <br><br>
@@ -708,35 +674,26 @@
     <</if>>
   <</lanLink>><br>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to the courtyard', '返回庭院'] 'Riding School'>><<endevent>><</lanLink>><br>
+<br><<getouticon>><<lanLink ['Return to the courtyard', '返回庭院'] 'Riding School'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Harper Laboratory
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<deadwood-reblooms-laboratory-client>>
-<<if !_lab?.unlocked or !$harperSeen?.includes('hospital') or C.npc.Harper.state isnot 'active'>>
+<<if !_lab.unlocked or (!maplebirch.get('Finance').testing and (!$harperSeen?.includes('hospital') or C.npc.Harper.state isnot 'active'))>>
   <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><</lanLink>><<exit>>
 <</if>>
 <<npc 'Harper'>><<person1>>
-<<language>>
-  <<option 'EN'>>
-    Harper looks up from <<his>> desk. "Your own production?" <<he>> asks. <<His>> eyes move from your face to the batch sheet. "Please, sit. Tell me what you've been using."
-    <br><br>
-    <<He>> leaves your medical file shut and pulls a blank sheet towards <<him>>. At the top, <<he>> writes the workshop's address.
-  <<option 'CN'>>
-    哈珀从办公桌前抬起头。“自己生产了？”<<he>>问，目光从你的脸移到批次单上。“请坐。说说你用了些什么。”
-    <br><br>
-    <<He>>没有打开你的病历，而是抽来一张空白纸，在顶端写下厂房的地址。
-<</language>>
-<br><br>
-<<if $harperSeen.includes('livestock')>>
-  <span class='purple'>
-    <<language>>
-      <<option 'EN'>>
-        You remember the equipment at Remy's farm. Harper follows your glance towards the cupboard, but says nothing about it.
-      <<option 'CN'>>
-        你想起雷米农场里的那些设备。哈珀顺着你的目光看向柜子，却没有提起那里的事。
-    <</language>>
-  </span><br><br>
+<<lanSwitch 'Harper reads the address on the batch sheet. “Your own factory? Sit down. Let’s start with what goes into these.”' '哈珀看了眼批次单上的地址。“你开的厂？坐吧。先说说这里头掺了些什么。”'>><br><br>
+<<set _deadwood_reblooms_ascension to maplebirch.get('Finance').company.ascension>>
+<<if $harperSeen.includes('livestock') and !$avery_fate and !_deadwood_reblooms_ascension.active and !_deadwood_reblooms_ascension.state.clues.includes('equipment')>>
+  <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the equipment at Remy’s farm', '问起雷米农场里的设备')`>>
+    <<if _deadwood_reblooms_ascension.discover('equipment')>>
+      <<lanSwitch '“The same model,” Harper says. “Remy pays for the machines. The hospital supplies the tubing.”' '“同一款。”哈珀答得很快。“雷米付机器的钱，医院出管子。”'>><br><br>
+      <<lanSwitch '“Who pays for the tubing?”' '“管子的钱谁出？”'>><br><br>
+      <<lanSwitch '“You do. It’s on your hospital bill under disposables.”' '“你。住院单上那项一次性耗材。”'>>
+      <<run updateMoment()>>
+    <</if>>
+  <</linkreplace>><br>
 <<elseif $harperSeen.includes('party')>>
   <<language>>
     <<option 'EN'>>
@@ -962,13 +919,10 @@
           "And if you take some home, tell me before you offer me anything. Surprises have their place."
         <</if>>
       <<else>>
-        "I know we sell them." <<His>> voice is quiet. "That doesn't mean nobody can get hurt." <<He>> presses the shelf ticket flat. "Keep the instructions clear. And don't let anyone take them without knowing."
+        "I know we sell them." "That doesn’t make them safe. Put it on the label. People ought to know what they’re taking."
         <<if $sydneyromance>>
           "You can tell me about your work. I want you to." <<He>> looks back at you. "I may still disagree."
         <</if>>
-      <</if>>
-      <<if $temple_rank is 'monk' or $temple_rank is 'priest'>>
-        <br><br>"Have you told Jordan?" Sydney glances towards the door. "Wait. Tell me somewhere else."
       <</if>>
     <<option 'CN'>>
       <<if C.npc.Sydney.corruption gte 10>>
@@ -977,13 +931,10 @@
           “要拿回家，也先告诉我，再问我要不要。惊喜也得挑地方。”
         <</if>>
       <<else>>
-        “我知道店里在卖。”<<His>>声音很轻。“可这不代表不会有人受伤。”<<He>>把货架上的价签压平。“说明写清楚。也别让谁在不知情的情况下服下。”
+        “我知道店里也卖。可这东西吃了会怎么样，你得在标签上写清楚。总得让人知道自己吃的是什么。”
         <<if $sydneyromance>>
           “工作的事，你可以跟我说。我也想听。”<<He>>回头看你。“但我可能还是不赞成。”
         <</if>>
-      <</if>>
-      <<if $temple_rank is 'monk' or $temple_rank is 'priest'>>
-        <br><br>“你跟约旦说过吗？”悉尼往门口看了一眼。“等等，换个地方再说。”
       <</if>>
   <</language>>
   <br><br>

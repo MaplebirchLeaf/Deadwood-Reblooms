@@ -28,7 +28,6 @@
   <<if maplebirch.get("Finance").realEstate.isFrozen(_property.id)>>
     <span class='red'><<lanSwitch 'The bank has frozen this property.' '银行已经冻结这处房产。'>></span><br>
   <</if>>
-  <span class='green'><<lanSwitch 'This is one of your homes.' '这里也是你的住所。'>></span><br><br>
   <<deadwood-reblooms-scandal-entry>>
   <<deadwood-reblooms-home-staff-presence>>
   <<if _home_estate.rural.home(_property.id)>><<include 'Deadwood Reblooms Rural Household'>><</if>>
@@ -223,8 +222,8 @@
     <</capture>>
   <</for>>
   <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
-  <<if _household.home.length is 2 and (_home_pair isnot 'Kylar:Sydney' or !_home_estate.residents.refusal(['Kylar', 'Sydney'], _property.id))>>
-    <<socialiseicon>><<lanLink `_home_pair is 'Robin:Sydney' ? ['Ask Robin and Sydney to stay (0:20)', '请罗宾和悉尼留下 (0:20)'] : ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)']` 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br><br>
+  <<if _household.home.length is 2>>
+    <<socialiseicon>><<lanLink `_home_pair is 'Robin:Sydney' ? ['Ask Robin and Sydney to stay (0:20)', '请罗宾和悉尼留下 (0:20)'] : ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)']` 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>
   <<if _home_estate.outings.canPlan>>
@@ -273,7 +272,25 @@
   <</if>>
   <<npc _companion.id>><<person1>>
   <<set _evening_moment to _estate.residents.activity(_companion)>>
-  <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>><br><br>
+  <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>>
+  <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
+  <<earnFeat 'Deadwood Reblooms Leave a Light On'>>
+  <<set _evening_key to _property.id + ':' + _companion.id>>
+  <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
+    <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
+    <<stress -2>><<lstress>>
+    <<if _estate.residents.stage(_companion.id) gte 2 and _estate.residents.canFlirt(_companion.id) and random(1, 4) is 1>>
+      <br><br><<switch _companion.id>>
+        <<case 'Robin'>><<lanSwitch 'Robin takes your hand. “I used to wait till everyone else was asleep to do this.”' '罗宾牵起你的手。“以前得等他们都睡了，我才敢这样。”'>>
+        <<case 'Sydney'>><<lanSwitch 'Sydney leans against you. “We can stay up a bit longer, can’t we?”' '悉尼靠了过来。“咱们晚一点睡也没关系吧？”'>>
+        <<case 'Kylar'>><<lanSwitch '“You’re staying here tonight, aren’t you?” Kylar slips a hand into yours.' '“你今晚就睡这儿，对吧？”凯拉尔把手塞进你手里。'>>
+        <<case 'Whitney'>><<lanSwitch 'Whitney pulls you closer. “Oi. I was using that shoulder.”' '你刚挪开一点，惠特尼又把你拽了回来。“喂，我还枕着呢。”'>>
+        <<case 'Adrian'>><<lanSwitch 'Under the table, Adrian’s foot finds yours. Neither of you moves away.' '桌子底下，阿德里安的脚碰到了你的脚。你们谁也没挪开。'>>
+        <<case 'Mason'>><<lanSwitch 'Mason puts an arm round you. “Is this all right?”' '梅森揽住你的肩。“这样行吗？”'>>
+        <<default>><<lanSwitch 'You settle against <<him>>. <<He>> makes room for you.' '你往<<him>>身边靠了靠。<<He>>挪了挪，给你腾出位置。'>>
+      <</switch>><<npcincr _companion.id lust 2>><<glust _companion.id>><<arousal 200>><<garousal>>
+    <</if>>
+  <</if>><br><br>
   <<if _companion.id is 'Robin' and maplebirch.get('Romance')?.robin and $Romance.robin.shop and C.npc.Robin.trauma lt 20>>
     <<language>>
       <<option 'EN'>>
@@ -302,40 +319,11 @@
     <<run statusCheck('Sydney')>>
     <<language>>
       <<option 'EN'>>
-        Sydney unfolds a recipe <<nnpc_Mum 'Sirris'>> wrote out at the estate. <<if _sydneyStatus.includes('corrupt')>>"We could make this here," <<he>> says, glancing toward the kitchen with a teasing grin. "Try not to make a mess of me while we do."<<elseif _sydneyStatus.includes('pure')>>"We could try making this here," <<he>> says softly, looking toward the kitchen with a hopeful smile.<<else>>"We could make this here," <<he>> says, looking toward the kitchen.<</if>>
+        Sydney shows you a recipe in <<nnpc_Mum 'Sirris'>>’s handwriting. <<if _sydneyStatus.includes('corrupt')>>“It says to let it cool for half an hour. Any ideas?”<<elseif _sydneyStatus.includes('pure')>>“Could we make enough to take some to the temple?”<<else>>“Have we got everything we need?”<</if>>
       <<option 'CN'>>
-        悉尼摊开一张从庄园带来的食谱，上面是<<nnpc_Mum 'Sirris'>>的字迹。<<if _sydneyStatus.includes('corrupt')>>“我们可以在这里试试。”悉尼望向厨房，嘴角扬起一点坏笑，“不过别光顾着弄乱我。”<<elseif _sydneyStatus.includes('pure')>>“我们可以在这里试着做做看。”悉尼望向厨房，眼里透着期待，小声说。<<else>>“我们可以在这里试试。”悉尼望向厨房。<</if>>
+        悉尼给你看从庄园带回来的食谱，是<<nnpc_Mum 'Sirris'>>写的。<<if _sydneyStatus.includes('corrupt')>>“做好以后要晾半个小时。想好怎么打发这半个小时了吗？”<<elseif _sydneyStatus.includes('pure')>>“能多做一点吗？我想带些去神殿。”<<else>>“咱们这儿材料够吗？”<</if>>
     <</language>><br><br>
   <</if>>
-  <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
-  <<earnFeat 'Deadwood Reblooms Leave a Light On'>>
-  <<set _evening_key to _property.id + ':' + _companion.id>>
-  <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
-    <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
-    <<stress -2>><<lstress>><br>
-    <<if _estate.residents.stage(_companion.id) gte 2 and C.npc[_companion.id].love gte 40 and !_estate.residents.reserved(_companion.id) and random(1, 4) is 1>>
-      <<language>>
-        <<option 'EN'>>
-          <<if ['Whitney', 'Wren', 'Avery', 'Remy'].includes(_companion.id)>>
-            Before you can even hang up your coat, <<nnpc_he _companion.id>> catches your waist by the doorframe and steals a slow, warm kiss at the corner of your mouth. "<span class='lewd'>Didn't think you were getting past me that easily, did you?</span>"
-          <<elseif ['Robin', 'Sydney', 'Mason', 'Alex'].includes(_companion.id)>>
-            As you turn from the door, <<nnpc_he _companion.id>> steps in close and loops an arm around your waist, resting <<nnpc_his _companion.id>> chin briefly against your shoulder. "<span class='teal'>I was counting down the minutes until you got back.</span>"
-          <<else>>
-            <<nnpc_He _companion.id>> steps close enough to brush a stray lock of hair behind your ear, fingers lingering warmly against your jaw before letting go.
-          <</if>>
-        <<option 'CN'>>
-          <<if ['Whitney', 'Wren', 'Avery', 'Remy'].includes(_companion.id)>>
-            你还没来得及挂好外衣，<<nnpc_he _companion.id>>已经顺手扣住你的腰，把你往门框边一带，在唇角偷了一个温热又慢条斯理的吻。“<span class='lewd'>真以为能就这么从我眼前溜过去？</span>”
-          <<elseif ['Robin', 'Sydney', 'Mason', 'Alex'].includes(_companion.id)>>
-            你刚转过身，<<nnpc_he _companion.id>>便凑近一步伸手揽住你的腰，把下巴搁在你肩头停了一瞬。“<span class='teal'>我刚才还在数着时间等你回来呢。</span>”
-          <<else>>
-            <<nnpc_He _companion.id>>走近替你把碎发别到耳后，温热的指尖在你下颌边多停了一拍，才舍得松开。
-          <</if>>
-      <</language>><<npcincr _companion.id lust 2>><<glust _companion.id>><<arousal 200>><<garousal>><br><br>
-    <</if>>
-  <</if>>
-
-
   <<deadwood-reblooms-home-resident-flirt _companion>>
   <<deadwood-reblooms-home-actions _companion>>
   <<if _estate.canIntimate(_companion.id, _property.id)>>

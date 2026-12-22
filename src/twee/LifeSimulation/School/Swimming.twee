@@ -1,0 +1,697 @@
+:: Deadwood Reblooms Swimming Lesson Widgets [widget]
+
+<<widget 'deadwood-reblooms-swimming-lesson-check'>>
+  <<set _deadwood_reblooms_swimming_pool_safe to Boolean(maplebirch.get('LifeSimulation')) and $location is 'pool'
+    and C.npc.Mason.init is 1 and C.npc.Mason.state is 'active'
+    and !$combat and !$statFreeze and !$replayScene and !$possessed
+    and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and $stress lt $stressmax and !isPregnancyEnding()>>
+  <<set _deadwood_reblooms_swimming_lesson_safe to _deadwood_reblooms_swimming_pool_safe
+    and Time.schoolDay and Time.hour is 14 and $schoolstate is 'fifth' and $poolroomstate is 'own'
+    and !($swimnudecounter gte 10 and $swimall isnot 1 and !maplebirch.get('LifeSimulation').school.dressCode.allowsNudity)>>
+  <<set _deadwood_reblooms_swimming_lesson_ready to _deadwood_reblooms_swimming_lesson_safe and Time.minute lt 59 and $phase is 0>>
+  <<set _deadwood_reblooms_swimming_private_ready to _deadwood_reblooms_swimming_pool_safe and Time.schoolDay
+    and ((Time.hour is 14 and Time.minute gte 45) or Time.hour is 15)
+    and ($LifeSimulation.school.swimming.coached_day is Time.days or $LifeSimulation.school.swimming.requested_day is Time.days)>>
+<</widget>>
+
+<!-- 无固定目标的链接先重验课堂。同一个面板的重复点击不排入多次跳转。 -->
+<<widget 'deadwood-reblooms-swimming-lesson-choice'>>
+  <<set _deadwood_reblooms_swimming_choice_target to _args[1], _deadwood_reblooms_swimming_choice_source to $passage, _deadwood_reblooms_swimming_choice_used to false>>
+  <<capture _deadwood_reblooms_swimming_choice_target _deadwood_reblooms_swimming_choice_source _deadwood_reblooms_swimming_choice_used>>
+    <<lanLink _args[0]>>
+      <<deadwood-reblooms-swimming-lesson-check>>
+      <<if !_deadwood_reblooms_swimming_choice_used and !_deadwood_reblooms_swimming_lesson_navigating and _deadwood_reblooms_swimming_lesson_ready and $passage is _deadwood_reblooms_swimming_choice_source>>
+        <<set _deadwood_reblooms_swimming_choice_used to true>>
+        <<set _deadwood_reblooms_swimming_lesson_navigating to true>>
+        <<goto _deadwood_reblooms_swimming_choice_target>>
+      <</if>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-swimming-lesson-link'>>
+  <<deadwood-reblooms-swimming-lesson-check>>
+  <<if _deadwood_reblooms_swimming_lesson_ready>>
+    <<icon 'school/swimming-practice.png'>><<deadwood-reblooms-swimming-lesson-choice `['Adjust your practice', '调整练习内容']` 'Deadwood Reblooms Swimming Practice'>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-school-pool-private-link'>>
+  <<deadwood-reblooms-swimming-lesson-check>>
+  <<if _deadwood_reblooms_swimming_pool_safe and Time.schoolDay and ((Time.hour is 14 and Time.minute gte 45) or (Time.hour is 15 and Time.minute lte 10))
+    and (C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 15 or $LifeSimulation.school.swimming.requested_day is Time.days)
+    and $LifeSimulation.school.swimming.coached_day isnot Time.days>>
+    <<socialiseicon 'ask'>><<lanLink `['Stay behind for private coaching with Mason', '留下来接受梅森的课后单独辅导']` 'Deadwood Reblooms Swimming Private'>><<set $LifeSimulation.school.swimming.coached_day to Time.days>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-swimming-lesson-return'>>
+  <<deadwood-reblooms-swimming-lesson-check>>
+  <<if $nextPassage or $nextPassageCheck>>
+    <<getouticon>><<lanLink `['Continue', '继续']` `$nextPassage || $nextPassageCheck`>><</lanLink>><br>
+  <<elseif _deadwood_reblooms_swimming_lesson_ready>>
+    <<getouticon>><<lanLink ['Return to the swimming lesson', '返回游泳课'] 'Swimming Lesson'>><</lanLink>><br>
+  <<elseif $location is 'pool'>>
+    <<getouticon>><<lanLink ['Return to the pool', '返回泳池'] 'School Pool'>><</lanLink>><br>
+  <<elseif $safePassage>>
+    <<getouticon>><<lanLink ['Return', '返回'] $safePassage>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 沿用 swimminglessoneffects 的原生课时、负担和事件宏。
+     课终按 Focus 的互斥更衣分支，避免 exposed 与 swimall 同时成立时重复输出入口。 -->
+<<widget 'deadwood-reblooms-swimming-lesson-effects'>>
+  <<set $_swimming_practice to _args[0], _deadwood_reblooms_swimming_practice_source to $passage>>
+  <<deadwood-reblooms-swimming-lesson-check>>
+  <<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+  <<advancelesson>>
+  <<stress _lesson_progress>><<tiredness _lesson_progress>>
+  <<deadwood-reblooms-swimming-lesson-check>>
+  <<if $passage isnot _deadwood_reblooms_swimming_practice_source>><<exit>><</if>>
+  <<if !_deadwood_reblooms_swimming_lesson_safe>>
+    <<lanSwitch 'Your practice is interrupted before you can finish the exercise.' '你还没完成这组练习，就被别的事打断了。'>><br><br>
+    <<deadwood-reblooms-swimming-lesson-return>>
+    <<exit>>
+  <</if>>
+  <<physique 3>><<swimmingskilluse>>
+  <<if $_swimming_practice is 'mason'>><<stress -1>><<lstress>><<elseif $_swimming_practice is 'handson' or $_swimming_practice is 'flaunt' or $_swimming_practice is 'underwater'>><<stress -2>><<lstress>><<else>><<tiredness 1>><<gtiredness>><</if>>
+  <br><br>
+  <<endevent phaseless>>
+  <<if $phase is 1>>
+    <<set $phase to 0>>
+    <<lanSwitch 'The bell rings. Mason calls the class out of the water and directs everyone towards the changing rooms.' '下课铃响了。梅森招呼全班上岸，让大家前往更衣室。'>><br><br>
+    <<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>
+  <<else>>
+    <<set _mod to $exposed gte 1 ? 1 : 0.2>>
+    <<if dangerEvent(_mod, 8900)>><<eventsswimming>><<else>><<eventsswimmingsafe>><</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Swimming Practice
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'There is no time for another exercise in this lesson now.' '现在无法在这堂课上开始另一组练习。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Water slaps against the lane ropes as the class turns at the far wall. Mason watches from the side, occasionally calling a correction across the pool.
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      You can use the next part of the lesson to work on one movement at a time. The wall is close enough to stop and catch your breath.
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      You already keep a steady pace. A closer look at your technique might help you stop wasting effort between strokes and turns.
+    <<else>>
+      You can complete a length without stopping, but your breathing and turns do not always fit the rhythm of your strokes.
+    <</if>>
+  <<option 'CN'>>
+    同学们在对面的池壁转身，水波拍打着泳道线。梅森站在池边观察，不时隔着水面提醒谁调整动作。
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      接下来的课时可以用来逐个练习动作。池壁就在近处，累了便能停下来喘口气。
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      你已经能保持稳定的速度。仔细纠正泳姿，或许能减少划水与转身之间多余的动作。
+    <<else>>
+      你能不停歇地游完一趟，但换气和转身有时还跟不上划水的节奏。
+    <</if>>
+<</language>><br><br>
+
+<<socialiseicon 'ask'>><<deadwood-reblooms-swimming-lesson-choice `['Ask Mason to correct your technique', '请梅森纠正动作']` 'Deadwood Reblooms Swimming Guidance'>><<lstress>><<gswimming>><br>
+<<swimmingicon>><<deadwood-reblooms-swimming-lesson-choice `['Practise breathing and turns', '练习换气与转身']` 'Deadwood Reblooms Swimming Turns'>><<gswimming>><<gtiredness>><br>
+<<socialiseicon 'ask'>><<deadwood-reblooms-swimming-lesson-choice `['Ask Mason about pace and swimming strokes', '向梅森请教配速与泳姿']` 'Deadwood Reblooms Swimming Advice'>><<lstress>><br><br>
+
+<<socialiseicon>><<deadwood-reblooms-swimming-lesson-choice `['Ask Mason for hands-on posture guidance', '请求梅森下水贴身纠正姿势']` 'Deadwood Reblooms Swimming HandsOn'>><<gswimming>><<glust 'Mason'>><br>
+
+<<if hasSexStat('exhibitionism', 1) or $exposed gte 1 or $swimall is 1>>
+  <<swimicon 'back'>><<deadwood-reblooms-swimming-lesson-choice `['Flaunt your body and swimwear at the poolside', '在池边向梅森展示身材与泳装']` 'Deadwood Reblooms Swimming Flaunt'>><<exhibitionismLabel 1>><<glust 'Mason'>><br>
+<</if>>
+
+<<if hasSexStat('promiscuity', 2) and C.npc.Mason.lust gte 10>>
+  <<swimmingicon>><<deadwood-reblooms-swimming-lesson-choice `['Dive underwater to stealthily tease Mason', '潜入水下悄悄对梅森恶作剧']` 'Deadwood Reblooms Swimming Underwater'>><<promiscuityLabel 2>><<gglust 'Mason'>><br>
+<</if>>
+
+<<if (C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 15) and $LifeSimulation.school.swimming.coached_day isnot Time.days and $LifeSimulation.school.swimming.requested_day isnot Time.days>>
+  <<socialiseicon 'ask'>><<deadwood-reblooms-swimming-lesson-choice `['Ask Mason to stay behind after class for private coaching', '请梅森在下课后留下来单独辅导你']` 'Deadwood Reblooms Swimming Private Request'>><<glove>><<glust 'Mason'>><br>
+<</if>>
+<br>
+<<deadwood-reblooms-swimming-lesson-return>>
+
+:: Deadwood Reblooms Swimming Advice
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'Mason has to attend to the lesson. Your questions will have to wait.' '梅森得先照看课堂，你的问题只能稍后再问。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    "How fast should I be going?" you ask. Mason glances along the lane before answering, making sure no one is waiting to push off.
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      "Fast enough to keep moving. Not so fast that you forget to breathe." <<He>> points to the nearby wall. "Start with a short distance. Stop there when you need to. We can work on speed once you're comfortable."
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      "Try keeping the same pace all the way back," <<he>> says. "You start quickly, but your last few strokes get shorter. Save enough for the turn. You're doing well; you don't have to win every length."
+    <<else>>
+      "A pace you can repeat," <<he>> says. "If you need a long rest after every length, ease off a little. I'd rather see you finish the movement properly than rush it."
+    <</if>>
+    <br><br>
+    You ask whether changing strokes would help. Mason starts to demonstrate with <<his>> arms, then draws them in to let a student pass. "Sorry. Not much room here. Each stroke takes practice. Pick one to work on first, and tell me which part is giving you trouble."
+  <<option 'CN'>>
+    “我该游多快？”你问。梅森沿泳道看了一眼，确认没有人在等着蹬壁出发，才回答你。
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      “能让身体向前就行，别快到忘了换气。”<<He>>指指近处的池壁。“先游一小段，需要时就在那里停下。等适应了，再练速度。”
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      “试着保持同样的速度游回来，”<<he>>说，“你起步很快，但最后几下划水会缩短。给转身留点力气。你游得不错，不用每一趟都争第一。”
+    <<else>>
+      “用你能反复保持的速度，”<<he>>说，“要是每游一趟都得休息很久，就稍微慢点。我宁愿看你把动作做完整，也不想让你一味求快。”
+    <</if>>
+    <br><br>
+    你又问换一种泳姿是否会有帮助。梅森刚抬手准备示范，便收起手臂，让一名同学从旁边经过。“抱歉，这里有点挤。每种泳姿都得练习。先选一种，再告诉我哪个动作让你为难。”
+<</language>><br><br>
+<<swimmingicon>><<deadwood-reblooms-swimming-lesson-choice `['Return to the practice choices', '返回练习选项']` 'Deadwood Reblooms Swimming Practice'>><br><br>
+<<deadwood-reblooms-swimming-lesson-return>>
+
+:: Deadwood Reblooms Swimming Guidance
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'Mason has the class move on. You cannot begin that exercise now.' '梅森已经让全班转入下一项练习，现在没法开始这组了。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You wait at the wall until Mason looks your way, then ask <<him>> to watch your next length. <<He>> clears a little space beside the lane rope. "Go on. Take your time."
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      You lift your head too far when you breathe and lose your balance. Mason has you stay by the wall and practise breathing out into the water before trying a short distance again. This time you reach the wall without rushing the last few strokes.
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      Mason follows your strokes, then points out that one hand crosses too far inward as it enters the water. You repeat the length with a straighter reach. The change is small, but you no longer have to correct your direction with every other kick.
+    <<else>>
+      Mason asks you to slow down enough to finish each stroke before starting the next. You try again. The water still catches your face once, but the second length feels less hurried.
+    <</if>>
+    <br><br>
+    "Keep working on that," Mason says before turning to another student. Having one clear correction to follow makes the practice easier to face.
+  <<option 'CN'>>
+    你在池壁边等梅森看过来，请<<him>>观察你接下来这一趟。<<He>>在泳道线旁留出一点空位。“来吧，慢慢游。”
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      你换气时把头抬得太高，身体跟着失去平衡。梅森让你留在池壁边，先练习在水里呼气，再重新游一小段。这次你游到池壁时，没有急着划完最后几下。
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      梅森看完你的划水，指出一只手入水时向内偏得太多。你伸直手臂，再游一趟。改动很小，却让你不用隔几下打腿就得纠正一次方向。
+    <<else>>
+      梅森让你放慢一点，每次划水做完整后再接下一次。你重新试了一趟。水还是呛到脸上一次，但第二趟游得没那么仓促了。
+    <</if>>
+    <br><br>
+    “继续练这个。”梅森说完，转身去看另一名同学。有了明确要改进的地方，练习也没那么让人紧张了。
+<</language>><br><br>
+<<deadwood-reblooms-swimming-lesson-effects 'mason'>>
+
+:: Deadwood Reblooms Swimming Turns
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'The class has moved on. You cannot begin that exercise now.' '课程已经转入下一项安排，现在没法开始这组练习。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You choose a quiet stretch beside the lane rope. The wall clock ticks above the changing room doors while water spills into the gutter at the pool's edge.
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      You keep one hand on the wall, lower your face and breathe out slowly. Once that feels manageable, you push away for a few strokes, then return to touch the wall and turn. You need several rests, but the last attempt leaves you less breathless than the first.
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      You count your last few strokes before the wall and turn without pausing to look up. Your first push sends you slightly off line. On the next length you keep your feet more squarely against the wall, and carry the glide into your opening strokes.
+    <<else>>
+      You concentrate on breathing out before turning your head for air. At the wall you touch, draw your knees in and push back along the lane. You lose the rhythm a few times, but begin to join the movements without a long pause between them.
+    <</if>>
+    <br><br>
+    The repeated pushes leave your legs tired. You ease the pace when Mason calls the next instruction.
+  <<option 'CN'>>
+    你在泳道线旁选了段不拥挤的水面。更衣室门上方的挂钟滴答作响，池水顺着边缘流进排水槽。
+    <br><br>
+    <<if currentSkillValue('swimmingskill') lte 300>>
+      你一手扶着池壁，把脸浸入水里，慢慢呼气。等适应一些后，你蹬壁游出几下，再回来触壁转身。中间休息了好几次，但最后一次尝试不像起初那样喘不过气。
+    <<elseif currentSkillValue('swimmingskill') gte 700>>
+      你数好触壁前最后几次划水，没有抬头停顿便转了身。第一次蹬壁时，方向偏了一点。下一趟你让双脚更稳地抵住池壁，将滑行顺畅地接进最初几次划水。
+    <<else>>
+      你专心在转头吸气前先把气呼出去。到了池壁便触壁、收腿，再蹬回泳道。节奏还是断了几次，但动作之间已经不必停顿那么久。
+    <</if>>
+    <br><br>
+    反复蹬壁让双腿有些发酸。听见梅森发出下一项指令，你便放缓了速度。
+<</language>><br><br>
+<<deadwood-reblooms-swimming-lesson-effects 'turns'>>
+
+:: Deadwood Reblooms Swimming HandsOn
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'Mason has to attend to the class. Hands-on coaching will have to wait.' '梅森得先照看整个班级，贴身指导只能稍后再说了。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You swim over to Mason and ask if <<he>> can physically support your waist in the water to help correct your hip buoyancy and kick alignment.
+    <br><br>
+    Mason blinks, coloring a little. "Hands-on? Well... keeping your hips up is crucial. Alright, let me get behind you. Try to stay relaxed."
+    <br><br>
+    Mason slides into the water and positions <<himself>> directly behind you. <<His>> large, firm hands reach around your waist, fingers pressing into the skin just above your hips to lift you into proper alignment. The water swirls around you, slick and warm against your contact points.
+  <<option 'CN'>>
+    你游到梅森近旁，询问<<him>>能否下水用双手托住你的腰身，亲手纠正你下半身的漂浮与打腿姿态。
+    <br><br>
+    梅森愣了一下，耳根泛红。“贴身指导？嗯……保持髋部浮力确实很要紧。好吧，我到你身后去，试着放松身体。”
+    <br><br>
+    梅森滑入水中，来到你正后方。<<His>>宽大结实的手掌环上你的腰，指腹稳稳抵住腰侧皮肤把你托平。池水在你们之间打着旋，相贴的皮肤在水里又滑又热。
+<</language>><br><br>
+
+<<icon 'school/swimming-practice.png'>><<lanLink `['Focus obediently on your kicks with Mason\'s support', '在梅森的托扶下顺从练习打腿']` 'Deadwood Reblooms Swimming HandsOn Focus'>><</lanLink>><<gswimming>><<lstress>><br>
+
+<<if hasSexStat('promiscuity', 1)>>
+  <<loveicon>><<lanLink `['Arch your hips and press back against Mason\'s hands', '有意弓起腰身，向后磨蹭梅森的双手']` 'Deadwood Reblooms Swimming HandsOn Arch'>><</lanLink>><<promiscuityLabel 1>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+<<if hasSexStat('promiscuity', 2)>>
+  <<loveicon>><<lanLink `['Reach behind through the water and stroke Mason\'s arm', '反手伸向身后，在水下轻抚梅森结实的手臂']` 'Deadwood Reblooms Swimming HandsOn Touch'>><</lanLink>><<promiscuityLabel 2>><<gglust 'Mason'>><<ggarousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Swimming HandsOn Focus
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You follow Mason's instructions, kicking your feet in rhythmic flutters while supported by <<his>> broad palms beneath your waist. As the water churns between your bodies, each kick sways your hips against <<his>> slick palms. Mason's fingers twitch with a sudden tightness before <<he>> catches <<himself>>, clearing <<his>> throat to steady <<his>> voice.
+    <br><br>
+    "Good, exactly like that," Mason murmurs, <<his>> ears tinged pink above the water. "Keep your hips up... feel how much easier it is?" <<He>> holds you firmly, never letting you sink while your breathing falls into rhythm with <<his>>.
+  <<option 'CN'>>
+    你顺从梅森的指导，借着<<his>>托在腰上的双手摆动双腿。水流在你们贴紧的身体间涌动，你腰胯每次晃动都会蹭过<<his>>湿滑的掌心。梅森的指节突然攥紧了一瞬，随即猛地回过神来，清了清嗓子稳住声线。
+    <br><br>
+    “很好，就是这样……”梅森压低了声音，露出水面的耳根红了一片，“保持这个姿势……是不是省力些了？”<<He>>的大手稳稳托着你，始终没让你的腰沉下去，两人在水波中的呼吸渐渐重合。
+<</language>><br><br>
+<<npcincr Mason love 1>><<npcincr Mason lust 1>><<deadwood-reblooms-swimming-lesson-effects 'handson'>>
+
+:: Deadwood Reblooms Swimming HandsOn Arch
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You let your hips dip, then arch your spine, rubbing the curve of your waist and backside firmly against Mason's wet hands and chest beneath the surface.
+    <br><br>
+    Mason's breath catches audibly in <<his>> throat. <<His>> fingers tighten reflexively against your waist, clutching your flesh with sudden intensity.
+    <br><br>
+    "W-what are you doing... keep your posture straight..." <<he>> stammers in a desperate whisper, <<his>> face burning red. Yet despite <<his>> words, <<his>> grip does not release you, and you feel the quickened thumping of <<his>> heart vibrating against your back through the water.
+  <<option 'CN'>>
+    你故意让腰身往下一沉，随后刻意挺起背脊，在水下把腰臀紧紧贴到梅森湿漉漉的手掌和胸膛上。
+    <br><br>
+    梅森喉咙里猛地漏出一声倒抽气，手指本能地收紧，指腹重重陷进你的腰侧。
+    <br><br>
+    “你、你在干什么……姿势放平稳……”<<he>>压低声音慌乱地喘着，脸颊红得发烫。可<<his>>手不但没松开，反而在水波的晃动下把你贴得更紧，你甚至能隔着水感觉到<<he>>胸口传来的剧烈心跳。
+<</language>><br><br>
+<<promiscuityMessage 1>><<arousal 300>><<npcincr Mason lust 4>><<npcincr Mason dom -1>><<deadwood-reblooms-swimming-lesson-effects 'handson'>>
+
+:: Deadwood Reblooms Swimming HandsOn Touch
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You reach back and take Mason’s hand under the water.
+    <br><br>
+    Mason looks across the pool. The class is on the return length.
+    <br><br>
+    “Both hands out in front, please.” You let go. “Thank you.”
+  <<option 'CN'>>
+    你反过手，在水下握住了梅森的手。
+    <br><br>
+    梅森望向泳池对面。同学们已经游回来了。
+    <br><br>
+    “两只手都往前伸，好吗？”你松开手。“谢谢。”
+<</language>><br><br>
+<<promiscuityMessage 2>><<arousal 500>><<npcincr Mason lust 6>><<npcincr Mason dom -1>><<deadwood-reblooms-swimming-lesson-effects 'handson'>>
+
+:: Deadwood Reblooms Swimming Flaunt
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>>
+  <<lanSwitch 'The class is moving on. You cannot pose by the poolside now.' '课堂正在继续，现在没法在池边展示了。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You pull yourself up on the edge of the pool beside Mason.
+    <br><br>
+    <<if $swimall is 1 or $exposed gte 2>>
+      Water runs off your shoulders and splashes onto <<his>> feet.
+    <<else>>
+      Your swimsuit drips onto <<his>> feet.
+    <</if>>
+    <br><br>
+    “You’ve still got two lengths to go.” Mason checks <<his>> tally. “One. Sorry.”
+  <<option 'CN'>>
+    你游到梅森身边，双手撑上池沿。
+    <br><br>
+    <<if $swimall is 1 or $exposed gte 2>>
+      水顺着你的肩膀淌下来，溅了<<him>>一脚。
+    <<else>>
+      泳衣上的水滴在<<his>>脚上。
+    <</if>>
+    <br><br>
+    “你还差两个来回。”梅森看了看记录。“抱歉，一个。”
+<</language>><br><br>
+
+<<socialiseicon 'ask'>><<lanLink `['Ask Mason to evaluate your swimming figure', '向梅森请教自己的体态是否适合游泳']` 'Deadwood Reblooms Swimming Flaunt Figure'>><</lanLink>><<exhibitionismLabel 1>><<glust 'Mason'>><br>
+
+<<if hasSexStat('exhibitionism', 2)>>
+  <<loveicon>><<lanLink `['Slowly stroke the water droplets down your chest and belly', '当着梅森的面，将水珠沿着胸口与小腹抚下']` 'Deadwood Reblooms Swimming Flaunt Stroke'>><</lanLink>><<exhibitionismLabel 2>><<gglust 'Mason'>><<garousal>><br>
+<</if>>
+
+<<if hasSexStat('promiscuity', 2)>>
+  <<loveicon>><<lanLink `['Tease Mason about <<his>> burning blush', '娇笑着调侃梅森通红的脸颊']` 'Deadwood Reblooms Swimming Flaunt Tease'>><</lanLink>><<promiscuityLabel 2>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Swimming Flaunt Figure
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    "Coach, do you think my build is streamlined enough for competitive swimming?" you ask sweetly, arching your back and rolling your shoulders back.
+    <br><br>
+    Mason coughs frantically into <<his>> fist, desperately trying to keep <<his>> eyes on your face. "Y-yes! Very streamlined! Excellent shoulder flexibility! Now please... get back in the water before you catch a chill!"
+  <<option 'CN'>>
+    “教练，你觉得我的身段适合练竞技游泳吗？”你仰起脸冲<<him>>笑笑，顺势挺起胸膛，向后舒展双肩。
+    <br><br>
+    梅森狼狈地握拳抵在唇边剧烈咳嗽，拼命想把目光固定在你的脸庞上。“适、适合！非常流线型！肩部柔韧性也很好！现在快……快回水里去，别着凉了！”
+<</language>><br><br>
+<<exhibitionismMessage 1>><<npcincr Mason lust 2>><<npcincr Mason love 1>><<arousal 200>><<deadwood-reblooms-swimming-lesson-effects 'flaunt'>>
+
+:: Deadwood Reblooms Swimming Flaunt Stroke
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Holding Mason's gaze, you raise one dripping hand to your throat and slowly drag your fingers down over your chest and across your belly, brushing away the glistening water droplets in a languid caress.
+    <br><br>
+    Mason's jaw drops. <<He>> almost drops the clipboard before catching it awkwardly against <<his>> chest, hiding <<his>> lower face behind it like a shield.
+    <br><br>
+    "G-get down! Right this second!" <<he>> squeaks, but <<his>> wide, dilated pupils remain fixed on your wet body until you finally slip back beneath the ripples with a playful splash.
+  <<option 'CN'>>
+    迎着梅森发直又慌乱的眼神，你抬起一只滴水的手按上脖颈，指尖慢吞吞地滑过胸口和小腹，顺手把皮肤上的水珠抹开。
+    <br><br>
+    梅森张着嘴，手中的写字板差点滑落，被<<he>>慌乱地一把按在胸口，像盾牌一样挡住下半张脸。
+    <br><br>
+    “快、快下去！立刻！”<<he>>的声音都有些发尖，可<<his>>睁大的眼睛却一直钉在你湿淋淋的身上，直到你笑了一声，重新滑回水里。
+<</language>><br><br>
+<<exhibitionismMessage 2>><<fameexhibitionism 2>><<npcincr Mason lust 4>><<arousal 400>><<deadwood-reblooms-swimming-lesson-effects 'flaunt'>>
+
+:: Deadwood Reblooms Swimming Flaunt Tease
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    "Is it too hot in here, coach?" you murmur, tilting your head suggestively. "Your face is even redder than your whistle."
+    <br><br>
+    Mason groans in sheer mortification, turning <<his>> head completely away and rubbing the back of <<his>> neck. "The air by the pool is humid, that's all! Stop teasing your teacher and return to your lane!"
+  <<option 'CN'>>
+    “泳池里很热吗，梅森教练？”你歪着头眨眨眼，故意打趣<<him>>，“你的脸比脖子上挂的红色哨子还要红呢。”
+    <br><br>
+    梅森羞耻地低哼一声，彻底别过头去，一手用力揉着滚烫的后颈。“这、这是池边湿气重闷的！别调侃你的老师，快回泳道去！”
+<</language>><br><br>
+<<promiscuityMessage 2>><<npcincr Mason lust 3>><<npcincr Mason dom -1>><<arousal 300>><<deadwood-reblooms-swimming-lesson-effects 'flaunt'>>
+
+:: Deadwood Reblooms Swimming Underwater
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready or !hasSexStat('promiscuity', 2) or C.npc.Mason.lust lt 10>>
+  <<lanSwitch 'The class has moved on. You cannot swim underwater to Mason now.' '课堂正在继续，现在无法潜入水下寻找梅森。'>><br><br>
+  <<deadwood-reblooms-swimming-lesson-return>>
+  <<exit>>
+<</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    While Mason stands waist-deep near the deep end calling out lap times to the class, you take a deep breath and submerge soundlessly beneath the lane rope.
+    <br><br>
+    Gliding like an otter beneath the churned bubbles, you swim straight between the kicking legs of your classmates and approach Mason. Under the sparkling, chlorinated water, Mason's muscular legs, toned thighs, and athletic waist are entirely within your grasp.
+  <<option 'CN'>>
+    趁着梅森站在深水区边缘给游趟的同学们报秒，你深深吸了一口气，无声无息地潜入泳道绳下。
+    <br><br>
+    你在翻腾的水泡间像水獭般灵巧滑行，穿过同学们拍打水花的小腿，悄悄接近梅森。在碧蓝清澈的池水下，梅森肌肉线条清晰的双腿、紧实的大腿与腰胯近在眼前。
+<</language>><br><br>
+
+<<loveicon>><<lanLink `['Caress Mason\'s muscular thighs and rear underwater', '在水下温柔抚摸梅森的大腿与臀部']` 'Deadwood Reblooms Swimming Underwater Thighs'>><</lanLink>><<promiscuityLabel 2>><<glust 'Mason'>><<garousal>><br>
+
+<<if hasSexStat('promiscuity', 3)>>
+  <<loveicon>><<lanLink `['Boldly fondle the swelling bulge in Mason\'s swimwear', '大胆隔着泳裤抚摩梅森隆起的热处']` 'Deadwood Reblooms Swimming Underwater Bulge'>><</lanLink>><<promiscuityLabel 3>><<gglust 'Mason'>><<ggarousal>><br>
+<</if>>
+
+:: Deadwood Reblooms Swimming Underwater Thighs
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You glide your palms up Mason's strong, smooth calves and curve your fingers over <<his>> firm swimmer's buttocks beneath the surface.
+    <br><br>
+    Above water, Mason's voice leaps an entire octave: "Keep your—h-hah!—keep your stroke rate steady, everyone!"
+    <br><br>
+    Mason grips the lane divider with white knuckles, looking down through the water in stunned disbelief. <<He>> sees you grinning up at <<him>> through the bubbles before you swim back towards the shallows and surface with an innocent expression.
+  <<option 'CN'>>
+    你的双手攀上梅森结实有力的小腿，掌心贴着肌肉起伏一路向上，在水下揉捏起<<his>>紧致饱满的臀部。
+    <br><br>
+    水面上，梅森正在喊话的嗓音猛地拔高了一个八度：“大家注意……呃啊！大家保持划水频率！”
+    <br><br>
+    梅森攥紧泳道线，指节泛白，难以置信地低头望向水底。透过气泡，<<he>>正好看见你在水下朝<<him>>眨了眨眼，随即蹬腿游回浅水区，浮出水面装作若无其事。
+<</language>><br><br>
+<<promiscuityMessage 2>><<arousal 500>><<npcincr Mason lust 5>><<npcincr Mason dom -1>><<deadwood-reblooms-swimming-lesson-effects 'underwater'>>
+
+:: Deadwood Reblooms Swimming Underwater Bulge
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You dive under the surface and reach for Mason as you pass.
+    <br><br>
+    “Keep your kicks...” Mason coughs. “Keep your kicks small.”
+    <br><br>
+    You surface. “That goes for you too,” <<he>> adds, red in the face.
+  <<option 'CN'>>
+    你潜到水下，经过梅森身边时伸手碰了<<him>>一下。
+    <br><br>
+    “打腿的幅度……”梅森咳了一声。“幅度小一点。”
+    <br><br>
+    你浮出水面。“也包括你。”梅森红着脸补了一句。
+<</language>><br><br>
+<<promiscuityMessage 3>><<arousal 800>><<npcincr Mason lust 8>><<npcincr Mason dom -2>><<deadwood-reblooms-swimming-lesson-effects 'underwater'>>
+
+:: Deadwood Reblooms Swimming Private Request
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_lesson_ready or (C.npc.Mason.love lt 15 and C.npc.Mason.lust lt 15) or $LifeSimulation.school.swimming.requested_day is Time.days or $LifeSimulation.school.swimming.coached_day is Time.days>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    You swim to the edge and whisper to Mason, asking if <<he>> would be willing to stay behind after the bell rings to give you private one-on-one coaching in the empty pool.
+    <br><br>
+    Mason's eyes widen. <<He>> nervously glances around the noisy pool before leaning down: "A-after class? Just the two of us? I... well, if you're really determined to improve your technique, I suppose I can stay for a little while once everyone has left."
+  <<option 'CN'>>
+    你游到池边，轻声向梅森提议，希望在下课铃响后单独留下来，让<<him>>在空旷无人的泳池里给你做私密一对一辅导。
+    <br><br>
+    梅森瞪大眼睛，有些局促地环顾着热闹的泳池，随后俯下身低声道：“下、下课后？就我们两个人？我……好吧，如果你真的那么想把泳姿练好，等大家都走了，我可以多留一会儿。”
+<</language>><br><br>
+<<set $LifeSimulation.school.swimming.requested_day to Time.days>>
+<<npcincr Mason love 1>><<npcincr Mason lust 2>><<deadwood-reblooms-swimming-lesson-effects 'mason'>>
+
+:: Deadwood Reblooms Swimming Private
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_private_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<set $location to 'pool'>><<set $outside to 0>>
+<<language>>
+  <<option 'EN'>>
+    The heavy fire doors thump shut with a dull echo. The chatter and splashing of the other students have completely faded into the changing rooms.
+    <br><br>
+    The pool is quiet now. Daylight comes through the high windows, and ripples of reflected light move across the ceiling.
+    <br><br>
+    Mason stacks the last flutterboard onto the metal cart, wipes <<his>> hands on a towel, and turns toward the pool where you wait.
+    <br><br>
+    "We can practise for a little while," Mason says, glancing at the clock. "I can't stay too long. What would you like to work on?"
+  <<option 'CN'>>
+    沉重的防火门在身后合上，发出沉闷的回响。其他同学的喧闹与泼水声彻底远去，更衣室的方向渐渐安静下来。
+    <br><br>
+    泳池安静下来，只剩水波轻拍池壁的声音。高窗透进天光，天花板上晃动着水面反射的光纹。
+    <br><br>
+    梅森把最后一块浮板放回收纳车，用毛巾擦了擦手，转过身来看向池中等待的你。
+    <br><br>
+    “还可以再练一会儿。”梅森看了看钟，“我不能留太久。你想先练什么？”
+<</language>><br><br>
+
+<<socialiseicon 'ask'>><<lanLink `['Ask for one-on-one stroke guidance in the quiet pool', '在安静的池水中请梅森近距离辅导泳姿']` 'Deadwood Reblooms Swimming Private Talk'>><</lanLink>><<gswimming>><<lstress>><br>
+
+<<if (C.npc.Mason.love gte 20 or C.npc.Mason.lust gte 20) and hasSexStat('promiscuity', 2)>>
+  <<loveicon 'kiss'>><<lanLink `['Pull Mason into the water for an embrace and kiss', '将梅森拉入水中拥抱亲吻']` 'Deadwood Reblooms Swimming Private Kiss'>><</lanLink>><<promiscuityLabel 2>><<glust 'Mason'>><<garousal>><br>
+<</if>>
+
+<<if (C.npc.Mason.love gte 30 or C.npc.Mason.lust gte 30) and hasSexStat('promiscuity', 3)>>
+  <<loveicon 'hug'>><<lanLink `['Seduce Mason into the empty pool waters for intimacy', '在无人的泳池里勾引梅森做爱']` 'Deadwood Reblooms Swimming Private Sex'>><<set $sexstart to 1>><<promiscuityLabel 3>><</lanLink>><br>
+<</if>>
+
+<br>
+<<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>
+
+:: Deadwood Reblooms Swimming Private Talk
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_private_ready>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<set _deadwood_reblooms_swimming_private_source to $passage, _deadwood_reblooms_swimming_private_day to Time.days>>
+<<pass 20>>
+<<schooleffects>><<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_pool_safe or $passage isnot _deadwood_reblooms_swimming_private_source or Time.days isnot _deadwood_reblooms_swimming_private_day>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    Mason gets into the pool beside you. "Show me your breaststroke."
+    <br><br>
+    <<He>> watches you swim, then stops you at the wall to adjust the angle of your wrists. You try again while <<he>> demonstrates beside you. You swim a few more lengths together.
+    <br><br>
+    When you stop at the wall, Mason checks the clock. "That's better. Don't rush the movement." <<if C.npc.Mason.love gte 30>><<He>> smiles at you. "We could practise again sometime. It's nice to have company."<</if>>
+  <<option 'CN'>>
+    梅森来到你身旁的池水里。“游一段蛙泳，让我看看。”
+    <br><br>
+    <<He>>看着你游了一段，等你回到池边，才扶住你的手腕，调整划水的角度。你又试了几遍，<<he>>在旁边示范。之后，你们一起游了几个来回。
+    <br><br>
+    停在池边时，梅森看了看钟。“好多了。划水时别着急。”<<if C.npc.Mason.love gte 30>><<He>>朝你笑了笑。“下次还可以一起练。有人作伴，也挺好的。”<</if>>
+<</language>><br><br>
+<<swimmingskilluse 10>><<physique 3>><<npcincr Mason love 3>><<npcincr Mason lust 1>><<stress -10>><<lstress>><br><br>
+<<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>
+
+:: Deadwood Reblooms Swimming Private Kiss
+<<schooleffects>><<effects>>
+<<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_private_ready or (C.npc.Mason.love lt 20 and C.npc.Mason.lust lt 20) or !hasSexStat('promiscuity', 2)>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<npc Mason>><<person1>>
+<<set _deadwood_reblooms_swimming_private_source to $passage, _deadwood_reblooms_swimming_private_day to Time.days>>
+<<pass 25>>
+<<schooleffects>><<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_pool_safe or $passage isnot _deadwood_reblooms_swimming_private_source or Time.days isnot _deadwood_reblooms_swimming_private_day>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    You swim close to the poolside ladder where Mason is standing and reach up, wrapping your wet arms around <<his>> neck and pulling <<him>> down into the buoyant water.
+    <br><br>
+    Mason hesitates for only a heartbeat before <<his>> arms wrap securely around your waist, pulling your wet body against <<his>> chest.
+    <br><br>
+    "We really shouldn't... anyone could walk in..." <<he>> whispers against your lips, yet <<he>> still leans in to kiss you back.
+    <br><br>
+    The kiss is deep, breathless, and tasting of chlorine and warmth. Mason groans softly into your mouth, <<his>> tongue shyly but eagerly meeting yours as <<his>> hands settle over your wet back and waist. Water laps against the tiles in the empty hall.
+  <<option 'CN'>>
+    你游到梅森站立的下水扶梯旁，伸手环住<<his>>脖颈，用力把<<him>>拉进温暖的池水里。
+    <br><br>
+    梅森犹豫了一下，还是抬起手臂环住你的腰，把湿漉漉的你搂进怀里，紧贴在<<his>>胸前。
+    <br><br>
+    “我们真的不该……随时可能有人进来……”<<he>>贴着你的唇低声喃喃，话音未落，还是忍不住吻了上来。
+    <br><br>
+    这个吻又深又急，带着氯水味。梅森在你唇间发出一声含糊的轻喘，舌尖笨拙而热切地探了进来，掌心顺着你湿透的后背滑到腰际。空荡荡的泳池大厅里，水波拍着池壁，你们在水里紧紧相拥。
+<</language>><br><br>
+<<takeKissVirginity 'Mason' 'loveInterest'>>
+<<npcincr Mason love 3>><<npcincr Mason lust 5>><<arousal 1000>><<ggarousal>><br><br>
+<<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>
+
+:: Deadwood Reblooms Swimming Private Sex
+<<effects>>
+<<if $sexstart is 1>>
+  <<schooleffects>><<deadwood-reblooms-swimming-lesson-check>>
+  <<if !_deadwood_reblooms_swimming_private_ready or (C.npc.Mason.love lt 30 and C.npc.Mason.lust lt 30) or !hasSexStat('promiscuity', 3)>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<elseif $combat isnot 1 or $enemytype isnot 'man' or !$NPCList.some(npc => npc.fullDescription === 'Mason')>>
+  <<deadwood-reblooms-swimming-lesson-return>><<exit>>
+<</if>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>>
+  <<clearnpc>><<npc Mason>><<person1>>
+  <<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<if $exposed lt 2>><<strip>><</if>>
+  <<maninit>><<set $enemytrust += 500>>
+  <<set $enemyarousalmax to 600>>
+  <<npcexpose>><<npckiss>>
+  <<language>>
+    <<option 'EN'>>
+      Mason reaches past you to catch hold of the side of the pool.
+      <br><br>
+      “I keep thinking I ought to blow the whistle.” <<He>> blushes. “On myself.”
+    <<option 'CN'>>
+      梅森越过你的肩膀，抓住了池沿。
+      <br><br>
+      “我一直觉得该吹哨了。”梅森脸红了。“吹我自己犯规。”
+  <</language>><br><br>
+<</if>>
+<<set $enemyanger to 0>>
+<<effects>><<effectsman>><<man>><<stateman>>
+<br><br><<actionsman>>
+<<if _combatend or $consensual isnot 1>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Swimming Private Sex Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms Swimming Private Sex'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Swimming Private Sex Finish
+<<effects>><<person1>>
+<<if $combat isnot 1 or $enemytype isnot 'man' or $location isnot 'pool'
+  or !$NPCList.some(npc => npc.fullDescription === 'Mason')
+  or $nextPassage or $nextPassageCheck or $possessed or $replayScene or $statFreeze>>
+  <<deadwood-reblooms-swimming-lesson-return>><<exit>>
+<</if>>
+<<if maplebirch.combat.climax>>
+  <<ejaculation>><<npcincr Mason lust -20>><<llust 'Mason'>>
+<</if>>
+<<if $consensual isnot 1>>
+  <<lanSwitch 'Mason draws back with an apologetic gasp, breathing heavily as <<he>> floats a short distance away to give you space.' '梅森喘着气抱歉地退开了，胸口剧烈起伏，在水中游开些许距离给你留出空间。'>>
+<<else>>
+  <<takeKissVirginity 'Mason' 'loveInterest'>>
+  <<language>>
+    <<option 'EN'>>
+      You swim back to the steps together.
+      <br><br>
+      Mason hands you a towel. “You won’t need any more practice tonight.”
+      <br><br>
+      <<He>> looks back at the pool. “I’m going to have a job keeping a straight face in here tomorrow.”
+    <<option 'CN'>>
+      你和梅森一起游回扶梯旁。
+      <br><br>
+      梅森递给你一条毛巾。“今晚就练到这儿吧。”
+      <br><br>
+      <<He>>回头看了看泳池。“下回上课，我可怎么板得起脸来。”
+  <</language>>
+<</if>>
+<br><br>
+<<clotheson>><<endcombat>>
+<<set _deadwood_reblooms_swimming_private_source to $passage, _deadwood_reblooms_swimming_private_day to Time.days>>
+<<pass 30>>
+<<schooleffects>><<deadwood-reblooms-swimming-lesson-check>>
+<<if !_deadwood_reblooms_swimming_pool_safe or $passage isnot _deadwood_reblooms_swimming_private_source or Time.days isnot _deadwood_reblooms_swimming_private_day>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<if $exposed lte 0>><<destinationpoolchangingroom>><<else>><<destinationpoolchangingroom 'towels'>><</if>>
